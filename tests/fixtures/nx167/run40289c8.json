@@ -1,0 +1,1018 @@
+{
+  "sha": "40289c84aa98822ab8c223612929b6407a596e86",
+  "fileTimeoutS": 900,
+  "source": {
+    "summarySha256": "9ed8a0017c315ac09a2cf4515853d6780983798e927501393af7cc8e31c18135",
+    "rerunSha256": "f31dd1338a192baa3e5d9b6013b7956fe4d80d75abc3de27b930af2fadd25e19",
+    "deadlinePlanSha256": "423bf19c902cf352cfd08b42ea01437e5da4a1a30fba0f4c25e6c394e425b726"
+  },
+  "entries": [
+    {
+      "id": "tests/gfx_xb2c_health.test.mjs",
+      "code": null,
+      "signal": "SIGKILL",
+      "why": "quá 900s — đã giết",
+      "ms": 900016,
+      "failures": [],
+      "timedOut": true
+    },
+    {
+      "id": "tests/pages/nx83_release_fixture_lifetime.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 380789,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "{\n  &quot;file&quot;: &quot;tests/pages/rel1_headers.test.mjs&quot;,\n  &quot;mode&quot;: &quot;isolated&quot;,\n  &quot;iteration&quot;: null,\n  &quot;digest&quot;: null,\n  &quot;ok&quot;: false,\n  &quot;issues&quot;: [\n    &quot;nonzero exit/signal&quot;,\n    &quot;completion barrier not visited&quot;,\n    &quot;named-test/skip inventory mismatch&quot;,\n    &quot;incomplete or failed TAP&quot;\n  ],\n  &quot;command&quot;: [\n    &quot;/usr/local/bin/node&quot;,\n    &quot;--import&quot;,\n    &quot;/w/tests/pages/fixtures/nx83/nx83_observe.mjs&quot;,\n    &quot;--test&quot;,\n    &quot;--test-concurrency=1&quot;,\n    &quot;--test-reporter=tap&quot;,\n    &quot;tests/pages/rel1_headers.test.mjs&quot;\n  ],\n  &quot;pid&quot;: 303,\n  &quot;code&quot;: 1,\n  &quot;signal&quot;: null,\n  &quot;durationMs&quot;: 70530,\n  &quot;forced&quot;: false,\n  &quot;owned&quot;: &quot;/tmp/nx83-run-shGrHe&quot;,\n  &quot;scratch&quot;: &quot;/tmp/nx83-run-shGrHe/scratch&quot;,\n  &quot;roots&quot;: [],\n  &quot;outputs&quot;: [],\n  &quot;leftovers&quot;: [],\n  &quot;leaks&quot;: [],\n  &quot;gateSeen&quot;: false,\n  &quot;splitSeen&quot;: true,\n  &quot;inventory&quot;: {\n    &quot;names&quot;: [\n      {\n        &quot;name&quot;: &quot;tests/pages/rel1_headers.test.mjs&quot;,\n        &quot;skip&quot;: null,\n        &quot;status&quot;: &quot;not ok&quot;,\n        &quot;index&quot;: 0\n      }\n    ],\n    &quot;counts&quot;: {\n      &quot;tests&quot;: 1,\n      &quot;pass&quot;: 0,\n      &quot;fail&quot;: 1,\n      &quot;cancelled&quot;: 0,\n      &quot;skipped&quot;: 0,\n      &quot;todo&quot;: 0\n    },\n    &quot;plan&quot;: [\n      1\n    ]\n  },\n  &quot;tapFile&quot;: &quot;/tmp/nx83-evidence-1Fkle7/rel1_headers.test.mjs/child.tap&quot;,\n  &quot;ownedPids&quot;: [\n    {\n      &quot;pid&quot;: 303,\n      &quot;ppid&quot;: 112,\n      &quot;group&quot;: 303,\n      &quot;state&quot;: &quot;R&quot;,\n      &quot;start&quot;: &quot;55266947&quot;,\n      &quot;rss&quot;: 50528256,\n      &quot;command&quot;: &quot;/usr/local/bin/node --import /w/tests/pages/fixtures/nx83/nx83_observe.mjs --test --test-concurrency=1 --test-reporter=tap tests/pages/rel1_headers.test.mjs &quot;\n    },\n    {\n      &quot;pid&quot;: 334,\n      &quot;ppid&quot;: 303,\n      &quot;group&quot;: 303,\n      &quot;state&quot;: &quot;S&quot;,\n      &quot;start&quot;: &quot;55266955&quot;,\n      &quot;rss&quot;: 570789888,\n      &quot;command&quot;: &quot;/usr/local/bin/node --test-coverage-functions=0 --test-concurrency=1 --inspect-publish-uid=stderr,http --inspect-port=127.0.0.1:9229 --stack-trace-limit=10 --report-signal=SIGUSR2 --test-coverage-lines=0 --test-isolation=process --heap-prof-interval=524288 --cpu-prof-interval=100&quot;\n    },\n    {\n      &quot;pid&quot;: 417,\n      &quot;ppid&quot;: 334,\n      &quot;group&quot;: 303,\n      &quot;state&quot;: &quot;R&quot;,\n      &quot;start&quot;: &quot;55266977&quot;,\n      &quot;rss&quot;: 0,\n      &quot;command&quot;: &quot;&quot;\n    },\n    {\n      &quot;pid&quot;: 847,\n      &quot;ppid&quot;: 334,\n      &quot;group&quot;: 303,\n      &quot;state&quot;: &quot;R&quot;,\n      &quot;start&quot;: &quot;55267167&quot;,\n      &quot;rss&quot;: 0,\n      &quot;command&quot;: &quot;&quot;\n    },\n    {\n      &quot;pid&quot;: 856,\n      &quot;ppid&quot;: 334,\n      &quot;group&quot;: 303,\n      &quot;state&quot;: &quot;R&quot;,\n      &quot;start&quot;: &quot;55267170&quot;,\n      &quot;rss&quot;: 4718592,\n      &quot;command&quot;: &quot;git -C /w/ cat-file blob d0d4dfa7b0c72578af8fbcfe124cf569736a939d &quot;\n    },\n    {\n      &quot;pid&quot;: 894,\n      &quot;ppid&quot;: 334,\n      &quot;group&quot;: 303,\n      &quot;state&quot;: &quot;R&quot;,\n      &quot;start&quot;: &quot;55267192&quot;,\n      &quot;rss&quot;: 4128768,\n      &quot;command&quot;: &quot;git -C /w/ cat-file blob 9ae8e00ef5c18effa4a0bc4ff5a7a95267617843 &quot;\n    },\n    {\n      &quot;pid&quot;: 1060,\n      &quot;ppid&quot;: 334,\n      &quot;group&quot;: 303,\n      &quot;state&quot;: &quot;R&quot;,\n      &quot;start&quot;: &quot;55267260&quot;,\n      &quot;rss&quot;: 393216,\n      &quot;co\n[truncated]",
+          "detail": "[Error [ERR_TEST_FAILURE]: {\n  \"file\": \"tests/pages/rel1_headers.test.mjs\",\n  \"mode\": \"isolated\",\n  \"iteration\": null,\n  \"digest\": null,\n  \"ok\": false,\n  \"issues\": [\n    \"nonzero exit/signal\",\n    \"completion barrier not visited\",\n    \"named-test/skip inventory mismatch\",\n    \"incomplete or failed TAP\"\n  ],\n  \"command\": [\n    \"/usr/local/bin/node\",\n    \"--import\",\n    \"/w/tests/pages/fixtures/nx83/nx83_observe.mjs\",\n    \"--test\",\n    \"--test-concurrency=1\",\n    \"--test-reporter=tap\",\n    \"tests/pages/rel1_headers.test.mjs\"\n  ],\n  \"pid\": 303,\n  \"code\": 1,\n  \"signal\": null,\n  \"durationMs\": 70530,\n  \"forced\": false,\n  \"owned\": \"/tmp/nx83-run-shGrHe\",\n  \"scratch\": \"/tmp/nx83-run-shGrHe/scratch\",\n  \"roots\": [],\n  \"outputs\": [],\n  \"leftovers\": [],\n  \"leaks\": [],\n  \"gateSeen\": false,\n  \"splitSeen\": true,\n  \"inventory\": {\n    \"names\": [\n      {\n        \"name\": \"tests/pages/rel1_headers.test.mjs\",\n        \"skip\": null,\n        \"status\": \"not ok\",\n        \"index\": 0\n      }\n    ],\n    \"counts\": {\n      \"tests\": 1,\n      \"pass\": 0,\n      \"fail\": 1,\n      \"cancelled\": 0,\n      \"skipped\": 0,\n      \"todo\": 0\n    },\n    \"plan\": [\n      1\n    ]\n  },\n  \"tapFile\": \"/tmp/nx83-evidence-1Fkle7/rel1_headers.test.mjs/child.tap\",\n  \"ownedPids\": [\n    {\n      \"pid\": 303,\n      \"ppid\": 112,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55266947\",\n      \"rss\": 50528256,\n      \"command\": \"/usr/local/bin/node --import /w/tests/pages/fixtures/nx83/nx83_observe.mjs --test --test-concurrency=1 --test-reporter=tap tests/pages/rel1_headers.test.mjs \"\n    },\n    {\n      \"pid\": 334,\n      \"ppid\": 303,\n      \"group\": 303,\n      \"state\": \"S\",\n      \"start\": \"55266955\",\n      \"rss\": 570789888,\n      \"command\": \"/usr/local/bin/node --test-coverage-functions=0 --test-concurrency=1 --inspect-publish-uid=stderr,http --inspect-port=127.0.0.1:9229 --stack-trace-limit=10 --report-signal=SIGUSR2 --test-coverage-lines=0 --test-isolation=process --heap-prof-interval=524288 --cpu-prof-interval=100\"\n    },\n    {\n      \"pid\": 417,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55266977\",\n      \"rss\": 0,\n      \"command\": \"\"\n    },\n    {\n      \"pid\": 847,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267167\",\n      \"rss\": 0,\n      \"command\": \"\"\n    },\n    {\n      \"pid\": 856,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267170\",\n      \"rss\": 4718592,\n      \"command\": \"git -C /w/ cat-file blob d0d4dfa7b0c72578af8fbcfe124cf569736a939d \"\n    },\n    {\n      \"pid\": 894,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267192\",\n      \"rss\": 4128768,\n      \"command\": \"git -C /w/ cat-file blob 9ae8e00ef5c18effa4a0bc4ff5a7a95267617843 \"\n    },\n    {\n      \"pid\": 1060,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267260\",\n      \"rss\": 393216,\n      \"command\": \"git -C /w/ cat-file blob 457c52509183dbaa63ab23d44072830941455ce8 \"\n    },\n    {\n      \"pid\": 1068,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267262\",\n      \"rss\": 0,\n      \"command\": \"\"\n    },\n    {\n      \"pid\": 1071,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267266\",\n      \"rss\": 40501248,\n      \"command\": \"git -C /w/ ls-tree -r -z --long 0120be106238e95d8db230ce960061a1defa15ec \"\n    },\n    {\n      \"pid\": 1076,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267272\",\n      \"rss\": 3735552,\n      \"command\": \"git -C /w/ cat-file blob ec335363c30639ca91475d192177eb026965c47c \"\n    },\n    {\n      \"pid\": 1080,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"S\",\n      \"start\": \"55267276\",\n      \"rss\": 99287040,\n      \"command\": \"git -C /w/ cat-file blob eb2aaf2ae1340d1eab6cda41aafd4deee290299c \"\n    },\n    {\n      \"pid\": 1141,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"R\",\n      \"start\": \"55267333\",\n      \"rss\": 0,\n      \"command\": \"\"\n    },\n    {\n      \"pid\": 1215,\n      \"ppid\": 334,\n      \"group\": 303,\n      \"state\": \"S\",\n      \"start\": \"55267382\",\n      \"r\n[truncated]"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx08_phone_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 321330,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "TAP version 13\n# Subtest: cup and strongest models are pure, localized, data-led and contain no financial keys\nok 1 - cup and strongest models are pure, localized, data-led and contain no financial keys\n  ---\n  duration_ms: 51.123398\n  type: 'test'\n  ...\n# Subtest: G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off parity\n    # Subtest: 390 px day\n        # Subtest: weekly named primary controls and D1 size\n        ok 1 - weekly named primary controls and D1 size\n          ---\n          duration_ms: 0.816205\n          type: 'test'\n          ...\n        # Subtest: weekly primary controls fill the card\n        ok 2 - weekly primary controls fill the card\n          ---\n          duration_ms: 0.183213\n          type: 'test'\n          ...\n        # Subtest: weekly disabled text contrast >=4.5\n        ok 3 - weekly disabled text contrast >=4.5\n          ---\n          duration_ms: 0.189443\n          type: 'test'\n          ...\n        # Subtest: WeekStrip text stays on one line inside each day\n        ok 4 - WeekStrip text stays on one line inside each day\n          ---\n          duration_ms: 0.239848\n          type: 'test'\n          ...\n        # Subtest: disabled hover named primary controls and D1 size\n        ok 5 - disabled hover named primary controls and D1 size\n          ---\n          duration_ms: 0.562752\n          type: 'test'\n          ...\n        # Subtest: disabled hover primary controls fill the card\n        ok 6 - disabled hover primary controls fill the card\n          ---\n          duration_ms: 0.188582\n          type: 'test'\n          ...\n        # Subtest: disabled hover disabled text contrast >=4.5\n        ok 7 - disabled hover disabled text contrast >=4.5\n          ---\n          duration_ms: 0.189183\n          type: 'test'\n          ...\n        # Subtest: named relay teams named primary controls and D1 size\n        ok 8 - named relay teams named primary controls and D1 size\n          ---\n          duration_ms: 0.672497\n          type: 'test'\n          ...\n        # Subtest: named relay teams primary controls fill the card\n        ok 9 - named relay teams primary controls fill the card\n          ---\n          duration_ms: 0.244786\n          type: 'test'\n          ...\n        # Subtest: named relay teams disabled text contrast >=4.5\n        ok 10 - named relay teams disabled text contrast >=4.5\n          ---\n          duration_ms: 0.16047\n          type: 'test'\n          ...\n        # Subtest: relay named primary controls and D1 size\n        ok 11 - relay named primary controls and D1 size\n          ---\n          duration_ms: 0.44475\n          type: 'test'\n          ...\n        # Subtest: relay primary controls fill the card\n        ok 12 - relay primary controls fill the card\n          ---\n          duration_ms: 0.129411\n          type: 'test'\n          ...\n        # Subtest: relay disabled text contrast >=4.5\n        ok 13 - relay disabled text contrast >=4.5\n          ---\n          duration_ms: 0.097491\n          type: 'test'\n          ...\n        # Subtest: relay disabled named primary controls and D1 size\n        ok 14 - relay disabled named primary controls and D1 size\n          ---\n          duration_ms: 0.656967\n          type: 'test'\n          ...\n        # Subtest: relay disabled primary controls fill the card\n        ok 15 - relay disabled primary controls fill the card\n          ---\n          duration_ms: 0.857261\n          type: 'test'\n          ...\n        # Subtest: relay disabled disabled text contrast >=4.5\n        ok 16 - relay disabled disabled text contrast >=4.5\n          ---\n          duration_ms: 0.141205\n          type: 'test'\n          ...\n        # Subtest: English actions named primary controls and D1 size\n        ok 17 - English actions named primary controls and D1 size\n          ---\n          duration_ms: 0.495295\n          type: 'test'\n          ...\n        # Subtest: English actions primary controls fill the card\n        ok 18 - English actions primary controls fill the card\n          ---\n          duration_ms: 0.100588\n          type: 'test'\n          ...\n\n[truncated]",
+          "detail": "[Error [ERR_TEST_FAILURE]: TAP version 13\n# Subtest: cup and strongest models are pure, localized, data-led and contain no financial keys\nok 1 - cup and strongest models are pure, localized, data-led and contain no financial keys\n  ---\n  duration_ms: 51.123398\n  type: 'test'\n  ...\n# Subtest: G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off parity\n    # Subtest: 390 px day\n        # Subtest: weekly named primary controls and D1 size\n        ok 1 - weekly named primary controls and D1 size\n          ---\n          duration_ms: 0.816205\n          type: 'test'\n          ...\n        # Subtest: weekly primary controls fill the card\n        ok 2 - weekly primary controls fill the card\n          ---\n          duration_ms: 0.183213\n          type: 'test'\n          ...\n        # Subtest: weekly disabled text contrast >=4.5\n        ok 3 - weekly disabled text contrast >=4.5\n          ---\n          duration_ms: 0.189443\n          type: 'test'\n          ...\n        # Subtest: WeekStrip text stays on one line inside each day\n        ok 4 - WeekStrip text stays on one line inside each day\n          ---\n          duration_ms: 0.239848\n          type: 'test'\n          ...\n        # Subtest: disabled hover named primary controls and D1 size\n        ok 5 - disabled hover named primary controls and D1 size\n          ---\n          duration_ms: 0.562752\n          type: 'test'\n          ...\n        # Subtest: disabled hover primary controls fill the card\n        ok 6 - disabled hover primary controls fill the card\n          ---\n          duration_ms: 0.188582\n          type: 'test'\n          ...\n        # Subtest: disabled hover disabled text contrast >=4.5\n        ok 7 - disabled hover disabled text contrast >=4.5\n          ---\n          duration_ms: 0.189183\n          type: 'test'\n          ...\n        # Subtest: named relay teams named primary controls and D1 size\n        ok 8 - named relay teams named primary controls and D1 size\n          ---\n          duration_ms: 0.672497\n          type: 'test'\n          ...\n        # Subtest: named relay teams primary controls fill the card\n        ok 9 - named relay teams primary controls fill the card\n          ---\n          duration_ms: 0.244786\n          type: 'test'\n          ...\n        # Subtest: named relay teams disabled text contrast >=4.5\n        ok 10 - named relay teams disabled text contrast >=4.5\n          ---\n          duration_ms: 0.16047\n          type: 'test'\n          ...\n        # Subtest: relay named primary controls and D1 size\n        ok 11 - relay named primary controls and D1 size\n          ---\n          duration_ms: 0.44475\n          type: 'test'\n          ...\n        # Subtest: relay primary controls fill the card\n        ok 12 - relay primary controls fill the card\n          ---\n          duration_ms: 0.129411\n          type: 'test'\n          ...\n        # Subtest: relay disabled text contrast >=4.5\n        ok 13 - relay disabled text contrast >=4.5\n          ---\n          duration_ms: 0.097491\n          type: 'test'\n          ...\n        # Subtest: relay disabled named primary controls and D1 size\n        ok 14 - relay disabled named primary controls and D1 size\n          ---\n          duration_ms: 0.656967\n          type: 'test'\n          ...\n        # Subtest: relay disabled primary controls fill the card\n        ok 15 - relay disabled primary controls fill the card\n          ---\n          duration_ms: 0.857261\n          type: 'test'\n          ...\n        # Subtest: relay disabled disabled text contrast >=4.5\n        ok 16 - relay disabled disabled text contrast >=4.5\n          ---\n          duration_ms: 0.141205\n          type: 'test'\n          ...\n        # Subtest: English actions named primary controls and D1 size\n        ok 17 - English actions named primary controls and D1 size\n          ---\n          duration_ms: 0.495295\n          type: 'test'\n          ...\n        # Subtest: English actions primary controls fill the card\n        ok 18 - English actions primary controls fill the card\n          ---\n          duration_ms: 0.100588\n          \n[truncated]"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "fetch failed",
+          "detail": "[Error [ERR_TEST_FAILURE]: fetch failed] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: [TypeError: fetch failed] {\n    [cause]: Error: connect ECONNREFUSED 127.0.0.1:41737\n        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2021:16) {\n      errno: -111,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 41737\n    }\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "fetch failed",
+          "detail": "[Error [ERR_TEST_FAILURE]: fetch failed] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: [TypeError: fetch failed] {\n    [cause]: Error: connect ECONNREFUSED 127.0.0.1:41737\n        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2021:16) {\n      errno: -111,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 41737\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/pages/rel2_release_blockers.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 70808,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/nx82_gfx_contract_fixture_lifetime.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 82894,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "TAP version 13\n# Subtest: tests/gfx_xb1_gate.test.mjs\nnot ok 1 - tests/gfx_xb1_gate.test.mjs\n  ---\n  duration_ms: 17369.896382\n  type: 'test'\n  location: '/w/tests/gfx_xb1_gate.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 17408.540616\n\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: TAP version 13\n# Subtest: tests/gfx_xb1_gate.test.mjs\nnot ok 1 - tests/gfx_xb1_gate.test.mjs\n  ---\n  duration_ms: 17369.896382\n  type: 'test'\n  location: '/w/tests/gfx_xb1_gate.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 17408.540616\n\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: TAP version 13\n  # Subtest: tests/gfx_xb1_gate.test.mjs\n  not ok 1 - tests/gfx_xb1_gate.test.mjs\n    ---\n    duration_ms: 17369.896382\n    type: 'test'\n    location: '/w/tests/gfx_xb1_gate.test.mjs:1:1'\n    failureType: 'testCodeFailure'\n    exitCode: ~\n    signal: 'SIGKILL'\n    error: 'test failed'\n    code: 'ERR_TEST_FAILURE'\n    ...\n  1..1\n  # tests 1\n  # suites 0\n  # pass 0\n  # fail 1\n  # cancelled 0\n  # skipped 0\n  # todo 0\n  # duration_ms 17408.540616\n  \n  \n  1 !== 0\n  \n      at validate (file:///w/tests/fixtures/nx82/consumer_runner.mjs:128:9)\n      at TestContext.<anonymous> (file:///w/tests/nx82_gfx_contract_fixture_lifetime.test.mjs:18:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "The input did not match the regular expression /not ok \\d+ - canonical cell shuffle and real worker_threads 1\\/2\\/4 produce identical finished plans/. Input:\n\n'TAP version 13\\n' +\n  '# Subtest: tests/gfx_xb5b2_contract.test.mjs\\n' +\n  'not ok 1 - tests/gfx_xb5b2_contract.test.mjs\\n' +\n  '  ---\\n' +\n  '  duration_ms: 14129.515786\\n' +\n  &quot;  type: 'test'\\n&quot; +\n  &quot;  location: '/w/tests/gfx_xb5b2_contract.test.mjs:1:1'\\n&quot; +\n  &quot;  failureType: 'testCodeFailure'\\n&quot; +\n  '  exitCode: ~\\n' +\n  &quot;  signal: 'SIGKILL'\\n&quot; +\n  &quot;  error: 'test failed'\\n&quot; +\n  &quot;  code: 'ERR_TEST_FAILURE'\\n&quot; +\n  '  ...\\n' +\n  '1..1\\n' +\n  '# tests 1\\n' +\n  '# suites 0\\n' +\n  '# pass 0\\n' +\n  '# fail 1\\n' +\n  '# cancelled 0\\n' +\n  '# skipped 0\\n' +\n  '# todo 0\\n' +\n  '# duration_ms 14143.618621\\n'",
+          "detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /not ok \\d+ - canonical cell shuffle and real worker_threads 1\\/2\\/4 produce identical finished plans/. Input:\n\n'TAP version 13\\n' +\n  '# Subtest: tests/gfx_xb5b2_contract.test.mjs\\n' +\n  'not ok 1 - tests/gfx_xb5b2_contract.test.mjs\\n' +\n  '  ---\\n' +\n  '  duration_ms: 14129.515786\\n' +\n  \"  type: 'test'\\n\" +\n  \"  location: '/w/tests/gfx_xb5b2_contract.test.mjs:1:1'\\n\" +\n  \"  failureType: 'testCodeFailure'\\n\" +\n  '  exitCode: ~\\n' +\n  \"  signal: 'SIGKILL'\\n\" +\n  \"  error: 'test failed'\\n\" +\n  \"  code: 'ERR_TEST_FAILURE'\\n\" +\n  '  ...\\n' +\n  '1..1\\n' +\n  '# tests 1\\n' +\n  '# suites 0\\n' +\n  '# pass 0\\n' +\n  '# fail 1\\n' +\n  '# cancelled 0\\n' +\n  '# skipped 0\\n' +\n  '# todo 0\\n' +\n  '# duration_ms 14143.618621\\n'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not ok \\d+ - canonical cell shuffle and real worker_threads 1\\/2\\/4 produce identical finished plans/. Input:\n  \n  'TAP version 13\\n' +\n    '# Subtest: tests/gfx_xb5b2_contract.test.mjs\\n' +\n    'not ok 1 - tests/gfx_xb5b2_contract.test.mjs\\n' +\n    '  ---\\n' +\n    '  duration_ms: 14129.515786\\n' +\n    \"  type: 'test'\\n\" +\n    \"  location: '/w/tests/gfx_xb5b2_contract.test.mjs:1:1'\\n\" +\n    \"  failureType: 'testCodeFailure'\\n\" +\n    '  exitCode: ~\\n' +\n    \"  signal: 'SIGKILL'\\n\" +\n    \"  error: 'test failed'\\n\" +\n    \"  code: 'ERR_TEST_FAILURE'\\n\" +\n    '  ...\\n' +\n    '1..1\\n' +\n    '# tests 1\\n' +\n    '# suites 0\\n' +\n    '# pass 0\\n' +\n    '# fail 1\\n' +\n    '# cancelled 0\\n' +\n    '# skipped 0\\n' +\n    '# todo 0\\n' +\n    '# duration_ms 14143.618621\\n'\n  \n      at TestContext.<anonymous> (file:///w/tests/nx82_gfx_contract_fixture_lifetime.test.mjs:36:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: \"TAP version 13\\n# Subtest: tests/gfx_xb5b2_contract.test.mjs\\nnot ok 1 - tests/gfx_xb5b2_contract.test.mjs\\n  ---\\n  duration_ms: 14129.515786\\n  type: 'test'\\n  location: '/w/tests/gfx_xb5b2_contract.test.mjs:1:1'\\n  failureType: 'testCodeFailure'\\n  exitCode: ~\\n  signal: 'SIGKILL'\\n  error: 'test failed'\\n  code: 'ERR_TEST_FAILURE'\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 0\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 14143.618621\\n\",\n    expected: /not ok \\d+ - canonical cell shuffle and real worker_threads 1\\/2\\/4 produce identical finished plans/,\n    operator: 'match',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "TAP version 13\n# Subtest: tests/gfx_xb1_kits.test.mjs\nnot ok 1 - tests/gfx_xb1_kits.test.mjs\n  ---\n  duration_ms: 6405.331091\n  type: 'test'\n  location: '/w/tests/gfx_xb1_kits.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6432.022173",
+          "detail": "[Error [ERR_TEST_FAILURE]: TAP version 13\n# Subtest: tests/gfx_xb1_kits.test.mjs\nnot ok 1 - tests/gfx_xb1_kits.test.mjs\n  ---\n  duration_ms: 6405.331091\n  type: 'test'\n  location: '/w/tests/gfx_xb1_kits.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6432.022173\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: TAP version 13\n  # Subtest: tests/gfx_xb1_kits.test.mjs\n  not ok 1 - tests/gfx_xb1_kits.test.mjs\n    ---\n    duration_ms: 6405.331091\n    type: 'test'\n    location: '/w/tests/gfx_xb1_kits.test.mjs:1:1'\n    failureType: 'testCodeFailure'\n    exitCode: ~\n    signal: 'SIGKILL'\n    error: 'test failed'\n    code: 'ERR_TEST_FAILURE'\n    ...\n  1..1\n  # tests 1\n  # suites 0\n  # pass 0\n  # fail 1\n  # cancelled 0\n  # skipped 0\n  # todo 0\n  # duration_ms 6432.022173\n  \n      at TestContext.<anonymous> (file:///w/tests/nx82_gfx_contract_fixture_lifetime.test.mjs:64:84)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/lm/nx126_bvviettiep.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 65209,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 60000ms exceeded.\n    at boot (/w/tests/lm/nx126_bvviettiep.test.mjs:419:18)\n    at async registeredBrowser (/w/tests/lm/nx126_bvviettiep.test.mjs:522:14)\n    at /w/async file:/w/tests/lm/nx126_bvviettiep.test.mjs:561:49 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.21.0\n\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 60000ms exceeded.\n    at boot (/w/tests/lm/nx126_bvviettiep.test.mjs:419:18)\n    at async registeredBrowser (/w/tests/lm/nx126_bvviettiep.test.mjs:522:14)\n    at /w/async file:/w/tests/lm/nx126_bvviettiep.test.mjs:561:49 {\n  name: 'TimeoutError'\n}\n\nNode.js v24.21.0\n\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: node:internal/modules/run_main:107\n      triggerUncaughtException(\n      ^\n  \n  page.waitForFunction: Timeout 60000ms exceeded.\n      at boot (/w/tests/lm/nx126_bvviettiep.test.mjs:419:18)\n      at async registeredBrowser (/w/tests/lm/nx126_bvviettiep.test.mjs:522:14)\n      at /w/async file:/w/tests/lm/nx126_bvviettiep.test.mjs:561:49 {\n    name: 'TimeoutError'\n  }\n  \n  Node.js v24.21.0\n  \n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/lm/nx126_bvviettiep.test.mjs:587:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/migration_220.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 33607,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/j12b_spots.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 47079,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'bcf50718968105390fccbc410058ad4f1119ddcc4ed24c60e2c41e56d553c389',\n+   'e6838525bde08b6fa8fefdff0bd7d90bc54fc17fcb5a885f2a97889db58f6dcb'\n-   'cf0473806efdfd77c6168329ca0edfaf8453eaeb223adac82381802868b3a09e'\n  ]",
+          "detail": "[Error [ERR_TEST_FAILURE]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'bcf50718968105390fccbc410058ad4f1119ddcc4ed24c60e2c41e56d553c389',\n+   'e6838525bde08b6fa8fefdff0bd7d90bc54fc17fcb5a885f2a97889db58f6dcb'\n-   'cf0473806efdfd77c6168329ca0edfaf8453eaeb223adac82381802868b3a09e'\n  ]\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'bcf50718968105390fccbc410058ad4f1119ddcc4ed24c60e2c41e56d553c389',\n  +   'e6838525bde08b6fa8fefdff0bd7d90bc54fc17fcb5a885f2a97889db58f6dcb'\n  -   'cf0473806efdfd77c6168329ca0edfaf8453eaeb223adac82381802868b3a09e'\n    ]\n  \n      at TestContext.<anonymous> (file:///w/tests/j12b_spots.test.mjs:50:32)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'bcf50718968105390fccbc410058ad4f1119ddcc4ed24c60e2c41e56d553c389', 'e6838525bde08b6fa8fefdff0bd7d90bc54fc17fcb5a885f2a97889db58f6dcb' ],\n    expected: [ 'bcf50718968105390fccbc410058ad4f1119ddcc4ed24c60e2c41e56d553c389', 'cf0473806efdfd77c6168329ca0edfaf8453eaeb223adac82381802868b3a09e' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb1_kits.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 33440,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx75_migration_fixture_lifetime.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 48270,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "real migration 220 startup must be held",
+          "detail": "[Error [ERR_TEST_FAILURE]: real migration 220 startup must be held] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: real migration 220 startup must be held\n      at waitFor (file:///w/tests/v2/nx75_migration_fixture_lifetime.test.mjs:24:10)\n      at async TestContext.<anonymous> (file:///w/tests/v2/nx75_migration_fixture_lifetime.test.mjs:54:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'fail',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "target failed\nTAP version 13\n# Subtest: G7 schema: public migrations keep all seven homes in game; game mode installs server_only\nok 1 - G7 schema: public migrations keep all seven homes in game; game mode installs server_only\n  ---\n  duration_ms: 4746.442569\n  type: 'test'\n  ...\n# Subtest: tests/v2/g7_schema.test.mjs\nnot ok 1 - tests/v2/g7_schema.test.mjs\n  ---\n  duration_ms: 6722.175331\n  type: 'test'\n  location: '/w/tests/v2/g7_schema.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 1\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6736.883218\n\n\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: target failed\nTAP version 13\n# Subtest: G7 schema: public migrations keep all seven homes in game; game mode installs server_only\nok 1 - G7 schema: public migrations keep all seven homes in game; game mode installs server_only\n  ---\n  duration_ms: 4746.442569\n  type: 'test'\n  ...\n# Subtest: tests/v2/g7_schema.test.mjs\nnot ok 1 - tests/v2/g7_schema.test.mjs\n  ---\n  duration_ms: 6722.175331\n  type: 'test'\n  location: '/w/tests/v2/g7_schema.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 1\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6736.883218\n\n\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: target failed\n  TAP version 13\n  # Subtest: G7 schema: public migrations keep all seven homes in game; game mode installs server_only\n  ok 1 - G7 schema: public migrations keep all seven homes in game; game mode installs server_only\n    ---\n    duration_ms: 4746.442569\n    type: 'test'\n    ...\n  # Subtest: tests/v2/g7_schema.test.mjs\n  not ok 1 - tests/v2/g7_schema.test.mjs\n    ---\n    duration_ms: 6722.175331\n    type: 'test'\n    location: '/w/tests/v2/g7_schema.test.mjs:1:1'\n    failureType: 'testCodeFailure'\n    exitCode: ~\n    signal: 'SIGKILL'\n    error: 'test failed'\n    code: 'ERR_TEST_FAILURE'\n    ...\n  1..2\n  # tests 2\n  # suites 0\n  # pass 1\n  # fail 1\n  # cancelled 0\n  # skipped 0\n  # todo 0\n  # duration_ms 6736.883218\n  \n  \n  \n  1 !== 0\n  \n      at assertTap (file:///w/tests/v2/fixtures/nx75/process.mjs:35:12)\n      at TestContext.<anonymous> (file:///w/tests/v2/nx75_migration_fixture_lifetime.test.mjs:98:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/pages/rel1_headers.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 30099,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/pages/build_pages.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 26962,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/pages/glb_parts.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 59696,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/j13b_ai.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 39338,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "slice limits missed in 3 runs: [{&quot;p95&quot;:3.0169069999974454,&quot;max&quot;:18.775635000001785},{&quot;p95&quot;:3.178117999996175,&quot;max&quot;:25.036009999996168},{&quot;p95&quot;:3.1542430000044988,&quot;max&quot;:20.882079999995767}]",
+          "detail": "[Error [ERR_TEST_FAILURE]: slice limits missed in 3 runs: [{\"p95\":3.0169069999974454,\"max\":18.775635000001785},{\"p95\":3.178117999996175,\"max\":25.036009999996168},{\"p95\":3.1542430000044988,\"max\":20.882079999995767}]] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: slice limits missed in 3 runs: [{\"p95\":3.0169069999974454,\"max\":18.775635000001785},{\"p95\":3.178117999996175,\"max\":25.036009999996168},{\"p95\":3.1542430000044988,\"max\":20.882079999995767}]\n      at TestContext.<anonymous> (file:///w/tests/j13b_ai.test.mjs:111:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: undefined,\n    operator: 'fail',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/i1f_followup.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 16905,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/net/nx37_road_scope.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 26152,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/nx80_queue_fixture_isolation.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 31332,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "tests/ld_queue_server.test.mjs: /tmp/nx80-evidence/regression-pkByTi/fresh-yoQdaY/child.tap\n+ actual - expected\n\n+ [\n+   'child exit/signal',\n+   'missing/changed named inventory',\n+   'incomplete/failing TAP counts',\n+   'failing/skipped TAP',\n+   'incomplete worker results'\n+ ]\n- []",
+          "detail": "[Error [ERR_TEST_FAILURE]: tests/ld_queue_server.test.mjs: /tmp/nx80-evidence/regression-pkByTi/fresh-yoQdaY/child.tap\n+ actual - expected\n\n+ [\n+   'child exit/signal',\n+   'missing/changed named inventory',\n+   'incomplete/failing TAP counts',\n+   'failing/skipped TAP',\n+   'incomplete worker results'\n+ ]\n- []\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: tests/ld_queue_server.test.mjs: /tmp/nx80-evidence/regression-pkByTi/fresh-yoQdaY/child.tap\n  + actual - expected\n  \n  + [\n  +   'child exit/signal',\n  +   'missing/changed named inventory',\n  +   'incomplete/failing TAP counts',\n  +   'failing/skipped TAP',\n  +   'incomplete worker results'\n  + ]\n  - []\n  \n      at assertPassed (file:///w/tests/fixtures/nx80/runner.mjs:143:47)\n      at interruptThenFresh (file:///w/tests/nx80_queue_fixture_isolation.test.mjs:42:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///w/tests/nx80_queue_fixture_isolation.test.mjs:62:3)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'child exit/signal', 'missing/changed named inventory', 'incomplete/failing TAP counts', 'failing/skipped TAP', 'incomplete worker results' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "tests/ld_queue_frontage.test.mjs: /tmp/nx80-evidence/regression-uNjkpX/fresh-LgzGC1/child.tap\n+ actual - expected\n\n+ [\n+   'child exit/signal',\n+   'missing/changed named inventory',\n+   'incomplete/failing TAP counts',\n+   'failing/skipped TAP',\n+   'incomplete worker results'\n+ ]\n- []",
+          "detail": "[Error [ERR_TEST_FAILURE]: tests/ld_queue_frontage.test.mjs: /tmp/nx80-evidence/regression-uNjkpX/fresh-LgzGC1/child.tap\n+ actual - expected\n\n+ [\n+   'child exit/signal',\n+   'missing/changed named inventory',\n+   'incomplete/failing TAP counts',\n+   'failing/skipped TAP',\n+   'incomplete worker results'\n+ ]\n- []\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: tests/ld_queue_frontage.test.mjs: /tmp/nx80-evidence/regression-uNjkpX/fresh-LgzGC1/child.tap\n  + actual - expected\n  \n  + [\n  +   'child exit/signal',\n  +   'missing/changed named inventory',\n  +   'incomplete/failing TAP counts',\n  +   'failing/skipped TAP',\n  +   'incomplete worker results'\n  + ]\n  - []\n  \n      at assertPassed (file:///w/tests/fixtures/nx80/runner.mjs:143:47)\n      at interruptThenFresh (file:///w/tests/nx80_queue_fixture_isolation.test.mjs:42:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///w/tests/nx80_queue_fixture_isolation.test.mjs:66:3)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'child exit/signal', 'missing/changed named inventory', 'incomplete/failing TAP counts', 'failing/skipped TAP', 'incomplete worker results' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "tests/fixtures/nx80/expiry.mjs: /tmp/nx80-evidence/regression-JwkjR8/expiry-2KalGG/child.tap\n+ actual - expected\n\n+ [\n+   'child exit/signal',\n+   'missing/changed named inventory',\n+   'incomplete/failing TAP counts',\n+   'failing/skipped TAP',\n+   'incomplete worker results'\n+ ]\n- []",
+          "detail": "[Error [ERR_TEST_FAILURE]: tests/fixtures/nx80/expiry.mjs: /tmp/nx80-evidence/regression-JwkjR8/expiry-2KalGG/child.tap\n+ actual - expected\n\n+ [\n+   'child exit/signal',\n+   'missing/changed named inventory',\n+   'incomplete/failing TAP counts',\n+   'failing/skipped TAP',\n+   'incomplete worker results'\n+ ]\n- []\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: tests/fixtures/nx80/expiry.mjs: /tmp/nx80-evidence/regression-JwkjR8/expiry-2KalGG/child.tap\n  + actual - expected\n  \n  + [\n  +   'child exit/signal',\n  +   'missing/changed named inventory',\n  +   'incomplete/failing TAP counts',\n  +   'failing/skipped TAP',\n  +   'incomplete worker results'\n  + ]\n  - []\n  \n      at assertPassed (file:///w/tests/fixtures/nx80/runner.mjs:143:47)\n      at TestContext.<anonymous> (file:///w/tests/nx80_queue_fixture_isolation.test.mjs:85:3)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'child exit/signal', 'missing/changed named inventory', 'incomplete/failing TAP counts', 'failing/skipped TAP', 'incomplete worker results' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/net/nx77_traffic_fixture_isolation.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 37126,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "{&quot;command&quot;:[&quot;/usr/local/bin/node&quot;,&quot;--import&quot;,&quot;./tests/net/register.mjs&quot;,&quot;--import&quot;,&quot;./tests/net/fixtures/nx77/preload.mjs&quot;,&quot;--test&quot;,&quot;--test-reporter=tap&quot;,&quot;--test-concurrency=1&quot;,&quot;tests/net/fixtures/nx77/scenario.mjs&quot;],&quot;seed&quot;:&quot;0x5eed1234 (unmodified runtime default)&quot;,&quot;started&quot;:1794432475451,&quot;ended&quot;:1794432485438,&quot;ms&quot;:9987,&quot;exit&quot;:1,&quot;signal&quot;:null,&quot;error&quot;:null,&quot;timeout&quot;:false,&quot;cancelled&quot;:null,&quot;processTreeRssPeakBytes&quot;:831512576,&quot;sampledContainerPeakBytes&quot;:5368696832,&quot;cgroupBefore&quot;:{&quot;memory.current&quot;:&quot;4507500544&quot;,&quot;memory.peak&quot;:&quot;5368741888&quot;,&quot;memory.events&quot;:&quot;low 0\\nhigh 0\\nmax 22614\\noom 446\\noom_kill 36\\noom_group_kill 0&quot;},&quot;cgroupAfter&quot;:{&quot;memory.current&quot;:&quot;4657082368&quot;,&quot;memory.peak&quot;:&quot;5368741888&quot;,&quot;memory.events&quot;:&quot;low 0\\nhigh 0\\nmax 32736\\noom 655\\noom_kill 50\\noom_group_kill 0&quot;},&quot;cleanup&quot;:{&quot;owned&quot;:[{&quot;pid&quot;:15407,&quot;ppid&quot;:12888,&quot;pgid&quot;:15407,&quot;start&quot;:&quot;55275521&quot;,&quot;state&quot;:&quot;S&quot;},{&quot;pid&quot;:15442,&quot;ppid&quot;:15407,&quot;pgid&quot;:15407,&quot;start&quot;:&quot;55275535&quot;,&quot;state&quot;:&quot;R&quot;}],&quot;survivors&quot;:[],&quot;childCloseAwaited&quot;:true,&quot;scratchOwner&quot;:12888}}\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: {\"command\":[\"/usr/local/bin/node\",\"--import\",\"./tests/net/register.mjs\",\"--import\",\"./tests/net/fixtures/nx77/preload.mjs\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"tests/net/fixtures/nx77/scenario.mjs\"],\"seed\":\"0x5eed1234 (unmodified runtime default)\",\"started\":1794432475451,\"ended\":1794432485438,\"ms\":9987,\"exit\":1,\"signal\":null,\"error\":null,\"timeout\":false,\"cancelled\":null,\"processTreeRssPeakBytes\":831512576,\"sampledContainerPeakBytes\":5368696832,\"cgroupBefore\":{\"memory.current\":\"4507500544\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 22614\\noom 446\\noom_kill 36\\noom_group_kill 0\"},\"cgroupAfter\":{\"memory.current\":\"4657082368\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 32736\\noom 655\\noom_kill 50\\noom_group_kill 0\"},\"cleanup\":{\"owned\":[{\"pid\":15407,\"ppid\":12888,\"pgid\":15407,\"start\":\"55275521\",\"state\":\"S\"},{\"pid\":15442,\"ppid\":15407,\"pgid\":15407,\"start\":\"55275535\",\"state\":\"R\"}],\"survivors\":[],\"childCloseAwaited\":true,\"scratchOwner\":12888}}\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: {\"command\":[\"/usr/local/bin/node\",\"--import\",\"./tests/net/register.mjs\",\"--import\",\"./tests/net/fixtures/nx77/preload.mjs\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"tests/net/fixtures/nx77/scenario.mjs\"],\"seed\":\"0x5eed1234 (unmodified runtime default)\",\"started\":1794432475451,\"ended\":1794432485438,\"ms\":9987,\"exit\":1,\"signal\":null,\"error\":null,\"timeout\":false,\"cancelled\":null,\"processTreeRssPeakBytes\":831512576,\"sampledContainerPeakBytes\":5368696832,\"cgroupBefore\":{\"memory.current\":\"4507500544\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 22614\\noom 446\\noom_kill 36\\noom_group_kill 0\"},\"cgroupAfter\":{\"memory.current\":\"4657082368\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 32736\\noom 655\\noom_kill 50\\noom_group_kill 0\"},\"cleanup\":{\"owned\":[{\"pid\":15407,\"ppid\":12888,\"pgid\":15407,\"start\":\"55275521\",\"state\":\"S\"},{\"pid\":15442,\"ppid\":15407,\"pgid\":15407,\"start\":\"55275535\",\"state\":\"R\"}],\"survivors\":[],\"childCloseAwaited\":true,\"scratchOwner\":12888}}\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/net/nx77_traffic_fixture_isolation.test.mjs:25:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "{&quot;command&quot;:[&quot;/usr/local/bin/node&quot;,&quot;--import&quot;,&quot;./tests/net/register.mjs&quot;,&quot;--import&quot;,&quot;./tests/net/fixtures/nx77/preload.mjs&quot;,&quot;--test&quot;,&quot;--test-reporter=tap&quot;,&quot;--test-concurrency=1&quot;,&quot;tests/net/traffic_cd.test.mjs&quot;],&quot;seed&quot;:&quot;0x5eed1234 (unmodified runtime default)&quot;,&quot;started&quot;:1794432485456,&quot;ended&quot;:1794432492675,&quot;ms&quot;:7219,&quot;exit&quot;:1,&quot;signal&quot;:null,&quot;error&quot;:null,&quot;timeout&quot;:false,&quot;cancelled&quot;:null,&quot;processTreeRssPeakBytes&quot;:714838016,&quot;sampledContainerPeakBytes&quot;:5368627200,&quot;cgroupBefore&quot;:{&quot;memory.current&quot;:&quot;4657909760&quot;,&quot;memory.peak&quot;:&quot;5368741888&quot;,&quot;memory.events&quot;:&quot;low 0\\nhigh 0\\nmax 32736\\noom 655\\noom_kill 50\\noom_group_kill 0&quot;},&quot;cgroupAfter&quot;:{&quot;memory.current&quot;:&quot;3691589632&quot;,&quot;memory.peak&quot;:&quot;5368741888&quot;,&quot;memory.events&quot;:&quot;low 0\\nhigh 0\\nmax 33963\\noom 698\\noom_kill 55\\noom_group_kill 0&quot;},&quot;cleanup&quot;:{&quot;owned&quot;:[{&quot;pid&quot;:17730,&quot;ppid&quot;:12888,&quot;pgid&quot;:17730,&quot;start&quot;:&quot;55276521&quot;,&quot;state&quot;:&quot;S&quot;},{&quot;pid&quot;:17744,&quot;ppid&quot;:17730,&quot;pgid&quot;:17730,&quot;start&quot;:&quot;55276530&quot;,&quot;state&quot;:&quot;Z&quot;}],&quot;survivors&quot;:[],&quot;childCloseAwaited&quot;:true,&quot;scratchOwner&quot;:12888}}\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: {\"command\":[\"/usr/local/bin/node\",\"--import\",\"./tests/net/register.mjs\",\"--import\",\"./tests/net/fixtures/nx77/preload.mjs\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"tests/net/traffic_cd.test.mjs\"],\"seed\":\"0x5eed1234 (unmodified runtime default)\",\"started\":1794432485456,\"ended\":1794432492675,\"ms\":7219,\"exit\":1,\"signal\":null,\"error\":null,\"timeout\":false,\"cancelled\":null,\"processTreeRssPeakBytes\":714838016,\"sampledContainerPeakBytes\":5368627200,\"cgroupBefore\":{\"memory.current\":\"4657909760\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 32736\\noom 655\\noom_kill 50\\noom_group_kill 0\"},\"cgroupAfter\":{\"memory.current\":\"3691589632\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 33963\\noom 698\\noom_kill 55\\noom_group_kill 0\"},\"cleanup\":{\"owned\":[{\"pid\":17730,\"ppid\":12888,\"pgid\":17730,\"start\":\"55276521\",\"state\":\"S\"},{\"pid\":17744,\"ppid\":17730,\"pgid\":17730,\"start\":\"55276530\",\"state\":\"Z\"}],\"survivors\":[],\"childCloseAwaited\":true,\"scratchOwner\":12888}}\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: {\"command\":[\"/usr/local/bin/node\",\"--import\",\"./tests/net/register.mjs\",\"--import\",\"./tests/net/fixtures/nx77/preload.mjs\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"tests/net/traffic_cd.test.mjs\"],\"seed\":\"0x5eed1234 (unmodified runtime default)\",\"started\":1794432485456,\"ended\":1794432492675,\"ms\":7219,\"exit\":1,\"signal\":null,\"error\":null,\"timeout\":false,\"cancelled\":null,\"processTreeRssPeakBytes\":714838016,\"sampledContainerPeakBytes\":5368627200,\"cgroupBefore\":{\"memory.current\":\"4657909760\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 32736\\noom 655\\noom_kill 50\\noom_group_kill 0\"},\"cgroupAfter\":{\"memory.current\":\"3691589632\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 33963\\noom 698\\noom_kill 55\\noom_group_kill 0\"},\"cleanup\":{\"owned\":[{\"pid\":17730,\"ppid\":12888,\"pgid\":17730,\"start\":\"55276521\",\"state\":\"S\"},{\"pid\":17744,\"ppid\":17730,\"pgid\":17730,\"start\":\"55276530\",\"state\":\"Z\"}],\"survivors\":[],\"childCloseAwaited\":true,\"scratchOwner\":12888}}\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/net/nx77_traffic_fixture_isolation.test.mjs:25:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "{&quot;command&quot;:[&quot;/usr/local/bin/node&quot;,&quot;--import&quot;,&quot;./tests/net/register.mjs&quot;,&quot;--import&quot;,&quot;./tests/net/fixtures/nx77/preload.mjs&quot;,&quot;--test&quot;,&quot;--test-reporter=tap&quot;,&quot;--test-concurrency=1&quot;,&quot;tests/net/traffic_cd.test.mjs&quot;],&quot;seed&quot;:&quot;0x5eed1234 (unmodified runtime default)&quot;,&quot;started&quot;:1794432492683,&quot;ended&quot;:1794432500759,&quot;ms&quot;:8076,&quot;exit&quot;:1,&quot;signal&quot;:null,&quot;error&quot;:null,&quot;timeout&quot;:false,&quot;cancelled&quot;:null,&quot;processTreeRssPeakBytes&quot;:815304704,&quot;sampledContainerPeakBytes&quot;:5368709120,&quot;cgroupBefore&quot;:{&quot;memory.current&quot;:&quot;3657293824&quot;,&quot;memory.peak&quot;:&quot;5368741888&quot;,&quot;memory.events&quot;:&quot;low 0\\nhigh 0\\nmax 33963\\noom 698\\noom_kill 55\\noom_group_kill 0&quot;},&quot;cgroupAfter&quot;:{&quot;memory.current&quot;:&quot;3988062208&quot;,&quot;memory.peak&quot;:&quot;5368741888&quot;,&quot;memory.events&quot;:&quot;low 0\\nhigh 0\\nmax 34517\\noom 707\\noom_kill 57\\noom_group_kill 0&quot;},&quot;cleanup&quot;:{&quot;owned&quot;:[{&quot;pid&quot;:18682,&quot;ppid&quot;:12888,&quot;pgid&quot;:18682,&quot;start&quot;:&quot;55277244&quot;,&quot;state&quot;:&quot;S&quot;},{&quot;pid&quot;:18706,&quot;ppid&quot;:18682,&quot;pgid&quot;:18682,&quot;start&quot;:&quot;55277252&quot;,&quot;state&quot;:&quot;Z&quot;}],&quot;survivors&quot;:[],&quot;childCloseAwaited&quot;:true,&quot;scratchOwner&quot;:12888}}\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: {\"command\":[\"/usr/local/bin/node\",\"--import\",\"./tests/net/register.mjs\",\"--import\",\"./tests/net/fixtures/nx77/preload.mjs\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"tests/net/traffic_cd.test.mjs\"],\"seed\":\"0x5eed1234 (unmodified runtime default)\",\"started\":1794432492683,\"ended\":1794432500759,\"ms\":8076,\"exit\":1,\"signal\":null,\"error\":null,\"timeout\":false,\"cancelled\":null,\"processTreeRssPeakBytes\":815304704,\"sampledContainerPeakBytes\":5368709120,\"cgroupBefore\":{\"memory.current\":\"3657293824\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 33963\\noom 698\\noom_kill 55\\noom_group_kill 0\"},\"cgroupAfter\":{\"memory.current\":\"3988062208\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 34517\\noom 707\\noom_kill 57\\noom_group_kill 0\"},\"cleanup\":{\"owned\":[{\"pid\":18682,\"ppid\":12888,\"pgid\":18682,\"start\":\"55277244\",\"state\":\"S\"},{\"pid\":18706,\"ppid\":18682,\"pgid\":18682,\"start\":\"55277252\",\"state\":\"Z\"}],\"survivors\":[],\"childCloseAwaited\":true,\"scratchOwner\":12888}}\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: {\"command\":[\"/usr/local/bin/node\",\"--import\",\"./tests/net/register.mjs\",\"--import\",\"./tests/net/fixtures/nx77/preload.mjs\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"tests/net/traffic_cd.test.mjs\"],\"seed\":\"0x5eed1234 (unmodified runtime default)\",\"started\":1794432492683,\"ended\":1794432500759,\"ms\":8076,\"exit\":1,\"signal\":null,\"error\":null,\"timeout\":false,\"cancelled\":null,\"processTreeRssPeakBytes\":815304704,\"sampledContainerPeakBytes\":5368709120,\"cgroupBefore\":{\"memory.current\":\"3657293824\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 33963\\noom 698\\noom_kill 55\\noom_group_kill 0\"},\"cgroupAfter\":{\"memory.current\":\"3988062208\",\"memory.peak\":\"5368741888\",\"memory.events\":\"low 0\\nhigh 0\\nmax 34517\\noom 707\\noom_kill 57\\noom_group_kill 0\"},\"cleanup\":{\"owned\":[{\"pid\":18682,\"ppid\":12888,\"pgid\":18682,\"start\":\"55277244\",\"state\":\"S\"},{\"pid\":18706,\"ppid\":18682,\"pgid\":18682,\"start\":\"55277252\",\"state\":\"Z\"}],\"survivors\":[],\"childCloseAwaited\":true,\"scratchOwner\":12888}}\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/net/nx77_traffic_fixture_isolation.test.mjs:25:12)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx76_phone_fixture_ownership.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 11933,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/i1e_proof.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 13417,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb5b9_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 20244,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb5b2_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 23598,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx21_port_isolation.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 21631,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "server/test/nx152_workers.test.js",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 22777,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "The expression evaluated to a falsy value:\n\n  assert.ok(rows.some(row=>row.kind==='action'&&row.action==='catalog'))",
+          "detail": "[Error [ERR_TEST_FAILURE]: The expression evaluated to a falsy value:\n\n  assert.ok(rows.some(row=>row.kind==='action'&&row.action==='catalog'))\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(rows.some(row=>row.kind==='action'&&row.action==='catalog'))\n  \n      at TestContext.<anonymous> (file:///w/server/test/nx152_workers.test.js:172:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "ifError got unwanted exception: i1g_uws_unavailable",
+          "detail": "[Error [ERR_TEST_FAILURE]: ifError got unwanted exception: i1g_uws_unavailable] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: ifError got unwanted exception: i1g_uws_unavailable\n      at TestContext.<anonymous> (file:///w/server/test/nx152_workers.test.js:165:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n      at error (file:///w/server/bots/v2_scenarios.mjs:30:19)\n      at ChildProcess.<anonymous> (file:///w/server/bots/v2_scenarios.mjs:471:25)\n      at ChildProcess.emit (node:events:514:28)\n      at emit (node:internal/child_process:989:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: i1g_uws_unavailable\n        at error (file:///w/server/bots/v2_scenarios.mjs:30:19)\n        at ChildProcess.<anonymous> (file:///w/server/bots/v2_scenarios.mjs:471:25)\n        at ChildProcess.emit (node:events:514:28)\n        at emit (node:internal/child_process:989:14)\n        at process.processTicksAndRejections (node:internal/process/task_queues:91:21),\n    expected: null,\n    operator: 'ifError',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "ifError got unwanted exception: i1g_uws_unavailable",
+          "detail": "[Error [ERR_TEST_FAILURE]: ifError got unwanted exception: i1g_uws_unavailable] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: ifError got unwanted exception: i1g_uws_unavailable\n      at TestContext.<anonymous> (file:///w/server/test/nx152_workers.test.js:165:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n      at error (file:///w/server/bots/v2_scenarios.mjs:30:19)\n      at ChildProcess.<anonymous> (file:///w/server/bots/v2_scenarios.mjs:471:25)\n      at ChildProcess.emit (node:events:514:28)\n      at emit (node:internal/child_process:989:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: Error: i1g_uws_unavailable\n        at error (file:///w/server/bots/v2_scenarios.mjs:30:19)\n        at ChildProcess.<anonymous> (file:///w/server/bots/v2_scenarios.mjs:471:25)\n        at ChildProcess.emit (node:events:514:28)\n        at emit (node:internal/child_process:989:14)\n        at process.processTicksAndRejections (node:internal/process/task_queues:91:21),\n    expected: null,\n    operator: 'ifError',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "The input did not match the regular expression /worker_health/. Input:\n\n'i1g_uws_unavailable'",
+          "detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /worker_health/. Input:\n\n'i1g_uws_unavailable'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /worker_health/. Input:\n  \n  'i1g_uws_unavailable'\n  \n      at TestContext.<anonymous> (file:///w/server/test/nx152_workers.test.js:207:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'i1g_uws_unavailable',\n    expected: /worker_health/,\n    operator: 'match',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "The input did not match the regular expression /worker_source/. Input:\n\n'i1g_uws_unavailable'",
+          "detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /worker_source/. Input:\n\n'i1g_uws_unavailable'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /worker_source/. Input:\n  \n  'i1g_uws_unavailable'\n  \n      at TestContext.<anonymous> (file:///w/server/test/nx152_workers.test.js:226:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'i1g_uws_unavailable',\n    expected: /worker_source/,\n    operator: 'match',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "The input did not match the regular expression /aborted/. Input:\n\n'i1g_uws_unavailable'",
+          "detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /aborted/. Input:\n\n'i1g_uws_unavailable'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /aborted/. Input:\n  \n  'i1g_uws_unavailable'\n  \n      at TestContext.<anonymous> (file:///w/server/test/nx152_workers.test.js:243:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'i1g_uws_unavailable',\n    expected: /aborted/,\n    operator: 'match',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "The input did not match the regular expression /aborted/. Input:\n\n'i1g_uws_unavailable'",
+          "detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /aborted/. Input:\n\n'i1g_uws_unavailable'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /aborted/. Input:\n  \n  'i1g_uws_unavailable'\n  \n      at TestContext.<anonymous> (file:///w/server/test/nx152_workers.test.js:243:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'i1g_uws_unavailable',\n    expected: /aborted/,\n    operator: 'match',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/i18n/nx131_js_scan.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 18462,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb5b8_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 19137,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb5b6_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 23926,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/nx78_cityx_fixture_isolation.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 8013,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g3c_crane.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 19997,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/i1d_online.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 4024,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/net/traffic16_sim.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 15839,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb5b5_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 15902,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "js/gfx/street/wires.js\n+ actual - expected\n\n+ 'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453'\n- '95aa1c4525d85b35102cc42763d0baa6e462835c7f5b8366da150e12bc0e081c'",
+          "detail": "[Error [ERR_TEST_FAILURE]: js/gfx/street/wires.js\n+ actual - expected\n\n+ 'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453'\n- '95aa1c4525d85b35102cc42763d0baa6e462835c7f5b8366da150e12bc0e081c'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: js/gfx/street/wires.js\n  + actual - expected\n  \n  + 'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453'\n  - '95aa1c4525d85b35102cc42763d0baa6e462835c7f5b8366da150e12bc0e081c'\n  \n      at TestContext.<anonymous> (file:///w/tests/gfx_xb5b5_contract.test.mjs:66:55)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453',\n    expected: '95aa1c4525d85b35102cc42763d0baa6e462835c7f5b8366da150e12bc0e081c',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/d5_brand.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 30813,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/net/nx79_road_scope_lifetime.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 34466,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "started worker records exit",
+          "detail": "[Error [ERR_TEST_FAILURE]: started worker records exit] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: started worker records exit\n      at exercise (file:///w/tests/net/nx79_road_scope_lifetime.test.mjs:51:41)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (file:///w/tests/net/nx79_road_scope_lifetime.test.mjs:89:17)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx07_migration_scope.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 14097,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "migration 220 target failed\nTAP version 13\n# Subtest: tests/v2/migration_220.test.mjs\nnot ok 1 - tests/v2/migration_220.test.mjs\n  ---\n  duration_ms: 3760.569533\n  type: 'test'\n  location: '/w/tests/v2/migration_220.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3775.473794\n\n\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: migration 220 target failed\nTAP version 13\n# Subtest: tests/v2/migration_220.test.mjs\nnot ok 1 - tests/v2/migration_220.test.mjs\n  ---\n  duration_ms: 3760.569533\n  type: 'test'\n  location: '/w/tests/v2/migration_220.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3775.473794\n\n\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: migration 220 target failed\n  TAP version 13\n  # Subtest: tests/v2/migration_220.test.mjs\n  not ok 1 - tests/v2/migration_220.test.mjs\n    ---\n    duration_ms: 3760.569533\n    type: 'test'\n    location: '/w/tests/v2/migration_220.test.mjs:1:1'\n    failureType: 'testCodeFailure'\n    exitCode: ~\n    signal: 'SIGKILL'\n    error: 'test failed'\n    code: 'ERR_TEST_FAILURE'\n    ...\n  1..1\n  # tests 1\n  # suites 0\n  # pass 0\n  # fail 1\n  # cancelled 0\n  # skipped 0\n  # todo 0\n  # duration_ms 3775.473794\n  \n  \n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/v2/nx07_migration_scope.test.mjs:14:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "G9r migration 240 target failed\nTAP version 13\n# Subtest: server/test/fleet_running.test.js\nnot ok 1 - server/test/fleet_running.test.js\n  ---\n  duration_ms: 3734.871717\n  type: 'test'\n  location: '/w/server/test/fleet_running.test.js:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3746.554491\n\n\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: G9r migration 240 target failed\nTAP version 13\n# Subtest: server/test/fleet_running.test.js\nnot ok 1 - server/test/fleet_running.test.js\n  ---\n  duration_ms: 3734.871717\n  type: 'test'\n  location: '/w/server/test/fleet_running.test.js:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: ~\n  signal: 'SIGKILL'\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3746.554491\n\n\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: G9r migration 240 target failed\n  TAP version 13\n  # Subtest: server/test/fleet_running.test.js\n  not ok 1 - server/test/fleet_running.test.js\n    ---\n    duration_ms: 3734.871717\n    type: 'test'\n    location: '/w/server/test/fleet_running.test.js:1:1'\n    failureType: 'testCodeFailure'\n    exitCode: ~\n    signal: 'SIGKILL'\n    error: 'test failed'\n    code: 'ERR_TEST_FAILURE'\n    ...\n  1..1\n  # tests 1\n  # suites 0\n  # pass 0\n  # fail 1\n  # cancelled 0\n  # skipped 0\n  # todo 0\n  # duration_ms 3746.554491\n  \n  \n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/v2/nx07_migration_scope.test.mjs:19:10)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx26_photo_host.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 19393,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb5b3_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 20981,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_patch_audit.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 31616,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb1_gate.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 6139,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g12_registration.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 8329,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/j9_cityx_content.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 8441,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g5e_authority.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 3473,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/i1d_swap.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 10025,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "server/test/nx151_shop_world.test.js",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 14151,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n\nError: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)",
+          "detail": "[Error [ERR_TEST_FAILURE]: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n\nError: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n  \n  Error: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)\n      at createTransport (file:///w/server/src/net/transport.js:84:31)\n      at startRest (file:///w/server/src/main.js:182:25)\n      at async startServer (file:///w/server/src/main.js:152:12)\n      at async bootTestServer (file:///w/server/test/helpers/client.mjs:19:15)\n      at async TestContext.<anonymous> (file:///w/server/test/nx151_shop_world.test.js:83:11)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "The validation function is expected to return &quot;true&quot;. Received false\n\nCaught error:\n\nError: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n\nError: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)",
+          "detail": "[Error [ERR_TEST_FAILURE]: The validation function is expected to return \"true\". Received false\n\nCaught error:\n\nError: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n\nError: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The validation function is expected to return \"true\". Received false\n  \n  Caught error:\n  \n  Error: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n  \n  Error: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)\n      at async TestContext.<anonymous> (file:///w/server/test/nx151_shop_world.test.js:228:7)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: Error: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n    \n    Error: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)\n        at createTransport (file:///w/server/src/net/transport.js:84:31)\n        at startRest (file:///w/server/src/main.js:182:25)\n        at async startServer (file:///w/server/src/main.js:152:12)\n        at async bootTestServer (file:///w/server/test/helpers/client.mjs:19:15)\n        at async file:///w/server/test/nx151_shop_world.test.js:229:19\n        at async waitForActual (node:assert:646:5)\n        at async strict.rejects (node:assert:769:25)\n        at async TestContext.<anonymous> (file:///w/server/test/nx151_shop_world.test.js:228:7)\n        at async Test.run (node:internal/test_runner/test:1409:7)\n        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),\n    operator: 'rejects',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "Cannot find package 'three' imported from /w/js/bridges.js",
+          "detail": "[Error [ERR_TEST_FAILURE]: Cannot find package 'three' imported from /w/js/bridges.js] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'three' imported from /w/js/bridges.js\n      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)\n      at packageResolve (node:internal/modules/esm/resolve:784:25)\n      at moduleResolve (node:internal/modules/esm/resolve:873:18)\n      at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n      at #resolve (node:internal/modules/esm/loader:687:17)\n      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n      at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {\n    code: 'ERR_MODULE_NOT_FOUND'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n\nError: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)",
+          "detail": "[Error [ERR_TEST_FAILURE]: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n\nError: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: transport: uWebSockets.js failed to load: This version of uWS.js (v20.70.0) supports only Node.js versions 22, 24 and 26 on (glibc) Linux, macOS and Windows, on Tier 1 platforms (https://github.com/nodejs/node/blob/master/BUILDING.md#platform-list).\n  \n  Error: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /w/server/node_modules/uWebSockets.js/uws_linux_x64_137.node)\n      at createTransport (file:///w/server/src/net/transport.js:84:31)\n      at startRest (file:///w/server/src/main.js:182:25)\n      at async startServer (file:///w/server/src/main.js:152:12)\n      at async bootTestServer (file:///w/server/test/helpers/client.mjs:19:15)\n      at async TestContext.<anonymous> (file:///w/server/test/nx151_shop_world.test.js:355:13)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb2b_compact.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 11564,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g12_schedule.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 22229,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/ld_queue_frontage.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 6798,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/gfx_xb5b4_contract.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 22214,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/cityx_traffic_data.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 19485,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g9r_parity.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 3511,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g9_fleet.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 7329,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "server/test/nx91_lifecycle.test.js",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 7313,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'eat',\n    'fleet_rental',\n+   'photo',\n+   'repair',\n    'ride',\n+   'tour'\n  ]",
+          "detail": "[Error [ERR_TEST_FAILURE]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'eat',\n    'fleet_rental',\n+   'photo',\n+   'repair',\n    'ride',\n+   'tour'\n  ]\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'eat',\n      'fleet_rental',\n  +   'photo',\n  +   'repair',\n      'ride',\n  +   'tour'\n    ]\n  \n      at TestContext.<anonymous> (file:///w/server/test/nx91_lifecycle.test.js:36:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1409:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'eat', 'fleet_rental', 'photo', 'repair', 'ride', 'tour' ],\n    expected: [ 'eat', 'fleet_rental', 'ride' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/i1f_http.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 5028,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/docs/nx141_van_hanh_v2_refs.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 9363,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx42_story_npc_targets.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 9000,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g12_server.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 30798,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/net/roadprobe.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 5216,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "dựng lưới 156.8 ms > 150 ms",
+          "detail": "[Error [ERR_TEST_FAILURE]: dựng lưới 156.8 ms > 150 ms] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: dựng lưới 156.8 ms > 150 ms\n      at TestContext.<anonymous> (file:///w/tests/net/roadprobe.test.mjs:167:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/g7_schema.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 11523,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/v2/nx74_npc_test_isolation.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 6821,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "test failed",
+          "detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: null, signal: 'SIGKILL' }"
+        }
+      ]
+    },
+    {
+      "id": "tests/lm/nx122_ubnd.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 3084,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "function buildUBND(x, z, rot) {\n+ actual - expected\n\n+ '7e85614de7a552799c1f59e0f2bb1975af0e975d3e80dc0439d02b1355b4d9be'\n- '4d43c6335ce27e5b092798a76c2ef8163c513a9cc41fdef22707a1422f24fc05'",
+          "detail": "[Error [ERR_TEST_FAILURE]:   function buildUBND(x, z, rot) {\n+ actual - expected\n\n+ '7e85614de7a552799c1f59e0f2bb1975af0e975d3e80dc0439d02b1355b4d9be'\n- '4d43c6335ce27e5b092798a76c2ef8163c513a9cc41fdef22707a1422f24fc05'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]:   function buildUBND(x, z, rot) {\n  + actual - expected\n  \n  + '7e85614de7a552799c1f59e0f2bb1975af0e975d3e80dc0439d02b1355b4d9be'\n  - '4d43c6335ce27e5b092798a76c2ef8163c513a9cc41fdef22707a1422f24fc05'\n  \n      at TestContext.sourceGate (file:///w/tests/lm/nx122_ubnd.test.mjs:209:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '7e85614de7a552799c1f59e0f2bb1975af0e975d3e80dc0439d02b1355b4d9be',\n    expected: '4d43c6335ce27e5b092798a76c2ef8163c513a9cc41fdef22707a1422f24fc05',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/lm/nx123_rap78.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 2581,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "legacy reconstruction must be reviewed if the source changes\n+ actual - expected\n\n+ '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n- '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'",
+          "detail": "[Error [ERR_TEST_FAILURE]: legacy reconstruction must be reviewed if the source changes\n+ actual - expected\n\n+ '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n- '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: legacy reconstruction must be reviewed if the source changes\n  + actual - expected\n  \n  + '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n  - '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n  \n      at guardedSource (file:///w/tests/lm/nx123_rap78.test.mjs:36:10)\n      at legacyCinema (file:///w/tests/lm/nx123_rap78.test.mjs:48:3)\n      at TestContext.<anonymous> (file:///w/tests/lm/nx123_rap78.test.mjs:406:32)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f',\n    expected: '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: legacy reconstruction must be reviewed if the source changes\n+ actual - expected\n\n+ '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n- '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n\n    at guardedSource (file:///w/tests/lm/nx123_rap78.test.mjs:36:10)\n    at legacyCinema (file:///w/tests/lm/nx123_rap78.test.mjs:48:3)\n    at tierProbe (file:///w/tests/lm/nx123_rap78.test.mjs:269:18)\n    at file:///w/tests/lm/nx123_rap78.test.mjs:403:9 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f',\n  expected: '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.21.0\n\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: legacy reconstruction must be reviewed if the source changes\n+ actual - expected\n\n+ '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n- '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n\n    at guardedSource (file:///w/tests/lm/nx123_rap78.test.mjs:36:10)\n    at legacyCinema (file:///w/tests/lm/nx123_rap78.test.mjs:48:3)\n    at tierProbe (file:///w/tests/lm/nx123_rap78.test.mjs:269:18)\n    at file:///w/tests/lm/nx123_rap78.test.mjs:403:9 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f',\n  expected: '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.21.0\n\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: node:internal/modules/run_main:107\n      triggerUncaughtException(\n      ^\n  \n  AssertionError [ERR_ASSERTION]: legacy reconstruction must be reviewed if the source changes\n  + actual - expected\n  \n  + '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n  - '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n  \n      at guardedSource (file:///w/tests/lm/nx123_rap78.test.mjs:36:10)\n      at legacyCinema (file:///w/tests/lm/nx123_rap78.test.mjs:48:3)\n      at tierProbe (file:///w/tests/lm/nx123_rap78.test.mjs:269:18)\n      at file:///w/tests/lm/nx123_rap78.test.mjs:403:9 {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f',\n    expected: '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n  \n  Node.js v24.21.0\n  \n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/lm/nx123_rap78.test.mjs:416:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        },
+        {
+          "type": "testCodeFailure",
+          "message": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: legacy reconstruction must be reviewed if the source changes\n+ actual - expected\n\n+ '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n- '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n\n    at guardedSource (file:///w/tests/lm/nx123_rap78.test.mjs:36:10)\n    at legacyCinema (file:///w/tests/lm/nx123_rap78.test.mjs:48:3)\n    at tierProbe (file:///w/tests/lm/nx123_rap78.test.mjs:269:18)\n    at file:///w/tests/lm/nx123_rap78.test.mjs:403:9 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f',\n  expected: '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.21.0\n\n\n1 !== 0",
+          "detail": "[Error [ERR_TEST_FAILURE]: node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: legacy reconstruction must be reviewed if the source changes\n+ actual - expected\n\n+ '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n- '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n\n    at guardedSource (file:///w/tests/lm/nx123_rap78.test.mjs:36:10)\n    at legacyCinema (file:///w/tests/lm/nx123_rap78.test.mjs:48:3)\n    at tierProbe (file:///w/tests/lm/nx123_rap78.test.mjs:269:18)\n    at file:///w/tests/lm/nx123_rap78.test.mjs:403:9 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f',\n  expected: '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.21.0\n\n\n1 !== 0\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: node:internal/modules/run_main:107\n      triggerUncaughtException(\n      ^\n  \n  AssertionError [ERR_ASSERTION]: legacy reconstruction must be reviewed if the source changes\n  + actual - expected\n  \n  + '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f'\n  - '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c'\n  \n      at guardedSource (file:///w/tests/lm/nx123_rap78.test.mjs:36:10)\n      at legacyCinema (file:///w/tests/lm/nx123_rap78.test.mjs:48:3)\n      at tierProbe (file:///w/tests/lm/nx123_rap78.test.mjs:269:18)\n      at file:///w/tests/lm/nx123_rap78.test.mjs:403:9 {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f',\n    expected: '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n  \n  Node.js v24.21.0\n  \n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (file:///w/tests/lm/nx123_rap78.test.mjs:416:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "tests/e10_hermetic_census.test.mjs",
+      "code": 1,
+      "signal": null,
+      "why": "mã thoát 1",
+      "ms": 388,
+      "failures": [
+        {
+          "type": "testCodeFailure",
+          "message": "Ungated external inputs:\ntests/npc5/nk1b.test.mjs: host path\n+ actual - expected\n\n+ [\n+   'tests/npc5/nk1b.test.mjs: host path'\n+ ]\n- []",
+          "detail": "[Error [ERR_TEST_FAILURE]: Ungated external inputs:\ntests/npc5/nk1b.test.mjs: host path\n+ actual - expected\n\n+ [\n+   'tests/npc5/nk1b.test.mjs: host path'\n+ ]\n- []\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: Ungated external inputs:\n  tests/npc5/nk1b.test.mjs: host path\n  + actual - expected\n  \n  + [\n  +   'tests/npc5/nk1b.test.mjs: host path'\n  + ]\n  - []\n  \n      at TestContext.<anonymous> (file:///w/tests/e10_hermetic_census.test.mjs:83:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'tests/npc5/nk1b.test.mjs: host path' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n}"
+        }
+      ]
+    }
+  ],
+  "rerunIds": [
+    "tests/v2/nx08_phone_contract.test.mjs",
+    "tests/nx82_gfx_contract_fixture_lifetime.test.mjs",
+    "tests/v2/migration_220.test.mjs",
+    "tests/gfx_xb1_kits.test.mjs",
+    "tests/v2/nx75_migration_fixture_lifetime.test.mjs",
+    "tests/v2/i1f_followup.test.mjs",
+    "tests/net/nx37_road_scope.test.mjs",
+    "tests/nx80_queue_fixture_isolation.test.mjs",
+    "tests/net/nx77_traffic_fixture_isolation.test.mjs",
+    "tests/gfx_xb5b9_contract.test.mjs",
+    "tests/gfx_xb5b2_contract.test.mjs",
+    "tests/gfx_xb5b6_contract.test.mjs",
+    "tests/nx78_cityx_fixture_isolation.test.mjs",
+    "tests/v2/g3c_crane.test.mjs",
+    "tests/v2/i1d_online.test.mjs",
+    "tests/net/traffic16_sim.test.mjs",
+    "tests/d5_brand.test.mjs",
+    "tests/net/nx79_road_scope_lifetime.test.mjs",
+    "tests/v2/nx26_photo_host.test.mjs",
+    "tests/gfx_xb5b3_contract.test.mjs",
+    "tests/gfx_xb1_gate.test.mjs",
+    "tests/v2/g12_registration.test.mjs",
+    "tests/j9_cityx_content.test.mjs",
+    "tests/v2/g5e_authority.test.mjs",
+    "tests/gfx_xb2b_compact.test.mjs",
+    "tests/v2/g12_schedule.test.mjs",
+    "tests/ld_queue_frontage.test.mjs",
+    "tests/gfx_xb5b4_contract.test.mjs",
+    "tests/cityx_traffic_data.test.mjs",
+    "tests/v2/g9r_parity.test.mjs",
+    "tests/v2/g9_fleet.test.mjs",
+    "tests/docs/nx141_van_hanh_v2_refs.test.mjs",
+    "tests/v2/nx42_story_npc_targets.test.mjs",
+    "tests/v2/g12_server.test.mjs",
+    "tests/net/roadprobe.test.mjs",
+    "tests/v2/g7_schema.test.mjs",
+    "tests/v2/nx74_npc_test_isolation.test.mjs"
+  ]
+}
