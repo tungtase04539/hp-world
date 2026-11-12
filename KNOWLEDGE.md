@@ -2531,6 +2531,18 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     127.0.0.1:20128 qua LaunchAgent vn.hpworld.9router (KeepAlive); KHÔNG chép DB/token từ laptop (token xoay vòng ⇒ bị thu hồi). Quota: GET
     /api/hp/quota chỉ trả lời request cục bộ (từ chối X-Forwarded-For) ⇒ VPS/laptop dùng `ssh -L` tới 127.0.0.1:20128. `next build` không có DATA_DIR
     tạo ~/.9router rỗng — export DATA_DIR trước khi build lại.
+101. **13/11 rạng sáng: NO-GO làn Mac phần lớn do advwatch tự xử lí; giới hạn thư mục E; tải host dùng chung; chữ biển toàn thế giới** —
+    (a) Dòng "STALL selfcheck việc hỏng chưa xử lí <tag>" của việc Mac KHÔNG có nghĩa phải viết vòng sửa: advwatch soát CẢ việc NO-GO, chạy lại
+    phần kiểm còn thiếu và gộp nếu đạt (13/11 00:51–01:19 gộp NX266/267/269/274/275/276/280/288/295/307 — NO-GO chỉ vì bộ chọn test quá giờ
+    lúc Mac quá tải) hoặc tự xếp <tag>FU. Chỉ phân loại/viết <tag>F khi đã có ADV_DONE mà KHÔNG có NOIBO_MERGED và KHÔNG có FU; nháp viết
+    trùng thì đổi đuôi .superseded-advwatch (không để specq/Claude thả nhầm).
+    (b) Thư mục bằng chứng E của việc Mac được runner chép về nguyên khối: chỉ tệp thường, ≤ 4 tầng, ≤ ~400 tệp, không symlink/worktree — vượt là
+    mất TOÀN BỘ kết quả (việc thành mồ côi). Cây nguồn tạm (git worktree add --detach) đặt ở mktemp -d ngoài E, gỡ bằng trap EXIT.
+    (c) Ngưỡng "tải không kiểm soát" của việc đo trên Mac dùng chung phải ≥ 1,6×ncpu (Mac chạy thường trực 1,0–1,5×ncpu dưới trần macq); đặt
+    load1 > ncpu là việc dừng ngay. Thứ tự ABBA khử trôi chậm, ghi tải từng lượt.
+    (d) Gate B (GBRg): phố T1 giữ thường trú chữ biển của CẢ thế giới — 1964 MiB vân chữ / 2157 MiB CPU so với trần gfx2TexMiB 48 MiB; dây điện
+    một mình 45,9 MiB > trần 40,8 MiB (15 % dư). Đổi một dòng ngân sách không cứu được ⇒ quyết kỹ thuật: GIỮ ngân sách, thường trú theo tầm
+    nhìn (trang chữ/dây chỉ gần camera, LRU, chỗ chờ khi trang chưa nạp) — gói GBRh trước lượt đo XB10bKM.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
