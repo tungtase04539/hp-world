@@ -1,8 +1,8 @@
 # NPCM7 — NPC80 body bridge
 
-The opt-in bridge is implemented and its 23 focused tests pass. Delivery remains **NO-GO**. NPCM7FU adds repeated strict comparisons, diff bounds and a targeted freeze for the v2 solo clock that moves the needs HUD. Historical A4 remains unvalidated: this Linux box lacks the original BASE/storage Git objects and Apple Metal. The original failed native results below are retained; local SwiftShader diagnostics do not replace them. The scene/budget/stats golden still matches byte-for-byte.
+The native A4 flag-off gate passes all six views within the measured BASE noise floor. The focused bridge suite passes 23/23 and the scene/budget/stats golden is byte-identical. **Delivery is GO.** Pending named assets retain humanoid fallback; NPCM9 owns art-recognition and performance approval.
 
-The sections through “NPCM7 (2026-11-12)” preserve the original delivery record and its historical hashes/commands. The NPCM7FU section below records this box follow-up.
+The native Mac follow-up at the end records the current evidence and pinned BASE. Earlier NPCM7 and Linux NPCM7FU sections preserve their historical results, hashes and commands.
 
 ## Source and inputs
 
@@ -202,4 +202,105 @@ node tools/qa/npcm_identity.mjs --base 63c99f94be8d0209180896a85a77643c1929d9b9 
 
 That run must supply all six strict rows and three candidate comparisons per row before changing this report to GO. The historical screenshots were not attached, so their diff boxes and a causal link to the local hunger-ring pixels cannot be asserted. There is no measured above-floor candidate under the new controls to justify a runtime hook fix. NPCM9 retains art-recognition and performance approval; this follow-up grants neither.
 
-STATUS: NO-GO: NPCM7FU controls implemented; native A4 baseline/Metal evidence unavailable
+## NPCM7FU — native Mac validation (2026-11-13)
+
+This section supplies the current delivery decision. BASE is **`4143ff6bf421781a48adf270fba642dfca507283`**, the clean starting HEAD on `mac/NPCM7FU`. All three file-content preconditions passed. Product source under `js/` remains identical to that commit. The new evidence root is **`/Users/macstudio/hp-world-work/jobs-out/NPCM7FU`** (`E`). The containing commit is the delivery commit; `E/delivery_receipt.json` records its SHA after committing. Capture provenance uses the source hashes below because the candidate was uncommitted during capture.
+
+### Reproduced noise and its source
+
+Ten independent original-clock BASE contexts per tier supply five disjoint pairs and all **45 pair comparisons** for each n01 view. The componentwise maxima are:
+
+| Original-clock view | BASE captures / pairs | Differing pixels | Absolute channel error | Maximum delta |
+| --- | ---: | ---: | ---: | ---: |
+| T3/K1-n01 | 10 / 45 | 12 | 625 | 96 |
+| T1/K1-n01 | 10 / 45 | 1 | 1 | 1 |
+
+All pair bounds, first/later screenshots and HUD state are retained in `identity-motion-native/result.json`. Diagnostic output has `diagnosticOnly:true`, `pass:null` and zero candidate runs. The BASE-only floor is measured independently of candidate captures.
+
+The reproduced native n01 variation comes from **`v2transit-bus-far`**, a distant bus down the street. A five-second source probe changes **19 pixels / 957 absolute channel units / maximum delta 77**, in the box **`(1102,241,7,5)`**. Bus 0 moves from `(-44.606979,2.110000,-488.373840)` to `(-45.423271,2.110000,-532.229004)`. Its projected bounds cover the changed pixels. See `bus-cause.json`, `bus-motion-probe/result.json`, and the enlarged `motion-triptych.png`. The source probe is one BASE boot and adds no acceptance noise samples.
+
+`js/v2/transit.js` samples `ctx.nowMs()` every frame. `js/v2/world.js` supplies that clock from `createWorldClock`, whose default monotonic source advances despite fixed UTC, `perfstatic` and zero simulation delta. The existing served-clock freeze stabilizes transit as well as the needs HUD. The prior Linux diagnosis observed the HUD; the native trace identifies the bus in this view. The tour guide is hidden here, and no tour-wave control is retained.
+
+An earlier controlled native profile, retained in `identity-controlled-final`, exposed an additional wall-clock source at T1/n05: the timed `audioSubtitle` cue “Tôi chỉ cho.” changed **32,216 pixels / 10,290,520 absolute / maximum delta 166** in `(192,554,896,36)`. That profile also failed the strict gate: candidate maximum delta 213 exceeded the measured 166, while its worst pixel count and channel sum were 32,216 / 10,290,520. The failed result remains retained. A fresh capture profile fixes the source clock before measuring a new floor. The served `FileAudio` copy now pins its existing `options.clock` default to phase zero. The subtitle element and normal renderer remain in place; there is no CSS hiding, pixel mask or numerical allowance for the transient cue. The fixed-clock two-BASE source probe and its five-second repeats are retained in `audio-clock-probe/`; they are diagnostics only and contribute no acceptance samples.
+
+### Strict controlled flag-off gate
+
+One native arm64 Chromium 157.0.8103.51 browser per harness run uses **ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Version 27.2 (Build 26B118))**, with `gpulock` acquisition and final cleanup recorded. The controlled run boots ten BASE contexts, three candidate-off contexts and one pending-assets candidate-on context per tier. All three named views retain 1280×720, DPR 1, seed 1313882957, fixed 10:00/clear, the original 20-second settle and at least 240 frames. There are **84 retained screenshots across 28 independent contexts**. Every target is asserted in view.
+
+Each floor is the componentwise maximum of all 45 BASE pairs. Each of the three candidates must pass against **every one of the ten BASE captures**, using differing pixels, total absolute RGBA channel error and maximum channel delta. All pixels remain included; no mask or added tolerance is used. Table entries are **pixels / absolute error / maximum delta**; each candidate cell is its worst comparison against all ten BASE captures.
+
+| Tier | View | BASE floor, 45 pairs | Candidate run 1 | Candidate run 2 | Candidate run 3 | Gate |
+| --- | --- | --- | --- | --- | --- | --- |
+| T3 | K1-n01 | 4 / 39 / 13 | 4 / 39 / 13 | 4 / 39 / 13 | 4 / 39 / 13 | PASS |
+| T3 | K1-n02 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | PASS |
+| T3 | K1-n05 | 5 / 29 / 8 | 5 / 29 / 8 | 5 / 29 / 8 | 5 / 29 / 8 | PASS |
+| T1 | K1-n01 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | PASS |
+| T1 | K1-n02 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | PASS |
+| T1 | K1-n05 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | PASS |
+
+**All six controlled rows pass every measured BASE comparison.** All three candidate runs meet the strict floor, and `index.js` remains unchanged. Full pairs, bounds, file hashes, run states and requests are in `identity-controlled-audio/result.json` and `requests.json`.
+
+The served copies freeze the companion-head phase, solo-world clock and file-audio presentation clock. Production files, the global scheduling clock, work queues, timers and the visible needs HUD remain intact. These input/served hashes agree across all 28 arms:
+
+| Served clock source | Input SHA-256 | Served SHA-256 |
+| --- | --- | --- |
+| `js/audio_files.js` | `a71627f22104599560918d6fc9b0568af641fefafc0e6e192ccfded84ebee708` | `921c26f4f904372f2954fbc9d204260be65adf66e86f0a8abb28d75a7c504ad8` |
+| `js/life2.js` | `3b6b1274c30be3259271c88c2e9ffa14e85301705a3c756cd3542cc6c51f0a13` | `5ed79e13bc3bc0f55f75454eed3a9a76f15cfe2ff71d9cb9e92cf3d41589b1ce` |
+| `js/v2/world.js` | `6290be0ebf201cc98231615dc25d0ada8b35dd7f91c0d58e8e950aab09337f6c` | `c724fd3a9fbd1f6583812df0c637eab09956bf2b349f4879bf079a11650bd4c3` |
+
+All six flag-on captures have `status:'no-assets'` and zero bound replacements; visible NPC80 slots retain the humanoid fallback. The existing real-GPU proxy mechanics probe also passes its four-triangle/one-call and L1-return checks. These are functional bridge checks. **NPCM9 retains named-art recognition and performance approval.** Native run/page/server errors are zero; the browser, loopback server and GPU lease close in `finally`.
+
+### Focused regression and affected tests
+
+The focused suite retains **23 cases: 23 pass, zero fail/skip/cancel/TODO** (`bridge-audio-acceptance.tap`). The extended comparator case executes the actual served `createWorldClock`: with fixed UTC and advancing monotonic time, the original world clock advances 5000 ms and the audio clock advances five seconds, while both frozen copies stay fixed. Explicit audio clock injection is preserved and `performance.now()` stays live. The same final test against the pinned BASE harness gives **22 pass / one expected new regression failure**, at “js/audio_files.js: explicit capture-clock control required” (`bridge-base-audio-regression.tap`). The BASE harness is loaded from `git show 4143ff6…:tools/qa/npcm_identity.mjs`; runtime source and fixtures stay unchanged.
+
+The actual 60-step golden is byte-identical to `tests/npcm/fixtures/bridge/flagoff_snapshot.json`: **54,696 bytes**, SHA-256 `ff5f54954434243c8a89e4bd39cd43f87dcc59ccc4c89e31a327d5090b95c9ed`. Flag-off importer calls remain zero.
+
+The selector chooses **46/1527 files, `full:false`**. The plain required `--run` and a per-test-timeout attempt stall after the inherited I1e `/proc` failure leaves a worker open. Their bounded logs remain in `selected-tests.log` and `selected-tests-bounded.log`. The completed replay adds Node's `--test-force-exit` to the selector's test-runner subprocesses through `E/selector-force-exit.mjs`; assertions, selected files and reporters remain intact. It finishes with this literal footer:
+
+```text
+TEST_SELECT pass=660 fail=17 files=46 ms=668730 skip=10
+```
+
+**15 failures reproduce on a clean detached checkout of the pinned BASE**, with matching causes and unchanged test sources. Classification and fingerprints are retained in `selected-failure-classification-audio.json`. Thirteen normalized diagnostic bodies match completely. Two NX86 cases differ only in trailing Node child-process completion frames; their Python `prctl` failure and project stack match. These are **base/env**, with no new focused-test failure:
+
+| Selected failures | Cases | Matching BASE cause | BASE evidence |
+| --- | ---: | --- | --- |
+| NX86 | 4 | Python `prctl` symbol absent on macOS | `base-env-nx86.tap` |
+| G16a / NX46 | 2 | Existing `content/v2/so16/art.json` generation mismatch | `base-env-v2-focused.tap` |
+| I1e | 1 | `ENOENT` scanning Linux `/proc` | `base-env-v2-focused.tap`, `base-env-i1e-force-exit.tap` |
+| NX07 | 2 | Linux supervisor rejects Darwin | `base-env-v2-focused.tap` |
+| NX75 | 4 | Linux supervisor/startup ownership fixture unavailable | `base-env-nx75.tap` |
+| Pages | 2 | Identical existing source-context findings; guarded stub dry-run exits 1 instead of 2 | `base-env-pages.tap` |
+
+The two additional NXJc/NXJcc native-viewport failures produced no required capture rows during a 180-second selected-run attempt. Fresh isolated BASE and candidate runs each pass **2/2**, with zero skips (`base-env-nxjc-audio.tap`, `candidate-nxjc-audio-retry.tap`). They are retained as transient capture outcomes, separately from the BASE failures. The original two failures remain in the literal selector footer.
+
+The Pages release-check test uses `stub_wrangler`; it performs no deployment or account access. The full suite was never run. The delivery decision concerns this follow-up's strict native gate and its passing focused regression.
+
+### Commands, provenance and scope
+
+All long commands have external deadlines. The final launcher waits for the previous capture and source probe to close, then starts the ordinary identity command with a 3600-second child deadline; `audio-controlled-process.json` retains its exact arguments and ownership record. With `BASE=4143ff6bf421781a48adf270fba642dfca507283` and `E` as above, the principal commands are:
+
+```sh
+timeout 2700 node tools/qa/npcm_identity.mjs --base "$BASE" --diagnose-motion --out "$E/identity-motion-native"
+timeout 3900 node "$E/run-audio-identity.mjs"
+NPCM7_SNAPSHOT_OUT="$E/flagoff_actual_snapshot_audio.json" timeout 600 node --test --test-concurrency=1 tests/npcm/bridge.test.mjs
+timeout 600 node --import "$E/base-harness-loader.mjs" --test --test-concurrency=1 tests/npcm/bridge.test.mjs
+timeout 3600 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run
+timeout 2400 node --import "$E/selector-force-exit.mjs" /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run --test-timeout 120000
+```
+
+Assets were exported locally from immutable storage commit `0120be106238e95d8db230ce960061a1defa15ec`, whose ancestry is verified, into `E`. The exporter now archives and unpacks sequentially after the piped export failed before browser launch. `--assets` reuses this complete job-local export. No package installation, network fetch, push, deployment, server restart, child agent or credential/auth-home access was used. No unverified PID was signalled. Exploratory source probes and rejected hypotheses remain in `E`; the accepted captures use their own fresh directory.
+
+Only `tools/qa/npcm_identity.mjs`, `tests/npcm/bridge.test.mjs` and this report change. The new harness adds BASE-only motion diagnosis, bus/HUD/subtitle state, the audio clock freeze and robust local asset export; the existing strict thresholds are preserved. Final capture code hashes are:
+
+| File | SHA-256 |
+| --- | --- |
+| `tools/qa/npcm_identity.mjs` | `57321072eff2d7bcbaeac18a11435e3293cf2a67249ee5d476b29b13596c50ae` |
+| `tests/npcm/bridge.test.mjs` | `ee79fcb58b92cf33a70687832702598b4683932bffae3daca87e9c76f516373b` |
+| `js/npc80/index.js` | `0a5bfee7a627f6495f5d88aefee5aeb60a94ff72dd9656a45f6dad9579daea0b` |
+| `js/npc80/npcm_bridge.js` | `dc5f827703d8fec50bbf296741fd7379b726bbe5b506d3c4b67e89eb0966721a` |
+
+`git diff --check`, source/scope parity, all 84 capture hashes, clock controls, six strict rows, zero bridge requests in flag-off application arms, the explicit proxy import, fallback, golden, focused/base regression and the literal selector footer are checked in `E/delivery-audit.json`. `E/NPCM7FU_REPORT.md` is byte-identical to this report.
+
+STATUS: GO

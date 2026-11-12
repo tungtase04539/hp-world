@@ -142,7 +142,7 @@ async function fixture({ tier = 1, count = 3, search = '?qa=1&npcm=1', hostname 
 }
 
 if (process.env.NPCM7_RECORD_GOLDEN !== '1') {
-  test('identity comparator decodes all PNG row filters and counts exact RGBA pixel differences', async () => {
+  test('identity comparator decodes all PNG row filters and counts exact RGBA pixel differences', async t => {
     await feature();
     const { pngPixels, pixelDifference, compareIdentityCaptures, freezeCaptureClock } = await import('../../tools/qa/npcm_identity.mjs');
     const image = (delta, changes = []) => {
@@ -187,14 +187,54 @@ if (process.env.NPCM7_RECORD_GOLDEN !== '1') {
     assert.throws(() => compareIdentityCaptures(baselines.slice(1), candidates), /five independent BASE pairs/);
     assert.throws(() => compareIdentityCaptures(baselines, candidates.slice(1)), /three candidate runs/);
     assert.throws(() => compareIdentityCaptures(baselines, candidates.map(capture => ({ ...capture, file: 'same' }))), /distinct capture/);
-    for (const file of ['js/life2.js', 'js/v2/world.js']) {
+    for (const file of ['js/life2.js', 'js/v2/world.js', 'js/audio_files.js']) {
       const original = await fs.readFile(new URL(file, root)), frozen = freezeCaptureClock(file, original);
+      assert.ok(frozen, file + ': explicit capture-clock control required');
       assert.equal(frozen.source.inputSha256, sha(original)); assert.equal(frozen.source.servedSha256, sha(frozen.body));
       assert.notDeepEqual(frozen.body, original); assert.deepEqual(await fs.readFile(new URL(file, root)), original);
       assert.throws(() => freezeCaptureClock(file, Buffer.from('changed source')), /capture-clock anchor changed/);
       assert.throws(() => freezeCaptureClock(file, Buffer.concat([original, original])), /capture-clock anchor changed/);
     }
     assert.equal(freezeCaptureClock('js/npc80/index.js', Buffer.from('unchanged')), null);
+
+    // A motion control must actually advance the production solo clock. If it
+    // silently applies the acceptance freeze, a clean diagnosis proves nothing.
+    const worldSource = await fs.readFile(new URL('js/v2/world.js', root));
+    const diagnostic = freezeCaptureClock('js/v2/world.js', worldSource, { diagnoseMotion: true });
+    assert.deepEqual(diagnostic.body, worldSource, 'motion diagnosis must serve the original world clock');
+    assert.equal(diagnostic.source.frozen, false);
+    const companion = await fs.readFile(new URL('js/life2.js', root));
+    assert.deepEqual(freezeCaptureClock('js/life2.js', companion, { diagnoseMotion: true }).body,
+      freezeCaptureClock('js/life2.js', companion).body, 'only the suspected clock differs between controls');
+    let elapsed = 0;
+    const mock = t.mock.method(performance, 'now', () => elapsed);
+    try {
+      const clockFrom = async bytes => {
+        const source = bytes.toString().match(/^export function createWorldClock\([^]*?^\}/m)?.[0];
+        assert.ok(source, 'exercise the actual served createWorldClock implementation');
+        const module = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+        return module.createWorldClock({}, { utc: () => hour(10) });
+      };
+      const moving = await clockFrom(diagnostic.body), fixed = await clockFrom(freezeCaptureClock('js/v2/world.js', worldSource).body);
+      assert.equal(moving(), Math.floor(hour(10))); assert.equal(fixed(), Math.floor(hour(10)));
+      elapsed = 5000;
+      assert.equal(moving(), Math.floor(hour(10)) + 5000, 'original solo clock advances despite fixed UTC and simulation dt');
+      assert.equal(fixed(), Math.floor(hour(10)), 'acceptance freezes only the served visual clock');
+      assert.equal(performance.now(), 5000, 'scheduling clock stays live');
+      const audioSource = await fs.readFile(new URL('js/audio_files.js', root));
+      const audioDiagnostic = freezeCaptureClock('js/audio_files.js', audioSource, { diagnoseMotion: true });
+      assert.deepEqual(audioDiagnostic.body, audioSource, 'diagnosis retains the original subtitle clock');
+      const audioClockFrom = (bytes, options = {}) => {
+        const expression = bytes.toString().match(/this\.clock = ([^;]+);/)?.[1];
+        assert.ok(expression, 'exercise the actual served audio clock seam');
+        return new Function('options', 'performance', 'return ' + expression)(options, performance);
+      };
+      const audioFixedSource = freezeCaptureClock('js/audio_files.js', audioSource).body;
+      const audioMoving = audioClockFrom(audioDiagnostic.body), audioFixed = audioClockFrom(audioFixedSource);
+      elapsed = 0; assert.equal(audioMoving(), 0); assert.equal(audioFixed(), 0);
+      elapsed = 5000; assert.equal(audioMoving(), 5); assert.equal(audioFixed(), 0);
+      assert.equal(audioClockFrom(audioFixedSource, { clock: () => 9.5 })(), 9.5, 'explicit clock injection is preserved');
+    } finally { mock.mock.restore(); }
   });
 
   test('FEATURE NPCM7 Provides patterns and flag-on real index lazily imports only after content is ready', async t => {
