@@ -171,9 +171,10 @@ export function buildStreetDressing(input,ctx){
  let staticFacts=deferred?null:structuredClone({hour:base.hour,date:base.date,weather:base.weather,events:base.events,lunar:base.lunar}),planOriginFacts=staticFacts,
   planSource='live',planKey=null,qaPlanLoader=null,planFetch=null;
  let pendingFacts=null,bootPending=deferred,bootTimer=null,bootPreviousKey=null,bootFirstParts=null,bootUpdates=0;
- const bootFactChanges=[],waiters=new Set();let taskYield=createStreetYield();
+ const bootFactChanges=[],refreshCauses=[],waiters=new Set();let taskYield=createStreetYield();
  let planStartedAtMs=deferred?null:initialPlanStartedAtMs,firstReadyAtMs=null,lastPlanMs=deferred?null:streetNow()-initialPlanStartedAtMs,
-  lastPlanSlices=0,lastPlanYields=0,cancelledPlans=0,coalescedRefreshes=0;
+  lastPlanSlices=0,lastPlanYields=0,cancelledPlans=0,coalescedRefreshes=0,
+  firstPlanMs=lastPlanMs,firstPlanSlices=0,planBusyMs=0,activationsWhilePlanning=0;
  const geometryKey=visualKey;
  let geometry=geometryKey(plan);
  const legacyPlan={...plan,items:plan.items.filter(legacyItem)};
@@ -262,6 +263,12 @@ export function buildStreetDressing(input,ctx){
   const date=f.date&&typeof f.date==='object'?[f.date.year??null,f.date.month,f.date.day]:f.date;
   return JSON.stringify([f.hour===null?null:Math.floor(f.hour),date,w?.state??null,!!(w?.wet||w?.rain||w?.wetness>0||w?.precipitation>.05),f.events,f.lunar]);
  }
+ function planTriggerKey(f){return JSON.stringify([f.hour===null?null:Math.floor(f.hour),(f.weather?.wet??f.weather?.rain??0)>0,f.events,f.lunar]);}
+ function changedFacts(before,after){
+  const components=key=>{const p=JSON.parse(key);return [p[0],p[1],[p[2],p[3]],p[4],p[5]];};
+  const a=components(factKey(before)),b=components(factKey(after));
+  return ['hour','date','weather','events','lunar'].filter((name,i)=>JSON.stringify(a[i])!==JSON.stringify(b[i]));
+ }
  function clearBootTimer(){if(bootTimer!==null){clearTimeout(bootTimer);bootTimer=null;}}
  function observeBootFacts(nextKey){
   if(bootUpdates>=2)return;
@@ -284,23 +291,27 @@ export function buildStreetDressing(input,ctx){
   const stable=bootPreviousKey===nextKey;bootPreviousKey=nextKey;
   if(stable&&f.weather!==null&&f.date!==null){bootPending=false;clearBootTimer();refresh(f);}
  }
- function isSettled(){return readyFlag&&!planning&&!needsInitialPlan&&!pending&&(!pendingFacts||factKey(pendingFacts)===clockKey);}
+ function isSettled(){return readyFlag&&!planning&&!needsInitialPlan&&!pending&&(!pendingFacts||planTriggerKey(pendingFacts)===clockKey);}
+ function hasFirstReady(){return firstReadyAtMs!==null&&current!==null;}
+ function settlement(mode,ms){return mode==='firstReady'?{ready:readyFlag,planning,firstReadyAtMs,ms,mode}:{ready:true,planning:false,ms,source:planSource};}
  function notifySettled(error=null){
   error??=disposed?Error('Street dressing disposed'):failure?Error(failure.message):null;
-  if(!error&&!isSettled())return;
   const now=streetNow();
-  for(const waiter of waiters){waiters.delete(waiter);clearTimeout(waiter.timer);
-   if(error)waiter.reject(error);else waiter.resolve({ready:true,planning:false,ms:now-waiter.start,source:planSource});}
+  for(const waiter of waiters){
+   if(!error&&!(waiter.mode==='firstReady'?hasFirstReady():isSettled()))continue;
+   waiters.delete(waiter);clearTimeout(waiter.timer);
+   if(error)waiter.reject(error);else waiter.resolve(settlement(waiter.mode,now-waiter.start));}
  }
- function whenSettled({timeoutMs=30000}={}){
+ function whenSettled({timeoutMs=30000,firstReady=false}={}){
   return new Promise((resolve,reject)=>{
    if(!qaAllowed())return reject(Error('Street whenSettled requires local QA'));
    if(disposed)return reject(Error('Street dressing disposed'));
    if(failure)return reject(Error(failure.message));
    if(!Number.isFinite(timeoutMs)||timeoutMs<=0)return reject(Error('Positive finite street settlement timeout required'));
-   if(isSettled())return resolve({ready:true,planning:false,ms:0,source:planSource});
+   const mode=firstReady?'firstReady':'strict';
+   if(firstReady?hasFirstReady():isSettled())return resolve(settlement(mode,0));
    if(waiters.size>=32)return reject(Error('Street settlement waiter limit reached'));
-   const waiter={resolve,reject,start:streetNow(),timer:null};
+   const waiter={resolve,reject,mode,start:streetNow(),timer:null};
    waiter.timer=setTimeout(()=>{waiters.delete(waiter);reject(Error('Street settlement timeout'));},timeoutMs);waiters.add(waiter);
   });
  }
@@ -310,6 +321,7 @@ export function buildStreetDressing(input,ctx){
  }
  function launch(renderer){
   const token=++epoch;builds++;let candidate;
+  if(planning)activationsWhilePlanning++;
   pending={dispose(){}};
   const work=(async()=>{
    // In particular, OFF must not import the vehicle/card/material owner graph.
@@ -352,12 +364,12 @@ export function buildStreetDressing(input,ctx){
  }
  function update(camera){
   if(disposed)return;const start=performance.now();cameraNow=camera;publish();syncAtlas();
-  const f=facts(),nextKey=factKey(f);
-  observeBootFacts(nextKey);
+  const f=facts(),nextKey=planTriggerKey(f);
+  observeBootFacts(factKey(f));
   if(!lost&&!failure){
    if(planning)pendingFacts=nextKey===clockKey?null:f;
    else if(needsInitialPlan){if(bootPending)boot(f,nextKey);else refresh(f);}
-   else if(clockKey===null){clockKey=nextKey;if(nextKey!==factKey(base))refresh(f);}
+   else if(clockKey===null){clockKey=nextKey;if(nextKey!==planTriggerKey(base))refresh(f);}
    else if(nextKey!==clockKey)refresh(f);
   }
   const renderer=ctx.renderer??globalThis.window?.__hp?.renderer;
@@ -365,7 +377,7 @@ export function buildStreetDressing(input,ctx){
    listenedTarget?.removeEventListener('webglcontextlost',contextLost);listenedTarget?.removeEventListener('webglcontextrestored',onRestored);
    listenedTarget=renderer.domElement;listenedTarget.addEventListener('webglcontextlost',contextLost);listenedTarget.addEventListener('webglcontextrestored',onRestored);
   }
-  if(renderer&&!lost&&!current&&!pending&&!failure&&!planning&&!needsInitialPlan)launch(renderer);
+  if(renderer&&!lost&&!current&&!pending&&!failure&&!needsInitialPlan)launch(renderer);
   camera.getWorldDirection(dir);
   const night=ctx.streetNight?.()??ctx.dayNight?.night??globalThis.window?.__hp?.dayNight?.night??(ctx.sharedMats?.lampGlow?.emissiveIntensity??0)/1.6;
   const step=Math.round(night*64);
@@ -390,8 +402,9 @@ export function buildStreetDressing(input,ctx){
   notifySettled();
  }
  function refresh(f){
-  if(planning){pendingFacts=factKey(f)===clockKey?null:f;return;}
-  replans++;clockKey=factKey(f);planStartedAtMs=streetNow();lastPlanMs=null;lastPlanSlices=0;lastPlanYields=0;
+  if(planning){pendingFacts=planTriggerKey(f)===clockKey?null:f;return;}
+  if(firstPlanMs!==null&&refreshCauses.length<32)refreshCauses.push({atMs:streetNow(),changed:changedFacts(plan.input,f)});
+  replans++;clockKey=planTriggerKey(f);planStartedAtMs=streetNow();lastPlanMs=null;lastPlanSlices=0;lastPlanYields=0;planBusyMs=0;
   const preparedStreetInput=Object.freeze({...base,...f});
   if(qaAllowed()&&planOriginFacts===null)planOriginFacts=structuredClone(f);
   if(deferred){
@@ -413,16 +426,18 @@ export function buildStreetDressing(input,ctx){
     const yielded=await scheduler.yieldTask();
     if(disposed||token!==planEpoch)throw Error('Stale street planning');
     if(yielded)lastPlanYields++;
-   },onSlice:()=>{lastPlanSlices++;}});
+   },onSlice:({ms})=>{lastPlanSlices++;planBusyMs+=ms;}});
    work.then(next=>{
     if(disposed||token!==planEpoch)return;
     planFetch=null;staticFacts??=structuredClone(f);
-    lastPlanMs=streetNow()-planStartedAtMs;planning=false;needsInitialPlan=false;staticPlan??=next;acceptPlan(next);
+    lastPlanMs=streetNow()-planStartedAtMs;
+    if(firstPlanMs===null){firstPlanMs=lastPlanMs;firstPlanSlices=lastPlanSlices;}
+    planning=false;needsInitialPlan=false;staticPlan??=next;acceptPlan(next);
     const queued=pendingFacts;pendingFacts=null;
-    if(queued&&factKey(queued)!==clockKey){coalescedRefreshes++;refresh(queued);}
+    if(queued&&planTriggerKey(queued)!==clockKey){coalescedRefreshes++;refresh(queued);}
     force=true;if(cameraNow)update(cameraNow);notifySettled();
    }).catch(error=>{if(disposed||token!==planEpoch)return;planFetch?.abort();planFetch=null;lastPlanMs=streetNow()-planStartedAtMs;planning=false;pendingFacts=null;
-    clockKey=factKey(plan.input);failure={phase:'planning',message:error.message};placements.settle(false);rejectFirst(error);notifySettled(error);});
+    clockKey=planTriggerKey(plan.input);failure={phase:'planning',message:error.message};placements.settle(false);rejectFirst(error);notifySettled(error);});
    return;
   }
   acceptPlan(placeStreet({...adapted,preparedStreetInput},{profile,staticPlan}));lastPlanMs=streetNow()-planStartedAtMs;
@@ -452,6 +467,7 @@ export function buildStreetDressing(input,ctx){
   return {materials,...(frame??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
    legacyPlacement:placements.stats(),legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds,
    planStartedAtMs,firstReadyAtMs,lastPlanMs,lastPlanSlices,lastPlanYields,cancelledPlans,coalescedRefreshes,bootFactChanges:[...bootFactChanges],planSource,planKey,
+   firstPlanMs,firstPlanSlices,planBusyMs,activationsWhilePlanning,refreshCauses:refreshCauses.map(row=>({...row,changed:[...row.changed]})),...taskYield.stats(),
    ...(qaAllowed()?{planFacts:facts(),planOriginFacts:planOriginFacts??staticFacts}: {})};
  }
  function stats(){const sorted=[...updates].sort((a,b)=>a-b);return {...plan.stats,profile,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,frame:frameStats(),updateMedianMs:sorted.length?sorted[Math.floor(sorted.length/2)]:null,updateSamples:sorted.length};}
