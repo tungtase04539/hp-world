@@ -150,7 +150,7 @@ export function mount(host, ctx = {}, params = {}) {
     button(actions,TEXT.refresh[lang],refresh,{key:'refresh'});
     for(const id of ['all','port','food','transport','service','group']){
       const b=button(filters,TEXT[id][lang],()=>selectFilter(id),{key:'filter:'+id});
-      b.className='u3-chip u3-chip-quiet v2k-button';b.dataset.jobFilter=id;
+      b.classList.add('u3-button-quiet');b.dataset.jobFilter=id;
       b.setAttribute('aria-pressed',String(selectedFilter===id));
     }
     if(!ctx.solo&&transport.group){
