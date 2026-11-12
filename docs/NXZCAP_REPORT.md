@@ -107,3 +107,23 @@ The local commit and final task-by-task review are recorded in `$OUT/commit.json
 Append-ready KNOWLEDGE lesson (KNOWLEDGE.md remains read-only): soft daily-cap crossing and post-cap receipts need informational records appended only after eligibility and crew calculation. The persisted flag channel is also consumed as an abnormal-shift filter by ranking/cups; adding non-error flags requires those owners to classify informational flags explicitly before merge. Optional host settlement details preserve ordinary caller shape, and a successful ledger/replay test alone does not prove every receipt consumer accepts new flags.
 
 STATUS: NO-GO: ranking/cups reject daily-cap flags; SENS1 source pin mismatch; exact selector profile and two selected observations remain unresolved
+
+## NXZCAPF revalidation — 2026-11-12
+
+The preceding NO-GO records the original NXZCAP run. NXZCAPF uses pinned base `3de5165536689abd83918f2f5a503bd9bedc162b` and trusted NXZCAP input `3804308b5`. The owner-authorized SOFT receipt deliverable is retained byte for byte: host detail, settlement source and both original tests have their original hashes. Money, quality/valid rules, cap values, content and migrations are unchanged.
+
+Both receipt consumers now share an informational-flag allowlist. Daily cap annotations count in rep boards and job/relay cups; AFK and every other flag still exclude the shift. The new real-function and persisted `lai_cau` DB/rep-route/cup regressions fail against pinned runtime bytes (13 pass / 13 fail) and pass unchanged after the fix (26/26). The approved receipt-only `ship_settle.js` hash is the sole SENS1 repin; preservation now passes 9/9. D1/SPEC.md:143 changes only the owner-requested SOFT sentence under **OWNER_DAYCAP_RULE SOFT 12/11 11:29**.
+
+Revalidation: original daily-room tests 3/3; A2 server 124/124; rep/cup server consumers 65/65. A2 V2 has 39 pass and the inherited `three` resolution failure. The unchanged original port route now reaches a stale zero-device assertion (`2 !== 0` at line 182), reproduced against the pinned base; its later replay checks are not reached. All failing native SVG parity viewport assertions are reproduced on base. No original test was edited.
+
+The completed current selector uses supported concurrency 2 and test-case timeouts, selects 554/1454 files with full=false, and exits 1:
+
+```text
+TEST_SELECT pass=6030 fail=45 files=554 ms=1851550 skip=22
+```
+
+Of those failures, 42 match base/env assertions; two NX112 Git-clean gates disappear after the local code commit (unchanged file 6/6 pass). The remaining NX140 seeded resource observation repeats `child-rss-ceiling` on candidate while base passes; it remains **UNMEASURED**, as in the original input, and is not classified base/env or as a protocol regression. The old exact serial-profile timeouts (twice at 2400 seconds, 502 files) and completed 108-failure concurrency-2 run remain historical non-blocking items under this job's MAC TEST RULE. The current GO concerns the authorized receipt/consumer deliverable and its passing new/changed tests; all inherited limitations remain recorded.
+
+Full commands, failure classification, protected hashes and evidence are in `docs/NXZCAPF_REPORT.md` and `/Users/macstudio/hp-world-work/jobs-out/NXZCAPF`. Code commit: `4515f4448513b93aa391e3d3f86b9b7841e40ff3`; report commit metadata is in that evidence directory. This closes NXZCAP's two consumer/preservation blockers without changing its SOFT payout implementation.
+
+STATUS: GO
