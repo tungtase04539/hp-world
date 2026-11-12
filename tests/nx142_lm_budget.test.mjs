@@ -10,7 +10,7 @@ const SELF = fileURLToPath(import.meta.url);
 const KEYS = ['ubnd','rap78','thcsnq','thcstp','bvviettiep'];
 // Producer measurements, not target-derived baselines. Native pre-freeze GPU
 // inventory in NX142's --gpu lane must independently confirm all removals.
-const NEW = {3:{ubnd:5355,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2841},1:{ubnd:3961,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2471}};
+const NEW = {3:{ubnd:5355,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2955},1:{ubnd:3961,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2585}};
 // Hospital 5146 supersedes the producer's 5029 ceiling: NX142's unchanged-base
 // pre-freeze inventory includes its 117-triangle far copy (gpu/base-T*-cold.json).
 const REMOVED = {ubnd:{tris:5500,meshes:53},rap78:{tris:60,meshes:5},thcsnq:{tris:188,meshes:7},thcstp:{tris:188,meshes:7},bvviettiep:{tris:5146,meshes:11}};
