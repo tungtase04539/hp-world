@@ -8,9 +8,12 @@ import {audit,extract,checkTargets,insertedTexts,files,webgl1Matches,parse,walk}
 import {applyHunks} from '../tools/gfx/apply_migration.mjs';
 const root=path.resolve(process.env.X0A_TEST_TREE||fileURLToPath(new URL('..',import.meta.url))),target='186';
 const manifest=()=>JSON.parse(fs.readFileSync(path.join(root,'docs/gfx/X0a_migration.json'),'utf8'));
+let auditResult;
+const treeAudit=()=>auditResult??=audit({three:path.join(root,'lib/three.module.js'),tree:root});
+const assertApplied=(h,src)=>{assert.ok(src.includes(h.after),h.id+' after absent');assert.ok(!src.includes(h.before),h.id+' before remains');};
 test('X0a target revision',async()=>assert.equal((await import(pathToFileURL(path.join(root,'lib/three.module.js')).href)).REVISION,target));
 test('X0a all static shader targets exist',async()=>{
- const r=await audit({three:path.join(root,'lib/three.module.js'),tree:root});assert.deepEqual(r.targets.filter(t=>t.status==='missing'),[]);
+ const r=await treeAudit();assert.deepEqual(r.targets.filter(t=>t.status==='missing'),[]);
  assert.equal(r.revision,target);assert.equal(r.resolution,'complete');assert.deepEqual(r.unresolved,[]);
  for(const [file,line,producer]of [
   ['js/gfx/surfaces/ground.js',12,'js/landuse.js'],
@@ -31,7 +34,7 @@ test('X0a all static shader targets exist',async()=>{
 });
 test('X0a WebGL2 only, deferred owner text is explicit',()=>{
  let hunks=[];try{hunks=manifest();}catch{}
- const bad=[];for(const f of files(path.join(root,'js'))){const src=fs.readFileSync(f,'utf8'),file=path.relative(root,f);for(const m of webgl1Matches(src)){
+ const bad=[];for(const f of files(path.join(root,'js'))){const src=fs.readFileSync(f,'utf8'),file=path.relative(root,f).split(path.sep).join('/');for(const m of webgl1Matches(src)){
   const covered=/^js\/(traffic[^/]*|device)\.js$/.test(file)&&hunks.some(h=>h.file===file&&h.status==='deferred'&&src.includes(h.before)&&m.offset>=src.indexOf(h.before)&&m.offset<src.indexOf(h.before)+h.before.length);
   if(!covered)bad.push({file,...m});
  }}assert.deepEqual(bad,[]);
@@ -42,7 +45,7 @@ test('X0a KTX2 transitive imports and basis license are shipped',()=>{
  for(const name of ['basis_transcoder.js','basis_transcoder.wasm','LICENSE'])assert.ok(fs.statSync(path.join(root,'lib/jsm/libs/basis',name)).size>0);
  assert.match(fs.readFileSync(path.join(root,'lib/jsm/libs/basis/LICENSE'),'utf8'),/Apache License/);
 });
-test('X0a applied manifest agrees with current tree',()=>{for(const h of manifest().filter(h=>h.status==='applied')){const src=fs.readFileSync(path.join(root,h.file),'utf8');assert.ok(src.includes(h.after),h.id+' after absent');assert.ok(!src.includes(h.before),h.id+' before remains');}});
+test('X0a applied manifest agrees with current tree',()=>{for(const h of manifest().filter(h=>h.status==='applied')){const src=fs.readFileSync(path.join(root,h.file),'utf8');assertApplied(h,src);}});
 test('X0a extractor literal, regex, self and dynamic fixtures',()=>{
  const src=fs.readFileSync(new URL('./fixtures/gfx_patch_audit/edits.js',import.meta.url),'utf8');const t=extract(src);
  const r=checkTargets(t,{ShaderChunk:{common:'',map_fragment:''},ShaderLib:{basic:{vertexShader:'#include <common>',fragmentShader:'#include <map_fragment>'}}},insertedTexts(src,'fixture'));
@@ -101,4 +104,122 @@ test('X0a unsupported browser explains WebGL2 and probes only a temporary canvas
  assert.deepEqual(calls,[['canvas','webgl2']]);assert.match(document.body.innerHTML,/<h2>Trình duyệt không hỗ trợ WebGL2<\/h2>/);
  assert.ok(document.body.innerHTML.indexOf('cần WebGL2')<document.body.innerHTML.indexOf('Browser does not support WebGL2'));
  let lost=0;runInNewContext(probe,{document:{createElement:()=>({getContext:()=>({getExtension:()=>({loseContext:()=>lost++})})})}});assert.equal(lost,1);
+});
+
+test('NX227 material port has a guarded authored project anchor with explicit provenance',async()=>{
+ const r=await treeAudit(),file='js/interior/special/material_port.js';
+ const row=r.targets.find(t=>t.file===file&&t.line===10);
+ assert.equal(row?.status,'guarded',JSON.stringify(row));
+ assert.equal(row.target,'float gfxExposure=');
+ assert.deepEqual(row.provenance.guard,{file,line:9});
+ assert.deepEqual(row.provenance.consumer,{file,line:10,receiver:'source'});
+ assert.ok(row.provenance.producers.some(p=>p.file==='js/gfx/materials/city_pbr.js'&&p.line===139&&p.role==='source'),JSON.stringify(row));
+ assert.ok(row.provenance.producers.some(p=>p.file==='js/gfx/materials/city_pbr.js'&&p.line===236&&p.role==='transform'),JSON.stringify(row));
+ assert.ok(row.provenance.producers.every(p=>!['js/interior/home_material_port.js','js/v2/world_material_port.js'].includes(p.file)));
+ assert.match(row.provenance.ordering,/guard before replace/);
+ assert.match(row.provenance.scope,/not statically connected/);
+ assert.equal(r.counts.guarded,1);assert.equal(r.counts.missing,0);assert.equal(r.resolution,'complete');
+ assert.equal(r.targets.find(t=>t.file==='js/interior/home_material_port.js'&&t.line===13)?.status,'dynamic');
+});
+
+for(const [id,file,receiver]of [
+ ['X0a-064','js/net/nametags.js','attr'],
+ ['X0a-069','js/net/remote_avatars.js','ib'],
+]){
+ test(`NX227 ${id} keeps the public preallocated update range`,()=>{
+  const src=fs.readFileSync(path.join(root,file),'utf8'),functions=[];
+  walk(parse(src),n=>{if(n.type==='FunctionDeclaration'&&n.id.name==='markRange')functions.push(n);});
+  assert.equal(functions.length,1,file);
+  const body=src.slice(functions[0].body.start,functions[0].body.end);
+  assert.ok(body.includes(`const u = ${receiver}.hpUpdateRange;`),file);
+  assert.ok(body.includes(`u.count = n; ${receiver}.updateRanges[0] = u; ${receiver}.updateRanges.length = 1;`),file);
+  assert.doesNotMatch(body,/_updateRange|\.\s*updateRange\b|\b(?:clearUpdateRanges|addUpdateRange)\b/,file);
+  assert.match(src,/\.hpUpdateRange = \{ start: 0, count: 0 \}/,file);
+ });
+ test(`NX227 ${id} applied after is present exactly once and before is absent`,()=>{
+  const h=manifest().find(h=>h.id===id),src=fs.readFileSync(path.join(root,file),'utf8');
+  assert.ok(h);assert.equal(h.file,file);assert.equal(h.status,'applied');assert.ok(h.after.length>0);
+  assert.equal(src.split(h.after).length-1,1,id+' after count');
+  assertApplied(h,src);
+ });
+}
+
+const fixtureText=name=>fs.readFileSync(new URL('./fixtures/gfx_patch_audit/'+name,import.meta.url),'utf8');
+const fixtureThree={ShaderChunk:{map_fragment:'',common:''},ShaderLib:{basic:{fragmentShader:'#include <map_fragment>\n#include <common>'}}};
+const fixtureRows=(consumer=fixtureText('guarded.js'),producer=fixtureText('producer.js'),producerFile='js/producer.js')=>{
+ const context={sources:new Map([['js/consumer.js',consumer],[producerFile,producer]])};
+ return checkTargets(extract(consumer,'js/consumer.js',context),fixtureThree,[]);
+};
+test('NX227 fixture i: guarded project helper records the independent producer and guard',()=>{
+ const rows=fixtureRows();assert.equal(rows.length,1);const row=rows[0];
+ assert.equal(row.status,'guarded',JSON.stringify(row));assert.equal(row.target,'float nxGuardedExposure=');
+ assert.deepEqual(row.provenance.guard,{file:'js/consumer.js',line:2});
+ assert.deepEqual(row.provenance.consumer,{file:'js/consumer.js',line:3,receiver:'source'});
+ assert.ok(row.provenance.producers.some(p=>p.file==='js/producer.js'&&p.line===2&&p.role==='source'),JSON.stringify(row));
+ assert.ok(row.provenance.producers.some(p=>p.file==='js/producer.js'&&p.line===5&&p.role==='transform'),JSON.stringify(row));
+ assert.match(row.provenance.ordering,/guard before replace/);
+ assert.match(row.provenance.scope,/not statically connected/);
+});
+test('NX227 fixture ii: the same project helper without a throw guard stays missing',()=>{
+ const row=fixtureRows(fixtureText('unguarded.js'))[0];
+ assert.equal(row.status,'missing');assert.equal(row.target,'float nxGuardedExposure=');assert.equal(row.provenance,undefined);
+});
+test('NX227 fixture iii: guarded project text without a producer stays missing',()=>{
+ const row=fixtureRows(fixtureText('no_producer.js'))[0];
+ assert.equal(row.status,'missing');assert.equal(row.target,'float nxAbsentExposure=');assert.equal(row.provenance,undefined);
+});
+test('NX227 fixture iv: an unguarded missing three anchor keeps a hint',()=>{
+ const rows=fixtureRows(fixtureText('missing_three.js')),row=rows[0];assert.equal(rows.length,1);
+ assert.equal(row.status,'missing');assert.equal(row.target,'#include <nxAbsentChunk>');assert.ok(row.hint);assert.equal(row.provenance,undefined);
+});
+test('NX227 fixture v: stale applied after still fails the manifest assertion',()=>{
+ const {hunk,source}=JSON.parse(fixtureText('stale_manifest.json'));
+ assert.equal(hunk.status,'applied');assert.ok(!source.includes(hunk.before));
+ assert.throws(()=>assertApplied(hunk,source),{code:'ERR_ASSERTION',message:'stale-fixture after absent'});
+});
+test('NX227 fixture vi: another consumer reinserting the anchor is not a producer',()=>{
+ const original=fixtureText('reinsertion.js');
+ const split=original.replace(".replace(anchor,'float nxOther=1.0;\\n'+anchor)",".split(anchor).join('float nxOther=1.0;\\n'+anchor)");
+ assert.notEqual(split,original);
+ const helper="const checked=(source,anchor,value)=>source.replace(anchor,value);\n"+original.replace('.replace(anchor,',',anchor,').replace('shader.fragmentShader=shader.fragmentShader,','shader.fragmentShader=checked(shader.fragmentShader,');
+ assert.notEqual(helper,original);
+ for(const producer of [original,split,helper]){
+  const row=fixtureRows(fixtureText('guarded.js'),producer)[0];
+  assert.equal(row.status,'missing',producer);assert.equal(row.provenance,undefined);
+ }
+});
+test('NX227 incomplete, late, caught or unrelated guards never certify a replace',()=>{
+ const src=fixtureText('guarded.js'),guard="if(source.indexOf(anchor)<0||source.indexOf(anchor)!==source.lastIndexOf(anchor))throw Error('missing or ambiguous anchor');";
+ assert.ok(src.includes(guard));
+ const bad=[
+  guard.replace('||','&&'),
+  "if(source.indexOf(anchor)<0)throw Error('missing');",
+  "if(source.indexOf(anchor)!==source.lastIndexOf(anchor))throw Error('ambiguous');",
+  guard.replace('<0','<1'),
+  guard.replace('throw Error','void Error'),
+  `if(flag){${guard}}`,
+  `try{${guard}}catch{}`,
+  guard.replaceAll('indexOf(anchor)','indexOf(value)').replace('lastIndexOf(anchor)','lastIndexOf(value)'),
+  guard+"\n source='';",
+  guard+"\n ++anchor;",
+ ];
+ for(const replacement of bad){
+  const row=fixtureRows(src.replace(guard,replacement))[0];assert.equal(row.status,'missing',replacement);
+ }
+ const late=src.replace(guard,'').replace('return source.replace(anchor,value);','const result=source.replace(anchor,value);'+guard+'return result;');
+ assert.equal(fixtureRows(late)[0].status,'missing');
+});
+test('NX227 guard does not certify chunk anchors, plain literals or external producer paths',()=>{
+ const src=fixtureText('guarded.js'),producer=fixtureText('producer.js'),anchor='float nxGuardedExposure=';
+ const chunk='#include <nxAbsentChunk>';
+ assert.equal(fixtureRows(src.replaceAll(anchor,chunk),producer.replaceAll(anchor,chunk))[0].status,'missing');
+ const literal=src.replace('source.replace(anchor,value)',"source.replace('float nxGuardedExposure=',value)");
+ assert.equal(fixtureRows(literal)[0].status,'missing');
+ assert.equal(fixtureRows(src,producer,'outside/producer.js')[0].status,'missing');
+ assert.equal(fixtureRows(src,"// float nxGuardedExposure= is only a comment\nconst note='float nxGuardedExposure=';")[0].status,'missing');
+});
+test('NX227 connected input retains self provenance ahead of guarded fallback',()=>{
+ const src=fixtureText('guarded.js').replace("const anchor='float nxGuardedExposure=';","shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','float nxGuardedExposure=1.0;');\n const anchor='float nxGuardedExposure=';");
+ const row=fixtureRows(src)[0];assert.equal(row.status,'self');assert.equal(row.provenance.guard,undefined);
+ assert.ok(row.provenance.producers.some(p=>p.file==='js/consumer.js'&&p.role==='transform'));
 });
