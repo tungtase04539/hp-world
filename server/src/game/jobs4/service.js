@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {parseBool} from '../v2/registry.js';
 import {v2bus} from '../v2/bus.js';
 import {httpError} from '../../http/router.js';
+import {createKeyedLimiter} from '../ratelimit.js';
 import {isUuid} from '../../chat/util.js';
 import {isMinor} from '../../../../js/shared/safety.js';
 import {vnDay} from '../../../../js/shared/v2/clock.js';
@@ -163,6 +164,7 @@ export function createServiceJobs4({db, soProvider, onCatches = async () => {}, 
 export async function register(app, opts = {}) {
   const enabled = opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED);
   if (enabled !== true) return;
+  const serviceReadLimiter = createKeyedLimiter({ rate: 8, burst: 40 }); // LIMITS.platformRead
   const get = name => app.has(name) ? app.get(name) : null;
   const now = opts.now ?? (() => app.nowMs?.() ?? Date.now());
   const economy = readTable('economy.json');
@@ -202,7 +204,9 @@ export async function register(app, opts = {}) {
     catch (error) { throw httpError(error.status ?? 503, error.status ? error.message : 'service_unavailable'); }
   }
   app.http.get('/v1/jobs4/service/state', req => safe(async () => {
-    const id = await identity(req), repair = await service.syncCatches(id), at = Math.floor(now()), day = vnDay(at);
+    const id = await identity(req);
+    if (!serviceReadLimiter.take(id)) throw httpError(429, 'rate_limited');
+    const repair = await service.syncCatches(id), at = Math.floor(now()), day = vnDay(at);
     const start = Date.parse(day + 'T00:00:00+07:00');
     return app.db.tx(async q => {
       const records = await service.fishRecords(q, id);
