@@ -1,0 +1,6620 @@
+{
+  "SERVICE_DESIGN": {
+    "version": 1,
+    "sources": {
+      "SOURCE_INDEX.json": {
+        "sha256": "8c4828f1c54d8531ff6c3820970f0672a75a4a354da0cf67f8a7331a134d7edb"
+      },
+      "SHA256SUMS": {
+        "sha256": "6f3f0dc710386d77f3cb5d39cfb0c98352b1bda49c86051a4fe8f223a5c5366e"
+      },
+      "APPROACH_G6.md": {
+        "sha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335",
+        "upstreamSha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335",
+        "selection": "byte-copy"
+      },
+      "D5/SERVICE_EXTRACT.md": {
+        "sha256": "86574dc6e7bd18981d894ed2b6d66ff431d31e843a5a4beb4b5a64baf1b33393",
+        "upstreamSha256": "70bed061c4bc9d73c7b4d1f3ec161fbadd4462e2db78fc03a8f4a0fd01ed48c3",
+        "selection": "verbatim Markdown sections"
+      },
+      "plans/OWNER_UPDATE.md": {
+        "sha256": "b691f4fd12971c6e1bef7f7d1c7c56eddc88b2dea37db6e224906ba60cf99b48",
+        "upstreamSha256": "5dbd843bf32f5196cdbebe71b29fff6cfb751fbc1dc5731b53e901c5770517fe",
+        "selection": "verbatim Markdown sections"
+      },
+      "D5/data/minigames.json": {
+        "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c",
+        "upstreamSha256": "9dc70ccb11d22dab364fb0df5edd987d39cd9cd6d3e14515bdbe627d5b9283d4",
+        "selection": [
+          "/frame",
+          "/jobs [id in chup_anh,huong_dan,sua_xe,ban_hang_cho,ngu_dan_song]",
+          "/groupTasks selected"
+        ]
+      },
+      "D5/data/fish.json": {
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5",
+        "upstreamSha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5",
+        "selection": "byte-copy"
+      },
+      "D5/data/job_props.json": {
+        "sha256": "72dcdd07914f528eb8a851e7de164af6432d8fd0aee81364327bb4af5c15440f",
+        "upstreamSha256": "cd4c29926471411ae582eafbba82e8fc753b3f45aff5976a977def136371cab6",
+        "selection": [
+          "/props selected by jobs[].props"
+        ]
+      },
+      "D5/data/port_props.json": {
+        "sha256": "cd997f58d9389aca2db52658a61215c012680fa77928960230f422c86e178f02",
+        "upstreamSha256": "a09390f899254dd7c988faf63e2ef418c8ebb628083bbd59838c54d7c3a22557",
+        "selection": [
+          "/schema",
+          "/units",
+          "/props/river_boat_ghe"
+        ]
+      },
+      "D5/data/id_map.json": {
+        "sha256": "0b9a38be9970efee76c3e2a64b365ba029cb7d08330099c0a297b5eb20dd39b3",
+        "upstreamSha256": "0b9a38be9970efee76c3e2a64b365ba029cb7d08330099c0a297b5eb20dd39b3",
+        "selection": "byte-copy"
+      },
+      "D5/data/icons_d5.json": {
+        "sha256": "530c7d965c8823a2aaa2106782b7a4c55802e975b811d819ed3cd22a30f903b6",
+        "upstreamSha256": "530c7d965c8823a2aaa2106782b7a4c55802e975b811d819ed3cd22a30f903b6",
+        "selection": "byte-copy"
+      },
+      "D5/data/budgets.json": {
+        "sha256": "518cd1d098457e916fdd24a733459886509c65a378c373370ed49230295421d2",
+        "upstreamSha256": "c6c328d079416e21038df788e6377db67842b8fa78999db11f770814c1e0eeb2",
+        "selection": [
+          "/classes",
+          "/jobs selected",
+          "/tier0Drop"
+        ]
+      },
+      "D5/data/sound_cues.json": {
+        "sha256": "da64b7af7178c788d2c680be01b21c8afee46663ae7a8fb3b21ebb0299370991",
+        "upstreamSha256": "da64b7af7178c788d2c680be01b21c8afee46663ae7a8fb3b21ebb0299370991",
+        "selection": "byte-copy"
+      },
+      "D5/data/d2_icons_add.json": {
+        "sha256": "fdbed89eb5535a1453fa61bb223813717f55c5914a10119d2238c3b49edba437",
+        "upstreamSha256": "fdbed89eb5535a1453fa61bb223813717f55c5914a10119d2238c3b49edba437",
+        "selection": "byte-copy"
+      },
+      "D2/icons.json": {
+        "sha256": "fc625ec7fb6c2af8f40436bea996fdcb5a3f5c3b046ec43cb372cfee955a877c",
+        "upstreamSha256": "fc625ec7fb6c2af8f40436bea996fdcb5a3f5c3b046ec43cb372cfee955a877c",
+        "selection": "byte-copy"
+      },
+      "activities3d/fish/fish.json": {
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29",
+        "upstreamSha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29",
+        "selection": "byte-copy"
+      },
+      "repo:content/v2/jobs.json": {
+        "sha256": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72"
+      },
+      "repo:content/v2/fish.json": {
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "repo:content/v2/so/ca.json": {
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "repo:content/v2/so/cong_trinh.json": {
+        "sha256": "507b7005155e2552a320be5f0c6caaa58c7a3cda5183415a194a65c9bc300e76"
+      },
+      "repo:content/v2/so/chuyen_cu.json": {
+        "sha256": "4de1af7c4f2714c13b96a196623930864118b0a686f7c8c3903e5998ab6445ce"
+      },
+      "repo:content/v2/so_index.json": {
+        "sha256": "3111f7c7c31af4a96644483a3bd1e6f2f3a4597dffa93a815bc3037332d94018"
+      },
+      "repo:js/mapdata.js": {
+        "sha256": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0"
+      },
+      "repo:js/landmarks.js": {
+        "sha256": "62332f30934d65a0ce3cded0c98bb59574ada00b76e854f8c9252729b01a3917"
+      },
+      "repo:js/shared/v2/story/places.js": {
+        "sha256": "f88b48b001157dc4adeb25453fbaddbdbe43e744951ed63733e8c230c4a53459"
+      },
+      "repo:js/shared/life2.js": {
+        "sha256": "1099c983fbb41be8b23b7fcd9c61a8e008697c9b651e0a9bfcbd0dce7659c3bd"
+      },
+      "repo:js/shared/fish_spots.js": {
+        "sha256": "6eeae5b92d9bc91f43f2ea190663a2b9baea6624a15a1ec70ef73182958f7e4b"
+      },
+      "D5/assets/icons/pose-dung-nghieng.svg": {
+        "sha256": "8dd02d09bb23a36fc07b107ce9d401199f9adfd54588a2d4af3a2d3e66e99328",
+        "upstreamSha256": "8dd02d09bb23a36fc07b107ce9d401199f9adfd54588a2d4af3a2d3e66e99328",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-ngoi-ghe-da.svg": {
+        "sha256": "f95bf7e6516da0f1d22bd2aafe606ad2bc72fec6b12e63274c3fe687f0a41194",
+        "upstreamSha256": "f95bf7e6516da0f1d22bd2aafe606ad2bc72fec6b12e63274c3fe687f0a41194",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-tay-chi-xa.svg": {
+        "sha256": "0703f55357868dfd4fecc1594b546959034bbf4b4f221f4ca4207df5b2e02342",
+        "upstreamSha256": "0703f55357868dfd4fecc1594b546959034bbf4b4f221f4ca4207df5b2e02342",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-nhin-qua-vai.svg": {
+        "sha256": "e9cdb50a4b71e24ce57761377e4ebe7d4580275f53890ac03393543476ed1c0b",
+        "upstreamSha256": "e9cdb50a4b71e24ce57761377e4ebe7d4580275f53890ac03393543476ed1c0b",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-cam-non-la.svg": {
+        "sha256": "0f5adcbaf1d33d4f13f97d4038dc42a0db768a9affc51f0b430f79a39cf2c0b7",
+        "upstreamSha256": "0f5adcbaf1d33d4f13f97d4038dc42a0db768a9affc51f0b430f79a39cf2c0b7",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-dua-tay-che-nang.svg": {
+        "sha256": "cca5457c7e9de9cd59624fe515287b986d36a9635b4028b1db42ccce12b9edc9",
+        "upstreamSha256": "cca5457c7e9de9cd59624fe515287b986d36a9635b4028b1db42ccce12b9edc9",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-hai-nguoi-nam-tay.svg": {
+        "sha256": "d43e6d30d79ee4f1d38bfa8446680dc2ea2bfce65e8102066d7797d61263cee2",
+        "upstreamSha256": "d43e6d30d79ee4f1d38bfa8446680dc2ea2bfce65e8102066d7797d61263cee2",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-hai-nguoi-tua-vai.svg": {
+        "sha256": "04af36d6805ee1bd25aedd42704333053eaeb173e21ee74add506630a335aff4",
+        "upstreamSha256": "04af36d6805ee1bd25aedd42704333053eaeb173e21ee74add506630a335aff4",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-nhom-xep-hang.svg": {
+        "sha256": "bb3d0a360051af43d336fe9c7837d03e9a439db972febd5f3c901c88ae020318",
+        "upstreamSha256": "bb3d0a360051af43d336fe9c7837d03e9a439db972febd5f3c901c88ae020318",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-nhom-nhay-len.svg": {
+        "sha256": "a77184939bad55434e8b1f66b6911359283c289ecdd65433186d7fa56f4f7cb9",
+        "upstreamSha256": "a77184939bad55434e8b1f66b6911359283c289ecdd65433186d7fa56f4f7cb9",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-tua-lan-can.svg": {
+        "sha256": "b616d86412097d5ced3d2570326957f26dcb599838f9f5cf0398d33dfe6252f1",
+        "upstreamSha256": "b616d86412097d5ced3d2570326957f26dcb599838f9f5cf0398d33dfe6252f1",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/pose-di-bo-ngoanh-lai.svg": {
+        "sha256": "8af148a783fc5cc1fd2939bc2cd3c1bd37ed5aedc18f2d4af2ff3c4f70892446",
+        "upstreamSha256": "8af148a783fc5cc1fd2939bc2cd3c1bd37ed5aedc18f2d4af2ff3c4f70892446",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/light-xuoi.svg": {
+        "sha256": "7a43e8d3e5785313d309578000b85d81bd308d7c7247355c8fb322b3193983c8",
+        "upstreamSha256": "7a43e8d3e5785313d309578000b85d81bd308d7c7247355c8fb322b3193983c8",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/light-nghieng.svg": {
+        "sha256": "ead6fd6bdc263fa12278508ce09e84b0c55b9dd572ebd5e4344573818c6ad200",
+        "upstreamSha256": "ead6fd6bdc263fa12278508ce09e84b0c55b9dd572ebd5e4344573818c6ad200",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/light-nguoc.svg": {
+        "sha256": "f67edf288b5d18fc30a2b67d2a1cdb2b111ac2fc68138e18079e1a9c597de403",
+        "upstreamSha256": "f67edf288b5d18fc30a2b67d2a1cdb2b111ac2fc68138e18079e1a9c597de403",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/fresh-leaf.svg": {
+        "sha256": "76638cfd921f5423aa75c4e384e17c00272a9deccef92c6ae5071f48ca84dcec",
+        "upstreamSha256": "76638cfd921f5423aa75c4e384e17c00272a9deccef92c6ae5071f48ca84dcec",
+        "selection": "byte-copy"
+      },
+      "D5/assets/icons/wilt-leaf.svg": {
+        "sha256": "5dc9788cd274463d8eb3a8fa3a75253da97bf706a64b5926e718721f6d44e6e6",
+        "upstreamSha256": "5dc9788cd274463d8eb3a8fa3a75253da97bf706a64b5926e718721f6d44e6e6",
+        "selection": "byte-copy"
+      },
+      "repo:assets/uikit/activities/fish/fish-ca-doi-256.png": {
+        "sha256": "58eaef5ae421a3cbb16d7b9ace233c0fc5d932bd5248b322fac33ddbd4d549e9"
+      },
+      "repo:assets/uikit/activities/fish/fish-ca-ro-phi-256.png": {
+        "sha256": "d8e646b72e52ae6d6a13e5c4a57a03e21795772bd85fd20045459f3e7a16f341"
+      },
+      "repo:assets/uikit/activities/fish/fish-ca-chep-256.png": {
+        "sha256": "0d479e332b4a5ce8c8c1361d7923cb72fa11bfd82c95b2fbf29ce9263f892358"
+      },
+      "repo:assets/uikit/activities/fish/fish-ca-bong-256.png": {
+        "sha256": "436cc91773b3f888d500c052ef929aabab06b4793486cca8610ab624df27f865"
+      },
+      "D5/assets/fish/fish-river_05-256.png": {
+        "sha256": "6a45a76bb32b2e958b29caa48b5312afb5fda80eb73572aa75c7f1a24a0b35b5",
+        "upstreamSha256": "6a45a76bb32b2e958b29caa48b5312afb5fda80eb73572aa75c7f1a24a0b35b5",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_06-256.png": {
+        "sha256": "4a8f5c59519337fc4435c94511a74d6c1095cda153241ac3e584822e85869a26",
+        "upstreamSha256": "4a8f5c59519337fc4435c94511a74d6c1095cda153241ac3e584822e85869a26",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_07-256.png": {
+        "sha256": "7e03d0665a98a4a703de1b6852bcda134a0f7412679eaf36302f807b15373c5b",
+        "upstreamSha256": "7e03d0665a98a4a703de1b6852bcda134a0f7412679eaf36302f807b15373c5b",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_08-256.png": {
+        "sha256": "3e0ebf7b09a7ee8f97fdb26e288b21a4311af5abfef657bf906065091ba09e89",
+        "upstreamSha256": "3e0ebf7b09a7ee8f97fdb26e288b21a4311af5abfef657bf906065091ba09e89",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_09-256.png": {
+        "sha256": "959bb15d8dc8e3f578b34963eb3b741cc6d5bf10e9a0ea852cbe975e0ef2d88c",
+        "upstreamSha256": "959bb15d8dc8e3f578b34963eb3b741cc6d5bf10e9a0ea852cbe975e0ef2d88c",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_10-256.png": {
+        "sha256": "3e815909fee0017bcb4384ee5d6135952e7dfbec4838727af2f587317c258f28",
+        "upstreamSha256": "3e815909fee0017bcb4384ee5d6135952e7dfbec4838727af2f587317c258f28",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_11-256.png": {
+        "sha256": "df32d45041886589c78b0ee7887b978ee7e3dd02577da61f5ff086114d9f6bd7",
+        "upstreamSha256": "df32d45041886589c78b0ee7887b978ee7e3dd02577da61f5ff086114d9f6bd7",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_12-256.png": {
+        "sha256": "dfb94a371bc770880f75e24dc7deb9c9817039ad594e6fbb3f8b1b67a7f2f843",
+        "upstreamSha256": "dfb94a371bc770880f75e24dc7deb9c9817039ad594e6fbb3f8b1b67a7f2f843",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_13-256.png": {
+        "sha256": "ad345262ab3566289ecdac1d02ffaf0127b6ddaff22b34e6cb07b48c8ecac8c3",
+        "upstreamSha256": "ad345262ab3566289ecdac1d02ffaf0127b6ddaff22b34e6cb07b48c8ecac8c3",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_14-256.png": {
+        "sha256": "c0765344effd1b0ba88fd15b6754b7543dfe06f5b66bfb283a95f6ebe76f37c4",
+        "upstreamSha256": "c0765344effd1b0ba88fd15b6754b7543dfe06f5b66bfb283a95f6ebe76f37c4",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_15-256.png": {
+        "sha256": "7a99f0140f0368cb6765b5318f27fd9dda14a70bc4434ae9bc9b5b88607ae853",
+        "upstreamSha256": "7a99f0140f0368cb6765b5318f27fd9dda14a70bc4434ae9bc9b5b88607ae853",
+        "selection": "byte-copy"
+      },
+      "D5/assets/fish/fish-river_16-256.png": {
+        "sha256": "f7a0d8e12b00826c367c192a3ce13dc606c0a71a106eb2cdcc6a12df8c8f9651",
+        "upstreamSha256": "f7a0d8e12b00826c367c192a3ce13dc606c0a71a106eb2cdcc6a12df8c8f9651",
+        "selection": "byte-copy"
+      },
+      "D5/assets/layouts/chup_anh.svg": {
+        "sha256": "63739837f2cdd3eada87c15377f1c704b687b1dff99e9e95cf849b3bb03f50df",
+        "upstreamSha256": "63739837f2cdd3eada87c15377f1c704b687b1dff99e9e95cf849b3bb03f50df",
+        "selection": "byte-copy"
+      },
+      "D5/reference/chup_anh.png": {
+        "sha256": "3b85cc8578b1683c690ab5161dd2c140bf7c4591578c298492cb1361b7a2a390",
+        "upstreamSha256": "3b85cc8578b1683c690ab5161dd2c140bf7c4591578c298492cb1361b7a2a390",
+        "selection": "byte-copy"
+      },
+      "D5/assets/layouts/huong_dan.svg": {
+        "sha256": "d5f43afd5a986b97d10498bd3606920b6da2c967d4d2949633f5c20f6702d968",
+        "upstreamSha256": "d5f43afd5a986b97d10498bd3606920b6da2c967d4d2949633f5c20f6702d968",
+        "selection": "byte-copy"
+      },
+      "D5/reference/huong_dan.png": {
+        "sha256": "8b95353f93bf080331b87cfa70d290ffa31fd78f797179e600c20efc8d31c8ff",
+        "upstreamSha256": "8b95353f93bf080331b87cfa70d290ffa31fd78f797179e600c20efc8d31c8ff",
+        "selection": "byte-copy"
+      },
+      "D5/assets/layouts/sua_xe.svg": {
+        "sha256": "a0101c35a0096806dcc22bbf4bc6a74e5864b71a51c13a2a3745789d8e1f4bb6",
+        "upstreamSha256": "a0101c35a0096806dcc22bbf4bc6a74e5864b71a51c13a2a3745789d8e1f4bb6",
+        "selection": "byte-copy"
+      },
+      "D5/reference/sua_xe.png": {
+        "sha256": "3678d836ac98053ce562c9e37a76737d15cf631a47ea4abb34c9214849740c08",
+        "upstreamSha256": "3678d836ac98053ce562c9e37a76737d15cf631a47ea4abb34c9214849740c08",
+        "selection": "byte-copy"
+      },
+      "D5/assets/layouts/ban_hang_cho.svg": {
+        "sha256": "ea5072067de1614859bb91ff0cac4a6300d6ae8025c52d48e37f860963c6a6d7",
+        "upstreamSha256": "ea5072067de1614859bb91ff0cac4a6300d6ae8025c52d48e37f860963c6a6d7",
+        "selection": "byte-copy"
+      },
+      "D5/reference/ban_hang_cho.png": {
+        "sha256": "593fcbde2b72590c31d0ad4583f626fda5c5547a22656c6a31d09dc93d50722b",
+        "upstreamSha256": "593fcbde2b72590c31d0ad4583f626fda5c5547a22656c6a31d09dc93d50722b",
+        "selection": "byte-copy"
+      },
+      "D5/assets/layouts/ngu_dan_song.svg": {
+        "sha256": "6fc5940600bbaadf9651102747512999c5042af76dbda022abf69b0371912a0b",
+        "upstreamSha256": "6fc5940600bbaadf9651102747512999c5042af76dbda022abf69b0371912a0b",
+        "selection": "byte-copy"
+      },
+      "D5/reference/ngu_dan_song.png": {
+        "sha256": "b36323841c6885f5ce20474e0d998aa127a5c4a965596d559ca2d8ba3cdd2245",
+        "upstreamSha256": "b36323841c6885f5ce20474e0d998aa127a5c4a965596d559ca2d8ba3cdd2245",
+        "selection": "byte-copy"
+      }
+    },
+    "rows": [
+      {
+        "id": "chup_anh",
+        "name": {
+          "vi": "Chụp ảnh",
+          "en": "Photographer"
+        },
+        "rankCap": "chu",
+        "venueKind": "photo_shop",
+        "shiftMinutes": [
+          4,
+          8
+        ],
+        "provisional": false,
+        "beats": [
+          {
+            "id": "shot",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "truthy",
+                    "metric": "allBriefRows"
+                  },
+                  {
+                    "op": "between",
+                    "metric": "subjectFill",
+                    "min": 0.3,
+                    "max": 0.6
+                  },
+                  {
+                    "op": "abs_lte",
+                    "metric": "horizonDeg",
+                    "value": 1.5
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "truthy",
+                    "metric": "subjectRow"
+                  },
+                  {
+                    "op": "truthy",
+                    "metric": "timeRow"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "controls": {
+          "pc": [
+            {
+              "key": "Chuột",
+              "action": "Nhìn"
+            },
+            {
+              "key": "Lăn chuột",
+              "action": "Tiêu cự"
+            },
+            {
+              "key": "Chuột trái",
+              "action": "Chụp"
+            },
+            {
+              "key": "1 – 3",
+              "action": "Chọn dáng"
+            },
+            {
+              "key": "W A S D",
+              "action": "Đổi chỗ đứng"
+            }
+          ],
+          "touch": {
+            "layout": "T-CAMERA",
+            "map": {
+              "cam": "Thanh máy ảnh photo4",
+              "cards": "3 thẻ dáng"
+            },
+            "gestures": [
+              "Pinch = zoom (24–85 mm)."
+            ],
+            "elements": {
+              "cam": {
+                "kind": "existing",
+                "note": "Existing photo4 camera bar + D1 §8 overlay.",
+                "action": "Thanh máy ảnh photo4"
+              },
+              "cards": {
+                "kind": "cards",
+                "port": [
+                  12,
+                  600,
+                  366,
+                  96
+                ],
+                "land": [
+                  150,
+                  220,
+                  544,
+                  88
+                ],
+                "action": "3 thẻ dáng"
+              }
+            }
+          }
+        },
+        "props": [
+          "camera_dslr_d4",
+          "camera_tripod_d4",
+          "reflector_disc",
+          "client_n1",
+          "pose_marks"
+        ],
+        "camera": {
+          "default": "cam.photo",
+          "alt": [
+            "cam.follow_work"
+          ]
+        },
+        "budget": "outdoor",
+        "rankContent": {
+          "hoc_viec": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/0/ranks/hoc_viec",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            },
+            "subjects": [
+              1,
+              1
+            ]
+          },
+          "tho": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/0/ranks/tho",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            },
+            "subjects": [
+              2,
+              12
+            ]
+          },
+          "tho_ca": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/0/ranks/tho_ca",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "chu": {
+            "useRank": "tho_ca",
+            "venueTask": false,
+            "source": {
+              "file": "APPROACH_G6.md",
+              "pointer": "/§5.3",
+              "sha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335"
+            }
+          }
+        }
+      },
+      {
+        "id": "huong_dan",
+        "name": {
+          "vi": "Hướng dẫn viên",
+          "en": "Tour guide"
+        },
+        "rankCap": "chu",
+        "venueKind": "tour_team",
+        "shiftMinutes": [
+          4,
+          8
+        ],
+        "provisional": false,
+        "beats": [
+          {
+            "id": "story",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "truthy",
+                    "metric": "taggedStop"
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "truthy",
+                    "metric": "sameZone"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "lost",
+            "weight": 1,
+            "tolerances": {}
+          },
+          {
+            "id": "gather",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "truthy",
+                    "metric": "allInsideRing"
+                  },
+                  {
+                    "op": "lte",
+                    "metric": "gatherMs",
+                    "value": 8000
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "controls": {
+          "pc": [
+            {
+              "key": "W A S D",
+              "action": "Đi"
+            },
+            {
+              "key": "Space",
+              "action": "Giơ cờ gom đoàn"
+            },
+            {
+              "key": "C",
+              "action": "Đổi nhịp đi"
+            },
+            {
+              "key": "E",
+              "action": "Bắt đầu kể ở điểm dừng"
+            },
+            {
+              "key": "1 – 3",
+              "action": "Chọn chuyện / câu trả lời"
+            }
+          ],
+          "touch": {
+            "layout": "T-STICK-ARC",
+            "map": {
+              "stick": "Đi",
+              "P": "Gom đoàn",
+              "S1": "Nhịp đi",
+              "S2": "Kể chuyện (ở điểm dừng)",
+              "S3": "Góc nhìn"
+            },
+            "elements": {
+              "stick": {
+                "kind": "stick",
+                "port": [
+                  84,
+                  724,
+                  60
+                ],
+                "land": [
+                  110,
+                  300,
+                  60
+                ],
+                "note": "Existing floating joystick (js/ui/touch.js, radius 60): appears where the thumb lands in the left 50 %. Ghost shown at the default spot.",
+                "action": "Đi"
+              },
+              "P": {
+                "kind": "btn",
+                "port": [
+                  318,
+                  740,
+                  36
+                ],
+                "land": [
+                  764,
+                  306,
+                  36
+                ],
+                "action": "Gom đoàn"
+              },
+              "S1": {
+                "kind": "btn",
+                "port": [
+                  230,
+                  772,
+                  28
+                ],
+                "land": [
+                  672,
+                  336,
+                  28
+                ],
+                "action": "Nhịp đi"
+              },
+              "S2": {
+                "kind": "btn",
+                "port": [
+                  334,
+                  648,
+                  28
+                ],
+                "land": [
+                  776,
+                  216,
+                  28
+                ],
+                "action": "Kể chuyện (ở điểm dừng)"
+              },
+              "S3": {
+                "kind": "btn",
+                "port": [
+                  246,
+                  676,
+                  24
+                ],
+                "land": [
+                  690,
+                  240,
+                  24
+                ],
+                "action": "Góc nhìn"
+              }
+            }
+          }
+        },
+        "props": [
+          "guide_flag",
+          "hand_megaphone_d4",
+          "tourist_n1_group",
+          "stop_marker"
+        ],
+        "camera": {
+          "default": "cam.guide_follow",
+          "alt": [
+            "cam.follow_work"
+          ]
+        },
+        "budget": "outdoor",
+        "rankContent": {
+          "hoc_viec": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/1/ranks/hoc_viec",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            },
+            "stops": 3
+          },
+          "tho": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/1/ranks/tho",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            },
+            "stops": 5
+          },
+          "tho_ca": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/1/ranks/tho_ca",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "chu": {
+            "useRank": "tho_ca",
+            "venueTask": false,
+            "source": {
+              "file": "APPROACH_G6.md",
+              "pointer": "/§5.3",
+              "sha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335"
+            }
+          }
+        }
+      },
+      {
+        "id": "sua_xe",
+        "name": {
+          "vi": "Sửa xe",
+          "en": "Mechanic"
+        },
+        "rankCap": "chu",
+        "venueKind": "workshop",
+        "shiftMinutes": [
+          4,
+          8
+        ],
+        "provisional": false,
+        "beats": [
+          {
+            "id": "diagnose",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "eq",
+                    "metric": "attempt",
+                    "value": 1
+                  },
+                  {
+                    "op": "truthy",
+                    "metric": "rightPart"
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "eq",
+                    "metric": "attempt",
+                    "value": 2
+                  },
+                  {
+                    "op": "truthy",
+                    "metric": "rightPart"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "torque",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "torqueErrorDeg",
+                    "value": 5
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "truthy",
+                    "metric": "insideArc"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "order",
+            "weight": 1,
+            "tolerances": {}
+          }
+        ],
+        "controls": {
+          "pc": [
+            {
+              "key": "Kéo chuột phải",
+              "action": "Xoay quanh xe"
+            },
+            {
+              "key": "Chuột trái",
+              "action": "Chọn bộ phận / ốc"
+            },
+            {
+              "key": "Giữ chuột trái trên ốc",
+              "action": "Siết; nhả trong cung xanh"
+            },
+            {
+              "key": "Space",
+              "action": "Đề máy thử"
+            },
+            {
+              "key": "Tab",
+              "action": "Triệu chứng"
+            }
+          ],
+          "touch": {
+            "layout": "T-WORK",
+            "map": {
+              "work": "Chạm chọn, giữ để siết; hai ngón kéo để xoay quanh xe",
+              "R1": "Đề máy",
+              "R2": "Triệu chứng",
+              "R3": "Xoay"
+            },
+            "elements": {
+              "work": {
+                "kind": "work",
+                "port": [
+                  12,
+                  254,
+                  366,
+                  410
+                ],
+                "land": [
+                  150,
+                  84,
+                  544,
+                  238
+                ],
+                "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+                "action": "Chạm chọn, giữ để siết; hai ngón kéo để xoay quanh xe"
+              },
+              "R1": {
+                "kind": "btn",
+                "port": [
+                  350,
+                  700,
+                  28
+                ],
+                "land": [
+                  790,
+                  120,
+                  28
+                ],
+                "action": "Đề máy"
+              },
+              "R2": {
+                "kind": "btn",
+                "port": [
+                  286,
+                  700,
+                  28
+                ],
+                "land": [
+                  790,
+                  200,
+                  28
+                ],
+                "action": "Triệu chứng"
+              },
+              "R3": {
+                "kind": "btn",
+                "port": [
+                  222,
+                  700,
+                  28
+                ],
+                "land": [
+                  790,
+                  280,
+                  28
+                ],
+                "action": "Xoay"
+              }
+            }
+          }
+        },
+        "props": [
+          "moto_on_stand",
+          "car_on_lift",
+          "parts_tray",
+          "wrench_d4",
+          "torque_wrench",
+          "socket_set",
+          "water_basin",
+          "tube_patch_kit",
+          "air_hose",
+          "spare_parts"
+        ],
+        "camera": {
+          "default": "cam.bench_moto",
+          "alt": []
+        },
+        "budget": "interior",
+        "rankContent": {
+          "hoc_viec": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/2/ranks/hoc_viec",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "tho": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/2/ranks/tho",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "tho_ca": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/2/ranks/tho_ca",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "chu": {
+            "useRank": "tho_ca",
+            "venueTask": false,
+            "source": {
+              "file": "APPROACH_G6.md",
+              "pointer": "/§5.3",
+              "sha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335"
+            }
+          }
+        }
+      },
+      {
+        "id": "ban_hang_cho",
+        "name": {
+          "vi": "Bán hàng chợ",
+          "en": "Market seller"
+        },
+        "rankCap": "chu",
+        "venueKind": "stall",
+        "shiftMinutes": [
+          4,
+          8
+        ],
+        "provisional": false,
+        "beats": [
+          {
+            "id": "deal",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "gte",
+                    "metric": "priceBand",
+                    "value": 0.7
+                  },
+                  {
+                    "op": "enum_gte",
+                    "metric": "mood",
+                    "value": "phan_van",
+                    "order": [
+                      "bo_di",
+                      "ngai",
+                      "phan_van",
+                      "thich",
+                      "vui"
+                    ]
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "truthy",
+                    "metric": "dealMade"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "weigh",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "relativeWeightError",
+                    "value": 0.02
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "relativeWeightError",
+                    "value": 0.05
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "controls": {
+          "pc": [
+            {
+              "key": "Kéo chuột",
+              "action": "Bày hàng, thanh giá"
+            },
+            {
+              "key": "Space",
+              "action": "Chào khách"
+            },
+            {
+              "key": "Enter",
+              "action": "Chốt giá"
+            },
+            {
+              "key": "Chuột trái",
+              "action": "Thêm / bớt trên cân"
+            }
+          ],
+          "touch": {
+            "layout": "T-WORK",
+            "map": {
+              "work": "Kéo hàng vào ô · kéo thanh giá · chạm thêm/bớt",
+              "tabs": "Bày · Bán · Cân",
+              "R1": "Chốt giá",
+              "R2": "Chào khách"
+            },
+            "elements": {
+              "work": {
+                "kind": "work",
+                "port": [
+                  12,
+                  254,
+                  366,
+                  410
+                ],
+                "land": [
+                  150,
+                  84,
+                  544,
+                  238
+                ],
+                "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+                "action": "Kéo hàng vào ô · kéo thanh giá · chạm thêm/bớt"
+              },
+              "tabs": {
+                "kind": "tabs",
+                "port": [
+                  12,
+                  772,
+                  366,
+                  56
+                ],
+                "land": [
+                  150,
+                  330,
+                  544,
+                  52
+                ],
+                "note": "Station tabs (≤ 5), 56 px each with glyph + 2-word label under it (HTML).",
+                "action": "Bày · Bán · Cân"
+              },
+              "R1": {
+                "kind": "btn",
+                "port": [
+                  350,
+                  700,
+                  28
+                ],
+                "land": [
+                  790,
+                  120,
+                  28
+                ],
+                "action": "Chốt giá"
+              },
+              "R2": {
+                "kind": "btn",
+                "port": [
+                  286,
+                  700,
+                  28
+                ],
+                "land": [
+                  790,
+                  200,
+                  28
+                ],
+                "action": "Chào khách"
+              }
+            }
+          }
+        },
+        "props": [
+          "stall_kit_d3",
+          "goods_cards",
+          "scale_dial",
+          "plastic_bags",
+          "seafood_basins_xd3",
+          "price_slate"
+        ],
+        "camera": {
+          "default": "cam.stall_counter",
+          "alt": []
+        },
+        "budget": "interior",
+        "rankContent": {
+          "hoc_viec": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/3/ranks/hoc_viec",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "tho": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/3/ranks/tho",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "tho_ca": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/3/ranks/tho_ca",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "chu": {
+            "useRank": "tho_ca",
+            "venueTask": false,
+            "source": {
+              "file": "APPROACH_G6.md",
+              "pointer": "/§5.3",
+              "sha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335"
+            }
+          }
+        }
+      },
+      {
+        "id": "ngu_dan_song",
+        "name": {
+          "vi": "Ngư dân sông",
+          "en": "River fisher"
+        },
+        "rankCap": "chu",
+        "venueKind": "boat",
+        "shiftMinutes": [
+          4,
+          8
+        ],
+        "provisional": false,
+        "beats": [
+          {
+            "id": "power",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "between",
+                    "metric": "powerRatio",
+                    "min": 0.7000000000000001,
+                    "max": 0.85
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "between",
+                    "metric": "powerRatio",
+                    "min": 0.55,
+                    "max": 0.9500000000000001
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "spread",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "timingErrorMs",
+                    "value": 120
+                  },
+                  {
+                    "op": "gte",
+                    "metric": "spreadRatio",
+                    "value": 0.9
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "timingErrorMs",
+                    "value": 250
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "pull",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "timingErrorMs",
+                    "value": 150
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "timingErrorMs",
+                    "value": 300
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "controls": {
+          "pc": [
+            {
+              "key": "Chuột",
+              "action": "Ngắm hướng"
+            },
+            {
+              "key": "Giữ chuột trái",
+              "action": "Lấy đà; nhả để quăng"
+            },
+            {
+              "key": "Chuột trái lần nữa",
+              "action": "Xoè chài ở đỉnh"
+            },
+            {
+              "key": "Space",
+              "action": "Kéo thu"
+            },
+            {
+              "key": "1 / 2 / 3",
+              "action": "Cần câu / chài / lưới"
+            }
+          ],
+          "touch": {
+            "layout": "T-STICK-ARC",
+            "map": {
+              "stick": "Đi / chèo (trên thuyền)",
+              "P": "Quăng (giữ – nhả – chạm)",
+              "S1": "Kéo",
+              "S2": "Đổi đồ",
+              "S3": "Góc nhìn"
+            },
+            "gestures": [
+              "Aim: drag on the right half of the screen."
+            ],
+            "elements": {
+              "stick": {
+                "kind": "stick",
+                "port": [
+                  84,
+                  724,
+                  60
+                ],
+                "land": [
+                  110,
+                  300,
+                  60
+                ],
+                "note": "Existing floating joystick (js/ui/touch.js, radius 60): appears where the thumb lands in the left 50 %. Ghost shown at the default spot.",
+                "action": "Đi / chèo (trên thuyền)"
+              },
+              "P": {
+                "kind": "btn",
+                "port": [
+                  318,
+                  740,
+                  36
+                ],
+                "land": [
+                  764,
+                  306,
+                  36
+                ],
+                "action": "Quăng (giữ – nhả – chạm)"
+              },
+              "S1": {
+                "kind": "btn",
+                "port": [
+                  230,
+                  772,
+                  28
+                ],
+                "land": [
+                  672,
+                  336,
+                  28
+                ],
+                "action": "Kéo"
+              },
+              "S2": {
+                "kind": "btn",
+                "port": [
+                  334,
+                  648,
+                  28
+                ],
+                "land": [
+                  776,
+                  216,
+                  28
+                ],
+                "action": "Đổi đồ"
+              },
+              "S3": {
+                "kind": "btn",
+                "port": [
+                  246,
+                  676,
+                  24
+                ],
+                "land": [
+                  690,
+                  240,
+                  24
+                ],
+                "action": "Góc nhìn"
+              }
+            }
+          }
+        },
+        "props": [
+          "rod_existing",
+          "cast_net",
+          "night_net",
+          "storm_lantern",
+          "river_boat_ghe",
+          "fish_basket",
+          "bait_tin",
+          "water_cues"
+        ],
+        "camera": {
+          "default": "cam.fish_rod",
+          "alt": [
+            "cam.net_cast"
+          ]
+        },
+        "budget": "outdoor",
+        "rankContent": {
+          "hoc_viec": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/4/ranks/hoc_viec",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "tho": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/4/ranks/tho",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "tho_ca": {
+            "source": {
+              "file": "D5/data/minigames.json",
+              "pointer": "/jobs/4/ranks/tho_ca",
+              "sha256": "7321cc06b2dcc2deea39f207d38e931eea6e0f72a463f911934b91600d673f7c"
+            }
+          },
+          "chu": {
+            "useRank": "tho_ca",
+            "venueTask": false,
+            "source": {
+              "file": "APPROACH_G6.md",
+              "pointer": "/§5.3",
+              "sha256": "05baec5507b238fc92cffaa9dcbe7f466f1927b6dbfae93823c38b4f085f3335"
+            }
+          }
+        }
+      },
+      {
+        "id": "nghe_si",
+        "name": {
+          "vi": "Nghệ sĩ đường phố",
+          "en": "Street musician"
+        },
+        "rankCap": "tho",
+        "venueKind": "none",
+        "shiftMinutes": [
+          4,
+          8
+        ],
+        "provisional": true,
+        "beats": [
+          {
+            "id": "tap",
+            "weight": 1,
+            "tolerances": {
+              "perfect": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "timingErrorMs",
+                    "value": 150
+                  }
+                ]
+              },
+              "good": {
+                "predicates": [
+                  {
+                    "op": "abs_lte",
+                    "metric": "timingErrorMs",
+                    "value": 300
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "controls": {
+          "pc": [
+            {
+              "key": "F / J",
+              "action": "Gõ nhịp trái / phải"
+            },
+            {
+              "key": "Enter",
+              "action": "Cất đàn"
+            }
+          ],
+          "touch": {
+            "layout": "T-RHYTHM",
+            "map": {
+              "left": "Nhịp trái",
+              "right": "Nhịp phải"
+            }
+          }
+        },
+        "props": [],
+        "camera": null,
+        "budget": "outdoor",
+        "rankContent": {
+          "hoc_viec": {
+            "beatCount": 32,
+            "status": "proposal"
+          },
+          "tho": {
+            "beatCount": 48,
+            "status": "proposal"
+          }
+        }
+      }
+    ],
+    "validation": {
+      "minReactionMs": 120,
+      "minIntervalStddevMs": 5,
+      "minIntervalsForJitter": 3
+    },
+    "scoring": {
+      "grades": {
+        "perfect": 1.25,
+        "good": 1,
+        "ok": 0.9,
+        "miss": 0.8,
+        "soft_fail": 0.8
+      }
+    },
+    "stimulusToleranceMs": 50,
+    "musician": {
+      "layout": "T-RHYTHM",
+      "lanes": 2,
+      "cueLeadMs": 1200,
+      "firstTargetMs": 2000,
+      "finaleGapMs": 1000,
+      "countByRank": {
+        "hoc_viec": 32,
+        "tho": 48
+      },
+      "spacingRange": [
+        0.7,
+        1.3
+      ]
+    },
+    "logEventBytes": 256,
+    "periodHours": {
+      "sang_som": [
+        4,
+        7
+      ],
+      "sang": [
+        7,
+        11
+      ],
+      "trua": [
+        11,
+        14
+      ],
+      "chieu": [
+        14,
+        18
+      ],
+      "toi": [
+        18,
+        22
+      ]
+    },
+    "weatherMap": {
+      "mua": {
+        "states": [
+          "drizzle",
+          "showers",
+          "thunderstorm"
+        ]
+      },
+      "suong_mu": {
+        "states": [
+          "fog"
+        ]
+      },
+      "lanh": {
+        "states": [
+          "cold"
+        ]
+      },
+      "nong": {
+        "states": [
+          "humid"
+        ]
+      },
+      "nang": {
+        "states": [
+          "clear"
+        ]
+      },
+      "gio": {
+        "minWind": 0.6
+      }
+    },
+    "catchModel": {
+      "common": 10,
+      "rare": 1,
+      "bestPeriodMultiplier": 2,
+      "bestWeatherMultiplier": 2,
+      "countBands": [
+        {
+          "below": 0.9,
+          "count": 1
+        },
+        {
+          "below": 1.05,
+          "count": 2
+        },
+        {
+          "below": 1.2,
+          "count": 3
+        },
+        {
+          "below": null,
+          "count": 4
+        }
+      ],
+      "dawnDuskExtra": 1,
+      "maxRare": 1,
+      "dawnDuskHours": [
+        [
+          6,
+          7
+        ],
+        [
+          17,
+          18
+        ]
+      ]
+    },
+    "parameters": {
+      "torque": {
+        "startDeg": 0,
+        "rotationDeg": 360,
+        "rotationMs": 1600,
+        "arcWidthDeg": 30
+      },
+      "ring": {
+        "radiusM": 6
+      },
+      "lost": {
+        "distanceM": 25,
+        "durationMs": 20000
+      },
+      "appeal": {
+        "segments": 5
+      },
+      "scale": {
+        "targetG": 50
+      },
+      "photoShots": {
+        "maxShots": 5
+      },
+      "photoZoom": {
+        "minMm": 24,
+        "maxMm": 85
+      },
+      "tourGroup": {
+        "minTourists": 4,
+        "maxTourists": 12
+      },
+      "marketSlots": {
+        "slots": 6
+      },
+      "marketRounds": {
+        "minRounds": 1,
+        "maxRounds": 3
+      },
+      "marketMood": {
+        "steps": 5
+      },
+      "netSink": {
+        "sinkMs": 3000
+      },
+      "nightNet": {
+        "minPullers": 2,
+        "maxPullers": 4
+      },
+      "chup_anh_hoc_viec": {
+        "count": 1
+      },
+      "chup_anh_tho": {
+        "min": 2,
+        "max": 12
+      },
+      "huong_dan_hoc_viec": {
+        "stops": 3
+      },
+      "huong_dan_tho": {
+        "stops": 5
+      }
+    },
+    "frame": {
+      "slots": {
+        "jobChip": {
+          "pc": [
+            24,
+            24,
+            "auto",
+            40
+          ],
+          "land": [
+            12,
+            10,
+            "auto",
+            36
+          ],
+          "port": [
+            12,
+            12,
+            "auto",
+            36
+          ]
+        },
+        "leave": {
+          "pc": [
+            24,
+            72,
+            "auto",
+            44
+          ],
+          "land": [
+            12,
+            52,
+            44,
+            44
+          ],
+          "port": [
+            12,
+            54,
+            44,
+            44
+          ]
+        },
+        "timer": {
+          "pc": [
+            -24,
+            24,
+            132,
+            40
+          ],
+          "land": [
+            -12,
+            10,
+            112,
+            36
+          ],
+          "port": [
+            -12,
+            12,
+            112,
+            36
+          ]
+        },
+        "quality": {
+          "pc": [
+            -24,
+            76,
+            12,
+            150
+          ],
+          "land": [
+            -12,
+            52,
+            112,
+            10
+          ],
+          "port": [
+            -12,
+            54,
+            112,
+            10
+          ]
+        },
+        "step": {
+          "pc": [
+            "center",
+            24,
+            "auto",
+            40
+          ],
+          "land": [
+            "center",
+            10,
+            "auto",
+            36
+          ],
+          "port": [
+            "center",
+            58,
+            "auto",
+            32
+          ]
+        },
+        "gaugeSide": {
+          "pc": [
+            -24,
+            260,
+            176,
+            260
+          ],
+          "land": [
+            -12,
+            70,
+            132,
+            90
+          ],
+          "port": [
+            12,
+            470,
+            366,
+            52
+          ]
+        },
+        "hint": {
+          "pc": [
+            "center",
+            -92,
+            "auto",
+            40
+          ],
+          "land": [
+            "center",
+            -78,
+            260,
+            32
+          ],
+          "port": [
+            "center",
+            -380,
+            300,
+            32
+          ]
+        },
+        "keycaps": {
+          "pc": [
+            "center",
+            -44,
+            "auto",
+            28
+          ]
+        }
+      },
+      "feedback": {
+        "perfect": {
+          "word": "Chuẩn!",
+          "token": "green",
+          "shape": "check-disc",
+          "sfx": "sfx-mg-perfect"
+        },
+        "good": {
+          "word": "Khá",
+          "token": "teal",
+          "shape": "ring",
+          "sfx": "sfx-mg-good"
+        },
+        "ok": {
+          "word": "Được",
+          "token": "ink-2",
+          "shape": "dash",
+          "sfx": null
+        },
+        "miss": {
+          "word": "Lệch",
+          "token": "alert",
+          "shape": "cross",
+          "sfx": "sfx-mg-miss"
+        },
+        "soft_fail": {
+          "word": "Hỏng một chút",
+          "token": "alert",
+          "shape": "cross-ring",
+          "sfx": "sfx-mg-oops"
+        },
+        "streak": {
+          "word": "Liền tay ×{n}",
+          "token": "sun",
+          "shape": "chevrons",
+          "sfx": "sfx-mg-streak"
+        },
+        "step_done": {
+          "word": "Xong {step}",
+          "token": "green",
+          "shape": "check",
+          "sfx": "sfx-mg-step"
+        },
+        "task_done": {
+          "word": "Xong ca!",
+          "token": "sun",
+          "shape": "stamp",
+          "sfx": "sfx-mg-stamp"
+        }
+      },
+      "layouts": {
+        "T-STICK-ARC": {
+          "elements": {
+            "stick": {
+              "kind": "stick",
+              "port": [
+                84,
+                724,
+                60
+              ],
+              "land": [
+                110,
+                300,
+                60
+              ]
+            },
+            "P": {
+              "kind": "btn",
+              "port": [
+                318,
+                740,
+                36
+              ],
+              "land": [
+                764,
+                306,
+                36
+              ]
+            },
+            "S1": {
+              "kind": "btn",
+              "port": [
+                230,
+                772,
+                28
+              ],
+              "land": [
+                672,
+                336,
+                28
+              ]
+            },
+            "S2": {
+              "kind": "btn",
+              "port": [
+                334,
+                648,
+                28
+              ],
+              "land": [
+                776,
+                216,
+                28
+              ]
+            },
+            "S3": {
+              "kind": "btn",
+              "port": [
+                246,
+                676,
+                24
+              ],
+              "land": [
+                690,
+                240,
+                24
+              ]
+            }
+          }
+        },
+        "T-STICK-SLIDER": {
+          "elements": {
+            "stick": {
+              "kind": "stick",
+              "port": [
+                84,
+                724,
+                60
+              ],
+              "land": [
+                110,
+                300,
+                60
+              ]
+            },
+            "V": {
+              "kind": "slider_v",
+              "port": [
+                306,
+                540,
+                56,
+                200
+              ],
+              "land": [
+                772,
+                186,
+                56,
+                190
+              ]
+            },
+            "P": {
+              "kind": "btn",
+              "port": [
+                250,
+                780,
+                36
+              ],
+              "land": [
+                690,
+                326,
+                36
+              ]
+            },
+            "S1": {
+              "kind": "btn",
+              "port": [
+                346,
+                776,
+                24
+              ],
+              "land": [
+                690,
+                246,
+                24
+              ]
+            },
+            "S2": {
+              "kind": "btn",
+              "port": [
+                180,
+                610,
+                22
+              ],
+              "land": [
+                632,
+                60,
+                22
+              ]
+            }
+          }
+        },
+        "T-WHEEL-LEVER": {
+          "elements": {
+            "H": {
+              "kind": "slider_h",
+              "port": [
+                24,
+                700,
+                230,
+                88
+              ],
+              "land": [
+                24,
+                270,
+                260,
+                88
+              ]
+            },
+            "V": {
+              "kind": "lever",
+              "port": [
+                306,
+                540,
+                64,
+                200
+              ],
+              "land": [
+                764,
+                186,
+                64,
+                190
+              ]
+            },
+            "P": {
+              "kind": "btn",
+              "port": [
+                290,
+                790,
+                28
+              ],
+              "land": [
+                690,
+                330,
+                28
+              ]
+            },
+            "S1": {
+              "kind": "btn",
+              "port": [
+                350,
+                790,
+                22
+              ],
+              "land": [
+                690,
+                256,
+                22
+              ]
+            }
+          }
+        },
+        "T-WORK": {
+          "elements": {
+            "work": {
+              "kind": "work",
+              "port": [
+                12,
+                254,
+                366,
+                410
+              ],
+              "land": [
+                150,
+                84,
+                544,
+                238
+              ]
+            },
+            "tabs": {
+              "kind": "tabs",
+              "port": [
+                12,
+                772,
+                366,
+                56
+              ],
+              "land": [
+                150,
+                330,
+                544,
+                52
+              ]
+            },
+            "R1": {
+              "kind": "btn",
+              "port": [
+                350,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                120,
+                28
+              ]
+            },
+            "R2": {
+              "kind": "btn",
+              "port": [
+                286,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                200,
+                28
+              ]
+            },
+            "R3": {
+              "kind": "btn",
+              "port": [
+                222,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                280,
+                28
+              ]
+            }
+          }
+        },
+        "T-DRIVE": {
+          "elements": {
+            "drive": {
+              "kind": "existing"
+            },
+            "C1": {
+              "kind": "btn",
+              "port": [
+                330,
+                590,
+                28
+              ],
+              "land": [
+                776,
+                136,
+                28
+              ]
+            },
+            "C2": {
+              "kind": "btn",
+              "port": [
+                266,
+                590,
+                22
+              ],
+              "land": [
+                712,
+                136,
+                22
+              ]
+            }
+          }
+        },
+        "T-CAMERA": {
+          "elements": {
+            "cam": {
+              "kind": "existing"
+            },
+            "cards": {
+              "kind": "cards",
+              "port": [
+                12,
+                600,
+                366,
+                96
+              ],
+              "land": [
+                150,
+                220,
+                544,
+                88
+              ]
+            }
+          }
+        }
+      }
+    },
+    "budgets": {
+      "schema": 1,
+      "classes": {
+        "profiles": [
+          "T3",
+          "T2",
+          "T2M",
+          "T1",
+          "T0"
+        ],
+        "outdoor": {
+          "calls": {
+            "T3": 60,
+            "T2": 48,
+            "T2M": 26,
+            "T1": 18,
+            "T0": 10
+          },
+          "tris": {
+            "T3": 300000,
+            "T2": 220000,
+            "T2M": 120000,
+            "T1": 70000,
+            "T0": 25000
+          },
+          "texMiB": {
+            "T3": 32,
+            "T2": 24,
+            "T2M": 12,
+            "T1": 6,
+            "T0": 3
+          },
+          "particles": {
+            "T3": 400,
+            "T2": 240,
+            "T2M": 120,
+            "T1": 60,
+            "T0": 0
+          },
+          "lights": {
+            "T3": 4,
+            "T2": 2,
+            "T2M": 1,
+            "T1": 0,
+            "T0": 0
+          }
+        },
+        "interior": {
+          "calls": {
+            "T3": 22,
+            "T2": 18,
+            "T2M": 14,
+            "T1": 12,
+            "T0": 8
+          },
+          "tris": {
+            "T3": 12000,
+            "T2": 9000,
+            "T2M": 6500,
+            "T1": 5000,
+            "T0": 3000
+          },
+          "texMiB": {
+            "T3": 8,
+            "T2": 6,
+            "T2M": 4,
+            "T1": 2,
+            "T0": 1
+          },
+          "particles": {
+            "T3": 160,
+            "T2": 100,
+            "T2M": 60,
+            "T1": 30,
+            "T0": 0
+          },
+          "lights": {
+            "T3": 1,
+            "T2": 1,
+            "T2M": 0,
+            "T1": 0,
+            "T0": 0
+          }
+        },
+        "vehicle": {
+          "calls": {
+            "T3": 14,
+            "T2": 12,
+            "T2M": 8,
+            "T1": 6,
+            "T0": 4
+          },
+          "tris": {
+            "T3": 30000,
+            "T2": 24000,
+            "T2M": 14000,
+            "T1": 9000,
+            "T0": 4000
+          },
+          "texMiB": {
+            "T3": 6,
+            "T2": 4,
+            "T2M": 2,
+            "T1": 1,
+            "T0": 0.5
+          },
+          "particles": {
+            "T3": 80,
+            "T2": 60,
+            "T2M": 30,
+            "T1": 15,
+            "T0": 0
+          },
+          "lights": {
+            "T3": 0,
+            "T2": 0,
+            "T2M": 0,
+            "T1": 0,
+            "T0": 0
+          }
+        },
+        "source": "GFX_BUILD_PLAN.md §3 (per-frame totals T3 650/6.0M … T0 120/0.4M; actors share 15 % on T2M/T1) and D3 SPEC §10 room budgets (design target 75 % so actors fit).",
+        "rule": "A mini-game scene = base frame (city cell or D3 room) + this delta. Vehicle class covers job-only add-ons on a D7 vehicle (meter, parcels, passenger props), not the vehicle itself. HUD is DOM (0 GPU calls) except the listed diegetic overlays."
+      },
+      "jobs": {
+        "chup_anh": {
+          "class": "outdoor",
+          "estTris": {
+            "T3": 66,
+            "T2": 66,
+            "T2M": 34,
+            "T1": 18,
+            "T0": 10
+          },
+          "estCalls": 2,
+          "limitCalls": {
+            "T3": 60,
+            "T2": 48,
+            "T2M": 26,
+            "T1": 18,
+            "T0": 10
+          },
+          "limitTris": {
+            "T3": 300000,
+            "T2": 220000,
+            "T2M": 120000,
+            "T1": 70000,
+            "T0": 25000
+          },
+          "ok": true
+        },
+        "huong_dan": {
+          "class": "outdoor",
+          "estTris": {
+            "T3": 104,
+            "T2": 104,
+            "T2M": 84,
+            "T1": 42,
+            "T0": 22
+          },
+          "estCalls": 1,
+          "limitCalls": {
+            "T3": 60,
+            "T2": 48,
+            "T2M": 26,
+            "T1": 18,
+            "T0": 10
+          },
+          "limitTris": {
+            "T3": 300000,
+            "T2": 220000,
+            "T2M": 120000,
+            "T1": 70000,
+            "T0": 25000
+          },
+          "ok": true
+        },
+        "sua_xe": {
+          "class": "interior",
+          "estTris": {
+            "T3": 368,
+            "T2": 368,
+            "T2M": 184,
+            "T1": 92,
+            "T0": 58
+          },
+          "estCalls": 1,
+          "limitCalls": {
+            "T3": 22,
+            "T2": 18,
+            "T2M": 14,
+            "T1": 12,
+            "T0": 8
+          },
+          "limitTris": {
+            "T3": 12000,
+            "T2": 9000,
+            "T2M": 6500,
+            "T1": 5000,
+            "T0": 3000
+          },
+          "ok": true
+        },
+        "ban_hang_cho": {
+          "class": "interior",
+          "estTris": {
+            "T3": 388,
+            "T2": 388,
+            "T2M": 230,
+            "T1": 152,
+            "T0": 124
+          },
+          "estCalls": 1,
+          "limitCalls": {
+            "T3": 22,
+            "T2": 18,
+            "T2M": 14,
+            "T1": 12,
+            "T0": 8
+          },
+          "limitTris": {
+            "T3": 12000,
+            "T2": 9000,
+            "T2M": 6500,
+            "T1": 5000,
+            "T0": 3000
+          },
+          "ok": true
+        },
+        "ngu_dan_song": {
+          "class": "outdoor",
+          "estTris": {
+            "T3": 1340,
+            "T2": 1340,
+            "T2M": 630,
+            "T1": 318,
+            "T0": 108
+          },
+          "estCalls": 7,
+          "limitCalls": {
+            "T3": 60,
+            "T2": 48,
+            "T2M": 26,
+            "T1": 18,
+            "T0": 10
+          },
+          "limitTris": {
+            "T3": 300000,
+            "T2": 220000,
+            "T2M": 120000,
+            "T1": 70000,
+            "T0": 25000
+          },
+          "ok": true
+        }
+      },
+      "tier0Drop": "TIER0_DROP: on T0 every job drops the G3 overlay mesh (DOM fallback for brackets/guides), particles, wires/ropes as meshes, and merges all props of one class into one mesh."
+    },
+    "checkins": [
+      {
+        "id": "opera",
+        "x": 40,
+        "z": 45,
+        "night": false
+      },
+      {
+        "id": "phuong",
+        "x": 50,
+        "z": 130,
+        "night": false
+      },
+      {
+        "id": "hvt",
+        "x": -36,
+        "z": -915,
+        "night": false
+      },
+      {
+        "id": "tam_bac_night",
+        "x": -450,
+        "z": -52,
+        "night": true
+      },
+      {
+        "id": "river_port",
+        "x": 300,
+        "z": -1320,
+        "night": false
+      },
+      {
+        "id": "lechan",
+        "x": -214,
+        "z": 186,
+        "night": false
+      },
+      {
+        "id": "market",
+        "x": -1056,
+        "z": 210,
+        "night": false
+      },
+      {
+        "id": "postoffice",
+        "x": -10,
+        "z": -680,
+        "night": false
+      },
+      {
+        "id": "museum",
+        "x": 90,
+        "z": -450,
+        "night": false
+      },
+      {
+        "id": "binh_bridge",
+        "x": -1300,
+        "z": -1200,
+        "night": false
+      }
+    ],
+    "fishingSpots": [
+      {
+        "id": "tam_bac_ke_1",
+        "x": -441.9,
+        "z": -58.8,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -447.1,
+        "cz": -73.9,
+        "yaw": -2.809699,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "tam_bac_ke_2",
+        "x": -599.4,
+        "z": -18.7,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -601.5,
+        "cz": -34.5,
+        "yaw": -3.009041,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "tam_bac_ke_3",
+        "x": -902,
+        "z": -41.4,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -900,
+        "cz": -25.6,
+        "yaw": 0.128362,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "cam_ben_1",
+        "x": 299.7,
+        "z": -1307.6,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 305.9,
+        "cz": -1292.9,
+        "yaw": 0.397675,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "cam_ben_2",
+        "x": 601.5,
+        "z": -1420.1,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 604.3,
+        "cz": -1404.4,
+        "yaw": 0.177785,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "lach_tray_ke_1",
+        "x": -3000,
+        "z": 3555,
+        "water": "Sông Lạch Tray",
+        "kind": "river",
+        "cx": -3000,
+        "cz": 3539,
+        "yaw": 3.141592653589793,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_ho_ban_nguyet_1883_12442",
+        "x": 188.3,
+        "z": 1244.2,
+        "water": "Hồ Bán Nguyệt",
+        "kind": "lake",
+        "cx": 204.3,
+        "cz": 1244.2,
+        "yaw": 1.570796,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_ban_nguyet_2154_12590",
+        "x": 215.4,
+        "z": 1259,
+        "water": "Hồ Bán Nguyệt",
+        "kind": "lake",
+        "cx": 199.9,
+        "cz": 1255.1,
+        "yaw": -1.818478,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m648_8571",
+        "x": -64.8,
+        "z": 857.1,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -52.1,
+        "cz": 866.6,
+        "yaw": 0.928337,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m605_8840",
+        "x": -60.5,
+        "z": 884,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -44.8,
+        "cz": 881.1,
+        "yaw": 1.752952,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m547_9155",
+        "x": -54.7,
+        "z": 915.5,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -39,
+        "cz": 912.6,
+        "yaw": 1.752952,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m489_9469",
+        "x": -48.9,
+        "z": 946.9,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -33.2,
+        "cz": 944,
+        "yaw": 1.752952,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m438_9745",
+        "x": -43.8,
+        "z": 974.5,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -28.1,
+        "cz": 971.6,
+        "yaw": 1.752952,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m366_10138",
+        "x": -36.6,
+        "z": 1013.8,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -20.9,
+        "cz": 1010.9,
+        "yaw": 1.752952,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m301_10492",
+        "x": -30.1,
+        "z": 1049.2,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -14.4,
+        "cz": 1046.3,
+        "yaw": 1.752952,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m274_8539",
+        "x": -27.4,
+        "z": 853.9,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -26.3,
+        "cz": 869.8,
+        "yaw": 0.06753,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_m35_8523",
+        "x": -3.5,
+        "z": 852.3,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": -2.4,
+        "cz": 868.2,
+        "yaw": 0.06753,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_165_8509",
+        "x": 16.5,
+        "z": 850.9,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": 17.6,
+        "cz": 866.8,
+        "yaw": 0.06753,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_sen_565_10474",
+        "x": 56.5,
+        "z": 1047.4,
+        "water": "Hồ Sen",
+        "kind": "lake",
+        "cx": 43.9,
+        "cz": 1037.7,
+        "yaw": -2.229602,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m11894_3065",
+        "x": -1189.4,
+        "z": 306.5,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1173.9,
+        "cz": 310.3,
+        "yaw": 1.329845,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m11655_3688",
+        "x": -1165.5,
+        "z": 368.8,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1167.1,
+        "cz": 352.9,
+        "yaw": -3.044462,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m11440_2961",
+        "x": -1144,
+        "z": 296.1,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1144.3,
+        "cz": 312,
+        "yaw": -0.02043,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m10880_2973",
+        "x": -1088,
+        "z": 297.3,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1088.3,
+        "cz": 313.2,
+        "yaw": -0.02043,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m10660_3591",
+        "x": -1066,
+        "z": 359.1,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1067.6,
+        "cz": 343.2,
+        "yaw": -3.044462,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m10342_3560",
+        "x": -1034.2,
+        "z": 356,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1035.8,
+        "cz": 340.1,
+        "yaw": -3.044462,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m10301_2938",
+        "x": -1030.1,
+        "z": 293.8,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1027,
+        "cz": 309.4,
+        "yaw": 0.198301,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m10010_3519",
+        "x": -1001,
+        "z": 351.9,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -1004.1,
+        "cz": 336.3,
+        "yaw": -2.942276,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m9360_2749",
+        "x": -936,
+        "z": 274.9,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -932.9,
+        "cz": 290.5,
+        "yaw": 0.198301,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m9046_2686",
+        "x": -904.6,
+        "z": 268.6,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -901.5,
+        "cz": 284.2,
+        "yaw": 0.198301,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m8834_3282",
+        "x": -883.4,
+        "z": 328.2,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -886.5,
+        "cz": 312.6,
+        "yaw": -2.942276,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m8301_2536",
+        "x": -830.1,
+        "z": 253.6,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -827,
+        "cz": 269.2,
+        "yaw": 0.198301,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m7791_2434",
+        "x": -779.1,
+        "z": 243.4,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -776,
+        "cz": 259,
+        "yaw": 0.198301,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m7305_2973",
+        "x": -730.5,
+        "z": 297.3,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -733.6,
+        "cz": 281.7,
+        "yaw": -2.942276,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m6991_2910",
+        "x": -699.1,
+        "z": 291,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -702.2,
+        "cz": 275.4,
+        "yaw": -2.942276,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m6928_2261",
+        "x": -692.8,
+        "z": 226.1,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -689.7,
+        "cz": 241.7,
+        "yaw": 0.198314,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m6678_2846",
+        "x": -667.8,
+        "z": 284.6,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -670.9,
+        "cz": 269,
+        "yaw": -2.942276,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m6575_2190",
+        "x": -657.5,
+        "z": 219,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -654.4,
+        "cz": 234.6,
+        "yaw": 0.198314,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m6144_2103",
+        "x": -614.4,
+        "z": 210.3,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -611.3,
+        "cz": 225.9,
+        "yaw": 0.198314,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m5752_2024",
+        "x": -575.2,
+        "z": 202.4,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -572.1,
+        "cz": 218,
+        "yaw": 0.198314,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m5203_1914",
+        "x": -520.3,
+        "z": 191.4,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -517.2,
+        "cz": 207,
+        "yaw": 0.198314,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m4796_2466",
+        "x": -479.6,
+        "z": 246.6,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -482.7,
+        "cz": 231,
+        "yaw": -2.942276,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m4614_1796",
+        "x": -461.4,
+        "z": 179.6,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -458.3,
+        "cz": 195.2,
+        "yaw": 0.198314,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m4247_2355",
+        "x": -424.7,
+        "z": 235.5,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -427.8,
+        "cz": 219.9,
+        "yaw": -2.942276,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tam_bac_m3823_2128",
+        "x": -382.3,
+        "z": 212.8,
+        "water": "Hồ Tam Bạc",
+        "kind": "lake",
+        "cx": -397.9,
+        "cz": 216,
+        "yaw": -1.368441,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_13465_m1244",
+        "x": 1346.5,
+        "z": -124.4,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1362.4,
+        "cz": -123.7,
+        "yaw": 1.525666,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_13858_m831",
+        "x": 1385.8,
+        "z": -83.1,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1395,
+        "cz": -96.1,
+        "yaw": 2.526447,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_14123_m645",
+        "x": 1412.3,
+        "z": -64.5,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1418.8,
+        "cz": -79.1,
+        "yaw": 2.725352,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_14435_m641",
+        "x": 1443.5,
+        "z": -64.1,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1432.9,
+        "cz": -76,
+        "yaw": -2.415825,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_14526_m891",
+        "x": 1452.6,
+        "z": -89.1,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1446,
+        "cz": -103.6,
+        "yaw": -2.713209,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_14599_m2462",
+        "x": 1459.9,
+        "z": -246.2,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1450.2,
+        "cz": -233.6,
+        "yaw": -0.658219,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_14823_m1022",
+        "x": 1482.3,
+        "z": -102.2,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1482.6,
+        "cz": -118.1,
+        "yaw": 3.125551,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_14912_m2232",
+        "x": 1491.2,
+        "z": -223.2,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1485.1,
+        "cz": -208.5,
+        "yaw": -0.392908,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_15413_m1846",
+        "x": 1541.3,
+        "z": -184.6,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1525.4,
+        "cz": -184.9,
+        "yaw": -1.589662,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_15648_m1564",
+        "x": 1564.8,
+        "z": -156.4,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1565.3,
+        "cz": -164.4,
+        "yaw": 3.077006,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_ho_tien_nga_15954_m422",
+        "x": 1595.4,
+        "z": -42.2,
+        "water": "Hồ Tiên Nga",
+        "kind": "lake",
+        "cx": 1596.1,
+        "cz": -58.1,
+        "yaw": 3.097825,
+        "waterY": 0,
+        "pool": [
+          "ho"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m7905_m10926",
+        "x": -790.5,
+        "z": -1092.6,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -799.5,
+        "cz": -1105.8,
+        "yaw": -2.545378,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m6801_m9749",
+        "x": -680.1,
+        "z": -974.9,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -677.1,
+        "cz": -990.6,
+        "yaw": 2.95175,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m6571_m14342",
+        "x": -657.1,
+        "z": -1434.2,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -666.9,
+        "cz": -1421.6,
+        "yaw": -0.660811,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m5561_m13556",
+        "x": -556.1,
+        "z": -1355.6,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -565.9,
+        "cz": -1343,
+        "yaw": -0.660811,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m5088_m9877",
+        "x": -508.8,
+        "z": -987.7,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -502.2,
+        "cz": -1002.2,
+        "yaw": 2.713678,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m4463_m12844",
+        "x": -446.3,
+        "z": -1284.4,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -452.1,
+        "cz": -1269.6,
+        "yaw": -0.376259,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m3554_m9602",
+        "x": -355.4,
+        "z": -960.2,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -353.8,
+        "cz": -976.1,
+        "yaw": 3.038847,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m3458_m12447",
+        "x": -345.8,
+        "z": -1244.7,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -351.6,
+        "cz": -1229.9,
+        "yaw": -0.376259,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m2454_m12050",
+        "x": -245.4,
+        "z": -1205,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -251.2,
+        "cz": -1190.2,
+        "yaw": -0.376259,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m2107_m9703",
+        "x": -210.7,
+        "z": -970.3,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -211.3,
+        "cz": -986.2,
+        "yaw": -3.103323,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m1365_m11882",
+        "x": -136.5,
+        "z": -1188.2,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -138.4,
+        "cz": -1172.4,
+        "yaw": -0.118938,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m814_m9975",
+        "x": -81.4,
+        "z": -997.5,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -81.4,
+        "cz": -1013.5,
+        "yaw": -3.141593,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_m275_m11987",
+        "x": -27.5,
+        "z": -1198.7,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": -24.3,
+        "cz": -1183.1,
+        "yaw": 0.201278,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_1397_m12413",
+        "x": 139.7,
+        "z": -1241.3,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 144.4,
+        "cz": -1226.1,
+        "yaw": 0.301097,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_1430_m9893",
+        "x": 143,
+        "z": -989.3,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 139.7,
+        "cz": -1004.9,
+        "yaw": -2.932331,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_3503_m10333",
+        "x": 350.3,
+        "z": -1033.3,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 347,
+        "cz": -1048.9,
+        "yaw": -2.932331,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_4428_m13834",
+        "x": 442.8,
+        "z": -1383.4,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 451.7,
+        "cz": -1370.2,
+        "yaw": 0.594063,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_4560_m10557",
+        "x": 456,
+        "z": -1055.7,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 452.7,
+        "cz": -1071.3,
+        "yaw": -2.932331,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_5579_m10774",
+        "x": 557.9,
+        "z": -1077.4,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 553.3,
+        "cz": -1092.6,
+        "yaw": -2.845494,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_6634_m11162",
+        "x": 663.4,
+        "z": -1116.2,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 657.9,
+        "cz": -1131.2,
+        "yaw": -2.78927,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_7685_m11548",
+        "x": 768.5,
+        "z": -1154.8,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 763,
+        "cz": -1169.8,
+        "yaw": -2.78927,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_8736_m11935",
+        "x": 873.6,
+        "z": -1193.5,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 868.1,
+        "cz": -1208.5,
+        "yaw": -2.78927,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_cam_9825_m12335",
+        "x": 982.5,
+        "z": -1233.5,
+        "water": "Sông Cấm",
+        "kind": "river",
+        "cx": 977,
+        "cz": -1248.5,
+        "yaw": -2.78927,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m13094_m1673",
+        "x": -1309.4,
+        "z": -167.3,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1293.4,
+        "cz": -167.3,
+        "yaw": 1.568671,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m13084_m2531",
+        "x": -1308.4,
+        "z": -253.1,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1292.5,
+        "cz": -252.9,
+        "yaw": 1.556811,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m13074_m890",
+        "x": -1307.4,
+        "z": -89,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1292,
+        "cz": -93,
+        "yaw": 1.825041,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12996_m3734",
+        "x": -1299.6,
+        "z": -373.4,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1283.7,
+        "cz": -372,
+        "yaw": 1.482649,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12963_m4402",
+        "x": -1296.3,
+        "z": -440.2,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1280.4,
+        "cz": -439.5,
+        "yaw": 1.526251,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12935_m5128",
+        "x": -1293.5,
+        "z": -512.8,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1277.6,
+        "cz": -512.6,
+        "yaw": 1.56077,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12926_m5968",
+        "x": -1292.6,
+        "z": -596.8,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1276.7,
+        "cz": -596.6,
+        "yaw": 1.56077,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12911_m7528",
+        "x": -1291.1,
+        "z": -752.8,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1275.2,
+        "cz": -752.6,
+        "yaw": 1.56077,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12899_m8688",
+        "x": -1289.9,
+        "z": -868.8,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1274,
+        "cz": -868.6,
+        "yaw": 1.56077,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12376_m9060",
+        "x": -1237.6,
+        "z": -906,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1253.5,
+        "cz": -906.9,
+        "yaw": -1.630565,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12372_m1001",
+        "x": -1237.2,
+        "z": -100.1,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1253.1,
+        "cz": -100.3,
+        "yaw": -1.581056,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12361_m2081",
+        "x": -1236.1,
+        "z": -208.1,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1252,
+        "cz": -208.3,
+        "yaw": -1.581056,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12359_m8098",
+        "x": -1235.9,
+        "z": -809.8,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1251.8,
+        "cz": -809.4,
+        "yaw": -1.545843,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12353_m2921",
+        "x": -1235.3,
+        "z": -292.1,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1251.2,
+        "cz": -292.3,
+        "yaw": -1.581056,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12345_m3681",
+        "x": -1234.5,
+        "z": -368.1,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1250.4,
+        "cz": -368.3,
+        "yaw": -1.581056,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12338_m9699",
+        "x": -1233.8,
+        "z": -969.9,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1249.7,
+        "cz": -970.8,
+        "yaw": -1.630565,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12336_m4561",
+        "x": -1233.6,
+        "z": -456.1,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1249.5,
+        "cz": -456.3,
+        "yaw": -1.581056,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12335_m6782",
+        "x": -1233.5,
+        "z": -678.2,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1249.5,
+        "cz": -678.2,
+        "yaw": -1.568477,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12332_m5502",
+        "x": -1233.2,
+        "z": -550.2,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1249.2,
+        "cz": -550.2,
+        "yaw": -1.568477,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m12319_m6",
+        "x": -1231.9,
+        "z": -0.6,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1247.7,
+        "cz": 1.5,
+        "yaw": -1.43651,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m10873_m11409",
+        "x": -1087.3,
+        "z": -1140.9,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1083.9,
+        "cz": -1156.5,
+        "yaw": 2.924719,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m10170_m11254",
+        "x": -1017,
+        "z": -1125.4,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -1013.6,
+        "cz": -1141,
+        "yaw": 2.924719,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m9467_m11099",
+        "x": -946.7,
+        "z": -1109.9,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -943.3,
+        "cz": -1125.5,
+        "yaw": 2.924719,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m8764_m10944",
+        "x": -876.4,
+        "z": -1094.4,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -873,
+        "cz": -1110,
+        "yaw": 2.924719,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_dao_ha_ly_m8061_m10789",
+        "x": -806.1,
+        "z": -1078.9,
+        "water": "Sông Đào Hạ Lý",
+        "kind": "river",
+        "cx": -802.7,
+        "cz": -1094.5,
+        "yaw": 2.924719,
+        "waterY": 0,
+        "pool": [
+          "song_cam",
+          "song_tam_bac",
+          "cua_song"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m15155_4429",
+        "x": -1515.5,
+        "z": 442.9,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1522.9,
+        "cz": 428.8,
+        "yaw": -2.659584,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m15065_3368",
+        "x": -1506.5,
+        "z": 336.8,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1497.9,
+        "cz": 350.2,
+        "yaw": 0.570734,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m14198_2672",
+        "x": -1419.8,
+        "z": 267.2,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1409.2,
+        "cz": 279.1,
+        "yaw": 0.726386,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m14153_3622",
+        "x": -1415.3,
+        "z": 362.2,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1425.4,
+        "cz": 349.8,
+        "yaw": -2.456988,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m12982_2619",
+        "x": -1298.2,
+        "z": 261.9,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1310.1,
+        "cz": 251.4,
+        "yaw": -2.294313,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m12244_1863",
+        "x": -1224.4,
+        "z": 186.3,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1235.6,
+        "cz": 174.9,
+        "yaw": -2.365616,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m11957_462",
+        "x": -1195.7,
+        "z": 46.2,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1191.6,
+        "cz": 61.6,
+        "yaw": 0.261945,
+        "waterY": 0.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m11000_194",
+        "x": -1100,
+        "z": 19.4,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -1095.1,
+        "cz": 34.6,
+        "yaw": 0.311137,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m9828_461",
+        "x": -982.8,
+        "z": 46.1,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -987.4,
+        "cz": 30.9,
+        "yaw": -2.846417,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m8176_63",
+        "x": -817.6,
+        "z": 6.3,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -819.2,
+        "cz": -9.6,
+        "yaw": -3.042809,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m7513_m608",
+        "x": -751.3,
+        "z": -60.8,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -749.3,
+        "cz": -45,
+        "yaw": 0.128362,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m6826_m76",
+        "x": -682.6,
+        "z": -7.6,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -684.7,
+        "cz": -23.4,
+        "yaw": -3.009041,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m6526_m10209",
+        "x": -652.6,
+        "z": -1020.9,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -637,
+        "cz": -1017.5,
+        "yaw": 1.354126,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m6342_m8850",
+        "x": -634.2,
+        "z": -885,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -620.4,
+        "cz": -893,
+        "yaw": 2.09593,
+        "waterY": 0,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m5454_m943",
+        "x": -545.4,
+        "z": -94.3,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -541,
+        "cz": -79,
+        "yaw": 0.281459,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m5129_m8180",
+        "x": -512.9,
+        "z": -818,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -527.8,
+        "cz": -812.5,
+        "yaw": -1.214746,
+        "waterY": 0.3,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m4755_m6790",
+        "x": -475.5,
+        "z": -679,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -462.3,
+        "cz": -688,
+        "yaw": 2.171701,
+        "waterY": 0.9,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m4196_m1422",
+        "x": -419.6,
+        "z": -142.2,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -411.1,
+        "cz": -128.8,
+        "yaw": 0.565292,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m3585_m5885",
+        "x": -358.5,
+        "z": -588.5,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -372,
+        "cz": -580,
+        "yaw": -1.007961,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m3412_m4426",
+        "x": -341.2,
+        "z": -442.6,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -326.5,
+        "cz": -448.9,
+        "yaw": 1.978633,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m3106_m1646",
+        "x": -310.6,
+        "z": -164.6,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -324,
+        "cz": -173.3,
+        "yaw": -2.145101,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      },
+      {
+        "id": "fish_song_tam_bac_m2609_m3219",
+        "x": -260.9,
+        "z": -321.9,
+        "water": "Sông Tam Bạc",
+        "kind": "river",
+        "cx": -276.8,
+        "cz": -322.8,
+        "yaw": -1.627425,
+        "waterY": 1.1,
+        "pool": [
+          "song_tam_bac"
+        ]
+      }
+    ],
+    "tourStops": [
+      {
+        "id": "so.cong_trinh.ct01",
+        "zone": "K1",
+        "landmarkId": "opera"
+      },
+      {
+        "id": "so.cong_trinh.ct02",
+        "zone": "K1",
+        "landmarkId": "quanhoa"
+      },
+      {
+        "id": "so.cong_trinh.ct07",
+        "zone": "K1",
+        "landmarkId": "opera"
+      },
+      {
+        "id": "so.cong_trinh.ct08",
+        "zone": "K2",
+        "landmarkId": "cathedral"
+      },
+      {
+        "id": "so.cong_trinh.ct09",
+        "zone": "K2",
+        "landmarkId": "museum"
+      },
+      {
+        "id": "so.cong_trinh.ct11",
+        "zone": "K2",
+        "landmarkId": "postoffice"
+      },
+      {
+        "id": "so.cong_trinh.ct13",
+        "zone": "K2",
+        "landmarkId": "bridge"
+      },
+      {
+        "id": "so.cong_trinh.ct14",
+        "zone": "K2",
+        "landmarkId": "postoffice"
+      },
+      {
+        "id": "so.cong_trinh.ct15",
+        "zone": "K3",
+        "landmarkId": "market"
+      },
+      {
+        "id": "so.cong_trinh.ct16",
+        "zone": "K3",
+        "landmarkId": "lake"
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "opera",
+        "x": 40,
+        "z": 54,
+        "name": {
+          "vi": "Nhà hát lớn Hải Phòng",
+          "en": "Nhà hát lớn Hải Phòng"
+        }
+      },
+      {
+        "id": "quanhoa",
+        "x": -22,
+        "z": 134,
+        "name": {
+          "vi": "Quán hoa",
+          "en": "Quán hoa"
+        }
+      },
+      {
+        "id": "lechan",
+        "x": -214,
+        "z": 186,
+        "name": {
+          "vi": "Tượng đài Nữ tướng Lê Chân",
+          "en": "Tượng đài Nữ tướng Lê Chân"
+        }
+      },
+      {
+        "id": "lake",
+        "x": -1022,
+        "z": 372,
+        "name": {
+          "vi": "Hồ Tam Bạc",
+          "en": "Hồ Tam Bạc"
+        }
+      },
+      {
+        "id": "market",
+        "x": -1056,
+        "z": 210,
+        "name": {
+          "vi": "Chợ Sắt",
+          "en": "Chợ Sắt"
+        }
+      },
+      {
+        "id": "cathedral",
+        "x": -122.406,
+        "z": -324,
+        "name": {
+          "vi": "Nhà thờ chính tòa Hải Phòng",
+          "en": "Nhà thờ chính tòa Hải Phòng"
+        }
+      },
+      {
+        "id": "postoffice",
+        "x": -12.576,
+        "z": -696.536,
+        "name": {
+          "vi": "Bưu điện trung tâm",
+          "en": "Bưu điện trung tâm"
+        }
+      },
+      {
+        "id": "museum",
+        "x": 90.67,
+        "z": -470,
+        "name": {
+          "vi": "Bảo tàng Hải Phòng",
+          "en": "Bảo tàng Hải Phòng"
+        }
+      },
+      {
+        "id": "station",
+        "x": 635,
+        "z": 172,
+        "name": {
+          "vi": "Ga Hải Phòng",
+          "en": "Ga Hải Phòng"
+        }
+      },
+      {
+        "id": "bridge",
+        "x": -36,
+        "z": -915,
+        "name": {
+          "vi": "Cầu Hoàng Văn Thụ",
+          "en": "Cầu Hoàng Văn Thụ"
+        }
+      },
+      {
+        "id": "binhbridge",
+        "x": -1779.5695903570445,
+        "z": -1383.64300406114,
+        "name": {
+          "vi": "Cầu Bính",
+          "en": "Cầu Bính"
+        }
+      },
+      {
+        "id": "port",
+        "x": 823,
+        "z": -920,
+        "name": {
+          "vi": "Cảng Hải Phòng",
+          "en": "Cảng Hải Phòng"
+        }
+      },
+      {
+        "id": "doson",
+        "x": 11550,
+        "z": 16759,
+        "name": {
+          "vi": "Bãi biển Đồ Sơn",
+          "en": "Bãi biển Đồ Sơn"
+        }
+      },
+      {
+        "id": "hondau",
+        "x": 14021,
+        "z": 21106,
+        "name": {
+          "vi": "Hải đăng Hòn Dấu",
+          "en": "Hải đăng Hòn Dấu"
+        }
+      },
+      {
+        "id": "catba",
+        "x": 38033,
+        "z": 14918,
+        "name": {
+          "vi": "Cát Bà & Vịnh Lan Hạ",
+          "en": "Cát Bà & Vịnh Lan Hạ"
+        }
+      },
+      {
+        "id": "thptnq",
+        "x": -179.464,
+        "z": 246.75,
+        "name": {
+          "vi": "Trường THPT Ngô Quyền",
+          "en": "Trường THPT Ngô Quyền"
+        }
+      },
+      {
+        "id": "thcsnq",
+        "x": -355.774,
+        "z": 238.21800000000002,
+        "name": {
+          "vi": "Trường THCS Ngô Quyền",
+          "en": "Trường THCS Ngô Quyền"
+        }
+      },
+      {
+        "id": "thcstp",
+        "x": -715.15,
+        "z": 314.05,
+        "name": {
+          "vi": "Trường THCS Trần Phú",
+          "en": "Trường THCS Trần Phú"
+        }
+      },
+      {
+        "id": "dennghe",
+        "x": -149.354,
+        "z": 292.132,
+        "name": {
+          "vi": "Đền Nghè",
+          "en": "Đền Nghè"
+        }
+      },
+      {
+        "id": "dinhhk",
+        "x": 273,
+        "z": 1264,
+        "name": {
+          "vi": "Đình Hàng Kênh",
+          "en": "Đình Hàng Kênh"
+        }
+      },
+      {
+        "id": "chuahang",
+        "x": -621,
+        "z": 1104,
+        "name": {
+          "vi": "Chùa Dư Hàng",
+          "en": "Chùa Dư Hàng"
+        }
+      },
+      {
+        "id": "dentamky",
+        "x": -1269,
+        "z": 307.802,
+        "name": {
+          "vi": "Đền Tam Kỳ",
+          "en": "Đền Tam Kỳ"
+        }
+      },
+      {
+        "id": "nhnn",
+        "x": -276.22,
+        "z": -619.57,
+        "name": {
+          "vi": "Ngân hàng Nhà nước",
+          "en": "Ngân hàng Nhà nước"
+        }
+      },
+      {
+        "id": "ubnd",
+        "x": 169.554,
+        "z": -798.456,
+        "name": {
+          "vi": "UBND thành phố Hải Phòng",
+          "en": "UBND thành phố Hải Phòng"
+        }
+      },
+      {
+        "id": "rap78",
+        "x": 36,
+        "z": -38.16,
+        "name": {
+          "vi": "Rạp Tháng Tám",
+          "en": "Rạp Tháng Tám"
+        }
+      },
+      {
+        "id": "nhaken",
+        "x": 483.834,
+        "z": -142.15,
+        "name": {
+          "vi": "Nhà Kèn",
+          "en": "Nhà Kèn"
+        }
+      },
+      {
+        "id": "bvviettiep",
+        "x": -993,
+        "z": 551.3,
+        "name": {
+          "vi": "Bệnh viện Hữu nghị Việt Tiệp",
+          "en": "Bệnh viện Hữu nghị Việt Tiệp"
+        }
+      }
+    ],
+    "marketGoods": {
+      "normalizedBand": [
+        0,
+        1
+      ],
+      "displayOnly": true,
+      "currency": null,
+      "missingPrice": true
+    },
+    "mechanicFaults": {
+      "parts": [
+        "bugi",
+        "loc_gio",
+        "ac_quy",
+        "xich_nhong",
+        "ma_phanh",
+        "sam_lop",
+        "bong_den",
+        "day_ga",
+        "bo_che_hoa_khi",
+        "dau_may",
+        "day_curoa",
+        "ma_phanh_oto",
+        "ac_quy_oto",
+        "dai_cam"
+      ],
+      "symptomLabels": [
+        "Khói xanh",
+        "Khói đen",
+        "Khó nổ",
+        "Tiếng lạch cạch",
+        "Lốp non",
+        "Đèn không sáng",
+        "Phanh kêu"
+      ],
+      "mappings": [],
+      "missingMapping": true
+    },
+    "props": {
+      "camera_dslr_d4": {
+        "ref": "D4 camera_dslr",
+        "injectable": true
+      },
+      "camera_tripod_d4": {
+        "ref": "D4 camera_tripod",
+        "injectable": true
+      },
+      "reflector_disc": {
+        "dims": {
+          "dia": 0.8
+        },
+        "tris": {
+          "T3": 64,
+          "T2": 64,
+          "T2M": 32,
+          "T1": 16,
+          "T0": 8
+        },
+        "calls": 1,
+        "injectable": false
+      },
+      "client_n1": {
+        "ref": "N1 NPC (pose ids pose.*)",
+        "injectable": true
+      },
+      "pose_marks": {
+        "tris": {
+          "T3": 2,
+          "T2": 2,
+          "T2M": 2,
+          "T1": 2,
+          "T0": 2
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "guide_flag": {
+        "dims": {
+          "stickM": 0.9,
+          "flag": [
+            0.3,
+            0.2
+          ]
+        },
+        "tris": {
+          "T3": 40,
+          "T2": 40,
+          "T2M": 20,
+          "T1": 10,
+          "T0": 6
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "hand_megaphone_d4": {
+        "ref": "D4 hand_megaphone",
+        "injectable": true
+      },
+      "tourist_n1_group": {
+        "ref": "N1 crowd-light kits (4–12), group cohesion anim by G6",
+        "injectable": true
+      },
+      "stop_marker": {
+        "tris": {
+          "T3": 64,
+          "T2": 64,
+          "T2M": 64,
+          "T1": 32,
+          "T0": 16
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "moto_on_stand": {
+        "ref": "existing scooter/underbone model (js/vehicles.js) with an \"exploded\" part list for the bench view",
+        "injectable": true
+      },
+      "car_on_lift": {
+        "ref": "D7 car + D3 car_bay@5x2.6 (L4)",
+        "injectable": true
+      },
+      "parts_tray": {
+        "dims": [
+          0.5,
+          0.35,
+          0.05
+        ],
+        "tris": {
+          "T3": 48,
+          "T2": 48,
+          "T2M": 24,
+          "T1": 12,
+          "T0": 12
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "wrench_d4": {
+        "ref": "D4 wrench",
+        "injectable": true
+      },
+      "torque_wrench": {
+        "dims": {
+          "l": 0.45
+        },
+        "tris": {
+          "T3": 80,
+          "T2": 80,
+          "T2M": 40,
+          "T1": 20,
+          "T0": 10
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "socket_set": {
+        "dims": [
+          0.35,
+          0.2,
+          0.06
+        ],
+        "tris": {
+          "T3": 120,
+          "T2": 120,
+          "T2M": 60,
+          "T1": 24,
+          "T0": 12
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "water_basin": {
+        "dims": {
+          "dia": 0.5,
+          "h": 0.18
+        },
+        "tris": {
+          "T3": 96,
+          "T2": 96,
+          "T2M": 48,
+          "T1": 24,
+          "T0": 12
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "tube_patch_kit": {
+        "dims": [
+          0.15,
+          0.1,
+          0.04
+        ],
+        "tris": {
+          "T3": 24,
+          "T2": 24,
+          "T2M": 12,
+          "T1": 12,
+          "T0": 12
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "air_hose": {
+        "ref": "XD3 compressor + hose curve (8 seg T2+, line T≤1)",
+        "injectable": true
+      },
+      "spare_parts": {
+        "injectable": false
+      },
+      "stall_kit_d3": {
+        "ref": "D3 stall kit 2.4 × 2.4",
+        "injectable": true
+      },
+      "goods_cards": {
+        "ref": "XD3 goods alpha cards + D3 market.goods dressings",
+        "injectable": true
+      },
+      "scale_dial": {
+        "dims": {
+          "dia": 0.28,
+          "h": 0.35
+        },
+        "tris": {
+          "T3": 220,
+          "T2": 220,
+          "T2M": 110,
+          "T1": 56,
+          "T0": 28
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "plastic_bags": {
+        "tris": {
+          "T3": 16,
+          "T2": 16,
+          "T2M": 8,
+          "T1": 4,
+          "T0": 4
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "seafood_basins_xd3": {
+        "ref": "XD3 seafood_basins",
+        "injectable": true
+      },
+      "price_slate": {
+        "dims": [
+          0.2,
+          0.14
+        ],
+        "tris": {
+          "T3": 12,
+          "T2": 12,
+          "T2M": 12,
+          "T1": 12,
+          "T0": 12
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "rod_existing": {
+        "ref": "js/hobby/fish_mesh.js (unchanged)",
+        "injectable": true
+      },
+      "cast_net": {
+        "dims": {
+          "radiusM": 2.2,
+          "leadLine": "weights every 0.15 m"
+        },
+        "tris": {
+          "T3": 400,
+          "T2": 400,
+          "T2M": 160,
+          "T1": 80,
+          "T0": 2
+        },
+        "calls": 1,
+        "injectable": false
+      },
+      "night_net": {
+        "dims": {
+          "lengthM": 30,
+          "depthM": 2.5
+        },
+        "tris": {
+          "T3": 600,
+          "T2": 600,
+          "T2M": 300,
+          "T1": 150,
+          "T0": 60
+        },
+        "calls": 2,
+        "injectable": false
+      },
+      "storm_lantern": {
+        "ref": "D2 rare-den-bao shape; 3D: glass globe + frame",
+        "tris": {
+          "T3": 160,
+          "T2": 160,
+          "T2M": 80,
+          "T1": 40,
+          "T0": 20
+        },
+        "calls": 1,
+        "injectable": true
+      },
+      "river_boat_ghe": {
+        "ref": "port.river_boat_ghe",
+        "injectable": true,
+        "dims": {
+          "LOA": 5.8,
+          "beam": 1.4,
+          "depth": 0.55
+        },
+        "tris": {
+          "T3": 1400,
+          "T2": 1400,
+          "T2M": 800,
+          "T1": 500,
+          "T0": 200
+        },
+        "calls": 2,
+        "bowEye": {
+          "owner": "D7/G5f",
+          "port": "bowEye",
+          "shippingAssetHere": false
+        }
+      },
+      "fish_basket": {
+        "dims": {
+          "dia": 0.35,
+          "h": 0.3
+        },
+        "tris": {
+          "T3": 140,
+          "T2": 140,
+          "T2M": 70,
+          "T1": 36,
+          "T0": 18
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "bait_tin": {
+        "dims": {
+          "dia": 0.1,
+          "h": 0.06
+        },
+        "tris": {
+          "T3": 40,
+          "T2": 40,
+          "T2M": 20,
+          "T1": 12,
+          "T0": 8
+        },
+        "calls": 0,
+        "injectable": false
+      },
+      "water_cues": {
+        "tris": {
+          "T3": 0,
+          "T2": 0,
+          "T2M": 0,
+          "T1": 0,
+          "T0": 0
+        },
+        "calls": 1,
+        "injectable": false
+      }
+    }
+  },
+  "RIVER_FISH": [
+    {
+      "id": "fish_ca_doi",
+      "soId": "so.ca.ca01",
+      "rare": false,
+      "weightG": [
+        200,
+        1500
+      ],
+      "catchRules": {
+        "water": "cua_song",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "gio"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-doi-256.png",
+        "sha256": "58eaef5ae421a3cbb16d7b9ace233c0fc5d932bd5248b322fac33ddbd4d549e9",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          20,
+          45
+        ],
+        "weightG": [
+          200,
+          1500
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-doi",
+        "symbol": "d2-fish-ca-doi",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 1800,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/4",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/0",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/0",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "fish_ca_ro_phi",
+      "soId": "so.ca.ca02",
+      "rare": false,
+      "weightG": [
+        150,
+        900
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "trua"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-ro-phi-256.png",
+        "sha256": "d8e646b72e52ae6d6a13e5c4a57a03e21795772bd85fd20045459f3e7a16f341",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          15,
+          30
+        ],
+        "weightG": [
+          150,
+          900
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-ro-phi",
+        "symbol": "d2-fish-ca-ro-phi",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 1400,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/8",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/1",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/1",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "fish_ca_chep",
+      "soId": "so.ca.ca03",
+      "rare": false,
+      "weightG": [
+        500,
+        5000
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "sang_som"
+        ],
+        "bestWeather": [
+          "suong_mu"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-chep-256.png",
+        "sha256": "0d479e332b4a5ce8c8c1361d7923cb72fa11bfd82c95b2fbf29ce9263f892358",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          25,
+          60
+        ],
+        "weightG": [
+          500,
+          5000
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-chep",
+        "symbol": "d2-fish-ca-chep",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 2200,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/1",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/2",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/2",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "fish_ca_bong",
+      "soId": "so.ca.ca04",
+      "rare": false,
+      "weightG": [
+        10,
+        60
+      ],
+      "catchRules": {
+        "water": "cua_song",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "gio"
+        ]
+      },
+      "art": {
+        "path": "assets/uikit/activities/fish/fish-ca-bong-256.png",
+        "sha256": "436cc91773b3f888d500c052ef929aabab06b4793486cca8610ab624df27f865",
+        "readOnly": true
+      },
+      "look": {
+        "lengthCm": [
+          6,
+          15
+        ],
+        "weightG": [
+          10,
+          60
+        ]
+      },
+      "mesh": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "tex": {
+        "module": "js/hobby/fish_mesh.js",
+        "owner": "legacy",
+        "readOnly": true
+      },
+      "icon": {
+        "id": "fish-ca-bong",
+        "symbol": "d2-fish-ca-bong",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": 1600,
+      "source": {
+        "file": "activities3d/fish/fish.json",
+        "pointer": "/species/5",
+        "sha256": "ca502592d60b8e6164df2fd7bc5717d53bfe6987b40224965103687dd3555a29"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/3",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/3",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_05",
+      "soId": "so.ca.ca05",
+      "rare": false,
+      "weightG": [
+        40,
+        250
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_05-256.png",
+        "sha256": "6a45a76bb32b2e958b29caa48b5312afb5fda80eb73572aa75c7f1a24a0b35b5"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          20
+        ],
+        "weightG": [
+          40,
+          250
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.34,
+        "widthRatio": 0.45,
+        "tail": "round",
+        "spinyDorsal": true
+      },
+      "tex": {
+        "back": "#4E5B34",
+        "side": "#8A8A4E",
+        "belly": "#D9D2A0",
+        "pattern": "scales",
+        "patternColor": "#2E331C",
+        "spot": "tail"
+      },
+      "icon": {
+        "id": "fish-ca-ro",
+        "symbol": "d2-fish-ca-ro",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/0",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/4",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/4",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_06",
+      "soId": "so.ca.ca06",
+      "rare": true,
+      "weightG": [
+        1500,
+        15000
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "sang_som"
+        ],
+        "bestWeather": [
+          "suong_mu"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_06-256.png",
+        "sha256": "4a8f5c59519337fc4435c94511a74d6c1095cda153241ac3e584822e85869a26"
+      },
+      "look": {
+        "lengthCm": [
+          40,
+          100
+        ],
+        "weightG": [
+          1500,
+          15000
+        ]
+      },
+      "mesh": {
+        "profile": "spindle",
+        "depthRatio": 0.22,
+        "widthRatio": 0.55,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#4B4F2E",
+        "side": "#A99A62",
+        "belly": "#EEE3C0",
+        "pattern": "scales-bold",
+        "patternColor": "#3A3418"
+      },
+      "icon": {
+        "id": "fish-ca-tram",
+        "symbol": "d2-fish-ca-tram",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/1",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/5",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/5",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_07",
+      "soId": "so.ca.ca07",
+      "rare": false,
+      "weightG": [
+        1000,
+        8000
+      ],
+      "catchRules": {
+        "water": "song_cam",
+        "bestPeriods": [
+          "trua"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_07-256.png",
+        "sha256": "7e03d0665a98a4a703de1b6852bcda134a0f7412679eaf36302f807b15373c5b"
+      },
+      "look": {
+        "lengthCm": [
+          40,
+          80
+        ],
+        "weightG": [
+          1000,
+          8000
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.32,
+        "widthRatio": 0.4,
+        "tail": "fork",
+        "eyeLow": true
+      },
+      "tex": {
+        "back": "#5C6E78",
+        "side": "#C8D2D6",
+        "belly": "#F4F6F4",
+        "pattern": "fine-scales",
+        "patternColor": "#7C8C94"
+      },
+      "icon": {
+        "id": "fish-ca-me",
+        "symbol": "d2-fish-ca-me",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/2",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/6",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/6",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_08",
+      "soId": "so.ca.ca08",
+      "rare": true,
+      "weightG": [
+        1200,
+        12000
+      ],
+      "catchRules": {
+        "water": "song_cam",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "gio"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_08-256.png",
+        "sha256": "3e0ebf7b09a7ee8f97fdb26e288b21a4311af5abfef657bf906065091ba09e89"
+      },
+      "look": {
+        "lengthCm": [
+          40,
+          90
+        ],
+        "weightG": [
+          1200,
+          12000
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.3,
+        "widthRatio": 0.42,
+        "tail": "fork",
+        "bigHead": 0.34,
+        "eyeLow": true
+      },
+      "tex": {
+        "back": "#4A5048",
+        "side": "#9AA096",
+        "belly": "#E6E8E0",
+        "pattern": "mottled",
+        "patternColor": "#262A24"
+      },
+      "icon": {
+        "id": "fish-ca-me-hoa",
+        "symbol": "d2-fish-ca-me-hoa",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/3",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/7",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/7",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_09",
+      "soId": "so.ca.ca09",
+      "rare": false,
+      "weightG": [
+        150,
+        1500
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "mua"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_09-256.png",
+        "sha256": "959bb15d8dc8e3f578b34963eb3b741cc6d5bf10e9a0ea852cbe975e0ef2d88c"
+      },
+      "look": {
+        "lengthCm": [
+          20,
+          45
+        ],
+        "weightG": [
+          150,
+          1500
+        ]
+      },
+      "mesh": {
+        "profile": "spindle",
+        "depthRatio": 0.25,
+        "widthRatio": 0.5,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#4E5A58",
+        "side": "#B9C0B8",
+        "belly": "#EEF0EA",
+        "pattern": "scales",
+        "patternColor": "#4E5A58",
+        "finTint": "#B88A70"
+      },
+      "icon": {
+        "id": "fish-ca-troi",
+        "symbol": "d2-fish-ca-troi",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/4",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/8",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/8",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_10",
+      "soId": "so.ca.ca10",
+      "rare": false,
+      "weightG": [
+        300,
+        4000
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "toi"
+        ],
+        "bestWeather": [
+          "mua"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_10-256.png",
+        "sha256": "3e815909fee0017bcb4384ee5d6135952e7dfbec4838727af2f587317c258f28"
+      },
+      "look": {
+        "lengthCm": [
+          30,
+          70
+        ],
+        "weightG": [
+          300,
+          4000
+        ]
+      },
+      "mesh": {
+        "profile": "eel-flat-head",
+        "depthRatio": 0.17,
+        "widthRatio": 0.7,
+        "tail": "round",
+        "barbels": 8
+      },
+      "tex": {
+        "back": "#40403A",
+        "side": "#7E7A6E",
+        "belly": "#CFC6B2",
+        "pattern": "marbled",
+        "patternColor": "#22201A"
+      },
+      "icon": {
+        "id": "fish-ca-tre",
+        "symbol": "d2-fish-ca-tre",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/5",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/9",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/9",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_11",
+      "soId": "so.ca.ca11",
+      "rare": true,
+      "weightG": [
+        400,
+        3000
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "nong"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_11-256.png",
+        "sha256": "df32d45041886589c78b0ee7887b978ee7e3dd02577da61f5ff086114d9f6bd7"
+      },
+      "look": {
+        "lengthCm": [
+          30,
+          60
+        ],
+        "weightG": [
+          400,
+          3000
+        ]
+      },
+      "mesh": {
+        "profile": "cylinder",
+        "depthRatio": 0.19,
+        "widthRatio": 0.75,
+        "tail": "round"
+      },
+      "tex": {
+        "back": "#3C3A2C",
+        "side": "#7C765C",
+        "belly": "#D8D0B4",
+        "pattern": "blotches",
+        "patternColor": "#1E1C12"
+      },
+      "icon": {
+        "id": "fish-ca-qua",
+        "symbol": "d2-fish-ca-qua",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/6",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/10",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/10",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_12",
+      "soId": "so.ca.ca12",
+      "rare": false,
+      "weightG": [
+        80,
+        600
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "lanh"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_12-256.png",
+        "sha256": "dfb94a371bc770880f75e24dc7deb9c9817039ad594e6fbb3f8b1b67a7f2f843"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          25
+        ],
+        "weightG": [
+          80,
+          600
+        ]
+      },
+      "mesh": {
+        "profile": "deep",
+        "depthRatio": 0.42,
+        "widthRatio": 0.4,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#5A5638",
+        "side": "#B5A57A",
+        "belly": "#ECE2C4",
+        "pattern": "scales",
+        "patternColor": "#3E3A26"
+      },
+      "icon": {
+        "id": "fish-ca-diec",
+        "symbol": "d2-fish-ca-diec",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D2",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/7",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/11",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/11",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_13",
+      "soId": "so.ca.ca13",
+      "rare": false,
+      "weightG": [
+        300,
+        2500
+      ],
+      "catchRules": {
+        "water": "song_cam",
+        "bestPeriods": [
+          "trua"
+        ],
+        "bestWeather": [
+          "nong"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_13-256.png",
+        "sha256": "ad345262ab3566289ecdac1d02ffaf0127b6ddaff22b34e6cb07b48c8ecac8c3"
+      },
+      "look": {
+        "lengthCm": [
+          20,
+          40
+        ],
+        "weightG": [
+          300,
+          2500
+        ]
+      },
+      "mesh": {
+        "profile": "disc",
+        "depthRatio": 0.56,
+        "widthRatio": 0.3,
+        "tail": "fork"
+      },
+      "tex": {
+        "back": "#5E6A70",
+        "side": "#C9D0D2",
+        "belly": "#E8E2D8",
+        "pattern": "fine-scales",
+        "patternColor": "#7C888E"
+      },
+      "icon": {
+        "id": "fish-ca-chim-trang",
+        "symbol": "d2-fish-ca-chim-trang",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/8",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/12",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/12",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_14",
+      "soId": "so.ca.ca14",
+      "rare": false,
+      "weightG": [
+        15,
+        80
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "sang"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_14-256.png",
+        "sha256": "c0765344effd1b0ba88fd15b6754b7543dfe06f5b66bfb283a95f6ebe76f37c4"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          18
+        ],
+        "weightG": [
+          15,
+          80
+        ]
+      },
+      "mesh": {
+        "profile": "spindle",
+        "depthRatio": 0.2,
+        "widthRatio": 0.45,
+        "tail": "fork",
+        "keelBelly": true
+      },
+      "tex": {
+        "back": "#5A6A6E",
+        "side": "#D0D8D8",
+        "belly": "#F2F4F2",
+        "pattern": "lateral-line",
+        "patternColor": "#8C989C"
+      },
+      "icon": {
+        "id": "fish-ca-muong",
+        "symbol": "d2-fish-ca-muong",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/9",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/13",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/13",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_15",
+      "soId": "so.ca.ca15",
+      "rare": true,
+      "weightG": [
+        10,
+        60
+      ],
+      "catchRules": {
+        "water": "song_tam_bac",
+        "bestPeriods": [
+          "toi"
+        ],
+        "bestWeather": [
+          "lanh"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_15-256.png",
+        "sha256": "7a99f0140f0368cb6765b5318f27fd9dda14a70bc4434ae9bc9b5b88607ae853"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          22
+        ],
+        "weightG": [
+          10,
+          60
+        ]
+      },
+      "mesh": {
+        "profile": "eel",
+        "depthRatio": 0.11,
+        "widthRatio": 0.8,
+        "tail": "round",
+        "barbels": 10
+      },
+      "tex": {
+        "back": "#5A4A30",
+        "side": "#9A8458",
+        "belly": "#D8C8A0",
+        "pattern": "speckles",
+        "patternColor": "#3A2E1A"
+      },
+      "icon": {
+        "id": "fish-ca-chach",
+        "symbol": "d2-fish-ca-chach",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/10",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/14",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/14",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    },
+    {
+      "id": "river_16",
+      "soId": "so.ca.ca16",
+      "rare": false,
+      "weightG": [
+        40,
+        300
+      ],
+      "catchRules": {
+        "water": "ho",
+        "bestPeriods": [
+          "chieu"
+        ],
+        "bestWeather": [
+          "nang"
+        ]
+      },
+      "art": {
+        "path": "assets/v2/d5/fish/fish-river_16-256.png",
+        "sha256": "f7a0d8e12b00826c367c192a3ce13dc606c0a71a106eb2cdcc6a12df8c8f9651"
+      },
+      "look": {
+        "lengthCm": [
+          10,
+          22
+        ],
+        "weightG": [
+          40,
+          300
+        ]
+      },
+      "mesh": {
+        "profile": "compressed",
+        "depthRatio": 0.42,
+        "widthRatio": 0.3,
+        "tail": "truncate",
+        "pelvicFilament": true
+      },
+      "tex": {
+        "back": "#4E5A44",
+        "side": "#8E9478",
+        "belly": "#D8D4B8",
+        "pattern": "band+diagonal-bars",
+        "patternColor": "#262C1E"
+      },
+      "icon": {
+        "id": "fish-ca-sac-ran",
+        "symbol": "d2-fish-ca-sac-ran",
+        "sprite": "assets/v2/d2-icons.svg",
+        "owner": "G16a/D5-gap",
+        "pendingMerge": true
+      },
+      "price": null,
+      "source": {
+        "file": "D5/data/fish.json",
+        "pointer": "/species/11",
+        "sha256": "0e8e987e80fc496f91603cc6ae5464b1558873d96568d89df9bbfb7adfbf74e5"
+      },
+      "rulesSource": {
+        "file": "repo:content/v2/so/ca.json",
+        "pointer": "/entries/15",
+        "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
+      },
+      "identitySource": {
+        "file": "repo:content/v2/fish.json",
+        "pointer": "/rows/15",
+        "sha256": "df2d88740587846d3bdbea67e5804b775ce5b8395c39825143dc635da4bd1a44"
+      },
+      "weightStatus": "design range; not survey data or owner economy"
+    }
+  ],
+  "TOUR_ENTRIES": [
+    {
+      "id": "so.cong_trinh.ct01",
+      "zone": "K1",
+      "landmarkId": "opera"
+    },
+    {
+      "id": "so.cong_trinh.ct02",
+      "zone": "K1",
+      "landmarkId": "quanhoa"
+    },
+    {
+      "id": "so.cong_trinh.ct03",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct04",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct05",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct06",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct07",
+      "zone": "K1",
+      "landmarkId": "opera"
+    },
+    {
+      "id": "so.cong_trinh.ct08",
+      "zone": "K2",
+      "landmarkId": "cathedral"
+    },
+    {
+      "id": "so.cong_trinh.ct09",
+      "zone": "K2",
+      "landmarkId": "museum"
+    },
+    {
+      "id": "so.cong_trinh.ct10",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct11",
+      "zone": "K2",
+      "landmarkId": "postoffice"
+    },
+    {
+      "id": "so.cong_trinh.ct12",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct13",
+      "zone": "K2",
+      "landmarkId": "bridge"
+    },
+    {
+      "id": "so.cong_trinh.ct14",
+      "zone": "K2",
+      "landmarkId": "postoffice"
+    },
+    {
+      "id": "so.cong_trinh.ct15",
+      "zone": "K3",
+      "landmarkId": "market"
+    },
+    {
+      "id": "so.cong_trinh.ct16",
+      "zone": "K3",
+      "landmarkId": "lake"
+    },
+    {
+      "id": "so.cong_trinh.ct17",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct18",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct19",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct20",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct21",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct22",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct23",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct24",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct25",
+      "zone": "K5",
+      "landmarkId": "station"
+    },
+    {
+      "id": "so.cong_trinh.ct26",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct27",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct28",
+      "zone": "K5",
+      "landmarkId": "station"
+    },
+    {
+      "id": "so.cong_trinh.ct29",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct30",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct31",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct32",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct33",
+      "zone": "K7",
+      "landmarkId": "dinhhk"
+    },
+    {
+      "id": "so.cong_trinh.ct34",
+      "zone": "K7",
+      "landmarkId": "chuahang"
+    },
+    {
+      "id": "so.cong_trinh.ct35",
+      "zone": "K7",
+      "landmarkId": "dinhhk"
+    },
+    {
+      "id": "so.cong_trinh.ct36",
+      "zone": "K7",
+      "landmarkId": "chuahang"
+    },
+    {
+      "id": "so.cong_trinh.ct37",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct38",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct39",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.cong_trinh.ct40",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc01",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc02",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc03",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc04",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc05",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc06",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc07",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc08",
+      "zone": "K1",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc09",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc10",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc11",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc12",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc13",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc14",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc15",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc16",
+      "zone": "K2",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc17",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc18",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc19",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc20",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc21",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc22",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc23",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc24",
+      "zone": "K3",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc25",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc26",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc27",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc28",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc29",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc30",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc31",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc32",
+      "zone": "K4",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc33",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc34",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc35",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc36",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc37",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc38",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc39",
+      "zone": "K5",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc40",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc41",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc42",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc43",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc44",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc45",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc46",
+      "zone": "K6",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc47",
+      "zone": "K7",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc48",
+      "zone": "K7",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc49",
+      "zone": "K7",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc50",
+      "zone": "K7",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc51",
+      "zone": "K7",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc52",
+      "zone": "K7",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc53",
+      "zone": "K7",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc54",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc55",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc56",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc57",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc58",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc59",
+      "zone": "K8",
+      "landmarkId": null
+    },
+    {
+      "id": "so.stories.cc60",
+      "zone": "K8",
+      "landmarkId": null
+    }
+  ]
+}

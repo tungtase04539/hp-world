@@ -10,7 +10,7 @@ import {createI1AssetManifest,writeI1AssetManifest,parseI1AssetManifestArgs} fro
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const defaultOverlay=JSON.parse(fs.readFileSync(new URL('./i1_internal_manifest.json',import.meta.url),'utf8'));
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
-const BASE_REFUSALS_SHA256='5d1f3528a01db2d002afb631084657a720d46242a64dc5c9317ea41240ca2451';
+const BASE_REFUSALS_SHA256='e0ea42ad86a8878ed91df598b7693a7ee6db961237c095cc889846553de5a88c';
 const git=(repo,args)=>execFileSync('git',['-C',repo,...args],{maxBuffer:256*1024*1024,stdio:['ignore','pipe','pipe']});
 const exists=file=>{try{fs.lstatSync(file);return true;}catch(error){if(error.code==='ENOENT')return false;throw error;}};
 

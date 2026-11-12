@@ -5,6 +5,7 @@ import {v2bus} from './v2/bus.js';
 import {parseBool} from './v2/registry.js';
 import {freezeData} from '../../../js/shared/v2/econ.js';
 import {vnDay} from '../../../js/shared/v2/clock.js';
+import {LEGACY_MAPS} from '../../../js/shared/v2/ids.js';
 import {initialFleet, accrueFleet, applyFleet, fleetView, validateFleetIntent, transportLicenceLevel} from '../../../js/shared/v2/fleet.js';
 
 const fail = (code, status = 409) => { throw Object.assign(new Error(code), {status}); };
@@ -33,7 +34,12 @@ export function createFleet({db, tables = loadFleetTables(), now = Date.now, bus
     });
   }
   async function level(q, account) {
-    return transportLicenceLevel((await q.query('SELECT job_id,level FROM job_levels WHERE account_id=$1', [account])).rows, tables.jobs);
+    const {rows} = await q.query(`SELECT job_id,level,'v2' AS origin FROM v2_job_xp WHERE account_id=$1
+      UNION ALL SELECT job_id,level,'legacy' AS origin FROM job_levels WHERE account_id=$1`, [account]);
+    const canonical = row => Object.hasOwn(LEGACY_MAPS.jobs, row.job_id) ? LEGACY_MAPS.jobs[row.job_id] : row.job_id;
+    const current = new Set(rows.filter(row => row.origin === 'v2').map(canonical));
+    // Current progression replaces legacy rank for the same job, even when lower.
+    return transportLicenceLevel(rows.filter(row => row.origin === 'v2' || !current.has(canonical(row))), tables.jobs);
   }
   async function read(q, account, at, loaded) {
     const row = passive ? await q.one(`SELECT f.*,
