@@ -138,7 +138,9 @@ export function* mergeClassASteps(ctx, stats) {
         const first=list[0].o,g=mergeGeometries(geometries,false);if(!g)throw Error('diet A incompatible attributes');
         created.push(g);yield* boundsSteps(g,THREE);const mesh=new THREE.Mesh(g,first.material);
         mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow;mesh.frustumCulled=first.frustumCulled;mesh.matrixAutoUpdate=false;
-        mesh.name=`dietX_A_${list[0].cell}`;mesh.userData.dietClass='A';pending.push(mesh);
+        // A newly published Lambert core must not acquire main.nearCull's tile
+        // ownership on a later view-mode change. Existing non-Lambert names stay.
+        mesh.name=`dietX_A_${list[0].cell}${first.material.isMeshLambertMaterial?'_static':''}`;mesh.userData.dietClass='A';pending.push(mesh);
         yield;
       }
       // Recheck owners/visibility at the transaction boundary. Nothing from a

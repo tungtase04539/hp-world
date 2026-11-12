@@ -74,6 +74,7 @@ test('T1 Lambert class A replaces at least one group (base regression: zero repl
   assert.equal(published.length, 1); assert.equal(result.meshesIn, sources.length);
   assert.deepEqual(published.flatMap(o => triangles(o.geometry)), expected, 'world positions, normal values and mirrored winding');
   for (const o of published) {
+    assert.doesNotMatch(o.name,/_-?\d+,-?\d+$/,'a Lambert replacement must never enter nearCull on a later mode change');
     assert.equal(o.material, material); assert.equal(o.castShadow, true); assert.equal(o.receiveShadow, true);
     assert.equal(o.frustumCulled, true); assert.equal(o.matrixAutoUpdate, false);
     assert.deepEqual(o.matrixWorld.toArray(), new THREE.Matrix4().toArray());
