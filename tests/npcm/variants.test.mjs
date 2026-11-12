@@ -108,7 +108,16 @@ test('FEATURE NPCM5: every Provides expression and inert extension contract', as
     ['content/v2/npcm/variants.json', '"tour_nu"'], ['tools/npcm/extras.mjs', 'NPCM_EXTRA_DUP_IN_ZONE'],
   ];
   for (const [file, re] of provides) assert.match(await fs.readFile(new URL(file, root), 'utf8'), new RegExp(re, 'm'), file);
-  const ext = M.createNpcmVariants({ tier: 3, bodies: shippedBodies, variants: await read('content/v2/npcm/variants.json'), kitTokens: tokens });
+  const shipped = await read('content/v2/npcm/variants.json');
+  for (const id of ['tour_hong', 'tour_nu']) {
+    const correction = shipped.albedoCorrections[id];
+    for (const key of ['inputSha256', 'outputSha256', 'maskSha256', 'conceptSha256']) assert.match(correction[key], /^[a-f0-9]{64}$/);
+    assert.equal(correction.inputSha256, shippedBodies.bodies.find(b => b.id === id).rigSha256);
+    assert.ok(Number.isFinite(correction.dE2000Before) && correction.dE2000After <= 3); assert.equal(correction.tokenHex, '#E3D3B4');
+  }
+  for (const id of ['flower_bunch', 'folder', 'helmet_hand', 'chart_roll', 'clipboard'])
+    assert.equal(shipped.props.find(p => p.d4Id === id).socket, 'S_LH', id + ' uses the authored D4 left-hand socket');
+  const ext = M.createNpcmVariants({ tier: 3, bodies: shippedBodies, variants: shipped, kitTokens: tokens });
   for (const name of ['attach', 'update', 'detach', 'dispose']) assert.equal(typeof ext[name], 'function'); ext.dispose(); ext.dispose();
 });
 
@@ -202,12 +211,12 @@ test('missing art skips with a reason; bytes/SHA are checked before rigid parse;
   }
 });
 
-test('rain replaces the right hand prop and restores its visibility afterward', async () => {
-  const config = policy('x_trial_f'); config.props = [descriptor('prop', { kind: 'prop', socket: 'S_RH', file: partFile, hideWhenRiding: false })];
+test('rain replaces either hand prop and restores visibility afterward', async () => {
+  const config = policy('x_trial_f'); config.props = ['S_RH', 'S_LH'].map((socket, i) => descriptor('prop' + i, { kind: 'prop', socket, file: partFile, hideWhenRiding: false }));
   const f = await setup({ config, loadPart: partLoader().load }); try {
-    await f.ext.ready(f.actor.root); const prop = f.actor.root.getObjectByName('npcm-part-prop'); assert.ok(prop.visible);
-    await f.update({ raining: true }); assert.equal(prop.visible, false);
-    await f.update({ raining: false }); assert.equal(prop.visible, true);
+    await f.ext.ready(f.actor.root); const props = [0, 1].map(i => f.actor.root.getObjectByName('npcm-part-prop' + i)); assert.ok(props.every(p => p.visible));
+    await f.update({ raining: true }); assert.ok(props.every(p => !p.visible));
+    await f.update({ raining: false }); assert.ok(props.every(p => p.visible));
   } finally { f.close(); }
 });
 
@@ -215,7 +224,11 @@ test('npcmTint has one shared program key and mask/region uniforms; untinted mat
   const { npcmTint } = await feature(); const plain = new THREE.MeshStandardMaterial(), before = plain.onBeforeCompile, key = plain.customProgramCacheKey, version = plain.version;
   assert.equal(npcmTint(plain, null, {}), plain); assert.equal(plain.onBeforeCompile, before); assert.equal(plain.customProgramCacheKey, key); assert.equal(plain.version, version);
   const mask = { texture: new THREE.DataTexture(new Uint8Array([1, 2, 0, 0]), 2, 2, THREE.RedFormat), regions: [{ id: 'shirt', value: 1 }, { id: 'trousers', value: 2 }] };
-  const a = npcmTint(new THREE.MeshStandardMaterial(), mask, { shirt: [1, .8, .7] }), b = npcmTint(new THREE.MeshStandardMaterial(), mask, { trousers: [.5, 1, 1] });
+  const a = npcmTint(new THREE.MeshStandardMaterial(), mask, { shirt: [1, .8, .7] }), uploaded = mask.texture.version;
+  const b = npcmTint(new THREE.MeshStandardMaterial(), mask, { trousers: [.5, 1, 1] });
+  assert.equal(mask.texture.version, uploaded, 'another wearer must not re-upload an immutable mask');
+  npcmTint(a, mask, { shirt: [1, .8, .7] });
+  assert.equal(mask.texture.version, uploaded, 'per-frame tint updates must not re-upload an immutable mask');
   assert.equal(a.customProgramCacheKey(), b.customProgramCacheKey());
   const shader = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <uv_vertex>', fragmentShader: '#include <common>\n#include <map_fragment>' });
   const sa = shader(), sb = shader(); a.onBeforeCompile(sa); b.onBeforeCompile(sb);

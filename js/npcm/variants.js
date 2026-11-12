@@ -40,7 +40,7 @@ export function validateExtras(variants, bodies, kitTokens = {}) {
   return { ok: errors.length === 0, errors };
 }
 
-const tintKey = () => 'npcm-tint/1';
+const tintKey = () => 'npcm-tint/1', configuredMasks = new WeakSet();
 /** R8 label map: zero is protected, values 1..255 address the region table.
  * The caller owns the material and texture. Empty tint requests do not mutate it.
  * Fixed eight-slot uniforms keep one shader source/key for all masks and colours.
@@ -56,8 +56,11 @@ export function npcmTint(material, mask, multipliers = {}) {
     ensure(Array.isArray(rgb) && rgb.length === 3 && rgb.every(v => Number.isFinite(v) && v >= 0), 'NPCM_TINT_MULTIPLIER');
     ids[i] = region.value; mul[i].fromArray(rgb);
   });
-  mask.texture.flipY = false; mask.texture.colorSpace = THREE.NoColorSpace;
-  mask.texture.minFilter = mask.texture.magFilter = THREE.NearestFilter; mask.texture.generateMipmaps = false; mask.texture.needsUpdate = true;
+  if (!configuredMasks.has(mask.texture)) {
+    mask.texture.flipY = false; mask.texture.colorSpace = THREE.NoColorSpace;
+    mask.texture.minFilter = mask.texture.magFilter = THREE.NearestFilter; mask.texture.generateMipmaps = false;
+    mask.texture.needsUpdate = true; configuredMasks.add(mask.texture);
+  }
   const previous = material.userData.npcmTint;
   const uniforms = { npcmTintMask: { value: mask.texture }, npcmTintIds: { value: ids }, npcmTintMul: { value: mul } };
   if (previous) {
@@ -161,7 +164,7 @@ export function createNpcmVariants({ tier = 0, bodies, variants, kitTokens, load
   function visibility(state) {
     const helmet = !!state.helmet?.status().on;
     for (const part of state.mounted) part.object.visible = !(part.descriptor.hideWhenRiding && (part.gift ? state.frame.riding : helmet))
-      && !(state.umbrella?.visible && part.descriptor.socket === 'S_RH')
+      && !(state.umbrella?.visible && part.descriptor.kind === 'prop' && ['S_RH', 'S_LH'].includes(part.descriptor.socket))
       && !(state.gift && !part.gift && part.descriptor.socket === 'S_HEAD_TOP');
   }
   function mount(state, descriptor, giftColour) {

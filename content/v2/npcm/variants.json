@@ -97,7 +97,7 @@
     {
       "id": "flower_bunch_thao_hoa",
       "kind": "prop",
-      "socket": "S_RH",
+      "socket": "S_LH",
       "file": null,
       "hideWhenRiding": true,
       "d4Id": "flower_bunch",
@@ -152,7 +152,7 @@
     {
       "id": "folder_dieu_bt",
       "kind": "prop",
-      "socket": "S_RH",
+      "socket": "S_LH",
       "file": null,
       "hideWhenRiding": true,
       "d4Id": "folder",
@@ -174,7 +174,7 @@
     {
       "id": "chart_roll_captain",
       "kind": "prop",
-      "socket": "S_RH",
+      "socket": "S_LH",
       "file": null,
       "hideWhenRiding": true,
       "d4Id": "chart_roll",
@@ -185,7 +185,7 @@
     {
       "id": "helmet_hand_tour_lam",
       "kind": "prop",
-      "socket": "S_RH",
+      "socket": "S_LH",
       "file": null,
       "hideWhenRiding": true,
       "d4Id": "helmet_hand",
@@ -207,7 +207,7 @@
     {
       "id": "clipboard_sau_bien3",
       "kind": "prop",
-      "socket": "S_RH",
+      "socket": "S_LH",
       "file": null,
       "hideWhenRiding": true,
       "d4Id": "clipboard",
