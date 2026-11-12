@@ -24,7 +24,7 @@ These colours and existing prices remain proposals for owner review, not a new p
 | dk05 — Diều cánh hoa / Blossom kite | 8500 | #CF2B1B | `--accent`, `css/ui3/tokens.css:65` |
 | dk06 — Diều lá bàng / Sea almond leaf kite | 7000 | #2F7D5B | `--green`, `css/ui3/tokens.css:71` |
 | dk07 — Diều mây ngang / Crosswise cloud kite | 8500 | #6B5A50 | `--ink-2`, `css/ui3/tokens.css:64` |
-| dk08 — Diều thuyền giấy / Paper boat kite | 7000 | #A8D6DB | `--map-water`, `css/ui3/tokens.css:81` |
+| dk08 — Diều thuyền giấy / Paper boat kite | 7000 | #9A5A06 | `--sun-ink`, `css/ui3/tokens.css:76` |
 
 Original colours retained: phuong `#e45b3e`, song `#42aab2`, sao `#f3bc55`. Remote kites already consume GEAR colours and need no change.
 

@@ -37,7 +37,7 @@ test('NX171 all eight Sổ kite models and seller items have a one-to-one legacy
 
 test('NX171 seller names, proposed prices and distinct colours reuse existing UI3 tokens',()=>{
   const icons=JSON.parse(read('assets/v2/d2-icons.json')).icons,tokens=read('css/ui3/tokens.css');
-  const colourTokens={dk07:'ink-2',dk08:'map-water'};
+  const colourTokens={dk07:'ink-2',dk08:'sun-ink'};
   for(const [id,price]of Object.entries(prices)){
     const item=GEAR.kites.find(k=>k.id==='life2_kite_'+id),entry=book.entries.find(e=>e.id===id);
     assert.ok(item,'missing seller item '+id);

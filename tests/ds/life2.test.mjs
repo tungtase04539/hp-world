@@ -34,7 +34,7 @@ test('GEAR: rod, bait and eight kites keep their permanent ids and prices', () =
   assert.deepEqual(GEAR.kites.map(k => k.id), ['life2_kite_phuong', 'life2_kite_song', 'life2_kite_sao',
     'life2_kite_dk04', 'life2_kite_dk05', 'life2_kite_dk06', 'life2_kite_dk07', 'life2_kite_dk08']);
   assert.deepEqual(GEAR.kites.map(k => k.price), [7000, 7000, 8500, 7000, 8500, 7000, 8500, 7000]);
-  assert.deepEqual(GEAR.kites.map(k => k.color), ['#e45b3e', '#42aab2', '#f3bc55', '#1b7a80', '#cf2b1b', '#2f7d5b', '#6b5a50', '#a8d6db']);
+  assert.deepEqual(GEAR.kites.map(k => k.color), ['#e45b3e', '#42aab2', '#f3bc55', '#1b7a80', '#cf2b1b', '#2f7d5b', '#6b5a50', '#9a5a06']);
   assert.equal(new Set(GEAR.kites.map(k => k.id)).size, GEAR.kites.length);
   for (const kite of GEAR.kites) assert.ok(kite.vi && kite.en, `${kite.id}: bilingual name`);
 });
