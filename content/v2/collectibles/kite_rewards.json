@@ -1,0 +1,13 @@
+{
+  "format": "nx201.kite-rewards/1",
+  "status": "PROPOSAL",
+  "note": "decision desk; data-only flip",
+  "rows": [
+    {"feat": "so.dieu.dt02", "reward": "so.dieu.dkx_canh_cop"},
+    {"feat": "so.dieu.dt03", "reward": "so.dieu.dkx_buom"},
+    {"feat": "so.dieu.dt04", "reward": "so.dieu.dkx_ca_chep"},
+    {"feat": "so.dieu.dt05", "reward": "so.dieu.dkx_sao"},
+    {"feat": "so.dieu.dt06", "reward": "so.dieu.dkx_con_cua"},
+    {"feat": "so.dieu.dt07", "reward": "so.dieu.dkx_hai_au"}
+  ]
+}

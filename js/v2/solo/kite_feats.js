@@ -1,9 +1,22 @@
 // Owner KF1b. The active G16 service and G20 store are injected, never created here.
+import REWARDS from '../../../content/v2/collectibles/kite_rewards.json' with {type:'json'};
 import {kiteSpotNear} from '../../shared/kite_spots.js';
 import {kiteSkyOk} from '../../shared/kite.js';
 import {collectibleProof} from '../../shared/v2/collectibles/proof.js';
+import {KITE_FEAT_IDS,KITE_MODEL_IDS} from '../../shared/v2/collectibles/ids.js';
 import {kiteExact,kiteUuid,kiteModelForItem,kiteEnvironment,validateKiteEnd,decodeKiteTrace,replayKiteFlight} from '../../shared/v2/collectibles/kite_feats.js';
 
+function validateKiteRewards(data){
+  if(!kiteExact(data,['format','status','note','rows'])||data.format!=='nx201.kite-rewards/1'||data.status!=='PROPOSAL'||
+    typeof data.note!=='string'||!Array.isArray(data.rows))throw Error('invalid_kite_rewards');
+  const byFeat=new Map(),models=new Set();
+  for(const row of data.rows){
+    if(!kiteExact(row,['feat','reward'])||!KITE_FEAT_IDS.includes(row.feat)||!KITE_MODEL_IDS.includes(row.reward)||
+      !row.reward.startsWith('so.dieu.dkx_')||byFeat.has(row.feat)||models.has(row.reward))throw Error('invalid_kite_rewards');
+    byFeat.set(row.feat,row.reward);models.add(row.reward);
+  }
+  return byFeat;
+}
 const KEY='hp3d.v2.kf1.kite.v1',SO_KEY='hp3d.v2.so.v1';
 const ok=data=>({ok:true,data}),bad=(error,status=409)=>({ok:false,error,status});
 const clone=v=>structuredClone(v);
@@ -13,7 +26,8 @@ const fingerprint=async body=>{
   return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
 };
 
-export function createSoloKiteFeats({store,accountId,policy,catalog,so,now=Date.now,position,environment,owned,isCurrent=()=>true,signal}={}){
+export function createSoloKiteFeats({store,accountId,policy,catalog,so,now=Date.now,position,environment,owned,isCurrent=()=>true,signal,rewards=REWARDS}={}){
+  const rewardByFeat=validateKiteRewards(rewards);
   let disposed=false;
   const alive=()=>!disposed&&!signal?.aborted&&isCurrent();
   const persistent=()=>{try{return store.status().persistent===true;}catch{return false;}};
@@ -38,14 +52,23 @@ export function createSoloKiteFeats({store,accountId,policy,catalog,so,now=Date.
       return alive()&&persistent()?result:bad('unavailable',503);
     }catch{return bad('unavailable',503);}
   };
+  function stageConfirmation(tx,service,entryId,proof,results){
+    // G16 async confirm executes its nested tx synchronously before returning
+    // its Promise. The OUTER callback must never await or return that Promise.
+    const promise=service.backend.confirm(entryId,proof);
+    results.push(Promise.resolve(promise));
+    const entry=tx.get(SO_KEY)?.accounts?.[accountId]?.entries?.[entryId];
+    if(entry?.state!=='confirmed')throw Error('so_confirmation_failed');
+  }
+  function confirmRewardStaged(tx,service,entryId,at,results){
+    const reward=rewardByFeat.get(entryId);if(!reward)return;
+    if(tx.get(SO_KEY)?.accounts?.[accountId]?.entries?.[reward]?.state==='confirmed')return;
+    stageConfirmation(tx,service,reward,{kind:'model',serverConfirmed:true,atMs:at},results);
+  }
   function confirmStaged(tx,service,ids,at,results){
     for(const entryId of ids){
-      // G16 async confirm executes its nested tx synchronously before returning
-      // its Promise. The OUTER callback must never await or return that Promise.
-      const promise=service.backend.confirm(entryId,collectibleProof(entryId,{lane:'solo',atMs:at}));
-      results.push(Promise.resolve(promise));
-      const entry=tx.get(SO_KEY)?.accounts?.[accountId]?.entries?.[entryId];
-      if(entry?.state!=='confirmed')throw Error('so_confirmation_failed');
+      stageConfirmation(tx,service,entryId,collectibleProof(entryId,{lane:'solo',atMs:at}),results);
+      confirmRewardStaged(tx,service,entryId,at,results);
     }
   }
   async function begin(body){
@@ -103,7 +126,10 @@ export function createSoloKiteFeats({store,accountId,policy,catalog,so,now=Date.
     const result=atom((tx,s)=>{
       const pending=Object.values(s.feats).filter(f=>f.soPending);
       if(service){
-        for(const feat of pending)confirmStaged(tx,service,[feat.entryId],feat.earnedAt,results);
+        for(const feat of Object.values(s.feats)){
+          if(feat.soPending)confirmStaged(tx,service,[feat.entryId],feat.earnedAt,results);
+          else confirmRewardStaged(tx,service,feat.entryId,feat.earnedAt,results);
+        }
         for(const feat of pending)feat.soPending=false;
       }
       return ok({feats:Object.values(s.feats).map(clone).sort((a,b)=>a.entryId.localeCompare(b.entryId)),models:Object.keys(s.models).sort()});
