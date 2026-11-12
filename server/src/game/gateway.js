@@ -105,6 +105,7 @@ export function register(app) {
         cameraYaw: facts.cameraYaw,
         vehicle: s.entity.mode, orders: facts.orders, pickups: facts.pickups,
         nextCheckpoint: facts.nextCheckpoint, dialogueNode: facts.dialogueNode,
+        venues: await (await import('./v2/venues.js')).readVenues(app.db, accountId),
         questSupported: q => world?.supportsQuest?.(q) === true,
         features: { QUEST3_ENABLED: true, QUEST3_XE2_BIKE_SEAT_READY: config.quest3?.xe2BikeSeatReady === true,
           QUEST3_XE2_CAR_SEAT_READY: config.quest3?.xe2CarSeatReady === true, QUEST3_DOSON_READY: config.quest3?.dosonReady === true },
