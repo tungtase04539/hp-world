@@ -1,4 +1,5 @@
 // One loopback server, immutable local assets, one leased Apple GPU browser.
+// Five independent BASE pairs and three candidate boots; no pixel masks.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -17,6 +18,20 @@ import { gameTime, gameHourFloat, V2_CLOCK_EPOCH_MS, GAME_DAY_S } from '../../js
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const ensure = (ok, reason) => { if (!ok) throw Error(reason); };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const BASE_PAIRS = 5, CANDIDATE_RUNS = 3;
+const captureModes = [
+  ...Array.from({ length: BASE_PAIRS * 2 }, (_, i) => 'base-' + String(i + 1).padStart(2, '0')),
+  ...Array.from({ length: CANDIDATE_RUNS }, (_, i) => 'candidate-off-' + String(i + 1).padStart(2, '0')),
+  'candidate-on',
+];
+const captureClocks = {
+  'js/life2.js': { anchor: 'Math.sin(performance.now()*.0007+actor.x)*.12', replacement: 'Math.sin(actor.x)*.12' },
+  // The v2 solo clock advances from performance.now even when Date.now and
+  // simulation dt are pinned. Its needs HUD paints a continuously changing
+  // conic-gradient fraction. Freeze this clock through its existing seam;
+  // leave performance.now, timers, work queues and the entire HUD intact.
+  'js/v2/world.js': { anchor: 'monotonic = () => performance.now()', replacement: 'monotonic = () => 0' },
+};
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const git = args => execFileSync('git', args, { cwd: ROOT, timeout: 60000, maxBuffer: 64 * 1048576 });
 const bounded = (promise, ms, label) => {
@@ -54,12 +69,49 @@ export function pngPixels(bytes) {
 export function pixelDifference(a, b) {
   const x = pngPixels(a), y = pngPixels(b); ensure(x.width === y.width && x.height === y.height, 'same screenshot dimensions');
   let pixelsDiffering = 0, totalAbsolute = 0, maxDelta = 0;
+  let minX = x.width, minY = x.height, maxX = -1, maxY = -1;
   for (let i = 0; i < x.pixels.length; i += 4) {
     let different = false;
     for (let c = 0; c < 4; c++) { const delta = Math.abs(x.pixels[i + c] - y.pixels[i + c]); different ||= delta > 0; totalAbsolute += delta; maxDelta = Math.max(maxDelta, delta); }
-    if (different) pixelsDiffering++;
+    if (different) {
+      pixelsDiffering++; const px = i / 4 % x.width, py = Math.floor(i / 4 / x.width);
+      minX = Math.min(minX, px); minY = Math.min(minY, py); maxX = Math.max(maxX, px); maxY = Math.max(maxY, py);
+    }
   }
-  return { pixelsDiffering, totalAbsolute, maxDelta, totalPixels: x.width * x.height };
+  return { pixelsDiffering, totalAbsolute, maxDelta, totalPixels: x.width * x.height,
+    bounds: pixelsDiffering ? { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 } : null };
+}
+
+/** The floor contains only BASE measurements. Retain every pair and its bounds
+ * so a single moving element can be traced without excluding any pixels.
+ * Check every candidate boot against every BASE, including a noisy reference.
+ */
+export function compareIdentityCaptures(baselines, candidates) {
+  ensure(baselines.length >= BASE_PAIRS * 2, 'at least five independent BASE pairs required');
+  ensure(candidates.length >= CANDIDATE_RUNS, 'at least three candidate runs required');
+  ensure(new Set([...baselines, ...candidates].map(capture => capture.file)).size === baselines.length + candidates.length, 'distinct capture files required');
+  const pairs = [];
+  for (let i = 0; i < baselines.length; i++) for (let j = i + 1; j < baselines.length; j++) {
+    pairs.push({ a: baselines[i].file, b: baselines[j].file, ...pixelDifference(baselines[i].png, baselines[j].png) });
+  }
+  const maxima = differences => Object.fromEntries(['pixelsDiffering', 'totalAbsolute', 'maxDelta', 'totalPixels']
+    .map(key => [key, Math.max(...differences.map(difference => difference[key]))]));
+  const noise = maxima(pairs), within = difference => difference.pixelsDiffering <= noise.pixelsDiffering
+    && difference.totalAbsolute <= noise.totalAbsolute && difference.maxDelta <= noise.maxDelta;
+  const runs = candidates.map(candidate => {
+    const comparisons = baselines.map(base => ({ base: base.file, ...pixelDifference(base.png, candidate.png) }));
+    return { file: candidate.file, comparisons, maximum: maxima(comparisons), pass: comparisons.every(within) };
+  });
+  return { baselineCaptures: baselines.length, independentBasePairs: Math.floor(baselines.length / 2),
+    noisePairs: pairs.length, noise, pairs, candidates: runs, candidate: maxima(runs.map(run => run.maximum)), pass: runs.every(run => run.pass) };
+}
+
+export function freezeCaptureClock(file, bytes) {
+  const clock = captureClocks[file]; if (!clock) return null;
+  const original = bytes.toString();
+  ensure(original.split(clock.anchor).length === 2, file + ': capture-clock anchor changed');
+  const body = Buffer.from(original.replace(clock.anchor, clock.replacement));
+  return { body, source: { file, ...clock, inputSha256: hash(bytes), servedSha256: hash(body) } };
 }
 
 async function assetDirectory(pin, out) {
@@ -160,16 +212,21 @@ export async function runIdentity({ base, out }) {
   ensure(/^[a-f0-9]{40}$/.test(base), '--base SHA required'); out = path.resolve(out); fs.mkdirSync(out, { recursive: true });
   const save = (name, data) => fs.writeFileSync(path.join(out, name), JSON.stringify(data, null, 2) + '\n');
   const now = V2_CLOCK_EPOCH_MS + 10 * GAME_DAY_S * 1000 / 24, views = viewsAt(now);
-  const result = { schema: 'npcm-identity/1', base, candidate: git(['rev-parse', 'HEAD']).toString().trim(), startedAt: new Date().toISOString(),
+  const result = { schema: 'npcm-identity/2', base, candidate: git(['rev-parse', 'HEAD']).toString().trim(), startedAt: new Date().toISOString(),
     viewport: { width: 1280, height: 720 }, seed: 0x4e50434d, fixedNow: now, settleMs: 20000, minimumSettleFrames: 240,
-    clocks: { perfstatic: true, simulationDelta: 0, reducedMotion: 'reduce', companionHeadSeconds: 0,
+    clocks: { perfstatic: true, simulationDelta: 0, reducedMotion: 'reduce', companionHeadSeconds: 0, v2WorldMonotonicMs: 0,
       reason: 'fixed visual clocks in every capture arm; performance.now and scheduling remain real' }, visualClockSources: {},
-    sourceHashes: Object.fromEntries(['js/npc80/index.js', 'js/npc80/npcm_bridge.js', 'tools/qa/npcm_identity.mjs'].map(file => [file, hash(fs.readFileSync(path.join(ROOT, file)))])),
-    views, rows: [], runs: [], errors: [], lease: false, closed: false };
-  let release, browser, server, variant = 'base-a'; const baseCache = new Map(), requests = [];
+    sourceHashes: Object.fromEntries(['js/npc80/index.js', 'js/npc80/npcm_bridge.js', 'tools/qa/npcm_identity.mjs', ...Object.keys(captureClocks)]
+      .map(file => [file, hash(fs.readFileSync(path.join(ROOT, file)))])),
+    baselineCaptures: BASE_PAIRS * 2, independentBasePairs: BASE_PAIRS, candidateRuns: CANDIDATE_RUNS,
+    noisePolicy: 'componentwise maximum of all BASE pairs; every candidate must pass against every BASE; no masks or added tolerance',
+    views, rows: [], runs: [], errors: [], serverErrors: [], lease: false, closed: false };
+  let release, browser, server, variant = captureModes[0], captureArm; const baseCache = new Map(), requests = [];
   const onSignal = () => { void browser?.close().catch(() => {}); server?.closeAllConnections(); };
   process.once('SIGTERM', onSignal); process.once('SIGINT', onSignal);
   try {
+    ensure(spawnSync('git', ['cat-file', '-e', base + ':js/npc80/index.js'], { cwd: ROOT, timeout: 60000 }).status === 0,
+      'requested BASE source is not available locally: ' + base + '; do not substitute current HEAD');
     ensure(process.platform === 'darwin' && process.arch === 'arm64', 'native Apple Silicon host required');
     const assetsSource = fs.readFileSync(path.join(ROOT, 'js/assets.js'), 'utf8'), pin = assetsSource.match(/export const ASSETS_SHA\s*=\s*'([a-f0-9]{40})'/)?.[1];
     ensure(pin, 'one local ASSETS_SHA required'); result.assets = await assetDirectory(pin, out);
@@ -193,18 +250,14 @@ export async function runIdentity({ base, out }) {
           body = baseCache.get(relative);
         } else if (fs.existsSync(path.join(ROOT, relative)) && fs.statSync(path.join(ROOT, relative)).isFile()) body = fs.readFileSync(path.join(ROOT, relative));
         if (!body) { code = 404; res.writeHead(code); res.end(); return; }
-        if (relative === 'js/life2.js') {
-          // Like perfstatic and reduced-motion wind, pin the companion's purely
-          // visual head clock in the served QA copy, identically in both arms.
-          const anchor = 'Math.sin(performance.now()*.0007+actor.x)*.12', original = body.toString();
-          ensure(original.split(anchor).length === 2, 'companion visual-clock anchor changed');
-          const transformed = Buffer.from(original.replace(anchor, 'Math.sin(actor.x)*.12'));
-          result.visualClockSources[variant] = { file: relative, anchor, inputSha256: hash(body), servedSha256: hash(transformed) };
-          body = transformed;
+        const frozen = freezeCaptureClock(relative, body);
+        if (frozen) {
+          (result.visualClockSources[captureArm] ??= {})[relative] = frozen.source;
+          body = frozen.body;
         }
         res.setHeader('Content-Length', body.length); res.writeHead(code); res.end(req.method === 'HEAD' ? undefined : body);
-      } catch (error) { code = 500; if (!res.headersSent) res.writeHead(code); res.end(); }
-      finally { requests.push({ variant, path: relative, code }); }
+      } catch (error) { code = 500; result.serverErrors.push({ arm: captureArm, path: relative, error: clean(error.message) }); if (!res.headersSent) res.writeHead(code); res.end(); }
+      finally { requests.push({ arm: captureArm, variant, path: relative, code }); }
     });
     server.requestTimeout = 30000; server.headersTimeout = 15000; server.timeout = 60000;
     await bounded(new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); }), 10000, 'loopback server');
@@ -220,79 +273,86 @@ export async function runIdentity({ base, out }) {
     result.browser.renderer = system.gpu?.auxAttributes?.glRenderer ?? '';
     ensure(/Apple/i.test(result.browser.renderer) && /Metal/i.test(result.browser.renderer)
       && !/swiftshader|software|d3d11/i.test(result.browser.renderer), 'actual Apple Metal GPU required');
-    for (const tier of [3, 1]) for (const mode of ['base-a', 'base-b', 'candidate-off', 'candidate-on']) {
-      variant = mode; const run = { tier, mode, errors: [], views: [], startedAt: new Date().toISOString() }; result.runs.push(run);
-      const context = await browser.newContext({ viewport: result.viewport, deviceScaleFactor: 1, serviceWorkers: 'block', reducedMotion: 'reduce' });
-      try {
-        await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient'));
-        await context.addInitScript(({ seed, now }) => { let state = seed >>> 0; Math.random = () => { state = (Math.imul(1664525, state) + 1013904223) >>> 0; return state / 4294967296; }; Date.now = () => now; }, { seed: result.seed, now });
-        const page = await context.newPage(); page.setDefaultTimeout(30000);
-        page.on('pageerror', error => run.errors.push({ kind: 'pageerror', message: clean(error.message) }));
-        page.on('console', message => { if (message.type() === 'error') run.errors.push({ kind: 'console', message: clean(message.text()) }); });
-        const url = origin + `/index.html?qa=1&qaTier=${tier}&time=10&timefreeze=1&weather=clear&v2=1&server=off&perfstatic=1` + (mode === 'candidate-on' ? '&npcm=1' : '');
-        run.url = url;
-        console.log(JSON.stringify({ stage: 'boot', tier, mode }));
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
-        await page.waitForFunction(() => !!globalThis.__hp?.teleport, null, { timeout: 300000 });
-        await page.evaluate(async () => {
-          const { on } = await import('/js/gamehooks.js'); globalThis.__npcmIdentity = {};
-          // NPC80 consumes the frame dt directly; use a zero simulation step in
-          // both arms while keeping the real monotonic clock for content work.
-          const { Timer } = await import('/lib/three.module.js'); Timer.prototype.getDelta = () => 0;
-          on('frame', (_dt, _time, ctx) => { if (ctx?.scene === __hp.scene) { __npcmIdentity.ctx = ctx; __npcmIdentity.frames = (__npcmIdentity.frames ?? 0) + 1; } });
-        });
-        const appearance = page.locator('#appearanceChoice [data-gender="male"]'); if (await appearance.count()) await appearance.click();
-        await page.locator('#startBtn').click({ timeout: 300000 });
-        await page.waitForFunction(() => document.getElementById('titleScreen')?.classList.contains('hidden') && !!__npcmIdentity.ctx, null, { timeout: 180000 });
-        const originStart = page.locator('.v2-origin [data-origin-focus="start"]');
-        await originStart.waitFor({ state: 'attached', timeout: 60000 }); await originStart.dispatchEvent('click');
-        await page.waitForFunction(() => !document.querySelector('.v2-origin-layer'), null, { timeout: 30000 });
-        await page.locator('#v2-story-scene:not([hidden])').waitFor({ state: 'attached', timeout: 30000 });
-        await page.locator('#v2-story-scene > button').first().dispatchEvent('click');
-        await page.waitForFunction(() => __npcmIdentity.ctx.npc80?.snapshot().status === 'ready', null, { timeout: 120000 });
-        run.identity = await page.evaluate(() => { __hp.pinQuality(true); return { tier: __hp.tier, gpu: __hp.gpu }; });
-        ensure(run.identity.tier === tier && /Apple/i.test(run.identity.gpu) && !/swiftshader|software|d3d11/i.test(run.identity.gpu), 'logged __hp tier/GPU required');
-        for (const view of views) {
-          await page.evaluate(view => {
-            const hp = __hp; delete hp._aerialCam; hp.teleport(view.x - 3, view.z + 3, 0, .1, 12);
-            hp.camera.position.set(view.x + 6, hp.world.groundHeight(view.x, view.z) + 3, view.z + 8);
-            hp.camera.lookAt(view.x, hp.world.groundHeight(view.x, view.z) + 1.1, view.z); hp._aerialCam = hp.camera;
-            __npcmIdentity.viewStart = __npcmIdentity.frames;
-          }, view);
-          await page.waitForTimeout(20000);
-          await page.waitForFunction(minimum => __npcmIdentity.frames - __npcmIdentity.viewStart >= minimum, result.minimumSettleFrames, { timeout: 180000 });
-          const state = await page.evaluate(id => {
-            const hp = __hp, npcs = __npcmIdentity.ctx.npcs, inView = npcs.filter(slot => {
-              if (!slot.npc80Record || !slot.rig.group.visible) return false;
-              const position = slot.rig.group.position.clone(); position.y += 1; position.project(hp.camera);
-              return Math.abs(position.x) <= 1 && Math.abs(position.y) <= 1 && Math.abs(position.z) <= 1;
-            }).map(slot => slot.npc80Record.id);
-            return { target: id, inView, settledFrames: __npcmIdentity.frames - __npcmIdentity.viewStart, npc80: __npcmIdentity.ctx.npc80.snapshot().stats, npcm: hp.npcm?.stats() ?? null,
-              calls: hp.renderer.info.render.calls, triangles: hp.renderer.info.render.triangles, tier: hp.tier, gpu: hp.gpu };
-          }, view.id);
-          ensure(state.inView.includes(view.id), mode + ': named target absent from ' + view.name);
-          if (mode === 'candidate-on') ensure(state.npcm?.status === 'no-assets' && state.npcm.bound === 0
-            && Object.values(state.npcm.fallback).reduce((a, b) => a + b, 0) === state.npc80.visible, 'all missing assets must fall back');
-          const filename = `t${tier}-${mode}-${view.name}.png`;
-          await page.screenshot({ path: path.join(out, filename), animations: 'disabled' });
-          run.views.push({ name: view.name, file: filename, sha256: hash(fs.readFileSync(path.join(out, filename))), state });
-          save('result.json', result); console.log(JSON.stringify({ stage: 'captured', tier, mode, view: view.name, inView: state.inView, npcm: state.npcm }));
-        }
-        if (mode === 'candidate-on') ensure(run.errors.length === 0, 'candidate flag-on console/page errors');
-      } catch (error) { run.failure = clean(error.message); throw error; }
-      finally { await context.close(); save('result.json', result); }
+    for (const tier of [3, 1]) {
+      for (const mode of captureModes) {
+        variant = mode; captureArm = `t${tier}-${mode}`;
+        const run = { tier, mode, arm: captureArm, errors: [], views: [], startedAt: new Date().toISOString() }; result.runs.push(run);
+        const context = await browser.newContext({ viewport: result.viewport, deviceScaleFactor: 1, serviceWorkers: 'block', reducedMotion: 'reduce' });
+        try {
+          await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient'));
+          await context.addInitScript(({ seed, now }) => { let state = seed >>> 0; Math.random = () => { state = (Math.imul(1664525, state) + 1013904223) >>> 0; return state / 4294967296; }; Date.now = () => now; }, { seed: result.seed, now });
+          const page = await context.newPage(); page.setDefaultTimeout(30000);
+          page.on('pageerror', error => run.errors.push({ kind: 'pageerror', message: clean(error.message) }));
+          page.on('console', message => { if (message.type() === 'error') run.errors.push({ kind: 'console', message: clean(message.text()) }); });
+          const url = origin + `/index.html?qa=1&qaTier=${tier}&time=10&timefreeze=1&weather=clear&v2=1&server=off&perfstatic=1` + (mode === 'candidate-on' ? '&npcm=1' : '');
+          run.url = url;
+          console.log(JSON.stringify({ stage: 'boot', tier, mode }));
+          await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
+          await page.waitForFunction(() => !!globalThis.__hp?.teleport, null, { timeout: 300000 });
+          await page.evaluate(async () => {
+            const { on } = await import('/js/gamehooks.js'); globalThis.__npcmIdentity = {};
+            // NPC80 consumes the frame dt directly; use a zero simulation step in
+            // both arms while keeping the real monotonic clock for content work.
+            const { Timer } = await import('/lib/three.module.js'); Timer.prototype.getDelta = () => 0;
+            on('frame', (_dt, _time, ctx) => { if (ctx?.scene === __hp.scene) { __npcmIdentity.ctx = ctx; __npcmIdentity.frames = (__npcmIdentity.frames ?? 0) + 1; } });
+          });
+          const appearance = page.locator('#appearanceChoice [data-gender="male"]'); if (await appearance.count()) await appearance.click();
+          await page.locator('#startBtn').click({ timeout: 300000 });
+          await page.waitForFunction(() => document.getElementById('titleScreen')?.classList.contains('hidden') && !!__npcmIdentity.ctx, null, { timeout: 180000 });
+          const originStart = page.locator('.v2-origin [data-origin-focus="start"]');
+          await originStart.waitFor({ state: 'attached', timeout: 60000 }); await originStart.dispatchEvent('click');
+          await page.waitForFunction(() => !document.querySelector('.v2-origin-layer'), null, { timeout: 30000 });
+          await page.locator('#v2-story-scene:not([hidden])').waitFor({ state: 'attached', timeout: 30000 });
+          await page.locator('#v2-story-scene > button').first().dispatchEvent('click');
+          await page.waitForFunction(() => __npcmIdentity.ctx.npc80?.snapshot().status === 'ready', null, { timeout: 120000 });
+          run.identity = await page.evaluate(() => { __hp.pinQuality(true); return { tier: __hp.tier, gpu: __hp.gpu }; });
+          ensure(run.identity.tier === tier && /Apple/i.test(run.identity.gpu) && !/swiftshader|software|d3d11/i.test(run.identity.gpu), 'logged __hp tier/GPU required');
+          for (const view of views) {
+            await page.evaluate(view => {
+              const hp = __hp; delete hp._aerialCam; hp.teleport(view.x - 3, view.z + 3, 0, .1, 12);
+              hp.camera.position.set(view.x + 6, hp.world.groundHeight(view.x, view.z) + 3, view.z + 8);
+              hp.camera.lookAt(view.x, hp.world.groundHeight(view.x, view.z) + 1.1, view.z); hp._aerialCam = hp.camera;
+              __npcmIdentity.viewStart = __npcmIdentity.frames;
+            }, view);
+            await page.waitForTimeout(20000);
+            await page.waitForFunction(minimum => __npcmIdentity.frames - __npcmIdentity.viewStart >= minimum, result.minimumSettleFrames, { timeout: 180000 });
+            const state = await page.evaluate(id => {
+              const hp = __hp, npcs = __npcmIdentity.ctx.npcs, inView = npcs.filter(slot => {
+                if (!slot.npc80Record || !slot.rig.group.visible) return false;
+                const position = slot.rig.group.position.clone(); position.y += 1; position.project(hp.camera);
+                return Math.abs(position.x) <= 1 && Math.abs(position.y) <= 1 && Math.abs(position.z) <= 1;
+              }).map(slot => slot.npc80Record.id);
+              return { target: id, inView, settledFrames: __npcmIdentity.frames - __npcmIdentity.viewStart, npc80: __npcmIdentity.ctx.npc80.snapshot().stats, npcm: hp.npcm?.stats() ?? null,
+                calls: hp.renderer.info.render.calls, triangles: hp.renderer.info.render.triangles, tier: hp.tier, gpu: hp.gpu };
+            }, view.id);
+            ensure(state.inView.includes(view.id), mode + ': named target absent from ' + view.name);
+            if (mode === 'candidate-on') ensure(state.npcm?.status === 'no-assets' && state.npcm.bound === 0
+              && Object.values(state.npcm.fallback).reduce((a, b) => a + b, 0) === state.npc80.visible, 'all missing assets must fall back');
+            const filename = `t${tier}-${mode}-${view.name}.png`;
+            await page.screenshot({ path: path.join(out, filename), animations: 'disabled' });
+            run.views.push({ name: view.name, file: filename, sha256: hash(fs.readFileSync(path.join(out, filename))), state });
+            save('result.json', result); console.log(JSON.stringify({ stage: 'captured', tier, mode, view: view.name, inView: state.inView, npcm: state.npcm }));
+          }
+          ensure(run.errors.length === 0, captureArm + ' console/page errors');
+        } catch (error) { run.failure = clean(error.message); throw error; }
+        finally { await context.close(); save('result.json', result); }
+      }
+      for (const view of views) {
+        const load = mode => { const file = `t${tier}-${mode}-${view.name}.png`; return { file, png: fs.readFileSync(path.join(out, file)) }; };
+        result.rows.push({ tier, view: view.name, ...compareIdentityCaptures(
+          captureModes.filter(mode => mode.startsWith('base-')).map(load),
+          captureModes.filter(mode => mode.startsWith('candidate-off-')).map(load)) });
+        save('result.json', result);
+      }
     }
-    for (const tier of [3, 1]) for (const view of views) {
-      const load = mode => fs.readFileSync(path.join(out, `t${tier}-${mode}-${view.name}.png`));
-      const noise = pixelDifference(load('base-a'), load('base-b')), candidate = pixelDifference(load('base-a'), load('candidate-off'));
-      const pass = candidate.pixelsDiffering === 0 || candidate.pixelsDiffering <= noise.pixelsDiffering
-        && candidate.totalAbsolute <= noise.totalAbsolute && candidate.maxDelta <= noise.maxDelta;
-      result.rows.push({ tier, view: view.name, noise, candidate, pass });
+    for (const file of Object.keys(captureClocks)) {
+      const clockSources = result.runs.map(run => result.visualClockSources[run.arm]?.[file]);
+      ensure(clockSources.length === captureModes.length * 2 && clockSources.every(Boolean)
+        && new Set(clockSources.map(row => row.inputSha256)).size === 1
+        && new Set(clockSources.map(row => row.servedSha256)).size === 1, 'identical capture-clock fixture in every arm: ' + file);
     }
-    const clockSources = Object.values(result.visualClockSources);
-    ensure(clockSources.length === 4 && new Set(clockSources.map(row => row.inputSha256)).size === 1
-      && new Set(clockSources.map(row => row.servedSha256)).size === 1, 'identical companion visual-clock fixture in every capture arm');
-    variant = 'candidate-off';
+    ensure(result.serverErrors.length === 0, 'identity server errors');
+    variant = 'candidate-off-01'; captureArm = 'proxy';
     const context = await browser.newContext({ viewport: { width: 128, height: 128 }, serviceWorkers: 'block' });
     try {
       await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient'));
@@ -312,7 +372,8 @@ export async function runIdentity({ base, out }) {
     process.removeListener('SIGTERM', onSignal); process.removeListener('SIGINT', onSignal);
     save('requests.json', requests); save('result.json', result);
   }
-  console.log(JSON.stringify({ pass: result.pass, rows: result.rows, errors: result.errors, closed: result.closed }));
+  console.log(JSON.stringify({ pass: result.pass, rows: result.rows.map(({ tier, view, noise, candidate, pass }) => ({ tier, view, noise, candidate, pass })),
+    errors: result.errors, closed: result.closed }));
   return result;
 }
 

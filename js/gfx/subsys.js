@@ -65,16 +65,86 @@ export function hideSys(scene,name,on,loc) {
   if(groups.has(name))return;
   const saved=new Map();scene.traverse(o=>{if(o.userData?.gfxSys===name){saved.set(o,o.visible);o.visible=false;}});groups.set(name,saved);
 }
-export function beginSplit(scene,renderer) {
-  const rows=Object.fromEntries(SUBSYSTEMS.map(sys=>[sys,{callsMain:0,callsShadow:0,trisMain:0,trisShadow:0}])),restore=[];
-  function patch(o,beforeName,afterName,shadow) {
-    const before=o[beforeName],after=o[afterName],ownBefore=Object.hasOwn(o,beforeName),ownAfter=Object.hasOwn(o,afterName);
-    let c=0,t=0;const row=rows[subsystemOf(o)];
-    o[beforeName]=function(){if(before)before.apply(this,arguments);c=renderer.info.render.calls;t=renderer.info.render.triangles;};
-    o[afterName]=function(){const info=renderer.info.render;row[shadow?'callsShadow':'callsMain']+=Math.max(0,info.calls-c);row[shadow?'trisShadow':'trisMain']+=Math.max(0,info.triangles-t);if(after)after.apply(this,arguments);};
-    restore.push(()=>{if(ownBefore)o[beforeName]=before;else delete o[beforeName];if(ownAfter)o[afterName]=after;else delete o[afterName];});
+// One dispatcher per installed object/property, with independently releasable observers.
+// Detached dispatchers can remain inside application wrappers; empty observers make them inert.
+const callbackLayers=new WeakMap();
+function callbackLayer(original,before) {
+  const observers=new Set();
+  const wrapper=function() {
+    if(before) {
+      const result=original?original.apply(this,arguments):undefined;
+      for(const observe of observers)observe();
+      return result;
+    }
+    for(const observe of observers)observe();
+    return original?original.apply(this,arguments):undefined;
+  };
+  return {observers,wrapper};
+}
+function observeCallback(object,name,before,observe) {
+  let properties=callbackLayers.get(object),layer=properties?.get(name);
+  const own=Object.getOwnPropertyDescriptor(object,name);
+  if(!layer||own?.value!==layer.wrapper) {
+    let descriptor=own;
+    for(let proto=Object.getPrototypeOf(object);!descriptor&&proto;proto=Object.getPrototypeOf(proto))descriptor=Object.getOwnPropertyDescriptor(proto,name);
+    if(descriptor?.writable===false)throw new TypeError(`Cannot measure non-writable callback: ${name}`);
+    layer=callbackLayer(object[name],before);
+    const installed={value:layer.wrapper,writable:true,enumerable:own?.enumerable??true,configurable:own?.configurable??true};
+    Object.defineProperty(object,name,installed);
+    layer.own=own;layer.installed=installed;
+    if(!properties){properties=new Map();callbackLayers.set(object,properties);}
+    properties.set(name,layer);
   }
-  scene.traverse(o=>{if(o.isMesh||o.isLine||o.isPoints||o.isSprite){patch(o,'onBeforeRender','onAfterRender',false);patch(o,'onBeforeShadow','onAfterShadow',true);}});
+  layer.observers.add(observe);
+  return ()=>{
+    layer.observers.delete(observe);
+    if(layer.observers.size)return;
+    try {
+      const current=Object.getOwnPropertyDescriptor(object,name),installed=layer.installed;
+      // A reassignment or descriptor change belongs to the application, including a
+      // replacement that delegates to this dispatcher. Never overwrite that change.
+      if(current?.value===installed.value&&current.writable===installed.writable&&current.enumerable===installed.enumerable&&current.configurable===installed.configurable) {
+        if(layer.own)Object.defineProperty(object,name,layer.own);
+        else delete object[name];
+      }
+    } finally {
+      if(properties.get(name)===layer)properties.delete(name);
+      if(!properties.size&&callbackLayers.get(object)===properties)callbackLayers.delete(object);
+    }
+  };
+}
+export function beginSplit(scene,renderer) {
+  const rows=Object.fromEntries(SUBSYSTEMS.map(sys=>[sys,{callsMain:0,callsShadow:0,trisMain:0,trisShadow:0}])),release=[],active=[];
   let done=false;
-  return {finish(){if(!done){for(let i=restore.length-1;i>=0;i--)restore[i]();done=true;}return rows;}};
+  function finish() {
+    if(!done) {
+      done=true;let error;
+      for(let i=release.length-1;i>=0;i--)try{release[i]();}catch(e){error??=e;}
+      release.length=0;active.length=0;scene=null;renderer=null;
+      if(error)throw error;
+    }
+    return rows;
+  }
+  function patch(o,beforeName,afterName,shadow) {
+    const row=rows[subsystemOf(o)],pending=[];
+    release.push(observeCallback(o,beforeName,true,()=>{
+      const info=renderer.info.render,frame={calls:info.calls,tris:info.triangles,childCalls:0,childTris:0};
+      pending.push(frame);active.push(frame);
+    }));
+    release.push(observeCallback(o,afterName,false,()=>{
+      const frame=pending.pop();if(!frame)return;
+      const info=renderer.info.render,calls=Math.max(0,info.calls-frame.calls),tris=Math.max(0,info.triangles-frame.tris);
+      const index=active.lastIndexOf(frame);active.splice(index,1);
+      row[shadow?'callsShadow':'callsMain']+=Math.max(0,calls-frame.childCalls);
+      row[shadow?'trisShadow':'trisMain']+=Math.max(0,tris-frame.childTris);
+      // A nested render has its own row/pass; exclude its inclusive delta from its parent.
+      if(index>0){active[index-1].childCalls+=calls;active[index-1].childTris+=tris;}
+    }));
+  }
+  try {
+    scene.traverse(o=>{if(o.isMesh||o.isLine||o.isPoints||o.isSprite){patch(o,'onBeforeRender','onAfterRender',false);patch(o,'onBeforeShadow','onAfterShadow',true);}});
+  } catch(error) {
+    try{finish();}finally{throw error;}
+  }
+  return {finish};
 }

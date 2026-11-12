@@ -199,11 +199,27 @@ void main(){
 }`});
  const object=new InstancedMesh(new PlaneGeometry(30,6),material,cap);object.frustumCulled=false;object.name='gfx4d river fog wisps';object.count=0;
  const banks=[],image=shore?.image;if(image?.data){const {data,width:w,height:h}=image,sdAt=(x,y)=>{const i=(y*w+x)*4;return (data[i]*256+data[i+2])/8-4096;};for(let y=1;y<h-1;y+=2)for(let x=1;x<w-1;x+=2){const sd=sdAt(x,y);if(Math.abs(sd)<8)banks.push({x:((x+.5)/w-.5)*4096,z:((y+.5)/h-.5)*4096,angle:Math.atan2(sdAt(x+1,y)-sdAt(x-1,y),sdAt(x,y+1)-sdAt(x,y-1))});}}
- const matrix=new Matrix4(),eye=new Vector3();let lastX=Infinity,lastZ=Infinity;
- function update(camera){if(!camera)return;if(camera.getWorldPosition)camera.getWorldPosition(eye);else eye.copy(camera.position);if(Math.hypot(eye.x-lastX,eye.z-lastZ)<16)return;lastX=eye.x;lastZ=eye.z;const candidates=banks.map(p=>({...p,d:Math.hypot(p.x-lastX,p.z-lastZ)})).filter(p=>p.d>8&&p.d<200).sort((a,b)=>a.d-b.d),chosen=[];
-  for(const p of candidates){if(chosen.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<200/cap))continue;chosen.push(p);if(chosen.length===cap)break;}object.count=chosen.length;chosen.forEach((p,i)=>{matrix.makeRotationY(p.angle);matrix.setPosition(p.x,3,p.z);object.setMatrixAt(i,matrix);});object.instanceMatrix.needsUpdate=true;
+ // Keep only bank indices in the instance-owned grid; coordinates stay on the records.
+ const cellSize=64,bankBins=new Map();let minCellX=Infinity,maxCellX=-Infinity,minCellZ=Infinity,maxCellZ=-Infinity;
+ for(let i=0;i<banks.length;i++){
+  const p=banks[i],x=Math.floor(p.x/cellSize),z=Math.floor(p.z/cellSize),key=x+','+z;
+  let bin=bankBins.get(key);if(!bin){bin=[];bankBins.set(key,bin);}bin.push(i);
+  minCellX=Math.min(minCellX,x);maxCellX=Math.max(maxCellX,x);minCellZ=Math.min(minCellZ,z);maxCellZ=Math.max(maxCellZ,z);
  }
- return {object,material,update,dispose(){object.geometry.dispose();material.dispose();object.dispose();}};
+ const matrix=new Matrix4(),eye=new Vector3();let lastX=Infinity,lastZ=Infinity;
+ function update(camera){if(!camera)return;if(camera.getWorldPosition)camera.getWorldPosition(eye);else eye.copy(camera.position);if(Math.hypot(eye.x-lastX,eye.z-lastZ)<16)return;lastX=eye.x;lastZ=eye.z;const candidates=[],chosen=[];
+  const x0=Math.max(minCellX,Math.floor((lastX-200)/cellSize)),x1=Math.min(maxCellX,Math.floor((lastX+200)/cellSize)),z0=Math.max(minCellZ,Math.floor((lastZ-200)/cellSize)),z1=Math.min(maxCellZ,Math.floor((lastZ+200)/cellSize));
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+   const dx=Math.max(x*cellSize-lastX,0,lastX-(x+1)*cellSize),dz=Math.max(z*cellSize-lastZ,0,lastZ-(z+1)*cellSize);
+   if(Math.hypot(dx,dz)>200)continue;
+   const bin=bankBins.get(x+','+z);if(!bin)continue;
+   for(const index of bin){const p=banks[index],d=Math.hypot(p.x-lastX,p.z-lastZ);if(d>8&&d<200)candidates.push({index,d});}
+  }
+  // Bin traversal changes encounter order; restore the original stable distance ties.
+  candidates.sort((a,b)=>a.d-b.d||a.index-b.index);
+  for(const candidate of candidates){const p=banks[candidate.index];if(chosen.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<200/cap))continue;chosen.push(p);if(chosen.length===cap)break;}object.count=chosen.length;chosen.forEach((p,i)=>{matrix.makeRotationY(p.angle);matrix.setPosition(p.x,3,p.z);object.setMatrixAt(i,matrix);});object.instanceMatrix.needsUpdate=true;
+ }
+ return {object,material,update,dispose(){bankBins.clear();banks.length=0;object.geometry.dispose();material.dispose();object.dispose();}};
 }
 
 export function createFog2Pass({profile,shoreTexture,uvScale,lightGrid}={}) {

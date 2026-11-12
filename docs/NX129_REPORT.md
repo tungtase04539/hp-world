@@ -1,78 +1,112 @@
-# NX129 — English for authored Sổ facts
+# NX129 — authored Sổ fact English; NYBeFU verification
 
-Decision: **NO-GO**. The requested 76 translations are present and reviewed, but the existing Sổ claim schema rejects every new `en` property. The exact write set excludes that schema, so it remains unchanged. `tests/v2/content_so.test.mjs` passes 10/10 with the pinned dispatch data and fails 9/10 with the candidate; this is a change-induced incompatibility, not a base/environment failure. The unmodified selector also invoked the prohibited generator in memory, and neither selector run completed. The owner must authorize a schema-compatible follow-up and resolve the selector restrictions before this deliverable can be GO.
+NYBeFU verifies the merged 40 building and 36 story fact translations after the reviewer added `en` to the closed claim schema. All three required regressions pass (26/26). The completed 321-file selector records 2,831 pass / 35 base/environment failure events / 32 existing skips, with no failure attributed to NYBe. Following the box's failed acceptance round, the requested repair also handles a Linux process-exit race in the NX158 test fixture and adds its regression. The optional English openers remain as authored.
 
-## Scope and inputs
+## Snapshot, scope and controls
 
-- Dispatch base: `a021137dc3228190ac39ea6e40b965be21f562f1`, branch `mac/NYBe`; initial worktree clean. The supplied historical source snapshot is `f3e0d216df5fc6c4c36ca5c6596bcb4787454600`; it is evidence, not the diff target.
-- Implementation commit: `ec0a94493538ad54f348518de10fa5453538e2c5` on the job branch.
-- Supplied archive SHA-256: `fe6cb653a8b9552241da1252694f69e227dbb34b817b1f3ac753dbf0a90d239a`, matching the supplied checksum. `tar -tf` and a member/type check found only the `NYBe-in/` prefix, regular files/directories, no traversal or links. All 11 manifest entries matched their size and SHA-256.
-- In what follows, `$E` is this job's output directory and `$ATT=$E/input/NYBe-in`. Inputs were read-only and no dependency was installed. The selector's accidental in-memory generator calls are described below.
-- Original SHA-256: `cong_trinh.json` `507b7005155e2552a320be5f0c6caaa58c7a3cda5183415a194a65c9bc300e76`; `chuyen_cu.json` `4de1af7c4f2714c13b96a196623930864118b0a686f7c8c3903e5998ab6445ce`. Candidate: `d3a94bee5271f0b269fd9f3341028e22c691f3a733063422541c337de631db40` and `ae1bc2ce0143a3b64d6eaa15f9b50b2131824361e1540c52012f8473a14eed82`, respectively.
-- Relevant unchanged source SHA-256: `tools/v2/gen_so16.mjs` `b4b83fa18114c646aae31f72e6be8fb1f68c66fbc3bf6689fe41c8462234dfa6`; `js/v2/so_view.js` `46e684b06e389887226fbe4ed97cdaaa6440612c6c7e3304bd45f987e358b778`.
+The supplied clean baseline is `a96f80cf541835fb5eaf6e1b4722b15a51f78831` (single-commit box snapshot), Node v24.21.0 on Linux. It already contains NYBe plus the reviewer schema correction. The historical NYBe dispatch SHA `a021137dc3228190ac39ea6e40b965be21f562f1` is absent from this Git database, so no whole-checkout replay at that SHA is claimed.
 
-## Results
+`/work/evidence/nybefu/` contains commands, raw logs, input hashes, the preserved previous report and failure comparisons. The 11 supplied attachment records match the manifest. Independently stripping exactly 76 `facts[*].en` fields reproduces the attached pre-English objects; their bytes also match the committed NX129 regression fixtures. An isolated local clone uses those verified old bytes plus the matching old SENS1 hash as a content-only control. Its remaining code, schema, tests and installed dependencies match the supplied snapshot. Historical bytes were never restored over the job checkout. These controls distinguish NYBe content regressions from inherited repository/environment failures; they do not reconstruct unavailable Git ancestry.
 
-- Added 40 building and 36 story fact translations, and no other authored fields. The local legend remains attributed as a legend. Exact accented names are retained; each final VI/EN pair was manually reviewed in `$E/facts-review.md`.
-- `node "$ATT/run_with_timeout.mjs" 120 node --test tests/i18n/nx129_so_facts.test.mjs`: base exit 1, 4 pass / 3 fail, with all 76 missing `en` pointers identified (`$E/red-base.tap`); candidate exit 0, 7/7 (`$E/green.tap`). TAP-format red/green evidence is in `$E/red-base-tap.log` and `$E/green-final-tap.log`. The same candidate test with `--import ./tests/net/register.mjs` exits 0, 7/7 (`$E/green-register.tap`). It reads the actual two content files and compares the entire objects to pinned dispatch snapshots after removing only the 76 new properties. Negative controls cover a dropped year, changed certainty, renamed place, changed number punctuation, reordered placeholders, and changed sentence count. Every dispatch fact is one sentence and contains no digits, placeholders, abbreviations, ellipses, or decimals; the parser's abbreviation/ellipsis/decimal behavior is independently exercised with fixtures.
-- The scoped i18n CLI exits 0 with 424 pairs across two files and no findings or errors (`$E/i18n-check.json`). The repository's brand scanner and exact-name rules check each changed fact, including a positive scanner control, in the regression.
-- The production content loader and `mountJournal` render the actual `ct01` authored body in VI and EN via the existing selection path. The fact's VI/EN sentence is present in that body. The journal renders the body rather than iterating the facts array; the service-guide VI-only consumer remains excluded for NX131. No UI was changed.
-- Following the successful strip comparison, the sole SENS1 fixture change is the `cong_trinh.json` LF-normalized SHA literal, now `d3a94bee5271f0b269fd9f3341028e22c691f3a733063422541c337de631db40` (`$E/preservation-pin.diff`, `$E/preservation-pin.txt`). `node "$ATT/run_with_timeout.mjs" 180 node --test tests/sensitive_sites.test.mjs` exits 0, 9/9 (`$E/sensitive.tap`).
-- The legacy content test initially also rejected nine otherwise valid English sentences under its accent-ratio heuristic. Natural, meaning-preserving wording now passes that test's English/brand check without changing the exact Vietnamese names; the remaining failure is the schema.
+## Required tests
 
-## Blocking schema incompatibility
+Command (180s external timeout, 120000ms node test timeout):
 
-`content/v2/so/_schema.json` defines `$defs.claim` with `vi` and `certainty` only and `additionalProperties: false`; both story and building `facts` use it. Candidate counts rejected by that rule: 36 story facts and 40 building facts; baseline counts: zero (`$E/schema-evidence.json`). The unchanged existing test stops at the first 36 story rejections (`$E/content-so-candidate.tap`); a replay using the pinned Git objects passes 10/10, exit 0 (`$E/content-so-base.tap`, `$E/base-replay.json`). Candidate files were restored byte-for-byte after the replay. The schema itself is outside the explicitly authorized write set and was not edited.
-
-The first base replay temporarily copied fixture snapshots derived from the attachment into the two authored paths. Their hashes matched the pinned dispatch bytes, and the candidate was restored byte-for-byte, but doing so departed from the attachment README's instruction not to restore historical input files over the checkout. That attempt is retained as `$E/base-replay-attachment.json`; the later comparison above reads the actual pinned Git objects instead.
-
-## Generated provenance debt
-
-The two authored Sổ files are inputs to `tools/v2/gen_so16.mjs`, not its outputs. These edits make G6 `repo:` source hashes and the `gen_so16` `repoAnchors` in `content/v2/so16/art.json` stale. NYBd owns the G6 source refresh; the remaining so16 provenance refresh needs its owner. The so16 tree and the G6 output files were not edited. `git diff --exit-code "$BASE" -- content/v2/so16 content/v2/jobs_service.json content/v2/fish_river.json js/shared/v2/jobs/service/design.js tools/v2/gen_so16.mjs tools/v2/gen_g6_design.mjs content/v2/so/_schema.json` exits 0. Representative unchanged SHA-256: `so16/art.json` `da02d3404d84ee7231d0d00e53676481357ddc6724a4658d8573e4ba12a7cc71`; `jobs_service.json` `f96b65062fae0936fba3715488a59424c80b1a25365d0ac16ab44d82892cb0ae`; `fish_river.json` `322656b07b1bcd407ee10d34827a8dd37709acfc7387f31c70af77ec3d02f2a3`; service `design.js` `b1246959630bca1c0a39e7a2dfed0d40d02b6a3420c569393802962cedb08ff1`. The six stale source anchors are enumerated in `$E/provenance-debt.json`.
-
-## Selector, contracts and handoff
-
-Both selector JSON files passed the supplied assertion and an additional schema check: 312 of 1,472 files, `full=false` (`$E/test-selection.json`, `$E/test-selection-host.json`, `$E/selection-schema.log`). The supplied selector copies have identical SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`.
-
-Literal assertion output (each assertion exit 0):
-
-```text
-TEST_SELECT selection=312 total=1472 full=no
+```sh
+timeout --signal=TERM --kill-after=10s 180s node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-timeout=120000 tests/v2/content_so.test.mjs tests/i18n/nx129_so_facts.test.mjs tests/sensitive_sites.test.mjs
 ```
 
-Literal unmodified attached-selector output before it was stopped (exit 1; `$E/test-select.log`):
+| Test | Pass | Fail | Skip |
+|---|---:|---:|---:|
+| `tests/v2/content_so.test.mjs` | 10 | 0 | 0 |
+| `tests/i18n/nx129_so_facts.test.mjs` | 7 | 0 | 0 |
+| `tests/sensitive_sites.test.mjs` | 9 | 0 | 0 |
+
+Combined exit 0, 26/26. The NX129 and SENS1 tests also pass without the register preload (16/16, exit 0). The content-only control passes `content_so` 10/10. Evidence: `required.tap`, `required-plain.log`, `control-so.log`, `control.json`.
+
+The schema precondition is satisfied by `$defs.claim.properties.en` (`string`, length 1–700); `additionalProperties:false` is retained. The original schema-induced failure is resolved by the reviewer's already-merged fix, not by suppressing or changing a test in this job.
+
+## Selector and exclusions
+
+Because NYBe is already merged into the snapshot, a diff against the box root alone would select zero tests before the report edit. The substantive replay uses all nine original NYBe paths explicitly in `changed-files.txt`. The supplied selector chooses 321/1,494 files with `full=false`; `assert_selection.mjs` exits 0. No full-suite fallback was used.
+
+The evidence-only `run-guarded.py` runs the unmodified supplied selector with a 2400s process-tree deadline and `--test-timeout 240000`. The five completed groups are saved before a guarded continuation of the interrupted server group; `resume-selection.mjs` verifies the original 321-file plan and source hashes, reruns the entire interrupted group through the supplied `runTests`, and counts each completed group exactly once. The continuation began with a 6000s process-tree deadline, extended once by 3600s to a finite 9600s deadline when serial server execution needed longer. An independent guard pauses the original supervisor and enforces that replacement deadline, then resumes the supervisor for normal exit/cleanup; `completion-deadline-extension.json` records the change. Test processes and selection are unchanged. The initial timeout is retained, not called a completed selector run. A subreaper records and reaps its own descendants, including detached fixtures. After an NX07 worker failed to settle past Node’s internal timeout, an independent per-file watchdog was attached (420s per primary test worker, 900s for NX38); it kills only timed-out workers and records their failures, leaving the selector running. `worker-deadlines.jsonl` preserves each intervention. The exact `NODE_OPTIONS` and command are in `selector-command.json`. Exactly three named cases are excluded by an anchored `--test-skip-pattern`:
+
+- `tests/v2/g16a_ingestion.test.mjs`: `G16a generator: all182 exact outputs reproducible with ICN1,196 symbols,198 IDs and0 gaps`.
+- `tests/v2/nx46_so_release_metadata.test.mjs`: `NX46 portable ICN1-complete generation is deterministic and matches all 182 current outputs`.
+- `tests/pages/build_pages.test.mjs`: `deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản`, the Pages case excluded for the foreign-checkout/deployment-tooling issue recorded in the prior run.
+
+Every other case remains selected. A probe proves the filter suppresses all three prohibited bodies while executing an ordinary positive control. A synchronous module hook replaces `gen_so16` with a throwing stub before evaluation; `generator-guard.jsonl` records intercepted imports and zero calls in these guarded runs. The generator implementation and CLI never execute in them. The original selector replay required no repo test or selector configuration edits; the later acceptance repair is documented below.
+
+Completed result, preserved as the last line of `selector-completion.log`:
 
 ```text
-TEST_SELECT_INFO base=a021137dc3228190ac39ea6e40b965be21f562f1 changed=9 selected=312/1472 full=no graph_ms=1277 parsed=4520 reparsed=4520
-TEST_SELECT_SERIAL mặc định trong mã (1 mẫu serialOnly)
-TEST_SELECT_RUN [root+net (register)] 19 tệp, concurrency=1
-TEST_SELECT_RUN [root+net (register)] 1 tệp, concurrency=1
-TEST_SELECT_RUN [v2] 50 tệp, concurrency=1
-TEST_SELECT_RUN [pages+wave7+mapdata] 2 tệp, concurrency=mặc định
+TEST_SELECT pass=2831 fail=35 files=321 ms=9420245 skip=32
 ```
 
-Two selected tests each called `gen_so16.generate()` twice in memory before this conflict was recognized, contrary to the instruction never to run it. Both reported an `art.json` byte mismatch while comparing the returned buffers. The generator CLI did not run and no generated output was written; the so16 tree and icon outputs remain unchanged (`$E/so16-unchanged.diff`, `$E/generated-untracked.log`). This procedural failure and the interrupted selector are not passes. The test failures are consistent with the changed `repoAnchors`; a generator-based baseline replay is deliberately not run.
+| Completed group | Files | Pass | Fail events | Existing skips |
+|---|---:|---:|---:|---:|
+| Root/net | 19 | 143 | 2 | 2 |
+| Serial kite | 1 | 3 | 1 | 0 |
+| v2 | 50 | 475 | 2 | 1 |
+| Pages | 3 | 49 | 0 | 3 |
+| Other | 23 | 364 | 5 | 14 |
+| Server | 225 | 1,797 | 25 | 12 |
+| **Total** | **321** | **2,831** | **35** | **32** |
 
-A second, constrained run used the named host selector, a throwing module guard, a five-minute per-test timeout and a name filter excluding those two generator cases (`$E/guard-so16.mjs`, `$E/guard-probe.tap`, `$E/selector-conflict.md`). Its literal output before it was stopped (exit 1; `$E/test-select-guarded.log`):
+The continuation exits 1 for the retained failures, without timeout, and leaves zero owned descendants. Its native Node summary is 1,797 pass / 23 fail / 2 cancelled / 12 skipped; the selector correctly counts the two timed-out cases as failure events. All 321 selected file hashes match the checkpoint plan. `completed-selector.json`, `selector-completion-result.json` and `completion-deadline-extension.json` record coverage, counts, guard completion and cleanup. The `ms` value includes the interrupted first run and the full server continuation; it is not a single uninterrupted CLI duration.
 
-```text
-TEST_SELECT_INFO base=a021137dc3228190ac39ea6e40b965be21f562f1 changed=9 selected=312/1472 full=no graph_ms=1473 parsed=4520 reparsed=4520
-TEST_SELECT_SERIAL mặc định trong mã (1 mẫu serialOnly)
-TEST_SELECT_RUN [root+net (register)] 19 tệp, concurrency=1
-TEST_SELECT_RUN [root+net (register)] 1 tệp, concurrency=1
-TEST_SELECT_RUN [v2] 50 tệp, concurrency=1
-TEST_SELECT_RUN [pages+wave7+mapdata] 2 tệp, concurrency=mặc định
-TEST_SELECT_RUN [other] 22 tệp, concurrency=mặc định
-TEST_SELECT_RUN [server] 218 tệp, concurrency=1
+The first five completed groups cover 96 files (1,034 pass / 10 fail / 20 existing skips); server adds 225 files (1,797 pass / 25 fail events / 12 existing skips). Every one of the 35 failures is classified **base/env**, across the 16 files below. Exact original names, diagnostic blocks, control commands and rerun limits are retained in `failure-comparison.json`. The interrupted first server segment emitted no failed case before its global deadline.
+
+| Failed file | Failed cases | Classification and evidence |
+|---|---:|---|
+| `tests/net/nx79_road_scope_lifetime.test.mjs` | 1 | **base/env**: the same deliberate-live-worker cleanup assertion fails without the English facts (control 0/1). |
+| `tests/nx80_queue_fixture_isolation.test.mjs` | 1 | **base/env**: the killed-leader fixture counts one adopted zombie under the task subreaper in both runs (control 7 pass / 1 fail). |
+| `tests/j12b_spots.test.mjs` | 1 | **base/env**: the same checked-in kite obstacle hash differs from generated bytes (control 3 pass / 1 fail); unrelated to Sổ. |
+| `tests/v2/nx07_migration_scope.test.mjs` | 1 | **base/env**: migration220's 75s child deadline and subsequent worker-lifetime failure under concurrent validation. The unchanged candidate passes the same target 1/1 in 33.5s in isolation; all three NX07 named cases emitted passes in the content-only control. The original failure remains counted. |
+| `tests/v2/nx154_front_catalog.test.mjs` | 1 | **base/env**: required pre-overlay Git fixture `8db5bb98801a6ac7d067bc9efbf7c885d53b531c` is absent from the snapshot (control 0/1, identical assertion). |
+| `tests/qa/nx153_telemetry.test.mjs` | 5 | **base/env**: the same five manifest, ledger, contender and Windows-path failures reproduce (control 12 pass / 5 fail), including absent pinned commit `63f855fcbf65622f42e717c4e9eb816a7bc91f84`. |
+| `server/test/nx102_route_census.test.js` | 4 | **base/env**: the same production/adult-control 90s deadlines and follow-on setup/injected-route failures reproduce. The control records `v2bus_already_bound` after outstanding census work (6 pass / 3 fail / 2 cancelled). Its extra strict-empty failure is retained separately, not added to the candidate count. |
+| `server/test/nx110_ownership.test.js` | 6 | **base/env**: all six prepared ownership/capture/recovery scenarios reproduce `nx110_run_failed` without the English facts (control 1 pass / 6 fail); the detailed control fails before any actor connects. |
+| `server/test/nx111_social.test.js` | 1 | **base/env**: the real rental/eat/ride scenario also returns `NO-GO` in the control (2 pass / 1 fail), with a ride `scenario_failure_Error`. |
+| `server/test/nx151_shop_world.test.js` | 3 | **base/env**: the identical three native-uWS boot cases fail in the control (3 pass / 3 fail). The installed native module needs `GLIBC_2.38`; this Debian box has 2.36. |
+| `server/test/nx152_workers.test.js` | 6 | **base/env**: the same six uWS worker/probe/abort cases reproduce (control 9 pass / 6 fail), including `i1g_uws_unavailable` from the native-module mismatch. |
+| `server/test/nx170_actor_gate.test.js` | 1 | **base/env**: original global census gap is flag-off `POST /v1/friends/redeem`, 62 sequential requests against a real 60-token bucket refilling at 1/s. Owned rows remain 23 resolved / 2 intentional. The first control is 8/8; an unchanged candidate rerun instead fails shared `/v1/shop4` burst setup. The flag-off friends path does not consume the authored facts. The exact original gap was not reproduced in control. |
+| `server/test/nx196_platform_gate.test.js` | 1 | **base/env**: original global census sees ambiguous burst business responses (`400 bad_request`) on `POST /v1/interiors`; the same named control fails 7 pass / 1 fail at `/v1/shop4` burst setup instead. Both diagnostics are preserved; owned platform rows resolve correctly. |
+| `server/test/nx197_social_gate.test.js` | 1 | **base/env**: original global census sees ambiguous burst business responses on `POST /v1/homes/v2/act`; the same named control fails 17 pass / 1 fail at `/v1/shop4` burst setup instead. Owned social-policy rows retain the expected counts. |
+| `server/test/nx203_safety_routes.test.js` | 1 | **base/env**: original shared census reports `/v1/shop4` `burst_setup_failure`, detail `23`, exactly present in the no-English NX196/NX197 controls. Its own full control is 18/18 and focused control 1/1; unchanged candidate replay instead exposes the sequential friends-redeem burst gap. Its 40 safety-policy rows remain 18 resolved / 22 intentional. |
+| `server/test/nxzcap_port_room.test.js` | 1 | **base/env**: the control fails the same `groupRealPlayers` assertion, actual 2 versus fixture expectation 0 (0 pass / 1 fail). |
+
+`failure-comparison.json` records the exact failed names, diagnostics and raw control logs. The controls use the same timeout subreaper, making its process-adoption effects explicit. Server timeout cancellations remain failures in the selector event count; native Node summary metrics are preserved in each raw log. Two direct censuses on the no-English control also finish cleanly, with raw data compressed under `census-control-repeat/`. Census failures vary across runs: the report does not claim every control reproduced the identical route/diagnostic. Their real-clock burst/business fixtures are outside the translated fact fields; no content, fixture or timing-policy fix is made here. A separate 600s client-control run ended during NX75 after 24 individual passes: this is partial evidence, not a complete suite pass.
+
+The previously unclassified **I1e**, **NX86** and **Pages** failures do not reproduce on this Linux snapshot: I1e activation is 11/11, NX86 is 6/6, and Pages is 49 pass / 0 fail / 3 existing missing-storage-history skips in both candidate and control. The partial client-control log also contains all three I1e proof passes. Linux `/proc` is available and the I1e detached-child timeout case succeeds. These earlier failures are classified **base/env, not reproduced here**, with attribution limited by the old raw logs being unavailable. The excluded foreign-checkout Pages case is not counted as a pass. See `family-candidate-evidence.json`, `historical-failures.json` and `control-pages.log`.
+
+## Original delivery and provenance debt
+
+The original NYBe implementation `ec0a94493538ad54f348518de10fa5453538e2c5` added only the 76 authored fact translations plus its regression/fixtures and the corresponding SENS1 pin. Meaning, exact accented names, Vietnamese fields and local-legend attribution remain covered by NX129; the negative controls cover certainty, dates, names, number punctuation, placeholders and sentence count. The journal detail selects the existing authored body rather than iterating the facts; the separate service-guide consumer remains NX131's scope. No runtime consumer changes are claimed.
+
+Preserve the original history: the pre-reviewer report was NO-GO for closed-schema rejection and two interrupted selector attempts; those earlier attempts accidentally ran in-memory generation and encountered foreign-checkout tooling. The current follow-up supplies fresh safe completion evidence without relabelling the historical attempts as passes. The old report is retained as `previous-report.md`; its old `$E/...` references belong to the original job and are not claimed to be present here.
+
+The translations leave six stale source anchors: two `gen_so16` `repoAnchors` in `content/v2/so16/art.json`, and two `repo:` hashes in each of `content/v2/jobs_service.json` and `content/v2/fish_river.json`. Their stale values match the verified pre-English hashes; current content hashes are `d3a94bee5271f0b269fd9f3341028e22c691f3a733063422541c337de631db40` (`cong_trinh`) and `ae1bc2ce0143a3b64d6eaa15f9b50b2131824361e1540c52012f8473a14eed82` (`chuyen_cu`). This is acknowledged NYBe provenance debt for NYBd, with the so16 refresh coordinated with its owner. It is not evidence of completed regeneration. `provenance-debt.json` lists all six; the generators, so16/G6 outputs, SENS1 pin, content and reviewer schema are unchanged by NYBeFU.
+
+Lesson: bilingual fact preservation and the i18n scanner must be paired with validation against the closed claim schema. Record exclusions explicitly and let the selector finish before reporting its literal result.
+
+Post-commit acceptance command (same generator guard and three exclusions inherited through the evidence runner):
+
+```sh
+node /work/attach/primer/accept_check.mjs --tag NYBeFU --spec /in/task.md --report docs/NX129_REPORT.md --tests-timeout-sec 2400 --out /work/evidence/nybefu/accept.json
 ```
 
-The run was stopped after a Pages test attempted `git -C` on a different job's checkout, outside the permitted paths; Git failed with a not-a-repository error. The attempt itself is a scope deviation. That test also invoked the deployment CLI in dry-run mode with a stub and exercised the `HPW_NO_DEPLOY=1` denial; no deployment was performed, but invoking that tooling was outside this job's no-deployment lane. Neither run emitted a final `TEST_SELECT pass=...` line. The constrained run is not a complete or unmodified selected-test result. Each of the two selector attempts left two detached interval fixtures after an I1e `/proc` failure; only those identified descendants were stopped (`$E/selector-owned-cleanup.log`, `$E/selector-guarded-cleanup.log`).
+This original local acceptance selected the report-only follow-up diff; it is additional to the substantive nine-path replay above. Its result is archived in `accept.json`. The original `final-audit.json` describes that pre-repair checkpoint, not the later fixture change.
 
-The pinned-Git base replay reproduced the same kite-output hash mismatch in `tests/j12b_spots.test.mjs`, both NX07 unsupported-Darwin failures, and the same four NX75 failures, including the 35-second startup assertion (`$E/base-env-results.json`, `$E/base-env-comparison.json`, `$E/base-env/`): **base/env**. The I1e, NX86, Pages and partial server failures were not all safely replayed and remain **unclassified**; they are not represented as base/env or as a pass. The schema failure is confirmed change-induced, not base/env.
+## Acceptance repair requested after round 1
 
-`node "$ATT/run_with_timeout.mjs" 120 node "$ATT/audit_job.mjs" --base "$BASE" --out "$E/audit.json` exits 1: all nine dispatch `REQUIRES` pass, `outsideAllowlist` and `newBrandHits` are empty, and the sole failed contract is the `STATUS: GO` provide, correctly unsatisfied by this report. The required exports are imported and behaviorally exercised by the NX129 regression. The `NOIBO_MERGED` host-log gate is delegated to depsd/precheck and is not independently asserted here.
+The box's independent round 1 failed (`/work/evidence/accept/round1.json` and `round1.txt`): 388 pass / 8 fail events / 22 files, with one failure classified new, `tests/voice_qa/fixtures/nx158/lifetime.mjs`. The three files classified preexisting are unchanged: `tests/qa/nx153_telemetry.test.mjs`, `tests/v2/g16a_ingestion.test.mjs` and `tests/v2/nx46_so_release_metadata.test.mjs`. Unlike the guarded local command, the box round did not inherit the three named exclusions; its two generation failures are retained as preexisting evidence, not claimed as safe generation passes.
 
+The new failure was `ESRCH` while asynchronously opening `/proc/<owned-pid>/stat` during NX158's synchronous-parent-exit cleanup. The original helper already rechecked PID existence after `ENOENT` but propagated `ESRCH` from the same process-disappearance race. Its source is byte-identical to the base helper (SHA-256 `b4dbbd6472b2f4a50cd26718c626a99ad79d57a688749bfbf87eef3ec229bb75`). Acceptance reran that helper directly on base, which merely imports its exports; it did not execute the failing lifecycle scenario. That result alone cannot establish an NYBe content regression.
 
-Append-ready lesson for `KNOWLEDGE.md`: when adding bilingual fields to authored Sổ facts, check the closed `$defs.claim` schema as well as the i18n pair scanner. A full-object strip comparison and exact-name checks do not establish schema acceptance. The journal detail currently selects the authored body; it does not render the facts array directly.
+Under the subsequent instruction to repair this specifically reported failure, `lifetime.mjs` now performs its existing PID recheck after either missing-process error. A live PID still returns false, and unrelated filesystem or PID permission errors still propagate. No cleanup assertion, timeout, signal ownership or preexisting test is relaxed. `tests/voice_qa/nx158_pid.test.mjs` deterministically exercises both error codes with a departed and a live PID, plus error propagation. Before the helper edit, it records 3 pass / 4 fail (including the failed parent); afterward it passes 7/7, with no skip or todo. The complete existing NX158 lifecycle case also passes after the change. Evidence: `repair/pid-red.log`, `repair/pid-green.log`, `repair/nx158-after.log` and the preserved base helper `repair/base-lifetime.mjs`.
 
-STATUS: NO-GO: Sổ claim schema rejects the English facts; selector incomplete and procedure deviations recorded
+The three required suites were rerun during repair and pass 26/26, zero skips (`repair/required.tap`). The supplied selector and acceptance runner are unchanged. `ci-serial.json` only supports scheduling and concurrency, so it cannot persist the required named exclusions; the rerun therefore uses the same explicit external guard and exact three exclusions, never executing `gen_so16`. Acceptance rerun results are saved separately under `repair/` so the failed automatic round and previous local success remain available.
+
+STATUS: GO

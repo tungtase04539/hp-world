@@ -175,20 +175,74 @@ function literal(model,start,end) {
   }return result;
 }
 
-/** Pure source QA seam. modules contains source strings keyed by repo-relative path. */
-export function checkSource(source,{file='fixture.js',modules={}}={}) {
-  const errors=[],cache=new Map(),checked=new Set(),globalKey=key=>Object.hasOwn(dictionaries.vi,key)||Object.hasOwn(VI,key);
+const normalizeFile=file=>path.posix.normalize(file.replaceAll('\\','/'));
+
+/** Owns an LRU of lexical models; maxModels is an integer from 1 through 1024. */
+export function createI18nAuditSession({modules={},maxModels=32}={}) {
+  return createSession(modules,maxModels);
+}
+
+function createSession(modules,maxModels,legacyHtml=false) {
+  if(!Number.isInteger(maxModels)||maxModels<1||maxModels>1024)throw new RangeError('maxModels must be an integer from 1 through 1024');
+  const cache=new Map(),lru=new Map();let modelBuilds=0,cacheHits=0,evictions=0,closed=false;
   // Resolve imported globals to the actual shipped function declarations. A
   // filename or an imported name alone cannot certify an unknown translator.
   const signature=ts=>JSON.stringify(ts.map(({type,value})=>[type,value]));
   const globalSignatures=new Set([globalT,globalTf].map(fn=>signature(tokens(String(fn)))));
-  const modelFor=(name,code)=>{if(!cache.has(name))cache.set(name,analyse(code));return cache.get(name);};
+  const retain=model=>{
+    if(lru.has(model))lru.delete(model);
+    else {
+      if(!cache.has(model.file))cache.set(model.file,new Map());
+      cache.get(model.file).set(model.source,model);
+    }
+    lru.set(model,true);
+    if(lru.size>maxModels){
+      const oldest=lru.keys().next().value,versions=cache.get(oldest.file);
+      lru.delete(oldest);versions.delete(oldest.source);if(!versions.size)cache.delete(oldest.file);evictions++;
+    }
+  };
+  return {
+    checkSource(source,{file='fixture.js'}={}) {
+      if(closed)throw new Error('I18n audit session is closed');
+      // Bindings use object identity. Pin each model for this call even if the
+      // session LRU evicts it while walking imports or injected callers. These
+      // pins and all resolution/diagnostic state disappear when the call ends.
+      const active=new Map(),sources=new Map(Object.entries(modules).map(([name,code])=>[normalizeFile(name),code]));
+      sources.set(normalizeFile(file),source);
+      const modelFor=(name,code)=>{
+        name=normalizeFile(name);
+        let versions=active.get(name);if(!versions){versions=new Map();active.set(name,versions);}
+        let model=versions.get(code)??cache.get(name)?.get(code);
+        if(model)cacheHits++;
+        else {
+          // Analysis finishes all binding/scope writes before publication.
+          // Collections remain private and read-only; resolution state lives
+          // in checkSourceInSession, never in these reusable lexical models.
+          model=Object.freeze({...analyse(code),file:name,source:code});modelBuilds++;
+        }
+        versions.set(code,model);retain(model);return model;
+      };
+      return checkSourceInSession(source,{file,modules:sources,modelFor,globalSignatures,signature,legacyHtml});
+    },
+    stats(){return {modelBuilds,cacheHits,evictions,retainedModels:lru.size};},
+    close(){closed=true;cache.clear();lru.clear();globalSignatures.clear();modules={};},
+  };
+}
+
+/** Pure source QA seam. modules contains source strings keyed by repo-relative path. */
+export function checkSource(source,{file='fixture.js',modules={}}={}) {
+  const session=createSession(modules,32,true);
+  try{return session.checkSource(source,{file});}finally{session.close();}
+}
+
+function checkSourceInSession(source,{file,modules,modelFor,globalSignatures,signature,legacyHtml}) {
+  const errors=[],checked=new Set(),globalKey=key=>Object.hasOwn(dictionaries.vi,key)||Object.hasOwn(VI,key);
   const fail=message=>errors.push(`${file}: ${message}`);
   const importBinding=(model,binding,seen)=>{
     if(!binding||seen.has(binding))return null;seen.add(binding);
     if(binding.kind!=='import')return {model,binding};
-    const name=path.posix.normalize(path.posix.join(path.posix.dirname(model.file),binding.from)),code=modules[name];
-    if(typeof code!=='string')return null;const next=modelFor(name,code);next.file=name;
+    const name=normalizeFile(path.posix.join(path.posix.dirname(model.file),binding.from)),code=modules.get(name);
+    if(typeof code!=='string')return null;const next=modelFor(name,code);
     return importBinding(next,next.resolve(binding.imported,0),seen);
   };
   const catalogue=(model,binding)=>{
@@ -219,10 +273,10 @@ export function checkSource(source,{file='fixture.js',modules={}}={}) {
     // A shadowing parameter is unknown until real calls supply a proven global
     // translator. Inspect only modules mentioning the owning function, then
     // resolve each caller lexically (including imported aliases).
-    const owner=binding.scope.owner,candidates=new Map([[model.file,source],...Object.entries(modules)]);let found=false;
+    const owner=binding.scope.owner,candidates=new Map([[model.file,model.source],...[...modules].filter(([name])=>name!==model.file)]);let found=false;
     for(const [name,code]of candidates){
       if(name!==model.file&&!code.includes(owner.name))continue;
-      const caller=modelFor(name,code);caller.file=name;const {ts,pairs,split}=caller;
+      const caller=modelFor(name,code);const {ts,pairs,split}=caller;
       for(let i=0;i<ts.length;i++){
         if(ts[i].type!=='id'||ts[i+1]?.value!=='('||['function','.','?.'].includes(ts[i-1]?.value))continue;
         const resolved=importBinding(caller,caller.resolve(ts[i].value,i),new Set());if(resolved?.binding!==owner)continue;
@@ -274,7 +328,8 @@ export function checkSource(source,{file='fixture.js',modules={}}={}) {
     return null;
   };
   const checkJS=(code,name)=>{
-    const model=modelFor(name,code);model.file=name;const {ts,resolve}=model;
+    modules.set(normalizeFile(name),code);
+    const model=modelFor(name,code);const {ts,resolve}=model;
     for(const scope of model.scopes)for(const binding of scope.bindings.values())if(['t','tf'].includes(binding.name))translation(model,binding);
     for(let i=0;i<ts.length;i++){
       const token=ts[i];
@@ -291,7 +346,12 @@ export function checkSource(source,{file='fixture.js',modules={}}={}) {
   if(/\.html$/.test(file)){
     const html=source.replace(/<!--[\s\S]*?-->/g,'');
     for(const match of html.matchAll(/data-i18n\s*=\s*['"]([\w.]+)['"]/g))if(!globalKey(match[1]))fail(`missing key ${match[1]}`);
-    for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))checkJS(match[1],file);
+    // The old APIs used the first script's model for every script in one HTML
+    // file. Preserve those diagnostics without weakening session cache keys.
+    let firstScript;
+    for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){
+      firstScript??=match[1];checkJS(legacyHtml?firstScript:match[1],file);
+    }
   }else checkJS(source,file);
   return [...new Set(errors)];
 }
@@ -300,7 +360,9 @@ export function audit({root='.',sources}={}) {
   const errors=[...checkPair(dictionaries.vi,dictionaries.en),...checkPair(VI,EN,'dot3.'),...checkPair(COPY.vi,COPY.en,'demo.')];
   const walk=dir=>fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.posix.join(dir,e.name)):[path.posix.join(dir,e.name)]);
   const modules=sources??Object.fromEntries([...walk('js'),'index.html','privacy.html','terms.html','download.html'].filter(file=>/\.(js|html)$/.test(file)).map(file=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
-  for(const [file,source]of Object.entries(modules))errors.push(...checkSource(source,{file,modules}));
+  const session=createSession(modules,32,true);
+  try{for(const [file,source]of Object.entries(modules))errors.push(...session.checkSource(source,{file}));}
+  finally{session.close();}
   return errors;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

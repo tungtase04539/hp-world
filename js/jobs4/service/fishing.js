@@ -9,7 +9,83 @@ import { FishKinematics } from '../../hobby/fish_sim.js';
 const limit = (t, beat, grade) => t.tolerances[beat][grade].predicates.find(p => p.metric === 'timingErrorMs')?.value;
 const band = (t, grade) => t.tolerances.power[grade].predicates.find(p => p.metric === 'powerRatio');
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
-const names = { read_water: 'Đọc nước · R', rod_cast: 'Quăng cần · Space', hook: 'Giật cần · Enter', press: 'Giữ chài · Space', release: 'Nhả chài · Space', spread: 'Xòe chài · Enter', retrieve: 'Kéo thu · T', retrieve_net: 'Thu lưới · T', complete: 'Kết ca · C' };
+// Leaf-owned view copy. IDs, task data and recorder payloads stay in their
+// original form; the shared frame owns its feedback and settings labels.
+const COPY = {
+  read_water: { vi: 'Đọc nước · R', en: 'Read water · R' },
+  rod_cast: { vi: 'Quăng cần · Space', en: 'Cast rod · Space' },
+  hook: { vi: 'Giật cần · Enter', en: 'Hook · Enter' },
+  press: { vi: 'Giữ chài · Space', en: 'Hold net · Space' },
+  release: { vi: 'Nhả chài · Space', en: 'Release net · Space' },
+  spread: { vi: 'Xòe chài · Enter', en: 'Spread net · Enter' },
+  retrieve: { vi: 'Kéo thu · T', en: 'Retrieve catch · T' },
+  retrieve_net: { vi: 'Thu lưới · T', en: 'Retrieve net · T' },
+  complete: { vi: 'Kết ca · C', en: 'Finish shift · C' },
+  cast: { vi: 'Quăng · Space', en: 'Cast · Space' },
+  camera: { vi: 'Góc nhìn · Tab', en: 'Camera view · Tab' },
+  canvas: { vi: 'Hình khối ngư dân, ghe và chài', en: 'Fisher, boat and net models' },
+  fisher: { vi: 'Ngư dân sông', en: 'River fisher' },
+  hoc_viec: { vi: 'Học việc', en: 'Apprentice' },
+  tho: { vi: 'Thợ', en: 'Worker' },
+  tho_ca: { vi: 'Thợ cả', en: 'Master' },
+  chu: { vi: 'Chủ', en: 'Owner' },
+  title: { vi: '{job} · {rank}', en: '{job} · {rank}' },
+  boat: { vi: 'Ghe đánh cá', en: 'Fishing boat' },
+  shore: { vi: 'Bờ câu', en: 'Fishing bank' },
+  location: { vi: '{place} · {water}', en: '{place} · {water}' },
+  gauges: { vi: 'Lực và nhịp đánh cá', en: 'Fishing power and timing' },
+  tolerances: {
+    vi: 'Lực {powerMin}–{powerMax}% · Khá {goodMin}–{goodMax}% · Xòe ±{spreadPerfect}/{spreadGood} ms · Kéo ±{pullPerfect}/{pullGood} ms',
+    en: 'Power {powerMin}–{powerMax}% · Good {goodMin}–{goodMax}% · Spread ±{spreadPerfect}/{spreadGood} ms · Pull ±{pullPerfect}/{pullGood} ms',
+  },
+  lane_owner: { vi: '{lane} · {owner}', en: '{lane} · {owner}' },
+  you: { vi: 'Bạn', en: 'You' },
+  npc: { vi: 'NPC', en: 'NPC' },
+  teammate: { vi: 'Đồng đội', en: 'Teammate' },
+  read_step: { vi: 'đọc nước', en: 'read water' },
+  retrieve_step: { vi: 'thu cá', en: 'retrieve fish' },
+  partial_catch: { vi: 'Đã thu mẻ · chờ kết ca để xác minh cá', en: 'Catch retrieved · finish the shift to verify fish' },
+  unverified_catch: { vi: 'Ca chưa đạt xác minh · chưa có cá', en: 'Shift not verified · no fish yet' },
+  confirmed_catch: { vi: 'Mẻ cá đã xác nhận', en: 'Catch confirmed' },
+  estimated_catch: { vi: 'Mẻ cá ước tính · chốt sau xác minh ca', en: 'Estimated catch · confirmed after shift verification' },
+  unnamed_catch: { vi: 'Cá · {id}', en: 'Catch · {id}' },
+  catch_weight: { vi: '{weight} g · {rarity}', en: '{weight} g · {rarity}' },
+  rare: { vi: 'Hiếm', en: 'Rare' },
+  common: { vi: 'Thường', en: 'Common' },
+  lane_progress: { vi: 'Làn {current}/{total}', en: 'Lane {current}/{total}' },
+  round_progress: { vi: 'Mẻ {current}/{total}', en: 'Round {current}/{total}' },
+  pull_lane: { vi: 'Kéo làn {lane} · Space', en: 'Pull lane {lane} · Space' },
+  submitted: { vi: 'Đã gửi ca · chờ kết quả', en: 'Shift submitted · awaiting results' },
+  watch_water: { vi: 'Quan sát bọt và gợn nước', en: 'Watch the bubbles and ripples' },
+  wait_retrieve: { vi: 'Chờ thu mẻ · {seconds} s', en: 'Wait to retrieve · {seconds} s' },
+  follow_rhythm: { vi: 'Theo dõi nhịp của bạn', en: 'Follow your rhythm' },
+  power: { vi: 'Lực {power}%', en: 'Power {power}%' },
+  float_bite: { vi: 'Phao động · giật ở vạch', en: 'Float moving · hook at the mark' },
+  float_wait: { vi: 'Chờ phao', en: 'Wait for the float' },
+  net_apex: { vi: 'Đỉnh chài {error} ms', en: 'Net apex {error} ms' },
+  water_cue: { vi: 'Bọt + gợn nước', en: 'Bubbles + ripples' },
+  night_rhythm: { vi: 'Nhịp lưới đêm', en: 'Night net rhythm' },
+  shift_complete: { vi: 'Xong ca', en: 'Shift complete' },
+  retrieve_cue: { vi: 'Thu mẻ', en: 'Retrieve catch' },
+  night_status: { vi: 'Bạn kéo làn {lane} · {npcs} NPC phụ nhịp', en: 'You pull lane {lane} · {npcs} NPC helpers' },
+  gear_status: { vi: '{water} · {gear}', en: '{water} · {gear}' },
+  net: { vi: 'Chài', en: 'Cast net' },
+  rod: { vi: 'Cần câu', en: 'Rod' },
+  round_complete: { vi: 'Xong mẻ', en: 'Round complete' },
+};
+
+function fishingCopy(language) {
+  const lang = language === 'en' ? 'en' : 'vi';
+  const numbers = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'vi-VN', { maximumFractionDigits: 0 });
+  return {
+    word: key => COPY[key][lang],
+    number: value => numbers.format(value),
+    line: (key, values) => COPY[key][lang].replace(/\{(\w+)\}/g, (_match, name) => String(values[name])),
+    // Prose titles can be proper species names. Retain the supplied name
+    // when its selected translation is absent; never derive one from an ID.
+    supplied: (value, fallback) => [value?.[lang], value?.vi, value?.en].find(text => typeof text === 'string' && text.trim()) || fallback,
+  };
+}
 
 // Local D5 procedural grey box. All parts, including crew and hand tools, are
 // included in the same budget. The shared bowEye texture remains caller-owned.
@@ -109,10 +185,10 @@ function buildFishingGeometry(task, profile, bowEye) {
   };
 }
 
-export function createFishingPresentation({ root, task, tier = 1, profile: suppliedProfile, bowEye, settings = {} }) {
+export function createFishingPresentation({ root, task, tier = 1, profile: suppliedProfile, bowEye, settings = {}, lang }) {
   const profile=suppliedProfile||(['T0','T1','T2','T3'][clamp(Math.trunc(tier),0,3)]),model=buildFishingGeometry(task,profile,bowEye),world=new THREE.Scene();world.background=new THREE.Color(task.mode==='night_net'?0x253a40:0xc5cfca);world.add(model.group);
   const camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(6,6,10);camera.lookAt(0,.6,1);let renderer=null,disposed=false,lastW=0,lastH=0;
-  const canvas=root.ownerDocument.createElement('canvas');canvas.className='g6-fish-canvas';canvas.setAttribute('aria-label','Hình khối ngư dân, ghe và chài');
+  const canvas=root.ownerDocument.createElement('canvas');canvas.className='g6-fish-canvas';canvas.setAttribute('aria-label',fishingCopy(lang).word('canvas'));
   try {if(typeof canvas.getContext==='function'){renderer=new THREE.WebGLRenderer({canvas,antialias:false});renderer.setPixelRatio(1);root.append(canvas);}}catch{canvas.remove();}
   const kinematics=new FishKinematics(),osMotion=root.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');let latest={},measured=false,profiles={};
   const render=()=>{if(!renderer)return;const r=root.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(w!==lastW||h!==lastH){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();lastW=w;lastH=h;}renderer.render(world,camera);};
@@ -133,24 +209,26 @@ export function mountFisher(options) {
   if(options?.enabled===false)throw new TypeError('v2_disabled');
   if(options?.hobbyActive===true||typeof options?.hobbyActive==='function'&&options.hobbyActive())throw new TypeError('hobby_active');
   if(!isFishingTask(task))throw new TypeError('invalid_fishing_task');
-  const frame=createServiceFrame({...options,title:`Ngư dân sông · ${{hoc_viec:'Học việc',tho:'Thợ',tho_ca:'Thợ cả',chu:'Chủ'}[task.rank]}`,cameraPreset:task.cameraPreset}),doc=root.ownerDocument,keyboard=input?.target||root;
+  const copy=fishingCopy(options?.lang),jobName=SERVICE_DESIGN.rows.find(row=>row.id===task.jobId)?.name;
+  const frame=createServiceFrame({...options,title:copy.line('title',{job:copy.supplied(jobName,copy.word('fisher')),rank:copy.word(task.rank)}),cameraPreset:task.cameraPreset}),doc=root.ownerDocument,keyboard=input?.target||root;
   if(!doc.head.querySelector('[data-g6-fishing-css]')){const link=doc.createElement('link');link.rel='stylesheet';link.href=new URL('../../../css/v2/service_fishing.css',import.meta.url).href;link.setAttribute('data-g6-fishing-css','');doc.head.append(link);}
   const make=(tag,cls,text)=>{const el=doc.createElement(tag);el.className=cls;if(text!==undefined)el.textContent=text;return el;};
-  const button=(action,text,cls='g6-action')=>{const b=make('button',cls,text);b.type='button';b.setAttribute('data-service-action',action);return b;};
+  const controlText=(el,text)=>{el.textContent=text;el.setAttribute('aria-label',text);};
+  const button=(action,text,cls='g6-action')=>{const b=make('button',cls);controlText(b,text);b.type='button';b.setAttribute('data-service-action',action);return b;};
   const previousFocus=doc.activeElement;frame.own(()=>previousFocus?.focus?.());
-  const view=make('section','g6-fish-view'),label=make('p','g6-fish-placeholder',`${task.boat?'Ghe đánh cá':'Bờ câu'} · ${task.spot.water}`),hint=make('p','g6-fish-hint'),gauge=make('aside','g6-fish-gauges'),ring=make('div','g6-fish-ring'),ringWord=make('strong','g6-fish-ring-word'),needle=make('i','g6-fish-needle');
-  ring.append(needle,ringWord);gauge.setAttribute('data-service-slot','gaugeSide');hint.setAttribute('role','status');view.append(label,ring);frame.body.append(view,hint,gauge);
+  const view=make('section','g6-fish-view'),label=make('p','g6-fish-placeholder',copy.line('location',{place:copy.word(task.boat?'boat':'shore'),water:task.spot.water})),hint=make('p','g6-fish-hint'),gauge=make('aside','g6-fish-gauges'),ring=make('div','g6-fish-ring'),ringWord=make('strong','g6-fish-ring-word'),needle=make('i','g6-fish-needle');
+  ring.append(needle,ringWord);gauge.setAttribute('data-service-slot','gaugeSide');gauge.setAttribute('aria-label',copy.word('gauges'));hint.setAttribute('role','status');view.append(label,ring);frame.body.append(view,hint,gauge);
   const powerBand=band(task,'perfect'),goodPower=band(task,'good');
-  const tolerance=make('p','g6-fish-tolerances',`Lực ${Math.round(powerBand.min*100)}–${Math.round(powerBand.max*100)}% · Khá ${Math.round(goodPower.min*100)}–${Math.round(goodPower.max*100)}% · Xòe ±${limit(task,'spread','perfect')}/${limit(task,'spread','good')} ms · Kéo ±${limit(task,'pull','perfect')}/${limit(task,'pull','good')} ms`);gauge.append(tolerance);
+  const tolerance=make('p','g6-fish-tolerances',copy.line('tolerances',{powerMin:copy.number(Math.round(powerBand.min*100)),powerMax:copy.number(Math.round(powerBand.max*100)),goodMin:copy.number(Math.round(goodPower.min*100)),goodMax:copy.number(Math.round(goodPower.max*100)),spreadPerfect:copy.number(limit(task,'spread','perfect')),spreadGood:copy.number(limit(task,'spread','good')),pullPerfect:copy.number(limit(task,'pull','perfect')),pullGood:copy.number(limit(task,'pull','good'))}));gauge.append(tolerance);
   const status=make('p','g6-fish-status'),lanes=make('div','g6-fish-lanes');gauge.append(status,lanes);
-  const laneNodes=task.slots.map((slot,i)=>{const l=make('div','g6-fish-lane'),word=make('span','',`${i+1} · ${slot.id===task.role?'Bạn':slot.npc?'NPC':'Đồng đội'}`),marker=make('i','g6-fish-marker');l.setAttribute('data-lane',String(i));l.append(word,marker);lanes.append(l);return{l,marker};});
-  const controls=make('div','g6-fish-controls'),main=button('cast','Quăng · Space'),read=button('read_water','Đọc nước · R','g6-secondary'),retrieve=button('retrieve','Kéo thu · T','g6-secondary'),finish=button('complete','Kết ca · C','g6-secondary'),cameraButton=button('camera','Góc nhìn · Tab','g6-secondary');
+  const laneNodes=task.slots.map((slot,i)=>{const l=make('div','g6-fish-lane'),word=make('span','',copy.line('lane_owner',{lane:copy.number(i+1),owner:copy.word(slot.id===task.role?'you':slot.npc?'npc':'teammate')})),marker=make('i','g6-fish-marker');l.setAttribute('data-lane',String(i));l.append(word,marker);lanes.append(l);return{l,marker};});
+  const controls=make('div','g6-fish-controls'),main=button('cast',copy.word('cast')),read=button('read_water',copy.word('read_water'),'g6-secondary'),retrieve=button('retrieve',copy.word('retrieve'),'g6-secondary'),finish=button('complete',copy.word('complete'),'g6-secondary'),cameraButton=button('camera',copy.word('camera'),'g6-secondary');
   controls.append(main,read,retrieve,finish,cameraButton);frame.body.append(controls);
   const cards=make('section','g6-fish-cards');cards.setAttribute('aria-live','polite');frame.body.append(cards);
   for(const prop of task.props)frame.own(assets?.acquire?.(prop.id));
   const actor=(id,kind,x,y,z,sx,sy,sz)=>({id,kind,position:{x,y,z},size:{x:sx,y:sy,z:sz}});
   scene?.set?.({origin:{x:0,y:0,z:0},actors:[actor('fisher','player',0,.9,0,.6,1.8,.5),...task.slots.filter(s=>s.id!==task.role).map((s,i)=>actor(s.id,'npc',-1+i,.9,-1,.6,1.8,.5)),actor('basket','prop',-1,.2,0,.35,.3,.35),...(task.boat?[actor('ghe','boat',0,.1,1,task.boat.LOA,task.boat.depth,task.boat.beam),actor('bow-eye-placeholder','bowEye',2.8,.6,1,.24,.18,1)]:[])]});
-  const presentation=frame.own(createFishingPresentation({root:view,task,tier:options.tier,bowEye:options.bowEye,profile:options.profile,settings:frame.settings}));
+  const presentation=frame.own(createFishingPresentation({root:view,task,tier:options.tier,bowEye:options.bowEye,profile:options.profile,settings:frame.settings,lang:options.lang}));
   const log=[];let held=false,pointer=null,finished=false,lastCard='',cameraSide=0,receipt=null;
   const now=()=>Math.round(clock.now());
   const progress=()=>fishingProgress(log,task,Math.min(task.maxDurationMs,now()));
@@ -170,12 +248,12 @@ export function mountFisher(options) {
     const result=fishingProgress([...log,e],task,atMs);if(!result.state){frame.feedback('soft_fail');return false;}
     runner.record(e);log.push(e);frame.setQuality(result.quality);
     const changedId=kind==='pull'?p.beatId:kind==='hook'?`${p.roundId}:rod`:kind==='release'?`${p.roundId}:power`:kind==='spread'?`${p.roundId}:spread`:null;
-    if(kind!=='press')frame.feedback(kind==='complete'?'task_done':changedId?result.beats.find(b=>b.id===changedId)?.grade||'miss':'step_done',{step:kind==='read_water'?'đọc nước':'thu cá'});
+    if(kind!=='press')frame.feedback(kind==='complete'?'task_done':changedId?result.beats.find(b=>b.id===changedId)?.grade||'miss':'step_done',{step:copy.word(kind==='read_water'?'read_step':'retrieve_step')});
     if(kind==='complete'){finished=true;const result=runner.finish();if(result?.then)result.then(value=>{if(!frame.disposed){receipt=value;renderCards();}}).catch(()=>{});else receipt=result;}
     if(['retrieve','retrieve_net','complete'].includes(kind))renderCards();update();return true;
   }
   function perform(){const a=action();if(['rod_cast','hook','spread','pull'].includes(a))record(a);}
-  function press(){if(frame.disposed)return;const a=action();if(a==='press'){if(record('press'))held=true;}else if(['rod_cast','hook','spread','pull'].includes(a))record(a);}
+  function press(){if(frame.disposed)return;const a=action();if(a==='press'){if(record('press')){held=true;main.setAttribute('aria-pressed','true');}}else if(['rod_cast','hook','spread','pull'].includes(a))record(a);}
   function release(){if(held){held=false;record('release');}pointer=null;}
   const abortHold=()=>{const active=held;held=false;if(pointer!==null){try{main.releasePointerCapture?.(pointer);}catch{}}pointer=null;if(active&&!frame.disposed)frame.cancel();};
   frame.listen(main,'pointerdown',e=>{e.preventDefault();pointer=e.pointerId;main.setPointerCapture?.(pointer);if(frame.settings.tapToHold&&held)release();else press();});
@@ -196,29 +274,29 @@ export function mountFisher(options) {
   function renderCards(){
     // A retrieved round is still an unfinished shift. Never turn partial or
     // invalid quality into an eligible catch, even for the labelled preview.
-    if(!finished){cards.replaceChildren(make('p','g6-fish-card-note','Đã thu mẻ · chờ kết ca để xác minh cá'));lastCard='';return;}
+    if(!finished){cards.replaceChildren(make('p','g6-fish-card-note',copy.word('partial_catch')));lastCard='';return;}
     const verified=scoreLog({validation:task.validation},fisherPlugin,log,task);
-    if(receipt?.valid===false||receipt?.quality===0||verified.valid!==true){cards.replaceChildren(make('p','g6-fish-card-note','Ca chưa đạt xác minh · chưa có cá'));lastCard='';return;}
+    if(receipt?.valid===false||receipt?.quality===0||verified.valid!==true){cards.replaceChildren(make('p','g6-fish-card-note',copy.word('unverified_catch')));lastCard='';return;}
     const quality=receipt?.valid===true?receipt.quality:verified.quality;
     const rows=Array.isArray(receipt?.catches)?receipt.catches:rollCatches({task,quality});if(!Array.isArray(rows))return;
-    const key=JSON.stringify(rows);if(lastCard===key)return;lastCard=key;cards.replaceChildren();cards.append(make('p','g6-fish-card-note',receipt?.catches?'Mẻ cá đã xác nhận':'Mẻ cá ước tính · chốt sau xác minh ca'));
-    for(const c of rows){const row=RIVER_FISH.find(r=>r.id===c.speciesId);if(!row)continue;const card=make('article','g6-fish-card'),image=make('img',''),name=prose?.get?.(row.soId)?.title?.vi||row.id;image.src=new URL('../../../'+row.art.path,import.meta.url).href;image.alt=name;image.width=64;image.height=64;card.setAttribute('data-rare',String(c.rare));card.append(image,make('strong','',name),make('span','',`${c.weightG} g · ${c.rare?'Hiếm':'Thường'}`));cards.append(card);}
+    const note=receipt?.catches?'confirmed_catch':'estimated_catch',key=JSON.stringify([note,rows]);if(lastCard===key)return;lastCard=key;cards.replaceChildren();cards.append(make('p','g6-fish-card-note',copy.word(note)));
+    for(const c of rows){const row=RIVER_FISH.find(r=>r.id===c.speciesId);if(!row)continue;const card=make('article','g6-fish-card'),image=make('img',''),name=copy.supplied(prose?.get?.(row.soId)?.title,copy.line('unnamed_catch',{id:row.id}));image.src=new URL('../../../'+row.art.path,import.meta.url).href;image.alt=name;image.width=64;image.height=64;card.setAttribute('data-rare',String(c.rare));card.append(image,make('strong','',name),make('span','',copy.line('catch_weight',{weight:copy.number(c.weightG),rarity:copy.word(c.rare?'rare':'common')})));cards.append(card);}
   }
   function update(){
     if(frame.disposed)return;const n=now();if(n>task.maxDurationMs){abortHold();frame.dispose();return;}frame.update(n);const detail=progress();if(!detail.state)return;
-    const a=action(detail),s=detail.state,r=task.rounds[s.roundIndex];frame.setStep(task.mode==='night_net'?`Làn ${task.slots.findIndex(v=>v.id===task.role)+1}/${task.slots.length}`:`Mẻ ${Math.min(s.roundIndex+1,task.rounds.length)}/${task.rounds.length}`);
+    const a=action(detail),s=detail.state,r=task.rounds[s.roundIndex];frame.setStep(copy.line(task.mode==='night_net'?'lane_progress':'round_progress',{current:copy.number(task.mode==='night_net'?task.slots.findIndex(v=>v.id===task.role)+1:Math.min(s.roundIndex+1,task.rounds.length)),total:copy.number(task.mode==='night_net'?task.slots.length:task.rounds.length)}));
     const payload=payloadFor(a),origin=payload?fishingCue(task,{kind:a,payload},log):NaN;
     const actionable=Number.isFinite(origin)&&n-origin>=task.validation.minReactionMs;
     main.disabled=!['rod_cast','press','release','hook','spread','pull'].includes(a)||!actionable;read.disabled=a!=='read_water'||!actionable;retrieve.disabled=!['retrieve','retrieve_net'].includes(a)||n<(task.mode==='night_net'?task.retrieval.targetAtMs:r?.retrieve.targetAtMs);finish.disabled=a!=='complete'||n<task.durationMs;
     const castAction=['rod_cast','press','release','hook','spread'].includes(a)?a:r?.gear==='rod'?'rod_cast':'press';
-    main.textContent=task.mode==='night_net'?`Kéo làn ${task.slots.findIndex(v=>v.id===task.role)+1} · Space`:names[castAction];main.setAttribute('aria-pressed',String(held));retrieve.textContent=task.mode==='night_net'?'Thu lưới · T':'Kéo thu · T';
-    hint.textContent=a==='done'?'Đã gửi ca · chờ kết quả':a==='read_water'?'Quan sát bọt và gợn nước':a==='retrieve'&&r&&n<r.retrieve.targetAtMs?`Chờ thu mẻ · ${Math.ceil((r.retrieve.targetAtMs-n)/1000)} s`:names[a]||'Theo dõi nhịp của bạn';
-    if(a==='press'||a==='release'){const pressEvent=log.find(e=>e.kind==='press'&&e.payload.roundId===r?.id),power=pressEvent?clamp((n-pressEvent.atMs)/task.net.chargeMs,0,1):0;ringWord.textContent=`Lực ${Math.round(power*100)}%`;ring.style.setProperty('--fish-progress',String(power));}
-    else if(a==='hook'){const cast=log.find(e=>e.kind==='rod_cast'&&e.payload.roundId===r?.id),phase=rodPhase(task,r,n,cast?.atMs);ringWord.textContent=phase==='bite'?'Phao động · giật ở vạch':'Chờ phao';ring.style.setProperty('--fish-progress',String(clamp((n-r.bite.scheduledMs)/(r.bite.targetAtMs-r.bite.scheduledMs),0,1)));}
-    else if(a==='spread'){const release=log.find(e=>e.kind==='release'&&e.payload.roundId===r?.id),error=n-release.atMs-task.net.flightMs;ringWord.textContent=`Đỉnh chài ${Math.round(error)} ms`;ring.style.setProperty('--fish-progress',String(clamp(1-Math.abs(error)/task.net.spreadDecayMs,0,1)));}
-    else ringWord.textContent=a==='read_water'?'Bọt + gợn nước':a==='pull'?'Nhịp lưới đêm':a==='done'?'Xong ca':'Thu mẻ';
+    controlText(main,task.mode==='night_net'?copy.line('pull_lane',{lane:copy.number(task.slots.findIndex(v=>v.id===task.role)+1)}):copy.word(castAction));main.setAttribute('aria-pressed',String(held));controlText(retrieve,copy.word(task.mode==='night_net'?'retrieve_net':'retrieve'));
+    hint.textContent=a==='done'?copy.word('submitted'):a==='read_water'?copy.word('watch_water'):a==='retrieve'&&r&&n<r.retrieve.targetAtMs?copy.line('wait_retrieve',{seconds:copy.number(Math.ceil((r.retrieve.targetAtMs-n)/1000))}):COPY[a]?copy.word(a):copy.word('follow_rhythm');
+    if(a==='press'||a==='release'){const pressEvent=log.find(e=>e.kind==='press'&&e.payload.roundId===r?.id),power=pressEvent?clamp((n-pressEvent.atMs)/task.net.chargeMs,0,1):0;ringWord.textContent=copy.line('power',{power:copy.number(Math.round(power*100))});ring.style.setProperty('--fish-progress',String(power));}
+    else if(a==='hook'){const cast=log.find(e=>e.kind==='rod_cast'&&e.payload.roundId===r?.id),phase=rodPhase(task,r,n,cast?.atMs);ringWord.textContent=copy.word(phase==='bite'?'float_bite':'float_wait');ring.style.setProperty('--fish-progress',String(clamp((n-r.bite.scheduledMs)/(r.bite.targetAtMs-r.bite.scheduledMs),0,1)));}
+    else if(a==='spread'){const release=log.find(e=>e.kind==='release'&&e.payload.roundId===r?.id),error=n-release.atMs-task.net.flightMs;ringWord.textContent=copy.line('net_apex',{error:copy.number(Math.round(error))});ring.style.setProperty('--fish-progress',String(clamp(1-Math.abs(error)/task.net.spreadDecayMs,0,1)));}
+    else ringWord.textContent=copy.word(a==='read_water'?'water_cue':a==='pull'?'night_rhythm':a==='done'?'shift_complete':'retrieve_cue');
     for(const [i,node]of laneNodes.entries()){const beat=task.pulls.find(b=>b.lane===i&&n>=b.scheduledMs&&n<=b.deadlineMs),played=beat&&(task.slots[i].npc?n>=beat.targetAtMs:log.some(e=>e.kind==='pull'&&e.payload.beatId===beat.id));node.l.setAttribute('data-active',String(!!beat));node.l.setAttribute('data-played',String(!!played));node.marker.hidden=!beat;if(beat)node.marker.style.left=`${clamp(50*(n-beat.scheduledMs)/(beat.targetAtMs-beat.scheduledMs),0,100)}%`;}
-    status.textContent=task.mode==='night_net'?`Bạn kéo làn ${task.slots.findIndex(v=>v.id===task.role)+1} · ${task.slots.filter(v=>v.npc).length} NPC phụ nhịp`:`${task.spot.water} · ${r?.gear==='net'?'Chài':r?.gear==='rod'?'Cần câu':'Xong mẻ'}`;
+    status.textContent=task.mode==='night_net'?copy.line('night_status',{lane:copy.number(task.slots.findIndex(v=>v.id===task.role)+1),npcs:copy.number(task.slots.filter(v=>v.npc).length)}):copy.line('gear_status',{water:task.spot.water,gear:copy.word(r?.gear==='net'?'net':r?.gear==='rod'?'rod':'round_complete')});
     presentation.update(n,detail.state,log,frame.settings);
   }
   update();root.tabIndex=0;root.focus?.();
