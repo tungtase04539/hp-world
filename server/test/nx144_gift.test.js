@@ -11,11 +11,13 @@ import {createServices} from '../src/app.js';
 import {createRouter} from '../src/http/router.js';
 import {register as registerNpcs} from '../src/api/npc.js';
 import {createNpcRel} from '../src/game/npc_rel.js';
+import {createPlaytime} from '../src/game/playtime.js';
 import {ledger} from '../src/game/quest3_store.js';
 import {createV2Bus} from '../src/game/v2/bus.js';
 import {fromInterim} from '../../js/shared/v2/npc80/convert.js';
 import {GAME_DAY_S, V2_CLOCK_EPOCH_MS, gameTime, vnDay} from '../../js/shared/v2/clock.js';
 import {ledgerLimit} from '../../js/shared/v2/econ.js';
+import {msUntilVnMidnight} from '../../js/shared/safety.js';
 
 // Repository content only. No fixture depends on the mounted task attachments.
 const read = name => JSON.parse(fs.readFileSync(new URL('../../' + name, import.meta.url), 'utf8'));
@@ -82,6 +84,8 @@ async function setup(t, {dir = 'memory', content = fixtureContent()} = {}) {
  function mount() {
   app = {...createServices(), db, http: createRouter(), config: {v2: {enabled: true}}, nowMs: () => at, onStop: fn => stops.push(fn), log: {warn() {}}};
   app.provide('auth', {verifyAccess: async token => ({sub: token})});
+  app.provide('chat', {isBanned: async () => false});
+  app.provide('playtime', createPlaytime({db, now: () => at}));
   app.provide('v2bus', bus);
   registerNpcs(app, {content, authority, weather: () => rain});
  }
@@ -384,6 +388,7 @@ test('NX144 insufficient funds returns the exact ledger refusal with no debit, a
 
 test('NX144 eligible active session and durable age/playtime are rechecked after authority, outside its transaction', async t => {
  const run = await setup(t), id = await run.account(), owner = await run.account(), shopId = await run.shop(owner);
+ t.mock.method(Date, 'now', () => run.time());
  await run.presence(id, 'shop4:' + shopId);
  for (const context of [null, {...active(), canPlay: false}, {...active(), dailyLimitReached: true}, {...active(), sessionId: null}]) {
   run.context(context);
@@ -398,8 +403,12 @@ test('NX144 eligible active session and durable age/playtime are rechecked after
  await run.db.query("UPDATE accounts SET age_band='16-17' WHERE id=$1", [id]);
  run.context({...active(), age: '16-17'});
  await run.db.query('INSERT INTO playtime_daily(account_id,day,seconds) VALUES($1,$2,3600)', [id, vnDay(run.time())]);
- expectCode(await run.request(id, buying(shopId)), 'NOT_ELIGIBLE', 403);
+ const exhausted = await run.request(id, buying(shopId)), resetMs = msUntilVnMidnight(run.time());
+ assert.deepEqual(exhausted, {status: 403, body: {error: 'playtime_over',
+  retryAfterS: Math.ceil(resetMs / 1000), resetAt: new Date(run.time() + resetMs).toISOString()}});
  await run.db.query('UPDATE playtime_daily SET seconds=3599 WHERE account_id=$1', [id]);
+ // Playtime keeps today's budget in RAM; a fresh service reloads the edited durable fixture.
+ run.mount();
  assert.equal((await run.request(id, buying(shopId))).status, 200);
  assert.equal((await run.counts(id)).debits, 1);
 });

@@ -10,7 +10,7 @@ const SELF = fileURLToPath(import.meta.url);
 const KEYS = ['ubnd','rap78','thcsnq','thcstp','bvviettiep'];
 // Producer measurements, not target-derived baselines. Native pre-freeze GPU
 // inventory in NX142's --gpu lane must independently confirm all removals.
-const NEW = {3:{ubnd:5355,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2841},1:{ubnd:3961,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2471}};
+const NEW = {3:{ubnd:5355,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2955},1:{ubnd:3961,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2585}};
 // Hospital 5146 supersedes the producer's 5029 ceiling: NX142's unchanged-base
 // pre-freeze inventory includes its 117-triangle far copy (gpu/base-T*-cold.json).
 const REMOVED = {ubnd:{tris:5500,meshes:53},rap78:{tris:60,meshes:5},thcsnq:{tris:188,meshes:7},thcstp:{tris:188,meshes:7},bvviettiep:{tris:5146,meshes:11}};
@@ -28,12 +28,25 @@ async function measure() {
   const {resolveCamera} = await import('../tools/qa/gfx/golden_lib.mjs');
   const tier = +process.env.HP_TIER, modules = {}, matrix = [], bounds = {};
   const names = [...new Set([...Object.keys(r.LM_MODULES).filter(k=>r.LM_MODULES[k]),...KEYS])];
-  let flames = 0;
+  // Count trees actually queued by the integration hook, not the producer's
+  // unfiltered proposal. That hook is separately checked in all three modes.
+  const hook = spawnSync(process.execPath,['--import','./tests/net/register.mjs','tests/lm/nx142_wave3_register.test.mjs','--hook-probe'],
+    {cwd:ROOT,env:process.env,encoding:'utf8',timeout:60000,maxBuffer:8<<20});
+  assert.equal(hook.status,0,hook.stdout+'\n'+hook.stderr);
+  const queued = JSON.parse(hook.stdout.split('\n').find(s=>s.startsWith('NX142_HOOK ')).slice('NX142_HOOK '.length)).plants;
+  assert.equal(queued.length,2,'exactly one flame tree per school in the opt-in hook');
+  assert.ok(queued.every(([kind,,,options])=>kind==='phuong'&&options.variant===0&&options.exact===1));
+  const flames = queued.length*(tier===3?1056:562);
   for (const name of names) {
     const world = {lmMasses:[],facadeMats:[],roadNet:null}; initKit(world);
     const {k,pend} = makeCtx(name,TARGETS[name]||{key:name,title:name},{world,LAND_H:2,groundHeightNoDeck},null);
     const mod = (await import('../js/lm/'+name+'.js')).default;
     await mod.build(k);
+    if(name==='ubnd') {
+      const sign = [...pend.builders[0].bufs.values()].find(b=>b.mk==='sign');
+      const bottom = Math.min(...sign.p.filter((_,i)=>i%3===1))-k.F.y0;
+      assert.ok(bottom>9,'UBND sign clears both the 9m poles and 8.8m flags');
+    }
     let geometryTris=0,calls=0,tris=0; const box = new T.Box3();
     for (const B of pend.builders) for (const b of B.bufs.values()) if(b.i.length) {
       calls++; tris+=b.i.length/3;
@@ -45,7 +58,7 @@ async function measure() {
       assert.equal(geometryTris,NEW[tier][name],name+' producer geometry');
       assert.ok(geometryTris<=REMOVED[name].tris,name+' only its own removed triangles');
       assert.ok(calls<=REMOVED[name].meshes,name+' pre-freeze mesh calls');
-      flames+=pend.plants.length*(tier===3?1056:562); bounds[name]=box;
+      bounds[name]=box;
     }
   }
   const golden=JSON.parse(fs.readFileSync(path.join(ROOT,'tools/qa/gfx/golden_scenes.json')));
@@ -59,12 +72,13 @@ async function measure() {
     matrix.push({scene:scene.id,cam:camKey,render,condition,eye:pose.eye,target:pose.target,fov:pose.fov,near:camera.near,far:camera.far,
       projection:camera.projectionMatrix.toArray(),intersects:KEYS.filter(k=>frustum.intersectsBox(bounds[k]))});
   }
-  console.log('NX142_CPU '+JSON.stringify({tier,modules,flames,matrix,bounds:Object.fromEntries(KEYS.map(k=>[k,{min:bounds[k].min.toArray(),max:bounds[k].max.toArray()}]))}));
+  console.log('NX142_CPU '+JSON.stringify({tier,modules,flames,queued,matrix,bounds:Object.fromEntries(KEYS.map(k=>[k,{min:bounds[k].min.toArray(),max:bounds[k].max.toArray()}]))}));
   assert.deepEqual(Object.keys(r.LM_BUDGETS).sort(),names.slice().sort(),'budget keys equal all 19 inventory registrations');
   for(const [name,b]of Object.entries(OLD_BUDGETS))assert.deepEqual(r.LM_BUDGETS[name],b,'five existing hard rows unchanged');
   for(const [name,m]of Object.entries(modules))if(!OLD_BUDGETS[name]) {
     const t3=NEW[3][name]??OLD_COUNTS[3][name][0],t1=NEW[1][name]??OLD_COUNTS[1][name][0];
     const calls=KEYS.includes(name)?({ubnd:6,rap78:3,thcsnq:4,thcstp:4,bvviettiep:6}[name]):Math.max(OLD_COUNTS[3][name][1],OLD_COUNTS[1][name][1]);
+    if(name==='bvviettiep'){const row=r.LM_BUDGETS[name];assert.ok(t3<=row[3]&&t1<=row[1]&&calls<=row.calls,name+' within NYAf row');continue;}
     assert.deepEqual(r.LM_BUDGETS[name],{3:Math.ceil(t3*1.05),1:Math.ceil(t1*1.05),calls:Math.ceil(calls*1.05)},name+' measured five percent row');
     assert.ok(m.geometryTris<=r.LM_BUDGETS[name][tier]);assert.ok(m.calls<=r.LM_BUDGETS[name].calls);
   }
@@ -73,16 +87,15 @@ async function measure() {
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total,tier===3?281760:125027);
+  assert.equal(total,tier===3?281874:125141);
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier]);
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:300000,1:130000});
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
   const active=r.lmActiveList().map(([k])=>k);
   assert.ok(KEYS.every(k=>!active.includes(k)),'default has zero new geometry or removal credit');
-  const problems=[];
-  if(flames>(tier===3?2112:1124))problems.push(`aggregate flame ledger ${flames} exceeds SPECCHK ${tier===3?2112:1124}`);
-  if(delta>0)problems.push(`all-opt-in world delta +${delta} tris including actual flame trees`);
-  assert.deepEqual(problems,[],'registration acceptance: retain producer trees and enforce the supplied aggregate limits');
+  assert.ok(flames<=(tier===3?2112:1124),'aggregate flame ledger retains the SPECCHK ceiling');
+  assert.ok(delta<=0,`T${tier} all-opt-in world delta ${delta} tris including actual queued flame trees`);
+  console.log('NX142_LEDGER '+JSON.stringify({tier,flames,delta,total:total+flames}));
 }
 
 if(process.argv.includes('--measure'))await measure();

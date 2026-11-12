@@ -166,6 +166,22 @@ test('NX170 missing or failed required services fail closed; gate options and pu
   }
 });
 
+test('NX170 public demo rejects every age band except 16-17 and 18+', async () => {
+  const gate = await loadGate();
+  for (const age_band of ['u12', '12-13', '14-15', null, undefined, 'unknown']) {
+    const s = stub({ row: { status: 'active', age_band } });
+    s.app.config.demo = { public: true };
+    s.services.delete('playtime');
+    await rejects(gate, s.app, 403, API_ERR.AGE_BLOCKED);
+    assert.deepEqual(s.calls, [['account', accountId], ['ban', accountId]], 'demo age is checked before playtime');
+  }
+  for (const age_band of ['16-17', '18+']) {
+    const s = stub({ row: { status: 'active', age_band } });
+    s.app.config.demo = { public: true };
+    assert.deepEqual(await gate(s.app, accountId), { accountId, ageBand: age_band, status: 'active' });
+  }
+});
+
 test('NX170 exhausted minor budget rejects NPC talk before committed writes and leaves the DB unchanged', { timeout: 300000 }, async () => {
   const result = await census();
   const probe = result.probes.find(row => row.mode === 'on' && row.template === '/v1/npc/talk' && row.probe === 'u18');

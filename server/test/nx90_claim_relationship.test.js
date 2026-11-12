@@ -48,13 +48,15 @@ async function setup(t, { npcs = true } = {}) {
   const warnings = [];
   const app = { ...createServices(), db, http, nowMs: () => at, config: { v2: { enabled: true }, quest3: { enabled: true, intentRate: 1000 } }, onStop: fn => stops.push(fn), log: { warn: (...args) => warnings.push(args) } };
   app.provide('auth', { verifyAccess: async value => ({ sub: value }) });
+  app.provide('chat', { isBanned: async () => false });
+  app.provide('playtime', { blocked: async () => ({ blocked: false }) });
   app.provide('quest3Content', converted);
   app.provide('quest3Authority', { context: async () => context, resolveTarget: () => ({ x: 0, z: 0, reachable: true }) });
   app.provide('v2bus', bus);
   let npcApp;
   function mountNpcs() {
     const mounted = npcApp || !npcs ? { ...app, ...createServices(), http: createRouter() } : app;
-    if (mounted !== app) for (const name of ['auth', 'quest3Authority', 'v2bus']) mounted.provide(name, app.get(name));
+    if (mounted !== app) for (const name of ['auth', 'chat', 'playtime', 'quest3Authority', 'v2bus']) mounted.provide(name, app.get(name));
     registerNpcs(mounted, { bus }); npcApp = mounted;
     return mounted.get('npcRel');
   }
