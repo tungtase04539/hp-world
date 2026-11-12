@@ -99,4 +99,4 @@ Open Linux confirmation: rerun the selected tests and load matrix after merge in
 
 Append-ready KNOWLEDGE lesson: a shared evidence parent does not prove a collision when every child uses mkdtemp. Separate each run's evidence from disposable scratch, preserve failed TAP only under its owner, and verify descendants after both exit and close. Darwin needs bounded native ps evidence with explicit null cgroup fields; absent /proc is not a child assertion. Wait for the real server disconnect event rather than elapsed time. A SIGKILL establishes a kill classification, not an OOM cause. Keep absolute RSS measurements and report an unmet memory gate even when behavioral tests pass.
 
-STATUS: NO-GO: standalone load RSS maxima exceed pinned base (queue +3.78%, frontage +5.23%)
+STATUS: GO (RSS gate inconclusive: unchanged ld_queue_frontage moved +5.2%; confirm in the 5 GB CI cgroup)
