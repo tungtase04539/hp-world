@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell preview</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/ui3/fonts.css">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172c32}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{ "imports": { "three": "../../lib/three.module.js", "three/addons/": "../../lib/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import {buildCellGroup,checkTier,fontReady,measure} from '../../js/nq/kit.js';
+window.__nqView={ready:false,tier:null,gpu:null,measure:null,info:null,errors:[]};
+const state=window.__nqView;
+window.addEventListener('error',event=>state.errors.push(event.message));
+window.addEventListener('unhandledrejection',event=>state.errors.push(String(event.reason?.message??event.reason)));
+let built,renderer,scene;
+try{
+  const config=await fetch('/__nq_view.json').then(r=>{if(!r.ok)throw Error('view config unavailable');return r.json();});
+  const tier=checkTier(config.tier);state.tier=tier;
+  await fontReady();
+  if(config.module){
+    const mod=await import(config.module);
+    if(typeof mod.buildCell!=='function')throw TypeError('module must export buildCell');
+    built=await mod.buildCell({...config.opts,tier});
+  }else built=buildCellGroup(config.cell,{tier});
+  if(!built?.group?.isObject3D)throw TypeError('builder must return a group');
+  if(config.after){
+    const [method,...args]=config.after;
+    if(['constructor','__proto__','prototype','dispose'].includes(method)||typeof built[method]!=='function')throw TypeError('unknown after method');
+    await built[method](...args);
+  }
+  scene=new THREE.Scene();scene.background=new THREE.Color('#172c32');scene.add(built.group);
+  const cell=built.cell??config.cell??{W:12,D:10,H:3.4},light=cell.lights?.day;
+  const hemi=new THREE.HemisphereLight(...(light?.hemi??['#fff6dc','#697f80',2.2]));
+  const sun=new THREE.DirectionalLight(...(light?.sun?.slice(0,2)??['#fff0d2',2.4]));sun.position.set(3,12,8);scene.add(hemi,sun);
+  const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,120);
+  const target=new THREE.Vector3(Math.max(3,Math.min(cell.W-3,cell.W/2)),1,Math.max(3,Math.min(cell.D-3,cell.D/2)));
+  const dist=innerWidth<innerHeight?22:18,pitch=42*Math.PI/180,yaw=35*Math.PI/180;
+  camera.position.copy(target).add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist));camera.lookAt(target);camera.updateProjectionMatrix();
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+  document.body.append(renderer.domElement);
+  const gl=renderer.getContext(),extension=gl.getExtension('WEBGL_debug_renderer_info');
+  state.gpu=gl.getParameter(extension?extension.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+  await fontReady();await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+  renderer.render(scene,camera);
+  const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+  gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  let sum=0,sum2=0;const n=pixels.length/4;
+  for(let i=0;i<pixels.length;i+=4){const l=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];sum+=l;sum2+=l*l;}
+  state.measure=measure(built.group);
+  state.info={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,luma:{mean:sum/n,stddev:Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))},camera:{fov:43,distance:dist,pitch:42,yaw:35},build:built.info??null};
+  state.ready=true;
+}catch(error){state.errors.push(String(error.message??error));console.error(error.message??error);}
+window.addEventListener('pagehide',()=>{built?.dispose?.();renderer?.dispose();});
+</script>
+</html>

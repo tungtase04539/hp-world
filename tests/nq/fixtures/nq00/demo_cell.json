@@ -1,0 +1,36 @@
+{
+  "id": "nq_demo",
+  "label": {"vi": "Phòng mẫu", "en": "Demo room"},
+  "W": 12, "D": 10, "H": 3.4,
+  "palette": {"wall":"#eadfc6", "floor":"#b3c5be", "timber":"#9b623f", "ink":"#244a3f", "leaf":"#527b46", "paper":"#f7efdd"},
+  "walls": [{"id":"back", "side":"N", "from":0, "to":12}, {"id":"left", "side":"W", "from":0, "to":10}],
+  "rects": [
+    {"id":"desk_a", "prop":"desk", "key":"desk", "x":2, "z":3, "w":2, "d":1, "o":{}},
+    {"id":"desk_b", "prop":"desk", "key":"desk", "x":6, "z":5, "w":2, "d":1, "o":{"rot":90}},
+    {"id":"plant_a", "prop":"plant", "key":"plant", "x":9, "z":1, "w":1, "d":1, "o":{}},
+    {"id":"board_a", "prop":"board", "key":"board", "x":4, "z":0.25, "w":4, "d":0.25, "o":{}}
+  ],
+  "pointsOut": [
+    {"id":"exit", "act":"exit", "x":10, "z":9, "yaw":0, "o":{"to":"world"}, "label":{"vi":"Ra sân", "en":"Leave"}},
+    {"id":"link", "act":"cell_link", "x":1, "z":8, "yaw":90, "o":{"to":"nq_lop_hoc"}, "label":{"vi":"Qua phòng", "en":"Next room"}}
+  ],
+  "seats": [{"id":"seat_a", "x":3, "z":4.5, "y":0.46, "yaw":180}],
+  "lights": {
+    "day":{"hemi":["#fff6dc","#697f80",2.2],"sun":["#fff0d2",2.4]},
+    "dusk":{"hemi":["#f9d2b9","#667078",1.6],"sun":["#ffd1aa",1.4]},
+    "night":{"hemi":["#aeb9dd","#4c5960",1.1],"sun":["#c4d5ff",0.7]}
+  },
+  "parts": {
+    "desk": [
+      {"t":"box","p":[1,0.76,0.5],"s":[2,0.12,1],"m":"wood","c":"timber"},
+      {"t":"box","p":[0.15,0.35,0.15],"s":[0.12,0.7,0.12],"m":"metal","c":"ink"},
+      {"t":"box","p":[1.85,0.35,0.85],"s":[0.12,0.7,0.12],"m":"metal","c":"ink"},
+      {"t":"box","p":[1,0.84,0.5],"s":[0.6,0.04,0.4],"m":"paper","c":"paper"}
+    ],
+    "plant": [
+      {"t":"cyl","p":[0.5,0.25,0.5],"s":[0.35,0.5,0.35],"m":"stucco","c":"timber"},
+      {"t":"cyl","p":[0.5,0.9,0.5],"s":[0.4,0.9,0.4],"m":"plant","c":"leaf"}
+    ],
+    "board": [{"t":"box","p":[2,1.8,0.125],"s":[4,1.4,0.2],"m":"chalkboard","c":"ink"}]
+  }
+}
