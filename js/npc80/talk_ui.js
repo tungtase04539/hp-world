@@ -2,17 +2,38 @@ import {node,action,loadApps4Style} from '../phone/apps4-ui.js';
 import {on} from '../gamehooks.js';
 import {npcInstant} from './schedule.js';
 import {nextStreetNews} from './street_news.js';
+import {npcmEnabled} from '../npcm/flag.js';
 const LEVELS={la:'Lạ',biet_mat:'Biết mặt',quen:'Quen',than:'Thân',tri_ky:'Tri kỷ'};
 /** All author/player text is assigned to text nodes. No new audio. */
-export function createNpcTalkView({document:doc=globalThis.document,onClose=()=>{}}={}){
+export function createNpcTalkView({document:doc=globalThis.document,onClose=()=>{},search=globalThis.location?.search??'',loadPortraits=()=>import('../npcm/portraits.js')}={}){
  let root,disposed=false,previousFocus,offFrame,shown,newsHost,newsRow,newsClock,newsVi,newsEn,newsKey,binding,stale=false;
+ const portraitsEnabled=npcmEnabled(search);
+ let portrait,portraitRecord,portraitDone=false,portraitLookup,portraitLoading;
+ function clearPortrait(){if(portrait){portrait.onerror=null;portrait.remove();portrait=null;}}
+ function showPortrait(record){
+  if(portraitRecord!==record.id){clearPortrait();portraitRecord=record.id;portraitDone=false;}
+  if(!portraitDone&&!portrait){
+   const img=portrait=node(root,'img');img.dataset.npcmPortrait='';
+   for(const [key,value]of Object.entries({alt:'','aria-hidden':'true',width:'64',height:'64'}))img.setAttribute(key,value);
+   Object.assign(img.style,{width:'64px',height:'64px',borderRadius:'12px',objectFit:'cover',display:'inline-block',verticalAlign:'middle',marginRight:'10px'});
+   img.onerror=()=>{if(portrait===img){portraitDone=true;clearPortrait();}};
+  }else if(portrait)root.append(portrait);
+  if(!portraitLoading)portraitLoading=Promise.resolve().then(loadPortraits).then(module=>{portraitLookup=module.npcmPortrait;}).catch(()=>{portraitLookup=()=>null;});
+ }
  function clearNews(){newsRow?.remove();newsRow=newsClock=newsVi=newsEn=null;newsKey=null;}
  function close(){
+  clearPortrait();portraitRecord=null;portraitDone=false;
   offFrame?.();offFrame=null;clearNews();shown=newsHost=binding=null;stale=false;
   if(!root)return;root.remove();root=null;previousFocus?.focus?.();previousFocus=null;onClose();
  }
  function frame(dt,time,gameCtx){
   if(!root||!shown)return;
+  // This runs before the v2/news gates and never changes controls or focus.
+  if(portrait&&!portraitDone&&gameCtx&&portraitLookup){
+   portraitDone=true;let result=null;
+   try{result=portraitLookup(shown.record.id,gameCtx.tier);}catch{ /* Optional art may be unavailable. */ }
+   if(result)portrait.src=result.src;else clearPortrait();
+  }
   let news=null;
   try{
    if(!gameCtx){clearNews();return;}
@@ -44,6 +65,7 @@ export function createNpcTalkView({document:doc=globalThis.document,onClose=()=>
   const keep=shown?.record?.id===record.id&&Object.keys(LEVELS).indexOf(level)>=Object.keys(LEVELS).indexOf(shown.level);
   if(!keep)clearNews();shown={record,level};
   root.replaceChildren();root.dataset.npcId=record.id;root.dataset.lineId=line?.id??'';
+  if(portraitsEnabled)showPortrait(record);
   const head=node(root,'h2',record.name.vi+' ');const badge=node(head,'span',LEVELS[level]??level);Object.assign(badge.style,{display:'inline-block',marginLeft:'6px',padding:'1px 10px',borderRadius:'999px',border:'1px solid currentColor',fontSize:'.6em',fontWeight:'600',verticalAlign:'middle'});
   if(record.role){const role=node(root,'p',record.role.vi??record.role);Object.assign(role.style,{margin:'0 0 10px',opacity:'.7',fontSize:'.85em'});}
   if(usesName&&playerName)node(root,'p',playerName+(lastJob?' · '+lastJob:''));
