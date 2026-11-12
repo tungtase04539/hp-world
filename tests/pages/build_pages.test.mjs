@@ -957,20 +957,72 @@ test('NX106 scaled committed catalog consumers: 64/192 MiB, bounded batch overhe
 
 // Complement the frozen scaling witness with mixed batch sizes and catalog
 // refusal paths. This adds coverage; it does not alter its bytes or thresholds.
-test('NX106 catalog batches preserve large blobs, small shared backings and hash/size/missing refusals', () => {
-  const fixture = nx106CatalogFixture(64);
-  const { repo, dir } = fixture;
-  const git = (...args) => execFileSync('git', ['-C', repo, ...args], {
-    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000,
-    env: { ...process.env, GIT_AUTHOR_DATE: NX106_DATE, GIT_COMMITTER_DATE: NX106_DATE },
-  }).trim();
-  const write = (file, bytes) => {
-    const dst = path.join(repo, file); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, bytes);
+test('NX106 catalog batches preserve large blobs, small shared backings and hash/size/missing refusals', async t => {
+  const { spawn } = await import('node:child_process');
+  const { once } = await import('node:events');
+  const { setTimeout: delay } = await import('node:timers/promises');
+  const realTmp = os.tmpdir(), tmpRoot = fs.mkdtempSync(path.join(realTmp, 'hp-nx106-tmp-'));
+  const tmpKeys = ['TMPDIR', 'TMP', 'TEMP'], previousTmp = tmpKeys.map(key => process.env[key]);
+  const foreignPrefix = `hp-pages-catalog-foreign-${path.basename(tmpRoot)}-`;
+  // Keep a foreign catalog present continuously: create the next name before
+  // removing the previous one. It lives outside this test's private census.
+  const foreign = spawn(process.execPath, ['--input-type=module', '-e', `
+    import fs from 'node:fs'; import path from 'node:path';
+    const [root, prefix] = process.argv.slice(1);
+    const started = Date.now(); let current, rotations = 0, last = started, maxGapMs = 0;
+    const rotate = () => {
+      const now = Date.now(); maxGapMs = Math.max(maxGapMs, now - last); last = now;
+      const next = path.join(root, prefix + ++rotations); fs.mkdirSync(next);
+      const previous = current; current = next;
+      if (previous) fs.rmSync(previous, { recursive: true });
+    };
+    rotate(); const timer = setInterval(rotate, 100);
+    const proof = () => process.send({ pid: process.pid, ppid: process.ppid, cwd: process.cwd(),
+      started, elapsedMs: Date.now() - started, rotations, maxGapMs, current });
+    process.on('message', proof);
+    process.on('SIGTERM', () => {
+      clearInterval(timer); fs.rmSync(current, { recursive: true, force: true }); process.exit(0);
+    });
+    proof();
+  `, realTmp, foreignPrefix], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+  const foreignClosed = new Promise(resolve => foreign.once('close', (code, signal) => resolve({ code, signal })));
+  const foreignMessage = async () => {
+    const result = await Promise.race([once(foreign, 'message'), foreignClosed.then(() => [])]);
+    assert.ok(result.length, 'foreign catalog helper must remain alive until cleanup');
+    return result[0];
   };
-  const commit = message => { git('add', '-A'); git('commit', '-qm', message); return git('rev-parse', 'HEAD'); };
-  const scratchNames = () => fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('hp-pages-catalog-')).sort();
+  const scratchNames = () => fs.readdirSync(tmpRoot).filter(n => n.startsWith('hp-pages-catalog-')).sort();
   const beforeScratch = scratchNames();
+  const assertScratchClean = () => assert.deepEqual(scratchNames(), beforeScratch, 'catalog scratch is cleaned after refusals');
+  let foreignReady;
   try {
+    foreignReady = await foreignMessage();
+    for (const key of tmpKeys) process.env[key] = tmpRoot;
+    // os.tmpdir() must re-read TMPDIR on POSIX and TEMP/TMP on Windows.
+    assert.equal(os.tmpdir(), tmpRoot, 'os.tmpdir() must use the switched environment on every call');
+    assert.deepEqual(beforeScratch, []);
+    const leak = path.join(tmpRoot, 'hp-pages-catalog-leak');
+    fs.mkdirSync(leak);
+    try {
+      assert.throws(assertScratchClean, error => {
+        assert.equal(error.code, 'ERR_ASSERTION');
+        assert.deepEqual(error.actual, ['hp-pages-catalog-leak']);
+        assert.deepEqual(error.expected, beforeScratch);
+        return true;
+      });
+    } finally { fs.rmSync(leak, { recursive: true, force: true }); }
+    assertScratchClean();
+    t.diagnostic('NX106 negative witness: the refusal census detects hp-pages-catalog-leak');
+    const fixture = nx106CatalogFixture(64);
+    const { repo, dir } = fixture;
+    const git = (...args) => execFileSync('git', ['-C', repo, ...args], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000,
+      env: { ...process.env, GIT_AUTHOR_DATE: NX106_DATE, GIT_COMMITTER_DATE: NX106_DATE },
+    }).trim();
+    const write = (file, bytes) => {
+      const dst = path.join(repo, file); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, bytes);
+    };
+    const commit = message => { git('add', '-A'); git('commit', '-qm', message); return git('rev-parse', 'HEAD'); };
     git('restore', '--worktree', '.');
     const horizon = JSON.parse(fs.readFileSync(path.join(repo, 'content/horizon/manifest.json')));
     const audio = JSON.parse(fs.readFileSync(path.join(repo, 'content/audio/manifest.json')));
@@ -1010,7 +1062,7 @@ test('NX106 catalog batches preserve large blobs, small shared backings and hash
       const bad = planBuild({ repo, commit: 'HEAD' }); assert.match(bad.errors.join('\n'), pattern);
       assert.throws(() => buildPages({ repo, commit: 'HEAD', out }), pattern);
       assert.ok(fs.readFileSync(out + '.build.json').equals(originalMarker));
-      assert.deepEqual(scratchNames(), beforeScratch, 'catalog scratch is cleaned after refusals');
+      assertScratchClean();
       return bad;
     };
     const clone = x => JSON.parse(JSON.stringify(x));
@@ -1024,6 +1076,30 @@ test('NX106 catalog batches preserve large blobs, small shared backings and hash
     refuse('content/horizon/manifest.json', wrongSize, /HLOD asset missing\/mismatched/);
     const missing = clone(horizon); missing.files[0].path = 'assets/horizon/999_999.bin.gz';
     refuse('content/horizon/manifest.json', missing, /HLOD asset missing\/mismatched/);
-    assert.deepEqual(scratchNames(), beforeScratch);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    assertScratchClean();
+  } finally {
+    for (const [i, key] of tmpKeys.entries()) {
+      if (previousTmp[i] === undefined) delete process.env[key]; else process.env[key] = previousTmp[i];
+    }
+    try {
+      if (foreignReady) await delay(Math.max(0, 30020 - (Date.now() - foreignReady.started)));
+      // Ask for a fresh ownership proof immediately before signalling our child.
+      const freshProof = foreignMessage(); foreign.send('proof');
+      const owned = await freshProof;
+      assert.equal(owned.pid, foreign.pid); assert.equal(owned.ppid, process.pid); assert.equal(owned.cwd, ROOT);
+      foreign.kill('SIGTERM');
+      const foreignEnd = await foreignClosed;
+      assert.ok(foreignEnd.code === 0 || (process.platform === 'win32' && foreignEnd.signal === 'SIGTERM'), 'foreign helper is reaped');
+      assert.ok(owned.elapsedMs >= 30000, 'foreign catalogs rotate for at least 30 seconds');
+      assert.ok(owned.maxGapMs <= 500, 'foreign catalogs rotate at least every 500 ms');
+      t.diagnostic('NX106_FOREIGN ' + JSON.stringify(owned));
+    } finally {
+      for (const name of fs.readdirSync(realTmp).filter(name => name.startsWith(foreignPrefix)))
+        fs.rmSync(path.join(realTmp, name), { recursive: true, force: true });
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+      assert.deepEqual(tmpKeys.map(key => process.env[key]), previousTmp, 'temporary environment is restored exactly');
+      assert.equal(os.tmpdir(), realTmp, 'os.tmpdir() re-reads the restored environment');
+      assert.equal(fs.existsSync(tmpRoot), false, 'private temporary root is removed');
+    }
+  }
 });

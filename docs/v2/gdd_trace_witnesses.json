@@ -1,0 +1,266 @@
+{
+  "format": 1,
+  "witnesses": [
+    {
+      "check": "ctx.banned",
+      "producer": {
+        "file": "server/src/game/jobs4/port.js",
+        "pattern": "const eligible = row\\?\\.status === 'active'"
+      },
+      "test": {
+        "file": "server/test/jobs4_service_tour.test.js",
+        "pattern": "if\\(mode==='status'\\)await db\\.query\\(\"UPDATE accounts SET status='banned'[\\s\\S]{0,900}assert\\.equal\\(r\\.money,0\\);assert\\.equal\\(r\\.jobXp,0\\);assert\\.ok\\(r\\.flags\\.includes\\('not_eligible'\\)\\)"
+      },
+      "reason": "Account status rejects banned recipients before settlement"
+    },
+    {
+      "check": "ctx.legacyJobAccepted",
+      "producer": {
+        "file": "server/src/game/jobs4/port.js",
+        "pattern": "await q\\.one\\(\"SELECT 1 FROM job_contracts WHERE account_id=\\$1 AND status='accepted'"
+      },
+      "test": {
+        "file": "server/test/jobs4_port_service.test.js",
+        "pattern": "if\\(source==='jobs3'\\) await db\\.query\\(\"INSERT INTO job_contracts[\\s\\S]{0,700}await denied\\(f\\.create\\(\\),403\\);"
+      },
+      "reason": "Online legacy reservations exclude concurrent shifts; solo has no legacy contract writer"
+    },
+    {
+      "check": "relUnlocks.meetings",
+      "producer": {
+        "file": "js/npc80/contacts.js",
+        "pattern": "export const meetingFor=Object\\.freeze\\(contact=>contact\\?\\.unlocks\\?\\.meetings===true\\);"
+      },
+      "test": {
+        "file": "tests/v2/nx175_meet.test.mjs",
+        "pattern": "assert\\.equal\\(meetingFor\\(\\{unlocks:\\{meetings:true\\}\\}\\),true\\);"
+      },
+      "reason": "Forwarded contact flags reach the meeting planner"
+    },
+    {
+      "check": "relUnlocks.title",
+      "producer": {
+        "file": "js/shared/v2/npc80/tri_ky.js",
+        "pattern": "export const triKyEligible = Object\\.freeze\\(points => relLevel\\(points\\) === 'tri_ky'\\);"
+      },
+      "test": {
+        "file": "tests/v2/nx202_tri_ky.test.mjs",
+        "pattern": "assert\\.deepEqual\\(triKyAwards\\(rows\\), \\[TITLE,"
+      },
+      "reason": "Relationship eligibility produces durable personal titles"
+    },
+    {
+      "check": "unlocks.systems.bench_tea",
+      "producer": {
+        "file": "js/shared/v2/needs.js",
+        "pattern": "export const evaluateNeeds = ruleFunction\\("
+      },
+      "test": {
+        "file": "tests/v2/nx216_needs_weather.test.mjs",
+        "pattern": "assert\\.equal\\(dry\\.energy, table\\.energyPerMinute\\.bench\\);"
+      },
+      "reason": "Bench recovery and tea rules exist independently of chapter notices"
+    },
+    {
+      "check": "unlocks.systems.group_jobs",
+      "producer": {
+        "file": "server/src/game/jobs4/groups.js",
+        "pattern": "export function createGroups\\("
+      },
+      "test": {
+        "file": "server/test/jobs4_groups.test.js",
+        "pattern": "assert\\.equal\\(started\\.roles\\.filter\\(r=>!r\\.npc\\)\\.length,count\\);"
+      },
+      "reason": "Cooperative shifts allocate real players and remaining NPC roles"
+    },
+    {
+      "check": "unlocks.systems.job_board",
+      "producer": {
+        "file": "js/jobs4/board.js",
+        "pattern": "export function renderBoard\\("
+      },
+      "test": {
+        "file": "tests/v2/nx230_jobs_browse.test.mjs",
+        "pattern": "assert\\.equal\\(f\\.calls\\.length,1,'no offers, accept or group request for any filter click'\\);"
+      },
+      "reason": "The job board presents available shifts across job groups"
+    },
+    {
+      "check": "unlocks.systems.job_shift",
+      "producer": {
+        "file": "server/src/game/jobs4/task.js",
+        "pattern": "export async function acceptTask\\("
+      },
+      "test": {
+        "file": "server/test/jobs4_core.test.js",
+        "pattern": "assert\\.equal\\(row\\.status,'done'\\);"
+      },
+      "reason": "Accepted shifts settle verified work and retain completion state"
+    },
+    {
+      "check": "unlocks.systems.night_shift",
+      "producer": {
+        "file": "js/shared/v2/jobs/rank.js",
+        "pattern": "if \\(inHours\\(gameHour, 22, 6\\)\\) modifiers\\.push\\(tables\\.economy\\.nightBonus\\);"
+      },
+      "test": {
+        "file": "tests/v2/i1a_weather.test.mjs",
+        "pattern": "assert\\.deepEqual\\(modifiers,\\[row\\.peakBonus,tables\\.economy\\.nightBonus,"
+      },
+      "reason": "Night shift modifiers participate in bounded wage composition"
+    },
+    {
+      "check": "unlocks.systems.own_vehicle_in_job",
+      "producer": {
+        "file": "server/src/game/jobs4/transport.js",
+        "pattern": "return \\{id: row\\.vehicle_id, kind: row\\.kind, owned: true\\};"
+      },
+      "test": {
+        "file": "server/test/jobs4_transport_engine.test.js",
+        "pattern": "assert\\.equal\\(o\\.task\\.rental,false\\);"
+      },
+      "reason": "Skilled transport requires persisted fleet ownership"
+    },
+    {
+      "check": "unlocks.systems.passive_income",
+      "producer": {
+        "file": "js/shared/v2/shop_sim.js",
+        "pattern": "export const tillStep = ruleFunction\\("
+      },
+      "test": {
+        "file": "tests/v2/g8_sim.test.mjs",
+        "pattern": "assert\\.equal\\(r\\.amount,cap\\);"
+      },
+      "reason": "Business tills accrue passive income within shared limits"
+    },
+    {
+      "check": "unlocks.systems.personal_stories",
+      "producer": {
+        "file": "js/npc80/contacts.js",
+        "pattern": "export const storiesFor=Object\\.freeze\\("
+      },
+      "test": {
+        "file": "tests/v2/g12_talk.test.mjs",
+        "pattern": "assert\\.deepEqual\\(storiesFor\\(records\\[4\\],'than'\\),"
+      },
+      "reason": "Close contacts expose authored personal story files"
+    },
+    {
+      "check": "unlocks.systems.port_high_ranks",
+      "producer": {
+        "file": "js/shared/v2/jobs/port/stevedore.js",
+        "pattern": "export const stevedorePlugin ="
+      },
+      "test": {
+        "file": "tests/v2/g3b_rules.test.mjs",
+        "pattern": "const task = stevedorePlugin\\.makeTask\\(seed, rank, \\{ \\.\\.\\.context, role, weather: \\{ rain: 1 \\}, gameHour: 21 \\}\\);"
+      },
+      "reason": "Port tasks support upper ranks with distinct handling requirements"
+    },
+    {
+      "check": "unlocks.systems.rank_chu",
+      "producer": {
+        "file": "js/shared/v2/econ.js",
+        "pattern": "export const rankOf = ruleFunction\\("
+      },
+      "test": {
+        "file": "tests/v2/econ_targets.test.mjs",
+        "pattern": "assert\\.equal\\(e\\.rankOf\\(10,\\{hasVenue:true\\}\\),'chu'\\);"
+      },
+      "reason": "Owner rank requires both sufficient level and a venue"
+    },
+    {
+      "check": "unlocks.systems.rent_vehicle",
+      "producer": {
+        "file": "server/src/game/jobs4/transport.js",
+        "pattern": "await ledger\\(q, input\\.account, \\('job4rent:' \\+ input\\.taskId\\)\\.toLowerCase\\(\\), 'job4_rental', -price, 'taxi', 'expense'\\);"
+      },
+      "test": {
+        "file": "server/test/jobs4_transport_engine.test.js",
+        "pattern": "assert\\.equal\\(\\(await rents\\(f\\.account\\)\\)\\.length,1\\);"
+      },
+      "reason": "Apprentice taxi acceptance charges one replay-safe rental fee"
+    },
+    {
+      "check": "unlocks.systems.second_job",
+      "producer": {
+        "file": "server/src/game/jobs4/offers.js",
+        "pattern": "for \\(const job of engine\\.tables\\.jobs\\.rows\\) \\{"
+      },
+      "test": {
+        "file": "tests/v2/nx230_jobs_browse.test.mjs",
+        "pattern": "assert\\.deepEqual\\(f\\.calls\\.filter\\(row=>row\\.kind==='accept'\\)\\.map\\(row=>row\\.body\\.taskId\\),\\['port','new_food'\\]\\);"
+      },
+      "reason": "Independent job offers let players explore another occupation"
+    },
+    {
+      "check": "unlocks.systems.talent_trial",
+      "producer": {
+        "file": "js/talent/ui/solo_snapshot.js",
+        "pattern": "export const soloTrialEligible="
+      },
+      "test": {
+        "file": "tests/v2/nx24_solo_talent_snapshot.test.mjs",
+        "pattern": "assert\\.ok\\(saved\\.milestones\\.includes\\('talent\\.trial\\.chosen:craft'\\)\\);"
+      },
+      "reason": "The verified trial persists its selected talent branch"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "relUnlocks.personalItemOrDish",
+      "owner": "UNOWNED",
+      "note": "GDD §9.3 content exists; propose an idempotent runtime keepsake grant package"
+    },
+    {
+      "id": "relUnlocks.shopHelper",
+      "owner": "NX208",
+      "note": "GDD §9.3 helper delivery remains NO-GO; requeue after the source-pin fix"
+    },
+    {
+      "id": "reputation",
+      "owner": "NX200",
+      "note": "GDD §13 chapter reputation facts remain unknown"
+    },
+    {
+      "id": "street_event_candle_decor",
+      "owner": "SEVc",
+      "note": "GDD §10.2 candleDecor has no runtime effect reader"
+    },
+    {
+      "id": "street_event_shelter",
+      "owner": "SEVb",
+      "note": "GDD §10.2 shelter has no event-specific runtime effect reader"
+    },
+    {
+      "id": "street_event_shop_demand",
+      "owner": "SEVd",
+      "note": "GDD §10.2 shopDemand has no runtime effect reader"
+    },
+    {
+      "id": "street_event_taxi_delay",
+      "owner": "SEVa",
+      "note": "GDD §10.2 taxiDelay has no runtime effect reader"
+    },
+    {
+      "id": "tri_ky_personal_item_or_dish",
+      "owner": "UNOWNED",
+      "note": "GDD §9.3 content exists; propose an idempotent runtime keepsake grant package"
+    },
+    {
+      "id": "tri_ky_shop_helper",
+      "owner": "NX208",
+      "note": "GDD §9.3 helper delivery remains NO-GO; requeue after the source-pin fix"
+    },
+    {
+      "id": "unlocks.systems.goal_chu_goc_pho",
+      "owner": "NX199",
+      "note": "GDD §2.3 and §14 corner-owner goal has no runtime evaluator"
+    },
+    {
+      "id": "unlocks.systems.shop_helper",
+      "owner": "NX208",
+      "note": "GDD §9.3 helper delivery remains NO-GO; requeue after the source-pin fix"
+    }
+  ]
+}

@@ -15,9 +15,9 @@ const intentHash=(kind,i)=>createHash('sha256').update(JSON.stringify([kind,i.np
  * must read durable trusted attribution, returning {kind:buy|favour|event,npcId}.
  * No HTTP handler exposes trustedCompletion. No current bus kind proves it.
  */
-export const createNpcRel=Object.freeze(({db,records,anchors,paths,now=Date.now,authority,weather=()=>false,bus,completions}={})=>{
+export const createNpcRel=Object.freeze(({db,records,anchors,paths,shelter,now=Date.now,authority,weather=()=>false,bus,completions}={})=>{
  const byId=new Map(records.map(r=>[r.id,r]));let stopped=false;
- const npcState=(npcId,at=now(),raining=weather(at)===true)=>npcStateAt(byId.get(npcId),anchors,paths,{...gameTime(at),hourFloat:gameHourFloat(at)},{raining});
+ const npcState=(npcId,at=now(),raining=weather(at)===true)=>npcStateAt(byId.get(npcId),anchors,paths,{...gameTime(at),hourFloat:gameHourFloat(at)},{raining,shelter});
  const load=async(q,id)=>{
   const rows=(await q.query('SELECT npc_id,points,flags FROM v2_npc_rel WHERE account_id=$1 ORDER BY npc_id',[id])).rows,state={npcs:{},completions:{}};
   for(const row of rows){const h=row.flags.g12??{};state.npcs[row.npc_id]={points:row.points,talkDays:h.talkDays??{},purchaseDays:h.purchaseDays??{},giftDays:h.giftDays??{}};Object.assign(state.completions,h.completions??{});}
@@ -53,9 +53,9 @@ export const createNpcRel=Object.freeze(({db,records,anchors,paths,now=Date.now,
      const states=[npcState(intent.npcId,at),npcState(intent.npcId,at-2000)];
      // The active wet state's shelter target is an extra latency candidate only
      // while its corresponding policy is active; dry clients cannot target it.
-     for(const ms of [at,at-2000])if(weather(ms)===true){
+     for(const ms of [at,at-2000]){
       const s=npcState(intent.npcId,ms),b=byId.get(intent.npcId).schedule[s.blockIndex];
-      if(s.talkable&&!s.moving&&['shelter','indoors'].includes(b?.rain)){
+      if(s.wet&&s.talkable&&!s.moving&&['shelter','indoors'].includes(b?.rain)){
        const p=anchors.points[anchors.npcs[intent.npcId].blocks[s.blockIndex].wet];
        if(p)states.push({...s,x:p.x,z:p.z});
       }

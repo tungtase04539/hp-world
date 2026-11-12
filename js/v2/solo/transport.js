@@ -3,6 +3,7 @@ import {createSoloFleet} from './fleet.js';
 import {createTransportPlugins} from '../../shared/v2/jobs/transport/index.js';
 import {freezeData} from '../../shared/v2/econ.js';
 import {jobWeather} from '../../shared/v2/jobs/weather_ctx.js';
+import {taxiCongestionAt} from '../../shared/v2/jobs/transport/congestion.js';
 
 const fail = code => { throw Object.assign(new Error(code), {status: 409}); };
 /** Pure, synchronous solo policies for ONE host engine (I1f composes these into its single createSoloJobs4).
@@ -46,7 +47,11 @@ export function createSoloTransportPolicies({wallet, tables, fleetTables, transp
     q.set(key, {paidAt: input.acceptedAt, taskId: input.taskId});
   }
   const policies = Object.freeze(Object.fromEntries(plugins.map(p => [p.id, Object.freeze({
-    offerContext: (q, input) => ({weather: weather(input), vehicle: vehicle(q, input)}), accept,
+    offerContext: (q, input) => {
+      const context = {weather: weather(input), vehicle: vehicle(q, input)};
+      const congestion = p.id === 'taxi' ? taxiCongestionAt(tables, input.ctx?.position, Math.floor(input.at)) : null;
+      return congestion === null ? context : {...context, congestion};
+    }, accept,
   })])));
   return policies;
 }

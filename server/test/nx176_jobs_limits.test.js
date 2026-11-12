@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { queryObjects } from 'node:v8';
 import { setTimeout as delay } from 'node:timers/promises';
 import { bootTestServer } from './helpers/client.mjs';
 import { FEATURES } from '../src/main.js';
@@ -119,10 +120,13 @@ function observe(app, context, traces) {
     return out;
   };
   Object.assign(app.db, wrap({ ...app.db }));
-  app.http.use(req => {
-    const trace = traces.get(req.headers['x-nx176']);
-    if (trace) context.enterWith(trace);
-  });
+  // Scope handler continuations without leaking the clock/trace into the
+  // transport callback or replacing the production response observer.
+  for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+    const register = app.http[method];
+    app.http[method] = (template, handler, options) => register(template, (req, res) =>
+      context.run(traces.get(req.headers['x-nx176']), () => handler(req, res)), options);
+  }
 }
 function barrier(size) {
   let left = size, release;
@@ -186,11 +190,13 @@ for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, {
   const tmpRoot = process.env.OUT ? path.join(process.env.OUT, 'tmp-') : fileURLToPath(new URL('tmp-nx176-', root));
   const dir = await fs.mkdtemp(tmpRoot), previous = process.env.V2_ENABLED, vapid = process.env.HP_PLATFORM_VAPID_FILE;
   const context = new AsyncLocalStorage(), traces = new Map();
-  const realNow = Date.now.bind(Date);
+  const originalNow = Date.now, realNow = originalNow.bind(Date);
   // A burst must not gain tokens while HTTP/PGlite work or full snapshots run.
   // Only traced requests opt into Date.now(); engine app.nowMs(), real Date
   // construction, timers and the legacy ride session window keep real time.
-  t.mock.method(Date, 'now', () => context.getStore()?.bucketClock?.now ?? realNow());
+  // A node:test mock records every call and Error stack, retaining PGlite
+  // buffers across both modes. This clock needs no call history.
+  Date.now = () => context.getStore()?.bucketClock?.now ?? realNow();
   let server, requestSerial = 0;
   try {
     process.env.V2_ENABLED = mode === 'on' ? 'true' : 'false';
@@ -422,9 +428,43 @@ for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, {
       assert.equal(started.state.status, 'running');
       assert.equal((await app.db.one('SELECT count(*)::int n FROM wallet_ledger WHERE account_id=$1', [fixture.id])).n, 0);
     });
+    if (mode === 'on') await t.test('bucket clock releases unrelated Date.now call receivers', async () => {
+      // Date.now ignores its receiver. A completed call must not retain it via
+      // call-history stacks; queryObjects collects after the calling turn.
+      class ClockReceiver {}
+      Date.now.call(new ClockReceiver());
+      await delay(0);
+      assert.equal(queryObjects(ClockReceiver), 0, 'clock calls retain no unrelated receiver after their turn');
+    });
+    if (mode === 'on') await t.test('request clock and SQL trace leave router observers in real time', async () => {
+      const probe = { http: createRouter(), db: { query: async () => null } };
+      const trace = { bucketClock: { now: 0 }, writes: [], events: [] };
+      let observedStore, observedNow;
+      observe(probe, context, traces);
+      probe.http.get('/nx176-clock-scope', async () => {
+        assert.equal(Date.now(), 0, 'the handler uses its traced bucket clock');
+        await probe.db.query('UPDATE scope_probe SET value=1');
+        await delay(0);
+        assert.equal(Date.now(), 0, 'handler continuations keep the same bucket clock');
+        return {};
+      });
+      probe.http.observe(() => { observedStore = context.getStore(); observedNow = Date.now(); });
+      traces.set('scope-probe', trace);
+      try {
+        await probe.http.handle({ method: 'GET', path: '/nx176-clock-scope', headers: { 'x-nx176': 'scope-probe' } },
+          { sent: false, send() { this.sent = true; } });
+        assert.deepEqual(trace.writes, ['query'], 'SQL observation covers the complete handler');
+        assert.equal(observedStore, undefined, 'the router observer inherits no request store');
+        assert.equal(typeof observedNow, 'number', 'the response observer still runs');
+        assert.notEqual(observedNow, 0, 'background observation uses real time');
+        assert.equal(context.getStore(), undefined, 'the request store does not escape to its caller');
+      } finally { traces.delete('scope-probe'); context.enterWith(undefined); }
+    });
   } finally {
     try { await server?.app.stop(); }
     finally {
+      Date.now = originalNow;
+      context.disable();
       if (previous === undefined) delete process.env.V2_ENABLED; else process.env.V2_ENABLED = previous;
       if (vapid === undefined) delete process.env.HP_PLATFORM_VAPID_FILE; else process.env.HP_PLATFORM_VAPID_FILE = vapid;
       await fs.rm(dir, { recursive: true, force: true });

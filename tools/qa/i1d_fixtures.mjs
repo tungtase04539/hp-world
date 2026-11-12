@@ -55,7 +55,7 @@ export async function createI1dFixture({prepared,storage=memoryStorage(),albumSt
   game.v2StoryData={tables:prepared.story.tables};
   const firstNpc=prepared.npc.records[0],npcKey='npc80:solo';
   solo.store.set(npcKey,{state:{npcs:{[firstNpc.id]:{points:60,talkDays:{},purchaseDays:{},giftDays:{}}},completions:{}},receipts:{},completionReceipts:{}});
-  const npcContent=new Map([['content/v2/npc_index.json',prepared.npc.index],['content/v2/npc80/anchors.json',prepared.npc.anchors],['content/v2/npc80/paths.json',prepared.npc.paths],...prepared.npc.index.rows.map((row,i)=>[row.interimFile,prepared.npc.profiles[i]])]);
+  const npcContent=new Map([['content/v2/npc_index.json',prepared.npc.index],['content/v2/npc80/anchors.json',prepared.npc.anchors],['content/v2/npc80/paths.json',prepared.npc.paths],['content/v2/events.json',prepared.tables.events],['content/v2/world_v2.json',prepared.tables.world_v2],...prepared.npc.index.rows.map((row,i)=>[row.interimFile,prepared.npc.profiles[i]])]);
   // Run G12's actual relationship controller without world rendering: an empty
   // render pool and a camera beyond every authored NPC's draw distance.
   game.camera={position:{x:1e6,z:1e6}};

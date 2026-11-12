@@ -239,7 +239,12 @@ test('NQ05 shingle tool: import-safe normalization, HTML entities, all windows a
 
 test('NQ05 sources: every milestone and figure source url is listed in SOURCES.md', () => {
   const doc = readFileSync(new URL('../../docs/nq/SOURCES.md', import.meta.url), 'utf8');
+  const listedURLs = new Set([...doc.matchAll(/^\| [HM]\d+ \| ([^|]+) \|/gm)].map(match => match[1].trim()));
+  const isListed = url => listedURLs.has(url) || listedURLs.has(decodeURI(url));
+  for (const milestone of history.milestones) {
+    assert.ok(milestone.sources?.some(source => isListed(source.url)), `${milestone.id}: needs at least one source listed in SOURCES.md`);
+  }
   const urls = [...history.milestones, ...(plaques.figures || [])].flatMap(item => (item.sources || []).map(s => s.url));
   assert.ok(urls.length > 0);
-  for (const url of urls) assert.ok(doc.includes(url) || doc.includes(decodeURI(url)), 'missing in SOURCES.md: ' + url);
+  for (const url of urls) assert.ok(isListed(url), 'missing in SOURCES.md: ' + url);
 });
