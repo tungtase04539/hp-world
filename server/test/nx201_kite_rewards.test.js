@@ -28,7 +28,7 @@ function trace(name='steady'){
 }
 async function fixture({missing=false,wind=.1,rewards}={}){
   let at=0,provider,broken=false;
-  const calls=[],events=[],bus=createV2Bus();
+  const calls=[],afterCommits=[],events=[],bus=createV2Bus();
   for(const kind of ['v2.so.confirmed','v2.kite.feat'])bus.on(kind,payload=>events.push({kind,payload}));
   const id=(await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id;
   await db.query('INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,$2,1)',[id,'life2_kite_song']);
@@ -40,12 +40,12 @@ async function fixture({missing=false,wind=.1,rewards}={}){
     calls.push({accountId,entryId,proof:structuredClone(proof)});
     const result=await real.confirm(accountId,entryId,proof,q);
     if(broken&&entryId===reward)throw Error('forced_reward_failure');
-    return result;
+    return {...result,afterCommit(){afterCommits.push(entryId);result.afterCommit();}};
   }};
   provider=missing?null:service;
   const options={db,policy,catalog,now:()=>at,bus,position:who=>who===id?pos:null,
     environment:()=>({hour:10,weather}),so:()=>provider,...(rewards===undefined?{}:{rewards})};
-  return {id,options,api:createKiteFeats(options),real,service,calls,events,
+  return {id,options,api:createKiteFeats(options),real,service,calls,afterCommits,events,
     setProvider:p=>provider=p,setBroken:v=>broken=v,setTime:v=>at=v,advance:ms=>at+=ms};
 }
 async function flight(f,input=trace(),api=f.api){
@@ -65,12 +65,20 @@ test('NX201 verified dt02 grants its model once; receipt replay, later earning a
   const call=f.calls.find(c=>c.entryId===reward);assert.equal(call.accountId,f.id);assert.deepEqual(call.proof,{kind:'model'});
   const first=await entry(f,reward),count=rewardCalls(f).length,facts=f.events.filter(e=>e.kind==='v2.kite.feat');
   assert.equal(f.calls.filter(c=>c.entryId===reward).length,1);
+  const rewardEvents=()=>f.events.filter(e=>e.kind==='v2.so.confirmed'&&e.payload.entryId===reward);
+  assert.equal(f.afterCommits.filter(id=>id===reward).length,1,'reward afterCommit runs exactly once');
+  assert.deepEqual(rewardEvents().map(e=>e.payload),[{accountId:f.id,entryId:reward}],'reward emits its own Sổ notification');
+  const eventCount=f.events.length,callbackCount=f.afterCommits.length;
   assert.deepEqual(await f.api.end(f.id,done.body),done.result);
+  assert.equal(f.afterCommits.length-callbackCount,0,'receipt replay runs no afterCommit callbacks');
+  assert.equal(f.events.length-eventCount,0,'receipt replay emits no notifications or facts');
   assert.equal(f.events.filter(e=>e.kind==='v2.kite.feat').length,facts.length);
   for(const fact of facts)assert.deepEqual(Object.keys(fact.payload).sort(),['accountId','entryId','flightId']);
   f.setTime(0);const later=await flight(f);assert.ok(later.result.data.ids.includes(feat));
   const restarted=createKiteFeats(f.options);await restarted.state(f.id);await restarted.state(f.id);
   assert.equal(rewardCalls(f).length,count);assert.deepEqual(await entry(f,reward),first);
+  assert.equal(f.afterCommits.filter(id=>id===reward).length,1,'later earning and restart never repeat the reward callback');
+  assert.equal(rewardEvents().length,1,'later earning and restart never repeat the reward notification');
   assert.equal(f.events.filter(e=>e.kind==='v2.kite.feat').length,facts.length);
   assert.deepEqual(await items(f),beforeItems);
   assert.equal(catalog.byId[reward].countsTowardProgress,false);

@@ -209,3 +209,107 @@ acceptance tests must count model confirmations separately from feat facts.
 Final self-review: `self_review.md`. A3 remains a required FAIL; GO is forbidden.
 
 STATUS: NO-GO: protected KF1 event-count assertion conflicts with the required model afterCommit notification
+
+## NX201F
+
+Fix-round base: `64152723e4484616d59939242f0068007d25b30e`.
+Branch: `mac/NX201F`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NX201F`.
+
+The protected KF1b count assertion now counts feat confirmations separately from
+reward-model confirmations. It checks the exact confirmed feat IDs and the exact
+fact count. Existing callback-before-fact ordering, six concurrent ends, restart,
+immutable verdict/hash, timestamps and replay assertions stay intact. Both
+production reward producers and the reward's own Sổ notification stay unchanged.
+
+The real NX201 Sổ fixture records each invoked `afterCommit`. Verified `dt02`
+must invoke its reward callback exactly once and emit exactly one matching model
+notification. Receipt replay must invoke zero callbacks and emit zero events;
+later earnings and restart must keep the reward counts at one.
+
+The new `server/test/nx201_kf1b_callbacks.test.js` integration regression runs only
+the real KF1b concurrency/restart case in an independent bounded Node runner.
+It requires both a successful exit and exactly one executed, passing test.
+Before the KF1 count fix, with HEAD at the pinned base and both producers plus
+the KF1 file byte-identical to that base, it fails on the intended `7 !== 6`
+assertion. Evidence: `base-red-regression.tap`, `base-red-proof.json`. An initial
+harness attempt inherited Node's worker context and executed no nested tests;
+the execution-count assertion caught this. `harness-initial.tap` is retained;
+the final runner uses an explicit environment allowlist without that context.
+
+Required focused commands, each with an outer process timeout:
+
+```sh
+# cwd: server
+node --test --test-concurrency=1 --test-timeout=900000 test/kf1b_authority.test.js test/nx201_*.test.js
+# cwd: repository root
+node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-timeout=900000 tests/v2/nx201_*.test.mjs tests/v2/kf1b_solo.test.mjs
+```
+
+Server: **35/35**, including KF1b **10/10**, existing NX201 **24/24**, new integration
+regression **1/1**. Solo: **34/34**, including unchanged KF1b solo **9/9** and NX201
+solo **25/25**. Both commands exit 0, with zero skips or cancellations. Logs:
+`focused-server.tap`, `focused-solo.tap`.
+
+The original-spec path `/Users/macstudio/hp-world-work/phaseD/jobs/NX201.md` is
+absent on this host. This fix uses the supplied NX201F instructions and the
+checked-in NX201 implementation/report; original TASK 1–5 stay unchanged.
+
+Required selector command (outer timeout 1800 seconds; scratch under the evidence directory):
+
+```sh
+node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 64152723e4484616d59939242f0068007d25b30e --run --no-cache
+```
+
+Selection: **37/1446 files, full=false**. All **75/75** selected server checks
+pass, including the new integration regression and changed NX201 assertions.
+The selector exits 1 with the following literal summary:
+
+```text
+TEST_SELECT pass=590 fail=3 files=37 ms=912291 skip=1
+```
+
+All three failures are **base/env**. The same failing cases were rerun on the
+candidate and on an actually clean pinned-base tree. Names, error codes/messages,
+assertion expected/actual values and nested causes match exactly; timing and
+stacks are excluded from comparison. The candidate was restored byte-for-byte.
+
+| Selected file | base/env cases | Identical cause |
+| --- | ---: | --- |
+| `tests/v2/i1e_activation.test.mjs` | 1 | Detached-grandchild cleanup scans missing `/proc` on macOS (`ENOENT`). |
+| `tests/pages/build_pages.test.mjs` | 2 | Existing release-plan source-context refusals; the related command guard sees the same refusals. |
+
+The selector's single skip is the optional R0 attachment check (`R0_OV` absent).
+Required focused and new/changed tests have zero skips or cancellations. Evidence:
+`selector-plan.json`, `selector-run.log`, `base-clean-proof.json`,
+`base-comparison.json`, `failure-classification.json`, and the per-run TAP/JSONL
+files. `compare_base.py` exits 0. Only verified owned process-fixture children
+were stopped after their failure had already been recorded; cleanup records are
+in `fixture-cleanup.json` and `base-comparison.json`. Assertions were preserved.
+
+Exactly four files differ from this fix round's pinned base:
+
+- `server/test/kf1b_authority.test.js`
+- `server/test/nx201_kite_rewards.test.js`
+- `server/test/nx201_kf1b_callbacks.test.js`
+- `docs/NX201_REPORT.md`
+
+The exact-replacement audit proves that the KF1 file changes only the authorized
+count assertion; the report preserves its complete previous content as a prefix.
+Both producers, the reward mapping, `kite_policy`, `so.js`, and KF1 solo remain
+byte-identical. KF1 solo SHA-256:
+`9257b06f27ca6a61de37718523cb021753681ef8b9b6fc951795e786cde52ed7`.
+No UI or life2 file changed. Original NX201 TASK 1–5 stay intact.
+
+`brandHits` and `scanBrandText` find zero hits in the changed files; whitespace
+and WRITE_SET checks pass. Reproduce the final audit with:
+
+```sh
+node /Users/macstudio/hp-world-work/jobs-out/NX201F/audit_nx201f.mjs
+```
+
+Audit: `scope-brand-audit.json`. Self-review: `self_review.md`. This round fixes
+the previously protected count conflict and retains the reward notification.
+No push, deployment, release, dependency install, GPU tool or child agent was used.
+The local commit uses a Vietnamese message and the required co-author trailer.
+
+STATUS: GO
