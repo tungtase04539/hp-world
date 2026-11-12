@@ -38,9 +38,9 @@
     }
   ],
   "badge": {
-    "name": { "vi": "Kỷ niệm chương \"Về thăm trường · 20/11\"", "en": "School Visit · 20/11 Commemorative Medal" },
+    "name": { "vi": "Kỷ niệm chương \"Về\u00a0thăm\u00a0trường · 20/11\"", "en": "School Visit · 20/11" },
     "school": { "vi": "THPT Ngô Quyền", "en": "Ngo Quyen High School" },
-    "line": { "vi": "Ngày trở về · {year}", "en": "A day to return · {year}" }
+    "line": { "vi": "Ngày trở về ·\u00a0{year}", "en": "Return day ·\u00a0{year}" }
   },
   "ui": {
     "progress": { "vi": "Về thăm trường: {count}/{total} bước", "en": "School visit: {count}/{total} steps" },

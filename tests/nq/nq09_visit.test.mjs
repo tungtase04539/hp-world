@@ -1,12 +1,12 @@
+await import('../net/register.mjs');
+
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { scanBrandText } from '../../tools/ci_brand_grep.mjs';
-import { scanJsLiterals } from '../../tools/check_i18n_js.mjs';
-import { classifySourceText } from '../../tools/source_text_context.mjs';
-
-await import('../net/register.mjs');
+const { scanBrandText } = await import('../../tools/ci_brand_grep.mjs');
+const { scanJsLiterals } = await import('../../tools/check_i18n_js.mjs');
+const { classifySourceText } = await import('../../tools/source_text_context.mjs');
 
 const ids = ['gate', 'flag', 'exhibits', 'seat_write', 'show', 'flower', 'photo'];
 const trackerURL = new URL('../../js/nq/visit/tracker.js', import.meta.url);
@@ -359,10 +359,10 @@ function recordingContext() {
   return { ctx, log };
 }
 const hash = log => createHash('sha256').update(JSON.stringify(log)).digest('hex');
-const pinnedBadgeHash = '991bd98c87a3c8251f315e64af65b391f0434b0731a34f5ea4027665e4d6fd95';
+const pinnedBadgeHash = '3864bb044e4fc9d51f74307f53800e56da7af8b7bd2cac3c2c00a4b29873bffd';
 function render(year, language = 'vi', supplied = content()) {
   const recording = recordingContext();
-  drawBadge(recording.ctx, { size: 256, L: pair => pair[language], content: supplied, year });
+  drawBadge(recording.ctx, { size: 256, lang: language, content: supplied, year });
   return recording;
 }
 
@@ -390,7 +390,7 @@ test('NQ09 badge: localization normalizes NFC, wraps long text and replaces year
   assert.ok(labels.some(row => row[2] === 'THPT Ngô Quyền'));
   assert.ok(labels.length > 4);
   assert.ok(labels.every(row => row[2] === row[2].normalize('NFC') && !row[2].includes('{year}')));
-  const english = render(2026, 'en').log.filter(row => row[1] === 'fillText').map(row => row[2]).join(' ');
+  const english = render(2026, 'en').log.filter(row => row[1] === 'fillText').map(row => row[2]).join('');
   assert.ok(english.includes('Ngo Quyen High School'));
   assert.ok(english.includes('2026'));
 });
@@ -399,7 +399,7 @@ test('NQ09 badge: canvas factory uses the injected document and requested dimens
   const { ctx, log } = recordingContext();
   const canvas = { getContext(kind) { assert.equal(kind, '2d'); return ctx; } };
   const document = { createElement(tag) { assert.equal(tag, 'canvas'); return canvas; } };
-  assert.equal(badgeCanvas({ document, size: 384, L: pair => pair.vi, content: content(), year: 2026 }), canvas);
+  assert.equal(badgeCanvas({ document, size: 384, lang: 'vi', year: 2026 }), canvas);
   assert.equal(canvas.width, 384);
   assert.equal(canvas.height, 384);
   assert.ok(log.some(row => row[1] === 'fillText'));
@@ -411,7 +411,7 @@ test('NQ09 content: ordered steps, bilingual leaves, matching placeholders and c
   assert.deepEqual(value.steps.map(step => step.id), ids);
   assert.equal(value.title, 'title_nq2011_ve_tham_truong');
   for (const step of value.steps) for (const field of ['label', 'hint']) assert.ok(step[field]);
-  assert.equal(value.badge.name.vi, 'Kỷ niệm chương "Về thăm trường · 20/11"');
+  assert.equal(value.badge.name.vi, 'Kỷ niệm chương "Về\u00a0thăm\u00a0trường · 20/11"');
   assert.deepEqual(value.badge.school, { vi: 'THPT Ngô Quyền', en: 'Ngo Quyen High School' });
   for (const field of ['progress', 'done', 'earned']) assert.ok(value.ui[field]);
   let pairs = 0;

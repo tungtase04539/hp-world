@@ -1,43 +1,34 @@
+import VISIT from '../../../content/nq/visit.json' with { type: 'json' };
+import { contentTable, contentText, uiFormat, uiWrap, drawUiText } from '../../shared/ui_text.js';
+
+const T = contentTable(VISIT, 'content/nq/visit.json');
 const validSize = size => Number.isSafeInteger(size) && size > 0;
 const font = pixels => `600 ${pixels}px "Be Vietnam Pro", sans-serif`;
 
-function wrapped(ctx, text, width) {
-  const lines = [];
-  let line = '';
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (ctx.measureText(candidate).width <= width) { line = candidate; continue; }
-    if (line) { lines.push(line); line = ''; }
-    for (const character of word) {
-      if (line && ctx.measureText(line + character).width > width) { lines.push(line); line = ''; }
-      line += character;
-    }
+function fitPixels(ctx, text, { width, pixels, maxLines }) {
+  for (let height = pixels; height >= 13; height--) {
+    ctx.font = font(height);
+    if (uiWrap(text, width, plain => ctx.measureText(plain).width).length <= maxLines || height === 13) return height;
   }
-  if (line) lines.push(line);
-  return lines;
+  return 13;
 }
 
 function label(ctx, text, { y, width, pixels, maxLines }) {
-  const normalized = String(text).normalize('NFC');
-  let lines;
-  let height = pixels;
-  do {
-    ctx.font = font(height);
-    lines = wrapped(ctx, normalized, width);
-    if (lines.length <= maxLines || height <= 6) break;
-    height--;
-  } while (true);
+  const height = fitPixels(ctx, text, { width, pixels, maxLines });
+  ctx.font = font(height);
+  const lines = uiWrap(text, width, plain => ctx.measureText(plain).width);
   const spacing = height * 1.3;
-  for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], 128, y + (i - (lines.length - 1) / 2) * spacing, width);
+  for (let i = 0; i < lines.length; i++) drawUiText(ctx, lines[i], 128, y + (i - (lines.length - 1) / 2) * spacing, width);
 }
 
-// All visible text comes from the caller's localized content; no clock is read.
-export function drawBadge(ctx, { size = 256, L, content, year }) {
-  if (!validSize(size) || !ctx || typeof L !== 'function' || !content?.badge) throw new TypeError('invalid_badge_options');
-  const badge = content.badge;
-  const name = L(badge.name);
-  const school = L(badge.school);
-  const line = String(L(badge.line)).replaceAll('{year}', String(year));
+// The shipped table owns visible copy; callers supply language and a safe year.
+export function drawBadge(ctx, { size = 256, lang = 'vi', year, L } = {}) {
+  if (!validSize(size) || !ctx || !Number.isSafeInteger(year)
+    || (L !== undefined && typeof L !== 'function')) throw new TypeError('invalid_badge_options');
+  const language = L === undefined ? lang : L({ vi: 'vi', en: 'en' });
+  const name = contentText(T, 'badge.name', language);
+  const school = contentText(T, 'badge.school', language);
+  const line = uiFormat(contentText(T, 'badge.line', language), { year });
   ctx.save();
   ctx.scale(size / 256, size / 256);
   ctx.clearRect(0, 0, 256, 256);
@@ -52,21 +43,21 @@ export function drawBadge(ctx, { size = 256, L, content, year }) {
   ctx.lineTo(183, 242); ctx.lineTo(156, 150); ctx.closePath(); ctx.fill();
 
   ctx.fillStyle = '#d7ac50';
-  ctx.beginPath(); ctx.arc(128, 100, 87, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(128, 100, 96, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#fff2cb';
-  ctx.beginPath(); ctx.arc(128, 100, 78, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#886222'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(128, 100, 82, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(128, 100, 90, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#886222'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(128, 100, 93, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = '#c89a3b'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(128, 100, 73, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(128, 100, 87, 0, Math.PI * 2); ctx.stroke();
 
   ctx.fillStyle = '#59421f';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  label(ctx, name, { y: 66, width: 119, pixels: 11, maxLines: 3 });
-  label(ctx, school, { y: 105, width: 136, pixels: 14, maxLines: 2 });
+  label(ctx, name, { y: 56, width: 144, pixels: 13, maxLines: 3 });
+  label(ctx, school, { y: 110, width: 154, pixels: 16, maxLines: 2 });
   ctx.strokeStyle = '#c89a3b';
-  ctx.beginPath(); ctx.moveTo(93, 125); ctx.lineTo(163, 125); ctx.stroke();
-  label(ctx, line, { y: 146, width: 108, pixels: 11, maxLines: 2 });
+  ctx.beginPath(); ctx.moveTo(93, 136); ctx.lineTo(163, 136); ctx.stroke();
+  label(ctx, line, { y: 151, width: 144, pixels: 13, maxLines: 1 });
   ctx.restore();
 }
 
