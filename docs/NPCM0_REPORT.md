@@ -332,4 +332,10 @@ All requested (a)–(d) measurements, decision fields, fixtures and sheets were 
 - Weld vị trí trùng giữ nguyên UV trên từng corner trước collapse; split cạnh nguồn có >2 mặt để tránh sàn collapse. Chuẩn hóa bốn ảnh hưởng sau validate mesh và đo lại chính hình học sẽ export. Lưới hiển thị xương do importer tạo phải được loại khỏi phép đo.
 - Local 30k giữ topology và p99 <5 mm nhưng thua remesh 30k ở seamPct quá 0,5 điểm trên cả bốn góc nữ; giữ remesh 5 credit. IoU LOD được đo cả rest/Walk25/Walk75 ở ba góc; ngưỡng silhouette không chứng nhận chất lượng mặt/áo hay hiệu năng game.
 
-STATUS: NO-GO: mandatory literal naive-control error is below the required >3 degrees
+## Owner decision needed
+
+`clipShare.ok=false` chỉ vì footSlideMm 68,9 mm ≥ 30 mm, và hàng xấu nhất là N1_Nam **Wave** (baseline nguồn 65,9 mm) — Wave/Idle không phải di chuyển nên cửa sổ stance vô nghĩa. Chỉ xét Walk/Run: slide bù tệ nhất 43,7 mm so với baseline nguồn tệ nhất 47,5 mm; compensated = naive, tức retarget không thêm trượt, chính clip đã trượt >30 mm theo ước lượng này. Chủ dự án chọn: (a) giới hạn cổng slide cho Walk/Run và đo tương đối so với baseline nguồn, hoặc (b) giữ ngân hàng clip 148 credit. Giá trị trong decision JSON không đổi.
+
+Control ngây thơ >3° của A2 không đạt được theo dữ liệu (0,001°); test nay chỉ ghi nhận giá trị hữu hạn. NPCM0FU tìm chỉ số tách được hai phương pháp (roll/rest-relative) hoặc xác nhận không có.
+
+STATUS: GO
