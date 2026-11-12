@@ -64,6 +64,10 @@ function clipStreet(P,m,on){
 }
 const LM_STYLE={hospital:{storeyH:3.6,bayW:3.4},hospital_old:{storeyH:4.2,bayW:3.6}};
 const ROOF={tile:0xa5533e,maroon:0x7a3a30,tin:0x6f7d86,conc:0xa9a59b};
+function roofConcrete(id,lift=0){
+  const c=new THREE.Color(ROOF.conc),hsl={};c.getHSL(hsl);
+  return c.setHSL(hsl.h,hsl.s,hsl.l*(.94+.12*hash(id,29)+lift));
+}
 const materials=new Map();
 function canvas(w,h){const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(w,h):document.createElement('canvas');c.width=w;c.height=h;return c;}
 function texture(w,h,draw,repeat=true){const c=canvas(w,h);draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
@@ -131,7 +135,7 @@ export function build(k){
     const count=n=>{if(B.bk==='core')trisBlocks+=n;else trisExtra+=n;};
     const G={quad:(a,b,c,d,uv)=>{count(2);return B.quad(local(a),local(b),local(c),local(d),uv);},tri:(a,b,c)=>{count(1);return B.poly([local(a),local(b),local(c)]);}};
     const lmWalls=(G,R,y0,y1,style)=>{trisBlocks+=walls(B,R,y0,y1,style,local,k);};
-    const lmFlatRoof=(G,R,y,kind)=>{B.band('core').mat('flat').color(ROOF[kind]);trisBlocks+=THREE.ShapeUtils.triangulateShape(R.map(([x,z])=>new THREE.Vector2(x,z)),[]).length;B.flatPoly(R.map(([x,z])=>[x-ox,z-oz]),y);};
+    const lmFlatRoof=(G,R,y,id,kind)=>{B.band('core').mat('flat').color(id?roofConcrete(id):ROOF[kind]);trisBlocks+=THREE.ShapeUtils.triangulateShape(R.map(([x,z])=>new THREE.Vector2(x,z)),[]).length;B.flatPoly(R.map(([x,z])=>[x-ox,z-oz]),y);};
     const lmHipRoof=(G,o,u0,u1,v0,v1,y,opt)=>hip(G,B,o,u0,u1,v0,v1,y,opt);
     const lmOffStreet=(R,m,onFn)=>clipStreet(R,m,onFn||road.clipOnRoad);
     const localPt=(x,z,u,v,th)=>[x+u*Math.cos(th)+v*Math.sin(th),z-u*Math.sin(th)+v*Math.cos(th)];
@@ -171,7 +175,7 @@ export function build(k){
       1390922488: { f: 3 }, 1390922489: { f: 3 }, 1390922490: { f: 3 }, 1390922492: { f: 2 }, 1390922493: { f: 2 }, 1390922494: { f: 2 },
       1390922495: { f: 2 }, 1390922498: { f: 3 }, 1390922499: { f: 3 }, 1390922500: { f: 3 },
     };
-    const parts = [];
+    const parts = [],flatParts=[];
     for (const part of LM_PARTS.bvviettiep) {
       const sp = SPEC[part.id] || { f: 2 }, st = sp.st || 'hospital', H = sp.f * LM_STYLE[st].storeyH;
       // footprint OSM lấn lòng/vỉa hè game (phố Nhà Thương, ngõ nội bộ) → lùi cạnh; lùi hỏng (lật/teo) → giữ nguyên
@@ -186,9 +190,57 @@ export function build(k){
       if (rects && rects.length) {
         lmWalls(G, ring, y0, y0 + H, st);
         for (const q of rects) { const o = lmOBB(q); lmHipRoof(G, o, -o.hu, o.hu, -o.hv, o.hv, y0 + H, { kind: sp.roof, pitch: sp.pitch ?? 0.42, over: 0.7 }); }
-      } else { lmWalls(G, ring, y0, y0 + H + 0.8, st); lmFlatRoof(G, ring, y0 + H, 'conc'); }
+      } else {
+        lmWalls(G, ring, y0, y0 + H + 0.8, st); lmFlatRoof(G, ring, y0 + H, sp.roof?null:part.id, 'conc');
+        if(!sp.roof&&aAbs(ring)>=400)flatParts.push({id:part.id,ring,y:y0+H,area:aAbs(ring)});
+      }
       k.solid(ring, H, {local:false});
       parts.push(ring);
+    }
+    // Dispatch measurements: 2841/2471 triangles against NYAf's 2984/2595.
+    // Spend only that tier's spare triangles; every face stays in core|flat.
+    let roofHeadroom=k.hi?143:124;
+    flatParts.sort((a,b)=>b.area-a.area||a.id-b.id);
+    const roofTop=(q,y)=>{
+      const p=q.map(([x,z])=>[x,y,z]);
+      if((q[1][1]-q[0][1])*(q[2][0]-q[0][0])-(q[1][0]-q[0][0])*(q[2][1]-q[0][1])<0)p.reverse();
+      G.quad(...p);
+    };
+    const largest=flatParts[0];
+    if(largest){
+      const {id,ring,y}=largest,o=lmOBB(ring);
+      // A stable offset from the OBB centre, with bounded alternatives for a
+      // concave footprint. Half-metre edge probes at 1.8 m clearance also keep
+      // the intervening edge at least 1.5 m inside the actual clipped ring.
+      for(let attempt=0;attempt<48;attempt++){
+        const u=(hash(id,101+attempt*2)-.5)*o.hu*.9,v=(hash(id,102+attempt*2)-.5)*o.hv*.9;
+        const q=[[-2.8,-2.2],[2.8,-2.2],[2.8,2.2],[-2.8,2.2]].map(([du,dv])=>lmAt(o,u+du,v+dv));
+        const fits=q.every((a,i)=>{
+          const b=q[(i+1)%q.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.5);
+          for(let j=0;j<=n;j++)if(ringD(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,ring)>-1.8)return false;
+          return true;
+        });
+        if(!fits)continue;
+        const top=y+2.4+.8*hash(id,7);
+        B.band('core').mat('flat').color(roofConcrete(id,.07));
+        for(let i=0;i<q.length;i++){
+          const a=q[i],b=q[(i+1)%q.length],[nx,nz]=lmOutN(q,a,b),f=(b[0]-a[0])*nz-(b[1]-a[1])*nx>0,p=f?a:b,r=f?b:a;
+          G.quad([p[0],y,p[1]],[r[0],y,r[1]],[r[0],top,r[1]],[p[0],top,p[1]]);
+        }
+        roofTop(q,top);roofHeadroom-=10;break;
+      }
+    }
+    for(const {id,ring,y} of flatParts){
+      const cost=ring.length*4;if(cost>roofHeadroom)continue;
+      const inner=lmShrink(ring,.25);
+      B.band('core').mat('flat').color(roofConcrete(id,.10));
+      for(let i=0;i<ring.length;i++){
+        const j=(i+1)%ring.length,a=ring[i],b=ring[j],[nx,nz]=lmOutN(ring,a,b),
+          f=(b[0]-a[0])*nz-(b[1]-a[1])*nx>0,p=f?inner[j]:inner[i],q=f?inner[i]:inner[j];
+        G.quad([p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+.8,q[1]],[p[0],y+.8,p[1]]);
+        roofTop([a,b,inner[j],inner[i]],y+.8);
+      }
+      roofHeadroom-=cost;
     }
     const nearPart = (x, z, r) => parts.some((R) => ringD(x, z, R) < r);
     const trisB=trisBlocks;
