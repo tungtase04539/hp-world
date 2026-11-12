@@ -41,7 +41,6 @@ NX198FU adds an evidence regression outside the repository at `E/nx198_evidence.
 
 NX198FU A4 revalidation changes only `docs/NX198_REPORT.md` within WRITE_SET. `timeout 30 python3 /Users/macstudio/hp-world-work/jobs-out/NX198FU/final_checks.py` verifies unchanged hashes for both reviewed production files, the original seven-test file and KNOWLEDGE.md; the preserved lesson; whitespace/scope checks; the final bounded selection; and byte-identical report copies (`E/final-checks.json`). `E/self_review.md` maps TASK/A1-A4 to commands and evidence. GO applies to this completed evidence follow-up: its own checks are green, and all selected failures are proved base/env.
 
-
 | Scenario | Shared/server expected | Solo observed |
 | --- | --- | --- |
 | Three one-customer counter shifts at k3 | total 6; k3 6 | total 6; k3 6 |
