@@ -155,7 +155,7 @@ export function buildCell({tier=1,now=()=>performance.now(),emit=()=>{},canvas=(
     const label=new THREE.Mesh(tracker.own(new THREE.PlaneGeometry(6.4,2)),tracker.own(new THREE.MeshBasicMaterial({map:tex.sign,toneMapped:false})));
     label.name='nq_hall_backdrop';label.position.set(.16,3.3,6);label.rotation.y=Math.PI/2;group.add(label);
     const house=new THREE.HemisphereLight('#fff2d8','#727b85',1.8);house.name='nq_house_light';
-    const stageLight=new THREE.SpotLight('#ffe6bb',0,20,Math.PI/3,.65,1);
+    const stageLight=new THREE.SpotLight('#ffe6bb',0,12,Math.PI/4.5,.8,1.4);
     stageLight.name='nq_stage_light';stageLight.position.set(5.6,5.2,6);stageLight.target.position.set(1.8,1.2,6);
     stageLight.castShadow=false;group.add(house,stageLight,stageLight.target);
     const lamp=group.children.find(node=>node.userData.nqMaterialClass==='emissive');
@@ -169,7 +169,7 @@ export function buildCell({tier=1,now=()=>performance.now(),emit=()=>{},canvas=(
     function renderState(at) {
       sample(at);
       for(const curtainGroup of curtains)curtainGroup.scale.z=1-.82*curtain;
-      house.intensity=1.8*LIGHTS[showState].house;stageLight.intensity=16*LIGHTS[showState].stage;
+      house.intensity=1.8*LIGHTS[showState].house;stageLight.intensity=34*LIGHTS[showState].stage;
       if(lamp)lamp.material.color.setScalar(Math.max(.035,LIGHTS[showState].stage));
       showTime=showState==='show'?Math.max(0,Math.min(60,(at-stateAt)/1000)):0;
       show.update(showState,showTime);group.updateMatrixWorld(true);

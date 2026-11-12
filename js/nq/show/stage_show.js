@@ -27,12 +27,13 @@ export function poseAt(i,tSec) {
   const mix=smooth(clamp((t-TIMES[key])/(TIMES[key+1]-TIMES[key]),0,1));
   const a=FORMATIONS[key][i],b=FORMATIONS[key+1][i];
   const dancing=smooth(clamp((t-4)/4,0,1))*smooth(clamp((52-t)/4,0,1));
-  const beat=Math.sin((t-8)*Math.PI/2+i*.45),bow=smooth(clamp((t-52)/2,0,1))*smooth(clamp((56-t)/2,0,1));
+  const beat=Math.sin((t-8)*Math.PI*1.6+i*.45),bow=smooth(clamp((t-52)/2,0,1))*smooth(clamp((56-t)/2,0,1));
   return {
-    x:a[0]+(b[0]-a[0])*mix,y:.8,z:a[1]+(b[1]-a[1])*mix,yaw:Math.PI/2,
+    x:a[0]+(b[0]-a[0])*mix,y:.8+.045*dancing*Math.abs(beat),z:a[1]+(b[1]-a[1])*mix,yaw:Math.PI/2+(i%2?.14:-.14)*dancing*(1+.4*beat),
     armL:dancing*(.85+.45*beat),armR:-dancing*(.85-.45*beat),
-    foreL:-.2*dancing,foreR:-.2*dancing,
-    legL:.12*dancing*beat,legR:-.12*dancing*beat,
+    armLx:-.5*dancing*Math.cos(beat*1.4),armRx:-.5*dancing*Math.cos(beat*1.4+1.6),
+    foreL:-.2-.7*dancing*(.5+.5*beat),foreR:-.2-.7*dancing*(.5-.5*beat),
+    legL:.28*dancing*beat,legR:-.28*dancing*beat,
     torso:.38*bow,head:.04*dancing*beat
   };
 }
@@ -62,6 +63,7 @@ export function buildStageShow({tier=1,blobs=tier>=2}={}) {
         const rig=dancers[i],pose=poseAt(i,tSec);
         rig.group.position.set(pose.x,pose.y,pose.z);rig.group.rotation.y=pose.yaw;
         rig.armL.rotation.z=pose.armL;rig.armR.rotation.z=pose.armR;
+        rig.armL.rotation.x=pose.armLx;rig.armR.rotation.x=pose.armRx;
         rig.foreL.rotation.x=pose.foreL;rig.foreR.rotation.x=pose.foreR;
         rig.legL.rotation.x=pose.legL;rig.legR.rotation.x=pose.legR;
         rig.torso.rotation.x=pose.torso;rig.head.rotation.z=pose.head;
