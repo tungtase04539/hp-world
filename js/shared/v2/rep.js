@@ -1,5 +1,6 @@
 import { freezeData, ruleError, ruleFunction } from './econ.js';
 import { vnDay } from './clock.js';
+import { abnormalFlags } from './receipt_flags.js';
 
 export const BOARDS = freezeData([
   {id:'job_skill',scope:'job',metrics:['mean_quality_last_20_valid','valid_shift_count'],excludeAbnormal:true,owner:'G17'},
@@ -23,7 +24,7 @@ const id=s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(s);
 const week=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
 export const jobBoardScore = ruleFunction(shifts => {
   if(!Array.isArray(shifts))return ruleError('invalid_shifts');
-  const valid=shifts.filter(s=>s?.valid===true&&s.abnormal!==true&&(!s.flags||Array.isArray(s.flags)&&!s.flags.length)&&quality(s.quality)),sample=valid.slice(-20);
+  const valid=shifts.filter(s=>s?.valid===true&&s.abnormal!==true&&(!s.flags||Array.isArray(s.flags)&&!abnormalFlags(s.flags).length)&&quality(s.quality)),sample=valid.slice(-20);
   return freezeData({meanQuality:sample.length?sample.reduce((n,s)=>n+s.quality,0)/sample.length:0,shiftCount:valid.length,sampleCount:sample.length});
 });
 /** One shop's visits, oldest first; repeated receipt IDs never count twice. */
