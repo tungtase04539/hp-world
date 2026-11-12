@@ -3,6 +3,7 @@ import {loadSoCatalog} from '../game/so.js';
 import {loadOriginStory, loadOriginTables} from '../game/origin.js';
 import {readFile} from 'node:fs/promises';
 import {httpError} from '../http/router.js';
+import {gateActor} from '../http/actor_gate.js';
 import {isUuid} from '../chat/util.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
 
@@ -15,9 +16,12 @@ export async function register(app, ctx = {}) {
   const now = () => Math.floor(app.nowMs()), policy = catalog.pages.layout.rules.api;
   const limiter = createKeyedLimiter({rate: policy.ratePerSecond, burst: policy.rateBurst, max: 20000});
   const eligibility = async accountId => {
-    if (!app.has('quest3Authority')) return true;
-    const value = await app.get('quest3Authority').context(accountId);
-    return value?.canPlay === true && !value.dailyLimitReached;
+    await gateActor(app, accountId);
+    try {
+      if (!app.has('quest3Authority') || typeof app.get('quest3Authority')?.context !== 'function') throw httpError(503, 'service_unavailable');
+      const value = await app.get('quest3Authority').context(accountId);
+      return value?.canPlay === true && !value.dailyLimitReached;
+    } catch { throw httpError(503, 'service_unavailable'); }
   };
   const service = createRareItems({db: app.db, catalog, sides: story.sides, tables, bus: ctx.bus, now, eligibility,
     getSo: () => app.has('so') ? app.get('so') : null, warn: (...args) => app.log?.warn?.(...args)});
@@ -28,8 +32,8 @@ export async function register(app, ctx = {}) {
       const claims = token && await app.get('auth').verifyAccess(token).catch(() => null);
       if (!isUuid(claims?.sub)) throw httpError(401, 'unauthorized');
       if (!limiter.take(claims.sub, now())) throw httpError(429, 'rate_limited');
-      return service.reconcile(claims.sub).catch(error => { throw httpError(error.status || 503, error.code || 'unavailable'); });
-    } catch (error) { throw httpError(error.status || 503, error.status ? error.code || error.message : 'unavailable'); }
+      return await service.reconcile(claims.sub);
+    } catch (error) { throw httpError(error.status || 503, error.status ? error.code || error.message : 'service_unavailable', error.status ? error.extra : undefined); }
   });
   service.start();
   app.onStop(() => service.stop());
