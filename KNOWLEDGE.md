@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX30 — smoke worker bệnh viện không phụ thuộc render cả thành phố
+
+- Test NX126 mặc định trước đây đưa cả thế giới T3 1440×900 và điều kiện GPU native vào CI hp-box/SwiftShader; timeout 60 s xảy ra dù worker bệnh viện đã trả plan/build, không có lỗi hay vòng hỏi đường. Probe nhỏ trên base nhận `__hp` ở mẫu 64,5 s; không dùng thời gian CPU này để kết luận perf. NYAeF mục 3 cho phép worker thật qua `createLandmarkWorker`, còn mục 4 là nghiệm thu GPU riêng.
+- `tests/lm/nx126_bvviettiep.test.mjs --boot-smoke` nay chạy đăng ký tạm LM_MODULES + TARGETS, `buildProcLandmarks` thật (tự gọi `createLandmarkWorker`), metadata, hydrate, suppress và publish trong scene fixture. Một Chromium, T3/T1 tuần tự, giới hạn 60 s giữ nguyên; bắt fallback, lỗi worker/trang, query/retry và mất hình học. Nhánh `--gpu --cdp …` vẫn chạy thế giới thật, đòi `__hp`, native renderer và các ảnh/cổng A3. Không suy smoke CPU là chứng nhận GPU.
+- Pin nguồn chỉ cần hash bất biến `206c413b…03209cb` của span hospital hiện tại, không cần đối tượng Git `4a6cec43…` trong checkout một snapshot. Giữ nguyên hash/anchor; không thay pin theo HEAD. Ba negative control ngoài repo chứng minh đổi byte, worker throw và road query đều bị bắt. Chi tiết trước/sau và chứng minh thay test: `docs/CIFIX30_REPORT.md`, `/work/evidence/CIFIX30/`.
+
 ## 2026-11-12 CIFIX26 — hợp đồng tài nguyên ở runner OPS3 mặc định
 
 - `jobs-out/OPS3/noibo_ci.next.test.mjs` nạp `noibo_ci.next.mjs` cùng thư mục khi không đặt `OPS3_CI_MODULE`. NXUaF F3 đã sửa kỳ vọng theo A2.3 (còn TIMEOUT/OOM thì không `CI_OK`), nhưng lượt kiểm dùng candidate ngoài repo không chứng minh runner mặc định cũng tương thích. Luôn kiểm lại bằng đúng lệnh CI, không đặt override.
@@ -2362,6 +2368,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX30:** sửa harness NX126 theo lựa chọn worker thật của NYAeF, giữ 60 s, pin nguồn và ngưỡng hình học; default không đòi GPU native/historical Git. Đăng ký tạm + installer/publisher thật kiểm T3/T1, không fallback/query; `--gpu` giữ nghiệm thu world/A3. Test gốc 3 đạt/2 hỏng → 5 đạt/0 hỏng, không skip. Xem `docs/CIFIX30_REPORT.md`.
 
 - **2026-11-11 CIFIX29:** NX122/NX123 ghim span legacy trước GBFXc nên đỏ sau khi painter được thêm RNG riêng. Đúng hai đối số seed UBND (`0x55424e44`/`0x55424e53`) và một seed Rạp Tháng Tám (`0x52415038`) giải thích toàn bộ hash cũ→mới; geometry/collision/budget không đổi. Test thường ghim hash tích hợp đã review, còn `--probe-base` NX122 giữ SOURCE/BASE lịch sử riêng; không đổi pin đo gốc theo pin runtime. Giữ hash toàn span, không lọc đối số RNG hay chấp nhận nhiều bản nguồn. Bằng chứng từng pin, đối chứng âm và 30/30 test liên quan: `docs/CIFIX29_REPORT.md`, `/work/evidence/CIFIX29/`.
 
