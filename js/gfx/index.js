@@ -43,7 +43,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
   const controller=createDynres({range:row.dynresRange??[1,1],fixed,pinned:typeof flags.qa.dynres==='number'?flags.qa.dynres:null});
   const unregister=[];
   let xb4=null,compileGate=null,lateWarm=null;
-  const pool=createRTPool({maxRenderMP:row.maxRenderMP,onMaterials:(material,key)=>unregister.push(registerWarm({id:`x0d.${id}.dynres.${key}`,material,targets:['post'],profiles:key==='copy'?undefined:['T3','T2']}))});
+  const pool=createRTPool({maxRenderMP:row.maxRenderMP,onMaterials:(material,key)=>registerWarm({id:`x0d.${id}.dynres.${key}`,material,targets:['post'],profiles:key==='copy'?undefined:['T3','T2']})});
   const identity=createLutDriver({identity:true,taps:1});
   const authored=grade?createLutDriver({data:LUT_DATA,taps:row.lutTaps,pickKeys:flags.has('sky')?keyBlend:undefined}):null;
   let activeLut=flags.qa.lutIdentity||!authored?identity:authored,final=null;

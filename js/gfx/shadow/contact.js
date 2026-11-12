@@ -70,9 +70,9 @@ export function collectContactCasters({scene,propsLists={},world}={}) {
   return {audit,sources,records};
 }
 
-/** One hp-kit-shadow mesh; selection scans at most 32 candidates after >5 m of
- * camera movement. Selected dynamic transforms follow every frame without
- * rebuilding the list. update() uses only retained arrays and scalar scratch. */
+/** One hp-kit-shadow mesh; selection scans at most 32 candidates per call after
+ * >5 m of camera movement or one second since the last completed sweep.
+ * Selected transforms follow every frame; update() uses retained storage. */
 export function createContactShadows({profile,casters={records:[],audit:[],sources:[]},maxInstances}={}) {
   const layout=cascadeLayout(profile),id=layout.profile;
   // PROVISIONAL (XB10/XH1): owner-proposed radius/caps. Scan work is capped at
@@ -86,7 +86,8 @@ export function createContactShadows({profile,casters={records:[],audit:[],sourc
     geometry=contactShadowGeometry(1,1,1);geometry.setAttribute('aShA',new InstancedBufferAttribute(new Float32Array(capacity),1).setUsage(DynamicDrawUsage));
     material=kitShadowMaterial();mesh=new InstancedMesh(geometry,material,capacity);mesh.name='gfx4b_contact';mesh.count=0;mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(DynamicDrawUsage);mesh.userData.gfxSys='actors';mesh.userData.contactShadow=true;
   }
-  const workBuffers={front:new Int32Array(capacity),back:new Int32Array(capacity),distance:new Float64Array(capacity),sample:new Float64Array(8),origin:new Float64Array(2)},matrix=new Matrix4(),instance=new Matrix4();
+  // The last two origin slots retain elapsed time and its summation correction.
+  const workBuffers={front:new Int32Array(capacity),back:new Int32Array(capacity),distance:new Float64Array(capacity),sample:new Float64Array(8),origin:new Float64Array(4)},matrix=new Matrix4(),instance=new Matrix4();
   const sample=workBuffers.sample,origin=workBuffers.origin;
   let front=workBuffers.front,back=workBuffers.back,active=0,selected=0,cursor=0,busy=false,initialized=false,refreshes=0,visited=0,disposed=false;
   function read(rec){
@@ -114,7 +115,12 @@ export function createContactShadows({profile,casters={records:[],audit:[],sourc
   function update(frame={}){
     if(disposed||!mesh)return;
     const c=frame.camera?.position??frame.playerPos;if(!c)return;
-    if(!busy&&(!initialized||(c.x-origin[0])**2+(c.z-origin[1])**2>25)){
+    const dt=frame.realDt??frame.dt;
+    if(Number.isFinite(dt)&&dt>0){
+      const delta=dt-origin[3],elapsed=origin[2]+delta;
+      origin[3]=(elapsed-origin[2])-delta;origin[2]=Math.min(1,elapsed);
+    }
+    if(!busy&&(!initialized||origin[2]>=1||(c.x-origin[0])**2+(c.z-origin[1])**2>25)){
       initialized=true;busy=true;cursor=0;selected=0;origin[0]=c.x;origin[1]=c.z;refreshes++;
     }
     if(busy){
@@ -134,7 +140,7 @@ export function createContactShadows({profile,casters={records:[],audit:[],sourc
           distances[at]=d;back[at]=cursor;
         }
       }
-      if(cursor===records.length){const swap=front;front=back;back=swap;active=selected;busy=false;}
+      if(cursor===records.length){const swap=front;front=back;back=swap;active=selected;busy=false;origin[2]=0;origin[3]=0;}
     }
     const a=mesh.instanceMatrix.array,sh=geometry.getAttribute('aShA').array;
     for(let i=0;i<active;i++){
