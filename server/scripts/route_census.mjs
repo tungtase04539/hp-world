@@ -11,6 +11,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FIXTURES = new URL('../test/fixtures/nx102/', import.meta.url);
 const DEFAULT_GAPS = new URL('gaps.json', FIXTURES);
 const PROBES = ['missing', 'missing_query', 'deleted', 'banned', 'u18', 'burst'];
+export const STRICT_RESOLVED_TAGS = Object.freeze(['NX170', 'NX176', 'NX196', 'NX197', 'NX203']);
 const REJECTIONS = {
   missing: ['unauthorized'], missing_query: ['unauthorized'],
   deleted: ['unauthorized', 'banned', 'account_inactive', 'not_eligible', 'account_deleted', 'friend_denied', 'NOT_ELIGIBLE'],
@@ -129,14 +130,17 @@ function validateGapDocument(doc, label) {
   return doc.gaps;
 }
 
-/** Exact mode/method/template/probe keys only. Resolutions warn, never fail. */
+/** Exact mode/method/template/probe keys only. Reviewed owner resolutions also fail until pruned. */
 export function compareRouteGaps(observed, baseline) {
   const current = validateGapDocument(Array.isArray(observed) ? { schemaVersion: 1, gaps: sorted(observed) } : observed, 'observed');
   const known = validateGapDocument(baseline, 'baseline');
   const have = new Set(current.map(key)), allowed = new Set(known.map(key));
   const newGaps = current.filter(r => !allowed.has(key(r)));
   const resolvedGaps = known.filter(r => !have.has(key(r)));
-  return { ok: newGaps.length === 0, currentGaps: sorted(current), newGaps: sorted(newGaps), resolvedGaps: sorted(resolvedGaps),
+  const staleResolvedGaps = sorted(resolvedGaps.filter(r => STRICT_RESOLVED_TAGS.includes(r.followUp.tag)))
+    .map(r => ({ ...r, message: `stale_resolved_gap ${key(r)}` }));
+  return { ok: newGaps.length === 0 && staleResolvedGaps.length === 0, currentGaps: sorted(current), newGaps: sorted(newGaps), resolvedGaps: sorted(resolvedGaps),
+    staleResolvedGaps,
     warnings: sorted(resolvedGaps).map(r => `resolved_gap ${key(r)}`) };
 }
 
@@ -768,6 +772,7 @@ async function main(argv) {
   console.log('ROUTE_CENSUS ' + JSON.stringify({ ok: result.ok, ...result.totals }));
   for (const row of result.coverageErrors) console.error(`COVERAGE_ERROR ${row.code} ${key(row)} ${row.detail || ''}`);
   for (const row of result.newGaps) console.error(`NEW_GAP ${key(row)} ${row.reason}`);
+  for (const row of result.staleResolvedGaps) console.error(`STALE_RESOLVED_GAP ${key(row)}`);
   for (const warning of result.warnings) console.warn(warning);
   process.exitCode = result.ok ? 0 : 1;
 }

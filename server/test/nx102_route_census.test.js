@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { runRouteCensus, compareRouteGaps, classifyRouteProbe } from '../scripts/route_census.mjs';
+import * as routeCensus from '../scripts/route_census.mjs';
 import { httpError } from '../src/http/router.js';
 
 const fixtures = new URL('./fixtures/nx102/', import.meta.url);
@@ -75,7 +76,8 @@ test('differential oracle rejects ambiguous validation, setup failures and unrel
 });
 
 test('exact gap keys reject duplicates, wildcards and status-only allowances; resolutions only warn', async () => {
-  const baseline = await json('gaps.json'), first = structuredClone(baseline.gaps[0]);
+  const baseline = await json('gaps.json'), strictTags = routeCensus.STRICT_RESOLVED_TAGS;
+  const first = structuredClone(baseline.gaps.find(row => !strictTags.includes(row.followUp.tag)));
   const faults = [];
   const rejected = (name, fn, expected) => assert.throws(fn, error => {
     faults.push({ injected: true, name, error: error.message }); return expected.test(error.message);
@@ -87,10 +89,12 @@ test('exact gap keys reject duplicates, wildcards and status-only allowances; re
   }
   assert.throws(() => compareRouteGaps([], { schemaVersion: 1, gaps: [{ status: 401 }] }), /invalid_gap_key_or_metadata/);
   assert.throws(() => compareRouteGaps([], { schemaVersion: 1, gaps: [{ ...first, coverageError: 'failed_positive_control' }] }), /invalid_gap_key_or_metadata/);
-  const resolved = compareRouteGaps(baseline.gaps.slice(1), baseline);
+  const resolved = compareRouteGaps(baseline.gaps.filter(row => gapKey(row) !== gapKey(first)), baseline);
   assert.equal(resolved.ok, true); assert.deepEqual(resolved.resolvedGaps, [first]); assert.equal(resolved.warnings.length, 1);
   const allResolved = compareRouteGaps([], baseline);
-  assert.equal(allResolved.ok, true); assert.equal(allResolved.warnings.length, baseline.gaps.length);
+  const strictCount = baseline.gaps.filter(row => strictTags.includes(row.followUp.tag)).length;
+  assert.equal(allResolved.ok, strictCount === 0); assert.equal(allResolved.warnings.length, baseline.gaps.length);
+  assert.equal(allResolved.staleResolvedGaps.length, strictCount);
   const added = { ...first, template: '/v1/nx102/new_gap' };
   const newGap = compareRouteGaps([...baseline.gaps, added], baseline);
   assert.equal(newGap.ok, false); assert.deepEqual(newGap.newGaps, [added]);
@@ -293,4 +297,50 @@ test('injected auth gaps, real query placement, over-budget limiter and committe
   assert.deepEqual(miskeyed.observed.limiterChecks, [{ name: 'platformRead', bucket: 'other', rejected: false }]);
   assert.ok(result.probes.filter(r => r.probe === 'u18').every(r => r.fixture.budgetSeconds === 3721 && r.fixture.initialUsed === 3721));
   assert.equal(result.configuration[0].minorDailyS, 3721);
+});
+
+test('NX211 ratchet: no stale resolved gaps; strict tags fail', { timeout: 90000 }, async t => {
+  const result = await census(), baseline = await json('gaps.json');
+  const strictTags = ['NX170', 'NX176', 'NX196', 'NX197', 'NX203'];
+  await t.test('production has no resolved allowances', () => {
+    assert.equal(result.ok, true);
+    const warnings = result.warnings.filter(warning => warning.startsWith('resolved_gap '));
+    assert.equal(warnings.length, 0, `${warnings.length} resolved warnings; census ok=${result.ok}`);
+    assert.equal(result.resolvedGaps.length, 0);
+  });
+  await t.test('a synthetic strict allowance fails while a legacy allowance only warns', () => {
+    const extra = { ...structuredClone(baseline.gaps[0]), template: '/v1/nx211/stale_gap',
+      followUp: { ...baseline.gaps[0].followUp, tag: 'NX170' } };
+    const document = row => ({ schemaVersion: 1, gaps: [...baseline.gaps, row]
+      .sort((a, b) => gapKey(a) < gapKey(b) ? -1 : gapKey(a) > gapKey(b) ? 1 : 0) });
+    const strict = compareRouteGaps(baseline.gaps, document(extra));
+    assert.equal(strict.ok, false);
+    assert.deepEqual(strict.resolvedGaps.map(gapKey), [gapKey(extra)]);
+    assert.deepEqual(strict.staleResolvedGaps.map(gapKey), [gapKey(extra)]);
+    assert.equal(strict.staleResolvedGaps[0].message, 'stale_resolved_gap ' + gapKey(extra));
+    assert.deepEqual(strict.warnings, ['resolved_gap ' + gapKey(extra)]);
+    const legacy = compareRouteGaps(baseline.gaps, document({ ...extra, followUp: { ...extra.followUp, tag: 'NX102-follow-up' } }));
+    assert.equal(legacy.ok, true);
+    assert.deepEqual(legacy.staleResolvedGaps, []);
+    assert.deepEqual(legacy.warnings, ['resolved_gap ' + gapKey(extra)]);
+  });
+  await t.test('strict tags are the frozen reviewed owner list', () => {
+    assert.deepEqual(routeCensus.STRICT_RESOLVED_TAGS, strictTags, 'missing or incorrect STRICT_RESOLVED_TAGS export');
+    assert.equal(Object.isFrozen(routeCensus.STRICT_RESOLVED_TAGS), true);
+  });
+  await t.test('intentional rows cite policy and strict sources retain their owner tag', () => {
+    const sources = {
+      NX170: ['server/src/api/badges.js', 'server/src/api/google.js', 'server/src/api/resident.js', 'server/src/api/tour_stamps.js', 'server/src/api/npc.js'],
+      NX176: ['server/src/api/jobs3.js', 'server/src/api/jobs4.js', 'server/src/api/quest3.js', 'server/src/game/jobs4/port.js', 'server/src/game/jobs4/service.js', 'server/src/game/jobs4/service_tour.js'],
+      NX196: ['server/src/api/platform.js', 'server/src/api/platform_profile.js', 'server/src/api/platform_party_chat.js', 'server/src/api/platform_push.js'],
+      NX197: ['server/src/social/friends.js', 'server/src/social/map_pins.js', 'server/src/social/meet.js'],
+      NX203: ['server/src/api/moderation.js', 'server/src/api/demo_feedback.js', 'server/src/api/feedback_image.js'],
+    };
+    for (const row of baseline.gaps) {
+      if (row.reason.startsWith('intentional_')) assert.ok(row.policy?.source && row.policy?.reason, gapKey(row));
+      const source = row.source.replace(/:\d+$/, '');
+      const owner = strictTags.find(tag => sources[tag].includes(source));
+      if (owner) assert.equal(row.followUp.tag, owner, gapKey(row));
+    }
+  });
 });
