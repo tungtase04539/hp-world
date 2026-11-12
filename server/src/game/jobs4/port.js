@@ -453,7 +453,7 @@ export async function register(app, opts = {}) {
   const service = name => app.has(name) ? app.get(name) : null;
   const tables = opts.tables ?? Object.fromEntries(['economy','ranks','jobs'].map(name => [name,JSON.parse(fs.readFileSync(new URL(`../../../../content/v2/${name}.json`,import.meta.url),'utf8'))]));
   const port = createPortShips({ ...opts,db:opts.db ?? app.db,tables,bus:opts.bus ?? v2bus,now:opts.now ?? (()=>app.nowMs?.() ?? Date.now()),
-    authority:opts.authority ?? {context:id=>service('quest3Authority')?.context(id),sessionOf:id=>service('social')?.sessionOf(id),deviceIdOf:id=>opts.deviceIdOf?.(id)},
+    authority:opts.authority ?? {context:(id,options)=>service('quest3Authority')?.context(id,options),sessionOf:id=>service('social')?.sessionOf(id),deviceIdOf:id=>opts.deviceIdOf?.(id)},
     playtime:opts.playtime ?? {usedTodayS:id=>service('playtime')?.usedTodayS(id)} });
   app.provide('portShips',port);
   async function identity(req) {

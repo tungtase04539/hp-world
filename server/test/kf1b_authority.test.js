@@ -143,7 +143,10 @@ test('KF1b concurrent ends/restart store one immutable verdict/hash; G16 callbac
   const row=await f.db.one('SELECT * FROM v2_kf1_kite_flight WHERE account_id=$1',[f.id]);assert.match(row.trace_hash,/^[a-f0-9]{64}$/);assert.ok(JSON.stringify(row.verdict).length<2048);assert.equal(row.packed,undefined);
   await assert.rejects(restarted.end(f.id,{...body,reason:'landed'}),/idempotency_conflict/);
   await assert.rejects(f.db.query('UPDATE v2_kf1_kite_flight SET t0=t0+1 WHERE account_id=$1',[f.id]),/immutable_kite_flight/);
-  assert.equal(f.events.length,results[0].data.ids.length*2);
+  // NX201 rewards emit their own Sổ model callbacks; count feat callbacks and facts separately.
+  const featCallbacks=f.events.filter(e=>e.kind==='v2.so.confirmed'&&results[0].data.ids.includes(e.payload.entryId));
+  assert.deepEqual(featCallbacks.map(e=>e.payload.entryId).sort(),[...results[0].data.ids].sort());
+  assert.equal(f.events.filter(e=>e.kind==='v2.kite.feat').length,results[0].data.ids.length);
 });
 
 test('KF1b rollback discards staged real G16 writes, models, callbacks and facts; pending provider reconciles without repeating facts',async()=>{

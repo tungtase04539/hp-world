@@ -68,7 +68,7 @@ export async function register(app){
   }
  },identity:{async canView(viewer,id){return uuid(id)&&!await app.db.one('SELECT 1 FROM social_blocks WHERE (account_id=$1 AND target_id=$2) OR (account_id=$2 AND target_id=$1)',[viewer,id]);}}});
  const bridge=createTalentBridge({db:app.db,talents,publish:event=>app.bus.emit(event.name,event),...(enabled?{
-  v2,payWork:createRoleWage({economy:v2.economy,tables:v2.tables,ledger,authority:{context:id=>app.has('quest3Authority')?app.get('quest3Authority').context(id):null}}),
+  v2,payWork:createRoleWage({economy:v2.economy,tables:v2.tables,ledger,authority:{context:(id,options)=>app.has('quest3Authority')?app.get('quest3Authority').context(id,options):null}}),
   afterAppend:(...args)=>talentV2.afterAppend(...args)
  }:{})});
  if(enabled){
@@ -111,7 +111,7 @@ export async function register(app){
     if(presence){const place=await app.get('interiors').resolve(q,presence.location);return place?{x:place.x,z:place.z,room:presence.location,epoch,at}:null;}}
    return {x:session.entity.x,z:session.entity.z,room:null,epoch,at};
   }},
-  policy:{...createGroupPolicy(),async canPlay(q,id){const a=await q.one('SELECT status,age_band FROM accounts WHERE id=$1',[id]);if(a?.status!=='active'||!['16-17','18+'].includes(a.age_band))return {allowed:false,ranked:false};const c=app.has('quest3Authority')?await app.get('quest3Authority').context(id):null;return {allowed:!!c?.canPlay&&!c.dailyLimitReached,ranked:false};}},
+  policy:{...createGroupPolicy(),async canPlay(q,id){const a=await q.one('SELECT status,age_band FROM accounts WHERE id=$1',[id]);if(a?.status!=='active'||!['16-17','18+'].includes(a.age_band))return {allowed:false,ranked:false};const c=app.has('quest3Authority')?await app.get('quest3Authority').context(id,{q}):null;return {allowed:!!c?.canPlay&&!c.dailyLimitReached,ranked:false};}},
   talents:{roles:instances,stateInTransaction:talents.stateInTransaction,snapshot:talents.stateInTransaction,
    modifiers:async(q,s,c)=>talents.rankModifiers(s,c.discipline),
    observeGroup:groupTalent.observeGroup,
