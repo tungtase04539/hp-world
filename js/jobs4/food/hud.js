@@ -1,5 +1,22 @@
 import { stageModel } from './stages.js';
 
+const hudWords={frame:{vi:'Bàn bếp',en:'Kitchen counter'},work:{vi:'Mặt bếp',en:'Work surface'},rail:{vi:'Phiếu món',en:'Dish tickets'},gauges:{vi:'Trạng thái nấu',en:'Cooking status'},tabs:{vi:'Trạm bếp',en:'Kitchen stations'},estimate:{vi:'Ước tính',en:'Estimate'}};
+// Only the authored captions below belong to the HUD. Unknown labels and
+// proper dish names keep the caller's text, including on an English host.
+const stationNames={
+  gia_cua:{vi:'Giã',en:'Pound'},noi_rieu:{vi:'Nồi riêu',en:'Crab broth'},chan_bat:{vi:'Chan bát',en:'Fill bowl'},
+  chon_hai_san:{vi:'Chọn cua',en:'Choose crab'},cuon_nem:{vi:'Cuốn',en:'Roll'},ran_nem:{vi:'Rán',en:'Fry'},
+  nuong_que:{vi:'Nướng',en:'Grill'},quet_pate:{vi:'Pa-tê',en:'Pate'},rot_tra:{vi:'rot tra',en:'Pour tea'},pha_tra:{vi:'pha tra',en:'Brew tea'},
+  pha_phin:{vi:'Phin 1',en:'Filter 1'},rua:{vi:'Rửa',en:'Wash'},nhat_rau:{vi:'Nhặt',en:'Sort'},so_che:{vi:'Thái',en:'Slice'},bep_nau:{vi:'Nấu',en:'Cook'},bay_mon:{vi:'Bày',en:'Plate'}
+};
+const jobNames={phu_bep:{vi:'Phụ bếp',en:'Kitchen assistant'},tra_da:{vi:'Trà đá',en:'Iced tea'},ca_phe:{vi:'Cà phê phin',en:'Phin coffee'}};
+const dishNames={tra_da:jobNames.tra_da,ca_phe:jobNames.ca_phe,ca_phe_muoi:{vi:'Cà phê muối',en:'Salt coffee'}};
+const phinNames={'phin-0':{vi:'Phin 1',en:'Filter 1'},'phin-1':{vi:'Phin 2',en:'Filter 2'},'phin-2':{vi:'Phin 3',en:'Filter 3'},'phin-3':{vi:'Phin 4',en:'Filter 4'}};
+const beatWords={
+  perfect:{vi:'Chuẩn!',en:'Perfect!'},good:{vi:'Khá',en:'Good'},ok:{vi:'Được',en:'OK'},miss:{vi:'Lệch',en:'Miss'},
+  soft_fail:{vi:'Hỏng một chút',en:'Small mistake'},streak:{vi:'Liền tay ×{n}',en:'Streak x{n}'},step_done:{vi:'Xong {step}',en:'Done {step}'},task_done:{vi:'Xong ca!',en:'Shift done!'}
+};
+
 const cssLeases=new WeakMap();
 const text=(v,max=80)=>typeof v==='string'?v.normalize('NFC').slice(0,max):'';
 const id=v=>typeof v==='string'&&/^[a-zA-Z0-9_.:-]{1,64}$/.test(v)?v:null;
@@ -82,6 +99,8 @@ function leaseCss(doc){
 export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}) {
   const doc=root?.ownerDocument,win=doc?.defaultView;
   if(!doc||!win?.addEventListener||!kit?.render?.MiniGameFrame||!kit?.update||!kit?.glyph||!kit?.ensureCss||!clock||typeof clock.now!=='function')return {ok:false,code:'food_hud_ports_required'};
+  const lang=(root.lang||doc.documentElement?.lang||'vi').startsWith('en')?'en':'vi';
+  const caption=(map,key,value)=>lang==='en'&&Object.hasOwn(map,key)&&value===map[key].vi?map[key].en:value;
   const node=(tag,cls,value)=>{const e=doc.createElement(tag);e.className=cls;if(value!==undefined)e.textContent=value;return e;};
   const svg=(id,source='assets/v2/food/food-glyphs.svg')=>{const e=doc.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('aria-hidden','true');e.setAttribute('class','food-glyph');const u=doc.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href',new URL('../../../'+source,import.meta.url).href+'#'+id);e.append(u);return e;};
   const shape=(name)=>{const e=node('span','food-shape');e.dataset.shape=name;e.setAttribute('aria-hidden','true');return e;};
@@ -90,12 +109,12 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
   if(!quality||!timer||!leave)return {ok:false,code:'food_kit_frame_incompatible'};
   kit.ensureCss();const releaseCss=leaseCss(doc);
   frame.classList.add('food-frame');frame.dataset.profile=profile;frame.dataset.tier0Drop=String(profile==='T0');
-  frame.setAttribute('aria-label','Bàn bếp');
+  frame.setAttribute('aria-label',hudWords.frame[lang]);
   // Reuse the pair and leave action already created inside MiniGameFrame.
   quality.classList.add('food-quality');timer.classList.add('food-timer');leave.classList.add('food-leave');
   const rail=node('ol','food-rail'),gauges=node('div','food-gauges'),work=node('button','food-work'),tabs=node('div','food-tabs'),hint=node('div','food-hint'),job=node('div','food-job');
-  work.type='button';work.setAttribute('aria-label','Mặt bếp');work.dataset.foodControl='work';
-  rail.setAttribute('aria-label','Phiếu món');gauges.setAttribute('aria-label','Trạng thái nấu');tabs.setAttribute('aria-label','Trạm bếp');hint.setAttribute('role','status');
+  work.type='button';work.setAttribute('aria-label',hudWords.work[lang]);work.dataset.foodControl='work';
+  rail.setAttribute('aria-label',hudWords.rail[lang]);gauges.setAttribute('aria-label',hudWords.gauges[lang]);tabs.setAttribute('aria-label',hudWords.tabs[lang]);hint.setAttribute('role','status');
   body.append(rail,gauges,work,tabs,hint,job,quality,timer,leave);root.append(frame);
   let state=normalizeFoodState({},look),dead=false,held=null,pending=null,layout=null,appliedKey=null,orders=[],lastFeedback=null,feedbackAt=0;
   const listeners=[],buttons=new Map(),tabButtons=new Map();
@@ -144,17 +163,18 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
       const f=look.foods.find(f=>f.id===order.foodId);if(!f)continue;
       const ticket=node('li','food-ticket');ticket.dataset.orderId=order.id;
       const [source,symbol]=f.iconHref.split('#');ticket.append(svg(symbol,source),node('span','food-seat',order.seat||order.id));
-      const ring=node('span','food-wait');ring.style.setProperty('--food-wait',String(finite(order.wait)?Math.max(0,Math.min(1,order.wait)):1));ring.setAttribute('aria-label',f.vi);ticket.append(ring);rail.append(ticket);
+      const ring=node('span','food-wait');ring.style.setProperty('--food-wait',String(finite(order.wait)?Math.max(0,Math.min(1,order.wait)):1));ring.setAttribute('aria-label',caption(dishNames,f.id,f.vi));ticket.append(ring);rail.append(ticket);
     }
     if(orders.length>5)rail.append(node('li','food-overflow','+'+(orders.length-5)));
   }
   function paintGauges(){
     gauges.replaceChildren();
     const kind=state.stationId==='noi_rieu'?'rieu':state.stationId==='pha_phin'?'phin':null;
-    const stage=stageModel({kind,stageId:state.stageId,look});
+    const stage=stageModel({kind,stageId:state.stageId,look,lang});
     if(stage.ok){
       const strip=node('div','food-stage-strip');strip.dataset.stageKind=kind;
-      const rows=kind==='rieu'?look.rieu.stages.map(s=>[s.id,s.vi,s.glyph]):look.phin.stages.map(s=>[s[0],s[1],'fd-drip-drop']);
+      const stageWord=stageId=>stageModel({kind,stageId,look,lang}).word;
+      const rows=kind==='rieu'?look.rieu.stages.map(s=>[s.id,stageWord(s.id),s.glyph]):look.phin.stages.map(s=>[s[0],stageWord(s[0]),'fd-drip-drop']);
       for(const [stageId,word,glyph] of rows){
         const s=node('div','food-stage');s.dataset.active=String(stageId===stage.id);s.dataset.stageId=stageId;
         s.append(svg(glyph),node('span','food-stage-word',word),shape(stageId===stage.id?stage.shape:'ring'));
@@ -181,9 +201,9 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
       if(!record){const el=node('button','food-control');el.type='button';el.dataset.foodControl=c.id;const action=()=>{const current=state.controls.find(v=>v.id===c.id);if(current?.enabled&&state.cueId&&state.orderId&&state.stationId)emit(current.kind,current.id);};el.addEventListener('click',action);record={el,off:()=>el.removeEventListener('click',action)};buttons.set(c.id,record);body.append(el);}
       record.el.textContent=c.label;record.el.disabled=!c.enabled||!state.cueId||!state.orderId||!state.stationId;record.el.setAttribute('aria-label',c.label);
     }
-    const wc=state.controls.find(c=>c.id==='work');work.disabled=!wc?.enabled;work.hidden=!wc;work.setAttribute('aria-label',wc?.label||'Mặt bếp');
+    const wc=state.controls.find(c=>c.id==='work');work.disabled=!wc?.enabled;work.hidden=!wc;work.setAttribute('aria-label',wc?.label||hudWords.work[lang]);
     const job=look.jobs[state.jobId],stations=job?.stations||[],show=state.controls.find(c=>c.id==='tabs');tabs.hidden=!show;
-    const options=state.jobId==='ca_phe'?(job.controls.touch.map.tabs||'').split(' · ').slice(0,5).map((label,index)=>({key:'phin-'+index,stationId:'pha_phin',label,value:index})):stations.slice(0,5).map(stationId=>({key:stationId,stationId,label:look.stations[stationId]?.name||stationId.replaceAll('_',' '),value:stationId}));
+    const options=state.jobId==='ca_phe'?(job.controls.touch.map.tabs||'').split(' · ').slice(0,5).map((label,index)=>({key:'phin-'+index,stationId:'pha_phin',label:caption(phinNames,'phin-'+index,label),value:index})):stations.slice(0,5).map(stationId=>({key:stationId,stationId,label:caption(stationNames,stationId,look.stations[stationId]?.name||stationId.replaceAll('_',' ')),value:stationId}));
     for(const [id,r] of tabButtons)if(!show||!options.some(o=>o.key===id)){r.off();r.el.remove();tabButtons.delete(id);}
     for(const option of show?options:[]){
       if(!tabButtons.has(option.key)){
@@ -205,11 +225,11 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
     quality.style.setProperty('--food-quality-fill',quality.querySelector('.v2k-bar-fill')?.style.width||'0%');
     const word=quality.querySelector('.v2k-state')?.textContent;
     const band=Object.values(look.looks).find(v=>v.word===word);for(const s of quality.querySelectorAll('.food-shape'))s.remove();quality.append(shape(band?.shape||'dash'));
-    const title=quality.querySelector('.v2k-title');if(title)title.textContent='Ước tính';
-    job.replaceChildren();if(state.jobId){const row=look.jobs[state.jobId],[source,symbol]=row.iconHref.split('#');job.append(svg(symbol,source),node('span','food-job-word',row.name));}
+    const title=quality.querySelector('.v2k-title');if(title)title.textContent=hudWords.estimate[lang];
+    job.replaceChildren();if(state.jobId){const row=look.jobs[state.jobId],[source,symbol]=row.iconHref.split('#');job.append(svg(symbol,source),node('span','food-job-word',caption(jobNames,state.jobId,row.name)));}
     paintGauges();paintControls();resize();
     const signature=state.feedback?JSON.stringify([state.feedback,state.cueId]):null;
-    if(signature!==lastFeedback){lastFeedback=signature;hint.replaceChildren();if(signature){const beat=look.frame.feedback.beats[state.feedback.kind];hint.append(shape(beat.shape),node('span','food-feedback-word',beat.word));feedbackAt=clock.now();feedback?.({word:beat.word,shape:beat.shape,sfx:beat.sfx,hapticMs:[...beat.hapticMs||[]]});}}
+    if(signature!==lastFeedback){lastFeedback=signature;hint.replaceChildren();if(signature){const beat=look.frame.feedback.beats[state.feedback.kind];hint.append(shape(beat.shape),node('span','food-feedback-word',caption(beatWords,state.feedback.kind,beat.word)));feedbackAt=clock.now();feedback?.({word:beat.word,shape:beat.shape,sfx:beat.sfx,hapticMs:[...beat.hapticMs||[]]});}}
   }
   resize();
   return {ok:true,element:frame,work,
