@@ -314,7 +314,9 @@ test('image splice preserves every unrelated JSON token/BIN byte, image alignmen
 
 test('CPU offline controls: UV orientation/islands, skin subtraction, R8, concept paper/2000px, CIEDE2000 and exact protected texels', async t => {
   await feature();
-  const child = spawnSync(process.env.BLENDER_PATH ?? 'blender', ['--background', '--factory-startup', '--python-exit-code', '1',
+  const blender = process.env.BLENDER_PATH ?? 'blender';
+  if (spawnSync(blender, ['--version'], { timeout: 30000 }).status !== 0) return t.skip('Blender không chạy được (đặt BLENDER_PATH)');
+  const child = spawnSync(blender, ['--background', '--factory-startup', '--python-exit-code', '1',
     '--python', 'tests/npcm/fixtures/variants/offline_checks.py'], { cwd: root, timeout: 120000, encoding: 'utf8', maxBuffer: 1024 * 1024 });
   assert.equal(child.status, 0, child.stdout + child.stderr); assert.match(child.stdout, /NPCM_OFFLINE_CONTROLS/);
   t.diagnostic(child.stdout.split('\n').find(line => line.startsWith('NPCM_OFFLINE_CONTROLS')));
