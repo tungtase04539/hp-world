@@ -1,6 +1,6 @@
 # NQ00 — hợp đồng chung, tọa độ khuôn viên, kit dựng phòng
 
-Base và SHA của hai capture: `c414b9d7c6d39c197c7f5bb4cb8213d551c26f86`. Nhánh: `mac/NQ00`. Mọi đối chiếu dùng base ghim này. Bằng chứng: `/Users/macstudio/hp-world-work/jobs-out/NQ00/` (E). SHA-256 fixture live: `83d902876ee5a24a86506189cc7b2c89aaa1f8fbf17c7a6f1e56f14574b9bf3c`. Hash các nguồn: `E/source_hashes.json`; commit cuối: `E/commit.txt`.
+Base và SHA của hai capture: `c414b9d7c6d39c197c7f5bb4cb8213d551c26f86`. Nhánh: `mac/NQ00`. Commit code: `740417ad9432c47bfde46e6542af8851eca512e2`. Mọi đối chiếu dùng base ghim này. Bằng chứng: `/Users/macstudio/hp-world-work/jobs-out/NQ00/` (E). SHA-256 fixture live: `83d902876ee5a24a86506189cc7b2c89aaa1f8fbf17c7a6f1e56f14574b9bf3c`. Hash các nguồn: `E/source_hashes.json`; commit cuối: `E/commit.txt`.
 
 ## Hợp đồng API
 
@@ -99,7 +99,7 @@ Hai hồi quy hành lang có bằng chứng đỏ riêng: `corridor-red.tap` và
 
 ## Gaps và quyết định
 
-Hai đường dẫn binding `/Users/macstudio/hp-world-work/jobs-out/NQ2011/DESIGN_1211.md` và `SCOUT_ext.md` không tồn tại trong input job. Vì vậy chưa thể chứng nhận đối chiếu các mục thiết kế được viện dẫn.
+Đã đọc `DESIGN_1211.md` §1–§3, §6–§8 và toàn bộ `SCOUT_ext.md` tại kiểm tra cuối lúc 19:55–19:57 UTC; hai tệp xuất hiện sau các lần kiểm đầu. `binding_inputs.json`, `binding_inputs_final.json` và `binding_review.json` ghi trạng thái/hash đầu vào. Hợp đồng folder, bốn cell id, bus, vật liệu/tier, riêng tư và các tệp không được sửa khớp phạm vi đã triển khai. TASK mới về live GPU, WRITE_SET và do-not-touch được ưu tiên so với đề xuất Node-only/shared edits cũ trong scout. Điều kiện D1 ≥1 m trong thiết kế vẫn mâu thuẫn với offset 0.8 m của TASK 3.
 
 TASK 3 yêu cầu D1 cách mặt sân dãy chính 0.8 m; failing-first yêu cầu D1 cách mọi ring ít nhất 1 m. Ring h=15 có mặt sân đúng v=13.3, nên hai điều kiện loại trừ nhau. Bản này giữ TASK 3 (D1 v=14.1), đo clearance 0.800322 m sau làm tròn, kiểm chính xác quy tắc 0.8 m trong test. Đã gửi câu hỏi chọn quy tắc; chưa có câu trả lời. Không nhận điều kiện ≥1 m là PASS hoặc tự bỏ điều kiện đó. Final self-review phải ghi FAIL cho yêu cầu này.
 
@@ -113,4 +113,4 @@ Tọa độ trường phải lấy qua game với roadNet thật: Node lm_check 
 
 Probe timeout cần ghi PID ngay khi spawn và dọn fixture khi cây cha còn xác minh được. Dừng một supervisor lỗi trước khi dọn nhóm con detached có thể làm mất bằng chứng quan hệ cha trên macOS.
 
-STATUS: NO-GO: D1 0.8 m conflicts with required 1 m ring clearance; binding design inputs absent
+STATUS: NO-GO: D1 0.8 m conflicts with required 1 m ring clearance
