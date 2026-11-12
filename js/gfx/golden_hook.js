@@ -178,11 +178,14 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
       const samples=[],street=h.gfx?.street,streetReady={status:street?'WAITING':'N/A',ms:0,fromNavMs:clock?.nativeNow?.()??performance.now(),stats:streetStats(),source:null};
       return new Promise(resolve=>{
         const otherClear=q=>!q.landmarks&&!q.assets&&!q.shopSigns&&!q.cityx&&!q.cityxTransitions&&!q.horizon&&signFade().ready;
-        const finish=settled=>{if(done)return;done=true;off();clearTimeout(timer);clearTimeout(streetTimer);if(pause){paused=true;clock?.hold?.();}
+        const finish=settled=>{if(done)return;done=true;off();clearTimeout(timer);clearTimeout(streetTimer);clearTimeout(afterStreetTimer);
+          if(!settled&&streetReady.status==='WAITING'){Object.assign(streetReady,{status:'FAILED',error:'Other golden queues settlement timeout',ms:wallNow()-start,fromNavMs:clock?.nativeNow?.()??performance.now(),stats:streetStats()});streetReady.source=streetReady.stats?.planSource??null;}
+          if(pause){paused=true;clock?.hold?.();}
           resolve({frames:frames-applyFrame,ms:wallNow()-start,settled,...last,samples,queues:queues(),streetReady,signFade:signFade(),phases:['stream','signFade','renderStable']});};
         const streetFailed=error=>{if(done)return;Object.assign(streetReady,{status:'FAILED',error:String(error.message??error),ms:wallNow()-start,stats:streetStats(),fromNavMs:clock?.nativeNow?.()??performance.now()});streetReady.source=streetReady.stats?.frame?.planSource??streetReady.stats?.planSource??null;finish(false);};
-        const armOther=()=>setTimeout(()=>{if(!queues().street)finish(false);},Math.min(90000,timeoutMs));
-        let timer=armOther(),streetTimer=street?setTimeout(()=>streetFailed(Error('Street settlement timeout')),streetTimeoutMs):null;
+        let otherDeadlinePassed=false,afterStreetTimer=null;
+        const timer=setTimeout(()=>{otherDeadlinePassed=true;if(!otherClear(queues())||streetReady.status!=='WAITING')finish(false);},Math.min(90000,timeoutMs));
+        const streetTimer=street?setTimeout(()=>streetFailed(Error('Street settlement timeout')),streetTimeoutMs):null;
         const off=on('rendered',()=>{
           if(street&&!streetStarted){streetStarted=true;
             if(typeof street.whenSettled!=='function'){streetFailed(Error('Street whenSettled API missing'));return;}
@@ -190,7 +193,10 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
               if(done)return;const stats=streetStats(),frame=stats?.frame??stats;
               if(result?.ready!==true||result.source!==frame?.planSource||!settledStreet())throw Error('Street settlement/source mismatch');
               Object.assign(streetReady,{status:'PASS',ms:wallNow()-start,fromNavMs:clock?.nativeNow?.()??performance.now(),source:result.source,stats});
-              clearTimeout(streetTimer);clearTimeout(timer);timer=armOther();
+              clearTimeout(streetTimer);
+              // The original queues keep their original deadline. If they were
+              // already clear at that deadline, bound the final rendered frames too.
+              if(otherDeadlinePassed)afterStreetTimer=setTimeout(()=>finish(false),Math.min(90000,timeoutMs));
             }).catch(streetFailed);
           }
           const r=h.renderer.info;last={calls:r.render.calls,triangles:r.render.triangles};

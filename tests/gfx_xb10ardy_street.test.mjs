@@ -248,3 +248,10 @@ test('GBRc golden FAILED cells survive warmup, image, clip, ablation and blocked
     const s=JSON.parse(fs.readFileSync(path.join(r.destination,'new-pc/manifest.json'))),retry=s.images.find(x=>x.scene==='R1');assert.equal(retry.status,'FAILED');assert.equal(retry.rejectedViews.length,1);assert.equal(retry.streetReady.status,'FAILED');assert.match(retry.streetReady.error,/street timeout/);
   }finally{f.clean();}
 });
+test('GBRc independent deadlines preserve the 90s failure for other queues while street is still pending',async()=>{
+  const location=globalThis.location,st=globalThis.setTimeout,ct=globalThis.clearTimeout;globalThis.location={hostname:'localhost',search:''};
+  const timers=new Map();let seq=0;globalThis.setTimeout=(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;};globalThis.clearTimeout=id=>timers.delete(id);
+  const h=hookFixture({ready:false,planning:true}),a=install(h,{assetController:{assetsBusy:()=>false}});h.world.lmProc={pending:1};
+  try{const p=a.settle({streetTimeoutMs:900000,pause:false});await Promise.resolve();await Promise.resolve();assert.ok([...timers.values()].some(x=>x.ms===900000));[...timers.values()].find(x=>x.ms===90000).fn();const r=await p;assert.equal(r.settled,false);assert.equal(r.queues.landmarks,1);assert.equal(r.streetReady.status,'FAILED');assert.match(r.streetReady.error,/Other golden queues/);assert.equal(timers.size,0);}
+  finally{a.release();globalThis.location=location;globalThis.setTimeout=st;globalThis.clearTimeout=ct;}
+});
