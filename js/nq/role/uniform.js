@@ -172,7 +172,10 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
   function restoredClubBadge() {
     // A caller's explicit null is authoritative; our suspension calls bypass the observer.
     if (observedClub) { clubSource = 'observed'; return rememberedBadge; }
-    if (typeof getClubBadge === 'function') { clubSource = 'getter'; return getClubBadge(); }
+    if (typeof getClubBadge === 'function') {
+      const badge = getClubBadge();
+      if (badge !== undefined) { clubSource = 'getter'; return badge; }
+    }
     if (initialClubBadge !== undefined) { clubSource = 'initial'; return initialClubBadge; }
     clubSource = 'none'; return null;
   }

@@ -121,11 +121,14 @@ test('NQ19: observed null beats getter and initial state', async () => {
 });
 
 test('NQ19: getter null beats initial state and unknown state restores null', async () => {
-  for (const [extra, source] of [[{getClubBadge: () => null, initialClubBadge: A}, 'getter'], [{}, 'none']]) {
+  for (const [extra, source, expected] of [
+    [{getClubBadge: () => null, initialClubBadge: A}, 'getter', null], [{}, 'none', null],
+    [{getClubBadge: () => undefined, initialClubBadge: A}, 'initial', A], [{getClubBadge: () => undefined}, 'none', null],
+  ]) {
     const s = setup(), u = createNqUniform({...s.options, ...extra});
     u.wear(); u.remove(); u.remove(); await Promise.resolve();
-    assert.equal(s.active(), null); assert.equal(u.stats().clubSource, source);
-    assert.deepEqual(s.calls, [null, null]);
+    assert.equal(s.active(), expected); assert.equal(u.stats().clubSource, source);
+    assert.deepEqual(s.calls, [null, expected]);
     u.dispose();
   }
 });
