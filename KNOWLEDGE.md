@@ -2570,8 +2570,8 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     + luật bộ phân loại + quét nhãn hiệu content JSON (TXP1, ← CZP1). Luật cho mọi gói vẽ chữ: jobs-out/TXP1/TEXT_RULE.md. Tách API ra gói
     không phụ thuộc giúp NQ/SC chạy sớm ~4 giờ.
     (d) depsd KHÔNG rút DEPS_OK đã phát: thêm phụ thuộc cho việc đã có DEPS_OK (NQ18) thì việc vẫn chạy ⇒ phải đổi AFTER của chính job
-    (vd AFTER='^NOIBO_MERGED TXP1a[cFUB0-9]*\\s') hoặc tag mới (NQ18c).
-    (e) Regex có dấu gạch chéo ngược KHÔNG ghi qua sed/heredoc bash/template literal lồng nhau (mất \\s 3 lần đêm nay) ⇒ ghi bằng node với
+    (vd AFTER='^NOIBO_MERGED TXP1a[cFUB0-9]*\s') hoặc tag mới (NQ18c).
+    (e) Regex có dấu gạch chéo ngược KHÔNG ghi qua sed/heredoc bash/template literal lồng nhau (mất \s 3 lần đêm nay) ⇒ ghi bằng node với
     String.fromCharCode(92), rồi KIỂM bằng new RegExp(...).test() trên chuỗi mẫu (cả chuỗi đúng lẫn chuỗi phải trượt).
     (f) Job FU trên làn Mac cần dòng "# Task: …/<tag>-FOLLOWUP.md" để macq lấy đặc tả (không có ⇒ MAC_BADJOB); dòng 29 lời nhắc advreview lấn
     LANE OVERRIDE ⇒ sửa tận dòng gốc, không chỉ thêm đoạn "override" ở cuối.
