@@ -42,22 +42,85 @@ export function makeProof({ now = Date.now, bits = 17, max = 10000 } = {}) {
   };
 }
 // Fixed-destination TLS through portal; the game retains no route to the home network.
-export async function verifyTurnstile({ secret, token, ip, via, hostname, fetchFn = fetch }) {
+export async function verifyTurnstile({ secret, token, ip, via, hostname, fetchFn = fetch, requestFn = https.request }) {
   if (typeof token !== 'string' || token.length > 2048 || !token) return false;
   const body = new URLSearchParams({ secret, response: token, remoteip: ip }).toString();
-  let data;
-  if (!via) {
-    const r = await fetchFn('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(5000) });
-    if (!r.ok) return false; data = await r.json();
-  } else data = await new Promise((resolve, reject) => {
-    const [host, port] = via.split(':');
-    const req = https.request({ host, port: +port, servername: 'challenges.cloudflare.com', path: '/turnstile/v0/siteverify', method: 'POST', headers: { host: 'challenges.cloudflare.com', 'content-type': 'application/x-www-form-urlencoded', 'content-length': Buffer.byteLength(body) }, timeout: 5000 }, res => {
-      let text = ''; res.on('data', b => { text += b; if (text.length > 16384) req.destroy(); });
-      res.on('end', () => { try { resolve(JSON.parse(text)); } catch { reject(new Error('Invalid verification')); } });
-    });
-    req.on('timeout', () => req.destroy(new Error('Verification timeout'))); req.on('error', reject); req.end(body);
+  return new Promise(resolve => {
+    const controller = new AbortController(), listeners = [];
+    let settled = false, ended = false, reader, req, res, text = Buffer.alloc(0);
+    const listen = (stream, event, handler) => {
+      stream.on(event, handler); listeners.push([stream, event, handler]);
+    };
+    // destroy() can emit an asynchronous error before close. Retire these guards on close.
+    const guard = stream => {
+      if (!stream || stream.closed) return;
+      const ignore = () => {};
+      stream.on('error', ignore);
+      stream.once('close', () => stream.removeListener('error', ignore));
+    };
+    const finish = (valid = false) => {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      guard(res); guard(req);
+      for (const [stream, event, handler] of listeners) stream.removeListener(event, handler);
+      if (reader) {
+        if (!ended) reader.cancel().catch(() => {});
+        reader.releaseLock();
+      }
+      if (!ended) { controller.abort(); res?.destroy(); req?.destroy(); }
+      resolve(valid);
+    };
+    // One deadline covers connection, headers and every body chunk; progress never resets it.
+    const timer = setTimeout(() => finish(), 5000);
+    const append = chunk => {
+      const bytes = Buffer.from(chunk);
+      if (bytes.length > 16384) return false; // reject a large chunk before copying it
+      text = Buffer.concat([text, bytes]);
+      return !(text.length > 16384); // Buffer length counts bytes, including split UTF-8 characters
+    };
+    const result = () => {
+      try {
+        const data = JSON.parse(text.toString('utf8'));
+        return data !== null && typeof data === 'object' && !Array.isArray(data) &&
+          data.success === true && (!hostname || data.hostname === hostname);
+      } catch { return false; }
+    };
+    if (!via) {
+      (async () => {
+        try {
+          const response = await fetchFn('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body, redirect: 'error', signal: controller.signal });
+          if (settled) { response.body?.cancel().catch(() => {}); return; }
+          reader = response.body?.getReader();
+          if (!response.ok || response.status < 200 || response.status >= 300 || response.redirected || !reader) return finish();
+          while (!settled) {
+            const { done, value } = await reader.read();
+            if (settled) return;
+            if (done) { ended = true; finish(result()); return; }
+            if (!append(value)) return finish();
+          }
+        } catch { finish(); }
+      })();
+    } else {
+      try {
+        const [host, port] = via.split(':');
+        req = requestFn({ host, port: +port, servername: 'challenges.cloudflare.com', path: '/turnstile/v0/siteverify', method: 'POST', headers: { host: 'challenges.cloudflare.com', 'content-type': 'application/x-www-form-urlencoded', 'content-length': Buffer.byteLength(body) }, timeout: 5000 }, response => {
+          if (settled) { guard(response); response.destroy(); return; }
+          res = response;
+          if (res.statusCode < 200 || res.statusCode >= 300 || !Number.isInteger(res.statusCode)) return finish();
+          listen(res, 'data', chunk => { if (!append(chunk)) finish(); });
+          listen(res, 'end', () => { ended = true; finish(result()); });
+          listen(res, 'aborted', () => finish());
+          listen(res, 'error', () => finish());
+          listen(res, 'close', () => finish());
+        });
+        if (settled) { guard(req); req.destroy(); return; }
+        listen(req, 'timeout', () => finish());
+        listen(req, 'error', () => finish());
+        listen(req, 'close', () => finish());
+        req.end(body);
+      } catch { finish(); }
+    }
   });
-  return data.success === true && (!hostname || data.hostname === hostname);
 }
 
 export async function register(app) {

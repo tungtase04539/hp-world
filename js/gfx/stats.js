@@ -22,8 +22,14 @@ const FORMATS = new Map([
 ]);
 [[4,4],[5,4],[5,5],[6,5],[6,6],[8,5],[8,6],[8,8],[10,5],[10,6],[10,8],[10,10],[12,10],[12,12]].forEach(([w,h],i)=>{FORMATS.set(37808+i,[w,h,16]);FORMATS.set(37840+i,[w,h,16]);});
 const CHANNELS=Object.freeze({1021:1,1022:3,1023:4,1024:1,1025:2,1026:1,1027:1,1028:1,1029:1,1030:2,1031:2,1032:3,1033:4});
+function depthBpp(stencil,type) {
+  // WebGLTextures.getInternalDepthFormat: DEPTH32F_STENCIL8 uses eight bytes;
+  // stencil otherwise uses DEPTH24_STENCIL8, including the ushort fallback.
+  return stencil?(type===1015?8:4):type===1012?2:4;
+}
 function bpp(t) {
   const type=t.type;
+  if(t.format===1026||t.format===1027)return depthBpp(t.format===1027,type);
   if(type===1017||type===1018||type===1019)return 2;
   if(type===1020||type===35902)return 4;
   const width=type===1011||type===1012||type===1016?2:type===1013||type===1014||type===1015?4:1;
@@ -41,36 +47,58 @@ export function textureBytes(t) {
     for(const face of image)bytes+=textureBytes({...t,isCubeTexture:false,image:face?.image||face,mipmaps:face?.mipmaps||[],generateMipmaps:t.generateMipmaps});
     return bytes;
   }
-  const w=image?.width??t.userData?.width??0,h=image?.height??t.userData?.height??0,depth=image?.depth||1;
+  const w=image?.width??t.userData?.width??0,h=image?.height??t.userData?.height??0,depth=image?.depth??1;
   const block=FORMATS.get(t.format);
-  let bytes=block?Math.ceil(w/block[0])*Math.ceil(h/block[1])*block[2]*depth:w*h*depth*bpp(t);
+  const valid=[w,h,depth].every(n=>Number.isSafeInteger(n)&&n>=0);
+  let bytes=valid?(block?Math.ceil(w/block[0])*Math.ceil(h/block[1])*block[2]*depth:w*h*depth*bpp(t)):0;
   if(t.mipmaps?.length && !t.generateMipmaps) {
     let exact=0;for(const mip of t.mipmaps)exact+=mip.data?.byteLength||0;if(exact)return exact;
   }
   if(t.generateMipmaps)bytes*=4/3;
-  return bytes;
+  return Number.isFinite(bytes)?bytes:0;
+}
+// Extents belong to a scan's identity Set. Keep metadata private so callers see
+// only allocation identities, and release it when the Set/buffers are released.
+const externalExtents=new WeakMap();
+function attributeBytes(a,seen) {
+  const data=a?.isInterleavedBufferAttribute?a.data:a;
+  if(!data)return 0;
+  if(data.isGLBufferAttribute) {
+    const key=data.buffer,{count,itemSize,elementSize}=data;
+    if(!key||(typeof key!=='object'&&typeof key!=='function')||
+      !Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(itemSize)||itemSize<=0||
+      !Number.isSafeInteger(elementSize)||elementSize<=0)return 0;
+    const bytes=count*itemSize*elementSize;
+    if(!Number.isSafeInteger(bytes))return 0;
+    let extents=externalExtents.get(seen);
+    // A preseeded allocation identity is already accounted for by the caller.
+    if(seen.has(key)&&!extents?.has(key))return 0;
+    if(!extents){extents=new WeakMap();externalExtents.set(seen,extents);}
+    const previous=seen.has(key)?extents.get(key):0;
+    seen.add(key);extents.set(key,Math.max(previous,bytes));
+    return Math.max(0,bytes-previous);
+  }
+  // WebGL upload identity is BufferAttribute / InterleavedBuffer, not its CPU ArrayBuffer.
+  if(seen.has(data))return 0;seen.add(data);
+  const bytes=data.array?.byteLength??0;
+  return Number.isSafeInteger(bytes)&&bytes>=0?bytes:0;
 }
 export function geometryBytes(g, seen = new Set()) {
   let bytes=0;
-  function add(a) {
-    const data=a?.isInterleavedBufferAttribute?a.data:a;
-    if(!data)return;
-    const array=data.array;
-    // WebGL buffer identity is BufferAttribute / InterleavedBuffer, not the CPU ArrayBuffer.
-    const key=data;
-    if(seen.has(key))return;seen.add(key);bytes+=array?.byteLength??0;
-  }
+  function add(a) {bytes+=attributeBytes(a,seen);}
   for(const a of Object.values(g.attributes||{}))add(a);add(g.index);
   for(const list of Object.values(g.morphAttributes||{}))for(const a of list)add(a);
   return bytes;
 }
 export function targetBytes(rt) {
   const textures=rt.textures || (Array.isArray(rt.texture)?rt.texture:[rt.texture]);
-  const faces=rt.isWebGLCubeRenderTarget?6:1,depth=rt.depth||1;
+  const faces=rt.isWebGLCubeRenderTarget?6:1,depth=rt.depth??1;
+  if(![rt.width,rt.height,depth,rt.samples??0].every(n=>Number.isSafeInteger(n)&&n>=0))return 0;
   let color=0;for(const t of textures) if(t)color+=rt.width*rt.height*depth*bpp(t)*faces;
-  const depthB=rt.depthBuffer===false?0:rt.width*rt.height*depth*(rt.stencilBuffer?4:rt.depthTexture?bpp(rt.depthTexture):4)*faces;
+  const depthB=rt.depthBuffer===false?0:rt.width*rt.height*depth*depthBpp(rt.stencilBuffer||rt.depthTexture?.format===1027,rt.depthTexture?.type)*faces;
   // Resolved attachment plus multisample storage; no multisample texture is sampled.
-  return (color+depthB)*(1+(rt.samples||0));
+  const bytes=(color+depthB)*(1+(rt.samples||0));
+  return Number.isFinite(bytes)?bytes:0;
 }
 function memoryScanner(scene,hp) {
   const seen=new Set(),buffers=new Set(),attachments=new Set(),textures=new Map();
@@ -86,7 +114,7 @@ function memoryScanner(scene,hp) {
       seen.add(o);
       if(o.isTexture){const n=textureBytes(o);textures.set(o,n);if(!n)unknown++;return false;}
       if(o.isBufferGeometry){geo+=geometryBytes(o,buffers);return false;}
-      if(o.isBufferAttribute||o.isInterleavedBuffer){if(!buffers.has(o)){buffers.add(o);geo+=o.array?.byteLength||0;}return false;}
+      if(o.isGLBufferAttribute||o.isBufferAttribute||o.isInterleavedBuffer||o.isInterleavedBufferAttribute){geo+=attributeBytes(o,buffers);return false;}
       if(o.isWebGLRenderTarget||o.isRenderTarget){rt+=targetBytes(o);for(const t of o.textures||(Array.isArray(o.texture)?o.texture:[o.texture]))if(t)attachments.add(t);if(o.depthTexture)attachments.add(o.depthTexture);return false;}
       if(ArrayBuffer.isView(o)||o instanceof ArrayBuffer)return false;
       if(Array.isArray(o)){if(o.length)stack.push({cursor:true,values:o,index:0});return false;}

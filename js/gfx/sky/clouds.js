@@ -85,10 +85,16 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
   const automation=typeof navigator!=='undefined'&&navigator.webdriver===true;
   function open(){if(disposed)throw Error('Clouds disposed');}
   function note(reason){if(noted)return;noted=true;console.info('XB4a: deterministic procedural cloud fallback ('+reason+')');}
+  function derivePair(layers,a,b){
+    const ia=states.indexOf(a),ib=states.indexOf(b),key=ia+':'+ib;
+    const data=new Uint8Array(resolution*resolution*4);for(let i=0;i<resolution*resolution;i++){data[i*4]=layers[ia][i];data[i*4+1]=layers[ib][i];data[i*4+3]=255;}
+    return {key,mips:mipChain(data,resolution,resolution,4),image:{data,width:resolution,height:resolution}};
+  }
+  function publishPair(pair){
+    pairKey=pair.key;pairMips=pair.mips;pairTexture.image=pair.image;pairTexture.mipmaps=pairMips;pairTexture.needsUpdate=true;
+  }
   function rebuildPair(a,b){
-    const ia=states.indexOf(a),ib=states.indexOf(b),key=ia+':'+ib;if(pairKey===key)return;pairKey=key;
-    const data=new Uint8Array(resolution*resolution*4);for(let i=0;i<resolution*resolution;i++){data[i*4]=rawLayers[ia][i];data[i*4+1]=rawLayers[ib][i];data[i*4+3]=255;}
-    pairMips=mipChain(data,resolution,resolution,4);pairTexture.image={data,width:resolution,height:resolution};pairTexture.mipmaps=pairMips;pairTexture.needsUpdate=true;
+    const key=states.indexOf(a)+':'+states.indexOf(b);if(pairKey===key)return;publishPair(derivePair(rawLayers,a,b));
   }
   function update(frame={}){
     open();clock+=Math.max(0,frame.dt??0)*1000;const sample=frame.weather??{},state=states.includes(sample.state)?sample.state:'clear',hasWindow=Number.isFinite(sample.transitionStart)&&sample.transitionEnd>sample.transitionStart;
@@ -109,23 +115,35 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
   }
   function samplePair(u,v,lod=0){open();if(!cpuReady)throw Error('Cloud CPU mirror awaits decoded layers');const p=uniforms.gfx4a_cloudCoverage.value,t=current.t,a=coverageMask(sampleMips(pairMips,u,v,lod,0,4),p.x,p.y),b=coverageMask(sampleMips(pairMips,u,v,lod,1,4),p.z,p.w);return {a,b,mask:mix(a,b,t)};}
   function setDecodedLayers(layers,w,h){
-    open();const indices=layers.length===states.length?states.map((_,i)=>i):authoredIndices;
-    if(layers.length!==indices.length)throw Error('Expected decoded published cloud layers in STATES order');
-    layers.forEach((data,i)=>{rawLayers[indices[i]]=resizePlane(data,w,h,resolution);});
-    styleMatches=[];
+    open();const pixels=w*h;
+    if(!Number.isInteger(w)||w<=0||!Number.isInteger(h)||h<=0||!Number.isSafeInteger(pixels))throw Error('Expected positive integer cloud dimensions with a safe pixel count');
+    if(!Array.isArray(layers))throw Error('Expected decoded published cloud layers in STATES order');
+    const indices=layers.length===states.length?states.map((_,i)=>i):authoredIndices;
+    if(!indices.length||layers.length!==indices.length)throw Error('Expected decoded published cloud layers in STATES order');
+    const decoded=[];
+    for(let i=0;i<indices.length;i++){
+      const data=layers[i];
+      if(!ArrayBuffer.isView(data)||!(data instanceof Uint8Array||data instanceof Uint8ClampedArray)||data.length!==pixels)throw Error('Expected a complete one-channel byte cloud layer');
+      decoded.push(data);
+    }
+    // Derive every mirror locally; a rejected update leaves the live state usable.
+    const nextLayers=rawLayers.slice(),nextStyleMatches=[];
+    decoded.forEach((data,i)=>{nextLayers[indices[i]]=resizePlane(data,w,h,resolution);});
     if(indices.length<states.length){
       for(let i=0;i<states.length;i++)if(!indices.includes(i)){
         const cloud=SKY_DATA.weather[states[i]].cloud,score=index=>{const ref=SKY_DATA.weather[states[index]].cloud;return Math.abs(cloud.coverage-ref.coverage)+(cloud.class===ref.class?0:.15);},reference=indices.reduce((best,index)=>score(index)<score(best)?index:best);
-        const {data,...style}=matchFallbackStyle(rawLayers[i],rawLayers[reference],resolution);rawLayers[i]=data;styleMatches.push({state:states[i],reference:states[reference],footprint:'periodic bilinear',...style});
+        const {data,...style}=matchFallbackStyle(nextLayers[i],nextLayers[reference],resolution);nextLayers[i]=data;nextStyleMatches.push({state:states[i],reference:states[reference],footprint:'periodic bilinear',...style});
       }
     }
-    rawMips=rawLayers.map(data=>mipChain(data,resolution,resolution));
+    const nextMips=nextLayers.map(data=>mipChain(data,resolution,resolution)),nextPair=derivePair(nextLayers,current.a,current.b),nextArrayData=fallback?new Uint8Array(arrayData.length):null;
+    if(nextArrayData)nextLayers.forEach((layer,i)=>nextArrayData.set(layer,i*resolution*resolution));
+    rawLayers=nextLayers;rawMips=nextMips;styleMatches=nextStyleMatches;
     if(fallback){
       // Merge the decoded published subset with the seeded gaps once, before
       // warm-up. Both sky and shadow then use the same nine source layers.
-      rawLayers.forEach((layer,i)=>arrayData.set(layer,i*resolution*resolution));fallbackTexture.needsUpdate=true;uniforms.gfx4a_cloudArray.value=fallbackTexture;
+      arrayData.set(nextArrayData);fallbackTexture.needsUpdate=true;uniforms.gfx4a_cloudArray.value=fallbackTexture;
     }
-    pairKey='';cpuReady=true;rebuildPair(current.a,current.b);
+    cpuReady=true;publishPair(nextPair);
   }
   update();lastState=null; // First caller sample is a snapshot, not a forced change from clear.
   const manifestRows=texManifest?.rows??(Array.isArray(texManifest)?texManifest:[]),rows=states.map(state=>manifestRows.find(row=>row.uid==='XD6/cloud_'+state));

@@ -1,0 +1,289 @@
+{
+  "rows": [
+    {
+      "pointer": "/rows/0/loop/0",
+      "vi": "Nhận đơn có đề",
+      "en": "Receive a photo assignment with a brief"
+    },
+    {
+      "pointer": "/rows/0/loop/1",
+      "vi": "Tới chỗ chụp",
+      "en": "Go to the photo location"
+    },
+    {
+      "pointer": "/rows/0/loop/2",
+      "vi": "Xếp dáng khách",
+      "en": "Pose the client"
+    },
+    {
+      "pointer": "/rows/0/loop/3",
+      "vi": "Chọn chỗ đứng, tiêu cự, canh khung",
+      "en": "Choose position, focal length, and framing"
+    },
+    {
+      "pointer": "/rows/0/loop/4",
+      "vi": "Bấm máy (tối đa 5 kiểu)",
+      "en": "Take photos (up to 5 shots)"
+    },
+    {
+      "pointer": "/rows/0/loop/5",
+      "vi": "Chọn ảnh giao khách",
+      "en": "Choose a photo to deliver"
+    },
+    {
+      "pointer": "/rows/1/loop/0",
+      "vi": "Đón đoàn",
+      "en": "Meet the group"
+    },
+    {
+      "pointer": "/rows/1/loop/1",
+      "vi": "Đi theo tuyến",
+      "en": "Follow the route"
+    },
+    {
+      "pointer": "/rows/1/loop/2",
+      "vi": "Giữ đoàn",
+      "en": "Keep the group together"
+    },
+    {
+      "pointer": "/rows/1/loop/3",
+      "vi": "Kể chuyện ở điểm dừng",
+      "en": "Tell a story at the stop"
+    },
+    {
+      "pointer": "/rows/1/loop/4",
+      "vi": "Trả lời câu hỏi",
+      "en": "Answer questions"
+    },
+    {
+      "pointer": "/rows/1/loop/5",
+      "vi": "Về điểm cuối, nhận boa",
+      "en": "Reach the final stop and receive a tip"
+    },
+    {
+      "pointer": "/rows/2/loop/0",
+      "vi": "Nghe tiếng máy, xem triệu chứng",
+      "en": "Listen to the engine and check symptoms"
+    },
+    {
+      "pointer": "/rows/2/loop/1",
+      "vi": "Chọn chỗ hỏng",
+      "en": "Choose the faulty part"
+    },
+    {
+      "pointer": "/rows/2/loop/2",
+      "vi": "Tháo theo thứ tự",
+      "en": "Disassemble in order"
+    },
+    {
+      "pointer": "/rows/2/loop/3",
+      "vi": "Thay / sửa",
+      "en": "Replace / repair"
+    },
+    {
+      "pointer": "/rows/2/loop/4",
+      "vi": "Lắp lại, siết đúng lực",
+      "en": "Reassemble and tighten to the correct torque"
+    },
+    {
+      "pointer": "/rows/2/loop/5",
+      "vi": "Chạy thử",
+      "en": "Run a test"
+    },
+    {
+      "pointer": "/rows/3/loop/0",
+      "vi": "Bày hàng",
+      "en": "Display the goods"
+    },
+    {
+      "pointer": "/rows/3/loop/1",
+      "vi": "Chào khách",
+      "en": "Greet customers"
+    },
+    {
+      "pointer": "/rows/3/loop/2",
+      "vi": "Mặc cả",
+      "en": "Bargain"
+    },
+    {
+      "pointer": "/rows/3/loop/3",
+      "vi": "Cân",
+      "en": "Weigh"
+    },
+    {
+      "pointer": "/rows/3/loop/4",
+      "vi": "Gói, thu tiền",
+      "en": "Pack and collect payment"
+    },
+    {
+      "pointer": "/rows/4/loop/0",
+      "vi": "Đọc nước",
+      "en": "Read the water"
+    },
+    {
+      "pointer": "/rows/4/loop/1",
+      "vi": "Câu (giữ cơ chế cũ)",
+      "en": "Fish (keep the existing mechanics)"
+    },
+    {
+      "pointer": "/rows/4/loop/2",
+      "vi": "Quăng chài",
+      "en": "Cast the net"
+    },
+    {
+      "pointer": "/rows/4/loop/3",
+      "vi": "Chờ chài chìm",
+      "en": "Wait for the net to sink"
+    },
+    {
+      "pointer": "/rows/4/loop/4",
+      "vi": "Kéo thu, gỡ cá",
+      "en": "Haul in the net and remove the fish"
+    },
+    {
+      "pointer": "/rows/4/loop/5",
+      "vi": "Kéo lưới đêm (Thợ cả, 2–4 người)",
+      "en": "Haul the night net (Foreperson, 2–4 people)"
+    },
+    {
+      "pointer": "/rows/5/loop/0",
+      "vi": "Gõ theo nhịp",
+      "en": "Tap to the rhythm"
+    },
+    {
+      "pointer": "/rows/5/loop/1",
+      "vi": "Cất đàn",
+      "en": "Put away the instrument"
+    },
+    {
+      "pointer": "/props/reflector_disc",
+      "vi": "Tấm hắt sáng",
+      "en": "Light reflector"
+    },
+    {
+      "pointer": "/props/pose_marks",
+      "vi": "Dấu đứng",
+      "en": "Standing marks"
+    },
+    {
+      "pointer": "/props/guide_flag",
+      "vi": "Cờ dẫn đoàn",
+      "en": "Tour guide flag"
+    },
+    {
+      "pointer": "/props/stop_marker",
+      "vi": "Vòng điểm dừng",
+      "en": "Stop marker ring"
+    },
+    {
+      "pointer": "/props/moto_on_stand",
+      "vi": "Xe máy trên chân chống",
+      "en": "Motorbike on a stand"
+    },
+    {
+      "pointer": "/props/car_on_lift",
+      "vi": "Ô tô trên cầu nâng",
+      "en": "Car on a lift"
+    },
+    {
+      "pointer": "/props/parts_tray",
+      "vi": "Khay đồ",
+      "en": "Parts tray"
+    },
+    {
+      "pointer": "/props/torque_wrench",
+      "vi": "Cần siết lực",
+      "en": "Torque wrench"
+    },
+    {
+      "pointer": "/props/socket_set",
+      "vi": "Bộ khẩu",
+      "en": "Socket set"
+    },
+    {
+      "pointer": "/props/water_basin",
+      "vi": "Chậu nước tìm lỗ",
+      "en": "Water basin for finding holes"
+    },
+    {
+      "pointer": "/props/tube_patch_kit",
+      "vi": "Bộ vá săm",
+      "en": "Inner tube patch kit"
+    },
+    {
+      "pointer": "/props/air_hose",
+      "vi": "Vòi bơm",
+      "en": "Air hose"
+    },
+    {
+      "pointer": "/props/spare_parts",
+      "vi": "Linh kiện thay",
+      "en": "Spare parts"
+    },
+    {
+      "pointer": "/props/scale_dial",
+      "vi": "Cân đồng hồ",
+      "en": "Dial scale"
+    },
+    {
+      "pointer": "/props/plastic_bags",
+      "vi": "Túi ni-lông",
+      "en": "Plastic bags"
+    },
+    {
+      "pointer": "/props/price_slate",
+      "vi": "Bảng giá nhỏ",
+      "en": "Small price board"
+    },
+    {
+      "pointer": "/props/cast_net",
+      "vi": "Chài",
+      "en": "Cast net"
+    },
+    {
+      "pointer": "/props/night_net",
+      "vi": "Lưới đêm",
+      "en": "Night net"
+    },
+    {
+      "pointer": "/props/storm_lantern",
+      "vi": "Đèn bão",
+      "en": "Storm lantern"
+    },
+    {
+      "pointer": "/props/river_boat_ghe",
+      "vi": "Ghe câu nhỏ",
+      "en": "Small fishing boat"
+    },
+    {
+      "pointer": "/props/fish_basket",
+      "vi": "Giỏ cá",
+      "en": "Fish basket"
+    },
+    {
+      "pointer": "/props/bait_tin",
+      "vi": "Hộp mồi",
+      "en": "Bait tin"
+    },
+    {
+      "pointer": "/props/water_cues",
+      "vi": "Dấu hiệu đàn cá",
+      "en": "Signs of a fish school"
+    },
+    {
+      "pointer": "/groupTasks/tour_photo",
+      "vi": "Tour có thợ ảnh",
+      "en": "Tour with a photographer"
+    },
+    {
+      "pointer": "/groupTasks/stall_pair",
+      "vi": "Sạp hai người",
+      "en": "Two-person stall"
+    },
+    {
+      "pointer": "/groupTasks/night_net",
+      "vi": "Kéo lưới đêm",
+      "en": "Haul the night net"
+    }
+  ]
+}
