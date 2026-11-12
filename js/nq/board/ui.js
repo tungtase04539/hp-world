@@ -1,7 +1,10 @@
 import { BOARD_MAX_CHARS, checkBoardText, composeTemplate, latestLines } from './rules.js';
+import { acquireBoardStyle } from './style.js';
+
+function setUiText(node, text) { node.textContent = String(text ?? ''); }
 
 export function createBoardUI({ doc = globalThis.document, L, templates, seed = [], store, canFreeSay = () => false, emit, now = Date.now }) {
-  let root = null, disposed = false, restoreFocus = null;
+  let root = null, disposed = false, restoreFocus = null, releaseStyle = null;
   const removers = [];
   const localise = (pair, values = {}) => {
     const lang = doc.documentElement?.lang === 'en' ? 'en' : 'vi';
@@ -19,10 +22,11 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
     target.addEventListener(type, fn);
     removers.push(() => target.removeEventListener(type, fn));
   }
-  function element(tag, text, name) {
+  function element(tag, text, name, className) {
     const node = doc.createElement(tag);
-    if (text !== undefined) node.textContent = text;
+    if (text !== undefined) setUiText(node, text);
     if (name) node.name = name;
+    if (className) node.className = className;
     return node;
   }
   function close() {
@@ -34,28 +38,28 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
   }
   function open() {
     if (disposed || root) return false;
+    releaseStyle ??= acquireBoardStyle(doc);
     restoreFocus = doc.activeElement;
-    root = element('div'); root.className = 'nqBoardOverlay';
-    Object.assign(root.style, { position: 'fixed', inset: '0', zIndex: '1000', display: 'grid', placeItems: 'center', padding: 'max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px))', background: 'rgba(0,0,0,.7)' });
-    const panel = element('section'); panel.className = 'nqBoardPanel';
+    root = element('div', undefined, undefined, 'nqBoardOverlay');
+    const panel = element('section', undefined, undefined, 'nqBoardPanel');
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', label('title'));
-    Object.assign(panel.style, { width: '100%', maxWidth: '40rem', maxHeight: '90vh', overflow: 'auto', padding: '1rem', borderRadius: '.75rem', boxSizing: 'border-box', background: 'var(--panel, #18232c)', color: 'var(--text, #f5f5f0)' });
-    const title = element('h2', label('title'));
-    const closeButton = element('button', label('close')); closeButton.type = 'button';
-    Object.assign(closeButton.style, { position: 'sticky', top: '0', minHeight: '2.75rem' });
-    panel.append(title, closeButton, element('p', label('intro')), element('p', label('localNotice')));
-    const form = element('form', undefined, 'board-form');
-    const templateFields = element('div');
+    const header = element('header', undefined, undefined, 'nqBoardHeader');
+    const title = element('h2', label('title'), undefined, 'nqBoardTitle');
+    const closeButton = element('button', label('close'), undefined, 'nqBoardButton nqBoardClose'); closeButton.type = 'button';
+    header.append(title, closeButton);
+    const body = element('div', undefined, undefined, 'nqBoardBody');
+    body.append(element('p', label('intro'), undefined, 'nqBoardIntro'), element('p', label('localNotice'), undefined, 'nqBoardNotice'));
+    panel.append(header, body);
+    const form = element('form', undefined, 'board-form', 'nqBoardForm');
+    const templateFields = element('div', undefined, undefined, 'nqBoardTemplateFields');
     const controls = [closeButton];
     function picker(parent, name, caption, rows) {
-      const wrapper = element('label'), select = element('select', undefined, name);
-      Object.assign(wrapper.style, { display: 'block', marginBlock: '.75rem' });
-      Object.assign(select.style, { display: 'block', width: '100%', minHeight: '2.75rem', font: 'inherit' });
+      const wrapper = element('label', undefined, undefined, 'nqBoardField'), select = element('select', undefined, name, 'nqBoardControl');
       for (const row of rows) {
         const option = element('option', localise(row)); option.value = row.id; select.append(option);
       }
       select.value = rows[0]?.id ?? '';
-      wrapper.append(element('span', label(caption)), select); parent.append(wrapper); controls.push(select);
+      wrapper.append(element('span', label(caption), undefined, 'nqBoardLabel'), select); parent.append(wrapper); controls.push(select);
       return select;
     }
     const freeAtOpen = allowed();
@@ -69,25 +73,24 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
     const sig = picker(form, 'sig', 'signature', Object.entries(templates.signatures).map(([id, pair]) => ({ id, ...pair })));
     let textarea = null, freeFields = null;
     if (freeAtOpen) {
-      freeFields = element('label'); freeFields.hidden = true;
-      textarea = element('textarea', undefined, 'text'); textarea.rows = 4;
+      freeFields = element('label', undefined, undefined, 'nqBoardField nqBoardFreeFields'); freeFields.hidden = true;
+      textarea = element('textarea', undefined, 'text', 'nqBoardControl'); textarea.rows = 4;
       textarea.setAttribute('aria-label', label('text'));
-      Object.assign(textarea.style, { display: 'block', width: '100%', boxSizing: 'border-box', font: 'inherit' });
-      freeFields.append(element('span', label('text')), textarea, element('p', label('textHint', { max: BOARD_MAX_CHARS })));
+      freeFields.append(element('span', label('text'), undefined, 'nqBoardLabel'), textarea, element('p', label('textHint', { max: BOARD_MAX_CHARS }), undefined, 'nqBoardHint'));
       form.append(freeFields); controls.push(textarea);
     }
-    const preview = element('p'); preview.setAttribute('aria-label', label('preview'));
-    const status = element('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
-    const submit = element('button', label('submit')); submit.type = 'submit'; controls.push(submit);
-    form.append(preview, submit, status); panel.append(form, element('h3', label('recent')));
-    const list = element('ol'); panel.append(list); root.append(panel); doc.body.append(root);
+    const preview = element('p', undefined, undefined, 'nqBoardPreview'); preview.setAttribute('aria-label', label('preview'));
+    const status = element('p', undefined, undefined, 'nqBoardStatus'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    const submit = element('button', label('submit'), undefined, 'nqBoardButton nqBoardSubmit'); submit.type = 'submit'; controls.push(submit);
+    form.append(preview, submit, status); body.append(form, element('h3', label('recent'), undefined, 'nqBoardRecent'));
+    const list = element('ol', undefined, undefined, 'nqBoardList'); body.append(list); root.append(panel); doc.body.append(root);
     const ids = () => ({ o: opener.value, t: target.value, w: wish.value });
     function refreshPreview() {
       const free = kind.value === 'free';
       templateFields.hidden = free;
       if (freeFields) freeFields.hidden = !free;
       preview.hidden = free;
-      preview.textContent = localise({ vi: composeTemplate(templates, ids(), 'vi') ?? '', en: composeTemplate(templates, ids(), 'en') ?? '' });
+      setUiText(preview, localise({ vi: composeTemplate(templates, ids(), 'vi') ?? '', en: composeTemplate(templates, ids(), 'en') ?? '' }));
     }
     function refreshList() {
       list.replaceChildren();
@@ -98,7 +101,7 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
         const vi = latestLines({ ...input, lang: 'vi' })[0], en = latestLines({ ...input, lang: 'en' })[0];
         if (!vi || !en || !Object.hasOwn(templates.signatures, row.sig)) continue;
         const text = label('line', { text: localise({ vi, en }), signature: localise(templates.signatures[row.sig]) });
-        list.append(element('li', text));
+        list.append(element('li', text, undefined, 'nqBoardEntry'));
         if (++count >= 20) break;
       }
     }
@@ -117,23 +120,23 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
     });
     listen(form, 'submit', event => {
       event.preventDefault();
-      if (!Object.hasOwn(templates.signatures, sig.value)) { status.textContent = label('invalid'); return; }
+      if (!Object.hasOwn(templates.signatures, sig.value)) { setUiText(status, label('invalid')); return; }
       let entry;
       if (kind.value === 'tpl') {
-        if (!composeTemplate(templates, ids(), 'vi') || !composeTemplate(templates, ids(), 'en')) { status.textContent = label('invalid'); return; }
+        if (!composeTemplate(templates, ids(), 'vi') || !composeTemplate(templates, ids(), 'en')) { setUiText(status, label('invalid')); return; }
         entry = { kind: 'tpl', tpl: ids(), sig: sig.value };
       } else if (kind.value === 'free') {
         const freeSay = allowed() && !!textarea;
         const checked = checkBoardText(textarea?.value ?? '', { freeSay, schoolNames: templates.schoolNames });
         if (!checked.ok) {
           const key = checked.reasons.includes('no_free_say') ? 'noFreeSay' : checked.reasons.includes('too_long') ? 'tooLong' : 'declined';
-          status.textContent = label(key, { max: BOARD_MAX_CHARS }); return;
+          setUiText(status, label(key, { max: BOARD_MAX_CHARS })); return;
         }
         entry = { kind: 'free', text: checked.text, sig: sig.value };
-      } else { status.textContent = label('invalid'); return; }
+      } else { setUiText(status, label('invalid')); return; }
       const result = store.post({ ...entry, at: now() });
-      if (!result.ok) { status.textContent = label(result.reason === 'daily' ? 'daily' : 'invalid'); return; }
-      status.textContent = label(result.persisted ? 'saved' : 'savedMemory');
+      if (!result.ok) { setUiText(status, label(result.reason === 'daily' ? 'daily' : 'invalid')); return; }
+      setUiText(status, label(result.persisted ? 'saved' : 'savedMemory'));
       if (textarea) textarea.value = '';
       refreshList();
       notify({ type: 'board_post', kind: entry.kind, sig: entry.sig });
@@ -141,6 +144,6 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
     refreshPreview(); refreshList(); closeButton.focus();
     return true;
   }
-  function dispose() { close(); disposed = true; }
+  function dispose() { close(); releaseStyle?.(); releaseStyle = null; disposed = true; }
   return { open, close, dispose, isOpen: () => root !== null };
 }

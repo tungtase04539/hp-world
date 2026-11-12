@@ -89,6 +89,11 @@ test('SC01 core school count', () => {
   assert.ok(n>=38,'SC01 core schools '+n+' < 38');
 });
 
+test('SC01FU at most eight core schools remain gate-only', () => {
+  const only=schools().filter(s=>s.zone==='core'&&s.synth===2);
+  assert.ok(only.length<=8, 'SC01FU gate-only '+only.length+' > 8: '+only.map(s=>s.id).join(', '));
+});
+
 test('SC01 levels reject ambiguity and names retain school types and qualifiers', async () => {
   schools();
   const { levelOf, namesFor, nonSchool } = await import('../../tools/gen_schools.mjs');
@@ -126,8 +131,40 @@ test('SC01 inferred campuses pull sides and refuse impossible road clearance', a
   assert.equal(inside(neighbour.center,result),false,'neighbour centroid excluded');
   for (const p of building.P) assert.ok(inside(p,result)&&edgeDist(p,result)>=.5-1e-7,'building buffer retained');
   for(let i=0;i<result.length;i++) assert.ok(segmentDist(result[i],result[(i+1)%result.length],road.a,road.b)>=3.3-1e-7,'road clearance retained');
+  const tight={a:[4996.35,4990],b:[4996.35,5030],fl:3,bounds:[4996.35,4990,4996.35,5030]};
+  const reduced=synthCampus(building,{roads:[tight],buildings:[building]});
+  assert.ok(reduced,'a reduced building buffer recovers a campus');
+  for (const p of building.P) assert.ok(inside(p,reduced)&&edgeDist(p,reduced)>=.25-1e-7,'at least 0.25 m from the building');
+  for(let i=0;i<reduced.length;i++) assert.ok(segmentDist(reduced[i],reduced[(i+1)%reduced.length],tight.a,tight.b)>=3.3-1e-7,'reduced buffer keeps full road clearance');
   const blocked={a:[4998,4990],b:[4998,5030],fl:3,bounds:[4998,4990,4998,5030]};
   assert.equal(synthCampus(building,{roads:[blocked],buildings:[building]}),null,'road closer than building buffer refuses envelope');
+});
+
+test('SC01FU synthetic yards clip roads before rounding and avoid occupied land', async () => {
+  const { yardCampuses } = await import('../../tools/gen_schools.mjs');
+  assert.equal(typeof yardCampuses,'function','point schools can receive a courtyard');
+  const gate={x:5000,z:5000,th:0,w:4};
+  const roads=[
+    {a:[4990,5003],b:[5010,5003],fl:3,bounds:[4990,5003,5010,5003]},
+    // A finite segment's endpoint, rather than its infinite supporting line,
+    // is the closest road feature to the yard's center.
+    {a:[5007,4994],b:[5010,4994],fl:3,bounds:[5007,4994,5010,4994]},
+  ];
+  const yards=[...yardCampuses(gate,{roads,buildings:[]})];
+  assert.ok(yards.length,'clipping retains a usable courtyard');
+  assert.ok(signed(yards[0])<144,'the initial 12 x 12 rectangle was clipped');
+  for(const P of yards) {
+    assert.ok(signed(P)>=50,'CCW courtyard area');
+    for(const p of P) for(const v of p) assert.ok(Math.abs(v*10-Math.round(v*10))<1e-7,'0.1 m coordinates');
+    for(const road of roads) {
+      assert.equal(inside(road.a,P)||inside(road.b,P),false,'road cannot cross or lie inside the courtyard');
+      for(let i=0;i<P.length;i++) assert.ok(segmentDist(P[i],P[(i+1)%P.length],road.a,road.b)>=road.fl+.3-1e-7,'full clearance after rounding');
+    }
+  }
+  const occupied={P:[[4980,4980],[5020,4980],[5020,5010],[4980,5010]]};
+  assert.deepEqual([...yardCampuses(gate,{roads,buildings:[occupied]})],[],'a surrounding building cannot become an empty yard');
+  const blocked={a:[4980,5000],b:[5020,5000],fl:30,bounds:[4980,5000,5020,5000]};
+  assert.deepEqual([...yardCampuses(gate,{roads:[blocked],buildings:[]})],[],'insufficient road-free area keeps the gate-only fallback');
 });
 
 test('SC01 schema, seeds and source fingerprints', () => {
@@ -174,7 +211,8 @@ test('SC01 campus rings and real building blocks', () => {
       assert.ok(Number.isInteger(block.fl) && block.fl >= lo && block.fl <= hi, s.id + ' floors');
     }
     if (s.synth === 1) for (const segment of segments) {
-      for (let i = 0; i < P.length; i++) assert.ok(segmentDist(P[i], P[(i + 1) % P.length], segment.a, segment.b) >= segment.fl + .29, s.id + ' synthetic road clearance');
+      assert.equal(inside(segment.a,P)||inside(segment.b,P),false,s.id+' no road inside synthetic campus');
+      for (let i = 0; i < P.length; i++) assert.ok(segmentDist(P[i], P[(i + 1) % P.length], segment.a, segment.b) >= segment.fl + .3-1e-7, s.id + ' synthetic road clearance');
     }
   }
 });
