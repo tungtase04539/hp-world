@@ -24,23 +24,24 @@ function fakeIDB({ fail = false, quota = false } = {}) {
           put: (value, key) => request(tx, () => { if (quota) throw Error('QuotaExceededError'); map.set(key, value); return key; }),
           delete: key => request(tx, () => { map.delete(key); return undefined; }),
           clear: () => request(tx, () => { map.clear(); return undefined; }),
-          openCursor: () => {
+          openCursor: (keysOnly = false) => {
             const r = {}, entries = [...map.entries()]; let i = 0;
             tx.pending++;
             const next = () => queueMicrotask(() => {
               if (fail) { r.error = new Error('denied'); r.onerror?.({ target: r }); tx.pending--; return; }
               if (i >= entries.length) { r.result = null; r.onsuccess?.({ target: r }); tx.pending--; if (!tx.pending) queueMicrotask(() => tx.oncomplete?.({ target: tx })); return; }
-              const [key, value] = entries[i++]; r.result = { key, value, continue: next }; r.onsuccess?.({ target: r });
+              const [key, value] = entries[i++]; r.result = { key, ...(keysOnly ? {} : { value }), continue: next }; r.onsuccess?.({ target: r });
             });
             next(); return r;
           },
+          openKeyCursor() { return this.openCursor(true); },
         };
       },
     };
     return tx;
   };
   return {
-    seed(key, row) { rows.set(key, row); },
+    seed(key, row) { rows.set(key, row); stores.get('meta').set(key, row && { bytes: row.bytes, used: row.used, signature: row.signature }); },
     open() {
       if (fail) throw new Error('private mode');
       const r = {};
