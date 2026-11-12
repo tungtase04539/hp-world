@@ -142,6 +142,30 @@ async function fixture({ tier = 1, count = 3, search = '?qa=1&npcm=1', hostname 
 }
 
 if (process.env.NPCM7_RECORD_GOLDEN !== '1') {
+  test('identity finalization rejects server and browser faults arriving after a passing capture', async () => {
+    const { finalizeIdentityResult } = await import('../../tools/qa/npcm_identity.mjs');
+    assert.equal(typeof finalizeIdentityResult, 'function', 'cleanup must finalize the gate after all responses settle');
+    const result = { pass: true, errors: [], serverErrors: [] };
+    assert.equal(finalizeIdentityResult(result).pass, true);
+    result.serverErrors.push({ arm: 'proxy', path: 'assets/lechan.glb', error: 'Premature close' });
+    assert.equal(finalizeIdentityResult(result).pass, false, 'a late stream fault must revoke an earlier passing verdict');
+    assert.deepEqual(result.errors, ['identity server errors after cleanup']);
+    finalizeIdentityResult(result); assert.equal(result.errors.length, 1, 'finalization is idempotent');
+    assert.equal(finalizeIdentityResult({ pass: true, errors: ['browser close failed'], serverErrors: [] }).pass, false);
+    assert.equal(finalizeIdentityResult({ pass: false, errors: [], serverErrors: [] }).pass, false);
+  });
+
+  test('identity rejects reused evidence before source admission and preserves existing captures', async t => {
+    const { runIdentity } = await import('../../tools/qa/npcm_identity.mjs');
+    const out = await fs.mkdtemp(new URL('.npcm7-identity-evidence-', root));
+    t.after(() => fs.rm(out, { recursive: true, force: true }));
+    const previous = { 'result.json': '{"pass":true,"previousRun":true}\n', 't3-base-01-K1-n01.png': 'previous capture' };
+    for (const [name, bytes] of Object.entries(previous)) await fs.writeFile(path.join(out, name), bytes);
+    await assert.rejects(runIdentity({ base: '0'.repeat(40), out }), /fresh empty evidence directory required/);
+    assert.deepEqual((await fs.readdir(out)).sort(), Object.keys(previous).sort());
+    for (const [name, bytes] of Object.entries(previous)) assert.equal(await fs.readFile(path.join(out, name), 'utf8'), bytes);
+  });
+
   test('identity comparator decodes all PNG row filters and counts exact RGBA pixel differences', async () => {
     await feature();
     const { pngPixels, pixelDifference, compareIdentityCaptures, freezeCaptureClock } = await import('../../tools/qa/npcm_identity.mjs');
