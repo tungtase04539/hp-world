@@ -9,10 +9,29 @@
 import fs from 'fs';
 import path from 'path';
 import { openGame, args, defaultOut } from './qa/launch.mjs';
+import { dismissTourCoach } from './qa/tour_cleanup.mjs';
 const A = args();
 const OUT = A.get('out', defaultOut('tour'));
 fs.mkdirSync(OUT, { recursive: true });
 const g = await openGame({ port: A.get('port', '8177'), quality: A.get('quality', 'full') });
+const cleanupRows = [];
+async function captureTourShot(shot) {
+  const row = { shot, file: `tour-${shot}.png`, observed: 'unknown', attemptedClick: false, success: false, captured: false };
+  cleanupRows.push(row);
+  try {
+    Object.assign(row, await dismissTourCoach(g.pg));
+    await g.pg.screenshot({ path: path.join(OUT, row.file) });
+    row.captured = true;
+  } catch (error) {
+    Object.assign(row, error.cleanup || {});
+    row.success = false;
+    row.diagnostic = error.message;
+    throw new Error(`Tour screenshot ${row.file} failed: ${error.message}`, { cause: error });
+  } finally {
+    fs.writeFileSync(path.join(OUT, 'tour-ui-cleanup.json'), JSON.stringify(cleanupRows, null, 2) + '\n');
+  }
+}
+try {
 let stops = [];
 if (g.hpReadyMs) {
   await g.pg.waitForTimeout(3000);
@@ -160,14 +179,16 @@ if (g.hpReadyMs) {
       hp.teleport(s.x, s.z, s.yaw, s.pitch, s.dist); hp.player.group.visible = false;
     }, s);
     await g.pg.waitForTimeout(+A.get('wait', '1800'));
-    await g.pg.screenshot({ path: path.join(OUT, `tour-${s.name}.png`) });
+    await captureTourShot(s.name);
   }
   await g.pg.evaluate(() => { const hp = window.__hp; hp.setTime(0.4); hp.teleport(-71, 13, 0, 0.3, 12); hp.aerial(-71, 13, 340); });
   await g.pg.waitForTimeout(2500);
-  await g.pg.screenshot({ path: path.join(OUT, 'tour-aerial_center.png') });
+  await captureTourShot('aerial_center');
 }
 for (const s of stops) if (s.d !== undefined) console.log(`${s.name.padEnd(11)} đứng (${Math.round(s.x)},${Math.round(s.z)}) cách ${s.d} m — tia giữa ${s.clear ? 'thoáng' : 'BỊ CHE bởi ' + s.hit}, tia bên thoáng ${s.side}/4, thân cây ống kính ${(s.lens * 100).toFixed(0)} %, cây che địa danh ${(s.occ * 100).toFixed(0)} %${s.up ? ', CÓ MÁI TRÊN ĐẦU' : ''} (thử ${s.tested} điểm, ${s.nTrees} cây) [điểm đầu ${JSON.stringify(s.first)}]`);
 console.log(`${stops.length + 1} ảnh → ${OUT}  (XEM BẰNG MẮT từng ảnh)`);
 console.log(g.errors.length ? 'ERRORS:\n' + g.errors.join('\n') : 'NO JS ERRORS');
-await g.close();
+} finally {
+  await g.close();
+}
 process.exit(g.errors.length || !g.hpReadyMs ? 1 : 0);
