@@ -1,3 +1,13 @@
+## 2026-11-13 CIFIX57 — native admission NX256 khác nhau giữa Mac và Linux CI
+
+- Đúng lệnh CI `cd server && node --test --test-concurrency=1 test/nx256_http_abort.test.js` đã xanh 38/0/0 (đạt/hỏng/skip) trên base ghim `04f5a2edfb7c179face33a9d4c338b34b130400e`, Mac arm64/Node 24.22.2. Adapter, test và fixture vẫn khớp byte với merge NX256; không suy có bản sửa mã sau merge từ kết quả xanh trên nền tảng khác.
+- Chín lỗi trong log Linux được cấp đều là `loadUws() === null`: một ca loader và tám ca loopback dừng trước tạo transport; 21 ca adapter xác định và tám ca loopback ws đạt. Log này không in lỗi loader gốc: GLIBC_2.38 ở CIFIX35/43/44 là đầu mối, chưa phải chẩn đoán xác minh lại cho NX256. Giữ admission native thật theo đặc tả, không đổi ws/auto hoặc skip; xem `docs/CIFIX57_REPORT.md`.
+- Đọc version/symbol ELF Linux của dependency được cấp trên Mac xác nhận `__isoc23_strtoull/strtol/strtoul` cần GLIBC_2.38; hash binary khớp CIFIX43. Fault injection chỉ chặn native (cho cache fixture giả hoạt động) tái tạo đúng 29/9/0 và tên lỗi CI. Hai đối chứng này không thay cho chạy lại native Linux hoặc chứng minh đã sửa CI.
+## 2026-11-13 CIFIX59 — pin Git SHA-256 sau NX300
+
+- `parseAssetsSha` phải nhận cả pin SHA-1 lịch sử 7–40 ký tự và OID SHA-256 đủ 64 ký tự hex thường. NX300 siết thành `{7,40}`, làm caller NX48 dùng kho `--object-format=sha256` nhận `null` rồi báo `i1_manifest_pin_invalid`; báo cáo NX300 đã ghi nhận xung đột này trước khi merge.
+- Chỉ thêm nhánh đúng 64 ký tự, vẫn từ chối 41–63 hoặc >64, ký tự escape/nonhex, khai báo trùng, phép gán và biểu thức động. Giữ nguyên bộ đọc token, comment/string/template/regex opaque, cú pháp pin cũ và mọi test cũ. Test mới `tests/pages/cifix59_sha256_pin.test.mjs` đỏ trên base ghim ở assertion pin 64, kiểm thêm các biên từ chối; xem `docs/CIFIX59_REPORT.md`.
+
 ## 2026-11-13 CIFIX55 — hash nguồn Sổ sau NYBe
 
 - `gen_so16` băm nguyên byte các đầu vào repo vào `art.provenance.repoAnchors`. Thêm `facts[].en` không đổi `authoredMeta` nhưng vẫn đổi SHA-256: NYBe để lại đúng hai hash cũ của `cong_trinh.json`/`chuyen_cu.json`, khiến hai test tái lập G16a/NX46 đỏ ở `content/v2/so16/art.json`.
@@ -2453,6 +2463,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-13 CIFIX57 — NX256 trên Mac:** Đúng lệnh CI đã xanh 38/0/0 trên base ghim `04f5a2e`; adapter/test/fixture không đổi từ merge NX256. Chín lỗi Linux được cấp đều dừng ở native admission, chưa có `loadUws.error` để chốt lỗi loader chi tiết. Giữ nguyên mã/test; không coi Mac xanh là sửa Linux hoặc dựng ca đỏ giả để nhận nghiệm thu. Xem `docs/CIFIX57_REPORT.md`.
+- **2026-11-13 CIFIX58 — NX257:** Đúng lệnh CI đã xanh trên base ghim `04f5a2edfb7c179face33a9d4c338b34b130400e` ở Mac arm64: 13 đạt/0 hỏng/0 skip, gồm smoke native HTTP/PING với hai worker đã join. Tám tệp runtime/test/package liên quan giống byte với merge NX257; không có bản sửa sau merge để quy công. Log Linux được cấp dừng ở `loadUws()` trước boot, không in lỗi loader gốc; không suy từ Mac xanh rằng đã chữa native Linux hoặc nới assertion bắt buộc native. Giữ nguyên mã/test theo mục “đã xanh”; xem `docs/CIFIX58_REPORT.md`, bằng chứng `/Users/macstudio/hp-world-work/jobs-out/CIFIX58/`.
 - **2026-11-13 CIFIX56 — NX154 vòng 2:** Đúng lệnh CI đã xanh trên base ghim `be5f896f9ee5cf00964420a546dec443cf0b267e`: 18 đạt/0 hỏng/0 skip; sáu ca NYFcFU saved-state cũng đạt. Giữ nguyên mã/test theo nhánh “đã xanh” của nhiệm vụ; reconciliation lô mới và fixture raw shops ghim hash của CIFIX38 đều đã có. Log CI được cấp chỉ có một ca đạt rồi SIGKILL, chưa chứng minh nguyên nhân tín hiệu; không suy từ kết quả Mac rằng đã chữa lỗi kill trên Linux. Chi tiết và bằng chứng: `docs/CIFIX56_REPORT.md`, `/Users/macstudio/hp-world-work/jobs-out/CIFIX56/`.
 - **2026-11-12 CIFIX54 — NX111:** Giới hạn mỗi bước ride ở một nhịp 100 ms để không tiêu lại thời gian mà heartbeat đã báo đứng yên. Trace nguyên nhân và ca gây trễ 4 s qua WS thật đỏ trên mã gốc, xanh trên bản sửa; test NX111 cũ không đổi. Chi tiết trước/sau, lệnh và giới hạn tại `docs/CIFIX54_REPORT.md`, `/work/evidence/CIFIX54/`.
 - **2026-11-12 CIFIX52 — NX176 vòng 2:** Đã xanh trên `486028f68a057098c2014bc49f1488284ba06794`: đúng lệnh CI 53 đạt/0 hỏng/0 skip, đủ 37 ca route/refill. Giữ nguyên mã/test theo mục 1 của việc; log CI cũ là SIGKILL, chưa xác minh nguyên nhân. Xem `docs/CIFIX52_REPORT.md`, bằng chứng `/work/evidence/CIFIX52/`.
