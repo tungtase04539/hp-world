@@ -1,0 +1,98 @@
+{
+  "fixtures": {
+    "clip_n1nam_walk.glb": {
+      "bytes": 74116,
+      "fixtureSha256": "3a973f4b86b6024b9c3b1429413682b5760fe5c44bb4c0e192b6050254d14881",
+      "input": "n1_nam.glb",
+      "inputSha256": "5d9990dce1c53f17efc899639de6e3a3021f36435c509ae4cc476ce7ab29c84e",
+      "tool": "Node 24.22.2; glb.mjs::clipFixture",
+      "transform": "retain original joint ancestor hierarchy and Walk samplers, rename Walk; drop all meshes, materials and image bytes"
+    },
+    "clip_n1nu_walk.glb": {
+      "bytes": 44728,
+      "fixtureSha256": "54e95b63b48bd91321bd814d88a1907d7f80d2bb18bf574241e0cb3d996e03b7",
+      "input": "n1_nu.glb",
+      "inputSha256": "09249d7d3b5aa0217b463502075d81e42f8d1b3b2fd0ca98cfc6001127214cfb",
+      "tool": "Node 24.22.2; glb.mjs::clipFixture",
+      "transform": "retain original joint ancestor hierarchy and Walk samplers, rename Walk; drop all meshes, materials and image bytes"
+    },
+    "clip_npcf_walk.glb": {
+      "bytes": 68360,
+      "fixtureSha256": "d7fd8bb23ddea60fa0072a17474d9b3a0cc1fd57c29067ae448dbc74ac0ed651",
+      "input": "npcF_walk_arm.glb",
+      "inputSha256": "6b71b101e1081ffb6efd67dc0ead6ce6f3db22364ba2087b43fa64432e041c56",
+      "tool": "Node 24.22.2; glb.mjs::clipFixture",
+      "transform": "retain original joint ancestor hierarchy and Walk samplers, rename Walk; drop all meshes, materials and image bytes"
+    },
+    "clip_npcm_walk.glb": {
+      "bytes": 68148,
+      "fixtureSha256": "4ccffb6e155ad17f1ff8c2d9d8bcff0cd76873f77d5e7e8d95db53be8726d6b6",
+      "input": "npcM_walk_arm.glb",
+      "inputSha256": "0e67c146f106e3686d1189bf666b30368247d68987a206c5d9d7d9f4b0a37fa7",
+      "tool": "Node 24.22.2; glb.mjs::clipFixture",
+      "transform": "retain original joint ancestor hierarchy and Walk samplers, rename Walk; drop all meshes, materials and image bytes"
+    },
+    "rest_n1nam.json": {
+      "bytes": 30139,
+      "fixtureSha256": "0b0df17f6e4cdfd229350a2eed8acc26e1a0dc4a7c204d4076fd01cc94dc2f2a",
+      "input": "n1_nam.glb",
+      "inputSha256": "5d9990dce1c53f17efc899639de6e3a3021f36435c509ae4cc476ce7ab29c84e",
+      "tool": "Node 24.22.2; glb.mjs",
+      "transform": "24 named joints; original local TRS and world rest transforms in metres; external parent retained in rootTransform"
+    },
+    "rest_n1nu.json": {
+      "bytes": 29989,
+      "fixtureSha256": "5907a0f457d96fb55124c74d19f657714e60dd24f6e66c7cb7077fcbf29913a3",
+      "input": "n1_nu.glb",
+      "inputSha256": "09249d7d3b5aa0217b463502075d81e42f8d1b3b2fd0ca98cfc6001127214cfb",
+      "tool": "Node 24.22.2; glb.mjs",
+      "transform": "24 named joints; original local TRS and world rest transforms in metres; external parent retained in rootTransform"
+    },
+    "rest_npcf.json": {
+      "bytes": 30056,
+      "fixtureSha256": "2ac9564c04c58a75fa28b0150e3756f38d4591fef6cf1ebe14090bfc782fb6f4",
+      "input": "npcF_rigged.glb",
+      "inputSha256": "e9b49ce2fe7dd7fefbe2d4e78cf5af4f156d3d8e1f52f991d46671b0a7b86956",
+      "tool": "Node 24.22.2; glb.mjs",
+      "transform": "24 named joints; original local TRS and world rest transforms in metres; external parent retained in rootTransform"
+    },
+    "rest_npcm.json": {
+      "bytes": 29903,
+      "fixtureSha256": "c1a82123bc55a25f51455cb57649045f40e4a6bc1c88a42e56fa86f6c865d4c5",
+      "input": "npcM_rigged.glb",
+      "inputSha256": "83b2953e400d74738ec2ad9a935b30d5ab7b6b871a7b4a7dcb4fcde0b0cfc91f",
+      "tool": "Node 24.22.2; glb.mjs",
+      "transform": "24 named joints; original local TRS and world rest transforms in metres; external parent retained in rootTransform"
+    },
+    "trial_f_l1.glb": {
+      "bytes": 156516,
+      "fixtureSha256": "5fc282e3f486a74e64d2b4b9771383ff1fa04217b87d1c8b1df49e2ab6568914",
+      "input": "npcF_rigged.glb",
+      "inputSha256": "e9b49ce2fe7dd7fefbe2d4e78cf5af4f156d3d8e1f52f991d46671b0a7b86956",
+      "tool": "Blender 5.2.3 LTS; decimate.py",
+      "transform": "position-only weld at 1e-7 local units; split source edges with >2 faces without deleting faces; preserve every corner UV; independent COLLAPSE to <=1500 triangles; validate collapsed mesh before measurements/export; keep 24 joints; largest four bone weights renormalized; no textures, materials or animation",
+      "validation": {
+        "joints": 24,
+        "maxInfluences": 4,
+        "maxWeightSumError": 1.1175870895385742e-7,
+        "tris": 1370
+      }
+    },
+    "trial_m_l1.glb": {
+      "bytes": 155860,
+      "fixtureSha256": "5e7d96f207e46678bb194af3a1c2515be55e46b5ea56bb6b1cd2551a007d3971",
+      "input": "npcM_rigged.glb",
+      "inputSha256": "83b2953e400d74738ec2ad9a935b30d5ab7b6b871a7b4a7dcb4fcde0b0cfc91f",
+      "tool": "Blender 5.2.3 LTS; decimate.py",
+      "transform": "position-only weld at 1e-7 local units; split source edges with >2 faces without deleting faces; preserve every corner UV; independent COLLAPSE to <=1500 triangles; validate collapsed mesh before measurements/export; keep 24 joints; largest four bone weights renormalized; no textures, materials or animation",
+      "validation": {
+        "joints": 24,
+        "maxInfluences": 4,
+        "maxWeightSumError": 1.1210795491933823e-7,
+        "tris": 1493
+      }
+    }
+  },
+  "schema": "npcm-fixtures/1",
+  "snapshot": "c1d08989dc68556188ede56d7ba1d6ac28c4b01b"
+}
