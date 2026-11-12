@@ -236,3 +236,10 @@ test('NQ05 shingle tool: import-safe normalization, HTML entities, all windows a
   assert.equal(tool.fetchURL('https://haiphong.gov.vn/reference'), 'https://haiphong.gov.vn/reference');
   assert.throws(() => tool.fetchURL('http://example.org/reference'), /HTTPS/);
 });
+
+test('NQ05 sources: every milestone and figure source url is listed in SOURCES.md', () => {
+  const doc = readFileSync(new URL('../../docs/nq/SOURCES.md', import.meta.url), 'utf8');
+  const urls = [...history.milestones, ...(plaques.figures || [])].flatMap(item => (item.sources || []).map(s => s.url));
+  assert.ok(urls.length > 0);
+  for (const url of urls) assert.ok(doc.includes(url) || doc.includes(decodeURI(url)), 'missing in SOURCES.md: ' + url);
+});
