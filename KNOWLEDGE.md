@@ -882,6 +882,8 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
+- **CIFIX45 / NYAf (12/11/2026):** ngân sách cây tính hàng đợi đã cài qua hook, không chỉ `pend.plants` do producer đề xuất. Hai trường từng thêm bốn phượng (4.224/2.248 tris T3/T1), vượt trần cộng dồn 2.112/1.124 và làm delta T3 +1.606. NYAfFU đã có `schoolPlan` giữ một cây mỗi trường ở cả worker/cache/fallback, đồng bộ metadata; giữ trần và delta <= 0 trong test. Đúng lệnh CI NX142 đã xanh trên `ffadd2e1` (2 đạt/0 hỏng/0 skip); CIFIX45 không đổi mã/test. Xem `docs/CIFIX45_REPORT.md`.
+
 - **REL1 Pages (04/11/2026):** lỗi fallback A11 do import liền dòng/không khoảng trắng sau minify được sửa bằng scanner token static ESM trong `idle_build.js`; addon Three.js cũng đi qua rewrite đệ quy để xử lý bare `three` bên trong. Đích resolve relative/device và builder không đổi. Hai vòng ABBA/profile trên RTX 4060: median LM đồng bộ trước ready phone 673,0 → 37,8 ms, PC 764,85 → 32,25 ms; đủ 14 module và 3 font, không fallback, tam giác từng module khớp. Ảnh pixel tuyệt đối còn khác; xem giới hạn parity trong báo cáo REL1, không suy ra chứng nhận hình ảnh từ latency.
 
 Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
@@ -2233,6 +2235,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 `?quest3=1` chỉ mở client thử; `QUEST3_ENABLED=false` trên server vẫn là cổng phát hành. Dashboard admin `/admin/api/quest3/metrics?day=YYYY-MM-DD` chỉ trả số gộp, ngày Việt Nam; bước/kẹt/bỏ qua là ảnh chụp hiện tại, không phải lịch sử theo ngày. Schema chưa có mốc bắt đầu/kết thúc tutorial nên thời lượng 20–30 phút trả `null`, không suy từ `updated_at`. `economy_daily` được dọn quá 180 ngày mỗi 6 giờ bằng timer quản lý của app. Probe an toàn: `node server/bots/quest3_probe.mjs`; không dùng dữ liệu thật. Số đo A/B bật/tắt phải ghi GPU/tier và không đánh đồng với A/B bản `dot3` tại thời điểm cắt nhánh.
 ## 8e. Thời tiết ENV5 (thí điểm 24/10/2026)
 
+- **Sổ sai lầm #93 (NX168FFU; noibo chưa có sổ §8e — khi gộp vào dot3 chuyển xuống sau #92):** authority.context(id,{q}) trong db.tx phải nhận q — thiếu q thì gateway đọc venue bằng app.db và treo PGlite (1 kết nối) / làm cạn pool pg; adapter bọc phải chuyển `(id,options)`.
+
 - `js/weather.js`: lõi JS thuần v1, 9 trạng thái và bảng mùa/giờ A1. Giữ theo phút **thật**; smoothstep mây/fog/gió 60–90s, mưa 10s, pha âm u trung gian 45s khi nhảy xa. Sương tan 45s sau 09:00 game, không bật lại ở biên hold. Ướt tính giải tích từ lịch sử; phùn/nồm tách độ ẩm và lượng mưa, nền khô chậm 3–6 phút.
 - Đồng bộ dùng `net.weatherClock()` nối **ClockSync + dayEpoch/dayLength sẵn có**, hàm `dayTAt` chung (có pha 09:00), seed `0x48505735`, epoch `2026-01-01T00:00Z`, version 1. Mùa theo tháng lịch VN UTC+7 từ server time. Seed + revision quyết trạng thái và thời gian giữ; late join/reconnect dựng lại cùng lịch, không gửi từng hạt. Cache tối đa 512 mốc; dựng lạnh trước Start, đổi epoch server dựng từng lát 1.500 event rồi sửa hình 10s. Snapshot chuẩn tách khỏi nội suy hình; mất mạng giữ pha. Seed/version cấu hình từ server và snapshot schema A5 đầy đủ là việc tích hợp tiếp.
 - Solo neo Date.now **một lần** vào performance.now; ngày game 1.440s, cùng pha thế giới. Sai đồng hồ máy solo vẫn có thể lệch trời; online sau ClockSync mới có cam kết chung. `?time=` và `__hp.setTime()` vẫn ép giờ được, không tua thời gian giữ thời tiết.
@@ -2400,6 +2404,10 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 NX168FFU:** bổ sung census tĩnh các caller `quest3Authority.context` và adapter truyền `{q}` trong transaction; đối chứng âm bỏ q/options chỉ chạy trên chuỗi nguồn trong bộ nhớ. Tái chạy riêng các tệp I1a/I1e/NX102/NX112/NX140/NX91, ghi số đạt/hỏng/hủy và quy lỗi theo thông báo ở `docs/NX168F_REPORT.md`; NX83 nằm riêng trong `tests/pages/nx83_release_fixture_lifetime.test.mjs`, ngoài hai thư mục gợi ý. Chỉ đổi tài liệu/test, không đổi hành vi runtime.
+
+- **2026-11-12 CIFIX45:** `tests/nx142_lm_budget.test.mjs` đã xanh trên `ffadd2e114cf252f46974630660a8b1ee08d8965`: 2 đạt/0 hỏng/0 skip bằng đúng lệnh CI. NYAfFU đã giới hạn tổng hai phượng qua `schoolPlan`; test đo hàng đợi hook thực tế, giữ trần và delta <= 0. Chỉ ghi tài liệu, không sửa mã/test đã xanh. Nguyên nhân lịch sử, đối chiếu nguồn và bằng chứng: `docs/CIFIX45_REPORT.md`, `/work/evidence/CIFIX45/`.
 
 - **2026-11-12 CIFIX41:** Fixture R5 của NX195 chứa đường dẫn Windows và `Program Files` trong source thô, làm census E10 báo nhầm đầu vào host. Dựng đường dẫn tổng hợp từ segment, rồi đối chiếu từng byte của toàn bộ fixture và kết quả rule với snapshot đầu lượt; không thêm env gate giả, allowance hay đổi kỳ vọng. Core năm rule, assertion và scan repo giữ nguyên. Phân biệt finding NX195 với finding NX142 độc lập có sẵn trên base `fc158a0`; xem `docs/CIFIX41_REPORT.md`.
 - **2026-11-12 CIFIX44 — NX110:** Tái hiện nguyên lệnh trên `e344a0b4`: trước/sau 1 đạt/6 hỏng/0 skip. Sáu ca đều dừng ở boot do uWS Linux ABI137 yêu cầu GLIBC_2.38 trong hộp 2.36; `safeFailure` che lỗi thành `nx110_run_failed`. A0 NXZaR bắt buộc native thật, nên giữ nguyên mã/test và ghi NO-GO, cần cấp binary/runner tương thích. Xem `docs/CIFIX44_REPORT.md`, `/work/evidence/CIFIX44/`.
