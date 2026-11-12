@@ -1,5 +1,6 @@
 // D13b: decoding and terrain preparation never run in the gameplay thread.
 import { groundHeightNoDeck } from './terrain.js';
+import { simplifyHorizonGroup } from './horizon_simplify.js';
 
 // Decoded tile payloads stay in the worker between merges. The main thread only
 // receives the compact merged buffers, so a camera move never briefly exposes
@@ -58,7 +59,11 @@ async function onMessage({data:m}) {
       const buckets=new Map();
       for(const tile of decoded){const key=tile.group||`r${tile.ring}s${tile.sector}`;let group=buckets.get(key);if(!group)buckets.set(key,group=[]);group.push(tile);}
       const groups=[],transfer=[];
-      for(const [key,group] of buckets){const merged=mergeHorizonBuffers(group);groups.push({key,ring:group[0].ring,sector:group[0].sector,n:merged.n,b:merged.b,core:merged.core});transfer.push(merged.b,merged.core.buffer);}
+      const simplifyRings=Array.isArray(m.simplify?.rings)?m.simplify.rings:[];
+      for(const [key,group] of buckets){
+        const ring=group[0].ring,source=mergeHorizonBuffers(group),merged=simplifyRings.includes(ring)?simplifyHorizonGroup(source,{ring}):source;
+        groups.push({key,ring,sector:group[0].sector,n:merged.n,b:merged.b,core:merged.core,...(merged.bounds?{bounds:merged.bounds}:{})});transfer.push(merged.b,merged.core.buffer);
+      }
       self.postMessage({id:m.id,kind:'merged',groups,tiles:entries.map(t=>t.key)},transfer);
     } else if(m.kind==='tile') {
       // Keep the old single-tile worker contract for diagnostics and external

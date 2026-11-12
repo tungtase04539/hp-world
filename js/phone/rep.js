@@ -3,10 +3,19 @@ import {BOARDS} from '../shared/v2/rep.js';
 import {freezeData} from '../shared/v2/econ.js';
 import {REP_PROPOSALS} from '../shared/v2/rep/boards.js';
 import {vnWeekday} from '../shared/v2/clock.js';
+import {GOALS_VERSION,GOAL_NGUOI_HAI_PHONG,evaluateNguoiHaiPhong} from '../shared/v2/goals.js';
+import {registerPhoneApp,visiblePhoneApps} from './registry.js';
+import {icon} from '../ui3/icon.js';
 
 const homeRule=BOARDS.find(row=>row.id==='nice_home');
 export const TEXT=freezeData({
  title:{vi:'Danh tiếng',en:'Reputation'},
+ roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
+ criteriaMet:{vi:'Đạt {have}/{need} điều kiện',en:'{have}/{need} criteria met'},
+ titleNames:{title_nguoi_hai_phong:{vi:'Người Hải Phòng',en:'Hai Phong local'}},
+ heldTitles:{vi:'Danh hiệu đang có',en:'Held titles'},noTitles:{vi:'Chưa có danh hiệu',en:'No titles yet'},
+ criteria:{chapters:{vi:'Chương hoàn thành',en:'Chapters completed'},soPct:{vi:'Sổ Hải Phòng (%)',en:'Hai Phong journal (%)'},
+ jobGroups:{vi:'Nhóm nghề từ bậc Thợ',en:'Job groups at Artisan or above'},npcs:{vi:'NPC từ mức Thân',en:'NPCs at Close or above'}},
  tabs:{job_skill:{vi:'Giỏi nghề',en:'Job skill'},busy_shop:{vi:'Quán đông',en:'Busy shops'},nice_home:{vi:'Nhà đẹp',en:'Nice homes'},collector:{vi:'Sưu tầm',en:'Collection'}},
  scopes:{current:{vi:'Tuần này',en:'This week'},previous:{vi:'Tuần trước',en:'Last week'},all:{vi:'Mọi lúc',en:'All time'}},
  open:{vi:'Sắp mở',en:'Coming soon'},
@@ -72,25 +81,55 @@ export const voteCardModel=Object.freeze((votes,{lang='vi',scope='current'}={})=
  reasonText:reasonText(row.reason,l,limit),button:TEXT.vote[l]}))});
 });
 
+export const roadmapViewModel=Object.freeze((data,{lang='vi'}={})=>{
+ const l=langOf(lang),goal=data?.goals?.find?.(row=>row?.id===GOAL_NGUOI_HAI_PHONG.id),
+  criteria=(goal?.criteria??evaluateNguoiHaiPhong(null).criteria).filter(row=>Object.hasOwn(TEXT.criteria,row.id)).map(row=>({
+   id:row.id,label:TEXT.criteria[row.id][l],have:finite(row.have),need:finite(row.need),met:row.met===true,
+   progress:`${finite(row.have)}/${finite(row.need)}`,
+  })),met=criteria.filter(row=>row.met).length;
+ const titles=(Array.isArray(data?.titles)?data.titles:[]).filter(row=>typeof row?.item_id==='string'&&
+  /^title_[a-z0-9_]+$/.test(row.item_id)&&count(row.quantity)>0).map(row=>({id:row.item_id,quantity:count(row.quantity),
+  name:TEXT.titleNames[row.item_id]?.[l]??row.item_id.slice(6).replace(/_/g,' ')}));
+ return freezeData({title:TEXT.roadmap[l],goal:TEXT.goal[l],summary:TEXT.criteriaMet[l].replace('{have}',String(met)).replace('{need}',String(criteria.length)),
+  criteria,titles,titlesLabel:TEXT.heldTitles[l],empty:TEXT.noTitles[l]});
+});
+
 /** Same injected authHeaders/current/fetch contract as jobs4's createHttpTransport.
  * That helper hardcodes /v1/jobs4 and cannot route reputation requests. */
 export const createRepTransport=Object.freeze(({baseUrl,authHeaders,fetch:request=globalThis.fetch,current=()=>true}={})=>{
  if(typeof baseUrl!=='string'||typeof authHeaders!=='function'||typeof request!=='function'||typeof current!=='function')throw TypeError('rep_transport_dependencies');
- const call=async(path,body)=>{
+ const call=async(path,body,prefix='/v1/rep')=>{
   if(!current())throw Error('account_changed');
   const headers=await authHeaders();
   if(!current())throw Error('account_changed');
   if(!headers||!(headers.authorization??headers.Authorization))throw Error('unauthorized');
-  const response=await request(baseUrl.replace(/\/$/,'')+'/v1/rep'+path,{method:body===undefined?'GET':'POST',
+  const response=await request(baseUrl.replace(/\/$/,'')+prefix+path,{method:body===undefined?'GET':'POST',
    headers:{...headers,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
   const data=await response.json();
   if(!current())throw Error('account_changed');
   if(!response.ok)throw Object.assign(Error(data?.error??'service_unavailable'),{status:response.status});
   return data;
  };
- return Object.freeze({boards:()=>call(''),board:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body)});
+ return Object.freeze({boards:()=>call(''),board:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body),goals:()=>call('',undefined,'/v1/goals')});
 });
 const node=(root,tag,content)=>{const element=document.createElement(tag);if(content!==undefined)element.textContent=content;root.append(element);return element;};
+
+// The shared launcher declaration predates solo goals. Enable only this live
+// session's rep entry, retaining its existing icon/order and restoring it on stop.
+export function installSoloRoadmap(game) {
+ if(game.net?.online)return ()=>{};
+ const previous=visiblePhoneApps(false).find(app=>app.id==='rep');
+ let cleanup=()=>{};
+ const app={id:'rep',title:TEXT.title,accent:previous?.accent,order:previous?.order,solo:true,
+  get icon(){return previous?.icon??icon('club');},
+  mount(host,ctx,params){cleanup();cleanup=mount(host,ctx,params);},
+  unmount(){cleanup();cleanup=()=>{};}};
+ const remove=registerPhoneApp(app);
+ return ()=>{
+  if(visiblePhoneApps(false).find(row=>row.id==='rep')===app){remove();if(previous)registerPhoneApp(previous);}
+  app.unmount();
+ };
+}
 
 // Synchronous cleanup is required by the G0b lazy loader. Async work stays inside.
 export function mount(host,ctx={},params={}) {
@@ -105,11 +144,40 @@ export function mount(host,ctx={},params={}) {
  function button(root,label,action){return view.button(root,label,action);}
  function clubLink(root){const b=button(root,TEXT.club[l],()=>ctx.openApp?.('club',{tab:'ranking'}));b.className='v2-rep-club-link';}
  const online=ctx.solo!==true&&params.online!==false&&ctx.online!==false&&game.net?.online!==false&&game.net?.status?.()?.online!==false;
- if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);return;}
+ const roadmap=node(root,'section');roadmap.className='v2-rep-card v2-rep-roadmap';roadmap.setAttribute('aria-label',TEXT.roadmap[l]);
+ node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);
+ let goalsTransport=params.goals??game.goals;
+ if(online&&!goalsTransport){
+  if(view.readyClient?.ports?.request)goalsTransport={read:()=>phoneRequest(view,'/v1/goals')};
+  else if(params.baseUrl&&params.authHeaders)goalsTransport={read:()=>createRepTransport({...params,current:()=>alive&&currentAccount()}).goals()};
+  else if((game.rep?.transport??params.transport)?.goals)goalsTransport={read:()=>(game.rep?.transport??params.transport).goals()};
+ }
+ async function refreshRoadmap(){
+  if(!alive||!currentAccount())return;
+  view.paint(roadmap,()=>{node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);});
+  try{
+   if(!goalsTransport?.read)throw Error('unavailable');
+   const data=await goalsTransport.read();
+   if(!alive||!currentAccount())return;
+   if(data?.schema!==GOALS_VERSION)throw Error('unavailable');
+   const model=roadmapViewModel(data,{lang:l});
+   view.paint(roadmap,()=>{
+    node(roadmap,'h3',`${model.title}: ${model.goal}`);node(roadmap,'p',model.summary);
+    const criteria=node(roadmap,'ul');
+    for(const row of model.criteria){const item=node(criteria,'li');node(item,'span',row.label);node(item,'span',row.progress);item.dataset.met=String(row.met);}
+    node(roadmap,'h4',model.titlesLabel);const titles=node(roadmap,'ul');
+    if(!model.titles.length)node(roadmap,'p',model.empty);
+    for(const title of model.titles)node(titles,'li',title.quantity>1?`${title.name} (${title.quantity})`:title.name);
+   });
+  }catch{
+   if(alive&&currentAccount())view.paint(roadmap,()=>{node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.failed[l]);button(roadmap,TEXT.retry[l],refreshRoadmap);});
+  }
+ }
+ if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshRoadmap();return;}
  let transport=game.rep?.transport??params.transport;
  if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),board:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
  if(!transport&&params.baseUrl&&params.authHeaders)transport=createRepTransport({...params,current:()=>alive&&currentAccount()});
- if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);return;}
+ if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshRoadmap();return;}
  const tabs=node(root,'nav');tabs.className='v2-rep-tabs';tabs.setAttribute('aria-label',TEXT.title[l]);
  const controls=node(root,'div');controls.className='v2-rep-controls';
  const content=node(root,'div');content.className='v2-rep-content';
@@ -178,6 +246,7 @@ export function mount(host,ctx={},params={}) {
   } catch(error) {if(alive&&epoch===generation&&currentAccount()){view.error(error,refresh);content.replaceChildren();}}
  }
  await refresh();
+ await refreshRoadmap();
  }});
 }
 export default mount;

@@ -16,6 +16,7 @@ import { ledger } from '../quest3_store.js';
 import { parseBool } from '../v2/registry.js';
 import { v2bus } from '../v2/bus.js';
 import { httpError } from '../../http/router.js';
+import { createKeyedLimiter } from '../ratelimit.js';
 
 const KIND = 'ca_tau', VERSION = 1, ROUNDS = PORT_DESIGN.ownerDefaults.caTauRounds;
 const T = PORT_DESIGN.tuning.shipShift, MAX_BYTES = PORT_DESIGN.tuning.recorder.maxSubmitBytes;
@@ -115,12 +116,12 @@ export function createPortShips(options = {}) {
     const persisted = await q.one('SELECT seconds FROM playtime_daily WHERE account_id=$1 AND day=$2', [id, vnDay(at)]);
     const played = Math.max(Number.isFinite(seconds) && seconds >= 0 ? seconds : 0, Number(persisted?.seconds ?? 0));
     const age = row?.age_band, knownPlaytime = Number.isFinite(seconds) && seconds >= 0;
-    const eligible = row?.status === 'active' && row.age_band !== 'u12' && ctx?.canPlay === true && ctx.dailyLimitReached !== true &&
+    const eligible = row?.status === 'active' && row.age_band !== 'u12' && ctx?.banned !== true && ctx?.canPlay === true && ctx.dailyLimitReached !== true &&
       (!isMinor(age) || knownPlaytime && played < tables.economy.u18.dailyLimitMinutes * 60);
     return { ...(ctx ?? {}), eligible, age, playedMinutesToday: played / 60,
       accountAgeMs: row ? Math.max(0, at - new Date(row.created_at).getTime()) : 0 };
   }
-  function requireEligible(ctx) { if (!ctx.eligible) fail('not_eligible', 403); }
+  function requireEligible(ctx) { if (ctx.eligible !== true) fail('not_eligible', 403); }
   async function workSlot(q, id, at, shiftId = null) {
     if (await q.one("SELECT 1 FROM v2_jobs4_task WHERE account_id=$1 AND status='accepted' AND expires_at>$2", [id, new Date(at)]) ||
         await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' AND expires_at>$2", [id, new Date(at)])) fail('not_eligible', 403);
@@ -447,6 +448,8 @@ export async function finalizeDue(port, nowMs) {
 export async function register(app, opts = {}) {
   if (opts.enabled === false) return;
   if ((opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) !== true) return;
+  const portReadLimiter = createKeyedLimiter({ rate: 8, burst: 40 }); // LIMITS.platformRead
+  const portWriteLimiter = createKeyedLimiter({ rate: 2, burst: 12 }); // LIMITS.platformWrite
   const service = name => app.has(name) ? app.get(name) : null;
   const tables = opts.tables ?? Object.fromEntries(['economy','ranks','jobs'].map(name => [name,JSON.parse(fs.readFileSync(new URL(`../../../../content/v2/${name}.json`,import.meta.url),'utf8'))]));
   const port = createPortShips({ ...opts,db:opts.db ?? app.db,tables,bus:opts.bus ?? v2bus,now:opts.now ?? (()=>app.nowMs?.() ?? Date.now()),
@@ -461,6 +464,11 @@ export async function register(app, opts = {}) {
     const row = await app.db.one('SELECT status,age_band FROM accounts WHERE id=$1',[claims.sub]);
     if (row?.status !== 'active') throw httpError(401,'unauthorized');
     if (row.age_band === 'u12') throw httpError(403,'not_eligible');
+    const ctx = await (opts.authority ?? service('quest3Authority'))?.context(claims.sub);
+    if (!ctx) throw httpError(503,'service_unavailable');
+    if (ctx.banned === true || ctx.canPlay !== true || ctx.dailyLimitReached === true) throw httpError(403,'not_eligible');
+    const seconds = await (opts.playtime ?? service('playtime'))?.usedTodayS(claims.sub);
+    if (isMinor(row.age_band) && (!Number.isFinite(seconds) || seconds < 0 || seconds / 60 >= tables.economy.u18.dailyLimitMinutes)) throw httpError(403,'not_eligible');
     return claims.sub;
   }
   async function safe(work) {
@@ -468,12 +476,16 @@ export async function register(app, opts = {}) {
   }
   app.http.get('/v1/jobs4/port/state',req=>safe(async()=>{
     const account = await identity(req), query = req.queryObj ?? {};
+    if (!portReadLimiter.take(account)) throw httpError(429,'rate_limited');
     if (req.query != null && [...new URLSearchParams(req.query).keys()].length !== Object.keys(query).length) fail('bad_request');
     return port.state(account,query);
   }));
   for (const op of ['create','join','leave','start','action','submit','cancel']) app.http.post('/v1/jobs4/port/'+op,req=>safe(async()=>{
     const account = await identity(req);
     if (Object.keys(req.queryObj ?? {}).length) fail('bad_request');
+    // Preserve wire-shape errors without spending a valid command's bucket.
+    validate(op, req.json);
+    if (!portWriteLimiter.take(account)) throw httpError(429,'rate_limited');
     return port[op](account,req.json);
   }),{bodyLimit:['submit','action'].includes(op)?MAX_BYTES:2048});
   return port;
