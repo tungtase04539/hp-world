@@ -1,0 +1,65 @@
+{
+  "openers": [
+    { "id": "gratitude", "vi": "Em xin gửi lời tri ân tới", "en": "With warm gratitude to" },
+    { "id": "thanks", "vi": "Xin chân thành cảm ơn", "en": "With sincere thanks to" },
+    { "id": "respect", "vi": "Xin kính gửi lời cảm ơn tới", "en": "With deep appreciation for" }
+  ],
+  "targets": [
+    { "id": "homeroom", "vi": "thầy cô chủ nhiệm", "en": "our class teachers" },
+    { "id": "subject", "vi": "thầy cô bộ môn", "en": "our subject teachers" },
+    { "id": "retired", "vi": "thầy cô đã nghỉ hưu", "en": "our retired teachers" },
+    { "id": "generations", "vi": "thầy cô đã dìu dắt bao thế hệ", "en": "the teachers who guide each generation" },
+    { "id": "library", "vi": "thầy cô phụ trách thư viện", "en": "the teachers caring for the library" },
+    { "id": "school", "vi": "toàn thể thầy cô", "en": "all our teachers" }
+  ],
+  "wishes": [
+    { "id": "health", "vi": "Chúc thầy cô luôn mạnh khỏe.", "en": "Wishing you lasting good health." },
+    { "id": "peace", "vi": "Chúc thầy cô luôn bình an.", "en": "Wishing you peace each day." },
+    { "id": "joy", "vi": "Chúc thầy cô nhiều niềm vui.", "en": "Wishing you many joyful days." },
+    { "id": "strength", "vi": "Chúc thầy cô luôn vững lòng.", "en": "Wishing you steady hearts." },
+    { "id": "warmth", "vi": "Mong thầy cô có những ngày thật ấm áp.", "en": "May your days be filled with warmth." },
+    { "id": "contentment", "vi": "Kính chúc thầy cô an vui mỗi ngày.", "en": "May each day bring you contentment." },
+    { "id": "teaching", "vi": "Chúc thầy cô giữ mãi lòng yêu nghề.", "en": "May your love of teaching stay strong." },
+    { "id": "classroom", "vi": "Mong mỗi ngày đến lớp đều vui.", "en": "May each teaching day bring joy." },
+    { "id": "kindness", "vi": "Chúc những điều tốt lành luôn ở bên thầy cô.", "en": "May kindness always be with you." },
+    { "id": "season", "vi": "Kính chúc thầy cô một mùa tri ân ý nghĩa.", "en": "May this season of thanks be meaningful." }
+  ],
+  "pattern": { "vi": "{opener} {target}. {wish}", "en": "{opener} {target}. {wish}" },
+  "signatures": {
+    "student": { "vi": "Một học sinh", "en": "A student" },
+    "alumni": { "vi": "Một cựu học sinh", "en": "A former student" },
+    "parent": { "vi": "Một phụ huynh", "en": "A parent" }
+  },
+  "schoolNames": [
+    { "vi": "trường THPT Ngô Quyền", "en": "Ngô Quyền High School" },
+    { "vi": "THPT Ngô Quyền", "en": "Ngô Quyền High School" },
+    { "vi": "trường Ngô Quyền", "en": "Ngô Quyền School" },
+    { "vi": "Ngô Quyền", "en": "Ngô Quyền" }
+  ],
+  "ui": {
+    "title": { "vi": "Bảng lời tri ân", "en": "Board of thanks" },
+    "intro": { "vi": "Gửi lời cảm ơn tới thầy cô bằng câu mẫu hoặc lời nhắn ngắn.", "en": "Thank your teachers with a prepared message or a short note." },
+    "localNotice": { "vi": "Lời mới được lưu trên thiết bị này. Những lời có sẵn là lời tri ân mẫu.", "en": "New notes are kept on this device. The supplied notes are examples of thanks." },
+    "kind": { "vi": "Cách viết", "en": "Message format" },
+    "template": { "vi": "Chọn câu mẫu", "en": "Use a prepared message" },
+    "free": { "vi": "Tự viết lời tri ân", "en": "Write a note" },
+    "opener": { "vi": "Lời mở đầu", "en": "Opening" },
+    "target": { "vi": "Người nhận", "en": "Recipient" },
+    "wish": { "vi": "Lời chúc", "en": "Wish" },
+    "signature": { "vi": "Ký bằng vai trò", "en": "Sign with your role" },
+    "text": { "vi": "Lời tri ân của bạn", "en": "Your note of thanks" },
+    "textHint": { "vi": "Tối đa {max} ký tự. Không ghi tên riêng, lớp học, địa chỉ hoặc thông tin liên hệ.", "en": "Up to {max} characters. Leave out personal names, classes, addresses and contact details." },
+    "preview": { "vi": "Xem trước lời tri ân", "en": "Message preview" },
+    "recent": { "vi": "Những lời tri ân", "en": "Messages of thanks" },
+    "submit": { "vi": "Ghi lời tri ân", "en": "Add your thanks" },
+    "close": { "vi": "Đóng", "en": "Close" },
+    "saved": { "vi": "Đã lưu lời tri ân trên thiết bị này.", "en": "Your note has been saved on this device." },
+    "savedMemory": { "vi": "Đã giữ lời tri ân trong phiên này. Thiết bị hiện chưa lưu được lâu dài.", "en": "Your note is kept for this session. This device cannot save it for later right now." },
+    "daily": { "vi": "Bạn đã ghi đủ lời tri ân hôm nay. Hẹn bạn vào ngày mai.", "en": "You have reached today's note limit. Please return tomorrow." },
+    "noFreeSay": { "vi": "Hiện bạn có thể gửi lời tri ân bằng câu mẫu.", "en": "You can currently add thanks using a prepared message." },
+    "tooLong": { "vi": "Vui lòng rút gọn lời tri ân còn tối đa {max} ký tự.", "en": "Please shorten your note to at most {max} characters." },
+    "declined": { "vi": "Lời nhắn chưa phù hợp. Vui lòng dùng câu mẫu hoặc viết lại.", "en": "This note cannot be added. Please use a prepared message or revise it." },
+    "invalid": { "vi": "Vui lòng chọn đủ câu mẫu và vai trò ký lời tri ân.", "en": "Please choose a complete message and a role to sign with." },
+    "line": { "vi": "{text} — {signature}", "en": "{text} — {signature}" }
+  }
+}
