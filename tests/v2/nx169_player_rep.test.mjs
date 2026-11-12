@@ -76,3 +76,13 @@ test('NX169 every Provides source contract is present', () => {
     assert.match(fs.readFileSync(url, 'utf8'), pattern, file);
   }
 });
+
+test('NX169 v2.rep.changed has a wire encoder: account target, EVENT 81, zone number and total', async () => {
+  const {toV2Push} = await import('../../js/shared/v2/push_wire.js');
+  const {EVENT} = await import('../../js/shared/protocol.js');
+  const push = toV2Push('v2.rep.changed', {accountId: 'account-a', zone: 'K3', total: 12});
+  assert.equal(push.type, EVENT.V2_REP_CHANGED);
+  assert.equal(push.type, 81);
+  assert.deepEqual(push.target, {accountId: 'account-a'});
+  assert.deepEqual(push.args, [3, 12]);
+});

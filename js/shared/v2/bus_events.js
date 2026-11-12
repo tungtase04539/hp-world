@@ -23,7 +23,6 @@ export const BUS_EVENTS = freezeData({
   'v2.street.start':row({area:'zone',eventId:'id',typeId:'id',gameDay:'game_day',startHour:'integer',endHour:'integer'},'area'),
   'v2.street.end':row({area:'zone',eventId:'id'},'area'),
   'v2.rep.updated':row({accountId:'account',board:'board',revision:'integer'},'account'),
-  'v2.rep.changed':row({accountId:'account',zone:'id',total:'integer'},'account'),
   'v2.cup.updated':row({accountId:'account',kind:'cup',weekKey:'day',revision:'integer'},'account'),
   'v2.needs.buff':row({accountId:'account',buff:'buff',expiresAt:'integer'},'account'),
   'v2.service.done':row({accountId:'account',receiptId:'id',counted:'boolean'},'account'),
@@ -32,6 +31,7 @@ export const BUS_EVENTS = freezeData({
   'v2.story.progress':row({accountId:'account',chapterId:'id',stepId:'id'},'account'),
   'v2.kite.feat':row({accountId:'account',entryId:'so',flightId:'id'},null,'KF1b: server/src/game/kite_feats.js after commit',{entryId:'so.dieu.dt01'}),
   'v2.rare.found':row({accountId:'account',entryId:'so',sourceId:'id',receiptId:'id'},null,'KF1c: server/src/game/rare_items.js after commit',{entryId:'so.rare.r01_thu_cu_that_lac'}),
+  'v2.rep.changed':row({accountId:'account',zone:'id',total:'integer'},'account'),
 });
 const opaque=v=>typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(v);
 function field(type,v){

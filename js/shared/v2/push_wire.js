@@ -28,6 +28,7 @@ const rows = {
   'v2.fleet.changed': [EVENT.V2_FLEET_CHANGED, p => [p.revision]],
   'v2.home.changed': [EVENT.V2_HOME_CHANGED, p => [p.revision]],
   'v2.story.progress': [EVENT.V2_STORY_PROGRESS, () => []],
+  'v2.rep.changed': [EVENT.V2_REP_CHANGED, p => [/^[Kk][1-8]$/.test(p.zone) ? Number(p.zone.slice(1)) : 0, Math.min(p.total, 0x7fffffff)]],
 };
 export const V2_PUSH_CODES = freezeData(Object.fromEntries(Object.entries(rows).map(([kind, [code]]) => [kind, code])));
 
