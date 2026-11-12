@@ -92,8 +92,8 @@ test('NX238 diagnosis must precede disassembly, including retry cues', t => {
   assert.deepEqual(h.log.map(event => event.kind), ['diagnose', 'diagnose']);
 });
 
-for (const [rank, work, rankName] of [['hoc_viec', 'patch_pump', 'Apprentice'], ['tho', 'engine', 'Mechanic'],
-  ['tho_ca', 'car_truck', 'Lead mechanic'], ['chu', 'car_truck', 'Owner']]) {
+for (const [rank, work, rankName] of [['hoc_viec', 'patch_pump', 'Apprentice'], ['tho', 'engine', 'Technician'],
+  ['tho_ca', 'car_truck', 'Senior technician'], ['chu', 'car_truck', 'Owner']]) {
   for (const mode of ['keyboard', 'touch']) {
     test(`NX238 ${rank}/${work}/${mode}: all step updates and identical VI/EN plans, logs, scores and sounds`, t => {
       const vi = host({lang: 'vi', rank}), en = host({lang: 'en', rank});
@@ -101,6 +101,7 @@ for (const [rank, work, rankName] of [['hoc_viec', 'patch_pump', 'Apprentice'], 
       const before = JSON.stringify({task: en.task, design: SERVICE_DESIGN});
       assert.equal(en.task.work, work);
       assert.equal(en.kitCalls.find(call => call.kind === 'MiniGameFrame').props.title, 'Mechanic · ' + rankName);
+      assert.notEqual('Mechanic', rankName);
       assert.equal(en.kitCalls.find(call => call.kind === 'glyph').options.label, 'Mechanic · ' + rankName);
       assert.equal(Object.isFrozen(en.mounted), true);
       assert.deepEqual(Object.keys(en.mounted).sort(), ['dispose', 'inspect', 'qaPlan', 'setSettings', 'update']);

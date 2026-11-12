@@ -7,8 +7,8 @@ const COPY = Object.freeze({
   jobName: { vi: 'Sửa xe', en: 'Mechanic' },
   ranks: {
     hoc_viec: { vi: 'Học việc', en: 'Apprentice' },
-    tho: { vi: 'Thợ', en: 'Mechanic' },
-    tho_ca: { vi: 'Thợ cả', en: 'Lead mechanic' },
+    tho: { vi: 'Thợ', en: 'Technician' },
+    tho_ca: { vi: 'Thợ cả', en: 'Senior technician' },
     chu: { vi: 'Chủ', en: 'Owner' },
   },
   parts: {
