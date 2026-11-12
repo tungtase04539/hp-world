@@ -119,6 +119,16 @@ test('NX132 matrix coverage rejects a missing locale, app row, selector or loade
     const modified=structuredClone(report);modified.coverage[0][field]=[];
     assert.equal(qa.validateMatrix(modified).complete,false,field);
   }
+  const pending=structuredClone(report);pending.coverage[0].loadedContent=['Coming soon','This feature opens soon.'];
+  assert.equal(qa.validateMatrix(pending).complete,false,'a registry placeholder is missing app content');
+});
+test('NX132 app admission waits past pending registry copy and asynchronous loading states',()=>{
+  assert.equal(typeof qa.isLoadedAppContent,'function');
+  assert.equal(qa.isLoadedAppContent({text:'Coming soonThis feature opens soon.',elementCount:4}),false);
+  assert.equal(qa.isLoadedAppContent({text:'Photo albumLoading Album…',elementCount:8}),false);
+  assert.equal(qa.isLoadedAppContent({text:'Album ảnhĐang tải Album…',elementCount:8}),false);
+  assert.equal(qa.isLoadedAppContent({text:'Photo albumNo photos here yet.',elementCount:8}),true);
+  assert.equal(qa.isLoadedAppContent({text:'Actual app copy',elementCount:8,busy:true}),false);
 });
 test('NX132 browser fixture contains the controls and one deliberate defect', () => {
   assert.equal(typeof qa.FIXTURE_HTML, 'string');

@@ -190,6 +190,17 @@ export function findTextOverflow(input, {measurementsOnly = false} = {}) {
   return found;
 }
 
+export function isLoadedAppContent({text='',elementCount=0,busy=false}={}) {
+  if(typeof text!=='string'||!text.trim()||!elementCount||busy)return false;
+  return !['This feature opens soon.','Tính năng này sẽ mở sớm.','Loading…','Đang tải…',
+    'Loading Album…','Đang tải Album…','Loading progress…','Đang tải tiến độ…',
+    'Opening the page…','Đang mở trang…','Loading Journal…','Đang tải Sổ…',
+    'Loading fleet…','Đang tải đội xe…','Loading home…','Đang tải nhà…',
+    'Opening stamp book…','Đang mở sổ tem…','Opening the story…','Đang mở truyện…',
+    'Opening conversation…','Đang mở cuộc trò chuyện…'].some(copy=>text.includes(copy))&&
+    !/(?:^|\n)(?:Loading|Đang tải)(?:\n|$)/.test(text);
+}
+
 export function validateMatrix(report) {
   const errors = [], cells = report.cells || [], coverage = report.coverage || [];
   for (const locale of ['vi', 'en']) for (const view of ['390x844@3', '1920x1080@1']) {
@@ -202,6 +213,7 @@ export function validateMatrix(report) {
       const row = coverage.find(r => r.cell === id && r.surface === expected);
       if (!row || row.status !== 'measured' || !row.elements || !row.loadedContent?.length || !row.selectors?.length)
         errors.push('Missing/empty coverage ' + id + ':' + expected);
+      if(row?.surface.startsWith('phone:')&&!isLoadedAppContent({text:row.loadedContent.join(' '),elementCount:row.elements}))errors.push('App content still loading '+id+':'+expected);
       if(row?.representation==='canvas-atlas'&&row.checks?.atlasFontsReady===false)errors.push('World atlas font unavailable '+id+':'+expected);
     }
     if (!cell.registry?.available?.length || !cell.registry?.registered?.length) errors.push('Missing real registry ' + id);
@@ -343,6 +355,13 @@ async function audit(out, fixtureOnly) {
         await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity&&a.effect?.getComputedTiming().endTime<2000).map(a=>a.finished.catch(()=>{})));
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       });
+    }
+    async function waitForAppContent(page) {
+      await page.waitForFunction(source=>{
+        const ready=(0,eval)('('+source+')'),screen=document.querySelector('#phoneScreen');
+        return !!screen&&ready({text:screen.innerText,elementCount:screen.querySelectorAll('*').length,
+          busy:!!screen.querySelector('[aria-busy="true"],.v2k-skeleton')});
+      },isLoadedAppContent.toString(),{timeout:45000});
     }
     async function capture(page,cell,surface,selectors,state={},representation='dom', supplied=null) {
       check();if (!cell.expected.includes(surface)) cell.expected.push(surface);
@@ -542,7 +561,7 @@ async function audit(out, fixtureOnly) {
             }finally{if(await photo.count())await photo.locator('.a4-photo-top [data-coach="photo.back"]').click();}
             continue;
           }
-          await page.waitForFunction(()=>{const r=document.querySelector('#phoneScreen');return r?.textContent.trim()&&!r.querySelector('[aria-busy="true"],.v2k-skeleton');},null,{timeout:45000});
+          await waitForAppContent(page);
           const dataErrors=await page.locator('#phoneScreen [data-error]').count();if(dataErrors)throw Error('App content service failed: '+app.id);
           await scrollCapture(page,cell,'phone:'+app.id+'/initial','#phone',{app:app.id,mode:'solo',data:'live production service/catalog'});
           const full=page.locator('#phone button[data-detent="full"][aria-pressed="false"]');
@@ -555,7 +574,7 @@ async function audit(out, fixtureOnly) {
             // its index after opening a page. Re-enter through the public
             // registry before each branch, then activate the real control.
             await page.evaluate(async id=>{(await import('/js/phone/registry.js')).openPhone(id);},app.id);
-            await page.waitForFunction(()=>{const r=document.querySelector('#phoneScreen');return r?.textContent.trim()&&!r.querySelector('[aria-busy="true"],.v2k-skeleton');},null,{timeout:45000});
+            await waitForAppContent(page);
             await settle(page);
             const full=page.locator('#phone button[data-detent="full"][aria-pressed="false"]');if(await full.count()&&await full.isVisible())await full.click();
             const selector=tab.id?'#'+tab.id:tab.page?'#phone button[data-page="'+tab.page+'"]':tab.filter?'#phone button[data-job-filter="'+tab.filter+'"]':tab.tab?'#phone [role="tab"][data-tab="'+tab.tab+'"]':'#phone [role="tab"]';
