@@ -2,6 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import childProcess from 'node:child_process';
+import {injectWorkerFault} from './faults.mjs';
+import {observeChildren, readJournal} from './owner.mjs';
 import {registerHooks, syncBuiltinESMExports} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
@@ -10,12 +12,16 @@ const original = 'tests/net/nx37_road_scope.test.mjs';
 const consumer = 'tests/net/traffic_cd12c_mapdata_scope.test.mjs';
 const here = fileURLToPath(import.meta.url);
 const entry = (process.argv[1] || process.argv.at(-1) || '').replaceAll('\\', '/');
-const role = entry.endsWith(original) ? 'original-worker' : entry.endsWith(consumer) ?
+const role = entry.endsWith('/capture-controller.mjs') ? 'capture-runner' : entry.endsWith(original) ? 'original-worker' : entry.endsWith(consumer) ?
   (process.env.NODE_TEST_CONTEXT ? 'capture-worker' : 'capture-runner') : 'other';
 if (session) {
+  injectWorkerFault({session, role});
   const event = (type, detail = {}) => fs.appendFileSync(path.join(session, 'events.jsonl'),
     JSON.stringify({type, role, pid: process.pid, ppid: process.ppid, at: Date.now(), ...detail}) + '\n');
-  event('start', {argv: process.argv, execArgv: process.execArgv});
+  if (!readJournal(path.join(session, 'events.jsonl')).some(row => row.type === 'start' && row.pid === process.pid)) {
+    event('start', {argv: process.argv, execArgv: process.execArgv});
+  } else event('worker-ready', {argv: process.argv, execArgv: process.execArgv});
+  observeChildren({directory: session, journal: 'events.jsonl', roles: true});
   let scratch;
   if (role.startsWith('capture-')) {
     scratch = fs.mkdtempSync(path.join(session, 'input-'));
@@ -23,9 +29,9 @@ if (session) {
     event('scratch-created', {scratch});
     const clean = () => { fs.rmSync(scratch, {recursive: true, force: true}); event('scratch-removed', {scratch}); };
     process.once('exit', clean);
-    process.once('SIGTERM', () => { event('term'); process.exit(143); });
+    if (role === 'capture-worker') process.once('SIGTERM', () => { event('term'); process.exit(143); });
   }
-  process.once('exit', code => event('exit', {code}));
+  process.once('exit', code => event('self-exit', {code}));
   if (role === 'original-worker') {
     for (const name of ['spawn', 'spawnSync']) {
       const real = childProcess[name];
@@ -33,6 +39,9 @@ if (session) {
         if (!args?.includes(consumer)) return real.call(this, command, args, options);
         const explicit = ['--import', pathToFileURL(here).href, ...args];
         event('nested-command', {command, args: explicit, api: name, directory: options?.env?.NX37_CHILD_DIR || null});
+        if (options?.env?.TMPDIR && path.dirname(options.env.TMPDIR) === session) {
+          event('scratch-created', {scratch: options.env.TMPDIR});
+        }
         if (name === 'spawnSync') {
           const result = real.call(this, command, explicit, options);
           fs.writeFileSync(path.join(session, 'consumer.tap'), result.stdout || '');
