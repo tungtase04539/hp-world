@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX42 — đồng hồ CPU dưới mili giây của safety_filter
+
+- NX191 đổi bộ đo từng câu từ wall-clock sang `process.threadCpuUsage()`. Trên Linux/Node 24 trong hp-box, API này có thể dồn thời gian CPU thành mẫu 0 rồi khoảng 1 ms: busy-spin mục tiêu 100 µs có 2666/3000 mẫu 0, p99 1005 µs; `process.cpuUsage()` cùng phép thử có p50 104 µs, p99 157 µs. Đơn vị trả về là µs không bảo đảm độ phân giải µs. Không suy từ p99 nhảy khoảng 1 ms rằng detector thật sự chậm tương ứng.
+- Sửa riêng bộ đo theo lựa chọn **best-of-k batches** đã được duyệt trong NX191 TASK 2: dùng CPU toàn tiến trình, đúng 5 lô cố định; mỗi lô gồm đủ corpus và 40/200 câu junk. Chọn lô có p99 nhỏ nhất và kiểm cả p99 < 1 ms lẫn mean < 0,3 ms trên cùng lô; in mọi percentile từng lô cùng phân phối gộp. CPU luồng nền vẫn bị tính, thời gian chờ scheduler bị loại. Không dùng vòng thử tới xanh hoặc đồng hồ thread cho từng lời gọi ngắn.
+- Base `681c601b`: đúng lệnh CI 7 đạt/1 hỏng/0 skip (p99 1,011 ms); sau sửa 8/0/0 và 5/5 lượt cố định xanh. Hook NX191 chứng minh 193 lần chờ thật vẫn xanh, còn CPU kéo dài trên mọi câu vẫn đỏ; mỗi control xác nhận đủ 7.700 lời gọi. Ngoại lệ sửa test sai, lệnh và số thô: `docs/CIFIX42_REPORT.md`, `/work/evidence/CIFIX42/`.
+
 ## 2026-11-12 CIFIX37 — import map của oracle shop-world và native admission
 
 - Lệnh CI độc lập `cd server && node --test --test-concurrency=1 test/nx151_shop_world.test.js` không có loader `tests/net`. Oracle `tests/v2/fixtures/nx27/real_roads.mjs` import tĩnh `js/bridges.js`, nơi dùng bare imports `three` và `three/addons/utils/BufferGeometryUtils.js` theo import map của `index.html`. Geometry production đã có hook đồng bộ riêng cho nhánh lazy; hook đó không bao phủ lần import ESM của oracle. Không cài thêm `three` hoặc nạp loader thay world/device bằng stub để chữa oracle.
@@ -2383,6 +2389,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX42:** Sửa phép đo sai của duy nhất ca speed trong `server/test/safety_filter.test.js`: CPU thread bị lượng tử hóa dưới ms trên Linux → CPU tiến trình và best-of-5 lô đầy đủ theo NX191 TASK 2. Giữ ngưỡng 1/0,3 ms, corpus, 200 junk, 7.700 mẫu, mọi kiểm verdict/determinism; 7/1/0 → 8/0/0, 5/5 lượt xác nhận đạt; scheduler control đạt và persistent CPU control hỏng đúng assertion. Xem `docs/CIFIX42_REPORT.md`.
 
 - **2026-11-12 CIFIX40 — kiểm lại NX131 sau CIFIX27:** Đúng lệnh CI `node --test --test-concurrency=1 tests/i18n/nx131_js_scan.test.mjs` đã xanh trên `a88e870e969717af9639cbc01bb06585802d4c17` (13 đạt/0 hỏng/0 skip). `culprit.diff:337` có một literal biển UBND thiếu cặp VI/EN, fingerprint `c48379fa…`; base hiện tại đã có `signName.vi/en` và truyền dòng Anh qua `sub` tại `js/lm/ubnd.js:203–204`, quét riêng trả 0 finding. Không lặp lại bản sửa CIFIX27 hoặc đổi test đã xanh. Log CI cũ chỉ có lỗi bao ngoài `SIGKILL`; đối chiếu literal không chứng minh nguyên nhân tín hiệu đó. Xem `docs/CIFIX40_REPORT.md`, `/work/evidence/cifix40/`.
 
