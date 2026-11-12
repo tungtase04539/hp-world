@@ -40,7 +40,7 @@ test('NX111 CLI separates the group matrix and rejects ambiguous arguments befor
   }
 });
 
-test('NX111 real rental and unpaid eat, replay, VN reset and immutable capture round-trip', {timeout: 285000}, async t => {
+test('NX111 real rental, unpaid eat and seated rides, replay, VN reset and immutable captures', {timeout: 285000}, async t => {
   const {runSocialScenario} = await import('../bots/v2_scen_social.mjs');
   const root = process.env.OUT ?? os.tmpdir();
   await fs.mkdir(root, {recursive: true});
@@ -93,5 +93,34 @@ test('NX111 real rental and unpaid eat, replay, VN reset and immutable capture r
   const before = bytes;
   await assert.rejects(runSocialScenario({seed: 111, runId: 'nx111_fast', out, only: ['rental', 'eat']}), /nx111_output_exists/);
   assert.equal(await fs.readFile(out, 'utf8'), before);
+  // A fresh real-clock host keeps ride observations independent of the
+  // accelerated counter fixture. Its rental also proves cross-service caps.
+  const rideOut = path.join(dir, 'ride.jsonl');
+  const ride = await runSocialScenario({seed: 111, runId: 'nx111_fast_ride', out: rideOut,
+    only: ['rental', 'ride'], signal: t.signal});
+  assert.equal(ride.status, 'GO', JSON.stringify(ride.failures));
+  assert.deepEqual(ride.order, ['rental', 'ride']);
+  assert.equal(ride.groups.length, 0);
+  assert.equal(ride.ride.completed, 3);
+  assert.equal(ride.ride.capRefusal, 'pair_cap');
+  assert.equal(ride.controls.independence, 'PASS');
+  assert.equal(ride.ride.wireCorrections, 0);
+  assert.equal(ride.ride.decodeErrors, 0);
+  assert.equal(ride.capture.reconciliationOk, true);
+  assert.equal(ride.capture.unexpectedErrors, 0);
+  assert.equal(ride.shutdown, 'PASS');
+  for (const cell of ride.ride.cells) {
+    assert.equal(cell.counted, true);
+    assert.equal(cell.seated, true);
+    assert.ok(cell.travelledM >= Math.max(150, .6 * cell.plannedM));
+    assert.ok(cell.destinationErrorM <= 40);
+    assert.ok(cell.minStateSpacingMs >= 45);
+    assert.ok(cell.freshDriverMs <= 2500 && cell.freshPassengerMs <= 2500);
+  }
+  const rideRows = (await fs.readFile(rideOut, 'utf8')).trim().split('\n').map(parseV2BotLine);
+  assert.equal(rideRows.length, ride.capture.lines);
+  assert.equal(rideRows.filter(row => row.kind === 'wallet' && row.source === 'svc_wage' && row.service === 'ride').length, 3);
+  assert.ok(rideRows.some(row => row.kind === 'action' && row.refusal === 'pair_cap'));
+  assert.equal(rideRows.at(-1).kind, 'stop');
   assert.ok(performance.now() - started < 290000, 'selected regression must stay below the 300 s file budget');
 });
