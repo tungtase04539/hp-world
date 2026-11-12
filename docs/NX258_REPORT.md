@@ -95,3 +95,7 @@ Final scope/brand/identity checks pass (`final-checks.json`): three permitted ch
 An asynchronous WebSocket upgrade guard cannot enforce an open-socket cap alone: several successful approvals may observe the same last free slot. Recheck quota in the registered open callback before acquiring accounting/timer ownership. Explicit uncounted rejection state must also block queued message and close callbacks. A deterministic held-approval harness proves this boundary without network timing assumptions.
 
 STATUS: NO-GO: exact A3 selector conflicts with the no-census instruction; supplemental selection timed out
+
+## Ghi chú rà soát (NX258)
+
+Dòng STATUS: NO-GO ở trên chỉ do mâu thuẫn đặc tả (A3 chọn 3 tệp census nhưng TASK cấm chạy census) và Mac hết giờ ở lượt bổ sung; KHÔNG phải lỗi mã. Lượt chọn tập trung 3 tệp bắt buộc đạt 23/23 và là bản tương đương A3.
