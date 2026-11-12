@@ -13945,3 +13945,11 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Hai cây đều health 2/2, NX83 4/4, NX140 3/3; năm handoff NX83/NX140 đều PASS/PASS, lỗi lịch sử phụ thuộc môi trường/snapshot và không tái hiện regression yield. Ca world/cache cũ không còn trong tệp hiện tại và thiếu GPU lane nên giữ ENV skip/unconfirmed; worker/cache hiện tại không thay bằng chứng world. NX83 giữ một skip audio-storage kế thừa trong child REL1 trên mỗi cây, không gọi đó là coverage đạt.
 - A1 chạy nguyên lệnh GBRaFU đạt 65/65 (khác dự kiến 64/65); ca budget CLI kế thừa cũng đạt trên cả hai phía, toàn tệp contract pre-yield 26/26. Không sửa test/fixture/pin để ép số lỗi. Giữ NO-GO live readiness thuộc GBRe; kết quả này chỉ là đối chiếu follow-up, không phải nghiệm thu GPU/TTR. Chi tiết và tên từng ca trong `docs/XB5bRDY_FU_REPORT.md`.
 - Selector tài liệu chọn 25/1450 tệp: `TEST_SELECT pass=425 fail=5 files=25 ms=673281 skip=11`. Cả năm tên NX153 trượt y hệt trên checkout snapshot base sạch (12 pass/5 fail): thiếu object lịch sử `63f855fcbf65622f42e717c4e9eb816a7bc91f84`, gồm hệ quả contenders có 0 reservation thành công. Phân loại base/env, không sửa test/pin; scope append-only và bốn nguồn street nguyên SHA đạt, acceptance NO-GO hợp lệ.
+
+## GBRe (2026-11-12)
+- First activation may launch while a coalesced plan runs; retained owners and strict settlement still wait for their existing lifecycle conditions.
+- `whenSettled({firstReady:true})` observes the first visible owner independently; default settlement still includes all planning and pending facts.
+- Planning triggers use floored hour, the planner's wet predicate, events and lunar; full fact diagnostics retain weather state and date echoes, with up to 32 refresh causes.
+- Before Start, weather can remain null until the real three-second boot fallback; null to dry clear metadata no longer wastes a second plan.
+- Advancing clocks use 20 ms IDLE / 8 ms ACTIVE tasks; input stays active for 1000 ms, pending input is checked every 32 slices, and held clocks keep 64 slices.
+- Worker planning remains out of scope: live inputs close over world callbacks and differ from the topology oracle; a worker spike needs separate lifecycle and byte-equivalence proof.
