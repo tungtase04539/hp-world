@@ -110,6 +110,7 @@ const wireRows = [
   ['v2.fleet.changed', 'V2_FLEET_CHANGED', 78, [1]],
   ['v2.home.changed', 'V2_HOME_CHANGED', 79, [1]],
   ['v2.story.progress', 'V2_STORY_PROGRESS', 80, []],
+  ['v2.rep.changed', 'V2_REP_CHANGED', 81, [0, 1]],
 ];
 
 test('G0c reserves unique EVENT codes and a capability without changing legacy enumeration', () => {

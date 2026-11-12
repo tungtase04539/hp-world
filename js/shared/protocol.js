@@ -148,6 +148,7 @@ export const EVENT = Object.freeze(Object.defineProperties({
   V2_FLEET_CHANGED: { value: 78 },
   V2_HOME_CHANGED: { value: 79 },
   V2_STORY_PROGRESS: { value: 80 },
+  V2_REP_CHANGED: { value: 81 },
 }));
 // EVENT RIDE args[0]. To the passenger: SEATED [k, driver, seat, vmode] / DECLINED / EXPIRED [k, driver, reqId] /
 // LEFT [k, driver, seat, RIDE_END]. To the driver: ASK [k, passenger, reqId] / JOINED [k, passenger, seat] /

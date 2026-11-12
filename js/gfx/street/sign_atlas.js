@@ -70,7 +70,7 @@ function dimensions(profile, frame, kind) {
 const fontString = (style, size) => `${style.weight} ${size}px "${style.family}"`;
 function glyphMetrics(g, text) {
   const m = g.measureText(text), fields = ['width','actualBoundingBoxLeft','actualBoundingBoxRight','actualBoundingBoxAscent','actualBoundingBoxDescent'];
-  if (!fields.every(k => finite(m[k])) || m.width < 0 || m.actualBoundingBoxAscent < 0 || m.actualBoundingBoxDescent < 0) throw Error('Actual glyph bounds are required');
+  if (!fields.every(k => finite(m[k])) || m.width < 0 || m.actualBoundingBoxAscent + m.actualBoundingBoxDescent < 0) throw Error('Actual glyph bounds are required'); // Ink height: ascent + descent >= 0.
   return {advance:m.width, left:m.actualBoundingBoxLeft, right:m.actualBoundingBoxRight, ascent:m.actualBoundingBoxAscent, descent:m.actualBoundingBoxDescent};
 }
 function* runMetrics(g, text, style, size, id) {

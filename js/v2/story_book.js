@@ -79,6 +79,17 @@ export function bookModel({ catalog = [], progress = [], chapters = [], sides = 
   ], activeDailyCount, dailyLimit: 3, dailyLimitText: tr(lang, 'Tối đa 3 việc đang làm.', 'At most 3 active tasks.') };
 }
 
+/** Display copy only: chapter metadata never grants access, progress or rewards. */
+export function chapterUnlockNotice(chapter, copy, places, lang = 'vi') {
+  return {
+    title: tr(lang, 'Chương này mở ra', 'This chapter opens up'),
+    zones: (chapter?.unlocks?.zones ?? []).map(id => ({ id,
+      label: text(places?.zones?.find(zone => zone.id === id)?.name, lang) || id,
+      ...(copy?.zones?.[id]?.landmark ? { landmark: copy.zones[id].landmark } : {}) })),
+    systems: (chapter?.unlocks?.systems ?? []).map(id => ({ id, label: text(copy?.systems?.[id], lang) || id })),
+  };
+}
+
 const node = (tag, parent, value, cls) => { const el = document.createElement(tag); if (value != null) el.textContent = value; if (cls) el.className = cls; parent?.append(el); return el; };
 const button = (parent, label, run) => { const el = node('button', parent, label, 'pc-btn'); el.type = 'button'; el.onclick = run; return el; };
 function shell(host, id) {
@@ -128,6 +139,25 @@ export function createStoryBook({ host, lang = 'vi', onClose = () => {}, onOpen 
 export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, origin, receive, refresh, lang }) {
   const el = shell(host, 'v2-story-scene'); let selected, busy = false, message = '', controls = [];
   const landmarks = Object.fromEntries(ctx.signs.map(s => [s.lm.id, s.lm]));
+  const noticedChapters = new Set(); let unlockNotice, unlockContent;
+  async function noticeChapter(q) {
+    const chapter = ctx.v2StoryData?.chapters?.find(row => row.scenes.some(scene => chapterQuestId(scene.id) === q.id));
+    if (!chapter || noticedChapters.has(chapter.id)) return;
+    const statuses = new Map(progress().map(p => [p.questId, p.status]));
+    if (!chapter.scenes.every(scene => ['done', 'claimed'].includes(statuses.get(chapterQuestId(scene.id))))) return;
+    noticedChapters.add(chapter.id);
+    // Optional display assets cannot turn a successful claim into a failure.
+    const read = async path => {
+      try {
+        const response = await fetch(new URL(path, import.meta.url), { signal: AbortSignal.timeout(5000) });
+        return response.ok ? await response.json() : {};
+      } catch { return {}; }
+    };
+    const [copy, places] = await (unlockContent ??= Promise.all([
+      read('../../content/v2/story/unlock_copy.json'), read('../../content/v2/places.json'),
+    ]));
+    unlockNotice = { chapter, copy, places, fresh: true };
+  }
   const npcs = ctx.quest3Content.npcs?.npcs ?? [], points = questNpcPublicPoints(npcs, landmarks);
   const canonical = target => typeof target?.npcId === 'string' && target.npcId.startsWith('npc.');
   let frame, availability;
@@ -174,6 +204,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
           origin()?.advanceFacts([q]);
         }, snapshot);
       }
+      if (kind === 'claim') await noticeChapter(q);
     } catch (_) { message = tr(lang(), 'Chưa thể tiếp tục bước này. Kiểm tra chỗ hẹn và điều kiện trong sổ nhé.', 'This step is not ready. Check its meeting point and notebook requirements.'); }
     finally { busy = false; withSnapshot(() => { render(); refresh(); }, snapshot); }
   }
@@ -210,7 +241,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
     } else if (p.status === 'done' || p.status === 'claimed') {
       if (p.status === 'done') button(el, tr(language, 'Hoàn tất cảnh', 'Complete scene'), () => act('claim', q));
       const next = catalog().find(candidate => candidate.requires?.questDone === q.id);
-      if (next) button(el, tr(language, 'Cảnh tiếp theo', 'Next scene'), () => { selected = next.id; presence.reset(); render(); });
+      if (next) button(el, tr(language, 'Cảnh tiếp theo', 'Next scene'), () => { selected = next.id; unlockNotice = null; presence.reset(); render(); });
     } else {
       const step = q.steps.find(s => s.id === p.stepId), dialogue = p.choices?.dialogue, d = p.choices?.dialogueDefinition;
       el.dataset.stepId = p.stepId;
@@ -232,6 +263,26 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
           } else node('p', el, tr(language, 'Hoàn thành bước này trong phố. Sổ cập nhật khi có xác nhận.', 'Complete this step in the city. The notebook updates after confirmation.'));
         }
       }
+    }
+    if (unlockNotice) {
+      const { chapter, copy, places } = unlockNotice, notice = chapterUnlockNotice(chapter, copy, places, language);
+      const card = node('section', el, null, 'pc-card'); card.dataset.chapterUnlock = chapter.id;
+      card.setAttribute('role', 'region'); card.setAttribute('aria-label', notice.title);
+      node('h3', card, notice.title);
+      const list = node('ul', card, null, 'pc-list');
+      for (const zone of notice.zones) {
+        const row = node('li', list, null, 'v2-unlock-row'); row.dataset.zoneId = zone.id; node('span', row, zone.label);
+        const landmark = landmarks[zone.landmark];
+        if (landmark && Number.isFinite(landmark.x) && Number.isFinite(landmark.z)) {
+          button(row, tr(language, 'Chỉ đường', 'Directions'), async () => {
+            const { setDestination } = await import('../map2/index.js');
+            setDestination({ x: landmark.x, z: landmark.z, label: text(landmark.name, language), id: landmark.id, kind: 'landmark' });
+          });
+        }
+      }
+      for (const system of notice.systems) { const row = node('li', list, system.label, 'pc-muted'); row.dataset.systemId = system.id; }
+      const dismiss = button(card, tr(language, 'Ẩn thông báo', 'Dismiss'), () => { unlockNotice = null; render(); });
+      if (unlockNotice.fresh) { unlockNotice.fresh = false; card.scrollIntoView?.({ block: 'nearest' }); dismiss.focus(); }
     }
     if (message) node('p', el, message).setAttribute('role', 'status');
     availability = availabilityKey();
@@ -256,5 +307,5 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
     });
   }
   el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  return { show(id) { selected = id; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.hidden = true; el.remove(); presence.reset(); }, get element() { return el; } };
+  return { show(id) { selected = id; unlockNotice = null; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.hidden = true; el.remove(); presence.reset(); }, get element() { return el; } };
 }

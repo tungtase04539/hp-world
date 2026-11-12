@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { TIER } from './device.js';
 import { ASSET_SRC, ASSETS_SHA } from './assets.js';
-import { horizonResidentTiles, horizonLandmarkTiles, horizonAssetURL, horizonBudget, HORIZON_FOG_BAND } from './horizon_policy.js';
+import { horizonResidentTiles, horizonLandmarkTiles, horizonAssetURL, horizonBudget, horizonSimplifyRings, qaAllowed, HORIZON_FOG_BAND } from './horizon_policy.js';
 import { mergeHorizonSilhouettes } from './horizon_silhouette.js';
 
 const enabled=new URLSearchParams(globalThis.location?.search||'').get('hlod')!=='0';
 // One persistent terrain/impostor + <=32 merged ring-sector building meshes.
 export function createHorizonCity(scene,world) {
   const budget=horizonBudget(TIER);
+  // lite2 is a local QA opt-in; the tier-zero default also applies publicly.
+  const hz=qaAllowed()?new URLSearchParams(globalThis.location?.search||'').get('hz'):null;
+  const simplify={rings:horizonSimplifyRings(TIER,{hz})};
   const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:budget.limit,drawLimit:32,groups:0,drawCalls:0};
   let manifest,worker,ground,texture,started=false,tick=0,serial=0,inflight=null,wantsCore=false,coreOverview=false,coreResident=false;
   const nightU={value:0},fadeU={value:1},overviewU={value:0},tier1U={value:TIER===1?1:0},cameraU={value:new THREE.Vector2()};
@@ -79,7 +82,7 @@ export function createHorizonCity(scene,world) {
   fadeMaterial(material);
   let horizonLook=null,renderMaterial=material;
   const disposeLook=()=>{horizonLook?.dispose();horizonLook=null;renderMaterial=material;};
-  function pump() {if(inflight||!jobs.length||!worker)return;inflight=jobs.shift();worker.postMessage({...inflight,...(horizonLook?{mode:'gfx2'}:{}),id:++serial});stats.pending=jobs.length+1;}
+  function pump() {if(inflight||!jobs.length||!worker)return;inflight=jobs.shift();worker.postMessage({...inflight,...(horizonLook?{mode:'gfx2'}:{}),simplify,id:++serial});stats.pending=jobs.length+1;}
   let attempts=0,retryAt=0,workerCrashes=0;
   function startupFailed(message) {
     if(stats.errors.length<20)stats.errors.push(message);
@@ -115,7 +118,9 @@ export function createHorizonCity(scene,world) {
       geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
       // Flags are literal 0/1, not normalized bytes (1 must stay 1, not 1/255).
       geo.setAttribute('aHorizonCore',new THREE.BufferAttribute(group.core||new Uint8Array(n),1));
-      geo.computeBoundingSphere();
+      // Simplified skirts end below terrain; use the worker's visible bound.
+      if(group.bounds)geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(...group.bounds.center),group.bounds.radius);
+      else geo.computeBoundingSphere();
       const mesh=new THREE.Mesh(geo,renderMaterial);mesh.name=`horizon_${group.key}`;
       mesh.userData.horizonRing=group.ring;mesh.userData.horizonSector=group.sector;mesh.updateMatrixWorld(true);
       hlodGroup.add(mesh);next.set(group.key,mesh);
