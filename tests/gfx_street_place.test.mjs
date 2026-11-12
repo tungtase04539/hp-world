@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {Worker,isMainThread,parentPort} from 'node:worker_threads';
+import {isMainThread,parentPort} from 'node:worker_threads';
+import {runPlacementWorker} from './fixtures/nx292/worker_result.mjs';
 import {placeStreet,PASSES} from '../js/gfx/street/place.js';
 import {STREET_RULES} from '../js/gfx/street/street_data.js';
 const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/gfx_street_scene.json',import.meta.url)));
@@ -21,9 +22,9 @@ export function sceneInput(){
 const sha=p=>createHash('sha256').update(JSON.stringify(p)).digest('hex');
 if(!isMainThread)parentPort.postMessage(sha(placeStreet(sceneInput(),{profile:'T3'})));
 else {
- test('placement deterministic across runs and worker threads',async()=>{
+ test('placement deterministic across runs and worker threads',async t=>{
   const a=sha(placeStreet(sceneInput(),{profile:'T3'}));assert.equal(a,sha(placeStreet(sceneInput(),{profile:'T3'})));
-  const b=await new Promise((resolve,reject)=>{const w=new Worker(new URL(import.meta.url));w.once('message',resolve);w.once('error',reject);});assert.equal(a,b);
+  const b=await runPlacementWorker(new URL(import.meta.url),{signal:t.signal});assert.equal(a,b);
  });
  test('profile sets only trim; every kept item has identical transform and order',()=>{
   const plans=['T3','T2','T2M','T1','T0'].map(profile=>placeStreet(sceneInput(),{profile}));
@@ -59,9 +60,13 @@ else {
 if(isMainThread)test('pure per-profile cost stays in session call and triangle budgets at five views',async()=>{
  const {buildKitMeshes}=await import('../js/gfx/street/meshes.js');const {countCost,SESSION_LIMITS,planCosts}=await import('../js/gfx/street/cull.js');
  for(const profile of ['T3','T2','T2M','T1','T0']){
-  const p=placeStreet(sceneInput(),{profile}),{costs,batches}=buildKitMeshes(p);assert.deepEqual(planCosts(p),costs);
-  for(const [x,z]of [[0,0],[0,100],[0,200],[150,100],[-150,100]]){const c=countCost(p,{x,z},profile);assert.ok(c.calls<=SESSION_LIMITS[profile].calls,profile+JSON.stringify(c));assert.ok(c.triangles<=SESSION_LIMITS[profile].triangles,profile+JSON.stringify(c));}
-  batches.forEach(b=>b.mesh.geometry.dispose());
+  const p=placeStreet(sceneInput(),{profile}),{costs,batches}=buildKitMeshes(p);
+  try{
+   assert.deepEqual(planCosts(p),costs);
+   for(const [x,z]of [[0,0],[0,100],[0,200],[150,100],[-150,100]]){const c=countCost(p,{x,z},profile);assert.ok(c.calls<=SESSION_LIMITS[profile].calls,profile+JSON.stringify(c));assert.ok(c.triangles<=SESSION_LIMITS[profile].triangles,profile+JSON.stringify(c));}
+  }finally{
+   for(const geometry of new Set(batches.map(b=>b.mesh.geometry)))geometry.dispose();
+  }
  }
 });
 if(isMainThread)test('crossing rejection, twin collider placement, and profile sampling are exercised',()=>{
