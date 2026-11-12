@@ -344,7 +344,7 @@ Báo cáo: docs/${T}_REPORT.md — nguyên nhân gốc, sửa gì (tệp:dòng),
 
 // ───────────────────────── chế độ --runner (TRONG container) ─────────────────────────
 async function runner(planFile, { runFile = null, exit = (code) => process.exit(code) } = {}) {
-  const plan = JSON.parse(fs.readFileSync(planFile, 'utf8')), out = path.posix.dirname(planFile), res = `${out}/results.ndjson`, total = plan.entries.length;
+  const plan = JSON.parse(fs.readFileSync(planFile, 'utf8')), out = path.posix.dirname(String(planFile).replace(/\\/g, '/')), res = `${out}/results.ndjson`, total = plan.entries.length;
   const lanes = planMemoryLanes({ memoryMiB: plan.memoryMiB, requested: { normal: plan.conc, server: plan.serverConc, browser: plan.browserConc } });
   for (const d of ['f', 'j']) fs.mkdirSync(`${out}/${d}`, { recursive: true });
   let fin0 = 0;
