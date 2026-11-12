@@ -5,9 +5,40 @@ const {buildStreetDressing}=await import('../js/gfx/street/index.js');
 const {buildStreetVisuals}=await import('../js/gfx/street/render.js');
 const {registerWarm}=await import('../js/gfx/warmup.js');
 const {input}=await import('./fixtures/gfx_xb5b8/integration.mjs');
-const {deferred}=await import('./fixtures/gfx_xb5b7/recording.mjs');
-const {planFor,environment,camera,turn,settled,perspective}=await import('./fixtures/gfx_gbrh/scene.mjs');
+const {deferred,recording}=await import('./fixtures/gfx_xb5b7/recording.mjs');
 const THREE=await import('three');
+const {empty,sign,rendererDouble,libraryDouble}=await import('./fixtures/gfx_xb5b6/scene.mjs');
+const camera=(cell=0)=>({position:{x:cell*900+24,y:4,z:24}});
+function planFor({cells=64,segments=2800,signs=8,spacing=900}={}){
+ const plan=empty('T1');
+ for(let i=0;i<cells;i++){
+  const x=i*spacing+24,cell=Math.floor(x/300)+':0',pts=[];
+  for(let j=0;j<=segments;j++)pts.push(x+10*j/segments,7-Math.sin(j/segments*Math.PI),24);
+  plan.wires.push({id:'wire/'+i,kind:'span',cell,d:.02,pts});
+  for(let j=0;j<signs;j++)plan.signs.push({...sign('lightbox',x+j,5,24),id:'sign/'+i+'/'+j,cell});
+ }
+ return plan;
+}
+function environment({upload,fontGate}={}){
+ const renderer=rendererDouble(),shared=libraryDouble('T1'),record=recording({upload,fontGate}),entries=new Set();
+ return {renderer,record,shared,entries,options:{renderer,...shared,signs:{...record.options,autoSchedule:true},
+  registerWarm(entry){entries.add(entry);return ()=>entries.delete(entry);}}};
+}
+const turn=()=>new Promise(resolve=>setTimeout(resolve,1));
+async function settled(api,view=camera()){
+ const end=Date.now()+10000;
+ while(Date.now()<end){
+  api.update(view);const s=api.frameStats();if(s.failure)throw Error(s.failure.message);
+  if(s.ready&&s.residency&&s.residency.pendingCells===0&&s.residency.pendingPages===0)return s;
+  await turn();
+ }
+ throw Error('Fixture residency did not settle');
+}
+function measuredGeometry(meshes){
+ return meshes.reduce((n,m)=>n+Object.values(m.geometry.attributes).reduce((a,b)=>a+b.array.byteLength,0)+(m.geometry.index?.array.byteLength??0)+(m.instanceMatrix?.array.byteLength??0),0);
+}
+function perspective(cell=0){const c=new THREE.PerspectiveCamera();c.position.set(cell*900+24,4,24);c.lookAt(cell*900+50,4,24);return c;}
+
 
 test('GBRh cell bounds preserve the radius, hysteresis, deterministic admission and LRU eviction',async()=>{
  const {existsSync}=await import('node:fs'),url=new URL('../js/gfx/street/residency.js',import.meta.url);
