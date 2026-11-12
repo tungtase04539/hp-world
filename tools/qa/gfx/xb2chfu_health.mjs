@@ -13,6 +13,10 @@ import {loadPlanTable,recordFromPlan} from '../../../js/gfx/kits/plan.js';
 const root=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 
+export function isExternalAsset(pathname){
+ return /^\/assets(?:_lite)?\/.*\.glb$/i.test(pathname)||/^\/assets(?:_lite)?\/audio\/.*\.(?:ogg|mp3|wav)$/i.test(pathname);
+}
+
 // Conservative per-operation limits; the tests sum every occurrence, including
 // both real loads of both profiles, before adding the CI file margin.
 export const XB2C_HEALTH_PHASES=Object.freeze([
@@ -155,7 +159,6 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
  // their absent URLs visible and exercise the game's existing procedural actors.
  // Missing shipped code, kit textures, malformed models and other HTTP errors
  // remain failures. modelRoot allows the CI input set to be reproduced locally.
- const externalAsset=p=>/^\/assets(?:_lite)?\/.*\.glb$/i.test(p)||/^\/assets\/audio\/.*\.(?:ogg|mp3|wav)$/i.test(p);
  const server=http.createServer((req,res)=>{try{
   const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname);
   if(pathname==='/health.html'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><link rel="icon" href="data:,"><title>Kit worker/cache health</title>');return;}
@@ -164,7 +167,7 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
   const models=world&&/^\/assets(?:_lite)?\/.*\.glb$/i.test(pathname);
   if(models)file=path.resolve(modelRoot,'.'+pathname);
   if(world&&!fs.existsSync(file)&&pathname.startsWith('/assets/'))file=path.join(models?modelRoot:root,'assets_lite',pathname.slice(8));
-  if(world&&!fs.existsSync(file)&&externalAsset(pathname))optionalPaths.add(pathname);
+  if(world&&!fs.existsSync(file)&&isExternalAsset(pathname))optionalPaths.add(pathname);
   const mime={'.html':'text/html','.css':'text/css','.json':'application/json','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
   res.setHeader('Content-Type',mime[path.extname(file)]??'text/javascript');
   let data=fs.readFileSync(file);
