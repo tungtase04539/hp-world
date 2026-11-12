@@ -1,16 +1,18 @@
 // Inert COMMON composition. Placement and the game registry have separate owners.
 import * as THREE from 'three';
 import {buildKitMeshes,buildWireMeshes,buildDressingMeshes,updateDressingMeshes,dressingLod,dressingCamera as cameraView} from './meshes.js';
-import {buildStreetSigns} from './sign_render.js';
+import {buildStreetSigns,streetSignBounds} from './sign_render.js';
+import {createStreetResidency,streetResidencyCells,streetWireCells,disposeStreetGeometry} from './residency.js';
+import {WIRE_RADIUS} from './wires.js';
 import {buildParkedRows} from './parked_render.js';
 import {buildStreetDecals} from './decal_render.js';
 import {STREET_RULES,STREET_SIGN_SYSTEM} from './street_data.js';
 import {itemLod,wireCellVisible,validateDressingCaps,bindDressingCosts,dressingAdmission} from './cull.js';
-import {updateWireMaterial} from './wire_material.js';
+import {wireMaterial,updateWireMaterial} from './wire_material.js';
 // The existing XB3 boundary is lazy, and is crossed only for an injected
 // renderer. Pure plan/cost imports must not initialize a material library.
 const materialAPI=()=>Promise.all([import(new URL('../materials/shared.js',import.meta.url).href),import(new URL('../materials/tokens.js',import.meta.url).href)]);
-import {registerWarm} from '../warmup.js';
+import {registerWarm,warmAll} from '../warmup.js';
 import {budgetFor} from '../budget.js';
 
 let serial=0;
@@ -40,11 +42,18 @@ function policyError(stats){
 // 16 units free. Lettering receives no shadow/environment maps.
 const SIGN_PAGE_BATCH=14;
 export const streetSignBatch = page => Math.floor(page / SIGN_PAGE_BATCH);
-export function streetSignChunks(signs,profile){
+export function streetSignChunks(signs,profile,options={}){
  const A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile],size=['T0','T1'].includes(profile)?512:A.page_px;
  const unit=profile==='T0'?short:short/2,grid=size/unit,chunks=[],entries=new Map();let pages=[],rows=[],offset=0;
+ const requested=options.maxPages??4,L=budgetFor(profile).gfx2TexMiB*1048576,budget=Math.min(options.budgetBytes??L/2,L-(options.wholeUsedBytes??0));
+ let pageLimit=requested;
+ for(;pageLimit>0;pageLimit--){
+  const cardArea=(profile==='T0'?long*short:long*short/4),capacity=Math.floor(pageLimit*size*size/cardArea),reserve=Math.floor(capacity/(profile==='T0'||options.cardOnly?1:2))*6*44*requested*2;
+  if(pageLimit*(size*size*8+grid*grid*4)+long*long*4+reserve<=budget)break;
+ }
+ if(!pageLimit)throw Error('Sign atlas cannot fit whole/profile budget');
  const put=(bins,w,h)=>{
-  for(let i=0;i<4;i++){
+  for(let i=0;i<pageLimit;i++){
    bins[i]??=new Uint8Array(grid*grid);
    for(let y=0;y<=grid-h;y++)for(let x=0;x<=grid-w;x++){
     let free=true;for(let yy=y;free&&yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(bins[i][yy*grid+xx]){free=false;break;}
@@ -57,7 +66,7 @@ export function streetSignChunks(signs,profile){
  const flush=()=>{if(rows.length){chunks.push({signs:rows,offset,pages:pages.length});offset+=pages.length;rows=[];pages=[];}};
  for(const sign of [...signs].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
   const dims=sign.frame==='blade'?[short,long]:sign.frame==='standee'?[long/2,long]:sign.frame==='cube'?[long/2,long/2]:[long,short];
-  const kinds=profile==='T0'?['card']:['near','card'];
+  const kinds=profile==='T0'||options.cardOnly?['card']:['near','card'];
   const trySign=()=>{const trial=pages.map(p=>p.slice()),slots=kinds.map(kind=>{const s=kind==='card'&&profile!=='T0'?.5:1;return put(trial,dims[0]*s/unit,dims[1]*s/unit);});return {trial,slots};};
   let next=trySign();if(next.slots.includes(-1)){flush();next=trySign();}
   if(next.slots.includes(-1))throw Error('Sign cannot fit bounded atlas '+sign.id);
@@ -65,28 +74,12 @@ export function streetSignChunks(signs,profile){
  }
  flush();return {chunks,entries,pages:offset,textureBytes:offset*size*size*4};
 }
-export function buildBatchedStreetSigns(plan,options={}){
- const layout=streetSignChunks(plan.signs,plan.profile),children=[],meshes=[],owned=[],byId=new Map(),night={value:0};
- const prefix=options.id??'street.batched.'+(++serial);let disposed=false;
- // Each factory retains its four-page admission; the composition budget below
- // includes every child, source buffer and combined buffer.
- try{for(const [i,chunk]of layout.chunks.entries()){
-  const child=buildStreetSigns({...plan,signs:chunk.signs},{...options,id:prefix+'.atlas'+i});children.push(child);
-  for(const s of chunk.signs)byId.set(s.id,{child,offset:chunk.offset});
- }}catch(e){for(const c of children)c.dispose();throw e;}
- function dispose(){if(disposed)return;disposed=true;for(const m of owned){m.removeFromParent();m.geometry.dispose();m.material.dispose();}for(const c of children)c.dispose();meshes.length=0;}
- const ready=Promise.all(children.map(c=>c.ready)).then(()=>{
-  if(disposed)throw Error('Stale batched signs');
-  const pages=[];for(let i=0;i<children.length;i++)for(const m of children[i].meshes){const page=layout.chunks[i].offset+Number(m.name.split('-').at(-1));pages[page]=m;}
-  for(let start=0;start<pages.length;start+=SIGN_PAGE_BATCH){
-   const sources=pages.slice(start,start+SIGN_PAGE_BATCH);if(sources.some(m=>!m))throw Error('Missing sign atlas page');
-   const capacity=sources.reduce((n,m)=>n+m.geometry.attributes.position.count,0),g=new THREE.BufferGeometry();
-   for(const [name,a]of Object.entries(sources[0].geometry.attributes))g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(capacity*a.itemSize),a.itemSize));
-   g.setAttribute('streetPage',new THREE.BufferAttribute(new Float32Array(capacity),1));
-   const m=new THREE.MeshLambertMaterial({map:sources[0].material.map,side:THREE.DoubleSide,color:0xffffff});
+function letteringMaterial(texture,night){
+ const m=new THREE.MeshLambertMaterial({map:texture,side:THREE.DoubleSide,color:0xffffff});
+ m.userData.streetMaps=Array.from({length:SIGN_PAGE_BATCH},()=>({value:texture}));
    m.customProgramCacheKey=()=> 'street-owned-lettering/batch14-v1';
    m.onBeforeCompile=shader=>{
-    shader.uniforms.streetNight=night;for(let i=1;i<SIGN_PAGE_BATCH;i++)shader.uniforms['streetMap'+i]={value:(sources[i]??sources[0]).material.map};
+    shader.uniforms.streetNight=night;for(let i=1;i<SIGN_PAGE_BATCH;i++)shader.uniforms['streetMap'+i]=m.userData.streetMaps[i];
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float streetGlow; attribute vec2 streetRect; attribute float streetPage; varying float vStreetGlow; varying vec2 vStreetRect; varying float vStreetPage;')
      .replace('#include <begin_vertex>','#include <begin_vertex>\nvStreetGlow=streetGlow; vStreetRect=streetRect; vStreetPage=streetPage;');
     const samplers=Array.from({length:SIGN_PAGE_BATCH-1},(_,i)=>'uniform sampler2D streetMap'+(i+1)+';').join('\n');
@@ -96,21 +89,45 @@ export function buildBatchedStreetSigns(plan,options={}){
      .replace('#include <map_fragment>','vec2 streetUv=vMapUv; if(!gl_FrontFacing)streetUv.x=vStreetRect.x+vStreetRect.y-streetUv.x; vec4 streetInk=streetRead(streetUv); diffuseColor *= streetInk;')
      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += streetInk.rgb*vStreetGlow*streetNight;');
    };
+ return m;
+}
+export function buildBatchedStreetSigns(plan,options={}){
+ const layout=streetSignChunks(plan.signs,plan.profile,options),children=[],meshes=[],owned=[],byId=new Map(),night=options.night??{value:0};
+ const prefix=options.id??'street.batched.'+(++serial);let disposed=false;
+ // Each factory retains its four-page admission; the composition budget below
+ // includes every child, source buffer and combined buffer.
+ try{for(const [i,chunk]of layout.chunks.entries()){
+  const child=buildStreetSigns({...plan,signs:chunk.signs},{...options,id:prefix+'.atlas'+i});children.push(child);
+  for(const s of chunk.signs)byId.set(s.id,{child,offset:chunk.offset});
+ }}catch(e){for(const c of children)c.dispose();throw e;}
+ function dispose(){if(disposed)return;disposed=true;for(const m of owned){disposeStreetGeometry(m);if(!options.materials)m.material.dispose();}for(const c of children)c.dispose();meshes.length=0;}
+ function compose(){
+  if(disposed)throw Error('Stale batched signs');
+  const pages=[];for(let i=0;i<children.length;i++)for(const m of children[i].meshes){const page=layout.chunks[i].offset+Number(m.name.split('-').at(-1));pages[page]=m;}
+  for(let start=0;start<pages.length;start+=SIGN_PAGE_BATCH){
+   const sources=pages.slice(start,start+SIGN_PAGE_BATCH);if(sources.some(m=>!m))throw Error('Missing sign atlas page');
+   const capacity=sources.reduce((n,m)=>n+m.geometry.attributes.position.count,0),g=new THREE.BufferGeometry();
+   for(const [name,a]of Object.entries(sources[0].geometry.attributes))g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(capacity*a.itemSize),a.itemSize));
+   g.setAttribute('streetPage',new THREE.BufferAttribute(new Float32Array(capacity),1));
+   const m=options.materials?.[streetSignBatch(start)]??letteringMaterial(sources[0].material.map,night);
+   m.map=sources[0].material.map;for(let i=0;i<SIGN_PAGE_BATCH;i++)m.userData.streetMaps[i].value=(sources[i]??sources[0]).material.map;
    const mesh=new THREE.Mesh(g,m);mesh.name='street-sign-faces-'+streetSignBatch(start);mesh.frustumCulled=false;mesh.userData={...sources[0].userData};mesh.visible=false;g.setDrawRange(0,0);meshes.push(mesh);owned.push(mesh);
   }
-  return api;
- }).catch(e=>{dispose();throw e;});ready.catch(()=>{});
- const api={meshes,ready,atlas:{get(id,kind){const owner=byId.get(id),entry=owner?.child.atlas.get(id,kind);return entry?{...entry,page:entry.page+owner.offset}:null;}},
+ }
+ let ready;
+ const api={meshes,get ready(){return ready;},atlas:{get(id,kind){const owner=byId.get(id),entry=owner?.child.atlas.get(id,kind);return entry?{...entry,page:entry.page+owner.offset}:null;}},
   bounds:id=>byId.get(id)?.child.bounds(id),coverage:()=>children.flatMap(c=>c.coverage()),
   update(camera,view={}){if(view.night!==undefined)night.value=view.night;for(const c of children)c.update(camera,view);},
   frameStats(){const rows=children.map(c=>c.frameStats()),out={};for(const row of rows)for(const [k,v]of Object.entries(row))if(typeof v==='number')out[k]=(out[k]??0)+v;
    const buffers=owned.reduce((n,m)=>n+bytes(m.geometry),0);out.sourceBufferBytes=out.bufferBytes??0;out.bufferBytes=(out.bufferBytes??0)+buffers;
    out.cpuBackingBytes=(out.cpuBackingBytes??0)+buffers;out.gpuBytes=(out.gpuBytes??0)+buffers;out.callsMain=meshes.filter(m=>m.visible).length;return out;},dispose};
+ if(options.placeholders)compose();
+ ready=Promise.all(children.map(c=>c.ready)).then(()=>{if(!options.placeholders)compose();return api;}).catch(e=>{dispose();throw e;});ready.catch(()=>{});
  return api;
 }
 
 function selectedSign(local,sign,camera,profile){
- const bounds=local.children.signs.bounds(sign.id),box=new THREE.Box3(new THREE.Vector3(...bounds.min),new THREE.Vector3(...bounds.max));
+ const bounds=local.children.signs.bounds(sign.id);if(!bounds)return null;const box=new THREE.Box3(new THREE.Vector3(...bounds.min),new THREE.Vector3(...bounds.max));
  const lod=dressingLod({bounds:box},camera,profile);if(lod<0)return null;
  const kind=lod===0&&!['T0','T1'].includes(profile)?'near':'card',entry=local.children.signs.atlas.get(sign.id,kind);
  if(!entry)throw Error('Sign cost before actual atlas readiness '+sign.id);
@@ -122,7 +139,7 @@ function selectedSign(local,sign,camera,profile){
 function updateSignRanges(local,camera,profile){
  const child=local.children.signs;if(!child)return;
  const groups=new Map();local.signSelection=[];
- for(const sign of local.signPlan.signs){
+ for(const sign of local.residentSignPlan.signs){
   const selected=selectedSign(local,sign,camera,profile);if(!selected)continue;
   const rows=groups.get(streetSignBatch(selected.entry.page))??[];rows.push(selected);groups.set(streetSignBatch(selected.entry.page),rows);local.signSelection.push(selected);
  }
@@ -156,7 +173,7 @@ export function buildStreetVisuals(plan,options={}){
  validateDressingCaps(plan);
  const id=options.id??'street.visuals.'+(++serial),meshes=[],renderer=options.renderer,warm=options.registerWarm??registerWarm;
  const target=options.contextTarget??renderer?.domElement,mounts=new Map();
- let disposed=false,lost=false,generation=0,current=null,work,cancelWork,lastCamera=null,lastView={},last=null,failure=null;
+ let disposed=false,lost=false,generation=0,current=null,work,cancelWork,lastCamera=options.camera??null,lastView={},last=null,failure=null;
  const childrenTarget={addEventListener(){},removeEventListener(){}};
  function listen(){target?.addEventListener('webglcontextlost',contextLost);target?.addEventListener('webglcontextrestored',onRestored);}
  function unlisten(){target?.removeEventListener('webglcontextlost',contextLost);target?.removeEventListener('webglcontextrestored',onRestored);}
@@ -174,19 +191,23 @@ export function buildStreetVisuals(plan,options={}){
  function cleanup(local,remember=false){
   if(!local||local.closed)return;local.closed=true;
   if(remember)for(const {kind,mesh}of collect(local))if(mesh.parent)mounts.set(kind+'|'+mesh.name,mesh.parent);
+  local.residency?.dispose();
   local.unbind?.();for(const off of local.warm.splice(0))off();
+  resetSignMaterials(local);
   for(const child of Object.values(local.children))child.dispose();
   for(const batch of [...local.kit.batches,...local.wires,...local.dressing.batches]){
    batch.mesh.removeFromParent();batch.mesh.geometry.dispose();batch.mesh.dispose?.();
   }
   for(const material of local.ownedMaterials)material.dispose();local.ownedMaterials.length=0;
+  for(const mesh of local.variants??[])disposeStreetGeometry(mesh);
+  local.placeholder?.dispose();if(local.placeholder)local.placeholder.image.data=null;
   if(local.lease)local.library.release(local.lease);local.lease=null;
   if(current===local){current=null;meshes.length=0;last=null;}
  }
  function registerVariants(local){
   let number=0;
   const register=entry=>{const off=warm(entry);if(typeof off!=='function')throw Error('Street warm registration requires a disposer');local.warm.push(off);};
-  for(const {mesh}of collect(local)){
+  for(const {mesh}of [...collect(local).filter(r=>!['wire','signs'].includes(r.kind)),...(local.variants??[]).map(mesh=>({mesh}))]){
    if(Array.isArray(mesh.material))throw Error('Street batch must have one material');
    register({id:id+'.'+local.generation+'.lit.'+(number++),material:mesh.material,object:mesh,profiles:[profile]});
    if(mesh.castShadow){
@@ -195,6 +216,86 @@ export function buildStreetVisuals(plan,options={}){
     register({id:id+'.'+local.generation+'.distance.'+number,material:mesh.customDistanceMaterial,object:mesh,profiles:[profile]});
    }
   }
+ }
+ function resetSignMaterials(local){
+  for(const material of local.signMaterials??[]){material.map=local.placeholder;for(const binding of material.userData.streetMaps)binding.value=local.placeholder;}
+ }
+ function publishMeshes(local){
+  if(local.closed||current!==local)return;
+  local.mount??=meshes.find(m=>m.parent)?.parent??null;
+  meshes.splice(0,meshes.length,...collect(local).map(({mesh})=>mesh));
+  for(const {kind,mesh}of collect(local))if(!mesh.parent)(mounts.get(kind+'|'+mesh.name)??local.mount)?.add(mesh);
+ }
+ function prepareResidency(local){
+  local.variants=[];local.signMaterials=[];local.signNight={value:0};local.signRevision=0;local.signPending=false;
+  local.peakTextureBytes=0;local.peakCpuBytes=0;
+  if(legacyPlan.wires.length){
+   const geometry=new THREE.BufferGeometry();
+   for(const [name,size]of [['position',3],['aOther',3],['aSide',1],['aEdge',1],['aDiameter',1],['aFar',1],['color',3]])geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(0),size));
+   local.variants.push(new THREE.Mesh(geometry,wireMaterial()));
+  }
+  if(local.signPlan?.signs.length){
+   local.placeholder=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);local.placeholder.colorSpace=THREE.SRGBColorSpace;local.placeholder.needsUpdate=true;
+   const pageSize=['T0','T1'].includes(profile)?512:STREET_SIGN_SYSTEM.lettering.atlas.page_px;
+   const count=Math.ceil(budgetFor(profile).gfx2TexMiB*1048576*.85/(pageSize*pageSize*4*SIGN_PAGE_BATCH));
+   for(let i=0;i<count;i++){
+    const material=letteringMaterial(local.placeholder,local.signNight),geometry=new THREE.BufferGeometry();
+    for(const [name,size]of [['position',3],['normal',3],['uv',2],['streetRect',2],['streetGlow',1],['streetPage',1]])geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(0),size));
+    local.signMaterials.push(material);local.ownedMaterials.push(material);local.variants.push(new THREE.Mesh(geometry,material));
+   }
+  }
+  const signCells=streetResidencyCells(local.signPlan?.signs??[],sign=>{const b=streetSignBounds(sign);return [b.min[0],b.min[2],b.max[0],b.max[2]];});
+  local.residency=createStreetResidency({categories:{wires:{cells:streetWireCells(legacyPlan.wires),radius:WIRE_RADIUS[profile][1]},
+   signs:{cells:signCells,radius:STREET_RULES.caps.lod_radius_m[profile][2]}},
+   onAdmit(kind){if(kind==='signs')local.signDirty=true;return null;},
+   onEvict(kind,cell,batches){if(kind==='wires'){for(const batch of batches??[])disposeStreetGeometry(batch.mesh);local.wires=local.wires.filter(b=>!(batches??[]).includes(b));}
+    else{local.signDirty=true;resetSignMaterials(local);local.children.signs?.dispose();delete local.children.signs;}}});
+  local.initialized=true;
+ }
+ function replaceSigns(local){
+  if(!local.signDirty)return;local.signDirty=false;const revision=++local.signRevision;
+  resetSignMaterials(local);local.children.signs?.dispose();delete local.children.signs;
+  const signs=local.residency.resident('signs').flatMap(r=>r.cell.rows);
+  local.residentSignPlan={...local.signPlan,profile,signs};local.signPending=false;
+  if(!signs.length){local.signWork=Promise.resolve();return;}
+  const child=buildBatchedStreetSigns(local.residentSignPlan,{...options.signs,cardOnly:['T0','T1'].includes(profile),renderer:childRenderer,profile,placeholders:true,
+   materials:local.signMaterials,night:local.signNight,registerWarm:()=>()=>{},contextTarget:childrenTarget,id:id+'.'+local.generation+'.signs.'+revision});
+  local.children.signs=child;local.signPending=true;
+  const promise=child.ready.then(()=>{
+   if(local.closed||revision!==local.signRevision)return;
+   local.signPending=false;if(local.ready&&lastCamera)update(lastCamera,lastView);options.onResidencySettled?.();
+  }).catch(error=>{
+   if(local.closed||revision!==local.signRevision)return;
+   local.signPending=false;local.signError=error;
+   if(local.ready){error.resources??=copy(resourceStats(local));failure={message:error.message,phase:'residency',resources:error.resources};unlisten();cleanup(local);options.onResidencySettled?.();}
+   throw error;
+  });promise.catch(()=>{});local.signWork=promise;
+ }
+ function syncResidency(local,camera){
+  local.mount??=meshes.find(m=>m.parent)?.parent??null;
+  local.residency.update(camera);
+  local.residency.trim(()=>projectedFits(local));
+  // Retained lettering is released before a new cell can allocate wire arrays.
+  if(local.signDirty){resetSignMaterials(local);local.children.signs?.dispose();delete local.children.signs;}
+  for(const record of local.residency.resident('wires'))if(!record.resource){record.resource=buildWireMeshes({...legacyPlan,wires:record.cell.rows});local.wires.push(...record.resource);}
+  replaceSigns(local);publishMeshes(local);
+ }
+ function projectedFits(local){
+  const signs=local.residency.resident('signs').flatMap(r=>r.cell.rows),layout=streetSignChunks(signs,profile,{...options.signs,cardOnly:['T0','T1'].includes(profile)});
+  const A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile],size=['T0','T1'].includes(profile)?512:A.page_px,unit=profile==='T0'?short:short/2;
+  const texture=layout.textureBytes,source=layout.chunks.reduce((n,c)=>n+c.pages*c.signs.length*6*44,0),combined=source/44*48;
+  const scratch=layout.chunks.reduce((n,c)=>n+Math.max(...c.signs.map(s=>s.frame==='standee'?long*long/2:s.frame==='cube'?long*long/4:long*short))*4,0);
+  const wire=local.residency.resident('wires').reduce((n,r)=>n+r.cell.rows.reduce((m,w)=>m+(w.pts.length/3-1)*6*52,0),0),resources=resourceStats(local);
+  return resources.textureBytes-resources.owners.signs.textureBytes+texture+4+resources.sharedTextureBytes<=.85*resources.limitBytes&&
+   resources.cpuBackingBytes-resources.owners.wires.geometryBytes-resources.owners.signs.cpuBackingBytes+wire+texture+scratch+source+combined+layout.pages*(size/unit)**2*4+4+resources.sharedCpuBackingBytes<=.85*resources.limitBytes;
+ }
+ function residencyStats(local=current){
+  const base=local?.residency?.frameStats()??{cells:0,admitted:0,evicted:0},sign=local?.children.signs?.frameStats();
+  const textureBytes=(sign?.textureBytes??0)+(local?.placeholder?4:0),cpuBytes=(local?.wires??[]).reduce((n,b)=>n+bytes(b.mesh.geometry),0)+(sign?.cpuBackingBytes??0)+(local?.placeholder?4:0);
+  const pendingPages=sign?.pendingPages??0;
+  const pendingCells=local?.signPending?(local.residency.resident('signs').length):0;
+  if(local){local.peakTextureBytes=Math.max(local.peakTextureBytes??0,textureBytes);local.peakCpuBytes=Math.max(local.peakCpuBytes??0,cpuBytes);}
+  return {...base,pendingCells,pendingPages,textureBytes,cpuBytes,peakTextureBytes:local?.peakTextureBytes??0,peakCpuBytes:local?.peakCpuBytes??0};
  }
  function parkedDistance(local){
   const patched=new Map();
@@ -223,7 +324,7 @@ export function buildStreetVisuals(plan,options={}){
      if(local.library.profile!==profile)throw Error('Shared street library profile mismatch');
     }else if(options.library)throw Error('Inject a renderer with the shared library');
     if(stale())throw Error('Stale street readiness');
-    local.kit=buildKitMeshes(legacyPlan);local.wires=buildWireMeshes(legacyPlan);local.dressing=buildDressingMeshes(plan);local.night=0;local.emitMaterials=[];
+    local.kit=buildKitMeshes(legacyPlan);local.dressing=buildDressingMeshes(plan);local.night=0;local.emitMaterials=[];
     // One clone per material role and owner keeps distinct night values across
     // sibling renderers. WebGLRenderer may reuse uniforms for consecutive
     // meshes with the same material, so an onBeforeRender property write alone
@@ -238,8 +339,9 @@ export function buildStreetVisuals(plan,options={}){
     if(plan.signs?.length){
      const actualFaces=new Set((plan.facades??[]).filter(r=>r.renderRole==='sign-face').map(r=>r.id));
      local.signPlan={...plan,signs:plan.signs.map(s=>s.blade&&actualFaces.has(s.id)?Object.freeze({...s,pose:Object.freeze({...s.pose,yaw:s.pose.yaw-Math.PI/2})}):s)};
-     local.children.signs=buildBatchedStreetSigns(local.signPlan,{...options.signs,renderer:childRenderer,profile,registerWarm:warm,contextTarget:childrenTarget,id:id+'.'+token+'.signs'});
     }
+    prepareResidency(local);syncResidency(local,lastCamera&&cameraView(lastCamera,lastView));
+    if(lastCamera)updateSignRanges(local,cameraView(lastCamera,lastView),profile);
     if(plan.bikes?.length||plan.bikeRows?.length)local.children.bikes=buildParkedRows(plan,{...options.bikes,renderer:childRenderer,profile,
      castShadow:options.castShadow===true&&!['T0','T1'].includes(profile),shadowPasses:shadowCount({},options)});
     if(plan.decals?.length){
@@ -247,7 +349,9 @@ export function buildStreetVisuals(plan,options={}){
      const tokens=options.tokens??local.createTokens(local.library.catalog);
      local.children.decals=buildStreetDecals(plan,{...options.decals,library:local.library,tokens,renderer:childRenderer,profile,texManifest:options.texManifest});
     }
-    await Promise.all(Object.values(local.children).map(child=>child.ready));
+    await Promise.all(Object.entries(local.children).filter(([kind])=>kind!=='signs').map(([,child])=>child.ready));
+    while(local.signPending){await local.signWork;if(stale())throw Error('Stale street readiness');}
+    if(local.signError)throw local.signError;
     local.childrenReady=true;
     if(stale())throw Error('Stale street readiness');
     if(local.children.decals)policyError(local.children.decals.frameStats());
@@ -256,9 +360,11 @@ export function buildStreetVisuals(plan,options={}){
     for(const mesh of local.children.decals?.meshes??[]){mesh.frustumCulled=false;mesh.userData.noCull=true;mesh.userData.dyn=true;}
     parkedDistance(local);registerVariants(local);
     const resources=resourceStats(local);if(!resources.fits)throw residentError(resources);
+    checkResidencyMargin(resources);
+    if(renderer?.compileAsync)await warmAll(renderer,lastCamera??new THREE.PerspectiveCamera(),{profile,lightingScene:options.scene??local.mount});
     if(stale())throw Error('Stale street readiness');
     local.unbind=bindDressingCosts(plan,{measure:measure});local.ready=true;
-    for(const {kind,mesh}of collect(local)){meshes.push(mesh);mounts.get(kind+'|'+mesh.name)?.add(mesh);}
+    publishMeshes(local);
     if(lastCamera)update(lastCamera,lastView);
     else for(const mesh of meshes)mesh.visible=false;
     return api;
@@ -312,7 +418,7 @@ export function buildStreetVisuals(plan,options={}){
    group('dressing|'+batch.cell+'|'+batch.key+'|'+Number(batch.cast),batch.cell,range.record.pass,range.triangles,range.triangles,batch.cast,0);
   }
   for(const record of local.dressing.records)if(visible[record.row.id]!==undefined)perPass[record.pass].visible++;
-  if(local.children.signs)for(const sign of local.signPlan.signs){
+  if(local.children.signs)for(const sign of local.residentSignPlan.signs){
    const selected=selectedSign(local,sign,camera,profile);if(!selected)continue;
    group('signs|'+streetSignBatch(selected.entry.page),sign.cell,3,2,2,false);visible[sign.id]=selected.kind;
   }
@@ -369,31 +475,39 @@ export function buildStreetVisuals(plan,options={}){
  }
  function update(camera,view={}){
   if(disposed||lost)return;lastCamera=camera;lastView=view;
-  const local=current;if(!local?.ready)return;
+  const local=current;if(!local?.initialized)return;
   try{
    const V=cameraView(camera,view),n=shadowCount(view,options);
+   syncResidency(local,V);
    if(view.night!==undefined){if(!Number.isFinite(view.night))throw Error('Nonfinite street night');local.night=Math.max(0,Math.min(1,view.night));}
    for(const material of local.emitMaterials)material.emissiveIntensity=local.night;
    updateLegacy(local,V);updateDressingMeshes(local.dressing,V,profile);
    for(const child of Object.values(local.children))child.update(V,{...view,intersectsBox:V.intersectsBox,shadowPasses:n});
    updateSignRanges(local,V,profile);
    if(renderer)updateWireMaterial(profile,camera,renderer.domElement?.height??360);
+   const retained=resourceStats(local);residencyStats(local);if(!retained.fits)throw residentError(retained);checkResidencyMargin(retained);
+   if(!local.ready)return;
    local.signature=signature(V);last=measure({...view,camera:V,shadowPasses:n});
    if(!last.budget.ok)throw Error('Street dressing view exceeds literal budget: '+JSON.stringify(last.budget));
    const resources=resourceStats(local);
    if(!resources.fits)throw residentError(resources);
+   checkResidencyMargin(resources);
   }catch(error){failure={message:error.message,phase:'update',costs:last,resources:error.resources??null};unlisten();cleanup(local);throw error;}
  }
  function residentError(resources){
   return Object.assign(Error('Street dressing resident resources exceed whole-profile budget'),{resources:copy(resources)});
  }
+ function checkResidencyMargin(resources){
+  if(resources.textureBytes+resources.sharedTextureBytes>.85*resources.limitBytes||resources.cpuBackingBytes+resources.sharedCpuBackingBytes>.85*resources.limitBytes)throw residentError(resources);
+ }
  function resourceStats(local=current){
-  const owned=local&&!local.closed?collect(local):[];
+  const external=local&&!local.closed?(options.additionalBatches?.()??[]):[],owned=local&&!local.closed?[...collect(local),...external.map(b=>({kind:'legacy',mesh:b.mesh}))]:[];
+  const externalGeometryBytes=external.reduce((n,b)=>n+bytes(b.mesh.geometry)+(b.mesh.instanceMatrix?.array.byteLength??0),0);
   const sign=local?.children.signs?.frameStats(),bike=local?.children.bikes?.frameStats(),decal=local?.children.decals?.frameStats();
   const geometryBytes=owned.reduce((n,{mesh})=>n+bytes(mesh.geometry)+(mesh.instanceMatrix?.array.byteLength??0),0)+(sign?.sourceBufferBytes??0);
   const bikeGeometryBytes=bike?local.children.bikes.meshes.reduce((n,m)=>n+bytes(m.geometry),0):0;
-  const textureBytes=(sign?.textureBytes??0)+(bike?.resources.gpuBytes??0)-bikeGeometryBytes;
-  const cpuBackingBytes=geometryBytes+(sign?.cpuBytes??0)+(bike?.resources.cpuBytes??0)-bikeGeometryBytes;
+  const textureBytes=(sign?.textureBytes??0)+(bike?.resources.gpuBytes??0)-bikeGeometryBytes+(local?.placeholder?4:0);
+  const cpuBackingBytes=geometryBytes+(sign?.cpuBytes??0)+(bike?.resources.cpuBytes??0)-bikeGeometryBytes+(local?.placeholder?4:0);
   const rangeMetadataRows=local?.dressing.batches.reduce((n,b)=>n+b.ranges.length,0)??0;
   const shared=local?.library?.stats?.()??null,limit=budgetFor(profile).gfx2TexMiB*1048576,sharedBytes=shared?.allocated??0;
   const textures=owned.reduce((set,{kind,mesh})=>{if(kind!=='signs'&&mesh.material.map)set.add(mesh.material.map);return set;},new Set());
@@ -401,19 +515,19 @@ export function buildStreetVisuals(plan,options={}){
    attributeBytes:Object.values(mesh.geometry.attributes).reduce((n,a)=>n+a.array.byteLength,0),indexBytes:mesh.geometry.index?.array.byteLength??0,
    instanceMatrixBytes:mesh.instanceMatrix?.array.byteLength??0,geometryBytes:bytes(mesh.geometry)+(mesh.instanceMatrix?.array.byteLength??0)});
   const owner=batches=>{const rows=batches.map(batchBytes);return {geometryBytes:rows.reduce((n,b)=>n+b.geometryBytes,0),batches:rows};};
-  const kit=owner(local?.kit.batches??[]),wires=owner(local?.wires??[]),dressing=owner(local?.dressing.batches??[]);
+  const kit=owner([...(local?.kit.batches??[]),...external]),wires=owner(local?.wires??[]),dressing=owner(local?.dressing.batches??[]);
   const signs=owner((local?.children.signs?.meshes??[]).map(mesh=>({mesh}))),bikes=owner((local?.children.bikes?.meshes??[]).map(mesh=>({mesh}))),decals=owner((local?.children.decals?.meshes??[]).map(mesh=>({mesh})));
-  Object.assign(signs,{pages:sign?.pages??0,textureBytes:sign?.textureBytes??0,cpuBytes:sign?.cpuBytes??0,sourceBufferBytes:sign?.sourceBufferBytes??0,
-   cpuBackingBytes:signs.geometryBytes+(sign?.sourceBufferBytes??0)+(sign?.cpuBytes??0)});
+  Object.assign(signs,{pages:sign?.pages??0,textureBytes:(sign?.textureBytes??0)+(local?.placeholder?4:0),cpuBytes:(sign?.cpuBytes??0)+(local?.placeholder?4:0),sourceBufferBytes:sign?.sourceBufferBytes??0,
+   cpuBackingBytes:signs.geometryBytes+(sign?.sourceBufferBytes??0)+(sign?.cpuBytes??0)+(local?.placeholder?4:0)});
   Object.assign(bikes,{gpuBytes:bike?.resources.gpuBytes??0,cpuBytes:bike?.resources.cpuBytes??0,textureBytes:(bike?.resources.gpuBytes??0)-bikeGeometryBytes,
    cpuBackingBytes:bikes.geometryBytes+(bike?.resources.cpuBytes??0)-bikeGeometryBytes});
   const checks=Object.fromEntries([['texture',textureBytes+sharedBytes],['cpuBacking',cpuBackingBytes+(shared?.cpuRetainedBytes??0)]].map(([key,usedBytes])=>
    [key,{usedBytes,limitBytes:limit,marginBytes:limit-usedBytes,marginPercent:100*(limit-usedBytes)/limit,excessBytes:Math.max(0,usedBytes-limit),fits:usedBytes<=limit}]));
-  return {complete:!!local?.childrenReady,geometryBytes,textureBytes,cpuBackingBytes,sharedTextureBytes:sharedBytes,sharedCpuBackingBytes:shared?.cpuRetainedBytes??0,
+  return {complete:!!local?.childrenReady,geometryBytes,externalGeometryBytes,textureBytes,cpuBackingBytes,sharedTextureBytes:sharedBytes,sharedCpuBackingBytes:shared?.cpuRetainedBytes??0,
    owners:{kit,wires,dressing,signs,bikes,decals},shared:shared?{...shared,pools:(shared.pools??[]).map(p=>({...p,owner:'sharedMaterialLibrary'}))}:null,
    checks,failedInequalities:Object.entries(checks).filter(([,v])=>!v.fits).map(([key,v])=>({key,excessBytes:v.excessBytes})),
    rangeMetadataRows,gpuBytes:geometryBytes+textureBytes,limitBytes:limit,fits:textureBytes+sharedBytes<=limit&&cpuBackingBytes+(shared?.cpuRetainedBytes??0)<=limit,
-   textures:textures.size+(sign?.pages??0)+(bike?.resources.textures??0),canvases:sign?.canvasCount??0,renderTargets:bike?.resources.renderTargets??0,
+   textures:textures.size+(sign?.pages??0)+(bike?.resources.textures??0)+(local?.placeholder?1:0),canvases:sign?.canvasCount??0,renderTargets:bike?.resources.renderTargets??0,
    warmRegistrations:(local?.warm.length??0)+(sign?.warmRegistrations??0)+(bike?.resources.warmRegistrations??0),leaseSlots:(local?.lease?.slots.length??0)+(decal?.leaseSlots??0),
    bakePeakBytes:bike?.resources.bakePeakBytes??0};
  }
@@ -423,7 +537,7 @@ export function buildStreetVisuals(plan,options={}){
   if(signStats&&current.signSelection){
    signStats.near=current.signSelection.filter(s=>s.kind==='near').length;signStats.cards=current.signSelection.filter(s=>s.kind==='card').length;
   }
-  return copy({...costs,resources:resourceStats(),ready:!!current?.ready,disposed,contextLost:lost,failure,
+  return copy({...costs,resources:resourceStats(),residency:residencyStats(),ready:!!current?.ready,disposed,contextLost:lost,failure,
    diagnostics:{signs:signStats??null,bikes:current?.children.bikes?.frameStats()??null,decals:current?.children.decals?.frameStats()??null}});
  }
  function contextLost(event){event?.preventDefault?.();if(disposed||lost)return;lost=true;generation++;cancelWork?.(Error('Street context lost'));cleanup(current,true);}
@@ -434,7 +548,7 @@ export function buildStreetVisuals(plan,options={}){
  const onRestored=()=>{restore().catch(()=>{});};
  function dispose(){if(disposed)return;disposed=true;generation++;cancelWork?.(Error('Street renderer disposed'));cleanup(current);mounts.clear();
   unlisten();}
- const api={meshes,get ready(){return work;},update,frameStats,dispose,contextLost,restore,get library(){return current?.library??null;}};
+ const api={meshes,get ready(){if(current?.ready&&current.signPending)return current.signWork.then(()=>api);return work;},update,frameStats,dispose,contextLost,restore,get library(){return current?.library??null;}};
  listen();
  init();return api;
 }

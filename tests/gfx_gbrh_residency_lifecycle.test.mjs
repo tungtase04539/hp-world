@@ -1,0 +1,60 @@
+await import('./net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {buildStreetDressing}=await import('../js/gfx/street/index.js');
+const {buildStreetVisuals}=await import('../js/gfx/street/render.js');
+const {registerWarm}=await import('../js/gfx/warmup.js');
+const {input}=await import('./fixtures/gfx_xb5b8/integration.mjs');
+const {deferred}=await import('./fixtures/gfx_xb5b7/recording.mjs');
+const {planFor,environment,camera,turn,settled,perspective}=await import('./fixtures/gfx_gbrh/scene.mjs');
+const THREE=await import('three');
+
+test('GBRh cell bounds preserve the radius, hysteresis, deterministic admission and LRU eviction',async()=>{
+ const {existsSync}=await import('node:fs'),url=new URL('../js/gfx/street/residency.js',import.meta.url);
+ const {createStreetResidency}=existsSync(url)?await import(url.href):{};assert.equal(typeof createStreetResidency,'function');
+ const events=[],cells=[{id:'b',bounds:[100,0,110,1]},{id:'a',bounds:[-110,0,-100,1]},{id:'c',bounds:[300,0,310,1]}].map(c=>({...c,rows:[]}));
+ const api=createStreetResidency({categories:{wires:{cells,radius:100}},onAdmit:(k,c)=>events.push('+'+c.id),onEvict:(k,c)=>events.push('-'+c.id)});
+ try{
+  api.update(null);assert.deepEqual(events,[]);
+  api.update({x:0,z:0});assert.deepEqual(events,['+a','+b']);
+  api.update({x:1,z:0});assert.equal(api.resident('wires').length,2,'old cell remains in the ten metre band');
+  api.trim(()=>api.resident('wires').length===1);assert.deepEqual(events,['+a','+b','-a']);
+  api.update({x:200,z:0});assert.deepEqual(events.slice(-1),['+c']);
+  api.update({x:311,z:0});assert.deepEqual(events.slice(-1),['-b']);
+  api.update({position:{x:100000,z:0},isOrthographicCamera:true});assert.equal(api.resident('wires').length,3);
+ }finally{api.dispose();}
+});
+
+test('GBRh a teleport makes strict and first-ready settlement wait for the current ink set',async t=>{
+ const previous=globalThis.location;globalThis.location={hostname:'localhost',search:'?qa=1'};
+ t.after(()=>{if(previous===undefined)delete globalThis.location;else globalThis.location=previous;});
+ let uploadGate=null;
+ const e=environment({upload:()=>uploadGate?.promise}),p=planFor({cells:5,segments:2,signs:1}),owners=[];
+ const api=buildStreetDressing(input(),{scene:new THREE.Scene(),renderer:e.renderer,streetProfile:'T1',
+  streetVisualsFactory:(part,options)=>{const owner=buildStreetVisuals(p,{...e.options,camera:options.camera,onResidencySettled:options.onResidencySettled});owners.push(owner);return owner;}});
+ t.after(()=>{uploadGate?.resolve();api.dispose();});
+ api.update(perspective());await api.whenSettled({timeoutMs:10000});
+ assert.equal(api.frameStats().residency.pendingCells,0);assert.equal(api.frameStats().failure,null);
+ uploadGate=deferred();api.update(perspective(2));
+ let strict=false,first=false;
+ const waiting=api.whenSettled({timeoutMs:10000}).then(()=>{strict=true;});
+ const firstWaiting=api.whenSettled({firstReady:true,timeoutMs:10000}).then(()=>{first=true;});
+ for(let i=0;i<20;i++)await turn();
+ assert.ok(api.frameStats().residency.pendingPages>0);assert.equal(strict,false);assert.equal(first,false);
+ api.update(perspective(4));assert.equal(strict,false);
+ uploadGate.resolve();await Promise.all([waiting,firstWaiting]);
+ const s=api.frameStats();assert.equal(s.residency.pendingCells,0);assert.equal(s.residency.pendingPages,0);assert.equal(s.failure,null);
+ assert.ok(owners.every(o=>o.frameStats().diagnostics.signs.planned===1));
+});
+
+test('GBRh every later resident draw reuses the programs compiled at activation',async()=>{
+ const e=environment(),scene=new THREE.Scene(),api=buildStreetVisuals(planFor({cells:6,segments:2}),{...e.options,scene,
+  registerWarm(entry){const remove=registerWarm(entry);return ()=>remove();}});
+ try{
+  await api.ready;const programs=e.renderer.info.programs.length;assert.ok(programs>0);
+  for(const cell of [0,1,2,4]){
+   await settled(api,camera(cell));scene.add(...api.meshes);
+   await e.renderer.compileAsync(scene,new THREE.PerspectiveCamera());assert.equal(e.renderer.info.programs.length,programs);
+  }
+ }finally{api.dispose();}
+});

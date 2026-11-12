@@ -57,7 +57,7 @@ test('GBRh no camera admits nothing; churn and restore keep a warmed current set
  try{
   await api.ready;assert.equal(api.frameStats().residency.cells,0);
   const initialVariants=[...e.entries].map(e=>e.material.customProgramCacheKey());
-  assert.ok(initialVariants.some(k=>k.includes('lettering')));assert.ok(initialVariants.some(k=>k.includes('wire')));
+  assert.ok(initialVariants.some(k=>k.includes('lettering')));assert.ok([...e.entries].some(e=>e.material.name==='gfx_street_wires'));
   const keys=new Set(initialVariants);
   for(const cell of [0,1,2,4]){
    await settled(api,camera(cell));

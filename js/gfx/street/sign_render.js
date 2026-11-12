@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {createStreetSignAtlas, validateStreetSign, STREET_SIGN_PALETTES as PALETTES} from './sign_atlas.js';
 import {STREET_RULES, STREET_SIGN_SYSTEM} from './street_data.js';
 import {registerWarm} from '../warmup.js';
+import {disposeStreetGeometry} from './residency.js';
 
 export const STREET_SIGN_PALETTES = PALETTES;
 let factorySerial=0;
@@ -11,7 +12,7 @@ function corners(sign){
   const [w,h]=sign.size, yaw=sign.pose.yaw+(sign.blade?Math.PI/2:0), c=Math.cos(yaw),s=Math.sin(yaw), offset=.002;
   return [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([x,y])=>[sign.pose.x+c*x+s*offset,sign.pose.y+y,sign.pose.z-s*x+c*offset]);
 }
-function boundsOf(sign){
+export function streetSignBounds(sign){
   const rows=corners(sign);return Object.freeze({min:Object.freeze([0,1,2].map(i=>Math.min(...rows.map(r=>r[i])))),max:Object.freeze([0,1,2].map(i=>Math.max(...rows.map(r=>r[i]))))});
 }
 
@@ -26,7 +27,7 @@ export function buildStreetSigns(plan, options = {}) {
   let disposed=false,lost=false,visible=true,camera={x:0,y:0,z:0},revision=0,generation=0;
   const reservedBufferBytes=signs.length*6*11*Float32Array.BYTES_PER_ELEMENT*(options.maxPages??4)*2;
   const atlas=createStreetSignAtlas({...options,profile,reservedBufferBytes,contextTarget:undefined});
-  if(signs.length*(profile==='T0'?1:2)>atlas.frameStats().capacity){atlas.dispose();throw Error('Sign plan exceeds bounded atlas admission capacity');}
+  if(signs.length*(profile==='T0'||options.cardOnly?1:2)>atlas.frameStats().capacity){atlas.dispose();throw Error('Sign plan exceeds bounded atlas admission capacity');}
   function material(texture,page,geometry){
     const m=new THREE.MeshLambertMaterial({map:texture,color:0xffffff,side:THREE.DoubleSide,emissive:0x000000});
     m.name='street-owned-lettering';
@@ -48,15 +49,16 @@ export function buildStreetSigns(plan, options = {}) {
     return {mesh,unregister};
   }
   function clearBatches(){
-    for(const {mesh,unregister} of batches.values()){unregister();mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();}
+    for(const {mesh,unregister} of batches.values()){unregister();disposeStreetGeometry(mesh);mesh.material.dispose();}
     batches.clear();meshes.length=0;
   }
-  function readyRecord(rec){return !disposed&&!lost&&rec.kinds.every(kind=>!!rec.leases[kind]?.entry);}
+  function availableRecord(rec){return !disposed&&!lost&&rec.kinds.every(kind=>!!rec.leases[kind]?.entry);}
+  function readyRecord(rec){return availableRecord(rec)&&rec.kinds.every(kind=>!rec.leases[kind].entry.pending);}
   function choose(rec){
-    if(!visible||!readyRecord(rec))return null;
+    if(!visible||!availableRecord(rec))return null;
     const dx=rec.sign.pose.x-camera.x,dz=rec.sign.pose.z-camera.z,distance=Math.hypot(dx,dz);
     if(distance>radii[2])return null;
-    return profile!=='T0'&&distance<=radii[0]?'near':'card';
+    return profile!=='T0'&&!options.cardOnly&&distance<=radii[0]?'near':'card';
   }
   function render(){
     if(disposed||lost)return;
@@ -105,9 +107,9 @@ export function buildStreetSigns(plan, options = {}) {
   }
   try {
     for(const sign of signs){
-      const kinds=profile==='T0'?['card']:['near','card'], leases={};
+      const kinds=profile==='T0'||options.cardOnly?['card']:['near','card'], leases={};
       for(const kind of kinds)leases[kind]=atlas.request(sign,{kind});
-      records.set(sign.id,{sign,kinds,leases,shown:null,published:false,bounds:boundsOf(sign)});
+      records.set(sign.id,{sign,kinds,leases,shown:null,published:false,bounds:streetSignBounds(sign)});
     }
   } catch(error){for(const rec of records.values())for(const lease of Object.values(rec.leases))lease.release();atlas.dispose();throw error;}
   const target=options.contextTarget;
@@ -149,5 +151,6 @@ export function buildStreetSigns(plan, options = {}) {
     },contextLost,restore,
     dispose(){if(disposed)return;disposed=true;generation++;for(const rec of records.values())for(const lease of Object.values(rec.leases))lease.release();
       clearBatches();atlas.dispose();records.clear();mounts.clear();target?.removeEventListener('webglcontextlost',onLost);target?.removeEventListener('webglcontextrestored',onRestored);}};
+  if(options.placeholders)render();
   return api;
 }

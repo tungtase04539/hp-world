@@ -282,11 +282,11 @@ export function createStreetSignAtlas(options = {}) {
   }
   function fail(rec,error){
     if(rec.state==='failed'||rec.state==='cancelled')return;
-    rec.state='failed'; rec.entry=null;rec.abort.abort();dropSlot(rec); counts.failed++; rec.wait.reject(errorOf(error));
+    rec.state='failed'; rec.entry=null;rec.placeholder=null;rec.abort.abort();dropSlot(rec); counts.failed++; rec.wait.reject(errorOf(error));
     retireEmptyPages();
   }
   function remove(rec,reason){
-    rec.entry=null;rec.abort.abort();dropSlot(rec); records.delete(rec.key); rec.state='cancelled'; rec.wait.reject(Error(reason));
+    rec.entry=null;rec.placeholder=null;rec.abort.abort();dropSlot(rec); records.delete(rec.key); rec.state='cancelled'; rec.wait.reject(Error(reason));
     queue=queue.filter(r=>r!==rec); if(active?.rec===rec)active=null;
   }
   function retireEmptyPages(){
@@ -324,7 +324,7 @@ export function createStreetSignAtlas(options = {}) {
   }
   function begin(rec){
     if(!scratch)scratch=createCanvas({width:long,height:long,role:'scratch'});
-    rec.slot=findSlot(rec);
+    rec.slot??=findSlot(rec);
     const [w,h]=dimensions(profile,rec.sign.frame,'near');
     scratch.width=w;scratch.height=h;
     const g=scratch.getContext('2d'); if(!g)throw Error('Canvas 2D is required');
@@ -397,23 +397,35 @@ export function createStreetSignAtlas(options = {}) {
       }
       const pending=[...records.values()].filter(r=>!['ready','failed','cancelled'].includes(r.state)).length;
       if(pending>=maxPending||records.size>=capacity){rec.state='failed';rec.abort.abort();counts.failed++;admissionError=Error('Bounded sign paint queue/cache capacity exceeded');rec.wait.reject(admissionError);}
-      else {records.set(key,rec);queue.push(rec);if(fontError)fail(rec,fontError);else kick();}
+      else {
+        records.set(key,rec);
+        if(options.placeholders){
+          try{
+            rec.slot=findSlot(rec);
+            const {page,x,y,w,h}=rec.slot,rect={x:x*unit,y:y*unit,w:w*unit,h:h*unit};
+            page.g.fillStyle=STREET_SIGN_PALETTES[sign.palette][0];page.g.fillRect(rect.x,rect.y,rect.w,rect.h);page.texture.needsUpdate=true;
+            rec.placeholder=Object.freeze({id:sign.id,kind,page:page.index,texture:page.texture,rect:freeze(rect),pending:true,
+              uv:freeze([(rect.x+.5)/pageSize,1-(rect.y+rect.h-.5)/pageSize,(rect.x+rect.w-.5)/pageSize,1-(rect.y+.5)/pageSize])});
+          }catch(error){fail(rec,error);}
+        }
+        if(rec.state==='queued'){queue.push(rec);if(fontError)fail(rec,fontError);else kick();}
+      }
     }
     rec.refs++;rec.used=++tick;let released=false;
-    return {get ready(){return rec.wait.promise;},get entry(){return !released&&!disposed&&!lost?rec.entry:null;},
+    return {get ready(){return rec.wait.promise;},get entry(){return !released&&!disposed&&!lost?(rec.entry??rec.placeholder??null):null;},
       release(){if(released)return;released=true;rec.refs--;rec.used=++tick;
         if(rec.refs===0&&rec.state!=='ready'&&records.get(key)===rec){remove(rec,'Released stale sign work');counts.cancelled++;}}};
   }
   function releaseResources(){
     if(timer!==null){cancel(timer);timer=null;}
-    for(const page of pages){page.texture.dispose();page.canvas.width=0;page.canvas.height=0;}pages.length=0;
+    for(const page of pages){page.texture.dispose();page.canvas.width=0;page.canvas.height=0;page.cells=new Uint32Array(0);}pages.length=0;
     if(scratch){scratch.width=0;scratch.height=0;scratch=null;}releaseFonts();
   }
   function contextLost(){
     if(disposed||lost)return;lost=true;generation++;fontsLoaded=false;
     fontAbort.reject(Error('Sign context lost; stale font work cancelled'));workAbort.reject(Error('Sign context lost; stale upload cancelled'));
     for(const rec of records.values()){
-      rec.entry=null;rec.slot=null;rec.abort.abort();rec.wait.reject(Error('Sign context lost; stale work cancelled'));
+      rec.entry=null;rec.placeholder=null;rec.slot=null;rec.abort.abort();rec.wait.reject(Error('Sign context lost; stale work cancelled'));
       rec.wait=deferred();rec.wait.reject(Error('Sign context lost'));rec.state='lost';
     }
     queue=[];active=null;releaseResources();
@@ -437,6 +449,7 @@ export function createStreetSignAtlas(options = {}) {
     const cpuBytes=pages.length*pageBytes+(scratch?scratch.width*scratch.height*4:0)+pages.length*grid*grid*4;
     return {profile,pageSize,maxPages,pages:pages.length,capacity,entries:[...records.values()].filter(r=>r.state==='ready').length,
       queued:queue.length,painting:active?1:0,uploading:[...records.values()].filter(r=>r.state==='uploading').length,
+      pendingPages:new Set([...records.values()].filter(r=>!['ready','failed','cancelled'].includes(r.state)).map(r=>r.slot?.page.index??'queued')).size,
       pinned:[...records.values()].filter(r=>r.refs>0).length,records:records.size,cpuBytes,textureBytes:pages.length*pageBytes,budgetBytes,
       wholeBudgetBytes,wholeUsedBytes:usedBytes,reservedBufferBytes,canvasCount:pages.length+(scratch?1:0),fontFaces:ownedFonts.size,
       glyphs:[...records.values()].reduce((n,r)=>n+(r.entry?.layout.glyphs.length??0),0),admissionError:admissionError?.message??null,generation,lost,disposed,...counts};
@@ -453,7 +466,7 @@ export function createStreetSignAtlas(options = {}) {
       let step;do{step=generator.next();}while(!step.done);
       if(!step.value)throw Error('Glyph probe cannot fit');return freeze(step.value);
     },
-    get(id,kind=profile==='T0'?'card':'near'){const rec=records.get(JSON.stringify([id,kind]));if(rec?.entry)rec.used=++tick;return disposed||lost?null:rec?.entry??null;},
+    get(id,kind=profile==='T0'?'card':'near'){const rec=records.get(JSON.stringify([id,kind]));if(rec?.entry)rec.used=++tick;return disposed||lost?null:rec?.entry??rec?.placeholder??null;},
     update(_camera,view={}){
       if(disposed||lost)return;
       if(view.renderer!==undefined){

@@ -13,7 +13,8 @@ import {streetMaterials} from './materials.js';
 import {updateWireMaterial} from './wire_material.js';
 import {itemLod,wireCellVisible,validateDressingCaps,dressingAdmission} from './cull.js';
 import {STREET_SIGN_SYSTEM} from './street_data.js';
-import {trimWires} from './wires.js';
+import {trimWires,WIRE_RADIUS} from './wires.js';
+import {createStreetResidency,streetWireCells,disposeStreetGeometry} from './residency.js';
 export {STREET_ON,streetMaterials};
 
 const sideId=S=>S.id??`${S.ri}:${S.si}:${S.side}`;
@@ -93,8 +94,11 @@ export function combineStreetStats(plan,rows,view={}){
   out.budget.ok&&=out.budget.cellChecks.every(c=>c.ok);
  }
  const resources=rows.map(r=>r.resources).filter(Boolean);
+ out.residency=add(rows.map(r=>r.residency),['cells','pendingCells','pendingPages','admitted','evicted','textureBytes','cpuBytes','peakTextureBytes','peakCpuBytes']);
+ out.residency.cells=new Set(rows.flatMap(r=>Object.values(r.residency?.categories??{}).flatMap(c=>c.cells))).size;
  if(resources.length){
   out.resources=add(resources,['geometryBytes','textureBytes','cpuBackingBytes','rangeMetadataRows','gpuBytes','textures','canvases','renderTargets','warmRegistrations','leaseSlots','bakePeakBytes']);
+  out.resources.externalGeometryBytes=Math.max(0,...resources.map(r=>r.externalGeometryBytes??0));const duplicate=resources.reduce((n,r)=>n+(r.externalGeometryBytes??0),0)-out.resources.externalGeometryBytes;for(const key of ['geometryBytes','cpuBackingBytes','gpuBytes'])out.resources[key]-=duplicate;
   for(const key of ['sharedTextureBytes','sharedCpuBackingBytes'])out.resources[key]=Math.max(0,...resources.map(r=>r[key]??0));
   const limits=resources.map(r=>r.limitBytes).filter(Number.isFinite);out.resources.limitBytes=limits.length?Math.min(...limits):null;
   out.resources.owners=resources.map(r=>r.owners);out.resources.shared=resources.find(r=>r.shared)?.shared??null;
@@ -113,13 +117,13 @@ export function combineStreetStats(plan,rows,view={}){
 }
 /** Stable resource owner. Only a changed static/timed partition is replaced. */
 export function retainedStreetVisuals(plan,options,factory){
- const meshes=[],slots=[null,null],pendingOwners=new Set();let disposed=false,revision=0,ready=Promise.resolve(),lastPlan=plan,lastView={};
+ const meshes=[],slots=[null,null],pendingOwners=new Set();let disposed=false,revision=0,ready=Promise.resolve(),lastPlan=plan,lastView={},lastCamera=options.camera;
  const synchronize=()=>meshes.splice(0,meshes.length,...slots.flatMap(s=>s?.owner.meshes??[]));
  function replacePlan(next){
   lastPlan=next;const generation=++revision,parts=streetVisualParts(next),pending=[];
   for(let i=0;i<2;i++){
    const key=visualKey(parts[i]);if(slots[i]?.key===key)continue;
-   const owner=factory(parts[i],options);pendingOwners.add(owner);pending.push({i,key,owner});
+   const owner=factory(parts[i],{...options,camera:lastCamera});pendingOwners.add(owner);pending.push({i,key,owner});
   }
   ready=(async()=>{
    try{
@@ -131,8 +135,8 @@ export function retainedStreetVisuals(plan,options,factory){
   })();ready.catch(()=>{});return ready;
  }
  const api={meshes,get ready(){return ready;},get plan(){return lastPlan;},get owners(){return slots.map(s=>s?.owner??null);},replacePlan,
-  update(camera,view){lastView=view??{};for(const slot of slots)slot?.owner.update(camera,view);synchronize();
-   const stats=api.frameStats();if(stats.budget?.ok===false||stats.resources?.fits===false)throw Error('Combined street owners exceed literal budget: '+JSON.stringify(stats.budget));},
+  update(camera,view){lastCamera=camera;lastView=view??{};for(const owner of pendingOwners)owner.update(camera,view);for(const slot of slots)slot?.owner.update(camera,view);synchronize();
+   const stats=api.frameStats();if(stats.resources&&(stats.resources.textureBytes+stats.resources.sharedTextureBytes>.85*stats.resources.limitBytes||stats.resources.cpuBackingBytes+stats.resources.sharedCpuBackingBytes>.85*stats.resources.limitBytes))throw Object.assign(Error('Street dressing resident resources exceed whole-profile budget'),{resources:stats.resources});if(stats.budget?.ok===false||stats.resources?.fits===false)throw Error('Combined street owners exceed literal budget: '+JSON.stringify(stats.budget));},
   frameStats(){return combineStreetStats(lastPlan,(slots.some(Boolean)?slots.map(s=>s?.owner).filter(Boolean):[...pendingOwners]).map(owner=>owner.frameStats()),lastView);},
   dispose(){if(disposed)return;disposed=true;revision++;for(const owner of pendingOwners)owner.dispose();pendingOwners.clear();for(const slot of slots)slot?.owner.dispose();slots.fill(null);meshes.length=0;}};
  replacePlan(plan);return api;
@@ -180,7 +184,10 @@ export function buildStreetDressing(input,ctx){
  let geometry=geometryKey(plan);
  const legacyPlan={...plan,items:plan.items.filter(legacyItem)};
  for(const c of legacyPlan.colliders){ctx.addCollider?.(c.x,c.z,c.r);input.SL?.obst.add(c.x,c.z,c.r);}
- const kit=buildKitMeshes(legacyPlan),wires=STREET_WIRES?buildWireMeshes(legacyPlan):[],fallback=[...kit.batches,...wires].map(b=>b.mesh);
+ const kit=buildKitMeshes(legacyPlan),wires=[],fallback=kit.batches.map(b=>b.mesh);
+ const fallbackResidency=createStreetResidency({categories:{wires:{cells:STREET_WIRES?streetWireCells(legacyPlan.wires):[],radius:WIRE_RADIUS[profile][1]}},
+  onAdmit(kind,cell){const batches=buildWireMeshes({...legacyPlan,wires:cell.rows});wires.push(...batches);for(const b of batches){fallback.push(b.mesh);ctx.scene.add(b.mesh);}return batches;},
+  onEvict(kind,cell,batches){for(const b of batches){disposeStreetGeometry(b.mesh);wires.splice(wires.indexOf(b),1);fallback.splice(fallback.indexOf(b.mesh),1);}}});
  const meshes=[...fallback];for(const mesh of fallback)ctx.scene.add(mesh);
  const dir=new THREE.Vector3(),last=new THREE.Vector3(Infinity,Infinity,Infinity),lastDir=new THREE.Vector3(),matrix=new THREE.Matrix4(),quat=new THREE.Quaternion(),axis=new THREE.Vector3(0,1,0),scale=new THREE.Vector3(1,1,1),position=new THREE.Vector3();
  const legacyBatches=[],legacyColliders=[],coverageMap=new Map(),coverageIds=new Set(),updates=[];
@@ -292,8 +299,9 @@ export function buildStreetDressing(input,ctx){
   const stable=bootPreviousKey===nextKey;bootPreviousKey=nextKey;
   if(stable&&f.weather!==null&&f.date!==null){bootPending=false;clearBootTimer();refresh(f);}
  }
- function isSettled(){return readyFlag&&!planning&&!needsInitialPlan&&!pending&&(!pendingFacts||planTriggerKey(pendingFacts)===clockKey);}
- function hasFirstReady(){return firstReadyAtMs!==null&&current!==null;}
+ function residencySettled(){const r=current?.frameStats().residency;return !r||r.pendingCells===0&&r.pendingPages===0;}
+ function isSettled(){return readyFlag&&!planning&&!needsInitialPlan&&!pending&&residencySettled()&&(!pendingFacts||planTriggerKey(pendingFacts)===clockKey);}
+ function hasFirstReady(){return firstReadyAtMs!==null&&current!==null&&residencySettled();}
  function settlement(mode,ms){return mode==='firstReady'?{ready:readyFlag,planning,firstReadyAtMs,ms,mode}:{ready:true,planning:false,ms,source:planSource};}
  function notifySettled(error=null){
   error??=disposed?Error('Street dressing disposed'):failure?Object.assign(Error(failure.message),{resources:failure.resources??null}):null;
@@ -328,7 +336,9 @@ export function buildStreetDressing(input,ctx){
    // In particular, OFF must not import the vehicle/card/material owner graph.
    const factory=ctx.streetVisualsFactory??(await import('./render.js')).buildStreetVisuals;
    if(disposed||lost||token!==epoch)throw Error('Stale street activation');
-   candidate=retainedStreetVisuals(plan,{...ctx.streetVisualOptions,renderer,profile,
+   fallbackResidency.update(null);
+   candidate=retainedStreetVisuals(plan,{...ctx.streetVisualOptions,renderer,profile,camera:cameraNow,scene:ctx.scene,additionalBatches:()=>kit.batches,
+    onResidencySettled(){force=true;if(cameraNow)update(cameraNow);notifySettled();},
     shadowPasses:ctx.streetShadowPasses??0,castShadow:ctx.streetShadowPasses>0},factory);
    pending=candidate;
    await candidate.ready;
@@ -351,6 +361,7 @@ export function buildStreetDressing(input,ctx){
  }
  function publish(){if(qaAllowed()&&globalThis.window?.__hp){window.__hp.gfx||={};window.__hp.gfx.street=api;}}
  function updateFallback(camera,view){
+  fallbackResidency.update(current||pending?null:view);
   for(const b of kit.batches){b.mesh.count=0;b.activeTriangles=0;}
   for(const item of legacyPlan.items){
    const lod=itemLod(item,view,profile);if(lod<0)continue;
@@ -379,6 +390,7 @@ export function buildStreetDressing(input,ctx){
    listenedTarget=renderer.domElement;listenedTarget.addEventListener('webglcontextlost',contextLost);listenedTarget.addEventListener('webglcontextrestored',onRestored);
   }
   if(renderer&&!lost&&!current&&!pending&&!failure&&!needsInitialPlan)launch(renderer);
+  if(pending&&pending!==current)try{pending.update?.(camera);}catch(error){failed(error,epoch);}
   camera.getWorldDirection(dir);
   const night=ctx.streetNight?.()??ctx.dayNight?.night??globalThis.window?.__hp?.dayNight?.night??(ctx.sharedMats?.lampGlow?.emissiveIntensity??0)/1.6;
   const step=Math.round(night*64);
@@ -399,6 +411,7 @@ export function buildStreetDressing(input,ctx){
    }catch(error){failure={message:error.message,phase:'update',resources:error.resources??null};removeCurrent();placements.settle(false);notifySettled(error);}
   }
   updateFallback(camera,view);
+  meshes.splice(0,meshes.length,...fallback,...(current?.meshes??[]));
   if(qaAllowed()&&updates.length<1000)updates.push(performance.now()-start);
   notifySettled();
  }
@@ -465,7 +478,7 @@ export function buildStreetDressing(input,ctx){
    materials[b.key].calls++;materials[b.key].triangles+=b.activeTriangles;materials[b.key].submittedTriangles+=kit.costs.variants[b.lod][b.key]*b.mesh.count;
    if(b.mesh.castShadow){legacy.shadowTriangles+=b.activeTriangles;legacy.shadowSubmittedTriangles+=kit.costs.variants[b.lod][b.key]*b.mesh.count;}}
   for(const b of wires)if(b.mesh.visible){legacy.calls++;legacy.triangles+=b.triangles;legacy.submittedTriangles+=b.triangles;materials.wires.calls++;materials.wires.triangles+=b.triangles;materials.wires.submittedTriangles+=b.triangles;}
-  return {materials,...(frame??pending?.frameStats()??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
+  return {materials,...(current?.frameStats()??frame??pending?.frameStats()??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
    legacyPlacement:placements.stats(),legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds,
    planStartedAtMs,firstReadyAtMs,lastPlanMs,lastPlanSlices,lastPlanYields,cancelledPlans,coalescedRefreshes,bootFactChanges:[...bootFactChanges],planSource,planKey,
    firstPlanMs,firstPlanSlices,planBusyMs,activationsWhilePlanning,refreshCauses:refreshCauses.map(row=>({...row,changed:[...row.changed]})),...taskYield.stats(),
@@ -492,7 +505,7 @@ export function buildStreetDressing(input,ctx){
   planEpoch++;planning=false;pendingFacts=null;clearBootTimer();
  }
  function contextLost(event){
-  event?.preventDefault?.();if(disposed||lost)return;lost=true;epoch++;cancelPlanning();taskYield.dispose();removeCurrent();
+  event?.preventDefault?.();if(disposed||lost)return;lost=true;epoch++;cancelPlanning();taskYield.dispose();removeCurrent();fallbackResidency.update(null);
   const error=Error('Street context lost');failure={phase:'context',message:error.message};placements.settle(false);rejectFirst(error);notifySettled(error);force=true;
  }
  function restore(){
@@ -504,6 +517,7 @@ export function buildStreetDressing(input,ctx){
  function dispose(){
   if(disposed)return;disposed=true;epoch++;cancelPlanning();taskYield.dispose();removeCurrent();placements.settle(false);atlas?.setStreetCoverage?.(null);atlas=null;notifySettled();
   rejectFirst(Error('Street dressing disposed before readiness'));
+  fallbackResidency.dispose();
   for(const mesh of fallback){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose?.();}
   meshes.length=0;legacyBatches.length=0;legacyColliders.length=0;
   const target=ctx.renderer?.domElement??listenedTarget;target?.removeEventListener('webglcontextlost',contextLost);target?.removeEventListener('webglcontextrestored',onRestored);
