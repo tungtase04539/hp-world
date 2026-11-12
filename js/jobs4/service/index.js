@@ -5,6 +5,7 @@ import {mountGuide} from './guide.js';
 import {mountMechanic} from './mechanic.js';
 import {mountMarket} from './market.js';
 import {mountFisher} from './fishing.js';
+import {createJobSfx} from '../../audio/job_sfx.js';
 
 export const serviceMiniGames = Object.freeze({
   nghe_si: mountMusician,
@@ -60,5 +61,5 @@ export function mountServiceJob({enabled, jobId, hobbyActive, openCamera, kit, .
   // The camera port owns capture lifetime/restoration; G6 never opens photo4
   // until an accepted task explicitly invokes its supplied capture action.
   const camera = openCamera ? {...ports.camera, capture: openCamera} : ports.camera;
-  return mount({...ports, kit: frameKit(realKit, ports.root.ownerDocument), camera});
+  return mount({...ports, sfx: ports.sfx ?? createJobSfx(), kit: frameKit(realKit, ports.root.ownerDocument), camera});
 }
