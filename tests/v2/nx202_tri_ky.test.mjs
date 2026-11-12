@@ -122,7 +122,7 @@ for (const lang of ['vi', 'en']) for (const online of [false, true]) {
       if (!online) f.store.set('npc80:solo', {state: relationship.relationship});
       source.publish(relationship); await settle();
       const badge = host.querySelector('[data-tri-ky]'); assert.ok(badge);
-      assert.equal(badge.textContent, lang === 'en' ? 'Kindred spirit' : 'Tri kỷ');
+      assert.equal(badge.textContent, lang === 'en' ? 'Kindred spirit of Yến' : 'Tri kỷ của Chị Yến');
       assert.equal(badge.tagName, 'SPAN'); assert.equal(host.querySelectorAll('[data-tri-ky]').length, 1);
       assert.equal(key(host, 'meet').textContent, lang === 'en' ? 'Set meeting point' : 'Đặt điểm hẹn');
       if (online) assert.equal(requests.length, 2, 'an open detail reaching Tri kỷ reconciles its title');
@@ -137,6 +137,29 @@ for (const lang of ['vi', 'en']) for (const online of [false, true]) {
     } finally {stop(); assert.equal(source.counts.listeners, 0); assert.equal(source.counts.disposals, 0);}
   }));
 }
+
+test('NX202FU badge follows localized names, live renames and Vietnamese fallback as plain text', () => withTestDOM(async ({host}) => {
+  for (const lang of ['vi', 'en']) {
+    const value = structuredClone(snapshot({points: MIN}));
+    value.contacts[0].name = {vi: 'Chị <Yến>', en: '<Yen> & friends'};
+    const source = controlled(value);
+    const game = {v2: {getV2Enabled: () => true, whenV2Ready: async () => ({enabled: true})}};
+    const stop = mount(host, {game, lang}, {service: source.service, meetPorts: {fetch: async () => ({ok: false})}});
+    try {
+      await stop.ready; await click(key(host, 'contact:' + ID));
+      const title = () => host.querySelector('[data-tri-ky]');
+      assert.equal(title().textContent, lang === 'en' ? 'Kindred spirit of <Yen> & friends' : 'Tri kỷ của Chị <Yến>');
+      const renamed = structuredClone(source.value);
+      renamed.contacts[0].name = {vi: 'Chị <Yến mới>'};
+      source.publish(renamed); await settle();
+      assert.equal(title().textContent, lang === 'en' ? 'Kindred spirit of Chị <Yến mới>' : 'Tri kỷ của Chị <Yến mới>');
+      assert.equal(title().children.length, 0, 'names stay text rather than markup');
+      assert.equal(host.querySelectorAll('[data-tri-ky]').length, 1);
+      assert.ok(key(host, 'meet')); assert.ok(key(host, 'back'));
+      await click(key(host, 'back')); assert.equal(title(), null);
+    } finally {stop(); assert.equal(source.counts.listeners, 0);}
+  }
+}));
 
 test('NX202 a failed lazy online read leaves the badge, navigation and meeting controls usable', () => withTestDOM(async ({host}) => {
   const source = controlled(snapshot({points: MIN})); let calls = 0;

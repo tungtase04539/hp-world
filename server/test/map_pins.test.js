@@ -5,7 +5,7 @@ import { register } from '../src/social/map_pins.js';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
 function fixture() {
   const post=new Map(),get=new Map(), bands=new Map([[A,'18+'],[B,'16-17']]);let friends=true,blocked=false;
-  const services={ auth:{verifyAccess:async(token)=>({accountId:token==='A'?A:B})},friends:{ list:async(id)=>id===A?[{fno:7,friendId:B}]:[{fno:7,friendId:A}],isFriend:async()=>friends },chat:{loadAccount:async()=>new Set()} };
+  const services={ auth:{verifyAccess:async(token)=>({accountId:token==='A'?A:B})},friends:{ list:async(id)=>id===A?[{fno:7,friendId:B}]:[{fno:7,friendId:A}],isFriend:async()=>friends },chat:{loadAccount:async()=>new Set(),isBanned:async()=>false},playtime:{blocked:async()=>({blocked:false})} };
   const app={ http:{post:(p,f)=>post.set(p,f),get:(p,f)=>get.set(p,f)},db:{one:async(_q,[id])=>({age_band:bands.get(id),status:'active'})},has:(x)=>!!services[x],get:(x)=>services[x],bus:{on(){}},timers:{every(){}} };
   register(app,{blocked:()=>blocked});
   const req=(token,body)=>({headers:{authorization:'Bearer '+token},json:body});
