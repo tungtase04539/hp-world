@@ -21,21 +21,36 @@ test('corpus: ≥ 99 % of ordinary lines pass, ≥ 95 % of abusive / evasive lin
   assert.ok(r.recall >= 0.95, `recall ${r.recall}`);
 });
 
-test('speed: < 1 ms per message (p99), deterministic', () => {
+test('speed: < 1 ms per message (p99), deterministic', (t) => {
   const { ok, bad } = readCorpus();
   const all = [...ok, ...bad.map((b) => b.text)];
   for (const s of all) analyzeChat(s);   // warm-up
+  // Charge every message's main-thread CPU (including GC and detector work),
+  // while keeping descheduled wall time visible in the raw batch diagnostics.
   const times = [];
+  const percentiles = values => {
+    const sorted = [...values].sort((a, b) => a - b);
+    return {samples: sorted.length, p50: sorted[Math.floor(sorted.length * 0.5)],
+      p99: sorted[Math.floor(sorted.length * 0.99)], mean: sorted.reduce((a, b) => a + b, 0) / sorted.length};
+  };
+  const rawPercentiles = [];
   for (let rep = 0; rep < 5; rep++) {
+    const first = times.length;
+    const wallStart = performance.now();
     for (const s of all) {
-      const t0 = performance.now();
+      const t0 = process.threadCpuUsage();
       analyzeChat(s);
-      times.push(performance.now() - t0);
+      const elapsed = process.threadCpuUsage(t0);
+      times.push((elapsed.user + elapsed.system) / 1000);
     }
+    rawPercentiles.push({rep, ...percentiles(times.slice(first)), wallMs: performance.now() - wallStart});
   }
   // worst case: 140 chars of evasive junk
   const junk = 'đ.m c ặ c l0n d1t m3 m4y vcl zalo 09 12 34 56 78 abc chấm com @x_y '.repeat(3).slice(0, 140);
-  for (let i = 0; i < 200; i++) { const t0 = performance.now(); analyzeChat(junk); times.push(performance.now() - t0); }
+  const junkStart = times.length;
+  for (let i = 0; i < 200; i++) { const t0 = process.threadCpuUsage(); analyzeChat(junk); const elapsed = process.threadCpuUsage(t0); times.push((elapsed.user + elapsed.system) / 1000); }
+  rawPercentiles.push({rep: 'junk', ...percentiles(times.slice(junkStart))});
+  t.diagnostic(JSON.stringify({clock: 'thread-cpu-ms', rawPercentiles, combined: percentiles(times)}));
   times.sort((a, b) => a - b);
   const p99 = times[Math.floor(times.length * 0.99)];
   const mean = times.reduce((a, b) => a + b, 0) / times.length;
