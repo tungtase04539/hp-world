@@ -2,6 +2,7 @@ await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {buildStreetVisuals}=await import('../js/gfx/street/render.js');
+const {buildWireMeshes}=await import('../js/gfx/street/meshes.js');
 const {budgetFor}=await import('../js/gfx/budget.js');
 const {deferred,recording}=await import('./fixtures/gfx_xb5b7/recording.mjs');
 const message='Street dressing resident resources exceed whole-profile budget';
@@ -156,4 +157,23 @@ test('GBRh an over-capacity orthographic view rejects before allocating its page
   });
   assert.equal(e.record.canvases.length,0,'rejected demand never allocates an atlas');
  }finally{api.dispose();}
+});
+
+test('GBRh resident wire cells preserve the global coil and tangle lead choice',async()=>{
+ const plan=empty('T3');plan.items=[{id:'p',kind:'pole',pass:1,item:'pole_round_85',cell:'1:0',x:300,y:2,z:24,yaw:0}];
+ plan.wires=[{id:'a',kind:'coil',pole:'p',cell:'0:0',d:.02,pts:[299.8,7,24,299.9,7,24]},
+  {id:'b',kind:'tangle',pole:'p',cell:'1:0',d:.02,pts:[300.1,7,24,300.2,7,24]}];
+ const expected=buildWireMeshes(plan);
+ try{for(const x of [300,550.15]){
+  const api=buildStreetVisuals(plan,{renderer:rendererDouble(),...libraryDouble('T3'),camera:{position:{x,y:4,z:24}},registerWarm:()=>()=>{}});
+  try{
+   await api.ready;
+   const wires=api.meshes.filter(m=>expected.some(row=>row.mesh.name===m.name));assert.equal(wires.length,x===300?2:1);
+   for(const mesh of wires){
+    const row=expected.find(r=>r.mesh.name===mesh.name);assert.ok(row);
+    for(const [name,a]of Object.entries(row.mesh.geometry.attributes))assert.deepEqual(mesh.geometry.attributes[name].array,a.array,row.cell+' '+name);
+    assert.deepEqual(mesh.geometry.boundingBox,row.mesh.geometry.boundingBox);
+   }
+  }finally{api.dispose();}
+ }}finally{for(const row of expected)row.mesh.geometry.dispose();}
 });

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {buildKitMeshes,buildWireMeshes,buildDressingMeshes,dressingItems,dressingMatrix,buildDressingGeometry,updateDressingMeshes,dressingLod,dressingCamera as cameraView} from './meshes.js';
 import {dressingMaterials} from './materials.js';
+import {poleContacts} from './parts.js';
 import {buildStreetSigns,streetSignBounds} from './sign_render.js';
 import {createStreetResidency,streetResidencyCells,streetWireCells,disposeStreetGeometry} from './residency.js';
 import {WIRE_RADIUS} from './wires.js';
@@ -196,6 +197,34 @@ function dressingResidencyRecords(plan){
  }).filter(r=>!r.bounds.isEmpty());
 }
 
+// buildWireMeshes chooses one open lead per pole in whole-plan cell order.
+// Preserve that decision as metadata when individual cells are realized later.
+function wireLeadPolicy(plan){
+ const groups=new Map(),poles=new Map(plan.items.filter(p=>p.kind==='pole').map(p=>[p.id,p])),points=new Map(),seen=new Set(),collapsed=new Map();
+ for(const wire of plan.wires){const rows=groups.get(wire.cell)??[];rows.push(wire);groups.set(wire.cell,rows);}
+ for(const rows of groups.values())for(const wire of rows){
+  const pole=poles.get(wire.pole);if(!pole||!['coil','tangle'].includes(wire.kind))continue;
+  if(!points.has(pole.id)){
+   const contacts=poleContacts(pole.item),p=contacts[0];
+   points.set(pole.id,contacts.length<2?null:[pole.x+Math.cos(pole.yaw)*p[0]+Math.sin(pole.yaw)*p[2],pole.y+p[1],pole.z-Math.sin(pole.yaw)*p[0]+Math.cos(pole.yaw)*p[2]]);
+  }
+  const point=points.get(pole.id);if(!point)continue;
+  if(seen.has(pole.id))collapsed.set(wire,point);else seen.add(pole.id);
+ }
+ return collapsed;
+}
+function residentWireMeshes(plan,cell,collapsed){
+ let changed=false;
+ const wires=cell.rows.map(wire=>{const point=collapsed.get(wire);if(!point)return wire;changed=true;
+  return {...wire,kind:'resident-collapsed-lead',pts:Array.from({length:wire.pts.length},(_,i)=>point[i%3])};});
+ const batches=buildWireMeshes({...plan,wires});
+ if(changed){
+  const authored=new THREE.Box3(),point=new THREE.Vector3();for(const wire of cell.rows)for(let i=0;i<wire.pts.length;i+=3)authored.expandByPoint(point.set(Math.fround(wire.pts[i]),Math.fround(wire.pts[i+1]),Math.fround(wire.pts[i+2])));
+  for(const batch of batches){batch.bounds=[...cell.bounds];batch.mesh.geometry.boundingBox.union(authored);}
+ }
+ return batches;
+}
+
 export function buildStreetVisuals(plan,options={}){
  const profile=options.profile??plan?.profile;
  if(!plan||plan.profile!==profile||!STREET_RULES.caps.instances[profile])throw Error('Street profile must match finished plan');
@@ -221,6 +250,7 @@ export function buildStreetVisuals(plan,options={}){
   if(!local||local.closed)return;local.closed=true;
   if(remember)for(const {kind,mesh}of collect(local))if(mesh.parent)mounts.set(kind+'|'+mesh.name,mesh.parent);
   local.residency?.dispose();
+  local.collapsedWireLeads?.clear();
   local.unbind?.();for(const off of local.warm.splice(0))off();
   resetSignMaterials(local);
   for(const child of Object.values(local.children))child.dispose();
@@ -258,6 +288,7 @@ export function buildStreetVisuals(plan,options={}){
  function prepareResidency(local){
   local.variants=[];local.signMaterials=[];local.signNight={value:0};local.signRevision=0;local.signPending=false;
   local.peakTextureBytes=0;local.peakCpuBytes=0;
+  local.collapsedWireLeads=wireLeadPolicy(legacyPlan);
   const dressingRecords=dressingResidencyRecords(plan);
   if(dressingRecords.length){
    const materials=dressingMaterials(),emit=materials.emit.clone();emit.onBeforeCompile=materials.emit.onBeforeCompile;emit.customProgramCacheKey=materials.emit.customProgramCacheKey;
@@ -330,7 +361,7 @@ export function buildStreetVisuals(plan,options={}){
   chooseSignKinds(local,camera);
   // Retained lettering is released before a new cell can allocate wire arrays.
   if(local.signDirty){resetSignMaterials(local);local.children.signs?.dispose();delete local.children.signs;}
-  for(const record of local.residency.resident('wires'))if(!record.resource){record.resource=buildWireMeshes({...legacyPlan,wires:record.cell.rows});local.wires.push(...record.resource);}
+  for(const record of local.residency.resident('wires'))if(!record.resource){record.resource=residentWireMeshes(legacyPlan,record.cell,local.collapsedWireLeads);local.wires.push(...record.resource);}
   for(const record of local.residency.resident('dressing'))if(!record.resource){
    const part={...plan,items:[],facades:[],seats:[]};for(const r of record.cell.rows)part[r.collection].push(r.row);
    record.resource=buildDressingMeshes(part);for(const batch of record.resource.batches)if(batch.key==='emit')batch.mesh.material=local.dressingEmit;
