@@ -19,9 +19,9 @@ import { API_ERR } from '../../../js/shared/protocol.js';
 import { SPAWNS, nearestSpawn } from '../../../js/shared/spawns.js';
 import { readsFree, canFriendByTea } from '../../../js/shared/trust.js';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
 import { createKeyedLimiter, ipKey, isExemptIp } from '../game/ratelimit.js';
 import { isUuid } from '../chat/util.js';
-import { AUTH_ERR } from '../api/auth.js';
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';   // Crockford base32: no I, L, O, U
 const CODE_LEN = 10;
@@ -194,15 +194,8 @@ export function register(app, social) {
     if (!switchOn()) throw httpError(404, API_ERR.MEET_NOT_FOUND);
     const me = await accountOf(req);
     acctGate(me);
-    const row = await app.db.one('SELECT status, age_band FROM accounts WHERE id = $1', [me]);
-    if (!row) throw httpError(401, API_ERR.UNAUTHORIZED);
-    if (row.status === 'deleted') throw httpError(401, API_ERR.UNAUTHORIZED);
-    const c = chat();
-    if (row.status !== 'active' || (c && typeof c.isBanned === 'function' && c.isBanned(me))) {
-      throw httpError(403, AUTH_ERR.BANNED);
-    }
+    const { ageBand: band } = await gateActor(app, me, { playtime: true });
     const b = req.json && typeof req.json === 'object' && !Array.isArray(req.json) ? req.json : {};
-    const band = row.age_band ?? null;
     const exactOk = readsFree(band);                  // 16-17 / 18+ only; NULL and every younger band are "child"
     const hasPlace = b.place !== undefined && b.place !== null;
     const wanted = hasPlace ? placeById(b.place) : null;
@@ -261,8 +254,7 @@ export function register(app, social) {
     if (!switchOn()) throw httpError(404, API_ERR.MEET_NOT_FOUND);
     const me = await accountOf(req);
     acctGate(me);
-    const row = await app.db.one('SELECT status FROM accounts WHERE id = $1', [me]);
-    if (!row || row.status === 'deleted') throw httpError(401, API_ERR.UNAUTHORIZED);
+    await gateActor(app, me, { playtime: true });
     const r = await app.db.query(
       `SELECT substring(encode(code_hash, 'hex'), 1, 12) AS id, kind, place, expires_at
          FROM meet_links
@@ -277,6 +269,7 @@ export function register(app, social) {
   }, { rateLimit: authRate });
 
   // ---- POST /v1/meet/revoke -----------------------------------------------------------------------------------------
+  // Revoking contact is safety self-service: retain ownership + tombstone checks without gameplay eligibility.
   app.http.post('/v1/meet/revoke', async (req) => {
     if (!switchOn()) throw httpError(404, API_ERR.MEET_NOT_FOUND);
     const me = await accountOf(req);
