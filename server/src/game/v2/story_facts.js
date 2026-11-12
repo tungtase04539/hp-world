@@ -2,14 +2,16 @@ import { freezeData } from '../../../../js/shared/v2/econ.js';
 import { jobRankState } from '../../../../js/shared/v2/jobs/rank.js';
 import { npcId } from '../../../../js/shared/v2/npc.js';
 import { relLevel } from '../../../../js/shared/v2/npc80/rel.js';
+import { readVenues } from './venues.js';
 
 // The caller owns the account transaction. Only durable rows are observations;
 // reading facts must never seed XP, settle a business or create a holding.
-export async function readV2StoryFacts(q, account, { tables } = {}) {
+export async function readV2StoryFacts(q, account, { tables, venues } = {}) {
+  venues ??= await readVenues(q, account, tables);
   const ranks = {};
   for (const row of (await q.query('SELECT job_id,xp FROM v2_job_xp WHERE account_id=$1', [account])).rows) {
     if (!tables.jobs.rows.some(job => job.id === row.job_id)) continue;
-    const state = jobRankState(tables, { jobId: row.job_id, xp: Number(row.xp), hasVenue: false });
+    const state = jobRankState(tables, { jobId: row.job_id, xp: Number(row.xp), hasVenue: venues.includes(row.job_id) });
     // Null is an explicit override: an invalid v2 observation removes the
     // legacy rank, whereas an absent v2 job leaves its legacy rank intact.
     ranks[row.job_id] = state.ok === false || state.rank?.ok === false ? null : state.rank;

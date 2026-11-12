@@ -47,7 +47,7 @@ export const createNpcRel=Object.freeze(({db,records,anchors,paths,now=Date.now,
    const at=now(),day=gameTime(at).day;
    if(!Number.isSafeInteger(day))return {result:fail('INVALID_TIME')};
    if(!result&&kind==='talk'){
-    const ctx=await authority?.(id);
+    const ctx=await authority?.(id,{q});
     if(!ctx?.sessionId||ctx.canPlay!==true||ctx.dailyLimitReached||!['16-17','18+'].includes(ctx.age)||!Number.isFinite(ctx.position?.x)||!Number.isFinite(ctx.position?.z))result=fail('NO_SESSION');
     else {
      const states=[npcState(intent.npcId,at),npcState(intent.npcId,at-2000)];

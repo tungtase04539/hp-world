@@ -24,6 +24,7 @@ import {createTraDaPresentation} from '../../jobs4/food/tra_da.js';
 import {mountTransportJob} from '../../jobs4/transport/index.js';
 import {mountServiceJob} from '../../jobs4/service/index.js';
 import {createV2Kit} from '../../ui/v2kit.js';
+import {venuesFor} from '../../shared/v2/jobs/venues.js';
 
 const sessions=new WeakMap();
 const fail=(code,status=409)=>{throw Object.assign(Error(code),{status});};
@@ -90,6 +91,18 @@ async function install(game,options){
       return jobWeather(sample);
     }catch{return jobWeather(null);}
   }
+  function soloVenues(ownership){
+    try{
+      // Story facts pass their already-read, durability-checked snapshot.
+      if(ownership!==undefined)return venuesFor(tables,ownership);
+      const shop=solo.store.get('shop4.state'),fleet=solo.store.get('fleet.state');
+      const lots=shop?.lots&&typeof shop.lots==='object'&&!Array.isArray(shop.lots)?
+        Object.values(shop.lots).filter(lot=>lot?.holder==='solo'):[];
+      const vehicles=Array.isArray(fleet?.vehicles)?fleet.vehicles.filter(v=>v&&typeof v.id==='string'&&v.id.length>0&&
+        typeof v.kind==='string'&&v.kind.length>0):[];
+      return venuesFor(tables,{lots,fleet:{licensed:Number.isSafeInteger(fleet?.licensedAt)&&fleet.licensedAt>=0,vehicles:vehicles.length}});
+    }catch{return Object.freeze([]);}
+  }
   function context(){
     check();const at=now(),p=game.pState?.pos;
     const observation=options.observeTransport?.()??observeVehicle();
@@ -98,6 +111,7 @@ async function install(game,options){
     const events=typeof zone==='string'?streetEventsAt(tables,zone,at):[];
     return portJobContext(tables,{canPlay:true,age:'18+',now:at,nowMs:at,
       position,...(options.context?.()??{}),
+      ...(solo?{venues:soloVenues()}:{}),
       weather:operationWeather??weather(at),streetEvents:Array.isArray(events)?events:[],prose,
       ...(observation?{initialObservation:{...observation,atMs:0}}:{})});
   }
@@ -190,6 +204,7 @@ async function install(game,options){
     try{return await work;}finally{confirming.delete(result.taskId);}
   }
   const soloAdapter=engine&&Object.freeze({store:solo.store,
+    venues:soloVenues,
     offers:()=>operation(ctx=>engine.offers(account,ctx)),
     accept:(_account,body)=>operation(ctx=>engine.accept(account,body,ctx)),
     async finish(_account,body){

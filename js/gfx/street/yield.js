@@ -19,7 +19,10 @@ export function createStreetYield(){
  }
  return {async yieldTask(){
   if(closed)throw Error('Street scheduler disposed');
-  if(slices<64&&performance.now()-start<8){slices++;return false;}
+  const elapsed=performance.now()-start;
+  // Only observed progress permits a larger batch. Re-evaluate each task so
+  // a newly held QA clock retains the 64-slice bound, even after a real one.
+  if(slices<(elapsed>0?256:64)&&elapsed<8){slices++;return false;}
   await macrotask();start=performance.now();slices=1;return true;
  },dispose(){
   if(closed)return;closed=true;channel?.port1.close();channel?.port2.close();channel=null;
