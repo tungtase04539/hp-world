@@ -20,7 +20,7 @@ function worldRotation(node) {
 /** Capture an unanimated skeleton in metres, including its external armature.
  * world/dir follow NPC5_JOINTS. local/parents/root retain the information needed
  * to return local tracks, including donors whose armature has a .01 scale.
- * Leaves have a zero direction and use identity alignment.
+ * Leaves have a zero direction; their alignment is chosen at bake time.
  */
 export function restFromSkeleton(skeleton) {
   if (!skeleton?.bones || skeleton.bones.length !== NPC5_JOINTS.length) throw Error('NPCM requires 24 joints');
@@ -84,12 +84,110 @@ function shortestArc(from, to) {
   return new THREE.Quaternion(axis.x, axis.y, axis.z, 1 + d).normalize();
 }
 
+const perpendicular = (v, axis) => v.clone().addScaledVector(axis, -v.dot(axis));
+const degrees = radians => radians * 180 / Math.PI;
+
+function validateMethod(method) {
+  if (method !== 'swing' && method !== 'swing-twist') throw Error('invalid retarget method ' + method);
+}
+
+/** World-space anatomical references, reconstructed from the existing manifest
+ * locals. No positions extension or bone-frame roll convention is required.
+ * vector is a unit geometric direction (zero when unavailable); weight is the
+ * target knee's bend blend, or one for an unblended reference. Elbows are only
+ * diagnostic: the 9–22 degree rest bends do not define reliable arm hinges.
+ */
+export function restReferences(rest) {
+  validateRest(rest);
+  const matrix = t => new THREE.Matrix4().compose(vector(t.translation), quaternion(t.rotation), vector(t.scale));
+  const root = matrix(rest.root), worlds = [], positions = {};
+  for (let i = 0; i < 24; i++) {
+    const p = rest.parents[i];
+    worlds[i] = (p < 0 ? root : worlds[p]).clone().multiply(matrix(rest.local[i]));
+    positions[NPC5_JOINTS[i]] = new THREE.Vector3().setFromMatrixPosition(worlds[i]);
+  }
+  const direction = (from, to) => positions[to].clone().sub(positions[from]).normalize();
+  const references = {};
+  const put = (joint, v, reference, weight = 1) => {
+    references[joint] = { joint, vector: v.clone().normalize().toArray(), reference, weight };
+  };
+  for (const side of ['Left', 'Right']) {
+    const thigh = direction(side + 'UpLeg', side + 'Leg'), shin = direction(side + 'Leg', side + 'Foot');
+    const normal = thigh.clone().add(shin).normalize();
+    const weight = THREE.MathUtils.clamp((degrees(thigh.angleTo(shin)) - 10) / 10, 0, 1);
+    const toe = direction(side + 'Foot', side + 'ToeBase');
+    // Blend unit projected directions: otherwise the hinge term's magnitude
+    // (2*sin(bend/2)) would introduce a second, unintended bend weight.
+    const knee = normal.lengthSq() ? perpendicular(toe, normal).normalize().multiplyScalar(1 - weight)
+      .addScaledVector(perpendicular(thigh.clone().sub(shin), normal).normalize(), weight).normalize() : new THREE.Vector3();
+    put(side + 'UpLeg', knee, 'knee-forward', weight);
+    put(side + 'Leg', knee, 'knee-forward', weight);
+    put(side + 'Foot', shin, 'shin');
+    put(side + 'Shoulder', direction('Spine', 'neck'), 'body-up');
+    const upper = direction(side + 'Arm', side + 'ForeArm'), lower = direction(side + 'ForeArm', side + 'Hand');
+    const elbow = new THREE.Vector3().crossVectors(upper, lower).normalize();
+    put(side + 'Arm', elbow, 'elbow-plane-report-only', 0);
+    put(side + 'ForeArm', elbow, 'elbow-plane-report-only', 0);
+  }
+  put('Hips', direction('LeftUpLeg', 'RightUpLeg'), 'hip-line');
+  for (const name of ['Spine02', 'Spine01', 'Spine', 'neck']) put(name, direction('LeftArm', 'RightArm'), 'shoulder-line');
+  put('Head', direction('Head', 'headfront'), 'headfront');
+  return NPC5_JOINTS.map(joint => references[joint] ?? { joint, vector: [0, 0, 0], reference: 'parent', weight: 0 });
+}
+
+/** R maps the target rest geometry onto the donor rest geometry. Twist is the
+ * signed projected-reference angle about the donor bone axis, after the same
+ * shortest arc used by NPCM0. It never compares bind-frame orientations.
+ */
+export function restAlignment(donorRest, bodyRest, { method = 'swing-twist' } = {}) {
+  validateMethod(method);
+  validateRest(donorRest); validateRest(bodyRest);
+  if (!donorRest.parents.every((p, i) => p === bodyRest.parents[i])) throw Error('joint hierarchy mismatch');
+  const donor = restReferences(donorRest), body = restReferences(bodyRest), rows = [];
+  for (let i = 0; i < 24; i++) {
+    const joint = NPC5_JOINTS[i], swing = shortestArc(bodyRest.dir[i], donorRest.dir[i]);
+    let alignment = swing.clone(), twistDeg = 0, reference = body[i].reference, weight = body[i].weight;
+    let elbowPlaneDeg;
+    const leaf = !vector(bodyRest.dir[i]).lengthSq() || !vector(donorRest.dir[i]).lengthSq();
+    if (leaf) {
+      const parent = rows[bodyRest.parents[i]];
+      if (method === 'swing-twist' && parent) {
+        alignment = quaternion(parent.quaternion); twistDeg = parent.twistDeg; weight = parent.weight;
+      }
+      reference = 'parent';
+    } else {
+      const axis = vector(donorRest.dir[i]).normalize();
+      const a = perpendicular(vector(body[i].vector).applyQuaternion(swing), axis);
+      const b = perpendicular(vector(donor[i].vector), axis);
+      const reportOnly = reference === 'elbow-plane-report-only';
+      if (a.length() < .2 || b.length() < .2) {
+        reference = 'degenerate';
+        if (reportOnly) elbowPlaneDeg = 0;
+      } else {
+        a.normalize(); b.normalize();
+        const theta = Math.atan2(axis.dot(new THREE.Vector3().crossVectors(a, b)), THREE.MathUtils.clamp(a.dot(b), -1, 1));
+        // The packet's baseline reports the residual donor->body angle. The
+        // quaternion applies its inverse, the corrective body->donor angle.
+        if (reportOnly) elbowPlaneDeg = -degrees(theta);
+        else if (method === 'swing-twist') {
+          twistDeg = -degrees(theta);
+          alignment = multiply(new THREE.Quaternion().setFromAxisAngle(axis, theta), swing);
+        }
+      }
+    }
+    rows.push({ joint, swingDeg: degrees(swing.angleTo(new THREE.Quaternion())), twistDeg, reference, weight,
+      quaternion: alignment.toArray(), ...(elbowPlaneDeg === undefined ? {} : { elbowPlaneDeg }) });
+  }
+  return rows;
+}
+
 /** Bake once at load/build time; normal AnimationMixer playback allocates no
  * retarget objects per frame. World correction is Wd * inv(WdRest) * align * WtRest.
  * Retain source keys and exact 30 Hz comparison samples, then interpolate local
  * quaternion tracks during playback. This never changes the input clip/rests.
  */
-export function restCompensateClip(clip, donorRest, bodyRest, { hipScale = bodyRest.hipY / donorRest.hipY } = {}) {
+export function restCompensateClip(clip, donorRest, bodyRest, { hipScale = bodyRest.hipY / donorRest.hipY, method = 'swing-twist' } = {}) {
+  validateMethod(method);
   validateRest(donorRest); validateRest(bodyRest);
   if (!Number.isFinite(hipScale) || hipScale <= 0) throw Error('invalid hipScale');
   if (!(clip instanceof THREE.AnimationClip) || !Number.isFinite(clip.duration) || clip.duration < 0) throw Error('invalid animation clip');
@@ -108,8 +206,11 @@ export function restCompensateClip(clip, donorRest, bodyRest, { hipScale = bodyR
     if (!Array.from(track.values).every(Number.isFinite)) throw Error('nonfinite track ' + track.name);
   }
   const clock = [...times].sort((a, b) => a - b);
+  // Preserve the original operations exactly for the NPCM0 control.
+  const alignment = method === 'swing-twist' ? restAlignment(donorRest, bodyRest, { method }) : null;
   const correction = NPC5_JOINTS.map((_, i) => multiply(
-    multiply(quaternion(donorRest.world[i]).invert(), shortestArc(bodyRest.dir[i], donorRest.dir[i])), quaternion(bodyRest.world[i])));
+    multiply(quaternion(donorRest.world[i]).invert(), alignment ? quaternion(alignment[i].quaternion)
+      : shortestArc(bodyRest.dir[i], donorRest.dir[i])), quaternion(bodyRest.world[i])));
   const rotations = NPC5_JOINTS.map(() => []), hips = [];
   const donorRootQ = quaternion(donorRest.root.rotation), targetRootQ = quaternion(bodyRest.root.rotation);
   const donorRootP = vector(donorRest.root.translation), donorRootS = vector(donorRest.root.scale);
