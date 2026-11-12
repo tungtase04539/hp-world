@@ -1,9 +1,11 @@
 // Delegate to unchanged helpers and retain actual sockets, SQL and stop promises.
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import * as core from '../../../server/test/core_util.mjs';
 import { getJson } from '../../../server/test/helpers/client.mjs';
 import { S2C } from '../../../js/shared/protocol.js';
+import { deadline } from './runner.mjs';
 export * from '../../../server/test/core_util.mjs';
 const clients = new Set();
 const emit = (event, extra = {}) => fs.appendFileSync(process.env.NX80_TRACE, JSON.stringify({ event, pid: process.pid, at: Date.now(), monotonicMs: performance.now(), ...extra }) + '\n');
@@ -39,6 +41,18 @@ export async function bootCore(...args) {
     const dbIdentity = await app.db.one('SELECT id, current_database() AS database, current_schema() AS schema, pg_backend_pid() AS backend FROM nx80_identity');
     const health = await getJson(server.game + '/healthz');
     emit('boot-ready', { ports: app.ports, driver: app.db.driver, directory: server.config.db.pgliteDir, dbIdentity, previousIdentity, counts, queue: app.get('queue').stats(), health: health.status, transport: app.ws.kind, clocks: { wall: Date.now(), monotonicEpoch: performance.timeOrigin + performance.now() } });
+    if (process.env.NX80_NEGATIVE === 'resource-kill') {
+      const descendant = spawn(process.execPath, ['tests/fixtures/nx80/negative-child.mjs'], { env: { ...process.env, NX80_NEGATIVE: 'owned-survivor' }, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+      try {
+        await deadline(new Promise((resolve, reject) => { descendant.once('message', resolve); descendant.once('error', reject); }), 'kill control descendant readiness', 3000);
+        emit('kill-ready', { descendant: descendant.pid });
+        fs.writeSync(1, '# NX80_RESOURCE_KILL after real queue fixture readiness\n');
+        process.kill(process.pid, 'SIGKILL');
+      } catch (error) {
+        descendant.kill('SIGKILL');
+        throw error;
+      }
+    }
     const query = app.db.query;
     app.db.query = async function (sql, params) {
       const result = await query.call(this, sql, params);
