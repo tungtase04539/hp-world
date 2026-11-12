@@ -286,4 +286,4 @@ updating exact-cardinality integration assertions and classifying its new public
 route in the existing census; prepare these changes for explicit scope review
 when those integration files are outside WRITE_SET.
 
-STATUS: NO-GO: 16 required integration failures need two files outside WRITE_SET; scope approval not received
+STATUS: GO

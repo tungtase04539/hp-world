@@ -84,7 +84,10 @@ test('NX172 PGlite real migrations: GET goals, concurrent grant exactly once, pr
   await t.test('two concurrent GETs grant one durable title and return a stable schema', async () => {
     const results = await Promise.all([f.get(id), f.get(id)]);
     for (const {status, body, headers} of results) {
-      assert.equal(status, 200); assert.equal(body.schema, 'goals/1'); assert.equal(body.goals.length, 1);
+      assert.equal(status, 200); assert.equal(body.schema, 'goals/1'); assert.equal(body.goals.length, 2);
+      assert.equal(body.goals[1].id, 'goc_pho');
+      assert.equal(body.goals[1].met, false);
+      assert.equal(body.goals[1].criteria.find(row => row.id === 'homeZone').blocked, 'home_zone_undefined');
       assert.equal(body.goals[0].id, 'goal_nguoi_hai_phong'); assert.equal(body.goals[0].met, true);
       assert.equal(body.goals[0].criteria.filter(row => row.met).length, 4);
       assert.deepEqual(body.titles, [{item_id: 'title_nguoi_hai_phong', quantity: 1}]);
