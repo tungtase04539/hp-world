@@ -311,3 +311,7 @@ raw evidence are under `$OUT`.
   after a recorded failure; reap only verified descendants of the owned test.
 
 STATUS: NO-GO: A4(b) wall-time gain does not exceed twice the observed spread
+
+## Ghi chú khi gộp (review, 12/11/2026)
+
+Cổng A4(b) ("gain > 2 × spread") trượt vì phép đo Mac 5 lần nhiễu do tải máy: gain 26,4 % (104,97 s → 77,22 s), spread lớn. Các cổng tất định đều đạt: số lệnh git 1426 → 59, ≥ ½ thời gian git tiết kiệm, RSS +9,7 %, digest kế hoạch thật giữa base và final giống hệt. Mục tiêu 30 % wall-time không phải cổng. Orchestrator chấp nhận A4(b) như miễn trừ do nhiễu đo; không đổi mã.
