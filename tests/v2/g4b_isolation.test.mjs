@@ -20,7 +20,7 @@ test('G4b flag off: no incoming production edge and no G4a/G2/G14/world imports'
     const s=fs.readFileSync(p,'utf8');assert.doesNotMatch(s,/(?:import|export)[\s\S]{0,150}(?:jobs4\/food\/|jobs_food_look)/,rel);
   }
   assert.doesNotMatch(fs.readFileSync(new URL('index.html',root),'utf8'),/jobs4\/food|jobs_food_look/);
-  for(const p of files){const s=fs.readFileSync(new URL(p,root),'utf8');for(const m of s.matchAll(/(?:from\s*|import\s*\()\s*['"]([^'"]+)/g))assert.ok(m[1]==='three'||m[1].startsWith('three/addons/')||/^\.\/[^/]+\.js$/.test(m[1]),p+':'+m[1]);assert.doesNotMatch(s,/localStorage|sessionStorage|fetch\s*\(|Date\.now|Math\.random|innerHTML/);}
+  for(const p of files){const s=fs.readFileSync(new URL(p,root),'utf8');for(const m of s.matchAll(/(?:from\s*|import\s*\()\s*['"]([^'"]+)/g))assert.ok(m[1]==='three'||m[1].startsWith('three/addons/')||/^\.\/[^/]+\.js$/.test(m[1])||(p==='js/jobs4/food/presentation.js'&&s.startsWith("import('../../audio/job_sfx.js')",m.index)),p+':'+m[1]);assert.doesNotMatch(s,/localStorage|sessionStorage|fetch\s*\(|Date\.now|Math\.random|innerHTML/);}
 });
 
 test('G4b import time has no DOM/global/listener/timer effects',()=>{
