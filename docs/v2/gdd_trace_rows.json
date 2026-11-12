@@ -8,7 +8,7 @@
   {
     "id": "venues", "gdd": "§4", "promise": "Venue ownership supplies the upper job rank gate",
     "consumer": {"file": "server/src/game/jobs4/port.js", "symbol": "ctx.venues"},
-    "producer": null, "test": null
+    "producer": {"file": "js/shared/v2/jobs/venues.js", "pattern": "export function venuesFor\\("}, "test": {"file": "tests/v2/nx168_venues.test.mjs", "pattern": "assert\\.equal\\(venuesFor\\(tables, all\\)\\.includes\\(row\\.id\\)"}
   },
   {
     "id": "ownership_reclaim_refund", "gdd": "§5", "promise": "Inactive purchased storefronts return their purchase price",
@@ -25,12 +25,12 @@
   {
     "id": "meetings", "gdd": "§9.3", "promise": "Close relationships offer scheduled meetings",
     "consumer": {"file": "js/shared/v2/npc.js", "symbol": "meetings"},
-    "producer": null, "test": null
+    "producer": {"file": "js/v2/npc_meet.js", "pattern": "export function createNpcMeet\\("}, "test": {"file": "tests/v2/nx175_meet.test.mjs", "pattern": "assert\\.equal\\(h\\.requests\\.length,2\\);assert\\.equal\\(h\\.waypoints\\.length,1\\);"}
   },
   {
     "id": "tri_ky_title", "gdd": "§9.3", "promise": "Highest relationship tier grants a title",
     "consumer": {"file": "js/shared/v2/npc.js", "symbol": "title:n>=4"},
-    "producer": null, "test": null
+    "producer": {"file": "js/shared/v2/npc80/tri_ky.js", "pattern": "export const triKyAwards = ruleFunction\\("}, "test": {"file": "tests/v2/nx202_tri_ky.test.mjs", "pattern": "assert\\.deepEqual\\(triKyAwards\\(rows\\), \\[TITLE,"}
   },
   {
     "id": "tri_ky_personal_item_or_dish", "gdd": "§9.3", "promise": "Highest relationship tier grants a personal item or dish",
@@ -50,23 +50,23 @@
   },
   {
     "id": "kites_dk04", "gdd": "§11", "promise": "Kite model dk04 has an acquisition source",
-    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk04"}, "producer": null, "test": null
+    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk04"}, "producer": {"file": "js/shared/life2.js", "pattern": "\\{id:'life2_kite_dk04',"}, "test": {"file": "tests/v2/nx171_kites.test.mjs", "pattern": "assert\\.deepEqual\\(await f\\.command\\('buy',item\\),\\{action:'buy',item\\}\\);"}
   },
   {
     "id": "kites_dk05", "gdd": "§11", "promise": "Kite model dk05 has an acquisition source",
-    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk05"}, "producer": null, "test": null
+    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk05"}, "producer": {"file": "js/shared/life2.js", "pattern": "\\{id:'life2_kite_dk05',"}, "test": {"file": "tests/v2/nx171_kites.test.mjs", "pattern": "assert\\.deepEqual\\(await f\\.command\\('buy',item\\),\\{action:'buy',item\\}\\);"}
   },
   {
     "id": "kites_dk06", "gdd": "§11", "promise": "Kite model dk06 has an acquisition source",
-    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk06"}, "producer": null, "test": null
+    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk06"}, "producer": {"file": "js/shared/life2.js", "pattern": "\\{id:'life2_kite_dk06',"}, "test": {"file": "tests/v2/nx171_kites.test.mjs", "pattern": "assert\\.deepEqual\\(await f\\.command\\('buy',item\\),\\{action:'buy',item\\}\\);"}
   },
   {
     "id": "kites_dk07", "gdd": "§11", "promise": "Kite model dk07 has an acquisition source",
-    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk07"}, "producer": null, "test": null
+    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk07"}, "producer": {"file": "js/shared/life2.js", "pattern": "\\{id:'life2_kite_dk07',"}, "test": {"file": "tests/v2/nx171_kites.test.mjs", "pattern": "assert\\.deepEqual\\(await f\\.command\\('buy',item\\),\\{action:'buy',item\\}\\);"}
   },
   {
     "id": "kites_dk08", "gdd": "§11", "promise": "Kite model dk08 has an acquisition source",
-    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk08"}, "producer": null, "test": null
+    "consumer": {"file": "content/v2/so/dieu.json", "symbol": "dk08"}, "producer": {"file": "js/shared/life2.js", "pattern": "\\{id:'life2_kite_dk08',"}, "test": {"file": "tests/v2/nx171_kites.test.mjs", "pattern": "assert\\.deepEqual\\(await f\\.command\\('buy',item\\),\\{action:'buy',item\\}\\);"}
   },
   {
     "id": "reputation", "gdd": "§13", "promise": "Reputation supplies authoritative chapter progress",
@@ -82,7 +82,7 @@
   {
     "id": "goal_nguoi_hai_phong", "gdd": "§14", "promise": "Chapter six activates the city resident goal",
     "consumer": {"file": "content/v2/story/ch6.json", "symbol": "goal_nguoi_hai_phong"},
-    "producer": null, "test": null
+    "producer": {"file": "js/shared/v2/goals.js", "pattern": "export function evaluateNguoiHaiPhong\\("}, "test": {"file": "tests/v2/nx172_goals.test.mjs", "pattern": "const input = facts\\(overrides\\), before = structuredClone\\(input\\), result = evaluateNguoiHaiPhong\\(input\\);"}
   },
   {
     "id": "daily_job_income_decay",
@@ -126,11 +126,8 @@
       "file": "content/v2/furniture.json",
       "symbol": "\"photo\": 1"
     },
-    "producer": {
-      "file": "js/shared/home.js",
-      "pattern": "\\bphotoId\\b"
-    },
-    "test": null
+    "producer": {"file": "js/shared/home.js", "pattern": "if \\(!p \\|\\| !Object\\.hasOwn\\(p, 'photoId'\\) \\|\\| !homePhotoId\\(p\\.photoId\\)\\) continue;"},
+    "test": {"file": "tests/v2/nx214_home_photos.test.mjs", "pattern": "assert\\.equal\\(f\\.adapter\\.state\\(\\)\\.activeHome\\.layout\\[1\\]\\.photoId,ids\\[0\\]\\);"}
   },
   {
     "id": "shop_inactivity_notices",
@@ -510,11 +507,8 @@
       "file": "js/shared/v2/needs/daily_costs.js",
       "symbol": "const values = evaluateNeeds("
     },
-    "producer": {
-      "file": "js/shared/v2/needs.js",
-      "pattern": "\\brainBenchEnergyMul\\b"
-    },
-    "test": null
+    "producer": {"file": "js/shared/v2/needs.js", "pattern": "if \\(rain && mode === 'bench' && energyRate > 0\\)"},
+    "test": {"file": "tests/v2/nx216_needs_weather.test.mjs", "pattern": "assert\\.equal\\(rain\\.energy, dry\\.energy \\* proposal\\.rainBenchEnergyMul\\);"}
   },
   {
     "id": "needs_food_quality_buff",

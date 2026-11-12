@@ -16,6 +16,8 @@ Ngày đối chiếu: **2026-11-13** (Asia/Ho_Chi_Minh). H/M/L là độ tin c�
 
 H07 là bài cùng báo được tìm thêm khi đối chiếu trực tiếp: H02/H03 không cung cấp các năm 1946, 1948 và 1972. NQ05 TASK 1 đã chốt ba mốc này ở H; H07 hỗ trợ sự kiện/bối cảnh, M01 đối chiếu chính xác năm 1946 và 1972. Không nâng độ tin cậy của M01 thành H trong từng nguồn. Các bảng trên liệt kê cả nguồn chỉ dùng để kiểm tra; trường `sources` trong JSON chỉ giữ nguồn gắn với dữ kiện tương ứng.
 
+Không mốc lịch sử nào dựa vào URL chết trong `sources`; H03/H04/H06 chỉ dùng cho fixture chống chép, trong đó H04 đã được ghi nhận báo “không tìm thấy”.
+
 ## Bản đồ ý kiến chủ dự án
 
 Các câu trả lời ngày **2026-11-12** trong DESIGN §7 được brief công việc cung cấp và có giá trị cao hơn mặc định §5. Không có bản DESIGN_1211/SCOUT_facts trong checkout này; không suy diễn thêm sự phê duyệt.
@@ -31,7 +33,7 @@ Các câu trả lời ngày **2026-11-12** trong DESIGN §7 được brief công
 | 5.2 | Ba nhân vật được duyệt; mỗi người một câu về mối liên hệ với trường, M | plaques.figures: Văn Cao; Nguyễn Văn Linh; Hoàng Ngọc Phách | M01 |
 | Đề tặng | Giữ nguyên TASK 2 VI/EN và chữ ký; chờ chủ dự án duyệt ngày 15/11 | plaques.dedication, `status: owner_review` | Brief TASK 2; không phải bài báo |
 
-Mỗi mục M/L được duyệt có `approved: true`, `ownerOk: "2026-11-12"` và `ownerQ` tương ứng. Mốc H 1920 cũng lưu dấu duyệt 5.1f. M01 liệt kê hạng nhì ở cả 1985 và 1990: dùng một mốc khoảng năm, ghi rõ nhu cầu đối chiếu; không tự chọn một năm hay khẳng định trao hai lần.
+Mỗi mục M/L được duyệt có `approved: true`, `ownerOk: "2026-11-12"` và `ownerQ` tương ứng. Mốc H 1920 cũng lưu dấu duyệt 5.1f. M01 liệt kê hạng nhì ở cả 1985 và 1990: dùng một mốc với `yearEnd: 1990`, câu hiển thị nhắc cả hai năm; không tự chọn một năm hay khẳng định trao hai lần.
 
 ## Bàn giao nội dung
 

@@ -11,7 +11,7 @@ const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 const validCompletion=i=>typeof i.source==='string'&&/^[a-z][a-z0-9_]{0,40}$/.test(i.source)&&typeof i.completionId==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(i.completionId);
 const fail=code=>freezeData({ok:false,code});
 /** Existing SoloStore only. No separate wallet/storage. Caller supplies position/time. */
-export const createNpcSolo=Object.freeze(({store,records,anchors,paths,now,position,weather=()=>false,accountId='solo',completions,registry}={})=>{
+export const createNpcSolo=Object.freeze(({store,records,anchors,paths,shelter,now,position,weather=()=>false,accountId='solo',completions,registry}={})=>{
  if(assertSoloStore(store)!==true||typeof now!=='function')throw Error('INVALID_SOLO_HOST');
  if(SOLO_NPC_FACTS_VERSION!=='solo-npc-facts/1'||SOLO_NPC_FACT_KINDS.join(',')!=='favour,buy,event')throw Error('NPC_FACT_CONTRACT');
  const byId=new Map(records.map(r=>[r.id,r])),key='npc80:'+accountId;
@@ -34,7 +34,7 @@ export const createNpcSolo=Object.freeze(({store,records,anchors,paths,now,posit
    }
   }
  }
- const gifts=createSoloNpcGift({store,records,anchors,paths,now,weather,accountId,registry,before:drain});
+ const gifts=createSoloNpcGift({store,records,anchors,paths,shelter,now,weather,accountId,registry,before:drain});
  const view=state=>freezeData({ok:true,state,rows:Object.entries(state.npcs).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([npcId,r])=>({npcId,points:r.points,level:relLevel(r.points),unlocks:unlocks(relLevel(r.points))})),giftAvailable:gifts.available()});
  const transaction=fn=>{
   if(disposed)return fail('SERVICE_STOPPED');
@@ -71,7 +71,7 @@ export const createNpcSolo=Object.freeze(({store,records,anchors,paths,now,posit
     }
    }else{
     const record=byId.get(intent.npcId),p=position?.();
-    const states=[at,at-2000].map(ms=>npcStateAt(record,anchors,paths,{...gameTime(ms),hourFloat:gameHourFloat(ms)},{raining:weather(ms)===true}));
+    const states=[at,at-2000].map(ms=>npcStateAt(record,anchors,paths,{...gameTime(ms),hourFloat:gameHourFloat(ms)},{raining:weather(ms)===true,shelter}));
     if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z))result=fail('NO_SESSION');
     else if(!states.some(s=>s.talkable&&Math.hypot(s.x-p.x,s.z-p.z)<=4))result=fail(states.every(s=>s.activity==='sleep')?'NPC_ASLEEP':'NPC_TOO_FAR');
     else event={kind:'talk',npcId:intent.npcId};
@@ -86,5 +86,5 @@ export const createNpcSolo=Object.freeze(({store,records,anchors,paths,now,posit
    tx.set(key,data);return result;
   });
  }
- return Object.freeze({store,state,talk:intent=>command('talk',intent),gift:gifts.command,trustedCompletion:intent=>command('trusted',intent),npcState:(npcId,at=now(),raining=weather(at)===true)=>npcStateAt(byId.get(npcId),anchors,paths,{...gameTime(at),hourFloat:gameHourFloat(at)},{raining}),dispose(){if(disposed)return;disposed=true;gifts.dispose();}});
+ return Object.freeze({store,state,talk:intent=>command('talk',intent),gift:gifts.command,trustedCompletion:intent=>command('trusted',intent),npcState:(npcId,at=now(),raining=weather(at)===true)=>npcStateAt(byId.get(npcId),anchors,paths,{...gameTime(at),hourFloat:gameHourFloat(at)},{raining,shelter}),dispose(){if(disposed)return;disposed=true;gifts.dispose();}});
 });
