@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import crypto from 'node:crypto';
 import http from 'node:http';
 const repo=fileURLToPath(new URL('../../',import.meta.url));
@@ -55,7 +55,7 @@ test('Storage restore authenticates every object before changing its destination
     const port=server.address().port;
     const archive=path.join(dir,'archive');fs.mkdirSync(archive);
     const key=crypto.randomBytes(32),keyFile=path.join(dir,'key'),config=path.join(dir,'config.json'),service=path.join(dir,'service');
-    fs.writeFileSync(keyFile,key);fs.writeFileSync(config,JSON.stringify({url:`http://127.0.0.1:${port}`}));fs.writeFileSync(service,'fixture');
+    fs.writeFileSync(keyFile,key);fs.writeFileSync(config,JSON.stringify({url:'https://storage.test'}));fs.writeFileSync(service,'fixture');
     const seal=bytes=>{const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([Buffer.from('HPIM1'),iv,c.update(bytes),c.final(),c.getAuthTag()]);};
     const entries=['a','b'].map(c=>{
       const name=c.repeat(32)+'.png',bytes=Buffer.from(c),encrypted=seal(bytes);
@@ -64,7 +64,7 @@ test('Storage restore authenticates every object before changing its destination
       return {name,bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};
     });
     fs.writeFileSync(path.join(archive,'manifest.enc'),seal(Buffer.from(JSON.stringify(entries))));
-    const env={BACKUP_KEY_FILE:keyFile,BACKUP_OFFSITE_DIR:archive,SUPABASE_CONFIG_FILE:config,SUPABASE_SERVICE_ROLE_FILE:service,SUPABASE_PRIVATE_BUCKET:'probe',RESTORE_STORAGE_TO_EMPTY:'yes'};
+    const env={BACKUP_KEY_FILE:keyFile,BACKUP_OFFSITE_DIR:archive,SUPABASE_CONFIG_FILE:config,SUPABASE_SERVICE_ROLE_FILE:service,SUPABASE_PRIVATE_BUCKET:'probe',RESTORE_STORAGE_TO_EMPTY:'yes',PRE_C2B_LOOPBACK_PORT:String(port),NODE_OPTIONS:'--import='+pathToFileURL(path.join(repo,'server/test/fixtures/pre_c2b_fetch_loopback.mjs')).href};
     assert.notEqual(await run(process.execPath,['server/scripts/supabase-storage-backup.mjs','restore',archive],env),0);
     assert.deepEqual(writes,[],'a corrupt later object must not leave an earlier object restored');
     fs.writeFileSync(path.join(archive,entries[1].name+'.enc'),seal(Buffer.from('b')));
