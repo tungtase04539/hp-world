@@ -1,4 +1,4 @@
-import {HOME_ACCESS,homeCell,validLayoutV2,furnitureQtyLimit,removeHomePlacement} from '../shared/home.js';
+import {HOME_ACCESS,homeCell,validLayoutV2,furnitureQtyLimit,removeHomePlacement,isHomePhotoItem,hungPhotoIds} from '../shared/home.js';
 import {houseDailyCost,housePrice} from '../shared/v2/own.js';
 import {mountI1Phone} from '../v2/phone/lifecycle.js';
 import {createSoloHome} from '../v2/solo/home.js';
@@ -63,12 +63,12 @@ const messages={
   pending_action:['Thử lại thao tác đang chờ trước.','Retry the pending action first.'],
 };
 export function mount(host,ctx={},params={}){
-  const en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
+  const lang=ctx.lang,en=lang==='en',tr=(vi,english)=>lang==='en'?english:vi;
   return mountI1Phone(host,ctx,params,{app:'house',title:tr('Nhà','House'),async initialize(view){
   const doc=view.doc;
-  let stopped=false,busy=false,client,state,legacy,category='',selection='',cellId='',expandedCategory='ghe';
+  let stopped=false,busy=false,client,state,legacy,category='',selection='',cellId='',expandedCategory='ghe',photoAlbum=null,photoNotes=[],picker=null;
   const root=doc.createElement('section');root.className='homeApp g7-house';view.content.append(root);
-  view.own(()=>{stopped=true;root.remove();});
+  view.own(()=>{stopped=true;closePhotoPicker();root.remove();});
   const add=(parent,tag,text,cls)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
   let status=add(root,'p',tr('Đang tải nhà…','Loading home…'));status.setAttribute('role','status');
   const label=row=>row?.name?.[en?'en':'vi']??row?.id??'';
@@ -76,14 +76,76 @@ export function mount(host,ctx={},params={}){
   const roomLabel=id=>({main:tr('Phòng chính','Main room'),khach:tr('Phòng khách','Living room'),ngu1:tr('Phòng ngủ 1','Bedroom 1'),ngu2:tr('Phòng ngủ 2','Bedroom 2')})[id]??id;
   const money=view.kit.money;
   const button=(parent,text,fn,disabled=false)=>view.button(parent,text,()=>run(fn),{disabled});
+  const photoButton=(parent,text,fn,disabled=false)=>{const b=button(parent,text,fn,disabled);b.style.minHeight='44px';b.style.minWidth='44px';return b;};
   const field=(parent,text,type,value,step=1)=>{const l=add(parent,'label',text),i=add(l,'input',undefined,'pc-input');i.type=type;i.value=String(value);i.step=String(step);i.setAttribute('aria-label',text);return i;};
   const select=(parent,text,rows,value)=>{const l=add(parent,'label',text),s=add(l,'select',undefined,'pc-input');s.setAttribute('aria-label',text);for(const [id,title] of rows){const o=add(s,'option',title);o.value=String(id);}s.value=String(value??rows[0]?.[0]??'');return s;};
-  const error=e=>view.error(e,reload);
-  async function reload(){state=await client.state();if(stopped||!view.current())return;legacy=await client.legacy();if(!stopped&&view.current())render();}
+  const photoMessages={
+    photo_not_owned:tr('Ảnh này không còn trong album của bạn. Chọn ảnh khác hoặc gỡ ảnh.','This photo is no longer in your album. Choose another photo or remove it.'),
+    home_album_unavailable:tr('Chưa tải được album. Đóng rồi mở lại để thử.','Could not load the album. Close and reopen to retry.'),
+  };
+  const photoClose=tr('Đóng','Close'),photoTile=tr('Ảnh ','Photo ');
+  const error=e=>photoMessages[e.message]?view.message(photoMessages[e.message]):view.error(e,reload);
+  const photoRegistry=()=>typeof view.game?.v2?.solo==='function'?view.game.v2:view.game?.v2?.init?.(view.game);
+  const photoNote=id=>photoAlbum&&!photoAlbum.some(row=>row.id===id)?tr('Ảnh đã xoá','Photo deleted'):tr('Đang treo ảnh','Photo hung');
+  function updatePhotoNotes(){for(const {node,id} of photoNotes)node.textContent=photoNote(id);}
+  async function loadPhotoAlbum(boot=false){
+    let facade=photoRegistry()?.solo('so');
+    if(!facade&&boot){
+      const {startSo}=await import('../v2/so_boot.js');
+      if(stopped||!view.current())return null;
+      const service=startSo({game:view.game});await service.ready;
+      if(stopped||!view.current())return null;facade=photoRegistry()?.solo('so');
+    }
+    if(!facade){if(boot)throw Error('home_album_unavailable');return null;}
+    let result;try{result=await facade.albumList();}catch{if(boot)throw Error('home_album_unavailable');return null;}if(stopped||!view.current())return null;
+    if(!result?.ok||!Array.isArray(result.data?.photos)){if(boot)throw Error('home_album_unavailable');return null;}
+    photoAlbum=result.data.photos;updatePhotoNotes();return {facade,photos:photoAlbum};
+  }
+  async function reload(){state=await client.state();if(stopped||!view.current())return;legacy=await client.legacy();if(hungPhotoIds(client.tables.furniture,state.activeHome.layout).length)await loadPhotoAlbum();if(!stopped&&view.current())render();}
   async function run(fn){if(stopped||busy)return;busy=true;root.setAttribute('aria-busy','true');try{await fn();}catch(e){if(!stopped&&view.current())error(e);}finally{busy=false;if(!stopped&&view.current())root.setAttribute('aria-busy','false');}}
   async function act(intent){state=await client.act(intent);if(stopped||!view.current())return;await ctx.game?.home?.refreshV2?.(state);if(!stopped&&view.current())render();}
+  function closePhotoPicker(){
+    const prior=picker;if(!prior)return;picker=null;
+    for(const url of prior.urls)URL.revokeObjectURL(url);prior.urls.clear();
+    prior.sheet.close?.();prior.sheet.remove();if(!stopped&&prior.trigger?.isConnected)prior.trigger.focus?.();
+  }
+  async function setHomePhoto(index,photoId){
+    const {houses,furniture}=client.tables,home=state.activeHome,p=home.layout[index];
+    if(!p||!isHomePhotoItem(furniture.rows.find(r=>r.id===p.item)))throw Error('bad_layout');
+    const next=home.layout.map((old,i)=>{if(i!==index)return {...old};const {photoId:prior,...placement}=old;return photoId===undefined?placement:{...placement,photoId};});
+    if(!validLayoutV2(houses,furniture,home.houseId,next,state.ownedQty))throw Error('bad_layout');
+    closePhotoPicker();params={...params,page:'layout'};await act({action:'layout',houseId:home.houseId,layout:next,revision:home.revision});
+  }
+  function openPhotoPicker(index,trigger){
+    closePhotoPicker();
+    const sheet=add(root,'dialog',undefined,'phoneCard');sheet.setAttribute('data-home-photo-picker','');sheet.setAttribute('aria-label',tr('Chọn ảnh treo','Choose a home photo'));
+    sheet.style.width='calc(100% - 32px)';sheet.style.maxWidth='480px';sheet.style.maxHeight='80%';sheet.style.overflowY='auto';
+    const current={sheet,urls:new Set(),trigger};picker=current;
+    const alive=()=>!stopped&&view.current()&&picker===current;
+    add(sheet,'h3',tr('Chọn ảnh treo','Choose a home photo'));
+    const close=photoButton(sheet,photoClose,closePhotoPicker);close.onclick=()=>{if(alive())closePhotoPicker();};
+    sheet.oncancel=e=>{e.preventDefault();closePhotoPicker();};sheet.onclose=()=>{if(picker===current)closePhotoPicker();};sheet.showModal?.();close.focus?.();
+    const loading=add(sheet,'p',tr('Đang tải album…','Loading album…'));
+    void (async()=>{
+      const album=await loadPhotoAlbum(true);if(!alive()||!album)return;
+      loading.remove();
+      const used=new Set(hungPhotoIds(client.tables.furniture,state.activeHome.layout.filter((_,i)=>i!==index)));
+      const choices=album.photos.filter(row=>!used.has(row.id));
+      if(!choices.length){add(sheet,'p',album.photos.length?tr('Các ảnh đã được treo ở khung khác.','All photos are already hung in other frames.'):tr('Chụp ảnh bằng máy ảnh để thêm vào album.','Take a photo with the camera to add it to your album.'));return;}
+      const tiles=add(sheet,'div');tiles.style.display='grid';tiles.style.gridTemplateColumns='repeat(2, minmax(0, 1fr))';tiles.style.gap='8px';
+      await Promise.all(choices.map(async(row,i)=>{
+        const tile=photoButton(tiles,photoTile+(i+1),()=>setHomePhoto(index,row.id),true);tile.dataset.homePhotoId=row.id;
+        const result=await album.facade.albumImage(row.id,'tile');if(!alive())return;
+        if(!result?.ok||!(result.data instanceof Blob)){
+          tile.textContent=tr('Ảnh không còn khả dụng','Photo unavailable');return;
+        }
+        const url=URL.createObjectURL(result.data);current.urls.add(url);
+        const img=add(tile,'img');img.alt=tr('Ảnh trong album','Album photo');img.src=url;img.style.width='100%';img.style.maxHeight='160px';img.style.objectFit='contain';tile.disabled=false;
+      }));
+    })().catch(()=>{if(alive()){loading.remove();add(sheet,'p',photoMessages.home_album_unavailable);}});
+  }
   function render(){
-    if(stopped||!view.current())return;view.paint(root,()=>{status=add(root,'p','');status.hidden=true;status.setAttribute('role','status');
+    if(stopped||!view.current())return;closePhotoPicker();photoNotes=[];view.paint(root,()=>{status=add(root,'p','');status.hidden=true;status.setAttribute('role','status');
     const {houses,economy,furniture}=client.tables,home=state.activeHome,level=houses.rows.find(r=>r.id===home.houseId),rank=houses.rows.indexOf(level);
     const holds={rent:tr('Đang thuê','Rented'),buy:tr('Đã mua','Owned'),legacy_free:tr('Căn hộ cũ · đã sở hữu','Legacy apartment · owned'),free:tr('Miễn phí','Free')};
     const hero=add(root,'section',undefined,'phoneCard g7-hero');add(hero,'h2',label(level));add(hero,'p',holds[home.hold],'g7-hold');
@@ -92,6 +154,7 @@ export function mount(host,ctx={},params={}){
     const quote=houseDailyCost(houses,home.houseId,{hold:home.hold==='rent'?'rent':'buy',playedDays:state.playedDays,minutes:1440});
     add(hero,'p',tr('Phí hôm nay nếu chơi đủ ngày: ','Today’s cost for a qualifying played day: ')+money(quote));
     add(hero,'p',`${tr('Đồ','Items')} ${home.layout.filter(p=>furniture.rows.find(i=>i.id===p.item)?.mount!=='finish').length}/${level.slots} · ${tr('Khách','Guests')} ${level.guests} · ${tr('Ảnh','Photos')} ${level.photos} · ${tr('Trưng bày','Display')} ${level.cabinet}`);
+    add(hero,'p',`${tr('Ảnh treo','Photos hung')} ${hungPhotoIds(furniture,home.layout).length}/${level.photos}`);
     button(hero,tr('Về nhà','Enter home'),()=>ctx.game?.home?.enter?.()).dataset.coach='home.enter';
     button(hero,tr('Tải lại','Reload'),reload);
     if(home.hold==='rent')button(hero,tr('Trả phòng thuê','End rental'),()=>act({action:'move_out_rental'}));
@@ -163,6 +226,13 @@ export function mount(host,ctx={},params={}){
     }else view.card('EmptyState',{title:tr('Chưa có đồ để đặt.','No furniture to place yet.'),body:tr('Mua nội thất để bố trí nhà.','Buy furniture to decorate your home.'),action:false},editor);
     for(const [index,p] of home.layout.entries()){
       const line=add(editor,'div',undefined,'homeRow'),i=furniture.rows.find(i=>i.id===p.item);add(line,'span','#'+(index+1)+' · '+label(i)+' · '+cellLabel(homeCell(furniture,home.houseId,p.cell)));
+      if(isHomePhotoItem(i)){
+        const hang=photoButton(line,tr('Treo ảnh','Hang photo'),()=>openPhotoPicker(index,hang));
+        if(Object.hasOwn(p,'photoId')){
+          const node=add(line,'span',photoNote(p.photoId));photoNotes.push({node,id:p.photoId});
+          photoButton(line,tr('Gỡ ảnh','Remove photo'),()=>setHomePhoto(index));
+        }
+      }
       button(line,tr('Cất đồ','Put away'),()=>act({action:'layout',houseId:home.houseId,layout:removeHomePlacement(home.layout,index),revision:home.revision}));
     }
     },{preserveDetails:false});
