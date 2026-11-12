@@ -1,13 +1,14 @@
-import '../net/register.mjs';
+await import('../net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {envSkip, gitHas} from '../helpers/env_gate.mjs';
+const {envSkip, gitHas} = await import('../helpers/env_gate.mjs');
 
 const THREE = await import('three');
 const {makeHumanoid} = await import('../../js/character.js');
 const {shippedActor, shippedActorSpec} = await import('../net/helmet_relb_fixture.mjs');
+const {contentTable, contentText} = await import('../../js/shared/ui_text.js');
 
 async function loadOrStub(path, stub) {
   try { return await import(path); }
@@ -28,6 +29,8 @@ const content = fs.existsSync(contentPath) ? JSON.parse(fs.readFileSync(contentP
   badge:{vi:'THPT Ng\u00f4 Quy\u1ec1n',en:'THPT Ng\u00f4 Quy\u1ec1n'},
   colors:{shirt:'#f7f8fa',lower:'#152d56',patch:'#ffffff',ink:'#152d56'},
 };
+const T = contentTable(content, 'content/nq/uniform.json');
+const badgeText = contentText(T, 'badge', 'vi');
 const storage = () => { const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}; };
 function canvasLog() {
   const ops=[], target={};
@@ -94,14 +97,14 @@ test('NQ19: procedural and N1-named material arrays restore identities and dispo
     material.onBeforeCompile(s,{});s.uniforms.nqUniformBadge.value.addEventListener('dispose',()=>textureDisposed++);
     unchanged(rig.mesh,before);
     u.remove();u.remove();u.dispose();assert.equal(rig.mesh.material,before.material);assert.equal(textureDisposed,1);unchanged(rig.mesh,before);
-    assert.deepEqual(u.stats(),{materials:0,textures:0});
+    assert.deepEqual(u.stats(),{materials:0,textures:0,clubSource:'none'});
   }
   assert.deepEqual(spy.counts(),{created:3,disposed:3});spy.once();
 });
 
 test('NQ19: 100 wear/remove cycles keep resources balanced',t=>{
   const spy=observeMaterials(t),rig=makeHumanoid(),u=createNqUniform(options(rig));
-  for(let i=0;i<100;i++){u.wear();assert.equal(u.isWorn(),true);u.remove();assert.deepEqual(u.stats(),{materials:0,textures:0});}
+  for(let i=0;i<100;i++){u.wear();assert.equal(u.isWorn(),true);u.remove();assert.deepEqual(u.stats(),{materials:0,textures:0,clubSource:'none'});}
   u.dispose();u.dispose();assert.deepEqual(spy.counts(),{created:100,disposed:100});spy.once();
 });
 
@@ -138,7 +141,7 @@ test('NQ19: club A is suspended and latest club B is restored without stacking',
   const u=createNqUniform(options(rig));await rig.setClubUniform(A);u.wear();
   assert.deepEqual(calls,[A,null]);assert.doesNotMatch(rig.mesh.material.customProgramCacheKey(),/club/);
   await rig.setClubUniform(B);assert.equal(u.isWorn(),true);assert.equal(calls.at(-1),null);
-  u.remove();await Promise.resolve();assert.deepEqual(calls,[A,null,null,B]);assert.equal(rig.setClubUniform,original);assert.equal(rig.mesh.material,clubB);u.dispose();
+  u.remove();await Promise.resolve();assert.deepEqual(calls,[A,null,null,B]);assert.equal(rig.mesh.material,clubB);u.dispose();assert.equal(rig.setClubUniform,original);
 });
 
 test('NQ19: eligibility, preference persistence, storage failures and 4Hz sampling',()=>{
@@ -172,14 +175,15 @@ test('NQ19: bone classes exclude extremities, tolerate namespaced names and reco
 
 test('NQ19: badge ops digest is deterministic, NFC text retains stacked marks and long text fits',()=>{
   const a=canvasLog(),b=canvasLog(),c=canvasLog(),digest=ops=>createHash('sha256').update(JSON.stringify(ops)).digest('hex');
-  drawUniformBadge(a.ctx,content.badge.vi);drawUniformBadge(b.ctx,content.badge.vi);drawUniformBadge(c.ctx,content.badge.vi+' 2');
+  const fixture = contentTable({badge:{vi:content.badge.vi+' 2'},nfd:{vi:content.badge.vi.normalize('NFD')},long:{vi:'A'.repeat(100)}}, 'content/nq/nq19_ops_fixture.json');
+  drawUniformBadge(a.ctx,badgeText);drawUniformBadge(b.ctx,badgeText);drawUniformBadge(c.ctx,contentText(fixture,'badge','vi'));
   assert.equal(digest(a.ops),digest(b.ops));assert.notEqual(digest(a.ops),digest(c.ops));
   const text=a.ops.find(op=>op[0]==='fillText')[1];assert.equal(text,content.badge.vi.normalize('NFC'));assert.ok(text.includes('\u00f4'));assert.ok(text.includes('\u1ec1'));
-  const nfd=canvasLog();drawUniformBadge(nfd.ctx,content.badge.vi.normalize('NFD'));assert.equal(nfd.ops.find(op=>op[0]==='fillText')[1],text);
-  const long=canvasLog();drawUniformBadge(long.ctx,'A'.repeat(100),{w:256,h:96});
+  const nfd=canvasLog();drawUniformBadge(nfd.ctx,contentText(fixture,'nfd','vi'));assert.equal(nfd.ops.find(op=>op[0]==='fillText')[1],text);
+  const long=canvasLog();drawUniformBadge(long.ctx,contentText(fixture,'long','vi'),{w:256,h:96});
   const px=ctx=>Number(ctx.font.match(/([\d.]+)px/)[1]);
   assert.ok(px(long.ctx)<px(a.ctx));assert.ok(96>=1.6*px(a.ctx));
-  const output=canvasLog(),canvas=uniformBadgeCanvas(content.badge.vi,{makeCanvas:()=>output.canvas});assert.equal(canvas,output.canvas);assert.equal(canvas.width,256);assert.equal(canvas.height,96);
+  const output=canvasLog(),canvas=uniformBadgeCanvas(badgeText,{makeCanvas:()=>output.canvas});assert.equal(canvas,output.canvas);assert.equal(canvas.width,256);assert.equal(canvas.height,96);
   assert.ok(output.ops.some(op=>op[0]==='attr'&&op[1]==='aria-label'&&op[2]===content.badge.en));
 });
 
@@ -199,5 +203,5 @@ test('NQ19: real shipped N1 keeps every geometry/skin/UV identity and balances r
   const spy=observeMaterials(t),u=createNqUniform(options({group:actor}));u.tick(.3);assert.equal(u.isWorn(),true);assert.ok(meshes.length>0);
   for(const [mesh,s]of meshes){assert.notEqual(mesh.material,s.material);unchanged(mesh,s);}
   u.dispose();for(const [mesh,s]of meshes){assert.equal(mesh.material,s.material);unchanged(mesh,s);}
-  assert.deepEqual(u.stats(),{materials:0,textures:0});assert.equal(spy.counts().created,spy.counts().disposed);spy.once();
+  assert.deepEqual(u.stats(),{materials:0,textures:0,clubSource:'none'});assert.equal(spy.counts().created,spy.counts().disposed);spy.once();
 });

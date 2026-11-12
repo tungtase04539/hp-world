@@ -1,6 +1,9 @@
 import * as THREE from 'three';
-import content from '../../../content/nq/uniform.json' with {type: 'json'};
+import UNIFORM from '../../../content/nq/uniform.json' with {type: 'json'};
+import {contentTable, contentText} from '../../shared/ui_text.js';
 import {uniformBadgeCanvas} from '../tex/uniform_badge.js';
+
+const T = contentTable(UNIFORM, 'content/nq/uniform.json');
 
 function boneClass(bone) {
   const name = bone.name.split(/[:|/]/).pop();
@@ -23,7 +26,7 @@ function restore(row) {
 }
 
 // Geometry, attributes, UVs and skeletons remain caller-owned and untouched.
-export function applyNqUniform(root, {texture, colors = content.colors}) {
+export function applyNqUniform(root, {texture, colors = T.colors}) {
   const rows = [], skipped = [];
   let disposed = false;
   root.traverse(mesh => {
@@ -117,10 +120,10 @@ if (nqUniformCloth.x > 0.5 && nqUniformFront > 0.25 && nqUniformBind.z > nqUnifo
   return undo;
 }
 
-export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, makeCanvas}) {
+export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, makeCanvas, getClubBadge, initialClubBadge}) {
   const key = 'hp3d.nq.uniform.v1', entries = new Map();
   let on = true, dead = false, texture = null, elapsed = 0;
-  let club = null, rememberedBadge = null;
+  let club = null, observedClub = false, rememberedBadge, clubSource = 'none';
   if (storage === undefined) { try { storage = globalThis.localStorage; } catch {} }
   try { const saved = JSON.parse(storage?.getItem(key) ?? 'null'); if (typeof saved?.on === 'boolean') on = saved.on; } catch {}
   function eligible() {
@@ -140,42 +143,51 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
     for (const mesh of meshes) {
       if (entries.has(mesh)) continue;
       // Each row owns one mesh, even when a caller nests skinned meshes.
-      const undo = applyNqUniform({traverse: visit => visit(mesh)}, {texture, colors: content.colors});
+      const undo = applyNqUniform({traverse: visit => visit(mesh)}, {texture, colors: T.colors});
       entries.set(mesh, {geometry: mesh.geometry, skeleton: mesh.skeleton, material: mesh.material, undo});
     }
   }
-  function suspendClub() {
+  function observeClub() {
     if (typeof rig.setClubUniform !== 'function') return;
     const original = rig.setClubUniform, descriptor = Object.getOwnPropertyDescriptor(rig, 'setClubUniform');
-    const wrapper = badge => {
-      rememberedBadge = badge;
+    const wrapper = function(...args) {
+      observedClub = true; rememberedBadge = args[0]; clubSource = 'observed';
+      if (!club.suspended) return original.apply(this, args);
       const pending = original.call(rig, null);
       if (texture) sync();
       return Promise.resolve(pending).then(() => { if (!dead && texture && club?.wrapper === wrapper) sync(); });
     };
-    club = {original, descriptor, wrapper};
-    rig.setClubUniform = wrapper;
+    club = {original, descriptor, wrapper, suspended: false};
+    Object.defineProperty(rig, 'setClubUniform', descriptor && 'value' in descriptor ? {...descriptor, value: wrapper} :
+      {value: wrapper, writable: true, configurable: true, enumerable: descriptor?.enumerable ?? true});
+  }
+  observeClub();
+  function suspendClub() {
+    if (!club || rig.setClubUniform !== club.wrapper) return;
+    club.suspended = true;
     // The shipped setter undoes the old look synchronously, before returning.
-    Promise.resolve(original.call(rig, null)).then(() => { if (!dead && texture && club?.wrapper === wrapper) sync(); }).catch(() => {});
+    Promise.resolve(club.original.call(rig, null)).then(() => { if (!dead && texture && club?.suspended) sync(); }).catch(() => {});
+  }
+  function restoredClubBadge() {
+    if (observedClub) { clubSource = 'observed'; return rememberedBadge; }
+    if (typeof getClubBadge === 'function') { clubSource = 'getter'; return getClubBadge(); }
+    if (initialClubBadge !== undefined) { clubSource = 'initial'; return initialClubBadge; }
+    clubSource = 'none'; return null;
   }
   function remove() {
     for (const entry of entries.values()) entry.undo();
     entries.clear();
     texture?.dispose(); texture = null;
-    if (club) {
-      const previous = club; club = null;
-      if (rig.setClubUniform === previous.wrapper) {
-        if (previous.descriptor) Object.defineProperty(rig, 'setClubUniform', previous.descriptor);
-        else delete rig.setClubUniform;
-        Promise.resolve(previous.original.call(rig, rememberedBadge)).catch(() => {});
-      }
+    if (club?.suspended) {
+      club.suspended = false;
+      if (rig.setClubUniform === club.wrapper) Promise.resolve(club.original.call(rig, restoredClubBadge())).catch(() => {});
     }
   }
   function dress() {
     if (!texture) {
-      suspendClub();
       try {
-        texture = new THREE.CanvasTexture(uniformBadgeCanvas(content.badge.vi, {makeCanvas}));
+        suspendClub();
+        texture = new THREE.CanvasTexture(uniformBadgeCanvas(contentText(T, 'badge', 'vi'), {makeCanvas}));
         texture.colorSpace = THREE.SRGBColorSpace;
         sync();
       } catch (error) { remove(); throw error; }
@@ -202,8 +214,18 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
     stats() {
       const rows = [...entries.values()].map(entry => entry.undo.stats());
       const skipped = rows.flatMap(row => row.skipped);
-      return {materials: rows.reduce((sum, row) => sum + row.materials, 0), textures: texture ? 1 : 0, ...(skipped.length ? {skipped} : {})};
+      return {materials: rows.reduce((sum, row) => sum + row.materials, 0), textures: texture ? 1 : 0, clubSource, ...(skipped.length ? {skipped} : {})};
     },
-    dispose() { if (dead) return; dead = true; remove(); },
+    dispose() {
+      if (dead) return;
+      dead = true;
+      try { remove(); }
+      finally {
+        if (club && rig.setClubUniform === club.wrapper) {
+          if (club.descriptor) Object.defineProperty(rig, 'setClubUniform', club.descriptor);
+          else delete rig.setClubUniform;
+        }
+      }
+    },
   };
 }
