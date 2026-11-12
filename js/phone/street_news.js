@@ -25,6 +25,8 @@ export function streetNewsRows(presentations,options={}){
   }catch{return [];}
 }
 
+const EVENT_GLYPH=Object.freeze({'evt-ca-ve-ben':'fishing-boat','evt-chim-meo':'spark','evt-cho-phien':'market','evt-dam-cuoi':'gift','evt-dem-nhac':'speaker','evt-ket-xe':'warning','evt-khach-lac':'compass','evt-le-den-dinh':'temple','evt-mat-dien':'flash-off','evt-mua-rao':'rain','evt-tau-vao-cang':'port','evt-xe-chet-may':'repair'});
+const eventIcon=name=>{for(const n of [name,EVENT_GLYPH[name],'bell']){try{return icon(n,{size:18});}catch{}}};
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
 
 export function renderStreetNews(host,rows,{lang,onDirections}={}){
@@ -33,11 +35,11 @@ export function renderStreetNews(host,rows,{lang,onDirections}={}){
   const section=el('section','phoneStreetNews phoneGlass'),heading=tr('Tin phố','Street news');
   section.setAttribute('aria-label',heading);
   Object.assign(section.style,{display:'flex',flexDirection:'column',gap:'var(--space-2)',padding:'var(--space-3)',borderRadius:'var(--radius-card)'});
-  const title=el('h2','',heading);Object.assign(title.style,{margin:'0',fontSize:'var(--body-s-size)'});section.append(title);
+  const title=el('h2','',heading);Object.assign(title.style,{margin:'0',fontSize:'var(--body-m-size,16px)',fontWeight:'700'});section.append(title);
   for(const row of rows){
     const item=el('article','phoneStreetNewsRow phoneNotice');item.dataset.here=String(row.here);item.style.flexWrap='wrap';
     const well=el('span','phoneWell phoneTint-teal');
-    try{well.append(icon(row.icon,{size:18}));}catch{well.append(icon('bell',{size:18}));}
+    well.append(eventIcon(row.icon));
     const text=el('div','phoneNoticeText');text.style.flex='1 1 160px';
     const lead=el('strong','',row.lead);lead.style.whiteSpace='normal';
     const benefit=el('p','',row.benefit);benefit.style.margin='4px 0';
@@ -46,7 +48,7 @@ export function renderStreetNews(host,rows,{lang,onDirections}={}){
     text.append(lead,benefit,meta);item.append(well,text);
     if(row.position){
       const button=el('button','phoneDirections');button.type='button';
-      Object.assign(button.style,{height:'44px',minWidth:'44px'});
+      Object.assign(button.style,{height:'44px',minWidth:'44px',marginLeft:'50px'});
       button.setAttribute('aria-label',tr('Chỉ đường','Directions')+' · '+row.lead);
       button.append(icon('navigate',{size:18}),el('span','',tr('Chỉ đường','Directions')));
       button.onclick=()=>onDirections?.(row.position);item.append(button);
