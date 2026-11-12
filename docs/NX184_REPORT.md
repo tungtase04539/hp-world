@@ -1,89 +1,97 @@
-# NX184 — QUALITY-8
+# NX184 / NX184F — final CPU-load validation
 
-The weather fix and corrected acceptance barrier are implemented. The mandatory final life2 20/20 load matrix remains incomplete after enforcing a combined ten-minute CPU-load cap. This is a deliverable validation gap, not a base/env exception. The report therefore records NO-GO.
+The reviewed final `life2_http` test is unchanged and now passes **20/20 serial runs under CPU load**. All 30 `os.availableParallelism()` busy-loop siblings remain alive at every run boundary and are killed/reaped in `finally`. No forced clock, synthetic interleaving or aggregate load cap is used for this matrix. There are zero failures, signals or per-run timeouts.
 
-Source SHA and pinned diff base: fcda5958a0339f545bb479ca005f992996956adc. Branch: mac/NX184. Native arm64, Node v24.22.2, 30 available CPUs. Start: 2026-11-12 00:35:08 UTC; feature deadline 02:30:08 UTC; hard deadline 03:05:08 UTC. No attachments, installs, child agents, GPU runs, push or deployment.
+Pinned base for every current comparison: `ace135c18058849d8be011c340899993afe5e05f`. Current branch: `mac/NX184F`. Native arm64; Node v24.22.2; 30 available CPUs. Evidence directory: `/Users/macstudio/hp-world-work/jobs-out/NX184F` (`$OUT`). Prior evidence under `/Users/macstudio/hp-world-work/jobs-out/NX184` is read-only historical input.
 
-## Diagnosis
+## Reviewed source and scope
 
-Class H1: fixture weather predicate mismatch. The base fixture at server/test/life2_http.test.js:15-18 accepted wind >= .25 and precipitation <= .15 without checking the weather state. The real command at server/src/game/life2.js:77 calls kiteSkyOk, whose state check at js/shared/kite.js:27-29 rejects showers and thunderstorm even during a dry transition. The route schedule selection is at server/src/api/life2.js:9-17.
+The required first command, `git merge --no-edit fix/NX184`, failed because that ref is absent on this host. The matching host branch `mac/NX184` is commit `e44bfe07e260b0547a151f1eb02654c2f1859b74`; its single commit changes exactly the reviewed test/report. `git merge --no-edit mac/NX184` succeeded as `39363d0b873e02d075f18aac6961767b07fcd7d8`. The merge introduces only `server/test/life2_http.test.js` and this report relative to the pinned base. The stale local base ref is never used.
 
-No fix was made until the diagnostic load run and clock sweep completed. The evidence-only copy life2_evidence.test.mjs retains the base flow and adds status/body failure messages; imports resolve to the original worktree. preload.mjs pins only Date.now through --import when requested, records only life2 HTTP responses, and optionally observes route position/weather without changing results. No authentication responses or headers are logged. Raw stdout and stderr are retained in every repeat row.
+The final test blob is `df4c91560de9c824f52ae93357c7e833b645b7d7`, SHA-256 `0208da3f67c3455e8457ab0f8f5397816c36eb8be009ea61ab005ccfcb5ee2fb`. It matches the reviewed branch byte for byte before/after every load run. NX184F makes no further test or server change. `server/src/game/life2.js`, both API files, `world_v2_http`, shared modules and helpers remain byte-identical to the pinned base.
 
-The unchanged diagnostic copy passed 20/20 under 30 busy-loop sibling processes: stress_base.jsonl. This real-time pass count alone does not exclude the reported flake. The analytical candidate grid covers two real days from 2026-11-12T00:00:00Z at ten game-minute intervals, 3469 points: clock_candidates.json. A frozen regular HTTP grid then covers 2026-11-12T01:13:04.722Z through 2026-11-14T01:13:04.722Z every two real hours, 25 starts. Each start is injected by the same --import preload into a fresh unchanged diagnostic copy. clock_sweep.json and clock-1.jsonl through clock-25.jsonl retain all starts, responses and traces.
+`CLAUDE.md` and the relevant testing material in `KNOWLEDGE.md` were read. `phaseD/jobs/NX184.md` is absent from this checkout and from the local Git history for that path; no attachments were supplied. The reviewed NX184 report and this follow-up's explicit rules supply the available original context. A1/A3/A4/A5 were accepted by review; current checks below supplement that evidence. Knowledge notes stay in this permitted report because `KNOWLEDGE.md` is outside WRITE_SET.
 
-Two HTTP starts returned 409 for the first kite request: 2026-11-12T01:13:04.722Z and 2026-11-13T03:13:04.722Z; both returned body.error=kite_weather_required. The other 23 HTTP runs passed. At the first rejected start, the old fixture advances to 1794447844722; the real legacy schedule reports state=showers, wind=0.2521668490110671, precipitation=0.12940329651047489, skyOk=false. The route observes state=active, pending=false, lastAcceptT=1794447844722, x=60, z=80, mode=0 at the same time. These observations identify weather rejection, with no position/session rejection in that failure. v2bus is absent in these baseline runs, so the reproduced mismatch is the predicate, rather than a pho/legacy schedule difference. H2 and H3 were not observed or claimed.
+## Why the logged state 401 is expected
 
-## Change
+- `server/test/life2_http.test.js:16` explicitly sends **GET `/v1/life2` with no Authorization header**, before creating either guest, and asserts status 401.
+- `$OUT/preload.mjs:13` restricts the observer to HTTP `/v1/life2`. At line 15 it labels any request without a JSON body `action: 'state'`; line 16 prints `{action,status,body}`. The historical NX184 observer has the identical lines. This label describes the HTTP state read.
+- `server/src/api/life2.js:30` routes that GET through `account(req)`; lines 20–22 reject missing/invalid bearer claims with `401 unauthorized`. This is the expected route behavior.
+- Actual binary WebSocket STATE is sent by `server/test/core_util.mjs:92`, separately from fetch, and is not logged by this HTTP observer. Authentication readiness cannot be inferred from the misleading HTTP action label.
 
-Only server/test/life2_http.test.js and this report change. The test imports kiteSkyOk and the shared v2 clock, selects pho or the configured legacy schedule exactly as the route does, and finds a valid fixture instant using the canonical predicate. The obsolete wind threshold and worldclock.dayT assignment are removed.
+The historical rows 4/6/9 fail at `accepted()` in the earlier test, line 31: `fixture STATE must be accepted`, actual 0 versus expected 1. Their only HTTP entry is the initial expected 401 because they stop before the first buy. The old regex failed to extract that assertion; raw stdout/stderr contains it. Run 13 was SIGKILLed by the old aggregate watchdog. `401_diagnosis.json` retains all four failure classifications and confirms that the old `final_load.jsonl` and `development_load.jsonl` are byte-identical. Neither is counted as final-code validation.
 
-The fixture uses the existing server platformTeleport service to place each player, consumes its real CORRECT packet, sends STATE with that correction epoch, and awaits a matching snapshot with the server validator accepted counter increased exactly once. It also requires pending=false, active state, walking mode, matching position and a fresh accepted timestamp. Every command follows completed server acceptance. No session coordinates, accepted timestamps or validator state are assigned by the test. The teleport service applies its existing target offset; the test follows the returned coordinates and all locations remain within the original activity radii.
+The reviewed test already fixes the actual fixture ordering issue. `server/src/game/sim.js:77` encodes `lastSeq=0` before the first STATE; sequence/epoch alone can therefore match a pre-STATE snapshot. The current test's wait at line 29 also requires the real validator accepted count to advance exactly once. Lines 33–35 retain the verdict, active/WALK, pending=false, fresh timestamp and pose assertions before any command. Validator acceptance is counted at `server/src/game/validate.js:86`; the gateway applies accepted state and records its timestamp at `server/src/game/gateway.js:716` and `:735`. No session coordinate/timestamp/validator writes, sleeps, retries, widened status sets or removed assertions are introduced.
 
-The first implementation checked acceptance only after a sequence/epoch snapshot wait. Load exposed an owned fixture bug: server/src/game/sim.js:77 serializes lastSeq=0 before the first STATE, so a real pre-STATE snapshot could complete that wait before acceptance. Three development runs failed the accepted-counter assertion, rather than an HTTP assertion. The corrected predicate includes the accepted-counter condition in the wait itself; the assertion is retained. The first load attempt is preserved in final_load.jsonl and development_load.jsonl, with its source in life2_pre_barrier_fix.test.txt and blob in development_test_blob.txt. It completed 12 runs, nine passing and three failing that new assertion; the aggregate watchdog killed run 13. It is not a successful final-code load validation.
+## Fresh validation
 
-A separate deterministic interleaving holds the first client STATE until the real server has delivered a snapshot with its correction epoch and pre-STATE lastSeq=0. It uses actual WebSocket frames, with no fabricated packet, sleep or retried request. The earlier barrier fails 20/20 at the accepted-counter assertion, and the corrected barrier passes 20/20: barrier_regression.jsonl, barrier_regression_summary.json, interleave.mjs and barrier_regression.mjs. This verifies the correction, while keeping the missing final load matrix explicit.
+| Check | Result | Evidence |
+|---|---|---|
+| Unchanged final life2, real-time CPU load | **20/20 PASS**, 0 failures/timeouts/signals | `final_load.jsonl`, `final_load_summary.json`, `final_load.exit` = 0 |
+| Unchanged world_v2, CPU load | **20/20 PASS**, 0 failures/timeouts/signals | `world_v2_load.jsonl`, `world_v2_load_summary.json`, `world_v2_load.exit` = 0 |
+| New regression on exact pinned-base test | Expected FAIL, exit 1; first kite 409/`kite_weather_required` | `regression_base.json`, `.log`, `.exit` |
+| Same regression on earlier acceptance barrier | Expected FAIL, exit 1; `fixture STATE must be accepted` | `regression_pre-barrier.json`, `.log`, `.exit` |
+| Same regression on unchanged final test | PASS, exit 0; real pre-STATE snapshot interleaving | `regression_final.json`, `.log`, `.exit` |
+| Plain life2 + world_v2 | PASS: 3 tests, 0 fail/skip; exit 0 | `plain.log`, `plain.exit` |
+| End-of-work selected tests | 512 PASS / 3 base/env FAIL / 1 inherited SKIP; exit 1; 32/1415, `full=false` | `selection.json`, `selector.log`, `TEST_SELECT.txt`, `base_env_summary.json` |
 
-All original HTTP/result assertions remain in order. The existing 409 for B is additionally checked as gear_required. Status sets are unchanged. There are no fixed sleeps, status retries, skips or removed assertions. Both clients close before app.stop, including failure cleanup.
+Life2 test-process durations sum to **81,521 ms**; sibling startup through final reaping totals **81,692 ms**. Every row has exit, signal, per-run timeout, failing assertion/location (null on pass), every life2 HTTP status/body, raw stdout/stderr, source SHA-256 and live sibling counts. All 20 runs contain exactly the expected initial 401 and proceed to the successful authenticated command/read assertions. `$OUT/life2_http_test_js.load_cleanup.json` records `aggregateCap: null`, `perRunTimeoutMs: 90000`, sibling PIDs and `cleaned: true`. This is below the 100-minute bound. The world matrix sums to 155,446 ms, or 155,561 ms including sibling startup/reaping; its cleanup ledger also records all 30 siblings reaped with no aggregate cap. Both matrices preserve all 20 rows.
 
-world_v2_http.test.js and both API files remain untouched. The current world_v2 test is already fixed by NXUe (log:10440); 20-run load evidence is in world_v2_load.jsonl. The corresponding merge in this worktree is 03e62fd1, and docs/NX108_REPORT.md explains the scheduler drain and PONG barriers. No server race was demonstrated, so no API or game fix is authorized or needed.
+The rebuilt harness preserves the previous `repeat.mjs` flow but removes its ten-minute ledger/watchdog entirely, adds source/live-sibling checks, uses TAP and fixes assertion extraction. It runs one fresh Node process at a time and imposes only a 90-second timeout on each test process. No total timeout can truncate row 20. The unmodified original harness and historical artifacts remain untouched.
 
-## Validation
+The new evidence-only `regression.test.mjs` executes the actual HTTP test at clock `1794445984722`, retaining all HTTP/result assertions. `source_variant.mjs` substitutes only the exact pinned-base test text (Git blob `1e888993f9c2e34c9e8fbe40dc9b8e46d3a6e272`) or the preserved earlier barrier text at the test's original module URL; imports resolve to the unchanged current production source. The `base` variant fails for the weather defect; `pre-barrier` and `final` additionally hold only the first actual client STATE until a genuine pre-STATE snapshot is delivered. They fail/pass respectively for the acceptance barrier. There are no fabricated packets, sleeps or retried requests. Full argv, status/body and stacks are retained per variant. The initial wrapper attempt inherited `NODE_TEST_CONTEXT` and executed no child tests; its files are retained with the `development_regression_` prefix and excluded. The corrected wrapper removes that variable and asserts that real HTTP responses exist.
 
-All commands use the supplied dl wrapper: dl(){ s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }. OUT=/Users/macstudio/hp-world-work/jobs-out/NX184; BASE=fcda5958a0339f545bb479ca005f992996956adc; set -o pipefail. Repeat commands use server as cwd and run one fresh node --test --test-concurrency=1 process per row. Each child has an additional 90-second hard timeout.
+The original accepted A1 evidence is historical: `stress_base.jsonl` 20/20, the 25-start HTTP clock sweep (two kite-weather rejections), exact weather red 20/20, final clock green 20/20, earlier barrier red/final green 20/20, and the original world load 20/20, all under the NX184 output directory. These runs used its historical base; they are not relabelled as fresh runs against the current pinned base. The fresh regression above rechecks the exact current pinned test.
 
-| Matrix | Pass | Fail | Evidence |
-|---|---:|---:|---|
-| Unchanged diagnostic copy, CPU load | 20/20 | 0/20 | stress_base.jsonl |
-| Exact base copy, forced clock | 0/20 | 20/20 | base_red.jsonl |
-| Fixed life2, same forced clock | 20/20 | 0/20 | final_green.jsonl |
-| Life2 development barrier, CPU load; incomplete | 9/13 | 4/13 | final_load.jsonl |
-| Unchanged world_v2, CPU load | 20/20 | 0/20 | world_v2_load.jsonl |
+Commands (load commands use the worktree's `server` cwd):
 
-The forced condition is clock:1794445984722. The exact base copy was created before code edits with git show "$BASE":server/test/life2_http.test.js > server/test/nx184_base_copy.test.js. Its blob matches 1e888993f9c2e34c9e8fbe40dc9b8e46d3a6e272. base_red.jsonl records 20/20 assertion failures at base line 26, with the first kite response 409/kite_weather_required in every run and no setup failures, timeouts or signals. The same preload/clock condition is used for fixed-test green runs. The temporary base copy is removed before selection and commit; its bytes remain in the output directory.
-
-Commands and process exits:
-
-- dl 1500 node "$OUT/repeat.mjs" --runs 20 --file "$OUT/life2_evidence.test.mjs" --load --trace > "$OUT/stress_base.jsonl" — exit 0.
-- dl 1500 node "$OUT/clock_sweep.mjs" > "$OUT/clock_sweep.log" — exit 0; individual HTTP-grid assertion failures remain evidence, not a harness failure.
-- dl 1500 node "$OUT/repeat.mjs" --runs 20 --file test/nx184_base_copy.test.js --force clock:1794445984722 --trace > "$OUT/base_red.jsonl" — expected exit 1.
-- dl 1500 node "$OUT/repeat.mjs" --runs 20 --file test/life2_http.test.js --force clock:1794445984722 > "$OUT/final_green.jsonl" — exit 0 on the corrected final test.
-- dl 1500 node "$OUT/repeat.mjs" --runs 20 --file test/life2_http.test.js --load > "$OUT/final_load.jsonl" — exit 1; incomplete development attempt, not repeated after the correction because the combined load cap was reached.
-- dl 1500 node "$OUT/repeat.mjs" --runs 20 --file test/world_v2_http.test.js --load > "$OUT/world_v2_load.jsonl" — exit 0.
-- dl 1500 node "$OUT/barrier_regression.mjs" > "$OUT/barrier_regression.log" — exit 0; 20 targeted red and 20 green runs for the additional barrier correction, without busy-loop load.
-- dl 300 node --test --test-concurrency=1 test/life2_http.test.js test/world_v2_http.test.js — exit 0; plain.log and plain.exit.
-- dl 180 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --json --no-cache > "$OUT/selection.json" — selection preflight must have full=false.
-- dl 2400 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run --no-cache — exit 1; selector.log and selector.exit. Never the full suite.
+```sh
+node "$OUT/repeat.mjs" --runs 20 --file test/life2_http.test.js --load
+node "$OUT/repeat.mjs" --runs 20 --file test/world_v2_http.test.js --load
+# Both commands have 90000 ms per-run deadlines inside the harness; no aggregate cap.
+NX184F_REGRESSION_VARIANT=base node --test --test-reporter=tap "$OUT/regression.test.mjs"
+NX184F_REGRESSION_VARIANT=pre-barrier node --test --test-reporter=tap "$OUT/regression.test.mjs"
+NX184F_REGRESSION_VARIANT=final node --test --test-reporter=tap "$OUT/regression.test.mjs"
+# Regression wrapper: 120 s per variant; child: 90 s.
+node --test --test-concurrency=1 test/life2_http.test.js test/world_v2_http.test.js
+# Plain run: 300 s external timeout.
+# From the worktree root, each selector invocation is bounded externally:
+node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base ace135c18058849d8be011c340899993afe5e05f --json --no-cache
+node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base ace135c18058849d8be011c340899993afe5e05f --run --no-cache
+```
 
 Literal selector footer:
 
-TEST_SELECT pass=425 fail=3 files=31 ms=1156272 skip=1
+```text
+TEST_SELECT pass=512 fail=3 files=32 ms=838395 skip=1
+```
 
-Preflight and execution both select 31/1413 files with full=false. The selected life2 test and all other server cases pass. The three selected failures are base/env, verified below; none is used as the NO-GO reason. The one inherited skip is R0_OV not set.
+Preflight JSON records `full: false`; execution records `selected=32/1415 full=no`. Exactly one `--run` invocation completed, with no full suite. The selected life2 test passes. The inherited skip is `R0_OV` not set.
 
-matrix_summary.json contains exact per-group counts, durations, sibling counts, forced conditions, timeouts and signals. load_budget.json records charged aggregate CPU-load wall time 600034 ms against a 600000 ms watchdog, including sibling startup and final reaping. The watchdog stopped the third load group at its remaining allowance; the final stop/reap accounting is 34 ms beyond the watchdog value. All 30 siblings were killed and reaped, and load_processes_after.txt is empty. No further busy-loop load was started. No GPU/browser/renderer/world changes are present; those checks are not applicable.
+All three selected failures reproduce on the exact pinned base, with a clean working tree and HEAD equal to the pinned SHA. They are **base/env**, and none is attributed to this deliverable:
 
-## Scope and review
-
-git diff --stat "$BASE", git status --porcelain, git diff --check, the per-file brand scan through scanBrandText/brandHits, and all eight source REQUIRES checks are retained in scope.txt and audit.json. Audit state: 8/8 source contracts; 0 brand hits. The external REQUIRES_LOG is the trusted admission gate supplied by dispatch, not a file in this worktree; no marker was synthesized. The real CIFIX28 merge c1d08989 is present in the pinned ancestry.
-
-Selected failures are classified as base/env only after exact bounded comparisons. The extracted base I1e cleanup test has the same blob as the pinned source, with unchanged imported production modules, and fails with the same ENOENT scandir /proc at tools/qa/i1_boot_smoke.mjs:285. Evidence: base_env_i1e.log, base_env_i1e.exit, base-env/i1e_test_blob.txt and base-env/read_only_dependency_diff.txt. The Linux-only census also prevented fixture cleanup; cleanup_i1e.json records termination of only the two parents identified by this job-specific temporary pid-file path and their two children, after the failures were already recorded. No assertion was changed or suppressed. This environment failure is not the reason for NO-GO.
-
-| Selected failure | Base comparison | Classification |
+| Selected failure | Fresh pinned-base evidence | Classification |
 |---|---|---|
-| tests/v2/i1e_activation.test.mjs:153, detached-grandchild cleanup | Same extracted base test blob 6604fe97; exit 1, ENOENT scandir /proc at the same production line | base/env |
-| tests/pages/build_pages.test.mjs:175, HEAD build plan | Clean pinned-base working tree; same source-context refusals; exit 1 | base/env |
-| tests/pages/build_pages.test.mjs:449, guarded deployment CLI fixture | Clean pinned-base working tree; same refused build and expected 2 versus actual 1; exit 1 | base/env |
+| `tests/v2/i1e_activation.test.mjs:153`, detached-grandchild cleanup | Same `ENOENT: no such file or directory, scandir '/proc'`; exit 1, no timeout; test blob `6604fe97dc8ded023ea55cc904a7d896cd3eebe2` on both sides | base/env |
+| `tests/pages/build_pages.test.mjs:175`, HEAD build plan | Same source-context refusals; exit 1, no timeout | base/env |
+| `tests/pages/build_pages.test.mjs:449`, guarded CLI fixture | Same refused build and expected status 2 versus actual 1 at line 472; exit 1, no timeout | base/env |
 
-The bounded exact-base commands are dl 120 node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-name-pattern='^I1e smoke timeout cleans a real detached grandchild before returning$' "$OUT/base-env/tests/v2/i1e_activation.test.mjs" and dl 660 node "$OUT/compare_base.mjs". The latter reads the two exact case names from base_cases.json and records its complete child argv in base_comparison.json. Its wrapper exits 0 after retaining both expected failing case results. It temporarily restores only the two owned WRITE_SET files to the pinned base, verifies a completely clean git status, runs the two exact Pages cases, and restores/stages both candidate files byte for byte in finally. The test blob 6627ac10 matches the base. base_env_summary.json records identical normalized source-context diagnostic sets: 1583 entries and SHA-256 8ac8fd87cd1b4707ae4a7a0466d096880e8fa5f762319a0c49c759219d4b7297 for both selected and base outputs. Raw output is retained in base_env_pages.log. The deployment case uses the existing dry-run fixture and a stub tool; no real account, deployment or release is used.
+`base_env_summary.json` verifies every captured source-context occurrence: **3942 occurrences / 1540 unique diagnostics**, including identical duplicate counts. The selected and base count-map SHA-256 is `8d8d9843a250fd495d78c7c0baf4bf6a613d5de6734c86cebf1deadff445ff69`. No diagnostic occurrence is omitted by the extractor. Full raw output is retained in `base_env_pages.log` and `selector.log`.
 
-The remaining owned gap is the missing final-code 20/20 load result required by TASK 4 and A2. Final self-review maps this as FAIL, even though the exact weather red/green matrix, additional forced-interleaving matrix, world load matrix and plain run pass. Reports in docs/NX184_REPORT.md and the output directory are byte-identical. The final commit contains only WRITE_SET paths, uses a Vietnamese message and the required co-author trailer. No push or deployment is performed.
+`compare_base.py` temporarily saves the two owned files, checks out only their different tree state by switching to the exact pinned commit, requires a completely clean base status, and runs only those three named failing cases (I1e deadline 120 s, Pages deadline 600 s). It restores the branch/HEAD and both candidate files byte for byte in `finally`. `base_comparison.json` records argv, clean HEAD/status, matching test blobs, expected failing exits without timeouts, and successful restoration. No production file outside WRITE_SET changes in either tree transition. The Pages CLI case is the existing dry-run/stub fixture; no real account, publication or deployment is used.
 
-## NX184 (2026-11-12)
+The Linux-only I1e census leaves its synthetic detached fixture processes after the recorded error. `selector_i1e_cleanup.json` and the base case's cleanup rows identify only each run's own parent/grandchild through PID ancestry (and a job-specific temporary path on the base). Those processes are killed after the failure is recorded; no failure is suppressed or counted as PASS. Processes belonging to other jobs are untouched.
 
-- A schedule sample can already have state=showers while its blended precipitation remains <= .15. A fixture for the kite route must use kiteSkyOk, including state, rather than a precipitation/wind approximation.
-- Match the route schedule source: pho plus the shared game clock when v2bus exists; configured dayEpoch/dayLength otherwise. Wall-clock sampling of a different policy can hide or expose flakes.
-- A snapshot lastSeq proves STATE processing, not acceptance; sim also emits zero before the first STATE. Include the increased validator accepted counter in the wait predicate alongside the sequence/correction epoch, then assert fresh active position. Use completed production correction/STATE handling instead of assigning live session fields. Close clients before stopping the server.
-- A controlled clock grid and a frozen failing point distinguish a time-dependent fixture bug from a two-client transaction race. Keep raw response bodies, red/green counts and the untouched world test evidence.
+Current exact-base command, from the worktree root:
 
-STATUS: NO-GO: final life2 20/20 load validation incomplete after the combined ten-minute load cap
+```sh
+python3 "$OUT/compare_base.py"
+```
+
+## Remaining gaps and review
+
+The final life2 load gap identified by review is closed. The fresh world repeat and plain run also pass. The selected tests have no introduced failure; all three failures are confirmed base/env on the exact pinned commit. There is no remaining owned validation gap for NX184F. The missing original spec path is an input-availability limitation, recorded above. No server race is demonstrated; no server change is needed. This task makes no GPU, browser, deployment, release or broader product-readiness claim.
+
+The scope/brand audit checks exactly the two WRITE_SET paths, all eight inherited source contracts and preservation of all 13 original HTTP/result assertions in order. The final audit passes: 8/8 contracts, 13/13 assertions retained, zero brand hits and zero read-only-source differences. Results are retained in `audit.json`, `scope.json` and `self_review.md`; `sibling_liveness_after.json` confirms all 60 busy-loop process instances are gone after their load groups. Both required output reports are byte-identical to this file. Completed work is committed on `mac/NX184F` using a Vietnamese message and the required co-author trailer. No push, deployment, credential access or child agents.
+
+STATUS: GO
