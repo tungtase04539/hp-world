@@ -107,6 +107,11 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
     h.renderer.shadowMap.needsUpdate=true;
     return {eye,target,fov:c.fov,aspect:c.aspect};
   }
+  function streetStats(){const street=h.gfx?.street,s=street?.frameStats?.()??street?.stats?.();return s?.frame??s??null;}
+  function settledStreet(){
+    const stats=streetStats(),s=stats?.frame??stats;
+    return !!s?.ready&&!s.planning&&!s.needsInitialPlan&&!s.failure&&!s.contextLost&&!s.pending&&!s.pendingActivation&&!s.pendingFacts&&!s.coalescing;
+  }
   function queues() {
     const city=h.cityx?.stats?.(),horizon=h.horizonCity?.stats?.();
     const signs=h.world.shopSignAtlas?.stats;
@@ -115,7 +120,8 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
       cityx:city?.pending??(!h.cityx&&!h.cityxError&&new URLSearchParams(location.search).get('cityx')==='1'),
       cityxTransitions:(city?.handoff?.transitioning||0)+(city?.retiring||0),
       horizon:horizon?.pending||0, cityxError:h.cityxError||city?.error||null,
-      horizonState:horizon?.state??null, landmarkError:h.world.lmProc?.error??null};
+      horizonState:horizon?.state??null, landmarkError:h.world.lmProc?.error??null,
+      street:!!(h.gfx?.street && !settledStreet())};
   }
   // Warm streaming without repeatedly drawing the whole world. The actual
   // settle gate below still observes at least six complete game renders.
@@ -148,6 +154,7 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
       trees:h.world.trees.getDate(),camera:h._aerialCam?{eye:h._aerialCam.position.toArray(),matrix:h._aerialCam.matrixWorld.toArray(),projection:h._aerialCam.projectionMatrix.toArray(),fov:h._aerialCam.fov}:null,
       tier:h.tier,gpu:h.gpu,profile:h.gfx?.profile??null,paused,hiddenDynamics:[...hidden.keys()].map(o=>o.name||o.type||'player'),clock:clock?.state?.()??null,queues:queues()};
   }
+  let streetShots=0;
   const api={version,
     load(json){if(json?.schema!=='hp-golden-scenes/1'||!Array.isArray(json.scenes))throw Error('Invalid scene data');data=structuredClone(json);return api.list();},
     list(){return data?data.scenes.map(s=>({id:s.id,conditions:structuredClone(s.conditions),cameras:Object.fromEntries(Object.keys(s.cameras).map(k=>{const p=pose(s,k),ground=h.gh(p.eye[0],p.eye[2]);p.eye[1]+=ground;p.target[1]+=ground;return[k,p];}))})):[];},
@@ -164,21 +171,43 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
       applied.prepare=await prepareStreams();applyFrame=frames;
       return state();
     },
-    async settle({timeoutMs=90000, minFrames=6, stableFrames=3, pause=true}={}){
-      await ready();const start=wallNow();let previous='',stable=0,last={calls:0,triangles:0},done=false,finalShadow=false;const samples=[];
+    async settle({timeoutMs=90000, streetTimeoutMs, minFrames=6, stableFrames=3, pause=true}={}){
+      const firstStreetShot=streetShots++===0;streetTimeoutMs??=firstStreetShot?900000:600000;
+      if(!Number.isSafeInteger(streetTimeoutMs)||streetTimeoutMs<=0)throw Error('Positive integer streetTimeoutMs required');
+      await ready();const start=wallNow();let previous='',stable=0,last={calls:0,triangles:0},done=false,finalShadow=false,streetStarted=false;
+      const samples=[],street=h.gfx?.street,streetReady={status:street?'WAITING':'N/A',ms:0,fromNavMs:clock?.nativeNow?.()??performance.now(),stats:streetStats(),source:null};
       return new Promise(resolve=>{
-        const finish=settled=>{if(done)return;done=true;off();clearTimeout(timer);if(pause){paused=true;clock?.hold?.();}
-          resolve({frames:frames-applyFrame,ms:wallNow()-start,settled,...last,samples,queues:queues(),signFade:signFade(),phases:['stream','signFade','renderStable']});};
+        const otherClear=q=>!q.landmarks&&!q.assets&&!q.shopSigns&&!q.cityx&&!q.cityxTransitions&&!q.horizon&&signFade().ready;
+        const finish=settled=>{if(done)return;done=true;off();clearTimeout(timer);clearTimeout(streetTimer);clearTimeout(afterStreetTimer);
+          if(!settled&&streetReady.status==='WAITING'){Object.assign(streetReady,{status:'FAILED',error:'Other golden queues settlement timeout',ms:wallNow()-start,fromNavMs:clock?.nativeNow?.()??performance.now(),stats:streetStats()});streetReady.source=streetReady.stats?.planSource??null;}
+          if(pause){paused=true;clock?.hold?.();}
+          resolve({frames:frames-applyFrame,ms:wallNow()-start,settled,...last,samples,queues:queues(),streetReady,signFade:signFade(),phases:['stream','signFade','renderStable']});};
+        const streetFailed=error=>{if(done)return;Object.assign(streetReady,{status:'FAILED',error:String(error.message??error),ms:wallNow()-start,stats:streetStats(),fromNavMs:clock?.nativeNow?.()??performance.now()});streetReady.source=streetReady.stats?.frame?.planSource??streetReady.stats?.planSource??null;finish(false);};
+        let otherDeadlinePassed=false,afterStreetTimer=null;
+        const timer=setTimeout(()=>{otherDeadlinePassed=true;if(!otherClear(queues())||streetReady.status!=='WAITING')finish(false);},Math.min(90000,timeoutMs));
+        const streetTimer=street?setTimeout(()=>streetFailed(Error('Street settlement timeout')),streetTimeoutMs):null;
         const off=on('rendered',()=>{
+          if(street&&!streetStarted){streetStarted=true;
+            if(typeof street.whenSettled!=='function'){streetFailed(Error('Street whenSettled API missing'));return;}
+            Promise.resolve().then(()=>street.whenSettled({timeoutMs:streetTimeoutMs})).then(result=>{
+              if(done)return;const stats=streetStats(),frame=stats?.frame??stats;
+              if(result?.ready!==true||result.source!==frame?.planSource||!settledStreet())throw Error('Street settlement/source mismatch');
+              Object.assign(streetReady,{status:'PASS',ms:wallNow()-start,fromNavMs:clock?.nativeNow?.()??performance.now(),source:result.source,stats});
+              clearTimeout(streetTimer);
+              // The original queues keep their original deadline. If they were
+              // already clear at that deadline, bound the final rendered frames too.
+              if(otherDeadlinePassed)afterStreetTimer=setTimeout(()=>finish(false),Math.min(90000,timeoutMs));
+            }).catch(streetFailed);
+          }
           const r=h.renderer.info;last={calls:r.render.calls,triangles:r.render.triangles};
           const stamp=JSON.stringify([last.calls,last.triangles,r.memory.geometries,r.memory.textures]),q=queues();
           samples.push([frames-applyFrame,last.calls,last.triangles,r.memory.geometries,r.memory.textures,q.cityx,q.cityxTransitions]);
           stable=stamp===previous?stable+1:1;previous=stamp;
-          const clear=!q.landmarks&&!q.assets&&!q.shopSigns&&!q.cityx&&!q.cityxTransitions&&!q.horizon&&signFade().ready;
+          const frame=streetStats()?.frame??streetStats();if(frame?.failure){streetFailed(Error(frame.failure.message??frame.failure));return;}
+          const clear=otherClear(q)&&!q.street&&streetReady.status!=='WAITING';
           if(clear&&stable>=Math.max(2,stableFrames-1)&&frames-applyFrame>=Math.max(5,minFrames-1)&&!finalShadow){shadowPending=!!h.renderer.shadowMap?.enabled;finalShadow=true;if(shadowPending)return;}
           if(clear&&finalShadow&&!shadowPending&&frames-applyFrame>=Math.max(6,minFrames)&&stable>=Math.max(3,stableFrames))finish(true);
         });
-        const timer=setTimeout(()=>finish(false),Math.min(90000,timeoutMs));
       });
     },
     state,
