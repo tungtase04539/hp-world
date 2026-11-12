@@ -70,7 +70,7 @@ export function mount(host,ctx={},params={}){
   const root=doc.createElement('section');root.className='homeApp g7-house';view.content.append(root);
   view.own(()=>{stopped=true;closePhotoPicker();root.remove();});
   const add=(parent,tag,text,cls)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
-  let status=add(root,'p',tr('Đang tải nhà…','Loading home…'));status.setAttribute('role','status');
+  let status;status=add(root,'p',tr('Đang tải nhà…','Loading home…'));status.setAttribute('role','status');
   const label=row=>row?.name?.[en?'en':'vi']??row?.id??'';
   const cellLabel=c=>c?.houseId==='townhouse'?[tr('Tầng 1','Floor 1'),tr('Tầng 2','Floor 2'),tr('Sân thượng','Roof')][Object.values(client.tables.furniture.cells).filter(x=>x.houseId==='townhouse').findIndex(x=>x.id===c.id)]:label(client.tables.houses.rows.find(h=>h.id===c?.houseId));
   const roomLabel=id=>({main:tr('Phòng chính','Main room'),khach:tr('Phòng khách','Living room'),ngu1:tr('Phòng ngủ 1','Bedroom 1'),ngu2:tr('Phòng ngủ 2','Bedroom 2')})[id]??id;
@@ -168,14 +168,16 @@ export function mount(host,ctx={},params={}){
     }
     if(!client.solo&&legacy){const access=add(root,'details',undefined,'phoneCard');add(access,'summary',tr('Quyền ghé nhà','Visit access'));
       const options=select(access,tr('Ai được ghé','Who can visit'),HOME_ACCESS.map((id,i)=>[id,[tr('Bạn bè','Friends'),tr('Cùng Hội','Club'),tr('Mọi người','Everyone'),tr('Khoá','Locked')][i]]),legacy.access);
-      const limit=field(access,tr('Số khách tối đa','Guest limit'),'number',home.guestLimit??(home.houseId==='townhouse'?level.guests:Math.min(level.guests,legacy.guest_limit)));limit.min=0;limit.max=level.guests;
+      const guestLimitLabel=tr('Số khách tối đa','Guest limit');
+      const limit=field(access,guestLimitLabel,'number',home.guestLimit??(home.houseId==='townhouse'?level.guests:Math.min(level.guests,legacy.guest_limit)));limit.min=0;limit.max=level.guests;
       button(access,tr('Lưu quyền','Save access'),async()=>{await client.settings({action:'settings',access:options.value,guestLimit:Number(limit.value)});await reload();});
       button(access,tr('Mời bạn','Invite friends'),()=>ctx.openApp?.('friends'));
       for(const invite of legacy.invites??[])button(access,tr('Ghé nhà ','Visit ')+invite.display_name,()=>ctx.game?.home?.enter?.({target:invite.owner_id}));
       for(const id of legacy.blocks??[])button(access,tr('Bỏ chặn ','Unblock ')+id.slice(0,8),async()=>{await client.settings({action:'unblock',target:id});await reload();});
     }
     const shop=add(root,'details',undefined,'phoneCard');shop.open=params.page==='furniture';add(shop,'summary',tr('Mua nội thất','Furniture shop'));
-    const filter=select(shop,tr('Nhóm đồ','Category'),[['',tr('Tất cả','All')],...furniture.categories.map(r=>[r.id,label(r)])],category);filter.onchange=()=>{category=filter.value;params={...params,page:'furniture'};render();};
+    const categoryLabel=tr('Nhóm đồ','Category'),allCategoriesLabel=tr('Tất cả','All');
+    const filter=select(shop,categoryLabel,[['',allCategoriesLabel],...furniture.categories.map(r=>[r.id,label(r)])],category);filter.onchange=()=>{category=filter.value;params={...params,page:'furniture'};render();};
     const groups=[];
     for(const group of furniture.categories.filter(c=>!category||c.id===category)){
       const section=add(shop,'details',undefined,'g7-shop-category');section.open=category===group.id||expandedCategory===group.id;groups.push(section);
@@ -187,22 +189,26 @@ export function mount(host,ctx={},params={}){
         const art=add(tile,'div',undefined,'g7-item-art');add(art,'span',undefined,'g7-pictogram').append(furnitureArt(item,doc));
         const swatch=add(art,'span',undefined,'g7-swatch');swatch.style.backgroundColor=furniture.materials.colours[item.flags.colour??item.parts[0]?.c]??furniture.materials.colours.paper;swatch.setAttribute('aria-hidden','true');
         add(tile,'strong',label(item));add(tile,'span',money(item.price));add(tile,'small',tr('Đã có: ','Owned: ')+(state.ownedQty[item.id]??0));
-        const locked=houses.rows.findIndex(h=>h.id===item.minHome)>rank,max=furnitureQtyLimit(economy,item.price),qty=field(tile,tr('Số lượng','Quantity'),'number',1);qty.min=1;qty.max=max;
+        const quantityLabel=tr('Số lượng','Quantity');
+        const locked=houses.rows.findIndex(h=>h.id===item.minHome)>rank,max=furnitureQtyLimit(economy,item.price),qty=field(tile,quantityLabel,'number',1);qty.min=1;qty.max=max;
         if(locked)add(tile,'small',tr('Cần nhà: ','Requires: ')+label(houses.rows.find(h=>h.id===item.minHome)));
         button(tile,tr('Mua','Buy'),()=>act({action:'buy_furniture',item:item.id,qty:Number(qty.value)}),locked||state.balance<item.price);
       }
     }
     const editor=add(root,'details',undefined,'phoneCard');editor.open=params.page==='layout';add(editor,'summary',tr('Trang trí','Decorate'));
     const cells=Object.values(furniture.cells).filter(c=>c.houseId===home.houseId);if(!cells.some(c=>c.id===cellId))cellId=cells[0].id;
-    const cell=homeCell(furniture,home.houseId,cellId),cellInput=select(editor,tr('Tầng / phòng','Floor / cell'),cells.map((c,i)=>[c.id,cells.length===1?label(level):[tr('Tầng 1','Floor 1'),tr('Tầng 2','Floor 2'),tr('Sân thượng','Roof')][i]]),cellId);
+    const cellInputLabel=tr('Tầng / phòng','Floor / cell'),floorLabels=[tr('Tầng 1','Floor 1'),tr('Tầng 2','Floor 2'),tr('Sân thượng','Roof')];
+    const cell=homeCell(furniture,home.houseId,cellId),cellInput=select(editor,cellInputLabel,cells.map((c,i)=>[c.id,cells.length===1?label(level):floorLabels[i]]),cellId);
     cellInput.onchange=()=>{cellId=cellInput.value;params={...params,page:'layout'};render();};
     const inventory=furniture.rows.filter(i=>(state.ownedQty[i.id]??0)>0&&houses.rows.findIndex(h=>h.id===i.minHome)<=rank);
     if(!inventory.some(i=>i.id===selection))selection=inventory[0]?.id??'';
-    const itemInput=select(editor,tr('Đồ trong kho','Stored furniture'),inventory.map(i=>[i.id,label(i)+' × '+state.ownedQty[i.id]]),selection);itemInput.dataset.coach='home.item';itemInput.onchange=()=>{selection=itemInput.value;params={...params,page:'layout'};render();};
+    const inventoryLabel=tr('Đồ trong kho','Stored furniture');
+    const itemInput=select(editor,inventoryLabel,inventory.map(i=>[i.id,label(i)+' × '+state.ownedQty[i.id]]),selection);itemInput.dataset.coach='home.item';itemInput.onchange=()=>{selection=itemInput.value;params={...params,page:'layout'};render();};
     const item=inventory.find(i=>i.id===selection);
     if(item){let entry;const specific=home.houseId==='townhouse'?{cell:cellId}:{};
       if(item.mount==='floor'){
-        const x=field(editor,tr('Ô ngang','Column'),'number',cell.grid?.x??0),z=field(editor,tr('Ô dọc','Row'),'number',cell.grid?.z??0),rotation=select(editor,tr('Xoay','Rotate'),[0,1,2,3].map(i=>[i,i*90+'°']),0);
+        const columnLabel=tr('Ô ngang','Column'),rowLabel=tr('Ô dọc','Row');
+        const x=field(editor,columnLabel,'number',cell.grid?.x??0),z=field(editor,rowLabel,'number',cell.grid?.z??0),rotation=select(editor,tr('Xoay','Rotate'),[0,1,2,3].map(i=>[i,i*90+'°']),0);
         x.min=cell.grid?.x??0;x.max=(cell.grid?.x??0)+(cell.grid?.w??0)-1;z.min=cell.grid?.z??0;z.max=(cell.grid?.z??0)+(cell.grid?.d??0)-1;
         entry=()=>({item:item.id,x:Number(x.value),z:Number(z.value),rotation:Number(rotation.value),...specific});
       }else if(item.mount==='wall'){
@@ -211,7 +217,8 @@ export function mount(host,ctx={},params={}){
         entry=()=>({item:item.id,wall:wall.value,u:Number(u.value),y:Number(y.value),...specific});
       }else if(item.mount==='surface'){
         const hosts=home.layout.flatMap((p,i)=>{const h=furniture.rows.find(r=>r.id===p.item);return homeCell(furniture,home.houseId,p.cell)?.id===cellId&&h?.flags.surface?.length?[[i,label(h)+' #'+(i+1)]]:[];});
-        const h=select(editor,tr('Đặt trên','Place on'),hosts,hosts[0]?.[0]),slot=field(editor,tr('Vị trí mặt bàn / kệ','Surface slot'),'number',0);slot.min=0;
+        const surfaceSlotLabel=tr('Vị trí mặt bàn / kệ','Surface slot');
+        const h=select(editor,tr('Đặt trên','Place on'),hosts,hosts[0]?.[0]),slot=field(editor,surfaceSlotLabel,'number',0);slot.min=0;
         entry=()=>({item:item.id,host:Number(h.value),slot:Number(slot.value),...specific});
       }else if(item.mount==='ceiling'){
         const ceiling=select(editor,tr('Điểm trần','Ceiling point'),cell.ceiling.filter(c=>c[1]==='slot:ceiling').map(c=>[c[0],c[0]]));entry=()=>({item:item.id,ceiling:ceiling.value,...specific});
