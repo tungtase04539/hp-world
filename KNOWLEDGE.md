@@ -13839,3 +13839,5 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 
 ## NX185 — bài học thêm loại cảnh báo mới
 - Thêm một kind vào `server/src/alert-catalog.js` phải cập nhật CÙNG LÚC: danh sách `ops1_catalog.test.js`, fixture `server/test/fixtures/g22/catalog_base{,_keys}.json` (thứ tự khoá) và ghim SHA-256 trong `server/test/f2_anticheat_port.test.js`. Đặc tả NX185 tưởng G22 chỉ đếm kind V2 — sai; hộp báo NO-GO đúng. Không nới assertion.
+
+- NX169 (12/11): sổ danh tiếng người chơi `v2_player_rep_ledger` (migration 244, SUM theo khu); bus `v2.rep.changed` là hàng push thứ 18, nối CUỐI danh mục (23 hàng đầu + kite.feat + rare.found giữ nguyên), EVENT `V2_REP_CHANGED=81` (không enumerable), gateway nhận 64–81; thêm hàng push `account` phải sửa đồng thời push_wire + protocol + gateway cận trên + kf1a_bus/g0c_bindings/g0b + fixtures nx102 + rep_feature.
