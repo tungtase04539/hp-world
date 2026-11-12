@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bootCore, guest, joinTicket, connectPlayer, Client, sleep } from '../server/test/core_util.mjs';
+import { bootCore, guest, joinTicket, connectPlayer, Client } from '../server/test/core_util.mjs';
 import { S2C, KICK_REASON } from '../js/shared/protocol.js';
 import { createQuest3Store } from '../server/src/game/quest3_store.js';
 
@@ -26,7 +26,19 @@ test('disposable capacity 2: burst and two tabs preserve cap, reconnect preserve
     const store = createQuest3Store(s.app.db);
     const before = await store.getState(a.account.id);
     const id = player.welcome.netId;
-    await player.c.terminate(); await sleep(100);
+    // The client close event can precede the gateway's transition to limbo.
+    const connection = s.app.get('sessions').byNetId(id).conn;
+    let offDisconnect, disconnectTimer;
+    const disconnected = new Promise((resolve, reject) => {
+      offDisconnect = s.app.bus.on('conn:close', ({ conn }) => {
+        if (conn !== connection) return;
+        clearTimeout(disconnectTimer);
+        resolve();
+      });
+      disconnectTimer = setTimeout(() => reject(new Error('server disconnect deadline')), 3000);
+    });
+    try { await Promise.all([player.c.terminate(), disconnected]); }
+    finally { offDisconnect(); clearTimeout(disconnectTimer); }
     assert.equal(s.app.get('sessions').load(), 1);
     const reconnect = await connectPlayer(s, 'QueueA', { auth: a });
     assert.equal(reconnect.welcome.netId, id);

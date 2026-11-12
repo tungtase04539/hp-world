@@ -36,6 +36,14 @@ export default function consumerTest(name,body){
     const networkView=name.startsWith('actual central road network,');
     const inject=process.env.NX77_TARGET==='traffic16_sim'?networkView:number===0;
     const fault=inject?process.env.NX77_FAULT:null;
+    trace('consumer-start',{name,number,fault:fault||null,clock:trafficNow(),seed:'0x5eed1234'});
+    if(fault==='resource_kill'){
+      assert.ok(process.env.NODE_TEST_CONTEXT,'the resource fault must run inside the owned test worker');
+      trace('fault-fired',{name,number,fault});
+      // Kill this scenario's runner, leaving a stopped worker for its owner to
+      // reap. Both are in runProcess's private process group.
+      process.kill(process.ppid,'SIGKILL');process.kill(process.pid,'SIGSTOP');
+    }
     const scenes=new Set(),geometries=new Map(),shadows=new Map(),add=Scene.prototype.add,ok=assert.ok;
     const restore=()=>{assert.ok=ok;Scene.prototype.add=add;};
     t.after(restore);

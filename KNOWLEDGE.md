@@ -1,3 +1,12 @@
+## 2026-11-12 CIFIX31 — inventory provider khi boot V2
+
+- `nx91_lifecycle.test.js` dùng `FEATURES` và discovery mặc định G0c; kỳ vọng chỉ `eat/fleet_rental/ride` của test mới NXWa đã thiếu các feature `svc_*` được phát hành. CI gốc có thêm `photo/tour`; snapshot `9a54430` còn có `repair` (NX93/NX94/NX95). Inventory đúng hiện tại là `eat/fleet_rental/photo/repair/ride/tour`.
+- Giữ phép so sánh chính xác toàn bộ inventory và kiểm đăng ký trùng; không tắt provider hợp lệ hoặc thay discovery bằng danh sách fixture để làm xanh test. NXWa chỉ đổi nhánh eat, không đổi hợp đồng discovery. Căn cứ từng provider và kết quả trước/sau: `docs/CIFIX31_REPORT.md`; raw logs ở `/work/evidence/cifix31/`.
+## 2026-11-12 CIFIX35 — smoke v2 ngắn và admission uWS của CI
+
+- NX152 dùng smoke 1 giây; discovery HTTP nằm trong thời gian capture và có thể dùng hết ngân sách trước vòng điều khiển. Base `74c5ecc` ghi 17 discovery action, không có catalog dù reconciliation đạt. `runHarness` phải thực hiện ít nhất một lượt điều khiển/catalog/sample thật sau discovery rồi mới kiểm deadline; giữ nguyên mốc đo, đồng hồ, kiểm abort và JSONL v1. Không chữa bằng tăng thời lượng hay sửa kỳ vọng test.
+- Admission uWS thành công trên Mac không chứng minh binary Linux của hp-box nạp được: Node 24 ABI 137 trong hộp có glibc 2.36, còn `uws_linux_x64_137.node` được cấp đòi `GLIBC_2.38`. Sáu ca NX152 yêu cầu uWS thật vẫn hỏng trước boot; đặc tả NYFb cấm fallback/skip khi thiếu native. Cần môi trường/phụ thuộc native tương thích để khép gate, không giả health/worker proof. Chi tiết và số trước/sau: `docs/CIFIX35_REPORT.md`, `/work/evidence/CIFIX35/`.
+
 ## 2026-11-12 CIFIX30 — smoke worker bệnh viện không phụ thuộc render cả thành phố
 
 - Test NX126 mặc định trước đây đưa cả thế giới T3 1440×900 và điều kiện GPU native vào CI hp-box/SwiftShader; timeout 60 s xảy ra dù worker bệnh viện đã trả plan/build, không có lỗi hay vòng hỏi đường. Probe nhỏ trên base nhận `__hp` ở mẫu 64,5 s; không dùng thời gian CPU này để kết luận perf. NYAeF mục 3 cho phép worker thật qua `createLandmarkWorker`, còn mục 4 là nghiệm thu GPU riêng.
@@ -2368,6 +2377,11 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX36 — NX08 chạy nguyên lệnh trên `/tmp` noexec:** CIFIX23 chỉ đổi `NX08_OUT` khi kiểm lại nên chưa sửa đường mặc định của CI. `session.mjs` trước đây sinh launcher `chrome-pipe.sh` trong thư mục output rồi giao nó cho Playwright; `chmod` không vượt được mount `noexec`, lỗi cụ thể là `spawn …/chrome-pipe.sh EACCES`. Launcher nay là tệp thường executable trong checkout, gọi đúng `process.execPath` qua `NX08_NODE` và giữ nguyên `pipe.mjs`; output chỉ chứa dữ liệu/log, không cần env override. Trên base `8ff574b`, I1f đã xanh 5/5; NX76 nguyên lệnh từ 0/8 thành 8/8, không sửa assertion, timeout, ownership hay huy hiệu NXKb. `SIGKILL` trong CI đính kèm chưa tái hiện và không đủ dữ liệu để quy cho NXKb/OOM; xem `docs/CIFIX36_REPORT.md`, `/work/evidence/cifix36/`.
+- **2026-11-12 CIFIX31:** Sửa kỳ vọng inventory sai của test NX91 mới: ba provider → sáu provider đã phát hành theo G0c/NX93/NX94/NX95. Giữ strict equality, duplicate guard và toàn bộ kiểm lifecycle/API/cleanup; không đổi runtime ăn uống hoặc provider. Căn cứ ngoại lệ test sai và bằng chứng đỏ/xanh: `docs/CIFIX31_REPORT.md`.
+- **2026-11-12 CIFIX34:** `i1d_swap` đã xanh trên `d5f8cb9` (12 đạt/0 hỏng/0 skip) trong khi toàn bộ `world_objects.js` vẫn là blob NXOe `80f2d8dca18935ebf2ed82194e64ed33bfb72ff6`. Log CI cũ ghi 9 ca đạt rồi hàng lỗi bao ngoài do SIGKILL; chưa có assertion component hỏng hoặc bằng chứng bên gửi tín hiệu/OOM. Không suy một lượt xanh đã giải thích nguyên nhân lịch sử, cũng không sửa test/runtime đã xanh. Kết quả, bộ đếm cgroup và đối chiếu nguồn: `docs/CIFIX34_REPORT.md`, `/work/evidence/CIFIX34/`.
+- **2026-11-12 CIFIX35:** NX152 đỏ 8 đạt/7 hỏng trên `74c5ecc`; discovery đã dùng hết smoke 1 giây trước catalog. Đổi vòng harness sang do/while để có một lượt điều khiển thật, giữ test nguyên vẹn. Còn blocker native: uWS cần GLIBC_2.38 nhưng hp-box có 2.36; không fallback/skip để che lỗi. Kết quả nghiệm thu và giới hạn ở `docs/CIFIX35_REPORT.md`.
 
 - **2026-11-12 CIFIX30:** sửa harness NX126 theo lựa chọn worker thật của NYAeF, giữ 60 s, pin nguồn và ngưỡng hình học; default không đòi GPU native/historical Git. Đăng ký tạm + installer/publisher thật kiểm T3/T1, không fallback/query; `--gpu` giữ nghiệm thu world/A3. Test gốc 3 đạt/2 hỏng → 5 đạt/0 hỏng, không skip. Xem `docs/CIFIX30_REPORT.md`.
 
