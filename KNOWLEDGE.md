@@ -3,6 +3,10 @@
 - Đúng lệnh CI `cd server && node --test --test-concurrency=1 test/nx256_http_abort.test.js` đã xanh 38/0/0 (đạt/hỏng/skip) trên base ghim `04f5a2edfb7c179face33a9d4c338b34b130400e`, Mac arm64/Node 24.22.2. Adapter, test và fixture vẫn khớp byte với merge NX256; không suy có bản sửa mã sau merge từ kết quả xanh trên nền tảng khác.
 - Chín lỗi trong log Linux được cấp đều là `loadUws() === null`: một ca loader và tám ca loopback dừng trước tạo transport; 21 ca adapter xác định và tám ca loopback ws đạt. Log này không in lỗi loader gốc: GLIBC_2.38 ở CIFIX35/43/44 là đầu mối, chưa phải chẩn đoán xác minh lại cho NX256. Giữ admission native thật theo đặc tả, không đổi ws/auto hoặc skip; xem `docs/CIFIX57_REPORT.md`.
 - Đọc version/symbol ELF Linux của dependency được cấp trên Mac xác nhận `__isoc23_strtoull/strtol/strtoul` cần GLIBC_2.38; hash binary khớp CIFIX43. Fault injection chỉ chặn native (cho cache fixture giả hoạt động) tái tạo đúng 29/9/0 và tên lỗi CI. Hai đối chứng này không thay cho chạy lại native Linux hoặc chứng minh đã sửa CI.
+## 2026-11-13 CIFIX59 — pin Git SHA-256 sau NX300
+
+- `parseAssetsSha` phải nhận cả pin SHA-1 lịch sử 7–40 ký tự và OID SHA-256 đủ 64 ký tự hex thường. NX300 siết thành `{7,40}`, làm caller NX48 dùng kho `--object-format=sha256` nhận `null` rồi báo `i1_manifest_pin_invalid`; báo cáo NX300 đã ghi nhận xung đột này trước khi merge.
+- Chỉ thêm nhánh đúng 64 ký tự, vẫn từ chối 41–63 hoặc >64, ký tự escape/nonhex, khai báo trùng, phép gán và biểu thức động. Giữ nguyên bộ đọc token, comment/string/template/regex opaque, cú pháp pin cũ và mọi test cũ. Test mới `tests/pages/cifix59_sha256_pin.test.mjs` đỏ trên base ghim ở assertion pin 64, kiểm thêm các biên từ chối; xem `docs/CIFIX59_REPORT.md`.
 
 ## 2026-11-13 CIFIX55 — hash nguồn Sổ sau NYBe
 
