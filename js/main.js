@@ -1708,7 +1708,15 @@ const _warmup = warmupScene({
 });
 animate();
 { const { core, flags, warm } = _gfx; if (core && flags.has('kits')) { _gfx.warm = async (...args) => { const result = await warm(...args); await import('./gfx/kits/runtime.js').then(m => m.kitsReady()); return result; }; } }
-(_gfx.core ? _warmup.then(async result => { await _gfx.warm(renderer, camera, scenePass?.sceneRT); return result; }) : _warmup).then(result => {
+_warmup.then(async result => {
+  if (_gfx.core) await _gfx.warm(renderer, camera, scenePass?.sceneRT);
+  else {
+    const { warmAll } = await import('./gfx/warmup.js');
+    await warmAll(renderer, camera, { sceneRT: scenePass?.sceneRT ?? null,
+      postRT: composer?.writeBuffer ?? null, lightingScene: scene });
+  }
+  return result;
+}).then(result => {
   _warmOwners = result.retained;
   if (_parityWarmup) {
     window.__xb10ProgramAudit?.retain(result.retained);

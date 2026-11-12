@@ -1,6 +1,7 @@
 import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as Native from '../lib/three.module.js';
 import { createIdleScheduler, hydrateGeometry, publishLandmark } from '../js/lm/idle_build.js';
 const { listWarm, warmAll } = await import('../js/gfx/warmup.js');
@@ -51,6 +52,16 @@ function fixture() {
 }
 
 const turn = () => new Promise(resolve => setImmediate(resolve));
+
+test('NX173 default boot awaits the warm registry drain before boot.finish', () => {
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const boot = main.slice(main.indexOf('\nanimate();'), main.indexOf('\n  boot.finish();'));
+  assert.match(boot, /_warmup\.then\(async result => \{/);
+  assert.match(boot, /if \(_gfx\.core\) await _gfx\.warm\(renderer, camera, scenePass\?\.sceneRT\);\s*else\s*\{/);
+  assert.match(boot, /await import\('\.\/gfx\/warmup\.js'\)/);
+  assert.match(boot, /await warmAll\(renderer, camera, \{\s*sceneRT: scenePass\?\.sceneRT \?\? null,\s*postRT: composer\?\.writeBuffer \?\? null, lightingScene: scene \}\);/);
+  assert.match(boot, /return result;\s*\}\)\.then\(result => \{/);
+});
 
 test('NX173 hydrates and warms _night and real fade keys before their first display', async () => {
   const priorHp = globalThis.__hp, priorDocument = globalThis.document;
