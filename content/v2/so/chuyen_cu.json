@@ -20,14 +20,17 @@
       "facts": [
         {
           "vi": "Theo truyền thuyết địa phương, nữ tướng Lê Chân có công khai mở vùng đất gắn với Hải Phòng ngày nay.",
+          "en": "According to local legend, the female general Lê Chân helped open up the land associated with present-day Hải Phòng.",
           "certainty": "well_known"
         },
         {
           "vi": "Tượng đài Lê Chân và Đền Nghè là những nơi gắn với việc tưởng nhớ bà.",
+          "en": "Tượng đài Lê Chân and Đền Nghè are places associated with remembering her.",
           "certainty": "well_known"
         },
         {
           "vi": "Nhà hát lớn nằm ở khu trung tâm của thành phố.",
+          "en": "Nhà hát lớn is in the city center.",
           "certainty": "well_known"
         }
       ],
@@ -54,14 +57,17 @@
       "facts": [
         {
           "vi": "Hoa phượng đỏ là một biểu tượng quen thuộc của Hải Phòng.",
+          "en": "Red flamboyant flowers are a familiar symbol of Hải Phòng.",
           "certainty": "well_known"
         },
         {
           "vi": "Phượng thường nở vào mùa hè.",
+          "en": "Flamboyant trees usually bloom in summer.",
           "certainty": "well_known"
         },
         {
           "vi": "Quán hoa nằm ở khu trung tâm thành phố.",
+          "en": "Quán hoa is in the city center.",
           "certainty": "well_known"
         }
       ],
@@ -310,14 +316,17 @@
       "facts": [
         {
           "vi": "Một số công trình trung tâm Hải Phòng mang dấu ấn kiến trúc thời Pháp.",
+          "en": "Some buildings in central Hải Phòng bear the imprint of French-era architecture.",
           "certainty": "well_known"
         },
         {
           "vi": "Khu phố cổ có Bưu điện và Bảo tàng.",
+          "en": "Bưu điện and Bảo tàng are in the old quarter.",
           "certainty": "well_known"
         },
         {
           "vi": "Những công trình trong khu vẫn phục vụ các mục đích khác nhau.",
+          "en": "The buildings in the area still serve different purposes.",
           "certainty": "well_known"
         }
       ],
@@ -344,14 +353,17 @@
       "facts": [
         {
           "vi": "Bưu điện phục vụ việc gửi và nhận thư, bưu phẩm.",
+          "en": "Bưu điện provides a place to send and receive letters and parcels.",
           "certainty": "well_known"
         },
         {
           "vi": "Địa chỉ trên phong bì giúp phân biệt nơi thư cần đến.",
+          "en": "The address on an envelope helps identify where a letter needs to go.",
           "certainty": "well_known"
         },
         {
           "vi": "Bưu điện trung tâm Hải Phòng nằm trong khu phố cổ.",
+          "en": "Bưu điện trung tâm Hải Phòng is in the old quarter.",
           "certainty": "well_known"
         }
       ],
@@ -600,14 +612,17 @@
       "facts": [
         {
           "vi": "Sông Tam Bạc gắn với đời sống và giao thương của Hải Phòng.",
+          "en": "Sông Tam Bạc is associated with life and trade in Hải Phòng.",
           "certainty": "well_known"
         },
         {
           "vi": "Chợ Sắt là một địa danh chợ quen thuộc của thành phố.",
+          "en": "Chợ Sắt is a familiar market landmark in the city.",
           "certainty": "well_known"
         },
         {
           "vi": "Hồ Tam Bạc nằm trong khu trung tâm.",
+          "en": "Hồ Tam Bạc is in the city center.",
           "certainty": "well_known"
         }
       ],
@@ -634,14 +649,17 @@
       "facts": [
         {
           "vi": "Chợ là nơi người mua và người bán gặp nhau để trao đổi hàng hóa.",
+          "en": "A market is a place where buyers and sellers meet to exchange goods.",
           "certainty": "well_known"
         },
         {
           "vi": "Chợ Sắt là tên một khu chợ ở Hải Phòng.",
+          "en": "Chợ Sắt is the name of a market in Hải Phòng.",
           "certainty": "well_known"
         },
         {
           "vi": "Hàng thực phẩm và hàng dùng hằng ngày là những loại hàng thường thấy ở chợ.",
+          "en": "Food and everyday goods are commonly found at markets.",
           "certainty": "well_known"
         }
       ],
@@ -890,14 +908,17 @@
       "facts": [
         {
           "vi": "Sông Cấm chảy qua khu vực Hải Phòng và gắn với hoạt động cảng.",
+          "en": "Sông Cấm flows through the Hải Phòng area and is associated with port activity.",
           "certainty": "well_known"
         },
         {
           "vi": "Bến Bính là một khu bến ở Hải Phòng.",
+          "en": "Bến Bính is a landing area in Hải Phòng.",
           "certainty": "well_known"
         },
         {
           "vi": "Cầu Bính bắc qua sông Cấm.",
+          "en": "Cầu Bính is a bridge that crosses sông Cấm.",
           "certainty": "well_known"
         }
       ],
@@ -924,14 +945,17 @@
       "facts": [
         {
           "vi": "Bến đò là nơi hành khách lên xuống phương tiện đường thủy.",
+          "en": "A ferry landing is a place where passengers board and leave watercraft.",
           "certainty": "well_known"
         },
         {
           "vi": "Sông Cấm có cầu bắc qua và có các khu bến.",
+          "en": "Sông Cấm has a bridge crossing and landing areas.",
           "certainty": "well_known"
         },
         {
           "vi": "Hành khách cần làm theo hướng dẫn của người vận hành phương tiện.",
+          "en": "Passengers need to follow the instructions of the vessel operator.",
           "certainty": "well_known"
         }
       ],
@@ -1180,14 +1204,17 @@
       "facts": [
         {
           "vi": "Ga Hải Phòng là một ga đường sắt của thành phố.",
+          "en": "Ga Hải Phòng is a railway station of the city.",
           "certainty": "well_known"
         },
         {
           "vi": "Đường sắt kết nối Hải Phòng với Hà Nội.",
+          "en": "The railway connects Hải Phòng with Hà Nội.",
           "certainty": "well_known"
         },
         {
           "vi": "Nhà Kèn cũng nằm trong khu trung tâm Hải Phòng.",
+          "en": "Nhà Kèn is also in central Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -1436,14 +1463,17 @@
       "facts": [
         {
           "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam.",
+          "en": "Hải Phòng is a port city in northern Việt Nam.",
           "certainty": "well_known"
         },
         {
           "vi": "Cảng Hoàng Diệu là một khu cảng của thành phố.",
+          "en": "Cảng Hoàng Diệu is a port area of the city.",
           "certainty": "well_known"
         },
         {
           "vi": "Công việc cảng liên quan đến việc đưa hàng giữa tàu và bờ.",
+          "en": "Port work involves moving cargo between ships and shore.",
           "certainty": "well_known"
         }
       ],
@@ -1692,14 +1722,17 @@
       "facts": [
         {
           "vi": "Đình Hàng Kênh là một công trình tín ngưỡng ở Hải Phòng.",
+          "en": "Đình Hàng Kênh is a building used for worship in Hải Phòng.",
           "certainty": "well_known"
         },
         {
           "vi": "Chùa Dư Hàng là một ngôi chùa của thành phố.",
+          "en": "Chùa Dư Hàng is a temple in the city.",
           "certainty": "well_known"
         },
         {
           "vi": "Đình và chùa có những chức năng tín ngưỡng khác nhau.",
+          "en": "Communal houses and temples have different religious functions.",
           "certainty": "well_known"
         }
       ],
@@ -1948,14 +1981,17 @@
       "facts": [
         {
           "vi": "Bệnh viện Việt Tiệp là một cơ sở chăm sóc sức khỏe ở Hải Phòng.",
+          "en": "Bệnh viện Việt Tiệp is a health care facility in Hải Phòng.",
           "certainty": "well_known"
         },
         {
           "vi": "Quanh bệnh viện có khu dân cư và những lối đi của người dân.",
+          "en": "Around the hospital are residential areas and paths used by residents.",
           "certainty": "well_known"
         },
         {
           "vi": "Lối tiếp cận bệnh viện cần được giữ thông thoáng.",
+          "en": "The approach to the hospital needs to be kept clear.",
           "certainty": "well_known"
         }
       ],

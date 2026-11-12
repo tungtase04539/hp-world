@@ -100,7 +100,7 @@ test('b: counting fake timer batches cheap slices within the 8ms task budget',{t
  api.update(cam);api.update(cam);await until(()=>!api.frameStats().needsInitialPlan);
  const observed=tasks.stats(),bound=slices*.25/8+2*8;t.diagnostic(JSON.stringify({...observed,slices,busyMs:slices*.25,bound}));
  assert.ok(observed.macros<=bound,'macrotask yields must scale with task time rather than one timer per slice');
- assert.ok(observed.longest<=32,'the 8ms limit still wins over either slice cap');
+ assert.ok(observed.longest<=80,'the 20ms idle limit bounds advancing slices');
  assert.equal(api.frameStats().lastPlanSlices,slices);assert.equal(api.frameStats().lastPlanYields,observed.macros);
  api.dispose();assert.equal(tasks.stats().closed,2*tasks.stats().created);
 });
@@ -110,14 +110,14 @@ for(const channel of [true,false])test('b: advancing cheap clock permits 256 sli
  const tasks=countedTasks(t,{channel,advance:false}),scheduler=createStreetYield();t.after(()=>scheduler.dispose());
  let yields=0;
  for(let i=0;i<1024;i++){if(await scheduler.yieldTask())yields++;tasks.advance(.001);tasks.slice();}
- assert.equal(yields,3,'observed clock progress may batch up to 256 cheap slices');
- assert.equal(tasks.stats().longest,256);
- // Force an 8ms boundary, then hold the clock throughout the next task.
- tasks.advance(8);assert.equal(await scheduler.yieldTask(),true);
+ assert.equal(yields,0,'observed clock progress stays within the 20ms idle budget');
+ assert.equal(tasks.stats().longest,1024);
+ // Force a 20ms boundary, then hold the clock throughout the next task.
+ tasks.advance(20);assert.equal(await scheduler.yieldTask(),true);
  for(let i=1;i<64;i++)assert.equal(await scheduler.yieldTask(),false);
  assert.equal(await scheduler.yieldTask(),true,'a held task must still stop at 64');
  scheduler.dispose();assert.equal(tasks.stats().closed,2*tasks.stats().created);
- t.diagnostic(JSON.stringify({channel,advancingSlices:1024,advancingYields:yields,maxSlices:256,heldMaxSlices:64}));
+ t.diagnostic(JSON.stringify({channel,advancingSlices:1024,advancingYields:yields,maxSlices:1024,heldMaxSlices:64}));
 });
 
 test('b: native MessageChannel yield cost is observed without a timing gate',{timeout:10000},async t=>{

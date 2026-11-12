@@ -7,10 +7,14 @@ function randomFor(seed,revision) {
  let s=((seed??0)^Math.imul((revision??0)+1,0x9e3779b1))>>>0;
  return ()=>{s=(s+0x6d2b79f5)>>>0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296;};
 }
-export function thunderDelayS(distanceM){return Math.max(0,distanceM)/WEATHER_DATA.lightning.soundSpeedMs;}
+export function thunderDelayS(distanceM){
+ if(!Number.isFinite(distanceM))throw new RangeError('distanceM must be a finite number');
+ return Math.max(0,distanceM)/WEATHER_DATA.lightning.soundSpeedMs;
+}
 
 /** Absolute schedule relative to the revision's transitionStart (real seconds). */
 export function lightningSchedule({seed=0,revision=0,durationS=600}={}) {
+ if(!Number.isFinite(durationS)||durationS<0)throw new RangeError('durationS must be a finite nonnegative number');
  const d=WEATHER_DATA.lightning,rng=randomFor(seed,revision),range=a=>a[0]+(a[1]-a[0])*rng();
  const result=[];let timeS=0;
  while((timeS+=range(d.intervalS))<=durationS){
@@ -28,6 +32,7 @@ export function lightningSchedule({seed=0,revision=0,durationS=600}={}) {
  * Bolt energy is part of this full-sky budget, not an extra uncapped signal. */
 // PROVISIONAL (XB10/XH1): unit daylight ambient; XD6 night ambient; full-viewport sky upper bound.
 export function luminanceProxy({hemiMul=1,skyAdd=0,night=1}={}) {
+ if(![hemiMul,skyAdd,night].every(Number.isFinite))throw new RangeError('luminance inputs must be finite numbers');
  const ambient=1+(LIGHT_DATA.ambientAssumed.wall-1)*clamp(night);
  return ambient*Math.max(0,hemiMul-1)+Math.max(0,skyAdd);
 }
@@ -105,7 +110,10 @@ export function createLightning({profile,seed=0,textures,texManifest,reducedFlas
  let last={flash:0,skyAdd:0,azimuth:0,hemiMul:1,boltVisible:false,pulseId:null};
  function update(frame={}) {
   if(disposed)return last;
-  const weather=frame.weather??{},active=weather.state==='thunderstorm'&&(weather.precipitation??0)>=d.minIntensity;
+  const weather=frame.weather??{};
+  // Reject the whole frame before advancing clocks, schedules or the safety envelope.
+  if([frame.nowMs,weather.nowMs,frame.night,weather.precipitation,weather.transitionStart].some(v=>v!=null&&!Number.isFinite(v)))return last;
+  const active=weather.state==='thunderstorm'&&(weather.precipitation??0)>=d.minIntensity;
   const nowMs=frame.nowMs??weather.nowMs??Date.now();clockSource=frame.nowMs!=null||weather.nowMs!=null?'injected UTC':'local UTC';
   if(scheduleRevision!==weather.revision){scheduleRevision=weather.revision;schedule=[];scheduleDuration=0;fallbackAnchor=nowMs;}
   const age=(nowMs-(weather.transitionStart??fallbackAnchor))/1000;

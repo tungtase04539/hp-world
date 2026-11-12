@@ -2,6 +2,30 @@ import { createServiceFrame } from './frame.js';
 import { gradeTap } from '../../shared/v2/jobs/service/rhythm.js';
 import { musicianPlugin } from '../../shared/v2/jobs/service/musician.js';
 
+// Leaf-owned display copy only. Task IDs, input envelopes and frame feedback
+// stay on their existing contracts; the shared frame selects its own copy.
+const COPY = Object.freeze({
+  stage: { vi: 'Sân nhạc đường phố', en: 'Street music stage' },
+  instruction: { vi: 'Gõ khi dấu nhịp chạm vạch giữa', en: 'Tap when the beat marker reaches the center line' },
+  tolerances: { vi: 'Chuẩn ±{perfect} ms · Khá ±{good} ms', en: 'Perfect ±{perfect} ms · Good ±{good} ms' },
+  laneLeft: { vi: 'Trái · F', en: 'Left · F' },
+  laneRight: { vi: 'Phải · J', en: 'Right · J' },
+  laneOther: { vi: 'Làn {n}', en: 'Lane {n}' },
+  tapLeft: { vi: 'Gõ trái · F', en: 'Tap left · F' },
+  tapRight: { vi: 'Gõ phải · J', en: 'Tap right · J' },
+  tapOther: { vi: 'Gõ làn {n}', en: 'Tap lane {n}' },
+  prepareLeft: { vi: 'Chuẩn bị trái · F · gõ ở vạch giữa', en: 'Prepare left · F · tap at the center line' },
+  prepareRight: { vi: 'Chuẩn bị phải · J · gõ ở vạch giữa', en: 'Prepare right · J · tap at the center line' },
+  prepareOther: { vi: 'Chuẩn bị làn {n} · gõ ở vạch giữa', en: 'Prepare lane {n} · tap at the center line' },
+  step: { vi: 'Nhịp {done}/{total}', en: 'Beat {done}/{total}' },
+  done: { vi: 'Xong ca · chờ kết quả', en: 'Shift complete · waiting for results' },
+  next: { vi: 'Nhịp kế sau {seconds} s', en: 'Next beat in {seconds} s' },
+  ready: { vi: 'Cất đàn để kết thúc ca', en: 'Put away your instrument to finish the shift' },
+  finishing: { vi: 'Chuẩn bị cất đàn', en: 'Prepare to put away your instrument' },
+  complete: { vi: 'Cất đàn · Enter', en: 'Put away instrument · Enter' },
+  cuedComplete: { vi: 'Sắp cất đàn · Enter', en: 'Almost time to finish · Enter' },
+});
+
 // Original vector art: a street performer with a wooden six-string instrument.
 // No external image, font, asset request or private animation clock is needed.
 function createPerformer(doc) {
@@ -53,27 +77,32 @@ function createPerformer(doc) {
 export function mountMusician(options) {
   const { root, task, clock, runner, input } = options || {};
   if (task?.kind !== 'service_task' || task.jobId !== 'nghe_si' || !Array.isArray(task.stimuli)) throw new TypeError('invalid_musician_task');
+  const lang = options.lang === 'en' ? 'en' : 'vi';
+  const numbers = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'vi-VN', { maximumFractionDigits: 20 });
+  const copy = (key, values = {}) => COPY[key][lang].replace(/\{([a-z]+)\}/g, (_match, name) => String(values[name] ?? ''));
+  const laneCopy = (lane, left, right, other) => copy(lane === 0 ? left : lane === 1 ? right : other, { n: numbers.format(lane + 1) });
   const frame = createServiceFrame(options), doc = root.ownerDocument;
   const make = (tag, name, text) => { const el = doc.createElement(tag); el.className = name; if (text !== undefined) el.textContent = text; return el; };
   const stage = make('div', 'g6-musician-stage');
-  const provisional = make('p', 'g6-provisional', 'Sân nhạc đường phố');
+  stage.setAttribute('lang', lang);
+  const provisional = make('p', 'g6-provisional', copy('stage'));
   const figure = make('div', 'g6-musician-figure'); figure.setAttribute('aria-hidden', 'true');
   figure.append(createPerformer(doc));
-  const instruction = make('p', 'g6-instruction', 'Gõ khi dấu nhịp chạm vạch giữa');
+  const instruction = make('p', 'g6-instruction', copy('instruction'));
   const toleranceText = make('p', 'g6-tolerances');
   const limit = grade => task.tolerances[grade].predicates.find(p => p.metric === 'timingErrorMs' && p.op === 'abs_lte').value;
-  toleranceText.textContent = `Chuẩn ±${limit('perfect')} ms · Khá ±${limit('good')} ms`;
+  toleranceText.textContent = copy('tolerances', { perfect: numbers.format(limit('perfect')), good: numbers.format(limit('good')) });
   stage.append(provisional, figure, instruction, toleranceText);
   const lanes = make('div', 'g6-rhythm-lanes'), controls = make('div', 'g6-controls');
   const laneNodes = [], buttons = [], localLog = [], seen = new Set();
   let completed = false, lastInputMs = -1, active = null, playedAtMs = -Infinity, playedLane = 0;
   for (let lane = 0; lane < task.lanes; lane++) {
-    const node = make('div', 'g6-rhythm-lane'), label = make('span', 'g6-lane-label', lane ? 'Phải · J' : 'Trái · F'), marker = make('span', 'g6-rhythm-marker');
+    const node = make('div', 'g6-rhythm-lane'), label = make('span', 'g6-lane-label', laneCopy(lane, 'laneLeft', 'laneRight', 'laneOther')), marker = make('span', 'g6-rhythm-marker');
     node.setAttribute('data-lane', String(lane)); marker.setAttribute('aria-hidden', 'true'); node.append(label, marker); lanes.append(node); laneNodes.push({ node, marker });
-    const button = make('button', 'g6-action', lane ? 'Gõ phải · J' : 'Gõ trái · F'); button.type = 'button'; button.setAttribute('data-service-action', `lane-${lane}`); controls.append(button); buttons.push(button);
+    const button = make('button', 'g6-action', laneCopy(lane, 'tapLeft', 'tapRight', 'tapOther')); button.type = 'button'; button.setAttribute('data-service-action', `lane-${lane}`); controls.append(button); buttons.push(button);
     frame.listen(button, 'click', () => tap(lane));
   }
-  const finish = make('button', 'g6-secondary g6-complete', 'Cất đàn · Enter'); finish.type = 'button'; finish.setAttribute('data-service-action', 'complete');
+  const finish = make('button', 'g6-secondary g6-complete', copy('complete')); finish.type = 'button'; finish.setAttribute('data-service-action', 'complete');
   frame.listen(finish, 'click', complete); stage.append(lanes, controls, finish); frame.body.append(stage);
   function record(kind, payload, stimulus) {
     const atMs = clock.now();
@@ -113,8 +142,8 @@ export function mountMusician(options) {
     figure.setAttribute('data-pose', !frame.settings.reducedMotion && now - playedAtMs < 320 ? (playedLane ? 'right' : 'left') : 'rest');
     active = task.stimuli.find(b => !seen.has(b.id) && now >= b.scheduledMs && now <= b.deadlineMs) || null;
     const next = task.stimuli.find(b => !seen.has(b.id) && b.targetAtMs >= now);
-    frame.setStep(`Nhịp ${seen.size}/${task.stimuli.length}`);
-    instruction.textContent = completed ? 'Xong ca · chờ kết quả' : active ? `Chuẩn bị ${active.lane ? 'phải · J' : 'trái · F'} · gõ ở vạch giữa` : next ? `Nhịp kế sau ${Math.ceil((next.targetAtMs - now) / 1000)} s` : now >= task.durationMs ? 'Cất đàn để kết thúc ca' : 'Chuẩn bị cất đàn';
+    frame.setStep(copy('step', { done: numbers.format(seen.size), total: numbers.format(task.stimuli.length) }));
+    instruction.textContent = completed ? copy('done') : active ? laneCopy(active.lane, 'prepareLeft', 'prepareRight', 'prepareOther') : next ? copy('next', { seconds: numbers.format(Math.ceil((next.targetAtMs - now) / 1000)) }) : now >= task.durationMs ? copy('ready') : copy('finishing');
     for (const [lane, { node, marker }] of laneNodes.entries()) {
       const isActive = active?.lane === lane;
       node.setAttribute('data-active', String(isActive)); marker.hidden = !isActive;
@@ -122,7 +151,7 @@ export function mountMusician(options) {
       buttons[lane].disabled = completed;
     }
     finish.setAttribute('data-cued', String(now >= task.completion.scheduledMs));
-    finish.textContent = !completed && now >= task.completion.scheduledMs && now < task.durationMs ? 'Sắp cất đàn · Enter' : 'Cất đàn · Enter';
+    finish.textContent = copy(!completed && now >= task.completion.scheduledMs && now < task.durationMs ? 'cuedComplete' : 'complete');
     finish.disabled = completed || now < task.durationMs;
   }
   update(); root.focus?.();
