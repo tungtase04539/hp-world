@@ -337,7 +337,7 @@ export function buildStreetDressing(input,ctx){
    const factory=ctx.streetVisualsFactory??(await import('./render.js')).buildStreetVisuals;
    if(disposed||lost||token!==epoch)throw Error('Stale street activation');
    fallbackResidency.update(null);
-   candidate=retainedStreetVisuals(plan,{...ctx.streetVisualOptions,renderer,profile,camera:cameraNow,scene:ctx.scene,additionalBatches:()=>kit.batches,
+   candidate=retainedStreetVisuals(plan,{...ctx.streetVisualOptions,renderer,profile,camera:cameraNow,scene:ctx.scene,sceneRT:ctx.streetVisualOptions?.sceneRT??ctx.streetRenderTarget??globalThis.window?.__hp?.post?.scenePass?.sceneRT??renderer.getRenderTarget?.(),additionalBatches:()=>kit.batches,
     onResidencySettled(){force=true;if(cameraNow)update(cameraNow);notifySettled();},
     shadowPasses:ctx.streetShadowPasses??0,castShadow:ctx.streetShadowPasses>0},factory);
    pending=candidate;

@@ -79,10 +79,13 @@ test('GBRh a teleport makes strict and first-ready settlement wait for the curre
 });
 
 test('GBRh every later resident draw reuses the programs compiled at activation',async()=>{
- const e=environment(),scene=new THREE.Scene(),api=buildStreetVisuals(planFor({cells:6,segments:2}),{...e.options,scene,
+ const e=environment(),scene=new THREE.Scene(),sceneRT={},targets=[],compile=e.renderer.compileAsync;
+ e.renderer.compileAsync=async(...args)=>{targets.push(e.renderer.getRenderTarget());return compile(...args);};
+ const api=buildStreetVisuals(planFor({cells:6,segments:2}),{...e.options,scene,sceneRT,
   registerWarm(entry){const remove=registerWarm(entry);return ()=>remove();}});
  try{
   await api.ready;const programs=e.renderer.info.programs.length;assert.ok(programs>0);
+  assert.ok(targets.length>0&&targets.every(t=>t===sceneRT),'activation warms the actual scene target');assert.equal(e.renderer.getRenderTarget(),null);
   for(const cell of [0,1,2,4]){
    await settled(api,camera(cell));scene.add(...api.meshes);
    await e.renderer.compileAsync(scene,new THREE.PerspectiveCamera());assert.equal(e.renderer.info.programs.length,programs);

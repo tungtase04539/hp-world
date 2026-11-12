@@ -402,7 +402,7 @@ export function buildStreetVisuals(plan,options={}){
     parkedDistance(local);registerVariants(local);
     const resources=resourceStats(local);if(!resources.fits)throw residentError(resources);
     checkResidencyMargin(resources);
-    if(renderer?.compileAsync)await warmAll(renderer,lastCamera??new THREE.PerspectiveCamera(),{profile,lightingScene:options.scene??local.mount});
+    if(renderer?.compileAsync)await warmAll(renderer,lastCamera??new THREE.PerspectiveCamera(),{profile,sceneRT:options.sceneRT,lightingScene:options.scene??local.mount});
     if(stale())throw Error('Stale street readiness');
     local.unbind=bindDressingCosts(plan,{measure:measure});local.ready=true;
     publishMeshes(local);
