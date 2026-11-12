@@ -10,7 +10,7 @@ const root = process.env.NX190_EXIT_ROOT || fileURLToPath(new URL('../../../../'
 const alive = pid => { try { process.kill(pid, 0); return true; } catch (error) { if (error.code === 'ESRCH') return false; throw error; } };
 const send = (pid, signal) => { try { process.kill(pid, signal); } catch (error) { if (error.code !== 'ESRCH') throw error; } };
 
-test('NX190 exit evidence: cancellation records the real signal before publishing its result', {timeout: 180_000}, async t => {
+test('NX190 exit evidence: cancellation records the real signal before publishing its result', {timeout: 180_000, skip: process.platform === 'win32' ? 'POSIX process groups/signals (Mac/Linux CI only)' : false}, async t => {
   const parent = process.env.NX190_EXIT_OUT || os.tmpdir();
   fs.mkdirSync(parent, {recursive: true});
   const session = fs.mkdtempSync(path.join(parent, 'nx190-exit-'));
