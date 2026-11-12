@@ -1,3 +1,8 @@
+## 2026-11-12 CIFIX52 — NX176 đã xanh trên base hiện tại
+
+- Đúng lệnh CI `cd server && node --test --test-concurrency=1 test/nx176_jobs_limits.test.js` đạt 53/0/0 (đạt/hỏng/skip) trên `486028f68a057098c2014bc49f1488284ba06794`; không sửa runtime hoặc test đã xanh. Có đủ 37 route rows, 854 request burst, 72 named 429 và 37 kiểm tra refill; refusal không SQL mutation/bus event.
+- Log CIFIX52 đính kèm kết thúc bằng `SIGKILL` sau 20 ca đạt, khác lỗi assertion thời gian của CIFIX47. Log đó không chứng minh nguyên nhân bị kill; không quy thành OOM hay lỗi limiter khi chưa có bằng chứng. Xem `docs/CIFIX52_REPORT.md`, số thô `/work/evidence/CIFIX52/`.
+
 ## 2026-11-12 CIFIX51 — NX110: transport API và điều kiện kết thúc passive
 
 - Theo sau CIFIX44: controller/test/báo cáo NXZaR trên `5e9815f` còn khớp byte với patch thủ phạm; lệnh CI vẫn 1 đạt/6 hỏng/0 skip. Không thể chữa binary uWS cần GLIBC_2.38 trong hộp 2.36 bằng sửa mã sở hữu. API ownership nay mặc định dùng transport `ws` thật, cùng chính sách nhánh I1g không worker; chỉ nhận `ws|uws`, xác nhận transport thực tế và ghi requested/actual trong summary. CLI vẫn ép `uws`, kiểm `loadUws()` và lỗi `nx110_native_unavailable`, không fallback hay coi A0 đã đạt.
@@ -2432,6 +2437,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-12 CIFIX52 — NX176 vòng 2:** Đã xanh trên `486028f68a057098c2014bc49f1488284ba06794`: đúng lệnh CI 53 đạt/0 hỏng/0 skip, đủ 37 ca route/refill. Giữ nguyên mã/test theo mục 1 của việc; log CI cũ là SIGKILL, chưa xác minh nguyên nhân. Xem `docs/CIFIX52_REPORT.md`, bằng chứng `/work/evidence/CIFIX52/`.
 - **2026-11-12 CIFIX51 — NX110 vòng 2:** Sửa controller: API dùng ws thật mặc định, CLI/explicit uWS vẫn yêu cầu native và lỗi đóng khi thiếu; summary ghi transport. Chờ credit dương thực tế shop + fleet cho từng actor trước collect, giờ mở cửa theo server clock. Giữ nguyên 7 test cũ; đúng lệnh CI 1/6/0 → 7/0/0, thêm 4 control transport và 12 ca I1g đều xanh. Không sửa binary/dependency hoặc công thức tiền. Xem `docs/CIFIX51_REPORT.md`, bằng chứng `/work/evidence/CIFIX51/`.
 - **2026-11-12 CIFIX50:** Test tích hợp NXZCAPF mới đưa vào noibo dùng oracle trước NXZDEV. Hai khách thật có thiết bị khác nhau phải nhận `groupRealPlayers=2` (+10%), không phải 0. Cập nhật hai kỳ vọng cùng kiểm tra khóa đã lưu; giữ nguyên runtime, cờ SOFT và kiểm idempotency qua reconnect. Nguyên lệnh CI 0/1/0 → 1/0/0; 42 kiểm tra thiết bị/receipt/rep/cups lân cận đạt, không skip. Xem `docs/CIFIX50_REPORT.md`.
 - **2026-11-12 CIFIX47 — NX176:** Sửa oracle thời gian của `nx176_jobs_limits.test.js`: DB/snapshot chậm nạp lại bucket thật, làm sai giả định burst+2 và snapshot GET. Điều khiển Date.now theo trace, giữ các kiểm tra HTTP/SQL/bus/U18 và thêm ranh giới refill 125/500 ms cho 37 ca; nguyên lệnh CI từ 41 đạt/12 hỏng thành 53 đạt/0 hỏng, 0 skip. Runtime và chính sách NX176 giữ nguyên; chứng minh ngoại lệ từng test tại `docs/CIFIX47_REPORT.md`, số thô `/work/evidence/cifix47/`.
