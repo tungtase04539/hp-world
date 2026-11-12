@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX46 — fixture NX143 sau cổng actor NX170
+
+- NX170 TASK 1/2 chủ đích bắt buộc `chat.isBanned` trước mọi công việc NPC và trả 503 khi thiếu dịch vụ cần thiết. Fixture `setup()/mount()` tự dựng trong `server/test/nx143_event_relationship.test.js` thiếu chat nên 7 ca dừng ở 503; ca boot `FEATURES` thật vẫn đạt. Không suy từ đó rằng completion drain hay receipt bị lỗi, và không bỏ kiểm ban để chữa fixture.
+- Cấp `createChat({db, now})` thật, gọi `init()` mỗi lần mount/kể cả restart, đăng ký `chat` và flush khi tháo fixture. Mọi tài khoản fixture là `18+`, không cần dịch vụ playtime cho các ca này. Giữ nguyên từng byte thân 9 test cũ; thêm kiểm GET/talk/gift thiếu chat → 503, ban tạm thời thật → 403 trước drain/receipt/điểm, thu hồi ban mới nhận đúng +8 một lần.
+- Trên base `5d8ab3c`, đúng lệnh CI NX143 từ 2 đạt/7 hỏng/0 skip thành 10 đạt/0 hỏng/0 skip (9 ca cũ + 1 ca mới). Căn cứ ngoại lệ sửa fixture theo thay đổi đã duyệt của NX170 và bằng chứng từng test: `docs/CIFIX46_REPORT.md`, `/work/evidence/CIFIX46/`.
+
 ## 2026-11-12 CIFIX44 — NX110 bị chặn trước kịch bản bởi native uWS
 
 - Base `e344a0b4`: đúng lệnh CI NX110 đạt 1/hỏng 6/skip 0; chạy lại giữ nguyên kết quả. Sáu summary đều `failurePhase:boot`, chưa có actor/fixture/catalog/route. Ba tệp NXZaR vẫn khớp byte với `culprit.diff`; không cần lịch sử noibo để đối chiếu.
@@ -2402,6 +2408,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX46:** Fixture NX143 thiếu dịch vụ chat mà NX170 chủ đích yêu cầu trước công việc NPC. Mount/restart nay dùng `createChat` thật và khởi tạo cache sanctions; không đổi runtime hay thân 9 test cũ. Đúng lệnh CI 2/7/0 → 10/0/0; ca mới giữ 503 khi thiếu chat và 403 cho ban tạm thời, không drain/ghi receipt/điểm trước khi gỡ ban. Xem `docs/CIFIX46_REPORT.md` và `/work/evidence/CIFIX46/`.
 
 - **2026-11-12 CIFIX45:** `tests/nx142_lm_budget.test.mjs` đã xanh trên `ffadd2e114cf252f46974630660a8b1ee08d8965`: 2 đạt/0 hỏng/0 skip bằng đúng lệnh CI. NYAfFU đã giới hạn tổng hai phượng qua `schoolPlan`; test đo hàng đợi hook thực tế, giữ trần và delta <= 0. Chỉ ghi tài liệu, không sửa mã/test đã xanh. Nguyên nhân lịch sử, đối chiếu nguồn và bằng chứng: `docs/CIFIX45_REPORT.md`, `/work/evidence/CIFIX45/`.
 

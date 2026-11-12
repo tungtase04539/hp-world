@@ -14,6 +14,7 @@ import { createDb } from '../src/db/db.js';
 import { migrate } from '../src/db/migrate.js';
 import { createServices } from '../src/app.js';
 import { createRouter } from '../src/http/router.js';
+import { createChat } from '../src/chat/index.js';
 import { createV2Bus } from '../src/game/v2/bus.js';
 import { register as registerNpc } from '../src/api/npc.js';
 import { register as registerHelp } from '../src/game/v2/features/street_help.js';
@@ -153,6 +154,11 @@ async function setup(t, { persistent = false } = {}) {
     await unmount();
     app = { ...createServices(), db, http: createRouter(), config: { v2: { enabled: true } }, nowMs: () => at,
       onStop: stop => stops.push(stop), log: { warn: (...args) => warnings.push(args) } };
+    // NX170 requires the production ban service before any NPC business work.
+    const chat = createChat({ db, now: () => at });
+    await chat.init();
+    app.provide('chat', chat);
+    app.onStop(() => chat.flush());
     app.provide('auth', { verifyAccess: async subject => authenticated.has(subject) ? { sub: subject } : null });
     app.provide('sessions', { byAccount: sessions });
     app.provide('v2bus', bus);
@@ -378,4 +384,36 @@ test('NX143 two bounded passes survive 200 permanent refusals and restart before
   assert.equal((await drainNpcCompletions(f.db, id)).processed, 0);
   assertGains(f, id);
   t.diagnostic('NX143_STARVATION real-help=201 refusals=200 pages=128,73,0 restart=1 eventual-gain=8 gain-events=1');
+});
+
+test('CIFIX46 missing chat and real timed bans reject NPC work before draining committed help', { timeout: 60000 }, async t => {
+  const f = await setup(t), id = await f.account(), { row } = await f.succeed(id);
+  const app = f.app(), chat = app.get('chat');
+  const intents = [
+    ['/v1/npc', undefined],
+    ...['talk', 'gift'].map(kind => ['/v1/npc/' + kind, { npcId: LEAD, requestId: randomUUID() }]),
+  ];
+  const untouched = async () => {
+    assert.deepEqual(await readStreetHelpSuccess(f.db, id, row.helpId), row);
+    assert.equal(await receiptCount(f, id), 0);
+    assert.equal((await f.db.one('SELECT count(*)::int AS n FROM v2_npc_rel WHERE account_id=$1', [id])).n, 0);
+    assert.deepEqual(f.pages, [], 'rejected actors must not start a completion drain');
+    assertGains(f, id, 0);
+  };
+  app.replace('chat', null);
+  for (const [route, json] of intents) {
+    assert.deepEqual(await f.request(id, route, json), { status: 503, body: { error: 'service_unavailable' } });
+  }
+  await untouched();
+  app.replace('chat', chat);
+  const sanction = await chat.sanction({ accountId: id, kind: 'ban', ms: 60000 });
+  assert.equal((await f.db.one('SELECT status FROM accounts WHERE id=$1', [id])).status, 'active', 'timed bans use the real sanctions service');
+  for (const [route, json] of intents) {
+    assert.deepEqual(await f.request(id, route, json), { status: 403, body: { error: 'banned' } });
+  }
+  await untouched();
+  await chat.revokeSanction(sanction.id);
+  assert.equal(points(await f.get(id)), EVENT_CASES.gain);
+  assert.equal(await receiptCount(f, id), 1);
+  assertGains(f, id);
 });
