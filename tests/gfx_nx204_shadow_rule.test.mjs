@@ -82,6 +82,15 @@ test('world radius includes scale and off-center geometry, with the existing str
   for (const o of [scaled, offset, threshold]) assert.equal(o.castShadow, true, o.name);
 });
 
+test('a rotated child of a nonuniform parent cannot underestimate the world radius', () => {
+  const f = fixture(), parent = new THREE.Group(); parent.scale.set(2, 1, 1); parent.position.x = 90;
+  const o = f.add('sheared_caster', 0, 0, 0, new THREE.SphereGeometry(.26));
+  o.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), .26);
+  o.rotation.z = Math.PI / 4; parent.add(o); f.scene.add(parent); f.scene.updateMatrixWorld(true);
+  assert.ok(o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < .5, 'column lengths alone underestimate this transformed sphere');
+  cull(f.ctx); assert.equal(o.castShadow, true, 'the true world radius is .52 m');
+});
+
 test('legacy exclusions, including ancestry, survive the new rule', () => {
   const f = fixture(), excluded = [];
   for (const name of ['ground_patch', 'water', 'gfx_prop', 'act3d_table', 'hobby_tool', 'chess_piece', 'fish_pole', 'kite_pole', 'life_prop']) excluded.push(f.add(name, 90));

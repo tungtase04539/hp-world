@@ -36,6 +36,18 @@ function casterCandidate(o) {
 const culls=new WeakMap();
 // Existing XB13 radius, in world metres. No additional distance threshold.
 const SMALL_CASTER_RADIUS=.5;
+function radiusScale(matrix) {
+  // The maximum absolute row sum of M^T M bounds its largest eigenvalue.
+  // This retains the usual maximum scale for orthogonal columns and also
+  // bounds shear from a rotated child of a nonuniformly scaled ancestor.
+  const e=matrix.elements;let scale2=0;
+  for(let i=0;i<3;i++){
+    let sum=0;
+    for(let j=0;j<3;j++)sum+=Math.abs(e[4*i]*e[4*j]+e[4*i+1]*e[4*j+1]+e[4*i+2]*e[4*j+2]);
+    scale2=Math.max(scale2,sum);
+  }
+  return Math.sqrt(scale2);
+}
 export function casterCull(ctx) {
   const search=globalThis.location?.search || '';
   const profile=ctx.qaProfile ?? new URLSearchParams(search).get('qaProfile');
@@ -72,7 +84,7 @@ export function casterCull(ctx) {
     scene.traverse(o=>{
       if(ctx.casterSources && !ctx.casterSources.has(o) || !casterCandidate(o))return;
       const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
-      const radius=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();
+      const radius=g.boundingSphere.radius*radiusScale(o.matrixWorld);
       if(!Number.isFinite(radius) || radius<0 || radius>=SMALL_CASTER_RADIUS)return;
       center.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
       if(!center.toArray().every(Number.isFinite))return;
