@@ -219,4 +219,6 @@ Successful browser TTR, normalized box estimate and after-ready frame p95 remain
 
 GBRaFU's scheduler permits 256 slices only after observed clock progress within the current task; the 8 ms limit and constant-clock 64-slice cap remain. New cadence regressions fail on the pinned base and pass on the follow-up. Details, selected-test evidence and exact inherited names: `docs/XB5bRDY_FU_REPORT.md`. Native evidence: `/Users/macstudio/hp-world-work/jobs-out/GBRaFU/live-readiness.json`, `live-readiness.log`, `live-progress.jsonl` and the retained script. The status stays NO-GO because this live `whenSettled` did not resolve.
 
+GBRaFU final checks: A1 65/65 and sign-atlas 88/88 pass. The required selector completed 441/1437 files with `full=false`: `TEST_SELECT pass=5054 fail=106 files=441 ms=3635385 skip=17`. Pristine pinned-base replays confirm 100 base/env matches; six broader handoffs remain unwaived (details and exact names in the follow-up report). The task branch was restored cleanly after those read-only base checks. These results do not replace the failed native readiness observation.
+
 STATUS: NO-GO: GBRaFU native Metal whenSettled timed out after 900000 ms; first readiness and owner frames unmeasured
