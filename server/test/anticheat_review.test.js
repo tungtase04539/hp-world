@@ -9,11 +9,13 @@ import { register as homes } from '../src/api/homes.js';
 import { register as economy } from '../src/api/economy.js';
 import { register as platform } from '../src/api/platform.js';
 import { register as stamps } from '../src/api/tour_stamps.js';
+import { createPlaytime } from '../src/game/playtime.js';
 import { interiorPlaces } from '../../js/shared/interior.js';
 import { createBus, createServices } from '../src/app.js';
 import { createMetrics } from '../src/metrics.js';
 import { nullLogger } from '../src/log.js';
 import { createRouter, httpError } from '../src/http/router.js';
+import { vnDayKey } from '../../js/shared/safety.js';
 
 async function fixture(t, options = {}) {
   const db = await createDb({ driver: 'pglite' });
@@ -26,7 +28,8 @@ async function fixture(t, options = {}) {
   await migrate(db);
   services.provide('auth', { verifyAccess: async token => ({ sub: token }) });
   services.provide('chat', { isBanned: async () => false });
-  services.provide('playtime', { blocked: async () => ({ blocked: false }) });
+  // Durable playtime.blocked must see the fixture's database and clock.
+  services.provide('playtime', createPlaytime({ db, now: () => Date.now() }));
   services.provide('sessions', { get: id => sessions.get(id) });
   services.provide('social', { sessionOf: id => sessions.get(id), blocked: () => false, onAdmit: () => {} });
   services.provide('quest3Authority', { context: async () => ({ canPlay: true }) });
@@ -113,6 +116,23 @@ test('real TOUR stamp router records verified stamp IDs and rejected payloads', 
   const rows = (await db.query('SELECT * FROM anticheat_events WHERE account_id=$1', [id])).rows;
   assert.ok(rows.some(r => r.kind === 'tour/stamps' && r.object_id === 'stamp.opera'));
   assert.ok(rows.some(r => r.kind === 'payload_invalid' && r.object_id === null));
+});
+
+test('NX170 anticheat fixture enforces durable playtime before TOUR stamp writes', async t => {
+  const now = Date.UTC(2026, 10, 12, 16, 59, 59);
+  t.mock.method(Date, 'now', () => now);
+  const { app, db, player, call } = await fixture(t); stamps(app);
+  for (const [ageBand, seconds, expected] of [['16-17', 3600, 403], ['16-17', 3599, 200], ['18+', 3600, 200]]) {
+    const { accountId: id } = await player();
+    await db.query('UPDATE accounts SET age_band=$2 WHERE id=$1', [id, ageBand]);
+    // Seed before the real service's first read: today's budget is cached.
+    await db.query('INSERT INTO playtime_daily(account_id,day,seconds) VALUES($1,$2,$3)', [id, vnDayKey(now), seconds]);
+    assert.equal(await call(id, '/v1/tour/stamps', { id: 'stamp.opera' }), expected, `${ageBand}, ${seconds}s used`);
+    const saved = (await db.query('SELECT stamp_id FROM tour_stamps WHERE account_id=$1', [id])).rows;
+    assert.deepEqual(saved, expected === 200 ? [{ stamp_id: 'stamp.opera' }] : []);
+    const events = (await db.query("SELECT object_id FROM anticheat_events WHERE account_id=$1 AND kind='tour/stamps'", [id])).rows;
+    assert.deepEqual(events, expected === 200 ? [{ object_id: 'stamp.opera' }] : [], 'rejected playtime must not record a successful stamp action');
+  }
 });
 
 test('direct account deletion, Auth cascade and inactive status clear all RAM with old sessions alive', async t => {
