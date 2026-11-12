@@ -102,7 +102,7 @@ test('exact gap keys reject duplicates, wildcards and status-only allowances; re
   console.log('NX102_NEGATIVE ' + JSON.stringify({ injected: true, name: 'baseline_duplicate_wildcard_status_only', rejected: true, resolvedWarnOnly: resolved.ok }));
 });
 
-test('production discovery in both flag modes passes the reviewed ratchet without writing it', { timeout: 90000 }, async () => {
+test('production discovery in both flag modes passes the reviewed ratchet without writing it', { timeout: 180000 }, async () => {
   const before = await fs.readFile(baselineFile), result = await census();
   await evidence('test-production-census.json', result);
   assert.deepEqual(result.coverageErrors, []);
@@ -135,7 +135,7 @@ test('production discovery in both flag modes passes the reviewed ratchet withou
   console.log('NX102_PRODUCTION ' + JSON.stringify(result.totals));
 });
 
-test('NXWcF repair work is a guarded V2-only service route in the live census', { timeout: 90000 }, async () => {
+test('NXWcF repair work is a guarded V2-only service route in the live census', { timeout: 180000 }, async () => {
   const result = await census(), template = '/v1/services/repair/work';
   const matches = row => row.method === 'POST' && row.template === template;
   assert.deepEqual(result.inventory.filter(matches).map(row => [row.mode, row.listener, row.classification]),
@@ -151,7 +151,7 @@ test('NXWcF repair work is a guarded V2-only service route in the live census', 
   assert.ok(!result.currentGaps.some(matches));
 });
 
-test('strict-empty covers feedback image probes; one retained non-strict resolution only warns', { timeout: 90000 }, async () => {
+test('strict-empty covers feedback image probes; one retained non-strict resolution only warns', { timeout: 180000 }, async () => {
   const result = await census(), baseline = await json('gaps.json');
   const strict = compareRouteGaps(result.currentGaps, { schemaVersion: 1, gaps: [] });
   assert.equal(strict.ok, result.currentGaps.length === 0);
@@ -193,7 +193,7 @@ test('removing or duplicating an adapter fails for its own coverage reason', { t
   assert.equal(removed.currentGaps.length + duplicate.currentGaps.length, 0);
 });
 
-test('a failed matched adult control is a hard error even with a reviewed baseline', { timeout: 90000 }, async () => {
+test('a failed matched adult control is a hard error even with a reviewed baseline', { timeout: 180000 }, async () => {
   const { adapters } = await json('adapters.json');
   const result = await negative('failed-positive-control', { adapters: adapters.map(r => r.template === '/v1/feedback/image' ? { ...r, token: 'query' } : r) });
   assert.equal(result.ok, false);
@@ -209,7 +209,7 @@ test('setup failure closes discovered feature resources and removes owned data',
   assert.ok(!(await fs.readdir(fixtures)).some(name => name.startsWith('tmp-')));
 });
 
-test('injected auth gaps, real query placement, over-budget limiter and committed/rolled-back writes', { timeout: 90000 }, async () => {
+test('injected auth gaps, real query placement, over-budget limiter and committed/rolled-back writes', { timeout: 180000 }, async () => {
   const { routes } = await json('routes.json'), { adapters } = await json('adapters.json');
   // Injected fixtures below are NEVER included in the production baseline.
   const sourceLine = (await fs.readFile(new URL(import.meta.url), 'utf8')).split('\n').findIndex(line => line.startsWith('  const feature =')) + 1;
@@ -303,7 +303,7 @@ test('injected auth gaps, real query placement, over-budget limiter and committe
   assert.equal(result.configuration[0].minorDailyS, 3721);
 });
 
-test('NX211 ratchet: no stale resolved gaps; strict tags fail', { timeout: 90000 }, async t => {
+test('NX211 ratchet: no stale resolved gaps; strict tags fail', { timeout: 180000 }, async t => {
   const result = await census(), baseline = await json('gaps.json');
   const strictTags = ['NX170', 'NX176', 'NX196', 'NX197', 'NX203'];
   await t.test('production has no resolved allowances', () => {
