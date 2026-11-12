@@ -1,117 +1,169 @@
-# NX192 CI health budget
+# NX192F CI health budget
 
-STATUS: NO-GO: health_validation
+Dispatch source SHA and pinned comparison base: `edef038ef5d70b485db562d425739047c0da5714`. Branch: `mac/NX192F`. All evidence paths below are relative to `/Users/macstudio/hp-world-work/jobs-out/NX192F`.
 
-Source SHA: `28411bc9bc8d6b14d0f7099afba574d743a927f6`. Branch: `mac/NX192`. The saved base browser function is byte-identical to this SHA; only module import paths and the root URL were relocated for later controlled comparisons (`base-relocation.json`).
+F1 is fixed by readiness deadlines of 150,000 ms for T1 and 240,000 ms for T3. The frozen phase-to-number budget object keeps its existing shape; `healthPhaseDeadlineMs(phase, profile)` selects the profile allowance used by the actual wait, timing row and budget guard. T1 and T3 now run in separate world files, each retaining both real same-origin/context loads and identical original assertions. The worker file, pass predicates, CIFIX7 checks, viewport, flags, runtime and quality settings are unchanged.
 
-Each asynchronous phase now has a deadline, an ordered timing row and a run-budget check. `health.json` retains `phases` and `totalMs`; the CLI writes one fixed-width table to stderr and one JSON line to stdout. A page timer also bounds the six required post-stream renders. Both profiles, real reloads and all 18 original assertion lines remain intact.
+F2 is fixed by restoring the complete pinned horizon input set from local Git objects. All twelve required health runs pass. The largest projected CI file time is 629.972 s, below 840 s. The prior incomplete-input 1.019 calibration is withdrawn.
 
-Worker phases total 80,000 ms; its ENV test has a 5,000 ms limit. World phases total 780,000 ms, including one diagnostic snapshot allowance. The tests explicitly add a 60,000 ms file margin: worker file 145,000 ms and world file 840,000 ms. The world test is in its permitted separate file, with a 780,000 ms test timeout. The worker test timeout is 80,000 ms. The API default run budget is 840,000 ms.
+## Deadline arithmetic
 
-## Inputs and baseline
+| File | Phase sum / test timeout ms | ENV test ms | Margin ms | File sum ms | Cap ms |
+|---|---:|---:|---:|---:|---:|
+| gfx_xb2c_health.test.mjs | 80000 | 5000 | 60000 | 145000 | 840000 |
+| gfx_xb2c_health_world_t1.test.mjs | 565000 | 0 | 60000 | 625000 | 840000 |
+| gfx_xb2c_health_world_t3.test.mjs | 745000 | 0 | 60000 | 805000 | 840000 |
 
-A0 passed for the supplied executable (version 157.0.8103.51) and playwright-core (`environment.txt`). No dependencies were installed. All browser measurements use the unchanged SwiftShader flag and native clocks. The throttled executable wrapper adds `--renderer-process-limit=1 --num-raster-threads=1`; it applies no OS CPU quota. Browser commands ran sequentially.
+The world sums include one failure diagnostic snapshot. Each counts launch/close once, goto/reload once, all eight snapshot phases twice, and profile_close once. Successful world rows sum to their test budget minus the reserved 10,000 ms diagnostic snapshot. The regression evaluates the actual declarations and independently enumerates these phase occurrences.
 
-The untouched checkout lacked external inputs. Its original normal run reached the 1,500 s cap; its first throttled world run lost the browser on T1 reload. The first updated attempts then exposed missing NPC, horizon and audio inputs. Every such failure is retained. No error predicate or skip rule was relaxed.
+## Inputs and complete baseline
 
-Validation exposed inputs in successive cohorts: four NPC model files, then eight files including land PNG/audio, then horizon classes PNGs, followed by the full pinned horizon subtree. All bytes came from the already-local asset commit `0120be106238e95d8db230ce960061a1defa15ec`; no downloads or runtime/asset edits were made. The latest manifest records 1690 files and 84771948 bytes, with source paths and SHA-256 hashes. The lite ambience hash matches its requested URL hash. Versioned manifests retain the earlier cohorts. The replay named base_complete_throttled used the eight-file cohort, which later proved incomplete. Four clean samples with one complete, matched input cohort were not established.
+A0: `timeout 30 "$CHROME_PATH" --version` and `timeout 30 node -e 'import(process.env.PW_PATH).then(m=>console.log(!!m.chromium))'` both exit 0 (`environment.txt`). Version: 157.0.8103.51. No install, download, push or deployment was performed.
 
-| Baseline command / cohort | Exit | File wall, s | Evidence |
+Asset pin: `0120be106238e95d8db230ce960061a1defa15ec`; audio pin: `c3e24bd19b5f79b30cd3c4ba2dbe13dafdd778ea`. `timeout 180 node /Users/macstudio/hp-world-work/jobs-out/NX192F/restore_inputs.mjs` restored and verified 2216 files / 218595061 bytes: 1,684 horizon files (including both classes.png files, land images, core and tiles), 436 audio files and 96 NPC model files. Each horizon/audio byte count and SHA-256 matches its manifest; every restored file matches its pinned Git blob. Missing required inputs: none (`input-manifest.json`, `restore_inputs.log`). Existing optional external-model handling and all HTTP/console predicates remain intact; every acceptance world run has zero unexpected HTTP errors. `timeout 180 node tools/check_assets.mjs` exits 0 (`check_assets.txt`).
+
+The baseline tool was byte-identical to the pinned source before implementation (`base-proof.json`). Baselines below used the complete input cohort, passed every original assertion and completed both profiles. `final_gate.log` is not present in this worktree; the 1111 s CI datum is the supplied task calibration, not a newly read log measurement. No dependency marker was synthesized. The present CI source still sets FILE_TIMEOUT_S=900 at phaseD/noibo_ci.mjs:42.
+
+| Baseline | Exit | File wall s | Evidence |
 |---|---:|---:|---|
-| Original normal, before production edits | 124 | 1500.050 | `base_health.tap` |
-| Original throttled world only | 1 | 135.750 | `base_throttled.tap` |
-| Model-only normal replay | 1 | 1102.740 | `base_matched_normal.tap` |
-| Model-only throttled replay | 1 | 1098.640 | `base_matched_throttled.tap` |
-| Eight-file throttled replay | 1 | 1089.850 | `base_complete_throttled.tap` |
+| normal worker | 0 | 4.648 | base_health.tap |
+| normal combined world | 0 | 180.817 | base_world_normal.tap |
+| throttled worker | 0 | 5.194 | base_worker_throttled.tap |
+| throttled combined world | 0 | 185.436 | base_world_throttled.tap |
 
-Completed baseline subtest times:
+Each `*.run.json` records the exact command, exit, output directory and wall time; TAP retains subtest durations. A1 normal worker used `timeout 1500 node --test --test-concurrency=1 tests/gfx_xb2c_health.test.mjs`; the additional baseline world commands used a 1200 s cap. Throttling used `throttled-chrome.sh`, adding `--renderer-process-limit=1 --num-raster-threads=1` to the supplied executable, with the unchanged SwiftShader flag. No OS CPU quota was applied. All browser runs were serialized.
 
-| Cohort | ENV, s | Worker/cache, s | World, s |
-|---|---:|---:|---:|
-| Original normal | 0.128 | 13.509 | pending |
-| Model-only normal | 0.130 | 5.160 | 1097.147 |
-| Model-only throttled | 0.132 | 5.288 | 1092.833 |
-| Eight-file throttled | 0.130 | 5.309 | 1084.110 |
+## Final health runs
 
-An unfinished baseline subtest is shown as pending rather than assigned an invented completion time. A native 900,000 ms renderer timeout on the old T3 reload is recorded in the model-only baselines.
+Each command is `XB2CHF_HEALTH_OUT=$OUT/hN timeout 1200 node --test --test-concurrency=1 <file>`, with the same normal executable or throttled wrapper as the baseline. Every run exits 0, prints phase tables, has all phase rows OK, and stays within its own test budget. Every normal file finishes below 300 s.
 
-## Final health measurements
+| Run | Lane | Worker wall s | T1 world wall s | T3 world wall s | Result |
+|---|---|---:|---:|---:|---|
+| 1 | normal | 5.284 | 82.756 | 105.954 | PASS |
+| 2 | normal | 5.277 | 82.746 | 106.910 | PASS |
+| 3 | throttled | 4.762 | 86.668 | 108.093 | PASS |
+| 4 | throttled | 5.283 | 83.163 | 107.180 | PASS |
 
-| Run | Lane | Worker exit / wall s | World exit / wall s | World result |
-|---|---|---:|---:|---|
-| 1 | normal | 0 / 5.370 | 1 / 187.420 | FAIL or incomplete |
-| 2 | normal | 0 / 5.310 | 1 / 185.760 | FAIL or incomplete |
-| 3 | throttled | 0 / 4.820 | 1 / 188.580 | FAIL or incomplete |
-| 4 | throttled | 0 / 4.870 | 1 / 186.280 | FAIL or incomplete |
+Evidence: `final_health_N.tap`, `final_world_t1_N.tap`, `final_world_t3_N.tap`, their run JSON files, and `hN/health.json`, `hN/world/T1/health.json`, `hN/world/T3/health.json`. Full execution-order phase rows retain profile/load/deadline/ok.
 
-Each run retains `hN/health.json`, `hN/world/health.json`, phase tables in its two test logs, and source hashes. A passing run requires both profiles and both loads, all phase rows OK, and total time within the test budget. Normal files must also finish below 300 s. Failed earlier attempts are under `attempt-models-only/` and `initial-unseeded/`.
+## Base versus final phases
 
-| World phase | Deadline ms | Base throttled sum s | Final throttled 3 sum s | Final throttled 4 sum s |
-|---|---:|---:|---:|---:|
-| launch | 10000 | 0.214 | 0.257 | 0.239 |
-| goto | 5000 | 0.499 | 0.557 | 1.074 |
-| renderer | 60000 | 939.183 | 50.512 | 49.015 |
-| kits_ready | 70000 | 94.364 | 110.337 | 109.131 |
-| start_click | 5000 | 5.919 | 0.183 | 0.168 |
-| title_hidden | 10000 | 16.840 | 1.962 | 1.906 |
-| teleport | 5000 | 17.961 | 0.131 | 0.136 |
-| lod0_cell | 5000 | 3.027 | 4.763 | 4.354 |
-| post_frames | 15000 | 2.978 | 18.484 | 18.707 |
-| snapshot | 10000 | 0.928 | 0.040 | 0.124 |
-| reload | 5000 | 1.380 | 0.830 | 0.884 |
-| profile_close | 5000 | pending | 0.043 | 0.032 |
-| close | 10000 | 0.100 | 0.182 | 0.222 |
+Phase values sum both loads for the named profile. Baseline launch/close were shared by T1/T3 and are shown in both tables for comparison; count them once when reconstructing the combined baseline file. Final launches/closes belong to separate files.
 
-Sums include every recorded occurrence. The base can stop before the fourth load completes; its snapshot timings can include failure diagnostics. An absent phase is pending, not zero. The base renderer column folds in the original separate MSAA setup call. Full rows retain profile/load labels in the JSON and trace files.
+### T1 world phases (seconds)
+
+| Phase | Base normal | Base throttled | Final normal 1 | Final normal 2 | Final throttled 3 | Final throttled 4 |
+|---|---:|---:|---:|---:|---:|---:|
+| launch | 0.196 | 0.651 | 0.187 | 0.196 | 0.200 | 0.207 |
+| goto | 0.173 | 0.134 | 0.577 | 0.713 | 0.166 | 0.691 |
+| renderer | 25.987 | 25.303 | 25.527 | 25.056 | 26.264 | 25.495 |
+| kits_ready | 46.449 | 47.522 | 46.985 | 47.224 | 49.809 | 47.035 |
+| start_click | 0.143 | 0.141 | 0.158 | 0.147 | 0.175 | 0.163 |
+| title_hidden | 0.946 | 0.848 | 0.935 | 0.933 | 0.933 | 0.958 |
+| teleport | 0.048 | 0.048 | 0.050 | 0.055 | 0.051 | 0.055 |
+| lod0_cell | 2.335 | 2.484 | 2.348 | 2.392 | 2.441 | 2.456 |
+| post_frames | 5.192 | 5.032 | 5.308 | 5.349 | 5.608 | 5.348 |
+| snapshot | 0.017 | 0.084 | 0.016 | 0.017 | 0.016 | 0.090 |
+| reload | 0.249 | 0.208 | 0.231 | 0.242 | 0.451 | 0.197 |
+| profile_close | 0.013 | 0.013 | 0.014 | 0.017 | 0.019 | 0.014 |
+| close | 0.237 | 0.207 | 0.152 | 0.142 | 0.234 | 0.160 |
+
+### T3 world phases (seconds)
+
+| Phase | Base normal | Base throttled | Final normal 1 | Final normal 2 | Final throttled 3 | Final throttled 4 |
+|---|---:|---:|---:|---:|---:|---:|
+| launch | 0.196 | 0.651 | 0.263 | 0.201 | 0.229 | 0.215 |
+| goto | 0.212 | 0.211 | 0.695 | 0.648 | 0.770 | 0.719 |
+| renderer | 24.768 | 24.755 | 26.699 | 26.806 | 27.562 | 27.248 |
+| kits_ready | 60.834 | 64.705 | 63.515 | 65.314 | 65.297 | 65.455 |
+| start_click | 0.014 | 0.018 | 0.155 | 0.154 | 0.167 | 0.158 |
+| title_hidden | 0.959 | 0.942 | 1.057 | 0.975 | 0.955 | 0.947 |
+| teleport | 0.075 | 0.087 | 0.091 | 0.085 | 0.091 | 0.083 |
+| lod0_cell | 1.992 | 1.942 | 2.443 | 1.994 | 2.121 | 2.010 |
+| post_frames | 9.307 | 9.415 | 10.148 | 9.809 | 9.888 | 9.410 |
+| snapshot | 0.015 | 0.014 | 0.020 | 0.015 | 0.017 | 0.016 |
+| reload | 0.374 | 0.350 | 0.339 | 0.381 | 0.381 | 0.369 |
+| profile_close | 0.014 | 0.013 | 0.016 | 0.019 | 0.016 | 0.016 |
+| close | 0.237 | 0.207 | 0.229 | 0.246 | 0.267 | 0.248 |
+
+## Readiness headroom
+
+| Run | Profile | Load | Throttled kits_ready s | Deadline s | Deadline / measured |
+|---|---|---|---:|---:|---:|
+| 3 | T1 | first | 24.593 | 150 | 6.10x |
+| 3 | T1 | second | 25.216 | 150 | 5.95x |
+| 4 | T1 | first | 23.534 | 150 | 6.37x |
+| 4 | T1 | second | 23.502 | 150 | 6.38x |
+| 3 | T3 | first | 33.299 | 240 | 7.21x |
+| 3 | T3 | second | 31.998 | 240 | 7.50x |
+| 4 | T3 | first | 32.560 | 240 | 7.37x |
+| 4 | T3 | second | 32.895 | 240 | 7.30x |
+
+Minimum measured headroom: 5.95x, above the preferred 3x.
 
 ## CI projection
 
-The arithmetic below uses final throttled file wall time × (1111 s / the eight-file throttled base file wall time). Both final files originated in that combined base file. The supplied 1111 s datum is the contract calibration. These figures are diagnostic only: later input additions mean the required clean, matched cohort is incomplete, so the numbers cannot establish GO.
+The supplied 1111 s CI datum belongs to the original combined worker/world file. Its complete-input serialized Mac baseline is the sum of the current worker and combined-world files: 5.194 + 185.436 = 190.630 s. Calibration factor = 1111 / 190.630 = 5.828045. Each new file projection is its measured throttled wall time multiplied by this factor. The baseline passed fully; no timeout or incomplete boot inflated the denominator. Every projection also fits its own Node test budget.
 
-Calibration factor: 1.019.
+| Run | File | Throttled wall s | Projected CI s | Node test budget s | CI cap s |
+|---|---|---:|---:|---:|---:|
+| 3 | h3/health.json | 4.762 | 27.751 | 80 | 840 |
+| 3 | h3/world/T1/health.json | 86.668 | 505.107 | 565 | 840 |
+| 3 | h3/world/T3/health.json | 108.093 | 629.972 | 745 | 840 |
+| 4 | h4/health.json | 5.283 | 30.787 | 80 | 840 |
+| 4 | h4/world/T1/health.json | 83.163 | 484.676 | 565 | 840 |
+| 4 | h4/world/T3/health.json | 107.180 | 624.648 | 745 | 840 |
 
-| Run | Projected worker file s | Projected world file s | Limit s |
-|---|---:|---:|---:|
-| 3 | 4.914 | 192.240 | 840 |
-| 4 | 4.965 | 189.895 | 840 |
+These are projections. The orchestrator must confirm them in the next real Linux CI run. Scope is CI health timing; no visual or hardware performance approval is claimed.
 
-## Regression, controls and selected tests
+## Regression, ENV and negative control
 
-`timeout 300 node --test tests/nx192_xb2c_budget.test.mjs` failed on the unchanged tool with missing exports (`base-red.tap`, exit 1). The final version is also red against the saved base (`base-red-current.tap`). Its final production run passes 7/7 (`final.tap`, exit 0). It checks frozen exports/coverage, file sums, oversized literal waits, stalled stub waits with failed rows, budget exhaustion, native boot callbacks and exact traversal ordering.
+`timeout 300 node --test tests/nx192_xb2c_budget.test.mjs` failed first on unchanged production: 6 pass / 3 fail, exit 1 (`base-red.tap`). This fix-round base already contains the original phase exports; the new failures specifically identify the missing per-profile helper and the old kits_ready:70000 behavior. The final regression also fails against the pinned base (`base-red-final.tap`); before the final 150/240 s update it fails on the previous 90/180 s limits (`headroom-red.tap`). After implementation the same command passes 9/9, exit 0 (`final.tap`). It covers frozen numeric exports/phase coverage, actual per-file sums, identical profile assertions, oversized literals, never-resolving waits, failed timing rows, profile-specific deadlines, budget exhaustion, title-frame controls and exact traversal ordering.
 
-World negative control: `XB2C_HEALTH_STALL_PHASE=post_frames XB2C_HEALTH_TEST_DEADLINE_MS=250 timeout 300 node --test --test-concurrency=1 tests/gfx_xb2c_health_world.test.mjs`. Evidence: `negative.tap` and `negative/world/health.json`.
-Observed post_frames rows: `[{"profile": "T1", "load": "first", "phase": "post_frames", "ms": 251.40612500000134, "deadlineMs": 250, "ok": false}]`. Negative-control check: PASS.
+Missing Chromium/playwright still returns pass:false, an ENV-prefixed skip and profiles:[]; the existing tests explicitly call t.skip for unavailable browser environments. A0 and all real acceptance runs had an available environment. There is no new skip path.
 
-Positive CLI stdout/stderr contract: PASS (`cli.stdout.json`, `cli.stderr.txt`).
+Negative control: `XB2C_HEALTH_STALL_PHASE=post_frames XB2C_HEALTH_TEST_DEADLINE_MS=250 XB2CHF_HEALTH_OUT=$OUT/negative timeout 300 node --test --test-concurrency=1 tests/gfx_xb2c_health_world_t1.test.mjs`. Expected exit 1; error `Error: xb2c_phase_timeout:post_frames:250`. The failed row records 251.957 ms against a 250 ms deadline; the small overshoot is timer/protocol scheduling, with no additional wait allowance. The whole command ends in 48.027 s, including the prior world boot (`negative.tap`, `negative/world/T1/health.json`, `controls.json`). The page-side frame timer and host timer are both retained.
 
-`timeout 180 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 28411bc9bc8d6b14d0f7099afba574d743a927f6 --json --no-cache` selected 44/1416 files, `full:false` (`selector-plan.json`).
+`timeout 180 node tools/qa/gfx/xb2chfu_health.mjs --out $OUT/cli` exits 0: exactly one stdout JSON line and one fixed-width stderr table (`cli.stdout.json`, `cli.stderr.txt`, `controls.json`).
 
-`timeout 1800 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 28411bc9bc8d6b14d0f7099afba574d743a927f6 --run --no-cache` is retained in `selector-run.tap`. No full repository suite was run.
+## Selected tests
 
-Literal selector result:
+`timeout 180 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base edef038ef5d70b485db562d425739047c0da5714 --json --no-cache`: exit 0, selected 46/1417, full:false (`selector-plan.json`, `selector-plan.stderr`).
+
+`timeout 1800 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base edef038ef5d70b485db562d425739047c0da5714 --run --no-cache`: rc=1 (`selector-run.tap`). No full suite was run.
+
+Literal result:
 
 ```text
-No TEST_SELECT summary was produced.
+TEST_SELECT pass=429 fail=19 files=46 ms=802292 skip=10
 ```
 
-## Preserved checks, scope and measurements
+`tests/e10_hermetic_census.test.mjs`: **base/env**, identical failures on pinned base and current source; cause `tests/npc5/nk1b.test.mjs: host path`. Both exact-test commands exit 1. `timeout 180 node $OUT/base_e10.mjs` extracts every pinned tracked test .mjs into an indexed disposable fixture; E10 reads only this set, and the assertion payloads match exactly (`e10-base.tap`, `e10-current.tap`, `e10-base-manifest.json`). Classification evidence: `base-env.json`. These inherited failures are exempt under the Mac host rule.
 
-All four Provides regexes pass (`provides.json`). The frozen exports and actual timeout behavior are covered by the regression and negative control. `preservation.json` verifies all 18 original assertion lines, the worker protocol, both pass predicates, viewport, SwiftShader flag and an empty `js/gfx/**` diff. The real dependency marker was read from the named gate log and is retained in `contract-gate.json`; no marker was synthesized.
+`tests/nx86_mackit_negative_fixture.test.mjs`: **base/env**, identical failures on pinned base and current source; cause `AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found`. Both exact-test commands exit 1. `timeout 780 node $OUT/base_linux_fixtures.mjs` runs only the two exact failing files, each bounded to 180 s, against current and pinned source/fixtures. The same 4 subtests fail on the missing Linux symbol in both versions (`linux-fixture-comparison.json`, `linux-fixture-base-manifest.json`, `nx86-{base,current}.tap`, `nx87-{base,current}.tap`). Classification evidence: `base-env.json`. These inherited failures are exempt under the Mac host rule.
 
-`git diff --stat 28411bc9bc8d6b14d0f7099afba574d743a927f6` is retained in `git_diff_stat.txt`. Only the five WRITE_SET files changed (`scope.json`). Changed-file scans use `scanBrandText` / `brandHits` from `tools/ci_brand_grep.mjs` (`brands.json`).
+`tests/nx87_overlap_fixture_contract.test.mjs`: **base/env**, identical failures on pinned base and current source; cause `AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found`. Both exact-test commands exit 1. `timeout 780 node $OUT/base_linux_fixtures.mjs` runs only the two exact failing files, each bounded to 180 s, against current and pinned source/fixtures. The same 5 subtests fail on the missing Linux symbol in both versions (`linux-fixture-comparison.json`, `linux-fixture-base-manifest.json`, `nx86-{base,current}.tap`, `nx87-{base,current}.tap`). Classification evidence: `base-env.json`. These inherited failures are exempt under the Mac host rule.
 
-The traversal index returned the same candidate as the original calculation. On 43,919 production-coordinate records, its Node microbenchmark fell from 365.9 to 53.4 ms for T1 and 261.0 to 87.7 ms for T3 (`traversal-benchmark.json`). The unused world input payload cost 116–148 ms and 1,391,368 bytes to prepare (`input-benchmark.json`); world runs now avoid it. These microbenchmarks measure input work only.
+`tests/v2/i1e_activation.test.mjs`: **base/env**, identical failures on pinned base and current source; cause `ENOENT: no such file or directory, scandir '/proc'`. Both exact-test commands exit 124. Exact comparison command in both worktrees: `timeout 60 node --test --test-concurrency=1 --test-reporter=tap --test-name-pattern='I1e smoke timeout' tests/v2/i1e_activation.test.mjs`. Exact failing named tests on the complete pinned-base worktree, with unchanged source and preinstalled dependencies. Evidence: `i1e-base.tap`, `i1e-current.tap`. Classification evidence: `base-env.json`. These inherited failures are exempt under the Mac host rule.
 
-The harness holds redundant title renders while keeping boot callbacks, native timers, workers and IDB active. It holds again after all six required real renders, which removes extra render work before capture/reload. The existing software MSAA substitution runs when the renderer is first exposed. Worker tests keep their shared context; world tests use a fresh context per profile and keep each real reload in that same context. Phase and file tables report the combined measured effect.
+`tests/v2/nx07_migration_scope.test.mjs`: **base/env**, identical failures on pinned base and current source; cause `NX75 supervisor requires Linux with readable /proc, prctl(PR_SET_CHILD_SUBREAPER), and Python 3 (python3 on PATH); unsupported platform: darwin`. Both exact-test commands exit 1. Exact comparison command in both worktrees: `timeout 180 node --test --test-concurrency=1 --test-reporter=tap --test-name-pattern='target accepts current catch-up' tests/v2/nx07_migration_scope.test.mjs`. Exact failing named tests on the complete pinned-base worktree, with unchanged source and preinstalled dependencies. Evidence: `nx07-base.tap`, `nx07-current.tap`. Classification evidence: `base-env.json`. These inherited failures are exempt under the Mac host rule.
 
-## Gaps and disposition
+`tests/v2/nx75_migration_fixture_lifetime.test.mjs`: **base/env**, identical failures on pinned base and current source; cause `real migration 220 startup must be held; NX75 supervisor requires Linux with readable /proc and prctl; unsupported platform: darwin`. Both exact-test commands exit 1. Exact comparison command in both worktrees: `timeout 240 node --test --test-concurrency=1 --test-reporter=tap tests/v2/nx75_migration_fixture_lifetime.test.mjs`. Complete exact file on current and the pinned-base checkout; both have 2 passes and the same 4 failures. Evidence: `nx75-base.tap`, `nx75-current.tap`. Classification evidence: `base-env.json`. These inherited failures are exempt under the Mac host rule.
 
-Raw-checkout missing-input failures and every failed timing attempt remain visible. Supplying pinned local bytes repairs the validation input set; it does not weaken an HTTP, console, worker, cache or GL check. CI input availability and actual Linux runtime remain the orchestrator’s next checks. Scope is CPU health and CI timing only; no visual or GPU performance approval is claimed.
+`tests/pages/build_pages.test.mjs`: **base/env**, identical failures on pinned base and current source; cause `Existing source-context/reference refusals in the pinned HEAD plan and its release-gate assertion`. Both exact-test commands exit 1. Exact comparison command in both worktrees: `timeout 360 node --test --test-concurrency=1 --test-reporter=tap --test-name-pattern='kế hoạch dựng từ HEAD|^deploy_pages:' tests/pages/build_pages.test.mjs`. Exact named tests on current and pinned base; both have 2 passes/2 failures, with byte-identical normalized error, code, expected and actual payloads. Evidence: `pages-base.tap`, `pages-current.tap`. Classification evidence: `base-env.json`. These inherited failures are exempt under the Mac host rule.
 
-Unresolved acceptance item: `health_validation`. Required incomplete or failed validation forbids GO.
+The inherited I1e /proc exception left its worker open after every assertion printed. Its current/base exact diagnostic commands both reached their 60 s cap with the same exception. The selector's owned I1e worker and descendants were then terminated; the failure remains in the real selector result, and subsequent selected files ran. PID/action evidence is in `selector-i1e-reap.json`; diagnostic child cleanup is in `diagnostic-process-cleanup.json`. No assertion or selected file was omitted, and no new skip was added.
+
+Own/unclassified selected failures: 0. All new/changed tests pass.
+
+## Provides, scope and final review
+
+All four Provides regexes pass, with export/budget/timeout/browser behavior exercised by the regression, real health runs and stalled-phase control. healthEnvironment and KIT_RUNTIME contracts remain present. `timeout 60 node $OUT/verify.mjs` records `provides.json`, `preservation.json`, `scope.json`, `brands.json`, `source-hashes.json` and `git_diff_stat.txt`: retained worker file and original pass predicates/assertions, empty js/gfx diff, permitted WRITE_SET only and zero changed-file brand hits using scanBrandText/brandHits. `git diff --check` passes. Local input restoration changes only ignored pinned binaries; they are excluded from the commit.
+
+`self_review.md` maps TASK/F1/F2/A0-A6 to commands, exits and evidence. Required implementation and acceptance evidence are complete; the inherited environment failures and real-CI confirmation are stated explicitly.
 
 ## NX192 (2026-11-12)
 
-Budget every possible wait, diagnostic snapshot and teardown before setting a test timeout. Hold only redundant game renders during boot so warm-up callbacks and native worker/IDB clocks keep progressing; retain all six post-stream renders. Establish the complete pinned input set before calibration: a land image can reveal later class-map and tile requests. Preserve every error predicate and keep failed or unmatched fixture cohorts separate from acceptance samples.
+Keep phase budget values numeric and resolve profile-specific readiness through one helper shared by the actual waits and budget declarations. Split profile files before increasing deadlines, count both loads plus diagnostic teardown, and preserve all predicates. Restore the entire hash-checked pinned horizon cohort before calibration: classes, land, core and tiles can be requested at different boot stages. Use only a complete passing baseline as the projection denominator, report each throttled readiness margin, and retain an intentional stalled-phase failure.
 
-STATUS: NO-GO: health_validation
+STATUS: GO

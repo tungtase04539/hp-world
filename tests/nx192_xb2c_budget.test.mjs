@@ -6,7 +6,7 @@ import * as health from '../tools/qa/gfx/xb2chfu_health.mjs';
 
 const worldLoad=['renderer','kits_ready','start_click','title_hidden','teleport','lod0_cell','post_frames','snapshot'];
 // Reserve one diagnostic snapshot on the world failure path, too.
-const phasesFor=world=>['launch',...['T1','T3'].flatMap(()=>['goto',...(world?worldLoad:['snapshot']),'reload',...(world?worldLoad:['snapshot']),...(world?['profile_close']:[])]),...(world?['snapshot']:[]),'close'];
+const phasesFor=(world,profiles=['T1','T3'])=>['launch',...profiles.flatMap(()=>['goto',...(world?worldLoad:['snapshot']),'reload',...(world?worldLoad:['snapshot']),...(world?['profile_close']:[])]),...(world?['snapshot']:[]),'close'];
 
 test('NX192 exports frozen phase ids and a deadline for every phase',()=>{
  assert.ok(Array.isArray(health.XB2C_HEALTH_PHASES),'missing XB2C_HEALTH_PHASES export');
@@ -23,15 +23,35 @@ test('NX192 exports frozen phase ids and a deadline for every phase',()=>{
 
 test('NX192 every health file sums all phase deadlines plus the 60 second margin',async()=>{
  assert.ok(health.XB2C_HEALTH_BUDGET_MS,'missing XB2C_HEALTH_BUDGET_MS export');
- const sum=world=>phasesFor(world).reduce((ms,phase)=>ms+health.XB2C_HEALTH_BUDGET_MS[phase],0);
- const workerBudgetMs=sum(false),worldBudgetMs=sum(true),marginMs=60_000;
+ assert.equal(typeof health.healthPhaseDeadlineMs,'function','missing per-profile healthPhaseDeadlineMs export');
+ const sum=(world,profiles)=>phasesFor(world,profiles).reduce((ms,phase)=>ms+health.healthPhaseDeadlineMs(phase,profiles?.[0]),0);
+ const workerBudgetMs=sum(false),marginMs=60_000,envBudgetMs=5000;
  const source=await fs.readFile(new URL('./gfx_xb2c_health.test.mjs',import.meta.url),'utf8');
- const worldSource=await fs.readFile(new URL('./gfx_xb2c_health_world.test.mjs',import.meta.url),'utf8').catch(error=>{if(error.code==='ENOENT')return null;throw error;});
- const fileBudgets=worldSource?[workerBudgetMs,worldBudgetMs]:[workerBudgetMs+worldBudgetMs];
+ const worldSources=await Promise.all(['t1','t3'].map(profile=>fs.readFile(new URL('./gfx_xb2c_health_world_'+profile+'.test.mjs',import.meta.url),'utf8')));
+ const fileBudgets=[envBudgetMs+workerBudgetMs,...['T1','T3'].map(profile=>sum(true,[profile]))];
  for(const budget of fileBudgets)assert.ok(budget+marginMs<=840_000,JSON.stringify({fileBudgets,marginMs}));
  assert.match(source,/timeout:\s*WORKER_BUDGET_MS/);
- assert.match(worldSource??source,/timeout:\s*WORLD_BUDGET_MS/);
- assert.doesNotMatch(source+(worldSource??''),/timeout:\s*2400000/);
+ for(const [index,worldSource]of worldSources.entries()){
+  assert.match(worldSource,/timeout:\s*WORLD_BUDGET_MS/);
+  // Evaluate the file's actual budget declarations, without registering tests
+  // or launching a browser, against an independent enumeration of its phases.
+  const declarations=worldSource.slice(worldSource.indexOf('const PROFILE='),worldSource.indexOf('\ntest('));
+  const budget=vm.runInNewContext(declarations+'\nWORLD_BUDGET_MS',{B:health.XB2C_HEALTH_BUDGET_MS,healthPhaseDeadlineMs:health.healthPhaseDeadlineMs,assert});
+  assert.equal(budget,fileBudgets[index+1]);
+  assert.match(worldSource,/profiles:\[PROFILE\]/);
+ }
+ assert.equal(worldSources[0].replaceAll("'T1'","'PROFILE'"),worldSources[1].replaceAll("'T3'","'PROFILE'"),'both world files must keep identical assertions');
+ assert.doesNotMatch(source+worldSources.join(''),/timeout:\s*2400000/);
+ await assert.rejects(fs.access(new URL('./gfx_xb2c_health_world.test.mjs',import.meta.url)),{code:'ENOENT'});
+});
+
+test('NX192F readiness has profile deadlines while the phase budget shape stays numeric',()=>{
+ assert.equal(typeof health.healthPhaseDeadlineMs,'function','missing per-profile healthPhaseDeadlineMs export');
+ assert.equal(health.healthPhaseDeadlineMs('kits_ready','T1'),150_000);
+ assert.equal(health.healthPhaseDeadlineMs('kits_ready','T3'),240_000);
+ assert.equal(health.XB2C_HEALTH_BUDGET_MS.kits_ready,240_000);
+ for(const phase of health.XB2C_HEALTH_PHASES)if(phase!=='kits_ready')
+  for(const profile of ['T1','T3'])assert.equal(health.healthPhaseDeadlineMs(phase,profile),health.XB2C_HEALTH_BUDGET_MS[phase]);
 });
 
 test('NX192 health tool has no literal wait timeout of 300 seconds or more',async()=>{
@@ -49,6 +69,7 @@ function stubEnvironment(stall){
   async waitForFunction(fn){
    const phase=fn.toString().includes('kits')?'kits_ready':'renderer';calls.push(phase);
    if(stall===phase)return new Promise(()=>{});
+   if(stall==='kits_ready_timeout'&&phase==='kits_ready'){const error=Error('stub wait timeout');error.name='TimeoutError';throw error;}
   },
   async evaluate(){calls.push('evaluate');}
  };
@@ -70,6 +91,17 @@ test('NX192 a stalled page wait names its phase and records failure within the d
   assert.ok(performance.now()-began<1500,JSON.stringify(result));
   assert.ok(result.totalMs>=row.ms);
   assert.equal(calls.at(-1),'close');
+ }
+});
+
+test('NX192F browser waits use the requested profile readiness deadline',{timeout:5000},async()=>{
+ for(const [profile,deadlineMs]of [['T1',150_000],['T3',240_000]]){
+  const {environment}=stubEnvironment('kits_ready_timeout');
+  const result=await health.browserKitHealth({world:true,profiles:[profile],environment});
+  assert.equal(result.pass,false);
+  assert.match(result.error,new RegExp('xb2c_phase_timeout:kits_ready:'+deadlineMs));
+  const row=result.phases.find(row=>row.phase==='kits_ready');
+  assert.equal(row.profile,profile);assert.equal(row.load,'first');assert.equal(row.deadlineMs,deadlineMs);assert.equal(row.ok,false);
  }
 });
 

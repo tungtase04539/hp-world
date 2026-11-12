@@ -20,10 +20,15 @@ export const XB2C_HEALTH_PHASES=Object.freeze([
  'teleport','lod0_cell','post_frames','snapshot','reload','profile_close','close'
 ]);
 export const XB2C_HEALTH_BUDGET_MS=Object.freeze({
- launch:10_000,goto:5_000,renderer:60_000,kits_ready:70_000,
+ launch:10_000,goto:5_000,renderer:60_000,kits_ready:240_000,
  start_click:5_000,title_hidden:10_000,teleport:5_000,lod0_cell:5_000,
  post_frames:15_000,snapshot:10_000,reload:5_000,profile_close:5_000,close:10_000
 });
+// Keep the public phase -> milliseconds shape. Its readiness value is the
+// maximum; T1 needs a smaller allowance than T3's world shader warm-up.
+export function healthPhaseDeadlineMs(phase,profile){
+ return phase==='kits_ready'&&profile==='T1'?150_000:XB2C_HEALTH_BUDGET_MS[phase];
+}
 const phaseTimeout=(phase,ms)=>Error('xb2c_phase_timeout:'+phase+':'+ms);
 
 export function formatHealthPhases(result){
@@ -128,10 +133,10 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
  const result={schema:'hp-xb2chfu-worker-cache/1',scope:world?'full game, native clocks, SwiftShader/lite':'native worker/cache, no world rendering',originPolicy:world?'one origin; separate context per profile with a real same-context reload':'one browser context and origin; real reload per profile',profiles:[],pageErrors:[],consoleErrors:[],httpErrors:[],failed:[],phases:[],totalMs:0,budgetMs,pass:false};
  let environment=injectedEnvironment;
  const save=()=>{result.totalMs=performance.now()-began;if(out&&!result.skip){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'health.json'),JSON.stringify(result,null,2)+'\n');}};
- const deadlineFor=phase=>Math.min(XB2C_HEALTH_BUDGET_MS[phase],
+ const deadlineFor=(phase,profile)=>Math.min(healthPhaseDeadlineMs(phase,profile),
   !testHooks?.deadlinePhase||testHooks.deadlinePhase===phase?testHooks?.deadlineMs??Infinity:Infinity);
  const phase=async(id,meta,operation)=>{
-  const start=performance.now(),deadlineMs=deadlineFor(id),row={profile:meta?.profile??null,load:meta?.load??null,phase:id,ms:0,deadlineMs,ok:false};
+  const start=performance.now(),deadlineMs=deadlineFor(id,meta?.profile),row={profile:meta?.profile??null,load:meta?.load??null,phase:id,ms:0,deadlineMs,ok:false};
   result.phases.push(row);let timer;
   try{
    // Reserve teardown as well, so an exhausted run can still close Chromium.
