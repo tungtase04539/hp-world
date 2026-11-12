@@ -1,0 +1,471 @@
+{
+  "schema": "npcm-variants/1",
+  "rain": {
+    "guide": "U:c-phuong",
+    "thao_hoa": "R",
+    "coba": "R",
+    "tour_minh": "U:c-teal",
+    "tour_nu": "R",
+    "tour_hong": "R",
+    "dieu_bt": "U:c-indigo",
+    "loc_ho": "P:c-oilskin",
+    "captain": "U:c-navy",
+    "tour_lam": "P:c-indigo",
+    "hue_nhanghi": "R",
+    "sau_bien3": "P:c-oilskin"
+  },
+  "headwear": [
+    {
+      "id": "W01_coba",
+      "kind": "headwear",
+      "socket": "S_HEAD_TOP",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "W01",
+      "bodies": [
+        "coba"
+      ]
+    },
+    {
+      "id": "W07_tour_nu",
+      "kind": "headwear",
+      "socket": "S_HEAD_TOP",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "W07",
+      "bodies": [
+        "tour_nu"
+      ]
+    },
+    {
+      "id": "W02_loc_ho",
+      "kind": "headwear",
+      "socket": "S_HEAD_TOP",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "W02",
+      "bodies": [
+        "loc_ho"
+      ]
+    },
+    {
+      "id": "W05_captain",
+      "kind": "headwear",
+      "socket": "S_HEAD_TOP",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "W05",
+      "bodies": [
+        "captain"
+      ]
+    },
+    {
+      "id": "W03_tour_lam",
+      "kind": "headwear",
+      "socket": "S_HEAD_TOP",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "W03",
+      "bodies": [
+        "tour_lam"
+      ]
+    },
+    {
+      "id": "W04_sau_bien3",
+      "kind": "headwear",
+      "socket": "S_HEAD_TOP",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "W04",
+      "bodies": [
+        "sau_bien3"
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "phone_guide",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "phone",
+      "bodies": [
+        "guide"
+      ]
+    },
+    {
+      "id": "flower_bunch_thao_hoa",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "flower_bunch",
+      "bodies": [
+        "thao_hoa"
+      ]
+    },
+    {
+      "id": "ladle_coba",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "ladle",
+      "bodies": [
+        "coba"
+      ]
+    },
+    {
+      "id": "folded_map_tour_minh",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "folded_map",
+      "bodies": [
+        "tour_minh"
+      ]
+    },
+    {
+      "id": "pestle_tour_nu",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "pestle",
+      "bodies": [
+        "tour_nu"
+      ]
+    },
+    {
+      "id": "phin_tray_tour_hong",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "phin_tray",
+      "bodies": [
+        "tour_hong"
+      ]
+    },
+    {
+      "id": "folder_dieu_bt",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "folder",
+      "bodies": [
+        "dieu_bt"
+      ]
+    },
+    {
+      "id": "fishing_rod_loc_ho",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "fishing_rod",
+      "bodies": [
+        "loc_ho"
+      ]
+    },
+    {
+      "id": "chart_roll_captain",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "chart_roll",
+      "bodies": [
+        "captain"
+      ]
+    },
+    {
+      "id": "helmet_hand_tour_lam",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "helmet_hand",
+      "bodies": [
+        "tour_lam"
+      ]
+    },
+    {
+      "id": "room_keys_hue_nhanghi",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "room_keys",
+      "bodies": [
+        "hue_nhanghi"
+      ]
+    },
+    {
+      "id": "clipboard_sau_bien3",
+      "kind": "prop",
+      "socket": "S_RH",
+      "file": null,
+      "hideWhenRiding": true,
+      "d4Id": "clipboard",
+      "bodies": [
+        "sau_bien3"
+      ]
+    }
+  ],
+  "albedoCorrections": {
+    "tour_hong": {
+      "region": "shirt",
+      "inputSha256": "20a614e1cec545ee4df9fa797cd1d77fbb741102a8702d9f6c653b5460b51341",
+      "outputSha256": "9025fcdc4a9c15e3092e35e755d92c66fbab79e5b8489e61c9bd718da2513dd9",
+      "maskSha256": "1597f0b5765841b98ac9a7759d6247b98fc76a9bb1a919cb7fcc904162d7eaa4",
+      "conceptSha256": "0a76b79d272478f39bfa9dacc06b96645c718b2bec5d6e3ad75cc88e9b8f6c52",
+      "targetLab": [
+        78.44792709785236,
+        3.504282116435886,
+        13.16884765079671
+      ],
+      "sourceLab": [
+        89.80934123855354,
+        2.34419300861477,
+        15.149623982378667
+      ],
+      "correctedLab": [
+        78.48841168513647,
+        3.496034330821296,
+        13.16884765079671
+      ],
+      "dE2000Before": 7.820204461273909,
+      "dE2000After": 0.030246487767897703,
+      "tokenHex": "#E3D3B4",
+      "method": "UV-island/3D-band seeded Lab minus skin + 2px; border-flood paper removal; concept dE76<=14; masked ab shift and L median ratio clamped .8..1.25; lossless PNG; image-only GLB splice",
+      "conceptPixels": 25926,
+      "maskPixels": 2785864,
+      "luminanceScale": 0.8734940710619093,
+      "bindReceiptSha256": "abeb980cdc04b72c7f78aa84ff5f8a624575584812c4c2408d73606bc0fec499"
+    },
+    "tour_nu": {
+      "region": "bib_apron",
+      "inputSha256": "801cea1e6c4896c6b2b8c2fa4b0f25240255e813f7b7c5964349844961a44cf0",
+      "outputSha256": "b068ec37d19c185431e037bf0dd13ac3bc4ae487d583102b5815ad71f57c3001",
+      "maskSha256": "99876cd6602dfe209c059a88296d11e5e1fd70fd95c52aa7feb490fa3169ead3",
+      "conceptSha256": "3331697edb7ab61b81270e9e3a2686964769dea7b76b046dea0d5740ac57e429",
+      "targetLab": [
+        76.9734502666736,
+        3.2061554911952395,
+        13.775615985864388
+      ],
+      "sourceLab": [
+        92.56734358197252,
+        1.0623262263181887,
+        16.67593129628948
+      ],
+      "correctedLab": [
+        76.9087766855061,
+        3.1998595990541667,
+        13.59781678370593
+      ],
+      "dE2000Before": 10.819206528016538,
+      "dE2000After": 0.12146525852528786,
+      "tokenHex": "#E3D3B4",
+      "method": "UV-island/3D-band seeded Lab minus skin + 2px; border-flood paper removal; concept dE76<=14; masked ab shift and L median ratio clamped .8..1.25; lossless PNG; image-only GLB splice",
+      "conceptPixels": 65015,
+      "maskPixels": 1481629,
+      "luminanceScale": 0.8315400149568963,
+      "bindReceiptSha256": "0a9249cf73e0b457a9f04cec8bbaa18f80649352f0d2638fcf9f57a78f86f179"
+    }
+  },
+  "extras": [
+    {
+      "id": "helper_k1_f",
+      "base": "x_trial_f",
+      "zone": "K1",
+      "heightScale": 0.96,
+      "tint": {
+        "shirt": "c-cream",
+        "trousers": "c-indigo"
+      }
+    },
+    {
+      "id": "helper_k1_m",
+      "base": "x_trial_m",
+      "zone": "K1",
+      "heightScale": 1.04,
+      "tint": {
+        "shirt": "c-sand",
+        "trousers": "c-charcoal"
+      }
+    },
+    {
+      "id": "helper_k2_f",
+      "base": "x_trial_f",
+      "zone": "K2",
+      "heightScale": 1.03,
+      "tint": {
+        "shirt": "c-teal",
+        "trousers": "c-navy"
+      }
+    },
+    {
+      "id": "helper_k2_m",
+      "base": "x_trial_m",
+      "zone": "K2",
+      "heightScale": 0.98,
+      "tint": {
+        "shirt": "c-grey-ash",
+        "trousers": "c-brown-earth"
+      }
+    }
+  ],
+  "tintRules": {
+    "tour_hong": {
+      "regions": [
+        {
+          "id": "shirt",
+          "value": 1,
+          "heightBand": [
+            0.48,
+            0.81
+          ],
+          "front": false,
+          "seedHeightBand": [
+            0.6,
+            0.74
+          ],
+          "seedAbsX": [
+            0,
+            0.13
+          ],
+          "labRadius": 24,
+          "conceptBand": [
+            0.48,
+            0.81
+          ],
+          "conceptXBand": [
+            0.28,
+            0.72
+          ]
+        }
+      ]
+    },
+    "tour_nu": {
+      "regions": [
+        {
+          "id": "bib_apron",
+          "value": 1,
+          "heightBand": [
+            0.32,
+            0.79
+          ],
+          "front": true,
+          "seedHeightBand": [
+            0.57,
+            0.69
+          ],
+          "seedAbsX": [
+            0,
+            0.12
+          ],
+          "labRadius": 25,
+          "conceptBand": [
+            0.32,
+            0.79
+          ],
+          "conceptXBand": [
+            0.3,
+            0.7
+          ]
+        }
+      ]
+    },
+    "x_trial_f": {
+      "regions": [
+        {
+          "id": "shirt",
+          "value": 1,
+          "heightBand": [
+            0.49,
+            0.81
+          ],
+          "front": false,
+          "seedHeightBand": [
+            0.6,
+            0.72
+          ],
+          "seedAbsX": [
+            0,
+            0.15
+          ],
+          "labRadius": 23
+        },
+        {
+          "id": "trousers",
+          "value": 2,
+          "heightBand": [
+            0.1,
+            0.49
+          ],
+          "front": false,
+          "seedHeightBand": [
+            0.26,
+            0.4
+          ],
+          "seedAbsX": [
+            0.05,
+            0.22
+          ],
+          "labRadius": 23
+        }
+      ]
+    },
+    "x_trial_m": {
+      "regions": [
+        {
+          "id": "shirt",
+          "value": 1,
+          "heightBand": [
+            0.5,
+            0.82
+          ],
+          "front": false,
+          "seedHeightBand": [
+            0.62,
+            0.73
+          ],
+          "seedAbsX": [
+            0,
+            0.15
+          ],
+          "labRadius": 23
+        },
+        {
+          "id": "trousers",
+          "value": 2,
+          "heightBand": [
+            0.1,
+            0.5
+          ],
+          "front": false,
+          "seedHeightBand": [
+            0.26,
+            0.4
+          ],
+          "seedAbsX": [
+            0.05,
+            0.22
+          ],
+          "labRadius": 23
+        }
+      ]
+    }
+  },
+  "notes": {
+    "rain": "P uses an umbrella in its listed colour; R shelters.",
+    "art": "Null rigid files await NK1h/NK1i; never substitute art.",
+    "l1Tint": "NPCM6 provides tile-space masks.",
+    "correctionExport": "Export corrected GLBs; pin sourceSha256 to correction outputSha256."
+  }
+}
