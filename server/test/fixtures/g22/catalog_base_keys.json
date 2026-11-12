@@ -5,6 +5,7 @@
   "watchdog_stale",
   "rollback_missing",
   "db",
+  "db_pool_saturated",
   "storage",
   "disk",
   "backup",

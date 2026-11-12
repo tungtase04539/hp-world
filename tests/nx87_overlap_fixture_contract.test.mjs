@@ -57,32 +57,43 @@ test('original names, case table and substantive assertion source lines remain p
 });
 
 for (const mode of ['absent', 'misleading']) test('complete original consumer with ' + mode + ' host archives and unrelated cwd', { timeout: 20000 }, async (t) => {
+  t.diagnostic(JSON.stringify({parentMs: 20000, consumerMs: 10000, closeMs: 2000, marginMs: 8000}));
   const result = await runOriginal({ mode, signal: t.signal });
   t.diagnostic(JSON.stringify(summary(result)));
   assertComplete(result);
 });
 
-test('all 32 actual spec mutations fail their relevant original assertion and restore cleanly', { timeout: 100000 }, async (t) => {
-  const before = await runOriginal({ mode: 'absent', signal: t.signal });
-  t.diagnostic(JSON.stringify(summary(before)));
-  assertComplete(before);
-  for (const mutation of mutations) await t.test('permission contract: ' + mutation.name, { timeout: 15000 }, async (child) => {
-    const result = await runOriginal({ mode: 'misleading', mutation, signal: child.signal });
-    child.diagnostic(JSON.stringify(summary(result)));
-    assertComplete(result, { green: false });
-    assert.ok(result.tap.rows.some((row) => !row.ok && row.name === mutation.expectedTest), mutation.name + ' must fail in the complete original consumer');
-    assert.ok(result.stdout.includes(mutation.name));
-    assert.equal(result.consumerSha256, before.consumerSha256, 'mutation changes data only');
-    const original = samples.samples.find((x) => x.name === mutation.name);
-    assert.equal(sha256(fs.readFileSync(path.join(fixtures, 'samples', mutation.name))), original.excerptSha256);
-  });
-  const after = await runOriginal({ mode: 'misleading', signal: t.signal });
-  t.diagnostic(JSON.stringify(summary(after)));
-  assertComplete(after);
-  assert.equal(after.consumerSha256, before.consumerSha256);
+test('all 32 actual spec mutations fail their relevant original assertion and restore cleanly', { timeout: 100000, concurrency: 2 }, async (t) => {
+  // Stop owned work 10 s before the parent. Each consumer has 10 s plus a
+  // 2 s close watchdog inside its 15 s subtest (3 s margin). Two independent
+  // scratch trees run at a time; all 32 assertions are still awaited.
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 90000);
+  const signal = AbortSignal.any([t.signal, controller.signal]);
+  t.diagnostic(JSON.stringify({parentMs: 100000, ownedMs: 90000, parentMarginMs: 10000,
+    mutationMs: 15000, consumerMs: 10000, closeMs: 2000, mutationMarginMs: 3000, concurrency: 2}));
+  try {
+    const before = await runOriginal({ mode: 'absent', signal });
+    t.diagnostic(JSON.stringify(summary(before)));
+    assertComplete(before);
+    await Promise.all(mutations.map(mutation => t.test('permission contract: ' + mutation.name, { timeout: 15000 }, async (child) => {
+      const result = await runOriginal({ mode: 'misleading', mutation, signal: AbortSignal.any([signal, child.signal]) });
+      child.diagnostic(JSON.stringify(summary(result)));
+      assertComplete(result, { green: false });
+      assert.ok(result.tap.rows.some((row) => !row.ok && row.name === mutation.expectedTest), mutation.name + ' must fail in the complete original consumer');
+      assert.ok(result.stdout.includes(mutation.name));
+      assert.equal(result.consumerSha256, before.consumerSha256, 'mutation changes data only');
+      const original = samples.samples.find((x) => x.name === mutation.name);
+      assert.equal(sha256(fs.readFileSync(path.join(fixtures, 'samples', mutation.name))), original.excerptSha256);
+    })));
+    const after = await runOriginal({ mode: 'misleading', signal });
+    t.diagnostic(JSON.stringify(summary(after)));
+    assertComplete(after);
+    assert.equal(after.consumerSha256, before.consumerSha256);
+  } finally { clearTimeout(timer); }
 });
 
 test('missing and inherited-missing inputs fail explicitly in the complete original consumer', { timeout: 30000 }, async (t) => {
+  t.diagnostic(JSON.stringify({parentMs: 30000, consumers: 2, consumerMs: 10000, closeMs: 2000, marginMs: 6000}));
   for (const [omit, expected] of [['A1.md', 'real spec: A1.md'], ['XB5.md', 'real spec: XB5F.md']]) {
     const result = await runOriginal({ mode: 'absent', omit, signal: t.signal });
     t.diagnostic(JSON.stringify(summary(result)));
@@ -96,22 +107,33 @@ test('missing and inherited-missing inputs fail explicitly in the complete origi
 });
 
 test('deadline and abort reap owned descendants and close supervisor handles', { timeout: 10000 }, async (t) => {
-  const program = "const {spawn}=require('node:child_process'); spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'}); console.log('NX87 cleanup probe'); setInterval(()=>{},1000);";
+  const program = "const {spawn}=require('node:child_process'); const child=spawn(process.execPath,['-e',\"console.log('descendant ready');setInterval(()=>{},1000)\"],{stdio:['ignore','pipe','ignore']}); child.stdout.once('data',()=>console.log('NX87 cleanup probe')); if(process.platform==='darwin'){process.on('SIGTERM',()=>child.kill('SIGTERM'));child.once('exit',(code,signal)=>{console.log('NX87 descendant reaped '+JSON.stringify({pid:child.pid,code,signal}));process.exit(0);});} setInterval(()=>{},1000);";
+  // Both modes: startup 2 s + active deadline + close watchdog 2 s.
+  // 4300 + 5000 = 9300 ms, strictly below this parent's 10000 ms (700 ms).
+  t.diagnostic(JSON.stringify({parentMs: 10000, startupMs: 2000, activeMs: [300, 1000], closeMs: 2000, marginMs: 700}));
   for (const mode of ['deadline', 'abort']) {
     const ownedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nx87-cleanup-'));
     const controller = new AbortController();
     let timer;
     try {
-      if (mode === 'abort') timer = setTimeout(() => controller.abort(), 300);
       const result = await measured(process.execPath, ['-e', program], {
         cwd: ownedRoot, env: process.env, ownedRoot,
-        deadlineMs: mode === 'deadline' ? 300 : 3000, signal: controller.signal,
+        readyLine: 'NX87 cleanup probe', startupMs: 2000,
+        onReady: () => { if (mode === 'abort') timer = setTimeout(() => controller.abort(), 300); },
+        deadlineMs: mode === 'deadline' ? 300 : 1000, signal: AbortSignal.any([controller.signal, t.signal]),
       });
       t.diagnostic(JSON.stringify({ mode, ...result }));
       assert.equal(result.requested, mode === 'deadline' ? 'deadline' : 'signal:SIGTERM');
       assert.match(result.stdout, /NX87 cleanup probe/);
       assert.ok(result.observedProcesses.length >= 2, 'probe must observe its descendant');
-      assert.ok(result.reaped.length >= 2, 'subreaper must reap the probe and its descendant');
+      // Darwin has no subreaper API. Its probe waits for its direct child and
+      // reports the real exit event; Linux retains the original orphan/reap path.
+      const nativeReaps = [...result.stdout.matchAll(/^NX87 descendant reaped (.+)$/gm)].map(match => JSON.parse(match[1]));
+      for (const row of nativeReaps) {
+        assert.ok(result.observedProcesses.some(process => process.pid === row.pid));
+        assert.ok(row.code === 0 || row.signal === 'SIGTERM');
+      }
+      assert.ok(new Set([...result.reaped, ...nativeReaps].map(row => row.pid)).size >= 2, 'supervisor and native parent must reap the probe and its descendant');
       assert.deepEqual(result.remainingProcesses, []);
     } finally {
       clearTimeout(timer);

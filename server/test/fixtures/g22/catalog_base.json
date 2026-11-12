@@ -29,6 +29,11 @@
     "CSDL hoặc hàng đợi đồng bộ đang lỗi/tồn đọng.",
     "Kiểm tra kết nối CSDL và hàng đợi xoá Auth/Storage; thử lại sau khi khôi phục."
   ],
+  "db_pool_saturated": [
+    "warning",
+    "Nhóm kết nối CSDL đã đầy và có tác vụ đang chờ.",
+    "Đối chiếu db_pool_waiting và db_pool_total với db_query_ms trước khi tăng poolMax."
+  ],
   "storage": [
     "warning",
     "Dung lượng lưu trữ gần hoặc vượt hạn mức.",
