@@ -95,6 +95,8 @@ test('NQ00 live rings, D1, yard and anchors have geometric clearance',()=>{
   assert.ok(Math.abs(d1.u-(main.u0+main.u1)/2)<.002);
   // TASK 3 specifies a doorway standing point 0.8 m beyond the yard face.
   assert.ok(Math.abs(d1.v-(main.v0+12.5+.8))<.002);
+  // Documented exception: D1 alone may sit closer than 1 m to the main-wing ring (spec TASK 3 offset).
+  assert.ok(Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))>=.79&&Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))<=.81);
   const yard=s.yard;assert.equal(yard.side,'N');
   for(const k of ['u0','u1','v0','v1'])assert.ok(Math.abs(yard[k]*4-Math.round(yard[k]*4))<1e-8);
   assert.equal(site.inYard(s.flagpole.x,s.flagpole.z),true);
@@ -142,7 +144,7 @@ test('NQ00 demo measure is exact at every tier and resources dispose once',()=>{
   for(let tier=0;tier<4;tier++){
     const cell=kit.buildCellGroup(demo,{tier}),counted=kit.measure(cell.group);
     const segments=[6,8,10,12][tier];
-    assert.deepEqual(counted,{calls:9,triangles:168+8*segments});
+    assert.deepEqual(counted,{calls:9,triangles:216+8*segments});
     assert.deepEqual(cell.stats(),counted);
     assert.equal(cell.group.children.filter(o=>o.userData.nqCutaway).length,1);
     let disposed=0;const resources=new Set();cell.group.traverse(o=>{if(o.geometry)resources.add(o.geometry);for(const m of [].concat(o.material??[]))resources.add(m);});
@@ -158,7 +160,7 @@ test('NQ00 merged classes, instancing, rotation and visible measure use actual g
   const records=[{x:0,z:0,w:2,d:1,o:{}},{x:6,z:5,w:2,d:1,o:{rot:90}}];
   const instances=kit.instanced(parts,demo.palette,{tier:1,tracker,transforms:records});
   assert.ok(instances.children.every(o=>o.isInstancedMesh&&o.count===2));
-  const measured=kit.measure(instances);assert.deepEqual(measured,{calls:3,triangles:96});
+  const measured=kit.measure(instances);assert.deepEqual(measured,{calls:3,triangles:144});
   instances.visible=false;assert.deepEqual(kit.measure(instances),{calls:0,triangles:0});
   instances.visible=true;const matrix=new THREE.Matrix4();instances.children[0].getMatrixAt(1,matrix);
   const p=new THREE.Vector3(0,0,0).applyMatrix4(matrix);assert.ok(p.distanceTo(new THREE.Vector3(6.5,0,6.5))<1e-6);

@@ -36,8 +36,14 @@ try{
   const sun=new THREE.DirectionalLight(...(light?.sun?.slice(0,2)??['#fff0d2',2.4]));sun.position.set(3,12,8);scene.add(hemi,sun);
   const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,120);
   const target=new THREE.Vector3(Math.max(3,Math.min(cell.W-3,cell.W/2)),1,Math.max(3,Math.min(cell.D-3,cell.D/2)));
-  const dist=innerWidth<innerHeight?22:18,pitch=42*Math.PI/180,yaw=35*Math.PI/180;
-  camera.position.copy(target).add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist));camera.lookAt(target);camera.updateProjectionMatrix();
+  const pitch=42*Math.PI/180,yaw=35*Math.PI/180,dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+  const corners=[];for(const x of [0,cell.W])for(const y of [0,cell.H??3.4])for(const z of [0,cell.D])corners.push(new THREE.Vector3(x,y,z));
+  let dist=8;
+  for(;dist<90;dist+=.25){ // fit the whole cell box into the frustum, any aspect ratio
+    camera.position.copy(target).addScaledVector(dir,dist);camera.lookAt(target);camera.updateMatrixWorld(true);
+    if(corners.every(c=>{const p=c.clone().project(camera);return Math.abs(p.x)<=.96&&Math.abs(p.y)<=.96;}))break;
+  }
+  camera.far=Math.max(camera.far,dist*3);camera.updateProjectionMatrix();
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
   document.body.append(renderer.domElement);

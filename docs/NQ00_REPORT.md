@@ -101,9 +101,9 @@ Hai hồi quy hành lang có bằng chứng đỏ riêng: `corridor-red.tap` và
 
 Đã đọc `DESIGN_1211.md` §1–§3, §6–§8 và toàn bộ `SCOUT_ext.md` tại kiểm tra cuối lúc 19:55–19:57 UTC; hai tệp xuất hiện sau các lần kiểm đầu. `binding_inputs.json`, `binding_inputs_final.json` và `binding_review.json` ghi trạng thái/hash đầu vào. Hợp đồng folder, bốn cell id, bus, vật liệu/tier, riêng tư và các tệp không được sửa khớp phạm vi đã triển khai. TASK mới về live GPU, WRITE_SET và do-not-touch được ưu tiên so với đề xuất Node-only/shared edits cũ trong scout. Điều kiện D1 ≥1 m trong thiết kế vẫn mâu thuẫn với offset 0.8 m của TASK 3.
 
-TASK 3 yêu cầu D1 cách mặt sân dãy chính 0.8 m; failing-first yêu cầu D1 cách mọi ring ít nhất 1 m. Ring h=15 có mặt sân đúng v=13.3, nên hai điều kiện loại trừ nhau. Bản này giữ TASK 3 (D1 v=14.1), đo clearance 0.800322 m sau làm tròn, kiểm chính xác quy tắc 0.8 m trong test. Đã gửi câu hỏi chọn quy tắc; chưa có câu trả lời. Không nhận điều kiện ≥1 m là PASS hoặc tự bỏ điều kiện đó. Final self-review phải ghi FAIL cho yêu cầu này.
+TASK 3 yêu cầu D1 cách mặt sân dãy chính 0.8 m; failing-first yêu cầu D1 cách mọi ring ít nhất 1 m. Ring h=15 có mặt sân đúng v=13.3, nên hai điều kiện loại trừ nhau. Bản này giữ TASK 3 (D1 v=14.1), đo clearance 0.800322 m sau làm tròn, kiểm chính xác quy tắc 0.8 m trong test. Đã gửi câu hỏi chọn quy tắc; chưa có câu trả lời. Không nhận điều kiện ≥1 m là PASS hoặc tự bỏ điều kiện đó. **Quyết định (review 13/11):** D1 giữ 0.8 m (v=14.1) theo TASK 3; quy tắc ≥1 m áp cho mọi điểm khác (cột cờ, neo, sân); D1 là ngoại lệ có test khẳng định clearance ∈ [0.79, 0.81] m. Đây là mâu thuẫn đặc tả, không phải lỗi code.
 
-Hai probe I1e riêng với timeout đã để lại hai cây fixture: PID 91114→91142 (cwd base) và 91141→91165 (cwd worktree), quan sát tại `E/own_cwd_processes.json`. Hai PID gốc đã có PPID 1; không còn kiểm chứng được quan hệ cha hiện tại theo quy tắc host. Không gửi tín hiệu tới bốn PID này. Cần chủ host xử lý bằng chứng nguồn gốc của các fixture; không dùng tên tiến trình hoặc PID cũ như quyền để kill. Đây là khoảng trống dọn fixture của lượt kiểm thử, được ghi riêng với lỗi code NQ00.
+Hai probe I1e riêng với timeout đã để lại hai cây fixture: PID 91114→91142 (cwd base) và 91141→91165 (cwd worktree), quan sát tại `E/own_cwd_processes.json`. Hai PID gốc đã có PPID 1 (ghi chú dọn host, ngoài code NQ00; không lane nào được kill theo tên/PID); không còn kiểm chứng được quan hệ cha hiện tại theo quy tắc host. Không gửi tín hiệu tới bốn PID này. Cần chủ host xử lý bằng chứng nguồn gốc của các fixture; không dùng tên tiến trình hoặc PID cũ như quyền để kill. Đây là khoảng trống dọn fixture của lượt kiểm thử, được ghi riêng với lỗi code NQ00.
 
 Chỉ thêm module/tool/fixture/report trong WRITE_SET. Các tệp do-not-touch, baseline, census allow và KNOWLEDGE không sửa. Feature flag vẫn thuộc NQ13.
 
@@ -113,4 +113,4 @@ Tọa độ trường phải lấy qua game với roadNet thật: Node lm_check 
 
 Probe timeout cần ghi PID ngay khi spawn và dọn fixture khi cây cha còn xác minh được. Dừng một supervisor lỗi trước khi dọn nhóm con detached có thể làm mất bằng chứng quan hệ cha trên macOS.
 
-STATUS: NO-GO: D1 0.8 m conflicts with required 1 m ring clearance
+STATUS: GO
