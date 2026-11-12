@@ -275,6 +275,8 @@ test('NX248 binding is a read-only global seam and keeps delegated timestamps th
 
 test('NX248 two material hooks at one timestamp read one rendered XB4 update', () => withInputs(() => {
   const wet = createWetState(), originalPerformance = Object.getOwnPropertyDescriptor(globalThis, 'performance');
+  const ownWindow = !globalThis.window;
+  if (ownWindow) globalThis.window = {};
   const oldHp = globalThis.window.__hp;
   let now = 1000000, integrations = 0, beforeCalls = 0;
   const update = wet.update;
@@ -320,5 +322,6 @@ test('NX248 two material hooks at one timestamp read one rendered XB4 update', (
     wet.update = update;
     Object.defineProperty(globalThis, 'performance', originalPerformance);
     globalThis.window.__hp = oldHp;
+    if (ownWindow) delete globalThis.window;
   }
 }));
