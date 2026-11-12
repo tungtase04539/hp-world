@@ -1113,7 +1113,10 @@ async function runRide(host,d,setup,summary) {
     for(const [px,pz]of plan.points.slice(1)){
       while(Math.hypot(px-x,pz-z)>.02){
         await sleep(100);
-        const now=performance.now(),dt=(now-last)/1000,distance=Math.hypot(px-x,pz-z),step=Math.min(distance,8*dt);
+        // Heartbeats may have reported the old pose during a delayed tick.
+        // Spend at most one movement tick here; elapsed stationary time cannot
+        // become a jump immediately after that fresh heartbeat.
+        const now=performance.now(),dt=Math.min(.1,(now-last)/1000),distance=Math.hypot(px-x,pz-z),step=Math.min(distance,8*dt);
         minSpacing=Math.min(minSpacing,now-last);last=now;
         x+=(px-x)*step/distance;z+=(pz-z)*step/distance;
         const yaw=Math.atan2(px-x,pz-z);
