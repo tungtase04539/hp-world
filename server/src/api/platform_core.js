@@ -32,24 +32,36 @@ export function splitReward(amount, ids) {
 // All coordinates and clock values come from server accepted STATE, never a finish packet.
 export class RaceGuard {
   constructor({ checkpoints, speedMps, minMs = 2000, now = Date.now }) {
-    this.checkpoints = checkpoints; this.speedMps = speedMps; this.minMs = minMs; this.now = now;
+    if (!Array.isArray(checkpoints) || !speedMps || typeof speedMps !== 'object' || Array.isArray(speedMps)) throw new TypeError('Invalid race configuration');
+    const points = Array.from(checkpoints, point => {
+      const { x, z, radius } = point ?? {};
+      if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(radius) || radius < 0) throw new TypeError('Invalid race checkpoint');
+      return { x, z, radius };
+    });
+    const speeds = { ...speedMps };
+    if (!Number.isFinite(minMs) || minMs < 0 || Reflect.ownKeys(speeds).some(key => !Number.isFinite(speeds[key]) || speeds[key] < 0)) throw new TypeError('Invalid race limits');
+    this.checkpoints = points; this.speedMps = speeds; this.minMs = minMs; this.now = now;
     this.state = new Map();
   }
   start(id) { this.state.delete(id); }
   sample(id, x, z, vehicle = 'walk') {
     const t = this.now(), old = this.state.get(id);
-    if (!Number.isFinite(x) || !Number.isFinite(z)) return { ok: false, reason: 'bad_position' };
-    const next = { x, z, t, checkpoint: old?.checkpoint ?? 0, started: old?.started ?? t, lastCheckpointAt: old?.lastCheckpointAt };
-    const dt = old ? (t-old.t)/1000 : 0, d = old ? Math.hypot(x-old.x,z-old.z) : 0;
+    if (!Number.isFinite(t) || !Number.isFinite(x) || !Number.isFinite(z)) return { ok: false, reason: 'bad_position' };
+    const dt = old ? (t-old.t)/1000 : 0, d = old ? Math.hypot(x-old.x,z-old.z) : 0, elapsedMs = old ? t-old.started : 0;
+    if (!Number.isFinite(dt) || !Number.isFinite(d) || !Number.isFinite(elapsedMs)) return { ok: false, reason: 'bad_position' };
     const cap = this.speedMps[vehicle];
-    if (!Number.isFinite(cap) || (old && (dt < 0 || (dt === 0 ? d > 0 : d > cap * dt + 3)))) return { ok: false, reason: d >= 100 ? 'position_jump' : 'speed', distance: Math.round(d) };
+    const limit = Number.isFinite(cap) ? cap * dt + 3 : NaN;
+    if (!Number.isFinite(limit) || (old && (dt < 0 || t < (old.lastCheckpointAt ?? old.t) || (dt === 0 ? d > 0 : d > limit)))) return { ok: false, reason: d >= 100 ? 'position_jump' : 'speed', distance: Math.round(d) };
+    const next = { x, z, t, checkpoint: old?.checkpoint ?? 0, started: old?.started ?? t, lastCheckpointAt: old?.lastCheckpointAt };
     this.state.set(id,next); return { ok: true };
   }
   checkpoint(id, index) {
     const s = this.state.get(id), point = this.checkpoints[index];
     const t=this.now();
-    if (!s || !point || index !== s.checkpoint || Math.hypot(s.x-point.x,s.z-point.z) > point.radius || t-(s.lastCheckpointAt??s.started) < this.minMs) return { ok: false, reason: 'checkpoint' };
-    s.checkpoint++;s.lastCheckpointAt=t;return { ok: true, finished: s.checkpoint === this.checkpoints.length, elapsedMs: t-s.started };
+    if (!Number.isFinite(t) || !s || !point || index !== s.checkpoint || t < s.t) return { ok: false, reason: 'checkpoint' };
+    const d = Math.hypot(s.x-point.x,s.z-point.z), elapsedMs = t-s.started, sinceCheckpoint = t-(s.lastCheckpointAt??s.started);
+    if (!Number.isFinite(d) || d > point.radius || !Number.isFinite(elapsedMs) || elapsedMs < 0 || !Number.isFinite(sinceCheckpoint) || sinceCheckpoint < this.minMs) return { ok: false, reason: 'checkpoint' };
+    s.checkpoint++;s.lastCheckpointAt=t;return { ok: true, finished: s.checkpoint === this.checkpoints.length, elapsedMs };
   }
 }
 export function referralCode(secret, accountId) {

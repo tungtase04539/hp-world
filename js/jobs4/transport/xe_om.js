@@ -184,6 +184,7 @@ export function mountPassengerTransport(host, ports, id) {
       hint = `${en ? 'Wants' : 'Ý khách'}: ${task.want === 'fast' ? en ? 'Fast' : 'Nhanh' : en ? 'Smooth' : 'Êm'} · ${
         (en ? ['Happy', 'Neutral', 'Unhappy'] : ['Vui', 'Bình thường', 'Khó chịu'])[mood === 1.25 ? 0 : mood === 1 ? 1 : 2]}${eventText ? ' · ' + eventText : ''}`;
       try { if (ports.signals?.read?.(freezeData({ ...pose }))?.red) hint += en ? ' · Red signal' : ' · Đèn đỏ'; } catch { /* Optional visual information never interrupts capture. */ }
+      if (task.congestion) hint = ((limit, label) => (label.length + limit.length + hint.length <= 64 ? label : '') + limit + hint)(`≤${task.congestion.overspeedKmh} km/h · `, `${task.congestion.label[lang] || task.congestion.label.vi} · `);
     } else hint = task.convoy?.size > 1 ? `${(en ? { tai_xe: 'Driver', truong_doan: 'Leader', thanh_vien: 'Member' } :
       { tai_xe: 'Tài xế', truong_doan: 'Trưởng đoàn', thanh_vien: 'Thành viên' })[task.role]} · ${task.convoy.size} ${en ? 'vehicles' : 'xe'} · ${task.convoy.gapM.join('–')} m` :
       task.regularCustomer ? en ? 'Returning customer' : 'Khách quen' : task.rental ? en ? 'Rental vehicle' : 'Xe thuê' : '';

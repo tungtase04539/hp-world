@@ -3,6 +3,7 @@ import { gameTime, gameHourFloat, realMsUntilGameHour } from '../clock.js';
 import { mechanicPlugin } from '../jobs/service/mechanic.js';
 import { createJobHost } from '../jobs/host.js';
 import { npcStateAt } from '../npc_schedule.js';
+import { createStreetShelter } from '../npc80/shelter.js';
 import { streetEventsAt } from './street.js';
 import { zoneOf } from './objects.js';
 import { validNow } from './geo.js';
@@ -20,6 +21,11 @@ const dataKeys = ['policy', 'tables', 'records', 'anchors', 'paths'];
 const tableKeys = ['jobs', 'economy', 'ranks', 'events', 'world_v2', 'objects', 'transit_geo'];
 const makeKeys = ['occurrence', 'seed', 'nowMs', 'position', 'raining', 'data'];
 const scoreKeys = ['task', 'events', 'elapsedMs', 'occurrence', 'nowMs', 'position', 'raining', 'data', 'leadNpcId'];
+const shelterSources = new WeakMap();
+function shelterFor(tables) {
+  if (!shelterSources.has(tables)) shelterSources.set(tables, createStreetShelter(tables));
+  return shelterSources.get(tables);
+}
 const plain = value => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const exact = (value, keys) => plain(value) && Reflect.ownKeys(value).length === keys.length && keys.every(key => {
   const descriptor = Object.getOwnPropertyDescriptor(value, key);
@@ -81,10 +87,10 @@ function context({ occurrence, nowMs, position, raining, data }) {
   const records = data.records.filter(record => record?.id === leadNpcId), record = records[0];
   if (records.length !== 1 || record.zone !== matched.zone) return ruleError('invalid_npc');
   const states = [nowMs, nowMs - 2000].map(at => npcStateAt(record, data.anchors, data.paths,
-    { ...gameTime(at), hourFloat: gameHourFloat(at) }, { raining }));
+    { ...gameTime(at), hourFloat: gameHourFloat(at) }, { raining, shelter: shelterFor(data.tables) }));
   const usable = state => {
     const point = data.anchors.points?.[state.anchorId];
-    const weather = raining ? 'wet' : 'dry';
+    const weather = state.wet ? 'wet' : 'dry';
     const routeId = data.paths.npcBlocks?.[leadNpcId]?.[weather]?.[state.blockIndex];
     const route = data.paths.routes?.[routeId];
     return state.ok !== false && point?.npcId === leadNpcId && point.zone === matched.zone && route?.to === state.anchorId &&
