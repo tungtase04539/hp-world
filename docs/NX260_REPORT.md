@@ -198,4 +198,9 @@ filesystem transaction across independent external file writes. Interrupted runs
 have no global aggregate test count; the literal selector line above is limited
 to the 60-file completion run.
 
-STATUS: NO-GO: server/test/pre_c2b_ops.test.js:58 uses HTTP; an out-of-scope HTTPS fixture update is required
+Review fix (rev/NX260): pre_c2b_ops.test.js now configures https://storage.test and
+preloads server/test/fixtures/pre_c2b_fetch_loopback.mjs (test-only fetch rewrite to the
+local fixture server); production keeps the HTTPS-only rule and the "no write before a
+corrupt object" assertion is unchanged.
+
+STATUS: GO
