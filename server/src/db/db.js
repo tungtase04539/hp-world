@@ -6,7 +6,7 @@
 //   await db.query(sql, params)    → { rows, rowCount }
 //   await db.one(sql, params)      → first row | null
 //   await db.exec(sql)             multi-statement SQL, no params (migrations)
-//   await db.tx(async (q) => …)    transaction; q has query/one/exec; throws → ROLLBACK
+//   await db.tx(async (q) => …)    transaction; q has query/one/exec/beforeCommit; throws → ROLLBACK
 //   await db.ping()                → round-trip ms
 //   await db.close()
 // Type normalisation (both drivers): int8/bigserial → JS number (ids/counters/money stay < 2^53), bytea → Uint8Array
@@ -191,7 +191,10 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
       resetOutcome(outcome);
       try {
         const out = await pgl.transaction(async tx => {
-          const result = await fn(wrapL(tx));
+          const deferred = [], q = wrapL(tx);
+          q.beforeCommit = work => deferred.push(work);
+          const result = await fn(q);
+          for (const work of deferred) await work();
           // PGlite dispatches its implicit COMMIT immediately after this callback returns. A callback/statement
           // failure never reaches here; a PostgreSQL error reply to COMMIT is also a definite rejection.
           outcome.commitSent = true;
