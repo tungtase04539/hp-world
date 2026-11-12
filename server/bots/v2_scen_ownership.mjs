@@ -22,9 +22,10 @@ const safeFailure=e=>/^(?:nx110|i1g)_[a-z0-9_]+$/.test(e?.message??'')?e.message
 
 function optionsOf(input){
   need(input&&Object.getPrototypeOf(input)===Object.prototype,'options');
-  const allowed=['actors','gameMinutes','seed','runId','out','signal','onPhase','testClock','captureWritable'];
+  const allowed=['actors','gameMinutes','seed','runId','out','signal','onPhase','testClock','captureWritable','transport'];
   need(Object.keys(input).every(k=>allowed.includes(k)),'options');
-  const o={actors:20,gameMinutes:30,seed:110,runId:'nx110_'+Date.now(),...input};
+  const o={actors:20,gameMinutes:30,seed:110,runId:'nx110_'+Date.now(),transport:'ws',...input};
+  need(o.transport==='ws'||o.transport==='uws','options');
   need(Number.isSafeInteger(o.actors)&&o.actors>=1&&o.actors<=20,'options');
   need(Number.isFinite(o.gameMinutes)&&o.gameMinutes>0&&o.gameMinutes<=1440,'options');
   need(Number.isSafeInteger(o.seed)&&o.seed>=0&&o.seed<=0xffffffff,'options');
@@ -166,7 +167,7 @@ export async function runOwnershipScenario(input={}){
       o.signal?.addEventListener('abort',abort,{once:true});
     });checkSignal();
   }
-  async function until(fn,ms,code){const end=performance.now()+ms;do{checkSignal();if(await fn())return;await pause(100);}while(performance.now()<end);fail(code);}
+  async function until(fn,ms,code,intervalMs=100){const end=performance.now()+ms;do{checkSignal();if(await fn())return;await pause(intervalMs);}while(performance.now()<end);fail(code);}
   async function cohort(work){
     const results=await Promise.allSettled(actors.map(work));
     const rejected=results.find(r=>r.status==='rejected');if(rejected)throw rejected.reason;
@@ -194,7 +195,10 @@ export async function runOwnershipScenario(input={}){
       import('../../js/shared/v2/own.js'),import('../../js/terrain.js'),import('../../js/xsection.js'),
       import('../../js/shared/quant.js'),import('../../js/shared/v2/shop_sim.js')]);
     summary.clock.minimumRealSeconds=o.gameMinutes*clock.GAME_DAY_S/1440;
-    const config={...testConfig({INVITE_REQUIRED:'false',TRANSPORT:'uws',NET_WORKERS:'0',QUEST3_ENABLED:'true',RELOCATE_RADIUS_M:'0'}),v2:{enabled:true}};
+    // Ownership uses real HTTP/WS routes without requiring a native I/O backend.
+    // Native admission remains explicit (and mandatory for the CLI below).
+    summary.transport={requested:o.transport,actual:null};
+    const config={...testConfig({INVITE_REQUIRED:'false',TRANSPORT:o.transport,NET_WORKERS:'0',QUEST3_ENABLED:'true',RELOCATE_RADIUS_M:'0'}),v2:{enabled:true}};
     summary.configHash=sha(JSON.stringify(configProjection(publicConfig(config))));
     run={runId:o.runId,seed:o.seed,baseHash:identity.baseHash,sourceHash:identity.sourceHash,configHash:summary.configHash};
     const lifetime={register(app){
@@ -213,10 +217,15 @@ export async function runOwnershipScenario(input={}){
       });
     }};
     phase='boot';
+    if(o.transport==='uws'){
+      const {loadUws}=await import('../src/net/transport.js');
+      need(loadUws(),'native_unavailable');
+    }
     server=await bootTestServer({}, {config,log:safeLog,features:[['nx110_capture_lifetime',lifetime],...FEATURES]});
+    summary.transport.actual=server.app.ws.kind;
     await whenI1Ready(server.app);
     for(const feature of I1_FEATURES)for(const service of feature.provides)need(server.app.has(service),'feature_missing');
-    need(server.app.ws.kind==='uws'&&config.db.driver==='pglite','native_server');
+    need(server.app.ws.kind===o.transport&&config.db.driver==='pglite','scenario_server');
     summary.features=I1_FEATURES.map(f=>({name:f.name,provides:[...f.provides]}));
     const tables=server.app.get('shop4WorldTables'),geometry=server.app.get('shop4Geometry');
     need(equal(server.app.get('shop4').tables,tables),'composed_tables');
@@ -328,7 +337,7 @@ export async function runOwnershipScenario(input={}){
     async function supply(a,lotId){
       await call(a,'/v1/shop4/command',intent('menu',{lotId,shopType:'tra_da',price}));
       await call(a,'/v1/shop4/command',intent('restock',{lotId,quantity:stockQuantity}));
-      const start=Math.floor(clock.gameHourFloat(Date.now()));
+      const start=Math.floor(clock.gameHourFloat(server.app.nowMs()));
       await call(a,'/v1/shop4/command',intent('hours',{lotId,start,end:(start+23)%24}));
       await call(a,'/v1/shop4/command',intent('open',{lotId}));
     }
@@ -377,12 +386,27 @@ export async function runOwnershipScenario(input={}){
     await observe('owned');
     const accrualReady=performance.now()+Math.ceil(86400000/vehicle.passivePerDay)+100;
     await pause(Math.max(0,Math.max(captureAt+summary.clock.minimumRealSeconds*1000,accrualReady)-performance.now()));
-    await cohort(async a=>{
+    async function settle(a){
       // GETs use the normal producer state routes to settle committed accrual.
       for(const url of ['/v1/shop4','/v1/fleet']){
         const r=await fetch(server.game+url,{headers:{authorization:'Bearer '+a.accessToken},signal:AbortSignal.timeout(10000)});
         if(r.status!==200){summary.errors.http++;fail('state_http');}await r.json();
       }
+    }
+    if(!o.testClock){
+      // A short capture can outlast the first fleet credit while a shop still
+      // awaits its first customer. Observe committed earnings from both real
+      // producers; coarse polls leave time for integer till accrual.
+      await until(async()=>{
+        await cohort(settle);
+        const credits=(await server.app.db.query(`SELECT account_id,source FROM v2_passive_credit
+          WHERE account_id=ANY($1::uuid[]) AND source IN ('shop4_passive','fleet_accrual') AND applied>0
+          GROUP BY account_id,source`,[actors.map(a=>a.account.id)])).rows;
+        return actors.every(a=>['shop4_passive','fleet_accrual'].every(source=>credits.some(r=>r.account_id===a.account.id&&r.source===source)));
+      },120000,'passive_income_timeout',5000);
+    }
+    await cohort(async a=>{
+      await settle(a);
       const collect={action:'collect',requestId:intent('collect').requestId};
       const day=clock.vnDay(server.app.nowMs()),before=await server.app.db.tx(q=>server.app.get('v2passive').load(q,a.account.id,day));
       await bought(a,'/v1/services',collect);
@@ -458,7 +482,7 @@ function cliArgs(args){
     const value=args[++i];need(typeof value==='string'&&!value.startsWith('--'),'options');values[key]=value;
   }
   return {actors:Number(values.actors??20),gameMinutes:Number(values['game-minutes']??30),seed:Number(values.seed??110),
-    runId:values['run-id']??'nx110_'+Date.now(),out:values.out};
+    runId:values['run-id']??'nx110_'+Date.now(),out:values.out,transport:'uws'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
   const abort=new AbortController(),stop=()=>abort.abort();

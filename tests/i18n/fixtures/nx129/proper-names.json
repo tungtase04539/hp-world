@@ -1,0 +1,359 @@
+{
+  "sha": "f3e0d216df5fc6c4c36ca5c6596bcb4787454600",
+  "policy": "Real place names and real dish names stay in Vietnamese. Exact strings only, no diacritic-wide exemption.",
+  "rows": [
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_da_cua",
+      "vi": "Bánh đa cua"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "nem_cua_be",
+      "vi": "Nem cua bể"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_mi_que",
+      "vi": "Bánh mì que"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "bun_ca_cay",
+      "vi": "Bún cá cay"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "tra_da",
+      "vi": "Trà đá"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "ca_phe",
+      "vi": "Cà phê phin"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "bac_xiu",
+      "vi": "Bạc xỉu"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "ca_phe_muoi",
+      "vi": "Cà phê muối"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "xoi",
+      "vi": "Xôi sáng"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "com_ben",
+      "vi": "Cơm bến sông"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "com_ca",
+      "vi": "Cơm ca cảng"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "com_phuong",
+      "vi": "Cơm bình dân"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_cuon",
+      "vi": "Bánh cuốn"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "bun_rieu",
+      "vi": "Bún riêu"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "bun_oc",
+      "vi": "Bún ốc"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "pho_bo",
+      "vi": "Phở bò"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "pho_ga",
+      "vi": "Phở gà"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_da_tron",
+      "vi": "Bánh đa trộn"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "bun_cha",
+      "vi": "Bún chả"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "bun_dau",
+      "vi": "Bún đậu"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_beo",
+      "vi": "Bánh bèo Hải Phòng"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "sui_din",
+      "vi": "Sủi dìn"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "che_do_den",
+      "vi": "Chè đỗ đen"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "che_do_xanh",
+      "vi": "Chè đỗ xanh"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_duc_lac",
+      "vi": "Bánh đúc lạc"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_ran",
+      "vi": "Bánh rán nhân đỗ"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "chao_ca",
+      "vi": "Cháo cá"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "chao_suon",
+      "vi": "Cháo sườn"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "banh_goi",
+      "vi": "Bánh gối"
+    },
+    {
+      "source": "content/v2/foods.json",
+      "id": "mien_ga",
+      "vi": "Miến gà"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "opera",
+      "vi": "Nhà hát lớn Hải Phòng"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "quanhoa",
+      "vi": "Quán hoa"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "lechan",
+      "vi": "Tượng đài Nữ tướng Lê Chân"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "lake",
+      "vi": "Hồ Tam Bạc"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "market",
+      "vi": "Chợ Sắt"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "cathedral",
+      "vi": "Nhà thờ chính tòa Hải Phòng"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "postoffice",
+      "vi": "Bưu điện trung tâm"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "museum",
+      "vi": "Bảo tàng Hải Phòng"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "station",
+      "vi": "Ga Hải Phòng"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "bridge",
+      "vi": "Cầu Hoàng Văn Thụ"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "binhbridge",
+      "vi": "Cầu Bính"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "port",
+      "vi": "Cảng Hải Phòng"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "doson",
+      "vi": "Bãi biển Đồ Sơn"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "hondau",
+      "vi": "Hải đăng Hòn Dấu"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "catba",
+      "vi": "Cát Bà & Vịnh Lan Hạ"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "thptnq",
+      "vi": "Trường THPT Ngô Quyền"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "thcsnq",
+      "vi": "Trường THCS Ngô Quyền"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "thcstp",
+      "vi": "Trường THCS Trần Phú"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "dennghe",
+      "vi": "Đền Nghè"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "dinhhk",
+      "vi": "Đình Hàng Kênh"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "chuahang",
+      "vi": "Chùa Dư Hàng"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "dentamky",
+      "vi": "Đền Tam Kỳ"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "nhnn",
+      "vi": "Ngân hàng Nhà nước"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "ubnd",
+      "vi": "UBND thành phố Hải Phòng"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "rap78",
+      "vi": "Rạp Tháng Tám"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "nhaken",
+      "vi": "Nhà Kèn"
+    },
+    {
+      "source": "js/landmarks.js via jobs_service.landmarks",
+      "id": "bvviettiep",
+      "vi": "Bệnh viện Hữu nghị Việt Tiệp"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Hải Phòng"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Nhà hát lớn"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Quán hoa"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Lê Chân"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Đền Nghè"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Rạp Tháng Tám"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Ngô Quyền"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Nhà thờ chính tòa"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Bưu điện"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Bảo tàng"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Ngân hàng Nhà nước"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Chợ Sắt"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Tam Bạc"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "sông Cấm"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Sông Cấm"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Cầu Bính"
+    },
+    {
+      "source": "authored Sổ facts (exact name/short form)",
+      "vi": "Cầu Hoàng Văn Thụ"
+    }
+  ]
+}

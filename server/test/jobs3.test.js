@@ -83,7 +83,7 @@ test('aggregate failure rolls back contract, wallet and XP together', async t =>
   const failingDb = { ...db, tx: work => db.tx(q => work({
     ...q,
     query: (sql, params) => {
-      if (params?.[2] === 'job_gross') throw new Error('aggregate_unavailable');
+      if (params?.[2] === 'job_gross' || (typeof params?.[0] === 'string' && params[0].includes('job_gross'))) throw new Error('aggregate_unavailable');
       return q.query(sql, params);
     },
   })) };
