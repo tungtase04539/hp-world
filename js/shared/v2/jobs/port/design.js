@@ -2140,31 +2140,37 @@ export const PORT_DESIGN = freezeData({
         {
           "id": "phieu",
           "vi": "Nhận phiếu xếp",
+          "en": "Receive the loading slip",
           "what": "Paper slip card (HTML) shows the pallet plan: 6–12 pieces, top view, numbered."
         },
         {
           "id": "nhac",
           "vi": "Nhấc kiện",
+          "en": "Lift the package",
           "what": "Walk to the pile / truck bed; hold to lift. Heavier = longer hold (300–600 ms) and a slower walk."
         },
         {
           "id": "mang",
           "vi": "Mang tới pallet",
+          "en": "Carry it to the pallet",
           "what": "Balance bubble sways with steps; hard turns tilt it."
         },
         {
           "id": "dat",
           "vi": "Đặt theo ô",
+          "en": "Place it in the marked space",
           "what": "Ghost slot snaps; release when the ghost turns green."
         },
         {
           "id": "chen",
           "vi": "Chèn chống xô",
+          "en": "Chock it to prevent shifting",
           "what": "Gap glows on the stack side; tap/press F to push in a wood chock."
         },
         {
           "id": "chang",
           "vi": "Chằng dây (Thợ trở lên)",
+          "en": "Secure with straps (Worker or above)",
           "what": "Strap over the stack: 2 ratchet taps per strap."
         }
       ],
@@ -2472,31 +2478,37 @@ export const PORT_DESIGN = freezeData({
         {
           "id": "phieu",
           "vi": "Nhận lệnh cẩu",
+          "en": "Receive the crane order",
           "what": "Order chip: container id + from → to (ship cell / stack slot / truck)."
         },
         {
           "id": "ha_khung",
           "vi": "Hạ khung chụp",
+          "en": "Lower the spreader",
           "what": "Move the spreader over the box, lower until the 4 corner brackets glow."
         },
         {
           "id": "khoa",
           "vi": "Khoá chốt",
+          "en": "Lock the latches",
           "what": "Press Khoá when all 4 corners read green; twistlock clunk."
         },
         {
           "id": "nang_di",
           "vi": "Nâng và di chuyển",
+          "en": "Lift and move",
           "what": "Lift clear (≥ 1 m above the tallest stack on the path), travel, damp the sway."
         },
         {
           "id": "ha_dat",
           "vi": "Hạ vào vị trí",
+          "en": "Lower into position",
           "what": "Bracket ghost at the target; slow down near the end; soft touchdown."
         },
         {
           "id": "mo",
           "vi": "Mở chốt",
+          "en": "Release the latches",
           "what": "Unlock, lift the empty spreader 1 m."
         }
       ],
@@ -2782,31 +2794,37 @@ export const PORT_DESIGN = freezeData({
         {
           "id": "xuong",
           "vi": "Ra tàu bằng xuồng",
+          "en": "Take a boat to the ship",
           "what": "Short ride on the pilot boat (player seated, 20–40 s, skippable after the first time)."
         },
         {
           "id": "thang",
           "vi": "Leo thang dây",
+          "en": "Climb the rope ladder",
           "what": "Timing ring: the pilot boat rises on the swell; press when the ring closes on the band."
         },
         {
           "id": "buong_lai",
           "vi": "Lên buồng lái",
+          "en": "Enter the bridge",
           "what": "Handover chip from the NPC captain; HUD switches to ship gauges."
         },
         {
           "id": "luong",
           "vi": "Lái theo luồng phao",
+          "en": "Steer along the buoyed channel",
           "what": "5–9 buoys; keep the predicted track inside the channel."
         },
         {
           "id": "keo",
           "vi": "Gọi tàu kéo",
+          "en": "Call a tugboat",
           "what": "Near the berth: tug markers appear; Q/E push left/right."
         },
         {
           "id": "cap",
           "vi": "Cập cầu",
+          "en": "Berth the ship",
           "what": "Approach speed and angle readouts; fenders squeeze."
         }
       ],
@@ -3092,31 +3110,37 @@ export const PORT_DESIGN = freezeData({
         {
           "id": "nhan",
           "vi": "Nhận đường hàn",
+          "en": "Receive the weld seam",
           "what": "1–3 seams highlighted on the work piece with numbers."
         },
         {
           "id": "lam_sach",
           "vi": "Mài, làm sạch (Học việc)",
+          "en": "Grind and clean (Apprentice)",
           "what": "Drag back and forth over rust patches until the bare metal shows (paint-reveal)."
         },
         {
           "id": "moi",
           "vi": "Mồi hồ quang",
+          "en": "Strike the arc",
           "what": "Touch the start dot; mask view fades in."
         },
         {
           "id": "keo",
           "vi": "Kéo mỏ dọc đường nối",
+          "en": "Draw the torch along the seam",
           "what": "Stay in the band, steady speed, watch the heat."
         },
         {
           "id": "go_xi",
           "vi": "Gõ xỉ",
+          "en": "Chip the slag",
           "what": "Tap the slag strip to chip it off (3–5 taps)."
         },
         {
           "id": "soi",
           "vi": "Soi đường hàn",
+          "en": "Inspect the weld",
           "what": "Cooled bead shows rated segments."
         }
       ],
@@ -3373,26 +3397,31 @@ export const PORT_DESIGN = freezeData({
         {
           "id": "cong",
           "vi": "Thủ tục cổng",
+          "en": "Complete gate procedures",
           "what": "Slip card vs world: tick each field Khớp / Sai, then stamp \"Cho qua\"."
         },
         {
           "id": "cau",
           "vi": "Nhận hàng dưới cẩu",
+          "en": "Receive cargo under the crane",
           "what": "Stop inside the lane box under the crane (1 m tolerance)."
         },
         {
           "id": "chay",
           "vi": "Ôm cua có tải",
+          "en": "Turn with a load",
           "what": "Tip warning when cornering fast."
         },
         {
           "id": "lui",
           "vi": "Lùi rơ-moóc vào ô",
+          "en": "Reverse the trailer into the space",
           "what": "High rear camera, path prediction, distance chip."
         },
         {
           "id": "xong",
           "vi": "Xác nhận",
+          "en": "Confirm",
           "what": ""
         }
       ],
@@ -3572,6 +3601,7 @@ export const PORT_DESIGN = freezeData({
   "groupTasks": {
     "ca_tau": {
       "vi": "Ca tàu lớn",
+      "en": "Large ship shift",
       "jobs": [
         "lai_cau",
         "boc_xep",
@@ -3607,6 +3637,7 @@ export const PORT_DESIGN = freezeData({
     },
     "tug_push": {
       "vi": "Đẩy tàu vào cầu",
+      "en": "Push the ship to the berth",
       "jobs": [
         "hoa_tieu"
       ],
@@ -3614,6 +3645,7 @@ export const PORT_DESIGN = freezeData({
     },
     "weld_pair": {
       "vi": "Hàn đôi",
+      "en": "Pair welding",
       "jobs": [
         "tho_han",
         "tho_han"
@@ -3768,6 +3800,7 @@ export const PORT_DESIGN = freezeData({
     "props": {
       "sts_crane": {
         "vi": "Cẩu bờ (cẩu giàn chân đế)",
+        "en": "Quay crane (portal gantry crane)",
         "role": "lai_cau Thợ+, ca_tau",
         "builder": "js/jobs4/port/crane.js (procedural, NOT js/lm)",
         "dims": {
@@ -3899,6 +3932,7 @@ export const PORT_DESIGN = freezeData({
       },
       "rtg_trainer": {
         "vi": "Cẩu khung bánh lốp (bãi tập)",
+        "en": "Rubber-tyred gantry crane (training yard)",
         "role": "lai_cau Học việc",
         "dims": {
           "spanM": 12,
@@ -3945,6 +3979,7 @@ export const PORT_DESIGN = freezeData({
       },
       "spreader": {
         "vi": "Khung chụp container",
+        "en": "Container spreader",
         "dims": {
           "L20": 6.06,
           "L40": 12.19,
@@ -3989,6 +4024,7 @@ export const PORT_DESIGN = freezeData({
       },
       "container_20": {
         "vi": "Container 20 feet",
+        "en": "20-foot container",
         "dims": {
           "L": 6.058,
           "W": 2.438,
@@ -4011,6 +4047,7 @@ export const PORT_DESIGN = freezeData({
       },
       "container_40": {
         "vi": "Container 40 feet",
+        "en": "40-foot container",
         "dims": {
           "L": 12.192,
           "W": 2.438,
@@ -4032,12 +4069,14 @@ export const PORT_DESIGN = freezeData({
       },
       "container_stack": {
         "vi": "Bãi container",
+        "en": "Container yard",
         "rules": "see STACK",
         "tris": "per container",
         "calls": 2
       },
       "truck_chassis_slot": {
         "vi": "Ô đặt trên rơ-moóc",
+        "en": "Trailer slot",
         "note": "Target brackets only; the chassis model is D7. Brackets at the ISO casting centres of the box size on the order; box floor on the twistlocks at y = 1.39 m above the road (D7 skeletal_trailer_40: deck 1.33 m + twistlock, D7 vehicles.json is the authority).",
         "tris": {
           "T3": 32,
@@ -4050,6 +4089,7 @@ export const PORT_DESIGN = freezeData({
       },
       "ship_cell_guides": {
         "vi": "Khung dẫn hầm tàu",
+        "en": "Ship hold cell guides",
         "note": "Vertical L rails 0.2 × 0.2 at each cell corner, hold depth 8 m; cells 20 or 40 feet. Part of the ship mesh (feeder_120).",
         "tris": {
           "T3": 400,
@@ -4062,6 +4102,7 @@ export const PORT_DESIGN = freezeData({
       },
       "windsock": {
         "vi": "Cờ gió",
+        "en": "Windsock",
         "dims": {
           "poleM": 6,
           "sockM": 1.8,
@@ -4083,6 +4124,7 @@ export const PORT_DESIGN = freezeData({
       },
       "quay": {
         "vi": "Mép cầu cảng",
+        "en": "Quay edge",
         "parts": [
           [
             "edge",
@@ -4121,14 +4163,17 @@ export const PORT_DESIGN = freezeData({
       },
       "bollards": {
         "vi": "Cọc bích",
+        "en": "Bollards",
         "ref": "quay.bollards"
       },
       "quay_fenders": {
         "vi": "Đệm va",
+        "en": "Quay fenders",
         "ref": "quay.fenders"
       },
       "pilot_boat": {
         "vi": "Xuồng hoa tiêu",
+        "en": "Pilot boat",
         "dims": {
           "LOA": 14.5,
           "beam": 4.6,
@@ -4196,6 +4241,7 @@ export const PORT_DESIGN = freezeData({
       },
       "cargo_ship_60": {
         "vi": "Tàu hàng nhỏ",
+        "en": "Small cargo ship",
         "dims": {
           "LOA": 60,
           "beam": 11,
@@ -4228,6 +4274,7 @@ export const PORT_DESIGN = freezeData({
       },
       "cargo_ship_98": {
         "vi": "Tàu hàng tổng hợp",
+        "en": "General cargo ship",
         "dims": {
           "LOA": 98,
           "beam": 16.6,
@@ -4260,6 +4307,7 @@ export const PORT_DESIGN = freezeData({
       },
       "feeder_120": {
         "vi": "Tàu container feeder",
+        "en": "Feeder container ship",
         "dims": {
           "LOA": 120,
           "beam": 20,
@@ -4297,6 +4345,7 @@ export const PORT_DESIGN = freezeData({
       },
       "tug_24": {
         "vi": "Tàu kéo",
+        "en": "Tugboat",
         "dims": {
           "LOA": 24,
           "beam": 9,
@@ -4320,6 +4369,7 @@ export const PORT_DESIGN = freezeData({
       },
       "buoy_port": {
         "vi": "Phao bên trái luồng (đỏ)",
+        "en": "Port-side channel buoy (red)",
         "dims": {
           "bodyDia": 1.6,
           "aboveWaterM": 2.8,
@@ -4340,6 +4390,7 @@ export const PORT_DESIGN = freezeData({
       },
       "buoy_stbd": {
         "vi": "Phao bên phải luồng (xanh)",
+        "en": "Starboard-side channel buoy (green)",
         "dims": {
           "bodyDia": 1.6,
           "aboveWaterM": 2.8,
@@ -4359,6 +4410,7 @@ export const PORT_DESIGN = freezeData({
       },
       "buoy_cardinal_n": {
         "vi": "Phao báo hiệu phía bắc (bãi cạn)",
+        "en": "North cardinal buoy (shoal)",
         "dims": {
           "bodyDia": 1.6,
           "aboveWaterM": 3.4,
@@ -4378,6 +4430,7 @@ export const PORT_DESIGN = freezeData({
       },
       "pilot_ladder": {
         "vi": "Thang dây hoa tiêu",
+        "en": "Pilot ladder",
         "dims": {
           "stepW": 0.48,
           "stepD": 0.115,
@@ -4403,6 +4456,7 @@ export const PORT_DESIGN = freezeData({
       },
       "weld_rig": {
         "vi": "Bộ đồ hàn",
+        "en": "Welding kit",
         "role": "tho_han",
         "parts": [
           [
@@ -4508,6 +4562,7 @@ export const PORT_DESIGN = freezeData({
       },
       "pallet_1210": {
         "vi": "Pa-lét 1,2 × 1,0",
+        "en": "Pallet 1.2 × 1.0",
         "dims": [
           1.2,
           1,
@@ -4527,6 +4582,7 @@ export const PORT_DESIGN = freezeData({
       },
       "sack_25": {
         "vi": "Bao 25 kg",
+        "en": "25 kg sack",
         "dims": [
           0.9,
           0.5,
@@ -4547,6 +4603,7 @@ export const PORT_DESIGN = freezeData({
       },
       "sack_50": {
         "vi": "Bao 50 kg",
+        "en": "50 kg sack",
         "dims": [
           0.95,
           0.55,
@@ -4566,6 +4623,7 @@ export const PORT_DESIGN = freezeData({
       },
       "carton_s": {
         "vi": "Thùng giấy nhỏ",
+        "en": "Small carton",
         "dims": [
           0.4,
           0.3,
@@ -4586,6 +4644,7 @@ export const PORT_DESIGN = freezeData({
       },
       "carton_m": {
         "vi": "Thùng giấy vừa",
+        "en": "Medium carton",
         "dims": [
           0.6,
           0.4,
@@ -4605,6 +4664,7 @@ export const PORT_DESIGN = freezeData({
       },
       "crate_wood": {
         "vi": "Thùng gỗ",
+        "en": "Wooden crate",
         "dims": [
           1,
           0.8,
@@ -4625,6 +4685,7 @@ export const PORT_DESIGN = freezeData({
       },
       "bale_cloth": {
         "vi": "Kiện vải",
+        "en": "Cloth bale",
         "dims": [
           0.8,
           0.6,
@@ -4644,6 +4705,7 @@ export const PORT_DESIGN = freezeData({
       },
       "chock_wood": {
         "vi": "Nêm chèn gỗ",
+        "en": "Wooden chock",
         "dims": [
           0.3,
           0.1,
@@ -4662,6 +4724,7 @@ export const PORT_DESIGN = freezeData({
       },
       "strap_ratchet": {
         "vi": "Dây chằng tăng đơ",
+        "en": "Ratchet strap",
         "dims": {
           "widthMm": 50
         },
@@ -4679,6 +4742,7 @@ export const PORT_DESIGN = freezeData({
       },
       "hand_truck": {
         "vi": "Xe đẩy tay 2 bánh",
+        "en": "2-wheel hand truck",
         "dims": {
           "heightM": 1.2,
           "plate": [
@@ -4700,11 +4764,13 @@ export const PORT_DESIGN = freezeData({
       },
       "cargo_pile": {
         "vi": "Đống hàng",
+        "en": "Cargo pile",
         "rule": "6–20 pieces from the task list, seeded, never floating (each piece rests on the ground or on a piece ≥ 60 % under it)",
         "calls": "instanced"
       },
       "forklift_15": {
         "vi": "Xe nâng 1,5 tấn",
+        "en": "1.5-tonne forklift",
         "role": "boc_xep Thợ",
         "dims": {
           "lengthNoForks": 2.25,
@@ -4761,6 +4827,7 @@ export const PORT_DESIGN = freezeData({
       },
       "pallet_rack": {
         "vi": "Giá kê pa-lét",
+        "en": "Pallet rack",
         "dims": {
           "bayW": 2.7,
           "depth": 1.1,
@@ -4787,6 +4854,7 @@ export const PORT_DESIGN = freezeData({
       },
       "yard_marks": {
         "vi": "Vạch bãi",
+        "en": "Yard markings",
         "note": "Bay numbers painted on the ground (canvas digits, white, 0.8 m), lane lines port.quay_edge 0.15 m; decal atlas, 1 call.",
         "tris": {
           "T3": 2,
@@ -4799,6 +4867,7 @@ export const PORT_DESIGN = freezeData({
       },
       "gate_booth": {
         "vi": "Chốt cổng cảng",
+        "en": "Port gate booth",
         "dims": [
           2,
           2,
@@ -4820,6 +4889,7 @@ export const PORT_DESIGN = freezeData({
       },
       "gate_barrier": {
         "vi": "Thanh chắn",
+        "en": "Barrier arm",
         "dims": {
           "armM": 6
         },
@@ -4839,6 +4909,7 @@ export const PORT_DESIGN = freezeData({
       },
       "container_code_panel": {
         "vi": "Ô mã container",
+        "en": "Container code panel",
         "dims": [
           0.8,
           0.25
@@ -4855,6 +4926,7 @@ export const PORT_DESIGN = freezeData({
       },
       "seal_tag": {
         "vi": "Kẹp chì",
+        "en": "Seal tag",
         "dims": [
           0.04,
           0.12
