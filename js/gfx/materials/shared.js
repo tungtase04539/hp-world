@@ -9,9 +9,14 @@ async function json(file,optional=false){
  if(!r.ok)throw Error('XB9 material input '+r.status+': '+file);return r.json();
 }
 export function loadMaterialInputs(){
- return inputPromise??=(async()=>{const [catalog,residency,mapping,texManifest]=await Promise.all([
+ if(inputPromise)return inputPromise;
+ const attempt=(async()=>{const [catalog,residency,mapping,texManifest]=await Promise.all([
   json('content/gfx/materials.json'),json('content/gfx/material_residency.json'),json('content/gfx/lm_materials.json'),json('content/gfx/textures.json',true)]);
-  return {catalog,residency,mapping,texManifest};})();
+  return {catalog,residency,mapping,texManifest};})().catch(error=>{
+  if(inputPromise===attempt)inputPromise=undefined;
+  throw error;
+ });
+ return inputPromise=attempt;
 }
 export function landmarkRows(mapping,catalog,texManifest){
  const tokens=createTokens(catalog),modules={},ids=new Set();
@@ -59,10 +64,11 @@ export function sharedMaterialLibrary(options={}){
  if(!BUDGET[profile])throw Error('Invalid shared material profile '+profile);
  if(sessionPromise){if(profile!==sessionProfile)throw Error('Shared material profile already fixed at '+sessionProfile);return sessionPromise;}
  sessionProfile=profile;
- return sessionPromise=(async()=>{
+ let textures,ownsTextures=false,lib;
+ const attempt=(async()=>{
   const inputs=options.catalog?options:await loadMaterialInputs(),catalog=inputs.catalog,residency=inputs.residency;
   const texManifest=options.texManifest===undefined?inputs.texManifest:options.texManifest;
-  let textures=options.textures,ownsTextures=false;
+  textures=options.textures;
   if(texManifest?.rows?.length&&!textures){
    const {createTextureSystem}=await import('../textures.js');
    textures=createTextureSystem({renderer:options.renderer,profile,budget:{profiles:BUDGET,rules:catalog.render.texturePolicy},manifest:texManifest});ownsTextures=true;await textures.ready;
@@ -71,9 +77,17 @@ export function sharedMaterialLibrary(options={}){
   const capacityPlan=landmarkCapacities({profile,catalog,residency,rows,caps:textures?.info().caps??{}});
   const wetUniform=options.wetUniform??(await import(new URL('../../weather.js',import.meta.url).href)).WEATHER_WET_U;
   const registerWarm=options.registerWarm??(await import(new URL('../warmup.js',import.meta.url).href)).registerWarm;
-  const lib=createMaterialLibrary({...options,profile,catalog,residency,texManifest,textures,wetUniform,registerWarm,capacities:options.capacities??capacityPlan.capacities});
+  lib=createMaterialLibrary({...options,profile,catalog,residency,texManifest,textures,wetUniform,registerWarm,capacities:options.capacities??capacityPlan.capacities});
   await lib.ready;lib.landmarkCapacityPlan=capacityPlan;
   if(ownsTextures){const dispose=lib.dispose;lib.dispose=()=>{dispose();textures.dispose();};}
   return lib;
- })();
+ })().catch(error=>{
+  // Only failed attempts unwind their owned resources; preserve the cause even
+  // if either disposer fails, and leave successful page-session leases intact.
+  try{lib?.dispose();}catch{}
+  if(ownsTextures)try{textures.dispose();}catch{}
+  if(sessionPromise===attempt){sessionPromise=undefined;sessionProfile=undefined;}
+  throw error;
+ });
+ return sessionPromise=attempt;
 }

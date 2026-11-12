@@ -113,15 +113,28 @@ export function createSsrLite({renderer,profile}={}) {
  function capture(sceneColor,sceneDepth,camera,uvScale) {
   if(!enabled||disposed)return;if(!renderer||!sceneColor||!sceneDepth||!camera)throw Error('xb4d: SSR capture needs renderer, resolved color/depth and camera');
   renderer.getDrawingBufferSize(size);const w=Math.max(1,Math.ceil((sceneColor.image?.width??size.x)*scale)),h=Math.max(1,Math.ceil((sceneColor.image?.height??size.y)*scale));
-  if(!target){target=new WebGLRenderTarget(w,h,{count:2,type:HalfFloatType,format:RGBAFormat,depthBuffer:false,minFilter:LinearFilter,magFilter:LinearFilter});target.textures[1].type=FloatType;target.textures[1].minFilter=target.textures[1].magFilter=NearestFilter;target.texture.name='gfx4d SSR previous colour';target.textures[1].name='gfx4d SSR previous linear depth';}
-  else if(target.width!==w||target.height!==h)target.setSize(w,h);
+  const old=renderer.getRenderTarget(),oldFace=renderer.getActiveCubeFace?.(),oldMip=renderer.getActiveMipmapLevel?.();
   const sx=uvScale?.x??uvScale?.[0]??1,sy=uvScale?.y??uvScale?.[1]??1;
-  const vw=Math.max(1,Math.floor(w*sx)),vh=Math.max(1,Math.floor(h*sy));target.viewport.set(0,0,vw,vh);target.scissor.copy(target.viewport);target.scissorTest=true;
+  const vw=Math.max(1,Math.floor(w*sx)),vh=Math.max(1,Math.floor(h*sy));
   const sw=sceneColor.image?.width??size.x,sh=sceneColor.image?.height??size.y;
-  copyUniforms.gfx4d_sceneColor.value=sceneColor;copyUniforms.gfx4d_sceneDepth.value=sceneDepth;copyUniforms.gfx4d_captureScale.value.set(Math.floor(sw*sx)/sw,Math.floor(sh*sy)/sh);copyUniforms.gfx4d_captureTexel.value.set(1/sw,1/sh);copyUniforms.gfx4d_nearFar.value.set(camera.near,camera.far);copyUniforms.gfx4d_orthographic.value=+!!camera.isOrthographicCamera;
-  const old=renderer.getRenderTarget();try{renderer.setRenderTarget(target);quad.render(renderer);}finally{renderer.setRenderTarget(old);}
-  uniforms.gfx4d_historyColor.value=target.textures[0];uniforms.gfx4d_historyDepth.value=target.textures[1];uniforms.gfx4d_historyScale.value.set(vw/w,vh/h);uniforms.gfx4d_historyValid.value=1;
-  uniforms.gfx4d_prevView.value.copy(camera.matrixWorldInverse);uniforms.gfx4d_prevVP.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);setCamera(camera);captures++;
+  // The only history target may be reallocated or partly overwritten below.
+  uniforms.gfx4d_historyValid.value=0;
+  let failed=false,failure;
+  try{
+   if(!target){target=new WebGLRenderTarget(w,h,{count:2,type:HalfFloatType,format:RGBAFormat,depthBuffer:false,minFilter:LinearFilter,magFilter:LinearFilter});target.textures[1].type=FloatType;target.textures[1].minFilter=target.textures[1].magFilter=NearestFilter;target.texture.name='gfx4d SSR previous colour';target.textures[1].name='gfx4d SSR previous linear depth';}
+   else if(target.width!==w||target.height!==h)target.setSize(w,h);
+   target.viewport.set(0,0,vw,vh);target.scissor.copy(target.viewport);target.scissorTest=true;
+   copyUniforms.gfx4d_sceneColor.value=sceneColor;copyUniforms.gfx4d_sceneDepth.value=sceneDepth;copyUniforms.gfx4d_captureScale.value.set(Math.floor(sw*sx)/sw,Math.floor(sh*sy)/sh);copyUniforms.gfx4d_captureTexel.value.set(1/sw,1/sh);copyUniforms.gfx4d_nearFar.value.set(camera.near,camera.far);copyUniforms.gfx4d_orthographic.value=+!!camera.isOrthographicCamera;
+   renderer.setRenderTarget(target);quad.render(renderer);
+  }catch(error){failed=true;failure=error;}
+  try{renderer.setRenderTarget(old,oldFace,oldMip);}catch(error){
+   if(!failed)throw error;
+   // Keep the original thrown value, even when it cannot carry cleanup detail.
+   try{Object.defineProperty(failure,'ssrRestoreError',{value:error,configurable:true});}catch{}
+  }
+  if(failed)throw failure;
+  uniforms.gfx4d_historyColor.value=target.textures[0];uniforms.gfx4d_historyDepth.value=target.textures[1];uniforms.gfx4d_historyScale.value.set(vw/w,vh/h);
+  uniforms.gfx4d_prevView.value.copy(camera.matrixWorldInverse);uniforms.gfx4d_prevVP.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);setCamera(camera);captures++;uniforms.gfx4d_historyValid.value=1;
  }
  return {enabled,uniforms,GLSL:enabled?rayGLSL(steps):OFF_GLSL,material,setCamera,capture,get historyTexture(){return target?.textures[0]??null;},get historyTarget(){return target;},info:()=>({profile,enabled,steps,resolutionScale:scale,qaOn,captures,drawCallsPerCapture:enabled?1:0,width:target?.width??0,height:target?.height??0,historyValid:!!uniforms.gfx4d_historyValid.value}),dispose(){if(disposed)return;disposed=true;target?.dispose();quad?.dispose();material?.dispose();uniforms.gfx4d_historyValid.value=0;uniforms.gfx4d_historyColor.value=null;uniforms.gfx4d_historyDepth.value=null;}};
 }
