@@ -40,7 +40,7 @@ export function createSchoolAtlas({ tier, createCanvas = (w, h) => {
       for (let pane = 0; pane < 10; pane++) {
         const lit = night && (pane * 7 + i * 3) % 10 < 3;
         rect(cell, .105 + pane % 5 * .16, .2 + Math.floor(pane / 5) * .22, .14, .19,
-          lit ? style.trim : shade(style.fence.color, night ? .17 : .65));
+          lit ? 0xffd98a : shade(style.fence.color, night ? .17 : .65));
       }
       rect(cell, .04, .69, .92, .025, night ? shade(style.trim, .25) : style.trim);
       for (let rail = 0; rail < 6; rail++) rect(cell, .06 + rail * .17, .69, .015, .12, night ? shade(style.trim, .25) : style.trim);

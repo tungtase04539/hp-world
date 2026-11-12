@@ -22,6 +22,8 @@ async function ownImport(name) {
 const B = await ownImport('build'), T = await ownImport('tex'), D = await ownImport('data');
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/sc02/schools.json', import.meta.url)));
 const SCHOOLS = D.SCHOOLS || fixture.schools;
+const polygonSchool = s => s.synth !== 2 && s.poly.length;
+const POLYGON_SCHOOL = SCHOOLS.find(polygonSchool) || fixture.schools.find(polygonSchool);
 const CAPS = [
   { mass: 8000, calls: 1, detail: 400, dc: 1, MiB: .7, K: 3, ledger: 6 },
   { mass: 15000, calls: 2, detail: 1000, dc: 1, MiB: 1.4, K: 4, ledger: 8 },
@@ -185,7 +187,7 @@ for (const tier of [0, 1, 2, 3]) {
   });
   test('SC03 T' + tier + ' array hashes and injected canvas commands are deterministic', () => {
     assert.deepEqual(digest(B.buildMassing(SCHOOLS, { tier, planFn: planned })), digest(B.buildMassing(SCHOOLS, { tier, planFn: planned })));
-    const s = SCHOOLS[0], before = JSON.stringify(s);
+    const s = POLYGON_SCHOOL, before = JSON.stringify(s);
     assert.deepEqual(digest(B.buildDetail(s, { tier, planFn: planned })), digest(B.buildDetail(s, { tier, planFn: planned })));
     assert.equal(JSON.stringify(s), before);
     const a = recorder(), b = recorder();
@@ -193,7 +195,7 @@ for (const tier of [0, 1, 2, 3]) {
     assert.deepEqual(a.rects, b.rects);
   });
   test('SC03 T' + tier + ' gate gap, explicit post spacing and gate-only campus', () => {
-    const s = SCHOOLS[0], p = structuredClone(planned(s, tier));
+    const s = POLYGON_SCHOOL, p = structuredClone(planned(s, tier));
     const g = p.gate = { x: 30, z: 30, th: .47, w: 6, h: 3.6, kind: 'piersLintel' };
     const u = [Math.cos(g.th), -Math.sin(g.th)], n = [Math.sin(g.th), Math.cos(g.th)];
     const at = x => [g.x + u[0] * x, g.z + u[1] * x];
@@ -207,6 +209,19 @@ for (const tier of [0, 1, 2, 3]) {
     const noPosts = B.buildDetail(s, { tier, planFn: () => ({ ...p, fence: p.fence.map(f => ({ ...f, post: 0 })) }) });
     assert.equal(noPosts.trisNear, 0);
     if (tier >= 2) assert.ok(d.trisNear > noPosts.trisNear);
+    else {
+      const fence = d.far.solid, expected = new THREE.Color(styleFor(s.lv).fence.stripColor);
+      let vertices = 0;
+      for (let i = 0; i < fence.position.length; i += 3) {
+        const dx = fence.position[i] - g.x, dz = fence.position[i + 2] - g.z;
+        if (Math.abs(dx * u[0] + dz * u[1]) <= g.w / 2 + 1) continue;
+        vertices++;
+        assert.ok(fence.position[i + 1] <= .901, 'low-tier fence stays below the gate piers');
+        for (const [j, channel] of ['r', 'g', 'b'].entries()) assert.ok(Math.abs(fence.color[i + j] - expected[channel]) < 1e-6);
+      }
+      assert.ok(vertices > 0);
+      assert.ok(expected.r > .7 && expected.g > .7 && expected.b > .6, 'cream fence');
+    }
     const point = fixture.schools.find(s => s.synth === 2);
     const only = B.buildDetail(point, { tier });
     assert.ok(only.tris > 0 && only.tris <= CAPS[tier].detail);
@@ -227,6 +242,8 @@ test('SC03 facade patches both Lambert shaders with pre-wrap gradients and stabl
     assert.match(shader.vertexShader, /attribute vec2 tile/);
     assert.match(shader.fragmentShader, /textureGrad\(/);
     assert.match(shader.fragmentShader, /uSchoolNight/);
+    assert.match(shader.fragmentShader, /dot\(schoolSample\.rgb,\s*vec3\(0\.2126,\s*0\.7152,\s*0\.0722\)\)/);
+    assert.match(shader.fragmentShader, /totalEmissiveRadiance\s*\+=\s*litMask\s*\*\s*vec3\(1\.0,\s*0\.85,\s*0\.54\)\s*\*\s*0\.6\s*\*\s*uSchoolNight/);
     assert.doesNotMatch(shader.fragmentShader, /texture2D\(/);
     assert.ok(shader.fragmentShader.indexOf('dFdx(') < shader.fragmentShader.indexOf('fract('));
     assert.equal(mats.facade.customProgramCacheKey(), other.facade.customProgramCacheKey());
@@ -246,7 +263,7 @@ test('SC03 explicit tiers, frozen stream and empty packets', () => {
   for (const bad of [-1, 4, 1.5, NaN, Infinity, '2', null, true]) {
     assert.throws(() => T.texBudget(bad), TypeError);
     assert.throws(() => B.buildMassing([], { tier: bad }), TypeError);
-    assert.throws(() => B.buildDetail(SCHOOLS[0], { tier: bad }), TypeError);
+    assert.throws(() => B.buildDetail(POLYGON_SCHOOL, { tier: bad }), TypeError);
     assert.throws(() => B.mergeDetail([], { tier: bad }), TypeError);
   }
   for (const tier of [0, 1, 2, 3]) {
@@ -264,8 +281,8 @@ test('SC03 all level cells, storey UVs, white roofs and deterministic corridor l
     assert.equal(h, tier === 0 ? 256 : w);
     const cell = atlas.cellPx;
     for (const lv of LEVELS) {
-      const style = styleFor(lv), s = { ...SCHOOLS[0], lv }, height = style.storeyH * style.floors[0];
-      const p = { ...planned(SCHOOLS[0], tier), blocks: [{ ring: [10, 10, 48, 10, 48, 20, 10, 20], h: height,
+      const style = styleFor(lv), s = { ...POLYGON_SCHOOL, lv }, height = style.storeyH * style.floors[0];
+      const p = { ...planned(POLYGON_SCHOOL, tier), blocks: [{ ring: [10, 10, 48, 10, 48, 20, 10, 20], h: height,
         fl: style.floors[0], roof: style.roof, src: 'fixture' }] };
       const m = B.buildMassing([s], { tier, planFn: () => p });
       const f = m.facade;
@@ -284,7 +301,7 @@ test('SC03 all level cells, storey UVs, white roofs and deterministic corridor l
         const [x, y] = atlas.cells[lv].night, left = x * w, top = (1 - y) * h - cell;
         const panes = recording.rects.filter(([, px, py, rw, rh]) => px >= left && px < left + cell && py >= top && py < top + cell && Math.abs(rw - cell * .14) < 1e-6 && Math.abs(rh - cell * .19) < 1e-6);
         assert.equal(panes.length, 10);
-        assert.equal(panes.filter(([color]) => color === '#' + style.trim.toString(16).padStart(6, '0')).length, 3);
+        assert.equal(panes.filter(([color]) => color === '#ffd98a').length, 3, 'three warm lit panes, independent of trim');
       }
       geometry(f); if (m.roof) geometry(m.roof);
     }
@@ -293,7 +310,10 @@ test('SC03 all level cells, storey UVs, white roofs and deterministic corridor l
 });
 
 test('SC03 yard holes preserve block footprints and merged indices cross 16-bit capacity', () => {
-  const s = SCHOOLS[0], p = planned(s, 3), detail = B.buildDetail(s, { tier: 3, planFn: () => p });
+  const s = SCHOOLS.find(s => polygonSchool(s) && planned(s, 3).yard)
+    || fixture.schools.find(s => polygonSchool(s) && planned(s, 3).yard);
+  const p = planned(s, 3), detail = B.buildDetail(s, { tier: 3, planFn: () => p });
+  assert.ok(p.yard && p.yard.holes.length > 0);
   const ground = detail.far.ground;
   let area = 0;
   for (let i = 0; i < ground.index.length; i += 3) {
@@ -314,7 +334,7 @@ test('SC03 yard holes preserve block footprints and merged indices cross 16-bit 
 
 test('SC03 pathological detail density keeps the gate and caps buffers', () => {
   for (const tier of [0, 1, 2, 3]) {
-    const s = SCHOOLS[0], p = structuredClone(planned(s, tier));
+    const s = POLYGON_SCHOOL, p = structuredClone(planned(s, tier));
     p.fence = Array.from({ length: 2500 }, (_, i) => ({ a: [10, i + 100], b: [30, i + 100], h: 2, kind: 'pierRail', post: .1 }));
     p.trees = []; p.yard = null;
     const detail = B.buildDetail(s, { tier, planFn: () => p });
@@ -322,10 +342,38 @@ test('SC03 pathological detail density keeps the gate and caps buffers', () => {
     for (const g of allDetail(detail)) geometry(g);
     assert.ok(allDetail(detail).reduce((n, g) => n + g.vertexCount, 0) <= CAPS[tier].detail * 3);
   }
+  for (const tier of [2, 3]) {
+    const s = POLYGON_SCHOOL, p = { ...planned(s, tier), fence: [], yard: null,
+      trees: Array.from({ length: 8 }, (_, i) => ({ x: 10 + i * 6, z: 10, r: .4 })) };
+    const detail = B.buildDetail(s, { tier, planFn: () => p }), foliage = detail.near.foliage;
+    const treeTris = (tier === 3 ? 3 : 2) * 20, colors = new Set();
+    assert.equal(foliage.index.length / 3, 6 * treeTris, 'six trees with overlapping detail-0 icosahedra');
+    const verticesPerTree = foliage.vertexCount / 6;
+    for (let i = 0; i < 6; i++) {
+      const at = i * verticesPerTree * 3;
+      const color = new THREE.Color().setRGB(...foliage.color.slice(at, at + 3)).getHex();
+      colors.add(color);
+      for (const shift of [16, 8, 0]) {
+        const channel = color >> shift & 255, green = 0x3f7a3a >> shift & 255;
+        assert.ok(Math.abs(channel - green) <= green * .08 + 1, 'hashed green canopy palette');
+      }
+    }
+    assert.ok(colors.size > 1, 'per-tree colour variation');
+    const trunk = detail.near.solid, verticesPerTrunk = trunk.vertexCount / 6;
+    for (let i = 0; i < 6; i++) {
+      const positions = trunk.position.slice(i * verticesPerTrunk * 3, (i + 1) * verticesPerTrunk * 3);
+      for (const axis of [0, 2]) {
+        const values = positions.filter((_, j) => j % 3 === axis);
+        assert.ok(Math.max(...values) - Math.min(...values) >= .24, 'trunk radius at least 0.12 m');
+      }
+    }
+    for (const g of allDetail(detail)) geometry(g);
+    assert.ok(detail.tris <= CAPS[tier].detail);
+  }
 });
 
 test('SC03 massing simplifies complex rings, restricts pitched roofs and degrades crowded cities', () => {
-  const s = SCHOOLS[0], rectangle = [10, 10, 50, 10, 50, 20, 10, 20];
+  const s = POLYGON_SCHOOL, rectangle = [10, 10, 50, 10, 50, 20, 10, 20];
   const block = { ring: rectangle, fl: 3, h: 10.8, roof: styleFor('th').roof, src: 'fixture' };
   const base = { ...planned(s, 3), blocks: [block] };
   const hip = B.buildMassing([s], { tier: 3, planFn: () => base });
