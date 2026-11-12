@@ -1,6 +1,6 @@
 import {mountI1Phone,phoneRequest} from '../v2/phone/lifecycle.js';
 import {REL_LEVELS} from '../shared/v2/npc.js';
-import {triKyEligible} from '../shared/v2/npc80/tri_ky.js';
+import {triKyEligible,triKyTitleText} from '../shared/v2/npc80/tri_ky.js';
 import {createSoloTriKy} from '../v2/solo/tri_ky.js';
 import {contactDetails,meetingFor} from '../npc80/contacts.js';
 import {npcInstant,npcRain} from '../npc80/schedule.js';
@@ -63,7 +63,6 @@ function leaseStyles(doc){
 /** Reopening borrows the world's relationship service; no NPC runtime is made. */
 export function mount(host,ctx={},params={}){
  const lang=ctx.lang==='en'?'en':'vi';
- const triKyBadge={vi:'Tri kỷ',en:'Kindred spirit'};
  const tr=(vi,en)=>lang==='en'?en:vi;
  const text=value=>value?.[lang]??value?.vi??'';
  let selectedId=null,listTop=0,previousIds=[];
@@ -162,7 +161,7 @@ export function mount(host,ctx={},params={}){
    if(zone)view.node(info,'p',zone,'nx45-zone');
    const eligible=triKyEligible(contact.points),nextAwardKey=contact.id+':'+eligible;
    if(eligible){
-    const badge=view.node(info,'span',text(triKyBadge),'nx45-availability nx202-tri-ky');badge.dataset.triKy='';
+    const badge=view.node(info,'span',triKyTitleText(text(contact.name),lang),'nx45-availability nx202-tri-ky');badge.dataset.triKy='';
    }
    if(awardKey!==nextAwardKey){awardKey=nextAwardKey;void awardTitles();}
    view.card('RelationMeter',{points:contact.points,levels:REL_LEVELS});

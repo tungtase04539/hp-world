@@ -83,5 +83,590 @@
     "id": "goal_nguoi_hai_phong", "gdd": "§14", "promise": "Chapter six activates the city resident goal",
     "consumer": {"file": "content/v2/story/ch6.json", "symbol": "goal_nguoi_hai_phong"},
     "producer": null, "test": null
+  },
+  {
+    "id": "daily_job_income_decay",
+    "gdd": "§2.2",
+    "promise": "Repeated work gradually lowers the wage rate",
+    "consumer": {
+      "file": "js/shared/v2/econ.js",
+      "symbol": "jobWage({ base, minutesWorked:"
+    },
+    "producer": {
+      "file": "js/shared/jobs3.js",
+      "pattern": "minutesWorked >= 240 \\? 0\\.4 : minutesWorked >= 150 \\? 0\\.7 : 1"
+    },
+    "test": {
+      "file": "tests/v2/econ_targets.test.mjs",
+      "pattern": "assert\\.equal\\(e\\.shiftPay\\(table,\\{\\.\\.\\.base,minutesWorkedToday:minutesWorked"
+    }
+  },
+  {
+    "id": "home_display_caps",
+    "gdd": "§5.1",
+    "promise": "Home tiers limit displayed photos and collection storage",
+    "consumer": {
+      "file": "js/shared/home.js",
+      "symbol": "validLayoutV2(houses, furniture, home.houseId"
+    },
+    "producer": {
+      "file": "js/shared/home.js",
+      "pattern": "photos > level\\.photos \\|\\| cabinet > level\\.cabinet"
+    },
+    "test": {
+      "file": "tests/v2/g7_rules.test.mjs",
+      "pattern": "assert\\.equal\\(validLayoutV2\\(houses,table,'apartment',\\[p\\('tu_trung_10'"
+    }
+  },
+  {
+    "id": "home_photo_binding",
+    "gdd": "§5.1",
+    "promise": "Furniture frames retain a selected personal album photo",
+    "consumer": {
+      "file": "content/v2/furniture.json",
+      "symbol": "\"photo\": 1"
+    },
+    "producer": {
+      "file": "js/shared/home.js",
+      "pattern": "\\bphotoId\\b"
+    },
+    "test": null
+  },
+  {
+    "id": "shop_inactivity_notices",
+    "gdd": "§5.2",
+    "promise": "Absent shopkeepers receive advance reclamation notices",
+    "consumer": {
+      "file": "server/src/game/shop4_reclaim.js",
+      "symbol": "await writeShopInactivityNotice("
+    },
+    "producer": {
+      "file": "server/src/game/v2/notices.js",
+      "pattern": "export async function writeShopInactivityNotice\\("
+    },
+    "test": {
+      "file": "server/test/nx100_shop_notices.test.js",
+      "pattern": "assert\\.equal\\(await writeShopInactivityNotice\\("
+    }
+  },
+  {
+    "id": "shop_counter_quality",
+    "gdd": "§5.2",
+    "promise": "Owner counter work pays through scored job wages",
+    "consumer": {
+      "file": "server/src/game/shop4.js",
+      "symbol": "counterShift("
+    },
+    "producer": {
+      "file": "js/shared/v2/shop_sim.js",
+      "pattern": "const pay=counterShiftPay\\(tables\\.economy,\\{\\.\\.\\.payArgs,quality,customers\\}\\)"
+    },
+    "test": {
+      "file": "tests/v2/g8_sim.test.mjs",
+      "pattern": "assert\\.equal\\(result\\.pay,counterShiftPay\\("
+    }
+  },
+  {
+    "id": "fleet_npc_passive",
+    "gdd": "§5.3",
+    "promise": "Hired drivers accumulate fleet earnings while the owner is absent",
+    "consumer": {
+      "file": "server/src/game/fleet.js",
+      "symbol": "return accrueFleet(input,tables,at)"
+    },
+    "producer": {
+      "file": "js/shared/v2/fleet.js",
+      "pattern": "export const accrueFleet = Object\\.freeze\\("
+    },
+    "test": {
+      "file": "tests/v2/g9_fleet.test.mjs",
+      "pattern": "assert\\.equal\\(s\\.till, 50000\\)"
+    }
+  },
+  {
+    "id": "fleet_slot_capacity",
+    "gdd": "§5.3",
+    "promise": "Fleet progression expands the available vehicle slots",
+    "consumer": {
+      "file": "js/shared/v2/fleet.js",
+      "symbol": "slots: tables.fleet.slots[s.level - 1]"
+    },
+    "producer": {
+      "file": "js/shared/v2/fleet.js",
+      "pattern": "if \\(!tables\\.fleet\\.slots\\[s\\.level\\]\\) return error\\('not_available', 501\\);[\\s\\S]{0,80}s\\.level\\+\\+"
+    },
+    "test": {
+      "file": "tests/v2/g9_fleet.test.mjs",
+      "pattern": "assert\\.equal\\(\\(await fleet\\.transact\\(account, req\\('level_up'\\)\\)\\)\\.state\\.slots, 4\\)"
+    }
+  },
+  {
+    "id": "living_housing_fallback",
+    "gdd": "§6.4",
+    "promise": "Unaffordable rent selects cheaper housing without creating debt",
+    "consumer": {
+      "file": "js/shared/home.js",
+      "symbol": "livingFallback(houses,"
+    },
+    "producer": {
+      "file": "js/shared/v2/own.js",
+      "pattern": "export const livingFallback = ruleFunction\\("
+    },
+    "test": {
+      "file": "tests/v2/s1_followup.test.mjs",
+      "pattern": "assert\\.deepEqual\\(quote\\(20000\\)"
+    }
+  },
+  {
+    "id": "living_played_day_charges",
+    "gdd": "§6.4",
+    "promise": "Housing charges apply only after sufficient daily play",
+    "consumer": {
+      "file": "js/shared/v2/needs/daily_costs.js",
+      "symbol": "amount = houseDailyCost("
+    },
+    "producer": {
+      "file": "js/shared/v2/own.js",
+      "pattern": "if \\(!isDayPlayed\\(minutes\\) \\|\\| playedDays < r\\.freePlayedDays\\) return 0"
+    },
+    "test": {
+      "file": "tests/v2/contracts.test.mjs",
+      "pattern": "assert\\.equal\\(api\\.houseDailyCost\\(tables\\.houses,'room',\\{playedDays:3,minutes:10\\}\\),15000\\)"
+    }
+  },
+  {
+    "id": "passive_total_cap",
+    "gdd": "§6.5",
+    "promise": "Combined shop and fleet income respects one daily passive ceiling",
+    "consumer": {
+      "file": "js/shared/v2/services.js",
+      "symbol": "const cap = passiveCap(tables,b,day)"
+    },
+    "producer": {
+      "file": "js/shared/v2/own.js",
+      "pattern": "return integer\\(cap\\) \\? Math\\.min\\(table\\.shops\\.passiveTotal,cap\\) : 0"
+    },
+    "test": {
+      "file": "tests/v2/contracts.test.mjs",
+      "pattern": "assert\\.equal\\(api\\.passiveCap\\(tables,a,day\\(0\\)\\),350000\\)"
+    }
+  },
+  {
+    "id": "passive_till_capacity",
+    "gdd": "§6.5",
+    "promise": "A full till suspends further passive accumulation",
+    "consumer": {
+      "file": "js/shared/v2/shop_sim.js",
+      "symbol": "const result=tillStep("
+    },
+    "producer": {
+      "file": "js/shared/v2/shop_sim.js",
+      "pattern": "const room=Math\\.max\\(0,Math\\.min\\(cap-earnedPassive,cap-aggregateTill,shopCap-till,shopCap-shopEarned\\)\\)"
+    },
+    "test": {
+      "file": "tests/v2/g8_sim.test.mjs",
+      "pattern": "assert\\.equal\\(sim\\.tillStep\\(tables,\\{account,vnDay:'2026-11-06',placeKind:place,till:0,minutes:14400,customers,earnedPassive:cap\\}\\)\\.amount,0\\)"
+    }
+  },
+  {
+    "id": "vehicle_weak_state",
+    "gdd": "§7",
+    "promise": "Worn vehicles report reduced operating strength",
+    "consumer": {
+      "file": "content/v2/fleet_running.json",
+      "symbol": "\"weakBelow\": 30"
+    },
+    "producer": {
+      "file": "js/shared/v2/fleet.js",
+      "pattern": "weak: condition < weakBelow"
+    },
+    "test": {
+      "file": "tests/v2/g9r_parity.test.mjs",
+      "pattern": "weak: condition < 30, stalled: condition < 10 \\|\\| fuel <= 0"
+    }
+  },
+  {
+    "id": "vehicle_stall_state",
+    "gdd": "§7",
+    "promise": "Severe wear or an empty tank stalls the vehicle",
+    "consumer": {
+      "file": "content/v2/fleet_running.json",
+      "symbol": "\"stallBelow\": 10"
+    },
+    "producer": {
+      "file": "js/shared/v2/fleet.js",
+      "pattern": "stalled: condition < stallBelow \\|\\| v\\.fuel <= 0"
+    },
+    "test": {
+      "file": "tests/v2/g9r_parity.test.mjs",
+      "pattern": "stalled: condition < 10 \\|\\| fuel <= 0"
+    }
+  },
+  {
+    "id": "service_pair_limits",
+    "gdd": "§8",
+    "promise": "Service rewards enforce daily limits for each customer pair",
+    "consumer": {
+      "file": "js/shared/v2/services.js",
+      "symbol": "allowed:pairAllowed(state.log,buyer,seller,kind,day,sameDevice)"
+    },
+    "producer": {
+      "file": "js/shared/v2/services.js",
+      "pattern": "return log\\.filter\\(e => e && e\\.buyer === buyer[\\s\\S]{0,200}< SERVICE_PAIR_CAPS\\[kind\\]"
+    },
+    "test": {
+      "file": "tests/v2/g11_property.test.mjs",
+      "pattern": "assert\\.ok\\(\\(pairs\\[pairKey\\]\\|\\|0\\)<=SERVICE_PAIR_CAPS\\[kind\\]\\)"
+    }
+  },
+  {
+    "id": "service_separate_payments",
+    "gdd": "§8",
+    "promise": "Customer charges and provider wages settle through separate system amounts",
+    "consumer": {
+      "file": "js/shared/v2/services.js",
+      "symbol": "next.accounts[buyer].wallet -= payment.buyerPays"
+    },
+    "producer": {
+      "file": "js/shared/v2/services.js",
+      "pattern": "next\\.accounts\\[seller\\]\\.wallet \\+= activePay"
+    },
+    "test": {
+      "file": "tests/v2/g11_property.test.mjs",
+      "pattern": "assert\\.equal\\(servicePay\\(tables\\.economy,kind,\\{\\.\\.\\.common,buyer:otherBuyer,buyerWallet,quotedPrice,priceFactor:factor\\}\\)\\.sellerGets,fixed\\)"
+    }
+  },
+  {
+    "id": "street_bench_recovery",
+    "gdd": "§10.1",
+    "promise": "Sitting on a bench restores energy",
+    "consumer": {
+      "file": "js/shared/v2/needs/daily_costs.js",
+      "symbol": "if (ctx.bench)"
+    },
+    "producer": {
+      "file": "js/shared/v2/needs.js",
+      "pattern": "\\(table\\.energyPerMinute\\[mode\\] \\|\\| 0\\) / 60"
+    },
+    "test": {
+      "file": "tests/v2/g10_needs_math.test.mjs",
+      "pattern": "close\\(await service\\.state\\('a'\\), expected\\)"
+    }
+  },
+  {
+    "id": "street_transit_fares",
+    "gdd": "§10.1",
+    "promise": "Transit tickets use the configured bus and ferry fares",
+    "consumer": {
+      "file": "js/v2/transit.js",
+      "symbol": "quote(tables, 'bus', { objectId: stopId })"
+    },
+    "producer": {
+      "file": "js/shared/v2/world/objects.js",
+      "pattern": "price = routes\\[0\\]\\.fare"
+    },
+    "test": {
+      "file": "tests/v2/g15a_objects.test.mjs",
+      "pattern": "assert\\.equal\\(quote\\(tables, kind, \\{ objectId, itemId \\}\\)\\.price, expected\\)"
+    }
+  },
+  {
+    "id": "street_event_job_modifiers",
+    "gdd": "§10.2",
+    "promise": "Active street events adjust affected job rewards",
+    "consumer": {
+      "file": "js/shared/v2/jobs/rank.js",
+      "symbol": "const extra = eventModifiers("
+    },
+    "producer": {
+      "file": "js/shared/v2/events.js",
+      "pattern": "result\\.push\\(modifier\\.add\\)"
+    },
+    "test": {
+      "file": "tests/v2/g15a_street.test.mjs",
+      "pattern": "assert\\.deepEqual\\(streetModifiers\\(tables, actual, job\\), eventModifiers\\(events, actual, job\\)\\)"
+    }
+  },
+  {
+    "id": "street_event_shop_demand",
+    "gdd": "§10.2",
+    "promise": "Street events increase demand at nearby shops",
+    "consumer": {
+      "file": "content/v2/events.json",
+      "symbol": "\"shopDemand\": true"
+    },
+    "producer": {
+      "file": "js/shared/v2/shop_sim.js",
+      "pattern": "\\beffects(?:\\?\\.|\\.)shopDemand\\b"
+    },
+    "test": null
+  },
+  {
+    "id": "street_event_taxi_delay",
+    "gdd": "§10.2",
+    "promise": "Rush hour congestion delays taxi work",
+    "consumer": {
+      "file": "content/v2/events.json",
+      "symbol": "\"taxiDelay\": true"
+    },
+    "producer": null,
+    "test": null
+  },
+  {
+    "id": "street_event_candle_decor",
+    "gdd": "§10.2",
+    "promise": "Power cuts add candle decorations to affected shops",
+    "consumer": {
+      "file": "content/v2/events.json",
+      "symbol": "\"candleDecor\": true"
+    },
+    "producer": null,
+    "test": null
+  },
+  {
+    "id": "street_event_shelter",
+    "gdd": "§10.2",
+    "promise": "Rain events move street activity under shelter",
+    "consumer": {
+      "file": "content/v2/events.json",
+      "symbol": "\"shelter\": true"
+    },
+    "producer": null,
+    "test": null
+  },
+  {
+    "id": "fish_weight_records",
+    "gdd": "§11",
+    "promise": "Confirmed catches retain the greatest recorded weight for each species",
+    "consumer": {
+      "file": "server/src/game/so.js",
+      "symbol": "before.evidence.fishMaxG[entryId]"
+    },
+    "producer": {
+      "file": "server/src/game/so.js",
+      "pattern": "proof\\.weightG>\\(before\\.evidence\\.fishMaxG\\[entryId\\]\\?\\?0\\)"
+    },
+    "test": {
+      "file": "server/test/so_v2.test.js",
+      "pattern": "assert\\.equal\\(state\\.evidence\\.fishMaxG\\[fishId\\],1200\\)"
+    }
+  },
+  {
+    "id": "photo_album_server",
+    "gdd": "§11",
+    "promise": "The online album stores up to one hundred personal photos",
+    "consumer": {
+      "file": "server/src/game/so.js",
+      "symbol": "album.post(q,accountId,b)"
+    },
+    "producer": {
+      "file": "server/src/game/so_album.js",
+      "pattern": "if\\(count\\.n>=policy\\.albumCapacity\\)soError\\('album_full',409\\)"
+    },
+    "test": {
+      "file": "server/test/so_v2.test.js",
+      "pattern": "assert\\.equal\\(\\(await f\\.http\\.albumList\\(f\\.id\\)\\)\\.photos\\.length,100\\)"
+    }
+  },
+  {
+    "id": "needs_slowdown",
+    "gdd": "§12",
+    "promise": "Low needs slow movement and heavy work without reducing shift quality",
+    "consumer": {
+      "file": "js/shared/v2/needs/daily_costs.js",
+      "symbol": "effects: effects(state)"
+    },
+    "producer": {
+      "file": "js/shared/v2/needs.js",
+      "pattern": "moveMul: stats\\.hunger < 30 \\? \\.9 : 1, canRun: stats\\.hunger > 0, heavyTaskMul: stats\\.energy < 30 \\? \\.9 : 1"
+    },
+    "test": {
+      "file": "tests/v2/econ_targets.test.mjs",
+      "pattern": "assert\\.equal\\(e\\.shiftPay\\(table,\\{\\.\\.\\.base,\\.\\.\\.effects\\}\\),e\\.shiftPay\\(table,base\\)\\)"
+    }
+  },
+  {
+    "id": "needs_offline_freeze",
+    "gdd": "§12",
+    "promise": "Needs stop changing while the player is disconnected",
+    "consumer": {
+      "file": "js/shared/v2/needs/daily_costs.js",
+      "symbol": "online: state.mode !== 'offline'"
+    },
+    "producer": {
+      "file": "js/shared/v2/needs.js",
+      "pattern": "const dt = online \\? seconds : 0"
+    },
+    "test": {
+      "file": "tests/v2/econ_targets.test.mjs",
+      "pattern": "assert\\.deepEqual\\(needs\\.evaluateNeeds\\(t\\.needs,\\{hunger:80,energy:50\\},\\{seconds:99999,online:false\\}\\),\\{hunger:80,energy:50\\}\\)"
+    }
+  },
+  {
+    "id": "needs_rain_recovery",
+    "gdd": "§12",
+    "promise": "Unprotected rain modestly slows energy recovery",
+    "consumer": {
+      "file": "js/shared/v2/needs/daily_costs.js",
+      "symbol": "const values = evaluateNeeds("
+    },
+    "producer": {
+      "file": "js/shared/v2/needs.js",
+      "pattern": "\\brainBenchEnergyMul\\b"
+    },
+    "test": null
+  },
+  {
+    "id": "needs_food_quality_buff",
+    "gdd": "§12",
+    "promise": "Tasty meals grant a small temporary work quality bonus",
+    "consumer": {
+      "file": "js/shared/v2/needs/daily_costs.js",
+      "symbol": "table.buff.qualityMul"
+    },
+    "producer": {
+      "file": "js/shared/v2/needs.js",
+      "pattern": "quality \\* \\(now < state\\.refreshedUntil \\? tables\\.needs\\.buff\\.qualityMul : 1\\)"
+    },
+    "test": {
+      "file": "tests/v2/econ_targets.test.mjs",
+      "pattern": "assert\\.equal\\(needs\\.buffQuality\\(t,1,b,1001\\),1\\.05\\)"
+    }
+  },
+  {
+    "id": "weekly_cup_schedule",
+    "gdd": "§13.1",
+    "promise": "Weekly club disciplines follow the Vietnam weekday schedule",
+    "consumer": {
+      "file": "server/src/game/club_cups.js",
+      "symbol": "const w = cupWeek(table,at)"
+    },
+    "producer": {
+      "file": "js/shared/v2/cups/rules.js",
+      "pattern": "export const cupWeek = ruleFunction\\("
+    },
+    "test": {
+      "file": "tests/v2/g17b_rules.test.mjs",
+      "pattern": "assert\\.equal\\(w\\.current\\.kind,cupForDay\\(WEEKLY_CUPS,vnWeekday\\(at\\)\\)\\.kind\\)"
+    }
+  },
+  {
+    "id": "home_vote_rules",
+    "gdd": "§13.2",
+    "promise": "House voting checks trust, visit, device and weekly vote limits",
+    "consumer": {
+      "file": "server/src/game/rep_boards.js",
+      "symbol": "return voteCheck("
+    },
+    "producer": {
+      "file": "js/shared/v2/rep/boards.js",
+      "pattern": "export const voteCheck = ruleFunction\\("
+    },
+    "test": {
+      "file": "tests/v2/g17a_rules.test.mjs",
+      "pattern": "for\\(const \\[code,input\\]of matrix\\)assert\\.deepEqual\\(check\\(input\\),\\{ok:false,code\\}\\)"
+    }
+  },
+  {
+    "id": "club_lifetime_standing",
+    "gdd": "§13.2",
+    "promise": "Club standings retain lifetime points alongside recent form",
+    "consumer": {
+      "file": "server/src/game/club_cups.js",
+      "symbol": "strength = await strongest(at)"
+    },
+    "producer": {
+      "file": "server/src/game/club_cups.js",
+      "pattern": "const value = freezeData\\(\\{allTime:list\\('all_time'\\),form:list\\('form'\\)\\}\\)"
+    },
+    "test": {
+      "file": "server/test/club_cups.test.js",
+      "pattern": "assert\\.deepEqual\\(before\\.allTime,after\\.allTime\\)"
+    }
+  },
+  {
+    "id": "night_shift_bonus",
+    "gdd": "§15",
+    "promise": "Late night shifts receive the configured wage bonus",
+    "consumer": {
+      "file": "server/src/game/jobs4/task.js",
+      "symbol": "modifiers = shiftModifiers("
+    },
+    "producer": {
+      "file": "js/shared/v2/jobs/rank.js",
+      "pattern": "if \\(inHours\\(gameHour, 22, 6\\)\\) modifiers\\.push\\(tables\\.economy\\.nightBonus\\)"
+    },
+    "test": {
+      "file": "tests/v2/i1a_weather.test.mjs",
+      "pattern": "assert\\.deepEqual\\(modifiers,\\[row\\.peakBonus,tables\\.economy\\.nightBonus"
+    }
+  },
+  {
+    "id": "solo_wallet_merge",
+    "gdd": "§16",
+    "promise": "Legacy solo balances merge into a single persisted wallet",
+    "consumer": {
+      "file": "js/v2/solo/index.js",
+      "symbol": "const wallet = createSoloWallet("
+    },
+    "producer": {
+      "file": "js/v2/solo/migrate.js",
+      "pattern": "export function mergeWallets\\("
+    },
+    "test": {
+      "file": "tests/v2/g20_migrate.test.mjs",
+      "pattern": "assert\\.deepEqual\\(mergeWallets\\(tables, inputs\\), \\{balance, pendingCredit\\}, name\\)"
+    }
+  },
+  {
+    "id": "solo_shared_needs",
+    "gdd": "§16",
+    "promise": "Online and solo adapters use the same needs rules",
+    "consumer": {
+      "file": "js/v2/solo/needs.js",
+      "symbol": "let next = advanceNeeds("
+    },
+    "producer": {
+      "file": "js/shared/v2/needs/daily_costs.js",
+      "pattern": "const values = evaluateNeeds\\(table, state,"
+    },
+    "test": {
+      "file": "tests/v2/g10_needs_math.test.mjs",
+      "pattern": "close\\(online, expected\\); close\\(solo\\.state\\(\\), expected\\)"
+    }
+  },
+  {
+    "id": "minor_playtime_budget",
+    "gdd": "§17",
+    "promise": "Underage accounts receive a server enforced daily play budget",
+    "consumer": {
+      "file": "server/src/game/playtime.js",
+      "symbol": "dailyLimitS(band, minorDailyS)"
+    },
+    "producer": {
+      "file": "js/shared/safety.js",
+      "pattern": "export function dailyLimitS\\(band, minorDailyS\\)"
+    },
+    "test": {
+      "file": "server/test/shared_safety.test.js",
+      "pattern": "assert\\.equal\\(S\\.dailyLimitS\\(b, 3600\\), 3600\\)"
+    }
+  },
+  {
+    "id": "server_shift_rescore",
+    "gdd": "§17",
+    "promise": "The server recomputes shift results from retained tasks and action logs",
+    "consumer": {
+      "file": "server/src/game/jobs4/verify.js",
+      "symbol": "const evaluation = host.evaluate("
+    },
+    "producer": {
+      "file": "js/shared/v2/jobs/host.js",
+      "pattern": "const scored = scoreLog\\(tables\\.jobs, plugin, events, task\\)"
+    },
+    "test": {
+      "file": "tests/v2/g2_host.test.mjs",
+      "pattern": "assert\\.deepEqual\\(verifyTask\\(host,tables,\\{job_id:input\\.jobId"
+    }
   }
 ]
