@@ -1,3 +1,8 @@
+## 2026-11-13 CIFIX55 — hash nguồn Sổ sau NYBe
+
+- `gen_so16` băm nguyên byte các đầu vào repo vào `art.provenance.repoAnchors`. Thêm `facts[].en` không đổi `authoredMeta` nhưng vẫn đổi SHA-256: NYBe để lại đúng hai hash cũ của `cong_trinh.json`/`chuyen_cu.json`, khiến hai test tái lập G16a/NX46 đỏ ở `content/v2/so16/art.json`.
+- Chỉ đồng bộ hai hash theo output của generator hiện có; 181 output khác khớp byte và toàn bộ dữ liệu ngoài hai hash giữ nguyên. Không cần đổi generator, asset, bản dịch hay kỳ vọng test. Test `tests/v2/cifix55_so_provenance.test.mjs` kiểm đủ 12 nguồn repo hiện tại, đỏ trên base ghim rồi xanh sau sửa. Xem `docs/CIFIX55_REPORT.md`.
+
 ## 2026-11-12 CIFIX54 — nhịp STATE của kịch bản ride NX111
 
 - `v2_scen_social.mjs` trước sửa tích phân bước đi theo toàn bộ `performance.now()-last`, trong khi heartbeat 1 Hz vẫn gửi vị trí cũ với timestamp mới. Khi vòng di chuyển chậm, bước tiếp theo tiêu lại thời gian đứng yên; trace thật có hành khách nhảy 6,38 m/50 ms, bị SPEED/CORRECT rồi kick 4009. `scenario_failure_Error` tại PONG chỉ là hậu quả; `safeError` đã che lỗi `wait timeout`.
@@ -13994,3 +13999,10 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - lm_check base/final cùng281874 T3 /125141 T1, calls từng module và log giống byte; cao hơn pin task273296/118327 đúng8578/6814. Báo drift upstream, không sửa target hoặc landmark. waterbfs cả hai đạt5/5.
 - Empty look overrides phải giữ catalog identity của caller: decal factory đối chiếu library.catalog với tokens.catalog. Lượt đầu copy catalog vô điều kiện làm test injected XB3 đỏ; hồi quy mới được commit đỏ trước sửa, binding chỉ copy khi có override. Sau sửa A1 đạt16/16, decal test đạt trên base/final. P3 vẫn là evidence của commit build đầu, không chạy lại browser sau stop hoặc nhận fix identity thành nghiệm thu live.
 - Selector Mac giữ toàn bộ580 tệp impacted, không chạy full1516; chạm bound2700s/exit124 ở nhóm server trước footer TEST_SELECT, không tự dựng tổng pass/fail. Đối chiếu40 ca có diagnostic:38 base/env, một lỗi catalog OWN-FIXED, một G17bF 1280px night còn UNRESOLVED (base pass/final fail với SVG0×0); không coi base/env là nguyên nhân riêng để NO-GO. P3, parity/counts và input/whitespace vẫn chưa đủ nghiệm thu.
+
+## XB10PF (2026-11-13)
+
+- Cây nền QA phải được dựng bằng `tools/qa/gfx/xb10_base_tree.mjs`: archive commit được yêu cầu, giữ nguyên đầu vào runtime ngoài Git bằng symlink tới cùng realpath, ghi số tệp hai phía và từ chối thiếu GLB/full/lite hoặc payload horizon trước khi công bố manifest. Không thay asset bằng dữ liệu giả.
+- Probe parity/counts/combined dùng cổng 0 và URL lấy từ địa chỉ listener; mặc định `golden.makePlan` vẫn giữ cổng 18270. Probe chỉ cho phép các gốc symlink asset đã xác định, giữ kiểm tra ngăn liên kết lồng thoát gốc.
+- `session.bootSeconds` đo từ navigation tới khi `enterSolo` xong; `captureSeconds` ghi từng view. Không đổi seed, pixel, tập nguồn chương trình, clock khi chụp hay hạn chờ 900000/600000 ms. Checkout của lượt này thiếu `assets_lite/` và GLB ngoài Git; đồng hồ trong hai mẫu boot vẫn chạy trong lúc Start còn loading. Kết luận parity và giới hạn nghiệm thu ghi tại `docs/XB10PF_REPORT.md`.
+- Kiểm thử archive tạo repository tạm ngoài checkout (`os.tmpdir()`, ánh xạ vào thư mục riêng của job trên máy dùng chung), tránh để bài quét `git ls-files --others` đọc nhầm repository tạm như một tệp.

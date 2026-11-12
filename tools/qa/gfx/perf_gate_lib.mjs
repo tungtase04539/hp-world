@@ -12,7 +12,54 @@ export function parseCSV(text){
   if(cell||row.length){row.push(cell);records.push(row);}const keys=records.shift()||[];return records.map(r=>Object.fromEntries(keys.map((k,i)=>[k,r[i]])));
 }
 const median=a=>{if(!a.length)return null;const s=a.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+function abbaIntegrityError(row,reason) {
+  const pair=String(row.pair),viewport=String(row.viewport),view=String(row.view);
+  return Object.assign(new Error(`Invalid ABBA pair ${pair} (${viewport}/${view}): ${reason}`),{code:'ERR_ABBA_INTEGRITY',pair,viewport,view});
+}
+function abbaNumber(value) {
+  return typeof value==='number'?value:typeof value==='string'&&value.trim()!==''?Number(value):NaN;
+}
+function abbaFailure(row) {
+  return row.valid===false||row.valid==='false'||row.valid===0||row.valid==='0'||abbaNumber(row.errors)>0;
+}
+function compareAbbaIdentity(first,row,fields,presenceOnly=false) {
+  for(const field of fields){
+    if((first[field]===undefined)!==(row[field]===undefined)||(!presenceOnly&&String(first[field])!==String(row[field])))throw abbaIntegrityError(row,`incompatible ${field}`);
+  }
+}
+function validateAbbaRows(rows,metrics) {
+  const groups=new Map(),views=new Map(),identity=['phase','GPU','TIER','profile','profileSource','targetFps'];let firstValid;
+  for(const row of rows){
+    const failed=abbaFailure(row);
+    if(row.renderScale!==undefined){const scale=abbaNumber(row.renderScale);if(!Number.isFinite(scale)||scale<=0)throw abbaIntegrityError(row,'invalid renderScale');}
+    // Golden startup failures are diagnostic records, not scheduled ABBA cells.
+    if(failed&&row.pair===undefined&&row.order===undefined&&(row.run==='boot'||row.run==='plans')){
+      if(row.side!=='A'&&row.side!=='B')throw abbaIntegrityError(row,'invalid side');
+      if(metrics.some(metric=>Number.isFinite(row[metric])))throw abbaIntegrityError(row,'unscheduled diagnostic has measurements');
+      continue;
+    }
+    for(const field of ['pair','run'])if(row[field]!==undefined){const value=abbaNumber(row[field]);if(!Number.isFinite(value)||value<0)throw abbaIntegrityError(row,`invalid ${field}`);}
+    const slot=abbaNumber(row.order);
+    if(!Number.isInteger(slot)||slot<0||slot>3)throw abbaIntegrityError(row,'invalid order slot');
+    if(row.side!==['A','B','B','A'][slot])throw abbaIntegrityError(row,'side does not match ABBA slot');
+    const key=`${row.viewport}|${row.view}|${row.pair}`;
+    if(!groups.has(key))groups.set(key,{slots:new Set()});
+    const group=groups.get(key);
+    if(group.slots.has(slot))throw abbaIntegrityError(row,`duplicate order slot ${slot}`);
+    group.slots.add(slot);
+    // Failed windows still occupy a slot, but cannot supply measurement identity.
+    if(failed)continue;
+    if(firstValid){
+      compareAbbaIdentity(firstValid,row,identity);
+      compareAbbaIdentity(firstValid,row,['viewport','view'],true);
+    }else firstValid=row;
+    if(group.firstValid)compareAbbaIdentity(group.firstValid,row,['viewport','view']);else group.firstValid=row;
+    const id=`${row.viewport}/${row.view}`;
+    if(views.has(id))compareAbbaIdentity(views.get(id),row,['viewport','view']);else views.set(id,row);
+  }
+}
 export function pairedSummary(rows,metrics=['frame_p95','cpu_frame_p95','cpu_render_p95','gpu_p95','calls_main','calls_total','tris_main','tris_total']) {
+  validateAbbaRows(rows,metrics);
   const groups=new Map(),byView={},all={},overallPairs={};
   for(const r of rows){const key=`${r.viewport}|${r.view}|${r.pair}`;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
   const describe=d=>{const m=median(d);return {pairs:d.length,medianDelta:m,signConsistency:d.length?d.filter(v=>Math.sign(v)===Math.sign(m)).length/d.length:null,deltas:d};};

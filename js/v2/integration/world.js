@@ -117,7 +117,7 @@ export function installI1Vehicles(game){
 /** G15 contract ports plus G5e's one authoritative fuel path. No integration
  * frame listener: the host samples running observations at most once/second. */
 export async function startI1World(game,{content,solo,ports,now,signal,uiState,notify,view,
-  installVehicles=installI1Vehicles,document:doc=globalThis.document,loadModules}={}){
+  installVehicles=installI1Vehicles,document:doc=globalThis.document,loadModules,loadCandles=()=>import('../candle_decor.js')}={}){
   const {tables,icons}=content,releases=[],cleanupErrors=[];let dead=false,world,vehicle,chip,chipHost,kit;
   const current=()=>!dead&&!signal?.aborted&&ports.current();
   const buy=(kind,body)=>current()?(solo?solo.adapters.world.buy(kind,body):ports.worldBuy(kind,body)):Promise.resolve(fail('session_unavailable'));
@@ -199,6 +199,12 @@ export async function startI1World(game,{content,solo,ports,now,signal,uiState,n
         if(prior)Object.defineProperty(game,'v2StreetNews',prior);else delete game.v2StreetNews;
       };
       Object.defineProperty(game,'v2StreetNews',{configurable:true,enumerable:true,get:getNews});
+    }
+    if(world.enabled&&typeof world.events?.active==='function'&&typeof game.scene?.add==='function'){
+      const {startCandleDecor}=await loadCandles();
+      if(!current())throw Error('i1_session_unavailable');
+      const candles=startCandleDecor(world.ctx,game,{active:()=>world.events.active(),hooks:{on},alive:current});
+      own(()=>candles.dispose());
     }
     const backend={transact:body=>current()?(solo?solo.adapters.fleet.transact(body):ports.fleet(body)):fail('session_unavailable'),
       refill:body=>{

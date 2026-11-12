@@ -7,7 +7,7 @@ export const PROPOSALS = freezeData({
   owner:'G8 proposal (B1 tunes)', daytime:.75, night:.45,
   weather:{clear:1,cloudy:1,rain:.7,storm:.4,hot:.9}, priceElasticity:1,
   decorMax:2,reputationMax:2,decorPerItem:.05,reputationPerPoint:.001,
-  reputationPerCustomer:1,counterReputationMultiplier:2,
+  reputationPerCustomer:1,counterReputationMultiplier:2,streetEventDemand:1.2,
 });
 // Metadata only: G0 owns the ten {id,name} rows. Quotes derive from G0 living bands.
 export const SHOP_TYPE_META = freezeData({
@@ -38,12 +38,22 @@ export const helperLimit = ruleFunction((tables,level)=>Number.isInteger(level)&
 export const ingredientCost = ruleFunction((tables,salePrice)=>money(salePrice)?Math.floor(salePrice*tables.shops.ingredientsFraction):0);
 export const openDayCost = ruleFunction((tables,{placeKind,hold,helpers=0,level=1,open=false,temporaryClosed=false}={})=>
  temporaryClosed?0:placeDailyCost(tables.shops,placeKind,{hold,helpers,level:usableLevel(tables,level,placeKind),open}));
-export const customersPerGameHour = ruleFunction((tables,{placeKind,shopType,gameHour,weather='clear',reputation=1,decor=1,priceFactor=1}={})=>{
+export const eventShopDemand = ruleFunction((events,occurrences)=>{
+ if(!Array.isArray(events?.rows)||!Array.isArray(occurrences))return ruleError('invalid_event_demand');
+ let demand=1;
+ for(const occurrence of occurrences){
+  const row=typeof occurrence?.type==='string'&&events.rows.find(row=>row?.id===occurrence.type);
+  if(!row)return ruleError('unknown_event_type');
+  if(row.effects?.shopDemand===true)demand=Math.max(demand,PROPOSALS.streetEventDemand);
+ }
+ return demand;
+});
+export const customersPerGameHour = ruleFunction((tables,{placeKind,shopType,gameHour,weather='clear',demand=1,reputation=1,decor=1,priceFactor=1}={})=>{
  const capacity=place(tables,placeKind)?.customersPerGameHour,meta=SHOP_TYPE_META[shopType];
- if(!finite(capacity)||!meta||!finite(gameHour)||gameHour>=24||![reputation,decor,priceFactor].every(finite)||priceFactor<tables.shops.priceBand[0]||priceFactor>tables.shops.priceBand[1]||!Object.hasOwn(PROPOSALS.weather,weather))return 0;
+ if(!finite(demand)||demand<1||demand>PROPOSALS.streetEventDemand||!finite(capacity)||!meta||!finite(gameHour)||gameHour>=24||![reputation,decor,priceFactor].every(finite)||priceFactor<tables.shops.priceBand[0]||priceFactor>tables.shops.priceBand[1]||!Object.hasOwn(PROPOSALS.weather,weather))return 0;
  const night=gameHour>=18||gameHour<6;
  const hour=PROPOSALS.daytime*(night&&!meta.nightFriendly?PROPOSALS.night:1);
- return Math.max(0,Math.min(capacity,capacity*hour*PROPOSALS.weather[weather]*Math.min(reputation,PROPOSALS.reputationMax)*Math.min(decor,PROPOSALS.decorMax)/priceFactor**PROPOSALS.priceElasticity));
+ return Math.max(0,Math.min(capacity,capacity*hour*PROPOSALS.weather[weather]*Math.min(reputation,PROPOSALS.reputationMax)*Math.min(decor,PROPOSALS.decorMax)/priceFactor**PROPOSALS.priceElasticity*demand));
 });
 export const customerTickets = ruleFunction((tables,args={})=>{
  if(!finite(args.minutes)||typeof args.random!=='function')return ruleError('invalid_simulation');
@@ -255,7 +265,8 @@ export const shopIntervalEnd = ruleFunction((from,until)=>{
  return Math.min(until,midnight,from+Math.max(1,Math.ceil(realMsUntilGameHour(from,(Math.floor(gameHourFloat(from))+1)%24))));
 });
 /** One hour/day-bounded interval; both hosts persist stock, costs, till and earned together. */
-export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,weather='clear',aggregateTill,earnedPassive,shopEarned,fleet=[],counterActive=false}={})=>{
+export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,weather='clear',demand=1,aggregateTill,earnedPassive,shopEarned,fleet=[],counterActive=false}={})=>{
+ if(!finite(demand)||demand<1||demand>PROPOSALS.streetEventDemand)return ruleError('invalid_demand');
  if(typeof counterActive!=='boolean'||!Number.isSafeInteger(from)||!Number.isSafeInteger(until)||from<0||until<from||until>shopIntervalEnd(from,until))return ruleError('invalid_interval');
  let s=structuredClone(input),lot=s.lots[lotId];
  if(!lot||lot.holder!==id)return ruleError('not_owned');
@@ -269,7 +280,7 @@ export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,we
  const hour=gameHourFloat(from),hours=lot.hours;
  const active=hours.start<hours.end?hour>=hours.start&&hour<hours.end:hour>=hours.start||hour<hours.end;
  const factors=shopTrafficFactors(lot);
- const customers=active?customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:hour,weather,priceFactor:lot.priceFactor,...factors}):0;
+ const customers=active?customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:hour,weather,demand,priceFactor:lot.priceFactor,...factors}):0;
  const expected=customers*(until-from)/(GAME_DAY_S*1000/24)+(lot.customerRemainder??0);
  const stocked=(lot.stock??[]).filter(r=>r.id===lot.shopType).reduce((sum,r)=>sum+r.quantity,0);
  const sold=Math.min(Math.floor(expected),stocked);
