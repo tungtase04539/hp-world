@@ -195,6 +195,22 @@ export function dressingMatrix(record){
   new THREE.Quaternion().setFromEuler(new THREE.Euler(pose.pitch??0,pose.yaw,pose.roll??0,'YZX')),new THREE.Vector3(...scale));
 }
 
+// Bounds/byte metadata may outlive a cell; attribute arrays may not. Union all
+// existing LODs before selecting cells, including transformed canopies/cards.
+export function dressingResidencyRecords(plan){
+ return dressingItems(plan).map(record=>{
+  const matrix=dressingMatrix(record),bounds=new THREE.Box3();let geometryBytes=0;
+  for(let lod=0;lod<3;lod++)for(const key of ['opaque','emit']){
+   const g=buildDressingGeometry(record.row,lod,plan.profile,key);
+   try{
+    g.applyMatrix4(matrix);g.computeBoundingBox();bounds.union(g.boundingBox);
+    geometryBytes+=Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+g.attributes.position.count*4;
+   }finally{g.dispose();}
+  }
+  return {...record,bounds,geometryBytes};
+ }).filter(r=>!r.bounds.isEmpty());
+}
+
 export function dressingCamera(camera,view={}){
  const p=camera?.position??camera;if(!p||![p.x,p.z,p.y??0].every(Number.isFinite))throw Error('Finite street camera required');
  const direction=view.direction??camera.direction??(typeof camera.getWorldDirection==='function'?camera.getWorldDirection(new THREE.Vector3()):undefined);

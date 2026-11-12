@@ -6,7 +6,7 @@ const {budgetFor}=await import('../js/gfx/budget.js');
 const {deferred,recording}=await import('./fixtures/gfx_xb5b7/recording.mjs');
 const message='Street dressing resident resources exceed whole-profile budget';
 const limit=budgetFor('T1').gfx2TexMiB*1048576;
-const {empty,sign,rendererDouble,libraryDouble}=await import('./fixtures/gfx_xb5b6/scene.mjs');
+const {empty,sign,item,rendererDouble,libraryDouble}=await import('./fixtures/gfx_xb5b6/scene.mjs');
 const THREE=await import('three');
 const camera=(cell=0)=>({position:{x:cell*900+24,y:4,z:24}});
 function planFor({cells=64,segments=2800,signs=8,spacing=900}={}){
@@ -120,7 +120,28 @@ test('GBRh T2M packs a fitting in-radius set into the actual bounded atlas capac
   try{await api.ready;}catch(error){failure=error.message;}
   assert.equal(failure,null);const s=await settled(api),L=budgetFor('T2M').gfx2TexMiB*1048576;
   assert.equal(s.diagnostics.signs.readyIds,160);assert.equal(s.diagnostics.signs.planned,160);
+  assert.ok(s.diagnostics.signs.pinned<320,'far residents do not pin unused near ink');
   assert.ok(s.resources.fits);assert.ok(s.resources.textureBytes<=.85*L);assert.ok(s.resources.cpuBackingBytes<=.85*L);
   assert.equal(s.residency.pendingPages,0);
+  const moved=await settled(api,{position:{x:100,y:4,z:24}});assert.ok(moved.diagnostics.signs.near>0);assert.equal(moved.diagnostics.signs.readyIds,160);
+ }finally{api.dispose();}
+});
+
+test('GBRh measured whole-world dressing overage uses the same resident-cell lifecycle',async()=>{
+ const plan=empty('T1');
+ for(let i=0;i<64;i++)for(let j=0;j<40;j++)plan.seats.push(item('table_low_blue',j,{id:'seat/'+i+'/'+j,pass:5,cell:i*3+':0',pose:{x:i*900+24+j*.1,y:2,z:24,yaw:.31}}));
+ const e=environment(),api=buildStreetVisuals(plan,{...e.options,camera:camera()});let failure=null;
+ try{
+  try{await api.ready;}catch(error){failure=error.message;}
+  assert.equal(failure,null);
+  let previous=[];
+  for(const cell of [0,1,2,4]){
+   const s=await settled(api,camera(cell));assert.ok(s.resources.fits);assert.ok(s.resources.cpuBackingBytes<=.85*limit);
+   assert.equal(s.resources.owners.dressing.batches.length,1);assert.ok(s.perPass[5].visible>0);
+   assert.equal(s.residency.cpuBytes,s.resources.owners.dressing.geometryBytes);
+   assert.equal(s.resources.geometryBytes,measuredGeometry(api.meshes));
+   for(const mesh of previous)assert.equal(Object.keys(mesh.geometry.attributes).length,0);
+   previous=[...api.meshes];
+  }
  }finally{api.dispose();}
 });

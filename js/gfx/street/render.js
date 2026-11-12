@@ -1,6 +1,7 @@
 // Inert COMMON composition. Placement and the game registry have separate owners.
 import * as THREE from 'three';
-import {buildKitMeshes,buildWireMeshes,buildDressingMeshes,updateDressingMeshes,dressingLod,dressingCamera as cameraView} from './meshes.js';
+import {buildKitMeshes,buildWireMeshes,buildDressingMeshes,dressingResidencyRecords,updateDressingMeshes,dressingLod,dressingCamera as cameraView} from './meshes.js';
+import {dressingMaterials} from './materials.js';
 import {buildStreetSigns,streetSignBounds} from './sign_render.js';
 import {createStreetResidency,streetResidencyCells,streetWireCells,disposeStreetGeometry} from './residency.js';
 import {WIRE_RADIUS} from './wires.js';
@@ -66,7 +67,7 @@ export function streetSignChunks(signs,profile,options={}){
  const flush=()=>{if(rows.length){chunks.push({signs:rows,offset,pages:pages.length});offset+=pages.length;rows=[];pages=[];}};
  for(const sign of [...signs].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
   const dims=sign.frame==='blade'?[short,long]:sign.frame==='standee'?[long/2,long]:sign.frame==='cube'?[long/2,long/2]:[long,short];
-  const kinds=profile==='T0'||options.cardOnly?['card']:['near','card'];
+  const kinds=options.kindsFor?.(sign)??(profile==='T0'||options.cardOnly?['card']:['near','card']);
   const trySign=()=>{const trial=pages.map(p=>p.slice()),slots=kinds.map(kind=>{const s=kind==='card'&&profile!=='T0'?.5:1;return put(trial,dims[0]*s/unit,dims[1]*s/unit);});return {trial,slots};};
   let next=trySign();if(next.slots.includes(-1)){flush();next=trySign();}
   if(next.slots.includes(-1))throw Error('Sign cannot fit bounded atlas '+sign.id);
@@ -97,7 +98,7 @@ export function buildBatchedStreetSigns(plan,options={}){
  // Each factory retains its four-page admission; the composition budget below
  // includes every child, source buffer and combined buffer.
  try{for(const [i,chunk]of layout.chunks.entries()){
-  const child=buildStreetSigns({...plan,signs:chunk.signs},{...options,id:prefix+'.atlas'+i});children.push(child);
+  const child=buildStreetSigns({...plan,signs:chunk.signs},{...options,autoSchedule:options.serialPaint?false:options.autoSchedule,id:prefix+'.atlas'+i});children.push(child);
   for(const s of chunk.signs)byId.set(s.id,{child,offset:chunk.offset});
  }}catch(e){for(const c of children)c.dispose();throw e;}
  function dispose(){if(disposed)return;disposed=true;for(const m of owned){disposeStreetGeometry(m);if(!options.materials)m.material.dispose();}for(const c of children)c.dispose();meshes.length=0;}
@@ -106,7 +107,7 @@ export function buildBatchedStreetSigns(plan,options={}){
   const pages=[];for(let i=0;i<children.length;i++)for(const m of children[i].meshes){const page=layout.chunks[i].offset+Number(m.name.split('-').at(-1));pages[page]=m;}
   for(let start=0;start<pages.length;start+=SIGN_PAGE_BATCH){
    const sources=pages.slice(start,start+SIGN_PAGE_BATCH);if(sources.some(m=>!m))throw Error('Missing sign atlas page');
-   const capacity=sources.reduce((n,m)=>n+m.geometry.attributes.position.count,0),g=new THREE.BufferGeometry();
+   const capacity=plan.signs.filter(sign=>['near','card'].some(kind=>streetSignBatch(layout.entries.get(sign.id+'|'+kind))===streetSignBatch(start))).length*6,g=new THREE.BufferGeometry();
    for(const [name,a]of Object.entries(sources[0].geometry.attributes))g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(capacity*a.itemSize),a.itemSize));
    g.setAttribute('streetPage',new THREE.BufferAttribute(new Float32Array(capacity),1));
    const m=options.materials?.[streetSignBatch(start)]??letteringMaterial(sources[0].material.map,night);
@@ -117,12 +118,23 @@ export function buildBatchedStreetSigns(plan,options={}){
  let ready;
  const api={meshes,get ready(){return ready;},atlas:{get(id,kind){const owner=byId.get(id),entry=owner?.child.atlas.get(id,kind);return entry?{...entry,page:entry.page+owner.offset}:null;}},
   bounds:id=>byId.get(id)?.child.bounds(id),coverage:()=>children.flatMap(c=>c.coverage()),
-  update(camera,view={}){if(view.night!==undefined)night.value=view.night;for(const c of children)c.update(camera,view);},
+  update(camera,view={}){if(view.night!==undefined)night.value=view.night;if(!options.serialPaint)for(const c of children)c.update(camera,view);},
   frameStats(){const rows=children.map(c=>c.frameStats()),out={};for(const row of rows)for(const [k,v]of Object.entries(row))if(typeof v==='number')out[k]=(out[k]??0)+v;
    const buffers=owned.reduce((n,m)=>n+bytes(m.geometry),0);out.sourceBufferBytes=out.bufferBytes??0;out.bufferBytes=(out.bufferBytes??0)+buffers;
    out.cpuBackingBytes=(out.cpuBackingBytes??0)+buffers;out.gpuBytes=(out.gpuBytes??0)+buffers;out.callsMain=meshes.filter(m=>m.visible).length;return out;},dispose};
  if(options.placeholders)compose();
- ready=Promise.all(children.map(c=>c.ready)).then(()=>{if(!options.placeholders)compose();return api;}).catch(e=>{dispose();throw e;});ready.catch(()=>{});
+ const painting=options.serialPaint?(async()=>{
+  for(const child of children){
+   await child.atlas.fontsReady;
+   while(true){
+    if(disposed)throw Error('Stale batched signs');child.update(null);options.checkResources?.();
+    const s=child.frameStats();if(!s.queued&&!s.painting&&!s.uploading)break;
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
+   await child.ready;child.atlas.releaseIdleScratch();
+  }
+ })():Promise.all(children.map(c=>c.ready));
+ ready=painting.then(()=>{if(!options.placeholders)compose();return api;}).catch(e=>{dispose();throw e;});ready.catch(()=>{});
  return api;
 }
 
@@ -207,7 +219,7 @@ export function buildStreetVisuals(plan,options={}){
  function registerVariants(local){
   let number=0;
   const register=entry=>{const off=warm(entry);if(typeof off!=='function')throw Error('Street warm registration requires a disposer');local.warm.push(off);};
-  for(const {mesh}of [...collect(local).filter(r=>!['wire','signs'].includes(r.kind)),...(local.variants??[]).map(mesh=>({mesh}))]){
+  for(const {mesh}of [...collect(local).filter(r=>!['wire','signs','dressing'].includes(r.kind)),...(local.variants??[]).map(mesh=>({mesh}))]){
    if(Array.isArray(mesh.material))throw Error('Street batch must have one material');
    register({id:id+'.'+local.generation+'.lit.'+(number++),material:mesh.material,object:mesh,profiles:[profile]});
    if(mesh.castShadow){
@@ -229,6 +241,15 @@ export function buildStreetVisuals(plan,options={}){
  function prepareResidency(local){
   local.variants=[];local.signMaterials=[];local.signNight={value:0};local.signRevision=0;local.signPending=false;
   local.peakTextureBytes=0;local.peakCpuBytes=0;
+  const dressingRecords=dressingResidencyRecords(plan);
+  if(dressingRecords.length){
+   const materials=dressingMaterials(),emit=materials.emit.clone();emit.onBeforeCompile=materials.emit.onBeforeCompile;emit.customProgramCacheKey=materials.emit.customProgramCacheKey;
+   local.dressingEmit=emit;local.emitMaterials.push(emit);local.ownedMaterials.push(emit);
+   for(const key of ['opaque','emit']){
+    const geometry=new THREE.BufferGeometry();for(const [name,size]of [['position',3],['normal',3],['color',3],['aMat',1],['uv',2]])geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(0),size));
+    const mesh=new THREE.Mesh(geometry,key==='emit'?emit:materials.opaque);mesh.castShadow=key==='opaque'&&!['T0','T1'].includes(profile);mesh.customDepthMaterial=materials.depth;mesh.customDistanceMaterial=materials.distance;local.variants.push(mesh);
+   }
+  }
   if(legacyPlan.wires.length){
    const geometry=new THREE.BufferGeometry();
    for(const [name,size]of [['position',3],['aOther',3],['aSide',1],['aEdge',1],['aDiameter',1],['aFar',1],['color',3]])geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(0),size));
@@ -246,11 +267,22 @@ export function buildStreetVisuals(plan,options={}){
   }
   const signCells=streetResidencyCells(local.signPlan?.signs??[],sign=>{const b=streetSignBounds(sign);return [b.min[0],b.min[2],b.max[0],b.max[2]];});
   local.residency=createStreetResidency({categories:{wires:{cells:streetWireCells(legacyPlan.wires),radius:WIRE_RADIUS[profile][1]},
-   signs:{cells:signCells,radius:STREET_RULES.caps.lod_radius_m[profile][2]}},
+   signs:{cells:signCells,radius:STREET_RULES.caps.lod_radius_m[profile][2]},
+   dressing:{cells:streetResidencyCells(dressingRecords,r=>[r.bounds.min.x,r.bounds.min.z,r.bounds.max.x,r.bounds.max.z]),radius:STREET_RULES.caps.lod_radius_m[profile][2]}},
    onAdmit(kind){if(kind==='signs')local.signDirty=true;return null;},
    onEvict(kind,cell,batches){if(kind==='wires'){for(const batch of batches??[])disposeStreetGeometry(batch.mesh);local.wires=local.wires.filter(b=>!(batches??[]).includes(b));}
+    else if(kind==='dressing'){for(const batch of batches?.batches??[])disposeStreetGeometry(batch.mesh);local.dressing.batches=local.dressing.batches.filter(b=>!batches?.batches.includes(b));local.dressing.records=local.dressing.records.filter(r=>!batches?.records.includes(r));}
     else{local.signDirty=true;resetSignMaterials(local);local.children.signs?.dispose();delete local.children.signs;}}});
   local.initialized=true;
+ }
+ function chooseSignKinds(local,camera){
+  const p=camera?.position??camera,r=STREET_RULES.caps.lod_radius_m[profile][0],kinds=new Map();
+  for(const sign of local.residency.resident('signs').flatMap(r=>r.cell.rows).sort((a,b)=>a.id<b.id?-1:1)){
+   const b=streetSignBounds(sign),distance=p?Math.hypot(Math.max(b.min[0]-p.x,0,p.x-b.max[0]),Math.max(b.min[2]-p.z,0,p.z-b.max[2])):Infinity;
+   const near=!['T0','T1'].includes(profile)&&(distance<r||local.signKinds?.get(sign.id)?.includes('near')&&distance<=r+Math.max(10,.1*r));
+   kinds.set(sign.id,near?['near','card']:['card']);
+  }
+  const key=JSON.stringify([...kinds]);if(key!==local.signKindKey){local.signDirty=true;local.signKindKey=key;}local.signKinds=kinds;
  }
  function replaceSigns(local){
   if(!local.signDirty)return;local.signDirty=false;const revision=++local.signRevision;
@@ -258,7 +290,9 @@ export function buildStreetVisuals(plan,options={}){
   const signs=local.residency.resident('signs').flatMap(r=>r.cell.rows);
   local.residentSignPlan={...local.signPlan,profile,signs};local.signPending=false;
   if(!signs.length){local.signWork=Promise.resolve();return;}
-  const child=buildBatchedStreetSigns(local.residentSignPlan,{...options.signs,cardOnly:['T0','T1'].includes(profile),renderer:childRenderer,profile,placeholders:true,
+  const kinds=local.signKinds;
+  const child=buildBatchedStreetSigns(local.residentSignPlan,{...options.signs,cardOnly:['T0','T1'].includes(profile),kindsFor:s=>kinds.get(s.id),serialPaint:true,renderer:childRenderer,profile,placeholders:true,
+   checkResources(){const r=resourceStats(local);residencyStats(local);if(!r.fits)throw residentError(r);checkResidencyMargin(r);},
    materials:local.signMaterials,night:local.signNight,registerWarm:()=>()=>{},contextTarget:childrenTarget,id:id+'.'+local.generation+'.signs.'+revision});
   local.children.signs=child;local.signPending=true;
   const promise=child.ready.then(()=>{
@@ -273,25 +307,32 @@ export function buildStreetVisuals(plan,options={}){
  }
  function syncResidency(local,camera){
   local.mount??=meshes.find(m=>m.parent)?.parent??null;
-  local.residency.update(camera);
+  local.residency.update(camera);chooseSignKinds(local,camera);
   local.residency.trim(()=>projectedFits(local));
+  chooseSignKinds(local,camera);
   // Retained lettering is released before a new cell can allocate wire arrays.
   if(local.signDirty){resetSignMaterials(local);local.children.signs?.dispose();delete local.children.signs;}
   for(const record of local.residency.resident('wires'))if(!record.resource){record.resource=buildWireMeshes({...legacyPlan,wires:record.cell.rows});local.wires.push(...record.resource);}
+  for(const record of local.residency.resident('dressing'))if(!record.resource){
+   const part={...plan,items:[],facades:[],seats:[]};for(const r of record.cell.rows)part[r.collection].push(r.row);
+   record.resource=buildDressingMeshes(part);for(const batch of record.resource.batches)if(batch.key==='emit')batch.mesh.material=local.dressingEmit;
+   local.dressing.batches.push(...record.resource.batches);local.dressing.records.push(...record.resource.records);
+  }
   replaceSigns(local);publishMeshes(local);
  }
  function projectedFits(local){
-  const signs=local.residency.resident('signs').flatMap(r=>r.cell.rows),layout=streetSignChunks(signs,profile,{...options.signs,cardOnly:['T0','T1'].includes(profile)});
+  const signs=local.residency.resident('signs').flatMap(r=>r.cell.rows),layout=streetSignChunks(signs,profile,{...options.signs,cardOnly:['T0','T1'].includes(profile),kindsFor:s=>local.signKinds.get(s.id)});
   const A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile],size=['T0','T1'].includes(profile)?512:A.page_px,unit=profile==='T0'?short:short/2;
-  const texture=layout.textureBytes,source=layout.chunks.reduce((n,c)=>n+c.pages*c.signs.length*6*44,0),combined=source/44*48;
-  const scratch=layout.chunks.reduce((n,c)=>n+Math.max(...c.signs.map(s=>s.frame==='standee'?long*long/2:s.frame==='cube'?long*long/4:long*short))*4,0);
+  const texture=layout.textureBytes,source=layout.chunks.reduce((n,c)=>n+c.pages*c.signs.length*6*44,0),combined=signs.reduce((n,s)=>n+new Set(local.signKinds.get(s.id).map(k=>streetSignBatch(layout.entries.get(s.id+'|'+k)))).size*6*48,0);
+  const scratch=Math.max(0,...signs.map(s=>s.frame==='standee'?long*long/2:s.frame==='cube'?long*long/4:long*short))*4;
   const wire=local.residency.resident('wires').reduce((n,r)=>n+r.cell.rows.reduce((m,w)=>m+(w.pts.length/3-1)*6*52,0),0),resources=resourceStats(local);
-  return resources.textureBytes-resources.owners.signs.textureBytes+texture+4+resources.sharedTextureBytes<=.85*resources.limitBytes&&
-   resources.cpuBackingBytes-resources.owners.wires.geometryBytes-resources.owners.signs.cpuBackingBytes+wire+texture+scratch+source+combined+layout.pages*(size/unit)**2*4+4+resources.sharedCpuBackingBytes<=.85*resources.limitBytes;
+  const dressing=local.residency.resident('dressing').reduce((n,r)=>n+r.cell.rows.reduce((m,row)=>m+row.geometryBytes,0),0),tiny=local.placeholder?4:0;
+  return resources.textureBytes-resources.owners.signs.textureBytes+texture+tiny+resources.sharedTextureBytes<=.85*resources.limitBytes&&
+   resources.cpuBackingBytes-resources.owners.wires.geometryBytes-resources.owners.signs.cpuBackingBytes-resources.owners.dressing.geometryBytes+wire+dressing+texture+scratch+source+combined+layout.pages*(size/unit)**2*4+tiny+resources.sharedCpuBackingBytes<=.85*resources.limitBytes;
  }
  function residencyStats(local=current){
   const base=local?.residency?.frameStats()??{cells:0,admitted:0,evicted:0},sign=local?.children.signs?.frameStats();
-  const textureBytes=(sign?.textureBytes??0)+(local?.placeholder?4:0),cpuBytes=(local?.wires??[]).reduce((n,b)=>n+bytes(b.mesh.geometry),0)+(sign?.cpuBackingBytes??0)+(local?.placeholder?4:0);
+  const textureBytes=(sign?.textureBytes??0)+(local?.placeholder?4:0),cpuBytes=[...(local?.wires??[]),...(local?.dressing.batches??[])].reduce((n,b)=>n+bytes(b.mesh.geometry),0)+(sign?.cpuBackingBytes??0)+(local?.placeholder?4:0);
   const pendingPages=sign?.pendingPages??0;
   const pendingCells=local?.signPending?(local.residency.resident('signs').length):0;
   if(local){local.peakTextureBytes=Math.max(local.peakTextureBytes??0,textureBytes);local.peakCpuBytes=Math.max(local.peakCpuBytes??0,cpuBytes);}
@@ -324,7 +365,7 @@ export function buildStreetVisuals(plan,options={}){
      if(local.library.profile!==profile)throw Error('Shared street library profile mismatch');
     }else if(options.library)throw Error('Inject a renderer with the shared library');
     if(stale())throw Error('Stale street readiness');
-    local.kit=buildKitMeshes(legacyPlan);local.dressing=buildDressingMeshes(plan);local.night=0;local.emitMaterials=[];
+    local.kit=buildKitMeshes(legacyPlan);local.night=0;local.emitMaterials=[];
     // One clone per material role and owner keeps distinct night values across
     // sibling renderers. WebGLRenderer may reuse uniforms for consecutive
     // meshes with the same material, so an onBeforeRender property write alone

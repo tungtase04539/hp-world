@@ -27,7 +27,8 @@ export function buildStreetSigns(plan, options = {}) {
   let disposed=false,lost=false,visible=true,camera={x:0,y:0,z:0},revision=0,generation=0;
   const reservedBufferBytes=signs.length*6*11*Float32Array.BYTES_PER_ELEMENT*(options.maxPages??4)*2;
   const atlas=createStreetSignAtlas({...options,profile,reservedBufferBytes,contextTarget:undefined});
-  if(signs.length*(profile==='T0'||options.cardOnly?1:2)>atlas.frameStats().capacity){atlas.dispose();throw Error('Sign plan exceeds bounded atlas admission capacity');}
+  const kindsFor=sign=>options.kindsFor?.(sign)??(profile==='T0'||options.cardOnly?['card']:['near','card']);
+  if(signs.reduce((n,s)=>n+kindsFor(s).length,0)>atlas.frameStats().capacity){atlas.dispose();throw Error('Sign plan exceeds bounded atlas admission capacity');}
   function material(texture,page,geometry){
     const m=new THREE.MeshLambertMaterial({map:texture,color:0xffffff,side:THREE.DoubleSide,emissive:0x000000});
     m.name='street-owned-lettering';
@@ -58,7 +59,7 @@ export function buildStreetSigns(plan, options = {}) {
     if(!visible||!availableRecord(rec))return null;
     const dx=rec.sign.pose.x-camera.x,dz=rec.sign.pose.z-camera.z,distance=Math.hypot(dx,dz);
     if(distance>radii[2])return null;
-    return profile!=='T0'&&!options.cardOnly&&distance<=radii[0]?'near':'card';
+    return rec.kinds.includes('near')&&distance<=radii[0]?'near':'card';
   }
   function render(){
     if(disposed||lost)return;
@@ -107,7 +108,7 @@ export function buildStreetSigns(plan, options = {}) {
   }
   try {
     for(const sign of signs){
-      const kinds=profile==='T0'||options.cardOnly?['card']:['near','card'], leases={};
+      const kinds=kindsFor(sign), leases={};
       for(const kind of kinds)leases[kind]=atlas.request(sign,{kind});
       records.set(sign.id,{sign,kinds,leases,shown:null,published:false,bounds:streetSignBounds(sign)});
     }

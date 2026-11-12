@@ -421,6 +421,10 @@ export function createStreetSignAtlas(options = {}) {
     for(const page of pages){page.texture.dispose();page.canvas.width=0;page.canvas.height=0;page.cells=new Uint32Array(0);}pages.length=0;
     if(scratch){scratch.width=0;scratch.height=0;scratch=null;}releaseFonts();
   }
+  function releaseIdleScratch(){
+    if(active||queue.length||[...records.values()].some(r=>r.state==='uploading'))return false;
+    if(scratch){scratch.width=0;scratch.height=0;scratch=null;}return true;
+  }
   function contextLost(){
     if(disposed||lost)return;lost=true;generation++;fontsLoaded=false;
     fontAbort.reject(Error('Sign context lost; stale font work cancelled'));workAbort.reject(Error('Sign context lost; stale upload cancelled'));
@@ -457,7 +461,7 @@ export function createStreetSignAtlas(options = {}) {
   const target=options.contextTarget;
   const onLost=event=>{event.preventDefault?.();contextLost();}, onRestored=()=>{restore().catch(()=>{});};
   target?.addEventListener('webglcontextlost',onLost);target?.addEventListener('webglcontextrestored',onRestored);
-  const api={meshes,get ready(){return ready();},get fontsReady(){return fontsReady;},request,paintSlice,
+  const api={meshes,get ready(){return ready();},get fontsReady(){return fontsReady;},request,paintSlice,releaseIdleScratch,
     inspectGlyphs(sample,{style='modern',width=256,height=128}={}){
       if(disposed||lost||!fontsLoaded)throw Error('Await live sign fonts before glyph inspection');
       if(typeof sample!=='string'||!sample||[...sample].length>18||!Object.hasOwn(SYSTEM.lettering.fonts,style)||![width,height].every(n=>finite(n)&&n>0&&n<=long))throw Error('Invalid bounded glyph probe');
