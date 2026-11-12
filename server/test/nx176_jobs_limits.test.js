@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -181,7 +182,7 @@ async function accountFixture(app, adapter, minor = false) {
 }
 
 for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, { timeout: 240000 }, async t => {
-  const tmpRoot = process.env.OUT ? path.join(process.env.OUT, 'tmp-') : new URL('tmp-nx176-', root).pathname;
+  const tmpRoot = process.env.OUT ? path.join(process.env.OUT, 'tmp-') : fileURLToPath(new URL('tmp-nx176-', root));
   const dir = await fs.mkdtemp(tmpRoot), previous = process.env.V2_ENABLED, vapid = process.env.HP_PLATFORM_VAPID_FILE;
   const context = new AsyncLocalStorage(), traces = new Map();
   let server, requestSerial = 0;
