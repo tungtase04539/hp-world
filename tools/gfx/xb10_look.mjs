@@ -73,7 +73,7 @@ function location(object,pointer){
 }
 const write=(root,rel,value)=>{const p=path.join(root,rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,value);};
 function inventory(root){
-  const out={};function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);need(!e.isSymbolicLink(),'scratch symlink');if(e.isDirectory())walk(p);else out[path.relative(root,p)]=sha(fs.readFileSync(p));}}
+  const out={};function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);need(!e.isSymbolicLink(),'scratch symlink');if(e.isDirectory())walk(p);else out[path.relative(root,p).split(path.sep).join("/")]=sha(fs.readFileSync(p));}}
   walk(root);return out;
 }
 function closure(look,section){
