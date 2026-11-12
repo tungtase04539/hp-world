@@ -70,7 +70,7 @@ function countedTasks(t,{channel=true,advance=true}={}){
  Object.defineProperty(performance,'now',{configurable:true,value:()=>clock});
  t.after(()=>{globalThis.setTimeout=savedTimer;globalThis.MessageChannel=savedChannel;
   if(descriptor)Object.defineProperty(performance,'now',descriptor);else delete performance.now;});
- return {slice(){inTask++;if(advance)clock+=.25;},stats:()=>({macros,longest:Math.max(longest,inTask),closed,created,clock})};
+ return {slice(){inTask++;if(advance)clock+=.25;},advance(ms){clock+=ms;},stats:()=>({macros,longest:Math.max(longest,inTask),closed,created,clock})};
 }
 
 test('a: 5ms fact flips finish the initial real plan and coalesce exactly one latest refresh',{timeout:30000},async t=>{
@@ -100,8 +100,32 @@ test('b: counting fake timer batches cheap slices within the 8ms task budget',{t
  api.update(cam);api.update(cam);await until(()=>!api.frameStats().needsInitialPlan);
  const observed=tasks.stats(),bound=slices*.25/8+2*8;t.diagnostic(JSON.stringify({...observed,slices,busyMs:slices*.25,bound}));
  assert.ok(observed.macros<=bound,'macrotask yields must scale with task time rather than one timer per slice');
+ assert.ok(observed.longest<=32,'the 8ms limit still wins over either slice cap');
  assert.equal(api.frameStats().lastPlanSlices,slices);assert.equal(api.frameStats().lastPlanYields,observed.macros);
  api.dispose();assert.equal(tasks.stats().closed,2*tasks.stats().created);
+});
+
+for(const channel of [true,false])test('b: advancing cheap clock permits 256 slices but a newly held task keeps 64'+(channel?' via channel':' with timer fallback'),{timeout:10000},async t=>{
+ const {createStreetYield}=await import('../js/gfx/street/yield.js');
+ const tasks=countedTasks(t,{channel,advance:false}),scheduler=createStreetYield();t.after(()=>scheduler.dispose());
+ let yields=0;
+ for(let i=0;i<1024;i++){if(await scheduler.yieldTask())yields++;tasks.advance(.001);tasks.slice();}
+ assert.equal(yields,3,'observed clock progress may batch up to 256 cheap slices');
+ assert.equal(tasks.stats().longest,256);
+ // Force an 8ms boundary, then hold the clock throughout the next task.
+ tasks.advance(8);assert.equal(await scheduler.yieldTask(),true);
+ for(let i=1;i<64;i++)assert.equal(await scheduler.yieldTask(),false);
+ assert.equal(await scheduler.yieldTask(),true,'a held task must still stop at 64');
+ scheduler.dispose();assert.equal(tasks.stats().closed,2*tasks.stats().created);
+ t.diagnostic(JSON.stringify({channel,advancingSlices:1024,advancingYields:yields,maxSlices:256,heldMaxSlices:64}));
+});
+
+test('b: native MessageChannel yield cost is observed without a timing gate',{timeout:10000},async t=>{
+ const channel=new MessageChannel();t.after(()=>{channel.port1.close();channel.port2.close();});
+ const count=512,start=process.hrtime.bigint();
+ for(let i=0;i<count;i++)await new Promise(resolve=>{channel.port1.onmessage=resolve;channel.port2.postMessage(0);});
+ const ms=Number(process.hrtime.bigint()-start)/1e6;
+ t.diagnostic(JSON.stringify({scope:'Node MessageChannel only; not browser TTR',yields:count,elapsedMs:ms,msPerYield:ms/count}));
 });
 
 test('d: weather arriving on update two settles boot once and names the changed component',{timeout:30000},async t=>{

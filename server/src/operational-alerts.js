@@ -37,6 +37,19 @@ export function createOperationalCollector(app, { disk = () => fs.statfs(app.con
       if (Number(m.sim_tick_ms?.p99) > 50 || sum(m.eventloop_delay_p99_ms) > 50) await send('latency');
       const errors = Object.entries(m).filter(([key]) => /(?:db_errors_total|http_.*_errors_total)$/.test(key)).reduce((n, [, v]) => n + sum(v), 0);
       if (errors - lastErrors >= 10) await send('errors'); lastErrors = errors;
+      try {
+        const gauges = [m.db_pool_waiting, m.db_pool_total, m.db_pool_max];
+        if (gauges.every(gauge => gauge && typeof gauge === 'object' && !Array.isArray(gauge))) {
+          for (const pool of ['game', 'background', 'public']) {
+            const labels = `mode="pg",pool="${pool}"`;
+            const [waiting, total, max] = gauges.map(gauge => Object.hasOwn(gauge, labels) ? gauge[labels] : undefined);
+            if ([waiting, total, max].every(Number.isFinite) && waiting > 0 && max > 0 && total >= max) {
+              await send('db_pool_saturated');
+              break;
+            }
+          }
+        }
+      } catch { /* Malformed pool gauges cannot interrupt the other probes. */ }
       await app.get('alerts').ready();
     } finally { busy = false; }
   } };

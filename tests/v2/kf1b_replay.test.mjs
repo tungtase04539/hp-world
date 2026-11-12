@@ -27,9 +27,11 @@ test('KF1b policy preserves released numeric values and provenance; all14 model 
   assert.equal(policy.replay.maxSamples,12000);assert.equal(policy.replay.maxBodyBytes,40960);
   const catalog=loadSoCatalog(),models=catalog.rows.filter(r=>r.page==='dieu'&&r.kind==='model');
   assert.deepEqual(models.map(r=>r.id),KITE_MODEL_IDS);assert.equal(models.length,14);
-  for(const [item,model]of [['life2_kite_song','so.dieu.dk01'],['life2_kite_phuong','so.dieu.dk02'],['life2_kite_sao','so.dieu.dk03']])assert.equal(kiteModelForItem(catalog,item),model);
+  for(const [item,model]of [['life2_kite_song','so.dieu.dk01'],['life2_kite_phuong','so.dieu.dk02'],['life2_kite_sao','so.dieu.dk03'],
+    ['life2_kite_dk04','so.dieu.dk04'],['life2_kite_dk05','so.dieu.dk05'],['life2_kite_dk06','so.dieu.dk06'],
+    ['life2_kite_dk07','so.dieu.dk07'],['life2_kite_dk08','so.dieu.dk08']])assert.equal(kiteModelForItem(catalog,item),model);
   assert.equal(kiteModelForItem(catalog,'so.dieu.dk04'),null);
-  assert.equal(catalog.rows.length,362);assert.equal(models.filter(r=>r.legacy).length,3);
+  assert.equal(catalog.rows.length,362);assert.equal(models.filter(r=>r.legacy).length,8);
 });
 
 for(const [id,name]of [['dt01','steady'],['dt02','steady'],['dt03','turn'],['dt04','recovery'],['dt05','steady'],['dt06','steady'],['dt07','steady']]){

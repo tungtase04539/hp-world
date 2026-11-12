@@ -3,8 +3,11 @@ import { createQuest3Engine, loadQuest3Content } from '../game/quest3_engine.js'
 import { createQuest3Store } from '../game/quest3_store.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
+import { createKeyedLimiter } from '../game/ratelimit.js';
 
 export async function register(app) {
+  const quest3ReadLimiter = createKeyedLimiter({ rate: 8, burst: 40 }); // LIMITS.platformRead
+  const quest3RideLimiter = createKeyedLimiter({ rate: 2, burst: 12 }); // LIMITS.platformWrite
   const engine = createQuest3Engine({ store: createQuest3Store(app.db), db: app.db,
     content: app.has('quest3Content') ? app.get('quest3Content') : await loadQuest3Content(),
     config: app.config.quest3, staging: app.has('quest3Staging') && app.get('quest3Staging') === true,
@@ -40,10 +43,12 @@ export async function register(app) {
   }
   app.http.get('/v1/quest3/state', req => safely(async () => {
     const { account, ctx } = await identity(req);
+    if (!quest3ReadLimiter.take(account)) throw httpError(429, 'rate_limited');
     return engine.state(account, ctx);
   }));
   app.http.get('/v1/quest3/catalog', (req, res) => safely(async () => {
     const { account, ctx } = await identity(req);
+    if (!quest3ReadLimiter.take(account)) throw httpError(429, 'rate_limited');
     const result = await engine.catalog(account, ctx, req.queryObj.version);
     if (req.headers['if-none-match'] === result.etag) return res.send(304, { etag: result.etag, 'cache-control': 'private, no-cache' }, '');
     return res.json(result, 200, { etag: result.etag, 'cache-control': 'private, no-cache' });
@@ -58,6 +63,7 @@ export async function register(app) {
   }), { bodyLimit: 2048 });
   app.http.post('/v1/quest3/ride', req => safely(async () => {
     const { account, ctx } = await identity(req);
+    if (!quest3RideLimiter.take(account)) throw httpError(429, 'rate_limited');
     if (!ctx.canPlay) throw httpError(403, 'not_eligible');
     if (!app.has('tutorial3Ride')) throw httpError(503, 'service_unavailable');
     return app.get('tutorial3Ride').request(account, req.json, ctx);
