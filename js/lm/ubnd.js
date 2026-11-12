@@ -200,7 +200,8 @@ export function build(k) {
     }
   }
 
-  B.use('sign', k.sign('ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', { w: 2048, h: 128, bg: '#e6cd7e', fg: '#584e38', border: '', serif: false }));
+  const signName = { vi: 'ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', en: 'HAI PHONG CITY PEOPLE’S COMMITTEE' };
+  B.use('sign', k.sign(signName.vi, { sub: signName.en, w: 2048, h: 128, bg: '#e6cd7e', fg: '#584e38', border: '', serif: false }));
   B.color(0xffffff).quad([cx - 10.5, 8.8, zf + .22], [cx + 10.5, 8.8, zf + .22], [cx + 10.5, 10.1, zf + .22], [cx - 10.5, 10.1, zf + .22], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   return {
     layout: {
