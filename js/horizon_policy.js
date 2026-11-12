@@ -13,6 +13,9 @@ export function horizonBudget(tier) {
 }
 
 export function horizonRingCount(tier){return tier<=0?1:tier===1?3:4;}
+export function horizonSimplifyRings(tier,flags){
+  return tier<=0?[0]:tier===1&&flags?.hz==='lite2'?[1,2]:[];
+}
 export function horizonRing(distance){
   for(let i=0;i<HORIZON_RING_BOUNDS.length-1;i++)if(distance<=HORIZON_RING_BOUNDS[i+1])return i;
   return HORIZON_RING_BOUNDS.length-2;
@@ -32,8 +35,8 @@ export function horizonFogAlpha(distance,tier){
 }
 
 // Deterministic residency policy shared by runtime and CPU acceptance tests.
-// Every selected tile keeps its source geometry; the ring-sector label is only
-// the merge bucket. This preserves the old 24/64-tile residency while the
+// The ring-sector label is the merge bucket; optional footprint reduction
+// happens after worker merging. This preserves the old 24/64-tile residency while the
 // renderer turns those tiles into at most 4*8 draw calls.
 // `horizonTiles` keeps the historical TIER 0 selection shape for older
 // diagnostics. Runtime uses the strict helper below, where TIER 0 really is
@@ -71,3 +74,5 @@ export function horizonLandmarkTiles(tiles,x,z,tier,resident){
 export function horizonAssetURL(path,source,sha,pageURL) {
   return new URL(source==='cdn'?`https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@${sha}/${path}`:`${path}?v=${sha}`,pageURL).href;
 }
+// Keep the city gate a static dependency, including in in-memory QA harnesses.
+export { qaAllowed } from './qagate.js';

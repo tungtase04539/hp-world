@@ -16,6 +16,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { API_ERR } from '../../../js/shared/protocol.js';
 import { AUTH_ERR } from './auth.js';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
 
 const DEVICE_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const GOOGLE_ISS = new Set(['accounts.google.com', 'https://accounts.google.com']);
@@ -98,9 +99,12 @@ export function register(app) {
   const disabled = () => { m.inc(1, { r: 'disabled' }); throw httpError(404, API_ERR.GOOGLE_DISABLED); };
   const unauthorized = () => { m.inc(1, { r: 'unauthorized' }); throw httpError(401, API_ERR.UNAUTHORIZED); };
   const limited = (lim) => { m.inc(1, { r: 'rate' }); throw httpError(429, API_ERR.RATE_LIMITED, { retryAfterS: lim.retryAfterS }); };
-  const tokenCheck = async (b) => {
+  const tokenCheck = async (b, { selfService = false } = {}) => {
     const claims = await auth.verifyAccess(b.accessToken);
     if (!claims) unauthorized();
+    if (!selfService) return gateActor(app, claims.sub);
+    // Disconnecting an identity is privacy self-service, including while banned
+    // or out of playtime. It still requires verified ownership of a live row.
     const row = await db.one('SELECT status FROM accounts WHERE id = $1', [claims.sub]);
     if (!row || row.status === 'deleted') unauthorized();      // bia mộ = không tồn tại
     return { accountId: claims.sub, status: row.status };
@@ -167,7 +171,9 @@ export function register(app) {
   app.http.post('/v1/auth/google/unlink', async (req) => {
     if (!config.google.clientId) disabled();
     const b = req.json && typeof req.json === 'object' ? req.json : {};
-    const { accountId } = await tokenCheck(b);
+    const { accountId } = await tokenCheck(b, { selfService: true });
+    const lim = rl().checkHttp('googleLinkAccount', accountId);
+    if (lim) limited(lim);
     await db.tx(async (q) => {
       await q.query(`DELETE FROM identities WHERE account_id = $1 AND provider = 'google'`, [accountId]);
       await q.query('UPDATE accounts SET google_linked_at = NULL WHERE id = $1', [accountId]);

@@ -2,7 +2,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {checkTap} from './process.mjs';
-import cases from './cases.json' with {type:'json'};
+import cases from './case-names.mjs';
 
 export async function checkEvidence(out){
   const batch=JSON.parse(await readFile(join(out,'summary.json'),'utf8'));
@@ -12,9 +12,13 @@ export async function checkEvidence(out){
     const id=`${row.run}/${row.entry}`;assert.ok(!seen.has(id));seen.add(id);
     assert.equal(row.error,null);assert.equal(row.result.exit,0);assert.equal(row.result.signal,null);assert.equal(row.result.timeout,false);
     assert.deepEqual(row.result.cleanup.survivors,[]);assert.equal(row.result.cleanup.childCloseAwaited,true);
-    const count=row.entry==='traffic16_sim'?2:row.entry==='traffic_cd'?12:4;
-    checkTap(await readFile(join(row.dir,'output.tap'),'utf8'),count,cases[row.entry]);
-    assert.ok(row.result.processTreeRssPeakBytes>0);assert.ok(row.result.cgroupBefore['memory.events']);
+    const count=cases[row.entry].length;
+    checkTap(await readFile(join(row.dir,'output.tap'),'utf8'),count,cases[row.entry],row.result);
+    assert.ok(row.result.processTreeRssPeakBytes>0);
+    if(row.result.memoryEvidence==='unavailable-on-darwin'){
+      assert.deepEqual(row.result.cgroupBefore,{'memory.current':null,'memory.peak':null,'memory.events':null});
+      assert.deepEqual(row.result.cgroupAfter,row.result.cgroupBefore);assert.equal(row.result.memoryEventsDelta,null);
+    }else assert.ok(row.result.cgroupBefore['memory.events']);
     if(row.entry==='nx77_traffic_fixture_isolation'){
       const dirs=(await readdir(row.dir,{withFileTypes:true})).filter(d=>d.isDirectory()&&d.name.startsWith('nx77-'));
       assert.equal(dirs.length,4);

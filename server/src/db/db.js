@@ -75,6 +75,34 @@ export async function runTx(pool, fn, { log, outcome = {}, wrap = client => ({
   }
 }
 
+const dbPoolRegistries = new WeakMap();
+
+export function registerDbPoolMetrics(metrics, { pool, name, mode, max }) {
+  if (!metrics) return () => {};
+  let pools = dbPoolRegistries.get(metrics);
+  if (!pools) {
+    pools = new Map();
+    dbPoolRegistries.set(metrics, pools);
+    for (const [metric, field, help] of [
+      ['db_pool_total', 'totalCount', 'database pool connections'],
+      ['db_pool_idle', 'idleCount', 'idle database pool connections'],
+      ['db_pool_waiting', 'waitingCount', 'callers waiting for a database pool connection'],
+      ['db_pool_max', 'max', 'configured database pool connection limit'],
+    ]) {
+      metrics.gauge(metric, help, gauge => {
+        gauge.values.clear(); // Each scrape replaces the rows, including closed pools.
+        for (const [poolName, entry] of pools) {
+          const value = entry.mode === 'pg' ? (field === 'max' ? entry.max : entry.pool[field]) : 0;
+          gauge.set(value, { pool: poolName, mode: entry.mode });
+        }
+      });
+    }
+  }
+  const entry = { pool, mode, max };
+  pools.set(name, entry);
+  return () => { if (pools.get(name) === entry) pools.delete(name); };
+}
+
 export async function createDb(dbCfg, { log, metrics } = {}) {
   const qLat = metrics?.histogram('db_query_ms', 'database query latency (ms)');
   const qErr = metrics?.counter('db_errors_total', 'database query errors');
@@ -116,6 +144,9 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
     }
     pool.Client = ConfiguredClient;
     pool.on('error', (e) => log?.error('pg pool error', { err: e }));
+    const unregisterPool = registerDbPoolMetrics(metrics, {
+      pool, name: dbCfg.backgroundOnly ? 'background' : schema, mode: 'pg', max: dbCfg.poolMax || 4,
+    });
     const wrap = (client) => ({
       query: (sql, params) => timed(async () => { const r = await client.query(sql, params); return { rows: r.rows, rowCount: r.rowCount ?? 0 }; }),
       one: (sql, params) => timed(async () => (await client.query(sql, params)).rows[0] ?? null),
@@ -127,7 +158,7 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
       ...wrap(pool),
       tx: (fn, outcome) => runTx(pool, fn, { log, wrap, outcome }),
       async ping() { const t0 = performance.now(); await pool.query('SELECT 1'); return performance.now() - t0; },
-      async close() { await pool.end(); },
+      async close() { unregisterPool(); await pool.end(); },
     };
     if (schema === 'game' && !dbCfg.backgroundOnly) {
       db.background = await createDb({ ...dbCfg, poolMax: 2, backgroundOnly: true }, { log, metrics });
@@ -145,6 +176,9 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
     ? new PGlite({ parsers: { [INT8_OID]: toNum, [DATE_OID]: calendarDay } })
     : new PGlite(dir, { parsers: { [INT8_OID]: toNum, [DATE_OID]: calendarDay } });
   await pgl.waitReady;
+  const unregisterPool = registerDbPoolMetrics(metrics, {
+    name: dbCfg.backgroundOnly ? 'background' : (dbCfg.schema || 'public'), mode: 'pglite', max: 0,
+  });
   const wrapL = (h) => ({
     query: (sql, params) => timed(async () => { const r = await h.query(sql, params); return { rows: r.rows, rowCount: r.affectedRows ?? r.rows.length }; }),
     one: (sql, params) => timed(async () => (await h.query(sql, params)).rows[0] ?? null),
@@ -171,6 +205,6 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
       }
     },
     async ping() { const t0 = performance.now(); await pgl.query('SELECT 1'); return performance.now() - t0; },
-    async close() { if (!pgl.closed) await pgl.close(); },
+    async close() { unregisterPool(); if (!pgl.closed) await pgl.close(); },
   };
 }
