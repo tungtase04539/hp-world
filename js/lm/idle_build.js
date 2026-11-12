@@ -20,7 +20,7 @@ export function createIdleScheduler({ now = () => performance.now(),
   onSlice = () => {} } = {}) {
   const queue = []; let scheduled = false;
   const schedule = () => {
-    if (scheduled || !queue.length) return;
+    if (scheduled || !queue.length || queue[0].waiting) return;
     scheduled = true;
     if (requestIdle) requestIdle(pump, { timeout: 1000 });
     else timer(() => pump({ timeRemaining: () => budget }), 0);
@@ -32,7 +32,16 @@ export function createIdleScheduler({ now = () => performance.now(),
       const job = queue[0];
       try { const before=now(),r = job.iterator.next(),cost=now()-before;
         if(cost>maxStep){maxStep=cost;kind=typeof r.value==='string'?r.value:'completion';}
-        steps++; if (r.done) { queue.shift(); job.resolve(r.value); } }
+        steps++; if (r.done) { queue.shift(); job.resolve(r.value); }
+        else if (r.value && typeof r.value.then === 'function') {
+          // A hydrated landmark stays unpublished while the driver links its
+          // variants. Keep FIFO order without spinning idle callbacks.
+          job.waiting = true;
+          Promise.resolve(r.value).then(() => { job.waiting = false; schedule(); }, error => {
+            queue.shift(); job.iterator.return?.(); job.reject(error); schedule();
+          });
+          break;
+        } }
       catch (error) { queue.shift(); job.reject(error); }
     }
     onSlice({ start, duration: now() - start, steps, maxStep, kind }); schedule();
@@ -44,6 +53,13 @@ export function createIdleScheduler({ now = () => performance.now(),
 }
 
 export async function buildNearestFirst(entries, spawn, { build, ready = Promise.resolve(), idle = f => f() }) {
+  const prepared = prepareLandmarkWarm();
+  if (prepared) {
+    await prepared;
+    // The worker-denied fallback already built these packets during metadata.
+    // Register their real kit/night layouts without rebuilding or reordering.
+    for (const entry of entries) if (entry.local?.meshes) registerLandmarkOwners(entry.local.meshes);
+  }
   const ordered = nearestLandmarks(entries, spawn), initial = ordered.slice(0, 2), rest = ordered.slice(2);
   for (const e of initial) await build(e, true);
   // ready is an explicit lifecycle promise, not an elapsed-time approximation.
@@ -185,6 +201,98 @@ export function createLandmarkWorker(entries, tier) {
 const textureFields = ['mapping','wrapS','wrapT','magFilter','minFilter','anisotropy','format','type','colorSpace','generateMipmaps','premultiplyAlpha','flipY','unpackAlignment','rotation'];
 const textureSlots = ['map','emissiveMap','alphaMap','normalMap','bumpMap','roughnessMap','metalnessMap','aoMap','specularMap'];
 
+// Detached owners retain the exact night hooks and the legacy fade clone's
+// (deliberately unpatched) program. Constructors use a private UUID stream so
+// extra warming cannot change procedural painters or the game's random stream.
+let landmarkWarmAPI, landmarkWarmLoading, landmarkWarmSerial = 0, landmarkWarmSeed = 0x173;
+const landmarkWarmOwners = new WeakMap(), landmarkWarmScenes = new WeakSet();
+function landmarkWarmSync(fn) {
+  const previous = Math.random;
+  try {
+    Math.random = () => { landmarkWarmSeed = (Math.imul(1664525, landmarkWarmSeed) + 1013904223) >>> 0; return landmarkWarmSeed / 4294967296; };
+    return fn();
+  } finally { Math.random = previous; }
+}
+function prepareLandmarkWarm() {
+  if (typeof window === 'undefined' && !globalThis.__hp?.renderer) return null;
+  return landmarkWarmLoading ??= import('../gfx/warmup.js').then(api => { landmarkWarmAPI = api; return api; });
+}
+function registerLandmarkOwners(meshes) {
+  const rows = [];
+  for (const object of meshes) {
+    if (!object.isMesh || object.userData.gfxLandmark) continue;
+    const geometry = object.geometry;
+    const layout = [!!object.isInstancedMesh, !!object.isSkinnedMesh, !!object.instanceColor, object.receiveShadow,
+      ...Object.entries(geometry.attributes).sort().map(([key, a]) => `${key}:${a.itemSize}:${a.normalized}:${a.array.constructor.name}`),
+      ...Object.entries(geometry.morphAttributes).map(([key, a]) => `${key}:${a.length}`)].join('|');
+    for (const source of [object.material].flat()) {
+      if (!source) continue;
+      let layouts = landmarkWarmOwners.get(source);
+      if (!layouts) landmarkWarmOwners.set(source, layouts = new Map());
+      let owners = layouts.get(layout);
+      if (!owners) {
+        owners = ['original', 'fade'].map(mode => {
+          const owner = landmarkWarmSync(() => object.clone(false));
+          owner.material = null; owner.visible = true; owner.frustumCulled = false;
+          let material;
+          const factory = () => {
+            // At initial hydration __hp does not exist yet. warmAll invokes
+            // this factory after world construction, before boot.finish, so
+            // real kit/night parts outside worker packets join the same pass.
+            const scene = globalThis.__hp?.scene;
+            if (scene && !landmarkWarmScenes.has(scene)) {
+              landmarkWarmScenes.add(scene);
+              const parts = [];
+              scene.traverse(o => {
+                if (o.isMesh && (o.name.startsWith('lmp_') || [o.material].flat().some(m => m?.userData?.lmNight || m?.name?.endsWith('_night')))) parts.push(o);
+              });
+              registerLandmarkOwners(parts);
+            }
+            return material ??= landmarkWarmSync(() => {
+              const copy = source.clone();
+              if (mode === 'original') {
+                copy.onBeforeCompile = source.onBeforeCompile;
+                copy.customProgramCacheKey = source.customProgramCacheKey;
+                copy.onBeforeRender = source.onBeforeRender;
+              } else { copy.transparent = true; copy.opacity = 0; }
+              return copy;
+            });
+          };
+          landmarkWarmAPI.registerWarm({ id: `lm:night-fade:${++landmarkWarmSerial}`, object: owner, factory, targets: ['scene'],
+            random: () => (landmarkWarmSeed = (Math.imul(1664525, landmarkWarmSeed) + 1013904223) >>> 0) / 4294967296 });
+          return { owner, factory };
+        });
+        layouts.set(layout, owners);
+      }
+      rows.push(...owners);
+    }
+  }
+  return [...new Set(rows)];
+}
+function warmLandmarkGeometry(meshes, THREE) {
+  const prepared = prepareLandmarkWarm();
+  if (!prepared) return null;
+  return prepared.then(async () => {
+    const owners = registerLandmarkOwners(meshes), hp = globalThis.__hp;
+    if (!owners.length || !hp?.renderer) return;
+    const scene = landmarkWarmSync(() => new THREE.Scene());
+    for (const { owner, factory } of owners) { owner.material = factory(); scene.add(owner); }
+    const renderer = hp.renderer, previous = renderer.getRenderTarget();
+    try {
+      let ready;
+      try {
+        renderer.setRenderTarget(hp.post?.scenePass?.sceneRT ?? null);
+        ready = landmarkWarmSync(() => renderer.compileAsync(scene, hp._aerialCam || hp.camera, hp.scene));
+      } finally {
+        // compileAsync reads target/lights synchronously; driver polling must
+        // never leave the live renderer on a warm-up target across an await.
+        renderer.setRenderTarget(previous);
+      }
+      await ready;
+    } finally { scene.clear(); }
+  });
+}
+
 // Hydration creates BufferAttribute views, never copies/tessellates vertex arrays.
 // Bounding spheres were computed in the worker. Each yielded unit is small.
 export function* hydrateGeometry(packet, THREE, materialCache, world, gfx = null) {
@@ -244,6 +352,8 @@ export function* hydrateGeometry(packet, THREE, materialCache, world, gfx = null
     if(b.bk==='near'){m.userData.noMerge=true;m.userData.farHide={x:b.frame.ox,z:b.frame.oz,r:b.nearR};}
     m.updateMatrixWorld(true);meshes.push(m);yield 'gfx:'+packet.name+':'+index;
   }
+  const warm = warmLandmarkGeometry(meshes, THREE);
+  if (warm) yield warm;
   return meshes;
 }
 
