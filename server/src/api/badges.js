@@ -16,6 +16,7 @@ import { jwtVerify } from 'jose';
 import { API_ERR } from '../../../js/shared/protocol.js';
 import { BADGES, badgesFromProgress } from '../../../js/shared/badges.js';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
 import { isUuid } from '../chat/util.js';
 
 export const BADGES_API = Object.freeze({
@@ -54,11 +55,16 @@ export function register(app) {
       } catch { id = null; }
     }
     if (!isUuid(id)) throw httpError(401, API_ERR.UNAUTHORIZED);
-    // §2.8: every /v1/account/* route of an erased account answers 401 (a tombstone is gone for the player).
-    const row = await db.one('SELECT status FROM accounts WHERE id = $1', [id]);
-    if (!row || row.status === 'deleted') throw httpError(401, API_ERR.UNAUTHORIZED);
+    await gateActor(app, id);
     return id;
   }
+
+  const limit = (name, accountId) => {
+    const rl = app.has('ratelimit') ? app.get('ratelimit') : null;
+    if (typeof rl?.checkHttp !== 'function') throw httpError(503, 'service_unavailable');
+    const limited = rl.checkHttp(name, accountId);
+    if (limited) throw httpError(429, API_ERR.RATE_LIMITED, { retryAfterS: limited.retryAfterS });
+  };
 
   // BADGES_IMPORT (§2.7): startup value in config.badgesImport; the admin page overrides it at runtime. A missing
   // service falls back to config; a throwing one keeps the import CLOSED (fail closed, §0.2).
@@ -76,6 +82,7 @@ export function register(app) {
   // ---- POST /v1/account/badges/import ----------------------------------------------------------------------------
   app.http.post('/v1/account/badges/import', async (req) => {
     const accountId = await accountOf(req);
+    limit('platformWrite', accountId);
     if (!importOn()) { m.inc(1, { r: 'import_off' }); throw httpError(403, API_ERR.FORBIDDEN); }
     const body = req.json && typeof req.json === 'object' && !Array.isArray(req.json) ? req.json : null;
     const progress = body ? body.progress : undefined;
@@ -101,6 +108,7 @@ export function register(app) {
   // ---- GET /v1/account/badges -------------------------------------------------------------------------------------
   app.http.get('/v1/account/badges', async (req) => {
     const accountId = await accountOf(req);
+    limit('platformRead', accountId);
     const rows = (await db.query('SELECT badge, at FROM account_badges WHERE account_id = $1', [accountId])).rows
       .slice()
       .sort((a, b) => (RANK.get(a.badge) ?? BADGES.length) - (RANK.get(b.badge) ?? BADGES.length));

@@ -11,6 +11,8 @@ import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopAccount,
 import {ledger} from './quest3_store.js';
 import {createPassive} from './passive.js';
 import {v2bus} from './v2/bus.js';
+import {playerRepFor} from './v2/player_rep.js';
+import {repDelta} from '../../../js/shared/v2/rep/player_rep.js';
 import {zoneOf} from '../../../js/shared/v2/world/objects.js';
 import {eventsHash} from '../../../js/shared/v2/jobs/score_util.js';
 export const SHOP_OCCUPANCY_SCHEMA = 'shop-occupancy/1';
@@ -107,7 +109,7 @@ export async function readUnpaidCustomerOrder(q,{sellerId,buyerId,lotId,shiftId,
 
 export function createShop4({db,position=async()=>null,now=Date.now,tables=loadShop4Tables(),adapter,
  lotDoor=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],weather=()=> 'clear',
- passive:sharedPassive,capSources=[],soState=async()=>null,bus=v2bus,transitGeo}={}){
+ passive:sharedPassive,capSources=[],soState=async()=>null,bus=v2bus,transitGeo,playerRep=playerRepFor(db)}={}){
  tables=freezeData(structuredClone(tables));
  let occupancyGeo=transitGeo;
  const occupancyKey=randomUUID();
@@ -262,6 +264,7 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
   const next=structuredClone(sale.state);next.lots[lot.id].reputation=(lot.reputation??0)+result.reputation;
   await pay(q,sale.moves);await save(q,s,next);
   if(result.pay)await ledger(q,id,`shop4_counter:${b.shiftId}`,'shop4_counter',result.pay,shift.job_id,'income');
+  await playerRep.record(q,{accountId:id,receiptKey:`shop4_counter:${b.shiftId}`,lotId:lot.id,zone:lot.zone,delta:repDelta(lot,next.lots[lot.id])},emits);
   await q.query('INSERT INTO v2_shop4_commands VALUES($1,$2,$3,$4)',[id,'g8u:'+b.shiftId,{kind:'g8u_seam',shiftId:b.shiftId},seam]);
   await q.query('UPDATE v2_shop4_shifts SET finished=true,afk_ms=$2,last_seen_at=$3 WHERE shift_id=$1',[b.shiftId,afkMs,time]);
   emits.push(['v2.shift.done',{accountId:id,shiftId:b.shiftId,jobId:shift.job_id,quality:result.quality,valid:true,amount:result.pay}]);
@@ -308,6 +311,7 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
     const lot=s.lots[original.id];
     const credit=await passive.credit(q,{accountId:id,vnDay:day,bucket:'shop',source:'shop4_passive',amount:step.amount,key:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`});
     if(credit.applied!==step.amount)shop4Fail('passive_room_mismatch');
+    await playerRep.record(q,{accountId:id,receiptKey:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`,lotId:original.id,zone:lot.zone,delta:repDelta(lot,step.state.lots[original.id])},emits);
     s=structuredClone(step.state);
     if(credit.applied){
      await q.query('INSERT INTO v2_shop4_passive_days VALUES($1,$2,$3) ON CONFLICT(lot_id,vn_day) DO UPDATE SET amount=v2_shop4_passive_days.amount+$3',[original.id,day,credit.applied]);

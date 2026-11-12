@@ -186,6 +186,12 @@ test('NX46 portable ICN1-complete generation is deterministic and matches all 18
     assert.ok(catalog.rows, JSON.stringify(catalog));
     const kites = catalog.rows.filter(row => row.page === 'dieu' && row.kind === 'model');
     assert.equal(kites.length, 14);
+    assert.deepEqual(kites.filter(row => row.legacy).map(row => [row.id, row.legacy]), [
+      ['so.dieu.dk01', 'life2_kite_song'], ['so.dieu.dk02', 'life2_kite_phuong'], ['so.dieu.dk03', 'life2_kite_sao'],
+      ['so.dieu.dk04', 'life2_kite_dk04'], ['so.dieu.dk05', 'life2_kite_dk05'], ['so.dieu.dk06', 'life2_kite_dk06'],
+      ['so.dieu.dk07', 'life2_kite_dk07'], ['so.dieu.dk08', 'life2_kite_dk08'],
+    ]);
+    for (const p of ['js/shared/life2.js', 'content/v2/so/dieu.json']) assert.equal(art.provenance.repoAnchors[p], sha(read(p)), p);
     assert.equal(kites.filter(row => row.countsTowardProgress === false).length, 6);
     assert.deepEqual(kites.map(row => row.art.icon).sort(), manifest.icons.filter(row => row.group === 'kite').map(row => row.id).sort());
     const fish = catalog.rows.filter(row => row.page === 'ca');

@@ -75,7 +75,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const STORY_DIR = path.join(ROOT, 'content/v2/story');
 const ORIGINS = ['sinh_vien', 'dan_chai', 'van_phong', 'tho_cang', 'bep_que', 'tai_xe'];
 const CHAPTER_IDS = [...ORIGINS.map(origin => `ch0_${origin}`), ...[1, 2, 3, 4, 5, 6].map(chapter => `ch${chapter}`)];
-const JSON_FILES = [...CHAPTER_IDS.map(id => `${id}.json`), 'story_index.json', '_schema.json', '_voice_G13b.json'];
+const JSON_FILES = [...CHAPTER_IDS.map(id => `${id}.json`), 'story_index.json', '_schema.json', '_voice_G13b.json', 'unlock_copy.json'];
 const NPC = new Map(NPC_TABLE.map(row => [row[0], row]));
 const ZONES = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'];
 const JOBS = ['boc_xep', 'lai_cau', 'hoa_tieu', 'tho_han', 'phu_bep', 'banh_da_cua', 'nem_cua_be', 'banh_mi_que', 'tra_da', 'ca_phe', 'xe_om', 'giao_hang', 'taxi', 'xe_tai_cang', 'chup_anh', 'huong_dan_vien', 'sua_xe', 'ban_hang_cho', 'ngu_dan_song', 'nghe_si'];

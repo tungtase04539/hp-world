@@ -4,7 +4,7 @@ import {FEATURES} from '../src/main.js';
 import {bootTestServer} from './helpers/client.mjs';
 import {v2bus} from '../src/game/v2/bus.js';
 
-const repRoutes = ['GET /v1/rep', 'GET /v1/rep/board', 'GET /v1/rep/votes', 'POST /v1/rep/vote'];
+const repRoutes = ['GET /v1/rep/player', 'GET /v1/rep', 'GET /v1/rep/board', 'GET /v1/rep/votes', 'POST /v1/rep/vote'];
 
 async function withFlag(value, run) {
   const saved = process.env.V2_ENABLED;
@@ -53,7 +53,7 @@ test('G17aFU flag unset or zero: discovery adds no reputation routes, service or
   });
 });
 
-test('G17aFU flag on: default v2 discovery serves four rep routes and stops both timers', async t => {
+test('G17aFU flag on: default v2 discovery serves five rep routes and stops both timers', async t => {
   await withFlag('true', async () => {
     const {app, game, timers} = await boot();
     try {
@@ -73,6 +73,6 @@ test('G17aFU flag on: default v2 discovery serves four rep routes and stops both
     assert.ok(timers.every(timer => timer.cancelled && timer.busAliveAtCancel));
     assert.equal(app.timers.count, 0);
     assert.equal(v2bus.size(), 0);
-    t.diagnostic('four authenticated routes; refresh 600s and visits 60s cancelled before bus release; no live timers after app.stop');
+    t.diagnostic('five authenticated routes; refresh 600s and visits 60s cancelled before bus release; no live timers after app.stop');
   });
 });
