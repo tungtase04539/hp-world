@@ -116,7 +116,8 @@ test('GBRc orchestration contract: each boot/cell/view, drive ready order, retai
   assert.match(p,/prepareStreetDrive/);assert.match(p,/streetActivationCreates/);assert.match(p,/status:'FAILED'/);assert.match(f,/status:'FAILED'/);
   assert.doesNotMatch(f,/golden_hook|virtualClockInit/);assert.match(f,/schema:5/);assert.match(f,/abba\(pairs\)/);assert.match(f,/await g.close\(\)/);
   assert.match(g,/streetTimeoutMs/);assert.match(h,/street\s*:/);assert.doesNotMatch(h,/fetch\s*\(/);assert.match(source('tests/fixtures/gbfxa/probe_checks.mjs'),/\.events\(['"]ready['"]\)/);
-  assert.equal(source('tools/qa/gfx/perf_gate.mjs'),execFileSync('git',['show','af4a3f1fd73c693e81b0b4277290446dc6f9218c:tools/qa/gfx/perf_gate.mjs'],{encoding:'utf8',timeout:10000}));
+  // A4 checks byte identity; the portable regression guards the public delegate.
+  assert.match(source('tools/qa/gfx/perf_gate.mjs'),/if\(process\.argv\[process\.argv\.indexOf\('--views'\)\+1\]==='golden'\)await runGoldenPerf\(\)/);
 });
 
 // Owned browser/launcher modules execute the actual CLI callbacks and retain a trace.
