@@ -1,0 +1,86 @@
+{
+  "guide": {
+    "sha256": "be66f40900e7e5fa2b4b0558b02b76574135a87bc101575e2e4cb70f4225c153",
+    "sex": "F",
+    "heightM": 1.6,
+    "canonicalId": "npc.n01_linh",
+    "clipClass": "f_y"
+  },
+  "captain": {
+    "sha256": "d6be63fb06ef2d9caa9bab98710233603734b3c2f83019928f417a6cc803f294",
+    "sex": "M",
+    "heightM": 1.7,
+    "canonicalId": "npc.n37_ong_khai",
+    "clipClass": "m_e"
+  },
+  "tour_minh": {
+    "sha256": "1e55a72ed186f0d48149a64a935e18976a351ffb3fba407fbfafa1f4a8f871b4",
+    "sex": "M",
+    "heightM": 1.72,
+    "canonicalId": "npc.n08_minh",
+    "clipClass": "m_y"
+  },
+  "tour_hong": {
+    "sha256": "20a614e1cec545ee4df9fa797cd1d77fbb741102a8702d9f6c653b5460b51341",
+    "sex": "F",
+    "heightM": 1.62,
+    "canonicalId": "npc.n12_chi_hong",
+    "clipClass": "f_y"
+  },
+  "tour_lam": {
+    "sha256": "9ba9b341a6a745e86caa35ec45f41ab717f29679fea4a382d0116595be61130d",
+    "sex": "M",
+    "heightM": 1.69,
+    "canonicalId": "npc.n44_chu_lam",
+    "clipClass": "m_e"
+  },
+  "tour_nu": {
+    "sha256": "801cea1e6c4896c6b2b8c2fa4b0f25240255e813f7b7c5964349844961a44cf0",
+    "sex": "F",
+    "heightM": 1.56,
+    "canonicalId": "npc.n09_co_nu",
+    "clipClass": "f_y"
+  },
+  "loc_ho": {
+    "sha256": "a26b126a730351e9f5c9a4cebba5ede8116580dea7e564c7378aa9b9c7191d8e",
+    "sex": "M",
+    "heightM": 1.67,
+    "canonicalId": "npc.n22_chu_loc",
+    "clipClass": "m_e"
+  },
+  "sau_bien3": {
+    "sha256": "818a9a0336fa48e5e26f92f6ccc4f76a31672a05894725c0fdeee74941b385f5",
+    "sex": "M",
+    "heightM": 1.72,
+    "canonicalId": "npc.n51_chu_thang",
+    "clipClass": "m_e"
+  },
+  "coba": {
+    "sha256": "c613e7269d5cf118a1f5f985f5d96dfe3ca6de5fdeca84780690ab575279a60e",
+    "sex": "F",
+    "heightM": 1.55,
+    "canonicalId": "npc.n05_co_ba",
+    "clipClass": "f_me"
+  },
+  "dieu_bt": {
+    "sha256": "71a555b09356aa11103d2ba2d13de25f74ed9acdcf9ca9166dc53c4f431698a2",
+    "sex": "F",
+    "heightM": 1.6,
+    "canonicalId": "npc.n14_co_dieu",
+    "clipClass": "f_y"
+  },
+  "hue_nhanghi": {
+    "sha256": "ebb9a31190d22641b58fc7bafaad49b50d00b432be713c06fdde10d598ca814c",
+    "sex": "F",
+    "heightM": 1.59,
+    "canonicalId": "npc.n46_chi_hue",
+    "clipClass": "f_y"
+  },
+  "thao_hoa": {
+    "sha256": "08419ef042fa1067bd20a0a43faaacded499b40e5e33177c93d48ee220d36b1e",
+    "sex": "F",
+    "heightM": 1.57,
+    "canonicalId": "npc.n02_chi_thao",
+    "clipClass": "f_y"
+  }
+}
