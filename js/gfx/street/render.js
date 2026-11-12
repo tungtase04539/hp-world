@@ -324,7 +324,8 @@ export function buildStreetVisuals(plan,options={}){
  function syncResidency(local,camera){
   local.mount??=meshes.find(m=>m.parent)?.parent??null;
   local.residency.update(camera);chooseSignKinds(local,camera);
-  local.residency.trim(()=>projectedFits(local));
+  const fits=local.residency.trim(()=>projectedFits(local));
+  if(!fits&&local.residency.frameStats().cells){const resources=resourceStats(local);resources.admission={fits:false,reason:'In-radius street residency exceeds headroom'};throw residentError(resources);}
   chooseSignKinds(local,camera);
   // Retained lettering is released before a new cell can allocate wire arrays.
   if(local.signDirty){resetSignMaterials(local);local.children.signs?.dispose();delete local.children.signs;}

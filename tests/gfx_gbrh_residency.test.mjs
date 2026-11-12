@@ -145,3 +145,15 @@ test('GBRh measured whole-world dressing overage uses the same resident-cell lif
   }
  }finally{api.dispose();}
 });
+
+test('GBRh an over-capacity orthographic view rejects before allocating its pages',async()=>{
+ const e=environment(),api=buildStreetVisuals(planFor({cells:8,segments:2,signs:128}),{...e.options,camera:{...camera(),isOrthographicCamera:true}});
+ try{
+  await assert.rejects(api.ready,error=>{
+   assert.equal(error.message,message);assert.equal(error.resources.admission.fits,false);
+   assert.equal(error.resources.limitBytes,limit);assert.equal(error.resources.owners.signs.pages,0);
+   assert.equal(error.resources.geometryBytes,0);return true;
+  });
+  assert.equal(e.record.canvases.length,0,'rejected demand never allocates an atlas');
+ }finally{api.dispose();}
+});
