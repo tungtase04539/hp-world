@@ -13,7 +13,7 @@ export const TEXT=freezeData({
  roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
  cornerGoal:{vi:'Chủ một góc phố',en:'Owner of a street corner'},
  homeZoneUndefined:{vi:'Chưa xác định khu của nhà phố',en:'The townhouse zone is not defined yet'},
- homeZoneHint:{vi:'Khu của nhà phố được chọn khi mua nhà phố.',en:'Choose the townhouse zone when buying it.'},
+ homeZoneHint:{vi:'Chọn khu khi mua nhà phố.',en:'Pick the zone when buying a townhouse.'},
  criteriaMet:{vi:'Đạt {have}/{need} điều kiện',en:'{have}/{need} criteria met'},
  titleNames:{title_nguoi_hai_phong:{vi:'Người Hải Phòng',en:'Hai Phong local'},title_goc_pho:{vi:'Chủ một góc phố',en:'Owner of a street corner'}},
  heldTitles:{vi:'Danh hiệu đang có',en:'Held titles'},noTitles:{vi:'Chưa có danh hiệu',en:'No titles yet'},

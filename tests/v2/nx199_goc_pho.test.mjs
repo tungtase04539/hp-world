@@ -169,7 +169,7 @@ for (const lang of ['vi', 'en']) test('NX199FU phone: accessible reputation mete
     assert.equal(meter.getAttribute('aria-label'), lang === 'vi' ? 'Danh tiếng trong khu' : 'Zone reputation');
     assert.match(meter.parentElement.textContent, /1000\/2000/);
     const hint = card.querySelector('.v2-rep-criterion-homeZone .v2-rep-hint'); assert.ok(hint);
-    assert.equal(hint.textContent, lang === 'vi' ? 'Khu của nhà phố được chọn khi mua nhà phố.' : 'Choose the townhouse zone when buying it.');
+    assert.equal(hint.textContent, lang === 'vi' ? 'Chọn khu khi mua nhà phố.' : 'Pick the zone when buying a townhouse.');
     assert.equal(card.querySelectorAll('.v2-rep-hint').length, 1);
     assert.doesNotMatch(card.textContent, /\p{Extended_Pictographic}/u);
     assert.deepEqual(data, before, 'presentation never changes goal facts or grants a title');
