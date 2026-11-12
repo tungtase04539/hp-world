@@ -1,0 +1,160 @@
+import * as THREE from 'three';
+import { toWorld } from '../site.js';
+import { mergeParts, canvasTexture, createTracker, checkTier } from '../kit.js';
+import { ATLAS_SIZE, YARD_SLOTS, paintYardAtlas, YARD } from '../tex/banner.js';
+
+const DEG = Math.PI / 180;
+const PALETTE = ['#e66f79', '#f2cc65', '#6cbca6', '#7eafe0', '#eee0bd'];
+
+export function yardLayout(site) {
+  const rect = site.yard, yaw = site.photo?.yaw ?? 0;
+  const fallback = (u, v, w, d) => ({ ...toWorld(rect.u0 + (rect.u1 - rect.u0) * u, rect.v0 + (rect.v1 - rect.v0) * v), w, d, yaw });
+  return {
+    photo: site.photo ?? fallback(.08, .08, 2, 2),
+    stage: site.stage ?? fallback(.28, .92, 6, 3),
+    display: site.board ?? fallback(.94, .08, 2.4, .5),
+    stalls: site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]
+  };
+}
+
+function footprint(kind, spot, w, d, h, offsetZ = 0) {
+  const a = spot.yaw * DEG, c = Math.cos(a), s = Math.sin(a);
+  return { kind, h, ring: [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,z]) =>
+    [spot.x + x*c + (z+offsetZ)*s, spot.z - x*s + (z+offsetZ)*c]) };
+}
+
+export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
+  checkTier(tier);
+  const tracker = createTracker(), group = new THREE.Group(), parts = [], cards = [];
+  const layout = yardLayout(site), baseY = site.groundY ?? 2;
+  const add = (spot, p, size, colour, shape = 'box', extra = {}) => {
+    const a = spot.yaw * DEG, c = Math.cos(a), s = Math.sin(a);
+    const part = { t: shape, p: [spot.x + p[0]*c + p[2]*s, baseY+p[1], spot.z - p[0]*s + p[2]*c],
+      s: size, m: 'matte', c: colour, ry: spot.yaw, ...extra };
+    parts.push(part); return part;
+  };
+  const card = (key, spot, x, y, z, w, h) => cards.push({ key, spot, x, y, z, w, h });
+  try {
+    const p = layout.photo;
+    for (const x of [-.92, .92]) {
+      add(p, [x,1.32,0], [.16,2.64,.16], '#ead4a0');
+      add(p, [x,.06,0], [.26,.12,1.4], '#335454');
+    }
+    add(p, [0,2.62,0], [2,.18,.2], '#ead4a0');
+    for (const x of [-.36,.36]) add(p, [x,.025,.66], [.14,.03,.32], '#f1d280');
+    add(p, [0,.025,1], [.94,.03,.04], '#f1d280');
+    const permanentVertices = parts.length * 36;
+    card('photo_title', p, 0, 2.62, .115, 1.8, .28);
+
+    const st = layout.stage;
+    add(st,[0,.3,0],[6,.6,3],'#8c4c42');
+    add(st,[0,.625,0],[6,.05,3],'#d0b78d');
+    add(st,[0,.1,1.96],[2,.2,.7],'#a67d58');
+    add(st,[0,.3,1.68],[2,.2,.35],'#bc9972');
+    add(st,[0,2.12,-1.42],[6,3,.1],'#234f50');
+    for (const x of [-2.92,2.92]) add(st,[x,2.13,-1.38],[.12,3.05,.16],'#e2c58d');
+    add(st,[0,3.6,-1.38],[6,.14,.16],'#e2c58d');
+    card('headline',st,0,2.95,-1.35,5.4,.94);
+    card('school_name',st,0,2.05,-1.35,4.8,.45);
+    card('stage_title',st,0,.34,1.515,2.5,.32);
+
+    // thptnq.js:367 leaf top <= 3.05; :373 name panel starts at 4.1.
+    // The middle bay cloth occupies local y 3.225..3.875 on the street face.
+    const street = { ...site.gate, yaw: site.gate.yaw + 180 };
+    card('headline',street,0,3.55,.58,4,.65);
+
+    for (let k = 0; k < layout.stalls.length; k++) {
+      const spot = layout.stalls[k];
+      add(spot,[0,.78,0],[2.4,.13,1.25],'#b07a54');
+      add(spot,[0,.4,.58],[2.4,.68,.08],k?'#245e58':'#913943');
+      for (const x of [-1.05,1.05]) {
+        add(spot,[x,.4,-.45],[.12,.8,.12],'#765943');
+        add(spot,[x,1.6,.5],[.065,2.4,.065],'#e5d5ad');
+      }
+      add(spot,[0,2.64,0],[2.5,.1,1.8],k?'#508a78':'#c26468');
+      card('flower_title',spot,0,2.47,.94,2.25,.32);
+      const bouquets = tier < 2 ? 2 : 4, flowers = tier < 2 ? 3 : 4;
+      for (let b = 0; b < bouquets; b++) {
+        const bx = (b - (bouquets-1)/2) * .5;
+        add(spot,[bx,.98,0],[.25,.28,.25],'#ddc9a1','cyl');
+        for (let f = 0; f < flowers; f++) {
+          const angle = f * Math.PI * 2 / flowers, dx = Math.cos(angle)*.105, dz = Math.sin(angle)*.105;
+          const h = 1.34 + (f%2)*.08;
+          add(spot,[bx+dx,1.16,dz],[.024,.42,.024],'#4a8560','cyl');
+          add(spot,[bx+dx,h,dz],[.17,.1,.17],PALETTE[(b+f+k)%PALETTE.length],'cyl');
+          if (tier >= 2) for (let petal = 0; petal < 5; petal++) {
+            const a=petal*Math.PI*2/5;
+            add(spot,[bx+dx+Math.cos(a)*.09,h+.02,dz+Math.sin(a)*.09],[.12,.045,.075],PALETTE[(b+f+k)%PALETTE.length]);
+          }
+        }
+      }
+    }
+
+    const display = layout.display;
+    for (const x of [-1.05,1.05]) add(display,[x,1.2,0],[.1,2.4,.12],'#b18c61');
+    add(display,[0,1.7,0],[2.4,1.32,.1],'#c7a06d');
+    if (!boardTexture) card('board_title',display,0,1.7,.065,2.22,1.13);
+
+    // Two sagging strings over the yard, placed by fractions of NQ00's rect.
+    const y = site.yard, count = tier < 2 ? 8 : 18;
+    for (const fraction of [.40,.73]) {
+      const a = toWorld(y.u0+1,y.v0+(y.v1-y.v0)*fraction);
+      const b = toWorld(y.u1-1,y.v0+(y.v1-y.v0)*fraction);
+      const length=Math.hypot(b.x-a.x,b.z-a.z), tx=(b.x-a.x)/length,tz=(b.z-a.z)/length;
+      const yaw=Math.atan2(-tz,tx)/DEG;
+      for (let i=0;i<8;i++) {
+        const f=(i+.5)/8, spot={x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,yaw};
+        add(spot,[0,4.3-.5*Math.sin(f*Math.PI),0],[length/8+.02,.025,.025],'#dacaa3');
+      }
+      for (let i=0;i<count;i++) {
+        const f=(i+.5)/count, spot={x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,yaw};
+        const part=add(spot,[0,4.1-.5*Math.sin(f*Math.PI),0],[.38,.4,.025],PALETTE[i%PALETTE.length]);
+        part.tip=true;
+      }
+    }
+    const solids = mergeParts(parts, {}, { tier, tracker }).children[0];
+    solids.name='nq_yard_solids';
+    const positions=solids.geometry.attributes.position;
+    let offset=0;
+    for (const part of parts) {
+      const n=part.t==='box'?36:12*[6,8,10,12][tier];
+      if(part.tip){const a=part.ry*DEG,tx=Math.cos(a),tz=-Math.sin(a);
+        for(let i=offset;i<offset+n;i++)if(positions.getY(i)<part.p[1]){
+          const distance=(positions.getX(i)-part.p[0])*tx+(positions.getZ(i)-part.p[2])*tz;
+          positions.setX(i,positions.getX(i)-distance*tx);positions.setZ(i,positions.getZ(i)-distance*tz);
+        }
+      }
+      offset+=n;
+    }
+    positions.needsUpdate=true;solids.geometry.computeBoundingBox();solids.geometry.computeBoundingSphere();group.add(solids);
+
+    const atlas=canvasTexture({width:ATLAS_SIZE.width,height:ATLAS_SIZE.height,createCanvas:canvas,
+      draw:ctx=>paintYardAtlas(ctx,YARD,lang),tracker});
+    const cardParts=cards.map(c=>{
+      const a=c.spot.yaw*DEG,cos=Math.cos(a),sin=Math.sin(a);
+      return {t:'box',p:[c.spot.x+c.x*cos+c.z*sin,baseY+c.y,c.spot.z-c.x*sin+c.z*cos],s:[c.w,c.h,.012],m:'matte',c:'#ffffff',ry:c.spot.yaw};
+    });
+    const lettering=mergeParts(cardParts,{}, {tier,tracker}).children[0];
+    lettering.name='nq_yard_atlas';lettering.material.map=atlas;lettering.material.needsUpdate=true;
+    const uv=lettering.geometry.attributes.uv;
+    cards.forEach((c,i)=>{
+      const slot=YARD_SLOTS.indexOf(c.key),col=slot%2,row=Math.floor(slot/2);
+      for(let j=i*36;j<(i+1)*36;j++)uv.setXY(j,(col+uv.getX(j))/2,1-(row+1-uv.getY(j))/3);
+    });
+    uv.needsUpdate=true;group.add(lettering);
+    let injected;
+    if(boardTexture){
+      const a=display.yaw*DEG;
+      injected=mergeParts([{t:'box',p:[display.x+.065*Math.sin(a),baseY+1.7,display.z+.065*Math.cos(a)],
+        s:[2.22,1.13,.012],m:'matte',c:'#ffffff',ry:display.yaw}],{}, {tier,tracker}).children[0];
+      injected.name='nq_yard_messages';injected.material.map=boardTexture;injected.material.needsUpdate=true;group.add(injected);
+    }
+    const footprints=[footprint('photo_frame',p,2.1,2.1,2.72),footprint('stage',st,6,3.82,3.7,.41),
+      ...layout.stalls.map((s,i)=>footprint(i?'stall_b':'stall_a',s,2.5,2,2.81)),footprint('board',display,2.4,.5,2.4)];
+    let seasonal=false;
+    return {group,update(decorOn){seasonal=decorOn;solids.geometry.setDrawRange(0,decorOn?Infinity:permanentVertices);
+      lettering.geometry.setDrawRange(0,decorOn?Infinity:36);if(injected)injected.visible=decorOn;},
+      colliders:()=>footprints.filter(p=>seasonal||p.kind==='photo_frame').map(p=>({...p,ring:p.ring.map(v=>v.slice())})),
+      dispose(){group.clear();tracker.dispose();}};
+  }catch(error){group.clear();tracker.dispose();throw error;}
+}
