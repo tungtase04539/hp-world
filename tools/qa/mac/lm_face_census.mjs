@@ -138,7 +138,7 @@ export function summarizeFaces(rows) {
 function cleanMessage(error, root) {
   root = root.replace(/[\\/]$/, '');
   let message = String(error?.message ?? error);
-  for (const prefix of [pathToFileURL(root + path.sep).href, root + path.sep, root.split(path.sep).join('/') + '/']) {
+  for (const prefix of [pathToFileURL(root + path.sep).href, '/' + root.split(path.sep).join('/') + '/', root + path.sep, root.split(path.sep).join('/') + '/']) {
     message = message.split(prefix).join('');
   }
   message = message.split(/\r?\n/).filter(line => !/^\s*at\s/.test(line)).join('\n');
@@ -328,7 +328,7 @@ async function main() {
     const attempts = [], rows = [];
     let complete = true;
     for (const tier of [1, 3]) {
-      const child = spawnSync(process.execPath, ['--import', fileURLToPath(new URL('tests/net/register.mjs', rootURL)),
+      const child = spawnSync(process.execPath, ['--import', new URL('tests/net/register.mjs', rootURL).href,
         fileURLToPath(import.meta.url), '--child', String(tier), '--modules', list.map(entry => entry.module).join(',')],
       { cwd: root, env: { ...process.env, HP_TIER: String(tier) }, timeout: CHILD_DEADLINE_MS,
         killSignal: 'SIGKILL', maxBuffer: CHILD_OUTPUT_BYTES, stdio: ['ignore', 'pipe', 'pipe'] });
