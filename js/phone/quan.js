@@ -157,7 +157,7 @@ export function createQuanApp(){
      if(pending||sending)return;
      if(d.id==='banh_da_cua'&&ctx.game?.openFoodMinigame&&ctx.game.tourQuest!=='story.5.2'){
       let completed=false;ctx.close?.();if(!current())return;ctx.game.openFoodMinigame(async won=>{if(!current()||!won||completed||pending||sending)return;completed=true;const body={requestId:crypto.randomUUID(),kind:'cook',quantity:1};
-       if(pendingKey)try{if(localStorage.getItem(pendingKey))return;localStorage.setItem(pendingKey,JSON.stringify(body));}catch{return;}
+       if(pendingKey)try{if(localStorage.getItem(pendingKey)){ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Mạng chập chờn. Mở Quán để gửi lại cùng lượt.','Connection uncertain. Open the stall app to retry the same request.')});return;}localStorage.setItem(pendingKey,JSON.stringify(body));}catch{return;}
        pending=body;const {result:r,uncertain}=await settleQuanRequest(body,call,()=>clearPending(body));if(!current())return;
        if(r.ok){void audioEvent('quest.complete');ctx.game?.resident?.signal('quan:cooked');ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}
        else{ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:uncertain?tr('Mạng chập chờn. Mở Quán để gửi lại cùng lượt.','Connection uncertain. Open the stall app to retry the same request.'):message(r.error)});}
