@@ -47,9 +47,14 @@ export const planMixedSettlement = Object.freeze(({ roleJobs, members, tables, m
     const reward = valid ? settle(tables, {
       evaluation: { ...m.evaluation, quality }, rank, jobId, modifiers: m.modifiers ?? modifiers, groupRealPlayers,
       minutesWorkedToday: m.minutesWorkedToday, earnedToday: m.earnedToday, accountAgeMs: m.accountAgeMs,
-      afkMs: m.afkMs, playedMinutesToday: m.playedMinutesToday, isMinor: m.isMinor
+      afkMs: m.afkMs, playedMinutesToday: m.playedMinutesToday, isMinor: m.isMinor, detail: true
     }) : { money: 0, jobXp: 0, talentXpMul: 1, u18Active: false };
     if (!nonnegative(reward.money) || !nonnegative(reward.jobXp)) return failure('settle_contract');
+    // Informational receipt flags: eligibility and the real crew were fixed above.
+    if (valid) {
+      if (m.earnedToday >= reward.dailyCap) flags.push('daily_soft_cap');
+      else if (reward.dailyCap <= m.earnedToday + reward.money) flags.push('daily_cap_crossed');
+    }
     results.push({ accountId: m.accountId ?? null, role: m.role, jobId, rank, valid, flags, quality,
       verifiedMinutes: valid ? m.evaluation.verifiedMinutes : 0, groupRealPlayers, groupBonus, ...reward });
   }
