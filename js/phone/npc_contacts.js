@@ -1,8 +1,49 @@
 import {mountI1Phone} from '../v2/phone/lifecycle.js';
 import {REL_LEVELS} from '../shared/v2/npc.js';
-import {contactDetails} from '../npc80/contacts.js';
-import {npcInstant} from '../npc80/schedule.js';
+import {contactDetails,meetingFor} from '../npc80/contacts.js';
+import {npcInstant,npcRain} from '../npc80/schedule.js';
 import {gameTime,vnDay} from '../shared/v2/clock.js';
+import {createNpcMeet} from '../v2/npc_meet.js';
+import {on} from '../gamehooks.js';
+
+// A reminder belongs to the game session, so walking after phone close works.
+// The frame listener exists only while armed; account/flag changes cancel it.
+const meetingSessions=new WeakMap();
+function meetingSession(game,ports,lang,signal){
+ const identity=()=>game.net?.online?game.net.economyAccountId?.()??null:'solo';
+ const owner=identity(),online=!!game.net?.online;
+ const current=()=>!signal?.aborted&&identity()===owner&&!!game.net?.online===online&&
+  (game.v2?.getV2Enabled?.()??true)===true;
+ let session=meetingSessions.get(game);
+ if(session&&!session.current()){session.dispose();session=null;}
+ if(session){session.lang=lang;return session;}
+ let offFrame;
+ session={lang,current,plan:record=>runtime.plan(record),async arm(contact,record,profile){
+  if(!current())return {ok:false,code:'MEETING_UNAVAILABLE'};
+  const result=await runtime.arm(contact,record,profile);
+  if(!current()){session.dispose();return {ok:false,code:'MEETING_UNAVAILABLE'};}
+  if(result.ok!==false&&!offFrame)offFrame=on('frame',(_dt,_time,ctx)=>{
+   if(ctx!==game)return;
+   if(!current()){session.dispose();return;}
+   if(!runtime.tick(game.pState?.pos)){offFrame();offFrame=null;}
+  });
+  return result;
+ },dispose(){
+  offFrame?.();offFrame=null;runtime.dispose();signal?.removeEventListener('abort',session.dispose);
+  if(meetingSessions.get(game)===session)meetingSessions.delete(game);
+ }};
+ const runtime=createNpcMeet({fetch:ports.fetch??globalThis.fetch,now:ports.now??(()=>npcInstant(game)),
+  raining:ports.raining??(()=>npcRain(game)),lang:()=>session.lang,
+  notify:ports.notify??(notice=>{void import('./registry.js').then(module=>{if(current())module.notify(notice);}).catch(()=>{});}),
+  setDestination:ports.setDestination??(async point=>{
+   const module=await import('../map2/index.js');return current()?module.setDestination(point):false;
+  })});
+ meetingSessions.set(game,session);signal?.addEventListener('abort',session.dispose,{once:true});return session;
+}
+const meetingHours=plan=>{
+ const hour=value=>{const minutes=Math.round(value*60);return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');};
+ return hour(plan.fromHour)+'–'+hour(plan.toHour);
+};
 
 const styles=new WeakMap();
 const contactsCss=new URL('../../css/v2/npc_contacts.css',import.meta.url).href;
@@ -31,7 +72,7 @@ export function mount(host,ctx={},params={}){
   if(!view.current())return;
   view.own(leaseStyles(view.doc));
   if(!service?.subscribe)throw Error('contacts_unavailable');
-  let lastView,lastSnapshot;
+  let lastView,lastSnapshot,updateMeeting;
   // A solo adapter deliberately returns null until the world's service exists.
   const read=()=>typeof service.state==='function'?service.state():service.snapshot?.();
   const refresh=async()=>{await service.refresh?.();if(!view.current())return;render(read());};
@@ -60,7 +101,37 @@ export function mount(host,ctx={},params={}){
     view.card('RelationMeter',{points:contact.points,levels:REL_LEVELS,compact:true},row);
    }
   }
-  function detail(contact,zone,details){
+  // Self-contained meeting section; the existing contact projections stay read-only.
+  function meetingSection(contact,record,profile){
+   if(!meetingFor(contact))return;
+   const copy={
+    title:{vi:'Hẹn gặp',en:'Arrange a meeting'},
+    loading:{vi:'Đang tìm giờ gặp…',en:'Finding a meeting window…'},
+    failed:{vi:'Chưa đặt được điểm hẹn. Bạn thử lại nhé.',en:'Could not set the meeting waypoint. Please retry.'},
+    confirmed:{vi:'Đã đặt điểm hẹn: ',en:'Meeting waypoint set: '},
+    unavailable:{vi:'Hiện chưa tìm được giờ gặp ở nơi công cộng.',en:'No public meeting window is available right now.'},
+    hours:{vi:'Giờ trong game',en:'Game hours'},
+   };
+   const section=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages');
+   view.node(section,'h3',text(copy.title));
+   const note=view.node(section,'p',text(copy.loading),'nx116-note');
+   const meetings=()=>meetingSession(view.game,params.meetPorts??{},lang,view.game.i1Client?.signal??view.readyClient?.signal);
+   const button=view.button(section,text(copy.title),async()=>{
+    const result=await meetings().arm(contact,record,profile);
+    if(!view.current())return;
+    view.message(result.ok===false?text(copy.failed):text(copy.confirmed)+text(result.label)+' · '+meetingHours(result));
+   },{key:'meet',disabled:true});
+   let generation=0;
+   updateMeeting=async()=>{
+    const token=++generation,result=await meetings().plan(record);
+    if(!view.current()||!section.isConnected||token!==generation)return;
+    button.disabled=result.ok===false;
+    button.textContent=result.ok===false?text(copy.title):text(result.label)+' · '+meetingHours(result);
+    note.textContent=text(result.ok===false?copy.unavailable:copy.hours);
+   };
+   void updateMeeting();
+  }
+  function detail(contact,zone,details,record,author){
    const profile=view.node(view.content,'section',undefined,'i1-phone-panel nx45-profile');profile.dataset.npcId=contact.id;
    avatar(profile,contact);const info=view.node(profile,'div',undefined,'nx45-contact-text');
    view.node(info,'h3',text(contact.name),'nx45-name');view.node(info,'p',text(contact.role),'nx45-role');
@@ -100,6 +171,7 @@ export function mount(host,ctx={},params={}){
     const labels=view.node(likes,'ul');
     for(const label of details.likes)view.node(labels,'li',label);
    }
+   meetingSection(contact,record,author);
    if(contact.messages?.length){
     const messages=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages');
     view.node(messages,'h3',lang==='en'?'Messages':'Lời nhắn');
@@ -135,10 +207,10 @@ export function mount(host,ctx={},params={}){
    // Include projected counters, likes and both day keys for the open detail.
    // Schedule states and runtime stats must not replace unchanged controls.
    const signature=JSON.stringify([s?.status,s?.relationshipStatus,contacts.map(c=>[
-    c.id,c.name?.vi,c.name?.en,c.role?.vi,c.role?.en,c.points,c.level,
+    c.id,c.name?.vi,c.name?.en,c.role?.vi,c.role?.en,c.points,c.level,meetingFor(c),
     (c.messages??[]).map(m=>[m.id,m.vi,m.en]),(c.stories??[]).map(story=>story.id),zones.get(c.id),
    ]),selectedId,details]);
-   if(signature===lastView)return;lastView=signature;
+   if(signature===lastView){void updateMeeting?.();return;}lastView=signature;updateMeeting=null;
    if(ready)previousIds=contacts.map(c=>c.id);
    view.paint(view.content,()=>{
     const actions=view.node(view.content,'div',undefined,'i1-phone-actions nx45-actions');
@@ -150,7 +222,7 @@ export function mount(host,ctx={},params={}){
      const e=view.card('ErrorChip',{message:lang==='en'?'Contacts are unavailable. Try again.':'Chưa tải được người quen. Bạn thử lại nhé.'});
      const retry=e.querySelector('[data-action="retry"]');retry.dataset.i1Key='retry';retry.onclick=()=>view.run(refresh);
     }else if(!contacts.length)view.card('EmptyState',{title:lang==='en'?'No contacts yet':'Chưa có người quen',body:lang==='en'?'Talk to people around town to get acquainted.':'Trò chuyện với người trong phố để làm quen.',action:false});
-    else if(selectedId){const contact=contacts.find(c=>c.id===selectedId);detail(contact,zones.get(contact.id),details);}
+    else if(selectedId){const contact=contacts.find(c=>c.id===selectedId);detail(contact,zones.get(contact.id),details,record,(s.profiles??[]).find(p=>p.id===record?.interimId));}
     else list(contacts,zones);
    });
    if(returnKey){focus(returnKey);view.root.scrollTop=listTop;}
