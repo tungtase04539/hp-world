@@ -34,7 +34,7 @@ export function createStreetResidency({categories,onAdmit=()=>undefined,onEvict=
   const ids=new Set();for(const cell of cells){
    if(ids.has(cell.id)||cell.bounds.length!==4||!cell.bounds.every(Number.isFinite))throw Error('Invalid street residency cell');ids.add(cell.id);
   }
-  groups.set(name,{cells,radius,hysteresis:Math.max(10,.1*radius),resident:new Map()});
+  groups.set(name,{cells,radius,evictMarginM:Math.max(10,.1*radius),resident:new Map()});
  }
  const evict=(name,group,record)=>{onEvict(name,record.cell,record.resource);group.resident.delete(record.cell.id);record.resource=null;counts.evicted++;};
  function update(camera){
@@ -46,7 +46,7 @@ export function createStreetResidency({categories,onAdmit=()=>undefined,onEvict=
    for(const row of ordered){
     const record=group.resident.get(row.cell.id),needed=row.distance<=group.radius;
     if(record){record.distance=row.distance;record.needed=needed;if(needed)record.used=tick;
-     if(row.distance>group.radius+group.hysteresis)victims.push({name,group,record});
+     if(row.distance>group.radius+group.evictMarginM)victims.push({name,group,record});
     }else if(needed)admissions.push({name,group,...row});
    }
   }
@@ -66,7 +66,7 @@ export function createStreetResidency({categories,onAdmit=()=>undefined,onEvict=
    for(const victim of victims){if(fits())return true;evict(victim.name,victim.group,victim.record);}return fits();
   },
   frameStats(){return {cells:new Set([...groups.values()].flatMap(g=>[...g.resident.keys()])).size,...counts,
-   categories:Object.fromEntries([...groups].map(([name,g])=>[name,{radius:g.radius,hysteresis:g.hysteresis,cells:[...g.resident.keys()].sort(compare)}]))};},
+   categories:Object.fromEntries([...groups].map(([name,g])=>[name,{radius:g.radius,evictMarginM:g.evictMarginM,cells:[...g.resident.keys()].sort(compare)}]))};},
   dispose(){if(closed)return;closed=true;for(const [name,g]of groups)for(const record of [...g.resident.values()])evict(name,g,record);groups.clear();}};
  return api;
 }
