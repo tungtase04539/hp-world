@@ -13,6 +13,7 @@ export const TEXT=freezeData({
  roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
  cornerGoal:{vi:'Chủ một góc phố',en:'Owner of a street corner'},
  homeZoneUndefined:{vi:'Chưa xác định khu của nhà phố',en:'The townhouse zone is not defined yet'},
+ homeZoneHint:{vi:'Chọn khu khi mua nhà phố.',en:'Pick the zone when buying a townhouse.'},
  criteriaMet:{vi:'Đạt {have}/{need} điều kiện',en:'{have}/{need} criteria met'},
  titleNames:{title_nguoi_hai_phong:{vi:'Người Hải Phòng',en:'Hai Phong local'},title_goc_pho:{vi:'Chủ một góc phố',en:'Owner of a street corner'}},
  heldTitles:{vi:'Danh hiệu đang có',en:'Held titles'},noTitles:{vi:'Chưa có danh hiệu',en:'No titles yet'},
@@ -175,9 +176,19 @@ export function mount(host,ctx={},params={}) {
    const model=roadmapViewModel(data,{lang:l});
    view.paint(roadmap,()=>{
     for(const goal of model.goals){
-     node(roadmap,'h3',`${model.title}: ${goal.goal}`);node(roadmap,'p',goal.summary);
-     const criteria=node(roadmap,'ul');
-     for(const row of goal.criteria){const item=node(criteria,'li');node(item,'span',row.label);node(item,'span',row.progress);item.dataset.met=String(row.met);}
+     node(roadmap,'h3',`${model.title}: ${goal.goal}`).className='v2-rep-goal-title';node(roadmap,'p',goal.summary);
+     const criteria=node(roadmap,'ul');criteria.className='v2-rep-criteria';
+     for(const row of goal.criteria){
+      const item=node(criteria,'li');item.className=`v2-rep-criterion v2-rep-criterion-${row.id}`;item.dataset.met=String(row.met);
+      const label=node(item,'span',row.label);label.className='v2-rep-label';
+      const check=icon('check',{size:16});check.classList.add('v2-rep-check');label.prepend(check);
+      const value=node(item,'span',row.progress);value.className='v2-rep-value';
+      if(row.id==='zoneRep'){
+       const meter=node(value,'progress');meter.className='v2-rep-zone-progress';
+       meter.setAttribute('max',String(row.need));meter.setAttribute('value',String(row.have));meter.setAttribute('aria-label',row.label);
+      }
+      if(row.id==='homeZone'&&row.progress===TEXT.homeZoneUndefined[l])node(item,'small',TEXT.homeZoneHint[l]).className='v2-rep-hint';
+     }
     }
     node(roadmap,'h4',model.titlesLabel);const titles=node(roadmap,'ul');
     if(!model.titles.length)node(roadmap,'p',model.empty);
