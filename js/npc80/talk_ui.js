@@ -66,7 +66,7 @@ export function createNpcTalkView({document:doc=globalThis.document,onClose=()=>
   if(!keep)clearNews();shown={record,level};
   root.replaceChildren();root.dataset.npcId=record.id;root.dataset.lineId=line?.id??'';
   if(portraitsEnabled)showPortrait(record);
-  const head=node(root,'h2',record.name.vi+' ');const badge=node(head,'span',LEVELS[level]??level);Object.assign(badge.style,{display:'inline-block',marginLeft:'6px',padding:'1px 10px',borderRadius:'999px',border:'1px solid currentColor',fontSize:'.6em',fontWeight:'600',verticalAlign:'middle'});
+  const head=node(root,'h2',record.name.vi+' ');if(portrait)Object.assign(head.style,{display:'inline-block',verticalAlign:'middle',margin:'0'});const badge=node(head,'span',LEVELS[level]??level);Object.assign(badge.style,{display:'inline-block',marginLeft:'6px',padding:'1px 10px',borderRadius:'999px',border:'1px solid currentColor',fontSize:'.6em',fontWeight:'600',verticalAlign:'middle'});
   if(record.role){const role=node(root,'p',record.role.vi??record.role);Object.assign(role.style,{margin:'0 0 10px',opacity:'.7',fontSize:'.85em'});}
   if(usesName&&playerName)node(root,'p',playerName+(lastJob?' · '+lastJob:''));
   if(line?.vi){const vi=node(root,'p',line.vi,'u3-dialogue-text');Object.assign(vi.style,{fontSize:'1.05em',fontWeight:'600',margin:'0 0 4px'});const sub=node(root,'p',line.en,'u3-dialogue-subtitle');sub.lang='en';Object.assign(sub.style,{opacity:'.75',fontSize:'.9em',fontStyle:'italic',margin:'0 0 12px'});}

@@ -107,7 +107,7 @@ test('NPCM10 flag on: one decorative image, lazy frame tier, Next stability, unk
   const {doc,talk,trigger}=env;const args={record,line,onNext:()=>talk.show(args)};
   talk.show(args);let img=portrait(doc);assert.ok(img,'flag on inserts a portrait at show');
   assert.equal(img.tagName,'IMG');assert.equal(doc.querySelectorAll('[data-npcm-portrait]').length,1);
-  assert.equal(talk.root.children[0],img);assert.equal(talk.root.children[1].tagName,'H2');
+  assert.equal(talk.root.children[0],img);assert.equal(talk.root.children[1].tagName,'H2');assert.equal(talk.root.children[1].style.display,'inline-block','name sits beside the portrait');
   for(const [name,value]of Object.entries({alt:'','aria-hidden':'true',width:'64',height:'64'}))assert.equal(img.getAttribute(name),value);
   for(const [name,value]of Object.entries({width:'64px',height:'64px',borderRadius:'12px',objectFit:'cover',display:'inline-block',verticalAlign:'middle',marginRight:'10px'}))assert.equal(img.style[name],value);
   assert.equal(img.getAttribute('src'),null);assert.equal(img.src,undefined);await turn();assert.equal(loads,1);
