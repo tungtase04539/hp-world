@@ -6,9 +6,18 @@ const finite=n=>typeof n==='number'&&Number.isFinite(n);
 export const npcStateAt=Object.freeze((record,anchors,paths,time,options={})=>{
  try {
   if(!options||typeof options!=='object'||Array.isArray(options))return invalid();
-  const {raining=false}=options;
+  const {raining=false,shelter}=options;
   if(!record||!Array.isArray(record.schedule)||!Number.isSafeInteger(time?.day)||!finite(time.hourFloat)||time.hourFloat<0||time.hourFloat>=24||typeof raining!=='boolean')return invalid();
-  const h=time.hourFloat,index=record.schedule.findIndex(b=>b.from<=h&&h<b.to),block=record.schedule[index],weather=raining?'wet':'dry';
+  let zones=[];
+  if(shelter!==undefined){
+   if(typeof shelter?.zonesAt!=='function')return invalid();
+   const active=shelter.zonesAt(time),length=active?.length;
+   if(!Array.isArray(active)||!Number.isInteger(length)||length<0||length>8)return invalid();
+   zones=Array.from({length},(_,i)=>active[i]);
+   if(new Set(zones).size!==length||!zones.every(zone=>typeof zone==='string'&&zone.length===2&&/^K[1-8]$/.test(zone)))return invalid();
+  }
+  const h=time.hourFloat,index=record.schedule.findIndex(b=>b.from<=h&&h<b.to),block=record.schedule[index];
+  const wet=raining||zones.includes(block?.place?.zone),weather=wet?'wet':'dry';
   const config=anchors?.npcs?.[record.id],anchorId=config?.blocks?.[index]?.[weather],target=anchors?.points?.[anchorId];
   const route=paths?.routes?.[paths?.npcBlocks?.[record.id]?.[weather]?.[index]];
   if(!block||!target||!route||!Array.isArray(route.points)||route.points.length<1||!finite(route.length)||route.length<0)return invalid();
@@ -28,7 +37,7 @@ export const npcStateAt=Object.freeze((record,anchors,paths,time,options={})=>{
   const atWork=block.activity==='work';let first=null,next=null;
   for(const b of record.schedule)if(b.activity==='work'){if(first===null||b.from<first)first=b.from;if(b.from>h&&(next===null||b.from<next))next=b.from;}
   const nextOpenGameHour=atWork?null:next??first;
-  return freezeData({blockIndex:index,activity:block.activity,anchorId,x,z,face,moving:t<1&&route.length>0,talkable:block.activity!=='sleep',atWork,offHours:!atWork,nextOpenGameHour});
+  return freezeData({blockIndex:index,activity:block.activity,anchorId,x,z,face,wet,moving:t<1&&route.length>0,talkable:block.activity!=='sleep',atWork,offHours:!atWork,nextOpenGameHour});
  }catch{return invalid();}
 });
 export const npcsNear=Object.freeze((records,anchors,paths,time,x,z,r,opts={})=>{

@@ -374,14 +374,31 @@ export function register(app, { now } = {}) {
     // otherwise get a fresh refreshToken bucket every call. A 429 must not rotate or consume the presented token — the
     // client retries the same token once the bucket refills. Reuse detection is never masked by this limit.
     limit('refreshAccount', row.account_id);
-    const refresh = await db.tx(async (q) => {
-      const upd = await q.query('UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL RETURNING id', [row.id]);
-      if (!upd.rows.length) throw httpError(409, AUTH_ERR.REFRESH_RACE);
-      return newRefresh(q, row.account_id, row.device_id, row.id);
+    const out = await db.tx(async (q) => {
+      // Always lock account before token. Provider verification stays outside q; local truth must be read again
+      // under these locks, including the fields returned in the session and the token's device/rotation edge.
+      const refreshAccount = await q.one(`SELECT a.id, a.status, a.kind, a.age_band,
+          c.nickname, c.discriminator, c.display_name
+        FROM accounts a LEFT JOIN characters c ON c.account_id = a.id WHERE a.id = $1 FOR UPDATE OF a`, [row.account_id]);
+      if (!refreshAccount || refreshAccount.status === 'deleted') { m.inc(1, { r: 'refresh_unknown' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+      if (refreshAccount.status !== 'active') { m.inc(1, { r: 'refresh_banned' }); throw httpError(403, AUTH_ERR.BANNED); }
+      const refreshRow = await q.one(`SELECT rt.id, rt.account_id, rt.device_id, rt.revoked_at,
+          EXISTS (SELECT 1 FROM refresh_tokens x WHERE x.rotated_from = rt.id) AS rotated
+        FROM refresh_tokens rt WHERE rt.id = $1 AND rt.account_id = $2 AND rt.token_hash = $3 FOR UPDATE OF rt`, [row.id, refreshAccount.id, h]);
+      if (!refreshRow) { m.inc(1, { r: 'refresh_unknown' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+      if (refreshRow.revoked_at && !refreshRow.rotated) { m.inc(1, { r: 'refresh_revoked' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+      // The upfront check handles old-token reuse. A rotation that won while this request waited is a double submit.
+      if (refreshRow.revoked_at) { m.inc(1, { r: 'refresh_race' }); throw httpError(409, AUTH_ERR.REFRESH_RACE); }
+      // clock_timestamp() observes expiry even after a lock wait; now() would still be the transaction start time.
+      const upd = await q.query(`UPDATE refresh_tokens SET revoked_at = clock_timestamp()
+        WHERE id = $1 AND revoked_at IS NULL AND expires_at > clock_timestamp() RETURNING id`, [refreshRow.id]);
+      if (!upd.rows.length) { m.inc(1, { r: 'refresh_expired' }); throw httpError(401, API_ERR.UNAUTHORIZED); }
+      const refresh = await newRefresh(q, refreshAccount.id, refreshRow.device_id, refreshRow.id);
+      await q.query('UPDATE accounts SET last_seen = now() WHERE id = $1', [refreshAccount.id]);
+      return { account: refreshAccount, refresh };
     });
-    await db.query('UPDATE accounts SET last_seen = now() WHERE id = $1', [row.account_id]);
     m.inc(1, { r: 'refresh_ok' });
-    return auth.session({ id: row.account_id, kind: row.kind, nickname: row.nickname, discriminator: row.discriminator, display_name: row.display_name, displayName: row.display_name, age_band: row.age_band }, refresh);
+    return auth.session(out.account, out.refresh);
   }, { rateLimit: ipLimit('refreshIp') });
 
   // ---- POST /v1/auth/recover --------------------------------------------------------------------------------------

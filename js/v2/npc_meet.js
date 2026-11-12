@@ -11,20 +11,21 @@ export function planMeeting(record,anchors,paths,instantMs,options={}){
  const time=gameTime(instantMs);
  if(time.ok===false||!record?.id||!Array.isArray(record.schedule)||!options||
   typeof options!=='object'||Array.isArray(options))return unavailable();
- const {raining=false}=options;
+ const {raining=false,shelter}=options;
  if(typeof raining!=='boolean')return unavailable();
- const hour=gameHourFloat(instantMs),weather=raining?'wet':'dry';let first=null;
+ const hour=gameHourFloat(instantMs);let first=null;
  for(const [blockIndex,block]of record.schedule.entries()){
   if(!block||['sleep','commute'].includes(block.activity)||!Number.isFinite(block.from)||
    !Number.isFinite(block.to)||block.from<0||block.to>24||block.from>=block.to)continue;
-  const anchorId=anchors?.npcs?.[record.id]?.blocks?.[blockIndex]?.[weather],anchor=anchors?.points?.[anchorId];
+  const now=block.from<=hour&&hour<block.to;
+  const startsInMs=now?0:realMsUntilGameHour(instantMs,block.from);
+  const plannedDay=time.day+(!now&&block.from<hour?1:0);
+  const state=npcStateAt(record,anchors,paths,{...time,day:plannedDay,hourFloat:now?hour:block.from},{raining,shelter});
+  const anchorId=state.anchorId,anchor=anchors?.points?.[anchorId];
   if(!anchor||anchor.kind==='home'||!Number.isFinite(anchor.x)||!Number.isFinite(anchor.z)||
    typeof anchor.label?.vi!=='string'||typeof anchor.label?.en!=='string')continue;
-  const now=block.from<=hour&&hour<block.to;
-  // Validate the same route/anchor lookup as the actual NPC, including rain.
-  const state=npcStateAt(record,anchors,paths,{...time,hourFloat:now?hour:block.from},{raining});
+  // Each candidate uses its actual planned day, block and wet anchor.
   if(state.ok===false||state.blockIndex!==blockIndex||state.anchorId!==anchorId)continue;
-  const startsInMs=now?0:realMsUntilGameHour(instantMs,block.from);
   let endsInMs=realMsUntilGameHour(instantMs,block.to%24);
   if(endsInMs<=startsInMs)endsInMs+=GAME_DAY_S*1000;
   if(first&&first.startsInMs<=startsInMs)continue;
@@ -44,11 +45,12 @@ export function meetGreeting(profile,instantMs){
 }
 
 /** One local reminder. Ports provide presentation only, never relationship I/O. */
-export function createNpcMeet({fetch=globalThis.fetch,now=Date.now,notify,setDestination,raining=()=>false,lang='vi'}={}){
+export function createNpcMeet({fetch=globalThis.fetch,now=Date.now,notify,setDestination,raining=()=>false,shelter,lang='vi'}={}){
  const abort=new AbortController();let loading,pending=null,generation=0,disposed=false;
  const language=()=>((typeof lang==='function'?lang():lang)==='en'?'en':'vi');
  const label=value=>value?.[language()]??value?.vi??'';
  const rain=()=>typeof raining==='function'?raining()===true:raining===true;
+ const streetShelter=()=>typeof shelter==='function'?shelter():shelter;
  async function load(){
   if(disposed)throw Error('MEETING_DISPOSED');
   if(!loading){
@@ -66,7 +68,7 @@ export function createNpcMeet({fetch=globalThis.fetch,now=Date.now,notify,setDes
   if(disposed||!Array.isArray(record?.schedule))return unavailable();
   try{
    const {anchors,paths}=await load();
-   return disposed?unavailable():planMeeting(record,anchors,paths,now(),{raining:rain()});
+   return disposed?unavailable():planMeeting(record,anchors,paths,now(),{raining:rain(),shelter:streetShelter()});
   }catch{return unavailable();}
  }
  async function arm(contact,record,profile){
@@ -76,7 +78,7 @@ export function createNpcMeet({fetch=globalThis.fetch,now=Date.now,notify,setDes
   try{
    const data=await load();
    if(disposed||token!==generation)return unavailable('MEETING_REPLACED');
-   const at=now(),meeting=planMeeting(record,data.anchors,data.paths,at,{raining:rain()});
+   const at=now(),meeting=planMeeting(record,data.anchors,data.paths,at,{raining:rain(),shelter:streetShelter()});
    if(meeting.ok===false)return meeting;
    const waypoint={id:'meet_'+record.id,kind:'npc_meet',label:label(meeting.label),x:meeting.x,z:meeting.z};
    if(typeof setDestination!=='function'||await setDestination(waypoint)===false)return unavailable();
@@ -100,7 +102,7 @@ export function createNpcMeet({fetch=globalThis.fetch,now=Date.now,notify,setDes
    send({app:'npc-contacts',npcId:p.record.id,title:label({vi:'Đến giờ hẹn gặp',en:'Meeting time'}),
     body:label(p.contact.name)+' · '+label(p.meeting.label),action:()=>setDestination(p.waypoint)});
   }
-  const actual=npcStateAt(p.record,p.data.anchors,p.data.paths,scheduleTime(at),{raining:rain()});
+  const actual=npcStateAt(p.record,p.data.anchors,p.data.paths,scheduleTime(at),{raining:rain(),shelter:streetShelter()});
   // Existing interaction radius: home.js:248, interior/index.js:237,
   // discover.js:82. Use the NPC's actual G12 position, including its access leg.
   if(actual.ok===false||actual.blockIndex!==p.meeting.blockIndex||!Number.isFinite(playerPos?.x)||
