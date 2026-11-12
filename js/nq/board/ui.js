@@ -36,12 +36,13 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
     if (disposed || root) return false;
     restoreFocus = doc.activeElement;
     root = element('div'); root.className = 'nqBoardOverlay';
-    Object.assign(root.style, { position: 'fixed', inset: '0', zIndex: '1000', display: 'grid', placeItems: 'center', padding: '1rem', background: 'rgba(0,0,0,.7)' });
+    Object.assign(root.style, { position: 'fixed', inset: '0', zIndex: '1000', display: 'grid', placeItems: 'center', padding: 'max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px))', background: 'rgba(0,0,0,.7)' });
     const panel = element('section'); panel.className = 'nqBoardPanel';
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', label('title'));
     Object.assign(panel.style, { width: '100%', maxWidth: '40rem', maxHeight: '90vh', overflow: 'auto', padding: '1rem', borderRadius: '.75rem', boxSizing: 'border-box', background: 'var(--panel, #18232c)', color: 'var(--text, #f5f5f0)' });
     const title = element('h2', label('title'));
     const closeButton = element('button', label('close')); closeButton.type = 'button';
+    Object.assign(closeButton.style, { position: 'sticky', top: '0', minHeight: '2.75rem' });
     panel.append(title, closeButton, element('p', label('intro')), element('p', label('localNotice')));
     const form = element('form', undefined, 'board-form');
     const templateFields = element('div');
