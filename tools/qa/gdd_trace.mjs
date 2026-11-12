@@ -341,10 +341,11 @@ function containsCtxRead(node, field) {
 /** Sorted relationship, chapter-system and context-writer witnesses.
  * Relationships follow direct imports and local aliases to a branch, logical
  * guard or arithmetic effect. Forwarded objects and bare property reads do not
- * establish behaviour. Systems intentionally require only a source mention.
+ * establish behaviour. Systems initially require only a source mention.
  * Context writers are syntactic candidates, not a data-flow authority proof.
+ * Explicit witnesses can resolve missing checks after the original analysis.
  */
-export function genericChecks(tree, {onParse, onRelease} = {}) {
+export function genericChecks(tree, {onParse, onRelease, witnesses} = {}) {
   const parse = parser(), parsed = new Map(), parseErrors = new Map(), output = [];
   const files = filesOf(tree), sources = files.filter(([file]) => sourceFile(file));
   function parseSource(file, entry) {
@@ -464,10 +465,50 @@ export function genericChecks(tree, {onParse, onRelease} = {}) {
       output.push({id: `ctx.${field}`, kind: 'ctx_writer', key: field, status: matches.length ? 'OK' : 'MISSING_PRODUCER',
         reads: references(refs), matches, reason: matches.length ? 'Object key/shorthand or property assignment found' : 'No non-test writer; read-through keys do not count'});
     }
+    // Inspect scanned bytes only: witnesses must not change parser events or
+    // the original result when no witness applies to a missing check.
+    const byCheck = new Map(witnessEntries(witnesses).map(witness => [witness.check, witness]));
+    for (const check of output) {
+      const witness = byCheck.get(check.id);
+      if (check.status !== 'MISSING_PRODUCER' || !witness) continue;
+      const producer = rowReference(witness.producer, tree), test = rowReference(witness.test, tree);
+      const absent = !producer?.matched ? witness.producer : !test?.matched ? witness.test : null;
+      if (absent) { check.reason = `Witness absent: ${absent.file}`; continue; }
+      if (!producer || !test) continue;
+      if (check.kind === 'story_system') {
+        let copy;
+        try { copy = JSON.parse(tree.files['content/v2/story/unlock_copy.json']?.source).systems?.[check.key]; }
+        catch { /* Missing or malformed copy cannot support a notice. */ }
+        const bilingual = ['vi', 'en'].every(lang => typeof copy?.[lang] === 'string' && copy[lang].trim());
+        const reader = sources.some(([, entry]) => /\bunlocks\??\.systems\b/.test(entry.source));
+        if (!bilingual || !reader) { check.reason = 'Informational unlock lacks copy or reader'; continue; }
+      }
+      check.status = 'OK';
+      check.matches = [{file: producer.file, blob: producer.blob, line: producer.line}];
+      check.witness = {producer, test};
+      check.reason = `Witness: ${witness.reason}`;
+    }
     return output.sort((a, b) => compare(a.id, b.id));
   } finally {
     for (const file of parsed.keys()) { parsed.delete(file); onRelease?.(file); }
   }
+}
+
+function witnessEntries(witnesses) {
+  const entries = Array.isArray(witnesses) ? witnesses : witnesses?.witnesses;
+  return Array.isArray(entries) ? entries.filter(witness => witness && typeof witness.check === 'string') : [];
+}
+
+/** Missing checks and checks independently satisfied by the original pass need review. */
+export function staleWitnesses(checks, witnesses) {
+  try {
+    const byId = new Map((Array.isArray(checks) ? checks : []).filter(check => check && typeof check.id === 'string')
+      .map(check => [check.id, check]));
+    return witnessEntries(witnesses).filter(witness => {
+      const check = byId.get(witness.check);
+      return !check || check.status === 'OK' && !check.witness;
+    }).sort((a, b) => compare(a.check, b.check));
+  } catch { return []; }
 }
 
 function readBounded(file) {
@@ -546,7 +587,7 @@ export function scanTree(root) {
     skipped: skipped.sort((a, b) => compare(a.file, b.file)), sourceSha, gdd};
 }
 
-function markdown(report) {
+export function traceMarkdown(report) {
   const cell = value => String(value).replaceAll('|', '\\|').replaceAll('\n', ' ');
   const refs = values => values.length ? values.map(ref => `${ref.file}:${ref.line} (blob ${ref.blob})`).join('<br>') : 'none';
   const rowRef = ref => ref?.matched ? refs([ref]) : ref ? `${ref.file}: pattern absent` : 'none';
@@ -558,10 +599,25 @@ function markdown(report) {
   for (const row of report.rows) lines.push(`| ${[row.id, row.gdd, row.promise, row.status, rowRef(row.consumer), rowRef(row.producer), rowRef(row.test)].map(cell).join(' | ')} |`);
   lines.push('', '## Generic checks', '',
     'Relationship matches follow direct npc.js/rel.js imports and local aliases into control flow or arithmetic; metadata forwarding is excluded.',
-    'Chapter systems require a code identifier/string mention. Context writers require object keys/shorthand or property assignments; echoing ctx reads is excluded.',
+    'Chapter systems require a code identifier/string mention. Missing checks can use explicit producer and test witnesses from scanned files.',
+    'Informational system witnesses also require bilingual unlock copy and a non-test chapter-system reader. Chapter notices describe available content (NX181, GDD §2.3).',
+    'Context writers require object keys/shorthand or property assignments; echoing ctx reads is excluded. Explicit witnesses can identify equivalent authoritative gates.',
     'These syntactic checks do not prove writer authority or cross-module data flow. Missing relationship behaviour uses MISSING_PRODUCER as an audit gap.', '',
     '| Check | Kind | Status | Declaration/read | Match | Reason |', '|---|---|---|---|---|---|');
-  for (const row of report.genericChecks) lines.push(`| ${[row.id, row.kind, row.status, refs(row.reads), refs(row.matches), row.reason].map(cell).join(' | ')} |`);
+  for (const row of report.genericChecks) lines.push(`| ${[row.id, row.kind, row.status, refs(row.reads), refs(row.witness ? [row.witness.producer] : row.matches), row.reason].map(cell).join(' | ')} |`);
+  const gaps = new Map((report.gaps ?? []).map(gap => [gap.id, gap]));
+  const missing = [...report.rows, ...report.genericChecks].filter(row => ['MISSING_PRODUCER', 'NO_TEST'].includes(row.status))
+    .sort((a, b) => compare(a.id, b.id));
+  lines.push('', '## Gap owners', '', '| ID | Status | Owner | Note |', '|---|---|---|---|');
+  for (const row of missing) lines.push(`| ${[row.id, row.status, gaps.get(row.id)?.owner ?? 'UNOWNED', gaps.get(row.id)?.note ?? ''].map(cell).join(' | ')} |`);
+  if (!missing.length) lines.push('| none | none | none | none |');
+  lines.push('', '## Stale witnesses', '');
+  const stale = report.staleWitnesses ?? [];
+  if (!stale.length) lines.push('none');
+  else {
+    lines.push('| Check | Reason |', '|---|---|');
+    for (const witness of stale) lines.push(`| ${cell(witness.check)} | Check absent or independently satisfied |`);
+  }
   lines.push('', '## Scan bounds', '',
     `Scanned ${report.scan.files} files (${report.scan.bytes} bytes). Limits: 1 MiB/file, 128 MiB total, 12000 files, 40000 directory entries.`,
     'Generic sources: js/ and server/src/. Tests, fixtures, dependencies and the three named generated JS files are excluded; symlinks are never followed.', '',
@@ -572,25 +628,31 @@ function markdown(report) {
 }
 
 function main(argv) {
-  const options = {root: process.cwd(), rows: 'docs/v2/gdd_trace_rows.json', strict: false};
+  const options = {root: process.cwd(), rows: 'docs/v2/gdd_trace_rows.json', strict: false,
+    witnesses: 'docs/v2/gdd_trace_witnesses.json'};
   for (let i = 0; i < argv.length; i++) {
     const option = argv[i];
     if (option === '--strict') options.strict = true;
     else if (option === '--help') {
-      process.stdout.write('Usage: node tools/qa/gdd_trace.mjs [--root dir] [--rows json] [--json out] [--md out] [--strict]\n'); return 0;
-    } else if (['--root', '--rows', '--json', '--md'].includes(option)) {
+      process.stdout.write('Usage: node tools/qa/gdd_trace.mjs [--root dir] [--rows json] [--witnesses json] [--json out] [--md out] [--strict]\n'); return 0;
+    } else if (['--root', '--rows', '--witnesses', '--json', '--md'].includes(option)) {
       if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw Error(`Missing value for ${option}`);
       options[option.slice(2)] = argv[++i];
     } else throw Error(`Unknown option: ${option}`);
   }
   const root = path.resolve(options.root), rowsFile = path.resolve(root, options.rows);
   const rows = JSON.parse(readBounded(rowsFile).toString('utf8')), tree = scanTree(root);
+  const witnessFile = path.resolve(root, options.witnesses);
+  const witnesses = fs.existsSync(witnessFile) ? JSON.parse(readBounded(witnessFile).toString('utf8')) : undefined;
+  if (witnesses && (witnesses.format !== 1 || !Array.isArray(witnesses.witnesses) || !Array.isArray(witnesses.gaps))) throw Error('Invalid witness manifest');
+  const tracedRows = traceRows(rows, tree), checks = genericChecks(tree, {witnesses});
   const report = {schema: 'gdd-trace/1', sourceSha: tree.sourceSha, gdd: tree.gdd,
-    rows: traceRows(rows, tree), genericChecks: genericChecks(tree),
+    rows: tracedRows, genericChecks: checks,
+    gaps: witnesses?.gaps ?? [], staleWitnesses: staleWitnesses(checks, witnesses),
     scan: {files: Object.keys(tree.files).length, bytes: Object.values(tree.files).reduce((n, file) => n + file.bytes, 0), skipped: tree.skipped}};
   const json = `${JSON.stringify(report, null, 2)}\n`;
   if (options.json) fs.writeFileSync(path.resolve(options.json), json);
-  if (options.md) fs.writeFileSync(path.resolve(options.md), markdown(report));
+  if (options.md) fs.writeFileSync(path.resolve(options.md), traceMarkdown(report));
   if (!options.json && !options.md) process.stdout.write(json);
   return options.strict && [...report.rows, ...report.genericChecks].some(row => ['MISSING_PRODUCER', 'NO_TEST'].includes(row.status)) ? 1 : 0;
 }

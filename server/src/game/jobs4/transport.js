@@ -2,6 +2,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {createTransportPlugins, nearestTransportAccess} from '../../../../js/shared/v2/jobs/transport/index.js';
 import {planRoute} from '../../../../js/shared/v2/jobs/transport/route.js';
 import {jobWeather} from '../../../../js/shared/v2/jobs/weather_ctx.js';
+import {taxiCongestionAt} from '../../../../js/shared/v2/jobs/transport/congestion.js';
 import {clampQuality, freezeData} from '../../../../js/shared/v2/econ.js';
 import economy from '../../../../content/v2/economy.json' with {type: 'json'};
 import {SPEED, VMODE_KIND, vmodeOf} from '../../../../js/shared/constants.js';
@@ -57,7 +58,11 @@ export function createTransportServer({tables, transportTable, fleetTables, weat
     catch (error) { if (error.message === 'insufficient_funds') fail('insufficient_funds'); throw error; }
   }
   const policies = Object.freeze(Object.fromEntries(plugins.map(p => [p.id, Object.freeze({
-    offerContext: async (q, input) => ({weather: await weather(input), vehicle: await vehicle(q, input)}), accept,
+    offerContext: async (q, input) => {
+      const context = {weather: await weather(input), vehicle: await vehicle(q, input)};
+      const congestion = p.id === 'taxi' ? taxiCongestionAt(tables, input.ctx?.position, Math.floor(input.at)) : null;
+      return congestion === null ? context : {...context, congestion};
+    }, accept,
   })])));
   return Object.freeze({plugins, policies});
 }

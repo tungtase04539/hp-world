@@ -248,20 +248,21 @@ export function buildStreetVisuals(plan,options={}){
      local.children.decals=buildStreetDecals(plan,{...options.decals,library:local.library,tokens,renderer:childRenderer,profile,texManifest:options.texManifest});
     }
     await Promise.all(Object.values(local.children).map(child=>child.ready));
+    local.childrenReady=true;
     if(stale())throw Error('Stale street readiness');
     if(local.children.decals)policyError(local.children.decals.frameStats());
     // Submission is controlled by the same explicit bounds test as costs,
     // rather than an additional implicit sphere test inside WebGLRenderer.
     for(const mesh of local.children.decals?.meshes??[]){mesh.frustumCulled=false;mesh.userData.noCull=true;mesh.userData.dyn=true;}
     parkedDistance(local);registerVariants(local);
-    if(!resourceStats(local).fits)throw Error('Street dressing resident resources exceed whole-profile budget');
+    const resources=resourceStats(local);if(!resources.fits)throw residentError(resources);
     if(stale())throw Error('Stale street readiness');
     local.unbind=bindDressingCosts(plan,{measure:measure});local.ready=true;
     for(const {kind,mesh}of collect(local)){meshes.push(mesh);mounts.get(kind+'|'+mesh.name)?.add(mesh);}
     if(lastCamera)update(lastCamera,lastView);
     else for(const mesh of meshes)mesh.visible=false;
     return api;
-   }catch(error){if(token===generation&&!disposed&&!lost){failure={message:error.message,phase:'ready'};unlisten();}cleanup(local);throw error;}
+   }catch(error){if(token===generation&&!disposed&&!lost){error.resources??=copy(resourceStats(local));failure={message:error.message,phase:'ready',resources:error.resources};unlisten();}cleanup(local);throw error;}
   })();build.catch(()=>{});work=Promise.race([build,cancelled]);work.catch(()=>{});return work;
  }
  function updateLegacy(local,camera){
@@ -380,8 +381,11 @@ export function buildStreetVisuals(plan,options={}){
    local.signature=signature(V);last=measure({...view,camera:V,shadowPasses:n});
    if(!last.budget.ok)throw Error('Street dressing view exceeds literal budget: '+JSON.stringify(last.budget));
    const resources=resourceStats(local);
-   if(!resources.fits)throw Error('Street dressing resident resources exceed whole-profile budget');
-  }catch(error){failure={message:error.message,phase:'update',costs:last};unlisten();cleanup(local);throw error;}
+   if(!resources.fits)throw residentError(resources);
+  }catch(error){failure={message:error.message,phase:'update',costs:last,resources:error.resources??null};unlisten();cleanup(local);throw error;}
+ }
+ function residentError(resources){
+  return Object.assign(Error('Street dressing resident resources exceed whole-profile budget'),{resources:copy(resources)});
  }
  function resourceStats(local=current){
   const owned=local&&!local.closed?collect(local):[];
@@ -393,7 +397,21 @@ export function buildStreetVisuals(plan,options={}){
   const rangeMetadataRows=local?.dressing.batches.reduce((n,b)=>n+b.ranges.length,0)??0;
   const shared=local?.library?.stats?.()??null,limit=budgetFor(profile).gfx2TexMiB*1048576,sharedBytes=shared?.allocated??0;
   const textures=owned.reduce((set,{kind,mesh})=>{if(kind!=='signs'&&mesh.material.map)set.add(mesh.material.map);return set;},new Set());
-  return {geometryBytes,textureBytes,cpuBackingBytes,sharedTextureBytes:sharedBytes,sharedCpuBackingBytes:shared?.cpuRetainedBytes??0,
+  const batchBytes=({mesh,...batch})=>({name:mesh.name,material:batch.key??null,cell:batch.cell??null,lod:batch.lod??null,
+   attributeBytes:Object.values(mesh.geometry.attributes).reduce((n,a)=>n+a.array.byteLength,0),indexBytes:mesh.geometry.index?.array.byteLength??0,
+   instanceMatrixBytes:mesh.instanceMatrix?.array.byteLength??0,geometryBytes:bytes(mesh.geometry)+(mesh.instanceMatrix?.array.byteLength??0)});
+  const owner=batches=>{const rows=batches.map(batchBytes);return {geometryBytes:rows.reduce((n,b)=>n+b.geometryBytes,0),batches:rows};};
+  const kit=owner(local?.kit.batches??[]),wires=owner(local?.wires??[]),dressing=owner(local?.dressing.batches??[]);
+  const signs=owner((local?.children.signs?.meshes??[]).map(mesh=>({mesh}))),bikes=owner((local?.children.bikes?.meshes??[]).map(mesh=>({mesh}))),decals=owner((local?.children.decals?.meshes??[]).map(mesh=>({mesh})));
+  Object.assign(signs,{pages:sign?.pages??0,textureBytes:sign?.textureBytes??0,cpuBytes:sign?.cpuBytes??0,sourceBufferBytes:sign?.sourceBufferBytes??0,
+   cpuBackingBytes:signs.geometryBytes+(sign?.sourceBufferBytes??0)+(sign?.cpuBytes??0)});
+  Object.assign(bikes,{gpuBytes:bike?.resources.gpuBytes??0,cpuBytes:bike?.resources.cpuBytes??0,textureBytes:(bike?.resources.gpuBytes??0)-bikeGeometryBytes,
+   cpuBackingBytes:bikes.geometryBytes+(bike?.resources.cpuBytes??0)-bikeGeometryBytes});
+  const checks=Object.fromEntries([['texture',textureBytes+sharedBytes],['cpuBacking',cpuBackingBytes+(shared?.cpuRetainedBytes??0)]].map(([key,usedBytes])=>
+   [key,{usedBytes,limitBytes:limit,marginBytes:limit-usedBytes,marginPercent:100*(limit-usedBytes)/limit,excessBytes:Math.max(0,usedBytes-limit),fits:usedBytes<=limit}]));
+  return {complete:!!local?.childrenReady,geometryBytes,textureBytes,cpuBackingBytes,sharedTextureBytes:sharedBytes,sharedCpuBackingBytes:shared?.cpuRetainedBytes??0,
+   owners:{kit,wires,dressing,signs,bikes,decals},shared:shared?{...shared,pools:(shared.pools??[]).map(p=>({...p,owner:'sharedMaterialLibrary'}))}:null,
+   checks,failedInequalities:Object.entries(checks).filter(([,v])=>!v.fits).map(([key,v])=>({key,excessBytes:v.excessBytes})),
    rangeMetadataRows,gpuBytes:geometryBytes+textureBytes,limitBytes:limit,fits:textureBytes+sharedBytes<=limit&&cpuBackingBytes+(shared?.cpuRetainedBytes??0)<=limit,
    textures:textures.size+(sign?.pages??0)+(bike?.resources.textures??0),canvases:sign?.canvasCount??0,renderTargets:bike?.resources.renderTargets??0,
    warmRegistrations:(local?.warm.length??0)+(sign?.warmRegistrations??0)+(bike?.resources.warmRegistrations??0),leaseSlots:(local?.lease?.slots.length??0)+(decal?.leaseSlots??0),

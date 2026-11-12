@@ -3,7 +3,7 @@ import {BOARDS} from '../shared/v2/rep.js';
 import {freezeData} from '../shared/v2/econ.js';
 import {REP_PROPOSALS} from '../shared/v2/rep/boards.js';
 import {vnWeekday} from '../shared/v2/clock.js';
-import {GOALS_VERSION,GOAL_NGUOI_HAI_PHONG,evaluateNguoiHaiPhong} from '../shared/v2/goals.js';
+import {GOALS_VERSION,GOAL_NGUOI_HAI_PHONG,evaluateNguoiHaiPhong,GOAL_GOC_PHO} from '../shared/v2/goals.js';
 import {registerPhoneApp,visiblePhoneApps} from './registry.js';
 import {icon} from '../ui3/icon.js';
 
@@ -11,11 +11,16 @@ const homeRule=BOARDS.find(row=>row.id==='nice_home');
 export const TEXT=freezeData({
  title:{vi:'Danh tiếng',en:'Reputation'},
  roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
+ cornerGoal:{vi:'Chủ một góc phố',en:'Owner of a street corner'},
+ homeZoneUndefined:{vi:'Chưa xác định khu của nhà phố',en:'The townhouse zone is not defined yet'},
  criteriaMet:{vi:'Đạt {have}/{need} điều kiện',en:'{have}/{need} criteria met'},
- titleNames:{title_nguoi_hai_phong:{vi:'Người Hải Phòng',en:'Hai Phong local'}},
+ titleNames:{title_nguoi_hai_phong:{vi:'Người Hải Phòng',en:'Hai Phong local'},title_goc_pho:{vi:'Chủ một góc phố',en:'Owner of a street corner'}},
  heldTitles:{vi:'Danh hiệu đang có',en:'Held titles'},noTitles:{vi:'Chưa có danh hiệu',en:'No titles yet'},
  criteria:{chapters:{vi:'Chương hoàn thành',en:'Chapters completed'},soPct:{vi:'Sổ Hải Phòng (%)',en:'Hai Phong journal (%)'},
- jobGroups:{vi:'Nhóm nghề từ bậc Thợ',en:'Job groups at Artisan or above'},npcs:{vi:'NPC từ mức Thân',en:'NPCs at Close or above'}},
+ jobGroups:{vi:'Nhóm nghề từ bậc Thợ',en:'Job groups at Artisan or above'},npcs:{vi:'NPC từ mức Thân',en:'NPCs at Close or above'},
+ townhouse:{vi:'Nhà phố sở hữu',en:'Owned townhouse'},boughtFront:{vi:'Mặt bằng đã mua',en:'Bought shop front'},
+ shopLevel:{vi:'Cấp cửa hàng',en:'Shop level'},zoneRep:{vi:'Danh tiếng trong khu',en:'Zone reputation'},
+ homeZone:{vi:'Nhà phố cùng khu với mặt bằng',en:'Townhouse in the shop front zone'}},
  tabs:{job_skill:{vi:'Giỏi nghề',en:'Job skill'},busy_shop:{vi:'Quán đông',en:'Busy shops'},nice_home:{vi:'Nhà đẹp',en:'Nice homes'},collector:{vi:'Sưu tầm',en:'Collection'}},
  scopes:{current:{vi:'Tuần này',en:'This week'},previous:{vi:'Tuần trước',en:'Last week'},all:{vi:'Mọi lúc',en:'All time'}},
  open:{vi:'Sắp mở',en:'Coming soon'},
@@ -82,16 +87,23 @@ export const voteCardModel=Object.freeze((votes,{lang='vi',scope='current'}={})=
 });
 
 export const roadmapViewModel=Object.freeze((data,{lang='vi'}={})=>{
- const l=langOf(lang),goal=data?.goals?.find?.(row=>row?.id===GOAL_NGUOI_HAI_PHONG.id),
-  criteria=(goal?.criteria??evaluateNguoiHaiPhong(null).criteria).filter(row=>Object.hasOwn(TEXT.criteria,row.id)).map(row=>({
-   id:row.id,label:TEXT.criteria[row.id][l],have:finite(row.have),need:finite(row.need),met:row.met===true,
-   progress:`${finite(row.have)}/${finite(row.need)}`,
-  })),met=criteria.filter(row=>row.met).length;
+ const l=langOf(lang),rows=Array.isArray(data?.goals)?data.goals:[],
+  definitions=[{id:GOAL_NGUOI_HAI_PHONG.id,label:TEXT.goal[l],fallback:evaluateNguoiHaiPhong(null).criteria},
+   ...(rows.some(row=>row?.id===GOAL_GOC_PHO.id)?[{id:GOAL_GOC_PHO.id,label:TEXT.cornerGoal[l]}]:[])],
+  goals=definitions.map(definition=>{
+   const goal=rows.find(row=>row?.id===definition.id),
+    criteria=(Array.isArray(goal?.criteria)?goal.criteria:definition.fallback??[]).filter(row=>row&&Object.hasOwn(TEXT.criteria,row.id)).map(row=>({
+     id:row.id,label:TEXT.criteria[row.id][l],have:finite(row.have),need:finite(row.need),met:row.met===true,
+     progress:row.id==='homeZone'&&row.blocked==='home_zone_undefined'?TEXT.homeZoneUndefined[l]:`${finite(row.have)}/${finite(row.need)}`,
+    })),met=criteria.filter(row=>row.met).length;
+   return {id:definition.id,goal:definition.label,criteria,
+    summary:TEXT.criteriaMet[l].replace('{have}',String(met)).replace('{need}',String(criteria.length))};
+  });
  const titles=(Array.isArray(data?.titles)?data.titles:[]).filter(row=>typeof row?.item_id==='string'&&
   /^title_[a-z0-9_]+$/.test(row.item_id)&&count(row.quantity)>0).map(row=>({id:row.item_id,quantity:count(row.quantity),
   name:TEXT.titleNames[row.item_id]?.[l]??row.item_id.slice(6).replace(/_/g,' ')}));
- return freezeData({title:TEXT.roadmap[l],goal:TEXT.goal[l],summary:TEXT.criteriaMet[l].replace('{have}',String(met)).replace('{need}',String(criteria.length)),
-  criteria,titles,titlesLabel:TEXT.heldTitles[l],empty:TEXT.noTitles[l]});
+ return freezeData({title:TEXT.roadmap[l],goal:goals[0].goal,summary:goals[0].summary,criteria:goals[0].criteria,
+  goals,titles,titlesLabel:TEXT.heldTitles[l],empty:TEXT.noTitles[l]});
 });
 
 /** Same injected authHeaders/current/fetch contract as jobs4's createHttpTransport.
@@ -162,9 +174,11 @@ export function mount(host,ctx={},params={}) {
    if(data?.schema!==GOALS_VERSION)throw Error('unavailable');
    const model=roadmapViewModel(data,{lang:l});
    view.paint(roadmap,()=>{
-    node(roadmap,'h3',`${model.title}: ${model.goal}`);node(roadmap,'p',model.summary);
-    const criteria=node(roadmap,'ul');
-    for(const row of model.criteria){const item=node(criteria,'li');node(item,'span',row.label);node(item,'span',row.progress);item.dataset.met=String(row.met);}
+    for(const goal of model.goals){
+     node(roadmap,'h3',`${model.title}: ${goal.goal}`);node(roadmap,'p',goal.summary);
+     const criteria=node(roadmap,'ul');
+     for(const row of goal.criteria){const item=node(criteria,'li');node(item,'span',row.label);node(item,'span',row.progress);item.dataset.met=String(row.met);}
+    }
     node(roadmap,'h4',model.titlesLabel);const titles=node(roadmap,'ul');
     if(!model.titles.length)node(roadmap,'p',model.empty);
     for(const title of model.titles)node(titles,'li',title.quantity>1?`${title.name} (${title.quantity})`:title.name);

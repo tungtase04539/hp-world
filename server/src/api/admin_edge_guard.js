@@ -23,12 +23,17 @@ export function parseIpv4(s) {
 
 // '172.30.140.0/24' | '10.0.0.5' → {net, mask}; invalid → throws (a typo must not silently disable the guard)
 export function parseCidr(s) {
-  const [ip, bitsS] = String(s).trim().split('/');
-  const base = parseIpv4(ip);
-  const bits = bitsS === undefined ? 32 : Number(bitsS);
-  if (base === null || !Number.isInteger(bits) || bits < 0 || bits > 32) throw new Error(`admin_edge_guard: bad CIDR "${s}"`);
+  if (typeof s !== 'string') throw new Error('admin_edge_guard: bad CIDR (expected string)');
+  const text = s.trim();
+  const parts = /^([^/\s]+)(?:\/([0-9]+))?$/.exec(text);
+  const base = parts ? parseIpv4(parts[1]) : null;
+  const bits = parts?.[2] === undefined ? 32 : Number(parts[2]);
+  if (base === null || !Number.isInteger(bits) || bits < 0 || bits > 32) {
+    const label = JSON.stringify(text.slice(0, 96).replace(/[^\x20-\x7e]/g, '?'));
+    throw new Error(`admin_edge_guard: bad CIDR ${label}`);
+  }
   const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
-  return { net: (base & mask) >>> 0, mask, text: String(s).trim() };
+  return { net: (base & mask) >>> 0, mask, text };
 }
 
 export function ipInCidrs(ip, cidrs) {
@@ -37,7 +42,11 @@ export function ipInCidrs(ip, cidrs) {
   return cidrs.some((c) => ((n & c.mask) >>> 0) === c.net);
 }
 
-const splitList = (v) => (Array.isArray(v) ? v : String(v || '').split(',')).map((x) => String(x).trim()).filter(Boolean);
+const splitList = (v) => {
+  if (v == null || (typeof v === 'string' && !v.trim())) return [];
+  // Preserve every supplied entry, including array holes, for fail-closed validation.
+  return Array.isArray(v) ? Array.from(v) : typeof v === 'string' ? v.split(',') : [v];
+};
 
 export function cameThroughCloudflare(headers) {
   if (!headers) return false;

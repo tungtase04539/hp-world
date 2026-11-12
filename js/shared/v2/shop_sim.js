@@ -7,7 +7,7 @@ export const PROPOSALS = freezeData({
   owner:'G8 proposal (B1 tunes)', daytime:.75, night:.45,
   weather:{clear:1,cloudy:1,rain:.7,storm:.4,hot:.9}, priceElasticity:1,
   decorMax:2,reputationMax:2,decorPerItem:.05,reputationPerPoint:.001,
-  reputationPerCustomer:1,counterReputationMultiplier:2,
+  reputationPerCustomer:1,counterReputationMultiplier:2,streetEventDemand:1.2,
 });
 // Metadata only: G0 owns the ten {id,name} rows. Quotes derive from G0 living bands.
 export const SHOP_TYPE_META = freezeData({
@@ -38,12 +38,22 @@ export const helperLimit = ruleFunction((tables,level)=>Number.isInteger(level)&
 export const ingredientCost = ruleFunction((tables,salePrice)=>money(salePrice)?Math.floor(salePrice*tables.shops.ingredientsFraction):0);
 export const openDayCost = ruleFunction((tables,{placeKind,hold,helpers=0,level=1,open=false,temporaryClosed=false}={})=>
  temporaryClosed?0:placeDailyCost(tables.shops,placeKind,{hold,helpers,level:usableLevel(tables,level,placeKind),open}));
-export const customersPerGameHour = ruleFunction((tables,{placeKind,shopType,gameHour,weather='clear',reputation=1,decor=1,priceFactor=1}={})=>{
+export const eventShopDemand = ruleFunction((events,occurrences)=>{
+ if(!Array.isArray(events?.rows)||!Array.isArray(occurrences))return ruleError('invalid_event_demand');
+ let demand=1;
+ for(const occurrence of occurrences){
+  const row=typeof occurrence?.type==='string'&&events.rows.find(row=>row?.id===occurrence.type);
+  if(!row)return ruleError('unknown_event_type');
+  if(row.effects?.shopDemand===true)demand=Math.max(demand,PROPOSALS.streetEventDemand);
+ }
+ return demand;
+});
+export const customersPerGameHour = ruleFunction((tables,{placeKind,shopType,gameHour,weather='clear',demand=1,reputation=1,decor=1,priceFactor=1}={})=>{
  const capacity=place(tables,placeKind)?.customersPerGameHour,meta=SHOP_TYPE_META[shopType];
- if(!finite(capacity)||!meta||!finite(gameHour)||gameHour>=24||![reputation,decor,priceFactor].every(finite)||priceFactor<tables.shops.priceBand[0]||priceFactor>tables.shops.priceBand[1]||!Object.hasOwn(PROPOSALS.weather,weather))return 0;
+ if(!finite(demand)||demand<1||demand>PROPOSALS.streetEventDemand||!finite(capacity)||!meta||!finite(gameHour)||gameHour>=24||![reputation,decor,priceFactor].every(finite)||priceFactor<tables.shops.priceBand[0]||priceFactor>tables.shops.priceBand[1]||!Object.hasOwn(PROPOSALS.weather,weather))return 0;
  const night=gameHour>=18||gameHour<6;
  const hour=PROPOSALS.daytime*(night&&!meta.nightFriendly?PROPOSALS.night:1);
- return Math.max(0,Math.min(capacity,capacity*hour*PROPOSALS.weather[weather]*Math.min(reputation,PROPOSALS.reputationMax)*Math.min(decor,PROPOSALS.decorMax)/priceFactor**PROPOSALS.priceElasticity));
+ return Math.max(0,Math.min(capacity,capacity*hour*PROPOSALS.weather[weather]*Math.min(reputation,PROPOSALS.reputationMax)*Math.min(decor,PROPOSALS.decorMax)/priceFactor**PROPOSALS.priceElasticity*demand));
 });
 export const customerTickets = ruleFunction((tables,args={})=>{
  if(!finite(args.minutes)||typeof args.random!=='function')return ruleError('invalid_simulation');
@@ -116,6 +126,7 @@ export const shopFingerprint = Object.freeze(value=>{
 const commands=freezeData({
  buy_cart:[],place_cart:['lotId'],open:['lotId'],close:['lotId'],claim:['lotId','hold'],release:['lotId'],
  menu:['lotId','shopType','price'],hours:['lotId','start','end'],decor:['lotId','item'],helpers:['lotId','count'],
+ helper_npcs:['lotId','npcIds'],
  upgrade:[],collect:['lotId'],queue_join:['zone'],queue_leave:['zone'],offer_accept:['lotId','hold'],offer_decline:['lotId'],
  counter_start:['lotId'],counter_submit:['shiftId','events'],counter_heartbeat:['shiftId'],restock:['lotId','quantity'],
 });
@@ -128,6 +139,8 @@ export const validateShopIntent = ruleFunction(body=>{
  if(commands[body.kind].includes('zone')&&!/^(k[1-8]|cho_sat)$/.test(body.zone))return ruleError('bad_request');
  if(commands[body.kind].includes('shiftId')&&(typeof body.shiftId!=='string'||!/^[a-z0-9_:-]{1,100}$/.test(body.shiftId)))return ruleError('bad_request');
  if(body.kind==='counter_submit'&&(!Array.isArray(body.events)||body.events.length>2000||JSON.stringify(body.events).length>240000))return ruleError('bad_request');
+ if(body.kind==='helper_npcs'&&(!Array.isArray(body.npcIds)||new Set(body.npcIds).size!==body.npcIds.length||
+  [...body.npcIds].some(id=>!validId('npc',id)||id.trim()!==id)))return ruleError('bad_request');
  return freezeData(structuredClone(body));
 });
 export const shopAccount = ruleFunction((state,id)=>({shopLevel:state.accounts[id]?.shopLevel??1,
@@ -198,6 +211,11 @@ export const applyShopIntent = ruleFunction((tables,input,id,body,facts={})=>{
    lot.hours={start:body.start,end:body.end};
   }else if(kind==='helpers'){
    if(!money(body.count)||body.count>helperLimit(tables,level))return ruleError('helper_limit');lot.helpers=body.count;
+   if(lot.helperNpcIds)lot.helperNpcIds.sort().splice(body.count);
+  }else if(kind==='helper_npcs'){
+   if(body.npcIds.length>(lot.helpers??0))return ruleError('helper_limit');
+   if(body.npcIds.some(npcId=>!Array.isArray(facts.triKyNpcIds)||!facts.triKyNpcIds.includes(npcId)))return ruleError('helper_not_tri_ky');
+   lot.helperNpcIds=[...body.npcIds].sort();
   }else if(kind==='decor'){
    // G8 places only an existing stored item, never mints or invents furniture prices.
    const index=(account.storage??[]).findIndex(item=>item?.id===body.item&&item?.kind==='decor');
@@ -214,7 +232,7 @@ export const applyShopIntent = ruleFunction((tables,input,id,body,facts={})=>{
    account.wallet+=lot.till;lot.till=0;
   }
  }
- if(lot&&['buy_cart','claim','offer_accept'].includes(kind))Object.assign(lot,{shopType:null,price:0,priceFactor:1,helpers:0,hours:{start:6,end:18},decor:[],stock:[],feeDays:{},accruedAt:time,temporaryClosed:false});
+ if(lot&&['buy_cart','claim','offer_accept'].includes(kind))Object.assign(lot,{shopType:null,price:0,priceFactor:1,helpers:0,helperNpcIds:[],hours:{start:6,end:18},decor:[],stock:[],feeDays:{},accruedAt:time,temporaryClosed:false});
  for(const entry of s.ledger.slice(input.ledger.length))moves.push({key:entry.key,accountId:entry.accountId,source:entry.kind,amount:entry.amount,flow:entry.kind==='front_refund'?'refund':entry.amount<0?'expense':'income',...(entry.kind==='front_refund'?{reference:{lotId:entry.lotId,purchaseKey:entry.purchaseKey}}:{})});
  return freezeData({ok:true,state:s,moves,lotId:lot?.id??body.lotId??null});
 });
@@ -247,7 +265,8 @@ export const shopIntervalEnd = ruleFunction((from,until)=>{
  return Math.min(until,midnight,from+Math.max(1,Math.ceil(realMsUntilGameHour(from,(Math.floor(gameHourFloat(from))+1)%24))));
 });
 /** One hour/day-bounded interval; both hosts persist stock, costs, till and earned together. */
-export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,weather='clear',aggregateTill,earnedPassive,shopEarned,fleet=[],counterActive=false}={})=>{
+export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,weather='clear',demand=1,aggregateTill,earnedPassive,shopEarned,fleet=[],counterActive=false}={})=>{
+ if(!finite(demand)||demand<1||demand>PROPOSALS.streetEventDemand)return ruleError('invalid_demand');
  if(typeof counterActive!=='boolean'||!Number.isSafeInteger(from)||!Number.isSafeInteger(until)||from<0||until<from||until>shopIntervalEnd(from,until))return ruleError('invalid_interval');
  let s=structuredClone(input),lot=s.lots[lotId];
  if(!lot||lot.holder!==id)return ruleError('not_owned');
@@ -261,7 +280,7 @@ export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,we
  const hour=gameHourFloat(from),hours=lot.hours;
  const active=hours.start<hours.end?hour>=hours.start&&hour<hours.end:hour>=hours.start||hour<hours.end;
  const factors=shopTrafficFactors(lot);
- const customers=active?customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:hour,weather,priceFactor:lot.priceFactor,...factors}):0;
+ const customers=active?customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:hour,weather,demand,priceFactor:lot.priceFactor,...factors}):0;
  const expected=customers*(until-from)/(GAME_DAY_S*1000/24)+(lot.customerRemainder??0);
  const stocked=(lot.stock??[]).filter(r=>r.id===lot.shopType).reduce((sum,r)=>sum+r.quantity,0);
  const sold=Math.min(Math.floor(expected),stocked);

@@ -29,15 +29,15 @@ for(const tier of [0,1,2,3])test(`G12 real buildNPCs boot tier ${tier}: first fr
   const observed=[];const remove=hooks.on('questTalk',n=>observed.push(n.id));
   const notice=hooks.interactions({x:10,z:14},game).find(a=>a.kind==='npc80-board');assert.ok(notice);notice.run(game);assert.deepEqual(observed,['guide']);remove();
   const originalStats=game.npc4.stats;game.npc4.stats=()=>({near:budget.near,mid:budget.mid,trafficWalkNear:initialBudget.near,trafficWalkMid:initialBudget.mid,active:initialBudget.total});service.update(.016,1);assert.equal(service.snapshot().stats.visible,0);game.npc4.stats=originalStats;
-  assert.equal(fetches.length,83);assert.equal(service.snapshot().status,'ready');assert.equal(service.snapshot().records.length,80);assert.equal(service.snapshot().stats.data,80);
+  assert.equal(fetches.length,85);assert.equal(service.snapshot().status,'ready');assert.equal(service.snapshot().records.length,80);assert.equal(service.snapshot().stats.data,80);
   hooks.emit('frame',.016,.048,game);const s=service.snapshot();assert.ok(s.stats.visible<=initialBudget.near+initialBudget.mid);assert.ok(s.stats.visible>0);assert.equal(budget.total+s.stats.near+s.stats.mid,initialBudget.total);assert.equal(budget.far,initialBudget.far);assert.ok(budget.total>0);
-  const updates=s.stats.updates;for(let i=0;i<10;i++)hooks.emit('frame',.016,.05+i*.016,game);assert.equal(service.snapshot().stats.updates,updates);assert.equal(fetches.length,83);
+  const updates=s.stats.updates;for(let i=0;i<10;i++)hooks.emit('frame',.016,.05+i*.016,game);assert.equal(service.snapshot().stats.updates,updates);assert.equal(fetches.length,85);
   now=hour(21);monotonic+=300;game.weather.current={state:'showers',precipitation:.85};hooks.emit('frame',.016,1,game);
   const snapshot=service.snapshot(),t={...gameTime(now),hourFloat:gameHourFloat(now)};
   for(let i=0;i<80;i++)assert.deepEqual(snapshot.states[i],npcStateAt(c.records[i],c.anchors,c.paths,t,{raining:true}));
   assert.ok(stable.every(n=>n.data.storySceneHidden));assert.ok(!stable.some(n=>['fisherman','catba'].includes(n.data.id)));
   stable.npc80.dispose();stable.npc80.dispose();assert.deepEqual(budget,initialBudget);assert.equal(service.snapshot().status,'disposed');
-  hooks.emit('frame',.016,2,game);assert.equal(fetches.length,83);assert.equal(hooks.interactions(p,game).length,0);
+  hooks.emit('frame',.016,2,game);assert.equal(fetches.length,85);assert.equal(hooks.interactions(p,game).length,0);
  }finally{stable.npc80.dispose();globalThis.document=old.document;location.search=old.search;registry.init({v2:{search:''}});}
 });
 test('G12 same-account online/solo transitions rebind before talk and never retain a solo backend online',async()=>{

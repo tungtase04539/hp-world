@@ -14,5 +14,5 @@ export function npcRain(game,options={}){
  const current=game?.weather?.current;return (current?.precipitation??0)>.15;
 }
 export function scheduleNpc(record,anchors,paths,game,options={}){
- return npcStateAt(record,anchors,paths,npcTime(game,options),{raining:npcRain(game,options)});
+ return npcStateAt(record,anchors,paths,npcTime(game,options),{raining:npcRain(game,options),shelter:options.shelter});
 }

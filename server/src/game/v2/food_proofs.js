@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {ORDER_TTL_MS} from '../services.js';
 import {fromInterim} from '../../../../js/shared/v2/npc80/convert.js';
 import {npcStateAt} from '../../../../js/shared/v2/npc_schedule.js';
+import {createStreetShelter} from '../../../../js/shared/v2/npc80/shelter.js';
 import {gameTime,gameHourFloat} from '../../../../js/shared/v2/clock.js';
 import {effects} from '../../../../js/shared/v2/needs.js';
 import {freezeData} from '../../../../js/shared/v2/econ.js';
@@ -30,7 +31,8 @@ function loadContent(){
  const records=index.rows.map(row=>{
   const r=fromInterim(read(row.interimFile),row);if(r.error)throw Error('npc_content_invalid');return r;
  });
- return {records,anchors:read('content/v2/npc80/anchors.json'),paths:read('content/v2/npc80/paths.json')};
+ return {records,anchors:read('content/v2/npc80/anchors.json'),paths:read('content/v2/npc80/paths.json'),
+  shelter:createStreetShelter({events:read('content/v2/events.json'),world_v2:read('content/v2/world_v2.json')})};
 }
 
 const TASTE_SQL=`SELECT o.id,o.buyer_id,o.seller_id,o.kind,o.status,o.job_id,o.target,
@@ -83,7 +85,7 @@ function consumed(row,food,account,evidenceId,at){
 /** All optional ports are server/test inputs. Construction performs no host or
  * content IO; downstream services are resolved afresh inside each G4 call.
  * HTTP callers only supply food/evidence IDs to the existing G4 authority. */
-export function createFoodProofs({app,catalog,npcs,anchors,paths,now,sessions,raining}={}){
+export function createFoodProofs({app,catalog,npcs,anchors,paths,shelter,now,sessions,raining}={}){
  const get=name=>app?.has(name)?app.get(name):null;
  // Preserve native clock precision when comparing accepted session times;
  // only G4's published proof timestamp is rounded to whole milliseconds.
@@ -120,12 +122,12 @@ export function createFoodProofs({app,catalog,npcs,anchors,paths,now,sessions,ra
  let content;
  function npcContent(){
   if(content)return content;
-  const source=npcs===undefined?loadContent():{records:npcs,anchors,paths};
+  const source=npcs===undefined?loadContent():{records:npcs,anchors,paths,shelter};
   if(!Array.isArray(source.records)||!plain(source.anchors)||!plain(source.paths)||
    source.records.some(r=>!slug(r?.id?.slice(4))||!r.id.startsWith('npc.')||!Array.isArray(r.schedule)))return null;
-  const copy=freezeData(structuredClone(source)),byId=new Map(copy.records.map(r=>[r.id,r]));
+  const copy=freezeData(structuredClone({records:source.records,anchors:source.anchors,paths:source.paths})),byId=new Map(copy.records.map(r=>[r.id,r]));
   if(byId.size!==copy.records.length)return null;
-  return content={...copy,byId};
+  return content={...copy,byId,shelter:source.shelter};
  }
  async function near(w,npcId){
   const c=npcContent(),record=c?.byId.get('npc.'+npcId);if(!record)return false;
@@ -137,7 +139,7 @@ export function createFoodProofs({app,catalog,npcs,anchors,paths,now,sessions,ra
    wet=weather.intensity>.15;
   }
   if(typeof wet!=='boolean'||!current(w))return false;
-  const state=npcStateAt(record,c.anchors,c.paths,{...gameTime(w.at),hourFloat:gameHourFloat(w.at)},{raining:wet});
+  const state=npcStateAt(record,c.anchors,c.paths,{...gameTime(w.at),hourFloat:gameHourFloat(w.at)},{raining:wet,shelter:c.shelter});
   return state.ok!==false&&state.atWork===true&&state.talkable===true&&state.moving===false&&state.offHours===false&&
    [state.x,state.z].every(Number.isFinite)&&Math.hypot(state.x-w.x,state.z-w.z)<=RADIUS_M;
  }

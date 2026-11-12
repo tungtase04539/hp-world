@@ -1,0 +1,152 @@
+{
+  "schema": "nq.plaques/1",
+  "figures": [
+    {
+      "id": "van_cao",
+      "name": "Văn Cao",
+      "role": {
+        "vi": "Từng là học sinh Bonnal, ông có một quãng tuổi học trò gắn với ngôi trường này.",
+        "en": "His school years included time as a pupil at Bonnal."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.2"
+    },
+    {
+      "id": "nguyen_van_linh",
+      "name": "Nguyễn Văn Linh",
+      "role": {
+        "vi": "Ông từng học tại trường Bonnal trước những chặng đường hoạt động về sau.",
+        "en": "He attended Bonnal before his later public life."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.2"
+    },
+    {
+      "id": "hoang_ngoc_phach",
+      "name": "Hoàng Ngọc Phách",
+      "role": {
+        "vi": "Ông từng dạy ở Bonnal và góp mặt trong đời sống giáo dục của nhà trường.",
+        "en": "He taught at Bonnal and took part in the school’s educational life."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.2"
+    }
+  ],
+  "labels": {
+    "source": {
+      "vi": "Nguồn: {domain}",
+      "en": "Source: {domain}"
+    },
+    "pending": {
+      "vi": "Tư liệu đang chờ đối chiếu",
+      "en": "Record awaiting verification"
+    },
+    "roomTitle": {
+      "vi": "Phòng truyền thống Ngô Quyền",
+      "en": "Ngô Quyền tradition room"
+    },
+    "figuresTitle": {
+      "vi": "Những người từng gắn bó với trường",
+      "en": "People connected with the school"
+    },
+    "sourcesBoard": {
+      "vi": "Tư liệu và nguồn đối chiếu",
+      "en": "References and source records"
+    }
+  },
+  "cabinet": [
+    {
+      "id": "drum",
+      "label": {
+        "vi": "Trống trường",
+        "en": "School drum"
+      },
+      "note": {
+        "vi": "Nhịp trống gợi nhớ những lần cả sân trường cùng hướng về một phía.",
+        "en": "Its beat recalls moments when the whole schoolyard turned to listen."
+      }
+    },
+    {
+      "id": "bell",
+      "label": {
+        "vi": "Chuông báo giờ",
+        "en": "School bell"
+      },
+      "note": {
+        "vi": "Tiếng chuông gợi khoảng dừng giữa giờ học và sân chơi.",
+        "en": "A bell recalls the pause between a lesson and time in the yard."
+      }
+    },
+    {
+      "id": "mark_book",
+      "label": {
+        "vi": "Sổ ghi điểm",
+        "en": "Mark book"
+      },
+      "note": {
+        "vi": "Những ô sổ nhỏ gợi việc theo dõi từng bước tiến của học trò.",
+        "en": "Small ruled spaces recall the care taken to follow each student’s progress."
+      }
+    },
+    {
+      "id": "ink_pen",
+      "label": {
+        "vi": "Bút mực",
+        "en": "Ink pen"
+      },
+      "note": {
+        "vi": "Nét mực gợi những trang bài tập được viết bằng sự chăm chút.",
+        "en": "An ink line recalls the patience behind a carefully written exercise."
+      }
+    },
+    {
+      "id": "pith_helmet",
+      "label": {
+        "vi": "Mũ cối",
+        "en": "Pith helmet"
+      },
+      "note": {
+        "vi": "Chiếc mũ gợi những quãng đường đến lớp và ký ức một thời.",
+        "en": "The helmet evokes journeys to class and memories of another time."
+      }
+    }
+  ],
+  "dedication": {
+    "status": "owner_review",
+    "text": {
+      "vi": "Hơn một thế kỷ từ buổi khai giảng đầu tiên, mái trường này vẫn lặng lẽ tiễn từng lớp học trò bước vào đời. Xin gửi lời tri ân tới các thầy cô đã và đang đứng trên bục giảng, những người gieo chữ và gieo cả lòng tử tế. Mong mỗi người ghé thăm nơi đây tìm lại một góc ký ức của riêng mình. Kính chúc thầy cô và các thế hệ học sinh luôn mạnh khỏe, bình an.",
+      "en": "More than a century after its first school day, this school still quietly sends each class of students out into the world. We offer our thanks to every teacher, past and present, who planted both knowledge and kindness. May everyone who visits find a corner of their own memories here. Wishing all teachers and every generation of students good health and peace."
+    },
+    "signature": {
+      "vi": "Một cựu học sinh trường Ngô Quyền",
+      "en": "A former student of Ngô Quyền School"
+    }
+  }
+}
