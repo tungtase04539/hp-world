@@ -54,7 +54,7 @@ function sharedContext(Audio){
         flap:makeBuffer(context,2,'flap'),payout:makeBuffer(context,.5,'payout')};
     }catch{closeContext();return null;}
   }
-  try{context.resume()?.catch(ignore);}catch{}
+  if(context.state!=='running'){try{context.resume()?.catch(ignore);}catch{}}
   return context;
 }
 function nonnegative(value){return Number.isFinite(value)?Math.max(0,value):0;}
