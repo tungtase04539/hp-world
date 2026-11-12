@@ -696,7 +696,7 @@ function report(root, verdictFile) {
     lines.push(`| ${r.artifact} | ${JSON.stringify(counts)} | v${r.routeVersion || 1}: ${r.legs.map(x => f(x.movingFraction)).join(', ')} | ${r.errors.length} | ${r.trace?.bytes ?? '-'} / ${r.trace?.dataLoss ?? '-'} |`);
   }
   lines.push('', '## Incomplete attempts', '', '| Artifact | Started UTC | Failure | Errors |', '|---|---|---|---:|');
-  for (const r of incomplete) lines.push(`| ${r.artifact} | ${r.startedAt} | ${(r.failure || 'Interrupted before a complete sample').split('\n')[0]} | ${r.errors?.length ?? '-'} |`);
+  for (const r of incomplete) lines.push(`| ${r.artifact} | ${r.startedAt ?? '-'} | ${(r.failure || 'Interrupted before a complete sample').split('\n')[0]} | ${r.errors?.length ?? '-'} |`);
   lines.push('', '## Periodic idle frames', '',
     'Threshold: idle after 15 seconds, render CPU >15 ms. Adjacent frames within 200 ms form one burst. GC and wait times are clipped to the game CPU span on the renderer main thread; missing trace events cannot exclude uninstrumented driver waits.', '',
     '| Artifact | Frames | Bursts | Median interval ms | Median render ms | Median main-thread GC ms | Median traced wait ms |',
