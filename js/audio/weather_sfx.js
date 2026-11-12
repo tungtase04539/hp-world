@@ -80,7 +80,7 @@ export function createWeatherSfx({ audio, seed = 0, catchUpS = 1 } = {}) {
       for (const cue of thunderCues) observe(cue.atS, 'thunder', cue.gainDb);
     }
     if (['showers', 'cold', 'thunderstorm'].includes(weather.state) && weather.wind >= GUST_MIN_WIND) {
-      if (weather.wind !== gustWind || age > gustDurationS || !gusts.length) {
+      if (gustWind === undefined || Math.abs(weather.wind - gustWind) >= 0.05 || age > gustDurationS || !gusts.length) {
         gustWind = weather.wind;
         gustDurationS = Math.max(600, age + 120);
         gusts = gustSchedule({ seed, revision, wind: gustWind, durationS: gustDurationS });
