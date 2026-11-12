@@ -92,7 +92,7 @@ test('Turnstile validates success AND hostname and never accepts oversized token
   assert.deepEqual(turnstileFileKeys({secret_key:'fake-secret',sitekey:'fake-public'}),{secret:'fake-secret',siteKey:'fake-public'});
   assert.throws(()=>turnstileFileKeys({secret:'not-printed'}),e=>!e.message.includes('not-printed'));
   assert.throws(()=>parseTurnstileFile('not-printed {'),e=>!e.message.includes('not-printed'));
-  const opts={secret:'fake',token:'fake',ip:'127.0.0.1',hostname:'game.example',fetchFn:async()=>({ok:true,json:async()=>({success:true,hostname:'game.example'})})};
+  const opts={secret:'fake',token:'fake',ip:'127.0.0.1',hostname:'game.example',fetchFn:async()=>Response.json({success:true,hostname:'game.example'})};
   assert.equal(await verifyTurnstile(opts),true);
   assert.equal(await verifyTurnstile({...opts,hostname:'wrong.example'}),false);
   assert.equal(await verifyTurnstile({...opts,token:'x'.repeat(2049)}),false);
