@@ -224,7 +224,7 @@ async function tierProbe() {
   const source = fs.readFileSync(path.join(ROOT, 'js/lm/bvviettiep.js'), 'utf8');
   for (const entry of workerImportSpecifiers(source)) assert.ok(entry.spec === 'three' || entry.spec.startsWith('.'), entry.spec);
   assert.doesNotMatch(source, /\bk\.offStreet\s*\(/);
-  assert.equal(LM_MODULES.bvviettiep, undefined, 'NYAf alone owns registration');
+  assert.equal(LM_MODULES.bvviettiep, 'bvviettiep.js', 'NYAf alone owns registration');
   const generated = JSON.stringify([LM_POLY, LM_PARTS, LM_LOTS]);
   const deck = new Set(BRIDGE_WAYS.filter(b => b.kind === 'deck').flatMap(b => b.ri));
   const roadNet = buildRoadNet(ROADS_DT, { groundHeightNoDeck, isWater, LAND_H: 2, R: 1600, bridges: BRIDGES.slice(1), skipWay: i => ELEVATED_RI.has(i) && !deck.has(i) });

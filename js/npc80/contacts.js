@@ -1,6 +1,8 @@
 import {relLevel,unlocks} from '../shared/v2/npc80/rel.js';
 import {freezeData} from '../shared/v2/econ.js';
 
+export const meetingFor=Object.freeze(contact=>contact?.unlocks?.meetings===true);
+
 const dayMap=value=>value!==null&&typeof value==='object'&&
  (Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);
 const gameDayKey=key=>Number.isSafeInteger(Number(key))&&String(Number(key))===key;

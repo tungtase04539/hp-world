@@ -42,15 +42,15 @@ function rejects(kind,payload){
 }
 
 test('KF1a preserves the literal 23-row prefix, fields, samples, push codes and push kind order',()=>{
-  assert.deepEqual(Object.keys(BUS_EVENTS),[...OLD_KINDS,...kinds]);
+  assert.deepEqual(Object.keys(BUS_EVENTS),[...OLD_KINDS,...kinds,'v2.rep.changed']);
   for(const kind of OLD_KINDS){
     assert.deepEqual(BUS_EVENTS[kind],BASE_ROWS[kind],kind);
     assert.deepEqual(Object.keys(BUS_EVENTS[kind]),Object.keys(BASE_ROWS[kind]),kind);
     assert.deepEqual(Object.keys(BUS_EVENTS[kind].fields),Object.keys(BASE_ROWS[kind].fields),kind);
     assert.deepEqual(Object.keys(BUS_EVENTS[kind].sample),Object.keys(BASE_ROWS[kind].sample),kind);
   }
-  assert.deepEqual(PUSH_KINDS,OLD_PUSH);
-  assert.deepEqual(V2_PUSH_CODES,OLD_CODES);
+  assert.deepEqual(PUSH_KINDS,[...OLD_PUSH,'v2.rep.changed']);
+  assert.deepEqual(V2_PUSH_CODES,{...OLD_CODES,'v2.rep.changed':81});
 });
 
 test('KF1a real bus samples pass and the two informational schemas never produce wire pushes',async()=>{

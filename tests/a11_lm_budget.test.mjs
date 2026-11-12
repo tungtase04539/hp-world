@@ -13,7 +13,7 @@ import { LM_CENTROID } from '../js/landmark_polys.js';
 import { SPAWNS } from '../js/shared/spawns.js';
 const root=fileURLToPath(new URL('..',import.meta.url));
 const names=Object.keys(LM_MODULES).filter(n=>LM_MODULES[n]);
-const baseNames=['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat'];
+const baseNames=['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep'];
 const keys={baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station_bldg',nhahat:'opera'};
 const entries=names.map(name=>({name,center:LM_CENTROID[keys[name]||name]||LM[keys[name]||name]}));
 
@@ -53,7 +53,7 @@ function fakeClock(fallback=false){
     assert.ok(predicate(),'fake scheduler did not finish');
   }};
 }
-for(const [spawn,want] of [[{x:15,z:80},['quanhoa','nhahat']],[SPAWNS.find(s=>s.id==='buudien'),['buudien','nhnn']],[SPAWNS.find(s=>s.id==='ga'),['ga','nhahat']]]){
+for(const [spawn,want] of [[{x:15,z:80},['quanhoa','nhahat']],[SPAWNS.find(s=>s.id==='buudien'),['buudien','ubnd']],[SPAWNS.find(s=>s.id==='ga'),['ga','rap78']]]){
   test(`A11: two nearest before ready at (${spawn.x},${spawn.z}); final set equals base`,async()=>{
     const clock=fakeClock(),started=[],published=[];let release,scheduled;
     const ready=new Promise(r=>{release=r;});

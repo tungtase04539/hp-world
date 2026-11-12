@@ -16,10 +16,10 @@ test('G0b legacy EVENT enumerables/wire, protocol version, launcher routes and S
   assert.equal(PROTO_VERSION, 1); assert.equal(S2C.STATS, 0x85); assert.equal(STAT.HUNGER, 0); assert.equal(STAT.STAMINA, 2);
   const codes = Object.getOwnPropertyNames(EVENT).map(key => EVENT[key]);
   assert.equal(new Set(codes).size, codes.length);
-  assert.deepEqual(Object.values(V2_PUSH_CODES), Array.from({ length: 17 }, (_, i) => i + 64));
+  assert.deepEqual(Object.values(V2_PUSH_CODES), Array.from({ length: 18 }, (_, i) => i + 64));
   for (const key of Object.getOwnPropertyNames(EVENT).filter(k => k.startsWith('V2_'))) {
     assert.equal(Object.getOwnPropertyDescriptor(EVENT, key).enumerable, false);
-    assert.ok(EVENT[key] >= 64 && EVENT[key] <= 80);
+    assert.ok(EVENT[key] >= 64 && EVENT[key] <= 81);
   }
   for (const type of Array.from({ length: 20 }, (_, i) => i + 1)) assert.deepEqual([...encodeEvent(new Writer(32), type, [-2147483648, 2147483647])], [132,type,0,2,0,0,0,128,255,255,255,127]);
   assert.deepEqual({ PHONE_APPS, PHONE_REDIRECTS, PHONE_GROUPS }, snapshot);
