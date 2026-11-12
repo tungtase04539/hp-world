@@ -1,6 +1,7 @@
 import {icon} from '../ui3/icon.js';
 import {readSoloFunds} from '../interior/solo-shop.js';
 import {resolvePhoneRoute} from './routes.js';
+import {renderStreetNews} from './street_news.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const stored=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 export const phoneGameClock=game=>game?.dayNight?.clockString?.match(/\d{2}:\d{2}/)?.[0]||'08:00';
@@ -10,7 +11,7 @@ export function phoneWeather(game,lang='vi'){
   const band={cold:['Lạnh','Cold'],mild:['Nhiệt độ vừa','Mild'],hot:['Nóng','Hot']}[w?.temperatureBand];
   return {label:labels[w?.state]?.[en?1:0]||w?.label||(en?'Weather unavailable':'Chưa có thời tiết'),temperature:band?.[en?1:0]||'',icon:(w?.precipitation||0)>.05?'rain':document.documentElement.dataset.theme==='night'?'moon':'sun'};
 }
-export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTotal,summary={},notices,open,badge,native=false}){
+export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTotal,summary={},notices,open,badge,native=false,streetNews}){
   const tr=(vi,en)=>lang==='en'?en:vi,available=id=>apps.some(a=>a.id===id),name=a=>a.title?.[lang]||a.title?.vi||a.id;
   const focused=host.contains(document.activeElement)?document.activeElement.dataset.focus:null,scroll=host.scrollTop;
   host.replaceChildren();
@@ -70,6 +71,7 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
     const tile=link('talents','phoneCompact phoneGlass'),text=el('span','phoneTalentLabel');text.append(el('strong','',tr('Thiên phú','Talents')),el('small',points?'phoneNew':'',points?points+' '+tr('điểm mới','new points'):tr('Chọn lối riêng','Find your path')));tile.append(well('talent','teal'),text);if(points)tile.append(el('span','phoneNewDot'));bento.append(tile);
   }
   host.append(bento);
+  if(Array.isArray(streetNews)&&streetNews.length)renderStreetNews(host,streetNews,{lang,onDirections:p=>game?.v2StreetNews?.directions?.(p)});
   const stack=el('section','phoneNotices');stack.setAttribute('aria-label',tr('Thông báo','Notifications'));
   const unread=notices.filter(n=>!n.read&&(!n.app||available(resolvePhoneRoute(n.app).id))).slice(0,3);
   if(!unread.length){const empty=el('div','phoneNotice phoneGlass');empty.append(well('bell','teal'),el('span','',tr('Chưa có tin mới, cứ đi dạo đã nhé.','No news yet. Enjoy your walk.')));stack.append(empty);}

@@ -1,4 +1,4 @@
-import { HOME_ACCESS, HOME_GRID, validLayout, furnitureById, homeCostHolding, applyHomeShort, homeOwnedQty, applyHomeAction, validateHomeIntent, initialHomeV2, homeCell, homeMoveV2 } from '../../../js/shared/home.js';
+import { HOME_ACCESS, HOME_GRID, validLayout, furnitureById, homeCostHolding, applyHomeShort, homeOwnedQty, applyHomeAction, validateHomeIntent, initialHomeV2, homeCell, homeMoveV2, hungPhotoIds } from '../../../js/shared/home.js';
 import { isUuid } from '../chat/util.js';
 import { isDeepStrictEqual } from 'node:util';
 import fs from 'node:fs';
@@ -112,6 +112,14 @@ export function createHomes({db,now=Date.now,enabled=()=>v2bus.size()>0,tables:i
       const legacy=(await q.query('SELECT item_id FROM economy_items WHERE account_id=$1',[id])).rows.map(r=>r.item_id);
       const next=applyHomeAction(s,b,{tables:tables(),now:now(),legacy});
       if(next.ok===false)fail(next.code,next.code==='revision_conflict'?409:400);
+      if(b.action==='layout') {
+        const furniture=tables().furniture,prior=new Set(hungPhotoIds(furniture,s.homes.find(h=>h.houseId===b.houseId).layout));
+        const added=hungPhotoIds(furniture,next.state.homes.find(h=>h.houseId===b.houseId).layout).filter(photoId=>!prior.has(photoId));
+        if(added.length) {
+          const owned=new Set((await q.query('SELECT photo_id FROM v2_so_album WHERE account_id=$1 AND photo_id=ANY($2::uuid[])',[id,added])).rows.map(r=>r.photo_id));
+          if(added.some(photoId=>!owned.has(photoId)))fail('photo_not_owned');
+        }
+      }
       if(next.amount) await ledger(q,id,`v2home:${next.kind==='house_buy'?'buyh':'buyf'}:${id}:${b.requestId}`,next.kind,-next.amount,'none','expense');
       await writeV2(q,id,next.state);
       if(s.active!==next.state.active) {
@@ -252,7 +260,16 @@ export function createHomes({db,now=Date.now,enabled=()=>v2bus.size()>0,tables:i
         JOIN characters c ON c.account_id=p.account_id JOIN accounts a ON a.id=p.account_id
         JOIN game.v2_home_presence v ON v.account_id=p.account_id AND v.owner_id=p.owner_id
         WHERE p.owner_id=$1 AND p.expires_at>$2 AND a.status='active' AND v.cell=$3 ORDER BY p.account_id`,[owner,new Date(now()),cell.id])).rows;
-      return {owner,layout:home.layout,revision:home.revision,people,guestLimit,houseId:home.houseId,cell:cell.id,points:cell.points,grid:cell.grid};
+      let photoTiles;
+      if(b.action==='join') {
+        const ids=hungPhotoIds(tables().furniture,home.layout).slice(0,Math.min(12,level.photos));
+        if(ids.length) {
+          const rows=(await q.query(`SELECT s.photo_id,s.tile FROM v2_so_album s JOIN accounts a ON a.id=s.account_id
+            WHERE s.account_id=$1 AND s.photo_id=ANY($2::uuid[]) AND a.status<>'deleted'`,[owner,ids])).rows;
+          photoTiles=Object.fromEntries(rows.map(r=>[r.photo_id,'data:image/jpeg;base64,'+Buffer.from(r.tile).toString('base64')]));
+        }
+      }
+      return {owner,layout:home.layout,revision:home.revision,people,guestLimit,houseId:home.houseId,cell:cell.id,points:cell.points,grid:cell.grid,...(photoTiles===undefined?{}:{photoTiles})};
     });
   }
   async function room(id,b) {
