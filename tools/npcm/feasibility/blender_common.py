@@ -181,7 +181,7 @@ def validate_meshes(objects):
     return records
 
 
-def weld_uv_duplicates(objects, split_nonmanifold=False):
+def weld_uv_duplicates(objects, split_nonmanifold=False, preserve_uv_seams=False):
     """Join coincident position wedges without changing any face-corner UV.
 
     The importer splits UV seams into disconnected vertices. At the 1500 cap,
@@ -202,7 +202,35 @@ def weld_uv_duplicates(objects, split_nonmanifold=False):
         before, uv_before = len(ob.data.vertices), uv_digest()
         bm = bmesh.new()
         bm.from_mesh(ob.data)
-        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-7)
+        # remove_doubles also coalesces duplicate faces and removes collapsed
+        # edges/faces. After COLLAPSE, two split components can have coincident
+        # triangles: joining their vertices would silently discard UV corners.
+        # Keep those wedges separate, while still welding ordinary UV seams.
+        target = bmesh.ops.find_doubles(bm, verts=list(bm.verts), dist=1e-7)['targetmap']
+        seam_merges = set()
+        if preserve_uv_seams:
+            # Hero collapse must not turn distinct charts into one surface.
+            # UVs remain corner data even in the general position-only weld,
+            # but COLLAPSE can interpolate across that newly joined seam and
+            # place clothing triangles in a skin/cream part of the atlas.
+            layers = list(bm.loops.layers.uv.values())
+            signatures = {v: tuple(frozenset(tuple(loop[layer].uv) for loop in v.link_loops)
+                                   for layer in layers) for v in bm.verts}
+            seam_merges = {v for v, to in target.items() if signatures[v] != signatures[to]}
+        protected = set()
+        mapped_faces = {}
+        for face in bm.faces:
+            mapped = frozenset(target.get(v, v) for v in face.verts)
+            if len(mapped) != len(face.verts):
+                protected.update(face.verts)
+            previous = mapped_faces.get(mapped)
+            if previous is not None:
+                protected.update(previous.verts)
+                protected.update(face.verts)
+            else:
+                mapped_faces[mapped] = face
+        safe_target = {v: to for v, to in target.items() if v not in protected and to not in protected and v not in seam_merges}
+        bmesh.ops.weld_verts(bm, targetmap=safe_target)
         after_weld = len(bm.verts)
         bad_edges = [e for e in bm.edges if len(e.link_faces) > 2] if split_nonmanifold else []
         if bad_edges:
@@ -215,6 +243,8 @@ def weld_uv_duplicates(objects, split_nonmanifold=False):
             raise ValueError('weld altered face-corner UV multiset')
         records.append(dict(verticesBefore=before, verticesAfterWeld=after_weld, verticesAfter=len(ob.data.vertices),
                             nonManifoldEdgesSplit=len(bad_edges),
+                            protectedCornerVertices=len(protected), safeMerges=len(safe_target),
+                            uvSeamMergesSkipped=len(seam_merges),
                             distanceLocal=1e-7, distanceWorldMaxM=1e-7 * max(ob.matrix_world.to_scale()),
                             uvCornerMultisetUnchanged=True))
     return records

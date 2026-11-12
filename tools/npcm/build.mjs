@@ -4,11 +4,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { JOINTS, SOCKET_DEFAULTS, CAPS, inspectGLB, encodeGLB, bindReceipt, glbTextures, imageInfo, sha256, validateBody } from './validate.mjs';
 import { extractRest, writeJson } from './feasibility/glb.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../..');
+
+// Direct child handles only. On the shared Mac, check live parent + cwd before
+// every signal; never kill a process group or discover victims by command text.
+export function stopOwnedChild(child, signal, cwd = root) {
+  if (!child.pid || child.exitCode !== null || child.signalCode !== null) return false;
+  if (process.platform === 'darwin') {
+    try {
+      const parent = Number(execFileSync('ps', ['-p', String(child.pid), '-o', 'ppid='], { encoding: 'utf8', timeout: 3000 }));
+      const rows = execFileSync('/usr/sbin/lsof', ['-a', '-p', String(child.pid), '-d', 'cwd', '-Fn'], { encoding: 'utf8', timeout: 3000 });
+      const actual = rows.split('\n').find(r => r.startsWith('n'))?.slice(1);
+      if (parent !== process.pid || !actual || fs.realpathSync(actual) !== fs.realpathSync(cwd)) return false;
+    } catch { return false; }
+  }
+  return child.kill(signal);
+}
 function compactNodes(g) {
   for (const node of g.nodes ?? []) {
     for (const key of ['translation', 'rotation', 'scale', 'matrix']) if (node[key]) node[key] = node[key].map(x => Math.round(x * 1e7) / 1e7);
@@ -21,11 +37,11 @@ function compactNodes(g) {
   for (const s of g.skins ?? []) delete s.name;
   for (const m of g.meshes ?? []) delete m.name;
 }
-function run(command, args, { timeout, log }) {
+export function runCpuCommand(command, args, { timeout, log }) {
   return new Promise((resolve, reject) => {
-    const output = fs.createWriteStream(log), child = spawn(command, args, { detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
+    const output = fs.createWriteStream(log), child = spawn(command, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
     let timedOut = false, interrupted = false, force;
-    const kill = signal => { try { if (process.platform === 'win32') child.kill(signal); else process.kill(-child.pid, signal); } catch {} };
+    const kill = signal => { try { stopOwnedChild(child, signal); } catch {} };
     const timer = setTimeout(() => { timedOut = true; kill('SIGTERM'); force = setTimeout(() => kill('SIGKILL'), 2000); }, timeout);
     const stop = () => { interrupted = true; kill('SIGTERM'); force ??= setTimeout(() => kill('SIGKILL'), 1000); };
     process.once('SIGTERM', stop); process.once('SIGINT', stop);
@@ -34,8 +50,9 @@ function run(command, args, { timeout, log }) {
     child.once('error', e => { clearTimeout(timer); clearTimeout(force); output.end(); process.removeListener('SIGTERM', stop); process.removeListener('SIGINT', stop); reject(e); });
     child.once('close', (code, signal) => {
       clearTimeout(timer); clearTimeout(force); process.removeListener('SIGTERM', stop); process.removeListener('SIGINT', stop);
-      output.end(`\nEXIT ${code} SIGNAL ${signal ?? ''}\n`);
-      if (timedOut || interrupted || signal || code) reject(Error(`${path.basename(command)} ${timedOut ? 'deadline exceeded' : interrupted ? 'interrupted' : 'exit ' + code}`)); else resolve();
+      output.end(`\nEXIT ${code} SIGNAL ${signal ?? ''}\n`, () => {
+        if (timedOut || interrupted || signal || code) reject(Error(`${path.basename(command)} ${timedOut ? 'deadline exceeded' : interrupted ? 'interrupted' : 'exit ' + code}`)); else resolve();
+      });
     });
   });
 }
@@ -61,7 +78,7 @@ export async function buildBody({ rigged, id, sex, height, out, blender = proces
   if (fs.existsSync(dest)) throw Error('body output already exists: ' + dest);
   const work = fs.mkdtempSync(path.join(out, '.npcm-' + id + '-'));
   writeJson(path.join(work, 'request.json'), { joints: JOINTS, sockets: SOCKET_DEFAULTS, sex });
-  await run(blender, ['--background', '--factory-startup', '--disable-autoexec', '--threads', '4', '--python-exit-code', '1', '--python', path.join(here, 'export.py'), '--',
+  await runCpuCommand(blender, ['--background', '--factory-startup', '--disable-autoexec', '--threads', '4', '--python-exit-code', '1', '--python', path.join(here, 'export.py'), '--',
     '--rigged', rigged, '--out', work, '--request', path.join(work, 'request.json')], { timeout: remaining(), log: path.join(work, 'blender.log') });
   const report = JSON.parse(fs.readFileSync(path.join(work, 'export.json'), 'utf8'));
   if (report.complete !== true) throw Error('Blender export is incomplete');
@@ -71,16 +88,19 @@ export async function buildBody({ rigged, id, sex, height, out, blender = proces
     bind: bindReceipt(source), sockets: report.sockets, tint: report.tint, files: {},
     sourceSha256: sha256(source.bytes),
     measurements: { socketSpace: 'source joint local; includes ancestor scale; apply joint world matrix to recover metres',
-      socketMethods: report.socketMethods, tintMethod: report.tintMethod, tintSamples: report.tintSamples, tiles: report.tiles, levels: report.levels },
+      socketMethods: report.socketMethods, tintMethod: report.tintMethod, tintSamples: report.tintSamples, tiles: report.tiles, levels: report.levels,
+      baseDownscale: report.baseDownscale, normalEncoding: report.normalEncoding },
     tools: { blender: report.blender, gltfpackVersion: '1.3', seed: report.seed, noSkinRebind: true, cpuOnly: true,
       decimation: 'NPCM0 independent COLLAPSE; 1e-7 local weld; split nonmanifold edges; top four weights renormalized',
-      gltfpack: ['-cc', '-ce', 'ext', '-kn', '-km', '-ke', '-kv', '-vp', '14', '-vtf', '-vn', '8'], gltfpackL1: ['-vp', '11', '-vn', '6'] },
+      gltfpack: ['-cc', '-ce', 'ext', '-kn', '-km', '-ke', '-kv', '-vp', '14', '-vtf', '-vn', '8'],
+      gltfpackT2: ['-vp', '11', '-vn', '6'], gltfpackL1: ['-vp', '10', '-vn', '6'] },
     heightOverride: heightM === height ? null : { requestedM: height, usedM: heightM, ratio, reason: 'requested height outside rig .9..1.06 clamp; use crown rounded to 1cm' } };
   const stage = path.join(work, 'body'); fs.mkdirSync(stage);
   for (const key of Object.keys(CAPS)) {
     const raw = path.join(work, key + '.raw.glb'), packed = path.join(work, key + '.packed.glb');
-    const args = ['-i', raw, '-o', packed, ...manifest.tools.gltfpack, ...(key === 'l1' ? manifest.tools.gltfpackL1 : []), ...(CAPS[key].normal ? ['-gt'] : [])];
-    await run(gltfpack, args, { timeout: Math.min(120000, remaining()), log: path.join(work, key + '.gltfpack.log') });
+    const args = ['-i', raw, '-o', packed, ...manifest.tools.gltfpack,
+      ...(key === 'l1' ? manifest.tools.gltfpackL1 : key === 'hero_t2' ? manifest.tools.gltfpackT2 : []), ...(CAPS[key].normal ? ['-gt'] : [])];
+    await runCpuCommand(gltfpack, args, { timeout: Math.min(120000, remaining()), log: path.join(work, key + '.gltfpack.log') });
     const model = inspectGLB(packed);
     const level = key === 'l1' ? 1500 : key === 'l0' || key === 'hero_lite' ? 6000 : 12000;
     // -ke is required, but some gltfpack writers omit primitive extras. Patch

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { crc32, deflateSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 import '../net/register.mjs';
 import * as THREE from '../../lib/three.module.js';
 import { accessorBuilder, writeGlb } from '../../tools/npcm/feasibility/glb.mjs';
@@ -14,6 +15,22 @@ const { NPC5_JOINTS, NPC5_SOCKETS, createNpc5Rig } = await import('../../js/npc5
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sha = b => createHash('sha256').update(b).digest('hex');
+
+function blenderFixture(script) {
+  return execFileSync(process.env.BLENDER_PATH || 'blender', [
+    '--background', '--factory-startup', '--disable-autoexec', '--threads', '2', '--python-exit-code', '1',
+    '--python', path.join(root, 'tests/npcm/fixtures/export', script),
+  ], { cwd: root, encoding: 'utf8', timeout: 120000, maxBuffer: 4 * 1048576 });
+}
+test('NPCM8F: chart weld preserves duplicate-face and short-edge corner UVs', async () => {
+  const output = await blenderFixture('weld-corners.py');
+  assert.equal((output.match(/NPCM8F_WELD/g) ?? []).length, 3, output);
+});
+
+test('NPCM8F: masked island downscale and numeric gate reject cream bleed', async () => {
+  const output = await blenderFixture('bleed.py');
+  assert.match(output, /NPCM8F_BLEED/, output);
+});
 let api;
 async function capability() {
   for (const name of ['export.py', 'build.mjs', 'validate.mjs'])
@@ -112,6 +129,18 @@ test('control baseline has a valid skin, sockets and measured height', async () 
 test('red: L1 over 1500 triangles', () => validateControl(f => {
   f.p.indices = f.b.add(Array.from({ length: 1501 }, () => [0, 1, 2]).flat(), 'SCALAR', 5123);
 }, 'TRI_CAP'));
+test('NPCM8F: byte-cap fixtures reject oversized hero_t2 and L1 without changing limits', async () => {
+  const { CAPS, validateBody, encodeGLB, inspectGLB } = await capability();
+  const caps = JSON.parse(fs.readFileSync(path.join(root, 'tests/npcm/fixtures/export/caps.json')));
+  assert.deepEqual(Object.fromEntries(Object.entries(CAPS).map(([k, v]) => [k, v.bytes])), caps);
+  for (const key of ['hero_t2', 'l1']) {
+    const body = finish(fixture(), key), file = key + '.glb', model = inspectGLB(body.files.get(file));
+    const bytes = encodeGLB(model.json, Buffer.concat([model.bin, Buffer.alloc(caps[key])]));
+    body.files.set(file, bytes); Object.assign(body.manifest.files[key], { bytes: bytes.length, sha256: sha(bytes) });
+    const result = validateBody(body, { strict: false, lods: [key] });
+    assert.ok(result.errors.some(e => e.code === 'BYTE_CAP' && e.cap === caps[key] && e.value === bytes.length), JSON.stringify(result.errors));
+  }
+});
 test('red: weight sum 0.9', () => validateControl(f => {
   f.p.attributes.WEIGHTS_0 = f.b.add(Array.from({ length: 4 }, () => [.9, 0, 0, 0]).flat(), 'VEC4');
 }, 'WEIGHT_SUM'));

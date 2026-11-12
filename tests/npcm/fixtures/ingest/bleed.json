@@ -1,0 +1,12 @@
+{
+  "method": "own-colour island padding; linear premultiplied box; decoded JPEG gate",
+  "sourcePaddingPx": 4,
+  "destinationPaddingPx": 4,
+  "jpegQuality": 94,
+  "limits": {"maxLuminanceOutlier": 0.04, "p999Delta": 0.02},
+  "lods": {
+    "hero_t3": {"size":1024,"decodedJpeg":true,"darkPixels":512,"darkSourceMax":0.15,"luminanceSpace":"linear Rec.709","maxLuminanceOutlier":0.018,"p999Delta":0.008},
+    "hero_t2": {"size":512,"decodedJpeg":true,"darkPixels":128,"darkSourceMax":0.15,"luminanceSpace":"linear Rec.709","maxLuminanceOutlier":0.019,"p999Delta":0.009},
+    "hero_lite": {"size":512,"decodedJpeg":true,"darkPixels":128,"darkSourceMax":0.15,"luminanceSpace":"linear Rec.709","maxLuminanceOutlier":0.019,"p999Delta":0.009}
+  }
+}

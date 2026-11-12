@@ -7,6 +7,7 @@ from pathlib import Path
 import argparse
 import copy
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -19,6 +20,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'feasibility'))
 from blender_common import (C, import_glb, mesh_objects, weld_uv_duplicates,
@@ -130,6 +132,228 @@ def resize(data, size):
     return sample(data, np.stack([x, y], axis=-1))
 
 
+def uv_island_labels(uv, triangles, size):
+    """Raster source UV charts at texel centres, keeping empty gutters masked.
+
+    Edges with identical UV endpoints join a chart even when glTF split their
+    vertex IDs for normals. Discontinuous seam coordinates never join charts.
+    """
+    parents = list(range(len(triangles)))
+
+    def find(i):
+        while parents[i] != i:
+            parents[i] = parents[parents[i]]
+            i = parents[i]
+        return i
+
+    edges = {}
+    for i, triangle in enumerate(triangles):
+        corners = [tuple(uv[v]) for v in triangle]
+        for a, b in [(0, 1), (1, 2), (2, 0)]:
+            edge = tuple(sorted((corners[a], corners[b])))
+            if edge in edges:
+                parents[find(i)] = find(edges[edge])
+            else:
+                edges[edge] = i
+    roots = {r: i + 1 for i, r in enumerate(sorted({find(i) for i in range(len(triangles))}))}
+    labels = np.zeros((size, size), dtype=np.int32)
+    for i, triangle in enumerate(triangles):
+        v = uv[triangle] * size - .5
+        lo = np.maximum(0, np.ceil(v.min(axis=0)).astype(int))
+        hi = np.minimum(size - 1, np.floor(v.max(axis=0)).astype(int))
+        if np.any(lo > hi):
+            continue
+        x, y = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1))
+        den = np.cross(v[1] - v[0], v[2] - v[0]).item()
+        if abs(den) < 1e-12:
+            continue
+        a = ((v[1, 0] - x) * (v[2, 1] - y) - (v[1, 1] - y) * (v[2, 0] - x)) / den
+        b = ((v[2, 0] - x) * (v[0, 1] - y) - (v[2, 1] - y) * (v[0, 0] - x)) / den
+        inside = (a >= -1e-6) & (b >= -1e-6) & (1 - a - b >= -1e-6)
+        labels[y[inside], x[inside]] = roots[find(i)]
+    if not labels.any():
+        raise ValueError('BASE_BLEED: empty source UV mask')
+    return labels
+
+
+def pad_islands(colours, labels, steps=4):
+    """Extend each island's own colour into empty space without overwrites."""
+    colours, labels = colours.copy(), labels.copy()
+    for _ in range(steps):
+        previous = labels.copy()
+        for dst, src in [((slice(None), slice(1, None)), (slice(None), slice(None, -1))),
+                         ((slice(None), slice(None, -1)), (slice(None), slice(1, None))),
+                         ((slice(1, None), slice(None)), (slice(None, -1), slice(None))),
+                         ((slice(None, -1), slice(None)), (slice(1, None), slice(None)))]:
+            fill = (labels[dst] == 0) & (previous[src] != 0)
+            labels[dst][fill] = previous[src][fill]
+            colours[dst][fill] = colours[src][fill]
+    return colours, labels
+
+
+def downscale_base(base, labels, size):
+    """Linear, premultiplied box reduction of each chart independently.
+
+    Four source texels of own-colour padding precede filtering. A destination
+    texel takes its nearest covered chart; foreign chart/background samples
+    have zero weight. Four more destination texels protect bilinear sampling
+    and JPEG blocks beyond the chart boundary. UVs themselves never change.
+    """
+    h, w = labels.shape
+    if h != w or h % size or base.shape != (h, w, 3):
+        raise ValueError('BASE_BLEED: square integer downscale required')
+    factor = h // size
+    padded, coverage = pad_islands(base, labels)
+    owners = np.zeros((size, size), dtype=np.int32)
+    offsets = sorted(((y, x) for y in range(factor) for x in range(factor)),
+                     key=lambda p: ((p[0] + .5 - factor / 2) ** 2 + (p[1] + .5 - factor / 2) ** 2, p))
+    for y, x in offsets:
+        candidate = coverage[y::factor, x::factor]
+        choose = (owners == 0) & (candidate != 0)
+        owners[choose] = candidate[choose]
+    blocks = coverage.reshape(size, factor, size, factor)
+    mask = (blocks == owners[:, None, :, None]) & (blocks != 0)
+    weight = mask.sum(axis=(1, 3))
+    premultiplied = padded.reshape(size, factor, size, factor, 3) * mask[..., None]
+    reduced = premultiplied.sum(axis=(1, 3)) / np.maximum(weight[..., None], 1)
+    return pad_islands(reduced.astype(np.float32), owners)
+
+
+def base_bleed_metrics(source, labels, reduced, owners):
+    """Positive linear-luminance errors on source-dark chart texels.
+
+    Compare only the selected island's source footprint, including its four
+    texels of source-colour padding. The maximum outlier exceeds that source
+    footprint's brightest pixel; p99.9 compares with its mean. Require actual
+    source coverage, so empty gutters never qualify as dark island pixels.
+    """
+    size = reduced.shape[0]
+    factor = source.shape[0] // size
+    original = labels.reshape(size, factor, size, factor)
+    occupied = ((original == owners[:, None, :, None]) & (original != 0)).any(axis=(1, 3))
+    source, labels = pad_islands(source, labels)
+    blocks = labels.reshape(size, factor, size, factor)
+    mask = (blocks == owners[:, None, :, None]) & (blocks != 0)
+    count = mask.sum(axis=(1, 3))
+    luma = (source @ np.array([.2126, .7152, .0722])).reshape(size, factor, size, factor)
+    mean = (luma * mask).sum(axis=(1, 3)) / np.maximum(count, 1)
+    high = np.where(mask, luma, -1).max(axis=(1, 3))
+    dark = occupied & (count > 0) & (high <= .15)
+    output = reduced @ np.array([.2126, .7152, .0722])
+    outlier = np.maximum(0, output[dark] - high[dark])
+    delta = np.maximum(0, output[dark] - mean[dark])
+    return dict(darkPixels=int(dark.sum()), darkSourceMax=.15, luminanceSpace='linear Rec.709',
+                maxLuminanceOutlier=float(outlier.max()) if len(outlier) else 0,
+                p999Delta=float(np.percentile(delta, 99.9)) if len(delta) else 0)
+
+
+# Calibrated against the already-clean source bodies; retained in the report.
+BASE_BLEED_LIMITS = dict(maxLuminanceOutlier=.04, p999Delta=.02)
+
+
+def require_base_bleed(metrics):
+    if not metrics['darkPixels'] or any(metrics[k] > cap for k, cap in BASE_BLEED_LIMITS.items()):
+        raise ValueError('BASE_BLEED: ' + json.dumps(metrics, sort_keys=True))
+
+
+def repair_dark_uv_faces(data, source_positions, source_triangles, source_uv, base):
+    """Repair coarse interior-dark faces which interpolate into a foreign chart.
+
+    Geometry stays welded so the 6k surface cannot crack at independently
+    collapsed chart borders. Only derived LOD corner UVs are remapped, to a
+    nearby original source face; source UVs and every position/normal/weight
+    remain intact. Mixed skin/clothing boundary faces and fine head/hand/foot
+    details are excluded. Use the largest clean patch inside a nearby source
+    face, retaining full source-face UV extent whenever it passes the gate.
+    """
+    positions = np.asarray(data['positions'])
+    normals = np.asarray(data['normals'])
+    triangles = np.asarray(data['indices']).reshape((-1, 3))
+    uv = np.asarray(data['uv'])
+    bary = np.asarray([[1/3, 1/3, 1/3], [.6, .2, .2], [.2, .6, .2], [.2, .2, .6]])
+    luma = np.asarray([.2126, .7152, .0722])
+    source_positions, source_triangles, source_uv = map(np.asarray, (source_positions, source_triangles, source_uv))
+    vectors = [Vector(p) for p in source_positions]
+    uv_vectors = [Vector((u, v, 0)) for u, v in source_uv]
+    bvh = BVHTree.FromPolygons(vectors, source_triangles.tolist(), all_triangles=True)
+    ray_offset = float(np.ptp(source_positions, axis=0).max()) * .03
+    actual = sample(base, np.einsum('ij,tjk->tik', bary, uv[triangles])) @ luma
+    records = []
+    for index in np.flatnonzero(actual.max(axis=1) > .12):
+        ids = triangles[index]
+        detail_joints = {3, 4, 7, 8, 15, 16, 17, 18, 19, 23}
+        if any(sum(w for j, w in zip(data['joints'][v], data['weights'][v]) if j in detail_joints) > .25 for v in ids):
+            continue
+        points = bary @ positions[ids]
+        directions = bary @ normals[ids]
+        directions /= np.maximum(np.linalg.norm(directions, axis=1, keepdims=True), 1e-12)
+        references, nearest, reference_uv = [], [], []
+        for point, direction in zip(points, directions):
+            # A collapsed triangle can sit just inside the original garment.
+            # An outward-normal ray selects the outer cloth rather than the
+            # closer underlying skin; nearest-surface is the miss fallback.
+            location, _, face, _ = bvh.ray_cast(Vector(point + direction * ray_offset), Vector(-direction), ray_offset * 2)
+            if face is None:
+                location, _, face, _ = bvh.find_nearest(Vector(point))
+            source = source_triangles[face]
+            mapped = barycentric_transform(location, *[vectors[v] for v in source], *[uv_vectors[v] for v in source])
+            references.append(float(sample(base, np.asarray(mapped[:2])) @ luma))
+            nearest.append(face)
+            reference_uv.append(np.asarray(mapped[:2]))
+        if max(references) > .15 or max(actual[index] - references) <= .12:
+            continue
+        candidates = []
+        for face in sorted(set(nearest)):
+            source = source_triangles[face]
+            order = min(itertools.permutations(source), key=lambda perm: float(np.sum((source_positions[list(perm)] - positions[ids]) ** 2)))
+            centre = reference_uv[min((i for i, source_face in enumerate(nearest) if source_face == face), key=lambda i: references[i])]
+            for scale in [1, .5, .25, .125, .0625, .03125]:
+                replacement = centre + (source_uv[list(order)] - centre) * scale
+                after = sample(base, bary @ replacement) @ luma
+                error = float(max(after - references))
+                if error <= .12:
+                    candidates.append((-scale, error, face, replacement))
+                    break
+        if not candidates:
+            raise ValueError('BASE_BLEED_GEOMETRY: no clean source UV face for coarse face ' + str(index))
+        scale, error, face, replacement = min(candidates, key=lambda row: (row[0], row[1], row[2]))
+        new_ids = []
+        for old, value in zip(ids, replacement):
+            new_ids.append(len(data['positions']))
+            for attribute in ['positions', 'normals', 'joints', 'weights']:
+                data[attribute].append(list(data[attribute][old]))
+            data['uv'].append(value.tolist())
+        data['indices'][index*3:index*3+3] = new_ids
+        records.append(dict(face=int(index), sourceFace=int(face), maxLuminanceDeltaBefore=float(max(actual[index] - references)),
+                            maxLuminanceDeltaAfter=max(0, error), sourceFaceUvScale=-scale))
+    if len(records) > max(4, len(triangles) * .05):
+        raise ValueError('BASE_BLEED_GEOMETRY: repair exceeds 5% of coarse faces')
+    return dict(method='outward-normal source ray / nearest fallback; source-dark garment interior; original face UV patch; geometry unchanged',
+                faces=len(records), faceLimitFraction=.05, darkSourceMax=.15, maxDelta=.12, records=records)
+
+
+def normal_pixels(vectors, bits=8):
+    """Quantize normal components, then measure the actual PNG8 angular error."""
+    if bits == 8:
+        encoded = np.rint(np.clip(vectors * .5 + .5, 0, 1) * 255) / 255
+    else:
+        # Uniform PNG8 byte steps preserve constant low bits through Paeth and
+        # Sub filters. Spreading 64 levels over 0..255 introduces irregular
+        # four/five-byte steps and spends ~50 KB on avoidable low-bit entropy.
+        step = 1 << (8 - bits)
+        offset = step / 2
+        codes = np.clip(np.rint(((vectors * .5 + .5) * 255 - offset) / step), 0, (1 << bits) - 1)
+        encoded = (codes * step + offset) / 255
+    decoded = np.rint(encoded * 255) / 255 * 2 - 1
+    decoded /= np.maximum(np.linalg.norm(decoded, axis=-1, keepdims=True), 1e-12)
+    angles = np.degrees(np.arccos(np.clip(np.sum(vectors * decoded, axis=-1), -1, 1)))
+    metrics = dict(componentBits=bits, maxAngleDeg=float(angles.max()),
+                   p99AngleDeg=float(np.percentile(angles, 99)), meanAngleDeg=float(angles.mean()))
+    if bits == 6 and (metrics['maxAngleDeg'] > 1.8 or metrics['p99AngleDeg'] > 1.5):
+        raise ValueError('NORMAL_QUANTIZATION: ' + json.dumps(metrics, sort_keys=True))
+    return encoded, metrics
+
+
 def srgb(linear):
     return np.where(linear <= .0031308, linear * 12.92, 1.055 * np.maximum(linear, 0) ** (1 / 2.4) - .055)
 
@@ -138,7 +362,7 @@ def linear(s):
     return np.where(s <= .04045, s / 12.92, ((s + .055) / 1.055) ** 2.4)
 
 
-def save_jpeg(file, linear_pixels):
+def save_jpeg(file, linear_pixels, quality=90):
     size = linear_pixels.shape[0]
     im = bpy.data.images.new('npcm-jpeg', width=size, height=size, alpha=False, float_buffer=True)
     im.colorspace_settings.name = 'Linear Rec.709'
@@ -152,7 +376,7 @@ def save_jpeg(file, linear_pixels):
     scene.view_settings.gamma = 1
     scene.render.image_settings.file_format = 'JPEG'
     scene.render.image_settings.color_mode = 'RGB'
-    scene.render.image_settings.quality = 90
+    scene.render.image_settings.quality = quality
     im.save_render(str(file), scene=scene)
     bpy.data.images.remove(im)
 
@@ -177,8 +401,16 @@ def save_png(file, values):
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
     header = struct.pack('>IIBBBBB', rgb.shape[1], rgb.shape[0], 8, 2, 0, 0, 0)
+    scanlines = b''.join(encoded)
+    compressed = [zlib.compress(scanlines, 9)]
+    # Normal fields have small alphabets but noisy spatial deltas. Filtered,
+    # RLE or Huffman deflate can save 20-30 KB without changing a single byte
+    # of decoded pixels. Keep the original stream among deterministic choices.
+    for strategy in [zlib.Z_DEFAULT_STRATEGY, zlib.Z_FILTERED, zlib.Z_RLE, zlib.Z_HUFFMAN_ONLY]:
+        encoder = zlib.compressobj(9, zlib.DEFLATED, 15, 9, strategy)
+        compressed.append(encoder.compress(scanlines) + encoder.flush())
     Path(file).write_bytes(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header)
-                           + chunk(b'IDAT', zlib.compress(b''.join(encoded), 9)) + chunk(b'IEND', b''))
+                           + chunk(b'IDAT', min(compressed, key=len)) + chunk(b'IEND', b''))
 
 
 def lod_arrays(ob, mesh_world, joints, source_uv_layer=None, smooth=False):
@@ -509,16 +741,26 @@ def main():
     # interpolation and JPEG Standard output, with no repeated lossy encode.
     base = linear(base)
     normal = pixels(normal_image)
+    primitive = g['meshes'][g['nodes'][mesh_node]['mesh']]['primitives'][0]
+    source_uv = read_accessor(g, binary, primitive['attributes']['TEXCOORD_0'])
+    source_triangles = read_accessor(g, binary, primitive['indices']).astype(int).reshape((-1, 3))
+    source_labels = uv_island_labels(source_uv, source_triangles, base.shape[0])
+    base_reductions = {}
     measurements = source_measurements(g, binary, worlds, mesh_node, bind_shape, base, joints, request['sockets'], request['sex'])
     original_mesh = ob.data.copy()
     report = dict(schema='npcm-export/1', blender=bpy.app.version_string,
                   sourceSha256=hashlib.sha256(args.rigged.read_bytes()).hexdigest(),
-                  seed=471, cpuOnly=True, noSkinRebind=True, levels={}, tiles={}, **measurements)
+                  seed=471, cpuOnly=True, noSkinRebind=True, levels={}, tiles={}, normalEncoding={},
+                  baseDownscale=dict(method='own-colour island padding; linear premultiplied box; decoded JPEG gate',
+                    sourcePaddingPx=4, destinationPaddingPx=4, jpegQuality=94,
+                    limits=BASE_BLEED_LIMITS, lods={}), **measurements)
     # Every collapse starts independently from the same source mesh.
     for level in [12000, 6000, 1500]:
         ob.data = original_mesh.copy()
-        weld = weld_uv_duplicates([ob], split_nonmanifold=True)
-        collapse([ob], level)
+        weld = weld_uv_duplicates([ob], split_nonmanifold=True, preserve_uv_seams=level == 12000)
+        # A 100-triangle reserve keeps L1's real meshopt stream below 24 KB on
+        # seam-heavy bodies. The public 1500-triangle/24000-byte caps stay put.
+        collapse([ob], 1400 if level == 1500 else level)
         repaired = validate_meshes([ob])
         normalized = normalize_weights([ob], set(joints))
         data = lod_arrays(ob, bind_shape, joints)
@@ -530,6 +772,11 @@ def main():
         report['levels'][str(level)] = dict(tris=tris, crown=crown, weld=weld, meshValidation=repaired, **normalized)
         variants = [('hero_t3', 1024, 256), ('hero_t2', 512, 512)] if level == 12000 else [('hero_lite', 512, 0), ('l0', 0, 0)] if level == 6000 else [('l1', 0, 0)]
         for name, base_size, normal_size in variants:
+            export_data = data
+            if name == 'hero_lite':
+                export_data = copy.deepcopy(data)
+                source_positions = read_accessor(g, binary, primitive['attributes']['POSITION'])
+                report['levels'][str(level)]['heroLiteUvRepair'] = repair_dark_uv_faces(export_data, source_positions, source_triangles, source_uv, base)
             if name in ['l0', 'l1']:
                 # The feasibility split protected COLLAPSE at source junctions.
                 # Rejoin coincident result vertices before UV charting; retain
@@ -547,13 +794,25 @@ def main():
                 data['uv'] = (np.rint(np.asarray(data['uv']) * precision) / precision).tolist()
             base_file = args.out / (name + '-base.jpg') if base_size else None
             normal_file = args.out / (name + '-normal.png') if normal_size else None
-            if base_file: save_jpeg(base_file, resize(base, base_size))
+            if base_file:
+                if base_size not in base_reductions:
+                    base_reductions[base_size] = downscale_base(base, source_labels, base_size)
+                reduced, owners = base_reductions[base_size]
+                save_jpeg(base_file, reduced, quality=94)
+                decoded = bpy.data.images.load(str(base_file), check_existing=False)
+                decoded.colorspace_settings.name = 'Non-Color'
+                metrics = base_bleed_metrics(base, source_labels, linear(pixels(decoded)), owners)
+                bpy.data.images.remove(decoded)
+                require_base_bleed(metrics)
+                report['baseDownscale']['lods'][name] = dict(size=base_size, decodedJpeg=True, **metrics)
             if normal_file:
                 values = resize(normal, normal_size)
                 vectors = values * 2 - 1
                 vectors /= np.maximum(np.linalg.norm(vectors, axis=-1, keepdims=True), 1e-12)
-                save_png(normal_file, vectors * .5 + .5)
-            export_level(g, binary, worlds, mesh_node, data, joints, crown, args.out / (name + '.raw.glb'), base_file, normal_file)
+                values, quantization = normal_pixels(vectors, bits=6 if name == 'hero_t2' else 8)
+                report['normalEncoding'][name] = dict(size=normal_size, **quantization)
+                save_png(normal_file, values)
+            export_level(g, binary, worlds, mesh_node, export_data if name == 'hero_lite' else data, joints, crown, args.out / (name + '.raw.glb'), base_file, normal_file)
             print('EXPORT', name, tris, 'crown', crown, flush=True)
         if level == 6000: report['tiles']['tile256'] = bake_tile(base, data, 256, args.out / 'tile256.jpg')
         if level == 1500: report['tiles']['tile128'] = bake_tile(base, data, 128, args.out / 'tile128.jpg')
