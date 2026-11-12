@@ -79,7 +79,19 @@ TEST_SELECT pass=38 fail=0 files=8 ms=51467
 
 | File | Failed named cases | Classification | Evidence under OUT |
 | --- | ---: | --- | --- |
-af4a3f1fd73c693e81b0b4277290446dc6f9218c_PAIRS
+| `tests/e10_hermetic_census.test.mjs` | 1 | FIXED final | `base-tests_e10_hermetic_census.test.mjs.tap` |
+| `tests/fix2fu_watchdog.test.mjs` | 3 | base/env | `base-tests_fix2fu_watchdog.test.mjs.tap` |
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 4 | base/env | `base-tests_nx86_mackit_negative_fixture.test.mjs.tap` |
+| `tests/j12b_spots.test.mjs` | 1 | base/env | `base-tests_j12b_spots.test.mjs.tap` |
+| `tests/v2/i1e_activation.test.mjs` | 3 | UNCONFIRMED | `base-tests_v2_i1e_activation.test.mjs.tap` |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 | base/env | `base-tests_v2_nx07_migration_scope.test.mjs.tap` |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | base/env | `base-tests_v2_nx75_migration_fixture_lifetime.test.mjs.tap` |
+| `tests/pages/build_pages.test.mjs` | 2 | base/env | `base-tests_pages_build_pages.test.mjs.tap` |
+| `tests/pages/glb_parts.test.mjs` | 1 | base/env | `base-tests_pages_glb_parts.test.mjs.tap` |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` | 3 | base/env | `base-tests_pages_nx83_release_fixture_lifetime.test.mjs.tap` |
+| `tests/i18n/nx131_js_scan.test.mjs` | 1 | base/env | `base-tests_i18n_nx131_js_scan.test.mjs.tap` |
+| `server/test/i1a_economy.test.js` | 1 | base/env | `base-server_test_i1a_economy.test.js.tap` |
+| `server/test/i1e_internal.test.js` | 1 | base/env | `base-server_test_i1e_internal.test.js.tap` |
 
 The first selected run’s watchdog and I1e failures left owned loop/interval fixtures alive after their assertions had reported. Only verified descendants were stopped; the failed assertions remain counted. The watchdog's own SIGTERM handler also required /proc, so the completed watchdog test process needed a recorded SIGKILL escalation. The base replay reproduces the same /proc errors and cleanup behavior. Cleanup evidence is in `selector-fixture-cleanup.json`, `selector-watchdog-test-cleanup.json`, `watchdog-cleanup-escalation.json`, `selector-i1e-cleanup.json`, `selector-retry-cleanup.json` and the base replay records. The E10 census found a historical-Git dependency in the new regression. That own test dependency was removed in favor of the public delegation contract; A4 retains the pinned byte check. `hermetic-focused.tap` passes 42/42 including E10. Two I1 cases in the retry reported a missing external fixture path in another job; both passed the pinned-base replay, so they remain UNCONFIRMED rather than base/env. The path was not accessed or repaired. No existing test, timeout, baseline or assertion was relaxed.
 
