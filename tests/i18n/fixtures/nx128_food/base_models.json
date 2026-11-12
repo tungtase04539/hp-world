@@ -1,0 +1,264 @@
+{
+  "nem_cua_be": {
+    "model": {
+      "jobId": "nem_cua_be",
+      "stationId": "chon_hai_san",
+      "orderId": "o1",
+      "cueId": "c1",
+      "stageId": "chon",
+      "quality": 0.8,
+      "remainingMs": 120000,
+      "gauges": [
+        {
+          "id": "ratio",
+          "kind": "G2",
+          "value": 0,
+          "min": 0,
+          "max": 1,
+          "target": 2,
+          "word": "Tỉ lệ nhân"
+        },
+        {
+          "id": "swipe",
+          "kind": "G3",
+          "value": 0,
+          "min": 0,
+          "max": 17,
+          "word": "Nếp gấp"
+        },
+        {
+          "id": "square",
+          "kind": "G2",
+          "value": 0,
+          "min": 0,
+          "max": 17,
+          "word": "Cuộn vuông"
+        },
+        {
+          "id": "fry",
+          "kind": "G2",
+          "value": 0,
+          "min": 0,
+          "max": 1,
+          "word": "Lửa nhỏ · 0%"
+        }
+      ],
+      "controls": [
+        {
+          "id": "work",
+          "kind": "work",
+          "label": "Chọn cua bể (Thợ cả) · Cua khỏe: 3",
+          "enabled": false
+        },
+        {
+          "id": "tabs",
+          "kind": "tabs",
+          "label": "Chọn cua · Cuốn · Rán",
+          "enabled": true
+        },
+        {
+          "id": "R1",
+          "kind": "btn",
+          "label": "Ra đĩa",
+          "enabled": false
+        },
+        {
+          "id": "R2",
+          "kind": "btn",
+          "label": "Lửa to",
+          "enabled": false
+        },
+        {
+          "id": "R3",
+          "kind": "btn",
+          "label": "Lửa nhỏ",
+          "enabled": false
+        }
+      ],
+      "accessibility": {
+        "leftHanded": false,
+        "tapToHold": false,
+        "reducedMotion": false
+      },
+      "feedback": null,
+      "detail": {
+        "chon_hai_san": {
+          "activePhin": 0,
+          "phins": 0,
+          "pan": 0,
+          "seat": "cuon_a",
+          "state": "prepped",
+          "ramp": "FRY",
+          "progress": 0,
+          "stage": "chon",
+          "next": "Chọn cua bể (Thợ cả)"
+        }
+      }
+    },
+    "eventCount": 0
+  },
+  "ca_phe": {
+    "model": {
+      "jobId": "ca_phe",
+      "stationId": "pha_phin",
+      "orderId": "o1",
+      "cueId": "c1",
+      "stageId": "kho",
+      "quality": 0.8,
+      "remainingMs": 120000,
+      "gauges": [
+        {
+          "id": "phin",
+          "kind": "G3",
+          "value": 0,
+          "min": 0,
+          "max": 12,
+          "word": "Phin 1/1"
+        },
+        {
+          "id": "drip",
+          "kind": "G2",
+          "value": 1500,
+          "min": 500,
+          "max": 4000,
+          "target": 1500,
+          "word": "Giọt: Đều · 1500 ms"
+        },
+        {
+          "id": "layers",
+          "kind": "G2",
+          "value": 0,
+          "min": 0,
+          "max": 1,
+          "target": 1,
+          "word": "0% / 100%"
+        },
+        {
+          "id": "foam",
+          "kind": "G2",
+          "value": 0,
+          "min": 0,
+          "max": 1,
+          "word": "Kem 0%"
+        }
+      ],
+      "controls": [
+        {
+          "id": "work",
+          "kind": "work",
+          "label": "Cho cà phê, nén · 0% / 100%",
+          "enabled": false
+        },
+        {
+          "id": "tabs",
+          "kind": "tabs",
+          "label": "Phin 1 · Phin 2 · Phin 3 · Phin 4",
+          "enabled": true
+        },
+        {
+          "id": "R1",
+          "kind": "btn",
+          "label": "Phin 1",
+          "enabled": true
+        },
+        {
+          "id": "R2",
+          "kind": "btn",
+          "label": "Đánh kem",
+          "enabled": false
+        }
+      ],
+      "accessibility": {
+        "leftHanded": false,
+        "tapToHold": false,
+        "reducedMotion": false
+      },
+      "feedback": null,
+      "detail": {
+        "pha_phin": {
+          "activePhin": 0,
+          "phins": 1,
+          "pan": 0,
+          "seat": null,
+          "state": "prepped",
+          "ramp": null,
+          "progress": 0,
+          "stage": "bot",
+          "next": "Cho cà phê, nén"
+        }
+      }
+    },
+    "eventCount": 0
+  },
+  "banh_da_cua": {
+    "model": {
+      "jobId": "banh_da_cua",
+      "stationId": "noi_rieu",
+      "orderId": "o0",
+      "cueId": "c11",
+      "stageId": "duc",
+      "quality": 0.9650000000000002,
+      "remainingMs": 111271,
+      "gauges": [
+        {
+          "id": "rieu",
+          "kind": "G2",
+          "value": 0,
+          "min": 0,
+          "max": 4,
+          "target": 3,
+          "word": "Đục"
+        }
+      ],
+      "controls": [
+        {
+          "id": "work",
+          "kind": "work",
+          "label": "Hạ lửa",
+          "enabled": false
+        },
+        {
+          "id": "tabs",
+          "kind": "tabs",
+          "label": "Giã · Nồi riêu · Chan bát",
+          "enabled": true
+        },
+        {
+          "id": "R1",
+          "kind": "btn",
+          "label": "Hạ lửa",
+          "enabled": false
+        },
+        {
+          "id": "R2",
+          "kind": "btn",
+          "label": "Lửa to",
+          "enabled": false
+        },
+        {
+          "id": "R3",
+          "kind": "btn",
+          "label": "Lửa nhỏ",
+          "enabled": false
+        }
+      ],
+      "accessibility": {
+        "leftHanded": false,
+        "tapToHold": false,
+        "reducedMotion": false
+      },
+      "feedback": {
+        "kind": "perfect",
+        "id": "c10"
+      },
+      "detail": {
+        "noi_rieu": {
+          "state": "cooking",
+          "ramp": "BLANCH",
+          "progress": 0
+        }
+      }
+    },
+    "eventCount": 15
+  }
+}

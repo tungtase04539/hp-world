@@ -6,6 +6,9 @@ import { createKeyedLimiter } from '../game/ratelimit.js';
 import { isUuid } from '../chat/util.js';
 import { httpError } from '../http/router.js';
 import { NEEDS_POLICY } from '../../../js/shared/v2/needs/daily_costs.js';
+import { needsWeatherFlags } from '../../../js/shared/v2/needs.js';
+import { gameHourFloat } from '../../../js/shared/v2/clock.js';
+import { createI1JobWeather } from '../game/v2/integration/weather.js';
 
 // Match gateway quest3Authority's accepted-job snapshot lifetime. This is RAM
 // activity plumbing, not a needs balance value (G0 does not export it yet).
@@ -34,10 +37,19 @@ export function needsSessionSnapshot(app, id) {
 export function register(app, opts = {}) {
   if ((opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) !== true) return;
   const now = opts.now ?? (() => app.nowMs()), tables = opts.tables ?? loadNeedsTables();
+  let weather = opts.weather;
+  if (!weather) void createI1JobWeather().then(bound => { weather = bound; }).catch(() => {});
+  function sessionContext(id, at = now()) {
+    const ctx = needsSessionSnapshot(app, id);
+    if (!ctx) return ctx;
+    let snapshot;
+    try { snapshot = typeof weather?.snapshot === 'function' ? weather.snapshot(at) : weather?.sample?.(at); } catch {}
+    return { ...ctx, ...needsWeatherFlags(tables.needs, snapshot?.weather ?? snapshot, gameHourFloat(at)) };
+  }
   const limiter = createKeyedLimiter({ rate: 4, burst: 12, max: 20000 }); // Match /v1/life.
   const costs = createDailyCosts({ db: app.db, tables, now, playtime: { usedTodayS: id => app.get('playtime').usedTodayS(id) },
     ...(opts.ledgerKind ? { ledgerKind: opts.ledgerKind } : {}) });
-  const needs = createNeeds({ db: app.db, tables, now, context: id => needsSessionSnapshot(app, id),
+  const needs = createNeeds({ db: app.db, tables, now, context: id => sessionContext(id),
     dailyCosts: costs, pushStats: opts.pushStats });
   const drinks = subscribeNeedsDrinks({ bus: app.get('v2bus'), needs, db: app.db,
     onError: () => app.log?.warn?.('needs drink effect failed') });
@@ -47,8 +59,8 @@ export function register(app, opts = {}) {
     const sessions = app.get('sessions').byAccount;
     for (const id of sessions.keys()) tracked.add(id);
     for (const id of tracked) {
-      const snapshot = needsSessionSnapshot(app, id);
-      needs.observe(id, snapshot, now());
+      const at = now(), snapshot = sessionContext(id, at);
+      needs.observe(id, snapshot, at);
       if (!snapshot) tracked.delete(id);
     }
   });
