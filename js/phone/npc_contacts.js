@@ -153,7 +153,7 @@ export function mount(host,ctx={},params={}){
    if(zone)view.node(info,'p',zone,'nx45-zone');
    const eligible=triKyEligible(contact.points),nextAwardKey=contact.id+':'+eligible;
    if(eligible){
-    const badge=view.node(info,'span',text(triKyBadge),'nx45-availability');badge.dataset.triKy='';
+    const badge=view.node(info,'span',text(triKyBadge),'nx45-availability nx202-tri-ky');badge.dataset.triKy='';
    }
    if(awardKey!==nextAwardKey){awardKey=nextAwardKey;void awardTitles();}
    view.card('RelationMeter',{points:contact.points,levels:REL_LEVELS});
