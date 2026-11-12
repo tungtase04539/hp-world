@@ -1,3 +1,8 @@
+## 2026-11-12 CIFIX50 — oracle nhóm cảng sau NXZDEV
+
+- Test mới `nxzcap_port_room.test.js` của NXZCAPF còn ghim giả định trước NXZDEV: HELLO không cấp `session.deviceId`, nên nhóm hai khách có `groupRealPlayers=0`. Với composition hiện tại, join nạp khóa từ refresh token và cảng lưu khóa băm lần hai; hai khách thiết bị riêng phải có số người thật là 2 và thưởng nhóm 10% theo `docs/v2/CONTRACTS.md:31`.
+- Sửa oracle thành 2 ở biên nhận và đầu vào `shiftPay`, kiểm tra thêm hai khóa thiết bị khác nhau từ state đã lưu. Giữ kiểm gửi lại/kết nối lại, đúng một ledger/event và `daily_cap_crossed`; không bỏ hydration hay thưởng nhóm để làm khớp kỳ vọng cũ. Đúng lệnh CI: 0 đạt/1 hỏng/0 skip → 1 đạt/0 hỏng/0 skip. Bằng chứng ngoại lệ sửa test: `docs/CIFIX50_REPORT.md`, `/work/evidence/CIFIX50/`.
+
 ## 2026-11-12 CIFIX47 — burst limiter không được phụ thuộc tốc độ PGlite
 
 - `nx176_jobs_limits.test.js` mới ở NX176 dùng `Date.now()` thật cho bucket nhưng chụp toàn bộ DB giữa các POST và sau các GET có lazy write. Với `[8,40]`, chỉ 250 ms đã có thêm hai token; với `[2,12]` là 1 s. Vì vậy `burst+2` chậm có thể không nhận 429 đúng luật, hoặc GET đã nhận 429 nhưng bucket đầy lại trước snapshot audit. Base `48a91761`: 41 đạt/12 hỏng/0 skip; không phải thiếu limiter trong runtime.
@@ -2422,6 +2427,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-12 CIFIX50:** Test tích hợp NXZCAPF mới đưa vào noibo dùng oracle trước NXZDEV. Hai khách thật có thiết bị khác nhau phải nhận `groupRealPlayers=2` (+10%), không phải 0. Cập nhật hai kỳ vọng cùng kiểm tra khóa đã lưu; giữ nguyên runtime, cờ SOFT và kiểm idempotency qua reconnect. Nguyên lệnh CI 0/1/0 → 1/0/0; 42 kiểm tra thiết bị/receipt/rep/cups lân cận đạt, không skip. Xem `docs/CIFIX50_REPORT.md`.
 - **2026-11-12 CIFIX47 — NX176:** Sửa oracle thời gian của `nx176_jobs_limits.test.js`: DB/snapshot chậm nạp lại bucket thật, làm sai giả định burst+2 và snapshot GET. Điều khiển Date.now theo trace, giữ các kiểm tra HTTP/SQL/bus/U18 và thêm ranh giới refill 125/500 ms cho 37 ca; nguyên lệnh CI từ 41 đạt/12 hỏng thành 53 đạt/0 hỏng, 0 skip. Runtime và chính sách NX176 giữ nguyên; chứng minh ngoại lệ từng test tại `docs/CIFIX47_REPORT.md`, số thô `/work/evidence/cifix47/`.
 - **2026-11-12 CIFIX46:** Fixture NX143 thiếu dịch vụ chat mà NX170 chủ đích yêu cầu trước công việc NPC. Mount/restart nay dùng `createChat` thật và khởi tạo cache sanctions; không đổi runtime hay thân 9 test cũ. Đúng lệnh CI 2/7/0 → 10/0/0; ca mới giữ 503 khi thiếu chat và 403 cho ban tạm thời, không drain/ghi receipt/điểm trước khi gỡ ban. Xem `docs/CIFIX46_REPORT.md` và `/work/evidence/CIFIX46/`.
 - **2026-11-12 NX168FFU:** bổ sung census tĩnh các caller `quest3Authority.context` và adapter truyền `{q}` trong transaction; đối chứng âm bỏ q/options chỉ chạy trên chuỗi nguồn trong bộ nhớ. Tái chạy riêng các tệp I1a/I1e/NX102/NX112/NX140/NX91, ghi số đạt/hỏng/hủy và quy lỗi theo thông báo ở `docs/NX168F_REPORT.md`; NX83 nằm riêng trong `tests/pages/nx83_release_fixture_lifetime.test.mjs`, ngoài hai thư mục gợi ý. Chỉ đổi tài liệu/test, không đổi hành vi runtime.
