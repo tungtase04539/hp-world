@@ -1,0 +1,23 @@
+{
+  "schema": "nq.ceremony/1",
+  "utcOffsetMin": 420,
+  "decorWindow": {"from": "11-13", "to": "11-21"},
+  "ceremonyDay": "11-20",
+  "gatherLeadMin": 10,
+  "durationMin": 20,
+  "sessions": [
+    {"id": "s0730", "start": "07:30"},
+    {"id": "s1200", "start": "12:00"},
+    {"id": "s1730", "start": "17:30"},
+    {"id": "s1930", "start": "19:30"},
+    {"id": "s2100", "start": "21:00"}
+  ],
+  "phases": [
+    {"id": "gather", "fromMin": -10, "toMin": 0, "label": {"vi": "Tập trung", "en": "Assembly"}},
+    {"id": "flag", "fromMin": 0, "toMin": 4, "label": {"vi": "Chào cờ", "en": "Flag salute"}},
+    {"id": "speech", "fromMin": 4, "toMin": 8, "label": {"vi": "Lời tri ân", "en": "Words of thanks"}},
+    {"id": "show", "fromMin": 8, "toMin": 16, "label": {"vi": "Văn nghệ", "en": "Performance"}},
+    {"id": "flowers", "fromMin": 16, "toMin": 18, "label": {"vi": "Tặng hoa", "en": "Flowers for teachers"}},
+    {"id": "confetti", "fromMin": 18, "toMin": 20, "label": {"vi": "Bế mạc", "en": "Closing"}}
+  ]
+}

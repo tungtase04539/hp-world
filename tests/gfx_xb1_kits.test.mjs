@@ -9,6 +9,11 @@ import {sampleOnce,hash32} from '../js/gfx/kits/variant.js';
 import {checkFidelity} from './fixtures/gfx_xb1/source_reader.mjs';
 const root=new URL('../content/gfx/kits/',import.meta.url);
 const index=JSON.parse(fs.readFileSync(new URL('index.json',root)));
+// Direct yield keeps the producer/consumer transfer bounded to two complete
+// samples. Seeds, draw order and the 20,000 draws per group stay unchanged.
+function* fidelitySamples(kit,prefix,ctx={}){
+ for(let i=0;i<20000;i++)yield sampleOnce(kit,hash32(prefix+i),ctx);
+}
 test('XB1 index hashes, schema and unmapped bounds',()=>{
  for(const row of index.kits){
   const bytes=fs.readFileSync(new URL(row.family+'.json',root));assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256);
@@ -25,7 +30,7 @@ test('XB1 normalizer byte regeneration',()=>{
 });
 for(const row of index.kits)test(`XB1 distribution fidelity ${row.family}: 20000 independent samples`,()=>{
  const source=JSON.parse(fs.readFileSync(new URL(row.family+'.json',root))),kit=JSON.parse(fs.readFileSync(new URL('variant/'+row.family+'.json',root)));
- const samples=Array.from({length:20000},(_,i)=>sampleOnce(kit,hash32('fidelity:'+i)));
+ const samples=fidelitySamples(kit,'fidelity:');
  const variantContexts=kit.params.subkit?['petrol','temporary','site'].map(subkit=>({subkit})):[];
  const metrics=checkFidelity(source,kit,samples);assert.ok(metrics.checked>0);
  // Every conditional branch gets 20,000 draws when its initial small subgroup
@@ -38,7 +43,7 @@ for(const row of index.kits)test(`XB1 distribution fidelity ${row.family}: 20000
   if(failure.origin.includes(':')){const value=failure.origin.split(':').at(-1);if(kit.params.subtype)ctx.subtype=value;else if(kit.params.style)ctx.style=value;}
   if(!Object.keys(ctx).length)continue;
   const key=JSON.stringify(ctx);let measured=conditionalCache.get(key);
-  if(!measured){const extra=Array.from({length:20000},(_,i)=>sampleOnce(kit,hash32('conditional:'+i),ctx));measured=checkFidelity(source,kit,extra,{pinned:Object.keys(ctx)});conditionalCache.set(key,measured);}
+  if(!measured){const extra=fidelitySamples(kit,'conditional:',ctx);measured=checkFidelity(source,kit,extra,{pinned:Object.keys(ctx)});conditionalCache.set(key,measured);}
   const relevant=measured.metrics.filter(m=>m.name===failure.name&&m.origin===failure.origin);assert.ok(relevant.length,JSON.stringify({failure,ctx}));
   metrics.conditional.push({ctx,initial:failure,metrics:relevant});
   if(!measured.failures.some(m=>m.name===failure.name&&m.origin===failure.origin))metrics.failures=metrics.failures.filter(m=>m!==failure);
@@ -46,13 +51,13 @@ for(const row of index.kits)test(`XB1 distribution fidelity ${row.family}: 20000
  assert.deepEqual(metrics.failures,[]);
  metrics.contextChecks=[];
  for(const ctx of variantContexts){
-  const extra=Array.from({length:20000},(_,i)=>sampleOnce(kit,hash32('context:'+i),ctx)),m=checkFidelity(source,kit,extra,{pinned:Object.keys(ctx)});
+  const extra=fidelitySamples(kit,'context:',ctx),m=checkFidelity(source,kit,extra,{pinned:Object.keys(ctx)});
   // Source distributions in each context must be tested even if the default
   // selector is context-only (f12 defaults to kiosk).
   const branchChecks=[];
   for(const failure of m.failures.slice()){
    const match=failure.origin.match(/\.variants\.([^.:]+)/);if(!match)continue;
-   const branch={...ctx,variant:match[1]},draws=Array.from({length:20000},(_,i)=>sampleOnce(kit,hash32('branch:'+i),branch)),check=checkFidelity(source,kit,draws,{pinned:Object.keys(branch)});
+   const branch={...ctx,variant:match[1]},draws=fidelitySamples(kit,'branch:',branch),check=checkFidelity(source,kit,draws,{pinned:Object.keys(branch)});
    const relevant=check.metrics.filter(x=>x.name===failure.name&&x.origin===failure.origin);assert.ok(relevant.length);
    branchChecks.push({ctx:branch,initial:failure,metrics:relevant});
    if(!check.failures.some(x=>x.name===failure.name&&x.origin===failure.origin))m.failures=m.failures.filter(x=>x!==failure);
