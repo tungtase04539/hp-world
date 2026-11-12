@@ -339,7 +339,7 @@ test('startup failures retain console, page errors, failed requests, GLB statuse
   const listeners = new Map(), saved = new Map();
   const page = { on(event, fn) { listeners.set(event, fn); },
     async evaluate() { return { hpKeys: ['boot'], renderer: false, profile: null, tier: null, gpu: null }; } };
-  const diagnostic = attachStartupDiagnostics(page, { out: '/owned/probe', save: (file, value) => saved.set(file, value) });
+  const diagnostic = attachStartupDiagnostics(page, { out: '/owned/probe', save: (file, value) => saved.set(String(file).split(String.fromCharCode(92)).join('/'), value) });
   diagnostic.begin('http://127.0.0.1:1234/index.html?qaProfile=T1&qaTier=1');
   listeners.get('console')({ type: () => 'error', text: () => 'fabric_mat duplicate declaration',
     location: () => ({ url: 'http://127.0.0.1:1234/js/gfx/materials/fabric.js', lineNumber: 8 }) });
@@ -349,6 +349,7 @@ test('startup failures retain console, page errors, failed requests, GLB statuse
   listeners.get('response')({ url: () => 'http://127.0.0.1:1234/assets/model.glb.part0', status: () => 200 });
   listeners.get('response')({ url: () => 'http://127.0.0.1:1234/assets/missing.glb', status: () => 404 });
   await diagnostic.capture(new Error('renderer startup timed out'));
+  assert.ok([...saved.keys()].every(f => f.startsWith('/owned/probe/')), 'diagnostics land under <out>/');
   const row = saved.get('/owned/probe/T1-startup.json');
   assert.equal(row.profile, 'T1');
   assert.match(row.error, /renderer startup timed out/);
