@@ -14,6 +14,7 @@ import { v2On, registerOrigin, loadOriginTables, loadOriginStory } from './origi
 import { convertChapter, convertSide, convertTasks, contentVersion } from '../../../js/shared/v2/story/convert.js';
 import { LEGACY_SIDE_ARC } from '../../../js/shared/v2/story/side_arcs.js';
 import { fromInterim } from '../../../js/shared/v2/npc80/convert.js';
+import { createStreetShelter } from '../../../js/shared/v2/npc80/shelter.js';
 import { gameTime, gameHourFloat } from '../../../js/shared/v2/clock.js';
 import { resolveStoryNpcTarget } from '../../../js/shared/v2/story/npc_targets.js';
 
@@ -24,13 +25,13 @@ let npcSourcePromise;
 function loadNpcTargets() {
   return npcSourcePromise ??= (async () => {
     const json = async file => JSON.parse(await readFile(new URL('../../../' + file, import.meta.url), 'utf8'));
-    const [index, anchors, paths] = await Promise.all(['content/v2/npc_index.json', 'content/v2/npc80/anchors.json', 'content/v2/npc80/paths.json'].map(json));
+    const [index, anchors, paths, events, world_v2] = await Promise.all(['content/v2/npc_index.json', 'content/v2/npc80/anchors.json', 'content/v2/npc80/paths.json', 'content/v2/events.json', 'content/v2/world_v2.json'].map(json));
     const records = await Promise.all(index.rows.map(async row => {
       const record = fromInterim(await json(row.interimFile), row);
       if (record.error) throw new Error('story_npc_content_invalid');
       return record;
     }));
-    return { records, anchors, paths };
+    return { records, anchors, paths, shelter: createStreetShelter({ events, world_v2 }) };
   })().catch(() => null);
 }
 
@@ -129,7 +130,7 @@ export function createQuest3World({ content, points, now = Date.now, sessions, n
     const raining = npcTargets.raining?.(at);
     if (typeof raining !== 'boolean') return null;
     const p = resolveStoryNpcTarget(target, { records: npcTargets.records, anchors: npcTargets.anchors, paths: npcTargets.paths,
-      time: { ...gameTime(at), hourFloat: gameHourFloat(at) }, raining });
+      time: { ...gameTime(at), hourFloat: gameHourFloat(at) }, raining, shelter: npcTargets.shelter });
     if (!meeting) return p; // Carry time uses position alone, including a sleeping source.
     return p?.talkable && inPlayDisc(p.x, p.z) && landOk(p.x, p.z)
       ? Object.freeze({ id: p.id, x: p.x, z: p.z, reachable: true, public: false }) : null;

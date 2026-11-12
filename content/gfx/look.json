@@ -1,0 +1,1059 @@
+{
+  "schema": "hp.gfx.look/1",
+  "round": 1,
+  "sections": {
+    "lut": {
+      "owner": "X0d",
+      "mode": "source",
+      "source": "content/gfx/design_src/XD6/data/xd6_look.json",
+      "generator": "tools/gfx/build_luts.mjs",
+      "args": [
+        "--in",
+        "content/gfx/design_src/XD6/data/xd6_look.json",
+        "--out",
+        "js/gfx/lut_data.js"
+      ],
+      "outputs": [
+        "js/gfx/lut_data.js"
+      ],
+      "pointers": [
+        "/lut/recipe",
+        "/keys/*/grade",
+        "/weather/clear/grade",
+        "/weather/cloudy/grade",
+        "/weather/overcast/grade",
+        "/weather/drizzle/grade",
+        "/weather/showers/grade",
+        "/weather/thunderstorm/grade",
+        "/weather/fog/grade",
+        "/weather/cold/grade",
+        "/weather/humid/grade"
+      ],
+      "sourceSha256": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6"
+    },
+    "sky": {
+      "owner": "XB4a",
+      "mode": "source",
+      "source": "content/gfx/design_src/XD6/data/xd6_look.json",
+      "generator": "tools/gfx/xb4a_data.mjs",
+      "args": [
+        "--source",
+        "content/gfx/design_src/XD6/data/xd6_look.json",
+        "--out",
+        "js/gfx/sky/sky_data.js"
+      ],
+      "outputs": [
+        "js/gfx/sky/sky_data.js"
+      ],
+      "pointers": [
+        "/keys/*/grade/evBias",
+        "/keys/*/light",
+        "/keys/*/city",
+        "/weather/clear/cloud",
+        "/weather/clear/shadow",
+        "/weather/clear/light",
+        "/weather/clear/fog/densityMul",
+        "/weather/cloudy/cloud",
+        "/weather/cloudy/shadow",
+        "/weather/cloudy/light",
+        "/weather/cloudy/fog/densityMul",
+        "/weather/overcast/cloud",
+        "/weather/overcast/shadow",
+        "/weather/overcast/light",
+        "/weather/overcast/fog/densityMul",
+        "/weather/drizzle/cloud",
+        "/weather/drizzle/shadow",
+        "/weather/drizzle/light",
+        "/weather/drizzle/fog/densityMul",
+        "/weather/showers/cloud",
+        "/weather/showers/shadow",
+        "/weather/showers/light",
+        "/weather/showers/fog/densityMul",
+        "/weather/thunderstorm/cloud",
+        "/weather/thunderstorm/shadow",
+        "/weather/thunderstorm/light",
+        "/weather/thunderstorm/fog/densityMul",
+        "/weather/fog/cloud",
+        "/weather/fog/shadow",
+        "/weather/fog/light",
+        "/weather/fog/fog/densityMul",
+        "/weather/cold/cloud",
+        "/weather/cold/shadow",
+        "/weather/cold/light",
+        "/weather/cold/fog/densityMul",
+        "/weather/humid/cloud",
+        "/weather/humid/shadow",
+        "/weather/humid/light",
+        "/weather/humid/fog/densityMul"
+      ],
+      "sourceSha256": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6"
+    },
+    "light": {
+      "owner": "XB4c",
+      "mode": "source",
+      "source": "content/gfx/design_src/XD6/data/xd6_look.json",
+      "generator": "tools/gfx/xb4c_data.mjs",
+      "args": [
+        "--input",
+        "content/gfx/design_src/XD6/data/xd6_look.json",
+        "--out",
+        "js/gfx/light/light_data.js"
+      ],
+      "outputs": [
+        "js/gfx/light/light_data.js"
+      ],
+      "pointers": [
+        "/lamps/ambientAssumed",
+        "/lamps/catalogue/*/cct",
+        "/lamps/catalogue/*/headH",
+        "/lamps/catalogue/*/cone",
+        "/lamps/catalogue/*/radius",
+        "/lamps/catalogue/*/bat",
+        "/lamps/catalogue/*/intensity0",
+        "/lamps/catalogue/*/headEmissive",
+        "/lamps/catalogue/*/interiorEmissive",
+        "/lamps/catalogue/*/spill",
+        "/lamps/catalogue/*/rangeM",
+        "/lamps/catalogue/*/targetsLinear",
+        "/lamps/catalogue/*/derivedTargets",
+        "/lamps/catalogue/*/mix",
+        "/lamps/catalogue/*/emissive",
+        "/lamps/catalogue/*/share",
+        "/lamps/catalogue/*/alt/cct",
+        "/lamps/catalogue/*/alt/share",
+        "/city/windowsLit",
+        "/city/shopsOpen",
+        "/city/windowMix",
+        "/city/hpsWarmup"
+      ],
+      "sourceSha256": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6"
+    },
+    "weather": {
+      "owner": "XB4d",
+      "mode": "source",
+      "source": "content/gfx/design_src/XD6/data/xd6_look.json",
+      "generator": "tools/gfx/xb4d_data.mjs",
+      "args": [
+        "--input",
+        "content/gfx/design_src/XD6/data/xd6_look.json",
+        "--out",
+        "js/gfx/weather/weather_data.js"
+      ],
+      "outputs": [
+        "js/gfx/weather/weather_data.js"
+      ],
+      "pointers": [
+        "/weather/clear/fog",
+        "/weather/clear/rain",
+        "/weather/cloudy/fog",
+        "/weather/cloudy/rain",
+        "/weather/overcast/fog",
+        "/weather/overcast/rain",
+        "/weather/drizzle/fog",
+        "/weather/drizzle/rain",
+        "/weather/showers/fog",
+        "/weather/showers/rain",
+        "/weather/thunderstorm/fog",
+        "/weather/thunderstorm/rain",
+        "/weather/fog/fog",
+        "/weather/fog/rain",
+        "/weather/cold/fog",
+        "/weather/cold/rain",
+        "/weather/humid/fog",
+        "/weather/humid/rain",
+        "/wet/classes/*/albedoWetMul",
+        "/wet/classes/*/satWetMul",
+        "/wet/classes/*/roughWet",
+        "/wet/classes/*/dryTimeMul",
+        "/splash/sizeM",
+        "/riverFog/layer",
+        "/riverFog/inland",
+        "/riverFog/motion/driftMs",
+        "/lightning/flash/pulses",
+        "/lightning/flash/pulseMs",
+        "/lightning/flash/gapMs",
+        "/lightning/flash/totalMs",
+        "/lightning/flash/afterglowMs"
+      ],
+      "sourceSha256": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6"
+    },
+    "veg": {
+      "owner": "XB6",
+      "mode": "source",
+      "source": {
+        "seasons": "content/gfx/veg/seasons.json",
+        "species": "content/gfx/veg/species.json",
+        "light": "content/gfx/veg/leaf_light.json",
+        "understory": "content/gfx/veg/understory.json",
+        "atlas": "content/gfx/veg/atlas_layout.json"
+      },
+      "generator": "tools/gfx/xb6_data.mjs",
+      "args": [],
+      "outputs": [
+        "js/gfx/veg/veg_data.js",
+        "js/gfx/surfaces/surface_data.js"
+      ],
+      "pointers": [
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/phuong/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/bang/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/sau/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/xacu/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/banglang/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/da/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/me/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/cau/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/co/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/topi/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/catcut/litter"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/foliageMul"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/foliage"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/flush"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/turn"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/red"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/flower"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/fruit"
+        },
+        {
+          "sourceId": "seasons",
+          "prefix": "/species/lop/litter"
+        },
+        {
+          "sourceId": "species",
+          "prefix": "/species/*/leafRough"
+        },
+        {
+          "sourceId": "species",
+          "prefix": "/species/*/translucency"
+        },
+        {
+          "sourceId": "species",
+          "prefix": "/species/*/redTranslucency"
+        },
+        {
+          "sourceId": "light",
+          "prefix": "/translucency/tint"
+        },
+        {
+          "sourceId": "light",
+          "prefix": "/translucency/k_by_species"
+        }
+      ],
+      "sourceSha256": {
+        "seasons": "edfd3567dda7ffb63bc3657a363f1f9e6e432b26e6091a49a19392e3c4381f87",
+        "species": "3dc961106099fcce521d40f3ecc243555d639e870e07359ee48285ce1523e63b",
+        "light": "62eb3d2205b1d44ece06beda0a240c817b286f887c8333aebddcd42cd6257c66",
+        "understory": "3d4d9e243655b0890e975520be2eea7f20eb7cb47f6c5b056b7973035c45386c",
+        "atlas": "4facc1b63232feaa165e647219eb229f64961dd09112b838b80a8d09722fd494"
+      }
+    },
+    "surfaces": {
+      "owner": "XB6",
+      "mode": "source",
+      "source": {
+        "materials": "content/gfx/surfaces/xd1_ground_water.json",
+        "wet": "content/gfx/surfaces/xd6_wet.json",
+        "ground": "content/gfx/surfaces/xd5_ground.json"
+      },
+      "generator": "tools/gfx/xb6_data.mjs",
+      "args": [],
+      "outputs": [
+        "js/gfx/veg/veg_data.js",
+        "js/gfx/surfaces/surface_data.js"
+      ],
+      "pointers": [
+        {
+          "sourceId": "materials",
+          "prefix": "/materials/*/roughness"
+        },
+        {
+          "sourceId": "materials",
+          "prefix": "/materials/*/normalStrength"
+        },
+        {
+          "sourceId": "wet",
+          "prefix": "/wet/classes/*/albedoWetMul"
+        },
+        {
+          "sourceId": "wet",
+          "prefix": "/wet/classes/*/satWetMul"
+        },
+        {
+          "sourceId": "wet",
+          "prefix": "/wet/classes/*/roughWet"
+        },
+        {
+          "sourceId": "wet",
+          "prefix": "/wet/classes/*/dryTimeMul"
+        }
+      ],
+      "sourceSha256": {
+        "materials": "35cafa7999580d4b9fa1297c98bd1f40adb99f8d877208643287b8d72c688745",
+        "wet": "3fdc658a81fa32d13cec39853939bfd7cf242ff6b345b52ae0eaafeef6686564",
+        "ground": "496874bcd8cde58eca196c51e7b730856bf01bde5faba4f451a0813a03dd980e"
+      }
+    },
+    "street": {
+      "owner": "XB5",
+      "mode": "source",
+      "source": {
+        "kit": "content/gfx/street_kit.json",
+        "rules": "content/gfx/street_rules.json",
+        "signs": "content/gfx/sign_system.json"
+      },
+      "generator": "tools/gfx/street_rules.mjs",
+      "args": [
+        "--in",
+        "content/gfx"
+      ],
+      "outputs": [
+        "js/gfx/street/street_data.js"
+      ],
+      "pointers": [
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/concrete/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/concrete/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/concrete/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/concrete/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/concrete/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_paint/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_paint/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_paint/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_paint/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_paint/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_rust/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_rust/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_rust/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_rust/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/metal_rust/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/inox/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/inox/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/inox/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/inox/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/inox/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/plastic/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/plastic/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/plastic/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/plastic/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/plastic/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/fabric/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/fabric/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/fabric/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/fabric/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/fabric/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/tarp/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/tarp/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/tarp/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/tarp/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/tarp/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/umbrella/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/umbrella/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/umbrella/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/umbrella/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/umbrella/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/translucent/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/translucent/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/translucent/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/translucent/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/translucent/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/sign/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/sign/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/sign/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/sign/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/sign/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/wood/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/wood/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/wood/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/wood/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/wood/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/bamboo/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/bamboo/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/bamboo/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/bamboo/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/bamboo/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/rubber/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/rubber/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/rubber/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/rubber/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/rubber/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/glass/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/glass/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/glass/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/glass/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/glass/alphaTest"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/card/rough"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/card/metal"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/card/opacity"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/card/transl"
+        },
+        {
+          "sourceId": "kit",
+          "prefix": "/material_classes/card/alphaTest"
+        }
+      ],
+      "sourceSha256": {
+        "kit": "cd5197b6507ad2d82d4c01e5f180f60ac04a2f2b6a897aeb5e04509a1bc9e89d",
+        "rules": "60aa1afd8bee51e6d0d266ff7d96b85fc570a8a08bc8d2d81eede79c757411b7",
+        "signs": "464335ead546a49da31475d35c1cb3c6bc54e055da1f0ca1223303317b582b8b"
+      }
+    },
+    "actors": {
+      "owner": "XB7",
+      "mode": "source",
+      "source": {
+        "manifest": "tests/fixtures/gfx_xb10b/XB7/MANIFEST.json",
+        "readme": "tests/fixtures/gfx_xb10b/XB7/README.txt",
+        "lamps": "content/gfx/design_src/XD1/data/lamps.json",
+        "tokens": "content/gfx/design_src/XD1/data/materials_tokens.json",
+        "spec": "content/gfx/design_src/XD1/SPEC.md",
+        "xd6": "content/gfx/design_src/XD6/data/xd6_look.json",
+        "xd6spec": "content/gfx/design_src/XD6/SPEC.md"
+      },
+      "generator": "tools/gfx/build_actor_look.mjs",
+      "args": [
+        "--in",
+        "xb7-pristine",
+        "--source",
+        "xb7",
+        "--out",
+        "js/gfx/actors/look_data.js"
+      ],
+      "outputs": [
+        "js/gfx/actors/look_data.js"
+      ],
+      "pointers": [
+        {
+          "sourceId": "tokens",
+          "prefix": "/materials/*/roughness"
+        },
+        {
+          "sourceId": "xd6",
+          "prefix": "/wet/classes/*/albedoWetMul"
+        },
+        {
+          "sourceId": "xd6",
+          "prefix": "/wet/classes/*/satWetMul"
+        },
+        {
+          "sourceId": "xd6",
+          "prefix": "/wet/classes/*/roughWet"
+        },
+        {
+          "sourceId": "xd6",
+          "prefix": "/wet/classes/*/dryTimeMul"
+        }
+      ],
+      "sourceSha256": {
+        "manifest": "8681f47c82998da72b154cdfed2acf30a7e06e4eabd50420502f9f9b07cb4a13",
+        "readme": "6dd040081c7ef2dd886d92ee0ccc40af113aa66321f1d1fff53c2fedb7f0637e",
+        "lamps": "3c1fd2366e66a647105dd10d900aa855c40d6ba6f1ff7f940d50efcc034475d0",
+        "tokens": "825e24c0db660e4823eb4e814eb5a3c80125d9a29fbf5eb8cf718907d4757613",
+        "spec": "ca12263165567511354fd2e6b0b1221fba09d9f476638f5cff6011e4ab64f527",
+        "xd6": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6",
+        "xd6spec": "c7b6e9bf5a162602d4411c1310b86b83324aa3e9d0dc14ba81b82258a2d942fa"
+      }
+    },
+    "materials_render": {
+      "owner": "XB3/XB10",
+      "mode": "runtime",
+      "source": "content/gfx/materials.json",
+      "generator": null,
+      "args": [],
+      "outputs": [],
+      "pointers": [
+        "/render/cutAlphaTest",
+        "/render/detail/strength",
+        "/render/detail/frequency",
+        "/render/detail/fadeM",
+        "/render/flatMetal/metalness",
+        "/render/flatMetal/roughness",
+        "/render/glassEnv",
+        "/render/t1NearM",
+        "/render/verticalWet"
+      ],
+      "sourceSha256": "2ca5ba38c7fb27263f2addc3a5e8a5c19cc992db1a5223e8eac8f334e0564564"
+    }
+  },
+  "overrides": [],
+  "defects": []
+}

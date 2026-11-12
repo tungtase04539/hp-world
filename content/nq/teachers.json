@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "teachers": [
+    {
+      "id": "nq_t01",
+      "cell": "nq_lop_hoc",
+      "role": { "vi": "Cô chủ nhiệm", "en": "Homeroom teacher" },
+      "look": { "shirt": 9083817, "shorts": 3554633, "hair": 3483689, "skin": 14856364 },
+      "greet": [
+        { "vi": "Cô mời em ngồi lại một lát. Hôm nay, mình cùng dành lời cảm ơn cho những người đã giúp em trưởng thành nhé.", "en": "Please stay for a little while. Today, let us thank the people who have helped you grow." },
+        { "vi": "Thấy em ghé thăm, cô rất vui. Một lời hỏi thăm chân thành cũng làm căn phòng này ấm hơn.", "en": "It is lovely to see you here. A thoughtful greeting brings warmth to this room." }
+      ],
+      "thanks": [
+        { "vi": "Cô cảm ơn bó hoa của em. Mong em luôn giữ sự tử tế trong những việc nhỏ mỗi ngày.", "en": "Thank you for these flowers. May kindness stay with you in the small things you do each day." },
+        { "vi": "Bó hoa thật ấm áp. Điều cô quý nhất là em vẫn nhớ dành thời gian quan tâm đến mọi người.", "en": "These flowers are a warm gesture. Your care for others means a great deal to me." },
+        { "vi": "Cô xin nhận tấm lòng của em. Chúc em đủ tự tin để hỏi, để học và để giúp một người bạn.", "en": "I gratefully accept your thoughtfulness. May you feel confident enough to ask, to learn and to help a friend." }
+      ],
+      "alumni": [
+        { "vi": "Gặp lại em, cô thấy căn phòng như vui hơn. Em cứ thong thả kể về những điều mình đang học trong cuộc sống nhé.", "en": "Seeing you again brings joy to this room. Take your time and share what life has been teaching you." },
+        { "vi": "Cô rất vui khi em trở lại thăm thầy cô. Mong những điều giản dị từng học ở đây vẫn giúp em vững lòng.", "en": "It is a pleasure to welcome you back to your teachers. May the simple lessons from this place still give you courage." }
+      ],
+      "noFlower": { "vi": "Cô đã nhận được lời chào của em rồi. Khi có bó hoa phù hợp, em hãy ghé lại nhé.", "en": "Your greeting is already appreciated. Please visit again when you have a bouquet to give." }
+    },
+    {
+      "id": "nq_t02",
+      "cell": "nq_truyen_thong",
+      "role": { "vi": "Thầy dạy Sử", "en": "History teacher" },
+      "look": { "shirt": 11189145, "shorts": 4805723, "hair": 4734518, "skin": 13934744 },
+      "greet": [
+        { "vi": "Mời em cùng thầy nhìn lại những câu chuyện trong phòng truyền thống. Mỗi kỷ vật đều gợi một điều đáng trân trọng.", "en": "Come and explore the stories in this heritage room with me. Every keepsake offers something worth cherishing." },
+        { "vi": "Học chuyện đã qua cũng là học cách lắng nghe. Nếu có điều gì khiến em tò mò, mình cùng tìm hiểu nhé.", "en": "Learning about the past also teaches us to listen. If something sparks your curiosity, let us explore it together." }
+      ],
+      "thanks": [
+        { "vi": "Thầy cảm ơn em đã mang hoa đến. Một cử chỉ biết ơn cũng là điều đẹp để mình nhớ về sau.", "en": "Thank you for bringing these flowers. A grateful gesture can become a lovely memory." },
+        { "vi": "Thầy xin nhận bó hoa này. Mong em luôn kiên nhẫn tìm hiểu câu chuyện phía sau mỗi điều mình gặp.", "en": "I gratefully accept this bouquet. May you always take time to understand the story behind what you encounter." },
+        { "vi": "Cảm ơn tấm lòng của em. Thầy mong em biết quý những người lặng lẽ gìn giữ ký ức chung.", "en": "Thank you for your thoughtfulness. May you value the people who quietly care for our shared memories." }
+      ],
+      "alumni": [
+        { "vi": "Gặp lại em trong phòng truyền thống, thầy rất vui. Những ký ức của em cũng là một phần câu chuyện nơi này.", "en": "It is a pleasure to see you in the heritage room again. Your memories are part of this place as well." },
+        { "vi": "Em trở lại thăm thầy cô là một dịp thật quý. Mời em cùng dừng chân, ngắm lại những kỷ vật quen thuộc.", "en": "Your return to visit your teachers is a welcome occasion. Please pause here and enjoy the familiar keepsakes." }
+      ],
+      "noFlower": { "vi": "Thầy cảm ơn em đã ghé thăm. Mình cứ trò chuyện trước, khi có bó hoa phù hợp em hãy tặng sau nhé.", "en": "Thank you for visiting. We can talk for now, and you can return with a bouquet when one is available." }
+    },
+    {
+      "id": "nq_t03",
+      "cell": "nq_hoi_truong",
+      "role": { "vi": "Cô dạy Văn", "en": "Literature teacher" },
+      "look": { "shirt": 11243171, "shorts": 4342337, "hair": 2826258, "skin": 15382453 },
+      "greet": [
+        { "vi": "Mời em nghỉ chân ở hội trường. Đôi khi, lời cảm ơn giản dị nhất lại là lời mình nhớ lâu nhất.", "en": "Please take a moment to rest in the hall. Sometimes the simplest words of thanks stay with us the longest." },
+        { "vi": "Cô rất vui được nghe em chia sẻ. Em không cần chọn lời cầu kỳ, chỉ cần nói bằng sự chân thành.", "en": "I would be glad to hear your thoughts. There is no need for elaborate words when you speak with care." }
+      ],
+      "thanks": [
+        { "vi": "Cô cảm ơn em vì bó hoa dịu dàng này. Mong em luôn tìm được lời tử tế để trao cho người bên cạnh.", "en": "Thank you for this gentle bouquet. May you always find kind words for the people around you." },
+        { "vi": "Cô xin nhận hoa và sự quan tâm của em. Một hành động nhỏ cũng có thể kể được câu chuyện rất ấm lòng.", "en": "I gratefully accept these flowers and your care. Even a small action can tell a heartwarming story." },
+        { "vi": "Bó hoa khiến cô rất vui. Chúc em giữ được sự nhạy cảm để hiểu và trân trọng cảm xúc của người khác.", "en": "These flowers bring me joy. May you keep the sensitivity to understand and respect how others feel." }
+      ],
+      "alumni": [
+        { "vi": "Gặp lại em, cô muốn nghe những câu chuyện mới của em. Mời em ngồi, mình cứ trò chuyện thật thong thả.", "en": "Seeing you again makes me eager to hear your new stories. Please sit down and take your time." },
+        { "vi": "Cô rất vui vì em vẫn nhớ ghé thăm thầy cô. Những lời hỏi thăm hôm nay sẽ thành một kỷ niệm ấm áp nữa.", "en": "It is lovely that you remembered to visit your teachers. Our conversation today will become another warm memory." }
+      ],
+      "noFlower": { "vi": "Cô vẫn rất vui được trò chuyện cùng em. Khi có bó hoa phù hợp, em hãy quay lại trao lời cảm ơn nhé.", "en": "I am still happy to talk with you. Please come back with your thanks when you have a bouquet to give." }
+    },
+    {
+      "id": "nq_t04",
+      "cell": "nq_lop_hoc",
+      "spot": "gate",
+      "role": { "vi": "Bác bảo vệ", "en": "School guard" },
+      "look": { "shirt": 7505569, "shorts": 3818836, "hair": 6118227, "skin": 13342347 },
+      "greet": [
+        { "vi": "Chào cháu, mời cháu ghé quầy hoa bên cổng. Mỗi ngày có một bó hoa để cháu gửi lời tri ân.", "en": "Welcome to the flower stall by the gate. There is one bouquet each day for you to offer in thanks." },
+        { "vi": "Bác rất vui khi thấy cháu ghé thăm. Cháu nhận hoa rồi thong thả vào chào thầy cô nhé.", "en": "It is good to see you visiting. Collect your flowers, then take your time greeting the teachers." }
+      ],
+      "thanks": [
+        { "vi": "Bác cảm ơn cháu đã nghĩ đến bác. Bó hoa làm buổi đón khách hôm nay vui hơn nhiều.", "en": "Thank you for thinking of me. These flowers make welcoming visitors today even more cheerful." },
+        { "vi": "Bác xin nhận bó hoa của cháu. Mong cháu đi đâu cũng nhớ quan tâm đến những người làm việc thầm lặng.", "en": "I gratefully accept your bouquet. Wherever you go, may you remember those who work quietly for others." },
+        { "vi": "Cảm ơn cháu đã ghé lại tặng hoa. Bác chúc cháu có một buổi gặp gỡ thật đầm ấm trong trường.", "en": "Thank you for stopping by with flowers. May your visit to the school be filled with warm conversations." }
+      ],
+      "alumni": [
+        { "vi": "Gặp lại cháu về thăm thầy cô, bác rất vui. Mời cháu vào, quầy hoa vẫn ở ngay bên cổng.", "en": "It is good to see you returning to visit your teachers. Please come in; the flower stall is right by the gate." },
+        { "vi": "Chào mừng cháu trở lại. Cháu cứ thong thả gặp thầy cô, rồi ghé đây kể bác nghe đôi điều nhé.", "en": "Welcome back. Take your time visiting your teachers, then stop here and share a little of your news." }
+      ],
+      "noFlower": { "vi": "Bác cảm ơn tấm lòng của cháu. Cháu xem lại bó hoa ở quầy, rồi ghé bác sau cũng được nhé.", "en": "Thank you for your thoughtfulness. You can check your bouquet at the stall and visit me again later." }
+    }
+  ],
+  "ui": {
+    "give": { "vi": "Tặng hoa", "en": "Give flowers" },
+    "next": { "vi": "Trò chuyện tiếp", "en": "Keep talking" },
+    "close": { "vi": "Đóng", "en": "Close" },
+    "claim": { "vi": "Nhận một bó hoa hôm nay", "en": "Collect today's bouquet" },
+    "claimed": { "vi": "Đã nhận hoa hôm nay", "en": "Today's bouquet collected" },
+    "dialogLabel": { "vi": "Gặp gỡ và tri ân", "en": "Conversation and thanks" }
+  }
+}
