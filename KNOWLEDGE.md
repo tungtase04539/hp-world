@@ -14032,3 +14032,11 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Compilation can yield while the camera changes. Activation rechecks the camera's resident set after warming, waits for that set's ink, and checks actual backing again before first readiness; the regression holds compilation and a later upload independently.
 - Street eviction padding is measured in metres (evictMarginM); material-kit LOD hysteresis is a fraction. Keep those units distinct when observing residency or applying the material kit's 4x4 proof.
 - Preserve the whole-plan first coil/tangle lead choice per pole as metadata before building resident wire cells; a pole shared by cells must retain identical vertex arrays even when its first cell is outside the camera range.
+
+
+## GBRhF (2026-11-13)
+
+- Fixture kiểm tài nguyên cư trú phải cấp camera phủ các ô được kiểm. Với lỗi sau cấp backing, pool dùng chung giả tăng ở bước warm sau khi các owner/ink đã tồn tại; nếu tăng trước admission, runtime đúng khi từ chối nhu cầu trước cấp phát và snapshot không thể có backing toàn cảnh. Giữ mọi assertion về hai bất đẳng thức, owner byte, snapshot tách rời và thông báo lỗi gốc.
+- Hai ca bounded geometry/wire provenance nằm trong `gfx_xb5b6_contract.test.mjs` dù packet gọi tên XB5b8/XB5b9. Cấp camera riêng cho hai ca này, giữ fixture không-camera ở các ca khác. Ghim riêng index.js sau composition GBRh; sáu nguồn bảo vệ khác và từng mảng wire vẫn đối chiếu nguyên base. SHA chuẩn hóa render.js giữ hai phép thay import cũ.
+- Ca DOM G17b 1280 px night là flaky: chạy lại 5 lần trên base ghim có 1 lần hỏng, nhánh có 3 lần hỏng, cùng lỗi so snapshot flag-off sau khi CSS cups đã nạp. Không đổi UI hoặc assertion để che race này. Selector rộng được chia shard hữu hạn 900 s; không chạy toàn suite.
+- T1 lettering admission ở đúng 150 m, giữ qua 165 m; prefetch margin 0 m, eviction margin 15 m. Probe giữ upload xác nhận placeholder và ink dùng cùng material, pending cells/pages về 0 sau upload. Không suy độ trễ Node thành hiệu năng GPU; Metal/T3 thuộc GBRhM. T2M vẫn cần công bố albedo full/lite cho 4.320 decal descriptor, không bỏ chính sách thiếu art hoặc ghim asset khác. Xem `docs/GBRhF_REPORT.md` và bằng chứng trong jobs-out/GBRhF.
