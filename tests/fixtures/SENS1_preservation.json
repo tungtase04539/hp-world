@@ -37,7 +37,7 @@
     "js/shared/v2/jobs/port/index.js": "66230bcc701d16984407775857cee7eeb613f0c4c35fb533e51767ca79fdc429",
     "js/shared/v2/jobs/port/pilot.js": "2f5c18ad48eb96877d36a161678aea54d27a4b04b288730034bfc05d3edef065",
     "js/shared/v2/jobs/port/pilot_physics.js": "bff2f9c7a0b64254d06ca5c2a7eb6ba6cb133920a8d0b3b06a7705e61b4b6f57",
-    "js/shared/v2/jobs/port/ship_settle.js": "241e9d0420ea46377a47950efd3215a9ea1daebd697c34b63d65246d58a359bb",
+    "js/shared/v2/jobs/port/ship_settle.js": "d662916bf04f53750e722603a2486a987cea3b6791fa87b664e8b6a6cf0c6a69",
     "js/shared/v2/jobs/port/ship_shift.js": "dd7044954da7198b61932ec637e72450ac2282dfb9e9c9ac4c8d29c3b9973a64",
     "js/shared/v2/jobs/port/stevedore.js": "424734f356724ae31216220abf980b3a59a75ebe991c402bb93accdb7022bff9",
     "js/shared/v2/jobs/port/truck_physics.js": "d81a0a33158c9a7552a24558602a1f77abf427802a65dbf5bc442bb5121e853b",
