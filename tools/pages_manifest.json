@@ -2,6 +2,102 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "assets/npcm/portraits/guide_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/guide_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/thao_hoa_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/thao_hoa_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/coba_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/coba_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_minh_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_minh_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_nu_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_nu_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_hong_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_hong_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/dieu_bt_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/dieu_bt_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/loc_ho_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/loc_ho_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/captain_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/captain_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_lam_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/tour_lam_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/hue_nhanghi_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/hue_nhanghi_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/sau_bien3_128.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
+      "glob": "assets/npcm/portraits/sau_bien3_256.webp",
+      "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
+    },
+    {
       "glob": "assets/uikit/activities/pins/*.svg",
       "why": "Fishing map pins (day/night, 24/48), built in js/life2.js; self-made source: assets/uikit/activities/PROVENANCE.md"
     },

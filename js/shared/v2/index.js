@@ -25,7 +25,7 @@ const rank=choice('hoc_viec','tho','tho_ca','chu');
 const group=choice('port','food','transport','service');
 const rankValues=object({hoc_viec:int(),tho:int(),tho_ca:int(),chu:int()});
 const pair=array(num(),2,2);
-const envelope=properties=>object({version:choice(1),owner:choice('G0'),schema:record(text),rowOwners:record(text),...properties});
+const envelope=(properties,optional=[])=>object({version:choice(1),owner:choice('G0'),schema:record(text),rowOwners:record(text),...properties},optional);
 export const RULE_TABLE_SCHEMAS=freezeData({
   economy:envelope({startMoney:int(),walletCap:int(),rates:rankValues,livingPerHour:rankValues,
     quality:object({min:num(0,1.25),max:num(.8,1.25)}),modifierCap:num(0,.35),peakBonus:num(0,.35),nightBonus:num(0,.35),
@@ -54,7 +54,9 @@ export const RULE_TABLE_SCHEMAS=freezeData({
   fleet:envelope({licencePrice:int(),licenceRank:rank,licenceGroup:group,slots:array(int(1),2,2),driverWage:int(),taxiApprenticeRental:int(),
     rows:array(object({id:choice('motorbike','car','ba_gac','small_truck'),name:localized,price:int(),passivePerDay:int(),legacyVehicleId:text},['legacyVehicleId']),4,4)}),
   needs:envelope({min:choice(0),max:choice(100),lowThreshold:num(0,100),moveMul:num(0,1),heavyTaskMul:num(0,1),hungerGameDays:num(Number.MIN_VALUE),idleHungerMul:num(0,1),
-    energyPerMinute:object({heavy:num(-100,0),running:num(-100,0),bench:num(0,100)}),teaEnergy:num(0,100),sleepFullSeconds:num(Number.MIN_VALUE),buff:object({qualityMul:num(1,1.25),gameHours:num(Number.MIN_VALUE)})})
+    energyPerMinute:object({heavy:num(-100,0),running:num(-100,0),bench:num(0,100)}),teaEnergy:num(0,100),sleepFullSeconds:num(Number.MIN_VALUE),buff:object({qualityMul:num(1,1.25),gameHours:num(Number.MIN_VALUE)}),
+    weather:object({rainBenchEnergyMul:num(0,1),sunnyTeaEnergyMul:num(1,3),sunnyKinds:array(choice('clear','cloudy','overcast','drizzle','showers','thunderstorm','fog','cold','humid')),
+      sunnyHours:array(int(0,24),2,2),status:text})},['weather'])
 });
 const matches=(s,v)=>{
   if(s.anyOf)return s.anyOf.some(x=>matches(x,v));
@@ -72,6 +74,7 @@ export const validateRuleTable=ruleFunction((name,table)=>{
   for(const rows of [table.rows,table.services,table.origins,table.places,table.types])if(rows&&new Set(rows.map(r=>r.id)).size!==rows.length)return ruleError('duplicate_id');
   if(name==='economy'&&(table.quality.min>table.quality.max||table.startMoney>table.walletCap||table.services.some(r=>r.buyerMin>r.buyerMax||r.id==='fleet_rental'&&(!Number.isFinite(r.rentalHours)||!Number.isSafeInteger(r.tillPayment)))))return ruleError('invalid_range');
   if(name==='ranks'&&table.rows.some(r=>r.minLevel>r.maxLevel))return ruleError('invalid_range');
+  if(name==='needs'&&table.weather&&table.weather.sunnyHours[0]>=table.weather.sunnyHours[1])return ruleError('invalid_range');
   if(name==='shops'&&(table.priceBand[0]>table.priceBand[1]||table.inactivity.closeDays>=table.inactivity.reclaimDays||Math.abs(table.simulation.profileMix.reduce((a,b)=>a+b,0)-1)>1e-9))return ruleError('invalid_range');
   return true;
 });
