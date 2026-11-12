@@ -141,8 +141,8 @@
       "tools/tour.mjs": "b3e65fd3538f75c84f8c91705b3e82c005e1a664b4c15415a54e3129dfb4a3af",
       "tools/qa/i1_cdp_loader.mjs": "0ea9960f8202d1b46489bd2488896aac606afdaf0c266bf2e24214f897d3397a"
     },
-    "count": 2836,
-    "sha256": "5d1f3528a01db2d002afb631084657a720d46242a64dc5c9317ea41240ca2451",
+    "count": 2837,
+    "sha256": "8cdd5f6b38d31f410dab60b7fdc1f9c5ef43ec10da37d541265003d2db597f8e",
     "rows": [
       {"class":"asset-pin","path":null,"messageSha256":"f86997cfab1caae62c4d7b1beb7d39d6970046d0bb273cdc10bed3bf227c7698"},
       {"class":"brand","path":"js/gfx/lod/horizon_data.js","messageSha256":"f543ef06122a024eb112374b7e610583f1a6ac5d18fa082a77fba2c960f70a84"},
@@ -2947,6 +2947,7 @@
       {"class":"reference","path":"js/v2/integration/ports.js","messageSha256":"a162d72f4fbf2a29db91ef8b8903f7e7d729665f15e132596a369eada989682b"},
       {"class":"reference","path":"js/v2/integration/ports.js","messageSha256":"dc0e0378baf7c1678606cdc2d7208986eda8e106722379a436d221761ba0a2a2"},
       {"class":"reference","path":"js/v2/integration/ports.js","messageSha256":"ebe48dff2afcc3a6a1c2cc3753cd701d2a8dbd29638abff219bd45f45e432244"},
+      {"class":"reference","path":"js/v2/needs_hud.js","messageSha256":"e36d157b802456ef33b02bb6338b00b5714efbe449f02bd098d28781aab8cd6a"},
       {"class":"reference","path":"js/v2/so_http.js","messageSha256":"2d4492c7d7d005c4b88e6ea897134b98b082385ce6ecbaa8bf542beab4eb2ca4"},
       {"class":"reference","path":"js/v2/so_view.js","messageSha256":"54cc570f2416ef9de6481e897f920084c3b0b4d0c26e332609f509cd43b7d323"},
       {"class":"reference","path":"js/v2/solo/index.js","messageSha256":"1773716f2ab229e4912ddbd7086ad0c314139a70e978745751ebc455259fb7ad"},
