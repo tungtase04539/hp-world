@@ -166,10 +166,15 @@ for(const parent of ['dot3q','host'])test(`NX33 host ready-timeout during deferr
   }finally{await gate.release();}
 }));
 
-test('NX33 readiness timeout during content load cancels only its wait and retry works',{timeout:5000},async()=>deferredContent(async(f,gate)=>{
+test('NX33 readiness timeout during content load cancels only its wait and retry works',{timeout:5000},async(t)=>deferredContent(async(f,gate)=>{
+  // Advance only the owned readiness clock. Retry may do arbitrarily delayed
+  // real I/O without consuming another 25 ms of this injected clock.
+  t.mock.timers.enable({apis:['setTimeout']});
   const before=listenerCount(f),h=f.host({readyTimeoutMs:25});await promptly(gate.entered);
+  t.mock.timers.tick(25);
   assert.equal((await promptly(h.ready)).code,'photo_ready_timeout');gate.release();await noLateWork(f,before);
   assert.equal(f.game.quest3Content.collections,undefined);assert.deepEqual(await h.prepare(),{ok:true});
+  t.mock.timers.tick(25);assert.deepEqual(await h.ready,{ok:true});
 }));
 
 test('NX33 all callers timing out relinquish the deferred load and can retry',{timeout:5000},async()=>deferredContent(async(f,gate)=>{
