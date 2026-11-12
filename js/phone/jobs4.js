@@ -1,7 +1,7 @@
 import {mountI1Phone,unwrapPhoneResult} from '../v2/phone/lifecycle.js';
 import {v2EffectText} from '../shared/talent/v2.js';
 import { createJobs4Client, createSoloTransport, createHttpTransport } from '../jobs4/index.js';
-import { boardModel } from '../jobs4/board.js';
+import { boardModel, TEXT as BOARD_TEXT } from '../jobs4/board.js';
 import { hudModel } from '../jobs4/hud.js';
 import { freezeData } from '../shared/v2/econ.js';
 
@@ -14,10 +14,19 @@ export const TEXT = freezeData({title: {vi: 'Việc làm', en: 'Jobs'}, refresh:
   start: {vi: 'Bắt đầu nhóm', en: 'Start group'}, leave: {vi: 'Rời nhóm', en: 'Leave group'},
   groupId: {vi: 'Mã ca nhóm', en: 'Group shift ID'}, role: {vi: 'Vai', en: 'Role'},
   earned: {vi: 'Thu nhập hôm nay / mốc giảm tiền', en: 'Today’s earnings / soft cap'},
+  filter: {vi: 'Lọc việc làm', en: 'Filter jobs'},
+  all: {vi: 'Tất cả', en: 'All'}, port: {vi: 'Cảng', en: 'Port'},
+  food: {vi: 'Ẩm thực', en: 'Food'}, transport: {vi: 'Vận tải', en: 'Transport'},
+  service: {vi: 'Dịch vụ', en: 'Service'}, group: {vi: 'Việc nhóm', en: 'Group'},
+  emptyFilter: {vi: 'Chưa có việc phù hợp với bộ lọc này', en: 'No offers match this filter'},
+  emptyFilterBody: {vi: 'Chọn Tất cả để xem các việc hiện có.', en: 'Choose All to see the current offers.'},
+  showAll: {vi: 'Xem tất cả', en: 'Show all'},
+  locked: {vi: 'Nghề này chưa khả dụng', en: 'This job is unavailable'},
 });
 
 export function mount(host, ctx = {}, params = {}) {
   const lang=ctx.lang==='en'?'en':'vi';
+  let selectedFilter='all';
   return mountI1Phone(host,ctx,params,{app:'jobs4',title:TEXT.title[lang],error:TEXT.failed[lang],async initialize(view){
     const {game,content,node,card,button,own,current}=view;
     const dependencies=game.jobs4??params.client;
@@ -30,7 +39,10 @@ export function mount(host, ctx = {}, params = {}) {
     if(!transport||!tables.jobs)throw Error('jobs4_controller_unavailable');
     let runner=null,timer=null,sequence=0,offer=null,reply=null,refreshing=false;
     const next=()=>sequence++&65535;
-    const actions=node(content,'div',undefined,'i1-phone-actions'),daily=node(content,'div'),board=node(content,'div',undefined,'i1-phone-stack');
+    const actions=node(content,'div',undefined,'i1-phone-actions'),daily=node(content,'div');
+    const filters=node(content,'div',undefined,'i1-phone-actions v2k-chips'),board=node(content,'div',undefined,'i1-phone-stack');
+    filters.setAttribute('role','group');filters.setAttribute('aria-label',TEXT.filter[lang]);
+    const families=new Map(tables.jobs.rows.map(row=>[row.id,row.group]));
     const hud=node(content,'div'),minigame=node(content,'div'),resultHost=node(content,'div');
     minigame.className='i1-phone-minigame';
     function stopTimer(){if(timer!==null)clearInterval(timer);timer=null;}
@@ -67,9 +79,9 @@ export function mount(host, ctx = {}, params = {}) {
         button(hud,TEXT.finish[lang],async()=>{const value=await runner.finish(next());if(current())result(value);},{key:'finish'});
       });
     };
-    async function accept(taskId){
+    async function accept(selected){
       if(runner&&!runner.snapshot().result)return;
-      const selected=offerRows.find(row=>row.taskId===taskId);if(!selected)return;
+      if(!offerRows.includes(selected)||selected.available!==true)return;
       runner?.dispose();const attempt=client.runner(selected.jobId);runner=attempt;offer=selected;reply=null;
       try{
         await attempt.start(selected,{root:minigame,ctx,reqId:next()});
@@ -85,38 +97,62 @@ export function mount(host, ctx = {}, params = {}) {
       if(!current()||runner!==attempt){attempt.dispose();return;}
       stopTimer();draw();timer=setInterval(draw,1000);
     }
-    let offerRows=[];
+    let offerRows=[],ranks={};
+    function selectFilter(id){
+      selectedFilter=id;
+      for(const b of filters.querySelectorAll('[data-job-filter]'))b.setAttribute('aria-pressed',String(b.dataset.jobFilter===id));
+      paintBoard();
+    }
+    function paintBoard(){
+      view.paint(board,()=>{
+        if(!offerRows.length){card('EmptyState',{title:lang==='en'?'No work nearby':'Chưa có việc quanh đây',action:false},board);return;}
+        // Keep the producer row beside its model through filtering and sorting:
+        // presentation must never change which task or snapshot gets accepted.
+        const rows=boardModel(offerRows,ranks).map((row,index)=>({row,original:offerRows[index],index}))
+          .filter(({row,original})=>selectedFilter==='all'||(selectedFilter==='group'
+            ?typeof original.groupId==='string'&&original.groupId.trim()!==''
+            :families.get(row.jobId)===selectedFilter));
+        const distance=({original})=>Number.isFinite(original.distance)?original.distance:Infinity;
+        rows.sort((a,b)=>distance(a)-distance(b)||a.index-b.index);
+        if(!rows.length){
+          const empty=card('EmptyState',{title:TEXT.emptyFilter[lang],body:TEXT.emptyFilterBody[lang],action:false},board);
+          button(empty,TEXT.showAll[lang],()=>selectFilter('all'),{key:'filter:all'});return;
+        }
+        for(const {row,original}of rows){
+          const item=card('OfferCard',{title:row.name[lang]??row.name.vi,rank:row.rank,jobGroup:families.get(row.jobId),
+            state:!row.available?'locked':'default',minutes:Number.isFinite(original.minDurationS)?original.minDurationS/60:undefined,
+            payMin:original.payMin,payMax:original.payMax,xp:original.jobXp??original.xp,
+            place:typeof original.place==='object'?original.place?.[lang]:original.place,distance:original.distance,expires:original.expires,
+            mods:original.mods},board);
+          item.dataset.taskId=row.taskId??'';item.dataset.jobId=row.jobId;
+          if(!row.available){
+            // Locked producers often have no offer/clock/pay snapshot. Keep
+            // the name and G14's single tier chip, without invented facts.
+            for(const el of item.querySelectorAll('.v2k-expiry,.v2k-place,.v2k-facts,.v2k-chips,.v2k-state,.v2k-actions,[data-action="accept"]'))el.remove();
+            node(item,'p',BOARD_TEXT[row.reason]?.[lang]??TEXT.locked[lang],'v2k-state');
+            continue;
+          }
+          const badge=card('RankBadge',{rank:row.rank,state:'small'},item);badge.dataset.level=String(row.level);
+          node(item,'p',`${row.level} · ${row.xp} XP`);
+          const b=item.querySelector('[data-action="accept"]');if(b){b.dataset.i1Key=row.taskId;b.onclick=()=>view.run(()=>accept(original));}
+        }
+      });
+    }
     async function refresh(){
       if(!current()||refreshing)return;refreshing=true;
       try{
-        const response=unwrapPhoneResult(await transport.offers());if(!current())return;offerRows=response.jobs??[];
+        const response=unwrapPhoneResult(await transport.offers());if(!current())return;offerRows=response.jobs??[];ranks=response.ranks;
         view.paint(daily,()=>card('DailyCapStrip',{earned:response.earnedToday,cap:response.dailyCap,u18:response.u18,
           minutesLeft:response.minutesLeft,boostActive:response.boostActive,boostMinutesLeft:response.boostMinutesLeft},daily));
-        view.paint(board,()=>{
-          if(!offerRows.length){card('EmptyState',{title:lang==='en'?'No work nearby':'Chưa có việc quanh đây',action:false},board);return;}
-          for(const row of boardModel(offerRows,response.ranks)){
-            const original=offerRows.find(o=>o.taskId===row.taskId&&o.jobId===row.jobId)??row;
-            const item=card('OfferCard',{title:row.name[lang]??row.name.vi,rank:row.rank,jobGroup:tables.jobs.rows.find(j=>j.id===row.jobId)?.group,
-              state:!row.available?'locked':'default',minutes:Number.isFinite(original.minDurationS)?original.minDurationS/60:undefined,
-              payMin:original.payMin,payMax:original.payMax,xp:original.jobXp??original.xp,
-              place:typeof original.place==='object'?original.place?.[lang]:original.place,distance:original.distance,expires:original.expires,
-              mods:original.mods,disabled:view.busy},board);
-            item.dataset.taskId=row.taskId??'';item.dataset.jobId=row.jobId;
-            if(!row.available){
-              // Locked producers often have no offer/clock/pay snapshot. Keep
-              // the name and G14's single tier chip, without invented facts.
-              for(const el of item.querySelectorAll('.v2k-expiry,.v2k-place,.v2k-facts,.v2k-chips,.v2k-state,.v2k-actions,[data-action="accept"]'))el.remove();
-              node(item,'p',lang==='en'?'This job is unavailable':'Nghề này chưa khả dụng','v2k-state');
-              continue;
-            }
-            const badge=card('RankBadge',{rank:row.rank,state:'small'},item);badge.dataset.level=String(row.level);
-            node(item,'p',`${row.level} · ${row.xp} XP`);
-            const b=item.querySelector('[data-action="accept"]');if(b){b.dataset.i1Key=row.taskId;b.onclick=()=>view.run(()=>accept(row.taskId));}
-          }
-        });
+        paintBoard();
       }catch(e){view.error(e,refresh);}finally{refreshing=false;}
     }
     button(actions,TEXT.refresh[lang],refresh,{key:'refresh'});
+    for(const id of ['all','port','food','transport','service','group']){
+      const b=button(filters,TEXT[id][lang],()=>selectFilter(id),{key:'filter:'+id});
+      b.className='u3-chip u3-chip-quiet v2k-button';b.dataset.jobFilter=id;
+      b.setAttribute('aria-pressed',String(selectedFilter===id));
+    }
     if(!ctx.solo&&transport.group){
       const controls=node(content,'div',undefined,'i1-phone-panel'),job=node(controls,'select'),role=node(controls,'select');
       job.setAttribute('aria-label',TEXT.title[lang]);role.setAttribute('aria-label',TEXT.role[lang]);
