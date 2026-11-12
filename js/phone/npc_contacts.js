@@ -42,7 +42,7 @@ function meetingSession(game,ports,lang,signal){
 }
 const meetingHours=plan=>{
  const hour=value=>{const minutes=Math.round(value*60);return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');};
- return hour(plan.fromHour)+'–'+hour(plan.toHour);
+ return hour(plan.fromHour)+'⁠–⁠'+hour(plan.toHour);
 };
 
 const styles=new WeakMap();
@@ -106,17 +106,20 @@ export function mount(host,ctx={},params={}){
    if(!meetingFor(contact))return;
    const copy={
     title:{vi:'Hẹn gặp',en:'Arrange a meeting'},
+    action:{vi:'Đặt điểm hẹn',en:'Set meeting point'},
     loading:{vi:'Đang tìm giờ gặp…',en:'Finding a meeting window…'},
     failed:{vi:'Chưa đặt được điểm hẹn. Bạn thử lại nhé.',en:'Could not set the meeting waypoint. Please retry.'},
     confirmed:{vi:'Đã đặt điểm hẹn: ',en:'Meeting waypoint set: '},
     unavailable:{vi:'Hiện chưa tìm được giờ gặp ở nơi công cộng.',en:'No public meeting window is available right now.'},
     hours:{vi:'Giờ trong game',en:'Game hours'},
    };
-   const section=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages');
+   const section=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages nx116-today');
    view.node(section,'h3',text(copy.title));
-   const note=view.node(section,'p',text(copy.loading),'nx116-note');
+   const place=view.node(section,'p',text(copy.loading),'nx116-note');
+   const note=view.node(section,'p','','nx116-note');
+   const actions=view.node(section,'div',undefined,'i1-phone-actions nx45-actions');
    const meetings=()=>meetingSession(view.game,params.meetPorts??{},lang,view.game.i1Client?.signal??view.readyClient?.signal);
-   const button=view.button(section,text(copy.title),async()=>{
+   const button=view.button(actions,text(copy.action),async()=>{
     const result=await meetings().arm(contact,record,profile);
     if(!view.current())return;
     view.message(result.ok===false?text(copy.failed):text(copy.confirmed)+text(result.label)+' · '+meetingHours(result));
@@ -126,8 +129,8 @@ export function mount(host,ctx={},params={}){
     const token=++generation,result=await meetings().plan(record);
     if(!view.current()||!section.isConnected||token!==generation)return;
     button.disabled=result.ok===false;
-    button.textContent=result.ok===false?text(copy.title):text(result.label)+' · '+meetingHours(result);
-    note.textContent=text(result.ok===false?copy.unavailable:copy.hours);
+    place.textContent=result.ok===false?text(copy.unavailable):text(result.label);
+    note.textContent=result.ok===false?'':text(copy.hours)+': '+meetingHours(result);
    };
    void updateMeeting();
   }

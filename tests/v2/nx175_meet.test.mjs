@@ -251,7 +251,8 @@ for(const lang of ['vi','en'])for(const online of [false,true])test(`NX175 A1c $
   f.publish(snapshot(data,140,at));await settle();
   assert.equal(host.querySelectorAll('[data-i1-key="meet"]').length,1);
   const {planMeeting}=await loadMeet(),plan=planMeeting(data.records[0],data.anchors,data.paths,at);
-  const button=key(host,'meet');assert.ok(button.textContent.includes(plan.label[lang]));assert.match(button.textContent,/07:00.*21:00/);
+  const button=key(host,'meet');assert.equal(button.textContent,lang==='en'?'Set meeting point':'Đặt điểm hẹn');
+  assert.ok(host.textContent.includes(plan.label[lang]));assert.match(host.textContent,/07:00⁠–⁠21:00/);
   f.publish();await settle();assert.equal(key(host,'meet'),button,'schedule ticks preserve the control');
   assert.equal(requests.length,2);const before=JSON.stringify(f.value.relationship);
   await click(button);assert.equal(waypoints.length,1);assert.equal(waypoints[0].label,plan.label[lang]);
