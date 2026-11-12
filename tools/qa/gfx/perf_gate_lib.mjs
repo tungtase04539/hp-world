@@ -12,11 +12,40 @@ export function parseCSV(text){
   if(cell||row.length){row.push(cell);records.push(row);}const keys=records.shift()||[];return records.map(r=>Object.fromEntries(keys.map((k,i)=>[k,r[i]])));
 }
 const median=a=>{if(!a.length)return null;const s=a.slice().sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+function pairedValidationError(row,reason){
+  const {pair,viewport,view}=row;
+  throw Object.assign(new Error(`pairedSummary: ${reason} (pair=${String(pair)}, viewport=${String(viewport)}, view=${String(view)})`),{code:'ERR_ABBA_INTEGRITY',pair,viewport,view});
+}
+function validatedPairedGroups(rows){
+  const groups=new Map(),viewKeys=new Map(),reference=rows[0];
+  const identity=['phase','GPU','TIER','profile','profileSource','targetFps','viewport','view'];
+  for(const row of rows){
+    for(const field of ['pair','run'])if(row[field]!==undefined&&(!Number.isFinite(row[field])||row[field]<0))pairedValidationError(row,`invalid ${field}`);
+    if(!Number.isInteger(row.order)||row.order<0||row.order>3)pairedValidationError(row,'invalid order: expected slot 0..3');
+    if(row.side!=='ABBA'[row.order])pairedValidationError(row,'side does not match ABBA order');
+    if(row.renderScale!==undefined&&(!Number.isFinite(row.renderScale)||row.renderScale<=0))pairedValidationError(row,'invalid renderScale');
+    // All these identities reach overall; viewport/view may vary, but may not disappear.
+    for(const field of identity){
+      const missing=row[field]===undefined,referenceMissing=reference[field]===undefined;
+      if(missing!==referenceMissing||(!missing&&field!=='viewport'&&field!=='view'&&String(row[field])!==String(reference[field])))pairedValidationError(row,`incompatible ${field}`);
+    }
+    const location=[String(row.viewport),String(row.view)],id=location.join('/'),viewKey=JSON.stringify(location);
+    if(viewKeys.has(id)&&viewKeys.get(id)!==viewKey)pairedValidationError(row,'incompatible viewport/view summary key');
+    viewKeys.set(id,viewKey);
+    const key=JSON.stringify([...location,row.pair]);
+    if(!groups.has(key))groups.set(key,[]);
+    const group=groups.get(key);
+    if(group.some(member=>member.order===row.order))pairedValidationError(row,'duplicate order slot');
+    group.push(row);
+  }
+  // Canonical pair/cell order also makes delta arrays and view weighting independent of input order.
+  return [...groups.entries()].sort(([left,a],[right,b])=>((a[0].pair??-1)-(b[0].pair??-1))||(left<right?-1:left>right?1:0)).map(([,group])=>group);
+}
 export function pairedSummary(rows,metrics=['frame_p95','cpu_frame_p95','cpu_render_p95','gpu_p95','calls_main','calls_total','tris_main','tris_total']) {
-  const groups=new Map(),byView={},all={},overallPairs={};
-  for(const r of rows){const key=`${r.viewport}|${r.view}|${r.pair}`;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+  const groups=validatedPairedGroups(rows),byView={},all={},overallPairs={};
   const describe=d=>{const m=median(d);return {pairs:d.length,medianDelta:m,signConsistency:d.length?d.filter(v=>Math.sign(v)===Math.sign(m)).length/d.length:null,deltas:d};};
-  for(const [key,group] of groups){const [viewport,view]=key.split('|'),id=`${viewport}/${view}`;byView[id] ||= {};
+  for(const group of groups){const {viewport,view}=group[0],id=`${viewport}/${view}`;byView[id] ||= {};
+    if(group.length!==4)continue;
     for(const metric of metrics){const timing=/^(frame_|cpu_|gpu_)/.test(metric);if(timing&&group.some(r=>!+r.valid))continue;
       const a=group.filter(r=>r.side==='A').map(r=>r[metric]).filter(Number.isFinite),b=group.filter(r=>r.side==='B').map(r=>r[metric]).filter(Number.isFinite);
       if(a.length!==2||b.length!==2)continue;
