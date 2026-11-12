@@ -161,6 +161,7 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
     Object.defineProperty(rig, 'setClubUniform', descriptor && 'value' in descriptor ? {...descriptor, value: wrapper} :
       {value: wrapper, writable: true, configurable: true, enumerable: descriptor?.enumerable ?? true});
   }
+  // Observe club sync before the first wear and keep observing between wears.
   observeClub();
   function suspendClub() {
     if (!club || rig.setClubUniform !== club.wrapper) return;
@@ -169,6 +170,7 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
     Promise.resolve(club.original.call(rig, null)).then(() => { if (!dead && texture && club?.suspended) sync(); }).catch(() => {});
   }
   function restoredClubBadge() {
+    // A caller's explicit null is authoritative; our suspension calls bypass the observer.
     if (observedClub) { clubSource = 'observed'; return rememberedBadge; }
     if (typeof getClubBadge === 'function') { clubSource = 'getter'; return getClubBadge(); }
     if (initialClubBadge !== undefined) { clubSource = 'initial'; return initialClubBadge; }

@@ -21,6 +21,23 @@ function setup(extra = {}) {
 }
 const A = {color: '#123456'}, B = {color: '#654321'};
 
+test('NQ19: local controller preserves other rigs and removes on leaving, mounting or role change', () => {
+  for (const role of ['student', 'alumni']) {
+    for (const change of ['outside', 'mounted', 'guest']) {
+      const rig = makeHumanoid(), remote = makeHumanoid(), before = rig.mesh.material, untouched = remote.mesh.material;
+      let currentRole = role, inside = true, mounted = false;
+      const u = createNqUniform({rig, getRole: () => currentRole, getPlayer: () => ({x: 0, z: 0, mounted}), inSchool: () => inside, storage: null, makeCanvas});
+      u.tick(.3); assert.equal(u.isWorn(), true); assert.notEqual(rig.mesh.material, before);
+      assert.equal(remote.mesh.material, untouched);
+      if (change === 'outside') inside = false;
+      if (change === 'mounted') mounted = true;
+      if (change === 'guest') currentRole = 'guest';
+      u.tick(.3); assert.equal(u.isWorn(), false); assert.equal(rig.mesh.material, before);
+      assert.equal(remote.mesh.material, untouched); u.dispose();
+    }
+  }
+});
+
 test('NQ19 badge: release text passes checkContent', () => {
   for (const path of ['js/nq/tex/uniform_badge.js', 'js/nq/role/uniform.js']) {
     const src = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
