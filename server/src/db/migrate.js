@@ -30,6 +30,9 @@ export function listMigrations(dir = MIGRATIONS_DIR) {
 }
 
 export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
+  // Validate every file before any DB side effect; relocation and application
+  // must use this same SQL/checksum snapshot even if the directory changes.
+  const list = listMigrations(dir);
   // D11's immutable 110 predates D14. Apply this narrow, idempotent bridge inside
   // the migration transaction so the guard can still reject every unknown FK.
   const platformFks = fs.readFileSync(path.join(MIGRATIONS_DIR, '147_platform_account_fks.sql'), 'utf8');
@@ -43,7 +46,6 @@ export async function migrate(db, { dir = MIGRATIONS_DIR, log } = {}) {
   )`);
     if (db.schema === 'game') { await q.exec(platformFks); await protectGameSchema(q); }
   });
-  const list = listMigrations(dir);
   // Early D11 installations used 090–092, subsequently reserved by D10.
   // Move only matching, already-applied D11 rows; never claim a D10 migration.
   for (const [oldVersion, newVersion, oldName] of [[90,110,'090_platform.sql'],[91,111,'091_platform_photos.sql'],[92,112,'092_platform_party_chat.sql']]) {
