@@ -2,7 +2,7 @@ import { qaAllowed } from '../../qagate.js';
 import { TIER } from '../../device.js';
 import { mergeClassASteps } from './merge.js';
 import { selectedClasses, roadMaterialAllowlist, exclusion, landmarkKey, blockerCensus } from './classes.js';
-import { smallCasterRule } from './shadow.js';
+import { smallCasterRule, casterCull, casterCullSources } from './shadow.js';
 import { dietOn } from './flag.js';
 export { dietOn } from './flag.js';
 let current = Object.freeze({ on: false, classes: {}, buildMs: 0, extraGeoBytes: 0, excluded: {} });
@@ -60,10 +60,17 @@ export function applyDiet(ctx) {
     qaTiming=qa;tickSamples.length=0;
     ctx = { ...ctx, TIER: ctx.TIER ?? TIER, qaProfile: ctx.qaProfile ?? new URLSearchParams(search).get('qaProfile') };
     const runA=dietOn(search)&&use('A'),runShadow=dietOn(search)&&qa && ctx.shadowOn && ctx.qaProfile==='T2M';
+    const runCull=dietOn(search)&&(ctx.TIER===1 || qa && ctx.qaProfile==='T2M');
+    // Keep the complete flag-off stats shape and scene bytes from the base.
+    if(state.on)state.shadowCull={on:false,casters:0,triangles:0,buildMs:0};
+    const captureStart=runCull?performance.now():0;
+    const casterSources=runCull?casterCullSources(ctx.scene):null;
+    const captureMs=runCull?performance.now()-captureStart:0;
     // Real browser builds always defer, including the setTimeout fallback.
-    // CPU fixtures retain the synchronous API unless they inject a fake queue.
-    const schedule=ctx.scheduleIdle || (typeof globalThis.requestAnimationFrame==='function' ?
-      (fn=>typeof globalThis.requestIdleCallback==='function'?globalThis.requestIdleCallback(fn,{timeout:100}):setTimeout(()=>fn({didTimeout:true,timeRemaining:()=>0}),0)) : null);
+    // CPU class A fixtures may inject a fake queue; an isolated CPU cull is sync.
+    const browser=typeof globalThis.requestAnimationFrame==='function';
+    const schedule=(runA || browser) ? (ctx.scheduleIdle || (browser ?
+      (fn=>typeof globalThis.requestIdleCallback==='function'?globalThis.requestIdleCallback(fn,{timeout:100}):setTimeout(()=>fn({didTimeout:true,timeRemaining:()=>0}),0)) : null)) : null;
     if((runA && !schedule) || runShadow) ctx.scene.updateMatrixWorld(true);
     if(runA){
       ctx.farSet=new Set((ctx.farHideList || []).map(e=>e[0]));
@@ -80,24 +87,30 @@ export function applyDiet(ctx) {
       });
     }
     state.shadow=runShadow?seeded(()=>smallCasterRule(ctx)):{on:false,casters:0,triangles:0};
-    if (runA) {
-      const result=state.classes.A={meshesIn:0,meshesOut:0,callsSavedEst:0,candidates:0,materialAllowlist:0,groupsRejectedNoSaving:0};
-      ctx={...ctx,result,transactions,onPublish:meshes=>{state.extraGeoBytes+=geometryBytes(meshes);},onPlan:()=>{state.blockerCensus=blockerCensus(ctx.scene,ctx);}};
+    if (runA || runCull) {
+      if(runA){
+        const result=state.classes.A={meshesIn:0,meshesOut:0,callsSavedEst:0,candidates:0,materialAllowlist:0,groupsRejectedNoSaving:0};
+        ctx={...ctx,result,transactions,onPublish:meshes=>{state.extraGeoBytes+=geometryBytes(meshes);if(casterSources)for(const o of meshes)casterSources.add(o);},onPlan:()=>{state.blockerCensus=blockerCensus(ctx.scene,ctx);}};
+      }
       function* work(){
-        // The initial static pass precedes deferred procedural landmarks. Their
-        // core meshes become eligible only after the owner's completion promise;
-        // near/fade/GFX meshes retain their metadata and remain excluded.
-        if(ctx.TIER===1){
-          const seen=new Set(ctx.sources);
-          ctx.farSet=new Set((ctx.farHideList || []).map(e=>e[0]));
-          ctx.scene.traverse(o=>{
-            if(!o.isMesh || seen.has(o) || !/^lmp_/.test(o.name || '') || o.matrixAutoUpdate)return;
-            ctx.sources.push(o);ctx.ownerReasons.set(o,exclusion(o,ctx));ctx.landmarkKeys.set(o,landmarkKey(o));
-          });
+        if(runA){
+          // The initial static pass precedes deferred procedural landmarks. Their
+          // core meshes become eligible only after the owner's completion promise;
+          // near/fade/GFX meshes retain their metadata and remain excluded.
+          if(ctx.TIER===1){
+            const seen=new Set(ctx.sources);
+            ctx.farSet=new Set((ctx.farHideList || []).map(e=>e[0]));
+            ctx.scene.traverse(o=>{
+              if(!o.isMesh || seen.has(o) || !/^lmp_/.test(o.name || '') || o.matrixAutoUpdate)return;
+              ctx.sources.push(o);ctx.ownerReasons.set(o,exclusion(o,ctx));ctx.landmarkKeys.set(o,landmarkKey(o));
+            });
+          }
+          ctx.materialAllowlist=roadMaterialAllowlist(ctx.scene,ctx.THREE);ctx.result.materialAllowlist=ctx.materialAllowlist.size;
+          yield;
+          yield* mergeClassASteps(ctx,state);
         }
-        ctx.materialAllowlist=roadMaterialAllowlist(ctx.scene,ctx.THREE);result.materialAllowlist=ctx.materialAllowlist.size;
-        yield;
-        yield* mergeClassASteps(ctx,state);
+        // A must finish publishing first; the sun is created after freezeStatic.
+        if(runCull){state.shadowCull=casterCull({...ctx,casterSources});state.shadowCull.buildMs+=captureMs;}
       }
       const steps=work();state.pending=true;
       const finish=()=>{state.pending=false;state.elapsedMs=performance.now()-begin;console.log('[gfx/diet]',JSON.stringify(state));};
@@ -117,14 +130,14 @@ export function applyDiet(ctx) {
         const start=()=>Promise.resolve(globalThis.window?.__hp?.world?.lmProc?.done).then(()=>schedule(slice),error=>{
           state.error=String(error?.stack || error);finish();
         });
-        if(ctx.TIER===1 && typeof globalThis.window?.addEventListener==='function'){
+        if((ctx.TIER===1 || runCull) && typeof globalThis.window?.addEventListener==='function'){
           if(window.__hp?.world)start();else window.addEventListener('hp3d:world-started',start,{once:true});
         }else schedule(slice);
       }
       else{
         try{let step;do{step=seeded(()=>steps.next());}while(!step.done);}finally{finish();}
       }
-      expose(swap);
+      expose(runA?swap:undefined);
     }else{
       expose();
     }
