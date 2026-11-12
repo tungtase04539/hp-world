@@ -196,6 +196,45 @@ test('NX168 Provides: durable reader and gateway symbols', async () => {
   assert.match(readFileSync(new URL('../src/game/gateway.js', import.meta.url), 'utf8'), /venues:/);
 });
 
+test('NX168 gateway transaction: context sees uncommitted venues without waiting for commit', async () => {
+  const id = await account(), g = gateway(id);
+  assert.deepEqual((await g.authority.context(id)).venues, []);
+  let pending, timer;
+  try {
+    await db.tx(async q => {
+      await q.query('INSERT INTO v2_fleet(account_id,licensed_at) VALUES($1,now())', [id]);
+      await q.query("INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind) VALUES($1,'vehicle.1','motorbike')", [id]);
+      pending = g.authority.context(id, { q });
+      const ctx = await Promise.race([pending, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('authority context waited for its own transaction to commit')), 1000);
+      })]);
+      assert.deepEqual(ctx.venues, ['giao_hang', 'taxi', 'xe_om', 'xe_tai']);
+      assert.equal(ctx.canPlay, true);
+      assert.equal((await q.one('SELECT count(*) AS n FROM v2_fleet_vehicles WHERE account_id=$1', [id])).n, 1);
+    });
+  } finally {
+    clearTimeout(timer);
+    await pending?.catch(() => {});
+  }
+});
+
+test('NX168 integration transaction: mixed authority refreshes venues through its caller q', async () => {
+  const { createI1JobComposition } = await import('../src/game/v2/integration/jobs.js');
+  const id = await account(), g = gateway(id), weather = { kind: 'clear', rain: false, key: null };
+  const { mixed } = await createI1JobComposition(g.app, {
+    tables, weather: { snapshot: () => ({ weather, state: { wind: 0 } }) },
+  });
+  const warmed = await mixed.authority.context(id);
+  assert.deepEqual(warmed.venues, []);
+  await db.tx(async q => {
+    await q.query('INSERT INTO v2_fleet(account_id,licensed_at) VALUES($1,now())', [id]);
+    await q.query("INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind) VALUES($1,'vehicle.1','motorbike')", [id]);
+    const ctx = await mixed.authority.contextInTx(q, id);
+    assert.deepEqual(ctx.venues, ['giao_hang', 'taxi', 'xe_om', 'xe_tai']);
+    assert.deepEqual(ctx, { ...warmed, venues: ctx.venues, weather, weatherState: 'clear' });
+  });
+});
+
 test('NX168 talent transaction: live context must finish while the wage caller transaction is open', async () => {
   const id = await account(), g = gateway(id);
   await db.query('INSERT INTO v2_fleet(account_id,licensed_at) VALUES($1,now())', [id]);
@@ -203,28 +242,110 @@ test('NX168 talent transaction: live context must finish while the wage caller t
   await db.query("INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,'xe_om',$2,10)", [id, JOB_XP_THRESHOLDS[9]]);
   const instance = randomUUID();
   await db.query("INSERT INTO game.talent_instances(id,kind,definition_id,owner_id,state) VALUES($1,'role','drive',$2,'active')", [instance, id]);
-  let pending, completedInside, releaseContext;
-  const release = new Promise(resolve => { releaseContext = resolve; });
+  let pending, completedInside, settling;
   const payWork = createRoleWage({ economy: tables.economy, tables, ledger, now: g.now,
     authority: { context(...args) {
       pending = g.authority.context(...args);
-      return Promise.race([pending, release]);
+      return pending;
     } } });
   const bridge = createTalentBridge({ db, payWork, now: g.now, v2: { enabled: true } });
   const { slotId } = await db.tx(q => bridge.workSlots.reserve(q, id, instance, g.now() - 600000, g.now()));
-  await db.tx(async q => {
-    const settling = bridge.workSlots.settle(q, id, slotId, 'talent_role:nx168');
-    let timer;
-    try {
-      completedInside = await Promise.race([settling.then(() => true),
-        new Promise(resolve => { timer = setTimeout(() => resolve(false), 500); })]);
-      assert.ok(pending, 'the real drive-wage path must request live authority context');
-      if (!completedInside) releaseContext(null);
-      await settling;
-    } finally { clearTimeout(timer); }
-  });
-  // The diagnostic deadline supplies a null context only after recording the
-  // blocked wage, allowing clean teardown. It never makes the assertion pass.
+  try {
+    await db.tx(async q => {
+      settling = bridge.workSlots.settle(q, id, slotId, 'talent_role:nx168');
+      settling.catch(() => {});
+      let timer;
+      try {
+        completedInside = await Promise.race([settling.then(() => true),
+          new Promise(resolve => { timer = setTimeout(() => resolve(false), 500); })]);
+        assert.ok(pending, 'the real drive-wage path must request live authority context');
+        assert.equal(completedInside, true, 'talent wage context must not wait for its own transaction to commit');
+        assert.ok((await settling).wage > 0, 'the real wage must settle inside the transaction');
+      } finally { clearTimeout(timer); }
+    });
+  } finally {
+    await Promise.allSettled([pending, settling]);
+  }
   assert.equal((await pending).canPlay, true);
   assert.equal(completedInside, true, 'talent wage context must not wait for its own transaction to commit');
+});
+
+// Fail at the authority boundary if a production adapter drops q, before a
+// global PGlite query can deadlock. Successful calls still use the real gateway.
+function tracedGateway(id) {
+  let current;
+  const database = { ...db, tx: work => db.tx(async q => {
+    current = q;
+    try { return await work(q); } finally { current = null; }
+  }) };
+  const g = gateway(id, database), contexts = [];
+  g.services.set('quest3Authority', { ...g.authority, async context(accountId, options) {
+    if (current) assert.equal(options?.q, current, 'the production adapter must forward its open transaction');
+    const ctx = await g.authority.context(accountId, options);
+    if (current) contexts.push(ctx);
+    return ctx;
+  } });
+  return { ...g, database, contexts };
+}
+
+test('NX168 port transaction: default registered authority forwards q to the gateway', async () => {
+  const { register } = await import('../src/game/jobs4/port.js');
+  const id = await account(), g = tracedGateway(id);
+  g.session.channel = 1;
+  g.services.set('social', { sessionOf: accountId => accountId === id ? g.session : null });
+  await db.query("INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,'lai_cau',800,6)", [id]);
+  const party = await db.one('INSERT INTO game.party(leader_id) VALUES($1) RETURNING id', [id]);
+  await db.query('INSERT INTO game.party_member(account_id,party_id) VALUES($1,$2)', [id, party.id]);
+  const port = await register(g.app, { tables, weatherOf: () => 'clear' });
+  const result = await port.create(id, { role: 'lai_cau', reqId: 'nx168-context' });
+  assert.ok(result.state.shiftId);
+  assert.ok(g.contexts.length > 0, 'port creation must read live context inside its transaction');
+});
+
+test('NX168 talent API transaction: registered bridge preserves q through its wage adapter', async () => {
+  const { register } = await import('../src/api/talents.js');
+  const id = await account(), g = tracedGateway(id), instance = randomUUID();
+  await register(g.app);
+  const bridge = g.services.get('talentBridge'), at = Date.now();
+  await db.query("INSERT INTO game.talent_instances(id,kind,definition_id,owner_id,state) VALUES($1,'role','drive',$2,'active')", [instance, id]);
+  const { slotId } = await g.database.tx(q => bridge.workSlots.reserve(q, id, instance, at - 600000, at));
+  await g.database.tx(async q => {
+    await q.query('INSERT INTO v2_fleet(account_id,licensed_at) VALUES($1,now())', [id]);
+    await q.query("INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind) VALUES($1,'vehicle.1','motorbike')", [id]);
+    const result = await bridge.workSlots.settle(q, id, slotId, 'talent_role:nx168-api');
+    assert.ok(result.wage > 0);
+    assert.ok(g.contexts.at(-1).venues.includes('xe_om'), 'the wage context must see ownership written in the source transaction');
+  });
+});
+
+test('NX168 group transaction: registered talent policy forwards its source q', async () => {
+  const { register } = await import('../src/api/talents.js');
+  const id = await account(), g = tracedGateway(id);
+  await register(g.app);
+  const result = await g.services.get('talents').command(id, {
+    apiVersion: 1, reqId: randomUUID(), expectedRevision: 0,
+    kind: 'group_create', missionId: 'dinner', ranked: false,
+  });
+  assert.equal(result.result.state, 'forming');
+  assert.ok(g.contexts.length > 0, 'group creation must check policy inside its transaction');
+});
+
+test('NX168 NPC transaction: default registered talk authority forwards its source q', async () => {
+  const { register } = await import('../src/api/npc.js');
+  const { content } = await import('../../tests/v2/fixtures/nx74/nx74_content.mjs');
+  const id = await account(), g = tracedGateway(id), loaded = content();
+  g.services.set('v2bus', new EventEmitter());
+  const mounted = register(g.app, { content: loaded, weather: () => false });
+  try {
+    const npc = g.services.get('npcRel'), record = loaded.records.find(row => {
+      const state = npc.npcState(row.id);
+      return state.talkable && !state.moving;
+    });
+    assert.ok(record, 'the authored schedule must contain an available talk target');
+    const position = npc.npcState(record.id);
+    Object.assign(g.session.entity, { x: position.x, z: position.z });
+    const result = await npc.talk(id, { npcId: record.id, requestId: randomUUID() });
+    assert.equal(result.ok, true, result.code);
+    assert.equal(g.contexts.length, 1);
+  } finally { await mounted.stop(); }
 });

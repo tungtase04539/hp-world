@@ -130,12 +130,13 @@ export async function createI1JobComposition(app,options={}){
       if(!s||session(id)!==s)return null;
       mixedContexts.set(s,ctx);return ctx;
     },
-    contextInTx(q,id){
+    async contextInTx(q,id){
       const s=session(id),ctx=s&&mixedContexts.get(s);
       if(s?.state!=='active'||!ctx||![s.entity?.x,s.entity?.z].every(Number.isFinite))return null;
+      const current=await get('quest3Authority')?.context(id,{q});
       if(!mixedWeather.has(q))mixedWeather.set(q,snapshot(now()));
       const sampled=mixedWeather.get(q);
-      return {...ctx,position:{x:s.entity.x,z:s.entity.z},weather:sampled.weather,
+      return {...ctx,venues:current?.venues,position:{x:s.entity.x,z:s.entity.z},weather:sampled.weather,
         weatherState:sampled.weather.kind??'clear'};
     },
     sessionOf:session,deviceIdOf:id=>session(id)?.deviceId??null,

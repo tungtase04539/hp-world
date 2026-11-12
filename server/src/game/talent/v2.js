@@ -146,7 +146,7 @@ export function createRoleWage({economy,ledger,authority,now=Date.now,tables}={}
   const definition=roleDefinitions.find(row=>row.id===instance?.definition_id);
   const jobId=ROLE_JOBS[definition?.id],job=tables.jobs.rows.find(row=>row.id===jobId);
   if(!definition?.wage||!job)return zero;
-  const context=await authority?.context?.(id);
+  const context=await authority?.context?.(id,{q});
   if(!context||context.canPlay!==true||context.dailyLimitReached===true)return zero;
   const at=now(),account=await q.one('SELECT created_at FROM accounts WHERE id=$1',[id]);
   if(!account)return zero;
