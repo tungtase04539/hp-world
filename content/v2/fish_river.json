@@ -1249,10 +1249,10 @@
       "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
     },
     "repo:content/v2/so/cong_trinh.json": {
-      "sha256": "507b7005155e2552a320be5f0c6caaa58c7a3cda5183415a194a65c9bc300e76"
+      "sha256": "d3a94bee5271f0b269fd9f3341028e22c691f3a733063422541c337de631db40"
     },
     "repo:content/v2/so/chuyen_cu.json": {
-      "sha256": "4de1af7c4f2714c13b96a196623930864118b0a686f7c8c3903e5998ab6445ce"
+      "sha256": "ae1bc2ce0143a3b64d6eaa15f9b50b2131824361e1540c52012f8473a14eed82"
     },
     "repo:content/v2/so_index.json": {
       "sha256": "3111f7c7c31af4a96644483a3bd1e6f2f3a4597dffa93a815bc3037332d94018"
@@ -1267,7 +1267,7 @@
       "sha256": "f88b48b001157dc4adeb25453fbaddbdbe43e744951ed63733e8c230c4a53459"
     },
     "repo:js/shared/life2.js": {
-      "sha256": "1099c983fbb41be8b23b7fcd9c61a8e008697c9b651e0a9bfcbd0dce7659c3bd"
+      "sha256": "e2f05bfdfd7b0aa0ea595c8584eccb2c65dc7db77edf779afb2b21a6f374fab4"
     },
     "repo:js/shared/fish_spots.js": {
       "sha256": "6eeae5b92d9bc91f43f2ea190663a2b9baea6624a15a1ec70ef73182958f7e4b"

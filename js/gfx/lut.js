@@ -110,7 +110,9 @@ export function selectKeys(data,{hours=12,sunEl=0,eMax}={}) {
 export function createLutDriver({data,taps=1,identity=false,now=()=>performance.now()}={}) {
   const pickKeys=arguments[0]?.pickKeys;if(pickKeys!=null&&typeof pickKeys!=='function')throw new TypeError('pickKeys must be a function');
   const size=32,neutral=bakeLut(identityGrade(),size),owned=new Set();
-  const make=bytes=>{const t=texture(bytes,size);owned.add(t);return t;};
+  let disposed=false;
+  function assertLive(){if(disposed)throw new Error('LUT driver is disposed');}
+  const make=bytes=>{assertLive();const t=texture(bytes,size);owned.add(t);return t;};
   let front=make(neutral),back=make(neutral.slice()),a=front,b=front,weatherTexture=front;
   let keySig='',weatherId='clear',weight=0,fromWeight=0,targetWeight=0,weatherAt=now(),mix=0;
   let fromDelta=identityGrade(),targetDelta=identityGrade(),currentDelta=identityGrade(),weatherBlend=null;
@@ -119,23 +121,29 @@ export function createLutDriver({data,taps=1,identity=false,now=()=>performance.
   const gaps=new Set(identity?[]:['seasonal eMax: default date pin until XB4a supplies live season','normalised blackbody observer: explicit Planck RGB bands pending design review',
     ...(taps===3?['weather LUT base grade held until key-pair/weather change']:[])]);
   if(pickKeys)gaps.delete('seasonal eMax: default date pin until XB4a supplies live season');
-  function schedule(grade,commit) { pendingJob={baker:baker(grade,size),commit}; }
+  function schedule(grade,commit) { assertLive();pendingJob={baker:baker(grade,size),commit}; }
   function replace(which,grade) {
+    assertLive();
     const bytes=bakeLut(grade,size),next=make(bytes),old=which==='a'?a:which==='b'?b:weatherTexture;
     if(which==='a')a=next;else if(which==='b')b=next;else weatherTexture=next;
-    if(old!==front&&old!==a&&old!==b&&old!==weatherTexture){old.dispose();owned.delete(old);}
+    if(old!==front&&old!==a&&old!==b&&old!==weatherTexture){owned.delete(old);old.dispose();}
+    assertLive();
   }
   function update(input) {
+    assertLive();
     if(identity)return;
     lastUpdate=input;elapsedGame+=Math.max(0,input.gameDtHours??0)*3600;
     const pair=selectKeys(data,input);selection={a:pair.a.id,b:pair.b.id,t:pair.t};mix=pair.t;
     if(pickKeys){
-      const chosen=pickKeys(input,data),resolve=value=>typeof value==='string'?data.keys.find(k=>k.id===value):value;
+      const chosen=pickKeys(input,data);assertLive();
+      const resolve=value=>typeof value==='string'?data.keys.find(k=>k.id===value):value;
       const a=resolve(chosen?.a),b=resolve(chosen?.b);if(!a?.grade||!b?.grade||!Number.isFinite(chosen?.t))throw Error('Invalid pickKeys selection');
+      assertLive();
       Object.assign(pair,{a,b,t:clamp(chosen.t),provisional:false});selection={a:a.id,b:b.id,t:pair.t};mix=pair.t;
     }
     if(pair.provisional){provisional=true;for(const gap of pair.gaps??[])gaps.add(gap);}
     const nextWeather=data.weather[input.weather]?input.weather:'clear',intensity=nextWeather==='clear'?0:clamp(input.weatherIntensity??1),at=now();
+    assertLive();
     const oldWeight=weight,delta=data.weather[nextWeather]?.grade??{},changing=nextWeather!==weatherId;
     currentDelta=blendGrades(fromDelta,targetDelta,clamp((at-weatherAt)/2000));
     if(changing || intensity!==targetWeight){
@@ -171,14 +179,20 @@ export function createLutDriver({data,taps=1,identity=false,now=()=>performance.
     }
   }
   function slice() {
-    if(!pendingJob)return {layers:0,voxels:0,elapsedMs:0,done:true};
+    if(disposed||!pendingJob)return {layers:0,voxels:0,elapsedMs:0,done:true};
     const job=pendingJob,result=job.baker.slice({now,budgetMs:1,maxLayers:4});
+    if(disposed)return {layers:0,voxels:0,elapsedMs:0,done:true};
     totalSlices++;maxSliceMs=Math.max(maxSliceMs,result.elapsedMs);lastSlice=result;
     if(result.done){job.commit(job.baker.data);pendingJob=null;queuedGrade=null;}
     return result;
   }
-  async function flush() { while(pendingJob){slice();await new Promise(resolve=>setTimeout(resolve,0));} }
-  function dispose(){for(const t of owned)t.dispose();owned.clear();pendingJob=null;}
+  async function flush() { while(!disposed&&pendingJob){slice();if(!disposed)await new Promise(resolve=>setTimeout(resolve,0));} }
+  function dispose(){
+    if(disposed)return;disposed=true;
+    pendingJob=queuedGrade=weatherBlend=lastUpdate=selection=null;
+    fromDelta=targetDelta=currentDelta=null;
+    for(const t of owned)t.dispose();owned.clear();
+  }
   return {update,slice,flush,dispose,taps,identity,get textures(){return {a,b,weather:weatherTexture};},get mix(){return mix;},get weatherWeight(){return weight;},
     get pending(){return !!pendingJob;},get provisional(){return provisional||gaps.size>0;},get gaps(){return [...gaps];},
     describe:()=>({taps,identity,selection,weather:weatherId,weatherWeight:weight,pending:!!pendingJob,provisional:provisional||gaps.size>0,gaps:[...gaps],maxSliceMs,totalSlices,lastSlice})};

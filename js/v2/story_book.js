@@ -137,25 +137,35 @@ export function createStoryBook({ host, lang = 'vi', onClose = () => {}, onOpen 
  * selector and kind filter do not understand v2; definitions/versions/rewards
  * are never rewritten to work around that filter. Unknown world points close. */
 export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, origin, receive, refresh, lang }) {
-  const el = shell(host, 'v2-story-scene'); let selected, busy = false, message = '', controls = [];
+  const el = shell(host, 'v2-story-scene'); let selected, busy = null, message = '', controls = [];
+  let disposed = false, generation = 0;
   const landmarks = Object.fromEntries(ctx.signs.map(s => [s.lm.id, s.lm]));
   const noticedChapters = new Set(); let unlockNotice, unlockContent;
-  async function noticeChapter(q) {
+  const canPresent = scene => !disposed && !el.hidden && scene === generation;
+  const invalidatePresentation = () => { generation++; busy = null; message = ''; unlockNotice = null; controls = []; };
+  async function noticeChapter(q, scene) {
+    if (!canPresent(scene)) return;
     const chapter = ctx.v2StoryData?.chapters?.find(row => row.scenes.some(scene => chapterQuestId(scene.id) === q.id));
     if (!chapter || noticedChapters.has(chapter.id)) return;
     const statuses = new Map(progress().map(p => [p.questId, p.status]));
-    if (!chapter.scenes.every(scene => ['done', 'claimed'].includes(statuses.get(chapterQuestId(scene.id))))) return;
+    if (!canPresent(scene) || !chapter.scenes.every(scene => ['done', 'claimed'].includes(statuses.get(chapterQuestId(scene.id))))) return;
     noticedChapters.add(chapter.id);
     // Optional display assets cannot turn a successful claim into a failure.
+    // Cache data for the live view; only this selection may present its notice.
     const read = async path => {
+      if (disposed) return {};
       try {
         const response = await fetch(new URL(path, import.meta.url), { signal: AbortSignal.timeout(5000) });
-        return response.ok ? await response.json() : {};
+        if (disposed || !response.ok) return {};
+        const data = await response.json();
+        if (disposed) return {};
+        return data;
       } catch { return {}; }
     };
     const [copy, places] = await (unlockContent ??= Promise.all([
       read('../../content/v2/story/unlock_copy.json'), read('../../content/v2/places.json'),
     ]));
+    if (!canPresent(scene)) return;
     unlockNotice = { chapter, copy, places, fresh: true };
   }
   const npcs = ctx.quest3Content.npcs?.npcs ?? [], points = questNpcPublicPoints(npcs, landmarks);
@@ -165,6 +175,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
   // The owner starts/replaces/disposes NPC80 independently of this view. Read
   // the current service once per operation, sharing it with nested presence/UI.
   const withSnapshot = (run, snapshot) => {
+    if (disposed) return;
     if (frame) return run();
     frame = { snapshot: snapshot === undefined ? readSnapshot() : snapshot };
     try { return run(); } finally { frame = null; }
@@ -181,19 +192,24 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
   const state = () => progress().filter(p => p.questId === selected && (p.status === 'active' || p.status === 'done' || p.choices?.definition?.repeat?.mode !== 'daily' || p.cycle === vnDay(Date.now()))).at(-1);
   const definition = () => state()?.choices?.definition ?? catalog().find(q => q.id === selected);
   const context = () => ({ gameHour: Math.floor(ctx.dayNight.hours), position: ctx.pState.pos, presence, resolveTarget: position, npcOpen, dialogues: ctx.quest3Content.dialogues?.dialogues ?? [] });
-  const close = () => { el.hidden = true; presence.reset(); refresh(); };
+  const close = () => { if (disposed || el.hidden) return; hide(); refresh(); };
   const gated = (label, kind, q, target, optionId, dwell = false) => {
-    const control = button(el, label, () => { if (!control.disabled) return act(kind, q, optionId); });
+    const scene = generation;
+    const control = button(el, label, () => { if (canPresent(scene) && !control.disabled) return act(kind, q, optionId, scene); });
     controls.push({ control, target, dwell, schedule: ['start', 'choice', 'talk'].includes(kind) }); return control;
   };
-  async function act(kind, q, optionId) {
-    if (busy) return;
-    const snapshot = readSnapshot(); busy = true; message = ''; withSnapshot(tick, snapshot);
+  async function act(kind, q, optionId, scene) {
+    if (!canPresent(scene) || busy) return;
+    const snapshot = readSnapshot(), operation = {}; busy = operation; message = ''; withSnapshot(tick, snapshot);
     try {
       if (qnet) {
         const result = await withSnapshot(() => qnet.intent({ kind, targetId: q.id, ...(optionId ? { optionId } : {}) }), snapshot);
+        if (disposed) return;
         if (!result?.ok) throw new Error('quest_unavailable');
         const content = await withSnapshot(() => qnet.catalog(), snapshot);
+        if (disposed) return;
+        // A live view can reconcile an acknowledged action even while hidden
+        // or on another scene. Presentation still belongs to its generation.
         withSnapshot(() => receive({ ...result.data, ...(content?.ok ? { catalog: content.data.quests } : {}) }), snapshot);
       } else {
         withSnapshot(() => {
@@ -201,15 +217,27 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
           if (kind === 'start' && (!presence.verify(c.position, q.giver) || q.giver?.npcId && !npcOpen(q.giver.npcId))) throw new Error('location_or_schedule');
           const result = kind === 'start' ? solo.startQuest(q, c) : kind === 'claim' ? solo.claimQuest(q) : solo.performStory(q, { kind, optionId }, c);
           if (!result.ok) throw new Error(result.reason);
-          origin()?.advanceFacts([q]);
+          if (disposed) return;
+          const service = origin();
+          if (!disposed) service?.advanceFacts([q]);
         }, snapshot);
       }
-      if (kind === 'claim') await noticeChapter(q);
-    } catch (_) { message = tr(lang(), 'Chưa thể tiếp tục bước này. Kiểm tra chỗ hẹn và điều kiện trong sổ nhé.', 'This step is not ready. Check its meeting point and notebook requirements.'); }
-    finally { busy = false; withSnapshot(() => { render(); refresh(); }, snapshot); }
+      if (kind === 'claim' && canPresent(scene)) {
+        await noticeChapter(q, scene);
+        if (!canPresent(scene)) return;
+      }
+    } catch (_) { if (canPresent(scene)) message = tr(lang(), 'Chưa thể tiếp tục bước này. Kiểm tra chỗ hẹn và điều kiện trong sổ nhé.', 'This step is not ready. Check its meeting point and notebook requirements.'); }
+    finally {
+      if (!disposed) withSnapshot(() => {
+        if (busy === operation) { busy = null; if (canPresent(scene)) render(); }
+        // Refresh shared notebook/progress consumers while live, even if this
+        // action's scene is gone. It cannot clear another operation's busy state.
+        if (!disposed) refresh();
+      }, snapshot);
+    }
   }
   function render() {
-    if (el.hidden || !selected) return;
+    if (disposed || el.hidden || !selected) return;
     return withSnapshot(renderFrame);
   }
   function meetingLine(target, language, mentor = false) {
@@ -226,8 +254,9 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       : tr(language, 'Chỗ hẹn này chưa mở trong bản hiện tại.', 'This meeting point is not available in this build.'));
   }
   function renderFrame() {
+    const scene = generation;
     const q = definition(), p = state(), language = lang(); controls = []; el.replaceChildren(); el.dataset.questId = selected;
-    button(el, tr(language, 'Đóng', 'Close'), close);
+    button(el, tr(language, 'Đóng', 'Close'), () => { if (canPresent(scene)) close(); });
     if (!q) { node('p', el, tr(language, 'Cảnh này chưa có trong danh sách hiện tại.', 'This scene is not in the current catalog.')); return; }
     node('h2', el, text(q.title, language)); el.dataset.status = p?.status ?? 'available';
     node('p', el, stateLabel(p?.status ?? 'available', language));
@@ -239,9 +268,9 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       if (!gate) { start.dataset.locked = 'true'; node('p', el, tr(language, 'Cần mở điều kiện của cảnh trong sổ.', 'Unlock the scene requirements in the notebook.')); }
       if (q.giver.npcId) meetingLine(q.giver, language, true);
     } else if (p.status === 'done' || p.status === 'claimed') {
-      if (p.status === 'done') button(el, tr(language, 'Hoàn tất cảnh', 'Complete scene'), () => act('claim', q));
+      if (p.status === 'done') button(el, tr(language, 'Hoàn tất cảnh', 'Complete scene'), () => act('claim', q, undefined, scene));
       const next = catalog().find(candidate => candidate.requires?.questDone === q.id);
-      if (next) button(el, tr(language, 'Cảnh tiếp theo', 'Next scene'), () => { selected = next.id; unlockNotice = null; presence.reset(); render(); });
+      if (next) button(el, tr(language, 'Cảnh tiếp theo', 'Next scene'), () => { if (canPresent(scene)) select(next.id); });
     } else {
       const step = q.steps.find(s => s.id === p.stepId), dialogue = p.choices?.dialogue, d = p.choices?.dialogueDefinition;
       el.dataset.stepId = p.stepId;
@@ -265,6 +294,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       }
     }
     if (unlockNotice) {
+      const shownNotice = unlockNotice, currentNotice = () => canPresent(scene) && unlockNotice === shownNotice;
       const { chapter, copy, places } = unlockNotice, notice = chapterUnlockNotice(chapter, copy, places, language);
       const card = node('section', el, null, 'pc-card'); card.dataset.chapterUnlock = chapter.id;
       card.setAttribute('role', 'region'); card.setAttribute('aria-label', notice.title);
@@ -275,14 +305,18 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
         const landmark = landmarks[zone.landmark];
         if (landmark && Number.isFinite(landmark.x) && Number.isFinite(landmark.z)) {
           button(row, tr(language, 'Chỉ đường', 'Directions'), async () => {
-            const { setDestination } = await import('../map2/index.js');
-            setDestination({ x: landmark.x, z: landmark.z, label: text(landmark.name, language), id: landmark.id, kind: 'landmark' });
+            if (!currentNotice()) return;
+            try {
+              const { setDestination } = await import('../map2/index.js');
+              if (!currentNotice()) return;
+              setDestination({ x: landmark.x, z: landmark.z, label: text(landmark.name, language), id: landmark.id, kind: 'landmark' });
+            } catch { /* An unavailable map is optional presentation only. */ }
           });
         }
       }
       for (const system of notice.systems) { const row = node('li', list, system.label, 'pc-muted'); row.dataset.systemId = system.id; }
-      const dismiss = button(card, tr(language, 'Ẩn thông báo', 'Dismiss'), () => { unlockNotice = null; render(); });
-      if (unlockNotice.fresh) { unlockNotice.fresh = false; card.scrollIntoView?.({ block: 'nearest' }); dismiss.focus(); }
+      const dismiss = button(card, tr(language, 'Ẩn thông báo', 'Dismiss'), () => { if (currentNotice()) { unlockNotice = null; render(); } });
+      if (unlockNotice.fresh) { unlockNotice.fresh = false; card.scrollIntoView?.({ block: 'nearest' }); if (currentNotice()) dismiss.focus(); }
     }
     if (message) node('p', el, message).setAttribute('role', 'status');
     availability = availabilityKey();
@@ -296,16 +330,31 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
   }
   function updateControls(q) {
     presence.sample(ctx.pState.pos, storyTargets([q]));
-    for (const { control, target, dwell, schedule } of controls) control.disabled = busy || control.dataset.locked === 'true' || !presence.verify(ctx.pState.pos, target, dwell) || schedule && !!target?.npcId && !npcOpen(target.npcId);
+    for (const { control, target, dwell, schedule } of controls) control.disabled = !!busy || control.dataset.locked === 'true' || !presence.verify(ctx.pState.pos, target, dwell) || schedule && !!target?.npcId && !npcOpen(target.npcId);
   }
   function tick() {
-    if (el.hidden) return;
+    if (disposed || el.hidden) return;
     return withSnapshot(() => {
       const q = definition(); if (!q) return;
       if (availability !== availabilityKey()) renderFrame();
       else updateControls(q);
     });
   }
+  function select(id) {
+    if (disposed) return;
+    invalidatePresentation(); const scene = generation;
+    selected = id; el.hidden = false; presence.reset(); render(); return scene;
+  }
+  function hide() {
+    if (disposed || el.hidden) return;
+    invalidatePresentation(); el.hidden = true; presence.reset();
+  }
+  function destroy() {
+    if (disposed) return;
+    // Terminal before touching DOM/presence: retained entry points and pending
+    // work cannot revive this view or use services now owned by a fresh view.
+    disposed = true; invalidatePresentation(); el.hidden = true; el.remove(); presence.reset();
+  }
   el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  return { show(id) { selected = id; unlockNotice = null; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.hidden = true; el.remove(); presence.reset(); }, get element() { return el; } };
+  return { show(id) { if (disposed) return; const scene = select(id); if (canPresent(scene)) el.querySelector('button')?.focus(); }, render, tick, hide, destroy, get element() { return el; } };
 }
