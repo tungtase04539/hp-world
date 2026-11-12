@@ -1,3 +1,8 @@
+## 2026-11-13 CIFIX55 — hash nguồn Sổ sau NYBe
+
+- `gen_so16` băm nguyên byte các đầu vào repo vào `art.provenance.repoAnchors`. Thêm `facts[].en` không đổi `authoredMeta` nhưng vẫn đổi SHA-256: NYBe để lại đúng hai hash cũ của `cong_trinh.json`/`chuyen_cu.json`, khiến hai test tái lập G16a/NX46 đỏ ở `content/v2/so16/art.json`.
+- Chỉ đồng bộ hai hash theo output của generator hiện có; 181 output khác khớp byte và toàn bộ dữ liệu ngoài hai hash giữ nguyên. Không cần đổi generator, asset, bản dịch hay kỳ vọng test. Test `tests/v2/cifix55_so_provenance.test.mjs` kiểm đủ 12 nguồn repo hiện tại, đỏ trên base ghim rồi xanh sau sửa. Xem `docs/CIFIX55_REPORT.md`.
+
 ## 2026-11-12 CIFIX54 — nhịp STATE của kịch bản ride NX111
 
 - `v2_scen_social.mjs` trước sửa tích phân bước đi theo toàn bộ `performance.now()-last`, trong khi heartbeat 1 Hz vẫn gửi vị trí cũ với timestamp mới. Khi vòng di chuyển chậm, bước tiếp theo tiêu lại thời gian đứng yên; trace thật có hành khách nhảy 6,38 m/50 ms, bị SPEED/CORRECT rồi kick 4009. `scenario_failure_Error` tại PONG chỉ là hậu quả; `safeError` đã che lỗi `wait timeout`.
