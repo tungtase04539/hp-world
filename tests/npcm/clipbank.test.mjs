@@ -101,7 +101,7 @@ test('compensation equals NPCM0 per joint within 1e-6 radians, including world/l
     const captured = restFromSkeleton(body.skeleton);
     assert.deepEqual(captured.joints, donor.rest.joints);
     assert.equal(captured.world.length, 24); assert.equal(captured.dir.length, 24);
-    const corrected = restCompensateClip(donor.clips[0], donor.rest, captured);
+    const corrected = restCompensateClip(donor.clips[0], donor.rest, captured, { method: 'swing' });
     assert.notEqual(corrected, donor.clips[0]);
     assert.equal(corrected.name, 'Walk'); assert.equal(corrected.duration, donor.clips[0].duration);
     assert.deepEqual(compensateAll(donor.clips, donor.rest, captured).map(c => c.name), ['Walk']);
