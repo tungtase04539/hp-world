@@ -134,6 +134,8 @@ test('NX208 solo store and phone: assign names, list candidates, hide a downgrad
    const pickers=[...p.root.querySelectorAll('[data-helper-slot]')];assert.equal(pickers.length,2);
    for(const picker of pickers)assert.deepEqual([...picker.querySelectorAll('option')].map(option=>option.value),['',IDS[0],IDS[2]]);
    const line=p.root.querySelector('[data-helper-names]');assert.ok(line);assert.match(line.textContent,/Thảo/);assert.match(line.textContent,/Yến/);assert.doesNotMatch(line.textContent,/Mai/);
+   const counter=[...p.root.querySelectorAll('button')].find(button=>button.textContent===SHOP4_TEXT[lang].counter);
+   assert.ok(line.parentNode===counter.parentNode,'helper names share the counter controls panel');
   }finally{p.off();}
  }
  const persisted=f.raw.get(SHOP4_STORE_KEY),wallet=f.wallet.balance();f.setPoints(MIN-1);

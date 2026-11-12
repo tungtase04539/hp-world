@@ -269,13 +269,13 @@ export function mount(host,ctx={},params={}){
    button(detail,copy('restock'),()=>send('restock',{lotId:place.id,quantity:10}),!place.shopType);
    const items=(state.storage??[]).filter(item=>item.kind==='decor');for(const item of items)button(detail,copy('decor')+': '+item.id,()=>send('decor',{lotId:place.id,item:item.id}));
    if(place.kind!=='cart'&&place.open){const door=game.shop4Geometry?.lotDoor?.(place.id);if(door)button(actions,copy('enter'),()=>game.interior.enter(roomPlaces([place])[0]));}
-   if(namedIds.length){const names=node(card,'p',`${copy('helperNames')}: ${namedIds.map(id=>helperNames.get(id)).join(', ')}`);names.dataset.helperNames='';}
    button(actions,copy('counter'),async()=>{
     if(typeof game.startShop4Counter!=='function'){message('counter_unavailable');return;}
     const shift=await send('counter_start',{lotId:place.id});if(!shift)return;
     heartbeat=setInterval(()=>send('counter_heartbeat',{shiftId:shift.shiftId}),15000);
     try{const events=await game.startShop4Counter(shift);if(current()&&events)await send('counter_submit',{shiftId:shift.shiftId,events});}finally{clearInterval(heartbeat);}
    },!place.open);
+   if(namedIds.length){const names=node(actions,'p',`${copy('helperNames')}: ${namedIds.map(id=>helperNames.get(id)).join(', ')}`);names.dataset.helperNames='';names.style.flexBasis='100%';}
    if(!place.open)view.card('LockedNote',{reason:lang==='en'?'Open the shop to work the counter.':'Mở cửa hàng để đứng quầy.'},card);
   }
   node(content,'h3',copy('available'));for(const place of state.available.slice(0,limit)){
