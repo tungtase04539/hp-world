@@ -147,6 +147,9 @@ textarea.nqBoardControl {
   color: var(--accent-ink);
   overflow-wrap: anywhere;
 }
+[data-theme="night"] .nqBoardClose, [data-theme="night"] .nqBoardPreview {
+  background: color-mix(in srgb, var(--accent) 10%, var(--glass-solid));
+}
 .nqBoardList {
   display: grid;
   gap: var(--space-3);
