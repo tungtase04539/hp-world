@@ -213,4 +213,26 @@ These broader logs include missing `jose`, `ws` and `@electric-sql/pglite`, plus
 
 The primer's default acceptance CLI computes a root commit using Git ancestry, which this task prohibits. File-content checks are recorded in `content-audit.json`; final commit and clean-tree verification are recorded in `commit-state.json`.
 
-STATUS: NO-GO: NX170FU fixture migration implemented; missing dependencies prevent required green test and census verification
+## NX170FUFU native Mac validation (2026-11-12)
+
+| Test file | Pass | Fail | Skip | Duration (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| `server/test/anticheat_review.test.js` | 6 | 0 | 0 | 4839.051 |
+| `server/test/nx144_gift.test.js` | 48 | 0 | 0 | 31996.979 |
+| `server/test/nx145_world_buy_relationship.test.js` | 14 | 0 | 0 | 11613.975 |
+| `server/test/nx90_claim_relationship.test.js` | 8 | 0 | 0 | 6595.148 |
+| `server/test/nx170_actor_gate.test.js` | 8 | 0 | 0 | 15226.631 |
+| `server/test/nx102_route_census.test.js` | 11 | 0 | 0 | 36971.717 |
+| **Total** | **95** | **0** | **0** | **108183.062** |
+
+| Acceptance check | Native Mac result |
+| --- | --- |
+| Dependencies | `jose`, `ws` and PGlite resolve through the existing `server/node_modules`; no install required |
+| Historical NX170 regressions | All 64 original names pass; exact comparison in `required-summary.json` |
+| Actor gate | All eight tests pass, including `NX170 public demo rejects every age band except 16-17 and 18+` |
+| Production route census | 309 routes; 249 controls; 1494 probes; 0 coverage errors; 0 new gaps |
+| NX170 owned census | 25 baseline rows; 23 resolved; 2 intentional privacy unlink rows remain; 0 rejected writes |
+| New fixture regression | Exhausted-minor TOUR write returns 403 with no stamp/action; 3599-second minor and adult controls pass; fails on pinned fixture with 200 instead of 403 |
+| Evidence | `docs/NX170FUFU_REPORT.md`; `/Users/macstudio/hp-world-work/jobs-out/NX170FUFU/required-final.log` and `required-summary.json` |
+
+STATUS: GO
