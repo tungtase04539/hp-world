@@ -1,0 +1,1503 @@
+{
+  "version": 1,
+  "author": "Claude Design XD1",
+  "date": "2026-11-05",
+  "note": "Base tokens per material class. XD5 textures must fall inside albedo_srgb dark..light after de-lighting; XB3 reads roughness/metalness/normalStrength/wet. Wet response applied by XB4 wetness 0..1: albedo *= mix(1, wet.dark, w*porous_soaked); roughness = mix(r, wet.rough, w).",
+  "guards": {
+    "nonMetalAlbedoLinLum": [
+      0.02,
+      0.8
+    ],
+    "wallAlbedoLinLum": [
+      0.1,
+      0.75
+    ],
+    "metalF0LinLum": [
+      0.5,
+      0.95
+    ],
+    "neverPureWhite": "#F5F5F5 max",
+    "neverPureBlack": "#0E0E0E min"
+  },
+  "materials": [
+    {
+      "id": "wall.plaster_paint",
+      "class": "wall",
+      "desc": "Painted cement plaster (tube house, collective housing)",
+      "albedo_srgb": {
+        "dark": "#8C8478",
+        "typ": "#D9CDB4",
+        "light": "#EFE8DA"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2343,
+        "typ": 0.6171,
+        "light": 0.8113
+      },
+      "roughness": [
+        0.78,
+        0.92
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.72,
+        "rough": 0.55,
+        "puddle": false,
+        "porous": 0.7
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "wall.stucco_french",
+      "class": "wall",
+      "desc": "French-era lime stucco, ochre/cream wash",
+      "albedo_srgb": {
+        "dark": "#B08A4E",
+        "typ": "#D9B56E",
+        "light": "#EBD7A6"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2796,
+        "typ": 0.4893,
+        "light": 0.6901
+      },
+      "roughness": [
+        0.8,
+        0.94
+      ],
+      "metalness": 0,
+      "normalStrength": 0.7,
+      "wet": {
+        "dark": 0.7,
+        "rough": 0.55,
+        "puddle": false,
+        "porous": 0.8
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "wall.mould_trim",
+      "class": "wall",
+      "desc": "Cornices, window surrounds, columns (white/cream lime)",
+      "albedo_srgb": {
+        "dark": "#BDB6A6",
+        "typ": "#E4DED0",
+        "light": "#F1EDE4"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.4703,
+        "typ": 0.7329,
+        "light": 0.8487
+      },
+      "roughness": [
+        0.7,
+        0.88
+      ],
+      "metalness": 0,
+      "normalStrength": 0.5,
+      "wet": {
+        "dark": 0.75,
+        "rough": 0.5,
+        "puddle": false,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+    {
+      "id": "wall.ceramic_tile",
+      "class": "wall",
+      "desc": "Glazed ceramic facade tile 20x40 / 10x10 (1990s–2010s tube house)",
+      "albedo_srgb": {
+        "dark": "#7F8C8D",
+        "typ": "#C9C2B8",
+        "light": "#E8E2D8"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2519,
+        "typ": 0.5446,
+        "light": 0.7651
+      },
+      "roughness": [
+        0.18,
+        0.35
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.92,
+        "rough": 0.06,
+        "puddle": false,
+        "porous": 0.05
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 1
+    },
+    {
+      "id": "wall.terrazzo_washed",
+      "class": "wall",
+      "desc": "Washed-pebble render / terrazzo (đá rửa)",
+      "albedo_srgb": {
+        "dark": "#7A7368",
+        "typ": "#A39A8A",
+        "light": "#C5BCAB"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1739,
+        "typ": 0.3273,
+        "light": 0.5078
+      },
+      "roughness": [
+        0.82,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.68,
+        "rough": 0.6,
+        "puddle": false,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+    {
+      "id": "wall.brick_exposed",
+      "class": "wall",
+      "desc": "Exposed red clay brick (port sheds, extensions)",
+      "albedo_srgb": {
+        "dark": "#6E3A2A",
+        "typ": "#9A5B44",
+        "light": "#B9806A"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0651,
+        "typ": 0.1477,
+        "light": 0.2679
+      },
+      "roughness": [
+        0.82,
+        0.96
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.65,
+        "rough": 0.62,
+        "puddle": false,
+        "porous": 0.85
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1.5
+    },
+    {
+      "id": "wall.concrete_bare",
+      "class": "wall",
+      "desc": "Bare cast/precast concrete, formwork marks",
+      "albedo_srgb": {
+        "dark": "#6F6E69",
+        "typ": "#9C9A93",
+        "light": "#BDBBB3"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1555,
+        "typ": 0.3228,
+        "light": 0.4961
+      },
+      "roughness": [
+        0.85,
+        0.96
+      ],
+      "metalness": 0,
+      "normalStrength": 0.8,
+      "wet": {
+        "dark": 0.68,
+        "rough": 0.6,
+        "puddle": false,
+        "porous": 0.7
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "wall.glass_curtain",
+      "class": "wall",
+      "desc": "Curtain-wall glazing (high-rise), tinted",
+      "albedo_srgb": {
+        "dark": "#1F3438",
+        "typ": "#3A5458",
+        "light": "#6E8A8C"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0303,
+        "typ": 0.0795,
+        "light": 0.2339
+      },
+      "roughness": [
+        0.03,
+        0.1
+      ],
+      "metalness": 0,
+      "normalStrength": 0.1,
+      "wet": {
+        "dark": 1,
+        "rough": 0.03,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 3
+    },
+    {
+      "id": "roof.clay_tile",
+      "class": "roof",
+      "desc": "Clay roof tile (French scale or Vietnamese âm dương)",
+      "albedo_srgb": {
+        "dark": "#6B3322",
+        "typ": "#A0583A",
+        "light": "#C07A56"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0561,
+        "typ": 0.1476,
+        "light": 0.258
+      },
+      "roughness": [
+        0.72,
+        0.9
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.7,
+        "rough": 0.45,
+        "puddle": false,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "roof.metal_galv",
+      "class": "roof",
+      "desc": "Galvanised corrugated sheet (tôn kẽm), dull",
+      "albedo_srgb": {
+        "dark": "#7D8286",
+        "typ": "#A3A8AB",
+        "light": "#C4C8CA"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2204,
+        "typ": 0.3873,
+        "light": 0.5731
+      },
+      "roughness": [
+        0.38,
+        0.62
+      ],
+      "metalness": 0.85,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.95,
+        "rough": 0.2,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "roof.metal_painted",
+      "class": "roof",
+      "desc": "Pre-painted corrugated sheet (blue/red/green tôn)",
+      "albedo_srgb": {
+        "dark": "#2E4F69",
+        "typ": "#3F6E8C",
+        "light": "#5D8BA8"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0719,
+        "typ": 0.141,
+        "light": 0.2362
+      },
+      "roughness": [
+        0.45,
+        0.65
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.92,
+        "rough": 0.18,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "roof.metal_rust",
+      "class": "roof",
+      "desc": "Rusted corrugated sheet, streaked",
+      "albedo_srgb": {
+        "dark": "#4A2A1C",
+        "typ": "#7A4A30",
+        "light": "#A06A48"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.032,
+        "typ": 0.0925,
+        "light": 0.1825
+      },
+      "roughness": [
+        0.75,
+        0.95
+      ],
+      "metalness": 0.15,
+      "normalStrength": 1.1,
+      "wet": {
+        "dark": 0.75,
+        "rough": 0.45,
+        "puddle": false,
+        "porous": 0.3
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "roof.flat_waterproof",
+      "class": "roof",
+      "desc": "Flat concrete roof, bitumen/cement screed, stains",
+      "albedo_srgb": {
+        "dark": "#4E4C48",
+        "typ": "#7C7973",
+        "light": "#A29E96"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0726,
+        "typ": 0.192,
+        "light": 0.3434
+      },
+      "roughness": [
+        0.85,
+        0.96
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.62,
+        "rough": 0.3,
+        "puddle": true,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+    {
+      "id": "open.wood_shutter_painted",
+      "class": "open",
+      "desc": "Painted wooden louvre shutter / door",
+      "albedo_srgb": {
+        "dark": "#2F4E3A",
+        "typ": "#3E6B4A",
+        "light": "#6E9478"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0636,
+        "typ": 0.1203,
+        "light": 0.2585
+      },
+      "roughness": [
+        0.55,
+        0.75
+      ],
+      "metalness": 0,
+      "normalStrength": 0.8,
+      "wet": {
+        "dark": 0.8,
+        "rough": 0.35,
+        "puddle": false,
+        "porous": 0.3
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 1
+    },
+    {
+      "id": "open.wood_raw",
+      "class": "open",
+      "desc": "Weathered raw/varnished wood",
+      "albedo_srgb": {
+        "dark": "#4A3322",
+        "typ": "#6E4C33",
+        "light": "#94704F"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0394,
+        "typ": 0.0872,
+        "light": 0.1845
+      },
+      "roughness": [
+        0.6,
+        0.85
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.72,
+        "rough": 0.4,
+        "puddle": false,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 1
+    },
+    {
+      "id": "open.shutter_rollup",
+      "class": "open",
+      "desc": "Roll-up steel shutter (cửa cuốn), galvanised or painted",
+      "albedo_srgb": {
+        "dark": "#6B7075",
+        "typ": "#9AA0A4",
+        "light": "#BFC4C7"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.16,
+        "typ": 0.3469,
+        "light": 0.5468
+      },
+      "roughness": [
+        0.35,
+        0.55
+      ],
+      "metalness": 0.6,
+      "normalStrength": 0.8,
+      "wet": {
+        "dark": 0.95,
+        "rough": 0.2,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 2
+    },
+    {
+      "id": "open.aluminium_frame",
+      "class": "open",
+      "desc": "Anodised aluminium window/door frame",
+      "albedo_srgb": {
+        "dark": "#7E8285",
+        "typ": "#B5B9BC",
+        "light": "#D6D9DB"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2209,
+        "typ": 0.4815,
+        "light": 0.6904
+      },
+      "roughness": [
+        0.3,
+        0.45
+      ],
+      "metalness": 1,
+      "normalStrength": 0.3,
+      "wet": {
+        "dark": 1,
+        "rough": 0.15,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 1
+    },
+    {
+      "id": "open.glass_window",
+      "class": "open",
+      "desc": "Window glass (clear/light tint); interior via window rules",
+      "albedo_srgb": {
+        "dark": "#22302F",
+        "typ": "#3B4C4C",
+        "light": "#5E7271"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0266,
+        "typ": 0.0662,
+        "light": 0.1561
+      },
+      "roughness": [
+        0.02,
+        0.08
+      ],
+      "metalness": 0,
+      "normalStrength": 0.05,
+      "wet": {
+        "dark": 1,
+        "rough": 0.02,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 1
+    },
+    {
+      "id": "metal.steel_painted",
+      "class": "metal",
+      "desc": "Painted steel (cage balconies, railings, gates)",
+      "albedo_srgb": {
+        "dark": "#202224",
+        "typ": "#3A3D40",
+        "light": "#6A7075"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0158,
+        "typ": 0.0461,
+        "light": 0.1593
+      },
+      "roughness": [
+        0.4,
+        0.65
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.9,
+        "rough": 0.2,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 1
+    },
+    {
+      "id": "metal.steel_rust",
+      "class": "metal",
+      "desc": "Rusty steel (old railings, port gear)",
+      "albedo_srgb": {
+        "dark": "#4A2618",
+        "typ": "#7A4426",
+        "light": "#9C603A"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0291,
+        "typ": 0.0841,
+        "light": 0.1574
+      },
+      "roughness": [
+        0.75,
+        0.95
+      ],
+      "metalness": 0.2,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.78,
+        "rough": 0.45,
+        "puddle": false,
+        "porous": 0.3
+      },
+      "texelsPerMetre_T3": 512,
+      "tileMetres": 1
+    },
+    {
+      "id": "metal.stainless",
+      "class": "metal",
+      "desc": "Stainless steel (rooftop water tanks, carts)",
+      "albedo_srgb": {
+        "dark": "#9EA3A6",
+        "typ": "#C2C6C8",
+        "light": "#DADDDF"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.3622,
+        "typ": 0.5603,
+        "light": 0.7195
+      },
+      "roughness": [
+        0.22,
+        0.38
+      ],
+      "metalness": 1,
+      "normalStrength": 0.4,
+      "wet": {
+        "dark": 1,
+        "rough": 0.1,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+    {
+      "id": "metal.chrome",
+      "class": "metal",
+      "desc": "Chrome (motorbike mirrors, trims)",
+      "albedo_srgb": {
+        "dark": "#C8CACC",
+        "typ": "#DCDEDF",
+        "light": "#ECEDEE"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.5888,
+        "typ": 0.7279,
+        "light": 0.8458
+      },
+      "roughness": [
+        0.05,
+        0.15
+      ],
+      "metalness": 1,
+      "normalStrength": 0.1,
+      "wet": {
+        "dark": 1,
+        "rough": 0.05,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 0.5
+    },
+    {
+      "id": "ground.asphalt_new",
+      "class": "ground",
+      "desc": "New asphalt, dark, fine aggregate",
+      "albedo_srgb": {
+        "dark": "#1E1F21",
+        "typ": "#2B2C2E",
+        "light": "#3A3B3D"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0137,
+        "typ": 0.0251,
+        "light": 0.0436
+      },
+      "roughness": [
+        0.8,
+        0.92
+      ],
+      "metalness": 0,
+      "normalStrength": 0.7,
+      "wet": {
+        "dark": 0.55,
+        "rough": 0.12,
+        "puddle": true,
+        "porous": 0.4
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 4
+    },
+    {
+      "id": "ground.asphalt_old",
+      "class": "ground",
+      "desc": "Worn asphalt, grey, exposed aggregate, cracks",
+      "albedo_srgb": {
+        "dark": "#3B3B3A",
+        "typ": "#55554F",
+        "light": "#706F68"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0436,
+        "typ": 0.0899,
+        "light": 0.1582
+      },
+      "roughness": [
+        0.85,
+        0.96
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.55,
+        "rough": 0.15,
+        "puddle": true,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 4
+    },
+    {
+      "id": "ground.paver_concrete",
+      "class": "ground",
+      "desc": "Concrete pavers (square/hex), sidewalk",
+      "albedo_srgb": {
+        "dark": "#6E6A62",
+        "typ": "#9B958A",
+        "light": "#B9B3A6"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.145,
+        "typ": 0.303,
+        "light": 0.4531
+      },
+      "roughness": [
+        0.82,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.62,
+        "rough": 0.3,
+        "puddle": true,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "ground.paver_terracotta",
+      "class": "ground",
+      "desc": "Red/terracotta sidewalk tile, worn",
+      "albedo_srgb": {
+        "dark": "#6C3B2B",
+        "typ": "#94553D",
+        "light": "#B27458"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0649,
+        "typ": 0.1313,
+        "light": 0.2266
+      },
+      "roughness": [
+        0.7,
+        0.9
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.65,
+        "rough": 0.25,
+        "puddle": true,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "ground.stone_paving",
+      "class": "ground",
+      "desc": "Light granite square paving (civic squares)",
+      "albedo_srgb": {
+        "dark": "#8C877E",
+        "typ": "#B5AFA4",
+        "light": "#D1CBC0"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2441,
+        "typ": 0.4316,
+        "light": 0.6007
+      },
+      "roughness": [
+        0.7,
+        0.88
+      ],
+      "metalness": 0,
+      "normalStrength": 0.8,
+      "wet": {
+        "dark": 0.68,
+        "rough": 0.2,
+        "puddle": true,
+        "porous": 0.3
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 3
+    },
+    {
+      "id": "ground.kerb_granite",
+      "class": "ground",
+      "desc": "Granite kerb stone",
+      "albedo_srgb": {
+        "dark": "#6A6863",
+        "typ": "#8E8B84",
+        "light": "#ABA79F"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1386,
+        "typ": 0.2588,
+        "light": 0.388
+      },
+      "roughness": [
+        0.65,
+        0.85
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.7,
+        "rough": 0.25,
+        "puddle": false,
+        "porous": 0.3
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+    {
+      "id": "ground.embankment_stone",
+      "class": "ground",
+      "desc": "Kè stone (river embankment), algae near waterline",
+      "albedo_srgb": {
+        "dark": "#4E4B44",
+        "typ": "#6F6B62",
+        "light": "#8E897E"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0707,
+        "typ": 0.1478,
+        "light": 0.2515
+      },
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 1.2,
+      "wet": {
+        "dark": 0.6,
+        "rough": 0.2,
+        "puddle": false,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 3
+    },
+    {
+      "id": "ground.soil",
+      "class": "ground",
+      "desc": "Compacted soil / dirt verge",
+      "albedo_srgb": {
+        "dark": "#4A3A2A",
+        "typ": "#6B5440",
+        "light": "#8A7058"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0465,
+        "typ": 0.0984,
+        "light": 0.177
+      },
+      "roughness": [
+        0.88,
+        1
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.55,
+        "rough": 0.35,
+        "puddle": true,
+        "porous": 0.9
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+    {
+      "id": "ground.grass",
+      "class": "ground",
+      "desc": "Park lawn / verge grass (tropical, mid green)",
+      "albedo_srgb": {
+        "dark": "#3A5226",
+        "typ": "#58743A",
+        "light": "#7A9452"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0708,
+        "typ": 0.1487,
+        "light": 0.2592
+      },
+      "roughness": [
+        0.85,
+        0.98
+      ],
+      "metalness": 0,
+      "normalStrength": 0.8,
+      "wet": {
+        "dark": 0.75,
+        "rough": 0.5,
+        "puddle": false,
+        "porous": 0.9
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+    {
+      "id": "ground.gravel",
+      "class": "ground",
+      "desc": "Gravel / port yard ballast",
+      "albedo_srgb": {
+        "dark": "#5C5953",
+        "typ": "#7F7B73",
+        "light": "#A19C92"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1004,
+        "typ": 0.1992,
+        "light": 0.3343
+      },
+      "roughness": [
+        0.88,
+        1
+      ],
+      "metalness": 0,
+      "normalStrength": 1.3,
+      "wet": {
+        "dark": 0.62,
+        "rough": 0.4,
+        "puddle": false,
+        "porous": 0.9
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "ground.concrete_yard",
+      "class": "ground",
+      "desc": "Port/yard concrete slab, oil stains, rail inset",
+      "albedo_srgb": {
+        "dark": "#5E5D59",
+        "typ": "#85837D",
+        "light": "#A6A39C"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1093,
+        "typ": 0.227,
+        "light": 0.367
+      },
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 0.7,
+      "wet": {
+        "dark": 0.62,
+        "rough": 0.18,
+        "puddle": true,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+    {
+      "id": "veg.bark",
+      "class": "veg",
+      "desc": "Tree bark (phượng/bàng/xà cừ), grey-brown",
+      "albedo_srgb": {
+        "dark": "#3A332C",
+        "typ": "#5A5047",
+        "light": "#7A6F63"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0345,
+        "typ": 0.0836,
+        "light": 0.1641
+      },
+      "roughness": [
+        0.85,
+        1
+      ],
+      "metalness": 0,
+      "normalStrength": 1.3,
+      "wet": {
+        "dark": 0.6,
+        "rough": 0.5,
+        "puddle": false,
+        "porous": 0.8
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+    {
+      "id": "veg.leaf_green",
+      "class": "veg",
+      "desc": "Leaf albedo (translucency see SPEC §4)",
+      "albedo_srgb": {
+        "dark": "#2D4A1E",
+        "typ": "#4A6E2C",
+        "light": "#6E8F44"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0555,
+        "typ": 0.1279,
+        "light": 0.2338
+      },
+      "roughness": [
+        0.55,
+        0.75
+      ],
+      "metalness": 0,
+      "normalStrength": 0.5,
+      "wet": {
+        "dark": 0.85,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "veg.flower_phuong",
+      "class": "veg",
+      "desc": "Phượng blossom red",
+      "albedo_srgb": {
+        "dark": "#8E1A12",
+        "typ": "#C7281A",
+        "light": "#E2452C"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0653,
+        "typ": 0.1373,
+        "light": 0.2061
+      },
+      "roughness": [
+        0.55,
+        0.7
+      ],
+      "metalness": 0,
+      "normalStrength": 0.3,
+      "wet": {
+        "dark": 0.85,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "veg.leaf_bang_red",
+      "class": "veg",
+      "desc": "Bàng winter leaf red/orange",
+      "albedo_srgb": {
+        "dark": "#7A2416",
+        "typ": "#B0432A",
+        "light": "#D06A3A"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0545,
+        "typ": 0.1341,
+        "light": 0.2402
+      },
+      "roughness": [
+        0.55,
+        0.75
+      ],
+      "metalness": 0,
+      "normalStrength": 0.5,
+      "wet": {
+        "dark": 0.85,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "fabric.canvas_awning",
+      "class": "fabric",
+      "desc": "Canvas awning / market umbrella (faded solid or stripe)",
+      "albedo_srgb": {
+        "dark": "#3A5A7A",
+        "typ": "#8FA6B5",
+        "light": "#D8CDB3"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0961,
+        "typ": 0.3645,
+        "light": 0.6152
+      },
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.7,
+        "rough": 0.6,
+        "puddle": false,
+        "porous": 0.8
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "fabric.tarp_plastic",
+      "class": "fabric",
+      "desc": "Plastic tarp (blue/orange), slight sheen",
+      "albedo_srgb": {
+        "dark": "#1F4E8C",
+        "typ": "#2E68B0",
+        "light": "#E07A2A"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0763,
+        "typ": 0.1361,
+        "light": 0.2993
+      },
+      "roughness": [
+        0.45,
+        0.65
+      ],
+      "metalness": 0,
+      "normalStrength": 0.4,
+      "wet": {
+        "dark": 0.92,
+        "rough": 0.2,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "fabric.laundry",
+      "class": "fabric",
+      "desc": "Laundry cloth (random bright)",
+      "albedo_srgb": {
+        "dark": "#6A6A8A",
+        "typ": "#B0A090",
+        "light": "#E8E0D0"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.152,
+        "typ": 0.3638,
+        "light": 0.7502
+      },
+      "roughness": [
+        0.85,
+        0.98
+      ],
+      "metalness": 0,
+      "normalStrength": 0.3,
+      "wet": {
+        "dark": 0.6,
+        "rough": 0.7,
+        "puddle": false,
+        "porous": 1
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "prop.plastic_stool",
+      "class": "prop",
+      "desc": "Moulded plastic (stools, tables, crates): red/blue/green",
+      "albedo_srgb": {
+        "dark": "#8C1F1A",
+        "typ": "#C2302A",
+        "light": "#2E5FA8"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0663,
+        "typ": 0.1375,
+        "light": 0.1159
+      },
+      "roughness": [
+        0.38,
+        0.55
+      ],
+      "metalness": 0,
+      "normalStrength": 0.2,
+      "wet": {
+        "dark": 0.95,
+        "rough": 0.15,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "prop.concrete_pole",
+      "class": "prop",
+      "desc": "Concrete utility pole, dusty, rust stains at bolts",
+      "albedo_srgb": {
+        "dark": "#76736C",
+        "typ": "#9A968D",
+        "light": "#B8B4AA"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1719,
+        "typ": 0.3061,
+        "light": 0.4573
+      },
+      "roughness": [
+        0.82,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 0.7,
+      "wet": {
+        "dark": 0.68,
+        "rough": 0.55,
+        "puddle": false,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+    {
+      "id": "prop.wire",
+      "class": "prop",
+      "desc": "Electric/telecom cable, black PVC, dusty",
+      "albedo_srgb": {
+        "dark": "#141414",
+        "typ": "#1E1E1E",
+        "light": "#2C2C2A"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.007,
+        "typ": 0.013,
+        "light": 0.0251
+      },
+      "roughness": [
+        0.45,
+        0.65
+      ],
+      "metalness": 0,
+      "normalStrength": 0,
+      "wet": {
+        "dark": 0.95,
+        "rough": 0.25,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "prop.container_paint",
+      "class": "prop",
+      "desc": "Container/crane paint, chalky, plain (no marks)",
+      "albedo_srgb": {
+        "dark": "#7A2A22",
+        "typ": "#3A5E86",
+        "light": "#C0782E"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0591,
+        "typ": 0.1062,
+        "light": 0.2483
+      },
+      "roughness": [
+        0.55,
+        0.78
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.88,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+    {
+      "id": "prop.sign_panel",
+      "class": "prop",
+      "desc": "Sign panel base (aluminium composite / tôn), lettering added by game",
+      "albedo_srgb": {
+        "dark": "#1E3E7A",
+        "typ": "#C8281E",
+        "light": "#F2C230"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0513,
+        "typ": 0.1389,
+        "light": 0.5768
+      },
+      "roughness": [
+        0.35,
+        0.55
+      ],
+      "metalness": 0,
+      "normalStrength": 0.2,
+      "wet": {
+        "dark": 0.92,
+        "rough": 0.15,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "veh.paint",
+      "class": "veh",
+      "desc": "Vehicle body paint (clearcoat 1, clearcoat roughness 0.05–0.12)",
+      "albedo_srgb": {
+        "dark": "#1A1A1C",
+        "typ": "#8C1E1E",
+        "light": "#E8E8E6"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0104,
+        "typ": 0.066,
+        "light": 0.8059
+      },
+      "roughness": [
+        0.25,
+        0.45
+      ],
+      "metalness": 0,
+      "normalStrength": 0.1,
+      "wet": {
+        "dark": 0.95,
+        "rough": 0.05,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "veh.plastic_black",
+      "class": "veh",
+      "desc": "Scooter body plastic, black/grey",
+      "albedo_srgb": {
+        "dark": "#151515",
+        "typ": "#232323",
+        "light": "#3A3A3A"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0075,
+        "typ": 0.0168,
+        "light": 0.0423
+      },
+      "roughness": [
+        0.4,
+        0.6
+      ],
+      "metalness": 0,
+      "normalStrength": 0.2,
+      "wet": {
+        "dark": 0.95,
+        "rough": 0.15,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "veh.rubber",
+      "class": "veh",
+      "desc": "Tyre rubber",
+      "albedo_srgb": {
+        "dark": "#121212",
+        "typ": "#1A1A1A",
+        "light": "#262626"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.006,
+        "typ": 0.0103,
+        "light": 0.0194
+      },
+      "roughness": [
+        0.8,
+        0.92
+      ],
+      "metalness": 0,
+      "normalStrength": 0.6,
+      "wet": {
+        "dark": 0.9,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "veh.glass",
+      "class": "veh",
+      "desc": "Vehicle glass (reflects sky probe)",
+      "albedo_srgb": {
+        "dark": "#101616",
+        "typ": "#1A2222",
+        "light": "#2A3434"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0074,
+        "typ": 0.0148,
+        "light": 0.0319
+      },
+      "roughness": [
+        0.02,
+        0.06
+      ],
+      "metalness": 0,
+      "normalStrength": 0,
+      "wet": {
+        "dark": 1,
+        "rough": 0.02,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "water.river_cam",
+      "class": "water",
+      "desc": "Cấm river: silty brown-green (absorption colour, not albedo)",
+      "albedo_srgb": {
+        "dark": "#3A3A26",
+        "typ": "#5A5634",
+        "light": "#7A7446"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0406,
+        "typ": 0.0908,
+        "light": 0.1707
+      },
+      "roughness": [
+        0.02,
+        0.08
+      ],
+      "metalness": 0,
+      "normalStrength": 0.3,
+      "wet": {
+        "dark": 1,
+        "rough": 0.02,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+    {
+      "id": "water.tambac_lake",
+      "class": "water",
+      "desc": "Tam Bạc / lakes: green-brown, calmer",
+      "albedo_srgb": {
+        "dark": "#2E3A28",
+        "typ": "#46553A",
+        "light": "#62704E"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0376,
+        "typ": 0.081,
+        "light": 0.1473
+      },
+      "roughness": [
+        0.01,
+        0.05
+      ],
+      "metalness": 0,
+      "normalStrength": 0.2,
+      "wet": {
+        "dark": 1,
+        "rough": 0.01,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    }
+  ]
+}

@@ -5,7 +5,8 @@ import {createHash,createHmac,randomUUID} from 'node:crypto';
 import {createOwnershipState,queuePosition,passiveCap,recordActivity} from '../../../js/shared/v2/own.js';
 import {vnDay,isDayPlayed,gameHourFloat,realMsUntilGameHour} from '../../../js/shared/v2/clock.js';
 import {dailyCap,rankOf,freezeData,ledgerLimit} from '../../../js/shared/v2/econ.js';
-import {LEGACY_MAPS} from '../../../js/shared/v2/ids.js';
+import {LEGACY_MAPS,validId} from '../../../js/shared/v2/ids.js';
+import {triKyEligible} from '../../../js/shared/v2/npc80/tri_ky.js';
 import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopAccount,SHOP_TYPE_META,
  customersPerGameHour,tillStep,counterShift,recordShopSale,JOB_DAILY_CAP_SOURCES,JOB_DAILY_CAP_QUEST_KEY,shopIncomeStep,shopIntervalEnd,counterPositionOk,shopTrafficFactors} from '../../../js/shared/v2/shop_sim.js';
 import {ledger} from './quest3_store.js';
@@ -274,14 +275,18 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
   checked(validateShopIntent(body));
   return locked([id],async(q,emits)=>{
    const prior=await q.one('SELECT intent,result FROM v2_shop4_commands WHERE account_id=$1 AND request_id=$2',[id,body.requestId]);
-   if(prior){if(shopFingerprint(prior.intent)!==shopFingerprint(body))shop4Fail('idempotency_conflict');return prior.result;}
+   if(prior){
+    if(shopFingerprint(prior.intent)!==shopFingerprint(body))shop4Fail('idempotency_conflict');
+    return prior.result?.state?{...prior.result,state:{...prior.result.state,helperCandidates:await helperCandidates(q,id)}}:prior.result;
+   }
    const time=Math.floor(now());await flush(q,id);let before=await read(q,id);
    before=await accrue(q,id,before,time,emits);
    let result;
    if(body.kind.startsWith('counter_'))result=await counter(q,id,body,before,time,emits);
    else{
     if(body.lotId)await q.query('SELECT pg_advisory_xact_lock(hashtext($1))',['shop4:'+body.lotId]);
-    const change=checked(applyShopIntent(tables,before,id,body,{now:time,position:await position(id,q),frontDoors:await frontDoors(q),hotspots:await hotspots(q)}));
+    const triKyNpcIds=body.kind==='helper_npcs'?await helperCandidates(q,id):undefined;
+    const change=checked(applyShopIntent(tables,before,id,body,{now:time,position:await position(id,q),frontDoors:await frontDoors(q),hotspots:await hotspots(q),...(triKyNpcIds?{triKyNpcIds}:{})}));
     const settling=body.kind==='release';
     if(settling){const lot=before.lots[body.lotId];
      await pay(q,change.moves.map(m=>({...m,lotId:lot.id,purchaseKey:lot.purchaseKey})),{defer:true});
@@ -289,7 +294,7 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
     if(body.kind==='collect')await q.query("UPDATE v2_till SET amount=GREATEST(0,amount-$2) WHERE account_id=$1 AND bucket='shop'",[id,before.lots[body.lotId].till]);
     await save(q,before,change.state);await flush(q,id);
     if(body.kind==='close')await q.query('UPDATE v2_shop4_shifts SET finished=true WHERE account_id=$1 AND lot_id=$2 AND NOT finished',[id,body.lotId]);
-    result={ok:true,kind:body.kind,lotId:change.lotId,state:shopView(tables,await read(q,id),id,time)};
+    result={ok:true,kind:body.kind,lotId:change.lotId,state:{...shopView(tables,await read(q,id),id,time),helperCandidates:triKyNpcIds??await helperCandidates(q,id)}};
     if(change.lotId&&['claim','offer_accept','release'].includes(body.kind))emits.push(['v2.lot.changed',{lotId:change.lotId,area:change.lotId.split('.')[1].toUpperCase(),occupied:body.kind!=='release'}]);
    }
    await q.query('INSERT INTO v2_shop4_commands VALUES($1,$2,$3,$4)',[id,body.requestId,body,result]);return result;
@@ -357,7 +362,11 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
   if(Buffer.byteLength(JSON.stringify(result),'utf8')>MAX_BYTES)shop4Fail('occupancy_overflow',503);
   return result;
  }
- async function state(id){return locked([id],async(q,emits)=>{await flush(q,id);const s=await accrue(q,id,await read(q,id),Math.floor(now()),emits);return {...shopView(tables,s,id,now()),pending:(await rows(q,'SELECT ledger_key,amount,source FROM v2_shop4_settlements WHERE account_id=$1 AND NOT paid',[id]))};});}
+ async function helperCandidates(q,id){
+  const relationships=await rows(q,'SELECT npc_id,points FROM v2_npc_rel WHERE account_id=$1',[id]);
+  return freezeData(relationships.filter(row=>validId('npc',row.npc_id)&&row.npc_id.trim()===row.npc_id&&triKyEligible(row.points)).map(row=>row.npc_id).sort());
+ }
+ async function state(id){return locked([id],async(q,emits)=>{await flush(q,id);const s=await accrue(q,id,await read(q,id),Math.floor(now()),emits);return {...shopView(tables,s,id,now()),helperCandidates:await helperCandidates(q,id),pending:(await rows(q,'SELECT ledger_key,amount,source FROM v2_shop4_settlements WHERE account_id=$1 AND NOT paid',[id]))};});}
  async function tick(){
   const ids=(await rows(db,'SELECT DISTINCT account_id FROM v2_shop4_holders WHERE open ORDER BY account_id')).map(row=>row.account_id);
   for(const id of ids)await locked([id],async(q,emits)=>{await accrue(q,id,await read(q,id),Math.floor(now()),emits);});

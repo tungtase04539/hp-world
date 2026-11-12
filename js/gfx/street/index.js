@@ -97,6 +97,7 @@ export function combineStreetStats(plan,rows,view={}){
   out.resources=add(resources,['geometryBytes','textureBytes','cpuBackingBytes','rangeMetadataRows','gpuBytes','textures','canvases','renderTargets','warmRegistrations','leaseSlots','bakePeakBytes']);
   for(const key of ['sharedTextureBytes','sharedCpuBackingBytes'])out.resources[key]=Math.max(0,...resources.map(r=>r[key]??0));
   const limits=resources.map(r=>r.limitBytes).filter(Number.isFinite);out.resources.limitBytes=limits.length?Math.min(...limits):null;
+  out.resources.owners=resources.map(r=>r.owners);out.resources.shared=resources.find(r=>r.shared)?.shared??null;
   out.resources.fits=resources.every(r=>r.fits!==false)&&(out.resources.limitBytes===null||(out.resources.textureBytes+out.resources.sharedTextureBytes<=out.resources.limitBytes&&out.resources.cpuBackingBytes+out.resources.sharedCpuBackingBytes<=out.resources.limitBytes));
  }
  const diagnostics=parts=>{
@@ -132,7 +133,7 @@ export function retainedStreetVisuals(plan,options,factory){
  const api={meshes,get ready(){return ready;},get plan(){return lastPlan;},get owners(){return slots.map(s=>s?.owner??null);},replacePlan,
   update(camera,view){lastView=view??{};for(const slot of slots)slot?.owner.update(camera,view);synchronize();
    const stats=api.frameStats();if(stats.budget?.ok===false||stats.resources?.fits===false)throw Error('Combined street owners exceed literal budget: '+JSON.stringify(stats.budget));},
-  frameStats(){return combineStreetStats(lastPlan,slots.map(s=>s?.owner.frameStats()).filter(Boolean),lastView);},
+  frameStats(){return combineStreetStats(lastPlan,(slots.some(Boolean)?slots.map(s=>s?.owner).filter(Boolean):[...pendingOwners]).map(owner=>owner.frameStats()),lastView);},
   dispose(){if(disposed)return;disposed=true;revision++;for(const owner of pendingOwners)owner.dispose();pendingOwners.clear();for(const slot of slots)slot?.owner.dispose();slots.fill(null);meshes.length=0;}};
  replacePlan(plan);return api;
 }
@@ -295,7 +296,7 @@ export function buildStreetDressing(input,ctx){
  function hasFirstReady(){return firstReadyAtMs!==null&&current!==null;}
  function settlement(mode,ms){return mode==='firstReady'?{ready:readyFlag,planning,firstReadyAtMs,ms,mode}:{ready:true,planning:false,ms,source:planSource};}
  function notifySettled(error=null){
-  error??=disposed?Error('Street dressing disposed'):failure?Error(failure.message):null;
+  error??=disposed?Error('Street dressing disposed'):failure?Object.assign(Error(failure.message),{resources:failure.resources??null}):null;
   const now=streetNow();
   for(const waiter of waiters){
    if(!error&&!(waiter.mode==='firstReady'?hasFirstReady():isSettled()))continue;
@@ -306,7 +307,7 @@ export function buildStreetDressing(input,ctx){
   return new Promise((resolve,reject)=>{
    if(!qaAllowed())return reject(Error('Street whenSettled requires local QA'));
    if(disposed)return reject(Error('Street dressing disposed'));
-   if(failure)return reject(Error(failure.message));
+   if(failure)return reject(Object.assign(Error(failure.message),{resources:failure.resources??null}));
    if(!Number.isFinite(timeoutMs)||timeoutMs<=0)return reject(Error('Positive finite street settlement timeout required'));
    const mode=firstReady?'firstReady':'strict';
    if(firstReady?hasFirstReady():isSettled())return resolve(settlement(mode,0));
@@ -339,14 +340,14 @@ export function buildStreetDressing(input,ctx){
    meshes.splice(0,meshes.length,...fallback,...current.meshes);
    // Readiness includes a successful view update, not just asset acquisition.
    force=true;if(cameraNow)update(cameraNow);
-   if(!readyFlag)throw Error(failure?.message??'Street view is not ready');
+   if(!readyFlag)throw Object.assign(Error(failure?.message??'Street view is not ready'),{resources:failure?.resources??null});
    resolveFirst(api);notifySettled();return api;
   })().catch(error=>{if(token!==epoch)candidate?.dispose();else failed(error,token);throw error;});
   work.catch(()=>{});ready=work;
  }
  function failed(error,token){
   if(disposed||token!==epoch)return;
-  failure={message:error.message,phase:'activation'};removeCurrent();placements.settle(false);rejectFirst(error);notifySettled(error);force=true;
+  failure={message:error.message,phase:'activation',resources:error.resources??null};removeCurrent();placements.settle(false);rejectFirst(error);notifySettled(error);force=true;
  }
  function publish(){if(qaAllowed()&&globalThis.window?.__hp){window.__hp.gfx||={};window.__hp.gfx.street=api;}}
  function updateFallback(camera,view){
@@ -395,7 +396,7 @@ export function buildStreetDressing(input,ctx){
      if(!mesh.parent)ctx.scene.add(mesh);
      const wire=mesh.name.includes('wire');if(wire?!STREET_WIRES||hiddenWires:hiddenKit)mesh.visible=false;
     }
-   }catch(error){failure={message:error.message,phase:'update'};removeCurrent();placements.settle(false);notifySettled(error);}
+   }catch(error){failure={message:error.message,phase:'update',resources:error.resources??null};removeCurrent();placements.settle(false);notifySettled(error);}
   }
   updateFallback(camera,view);
   if(qaAllowed()&&updates.length<1000)updates.push(performance.now()-start);
@@ -464,7 +465,7 @@ export function buildStreetDressing(input,ctx){
    materials[b.key].calls++;materials[b.key].triangles+=b.activeTriangles;materials[b.key].submittedTriangles+=kit.costs.variants[b.lod][b.key]*b.mesh.count;
    if(b.mesh.castShadow){legacy.shadowTriangles+=b.activeTriangles;legacy.shadowSubmittedTriangles+=kit.costs.variants[b.lod][b.key]*b.mesh.count;}}
   for(const b of wires)if(b.mesh.visible){legacy.calls++;legacy.triangles+=b.triangles;legacy.submittedTriangles+=b.triangles;materials.wires.calls++;materials.wires.triangles+=b.triangles;materials.wires.submittedTriangles+=b.triangles;}
-  return {materials,...(frame??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
+  return {materials,...(frame??pending?.frameStats()??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
    legacyPlacement:placements.stats(),legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds,
    planStartedAtMs,firstReadyAtMs,lastPlanMs,lastPlanSlices,lastPlanYields,cancelledPlans,coalescedRefreshes,bootFactChanges:[...bootFactChanges],planSource,planKey,
    firstPlanMs,firstPlanSlices,planBusyMs,activationsWhilePlanning,refreshCauses:refreshCauses.map(row=>({...row,changed:[...row.changed]})),...taskYield.stats(),

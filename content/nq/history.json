@@ -1,0 +1,297 @@
+{
+  "schema": "nq.history/1",
+  "milestones": [
+    {
+      "id": "m1920_opening",
+      "year": 1920,
+      "text": {
+        "vi": "Ngày 15/10/1920 mở đầu hành trình của trường Bonnal. Tên Bonnal được đặt theo tên một viên chức Pháp.",
+        "en": "School life at Bonnal began on 15 October 1920. Its name referred to a French official."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "haiphong.gov.vn",
+          "url": "https://haiphong.gov.vn/tin-tuc-su-kien-noi-bat/truong-thpt-ngo-quyen-tram-nam-sang-mai-lua-tu-hao-54648",
+          "conf": "H"
+        },
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1f"
+    },
+    {
+      "id": "m1929_youth_cell",
+      "year": 1929,
+      "text": {
+        "vi": "Khoảng năm 1929, tại Bonnal có một chi bộ thanh niên cộng sản hoạt động giữa phong trào học sinh.",
+        "en": "Around 1929, a communist youth cell was active among Bonnal students."
+      },
+      "conf": "L",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1e"
+    },
+    {
+      "id": "m1945_august",
+      "year": 1945,
+      "text": {
+        "vi": "Trong Cách mạng tháng Tám 1945, học sinh của trường góp sức vào phong trào giành chính quyền ở Hải Phòng.",
+        "en": "During the August Revolution of 1945, students joined the movement to take power in Hải Phòng."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "baophapluat.vn",
+          "url": "https://baophapluat.vn/nho-mai-truong-xua-post14727.html",
+          "conf": "H"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "m1946_binh_chuan",
+      "year": 1946,
+      "text": {
+        "vi": "Từ năm 1946, tên Bình Chuẩn gắn với một chặng đường mới của nhà trường.",
+        "en": "In 1946, Bình Chuẩn became the name used for the school."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "baophapluat.vn",
+          "url": "https://baophapluat.vn/bonnal-binh-chuan-ngo-quyen-truong-thpt-dau-tien-cua-mien-duyen-hai-bac-bo-post69593.html",
+          "conf": "H"
+        },
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "m1948_ngo_quyen",
+      "year": 1948,
+      "text": {
+        "vi": "Năm 1948 ghi dấu việc nhà trường nhận tên Ngô Quyền, tên gọi còn được dùng hôm nay.",
+        "en": "The school took the name Ngô Quyền in 1948 and continues to use it today."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "baophapluat.vn",
+          "url": "https://baophapluat.vn/bonnal-binh-chuan-ngo-quyen-truong-thpt-dau-tien-cua-mien-duyen-hai-bac-bo-post69593.html",
+          "conf": "H"
+        },
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "m1972_front",
+      "year": 1972,
+      "text": {
+        "vi": "Năm 1972, nhiều học sinh rời ghế nhà trường để lên đường ra mặt trận.",
+        "en": "In 1972, many students left their classrooms for service at the front."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "baophapluat.vn",
+          "url": "https://baophapluat.vn/bonnal-binh-chuan-ngo-quyen-truong-thpt-dau-tien-cua-mien-duyen-hai-bac-bo-post69593.html",
+          "conf": "H"
+        },
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "m1979_flower_basket",
+      "year": 1979,
+      "text": {
+        "vi": "Một lẵng hoa từ Chủ tịch nước gửi tới trường năm 1979 là dấu mốc được ghi lại trong tư liệu.",
+        "en": "Records note a flower basket sent to the school by the President in 1979."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1d"
+    },
+    {
+      "id": "m1980_labour_third",
+      "year": 1980,
+      "text": {
+        "vi": "Năm 1980, trường đón nhận sự ghi nhận bằng Huân chương Lao động hạng ba.",
+        "en": "A Third Class Labour Order marked recognition of the school in 1980."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1a"
+    },
+    {
+      "id": "m1985_labour_second",
+      "year": 1985,
+      "yearEnd": 1990,
+      "text": {
+        "vi": "Huân chương Lao động hạng nhì được ghi nhận trong giai đoạn 1985–1990.",
+        "en": "A Second Class Labour Order is recorded for 1985–1990."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1a"
+    },
+    {
+      "id": "m2000_labour_first",
+      "year": 2000,
+      "text": {
+        "vi": "Bước sang năm 2000, trường được trao Huân chương Lao động hạng nhất.",
+        "en": "The year 2000 brought the school a First Class Labour Order."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1a"
+    },
+    {
+      "id": "m2005_national_standard",
+      "year": 2005,
+      "text": {
+        "vi": "Tháng 5/2005 đánh dấu việc trường được công nhận đạt chuẩn quốc gia.",
+        "en": "National-standard recognition for the school dates to May 2005."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1b"
+    },
+    {
+      "id": "m2005_anniversary",
+      "year": 2005,
+      "text": {
+        "vi": "Ngày 15/10/2005, dịp tròn 85 năm, trường đón Huân chương Độc lập hạng ba.",
+        "en": "On 15 October 2005, the 85-year celebration included the award of a Third Class Independence Order."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "baophapluat.vn",
+          "url": "https://baophapluat.vn/nho-mai-truong-xua-post14727.html",
+          "conf": "H"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "m2015_independence_second",
+      "year": 2015,
+      "text": {
+        "vi": "Năm 2015 bổ sung Huân chương Độc lập hạng nhì vào những ghi nhận dành cho trường.",
+        "en": "The school received a Second Class Independence Order in 2015."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "vi.wikipedia.org",
+          "url": "https://vi.wikipedia.org/wiki/Trường_Trung_học_phổ_thông_Ngô_Quyền,_Hải_Phòng",
+          "conf": "M"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "5.1c"
+    },
+    {
+      "id": "m2020_centenary",
+      "year": 2020,
+      "text": {
+        "vi": "Tối 19/11/2020, cuộc gặp kỷ niệm 100 năm quy tụ các thế hệ đã gắn bó với mái trường.",
+        "en": "On the evening of 19 November 2020, generations gathered to mark a century of school life."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "haiphong.gov.vn",
+          "url": "https://haiphong.gov.vn/tin-tuc-su-kien-noi-bat/truong-thpt-ngo-quyen-tram-nam-sang-mai-lua-tu-hao-54648",
+          "conf": "H"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "m2021_named_classrooms",
+      "year": 2021,
+      "text": {
+        "vi": "Năm 2021, tư liệu ghi nhận mô hình phòng học danh nhân, đưa ký ức về người xưa vào không gian học tập.",
+        "en": "A 2021 report describes named classrooms that bring memories of past school figures into everyday learning."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "giaoduc.net.vn",
+          "url": "https://giaoduc.net.vn/giao-duc-24h/ngoi-truong-co-nhieu-phong-hoc-danh-nhan-o-hai-phong-post214748.gd",
+          "conf": "H"
+        }
+      ],
+      "approved": true
+    }
+  ]
+}
