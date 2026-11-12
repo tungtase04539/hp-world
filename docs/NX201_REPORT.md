@@ -313,3 +313,7 @@ No push, deployment, release, dependency install, GPU tool or child agent was us
 The local commit uses a Vietnamese message and the required co-author trailer.
 
 STATUS: GO
+
+## NX201F review follow-up
+
+Bỏ `server/test/nx201_kf1b_callbacks.test.js` (chạy lồng lại ca KF1b đã chạy trong kf1b_authority.test.js); phần đếm đã được kf1b_authority + nx201_kite_rewards.test.js phủ.
