@@ -2559,6 +2559,26 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     cùng lệnh) ⇒ trình CI tắt 45 phút. Luật: lệnh khởi động lại chỉ chứa start_all, rồi KIỂM có tiến trình mới (Get-CimInstance theo tên tệp).
     (f) Việc đo năng lực (NXZe, I1soak) không bao giờ có "máy yên" trên Mac dùng chung ⇒ đo theo ƯU TIÊN CPU (crit_ids, việc khác nice 15),
     cổng "tải của người khác" = load1 − CPU cây tiến trình của mình ≤ 1,0×ncpu, ABBA xen kẽ, ngưỡng chấp nhận giữ nguyên.
+103. **13/11 02:15–04:30: ổ C, git, CI, chữ phát hành, phụ thuộc — các bẫy mới** —
+    (a) Một blob hỏng CRC trong pack 4,4 GB (từ lần ổ đầy 11/11) làm MỌI `gc --auto` (60 pack > 50) thất bại và bỏ lại tmp_pack 1,8 GB/lần
+    ⇒ 41 GB rác. Vá: lấy blob tốt từ repo Mac, tự ghi object rời bằng zlib (`hash-object -w` KHÔNG ghi khi object đã có trong pack), git tự lùi
+    sang bản rời; xoá tmp_pack_* khi không có gc chạy; `git gc` một lần ⇒ 2 pack. Dấu hiệu: "bad packed object CRC" trong lệnh commit/merge.
+    (b) Việc Mac phải ĐỌC được mọi tệp laptop mà đặc tả nhắc (thiết kế jobs-out/<X>/DESIGN…, đầu vào) — NQ10 NO-GO vì DESIGN_1211.md chỉ ở laptop.
+    macq `specRefAttachments` tự đính kèm tệp ≤ 2 MiB đặc tả nhắc bằng đường laptop (jobs-out|box-attach|phaseD/jobs).
+    (c) Cổng chữ phát hành tĩnh (tools/source_text_context.mjs) từ chối chữ content/** và chữ người chơi vẽ lên canvas ("Computed member in text
+    flow") ⇒ KHÔNG nới cổng: API nguồn gốc js/shared/ui_text.js (TXP1a: contentTable/contentText/userText + bồn duy nhất drawUiText/setUiText)
+    + luật bộ phân loại + quét nhãn hiệu content JSON (TXP1, ← CZP1). Luật cho mọi gói vẽ chữ: jobs-out/TXP1/TEXT_RULE.md. Tách API ra gói
+    không phụ thuộc giúp NQ/SC chạy sớm ~4 giờ.
+    (d) depsd KHÔNG rút DEPS_OK đã phát: thêm phụ thuộc cho việc đã có DEPS_OK (NQ18) thì việc vẫn chạy ⇒ phải đổi AFTER của chính job
+    (vd AFTER='^NOIBO_MERGED TXP1a[cFUB0-9]*\\s') hoặc tag mới (NQ18c).
+    (e) Regex có dấu gạch chéo ngược KHÔNG ghi qua sed/heredoc bash/template literal lồng nhau (mất \\s 3 lần đêm nay) ⇒ ghi bằng node với
+    String.fromCharCode(92), rồi KIỂM bằng new RegExp(...).test() trên chuỗi mẫu (cả chuỗi đúng lẫn chuỗi phải trượt).
+    (f) Job FU trên làn Mac cần dòng "# Task: …/<tag>-FOLLOWUP.md" để macq lấy đặc tả (không có ⇒ MAC_BADJOB); dòng 29 lời nhắc advreview lấn
+    LANE OVERRIDE ⇒ sửa tận dòng gốc, không chỉ thêm đoạn "override" ở cuối.
+    (g) CI: hp-box:3 (trixie glibc 2.41, Node 24.22.3; uWS cần GLIBC_2.38) cho CI qua CI_IMAGE trong start_all; volume assets_lite/horizon
+    theo ASSETS_SHA; tệp chết SIGKILL/SIGTRAP chạy lại riêng; khoá mồ côi khi ssh vps2 rớt ⇒ ATTACH/WAIT/RECLAIM (CI_LOCK_*). Lỗi V8 wasm
+    "Check failed: jit_page_->allocations_" hiếm, có ở mọi Node 24 hiện có.
+    (h) MIG3: canary đạt 13/11 03:55 nhưng HOÃN cắt chuyển khi công cụ laptop còn đổi liên tục (mỗi sửa gốc buộc port lại + rebase restart plan).
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
