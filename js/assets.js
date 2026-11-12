@@ -1,13 +1,19 @@
 import { Box3, Vector3, RGBAFormat, UnsignedByteType, NearestFilter, LinearFilter, REVISION } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { IS_MOBILE, LITE, TIER } from './device.js';
+import { IS_MOBILE, LITE, TIER, GRAPHICS } from './device.js';
 import { fetchGlbParts } from './glbparts.js';
 import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB bị địa danh tự dựng thay — không preload, không đăng ký
 import { entryPoint } from './entrypoint.js';    // D2-13: điểm vào (#khu= / vị trí cuối của máy này) biết trước khi dựng thế giới
 import { SPAWNS } from './shared/spawns.js';
 import { LM } from './mapdata.js';               // tâm địa danh — CHỈ để xếp thứ tự preload, không phải toạ độ đặt model
+import { configureN1Assets } from './n1_assets.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
+// Shared with the asset scanner/build pipeline: both source and lite must exist at ASSETS_SHA.
+export const N2_FILES = ['assets/n2/phuong_do_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/anh_trang_bien_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/trung_thu_male.glb', 'assets/n2/trung_thu_female.glb'];
+// Split outfits and shared bodies must be visible to the asset scanner and release packager.
+export const N2_SPLIT_FILES = ['assets/n2s/N1_body_male.glb', 'assets/n2s/anh_trang_bien_male.glb', 'assets/n2s/cong_so_male.glb', 'assets/n2s/hai_dang_male.glb', 'assets/n2s/long_van_male.glb', 'assets/n2s/pho_cang_male.glb', 'assets/n2s/phuong_do_male.glb', 'assets/n2s/tet_male.glb', 'assets/n2s/trung_thu_male.glb', 'assets/n2s/N1_body_female.glb', 'assets/n2s/anh_trang_bien_female.glb', 'assets/n2s/cong_so_female.glb', 'assets/n2s/hai_dang_female.glb', 'assets/n2s/long_van_female.glb', 'assets/n2s/pho_cang_female.glb', 'assets/n2s/phuong_do_female.glb', 'assets/n2s/tet_female.glb', 'assets/n2s/trung_thu_female.glb'];
+export const N1_FILES = { male: 'assets/N1_Nam.glb', female: 'assets/N1_Nu.glb' };
 
 // ============================================================
 // Bộ nạp công trình GLB chất lượng cao — tải thông minh:
@@ -36,14 +42,14 @@ let _compileRT = () => null;   // RT của đường vẽ thật (composer: scen
 const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 // Ghim theo COMMIT SHA (không dùng tên nhánh) → jsDelivr cache IMMUTABLE + đồng nhất trên mọi edge.
 // PHẢI cập nhật SHA này mỗi khi đổi asset (= HEAD nhánh assets-storage). Kiểm: tools/check_assets.mjs.
-const ASSETS_SHA = '8b8e42c';
+export const ASSETS_SHA = '0120be106238e95d8db230ce960061a1defa15ec';
 const JSDELIVR = 'https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@' + ASSETS_SHA + '/';
 const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/';
 // jsDelivr GIỚI HẠN 20MB/file → 3 công trình bản gốc >20MB dùng raw.githubusercontent (không giới hạn).
 // Cloudflare ('pages') GIỚI HẠN 25 MiB/tệp → tools/build_pages.mjs phát hành mọi bản gốc OVERSIZE dưới dạng
 // `<tệp>.part0…partN` (cắt nguyên byte, KHÔNG nén lại — js/glbparts.js) và fetchBuffer nối lại. Bản lite không bao giờ chia.
 // Thêm tệp vào đây = nó được chia phần ở bản dựng Cloudflare (tools/asset_urls.mjs parseOversize đọc đúng dòng này).
-const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/lechan.glb']);
+const OVERSIZE = new Set(['assets/n2/anh_trang_bien_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/phuong_do_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/trung_thu_female.glb', 'assets/n2/trung_thu_male.glb']);
 // BỘ ASSET NHẸ cho máy yếu/điện thoại (assets_lite/, sinh bằng tools/make_lite_assets.sh, ĐÃ ĐẨY lên
 // assets-storage 2026-09-05 — trước đó chưa bao giờ được đẩy nên mọi máy LITE gặp 404 rồi tải lại bản gốc).
 // LITE giờ = TIER ≤ 1 (device.js) — laptop cảm ứng KHÔNG còn bị đưa vào đây. Lite lỗi → forceFull thử lại NGAY.
@@ -74,12 +80,13 @@ const cdnURL = (u) => (ASSET_SRC === 'local' ? u
 export const assetURL = (url, forceFull) => cdnURL((LITE && !forceFull) ? url.replace(/^assets\//, 'assets_lite/') : url);
 // Bản lite của CÙNG model (twin LOD xa cho tier ≥ 2): luôn assets_lite/ — OVERSIZE chỉ áp cho tên bản gốc.
 export const assetLiteURL = (url) => cdnURL(url.replace(/^assets\//, 'assets_lite/'));
+configureN1Assets(N1_FILES, assetURL, assetLiteURL, fetchBuffer);
 
 // Cụm quanh ĐIỂM VÀO (D2-13: #khu= / vị trí cuối của máy này / tâm) tải NGAY ở màn chờ; công trình xa để streaming.
-const PRELOAD_RADIUS = IS_MOBILE ? 320 : 950;   // m — mobile chỉ preload cụm sát điểm xuất phát
-const PRELOAD_PARALLEL = IS_MOBILE ? 1 : 4;     // số model PARSE song song (parse là việc main thread)
+const PRELOAD_RADIUS = GRAPHICS.data ? 220 : 320;
+const PRELOAD_PARALLEL = LITE ? 1 : 4;     // chất lượng theo TIER; cảm ứng chỉ quyết định UI
 const STREAM_PARALLEL = 1;                      // trong game: 1 cái/lúc để không giật khung hình khi parse
-const FETCH_PARALLEL = IS_MOBILE ? 1 : 4;       // số file TẢI song song trong worker
+const FETCH_PARALLEL = LITE || GRAPHICS.data ? 1 : 4;
 const MOBILE_TEX_MAX = 512;                     // px — trần texture GLB khi tier ≤ 1 (điện thoại/máy yếu)
 const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
 const HIDE_LAYER = 31;                          // layer camera không vẽ: giấu model trong lúc biên dịch/upload
@@ -95,16 +102,50 @@ const LOD_TICK_MS = 500;
 const DETAIL_MAP_PX = 64;
 
 // ---------- Tải ngầm trong Worker (mạng chạy khi main thread đang bận buildWorld) ----------
-const fetchWorker = (() => {
+const FETCH_TIMEOUT_MS = 60000;               // một request treo không chiếm pool vô hạn
+// Shared by the worker and main-thread fallback. Only idle time is bounded;
+// large GLBs may take minutes while the response continues making progress.
+async function fetchWithIdleTimeout(url, idleMs) {
+  const controller = new AbortController();
+  let timer;
+  const reset = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), idleMs);
+  };
+  reset();
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    reset();
+    if (!response.body) return await response.arrayBuffer();
+    const reader = response.body.getReader();
+    try {
+      const chunks = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value.byteLength) { reset(); chunks.push(value); size += value.byteLength; }
+      }
+      const bytes = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      return bytes.buffer;
+    } finally { reader.releaseLock(); }
+  } finally { clearTimeout(timer); }
+}
+let fetchWorker = (() => {
   try {
     const src = 'const q=[];let active=0;const MAX=' + FETCH_PARALLEL + ';'
+      + fetchWithIdleTimeout.toString()
       + 'function next(){while(active<MAX&&q.length){const j=q.shift();active++;const t0=Date.now();'
-      + 'fetch(j.url).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();})'
+      + 'fetchWithIdleTimeout(j.url,' + FETCH_TIMEOUT_MS + ')'
       + '.then(b=>{self.postMessage({id:j.id,buf:b,t0,t1:Date.now()},[b]);})'
       + '.catch(e=>{self.postMessage({id:j.id,error:String(e&&e.message||e),t0,t1:Date.now()});})'
       + '.finally(()=>{active--;next();});}}'
       + 'self.onmessage=e=>{if(e.data.ping){self.postMessage({pong:1});return;}q.push(e.data);next();};';
-    return new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    try { return new Worker(url); } finally { URL.revokeObjectURL(url); }
   } catch (e) { return null; }
 })();
 const _pending = new Map();
@@ -129,22 +170,43 @@ if (fetchWorker) {
     _fetchLog.push({ url: p.url, started: e.data.t0, done: e.data.t1, bytes: e.data.buf ? e.data.buf.byteLength : 0, error: e.data.error || null });
     if (e.data.error) p.reject(new Error(e.data.error)); else p.resolve(e.data.buf);
   };
+  fetchWorker.onerror = (event) => {
+    event?.preventDefault?.();     // lỗi đã được chuyển thành retry, không báo thành lỗi dựng world
+    if (!fetchWorker) return;
+    fetchWorker.terminate(); fetchWorker = null;
+    if (_readyResolve) _readyResolve(false);
+    for (const p of _pending.values()) p.reject(new Error('Asset worker failed'));
+    _pending.clear();           // các lượt retry dùng fetch trên main thread, không gửi vào worker đã chết
+  };
 }
 // Bản gốc OVERSIZE ở chế độ 'pages' (Cloudflare): tải theo phần rồi nối (js/glbparts.js). 'local'/'cdn' tải nguyên tệp.
 function fetchBuffer(url) {
   if (ASSET_SRC === 'pages' && OVERSIZE.has(url.split('?')[0])) return fetchGlbParts(url, fetchOne);
   return fetchOne(url);
 }
+const _inflight = new Map();
 function fetchOne(url) {
   const abs = new URL(url, location.href).href;   // worker Blob có base URL blob: → URL tương đối KHÔNG resolve được
-  if (!fetchWorker) {
-    return fetch(abs).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); });
-  }
-  return new Promise((resolve, reject) => {
+  if (_inflight.has(abs)) return _inflight.get(abs);
+  const started = Date.now();
+  const p = fetchWorker ? new Promise((resolve, reject) => {
     const id = ++_fid;
     _pending.set(id, { resolve, reject, url });
     fetchWorker.postMessage({ id, url: abs });
-  });
+  }) : (async () => {
+    try {
+      const buf = await fetchWithIdleTimeout(abs, FETCH_TIMEOUT_MS);
+      _fetchLog.push({ url, started, done: Date.now(), bytes: buf.byteLength, error: null });
+      return buf;
+    } catch (err) {
+      _fetchLog.push({ url, started, done: Date.now(), bytes: 0, error: String(err.message || err) });
+      throw err;
+    }
+  })();
+  _inflight.set(abs, p);
+  const clear = () => _inflight.delete(abs);
+  p.then(clear, clear);         // lỗi không được cache: lần thử lại phải thực sự gửi request mới
+  return p;
 }
 
 // Hạ cỡ texture cho máy yếu NGAY sau khi load (canvas downscale) + giải phóng ảnh gốc khỏi RAM.
@@ -221,7 +283,8 @@ const hintDist = (u) => {
 // điểm vào tải trước; sort ổn định nên model không rõ vị trí (Infinity) giữ nguyên thứ tự tương đối và xuống cuối.
 const HINTS = ENTRY.src === 'center' ? PRELOAD_HINT : PRELOAD_HINT.slice().sort((a, b) => hintDist(a) - hintDist(b));
 const _hinted = new Map();
-for (const u of (IS_MOBILE ? HINTS.slice(0, 3) : HINTS).filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x))) {
+for (const u of HINTS.filter((x) => !IP_REMOVED.has(x) && !lmReplaced(x)
+  && (hintDist(x) < PRELOAD_RADIUS * PRELOAD_RADIUS || x === 'assets/nhahat.glb' || x === 'assets/lechan.glb'))) {
   const p = fetchBuffer(assetURL(u, false));
   p.catch(() => { });
   _hinted.set(u, p);
@@ -241,10 +304,10 @@ export function registerModel(def) {
   if (IP_REMOVED.has(def.url)) { console.info('[asset] gỡ vì bản quyền, chờ bản tự dựng:', def.url); return; }
   if (lmReplaced(def.url)) { console.info('[asset] địa danh tự dựng thay GLB (js/lm/registry.js; ?lmproc=off = GLB cũ):', def.url); return; }
   const isCentral = (def.x - ENTRY.x) * (def.x - ENTRY.x) + (def.z - ENTRY.z) * (def.z - ENTRY.z) < PRELOAD_RADIUS * PRELOAD_RADIUS;   // D2-13: quanh ĐIỂM VÀO
-  const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: null };
+  const d = { ...def, state: 'idle', preload: def.preload || isCentral, buf: _hinted.get(def.url) || null };
+  _hinted.delete(def.url);          // giữ và dùng lại cả hint của model được streaming sau này
   if (d.preload) {                 // bấm nút tải NGAY (worker) — buildWorld đang bận nhưng mạng thì rảnh
-    d.buf = _hinted.get(d.url) || fetchBuffer(assetURL(d.url, false));
-    _hinted.delete(d.url);
+    d.buf = d.buf || fetchBuffer(assetURL(d.url, false));
     d.buf.catch(() => { });        // lỗi xử lý ở start() (404 lite → thử bản gốc)
   }
   REGISTRY.push(d);
@@ -260,7 +323,12 @@ function start(d) {
   if (toastFn && d.name && !d.forceFull && !d.fails) toastFn(`⏳ Đang tải ${d.name}…`);
   const p = (d.buf && !d.forceFull) ? d.buf : fetchBuffer(assetURL(d.url, d.forceFull));
   d.buf = null;
-  p.then((buf) => new Promise((res, rej) => loader.parse(buf, '', res, rej)))
+  p.then(async (buf) => {
+    // Không nối parse GLB nặng vào cùng chuỗi microtask cập nhật màn chờ.
+    if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+    else await new Promise((resolve) => setTimeout(resolve, 0));
+    return new Promise((res, rej) => loader.parse(buf, '', res, rej));
+  })
     .then((gltf) => onLoaded(d, gltf))
     .catch((err) => onFail(d, err));
 }
@@ -366,7 +434,9 @@ function onLoaded(d, gltf) {
     d.place(gltf.scene);
     const roots = before ? _scene.children.filter((o) => !before.has(o)) : [];
     applyGlbEnv([gltf.scene, ...roots]);          // SAU place (xem applyGlbEnv) — bản gốc = bản lite = GLB_ENV_INTENSITY
-    if (toastFn && d.name) toastFn(`✓ ${d.name} sẵn sàng`);
+    // Asset readiness is diagnostic only. Player-facing HUD toasts are reserved
+    // for gameplay events, so keep this out of the visible toast pipeline.
+    if (d.name) console.info('[assets] ready', d.name);
     if (_renderer && before) {
       // Mọi object mới đặt vào scene (kể cả bản clone — Quán hoa ×5) → giấu ở layer ẩn cho tới khi
       // shader đã biên dịch (compileAsync = KHR_parallel_shader_compile, không chặn) và texture đã upload.
@@ -409,6 +479,28 @@ function queueReveal(roots, onDone) {
     .then(() => { item.compiled = true; });
 }
 
+// Share the existing pre-Start frame budget with late procedural content.
+// Already-uploaded textures are cheap no-ops in Three; no second uploader runs.
+export function queueWarmTextures(textures, { signal, deadlineAt = Infinity } = {}) {
+  if (!_renderer || signal?.aborted) return Promise.resolve();
+  return new Promise(resolve => {
+    const item = { roots: [], textures: [...new Set(textures)], compiled: true, onDone: finish, deadlineAt };
+    function finish() { signal?.removeEventListener('abort', cancel); resolve(); }
+    function cancel() {
+      const index = _reveal.indexOf(item);
+      if (index >= 0) { item.textures.length = 0; item.onDone = null; _reveal.splice(index, 1); }
+      if (_strip?.owner === item) {
+        // An abandoned partial image must be initialized again by its first
+        // real user, never sampled as though every strip had been uploaded.
+        _strip.t.needsUpdate = true; _strip = null;
+      }
+      finish();
+    }
+    signal?.addEventListener('abort', cancel, { once: true });
+    _reveal.push(item);
+  });
+}
+
 // Gọi MỖI KHUNG từ main.js: upload đúng 1 texture (2048² ≈ 8-13 ms, 4096² ≈ 35-45 ms) rồi hiện model
 // ở khung kế tiếp. Không còn khung 100-330 ms khi công trình đầu tiên lọt vào tầm nhìn.
 // W2-F (đo lộ trình 60 s xe máy Quang Trung NGAY sau Bắt đầu, 890M): 10-13 khung 34-74 ms trong 2 s đầu đều là upload
@@ -419,15 +511,15 @@ function queueReveal(roots, onDone) {
 // tham số (bỏ qua lần đẩy điểm ảnh bằng cách tạm thay state.texSubImage2D), rồi mỗi khung đẩy 1 DẢI ~6 MB hàng ảnh bằng
 // texSubImage2D(…, x, y, w, h, …, ImageBitmap) + UNPACK_SKIP_ROWS (WebGL2 cho phép chọn hình chữ nhật con của
 // TexImageSource), dải cuối → generateMipmap. Model vẫn ở layer ẩn tới khi đủ dải → không ai thấy texture dở dang.
-// Chỉ ảnh flipY=false RGBA8 (mọi texture GLTF); còn lại / WebGL1 → initTexture nguyên khối như cũ.
+// Chỉ ảnh flipY=false RGBA8 (mọi texture GLTF); còn lại → initTexture nguyên khối như cũ.
 const STRIP_BYTES = 6 * 1024 * 1024;
 let _strip = null;
-// beginSplit chặn state.texSubImage2D (nội bộ riêng của three r160) trong lúc initTexture — bản three khác: dùng đường
+// beginSplit chặn state.texSubImage2D (nội bộ riêng đã kiểm với three r186) trong lúc initTexture — bản three khác: dùng đường
 // tải nguyên khối cũ cho chắc (phản biện W2-F), kiểm lại chi tiết initTexture/texSubImage2D trước khi nới REVISION.
-const SPLIT_OK_REV = REVISION === '160';
+const SPLIT_OK_REV = REVISION === '186';
 function canSplit(t) {
   const im = t.image;
-  return !!(SPLIT_OK_REV && _renderer && _renderer.capabilities.isWebGL2 && im && typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap
+  return !!(SPLIT_OK_REV && _renderer && im && typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap
     && im.width <= _renderer.capabilities.maxTextureSize && im.height <= _renderer.capabilities.maxTextureSize
     && !t.flipY && t.format === RGBAFormat && t.type === UnsignedByteType && !t.isCompressedTexture && !(t.mipmaps && t.mipmaps.length));
 }
@@ -466,18 +558,26 @@ export function pumpAssetUploads(budgetMs = 0) {
   if (_bigGap > 0) _bigGap--;
   for (;;) {
     if (_strip) {
+      if (performance.now() >= _strip.owner?.deadlineAt) {
+        _strip.t.needsUpdate = true; _strip = null; continue;
+      }
       stepSplit();
       if (!budgetMs || performance.now() - t0 > budgetMs) return;
       continue;
     }
-    const it = _reveal[0];
-    if (!it || !it.compiled) return;
+    // A compiling GLB at the head must not block independent warm textures.
+    // Keep ordinary reveal order; only ready warm entries may bypass that head.
+    const it = _reveal[0]?.compiled ? _reveal[0] : _reveal.find(item => item.compiled && item.deadlineAt !== undefined);
+    if (!it) return;
+    if (performance.now() >= it.deadlineAt) {
+      _reveal.splice(_reveal.indexOf(it), 1); it.onDone?.(); continue;
+    }
     const t = it.textures[0];
     if (t) {
       const im = t.image, big = im && (im.width || 0) * (im.height || 0) >= 2048 * 2048;
       if (big && canSplit(t)) {
         it.textures.shift();
-        if (beginSplit(t)) { if (!budgetMs) return; continue; }   // initTexture (không điểm ảnh) chiếm khung này
+        if (beginSplit(t)) { _strip.owner = it; if (!budgetMs) return; continue; }   // initTexture (không điểm ảnh) chiếm khung này
         try { _renderer.initTexture(t); } catch (e) { }
       } else {
         if (!budgetMs && big && _bigGap > 0) return;
@@ -487,7 +587,7 @@ export function pumpAssetUploads(budgetMs = 0) {
       }
     } else {
       for (const r of it.roots) r.traverse((o) => { if (o.isMesh) o.layers.set(0); });
-      _reveal.shift();
+      _reveal.splice(_reveal.indexOf(it), 1);
       if (it.onDone) it.onDone();
     }
     if (!budgetMs || performance.now() - t0 > budgetMs) return;
@@ -598,7 +698,7 @@ function lodTick(p) {
       r.full.traverse((o) => { if (o.isMesh) o.castShadow = cast; });
     }
   }
-  pumpLite();
+  if (!GRAPHICS.data) pumpLite();
 }
 
 // Chẩn đoán (console: `(await import('./js/assets.js')).assetLodStats()`): trạng thái twin + cự ly + caster từng root.
@@ -612,10 +712,21 @@ export function assetLodStats() {
 }
 
 function report() {
-  if (!progressFn) return;
   const pre = REGISTRY.filter((d) => d.preload);
   const done = pre.filter((d) => d.state === 'done').length;
-  progressFn(done, pre.length);
+  if (progressFn) progressFn(done, pre.length);
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('hp3d:asset-progress', { detail: {
+      done, total: pre.length, failed: pre.filter((d) => d.state === 'failed').length,
+      retrying: pre.filter((d) => d.state === 'retry').length,
+      // Body bytes đã nhận đủ, không phải transfer hay tổng dung lượng tải cả thành phố.
+      bodyBytes: _fetchLog.reduce((s, r) => s + r.bytes, 0),
+    } }));
+  }
+}
+
+export function assetLoadStats() {
+  return REGISTRY.map(({ url, x, z, preload, state, fails, forceFull }) => ({ url, x, z, preload, state, fails: fails || 0, forceFull: !!forceFull }));
 }
 
 // Lấp đầy pool preload song song

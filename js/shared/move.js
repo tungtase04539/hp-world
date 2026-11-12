@@ -50,7 +50,7 @@
 // Teleport (hard flag): one step longer than max(TELEPORT_MIN_M, TELEPORT_MUL × that step's own limit).
 import { isWater, groundHeight, groundHeightNoDeck, BRIDGE_WAYS, ROADS_DT, ELEVATED_RI, nearestRiverPoint } from '../terrain.js';
 import { roadHW, sidewalkW } from '../xsection.js';
-import { MODE, MODE_VMAX, MODE_MOUNTED, PLAY_RADIUS, VALIDATE, LAND_H, JUMP_APEX } from './constants.js';
+import { MODE, VMODE, MODE_VMAX, MODE_MOUNTED, PLAY_RADIUS, VALIDATE, LAND_H, JUMP_APEX } from './constants.js';
 
 export const MOVE = Object.freeze({
   TIME_AHEAD_MS: -VALIDATE.TIME_BUDGET_MIN_MS,   // 100: client clock may lead real time by this much
@@ -75,6 +75,11 @@ export const MOVE = Object.freeze({
   TELEPORT_MIN_M: 12,        // dismount searches a free spot up to 8 m away (main.js dismount), mount snaps to the seat
   MOUNT_SLACK_M: 9,          // extra metres in a window that mounts / dismounts
   MOUNT_SLACK_MAX: 2,        // the 4 s window counts at most this many mount changes (EXPLOIT-MOUNT-TOGGLE)
+  // XE V2: the motorbike top speed dropped 16 → 11.11 m/s, which also shrank the 4 s window of an honest E-spammer
+  // (mount snaps 2.4 m ahead, dismount spots ≤ 5.7 m). A long window that CONTAINS a mount change keeps the old 16 m/s
+  // reference for its MOTORBIKE segments only (ring `tog`): exactly the old allowance there. Plain riding (no change in
+  // the window) is judged at the vehicle's own speed; on-foot samples get nothing extra (BUSY-slack farmer still caught).
+  TOGGLE_VREF: 16,
   FIRST_RADIUS_M: 15,        // first STATE after a (re)start may be this far from the anchor (spawn jitter, dismount)
   FIRST_RTT_S: 1,            // extra seconds of allowance for the first STATE (RTT / loading)
   MAX_GAP_S: 30,             // allowance for a single gap is capped at this many seconds
@@ -90,10 +95,12 @@ export const MOVE = Object.freeze({
 // violation codes (match js/shared/protocol.js CORRECT_REASON values)
 export const MV = Object.freeze({ OK: 0, SPEED: 1, TIME: 2, WATER: 3, OUT_OF_BOUNDS: 4, TELEPORT: 5, MODE: 6 });
 
-const LAND_MODES = Object.freeze([true, true, true, true, true, true, false, true]);   // BOAT is the only water mode
-export const isLandMode = (mode) => LAND_MODES[mode & 7];
-export const vmaxOf = (mode) => MODE_VMAX[mode & 7];
-export const isMountedMode = (mode) => MODE_MOUNTED[mode & 7];
+// XE V2: every table takes a "vmode" (0..15, constants.js vmodeOf: car = 12, bicycle = 13); a plain mode reads the same.
+const LAND_MODES = Object.freeze([true, true, true, true, true, true, false, true,
+  true, true, true, true, true, true, false, true]);   // BOAT is the only water mode
+export const isLandMode = (mode) => LAND_MODES[mode & 15];
+export const vmaxOf = (mode) => MODE_VMAX[mode & 15];
+export const isMountedMode = (mode) => MODE_MOUNTED[mode & 15];
 
 export function segDist(px, pz, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az;
@@ -262,6 +269,7 @@ export class MoveCheck {
     this.mk = new Uint8Array(n);        // 1 = this sample was judged as a mount change (busy-mount drop, MCF.MOUNT_CHANGE):
                                         //     the 1 s / 300 ms windows of later samples stop before it, like a real change
     this.allow = new Float64Array(n);   // cumulative allowance (m) up to this sample
+    this.tog = new Float64Array(n);     // XE V2: cumulative TOGGLE_VREF extra (m) of motorbike segments (see MOVE.TOGGLE_VREF)
     this.head = -1; this.count = 0;
     this.reset(0, 0, MODE.WALK, 0);
   }
@@ -290,13 +298,15 @@ export class MoveCheck {
   get lastZ() { return this.count ? this.z[this.head] : this.az; }
   get lastMode() { return this.count ? this.m[this.head] : this.amode; }
 
-  _push(t, x, z, mode, add, mount = 0) {
+  _push(t, x, z, mode, add, mount = 0, togAdd = 0) {
     const n = MOVE.RING;
     const prevAllow = this.count ? this.allow[this.head] : 0;
+    const prevTog = this.count ? this.tog[this.head] : 0;
     this.head = (this.head + 1) % n;
     this.t[this.head] = t; this.x[this.head] = x; this.z[this.head] = z; this.m[this.head] = mode;
     this.mk[this.head] = mount;
     this.allow[this.head] = prevAllow + add;
+    this.tog[this.head] = prevTog + togAdd;
     if (this.count < n) this.count++;
   }
 
@@ -369,7 +379,7 @@ export class MoveCheck {
     this.hard = false; this.lastDist = 0; this.lastLimit = 0; this.lastWin = 0; this.lastSpan = 0;
     const timeOk = this._time(clientMs16 & 0xffff, serverMs);
     const t = this.effT;
-    mode &= 7;
+    mode &= 15;   // XE V2: vmode (car / bicycle keep their own speed in the ring)
 
     // play disc
     const r2 = x * x + z * z;
@@ -396,6 +406,11 @@ export class MoveCheck {
     const sx = x - px, sz = z - pz;
     const step = Math.sqrt(sx * sx + sz * sz);
     const segAllow = stepAllowance(pmode, mode, dt);
+    // XE V2: what this segment would have been allowed at the old 16 m/s motorbike reference (only segments touching a
+    // MOTO/PILLION sample; counted in the 4 s window only when that window contains a mount change)
+    const m7p = pmode & 7, m7c = mode & 7;
+    const togSeg = m7p === MODE.MOTO || m7c === MODE.MOTO || m7p === MODE.PILLION || m7c === MODE.PILLION
+      ? Math.max(0, MOVE.TOGGLE_VREF * dt - segAllow) : 0;
     // a real WALK↔vehicle transition, or a server-dropped busy-mount STATE standing in for one (MCF.MOUNT_CHANGE):
     // the honest client force-dismounts beside a vehicle another session holds, which visually was a mount + dismount
     const forcedMount = (flags & MCF.MOUNT_CHANGE) !== 0;
@@ -439,7 +454,8 @@ export class MoveCheck {
         }
       }
       const slack = MOVE.SLACK_ADD_M + (mountChange ? MOVE.MOUNT_SLACK_M : 0);
-      const slackLong = MOVE.SLACK_ADD_M + Math.min(MOVE.MOUNT_SLACK_MAX, changes) * MOVE.MOUNT_SLACK_M;
+      const slackLong = MOVE.SLACK_ADD_M + Math.min(MOVE.MOUNT_SLACK_MAX, changes) * MOVE.MOUNT_SLACK_M
+        + (changes > 0 ? (this.tog[this.head] - this.tog[il] + togSeg) * MOVE.SLACK_MUL : 0);
       // lastWin (diagnostics, server CORRECT log): 1 = 1 s window, 2 = 300 ms burst window, 3 = 4 s long window,
       // 4 = first step after an anchor; lastSpan = client ms between the window start and the previous sample
       if (this._over(i, x, z, segAllow, slack)) { this.lastWin = 1; return MV.SPEED; }
@@ -453,16 +469,17 @@ export class MoveCheck {
     if (!timeOk) return MV.TIME;
 
     // vehicle rules: shared vehicles / boats / pillion need the server's confirmation
-    if (mode === MODE.CYCLO || mode === MODE.BOAT || mode === MODE.PILLION) {
+    const m7 = mode & 7;
+    if (m7 === MODE.CYCLO || m7 === MODE.BOAT || m7 === MODE.PILLION || mode === VMODE.CAR) {
       if (!(flags & MCF.VEHICLE_OK)) return MV.MODE;
     }
     // surface
     if (!(flags & MCF.SKIP_SURFACE)) {
-      if (mode === MODE.BOAT) { if (!waterOk(x, z)) return MV.MODE; }
+      if (m7 === MODE.BOAT) { if (!waterOk(x, z)) return MV.MODE; }
       else if (!landOk(x, z)) return MV.WATER;
     }
 
-    this._push(t, x, z, mode, segAllow, forcedMount ? 1 : 0);
+    this._push(t, x, z, mode, segAllow, forcedMount ? 1 : 0, togSeg);
     this.anchored = false;
     this.accepted++;
     return MV.OK;

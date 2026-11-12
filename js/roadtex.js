@@ -1,8 +1,11 @@
-// roadtex.js — VẬT LIỆU MẶT ĐƯỜNG (Đợt 3 WP6): 1 DataArrayTexture thủ tục (9 lớp) + 1 MeshPhongMaterial có shader
+import { gfx2On, applyRoadSurfaces } from './gfx/surfaces/road.js';
+import { WEATHER_WET_U, WEATHER_SURFACE_U } from './weather.js';
+// roadtex.js — VẬT LIỆU MẶT ĐƯỜNG (Đợt 3 WP6): 1 DataArrayTexture thủ tục (10 lớp) + 1 MeshPhongMaterial có shader
 // vạch kẻ cho TOÀN BỘ mạng đường (roadnet.js): nhựa, bê tông ngõ, 4 kiểu vỉa hè (theo SIDEWALK_BY_ROAD), bó vỉa, nắp
 // cống/song chắn rác, lớp "macro" (vết nứt, vá, dầu). Tất cả 1 draw call / ô / loại mesh.
 //
 // HỢP ĐỒNG ĐỈNH (roadnet.js): position, normal, uv, aSurf=(lớp, mã vạch kẻ MK|seed<<13|MỜ<<21, hw, d cách bó vỉa), aZeb=(u đầu, u cuối)
+// Mặt nhựa dùng kênh d cho số làn một chiều1..6; giá trị99 giữ bố trí vạch cũ.
 // - Lớp 0 nhựa: màu lấy theo TOẠ ĐỘ THẾ GIỚI (dải ↔ đa giác nút giao liền mạch), vạch kẻ theo (u dọc, v ngang) của dải.
 // - Vỉa hè: (u, d) của dải hoặc thế giới (cờ WUV) → ô gạch chạy dọc bó vỉa; d < 0,24 m = viên bó vỉa.
 // - Vì sao Phong chứ không Lambert: freezeStatic (world.js) chỉ GỘP MeshLambertMaterial — gộp lượt 1 xoá uv + đổi material
@@ -10,8 +13,8 @@
 // - Texture sRGB → mẫu trả về TUYẾN TÍNH. Sinh tất định (seed cố định) — A/B so ảnh được.
 // - DataArrayTexture (KHÔNG canvas) → không premultiply alpha; mipmap do GPU sinh.
 
-const L_ASPHALT = 0, L_CONCRETE = 1, L_GACH = 2, L_CARO = 3, L_TERRA = 4, L_CONSAU = 5, L_CURB = 6, L_DECAL = 7, L_MACRO = 8;
-export const ROAD_LAYERS = 9;
+const L_ASPHALT = 0, L_CONCRETE = 1, L_GACH = 2, L_CARO = 3, L_TERRA = 4, L_CONSAU = 5, L_CURB = 6, L_DECAL = 7, L_MACRO = 8, L_KEHO = 9;
+export const ROAD_LAYERS = 10;
 
 function mulberry(seed) {
   let a = seed >>> 0;
@@ -77,7 +80,7 @@ function tiles(L, S, N, rnd, pick, grout, bevel = 0.1) {
   }
 }
 
-function genLayers(S) {
+export function genLayers(S) {
   const P = S * S * 4, data = new Uint8Array(P * ROAD_LAYERS);
   const F = new Float32Array(P);   // lớp tạm dạng float
   const put = (layer, alpha) => { const off = layer * P; for (let i = 0; i < S * S; i++) { data[off + i * 4] = clamp255(F[i * 4]); data[off + i * 4 + 1] = clamp255(F[i * 4 + 1]); data[off + i * 4 + 2] = clamp255(F[i * 4 + 2]); data[off + i * 4 + 3] = alpha ? clamp255(alpha[i] * 255) : 255; } };
@@ -246,6 +249,29 @@ function genLayers(S) {
     for (let i = 0; i < 10; i++) blot(F, S, rnd() * S, rnd() * S, (10 + rnd() * 24) * px, (o, k) => { const m = 1 + 0.07 * k; F[o] *= m; F[o + 1] *= m * 0.99; F[o + 2] *= m * 0.96; });   // bụi cát
     put(L_MACRO, lo);
   }
+  // Hồ Tam Bạc: nền đá xám, viên 60×30 cm đỏ đất nung so le giữa hai cột.
+  {
+    const rnd = mulberry(149), n = fbm(S, [6, 18], [1, 0.5], rnd);
+    const cols = Array.from({ length: 12 }, () => ({ l: (rnd() - 0.5) * 8 }));
+    const slabs = Array.from({ length: 12 }, () => ({ l: (rnd() - 0.5) * 10 }));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const U = x * 1.8 / S, D = y * 1.8 / S, c = U < 0.9 ? 0 : 1;
+      const uc = U - c * 0.9, row = Math.min(5, Math.floor(D / 0.3));
+      const strip = uc < 0.3, red = !strip && row % 2 === c;
+      const tile = (row * 2 + c), info = red ? slabs[tile] : cols[tile];
+      const base = red ? [190, 156, 145] : [157, 160, 161];
+      const grain = red ? (rnd() - 0.5) * 10 : (rnd() - 0.5) * 18 + (rnd() < 0.12 ? -30 : 0) + (rnd() < 0.05 ? 24 : 0);
+      const m = (n[y * S + x] - 0.5) * 10 + grain + info.l;
+      const edge = Math.min(uc < 0.3 ? uc : uc - 0.3, uc < 0.3 ? 0.3 - uc : 0.9 - uc, D - row * 0.3, (row + 1) * 0.3 - D);
+      const k = edge < 1.8 / S ? 0.85 : edge < 3.6 / S ? 0.96 : 1;
+      const o = (y * S + x) * 4;
+      F[o] = (base[0] + m) * k; F[o + 1] = (base[1] + m - (red ? (info.l * 0.2) : 0)) * k;
+      F[o + 2] = (base[2] + m) * k;
+      // Cùng màu tại bốn biên: mip lặp không tạo đường chỉ tương phản qua ô 1,8 m.
+      if (x === 0 || y === 0 || x === S - 1 || y === S - 1) { F[o] = 155; F[o + 1] = 157; F[o + 2] = 157; }
+    }
+    put(L_KEHO);
+  }
   return data;
 }
 
@@ -258,6 +284,15 @@ varying vec2 vZeb;
 varying vec2 vRUv;
 varying vec3 vWP;
 float rnSpec = 1.0;
+uniform float uWeatherTime;
+uniform float uWeatherRain;
+uniform float uWeatherNight;
+uniform samplerCube uWeatherEnv;
+#ifndef RN_LITE
+uniform vec4 uWeatherLamps[4];
+#endif
+float rnPuddle = 0.0;
+float rnWetFace = 1.0;
 float rnHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 // vạch liền bề rộng w tâm c theo toạ độ x (AA theo đạo hàm)
 float rnLine(float x, float c, float w, float aa) { return 1.0 - smoothstep(w * 0.5 - aa, w * 0.5 + aa, abs(x - c)); }
@@ -285,6 +320,7 @@ const MAIN = /* glsl */`
       // mặt đứng: bó vỉa / mép lưng / nắp — bê tông, u dọc (2 m/ô), v = cao
       col = textureGrad(tRoad, vec3(vRUv.x * 0.5, 1.0 - vRUv.y * 2.0, 6.0), dUx * vec2(0.5, 2.0), dUy * vec2(0.5, 2.0)).rgb;
       if ((MKb & 1024) != 0) col *= 0.82;
+      if (Ly == 9) col *= 1.08;
       if ((MKb & 2048) != 0) col *= fract(vRUv.x * 1.0) < 0.5 ? vec3(1.2, 0.13, 0.09) : vec3(1.45);   // sơn đỏ-trắng (cầu)
       rnSpec = 0.1;
     } else if (Ly == 0) {
@@ -350,7 +386,15 @@ const MAIN = /* glsl */`
         if ((MKb & 2) != 0) paintY = max(paintY, max(rnLine(v, -0.11, 0.12, aaV), rnLine(v, 0.11, 0.12, aaV)));
         if ((MKb & 1) != 0) paintY = max(paintY, rnLine(v, 0.0, 0.15, aaV) * rnDash(u, 8.0, 3.0, aaU));
         if ((MKb & 16) != 0) paintC = rnLine(v, 0.0, 0.13, aaV) * rnDash(u, 9.0, 3.0, aaU);
-        if ((MKb & 8) != 0) paintW = max(paintW, max(rnLine(v, -lane, 0.12, aaV), rnLine(v, lane, 0.12, aaV)) * rnDash(u + 2.0, 9.0, 3.0, aaU));
+        if ((MKb & 8) != 0) {
+          float dividers=0.0;
+          if(dcurb>=0.5 && dcurb<=6.5) {
+            float laneCount=floor(dcurb+0.5);
+            for(int divider=1;divider<6;divider++)if(float(divider)<laneCount)
+              dividers=max(dividers,rnLine(v,-hw+2.0*hw*float(divider)/laneCount,0.12,aaV));
+          } else dividers=max(rnLine(v,-lane,0.12,aaV),rnLine(v,lane,0.12,aaV));
+          paintW=max(paintW,dividers*rnDash(u+2.0,9.0,3.0,aaU));
+        }
         if ((MKb & 4) != 0) paintW = max(paintW, max(rnLine(v, -(hw - 0.5), 0.15, aaV), rnLine(v, hw - 0.5, 0.15, aaV)));
         paintW *= lineOn; paintY *= lineOn; paintC *= lineOn;
         // zebra 3 m (sọc 0,5 m song song tim) + vạch dừng 0,4 m nửa phải làn tới
@@ -384,6 +428,25 @@ const MAIN = /* glsl */`
       vec2 gx = (MKb & 128) != 0 ? dWx / 3.0 : dUx / 3.0, gy = (MKb & 128) != 0 ? dWy / 3.0 : dUy / 3.0;
       col = textureGrad(tRoad, vec3(t, 1.0), gx, gy).rgb * macro * mix(0.9, 1.06, mac.a);
       rnSpec = 0.12;
+    } else if (Ly == 9) {
+      // Dải ven hồ riêng: 1.8 m theo cả hai trục, granite tại 30 cm sát đường.
+      col = textureGrad(tRoad, vec3(vRUv / 1.8, 9.0), dUx / 1.8, dUy / 1.8).rgb;
+      float cu = floor(vRUv.x / 0.9), uc = vRUv.x - cu * 0.9;
+      float th = rnHash(vec2(cu * 2.0 + step(0.3, uc), floor(vRUv.y / 0.3)) + vec2(seed * 1.7, 41.0));
+      bool redSlab = uc >= 0.3 && mod(floor(vRUv.y / 0.3), 2.0) == mod(cu, 2.0);
+      if (redSlab && th < 0.03) col *= vec3(0.90, 0.83, 0.80);
+      else if (redSlab && th < 0.05) col *= vec3(0.84, 0.99, 1.01);
+#ifndef RN_LITE
+      float tf = 1.0 - smoothstep(0.03, 0.08, max(aaU, aaV));
+      col *= 1.0 + tf * (th - 0.5) * 0.08;
+#endif
+      col *= mix(0.88, 1.04, mac.a) * mix(vec3(1.0), macro, 0.5);
+      if (dcurb < 0.30) {
+        col = textureGrad(tRoad, vec3(vRUv.x * 0.5, dcurb * 2.0, 6.0), dUx.xx * 0.5, dUy.xx * 0.5).rgb;
+        col *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, 0.02, dcurb));
+        col *= 1.0 - 0.22 * smoothstep(0.285, 0.298, dcurb);
+      }
+      rnSpec = 0.08;
     } else {
       // ---- VỈA HÈ (2..5): ô gạch theo dải (u dọc, d ngang) hoặc thế giới; viên bó vỉa khi d < 0,24 m ----
       bool w = (MKb & 128) != 0;
@@ -400,39 +463,76 @@ const MAIN = /* glsl */`
       }
       rnSpec = 0.08;
     }
+    // The macro sample is already available: wet patches add no texture fetch.
+    rnWetFace = face ? 0.0 : 1.0;
+    float edgePool = Ly == 0 ? smoothstep(hw - 1.1, hw - 0.2, abs(vRUv.y)) * 0.12 : 0.0;
+    rnPuddle = rnWetFace * smoothstep(0.51, 0.68, mac.a + edgePool) * smoothstep(0.18, 0.85, uWeatherWet);
+    col *= 1.0 - uWeatherWet * ((Ly == 0 ? 0.48 : 0.34) + 0.10 * rnPuddle);
+    col *= mix(vec3(1.0), vec3(0.94, 0.97, 1.0), uWeatherWet * 0.55);
     diffuseColor.rgb *= col;
+  }
+`;
+
+// Reuse the existing sky cubemap: no additional reflection target or pass.
+// Puddles use view-dependent Fresnel; a fixed four-lamp list comes from real heads.
+const WET_NORMAL = /* glsl */`
+#ifndef RN_LITE
+  if (rnPuddle * uWeatherRain > 0.001) {
+    vec2 cell = floor(vWP.xz * 1.4);
+    float h = rnHash(cell);
+    vec2 q = fract(vWP.xz * 1.4) - vec2(0.2 + h * 0.6, 0.2 + fract(h * 7.3) * 0.6);
+    float radius = length(q);
+    float age = fract(uWeatherTime * 1.3 + h);
+    float ring = cos((radius - age * 0.65) * 65.0) * exp(-abs(radius - age * 0.65) * 28.0);
+    float slope = ring * (1.0 - age) * rnPuddle * uWeatherRain * 0.045;
+    vec2 ripple = q / max(radius, 0.025) * slope;
+    normal = normalize(normal + mat3(viewMatrix) * vec3(ripple.x, 0.0, ripple.y));
+  }
+#endif
+`;
+const WET_REFLECT = /* glsl */`
+  if (uWeatherWet > 0.001 && rnWetFace > 0.5) {
+    vec3 wetView = normalize(cameraPosition - vWP);
+    float grazing = pow(1.0 - clamp(wetView.y, 0.0, 1.0), 3.0);
+    float reflection = uWeatherWet * mix(0.06, 0.45, rnPuddle) * (0.25 + grazing * 0.75);
+    vec3 wetNormal = inverseTransformDirection(normal, viewMatrix);
+    vec3 envDir = reflect(-wetView, wetNormal);
+    vec3 wetEnv = textureCube(uWeatherEnv, envDir).rgb;
+    outgoingLight = mix(outgoingLight, wetEnv, reflection);
+#ifndef RN_LITE
+    if (uWeatherNight > 0.001) {
+      vec2 viewAlong = wetView.xz / max(length(wetView.xz), 0.01);
+      for (int k = 0; k < 4; k++) {
+        vec4 lamp = uWeatherLamps[k];
+        vec2 delta = vWP.xz - lamp.xz;
+        float along = dot(delta, viewAlong);
+        float across = abs(delta.x * viewAlong.y - delta.y * viewAlong.x);
+        // A tall source is mirrored further toward the viewer at low eye angles.
+        float lampHeight = max(lamp.y - vWP.y, 1.0);
+        float reach = clamp(lampHeight * length(wetView.xz) / max(wetView.y, 0.16), 3.0, 24.0);
+        float streak = exp(-across * across / mix(0.35, 0.9, rnPuddle)) * exp(-pow((along - reach * 0.48) / (reach * 0.62), 2.0));
+        streak *= smoothstep(-1.5, 1.0, along) * (0.78 + 0.22 * rnHash(floor(vWP.xz * 3.0)));
+        outgoingLight += vec3(1.0, 0.66, 0.32) * streak * lamp.w * uWeatherNight * uWeatherWet * mix(0.025, 0.18, rnPuddle);
+      }
+    }
+#endif
   }
 `;
 
 // makeRoadMaterial(THREE, {size, anisotropy, lite}) → MeshPhongMaterial dùng chung cho mọi ô 'roads_*' / 'sidewalk_*'
 // Màu tạm mỗi lớp (trước khi Worker sinh xong texture ~100 ms — buildWorld còn chạy nhiều giây nên thực tế không thấy)
 const PLACEHOLDER = [[156, 153, 148, 128], [166, 162, 152, 255], [176, 172, 164, 255], [172, 136, 122, 255], [172, 134, 121, 255],
-  [156, 152, 145, 255], [190, 188, 180, 255], [0, 0, 0, 0], [200, 200, 200, 128]];
+  [156, 152, 145, 255], [190, 188, 180, 255], [0, 0, 0, 0], [200, 200, 200, 128], [174, 161, 154, 255]];
 // Sinh texture TRONG WORKER (Blob từ chính mã các hàm ở trên) → không tốn ~100 ms main thread lúc tải; lỗi → sinh đồng bộ.
 function genInWorker(S, done) {
   const fns = [mulberry, vnoise, fbm, blot, crack, tiles, genLayers].map((f) => f.toString()).join('\n');
-  const src = 'const L_ASPHALT=0,L_CONCRETE=1,L_GACH=2,L_CARO=3,L_TERRA=4,L_CONSAU=5,L_CURB=6,L_DECAL=7,L_MACRO=8,ROAD_LAYERS=' + ROAD_LAYERS + ';\n' +
+  const src = 'const L_ASPHALT=0,L_CONCRETE=1,L_GACH=2,L_CARO=3,L_TERRA=4,L_CONSAU=5,L_CURB=6,L_DECAL=7,L_MACRO=8,L_KEHO=9,ROAD_LAYERS=' + ROAD_LAYERS + ';\n' +
     'const clamp255=(v)=>(v<0?0:v>255?255:v|0);\n' + fns + '\nonmessage=(e)=>{const d=genLayers(e.data);postMessage(d,[d.buffer]);};';
   const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
   const w = new Worker(url);
   w.onmessage = (e) => { done(e.data); w.terminate(); URL.revokeObjectURL(url); };
   w.onerror = (e) => { e.preventDefault && e.preventDefault(); w.terminate(); URL.revokeObjectURL(url); done(genLayers(S)); };
   w.postMessage(S);
-}
-
-// WebGL1: màu lớp mặt (sRGB PLACEHOLDER → tuyến tính) theo aSurf.x; mọi tam giác một polygon cùng lớp nên varying float
-// nội suy vẫn là hằng (không cần flat).
-function gl1Patch(sh) {
-  const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-  const col = (l) => { const c = PLACEHOLDER[l]; return `vec3(${lin(c[0]).toFixed(4)}, ${lin(c[1]).toFixed(4)}, ${lin(c[2]).toFixed(4)})`; };
-  let chain = col(6);   // ≥6: bó vỉa (mặt đứng)
-  for (let l = 5; l >= 0; l--) chain = `L < ${l}.5 ? ${col(l)} : ${chain}`;
-  sh.vertexShader = sh.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute vec4 aSurf;\nvarying float vLay;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLay = aSurf.x;');
-  sh.fragmentShader = sh.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying float vLay;')
-    .replace('#include <map_fragment>', `{ float L = floor(vLay + 0.5); diffuseColor.rgb *= (${chain}); }`);
 }
 
 export function makeRoadMaterial(THREE, opt = {}) {
@@ -460,22 +560,28 @@ export function makeRoadMaterial(THREE, opt = {}) {
   mat.name = 'roadnet';
   if (opt.lite) mat.defines = { RN_LITE: '' };   // TIER ≤1: shader nhẹ hơn (2 lần đọc texture ít hơn mỗi điểm ảnh nhựa)
   mat.onBeforeCompile = (sh, renderer) => {
-    // WebGL1 (three r160 vẫn fallback 'webgl' khi trình duyệt/driver chặn WebGL2): shader chính cần sampler2DArray,
-    // flat ivec, textureGrad → KHÔNG biên dịch được → cả mạng đường/vỉa hè biến mất. Nhánh dự phòng GLSL ES 1.0: màu
-    // phẳng theo lớp mặt (aSurf.x, cùng bảng PLACEHOLDER), không vạch kẻ. renderer = tham số thứ 2 của onBeforeCompile.
-    if (renderer && renderer.capabilities && renderer.capabilities.isWebGL2 === false) { gl1Patch(sh); mat.userData.webgl1 = true; return; }
+    sh.uniforms.uWeatherWet = WEATHER_WET_U;
+    sh.uniforms.uWeatherTime = WEATHER_SURFACE_U.time;
+    sh.uniforms.uWeatherRain = WEATHER_SURFACE_U.rain;
+    sh.uniforms.uWeatherNight = WEATHER_SURFACE_U.night;
+    sh.uniforms.uWeatherEnv = WEATHER_SURFACE_U.env;
+    sh.uniforms.uWeatherLamps = WEATHER_SURFACE_U.lamps;
     sh.uniforms.tRoad = { value: tex };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aSurf;\nattribute vec2 aZeb;\nflat varying ivec2 vCode;\nvarying vec2 vSurf;\nvarying vec2 vZeb;\nvarying vec2 vRUv;\nvarying vec3 vWP;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = ivec2(int(aSurf.x + 0.5), int(aSurf.y + 0.5)); vSurf = aSurf.zw; vZeb = aZeb; vRUv = uv; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + PARS)
+      .replace('#include <common>', '#include <common>\nuniform float uWeatherWet;\n' + PARS)
       .replace('#include <map_fragment>', MAIN)
-      .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = rnSpec;');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + WET_NORMAL)
+      .replace('#include <opaque_fragment>', WET_REFLECT + '\n#include <opaque_fragment>')
+      .replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\nmaterial.specularShininess = mix(shininess, mix(65.0, 180.0, rnPuddle), uWeatherWet);\nmaterial.specularColor = mix(material.specularColor, vec3(.14), uWeatherWet);')
+      .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = mix(rnSpec, max(rnSpec, .65), uWeatherWet);');
   };
-  mat.customProgramCacheKey = () => (opt.lite ? 'roadnet-v2-lite' : 'roadnet-v2');
+  mat.customProgramCacheKey = () => (opt.lite ? 'roadnet-v4-lanes-wet-lite' : 'roadnet-v4-lanes-wet');
   mat.userData.genMs = genMs;   // thời gian main thread (worker: chỉ dựng placeholder)
   mat.userData.viaWorker = viaWorker;
   mat.userData.tex = tex;
+  if (gfx2On('surfaces')) applyRoadSurfaces(mat, { THREE });
   return mat;
 }

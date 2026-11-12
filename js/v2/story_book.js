@@ -1,0 +1,311 @@
+import { eligible, dialogueNodeAllowed } from '../shared/quest3.js';
+import { story2Flags } from '../shared/story2.js';
+import { createStoryPresence, storyTargets } from '../shared/story3.js';
+import { questNpcPublicPoints } from '../quest_mapbridge.js';
+import { LEGACY_SIDE_ARC } from '../shared/v2/story/side_arcs.js';
+import { chapterQuestId, sideQuestId, GROUP_IDS } from '../shared/v2/story/ids.js';
+import { vnDay } from '../shared/v2/clock.js';
+import { resolveStoryNpcTarget } from '../shared/v2/story/npc_targets.js';
+
+const tr = (lang, vi, en) => lang === 'en' ? en : vi;
+const text = (value, lang) => typeof value === 'string' ? value : value?.[lang] ?? value?.vi ?? '';
+const money = value => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+const rankWords = { hoc_viec: ['Học việc', 'Apprentice'], tho: ['Thợ', 'Worker'], tho_ca: ['Thợ cả', 'Senior worker'], chu: ['Chủ', 'Owner'] };
+const groupWords = { port: ['Cảng', 'Port'], food: ['Ẩm thực', 'Food'], transport: ['Vận tải', 'Transport'], service: ['Dịch vụ', 'Service'] };
+const relationWords = { la: ['Lạ', 'Stranger'], biet_mat: ['Biết mặt', 'Recognised'], quen: ['Quen', 'Acquainted'], than: ['Thân', 'Close'], tri_ky: ['Tri kỷ', 'Trusted'] };
+const word = (map, key, lang) => map[key]?.[lang === 'en' ? 1 : 0] ?? '';
+function requirementWords(req, lang) {
+  const en = lang === 'en', join = en ? ' and ' : ' và ';
+  switch (req.kind) {
+    case 'chapter_done': return en ? `complete chapter ${req.id.replace(/^ch/, '')}` : `hoàn thành chương ${req.id.replace(/^ch/, '')}`;
+    case 'rank': return (en ? `${word(rankWords, req.rank, lang)} rank ` : `bậc ${word(rankWords, req.rank, lang)} `) +
+      (req.groups ? (en ? 'in each group ' : 'ở mỗi nhóm ') + req.groups.map(g => word(groupWords, GROUP_IDS[g] ?? g, lang)).join(join) : en ? 'in one job' : 'ở một nghề');
+    case 'rel_count': return en ? `${req.count} people at ${word(relationWords, req.level, lang)} level` : `có ${req.count} người ở mức ${word(relationWords, req.level, lang)}`;
+    case 'rel': return en ? `${word(relationWords, req.level, lang)} level with the story giver` : `đạt mức ${word(relationWords, req.level, lang)} với người giao truyện`;
+    case 'quality_shifts': return en ? `${req.count} completed shifts with quality at least ${req.min.toFixed(1)}` : `hoàn thành ${req.count} ca chất lượng từ ${req.min.toFixed(1).replace('.', ',')}`;
+    case 'owns': return (en ? 'have ' : 'có ') + ({ room: ['phòng trọ', 'a room'], cart: ['xe đẩy', 'a cart'], stall: ['sạp chợ', 'a market stall'], front: ['mặt tiền', 'a street front'], vehicle: ['xe', 'a vehicle'] }[req.what]?.[en ? 1 : 0] ?? tr(lang, 'chỗ làm ăn', 'a venue'));
+    case 'reputation': return en ? `at least ${new Intl.NumberFormat('en-US').format(req.min)} reputation points` : `đạt ${new Intl.NumberFormat('vi-VN').format(req.min)} điểm danh tiếng`;
+    case 'shop_level': return en ? `a shop at level ${req.min} or above` : `cửa hàng từ cấp ${req.min}`;
+    case 'any': {
+      const pairs = req.of.filter(child => child.kind === 'rank' && child.groups?.length === 2), rest = req.of.filter(child => !pairs.includes(child));
+      const parts = pairs.length > 2 ? [...rest, { kind: 'rank_pairs', rank: pairs[0].rank }] : req.of;
+      return parts.map(child => child.kind === 'rank_pairs' ? (en ? `${word(rankWords, child.rank, lang)} rank in any two groups` : `bậc ${word(rankWords, child.rank, lang)} ở hai nhóm nghề bất kỳ`) : requirementWords(child, lang)).join(en ? ' or ' : pairs.length > 2 ? ', hoặc ' : ' hoặc ');
+    }
+    default: return tr(lang, 'đáp ứng điều kiện của câu chuyện', 'meet the story requirements');
+  }
+}
+export function lockedSentence(requires = [], lang = 'vi') {
+  if (!requires.length) return '';
+  return tr(lang, 'Cần ', 'Requires ') + requires.map(req => {
+    const words = requirementWords(req, lang);
+    return req.kind === 'any' && requires.length > 1 ? `(${words})` : words;
+  }).join(tr(lang, ' và ', ' and ')) + '.';
+}
+const stateLabel = (state, lang) => ({ done: tr(lang, 'Đã xong', 'Complete'), claimed: tr(lang, 'Đã nhận', 'Claimed'), active: tr(lang, 'Đang làm', 'In progress'), available: tr(lang, 'Có thể bắt đầu', 'Available'), locked: tr(lang, 'Chưa mở', 'Locked') }[state] ?? tr(lang, 'Chưa mở', 'Locked'));
+const hourLabel = range => range.map(n => String(n).padStart(2, '0') + ':00').join('–');
+
+export function bookModel({ catalog = [], progress = [], chapters = [], sides = [], gates = {}, origin, lang = 'vi', gameHour, today } = {}) {
+  const ps = (Array.isArray(progress) ? progress : Object.values(progress)).filter(p => !today || p.status === 'active' || p.status === 'done' || p.choices?.definition?.repeat?.mode !== 'daily' || p.cycle === today);
+  const definitions = new Map(catalog.map(q => [q.id, q]));
+  for (const p of ps) if (p.choices?.definition && !definitions.has(p.questId)) definitions.set(p.questId, p.choices.definition);
+  const doneQuests = ps.filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId);
+  const eligibility = { age: 18, doneQuests, v2Origin: origin, v2Gates: gates, flags: story2Flags(ps) };
+  const item = (id, source, gate = true, reason = '') => {
+    const p = ps.filter(p => p.questId === id).at(-1), q = definitions.get(id);
+    const status = p?.status ?? (gate && q && eligible(q, eligibility, { gameHour }) ? 'available' : 'locked');
+    const hours = q?.requires?.hourRange;
+    return { id, version: p?.version ?? q?.version ?? null, title: text(q?.title ?? source?.title, lang), status,
+      label: stateLabel(status, lang), locked: status === 'locked', lockedSentence: status === 'locked' ? reason || (hours ? tr(lang, 'Mở ', 'Open ') + hourLabel(hours) + tr(lang, ' giờ phố.', ' city time.') : tr(lang, 'Cần hoàn thành cảnh trước.', 'Complete the previous scene.')) : '',
+      moneyLabel: q?.rewards?.money ? money(q.rewards.money) : '',
+      durationLabel: q?.v2?.pay ? `${new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'vi-VN').format(q.v2.pay.payMinutes)} ${tr(lang, 'phút thật', 'real minutes')}` : '',
+      hoursLabel: hours ? tr(lang, 'Mở ', 'Open ') + hourLabel(hours) + tr(lang, ' giờ phố', ' city time') : '',
+      definition: q ?? null, progress: p ?? null };
+  };
+  const group = (raw, ids, gate) => {
+    const sentence = lockedSentence(raw.requires, lang), quests = ids.map((id, i) => item(id, raw.scenes?.[i], gate, !gate ? sentence : ''));
+    const state = quests.length && quests.every(q => ['done', 'claimed'].includes(q.status)) ? 'done' : quests.some(q => ['active', 'done', 'claimed'].includes(q.status)) ? 'active' : gate ? 'available' : 'locked';
+    return { id: raw.id, title: text(raw.title, lang), state, label: stateLabel(state, lang), lockedSentence: state === 'locked' ? sentence : '', quests };
+  };
+  const chapterRows = chapters.filter(c => c.origin ? c.origin === origin : c.chapter >= 1 && c.chapter <= 6).map(raw =>
+    group(raw, raw.scenes.map(scene => chapterQuestId(scene.id)), Object.hasOwn(gates, raw.id) ? gates[raw.id] === true : raw.requires.length === 0));
+  const sideRows = sides.map(raw => group(raw, raw.scenes.map(scene => sideQuestId(scene.id)), gates[raw.id] === true));
+  sideRows.push(group({ ...LEGACY_SIDE_ARC, requires: [] }, LEGACY_SIDE_ARC.quests, true));
+  const daily = [...definitions.values()].filter(q => q.kind === 'daily' && /^v2vp\./.test(q.id)).map(q => item(q.id, q));
+  const activeDailyCount = ps.filter(p => p.status === 'active' && (p.choices?.definition?.kind === 'daily' || /^(v2vp|daily)\./.test(p.questId))).length;
+  return { sections: [
+    { id: 'chapters', title: tr(lang, 'Chương', 'Chapters'), items: chapterRows },
+    { id: 'sides', title: tr(lang, 'Truyện phụ', 'Side stories'), items: sideRows },
+    { id: 'daily', title: tr(lang, 'Việc phố hôm nay', 'Street work today'), items: daily },
+  ], activeDailyCount, dailyLimit: 3, dailyLimitText: tr(lang, 'Tối đa 3 việc đang làm.', 'At most 3 active tasks.') };
+}
+
+/** Display copy only: chapter metadata never grants access, progress or rewards. */
+export function chapterUnlockNotice(chapter, copy, places, lang = 'vi') {
+  return {
+    title: tr(lang, 'Chương này mở ra', 'This chapter opens up'),
+    zones: (chapter?.unlocks?.zones ?? []).map(id => ({ id,
+      label: text(places?.zones?.find(zone => zone.id === id)?.name, lang) || id,
+      ...(copy?.zones?.[id]?.landmark ? { landmark: copy.zones[id].landmark } : {}) })),
+    systems: (chapter?.unlocks?.systems ?? []).map(id => ({ id, label: text(copy?.systems?.[id], lang) || id })),
+  };
+}
+
+const node = (tag, parent, value, cls) => { const el = document.createElement(tag); if (value != null) el.textContent = value; if (cls) el.className = cls; parent?.append(el); return el; };
+const button = (parent, label, run) => { const el = node('button', parent, label, 'pc-btn'); el.type = 'button'; el.onclick = run; return el; };
+function shell(host, id) {
+  if (!document.getElementById('g18b-origin-style')) { const css = node('link'); css.id = 'g18b-origin-style'; css.rel = 'stylesheet'; css.href = new URL('../../css/v2/origin.css', import.meta.url).href; document.head.append(css); }
+  const el = node('section', host, null, 'pc-kit pc-panel v2-story-book'); el.id = id; el.hidden = true; el.setAttribute('role', 'dialog');
+  for (const type of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'wheel']) el.addEventListener(type, e => e.stopPropagation());
+  return el;
+}
+export function createStoryBook({ host, lang = 'vi', onClose = () => {}, onOpen }) {
+  const el = shell(host, 'v2-story-book'); let input, language = lang;
+  const close = () => { el.hidden = true; onClose(); };
+  function render(data = input) {
+    if (!data) return; input = data;
+    const expanded = new Set([...el.querySelectorAll('details[open]')].map(d => d.dataset.group));
+    el.replaceChildren();
+    node('h2', el, tr(language, 'Sổ truyện', 'Story notebook')); button(el, tr(language, 'Đóng', 'Close'), close);
+    const model = bookModel({ ...data, lang: language, today: data.today ?? vnDay(Date.now()) });
+    const renderQuest = (parent, quest, daily = false, groupReason = '') => {
+      const row = node('article', parent); row.dataset.questId = quest.id; row.dataset.status = quest.status;
+      node('h4', row, quest.title); node('p', row, quest.label);
+      for (const value of [quest.lockedSentence !== groupReason ? quest.lockedSentence : '', quest.moneyLabel, quest.durationLabel, quest.hoursLabel]) if (value) node('p', row, value);
+      if (quest.definition && !quest.locked) {
+        const open = button(row, tr(language, 'Mở cảnh', 'Open scene'), () => onOpen(quest.id));
+        if (daily && quest.status === 'available' && model.activeDailyCount >= model.dailyLimit) {
+          open.disabled = true; node('p', row, tr(language, 'Hoàn tất một việc đang làm để nhận việc mới.', 'Finish an active task before taking another.'));
+        }
+      }
+    };
+    for (const section of model.sections) {
+      const part = node('section', el); part.dataset.section = section.id; node('h3', part, section.title);
+      if (section.id === 'daily') { node('p', part, `${model.activeDailyCount} / ${model.dailyLimit} · ${model.dailyLimitText}`); section.items.forEach(q => renderQuest(part, q, true)); }
+      else for (const item of section.items) {
+        const details = node('details', part); details.dataset.group = item.id; details.open = expanded.has(item.id);
+        const summary = node('summary', details, `${item.title} · ${item.label}`);
+        if (item.lockedSentence) node('span', summary, item.lockedSentence, 'v2-story-lock');
+        item.quests.forEach(q => renderQuest(details, q, false, item.lockedSentence));
+      }
+    }
+  }
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  return { render, show() { el.hidden = false; el.querySelector('button')?.focus(); }, hide() { el.hidden = true; }, setLanguage(value) { language = value; render(); }, destroy() { el.remove(); }, get element() { return el; } };
+}
+
+/** A thin view over the SAME quest3 actions. The legacy story UI's eligibility
+ * selector and kind filter do not understand v2; definitions/versions/rewards
+ * are never rewritten to work around that filter. Unknown world points close. */
+export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, origin, receive, refresh, lang }) {
+  const el = shell(host, 'v2-story-scene'); let selected, busy = false, message = '', controls = [];
+  const landmarks = Object.fromEntries(ctx.signs.map(s => [s.lm.id, s.lm]));
+  const noticedChapters = new Set(); let unlockNotice, unlockContent;
+  async function noticeChapter(q) {
+    const chapter = ctx.v2StoryData?.chapters?.find(row => row.scenes.some(scene => chapterQuestId(scene.id) === q.id));
+    if (!chapter || noticedChapters.has(chapter.id)) return;
+    const statuses = new Map(progress().map(p => [p.questId, p.status]));
+    if (!chapter.scenes.every(scene => ['done', 'claimed'].includes(statuses.get(chapterQuestId(scene.id))))) return;
+    noticedChapters.add(chapter.id);
+    // Optional display assets cannot turn a successful claim into a failure.
+    const read = async path => {
+      try {
+        const response = await fetch(new URL(path, import.meta.url), { signal: AbortSignal.timeout(5000) });
+        return response.ok ? await response.json() : {};
+      } catch { return {}; }
+    };
+    const [copy, places] = await (unlockContent ??= Promise.all([
+      read('../../content/v2/story/unlock_copy.json'), read('../../content/v2/places.json'),
+    ]));
+    unlockNotice = { chapter, copy, places, fresh: true };
+  }
+  const npcs = ctx.quest3Content.npcs?.npcs ?? [], points = questNpcPublicPoints(npcs, landmarks);
+  const canonical = target => typeof target?.npcId === 'string' && target.npcId.startsWith('npc.');
+  let frame, availability;
+  const readSnapshot = () => { try { return ctx.npc80?.snapshot?.() ?? null; } catch { return null; } };
+  // The owner starts/replaces/disposes NPC80 independently of this view. Read
+  // the current service once per operation, sharing it with nested presence/UI.
+  const withSnapshot = (run, snapshot) => {
+    if (frame) return run();
+    frame = { snapshot: snapshot === undefined ? readSnapshot() : snapshot };
+    try { return run(); } finally { frame = null; }
+  };
+  const position = target => canonical(target) ? resolveStoryNpcTarget(target, { snapshot: frame?.snapshot ?? null })
+    : target?.npcId ? points[target.npcId] : landmarks[target?.landmarkId];
+  const point = target => { const p = position(target); return canonical(target) && !p?.talkable ? null : p; };
+  const presence = createStoryPresence({ resolveTarget: point });
+  const npcOpen = id => {
+    if (canonical({ npcId: id })) return !!point({ npcId: id });
+    const row = npcs.find(n => n.id === id), hour = ctx.dayNight.hours;
+    return !!row && (row.hourRanges ?? [row.hours]).filter(Boolean).some(([a, b]) => a < b ? hour >= a && hour < b : hour >= a || hour < b);
+  };
+  const state = () => progress().filter(p => p.questId === selected && (p.status === 'active' || p.status === 'done' || p.choices?.definition?.repeat?.mode !== 'daily' || p.cycle === vnDay(Date.now()))).at(-1);
+  const definition = () => state()?.choices?.definition ?? catalog().find(q => q.id === selected);
+  const context = () => ({ gameHour: Math.floor(ctx.dayNight.hours), position: ctx.pState.pos, presence, resolveTarget: position, npcOpen, dialogues: ctx.quest3Content.dialogues?.dialogues ?? [] });
+  const close = () => { el.hidden = true; presence.reset(); refresh(); };
+  const gated = (label, kind, q, target, optionId, dwell = false) => {
+    const control = button(el, label, () => { if (!control.disabled) return act(kind, q, optionId); });
+    controls.push({ control, target, dwell, schedule: ['start', 'choice', 'talk'].includes(kind) }); return control;
+  };
+  async function act(kind, q, optionId) {
+    if (busy) return;
+    const snapshot = readSnapshot(); busy = true; message = ''; withSnapshot(tick, snapshot);
+    try {
+      if (qnet) {
+        const result = await withSnapshot(() => qnet.intent({ kind, targetId: q.id, ...(optionId ? { optionId } : {}) }), snapshot);
+        if (!result?.ok) throw new Error('quest_unavailable');
+        const content = await withSnapshot(() => qnet.catalog(), snapshot);
+        withSnapshot(() => receive({ ...result.data, ...(content?.ok ? { catalog: content.data.quests } : {}) }), snapshot);
+      } else {
+        withSnapshot(() => {
+          const c = context();
+          if (kind === 'start' && (!presence.verify(c.position, q.giver) || q.giver?.npcId && !npcOpen(q.giver.npcId))) throw new Error('location_or_schedule');
+          const result = kind === 'start' ? solo.startQuest(q, c) : kind === 'claim' ? solo.claimQuest(q) : solo.performStory(q, { kind, optionId }, c);
+          if (!result.ok) throw new Error(result.reason);
+          origin()?.advanceFacts([q]);
+        }, snapshot);
+      }
+      if (kind === 'claim') await noticeChapter(q);
+    } catch (_) { message = tr(lang(), 'Chưa thể tiếp tục bước này. Kiểm tra chỗ hẹn và điều kiện trong sổ nhé.', 'This step is not ready. Check its meeting point and notebook requirements.'); }
+    finally { busy = false; withSnapshot(() => { render(); refresh(); }, snapshot); }
+  }
+  function render() {
+    if (el.hidden || !selected) return;
+    return withSnapshot(renderFrame);
+  }
+  function meetingLine(target, language, mentor = false) {
+    if (!target || point(target)) return;
+    if (canonical(target)) {
+      const p = position(target);
+      node('p', el, p?.activity === 'sleep'
+        ? tr(language, 'Người hẹn đang ngủ. Hãy quay lại khi họ thức nhé.', 'Your contact is asleep. Come back when they are awake.')
+        : frame.snapshot?.status === 'loading'
+          ? tr(language, 'Đang tải thông tin chỗ hẹn. Hãy chờ một chút nhé.', 'Loading meeting information. Please wait a moment.')
+          : tr(language, 'Chưa có thông tin chỗ hẹn. Hãy thử lại sau nhé.', 'Meeting information is unavailable. Please try again shortly.'));
+    } else node('p', el, mentor
+      ? tr(language, 'Chỗ hẹn với người dẫn chưa mở trong bản hiện tại.', 'The mentor meeting point is not available in this build.')
+      : tr(language, 'Chỗ hẹn này chưa mở trong bản hiện tại.', 'This meeting point is not available in this build.'));
+  }
+  function renderFrame() {
+    const q = definition(), p = state(), language = lang(); controls = []; el.replaceChildren(); el.dataset.questId = selected;
+    button(el, tr(language, 'Đóng', 'Close'), close);
+    if (!q) { node('p', el, tr(language, 'Cảnh này chưa có trong danh sách hiện tại.', 'This scene is not in the current catalog.')); return; }
+    node('h2', el, text(q.title, language)); el.dataset.status = p?.status ?? 'available';
+    node('p', el, stateLabel(p?.status ?? 'available', language));
+    if (!p) {
+      const dialogue = context().dialogues.find(d => d.id === q.steps[0].dialogueId), preview = dialogue?.nodes.find(n => n.id !== dialogue.entry && !n.when);
+      if (preview) node('p', el, text(preview.text, language));
+      const gate = solo ? eligible(q, { age: 18, doneQuests: progress().filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId), ...origin().v2State() }, { gameHour: Math.floor(ctx.dayNight.hours), utcMs: Date.now() }) : true;
+      const start = gated(tr(language, 'Bắt đầu cảnh', 'Start scene'), 'start', q, q.giver);
+      if (!gate) { start.dataset.locked = 'true'; node('p', el, tr(language, 'Cần mở điều kiện của cảnh trong sổ.', 'Unlock the scene requirements in the notebook.')); }
+      if (q.giver.npcId) meetingLine(q.giver, language, true);
+    } else if (p.status === 'done' || p.status === 'claimed') {
+      if (p.status === 'done') button(el, tr(language, 'Hoàn tất cảnh', 'Complete scene'), () => act('claim', q));
+      const next = catalog().find(candidate => candidate.requires?.questDone === q.id);
+      if (next) button(el, tr(language, 'Cảnh tiếp theo', 'Next scene'), () => { selected = next.id; unlockNotice = null; presence.reset(); render(); });
+    } else {
+      const step = q.steps.find(s => s.id === p.stepId), dialogue = p.choices?.dialogue, d = p.choices?.dialogueDefinition;
+      el.dataset.stepId = p.stepId;
+      if (dialogue?.stepId === step?.id && dialogue.nodeId && d) {
+        const n = d.nodes.find(n => n.id === dialogue.nodeId);
+        if (n && (!solo || dialogueNodeAllowed(n, origin().v2State(), { gameHour: Math.floor(ctx.dayNight.hours) }))) {
+          if (n.speakerName) node('h3', el, text(n.speakerName, language)); node('p', el, text(n.text, language));
+          for (const option of n.options ?? []) gated(text(option.text, language), 'choice', q, dialogue.target, option.id);
+          meetingLine(dialogue.target, language);
+        }
+      } else if (step) {
+        node('p', el, text(step.text, language));
+        for (const branch of step.anyOf ?? [step]) {
+          if (['talk', 'choice', 'goto', 'wait', 'collect', 'deliver'].includes(branch.kind)) {
+            const option = branch === step ? undefined : `branch.${branch.id}`;
+            const target = branch.target ?? (['talk', 'choice', 'wait'].includes(branch.kind) ? q.giver : undefined);
+            gated(text(branch.text, language), branch.kind, q, target, option, ['goto', 'wait', 'collect', 'deliver'].includes(branch.kind));
+            meetingLine(target, language);
+          } else node('p', el, tr(language, 'Hoàn thành bước này trong phố. Sổ cập nhật khi có xác nhận.', 'Complete this step in the city. The notebook updates after confirmation.'));
+        }
+      }
+    }
+    if (unlockNotice) {
+      const { chapter, copy, places } = unlockNotice, notice = chapterUnlockNotice(chapter, copy, places, language);
+      const card = node('section', el, null, 'pc-card'); card.dataset.chapterUnlock = chapter.id;
+      card.setAttribute('role', 'region'); card.setAttribute('aria-label', notice.title);
+      node('h3', card, notice.title);
+      const list = node('ul', card, null, 'pc-list');
+      for (const zone of notice.zones) {
+        const row = node('li', list, null, 'v2-unlock-row'); row.dataset.zoneId = zone.id; node('span', row, zone.label);
+        const landmark = landmarks[zone.landmark];
+        if (landmark && Number.isFinite(landmark.x) && Number.isFinite(landmark.z)) {
+          button(row, tr(language, 'Chỉ đường', 'Directions'), async () => {
+            const { setDestination } = await import('../map2/index.js');
+            setDestination({ x: landmark.x, z: landmark.z, label: text(landmark.name, language), id: landmark.id, kind: 'landmark' });
+          });
+        }
+      }
+      for (const system of notice.systems) { const row = node('li', list, system.label, 'pc-muted'); row.dataset.systemId = system.id; }
+      const dismiss = button(card, tr(language, 'Ẩn thông báo', 'Dismiss'), () => { unlockNotice = null; render(); });
+      if (unlockNotice.fresh) { unlockNotice.fresh = false; card.scrollIntoView?.({ block: 'nearest' }); dismiss.focus(); }
+    }
+    if (message) node('p', el, message).setAttribute('role', 'status');
+    availability = availabilityKey();
+    updateControls(q);
+  }
+  function availabilityKey() {
+    const targets = [...new Set(controls.filter(({ target }) => canonical(target)).map(({ target }) => target.npcId))];
+    return JSON.stringify([frame.snapshot?.status ?? 'unavailable', ...targets.map(id => {
+      const p = position({ npcId: id }); return [id, !!p, p?.talkable === true];
+    })]);
+  }
+  function updateControls(q) {
+    presence.sample(ctx.pState.pos, storyTargets([q]));
+    for (const { control, target, dwell, schedule } of controls) control.disabled = busy || control.dataset.locked === 'true' || !presence.verify(ctx.pState.pos, target, dwell) || schedule && !!target?.npcId && !npcOpen(target.npcId);
+  }
+  function tick() {
+    if (el.hidden) return;
+    return withSnapshot(() => {
+      const q = definition(); if (!q) return;
+      if (availability !== availabilityKey()) renderFrame();
+      else updateControls(q);
+    });
+  }
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  return { show(id) { selected = id; unlockNotice = null; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.hidden = true; el.remove(); presence.reset(); }, get element() { return el; } };
+}

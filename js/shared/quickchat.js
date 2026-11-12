@@ -36,7 +36,7 @@ export const QUICK_PHRASES = Object.freeze([
   Object.freeze({ id: 28, vi: 'Để lúc khác nhé.', en: 'Maybe later.' }),
   Object.freeze({ id: 29, vi: 'Cẩn thận xe!', en: 'Watch out for traffic!' }),
   Object.freeze({ id: 30, vi: 'Trời sắp mưa rồi!', en: "It's about to rain!" }),
-  Object.freeze({ id: 31, vi: 'Đi xem Nhà hát lớn không?', en: 'Want to see the Opera House?' }),
+  Object.freeze({ id: 31, vi: 'Đi xem Nhà hát lớn không?', en: 'Want to see Nhà hát lớn?' }),
   Object.freeze({ id: 32, vi: 'Đi dạo hồ Tam Bạc không?', en: 'A walk by Tam Bạc Lake?' }),
   Object.freeze({ id: 33, vi: 'Ra bờ sông Cấm hóng gió không?', en: 'Some fresh air by the Cấm River?' }),
   Object.freeze({ id: 34, vi: 'Đi chợ Sắt không?', en: 'Go to Sắt Market?' }),

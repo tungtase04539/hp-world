@@ -1,0 +1,728 @@
+// SINH TỰ ĐỘNG bởi tools/gen_kite_spots.mjs — ĐỪNG SỬA TAY
+import {KITE_FIELDS} from './life2.js';
+export const KITE_SPOTS = [
+  {
+    "id": "square",
+    "vi": "Quảng trường Nhà hát lớn",
+    "en": "Opera House Square",
+    "area": "Quảng trường Nhà hát lớn",
+    "kind": "square",
+    "zone": "core",
+    "x": -6,
+    "z": 91,
+    "r": 13
+  },
+  {
+    "id": "bai_co_cau_hoang_van_thu_1",
+    "vi": "Bãi cỏ Cầu Hoàng Văn Thụ · bãi 1",
+    "en": "Lawn by Hoàng Văn Thụ Bridge · field 1",
+    "area": "Bãi cỏ Cầu Hoàng Văn Thụ",
+    "kind": "park",
+    "zone": "core",
+    "x": -174,
+    "z": -1530,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_cau_hoang_van_thu_2",
+    "vi": "Bãi cỏ Cầu Hoàng Văn Thụ · bãi 2",
+    "en": "Lawn by Hoàng Văn Thụ Bridge · field 2",
+    "area": "Bãi cỏ Cầu Hoàng Văn Thụ",
+    "kind": "park",
+    "zone": "core",
+    "x": -132,
+    "z": -1530,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_cau_hoang_van_thu_3",
+    "vi": "Bãi cỏ Cầu Hoàng Văn Thụ · bãi 3",
+    "en": "Lawn by Hoàng Văn Thụ Bridge · field 3",
+    "area": "Bãi cỏ Cầu Hoàng Văn Thụ",
+    "kind": "park",
+    "zone": "core",
+    "x": -222,
+    "z": -1524,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_cau_hoang_van_thu_4",
+    "vi": "Bãi cỏ Cầu Hoàng Văn Thụ · bãi 4",
+    "en": "Lawn by Hoàng Văn Thụ Bridge · field 4",
+    "area": "Bãi cỏ Cầu Hoàng Văn Thụ",
+    "kind": "park",
+    "zone": "core",
+    "x": -192,
+    "z": -1494,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_cau_binh_1",
+    "vi": "Công viên Phố Cầu Bính · bãi 1",
+    "en": "Park by Bính Street · field 1",
+    "area": "Công viên Phố Cầu Bính",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1842,
+    "z": -858,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_cau_binh_1",
+    "vi": "Bãi cỏ Phố Cầu Bính · bãi 1",
+    "en": "Lawn by Bính Street · field 1",
+    "area": "Bãi cỏ Phố Cầu Bính",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1878,
+    "z": -828,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_cau_binh_2",
+    "vi": "Công viên Phố Cầu Bính · bãi 2",
+    "en": "Park by Bính Street · field 2",
+    "area": "Công viên Phố Cầu Bính",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1824,
+    "z": -822,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_cau_binh_2",
+    "vi": "Bãi cỏ Phố Cầu Bính · bãi 2",
+    "en": "Lawn by Bính Street · field 2",
+    "area": "Bãi cỏ Phố Cầu Bính",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1914,
+    "z": -798,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_cau_binh_3",
+    "vi": "Công viên Phố Cầu Bính · bãi 3",
+    "en": "Park by Bính Street · field 3",
+    "area": "Công viên Phố Cầu Bính",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1860,
+    "z": -792,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_cau_binh_4",
+    "vi": "Công viên Phố Cầu Bính · bãi 4",
+    "en": "Park by Bính Street · field 4",
+    "area": "Công viên Phố Cầu Bính",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1794,
+    "z": -792,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_cau_binh_3",
+    "vi": "Bãi cỏ Phố Cầu Bính · bãi 3",
+    "en": "Lawn by Bính Street · field 3",
+    "area": "Bãi cỏ Phố Cầu Bính",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1986,
+    "z": -732,
+    "r": 39.5
+  },
+  {
+    "id": "bai_ven_song_tam_bac_1",
+    "vi": "Bãi ven sông Tam Bạc · bãi 1",
+    "en": "Tam Bạc Riverbank · field 1",
+    "area": "Bãi ven sông Tam Bạc",
+    "kind": "riverbank",
+    "zone": "cityx",
+    "x": -2154,
+    "z": -408,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_duong_le_thanh_tong_1",
+    "vi": "Công viên Đường Lê Thánh Tông · bãi 1",
+    "en": "Park by Lê Thánh Tông Street · field 1",
+    "area": "Công viên Đường Lê Thánh Tông",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 3030,
+    "z": -234,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_duong_le_thanh_tong_2",
+    "vi": "Công viên Đường Lê Thánh Tông · bãi 2",
+    "en": "Park by Lê Thánh Tông Street · field 2",
+    "area": "Công viên Đường Lê Thánh Tông",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 2994,
+    "z": -216,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_duong_le_thanh_tong_3",
+    "vi": "Công viên Đường Lê Thánh Tông · bãi 3",
+    "en": "Park by Lê Thánh Tông Street · field 3",
+    "area": "Công viên Đường Lê Thánh Tông",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 3048,
+    "z": -198,
+    "r": 39.5
+  },
+  {
+    "id": "bai_ven_song_tam_bac_2",
+    "vi": "Bãi ven sông Tam Bạc · bãi 2",
+    "en": "Tam Bạc Riverbank · field 2",
+    "area": "Bãi ven sông Tam Bạc",
+    "kind": "riverbank",
+    "zone": "cityx",
+    "x": -2112,
+    "z": -186,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_duong_le_thanh_tong_4",
+    "vi": "Công viên Đường Lê Thánh Tông · bãi 4",
+    "en": "Park by Lê Thánh Tông Street · field 4",
+    "area": "Công viên Đường Lê Thánh Tông",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 3012,
+    "z": -180,
+    "r": 39.5
+  },
+  {
+    "id": "bai_ven_song_tam_bac_3",
+    "vi": "Bãi ven sông Tam Bạc · bãi 3",
+    "en": "Tam Bạc Riverbank · field 3",
+    "area": "Bãi ven sông Tam Bạc",
+    "kind": "riverbank",
+    "zone": "cityx",
+    "x": -2148,
+    "z": -78,
+    "r": 39.5
+  },
+  {
+    "id": "bai_ven_song_tam_bac_4",
+    "vi": "Bãi ven sông Tam Bạc · bãi 4",
+    "en": "Tam Bạc Riverbank · field 4",
+    "area": "Bãi ven sông Tam Bạc",
+    "kind": "riverbank",
+    "zone": "cityx",
+    "x": -2160,
+    "z": -36,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_duong_le_hong_phong_1",
+    "vi": "Công viên Đường Lê Hồng Phong · bãi 1",
+    "en": "Park by Lê Hồng Phong Street · field 1",
+    "area": "Công viên Đường Lê Hồng Phong",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 2196,
+    "z": 18,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_duong_le_hong_phong_2",
+    "vi": "Công viên Đường Lê Hồng Phong · bãi 2",
+    "en": "Park by Lê Hồng Phong Street · field 2",
+    "area": "Công viên Đường Lê Hồng Phong",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 2238,
+    "z": 24,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_duong_le_hong_phong_3",
+    "vi": "Công viên Đường Lê Hồng Phong · bãi 3",
+    "en": "Park by Lê Hồng Phong Street · field 3",
+    "area": "Công viên Đường Lê Hồng Phong",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 2226,
+    "z": 66,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_lach_tray_1",
+    "vi": "Bãi cỏ Phố Lạch Tray · bãi 1",
+    "en": "Lawn by Lạch Tray Street · field 1",
+    "area": "Bãi cỏ Phố Lạch Tray",
+    "kind": "park",
+    "zone": "core",
+    "x": 714,
+    "z": 612,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_lach_tray_2",
+    "vi": "Bãi cỏ Phố Lạch Tray · bãi 2",
+    "en": "Lawn by Lạch Tray Street · field 2",
+    "area": "Bãi cỏ Phố Lạch Tray",
+    "kind": "park",
+    "zone": "core",
+    "x": 744,
+    "z": 642,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_tran_nguyen_han_1",
+    "vi": "Bãi cỏ Phố Trần Nguyên Hãn · bãi 1",
+    "en": "Lawn by Trần Nguyên Hãn Street · field 1",
+    "area": "Bãi cỏ Phố Trần Nguyên Hãn",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1728,
+    "z": 906,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_tran_nguyen_han_1",
+    "vi": "Công viên Phố Trần Nguyên Hãn",
+    "en": "Park by Trần Nguyên Hãn Street",
+    "area": "Công viên Phố Trần Nguyên Hãn",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1758,
+    "z": 936,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_lach_tray_1",
+    "vi": "Công viên Phố Lạch Tray · bãi 1",
+    "en": "Park by Lạch Tray Street · field 1",
+    "area": "Công viên Phố Lạch Tray",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1338,
+    "z": 1170,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_lach_tray_2",
+    "vi": "Công viên Phố Lạch Tray · bãi 2",
+    "en": "Park by Lạch Tray Street · field 2",
+    "area": "Công viên Phố Lạch Tray",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1212,
+    "z": 1296,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_lach_tray_3",
+    "vi": "Công viên Phố Lạch Tray · bãi 3",
+    "en": "Park by Lạch Tray Street · field 3",
+    "area": "Công viên Phố Lạch Tray",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1176,
+    "z": 1326,
+    "r": 39.5
+  },
+  {
+    "id": "cong_vien_pho_lach_tray_4",
+    "vi": "Công viên Phố Lạch Tray · bãi 4",
+    "en": "Park by Lạch Tray Street · field 4",
+    "area": "Công viên Phố Lạch Tray",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1218,
+    "z": 1338,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_duong_le_quang_dao_1",
+    "vi": "Bãi cỏ Đường Lê Quang Đạo · bãi 1",
+    "en": "Lawn by Lê Quang Đạo Street · field 1",
+    "area": "Bãi cỏ Đường Lê Quang Đạo",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1692,
+    "z": 1512,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_duong_le_quang_dao_2",
+    "vi": "Bãi cỏ Đường Lê Quang Đạo · bãi 2",
+    "en": "Lawn by Lê Quang Đạo Street · field 2",
+    "area": "Bãi cỏ Đường Lê Quang Đạo",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1710,
+    "z": 1548,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_duong_le_quang_dao_3",
+    "vi": "Bãi cỏ Đường Lê Quang Đạo · bãi 3",
+    "en": "Lawn by Lê Quang Đạo Street · field 3",
+    "area": "Bãi cỏ Đường Lê Quang Đạo",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1704,
+    "z": 1800,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_duong_le_quang_dao_4",
+    "vi": "Bãi cỏ Đường Lê Quang Đạo · bãi 4",
+    "en": "Lawn by Lê Quang Đạo Street · field 4",
+    "area": "Bãi cỏ Đường Lê Quang Đạo",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1746,
+    "z": 1806,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_lach_tray_3",
+    "vi": "Bãi cỏ Phố Lạch Tray · bãi 3",
+    "en": "Lawn by Lạch Tray Street · field 3",
+    "area": "Bãi cỏ Phố Lạch Tray",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1596,
+    "z": 1818,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_lach_tray_4",
+    "vi": "Bãi cỏ Phố Lạch Tray · bãi 4",
+    "en": "Lawn by Lạch Tray Street · field 4",
+    "area": "Bãi cỏ Phố Lạch Tray",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1548,
+    "z": 1824,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_tran_nguyen_han_2",
+    "vi": "Bãi cỏ Phố Trần Nguyên Hãn · bãi 2",
+    "en": "Lawn by Trần Nguyên Hãn Street · field 2",
+    "area": "Bãi cỏ Phố Trần Nguyên Hãn",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1578,
+    "z": 2022,
+    "r": 39.5
+  },
+  {
+    "id": "bai_co_pho_tran_nguyen_han_3",
+    "vi": "Bãi cỏ Phố Trần Nguyên Hãn · bãi 3",
+    "en": "Lawn by Trần Nguyên Hãn Street · field 3",
+    "area": "Bãi cỏ Phố Trần Nguyên Hãn",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1542,
+    "z": 2046,
+    "r": 39.5
+  },
+  {
+    "id": "bai_ven_song_cam_1",
+    "vi": "Bãi ven sông Cấm · bãi 1",
+    "en": "Cấm Riverbank · field 1",
+    "area": "Bãi ven sông Cấm",
+    "kind": "riverbank",
+    "zone": "core",
+    "x": 498,
+    "z": -1440,
+    "r": 39.3
+  },
+  {
+    "id": "bai_ven_song_cam_2",
+    "vi": "Bãi ven sông Cấm · bãi 2",
+    "en": "Cấm Riverbank · field 2",
+    "area": "Bãi ven sông Cấm",
+    "kind": "riverbank",
+    "zone": "core",
+    "x": 444,
+    "z": -1428,
+    "r": 38.2
+  },
+  {
+    "id": "bai_ven_song_cam_3",
+    "vi": "Bãi ven sông Cấm · bãi 3",
+    "en": "Cấm Riverbank · field 3",
+    "area": "Bãi ven sông Cấm",
+    "kind": "riverbank",
+    "zone": "core",
+    "x": 408,
+    "z": -1404,
+    "r": 38
+  },
+  {
+    "id": "bai_ven_song_cam_4",
+    "vi": "Bãi ven sông Cấm · bãi 4",
+    "en": "Cấm Riverbank · field 4",
+    "area": "Bãi ven sông Cấm",
+    "kind": "riverbank",
+    "zone": "core",
+    "x": 540,
+    "z": -1446,
+    "r": 36.4
+  },
+  {
+    "id": "vuon_hoa_nguyen_du_1",
+    "vi": "Vườn hoa Nguyễn Du · bãi 1",
+    "en": "Nguyễn Du Garden · field 1",
+    "area": "Vườn hoa Nguyễn Du",
+    "kind": "garden",
+    "zone": "core",
+    "x": 510,
+    "z": -186,
+    "r": 31.1
+  },
+  {
+    "id": "vuon_hoa_an_bien_1",
+    "vi": "Vườn hoa An Biên",
+    "en": "An Biên Garden",
+    "area": "Vườn hoa An Biên",
+    "kind": "garden",
+    "zone": "core",
+    "x": -156,
+    "z": 144,
+    "r": 28.9
+  },
+  {
+    "id": "vuon_hoa_to_huu_1",
+    "vi": "Vườn hoa Tố Hữu · bãi 1",
+    "en": "Tố Hữu Garden · field 1",
+    "area": "Vườn hoa Tố Hữu",
+    "kind": "garden",
+    "zone": "core",
+    "x": 708,
+    "z": -642,
+    "r": 28
+  },
+  {
+    "id": "cong_vien_pho_le_lai_1",
+    "vi": "Công viên Phố Lê Lai · bãi 1",
+    "en": "Park by Lê Lai Street · field 1",
+    "area": "Công viên Phố Lê Lai",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1518,
+    "z": -648,
+    "r": 27
+  },
+  {
+    "id": "cong_vien_pho_le_lai_2",
+    "vi": "Công viên Phố Lê Lai · bãi 2",
+    "en": "Park by Lê Lai Street · field 2",
+    "area": "Công viên Phố Lê Lai",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1470,
+    "z": -648,
+    "r": 26.8
+  },
+  {
+    "id": "vuon_hoa_to_huu_2",
+    "vi": "Vườn hoa Tố Hữu · bãi 2",
+    "en": "Tố Hữu Garden · field 2",
+    "area": "Vườn hoa Tố Hữu",
+    "kind": "garden",
+    "zone": "core",
+    "x": 708,
+    "z": -570,
+    "r": 26.8
+  },
+  {
+    "id": "vuon_hoa_nguyen_du_2",
+    "vi": "Vườn hoa Nguyễn Du · bãi 2",
+    "en": "Nguyễn Du Garden · field 2",
+    "area": "Vườn hoa Nguyễn Du",
+    "kind": "garden",
+    "zone": "core",
+    "x": 438,
+    "z": -132,
+    "r": 25.7
+  },
+  {
+    "id": "cong_vien_pho_bach_dang_1",
+    "vi": "Công viên Phố Bạch Đằng · bãi 1",
+    "en": "Park by Bạch Đằng Street · field 1",
+    "area": "Công viên Phố Bạch Đằng",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1470,
+    "z": -858,
+    "r": 25.4
+  },
+  {
+    "id": "vuon_hoa_nguyen_binh_khiem_1",
+    "vi": "Vườn hoa Nguyễn Bỉnh Khiêm · bãi 1",
+    "en": "Nguyễn Bỉnh Khiêm Garden · field 1",
+    "area": "Vườn hoa Nguyễn Bỉnh Khiêm",
+    "kind": "garden",
+    "zone": "core",
+    "x": 306,
+    "z": -24,
+    "r": 24.7
+  },
+  {
+    "id": "cong_vien_pho_le_lai_3",
+    "vi": "Công viên Phố Lê Lai · bãi 3",
+    "en": "Park by Lê Lai Street · field 3",
+    "area": "Công viên Phố Lê Lai",
+    "kind": "park",
+    "zone": "cityx",
+    "x": 1464,
+    "z": -600,
+    "r": 24.4
+  },
+  {
+    "id": "vuon_hoa_to_huu_3",
+    "vi": "Vườn hoa Tố Hữu · bãi 3",
+    "en": "Tố Hữu Garden · field 3",
+    "area": "Vườn hoa Tố Hữu",
+    "kind": "garden",
+    "zone": "core",
+    "x": 702,
+    "z": -516,
+    "r": 24.3
+  },
+  {
+    "id": "bai_co_pho_bach_dang_1",
+    "vi": "Bãi cỏ Phố Bạch Đằng",
+    "en": "Lawn by Bạch Đằng Street",
+    "area": "Bãi cỏ Phố Bạch Đằng",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -2046,
+    "z": -372,
+    "r": 23.9
+  },
+  {
+    "id": "cong_vien_pho_nguyen_duc_canh_1",
+    "vi": "Công viên Phố Nguyễn Đức Cảnh",
+    "en": "Park by Nguyễn Đức Cảnh Street",
+    "area": "Công viên Phố Nguyễn Đức Cảnh",
+    "kind": "park",
+    "zone": "core",
+    "x": -1236,
+    "z": 288,
+    "r": 23.3
+  },
+  {
+    "id": "vuon_hoa_nguyen_van_troi_1",
+    "vi": "Vườn hoa Nguyễn Văn Trỗi",
+    "en": "Nguyễn Văn Trỗi Garden",
+    "area": "Vườn hoa Nguyễn Văn Trỗi",
+    "kind": "garden",
+    "zone": "core",
+    "x": 144,
+    "z": 54,
+    "r": 19.8
+  },
+  {
+    "id": "cong_vien_pho_bach_dang_2",
+    "vi": "Công viên Phố Bạch Đằng · bãi 2",
+    "en": "Park by Bạch Đằng Street · field 2",
+    "area": "Công viên Phố Bạch Đằng",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1476,
+    "z": -714,
+    "r": 19.2
+  },
+  {
+    "id": "vuon_hoa_to_huu_4",
+    "vi": "Vườn hoa Tố Hữu · bãi 4",
+    "en": "Tố Hữu Garden · field 4",
+    "area": "Vườn hoa Tố Hữu",
+    "kind": "garden",
+    "zone": "core",
+    "x": 696,
+    "z": -732,
+    "r": 18.8
+  },
+  {
+    "id": "vuon_hoa_nguyen_binh_khiem_2",
+    "vi": "Vườn hoa Nguyễn Bỉnh Khiêm · bãi 2",
+    "en": "Nguyễn Bỉnh Khiêm Garden · field 2",
+    "area": "Vườn hoa Nguyễn Bỉnh Khiêm",
+    "kind": "garden",
+    "zone": "core",
+    "x": 366,
+    "z": -66,
+    "r": 17
+  },
+  {
+    "id": "cong_vien_pho_bach_dang_3",
+    "vi": "Công viên Phố Bạch Đằng · bãi 3",
+    "en": "Park by Bạch Đằng Street · field 3",
+    "area": "Công viên Phố Bạch Đằng",
+    "kind": "park",
+    "zone": "cityx",
+    "x": -1476,
+    "z": -756,
+    "r": 16.5
+  },
+  {
+    "id": "vuon_hoa_kim_dong_1",
+    "vi": "Vườn hoa Kim Đồng",
+    "en": "Kim Đồng Garden",
+    "area": "Vườn hoa Kim Đồng",
+    "kind": "garden",
+    "zone": "core",
+    "x": 612,
+    "z": -300,
+    "r": 16.4
+  },
+  {
+    "id": "vuon_hoa_nguyen_du_3",
+    "vi": "Vườn hoa Nguyễn Du · bãi 3",
+    "en": "Nguyễn Du Garden · field 3",
+    "area": "Vườn hoa Nguyễn Du",
+    "kind": "garden",
+    "zone": "core",
+    "x": 468,
+    "z": -174,
+    "r": 14.4
+  },
+  {
+    "id": "bai_co_pho_le_lai_1",
+    "vi": "Bãi cỏ Phố Lê Lai",
+    "en": "Lawn by Lê Lai Street",
+    "area": "Bãi cỏ Phố Lê Lai",
+    "kind": "park",
+    "zone": "core",
+    "x": 1434,
+    "z": -444,
+    "r": 14.1
+  },
+  {
+    "id": "vuon_hoa_nguyen_du_4",
+    "vi": "Vườn hoa Nguyễn Du · bãi 4",
+    "en": "Nguyễn Du Garden · field 4",
+    "area": "Vườn hoa Nguyễn Du",
+    "kind": "garden",
+    "zone": "core",
+    "x": 540,
+    "z": -222,
+    "r": 12.5
+  }
+];
+const aliases = KITE_FIELDS.map(s => ({...s, area:s.vi, kind:s.id==='river'?'riverbank':'square', zone:'core', r:85}));
+export function kiteSpotById(id) { return KITE_SPOTS.find(s=>s.id===id) || aliases.find(s=>s.id===id) || null; }
+export function kiteSpotNear(pos,id) {
+  if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.z))return false;
+  const legacy=aliases.find(s=>s.id===id);
+  if(legacy&&Math.hypot(pos.x-legacy.x,pos.z-legacy.z)<=85)return true;
+  const s=KITE_SPOTS.find(s=>s.id===id);
+  return !!s&&Math.hypot(pos.x-s.x,pos.z-s.z)<=s.r+8;
+}

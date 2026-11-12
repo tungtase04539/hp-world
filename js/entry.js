@@ -1,0 +1,180 @@
+import { resolveServer } from './server-config.js';
+import { PUBLIC_SOLO } from './solo.js';
+import { openDialog } from './ui/port-kit.js';
+import { icon } from './ui3/icon.js';
+import { entryError, inAppBrowser } from './ui3/outgame.js';
+import { entryName } from './shared/entry-name.js';
+import { ageBandFromYear } from './demo.js';
+import { POLICY_VERSION } from './demo_content.js';
+
+// Default N1 characters, face crops from their original GPT concept sheet (docs/brand/ui3-out-art.json); decorative, the card label names the choice.
+function entryPortrait(gender) {
+  return `<img class="out-portrait" src="assets/brand/ui3-out/entry-${gender===0?'male':'female'}.webp" width="96" height="96" alt="" aria-hidden="true" decoding="async">`;
+}
+
+const redirectUrl = () => location.origin + location.pathname;
+export async function googleLink(client) {
+  if (PUBLIC_SOLO) throw new Error('solo');
+  if (await externalBrowserHelp()) return null;
+  return (await import('./net/supabase.js')).googleLink(client);
+}
+
+// In-app browsers often cannot finish an OAuth redirect. Explain before leaving.
+async function externalBrowserHelp(en = document.documentElement.lang === 'en') {
+  if (!inAppBrowser()) return false;
+  await new Promise(resolve => {
+    const d=document.createElement('dialog');d.className='u3-out out-choice';d.id='outBrowserHelp';
+    d.setAttribute('aria-labelledby','out-browser-title');
+    const h=document.createElement('h2');h.id='out-browser-title';h.textContent=en?'Open in your browser':'Mở bằng trình duyệt ngoài';
+    const p=document.createElement('p');p.textContent=en?'Open the app menu, choose “Open in browser”, then sign in again. Your character stays here.':'Mở danh mục của ứng dụng, chọn “Mở bằng trình duyệt”, rồi đăng nhập lại. Nhân vật của bạn vẫn được giữ.';
+    const b=document.createElement('button');b.type='button';b.className='u3-button u3-button-primary';b.textContent=en?'Understood':'Đã hiểu';b.onclick=()=>d.close();
+    d.append(h,p,b);d.addEventListener('close',()=>{d.remove();resolve();},{once:true});document.body.append(d);openDialog(d);
+  });
+  return true;
+}
+function linkedNotice(en) {
+  // The real exchange must have succeeded before this message can be shown.
+  const node=document.createElement('div');node.className='u3-out out-linked-notice';node.setAttribute('role','status');
+  node.append(icon('cloud-check'),document.createTextNode(en?'Account linked. Your character is saved.':'Đã liên kết tài khoản. Nhân vật của bạn đã được lưu.'));
+  const close=document.createElement('button');close.type='button';close.className='u3-button u3-button-quiet u3-button-icon';close.setAttribute('aria-label',en?'Close':'Đóng');close.append(icon('close'));close.onclick=()=>node.remove();node.append(close);document.body.append(node);
+}
+export async function chooseAccount(en) {
+  const register = window.__hp ? (await import('./ui.js')).registerModal : null;
+  return new Promise(resolve => {
+    const root = document.createElement('div'); root.className = 'pc-kit';
+    const d = document.createElement('dialog'); d.className = 'pc-dialog out-choice u3-out';d.id='outAccountChoice'; root.append(d);
+    const unregister = register?.({isOpen:()=>d.open,close:()=>d.close(),blocking:true}) || (()=>{});
+    d.addEventListener('keydown',e=>e.stopPropagation());
+    const h = document.createElement('h2'); h.textContent = en ? 'Choose which character to keep playing' : 'Chọn nhân vật muốn tiếp tục';
+    h.id = 'pc-account-choice-title'; d.setAttribute('aria-labelledby',h.id);
+    const p = document.createElement('p'); p.textContent = en ? 'Google may already have a character. Both sets of progress remain separate; money and items are never merged.' : 'Google có thể đã có nhân vật khác. Hai tiến độ giữ riêng; tiền và đồ không tự gộp.';
+    for (const [value, label] of [[false, en ? 'Keep this guest' : 'Giữ khách đang chơi'], [true, en ? 'Sign in to Google character' : 'Dùng nhân vật Google']]) {
+      const b = document.createElement('button'); b.className = 'u3-button u3-button-secondary'; b.textContent = label; b.onclick = () => { resolve(value); d.close(); }; d.append(b);
+    }
+    d.prepend(h,p); d.addEventListener('close', () => { unregister(); resolve(false); root.remove(); }, { once: true }); document.body.append(root); openDialog(d);
+  });
+}
+function rememberEntry(gender) {
+  try {
+    localStorage.setItem('hp3d.demoSeen.v1', POLICY_VERSION);
+    if (gender != null) localStorage.setItem('hp3d.appearance.v1', JSON.stringify({ gender: gender === 1 || gender === 'female' ? 'female' : 'male' }));
+  } catch {}
+}
+
+export async function entryContext() {
+  if (PUBLIC_SOLO) return null;
+  const cfg = resolveServer(); if (!cfg || cfg.untrusted) return null;
+  const { createSession } = await import('./net/session.js');
+  const { identityClient } = await import('./net/supabase.js');
+  const session = createSession(cfg), r = await session.identityOptions();
+  return r.ok && r.body.enabled ? { session, options: r.body, client: await identityClient(r.body) } : null;
+}
+export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
+  if (PUBLIC_SOLO) return false;
+  const en = lang === 'en', say = (vi, english) => en ? english : vi;
+  if (login) {
+    if (await externalBrowserHelp(en)) return false;
+    if (ctx.session.hasAccount && !await chooseAccount(en)) return false;
+    const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
+    if (r.error) throw r.error;
+    return false;
+  }
+  // Resume before touching Supabase: never replace a stored character implicitly.
+  if (ctx.session.hasAccount && !sessionStorage.getItem('phocang.linking') && !new URLSearchParams(location.search).has('code') && !new URLSearchParams(location.search).has('error')) {
+    const resumed = await ctx.session.refresh();
+    if (!resumed.ok) throw new Error(resumed.error);
+    rememberEntry(ctx.session.account?.gender);
+    return true;
+  }
+  const { data, error } = await ctx.client.auth.getSession();
+  const callbackError = new URLSearchParams(location.search).get('error') || (error && sessionStorage.getItem('phocang.linking') ? 'link_failed' : null);
+  if (error && !callbackError) throw error;
+  if (callbackError || (sessionStorage.getItem('phocang.linking') && data?.session && sessionStorage.getItem('phocang.linking') !== data.session.user.id)) {
+    const useGoogle = await chooseAccount(en);
+    if (!useGoogle) {
+      const backup = JSON.parse(sessionStorage.getItem('phocang.linkBackup') || 'null');
+      if (backup) { const r = await ctx.client.auth.setSession(backup); if (r.error) throw r.error; }
+    }
+    sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup');
+    history.replaceState(null, '', location.pathname);
+    if (callbackError && useGoogle) {
+      const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
+      if (r.error) throw r.error;
+      return false;
+    }
+    return enterIdentity(ctx, { lang });
+  }
+  if (data?.session) {
+    const expected = sessionStorage.getItem('phocang.linking');
+    if (expected && expected !== data.session.user.id) throw new Error('identity_conflict');
+    const r = await ctx.session.exchangeIdentity(data.session.access_token);
+    if (r.ok) { if (expected) linkedNotice(en); history.replaceState(null, '', location.pathname + (en ? '?lang=en' : '')); sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); rememberEntry(r.account?.gender); return true; }
+    if (!['age_blocked','terms_required'].includes(r.error)) throw new Error(r.error);
+  }
+  return new Promise(resolve => {
+    const root = document.createElement('div'); root.className = 'pc-kit';
+    const d = document.createElement('dialog'); d.className = 'pc-dialog pc-entry';d.id='outEntry'; root.append(d);
+    d.classList.add('u3-out');
+    d.innerHTML = `<header><span class="out-well"></span><div><h2>${say('Hẹn gặp bạn trong phố','See you in the city')}</h2><p>${say('Chọn dáng, đặt tên rồi vào phố, chưa tới một phút.','Pick a character and a name, then enter the city.')}</p></div></header><form novalidate>
+      <fieldset><legend>${say('Nhân vật','Character')}</legend><div class="out-characters">${[[0,'Nam','Male','male'],[1,'Nữ','Female','female']].map(([value,vi,en,asset])=>`<label class="out-character out-character-${asset}"><input type="radio" name="gender" value="${value}" ${value===0?'checked':''}><span class="out-character-copy"><strong>${say(vi,en)}</strong></span>${entryPortrait(value)}<span class="out-character-check" aria-hidden="true"></span></label>`).join('')}</div></fieldset>
+      <div class="out-field-group"><label class="pc-field"><span class="out-field-head"><span>${say('Tên nhân vật (3–16 ký tự)','Character name (3–16 characters)')}</span><span class="out-name-count" aria-hidden="true">0/16</span></span><input class="pc-input" name="nickname" required minlength="3" maxlength="16" autocomplete="nickname" aria-describedby="out-name-error"></label><p id="out-name-error" class="out-error" aria-live="polite"></p>
+      <div class="out-suggestions"><span class="out-field-hint">${say('Gợi ý:','Try:')}</span>${['An Cảng','An Phượng','An Hải'].map(n=>`<button type="button" data-name="${n}">${n}</button>`).join('')}</div>
+      </div><div class="out-field-group"><label class="pc-field">${say('Năm sinh · từ 16 tuổi','Birth year · ages 16+')}<input class="pc-input" name="year" type="number" required min="1900" max="${new Date().getFullYear()-17}" inputmode="numeric" aria-describedby="out-year-hint out-year-error"></label><p id="out-year-hint" class="out-field-hint">${say('Chỉ dùng để kiểm tra tuổi, không hiện cho người chơi khác.','Used only to check eligibility, never shown to other players.')}</p><p id="out-year-error" class="out-error" aria-live="polite"></p>
+      </div><label class="pc-switch"><input name="terms" type="checkbox" required aria-describedby="out-entry-error"><span>${say('Tôi đồng ý','I agree to the')} <a href="terms.html?lang=${lang}" target="_blank" rel="noopener">${say('Điều khoản','Terms')}</a> ${say('và','and')} <a href="privacy.html?lang=${lang}" target="_blank" rel="noopener">${say('xử lý dữ liệu cần thiết','necessary data processing')}</a>.</span></label>
+      <div class="out-guest-note"><span class="out-note-icon"></span><p>${say('Khách dùng câu nói nhanh, chưa có mic. Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật. Liên kết Google trong game để lưu.','Guests use quick phrases without a microphone. Clearing browser data or changing devices may lose your character. Link Google in game to save.')}</p></div>
+      <div class="out-captcha" data-entry-captcha></div><p id="out-entry-error" class="out-error" role="alert"></p><div class="out-entry-actions"><button class="u3-button u3-button-primary u3-button-hero" type="submit"><span>${say('Chơi ngay','Play now')}</span></button><button class="u3-button u3-button-quiet" type="button" data-entry-close>${say('Đóng','Close')}</button></div></form>`;
+    d.querySelectorAll('.out-character-check').forEach(node=>node.append(icon('check')));
+    d.querySelector('header .out-well').append(icon('identity'));
+    d.querySelector('.out-note-icon').append(icon('info'));
+    d.querySelector('[type=submit]').prepend(icon('play-entry'));
+    d.querySelector('h2').id = 'pc-entry-title'; d.setAttribute('aria-labelledby','pc-entry-title');
+    const form = d.querySelector('form'), alert = d.querySelector('[role=alert]'), submit = d.querySelector('[type=submit]');
+    d.querySelector('[data-entry-close]').onclick = () => d.close();
+    let captchaBox = null;
+    d.addEventListener('close', () => { captchaBox?.remove(); form.reset(); root.remove(); resolve(false); }, { once: true });
+    const nameInput=form.elements.nickname, yearInput=form.elements.year;
+    const nameError=d.querySelector('#out-name-error'),yearError=d.querySelector('#out-year-error');
+    function showError(node,message){node.textContent=message;if(message)node.prepend(icon('warning'));}
+    function validateName(force=false){
+      const value=nameInput.value.normalize('NFC').trim();
+      d.querySelector('.out-name-count').textContent=`${[...nameInput.value].length}/16`;
+      const valid=entryName(value).ok;
+      nameInput.setAttribute('aria-invalid',String(!valid&&(force||value.length>0)));
+      showError(nameError,!valid&&(force||value.length>0)?entryError('nickname_invalid',lang):'');
+      return valid;
+    }
+    nameInput.addEventListener('input',()=>{validateName();alert.textContent='';});
+    yearInput.addEventListener('input',()=>{yearError.textContent='';yearInput.removeAttribute('aria-invalid');});
+    d.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{nameInput.value=b.dataset.name;validateName(true);nameInput.focus();});
+    let submitting=false;
+    form.onsubmit = async e => {
+      e.preventDefault(); if(submitting)return; const f = new FormData(form), birthYear = Number(f.get('year')), nickname = String(f.get('nickname')).normalize('NFC').trim();
+      const nameValid=validateName(true), ageValid=!!ageBandFromYear(birthYear);
+      yearInput.setAttribute('aria-invalid',String(!ageValid));showError(yearError,ageValid?'':entryError('age_blocked',lang));
+      if(!nameValid){nameInput.focus();return;}if(!ageValid){yearInput.focus();return;}
+      if(f.get('terms')!=='on'){showError(alert,entryError('terms_required',lang));form.elements.terms.focus();return;}
+      submitting=true;submit.disabled=true;submit.setAttribute('aria-busy','true');alert.textContent='';
+      submit.querySelector('span').textContent=say('Đang vào phố…','Entering…');
+      try {
+        let session = (await ctx.client.auth.getSession()).data.session;
+        if (!session) {
+          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await (captchaBox ||= (await import('./net/supabase.js')).captchaWidget(ctx.options.siteKey, d.querySelector('[data-entry-captcha]'))).token() } });
+          if (r.error) { captchaBox?.reset(); throw r.error; } session = r.data.session;
+        }
+        const r = await ctx.session.exchangeIdentity(session.access_token, { nickname, birthYear, gender: Number(f.get('gender')), acceptTerms: f.get('terms') === 'on', policyVersion: ctx.options.policyVersion });
+        if (!r.ok) throw new Error(r.error);
+        navigator.storage?.persist?.().catch(() => {});
+        rememberEntry(r.account?.gender ?? Number(f.get('gender'))); resolve(true); d.close();
+      } catch (e) {
+        const code = e.code || e.message;
+        showError(alert,entryError(code,lang));
+        if(code==='nick_taken'){nameInput.setAttribute('aria-invalid','true');showError(nameError,entryError(code,lang));alert.textContent='';nameInput.focus();}
+
+      }
+      finally { submitting=false;submit.disabled=false;submit.removeAttribute('aria-busy');submit.querySelector('span').textContent=say('Chơi ngay','Play now'); }
+    };
+    document.body.append(root); openDialog(d);
+    // Show the verification box right away so players see it and it can finish while they type.
+    ctx.client.auth.getSession().then(({ data }) => { if (!data.session && ctx.options.siteKey && d.open) return import('./net/supabase.js').then(m => { if (d.open) captchaBox ||= m.captchaWidget(ctx.options.siteKey, d.querySelector('[data-entry-captcha]')); }); }).catch(() => {});
+  });
+}

@@ -70,7 +70,7 @@ function installUnlitDisplayReferred() {
   for (const id of ['basic', 'dashed', 'points', 'sprite']) {
     const L = THREE.ShaderLib[id];
     if (!L || L.fragmentShader.indexOf('#include <opaque_fragment>') < 0 || L.fragmentShader.indexOf('#include <common>') < 0) {
-      console.warn('[post] ShaderLib.' + id + ' khác r160 — bỏ qua hiển thị-theo-màn-hình'); continue;
+      console.warn('[post] ShaderLib.' + id + ' khác r186 — bỏ qua hiển thị-theo-màn-hình'); continue;
     }
     L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>' + UNLIT_DECL)
       .replace('#include <opaque_fragment>', 'outgoingLight *= HP_UNLIT_K;\n\t#include <opaque_fragment>');
@@ -79,9 +79,26 @@ function installUnlitDisplayReferred() {
 
 // Gọi 1 lần ở đầu main.js (TRƯỚC khi tạo bất kỳ material/compile nào). Đổi GRADE sau đó chỉ có tác dụng với FinalPass
 // (setGrade) — các shader vẽ thẳng đã biên dịch giữ hằng số cũ (đường vẽ thẳng chỉ là TIER ≤ 1/ảnh chụp vệ tinh).
+// r186 also gives Lambert/Phong scene.environment diffuse irradiance. Our
+// authored hemisphere already supplies that sky fill (r160 only gave IBL to
+// Standard). The extra term is (albedo / PI) * (PI * Lenv * envMapIntensity),
+// i.e. albedo * Lenv * envMapIntensity. Restore the r160 material contract;
+// do not rescale the lights/exposure or remove Standard's environment lighting.
+function installR160DiffuseEnvironment() {
+  const C = THREE.ShaderChunk;
+  const added = '#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )';
+  const original = '#if defined( STANDARD )';
+  if (C.lights_fragment_maps.includes(added)) {
+    C.lights_fragment_maps = C.lights_fragment_maps.replace(added, original);
+  } else if (!C.lights_fragment_maps.includes(original)) {
+    throw new Error('[post] unknown diffuse environment shader contract');
+  }
+}
+
 export function installToneMapping(renderer) {
   if (_origChunk === null) _origChunk = THREE.ShaderChunk.tonemapping_pars_fragment;
   installUnlitDisplayReferred();
+  installR160DiffuseEnvironment();
   if (_origChunk.indexOf(_STUB) < 0) { console.warn('[post] không tìm thấy stub CustomToneMapping (đổi bản three?)'); return; }
   THREE.ShaderChunk.tonemapping_pars_fragment = _origChunk.replace(_STUB, gradeGLSL(GRADE));
   renderer.toneMapping = THREE.CustomToneMapping;
@@ -261,6 +278,122 @@ const COMP_FS = /* glsl */`
 
 const COPY_FS = /* glsl */`uniform sampler2D tColor; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tColor, vUv); }`;
 
+// GFX2 only. Logical UVs/projection remain 0..1; texture reads are remapped
+// into the occupied rectangle and clamped a half texel inside that rectangle.
+// Keep the four base strings above untouched for the flag-off program contract.
+const DYN_UV = /* glsl */`
+  uniform vec2 uUvScale, uAoUvScale, uPoolTexel, uAoPoolTexel;
+  vec2 hpSceneUV(vec2 uv) { return clamp(uv * uUvScale, uPoolTexel * 0.5, uUvScale - uPoolTexel * 0.5); }
+  vec2 hpAoUV(vec2 uv) { return clamp(uv * uAoUvScale, uAoPoolTexel * 0.5, uAoUvScale - uAoPoolTexel * 0.5); }
+`;
+const AO_DYN_FS = /* glsl */`${DYN_UV}${TEX0}
+  uniform sampler2D tDepth;
+  uniform vec2 uFullTexel;
+  uniform mat4 uProjInv;
+  uniform vec2 uProjScale;      // (P[0][0], P[1][1]) · 0.5 → bán kính m → uv
+  uniform float uIsOrtho;
+  uniform float uRadius, uBias, uBiasZ, uIntensity, uMaxPx;
+  varying vec2 vUv;
+  // Bayer 4×4 (16 mức) không cần phép bit (GLSL ES 1.0)
+  float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+  float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+  vec3 viewPos(vec2 uv, float d) {
+    vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+    return v.xyz / v.w;
+  }
+  vec3 posAt(vec2 uv) { return viewPos(uv, HP_TEX0(tDepth, hpSceneUV(uv)).x); }
+  void main() {
+    float d = texture2D(tDepth, hpSceneUV(vUv)).x;
+    if (d >= 0.99999) { gl_FragColor = vec4(1.0, 1e4, 0.0, 1.0); return; }
+    vec3 P = viewPos(vUv, d);
+    // pháp tuyến từ depth: mỗi trục lấy hiệu NHỎ hơn trong 2 phía (không lấy qua mép vật)
+    vec3 Pr = posAt(vUv + vec2(uFullTexel.x, 0.0)), Pl = posAt(vUv - vec2(uFullTexel.x, 0.0));
+    vec3 Pt = posAt(vUv + vec2(0.0, uFullTexel.y)), Pb = posAt(vUv - vec2(0.0, uFullTexel.y));
+    vec3 dx = abs(Pr.z - P.z) < abs(P.z - Pl.z) ? Pr - P : P - Pl;
+    vec3 dy = abs(Pt.z - P.z) < abs(P.z - Pb.z) ? Pt - P : P - Pb;
+    vec3 N = normalize(cross(dx, dy));
+    float z = -P.z;
+    vec2 rUV = uRadius * uProjScale / (uIsOrtho > 0.5 ? 1.0 : max(z, 0.1));
+    float rPx = rUV.y / uFullTexel.y;
+    if (rPx < 1.5) { gl_FragColor = vec4(1.0, z, 0.0, 1.0); return; }
+    rUV *= min(1.0, uMaxPx / rPx);                     // trần bán kính màn hình (cache + dải tiếp xúc tường gần)
+    // xoay mẫu theo Bayer 4×4 (theo pixel nửa phân giải) — mờ hộp 4×4 phía sau khử nhiễu ĐÚNG chu kỳ
+    float rot = bayer4(gl_FragCoord.xy) * 6.2831853;
+    float bias = uBias * (1.0 + z * uBiasZ);
+    float R2 = uRadius * uRadius;
+    float sum = 0.0;
+    for (int i = 0; i < AO_SAMPLES; i++) {
+      float a = (float(i) + 0.5) / float(AO_SAMPLES);
+      float ang = a * 6.2831853 * 2.62 + rot;          // xoắn ốc ~2,6 vòng
+      vec2 o = vec2(cos(ang), sin(ang)) * (a * 0.85 + 0.15) * rUV;
+      vec3 Q = posAt(vUv + o);
+      vec3 v = Q - P;
+      float vv = dot(v, v), vn = dot(v, N);
+      float f = max(R2 - vv, 0.0);
+      sum += f * f * f * max((vn - bias) / (0.01 + vv), 0.0);
+    }
+    float ao = max(0.0, 1.0 - sum * uIntensity / (R2 * R2 * R2) * (5.0 / float(AO_SAMPLES)));
+    gl_FragColor = vec4(ao, z, 0.0, 1.0);
+  }`;
+const BLUR_DYN_FS = /* glsl */`${DYN_UV}${TEX0}
+  uniform sampler2D tAO;
+  uniform vec2 uTexel;
+  uniform float uShift;
+  varying vec2 vUv;
+  void main() {
+    vec2 c = texture2D(tAO, hpAoUV(vUv)).xy;
+    float z0 = c.y, s = 0.0, w = 0.0;
+    float tol = z0 * 0.035 + 0.15;
+    float i0 = 1.0 / z0;
+    float ir = 1.0 / HP_TEX0(tAO, hpAoUV(vUv + vec2(uTexel.x, 0.0))).y, il = 1.0 / HP_TEX0(tAO, hpAoUV(vUv - vec2(uTexel.x, 0.0))).y;
+    float it = 1.0 / HP_TEX0(tAO, hpAoUV(vUv + vec2(0.0, uTexel.y))).y, ib = 1.0 / HP_TEX0(tAO, hpAoUV(vUv - vec2(0.0, uTexel.y))).y;
+    float gx = abs(ir - i0) < abs(i0 - il) ? ir - i0 : i0 - il;
+    float gy = abs(it - i0) < abs(i0 - ib) ? it - i0 : i0 - ib;
+    for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) {
+      vec2 o = vec2(float(x), float(y)) + uShift;
+      vec2 t = HP_TEX0(tAO, hpAoUV(vUv + o * uTexel)).xy;
+      float zp = 1.0 / max(i0 + gx * o.x + gy * o.y, 1e-6);
+      float k = max(0.0, 1.0 - abs(t.y - zp) / tol);
+      s += t.x * k; w += k;
+    }
+    gl_FragColor = vec4(w > 0.0 ? s / w : c.x, z0, 0.0, 1.0);
+  }`;
+const COMP_DYN_FS = /* glsl */`${DYN_UV}
+  uniform sampler2D tColor, tAO, tDepth;
+  uniform vec2 uHalfTexel, uFullTexel;
+  uniform mat4 uProjInv;
+  uniform float uStrength, uFadeStart, uFadeEnd, uDebug;
+  varying vec2 vUv;
+  float izAt(vec2 uv) { vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, texture2D(tDepth, hpSceneUV(uv)).x * 2.0 - 1.0, 1.0); return -v.w / v.z; }
+  void main() {
+    vec4 col = texture2D(tColor, hpSceneUV(vUv));
+    float d = texture2D(tDepth, hpSceneUV(vUv)).x;
+    if (d >= 0.99999) { gl_FragColor = col; return; }
+    vec4 vp = uProjInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+    float z = -vp.z / vp.w;
+    // upsample theo độ sâu: 4 texel nửa phân giải gần nhất, trọng số song tuyến × giống độ sâu. Độ sâu kỳ vọng của
+    // từng texel = mặt phẳng cục bộ nội suy theo 1/z (độ dốc 1 phía nhỏ hơn, theo pixel full-res) — tường nhìn xiên
+    // không thành khối 2×2.
+    float iz = 1.0 / z;
+    float ir = izAt(vUv + vec2(uFullTexel.x, 0.0)), il = izAt(vUv - vec2(uFullTexel.x, 0.0));
+    float it = izAt(vUv + vec2(0.0, uFullTexel.y)), ib = izAt(vUv - vec2(0.0, uFullTexel.y));
+    vec2 g = vec2(abs(ir - iz) < abs(iz - il) ? ir - iz : iz - il, abs(it - iz) < abs(iz - ib) ? it - iz : iz - ib);
+    vec2 hp = vUv / uHalfTexel - 0.5;
+    vec2 f = fract(hp), base = (floor(hp) + 0.5) * uHalfTexel;
+    vec2 a00 = texture2D(tAO, hpAoUV(base)).xy, a10 = texture2D(tAO, hpAoUV(base + vec2(uHalfTexel.x, 0.0))).xy;
+    vec2 a01 = texture2D(tAO, hpAoUV(base + vec2(0.0, uHalfTexel.y))).xy, a11 = texture2D(tAO, hpAoUV(base + uHalfTexel)).xy;
+    vec2 o00 = (base - vUv) / uFullTexel, oH = uHalfTexel / uFullTexel;   // vị trí texel so với pixel (px full-res)
+    vec4 ze = 1.0 / max(iz + vec4(dot(g, o00), dot(g, o00 + vec2(oH.x, 0.0)), dot(g, o00 + vec2(0.0, oH.y)), dot(g, o00 + oH)), 1e-6);
+    float tol = z * 0.03 + 0.1;
+    vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+    w *= vec4(1.0) / (abs(vec4(a00.y, a10.y, a01.y, a11.y) - ze) / tol + 0.05);
+    float ao = dot(w, vec4(a00.x, a10.x, a01.x, a11.x)) / max(dot(w, vec4(1.0)), 1e-5);
+    float fade = 1.0 - smoothstep(uFadeStart, uFadeEnd, z);
+    ao = mix(1.0, ao, uStrength * fade);
+    gl_FragColor = uDebug > 0.5 ? vec4(vec3(ao), 1.0) : vec4(col.rgb * ao, col.a);
+  }`;
+const COPY_DYN_FS = /* glsl */`${DYN_UV}uniform sampler2D tColor; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tColor, hpSceneUV(vUv)); }`;
+
 function sm(fs, uniforms, defines) {
   return new THREE.ShaderMaterial({ uniforms, defines: defines || {}, vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false });
 }
@@ -277,7 +410,7 @@ export const AO = {
 };
 
 export class SceneAOPass extends Pass {
-  constructor(scene, camera, { samples = 4, ao = true, aoSamples = 10 } = {}) {
+  constructor(scene, camera, { samples = 4, ao = true, aoSamples = 10, dynres } = {}) {
     super();
     this.scene = scene; this.camera = camera;
     this.needsSwap = true;
@@ -300,8 +433,10 @@ export class SceneAOPass extends Pass {
     this.copyMat = sm(COPY_FS, { tColor: { value: this.sceneRT.texture } });
     this.quad = new FullScreenQuad(this.copyMat);
     this._clear = new THREE.Color();
+    if (dynres) { this.dynres = dynres; dynres.attach(this, { ao: AO_DYN_FS, blur: BLUR_DYN_FS, comp: COMP_DYN_FS, copy: COPY_DYN_FS }); }
   }
   setSize(w, h) {
+    if (this.dynres) return this.dynres.resize(w, h);
     this.sceneRT.setSize(w, h);
     const hw = Math.max(1, Math.ceil(w / 2)), hh = Math.max(1, Math.ceil(h / 2));
     this.aoRT.setSize(hw, hh); this.blurRT.setSize(hw, hh);
@@ -311,6 +446,7 @@ export class SceneAOPass extends Pass {
     this.compMat.uniforms.uFullTexel.value.set(1 / w, 1 / h);
   }
   render(renderer, writeBuffer) {
+    if (this.dynres) this.dynres.apply();
     renderer.setRenderTarget(this.sceneRT);
     renderer.clear();
     renderer.render(this.scene, this.camera);

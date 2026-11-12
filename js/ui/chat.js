@@ -82,6 +82,7 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
   const sendBtn = box.querySelector('#chatSendBtn');
   const hint = box.querySelector('#chatHint');
   const peopleBtn = box.querySelector('#chatPeopleBtn');
+  peopleBtn.dataset.coach='social.players';
   const phraseBtn = box.querySelector('#chatPhraseBtn');
   const phrasesEl = box.querySelector('#chatPhrases');
   const phrasesTitle = box.querySelector('#chatPhrasesTitle');
@@ -335,7 +336,14 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
   label();
 
   function trim() { while (log.childElementCount > MAX_LINES) log.removeChild(log.firstElementChild); }
-  function scroll() { log.scrollTop = log.scrollHeight; }
+  let scrollPending=false;
+  function scroll() {
+    if(scrollPending)return;
+    scrollPending=true;
+    const apply=()=>{scrollPending=false;if(log.isConnected!==false)log.scrollTop=log.scrollHeight;};
+    if(typeof requestAnimationFrame==='function')requestAnimationFrame(apply);
+    else Promise.resolve().then(apply);
+  }
 
   // kind: say | self | system | admin | error | support
   function addLine({ from = -1, name = '', text = '', msgRef = 0, kind = 'say' }) {
@@ -487,6 +495,7 @@ export function createChat({ ui, t, tf, releaseKeys, onSend, onReport, onBlock, 
   ui.registerModal({ isOpen: () => open && !phrasesEl.classList.contains('hidden'), close: () => hidePhrases(), blocking: false });
 
   function openChat() {
+    if(typeof CustomEvent==='function'&&typeof document.dispatchEvent==='function')document.dispatchEvent(new CustomEvent('hp:hud-open',{detail:'bottom'}));
     if (open) {
       // đang mở: PRESET → bảng câu; FREE → focus ô nhập như cũ. PRESET KHÔNG bao giờ focus ô chữ.
       if (chatMode === 'preset') showPhrases();

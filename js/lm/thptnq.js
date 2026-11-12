@@ -8,11 +8,18 @@
 //  • pano_037 h180 / h270, pano_427 h135: cổng phụ góc đông-bắc trên Nguyễn Đức Cảnh (mái ngói, bảng "NGÔ QUYỀN", cửa vòm sắt);
 //    phía đông cổng phụ = nhà 2 tầng băng kính xanh ngọc sau tường rào; phía tây = DÃY CHÍNH 3 tầng sát vỉa hè (không rào),
 //    vữa vàng nhạt, trụ áp + đai trắng, cửa cao chớp lá sách xanh đóng, tầng 3 cửa vòm thấp, mái ngói đỏ dốc thấp.
-// Tên trên biển = tên chính thức công trình công cộng (quy tắc §1 bản quyền). Ngân sách: ≤ 6 call (stucco, tileFR, louvre, glass,
-// sign; 'flat' gộp vào mesh màu ô), ≤ 60 k tam giác TIER 3, ≤ 20 k TIER 1 — kiểm: node --import ./tests/net/register.mjs
-// tools/lm_check.mjs thptnq --both.
+// Tên trên biển = tên chính thức công trình công cộng (quy tắc §1 bản quyền). A11: ≤25k/9k tam giác
+// TIER3/1, 7 mesh thật; chớp canvas, cổng/chi tiết rào cùng atlas biển, phào/viền vát giữ ánh sáng.
+// Kiểm: node tools/lm_check.mjs thptnq.
 import * as THREE from 'three';
-import { COL, PROFILE, windowUnit, hipRoof, gableRoof, pier, flagpole, HI } from './kit.js';
+import { facadeWindow as windowUnit, facadeWall, budgetMouldings } from './ga.js';
+import { COL, PROFILE, hipRoof, gableRoof, pier, flagpole, HI, material } from './kit.js';
+
+let _louvres;
+function louvreMaterial() {
+  if(!_louvres){_louvres=material('louvre').clone();_louvres.side=THREE.DoubleSide;_louvres.name='lm_nq_louvres';}
+  return _louvres;
+}
 
 // ---- màu (sRGB) hiệu chỉnh theo ảnh pano (trời âm u — sáng hơn ảnh một chút vì ánh sáng game gắt hơn) ----
 const C = {
@@ -38,7 +45,7 @@ const PI = Math.PI;
 let _signMat = null;
 function signMat(lite) {
   if (_signMat) return _signMat;
-  const W = lite ? 512 : 1024, H = W / 4, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const W = lite ? 512 : 1024, H = W / 4, cv = document.createElement('canvas'); cv.width = W; cv.height = W;
   const g = cv.getContext('2d');
   g.fillStyle = '#efe4c4'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#a8261c'; g.lineWidth = H * 0.035; g.strokeRect(H * 0.05, H * 0.05, W - H * 0.1, H - H * 0.1);
@@ -47,8 +54,39 @@ function signMat(lite) {
   const fit = (t, px, maxW, bold) => { let f = px; g.font = `${bold}${f}px ${fam}`; while (g.measureText(t).width > maxW && f > 6) { f--; g.font = `${bold}${f}px ${fam}`; } };
   fit('TRƯỜNG TRUNG HỌC PHỔ THÔNG', Math.round(H * 0.17), W * 0.6, 'bold '); g.fillText('TRƯỜNG TRUNG HỌC PHỔ THÔNG', W / 2, H * 0.22);
   fit('NGÔ QUYỀN', Math.round(H * 0.5), W * 0.86, 'bold '); g.fillText('NGÔ QUYỀN', W / 2, H * 0.62);
+  // Cánh cổng: song sắt + cuộn vàng trên card, khung thật vẫn tạo silhouette.
+  // Cùng atlas biển tên nên không thêm material/call. Nét sáng lệch 1 px đọc ra
+  // gờ kim loại; nền alpha để nhìn xuyên sân, Lambert nhận ánh sáng ngày/đêm.
+  g.save(); g.translate(0, H); g.scale(W / 2, W * .75);
+  g.clearRect(0, 0, 2, 1); g.lineWidth = .012; g.strokeStyle = '#242c28';
+  for (let i = 1; i < 25; i++) {
+    const x = i / 25; g.fillStyle = '#303b32'; g.fillRect(x - .006, 0, .012, 1); g.fillStyle = '#73806f'; g.fillRect(x - .006, 0, .003, 1);
+  }
+  const scroll = (sx, sy, rx, ry, turns, shrink = 0) => {
+    g.beginPath();
+    for (let i = 0; i <= 70; i++) { const t = i / 70, a = t * Math.PI * turns, r = 1 - shrink * t, x = sx + Math.cos(a) * rx * r, y = sy + Math.sin(a) * ry * r; if (!i) g.moveTo(x, y); else g.lineTo(x, y); }
+    g.stroke();
+  };
+  g.strokeStyle = '#6e501e'; g.lineWidth = .015;
+  for (const sg of [-1, 1]) { scroll(.5 + sg * .2, .68, .065, .08, 3.2, .6); scroll(.5 + sg * .2, .43, .12, .06, 1); }
+  for (let k = 0; k < 2; k++) { g.beginPath(); for (let j = 0; j <= 70; j++) { const a = j / 70 * Math.PI * 2, s = Math.sin(a), d = 1 - .82 * (1 - Math.cos(a)) / 2, sc = k ? .62 : 1;
+    const x = .5 + .39 * s * d * sc, y = .94 - .48 * (1 - Math.cos(a)) / 2 * sc;
+    if (!j) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }
+  g.strokeStyle = '#d7b15f'; g.lineWidth = .007;
+  for (const sg of [-1, 1]) { scroll(.497 + sg * .2, .677, .065, .08, 3.2, .6); scroll(.497 + sg * .2, .427, .12, .06, 1); }
+  for (let i = 0; i < 8; i++) scroll((i + .5) / 8, .2, .04, .035, 2);
+  // Ô tường rào: gờ nổi + ô lõm. Thân/mũ vồng và trụ có cạnh thật; nét phào
+  // mảnh nằm trên atlas, không lặp hàng chục hộp chìm trong tường.
+  g.fillStyle = '#e8d4a0'; g.fillRect(1, 0, 1, 1);
+  g.strokeStyle = '#f2ead3'; g.lineWidth = .035;
+  g.beginPath(); g.moveTo(1.06, .25); g.quadraticCurveTo(1.5, -.05, 1.94, .25); g.stroke();
+  g.strokeStyle = '#a89470'; g.lineWidth = .012;
+  g.beginPath(); g.moveTo(1.06, .273); g.quadraticCurveTo(1.5, -.027, 1.94, .273); g.stroke();
+  g.strokeStyle = '#f2ead3'; g.lineWidth = .022; g.strokeRect(1.09, .4, .82, .45);
+  g.strokeStyle = '#a89470'; g.lineWidth = .009; g.strokeRect(1.102, .415, .8, .437);
+  g.restore();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = lite ? 4 : 8;
-  _signMat = new THREE.MeshLambertMaterial({ map: t }); _signMat.name = 'lm_sign_thptnq';
+  _signMat = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide }); _signMat.name = 'lm_sign_thptnq';
   return _signMat;
 }
 
@@ -109,11 +147,11 @@ function facade(B, L, sp) {
     for (const f of sp.floors) {
       if (f.skip && f.skip(i, nb)) continue;
       const w = Math.min(f.w, bw - 0.7);
-      holes.push({ u0: cx - w / 2, u1: cx + w / 2, v0: f.y + f.v0, v1: f.y + f.v0 + f.h, arch: f.arch || false, depth: f.depth ?? 0.32, cap: f.cap });
+      holes.push({ u0: cx - w / 2, u1: cx + w / 2, v0: f.y + f.v0, v1: f.y + f.v0 + f.h, arch: f.arch || false, depth: f.depth ?? 0.32, cap: f.unit === false ? f.cap : false, surface: f.unit !== false && (!f.kind || f.kind === 'shutterClosed') });
       fl.push(f);
     }
   }
-  B.mat('stucco').color(sp.color); B.wall(L, -0.3, sp.top, holes, { depth: 0.32 });
+  B.mat('stucco').color(sp.color); facadeWall(B, L, -0.3, sp.top, holes, { depth: 0.32 });
   holes.forEach((h, i) => {
     const f = fl[i];
     if (f.rail) { B.mat('stucco').color(sp.trim); B.box((h.u0 + h.u1) / 2, h.v0 + 0.5, -0.12, h.u1 - h.u0, 1.0, 0.18, { skip: ['bottom'] }); }   // lan can đặc hành lang
@@ -128,7 +166,7 @@ function facade(B, L, sp) {
       return;
     }
     windowUnit(B, h.u0, h.v0, h.u1 - h.u0, h.v1 - h.v0, {
-      arch: h.arch, depth: h.depth, kind: f.kind || 'shutterClosed', frame: HI ? (f.frame ?? 0.13) : 0, sill: HI && f.sill !== false,
+      surface: h.surface, arch: h.arch, depth: h.depth, kind: f.kind || 'shutterClosed', frame: HI ? (f.frame ?? 0.13) : 0, sill: HI && f.sill !== false,
       frameColor: sp.trim, shutterColor: f.shutter ?? C.shutter, glassColor: f.glass ?? COL.glass, seed: i * 7 + (sp.seed || 0), keystone: HI && !!f.key,
     });
     if (HI && f.transom) { B.mat('flat').color(shade(C.shutter, 0.8)); B.box((h.u0 + h.u1) / 2, h.v0 + (h.v1 - h.v0) * f.transom, -h.depth + 0.12, h.u1 - h.u0, 0.09, 0.06); }
@@ -142,7 +180,7 @@ function facade(B, L, sp) {
     const pw = sp.pw ?? 0.55;
     for (let i = 0; i <= nb; i++) {
       const x = i === 0 ? pw / 2 : i === nb ? L - pw / 2 : sp.margin + bw * i;
-      B.box(x, (sp.top - 0.3) / 2, 0.06, pw, sp.top + 0.3, 0.12, { skip: ['bottom', 'nz'] });
+      B.box(x, (sp.top - 0.3) / 2, 0.06, pw, sp.top + 0.3, 0.12, { skip: ['bottom', 'nz', 'top'] });
     }
   }
   return { nb, bw, holes };
@@ -167,7 +205,7 @@ function block(B, L, D, sp) {
   // gờ: chân tường, đai tầng, phào đỉnh
   B.mat('stucco').color(C.plinth); B.sweep(ring, PROFILE.plinth(0.9), { y: -0.25, closed: true });
   B.color(C.trim);
-  for (const y of sp.bands || []) B.sweep(ring, PROFILE.band(1.3), { y, closed: true });
+  for (const y of sp.bands || []) B.sweep(ring, (HI ? PROFILE.band(1.3) : [[0,0],[.13,0],[.13,.12],[0,.12]]), { y, closed: true });
   B.sweep(ring, PROFILE.cornice(sp.cornice ?? 1.5), { y: H - 0.55, closed: true });
   if (sp.roof === 'flat') {
     const ph = sp.parapet ?? 0.9;
@@ -197,43 +235,27 @@ function ironLeaf(B, w, top, { pitch = 0.11, scroll = true, y0 = 0.08 } = {}) {
   }
   const ymid = y0 + (top(w / 2) - y0) * 0.36;
   B.box(w / 2, ymid, 0, w, 0.05, 0.04);
-  // song đứng
-  const nb = Math.max(2, Math.round(w / (HI ? pitch : pitch * 1.6)));
-  for (let i = 1; i < nb; i++) {
-    const x = w * i / nb, yt = top(x);
-    B.box(x, (y0 + yt) / 2, 0, t, yt - y0, t, { skip: ['bottom', 'top'] });
-    if (HI) B.lathe(x, 0, [[0.03, yt], [0.001, yt + 0.13]], 4, { facets: true });
+  const keep = B.mk;
+  B.use('sign_thptnq', signMat(!HI));
+  for (let i = 0; i < nTop; i++) {
+    const xa = w * i / nTop, xb = w * (i + 1) / nTop, maxH = Math.max(top(xa), top(xb), top(w / 2));
+    const uv = (x, y) => [.001 + x / w * .498, .002 + (y - y0) / (maxH - y0) * .746];
+    const ya = top(xa) - .035, yb = top(xb) - .035;
+    B.quad([xa, y0, .025], [xb, y0, .025], [xb, yb, .025], [xa, ya, .025], [uv(xa,y0),uv(xb,y0),uv(xb,yb),uv(xa,ya)]);
   }
-  if (!scroll) return;
-  // hoa cuộn vàng: giọt nước lớn giữa phần dưới + 2 cuộn chữ C chân
-  B.color(C.gold);
-  const cx = w / 2, by = y0 + 0.12, Hh = (top(cx) - y0) * 0.5, A = w * 0.34, n = HI ? 26 : 12, pts = [];
-  for (let i = 0; i <= n; i++) { const a = i / n * PI * 2, s = Math.sin(a), k = 1 - 0.82 * (1 - Math.cos(a)) / 2; pts.push([cx + A * s * k * 1.15, by + Hh * (1 - Math.cos(a)) / 2, 0.035]); }
-  B.tube(pts, 0.028, HI ? 4 : 3, { cap: false });
-  if (HI) { const q = pts.map(([x, y, z]) => [cx + (x - cx) * 0.62, by + 0.1 + (y - by) * 0.66, z]); B.tube(q, 0.02, 4, { cap: false }); }   // giọt trong
-  const ns = HI ? 14 : 7, sides = HI ? 4 : 3;
-  for (const sg of [-1, 1]) {
-    const c = []; for (let i = 0; i <= ns; i++) { const a = i / ns * PI * 1.6, r = 0.17 * (1 - i / (ns * 1.6)); c.push([cx + sg * (A * 0.6 + r * Math.cos(a) * 0.9), by + Hh * 0.5 + r * Math.sin(a), 0.035]); }
-    B.tube(c, 0.022, sides, { cap: false });
-    const d = []; for (let i = 0; i <= ns; i++) { const tt = i / ns; d.push([cx + sg * (A * 0.2 + tt * A * 0.62), by + Hh * (1.04 + 0.32 * Math.sin(tt * PI)), 0.035]); }
-    B.tube(d, 0.022, sides, { cap: false });
-  }
-  if (HI) {   // dải vòng nhỏ dưới đỉnh cánh
-    const yb = y0 + (top(w / 2) - y0) * 0.8, nr = Math.max(2, Math.round(w / 0.32));
-    for (let i = 0; i < nr; i++) { const x = (i + 0.5) * w / nr, r = Math.min(0.12, w / nr * 0.4); B.tube(arc(x, yb, r, 0, PI * 2, 10).map(([a, b]) => [a, b, 0.035]), 0.014, 4, { cap: false }); }
-  }
+  B.mat(keep);
   B.color(C.iron);
 }
 // CON SƠN gỗ dưới mái (trong khung hiện tại): chân áp mặt đứng z = zf ở cao yb, vươn ra +z (sg = ±1) tới zr ở cao yt
 function bracket(B, x, zf, zr, yb, yt) {
   const sg = Math.sign(zr - zf) || 1, Lz = Math.abs(zr - zf);
   B.mat('flat').color(C.wood);
-  B.box(x, (yb + yt) / 2 - 0.05, zf + sg * 0.06, 0.14, yt - yb - 0.1, 0.12);                        // tấm đứng áp tường
-  B.box(x, yt - 0.08, zf + sg * Lz / 2, 0.16, 0.16, Lz);                                              // xà ngang đỡ mái
-  const pts = []; const n = HI ? 8 : 4;
+  B.box(x, (yb + yt) / 2 - 0.05, zf + sg * 0.06, 0.14, yt - yb - 0.1, 0.12, { skip: [sg > 0 ? 'nz' : 'pz'] });                        // tấm đứng áp tường
+  B.box(x, yt - 0.08, zf + sg * Lz / 2, 0.16, 0.16, Lz, { skip: [sg > 0 ? 'nz' : 'pz'] });                                              // xà ngang đỡ mái
+  const pts = []; const n = HI ? 5 : 3;
   for (let i = 0; i <= n; i++) { const t = i / n; pts.push([x, yb + 0.1 + (yt - yb - 0.25) * Math.sin(t * PI / 2), zf + sg * (0.08 + (Lz - 0.25) * (1 - Math.cos(t * PI / 2)))]); }
-  B.tube(pts, 0.065, 4);                                                                              // thanh chống cong
-  if (HI) { const s = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * PI * 1.5, r = 0.14 * (1 - i / 14); s.push([x, yb + 0.25 + r * Math.sin(a), zf + sg * (0.2 + r * Math.cos(a))]); } B.tube(s, 0.03, 4); }   // cuộn
+  B.tube(pts, 0.065, 3, { cap: false });                                                                              // thanh chống cong
+  if (HI) { const s = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * PI * 1.5, r = 0.14 * (1 - i / 14); s.push([x, yb + 0.25 + r * Math.sin(a), zf + sg * (0.2 + r * Math.cos(a))]); } B.tube(s, 0.03, 3); }   // cuộn
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -249,21 +271,23 @@ function fenceWall(B, L, { h = 2.4, rise = 0.42, bay = 3.9, th = 0.32, pw = 0.5 
     B.color(C.trim);
     for (let j = 0; j < n; j++) {
       const a = top[j], b = top[j + 1], dx = b[0] - a[0], dy = b[1] - a[1], Ls = Math.hypot(dx, dy);
-      B.push().translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.04, 0).rotateZ(Math.atan2(dy, dx)); B.box(0, 0, 0, Ls + 0.01, 0.1, th + 0.12, { skip: ['bottom'] }); B.pop();
+      B.push().translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.04, 0).rotateZ(Math.atan2(dy, dx)); B.box(0, 0, 0, Ls + 0.01, 0.1, th + 0.12, { skip: ['bottom', 'nx', 'px'] }); B.pop();
     }
-    {   // gờ vồng nổi song song đỉnh + ô lõm khung trắng phía dưới (mặt phố) — cả TIER 1 (nét chính của tường thật)
-      const inner = segArc(x0 + 0.25, x1 - 0.25, h - 0.42, rise * 0.85, n);
-      for (let j = 0; j < n; j++) { const a = inner[j], b = inner[j + 1]; B.quad([a[0], a[1] - 0.05, th / 2 + 0.03], [b[0], b[1] - 0.05, th / 2 + 0.03], [b[0], b[1] + 0.05, th / 2 + 0.03], [a[0], a[1] + 0.05, th / 2 + 0.03]); }
-      const px0 = x0 + 0.35, px1 = x1 - 0.35, py0 = 0.45, py1 = h - 0.85;
-      for (const [ax, ay, bx2, by2] of [[px0, py0, px1, py0 + 0.07], [px0, py1 - 0.07, px1, py1], [px0, py0, px0 + 0.07, py1], [px1 - 0.07, py0, px1, py1]]) B.quad([ax, ay, th / 2 + 0.03], [bx2, ay, th / 2 + 0.03], [bx2, by2, th / 2 + 0.03], [ax, by2, th / 2 + 0.03]);
-    }
+    B.use('sign_thptnq', signMat(!HI));
+    B.quad([x0, .05, th/2+.006], [x1, .05, th/2+.006], [x1, h-.15, th/2+.006], [x0, h-.15, th/2+.006], [[.501,.002],[.999,.002],[.999,.748],[.501,.748]]);
+    B.mat('stucco');
   }
   // trụ + mũ
   B.color(C.fence);
-  for (let i = 0; i <= nb; i++) { const x = Math.min(L - pw / 2, Math.max(pw / 2, i * bw)); pier(B, x, 0, -0.3, h + rise * 0.2 + 0.3, { w: pw, d: th + 0.14, capH: 0.16, capOver: 0.06, baseH: 0.5, baseOver: 0.03 }); }
+  for (let i = 0; i <= nb; i++) {
+    const x = Math.min(L - pw / 2, Math.max(pw / 2, i * bw)), top = h + rise * .2;
+    B.box(x, (top-.3)/2, 0, pw, top+.3, th+.14, { skip: ['bottom','top'] });
+    // Đế 3 cm là đường bóng vữa, không thêm hai hộp lồng nhau.
+    B.color(C.plinth); B.quad([x-pw/2,.18,(th+.14)/2+.002],[x+pw/2,.18,(th+.14)/2+.002],[x+pw/2,.21,(th+.14)/2+.002],[x-pw/2,.21,(th+.14)/2+.002]); B.color(C.fence);
+  }
   // màu trụ: pier() dùng màu hiện tại (kem) — mũ trắng vẽ lại đè
   B.color(C.trim);
-  for (let i = 0; i <= nb; i++) { const x = Math.min(L - pw / 2, Math.max(pw / 2, i * bw)); B.box(x, h + rise * 0.2 + 0.05, 0, pw + 0.16, 0.12, th + 0.3, { skip: ['bottom'] }); }
+  for (let i = 0; i <= nb; i++) { const x = Math.min(L - pw / 2, Math.max(pw / 2, i * bw)); B.box(x, h + rise * 0.2 + 0.05, 0, pw + 0.16, 0.12, th + 0.3, { skip: ['bottom', 'nx', 'px'] }); }
   return nb;
 }
 
@@ -276,6 +300,19 @@ export default {
   build(k) {
     k.frameOBB();
     const B = k.builder(), S = k.builder();
+    budgetMouldings(B);
+    B.louvreKey='nq_louvres'; B.louvreTwoSided=true;
+    B.custom.set(B.louvreKey,{m:louvreMaterial(),tile:.5,raw:false});
+    const mat=B.mat;
+    B.mat=function(key){return mat.call(this,key==='louvre'?this.louvreKey:key);};
+    const box = B.box;
+    B.box = function(x,y,z,w,h,d,opt={}) {
+      if(d>.2 || !opt.skip?.includes('nz')) return box.call(this,x,y,z,w,h,d,opt);
+      // Ô trang trí/trụ áp mỏng: hai mặt vát giữ đỉnh nhô và phản ứng ánh sáng.
+      const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,k=z-d/2,f=z+d/2;
+      this.quad([l,b,k],[x,b,f],[x,t,f],[l,t,k]);
+      this.quad([x,b,f],[r,b,k],[r,t,k],[x,t,f]); return this;
+    };
     const P = k.poly;
     // góc theo HÌNH HỌC (không chỉ số cứng): A đông-bắc, F đông-nam, D tây-bắc, E tây-nam (+x đông, +z nam)
     const arg = (f) => P.reduce((bi, p, i) => (f(p) > f(P[bi]) ? i : bi), 0);
@@ -329,7 +366,7 @@ export default {
       S.use('sign_thptnq', signMat(!HI));
     }
     // bảng tên cổng chính (ghi vào builder S trong CÙNG khung — chép ma trận)
-    S.M = B.M.slice(); S.quad([-2.45, 4.1, 0.505], [2.45, 4.1, 0.505], [2.45, 5.18, 0.505], [-2.45, 5.18, 0.505], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    S.M = B.M.slice(); S.quad([-2.45, 4.1, 0.505], [2.45, 4.1, 0.505], [2.45, 5.18, 0.505], [-2.45, 5.18, 0.505], [[0, .75], [1, .75], [1, 1], [0, 1]]);
     B.push(); B.M = S.M.slice(); B.mat('flat').color(0x7a2a1e); B.box(0, 4.64, 0.47, 5.05, 1.22, 0.06); B.pop();   // khung bảng (gỗ sơn đỏ sẫm) áp mặt trụ
     {
       // --- 2 gian bên: tường dày 1,2 m, lỗ vòm đi bộ (cánh mở vào trong), mái hông + đầu hồi trắng nhìn ra phố ---
@@ -416,7 +453,7 @@ export default {
       for (const s of [-1, 1]) for (const sz of [1, -1]) bracket(B, s * (px + 0.28), sz * 0.45, sz * 1.22, 3.55, 4.7);
       const gw = op - 0.03, top = (x) => spring + Math.sqrt(Math.max(0, op * op - x * x)) - 0.12;
       for (const s of [-1, 1]) { B.push().translate(s < 0 ? -gw : 0, 0, 0.0); ironLeaf(B, gw, (x) => Math.max(2.0, top(x + (s < 0 ? -gw : 0))), { scroll: HI }); B.pop(); }
-      S.M = B.M.slice(); S.quad([-1.55, 3.92, 0.31], [1.55, 3.92, 0.31], [1.55, 4.6, 0.31], [-1.55, 4.6, 0.31], [[0.06, 0.05], [0.94, 0.05], [0.94, 0.95], [0.06, 0.95]]);
+      S.M = B.M.slice(); S.quad([-1.55, 3.92, 0.31], [1.55, 3.92, 0.31], [1.55, 4.6, 0.31], [-1.55, 4.6, 0.31], [[.06, .7625], [.94, .7625], [.94, .9875], [.06, .9875]]);
     }
     B.pop();
     solid(rectRing(N, uSG - 2.55, uSG + 2.55, vN - 0.45, vN + 0.45), 4.8);
@@ -543,6 +580,15 @@ export default {
       yard(W, 17, W.L - 15, 1.0, 11, 9.4, 2);
     }
 
+    // Sign boards and ironwork already share one atlas/material. Join their
+    // world-space buffers so the second builder does not add a duplicate call.
+    for(const [key,src] of S.bufs){
+      const dst=B.bufs.get(key);
+      if(dst){const offset=dst.p.length/3;for(const field of ['p','n','c','u'])dst[field].push(...src[field]);for(const i of src.i)dst.i.push(i+offset);}
+      else B.bufs.set(key,src);
+      if(S.custom.has(src.mk))B.custom.set(src.mk,S.custom.get(src.mk));
+    }
+    S.bufs.clear();
     lay.solids = solids.length; lay.ins = { N: +wN0.toFixed(2), E: +wE0.toFixed(2) };
     k.log('layout', JSON.stringify(lay));
     return { layout: lay };

@@ -4,7 +4,7 @@
 // URL (A/B, QA): ?lmproc=off (tắt hết — y hệt trước LMPROC, mọi GLB Meshy như cũ) · ?lmproc=only:baotang,nhatho · ?lmproc=dummy
 // (module kiểm hạ tầng _dummy.js thay chỗ Triển lãm) · ?lmproc=dummy:<tên> (_dummy.js dựng vào khung <tên> — với tên có
 // LM_REPLACES thì GLB đó KHÔNG nạp: kiểm cơ chế thay GLB; KHÔNG phát hành) · ?lmproc=dummy2:<tên> (như trên với bảng mẫu kit đợt 2
-// _dummy2.js) · ?lmproc=all (mặc định = các dòng khác null).
+// _dummy2.js) · ?lmproc=all (mặc định = các dòng khác null, trừ LM_OPT_IN; dùng only: để nghiệm thu các dòng đó).
 
 // ===== REGISTRY — MỘT DÒNG MỖI ĐỊA DANH: tệp builder trong js/lm/ hoặc null (chưa dựng ⇒ giữ cách cũ). Mỗi agent chỉ sửa dòng
 // của mình (không xung đột gộp). =====
@@ -24,7 +24,15 @@ export const LM_MODULES = {
   chuahang: 'chuahang.js',    // Chùa Dư Hàng — key 'chuahang' (thay assets/chuahang.glb + khối thủ tục 'lm_chuahang')
   nhnn: 'nhnn.js',   // Ngân hàng Nhà nước — key 'nhnn'
   nhahat: 'nhahat.js',   // Nhà hát lớn — key 'opera' (thay assets/nhahat.glb; chân dung Bác + băng rôn chữ chuẩn dựng lại trong module)
+  ubnd: 'ubnd.js',
+  rap78: 'rap78.js',
+  thcsnq: 'thcsnq.js',
+  thcstp: 'thcstp.js',
+  bvviettiep: 'bvviettiep.js',
 };
+
+// Các khung mới giao frustum C1–C8; chờ duyệt cảnh Gate B, chỉ bật bằng qa=1&lmproc=only:<keys>.
+export const LM_OPT_IN = Object.freeze(['ubnd', 'rap78', 'thcsnq', 'thcstp', 'bvviettiep']);
 
 // ===== GLB MESHY mà module THAY HẲN (khi module đang bật): assets.js không preload/đăng ký (cả bản lite), world.js không đặt
 // va chạm/lmMasses theo viền GLB (lmSolidGLB). Biển tên địa danh, khối thủ tục phụ ngoài GLB, sân, cây GIỮ — module tự gỡ bằng
@@ -38,7 +46,33 @@ export const LM_REPLACES = {
   nhahat: 'assets/nhahat.glb',
 };
 
-export const LM_FLAG = (() => { try { return new URLSearchParams(location.search).get('lmproc') || ''; } catch (e) { return ''; } })();
+// A11: trần cứng cho hình học module (kể cả band near). Calls = số mesh thật
+// trước freezeStatic, không trừ material flat. Băng rôn A10 tính riêng.
+export const LM_BUDGETS = Object.freeze({
+  nhnn: { 3: 45000, 1: 16000, calls: 5 },
+  thptnq: { 3: 25000, 1: 9000, calls: 6 },
+  quanhoa: { 3: 10000, 1: 4000, calls: 6 },
+  nhahat: { 3: 24000, 1: 9000, calls: 9 },
+  ga: { 3: 24000, 1: 13000, calls: 6 },
+  baotang: { 3: 39263, 1: 12274, calls: 7 },
+  dennghe: { 3: 16156, 1: 8713, calls: 5 },
+  dentamky: { 3: 12603, 1: 6505, calls: 7 },
+  dinhhk: { 3: 23939, 1: 9162, calls: 7 },
+  lechan: { 3: 24583, 1: 6048, calls: 7 },
+  trienlam: { 3: 22460, 1: 7775, calls: 7 },
+  nhatho: { 3: 35185, 1: 14256, calls: 8 },
+  buudien: { 3: 14564, 1: 7381, calls: 7 },
+  chuahang: { 3: 34775, 1: 12347, calls: 7 },
+  ubnd: { 3: 5623, 1: 4160, calls: 7 },
+  rap78: { 3: 63, 1: 63, calls: 4 },
+  thcsnq: { 3: 114, 1: 114, calls: 5 },
+  thcstp: { 3: 105, 1: 105, calls: 5 },
+  bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
+});
+export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 300000, 1: 130000 });
+
+import { qaAllowed } from '../qagate.js';
+export const LM_FLAG = (() => { try { return qaAllowed() ? new URLSearchParams(location.search).get('lmproc') || '' : ''; } catch (e) { return ''; } })();
 // ?lmproc=dummy:<tên> ⇒ tên được _dummy.js dựng (khung + TARGETS của <tên>, không phải target 'trienlam' của module);
 // ?lmproc=dummy2:<tên> ⇒ _dummy2.js (bảng mẫu thành phần kit đợt 2: gothic, mansard, đồng hồ, cột đôi, tam quan…)
 const _dm = /^dummy(2?):(.+)$/.exec(LM_FLAG);
@@ -50,9 +84,10 @@ export function lmActiveList() {
   if (LM_FLAG === 'off') return [];
   const list = Object.entries(LM_MODULES).filter(([, f]) => f);
   if (LM_FLAG.startsWith('only:')) { const want = new Set(LM_FLAG.slice(5).split(',')); return list.filter(([n]) => want.has(n)); }
-  if (LM_FLAG === 'dummy') return [...list.filter(([n]) => n !== 'trienlam'), ['trienlam', '_dummy.js']];
-  if (LM_DUMMY_AT) return [...list.filter(([n]) => n !== LM_DUMMY_AT), [LM_DUMMY_AT, LM_DUMMY_FILE]];
-  return list;
+  const defaults = list.filter(([n]) => !LM_OPT_IN.includes(n));
+  if (LM_FLAG === 'dummy') return [...defaults.filter(([n]) => n !== 'trienlam'), ['trienlam', '_dummy.js']];
+  if (LM_DUMMY_AT && !LM_OPT_IN.includes(LM_DUMMY_AT)) return [...defaults.filter(([n]) => n !== LM_DUMMY_AT), [LM_DUMMY_AT, LM_DUMMY_FILE]];
+  return defaults;
 }
 
 // URL GLB bị module đang bật thay (bản gốc 'assets/x.glb'; bản lite assets_lite/x.glb chỉ nạp qua registerModel ⇒ cùng bị chặn)

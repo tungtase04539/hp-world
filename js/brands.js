@@ -6,6 +6,15 @@
 // Mỗi dòng: [regex thương hiệu, từ chung thay thế]. Đặt regex "tham lam"/cụ thể hơn lên trước. Từ thay '' = XOÁ phần khớp,
 // giữ phần còn lại (vd "NHÔM KÍNH XINGFA" → "NHÔM KÍNH").
 export const BRAND_MAP = [
+  // A5: tên từng nằm trong nhóm/comment cũng phải được chặn trên biển lúc chạy. Tên giống tên người (Dung Hưng, Cảnh Loan,
+  // Duy Hào, Trần Kiên, Hoàng Huy, Oto Xanh) KHÔNG để ở đây: isBrand() cũng chạy trên biệt danh chat (textfilter.checkNickname);
+  // chúng nằm ở tools/data/brand_denylist_extra.json (chỉ CI grep đọc).
+  [/\bFIVE ?STAR\b.*/i, 'NHÀ HÀNG'],
+  [/\bHP ?BBQ\b.*/i, 'QUÁN NƯỚNG'],
+  [/(?<![\p{L}\p{M}\p{N}])THIÊN LỘC AUDIO(?![\p{L}\p{M}\p{N}]).*/iu, 'THIẾT BỊ ÂM THANH'],
+  [/(?<![\p{L}\p{M}\p{N}])(VICTORY BUILDING)(?![\p{L}\p{M}\p{N}]).*/iu, 'VĂN PHÒNG'],
+  [/\bNORTH HOTEL\b.*/i, 'KHÁCH SẠN'],
+  [/\b(EXIM|VCB)\b.*/i, 'NGÂN HÀNG'],
   // ngân hàng / bảo hiểm / chứng khoán
   [/\b(VIETCOMBANK|VIETINBANK|AGRIBANK|BIDV|VPBANK|MSB|SHB|ACB|TECHCOMBANK|VIB|SCB|SEABANK|TPBANK|OCB|SACOMBANK|PVCOMBANK|ABBANK|VIETABANK|SAIGONBANK|EXIMBANK|HD ?BANK|PG ?BANK|BAOVIET ?BANK|NAM ?A ?BANK|LPBANK|VIETBANK|MB ?BANK|MBBANK|KIENLONGBANK|BAC ?A ?BANK|OCEANBANK|GPBANK|NCB|VIET ?CAPITAL ?BANK|MARITIME ?BANK)\b.*/i, 'NGÂN HÀNG'],
   [/^MB$/i, 'NGÂN HÀNG'],

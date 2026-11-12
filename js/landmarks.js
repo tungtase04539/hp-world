@@ -53,314 +53,314 @@ const P = {
 export const LANDMARKS = [
   {
     id: 'opera', x: P.opera[0], z: P.opera[1],
-    name: { vi: 'Nhà hát lớn Hải Phòng', en: 'Hai Phong Opera House' },
+    name: { vi: 'Nhà hát lớn Hải Phòng', en: 'Nhà hát lớn Hải Phòng' },
     text: {
-      vi: 'Xây năm 1904 theo phong cách Baroque với vật liệu chở từ Pháp sang. Mặt tiền vàng rực đối xứng hoàn hảo, các cột trắng kiểu Corinth, hơn 100 cửa. Trước nhà hát là quảng trường với đài phun nước và cột cờ Tổ quốc.',
-      en: 'Built in 1904 in Baroque style with materials shipped from France. A perfectly symmetric golden façade, white Corinthian columns and over 100 doors. The square in front holds a fountain and the national flagpole.',
+      vi: 'Nhà hát xây năm 1904, mặt tiền vàng và những hàng cột trắng nhìn ra quảng trường. Đi hết dải vườn hoa, bạn sẽ nhận ra tòa nhà ngay.',
+      en: 'Built in 1904, the theatre faces the square with yellow walls and white columns. It is easy to pick out from the central gardens.',
     },
     fact: {
-      vi: '💡 Nhà hát được mô phỏng theo các nhà hát Paris — trái tim văn hóa của đất Cảng hơn một thế kỷ.',
-      en: '💡 Modeled after Parisian theatres — the cultural heart of the Port City for over a century.',
+      vi: '💡 Thử nhìn mặt tiền từ bên kia quảng trường để thấy rõ bố cục đối xứng.',
+      en: '💡 From across the square, the symmetry of the facade is easier to see.',
     },
   },
   {
     id: 'quanhoa', x: P.quanhoa[0], z: P.quanhoa[1],
-    name: { vi: 'Quán hoa', en: 'The Flower Kiosks' },
+    name: { vi: 'Quán hoa', en: 'Quán hoa' },
     text: {
-      vi: 'Dải 5 quán hoa nhỏ xây năm 1944, mái ngói vẩy rồng cong vút kiểu đình làng Bắc Bộ trên bốn cột gỗ lim. Hơn 80 năm qua, đây là nơi người Hải Phòng mua hoa mỗi sáng — nét duyên riêng không nơi nào có.',
-      en: 'Five little flower kiosks built in 1944, with curved dragon-scale tile roofs in northern communal-house style on ironwood columns. For 80+ years locals have bought flowers here each morning — a charm found nowhere else.',
+      vi: 'Năm quán hoa nhỏ từ năm 1944 nằm dọc dải trung tâm. Mái ngói cong, cột gỗ và những bó hoa sát phố tạo nên một góc quen của Hải Phòng.',
+      en: 'Five small flower kiosks dating from 1944 line the central gardens. Curved tiled roofs, wooden columns and flowers by the street make a familiar Hải Phòng corner.',
     },
     fact: {
-      vi: '💡 Hà Nội và TP.HCM đều không có công trình nào tương tự tồn tại lâu như vậy.',
-      en: '💡 Neither Hanoi nor Ho Chi Minh City has anything quite like them.',
+      vi: '💡 Nhìn lên mái quán một chút: dáng mái gợi những ngôi đình Bắc Bộ.',
+      en: '💡 Look up at the roofs: their curves recall northern Vietnamese communal houses.',
     },
   },
   {
     id: 'lechan', x: P.lechan[0], z: P.lechan[1],
-    name: { vi: 'Tượng đài Nữ tướng Lê Chân', en: 'Lady General Le Chan Monument' },
+    name: { vi: 'Tượng đài Nữ tướng Lê Chân', en: 'Tượng đài Nữ tướng Lê Chân' },
     text: {
-      vi: 'Tượng đồng cao 7,5m, nặng 19 tấn, khánh thành năm 2000, đặt trước Trung tâm Triển lãm. Nữ tướng Lê Chân là người khai phá vùng đất An Biên — tiền thân của Hải Phòng — và là biểu tượng tinh thần của thành phố.',
-      en: 'A 7.5m, 19-ton bronze statue unveiled in 2000 before the Exhibition Center. Lady General Le Chan founded An Bien — the settlement that became Hai Phong — and remains the city\'s guardian symbol.',
+      vi: 'Tượng đài Nữ tướng Lê Chân đứng trước Trung tâm Triển lãm, khánh thành năm 2000. Bức tượng đồng cao 7,5 m, nặng 19 tấn, gắn với câu chuyện về vùng đất An Biên.',
+      en: 'Unveiled in 2000, the bronze monument to Lê Chân stands before the Exhibition Centre. It is 7.5 m tall and weighs 19 tonnes, recalling the story of An Biên.',
     },
     fact: {
-      vi: '💡 Bà là nữ tướng của Hai Bà Trưng từ thế kỷ thứ nhất — lễ hội đền Nghè tưởng nhớ bà mỗi tháng 2 âm lịch.',
-      en: '💡 She served the Trung Sisters in the 1st century — the Nghe Temple festival honors her every year.',
+      vi: '💡 Từ quảng trường, có thể tìm hiểu tiếp câu chuyện về Lê Chân ở Đền Nghè.',
+      en: '💡 Đền Nghè is another place to learn about Lê Chân after visiting the square.',
     },
   },
   {
     id: 'lake', x: P.lake[0], z: P.lake[1],
-    name: { vi: 'Hồ Tam Bạc', en: 'Tam Bac Lake' },
+    name: { vi: 'Hồ Tam Bạc', en: 'Hồ Tam Bạc' },
     text: {
-      vi: 'Dải hồ dài giữa lòng thành phố, người Pháp cải tạo từ một nhánh sông năm 1885. Hai bờ là hàng phượng vĩ rực đỏ mỗi độ hè — đoạn đẹp nhất của "dải trung tâm" để dạo bộ buổi chiều.',
-      en: 'A long ribbon of water downtown, remodeled by the French from a river branch in 1885. Its banks blaze with flamboyant trees each summer — the loveliest stretch of the "central strip" for an evening stroll.',
+      vi: 'Hồ Tam Bạc nằm giữa dải trung tâm, hai bờ có hàng phượng và lối đi bộ. Chiều xuống, ngồi ven hồ một lát là thấy nhịp phố chậm lại.',
+      en: 'Tam Bạc Lake lies along the central strip, with flamboyant trees and paths on either side. In the afternoon, a short sit by the water offers a quieter view of the city.',
     },
     fact: {
-      vi: '💡 Cứ tháng 5 về, mặt hồ như được viền bằng lửa đỏ của hoa phượng.',
-      en: '💡 Come May, the lake seems rimmed with the red fire of flamboyant blooms.',
+      vi: '💡 Mùa phượng nở, nhìn dọc bờ hồ sẽ thấy những tán hoa đỏ soi xuống nước.',
+      en: '💡 In flowering season, the red canopies reflect along the water.',
     },
   },
   {
     id: 'market', x: P.market[0], z: P.market[1],
-    name: { vi: 'Chợ Sắt', en: 'Sat (Iron) Market' },
+    name: { vi: 'Chợ Sắt', en: 'Chợ Sắt' },
     text: {
-      vi: 'Khu chợ nổi tiếng nhất Hải Phòng bên sông Tam Bạc, xây từ thời Pháp với khung thép — vì thế có tên "chợ Sắt". Từng là trung tâm buôn bán sầm uất nhất miền Bắc, "gì cũng có, từ cái kim đến chiếc tàu thủy".',
-      en: 'Hai Phong\'s most famous market by the Tam Bac river, built in colonial times on an iron frame — hence "Iron Market". Once the North\'s busiest trading hub: "everything from a needle to a ship".',
+      vi: 'Chợ Sắt bên sông Tam Bạc lấy tên từ kết cấu khung thép của khu chợ xưa. Nơi này gắn với chuyện mua bán đủ thứ đồ của nhiều thế hệ người Hải Phòng.',
+      en: 'Chợ Sắt takes its name from the old market’s steel frame beside the Tam Bạc River. Generations of locals associate it with buying and selling all sorts of goods.',
     },
     fact: {
-      vi: '💡 Câu xưa: "Chưa đi chợ Sắt, coi như chưa đến Hải Phòng".',
-      en: '💡 Old saying: "You haven\'t seen Hai Phong until you\'ve been to Sat Market".',
+      vi: '💡 “Sắt” trong tên chợ nhắc tới kết cấu khung thép của khu chợ xưa.',
+      en: '💡 “Sắt” (iron) in the name refers to the old market’s steel frame.',
     },
   },
   {
     id: 'cathedral', x: P.cathedral[0], z: P.cathedral[1],
-    name: { vi: 'Nhà thờ chính tòa Hải Phòng', en: 'Hai Phong Cathedral' },
+    name: { vi: 'Nhà thờ chính tòa Hải Phòng', en: 'Nhà thờ chính tòa Hải Phòng' },
     text: {
-      vi: 'Nhà thờ chính tòa Nữ Vương Rất Thánh Mân Côi xây năm 1880 theo lối Gothic, tháp chuông cao vút giữa khu phố cũ. Tiếng chuông nhà thờ đã điểm nhịp cho phố Cảng gần một thế kỷ rưỡi.',
-      en: 'The Queen of the Rosary Cathedral, built in 1880 in Gothic style, its bell tower soaring over the old quarter. Its bells have marked time for the port town for nearly 150 years.',
+      vi: 'Nhà thờ chính tòa Nữ Vương Rất Thánh Mân Côi có tháp chuông cao giữa khu phố cũ. Những đường nét Gothic khiến tòa nhà dễ nhận ra từ xa.',
+      en: 'The Cathedral of Our Lady of the Rosary rises above the old quarter. Its bell tower and Gothic lines make it easy to recognise from a distance.',
     },
     fact: {
-      vi: '💡 Đây là một trong những nhà thờ lớn cổ nhất miền Bắc Việt Nam.',
-      en: '💡 One of the oldest cathedrals in northern Vietnam.',
+      vi: '💡 Nếu ghé xem bên ngoài, chừa lối cửa cho người ra vào nhé.',
+      en: '💡 When looking from outside, leave the entrance clear for those coming and going.',
     },
   },
   {
     id: 'postoffice', x: P.postoffice[0], z: P.postoffice[1],
-    name: { vi: 'Bưu điện trung tâm', en: 'Central Post Office' },
+    name: { vi: 'Bưu điện trung tâm', en: 'Bưu điện trung tâm' },
     text: {
-      vi: 'Tòa bưu điện kiểu thuộc địa Pháp với tường vàng, dãy cửa vòm trắng và đồng hồ lớn trên nóc — một trong những công trình cổ duyên dáng nhất của khu phố Pháp Hải Phòng.',
-      en: 'A French-colonial post office with golden walls, white arched doorways and a big rooftop clock — one of the most graceful old buildings in Hai Phong\'s French quarter.',
+      vi: 'Bưu điện trung tâm có tường vàng, cửa vòm trắng và đồng hồ trên nóc. Giữa khu phố cũ, tòa nhà vẫn dễ nhận ra qua những chi tiết ấy.',
+      en: 'Yellow walls, white arches and a rooftop clock mark the central post office. These details make it a familiar sight in the old quarter.',
     },
     fact: {
-      vi: '💡 Khu phố quanh đây vẫn giữ nguyên quy hoạch bàn cờ người Pháp vẽ từ thế kỷ 19.',
-      en: '💡 The surrounding streets still follow the 19th-century French grid plan.',
+      vi: '💡 Đứng chếch bên kia đường để thấy cả dãy cửa vòm.',
+      en: '💡 A view from across the street takes in the row of arches.',
     },
   },
   {
     id: 'museum', x: P.museum[0], z: P.museum[1],
-    name: { vi: 'Bảo tàng Hải Phòng', en: 'Hai Phong Museum' },
+    name: { vi: 'Bảo tàng Hải Phòng', en: 'Bảo tàng Hải Phòng' },
     text: {
-      vi: 'Tòa nhà gạch đỏ kiểu Gothic thuộc địa xây năm 1919, nguyên là Ngân hàng Pháp-Hoa. Nay lưu giữ hàng vạn hiện vật kể chuyện vùng đất Cảng từ thuở Nữ tướng Lê Chân khai hoang.',
-      en: 'A red-brick colonial-Gothic building from 1919, originally the Franco-Chinese Bank. It now holds tens of thousands of artifacts telling the Port City\'s story since Le Chan\'s founding days.',
+      vi: 'Bảo tàng Hải Phòng nằm trong tòa nhà gạch đỏ xây năm 1919, trước là Ngân hàng Pháp-Hoa. Bên trong là những hiện vật kể chuyện vùng đất Cảng qua nhiều thời kỳ.',
+      en: 'Hải Phòng Museum occupies a red-brick building from 1919, formerly the Franco-Chinese Bank. Its collections tell the port city’s story across different periods.',
     },
     fact: {
-      vi: '💡 Kiến trúc mang cả nét Á Đông pha Gothic — hiếm thấy ở Việt Nam.',
-      en: '💡 Its blend of East Asian and Gothic style is rare in Vietnam.',
+      vi: '💡 Mặt tiền có nhiều chi tiết nhỏ; ngắm từ dưới tán cây sẽ dễ thấy toàn cảnh hơn.',
+      en: '💡 To take in the facade and its small details, try looking from beneath the trees.',
     },
   },
   {
     id: 'station', x: P.station[0], z: P.station[1],
-    name: { vi: 'Ga Hải Phòng', en: 'Hai Phong Railway Station' },
+    name: { vi: 'Ga Hải Phòng', en: 'Ga Hải Phòng' },
     text: {
-      vi: 'Nhà ga kiểu Pháp khánh thành năm 1902, điểm cuối tuyến đường sắt Hà Nội – Hải Phòng lịch sử. Chuyến tàu LP luôn là cách lãng mạn nhất để đến thành phố Cảng.',
-      en: 'A French-style station opened in 1902, terminus of the historic Hanoi–Hai Phong railway. The LP train remains the most romantic way to reach the Port City.',
+      vi: 'Ga Hải Phòng khánh thành năm 1902, là điểm cuối tuyến đường sắt Hà Nội – Hải Phòng. Mặt tiền kiểu Pháp vẫn là hình ảnh quen với người đến thành phố bằng tàu.',
+      en: 'Opened in 1902, Hải Phòng Station is the terminus of the Hà Nội–Hải Phòng railway. Train passengers arriving in Hải Phòng will recognise its French-style facade.',
     },
     fact: {
-      vi: '💡 Tuyến đường sắt này do người Pháp xây từ 1901-1902, dài hơn 100km.',
-      en: '💡 The line was built in 1901-02 and runs over 100km.',
+      vi: '💡 Tuyến Hà Nội – Hải Phòng dài hơn 100 km, được xây dựng trong những năm 1901–1902.',
+      en: '💡 The Hà Nội–Hải Phòng line runs over 100 km and was built in 1901–1902.',
     },
   },
   {
     id: 'bridge', x: P.bridge[0], z: P.bridge[1],
-    name: { vi: 'Cầu Hoàng Văn Thụ', en: 'Hoang Van Thu Bridge' },
+    name: { vi: 'Cầu Hoàng Văn Thụ', en: 'Cầu Hoàng Văn Thụ' },
     text: {
-      vi: 'Cây cầu vòm thép hiện đại bắc qua sông Cấm, khánh thành 2019, dáng như "cánh chim biển" sải cánh. Nhịp vòm chính dài 200m. Đứng trên cầu ngắm hoàng hôn trên sông Cấm là trải nghiệm không thể bỏ lỡ!',
-      en: 'A modern steel arch over the Cam river, opened in 2019, shaped like a seabird spreading its wings, with a 200m main span. Sunset from the bridge is unmissable!',
+      vi: 'Cầu Hoàng Văn Thụ bắc qua sông Cấm, khánh thành năm 2019. Vòm thép chính dài 200 m, dáng cong nổi rõ trên mặt sông.',
+      en: 'Opened in 2019, Hoàng Văn Thụ Bridge crosses the Cấm River. Its 200 m main steel arch forms a clear curve above the water.',
     },
     fact: {
-      vi: '💡 Hãy thử phóng xe máy qua cầu sang Thủy Nguyên nhé!',
-      en: '💡 Try riding your motorbike across to Thuy Nguyen!',
+      vi: '💡 Từ lối công cộng ven sông có thể ngắm trọn dáng vòm cầu.',
+      en: '💡 The public riverside offers a view of the bridge’s full arch.',
     },
   },
   {
     id: 'binhbridge', x: P.binhbridge[0], z: P.binhbridge[1],
-    name: { vi: 'Cầu Bính', en: 'Binh Bridge' },
+    name: { vi: 'Cầu Bính', en: 'Cầu Bính' },
     text: {
-      vi: 'Cầu dây văng thanh thoát bắc qua sông Cấm, khánh thành 2005, từng là một trong những cầu dây văng đẹp nhất Đông Nam Á với hai trụ tháp cao vút và rừng dây cáp trắng.',
-      en: 'An elegant cable-stayed bridge over the Cam river, opened in 2005 — once among Southeast Asia\'s most beautiful, with soaring pylons and a forest of white cables.',
+      vi: 'Cầu Bính bắc qua sông Cấm, khánh thành năm 2005. Hai trụ tháp và những hàng dây văng tạo thành dáng cầu dễ nhận ra từ bờ sông.',
+      en: 'Opened in 2005, Bính Bridge spans the Cấm River. Its twin towers and cable lines make a distinctive outline from the riverbank.',
     },
     fact: {
-      vi: '💡 Cầu dài 1,3km, tĩnh không 25m cho tàu lớn qua lại bên dưới.',
-      en: '💡 It is 1.3km long with 25m clearance for big ships below.',
+      vi: '💡 Cầu dài khoảng 1,3 km, với khoảng thông thuyền bên dưới cho tàu qua lại.',
+      en: '💡 The bridge is about 1.3 km long, with clearance below for passing vessels.',
     },
   },
   {
     id: 'port', x: P.port[0], z: P.port[1],
-    name: { vi: 'Cảng Hải Phòng', en: 'Port of Hai Phong' },
+    name: { vi: 'Cảng Hải Phòng', en: 'Cảng Hải Phòng' },
     text: {
-      vi: 'Cửa ngõ ra biển lớn nhất miền Bắc với lịch sử hơn 150 năm. Giàn cần cẩu và núi container hoạt động ngày đêm bên sông Cấm — chính nơi này cho thành phố cái tên "Thành phố Cảng".',
-      en: 'Northern Vietnam\'s biggest gateway to the sea, over 150 years old. Cranes and container mountains work day and night along the Cam river — the port that named the "Port City".',
+      vi: 'Cảng Hải Phòng nằm bên sông Cấm, có những dãy cần cẩu và container. Công việc ở cảng diễn ra cả ngày lẫn đêm; từ khu vực công cộng ven sông, bạn có thể nhìn thấy một phần hoạt động ấy.',
+      en: 'Cranes and containers line Hải Phòng’s port on the Cấm River. Work goes on day and night. From the public riverside, you can see some of that activity.',
     },
     fact: {
-      vi: '💡 Nghe tiếng còi tàu chưa? Đó là "giọng nói" của Hải Phòng đấy!',
-      en: '💡 Hear the ship horn? That\'s the "voice" of Hai Phong!',
+      vi: '💡 Còi tàu và tiếng máy từ bến là những âm thanh quen thuộc ven sông Cấm.',
+      en: '💡 Ship horns and machinery are familiar sounds along the Cấm River.',
     },
   },
   {
     id: 'doson', x: P.doson[0], z: P.doson[1],
-    name: { vi: 'Bãi biển Đồ Sơn', en: 'Do Son Beach' },
+    name: { vi: 'Bãi biển Đồ Sơn', en: 'Bãi biển Đồ Sơn' },
     text: {
-      vi: 'Bán đảo nghỉ mát nổi tiếng từ đầu thế kỷ 20, cách trung tâm 20km. Đồi thông, bãi cát dài và sóng êm. Trên đỉnh đồi là biệt thự Bảo Đại — nơi nghỉ của vị vua cuối cùng. Bến Nghiêng dưới kia là nơi thuyền ra đảo Hòn Dấu.',
-      en: 'A famous resort peninsula since the early 1900s, 20km from downtown — pine hills, long sand and gentle waves. On the hilltop sits Bao Dai Villa, retreat of the last emperor. Ben Nghieng pier below serves boats to Hon Dau island.',
+      vi: 'Đồ Sơn cách trung tâm khoảng 20 km, có đồi thông và những bãi biển dọc bán đảo. Trên đồi là biệt thự Bảo Đại; gần bờ có Bến Nghiêng, điểm đi thuyền ra Hòn Dấu.',
+      en: 'About 20 km from the centre, Đồ Sơn has pine-covered hills and beaches along the peninsula. Bảo Đại Villa stands on a hill; Bến Nghiêng is a departure point for Hòn Dấu.',
     },
     fact: {
-      vi: '💡 Lễ hội chọi trâu Đồ Sơn (9/8 âm lịch) đã có từ hàng trăm năm.',
-      en: '💡 The centuries-old Do Son buffalo-fighting festival falls on the 9th day of the 8th lunar month.',
+      vi: '💡 Muốn ra Hòn Dấu, tìm chuyến thuyền ở Bến Nghiêng nhé.',
+      en: '💡 For Hòn Dấu, look for a boat departure from Bến Nghiêng.',
     },
   },
   {
     id: 'hondau', x: P.hondau[0], z: P.hondau[1],
-    name: { vi: 'Hải đăng Hòn Dấu', en: 'Hon Dau Lighthouse' },
+    name: { vi: 'Hải đăng Hòn Dấu', en: 'Hải đăng Hòn Dấu' },
     text: {
-      vi: 'Ngọn hải đăng do người Pháp xây năm 1892 trên đảo Hòn Dấu, được mệnh danh "mắt ngọc của Tổ quốc". Hơn 130 năm qua, đèn chưa tắt đêm nào, dẫn lối tàu thuyền vào cảng Hải Phòng.',
-      en: 'Built by the French in 1892 on Hon Dau island and called the "pearl eye of the nation". For over 130 years its light has never missed a night, guiding ships into Hai Phong port.',
+      vi: 'Hải đăng Hòn Dấu được xây năm 1892 trên đảo Hòn Dấu. Ngọn đèn gắn với những chuyến tàu ra vào vùng biển Hải Phòng qua nhiều thế hệ.',
+      en: 'Built in 1892 on Hòn Dấu Island, the lighthouse has guided generations of vessels through the waters off Hải Phòng.',
     },
     fact: {
-      vi: '💡 Đèn chiếu xa tới 40km. Đảo còn có đền thờ Nam Hải Thần Vương linh thiêng.',
-      en: '💡 Its beam reaches 40km. The island also holds the sacred South Sea King temple.',
+      vi: '💡 Trên đảo còn có đền thờ Nam Hải Thần Vương.',
+      en: '💡 The island also has a temple dedicated to Nam Hải Thần Vương.',
     },
   },
   {
     id: 'catba', x: P.catba[0], z: P.catba[1],
-    name: { vi: 'Cát Bà & Vịnh Lan Hạ', en: 'Cat Ba & Lan Ha Bay' },
+    name: { vi: 'Cát Bà & Vịnh Lan Hạ', en: 'Cát Bà & Vịnh Lan Hạ' },
     text: {
-      vi: 'Hòn đảo lớn nhất vịnh Bắc Bộ với vườn quốc gia, thị trấn ven vịnh đầy nhà cao màu sắc, và vịnh Lan Hạ — hàng trăm đảo đá vôi nhấp nhô trên nước xanh ngọc, đẹp không kém Hạ Long mà yên bình hơn nhiều.',
-      en: 'The largest island in the Gulf of Tonkin: a national park, a bayside town of tall colorful houses, and Lan Ha bay — hundreds of limestone karsts on jade water, as stunning as Ha Long but far more peaceful.',
+      vi: 'Cát Bà có vườn quốc gia, thị trấn ven biển và vịnh Lan Hạ với nhiều đảo đá vôi. Một chuyến đi có thể bắt đầu bằng dạo bến, ngắm vịnh rồi dành thời gian thăm rừng.',
+      en: 'Cát Bà brings together a national park, a seaside town and the limestone islands of Lan Hạ Bay. A visit can take in the waterfront, the bay and the forest.',
     },
     fact: {
-      vi: '💡 Cát Bà là Khu dự trữ sinh quyển thế giới, nhà của loài voọc Cát Bà chỉ còn ~70 cá thể.',
-      en: '💡 A UNESCO biosphere reserve, home to the Cat Ba langur — only ~70 remain.',
+      vi: '💡 Cát Bà là khu dự trữ sinh quyển thế giới và nơi sinh sống của loài voọc Cát Bà quý hiếm.',
+      en: '💡 Cát Bà is a world biosphere reserve and home to the rare Cát Bà langur.',
     },
   },
   {
     id: 'thptnq', x: P.thptnq[0], z: P.thptnq[1],
-    name: { vi: 'Trường THPT Ngô Quyền', en: 'Ngo Quyen High School' },
+    name: { vi: 'Trường THPT Ngô Quyền', en: 'Trường THPT Ngô Quyền' },
     text: {
-      vi: 'Tiền thân là trường Bonnal do người Pháp lập năm 1920 — trường trung học lâu đời nhất Hải Phòng. Dãy nhà vàng kiểu Pháp với cửa chớp xanh đã đón hơn một thế kỷ học trò đất Cảng, trong đó có nhà văn Nguyên Hồng, Tổng Bí thư Nguyễn Văn Linh.',
-      en: 'Founded in 1920 as the French Bonnal school — the oldest high school in Hai Phong. Its yellow colonial halls with green shutters have taught generations, including writer Nguyen Hong and Party leader Nguyen Van Linh.',
+      vi: 'Trường THPT Ngô Quyền có tiền thân là trường Bonnal, thành lập năm 1920. Dãy nhà vàng và cửa chớp xanh gắn với ký ức đi học của nhiều thế hệ ở Hải Phòng.',
+      en: 'Ngô Quyền High School began as Bonnal School in 1920. Its yellow buildings and green shutters feature in the school memories of generations of Hải Phòng residents.',
     },
     fact: {
-      vi: '💡 Hơn 100 năm tuổi — ngôi trường cổ kính bậc nhất thành phố Cảng.',
-      en: '💡 Over a century old — the most storied school of the Port City.',
+      vi: '💡 Ngôi trường đã đi qua hơn một thế kỷ giữa phố Cảng.',
+      en: '💡 The school has been part of the port city for over a century.',
     },
   },
   {
     id: 'thcsnq', x: P.thcsnq[0], z: P.thcsnq[1],
-    name: { vi: 'Trường THCS Ngô Quyền', en: 'Ngo Quyen Secondary School' },
+    name: { vi: 'Trường THCS Ngô Quyền', en: 'Trường THCS Ngô Quyền' },
     text: {
-      vi: 'Trường trung học cơ sở nằm giữa khu phố cũ quận Lê Chân, cạnh ngôi trường THPT trăm tuổi cùng tên. Sân trường rợp bóng phượng vĩ — loài hoa biểu tượng của Hải Phòng.',
-      en: 'A secondary school in the old quarter of Le Chan district, neighboring the century-old high school of the same name. Its yard blazes with flamboyant trees — the city\'s signature bloom.',
+      vi: 'Trường THCS Ngô Quyền nằm trong khu phố cũ quận Lê Chân, gần trường THPT cùng tên. Sân có bóng phượng, một hình ảnh quen của trường học Hải Phòng.',
+      en: 'Ngô Quyền Secondary School sits in the old Lê Chân quarter near the high school of the same name. Flamboyant trees shade the grounds, a familiar school sight in Hải Phòng.',
     },
     fact: {
-      vi: '💡 Mùa hè, phượng nở đỏ rực sân trường — mùa chia tay của học trò.',
-      en: '💡 In summer the schoolyard turns red with phoenix flowers — farewell season.',
+      vi: '💡 Hai trường cùng tên ở gần nhau; xem kỹ tên cấp học khi tìm đường nhé.',
+      en: '💡 The two schools share a name and are close together. Check the school level when finding your way.',
     },
   },
   {
     id: 'thcstp', x: P.thcstp[0], z: P.thcstp[1],
-    name: { vi: 'Trường THCS Trần Phú', en: 'Tran Phu Secondary School' },
+    name: { vi: 'Trường THCS Trần Phú', en: 'Trường THCS Trần Phú' },
     text: {
-      vi: 'Một trong những trường THCS trọng điểm của Hải Phòng bên dải trung tâm, gần hồ Tam Bạc. Nhiều thế hệ học sinh giỏi của thành phố đã trưởng thành từ đây.',
-      en: 'One of Hai Phong\'s key secondary schools by the central strip, near Tam Bac lake. Generations of the city\'s top students grew up here.',
+      vi: 'Trường THCS Trần Phú nằm gần dải vườn hoa trung tâm và hồ Tam Bạc. Từ khu vực này có thể đi bộ sang hồ và những phố lân cận.',
+      en: 'Trần Phú Secondary School is near the central gardens and Tam Bạc Lake. You can walk from here to the lake and the surrounding streets.',
     },
     fact: {
-      vi: '💡 Trường nằm ngay dải vườn hoa trung tâm — đi bộ vài phút tới hồ Tam Bạc.',
-      en: '💡 Steps away from the central flower gardens and Tam Bac lake.',
+      vi: '💡 Từ dải vườn hoa gần trường, đi bộ một đoạn là tới hồ Tam Bạc.',
+      en: '💡 Tam Bạc Lake is a short walk from the gardens near the school.',
     },
   },
   {
     id: 'dennghe', x: P.dennghe[0], z: P.dennghe[1],
-    name: { vi: 'Đền Nghè', en: 'Nghe Temple' },
+    name: { vi: 'Đền Nghè', en: 'Đền Nghè' },
     text: {
-      vi: 'Đền thờ Nữ tướng Lê Chân — người khai phá đất An Biên, tiền thân Hải Phòng. Ngôi đền đầu thế kỷ 20 với mái đắp rồng phượng, võng cuốn chạm trổ tinh xảo, là Di tích lịch sử quốc gia thiêng liêng bậc nhất thành phố.',
-      en: 'The temple of Lady General Le Chan, founder of An Bien — the settlement that became Hai Phong. An early-20th-century shrine with dragon-phoenix roof crests, a most sacred national heritage site.',
+      vi: 'Đền Nghè thờ Nữ tướng Lê Chân, gắn với câu chuyện về đất An Biên. Mái đắp rồng phượng và các mảng chạm là những chi tiết có thể ngắm kỹ khi ghé đền.',
+      en: 'Đền Nghè honours Lê Chân and the story of An Biên. Dragon and phoenix roof ornaments and carved details reward a closer look.',
     },
     fact: {
-      vi: '💡 Lễ hội đền Nghè mùng 8 tháng 2 âm lịch là lễ hội truyền thống lớn nhất nội thành.',
-      en: '💡 Its festival on the 8th day of the 2nd lunar month is downtown\'s biggest.',
+      vi: '💡 Lễ hội đền Nghè diễn ra vào tháng 2 âm lịch.',
+      en: '💡 The temple festival takes place in the second lunar month.',
     },
   },
   {
     id: 'dinhhk', x: P.dinhhk[0], z: P.dinhhk[1],
-    name: { vi: 'Đình Hàng Kênh', en: 'Hang Kenh Communal House' },
+    name: { vi: 'Đình Hàng Kênh', en: 'Đình Hàng Kênh' },
     text: {
-      vi: 'Đình cổ dựng năm 1719, thờ Ngô Quyền — vị vua đại phá quân Nam Hán trên sông Bạch Đằng năm 938. Tòa đại đình gỗ lim đồ sộ với 156 con rồng chạm khắc, không hai con nào giống nhau.',
-      en: 'Built in 1719 to honor King Ngo Quyen, victor of the Bach Dang river battle of 938. Its massive ironwood hall carries 156 carved dragons — no two alike.',
+      vi: 'Đình Hàng Kênh thờ Ngô Quyền, có tòa đại đình bằng gỗ lim và nhiều hình rồng chạm khắc. Nhìn từng mảng chạm sẽ thấy những dáng rồng khác nhau.',
+      en: 'Hàng Kênh Communal House honours Ngô Quyền. Its ironwood hall carries many dragon carvings, each with details worth looking at closely.',
     },
     fact: {
-      vi: '💡 Nghệ thuật chạm khắc gỗ ở đây được xếp vào hàng đẹp nhất miền Bắc.',
-      en: '💡 Its woodcarving ranks among the finest in northern Vietnam.',
+      vi: '💡 Thử chọn hai hình rồng gần nhau rồi so những nét chạm trên thân.',
+      en: '💡 Compare two neighbouring dragons to see how their carved details differ.',
     },
   },
   {
     id: 'chuahang', x: P.chuahang[0], z: P.chuahang[1],
-    name: { vi: 'Chùa Dư Hàng', en: 'Du Hang Pagoda' },
+    name: { vi: 'Chùa Dư Hàng', en: 'Chùa Dư Hàng' },
     text: {
-      vi: 'Phúc Lâm tự — ngôi chùa cổ nhất Hải Phòng, tương truyền có từ thời Tiền Lê (thế kỷ 10). Gác chuông ba tầng mái cong vút, vườn tháp cổ kính và bộ kinh Tràng A Hàm quý hiếm.',
-      en: 'Phuc Lam pagoda — Hai Phong\'s oldest, tracing back to the 10th-century Early Le dynasty. A three-tiered bell tower with sweeping roofs, an ancient stupa garden and rare Buddhist scriptures.',
+      vi: 'Chùa Dư Hàng còn gọi là Phúc Lâm tự, tương truyền có từ thời Tiền Lê. Gác chuông mái cong và vườn tháp tạo nên một khoảng yên giữa phố.',
+      en: 'Dư Hàng Pagoda, also called Phúc Lâm, is traditionally traced to the Early Lê period. Its curved bell-tower roofs and stupa garden form a quiet space in the city.',
     },
     fact: {
-      vi: '💡 Hơn 1000 năm tuổi — nơi khởi nguồn Phật giáo vùng duyên hải Bắc Bộ.',
-      en: '💡 Over 1000 years old — a cradle of Buddhism on the northern coast.',
+      vi: '💡 Khi ghé chùa, đi nhẹ và giữ yên tĩnh nhé.',
+      en: '💡 Walk gently and keep things quiet when visiting the pagoda.',
     },
   },
   {
     id: 'dentamky', x: P.dentamky[0], z: P.dentamky[1],
-    name: { vi: 'Đền Tam Kỳ', en: 'Tam Ky Temple' },
+    name: { vi: 'Đền Tam Kỳ', en: 'Đền Tam Kỳ' },
     text: {
-      vi: 'Ngôi đền bên hồ Tam Bạc thờ Quan lớn Tuần Tranh — vị thánh trong tín ngưỡng thờ Mẫu của người Việt. Cổng đá xám với tượng hộ pháp rực rỡ, nơi người dân đất Cảng cầu bình an mỗi dịp đầu năm.',
-      en: 'A temple by Tam Bac lake honoring Quan Lon Tuan Tranh of the Mother Goddess faith. Grey stone gates with vivid guardian figures — where locals pray for peace each new year.',
+      vi: 'Đền Tam Kỳ bên hồ Tam Bạc thờ Quan lớn Tuần Tranh trong tín ngưỡng thờ Mẫu. Cổng đá và những tượng hộ pháp là nét dễ nhận ra khi đi ngang.',
+      en: 'Tam Kỳ Temple by Tam Bạc Lake honours Quan Lớn Tuần Tranh within the Mother Goddess tradition. Its stone gate and guardian figures stand out from the street.',
     },
     fact: {
-      vi: '💡 Tín ngưỡng thờ Mẫu của người Việt được UNESCO công nhận là di sản văn hóa phi vật thể.',
-      en: '💡 The Mother Goddess faith is UNESCO-listed intangible heritage.',
+      vi: '💡 Tín ngưỡng thờ Mẫu của người Việt được UNESCO ghi danh là di sản văn hóa phi vật thể.',
+      en: '💡 Vietnamese Mother Goddess worship is recognised by UNESCO as intangible cultural heritage.',
     },
   },
   {
     id: 'nhnn', x: P.nhnn[0], z: P.nhnn[1],
-    name: { vi: 'Ngân hàng Nhà nước', en: 'State Bank Building' },
+    name: { vi: 'Ngân hàng Nhà nước', en: 'Ngân hàng Nhà nước' },
     text: {
-      vi: 'Tòa nhà Ngân hàng Đông Dương cũ xây đầu thế kỷ 20 — khối tân cổ điển bằng đá granite xám với hàng cột lớn và bậc thềm bề thế, một trong những công trình Pháp nguyên vẹn đẹp nhất Hải Phòng.',
-      en: 'The former Bank of Indochina from the early 1900s — a grey granite neoclassical block with grand columns and stairs, among Hai Phong\'s best-preserved French buildings.',
+      vi: 'Tòa Ngân hàng Đông Dương cũ có mặt đá xám, hàng cột lớn và bậc thềm rộng. Công trình đầu thế kỷ 20 này nằm trong khu phố cũ Hải Phòng.',
+      en: 'The former Bank of Indochina building has a grey stone facade, large columns and broad steps. It dates to the early twentieth century in Hải Phòng’s old quarter.',
     },
     fact: {
-      vi: '💡 Tường đá granite dày cả mét — két bạc khổng lồ của xứ Đông Dương xưa.',
-      en: '💡 Metre-thick granite walls — a giant vault of old Indochina.',
+      vi: '💡 Nhìn từ bên ngoài có thể thấy rõ nhịp cột và những bậc thềm của tòa nhà.',
+      en: '💡 The column spacing and broad steps are visible from outside.',
     },
   },
   {
     id: 'ubnd', x: P.ubnd[0], z: P.ubnd[1],
-    name: { vi: 'UBND thành phố Hải Phòng', en: 'Hai Phong City Hall' },
+    name: { vi: 'UBND thành phố Hải Phòng', en: 'UBND thành phố Hải Phòng' },
     text: {
-      vi: 'Trụ sở chính quyền thành phố bên đường Hoàng Diệu, giữa khu phố Pháp cũ. Tòa nhà kiểu thuộc địa mái đỏ với quốc kỳ tung bay — nơi điều hành thành phố Cảng gần 2 triệu dân.',
-      en: 'The city government seat on Hoang Dieu street in the old French quarter — a red-roofed colonial building flying the national flag, running a port city of nearly two million.',
+      vi: 'Trụ sở UBND thành phố nằm trên đường Hoàng Diệu, trong khu phố cũ. Mái đỏ và mặt tiền kiểu thuộc địa là những nét dễ nhận ra từ đường.',
+      en: 'The city People’s Committee headquarters stands on Hoàng Diệu Street in the old quarter. Its red roof and colonial-style facade are visible from the street.',
     },
     fact: {
-      vi: '💡 Khu này tập trung các công sở từ thời Pháp — "khu hành chính" hơn trăm năm tuổi.',
-      en: '💡 This has been the administrative quarter for over a century.',
+      vi: '💡 Khu phố quanh đây có nhiều công sở từ thời Pháp.',
+      en: '💡 Several government office buildings in this quarter date from the French period.',
     },
   },
   {
     id: 'rap78', x: P.rap78[0], z: P.rap78[1],
-    name: { vi: 'Rạp Tháng Tám', en: 'August Cinema' },
+    name: { vi: 'Rạp Tháng Tám', en: 'Rạp Tháng Tám' },
     text: {
-      vi: 'Rạp chiếu bóng lâu đời nhất Hải Phòng ngay trung tâm dải vườn hoa, tiền thân là rạp Eden thời Pháp. Bao thế hệ người Hải Phòng đã có buổi xem phim đầu tiên trong đời tại đây.',
-      en: 'Hai Phong\'s oldest cinema at the heart of the central gardens, once the French-era Eden. Generations of locals saw their first film here.',
+      vi: 'Rạp Tháng Tám nằm bên dải vườn hoa trung tâm, từng mang tên Eden. Với nhiều người Hải Phòng, đây là nơi gắn với những buổi đi xem phim đầu tiên.',
+      en: 'Tháng Tám Cinema stands beside the central gardens and was once called Eden. Many Hải Phòng residents remember early trips to the movies here.',
     },
     fact: {
-      vi: '💡 Tên rạp kỷ niệm Cách mạng Tháng Tám 1945.',
-      en: '💡 Named after the August Revolution of 1945.',
+      vi: '💡 Ghé dải vườn hoa, bạn có thể nhìn thấy rạp ngay bên phố.',
+      en: '💡 You can spot the cinema from the central gardens.',
     },
   },
   {
     id: 'nhaken', x: P.nhaken[0], z: P.nhaken[1],
-    name: { vi: 'Nhà Kèn', en: 'The Bandstand (Nha Ken)' },
+    name: { vi: 'Nhà Kèn', en: 'Nhà Kèn' },
     text: {
-      vi: 'Lầu bát giác người Pháp dựng đầu thế kỷ 20 trong vườn hoa Nguyễn Du để đội kèn nhà binh hòa nhạc cuối tuần. Nay vẫn là sân khấu ngoài trời thân thuộc của các câu lạc bộ văn nghệ đất Cảng.',
-      en: 'An octagonal bandstand built by the French in the early 1900s in Nguyen Du garden for weekend military-band concerts. It still hosts open-air performances today.',
+      vi: 'Nhà Kèn là lầu bát giác trong vườn hoa Nguyễn Du, dựng đầu thế kỷ 20. Từ nơi hòa nhạc của đội kèn xưa, công trình trở thành sân khấu ngoài trời quen thuộc.',
+      en: 'Nhà Kèn is an octagonal bandstand in Nguyễn Du Garden, built in the early twentieth century. Once used by a brass band, it remains a familiar open-air stage.',
     },
     fact: {
-      vi: '💡 "Nhà Kèn" — cái tên dân dã có từ tiếng kèn đồng vang mỗi chiều chủ nhật xưa.',
-      en: '💡 Its folk name means "Horn House", from the brass tunes of old Sunday afternoons.',
+      vi: '💡 Tên Nhà Kèn bắt nguồn từ những buổi hòa nhạc kèn đồng ở đây.',
+      en: '💡 The name Nhà Kèn recalls the brass-band concerts once held here.',
     },
   },
   {
@@ -371,14 +371,14 @@ export const LANDMARKS = [
     // và khối 4 tầng phía nam; sát vạch cổng, TRƯỚC cây trong ngõ — đặt sâu 7 m thì tán cây che giữa chữ), cao h = 9 m trên nền
     // — dải chữ 8,3–9,7 m, trên đỉnh trụ cổng 6,25 m. Phản biện vòng 2, KNOWLEDGE §10.
     label: { x: -992.5, z: 543.0, h: 9.0 },
-    name: { vi: 'Bệnh viện Hữu nghị Việt Tiệp', en: 'Viet Tiep Friendship Hospital' },
+    name: { vi: 'Bệnh viện Hữu nghị Việt Tiệp', en: 'Bệnh viện Hữu nghị Việt Tiệp' },
     text: {
-      vi: 'Bệnh viện đa khoa tuyến cuối của thành phố, cổng chính ở số 1 phố Nhà Thương. Khởi đầu từ một nhà thương thời Pháp năm 1905 — con phố trước cổng mang luôn cái tên ấy. Các dãy nhà thấp mái ngói cũ nằm xen khối mới, bãi xe phía bắc rợp bóng cây.',
-      en: 'The top-level general hospital of the city, main gate at No. 1 Nha Thuong street. It began as a French-era infirmary in 1905 — the street outside is still named after it ("Nha Thuong" = infirmary). Old tiled-roof wards stand among newer blocks, with a tree-shaded car park to the north.',
+      vi: 'Bệnh viện Hữu nghị Việt Tiệp có cổng chính trên phố Nhà Thương. Khởi đầu từ một nhà thương năm 1905, nơi đây có các dãy nhà mái ngói cũ xen những khối nhà mới.',
+      en: 'Việt Tiệp Friendship Hospital has its main entrance on Nhà Thương Street. It began as an infirmary in 1905; older tiled-roof buildings stand alongside newer blocks.',
     },
     fact: {
-      vi: '💡 Chữ "Tiệp" là Tiệp Khắc: bệnh viện từng mang tên Bệnh viện Tiệp Khắc nhờ chuyên gia và thiết bị nước bạn giúp xây dựng. Đừng nhầm với Cung Văn hoá Lao động Hữu nghị Việt Tiệp bên Lạch Tray!',
-      en: '💡 "Tiep" stands for Czechoslovakia (Tiep Khac): it was once called the Czechoslovak Hospital after that country helped build and equip it. Not to be confused with the Viet Tiep Workers Cultural Palace on Lach Tray street!',
+      vi: '💡 Bệnh viện và Cung Văn hóa Lao động Hữu nghị Việt Tiệp là hai địa điểm khác nhau.',
+      en: '💡 The hospital and the Việt Tiệp Workers’ Cultural Palace are separate places.',
     },
   },
 ];
@@ -390,10 +390,9 @@ export function buildLandmarkSigns(scene, world) {
     const ds = LANDMARKS.find((l) => l.id === 'doson');
     ds.x = world.dosonSign[0]; ds.z = world.dosonSign[1];
   }
-  // canvas nhãn makeTextSprite rộng 512 px, chữ đậm 44 px căn giữa → tên dài (VD "Bệnh viện Hữu nghị Việt Tiệp" ~650 px) bị CẮT hai
-  // đầu ("nh viện Hữu ng"). Đo bằng CÙNG phông world.makeTextSprite (giữ đồng bộ nếu đổi phông ở đó) → thu cỡ chữ cho vừa 488 px.
+  // Đo bằng cùng Be Vietnam Pro 600 mà atlas dùng; tên dài được thu cỡ để pill vẫn có khoảng thở.
   const _mc = document.createElement('canvas').getContext('2d');
-  const labelSize = (t) => { _mc.font = "bold 44px 'Segoe UI', sans-serif"; const w = _mc.measureText(t).width; return w > 488 ? Math.max(24, Math.floor(44 * 488 / w)) : 44; };
+  const labelSize = (t) => { _mc.font = '600 44px "Be Vietnam Pro", system-ui, sans-serif'; const w = _mc.measureText(t).width; return w > 488 ? Math.max(24, Math.floor(44 * 488 / w)) : 44; };
   const signs = [];
   for (const lm of LANDMARKS) {
     // ĐỢT 3: phố nhà THẬT (citygen) — biển nằm trong footprint thì dời ra chỗ trống gần nhất (minimap/quest dùng chung lm)
@@ -404,7 +403,19 @@ export function buildLandmarkSigns(scene, world) {
     if (mv) { lm.x = mv[0]; lm.z = mv[1]; }
     const inBld = (x, z) => (world.fabric && world.fabric.hit(x, z, 1.3)) || (world.landmarkHit && world.landmarkHit(x, z, 1.3));
     if (world.findFree && inBld(lm.x, lm.z)) { const q = world.findFree(lm.x, lm.z, 1.3, 30); lm.x = q[0]; lm.z = q[1]; }
-    const y = world.groundHeight(lm.x, lm.z);
+    const baseY = world.groundHeight(lm.x, lm.z);
+    // Đồ Sơn nằm ngoài lưới mịn: gh tại chân khác mặt tam giác 200/400 m đang vẽ.
+    // Chỉ neo vào ground khi nó hiện; HLOD có thể ẩn tấm này và cắt vị trí bãi
+    // thành nước bằng alpha. Không lấy tấm đã ẩn làm nền rồi treo biển trên biển.
+    const terrain = lm.id === 'doson' ? scene.getObjectByName('ground') : null;
+    const ray = terrain ? new THREE.Raycaster(new THREE.Vector3(lm.x, 1000, lm.z), new THREE.Vector3(0, -1, 0)) : null;
+    const signY = () => {
+      if (!terrain || !terrain.visible) return baseY;
+      terrain.updateWorldMatrix(true, false);
+      const hit = ray.intersectObject(terrain, false)[0];
+      return hit ? Math.max(baseY, hit.point.y + 0.02) : baseY;
+    };
+    const y = signY();
     const post = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12, 0.15, 2.2, 6),
       new THREE.MeshLambertMaterial({ color: 0x7a5230 })
@@ -432,7 +443,19 @@ export function buildLandmarkSigns(scene, world) {
     let sprite = world.makeTextSprite(tx(lm.name), { color: '#ffe9b8', size: labelSize(tx(lm.name)) });
     sprite.position.set(lx, ly, lz);
     scene.add(sprite);
-    signs.push({ lm, sprite, y });
+    const sign = { lm, sprite, y };
+    signs.push(sign);
+    if (terrain && world.updaters) {
+      let wasVisible = terrain.visible;
+      world.updaters.push(() => {
+        if (terrain.visible === wasVisible) return;
+        wasVisible = terrain.visible;
+        const nextY = signY(), dy = nextY - sign.y;
+        for (const m of [post, board, icon]) m.position.y += dy;
+        if (!L) sign.sprite.position.y += dy;
+        sign.y = nextY;
+      });
+    }
   }
   onLangChange(() => {
     for (const s of signs) {
@@ -446,4 +469,26 @@ export function buildLandmarkSigns(scene, world) {
     }
   });
   return signs;
+}
+
+// Run with the minimap at 10 Hz. World depth hides labels behind buildings/foliage.
+const labelProjection = new THREE.Vector3();
+export function updateLandmarkLabels(signs, camera, player, height, occluders = []) {
+  const focal = height / (2 * Math.tan(camera.fov * Math.PI / 360));
+  for (const sign of signs) {
+    const sprite = sign.sprite, distance = sprite.position.distanceTo(camera.position);
+    labelProjection.copy(sprite.position).project(camera);
+    const nearPlayer = Math.hypot(sprite.position.x-player.x, sprite.position.z-player.z) < 9;
+    const visible = !nearPlayer && distance < 300 && labelProjection.z > -1 && labelProjection.z < 1 && Math.abs(labelProjection.x) < .78 && Math.abs(labelProjection.y) < .88;
+    sprite.visible = visible;
+    if (!visible) continue;
+    sprite.material.depthTest = true; sprite.material.depthWrite = false;
+    const pixels = Math.max(16, 30 - distance * .045);
+    // Canvas text is 44/128 of the sprite height; cap the complete panel width too.
+    const h = Math.min(pixels / (44/128), 180/4) * distance / focal;
+    sprite.scale.set(h*4, h, 1);
+    const screenHeight=h*focal/distance,screenWidth=screenHeight*4;
+    const x=(labelProjection.x+1)*height*camera.aspect/2,y=(1-labelProjection.y)*height/2;
+    for(const rect of occluders)if(x+screenWidth/2>rect.left&&x-screenWidth/2<rect.right&&y+screenHeight/2>rect.top&&y-screenHeight/2<rect.bottom){sprite.visible=false;break;}
+  }
 }

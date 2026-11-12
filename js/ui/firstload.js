@@ -1,12 +1,10 @@
 // js/ui/firstload.js — "Mở là chơi": báo dung lượng tải lần đầu + "nên dùng Wi-Fi" (DOT2_SPEC §D2-12, D2-12).
 // Chơi một mình cũng dùng được: KHÔNG import js/net/*, KHÔNG chạm DOM ở cấp module (test node trần import thẳng).
-// Chỉ BÁO, không hỏi, không chặn. Bỏ qua khi máy đã có hồ sơ khởi động (hp3d.bootProfile.v1) hoặc Cache Storage đã giữ
-// GLB của đúng bộ chất lượng sẽ dùng — "đã có trong bộ nhớ đệm" thì không doạ người chơi lần nữa.
-// Lỗi/không hỗ trợ (localStorage/CacheStorage) → coi là LẦN ĐẦU (fail closed: thà báo thừa còn hơn giấu dung lượng).
+// Chỉ BÁO, không hỏi, không chặn. Số sinh là danh mục GLB, không phải byte trước playable.
+// Không suy cache đầy đủ từ boot profile hoặc một file còn trong CacheStorage.
 import { ASSET_MB } from '../assetsizes.js';
-import { tf, onLangChange } from '../i18n.js';
+import { tf, tx, onLangChange } from '../i18n.js';
 
-const PROFILE_KEY = 'hp3d.bootProfile.v1';
 const NOTE_ID = 'firstLoadNote';
 
 // Lớp GPU từ chuỗi renderer — dùng cho telemetry vào game (§2.8 POST /v1/telemetry/boot). Hàm THUẦN.
@@ -32,34 +30,12 @@ export function firstLoadText(quality, cachedOk, conn) {
   return { mb, wifi };
 }
 
-function readProfile() {
-  try { return !!localStorage.getItem(PROFILE_KEY); } catch (e) { return false; }
-}
-
-// Cache Storage có GLB của bộ chất lượng này chưa (tên cache do sw.js đặt: hpworld-…). Lỗi → false (coi là lần đầu).
-async function hasCachedGlb(quality) {
-  try {
-    if (typeof caches === 'undefined' || !caches || typeof caches.keys !== 'function') return false;
-    const lite = quality !== 'full';
-    for (const name of await caches.keys()) {
-      if (!/^hpworld-/.test(name)) continue;
-      const cache = await caches.open(name);
-      for (const req of await cache.keys()) {
-        const u = req && req.url ? String(req.url) : '';
-        if (!/\.glb(?:\.part\d+)?(?:\?|$)/i.test(u)) continue;
-        if (lite ? /\/assets_lite\//.test(u) : /\/assets\//.test(u)) return true;
-      }
-    }
-  } catch (e) { return false; }
-  return false;
-}
-
 // Chất lượng THẬT SẮP dùng: device.js quyết định theo TIER (cảm ứng ≠ máy yếu). Import động để node trần vẫn import được.
 async function qualityInUse() {
   try {
     const d = await import('../device.js');
     if (!d.LITE) return 'full';
-    return d.IS_MOBILE ? 'mobile' : 'lite';   // điện thoại luôn chạy bộ lite (TIER 1)
+    return d.IS_MOBILE ? 'mobile' : 'lite';   // mobile chỉ dùng lite khi GPU/TIER tương ứng
   } catch (e) {
     let q = '';
     try { q = new URLSearchParams(location.search).get('quality') || ''; } catch (err) { }
@@ -69,7 +45,8 @@ async function qualityInUse() {
 }
 
 function noteText(r) {
-  return tf('firstLoadSize', { MB: r.mb }) + (r.wifi ? ' ' + tf('firstLoadWifi') : '');
+  return tx({ vi: `Danh mục GLB tối đa khoảng ${r.mb} MiB, tải dần khi khám phá; không phải dung lượng phải tải trước khi vào. Bộ nhớ đệm có thể giảm tải.`, en: `GLB catalog up to about ${r.mb} MiB, streamed as you explore; this is not the download required before entry. Cached files can reduce downloads.` })
+    + (r.wifi ? ' ' + tf('firstLoadWifi') : '');
 }
 
 let started = false;
@@ -80,8 +57,9 @@ async function render() {
   if (typeof document === 'undefined') return;
   try {
     const quality = await qualityInUse();
-    const cachedOk = readProfile() || await hasCachedGlb(quality);
-    const r = firstLoadText(quality, cachedOk, typeof navigator !== 'undefined' ? navigator.connection : null);
+    // Một boot profile hoặc một GLB trong cache không chứng minh cả bộ đã có,
+    // còn đúng SHA, hay cache.put đã thành công. Không hứa "đã cache" từ dấu vết đó.
+    const r = firstLoadText(quality, false, typeof navigator !== 'undefined' ? navigator.connection : null);
     if (!r) return;
     last = r;
     let el = document.getElementById(NOTE_ID);

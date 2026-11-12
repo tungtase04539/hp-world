@@ -192,7 +192,10 @@ export class Track {
       this.ox *= k; this.oy *= k; this.oz *= k; this.oyaw *= k;
       if (Math.abs(this.ox) + Math.abs(this.oz) < 1e-4) { this.ox = this.oz = 0; }
     }
-    if (Math.hypot(this.ox, this.oz) > INTERP.SNAP_M) { this.ox = this.oy = this.oz = this.oyaw = 0; this.snapped = true; }
+    // Math.hypot creates an arguments array in the hot render path on the
+    // supported V8 builds.  Keep this equivalent two-component length check
+    // allocation-free.
+    if (Math.sqrt(this.ox * this.ox + this.oz * this.oz) > INTERP.SNAP_M) { this.ox = this.oy = this.oz = this.oyaw = 0; this.snapped = true; }
     out.x += this.ox; out.y += this.oy; out.z += this.oz; out.yaw = wrapAngle(out.yaw + this.oyaw);
     out.renderT = T; out.delay = this.delay;
     out.snapped = this.snapped; this.snapped = false;

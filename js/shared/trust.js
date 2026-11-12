@@ -57,6 +57,9 @@ function normalizeCfg(cfg) {
 export function readsFree(band) {
   return band === '16-17' || band === '18+';
 }
+export function canShareExactPin(senderBand, receiverBand, friends, blocked = false) {
+  return readsFree(senderBand) && readsFree(receiverBand) && friends === true && blocked === false;
+}
 
 // Distance between two declared bands, in AGE_BANDS steps. Unknown / missing bands are infinitely far apart.
 export function bandDistance(a, b) {
@@ -71,6 +74,13 @@ export function canFriendByTea(a, b) {
   if (a === '18+' && b === '18+') return true;
   if (a === '18+' || b === '18+') return false;
   return bandDistance(a, b) <= 1;
+}
+
+// XE V2: may two people who are NOT friends share a vehicle (the driver still has to agree)? Exactly the iced-tea matrix:
+// adults with adults, minors within one band — an adult never carries an under-18 stranger (and nobody carries an
+// undeclared / u12 account). Friends may always ride together (the friendship already passed a matrix or a code).
+export function canRideStranger(a, b) {
+  return canFriendByTea(a, b);
 }
 
 // A hand-over code works for every declared band pair except u12 (children under 12 cannot enter the world).

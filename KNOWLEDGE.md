@@ -2520,6 +2520,17 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     luôn ghi việc HỘP vào queue-vps2 (luật B của advreview.mjs) dù apinew cạn ⇒ 4 việc kẹt trong ngày (NPCM7FU chặn NPCM9; NX197FU/NX186FFU chết rc=2 vì
     --memory thấp; NX198FU thiếu NEED_MB/CPUS/ARGS ⇒ .invalid) ⇒ "LANE OVERRIDE" trong lời dặn bộ soát: <ID>.md mở đầu bằng tiền đề Mac + MỘT tệp
     jobs/queue/09-<ID>.job CODEX=mac AFTER='' (bản cũ advreview.mjs.pre-maclane); việc kẹt cũ chuyển bằng scratchpad fu_to_mac.mjs (tiền đề LANE CHANGE).
+100. **Đêm 12→13/11: laptop thắt cổ chai toàn dây chuyền + 9Router chung chuyển sang Mac** — (a) bộ nhớ nhân laptop 12,9 GB sau 31 giờ ⇒ `cat` > 30 s,
+    macq/soát/gộp đều bò, Mac rảnh 65 % mà không có việc; khởi động lại ⇒ pool 1,4 GB, bash 8 s → 0,16 s. Trước khi khởi động lại: PAUSE "reboot" +
+    danh sách nối tiếp (runId workflow, cron chỉ sống trong phiên) ở cuối phaseD/MIG3_STATE.md; lệnh `shutdown /r` có thể TREO khi máy đang nghẹt
+    ⇒ hướng dẫn chủ dự án Restart tay; tệp Startup chạy post_reboot MỘT lần (tự xoá) — nếu Claude đang ở đó thì xoá tệp và tự chạy để khỏi chạy đôi.
+    (b) Sau laptop sập, `sshd-session` cũ trên Mac vẫn giữ cổng đường hầm ngược 20127 ⇒ `ExitOnForwardFailure` thoát mãi, làn 9r "tunnel down"
+    ⇒ nr_mac.mjs tự dừng phiên sshd cũ (chỉ `sshd-session: macstudio` đang LISTEN 20127) khi đường hầm chết < 20 s ba lần (NR_TUNNEL_STALE).
+    (c) Chủ dự án chọn 9Router CHUNG trên Mac: v0.5.112 (bản laptop chạy thật là worktree 9router-v112, KHÔNG phải nhánh hp-sticky-sessions),
+    ~/gateway/9router, DATA_DIR ~/gateway/9router-data (db/data.sqlite), env bí mật ~/gateway/9router-data/.env.local (600, INITIAL_PASSWORD), chạy
+    127.0.0.1:20128 qua LaunchAgent vn.hpworld.9router (KeepAlive); KHÔNG chép DB/token từ laptop (token xoay vòng ⇒ bị thu hồi). Quota: GET
+    /api/hp/quota chỉ trả lời request cục bộ (từ chối X-Forwarded-For) ⇒ VPS/laptop dùng `ssh -L` tới 127.0.0.1:20128. `next build` không có DATA_DIR
+    tạo ~/.9router rỗng — export DATA_DIR trước khi build lại.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),

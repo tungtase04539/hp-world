@@ -11,7 +11,7 @@
 // Thứ tự 255>191>128>64>0 có chủ ý: biên tường↔giữ-màu (khung, song sắt — phổ biến nhất) khi mipmap trộn chỉ đi qua
 // vùng "kính", KHÔNG đi qua vùng biển/chữ → mép cửa sổ ở xa không bị nhuộm màu biển hiệu.
 export const ATLAS_N = 8;
-// W3-C: atlas CAO hơn rộng — 8 cột × 12 hàng ô (2048×3072 / LITE 1024×1536; WebGL2 mip NPOT ổn, WebGL1 citygen tự tắt mip).
+// W3-C: atlas CAO hơn rộng — 8 cột × 12 hàng ô (2048×3072 / LITE 1024×1536; WebGL2 mip NPOT ổn).
 // Ô vẫn 256 px (128 LITE) → mọi ô cũ giữ nguyên độ phân giải; 96 chỗ (63 cũ + ô mới W3-C).
 export const ATLAS_ROWS = 14;   // W4-C: 12 → 14 (95 ô cũ + 10 ô W4-C = 105; còn 7 chỗ) — 2048×3584 / LITE 1024×1792
                                 // W5-A: + H_SIGN, H_FLUTE = 107 ô; W5-B: + G_HOME2, D_AWN3, D_MISC, D_CAGE = 111 ô (còn 1 chỗ)
@@ -336,6 +336,7 @@ function tubeLight(x0, x1, y) { hline(y, x0, x1, 0.05, [250, 252, 248], M_KEEP);
 // SIGN_Y/SIGN_EXT = HỢP ĐỒNG với citygen.js (hộp biển 3D ở ô gần dựng đúng vùng này): mô-đun nào gọi signBand thì
 // PHẢI có trong SIGN_EXT với đúng [x0, x1] (m trong bay 4 m) — đổi ở đây thì đổi cả lời gọi trong mô-đun.
 export const SIGN_Y = [2.95, 3.85];
+export const SHUTTER_FOOT_GAP = 0.6;
 const SB_FULL = [0.05, 3.95];
 export const SIGN_EXT = {
   G_SHOP0: SB_FULL, G_SHOP1: SB_FULL, G_SHOP2: SB_FULL, G_SHOP3: SB_FULL, G_SHUT0: SB_FULL, G_SHUT1: SB_FULL,
@@ -351,7 +352,7 @@ export const SIGN_EXT = {
 export const OPEN_BOX = {
   G_SHOP0: [0.15, 0.14, 3.85, 2.8], G_SHOP1: [0.15, 0.14, 3.85, 2.8], G_SHOP2: [0.15, 0.14, 3.85, 2.8],
   G_OPEN0: [0.12, 0.14, 3.88, 2.85], G_OPEN1: [0.12, 0.14, 3.88, 2.85], G_OPEN2: [0.12, 0.14, 3.88, 2.85], G_FOOD: [0.12, 0.14, 3.88, 2.85],
-  G_MOTO: [0.15, 0.14, 3.85, 2.8], G_HARD: [0.15, 0.14, 3.85, 2.8], G_GATE: [0.15, 0.14, 3.85, 2.8], G_SHUT1: [0.12, 0.14, 3.88, 0.6],
+  G_MOTO: [0.15, 0.14, 3.85, 2.8], G_HARD: [0.15, 0.14, 3.85, 2.8], G_GATE: [0.15, 0.14, 3.85, 2.8], G_SHUT1: [0.12, 0.14, 3.88, SHUTTER_FOOT_GAP],
 };
 export const OPEN_GROUND = Object.keys(OPEN_BOX);
 // W3-C: biển bảng lớn nhiều tầng (PANEL0.. 2 dải 4×2 m/ô), biển dọc (BLADE0.. 4 dải 1×4 m/ô), biển trên mái (BILL0.. 2 dải/ô)
@@ -681,7 +682,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   cell('G_SHUT1', W4, GH, () => {      // cửa cuốn sơn xanh, hé chân (lộ tối) — W7-C C2: lá gân biên độ thấp (ribShutter)
     groundWall(0.35); threshold();
-    ribShutter(0.12, 0.6, 3.88, 2.8, [96, 138, 128], M_KEEP); interior(0.12, 0.14, 3.88, 0.6, -10); shutterCoil(0.12, 3.88, 2.8); signBand();
+    ribShutter(0.12, SHUTTER_FOOT_GAP, 3.88, 2.8, [96, 138, 128], M_KEEP); interior(0.12, 0.14, 3.88, SHUTTER_FOOT_GAP, -10); shutterCoil(0.12, 3.88, 2.8); signBand();
   });
   cell('G_GLASS', W4, GH, () => {      // mặt kính cửa hàng hiện đại
     groundWall(0.1); threshold();

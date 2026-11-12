@@ -36,7 +36,7 @@ function resetFeel(st) {
 
 // type: 'moto' | 'cyclo' | 'boat' (tên như FEEL của vehfeel.js); tên lạ → 'moto'.
 export function createRemoteFeel(type) {
-  const kind = type === 'cyclo' || type === 'boat' ? type : 'moto';
+  const kind = type === 'cyclo' || type === 'boat' || type === 'car' || type === 'bike' ? type : 'moto';
   const rf = {
     type: kind,
     st: createFeel(kind),

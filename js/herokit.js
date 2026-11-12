@@ -48,7 +48,7 @@ export function heroesNear(x, z, r) {
   return out;
 }
 // HỌ chương trình (khớp tên nhà ô dựng tay ↔ chương trình ảnh): thương mại hiện đại (ngân hàng/khách sạn/showroom/văn phòng)
-// coi là cùng họ — ảnh thường tả "sảnh kính cột đá" cho cả ngân hàng lẫn văn phòng (pano_157 VIB)
+// coi là cùng họ — ảnh thường tả "sảnh kính cột đá" cho cả ngân hàng lẫn văn phòng (pano_157, ngân hàng)
 export const heroFamily = (p) => (p === HP.BANK || p === HP.HOTEL || p === HP.STORE || p === HP.OFFICE ? 100 : p);
 // chương trình suy từ TÊN nhà ô dựng tay (world.js cells) — 0 = tên không nói
 const NAME_PROG = [

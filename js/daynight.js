@@ -1,8 +1,13 @@
+import { vnHour } from './game_time.js';
 import * as THREE from 'three';
+import { WEATHER_SURFACE_U } from './weather.js';
 import { GFX } from './device.js';
-import { sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
+import { weatherSky, sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
 import { setGlbLighting } from './assets.js';
 import { SIDEWALK_TOP } from './xsection.js';
+import { loadTimeMode, vnDayT, gameClockRequested, loadGameClock, loadedGameClock } from './game_time.js';
+import { LM } from './mapdata.js';
+import { groundHeight } from './terrain.js';
 
 // ============ NGÀY ĐÊM / BẦU TRỜI / ÁNH SÁNG (Đợt 3 WP5 — viết lại) ============
 // - Mặt trời theo THIÊN VĂN (vĩ độ HP, đầu tháng 10): mọc ~5:50 phía Đông, trưa cao 64° về phía Nam, lặn ~17:40.
@@ -18,7 +23,7 @@ import { SIDEWALK_TOP } from './xsection.js';
 //   Chế độ vệ tinh: hộp bóng phủ cả khung ảnh trực giao, map 4096, tắt sương.
 
 export const DAY_LENGTH = 1440;      // giây thật / 1 ngày game (24 phút — SPEC: 300 s cũ quá nhanh, 40% là đêm)
-const START_HOUR = 9;                // mặc định 09:00; QA: ?time=14.5 | 14:30 | 1 (= 01:00) | 0.6 (<1 = phần của ngày), ?timefreeze=1
+const START_HOUR = 9;                // chỉ cho chế độ tăng tốc trước khi đồng bộ; QA: ?time=14.5 | 14:30 | 1 (= 01:00) | 0.6 (<1 = phần của ngày), ?timefreeze=1
 
 // Uniform DÙNG CHUNG cho shader của module khác (mặt tiền/cây...): `shader.uniforms.uNight = NIGHT_U` trong
 // onBeforeCompile — daynight ghi .value mỗi khung, không cần đăng ký material.
@@ -103,7 +108,7 @@ const SKY_FS = /* glsl */`
   // hằng số theo mặt trời/trăng, JS tính 1 lần/khung (skymodel.js cùng công thức): bớt ALU mỗi pixel trời
   uniform vec3 uSkyK, uSunT, uSkyUp, uCloudSun;
   uniform float uSunUp, uMoonUp;
-  uniform float uTime, uCloud, uNight, uHaze, uGain, uEnv, uSat;
+  uniform float uTime, uCloud, uNight, uHaze, uGain, uEnv, uSat, uOvercast;
   varying vec3 vDir;
   const vec3 SKY_GRADE_LO = vec3(${LIGHT.skyGradeLo.map((x) => x.toFixed(3)).join(', ')});   // W3-D: hệ số dải thấp / cao (ban ngày)
   const vec3 SKY_GRADE_HI = vec3(${LIGHT.skyGradeHi.map((x) => x.toFixed(3)).join(', ')});
@@ -158,6 +163,14 @@ const SKY_FS = /* glsl */`
         cc = mix(col, cc, exp(-t * 0.07));                                     // mây xa nhạt vào mù
         col = mix(col, cc, dens * skySmooth(0.0, 0.16, v.y));
       }
+    }
+    // Continuous stratus deck on all tiers; one low-frequency noise sample.
+    float deck = uOvercast;
+    if(deck > .001) {
+      float grain = vnoise(v.xz / (max(v.y, 0.0) + .22) * 3.0 + uTime * .002);
+      vec3 greySky = vec3(.48, .53, .59) * dot(uSkyUp, vec3(.2126,.7152,.0722))
+        * mix(1.65, .95, max(v.y, 0.0)) * (.90 + .20 * grain);
+      col = mix(col, greySky + skyExtra(v, s) * .25, deck);
     }
     col *= uGain;
     col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, uSat);
@@ -224,11 +237,28 @@ function buildLampPools(scene, world) {
   // xuống mặt tĩnh mỗi đầu đèn (4 tia × 114): 5,8 s (lưới đất 180k tri + ô gộp mrg10/fab_main ~330k tri/tia), bỏ đất
   // vẫn 0,67 s — quá đắt cho lúc khởi động, không dùng.
   const list = [];
+  // Weather consumes this one-time registry; it never traverses the scene per frame.
+  const weatherHeads = [];
   for (const h of heads) {
     const x = h.x / h.n, z = h.z / h.n, g = gh(x, z), hh = h.y - g;
     if (hh < 2.2 || hh > 16 || g < 0.5) continue;             // đèn treo thấp/cột cờ/vật trên nước — bỏ
     list.push({ x, z, y: g + Math.max(SIDEWALK_TOP, surf(x, z)) + 0.035, s: Math.max(8, Math.min(15, hh * 2.6)) });
+    weatherHeads.push({ x, y: h.y, z });
   }
+  // Procedural street lamps already store their ground pools as instances.
+  // Pool diameter is independent of head height: approximate these mixed pole
+  // types with 8 m, retaining their actual x/z instead of inventing lamp rows.
+  const poolMatrix = new THREE.Matrix4(), poolPosition = new THREE.Vector3();
+  scene.traverse((o) => {
+    if (o.name !== 'props_lamp_pools' || !o.isInstancedMesh) return;
+    o.updateMatrixWorld(true);
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, poolMatrix);
+      poolPosition.setFromMatrixPosition(poolMatrix).applyMatrix4(o.matrixWorld);
+      weatherHeads.push({ x: poolPosition.x, y: poolPosition.y + 8, z: poolPosition.z });
+    }
+  });
+  world.weatherLampHeads = weatherHeads;
   if (!list.length) return null;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
   const g2 = cv.getContext('2d'); const gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -250,6 +280,17 @@ function buildLampPools(scene, world) {
 }
 
 export function createDayNight(scene, world) {
+  let xb4 = null; // Installed only by the opt-in serialized XB4-H bridge.
+  // Two local uplights reveal the Lê Chân monument after dusk; only light nearby geometry.
+  const monumentY = groundHeight(LM.lechan[0], LM.lechan[1]);
+  const monumentLights = [-1, 1].map(side => {
+    const light = new THREE.SpotLight(0xffd59a, 0, 18, Math.PI / 5, 0.75, 2);
+    light.position.set(LM.lechan[0] + side * 4, monumentY + 0.55, LM.lechan[1] + 2);
+    light.target.position.set(LM.lechan[0], monumentY + 6, LM.lechan[1]);
+    light.castShadow = false;
+    scene.add(light, light.target);
+    return light;
+  });
   // ---- đèn (bộ cố định) ----
   const hemi = new THREE.HemisphereLight(0xffffff, 0x808080, 1);
   scene.add(hemi);
@@ -282,7 +323,7 @@ export function createDayNight(scene, world) {
     uSkyK: { value: new THREE.Vector3() }, uSunT: { value: new THREE.Vector3() }, uSkyUp: { value: new THREE.Vector3() },
     uCloudSun: { value: new THREE.Vector3() }, uSunUp: { value: 1 }, uMoonUp: { value: 0 },
     uTime: { value: 0 }, uCloud: { value: GFX.clouds ? LIGHT.cloud : 0 }, uNight: { value: 0 },
-    uHaze: { value: 1 }, uGain: { value: LIGHT.skyViewGain }, uEnv: { value: 0 }, uSat: { value: 1 },
+    uOvercast: { value: 0 }, uHaze: { value: 1 }, uGain: { value: LIGHT.skyViewGain }, uEnv: { value: 0 }, uSat: { value: 1 },
   });
   // VẼ SAU CÙNG trong nhóm đục, có so depth (z = w ở VS): shader trời (tán xạ + mây fbm) chỉ chạy ở pixel thật sự
   // thấy trời — bản đầu vẽ TRƯỚC, không so depth ⇒ trả giá shader trời cho MỌI pixel màn hình (phố/nhà che kín vẫn tính).
@@ -328,14 +369,19 @@ export function createDayNight(scene, world) {
     cubeCam.update(_renderer, envScene);
     envRT = pmrem.fromCubemap(cubeRT.texture, envRT);   // lần đầu cấp phát, sau đó vẽ đè vào chính RT đó
     scene.environment = envRT.texture;
+    WEATHER_SURFACE_U.env.value = cubeRT.texture;
     _envAt = performance.now(); _envT = dayT;
   }
 
   // ---- trạng thái ----
   const tp = parseTimeParam();
-  let dayT = tp.t != null ? tp.t : START_HOUR / 24;
+  let mode = loadTimeMode();
+  let wallNow = () => Date.now();
+  let dayT = tp.t != null ? tp.t : mode === 'vietnam' ? vnDayT(wallNow()) : START_HOUR / 24;
+  let manualTime = false; // QA __hp.setTime preview, cleared by an explicit mode change.
   let frozen = tp.freeze;
   let _sync = null;   // MP-2: {t, at, len} — đích ngày/đêm của máy chủ (syncTo)
+  let gameClock = null;
   let _cloudT = 0;
   const CLOUD_STILL = typeof navigator !== 'undefined' && navigator.webdriver === true;
   let aerial = null, nearView = false;
@@ -359,12 +405,23 @@ export function createDayNight(scene, world) {
   function lum(c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
 
   // tính toàn bộ đèn/trời cho giờ hiện tại (không phụ thuộc camera)
+  let weather = { cloud: .4, fog: 0, precipitation: 0 };
+  let directVisibility = 1;
   function applySky() {
     const hours = dayT * 24;
     sunDirection(hours, sA);
+    if (xb4?.sky) xb4.sunDirection(hours, sA);
     const el = elevDeg(sA[1]);
     sunIrradiance(sA[1], E);
     skyIrradiance(sA, Esky);
+    const wx = weatherSky(weather.cloud);
+    const deck = xb4?.sky ? 0 : smooth(.65, .9, weather.cloud);
+    const fogShade = 1 - .96 * smooth(.01, .2, weather.fog);
+    wx.sun *= fogShade;
+    if (xb4?.sky) Object.assign(wx, xb4.weatherLight(weather, hours));
+    if (directVisibility <= .025 && wx.sun > .025 && _renderer) _renderer.shadowMap.needsUpdate = true;
+    directVisibility = wx.sun;
+    for (let i = 0; i < 3; i++) E[i] *= wx.sun;
     const night = 1 - smooth(-5, 4, el);
     out.night = night; out.sunEl = el; out.hours = hours;
     NIGHT_U.value = night;
@@ -374,13 +431,17 @@ export function createDayNight(scene, world) {
     _moon.set(-sA[0], -sA[1], -sA[2] + 0.25).normalize();
     const moonEl = Math.asin(_moon.y) * 180 / Math.PI;
     const L_ = LIGHT, mA = smooth(L_.moonFade[0], L_.moonFade[1], el);   // trọng số "đêm thật" (sau giờ xanh)
-    const moonW = mA * smooth(-2, 6, moonEl);
+    const moonW = mA * smooth(-2, 6, moonEl) * wx.sun;
     // đèn chủ: mặt trời khi còn trên chân trời, trăng sau đó (đổi hướng lúc cường độ ≈ 0 → không giật)
     if (el > -1.5) { _key.copy(_sun); sun.color.setRGB(E[0], E[1], E[2]); }
     else { _key.copy(_moon); sun.color.setRGB(L_.moonE[0] * moonW, L_.moonE[1] * moonW, L_.moonE[2] * moonW); }
     const kmax = Math.max(sun.color.r, sun.color.g, sun.color.b, 1e-6);
     sun.intensity = kmax; sun.color.multiplyScalar(1 / kmax);
     // bán cầu: trời = chiếu sáng bầu trời (+ trăng/đèn phố đêm); đất = phố dội (nắng ngang + trời) × albedo
+    const skyDim = 1 - .52 * deck;
+    const skyLum = lum(Esky);
+    for (let c = 0; c < 3; c++) Esky[c] = (skyLum + (Esky[c] - skyLum) * (1 - .85 * deck)) * skyDim * (1 + ([-.06,-.02,.04][c]) * deck);
+    if (xb4?.sky) { skyIrradiance(sA, Esky); xb4.ambient(Esky, wx); }
     const ls = lum(Esky);
     for (let c = 0; c < 3; c++) Esky[c] = (ls + L_.hemiSat * (Esky[c] - ls)) * L_.hemiScale;
     const MA = L_.moonAmb, GA = L_.groundAlbedo, CA = L_.cityAmb;
@@ -393,31 +454,36 @@ export function createDayNight(scene, world) {
     // phơi sáng: thích nghi theo độ rọi ngang (trưa = 1), trần ×maxGain
     const adapt = lum(Esky) + lum(E) * sh + lum(MA) * mA;
     if (_renderer) _renderer.toneMappingExposure = L_.exposure * (aerial ? L_.aerialExposure : 1)
-      * Math.min(L_.maxGain, Math.max(1, Math.sqrt(NOON_ADAPT / Math.max(adapt, 1e-4))));
+      * Math.min(L_.maxGain, Math.max(1, Math.sqrt(NOON_ADAPT / Math.max(adapt, 1e-4)) * (1 - .32 * deck)));
+    if (_renderer && xb4?.sky) _renderer.toneMappingExposure *= xb4.exposureMul();
     // vòm hiển thị: ngày mù ẩm (sáng + nhạt), chạng vạng/đêm giữ màu đậm (xem LIGHT.skyViewGain)
     const dayW = smooth(L_.skyDayEl[0], L_.skyDayEl[1], el);
     viewGain = L_.skyViewGainLow + (L_.skyViewGain - L_.skyViewGainLow) * dayW;
-    viewSat = 1 + (L_.skyViewSat - 1) * dayW;
+    viewSat = (1 + (L_.skyViewSat - 1) * dayW) * wx.saturation;
     skyMat.uniforms.uGain.value = viewGain;
     skyMat.uniforms.uSat.value = viewSat;
     skyK(sA, T3); _skyK.fromArray(T3);
-    sunTransmittance(sA[1], T3); _sunT.fromArray(T3);
+    sunTransmittance(sA[1], T3); _sunT.fromArray(T3).multiplyScalar(wx.sun);
     skyRadiance(UP, sA, T3); _skyUp.fromArray(T3);
-    cloudSun(sA[1], T3); _cloudSun.fromArray(T3);
+    cloudSun(sA[1], T3); _cloudSun.fromArray(T3).multiplyScalar(wx.sun);
     const sunUp = smooth(-1, 1, el), moonUp = smooth(-2, 3, moonEl);
     for (const m of [skyMat, envMat]) {
       const u = m.uniforms;
+      u.uOvercast.value = deck;
+      u.uCloud.value = GFX.clouds ? (weather.cloud === .4 ? LIGHT.cloud : weather.cloud) : 0;
       u.uSunDir.value.copy(_sun); u.uMoonDir.value.copy(_moon); u.uNight.value = night;
       u.uSkyK.value.copy(_skyK); u.uSunT.value.copy(_sunT); u.uSkyUp.value.copy(_skyUp); u.uCloudSun.value.copy(_cloudSun);
       u.uSunUp.value = sunUp; u.uMoonUp.value = moonUp;
     }
     envMat.uniforms.uGround.value.copy(_ground).multiplyScalar(1 / Math.PI);
+    if (xb4?.sky) xb4.syncSky(out, weather);
     return night;
   }
 
-  const fogDensity = () => (aerial ? 0 : LIGHT.fogDensity * (nearView ? LIGHT.fogNearView : 1));
+  const fogDensity = () => xb4?.sky ? (aerial ? 0 : LIGHT.fogDensity * xb4.fogMul() * (nearView ? LIGHT.fogNearView : 1)) : (aerial ? 0 : (LIGHT.fogDensity + weather.fog * .007 + weather.precipitation * .00065) * (nearView ? LIGHT.fogNearView : 1));
 
   function fitShadow(playerPos) {
+    if (xb4?.shadows) { sun.position.copy(playerPos).addScaledVector(_key, SUN_DIST); sun.target.position.copy(playerPos); return; }
     let SBx = SB;
     if (aerial) {
       _shCenter.set(aerial.cx, 2, aerial.cz);
@@ -453,16 +519,55 @@ export function createDayNight(scene, world) {
     scene.fog.density = fogDensity();
   }
 
+  function useGameClock(clock) {
+    if (!clock || !['gameHourFloat', 'gameTime', 'realMsUntilGameHour'].every(key => typeof clock[key] === 'function') || !Number.isFinite(clock.GAME_DAY_S) || clock.GAME_DAY_S <= 0) return false;
+    if (gameClock) return true;
+    gameClock = clock; mode = 'pho'; _sync = null; _envT = -1;
+    if (tp.t == null && !manualTime) {
+      const ms = wallNow();
+      if (Number.isFinite(ms)) dayT = clock.gameHourFloat(ms) / 24;
+    }
+    return true;
+  }
+  const readyClock = loadedGameClock();
+  if (readyClock) useGameClock(readyClock);
   applySky();
   updateFog(0);
   bakeEnv();
   const lampPools = buildLampPools(scene, world);   // vũng sáng đèn dựng tay (W2-F) — 1 lần, sau freezeStatic
   if (lampPools) console.info('[daynight] vũng sáng đèn dựng tay:', lampPools.n);
 
-  return {
+  const api = {
     sun, hemi, skyDome,
+    setXb4(hooks) {
+      xb4 = hooks;
+      xb4?.bindLegacySky([skyMat, envMat]);
+      if (xb4?.sky) { skyDome.visible = false; envScene.children[0].material = xb4.sky.sky2.envMaterial; _envT = -1; }
+      applySky(); updateFog(0);
+    },
+    setWeather(w) { weather = w; },
     get t() { return dayT; },
-    set t(v) { dayT = ((v % 1) + 1) % 1; applySky(); updateFog(0); _envT = -1; },
+    set t(v) { manualTime = true; dayT = ((v % 1) + 1) % 1; applySky(); updateFog(0); _envT = -1; },
+    get mode() { return mode; },
+    useGameClock,
+    get gameClock() { return gameClock; },
+    get clockOverridden() { return manualTime || tp.t != null; },
+    clockNow() { const ms = wallNow(); return Number.isFinite(ms) ? ms : Date.now(); },
+    setMode(value) {
+      if (mode === 'pho') return;
+      if (value !== 'vietnam' && value !== 'fast') return;
+      mode = value;
+      manualTime = false;
+      if (mode === 'vietnam') {
+        _sync = null;
+        if (tp.t == null) {
+          const ms = wallNow();
+          if (Number.isFinite(ms)) dayT = vnDayT(ms);
+        }
+      }
+      _envT = -1;
+    },
+    setWallClock(provider) { wallNow = typeof provider === 'function' ? provider : () => Date.now(); },
     // MP-2 C1: NGÀY/ĐÊM CHUNG — đích = giờ máy chủ (dayTAt(serverNow, dayEpoch, dayLength), net.js gọi ~1 Hz). update()
     // nắn dayT về đích theo ĐỒNG HỒ THẬT (hằng thời gian ~2 s), lệch > 0,01 ngày (~14 s thật) thì nhảy hẳn + nướng lại IBL.
     // KHÔNG gọi setter `t` mỗi khung (nó ép bake IBL). null = thôi đồng bộ (mất máy chủ: giờ tự trôi tiếp từ chỗ cũ).
@@ -470,7 +575,12 @@ export function createDayNight(scene, world) {
       _sync = v == null || !Number.isFinite(v) ? null : { t: ((v % 1) + 1) % 1, at: performance.now(), len: len > 0 ? len : DAY_LENGTH };
     },
     get synced() { return !!_sync; },
+    get shadowsVisible() { return directVisibility > .025; },
+    get night() { return out.night; },
+    get clearAirFogDensity() { return LIGHT.fogDensity * (nearView ? LIGHT.fogNearView : 1); },
     get hours() { return dayT * 24; },
+    // Event schedule is independent of personal rendering speed or QA sun position.
+    activityHour(now = Date.now()) { return mode === 'pho' ? gameClock.gameHourFloat(now) : vnHour(now); },
     get frozen() { return frozen; },
     set frozen(v) { frozen = !!v; },
     get clockString() {
@@ -481,11 +591,16 @@ export function createDayNight(scene, world) {
     },
     // bóng đã lệch so với lần làm mới cuối? (đi > 6 m hoặc quay > 0.3 rad — SH_MOVE2/COS_TURN)
     shadowMoved() {
+      if (xb4?.shadows) return false;
       return _shPos.distanceToSquared(_plPos) > SH_MOVE2 || _shDir.dot(_lookDir) < COS_TURN;
     },
     markShadow() { _shPos.copy(_plPos); _shDir.copy(_lookDir); },
     // CHẾ ĐỘ VỆ TINH: a = {cx, cz, half, asp} → hộp bóng phủ khung ảnh (map 4096), tắt sương; null → trả lại.
     setAerial(a) {
+      if (xb4?.shadows) {
+        aerial = a ? { ...a, R: Math.hypot(a.half * (a.asp || 1), a.half) + 30 } : null;
+        xb4.shadows.cache.setAerial(a); scene.fog.density = fogDensity(); return;
+      }
       const sm = sun.shadow;
       if (a) {
         aerial = { ...a, R: Math.hypot(a.half * (a.asp || 1), a.half) + 30 };
@@ -505,8 +620,16 @@ export function createDayNight(scene, world) {
     LIGHT,
     bakeEnv,
     update(dt, playerPos, camera) {
-      if (!frozen) dayT = (dayT + dt / DAY_LENGTH) % 1;
-      if (_sync && !frozen) {
+      if (!frozen && mode === 'pho') {
+        if (tp.t == null && !manualTime) {
+          const ms = wallNow();
+          if (Number.isFinite(ms)) dayT = gameClock.gameHourFloat(ms) / 24;
+        } else dayT = (dayT + dt / gameClock.GAME_DAY_S) % 1;
+      } else if (!frozen && mode === 'vietnam' && tp.t == null && !manualTime) {
+        const ms = wallNow();
+        if (Number.isFinite(ms)) dayT = vnDayT(ms);
+      } else if (!frozen && (mode === 'fast' || tp.t != null)) dayT = (dayT + dt / DAY_LENGTH) % 1;
+      if (_sync && !frozen && mode === 'fast') {
         const tgt = _sync.t + (performance.now() - _sync.at) / 1000 / _sync.len;
         let err = tgt - dayT; err -= Math.round(err);              // lệch vòng (−0,5; 0,5]
         if (Math.abs(err) > 0.01) { dayT = ((tgt % 1) + 1) % 1; _envT = -1; }
@@ -535,6 +658,8 @@ export function createDayNight(scene, world) {
       // đèn đường, cửa sổ, hải đăng sáng về đêm. Phần TỰ PHÁT SÁNG hiển thị theo màn hình (post.js HP_UNLIT_K bù phơi
       // sáng thích nghi) → giá trị dưới đây giữ nguyên thang cũ (mốc phơi sáng 1,18) ở mọi giờ.
       const glow = night;
+      const monumentNear = Math.hypot(playerPos.x - LM.lechan[0], playerPos.z - LM.lechan[1]) < 45;
+      for (const light of monumentLights) light.intensity = monumentNear ? glow * 2.2 : 0;
       const { sharedMats } = world;
       if (sharedMats) {
         sharedMats.lampGlow.emissiveIntensity = glow * 1.6;
@@ -546,6 +671,8 @@ export function createDayNight(scene, world) {
       // biển hiệu chữ thật neo mặt tiền (world.js real_shop_signs_*): hộp đèn sáng vừa phải về đêm (W2-F)
       if (world.signMats) for (const m of world.signMats) m.emissiveIntensity = glow * LIGHT.signGlow;
       if (lampPools) { lampPools.mesh.visible = glow > 0.03; lampPools.mat.opacity = Math.min(1, glow) * LIGHT.poolOpacity; }
+      if (world.nightParks) world.nightParks.update(glow, weather.precipitation > 0.05, camera, now);
+      xb4?.hidePools();
       if (world.lighthouseLamp) {
         world.lighthouseLamp.emissiveIntensity = 0.2 + glow * (1.2 + Math.sin(now * 0.004) * 0.8);
       }
@@ -558,4 +685,6 @@ export function createDayNight(scene, world) {
       return out;
     },
   };
+  if (!readyClock && gameClockRequested()) loadGameClock().then(clock => clock && api.useGameClock(clock));
+  return api;
 }

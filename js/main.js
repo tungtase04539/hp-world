@@ -1,14 +1,26 @@
+import {branchDefinitions as talentBranchDefinitions,roleTitles as talentRoleTitles} from './shared/talent/text.js';
+import { setTrafficClock } from './traffic_rules.js';
+import { initEconomy } from './economy.js';
+import { initLife } from './life.js';
 import * as THREE from 'three';
+import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
-import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, spawnY } from './world.js';
-import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
+import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
+import { IS_MOBILE, IS_IOS, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
+import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
-import { makeHumanoid } from './character.js';
+import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js';
+import { outfitById } from './shared/roleplay.js';
+import { initAppearance } from './ui/appearance.js';
+import { createWeather } from './weatherfx.js';
 import { createVehicles } from './vehicles.js';
-import { buildNPCs } from './npcs.js';
-import { buildLandmarkSigns } from './landmarks.js';
+import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
+import { buildNPCs, questNpcEntries } from './npcs.js';
+import { createNpc4 } from './npc4.js';
+import { setNpcTalkContext } from './npc_talk_runtime.js';
+import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js';
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
 import { initInput, input, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';
@@ -17,19 +29,63 @@ import { footprintIndex } from './footprints.js';
 import { t, tx, tf, setLang, onLangChange } from './i18n.js';
 import * as ui from './ui.js';
 import * as audio from './audio.js';
+import './audio_ui.js';
+import './audio_game.js';
+audio.configureFiles(TIER);
 import * as quests from './quests.js';
-import { initMinimap, drawMinimap } from './minimap.js';
+import { initMinimap, drawMinimap, drawGuidance, hudMapStatus } from './map2/index.js';
+import { initDiscover } from './discover.js';
+import { initGameHUD } from './ui/game-hud.js';
+import { initPhone } from './phone/registry.js';
+import { installTourStamps } from './tour/stamps.js';
+import { initHome } from './home.js';
+import { initInteriors } from './interior/index.js';
+import { installPhoneApps } from './phone/apps.js';
+import { registerWallet } from './phone/wallet.js';
+import { registerQuanPhone,initQuanWorld } from './phone/quan.js';
+import { registerMessages } from './phone/messages.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
-import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
+import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, queueWarmTextures, assetsBusy, assetFetchLog, workerReady } from './assets.js';
+import { warmupScene } from './warmup.js';
 import { initCinematic } from './cinematic.js';
+import { initTourCamera } from './tour-camera.js';
 import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './instcull.js';
+import { installSpatialCells } from './spatial_cull.js';
+import { installOcclusionProbe } from './occlusion_cull.js';
+import { D13_HORIZON, updateHorizon } from './horizon.js';
+import { createHorizonCity } from './horizon_city.js';
+import { cityxEnabled, cityxInBounds, CITYX_BOUNDS } from './cityx_policy.js';
+const CITYX_ON = cityxEnabled(location.search);
+let cityx = null;
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
 import { initDot1Early, initDot1 } from './dot1.js';
+import { initDemoFeedback } from './demo_feedback.js';
+import { initDevicePhone } from './ui/device_phone.js';
+import { initClubs, registerClubPhone } from './club_app.js';
+import { registerPhoneApp } from './phone/registry.js';
+import {registerTalentPhone} from './talent/ui/index.js';
+import {mountGroupView} from './talent/group/view.js';
+import {nodesA} from './shared/talent/branches-a.js';
+import {nodesB} from './shared/talent/branches-b.js';
+import {BRANCHES as TALENT_BRANCHES} from './shared/talent/core.js';
+import { initLife2 } from './life2.js';
+import { installDemoDiagnostics } from './demo_diagnostics.js';
 // Đợt 2 (D2-2/§2.11): bộ nạp khung client — phần solo nạp tĩnh, phần online do dot2.js import động khi có net.
 import { initDot2Early, initDot2 } from './dot2.js';
+import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
+import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
+import { PUBLIC_SOLO_SITE } from './site_mode.js';
+import { bootSession } from './boot_session.js';
+import { initGfx2 } from './gfx/index.js';
+
+// QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
+const params = new URLSearchParams(location.search);
+const _parityWarmup = qaAllowed() && params.get('qa') === '1' && window.__xb10NativeClock?.parityActive === true;
+const _gfx = initGfx2({ params, device: { TIER, IS_MOBILE, IS_IOS, GPU_NAME, SOFTWARE_GL, GFX }, graphics: GRAPHICS, bootLite: () => bootSession().recover().lite });
+const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfstatic') === '1';
 
 // ============ Khởi tạo đồ họa ============
 // CẢM ỨNG chỉ quyết định UI (joystick/✦). Chất lượng render quyết định bằng TIER (device.js) — laptop RTX
@@ -37,29 +93,32 @@ import { qaAllowed } from './qagate.js';
 const isTouchDevice = HAS_TOUCH;
 const WEAK_GPU = TIER <= 1;
 const canvas = document.getElementById('scene');
-// Máy/trình duyệt không có WebGL (máy văn phòng cũ, driver lỗi, chế độ tiết kiệm) — trước đây
+// Máy/trình duyệt không có WebGL2 (máy văn phòng cũ, driver lỗi, chế độ tiết kiệm) — trước đây
 // người chơi chỉ thấy MÀN ĐEN không lời giải thích. Kiểm trên canvas TẠM: gọi getContext trên canvas game
 // là WebGLRenderer nhận lại context cũ và MẤT HẾT attribute (powerPreference/antialias — đo được).
 const _probe = document.createElement('canvas');
-if (!_probe.getContext('webgl2') && !_probe.getContext('webgl')) {
+const _probeGL = _probe.getContext('webgl2');
+if (!_probeGL) {
   document.body.innerHTML = '<div style="font:16px/1.6 system-ui;padding:32px;max-width:640px;margin:auto;color:#eee;background:#1a1a1f;height:100vh">'
-    + '<h2>😕 Trình duyệt chưa bật WebGL</h2>'
-    + '<p>Hải Phòng 3D cần WebGL để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
+    + '<h2>Trình duyệt không hỗ trợ WebGL2</h2>'
+    + '<p>Phố Cảng cần WebGL2 để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
     + '(Cài đặt → Hệ thống), hoặc mở bằng Chrome/Edge/Safari bản mới.</p>'
-    + '<p style="opacity:.7">Browser does not support WebGL. Please update your browser or enable hardware acceleration.</p></div>';
-  throw new Error('WebGL không khả dụng');
+    + '<p style="opacity:.7">Browser does not support WebGL2. Please update your browser or enable hardware acceleration.</p></div>';
+  throw new Error('WebGL2 không khả dụng');
 }
+_probeGL.getExtension('WEBGL_lose_context')?.loseContext();
 // Đợt 3 WP5: hậu kỳ (TIER ≥ 2) có MSAA RIÊNG ở RT cảnh (SceneAOPass) → canvas KHÔNG antialias (trước: MSAA canvas
 // + 2 RT composer ×4 = phí 3 lần, kiểm toán §3 #39). TIER ≤ 1 vẫn không MSAA như cũ.
-const usePost = GFX.post;
+const usePost = _gfx.core || GFX.post;
 const renderer = new THREE.WebGLRenderer({
   canvas, antialias: false,
   powerPreference: 'high-performance',            // LƯU Ý: Windows KHÔNG đổi được card bằng cờ này — xem device.js IGPU_ON_BIG_MACHINE
 });
+if (_parityWarmup) window.__xb10ObserveRenderer?.(renderer);
 // KHỞI ĐỘNG theo tier: TIER 3 (GPU rời) 1.5 rồi autoQuality nâng dần tới 2; TIER 2 (iGPU) bắt đầu 1.0 và
 // autoQuality nâng tới 1.5 nếu giữ được nhịp (đo 2026-09-05: Radeon 890M + bóng + bloom ở 1.25 = p50 52 ms).
 // Máy yếu ghim 1.0.
-renderer.setPixelRatio(TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
+renderer.setPixelRatio(_gfx.core ? _gfx.canvasPixelRatio() : TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // TONE MAPPING + GRADE DÙNG CHUNG mọi đường vẽ: CustomToneMapping = ACES của three r160 + grade nhẹ (post.js GRADE).
 // PHẢI cài trước khi bất kỳ shader nào biên dịch. Phơi sáng do daynight.js ghi mỗi khung (thích nghi ngày/đêm).
@@ -67,8 +126,8 @@ installToneMapping(renderer);
 renderer.toneMappingExposure = 0.92;
 attachSkyRenderer(renderer);                      // daynight.js: nướng PMREM bầu trời (thay RoomEnvironment cũ)
 // bóng đổ thời gian thực (chỉ tắt trên máy yếu — KHÔNG theo cảm ứng)
-renderer.shadowMap.enabled = !WEAK_GPU;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !WEAK_GPU && GRAPHICS.shadows;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 // far 3200 (TIER 2/3): sương exp2 (daynight.js) ở 2600 m đã 99% — xa hơn chỉ tốn cull/vẽ thừa; LITE giữ 6000 rồi tự
@@ -86,17 +145,20 @@ let composer = null, bloomPass = null, scenePass = null, finalPass = null, _bloo
 const cine = initCinematic({ renderer, camera });   // chế độ đạo diễn (trailer/cutscene) — off mặc định
 if (usePost) {
   composer = new EffectComposer(renderer);          // RT composer KHÔNG MSAA (MSAA nằm ở RT cảnh)
-  scenePass = new SceneAOPass(scene, camera, { samples: GFX.msaa, ao: GFX.ao, aoSamples: GFX.aoSamples });
+  scenePass = new SceneAOPass(scene, camera, _gfx.core ? _gfx.sceneOpts() : { samples: GFX.msaa, ao: GFX.ao, aoSamples: GFX.aoSamples });
   composer.addPass(scenePass);
+  if (!_gfx.core || ['T3','T2'].includes(_gfx.profile.id)) {
   bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.15, 0.5, 0.9);   // threshold 0.9: chỉ đèn/emissive
   bloomPass.enabled = false;                        // ban ngày tắt hẳn (trước: chạy cả ngày ở cường độ 0.025)
   composer.addPass(bloomPass);
-  finalPass = new FinalPass();
+  }
+  finalPass = _gfx.core ? _gfx.createFinalPass() : new FinalPass();
   composer.addPass(finalPass);
 }
 // composer.setSize/setPixelRatio đưa MỌI pass về full-res — TIER 2 phải đặt lại bloom nửa độ phân giải SAU đó
 // (bug cũ: setPR của autoQuality làm mất bloom nửa phân giải, kiểm toán §3 #39).
 function resizePost() {
+  if (_gfx.core) return _gfx.resize({ renderer, composer, scenePass, finalPass, bloomPass });
   if (!composer) return;
   composer.setSize(window.innerWidth, window.innerHeight);
   if (bloomPass && TIER < 3) {
@@ -105,6 +167,14 @@ function resizePost() {
   }
 }
 resizePost();
+// Parity QA must start on the scene target before any async GLB/intro compile.
+// Later exhaustive warming cannot remove an earlier screen-colour program.
+const _parityWarmupState = _parityWarmup ? { stage: 'startup', firstGlbCompile: null, glbCompiles: [] } : null;
+if (_parityWarmup) {
+  renderer.setRenderTarget(scenePass?.sceneRT ?? null);
+  _parityWarmupState.targetBoundAtMs = window.__xb10NativeClock.now();
+  window.__xb10ProgramAudit?.traceGlbCompiles(_parityWarmupState, scenePass?.sceneRT ?? null);
+}
 
 // MẤT NGỮ CẢNH WebGL: điện thoại thu hồi GPU khi thiếu RAM / chuyển app / khoá màn hình.
 // Không chặn mặc định → context KHÔNG BAO GIỜ phục hồi, người chơi thấy màn đen vĩnh viễn.
@@ -135,39 +205,56 @@ const inPlayArea = (x, z) => x * x + z * z <= (PLAY_RADIUS - 2) * (PLAY_RADIUS -
 let _qPinned = false;   // __hp.pinQuality(): khoá autoQuality cho QA (xem __hp bên dưới)
 // Service Worker (cache GLB): ĐĂNG KÝ NGAY. Bản cũ gắn listener 'load' SAU khi dựng thế giới — lúc đó 'load' đã
 // bắn từ lâu nên SW KHÔNG BAO GIỜ được đăng ký (kiểm toán 2026-10-04 mục 39).
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const regSW = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (document.readyState === 'complete') regSW(); else window.addEventListener('load', regSW, { once: true });
 }
 // UI màn chờ gắn TRƯỚC khi dựng (trước: chỉ gắn sau 17-35 s → nút ngôn ngữ/chất lượng chết, không có tiến trình).
 initInput();
 ui.initUI();
-setLang('vi');
+const gameHUD = initGameHUD({isModalOpen:ui.isAnyModalOpen,readTalent:()=>net?.online?net.talents?.state():null,readWallet:()=>net?.online?net.economy?.():null});
+const appearance = initAppearance({ ui, releaseKeys });
+setLang(document.documentElement.dataset.brandLang === 'en' ? 'en' : 'vi');
 initMinigame(audio);
 quests.bindQuestUI(ui, audio);
 const _hadProgress = quests.loadProgress();
+// Begin the selected Meshy body (and any saved N2 wardrobe template) while the
+// title screen is still covering the scene.  makeN1Player shares this parsed
+// template cache, so entering the city does not reveal a procedural body first.
+let _preloadWardrobe = null;
+try {
+  const saved = JSON.parse(localStorage.getItem('hp3d.rp') || 'null');
+  _preloadWardrobe = outfitById(Number(saved?.outfit))?.n2 || null;
+} catch (e) { }
+const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costume: _preloadWardrobe }).catch((error) => {
+  console.warn('[n1] preload failed; actor will use the session fallback', error);
+  return false;
+});
 // ============ Multiplayer GĐ1 (MP-2 C1) ============
 // CHỈ nạp js/net/* khi có cấu hình máy chủ (?server=… — được nhớ — hoặc DEFAULT_SERVER của js/net/config.js). Không cấu
 // hình → không import, không socket, KHÔNG có request mạng mới nào (MP2 SPEC §1.3). Mọi lời gọi `net.*` không ném lỗi.
 // NET_DEFAULT_ON PHẢI = (DEFAULT_SERVER trong js/net/config.js khác rỗng) — tools/qa/mp2_c1_unit.mjs báo đỏ khi lệch.
 const NET_DEFAULT_ON = false;
 let net = null;
+let trafficClockMs = Date.now();
+setTrafficClock(() => trafficClockMs);
 {
-  let want = NET_DEFAULT_ON;
-  try { want = want || new URLSearchParams(location.search).has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
+  let want = NET_DEFAULT_ON && !PUBLIC_SOLO_SITE;
+  if (!PUBLIC_SOLO_SITE) try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }
   if (want) {
     try {
       const [{ resolveServer }, { createNet }] = await Promise.all([import('./net/config.js'), import('./net/net.js')]);
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio() });
+          audioGesture: () => audio.initAudio(), quest3: true });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
 }
 // Đợt 1 (D1-2/§2.9): móc sớm lúc màn tiêu đề (trước khi dựng thế giới). ctxEarly = { ui, net, input, isTouch };
 // js/dot1.js bọc try/catch RIÊNG từng module nên lỗi một module không chặn module khác, không làm hỏng game.
+installDemoDiagnostics(body => net?.demo?.('errors','POST',body));
 initDot1Early({ ui, net, input, isTouch: () => input.isTouch });
 // Đợt 2 (D2-2/§2.11): khung client — phần solo (tĩnh) + phần online (dot2.js import động khi net khác null).
 initDot2Early({ ui, net, input, isTouch: () => input.isTouch });
@@ -177,7 +264,9 @@ if (net && net.social && typeof net.social.on === 'function') {
     if (c && typeof c === 'object') gamehooks.emit('channel', { id: c.id, open: c.open, reason: c.reason });
   });
 }
-{ // Nút chọn chất lượng + tên GPU trên màn chờ (kiểm toán 2026-09-05: người chơi phải THẤY mình đang ở tier nào).
+{ // D7b: raw renderer details live under Settings > Diagnostics.
+  const settings = document.getElementById('settingsDialog');
+  if (settings) ui.registerModal({ isOpen: () => settings.open, close: () => settings.close(), blocking: true });
   const gpuEl = document.getElementById('gpuName');
   if (gpuEl) gpuEl.textContent = `${GPU_NAME || 'GPU ?'} · ${['tier 0', 'LITE', 'iGPU', 'FULL'][TIER]}`;
   // WebGL chạy bằng CPU (SwiftShader/Basic Render…): người chơi thấy NGAY lý do giật + cách bật tăng tốc phần cứng.
@@ -208,6 +297,7 @@ if (net && net.social && typeof net.social.on === 'function') {
   });
 }
 const boot = createBoot();
+
 boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext tạo trong CỬ CHỈ bấm (kể cả bấm sớm)
 // Nhường 1 nhịp cho worker tải GLB khởi động TRƯỚC buildWorld: worker chỉ chạy khi luồng chính tạm nhả — không
 // chờ thì mọi fetch chỉ bắt đầu SAU khi dựng xong thế giới (đo 2026-09-05). Rồi vẽ màn chờ 1 khung trước khối
@@ -224,16 +314,45 @@ const _preFreeze = new Set(scene.children);
 await boot.step('freeze');
 const _lateRoots = scene.children.filter((o) => !_preFreeze.has(o));
 for (const o of _lateRoots) scene.remove(o);
-world.freezeStatic(renderer.shadowMap.enabled);
+// Keep caster/receiver flags through a saved shadows=false boot, so the menu can restore shadows in this session.
+world.freezeStatic(!WEAK_GPU);
+const d13 = installSpatialCells(scene, TIER);
+const d13Occlusion = installOcclusionProbe(scene, renderer, groundHeightNoDeck);
 for (const o of _lateRoots) scene.add(o);
 _preFreeze.clear();
+// Fetch/decode while actors, quest content and the selected player are loading.
+// Start after freeze so late horizon meshes never inherit static-world flags.
+const horizonCity = createHorizonCity(scene, world);
+void horizonCity.start();
 await boot.step('actors');
 const dayNight = createDayNight(scene, world);   // bóng: cỡ map/hộp theo TIER ở device.js GFX (TIER 2 = 1024 / ±70 m)
+window.hp3dTheme?.setGameClock(dayNight.hours, TIER);
+window.addEventListener('hp-time-mode-change', e => dayNight.setMode(e.detail));
 const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
 // ngoài PLAY_RADIUS — trước đây làm nhiệm vụ "Nhà thám hiểm" không bao giờ hoàn thành).
 const signs = buildLandmarkSigns(scene, world).filter((s) => inPlayArea(s.lm.x, s.lm.z));
-const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS);
+// The adapter is still idle on the title screen; online mode is selected later.
+// Production jobs need their content before world NPCs are built.
+const QUEST3_ON = !!net || (qaAllowed() && params.get('quest3') === '1');
+// Public solo and online share the production crowd; QA may disable it.
+const NPC4_ON = params.get('npc4') !== '0';
+
+let quest3Content = null;
+try {
+  const names = ['tutorial', 'npcs', 'main'];
+  const entries = await Promise.all(names.map(async name => {
+    const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error('quest_content_unavailable');
+    return [name, await response.json()];
+  }));
+  quest3Content = Object.fromEntries(entries);
+} catch (_) { /* Quest content failure must never prevent free play. */ }
+const publicQuestSpots = Object.fromEntries(signs.map(s => [s.lm.id, { x: s.lm.x, z: s.lm.z }]));
+const questEntries = quest3Content ? questNpcEntries(quest3Content.npcs.npcs, publicQuestSpots, dayNight.hours) : [];
+const npcQuestPoints = questNpcPublicPoints(quest3Content?.npcs.npcs, publicQuestSpots);
+for (const entry of questEntries) Object.assign(entry, npcQuestPoints[entry.id]);
+const { npcs, update: updateNPCs, pushOut: pushOutNPCs } = buildNPCs(scene, world, PLAY_RADIUS, questEntries);
 // Va chạm chung cho người & xe: collider thế giới + NPC (collider NPC trước đây push vào world.colliders SAU khi
 // chỉ mục lưới đã dựng → không bao giờ có hiệu lực, npcs.js:99 cũ).
 let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi tạo giao thông)
@@ -246,26 +365,47 @@ const resolveAll = (p, r = 0.45) => {
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
 let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe máy (xe mọc trên mặt cầu người đang đứng, không dưới gầm)
-const { vehicles, update: updateVehicle, spawn: spawnVehicle } = createVehicles(
+addRideSpawns(world);
+const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmeticVehicle, remove: removeVehicle } = createVehicles(
   // W3-F: xe đang lái theo mặt cầu nâng (tham chiếu = cao độ xe); xe đỗ/không lái ở mặt đất (gọi ngay lúc tạo → _vehRefY)
   scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
-const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp });
+const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
+setNpcTalkContext(() => {
+  const active = quest3UI?.phoneSnapshot?.().progress?.find(p => p.status === 'active');
+  return { weather:weather.current, newPlayer:!_hadProgress, riding:!!pState.mounted,
+    quest:active?.questId ?? active?.id ?? (quests.quests.flowers > 0 && quests.quests.flowers < quests.quests.FLOWER_GOAL ? 'flowers'
+      : quests.discoveredCount() > 0 && !quests.quests.allDone ? 'explore' : undefined) };
+});
+let npc4 = null;
+if (NPC4_ON) {
+  try { npc4 = await createNpc4({ scene, world, footprints: fp, points: publicQuestSpots, named: npcs, tier: TIER, radius: PLAY_RADIUS,
+    greet: line => ui.toast(line, 2300), onEnabled: value => { traffic.setWalkCap(value ? npc4.walkerReserve : undefined); traffic.setRiderSkin(value); } }); }
+  catch (error) { console.warn('[npc4] legacy crowd restored after startup failure', error); }
+}
+void npc4?.prefetchWarmup();
+const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4?.walkerReserve, riderSkin: !!npc4 });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
-initMinimap();
+initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
+  yaw: pState.mounted ? pState.mounted.heading : pState.yaw,
+  speed: pState.mounted ? Math.abs(pState.mounted.vel || 0) : 0,
+  type: pState.mounted?.type || null, passenger: !!pState.ride }), social: () => net?.social?.http });
 
 // (gán castShadow/_noCast đã chuyển vào world.freezeStatic — PHẢI chạy TRƯỚC merge-pass,
 //  vì merge nuốt tên roads_*/sidewalk_* vào mesh gộp mrg*)
 
 // ============ Người chơi ============
-const player = makeHumanoid({ hat: 'cap' });
+const player = makeN1Player({ hat: 'cap', gender: appearance.gender });
+async function waitForPlayerMeshy(maxMs = 8000) {
+  await waitForN1(player, maxMs);
+}
 // KHÔNG frustum-cull nhân vật: chi tiết tay/chân xoay theo animation làm bounding sphere
 // lệch → bị cull nhầm khi camera bám sát lúc lái xe ("người lúc hiện lúc không")
 player.group.traverse((o) => { o.frustumCulled = false; });
 scene.add(player.group);
-const SPAWN = { x: EXTRAS.square[0] - 5, z: EXTRAS.square[1] + 23 }; // mép quảng trường Nhà hát lớn
+const SPAWN = { x: 15, z: 80 }; // mép quảng trường Nhà hát lớn
 const pState = {
   pos: new THREE.Vector3(SPAWN.x, groundHeight(SPAWN.x, SPAWN.z), SPAWN.z),
   yaw: Math.PI, // nhìn về Nhà hát lớn (hướng bắc)
@@ -273,10 +413,18 @@ const pState = {
   onGround: true,
   mounted: null,
   sit: false,   // D1-2/§2.9: tư thế ngồi do provider pose() đặt (ghế đá…) — net.js gửi MODE.SIT khi true
+  gender: appearance.gender,
+  phoneOpen: false,
 };
+appearance.bind({ player, pState, getNet: () => net });
 _vehRefY = () => (_vehRefOverride ?? (pState.mounted ? pState.mounted.pos.y : 2));
 player.group.position.copy(pState.pos);
-if (renderer.shadowMap.enabled) {
+function syncPlayerFeet() {
+  if (pState.mounted || (_poseActive && _poseOwnY)) return;
+  player.group.position.y = pState.pos.y + footSurfaceY(pState.pos.x, pState.pos.z, pState.pos.y)
+    - surfaceY(pState.pos.x, pState.pos.z, pState.pos.y);
+}
+if (!WEAK_GPU) {
   player.group.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; } });
 }
 // ============ Bóng nhân vật ============
@@ -303,6 +451,7 @@ function updatePlayerShadow(dt) {
   _shStill = sp > 0.6 ? 0 : _shStill + dt;
   const real = renderer.shadowMap.enabled && dayNight.sun.castShadow;
   const cast = real && _shStill > 0.35;
+  player.setN1Shadow(cast);
   if (cast !== _shCast) { _shCast = cast; for (const m of _pCasters) m.castShadow = cast; }
   const v = pState.mounted;
   if (_shVeh && _shVeh !== v) { vehCast(_shVeh, true); _shVeh = null; }   // xuống xe → xe đứng yên lại đổ bóng thật
@@ -319,7 +468,7 @@ function updatePlayerShadow(dt) {
 // cao → rút ngắn ngay (không trễ, không lọt vào trong nhà), nhả ra từ từ khi thoáng. Chỉ áp ở tầm chơi (≤ 40 m) —
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
 const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true };
-const CAM_MIN = 3, CAM_MAX = 36;
+const CAM_MIN = 3, CAM_MAX = 640;
 const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
 const _pinchDist = () => { const [a, b] = [..._ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -338,15 +487,15 @@ window.addEventListener('pointermove', (e) => {
     _pinch0 = d;
     return;
   }
-  cam.yaw -= dx * 0.0052;
-  cam.pitch = Math.min(1.25, Math.max(-0.15, cam.pitch + dy * 0.004));
+  cam.yaw -= dx * 0.0052 * (cam.sensitivity || 1);
+  cam.pitch = Math.min(1.25, Math.max(-0.15, cam.pitch + dy * 0.004 * (cam.sensitivity || 1) * (cam.invert ? -1 : 1)));
   cam.lastDrag = performance.now();
 });
 const _ptrUp = (e) => { _ptrs.delete(e.pointerId); if (_ptrs.size < 2) _pinch0 = 0; };
 window.addEventListener('pointerup', _ptrUp);
 window.addEventListener('pointercancel', _ptrUp);
 canvas.addEventListener('wheel', (e) => {
-  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012));
+  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
 }, { passive: true });
 
 // vector tạm dùng lại mỗi khung hình (tránh cấp phát → GC giật)
@@ -437,14 +586,15 @@ function updatePlayerOnFoot(dt, time) {
   if (consumeJump() && pState.onGround) { pState.vy = JUMP; pState.onGround = false; }
   pState.vy -= GRAV * dt;
   let y = pState.pos.y + pState.vy * dt;
-  if (y <= gy) { y = gy; pState.vy = 0; pState.onGround = true; }
+  if (y <= gy) { if (!pState.onGround) audio.event('player.land', pState.pos); y = gy; pState.vy = 0; pState.onGround = true; }
   pState.pos.y = y;
 
   player.group.position.copy(pState.pos);
   player.group.rotation.y = pState.yaw;
   player.group.rotation.x = 0;
   player.group.rotation.z = 0;
-  player.animate(dt, mag * (input.run ? 1 : 0.6), time, speed);
+  const movedSpeed = dt > 0 ? Math.hypot(pState.pos.x - x0, pState.pos.z - z0) / dt : 0;
+  player.animate(dt, mag * (input.run ? 1 : 0.6), time, movedSpeed);
 }
 
 // ============ Lên / xuống phương tiện ============
@@ -454,7 +604,7 @@ function updatePlayerOnFoot(dt, time) {
 function spotY(x, z, ref) { return surfaceY(x, z, ref); }
 function sameLevel(x, z, ref) { const h = spotY(x, z, ref); return h > 0.32 && Math.abs(h - ref) <= 1.2; }
 function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
-  if (!sameLevel(x, z, ref) || !inPlayArea(x, z)) return false;
+  if (!sameLevel(x, z, ref) || !(inPlayArea(x, z) || (cityx && cityxInBounds(x,z)))) return false;
   if (fp && fp.blocked(x, z)) return false;
   if (world.isFree && !world.isFree(x, z, r)) return false;   // WP2: va chạm đa giác fabric (nếu có)
   const p = { x, z, y: spotY(x, z, ref) };
@@ -464,6 +614,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 function mount(v) {
   pState.mounted = v;
   v.mounted = true;
+  player.ride?.(v.type === 'motorbike' || v.type === 'bike', { type: v.type === 'bike' ? 'bike' : 'scooter' });
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
   consumeJump();
@@ -490,6 +641,7 @@ function* spotsAround(x, z, h, rings, angles, maxR) {
   }
 }
 function dismount() {
+  audio.event('vehicle.dismount:stop', pState.pos);
   const v = pState.mounted;
   // 1) 2 bên hông trước (như người thật bước xuống), rồi sau/trước 1,3 → 2,6 m; 2) xoắn ốc tới 8 m (thuyền 3,2 m) —
   // chỗ trống thật (freeSpot) và đường tới đó không xuyên tường; 3) luật cũ dot3: chỉ cần trên cạn + trong vùng chơi;
@@ -503,7 +655,7 @@ function dismount() {
   }
   if (!spot) {
     for (const [nx, nz] of spotsAround(v.pos.x, v.pos.z, v.heading, [1.3, 1.9, 2.6], SIDE, maxR)) {
-      if (sameLevel(nx, nz, ref) && inPlayArea(nx, nz)) { spot = [nx, nz]; break; }
+      if (sameLevel(nx, nz, ref) && (inPlayArea(nx, nz) || (cityx && cityxInBounds(nx,nz)))) { spot = [nx, nz]; break; }
     }
   }
   if (!spot && v.land && spotY(v.pos.x, v.pos.z, ref) > 0.32) spot = [v.pos.x, v.pos.z];
@@ -514,6 +666,7 @@ function dismount() {
   const [nx, nz] = spot;
   pState.mounted = null;
   v.mounted = false;
+  player.ride?.(false);
   v.vel = 0;
   pState.pos.set(nx, spotY(nx, nz, ref), nz);
   pState.vy = 0;
@@ -532,6 +685,7 @@ function forceDismount() {
   v.mounted = false; v.vel = 0;
   pState.mounted = null;
   pState.sit = false;
+  player.ride?.(false);
   player.sit(false);
   if (net) net.onDismount(v);
   // D1-2/§2.9. `typeof` vì tests/net/mounted_rejoin_spawn + takeover_rejoin_snap CẮT NGUYÊN VĂN hàm này khỏi
@@ -553,11 +707,11 @@ function placePlayer(x, z, yaw) {
 
 // ============ Nút "Gọi xe máy" ============
 let personalMoto = null;
-function callMoto() {
-  if (pState.mounted) { dismount(); return; }   // đang cưỡi → bấm lần nữa để xuống
+function callMoto(fromPhone=false) {
+  if (pState.mounted) { if(!fromPhone){dismount();return {ok:false,reason:'Đã xuống xe.'};} return {ok:false,reason:'Bạn đang ở trên xe. Xuống xe trước khi gọi xe mới.'}; }
   if (spotY(pState.pos.x, pState.pos.z, pState.pos.y) < 0.35) {   // đang trên nước/thuyền (mặt cầu nâng = trên cạn)
     ui.toast(tx({ vi: '🏍️ Cần đứng trên bờ mới gọi được xe máy!', en: '🏍️ Stand on land to call a motorbike!' }));
-    return;
+    return {ok:false,reason:'Cần đứng trên bờ mới gọi được xe máy.'};
   }
   // đặt xe ngay trước mặt (rồi hai bên, sau lưng, rồi xoắn ốc tới 6 m) ở chỗ trống — không cắm xe vào tường/cột/nhà.
   // Không còn chỗ nào trống → KHÔNG gọi xe (trước: xe mọc ngay chỗ người đứng, kẹt trong collider = soft-lock).
@@ -569,7 +723,7 @@ function callMoto() {
   if (!spot && freeSpot(px, pz, 0.8, pState.pos.y)) spot = [px, pz];   // chỗ đứng đủ rộng cho xe → xe hiện ngay dưới chân
   if (!spot) {
     ui.toast(tx({ vi: '🏍️ Chỗ này chật quá — ra chỗ thoáng hơn rồi gọi xe nhé!', en: '🏍️ No room for a motorbike here — step into the open and call again!' }));
-    return;
+    return {ok:false,reason:'Chỗ này chật quá. Ra chỗ thoáng hơn rồi gọi xe.'};
   }
   const [bx, bz] = spot;
   if (!personalMoto) {
@@ -583,20 +737,34 @@ function callMoto() {
     personalMoto.mesh.rotation.set(0, pState.yaw, 0);
   }
   if (personalMoto) {
-    mount(personalMoto);
-    ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    if (fromPhone || !input.isTouch) {
+      mount(personalMoto);
+      ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    } else ui.toast(tx({vi:'Xe đã tới. Chạm Lên xe để đi.',en:'Your vehicle is here. Tap Mount to ride.'}));
+    return {ok:true};
   }
+  return {ok:false,reason:'Không tạo được xe máy ở vị trí này.'};
 }
 document.getElementById('btnMoto').addEventListener('click', (e) => { e.currentTarget.blur(); callMoto(); });
 
 function updateMounted(dt, time) {
   const v = pState.mounted;
   player.sit(true);   // áp lại MỖI khung: mọi animate() lỡ chạy trước đó không làm "đứng trên yên" nữa
-  if (consumeJump() && v.land) audio.sfx('horn');   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
+  if (consumeJump() && v.land) {
+    audio.sfx('horn');
+    const near = npcs.find(n => Math.hypot(n.data.x-pState.pos.x,n.data.z-pState.pos.z) < 14);
+    if (near) audio.say({ideaId:'traffic_horn',role:near.data.voiceRole}, {x:near.data.x,z:near.data.z}, near.data.id, 1);
+  }   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
   updateVehicle(v, dt, input.forward, input.right, time);
   // xe cũng bị giữ trong vùng chơi (trước: chỉ kẹp pState.pos SAU khi xe đã chạy ra ngoài → xe đi tiếp, người trôi theo)
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
-  _seat.set(0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);
+  _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);
+  // XE V2: xe đạp — đạp chân theo giò đạp (đùi/cẳng hai bên lệch nửa vòng)
+  if (v.crank) {
+    const a = v.crankA || 0;
+    player.legL.rotation.x = -1.05 + 0.42 * Math.sin(a); player.legR.rotation.x = -1.05 - 0.42 * Math.sin(a);
+    if (player.shinL) { player.shinL.rotation.x = 1.15 + 0.4 * Math.cos(a); player.shinR.rotation.x = 1.15 - 0.4 * Math.cos(a); }
+  }
   pState.pos.copy(v.pos).add(_seat);
   // D1-2/§2.9: D1-22 đã cộng `heave` vào v.pos.y → người và xe cùng nhún; KHÔNG cộng heave riêng vào mesh.
   pState.pos.y -= 0.86;   // hạ nhân vật xuống: HÔNG ngồi trên yên (gốc nhân vật ở CHÂN, hip ~0.9 local)
@@ -611,23 +779,32 @@ function updateMounted(dt, time) {
   // thành "nằm bẹp ra đất cạnh xe" (user báo). Người thật chỉ ngả theo xe một phần.
   player.group.rotation.x = Math.max(-0.3, Math.min(0.3, v.pitch ?? 0));
   player.group.rotation.z = Math.max(-0.62, Math.min(0.62, v.lean ?? 0));   // trước kẹp 0,45 → lệch khỏi xe ~10° khi xe nghiêng 0,62
+  // Rotate around the seat, rather than the avatar's ground origin.
+  _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyQuaternion(v.mesh.quaternion).add(v.pos);
+  player.group.position.copy(_seat);
+  player.group.position.sub(_seat.set(0, .86, 0).applyQuaternion(player.group.quaternion));
+  pState.pos.copy(player.group.position);
+  if (v.type === 'motorbike' || v.type === 'bike') player.ride?.(true, {
+    type: v.type === 'bike' ? 'bike' : 'scooter', steer: v.steerAngle || 0, crank: v.crankA, stopped: Math.abs(v.vel) < .12 });
 }
 
 // ============ Tư thế do module Đợt 1 đặt (D1-2/§2.9) ============
 // Provider (D1-21 ghế đá…) trả { x, z, yaw, sit } — khác null thì main BỎ cập nhật đi bộ, đặt nhân vật đúng chỗ,
 // player.sit(sit) và pState.sit = sit (net.js gửi MODE.SIT). Trả null lại → đi bộ như cũ. `y` là tuỳ chọn
 // (không có → mặt đất dưới chân, giữ tầng cầu nâng đang đứng).
-let _poseActive = false;
+let _poseActive = false, _poseOwnY = false;
 function applyPose(p) {
+  _poseOwnY = Number.isFinite(p.y);
   const y = Number.isFinite(p.y) ? p.y : surfaceY(p.x, p.z, pState.pos.y);
   pState.pos.set(p.x, y, p.z);
   pState.vy = 0;
   pState.onGround = true;
   if (Number.isFinite(p.yaw)) { pState.yaw = p.yaw; player.group.rotation.y = p.yaw; }
-  player.group.rotation.x = 0;
-  player.group.rotation.z = 0;
+  player.group.rotation.x = p.pitch || 0;
+  player.group.rotation.z = p.lean || 0;
   player.group.position.copy(pState.pos);
   player.sit(!!p.sit);
+  player.ride?.(!!p.riding, { passenger: true });
   pState.sit = !!p.sit;
   _poseActive = true;
 }
@@ -636,6 +813,7 @@ function clearPose() {
   _poseActive = false;
   pState.sit = false;
   player.sit(false);
+  player.ride?.(false);
 }
 
 // ============ Tương tác ============
@@ -645,6 +823,7 @@ function nearestInteraction() {
     best = { kind: 'dismount', label: `<b>E</b> — ${t('dismount')} ${t('v' + cap(pState.mounted.type))}` };
   } else {
     for (const n of npcs) {
+      if (!n.rig.group.visible || n.data.active === false) continue;
       const d = Math.hypot(pState.pos.x - n.data.x, pState.pos.z - n.data.z);
       if (d < 4 && (!best || d < best.d)) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
     }
@@ -654,7 +833,7 @@ function nearestInteraction() {
     }
     for (const v of vehicles) {
       const d = Math.hypot(pState.pos.x - v.pos.x, pState.pos.z - v.pos.z);
-      if (d < 5 && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
+      if (d < (input.isTouch ? 12 : 5) && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
     }
   }
   // D1-2/§2.9: gộp mục từ provider Đợt 1 (ghế đá, …). d nhỏ nhất thắng; HOÀ thì mục sẵn có của main thắng
@@ -668,11 +847,23 @@ function nearestInteraction() {
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-function handleInteract() {
+// Separate touch slot: a closer NPC keeps the hero while this selects the nearest
+// actual vehicle. Desktop continues using nearestInteraction's original priority.
+function touchVehicleAction() {
+  if (pState.mounted) return {kind:'dismount'};
+  let best = null, distance = 12;
+  for (const v of vehicles) {
+    const d = Math.hypot(pState.pos.x-v.pos.x,pState.pos.z-v.pos.z);
+    if (d < distance) { distance = d; best = v; }
+  }
+  return best ? {kind:'mount',v:best} : null;
+}
+function handleInteract(vehicleOnly = false) {
+  if (gameCtx.interior?.active || gameCtx.home?.active) return;
   if (isMinigameOpen()) return;
   if (ui.isDialogueOpen()) { ui.advanceDialogue(); return; }
   if (ui.isInfoOpen() || ui.isHelpOpen()) { ui.closeTopModal(); return; }   // E cũng đóng bảng Hướng dẫn
-  const act = nearestInteraction();
+  const act = vehicleOnly && input.isTouch ? touchVehicleAction() : nearestInteraction();
   if (!act) return;
   // D1-2/§2.9: mục đến từ provider Đợt 1 thì chạy run(ctx); lỗi của nó không làm hỏng vòng lặp chính.
   if (typeof act.run === 'function') {
@@ -681,8 +872,10 @@ function handleInteract() {
   }
   if (act.kind === 'dismount') dismount();
   else if (act.kind === 'mount') mount(act.v);
-  else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); }
+  else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); gamehooks.emit('questBoard', act.lm); }
   else if (act.kind === 'npc') {
+    try { const key='hp3d.phone.met.v1',seen=JSON.parse(localStorage.getItem(key)||'[]');if(!seen.includes(act.npc.data.id)){seen.push(act.npc.data.id);localStorage.setItem(key,JSON.stringify(seen.slice(-80)));} } catch {}
+    gamehooks.emit('questTalk', act.npc.data);
     ui.startDialogue(act.npc, (npc) => {
       if (npc.data.action === 'minigame' && !quests.quests.food) openMinigame(() => {});
     });
@@ -697,21 +890,81 @@ if (net) net.attach({ scene, world, camera, pState, player, vehicles, dayNight, 
 // ============ Đợt 1: móc trò chơi (D1-2/§2.9) ============
 // MỘT ctx tạo một lần, truyền cho mọi lần gọi. `place` = placePlayer (dịch chuyển người chơi chính thức của main).
 const gameCtx = {
-  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net,
-  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch,
+  scene, camera, renderer, pState, player, vehicles, world, surfaceY, input, ui, net, weather, dayNight, cam, npc4,
+  openFoodMinigame:openMinigame, completeFood:quests.completeFood,
+  dismountNow: () => { if (!dismount()) forceDismount(); },
+  vehicleApi: {
+    cosmetic: cosmeticVehicle, remove: removeVehicle,
+    spawnApproved(type) {
+      const p=pState.pos,r=type==='car'?2:.8;
+      for(const [x,z] of spotsAround(p.x,p.z,pState.yaw,[3.5,2.5],[0,Math.PI/2,-Math.PI/2,Math.PI],7)) {
+        if(!freeSpot(x,z,r,p.y)||!clearPath(p.x,p.z,x,z))continue;
+        _vehRefOverride=p.y;
+        try{return spawnVehicle(type,x,z,pState.yaw);}finally{_vehRefOverride=null;}
+      }
+      ui.toast(tx({vi:'Ra chỗ thoáng trên bờ để lấy xe nhé.',en:'Step onto open land to get your vehicle.'}));
+      return null;
+    },
+  },
+  signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys, story30: true,
+  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true), touchVehicleAction,
 };
+initPhone({ game: gameCtx, keys: releaseKeys });
+initTourCamera({ cine, camera, renderer, scene, tier: TIER, releaseKeys, account: () => net?.hudIdentity().playerId || 'device' });
+installTourStamps(gameCtx);
+installPhoneApps();
+registerWallet(registerPhoneApp);
+registerQuanPhone(registerPhoneApp);
+if (params.get('v2') === '1') import('./v2/registry.js').then(async m => {
+  m.init(gameCtx); gameCtx.v2=m; await installPhoneApps(m); const {ACTION,CAPS}=await import('./shared/protocol.js'); const advertise=()=>m.getV2Enabled()&&net?.social.action(ACTION.CAPS,0,CAPS.SOCIAL1|CAPS.SNAP2|CAPS.CHANNELS|CAPS.RIDE|(QUEST3_ON?CAPS.QUEST3:0)|CAPS.V2); net?.social.on('enabled',advertise); if(net?.social.enabled())advertise();
+}).catch(e => console.warn('[v2] init failed', e));
+registerTalentPhone(registerPhoneApp,{chapterTitles:Object.fromEntries((quest3Content?.main?.quests||[]).filter(q=>/^story\.[1-6]\.3$/.test(q.id)).map(q=>[Number(q.id.split('.')[1]),q.title])),soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:talentBranchDefinitions,roles:TALENT_BRANCHES.map(id=>({id,title:talentRoleTitles[id]}))}});
+registerPhoneApp({id:'groups',title:{vi:'Nhóm chuyến đi',en:'Journey groups'},icon:'group-route',order:9,solo:false,mount(host,ctx){
+  host.replaceChildren();
+  mountGroupView(host,{lang:ctx.lang,solo:ctx.solo,sendIntent:(kind,payload)=>ctx.net?.group?.send?.(kind,payload) ?? Promise.resolve({ok:false,code:'service_unavailable'})});
+}});
+initQuanWorld(gameCtx);
+registerMessages(registerPhoneApp, gameCtx);
+registerClubPhone(registerPhoneApp);
+initLife2(gameCtx);
+initInteriors(gameCtx);
+initHome(gameCtx);
+gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch
 // riêng từng module nên một module lỗi không chặn module khác.
 initDot1(gameCtx);
 initDot2(gameCtx);   // Đợt 2 (D2-2/§2.11): module khung Đợt 2 nhận ctx đầy đủ khi thế giới xong
+if (net?.online) initDemoFeedback(gameCtx);
+else if (net) {
+  // Registration/join completes after the world loads. Keep online feedback available then.
+  const off = gamehooks.on('frame', () => {
+    if (net.online) { off(); initDemoFeedback(gameCtx); }
+  });
+}
+initDevicePhone({ pState, releaseKeys });
+initLife(gameCtx);
+initDiscover(gameCtx);
+initEconomy(gameCtx);
+initClubs(gameCtx);
+// Keep the title screen up until the first actor template (including the saved
+// N2 outfit) has settled.  The rig is hidden while this promise is pending, so
+// a slow/cache-miss start can only show the Meshy actor or its locked fallback.
+await waitForPlayerMeshy();
 gamehooks.emit('worldReady', gameCtx);
+let quest3UI = null;
+let quest3Go;
+const quest3Ready = new Promise(resolve => { quest3Go = resolve; }).then(() => import('./dot3q.js')).then(m => m.init(gameCtx)).then(controller => {
+  quest3UI = controller;
+  gameCtx.questPhoneData = () => controller.phoneSnapshot?.();
+  if (started) controller.start();
+}).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); });
 
 // ============ Vòng lặp chính ============
-const clock = new THREE.Clock();
+const clock = new THREE.Timer(); let clockStarted = false;
 let time = 0, clockUITimer = 0, minimapTimer = 1, interactTimer = 1, shadowTimer = 0;
 // bóng đổ render theo nhịp riêng (xem cuối animate) — tắt autoUpdate mỗi khung
 if (renderer.shadowMap.enabled) renderer.shadowMap.autoUpdate = false;
-let started = false;
+let started = false, starting = false;
 // ============ Đợt 2 (D2-2/§2.11): vị trí cuối của CHÍNH người chơi trên MÁY NÀY ============
 // hp3d.lastPos = {x, z, t}: làm tròn 1 m, CHỈ nằm trong localStorage của máy họ — KHÔNG gửi đi đâu (D2-13 đọc để
 // nạp trước quanh điểm vào). Chỉ ghi SAU khi đã vào thế giới: toạ độ điểm chờ trên màn tiêu đề không bao giờ được ghi.
@@ -729,7 +982,7 @@ function saveLastPos() {
 window.addEventListener('pagehide', saveLastPos);
 // AUTO-QUALITY ĐA-BƯỚC + LIÊN TỤC (sửa 2026-09-05 theo kiểm toán):
 //  - đo bằng ĐỒNG HỒ THẬT (giờ-game bị kẹp dt 0.05 → khung 300 ms từng chỉ đếm là 50 ms, fps ảo cao);
-//  - ngưỡng so với NHỊP ĐẠT ĐƯỢC (REFRESH_HZ / FRAME_DIV) thay vì 24/50 cố định — dưới trần 30 fps
+//  - ngưỡng so với NHỊP GIỚI HẠN thay vì 24/50 cố định — dưới trần 30 fps
 //    của điện thoại, ngưỡng "≥50 mới nâng" khiến việc nâng độ phân giải KHÔNG BAO GIỜ xảy ra;
 //  - bước hạ 1 KHÔNG được TĂNG pixelRatio (bug cũ: máy LITE đang 1.0 bị "hạ" lên 1.2 = +44% pixel);
 //  - bỏ qua cửa sổ đo khi còn đang tải/hiện model (khựng streaming từng làm máy mạnh bị hạ cấp oan).
@@ -743,11 +996,12 @@ let REFRESH_HZ = 60;
     if (last) minGap = Math.min(minGap, ts - last);
     last = ts;
     if (++n < 90) requestAnimationFrame(probe);
-    else REFRESH_HZ = minGap < 7.5 ? 144 : minGap < 9.5 ? 120 : minGap < 12 ? 90 : 60;
+    else { REFRESH_HZ = minGap < 7.5 ? 144 : minGap < 9.5 ? 120 : minGap < 12 ? 90 : 60; updateFrameCap(); }
   };
   requestAnimationFrame(probe);
 }
 function setPR(v) {
+  if (_gfx.core) return _gfx.resize();
   renderer.setPixelRatio(v);
   if (composer) { composer.setPixelRatio(v); resizePost(); }
 }
@@ -756,7 +1010,7 @@ function setPR(v) {
 let _shadowSlow = 1;
 // QA tất định: trình duyệt tự động hoá (navigator.webdriver — playwright/puppeteer) hoặc ?aq=0 → KHÔNG hạ cấp giữa chừng
 // (máy chạy nhiều agent song song làm fps dao động → AO/bloom/bóng bị tắt ngẫu nhiên giữa các ảnh so sánh).
-const AQ_OFF = navigator.webdriver === true || new URLSearchParams(location.search).get('aq') === '0';
+const AQ_OFF = navigator.webdriver === true || params.get('aq') === '0';
 function autoQuality() {
   if (AQ_OFF) return;
   const now = performance.now();
@@ -768,7 +1022,7 @@ function autoQuality() {
   const fps = _fpsN * 1000 / (now - _fpsT0);
   _fpsT0 = now; _fpsN = 0; _qChecks++;
   // Mục tiêu TUYỆT ĐỐI tối đa 60 fps: màn 120/144 Hz từng bị coi là "chậm" ở 80 fps rồi hạ cấp oan (§3 #39).
-  const target = Math.min(60, REFRESH_HZ / FRAME_DIV);
+  const target = Math.min(REFRESH_HZ, FRAME_CAP);
   // MÁY NGHẼN CPU (đo 2026-09-05 trên Radeon 890M: tắt bóng + bloom + hạ PR đều không đổi fps): hạ cấp chỉ
   // mất đẹp mà không mượt hơn → mỗi bước hạ phải CHỨNG MINH tăng ≥20% fps ở cửa sổ 4 s sau (nhiễu fps khi
   // di chuyển ±10%), không thì HOÀN TÁC và khoá không hạ tiếp (trừ khi fps tụt dưới 30% nhịp màn = quá tải thật).
@@ -798,7 +1052,7 @@ function autoQuality() {
       setMap(512); _shadowSlow = 2.5; setPR(1);
       _qPending = { fps, undo: () => { setMap(smWas); _shadowSlow = 1; setPR(prevPR); renderer.shadowMap.needsUpdate = true; } };
     }
-    else enableNearView();                          // NẤC 3: co tầm nhìn (sương gần) + ẩn tile xa (không hoàn tác)
+    else if (GRAPHICS.view === 'auto') enableNearView(); // NẤC 3 chỉ áp dụng khi người chơi để tự động
   } else if (fps >= target * 0.9 && _qStep === 0 && renderer.getPixelRatio() < _DPR) {
     setPR(Math.min(_DPR, renderer.getPixelRatio() + 0.25));   // máy mạnh: nâng từng nấc tới full độ phân giải
   }
@@ -808,15 +1062,19 @@ let _qPending = null, _qLocked = false;
 // NẤC CHẤT LƯỢNG 3 (máy rất yếu): sương mù co về 1300m + ẨN các tile thế giới ngoài 1450m
 // quanh người chơi (tile 450m đã tách sẵn — chỉ bật/tắt visible, không đổi nội dung).
 let _ctxLost = false;
-// GIỚI HẠN NHỊP VẼ — CHỈ ĐIỆN THOẠI (nhiệt/pin): chia tick RAF (mỗi 2 vsync = 30 fps trên 60 Hz), KHÔNG so
-// performance.now() như trước (callback trễ >2 ms là lỡ nhịp → khung 33/50 ms xen kẽ = giật). Laptop/desktop
-// mọi tier KHÔNG giới hạn (kiểm toán 2026-09-05: laptop RTX 4060 từng bị khoá 30 fps chỉ vì màn cảm ứng).
-const FRAME_DIV = (IS_MOBILE && TIER <= 1) ? 2 : 1;
-let _tick = 0;
+// Lịch theo timestamp RAF: trên màn 90/144 Hz, mức 60 fps phải đạt trung bình 60, không bị chia nguyên còn 45/48.
+let FRAME_CAP = 60;
+const _frameState = { lastTs: null, credit: 0 };
+function updateFrameCap() {
+  FRAME_CAP = _gfx.core ? _gfx.frameCap(GRAPHICS, REFRESH_HZ) : GRAPHICS.battery || GRAPHICS.fps === '30' || (GRAPHICS.fps === 'auto' && IS_MOBILE) ? 30 : 60;
+  _frameState.lastTs = null;
+  _frameState.credit = 0;
+}
+updateFrameCap();
 // A11Y: người bật "giảm chuyển động" của hệ điều hành (say chuyển động/tiền đình) → tắt lắc camera,
 // cánh hoa bay chậm lại.
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let _nearTiles = null, _nearCullLast = 0;
+let _nearTiles = null, _nearCullLast = 0, _nearOverview = false;
 let _instScanAt = -9999;
 function enableNearView() {
   dayNight.setNearView(true);                 // sương exp2 dày ×1.6 (1300 m ≈ 91%) — CÙNG kiểu sương, không biên dịch lại
@@ -836,9 +1094,13 @@ function updateNearCull() {
   // nhịp theo ĐỒNG HỒ THẬT (không dùng dt game — dt bị clamp 0.05 nên máy càng yếu giờ-game càng
   // trôi chậm, mà máy yếu chính là nơi cần cull chạy đều)
   const _now = performance.now();
-  if (_now - _nearCullLast < 500) return;
+  const viewCamera = (window.__hp && window.__hp._aerialCam) || camera;
+  const overview = (D13_HORIZON || horizonCity.ready) && (viewCamera.isOrthographicCamera
+    || viewCamera.position.y - groundHeightNoDeck(viewCamera.position.x, viewCamera.position.z) > 80);
+  if (overview === _nearOverview && _now - _nearCullLast < 500) return;
+  _nearOverview = overview;
   _nearCullLast = _now;
-  const px = pState.pos.x, pz = pState.pos.z, R = 1450;
+  const px = pState.pos.x, pz = pState.pos.z, R = overview ? Infinity : 1450;
   for (let i = 0; i < _nearTiles.length; i++) {
     const t3 = _nearTiles[i];
     const d = Math.hypot(t3[1] - px, t3[2] - pz) - (t3[3] || 0);   // khoảng cách tới MÉP ô
@@ -853,6 +1115,11 @@ let _edgeToastAt = -9;
 function clampToPlayArea(pos) {
   const r = Math.hypot(pos.x, pos.z);
   if (r <= PLAY_RADIUS) return false;
+  if (cityx && cityxInBounds(pos.x,pos.z)) return false;
+  if (cityx) {
+    const b=CITYX_BOUNDS,x=Math.max(b.minX+2,Math.min(b.maxX-2,pos.x)),z=Math.max(b.minZ+2,Math.min(b.maxZ-2,pos.z));
+    if(Math.hypot(x-pos.x,z-pos.z)<r-PLAY_RADIUS){pos.x=x;pos.z=z;return true;}
+  }
   const s = PLAY_RADIUS / r;
   pos.x *= s; pos.z *= s;
   if (time - _edgeToastAt > 5) {
@@ -871,20 +1138,52 @@ if (TIER <= 1) {
   if (TIER === 0 || IS_MOBILE) enableNearView();
   else { camera.far = 2600; camera.updateProjectionMatrix(); }   // sương exp2 chung: 2600 m đã 99%
 }
+function applyGraphicsSettings() {
+  renderer.shadowMap.enabled = !WEAK_GPU && GRAPHICS.shadows;
+  const wantNear = GRAPHICS.view === 'near' || (GRAPHICS.view === 'auto' && (GRAPHICS.battery || (TIER <= 1 && (TIER === 0 || IS_MOBILE))));
+  if (wantNear) enableNearView();
+  else {
+    dayNight.setNearView(false);
+    camera.far = GRAPHICS.view === 'far' ? 6000 : GRAPHICS.view === 'auto' && TIER <= 1 ? 2600 : 3200;
+    camera.updateProjectionMatrix();
+    if (_nearTiles) { for (const tile of _nearTiles) tile[0].visible = true; _nearTiles = null; }
+  }
+  traffic.setWalkDensity?.(GRAPHICS.npc === 'low' ? 0.5 : GRAPHICS.npc === 'high' ? 1.5 : 1);
+  weather.setVisualEffects?.(GRAPHICS.weather && !GRAPHICS.battery);
+  updateFrameCap();
+}
+applyGraphicsSettings();
+window.addEventListener('hp-graphics-change', (event) => { Object.assign(GRAPHICS, event.detail); applyGraphicsSettings(); });
 
-function animate() {
+function animate(ts) {
   requestAnimationFrame(animate);
   if (_ctxLost) return;                       // GPU đang mất ngữ cảnh: vẽ lúc này chỉ gây lỗi tràn console
-  if (FRAME_DIV > 1 && (++_tick % FRAME_DIV)) return;   // điện thoại: đúng mỗi vsync thứ 2, không lỡ nhịp
+  if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
+  _gfx.frameBegin(ts);
+  gfxPerfFrameBegin(ts);
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
-  const dt = Math.min(clock.getDelta(), 0.05);
-  time += dt;
+  if (!clockStarted) { clock.reset(); clockStarted = true; }
+  clock.update();
+  const rawDt = Math.min(clock.getDelta(), 0.25);
+  const dt = Math.min(rawDt, 0.05);
+  if (gameCtx.interior?.active || gameCtx.home?.active) {
+    net?.preFrame(dt);
+    net?.frame(dt, camera.position);
+    cityx?.hideLabel?.();
+    audio.updateAudio(dt, { position:pState.pos });
+    if (consumeEscape()) gameCtx.interior?.active ? gameCtx.interior.leave() : gameCtx.home.leave();
+    gameCtx.interior?.active ? gameCtx.interior.render(renderer) : gameCtx.home.render(renderer);
+    return;
+  }
+  trafficClockMs = net?.weatherClock?.()?.now ?? Date.now();
+  if (!perfStatic) time += dt;
 
   if (started) {
-    const modal = ui.isAnyModalOpen();
+    const modal = ui.isAnyModalOpen() || !!gameCtx.photoMode;
 
     if (consumeEscape()) { if (!ui.closeTopModal() && cine.active) cine.stop(); }   // Esc: đóng bảng trên cùng
-    if (consumeInteract() && !cine.active) handleInteract();   // free-cam đạo diễn dùng E để bay lên — không tương tác
+    const interact = consumeInteract(true);
+    if (interact && !cine.active && !gameCtx.photoMode) handleInteract(interact === 'vehicle');   // free-cam đạo diễn dùng E để bay lên — không tương tác
     if (modal || cine.active) consumeJump();   // Space bấm lúc mở bảng/đạo diễn không được "để dành" thành cú nhảy
 
     if (cine.active) {
@@ -896,7 +1195,10 @@ function animate() {
         applyPose(pv);
       } else {
         clearPose();
-        if (!modal) {
+        // Scripted ride keeps the validated pickup stationary. Hidden traffic still
+        // has colliders; running on-foot physics here would push the hidden player
+        // outside the server's protected heartbeat radius and stale the receipt.
+        if (!modal && !gameCtx.tutorialRide) {
           if (pState.mounted) updateMounted(dt, time);
           else updatePlayerOnFoot(dt, time);
         } else if (!pState.mounted) {
@@ -909,6 +1211,9 @@ function animate() {
       net.preFrame(dt);
       if (!pState.mounted) player.group.position.copy(pState.pos);
     }
+    syncPlayerFeet();
+    player.setPhone(!!pState.phoneOpen);
+    player.tickN1(dt);
     updatePlayerShadow(dt);
 
     if (!modal && !cine.active) {
@@ -920,7 +1225,8 @@ function animate() {
         gamehooks.emit('prompt', act);   // D1-2/§2.9: nút ngữ cảnh cảm ứng (D1-14) đổi nhãn theo mục này
         // Mục của provider phải có label; thiếu (provider lỗi) thì hiện chuỗi rỗng — không làm hỏng khung hình.
         const label = act && typeof act.label === 'string' ? act.label : '';
-        ui.setPrompt(act ? (input.isTouch ? label.replace('<b>E</b>', '✦') : label) : null);
+        const showPrompt=act&&(act.kind!=='dismount'||Math.abs(pState.mounted?.vel||0)*3.6<3);
+        ui.setPrompt(showPrompt ? (input.isTouch ? label.replace('<b>E</b>', '✦') : label) : null);
       }
     } else {
       gamehooks.emit('prompt', null);   // D1-2/§2.9: không có mục nào (bảng mở / đạo diễn)
@@ -944,18 +1250,41 @@ function animate() {
       }
     }
 
-    updateNPCs(dt, time, pState.pos);
-    for (const fn of world.updaters) fn(dt, time);
+    const sceneDt = perfStatic ? 0 : dt;
+    updateNPCs(sceneDt, time, pState.pos, dayNight.hours, !npc4?.isEnabled());
+    if (npc4?.isEnabled()) {
+      try { npc4.update(sceneDt, time, pState.pos, dayNight.hours, camera, ui.isDialogueOpen()); }
+      catch (error) { console.warn('[npc4] visual update failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
+    }
+    for (const fn of world.updaters) fn(sceneDt, time);
     for (const v of vehicles) {
-      if (!v.mounted && !v.land) updateVehicle(v, dt, 0, 0, time);
+      if (!v.mounted && !v.land) updateVehicle(v, sceneDt, 0, 0, time);
     }
 
-    const tStat = traffic.update(dt, time, pState.pos, camera.position);   // camera: chọn LOD xe gần/xa
+    const trafficView = gameCtx.photoMode?.camera || window.__hp?._aerialCam || camera;
+    if (npc4?.isEnabled()) {
+      try { npc4.prepareRiders(traffic.agents, trafficView); }
+      catch (error) { console.warn('[npc4] rider preparation failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
+    }
+    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt);   // LOD/recovery follow the camera actually rendered.
+    if (npc4?.isEnabled()) {
+      try { npc4.updateTrafficWalkers(traffic.agents, trafficView, sceneDt, time, pState.pos); }
+      catch (error) { console.warn('[npc4] walker rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
+    }
+    if (npc4?.isEnabled()) {
+      try { npc4.updateRiders(traffic.agents, trafficView, sceneDt, pState.pos); }
+      catch (error) { console.warn('[npc4] rider rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
+    }
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
     else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD
-    const sky = dayNight.update(dt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
+    const weatherState = weather.update();
+    weather.visuals(camera);
+    const sky = dayNight.update(sceneDt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
+    _gfx.look(sky, weatherState);
+    world.lechanLighting?.update(sky.night, weatherState?.precipitation || 0);
     traffic.setNight(sky.night);   // đèn xe máy/ô tô tự sáng về đêm
+    npc4?.setNight?.(sky.night);   // xa cùng tông ngày/đêm với xe và cảnh
     // bloom CHỈ chạy khi trời tối (đèn phố/cửa sổ) — ban ngày tắt hẳn pass (tiết kiệm GPU; vùng sáng ban ngày đã do
     // tone mapping ACES xử lý, bloom ngày làm mặt tường nắng loé "mơ màng").
     // Ngưỡng bloom tính trên giá trị TRƯỚC phơi sáng (FinalPass nhân sau) → chia theo phơi sáng để "chỉ đèn mới loé"
@@ -968,7 +1297,7 @@ function animate() {
 
     // cánh phượng rơi dưới tán cây phượng ĐANG NỞ gần nhất (js/trees.js qua world.treeBloomNear — Đợt 3 WP4;
     // trước: tâm cố định lệch từ thời bản đồ 1:10 nên lúc spawn không có). A11Y: "giảm chuyển động" → dịu lại
-    petals.update(dt, time, pState.pos, REDUCED_MOTION ? 0.35 : 1, groundHeight, world.treeBloomNear);
+    petals.update(sceneDt, time, pState.pos, REDUCED_MOTION || cam.reduceMotion ? 0.35 : 1, groundHeight, world.treeBloomNear);
 
     // âm thanh môi trường: sóng biển gần mép nước (theo lưới đất/biển thật), còi tàu gần cảng
     const onWater = pState.mounted && !pState.mounted.land;
@@ -978,6 +1307,11 @@ function animate() {
     // phố: tiếng xe theo mật độ xe quanh người chơi (traffic.js), chim ban ngày / dế đêm, máy xe mình đang lái
     const mv = pState.mounted;
     audio.updateAudio(dt, {
+      position: pState.pos, forward: {x:-Math.sin(cam.yaw),y:0,z:-Math.cos(cam.yaw)}, grounded: pState.onGround && !pState.mounted, wetness: weatherState.wetness, hour: sky.hours, fog: weatherState.fog,
+      region: Math.hypot(pState.pos.x-world.portAnchor[0],pState.pos.z-world.portAnchor[1]) < 180 ? 'harbour' : Math.hypot(pState.pos.x-AUDIO_LM.station[0],pState.pos.z-AUDIO_LM.station[1]) < 100 ? 'station' : Math.hypot(pState.pos.x-AUDIO_LM.market[0],pState.pos.z-AUDIO_LM.market[1]) < 150 ? 'market' : 'street',
+      precipitation: weatherState.precipitation, weatherWind: weatherState.wind,
+      vehicleType: mv?.type,
+      shelter: fp.topAt(pState.pos.x, pState.pos.z) > pState.pos.y + 1.5 ? 1 : 0,
       seaFactor, night: sky.night, traffic: tStat ? tStat.near : 0, honk: tStat ? tStat.honk : 0,
       engine: mv && mv.land && mv.type === 'motorbike' ? Math.abs(mv.vel) / mv.speed : -1,
       green: world.inPark ? (world.inPark(pState.pos.x, pState.pos.z) ? 1 : 0) : 0,
@@ -985,7 +1319,7 @@ function animate() {
     const dPort = Math.hypot(pState.pos.x - world.portAnchor[0], pState.pos.z - world.portAnchor[1]);
     audio.tryHorn(time, 1 - Math.min(1, Math.max(0, (dPort - 70) / 180)));
 
-    if (!_qPinned) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
+    if (!_gfx.core && !_qPinned) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
     // tâm culling: người chơi — hoặc TÂM KHUNG ẢNH ở chế độ vệ tinh (trước: prop/cây quanh ảnh vệ tinh biến mất vì
     // cull bám người chơi, kiểm toán §3 #22)
     const _ae = window.__hp && window.__hp._aerialArea;
@@ -1003,24 +1337,40 @@ function animate() {
     const _posMs = performance.now();
     if (_posMs - lastPosAt >= 30000) { lastPosAt = _posMs; saveLastPos(); }
     clockUITimer += dt;
-    if (clockUITimer > 0.5) { clockUITimer = 0; ui.setClock(dayNight.clockString); }
+    if (clockUITimer > 0.5) {
+      clockUITimer = 0; ui.setClock(dayNight.clockString);
+      window.hp3dTheme?.setGameClock(dayNight.hours, TIER);
+      gameHUD.update({weather:weatherState.state,clock:dayNight.clockString,yaw:cam.yaw,
+        mounted:pState.mounted,place:tx(signs.reduce((best,s)=>Math.hypot(s.lm.x-pState.pos.x,s.lm.z-pState.pos.z)<Math.hypot(best.lm.x-pState.pos.x,best.lm.z-pState.pos.z)?s:best,signs[0])?.lm.name||{vi:'Hải Phòng',en:'Hải Phòng'}),
+        moving:Math.hypot(input.forward || 0,input.right || 0)>0 || Math.abs(pState.mounted?.vel || 0)>.2,
+        progress:quests.quests.discovered.size / quests.quests.LANDMARK_GOAL,avatarGender:pState.gender,
+        ...net?.hudIdentity?.(),...hudMapStatus()});
+    }
 
     // minimap canvas 2D: 10Hz là đủ mượt (trước vẽ lại 60Hz)
     minimapTimer += dt;
     if (minimapTimer > 0.1) {
       minimapTimer = 0;
+      gameHUD.heading(cam.yaw);
       drawMinimap(pState.pos.x, pState.pos.z, pState.mounted ? pState.mounted.heading : pState.yaw, net ? net.markers() : undefined);
+      drawGuidance(camera, pState.pos);
+      updateLandmarkLabels(signs, camera, pState.pos, innerHeight, gameHUD.occluders);
     }
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung
     // (PCFSoft 2048² từng tốn ~745 draw call + ~2M tam giác PHỤ mỗi khung)
-    if (renderer.shadowMap.enabled && dayNight.sun.castShadow) {
+    // Covered sun/fog: retain the shader variant and cached map, but do not spend
+    // shadow draws on direct light that is almost extinguished. Reopening skies
+    // request a fresh map in daynight before it becomes visible again.
+    if (!dayNight.shadowsVisible) renderer.shadowMap.needsUpdate = false;
+    if (renderer.shadowMap.enabled && dayNight.sun.castShadow && dayNight.shadowsVisible) {
       shadowTimer += dt;
       // Trần theo đồng hồ (4.5 Hz FULL / 2 Hz TIER 2 — mỗi lần làm mới bóng là 1 khung +20 ms trên 890M) + làm mới
       // SỚM khi đã đi >6 m hoặc quay >0.3 rad (W2-F; trước 2 m/0.15 rad = 6,6 lần/s khi chạy xe — hộp bóng bám hướng
       // nhìn, đứng yên thì không tốn gì); sàn 0.1/0.25 s để kéo chuột xoay camera không bắn shadow pass mỗi khung.
       const cap = (TIER === 2 ? 0.5 : 0.22) * _shadowSlow, floor = (TIER === 2 ? 0.25 : 0.1) * _shadowSlow;
-      if (shadowTimer > cap || (shadowTimer > floor && dayNight.shadowMoved())) {
+      // Static measurement refreshes shadows once after camera/player moves, then reuses them.
+      if (perfStatic ? dayNight.shadowMoved() : shadowTimer > cap || (shadowTimer > floor && dayNight.shadowMoved())) {
         shadowTimer = 0; dayNight.markShadow(); renderer.shadowMap.needsUpdate = true;
       }
     }
@@ -1036,10 +1386,17 @@ function animate() {
   // Trước Start: chưa vẽ cho tới khi compileAsync xong (driver biên dịch song song, khung đầu không khựng giây) —
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
-  const rcam = (window.__hp && window.__hp._aerialCam) || camera;
+  if (gameCtx.home?.active) { gameCtx.home.render(renderer); if(started)bootSession().frame(!document.hidden); return; }
+  const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
+  horizonCity.update(rcam, dayNight.night, dt);
+  cityx?.update(pState.pos, rcam, dayNight.night, dt, gameHUD.occluders);
+  updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
+  _gfx.frameEnd();
+  gamehooks.emit('rendered');
+  if (started) bootSession().frame(!document.hidden);
   if (!_firstFrameAt) { _firstFrameAt = performance.now(); _T.firstRenderMs = Math.round(_firstFrameAt - _f0); }
 }
 let _warm = false, _firstFrameAt = 0;
@@ -1081,7 +1438,16 @@ window.__cine = cine;
 
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
+  ...(_parityWarmup ? { parityWarmup: _parityWarmupState } : {}),
+  life: qaAllowed() ? gameCtx.life : null,
+  get resident() { return qaAllowed() ? gameCtx.resident : null; },
+  home: gameCtx.home,
+  interior: gameCtx.interior,
+  d13,
+  d13Occlusion,
+  weather,
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
+  perfStatic,
   tier: TIER, gpu: GPU_NAME,        // tier chất lượng đang chạy + adapter WebGL (ghi vào mọi phép đo!)
   assetFetchLog, setPR,             // chẩn đoán: mốc tải GLB trong worker; đổi pixelRatio (cả composer)
   get bloomPass() { return bloomPass; }, get dayNight() { return dayNight; },   // A/B bóng/bloom lúc đo perf
@@ -1091,7 +1457,7 @@ window.__hp = {
   cine,
   vehicles, mount, player,   // chẩn đoán/thử nghiệm cưỡi xe
   get net() { return net ? net.qa : null; },   // MP-2 QA: status()/say()/players()/drop()… (null khi chơi một mình)
-  world, pState, traffic, footprints: fp, PLAY_RADIUS,   // Đợt 3 WP8: tool/harness đọc trực tiếp
+  world, pState, traffic, npc4, footprints: fp, PLAY_RADIUS,   // Đợt 3 WP8: tool/harness đọc trực tiếp
   bootProfile: boot.durs,    // ms từng bước khởi động (code/ground/…/freeze/actors/shaders)
   camOcclusion(on) { if (on !== undefined) cam.occlude = !!on; return cam.occlude; },   // A/B cần boom chống xuyên tường
   // Khoá autoQuality ở nấc hiện tại (tools/qa/shoot.mjs, perf.mjs gọi ngay sau Bắt đầu). Lý do: headless trên máy
@@ -1133,7 +1499,7 @@ window.__hp = {
     // MULTIPLAYER: người chơi thật không dùng được nút dịch chuyển gỡ lỗi khi đang online (chỉ localhost / ?qa=1 —
     // js/qagate.js; máy chủ vẫn kéo về nếu ai đó tự sửa vị trí). Chơi một mình: giữ nguyên như cũ.
     if (net && net.online && !net.qaOn) { console.warn('[hp] __hp.teleport tắt khi chơi online (cần ?qa=1)'); return false; }
-    if (pState.mounted) { pState.mounted.mounted = false; pState.mounted = null; player.sit(false); }
+    if (pState.mounted) { pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }
     x = Math.max(WORLD_BOUNDS.minX + 31, Math.min(WORLD_BOUNDS.maxX - 31, x));   // clamp vào biên đi-được (tránh kẹt ngoài map — tryMove chặn mọi bước khi ở ngoài)
     z = Math.max(WORLD_BOUNDS.minZ + 31, Math.min(WORLD_BOUNDS.maxZ - 31, z));
     pState.pos.set(x, Math.max(spawnY(x, z), 0), z);   // W3-F: pano trên mặt cầu (285) đứng TRÊN cầu
@@ -1150,7 +1516,7 @@ window.__hp = {
     );
     camera.lookAt(x, pState.pos.y + 2.2, z);
   },
-  setTime(v) { dayNight.t = v; },   // 0..1 (0 = nửa đêm); URL ?time=14.5 | 14:30 | 0.6 (&timefreeze=1)
+  setTime(v) { weather.releaseSoloClock(); dayNight.t = v; },   // 0..1 (0 = nửa đêm); URL ?time=14.5 | 14:30 | 0.6 (&timefreeze=1)
   // HẬU KỲ (QA/tinh chỉnh): AO_CFG/GRADE sửa trực tiếp; finalPass.setGrade({...}); timeAO() = ms GPU của AO
   post: {
     get composer() { return composer; }, get scenePass() { return scenePass; }, get finalPass() { return finalPass; },
@@ -1227,7 +1593,11 @@ window.__hp = {
 };
 // D1-2/§2.9: móc QA Đợt 1 — CHỈ khi qaAllowed() (localhost, hoặc LAN có ?qa=1); trên máy chủ công khai KHÔNG
 // thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
+window.__hp.horizonCity = horizonCity;
+installGfxPerf({ renderer, scene, hooks: gamehooks, hp: window.__hp });
+_gfx.install({ renderer, scene, camera, composer, scenePass, finalPass, hp: window.__hp });
 if (qaAllowed()) {
+  Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;
   window.__hp.input = input;                           // đối tượng input đang dùng
@@ -1246,28 +1616,35 @@ if (net && !net.qaOn) {
 }
 
 // Nút Bắt đầu (boot.armStart): chỉ chạy khi thế giới đã dựng + khung hình đầu đã vẽ; bấm sớm thì vào ngay khi xong.
-function startGame() {
-  if (started) return;
+async function startGame() {
+  if (started || starting) return;
+  if (!appearance.ensureChosen(startGame)) return;
+  starting = true;
+  // Character selection can change gender after boot completed.  Do not fade
+  // the title screen until that new Meshy template is ready.
+  await waitForPlayerMeshy();
+  starting = false;
   audio.initAudio();
-  document.getElementById('titleScreen').classList.add('hidden');
+  const titleScreen = document.getElementById('titleScreen');
+  const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
+  fade.finished.then(() => {
+    titleScreen.classList.add('hidden');
+    window.dispatchEvent(new Event('hp3d:world-started'));
+  });
   document.getElementById('hud').classList.remove('hidden');
   started = true;
   cam.snap = true;
   _progressToast();
+  quest3Go?.();
   if (net) net.onStart();   // MP-2: READY + đặt ở điểm xuất hiện máy chủ + khung chat
-  setTimeout(() => {
-    const guide = npcs.find((n) => n.data.id === 'guide');
-    if (guide) ui.startDialogue(guide);
-  }, 700);
   // Laptop 2 GPU mà WebGL đang chạy trên iGPU (Windows gán, cờ powerPreference vô tác dụng): nhắc 1 lần.
   if (IGPU_ON_BIG_MACHINE) {
     try {
       if (!localStorage.getItem('hp3d.gpuHint')) {
         localStorage.setItem('hp3d.gpuHint', '1');
-        setTimeout(() => ui.toast(tx({
-          vi: `🎮 Game đang chạy trên ${GPU_NAME.replace(/^ANGLE \(|\)$/g, '').split(',').slice(0, 2).join(',')}. Máy có card rời? Windows: Settings → System → Display → Graphics → thêm trình duyệt → High performance, rồi mở lại.`,
-          en: `🎮 Running on ${GPU_NAME.replace(/^ANGLE \(|\)$/g, '').split(',').slice(0, 2).join(',')}. Got a discrete GPU? Windows: Settings → System → Display → Graphics → add your browser → High performance, then relaunch.`,
-        }), 12000), 4500);
+        const hint=document.createElement('p');
+        hint.textContent=tx({vi:'Máy có card rời? Windows: Settings → System → Display → Graphics → chọn trình duyệt → High performance.',en:'Have a discrete GPU? Windows: Settings → System → Display → Graphics → select your browser → High performance.'});
+        document.getElementById('gpuName')?.after(hint);
       }
     } catch (e) { }
   }
@@ -1276,43 +1653,77 @@ function startGame() {
 // bước 'shaders' của thanh khởi động bắt đầu TỪ ĐÂY (phần đồng bộ của compileAsync bên dưới tốn vài giây — trước
 // bị tính nhầm vào bước 'actors' sau khi WP5 dời biên dịch lên trước khung đầu)
 boot.step('shaders');
+if (CITYX_ON) {
+  try {
+    const {createCityx}=await import('./cityx.js');
+    cityx=await createCityx({scene,world,horizon:horizonCity,tier:TIER,renderer,camera,renderTarget:scenePass?.sceneRT});
+    window.__hp.cityx=cityx;world.cityx=cityx;
+    await cityx?.warmup(scenePass?.sceneRT);
+  }catch(error){cityx?.dispose();cityx=null;delete world.cityx;window.__hp.cityx=null;window.__hp.cityxError=error.message;console.error('[cityx]',error);}
+}
 // ẤM MÁY sau màn chờ: compile TOÀN BỘ shader của scene (song song, KHR_parallel_shader_compile)
 // + render bóng 1 lần. Trước đây Three chỉ compile vật thể LỌT KHUNG NHÌN ở frame đầu → bấm
 // "Bắt đầu" camera quét ra toàn cảnh = bão compile shader → khựng vài giây.
 // Đợt 3 WP5: compile với ĐÚNG render target của đường vẽ thật (RT cảnh composer → NoToneMapping + linear). Trước đây
 // target = null (màn hình → biến thể tone-mapped/sRGB) nên 29/72 program là biến thể không bao giờ dùng và khung đầu
 // vẫn phải biên dịch lại tất cả (khựng 3,7-4,1 s, kiểm toán §3 #14). animate() không vẽ trước Start cho tới khi xong.
-if (renderer.compileAsync) {
-  const prevRT = renderer.getRenderTarget();
-  if (scenePass) renderer.setRenderTarget(scenePass.sceneRT);
-  let p;
-  const _c0 = performance.now();
-  try { p = renderer.compileAsync(scene, camera); } catch (e) { p = Promise.resolve(); }
-  // Bloom CHỈ bật về đêm → ~8 program của nó từng biên dịch đúng lúc chạng vạng đầu tiên (khung 45-95 ms, review WP5).
-  // Biên dịch sẵn song song (không chặn): mỗi material của bloom gắn tạm vào 1 quad. Bloom vẽ vào RT riêng → cùng
-  // biến thể (NoToneMapping + linear) với RT đang gắn ở đây.
-  let pb = null;
-  if (bloomPass && scenePass) {
-    const tmp = new THREE.Scene(), g = new THREE.PlaneGeometry(1, 1);
-    const bm = [bloomPass.materialHighPassFilter, ...(bloomPass.separableBlurMaterials || []), bloomPass.compositeMaterial, bloomPass.blendMaterial];
-    for (const m of bm) if (m) { const q = new THREE.Mesh(g, m); q.frustumCulled = false; tmp.add(q); }
-    try { pb = renderer.compileAsync(tmp, camera).catch(() => {}).finally(() => g.dispose()); } catch (e) { g.dispose(); }
+// Keep material owners alive: disposing a representative material deletes the
+// cached GL program when the last real actor using it disappears.
+let _warmOwners;
+if (_parityWarmup) {
+  _parityWarmupState.stage = 'readiness';
+  // Appearance can replace ready while the previous request is resolving.
+  let ready;
+  do { ready = player.ready; await ready; } while (ready !== player.ready);
+  // Deferred landmark builders wait on this idle gate. In parity only, release
+  // it before exhaustive warming; boot.finish still controls Start readiness.
+  world.lmProc?.releaseIdle?.();
+  while (assetsBusy() || world.lmProc?.pending) {
+    pumpAssetUploads(8);
+    await new Promise(resolve => requestAnimationFrame(resolve));
   }
-  _T.compileSyncMs = Math.round(performance.now() - _c0);
-  renderer.setRenderTarget(prevRT);
-  if (pb) p = Promise.all([p, pb]);
-  p.then(() => { if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true; })
-    .catch(() => {})
-    .finally(() => { if (!_warm) _T.warmBy = 'compile'; _warm = true; _T.compileDoneAt = Math.round(performance.now()); });
-  setTimeout(() => { if (!_warm) _T.warmBy = 'timeout'; _warm = true; }, 12000);   // lưới an toàn: driver không báo xong vẫn vẽ
-} else _warm = true;
-
+  if (world.lmProc?.error) throw new Error(world.lmProc.error);
+  Object.assign(_parityWarmupState, { stage: 'warmup', player: player.n1Status?.() });
+}
+const _warmup = warmupScene({
+  exhaustive: _parityWarmup,
+  renderer, scene, camera, renderTarget: scenePass?.sceneRT ?? null,
+  horizon: horizonCity,
+  prepare: () => { dayNight.update(0, pState.pos, camera); },
+  updateLate: () => {
+    horizonCity.update(camera, dayNight.night, .5);
+    cityx?.update(pState.pos, camera, dayNight.night, 0, gameHUD.occluders);
+    updateHorizon(camera, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
+  },
+  variants: options => npc4?.warmupVariants(options) ?? [],
+  player, playerCastShadow: TIER >= 2,
+  uploadTextures: queueWarmTextures,
+  pumpUploads: pumpAssetUploads,
+  bloomMaterials: bloomPass ? [bloomPass.materialHighPassFilter, ...(bloomPass.separableBlurMaterials || []), bloomPass.compositeMaterial, bloomPass.blendMaterial] : [],
+  render: () => {
+    world.updateDynMatrices?.();
+    if (composer) { scenePass.camera = camera; composer.render(); }
+    else renderer.render(scene, camera);
+  },
+});
 animate();
-// Mở nút Bắt đầu sau 2 khung đầu (khung đầu gánh link shader + upload — bấm sớm hơn chỉ thấy đơ). Tab nền: rAF
-// dừng → nút mở khi người chơi quay lại tab (thế giới đã dựng xong, chỉ chờ vẽ).
-requestAnimationFrame(() => requestAnimationFrame(() => {
+{ const { core, flags, warm } = _gfx; if (core && flags.has('kits')) { _gfx.warm = async (...args) => { const result = await warm(...args); await import('./gfx/kits/runtime.js').then(m => m.kitsReady()); return result; }; } }
+(_gfx.core ? _warmup.then(async result => { await _gfx.warm(renderer, camera, scenePass?.sceneRT); return result; }) : _warmup).then(result => {
+  _warmOwners = result.retained;
+  if (_parityWarmup) {
+    window.__xb10ProgramAudit?.retain(result.retained);
+    Object.assign(window.__hp.parityWarmup, { stage: result.reason, stats: result.stats, error: result.error ?? null });
+    if (result.reason !== 'complete') throw new Error('Parity warmup failed: ' + (result.error || result.reason));
+  }
+  _T.compileSyncMs = Math.round(result.stats.compileSyncMs);
+  _T.compileDoneAt = Math.round(performance.now());
+  _T.warmBy = result.reason;
+  _T.warmup = result.stats;
+  if (result.error) console.warn('[warmup]', result.error);
+  _warm = true;
+  if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
   boot.finish();
   if (net) net.onBootReady();   // MP-2: chữ nút Bắt đầu → "Vào thành phố"
   const pb = document.getElementById('preloadBar');
   if (pb) pb.classList.remove('hidden');
-}));
+});

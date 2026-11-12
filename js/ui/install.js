@@ -41,7 +41,7 @@ function modeNow() {
 }
 function mkButton(cls, txt) {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = cls; b.textContent = txt;
+  b.type = 'button'; b.className = cls; b.textContent = txt.replace(/^(?:\u{1f4f2}|\u26f6)\s*/u, '');
   return b;
 }
 function hide(id) { const el = byId(id); if (el && el.classList) el.classList.add('hidden'); }
@@ -115,8 +115,8 @@ function fullscreenButton(ctxEarly) {
 
 function relabel() {
   try {
-    const i = byId('installBtn'); if (i) i.textContent = t('installBtn');
-    const f = byId('fsBtn'); if (f) f.textContent = t('fullscreenBtn');
+    const i = byId('installBtn'); if (i) i.textContent = t('installBtn').replace(/^\u{1f4f2}\s*/u, '');
+    const f = byId('fsBtn'); if (f) f.textContent = t('fullscreenBtn').replace(/^\u26f6\s*/u, '');
     const c = byId('iosHint');
     if (c && c.children && c.children.length >= 3) {
       c.children[0].textContent = t('installIosTitle');

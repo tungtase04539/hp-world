@@ -194,3 +194,9 @@ vec3 skyRadiance(vec3 v, vec3 s) { return skyRadianceK(v, s, skyK(s)); }
 vec3 skySunTransmittance(float sinEl) { return exp(-(SKY_TAU_R + SKY_TAU_M + SKY_OZ) * skyAirMass(sinEl)); }
 `;
 }
+
+// ENV5: neutral at clear; the same sky model drives light and cloud cover.
+export function weatherSky(cloud = .4) {
+  const cover = Math.max(0, Math.min(1, (cloud - .4) / .6));
+  return { sun: Math.pow(1 - cover, 3), saturation: 1 - .55 * cover };
+}

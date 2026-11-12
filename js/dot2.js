@@ -4,10 +4,12 @@
 // online import ĐỘNG khi ctxEarly.net khác null. Lỗi một module chỉ bị nuốt + cảnh báo — không chặn module khác.
 import * as firstload from './ui/firstload.js';   // D2-12 — báo dung lượng + mẹo lúc tải (solo)
 import * as entrypoint from './entrypoint.js';    // D2-13 — điểm vào thuần #khu= / hp3d.lastPos (solo)
+import * as kiteInstall from './hobby/kite_install.js';
 
 const MODULES = [
   ['ui/firstload', firstload],
   ['entrypoint', entrypoint],
+  ['hobby/kite', kiteInstall],
 ];
 
 // Chỉ online: [tên, () => import(...)]. Nạp trong initDot2Early khi có net (vẫn ở màn tiêu đề); init gọi khi cả
@@ -16,6 +18,8 @@ const ONLINE = [
   ['ui/account', () => import('./ui/account.js')],                 // D2-4 — bảng tài khoản
   ['ui/channel', () => import('./ui/channel.js')],                 // D2-8 — nhãn kênh, "Theo bạn"
   ['net/telemetry_boot', () => import('./net/telemetry_boot.js')], // D2-12 — đo thời gian vào game
+  ['ride', () => import('./ride.js')],                             // XE V2 — chở người (xin/đồng ý/xuống)
+  ['ui/platform', () => import('./ui/platform.js')],                // D11 — vận hành, nhóm và tuỳ chỉnh
 ];
 let onlineMods = null;   // Promise<[[tên, module]]> | null (chơi một mình)
 

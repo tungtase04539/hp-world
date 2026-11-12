@@ -14,6 +14,8 @@ import { LM_POLY, LM_CENTROID } from '../landmark_polys.js';
 import { TIER } from '../device.js';
 import { Builder, initKit, signMaterial, HI, lod, seg } from './kit.js';
 import { LM_FLAG, LM_DUMMY_AT, LM_REPLACED, lmActiveList } from './registry.js';
+import { entryPoint } from '../entrypoint.js';
+import { createIdleScheduler, createLandmarkWorker, buildNearestFirst, hydrateGeometry, publishLandmark } from './idle_build.js';
 
 // ===== REGISTRY (LM_MODULES + LM_REPLACES — GLB Meshy mà module thay hẳn) ở js/lm/registry.js: tệp nhỏ không import, assets.js
 // đọc đồng bộ để không preload/đăng ký GLB bị thay. Mỗi agent chỉ sửa dòng của mình. =====
@@ -80,6 +82,11 @@ export const TARGETS = {
     legacy: {},
   },
   nhnn: { key: 'nhnn', title: 'Ngân hàng Nhà nước', legacy: {} },
+  ubnd: { key: 'ubnd', title: 'Ủy ban nhân dân thành phố Hải Phòng', legacy: {} },
+  rap78: { key: 'rap78', title: 'Rạp Tháng Tám', legacy: {} },
+  thcsnq: { key: 'thcsnq', title: 'Trường THCS Ngô Quyền', legacy: {} },
+  thcstp: { key: 'thcstp', title: 'Trường THCS Trần Phú', legacy: {} },
+  bvviettiep: { key: 'bvviettiep', title: 'Bệnh viện Hữu nghị Việt Tiệp', legacy: {} },
 };
 
 // ===== chọn module theo URL (js/lm/registry.js) =====
@@ -88,7 +95,9 @@ const FLAG = LM_FLAG, activeList = lmActiveList;
 // chờ nạp module) để citygen bỏ nhà RB đứng trong khu; ?lmproc=off ⇒ [] (y hệt trước LMPROC)
 export function lmProcSites() { return activeList().map(([n]) => [n, TARGETS[n] && TARGETS[n].site]).filter(([, P]) => P); }
 // nạp module NGAY khi index.js nạp (song song với boot) — tới lúc buildWorld gọi hook thì đã sẵn
-const _loads = activeList().map(([name, file]) => import('./' + file)
+const _entries = globalThis.__LM_WORKER ? [] : activeList();
+const _worker = !globalThis.__LM_WORKER && _entries.length && typeof document !== 'undefined' && typeof Worker === 'function' ? createLandmarkWorker(_entries, TIER) : null;
+const _loads = _entries.map(([name, file]) => import('./' + file)
   .then((m) => [name, m.default || m])
   .catch((e) => { console.error('[lmproc] không nạp được', file, e); return [name, null]; }));
 
@@ -153,51 +162,208 @@ export function makeCtx(name, T, deps, scene) {
 function suppress(name, T, extra, deps, scene) {
   const { world, lmSolids, colliders } = deps;
   const s = { ...T.legacy, ...(extra || {}) }, rep = { masses: 0, solids: 0, colliders: 0, objects: 0 };
+  const geometry = { tris: 0, meshes: 0 }, counted = new Set();
+  Object.defineProperty(rep, 'geometry', { value: geometry });
   if (s.masses) {
     const dead = new Set(), keep = [];
     for (const m of world.lmMasses || []) { if (m.key === T.key && !m.proc && (s.masses === 'all' || m.glb)) { dead.add(m.ring); rep.masses++; } else keep.push(m); }
     if (world.lmMasses) { world.lmMasses.length = 0; world.lmMasses.push(...keep); }
-    if (lmSolids) for (let i = lmSolids.length - 1; i >= 0; i--) { const q = lmSolids[i]; if (dead.has(q.ring) || (s.masses === 'all' && q.key === T.key && !q.proc)) { lmSolids.splice(i, 1); rep.solids++; } }
+    if (lmSolids) for (let i = lmSolids.length - 1; i >= 0; i--) { const q = lmSolids[i]; if (!q.proc && (dead.has(q.ring) || (s.masses === 'all' && q.key === T.key))) { lmSolids.splice(i, 1); rep.solids++; } }
   }
   const circ = typeof s.circles === 'function' ? s.circles() : (s.circles || []);
   for (const [x, z, r] of circ) for (const c of colliders || []) {
-    if (Math.abs(c.x - x) < 0.05 && Math.abs(c.z - z) < 0.05 && Math.abs(c.r - r) < 0.01) { c.x = 1e7; c.z = 1e7; rep.colliders++; }   // = lmRemoveCell (chỉ mục ô có thể đã dựng)
+    if (!c.proc && Math.abs(c.x - x) < 0.05 && Math.abs(c.z - z) < 0.05 && Math.abs(c.r - r) < 0.01) { c.x = 1e7; c.z = 1e7; rep.colliders++; }   // = lmRemoveCell (chỉ mục ô có thể đã dựng)
   }
   const kill = [];
   if (s.groups) for (const o of scene.children) if (s.groups(o)) kill.push(o);
   if (s.radius) { const { x, z, r } = s.radius; for (const o of scene.children) if ((o.isMesh || o.isGroup) && !o.userData.noMerge && (o.position.x || o.position.z) && Math.hypot(o.position.x - x, o.position.z - z) < r) kill.push(o); }
-  for (const n of s.names || []) { let o; while ((o = scene.getObjectByName(n))) { if (!o.parent) break; o.parent.remove(o); rep.objects++; } }
-  for (const o of new Set(kill)) { if (o.parent) { o.parent.remove(o); rep.objects++; } }
+  for (const n of s.names || []) { let o; while ((o = scene.getObjectByName(n))) {
+    if (!o.parent) break;
+    o.traverse(m => { if (m.isMesh && !counted.has(m)) { counted.add(m); geometry.meshes++; geometry.tris += (m.geometry?.index?.count ?? m.geometry?.attributes?.position?.count ?? 0) / 3; } });
+    o.parent.remove(o); rep.objects++;
+  } }
+  for (const o of new Set(kill)) { if (o.parent) {
+    o.traverse(m => { if (m.isMesh && !counted.has(m)) { counted.add(m); geometry.meshes++; geometry.tris += (m.geometry?.index?.count ?? m.geometry?.attributes?.position?.count ?? 0) / 3; } });
+    o.parent.remove(o); rep.objects++;
+  } }
   return rep;
 }
 
+// UBND và rạp được world dựng SAU hook. Chỉ giữ accessor tới lần freeze đầu;
+// trả lại thuộc tính trước cleanup/call, kể cả khi suppress hoặc freeze ném lỗi.
+function installLateSuppression(list, state, deps, scene) {
+  const late = list.filter(e => (e.name === 'ubnd' || e.name === 'rap78') && state.planned[e.name]);
+  if (!late.length) return;
+  const { world } = deps, descriptor = Object.getOwnPropertyDescriptor(world, 'freezeStatic');
+  let original = world.freezeStatic, finalized = false;
+  state.finalized = {};
+  function freeze(...args) {
+    if (finalized) return Reflect.apply(original, this, args);
+    finalized = true;
+    Object.defineProperty(world, 'freezeStatic', descriptor && !('value' in descriptor) ? descriptor :
+      { configurable: true, enumerable: true, writable: true, ...descriptor, value: original });
+    for (const e of late) {
+      const removed = suppress(e.name, e.target, e.mod.suppress, deps, scene);
+      for (const key of ['masses', 'solids', 'colliders', 'objects']) e.removed[key] += removed[key];
+      e.removed.geometry.tris += removed.geometry.tris;
+      e.removed.geometry.meshes += removed.geometry.meshes;
+      state.finalized[e.name] = { removed, removedGeometry: removed.geometry };
+      if (Object.hasOwn(state.built, e.name)) state.built[e.name].removedGeometry = e.removed.geometry;
+    }
+    return Reflect.apply(original, this, args);
+  }
+  Object.defineProperty(world, 'freezeStatic', { configurable: true, enumerable: descriptor?.enumerable ?? true,
+    get() { return freeze; }, set(value) { original = value; descriptor?.set?.call(this, value); } });
+}
+
 // ===== HOOK (world.js gọi 1 lần) =====
-// deps: { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids, lmOBB, lmOffStreet, veg }
+// Kế hoạch nhẹ chạy trong worker trước cây/props: giữ collision, signMove, cây
+// đúng thứ tự cũ. Chỉ hai mesh gần spawn nhất phải xong trước khi trả world.
+// Phần còn lại tessellate/cache ở worker SAU boot-ready; xuất từng buffer idle.
 export async function buildProcLandmarks(scene, deps) {
   const { world } = deps;
-  world.lmProc = { flag: FLAG || 'all', tier: TIER, built: {}, replaced: [...LM_REPLACED] };
-  if (!_loads.length) return world.lmProc;
+  const state = world.lmProc = { flag: FLAG || 'all', tier: TIER, built: {}, planned: {}, replaced: [...LM_REPLACED], pending: 0,
+    slices: { count: 0, maxMs: 0, over8: 0 }, cache: { hits: 0, misses: 0, errors: 0 }, fallback: false };
+  // Legacy readers place the Le Chan GLB/lights from built.lechan.statueBase.
+  // Layout is available before geometry; own enumerable built entries are ONLY
+  // published geometry. Expose the layout separately for diagnostics/tests.
+  state.layout = Object.create(null);
+  state.built = Object.create(state.layout);
+  if (!_loads.length) return state;
   initKit(world);
-  const loaded = await Promise.all(_loads);
-  for (const [name, mod] of loaded) {
-    if (!mod || typeof mod.build !== 'function') continue;
-    const T = TARGETS[name === LM_DUMMY_AT ? name : (mod.target || name)];
-    if (!T) { console.error('[lmproc] mục tiêu lạ', name); continue; }
-    const t0 = performance.now();
-    const { k, pend } = makeCtx(name, T, deps, scene);
-    let info;
-    try { info = (await mod.build(k)) || {}; }
-    catch (e) { console.error('[lmproc] builder lỗi — giữ bản cũ:', name, e); continue; }
-    const rep = suppress(name, T, mod.suppress, deps, scene);
-    let tris = 0; const calls = new Set(), meshes = [];
-    for (const B of pend.builders) { const r = B.flush(scene, 'lmp_' + name); tris += r.tris; r.calls.forEach((c) => calls.add(c)); meshes.push(...r.meshes); }
-    for (const { ring, h } of pend.solids) { deps.lmSolid(ring, T.key); const q = deps.lmSolids && deps.lmSolids[deps.lmSolids.length - 1]; if (q) q.proc = true; world.lmMasses.push({ key: T.key, ring, h, proc: true }); }
-    for (const [x, z, r] of pend.colliders) deps.addCollider(x, z, r);
-    if (deps.veg) for (const [kind, x, z, o] of pend.plants) { deps.veg.plant(kind, x, z, o); deps.addCollider(x, z, 0.55); }
-    const st = { tris, calls: [...calls], meshes: meshes.length, solids: pend.solids.length, colliders: pend.colliders.length, removed: rep, ms: +(performance.now() - t0).toFixed(1), ...info };
-    world.lmProc.built[name] = st;
-    if (info.signMove) Object.assign(world.lmProc.signMove || (world.lmProc.signMove = {}), info.signMove);   // biển địa danh (landmarks.js) dời chỗ
-    console.info('[lmproc]', name, JSON.stringify(st));
+  const loaded = (await Promise.all(_loads)).filter(([,m]) => typeof m?.build === 'function');
+  const materialCache = new Map();
+  const scheduler = createIdleScheduler({ onSlice({start,duration,steps,maxStep,kind}) {
+    state.slices.count++; state.slices.maxMs=Math.max(state.slices.maxMs,duration); if(duration>8)state.slices.over8++;
+    if(duration>8)(state.slices.slow||(state.slices.slow=[])).push({start,duration,maxStep,kind});
+    if (steps) performance.measure('lm:publish-slice', { start, duration });
+  } });
+  let xb9=null;
+  if(/[?&]gfx2=/.test(globalThis.location?.search||'')){
+    const {parseGfx2}=await import(new URL('../gfx/flags.js',import.meta.url).href);
+    if(parseGfx2(globalThis.location.search).has('materials')){
+      const module=await import(new URL('../gfx/lm/index.js',import.meta.url).href);
+      xb9=await module.landmarkMaterialPass({scene,world,state,THREE,scheduler});
+    }
   }
-  return world.lmProc;
+  let worker = _worker;
+  if (!worker) state.fallback = true;
+  if (worker) try { const init=await worker.ready;state.sourceHash=init.signature;state.fonts=init.fonts;state.bitmapTextures=init.bitmapTextures; }
+  catch (e) { console.warn('[lmproc] worker unavailable, fallback', e.message); worker.close();worker=null;state.fallback=true; }
+  if(xb9&&worker)await xb9.configureWorker(worker);
+  let saved = null;try { saved = localStorage.getItem('hp3d.lastPos'); } catch {}
+  const point = entryPoint(globalThis.location?.hash, saved);
+  const spawn = point.src === 'center' ? {x:15,z:80} : point;
+  state.spawn = spawn;
+  const list = loaded.map(([name,mod]) => {
+    const target=TARGETS[name === LM_DUMMY_AT ? name : (mod.target || name)];
+    return { name, mod, target, center: LM_CENTROID[target.key] || LM[target.key] || LM[name] };
+  });
+  function schoolPlan(e, p) {
+    // Opt-in schools share a two-tree world ledger. Keep the first producer
+    // placement per school, including on worker cache hits and local fallback.
+    if (e.name === 'thcsnq' || e.name === 'thcstp') {
+      let kept = false;
+      const plants = p.plants.filter(([kind]) => kind !== 'phuong' || (!kept && (kept = true)));
+      const positions = plants.filter(([kind]) => kind === 'phuong').map(([,x,z]) => [x,z]);
+      return { ...p, plants, info: { ...p.info, trees: { ...p.info.trees, count: positions.length, positions,
+        triangles: { 3: positions.length * 1056, 1: positions.length * 562 } } } };
+    }
+    return p;
+  }
+  function installPlan(e, p) {
+    const start=performance.now();
+    state.planned[e.name] = p;
+    state.layout[e.name] = { ...p.info, state: 'planned' };
+    e.removed = suppress(e.name,e.target,e.mod.suppress,deps,scene);
+    for (const {ring,h} of p.solids) {
+      deps.lmSolid(ring,e.target.key);const q=deps.lmSolids?.[deps.lmSolids.length-1];if(q)q.proc=true;
+      world.lmMasses.push({key:e.target.key,ring,h,proc:true});
+    }
+    for (const [x,z,r] of p.colliders) {
+      deps.addCollider(x,z,r);const c=deps.colliders?.[deps.colliders.length-1];if(c)c.proc=true;
+    }
+    if(deps.veg)for(const [kind,x,z,o] of p.plants){deps.veg.plant(kind,x,z,o);deps.addCollider(x,z,.55);const c=deps.colliders?.[deps.colliders.length-1];if(c)c.proc=true;}
+    if(p.info.signMove)Object.assign(state.signMove||(state.signMove={}),p.info.signMove);
+    performance.measure('lm:plan:'+e.name,{start,duration:performance.now()-start});
+  }
+  // The fallback is explicit diagnostic state; normal browser path never runs a
+  // monolithic builder on the main thread. IDB failures alone do not take it.
+  async function localBuild(e) {
+    const {k,pend}=makeCtx(e.name,e.target,deps,scene),start=performance.now();
+    const info=(await e.mod.build(k))||{},meshes=[];let tris=0;const calls=[];
+    const staging=new THREE.Group(),gfx=xb9?.local(e.name,pend.builders);
+    for(const B of pend.builders){const r=B.flush(staging,'lmp_'+e.name);tris+=r.tris;calls.push(...r.calls);meshes.push(...r.meshes);}
+    performance.measure('lm:fallback:'+e.name,{start,duration:performance.now()-start});
+    return {name:e.name,plan:{solids:pend.solids,colliders:pend.colliders,plants:pend.plants,frame:k.F,info},meshes,tris,calls,...(gfx?{gfx}:{})};
+  }
+  // Metadata uses the exact ground function and road/off-street queries. Queries
+  // are batched back to the owning world, never approximated by a flat terrain.
+  for(const e of list){
+    if(worker){
+      const start=performance.now();
+      const poly=LM_POLY[e.target.key]||e.target.site;
+      const offStreet={};if(poly&&deps.lmOffStreet)for(const m of e.name==='buudien'?[.3]:e.name==='thptnq'?[.4]:[])offStreet[m]=deps.lmOffStreet(poly,m);
+      const data={name:e.name,target:{key:e.target.key,title:e.target.title,site:e.target.site},LAND_H:deps.LAND_H??2,
+        world:{lmFit:world.lmFit,lechanGLB:!!world.lechanGLB},offStreet,roads:{}};
+      performance.measure('lm:context:'+e.name,{start,duration:performance.now()-start});
+      let r=await worker.plan(data);
+      if(r.queries){
+        await scheduler.run((function*(){for(const [key,[x,z]] of r.queries){data.roads[key]=world.roadNet?.surfaceAt?.(x,z)||0;yield;}})());
+        r=await worker.plan(data);
+      }
+      if(!r.plan)throw new Error('lm unresolved metadata '+e.name);
+      installPlan(e,schoolPlan(e,r.plan));
+    }else{
+      e.local=await localBuild(e);installPlan(e,schoolPlan(e,e.local.plan));
+    }
+  }
+  installLateSuppression(list, state, deps, scene);
+  let release;
+  const ready = new Promise(resolve => {release=resolve;});
+  let idleReleased = false;
+  const releaseIdle = state.releaseIdle = () => {
+    if (idleReleased) return;
+    idleReleased = true;
+    globalThis.removeEventListener?.('hp3d:boot-ready', releaseIdle);
+    performance.mark('lm:idle-start');release();
+  };
+  if(typeof globalThis.addEventListener==='function')globalThis.addEventListener('hp3d:boot-ready',releaseIdle,{once:true});
+  else releaseIdle();
+  state.pending=list.length;
+  const build = async (e,initial) => {
+    const start=performance.now();
+    let packet,meshes;
+    try {
+      if(worker){packet=await (xb9?xb9.build(worker,e.name,initial):worker.build(e.name));meshes=await scheduler.run(hydrateGeometry(packet,THREE,materialCache,world,xb9?.library()));state.cache=packet.cache;}
+      else {packet=e.local;meshes=xb9?await xb9.localMeshes(e.name,packet.meshes,initial):packet.meshes;if(xb9)packet.calls=meshes.map(m=>m.name);}
+      const p=packet.plan;
+      const publishStart=performance.now();
+      if(!initial&&e.name==='lechan'&&world.lechanLighting){for(const m of meshes)if(m.name.startsWith('lmp_lechan_bronze')){
+        // Same private fallback bronze used by createLeChanLights at eager boot.
+        m.material=m.material.clone();m.material.emissive=new THREE.Color(0x9b764d);world.lechanLighting.bronze.push(m.material);
+      }}
+      publishLandmark(scene,meshes,world,{late:!initial,reduced:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||TIER===0});
+      state.built[e.name]={tris:packet.tris,calls:packet.buffers?.map(b=>b.mk+'|'+b.bk).concat((packet.gfx||[]).map((b,i)=>'gfx_'+b.kind+i+'|'+b.bk))||packet.calls,meshes:meshes.length,
+        solids:p.solids.length,colliders:p.colliders.length,removed:e.removed,removedGeometry:e.removed.geometry,workerMs:packet.workerMs||0,ms:performance.now()-start,
+        cacheHit:!!packet.cacheHit,bitmapFallbacks:packet.bitmapFallbacks||0,initial,...p.info,
+        ...(['thcsnq','thcstp'].includes(e.name) ? { trees: state.planned[e.name].info.trees } : {})};
+      xb9?.published(e.name,meshes);
+      // world.js creates these immediately only when Le Chan is initially built.
+      // Late construction reconnects the same live world property read by main.
+      if(!initial&&e.name==='lechan'&&world.lechanCenter&&!world.lechanLighting){const {createLeChanLights}=await import('./lechan_lights.js');world.lechanLighting=createLeChanLights(scene,world,deps.addCollider);}
+
+      performance.measure('lm:publish:'+e.name,{start:publishStart,duration:performance.now()-publishStart});
+      console.info('[lmproc]',e.name,JSON.stringify(state.built[e.name]));
+    } catch(error){state.error=String(error.stack||error);console.error('[lmproc] deferred build failed',e.name,error);throw error;}
+    finally {state.pending--;}
+  };
+  const scheduled=await buildNearestFirst(list,spawn,{build,ready,idle:async fn=>{
+    await scheduler.run((function*(){yield;})());return fn();
+  }});
+  state.initial=scheduled.initial;state.order=scheduled.ordered;
+  performance.mark('lm:initial-ready');
+  // No unhandled promise on a builder failure; diagnostics retain the failure.
+  state.done=scheduled.done.then(async()=>{if(xb9)await xb9.complete();state.complete=true;performance.mark('lm:all-ready');worker?.close();},error=>{state.error=String(error.stack||error);worker?.close();});
+  return state;
 }

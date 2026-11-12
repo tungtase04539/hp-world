@@ -16,10 +16,10 @@
 //  SÂN gạch phía tây (lối giữa lát đá + mạch chia ô) tới NGHI MÔN tứ trụ (lồng đèn, búp sen, tường cánh mái ngói) ở bờ đông ao,
 //  bia đá tên đình trước tam cấp (biển: CHỈ tên chính thức). Sân + nghi môn nằm NGOÀI footprint (≤ 43 m) trên nền trống sẵn có
 //  (citygen không đặt nhà giữa đình và ao) ⇒ lm_check chạy với --margin 45.
-// NGÂN SÁCH (lm_check): TIER 3 ≈ 20,8 k tam giác, TIER 1 ≈ 6,9 k; 5 call (tileVN, wood, stucco, stone, biển; flat ≈ 0).
+// A10: 6 draw thật (tileVN, wood, stucco, stone, pave, atlas rồng/biển); xem docs/A10_REPORT.md.
 import * as THREE from 'three';
 import { LITE } from '../device.js';
-import { COL, rgb, mixc, hash2, rng, seg, steps, vnRoof, vnRidge, gableRoof } from './kit.js';
+import { COL, rgb, mixc, hash2, rng, seg, steps, vnRoof, vnRidge, gableRoof, templeAtlas, ridgeDragonsSolid, ridgeMoon, lantern } from './kit.js';
 
 // SÂN GẠCH BÁT TRÀNG (FIXER v1): viên vuông ~0,3 m mạch vữa xám, loang màu từng viên — 1 tile texture = 2,4 m (8 × 8 viên).
 // Bản đầu: ô 5 m + mạch đá sẫm đọc thành "bãi đỗ xe", làm đình trông nhỏ (phản biện vòng 1).
@@ -108,7 +108,8 @@ export default {
     let ux = (P[1][0] - P[0][0] + P[2][0] - P[11][0]) / 2, uz = (P[1][1] - P[0][1] + P[2][1] - P[11][1]) / 2;
     const ul = Math.hypot(ux, uz); ux /= ul; uz /= ul;    // local X (≈ nam); local Z = (−uz, ux) ≈ tây
     k.frame(ox, oz, Math.atan2(-uz, ux), k.baseAt(P));
-    const B = k.builder();
+    const B = k.builder({ night: { wash: 0.16, height: 12 }, aliases: { flat: 'stone' } });
+    const sheet = templeAtlas('ĐÌNH HÀNG KÊNH', { sub: 'DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA' });
     const HI = k.hi;
 
     // ======== ĐẠI ĐÌNH ========
@@ -122,9 +123,11 @@ export default {
 
     // -- mái chảy 4 dốc (dựng TRƯỚC: cột/tường/bẩy bám đúng mặt mái thật, kể cả độ võng + đao cong) --
     const t0 = tileVerts(B);
-    const roof = vnRoof(B, -W2, -ZQ, W2, ZQ, EAVE, { rise: RISE, over: OVER, lift: 1.2, flare: 0.8, sag: 0.34, ridgeK: 0.56, color: C.tile, under: C.under, ns: seg(HI ? 30 : 22), nt: seg(HI ? 10 : 8), thick: TH });
+    const roof = vnRoof(B, -W2, -ZQ, W2, ZQ, EAVE, { rise: RISE, over: OVER, lift: 1.2, flare: 0.8, sag: 0.34, ridgeK: 0.56, color: C.tile, under: C.under, ns: seg(HI ? 30 : 22), nt: seg(HI ? 10 : 8), thick: TH, large: true });
     mottle(B, t0);
-    vnRidge(B, roof, { w: 0.62, h: 0.9, color: C.ridge });
+    vnRidge(B, roof, { w: 0.62, h: 0.9, color: C.ridge, dragons: false, pearl: false });
+    ridgeDragonsSolid(B, roof, { width: 3.6, height: 1.8, y: 0.8 });
+    ridgeMoon(B, roof);
     {   // dải chỉ tối giữa thân bờ nóc (đắp gờ) — 2 mặt
       const { R0, R1, yr } = roof, L = R1[0] - R0[0];
       B.mat('stucco').color(C.ridgeBand);
@@ -172,7 +175,7 @@ export default {
       const u0 = CX[i] + W2 + 0.24, u1 = CX[i + 1] + W2 - 0.24, w = u1 - u0, chai = i === 0 || i === bays.length - 1;
       // ô song trên xà: nền tối + chấn song gỗ (HI) | thưa (LO)
       const ys0 = yXa, ys1 = yTop - 0.18;
-      B.mat('flat').color(C.latBack); B.quad([u0, ys0, -0.14], [u1, ys0, -0.14], [u1, ys1, -0.14], [u0, ys1, -0.14]);
+      B.mat('flat').color(0x865d36).light(0.07); B.quad([u0, ys0, -0.14], [u1, ys0, -0.14], [u1, ys1, -0.14], [u0, ys1, -0.14]); B.light(0);
       B.mat('wood').color(C.latBar);
       const nb = Math.max(2, Math.round(w / (HI ? 0.13 : 0.3)));
       for (let j = 1; j < nb; j++) B.box(u0 + w * j / nb, (ys0 + ys1) / 2, -0.06, HI ? 0.045 : 0.06, ys1 - ys0, 0.06, { skip: ['top', 'bottom', 'nz'] });
@@ -317,7 +320,7 @@ export default {
         for (const [x0, x1, y0q, y1q] of [[a - 0.05, b + 0.05, ya - 0.05, ya], [a - 0.05, b + 0.05, yb, yb + 0.05], [a - 0.05, a, ya, yb], [b, b + 0.05, ya, yb]]) fq(x0, x1, y0q, y1q, zf + sz * 0.012);
         if (HI) { B.color(0x9e8f6c); const nch = Math.max(3, Math.floor((yb - ya) / 0.42)); for (let c = 0; c < nch; c++) { const yc = ya + (c + 0.5) * (yb - ya) / nch, hw = (b - a) * 0.28; fq(x - hw, x + hw, yc - 0.03, yc + 0.03, zf + sz * 0.01); fq(x - 0.03, x + 0.03, yc - 0.13, yc + 0.13, zf + sz * 0.01); } }
         const zl = GZ + sz * (w * 0.45 + 0.006), c = x - w * 0.2, d = x + w * 0.2, l0 = yl + 0.4, l1 = yl + 0.86;
-        B.mat('flat').color(C.gateDeep); fq(c, d, l0, l1, zl);
+        B.mat('flat').color(0xe2bc7c).light(0.52); fq(c, d, l0, l1, zl); B.light(0);
         B.mat('stucco').color(C.gateTrim); fq(x - 0.035, x + 0.035, l0, l1, zl + sz * 0.012); fq(c, d, (l0 + l1) / 2 - 0.035, (l0 + l1) / 2 + 0.035, zl + sz * 0.012);
       }
       k.collider(x, GZ, w * 0.75);
@@ -377,9 +380,12 @@ export default {
     B.mat('stone').color(C.stoneDark).box(SX, 0.2, SZ, 2.5, 0.4, 0.9, { skip: ['bottom'] });
     B.color(C.stele).box(SX, 0.4 + 0.75, SZ, 2.1, 1.5, 0.42, { skip: ['bottom'] });
     B.color(C.stoneDark).box(SX, 1.9 + 0.1, SZ, 2.35, 0.2, 0.56, { skip: ['bottom'] });
-    const S = k.builder();
-    S.use('sign', k.sign('ĐÌNH HÀNG KÊNH', { w: 1024, h: 256, bg: '#5c5850', fg: '#efe6cf', border: '#a39c8c', sub: 'DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA' }));
-    S.quad([SX - 0.95, 0.55, SZ + 0.215], [SX + 0.95, 0.55, SZ + 0.215], [SX + 0.95, 1.75, SZ + 0.215], [SX - 0.95, 1.75, SZ + 0.215], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    const S = B;
+    S.use('templeDetail', sheet.material).color(0xffffff);
+    S.quad([SX - 0.95, 0.55, SZ + 0.215], [SX + 0.95, 0.55, SZ + 0.215], [SX + 0.95, 1.75, SZ + 0.215], [SX - 0.95, 1.75, SZ + 0.215], sheet.sign);
+
+    // Đèn hiên theo năm gian giữa; tĩnh ở mọi TIER/reduced-motion.
+    for (let i=1;i<=5;i++) lantern(B,(CX[i]+CX[i+1])/2,ZQ+2.0,3.0,{size:1.12});
 
     // ======== VA CHẠM ========
     k.solid([[-PX, -PZ], [PX, -PZ], [PX, PZ], [-PX, PZ]], EAVE + RISE);

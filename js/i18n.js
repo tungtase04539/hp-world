@@ -1,8 +1,15 @@
+import {stringsA as talentStringsA} from './shared/talent/branches-a.js';
+import {stringsB as talentStringsB} from './shared/talent/branches-b.js';
+import {i18n as talentUiStrings} from './talent/ui/strings.js';
+import {roleStrings as talentRoleStrings} from './talent/roles/strings.js';
+import {groupStrings as talentGroupStrings} from '../content/talent/group/catalog.js';
+import { VI as VI_VOICE, EN as EN_VOICE } from './i18n_voice.js';
 // Song ngữ Việt - Anh
 // Đợt 1 (D1-2): chuỗi "Thấy nhau" nằm RIÊNG trong js/i18n_dot1.js (WP sau không sửa tệp i18n) rồi gộp vào
 // từ điển dưới đây — t()/tf() nhìn thấy mọi khoá mới như khoá cũ.
 import { VI as VI_DOT1, EN as EN_DOT1 } from './i18n_dot1.js';
 import { VI as VI_DOT2, EN as EN_DOT2 } from './i18n_dot2.js';   // Đợt 2 (D2-2, DOT2_SPEC §2.9) — cùng cách gộp
+export const dictionaries = {};
 export let lang = 'vi';
 
 // Chữ trong từ điển có thể chứa biến {N} {F}... (số địa danh/hoa thật của giai đoạn — quests.js đặt qua setVars).
@@ -13,10 +20,12 @@ const fill = (s) => (typeof s === 'string' && s.includes('{') ? s.replace(/\{(\w
 
 const dict = {
   vi: {
-    title: 'Hải Phòng 3D',
+    settingsTitle: 'Cài đặt', diagnosticsTitle: 'Chẩn đoán',
+    title: 'Phố Cảng',
+    cityxMallLabel: 'Trung tâm thương mại',
     subtitle: 'Thành phố Hoa Phượng Đỏ',
     intro: 'Dạo bộ, chạy xe máy giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật: Nhà hát lớn, Quán hoa, chợ Sắt, nhà thờ lớn, ga, bưu điện, bờ sông Cấm và cầu Hoàng Văn Thụ.',
-    start: '▶ Bắt đầu khám phá',
+    start: 'CHƠI NGAY',
     ctlMove: 'Di chuyển', ctlRun: 'Chạy', ctlJump: 'Nhảy (đang lái: bấm còi)',
     ctlInteract: 'Tương tác / Lên & xuống xe',
     ctlCam: 'Kéo chuột (vuốt) xoay camera · lăn chuột (chụm 2 ngón) để zoom · Esc đóng bảng',
@@ -31,20 +40,20 @@ const dict = {
     q3: 'Nhà thám hiểm', q3d: 'Khám phá {N} địa danh trong khu trung tâm',
     qDone: 'Hoàn thành!',
     questComplete: '🎉 Hoàn thành nhiệm vụ',
-    allComplete: '🏆 Bạn đã trở thành Người con của Thành phố Cảng!',
+    allComplete: '🏆 Đã nhận danh hiệu Người con của Thành phố Cảng!',
     discovered: '📍 Đã khám phá',
     pickedFlower: '🌺 Nhặt được hoa phượng',
     talkTo: 'Nói chuyện với',
     read: 'Xem thông tin',
     mount: 'Lên', dismount: 'Xuống',
     pressE: 'Nhấn', tapBtn: 'chạm ✦',
-    vMotorbike: 'xe máy', vCyclo: 'xích lô', vBoat: 'thuyền',
-    mgTitle: '🍜 Nấu Bánh Đa Cua',
-    mgDesc: 'Chọn đúng 5 nguyên liệu làm nên bát bánh đa cua trứ danh Hải Phòng!',
+    vMotorbike: 'xe máy', vCyclo: 'xích lô', vBoat: 'thuyền', vBike: 'xe đạp', vCar: 'ô tô',
+    mgTitle: '🍜 Nấu bánh đa cua',
+    mgDesc: 'Cô Ba chờ sẵn rồi. Chọn 5 nguyên liệu cho bát bánh đa cua nhé.',
     mgCook: '🔥 Nấu!',
-    mgNeed5: 'Hãy chọn đúng 5 nguyên liệu nhé!',
-    mgWin: '🎉 Tuyệt vời! Một bát bánh đa cua chuẩn vị Hải Phòng!',
-    mgLose: '😅 Chưa đúng rồi! Nghĩ xem món này cần gì nhé...',
+    mgNeed5: 'Cần đúng 5 nguyên liệu nhé.',
+    mgWin: '🍜 Đủ vị rồi, múc ra bát thôi!',
+    mgLose: 'Còn thiếu vị gì đấy. Xem lại nguyên liệu nhé.',
     rotateHint: 'Xoay ngang điện thoại để có trải nghiệm đẹp nhất nhé!',
     rotateDismiss: 'Vẫn chơi màn hình dọc',
     helpTitle: 'Hướng dẫn',
@@ -64,7 +73,8 @@ const dict = {
       Trời sẽ tối dần — ngắm hoàng hôn trên sông Cấm nhé!
       <p style="margin-top:10px;font-size:11px;color:#8fb8d8">Dữ liệu bản đồ © OpenStreetMap contributors (ODbL) ·
       footprint nhà: Overture Maps (OSM ODbL, Microsoft ML Buildings ODbL, Google Open Buildings CC BY 4.0) ·
-      mô hình địa danh: Meshy AI dựng từ ảnh, phần lớn từ Wikimedia Commons (giấy phép theo từng ảnh) — danh sách tác giả và giấy phép từng ảnh đang được bổ sung</p>`,
+      Phủ đất xa: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; Zanaga et al. (2022), CC BY 4.0, doi:10.5281/zenodo.7254221 ·
+      Địa danh: dựng thủ tục và mô hình Meshy AI; hồ sơ nguồn ảnh của một số tài sản chưa đầy đủ. <a href="content/horizon/LICENSE.txt" target="_blank" rel="noopener">Giấy phép dữ liệu toàn cảnh</a></p>`,
     time: 'Giờ',
     // ---- MP-2 C1: màn tiêu đề online, trạng thái mạng, chat (js/net/net.js, js/ui/chat.js) ----
     mpNickPh: 'Biệt danh (3–16 ký tự, gõ có dấu được)',
@@ -109,6 +119,11 @@ const dict = {
     mpErr_network: 'Không kết nối được máy chủ. Bạn vẫn có thể chơi một mình.',
     mpErr_timeout: 'Máy chủ không trả lời. Bạn vẫn có thể chơi một mình.',
     mpErr_invite_required: 'Lần đầu vào thành phố cần có mã mời.',
+    mpErr_registration_closed: 'Đăng ký đang tạm đóng. Bạn hãy quay lại sau.',
+    mpErr_registration_daily_limit: 'Mạng này đã đạt giới hạn đăng ký hôm nay. Bạn hãy thử lại vào ngày mai.',
+    mpErr_bot_check_failed: 'Chưa xác minh được. Bạn hãy thử đăng ký lại.',
+    mpErr_proof_required: 'Bước xác minh đã hết hạn hoặc chưa hoàn tất. Bạn hãy thử lại.',
+    mpErr_maintenance: 'Máy chủ đang bảo trì. Bạn hãy xem trang trạng thái và quay lại sau.',
     mpErr_invite_invalid: 'Mã mời không đúng hoặc đã hết lượt dùng.',
     mpErr_nickname_taken: 'Biệt danh này đã có quá nhiều người dùng — hãy chọn tên khác.',
     mpErr_nick_length: 'Biệt danh phải dài 3–16 ký tự.',
@@ -180,8 +195,8 @@ const dict = {
     ageOpt_14_15: '14–15 tuổi',
     ageOpt_16_17: '16–17 tuổi',
     ageOpt_18: 'Từ 18 tuổi trở lên',
-    ageBlocked: 'Hải Phòng 3D dành cho người từ 12 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 12 tuổi, bạn quay lại chơi cùng mọi người nhé.',
-    mpErr_age_blocked: 'Hải Phòng 3D dành cho người từ 12 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 12 tuổi, bạn quay lại chơi cùng mọi người nhé.',
+    ageBlocked: 'Phố Cảng dành cho người từ 16 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 16 tuổi, bạn quay lại chơi cùng mọi người nhé.',
+    mpErr_age_blocked: 'Phố Cảng dành cho người từ 16 tuổi trở lên. Cảm ơn bạn đã ghé thăm! Khi đủ 16 tuổi, bạn quay lại chơi cùng mọi người nhé.',
     mpErr_age_band_required: 'Bạn hãy chọn nhóm tuổi trước khi vào thành phố.',
     mpErr_bad_age_band: 'Nhóm tuổi không hợp lệ — hãy chọn lại.',
     mpErr_age_change_denied: 'Nhóm tuổi đã khai chỉ có thể giữ nguyên hoặc chọn nhóm nhỏ hơn.',
@@ -234,14 +249,16 @@ const dict = {
     delErr_rate_limited: 'Bạn vừa gửi nhiều lần. Hãy thử lại sau ít phút.',
     delErr_unauthorized: 'Máy chủ không còn tài khoản này (có thể đã được xoá).',
     delErr_banned: 'Tài khoản này đang bị cấm chơi nên hiện chưa gửi được yêu cầu xoá từ trong game.',
-    delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Hải Phòng 3D!',
+    delGone: 'Tài khoản của bạn đã được xoá theo yêu cầu. Cảm ơn bạn đã chơi Phố Cảng!',
     mpKick_9: ' (tài khoản đã được xoá theo yêu cầu)',
   },
   en: {
-    title: 'Hai Phong 3D',
+    settingsTitle: 'Settings', diagnosticsTitle: 'Diagnostics',
+    title: 'Phố Cảng',
+    cityxMallLabel: 'Shopping centre',
     subtitle: 'City of Red Flamboyant Flowers',
-    intro: 'Walk and ride a motorbike through downtown Hai Phong, built 1:1 from real map data: the Opera House, Flower Kiosks, Sat market, cathedral, station, post office, the Cam riverside and Hoang Van Thu bridge.',
-    start: '▶ Start exploring',
+    intro: 'Explore central Hải Phòng at 1:1 scale: Nhà hát lớn (Opera House), Quán hoa (flower kiosks), Chợ Sắt (Iron Market), sông Cấm (Cấm River) and cầu Hoàng Văn Thụ (bridge).',
+    start: 'PLAY NOW',
     ctlMove: 'Move', ctlRun: 'Run', ctlJump: 'Jump (riding: horn)',
     ctlInteract: 'Interact / Mount & dismount',
     ctlCam: 'Drag (swipe) to rotate camera · scroll (pinch) to zoom · Esc closes panels',
@@ -252,24 +269,24 @@ const dict = {
       'Check <b>chrome://gpu</b>: the WebGL line should say “Hardware accelerated”.',
     dlgNext: 'E / Tap to continue ▸ · Esc to skip',
     q1: 'Falling Petals', q1d: 'Collect {F} glowing flamboyant flowers downtown',
-    q2: 'Taste of the Port', q2d: 'Cook banh da cua with Ms. Ba',
+    q2: 'Taste of the Port', q2d: 'Cook bánh đa cua (crab noodle soup) with Cô Ba',
     q3: 'The Explorer', q3d: 'Discover {N} downtown landmarks',
     qDone: 'Done!',
     questComplete: '🎉 Quest complete',
-    allComplete: '🏆 You are now a true child of the Port City!',
+    allComplete: '🏆 Title earned: Child of the Port City!',
     discovered: '📍 Discovered',
     pickedFlower: '🌺 Picked a flamboyant flower',
     talkTo: 'Talk to',
     read: 'View info',
     mount: 'Ride', dismount: 'Get off',
     pressE: 'Press', tapBtn: 'tap ✦',
-    vMotorbike: 'motorbike', vCyclo: 'cyclo', vBoat: 'boat',
-    mgTitle: '🍜 Cook Banh Da Cua',
-    mgDesc: 'Pick the 5 correct ingredients of Hai Phong\'s famous crab noodle soup!',
+    vMotorbike: 'motorbike', vCyclo: 'cyclo', vBoat: 'boat', vBike: 'bicycle', vCar: 'car',
+    mgTitle: '🍜 Cook bánh đa cua',
+    mgDesc: 'Cô Ba is ready. Pick five ingredients for a bowl of crab noodle soup.',
     mgCook: '🔥 Cook!',
-    mgNeed5: 'Please pick exactly 5 ingredients!',
-    mgWin: '🎉 Perfect! A true Hai Phong banh da cua!',
-    mgLose: '😅 Not quite! Think about what this dish really needs...',
+    mgNeed5: 'You need exactly five ingredients.',
+    mgWin: '🍜 That’s the flavour. Time to serve!',
+    mgLose: 'Something’s missing. Take another look at the ingredients.',
     rotateHint: 'Rotate your phone to landscape for the best experience!',
     rotateDismiss: 'Keep playing in portrait',
     helpTitle: 'How to play',
@@ -278,18 +295,19 @@ const dict = {
       <b>E</b> — talk, view landmarks, mount/dismount · <b>Esc</b> — close panels/dialogue<br>
       <b>Drag mouse</b> — rotate camera · <b>Scroll</b> — zoom · 🏍️ button — call a motorbike<br>
       On mobile: joystick on the left (push fully to run), ✦ to interact, ⤒ to jump, swipe to rotate, pinch to zoom.
-      <h4>The world — REAL downtown Hai Phong at 1:1 scale</h4>
+      <h4>The world — REAL downtown Hải Phòng at 1:1 scale</h4>
       One metre in the game is one metre in reality: streets, rivers, lakes and landmarks come from real map data
-      (OpenStreetMap), buildings from real footprints. This stage opens <b>downtown within ~1.6 km</b> of the Opera House:
-      Flower Kiosks, Le Chan monument, Tam Bac lake, Sat market, cathedral, station, post office, museum, Nghe temple,
-      the Cam riverside, Hoang Van Thu bridge and the port. <b>{N} landmarks</b> to discover — check the <b>minimap</b>!
+      (OpenStreetMap), buildings from real footprints. Explore <b>downtown within ~1.6 km</b> of Nhà hát lớn (Opera House):
+      Quán hoa (flower kiosks), Tượng đài Nữ tướng Lê Chân (monument), Hồ Tam Bạc (lake), Chợ Sắt (Iron Market),
+      Đền Nghè (temple), sông Cấm (Cấm River), cầu Hoàng Văn Thụ (bridge) and more. Find <b>{N} landmarks</b> on the <b>minimap</b>.
       <h4>Tips</h4>
       Walking ~11 km/h, running ~25 km/h, motorbike up to ~58 km/h — call a motorbike for longer trips. Traffic keeps to
-      the RIGHT like in real Vietnam, so look before crossing. Boats wait at Ben Binh pier (Cam river). Glowing
-      flamboyant flowers lie along downtown streets. Time passes — enjoy the sunset over the Cam river!
+      the RIGHT like in real Vietnam, so look before crossing. Boats wait at Bến Bính pier (sông Cấm). Glowing
+      flamboyant flowers lie along downtown streets. Time passes — enjoy the sunset over sông Cấm!
       <p style="margin-top:10px;font-size:11px;color:#8fb8d8">Map data © OpenStreetMap contributors (ODbL) ·
       building footprints: Overture Maps (OSM ODbL, Microsoft ML Buildings ODbL, Google Open Buildings CC BY 4.0) ·
-      landmark models: Meshy AI from photos, mostly from Wikimedia Commons (licence per photo) — the list of photo authors and licences is being compiled</p>`,
+      Distant land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; Zanaga et al. (2022), CC BY 4.0, doi:10.5281/zenodo.7254221 ·
+      Landmarks: procedural models and Meshy AI models; some image source records remain incomplete. <a href="content/horizon/LICENSE.txt" target="_blank" rel="noopener">Panorama data licences</a></p>`,
     time: 'Time',
     // ---- MP-2 C1 ----
     mpNickPh: 'Nickname (3–16 characters)',
@@ -334,6 +352,11 @@ const dict = {
     mpErr_network: 'Cannot reach the server. You can still play solo.',
     mpErr_timeout: 'The server did not answer. You can still play solo.',
     mpErr_invite_required: 'An invite code is needed the first time.',
+    mpErr_registration_closed: 'Registration is temporarily closed. Please return later.',
+    mpErr_registration_daily_limit: 'This network has reached today’s registration limit. Please try tomorrow.',
+    mpErr_bot_check_failed: 'Verification failed. Please try registering again.',
+    mpErr_proof_required: 'Verification expired or is incomplete. Please try again.',
+    mpErr_maintenance: 'The server is under maintenance. Please check its status page and return later.',
     mpErr_invite_invalid: 'The invite code is wrong or used up.',
     mpErr_nickname_taken: 'Too many players use this nickname — pick another one.',
     mpErr_nick_length: 'Nicknames must be 3–16 characters long.',
@@ -405,8 +428,8 @@ const dict = {
     ageOpt_14_15: '14–15 years old',
     ageOpt_16_17: '16–17 years old',
     ageOpt_18: '18 and over',
-    ageBlocked: 'Hai Phong 3D is for players aged 12 and up. Thanks for visiting! Come back and play with everyone when you turn 12.',
-    mpErr_age_blocked: 'Hai Phong 3D is for players aged 12 and up. Thanks for visiting! Come back and play with everyone when you turn 12.',
+    ageBlocked: 'Phố Cảng is for players aged 16 and up. Thanks for visiting! Come back when you turn 16.',
+    mpErr_age_blocked: 'Phố Cảng is for players aged 16 and up. Thanks for visiting! Come back when you turn 16.',
     mpErr_age_band_required: 'Please choose your age group before entering the city.',
     mpErr_bad_age_band: 'Invalid age group — please choose again.',
     mpErr_age_change_denied: 'A declared age group can only stay the same or go down.',
@@ -437,7 +460,7 @@ const dict = {
     chatMode_5: 'Typing is temporarily turned off on the server; everyone is using preset phrases.',
     chatMode_6: 'Declare your age group on the main screen to use the full chat features.',
     // ---- D0-12: data policy + reload-loop dialog (js/bootguard.js) ----
-    privacyLink: 'Privacy & data (in Vietnamese)',
+    privacyLink: 'Privacy & data',
     reloadLoopTitle: 'Reloading again and again',
     reloadLoopBody: 'This page has been reloaded several times — your device may be low on memory. Close some tabs and other apps, then try again.',
     reloadLoopRetry: 'Try again',
@@ -458,17 +481,25 @@ const dict = {
     delErr_rate_limited: 'You have sent this several times. Please try again in a few minutes.',
     delErr_unauthorized: 'The server no longer has this account (it may already be deleted).',
     delErr_banned: 'This account is banned, so the deletion request cannot be sent from the game for now.',
-    delGone: 'Your account has been deleted as requested. Thank you for playing Hai Phong 3D!',
+    delGone: 'Your account has been deleted as requested. Thank you for playing Phố Cảng!',
     mpKick_9: ' (account deleted on request)',
   },
 };
 
 // Đợt 1: gộp một lần, ngay sau khi từ điển Đợt 0 được khai báo. Khoá Đợt 1 không trùng tên khoá Đợt 0 (đã rà
 // toàn bộ §3 với i18n.js); nếu sau này trùng thì bản Đợt 1 thắng — đúng ý "D1-2 viết một lần".
+Object.assign(dict.vi, VI_VOICE);
+Object.assign(dict.en, EN_VOICE);
 Object.assign(dict.vi, VI_DOT1);
 Object.assign(dict.en, EN_DOT1);
 Object.assign(dict.vi, VI_DOT2);
 Object.assign(dict.en, EN_DOT2);
+
+for(const locale of ['vi','en']){
+ for(const [key,value] of Object.entries({...talentRoleStrings,...talentGroupStrings}))if(typeof value?.[locale]==='string')dict[locale][key]=value[locale];
+ Object.assign(dict[locale],talentStringsA[locale],talentStringsB[locale],talentUiStrings[locale]);
+}
+Object.assign(dictionaries, dict);
 
 export function t(key) {
   return fill((dict[lang] && dict[lang][key]) ?? dict.vi[key] ?? key);

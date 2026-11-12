@@ -1,5 +1,8 @@
 import * as THREE from 'three';
+import { gfx2On, applyWater2 } from './gfx/water/water2.js';
 import { WATER, waterSD, LAKE_POLY } from './terrain.js';
+import { NIGHT_U } from './daynight.js';
+import { TIER } from './device.js';
 
 // ============ MẶT NƯỚC (Đợt 3 WP5) — vật liệu + bản đồ bờ/hồ ============
 // Một plane khổng lồ duy nhất (world.js) dùng vật liệu này. MỘT NGUỒN MÀU: chính file này (daynight KHÔNG ghi đè màu
@@ -21,6 +24,89 @@ import { WATER, waterSD, LAKE_POLY } from './terrain.js';
 export const WATER_COL = { river: 0x5b5a46, lake: 0x34443f, shore: 0x6c6449 };
 const SHORE_HALF = 2048, SHORE_N = 512, SHORE_STEP = (2 * SHORE_HALF) / SHORE_N;   // 8 m
 const ENC = 127 / 40;          // đơn vị mã / mét
+
+// A15: dải chân trời đèn cảng, cùng sodium của daynight (ffd59a) và trắng dịu
+// của night_parks (bddfed). Đây là IBL xấp xỉ, không phải ảnh gương công trình.
+// Nướng/blur một lần trên CPU; một lần đọc thêm, dùng lại normal của PBR.
+export function makeCityLightTexture() {
+  const W = 256, H = 16, raw = new Float32Array(W * 3);
+  const warm = new THREE.Color(0xffd59a), cool = new THREE.Color(0xbddfed);
+  let seed = 151;
+  const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let k = 0; k < 38; k++) {
+    const centre = rnd() * W, width = 0.7 + rnd() * 2.0;
+    const energy = 0.18 + rnd() * 0.65, col = k % 6 === 0 ? cool : warm;
+    for (let x = 0; x < W; x++) {
+      const dx = Math.min(Math.abs(x - centre), W - Math.abs(x - centre));
+      const a = Math.exp(-dx * dx / (2 * width * width)) * energy;
+      raw[x * 3] += col.r * a; raw[x * 3 + 1] += col.g * a; raw[x * 3 + 2] += col.b * a;
+    }
+  }
+  const data = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    // Lọc ngang 1-2-3-2-1, quấn liền azimuth; đuôi phản xạ tắt êm.
+    const band = Math.pow(1 - y / (H - 1), 1.7);
+    for (let c = 0; c < 3; c++) {
+      let v = 0;
+      for (let j = -2; j <= 2; j++) v += raw[((x + j + W) % W) * 3 + c] * (3 - Math.abs(j)) / 9;
+      data[(y * W + x) * 4 + c] = Math.round(Math.min(1, v) * band * 255);
+    }
+    data[(y * W + x) * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  tex.colorSpace = THREE.NoColorSpace; tex.needsUpdate = true;
+  return tex;
+}
+
+export const WATER_NIGHT_GLSL = /* glsl */`
+  // Uniform branch: exact zero by day, including no extra texture read.
+  if (uNight > 0.0) {
+    vec3 hpView = normalize(vViewPosition);
+    vec3 hpRay = inverseTransformDirection(reflect(-hpView, normal), viewMatrix);
+    float hpAzimuth = atan(hpRay.z, hpRay.x) * 0.15915494 + 0.5;
+    float hpBand = abs(hpRay.y);
+    vec3 hpCity = texture2D(tCityLights, vec2(hpAzimuth, hpBand)).rgb;
+    // Normal đã lọc tạo vệt đứt/li ti; không hash theo khung, không clock mới.
+    float hpFacing = clamp(dot(normal, hpView), 0.0, 1.0);
+    float hpGrazing = 1.0 - hpFacing;
+    float hpFresnel = 0.08 + 0.72 * hpGrazing * hpGrazing * hpGrazing;
+    float hpRipple = 0.5 + 0.5 * smoothstep(0.90, 1.0, dot(normal, nonPerturbedNormal));
+    float hpCityReach = 1.0 - smoothstep(1900.0, 3200.0, max(abs(vHpWXZ.x), abs(vHpWXZ.y)));
+    totalEmissiveRadiance += hpCity * (uNight * uCityGain * hpFresnel * hpRipple * hpCityReach);
+  }
+`;
+
+// Horizon có thể kéo plane lên >200 km. Hai tam giác xuyên near plane làm
+// SwiftShader nội suy sai cả world position/fog (mặt nước thành một màu sương).
+// Chia đúng mặt phẳng quanh nội đô: 72 tam giác, UV/màu/cao độ không đổi,
+// không thêm mesh/draw. Không dùng thời gian khung CPU để chọn mức chia.
+export function stabilizeWaterPlane(geometry, cx, cz) {
+  if (geometry.userData.a15Stable || !(geometry.parameters?.width > 10000)) return false;
+  const p = geometry.attributes.position, uv = geometry.attributes.uv;
+  const w = geometry.parameters.width, d = geometry.parameters.height;
+  const xs = [...new Set([-w / 2, ...[-2048, -1024, 0, 1024, 2048].map(x => x - cx), w / 2])].filter(x => x >= -w / 2 && x <= w / 2).sort((a, b) => a - b);
+  const ys = [...new Set([-d / 2, ...[-2048, -1024, 0, 1024, 2048].map(z => cz - z), d / 2])].filter(y => y >= -d / 2 && y <= d / 2).sort((a, b) => b - a);
+  // Affine UV từ CHÍNH plane hiện tại, kể cả bản mở rộng của horizon.
+  const uScale = (uv.getX(1) - uv.getX(0)) / (p.getX(1) - p.getX(0));
+  const row = (geometry.parameters.widthSegments || 1) + 1;
+  const vScale = (uv.getY(row) - uv.getY(0)) / (p.getY(row) - p.getY(0));
+  const u0 = uv.getX(0) - p.getX(0) * uScale, v0 = uv.getY(0) - p.getY(0) * vScale;
+  const pos = [], normals = [], tex = [], index = [];
+  for (const y of ys) for (const x of xs) { pos.push(x, y, 0); normals.push(0, 0, 1); tex.push(u0 + x * uScale, v0 + y * vScale); }
+  for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
+    const a = j * xs.length + i, b = a + xs.length;
+    index.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  geometry.dispose();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(tex, 2));
+  geometry.setIndex(index); geometry.computeBoundingBox(); geometry.computeBoundingSphere();
+  geometry.userData.a15Stable = true;
+  return true;
+}
 
 // Normal map nước THỦ TỤC 256² LẶP ĐƯỢC: value-noise 3 tầng (lưới 8/16/32, bọc mép → tile liền) → cao độ →
 // pháp tuyến (sai phân trung tâm bọc mép) → mã hoá RGB. Ô 9 m. (Kiểm toán 2026-09: nước phẳng nhìn y hệt mặt đường nhựa.)
@@ -126,20 +212,38 @@ export function makeShoreTexture() {
 export function makeWaterMaterial(W, D) {
   const normal = makeWaterNormal(W, D);
   const shore = makeShoreTexture();
+  const city = makeCityLightTexture();
   const mat = new THREE.MeshStandardMaterial({
     color: WATER_COL.river, roughness: 0.2, metalness: 0.0,
     normalMap: normal, normalScale: new THREE.Vector2(0.15, 0.15),
   });
   mat.name = 'water';
+  const pendingPlanes = new WeakSet();
+  mat.onBeforeRender = (_renderer, _scene, _camera, geometry, object) => {
+    if (geometry.userData.a15Stable || !(geometry.parameters?.width > 10000) || pendingPlanes.has(geometry)) return;
+    pendingPlanes.add(geometry);
+    // WebGLObjects đã upload geometry trước onBeforeRender. Thay ở cuối lượt
+    // JS để frame hiện tại không đọc VAO/buffer cũ cùng attribute mới.
+    queueMicrotask(() => {
+      if (object.geometry !== geometry) return;
+      const stable = geometry.clone();
+      stabilizeWaterPlane(stable, object.position.x, object.position.z);
+      object.geometry = stable; geometry.dispose();
+    });
+  };
   const lin = (hex) => new THREE.Color(hex);   // Color(hex) = sRGB → tuyến tính (ColorManagement r160)
   mat.userData.shore = shore;
+  mat.userData.cityLights = city;
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uNight = NIGHT_U;
+    sh.uniforms.tCityLights = { value: city };
+    sh.uniforms.uCityGain = { value: TIER === 0 ? 0.14 : 0.18 };
     sh.uniforms.tShore = { value: shore };
     sh.uniforms.uLakeCol = { value: lin(WATER_COL.lake) };
     sh.uniforms.uShoreCol = { value: lin(WATER_COL.shore) };
     sh.vertexShader = 'varying vec2 vHpWXZ;\n' + sh.vertexShader.replace('#include <project_vertex>',
       '#include <project_vertex>\n\tvHpWXZ = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
-    sh.fragmentShader = 'varying vec2 vHpWXZ;\nuniform sampler2D tShore;\nuniform vec3 uLakeCol, uShoreCol;\n' + sh.fragmentShader
+    sh.fragmentShader = 'varying vec2 vHpWXZ;\nuniform sampler2D tShore, tCityLights;\nuniform float uNight, uCityGain;\nuniform vec3 uLakeCol, uShoreCol;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
 	vec2 hpSuv = vHpWXZ / ${(2 * SHORE_HALF).toFixed(1)} + 0.5;
 	float hpIn = step( 0.0, hpSuv.x ) * step( hpSuv.x, 1.0 ) * step( 0.0, hpSuv.y ) * step( hpSuv.y, 1.0 );
@@ -152,7 +256,9 @@ export function makeWaterMaterial(W, D) {
 	diffuseColor.rgb = mix( diffuseColor.rgb, uShoreCol, hpShoreW * mix( 0.75, 0.3, hpLake ) );
 	diffuseColor.rgb += vec3( 0.026, 0.025, 0.022 ) * mix( 1.0, 0.4, hpLake ) * hpIn * ( 1.0 - smoothstep( 0.6, 2.2, hpDepth ) ) * step( -1.0, hpDepth );`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-	roughnessFactor = mix( roughnessFactor, 0.32, hpShoreW * 0.8 );`);
+	roughnessFactor = mix( roughnessFactor, 0.32, hpShoreW * 0.8 );`)
+      .replace('#include <emissivemap_fragment>', WATER_NIGHT_GLSL + '\n#include <emissivemap_fragment>');
   };
+  if (typeof gfx2On === 'function' && gfx2On('water')) applyWater2(mat, { shore, normal, city });
   return { mat, normal };
 }

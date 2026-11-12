@@ -30,20 +30,25 @@ function renderGrid() {
   const grid = document.getElementById('mgGrid');
   grid.innerHTML = '';
   for (const ing of INGREDIENTS) {
-    const div = document.createElement('div');
+    const div = document.createElement('button'); div.type='button';
     div.className = 'mgItem' + (selected.has(ing.id) ? ' sel' : '');
-    div.innerHTML = `<span class="emo">${ing.emo}</span><span class="nm">${lang === 'en' ? ing.en : ing.vi}</span>`;
+    div.setAttribute('aria-pressed',String(selected.has(ing.id)));
+    div.innerHTML = `<span class="emo" aria-hidden="true">${ing.emo}</span><span class="nm">${lang === 'en' ? ing.en : ing.vi}</span>`;
     div.addEventListener('click', () => {
       audio?.sfx('click');
       if (selected.has(ing.id)) selected.delete(ing.id);
       else selected.add(ing.id);
       div.classList.toggle('sel');
+      div.setAttribute('aria-pressed',String(selected.has(ing.id)));
     });
     grid.appendChild(div);
   }
 }
 
 export function openMinigame(done) {
+  audio?.setTask(true);
+  audio?.event('quest.accept');
+  audio?.say({ ideaId: 'I59' }, undefined, 'coba', 2);
   onDone = done;
   selected = new Set();
   document.getElementById('mgMsg').textContent = '';
@@ -53,6 +58,8 @@ export function openMinigame(done) {
 }
 
 export function closeMinigame() {
+  audio?.setTask(false);
+  audio?.stopSpeech();
   document.getElementById('minigame').classList.add('hidden');
   if (onDone) { const f = onDone; onDone = null; f(false); }
 }

@@ -12,6 +12,7 @@
 // thread — không cần luồng chính) → màn hình không bao giờ "chết đứng".
 // Trọng số % từng bước: đo thật trên máy này ở lần khởi động trước (localStorage hp3d.bootProfile.v1), lần đầu
 // dùng số mặc định đo trên Radeon 890M (TIER 3, 2026-10-04).
+import { PUBLIC_SOLO } from './solo.js';
 import { t, tf, tx, onLangChange } from './i18n.js';
 
 const STEPS = {
@@ -60,6 +61,7 @@ export function createBoot() {
   const bar = document.getElementById('bootBar');
   const fill = document.getElementById('bootFill');
   const txt = document.getElementById('bootTxt');
+  if (bar) { bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Phố Cảng'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); }
   const prof = loadProfile();
   const weight = (k) => Math.max(30, (prof && prof[k] > 0 ? prof[k] : STEPS[k].w));
   const total = ORDER.reduce((s, k) => s + weight(k), 0);
@@ -67,14 +69,15 @@ export function createBoot() {
   let cur = null, curAt = 0, doneW = 0, lastPaint = performance.now();
   let ready = false, pendingStart = false, onStart = null, t0 = performance.now();
   // D2-12: dòng mẹo dưới thanh tiến trình. Đổi văn bản theo ngôn ngữ mà KHÔNG nhảy sang mẹo khác.
-  let tipEl = null, tipTimer = 0, tipN = 0;
+  let tipEl = document.getElementById('bootTip'), tipTimer = 0, tipN = 0;
   const paintTip = () => { if (tipEl) tipEl.textContent = tf('tip' + (tipN + 1)); };
   if (bar && bar.parentNode && typeof document !== 'undefined') {
-    tipEl = document.createElement('div');
+    const existingTip=!!tipEl;
+    tipEl ||= document.createElement('div');
     tipEl.id = 'bootTip';
     tipEl.className = 'boot-tip';
-    tipEl.style.cssText = 'margin:8px auto 0;max-width:min(560px,86vw);font-size:13px;line-height:1.45;color:#bfe3ff;text-align:center;min-height:19px';
-    bar.insertAdjacentElement('afterend', tipEl);
+    tipEl.classList.add('pc-kit');
+    if(!existingTip)bar.insertAdjacentElement('afterend', tipEl);
     paintTip();
     tipTimer = setInterval(() => { tipN = (tipN + 1) % TIP_COUNT; paintTip(); }, TIP_MS);
     onLangChange(paintTip);
@@ -83,12 +86,14 @@ export function createBoot() {
   function render(frac) {
     const pct = Math.max(1, Math.min(99, Math.round(frac * 100)));
     if (fill) fill.style.width = pct + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(pct));
+    const percent=document.getElementById('bootPercent');if(percent)percent.textContent=pct+'%';
     const label = tx(cur ? STEPS[cur] : { vi: 'Đang tải mã', en: 'Loading code' });
     if (txt) txt.textContent = `${label}… ${pct}%`;
     if (btn && !ready) {
       btn.textContent = pendingStart
-        ? tx({ vi: `⏳ Vào ngay khi xong… ${pct}%`, en: `⏳ Starting as soon as ready… ${pct}%` })
-        : tx({ vi: `⏳ Đang dựng thành phố… ${pct}%`, en: `⏳ Building the city… ${pct}%` });
+        ? tx({ vi: `Vào ngay khi xong… ${pct}%`, en: `Starting as soon as ready… ${pct}%` })
+        : tx({ vi: `Đang dựng thành phố… ${pct}%`, en: `Building the city… ${pct}%` });
     }
   }
   function close(now) {
@@ -116,14 +121,36 @@ export function createBoot() {
     const ms = Math.round(performance.now() - t0);
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(durs)); } catch (e) { }
     console.info('[boot] sẵn sàng sau', ms, 'ms (từ lúc dựng UI) — từng bước:', JSON.stringify(durs));
-    if (bar) bar.classList.add('ready');
+    if (bar) { bar.classList.add('ready'); bar.setAttribute('aria-valuenow', '100'); }
+    if (fill) fill.style.width = '100%';
+    const percent=document.getElementById('bootPercent');if(percent)percent.textContent='100%';
+    const title = document.getElementById('titleScreen');
+    const heading = title?.querySelector?.('[data-out-copy="loadingTitle"]');
+    const hello = title?.querySelector?.('[data-out-copy="loadingHello"]');
+    if (heading) heading.dataset.outCopy = 'readyTitle';
+    if (hello) hello.dataset.outCopy = 'readyHello';
+    // Reuse the front door's brand keys; keep the game's language switch in sync.
+    import('./brand.js').then(({ strings }) => {
+      const paintReady = () => {
+        for (const el of [heading, hello]) if (el) el.textContent = tx({vi:strings.vi[el.dataset.outCopy],en:strings.en[el.dataset.outCopy]});
+        if (txt) txt.textContent = tx({ vi: 'Thành phố đã sẵn sàng · 100%', en: 'City ready · 100%' });
+      };
+      onLangChange(paintReady); paintReady();
+    });
+    if (txt) {
+      txt.setAttribute('aria-live', 'polite');
+      // Standard screen-reader-only clipping; the visible percentage stays put.
+      Object.assign(txt.style, {position:'absolute',width:'1px',height:'1px',padding:'0',margin:'-1px',overflow:'hidden',clip:'rect(0, 0, 0, 0)',whiteSpace:'nowrap',border:'0'});
+    }
     if (btn) {
       btn.classList.remove('loading');
       btn.removeAttribute('aria-disabled');
       btn.setAttribute('data-i18n', 'start');   // trả lại cho setLang
-      btn.textContent = t('start');
+      btn.textContent = PUBLIC_SOLO ? tx({ vi: 'VÀO PHỐ', en: 'ENTER THE CITY' }) : t('start');
+      if (PUBLIC_SOLO) btn.removeAttribute('data-i18n');
     }
     if (pendingStart && onStart) onStart();
+    window.dispatchEvent(new Event('hp3d:boot-ready'));
     return { ms, durs };
   }
   // Nút Bắt đầu: bấm sớm thì GHI NHẬN (vào ngay khi dựng xong) — harness/ người chơi không bao giờ bị "nuốt" cú bấm.
@@ -145,11 +172,26 @@ export function createBoot() {
   // "Đang dựng…" quay mãi. Lỗi thoáng qua mà khởi động vẫn xong thì finish() ẩn thanh như thường.
   const onFail = () => {
     if (ready) return;
-    if (txt) txt.textContent = tx({ vi: '⚠️ Lỗi khi dựng thế giới — hãy tải lại trang', en: '⚠️ World build failed — please reload' });
-    if (fill) { fill.style.width = '100%'; fill.style.background = '#7a2b2b'; }
+    if (txt) txt.textContent = tx({ vi: 'Lỗi khi dựng thế giới — hãy tải lại trang', en: 'World build failed — please reload' });
+    if (fill) { fill.style.width = '100%'; fill.style.background = 'var(--alert)'; }
   };
   window.addEventListener('error', onFail);
   window.addEventListener('unhandledrejection', onFail);
+  // Chỉ mô tả tải GLB; finish()/readiness vẫn thuộc chuỗi boot của main.js.
+  let assetStatus = null;
+  const paintAssets = () => {
+    const el = document.getElementById('preloadTxt');
+    if (!el || !assetStatus) return;
+    const s = assetStatus;
+    const mib = (s.bodyBytes / 1048576).toFixed(1);
+    let label = tx({ vi: `Công trình gần: ${s.done}/${s.total} · GLB đã nhận đủ: ${mib} MiB`, en: `Nearby landmarks: ${s.done}/${s.total} · Completed GLB bodies: ${mib} MiB` });
+    if (s.retrying) label += tx({ vi: ` · Đang chờ thử lại: ${s.retrying} (tối đa 3 lần/bản)`, en: ` · Retrying: ${s.retrying} (up to 3 attempts/variant)` });
+    if (s.failed) label += tx({ vi: ` · Lỗi: ${s.failed}; tải lại trang để thử lại`, en: ` · Failed: ${s.failed}; reload to retry` });
+    el.textContent = label;
+    el.setAttribute('role', 'status');
+  };
+  window.addEventListener('hp3d:asset-progress', (e) => { assetStatus = e.detail; paintAssets(); });
+  onLangChange(paintAssets);
   render(0.01);
   return { step, finish, armStart, get ready() { return ready; }, durs, t0 };
 }

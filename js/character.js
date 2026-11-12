@@ -1,47 +1,25 @@
 import * as THREE from 'three';
-import { humanoidGeometry, SK, tube, box, ell } from './models_kit.js';
+import { createPlayerHold } from './player_hold.js';
+import { humanoidGeometry, SK, tube, box, ell, riderJoints, riderContacts, ik2 } from './models_kit.js';
 import { TIER } from './device.js';
 import { EMOTE_ANIM } from './emote_anim.js';   // D1-17a: dữ liệu 24 cử chỉ (thuần) — xem playEmote/tickEmote
 import { outfitById, propById } from './shared/roleplay.js';
 import { makePropMesh, PROP_BONE, PROP_ANCHOR } from './rp_props.js';
+import { attachHelmet } from './helmet.js';
+import { wearsHelmet } from './shared/helmets.js';
 
 // NHÂN VẬT CHƠI / NPC (Đợt 3 wave 2, W2-C): người kit (js/models_kit.js — tỉ lệ 7,5 đầu, cao 1,70 m, chi là ống elip
 // bo tròn, mặt/tóc/nón lá thật) dựng thành MỘT SkinnedMesh 11 xương (hông, thân, đầu, vai/khuỷu, hông/gối) → 1 draw
 // call + 1 bóng tròn mỗi nhân vật (trước: ~25 mesh capsule + ~25 Lambert riêng/người, dáng chibi).
 // API giữ nguyên: { group, legL, legR, armL, armR, head, torso, blob, walkT, animate(dt, speedRatio, time, speedMs), sit(on) }
 // — legL/armL/... là Bone (Object3D) nên mã cũ gán .rotation vẫn chạy. Quy ước: nhìn +Z; xoay X DƯƠNG đưa chi về SAU.
-// WEBGL1: chunk skinning của three r160 dùng textureSize()/texelFetch() (chỉ GLSL ES 3.0) → trên WebGL1 cả program màu
-// lẫn program bóng KHÔNG biên dịch, người chơi/NPC biến mất (phản biện W2-C). Thay chunk bằng bản texture2D với cỡ
-// texture xương CỐ ĐỊNH: mọi nhân vật đúng 11 xương → Skeleton.computeBoneTexture() = 8×8 (11·4 texel, làm tròn bội 4).
-// texture2D chạy cả WebGL2 (three #define texture2D texture) → 1 đường code cho mọi máy. Bóng: customDepthMaterial cùng vá.
-const NBONE = 11, BONE_TEX = Math.max(4, Math.ceil(Math.sqrt(NBONE * 4) / 4) * 4);
-const SKIN_PARS = /* glsl */`
-#ifdef USE_SKINNING
-  uniform mat4 bindMatrix;
-  uniform mat4 bindMatrixInverse;
-  uniform highp sampler2D boneTexture;
-  mat4 getBoneMatrix( const in float i ) {
-    float j = i * 4.0, d = 1.0 / ${BONE_TEX}.0;
-    float x = mod( j, ${BONE_TEX}.0 ), y = d * ( floor( j / ${BONE_TEX}.0 ) + 0.5 );
-    vec4 v1 = texture2D( boneTexture, vec2( d * ( x + 0.5 ), y ) );
-    vec4 v2 = texture2D( boneTexture, vec2( d * ( x + 1.5 ), y ) );
-    vec4 v3 = texture2D( boneTexture, vec2( d * ( x + 2.5 ), y ) );
-    vec4 v4 = texture2D( boneTexture, vec2( d * ( x + 3.5 ), y ) );
-    return mat4( v1, v2, v3, v4 );
-  }
-#endif
-`;
-const skinGL1 = (m, key) => {
-  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <skinning_pars_vertex>', SKIN_PARS); };
-  m.customProgramCacheKey = () => 'hp_hum_skin_v1|' + key;
-  return m;
-};
+// WebGL2 dùng chunk skinning chuẩn với texelFetch từ boneTexture.
 let _mat = null, _depth = null;
 // LITE (TIER ≤ 1): Lambert như kit người/xe (rẻ hơn, cùng kiểu ánh sáng); TIER ≥ 2: Standard (IBL trời daynight)
-const mat = () => (_mat || (_mat = skinGL1(TIER >= 2
+const mat = () => (_mat || (_mat = TIER >= 2
   ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, envMapIntensity: 0.7, name: 'hp_humanoid' })
-  : new THREE.MeshLambertMaterial({ vertexColors: true, name: 'hp_humanoid' }), TIER >= 2 ? 'std' : 'lam')));
-const depthMat = () => (_depth || (_depth = skinGL1(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'depth')));
+  : new THREE.MeshLambertMaterial({ vertexColors: true, name: 'hp_humanoid' })));
+const depthMat = () => (_depth || (_depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })));
 const v = (a, b) => new THREE.Vector3(a[0] - (b ? b[0] : 0), a[1] - (b ? b[1] : 0), a[2] - (b ? b[2] : 0));
 
 export function makeHumanoid(scheme = {}) {
@@ -60,7 +38,7 @@ export function makeHumanoid(scheme = {}) {
     legL: [SK.hipX, SK.hipY, 0], legR: [-SK.hipX, SK.hipY, 0], shinL: [SK.knX, SK.knY, SK.knZ], shinR: [-SK.knX, SK.knY, SK.knZ],
   };
   const parent = { torso: 'hips', head: 'torso', armL: 'torso', armR: 'torso', foreL: 'armL', foreR: 'armR', legL: 'hips', legR: 'hips', shinL: 'legL', shinR: 'legR' };
-  const order = ['hips', 'torso', 'head', 'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR'];   // = chỉ số xương trong models_kit (NBONE)
+  const order = ['hips', 'torso', 'head', 'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR'];   // = chỉ số 11 xương trong models_kit
   const B = {};
   for (const k of order) {
     const b = new THREE.Bone(); b.name = k;
@@ -93,7 +71,8 @@ export function makeHumanoid(scheme = {}) {
     armL: order.indexOf('armL'), armR: order.indexOf('armR'),
   };
   const baseScheme = { ...s };
-  let curOutfit = 0, curProp = 0, propMesh = null;
+  let curOutfit = 0, curProp = 0, propMesh = null, trafficHelmet = null, helmetOn = false, helmetProfile = scheme.profile;
+  const helmetState = { mounted: false, type: 'scooter', role: 'driver', indoors: false };
   const HY = SK.headY, HZ = 0.012;
   const HAT_COLOR = { helmet: 0xb9bec2, hardhat: 0xf2c94c, chef: 0xf2efe6, bucket: 0x8d7c5a };
   const EXTRA_COLOR = { vest: 0x5b6470, raincoat: 0xc9b437, apron: 0xe6e0d0, lifevest: 0xb04a18 };
@@ -202,16 +181,19 @@ export function makeHumanoid(scheme = {}) {
       if (o.pants != null) { sc.shorts = o.pants; sc.shortsLong = true; }
       sc.hat = o.hat === 'nonla' || o.hat === 'cap' ? o.hat : null;
       if (o.hat === 'cap' && o.shirt != null) sc.cap = o.shirt;
-      for (const p of hatParts(o.hat)) { p.bone = BONE.head; parts.push(p); }
+      if (!helmetOn) for (const p of hatParts(o.hat)) { p.bone = BONE.head; parts.push(p); }
       for (const p of extraParts(o.extra, sc)) { if (p.bone === undefined) p.bone = BONE.torso; parts.push(p); }
     } else sc.hat = baseScheme.hat;
+    if (helmetOn) sc.hat = null;
     const base = humanoidGeometry(sc);
     const geo = parts.length ? mergeInto(base, parts) : base;
     for (const p of parts) p.g.dispose();
+    trafficHelmet?.dispose(); trafficHelmet = null;
     const old = mesh.geometry;
     mesh.geometry = geo;
     if (old !== geo) old.dispose();
     rig.tris = (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+    if (helmetOn) { trafficHelmet = attachHelmet(g, B.head, { profile: helmetProfile, seed: scheme.helmetSeed }); trafficHelmet?.set(helmetState, helmetProfile); }
   }
 
   // ---- D1-17a: cử chỉ (khoá trong js/emote_anim.js) chạy trên chính bộ xương này ----
@@ -222,11 +204,108 @@ export function makeHumanoid(scheme = {}) {
   // chân gập (ngồi xổm, đá cầu): hạ hông theo chân ÍT gập hơn để bàn chân chạm đất (Opus sửa — chỉ xoay thì chân nhấc khỏi đất)
   const legDrop = (l, s) => 0.41 * (1 - Math.cos(l.rotation.x)) + 0.405 * (1 - Math.cos(l.rotation.x + s.rotation.x));
 
+  // Best-effort hold for the compatibility actor, with the same palm anchor as RP props.
+  let holdSpec = null;
+  const holdShoulder = new THREE.Vector3(), holdElbow = new THREE.Vector3(), holdTarget = new THREE.Vector3();
+  const holdAxis = new THREE.Vector3(), holdBend = new THREE.Vector3(), holdFrom = new THREE.Vector3(), holdTo = new THREE.Vector3();
+  const holdQ = new THREE.Quaternion(), holdParent = new THREE.Quaternion(), holdInverse = new THREE.Quaternion();
+  const holdAnchorR = new THREE.Vector3().fromArray(PROP_ANCHOR.foreR), holdAnchorL = holdAnchorR.clone(); holdAnchorL.x *= -1;
+  const holdWristL = new THREE.Vector3(SK.wrX-SK.elX,SK.wrY-SK.elY,SK.wrZ-SK.elZ), holdWristR = holdWristL.clone(); holdWristR.x *= -1;
+  function holdAim(bone, from, to) {
+    holdQ.setFromUnitVectors(from.normalize(), to.normalize()); bone.parent.getWorldQuaternion(holdParent);
+    holdQ.premultiply(holdInverse.copy(holdParent).invert()).multiply(holdParent); bone.quaternion.premultiply(holdQ); bone.updateMatrixWorld(true);
+  }
+  function poseHold() {
+    if (!holdSpec || helmetState.mounted) return;
+    g.updateMatrixWorld(true);
+    for (let i = 0; i < 2; i++) {
+      const contact = i ? holdSpec.right : holdSpec.left;
+      if (!contact) continue;
+      const arm = i ? B.armR : B.armL, fore = i ? B.foreR : B.foreL, anchor = holdSpec.wrist === true ? (i ? holdWristR : holdWristL) : (i ? holdAnchorR : holdAnchorL);
+      arm.getWorldPosition(holdShoulder); fore.getWorldPosition(holdElbow); g.localToWorld(holdTarget.fromArray(contact));
+      const a = holdShoulder.distanceTo(holdElbow), b = anchor.length();
+      holdAxis.copy(holdTarget).sub(holdShoulder); const d = Math.max(.01, Math.min(holdAxis.length(), a + b - .001)); holdAxis.normalize();
+      const along = (a*a-b*b+d*d)/(2*d), high = Math.sqrt(Math.max(0,a*a-along*along));
+      if (holdSpec.bend) holdBend.fromArray(holdSpec.bend); else holdBend.set(i ? -1 : 1,-.45,0);
+      g.getWorldQuaternion(holdParent); holdBend.applyQuaternion(holdParent).addScaledVector(holdAxis,-holdBend.dot(holdAxis)).normalize();
+      holdFrom.copy(holdElbow).sub(holdShoulder); holdTo.copy(holdAxis).multiplyScalar(along).addScaledVector(holdBend,high);
+      holdAim(arm,holdFrom,holdTo);
+      fore.getWorldPosition(holdElbow); fore.localToWorld(holdFrom.copy(anchor)).sub(holdElbow); holdTo.copy(holdTarget).sub(holdElbow);
+      holdAim(fore,holdFrom,holdTo);
+    }
+  }
+  const palmL=new THREE.Object3D(),palmR=new THREE.Object3D();
+  // The compatibility mesh has no wrist bone: its palm lies 45 mm past SK.wr.
+  for(const [p,side,fore] of [[palmL,1,B.foreL],[palmR,-1,B.foreR]]){
+    p.position.set(side*(SK.wrX-SK.elX),SK.wrY-SK.elY-.045,SK.wrZ-SK.elZ);fore.add(p);
+  }
+  const soleL=new THREE.Object3D(),soleR=new THREE.Object3D();
+  for(const [p,side,shin] of [[soleL,1,B.shinL],[soleR,-1,B.shinR]]){p.position.set(side*(SK.anX-SK.knX),SK.anY-SK.knY,SK.anZ-SK.knZ);shin.add(p);}
+  const holdPose=createPlayerHold(g,[{arm:B.armL,fore:B.foreL,tip:palmL,side:1},{arm:B.armR,fore:B.foreR,tip:palmR,side:-1}],
+    {head:B.head,torso:B.torso,legs:[{arm:B.legL,fore:B.shinL,tip:soleL,side:1},{arm:B.legR,fore:B.shinR,tip:soleR,side:-1}]});
+  let hold=null;
+  const kiteHold=k=>!!k&&k.plantFeet!==undefined;
   const rig = {
-    group: g, mesh, legL: B.legL, legR: B.legR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
+    group: g, mesh, legL: B.legL, legR: B.legR, shinL: B.shinL, shinR: B.shinR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
     shinL: B.shinL, shinR: B.shinR, foreL: B.foreL, foreR: B.foreR, hips: B.hips,
     tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3,
     walkT: 0,
+    setHold(spec){
+      if(kiteHold(spec)){holdSpec=null;hold=spec;holdPose.apply(spec);return;}
+      if(hold){hold=null;holdPose.apply(null);}
+      holdSpec = spec; if (spec) poseHold(); if (!spec && !helmetState.mounted) { B.armL.rotation.set(0,0,.07); B.armR.rotation.set(0,0,-.07); B.foreL.rotation.set(0,0,0); B.foreR.rotation.set(0,0,0); } },
+    palmWorld(side, out) { if (hold) return holdPose.palm(side,out); if (!out || side !== 'L' && side !== 'R') return null; g.updateMatrixWorld(true); return (side === 'L' ? B.foreL : B.foreR).localToWorld(out.copy(side === 'L' ? holdAnchorL : holdAnchorR)); },
+    setHelmetState(state, profile = helmetProfile) {
+      helmetState.mounted = !!state.mounted; helmetState.type = state.type;
+      helmetState.role = state.role; helmetState.indoors = !!state.indoors; helmetProfile = profile;
+      const next = wearsHelmet(state);
+      if (next !== helmetOn) { helmetOn = next; rebuildBody(); }
+      else trafficHelmet?.set(state, profile);
+    },
+    helmetStatus: () => trafficHelmet?.status() ?? { on: false },
+    disposeHelmet: () => { trafficHelmet?.dispose(); trafficHelmet = null; },
+    ride(on, options = {}) {
+      const mounted = !!on, type = options.type || 'scooter', role = options.passenger ? 'passenger' : 'driver', indoors = !!options.indoors;
+      if (helmetState.mounted !== mounted || helmetState.type !== type || helmetState.role !== role || helmetState.indoors !== indoors) {
+        helmetState.mounted = mounted; helmetState.type = type; helmetState.role = role; helmetState.indoors = indoors;
+        this.setHelmetState(helmetState);
+      }
+      if (!on) {
+        for (const k of order) { B[k].position.copy(v(W[k], parent[k] ? W[parent[k]] : null)); B[k].quaternion.identity(); }
+        return;
+      }
+      const c = { ...riderContacts(options.type, options.passenger, options.steer), ...options };
+      const J = riderJoints({ seat: [c.seat[1] - .095, c.seat[2]], grip: c.grip,
+        foot: [c.foot[0], c.foot[1], c.foot[2]], lean: .22, handsOnLap: c.passenger });
+      if (!c.passenger) for (const [sd, sx] of [['L', 1], ['R', -1]]) {
+        const contact = new THREE.Vector3(sx*c.grip[0], c.grip[1], c.grip[2]-c.pivot)
+          .applyAxisAngle(new THREE.Vector3(0,1,0), c.steer || 0); contact.z += c.pivot;
+        const upper = new THREE.Vector3(SK.elX-SK.shX, SK.elY-SK.shY, SK.elZ-SK.shZ).length();
+        const fore = new THREE.Vector3(SK.wrX-SK.elX, SK.wrY-SK.elY, SK.wrZ-SK.elZ).length();
+        J['el'+sd] = ik2(J['sh'+sd], contact.toArray(), upper, fore+.06, [sx*.8,-.6,-.2]);
+        J['wr'+sd] = new THREE.Vector3().fromArray(J['el'+sd]).lerp(contact, fore/(fore+.06)).toArray();
+      }
+      const shift = new THREE.Vector3(0, .86 - J.pelvis[1], -c.seat[2]);
+      const q = new THREE.Quaternion(), start = new THREE.Vector3(), end = new THREE.Vector3();
+      const set = (bone, a, b, restA, restB) => {
+        start.fromArray(a).add(shift); end.fromArray(b).add(shift);
+        q.setFromUnitVectors(new THREE.Vector3().fromArray(restB).sub(new THREE.Vector3().fromArray(restA)).normalize(), end.clone().sub(start).normalize());
+        g.localToWorld(start); bone.parent.worldToLocal(start); bone.position.copy(start);
+        const world = g.getWorldQuaternion(new THREE.Quaternion()).multiply(q);
+        bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
+        bone.updateMatrixWorld(true);
+      };
+      g.updateMatrixWorld(true);
+      set(B.hips, J.pelvis, J.waist, W.hips, W.torso);
+      set(B.torso, J.waist, J.neck, W.torso, W.head);
+      set(B.head, J.neck, J.head, W.head, [0, SK.headY, -.005]);
+      for (const [sd, sx] of [['L', 1], ['R', -1]]) {
+        set(B['arm'+sd], J['sh'+sd], J['el'+sd], W['arm'+sd], W['fore'+sd]);
+        set(B['fore'+sd], J['el'+sd], J['wr'+sd], W['fore'+sd], [sx*SK.wrX, SK.wrY, SK.wrZ]);
+        set(B['leg'+sd], J['hip'+sd], J['kn'+sd], W['leg'+sd], W['shin'+sd]);
+        set(B['shin'+sd], J['kn'+sd], J['an'+sd], W['shin'+sd], [sx*SK.anX, SK.anY, SK.anZ]);
+      }
+    },
     // dáng đi (cùng công thức với vertex shader đám đông — models_kit kitPose): hông ±0,42·a, gối gập khi chân
     // đang đưa ra trước, tay đánh ngược chân, khuỷu gập nhẹ; hạ hông theo cos góc đùi để chân trụ không nhấc khỏi đất
     pose(ph, a) {
@@ -242,6 +321,7 @@ export function makeHumanoid(scheme = {}) {
     // speedMs (tuỳ chọn, m/s): nhịp bước theo tốc độ THẬT — 1 chu kỳ 2π = 2 bước, bước 0,7 m (đi) → 1,3 m (chạy);
     // không có speedMs (NPC) giữ công thức cũ. Biên độ lớn dần khi chạy.
     animate(dt, speedRatio, time, speedMs) {
+      holdPose.before();
       if (speedRatio > 0.05) {
         if (speedMs > 0.05) {
           const stepLen = 0.7 + Math.min(1, Math.max(0, (speedMs - 1.5) / 5)) * 0.6;
@@ -259,8 +339,10 @@ export function makeHumanoid(scheme = {}) {
         B.head.rotation.x = Math.sin(time * 1.1) * 0.02;
         B.head.rotation.y = Math.sin(time * 0.37) * 0.12;
       }
+      if(hold)holdPose.apply(hold); else poseHold();
     },
     sit(on) {
+      holdPose.before();
       // ngồi xe máy: đùi đưa ra TRƯỚC gần ngang (hơi dạng), cẳng chân thả xuống sàn/gác chân, thân chồm nhẹ,
       // 2 tay vươn tới ghi-đông (khuỷu hơi gập). (Bản cũ xoay đùi +1 rad = chân ra SAU.)
       if (on) {

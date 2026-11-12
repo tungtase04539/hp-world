@@ -1,3 +1,4 @@
+import { CLOTHES } from './economy.js';
 // js/shared/roleplay.js — level-1 role play: 12 outfits + 12 hand props (DOT1_SPEC §2.4). Pure ESM, imports nothing.
 // Shared by the client (draws the clothes/prop), the server (stores characters.rp_outfit / rp_prop and overwrites the
 // two spare appearance bytes) and tests.
@@ -64,7 +65,8 @@ export const BANNED_OUTFIT_WORDS = Object.freeze(['công an', 'cảnh sát', 'b�
 // from any of these is forbidden.
 export const BRAND_COLORS = Object.freeze([0x00b14f, 0x00aa13, 0xffd200, 0xee4d2d, 0x2ac1bc, 0xf6b500]);
 
-const OUTFIT_BY_ID = new Map(OUTFITS.map((o) => [o.id, o]));
+export const PAID_OUTFITS = CLOTHES.map(c => Object.freeze({ ...c, id: c.look, n2: c.key, shirt: 0x547b87, pants: 0x253741, hat: 'none', extra: null }));
+const OUTFIT_BY_ID = new Map([...OUTFITS, ...PAID_OUTFITS].map((o) => [o.id, o]));
 const PROP_BY_ID = new Map(PROPS.map((p) => [p.id, p]));
 
 // The outfit / prop with this id, or null. id 0 IS a valid entry ("everyday clothes" / "empty hands"); only an

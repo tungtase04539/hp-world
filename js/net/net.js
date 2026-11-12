@@ -1,3 +1,13 @@
+import { queueView } from '../ui3/queue.js';
+import { markBootNavigation } from '../boot_session.js';
+import { lang } from '../i18n.js';
+import { createQuestIntentQueue } from './quest_intents.js';
+import { genderOf, validGender } from '../shared/n1.js';
+import { publicRegistration } from './registration.js';
+import { saveCharacter, economicMilestone } from '../ui/save-character.js';
+import { requestDemoConsent } from '../demo.js';
+import { createVoice } from '../voice/client.js';
+import { createVoiceUI } from '../ui/voice.js';
 // js/net/net.js — điều phối multiplayer phía game (MP-2 C1): màn tiêu đề online, phiên, worker mạng, STATE, CORRECT,
 // người chơi khác (js/net/remote_avatars*.js của C2), chat, ngày/đêm chung, trạng thái kết nối trên HUD.
 //
@@ -23,17 +33,17 @@ import { presetId } from '../shared/quickchat.js';
 import { emit as hookEmit } from '../gamehooks.js';
 import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON, CAPS, TRUST_CAP_BIT, WEATHER, FRIEND_KIND } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
-import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
+import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M, REJOIN_KEEP_M, wireKindOf } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
 import { packState } from '../shared/quant.js';
 import { dayTAt } from '../shared/clock.js';
+import { vnDayT } from '../game_time.js';
 
 // bố cục gói SNAPSHOT từ worker (js/net/net_worker.js — sửa cả hai)
 const SNAP_HDR = 11, ENTER_F = 9, UPD_F = 7;
 // REJOIN_SNAP_M (constants.js, 12 m): vào lại sau khi mất máy chủ, lệch quá mức này → về vị trí máy chủ + báo
 // "máy chủ đưa bạn về". Từ NET-REJOIN-TAKEOVER-NO-FIRST-SAMPLE: phiên mới (không resume) LUÔN snap khi lệch
 // > REJOIN_KEEP_M, vì WELCOME không cho biết đó là spawn mới (bonus 15 m) hay takeover (không bonus).
-const REJOIN_KEEP_M = 0.5;     // m: lệch dưới mức này thì giữ chỗ cũ, first STATE vẫn nằm sát anchor
 const RECON_MS = 2000;         // keyframe: chậm nhất sau chừng này mọi người còn thấy đã được ENTER lại (rải 24/snapshot)
 // Khách trên GitHub Pages nhận bản mới NGAY, còn máy chủ Docker chỉ đổi khi chủ máy chủ khởi động lại. Khi máy chủ CŨ hơn
 // trang đang chạy, tải lại trang không thể giúp gì → chơi Khám phá và thử lại thưa (§dưới: showServerOld).
@@ -75,6 +85,9 @@ function build(deps) {
   const { cfg, ui, tier } = deps;
   const { t, tf, onLangChange } = deps.i18n;
   const session = createSession(cfg);
+  let talentAccount=null,talentRevision=-1;
+  const talentSeenEvents=new Set();
+  let identityReminder = null;
   const tel = createTelemetry();
   const log = (...a) => { try { console.info('[net]', ...a); } catch (e) { } };
 
@@ -93,6 +106,16 @@ function build(deps) {
   // D0-9: chế độ chat MÁY CHỦ gửi (EVENT CHAT_MODE). Mặc định PRESET tới khi nhận event — "đóng khi chưa biết".
   // Chat được tạo trong onStart (sau WELCOME), còn event có thể tới trước → nhớ lại và áp lúc makeChat().
   let chatModePending = { mode: 'preset', reason: 0, waitMin: 0 };
+  let pendingGender = null, genderSending = false, nextGenderAt = 0;
+  function sendGender() {
+    if (!pendingGender || genderSending || conn !== 'live' || !started || performance.now() < nextGenderAt) return;
+    const gender = pendingGender; genderSending = true;
+    action(ACTION.APPEARANCE, 0, gender === 'female' ? 1 : 0, (code) => {
+      genderSending = false; nextGenderAt = performance.now() + 2100;
+      if (code === ACTION_RESULT.OK && pendingGender === gender) pendingGender = null;
+      if (code === ACTION_RESULT.UNSUPPORTED || code === ACTION_RESULT.INVALID) pendingGender = null;
+    });
+  }
   let netId = -1, dayEpoch = NaN, dayLength = 1440, clockOff = NaN;
   let corrEpoch = 0, seq = 0;
   let pendingSpawn = null;     // {x, z, yaw, rejoin}
@@ -108,6 +131,20 @@ function build(deps) {
   let lostSince = 0, newLinkTimer = 0, newLinkShown = false;
   const quickLinkStale = () => QUICK_LINK && everLive && lostSince > 0 && performance.now() - lostSince > 30000;
   let queueInfo = null;
+  let joinEpoch = 0, joinAbort = null, admissionText = '';
+  let admissionError = null;
+  const L = (vi, en) => lang === 'en' ? en : vi;
+  const retrySeconds = (value, fallback = 5) => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
+  // Cap only JS timer chunks, never the server's Retry-After deadline.
+  const MAX_TIMER_MS = 2147483000;
+  const queueMessage = (q) => {
+    const retryS = retrySeconds(q.retryAfterS);
+    return L('Máy chủ hết chỗ. ', 'Server full. ') + tf('mpQueue', { POS: q.position, ETA: durText(q.etaS || 30, t, tf) }) +
+      L(' · ETA chỉ là ước lượng', ' · ETA is an estimate') +
+      L(` · Thử lại sau ${Math.ceil(retryS)} giây. Chưa trực tuyến.`, ` · Retry in ${Math.ceil(retryS)} seconds. Not online.`) +
+      (retryS >= 20 ? L(' Có thể mất vị trí chờ khi hết hạn 30 giây.', ' Your queue position may expire after 30 seconds.') : '');
+  };
+
   const names = new Map();     // netId → tên hiển thị
   const visible = new Set();   // netId đang thấy
   // KEYFRAME (sau RESUME / phiên mới): máy chủ ENTER lại mọi người đang thấy, rải ≤ 24/snapshot. Ai đang vẽ mà KHÔNG được
@@ -124,7 +161,20 @@ function build(deps) {
   let reqId = 1;
   let statsWait = null;
 
+  let voiceUI = null;
+  const voice = createVoice({ tier, send: payload => { if (conn === 'live') wpost({ t: 'voice', payload }); },
+    nameOf: id => names.get(id) || '#' + id, changed: snapshot => voiceUI?.update(snapshot) });
+  function makeVoiceUI() { if (!voiceUI) voiceUI = createVoiceUI(voice, { friends: () => socialHttp.friends(), nameOf: id => names.get(id) || '',
+    blockPeer: id => { blockedIds.add(id); if (ra) ra.hide(id, true); action(ACTION.BLOCK_PLAYER, id, 0); },
+    reportPeer: id => wpost({ t: 'report', target: id, reason: 0, chatRef: 0 }) }); }
+
   const serverNow = () => (Number.isFinite(clockOff) ? performance.timeOrigin + performance.now() + clockOff : NaN);
+  const serverDayT = () => {
+    const ms = serverNow();
+    if (!Number.isFinite(ms)) return null;
+    if (G?.dayNight?.mode === 'vietnam') return vnDayT(ms);
+    return Number.isFinite(dayEpoch) ? dayTAt(ms, dayEpoch, dayLength) : null;
+  };
 
   // ---------------------------------------------------------------------------------------------------------------
   // D1-13 — mạng xã hội: bắt tay CAPS, phân phối EVENT 10–15 + kênh 3/4/5, API net.social (§2.10).
@@ -174,7 +224,53 @@ function build(deps) {
   }
   // Gửi CAPS sau READY và sau MỖI RESUMED. Máy chủ đặt lại caps mỗi lần gắn kết nối → hỏi lại theo connEpoch.
   // §2.2: client Đợt 2 nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 trả OK và bỏ qua bit lạ.
-  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS;
+  // D3-10 opts the integrated UI in. Existing clients keep the exact legacy CAPS byte.
+  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (deps.quest3 === true ? CAPS.QUEST3 : 0);
+  let qEnabled = false, qState = null, qRevision = -1, qRequest = 1, qSyncSeq = 0;
+  async function qFetch(path, method = 'GET', body) {
+    if ((!qEnabled && !['/v1/resident','/v1/resident/cohort','/v1/tour/stamps'].includes(path)) || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
+    const requestAccount=session.account?.id;
+    const access = await session.ensureAccess();
+    if((path.startsWith('/v1/resident')||path==='/v1/tour/stamps')&&session.account?.id!==requestAccount)return {ok:false,error:'account_changed'};
+    if (!access.ok || typeof access.token !== 'string' || !access.token) return { ok: false, error: 'unauthorized' };
+    try {
+      const res = await fetch(cfg.http + path, { method, headers: { authorization: `Bearer ${access.token}`,
+        ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), ...((path === '/v1/quest3/ride'||path==='/v1/tour/stamps') ? { signal: AbortSignal.timeout(8000) } : {}) });
+      const data = res.status === 304 ? null : await res.json().catch(() => null);
+      return res.ok ? { ok: true, data } : { ok: false, status: res.status, error: data?.error ?? 'service_unavailable', revision: data?.revision };
+    } catch (e) { return { ok: false, error: 'service_unavailable' }; }
+  }
+  async function qSync() {
+    const epoch = connEpoch;
+    const sequence = ++qSyncSeq;
+    const r = await qFetch('/v1/quest3/state');
+    if (epoch === connEpoch && sequence === qSyncSeq && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) {
+      qState = r.data; qRevision = r.data.revision; sEmit('quest3State', qState);
+      if (economicMilestone(qState)) identityReminder?.milestone();
+    }
+    return r;
+  }
+  const queuedIntent=createQuestIntentQueue(async(epoch,...args)=>{
+    if(epoch!==connEpoch)return {ok:false,error:'account_changed'};
+    const result=await qIntentOnce(...args);
+    return epoch===connEpoch?result:{ok:false,error:'account_changed'};
+  });
+  const qIntent=(...args)=>queuedIntent(connEpoch,...args);
+  async function qIntentOnce(kind, targetId, optionId) {
+    if (kind && typeof kind === 'object') ({ kind, targetId, optionId } = kind);
+    if (!qEnabled || qRevision < 0) return { ok: false, error: 'unsupported' };
+    const body = { reqId: (qRequest++ & 65535), kind, targetId, sessionRevision: qRevision };
+    if (optionId !== undefined) body.optionId = optionId;
+    const epoch = connEpoch;
+    const r = await qFetch('/v1/quest3/intent', 'POST', body);
+    if (epoch === connEpoch && qEnabled && r.ok && Number.isSafeInteger(r.data?.revision) && r.data.revision >= qRevision) {
+      const changed = r.data.revision > qRevision;
+      qState = r.data; qRevision = r.data.revision; if (changed) sEmit('quest3State', qState);
+      if (economicMilestone(qState)) identityReminder?.milestone();
+    }
+    else if (r.status === 409) await qSync();
+    return r;
+  }
   function sendCaps(force) {
     if (mode !== 'online' || conn !== 'live') return;
     if (!force && (!started || !readySent)) return;
@@ -287,6 +383,7 @@ function build(deps) {
   const pill = document.createElement('button');
   pill.id = 'netStatus'; pill.type = 'button'; pill.className = 'hidden';
   const btnChat = document.createElement('button');
+  btnChat.setAttribute('aria-keyshortcuts', 'T');
   btnChat.id = 'btnChat'; btnChat.type = 'button'; btnChat.textContent = '💬'; btnChat.className = 'hidden';
   if (topRight) { topRight.insertBefore(pill, topRight.firstChild); topRight.insertBefore(btnChat, document.getElementById('btnMoto')); }
   pill.addEventListener('click', (e) => {
@@ -298,7 +395,17 @@ function build(deps) {
   btnChat.addEventListener('click', (e) => { e.currentTarget.blur(); if (chat) chat.toggle(); });
 
   function renderPill() {
+    if (conn === 'queue' && queueInfo) admissionText = queueMessage(queueInfo);
+    if (admissionError) {
+      const retryS = retrySeconds(admissionError.retryAfterS, 0);
+      admissionText = errText(admissionError) + L(' Đang thử lại; chưa trực tuyến.', ' Retrying; you are not online.') +
+        (retryS > 0 ? L(` Thử lại sau ít nhất ${Math.ceil(retryS)} giây.`, ` Retry after at least ${Math.ceil(retryS)} seconds.`) : '');
+    }
     // chơi một mình: nút 💬 vẫn hiện sau khi vào game — mở bánh xe CỬ CHỈ (js/ui/wheel.js; không chat, không câu)
+    admissionBox.classList.toggle('hidden', mode !== 'online' || !admissionText);
+    admissionStatus.textContent = admissionText;
+    queueUI.render({queued:conn==='queue',info:queueInfo,en:L('vi','en')==='en',started});
+    const serverState=document.getElementById('outServerState');if(serverState)serverState.textContent=mode==='solo'?L('Độc lập','Solo'):conn==='live'?L('Trực tuyến','Online'):conn==='queue'?L('Đang xếp hàng','In queue'):L('Đang nối máy chủ','Connecting to server');
     if (mode !== 'online') { pill.classList.add('hidden'); btnChat.classList.toggle('hidden', !(mode === 'solo' && started)); return; }
     pill.classList.remove('hidden');
     btnChat.classList.toggle('hidden', !started);
@@ -341,6 +448,19 @@ function build(deps) {
       <div id="mpRecHost"></div>
     </div>
     <div id="mpErr" role="alert"></div>`;
+  const admissionBox = document.createElement('aside');
+  admissionBox.id = 'mpAdmission'; admissionBox.className = 'pc-kit pc-panel hidden';
+
+  const admissionStatus = document.createElement('p');
+  admissionStatus.setAttribute('role', 'status'); admissionStatus.setAttribute('aria-live', 'polite');
+  const leaveQueue = document.createElement('button');
+  leaveQueue.id = 'mpLeaveQueue'; leaveQueue.type = 'button'; leaveQueue.className = 'pc-btn';
+  leaveQueue.addEventListener('click', () => {
+    if (playtimeOverUntil() > Date.now() || ageGateActive()) return;
+    goSolo(); if (!started) proceedStart();
+  });
+  const queueUI=queueView(admissionBox,admissionStatus,leaveQueue,{canExplore:()=>playtimeOverUntil()<=Date.now()&&!ageGateActive(),explore:()=>{if(!started)proceedStart();}});
+  document.body.appendChild(admissionBox);
   const soloBtn = document.createElement('button');
   soloBtn.id = 'mpSolo'; soloBtn.type = 'button';
   const srvLabel = document.createElement('div');
@@ -593,13 +713,27 @@ function build(deps) {
     if (ageGateActive()) { applyAgeGate(); return; }
     // D0-8: khai tuổi TRƯỚC khi tạo tài khoản. Nhóm đã chọn không được nhớ trên máy; chỉ gửi đúng nhóm trong body.
     ageAskBusy = true;
-    let band = null;
-    try { band = await askAgeBand(); } finally { ageAskBusy = false; }
+    let band = null, verification = {}, publicDemo = false;
+    try {
+      const policy = await session.registration();
+      if (policy.ok && policy.body.enabled) {
+        publicDemo = true;
+        verification = await publicRegistration(policy.body);
+        if (!verification) return;
+        band = new Date().getFullYear() - verification.birthYear < 18 ? '16-17' : '18+';
+      } else band = await askAgeBand();
+    } catch(e) { setErr(e.message); return; } finally { ageAskBusy = false; }
     if (!band) return;
+    if (band === 'u12') { enterAgeBlocked(); return; }
+    if (publicDemo) {
+      const declaration = await requestDemoConsent();
+      if (!declaration) return;
+      band = declaration.band; verification.consent = declaration.receipt;
+    }
     if (band === 'u12') { enterAgeBlocked(); return; }   // dưới 12: KHÔNG gửi tạo tài khoản (máy chủ cũng chặn)
     startBtn.disabled = true; soloBtn.disabled = true;
     setErr(t('mpWorking'));
-    const r = await session.guest(nick, $('mpInvite').value, band);
+    const r = await session.guest(nick, $('mpInvite').value, band, verification);
     startBtn.disabled = false; applySoloLock();
     if (!r.ok) { setErr(errText(r)); return; }
     setErr('');
@@ -668,6 +802,7 @@ function build(deps) {
   function errText(r) {
     const code = r.error || 'network';
     if (code === 'nickname_invalid' && r.reason) { const k = 'mpErr_nick_' + r.reason; if (t(k) !== k) return t(k); }
+    if (code === 'maintenance' || r.status === 503) return L('Máy chủ đang bảo trì hoặc tạm không phục vụ. Bạn có thể dừng chờ để khám phá cục bộ.', 'Server maintenance or temporarily unavailable. You can stop waiting to explore locally.');
     if (code === 'rate_limited') return tf('mpErr_rate_limited', { S: Math.max(1, Math.ceil(r.retryAfterS || 5)) });
     if (code === 'banned') return tf('mpErr_banned', { FOR: '' });
     if (code === 'no_account') return t('mpErr_unauthorized');
@@ -749,33 +884,60 @@ function build(deps) {
     doJoin();
     renderPill();
   }
+  let resumeAfterPageShow = false;
   function goSolo() {
+    resumeAfterPageShow = false;
     mode = 'solo';
+    joinEpoch++; joinAbort?.abort(); joinAbort = null; joinBusy = false;
+    clearTimeout(joinTimer); joinTimer = 0;
+    clearTimeout(exploreTimer); exploreTimer = 0;
+    clearTimeout(newLinkTimer); newLinkTimer = 0;
+    queueInfo = null; admissionText = ''; admissionError = null; lostShown = false; lostSince = 0;
+    clearRemotes(); voice.disconnected();
     sEnabled = false;
     stopConnectWatch();
     if (worker) wpost({ t: 'close' });
     if (ra) { try { ra.dispose(); } catch (e) { } ra = null; }   // một mình: không giữ nhóm vẽ người khác
     conn = 'off';
+    talentAccount=null;talentRevision=-1;talentSeenEvents.clear();
     renderPill();
   }
+  window.addEventListener('pagehide', (ev) => {
+    const resume = ev.persisted && mode === 'online' && !noRejoin;
+    goSolo();
+    // Retire this worker so delayed close/status messages cannot affect the restored page.
+    if (worker) {
+      try { worker.terminate(); } catch (e) { } worker = null;
+      workerBuilds = Math.max(0, workerBuilds - 1); // Lifecycle retirement is not a worker load failure.
+    }
+    resumeAfterPageShow = resume;
+  });
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted || !resumeAfterPageShow) return;
+    resumeAfterPageShow = false;
+    goOnline();
+  });
 
   async function doJoin() {
-    if (mode !== 'online' || joinBusy || noRejoin) return;
+    if (mode !== 'online' || joinBusy || joinTimer || noRejoin) return;
     clearTimeout(joinTimer); joinTimer = 0;
     // WORKER-ONERROR-DEAD-FOREVER: script worker đã hỏng nạp WORKER_BUILD_MAX lần liền → không dựng được worker nữa;
     // xin vé /v1/join lúc này chỉ tốn lượt của máy chủ (vé không bao giờ được dùng). Ở lại Khám phá, thôi thử lại.
     if (!worker && workerBuilds >= WORKER_BUILD_MAX) { stopConnectWatch(); renderPill(); return; }
     joinBusy = true;
+    const epoch = joinEpoch;
+    joinAbort = new AbortController();
     if (conn !== 'lost') conn = 'joining';
     renderPill();
     // D1-13: hash mời (#meet/#khu) dùng cho tới lần vào ĐẦU TIÊN thành công; máy chủ vẫn quyết định dùng hay bỏ.
     const joinOpts = inviteFresh && invite ? (invite.meet ? { meet: invite.meet } : { place: invite.khu }) : null;
     let r;
-    try { r = await session.join(tier, joinOpts); } catch (e) { r = { ok: false, error: 'network' }; }
+    try { r = await session.join(tier, { ...joinOpts, signal: joinAbort.signal }); } catch (e) { r = { ok: false, error: 'network' }; }
+    if (mode !== 'online' || epoch !== joinEpoch) return;
     joinBusy = false;
-    if (mode !== 'online') return;
+    joinAbort = null;
     if (r.ok && r.ticket) {
-      queueInfo = null;
+      queueInfo = null; admissionText = ''; admissionError = null;
       inviteFresh = false;         // đã vào được: lần nối lại sau không gửi meet/place nữa
       clearServerOld();            // máy chủ đã cùng phiên bản → bỏ lời báo "máy chủ cũ" (nếu có)
       // D1-13: D1-20 nghe sự kiện này để hiện banner / câu meetIgnored rồi xoá hash.
@@ -799,11 +961,15 @@ function build(deps) {
       queueInfo = r.queue;
       conn = 'queue';
       stopConnectWatch();          // chưa mở WS: hàng chờ có nhịp thử lại riêng, không phải "chờ WELCOME"
+      const retryS = retrySeconds(r.queue.retryAfterS);
       const qtxt = tf('mpQueue', { POS: r.queue.position, ETA: durText(r.queue.etaS || 30, t, tf) });
+      admissionError = null; admissionText = queueMessage(r.queue);
       if (!lostShown) ui.toast(qtxt, 6000);
       // chưa onStart: màn tiêu đề (z-index 50) che toast (30) và CHƯA có chat → hiện luôn trên ô lỗi của tiêu đề
       if (!started) setErr(qtxt);
-      retryJoin(Math.max(2, Math.min(30, r.queue.retryAfterS || 5)) * 1000);
+      // API normally returns 5s. If it demands >=20s, honour it and warn that
+      // HTTP latency + throttled background timers may exceed the queue's 30s lease.
+      retryJoin(Math.max(2, retryS) * 1000);
       renderPill();
       return;
     }
@@ -849,14 +1015,29 @@ function build(deps) {
       ui.toast(txt, 8000); if (chat) chat.system(txt, 'error');
       if (!started) setErr(txt);
     } else {
-      if (!started && conn !== 'lost') setErr(errText(r));
+      admissionError = r;
+      if (!started) setErr(errText(r));
       enterExplore();
-      retryJoin(code === 'rate_limited' ? Math.max(2, r.retryAfterS || 5) * 1000 : joinBackoff);
+      retryJoin(Math.max(joinBackoff, retrySeconds(r.retryAfterS, code === 'rate_limited' ? 5 : 0) * 1000));
       joinBackoff = Math.min(15000, joinBackoff * 2);
     }
     renderPill();
   }
-  function retryJoin(ms) { clearTimeout(joinTimer); joinTimer = setTimeout(() => { joinTimer = 0; doJoin(); }, ms + Math.random() * 1000); }
+  function retryJoin(ms) {
+    clearTimeout(joinTimer); joinTimer = 0;
+    if (mode !== 'online' || noRejoin) return;
+    const epoch = joinEpoch;
+    const schedule = (remaining) => {
+      if (mode !== 'online' || noRejoin || epoch !== joinEpoch) return;
+      const chunk = Math.min(MAX_TIMER_MS, remaining);
+      joinTimer = setTimeout(() => {
+        joinTimer = 0;
+        if (mode !== 'online' || noRejoin || epoch !== joinEpoch) return;
+        if (remaining > chunk) schedule(remaining - chunk); else doJoin();
+      }, chunk);
+    };
+    schedule(ms + Math.random() * 250);
+  }
 
   // ---------------------------------------------------------------------------------------------------------------
   // NET-NEVER-LIVE-STUCK — đồng hồ WELCOME (chạy ở luồng chính; worker chỉ có watchdog khi đã 'live')
@@ -952,7 +1133,7 @@ function build(deps) {
     b.innerHTML = '<p></p><button type="button"></button>';
     b.querySelector('p').textContent = t('mpNewVersion');
     const btn = b.querySelector('button'); btn.textContent = t('mpReload');
-    btn.addEventListener('click', () => location.reload());
+    btn.addEventListener('click', () => { markBootNavigation(); location.reload(); });
     document.body.appendChild(b);
   }
   // PROTO_VERSION của MÁY CHỦ: SYS.RELOAD arg (shared/protocol.js:55) hoặc body.serverProto của 409 /v1/join
@@ -987,8 +1168,12 @@ function build(deps) {
   // ---------------------------------------------------------------------------------------------------------------
   // tin từ worker
   function onWorker(m) {
+    // Messages already posted by a closing worker cannot bring a local player online.
+    // Keep processing authoritative policy notices (playtime, account deletion).
+    if (mode === 'solo' && (m.t === 'welcome' || m.t === 'status' || m.t === 'needTicket')) return;
     switch (m.t) {
-      case 'status': return onStatus(m);
+      case 'voice': voice.receive(m.payload); return;
+      case 'status': if (m.s !== 'live') voice.disconnected(); return onStatus(m);
       case 'welcome': return onWelcome(m);
       case 'snap': return onSnap(new Float64Array(m.buf));
       case 'names':
@@ -1028,11 +1213,13 @@ function build(deps) {
   function onStatus(m) {
     if (m.s === 'wait' || m.s === 'resuming') {
       sEnabled = false;
+      qEnabled = false; qRevision = -1; qState = null; qSyncSeq++;
       if (conn === 'live') { tel.inc('reconnects'); enterExplore(); }
       // NET-NEVER-LIVE-STUCK: worker 'wait' trước WELCOME mà đồng hồ đã hết hạn → đang ở một mình, phải nói cho người chơi.
       else if ((conn === 'connecting' || conn === 'joining') && connectWatchExpired()) { enterExplore(); notifyConnectFail(); }
     } else if (m.s === 'closed') {
       sEnabled = false;
+      qEnabled = false; qRevision = -1; qState = null; qSyncSeq++;
       if (m.code === CLOSE.NORMAL && mode !== 'online') { conn = 'off'; stopConnectWatch(); renderPill(); return; }
       stopConnectWatch();          // worker đã đóng hẳn; nhánh máy-chủ-cũ bên dưới tự hẹn 60 s
       conn = 'closed';
@@ -1053,16 +1240,18 @@ function build(deps) {
   function onWelcome(m) {
     tel.inc('welcomes');
     if (m.resumed) tel.inc('resumes');
+    genderSending = false; nextGenderAt = 0;
     netId = m.netId;
     dayEpoch = m.dayEpoch; dayLength = m.dayLength || 1440;
     // D1-13: máy chủ đặt caps = 0 mỗi lần gắn kết nối → tắt xã hội tới khi CAPS mới trả OK; thời tiết lấy từ WELCOME.
     connEpoch++;
-    sEnabled = false; sTrust = null;
+    sEnabled = false; sTrust = null; qEnabled = false; qRevision = -1; qState = null; qSyncSeq++;
     wNow = m.weather && typeof m.weather === 'object' ? { ...m.weather } : null;
     wPlan = null;
     if (!Number.isFinite(clockOff) && Number.isFinite(m.serverTime)) clockOff = m.serverTime - (performance.timeOrigin + performance.now());
     const wasLost = conn === 'lost' || lostShown;   // (thông báo "đã nối lại" chỉ khi đã báo mất)
     conn = 'live';
+    queueInfo = null; admissionText = ''; admissionError = null;
     stopConnectWatch();                               // WELCOME tới → hết chờ (NET-NEVER-LIVE-STUCK)
     // lần join đã hẹn (hạn WELCOME có thể chạy TRƯỚC tin welcome khi luồng chính bị khoá lúc dựng thế giới) không còn
     // cần: để nó chạy sẽ xin vé mới và worker mở socket mới, đá chính phiên đang sống
@@ -1085,8 +1274,8 @@ function build(deps) {
     syncDay(true);
     renderPill();
     // Sau RESUMED: gửi ngay (máy chủ không cần READY nữa). Phiên mới: chỉ sau khi luồng chính đã gửi READY.
-    if (m.resumed) sendCaps(true);
-    else if (started && readySent) sendCaps();
+    if (m.resumed) { sendCaps(true); voice.connect(); }
+    else if (started && readySent) { sendCaps(); voice.connect(); }
   }
 
   function applySpawn() {
@@ -1218,10 +1407,16 @@ function build(deps) {
         const bytes = new Uint8Array(8);
         for (let i = 0; i < 4; i++) { bytes[i] = (lo >>> (i * 8)) & 255; bytes[4 + i] = (hi >>> (i * 8)) & 255; }
         sEmit('look', { netId: nid, bytes });
+        if (nid === netId && !pendingGender) {
+          const gender = genderOf(bytes);
+          if (G) G.pState.gender = gender;
+          hookEmit('appearance', { gender });
+        }
         if (ra && typeof ra.look === 'function') { try { ra.look(nid, bytes); } catch (e) { } }
         return;
       }
       case EVENT.TEA: sEmit('tea', { kind: a[0] | 0, netId: a[1] | 0, inviteId: a[2] >>> 0 }); return;
+      case EVENT.RIDE: sEmit('ride', { kind: a[0] | 0, netId: a[1] | 0, arg: a[2] | 0, extra: a[3] | 0 }); return;   // XE V2
       case EVENT.FRIEND: {
         const kind = a[0] | 0, fno = a[1] | 0, arg = a[2] | 0;
         sEmit('friend', { kind, fno, arg });
@@ -1239,6 +1434,16 @@ function build(deps) {
       case EVENT.TRUST: {
         sTrust = trustPayload(a);
         sEmit('trust', sTrust);
+        return;
+      }
+      case EVENT.QUEST_CAPS:
+        if ((a[0] | 0) === 1 && conn === 'live') { qEnabled = true; qSync(); sEmit('quest3Enabled', {}); }
+        return;
+      case EVENT.QUEST_DELTA: case EVENT.JOB_DELTA: {
+        if (!qEnabled) return;
+        const revision = a[0] | 0;
+        // Delta carries only codes/revision. HTTP snapshot owns strings and reward balances.
+        if (type === EVENT.JOB_DELTA || revision > qRevision) qSync();
         return;
       }
       default: return;
@@ -1281,7 +1486,7 @@ function build(deps) {
     ov.innerHTML = '<div class="mpCodeCard mpOverCard"><p class="mpCodeBody mpOverBody"></p><div class="mpCodeBtns"><button type="button" class="mpOk"></button></div></div>';
     ov.querySelector('.mpOverBody').textContent = t('ptOver');
     const ok = ov.querySelector('.mpOk'); ok.textContent = t('ptOk');
-    ok.addEventListener('click', () => { try { location.reload(); } catch (e) { } });
+    ok.addEventListener('click', () => { try { markBootNavigation(); location.reload(); } catch (e) { } });
     document.body.appendChild(ov);
   }
 
@@ -1387,6 +1592,7 @@ function build(deps) {
         // D0-15C: chủ dự án vừa xoá tài khoản theo yêu cầu → quên tài khoản trên MÁY NÀY + hộp báo rõ. Đóng hộp
         // xong labelTitle() đưa màn đầu về ô tạo tài khoản mới (không còn tài khoản để khôi phục).
         if (Number(arg) === KICK_REASON.ACCOUNT_DELETED) {
+          talentAccount=null;talentRevision=-1;talentSeenEvents.clear();
           try { session.forget(); } catch (e) { }
           showAccountGone();
         }
@@ -1451,7 +1657,8 @@ function build(deps) {
   function resetVel() { lx = NaN; vx = 0; vz = 0; }
   function curMode() {
     const ps = G.pState, v = ps.mounted;
-    if (v) return v.type === 'boat' ? MODE.BOAT : v.type === 'cyclo' ? MODE.CYCLO : MODE.MOTO;
+    if (v) return v.type === 'boat' ? MODE.BOAT : v.type === 'cyclo' || v.type === 'bike' ? MODE.CYCLO : MODE.MOTO;
+    if (ps.ride) return MODE.PILLION;                  // XE V2: đang ngồi ghế khách (js/ride.js)
     if (ps.sit) return MODE.SIT;                       // D1-13: ghế đá (provider pose đặt pState.sit)
     if (!ps.onGround) return MODE.AIR;
     const inp = deps.input.input;
@@ -1460,6 +1667,7 @@ function build(deps) {
   function vehicleRef(v) {
     if (!v || !G.vehicles) return 0;
     const i = G.vehicles.indexOf(v);
+    if (i >= 0 && i < G.sharedCount && v.ref) return v.ref & 0xffff;   // XE V2: xe thêm ở js/vehspots.js — số cố định theo điểm
     return i >= 0 && i < G.sharedCount ? i + 1 : 0;    // xe dùng chung của thế giới; xe máy gọi riêng = 0
   }
   function sendState(now) {
@@ -1473,7 +1681,7 @@ function build(deps) {
       x: p.x, z: p.z, y: v ? v.pos.y : ps.pos.y,
       yaw: v ? v.heading : ps.yaw,
       vx, vz,
-      state: packState(mode, busy ? SFLAG.BUSY : 0),
+      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0) | (v && (wireKindOf(v.type) === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0)),
       corrEpoch, vehicleRef: vehicleRef(v),
     };
     wpost({ t: 'state', s: st });
@@ -1494,7 +1702,8 @@ function build(deps) {
     nextDayAt = now + 1000;
     const sn = serverNow();
     if (!Number.isFinite(sn) || !Number.isFinite(dayEpoch)) return;
-    G.dayNight.syncTo(dayTAt(sn, dayEpoch, dayLength), dayLength);
+    G.dayNight.setWallClock(serverNow);
+    if (G.dayNight.mode === 'fast') G.dayNight.syncTo(dayTAt(sn, dayEpoch, dayLength), dayLength);
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -1530,6 +1739,7 @@ function build(deps) {
       },
       onBlock(target, on, name) {
         if (conn !== 'live') { chat.system(t('chatOffline'), 'error'); return false; }
+        if (on) voice.block(target);
         if (on) blockedIds.add(target); else blockedIds.delete(target);
         if (ra) ra.hide(target, on);                      // SAFE-3: ẩn cả hình + vòng sáng + bảng tên người đã chặn
         action(on ? ACTION.BLOCK_PLAYER : ACTION.UNBLOCK_PLAYER, target, 0, (code) => {
@@ -1559,6 +1769,8 @@ function build(deps) {
   onLangChange(() => {
     try {
       labelTitle(); renderPill();   // labelTitle áp lại lời chặn tuổi + khoá "Chơi một mình" theo ngôn ngữ mới
+      if (!started && conn === 'queue' && queueInfo) setErr(tf('mpQueue', { POS: queueInfo.position, ETA: durText(queueInfo.etaS || 30, t, tf) }));
+      else if (!started && admissionError) setErr(errText(admissionError));
       const b = document.getElementById('mpServerOld');
       if (b) { const p = b.querySelector('p'); if (p) p.textContent = t('mpServerOld'); }
       const ov = document.getElementById('mpOver');
@@ -1587,20 +1799,188 @@ function build(deps) {
   // ---------------------------------------------------------------------------------------------------------------
   // API cho main.js (không bao giờ ném)
   const api = {
+    identityMilestone() { identityReminder?.milestone(); },
     cfg,
+    hudIdentity() { const a=session.account; return {playerId:a?.id || 'solo',playerName:session.displayName || ''}; },
+    // Reuse ClockSync; seed/version are ENV5 shared constants until server schema v2.
+    weatherClock() { const now = serverNow(); return Number.isFinite(now) && Number.isFinite(dayEpoch) ? { now, dayEpoch, dayLength, key: `${dayEpoch}:${dayLength}` } : null; },
+    setGender(gender) {
+      if (!validGender(gender)) return false;
+      pendingGender = gender;
+      if (G) G.pState.gender = gender;
+      sendGender(); return true;
+    },
     get mode() { return mode; },
     get conn() { return conn; },
     get online() { return mode === 'online'; },
     qaOn: QA_ON,     // main.js: __hp.teleport khi đang online chỉ cho localhost / ?qa=1
+    economyAccountId: () => session.account?.id ?? null,
+    async life2(body, expectedAccount = session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live'||session.account?.id!==expectedAccount)return {ok:false,error:'offline'};
+        const token=await session.accessToken();
+        if(!token||session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const res=await fetch(cfg.http+'/v1/life2',{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+        const data=await res.json();return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      }catch{return {ok:false,error:'network'};}
+    },
+    async life(body, expectedAccount = session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const token=await session.accessToken();
+        if(session.account?.id!==expectedAccount||!token)return {ok:false,error:'account_changed'};
+        const r=await fetch(cfg.http+'/v1/life',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+        const data=await r.json();
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return {...data,ok:r.ok,status:r.status};
+
+      }catch{return {ok:false,error:'network'};}
+    },
+    async interior(path='',body,expectedAccount=session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live'||session.account?.id!==expectedAccount)return {ok:false,error:'offline'};
+        const token=await session.accessToken();
+        if(!token||session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const res=await fetch(cfg.http+'/v1/interiors'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(1800)});
+        const data=await res.json();if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      }catch{return {ok:false,error:'network'};}
+    },
+    async home(path='',body,expectedAccount=session.account?.id) {
+      try {
+        if(mode!=='online'||conn!=='live'||session.account?.id!==expectedAccount)return {ok:false,error:'offline'};
+        const token=await session.accessToken();
+        if(!token||session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const res=await fetch(cfg.http+'/v1/homes'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(1800)});
+        const data=await res.json();if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      }catch{return {ok:false,error:'network'};}
+    },
+    async fleet(body, expectedAccount = session.account?.id) {
+      try {
+        if (mode !== 'online' || conn !== 'live') return {ok:false,error:'offline'};
+        if (!expectedAccount || session.account?.id !== expectedAccount) return {ok:false,error:'account_changed'};
+        const token = await session.accessToken();
+        if (session.account?.id !== expectedAccount) return {ok:false,error:'account_changed'};
+        if (!token) return {ok:false,error:'unauthorized'};
+        const response = await fetch(cfg.http + '/v1/fleet', {method: body ? 'POST' : 'GET',
+          headers: {authorization: 'Bearer ' + token, 'content-type': 'application/json'},
+          ...(body ? {body: JSON.stringify(body)} : {}), signal: AbortSignal.timeout(20000)});
+        const data = await response.json();
+        if (session.account?.id !== expectedAccount) return {ok:false,error:'account_changed'};
+        return response.ok ? {ok:true,data} : {ok:false,status:response.status,error:data.error};
+      } catch { return {ok:false,error:'network'}; }
+    },
+    async economy(method = 'GET', body, expectedAccount = session.account?.id) {
+      try {
+        if(mode !== 'online' || conn !== 'live') return {ok:false,error:'offline'};
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const token=await session.accessToken();
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        if(!token) return {ok:false,error:'unauthorized'};
+        const res=await fetch(cfg.http+'/v1/economy',{method,headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+          ...(body ? {body:JSON.stringify(body)} : {}),signal:AbortSignal.timeout(20000)});
+        const data=await res.json();return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      } catch {return {ok:false,error:'network'};}
+    },
+    async economyVehicle(item, expectedAccount = session.account?.id) {
+      try {
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        const token=await session.accessToken();
+        if(session.account?.id!==expectedAccount)return {ok:false,error:'account_changed'};
+        if(!token || mode !== 'online')return {ok:false,error:'offline'};
+        const res=await fetch(cfg.http+'/v1/economy/vehicle',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({item}),signal:AbortSignal.timeout(20000)});
+        const data=await res.json();return res.ok?{ok:true,data}:{ok:false,status:res.status,error:data.error};
+      } catch {return {ok:false,error:'network'};}
+    },
+    async clubGallery(eventId) {
+      try {
+        const token=await session.accessToken();if(!token)return {ok:false,error:'unauthorized'};
+        const r=await fetch(cfg.http+'/v1/clubs/gallery/'+encodeURIComponent(eventId),{headers:{authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)}),data=await r.json();
+        return {...data,ok:r.ok,gallery:data.gallery?.map(p=>({...p,url:new URL(p.url,cfg.http).href}))};
+      } catch {return {ok:false,error:'network'};}
+    },
+    talents: Object.fromEntries(['state','catalog','command','profile','groups'].map(method=>[method,async value=>{
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,code:'offline',retryable:true};
+        const account=session.account?.id,token=await session.accessToken();
+        if(!token||account!==session.account?.id)return {ok:false,code:'unauthorized',retryable:false};
+        const suffix=method==='state'?'':method==='profile'?'/profile/'+encodeURIComponent(value):'/'+method;
+        const r=await fetch(cfg.http+'/v1/talents'+suffix,{method:method==='command'?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(method==='command'?{body:JSON.stringify(value)}:{}),signal:AbortSignal.timeout(15000)});
+        const data=await r.json();if(account!==session.account?.id)return {ok:false,code:'account_changed',retryable:true};
+        // The D1 debit changes the quest session revision too. Refresh it before
+        // returning the ACK, so the next tutorial/story intent uses that revision.
+        if(method==='command'&&value?.kind==='respec_apply'&&data.ok===true&&qEnabled){
+          await qSync();
+          if(account!==session.account?.id)return {ok:false,code:'account_changed',retryable:true};
+        }
+        if(talentAccount!==account){talentAccount=account;talentRevision=-1;talentSeenEvents.clear();}
+        const snapshot=method==='state'?data:data.ok===true?data.snapshot:null;
+        const emit=(name,detail)=>{if(typeof globalThis.CustomEvent==='function')window.dispatchEvent(new CustomEvent(name,{detail}));};
+        if(snapshot?.apiVersion===1&&Number.isSafeInteger(snapshot.revision)&&snapshot.revision>=talentRevision){
+          talentRevision=snapshot.revision;emit('hp3d:talent-state',{apiVersion:1,revision:snapshot.revision,snapshot});
+          for(const event of data.events||[]){
+            if(!event.eventId||talentSeenEvents.has(event.eventId))continue;talentSeenEvents.add(event.eventId);
+            if(talentSeenEvents.size>256)talentSeenEvents.delete(talentSeenEvents.values().next().value);
+            if(value?.kind==='choose_branch'&&snapshot.unlockedBranches.includes(value.branchId))emit('hp3d:talent-unlocked',{branchId:value.branchId,milestone:'talent.trial.chosen'});
+            if(data.result?.id&&data.result?.state)emit('hp3d:talent-role',{instanceId:data.result.id,state:data.result.state,revision:data.result.revision});
+          }
+        }
+        return data;
+      }catch{return {ok:false,code:'network',retryable:true};}
+    }])),
+    async quan(body) {
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        const account=session.account?.id,token=await session.accessToken();
+        if(!token||account!==session.account?.id)return {ok:false,error:'account_changed'};
+        const r=await fetch(cfg.http+'/v1/quan'+(body?'/command':''),{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+        return {...await r.json(),ok:r.ok};
+      }catch{return {ok:false,error:'network'};}
+    },
+    async club(body) {
+      try {
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        const account=session.account?.id;
+        const token = await session.accessToken();
+        if (!token) return { ok:false,error:'unauthorized' };
+        if(account!==session.account?.id)return {ok:false,error:'account_changed'};
+        if(mode!=='online'||conn!=='live')return {ok:false,error:'offline'};
+        const r = await fetch(cfg.http + '/v1/clubs' + (body ? '/command' : ''), {
+          method:body?'POST':'GET', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+          ...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000),
+        });
+        const result=await r.json();
+        if(account!==session.account?.id)return {ok:false,error:'account_changed'};
+        return {...result,ok:r.ok,status:r.status};
+      } catch { return {ok:false,error:'network'}; }
+    },
+    async demo(path, method = 'GET', body) {
+      try {
+        const token = await session.accessToken();
+        if (!token) return { ok: false, error: 'unauthorized' };
+        const r = await fetch(cfg.http + '/v1/demo/' + path, {
+          method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(10000),
+        });
+        return { ...await r.json(), ok: r.ok };
+      } catch { return { ok: false, error: 'network' }; }
+    },
     chat: () => chat,
     ra: () => ra,
     // D1-13 (§2.10) — API giữa mạng và mọi UI xã hội. Không ném; máy chủ là trọng tài cho mọi quyết định.
+    voice,
     social: {
       enabled: () => sEnabled,
       on: sOn,
       action: socialAction,
       dmOpen: (fno) => socialAction(ACTION.DM_OPEN, Number(fno) | 0, 0),
       follow: (fno) => channelAction(ACTION.FOLLOW, Number(fno) | 0, 0),     // D2-8
+      // XE V2: ghế khách — xin đi nhờ (netId tài xế), tài xế trả lời (requestId, đồng ý?), xuống / mời xuống
+      rideAsk: (netId) => socialAction(ACTION.RIDE_ASK, Number(netId) | 0, 0),
+      rideAnswer: (reqId, yes) => socialAction(ACTION.RIDE_ANSWER, Number(reqId) >>> 0, yes ? 1 : 0),
+      rideLeave: (netId) => socialAction(ACTION.RIDE_LEAVE, Number(netId) | 0, 0),
       backToMain: () => channelAction(ACTION.CHANNEL_MOVE, 0, 1),           // D2-8 — chỉ Kênh 1
       sendDm: (text) => sendChannel(CHANNEL.DM, text),
       sendBench: (text) => sendChannel(CHANNEL.BENCH, text),
@@ -1613,6 +1993,41 @@ function build(deps) {
       wetness,
       invite: () => (invite ? { ...invite } : null),
       http: socialHttp,
+    },
+    tourStamps: (id,accountId=session.account?.id) => accountId!==session.account?.id?Promise.resolve({ok:false,error:'account_changed'}):qFetch('/v1/tour/stamps',id===undefined?'GET':'POST',id===undefined?undefined:{id}),
+    quest3: {
+      resident: (progress,analyticsConsent,accountId=session.account?.id) => accountId!==session.account?.id?Promise.resolve({ok:false,error:'account_changed'}):qFetch('/v1/resident',progress?'POST':'GET',progress?{progress,...(analyticsConsent===undefined?{}:{analyticsConsent})}:undefined),
+      residentCohort: (accountId=session.account?.id) => accountId!==session.account?.id?Promise.resolve({ok:false,error:'account_changed'}):qFetch('/v1/resident/cohort','POST',{}),
+      enabled: () => qEnabled,
+      state: () => qState,
+      on: sOn,
+      sync: qSync,
+      intent: qIntent,
+      catalog: version => qFetch('/v1/quest3/catalog' + (version ? `?version=${encodeURIComponent(version)}` : '')),
+      jobs: () => qFetch('/v1/jobs3'),
+      acceptJob: (offerId) => qFetch('/v1/jobs3/accept', 'POST', { offerId, reqId: qRequest++ & 65535 }),
+      finishJob: (jobId) => qFetch('/v1/jobs3/finish', 'POST', { jobId, reqId: qRequest++ & 65535 }),
+      workJob: (offerId, action, yaw) => qFetch('/v1/jobs3/work', 'POST', { offerId, reqId: qRequest++ & 65535, action, ...(yaw === undefined ? {} : { yaw }) }),
+      ride: (action, stepId, rideId) => qFetch('/v1/quest3/ride', 'POST', { action, stepId, ...(rideId ? { rideId } : {}) }),
+    },
+    async platform(path, method='GET', body) {
+      if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
+      const access=await session.ensureAccess();
+      if(!access.ok) return {ok:false,error:'unauthorized'};
+      try {
+        const res=await fetch(cfg.http+'/v1/platform/'+path,{method,headers:{authorization:'Bearer '+access.token,...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(10000)});
+        const data=await res.json().catch(()=>null);
+        return res.ok?{ok:true,data}:{ok:false,error:data?.error||'server_error',status:res.status};
+      } catch {return {ok:false,error:'network'};}
+    },
+    async platformAsset(path) {
+      if(mode!=='online'||conn!=='live') return null;
+      const access=await session.ensureAccess();
+      if(!access.ok) return null;
+      try {
+        const res=await fetch(cfg.http+'/v1/platform/'+path,{headers:{authorization:'Bearer '+access.token},signal:AbortSignal.timeout(10000)});
+        return res.ok?await res.blob():null;
+      } catch {return null;}
     },
     // nút Bắt đầu đã mở (boot.finish): đổi chữ thành "Vào thành phố"
     onBootReady() { try { labelTitle(); } catch (e) { } },
@@ -1634,11 +2049,14 @@ function build(deps) {
     onStart() {
       try {
         started = true;
+        if (mode === 'online' && !identityReminder) { identityReminder = saveCharacter(session); if (economicMilestone(qState)) identityReminder.milestone(); }
         if (mode !== 'online') { renderPill(); return; }
         if (!ra && G) ra = createRemoteAvatars({ scene: G.scene, world: G.world, camera: G.camera, tier, wet: (s) => wetness(s * 1000) });
         makeChat();
+        makeVoiceUI();
         wpost({ t: 'ready' });
         readySent = true;
+        voice.connect();
         sendCaps();                                   // sau READY (máy chủ chỉ nhận ACTION khi phiên 'active')
         applySpawn();
         syncDay(true);
@@ -1650,6 +2068,7 @@ function build(deps) {
     preFrame(dt) {
       if (!attached || mode !== 'online') return;
       try {
+        sendGender();
         const pulled = corr.step(dt);
         const now = performance.now();
         const ps = G.pState, p = ps.mounted ? ps.mounted.pos : ps.pos;
@@ -1669,8 +2088,23 @@ function build(deps) {
     // mỗi khung, sau camera: người chơi khác + ngày/đêm + HUD
     frame(dt, camPos) {
       if (!attached || mode !== 'online') return;
+      identityReminder?.tick(dt);
       try {
-        if (ra) ra.frame(dt, serverNow(), camPos);
+        if (ra) {
+          // XE V2: khách của MÌNH ngồi đúng ghế xe mình đang lái (vị trí khách tới chậm một nhịp nội suy)
+          const mv = G && G.pState && G.pState.mounted;
+          if (mv && ra.setLocalCarrier) {
+            const lc = api._lc || (api._lc = { kind: '', x: 0, y: 0, z: 0, yaw: 0 });
+            lc.kind = mv.type; lc.x = mv.pos.x; lc.y = mv.pos.y; lc.z = mv.pos.z; lc.yaw = mv.heading;
+            ra.setLocalCarrier(lc);
+          } else if (ra.setLocalCarrier) ra.setLocalCarrier(null);
+          ra.frame(dt, serverNow(), camPos);
+        }
+        const vp = G.pState.mounted ? G.pState.mounted.pos : G.pState.pos;
+        voice.frame(vp, G.pState.yaw || 0);
+        if (voice.snapshot().call?.action === 'accepted' && !G.pState.mounted && G.player?.armR && G.player?.foreR) {
+          G.player.armR.rotation.set(-.45, -.1, -.75); G.player.foreR.rotation.set(-2.25, 0, -.15);
+        }
         syncDay(false);
         const now = performance.now();
         if (now - (api._pillAt || 0) > 1000) { api._pillAt = now; renderPill(); }
@@ -1699,8 +2133,9 @@ function build(deps) {
     // ---- QA (window.__hp.net) — chỉ khi localhost / ?qa=1 (js/qagate.js) ----
     qa: !QA_ON ? null : {
       status: () => ({ mode, conn, netId, corrEpoch, started, attached, clockSynced: Number.isFinite(clockOff), visible: visible.size,
+        quest3Enabled: qEnabled, quest3Revision: qRevision, tutorialStep: qState?.onboarding?.step,
         names: names.size, serverNow: serverNow(), dayT: G && G.dayNight ? G.dayNight.t : null,
-        serverDayT: Number.isFinite(dayEpoch) && Number.isFinite(serverNow()) ? dayTAt(serverNow(), dayEpoch, dayLength) : null,
+        serverDayT: serverDayT(),
         tel: tel.snapshot(), correct: corr ? corr.stats() : null, ra: ra ? ra.stats() : null, account: session.displayName }),
       workerStats: () => new Promise((res) => { statsWait = res; wpost({ t: 'stats' }); setTimeout(() => { if (statsWait === res) { statsWait = null; res(null); } }, 2000); }),
       say: (text) => { if (!chat) return false; return chat && conn === 'live' ? (wpost({ t: 'chat', channel: CHANNEL.SAY, text }), tel.inc('chatSent'), true) : false; },

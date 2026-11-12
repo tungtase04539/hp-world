@@ -109,20 +109,22 @@ function ensureChat(ctx) {
   } catch (e) { }
 }
 
-function sitAt(ctx, i, seat) {
+export function sitAt(ctx, i, seat) {
   const s = soc(ctx);
-  if (!(ctx.net && ctx.net.online && s && s.enabled && s.enabled())) { sit(ctx, i, seat, false, false); return; }
+  if (!(ctx.net && ctx.net.online && s && s.enabled && s.enabled())) { sit(ctx, i, seat, false, false); return Promise.resolve(true); }
   let pr;
   try { pr = s.action(ACTION.SIT, i + 1, seat); } catch (e) { return; }
   if (!pr || !pr.then) return;
-  pr.then((r) => {
+  return pr.then((r) => {
     try {
       if (r === OK) { if (!st || st.i !== i || st.seat !== seat) sit(ctx, i, seat, true, false); }
       else if (r === BUSY) { busy.set(i + ':' + seat, Date.now() + 1e4); toast(ctx, t('benchBusy')); }
       else if (r === TOO_FAR) toast(ctx, t('actRes_6'));
+      return r === OK;
     } catch (e) { }
   }, () => { });
 }
+export function standUp(ctx) { up(ctx,true); }
 
 function onBench(ctx, p) {
   if (!p) return;
