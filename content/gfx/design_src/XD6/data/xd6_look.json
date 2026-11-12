@@ -1,0 +1,2896 @@
+{
+ "version": 1,
+ "package": "XD6",
+ "author": "Claude Design",
+ "date": "2026-11-05",
+ "source": "noibo 1f397967 js/skymodel.js (sun/sky), js/weather.js (ENV5 states/presets), js/daynight.js (LIGHT exposure, cityAmb, signGlow)",
+ "consumers": [
+  "XB4a sky/tod/LUT",
+  "XB4c light grid + lamps",
+  "XB4d weather/wet/puddles/fog/lightning",
+  "XB3 materials wet response",
+  "X0d final pass LUT",
+  "D7 vehicles (lamp classes)",
+  "XB10 golden scenes"
+ ],
+ "units": "linear, game scale: white wall under noon sun ~1 radiance; irradiance values are G channel unless rgb",
+ "keyIndexing": "Day keys (K01-K10) blend by sun elevation along their branch (am/pm); K05 anchor = max elevation of the day; K03/K04 anchors clamp to eMax-12/eMax-6 so short winter days keep the order. Night keys (K11-K13, K00) blend by clock. Between K10 (-8.6 deg) and K11 (19:30) blend by clock from the time el = -8.6 is reached. Pre-dawn: K00 -> K01 by elevation from -12 to -2.",
+ "datePins": {
+  "default": "oct05 (decl -4.5, same as noibo today)",
+  "C4_variant": "jun20 (18:15 -> el 1.7 sunset reflections)",
+  "C8_variant": "jun20 (18:00 -> el 4.9 sunset from 300 m)",
+  "C7_main": "jun20 (phượng)",
+  "C7_variant": "dec15 (bàng red)"
+ },
+ "keys": [
+  {
+   "id": "K00",
+   "clock": "02:00",
+   "branch": "night",
+   "anchor": {
+    "clock": "02:00"
+   },
+   "name": "deep night",
+   "golden": [],
+   "grade": {
+    "temp": -10,
+    "tint": 0,
+    "contrast": 1.08,
+    "sat": 0.9,
+    "lift": 0,
+    "splitShadow": [
+     0.86,
+     0.92,
+     1.14
+    ],
+    "splitHigh": [
+     1.14,
+     1,
+     0.8
+    ],
+    "splitAmt": 0.4,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 0.6,
+    "bloom": 0.55,
+    "bloomThr": 0.9,
+    "fogMul": 1.15
+   },
+   "city": {
+    "lamps": 1,
+    "windows": 0.04,
+    "shops": 0.03
+   },
+   "sun": {
+    "oct05": {
+     "el": -53.4,
+     "az": 68,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "jun20": {
+     "el": -34.9,
+     "az": 38,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "dec15": {
+     "el": -58.7,
+     "az": 101,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    }
+   },
+   "chips": {
+    "zenith": "#080E1F",
+    "horizonSun": "#242129",
+    "horizonAway": "#242129",
+    "sun": null,
+    "autoGain": 4
+   },
+   "ref": "img/tod_k00_0200_*.png"
+  },
+  {
+   "id": "K01",
+   "clock": "05:45",
+   "branch": "am",
+   "anchor": {
+    "el": -2
+   },
+   "name": "pre-dawn",
+   "golden": [
+    "C4 main (river fog)"
+   ],
+   "grade": {
+    "temp": -8,
+    "tint": 3,
+    "contrast": 0.92,
+    "sat": 0.9,
+    "lift": 0.015,
+    "splitShadow": [
+     0.9,
+     0.95,
+     1.1
+    ],
+    "splitHigh": [
+     1.07,
+     1,
+     0.94
+    ],
+    "splitAmt": 0.3,
+    "evBias": 0.3
+   },
+   "light": {
+    "shadowSoftDeg": 0,
+    "bloom": 0.45,
+    "bloomThr": 0.9,
+    "fogMul": 1.6
+   },
+   "city": {
+    "lamps": 1,
+    "windows": 0.12,
+    "shops": 0.15
+   },
+   "sun": {
+    "oct05": {
+     "el": -1.6,
+     "az": 94,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.104,
+      0.117,
+      0.252
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.117
+    },
+    "jun20": {
+     "el": 8.1,
+     "az": 68,
+     "sunLin": [
+      1.889,
+      0.919,
+      0.223
+     ],
+     "skyIrrLin": [
+      0.39,
+      0.568,
+      0.586
+     ],
+     "sunToSky": 1.62,
+     "horizIrrG": 0.698
+    },
+    "dec15": {
+     "el": -8.1,
+     "az": 112,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.028,
+      0.043,
+      0.105
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.043
+    }
+   },
+   "chips": {
+    "zenith": "#5768A1",
+    "horizonSun": "#F0BBA4",
+    "horizonAway": "#AF8FA7",
+    "sun": null,
+    "autoGain": 4.92
+   },
+   "ref": "img/tod_k01_0545_*.png"
+  },
+  {
+   "id": "K02",
+   "clock": "07:00",
+   "branch": "am",
+   "anchor": {
+    "el": 16
+   },
+   "name": "early morning low sun",
+   "golden": [
+    "C3 main"
+   ],
+   "grade": {
+    "temp": 10,
+    "tint": 0,
+    "contrast": 1.02,
+    "sat": 1.05,
+    "lift": 0.008,
+    "splitShadow": [
+     0.9,
+     0.95,
+     1.1
+    ],
+    "splitHigh": [
+     1.12,
+     1.01,
+     0.84
+    ],
+    "splitAmt": 0.35,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 1.6,
+    "bloom": 0.25,
+    "bloomThr": 1,
+    "fogMul": 1.35
+   },
+   "city": {
+    "lamps": 0,
+    "windows": 0.05,
+    "shops": 0.6
+   },
+   "sun": {
+    "oct05": {
+     "el": 15.8,
+     "az": 101,
+     "sunLin": [
+      2.746,
+      1.883,
+      0.954
+     ],
+     "skyIrrLin": [
+      0.475,
+      0.841,
+      1.304
+     ],
+     "sunToSky": 2.24,
+     "horizIrrG": 1.352
+    },
+    "jun20": {
+     "el": 24.7,
+     "az": 73,
+     "sunLin": [
+      3.191,
+      2.512,
+      1.71
+     ],
+     "skyIrrLin": [
+      0.533,
+      1.004,
+      1.817
+     ],
+     "sunToSky": 2.5,
+     "horizIrrG": 2.051
+    },
+    "dec15": {
+     "el": 7.8,
+     "az": 119,
+     "sunLin": [
+      1.824,
+      0.86,
+      0.195
+     ],
+     "skyIrrLin": [
+      0.377,
+      0.544,
+      0.542
+     ],
+     "sunToSky": 1.58,
+     "horizIrrG": 0.66
+    }
+   },
+   "chips": {
+    "zenith": "#9EC1D8",
+    "horizonSun": "#F8F5F2",
+    "horizonAway": "#E6EAEC",
+    "sun": "#FFD89F",
+    "autoGain": 1.79
+   },
+   "ref": "img/tod_k02_0700_*.png"
+  },
+  {
+   "id": "K03",
+   "clock": "08:30",
+   "branch": "am",
+   "anchor": {
+    "el": 36,
+    "rule": "min(36, eMax-12)"
+   },
+   "name": "morning",
+   "golden": [
+    "C7 main"
+   ],
+   "grade": {
+    "temp": 3,
+    "tint": 0,
+    "contrast": 1.05,
+    "sat": 1.06,
+    "lift": 0.004,
+    "splitShadow": [
+     0.9,
+     0.95,
+     1.1
+    ],
+    "splitHigh": [
+     1.04,
+     1.02,
+     0.97
+    ],
+    "splitAmt": 0.15,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 1,
+    "bloom": 0.18,
+    "bloomThr": 1.1,
+    "fogMul": 1.1
+   },
+   "city": {
+    "lamps": 0,
+    "windows": 0.03,
+    "shops": 0.9
+   },
+   "sun": {
+    "oct05": {
+     "el": 35.9,
+     "az": 112,
+     "sunLin": [
+      3.465,
+      2.941,
+      2.352
+     ],
+     "skyIrrLin": [
+      0.582,
+      1.124,
+      2.202
+     ],
+     "sunToSky": 2.62,
+     "horizIrrG": 2.848
+    },
+    "jun20": {
+     "el": 45,
+     "az": 77,
+     "sunLin": [
+      3.587,
+      3.143,
+      2.692
+     ],
+     "skyIrrLin": [
+      0.585,
+      1.161,
+      2.376
+     ],
+     "sunToSky": 2.71,
+     "horizIrrG": 3.382
+    },
+    "dec15": {
+     "el": 25.2,
+     "az": 130,
+     "sunLin": [
+      3.208,
+      2.538,
+      1.745
+     ],
+     "skyIrrLin": [
+      0.519,
+      0.996,
+      1.828
+     ],
+     "sunToSky": 2.55,
+     "horizIrrG": 2.074
+    }
+   },
+   "chips": {
+    "zenith": "#95BCDE",
+    "horizonSun": "#E6EAEF",
+    "horizonAway": "#DDE5ED",
+    "sun": "#FFEDD7",
+    "autoGain": 1.23
+   },
+   "ref": "img/tod_k03_0830_*.png"
+  },
+  {
+   "id": "K04",
+   "clock": "10:00",
+   "branch": "am",
+   "anchor": {
+    "el": 54,
+    "rule": "min(54, eMax-6)"
+   },
+   "name": "late morning (after-rain variant)",
+   "golden": [
+    "C5 variant (after rain)"
+   ],
+   "grade": {
+    "temp": 0,
+    "tint": 0,
+    "contrast": 1.05,
+    "sat": 1.04,
+    "lift": 0,
+    "splitShadow": [
+     0.9,
+     0.95,
+     1.1
+    ],
+    "splitHigh": [
+     1.04,
+     1.02,
+     0.97
+    ],
+    "splitAmt": 0.1,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 0.8,
+    "bloom": 0.15,
+    "bloomThr": 1.2,
+    "fogMul": 1
+   },
+   "city": {
+    "lamps": 0,
+    "windows": 0.03,
+    "shops": 1
+   },
+   "sun": {
+    "oct05": {
+     "el": 53.9,
+     "az": 132,
+     "sunLin": [
+      3.664,
+      3.273,
+      2.921
+     ],
+     "skyIrrLin": [
+      0.6,
+      1.199,
+      2.508
+     ],
+     "sunToSky": 2.73,
+     "horizIrrG": 3.842
+    },
+    "jun20": {
+     "el": 65.6,
+     "az": 79,
+     "sunLin": [
+      3.726,
+      3.379,
+      3.118
+     ],
+     "skyIrrLin": [
+      0.65,
+      1.271,
+      2.661
+     ],
+     "sunToSky": 2.66,
+     "horizIrrG": 4.348
+    },
+    "dec15": {
+     "el": 39,
+     "az": 149,
+     "sunLin": [
+      3.513,
+      3.019,
+      2.481
+     ],
+     "skyIrrLin": [
+      0.578,
+      1.133,
+      2.264
+     ],
+     "sunToSky": 2.66,
+     "horizIrrG": 3.032
+    }
+   },
+   "chips": {
+    "zenith": "#96BBDF",
+    "horizonSun": "#D8E1EC",
+    "horizonAway": "#D2DEEA",
+    "sun": "#FFF3E7",
+    "autoGain": 1.06
+   },
+   "ref": "img/tod_k04_1000_*.png"
+  },
+  {
+   "id": "K05",
+   "clock": "12:00",
+   "branch": "noon",
+   "anchor": {
+    "el": "eMax"
+   },
+   "name": "harsh noon",
+   "golden": [
+    "C2 main"
+   ],
+   "grade": {
+    "temp": -2,
+    "tint": 0,
+    "contrast": 1.12,
+    "sat": 0.94,
+    "lift": 0,
+    "splitShadow": [
+     0.95,
+     0.98,
+     1.06
+    ],
+    "splitHigh": [
+     1.04,
+     1.02,
+     0.97
+    ],
+    "splitAmt": 0.12,
+    "evBias": -0.15
+   },
+   "light": {
+    "shadowSoftDeg": 0.7,
+    "bloom": 0.15,
+    "bloomThr": 1.2,
+    "fogMul": 1
+   },
+   "city": {
+    "lamps": 0,
+    "windows": 0.03,
+    "shops": 1
+   },
+   "sun": {
+    "oct05": {
+     "el": 64.4,
+     "az": 189,
+     "sunLin": [
+      3.721,
+      3.371,
+      3.102
+     ],
+     "skyIrrLin": [
+      0.645,
+      1.265,
+      2.647
+     ],
+     "sunToSky": 2.67,
+     "horizIrrG": 4.304
+    },
+    "jun20": {
+     "el": 85.7,
+     "az": 307,
+     "sunLin": [
+      3.768,
+      3.454,
+      3.259
+     ],
+     "skyIrrLin": [
+      0.635,
+      1.27,
+      2.719
+     ],
+     "sunToSky": 2.72,
+     "horizIrrG": 4.715
+    },
+    "dec15": {
+     "el": 45.7,
+     "az": 185,
+     "sunLin": [
+      3.594,
+      3.155,
+      2.713
+     ],
+     "skyIrrLin": [
+      0.579,
+      1.157,
+      2.382
+     ],
+     "sunToSky": 2.73,
+     "horizIrrG": 3.415
+    }
+   },
+   "chips": {
+    "zenith": "#94B8DD",
+    "horizonSun": "#C8D7E7",
+    "horizonAway": "#C2D4E5",
+    "sun": "#FFF4EB",
+    "autoGain": 0.9
+   },
+   "ref": "img/tod_k05_1200_*.png"
+  },
+  {
+   "id": "K06",
+   "clock": "15:30",
+   "branch": "pm",
+   "anchor": {
+    "el": 29
+   },
+   "name": "afternoon",
+   "golden": [
+    "C8 main (cloud shadows)"
+   ],
+   "grade": {
+    "temp": 6,
+    "tint": 0,
+    "contrast": 1.06,
+    "sat": 1.08,
+    "lift": 0,
+    "splitShadow": [
+     0.9,
+     0.95,
+     1.1
+    ],
+    "splitHigh": [
+     1.12,
+     1.01,
+     0.84
+    ],
+    "splitAmt": 0.18,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 1,
+    "bloom": 0.18,
+    "bloomThr": 1.1,
+    "fogMul": 1
+   },
+   "city": {
+    "lamps": 0,
+    "windows": 0.03,
+    "shops": 1
+   },
+   "sun": {
+    "oct05": {
+     "el": 29.3,
+     "az": 252,
+     "sunLin": [
+      3.329,
+      2.723,
+      2.013
+     ],
+     "skyIrrLin": [
+      0.554,
+      1.06,
+      2.001
+     ],
+     "sunToSky": 2.57,
+     "horizIrrG": 2.393
+    },
+    "jun20": {
+     "el": 38.2,
+     "az": 284,
+     "sunLin": [
+      3.501,
+      3,
+      2.449
+     ],
+     "skyIrrLin": [
+      0.577,
+      1.129,
+      2.247
+     ],
+     "sunToSky": 2.66,
+     "horizIrrG": 2.982
+    },
+    "dec15": {
+     "el": 19.6,
+     "az": 234,
+     "sunLin": [
+      2.981,
+      2.205,
+      1.312
+     ],
+     "skyIrrLin": [
+      0.497,
+      0.919,
+      1.557
+     ],
+     "sunToSky": 2.4,
+     "horizIrrG": 1.659
+    }
+   },
+   "chips": {
+    "zenith": "#97BDDE",
+    "horizonSun": "#ECEEF0",
+    "horizonAway": "#E0E7EE",
+    "sun": "#FFE9CC",
+    "autoGain": 1.34
+   },
+   "ref": "img/tod_k06_1530_*.png"
+  },
+  {
+   "id": "K07",
+   "clock": "17:20",
+   "branch": "pm",
+   "anchor": {
+    "el": 4
+   },
+   "name": "golden hour",
+   "golden": [
+    "C1 main"
+   ],
+   "grade": {
+    "temp": 22,
+    "tint": 2,
+    "contrast": 1.04,
+    "sat": 1.12,
+    "lift": 0.006,
+    "splitShadow": [
+     0.9,
+     0.92,
+     1.1
+    ],
+    "splitHigh": [
+     1.12,
+     1.01,
+     0.84
+    ],
+    "splitAmt": 0.45,
+    "evBias": 0.15
+   },
+   "light": {
+    "shadowSoftDeg": 2.2,
+    "bloom": 0.35,
+    "bloomThr": 0.95,
+    "fogMul": 1.25
+   },
+   "city": {
+    "lamps": 0,
+    "windows": 0.1,
+    "shops": 1
+   },
+   "sun": {
+    "oct05": {
+     "el": 4.2,
+     "az": 264,
+     "sunLin": [
+      1.029,
+      0.287,
+      0.021
+     ],
+     "skyIrrLin": [
+      0.267,
+      0.296,
+      0.169
+     ],
+     "sunToSky": 0.97,
+     "horizIrrG": 0.317
+    },
+    "jun20": {
+     "el": 13.6,
+     "az": 290,
+     "sunLin": [
+      2.57,
+      1.659,
+      0.738
+     ],
+     "skyIrrLin": [
+      0.47,
+      0.794,
+      1.136
+     ],
+     "sunToSky": 2.09,
+     "horizIrrG": 1.183
+    },
+    "dec15": {
+     "el": -2.7,
+     "az": 246,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.077,
+      0.104,
+      0.248
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.104
+    }
+   },
+   "chips": {
+    "zenith": "#8EA6C8",
+    "horizonSun": "#FFD7A0",
+    "horizonAway": "#EEE6C9",
+    "sun": "#FF9027",
+    "autoGain": 4.09
+   },
+   "chipsModel": {
+    "zenith": "#A6B497",
+    "horizonSun": "#FEF8E5",
+    "horizonAway": "#EEE6C9",
+    "sun": "#FF9027",
+    "autoGain": 4.09
+   },
+   "ref": "img/tod_k07_1720_*.png"
+  },
+  {
+   "id": "K08",
+   "clock": "17:40",
+   "branch": "pm",
+   "anchor": {
+    "el": -0.5
+   },
+   "name": "sunset",
+   "golden": [
+    "C6 main"
+   ],
+   "grade": {
+    "temp": 12,
+    "tint": 6,
+    "contrast": 0.96,
+    "sat": 1.1,
+    "lift": 0.01,
+    "splitShadow": [
+     0.97,
+     0.93,
+     1.1
+    ],
+    "splitHigh": [
+     1.1,
+     0.96,
+     0.95
+    ],
+    "splitAmt": 0.4,
+    "evBias": 0.2
+   },
+   "light": {
+    "shadowSoftDeg": 0,
+    "bloom": 0.4,
+    "bloomThr": 0.9,
+    "fogMul": 1.25
+   },
+   "city": {
+    "lamps": 0.5,
+    "windows": 0.2,
+    "shops": 1
+   },
+   "sun": {
+    "oct05": {
+     "el": -0.4,
+     "az": 265,
+     "sunLin": [
+      0.007,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.108,
+      0.107,
+      0.234
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.107
+    },
+    "jun20": {
+     "el": 9.2,
+     "az": 292,
+     "sunLin": [
+      2.062,
+      1.088,
+      0.314
+     ],
+     "skyIrrLin": [
+      0.411,
+      0.625,
+      0.707
+     ],
+     "sunToSky": 1.74,
+     "horizIrrG": 0.799
+    },
+    "dec15": {
+     "el": -7,
+     "az": 248,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.036,
+      0.056,
+      0.139
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.056
+    }
+   },
+   "chips": {
+    "zenith": "#535E96",
+    "horizonSun": "#F4B39B",
+    "horizonAway": "#AF839C",
+    "sun": null,
+    "autoGain": 4.59
+   },
+   "ref": "img/tod_k08_1740_*.png"
+  },
+  {
+   "id": "K09",
+   "clock": "18:00",
+   "branch": "pm",
+   "anchor": {
+    "el": -5
+   },
+   "name": "civil dusk",
+   "golden": [
+    "C8 variant (date jun20 -> sunset, see SPEC 2.3)"
+   ],
+   "grade": {
+    "temp": 0,
+    "tint": 2,
+    "contrast": 1,
+    "sat": 1.05,
+    "lift": 0.008,
+    "splitShadow": [
+     0.9,
+     0.95,
+     1.1
+    ],
+    "splitHigh": [
+     1.14,
+     1,
+     0.8
+    ],
+    "splitAmt": 0.4,
+    "evBias": 0.15
+   },
+   "light": {
+    "shadowSoftDeg": 0,
+    "bloom": 0.5,
+    "bloomThr": 0.9,
+    "fogMul": 1.2
+   },
+   "city": {
+    "lamps": 1,
+    "windows": 0.35,
+    "shops": 1
+   },
+   "sun": {
+    "oct05": {
+     "el": -5.1,
+     "az": 267,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.05,
+      0.079,
+      0.199
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.079
+    },
+    "jun20": {
+     "el": 4.9,
+     "az": 293,
+     "sunLin": [
+      1.207,
+      0.39,
+      0.039
+     ],
+     "skyIrrLin": [
+      0.299,
+      0.351,
+      0.225
+     ],
+     "sunToSky": 1.11,
+     "horizIrrG": 0.385
+    },
+    "dec15": {
+     "el": -11.4,
+     "az": 249,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.017,
+      0.036
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.017
+    }
+   },
+   "chips": {
+    "zenith": "#2C4A87",
+    "horizonSun": "#AB8383",
+    "horizonAway": "#64638C",
+    "sun": null,
+    "autoGain": 4.44
+   },
+   "ref": "img/tod_k09_1800_*.png"
+  },
+  {
+   "id": "K10",
+   "clock": "18:15",
+   "branch": "pm",
+   "anchor": {
+    "el": -8.6
+   },
+   "name": "blue hour",
+   "golden": [
+    "C4 variant (date jun20 -> sunset reflections)"
+   ],
+   "grade": {
+    "temp": -10,
+    "tint": 0,
+    "contrast": 1.05,
+    "sat": 1.15,
+    "lift": 0,
+    "splitShadow": [
+     0.86,
+     0.92,
+     1.14
+    ],
+    "splitHigh": [
+     1.14,
+     1,
+     0.8
+    ],
+    "splitAmt": 0.5,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 0,
+    "bloom": 0.6,
+    "bloomThr": 0.85,
+    "fogMul": 1.15
+   },
+   "city": {
+    "lamps": 1,
+    "windows": 0.45,
+    "shops": 1
+   },
+   "sun": {
+    "oct05": {
+     "el": -8.6,
+     "az": 268,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.025,
+      0.038,
+      0.09
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.038
+    },
+    "jun20": {
+     "el": 1.7,
+     "az": 294,
+     "sunLin": [
+      0.323,
+      0.032,
+      0
+     ],
+     "skyIrrLin": [
+      0.177,
+      0.141,
+      0.143
+     ],
+     "sunToSky": 0.23,
+     "horizIrrG": 0.142
+    },
+    "dec15": {
+     "el": -14.6,
+     "az": 250,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    }
+   },
+   "chips": {
+    "zenith": "#13244A",
+    "horizonSun": "#664A4E",
+    "horizonAway": "#3E3B53",
+    "sun": null,
+    "autoGain": 4
+   },
+   "ref": "img/tod_k10_1815_*.png"
+  },
+  {
+   "id": "K11",
+   "clock": "19:30",
+   "branch": "night",
+   "anchor": {
+    "clock": "19:30"
+   },
+   "name": "early night (busy)",
+   "golden": [
+    "C2 variant"
+   ],
+   "grade": {
+    "temp": -6,
+    "tint": 0,
+    "contrast": 1.08,
+    "sat": 1.1,
+    "lift": 0,
+    "splitShadow": [
+     0.86,
+     0.92,
+     1.14
+    ],
+    "splitHigh": [
+     1.14,
+     1,
+     0.8
+    ],
+    "splitAmt": 0.45,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 0.6,
+    "bloom": 0.6,
+    "bloomThr": 0.85,
+    "fogMul": 1.1
+   },
+   "city": {
+    "lamps": 1,
+    "windows": 0.6,
+    "shops": 0.95
+   },
+   "sun": {
+    "oct05": {
+     "el": -26.1,
+     "az": 275,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "jun20": {
+     "el": -13.8,
+     "az": 302,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "dec15": {
+     "el": -31.4,
+     "az": 255,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    }
+   },
+   "chips": {
+    "zenith": "#080E1F",
+    "horizonSun": "#29252B",
+    "horizonAway": "#29252B",
+    "sun": null,
+    "autoGain": 4
+   },
+   "ref": "img/tod_k11_1930_*.png"
+  },
+  {
+   "id": "K12",
+   "clock": "21:00",
+   "branch": "night",
+   "anchor": {
+    "clock": "21:00"
+   },
+   "name": "night",
+   "golden": [
+    "C1 variant",
+    "C5 main 20:30 (blend K11/K12) + showers"
+   ],
+   "grade": {
+    "temp": -6,
+    "tint": 0,
+    "contrast": 1.1,
+    "sat": 1.05,
+    "lift": 0,
+    "splitShadow": [
+     0.86,
+     0.92,
+     1.14
+    ],
+    "splitHigh": [
+     1.14,
+     1,
+     0.8
+    ],
+    "splitAmt": 0.45,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 0.6,
+    "bloom": 0.6,
+    "bloomThr": 0.85,
+    "fogMul": 1.1
+   },
+   "city": {
+    "lamps": 1,
+    "windows": 0.5,
+    "shops": 0.6
+   },
+   "sun": {
+    "oct05": {
+     "el": -46.7,
+     "az": 286,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "jun20": {
+     "el": -30.2,
+     "az": 316,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "dec15": {
+     "el": -51.8,
+     "az": 258,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    }
+   },
+   "chips": {
+    "zenith": "#080E1F",
+    "horizonSun": "#26222A",
+    "horizonAway": "#26222A",
+    "sun": null,
+    "autoGain": 4
+   },
+   "ref": "img/tod_k12_2100_*.png"
+  },
+  {
+   "id": "K13",
+   "clock": "22:00",
+   "branch": "night",
+   "anchor": {
+    "clock": "22:00"
+   },
+   "name": "late night",
+   "golden": [
+    "C6 variant (port floodlights)"
+   ],
+   "grade": {
+    "temp": -8,
+    "tint": 0,
+    "contrast": 1.1,
+    "sat": 0.98,
+    "lift": 0,
+    "splitShadow": [
+     0.86,
+     0.92,
+     1.14
+    ],
+    "splitHigh": [
+     1.14,
+     1,
+     0.8
+    ],
+    "splitAmt": 0.45,
+    "evBias": 0
+   },
+   "light": {
+    "shadowSoftDeg": 0.6,
+    "bloom": 0.6,
+    "bloomThr": 0.85,
+    "fogMul": 1.15
+   },
+   "city": {
+    "lamps": 1,
+    "windows": 0.35,
+    "shops": 0.3
+   },
+   "sun": {
+    "oct05": {
+     "el": -59.7,
+     "az": 299,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "jun20": {
+     "el": -38.9,
+     "az": 329,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    },
+    "dec15": {
+     "el": -65.6,
+     "az": 259,
+     "sunLin": [
+      0,
+      0,
+      0
+     ],
+     "skyIrrLin": [
+      0.012,
+      0.016,
+      0.034
+     ],
+     "sunToSky": 0,
+     "horizIrrG": 0.016
+    }
+   },
+   "chips": {
+    "zenith": "#080E1F",
+    "horizonSun": "#221F28",
+    "horizonAway": "#221F28",
+    "sun": null,
+    "autoGain": 4
+   },
+   "ref": "img/tod_k13_2200_*.png"
+  }
+ ],
+ "city": {
+  "windowsLit": [
+   [
+    0,
+    0.1
+   ],
+   [
+    2,
+    0.04
+   ],
+   [
+    4.5,
+    0.06
+   ],
+   [
+    5.5,
+    0.12
+   ],
+   [
+    6.5,
+    0.05
+   ],
+   [
+    8,
+    0.03
+   ],
+   [
+    16.5,
+    0.03
+   ],
+   [
+    17.5,
+    0.12
+   ],
+   [
+    18.5,
+    0.45
+   ],
+   [
+    19.5,
+    0.6
+   ],
+   [
+    21,
+    0.5
+   ],
+   [
+    22,
+    0.35
+   ],
+   [
+    23,
+    0.2
+   ],
+   [
+    24,
+    0.1
+   ]
+  ],
+  "shopsOpen": [
+   [
+    0,
+    0.06
+   ],
+   [
+    2,
+    0.03
+   ],
+   [
+    5,
+    0.08
+   ],
+   [
+    6,
+    0.45
+   ],
+   [
+    7,
+    0.75
+   ],
+   [
+    8,
+    0.95
+   ],
+   [
+    20,
+    0.95
+   ],
+   [
+    21,
+    0.6
+   ],
+   [
+    22,
+    0.3
+   ],
+   [
+    23,
+    0.12
+   ],
+   [
+    24,
+    0.06
+   ]
+  ],
+  "windowMix": {
+   "tube6500": 0.4,
+   "led4000": 0.25,
+   "warm2700": 0.22,
+   "tvFlicker": 0.06,
+   "altarRed": 0.07
+  },
+  "lampsOnRule": "evening: on when sun el < +2.0 deg (seeded per lamp stagger 0..90 s real); morning: off when el > +1.0 deg; dark weather: on when el < +10 deg and cloud >= 0.95 and precipitation >= 0.8 (photocell)",
+  "hpsWarmup": {
+   "seconds": 75,
+   "colorStart": [
+    1,
+    0.28,
+    0.32
+   ],
+   "intensityStart": 0.15,
+   "curve": "smoothstep; LED lamps are instant"
+  }
+ },
+ "weather": {
+  "clear": {
+   "cloud": {
+    "tex": "cloud_clear",
+    "layer": "cumulus humilis",
+    "altitudeM": 1400,
+    "coverage": 0.15,
+    "soft": 0.18,
+    "baseDark": 0.25,
+    "silver": 0.6,
+    "highVeil": 0.05,
+    "speedMs": [
+     3,
+     6
+    ],
+    "texFile": "img/cloud_clear.png"
+   },
+   "shadow": {
+    "mode": "mask",
+    "density": 0.55
+   },
+   "light": {
+    "sunMul": 1,
+    "skyMul": 1,
+    "skyDesat": 0,
+    "ambMul": 1
+   },
+   "fog": {
+    "densityMul": 1,
+    "riverFog": "dawn only"
+   },
+   "grade": {},
+   "rain": null,
+   "env5Preset": {
+    "cloud": 0.4,
+    "precipitation": 0,
+    "humidity": 0.45,
+    "fog": 0,
+    "wind": 0.1
+   },
+   "ref": "img/wx_clear.png"
+  },
+  "cloudy": {
+   "cloud": {
+    "tex": "cloud_cloudy",
+    "layer": "cumulus mediocris/congestus",
+    "altitudeM": 1600,
+    "coverage": 0.55,
+    "soft": 0.14,
+    "baseDark": 0.45,
+    "silver": 0.8,
+    "highVeil": 0.1,
+    "speedMs": [
+     4,
+     9
+    ],
+    "texFile": "img/cloud_cloudy.png"
+   },
+   "shadow": {
+    "mode": "mask",
+    "density": 0.78
+   },
+   "light": {
+    "sunMul": 1,
+    "skyMul": 1.05,
+    "skyDesat": 0.1,
+    "ambMul": 1
+   },
+   "fog": {
+    "densityMul": 1,
+    "riverFog": "dawn only"
+   },
+   "grade": {
+    "contrast": 0.98
+   },
+   "rain": null,
+   "env5Preset": {
+    "cloud": 0.65,
+    "precipitation": 0,
+    "humidity": 0.6,
+    "fog": 0,
+    "wind": 0.2
+   },
+   "ref": "img/wx_cloudy.png"
+  },
+  "overcast": {
+   "cloud": {
+    "tex": "cloud_overcast",
+    "layer": "stratus/stratocumulus deck",
+    "altitudeM": 700,
+    "coverage": 0.92,
+    "soft": 0.3,
+    "baseDark": 0.4,
+    "silver": 0.1,
+    "highVeil": 0,
+    "speedMs": [
+     3,
+     7
+    ],
+    "texFile": "img/cloud_overcast.png"
+   },
+   "shadow": {
+    "mode": "uniform",
+    "density": 0.85,
+    "maskBreaks": 0.15
+   },
+   "light": {
+    "sunMul": 0.12,
+    "skyMul": 1.25,
+    "skyDesat": 0.55,
+    "ambMul": 1.1
+   },
+   "fog": {
+    "densityMul": 1.6
+   },
+   "grade": {
+    "temp": -4,
+    "sat": 0.85,
+    "contrast": 0.92
+   },
+   "rain": null,
+   "env5Preset": {
+    "cloud": 0.9,
+    "precipitation": 0,
+    "humidity": 0.75,
+    "fog": 0.05,
+    "wind": 0.25
+   },
+   "ref": "img/wx_overcast.png"
+  },
+  "drizzle": {
+   "cloud": {
+    "tex": "cloud_drizzle",
+    "layer": "nimbostratus",
+    "altitudeM": 450,
+    "coverage": 1,
+    "soft": 0.35,
+    "baseDark": 0.55,
+    "silver": 0,
+    "highVeil": 0,
+    "speedMs": [
+     2,
+     5
+    ],
+    "texFile": "img/cloud_drizzle.png"
+   },
+   "shadow": {
+    "mode": "uniform",
+    "density": 0.95
+   },
+   "light": {
+    "sunMul": 0.04,
+    "skyMul": 1.05,
+    "skyDesat": 0.65,
+    "ambMul": 1
+   },
+   "fog": {
+    "densityMul": 2.6
+   },
+   "grade": {
+    "temp": -6,
+    "sat": 0.82,
+    "contrast": 0.9,
+    "evBias": -0.1,
+    "lift": 0.01
+   },
+   "rain": {
+    "mmh": 0.8,
+    "streakDensity": 0.25,
+    "streakLenM": [
+     0.12,
+     0.25
+    ],
+    "splashPerM2s": 3,
+    "rippleRate": 0.4,
+    "wetTarget": 0.85,
+    "puddleFill": 0.35
+   },
+   "env5Preset": {
+    "cloud": 0.96,
+    "precipitation": 0.28,
+    "humidity": 0.98,
+    "fog": 0.12,
+    "wind": 0.2
+   },
+   "ref": "img/wx_drizzle.png"
+  },
+  "showers": {
+   "cloud": {
+    "tex": "cloud_showers",
+    "layer": "cumulonimbus cells",
+    "altitudeM": 900,
+    "coverage": 0.85,
+    "soft": 0.16,
+    "baseDark": 0.7,
+    "silver": 0.3,
+    "highVeil": 0.2,
+    "speedMs": [
+     6,
+     12
+    ],
+    "texFile": "img/cloud_showers.png"
+   },
+   "shadow": {
+    "mode": "mask",
+    "density": 0.92
+   },
+   "light": {
+    "sunMul": 0.35,
+    "skyMul": 0.8,
+    "skyDesat": 0.55,
+    "ambMul": 0.85
+   },
+   "fog": {
+    "densityMul": 3.2
+   },
+   "grade": {
+    "temp": -8,
+    "sat": 0.8,
+    "contrast": 0.95,
+    "evBias": -0.2
+   },
+   "rain": {
+    "mmh": 18,
+    "streakDensity": 1,
+    "streakLenM": [
+     0.35,
+     0.6
+    ],
+    "splashPerM2s": 60,
+    "rippleRate": 1,
+    "wetTarget": 0.85,
+    "puddleFill": 1
+   },
+   "env5Preset": {
+    "cloud": 1,
+    "precipitation": 0.85,
+    "humidity": 0.9,
+    "fog": 0.08,
+    "wind": 0.5
+   },
+   "ref": "img/wx_showers.png"
+  },
+  "thunderstorm": {
+   "cloud": {
+    "tex": "cloud_thunderstorm",
+    "layer": "cumulonimbus + anvil",
+    "altitudeM": 1100,
+    "coverage": 0.97,
+    "soft": 0.1,
+    "baseDark": 0.85,
+    "silver": 0.15,
+    "highVeil": 0.4,
+    "speedMs": [
+     8,
+     15
+    ],
+    "texFile": "img/cloud_thunderstorm.png"
+   },
+   "shadow": {
+    "mode": "uniform",
+    "density": 0.97
+   },
+   "light": {
+    "sunMul": 0.05,
+    "skyMul": 0.45,
+    "skyDesat": 0.6,
+    "ambMul": 0.7
+   },
+   "fog": {
+    "densityMul": 3.8
+   },
+   "grade": {
+    "temp": -10,
+    "tint": -3,
+    "sat": 0.75,
+    "contrast": 1.05,
+    "evBias": -0.35
+   },
+   "rain": {
+    "mmh": 45,
+    "streakDensity": 1.4,
+    "streakLenM": [
+     0.45,
+     0.8
+    ],
+    "splashPerM2s": 120,
+    "rippleRate": 1,
+    "wetTarget": 1,
+    "puddleFill": 1,
+    "windSlantDeg": [
+     12,
+     25
+    ]
+   },
+   "lightning": true,
+   "env5Preset": {
+    "cloud": 1,
+    "precipitation": 1,
+    "humidity": 0.95,
+    "fog": 0.1,
+    "wind": 0.8
+   },
+   "ref": "img/wx_thunderstorm.png"
+  },
+  "fog": {
+   "cloud": {
+    "tex": "cloud_fog",
+    "layer": "low stratus banks",
+    "altitudeM": 250,
+    "coverage": 0.7,
+    "soft": 0.45,
+    "baseDark": 0.15,
+    "silver": 0,
+    "highVeil": 0.1,
+    "speedMs": [
+     0.5,
+     2
+    ],
+    "texFile": "img/cloud_fog.png"
+   },
+   "shadow": {
+    "mode": "uniform",
+    "density": 0.7
+   },
+   "light": {
+    "sunMul": 0.3,
+    "skyMul": 1.15,
+    "skyDesat": 0.7,
+    "ambMul": 1.15
+   },
+   "fog": {
+    "densityMul": 9,
+    "heightFog": true,
+    "riverFog": "full"
+   },
+   "grade": {
+    "sat": 0.8,
+    "contrast": 0.8,
+    "lift": 0.04,
+    "temp": -2
+   },
+   "rain": {
+    "mmh": 0,
+    "streakDensity": 0,
+    "splashPerM2s": 0,
+    "wetTarget": 0.25,
+    "puddleFill": 0
+   },
+   "env5Preset": {
+    "cloud": 0.72,
+    "precipitation": 0,
+    "humidity": 0.95,
+    "fog": 1,
+    "wind": 0.06
+   },
+   "ref": "img/wx_fog.png"
+  },
+  "cold": {
+   "cloud": {
+    "tex": "cloud_cold",
+    "layer": "monsoon stratocumulus rolls",
+    "altitudeM": 800,
+    "coverage": 0.88,
+    "soft": 0.2,
+    "baseDark": 0.4,
+    "silver": 0.15,
+    "highVeil": 0,
+    "speedMs": [
+     8,
+     14
+    ],
+    "windFromDeg": 45,
+    "texFile": "img/cloud_cold.png"
+   },
+   "shadow": {
+    "mode": "mask",
+    "density": 0.85
+   },
+   "light": {
+    "sunMul": 0.45,
+    "skyMul": 1.1,
+    "skyDesat": 0.45,
+    "ambMul": 1
+   },
+   "fog": {
+    "densityMul": 1.4
+   },
+   "grade": {
+    "temp": -10,
+    "sat": 0.85,
+    "contrast": 0.98
+   },
+   "rain": null,
+   "env5Preset": {
+    "cloud": 0.88,
+    "precipitation": 0.05,
+    "humidity": 0.7,
+    "fog": 0.08,
+    "wind": 0.65
+   },
+   "ref": "img/wx_cold.png"
+  },
+  "humid": {
+   "cloud": {
+    "tex": "cloud_humid",
+    "layer": "cirrostratus veil + hazy cumulus",
+    "altitudeM": 6000,
+    "coverage": 0.6,
+    "soft": 0.4,
+    "baseDark": 0.05,
+    "silver": 0.2,
+    "highVeil": 0.7,
+    "speedMs": [
+     2,
+     4
+    ],
+    "texFile": "img/cloud_humid.png"
+   },
+   "shadow": {
+    "mode": "uniform",
+    "density": 0.35
+   },
+   "light": {
+    "sunMul": 0.7,
+    "skyMul": 1.15,
+    "skyDesat": 0.4,
+    "ambMul": 1.05
+   },
+   "fog": {
+    "densityMul": 2.2
+   },
+   "grade": {
+    "temp": 6,
+    "sat": 0.95,
+    "contrast": 0.9,
+    "lift": 0.02
+   },
+   "rain": {
+    "mmh": 0,
+    "wetTarget": 0.15,
+    "puddleFill": 0,
+    "note": "condensation sheen (nồm): wet 0.15 on tiles/terrazzo/glass only"
+   },
+   "env5Preset": {
+    "cloud": 0.5,
+    "precipitation": 0,
+    "humidity": 0.95,
+    "fog": 0.06,
+    "wind": 0.03
+   },
+   "ref": "img/wx_humid.png"
+  }
+ },
+ "wet": {
+  "model": "albedo_lin *= mix(1, albedoWetMul, w * wSurf); sat *= mix(1, satWetMul, w*wSurf); rough = mix(rough, roughWet, w * wSurf); wSurf = exposure (sky visibility from AO/overhang; vertical faces x0.55, windward x1.0 leeward x0.35; under awnings/balconies/trees x0.1-0.3); dry rate per class = base 90 s real (weather.js wetAt) x dryTimeMul",
+  "classes": [
+   {
+    "id": "asphalt_new",
+    "porosity": 0.6,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.22,
+    "dryTimeMul": 1.2,
+    "puddles": true,
+    "note": "thin film first; puddles in ruts"
+   },
+   {
+    "id": "asphalt_old_patched",
+    "porosity": 0.7,
+    "albedoWetMul": 0.5,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.28,
+    "dryTimeMul": 1.3,
+    "puddles": true,
+    "note": "patches dry at different rates (+-15 %)"
+   },
+   {
+    "id": "road_paint",
+    "porosity": 0.15,
+    "albedoWetMul": 0.9,
+    "satWetMul": 1.02,
+    "roughDryTypical": 0.6,
+    "roughWet": 0.2,
+    "dryTimeMul": 0.8,
+    "puddles": false,
+    "note": "stays lighter than wet asphalt, reads more"
+   },
+   {
+    "id": "concrete_bare",
+    "porosity": 0.8,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.4,
+    "dryTimeMul": 1.5,
+    "puddles": true,
+    "note": ""
+   },
+   {
+    "id": "paver_cement",
+    "porosity": 0.7,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.35,
+    "dryTimeMul": 1.3,
+    "puddles": true,
+    "note": "grout lines darker/wetter (+0.1 wet)"
+   },
+   {
+    "id": "paver_terracotta",
+    "porosity": 0.85,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.4,
+    "dryTimeMul": 1.6,
+    "puddles": true,
+    "note": ""
+   },
+   {
+    "id": "terrazzo_washed_stone",
+    "porosity": 0.4,
+    "albedoWetMul": 0.75,
+    "satWetMul": 1.05,
+    "roughDryTypical": 0.7,
+    "roughWet": 0.22,
+    "dryTimeMul": 1,
+    "puddles": true,
+    "note": "nồm sheen target in humid"
+   },
+   {
+    "id": "ceramic_tile_glazed",
+    "porosity": 0.05,
+    "albedoWetMul": 0.95,
+    "satWetMul": 1.01,
+    "roughDryTypical": 0.3,
+    "roughWet": 0.05,
+    "dryTimeMul": 0.5,
+    "puddles": false,
+    "note": "beads, no darkening; nồm sheen target"
+   },
+   {
+    "id": "plaster_painted",
+    "porosity": 0.55,
+    "albedoWetMul": 0.72,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.55,
+    "dryTimeMul": 1.2,
+    "puddles": false,
+    "note": "vertical: only rain-exposed side + streaks below sills"
+   },
+   {
+    "id": "plaster_lime_stucco",
+    "porosity": 0.7,
+    "albedoWetMul": 0.62,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.92,
+    "roughWet": 0.6,
+    "dryTimeMul": 1.4,
+    "puddles": false,
+    "note": "French ochre stucco: strong darkening, patchy"
+   },
+   {
+    "id": "brick_exposed",
+    "porosity": 0.85,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.5,
+    "dryTimeMul": 1.6,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "stone_kerb_embankment",
+    "porosity": 0.5,
+    "albedoWetMul": 0.65,
+    "satWetMul": 1.06,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.3,
+    "dryTimeMul": 1.2,
+    "puddles": true,
+    "note": "kè: lower 0.5 m permanently damp near water"
+   },
+   {
+    "id": "roof_clay_tile",
+    "porosity": 0.6,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.8,
+    "roughWet": 0.35,
+    "dryTimeMul": 0.9,
+    "puddles": false,
+    "note": "roofs dry fastest (sun + slope)"
+   },
+   {
+    "id": "roof_metal_new",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.4,
+    "roughWet": 0.1,
+    "dryTimeMul": 0.4,
+    "puddles": false,
+    "note": "specular sheet + drip line at eaves"
+   },
+   {
+    "id": "roof_metal_rusty",
+    "porosity": 0.3,
+    "albedoWetMul": 0.75,
+    "satWetMul": 1.04,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.35,
+    "dryTimeMul": 0.7,
+    "puddles": false,
+    "note": "rust saturates (+10 % sat)"
+   },
+   {
+    "id": "roof_flat_waterproofed",
+    "porosity": 0.2,
+    "albedoWetMul": 0.85,
+    "satWetMul": 1.02,
+    "roughDryTypical": 0.75,
+    "roughWet": 0.15,
+    "dryTimeMul": 1.5,
+    "puddles": true,
+    "note": "ponding allowed"
+   },
+   {
+    "id": "metal_painted_shutter",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.45,
+    "roughWet": 0.12,
+    "dryTimeMul": 0.4,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "glass_window",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.05,
+    "roughWet": 0.03,
+    "dryTimeMul": 0.6,
+    "puddles": false,
+    "note": "droplet/streak normal on T3/T2 only"
+   },
+   {
+    "id": "vehicle_paint",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.3,
+    "roughWet": 0.08,
+    "dryTimeMul": 0.5,
+    "puddles": false,
+    "note": "beads; D7 shares this row"
+   },
+   {
+    "id": "wood",
+    "porosity": 0.7,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.45,
+    "dryTimeMul": 1.4,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "fabric_awning_umbrella",
+    "porosity": 0.8,
+    "albedoWetMul": 0.68,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.7,
+    "dryTimeMul": 1.8,
+    "puddles": false,
+    "note": "drip ring under edges"
+   },
+   {
+    "id": "plastic_stools_crates",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.5,
+    "roughWet": 0.15,
+    "dryTimeMul": 0.5,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "soil_bare",
+    "porosity": 0.9,
+    "albedoWetMul": 0.45,
+    "satWetMul": 1.11,
+    "roughDryTypical": 0.95,
+    "roughWet": 0.5,
+    "dryTimeMul": 2,
+    "puddles": true,
+    "note": "turns mud brown; puddles brown-tinted water"
+   },
+   {
+    "id": "gravel",
+    "porosity": 0.6,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.4,
+    "dryTimeMul": 1.2,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "grass",
+    "porosity": 0.5,
+    "albedoWetMul": 0.85,
+    "satWetMul": 1.06,
+    "roughDryTypical": 0.75,
+    "roughWet": 0.35,
+    "dryTimeMul": 1,
+    "puddles": false,
+    "note": "darker + more saturated (+12 % sat)"
+   },
+   {
+    "id": "foliage_tree",
+    "porosity": 0.2,
+    "albedoWetMul": 0.88,
+    "satWetMul": 1.02,
+    "roughDryTypical": 0.65,
+    "roughWet": 0.3,
+    "dryTimeMul": 0.8,
+    "puddles": false,
+    "note": "spec boost, drip after rain stops 10 min"
+   },
+   {
+    "id": "bark",
+    "porosity": 0.7,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.5,
+    "dryTimeMul": 1.6,
+    "puddles": false,
+    "note": "windward side wetter"
+   },
+   {
+    "id": "rubber_tyre",
+    "porosity": 0,
+    "albedoWetMul": 0.85,
+    "satWetMul": 1,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.4,
+    "dryTimeMul": 0.6,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "cloth_actor",
+    "porosity": 0.7,
+    "albedoWetMul": 0.7,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.75,
+    "dryTimeMul": 2,
+    "puddles": false,
+    "note": "actors under rain without umbrella only"
+   }
+  ]
+ },
+ "puddles": {
+  "masks": {
+   "road": "img/puddle_mask_road.png (tile 12 m)",
+   "paver": "img/puddle_mask_paver.png (tile 6 m, align to 0.3 m paver grid)",
+   "scatter": "img/puddle_mask_scatter.png (tile 8 m, damp variation everywhere)"
+  },
+  "combine": "p = mask(world xz) * lowPoint(xsection: gutter 0.0-0.6 m from kerb x1.0, crown x0.3, broken asphalt cells x1.3) * material.puddles * puddleFill(rain history)",
+  "fill": "puddleFill rises 0->1 over 8 min of rain >= showers (25 min drizzle cap 0.35); drains 1->0 over 25 min after rain (puddles shrink from edges: threshold rises)",
+  "look": {
+   "water": "albedo 0.02 (tinted by soil: brown 0.04 on soil_bare), roughness 0.02-0.05, normal flattened to up, rain ripples on top",
+   "rim": "damp darker ring 6-15 cm (wetness 1 just outside threshold)",
+   "reflection": "T3 SSR-lite 16 steps / T2 8; T2M/T1 lamp-streak fallback: vertical stretched lamp sprites length 3-8 m, width 0.3 m, intensity 0.35 x lamp colour, fade by Fresnel"
+  },
+  "ripples": "procedural: per 0.25 m cell one ring at random phase, radius 0..0.12 m over 0.6 s, amplitude fades; rate = rain.rippleRate; packed into a 256^2 animated normal on T3/T2 (computed once per frame, 1 draw), 128^2 on T2M, off on T1",
+  "shapes": "assets/puddle_stencils.svg — 6 hand-drawn outlines for hero decal puddles at golden scenes (kerb-side, pothole, paver-grid, crack-run, wheel-rut pair, splash zone at downpipe)"
+ },
+ "splash": {
+  "sheet": "img/fx_splash_sheet.png 4x4 16 frames, 30 fps -> 0.53 s; play frames 0-9 for small drops (0.33 s)",
+  "sizeM": [
+   0.06,
+   0.15
+  ],
+  "density": "rain.splashPerM2s within 25 m of camera on T3, 18 m T2, 10 m T2M, off T1 (tint only)",
+  "color": "lit by light grid + sky; alpha 0.55",
+  "streaks": "img/fx_rainstreak_sheet.png 4x4 variants; streak brightness x(1 + 3*lightGrid) — rain shows mainly in lamp light at night (key look)",
+  "drips": "awning/eave edges: drip lines every 0.15-0.3 m, 0.25 s period, T3/T2 only"
+ },
+ "riverFog": {
+  "where": "water bodies tagged river (Cấm, Tam Bạc, Lạch Tray) + lakes at 0.5x; shore-distance texture from js/water.js (SHORE_N 512, 8 m)",
+  "layer": {
+   "coreTopM": 4,
+   "fadeTopM": 11,
+   "densityCore": 0.035,
+   "densityPeakFogState": 0.06,
+   "profile": "density(h) = core * (1 - smoothstep(coreTop*0.4, fadeTop, h)) ; h above water level"
+  },
+  "inland": {
+   "fullUntilM": 0,
+   "halfAtM": 25,
+   "zeroAtM": 70,
+   "fogStateZeroAtM": 160,
+   "alongStreetsBoost": "streets perpendicular to the bank (Tam Bạc) carry fog x1.4 further (use road-graph direction)"
+  },
+  "hours": [
+   {
+    "phase": "forms",
+    "from": "03:30",
+    "to": "05:00",
+    "amount": "0 -> 0.8"
+   },
+   {
+    "phase": "peak",
+    "from": "05:00",
+    "to": "sunrise+20 min",
+    "amount": "0.8-1.0"
+   },
+   {
+    "phase": "burn-off",
+    "from": "sun el 8 deg",
+    "to": "sun el 25 deg (~08:30-09:30)",
+    "amount": "1 -> 0; tops lift first (coreTop rises to 9 m as it thins)"
+   },
+   {
+    "phase": "after-rain evening",
+    "from": "showers/thunderstorm end +0..10 min",
+    "to": "+60 min",
+    "amount": "0.35 peak, only if hour 17-22 and humidity >= 0.85"
+   }
+  ],
+  "stateGate": "base amount x (season: winter/spring 1.0, autumn 0.7, summer 0.35) x (clear/cloudy/humid/fog 1, overcast 0.6, rain 0.2, cold 0.8); weather \"fog\" state forces 1.0 and city-wide height fog",
+  "color": {
+   "predawn": "#B9BFCC",
+   "sunriseTopLit": "#F2D9C2",
+   "day": "#DADDE0",
+   "dusk": "#8E97AA",
+   "nightLampLit": "fog takes lamp colour via light grid; HPS halos radius x1.8 inside fog"
+  },
+  "motion": {
+   "driftMs": [
+    0.2,
+    0.6
+   ],
+   "dirFrom": "ENV5 wind direction, bias along the river axis",
+   "noise": "2 octaves world noise, cells 25 m and 70 m, evolve 0.02/s",
+   "wisps": "T3/T2: 6-12 camera-facing soft sheets 30x6 m per 200 m bank, fade near camera (< 8 m) and at grazing angles"
+  },
+  "tiers": {
+   "T3": "height-fog in final pass (analytic integral) + wisps",
+   "T2": "same, 6 wisps",
+   "T2M": "analytic height fog only, no wisps",
+   "T1": "per-vertex fog tint near water (existing fog + shore term), no extra pass"
+  }
+ },
+ "cloudShadow": {
+  "projection": "world-space mask = cloud texture sampled at (xz + sunDirXZ/sunDirY * altitude) / tileM + wind * t",
+  "tileM": {
+   "cumulus": 6000,
+   "stratus": 9000,
+   "cirrus": 14000
+  },
+  "blur": "penumbra 20-60 m: sample the mip level ~ (altitude*0.0093 rad sun cone) / texel; use mip 2-3 of the 2048 mask",
+  "remap": "mask = smoothstep(1-coverage-soft, 1-coverage+soft, tex)",
+  "apply": "direct sun *= 1 - density*mask (mode mask); ambient *= 1 - 0.10*mask; mode uniform: sun *= light.sunMul with a 15 % moving mask of breaks for overcast",
+  "wind": "speed m/s = mix(speedMs[0], speedMs[1], ENV5 wind); direction from season: summer from 135 deg (SE), winter/cold from 45 deg (NE), else 90 deg",
+  "tiers": {
+   "all": "one texture fetch per fragment in every GFX2 material incl. T1 (256^2 copy on T1, 512^2 T2M, 1024^2 T2/T3)"
+  },
+  "golden": "C8 15:30 cloudy: at least 2 shadow edges visible in the eye-level frame and 5+ shadow patches in the aerial frame; patches move 3-8 m/s"
+ },
+ "lightning": {
+  "when": "thunderstorm state, intensity >= 0.6; strikes every 20-60 s (seeded from weather revision so all players see the same)",
+  "flash": {
+   "pulses": [
+    2,
+    4
+   ],
+   "pulseMs": [
+    40,
+    90
+   ],
+   "gapMs": [
+    50,
+    160
+   ],
+   "totalMs": [
+    200,
+    650
+   ],
+   "colorHex": "#EBECFF",
+   "skyAdd": "sky dome + cloud base +6.0 (linear) at peak, localised 40 deg around bolt azimuth",
+   "ambientPeak": "hemi x(1+5) peak, shadow-free; no directional shadow on T1/T2M, T3 optional 1-frame shadow from bolt direction",
+   "afterglowMs": 250
+  },
+  "bolt": {
+   "sprites": "img/fx_lightning_bolts.png (2x2, cloud-to-ground), img/fx_lightning_intracloud.png (2x2)",
+   "distanceM": [
+    1500,
+    6000
+   ],
+   "heightM": [
+    900,
+    1500
+   ],
+   "intraCloudShare": 0.6,
+   "display": "additive billboard on the dome behind the city, 1-3 frames visible per pulse, never closer than 1.5 km"
+  },
+  "thunderDelay": "distance / 343 m/s (audio package)",
+  "safety": "Photosensitivity: <= 3 flashes per second, luminance jump capped at 0.6 of frame mean on all profiles; setting \"Giảm chớp sáng\" -> single soft 400 ms glow, no pulses (default ON for players who enabled reduced motion)."
+ },
+ "lamps": {
+  "note": "targetsLinear = irradiance the light grid must ADD at the test point (game linear units, G channel; white wall at noon ~1 radiance) so an 18 % grey card reads the display target. Test points: road = nadir under head; wall3m = vertical wall facing the lamp, 3 m horizontal from head, 1.5 m high; ground1m = 1 m from post; sidewalk1m5 = 1.5 m outside shop opening at 0 m. Primary point sets I0; derivedTargets (wall3m, ground6m, ground30m) follow from I(theta) = I0*(1+bat*sin^2 theta)*cone and are the XB4c acceptance points (+-15 % in E, display value for eyeballing).",
+  "ambientAssumed": {
+   "wall": 0.072,
+   "ground": 0.068
+  },
+  "catalogue": [
+   {
+    "id": "L_HPS_COBRA",
+    "what": "steel cobra-head, high-pressure sodium (legacy main streets)",
+    "mesh": "props.js modelCobra (h 9.2 m, reach 2.05 m)",
+    "cct": 2000,
+    "colorHex": "#FFB347",
+    "realHex": "#FF911A",
+    "headH": 9.4,
+    "cone": {
+     "outerDeg": 65,
+     "innerDeg": 40
+    },
+    "radius": 22,
+    "tgt": {
+     "road": 120
+    },
+    "headEmissive": 2,
+    "share": "main roads 70 % (core), 40 % (CITYX)",
+    "targetsLinear": {
+     "road": 0.6387
+    },
+    "bat": 0.6,
+    "intensity0": 56.44,
+    "derivedTargets": {
+     "wall3m": {
+      "E": 0.3018,
+      "display": 77
+     },
+     "ground6m": {
+      "E": 0.449,
+      "display": 98
+     }
+    }
+   },
+   {
+    "id": "L_LED_COBRA",
+    "what": "same cobra mesh, LED retrofit 4000 K",
+    "mesh": "props.js modelCobra",
+    "cct": 4000,
+    "colorHex": "#FFD4A5",
+    "headH": 9.4,
+    "cone": {
+     "outerDeg": 70,
+     "innerDeg": 50
+    },
+    "radius": 22,
+    "tgt": {
+     "road": 126
+    },
+    "headEmissive": 2.5,
+    "share": "main roads 30 % core (seeded by street id, whole street one type), 60 % CITYX new districts",
+    "targetsLinear": {
+     "road": 0.6991
+    },
+    "bat": 0.6,
+    "intensity0": 61.77,
+    "derivedTargets": {
+     "wall3m": {
+      "E": 0.3303,
+      "display": 81
+     },
+     "ground6m": {
+      "E": 0.4914,
+      "display": 103
+     }
+    }
+   },
+   {
+    "id": "L_POLE_ARM",
+    "what": "small lamp on a concrete utility-pole arm (alleys, side streets)",
+    "mesh": "props.js modelPoleLamp (arm y 7.7 m, reach 1.7 m)",
+    "cct": 5000,
+    "colorHex": "#FFE7D0",
+    "alt": {
+     "cct": 2000,
+     "share": 0.35,
+     "colorHex": "#FFB347"
+    },
+    "headH": 7.9,
+    "cone": {
+     "outerDeg": 70,
+     "innerDeg": 45
+    },
+    "radius": 15,
+    "tgt": {
+     "road": 110
+    },
+    "headEmissive": 1.8,
+    "share": "alleys: 65 % LED 5000 K, 35 % HPS",
+    "targetsLinear": {
+     "road": 0.5469
+    },
+    "bat": 0.6,
+    "intensity0": 34.13,
+    "derivedTargets": {
+     "wall3m": {
+      "E": 0.3213,
+      "display": 80
+     },
+     "ground6m": {
+      "E": 0.3368,
+      "display": 82
+     }
+    }
+   },
+   {
+    "id": "L_HERITAGE_GLOBE",
+    "what": "cast-iron French lamp post, 2/3/5 opal globes (square, lake, gardens)",
+    "mesh": "props.js orn lamp (gang 2/3/5 cầu)",
+    "cct": 3000,
+    "colorHex": "#FFB96E",
+    "headH": 4.2,
+    "cone": {
+     "omni": true
+    },
+    "radius": 12,
+    "tgt": {
+     "ground1m": 104
+    },
+    "headEmissive": 1.2,
+    "share": "zones per props.js W3-E",
+    "targetsLinear": {
+     "ground1m": 0.4964
+    },
+    "bat": 0,
+    "intensity0": 9.51,
+    "derivedTargets": {
+     "wall3m": {
+      "E": 0.434,
+      "display": 96
+     },
+     "ground6m": {
+      "E": 0.1017,
+      "display": 40
+     }
+    }
+   },
+   {
+    "id": "L_PARK_POST",
+    "what": "park post-top LED (paths, embankment walks)",
+    "mesh": "existing night_parks",
+    "cct": 5000,
+    "colorHex": "#BDDFED",
+    "note": "keep existing night_parks colour bddfed (cool) — aligned",
+    "headH": 3.8,
+    "cone": {
+     "omni": true,
+     "downBias": 0.7
+    },
+    "radius": 10,
+    "tgt": {
+     "ground1m": 98
+    },
+    "headEmissive": 1.2,
+    "targetsLinear": {
+     "ground1m": 0.4488
+    },
+    "bat": 0,
+    "intensity0": 7.17,
+    "derivedTargets": {
+     "wall3m": {
+      "E": 0.3979,
+      "display": 91
+     },
+     "ground6m": {
+      "E": 0.076,
+      "display": 34
+     }
+    }
+   },
+   {
+    "id": "L_PORT_MAST",
+    "what": "port high-mast floodlight ring, 6-8 heads (container yard, quays)",
+    "mesh": "XB port kit / landmarks",
+    "cct": 2000,
+    "colorHex": "#FFB347",
+    "alt": {
+     "cct": 5000,
+     "share": 0.2,
+     "colorHex": "#FFE7D0"
+    },
+    "headH": 28,
+    "cone": {
+     "outerDeg": 75,
+     "innerDeg": 55
+    },
+    "radius": 70,
+    "tgt": {
+     "underMast": 132
+    },
+    "headEmissive": 3,
+    "share": "water.js A15 horizon band keeps the same warm:cool mix 5:1",
+    "targetsLinear": {
+     "underMast": 0.7639
+    },
+    "bat": 0.6,
+    "intensity0": 598.9,
+    "derivedTargets": {
+     "wall3m": {
+      "E": 0.0954,
+      "display": 39
+     },
+     "ground30m": {
+      "E": 0.3205,
+      "display": 79
+     },
+     "ground6m": {
+      "E": 0.733,
+      "display": 129
+     }
+    }
+   },
+   {
+    "id": "L_BRIDGE_ARCH",
+    "what": "bridge/landmark architectural uplight (js/lm owns placement)",
+    "cct": 4000,
+    "colorHex": "#FFD4A5",
+    "headH": 0.3,
+    "cone": {
+     "outerDeg": 25,
+     "innerDeg": 12,
+     "up": true
+    },
+    "radius": 18,
+    "tgt": {
+     "surface": 110
+    },
+    "headEmissive": 0,
+    "share": "landmarks only",
+    "targetsLinear": {
+     "surface": 0.5469
+    }
+   },
+   {
+    "id": "S_SHOP_TUBE",
+    "what": "shop interior fluorescent/LED tube spill (most common shop light)",
+    "cct": 6500,
+    "colorHex": "#F2F7FF",
+    "spill": {
+     "depthM": 4.5,
+     "widthFromOpening": 1.15,
+     "heightM": 2.6
+    },
+    "tgt": {
+     "sidewalk1m5": 118
+    },
+    "interiorEmissive": 0.35,
+    "share": 0.5,
+    "targetsLinear": {
+     "sidewalk1m5": 0.6195
+    }
+   },
+   {
+    "id": "S_SHOP_LED_NEUTRAL",
+    "what": "shop LED panel 4000 K (phones, pharmacies, mini-marts)",
+    "cct": 4000,
+    "colorHex": "#FFD4A5",
+    "spill": {
+     "depthM": 4.5,
+     "widthFromOpening": 1.15,
+     "heightM": 2.6
+    },
+    "tgt": {
+     "sidewalk1m5": 122
+    },
+    "interiorEmissive": 0.4,
+    "share": 0.25,
+    "targetsLinear": {
+     "sidewalk1m5": 0.6584
+    }
+   },
+   {
+    "id": "S_SHOP_WARM",
+    "what": "eatery/café warm bulbs 2700 K, string lights 2400 K outside",
+    "cct": 2700,
+    "colorHex": "#FFAE59",
+    "spill": {
+     "depthM": 4,
+     "widthFromOpening": 1.3,
+     "heightM": 2.4
+    },
+    "tgt": {
+     "sidewalk1m5": 108
+    },
+    "interiorEmissive": 0.3,
+    "share": 0.25,
+    "extra": "string lights: 2400 K points 0.25 m apart, emissive 0.8, no light-grid splat on T1",
+    "targetsLinear": {
+     "sidewalk1m5": 0.5297
+    }
+   },
+   {
+    "id": "S_LIGHTBOX_SIGN",
+    "what": "sign lightbox (XD3 sign colours)",
+    "colorFrom": "sign background colour",
+    "tgt": {
+     "faceDisplay": "200-230 sRGB, not clipped"
+    },
+    "emissive": 0.35,
+    "note": "existing LIGHT.signGlow 0.35 — aligned; light-grid splat 0.25 of face colour, 3 m",
+    "targetsLinear": {}
+   },
+   {
+    "id": "W_WINDOW",
+    "what": "window glow (kits emit by channel)",
+    "mix": {
+     "tube6500": 0.4,
+     "led4000": 0.25,
+     "warm2700": 0.22,
+     "tvFlicker": 0.06,
+     "altarRed": 0.07
+    },
+    "colors": {
+     "tube6500": "#F2F7FF",
+     "led4000": "#FFD4A5",
+     "warm2700": "#FFAE59",
+     "tvFlicker": "#9FC2FF",
+     "altarRed": "#FF5A3C"
+    },
+    "emissive": [
+     0.08,
+     0.22
+    ],
+    "note": "altar red = small red ancestor-altar lamp, typical Vietnamese homes; TV flicker 0.3-1.2 Hz noise, amplitude 0.35; no light-grid splat except ground-floor windows (T3/T2)"
+   },
+   {
+    "id": "V_HEAD_HALOGEN",
+    "what": "motorbike/old car halogen headlight",
+    "cct": 3200,
+    "colorHex": "#FFBF7A",
+    "share": 0.6,
+    "cone": {
+     "outerDeg": 22
+    },
+    "rangeM": 25,
+    "note": "dynamic headlight layer (XB4c quarter-res); D7 shares"
+   },
+   {
+    "id": "V_HEAD_LED",
+    "what": "newer vehicle LED headlight",
+    "cct": 6000,
+    "colorHex": "#FFF4F1",
+    "share": 0.4,
+    "cone": {
+     "outerDeg": 26
+    },
+    "rangeM": 35
+   },
+   {
+    "id": "V_TAIL",
+    "what": "tail/brake light",
+    "colorHex": "#FF2A1A",
+    "emissive": [
+     0.6,
+     1.6
+    ]
+   }
+  ]
+ },
+ "lut": {
+  "format": "32^3 RGBA8 (2D strip 1024x32), input = tonemapped display sRGB (after ACES, before FXAA/sharpen), trilinear",
+  "recipe": "out = LUT(in): 1) white balance in linear: temp t (-30..+30) -> multiply by normalised blackbody(6500*(1 - t/100)) / blackbody(6500), tint m -> G x(1 - m/100); 2) exposure x2^evBias; 3) lift: c + lift*(1-c); 4) contrast around 0.18 in log2 space; 5) saturation (luma Rec.709); 6) split tone: c *= mix(1, mix(splitShadow, splitHigh, smoothstep(0.1, 0.7, luma)), splitAmt); 7) re-encode sRGB, clamp. Weather grade fields multiply (contrast, sat) or add (temp, tint, lift, evBias).",
+  "tool": "tools/gfx/build_luts.mjs (BOX, XB4a/X0d) reads data/xd6_look.json and writes 14 time LUTs + 9 weather deltas; node test: identity grade -> identity LUT (max err <= 1/255)",
+  "blend": "T3/T2: 2 time LUTs + 1 weather LUT sampled in final pass (3 taps); T2M/T1: CPU pre-blends one 32^3 every 2 s game time (32 KiB upload) -> 1 tap",
+  "referenceFrames": "img/tod_*.png and img/wx_*.png are LOOK TARGETS for mood/colour direction, NOT colour sources: never sample a LUT from an AI frame; Gate B compares golden shots to these targets by eye and by the chip values in assets/keyframe_sheet.svg"
+ },
+ "tiers": {
+  "T3": {
+   "clouds": "raymarch-lite 8 steps 2 layers",
+   "cloudShadow": "1024^2",
+   "riverFog": "height fog + wisps",
+   "rain": "streaks + splashes 25 m + ripples 256^2 + SSR 16",
+   "lightning": "full + 1-frame shadow",
+   "luts": "3 taps"
+  },
+  "T2": {
+   "clouds": "2-layer textured dome with offset self-shadow",
+   "cloudShadow": "1024^2",
+   "riverFog": "height fog + 6 wisps",
+   "rain": "streaks + splashes 18 m + ripples 256^2 + SSR 8",
+   "lightning": "full",
+   "luts": "3 taps"
+  },
+  "T2M": {
+   "clouds": "2-layer textured dome",
+   "cloudShadow": "512^2",
+   "riverFog": "analytic height fog",
+   "rain": "streaks (60 % count) + splashes 10 m + ripples 128^2 + lamp-streak puddles",
+   "lightning": "full (safety cap)",
+   "luts": "1 tap pre-blended"
+  },
+  "T1": {
+   "clouds": "1-layer textured dome",
+   "cloudShadow": "256^2",
+   "riverFog": "vertex shore tint",
+   "rain": "streaks (35 % count) + wet tint + lamp-streak puddles, no splashes/ripples",
+   "lightning": "sky flash + ambient only",
+   "luts": "1 tap pre-blended"
+  },
+  "T0": {
+   "note": "same as T1, clouds static"
+  }
+ }
+}
