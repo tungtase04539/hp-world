@@ -29,6 +29,12 @@ export function createWetState() {
  }
  const api={get wetness(){return wetness;},get rain(){return rain;},get puddleFill(){return puddleFill;},get sheen(){return sheen;},uniforms,setSample,update,
   state:()=>({wetness,rain,puddleFill,sheen}),
-  stepAt(seconds){const dt=lastTime===undefined?0:Math.max(0,seconds-lastTime);lastTime=seconds;return update(dt);}};
+  stepAt(seconds){
+   if(!Number.isFinite(seconds))throw new RangeError('Timestamp must be finite');
+   const dt=lastTime===undefined?0:Math.max(0,seconds-lastTime);
+   // Retain the high-water mark so clock recovery cannot replay elapsed time.
+   if(lastTime===undefined||seconds>=lastTime)lastTime=seconds;
+   return update(dt);
+  }};
  return api;
 }
