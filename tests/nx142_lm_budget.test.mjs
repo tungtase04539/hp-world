@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../',import.meta.url));
+const SELF = fileURLToPath(import.meta.url);
+const KEYS = ['ubnd','rap78','thcsnq','thcstp','bvviettiep'];
+// Producer measurements, not target-derived baselines. Native pre-freeze GPU
+// inventory in NX142's --gpu lane must independently confirm all removals.
+const NEW = {3:{ubnd:5355,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2841},1:{ubnd:3961,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2471}};
+// Hospital 5146 supersedes the producer's 5029 ceiling: NX142's unchanged-base
+// pre-freeze inventory includes its 117-triangle far copy (gpu/base-T*-cold.json).
+const REMOVED = {ubnd:{tris:5500,meshes:53},rap78:{tris:60,meshes:5},thcsnq:{tris:188,meshes:7},thcstp:{tris:188,meshes:7},bvviettiep:{tris:5146,meshes:11}};
+const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9000,calls:6},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6}};
+const OLD_COUNTS = {3:{baotang:[37393,5],dennghe:[15386,4],dentamky:[12002,6],dinhhk:[22799,6],lechan:[23412,5],trienlam:[21390,6],nhatho:[33509,7],buudien:[13870,6],chuahang:[33119,6]},1:{baotang:[11689,6],dennghe:[8298,4],dentamky:[6195,6],dinhhk:[8725,6],lechan:[5760,6],trienlam:[7404,6],nhatho:[13577,7],buudien:[7029,6],chuahang:[11759,6]}};
+
+async function measure() {
+  await import('./net/register.mjs');
+  const T = await import('three');
+  const r = await import('../js/lm/registry.js');
+  const {makeCtx,TARGETS} = await import('../js/lm/index.js');
+  const {initKit} = await import('../js/lm/kit.js');
+  const {groundHeightNoDeck} = await import('../js/terrain.js');
+  const {LM} = await import('../js/mapdata.js');
+  const {resolveCamera} = await import('../tools/qa/gfx/golden_lib.mjs');
+  const tier = +process.env.HP_TIER, modules = {}, matrix = [], bounds = {};
+  const names = [...new Set([...Object.keys(r.LM_MODULES).filter(k=>r.LM_MODULES[k]),...KEYS])];
+  let flames = 0;
+  for (const name of names) {
+    const world = {lmMasses:[],facadeMats:[],roadNet:null}; initKit(world);
+    const {k,pend} = makeCtx(name,TARGETS[name]||{key:name,title:name},{world,LAND_H:2,groundHeightNoDeck},null);
+    const mod = (await import('../js/lm/'+name+'.js')).default;
+    await mod.build(k);
+    let geometryTris=0,calls=0,tris=0; const box = new T.Box3();
+    for (const B of pend.builders) for (const b of B.bufs.values()) if(b.i.length) {
+      calls++; tris+=b.i.length/3;
+      if(name!=='nhahat'||b.mk!=='nh_banners')geometryTris+=b.i.length/3;
+      for(let i=0;i<b.p.length;i+=3)box.expandByPoint(new T.Vector3(b.p[i],b.p[i+1],b.p[i+2]));
+    }
+    modules[name]={geometryTris,calls,tris};
+    if(KEYS.includes(name)) {
+      assert.equal(geometryTris,NEW[tier][name],name+' producer geometry');
+      assert.ok(geometryTris<=REMOVED[name].tris,name+' only its own removed triangles');
+      assert.ok(calls<=REMOVED[name].meshes,name+' pre-freeze mesh calls');
+      flames+=pend.plants.length*(tier===3?1056:562); bounds[name]=box;
+    }
+  }
+  const golden=JSON.parse(fs.readFileSync(path.join(ROOT,'tools/qa/gfx/golden_scenes.json')));
+  for(const scene of golden.scenes)for(const camKey of ['walk','bike','high'])for(const [render,profile]of Object.entries(golden.renders))for(const condition of ['main','variant']) {
+    const cameraData={...scene.cameras[camKey],...scene.cameras[camKey].renders?.[render]};
+    const pose=resolveCamera({...scene,cameras:{[camKey]:cameraData}},camKey,LM), ground=groundHeightNoDeck(pose.eye[0],pose.eye[2]);
+    pose.eye[1]+=ground;pose.target[1]+=ground;
+    const camera=new T.PerspectiveCamera(pose.fov,profile.width/profile.height,.1,16000);
+    camera.position.fromArray(pose.eye);camera.lookAt(...pose.target);camera.updateMatrixWorld(true);
+    const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    matrix.push({scene:scene.id,cam:camKey,render,condition,eye:pose.eye,target:pose.target,fov:pose.fov,near:camera.near,far:camera.far,
+      projection:camera.projectionMatrix.toArray(),intersects:KEYS.filter(k=>frustum.intersectsBox(bounds[k]))});
+  }
+  console.log('NX142_CPU '+JSON.stringify({tier,modules,flames,matrix,bounds:Object.fromEntries(KEYS.map(k=>[k,{min:bounds[k].min.toArray(),max:bounds[k].max.toArray()}]))}));
+  assert.deepEqual(Object.keys(r.LM_BUDGETS).sort(),names.slice().sort(),'budget keys equal all 19 inventory registrations');
+  for(const [name,b]of Object.entries(OLD_BUDGETS))assert.deepEqual(r.LM_BUDGETS[name],b,'five existing hard rows unchanged');
+  for(const [name,m]of Object.entries(modules))if(!OLD_BUDGETS[name]) {
+    const t3=NEW[3][name]??OLD_COUNTS[3][name][0],t1=NEW[1][name]??OLD_COUNTS[1][name][0];
+    const calls=KEYS.includes(name)?({ubnd:6,rap78:3,thcsnq:4,thcstp:4,bvviettiep:6}[name]):Math.max(OLD_COUNTS[3][name][1],OLD_COUNTS[1][name][1]);
+    assert.deepEqual(r.LM_BUDGETS[name],{3:Math.ceil(t3*1.05),1:Math.ceil(t1*1.05),calls:Math.ceil(calls*1.05)},name+' measured five percent row');
+    assert.ok(m.geometryTris<=r.LM_BUDGETS[name][tier]);assert.ok(m.calls<=r.LM_BUDGETS[name].calls);
+  }
+  assert.equal(matrix.length,96,'all C1-C8 x three cameras x render/override x two conditions');
+  const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
+  assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
+  assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
+  const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
+  assert.equal(total,tier===3?281760:125027);
+  assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier]);
+  assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:300000,1:130000});
+  const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
+  const active=r.lmActiveList().map(([k])=>k);
+  assert.ok(KEYS.every(k=>!active.includes(k)),'default has zero new geometry or removal credit');
+  const problems=[];
+  if(flames>(tier===3?2112:1124))problems.push(`aggregate flame ledger ${flames} exceeds SPECCHK ${tier===3?2112:1124}`);
+  if(delta>0)problems.push(`all-opt-in world delta +${delta} tris including actual flame trees`);
+  assert.deepEqual(problems,[],'registration acceptance: retain producer trees and enforce the supplied aggregate limits');
+}
+
+if(process.argv.includes('--measure'))await measure();
+else for(const tier of [3,1])test(`NX142 T${tier}: measured registry budgets, flame ledger and full golden-frustum opt-in matrix`,()=>{
+  const r=spawnSync(process.execPath,['--import','./tests/net/register.mjs',SELF,'--measure'],{cwd:ROOT,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:90000,maxBuffer:8<<20});
+  assert.equal(r.status,0,r.stdout.split('\n').filter(s=>!s.startsWith('NX142_CPU ')).join('\n')+'\n'+r.stderr);
+});
