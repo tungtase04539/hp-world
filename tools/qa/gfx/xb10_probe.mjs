@@ -486,8 +486,8 @@ export async function runProbe(options={}) {
     try{
       await g.page.evaluate(()=>{window.__xb10CellRelease?.();__hp.aerialOff();const v=__hp.vehicles.find(v=>v.land);if(!v)throw Error('No land vehicle for combined drive');__hp.teleport(v.pos.x,v.pos.z,0,.25,12);__hp.mount(v);if(!__hp.pState.mounted)throw Error('Drive mount rejected');window.__xb10DriveFrames=0;window.__xb10DriveOff=__hp.hooks.on('rendered',()=>window.__xb10DriveFrames++);});
       Object.assign(result.combined,await prepareStreetDrive(g.page,streetWait(g.session.flags)));save();
-      if(result.combined.streetReady.status==='FAILED')throw Error(result.combined.streetReady.error);
       if(result.combined.streetActivationCreates.length)result.combined.findings=[{owner:'GBFXa/XB5b',streetActivationCreates:result.combined.streetActivationCreates}];
+      if(result.combined.streetReady.status==='FAILED')throw Error(result.combined.streetReady.error);
       await g.page.evaluate(()=>{window.__xb10DriveFrames=0;});
       await g.page.keyboard.down('ArrowUp');
       start=Date.now();drive.startedAt=new Date(start).toISOString();

@@ -72,12 +72,13 @@ export async function prepareStreetDrive(page,options={}) {
     const h=__hp,journal=h.gfx?.warmup?.journal;
     if(window.__xb10ReadyMarked)throw Error('Program journal ready already marked; mark once');
     if(!journal?.mark||!journal?.events)throw Error('Program journal/ready mark unavailable');
-    const index=streetReady.activationJournalIndex??journal.events().length;let activationFrames=0,off=()=>{},timer;
+    const index=streetReady.activationJournalIndex??journal.events().length;let activationFrames=0,activationError=null,off=()=>{},timer;
     if(timeoutMs>0)try{await new Promise((resolve,reject)=>{
       timer=setTimeout(()=>reject(Error('Street activation rendered-frame timeout')),timeoutMs);
       off=h.hooks.on('rendered',()=>{if(++activationFrames>=3){off();resolve();}});
-    });}finally{off();clearTimeout(timer);}
+    });}catch(error){activationError=String(error.message??error);}finally{off();clearTimeout(timer);}
     const streetActivationCreates=journal.events().slice(index).filter(e=>e.phase==='create');
+    if(activationError)return {streetReady:{...streetReady,status:'FAILED',error:activationError},streetActivationCreates,activationFrames,activationError};
     journal.mark('ready');window.__xb10ReadyMarked=true;
     return {streetReady,streetActivationCreates,activationFrames};
   },{streetReady,timeoutMs:options.timeoutMs??0});

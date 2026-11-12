@@ -260,3 +260,9 @@ test('GBRc independent deadlines preserve the 90s failure for other queues while
 test('GBRc combined boot failure retains FAILED readiness and an unstarted drive without a ready mark',()=>{
   required(golden,'parseStreetArgs');const f=cliFixture();try{const r=f.cli('tools/qa/gfx/xb10_probe.mjs',['--mode','combined','--profiles','T1','--street-ready-ms','1234'],true);assert.equal(r.status,1,r.stdout+r.stderr);const s=JSON.parse(fs.readFileSync(path.join(r.destination,'summary.json')));assert.equal(s.combined.status,'FAILED');assert.equal(s.combined.streetReady.status,'FAILED');assert.match(s.combined.streetReady.error,/owned settlement failure/);assert.equal(s.combined.drive.startedAt,null);assert.equal(s.combined.drive.frames,0);assert.equal(s.combined.drive.elapsedMs,0);assert.ok(!r.events.some(e=>e.kind==='drive-key-down'||e.kind==='journal-mark'&&e.value==='ready'));}finally{f.clean();}
 });
+test('GBRc activation-frame timeout retains creates and warm-done evidence without marking ready',async()=>{
+  const prepare=required(golden,'prepareStreetDrive'),f=browserFixture();
+  const timers=new Map();let seq=0;f.context.setTimeout=(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;};f.context.clearTimeout=id=>timers.delete(id);
+  try{const p=prepare(f.page,{timeoutMs:300000});await f.frames();await f.frames(1,{create:true});assert.equal(timers.size,1);const timer=[...timers.values()][0];assert.equal(timer.ms,300000);timer.fn();const r=await p;assert.equal(r.streetReady.status,'FAILED');assert.match(r.activationError,/rendered-frame timeout/);assert.equal(r.streetActivationCreates.length,1);assert.equal(r.activationFrames,1);assert.throws(()=>f.journal.events('ready'),/Unknown.*mark/);const checked=await probeChecks({page:f.page,profile:'T1'});assert.equal(checked.checks[0].pass,false);assert.equal(checked.checks[0].evidence.warmDone.length,1);assert.equal(checked.checks[0].evidence.warmDone[0].phase,'create');}
+  finally{f.dispose();}
+});
