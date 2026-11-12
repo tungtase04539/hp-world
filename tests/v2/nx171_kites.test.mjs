@@ -35,16 +35,18 @@ test('NX171 all eight Sổ kite models and seller items have a one-to-one legacy
   assert.equal(catalog.rows.length,362);
 });
 
-test('NX171 seller names, proposed prices and colours reuse the authored D2 icon tokens',()=>{
+test('NX171 seller names, proposed prices and distinct colours reuse existing UI3 tokens',()=>{
   const icons=JSON.parse(read('assets/v2/d2-icons.json')).icons,tokens=read('css/ui3/tokens.css');
+  const colourTokens={dk07:'ink-2',dk08:'map-water'};
   for(const [id,price]of Object.entries(prices)){
     const item=GEAR.kites.find(k=>k.id==='life2_kite_'+id),entry=book.entries.find(e=>e.id===id);
     assert.ok(item,'missing seller item '+id);
     assert.equal(item.vi,entry.name.vi);assert.equal(item.en,entry.name.en);assert.equal(item.price,price);
-    const tint=icons.find(i=>i.group==='kite'&&i.so===id).tint;
+    const tint=colourTokens[id]??icons.find(i=>i.group==='kite'&&i.so===id).tint;
     const color=new RegExp('--'+tint+':\\s*(#[0-9A-Fa-f]{6});').exec(tokens)?.[1];
-    assert.ok(color,'missing D2 colour token '+tint);assert.equal(item.color.toLowerCase(),color.toLowerCase());
+    assert.ok(color,'missing UI3 colour token '+tint);assert.equal(item.color.toLowerCase(),color.toLowerCase());
   }
+  assert.equal(new Set(GEAR.kites.map(k=>k.color.toLowerCase())).size,8,'each seller kite has a distinct colour');
   assert.deepEqual(GEAR.kites.slice(0,3),[
     {id:'life2_kite_phuong',vi:'Diều cánh phượng',en:'Flamboyant wing kite',color:'#e45b3e',price:7000},
     {id:'life2_kite_song',vi:'Diều sóng xanh',en:'Blue wave kite',color:'#42aab2',price:7000},
@@ -147,6 +149,26 @@ function geometryBytes(data){
     ['paperPoints',Buffer.from(data.paperPoints.buffer)],['tailIndices',data.tailIndices],['tailU',data.tailU],['tailStart',data.tailStart],['tailLength',data.tailLength]]);
 }
 const dispose=k=>{k.geometry.dispose();k.material.dispose();k.map.dispose();};
+
+test('NX171 fallback kite tails use the seller colour and cream at every tier without changing approved palettes',async t=>{
+  canvasStub(t);
+  const mesh=meshModule(read('js/hobby/kite_mesh.js'));
+  const approvedPalettes=Object.fromEntries(oldIds.map(id=>[id,[...KITE_DESIGNS[id].colors]]));
+  for(const id of Object.keys(prices))for(const tier of [0,1,2,3]){
+    const item=GEAR.kites.find(k=>k.id==='life2_kite_'+id);
+    const kite=await mesh.createKiteMesh(item.id,tier);
+    try{
+      const expected=[item.color,'#FFF6E6'].map(c=>new THREE.Color(c).toArray().map(Math.fround));
+      const colors=kite.geometry.attributes.color;
+      assert.equal(kite.tailIndices.length,34);
+      for(let i=0;i<kite.tailIndices.length;i++){
+        const vertex=kite.tailIndices[i],actual=Array.from(colors.array.subarray(vertex*3,vertex*3+3));
+        assert.deepEqual(actual,expected[kite.tailU[i]<.5?0:1],item.id+' tier '+tier+' tail vertex '+i);
+      }
+    }finally{dispose(kite);}
+  }
+  for(const id of oldIds)assert.deepEqual(KITE_DESIGNS[id].colors,approvedPalettes[id],id+' palette remains unchanged');
+});
 
 // Exact buffers and full canvas traces captured from source 4c58e16e17da549110219462b060181ced63661f.
 // Relative image URLs make this committed baseline independent of checkout paths and Git availability.

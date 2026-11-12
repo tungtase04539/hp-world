@@ -12,8 +12,8 @@ export const GEAR = Object.freeze({rod:{id:'life2_rod',price:12000},bait:{id:'li
   {id:'life2_kite_dk04',vi:'Diều nếp sông',en:'River-fold kite',color:'#1b7a80',price:7000},
   {id:'life2_kite_dk05',vi:'Diều cánh hoa',en:'Blossom kite',color:'#cf2b1b',price:8500},
   {id:'life2_kite_dk06',vi:'Diều lá bàng',en:'Sea almond leaf kite',color:'#2f7d5b',price:7000},
-  {id:'life2_kite_dk07',vi:'Diều mây ngang',en:'Crosswise cloud kite',color:'#1b7a80',price:8500},
-  {id:'life2_kite_dk08',vi:'Diều thuyền giấy',en:'Paper boat kite',color:'#1b7a80',price:7000},
+  {id:'life2_kite_dk07',vi:'Diều mây ngang',en:'Crosswise cloud kite',color:'#6b5a50',price:8500},
+  {id:'life2_kite_dk08',vi:'Diều thuyền giấy',en:'Paper boat kite',color:'#a8d6db',price:7000},
 ]});
 export const FISH_DAILY_CAP = 12000; // nhịp Vừa, gồm tổng tiền bán cá/ngày VN
 export const MARKET = Object.freeze({id:'tam_bac_market',vi:'Chợ Sắt',en:'Chợ Sắt',x:-1056,z:210});

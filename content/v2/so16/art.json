@@ -7378,7 +7378,7 @@
     "repoAnchors": {
       "js/landmarks.js": "62332f30934d65a0ce3cded0c98bb59574ada00b76e854f8c9252729b01a3917",
       "js/mapdata.js": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0",
-      "js/shared/life2.js": "1099c983fbb41be8b23b7fcd9c61a8e008697c9b651e0a9bfcbd0dce7659c3bd",
+      "js/shared/life2.js": "8284feccd9915646253450e2cb6903bece2e4c99932eaa9a927be3282401a4e0",
       "js/shared/v2/so.js": "5e39a5fd8992422ee62fe13ee1312cfbc41556ab6d6f5253d55e0929d4f73405",
       "js/shared/v2/ids.js": "4569994b88a15978290facd936362754706037c543d96f480e3dcb593866d36b",
       "content/v2/so_index.json": "3111f7c7c31af4a96644483a3bd1e6f2f3a4597dffa93a815bc3037332d94018",
@@ -7386,7 +7386,7 @@
       "content/v2/so/chuyen_cu.json": "4de1af7c4f2714c13b96a196623930864118b0a686f7c8c3903e5998ab6445ce",
       "content/v2/so/am_thuc.json": "5b59e6ddb16125821847ce31d8c76f2eca81cda084ec7a4e0cf06eb2a0fdd87f",
       "content/v2/so/ca.json": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b",
-      "content/v2/so/dieu.json": "40740dcdd2cdd2660caa7726b17f879c3fc600c50c6ce033d69a4c65a5107e77",
+      "content/v2/so/dieu.json": "3a913c9f6bc5cddf728d5b15105cb1e194791fc668800afceca3efe5e92369d2",
       "content/v2/so/do_hiem.json": "bdd16f7c8e807cc6f1047ae49204e156781a5c7c704404e3925d0ac216f271b3"
     },
     "note": "Read-only supplied self-made art. ICN1 closes all 13 rare drawings (Claude Design, owner approved 2026-11-08); estimates are proposals."

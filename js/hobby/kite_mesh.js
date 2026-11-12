@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {KITE_DESIGNS} from './kite_design.js';
 
 // Original skins: Claude Design, Phố Cảng, self-made (activities3d, 2026-10-31).
-async function skin(id,tier){
+async function skin(id,tier,itemColor){
   // Catalog additions reuse the approved star outline until dedicated art is available.
   const itemId=id;
   if(!KITE_DESIGNS[id])id='life2_kite_sao';
@@ -10,7 +10,7 @@ async function skin(id,tier){
   const c=canvas.getContext('2d');
   if(id==='life2_kite_sao'){
     // Only catalog additions need the seller palette; original skins keep their existing dependency path.
-    const color=itemId===id?'#F3BC55':(await import('../shared/life2.js')).GEAR.kites.find(k=>k.id===itemId)?.color||'#F3BC55';
+    const color=itemId===id?'#F3BC55':itemColor||'#F3BC55';
     c.fillStyle=color;c.strokeStyle='#FFF6E6';c.lineWidth=size*.012;c.beginPath();
     for(let i=0;i<design.outline.length;i++){const p=design.outline[i];if(i)c.lineTo(p[0]*size/512,p[1]*size/512);else c.moveTo(p[0]*size/512,p[1]*size/512);}
     c.closePath();c.fill();c.stroke();c.strokeStyle='#9B602E';c.lineWidth=size*.0025;
@@ -87,9 +87,10 @@ export function kiteMaterial(map,tier=1){
   material.customProgramCacheKey=()=> 'j12bi-kite-lantern-v5-'+tier;
   return {material,night,glowScale,paperScale,tailAnchor};
 }
-export function kiteGeometry(id,tier,outline=false){
+export function kiteGeometry(id,tier,outline=false,itemColor){
   const d=KITE_DESIGNS[id]||KITE_DESIGNS.life2_kite_sao,p=[],uv=[],color=[],glow=[],indices=[],tailIndices=[],tailU=[];
-  const white=new THREE.Color('#ffffff'),bamboo=new THREE.Color('#C8A16A'),tailColors=d.colors.map(c=>new THREE.Color(c));
+  const palette=KITE_DESIGNS[id]?d.colors:[itemColor||d.colors[0],'#FFF6E6'];
+  const white=new THREE.Color('#ffffff'),bamboo=new THREE.Color('#C8A16A'),tailColors=palette.map(c=>new THREE.Color(c));
   const vert=(x,y,z,u,v,col=white,g=0)=>{const i=p.length/3;p.push(x,y,z);uv.push(u,v);color.push(col.r,col.g,col.b);glow.push(g);return i;};
   const tri=(a,b,c)=>indices.push(a,b,c);
   const quad=(a,b,c,e,col,g=0,tex=false)=>{
@@ -148,7 +149,9 @@ export function kiteGeometry(id,tier,outline=false){
   return {geometry,tailIndices,tailU,tailStart,tailLength:d.tail,paperPoints};
 }
 export async function createKiteMesh(id,tier){
-  const map=await skin(id,tier),data=kiteGeometry(id,tier),m=kiteMaterial(map,tier);
+  // Resolve the fallback tint once and share it between the paper and ribbon.
+  const itemColor=KITE_DESIGNS[id]?undefined:(await import('../shared/life2.js')).GEAR.kites.find(k=>k.id===id)?.color;
+  const map=await skin(id,tier,itemColor),data=kiteGeometry(id,tier,false,itemColor),m=kiteMaterial(map,tier);
   m.tailAnchor.value=data.tailStart;
   const mesh=new THREE.Mesh(data.geometry,m.material);mesh.name='kite_sail_tail_lantern';mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;
   return {...data,...m,mesh,map};
