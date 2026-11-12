@@ -1,5 +1,6 @@
 import { createResidentStore } from '../game/resident.js';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
 import { isUuid } from '../chat/util.js';
 import { createKeyedLimiter } from '../game/ratelimit.js';
 import {createResidentCohort} from '../game/resident_cohort.js';
@@ -10,8 +11,7 @@ export function register(app){
     const claims=token&&app.has('auth')&&await app.get('auth').verifyAccess(token).catch(()=>null);
     if(!isUuid(claims?.sub))throw httpError(401,'unauthorized');
     if(!limiter.take(claims.sub))throw httpError(429,'rate_limited');
-    const row=await app.db.one('SELECT status,age_band FROM accounts WHERE id=$1',[claims.sub]);
-    if(row?.status!=='active'||row.age_band==='u12')throw httpError(403,'not_eligible');return claims.sub;
+    await gateActor(app,claims.sub);return claims.sub;
   }
   const safe=fn=>async req=>{try{return await fn(req);}catch(e){if(e.status)throw e;throw httpError(e.message==='bad_request'?400:503,e.message==='bad_request'?'bad_request':'service_unavailable');}};
   let cohort;

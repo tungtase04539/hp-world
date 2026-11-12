@@ -405,9 +405,11 @@ test('world-budget caps x2 fixture reports exactly 1600 > 800 and cannot pass',a
 
 test('large ON input defers passes 3-8 until update and cancellation prevents a late visual owner',async()=>{
  const f=frontageInput({count:300,hour:12}),control=controlFactory();
- const api=buildStreetDressing(f.raw,{scene:new THREE.Scene(),renderer:{domElement:new EventTarget()},footprints:f.footprints,streetProfile:'T1',streetVisualsFactory:control.factory});
+ const api=buildStreetDressing(f.raw,{scene:new THREE.Scene(),renderer:{domElement:new EventTarget()},footprints:f.footprints,streetProfile:'T1',streetVisualsFactory:control.factory,
+  streetFacts:()=>({date:{year:2026,month:11,day:12},weather:{state:'clear',wet:0}})});
  const ready=api.ready;
  assert.equal(api.frameStats().needsInitialPlan,true);assert.equal(api.plan.passCounts[3],0);assert.equal(control.instances.length,0);
+ api.update(camera());assert.equal(api.frameStats().planning,false);
  api.update(camera());assert.equal(api.frameStats().planning,true);assert.equal(control.instances.length,0);
  api.dispose();await assert.rejects(ready,/disposed/);await new Promise(resolve=>setTimeout(resolve,20));assert.equal(control.instances.length,0);
 });
