@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX37 — import map của oracle shop-world và native admission
+
+- Lệnh CI độc lập `cd server && node --test --test-concurrency=1 test/nx151_shop_world.test.js` không có loader `tests/net`. Oracle `tests/v2/fixtures/nx27/real_roads.mjs` import tĩnh `js/bridges.js`, nơi dùng bare imports `three` và `three/addons/utils/BufferGeometryUtils.js` theo import map của `index.html`. Geometry production đã có hook đồng bộ riêng cho nhánh lazy; hook đó không bao phủ lần import ESM của oracle. Không cài thêm `three` hoặc nạp loader thay world/device bằng stub để chữa oracle.
+- Test nay đăng ký tạm đúng hai alias tới thư viện đã có trong repo, chỉ cho parent bridges/BufferGeometryUtils, và deregister trong `finally` ngay sau import oracle. Giữ nguyên toàn bộ assertion, nguồn world thật, 793 mẫu, constructor parity và lazy/disposal checks. Lệnh gốc từ 2 đạt/4 hỏng thành 3 đạt/3 hỏng; NX27 đạt 25/25. Không đổi runtime/catalog/transport.
+- Ba ca boot vẫn bị chặn trước feature bởi uWS Linux ABI137 đòi GLIBC_2.38 trong hp-box GLIBC 2.36. NYFa A0 yêu cầu “Worktree loadUws must load; mismatch/failure => NO-GO, never skip.” Không đổi `TRANSPORT:'uws'`, health, fallback hoặc assertion để giả nghiệm thu. Cần native dependency/runner tương thích ngoài phạm vi hộp; xem `docs/CIFIX37_REPORT.md`, bằng chứng `/work/evidence/CIFIX37/`.
+
 ## 2026-11-12 CIFIX31 — inventory provider khi boot V2
 
 - `nx91_lifecycle.test.js` dùng `FEATURES` và discovery mặc định G0c; kỳ vọng chỉ `eat/fleet_rental/ride` của test mới NXWa đã thiếu các feature `svc_*` được phát hành. CI gốc có thêm `photo/tour`; snapshot `9a54430` còn có `repair` (NX93/NX94/NX95). Inventory đúng hiện tại là `eat/fleet_rental/photo/repair/ride/tour`.
@@ -2377,6 +2383,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX37:** Sửa bootstrap oracle NX151 bằng import-map alias hẹp cho thư viện có sẵn, tháo hook trong `finally`; mọi assertion/kỳ vọng giữ nguyên. Lệnh CI đạt 3/6 thay 2/6, NX27 25/25; còn ba ca native uWS bị GLIBC_2.38/2.36 chặn, giữ NO-GO theo NYFa A0. Không sửa transport/production hoặc bỏ qua test; xem `docs/CIFIX37_REPORT.md`.
 
 - **2026-11-12 CIFIX36 — NX08 chạy nguyên lệnh trên `/tmp` noexec:** CIFIX23 chỉ đổi `NX08_OUT` khi kiểm lại nên chưa sửa đường mặc định của CI. `session.mjs` trước đây sinh launcher `chrome-pipe.sh` trong thư mục output rồi giao nó cho Playwright; `chmod` không vượt được mount `noexec`, lỗi cụ thể là `spawn …/chrome-pipe.sh EACCES`. Launcher nay là tệp thường executable trong checkout, gọi đúng `process.execPath` qua `NX08_NODE` và giữ nguyên `pipe.mjs`; output chỉ chứa dữ liệu/log, không cần env override. Trên base `8ff574b`, I1f đã xanh 5/5; NX76 nguyên lệnh từ 0/8 thành 8/8, không sửa assertion, timeout, ownership hay huy hiệu NXKb. `SIGKILL` trong CI đính kèm chưa tái hiện và không đủ dữ liệu để quy cho NXKb/OOM; xem `docs/CIFIX36_REPORT.md`, `/work/evidence/cifix36/`.
 - **2026-11-12 CIFIX31:** Sửa kỳ vọng inventory sai của test NX91 mới: ba provider → sáu provider đã phát hành theo G0c/NX93/NX94/NX95. Giữ strict equality, duplicate guard và toàn bộ kiểm lifecycle/API/cleanup; không đổi runtime ăn uống hoặc provider. Căn cứ ngoại lệ test sai và bằng chứng đỏ/xanh: `docs/CIFIX31_REPORT.md`.
