@@ -1,6 +1,6 @@
 # NPCM0 feasibility report — 2026-11-12
 
-The NPCM0FU test/docs follow-up is **GO**. A2 retains the compensated primary-direction limit of <=3 degrees and now requires the name-only copy’s measured secondary offset to exceed 3 degrees (39.438 degrees for N1 female Walk on npcF). The rigs share primary bone axes, so the naive primary error of 0.001046069 degrees cannot provide that control. The original NPCM0 pipeline and validation results below are historical; follow-up validation is recorded at the end.
+The NPCM0FUFU test/docs follow-up is **GO**. A2 retains the compensated primary-direction limit of <=3 degrees and the finite check labelled `labelled naive control`. The spec’s naive >3° / compensated <=3° control is unattainable with the measured data: primary directions, secondary offsets and rest-relative world rotations do not separate the methods at that threshold. The original NPCM0 pipeline and validation results below are historical; follow-up validation is recorded at the end.
 
 The measured route recommendations remain remesh **5** credits per body, clip bank **148** credits, and **45** credits per body. The unchanged machine decision retains `clipShare.ok=false` under the absolute foot-slide gate; adopting a source-relative gate remains an owner decision.
 
@@ -323,7 +323,7 @@ docs/NPCM0_REPORT.md                     |  335 ++
 
 The female local decimate misses the seam margin, so retain the 5-credit remesh recommendation. Foot slide misses the clip-share gate, so retain the 148-credit donor bank. Per-body generation 35 + remesh 5 + rig 5 = 45 credits. Under the packet’s final 12-body Phase 1 revision, that is 540 + 148 = 688 credits before the 180-credit regeneration reserve, or 868 with it. The separate paid 30-credit standard-geometry A/B lever was not exercised. All values are recommendations, with zero credits spent by this job.
 
-All requested (a)–(d) measurements, decision fields, fixtures and sheets were produced. The original A2 naive primary-direction control measured 0.001046069° against the requested >3°. NPCM0FU resolves that assertion with a measurable secondary-offset control while preserving the compensated <=3° primary check. Secondary offsets also reflect body proportions and are not required to fall below 3° after compensation. The decision JSON retains its historical `requiredControlPassed: false`; no decision values, thresholds or fixtures are regenerated.
+All requested (a)–(d) measurements, decision fields, fixtures and sheets were produced. The original A2 naive primary-direction control measured 0.001046069° against the requested >3°. NPCM0FU substituted a secondary-offset >3° assertion, but both methods pass it. NPCM0FUFU removes that assertion and preserves the finite naive check and compensated <=3° primary check; the requested naive control is unattainable with the measured data, as quantified below. The decision JSON retains its historical `requiredControlPassed: false`; no decision values, thresholds or fixtures are regenerated.
 
 ## NPCM0 (2026-11-12)
 
@@ -334,7 +334,7 @@ All requested (a)–(d) measurements, decision fields, fixtures and sheets were 
 
 ## NPCM0FU validation — 2026-11-12
 
-Baseline is the supplied one-commit snapshot `b99fbe08dbfdc57d92c5a2e49b7ba722f99859fc`; preconditions were verified from file contents. A2 now recomputes the naive secondary offset from the existing Walk fixture, retains its primary finiteness assertion and all compensated matrix/<=3° checks, and adds a finite offset >3° assertion. The live values match the unchanged decision: naive offset 39.437690°, naive primary 0.001046°, compensated primary 0.000222°. Compensation also has a secondary offset around 39.48°; this control does not claim that compensation removes differences in proportions.
+The historical NPCM0FU baseline was the supplied one-commit snapshot `b99fbe08dbfdc57d92c5a2e49b7ba722f99859fc`; preconditions were verified from file contents. At that stage A2 recomputed the naive secondary offset from the existing Walk fixture, retained its primary finiteness assertion and all compensated matrix/<=3° checks, and added a finite offset >3° assertion. The live values matched the unchanged decision: naive offset 39.437690°, naive primary 0.001046°, compensated primary 0.000222°. Compensation also has a secondary offset around 39.48°, so that assertion did not separate the methods; NPCM0FUFU removes it below.
 
 `node --test --test-concurrency=1 tests/npcm/feasibility.test.mjs`: **9 pass, 0 fail, 0 skip, 0 TODO**. Decision JSON and all 11 fixtures have identical SHA-256 hashes before and after the follow-up. The diff is limited to this report and `tests/npcm/feasibility.test.mjs`. Follow-up logs, live measurements and hash checks are under `/work/evidence/NPCM0FU/`; the original Mac evidence paths above describe the original NPCM0 run.
 
@@ -346,13 +346,38 @@ TEST_SELECT pass=392 fail=6 files=33 ms=713301 skip=20
 
 The selected failures are outside NPCM0: E10 flags the host path in unchanged `tests/npc5/nk1b.test.mjs` (1 failure), and NX153 telemetry requires pinned Git commit `63f855fcbf65622f42e717c4e9eb816a7bc91f84` absent from the supplied one-commit snapshot (5 failures). The v2 group passed 138/138; Pages passed 48 with four unavailable-input skips. The raw selector log retains all failures and skips; these results do not replace the required NPCM0 9/9 result.
 
+## NPCM0FUFU validation — 2026-11-12
+
+Baseline is the supplied one-commit snapshot `5fe70bd4a7421217bc5a1cfe9047cd768851c89b`; both preconditions were verified from file contents.
+
+Rest-relative world rotation was measured directly from `clip_n1nu_walk.glb` → `rest_npcf.json` at the existing 30 Hz clock. For each of 31 frames and all 24 joints, the quaternion angular error compares `Wt(t) * inverse(Wt_rest)` against `Ws(t) * inverse(Ws_rest)` and includes roll. Each method has the same 744 frame/joint samples.
+
+| Method | Primary ° | Secondary offset ° | Rest-relative rotation max ° | Worst rest-relative joint |
+| --- | --- | --- | --- | --- |
+| naive | 0.001046 | 39.437690 | 21.284995 | RightHand |
+| compensated | 0.000222 | 39.483741 | 15.291712 | LeftShoulder |
+
+The compensated rest-relative maximum also exceeds 3°, so option (a) cannot establish the requested control. The spec’s naive control is unattainable with the measured data. Under option (b), A2 removes the secondary `offsetDeg > 3` assertion, retains the finite checks (including `labelled naive control`) and all compensated finite-matrix/primary <=3° checks, and updates the test name and comment.
+
+`node --test --test-concurrency=1 tests/npcm/feasibility.test.mjs`: **9 pass, 0 fail, 0 skip, 0 TODO**. Decision JSON and all 11 top-level NPCM0 fixtures have identical before/after SHA-256 hashes. The diff touches only `tests/npcm/feasibility.test.mjs` and this report.
+
+Affected-test selection ran once through `node /work/attach/primer/accept_check.mjs --tag NPCM0FUFU --base 5fe70bd4a7421217bc5a1cfe9047cd768851c89b --report docs/NPCM0_REPORT.md`, selecting 33/1414 files; the full suite was not run.
+
+```text
+TEST_SELECT pass=392 fail=6 files=33 ms=755505 skip=20
+```
+
+The six failures are in `tests/e10_hermetic_census.test.mjs` and `tests/qa/nx153_telemetry.test.mjs`. Acceptance automatically reran both files on the supplied baseline and confirmed both also fail there: **0 newly failing files**. The acceptance result is `ACCEPT_SUMMARY ok=1 status=GO fails=-`. The final report-only addition records these receipts and does not change the tested assertions.
+
+Baseline hashes, the reproducible measurement script, all frame/joint errors, the protected-file hash comparison and targeted test output are retained under `/work/evidence/NPCM0FUFU/`. Affected-test selection and final acceptance receipts are recorded there as well.
+
 ## Owner decision needed
 
-`clipShare.ok=false` only because footSlideMm fails the absolute <30 mm gate; all compensated primary errors pass. Worst slide is about 68.9 mm for both methods (68.927 compensated, 68.898 naive, N1_Nam Wave → npcF); that source Wave already measures 65.9 mm. Under the same estimator, the source N1 locomotion baselines reach 47.5 mm for Walk and 22.7 mm for Run. The source Walk already fails the absolute gate, and rest-pose retarget compensation alone does not remove that source motion.
+`clipShare.ok=false` only because footSlideMm fails the absolute <30 mm gate; all compensated primary errors pass. Worst slide is about 68.9 mm for both methods (68.927 compensated, 68.898 naive, N1_Nam Wave → npcF); that source Wave already measures 65.9 mm. Under the same estimator, the source N1 locomotion baselines reach 47.5 mm for Walk and 22.7 mm for Run. Compensated Walk/Run worst slide is **43.7 mm** vs the source baseline’s **47.5 mm**: retarget adds no slide to the worst-case Walk/Run envelope. These are set maxima; per-clip acceptance still needs an agreed tolerance. The source Walk already fails the absolute gate, and rest-pose retarget compensation alone does not remove that source motion.
 
 The owner must choose:
 
-- (a) Accept foot slide relative to each source clip’s baseline, with an agreed tolerance and clip scope.
+- (a) Accept foot slide relative to each source clip’s baseline for **Walk/Run only**, with an agreed tolerance. Wave/Idle are not locomotion.
 - (b) Keep the 148-credit donor clip bank under the current absolute gate.
 
 Decision JSON thresholds, measurements and cost recommendations remain unchanged.
