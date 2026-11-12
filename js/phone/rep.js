@@ -6,10 +6,13 @@ import {vnWeekday} from '../shared/v2/clock.js';
 import {GOALS_VERSION,GOAL_NGUOI_HAI_PHONG,evaluateNguoiHaiPhong,GOAL_GOC_PHO} from '../shared/v2/goals.js';
 import {registerPhoneApp,visiblePhoneApps} from './registry.js';
 import {icon} from '../ui3/icon.js';
+import {PLAYER_REP_VERSION} from '../shared/v2/rep/player_rep.js';
+import {createSoloPlayerRep} from '../v2/solo/player_rep.js';
 
 const homeRule=BOARDS.find(row=>row.id==='nice_home');
 export const TEXT=freezeData({
  title:{vi:'Danh tiếng',en:'Reputation'},
+ player:{vi:'Danh tiếng của bạn',en:'Your reputation'},
  roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
  cornerGoal:{vi:'Chủ một góc phố',en:'Owner of a street corner'},
  homeZoneUndefined:{vi:'Chưa xác định khu của nhà phố',en:'The townhouse zone is not defined yet'},
@@ -86,6 +89,14 @@ export const voteCardModel=Object.freeze((votes,{lang='vi',scope='current'}={})=
  reasonText:reasonText(row.reason,l,limit),button:TEXT.vote[l]}))});
 });
 
+export const playerRepViewModel=Object.freeze((data,{lang='vi'}={})=>{
+ const natural=value=>Number.isSafeInteger(value)&&value>=0;
+ const valid=data?.schema===PLAYER_REP_VERSION&&natural(data.total)&&data.zones&&
+  typeof data.zones==='object'&&!Array.isArray(data.zones)&&Object.values(data.zones).every(natural);
+ return freezeData({title:TEXT.player[langOf(lang)],total:valid?data.total:null,
+  zones:valid?Object.entries(data.zones).filter(([,value])=>value>0).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([id,value])=>({id,value})):[]});
+});
+
 export const roadmapViewModel=Object.freeze((data,{lang='vi'}={})=>{
  const l=langOf(lang),rows=Array.isArray(data?.goals)?data.goals:[],
   definitions=[{id:GOAL_NGUOI_HAI_PHONG.id,label:TEXT.goal[l],fallback:evaluateNguoiHaiPhong(null).criteria},
@@ -122,7 +133,7 @@ export const createRepTransport=Object.freeze(({baseUrl,authHeaders,fetch:reques
   if(!response.ok)throw Object.assign(Error(data?.error??'service_unavailable'),{status:response.status});
   return data;
  };
- return Object.freeze({boards:()=>call(''),board:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body),goals:()=>call('',undefined,'/v1/goals')});
+ return Object.freeze({boards:()=>call(''),board:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body),goals:()=>call('',undefined,'/v1/goals'),player:()=>call('/player')});
 });
 const node=(root,tag,content)=>{const element=document.createElement(tag);if(content!==undefined)element.textContent=content;root.append(element);return element;};
 
@@ -156,6 +167,37 @@ export function mount(host,ctx={},params={}) {
  function button(root,label,action){return view.button(root,label,action);}
  function clubLink(root){const b=button(root,TEXT.club[l],()=>ctx.openApp?.('club',{tab:'ranking'}));b.className='v2-rep-club-link';}
  const online=ctx.solo!==true&&params.online!==false&&ctx.online!==false&&game.net?.online!==false&&game.net?.status?.()?.online!==false;
+ const player=node(root,'section');player.className='v2-rep-card v2-rep-player';player.setAttribute('aria-label',TEXT.player[l]);
+ async function refreshPlayer(){
+  if(!alive||!currentAccount())return;
+  view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);});
+  try{
+   let data;
+   if(!online){
+    const store=view.adapter('shop4')?.store;
+    if(store?.status?.().persistent!==true)throw Error('unavailable');
+    data=createSoloPlayerRep({store}).read();
+    if(store.status().persistent!==true)throw Error('unavailable');
+   }else{
+    const api=game.rep?.transport??params.transport;
+    if(api?.player)data=await api.player();
+    else if(view.readyClient?.ports?.request)data=await phoneRequest(view,'/v1/rep/player');
+    else if(params.baseUrl&&params.authHeaders)data=await createRepTransport({...params,current:()=>alive&&currentAccount()}).player();
+    else throw Error('unavailable');
+   }
+   if(!alive||!currentAccount())return;
+   const model=playerRepViewModel(data,{lang:l});
+   if(model.total===null)throw Error('unavailable');
+   view.paint(player,()=>{
+    node(player,'h3',model.title);node(player,'p',String(model.total));
+    const zones=node(player,'ul');
+    for(const row of model.zones)node(zones,'li',`${row.id}: ${row.value}`);
+   });
+  }catch{
+   if(alive&&currentAccount())view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.failed[l]);button(player,TEXT.retry[l],refreshPlayer);});
+  }
+ }
+ const playerReady=refreshPlayer();
  const roadmap=node(root,'section');roadmap.className='v2-rep-card v2-rep-roadmap';roadmap.setAttribute('aria-label',TEXT.roadmap[l]);
  node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);
  let goalsTransport=params.goals??game.goals;
@@ -187,11 +229,11 @@ export function mount(host,ctx={},params={}) {
    if(alive&&currentAccount())view.paint(roadmap,()=>{node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.failed[l]);button(roadmap,TEXT.retry[l],refreshRoadmap);});
   }
  }
- if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshRoadmap();return;}
+ if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshRoadmap();await playerReady;return;}
  let transport=game.rep?.transport??params.transport;
  if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),board:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
  if(!transport&&params.baseUrl&&params.authHeaders)transport=createRepTransport({...params,current:()=>alive&&currentAccount()});
- if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshRoadmap();return;}
+ if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshRoadmap();await playerReady;return;}
  const tabs=node(root,'nav');tabs.className='v2-rep-tabs';tabs.setAttribute('aria-label',TEXT.title[l]);
  const controls=node(root,'div');controls.className='v2-rep-controls';
  const content=node(root,'div');content.className='v2-rep-content';
@@ -261,6 +303,7 @@ export function mount(host,ctx={},params={}) {
  }
  await refresh();
  await refreshRoadmap();
+ await playerReady;
  }});
 }
 export default mount;
