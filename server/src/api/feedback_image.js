@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
 let busy = false;
 sharp.concurrency(1);
 sharp.cache({ memory: 16, files: 0, items: 16 });
@@ -33,6 +34,7 @@ export function registerImage(app) {
     const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
     const user = await app.get('auth').verifyActive(token);
     if (!user) throw httpError(401, 'unauthorized');
+    await gateActor(app, user.sub, { playtime: false });
     if (app.get('ratelimit').checkHttp('feedbackAccount', user.sub)) throw httpError(429, 'rate_limited');
     if (busy) throw httpError(429, 'image_busy');
     busy = true;

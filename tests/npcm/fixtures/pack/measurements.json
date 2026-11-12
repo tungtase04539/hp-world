@@ -1,0 +1,534 @@
+{
+  "cases": {
+    "12": {
+      "atlas": {
+        "0": {
+          "bytes": 29308,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 349524,
+          "h": 256,
+          "path": "C_t0.glb",
+          "selected": true,
+          "sha256": "2e15ba8a7ba707c73d31573f062e84a4f637a768f139b588ec2c6a4370288e80",
+          "tileH": 64,
+          "tileW": 64,
+          "uvFlipV": true,
+          "w": 256
+        },
+        "2": {
+          "bytes": 29308,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 349524,
+          "h": 256,
+          "path": "C_t2.glb",
+          "selected": true,
+          "sha256": "2e15ba8a7ba707c73d31573f062e84a4f637a768f139b588ec2c6a4370288e80",
+          "tileH": 64,
+          "tileW": 64,
+          "uvFlipV": true,
+          "w": 256
+        }
+      },
+      "atlasComparison": {
+        "0": {
+          "atlas": {
+            "first": 372136,
+            "resident": 3855700
+          },
+          "candidate": {
+            "bytes": 29308,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 349524,
+            "h": 256,
+            "path": "C_t0.glb",
+            "sha256": "2e15ba8a7ba707c73d31573f062e84a4f637a768f139b588ec2c6a4370288e80",
+            "tileH": 64,
+            "tileW": 64,
+            "w": 256
+          },
+          "selected": true,
+          "tiles": {
+            "first": 385492,
+            "resident": 4205216
+          }
+        },
+        "1": {
+          "atlas": {
+            "first": 860532,
+            "resident": 12577180
+          },
+          "candidate": {
+            "bytes": 95176,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 1398100,
+            "h": 512,
+            "path": "C_t1.glb",
+            "sha256": "bc30bbbb96679c4b8b32c6e1e83ec198753c0b861f123d5eece0f8b33422db6e",
+            "tileH": 128,
+            "tileW": 128,
+            "w": 512
+          },
+          "selected": false,
+          "tiles": {
+            "first": 808020,
+            "resident": 12227640
+          }
+        },
+        "2": {
+          "atlas": {
+            "first": 794664,
+            "resident": 35987388
+          },
+          "candidate": {
+            "bytes": 29308,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 349524,
+            "h": 256,
+            "path": "C_t2.glb",
+            "sha256": "2e15ba8a7ba707c73d31573f062e84a4f637a768f139b588ec2c6a4370288e80",
+            "tileH": 64,
+            "tileW": 64,
+            "w": 256
+          },
+          "selected": true,
+          "tiles": {
+            "first": 808020,
+            "resident": 36686424
+          }
+        },
+        "3": {
+          "atlas": {
+            "first": 860532,
+            "resident": 59535260
+          },
+          "candidate": {
+            "bytes": 95176,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 1398100,
+            "h": 512,
+            "path": "C_t3.glb",
+            "sha256": "bc30bbbb96679c4b8b32c6e1e83ec198753c0b861f123d5eece0f8b33422db6e",
+            "tileH": 128,
+            "tileW": 128,
+            "w": 512
+          },
+          "selected": false,
+          "tiles": {
+            "first": 808020,
+            "resident": 59185720
+          }
+        }
+      },
+      "clustered": false,
+      "impostor": {
+        "0": {
+          "bytes": 225440,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 1398100,
+          "h": 512,
+          "path": "impostor_t0.glb",
+          "sha256": "80fffffd134699f3b56095e0fbd8d43e6c0a631b431dea6a60bb7b17ff33f1e0",
+          "tileH": 48,
+          "tileW": 24,
+          "w": 512
+        },
+        "1": {
+          "bytes": 647968,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 5592404,
+          "h": 1024,
+          "path": "impostor_t1.glb",
+          "sha256": "677586cfc2b6060cc6db0b8f96709360af5107088acaeba39da13f1a58f455e7",
+          "tileH": 96,
+          "tileW": 48,
+          "w": 1024
+        },
+        "2": {
+          "bytes": 647968,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 5592404,
+          "h": 1024,
+          "path": "impostor_t2.glb",
+          "sha256": "677586cfc2b6060cc6db0b8f96709360af5107088acaeba39da13f1a58f455e7",
+          "tileH": 96,
+          "tileW": 48,
+          "w": 1024
+        },
+        "3": {
+          "bytes": 647968,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 5592404,
+          "h": 1024,
+          "path": "impostor_t3.glb",
+          "sha256": "677586cfc2b6060cc6db0b8f96709360af5107088acaeba39da13f1a58f455e7",
+          "tileH": 96,
+          "tileW": 48,
+          "w": 1024
+        }
+      },
+      "payload": {
+        "0": {
+          "first": {
+            "bytes": 372136,
+            "files": [
+              "impostor_t0.glb",
+              "C_t0.glb",
+              "n01/l1.glb",
+              "n02/l1.glb",
+              "n05/l1.glb",
+              "n08/l1.glb",
+              "n09/l1.glb"
+            ],
+            "limit": 2097152
+          }
+        },
+        "1": {
+          "first": {
+            "bytes": 808020,
+            "files": [
+              "impostor_t1.glb",
+              "n01/l1.glb",
+              "n01/tile128.jpg",
+              "n02/l1.glb",
+              "n02/tile128.jpg",
+              "n05/l1.glb",
+              "n05/tile128.jpg",
+              "n08/l1.glb",
+              "n08/tile128.jpg",
+              "n09/l1.glb",
+              "n09/tile128.jpg"
+            ],
+            "limit": 2097152
+          }
+        },
+        "2": {
+          "first": {
+            "bytes": 794664,
+            "files": [
+              "impostor_t2.glb",
+              "C_t2.glb",
+              "n01/l1.glb",
+              "n02/l1.glb",
+              "n05/l1.glb",
+              "n08/l1.glb",
+              "n09/l1.glb"
+            ],
+            "limit": 4194304
+          }
+        },
+        "3": {
+          "first": {
+            "bytes": 808020,
+            "files": [
+              "impostor_t3.glb",
+              "n01/l1.glb",
+              "n01/tile128.jpg",
+              "n02/l1.glb",
+              "n02/tile128.jpg",
+              "n05/l1.glb",
+              "n05/tile128.jpg",
+              "n08/l1.glb",
+              "n08/tile128.jpg",
+              "n09/l1.glb",
+              "n09/tile128.jpg"
+            ],
+            "limit": 4194304
+          }
+        }
+      },
+      "proxyCount": 12,
+      "resident": {
+        "0": {
+          "bytes": 3855700,
+          "heroBytes": 0,
+          "heroLimit": 0,
+          "limit": 16777216
+        },
+        "1": {
+          "bytes": 12227640,
+          "heroBytes": 1398100,
+          "heroLimit": 4194304,
+          "limit": 33554432
+        },
+        "2": {
+          "bytes": 35987388,
+          "heroBytes": 5592400,
+          "heroLimit": 8388608,
+          "limit": 67108864
+        },
+        "3": {
+          "bytes": 59185720,
+          "heroBytes": 23767712,
+          "heroLimit": 25165824,
+          "limit": 100663296
+        }
+      }
+    },
+    "80": {
+      "atlas": {},
+      "atlasComparison": {
+        "0": {
+          "atlas": {
+            "first": 537116,
+            "resident": 9165000
+          },
+          "candidate": {
+            "bytes": 195064,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 5592404,
+            "h": 1024,
+            "path": "C_t0.glb",
+            "sha256": "240ed91d250d8d2b997c501ad18861034ae787b65799c41a65775b5cb26508e1",
+            "tileH": 64,
+            "tileW": 64,
+            "w": 1024
+          },
+          "selected": false,
+          "tiles": {
+            "first": 384140,
+            "resident": 4271636
+          }
+        },
+        "1": {
+          "atlas": {
+            "first": 1426744,
+            "resident": 36965424
+          },
+          "candidate": {
+            "bytes": 661776,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 22369620,
+            "h": 2048,
+            "path": "C_t1.glb",
+            "sha256": "aac33e8adf83e9eea4ab6d1803059fec182483da726a19acb218606e3e87206e",
+            "tileH": 128,
+            "tileW": 128,
+            "w": 2048
+          },
+          "selected": false,
+          "tiles": {
+            "first": 807056,
+            "resident": 16692924
+          }
+        },
+        "2": {
+          "atlas": {
+            "first": 960032,
+            "resident": 48062456
+          },
+          "candidate": {
+            "bytes": 195064,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 5592404,
+            "h": 1024,
+            "path": "C_t2.glb",
+            "sha256": "240ed91d250d8d2b997c501ad18861034ae787b65799c41a65775b5cb26508e1",
+            "tileH": 64,
+            "tileW": 64,
+            "w": 1024
+          },
+          "selected": false,
+          "tiles": {
+            "first": 807056,
+            "resident": 45615732
+          }
+        },
+        "3": {
+          "atlas": {
+            "first": 1426744,
+            "resident": 104870344
+          },
+          "candidate": {
+            "bytes": 661776,
+            "colourSpace": "srgb",
+            "encoding": "jpeg",
+            "gpuBytes": 22369620,
+            "h": 2048,
+            "path": "C_t3.glb",
+            "sha256": "aac33e8adf83e9eea4ab6d1803059fec182483da726a19acb218606e3e87206e",
+            "tileH": 128,
+            "tileW": 128,
+            "w": 2048
+          },
+          "selected": false,
+          "tiles": {
+            "first": 807056,
+            "resident": 87743524
+          }
+        }
+      },
+      "clustered": true,
+      "impostor": {
+        "0": {
+          "bytes": 226396,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 1398100,
+          "h": 512,
+          "path": "impostor_t0.glb",
+          "sha256": "1aa70b3b7a80ed06c5ddd9c5aef95c91582a95e79e27d7eb3f819deb447e62a3",
+          "tileH": 48,
+          "tileW": 24,
+          "w": 512
+        },
+        "1": {
+          "bytes": 649312,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 5592404,
+          "h": 1024,
+          "path": "impostor_t1.glb",
+          "sha256": "a221f3ec8eebef25925ab51e13176b14e9c1ab9c2bcc0d35a4ded915f23220f5",
+          "tileH": 96,
+          "tileW": 48,
+          "w": 1024
+        },
+        "2": {
+          "bytes": 649312,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 5592404,
+          "h": 1024,
+          "path": "impostor_t2.glb",
+          "sha256": "a221f3ec8eebef25925ab51e13176b14e9c1ab9c2bcc0d35a4ded915f23220f5",
+          "tileH": 96,
+          "tileW": 48,
+          "w": 1024
+        },
+        "3": {
+          "bytes": 649312,
+          "colourSpace": "srgb",
+          "encoding": "jpeg",
+          "gpuBytes": 5592404,
+          "h": 1024,
+          "path": "impostor_t3.glb",
+          "sha256": "a221f3ec8eebef25925ab51e13176b14e9c1ab9c2bcc0d35a4ded915f23220f5",
+          "tileH": 96,
+          "tileW": 48,
+          "w": 1024
+        }
+      },
+      "payload": {
+        "0": {
+          "first": {
+            "bytes": 384140,
+            "files": [
+              "impostor_t0.glb",
+              "n01/l1.glb",
+              "n01/tile128.jpg",
+              "n02/l1.glb",
+              "n02/tile128.jpg",
+              "n05/l1.glb",
+              "n05/tile128.jpg",
+              "n08/l1.glb",
+              "n08/tile128.jpg",
+              "n09/l1.glb",
+              "n09/tile128.jpg"
+            ],
+            "limit": 2097152
+          }
+        },
+        "1": {
+          "first": {
+            "bytes": 807056,
+            "files": [
+              "impostor_t1.glb",
+              "n01/l1.glb",
+              "n01/tile128.jpg",
+              "n02/l1.glb",
+              "n02/tile128.jpg",
+              "n05/l1.glb",
+              "n05/tile128.jpg",
+              "n08/l1.glb",
+              "n08/tile128.jpg",
+              "n09/l1.glb",
+              "n09/tile128.jpg"
+            ],
+            "limit": 2097152
+          }
+        },
+        "2": {
+          "first": {
+            "bytes": 807056,
+            "files": [
+              "impostor_t2.glb",
+              "n01/l1.glb",
+              "n01/tile128.jpg",
+              "n02/l1.glb",
+              "n02/tile128.jpg",
+              "n05/l1.glb",
+              "n05/tile128.jpg",
+              "n08/l1.glb",
+              "n08/tile128.jpg",
+              "n09/l1.glb",
+              "n09/tile128.jpg"
+            ],
+            "limit": 4194304
+          }
+        },
+        "3": {
+          "first": {
+            "bytes": 807056,
+            "files": [
+              "impostor_t3.glb",
+              "n01/l1.glb",
+              "n01/tile128.jpg",
+              "n02/l1.glb",
+              "n02/tile128.jpg",
+              "n05/l1.glb",
+              "n05/tile128.jpg",
+              "n08/l1.glb",
+              "n08/tile128.jpg",
+              "n09/l1.glb",
+              "n09/tile128.jpg"
+            ],
+            "limit": 4194304
+          }
+        }
+      },
+      "proxyCount": 12,
+      "resident": {
+        "0": {
+          "bytes": 4271636,
+          "heroBytes": 0,
+          "heroLimit": 0,
+          "limit": 16777216
+        },
+        "1": {
+          "bytes": 16692924,
+          "heroBytes": 1398100,
+          "heroLimit": 4194304,
+          "limit": 33554432
+        },
+        "2": {
+          "bytes": 45615732,
+          "heroBytes": 5592400,
+          "heroLimit": 8388608,
+          "limit": 67108864
+        },
+        "3": {
+          "bytes": 87743524,
+          "heroBytes": 23767712,
+          "heroLimit": 25165824,
+          "limit": 100663296
+        }
+      }
+    }
+  },
+  "schema": "npcm-pack-measurements/1",
+  "seed": 606,
+  "source": "CPU pack of repeated strict trial exports; sizes only, no named NPC art"
+}

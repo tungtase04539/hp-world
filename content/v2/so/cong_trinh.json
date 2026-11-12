@@ -21,6 +21,7 @@
       "facts": [
         {
           "vi": "Nhà hát lớn là công trình biểu diễn ở trung tâm Hải Phòng.",
+          "en": "Nhà hát lớn is a performance building in central Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -48,6 +49,7 @@
       "facts": [
         {
           "vi": "Quán hoa là cụm quầy hoa quen thuộc ở trung tâm thành phố.",
+          "en": "Quán hoa is a familiar group of flower stalls in the city center.",
           "certainty": "well_known"
         }
       ],
@@ -75,6 +77,7 @@
       "facts": [
         {
           "vi": "Tượng đài Lê Chân ở trung tâm Hải Phòng tưởng nhớ nữ tướng Lê Chân.",
+          "en": "Tượng đài Lê Chân in the center of Hải Phòng commemorates the female general Lê Chân.",
           "certainty": "well_known"
         }
       ],
@@ -102,6 +105,7 @@
       "facts": [
         {
           "vi": "Đền Nghè là một địa điểm thờ tự gắn với nữ tướng Lê Chân ở Hải Phòng.",
+          "en": "Đền Nghè is a place of worship associated with the female general Lê Chân in Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -129,6 +133,7 @@
       "facts": [
         {
           "vi": "Rạp Tháng Tám là tên một công trình sinh hoạt văn hóa ở Hải Phòng.",
+          "en": "Rạp Tháng Tám is the name of a cultural venue in Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -156,6 +161,7 @@
       "facts": [
         {
           "vi": "Trường Ngô Quyền là một trường học mang tên vị danh nhân Ngô Quyền.",
+          "en": "Trường Ngô Quyền is a school named after the renowned figure Ngô Quyền.",
           "certainty": "well_known"
         }
       ],
@@ -183,6 +189,7 @@
       "facts": [
         {
           "vi": "Khoảng quảng trường phía trước Nhà hát lớn là không gian công cộng của khu trung tâm.",
+          "en": "The square in front of Nhà hát lớn is a public space in the city center.",
           "certainty": "well_known"
         }
       ],
@@ -210,6 +217,7 @@
       "facts": [
         {
           "vi": "Nhà thờ chính tòa là một công trình tôn giáo tại trung tâm Hải Phòng.",
+          "en": "Nhà thờ chính tòa is a religious building in central Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -237,6 +245,7 @@
       "facts": [
         {
           "vi": "Bảo tàng Hải Phòng là nơi giới thiệu các bộ sưu tập về địa phương.",
+          "en": "Bảo tàng Hải Phòng presents collections about the local area.",
           "certainty": "well_known"
         }
       ],
@@ -264,6 +273,7 @@
       "facts": [
         {
           "vi": "Ngân hàng Nhà nước có công trình làm việc ở khu phố trung tâm Hải Phòng.",
+          "en": "Ngân hàng Nhà nước has an office building in the central district of Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -291,6 +301,7 @@
       "facts": [
         {
           "vi": "Bưu điện ở khu trung tâm là nơi phục vụ việc gửi và nhận bưu phẩm.",
+          "en": "Bưu điện in the city center is a place for sending and receiving mail.",
           "certainty": "well_known"
         }
       ],
@@ -318,6 +329,7 @@
       "facts": [
         {
           "vi": "UBND là công trình làm việc của chính quyền tại khu trung tâm.",
+          "en": "UBND is a government office building in the city center.",
           "certainty": "well_known"
         }
       ],
@@ -345,6 +357,7 @@
       "facts": [
         {
           "vi": "Cầu Hoàng Văn Thụ là cây cầu bắc qua sông Cấm ở Hải Phòng.",
+          "en": "Cầu Hoàng Văn Thụ is a bridge that crosses sông Cấm in the city of Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -372,6 +385,7 @@
       "facts": [
         {
           "vi": "Cổng Bưu điện đánh dấu lối vào công trình bưu điện khu trung tâm.",
+          "en": "The Bưu điện gate marks the entrance to the post office building in the city center.",
           "certainty": "well_known"
         }
       ],
@@ -399,6 +413,7 @@
       "facts": [
         {
           "vi": "Chợ Sắt là một khu chợ quen thuộc gắn với sinh hoạt thương mại của Hải Phòng.",
+          "en": "Chợ Sắt is a familiar market associated with trade in Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -426,6 +441,7 @@
       "facts": [
         {
           "vi": "Hồ Tam Bạc là mặt nước trong khu trung tâm Hải Phòng.",
+          "en": "Hồ Tam Bạc is a body of water in central Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -453,6 +469,7 @@
       "facts": [
         {
           "vi": "Sông Tam Bạc đi qua khu vực trung tâm Hải Phòng.",
+          "en": "Sông Tam Bạc runs through central Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -480,6 +497,7 @@
       "facts": [
         {
           "vi": "Đền Tam Kỳ là một địa điểm thờ tự trong khu vực Tam Bạc.",
+          "en": "Đền Tam Kỳ is a place of worship in the Tam Bạc area.",
           "certainty": "well_known"
         }
       ],
@@ -507,6 +525,7 @@
       "facts": [
         {
           "vi": "Trường Trần Phú là một trường học ở Hải Phòng.",
+          "en": "Trường Trần Phú is a school in the city of Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -534,6 +553,7 @@
       "facts": [
         {
           "vi": "Cầu Tam Bạc là cầu trong khu vực sông Tam Bạc.",
+          "en": "Cầu Tam Bạc is a bridge in the sông Tam Bạc area.",
           "certainty": "well_known"
         }
       ],
@@ -561,6 +581,7 @@
       "facts": [
         {
           "vi": "Bến Bính là khu bến gắn với giao thông đường sông ở Hải Phòng.",
+          "en": "Bến Bính is a riverside landing area associated with river transport in Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -588,6 +609,7 @@
       "facts": [
         {
           "vi": "Cầu Bính là một cây cầu bắc qua sông Cấm.",
+          "en": "Cầu Bính is a bridge across sông Cấm.",
           "certainty": "well_known"
         }
       ],
@@ -615,6 +637,7 @@
       "facts": [
         {
           "vi": "Bến đò là nơi gắn với việc khách lên xuống phương tiện qua sông.",
+          "en": "A ferry landing is where passengers board and disembark from vessels crossing the river.",
           "certainty": "well_known"
         }
       ],
@@ -642,6 +665,7 @@
       "facts": [
         {
           "vi": "Sông Cấm là con sông gắn với khu bến Bính của Hải Phòng.",
+          "en": "Sông Cấm is a river associated with the bến Bính area of Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -669,6 +693,7 @@
       "facts": [
         {
           "vi": "Ga Hải Phòng là nhà ga đường sắt của thành phố.",
+          "en": "Ga Hải Phòng is the city's railway station.",
           "certainty": "well_known"
         }
       ],
@@ -696,6 +721,7 @@
       "facts": [
         {
           "vi": "Phố Lương Khánh Thiện là một tuyến phố ở khu trung tâm Hải Phòng.",
+          "en": "Phố Lương Khánh Thiện is a street in the central area of Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -723,6 +749,7 @@
       "facts": [
         {
           "vi": "Nhà Kèn là một công trình quen thuộc trong không gian trung tâm Hải Phòng.",
+          "en": "Nhà Kèn is a familiar structure in central Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -750,6 +777,7 @@
       "facts": [
         {
           "vi": "Cổng Ga Hải Phòng dẫn vào khu phục vụ hành khách đường sắt.",
+          "en": "The Ga Hải Phòng gate leads into the area serving rail passengers.",
           "certainty": "well_known"
         }
       ],
@@ -777,6 +805,7 @@
       "facts": [
         {
           "vi": "Cảng Hoàng Diệu là khu cảng gắn với hoạt động bốc xếp hàng ở Hải Phòng.",
+          "en": "Cảng Hoàng Diệu is a port area associated with cargo handling in Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -804,6 +833,7 @@
       "facts": [
         {
           "vi": "Cầu cảng là công trình cho tàu tiếp cận và bốc dỡ hàng.",
+          "en": "A wharf is a structure where vessels can come alongside and load or unload cargo.",
           "certainty": "well_known"
         }
       ],
@@ -831,6 +861,7 @@
       "facts": [
         {
           "vi": "Khu kho bãi phục vụ việc tập kết hàng trong hoạt động cảng.",
+          "en": "The storage area is used to gather cargo for port operations.",
           "certainty": "well_known"
         }
       ],
@@ -858,6 +889,7 @@
       "facts": [
         {
           "vi": "Cổng cảng là lối kiểm soát người và phương tiện ra vào khu làm việc.",
+          "en": "The port gate controls access to the work area for people and vehicles.",
           "certainty": "well_known"
         }
       ],
@@ -885,6 +917,7 @@
       "facts": [
         {
           "vi": "Ở Hải Phòng, Đình Hàng Kênh là công trình tín ngưỡng.",
+          "en": "In Hải Phòng, Đình Hàng Kênh is a building used for worship.",
           "certainty": "well_known"
         }
       ],
@@ -912,6 +945,7 @@
       "facts": [
         {
           "vi": "Chùa Dư Hàng là một ngôi chùa ở Hải Phòng.",
+          "en": "Chùa Dư Hàng is a temple in the city of Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -939,6 +973,7 @@
       "facts": [
         {
           "vi": "Cổng Đình Hàng Kênh là phần tiếp cận công trình đình.",
+          "en": "The Đình Hàng Kênh gate provides access to the communal house.",
           "certainty": "well_known"
         }
       ],
@@ -966,6 +1001,7 @@
       "facts": [
         {
           "vi": "Cổng Chùa Dư Hàng đánh dấu lối vào khuôn viên chùa.",
+          "en": "The Chùa Dư Hàng gate marks the entrance to the temple grounds.",
           "certainty": "well_known"
         }
       ],
@@ -993,6 +1029,7 @@
       "facts": [
         {
           "vi": "Việt Tiệp là bệnh viện tại thành phố Hải Phòng.",
+          "en": "Việt Tiệp is a hospital in the city of Hải Phòng.",
           "certainty": "well_known"
         }
       ],
@@ -1020,6 +1057,7 @@
       "facts": [
         {
           "vi": "Cổng bệnh viện Việt Tiệp là lối tiếp cận khu bệnh viện.",
+          "en": "The gate at bệnh viện Việt Tiệp provides access to the hospital grounds.",
           "certainty": "well_known"
         }
       ],
@@ -1047,6 +1085,7 @@
       "facts": [
         {
           "vi": "Phố Nhà Thương là một tuyến phố ở Hải Phòng, gần bệnh viện Việt Tiệp.",
+          "en": "Phố Nhà Thương is a street in the city of Hải Phòng, located close to bệnh viện Việt Tiệp.",
           "certainty": "well_known"
         }
       ],
@@ -1074,6 +1113,7 @@
       "facts": [
         {
           "vi": "Bệnh viện Việt Tiệp có các khu nhà phục vụ việc khám chữa bệnh.",
+          "en": "Bệnh viện Việt Tiệp has buildings used for medical examination and treatment.",
           "certainty": "well_known"
         }
       ],
