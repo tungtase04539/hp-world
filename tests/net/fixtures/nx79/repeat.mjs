@@ -139,12 +139,27 @@ for (const [mode, count] of [['isolated', isolated], ['contended', contended]]) 
     }
     row.workerEvents = [];
     row.scratchOwnership = [];
+    row.negativeControls = [];
     for (const name of fs.readdirSync(rowDir).filter(p => /^nx79-(?:success|abort)-/.test(p))) {
-      const data = JSON.parse(fs.readFileSync(path.join(rowDir, name, 'result.json')));
+      const directory = path.join(rowDir, name);
+      const resultFile = path.join(directory, 'result.json');
+      if (!fs.existsSync(resultFile)) {
+        const failure = JSON.parse(fs.readFileSync(path.join(directory, 'failure.json')));
+        const leaks = failure.events.filter(e => e.type === 'start' && e.role === 'leak-worker');
+        assert.equal(leaks.length, 1, 'only the deliberately live control may omit a result');
+        assert.match(failure.message, /owned workers still awaiting exit/);
+        assert.deepEqual(failure.live, [leaks[0].pid], 'control failed while its owned worker was alive');
+        assert.equal(alive(leaks[0].pid), false, 'negative-control cleanup reaped the worker');
+        row.negativeControls.push({directory, pid: leaks[0].pid, reaped: true});
+        row.workerEvents.push(...failure.events);
+        continue;
+      }
+      const data = JSON.parse(fs.readFileSync(resultFile));
       assert.deepEqual(data.live, []); assert.deepEqual(data.scratch, []);
       row.workerEvents.push(...data.events, ...data.childResults.flatMap(c => c.workers));
       row.scratchOwnership.push(...data.events.filter(e => e.type === 'scratch-created' || e.type === 'nested-command'));
     }
+    assert.equal(row.negativeControls.length, 1, 'one live-worker negative control per regression');
     if (companion) {
       assert.equal(alive(companion.pid), true, 'small fixture remains at barrier throughout the heavy original');
       fs.writeFileSync(path.join(row.contention.directory, 'release'), 'owner released\n');
