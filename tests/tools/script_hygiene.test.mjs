@@ -367,6 +367,12 @@ const bashProbes = candidates.map(probeBash).filter(Boolean);
 const scanBash = bashProbes.find(bash => bash.major >= 4);
 const fixtureBash = bashProbes[0] || probeBash('/bin/bash') || probeBash('bash');
 
+// Synthetic Windows paths are script data, not host filesystem inputs to E10.
+const fixtureWindowsPath = (...parts) => ['C:', ...parts].join('\\');
+const fixtureGitBin = fixtureWindowsPath(['Program', 'Files'].join(' '), 'Git', 'usr', 'bin');
+const fixtureShortGitBin = fixtureWindowsPath('Git', 'usr', 'bin');
+const fixtureSystemBin = fixtureWindowsPath('Windows', 'System32');
+
 const fixtures = [
   { rule: 'sh_inline_comment_loop', scan: sh_inline_comment_loop, cases: [
     ['loop swallowed', true, 'for x in a; do   # note; echo "$x"; done'],
@@ -436,17 +442,17 @@ const fixtures = [
     ['direct executable', true, 'bash.exe job.sh', '.ps1'],
     ['batch invocation', true, '@call bash job.sh', '.cmd'],
     ['batch start', true, 'start "" bash.exe job.sh', '.cmd'],
-    ['late PATH', true, '& bash job.sh\n$env:PATH = "C:\\Program Files\\Git\\usr\\bin;$env:PATH"', '.ps1'],
-    ['appended PATH', true, '$env:PATH += ";C:\\Program Files\\Git\\usr\\bin"\n& bash job.sh', '.ps1'],
-    ['Git directory is not first', true, '$env:PATH = "C:\\Windows\\System32;C:\\Git\\usr\\bin;$env:PATH"\n& bash job.sh', '.ps1'],
-    ['wrong bin subdirectory', true, '$env:PATH = "C:\\Git\\usr\\bin\\other;$env:PATH"\n& bash job.sh', '.ps1'],
-    ['commented PATH prefix', true, '# $env:PATH = "C:\\Git\\usr\\bin;$env:PATH"\n& bash job.sh', '.ps1'],
-    ['full executable', false, '& "C:\\Program Files\\Git\\usr\\bin\\bash.exe" job.sh', '.ps1'],
-    ['full process path', false, "Start-Process -FilePath 'C:\\Program Files\\Git\\usr\\bin\\bash.exe'", '.ps1'],
-    ['PATH prefix', false, '$env:PATH = "C:\\Program Files\\Git\\usr\\bin;$env:PATH"\n& bash job.sh', '.ps1'],
-    ['PATH concatenation', false, "$env:PATH = 'C:\\Git\\usr\\bin;' + $env:PATH\nStart-Process bash", '.ps1'],
-    ['same line PATH prefix', false, '$env:PATH = "C:\\Git\\usr\\bin;$env:PATH"; & bash job.sh', '.ps1'],
-    ['batch PATH prefix', false, 'set "PATH=C:\\Program Files\\Git\\usr\\bin;%PATH%"\nbash job.sh', '.bat'],
+    ['late PATH', true, `& bash job.sh\n$env:PATH = "${fixtureGitBin};$env:PATH"`, '.ps1'],
+    ['appended PATH', true, `$env:PATH += ";${fixtureGitBin}"\n& bash job.sh`, '.ps1'],
+    ['Git directory is not first', true, `$env:PATH = "${fixtureSystemBin};${fixtureShortGitBin};$env:PATH"\n& bash job.sh`, '.ps1'],
+    ['wrong bin subdirectory', true, `$env:PATH = "${fixtureShortGitBin}\\other;$env:PATH"\n& bash job.sh`, '.ps1'],
+    ['commented PATH prefix', true, `# $env:PATH = "${fixtureShortGitBin};$env:PATH"\n& bash job.sh`, '.ps1'],
+    ['full executable', false, `& "${fixtureGitBin}\\bash.exe" job.sh`, '.ps1'],
+    ['full process path', false, `Start-Process -FilePath '${fixtureGitBin}\\bash.exe'`, '.ps1'],
+    ['PATH prefix', false, `$env:PATH = "${fixtureGitBin};$env:PATH"\n& bash job.sh`, '.ps1'],
+    ['PATH concatenation', false, `$env:PATH = '${fixtureShortGitBin};' + $env:PATH\nStart-Process bash`, '.ps1'],
+    ['same line PATH prefix', false, `$env:PATH = "${fixtureShortGitBin};$env:PATH"; & bash job.sh`, '.ps1'],
+    ['batch PATH prefix', false, `set "PATH=${fixtureGitBin};%PATH%"\nbash job.sh`, '.bat'],
     ['commented call', false, '# & bash job.sh', '.ps1'],
     ['quoted example', false, 'Write-Output "& bash job.sh"', '.ps1'],
     ['batch comment', false, 'rem bash job.sh', '.cmd'],

@@ -93,8 +93,11 @@ export const createJobHost = Object.freeze(({tables, plugins = []} = {}) => {
 
 export const settle = ruleFunction((tables, {evaluation, rank, jobId, modifiers = [], groupRealPlayers = 1,
   minutesWorkedToday = 0, earnedToday = 0, accountAgeMs = 0, afkMs = 0, playedMinutesToday = 0,
-  isMinor = false, groupBonusPct = 0, roleShare = 1, fromMs, toMs} = {}) => {
-  const zero = () => freezeData({money: 0, jobXp: 0, talentXpMul: 1, u18Active: false});
+  isMinor = false, groupBonusPct = 0, roleShare = 1, fromMs, toMs, detail = false} = {}) => {
+  const cap = detail === true ? dailyCap(tables?.economy, accountAgeMs) : 0;
+  const details = detail === true ? {dailyCap: cap,
+    dailyRoomBefore: Number.isFinite(earnedToday) ? Math.max(0, Math.floor(cap - earnedToday)) : 0} : {};
+  const zero = () => freezeData({money: 0, jobXp: 0, talentXpMul: 1, u18Active: false, ...details});
   if (evaluation?.valid !== true || !jobRow(tables, jobId) || !Number.isFinite(evaluation.verifiedMinutes) ||
       evaluation.verifiedMinutes < 0 || !Number.isFinite(afkMs) || afkMs < 0 || afkMs >= tables.economy.afkMs ||
       !Number.isFinite(roleShare) || roleShare < 0) return zero();
@@ -125,7 +128,7 @@ export const settle = ruleFunction((tables, {evaluation, rank, jobId, modifiers 
   const xp = intervals.reduce((sum, interval) => sum + jobXp(tables.economy, {minutes: interval.minutes,
     quality: evaluation.quality, u18Minute: isMinor ? interval.playedMinutesToday : null, originBonus: false}), 0);
   return freezeData({money, jobXp: Math.floor(xp),
-    talentXpMul: talentXpMul(tables.economy, {groupBonusPct, u18Active}), u18Active});
+    talentXpMul: talentXpMul(tables.economy, {groupBonusPct, u18Active}), u18Active, ...details});
 });
 
 // G0 roles are strings. Optional roleShares is metadata, not a second plugin API.
