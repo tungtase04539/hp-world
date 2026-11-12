@@ -8,7 +8,7 @@ import { tables } from './fixtures/g10_memory.mjs';
 import { S2C, STAT } from '../../js/shared/protocol.js';
 
 class Element {
-  constructor(tag) { this.tagName = tag; this.children = []; this.attributes = {}; this.dataset = {}; this.listeners = new Map(); this.style = { setProperty: (k, v) => { this.style[k] = v; } }; this.textContent = ''; }
+  constructor(tag, namespaceURI = 'http://www.w3.org/1999/xhtml') { this.tagName = tag; this.namespaceURI = namespaceURI; this.children = []; this.attributes = {}; this.dataset = {}; this.listeners = new Map(); this.style = { setProperty: (k, v) => { this.style[k] = v; } }; this.textContent = ''; }
   appendChild(child) { child.parent = this; this.children.push(child); return child; }
   setAttribute(k, v) { this.attributes[k] = v; }
   addEventListener(k, f) { this.listeners.set(k, f); }
@@ -18,7 +18,7 @@ class Element {
 }
 function dom() {
   const events = [], storage = new Map();
-  return { events, backing: storage, document: { createElement: tag => new Element(tag), body: new Element('body'), head: new Element('head') },
+  return { events, backing: storage, document: { createElement: tag => new Element(tag), createElementNS: (ns, tag) => new Element(tag, ns), body: new Element('body'), head: new Element('head') },
     window: { CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } }, dispatchEvent: e => events.push(e),
       localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) } } };
 }
@@ -30,7 +30,12 @@ test('G10 HUD: disabled mount makes no DOM/storage calls; rings have HTML labels
   const env = dom(), hud = mountNeedsHud({ ...env, tables, enabled: true, tier: 1, lite: true });
   assert.equal(rings(hud).length, 2); assert.deepEqual(rings(hud).map(r => r.attributes['aria-label']), ['Bụng no', 'Sức']);
   assert.ok(all(hud.element).some(e => e.tagName === 'span' && e.textContent === 'Bụng no'));
-  assert.ok(!all(hud.element).some(e => ['svg', 'text'].includes(e.tagName)));
+  assert.deepEqual(all(hud.element).filter(e => e.tagName === 'use').map(e => e.attributes.href),
+    ['d2-need-bung-no', 'd2-need-suc'].map(id => new URL(`../../assets/v2/d2-icons.svg#${id}`, import.meta.url).href));
+  const icons = all(hud.element).filter(e => e.tagName === 'svg'); assert.equal(icons.length, 2);
+  assert.ok(icons.every(e => e.namespaceURI === 'http://www.w3.org/2000/svg' && e.attributes['aria-hidden'] === 'true' && e.attributes.focusable === 'false'));
+  assert.ok(!all(hud.element).some(e => e.tagName === 'text'));
+  assert.ok(rings(hud).every(r => r.children.some(e => e.tagName === 'span' && e.className === 'v2-need-value')));
   hud.update({ bungNo: 29, suc: 0 }); assert.deepEqual(needsEffects(), { moveMul: .9, canRun: true, heavyTaskMul: .9 });
   assert.equal(all(hud.element).filter(e => e.textContent === 'Thấp').length, 2);
   assert.equal(rings(hud)[0].parent.dataset.low, 'true');
