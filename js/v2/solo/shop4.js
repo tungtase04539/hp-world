@@ -9,6 +9,8 @@ import {soloJobHistory} from './jobs4.js';
 import {createSoloPassive,PASSIVE_STORE_KEY} from './passive.js';
 import {repDelta} from '../../shared/v2/rep/player_rep.js';
 import {createSoloPlayerRep} from './player_rep.js';
+import {triKyEligible} from '../../shared/v2/npc80/tri_ky.js';
+import {validId} from '../../shared/v2/ids.js';
 export const SHOP4_STORE_KEY='shop4.state';
 export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],
  adapter,soState=()=>null,weather=()=> 'clear',passive:sharedPassive,capSources=[],registry}={}){
@@ -18,6 +20,8 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
  const abort=result=>{throw Object.assign(Error(result.code),{result});};
  const check=result=>{if(result?.then)throw TypeError('synchronous_transaction_required');if(result?.ok===false)abort(result);return result;};
  const tx=fn=>{try{return store.tx(fn);}catch(error){if(error.result)return error.result;throw error;}};
+ const helperCandidates=()=>freezeData(Object.entries(store.get('npc80:solo')?.state?.npcs??{})
+  .filter(([id,row])=>validId('npc',id)&&id.trim()===id&&triKyEligible(row?.points)).map(([id])=>id).sort());
  function read(at){
   const value=store.get(SHOP4_STORE_KEY)??createOwnershipState(tables,{solo:true,lots:tables.shops.lots,
    accounts:{solo:{wallet:wallet.balance(),deviceId:'solo',rank:'hoc_viec',shopLevel:1,cartSerial:0,storage:[],createdAt:at}}});
@@ -52,7 +56,7 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
   s.accounts.solo.wallet=wallet.balance();return s;
  }
  const state=()=>tx(()=>{
-  const s=advance(read(now()),Math.floor(now()));store.set(SHOP4_STORE_KEY,s);return shopView(tables,s,'solo',now());
+  const s=advance(read(now()),Math.floor(now()));store.set(SHOP4_STORE_KEY,s);return freezeData({...shopView(tables,s,'solo',now()),helperCandidates:helperCandidates()});
  });
  function counter(body,s,time){
   if(!adapter)abort(ruleError('counter_unavailable'));
@@ -95,7 +99,8 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
   const time=Math.floor(now()),before=advance(read(time),time);let result;
   if(body.kind.startsWith('counter_')){store.set(SHOP4_STORE_KEY,before);result=counter(body,before,time);}
   else{
-   const change=check(applyShopIntent(tables,before,'solo',body,{now:time,position:position(),frontDoors:frontDoors(),hotspots:hotspots()}));
+   const triKyNpcIds=body.kind==='helper_npcs'?helperCandidates():undefined;
+   const change=check(applyShopIntent(tables,before,'solo',body,{now:time,position:position(),frontDoors:frontDoors(),hotspots:hotspots(),...(triKyNpcIds?{triKyNpcIds}:{})}));
    pay(change.moves);const next=structuredClone(change.state);next.accounts.solo.wallet=wallet.balance();store.set(SHOP4_STORE_KEY,next);
    if(body.kind==='close'){
     const shifts=store.get('shop4.shifts')??{};for(const shift of Object.values(shifts))if(shift.lotId===body.lotId)shift.finished=true;store.set('shop4.shifts',shifts);
@@ -103,7 +108,7 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
    if(body.kind==='collect'||body.kind==='release'){
     const amount=before.lots[body.lotId]?.till??0,budget=store.get(PASSIVE_STORE_KEY);if(budget&&amount){budget.till.shop=Math.max(0,budget.till.shop-amount);store.set(PASSIVE_STORE_KEY,budget);}
    }
-   result={ok:true,kind:body.kind,lotId:change.lotId,state:shopView(tables,next,'solo',time)};
+   result={ok:true,kind:body.kind,lotId:change.lotId,state:{...shopView(tables,next,'solo',time),helperCandidates:triKyNpcIds??helperCandidates()}};
   }
   store.set(receiptKey,{intent:body,result});return freezeData(result);
  });}
