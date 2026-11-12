@@ -27,7 +27,8 @@ const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const money=value=>Number.isSafeInteger(value);
 const vnTime=value=>new Date(value+7*3600000).toISOString().replace('Z','+07:00');
 const sha=value=>createHash('sha256').update(value).digest('hex');
-const error=code=>new Error('i1g_'+code);
+const harnessErrors=new WeakSet();
+const error=code=>{const e=new Error('i1g_'+code);harnessErrors.add(e);return e;};
 const detailKeys=new Set(['mode','actors','seconds','warmupSeconds','v2','phase','node','scenarioHash','hashes','legacyScenario',
   'serverSrc','shared','content','legacyBots','dependencyLock','clientRules','bootstrap','name','provides','status','catalogCount','expectedRefusal','outcome',
   'walletRows','walletNet','walletGross','walletCost','passiveRows','passiveCredits','walletBalance','ok','openingBalance',
@@ -320,7 +321,18 @@ export async function probeV2Workers({serverUrl,expectedWorkers,sourceSha}){
 
 // Runner implementation follows. All target-tree imports occur after explicit
 // invocation; the v2=0 branch uses only the target's unchanged legacy scenarios.
-export async function runV2BotHarness(options){return runHarness(options);}
+export async function runV2BotHarness(options){
+  const started=performance.now(),admission={started:false};
+  try{return await runHarness(options,admission);}
+  catch(e){
+    const failure=harnessFailure(e,{phase:e?.detail?.phase??'boot',origin:'harness',elapsedMs:performance.now()-started});
+    if(admission.started&&typeof options?.out==='string'){
+      try{fs.writeFileSync(options.out+'.error.json',JSON.stringify(failureEnvelope(failure))+'\n',{flag:'wx',mode:0o600});}
+      catch(cleanup){(failure.detail.cleanup??=[]).push(sanitizeV2BotError(cleanup,{phase:'error_sidecar',origin:'harness'}));}
+    }
+    throw failure;
+  }
+}
 
 function treeHash(root,filter=()=>true){
   const h=createHash('sha256');
@@ -350,7 +362,49 @@ async function childExit(child,ms){
     const timer=setTimeout(done,ms);child.once('exit',done);
   });
 }
-const safeCode=e=>label(e?.message?.replace(/^i1g_/,''),'internal_failure');
+const safeCode=e=>{
+  const message=typeof e?.message==='string'?e.message:'',code=label(message.replace(/^i1g_/,''),'internal_failure');
+  // A token-shaped raw exception message is not a diagnostic code. Keep all
+  // existing harness codes, including longer ones created by error().
+  return !harnessErrors.has(e)&&(/[0-9a-f]{16,}/i.test(code)||/[A-Za-z0-9_-]{20,}/.test(code)||
+    code.length>=20&&/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(code))?'internal_failure':code;
+};
+const sanitizeMessage=value=>String(value??'')
+  .replace(/\bBearer\s+[^\s<>]+/gi,'Bearer <redacted>')
+  .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/gi,'<redacted>')
+  .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,'<redacted>')
+  .replace(/[0-9a-f]{16,}/gi,'<redacted>')
+  .replace(/\b[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,value=>value.length>=20?'<redacted>':value)
+  .replace(/[A-Za-z0-9_-]{20,}(?:\.[A-Za-z0-9_-]+)*/g,'<redacted>')
+  .replace(/(?:\[[0-9a-f:]+\]|\b[A-Za-z0-9_.-]+):\d{1,5}\b/gi,'<redacted>')
+  .replace(/(?:[A-Za-z]:[\\/]|\\\\)[^\s<>"'`]+|\/[^\s<>"'`)]*/g,'<redacted>')
+  .replace(/[\r\n\t\x00-\x1f\x7f]/g,' ').slice(0,160);
+const safeRoute=value=>{
+  if(typeof value!=='string')return null;
+  try{if(!value.startsWith('/'))value=new URL(value).pathname;}catch{return null;}
+  value=value.split(/[?#]/,1)[0];
+  return value.startsWith('/')?value.split('/').map((part,i)=>i?sanitizeMessage(part):'').join('/').slice(0,160):null;
+};
+// A separate diagnostic envelope deliberately leaves the JSONL v1 schema and
+// parser unchanged. Never spread an exception, response, request or IPC payload.
+export function sanitizeV2BotError(e,context={}){
+  const source=e?.detail??{},pick=key=>context[key]??source[key]??null;
+  const token=value=>value===null||value===undefined?null:sanitizeMessage(value).slice(0,64);
+  const number=value=>finite(value)&&value>=0?value:null;
+  const status=pick('status');
+  const detail={phase:token(pick('phase')??'boot'),origin:source.origin==='server_worker'?'server_worker':context.origin==='server_worker'?'server_worker':'harness',
+    name:token(source.name??e?.name??'Error'),code:token(source.code??e?.cause?.code??e?.code),message:sanitizeMessage(source.message??e?.message),
+    route:safeRoute(pick('route')),method:pick('method')==='GET'?'GET':pick('method')==='POST'?'POST':null,
+    status:Number.isInteger(status)&&status>=100&&status<=599?status:null,requestSeq:number(pick('requestSeq')),
+    elapsedMs:number(source.elapsedMs??context.elapsedMs),workerCommand:token(pick('workerCommand'))};
+  if(Array.isArray(source.cleanup))detail.cleanup=source.cleanup.map(d=>sanitizeV2BotError({detail:d}));
+  return detail;
+}
+function harnessFailure(e,context){
+  const code=safeCode(e),failure=error(code==='internal_failure'?'internal_'+context.phase:code);
+  failure.detail=sanitizeV2BotError(e,context);return failure;
+}
+const failureEnvelope=e=>({ok:false,error:safeCode(e),detail:sanitizeV2BotError(e)});
 function resolveServerRoot(value){
   let root=path.resolve(value??fileURLToPath(new URL('../',import.meta.url)));
   if(!fs.existsSync(path.join(root,'src','main.js'))&&fs.existsSync(path.join(root,'server','src','main.js')))root=path.join(root,'server');
@@ -381,6 +435,7 @@ async function serverWorker(){
   process.on('message',message=>{
     queue=queue.then(async()=>{
       const {id,command,data}=message;
+      const commandStarted=performance.now();
       try{
         let value;
         if(command==='boot'){
@@ -448,7 +503,12 @@ async function serverWorker(){
           value={...finalResult,serverErrors,timersAfterStop:app?.timers.count??0,features:features.map(row=>row.name)};
         }else throw error('ipc_command');
         await send({id,value});
-      }catch(e){await send({id,error:safeCode(e)});}
+      }catch(e){
+        const primary=command==='stop'&&finalFailure?finalFailure:e;
+        const detail=sanitizeV2BotError(primary,{phase:command,origin:'server_worker',workerCommand:command,elapsedMs:performance.now()-commandStarted});
+        if(primary!==e)(detail.cleanup??=[]).push(sanitizeV2BotError(e,{phase:command,origin:'server_worker',workerCommand:command}));
+        await send({id,error:safeCode(primary),detail});
+      }
       finally{if(command==='stop'&&process.connected)process.disconnect();}
     }).catch(async()=>{await cleanup().catch(()=>{});process.exitCode=1;if(process.connected)process.disconnect();});
   });
@@ -466,27 +526,41 @@ function createWorker(){
     else if(/^--(?:experimental-loader|loader|import|require)=/.test(arg))execArgv.push(arg);
   }
   const child=fork(fileURLToPath(import.meta.url),['--i1g-server-worker'],{stdio:['ignore','ignore','inherit','ipc'],execArgv});
+  const workerCwd=fs.realpathSync(process.cwd());
+  const signalOwnedWorker=signal=>{
+    if(child.exitCode!==null||child.signalCode!==null)return;
+    const parent=spawnSync('ps',['-o','ppid=','-p',String(child.pid)],{encoding:'utf8',timeout:5000});
+    if(Number(parent.stdout?.trim())!==process.pid)throw error('server_worker_exit');
+    let cwd;
+    if(process.platform==='darwin'){
+      const result=spawnSync('/usr/sbin/lsof',['-a','-p',String(child.pid),'-d','cwd','-Fn'],{encoding:'utf8',timeout:5000});
+      cwd=result.stdout?.split('\n').find(s=>s.startsWith('n'))?.slice(1);
+    }else cwd=fs.readlinkSync(`/proc/${child.pid}/cwd`);
+    if(cwd!==workerCwd)throw error('server_worker_exit');
+    child.kill(signal);
+  };
   let seq=0,ended=false,exited=false,stopRequested=false,stopFailure;const pending=new Map();
   child.on('message',m=>{const p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);
-    if(m.error){const e=error(m.error);if(p.command==='stop')stopFailure=e;p.reject(e);}else p.resolve(m.value);});
-  const fail=()=>{ended=true;for(const p of pending.values()){clearTimeout(p.timer);p.reject(error('server_worker_exit'));}pending.clear();};
+    if(m.error){const e=error(m.error);e.detail=sanitizeV2BotError({detail:m.detail},{origin:'server_worker',workerCommand:p.command});if(p.command==='stop')stopFailure=e;p.reject(e);}else p.resolve(m.value);});
+  const workerError=(code,command,started)=>harnessFailure(error(code),{phase:command??'boot',origin:'server_worker',workerCommand:command,elapsedMs:started===undefined?null:performance.now()-started});
+  const fail=()=>{ended=true;for(const p of pending.values()){clearTimeout(p.timer);p.reject(workerError('server_worker_exit',p.command,p.started));}pending.clear();};
   child.on('error',fail);child.on('exit',()=>{exited=true;fail();});
   return {child,
     call(command,data){
-      if(ended||!child.connected)return Promise.reject(error('server_worker_exit'));
-      if(pending.size>=4)return Promise.reject(error('worker_backpressure'));
+      if(ended||!child.connected)return Promise.reject(workerError('server_worker_exit',command));
+      if(pending.size>=4)return Promise.reject(workerError('worker_backpressure',command));
       if(command==='stop')stopRequested=true;
       return new Promise((resolve,reject)=>{
-        const id=seq++,timer=setTimeout(()=>{pending.delete(id);reject(error('worker_timeout'));},command==='stop'?10000:90000);
-        pending.set(id,{resolve,reject,timer,command});child.send({id,command,data},e=>{if(e){clearTimeout(timer);pending.delete(id);reject(error('ipc_write'));}});
+        const id=seq++,started=performance.now(),timer=setTimeout(()=>{pending.delete(id);reject(workerError('worker_timeout',command,started));},command==='stop'?10000:90000);
+        pending.set(id,{resolve,reject,timer,command,started});child.send({id,command,data},e=>{if(e){clearTimeout(timer);pending.delete(id);reject(workerError('ipc_write',command,started));}});
       });
     },
     async stop(detail={aborted:true}){
       if(!ended&&!stopRequested&&child.connected)await this.call('stop',detail).catch(e=>{stopFailure=e;});
       await childExit(child,10000);
       let forced=false;
-      if(!exited){forced=true;child.kill('SIGTERM');await childExit(child,10000);}
-      if(!exited){child.kill('SIGKILL');await once(child,'exit');}
+      if(!exited){forced=true;signalOwnedWorker('SIGTERM');await childExit(child,10000);}
+      if(!exited){signalOwnedWorker('SIGKILL');await once(child,'exit');}
       if(forced||child.exitCode!==0||child.signalCode!==null)throw error('server_worker_exit');
       if(stopFailure)throw stopFailure;
     },
@@ -554,7 +628,7 @@ function intentPlan(task){
   return out.sort((a,b)=>a.target-b.target);
 }
 
-async function runHarness(input){
+async function runHarness(input,admission){
   // Validate programmatic invocations with the same CLI contract.
   if(input.netWorkers!==undefined&&input.netWorkers!==0&&input.netWorkers!==2)throw error('argument_net_workers');
   const transport=input.netWorkers===undefined?'ws':'uws';
@@ -566,9 +640,13 @@ async function runHarness(input){
   o.serverRoot=resolveServerRoot(o.serverRoot);fs.mkdirSync(path.dirname(o.out),{recursive:true});
   // New run IDs/files after abort; never overwrite an earlier incomplete capture.
   const proofOut=o.out+'.workers.json';
-  if(fs.existsSync(o.out)||fs.existsSync(proofOut))throw error('output_exists');
+  if(fs.existsSync(o.out)||fs.existsSync(proofOut)||fs.existsSync(o.out+'.error.json'))throw error('output_exists');
+  // Refused arguments/output ownership never begin a run or create artifacts.
+  // Runtime failures from this point always retain the private error sidecar.
+  admission.started=true;
   const worker=createWorker();let runtime,capturing=false,stopResult,requestCount=0,unexpectedHttp=0;
-  let workerProof,health=null,proofWritten=false;
+  let workerProof,health=null,proofWritten=false,primary,httpFailure,requestSeq=0;
+  const harnessStarted=performance.now(),requestFetch=input.fetch??globalThis.fetch;
   const proofBoot={game:null,sourceSha:null};
   const writeWorkerProof=()=>{
     if(o.netWorkers===undefined||proofWritten)return;proofWritten=true;
@@ -579,20 +657,30 @@ async function runHarness(input){
   const checkAbort=()=>{if(signal?.aborted)throw error('aborted');};
   const buffered=[],flush=async()=>{if(buffered.length)await worker.call('actions',buffered.splice(0,buffered.length));};
   const call=async(bot,url,body,meta={})=>{
+    const started=performance.now(),sequence=++requestSeq,method=body?'POST':'GET';let response;
+    const context=()=>({phase,origin:'harness',route:url,method,status:response?.status??null,requestSeq:sequence,elapsedMs:performance.now()-started});
+    try{
     checkAbort();const token=await bot._ensureAccess();
-    const response=await fetch(boot.game+url,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,...(body?{'content-type':'application/json'}:{})},
+    response=await requestFetch(boot.game+url,{method,headers:{authorization:'Bearer '+token,...(body?{'content-type':'application/json'}:{})},
       body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
-    requestCount++;const result=await response.json();
+    requestCount++;let result;
+    try{result=await response.json();}
+    catch(e){
+      // Native JSON parse errors can quote the response body. Retain their
+      // class/code without exporting that body through a diagnostic message.
+      throw Object.assign(new Error('Invalid JSON response'),{name:e?.name??'Error',cause:{code:e?.cause?.code??e?.code}});
+    }
     const code=label(result.error,response.ok?null:'http_refused');
     // A documented absent G11 provider refuses service_unavailable. Unexpected
     // 5xx elsewhere aborts; these statuses are never called successful activity.
     const expectedRefusal=url==='/v1/services'&&code==='service_unavailable';
-    if(response.status>=500&&!expectedRefusal)unexpectedHttp++;
+    if(response.status>=500&&!expectedRefusal){unexpectedHttp++;httpFailure??=harnessFailure(error('unexpected_http'),context());}
     const jobs=Array.isArray(result.jobs)&&meta.action==='catalog'?result.jobs.map(row=>({job:row.jobId,available:row.available===true,reason:label(row.reason??row.code,'available')})):undefined;
     buffered.push({accountId:bot.creds.account,action:meta.action??'state',job:meta.job??null,service:meta.service??null,
       status:response.status,refusal:code,replay:result.replay===true,expectedRefusal,valid:result.valid,flags:result.flags,jobs});
     if(buffered.length>=16)await flush();
     return {status:response.status,body:result};
+    }catch(e){throw harnessFailure(e,context());}
   };
   let boot;
   const state=new Map(),requests=new Map(),req=bot=>{const n=((requests.get(bot)??0)+1)&65535;requests.set(bot,n);return n;};
@@ -686,7 +774,7 @@ async function runHarness(input){
         phase='sample';
         await flush();await worker.call('sample');sampleCount++;nextSample=performance.now()+1000;
       }
-      if(unexpectedHttp)throw error('unexpected_http');
+      if(unexpectedHttp)throw httpFailure;
       await waitMs(10);
     }while(performance.now()-measurementStart<o.seconds*1000);
     phase='stop';await flush();await worker.call('sample');
@@ -699,15 +787,24 @@ async function runHarness(input){
     if(stopResult.serverErrors||botErrors||detail.decodeErrors||detail.connectFailures||detail.actorsConnected!==o.actors)throw error('run_errors');
     return {...stopResult,...detail,...(workerProof?{workerProof}:{})};
   }catch(e){
-    // Do not print raw network/SQL messages containing generated identifiers.
-    // Preserve a bounded stage code for diagnosing an internal harness failure.
-    if(safeCode(e)==='internal_failure')throw error('internal_'+phase);
-    throw e;
+    primary=harnessFailure(e,{phase:e?.detail?.phase??phase,origin:'harness',elapsedMs:performance.now()-harnessStarted});
+    throw primary;
   }finally{
-    try{await runtime?.stop();if(capturing)await flush().catch(()=>{});}
-    finally{
-      state.clear();buffered.length=0;
-      try{await worker.stop({aborted:true,httpRequests:requestCount});}finally{writeWorkerProof();}
+    const cleanup=[];let cleanupFailure;
+    const finish=async(phase,action)=>{
+      try{await action();}catch(e){cleanupFailure??=harnessFailure(e,{phase:'stop',origin:'harness'});cleanup.push(sanitizeV2BotError(e,{phase,origin:'harness'}));}
+    };
+    await finish('cleanup_runtime',()=>runtime?.stop());
+    if(capturing)await finish('cleanup_actions',flush);
+    state.clear();buffered.length=0;
+    await finish('cleanup_worker',()=>worker.stop({aborted:true,httpRequests:requestCount}));
+    await finish('cleanup_proof',writeWorkerProof);
+    if(cleanup.length){
+      if(primary)(primary.detail.cleanup??=[]).push(...cleanup);
+      else{
+        primary=cleanupFailure;
+        primary.detail.cleanup=cleanup;throw primary;
+      }
     }
   }
 }
@@ -720,7 +817,7 @@ if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.m
     try{
       const result=await runV2BotHarness({...parseV2BotArgs(process.argv.slice(2)),signal:controller.signal});
       process.stdout.write(JSON.stringify({ok:true,...result})+'\n');
-    }catch(e){process.stderr.write(JSON.stringify({ok:false,error:safeCode(e)})+'\n');process.exitCode=1;}
+    }catch(e){process.stderr.write(JSON.stringify(failureEnvelope(e))+'\n');process.exitCode=1;}
     finally{process.off('SIGINT',abort);process.off('SIGTERM',abort);}
   }
 }

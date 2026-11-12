@@ -148,7 +148,7 @@ function obb(P) {
   return best;
 }
 export function synthCampus(building, context={roads:segments,buildings}) {
-  const {U,V,ext}=obb(building.P),limits=[ext[0]-.5,ext[1]-.5,ext[2]+.5,ext[3]+.5];
+  const {U,V,ext}=obb(building.P),limits=[ext[0]-.25,ext[1]-.25,ext[2]+.25,ext[3]+.25];
   let box=[ext[0]-5,ext[1]-5,ext[2]+5,ext[3]+5];
   const make=B=>ring([[B[0],B[1]],[B[2],B[1]],[B[2],B[3]],[B[0],B[3]]].map(([u,v])=>[u*U[0]+v*V[0],u*U[1]+v*V[1]]));
   const near=context.roads.filter(r=>boxesOverlap(bounds(make(box)),r.bounds,r.fl+5));
@@ -156,11 +156,11 @@ export function synthCampus(building, context={roads:segments,buildings}) {
     const P=make(box),badRoads=near.filter(r=>roadDistance(P,r)<r.fl+.3-1e-7);
     const other=context.buildings.filter(b=>b!==building&&inside(b.center,P));
     if(!badRoads.length&&!other.length) {
-      if(!validCampus(P)||building.P.some(p=>!inside(p,P)||edgeDist(p,P)<.5-1e-7)) return null;
+      if(!validCampus(P)||building.P.some(p=>!inside(p,P)||edgeDist(p,P)<.25-1e-7)) return null;
       return P;
     }
     // Each constraint selects the side nearest it. Pull only that side by 0.1 m;
-    // never cross the building's 0.5 m envelope. If it is blocked, use gate-only.
+    // never cross the building's 0.25 m envelope. Check the rounded ring too.
     const targets=[...badRoads.map(r=>projection(building.center,r.a,r.b).q),...other.map(b=>b.center)];
     const sides=new Set();
     for(const p of targets) {
@@ -177,6 +177,40 @@ export function synthCampus(building, context={roads:segments,buildings}) {
     if(!changed) return null;
   }
   return null;
+}
+function clipHalfPlane(P,q,n,d) {
+  const distance=p=>(p[0]-q[0])*n[0]+(p[1]-q[1])*n[1]-d,out=[];
+  for(let i=0;i<P.length;i++) {
+    const a=P[i],b=P[(i+1)%P.length],da=distance(a),db=distance(b);
+    if(da>=0) out.push(a);
+    if((da>=0)!==(db>=0)) {const t=da/(da-db);out.push(a.map((v,j)=>v+(b[j]-v)*t));}
+  }
+  return out;
+}
+// A point without a usable building can still have a modest courtyard. Each
+// road cut is a supporting plane of its finite segment's clearance capsule.
+// Reserve 0.1 m before rounding to the 0.1 m grid (max error sqrt(2)*0.05 m).
+export function* yardCampuses(gate,context={roads:segments,buildings},blocked=new Set()) {
+  const n=[Math.sin(gate.th),Math.cos(gate.th)],u=[n[1],-n[0]],g=[gate.x,gate.z];
+  for(const width of [12,10]) for(const depth of [12,8]) for(const shift of [0,-3,3]) {
+    const at=(x,z)=>g.map((v,i)=>v+u[i]*(x+shift)-n[i]*(z+.2));
+    let P=[at(-width/2,0),at(width/2,0),at(width/2,depth),at(-width/2,depth)];
+    const center=at(0,depth/2),box=bounds(P);
+    const near=context.roads.filter(r=>boxesOverlap(box,r.bounds,r.fl+.5));
+    for(const r of near) {
+      if(P.length<3) break;
+      if(roadDistance(P,r)>=r.fl+.4) continue;
+      blocked.add(r);
+      const {q,d}=projection(center,r.a,r.b);
+      if(d<1e-8) {P=[];break;}
+      P=clipHalfPlane(P,q,center.map((v,i)=>(v-q[i])/d),r.fl+.4);
+    }
+    P=ring(P);
+    if(!validCampus(P)||near.some(r=>roadDistance(P,r)<r.fl+.3-1e-7)) continue;
+    const occupied=context.buildings.some(b=>boxesOverlap(bounds(P),bounds(b.P),.25)&&
+      (P.some(p=>inside(p,b.P))||edges(b.P).some(e=>roadDistance(P,e)<.25)));
+    if(!occupied) yield P;
+  }
 }
 function gateOnly(p,lv) {
   const preferred=segments.filter(r=>r.rank>0);
@@ -316,7 +350,7 @@ export function generate() {
   const features=JSON.parse(gunzipSync(source.features)),curated=JSON.parse(source.curated);
   if(curated.version!==1) throw new Error('Unsupported curated schema');
   const fingerprints=Object.fromEntries(Object.entries(source).map(([key,bytes])=>[key,createHash('sha256').update(key==='features'?bytes:bytes.toString('utf8').replace(/\r\n/g,'\n')).digest('hex').slice(0,16)]));
-  const audit={drops:[],merges:[],far:[],fallbacks:[],flagGrid:[],brandGeneric:curated.brandGeneric.map(b=>b.id)};
+  const audit={drops:[],merges:[],far:[],fallbacks:[],yards:[],flagGrid:[],brandGeneric:curated.brandGeneric.map(b=>b.id)};
   const drop=new Map(curated.drop.map(r=>[r.id,r.why])),generic=new Set(audit.brandGeneric);
   let candidates=features.poi.filter(p=>['school','kindergarten','college','university'].includes(p.cat)&&Math.hypot(p.x,p.z)<=1700).map(p=>({...p,name:text(curated.nameOverride[p.id]??p.name)}));
   candidates=candidates.filter(p=>{
@@ -343,6 +377,20 @@ export function generate() {
     }
     let blocks=P?buildings.filter(b=>inside(b.center,P)):[],gateInfo=P?campusGate(P,lv,seed):null,flag;
     if(P&&gateInfo) flag=flagFor(P,blocks,gateInfo.gate,audit,p.id);
+    if(!P||!gateInfo||!flag) {
+      const entrance=gateOnly([p.x,p.z],lv);
+      // Keep an inferred yard close to its POI, rather than moving a campus
+      // onto a distant street merely because the legacy gate is there.
+      if(Math.hypot(p.x-entrance.gate.x,p.z-entrance.gate.z)<=25) {
+        for(const yard of yardCampuses(entrance.gate)) {
+          const info=campusGate(yard,lv,seed);
+          if(!info||info.gate.far) continue;
+          const pole=flagFor(yard,[],info.gate,audit,p.id);
+          if(!pole) continue;
+          P=yard;blocks=[];synth=1;gateInfo=info;flag=pole;audit.yards.push(p.id);break;
+        }
+      }
+    }
     if(!P||!gateInfo||!flag) {
       audit.fallbacks.push({id:p.id,why:!P?'No safe campus envelope':!gateInfo?'No safe gate span':'No courtyard flag clearance'});
       P=[];blocks=[];synth=2;gateInfo=gateOnly([p.x,p.z],lv);

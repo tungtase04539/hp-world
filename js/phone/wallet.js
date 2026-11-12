@@ -17,7 +17,8 @@ export function createWalletApp() {
       const root=el('section','pc-kit pc-wallet u3-apps3');container.append(root);
       for(const type of ['keydown','keyup','pointerdown','wheel']) root.addEventListener(type,e=>e.stopPropagation());
       const heading=el('h2','',tr('Ví & cửa hàng','Wallet & shop'));
-      const balance=el('section','pc-wallet-balance',tr('Đang tải…','Loading…')), notice=el('p'), retryBox=el('div');notice.setAttribute('role','status');
+      const loadingLabel=tr('Đang tải…','Loading…');
+      const balance=el('section','pc-wallet-balance',loadingLabel), notice=el('p'), retryBox=el('div');notice.setAttribute('role','status');
       const tabs=el('nav','pc-wallet-spending');tabs.setAttribute('aria-label',tr('Chọn màn','Choose screen'));
       const content=el('div','pc-wallet-content'), previewBox=el('div','pc-wallet-preview');previewBox.hidden=true;
       const tools=el('nav','u3-app-tools');tools.setAttribute('aria-label',tr('Đồ của bạn','Your belongings'));
@@ -98,8 +99,8 @@ export function createWalletApp() {
         for(const b of root.querySelectorAll('button[data-page]')){b.setAttribute('aria-pressed',String(b.dataset.page===page));if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
         content.dataset.page=page;
         retryBox.replaceChildren();
-        if(pending){const intent=pending,b=button(retryBox,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),()=>{if(pending===intent)return transact(intent.action,intent.item);},'clock');b.classList.add('primary');b.disabled=busy;}
-        if(syncError){const b=button(retryBox,tr('Thử lại','Retry'),()=>sync(),'clock');b.classList.add('primary');b.disabled=busy;}
+        if(pending){const retryPendingLabel=tr('Thử lại giao dịch đang chờ','Retry pending transaction');const intent=pending,b=button(retryBox,retryPendingLabel,()=>{if(pending===intent)return transact(intent.action,intent.item);},'clock');b.classList.add('primary');b.disabled=busy;}
+        if(syncError){const retryLabel=tr('Thử lại','Retry');const b=button(retryBox,retryLabel,()=>sync(),'clock');b.classList.add('primary');b.disabled=busy;}
         if(!state)return;
         balance.replaceChildren();const label=el('span','pc-wallet-balance-label',tr('Tiền trong game','In-game money'));label.prepend(icon('wallet',{size:18}));const amount=el('strong','pc-wallet-amount',new Intl.NumberFormat(en?'en-US':'vi-VN').format(state.balance)+' ');amount.append(el('span','pc-wallet-unit','đ'));balance.append(label,amount,el('span','pc-wallet-balance-note',tr('Không đổi ra tiền thật','No real-money exchange')));
         if(page==='shop'||page==='owned') {

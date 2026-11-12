@@ -1,0 +1,9 @@
+{
+  "prefix": {"vi": "<b>E</b> — ", "en": "<b>E</b> — "},
+  "prompt": {
+    "gate": {"vi": "Vào thăm trường", "en": "Visit the school"},
+    "d1": {"vi": "Vào hành lang", "en": "Enter the corridor"},
+    "stall": {"vi": "Nhận hoa tri ân", "en": "Collect thank-you flowers"},
+    "photo": {"vi": "Chụp ảnh kỷ niệm", "en": "Take a keepsake photo"}
+  }
+}
