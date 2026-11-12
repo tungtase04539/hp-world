@@ -4,7 +4,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { bootTestServer } from '../../server/test/helpers/client.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const RUNBOOK = 'docs/multiplayer/VAN_HANH_V2.md';
@@ -69,22 +68,32 @@ function innerAdminRoutes(text) {
 }
 
 async function getInventory(root) {
-  const key = path.resolve(root);
-  if (!inventories.has(key)) inventories.set(key, (async () => {
-    const server = await bootTestServer({
-      INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false', STORAGE_DRIVER: 'supabase',
-      SUPABASE_CONFIG_FILE: '/nonexistent/nx141-config', SUPABASE_SERVICE_ROLE_FILE: '/nonexistent/nx141-key',
-      SUPABASE_STORAGE_S3_FILE: '/nonexistent/nx141-storage',
-    });
-    try {
-      const inner = innerAdminRoutes(await fs.readFile(path.join(key, 'server/src/admin/index.js'), 'utf8'));
-      const outerAdmin = new Set(server.app.admin.routes);
-      return { public: new Set(server.app.http.routes), admin: new Set([...outerAdmin, ...inner]), inner, outerAdmin };
-    } finally {
-      await server.app.stop('nx141 reference inventory');
-    }
-  })());
-  return inventories.get(key);
+  const key = await fs.realpath(root);
+  let inventory = inventories.get(key);
+  if (!inventory) {
+    inventory = (async () => {
+      const { bootTestServer } = await import('../../server/test/helpers/client.mjs');
+      const server = await bootTestServer({
+        INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false', STORAGE_DRIVER: 'supabase',
+        SUPABASE_CONFIG_FILE: '/nonexistent/nx141-config', SUPABASE_SERVICE_ROLE_FILE: '/nonexistent/nx141-key',
+        SUPABASE_STORAGE_S3_FILE: '/nonexistent/nx141-storage',
+      });
+      try {
+        const inner = innerAdminRoutes(await fs.readFile(path.join(key, 'server/src/admin/index.js'), 'utf8'));
+        const outerAdmin = new Set(server.app.admin.routes);
+        return { public: new Set(server.app.http.routes), admin: new Set([...outerAdmin, ...inner]), inner, outerAdmin };
+      } finally {
+        await server.app.stop('nx141 reference inventory');
+      }
+    })();
+    inventories.set(key, inventory);
+  }
+  try { return await inventory; }
+  catch (error) {
+    // A waiter for an old rejection must not evict a later successful retry.
+    if (inventories.get(key) === inventory) inventories.delete(key);
+    throw error;
+  }
 }
 
 function envDeclarations(text) {
@@ -200,9 +209,6 @@ export async function checkRunbookReferences(text, { root }) {
     if (!cache.has(relative)) cache.set(relative, await checkedFile(root, relative, label));
     return cache.get(relative);
   };
-  const common = withoutComments(await read('server/ops/prod/lib.mjs', 'CLI parser'));
-  const actualEnvs = envDeclarations(await read('server/src/config.js', 'environment declarations'));
-  const routeInventory = await getInventory(root);
   for (const ref of manifest.references) {
     assert.match(ref.id || '', /^[a-z][a-z0-9-]*$/, 'invalid reference id');
     assert.ok(!ids.has(ref.id), `duplicate reference id ${ref.id}`); ids.add(ref.id);
@@ -217,13 +223,13 @@ export async function checkRunbookReferences(text, { root }) {
       paths.add(ref.path);
     } else if (ref.kind === 'env') {
       assert.equal(ref.source, 'server/src/config.js', `${ref.id}: env source`);
+      const actualEnvs = envDeclarations(source);
       assert.ok(actualEnvs.has(ref.key), `${ref.id}: undeclared env ${ref.key}`);
       envs.add(ref.key);
       valueIds.set(ref.key, ref.id);
     } else if (ref.kind === 'route') {
       assert.ok(['public', 'admin'].includes(ref.surface), `${ref.id}: route surface`);
       const route = `${ref.method} ${ref.route}`;
-      assert.ok(routeInventory[ref.surface].has(route), `${ref.id}: unregistered ${ref.surface} route ${route}`);
       const declarations = registeredRoutes(source, ref.surface === 'admin' ? 'app.admin' : 'app.http');
       if (ref.surface === 'admin' && ref.source === 'server/src/admin/index.js') {
         for (const inner of registeredRoutes(source, 'r')) declarations.add(inner);
@@ -231,10 +237,11 @@ export async function checkRunbookReferences(text, { root }) {
       if (ref.source === 'server/src/main.js') {
         for (const mainRoute of registeredRoutes(source, ref.surface === 'admin' ? 'adminHttp' : 'http')) declarations.add(mainRoute);
       }
-      assert.ok(declarations.has(route), `${ref.id}: route not declared by ${ref.source}`);
+      assert.ok(declarations.has(route), `${ref.id}: unregistered ${ref.surface} route ${route}: route not declared by ${ref.source}`);
       routes.add(route);
       valueIds.set(route, ref.id);
     } else if (ref.kind === 'command') {
+      const common = withoutComments(await read('server/ops/prod/lib.mjs', 'CLI parser'));
       checkCommand(ref, withoutComments(source), common);
       commands.add(ref.argv.join(' '));
       valueIds.set(ref.argv.join(' '), ref.id);
@@ -268,6 +275,13 @@ export async function checkRunbookReferences(text, { root }) {
   const plain = body.replace(/\[[^\]\n]+\]\([^)\n]+\)/g, '').replace(/`[^`\n]+`/g, '');
   assert.ok(!/\b(?:server|docs|js|tests|tools)\/[\w./-]+/.test(plain), 'unmanifested plain repo path');
   assert.ok(!/\b[A-Z][A-Z0-9]*_[A-Z][A-Z0-9_]*\b/.test(plain), 'unmanifested plain environment-like identifier');
+  if (routes.size) {
+    const routeInventory = await getInventory(root);
+    for (const ref of manifest.references.filter(ref => ref.kind === 'route')) {
+      const route = `${ref.method} ${ref.route}`;
+      assert.ok(routeInventory[ref.surface].has(route), `${ref.id}: unregistered ${ref.surface} route ${route}`);
+    }
+  }
   return { count: manifest.references.length };
 }
 

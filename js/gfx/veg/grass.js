@@ -45,7 +45,8 @@ function pavingIndex(scene, recs) {
   return false;
  };
 }
-export async function createLawnSampler({world={},scene,recs=world.trees?.recs}={}) {
+export function createLawnSampler(options={}){return buildLawnSampler(options);}
+async function buildLawnSampler({world={},scene,recs=world.trees?.recs}={}) {
  const paved=pavingIndex(scene,recs);
  const bytes=Uint8Array.from(atob(LU_CLS),c=>c.charCodeAt(0));
  const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
@@ -95,9 +96,12 @@ export function createGrass({profile='T3',sample=()=>false,groundHeight=groundHe
  a[k]=c;a[k+2]=-sn;a[k+5]=s;a[k+8]=sn;a[k+10]=c;a[k+12]=x;a[k+13]=groundHeight(x,z)+.015;a[k+14]=z;a[k+15]=1;
  }const record={cx,cz,a:a.subarray(0,n*16),n};cache.set(key,record);return record;}
  function update(x,z){const cx=Math.floor(x/8),cz=Math.floor(z/8);mesh.castShadow=false;if(cx===lastX&&cz===lastZ)return false;lastX=cx;lastZ=cz;rebuilds++;
- const r=cfg.radius+Math.SQRT2*8,reach=Math.ceil(r/8),mx=cx*8+4,mz=cz*8+4;let count=0;
- for(let j=cz-reach;j<=cz+reach;j++)for(let i=cx-reach;i<=cx+reach;i++){if(Math.hypot(i*8+4-mx,j*8+4-mz)>r)continue;const c=cell(i,j),take=Math.min(c.n,cfg.cap-count);
- mesh.instanceMatrix.array.set(c.a.subarray(0,take*16),count*16);count+=take;}
+ const r=cfg.radius+Math.SQRT2*8,reach=Math.ceil(r/8),mx=cx*8+4,mz=cz*8+4,limit=cfg.radius+Math.SQRT2*4+.05;let count=0;
+ for(let j=cz-reach;j<=cz+reach;j++)for(let i=cx-reach;i<=cx+reach;i++){if(Math.hypot(i*8+4-mx,j*8+4-mz)>r)continue;const c=cell(i,j);
+ // Every camera position in this cell is within sqrt(2)*4 of its centre.
+ // Classify the stored Float32 roots; .05 guards shader distance rounding.
+ for(let k=0;k<c.n*16&&count<cfg.cap;k+=16){if(Math.hypot(c.a[k+12]-mx,c.a[k+14]-mz)>limit)continue;
+ mesh.instanceMatrix.array.set(c.a.subarray(k,k+16),count*16);count++;}}
  mesh.count=count;mesh.visible=count>0;mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere.center.set(mx,groundHeight(mx,mz)+.2,mz);
  for(const [key,c] of cache)if(Math.abs(c.cx-cx)>reach+2||Math.abs(c.cz-cz)>reach+2)cache.delete(key);return true;}
  return {mesh,update,stats:()=>({instances:mesh.count,triangles:mesh.count*4,rebuilds,cachedCells:cache.size}),dispose(){off?.();mesh.geometry.dispose();mat.map.dispose();mat.dispose();cache.clear();}};

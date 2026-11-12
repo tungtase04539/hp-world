@@ -44,12 +44,20 @@ export async function listOffers(engine, account, ctx = {}) {
   const at = engine.now();
   return engine.db.tx(async q => {
     await lockAccounts(q, [account]); await expireTasks(q, account, at);
-    const live = (await q.query("SELECT * FROM v2_jobs4_task WHERE account_id=$1 AND status IN ('offered','accepted')", [account])).rows;
+    const live = (await q.query("SELECT * FROM v2_jobs4_task WHERE account_id=$1 AND status IN ('offered','accepted') ORDER BY task_id", [account])).rows;
     const out = [];
     for (const job of engine.tables.jobs.rows) {
       const xp = await seedLegacyXp(q, account, job.id, engine.tables, at);
       const rank = jobRankState(engine.tables, {jobId: job.id, xp: Number(xp.xp), hasVenue: ctx.venues?.includes(job.id) === true});
-      const existing = live.find(r => r.job_id === job.id), plugin = engine.host.plugin(job.id);
+      const candidates = live.filter(r => r.job_id === job.id), plugin = engine.host.plugin(job.id);
+      // Booked terms and group reservations survive rank changes. Stable task
+      // order also lets historical duplicates converge on one current offer.
+      const existing = candidates.find(r => r.status === 'accepted') ?? candidates.find(r => r.group_id) ??
+        candidates.find(r => r.rank === rank.rank);
+      const retired = candidates.filter(r => r.status === 'offered' && !r.group_id && r !== existing);
+      if (retired.length) await q.query(`UPDATE v2_jobs4_task SET status='expired',revision=revision+1
+        WHERE account_id=$1 AND job_id=$2 AND group_id IS NULL AND status='offered' AND task_id=ANY($3::text[])`,
+      [account, job.id, retired.map(r => r.task_id)]);
       let reason = !jobOfferable(engine.tables, {jobId: job.id, flags: engine.flags}) ? 'sea_closed' :
         !allowedNow(engine, job.id, rank.rank, at) ? 'shift_closed' : !plugin ? 'plugin_unavailable' : null;
       if (existing?.status === 'accepted') reason = null;
