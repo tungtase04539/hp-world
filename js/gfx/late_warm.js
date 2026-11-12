@@ -35,7 +35,17 @@ export function installLateWarm({hp,scene=hp?.scene,profile}={}) {
     // Retain depth owners from that same factory, not the procedural player
     // fallback, whose custom depth key has a different packed suffix.
     if(mapped&&hp.npc4?.warmupVariants){
-      const characters=await hp.npc4.warmupVariants({sync});
+      let characters;
+      try{characters=await hp.npc4.warmupVariants({sync});}
+      catch(error){
+        // External NPC models can be absent in a procedural-fallback session.
+        // Preserve every other warm owner; decoding and non-404 failures still
+        // reject readiness, as do missing code, kit textures and other inputs.
+        const response=error?.response;
+        if(response?.status!==404||!(/\/assets(?:_lite)?\/npc4_P[12]_l0_f0\.glb(?:\?|$)/i).test(response.url??''))throw error;
+        console.warn('[gfx/late_warm] optional NPC model unavailable',error);
+        characters=[];
+      }
       for(const character of characters){owners.push(character);character.traverse(registerDepth);remove.push(()=>character.userData.hpWarmReleaseGeometry?.());}
     }
     // Waypoint tint is allocated on its first visible frame. Warm that real
