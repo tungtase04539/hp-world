@@ -3,6 +3,11 @@
 - `v2_scen_social.mjs` trước sửa tích phân bước đi theo toàn bộ `performance.now()-last`, trong khi heartbeat 1 Hz vẫn gửi vị trí cũ với timestamp mới. Khi vòng di chuyển chậm, bước tiếp theo tiêu lại thời gian đứng yên; trace thật có hành khách nhảy 6,38 m/50 ms, bị SPEED/CORRECT rồi kick 4009. `scenario_failure_Error` tại PONG chỉ là hậu quả; `safeError` đã che lỗi `wait timeout`.
 - Giới hạn thời gian mỗi bước tối đa 100 ms (nhịp sleep của vòng), tương ứng tối đa 0,8 m ở 8 m/s; không cộng bù thời gian đã đứng yên qua heartbeat. Giữ đường đi, STATE >=45 ms, ghế máy chủ, xác minh quãng đường, replay, pair cap và công thức tiền. Test cũ giữ nguyên byte.
 - Ca mới `nx111_ride_cadence.test.js` làm chậm đúng một nhịp 4 s, giữ server/WS/heartbeat/clock thật: mã gốc 0 đạt/1 hỏng/0 skip, bản sửa 1/0/0, đủ ba chuyến, không CORRECT/decode error và đối soát sạch. Xem `docs/CIFIX54_REPORT.md`, bằng chứng `/work/evidence/CIFIX54/`.
+## 2026-11-12 NPCM7FUFU — fresh native pixel evidence
+
+- `tools/qa/npcm_identity.mjs` requires an empty output directory before source admission. Reusing a directory must reject without overwriting its prior result or PNGs; the new bridge regression reproduces the overwrite on pinned base `d00553c031b2c0d19d21107dccf67de86ca6781e`.
+- Pixel success is provisional until browser/server cleanup and every HTTP response have settled. A late asset-stream `Premature close` can otherwise be appended after the success check and mislabeled as the next arm. Drain the page network before context closure, snapshot request ownership at entry, await the response set after shutdown, then revoke success for any server/browser error. Preserve the original failed audit rather than ignoring cancelled streams.
+- Native A4 retains ten independent BASE boots (five disjoint pairs), all 45 BASE comparisons and three candidate boots per tier/view. Each candidate must satisfy pixel count, absolute channel error and maximum delta against every BASE; no candidate contributes to the floor. Use historical BASE `63c99f94be8d0209180896a85a77643c1929d9b9`, the served v2 `monotonic` freeze and one leased Apple Metal GPU. Results belong to `docs/NPCM7_REPORT.md` and `/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/`.
 
 ## 2026-11-12 CIFIX52 — NX176 đã xanh trên base hiện tại
 

@@ -1,7 +1,22 @@
 import {replayPhuBep} from '../../shared/v2/jobs/food/phu_bep.js';
 
 const leases=new WeakMap();
-const labels={scrub:['Giữ và chà sạch','Hold and scrub'],prepare:['Giữ và sơ chế','Hold and prepare'],leaf:['Nhặt từng lá','Sort each leaf'],ingredient:['Chọn nguyên liệu','Add ingredient'],cut:['Thái theo vạch','Cut on the mark'],cook:['Canh lửa, đảo món','Watch heat and turn'],plate:['Bày vào ô','Plate into a slot'],bell:['Bấm chuông','Ring the bell'],tray:['Cầm khay','Pick up tray'],table:['Chọn bàn','Choose table'],serve:['Ra món','Serve'],prep_done:['Giao phần sơ chế','Finish preparation'],brew:['Ủ trà trong đồ sạch','Steep in clean equipment'],pour:['Giữ để rót trà','Hold to pour'],ice:['Thêm đá, chốt khi đủ','Add ice, then finish'],reply:['Chọn lời đáp','Choose a reply'],collect:['Thu khay tiền','Collect the tray']};
+const labels={
+ scrub:{vi:'Giữ và chà sạch',en:'Hold and scrub'},prepare:{vi:'Giữ và sơ chế',en:'Hold and prepare'},leaf:{vi:'Nhặt từng lá',en:'Sort each leaf'},ingredient:{vi:'Chọn nguyên liệu',en:'Add ingredient'},cut:{vi:'Thái theo vạch',en:'Cut on the mark'},cook:{vi:'Canh lửa, đảo món',en:'Watch heat and turn'},plate:{vi:'Bày vào ô',en:'Plate into a slot'},bell:{vi:'Bấm chuông',en:'Ring the bell'},tray:{vi:'Cầm khay',en:'Pick up tray'},table:{vi:'Chọn bàn',en:'Choose table'},serve:{vi:'Ra món',en:'Serve'},prep_done:{vi:'Giao phần sơ chế',en:'Finish preparation'},
+ brew:{vi:'Ủ trà trong đồ sạch',en:'Steep in clean equipment'},pour:{vi:'Giữ để rót trà',en:'Hold to pour'},ice:{vi:'Thêm đá, chốt khi đủ',en:'Add ice, then finish'},reply:{vi:'Chọn lời đáp',en:'Choose a reply'},collect:{vi:'Thu khay tiền',en:'Collect the tray'}
+};
+const secondary={
+ scrub:{vi:'Rửa',en:'Wash'},prepare:{vi:'Sơ chế',en:'Prepare'},leaf:{vi:'Nhặt',en:'Sort'},ingredient:{vi:'Thêm',en:'Add'},cut:{vi:'Thái',en:'Cut'},plate:{vi:'Bày',en:'Plate'},bell:{vi:'Chuông',en:'Bell'},tray:{vi:'Khay',en:'Tray'},table:{vi:'Bàn ',en:'Table '},serve:{vi:'Đưa',en:'Serve'},prep_done:{vi:'Xong',en:'Done'},
+ brew:{vi:'Ủ trà',en:'Steep'},pour:{vi:'Rót',en:'Pour'},ice:{vi:'Chốt đá',en:'Finish ice'},collect:{vi:'Thu',en:'Collect'},reply:{vi:'Đáp',en:'Reply'}
+};
+const copy={
+ finished:{vi:'Xong',en:'Finished'},retry:{vi:'Làm lại',en:'Retry'},lift:{vi:'Nhấc bếp',en:'Lift pan'},recut:{vi:'Thái lại',en:'Cut again'},stations:{vi:'Trạm bếp',en:'Kitchen stations'},helper:{vi:'Phụ ',en:'Helper '},payment:{vi:'Thu tiền',en:'Collect payment'},hob:{vi:'Bếp ',en:'Hob '},slot:{vi:'Ô ',en:'Slot '},slotHint:{vi:' · ô ',en:' · slot '},ice:{vi:'Đá ',en:'Ice '},
+ cutRetry:{vi:'Thái lại sau nhát lệch',en:'Cut again after a missed cut'},swipe:{vi:' · vuốt lên / xuống',en:' · swipe up / down'},spill:{vi:'Tràn · làm lại',en:'Spill · retry'},teaLevel:{vi:'Mức trà',en:'Tea level'},spillRetry:{vi:'Tràn trà · bấm để làm lại',en:'Tea spilled · press to retry'}
+};
+const heatWords=[{vi:'Nhỏ',en:'Low'},{vi:'Vừa',en:'Medium'},{vi:'To',en:'High'}];
+const heatLabels=[{vi:'Lửa nhỏ',en:'Low heat'},{vi:'Lửa vừa',en:'Medium heat'},{vi:'Lửa to',en:'High heat'}];
+const donenessWords={burnt:{vi:'Khét',en:'Burnt'},over:{vi:'Quá lửa',en:'Overcooked'},done:{vi:'Vừa chín',en:'Just cooked'},almost:{vi:'Gần chín',en:'Almost done'},raw:{vi:'Sống',en:'Raw'}};
+const leafWords={green:{vi:'Lá xanh',en:'Green leaf'},yellow:{vi:'Lá vàng',en:'Yellow leaf'},torn:{vi:'Lá rách',en:'Torn leaf'}};
 const error=code=>Object.freeze({ok:false,code});
 function cssLease(doc,jobId){
  let cache=leases.get(doc);if(!cache){cache=new Map();leases.set(doc,cache);}
@@ -137,38 +152,43 @@ export function mountFoodControls({root,task,catalog,presentation,clock,emit,onE
  function liveCook(orderId,time){
   const st=state.runtime.orders[orderId],s=steps.get(orderId).find(s=>s.op==='cook');if(!s)return null;
   const middle=p.heatLevels[Math.floor(p.heatLevels.length/2)],value=st.dose+(st.heatAtMs===null?0:Math.max(0,time-st.heatAtMs)*st.heat/middle/s.cookMs*s.targetDose);
-  const [lo,hi]=s.targetBand,word=value>s.burnDose?'Khét':value>hi?'Quá lửa':value>=lo?'Vừa chín':value>=lo-p.leadMs/s.cookMs?'Gần chín':'Sống';
-  return {orderId,hob:byOrder.get(orderId).hob,value,word,max:s.burnDose,target:s.targetDose,active:st.heatAtMs!==null};
+  const [lo,hi]=s.targetBand,doneness=word(value>s.burnDose?donenessWords.burnt:value>hi?donenessWords.over:value>=lo?donenessWords.done:value>=lo-p.leadMs/s.cookMs?donenessWords.almost:donenessWords.raw);
+  return {orderId,hob:byOrder.get(orderId).hob,value,word:doneness,max:s.burnDose,target:s.targetDose,active:st.heatAtMs!==null};
  }
  function render(){
   if(dead)return;const time=clock.now();if(!Number.isFinite(time)||time<now)return;now=time;advanceSelection();
   const replyFocus=root.contains?.(doc.activeElement)?doc.activeElement?.dataset?.foodReply:null;
   const s=current(),o=byOrder.get(selected),st=state.runtime.orders[selected];station=station||s?.stationId||o.stationIds.at(-1);
   const enabled=!!s&&station===s.stationId&&time>=s.visibleAtMs+p.reactionFloorMs&&time>=st.readyAtMs&&time<=s.deadlineMs+st.delayMs;
-  const title=s?labels[s.op]?.[lang==='en'?1:0]||s.op:lang==='en'?'Finished':'Xong';
-  const controls=[{id:'work',kind:'work',label:title,enabled:enabled&&s?.op!=='reply'},{id:'R1',kind:'btn',label:s?.op==='cook'?(st.burnt?'Làm lại':'Nhấc bếp'):({scrub:'Rửa',prepare:'Sơ chế',leaf:'Nhặt',ingredient:'Thêm',cut:st.cutAtMs===null?'Thái':'Thái lại',plate:'Bày',bell:'Chuông',tray:'Khay',table:'Bàn '+o.seat,serve:'Đưa',prep_done:'Xong',brew:'Ủ trà',pour:st.spilled?'Làm lại':'Rót',ice:'Chốt đá',collect:'Thu',reply:'Đáp'})[s?.op]||title,enabled}];
+  const title=s?word(labels[s.op])||s.op:word(copy.finished);
+  let actionLabel=word(secondary[s?.op])||title;
+  if(s?.op==='cook')actionLabel=word(st.burnt?copy.retry:copy.lift);
+  else if(s?.op==='cut'&&st.cutAtMs!==null)actionLabel=word(copy.recut);
+  else if(s?.op==='pour'&&st.spilled)actionLabel=word(copy.retry);
+  else if(s?.op==='table')actionLabel+=o.seat;
+  const controls=[{id:'work',kind:'work',label:title,enabled:enabled&&s?.op!=='reply'},{id:'R1',kind:'btn',label:actionLabel,enabled}];
   if(jobId==='phu_bep'){
-   controls.push({id:'tabs',kind:'tabs',label:'Trạm bếp',enabled:true});
-   if(p.npcHelpers&&st.index===0){controls.push({id:'R2',kind:'btn',label:'Phụ 1',enabled:enabled&&!(state.runtime.helpers?.[1]>time)},{id:'R3',kind:'btn',label:'Phụ 2',enabled:enabled&&!(state.runtime.helpers?.[2]>time)});}
-   else if(s?.op==='cook')controls.push({id:'R2',kind:'btn',label:'Lửa to',enabled},{id:'R3',kind:'btn',label:'Lửa nhỏ',enabled});
-  }else if(s?.op==='collect')controls.push({id:'R2',kind:'btn',label:'Thu tiền',enabled});
+   controls.push({id:'tabs',kind:'tabs',label:word(copy.stations),enabled:true});
+   if(p.npcHelpers&&st.index===0){controls.push({id:'R2',kind:'btn',label:word(copy.helper)+'1',enabled:enabled&&!(state.runtime.helpers?.[1]>time)},{id:'R3',kind:'btn',label:word(copy.helper)+'2',enabled:enabled&&!(state.runtime.helpers?.[2]>time)});}
+   else if(s?.op==='cook')controls.push({id:'R2',kind:'btn',label:word(heatLabels[2]),enabled},{id:'R3',kind:'btn',label:word(heatLabels[0]),enabled});
+  }else if(s?.op==='collect')controls.push({id:'R2',kind:'btn',label:word(copy.payment),enabled});
   const gauges=[],detail={};
   const gauge=(id,value,min,max,target,word)=>{const d=p.ui.gauges.find(g=>g.id===id);if(d&&max>min)gauges.push({id,kind:d.kind,value,min,max,target,word});};
   let hint=title;
   if(jobId==='phu_bep'){
    const cooks=task.orders.map(o=>liveCook(o.id,time)).filter(Boolean),cook=cooks.find(c=>c.orderId===selected);
-   if(station==='bep_nau'&&cook){gauge('heat',st.heat||p.heatLevels[1],p.heatLevels[0],p.heatLevels.at(-1),p.heatLevels[1],['Nhỏ','Vừa','To'][Math.max(0,p.heatLevels.indexOf(st.heat||p.heatLevels[1]))]);gauge('doneness',cook.value,0,cook.max,cook.target,cook.word);}
+   if(station==='bep_nau'&&cook){gauge('heat',st.heat||p.heatLevels[1],p.heatLevels[0],p.heatLevels.at(-1),p.heatLevels[1],word(heatWords[Math.max(0,p.heatLevels.indexOf(st.heat||p.heatLevels[1]))]));gauge('doneness',cook.value,0,cook.max,cook.target,cook.word);}
    else if(s?.op==='scrub'||s?.op==='prepare')gauge('plate',new Set(st.zones).size,0,p.zones,p.zones,title);
-   else if(s?.op==='cut'){gauge('cutlane',time-s.targetAtMs,-p.leadMs,p.leadMs,0,st.cutAtMs===null?'Thái theo vạch':'Thái lại');hint=st.cutAtMs===null?title:'Thái lại sau nhát lệch';}
-   else if(s?.op==='leaf'){const leaf={green:'Lá xanh',yellow:'Lá vàng',torn:'Lá rách'};gauge('cutlane',0,0,1,1,leaf[s.leafState]);hint=leaf[s.leafState]+' · vuốt lên / xuống';}
-   else if(s?.op==='plate'){const plateSteps=steps.get(selected).filter(s=>s.op==='plate'),completed=plateSteps.filter(c=>state.beats.find(b=>b.cueId===c.cueId)?.grade!=='miss'&&steps.get(selected).indexOf(c)<st.index).length;gauge('plate',completed,0,Math.max(1,plateSteps.length),plateSteps.length,'Ô '+virtualSlot+' / '+p.slotCount);const name=word(p.ui.ingredients.find(i=>i.id===s.value.ingredientId)?.name);hint=name+' · ô '+s.value.slot;}
+   else if(s?.op==='cut'){gauge('cutlane',time-s.targetAtMs,-p.leadMs,p.leadMs,0,word(st.cutAtMs===null?labels.cut:copy.recut));hint=st.cutAtMs===null?title:word(copy.cutRetry);}
+   else if(s?.op==='leaf'){const leaf=word(leafWords[s.leafState]);gauge('cutlane',0,0,1,1,leaf);hint=leaf+word(copy.swipe);}
+   else if(s?.op==='plate'){const plateSteps=steps.get(selected).filter(s=>s.op==='plate'),completed=plateSteps.filter(c=>state.beats.find(b=>b.cueId===c.cueId)?.grade!=='miss'&&steps.get(selected).indexOf(c)<st.index).length;gauge('plate',completed,0,Math.max(1,plateSteps.length),plateSteps.length,word(copy.slot)+virtualSlot+' / '+p.slotCount);const name=word(p.ui.ingredients.find(i=>i.id===s.value.ingredientId)?.name);hint=name+word(copy.slotHint)+s.value.slot;}
    detail.bep_nau={hobs:cooks,state:st.served?'served':s?.op==='cook'?'cooking':'prepped',ramp:s?.op==='cook'?s.method:null,progress:cook?.value??0};
    detail[station]={...detail[station],state:st.served?'served':s?.op==='cook'?'cooking':s?.op==='plate'?'plated':'prepped'};
   }else{
    const fill=st.holdAtMs!==null&&s?.op==='pour'?(time-st.holdAtMs)/p.pourFullMs:st.fill;
-   if(s?.op==='pour'||s?.op==='brew')gauge('fill',s.op==='brew'&&st.holdAtMs!==null?(time-st.holdAtMs)/s.spanMs:fill,0,1,s.op==='brew'?1:p.fillTarget,s.op==='brew'?'Ủ trà':fill>p.spillAbove?'Tràn · làm lại':'Mức trà');
-   if(s?.op==='ice'||s?.op==='pour')gauge('ice',st.ice,0,p.maxIce,p.iceTarget[0],'Đá '+st.ice+' / '+p.iceTarget.join('–'));
-   if(st.spilled)hint='Tràn trà · bấm để làm lại';
+   if(s?.op==='pour'||s?.op==='brew')gauge('fill',s.op==='brew'&&st.holdAtMs!==null?(time-st.holdAtMs)/s.spanMs:fill,0,1,s.op==='brew'?1:p.fillTarget,word(s.op==='brew'?secondary.brew:fill>p.spillAbove?copy.spill:copy.teaLevel));
+   if(s?.op==='ice'||s?.op==='pour')gauge('ice',st.ice,0,p.maxIce,p.iceTarget[0],word(copy.ice)+st.ice+' / '+p.iceTarget.join('–'));
+   if(st.spilled)hint=word(copy.spillRetry);
    if(s?.op==='reply')hint=word(s.text);
    detail.rot_tra={state:st.delivered?'served':st.fill>0?'plated':'prepped',fill,ice:st.ice,spill:st.spilled};
    detail.dua={progress:st.deliveredAtMs===undefined?0:reduced()?1:Math.min(1,Math.max(0,time-st.deliveredAtMs)/p.leadMs)};
@@ -182,16 +202,16 @@ export function mountFoodControls({root,task,catalog,presentation,clock,emit,onE
   if(signature!==servingIds){for(const handle of handles)safe(presentation,'removeServing',handle);handles.length=0;for(const id of wanted){const h=safe(presentation,'addServing',byOrder.get(id).foodId,'on');if(h&&h.ok!==false)handles.push(h);}servingIds=signature;}
   const frame=root.querySelector?.('.food-frame');if(frame){frame.dataset.foodJob=jobId;frame.dataset.foodPhase=s?.op||'done';frame.style.setProperty('--food-service-progress',String(detail.dua?.progress||detail.thu?.progress||0));frame.dataset.foodDelivered=String(st.delivered===true);frame.dataset.foodCollected=String(st.finishedAtMs!==null);frame.style.setProperty('--food-collect-progress',String(detail.thu?.progress||0));}
   hintText=hint;paintHint();
-  for(const ticket of root.querySelectorAll?.('[data-order-id]')||[]){ticket.setAttribute('tabindex','0');ticket.setAttribute('role','button');ticket.setAttribute('aria-label','Bàn '+byOrder.get(ticket.dataset.orderId)?.seat);}
+  for(const ticket of root.querySelectorAll?.('[data-order-id]')||[]){ticket.setAttribute('tabindex','0');ticket.setAttribute('role','button');ticket.setAttribute('aria-label',word(secondary.table)+byOrder.get(ticket.dataset.orderId)?.seat);}
   if(jobId==='tra_da'&&s?.op==='reply'){
    const box=root.querySelector?.('.food-gauges');if(box){box.classList.add('food-tea-replies');box.replaceChildren();for(const [index,r]of s.replies.entries()){const b=doc.createElement('button');b.type='button';b.className='food-reply';b.dataset.foodReply=r.id;b.textContent=(index+1)+'. '+word(r.text);b.disabled=!enabled;b.setAttribute('aria-label',word(r.text));box.append(b);if(r.id===replyFocus&&!b.disabled)b.focus?.();}}
   }else root.querySelector?.('.food-gauges')?.classList.remove('food-tea-replies');
   if(jobId==='phu_bep'&&station==='bep_nau'){
-   const icons=root.querySelector?.('.food-gauge-icons');if(icons){const label=doc.createElement('span');label.className='food-heat-label';label.textContent=(lang==='en'?['Low heat','Medium heat','High heat']:['Lửa nhỏ','Lửa vừa','Lửa to'])[Math.max(0,p.heatLevels.indexOf(st.heat||p.heatLevels[1]))];icons.append(label);}
+   const icons=root.querySelector?.('.food-gauge-icons');if(icons){const label=doc.createElement('span');label.className='food-heat-label';label.textContent=word(heatLabels[Math.max(0,p.heatLevels.indexOf(st.heat||p.heatLevels[1]))]);icons.append(label);}
    const order=['R3','R2','R1'].map(id=>root.querySelector?.('[data-food-control="'+id+'"]')),current=[...root.querySelectorAll?.('.food-control')||[]];
    if(order.every(Boolean)&&order.some((node,i)=>node!==current[i])){const focus=doc.activeElement;for(const node of order)node.parentNode.append(node);if(order.includes(focus))focus.focus?.();}
   }
-  if(jobId==='phu_bep'&&station==='bep_nau'&&p.burners>1){const group=root.querySelector?.('[data-gauge-id="doneness"]');if(group){const hobs=doc.createElement('span');hobs.className='food-hobs';for(const c of task.orders.map(o=>liveCook(o.id,time)).filter(c=>c?.active)){const row=doc.createElement('span');row.className='food-hob';row.textContent='Bếp '+c.hob+' · '+c.word;hobs.append(row);}group.append(hobs);}}
+  if(jobId==='phu_bep'&&station==='bep_nau'&&p.burners>1){const group=root.querySelector?.('[data-gauge-id="doneness"]');if(group){const hobs=doc.createElement('span');hobs.className='food-hobs';for(const c of task.orders.map(o=>liveCook(o.id,time)).filter(c=>c?.active)){const row=doc.createElement('span');row.className='food-hob';row.textContent=word(copy.hob)+c.hob+' · '+c.word;hobs.append(row);}group.append(hobs);}}
  }
  function paintHint(){const hintNode=root.querySelector?.('.food-hint');if(hintNode){hintNode.textContent=hintText.slice(0,40);hintNode.setAttribute('aria-label',hintText);}}
  function update(time){if(dead||!Number.isFinite(time)||time<now)return;render();safe(presentation,'update',time);paintHint();}
