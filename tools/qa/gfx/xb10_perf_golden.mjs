@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {loadScenes,resolveCamera,conditionToHook} from './golden_lib.mjs';
-import {startServer} from './golden.mjs';
+import {startServer,parseStreetArgs,loadStreetPlans,waitForStreet,STREET_PLANS_PATH} from './golden.mjs';
 import {LM} from '../../../js/mapdata.js';
 import {groundHeight} from '../../../js/terrain.js';
 import {evaluate} from '../../../js/gfx/budget.js';
@@ -214,6 +214,7 @@ export function evaluateWindow(profile,window,bytes,baseline,{software=false,tar
 }
 
 export async function runGoldenPerf(argv=process.argv.slice(2)) {
+  const {streetReadyMs,streetPlans}=parseStreetArgs(argv); // --street-ready-ms / --street-plans
   const has=k=>argv.includes('--'+k),arg=(k,d)=>{const i=argv.indexOf('--'+k);return i<0?d:argv[i+1];},args=k=>argv.flatMap((v,i)=>v==='--'+k?[argv[i+1]]:[]);
   const software=has('software'),pairs=+arg('pairs','5'),tier=+arg('tier','2'),profile=arg('profile',null),targetFps=+arg('targetFps','60'),selection=arg('golden-set','all'),oledCare=arg('oled-care','unknown');
   if(!Number.isInteger(pairs)||pairs<(software?1:5))throw Error('--pairs must be >=5 (>=1 for software smoke)');
@@ -233,25 +234,31 @@ export async function runGoldenPerf(argv=process.argv.slice(2)) {
   const rows=[],records=[],baselines=new Map(),servers={},identities=Object.fromEntries(Object.entries(roots).map(([s,r])=>[s,treeIdentity(r)])),hide=arg('hide-sys',null);
   const summary={schema:5,software,method:phone?'emulation':software?'software':'host',phone:phoneId,oledCare,viewport:vp,tier,profile,targetFps,pairs,order:abba(pairs),rows:0,framesPerView:60,errors:[],timingVerdict:null,renderSideDelta:hide?{subsystem:hide,label:'render-side delta; simulation CPU stays'}:null};
   const csv=path.join(out,'perf.csv');fs.writeFileSync(csv,CSV_HEADER+'\n');
-  const sidecar={schema:'hp-xb10-windows/1',phase:hide?'render-side delta':'abba',software,method:summary.method,selection,flags,identities,pairs,order:abba(pairs),framesPerView:60,minSettleMs:1800,records,errors:summary.errors};
+  const sidecar={schema:'hp-xb10-windows/1',phase:hide?'render-side delta':'abba',software,method:summary.method,selection,flags,identities,pairs,order:abba(pairs),framesPerView:60,minSettleMs:1800,streetReadyMs,streetPlans,sessions:[],records,errors:summary.errors};
   const save=()=>{summary.rows=rows.length;fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({...summary,...pairedSummary(rows)},null,2));sidecar.servers=Object.fromEntries(Object.entries(servers).map(([s,v])=>[s,{port:v.port,assetFallback:v.assetFallback,notFound:v.notFound}]));fs.writeFileSync(path.join(out,'windows.json'),JSON.stringify(sidecar,null,2));};
   const {openGame}=await import('../launch.mjs');
+  const bakedPlans={},streetWait=flag=>({timeoutMs:streetReadyMs,enabled:!!flag&&new URLSearchParams(flag).get('gfx2')!=='0',injected:!!streetPlans});
+  function failedCell(run,viewport,cell,error,streetReady){
+    const record={...run,cell:cell.id,viewport:`${viewport.width}x${viewport.height}`,status:'FAILED',streetReady:streetReady??{status:'FAILED',error:String(error)},errors:[String(error)],error:String(error)};records.push(record);
+    const row={schema:5,phase:sidecar.phase,...run,TIER:tier,profile,viewport:record.viewport,view:cell.id,targetFps,valid:false,errors:1};rows.push(row);fs.appendFileSync(csv,csvRow(row)+'\n');save();
+  }
   async function launch(side,viewport,overrideFlags=flags[side]) {
     console.log(`Boot ${side} ${viewport.width}x${viewport.height}; flags=${overrideFlags||'(empty)'}; software=${software}`);
-    const extra=`&qaTier=${tier}&time=10&timefreeze=1&weather=clear&traffic=on&aq=0&cityx=1&assetsrc=local${profile?'&qaProfile='+profile:''}${flagsSuffix(overrideFlags)}`;
+    const extra=`&qaTier=${tier}&time=10&timefreeze=1&weather=clear&traffic=on&aq=0&cityx=1&assetsrc=local${profile?'&qaProfile='+profile:''}${bakedPlans[side]&&streetWait(overrideFlags).enabled?'&streetplans='+STREET_PLANS_PATH:''}${flagsSuffix(overrideFlags)}`;
+    const session={side,viewport,flags:overrideFlags};sidecar.sessions.push(session);
     let g,ownedPage;try{
       g=await openGame({port:servers[side].port,quality:null,software,viewport,mobile:!!phone,deviceScaleFactor:phone?.deviceScaleFactor??1,start:false,pin:false,blockServiceWorkers:true,seed:314159,
         chromeArgs:['--no-sandbox','--disable-dev-shm-usage',...(software?[]:['--disable-gpu-vsync','--disable-frame-rate-limit'])],extra,
         beforeNavigate:async page=>{ownedPage=page;if(phone){const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:phone.cpuThrottle});}await page.evaluate(()=>{}).catch(()=>{});}});
-      if(!g.hpReadyMs)throw Error(`${side}: game not ready`);await enterSolo(g.pg);const device=await configureSession(g.pg,{profile,targetFps,software});if(!software&&(!device.gpu||/unknown/i.test(device.gpu)||!validRow(device.gpu)))throw Error('Hardware golden run requires an identified hardware GPU');return g;
-    }catch(e){if(g)await g.close();else if(ownedPage)await ownedPage.context().browser()?.close();throw e;}
+      if(!g.hpReadyMs)throw Error(`${side}: game not ready`);await enterSolo(g.pg);const device=await configureSession(g.pg,{profile,targetFps,software});if(!software&&(!device.gpu||/unknown/i.test(device.gpu)||!validRow(device.gpu)))throw Error('Hardware golden run requires an identified hardware GPU');session.streetReady=await waitForStreet(g.pg,streetWait(overrideFlags));g.streetReady=session.streetReady;save();if(session.streetReady.status==='FAILED')throw Error(session.streetReady.error);return g;
+    }catch(e){session.status='FAILED';session.error=String(e);if(g)await g.close();else if(ownedPage)await ownedPage.context().browser()?.close();for(const cell of views)failedCell({run:'boot',side},viewport,cell,e,session.streetReady);throw e;}
   }
   async function measure(g,run,viewport,{baselineOnly=false}={}) {
     for(const cell of views){
       const viewportKey=`${viewport.width}x${viewport.height}`,key=`${run.run}|${run.side}|${viewportKey}|${cell.id}`,baselineKey=`${sha256(JSON.stringify(identities[run.side].sourceHashes))}|${viewportKey}|${cell.id}`,record={key,...run,cell:cell.id,conditions:cell.conditions,pose:cell.pose,expectedPins:cell.pins,viewport:viewportKey,requestedProfile:profile,targetFps,flags:baselineOnly?'gfx2=0':flags[run.side],identity:identities[run.side],errors:[]};
       record.catalog=catalog;records.push(record);save();const errorsBefore=g.errors.length;
       try{
-        await applyGoldenCell(g.pg,cell,{hide,side:run.side});await g.pg.waitForTimeout(1800);record.settleMs=1800;
+        await applyGoldenCell(g.pg,cell,{hide,side:run.side});record.streetReady=await waitForStreet(g.pg,streetWait(record.flags));if(record.streetReady.status==='FAILED')throw Error(record.streetReady.error);await g.pg.waitForTimeout(1800);record.settleMs=1800;
         const m=await collectWindow(g.pg),pins=await readPins(g.pg);m.memoryAudit={...m.memoryAudit,assetFallback:servers[run.side].assetFallback,fullAssetsRequired:tier>=2,assetsSha:record.identity.assetsSha};Object.assign(record,{window:m.w,bytes:m.bytes,pins,profile:m.profile,profileSource:m.profileSource,tier:m.tier,gpu:m.gpu,completed:m.completed,elapsedMs:m.elapsedMs,memoryAudit:m.memoryAudit});
         record.errors.push(...pinIssues(pins,cell));
         if(m.profile!==profile&&profile)record.errors.push('profile mismatch');
@@ -265,11 +272,13 @@ export async function runGoldenPerf(argv=process.argv.slice(2)) {
         if(baselineOnly){record.baselineOnly=true;save();continue;}
         const w=m.w,b=m.bytes,row={schema:5,phase:hide?'render-side delta':'abba',...run,GPU:m.gpu,TIER:m.tier,profile:m.profile,profileSource:m.profileSource,renderScale:w.renderScale,viewport:viewportKey,view:cell.id,targetFps,valid:validRow(m.gpu,software),frame_p50:w.frameP50,frame_p95:w.frameP95,frame_p99:w.frameP99,frame_min:w.frameMin,cpu_frame_p50:w.cpuFrameP50,cpu_frame_p95:w.cpuFrameP95,cpu_render_p95:w.cpuRenderP95,gpu_p50:w.gpuP50,gpu_p95:w.gpuP95,calls_main:w.callsP95.main,calls_shadow:w.callsP95.shadow,calls_post:w.callsP95.post,calls_total:w.callsP95.total,tris_main:w.trisP95.main,tris_shadow:w.trisP95.shadow,tris_post:w.trisP95.post,tris_total:w.trisP95.total,programs:w.programs,tex_MiB:b.texMiB,geo_MiB:b.geoMiB,rt_MiB:b.rtMiB,host_stalls:w.hostStalls,errors:g.errors.length-errorsBefore};
         record.errors.push(...g.errors.slice(errorsBefore));rows.push(row);fs.appendFileSync(csv,csvRow(row)+'\n');save();console.log(`${run.side} ${run.run} ${cell.id}: ${m.w.n} frames; countMeasured=${checked.countMeasured}; timing=${software?'UNMEASURED-BOX':w.gpuP95===null?'UNMEASURED':'recorded'}`);
-      }catch(error){record.error=String(error.stack||error);save();throw error;}
+      }catch(error){record.status='FAILED';record.error=String(error.stack||error);if(!baselineOnly){const row={schema:5,phase:sidecar.phase,...run,TIER:tier,profile,viewport:viewportKey,view:cell.id,targetFps,valid:false,errors:1};rows.push(row);fs.appendFileSync(csv,csvRow(row)+'\n');}save();throw error;}
     }
   }
   try{
-    for(const [side,root]of Object.entries(roots)){const server=await startServer(root,side==='A'?18270:18271,{env:software?'box':'host'});servers[side]={...server,port:side==='A'?18270:18271};}save();
+    if(streetPlans)for(const [side,root]of Object.entries(roots))if(streetWait(flags[side]).enabled){try{bakedPlans[side]=await loadStreetPlans(streetPlans,root,[profile??(phone?'T2M':['T0','T1','T2','T3'][tier])],identities[side]);}catch(error){for(const viewport of viewports)for(const cell of views)failedCell({run:'plans',side},viewport,cell,error);throw error;}}
+    sidecar.planManifests=Object.fromEntries(Object.entries(bakedPlans).map(([side,p])=>[side,{dir:p.dir,manifestSha256:p.manifestSha256}]));
+    for(const [side,root]of Object.entries(roots)){const server=await startServer(root,side==='A'?18270:18271,{env:software?'box':'host',streetPlans:bakedPlans[side]});servers[side]={...server,port:side==='A'?18270:18271};}save();
     if(!software)console.log('Nhắc chủ dự án tắt OLED Care trước lượt dài và bật lại sau lượt.');
     for(const viewport of viewports){
       for(const side of ['A','B'])if(flags[side]&&new URLSearchParams(flags[side]).get('gfx2')!=='0'&&(side==='A'||JSON.stringify(identities.A.sourceHashes)!==JSON.stringify(identities.B.sourceHashes))){const g=await launch(side,viewport,'gfx2=0');try{await measure(g,{run:'baseline',side},viewport,{baselineOnly:true});}finally{summary.errors.push(...g.errors);await g.close();}}

@@ -5,7 +5,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {programSourcesInit} from './xb10_programs.mjs';
-import {makePlan,parseArgs,virtualClockInit,startServer} from './golden.mjs';
+import {makePlan,parseArgs,virtualClockInit,startServer,parseStreetArgs,streetOptions,loadStreetPlans,waitForStreet,prepareStreetDrive,STREET_PLANS_PATH} from './golden.mjs';
 import {canvasScreenshot} from './clip.mjs';
 import {comparePng,decodePng,pixelStats} from './png.mjs';
 import {loadScenes} from './golden_lib.mjs';
@@ -16,12 +16,14 @@ const standard=JSON.parse(fs.readFileSync(new URL('../views_std.json',import.met
 const sourceScenes=JSON.parse(fs.readFileSync(new URL('./golden_scenes.json',import.meta.url)));
 const csv=v=>Array.isArray(v)?v:String(v).split(',').filter(Boolean);
 export function probePlan(options={}) {
+  const street=streetOptions(options);
   const modes=csv(options.mode??'counts');if(!modes.length||new Set(modes).size!==modes.length||modes.some(m=>!['parity','counts','combined'].includes(m)))throw Error('Invalid --mode list');
+  if(street.streetPlans&&(modes.length!==1||modes[0]!=='counts'))throw Error('--street-plans is counts-only; combined/parity stay live');
   const profiles=csv(options.profiles??'T3,T2M,T1');if(!profiles.length||new Set(profiles).size!==profiles.length||profiles.some(p=>!['T0','T1','T2M','T2','T3'].includes(p)))throw Error('Invalid profiles');
   const flags=flagsSuffix(options.flags??'gfx2=1').slice(1);if(modes.some(m=>m!=='parity')&&(new URLSearchParams(flags).get('gfx2')==='0'||!flags))throw Error('Counts/combined require an explicit enabled gfx2 flag');
   const selection=options.cells??'main-walk-high';let cells=goldenViews(sourceScenes,'pc',selection);
   if(options.limit!==undefined){const n=Number(options.limit);if(!Number.isInteger(n)||n<1)throw Error('Invalid --limit');cells=cells.slice(0,n);}
-  return {modes,parity:{profiles:['T1','T3'],views:structuredClone(standard),flags:'gfx2=0',selfControl:{tree:'final',boots:2},stableFrames:8},counts:{profiles,flags,selection,cells,smoke:!!options.smoke},combined:{profile:'T1',flags,durationMs:60000},seed:314159};
+  return {modes,...street,parity:{profiles:['T1','T3'],views:structuredClone(standard),flags:'gfx2=0',selfControl:{tree:'final',boots:2},stableFrames:8},counts:{profiles,flags,selection,cells,smoke:!!options.smoke},combined:{profile:'T1',flags,durationMs:60000},seed:314159};
 }
 // Pure transition shared by the browser gate and synthetic regression tests.
 export function paritySettleStep(previous,snapshot,{stableFrames=8}={}) {
@@ -314,8 +316,8 @@ export async function parityProgramSources(page) {
   if(!eligible.length)throw Error('No eligible linked GLSL programs');
   return {programs:eligible,rawPrograms:unique(raw),audit:{schema:'hp-xb10-program-eligibility/1',rawProgramCount:raw.length,rawSourceSet:unique(raw).map(p=>p.sha256),excluded:raw.filter(p=>p.ownership.excluded&&!kept.has(p.sha256)).map(p=>({sha256:p.sha256,...p.ownership}))}};
 }
-export async function standardView(page,view,index,{parity=false}={}) {
-  return page.evaluate(async({view,index,parity,settleSource,stepSource})=>{
+export async function standardView(page,view,index,{parity=false,streetReadyMs=0}={}) {
+  const result=await page.evaluate(async({view,index,parity,settleSource,stepSource})=>{
     const h=__hp;if(parity)__goldenClock.beginShot(60000+index*10000);
     if(window.__xb10DrawAudit)window.__xb10DrawAudit.enabled=parity&&view.id==='game_8';
     h.setTime(view.time??.55);h.weather.force('clear',true);h.world.trees.setDate(10,4);h.camOcclusion(false);
@@ -365,6 +367,9 @@ export async function standardView(page,view,index,{parity=false}={}) {
     await new Promise((resolve,reject)=>{let off=()=>{};const timer=setTimeout(()=>{off();reject(Error('Warmup rendered-frame deadline'));},120000);off=h.hooks.on('rendered',()=>{off();clearTimeout(timer);resolve();});});
     return {settled:true};
   },{view,index,parity,settleSource:settleParityInPage.toString(),stepSource:paritySettleStep.toString()});
+  result.streetReady=await waitForStreet(page,{timeoutMs:streetReadyMs,enabled:!parity});
+  if(result.streetReady.status==='FAILED'){result.settled=false;result.status='FAILED';}
+  return result;
 }
 async function releaseParityClock(page) {
   const state=await page.evaluate(restoreParityClockInPage);
@@ -379,7 +384,8 @@ export async function runProbe(options={}) {
   const catalog=loadAllocationCatalog(options.catalog,path.join(out,'counts'));
   const roots={base,final},identities={base:treeIdentity(base),final:treeIdentity(final)},servers={},sessions=[],baselines=new Map();
   const result={schema:'hp-xb10-probe/1',plan,identities,software:true,browserProcesses:0,sessions,parity:{schema:'hp-xb10-parity/1',comparisons:[],selfControl:{schema:'hp-xb10-self-parity/1',tree:'final',identity:identities.final,boots:['control','final'],comparisons:[],pass:null},nondeterministicViews:[],deterministicPass:false,pass:null},counts:{schema:'hp-xb10-counts/1',smoke:plan.counts.smoke,acceptanceEligible:!plan.counts.smoke,records:[],pass:null},combined:{schema:'hp-xb10-combined/1',pass:null},fatal:null};
-  let browser;
+  let browser,bakedPlans=null;
+  const streetWait=flags=>({timeoutMs:plan.streetReadyMs,enabled:!!flags&&new URLSearchParams(flags).get('gfx2')!=='0',injected:!!plan.streetPlans});
   const save=()=>{
     for(const mode of ['parity','counts','combined'])fs.writeFileSync(path.join(out,mode,'comparison.json'),JSON.stringify(result[mode],null,2)+'\n');
     fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(result,null,2)+'\n');
@@ -401,6 +407,7 @@ export async function runProbe(options={}) {
       page.on('pageerror',e=>session.errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&session.consoleErrors.length<200)session.consoleErrors.push(m.text().slice(0,500));});
       page.on('response',r=>{if(r.status()>=400)session.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()});});page.on('requestfailed',r=>session.requestFailures.push({path:new URL(r.url()).pathname,error:r.failure()?.errorText}));
       const params=new URLSearchParams({qa:'1',server:'off',aq:'0',qaTier:String(profileTier[profile]),qaProfile:profile,time:'17:20',timefreeze:'1',weather:'clear',cityx:'1',assetsrc:'local'});
+      if(bakedPlans&&streetWait(flags).enabled)params.set('streetplans',STREET_PLANS_PATH);
       const url=`http://127.0.0.1:${servers[tree].port}/index.html?${params}${flagsSuffix(flags)}`;session.url=url;console.log('Boot '+key);save();
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});await enterSolo(page);
       if(parity)Object.assign(session,await page.evaluate(()=>({parityWarmup:__hp.parityWarmup??null,programOwnerAudit:window.__xb10ProgramAudit?.schema??null})));
@@ -415,16 +422,19 @@ export async function runProbe(options={}) {
         // Reuse the golden plan, clock and runtime image hook, with the existing screenshot helper.
         const p=makePlan(json,{...parseArgs(['--tree',roots[tree],'--render','pc','--label','before','--flags','gfx2=0','--plan']),port:servers[tree].port});
         await page.evaluate(async data=>{await import('/js/gfx/golden_hook.js');__hp.golden.load(data);__goldenClock.beginShot(60000);await __hp.golden.apply('C1','main','walk');return __hp.golden.settle();},p.data);
-      }else await configureSession(page,{profile,software:true});
+      }else{await configureSession(page,{profile,software:true});session.streetReady=await waitForStreet(page,streetWait(flags));if(session.streetReady.status==='FAILED')throw Error(session.streetReady.error);}
       session.readyAt=new Date().toISOString();save();return {page,ctx,session,close:async()=>{try{await ctx.close();}catch(e){session.cleanupError=String(e);}finally{session.closed=true;save();}}};
-    }catch(e){session.error=String(e.stack||e);await ctx.close().catch(error=>{session.cleanupError=String(error);});session.closed=true;save();throw e;}
+    }catch(e){session.error=String(e.stack||e);session.status='FAILED';
+      if(!parity&&plan.modes.includes('counts'))for(const cell of countCells(profile))result.counts.records.push({key:`${key}|${cell.id}`,cell:cell.id,profile,flags,baselineOnly:!streetWait(flags).enabled,status:'FAILED',streetReady:session.streetReady??{status:'FAILED',error:session.error},error:session.error,rows:[]});
+      if(!parity&&plan.modes.includes('combined')&&profile==='T1')Object.assign(result.combined,{status:'FAILED',pass:false,streetReady:session.streetReady??{status:'FAILED',error:session.error},error:session.error,drive:{startedAt:null,requestedMs:60000,samples:[],frames:0,elapsedMs:0}});
+      await ctx.close().catch(error=>{session.cleanupError=String(error);});session.closed=true;save();throw e;}
   }
   const countCells=profile=>goldenViews(sourceScenes,['T1','T2M','T0'].includes(profile)?'phone':'pc',plan.counts.selection).slice(0,plan.counts.cells.length);
   async function countSession(g,profile,{baselineOnly=false}={}) {
     for(const cell of countCells(profile)){
       const record={key:`${g.session.key}|${cell.id}`,cell:cell.id,profile,flags:g.session.flags,baselineOnly,identity:identities.final,expectedPins:cell.pins,pose:cell.pose,catalog,rows:[],errors:[]};result.counts.records.push(record);save();
       try{
-        await applyGoldenCell(g.page,cell);await g.page.waitForTimeout(1800);
+        await applyGoldenCell(g.page,cell);record.streetReady=await waitForStreet(g.page,streetWait(g.session.flags));if(record.streetReady.status==='FAILED')throw Error(record.streetReady.error);await g.page.waitForTimeout(1800);
         const m=await collectWindow(g.page),pins=await readPins(g.page);m.memoryAudit={...m.memoryAudit,assetFallback:servers.final.assetFallback,fullAssetsRequired:profileTier[profile]>=2,assetsSha:identities.final.assetsSha};
         Object.assign(record,{window:m.w,bytes:m.bytes,memoryAudit:m.memoryAudit,pins,completed:m.completed,elapsedMs:m.elapsedMs,settleMs:1800,gpu:m.gpu,tier:m.tier,profileSource:m.profileSource});
         record.errors.push(...pinIssues(pins,cell));if(m.profile!==profile||m.tier!==profileTier[profile]||m.w.n<60||m.completed<60)record.errors.push('Profile/tier/completed rendered-frame mismatch');
@@ -434,7 +444,7 @@ export async function runProbe(options={}) {
         const checked=evaluateWindow(profile,m.w,m.bytes,record.baseline,{software:true,memoryAudit:m.memoryAudit,catalog,profileSource:m.profileSource});Object.assign(record,{evaluation:checked.evaluation,rows:checked.rows,correctedWindow:checked.corrected,estimateSources:checked.sources,frameProxy:checked.frameProxy,countMeasured:checked.countMeasured,countPass:checked.countPass});
         if(!checked.countMeasured||record.errors.length)throw Error(record.errors.join('; ')||'Applicable count/memory rows are UNMEASURED');
         console.log(JSON.stringify({counts:cell.id,profile,baselineOnly,frames:m.w.n,rows:record.rows.filter(r=>COUNT_KEYS.includes(r.key)).map(r=>[r.key,r.value,r.status])}));save();
-      }catch(e){record.error=String(e.stack||e);save();}
+      }catch(e){record.status='FAILED';record.error=String(e.stack||e);save();}
     }
   }
   async function paritySession(g,profile,role) {
@@ -475,18 +485,23 @@ export async function runProbe(options={}) {
     let start=Date.now();const drive={startedAt:null,requestedMs:60000,samples:[],frames:0};result.combined.drive=drive;save();
     try{
       await g.page.evaluate(()=>{window.__xb10CellRelease?.();__hp.aerialOff();const v=__hp.vehicles.find(v=>v.land);if(!v)throw Error('No land vehicle for combined drive');__hp.teleport(v.pos.x,v.pos.z,0,.25,12);__hp.mount(v);if(!__hp.pState.mounted)throw Error('Drive mount rejected');window.__xb10DriveFrames=0;window.__xb10DriveOff=__hp.hooks.on('rendered',()=>window.__xb10DriveFrames++);});
+      Object.assign(result.combined,await prepareStreetDrive(g.page,streetWait(g.session.flags)));save();
+      if(result.combined.streetActivationCreates.length)result.combined.findings=[{owner:'GBFXa/XB5b',streetActivationCreates:result.combined.streetActivationCreates}];
+      if(result.combined.streetReady.status==='FAILED')throw Error(result.combined.streetReady.error);
+      await g.page.evaluate(()=>{window.__xb10DriveFrames=0;});
       await g.page.keyboard.down('ArrowUp');
       start=Date.now();drive.startedAt=new Date(start).toISOString();
       while(Date.now()-start<60000){await g.page.waitForTimeout(Math.min(1000,60000-(Date.now()-start)));drive.samples.push(await g.page.evaluate(()=>({at:performance.now(),position:__hp.pState.pos.toArray(),mounted:!!__hp.pState.mounted,frames:window.__xb10DriveFrames})));save();}
-    }catch(e){drive.error=String(e.stack||e);}
-    finally{await g.page.keyboard.up('ArrowUp').catch(()=>{});await g.page.evaluate(()=>{window.__xb10DriveOff?.();}).catch(()=>{});drive.elapsedMs=Date.now()-start;drive.frames=drive.samples.at(-1)?.frames??0;}
+    }catch(e){drive.error=String(e.stack||e);result.combined.status='FAILED';result.combined.streetReady??={status:'FAILED',error:drive.error};}
+    finally{await g.page.keyboard.up('ArrowUp').catch(()=>{});await g.page.evaluate(()=>{window.__xb10DriveOff?.();}).catch(()=>{});drive.elapsedMs=drive.startedAt?Date.now()-start:0;drive.frames=drive.samples.at(-1)?.frames??0;}
     if(options.checks){const file=fs.realpathSync(path.resolve(final,options.checks));if(!file.startsWith(fs.realpathSync(final)+path.sep))throw Error('Checks module must be inside final repository');const module=await import(pathToFileURL(file));if(typeof module.probeChecks!=='function')throw Error('Checks module must export probeChecks({page,profile})');try{result.combined.result=await module.probeChecks({page:g.page,profile:'T1'});}catch(e){result.combined.checkError=String(e.stack||e);}}
     const checked=validateProbeChecks(result.combined.result);result.combined.validation=checked;result.combined.pass=!drive.error&&drive.elapsedMs>=60000&&drive.frames>0&&checked.valid;save();
   }
   save();
   try{
+    if(plan.streetPlans){try{bakedPlans=await loadStreetPlans(plan.streetPlans,final,plan.counts.profiles,identities.final);result.streetPlans={dir:bakedPlans.dir,manifestSha256:bakedPlans.manifestSha256};}catch(error){for(const profile of plan.counts.profiles)for(const cell of countCells(profile))result.counts.records.push({profile,cell:cell.id,status:'FAILED',streetReady:{status:'FAILED',error:String(error)},error:String(error),rows:[]});throw error;}}
     const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
-    for(const [tree,root]of Object.entries(roots)){const port=tree==='base'?18270:18271;servers[tree]={...await startServer(root,port,{env:'box'}),port};}
+    for(const [tree,root]of Object.entries(roots)){const port=tree==='base'?18270:18271;servers[tree]={...await startServer(root,port,{env:'box',streetPlans:tree==='final'?bakedPlans:null}),port};}
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,timeout:180000,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--disable-sync','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});result.browserProcesses=1;result.chromium=browser.version();save();
     if(plan.modes.includes('parity'))for(const profile of plan.parity.profiles)for(const role of ['base','control','final']){
       const tree=role==='control'?'final':role;
@@ -501,16 +516,17 @@ export async function runProbe(options={}) {
     if(plan.modes.includes('counts'))for(const profile of plan.counts.profiles){
       if(!countCells(profile).every(c=>baselines.has(`${profile}|${c.id}`))){const g=await boot('final',profile,'gfx2=0');try{await countSession(g,profile,{baselineOnly:true});}finally{await g.close();}}
       const g=await boot('final',profile,plan.counts.flags);try{
-        if(plan.modes.includes('parity')&&['T1','T3'].includes(profile))for(const [i,v]of plan.parity.views.entries())await standardView(g.page,v,i);
+        if(plan.modes.includes('parity')&&['T1','T3'].includes(profile)){g.session.standardViews=[];for(const [i,v]of plan.parity.views.entries()){const row={view:v.id,...await standardView(g.page,v,i,{streetReadyMs:plan.streetReadyMs})};g.session.standardViews.push(row);save();if(row.streetReady.status==='FAILED')throw Error(row.streetReady.error);}}
         await countSession(g,profile);if(plan.modes.includes('combined')&&profile==='T1')await combined(g);
       }finally{await g.close();}
     }
     if(plan.modes.includes('combined')&&result.combined.pass===null){const g=await boot('final','T1',plan.combined.flags);try{await combined(g);}finally{await g.close();}}
     if(plan.modes.includes('counts')){const records=result.counts.records.filter(r=>!r.baselineOnly);result.counts.schemaValid=records.length===plan.counts.profiles.length*plan.counts.cells.length&&result.counts.records.every(r=>r.countMeasured&&!r.error);result.counts.budgetPass=records.every(r=>r.countPass);result.counts.pass=result.counts.schemaValid&&(plan.counts.smoke||result.counts.budgetPass);result.counts.acceptance=plan.counts.smoke?'SMOKE-NOT-ACCEPTANCE':'BOX-COUNTS-ONLY';}
     result.pass=plan.modes.every(m=>result[m].pass===true);save();
-  }catch(e){result.fatal=String(e.stack||e);result.pass=false;save();}
+  }catch(e){result.fatal=String(e.stack||e);result.pass=false;for(const mode of plan.modes)if(result[mode].pass===null)result[mode].pass=false;save();}
   finally{if(browser)await browser.close();for(const [tree,server]of Object.entries(servers)){result[tree+'Server']={assetFallback:server.assetFallback,notFound:server.notFound};await server.close();}result.closed=true;save();}
   return result;
 }
-async function main(argv){const options={};for(let i=0;i<argv.length;i++){const k=argv[i].replace(/^--/,'');if(k==='smoke'){options.smoke=true;continue;}if(!['mode','base','final','profiles','flags','cells','limit','checks','catalog','out'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('Unknown/missing option '+argv[i]);options[k]=argv[++i];}const result=await runProbe(options);console.log(JSON.stringify({pass:result.pass,fatal:result.fatal,browserProcesses:result.browserProcesses,parity:result.parity.pass,counts:result.counts.pass,combined:result.combined.pass}));if(!result.pass)process.exitCode=1;}
+export function parseProbeArgs(argv=[]){const street=parseStreetArgs(argv),options={};for(let i=0;i<argv.length;i++){const k=argv[i].replace(/^--/,'');if(k==='smoke'){options.smoke=true;continue;}if(!['mode','base','final','profiles','flags','cells','limit','checks','catalog','out','street-ready-ms','street-plans'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('Unknown/missing option '+argv[i]);options[k]=argv[++i];}return {...options,...street};}
+async function main(argv){const result=await runProbe(parseProbeArgs(argv));console.log(JSON.stringify({pass:result.pass,fatal:result.fatal,browserProcesses:result.browserProcesses,parity:result.parity.pass,counts:result.counts.pass,combined:result.combined.pass}));if(!result.pass)process.exitCode=1;}
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)main(process.argv.slice(2)).catch(e=>{console.error(e.stack||e);process.exitCode=1;});
