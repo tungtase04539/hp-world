@@ -1,69 +1,60 @@
-# NX186 — Mac ring environment allocation and stream evidence
+# NX186F — Mac ring environment allocation and stream timing
 
-**STATUS: NO-GO.** T1 never exposed `window.__hp.renderer` within the original 600-second startup wait. It has zero environment frames, an unverified GPU string and no allocation inventory. The converter refused that evidence. T3, T2, T2M and T0 each have 24 actual Metal frames and ten paired ring/legacy streams, with named allocation lower bounds. No profile was dropped or extrapolated.
+STATUS assessment: GO for the probe and five usable Mac measurement rows. This does not certify budget fit, XH3, Gate C or R1. Every derived `fits` value remains false.
 
-Source and pinned base: `fcda5958a0339f545bb479ca005f992996956adc`. Branch: `mac/NX186`. Tool SHA-256: `77cd6d3f0bc5f727ac0f1ee168646af9b281252ce6e26a7460bdf7534d15b930`. Native arm64 macOS. Device label: **Apple M5 Ultra (Mac Studio), not phone, not laptop**. The four captured profiles report actual GPU string `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`. T1's renderer/device labels identify the requested target; its `gpu:unverified`, `complete:false` and errors explicitly deny a measured hardware row.
+Source/base captured before edits: `f5f3c337d84147808b189f8f8b3ce69eb7d7c8b0`; branch `mac/NX186F`. All base comparisons use this pinned commit. Probe SHA-256 at capture: `437956ddc6b81edf63bcb4f749349ed4c212e6a4051108f20971e3e49a39e78c`. Evidence root: `/Users/macstudio/hp-world-work/jobs-out/NX186F`.
 
-GO would apply only to the tool and honest Mac rows, never to ring fit, XH3, Gate C or R1. This delivery is NO-GO because the mandatory five-profile Metal/24-frame capture is incomplete. Existing selected-test failures are not the reason for NO-GO.
+## Input and execution
 
-## Inputs, scope and admission
+The attachment and its supplied sidecar were verified, every archive member was listed and checked for absolute paths, traversal, links and non-regular payloads, then extracted only under `$OUT/NX186-in`. No licensed rows were copied into the checkout or committed. `input_verification.json` retains the safety checks, member list and hashes.
 
 - Archive SHA-256: `90a15616b8f4d1167b47008a950e5480a8adc09ccf6cdee317a6ecd28ce56a90`.
-- CSV: 91,889,960 bytes; SHA-256 `32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11`.
-- A0 verified the sidecar/hash within the first minute, rejected absolute/traversing/link/special archive members, listed all three members and extracted only under `$OUT/NX186-in`. Evidence: `input_verification.json`.
-- All scratch, licensed data, partitions, checkpoints, inventories and screenshots remain under `/Users/macstudio/hp-world-work/jobs-out/NX186` (`$OUT`). The 21,680-byte committed JSON contains cell keys and measurements, without licensed records or camera coordinates.
-- The only repository changes are the four WRITE_SET files. The original scaler, probe, budget, runtime, ring data and committed XB8c1 ledger are unchanged. No push, deployment, release, install or child agent was used.
-- All 11 source REQUIRES expressions match (`contract_gate.json`); the new module is absent on the pinned base. Historical merge markers are unavailable in this snapshot Git log (`dependency_markers.json`); trusted dispatch admission owns those log checks. No markers were synthesized.
+- CSV SHA-256: `32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11`; 91,889,960 bytes. `runScale` independently verified the input manifest/source and R0b pin.
+- Final capture: `2026-11-12T04:03:48.517Z` to `2026-11-12T04:08:16.834Z`; CPU scale 43.402 s, GPU/browser probe 224.296 s, total 268.317 s.
 
-## Implementation and allocation method
+The CPU stage calls the unchanged `runScale` with ten sample cells, `probes:false`, owned output/scratch, exactly three workers and 768 MiB worker heaps. All workers joined before GPU acquisition. The scoped shared-fs Darwin adapter maps only the two specified Linux resource paths and restores both functions in `finally`, including throws. Resource evidence is `darwin-adapter: cgroup=process RSS`; peak process RSS was 2264726232 bytes. The owned-directory block projection measured 466309120 bytes. Neither is described as cgroup or whole-volume tmpfs usage.
 
-The import-safe module exports `RING_ENV_MAC_SCHEMA`, `runRingEnvProbe` and `toLedgerProfiles`. CPU `runScale` uses `probes:false`, ten sample cells, owned `scaleDir`/output, three workers and 768 MiB worker heaps. No browser or GPU lease exists during this stage. All workers joined. CPU scale took 44.988 seconds.
+The GPU stage acquired one `tools/qa/gpulock.mjs` lease and launched one Chrome using `gpuChromeArgs()` with `--use-angle=metal`. `runRingProbe` borrowed that browser, the saved partition/checkpoints, ring cells and ringData with `workersJoined:true`. Card bake was reported skipped with `inputs:[]` and `selectedKeys:[]`. The browser closed, the lease was released, and its owned temporary directory has zero entries (`deliverable_audit.json`).
 
-The scoped Darwin adapter wraps the shared default fs export. Only literal `statfsSync('/work')` redirects to the owned scale directory, and only literal `readFileSync('/sys/fs/cgroup/memory.current')` returns `String(process.memoryUsage().rss)`. Other paths pass through. It restores both functions in `finally`, including on a throw, before GPU startup. Resource evidence is exactly `darwin-adapter: cgroup=process RSS`. Workers share process RSS. The statfs used-block projection counts allocated blocks in the owned directory without following symlinks; this preserves the unchanged 2.25 GiB job bound without charging the shared APFS volume to this job. Raw Linux-named resource fields represent process RSS/owned blocks here, never cgroup/tmpfs values.
+GPU string in every profile and `systems.gpu`: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`. Every row carries `device:'Apple M5 Ultra (Mac Studio), not phone, not laptop'` and `renderer:'ANGLE Metal'`. No software renderer or GPU fallback supplied a row.
 
-The GPU stage acquired one lease through `tools/qa/gpulock.mjs`, then launched one Chrome with `gpuChromeArgs()` and `--use-angle=metal`. The existing `runRingProbe` borrowed this browser, the saved partition/checkpoints, ring cost cells and ringData, with `workersJoined:true`. It kept the original six views × four frames and ten paired ring/legacy samples. Card bake was explicitly skipped (`inputs:[]`, `selectedKeys:[]`). The browser closed, lease released and browser temporary directory is empty (`gpu_cleanup.json`). Run: `2026-11-12T02:41:57.387Z` to `2026-11-12T02:58:30.688Z`, 993.301 seconds total.
+The existing read-only sparse-asset adapter used immutable local Git pin `0120be106238e95d8db230ce960061a1defa15ec`, verified each blob object hash, preserved existing files/FULL-to-LITE behavior and served exact GLB parts. It served 197 entries with 0 missing. Manifest SHA-256: `250568260367a2a1af66903c53704d287d622b5a1ee39f0518ed0e09bfa2c774`. Cache and manifest remain under `run/assets-cache`; no download/install occurred.
 
-This sparse worktree lacks some startup GLB assets. A bounded local route fallback reads only absent `/assets/` or `/assets_lite/` objects from the existing pinned Git commit `0120be106238e95d8db230ce960061a1defa15ec`, verifies Git object hashes and caches under `$OUT/run/assets-cache`. It preserves present files and the original logged FULL-to-LITE behavior, handles existing GLB part sizes and rejects traversal. No downloads or source asset changes. The run served 197 pinned blob entries, 0 missing; inventory SHA-256 `250568260367a2a1af66903c53704d287d622b5a1ee39f0518ed0e09bfa2c774`.
+## F1 — T1 startup cause and diagnostics
 
-The startup gate adapter permits original rendering only until the same original startup-ready predicate succeeds, then restores the closed gate before measurement; tests cover restoration on errors. T1 failed the earlier original renderer-existence wait, before that adapter could run. Both hardware attempts with the offline assets reproduced the same T1 failure. No runtime fix was made after the feature cutoff.
+The first instrumented run retained the original 600-second T1 timeout in `attempt-startup-diagnostics/probe/T1-startup.json`, including all console/page/request/GLB-status arrays and last `window.__hp` keys. They contain zero console errors, page errors, failed requests and GLB loads, with empty hp keys. The other profiles were retained in that failed attempt; none was substituted into T1.
 
-The allocation pass observes two checked seams in the served Three module; repository library sources remain unchanged. It tracks all observed live targets, including private PMREM cubeUV/ping-pong storage, and deduplicates geometry BufferAttributes, actual WebGL textures and renderbuffers. It reads compiled material uniforms, queries private depth/stencil format/dimensions/sample count, includes shared scene/post/shadow targets conservatively, and takes the highest simultaneously resident view rather than a union across views. All six view inventories must be complete before `allocationComplete:true`. Unknowns stay named lower bounds. Logical bytes exclude driver alignment/overhead; D24 is charged four bytes.
+The blocker was the probe's unmarked deliberate navigations through one reused page. Production `boot_session.js` counts recent unfinished starts, and `bootguard.js` stops loading the game after the third interrupted boot. T1 is fourth in this batch. The CPU control reproduces that exact fourth-profile guard, then verifies five navigations using the exported production navigation-intent key, preserving unrelated storage. The probe now marks each same-origin QA navigation and records `run/probe/navigations.json`. The readiness adapter also recognizes the actual connected div `bootLoopDialog`; its inherited `.open` check did not match this element. The timeout was not increased.
+
+The next diagnostic batch captured T1's own 24 Metal frames with no console/page errors (`attempt-npot-diagnostics/probe/T1-startup.json`, `probe.json`). The final batch independently recaptured all five profiles. Final `run/probe/T1-startup.json` includes the published renderer keys, GPU/profile/tier and successful GLB statuses. The historical `fabric_mat` duplicate-declaration error was not observed. No `js/**` shader/material change or deferred runtime fix was needed.
+
+## F2 — complete allocation inventory
+
+The missing texture was the unnamed Three DataTexture at `water.material:XB4H.rain.lightgrid.uniforms.uRoof.value` (`weather_rain` on T0), the 9×9 RGBA8 rain roof mask from `js/weatherfx.js`. Clear weather leaves its version zero, so `renderer.initTexture` alone skips upload. Before inventory the probe marks this existing version-zero texture `needsUpdate`, invokes `initTexture`, verifies its actual WebGLTexture and records its GL storage. The allocation is 324 bytes per profile, with name, uniform, UUID and upload result in `run/allocations/*_allocation.json`. There is no permanent exclusion or estimated replacement.
+
+The observer records original texture storage calls against bound WebGL objects without changing native arguments. Three passed `13.1357092861044` mip levels for the 4500×2750 HLOD ground map; WebIDL converts this GLsizei argument to integer 13. The observer now records the effective integer storage dimensions/levels. The initial conservative refusal and exact raw descriptor remain in `attempt-npot-diagnostics/`; `regression-npot-red.log` proves the issue before its fix.
+
+The inventory retains geometry buffers, compiled closure uniforms, every live observed target, PMREM cubeUV and ping-pong, all six cube depth faces, depth/stencil and MSAA attachments, deduplicated by allocation identity. Shared scene/post/shadow targets are charged conservatively. Private renderbuffer format/dimensions/sample counts are queried. All six view inventories must be complete; the exported total is the largest simultaneously resident view, not a union across views. Logical bytes exclude driver alignment/overhead. Unknown/unexposed items remain named and incomplete; all final profiles have no such items.
 
 ## Measurements — Apple M5, not phone, not laptop
 
-Environment p95 is the p95 of synchronized water + sky + HLOD totals. Allocation values below are lower bounds, never completed totals. Stream timings are local HTTP/decode/build/publish CPU timings and exclude GPU upload/material compilation; they are not GPU timer queries. T1 stream samples are retained raw, but its entire ledger conversion was refused because the profile GPU was unverified.
+Environment p95 is calculated from synchronized water + sky + HLOD totals over six views × four frames. Stream p95 measures local HTTP/decode/build/publish CPU work and excludes GPU upload/material compilation; it is not a GPU timer query or phone/laptop performance claim.
 
-| Profile | TIER | Frames | Env calls p95 | Env tris p95 | Allocated bytes | allocationComplete | Stream ring/legacy count | Ring p95 ms | Legacy p95 ms |
-| --- | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
-| T3 | 3 | 24 | 22 | 1773459 | 414133074 (lower bound) | false | 10 / 10 | 206.700 | 87.700 |
-| T2 | 2 | 24 | 22 | 1773459 | 303958994 (lower bound) | false | 10 / 10 | 205.900 | 87.400 |
-| T2M | 1 | 24 | 15 | 449971 | 82803794 (lower bound) | false | 10 / 10 | 201.800 | 90.400 |
-| T1 | 1 | 0 | N/A | N/A | N/A (not captured) | false | 10 / 10 | 200.200 | 87.700 |
-| T0 | 0 | 24 | 8 | 287662 | 51034941 (lower bound) | false | 10 / 10 | 192.500 | 88.800 |
+| Profile | TIER | Frames | Env calls p95 | Env tris p95 | Allocated bytes | allocationComplete / missing | Stream ring / legacy count | Ring p95 ms | Legacy p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
+| T3 | 3 | 24 | 22 | 1773459 | 414133398 | true / none | 10 / 10 | 214.600 | 90.100 |
+| T2 | 2 | 24 | 22 | 1773459 | 303959318 | true / none | 10 / 10 | 208.800 | 90.000 |
+| T2M | 1 | 24 | 15 | 449971 | 82804118 | true / none | 10 / 10 | 193.900 | 90.400 |
+| T1 | 1 | 24 | 15 | 449971 | 66289050 | true / none | 10 / 10 | 200.500 | 91.000 |
+| T0 | 0 | 24 | 8 | 287662 | 51035265 | true / none | 10 / 10 | 202.900 | 90.900 |
 
-Every profile's named errors:
+Each profile has empty capture errors and empty `source.errors.mac`. Renderer info, all 30 allocation inventories, original frame/stream samples and startup/request diagnostics remain under `run/`. The committed `docs/gfx/ring_env_mac.json` is byte-identical to `run/ring_env_mac.json`, 23528 bytes, schema `hp.gfx.ring-env-mac/1`, with source/input pins and ten sample cell keys. It contains no licensed rows or coordinates beyond cell keys. The four Provides expressions and callable behavior pass (`deliverable_audit.json`); NX207 can consume all five rows.
 
-- `T3`: `environment allocation missing: water:texture not uploaded: b11007ad-35dd-4cb1-831a-0e60a76800d3`.
-- `T2`: `environment allocation missing: water:texture not uploaded: 535c20d6-d896-4e7d-8f35-00724f1c15a4`.
-- `T2M`: `environment allocation missing: water:texture not uploaded: d4c5eb9e-bd26-42bf-bc6e-32bb4c8bfc1b`.
-- `T1`: `environment probe incomplete: page.waitForFunction: Timeout 600000ms exceeded.`; `environment allocation missing: six allocation views: 0/6`; `ledger conversion refused: Apple ANGLE Metal renderer required`.
-- `T0`: `environment allocation missing: water:texture not uploaded: 7452d954-9bc0-4393-ab9f-b22b5796186a`.
+## F3 — ledger copy, inherited errors and exact CLI result
 
-Renderer info, per-view inventory and exact streams are retained in `run/ring_env_mac.json`, `run/allocations/` and `run/probe/probe.json`. The committed summary is byte-identical to `run/ring_env_mac.json`. T1's internal zero bytes/zero budget p95 are failure sentinels, not measurements.
+Only environment and stream fields were replaced in `$OUT/run/ledger_mac.json`; restoring those two fields proves every other field equals the committed ledger. `ring_budget.mjs`, `js/gfx/budget.js` and `docs/gfx/xb8c1_ledger.json` are unchanged. `run/derive_rows_mac.json` preserves the numeric derivation, labels the Apple target and splits `source.errors` into `mac:[]` and inherited errors on every profile.
 
-## Ledger copy and budget CLI
-
-`run/ledger_mac.json` is a copy of `docs/gfx/xb8c1_ledger.json` with only each selected profile's environment and stream replaced. A comparison restores those two fields and proves every other field equals the original. `run/derive_rows_mac.json` preserves all numeric `deriveRows` outputs, labels the requested Apple target and splits `source.errors` into `mac` and `inherited`. All five `fits` values remain false.
-
-Mac errors are explicit:
-
-- `T3`: `environment allocation is a lower bound or unverified`; `environment allocation missing: water:texture not uploaded: b11007ad-35dd-4cb1-831a-0e60a76800d3`.
-- `T2`: `environment allocation is a lower bound or unverified`; `environment allocation missing: water:texture not uploaded: 535c20d6-d896-4e7d-8f35-00724f1c15a4`.
-- `T2M`: `environment allocation is a lower bound or unverified`; `environment allocation missing: water:texture not uploaded: d4c5eb9e-bd26-42bf-bc6e-32bb4c8bfc1b`.
-- `T1`: `missing synchronized environment frames`; `incomplete environment probe`; `environment allocation is a lower bound or unverified`; `missing environment allocated bytes`; `ten paired ring/legacy cells required`; `environment probe incomplete: page.waitForFunction: Timeout 600000ms exceeded.`; `environment allocation missing: six allocation views: 0/6`; `ledger conversion refused: Apple ANGLE Metal renderer required`.
-- `T0`: `environment allocation is a lower bound or unverified`; `environment allocation missing: water:texture not uploaded: 7452d954-9bc0-4393-ab9f-b22b5796186a`.
-
-Inherited errors are five stale fingerprints (`sources`, `geometry`, `upstream`, `environment`, `lod`), the literal `RING_BUDGET` mismatch and incomplete whole-ring evidence on every row. Coverage/per-cell/card evidence remains inherited sample evidence; this run adds no whole-ring claim. The CLI exit is **1**, with both inherited errors and the Mac failures above; it is not described as inherited-only. T1's raw ten paired streams are intentionally absent from the refused ledger placeholder. The readonly CLI's `CPU SwiftShader; XH3 and Gate C required` provisional string is inherited budget text, not a description of these GPU captures. The separate Mac derived output uses the Apple label.
+The budget CLI exits **1 for inherited errors only**: five stale fingerprint groups (`sources`, `geometry`, `upstream`, `environment`, `lod`), five incomplete whole-ring evidence diagnostics and the literal `RING_BUDGET` mismatch. Coverage, per-cell and card evidence remain inherited; this ten-cell measurement does not establish whole-ring coverage or fit. The unchanged CLI's provisional CPU-renderer text below is inherited source text, not a description of this Metal capture.
 
 Exact command:
 
@@ -72,7 +63,7 @@ dl 300 node tools/gfx/ring_budget.mjs --check --ledger "$OUT/run/ledger_mac.json
 echo "exit=$?" > "$OUT/ring_budget_mac.exit"
 ```
 
-Verbatim retained stdout:
+Verbatim stdout (`ring_budget_mac.json`):
 
 ```json
 {
@@ -83,19 +74,10 @@ Verbatim retained stdout:
     "stale fingerprint: upstream",
     "stale fingerprint: environment",
     "stale fingerprint: lod",
-    "T3: environment allocation is a lower bound or unverified",
     "T3: incomplete whole-ring evidence",
-    "T2: environment allocation is a lower bound or unverified",
     "T2: incomplete whole-ring evidence",
-    "T2M: environment allocation is a lower bound or unverified",
     "T2M: incomplete whole-ring evidence",
-    "T1: missing synchronized environment frames",
-    "T1: incomplete environment probe",
-    "T1: environment allocation is a lower bound or unverified",
-    "T1: missing environment allocated bytes",
-    "T1: ten paired ring/legacy cells required",
     "T1: incomplete whole-ring evidence",
-    "T0: environment allocation is a lower bound or unverified",
     "T0: incomplete whole-ring evidence",
     "literal RING_BUDGET does not reproduce ledger"
   ],
@@ -104,8 +86,8 @@ Verbatim retained stdout:
       "residentCells": 0,
       "calls": 43,
       "tris": -1173459,
-      "residentMiB": -241.34807624816892,
-      "streamInMsPerCell": 206.69999998807907,
+      "residentMiB": -241.34838523864744,
+      "streamInMsPerCell": 214.59999999403954,
       "needCells": 12,
       "fits": false,
       "source": {
@@ -133,11 +115,10 @@ Verbatim retained stdout:
         "fallbackCardBytes": 458752,
         "memoryBytes": 1153706304,
         "memoryPass": false,
-        "pairedLegacyP95Ms": 87.69999998807907,
+        "pairedLegacyP95Ms": 90.09999999403954,
         "streamPass": false,
         "deficitCells": 12,
         "errors": [
-          "environment allocation is a lower bound or unverified",
           "incomplete whole-ring evidence"
         ]
       }
@@ -146,8 +127,8 @@ Verbatim retained stdout:
       "residentCells": 0,
       "calls": 28,
       "tris": -1373459,
-      "residentMiB": -187.47788581848144,
-      "streamInMsPerCell": 205.90000000596046,
+      "residentMiB": -187.47819480895996,
+      "streamInMsPerCell": 208.80000001192093,
       "needCells": 9,
       "fits": false,
       "source": {
@@ -175,11 +156,10 @@ Verbatim retained stdout:
         "fallbackCardBytes": 458752,
         "memoryBytes": 1153706304,
         "memoryPass": false,
-        "pairedLegacyP95Ms": 87.39999997615814,
+        "pairedLegacyP95Ms": 90,
         "streamPass": false,
         "deficitCells": 9,
         "errors": [
-          "environment allocation is a lower bound or unverified",
           "incomplete whole-ring evidence"
         ]
       }
@@ -188,8 +168,8 @@ Verbatim retained stdout:
       "residentCells": 0,
       "calls": 11,
       "tris": -269971,
-      "residentMiB": -33.967851638793945,
-      "streamInMsPerCell": 201.80000001192093,
+      "residentMiB": -33.96816062927246,
+      "streamInMsPerCell": 193.90000000596046,
       "needCells": 7,
       "fits": false,
       "source": {
@@ -217,21 +197,20 @@ Verbatim retained stdout:
         "fallbackCardBytes": 458752,
         "memoryBytes": 289549632,
         "memoryPass": false,
-        "pairedLegacyP95Ms": 90.40000000596046,
+        "pairedLegacyP95Ms": 90.39999997615814,
         "streamPass": false,
         "deficitCells": 7,
         "errors": [
-          "environment allocation is a lower bound or unverified",
           "incomplete whole-ring evidence"
         ]
       }
     },
     "T1": {
       "residentCells": 0,
-      "calls": 18,
-      "tris": 100000,
-      "residentMiB": 30,
-      "streamInMsPerCell": 0,
+      "calls": 3,
+      "tris": -349971,
+      "residentMiB": -33.21816444396973,
+      "streamInMsPerCell": 200.5,
       "needCells": 6,
       "fits": false,
       "source": {
@@ -247,8 +226,8 @@ Verbatim retained stdout:
           "streamInMsPerCell": "CPU ms per paired decode/build/publish"
         },
         "environmentP95": {
-          "calls": 0,
-          "tris": 0
+          "calls": 15,
+          "tris": 449971
         },
         "perCell": {
           "calls": 4,
@@ -259,15 +238,10 @@ Verbatim retained stdout:
         "fallbackCardBytes": 458752,
         "memoryBytes": 73510464,
         "memoryPass": false,
-        "pairedLegacyP95Ms": 0,
+        "pairedLegacyP95Ms": 91,
         "streamPass": false,
         "deficitCells": 6,
         "errors": [
-          "missing synchronized environment frames",
-          "incomplete environment probe",
-          "environment allocation is a lower bound or unverified",
-          "missing environment allocated bytes",
-          "ten paired ring/legacy cells required",
           "incomplete whole-ring evidence"
         ]
       }
@@ -276,8 +250,8 @@ Verbatim retained stdout:
       "residentCells": 0,
       "calls": 4,
       "tris": -247662,
-      "residentMiB": -28.6707124710083,
-      "streamInMsPerCell": 192.5,
+      "residentMiB": -28.671021461486816,
+      "streamInMsPerCell": 202.90000000596046,
       "needCells": 4,
       "fits": false,
       "source": {
@@ -305,11 +279,10 @@ Verbatim retained stdout:
         "fallbackCardBytes": 458752,
         "memoryBytes": 73510464,
         "memoryPass": false,
-        "pairedLegacyP95Ms": 88.7999999821186,
+        "pairedLegacyP95Ms": 90.90000000596046,
         "streamPass": false,
         "deficitCells": 4,
         "errors": [
-          "environment allocation is a lower bound or unverified",
           "incomplete whole-ring evidence"
         ]
       }
@@ -319,72 +292,63 @@ Verbatim retained stdout:
 }
 ```
 
-Verbatim retained exit file:
+Verbatim exit file:
 
 ```text
 exit=1
 ```
 
-## Validation commands and exits
+## Validation and selected-test controls
 
-`BASE` was captured before edits as the pinned SHA above. Commands use `dl(){ s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }` and owned `$OUT`. No full suite ran.
+Commands used the owned `$OUT=/Users/macstudio/hp-world-work/jobs-out/NX186F`, `$INPUT=$OUT/NX186-in`, pinned `$BASE=f5f3c337d84147808b189f8f8b3ce69eb7d7c8b0`, pipefail, and `dl(){ s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }`. No full suite ran.
 
 | Command / evidence | Exit / result |
 | --- | --- |
-| A0 sidecar, archive safety/list/extract, CSV hash (`input_verification.json`); final read-only `dl 30 python3 "$OUT/input_recheck.py"` (`input_final_audit.json`) | 0; both hashes match |
-| `dl 600 node --test --test-concurrency=1 tests/qa/nx186_ring_env_probe.test.mjs`, before module (`base-red.log`) | 1; `ERR_MODULE_NOT_FOUND` |
-| Same latest 13-case regression with module absent, confirmed absent on pinned base (`base-red-latest.log`) | 1; `ERR_MODULE_NOT_FOUND` |
-| Same final CPU regression (`unit-final.log`, `unit-final.exit`) | 0; 13 pass, 0 fail |
-| `dl 5400 node --max-old-space-size=2048 tools/qa/mac/ring_env_probe.mjs --input "$OUT/NX186-in/R0-ov" --out "$OUT/run" --profiles T3,T2,T2M,T1,T0 --sample-cells 10` (`gpu-run.log`) | 1; T1 renderer startup timeout / conversion refused |
-| Budget command above (`ring_budget_mac.json`, `.exit`) | 1; exact output above |
-| `dl 180 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --json --no-cache` (`selection-final.json`) | 0; `full:false`, 42/1414 files |
-| `dl 2400 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run --no-cache` (`selector-run.log`) | 1; first literal result below |
-| Same selector on final code (`selector-final.log`) | 1 |
-| `node "$OUT/audit_nx186.mjs"` (`deliverable_audit.json`) | 1; required T1 hardware evidence missing; Provides/source/input/scope/copy/privacy and other four profiles pass |
-| `dl 60 node "$OUT/brand_check.mjs"`; `git diff --stat "$BASE"`; `git diff --check "$BASE"` (`brand_scan.json`, `scope_final.json`) | 0; only required Apple calibration references; exact four-file scope |
+| A0: `dl 60 python3 -` archive/sidecar/hash/safety extraction (`input_verification.json`) | 0; both pins match |
+| New test file against the pinned-base module, `dl 600 node --test --test-concurrency=1 tests/qa/nx186_ring_env_probe.test.mjs` (`regression-final-on-base.log`, `.exit`, `regression-base-control.json`) | 1; original 13 pass, 7 added cases fail |
+| Same final CPU command (`unit-final.log`, `.exit`) | 0; 20 pass, 0 fail, no browser/GPU |
+| `dl 5400 node --max-old-space-size=2048 tools/qa/mac/ring_env_probe.mjs --input "$INPUT/R0-ov" --out "$OUT/run" --profiles T3,T2,T2M,T1,T0 --sample-cells 10` (`gpu-run.log`, `.exit`) | 0; all five complete |
+| Budget CLI above (`ring_budget_mac.json`, `.exit`) | 1; inherited only |
+| `dl 180 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --json --no-cache > "$OUT/selection.json"` | 0; full:false, 42/1414 files |
+| `dl 2400 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run --no-cache` (`selector-run.log`, `.exit`) | 1; literal result below; all own cases pass |
+| `dl 2400 python3 "$OUT/compare_selected_base.py"` (`base_comparison.json`, `base-compare/`) | 0; selected failure controls match pinned base |
+| `dl 60 node "$OUT/audit_nx186f.mjs"` (`deliverable_audit.json`) | 0; Provides, live rows, ledger copy, resource labels, source/input hashes, size and privacy pass |
+| `dl 60 node "$OUT/brand_check.mjs"`; `git diff --stat "$BASE"`; `git diff --check "$BASE"` (`brand_scan.json`, `scope_final.json`) | 0; exact four-file scope; only required hardware labels |
 
-The 13 CPU cases cover real `deriveRows` shape checks; six × four frames; profile/tier; ten + ten streams; unique allocation identities; closure uniforms; PMREM; all six private cube depth faces; stencil/MSAA; missing/unknown values; non-finite values; non-Metal and absent-lease rejection; subset labeling; failed rows; local pinned-asset routing; startup gate restoration; both Darwin paths/restoration; and CLI help/bad args. They start no browser or lease.
-
-First complete selector literal:
+Literal selector result:
 
 ```text
-TEST_SELECT pass=435 fail=21 files=42 ms=1132327 skip=10
+TEST_SELECT pass=447 fail=19 files=42 ms=784967 skip=10
 ```
 
-Final code selector completed with the literal result below (`selector-final.log`, `selector-final.exit`). All 13 NX186 cases passed. The 19 failures are a subset of the 21 case names/messages/counts reproduced identically on the pinned base; all eight original failure files are unchanged. Both native renderer cases now pass (`selector_final_comparison.json`).
+These unchanged selected files reproduce the same failure signatures, counts and exits on the pinned base and are **base/env**, not deliverable regressions. The paired controls use identical cwd, Node/preloads and selected-file plans. A further exact comparison verifies the entire failure event, including case/file/nesting, full unnormalized error message, code, assertion operator and primitive actual/expected values (`verify_full_base_messages.py`, `base_comparison.json`). Complete raw messages remain in each JSONL/log.
 
-```text
-TEST_SELECT pass=440 fail=19 files=42 ms=697875 skip=10
-```
+| base/env file | Current pass / fail | Base pass / fail | Comparison |
+| --- | --- | --- | --- |
+| `tests/e10_hermetic_census.test.mjs` | 2 / 1 | 2 / 1 | identical failure signatures |
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 2 / 4 | 2 / 4 | identical failure signatures |
+| `tests/nx87_overlap_fixture_contract.test.mjs` | 2 / 5 | 2 / 5 | identical failure signatures |
+| `tests/pages/build_pages.test.mjs` | 32 / 2 | 32 / 2 | identical failure signatures |
+| `tests/v2/i1e_activation.test.mjs` | 10 / 1 | 10 / 1 | identical failure signatures |
+| `tests/v2/nx07_migration_scope.test.mjs` | 1 / 2 | 1 / 2 | identical failure signatures |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 2 / 4 | 2 / 4 | identical failure signatures |
 
-All 21 first-run failures across eight unchanged test files reproduce identically on clean pinned-base bytes, including names/messages/counts (`base_comparison.json`, individual `base-compare/` logs). The isolated comparison had 51 pass / 21 fail on both current and base. These are **base/env** and do not alone affect GO/NO-GO:
+The fixture failures require Linux `/proc`, `prctl` or inherited release/census inputs. I1e's already-failed Linux cleanup fixture left an interval parent/grandchild; only descendants proven to belong to this test invocation were stopped after failure, with exact PID/PPID/start/command recorded (`selector_i1e_cleanup.json`, `selector_fixture_cleanup.json`). The paired controls apply the same post-failure cleanup and retain identities in `base_comparison.json`. Assertions and test sources were unchanged. Laptop CI must rerun the selected tests on Linux after merge.
 
-| base/env file | Current pass/fail | Base pass/fail |
-| --- | ---: | ---: |
-| `tests/e10_hermetic_census.test.mjs` | 2/1 | 2/1 |
-| `tests/nx86_mackit_negative_fixture.test.mjs` | 2/4 | 2/4 |
-| `tests/nx87_overlap_fixture_contract.test.mjs` | 2/5 | 2/5 |
-| `tests/pages/build_pages.test.mjs` | 32/2 | 32/2 |
-| `tests/v2/fixtures/nxjc/rendered.test.mjs` | 0/2 | 0/2 |
-| `tests/v2/i1e_activation.test.mjs` | 10/1 | 10/1 |
-| `tests/v2/nx07_migration_scope.test.mjs` | 1/2 | 1/2 |
-| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 2/4 | 2/4 |
+The focused regression includes all original allocation/ledger, count/tag/NaN, PMREM/depth, lease/Metal, Darwin restoration and CLI controls, plus startup diagnostics, the connected boot div, five intentional profile navigations, unuploaded/uploaded texture handling, version-zero mask upload, actual GL dimensions/mips and NPOT argument conversion. Earlier diagnostic runs are retained at `attempt-startup-diagnostics/` (exit 1, original T1 timeout) and `attempt-npot-diagnostics/` (exit 1, all profiles rendered but observer refused fractional NPOT storage). Their logs, exits and executed module snapshots are retained. Only the final complete batch supplies committed rows.
 
-Census/release checks are inherited failures. NX86/NX87/NX07/NX75 require Linux process supervision; I1e cleanup reads `/proc`; the native UI fixture encountered the same GPU lease timeout in the paired control. Failed interval fixtures were stopped only after matching owned PID, parent, start identity and exact fixture command, leaving assertions unchanged (`selector_fixture_cleanup.json`, `comparison_fixture_cleanup_final.json`, `comparison_fixture_cleanup_base.json`; final selector cleanup is separately retained).
+## Remaining gates and scope
 
-Earlier bounded attempts are retained: `attempt-lock-timeout/` (60-second lease timeout, zero browsers, exit 1), `attempt-lock-timeout-20m/` (20-minute lease timeout, zero browsers, exit 1), `attempt-sparse-assets/` (missing worktree GLBs, interrupted after diagnosis, exit 130; owned browser/lease cleaned), and `attempt-startup-gate/` (four Metal profiles, T1 timeout, exit 1). These used the A2 CLI with the corresponding owned output directory and then-current source, retained in the attempt metadata; each has a matching log/exit artifact. The paired current/base test argv and exits are retained per file in `base_comparison.json`. Failed profiles were never replaced with software numbers.
+There are no unresolved F1–F3 measurement blockers. Actual phone/laptop XH3 measurements, Gate C, R1 and whole-ring/card/fit approval remain open. This job changed only the probe, its CPU tests, the Mac summary and this report. It made no runtime/radius/ring-data change, no Gate chain update, no deployment/release/push, and used no child agents or installs/downloads. The selected-test environment failures alone do not affect this GO assessment.
 
-All four Provides expressions and callable exports pass. Final JSON is below 64 KiB; committed data contains no licensed rows/coordinates beyond cell keys. The final scope/brand checks and mandatory task-by-task review are retained at `$OUT/brand_scan.json`, `$OUT/scope_final.json`, `$OUT/self_review.md`. Required Apple calibration references are the only raw brand matches; they are explicitly required hardware labels, not product-world text.
-
-## Remaining gates
-
-T1 needs a successful renderer startup and its own 24 Metal environment frames plus allocation inventory. The four captured profiles still have one named unuploaded water texture each, so complete allocation is unproven. No phone/laptop XH3 measurements, Gate C approval, R1 approval or whole-ring fit are claimed. Gate B chain files and ready tokens were untouched. Feature work stopped at T+140; remaining work was validation/reporting/commit.
+The mandatory task-by-task final review is `$OUT/self_review.md`; it maps F1–F3, TASK 1–5 and A0–A4 to exact commands/evidence. This report is copied identically to `$OUT/NX186_REPORT.md` and `$OUT/NX186F_REPORT.md`.
 
 ## NX186 (2026-11-12)
 
-- Trên Darwin, đường tài nguyên Linux của ring_scale cần adapter có phạm vi và khôi phục trong finally. RSS của process gồm worker thread; số block của thư mục scratch không phải mức dùng toàn bộ APFS, cgroup hay tmpfs.
-- Kiểm kê môi trường phải theo identity cấp phát, đọc cả uniform do onBeforeCompile giữ trong renderer properties, PMREM cubeUV/ping-pong và sáu depth attachment của cube. Mục chưa lộ hoặc chưa định cỡ phải có tên và giữ allocationComplete=false.
-- p95 môi trường là p95 của tổng water/sky/HLOD trong cùng 24 khung. Stream local đo transport/decode/build/publish, không bao gồm upload/compile GPU. Số Apple M5 không thay bằng chứng điện thoại/laptop và không mở XH3, Gate C hay R1.
-- Nếu profile chưa tạo renderer, giữ hàng thất bại và từ chối chuyển ledger; không lấy GPU/profile khác để điền. Blob asset còn trong Git local có thể phục vụ qua adapter chỉ đọc, có pin và kiểm hash, không tải mạng hoặc ghi vào source.
+- Trên Darwin, adapter fs chỉ đổi hai đường Linux đã nêu, dùng RSS chung của process/worker và khối đĩa trong scratch riêng; luôn khôi phục trong finally. Không gọi các số này là cgroup hoặc tmpfs toàn volume.
+- QA đổi profile trên cùng trang phải ghi navigation-intent của boot-session. Ba lần khởi động chưa ổn định có thể chặn profile thứ tư trước khi __hp xuất hiện; không xoá storage hoặc tắt guard. Boot dialog thực là div, cần kiểm isConnected thay cho open. Lưu console/pageerror/request/GLB status và hp keys trước khi chẩn đoán lỗi shader.
+- Rain roof mask uRoof là DataTexture 9×9 RGBA8, chưa có needsUpdate khi trời quang. initTexture bỏ qua version 0; phải đánh dấu upload rồi kiểm WebGLTexture thật và storage GL, tính đủ 324 byte, không bỏ sót âm thầm.
+- Kiểm kê texture theo WebGL allocation identity và lệnh cấp phát thực, kể cả ép kiểu GLsizei của số mip NPOT; 4500×2750 nhận 13 mip từ tham số JS 13.1357092861044. Tính đủ PMREM cubeUV/ping-pong, sáu depth face, stencil/MSAA và uniform closure; mục chưa rõ phải có tên và giữ allocationComplete=false.
+- p95 môi trường dùng tổng water/sky/HLOD đồng bộ trong 24 khung; stream local đo CPU transport/decode/build/publish, không gồm upload/compile GPU. Tách lỗi Mac khỏi fingerprint/RING_BUDGET/coverage kế thừa. Số Apple M5 không thay bằng chứng điện thoại/laptop và không mở XH3, Gate C hay R1.
 
-STATUS: NO-GO: T1 has no verified Metal renderer, 24 environment frames or allocation inventory
+STATUS: GO

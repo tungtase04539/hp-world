@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
+import { NAV_INTENT_KEY } from '../../../js/reloadloop.js';
 
 export const RING_ENV_MAC_SCHEMA = 'hp.gfx.ring-env-mac/1';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -210,6 +211,63 @@ async function pinnedAssets(out) {
   } };
 }
 
+// Observe before navigation: the inherited renderer wait can fail before __hp
+// is published, so its later profile diagnostics cannot explain that failure.
+export function attachStartupDiagnostics(page, { out, save = write }) {
+  let current;
+  const pathname = url => { try { return new URL(url).pathname; } catch { return String(url); } };
+  const push = (key, value) => { if (current && current[key].length < 1000) current[key].push(value); };
+  page.on('console', message => push('console', { type: message.type(), text: message.text(),
+    location: { ...message.location(), url: pathname(message.location()?.url ?? '') } }));
+  page.on('pageerror', error => push('pageErrors', error.stack || String(error)));
+  page.on('requestfailed', request => push('requestFailures', { path: pathname(request.url()), error: request.failure()?.errorText ?? null }));
+  page.on('response', response => {
+    const row = { path: pathname(response.url()), status: response.status() };
+    if (/\.glb(?:\.part\d+)?$/i.test(row.path)) push('assetGlbResponses', row);
+    if (row.status >= 400) push('httpErrors', row);
+  });
+  return {
+    begin(url) {
+      const profile = new URL(url).searchParams.get('qaProfile');
+      current = profile in TIERS ? { profile, startedAt: new Date().toISOString(),
+        console: [], pageErrors: [], requestFailures: [], assetGlbResponses: [], httpErrors: [] } : null;
+    },
+    async capture(error) {
+      if (!current) return null;
+      const row = structuredClone(current);
+      row.error = error ? error.stack || String(error) : null;
+      try {
+        row.lastWindowHp = await page.evaluate(() => {
+          const h = window.__hp, start = document.getElementById('startBtn'), boot = document.getElementById('bootLoopDialog');
+          return { hpKeys: Object.keys(h ?? {}), renderer: !!h?.renderer, profile: h?.gfx?.profile?.id ?? null,
+            tier: h?.tier ?? null, gpu: h?.gpu ?? null, readyState: document.readyState,
+            startLoading: start?.classList.contains('loading') ?? null,
+            bootError: boot?.isConnected ? boot.innerText : null, canvasCount: document.querySelectorAll('canvas').length };
+        });
+      } catch (snapshotError) { row.lastWindowHp = { error: snapshotError.message }; }
+      row.finishedAt = new Date().toISOString();
+      save(path.join(out, row.profile + '-startup.json'), row);
+      return row;
+    },
+  };
+}
+
+// Each profile change is an intentional QA navigation. Use the production
+// marker, preserving all other storage and the crash-recovery guard itself.
+export async function markProbeNavigation(page) {
+  return page.evaluate(key => {
+    sessionStorage.setItem(key, String(Date.now()));
+    return { marked: true, fromPath: location.pathname, profile: window.__hp?.gfx?.profile?.id ?? null };
+  }, NAV_INTENT_KEY);
+}
+
+export async function waitForRendererOrBootFailure(page, options = { timeout: 600000 }) {
+  await page.waitForFunction(() => window.__hp?.renderer || document.getElementById('bootLoopDialog')?.isConnected, null, options);
+  const failure = await page.evaluate(() => document.getElementById('bootLoopDialog')?.isConnected
+    ? document.getElementById('bootLoopDialog').innerText : null);
+  if (failure) throw Error('renderer startup blocked: ' + failure);
+}
+
 // Native asynchronous warm-up can still need real submissions after __hp is
 // published. Keep the original readiness predicate; close its gate before the
 // original probe installs counters and captures any measurement frames.
@@ -217,10 +275,61 @@ export async function allowStartupFrames(page) {
   await page.evaluate(() => { window.__xb8c1RenderGate.allow = true; });
   try {
     await page.waitForFunction(() => window.__hp?.teleport && !document.getElementById('startBtn')?.classList.contains('loading') ||
-      document.getElementById('bootLoopDialog')?.open, null, { timeout: 600000 });
+      document.getElementById('bootLoopDialog')?.isConnected, null, { timeout: 600000 });
+    const failure = await page.evaluate(() => document.getElementById('bootLoopDialog')?.isConnected
+      ? document.getElementById('bootLoopDialog').innerText : null);
+    if (failure) throw Error('warm startup blocked: ' + failure);
     return await page.evaluate(() => ({ profile: window.__hp.gfx?.profile?.id, tier: window.__hp.tier,
       gpu: window.__hp.gpu, startupSubmissions: window.__xb8c1RenderGate.submitted }));
   } finally { await page.evaluate(() => { window.__xb8c1RenderGate.allow = false; }).catch(() => {}); }
+}
+
+// WebGL does not expose texture dimensions through a query. Record the exact
+// storage calls against the bound WebGLTexture before boot; do not infer an
+// uploaded allocation merely from a Three Texture's CPU image dimensions.
+export function observeTextureStorage(scope = globalThis) {
+  if (scope.__nx186TextureStorage) return scope.__nx186TextureStorage;
+  const observer = scope.__nx186TextureStorage = { textures: new Map() };
+  for (const prototype of new Set([scope.WebGLRenderingContext?.prototype, scope.WebGL2RenderingContext?.prototype].filter(Boolean))) {
+    const binding = (gl, target) => {
+      if (target === gl.TEXTURE_2D) return gl.TEXTURE_BINDING_2D;
+      if (target === gl.TEXTURE_3D) return gl.TEXTURE_BINDING_3D;
+      if (target === gl.TEXTURE_2D_ARRAY) return gl.TEXTURE_BINDING_2D_ARRAY;
+      if (target === gl.TEXTURE_CUBE_MAP || target >= gl.TEXTURE_CUBE_MAP_POSITIVE_X && target < gl.TEXTURE_CUBE_MAP_POSITIVE_X + 6)
+        return gl.TEXTURE_BINDING_CUBE_MAP;
+    };
+    for (const method of ['texStorage2D', 'texStorage3D', 'texImage2D', 'texImage3D', 'generateMipmap', 'deleteTexture']) {
+      const original = prototype[method]; if (typeof original !== 'function') continue;
+      prototype[method] = function (...args) {
+        const result = original.apply(this, args);
+        if (method === 'deleteTexture') { observer.textures.delete(args[0]); return result; }
+        const target = args[0], parameter = binding(this, target);
+        if (parameter === undefined) return result;
+        const texture = this.getParameter(parameter); if (!texture) return result;
+        if (method.startsWith('texStorage')) {
+          // WebIDL GLsizei converts fractional JS values to integers. Three's
+          // NPOT mip calculation can pass log2(maxDimension)+1 unfloored.
+          observer.textures.set(texture, { target, levels: Math.trunc(args[1]), internalFormat: args[2],
+            width: Math.trunc(args[3]), height: Math.trunc(args[4]), depth: method === 'texStorage3D' ? Math.trunc(args[5]) : 1, method });
+        } else if (method === 'generateMipmap') {
+          const old = observer.textures.get(texture);
+          if (old) old.generatedMipmaps = true;
+        } else {
+          const is3d = method === 'texImage3D', source = args[5];
+          const width = is3d || args.length >= 9 ? args[3] : source?.videoWidth || source?.naturalWidth || source?.width;
+          const height = is3d || args.length >= 9 ? args[4] : source?.videoHeight || source?.naturalHeight || source?.height;
+          const old = observer.textures.get(texture) ?? { target, planes: {} };
+          old.planes ??= {};
+          old.planes[target + ':' + args[1]] = { width, height, depth: is3d ? args[5] : 1,
+            internalFormat: args[2], level: args[1], format: args[is3d ? 7 : args.length >= 9 ? 6 : 3],
+            type: args[is3d ? 8 : args.length >= 9 ? 7 : 4] };
+          old.method = method; observer.textures.set(texture, old);
+        }
+        return result;
+      };
+    }
+  }
+  return observer;
 }
 
 // The served copy gets two observation hooks. No source file is modified, and
@@ -229,6 +338,7 @@ export function instrumentAllocationSource(source) {
   const marker = 'this.setRenderTarget = function ( renderTarget, activeCubeFace = 0, activeMipmapLevel = 0 ) {';
   if (source.split(marker).length !== 2) throw Error('Three setRenderTarget observation seam changed');
   const setup = `
+(${observeTextureStorage.toString()})(globalThis);
 const nx186Allocation = globalThis.__nx186Allocation = {
  targets: new Map(), pmrems: new Set(), generators: new Set(),
  record(renderer, target) {
@@ -265,7 +375,8 @@ export async function collectEnvironmentAllocation(control) {
   const gpu = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   if (!/ANGLE.*Metal/i.test(gpu) || !/Apple/i.test(gpu) || /SwiftShader|software|D3D11/i.test(gpu))
     throw Error('Apple ANGLE Metal renderer required: ' + gpu);
-  const allocations = [], unknown = [], expected = [], seen = new Map(), ids = new Map();
+  const allocations = [], unknown = [], expected = [], seen = new Map(), ids = new Map(), textureUploads = [], textureIssues = [], attempted = new Set();
+  const storageObserver = control?.textureStorage ?? globalThis.__nx186TextureStorage;
   let nextId = 0;
   const id = object => { if (!ids.has(object)) ids.set(object, 'a' + (++nextId)); return ids.get(object); };
   const add = (object, subsystem, kind, bytes, roles = [kind], detail) => {
@@ -306,27 +417,76 @@ export async function collectEnvironmentAllocation(control) {
     } while (true);
     return bytes;
   };
-  const texture = (t, owner, kind = 'texture', roles = [kind]) => {
-    const actual = r.properties.get(t).__webglTexture;
-    if (!actual || !gl.isTexture(actual)) { unknown.push(owner + ':' + kind + ' not uploaded: ' + (t.name || t.uuid)); return; }
-    try { add(actual, owner, kind, textureSize(t), roles); }
+  const texture = (t, owner, kind = 'texture', roles = [kind], uniform = '') => {
+    if (!t) { unknown.push(owner + ':' + kind + ' missing texture: ' + uniform); return; }
+    let actual = r.properties.get(t).__webglTexture;
+    if ((!actual || !gl.isTexture(actual)) && !attempted.has(t)) {
+      attempted.add(t);
+      const attempt = { uuid: t.uuid ?? null, name: t.name || '(unnamed)', uniform, uploaded: false };
+      textureUploads.push(attempt);
+      // DataTexture's constructor leaves version zero. Clear-weather rain never
+      // dirties its 9x9 roof mask, and initTexture intentionally skips version 0.
+      if (t.version === 0 && !t.isRenderTargetTexture && !t.isExternalTexture && t.image) {
+        t.needsUpdate = true; attempt.forcedNeedsUpdate = true;
+      }
+      try { r.initTexture?.(t); } catch (error) { attempt.error = error.message; }
+      actual = r.properties.get(t).__webglTexture;
+      attempt.uploaded = !!actual && gl.isTexture(actual);
+    }
+    const label = (t.name || t.uuid || '(unnamed)') + (uniform ? ' at ' + uniform : '');
+    if (!actual || !gl.isTexture(actual)) { unknown.push(owner + ':' + kind + ' not uploaded: ' + label); return; }
+    try {
+      const storage = storageObserver?.textures.get(actual);
+      if (!storage && !control) { unknown.push(owner + ':' + kind + ' GL storage unobserved: ' + label); return; }
+      const bytes = storage ? storageBytes(storage) : textureSize(t);
+      if (!Number.isFinite(bytes) || bytes <= 0) {
+        unknown.push(owner + ':' + kind + ' GL storage unsized: ' + label);
+        textureIssues.push({ name: t.name || '(unnamed)', uuid: t.uuid ?? null, uniform, storage }); return;
+      }
+      add(actual, owner, kind, bytes, roles, { name: t.name || '(unnamed)', uuid: t.uuid ?? null, uniform,
+        storage: storage ?? { method: 'CPU allocation control' } });
+    }
     catch { unknown.push(owner + ':' + kind + ' unknown format: ' + t.format + '/' + t.type); }
   };
-  const scan = (value, owner, visited = new Set()) => {
+  const scan = (value, owner, visited = new Set(), uniform = owner + '.material') => {
     if (!value || typeof value !== 'object' || visited.has(value)) return;
     visited.add(value);
-    if (value.isTexture) { texture(value, owner); return; }
+    if (value.isTexture) { texture(value, owner, 'texture', ['texture'], uniform); return; }
     if (value.isBufferGeometry) { geometry(value, owner); return; }
     if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer || value.isObject3D) return;
     // onBeforeCompile uniforms can live in renderer properties rather than on
     // the material (notably the HLOD window atlas and shared water inputs).
-    if (value.isMaterial) scan(r.properties.get(value).uniforms, owner, visited);
-    for (const [key, v] of Object.entries(value)) if (!['parent', 'renderer', 'scene', 'camera'].includes(key)) scan(v, owner, visited);
+    if (value.isMaterial) scan(r.properties.get(value).uniforms, owner, visited, uniform + '.uniforms');
+    for (const [key, v] of Object.entries(value)) if (!['parent', 'renderer', 'scene', 'camera'].includes(key)) scan(v, owner, visited, uniform + '.' + key);
   };
   const rbBpp = new Map([[gl.DEPTH_COMPONENT16, 2], [gl.DEPTH_COMPONENT24, 4],
     [gl.DEPTH_COMPONENT32F, 4], [gl.DEPTH24_STENCIL8, 4], [gl.DEPTH32F_STENCIL8, 8],
     [gl.RGBA8, 4], [gl.SRGB8_ALPHA8, 4], [gl.RGBA16F, 8], [gl.RGBA32F, 16],
     [gl.R8, 1], [gl.R16F, 2], [gl.RG16F, 4], [gl.RG32F, 8], [gl.RGB8, 3]]);
+  const textureBpp = new Map([...rbBpp, [gl.RG8, 2], [gl.R32F, 4], [gl.RGB16F, 6], [gl.RGB32F, 12], [gl.SRGB8, 3]]
+    .filter(([format]) => typeof format === 'number'));
+  const storageBytes = storage => {
+    const plane = (p, levels = 1, shrinkDepth = false) => {
+      let bpp = textureBpp.get(p.internalFormat);
+      if (!bpp) {
+        const channels = new Map([[gl.RED, 1], [gl.RG, 2], [gl.RGB, 3], [gl.RGBA, 4]]).get(p.format ?? p.internalFormat);
+        const channelBytes = new Map([[gl.UNSIGNED_BYTE, 1], [gl.HALF_FLOAT, 2], [gl.FLOAT, 4]]).get(p.type);
+        bpp = channels * channelBytes;
+      }
+      if (!finiteNumber(bpp) || !Number.isInteger(levels) || levels < 1) return NaN;
+      let bytes = 0;
+      for (let level = 0; level < levels; level++) bytes += Math.max(1, Math.floor(p.width / 2 ** level)) *
+        Math.max(1, Math.floor(p.height / 2 ** level)) * (shrinkDepth ? Math.max(1, Math.floor(p.depth / 2 ** level)) : p.depth) * bpp;
+      return bytes;
+    };
+    if (storage.levels) return plane(storage, storage.levels, storage.target === gl.TEXTURE_3D) * (storage.target === gl.TEXTURE_CUBE_MAP ? 6 : 1);
+    const planes = Object.values(storage.planes ?? {});
+    if (!planes.length) return NaN;
+    if (storage.generatedMipmaps) return planes.filter(p => p.level === 0).reduce((sum, p) =>
+      sum + plane(p, 1 + Math.floor(Math.log2(Math.max(p.width, p.height, storage.target === gl.TEXTURE_3D ? p.depth : 1))), storage.target === gl.TEXTURE_3D), 0);
+    return planes.reduce((sum, p) => sum + plane(p), 0);
+  };
+  const finiteNumber = n => typeof n === 'number' && Number.isFinite(n) && n > 0;
   const renderbuffer = (buffer, owner, kind, label) => {
     if (!buffer || !gl.isRenderbuffer(buffer)) { unknown.push(label + ' unexposed renderbuffer'); return; }
     const previous = gl.getParameter(gl.RENDERBUFFER_BINDING);
@@ -350,7 +510,7 @@ export async function collectEnvironmentAllocation(control) {
     const kind = registry.pmrems.has(target) ? 'pmrem' : 'target';
     for (const t of target.textures ?? [target.texture]) {
       expected.push(label + ':' + kind);
-      texture(t, owner, kind, [kind, 'texture']);
+      texture(t, owner, kind, [kind, 'texture'], label + '.texture');
       const actual = r.properties.get(t).__webglTexture;
       const row = seen.get(actual); if (row) row.owners.push(label);
     }
@@ -380,7 +540,7 @@ export async function collectEnvironmentAllocation(control) {
     const owner = subsystemOf(o); if (!['water', 'sky', 'hlod'].includes(owner)) return;
     geometry(o.geometry, owner);
     for (const a of [o.instanceMatrix, o.instanceColor].filter(Boolean)) add(a, owner, 'geometry', a.array?.byteLength);
-    for (const material of [o.material].flat().filter(Boolean)) scan(material, owner);
+    for (const material of [o.material].flat().filter(Boolean)) scan(material, owner, new Set(), owner + '.material:' + (material.name || o.name || '(unnamed)'));
   });
   for (const generator of registry.generators) if (generator._renderer === r) {
     for (const mesh of generator._lodMeshes ?? []) { geometry(mesh.geometry, 'sky'); scan(mesh.material, 'sky'); }
@@ -392,14 +552,16 @@ export async function collectEnvironmentAllocation(control) {
   if (h.scene.environment?.mapping !== CubeUVReflectionMapping) unknown.push('sky:pmrem cubeUV mapping missing');
   else for (const owner of ['sky', 'water', 'hlod']) texture(h.scene.environment, owner, 'pmrem', ['pmrem', 'texture']);
   return { profile: h.gfx?.profile?.id, tier: h.tier, gpu, allocations, expected,
-    unknown: [...new Set(unknown)], rendererInfo: { memory: { ...r.info.memory }, render: { ...r.info.render }, programs: r.info.programs.length },
-    method: 'unique Three BufferAttributes / actual WebGL texture and renderbuffer identities; all live observed targets; depth/stencil dimensions, format and samples queried; D24 charged four bytes; excludes driver alignment/overhead' };
+    unknown: [...new Set(unknown)], textureUploads, textureIssues,
+    rendererInfo: { memory: { ...r.info.memory }, render: { ...r.info.render }, programs: r.info.programs.length },
+    method: 'unique Three BufferAttributes / actual WebGL texture and renderbuffer identities; unuploaded reachable textures initialized before inventory; texture storage calls observed against bound GL objects; all live observed targets; depth/stencil dimensions, format and samples queried; D24 charged four bytes; excludes driver alignment/overhead' };
 }
 
 // Borrowing wrapper captures allocation after each of the original six views,
 // before runRingProbe navigates away and disposes its own context.
 async function allocationBrowser(browser, samples, out, leaseHeld, assets, startup) {
   const source = instrumentAllocationSource(fs.readFileSync(path.join(ROOT, 'lib/three.module.js'), 'utf8'));
+  const navigations = [];
   return { async newContext(options) {
     if (!leaseHeld()) throw Error('gpulock lease required before browser context');
     const context = await browser.newContext(options);
@@ -412,13 +574,45 @@ async function allocationBrowser(browser, samples, out, leaseHeld, assets, start
     return new Proxy(context, { get(target, key) {
       if (key === 'newPage') return async () => {
         const page = await context.newPage();
+        const diagnostics = attachStartupDiagnostics(page, { out: path.join(path.dirname(out), 'probe') });
+        const startupFailed = async error => {
+          const detail = await diagnostics.capture(error);
+          if (!detail) return;
+          const cause = detail.pageErrors[0]?.split('\n').slice(0, 3).join(' ') ||
+            detail.console.find(m => m.type === 'error')?.text || detail.lastWindowHp.bootError || error.message;
+          startup[detail.profile] = { failed: true, diagnosticFile: 'probe/' + detail.profile + '-startup.json',
+            blocker: 'startup blocker: ' + cause.slice(0, 1600), hpKeys: detail.lastWindowHp.hpKeys ?? [],
+            assetGlbResponses: detail.assetGlbResponses.length, failedRequests: detail.requestFailures.length };
+          console.log(JSON.stringify({ stage: 'startup-failed', profile: detail.profile, ...startup[detail.profile] }));
+        };
         return new Proxy(page, { get(targetPage, prop) {
+          if (prop === 'goto') return async (url, ...args) => {
+            diagnostics.begin(url);
+            const previous = page.url(), next = new URL(url);
+            if (/^http:\/\/127\.0\.0\.1:/.test(previous) && new URL(previous).origin === next.origin) {
+              navigations.push({ ...await markProbeNavigation(page), toPath: next.pathname, toProfile: next.searchParams.get('qaProfile') });
+              write(path.join(path.dirname(out), 'probe/navigations.json'), navigations);
+            }
+            try { return await page.goto(url, ...args); }
+            catch (error) { await startupFailed(error); throw error; }
+          };
+          if (prop === 'waitForFunction') return async (...args) => {
+            try {
+              if (typeof args[0] === 'function' && args[0].toString().includes('window.__hp?.renderer'))
+                return await waitForRendererOrBootFailure(page, args[2]);
+              return await page.waitForFunction(...args);
+            }
+            catch (error) { await startupFailed(error); throw error; }
+          };
           if (prop === 'evaluate') return async (...args) => {
             const value = await page.evaluate(...args);
             if (typeof args[0] === 'function' && args[0].toString().includes('window.__xb8c1RenderGate={allow:false')) {
               if (!leaseHeld()) throw Error('gpulock lease required for startup frames');
-              const observation = await allowStartupFrames(page);
-              startup[observation.profile] = observation;
+              let observation;
+              try { observation = await allowStartupFrames(page); }
+              catch (error) { await startupFailed(error); throw error; }
+              await diagnostics.capture();
+              startup[observation.profile] = { ...observation, diagnosticFile: 'probe/' + observation.profile + '-startup.json' };
               write(path.join(out, observation.profile + '_startup.json'), observation);
               console.log(JSON.stringify({ stage: 'startup-ready', ...observation }));
             }
@@ -529,6 +723,7 @@ export async function runRingEnvProbe(options = {}) {
         allocationComplete: captures.length === 6 && missing.length === 0, missing,
         peakView: peak?.view ?? null, views: captures.length };
       if (!row.pass) errors.push('environment probe incomplete' + (row.error ? ': ' + row.error.split('\n')[0] : ''));
+      if (startup[profile]?.blocker) errors.push(startup[profile].blocker);
       if (row.pageErrors?.length) errors.push('environment page errors: ' + row.pageErrors.length);
       if (row.consoleErrors?.length) errors.push('environment console errors: ' + row.consoleErrors.length + '; see probe/probe.json');
       if (!probe.stream[profile]?.complete) errors.push('ten paired stream cells incomplete' + (probe.stream[profile]?.error ? ': ' + probe.stream[profile].error.split('\n')[0] : ''));
@@ -613,7 +808,7 @@ async function main(args) {
   }
   optionsChecked(options);
   const result = await runRingEnvProbe(options);
-  if (result.errors.length) process.exitCode = 1;
+  if (!result.complete) process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

@@ -8,12 +8,16 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import { deriveRows, TIERMAP } from '../../tools/gfx/ring_budget.mjs';
 import * as Three from '../../lib/three.core.js';
+import * as ringEnvMac from '../../tools/qa/mac/ring_env_probe.mjs';
+import { createBootSession } from '../../js/boot_session.js';
+import { NAV_INTENT_KEY } from '../../js/reloadloop.js';
 import {
   RING_ENV_MAC_SCHEMA, allocationVerdict, toLedgerProfiles, withDarwinResourceAdapter, instrumentAllocationSource,
   collectEnvironmentAllocation,
   annotateMacRows, createAssetFallback,
   allowStartupFrames,
 } from '../../tools/qa/mac/ring_env_probe.mjs';
+const { attachStartupDiagnostics, observeTextureStorage } = ringEnvMac;
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const feed = () => ({
@@ -329,4 +333,155 @@ test('CLI help and bad arguments do not start scale or GPU work', () => {
     ['--input', root, '--out', root, '--profiles', 'T3,T3']]) {
     const bad = run(args); assert.equal(bad.status, 1, bad.stdout); assert.match(bad.stderr, /input|out|argument|profile|sample/i);
   }
+});
+
+test('startup failures retain console, page errors, failed requests, GLB statuses and last hp keys', async () => {
+  const listeners = new Map(), saved = new Map();
+  const page = { on(event, fn) { listeners.set(event, fn); },
+    async evaluate() { return { hpKeys: ['boot'], renderer: false, profile: null, tier: null, gpu: null }; } };
+  const diagnostic = attachStartupDiagnostics(page, { out: '/owned/probe', save: (file, value) => saved.set(file, value) });
+  diagnostic.begin('http://127.0.0.1:1234/index.html?qaProfile=T1&qaTier=1');
+  listeners.get('console')({ type: () => 'error', text: () => 'fabric_mat duplicate declaration',
+    location: () => ({ url: 'http://127.0.0.1:1234/js/gfx/materials/fabric.js', lineNumber: 8 }) });
+  listeners.get('pageerror')(new Error('startup material failed'));
+  listeners.get('requestfailed')({ url: () => 'http://127.0.0.1:1234/assets/missing.glb',
+    failure: () => ({ errorText: 'net::ERR_FAILED' }) });
+  listeners.get('response')({ url: () => 'http://127.0.0.1:1234/assets/model.glb.part0', status: () => 200 });
+  listeners.get('response')({ url: () => 'http://127.0.0.1:1234/assets/missing.glb', status: () => 404 });
+  await diagnostic.capture(new Error('renderer startup timed out'));
+  const row = saved.get('/owned/probe/T1-startup.json');
+  assert.equal(row.profile, 'T1');
+  assert.match(row.error, /renderer startup timed out/);
+  assert.match(row.console[0].text, /fabric_mat/);
+  assert.match(row.pageErrors[0], /startup material failed/);
+  assert.equal(row.requestFailures[0].path, '/assets/missing.glb');
+  assert.deepEqual(row.assetGlbResponses.map(r => r.status), [200, 404]);
+  assert.deepEqual(row.lastWindowHp.hpKeys, ['boot']);
+  diagnostic.begin('http://127.0.0.1:1234/index.html?qaProfile=T0');
+  await diagnostic.capture(new Error('next profile'));
+  assert.deepEqual(saved.get('/owned/probe/T0-startup.json').console, []);
+  assert.match(row.console[0].text, /fabric_mat/, 'next navigation must not mutate retained evidence');
+});
+
+test('unuploaded water texture is named; explicit upload counts actual GL storage once', async () => {
+  const control = allocationControls();
+  const water = { isTexture: true, uuid: 'water-unuploaded', name: 'city lights',
+    image: { width: 8, height: 4 }, format: Three.RGBAFormat, type: Three.UnsignedByteType, generateMipmaps: false };
+  control.hp.scene.traverse(o => { if (o.sys === 'water') control.get(o.material).uniforms = { tCityLights: { value: water } }; });
+  const absent = await collectEnvironmentAllocation(control), verdict = allocationVerdict(absent);
+  assert.equal(verdict.allocationComplete, false);
+  assert.ok(verdict.missing.some(e => /water:texture not uploaded:.*city lights.*tCityLights/.test(e)), verdict.missing.join('; '));
+  const uploaded = [];
+  control.hp.renderer.initTexture = t => { uploaded.push(t); control.get(t).__webglTexture = { kind: 'texture' }; };
+  const present = await collectEnvironmentAllocation(control), counted = allocationVerdict(present);
+  assert.equal(counted.allocationComplete, true, counted.missing.join('; '));
+  assert.deepEqual(uploaded, [water]);
+  assert.equal(counted.allocatedBytes, 4396 + 128);
+  assert.ok(present.textureUploads.some(t => t.uploaded && /tCityLights/.test(t.uniform)));
+});
+
+test('texture observer sizes immutable storage, cube faces and mip levels using actual bound GL objects', () => {
+  class FakeGL {
+    constructor() { Object.assign(this, { TEXTURE_2D: 3553, TEXTURE_CUBE_MAP: 34067,
+      TEXTURE_CUBE_MAP_POSITIVE_X: 34069, TEXTURE_BINDING_2D: 32873,
+      TEXTURE_BINDING_CUBE_MAP: 34068, TEXTURE_3D: 32879, TEXTURE_BINDING_3D: 32874,
+      TEXTURE_2D_ARRAY: 35866, TEXTURE_BINDING_2D_ARRAY: 35869 }); }
+    getParameter() { return this.bound; }
+    texStorage2D(...args) { this.lastCall = args; }
+    texStorage3D(...args) { this.lastCall = args; }
+    texImage2D(...args) { this.lastCall = args; }
+    texImage3D(...args) { this.lastCall = args; }
+    deleteTexture() {}
+    generateMipmap() {}
+  }
+  const scope = { WebGL2RenderingContext: FakeGL }, observer = observeTextureStorage(scope), gl = new FakeGL();
+  const texture = {}; gl.bound = texture;
+  gl.texStorage2D(gl.TEXTURE_2D, 4, 32856, 8, 4);
+  assert.deepEqual(gl.lastCall, [3553, 4, 32856, 8, 4], 'native call remains unchanged');
+  assert.deepEqual(observer.textures.get(texture), { target: 3553, levels: 4, internalFormat: 32856, width: 8, height: 4, depth: 1, method: 'texStorage2D' });
+  gl.texStorage2D(gl.TEXTURE_CUBE_MAP, 1, 34842, 4, 4);
+  assert.equal(observer.textures.get(texture).target, gl.TEXTURE_CUBE_MAP);
+  assert.equal(observeTextureStorage(scope), observer, 'install once per realm');
+  gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.log2(4500), 35907, 4500, 2750);
+  assert.equal(observer.textures.get(texture).levels, 13, 'GLsizei truncates the NPOT mip-level argument');
+  assert.equal(gl.lastCall[1], 1 + Math.log2(4500), 'observation does not alter the original native arguments');
+  gl.deleteTexture(texture);
+  assert.equal(observer.textures.has(texture), false);
+});
+
+test('version-zero rain roof mask is marked for upload and sized from GL storage rather than CPU metadata', async () => {
+  const control = allocationControls(), mask = new Three.DataTexture(new Uint8Array(9 * 9 * 4), 9, 9);
+  mask.name = 'rain roof mask';
+  assert.equal(mask.version, 0, 'production clear-weather mask has not requested upload');
+  control.hp.scene.traverse(o => { if (o.sys === 'water') control.get(o.material).uniforms = { uRoof: { value: mask } }; });
+  control.textureStorage = { textures: new Map() };
+  control.hp.renderer.initTexture = t => {
+    if (!t.version) return;
+    const actual = { kind: 'texture' }; control.get(t).__webglTexture = actual;
+    // Deliberately differ from CPU image dimensions: the allocation call wins.
+    control.textureStorage.textures.set(actual, { target: 3553, levels: 4, internalFormat: control.gl.RGBA8,
+      width: 8, height: 4, depth: 1, method: 'texStorage2D' });
+  };
+  const result = await collectEnvironmentAllocation(control), verdict = allocationVerdict(result);
+  assert.equal(verdict.allocationComplete, true, verdict.missing.join('; '));
+  assert.equal(verdict.allocatedBytes, 4396 + (32 + 8 + 2 + 1) * 4);
+  assert.ok(result.textureUploads.some(t => t.forcedNeedsUpdate && t.uploaded && /uRoof/.test(t.uniform)));
+});
+
+test('startup snapshot recognizes the production div reload dialog before __hp exists', async () => {
+  const saved = [], context = vm.createContext({ window: {}, document: {
+    readyState: 'complete', querySelectorAll: () => [], getElementById: id => id === 'bootLoopDialog'
+      ? { isConnected: true, innerText: 'Repeated reloads' } : null,
+  } });
+  const page = { on() {}, async evaluate(fn) { return vm.runInContext('(' + fn.toString() + ')()', context); } };
+  const diagnostics = attachStartupDiagnostics(page, { out: '/owned/probe', save: (_, row) => saved.push(row) });
+  diagnostics.begin('http://127.0.0.1/index.html?qaProfile=T1');
+  await diagnostics.capture(new Error('renderer wait failed'));
+  assert.equal(saved[0].lastWindowHp.bootError, 'Repeated reloads');
+  assert.equal(saved[0].lastWindowHp.renderer, false);
+  assert.deepEqual(Array.from(saved[0].lastWindowHp.hpKeys), []);
+});
+
+test('five deliberate profile navigations use the real boot-session intent contract without clearing storage', async () => {
+  const data = new Map(), storage = { getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+  let now = 1000000;
+  const context = vm.createContext({ window: { __hp: { gfx: { profile: { id: 'T3' } } } },
+    location: { pathname: '/index.html' }, sessionStorage: storage, Date: { now: () => now } });
+  const page = { async evaluate(fn, key) {
+    context.navKey = key; return vm.runInContext('(' + fn.toString() + ')(navKey)', context);
+  } };
+  storage.setItem('unrelated-preference', 'kept');
+  for (let i = 0; i < 5; i++) {
+    const session = createBootSession({ storage, now: () => now });
+    assert.equal(session.recover().loop, false, 'T1 must not become the fourth interrupted boot');
+    session.begin();
+    const observation = await ringEnvMac.markProbeNavigation(page);
+    assert.equal(observation.marked, true);
+    assert.equal(storage.getItem(NAV_INTENT_KEY), String(now));
+    now += 1000;
+  }
+  assert.equal(storage.getItem('unrelated-preference'), 'kept');
+  const unmarked = new Map(), raw = { getItem: key => unmarked.get(key) ?? null,
+    setItem: (key, value) => unmarked.set(key, value), removeItem: key => unmarked.delete(key) };
+  for (let i = 0; i < 4; i++) {
+    const session = createBootSession({ storage: raw, now: () => now });
+    assert.equal(session.recover().loop, i === 3, 'unmarked control reproduces the original fourth-profile blocker');
+    session.begin(); now += 1000;
+  }
+});
+
+test('renderer readiness refuses the connected boot-failure div immediately and keeps the original deadline', async () => {
+  let dialog = { isConnected: true, innerText: 'Repeated reloads' };
+  const context = vm.createContext({ window: {}, document: { getElementById: () => dialog } });
+  const page = {
+    async waitForFunction(fn, arg, options) {
+      assert.equal(arg, null); assert.equal(options.timeout, 600000);
+      assert.equal(vm.runInContext('!!(' + fn.toString() + ')()', context), true);
+    },
+    async evaluate(fn) { return vm.runInContext('(' + fn.toString() + ')()', context); },
+  };
+  await assert.rejects(ringEnvMac.waitForRendererOrBootFailure(page, { timeout: 600000 }), /startup blocked: Repeated reloads/);
+  dialog = null; context.window.__hp = { renderer: {} };
+  await ringEnvMac.waitForRendererOrBootFailure(page, { timeout: 600000 });
 });
