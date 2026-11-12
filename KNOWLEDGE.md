@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX49 — NX151 vòng 2 vẫn chặn ở native admission
+
+- Base `4c41a6b2`: nguyên lệnh CI NX151 vẫn 3 đạt/3 hỏng/0 skip. Bootstrap oracle CIFIX37 còn nguyên, ca geometry xanh; không lặp lại sửa import hoặc thay kỳ vọng. Ba ca boot cùng dừng tại `createTransport` trước discovery shop-world, nên lỗi assertion missing/malformed catalog chỉ là hệ quả chưa tới feature.
+- Probe nạp trực tiếp `uws_linux_x64_137.node` trả `ERR_DLOPEN_FAILED`, cần GLIBC_2.38 trong hộp 2.36; `loadUws()` trả null và explicit `kind:'uws'` từ chối đúng. Metadata gói 20.71.0 dù banner lỗi ghi 20.70.0. Bốn tệp runtime/data mới của NYFa khớp byte diff đính kèm; kiểm Mac arm64 không chứng minh artifact Linux tương thích.
+- Giữ nguyên runtime/test/dependency, không fallback/skip theo NYFa A0. Cần binary Linux x64 ABI137 tương thích glibc 2.36 hoặc runner đáp ứng binary hiện có, rồi chạy lại đủ sáu ca. Chưa chứng minh ba ca native sẽ xanh sau khi gỡ blocker. Báo cáo và bằng chứng vòng 2: `docs/CIFIX49_REPORT.md`, `/work/evidence/CIFIX49/`.
+
 ## 2026-11-12 CIFIX46 — fixture NX143 sau cổng actor NX170
 
 - NX170 TASK 1/2 chủ đích bắt buộc `chat.isBanned` trước mọi công việc NPC và trả 503 khi thiếu dịch vụ cần thiết. Fixture `setup()/mount()` tự dựng trong `server/test/nx143_event_relationship.test.js` thiếu chat nên 7 ca dừng ở 503; ca boot `FEATURES` thật vẫn đạt. Không suy từ đó rằng completion drain hay receipt bị lỗi, và không bỏ kiểm ban để chữa fixture.
@@ -2411,6 +2417,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-12 CIFIX49 — NX151 vòng 2:** Trên `4c41a6b2`, lệnh CI trước/sau 3 đạt/3 hỏng/0 skip; CIFIX37 geometry vẫn xanh. Nạp trực tiếp binary và production loader/transport cùng xác nhận GLIBC_2.38/2.36 trước feature. Không sửa runtime/test hoặc làm yếu native admission; cần dependency/runner tương thích, giữ NO-GO. Xem `docs/CIFIX49_REPORT.md`, `/work/evidence/CIFIX49/`.
 - **2026-11-12 CIFIX46:** Fixture NX143 thiếu dịch vụ chat mà NX170 chủ đích yêu cầu trước công việc NPC. Mount/restart nay dùng `createChat` thật và khởi tạo cache sanctions; không đổi runtime hay thân 9 test cũ. Đúng lệnh CI 2/7/0 → 10/0/0; ca mới giữ 503 khi thiếu chat và 403 cho ban tạm thời, không drain/ghi receipt/điểm trước khi gỡ ban. Xem `docs/CIFIX46_REPORT.md` và `/work/evidence/CIFIX46/`.
 - **2026-11-12 NX168FFU:** bổ sung census tĩnh các caller `quest3Authority.context` và adapter truyền `{q}` trong transaction; đối chứng âm bỏ q/options chỉ chạy trên chuỗi nguồn trong bộ nhớ. Tái chạy riêng các tệp I1a/I1e/NX102/NX112/NX140/NX91, ghi số đạt/hỏng/hủy và quy lỗi theo thông báo ở `docs/NX168F_REPORT.md`; NX83 nằm riêng trong `tests/pages/nx83_release_fixture_lifetime.test.mjs`, ngoài hai thư mục gợi ý. Chỉ đổi tài liệu/test, không đổi hành vi runtime.
 
