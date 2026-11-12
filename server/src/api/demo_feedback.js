@@ -1,6 +1,7 @@
 // Demo feedback: authenticated writes, opt-in event replay, bounded evidence.
 import crypto from 'node:crypto';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
 import { createKeyedLimiter } from '../game/ratelimit.js';
 import { isUuid } from '../chat/util.js';
 
@@ -48,14 +49,13 @@ export function register(app) {
   const db = app.db;
   const limiter = createKeyedLimiter({ rate: 2, burst: 60, max: 20000 });
   const accountLimiter = createKeyedLimiter({ rate: 1 / 5, burst: 12, max: 20000 });
-  async function account(req) {
+  async function account(req, { playtime = false } = {}) {
     const token = /^Bearer (.{1,4096})$/.exec(req.headers.authorization || '')?.[1];
     const claims = token && await app.get('auth').verifyAccess(token);
     const id = claims?.accountId || claims?.sub;
     if (!isUuid(id)) throw httpError(401, 'unauthorized');
-    // JWTs outlive account deletion. Never resurrect data for a tombstone.
-    const a = await db.one('SELECT status FROM accounts WHERE id=$1', [id]);
-    if (a?.status !== 'active') throw httpError(403, 'account_inactive');
+    // Privacy, reporting and diagnostics stay available after the daily play budget.
+    await gateActor(app, id, { playtime });
     if(!accountLimiter.take(id)) throw httpError(429,'rate_limited');
     return id;
   }
@@ -102,14 +102,14 @@ export function register(app) {
     return { ok: true };
   }, opts);
   app.http.post('/v1/demo/survey', async req => {
-    const id = await account(req), b = req.json;
+    const id = await account(req, { playtime: true }), b = req.json;
     if (!Number.isInteger(b?.score) || b.score < 1 || b.score > 5 || typeof b.returning !== 'boolean') return bad();
     const row = await activeTx(id,q => q.one(`INSERT INTO demo_survey(account_id,score,favorite,annoyance,will_return)
       VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING day`, [id,b.score,cleanText(b.favorite,500),cleanText(b.annoyance,500),b.returning]));
     return { saved: !!row };
   }, opts);
   app.http.post('/v1/demo/events', async req => {
-    const id = await account(req), b = req.json;
+    const id = await account(req, { playtime: true }), b = req.json;
     if (!isUuid(b?.sessionId) || !Array.isArray(b.events) || b.events.length < 1 || b.events.length > 30) return bad();
     const events = b.events.map(cleanEvent);
     await activeTx(id,async q => {
