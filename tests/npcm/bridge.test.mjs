@@ -144,10 +144,11 @@ async function fixture({ tier = 1, count = 3, search = '?qa=1&npcm=1', hostname 
 if (process.env.NPCM7_RECORD_GOLDEN !== '1') {
   test('identity comparator decodes all PNG row filters and counts exact RGBA pixel differences', async () => {
     await feature();
-    const { pngPixels, pixelDifference } = await import('../../tools/qa/npcm_identity.mjs');
-    const image = delta => {
+    const { pngPixels, pixelDifference, compareIdentityCaptures, freezeCaptureClock } = await import('../../tools/qa/npcm_identity.mjs');
+    const image = (delta, changes = []) => {
       const width = 2, height = 5, stride = width * 4, pixels = Buffer.from(Array.from({ length: height * stride }, (_, i) => i * 3 % 256));
       pixels[0] += delta;
+      for (const [at, value] of changes) pixels[at] += value;
       const paeth = (a, b, c) => { const p = a + b - c, x = Math.abs(p - a), y = Math.abs(p - b), z = Math.abs(p - c); return x <= y && x <= z ? a : y <= z ? b : c; };
       const rows = Buffer.alloc(height * (stride + 1));
       for (let y = 0; y < height; y++) {
@@ -164,8 +165,36 @@ if (process.env.NPCM7_RECORD_GOLDEN !== '1') {
     };
     const base = image(0), changed = image(10);
     assert.deepEqual(pngPixels(base.png).pixels, base.pixels);
-    assert.deepEqual(pixelDifference(base.png, base.png), { pixelsDiffering: 0, totalAbsolute: 0, maxDelta: 0, totalPixels: 10 });
-    assert.deepEqual(pixelDifference(base.png, changed.png), { pixelsDiffering: 1, totalAbsolute: 10, maxDelta: 10, totalPixels: 10 });
+    assert.deepEqual(pixelDifference(base.png, base.png), { pixelsDiffering: 0, totalAbsolute: 0, maxDelta: 0, totalPixels: 10, bounds: null });
+    assert.deepEqual(pixelDifference(base.png, changed.png), { pixelsDiffering: 1, totalAbsolute: 10, maxDelta: 10, totalPixels: 10,
+      bounds: { x: 0, y: 0, width: 1, height: 1 } });
+    assert.deepEqual(pixelDifference(base.png, image(0, [[7, 3], [36, 5]]).png), {
+      pixelsDiffering: 2, totalAbsolute: 8, maxDelta: 5, totalPixels: 10, bounds: { x: 1, y: 0, width: 1, height: 5 },
+    });
+    const baselines = Array.from({ length: 10 }, (_, i) => ({ file: 'base-' + i, png: image(0).png }));
+    baselines[8].png = image(20).png; baselines[9].png = image(20, [[4, 20]]).png;
+    const candidates = Array.from({ length: 3 }, (_, i) => ({ file: 'candidate-' + i, png: image(0).png }));
+    const compared = compareIdentityCaptures(baselines, candidates);
+    assert.equal(compared.independentBasePairs, 5); assert.equal(compared.noisePairs, 45);
+    assert.deepEqual(compared.noise, { pixelsDiffering: 2, totalAbsolute: 40, maxDelta: 20, totalPixels: 10 });
+    assert.equal(compared.pass, true); assert.ok(compared.candidates.every(run => run.comparisons.length === 10));
+    for (const png of [image(21).png, image(20, [[4, 20], [1, 1]]).png, image(1, [[4, 1], [8, 1]]).png]) {
+      const failure = compareIdentityCaptures(baselines, candidates.map((capture, i) => i === 2 ? { ...capture, png } : capture));
+      assert.deepEqual(failure.noise, compared.noise, 'candidate errors must never inflate the BASE floor');
+      assert.equal(failure.pass, false, 'the third candidate and all three strict metrics are mandatory');
+      assert.equal(failure.candidates[2].pass, false);
+    }
+    assert.throws(() => compareIdentityCaptures(baselines.slice(1), candidates), /five independent BASE pairs/);
+    assert.throws(() => compareIdentityCaptures(baselines, candidates.slice(1)), /three candidate runs/);
+    assert.throws(() => compareIdentityCaptures(baselines, candidates.map(capture => ({ ...capture, file: 'same' }))), /distinct capture/);
+    for (const file of ['js/life2.js', 'js/v2/world.js']) {
+      const original = await fs.readFile(new URL(file, root)), frozen = freezeCaptureClock(file, original);
+      assert.equal(frozen.source.inputSha256, sha(original)); assert.equal(frozen.source.servedSha256, sha(frozen.body));
+      assert.notDeepEqual(frozen.body, original); assert.deepEqual(await fs.readFile(new URL(file, root)), original);
+      assert.throws(() => freezeCaptureClock(file, Buffer.from('changed source')), /capture-clock anchor changed/);
+      assert.throws(() => freezeCaptureClock(file, Buffer.concat([original, original])), /capture-clock anchor changed/);
+    }
+    assert.equal(freezeCaptureClock('js/npc80/index.js', Buffer.from('unchanged')), null);
   });
 
   test('FEATURE NPCM7 Provides patterns and flag-on real index lazily imports only after content is ready', async t => {
