@@ -121,7 +121,57 @@ function textures(tracker,canvas,lang) {
       ctx.fillText(text,512,y);
     }
   });
-  return {wood,wall,velvet,sign};
+  // Original panelled doors, framed panes and plain pennants; no lettering.
+  const decor=make(512,512,ctx=>{
+    ctx.fillStyle='#5c4836';ctx.fillRect(0,0,256,384);
+    ctx.fillStyle='#b38b61';ctx.fillRect(10,8,236,376);
+    for(const x of [24,140])for(const [y,h]of [[28,142],[194,164]]) {
+      ctx.fillStyle='#7d5b3e';ctx.fillRect(x,y,92,h);
+      ctx.fillStyle='#c49c71';ctx.fillRect(x+5,y+5,82,h-10);
+    }
+    ctx.fillStyle='#5c4836';ctx.fillRect(126,8,4,376);
+    ctx.fillStyle='#ddc28d';ctx.fillRect(112,180,6,28);ctx.fillRect(138,180,6,28);
+    ctx.fillStyle='#d9cbb3';ctx.fillRect(256,0,256,384);
+    ctx.fillStyle='#6d8791';ctx.fillRect(270,14,228,352);
+    ctx.fillStyle='#9fb4b7';ctx.beginPath();ctx.moveTo(278,22);ctx.lineTo(364,22);ctx.lineTo(292,358);ctx.lineTo(278,358);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#eee3cd';ctx.fillRect(378,14,8,352);ctx.fillRect(270,180,228,8);
+    ctx.fillStyle='#a69373';ctx.fillRect(256,372,256,12);
+    ctx.fillStyle='#efe6d1';ctx.fillRect(0,384,512,128);
+    ctx.strokeStyle='#8a7555';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,398);ctx.lineTo(512,398);ctx.stroke();
+    for(let i=0;i<8;i++) {
+      const x=8+i*64;
+      ctx.fillStyle=['#8e3445','#cfad61','#4c6b83','#627d69'][i%4];
+      ctx.beginPath();ctx.moveTo(x,402);ctx.lineTo(x+48,402);ctx.lineTo(x+24,496);ctx.closePath();ctx.fill();
+    }
+  });
+  decor.name='nq_hall_decor_atlas';
+  return {wood,wall,velvet,sign,decor};
+}
+
+function wallDecor(tracker,map) {
+  const positions=[],normals=[],uvs=[];
+  // Both long side walls; the near wall stays a cutaway from outside.
+  for(const side of [0,1]) {
+    const z=side?CELL.D-.025:.025,normal=side?-1:1;
+    const panels=[
+      [16.3,1.35,1.6,2.7,0,0,256,384],
+      ...[6.2,9.5,12.8].map(x=>[x,3.2,2.2,1.6,256,0,256,384]),
+      [10.7,5.05,12,.75,0,384,512,128]
+    ];
+    for(const [x,y,w,h,tx,ty,tw,th]of panels)for(const [u,v]of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]) {
+      positions.push(x+(u-.5)*w*normal,y+(v-.5)*h,z);normals.push(0,0,normal);
+      // Half-texel insets prevent neighbouring atlas panels bleeding in.
+      uvs.push((tx+.5+u*(tw-1))/512,1-(ty+.5+(1-v)*(th-1))/512);
+    }
+  }
+  const geometry=tracker.own(new THREE.BufferGeometry());
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  const material=tracker.own(new THREE.MeshLambertMaterial({map}));
+  const mesh=new THREE.Mesh(geometry,material);mesh.name='nq_hall_decor';
+  return mesh;
 }
 
 export function buildCell({tier=1,now=()=>performance.now(),emit=()=>{},canvas=()=>globalThis.document.createElement('canvas'),lang='vi',blobs=tier>=2}={}) {
@@ -134,16 +184,19 @@ export function buildCell({tier=1,now=()=>performance.now(),emit=()=>{},canvas=(
   let base,show,disposed=false;
   try {
     base=buildCellGroup({...CELL,rects:CELL.rects.filter(rect=>rect.prop!=='curtain')},{tier});
-    const group=base.group,tex=textures(tracker,canvas,lang);
+    const group=base.group,tex=textures(tracker,canvas,lang),houseMaterials=new Set();
     group.traverse(node=>{
       if(!node.isMesh)return;
       const cls=node.userData.nqMaterialClass;
       if(cls==='wood'||cls==='floor')node.material.map=tex.wood;
       if(cls==='stucco')node.material.map=tex.wall;
+      if(cls==='floor'||cls==='stucco')houseMaterials.add(node.material);
     });
     const seats=instanced([...CELL.parts.chair,...(tier>0?CELL.parts.chair_detail:[])],CELL.palette,{tier,tracker,transforms:CELL.seats.map(seat=>({x:seat.x-.125,z:seat.z-.31,w:.25,d:.62}))});
-    for(const mesh of seats.children){mesh.userData.nqSeats=true;mesh.name='nq_seats_'+mesh.userData.nqMaterialClass;}
+    for(const mesh of seats.children){mesh.userData.nqSeats=true;mesh.name='nq_seats_'+mesh.userData.nqMaterialClass;houseMaterials.add(mesh.material);}
     group.add(seats);
+    const decor=wallDecor(tracker,tex.decor);group.add(decor);houseMaterials.add(decor.material);
+    const housePaint=[...houseMaterials].map(material=>({material,color:material.color.clone(),env:material.envMapIntensity}));
     const curtains=[];
     for(const [index,z]of [2,10].entries()) {
       const curtain=new THREE.Group(),cloth=mergeParts(CELL.parts.curtain,CELL.palette,{tier,tracker});
@@ -155,9 +208,11 @@ export function buildCell({tier=1,now=()=>performance.now(),emit=()=>{},canvas=(
     const label=new THREE.Mesh(tracker.own(new THREE.PlaneGeometry(6.4,2)),tracker.own(new THREE.MeshBasicMaterial({map:tex.sign,toneMapped:false})));
     label.name='nq_hall_backdrop';label.position.set(.16,3.3,6);label.rotation.y=Math.PI/2;group.add(label);
     const house=new THREE.HemisphereLight('#fff2d8','#727b85',1.8);house.name='nq_house_light';
+    const fill=new THREE.AmbientLight('#fff2d8',.24);fill.name='nq_house_fill';
     const stageLight=new THREE.SpotLight('#ffe6bb',0,12,Math.PI/4.5,.8,1.4);
     stageLight.name='nq_stage_light';stageLight.position.set(5.6,5.2,6);stageLight.target.position.set(1.8,1.2,6);
-    stageLight.castShadow=false;group.add(house,stageLight,stageLight.target);
+    stageLight.castShadow=false;group.add(house,fill,stageLight,stageLight.target);
+    const roomLights=[{light:house,intensity:1.8,factor:'house'},{light:fill,intensity:.24,factor:'house'},{light:stageLight,intensity:34,factor:'stage'}];
     const lamp=group.children.find(node=>node.userData.nqMaterialClass==='emissive');
     show=buildStageShow({tier,blobs});group.add(show.group);
     let showState='idle',showTime=0,sequence=null,stateAt=initial,curtain=0,curtainFrom=0,curtainAt=initial,curtainTarget=0;
@@ -169,7 +224,13 @@ export function buildCell({tier=1,now=()=>performance.now(),emit=()=>{},canvas=(
     function renderState(at) {
       sample(at);
       for(const curtainGroup of curtains)curtainGroup.scale.z=1-.82*curtain;
-      house.intensity=1.8*LIGHTS[showState].house;stageLight.intensity=34*LIGHTS[showState].stage;
+      const factors=LIGHTS[showState];
+      for(const {light,intensity,factor}of roomLights)light.intensity=intensity*factors[factor];
+      // Room-owned paint still dims when a caller supplies its own lights.
+      for(const {material,color,env}of housePaint) {
+        material.color.copy(color).multiplyScalar(factors.house);
+        if(env!==undefined)material.envMapIntensity=env*factors.house;
+      }
       if(lamp)lamp.material.color.setScalar(Math.max(.035,LIGHTS[showState].stage));
       showTime=showState==='show'?Math.max(0,Math.min(60,(at-stateAt)/1000)):0;
       show.update(showState,showTime);group.updateMatrixWorld(true);
