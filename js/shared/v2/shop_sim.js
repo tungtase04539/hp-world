@@ -116,6 +116,7 @@ export const shopFingerprint = Object.freeze(value=>{
 const commands=freezeData({
  buy_cart:[],place_cart:['lotId'],open:['lotId'],close:['lotId'],claim:['lotId','hold'],release:['lotId'],
  menu:['lotId','shopType','price'],hours:['lotId','start','end'],decor:['lotId','item'],helpers:['lotId','count'],
+ helper_npcs:['lotId','npcIds'],
  upgrade:[],collect:['lotId'],queue_join:['zone'],queue_leave:['zone'],offer_accept:['lotId','hold'],offer_decline:['lotId'],
  counter_start:['lotId'],counter_submit:['shiftId','events'],counter_heartbeat:['shiftId'],restock:['lotId','quantity'],
 });
@@ -128,6 +129,8 @@ export const validateShopIntent = ruleFunction(body=>{
  if(commands[body.kind].includes('zone')&&!/^(k[1-8]|cho_sat)$/.test(body.zone))return ruleError('bad_request');
  if(commands[body.kind].includes('shiftId')&&(typeof body.shiftId!=='string'||!/^[a-z0-9_:-]{1,100}$/.test(body.shiftId)))return ruleError('bad_request');
  if(body.kind==='counter_submit'&&(!Array.isArray(body.events)||body.events.length>2000||JSON.stringify(body.events).length>240000))return ruleError('bad_request');
+ if(body.kind==='helper_npcs'&&(!Array.isArray(body.npcIds)||new Set(body.npcIds).size!==body.npcIds.length||
+  [...body.npcIds].some(id=>!validId('npc',id)||id.trim()!==id)))return ruleError('bad_request');
  return freezeData(structuredClone(body));
 });
 export const shopAccount = ruleFunction((state,id)=>({shopLevel:state.accounts[id]?.shopLevel??1,
@@ -198,6 +201,11 @@ export const applyShopIntent = ruleFunction((tables,input,id,body,facts={})=>{
    lot.hours={start:body.start,end:body.end};
   }else if(kind==='helpers'){
    if(!money(body.count)||body.count>helperLimit(tables,level))return ruleError('helper_limit');lot.helpers=body.count;
+   if(lot.helperNpcIds)lot.helperNpcIds.sort().splice(body.count);
+  }else if(kind==='helper_npcs'){
+   if(body.npcIds.length>(lot.helpers??0))return ruleError('helper_limit');
+   if(body.npcIds.some(npcId=>!Array.isArray(facts.triKyNpcIds)||!facts.triKyNpcIds.includes(npcId)))return ruleError('helper_not_tri_ky');
+   lot.helperNpcIds=[...body.npcIds].sort();
   }else if(kind==='decor'){
    // G8 places only an existing stored item, never mints or invents furniture prices.
    const index=(account.storage??[]).findIndex(item=>item?.id===body.item&&item?.kind==='decor');
@@ -214,7 +222,7 @@ export const applyShopIntent = ruleFunction((tables,input,id,body,facts={})=>{
    account.wallet+=lot.till;lot.till=0;
   }
  }
- if(lot&&['buy_cart','claim','offer_accept'].includes(kind))Object.assign(lot,{shopType:null,price:0,priceFactor:1,helpers:0,hours:{start:6,end:18},decor:[],stock:[],feeDays:{},accruedAt:time,temporaryClosed:false});
+ if(lot&&['buy_cart','claim','offer_accept'].includes(kind))Object.assign(lot,{shopType:null,price:0,priceFactor:1,helpers:0,helperNpcIds:[],hours:{start:6,end:18},decor:[],stock:[],feeDays:{},accruedAt:time,temporaryClosed:false});
  for(const entry of s.ledger.slice(input.ledger.length))moves.push({key:entry.key,accountId:entry.accountId,source:entry.kind,amount:entry.amount,flow:entry.kind==='front_refund'?'refund':entry.amount<0?'expense':'income',...(entry.kind==='front_refund'?{reference:{lotId:entry.lotId,purchaseKey:entry.purchaseKey}}:{})});
  return freezeData({ok:true,state:s,moves,lotId:lot?.id??body.lotId??null});
 });

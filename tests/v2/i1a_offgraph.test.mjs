@@ -19,7 +19,7 @@ test('I1a R1 shop_sim exports preserve the off graph except the wage-cap constan
  assert.deepEqual(exports.map(([name])=>name),Object.keys(shopSim).filter(name=>!capConstants.has(name)).sort((a,b)=>a.localeCompare(b)));
  const sha=createHash('sha256').update(JSON.stringify(exports)).digest('hex');
  t.diagnostic('R1 owned shop_sim exports sha256='+sha);
- assert.equal(sha,'784e766f543c04b1f58b9f8f16463de0878ef0c090d6edf98cb32dc9bce8679c');
+ assert.equal(sha,'c05a5c22fafee5de037660eb29b75411b10a17393586648b695a5cdc249fdd9b');
 });
 test('I1a R1 default interior shop consumer smoke: templates, counts, update, render and dispose',()=>{
  assert.match(text('js/interior/index.js'),/import \{createShop4Scene\} from '\.\/shop4\.js'/);
