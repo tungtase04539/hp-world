@@ -1,7 +1,7 @@
 # NX303 — Bound and isolate verified provider identity responses
 
 Implementation branch: `mac/NX303`. Pinned base for every comparison: `9690904ede0b9e37408d6cbd0d630b348baa7ded`.
-Source commit and the committed-source replay are pending.
+Completed source commit: `fc71719f91d257442fec2ca8e117306ede101283` (the report is finalized in a later commit).
 Baseline production SHA-256: `f0c16d1203aaf2abd129e6e2a60b30a364b153822bd96a28b50babe5d1a38b92`.
 Final production SHA-256: `ee9214ce616f1b6c1a0a7433f271312c29844cceb628d6ca6fbe21814f67efa0`.
 Owned test SHA-256: `d993d3c006c20de8cad5bec1a96dfe34bb69a26d8f893eb0758d99fb78de936b`.
@@ -85,7 +85,7 @@ Every selected failure below was reproduced with the production source temporari
 | server/test/i1e_internal.test.js | I1e rejected options and startup timeout leave no generated fixture or child | base/env; 6 pass / 1 fail / 0 skip | base-compare-0.tap |
 | server/test/nx140_gateway_seq_fuzz.test.js | NX140 observes a swallowed synchronous handler throw; NX140 observes an asynchronous handler rejection; NX140 seeded valid sequences preserve policies, canary and cleaned memory | base/env; 0 pass / 3 fail / 0 skip | base-compare-2.tap |
 
-The two NX112 failures reject uncommitted production source bytes. The exact base file passes; the unchanged candidate file will be replayed after the required code commit. This remains a pending required check.
+The two NX112 failures were the unchanged committed-source guard at server/test/nx112_u18_cohort.test.js:32: the uncommitted API path produced a 34-byte git diff result where zero was required. The clean pinned-base file passed all 6 tests. After committing the completed code as fc71719f91d257442fec2ca8e117306ede101283, the exact unchanged file passed **6/6**, exit 0, zero skips/TODO, on the final source. Evidence: postcommit-nx112.tap/exit and commit-code.log. No source bytes, assertions, fixture, capture or timeout was altered to satisfy this guard; the later report-only commit does not change the hashed source folders.
 
 The table contains only inherited base/env findings. The two NX112 source-provenance checks are classified separately above; they are not mislabelled as base/env. The detached fixture processes from the /proc tests were closed only after verifying current PID ancestry to the shell started in this session and cwd containment. No PID was selected for signalling by name, command line, port or base SHA. Evidence: selected-owned-cleanup.json, selected-final-owned-cleanup.json and base-comparisons.json. Assertions and selected files were unchanged.
 
@@ -159,7 +159,7 @@ Only server/src/api/linked-identity.js, server/test/nx303_verified_identity.test
 
 No route, JWT claim, provider key, trust entitlement, opcode, event, content key, table or census row was added. Game/social/shared/migration/client/render/assets/config/CI files, owner numbers and flags remain unchanged. Existing place names, Activities tabs, Board API v1, fishing/kite hold split, trust chat, core 12+, public-demo gates, U18 60-minute daily limit and no-player-trade policy remain unchanged.
 
-The report is written before the required final Requires/Provides/scope/route/brand audit; this temporary verdict remains NO-GO until those audits complete.
+Requires and final audits pass: REQUIRES_OK NX303 5; FINAL_OK NX303 changed=3 provides=2 new_brand_hits=0. The current scanBrandText and validated allowlist were applied against the pinned base, with zero NEW findings. Route surface is unchanged; changed/untracked allowlist, git diff --check and git diff --stat pass. See requires-final.log, final-audit.log and final-scope.log.
 
 Both report copies are identical and their last line is the verdict. The commit is limited to WRITE_SET on the assigned branch, with a Vietnamese subject and the required co-author trailer. Final per-requirement evidence is delivered in OUT/self_review.md. No push, deployment, release, server restart, installation, account operation or credential-home access is part of this job.
 
@@ -171,4 +171,4 @@ Treat verified identity admission as a bounded operation: refuse redirects, coun
 
 Keep legacy materialized JSON mocks behind the explicit injected-request/no-body/non-Response seam and judge them by ok, without adding a status requirement. Apply identical identity validation to both adapters, including sparse/malformed arrays and exactly one Google identity; metadata supplies no subject. Preserve caller/consumer assertions and distinguish fixture compatibility from network evidence.
 
-STATUS: NO-GO: final audit or committed-source replay pending
+STATUS: GO
