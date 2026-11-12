@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildRoadNet} from '../../js/roadnet.js';
-import {ROADS_DT} from '../../js/mapdata.js';
-import {OSM_SIGNALS,OSM_CROSSINGS,ROAD_MARK_EVIDENCE} from '../../js/roadmarks.js';
+import {roadNet} from './fixtures/nx77/road-net.mjs';
 import {edgePoint} from '../../js/roadgraph.js';
 import {insideBox,compoundBoxes} from '../../js/traffic_boxes.js';
 import {buildRoadGraph} from '../../js/roadgraph.js';
@@ -14,7 +12,7 @@ import {buildSignalPlans} from '../../js/signal_plan.js';
 
 async function traffic(t){
   const owner=fixture(t),factory=await owner.factory();
-  const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
+  const net=await roadNet();
   return owner.create(factory,{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net}).traffic;
 }
 
