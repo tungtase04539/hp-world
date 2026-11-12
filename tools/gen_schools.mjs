@@ -124,7 +124,7 @@ export function namesFor(name,lv,generic=false) {
   n=(n+' ').replace(prefix,'').trim();
   const vi=['TRƯỜNG',type||FULL[lv],n].filter(Boolean).join(' ');
   const proper=n.replace(/\bTƯ THỤC\b/gu,'PRIVATE').replace(/NĂNG KHIẾU/gu,'GIFTED').replace(/CHUYÊN/gu,'SPECIALIZED');
-  return {vi,en:[proper,ENGLISH[lv]].filter(Boolean).join(' ')};
+  return {vi,en:[proper,type==='NHÀ TRẺ'?'NURSERY':ENGLISH[lv]].filter(Boolean).join(' ')};
 }
 
 // Minimum-area oriented bounding rectangle over the building's hull directions.
@@ -191,7 +191,7 @@ function gateOnly(p,lv) {
 function gateResult(g,r,w,far=false) {
   const {q,d}=projection(g,r.a,r.b);
   const gate={x:round(g[0],1000),z:round(g[1],1000),th:round(Math.atan2(q[0]-g[0],q[1]-g[1]),1e6),w,d:round(d,1000)};
-  if(far) gate.far=1;
+  if(far) gate.far=true;
   return {gate,road:[r.a,r.b]};
 }
 // The usable span is the part of an edge within 11.5 m of the finite road

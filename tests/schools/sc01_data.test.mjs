@@ -148,7 +148,7 @@ test('SC01 schema, seeds and source fingerprints', () => {
     assert.ok(Number.isFinite(s.flag.x) && Number.isFinite(s.flag.z));
     assert.equal(s.gate.w, { mn:4, th:5, thcs:6, thpt:7, lc:7, voc:7 }[s.lv]);
     assert.equal(s.road.length, 2); assert.ok(s.roads.length > 0, s.id + ' local roads');
-    assert.equal(s.gate.far ?? 0, s.gate.far ? 1 : 0);
+    assert.ok(s.gate.far === undefined || s.gate.far === true);
     if (s.synth === 2) { assert.deepEqual(s.poly, []); assert.deepEqual(s.blocks, []); }
   }
 });
@@ -190,7 +190,7 @@ test('SC01 road selection, gate clearance and far exceptions', () => {
     assert.ok(Math.abs(d - s.gate.d) < .011, s.id + ' gate distance');
     assert.ok(d >= chosen.fl + .29, s.id + ' facade clearance');
     assert.ok(angleDiff(s.gate.th, Math.atan2(q[0] - g[0], q[1] - g[1])) <= 1e-3, s.id + ' outward rotation');
-    assert.ok(d <= 12 || s.gate.far === 1, s.id + ' far marker');
+    assert.ok(d <= 12 || s.gate.far === true, s.id + ' far marker');
     if (s.synth !== 2) {
       assert.ok(inside(g, P) && edgeDist(g, P) >= .3 - 1e-9, s.id + ' inward gate');
       if (s.gate.far) {
@@ -329,4 +329,13 @@ test('SC01 generator repeats byte-for-byte and check rejects changed outputs', (
     const collision=spawnSync(process.execPath,['tools/gen_schools.mjs','--out-js',js,'--out-names',js],{cwd:root,encoding:'utf8',timeout:120_000});
     assert.equal(collision.status,1,'outputs cannot alias each other');assert.match(collision.stderr,/distinct paths/);
   } finally { for(const directory of temporary) rmSync(directory,{recursive:true,force:true}); }
+});
+
+test('SC01 rows satisfy SC02 plan.js checkSchool and name level words', async () => {
+  const { checkSchool, plan } = await import('../../js/schools/plan.js');
+  for (const s of schools()) { checkSchool(s); plan(s, 1); }
+  const names = JSON.parse(read('content/schools/names.json'));
+  const rows = Array.isArray(names) ? names : Object.values(names.schools ?? names);
+  const nursery = rows.find(r => r && r.vi === 'TRƯỜNG NHÀ TRẺ HOA LAN');
+  assert.equal(nursery?.en, 'HOA LAN NURSERY');
 });

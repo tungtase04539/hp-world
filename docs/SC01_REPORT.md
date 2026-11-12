@@ -49,4 +49,16 @@ All SC01 data requirements, current own tests and unchanged-green scoped checks 
 
 inputs change ⇒ rerun gen_schools in the same commit. Generated anchors must identify symbols, because line-only changes in world.js must not invalidate `--check`. Gate constraints must be validated after coordinate serialization. Shared frames must be scoped to the owning school, because TX233 also serves a temple. A nearby building alone is insufficient evidence for a safe campus: preserve both building and road clearances, and use a gate-only record when those constraints conflict.
 
+## Level x synth table (core 40)
+
+| lv | synth 0 (real building) | synth 1 | synth 2 (gate-only) |
+|---|---|---|---|
+| mn | 1 | 0 | 11 |
+| th | 8 | 0 | 3 |
+| thcs | 8 | 0 | 2 |
+| thpt | 2 | 0 | 1 |
+| voc | 4 | 0 | 0 |
+
+Gate-only total: 17 of 40. Provided by `gen_schools.mjs` audit `table` as [synth0, synth1, synth2].
+
 STATUS: GO
