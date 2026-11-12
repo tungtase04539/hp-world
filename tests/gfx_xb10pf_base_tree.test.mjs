@@ -2,6 +2,7 @@ await import('./net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -9,8 +10,7 @@ const {buildBaseTree,allowRuntimeInputs}=await import('../tools/qa/gfx/xb10_base
 const {startServer}=await import('../tools/qa/gfx/golden.mjs');
 const cli=fileURLToPath(new URL('../tools/qa/gfx/xb10_base_tree.mjs',import.meta.url));
 function fixture(t){
-  const scratch=fileURLToPath(new URL('./fixtures/gfx_xb10pf/',import.meta.url));fs.mkdirSync(scratch,{recursive:true});
-  const dir=fs.mkdtempSync(path.join(scratch,'tmp-tree-')),like=path.join(dir,'like'),out=path.join(dir,'base');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'gfx-xb10pf-tree-')),like=path.join(dir,'like'),out=path.join(dir,'base');
   const write=(rel,body='runtime')=>{const p=path.join(like,rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,body);return p;};
   const git=(...args)=>execFileSync('git',args,{cwd:like,encoding:'utf8',timeout:30000}).trim();
   write('.gitignore','node_modules/\nassets/*.glb\nassets/extra/\nassets_lite/\n');

@@ -2,6 +2,7 @@ await import('./net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -20,7 +21,7 @@ const browserURL='data:text/javascript,'+encodeURIComponent(`
   })};
 `);
 const fixture=await import(browserURL);
-const temporary=()=>{const dir=fileURLToPath(new URL('./fixtures/gfx_xb10pf/',import.meta.url));fs.mkdirSync(dir,{recursive:true});return fs.mkdtempSync(path.join(dir,'tmp-ports-'));};
+const temporary=()=>fs.mkdtempSync(path.join(os.tmpdir(),'gfx-xb10pf-ports-'));
 function root(dir,label){const p=path.join(dir,label);fs.mkdirSync(path.join(p,'js'),{recursive:true});fs.writeFileSync(path.join(p,'index.html'),label);fs.writeFileSync(path.join(p,'js/assets.js'),'export const ASSETS_SHA = null;');fs.writeFileSync(path.join(p,'js/cellsink.js'),'sink.settleTextures(dead);');return p;}
 function observe(t){
   const requested=[],bound=[],listen=http.Server.prototype.listen;
