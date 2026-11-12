@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
@@ -14,7 +16,7 @@ import {programJournal} from '../js/gfx/warmup.js';
 import {probeChecks} from './fixtures/gbfxa/probe_checks.mjs';
 import {streetPlanIdentity} from '../tools/gfx/street_bake.mjs';
 import {streetPlanKey,streetPlanFacts} from '../js/gfx/street_qa/plans.js';
-const root=path.resolve(new URL('../',import.meta.url).pathname),out=process.env.OUT||'/Users/macstudio/hp-world-work/jobs-out/GBRc';
+const root=fileURLToPath(new URL('../',import.meta.url)),out=process.env.OUT||path.join(os.tmpdir(),'gfx-xb10ardy');
 const source=f=>fs.readFileSync(path.join(root,f),'utf8');
 const required=(object,key)=>{assert.equal(typeof object[key],'function',key+' implements the street contract');return object[key];};
 const plain=x=>JSON.parse(JSON.stringify(x));
@@ -155,7 +157,7 @@ function cliFixture(){
 function png(){const raw=Buffer.from([0,...Array.from({length:48},(_,i)=>[i*5,255-i*5,i%2?255:0,255]).flat()]);const crc=b=>{let c=0xffffffff;for(const n of b){c^=n;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xedb88320:0);}return(c^0xffffffff)>>>0;};const chunk=(name,b)=>{const t=Buffer.from(name),n=Buffer.alloc(4),c=Buffer.alloc(4);n.writeUInt32BE(b.length);c.writeUInt32BE(crc(Buffer.concat([t,b])));return Buffer.concat([n,t,b,c]);};const h=Buffer.alloc(13);h.writeUInt32BE(48);h.writeUInt32BE(1,4);h[8]=8;h[9]=6;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);}
 export const chromium={async launch(){return {version:()=> 'owned functional fixture',async close(){},async newContext(){let game;const page={on(){},setDefaultTimeout(){},async goto(url){game=await openGame({extra:new URL(url).search});},evaluate:(f,a)=>game.pg.evaluate(f,a),waitForFunction:async()=>{},addStyleTag:async()=>({evaluate:async()=>{}}),waitForTimeout:async n=>game.pg.waitForTimeout(n),context:()=>({addInitScript:async()=>{}}),locator:()=>({boundingBox:async()=>({x:0,y:0,width:48,height:1})}),screenshot:async({path:p})=>{const b=png();if(p)fs.writeFileSync(p,b);return b;},viewportSize:()=>({width:640,height:360}),setViewportSize:async()=>{},keyboard:{down:async k=>game.pg.keyboard.down(k),up:async k=>game.pg.keyboard.up(k)}};return {addInitScript:async()=>{},newPage:async()=>page,close:async()=>game?.close()};}};}};`);
   function cli(tool,args=[],reject=false,extraEnv={}){if(fs.existsSync(trace))fs.unlinkSync(trace);const destination=path.join(dir,'run-'+Math.random().toString(16).slice(2));
-    const result=execResult(tool,args,destination,{...process.env,XB10_TRACE:trace,PW_PATH:new URL('file://'+path.join(dir,'browser.mjs')).href,GBRC_STREET_REJECT:reject?'1':'0',GBRC_GOLDEN_FIXTURE:tool==='tools/qa/gfx/golden.mjs'?'1':'0',GBRC_COMBINED_FIXTURE:args.includes('combined')?'1':'0',...extraEnv},path.join(dir,'loader.mjs'));
+    const result=execResult(tool,args,destination,{...process.env,XB10_TRACE:trace,PW_PATH:pathToFileURL(path.join(dir,'browser.mjs')).href,GBRC_STREET_REJECT:reject?'1':'0',GBRC_GOLDEN_FIXTURE:tool==='tools/qa/gfx/golden.mjs'?'1':'0',GBRC_COMBINED_FIXTURE:args.includes('combined')?'1':'0',...extraEnv},path.join(dir,'loader.mjs'));
     return {...result,destination,events:fs.existsSync(trace)?fs.readFileSync(trace,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse):[]};
   }
   return {dir,cli,clean:()=>fs.rmSync(dir,{recursive:true,force:true})};
