@@ -26,10 +26,10 @@ export const needMode = Object.freeze((table, ctx, at) => {
   if ([MODE.WALK, MODE.RUN, MODE.AIR].includes(ctx.vehicle ?? MODE.WALK) && ctx.speed > MODE_VMAX[MODE.WALK]) return 'running';
   return 'active';
 });
-export const advanceNeeds = Object.freeze((table, state, at, mode = state.mode) => {
+export const advanceNeeds = Object.freeze((table, state, at, mode = state.mode, rain = false) => {
   if (!Number.isFinite(at) || at < state.at) fail('invalid_time');
   const values = evaluateNeeds(table, state, { seconds: (at - state.at) / SECOND_MS,
-    mode: state.mode === 'offline' ? 'active' : state.mode, online: state.mode !== 'offline' });
+    mode: state.mode === 'offline' ? 'active' : state.mode, online: state.mode !== 'offline', rain });
   if (values.ok === false) fail(values.code);
   return { ...state, ...values, at, mode };
 });
@@ -40,6 +40,9 @@ export const advanceNeeds = Object.freeze((table, state, at, mode = state.mode) 
 export const evaluateObservedNeeds = Object.freeze((table, state, observations, at) => {
   let next = { ...state };
   const known = observations.filter(o => o.at <= at);
+  const previous = known.findLast(o => o.at <= state.at);
+  // Rain belongs to the sample that opened an interval, never the saved state.
+  let rain = previous?.rain ?? false;
   if (!known.length || known[0].at > state.at) {
     next.mode = 'offline'; next.taskHeavy = false; next.sleepSince = null;
   }
@@ -50,23 +53,23 @@ export const evaluateObservedNeeds = Object.freeze((table, state, observations, 
   };
   for (const o of known) {
     if (o.at < state.at) continue;
-    next = advanceNeeds(table, next, o.at);
+    next = advanceNeeds(table, next, o.at, next.mode, rain);
     next.mode = select(o);
+    rain = o.rain ?? false;
   }
-  const previous = known.findLast(o => o.at <= state.at);
   // A persisted mode already includes the previous observation. On a process
   // restart there is no previous observation, so never bill an unknown gap.
   if (previous && !known.some(o => o.at >= state.at)) next.mode = select(previous);
-  return advanceNeeds(table, next, at);
+  return advanceNeeds(table, next, at, next.mode, rain);
 });
 export const needsView = Object.freeze(state => freezeData({
   bungNo: state.hunger, suc: state.energy, effects: effects(state), buffUntil: state.refreshedUntil,
 }));
 export const needsQualityMul = Object.freeze((table, state, at) => at < state.refreshedUntil ? Math.max(1, table.buff.qualityMul) : 1);
-export const consumeNeeds = Object.freeze((tables, state, { kind, id, tasty = false }) => {
-  if (!['food', 'drink'].includes(kind) || typeof id !== 'string' || typeof tasty !== 'boolean') fail('bad_consumable');
+export const consumeNeeds = Object.freeze((tables, state, { kind, id, tasty = false, sunny = false }) => {
+  if (!['food', 'drink'].includes(kind) || typeof id !== 'string' || typeof tasty !== 'boolean' || typeof sunny !== 'boolean') fail('bad_consumable');
   let next = { ...state };
-  if (kind === 'drink' && ['tea', 'tra_da'].includes(id)) next = { ...next, ...drinkTea(tables.needs, next) };
+  if (kind === 'drink' && ['tea', 'tra_da'].includes(id)) next = { ...next, ...drinkTea(tables.needs, next, { sunny }) };
   else if (kind === 'drink' && ['brown', 'milk', 'lemon'].includes(id)) {
     // No recovery amounts for these legacy drinks exist in needs.json. A
     // successful drink still has a receipt; do not fabricate a recovery bonus.

@@ -29,7 +29,7 @@ export function createFishWorld(game,api){
   else if(event==='catch'){
    outcome='catch';shown='';const fish=FISH.find(f=>f.id===session.fishId);meshes.catchFish(session.fishId);api.sound.play('catch');vibrate(CATCH_VIBRATION);
    if(fish){showReward(fish);const old=api.progress('fish');api.recordProgress('fish',{caught:(old.caught||0)+1,lastFish:fish.id});}
-  }else if(event==='miss'){outcome='miss';shown='';}
+  }else if(event==='miss'){outcome='miss';shown='';api.sound.play('miss');}
   else if(event==='error'){if(session.phase==='returning')meshes.retrieve();game.ui.toast(api.message()||tr('Chưa thả được · thử lại','Could not cast · try again'));}
   else if(event==='cast'){outcome='';closeReward();}
   else if(event==='ready'&&rewardPending)revealReward();
@@ -78,6 +78,7 @@ export function createFishWorld(game,api){
   return true;
  }
  function endSession(reason){
+  api.sound.fish?.(false,0,0);
   if(session.active){session.end(reason);return;}
   api.endSession?.();closeReward();oldCast=null;outcome='';poseOn=false;gearNotice=false;gearWalk=0;game.player.setHold?.(null);meshes.stop();stowing=.4;hud?.remove();hud=status=statusText=primary=primaryText=reward=spotText=baitText=null;document.body.classList.remove('hobby-active');session.release();
   if(camSaved&&game.cam){game.cam.yaw=camSaved.yaw;game.cam.pitch=camSaved.pitch;game.cam.dist=camSaved.dist;}camSaved=null;camEase=0;
@@ -113,12 +114,13 @@ export function createFishWorld(game,api){
    updateHud();
   }
   if(session.active||stowing>0){meshes.update(session,realDt,time,night);stowing-=realDt;}
+  api.sound.fish?.(session.active&&session.phase==='reeling'&&!document.hidden,session.holding&&!session.runLock?1.25:0,session.tension);
   if(camEase>0&&game.cam){
    if(game.cam.lastDrag!==camDrag||Math.abs(game.cam.dist-camDist)>.0001){camEase=0;return;}
    const alpha=1-Math.exp(-6*realDt);game.cam.yaw+=Math.atan2(Math.sin(camTarget-game.cam.yaw),Math.cos(camTarget-game.cam.yaw))*alpha;game.cam.pitch+=(.22-game.cam.pitch)*alpha;game.cam.dist+=(6-game.cam.dist)*alpha;camDist=game.cam.dist;camEase-=realDt;
   }
  }
  // @endframe
- function destroy(){dead=true;session.active?session.end('destroy'):endSession('destroy');clearInterval(guardTimer);offMount();window.removeEventListener('keydown',keyDown,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);window.removeEventListener('blur',release);window.removeEventListener('pagehide',unload);document.removeEventListener('hp3d:activity-open',overlayOpen);document.removeEventListener('hp3d:phone-open',phoneOpened);window.removeEventListener('hp3d:interior:entered',interiorEnter);meshes.destroy();style?.remove();}
+ function destroy(){api.sound.fish?.(false,0,0);dead=true;session.active?session.end('destroy'):endSession('destroy');clearInterval(guardTimer);offMount();window.removeEventListener('keydown',keyDown,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);window.removeEventListener('blur',release);window.removeEventListener('pagehide',unload);document.removeEventListener('hp3d:activity-open',overlayOpen);document.removeEventListener('hp3d:phone-open',phoneOpened);window.removeEventListener('hp3d:interior:entered',interiorEnter);meshes.destroy();style?.remove();}
  return {prewarm:meshes.prewarm,start,stop:endSession,pose,frame,active:()=>session.active,destroy,session,meshes};
 }

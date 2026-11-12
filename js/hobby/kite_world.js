@@ -17,6 +17,7 @@ import {createKiteMesh,kiteGeometry,kiteMaterial,animateKiteTail,createKiteStrin
 import {createKiteSpool} from './kite_spool.js';
 import {createKiteHud,kiteNotice,clearKiteNotice} from './kite_hud.js';
 import {kiteCameraYaw,kiteCameraSide,kiteCameraFov,createKiteFraming} from './kite_camera.js';
+import {createHobbySfx,isFluteKite} from '../audio/hobby_sfx.js';
 
 function stylesheet(){
   if(document.getElementById('kite-hud-css'))return;
@@ -24,6 +25,7 @@ function stylesheet(){
 }
 export async function createKiteWorld(game,options={}){
   stylesheet();
+  const sfx=createHobbySfx();
   const tier=game.tier??0,footprints=footprintIndex(game.world),cache=new Map(),group=new THREE.Group();group.name='hobby_kite';
   const spool=createKiteSpool(tier),spoolHand=new THREE.Vector3(),string=createKiteString(34),hand=new THREE.Vector3(),look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3(),restoreLook=new THREE.Quaternion(),restoreTarget=new THREE.Quaternion();
   const pad={steer:0,pay:0,reel:0},reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,7 +44,7 @@ export async function createKiteWorld(game,options={}){
     hand:getHand,ground:groundHeightNoDeck,obstacle,
     show(id){group.clear();group.add(kite.mesh,string.line,spool.mesh);group.visible=true;game.scene.add(group);cameraAge=0;modelTime=0;baseFov=game.camera.fov;kiteFov=Math.min(68,baseFov);cameraSide=1;fitBoom=9;restoreBlend=1;restorePending=false;framing.reset(game.camera);},
     hide(){group.visible=false;group.removeFromParent();},
-    ended(reason){spool.mesh.visible=false;if(['destroy','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;if(!options.linked)setRemote([]);},
+    ended(reason){sfx.stopLoops();spool.mesh.visible=false;if(['destroy','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;if(!options.linked)setRemote([]);},
     restoreCamera(t){if(t===0){restoreLook.copy(game.camera.quaternion);restoreFov=game.camera.fov;restorePending=true;}restoreBlend=t;game.camera.fov=restoreFov+(baseFov-restoreFov)*t;game.camera.updateProjectionMatrix();},
     cancelCamera(){restorePending=false;},
     reducedMotion:()=>reduced.matches,
@@ -116,6 +118,7 @@ export async function createKiteWorld(game,options={}){
     if(kite)kite.night.value=NIGHT_U.value;
     if(!qaFrozen){modelTime+=dt;session.update(dt,time,pad.steer||game.input.right,pad.pay-pad.reel||game.input.forward);}
     else if(session.active()||session.returning()){if(session.active())game.player.setHold?.(session.hold);getHand(hand);draw(session.state,session.wind,hand,time,session.active()?1:kite.material.opacity);}
+    sfx.setKite(session.active()&&!document.hidden,session.wind.ms,session.state.altitude,session.state.reelSpeed<0?-session.state.reelSpeed:0,isFluteKite(session.kiteId()));
     // Main solves its orbit before the simulation advances the held avatar.
     // Recheck the updated subjects without spending a second angular correction.
     if(session.active()&&session.state.mode==='launch'&&game.isTouch?.()&&game.camera.aspect<1)
@@ -250,6 +253,7 @@ export async function createKiteWorld(game,options={}){
   }
   // @endframe
   function endFlight(reason){
+    sfx.stopLoops();
     startEpoch++;
     if(['destroy','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;
     return session.endFlight(reason);
@@ -269,7 +273,7 @@ export async function createKiteWorld(game,options={}){
   window.addEventListener('pointerup',releaseTouch);window.addEventListener('pointercancel',releaseTouch);
   window.addEventListener('keydown',key,true);
   function destroy(){
-    if(destroyed)return;destroyed=true;startEpoch++;session.destroy();clearKiteNotice();for(const off of offs)off();
+    if(destroyed)return;destroyed=true;startEpoch++;session.destroy();sfx.destroy();clearKiteNotice();for(const off of offs)off();
     window.removeEventListener('pointerup',releaseTouch);window.removeEventListener('pointercancel',releaseTouch);
     window.removeEventListener('keydown',key,true);document.removeEventListener('hp3d:activity-open',activity);document.removeEventListener('hp3d:phone-open',phone);
     sceneObserver.disconnect();
