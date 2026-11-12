@@ -148,15 +148,34 @@ class WorkerConn {
 }
 
 // ---- the multi-thread transport --------------------------------------------------------------------------------------
-export async function createWorkerTransport(uWS, opts) {
+export async function createWorkerTransport(uWS, opts, testing) {
+  const WorkerCtor = testing?.WorkerCtor ?? Worker;
   const b = base(opts);
   const { limits } = b;
   const log = opts.log;
   const count = Math.max(1, Math.min(8, opts.workers | 0));
   const acceptor = uWS.App();
   const links = new Array(count).fill(null);
+  const owned = new Set();
+  const spawning = new Set();
   const crashes = [];
   let stopping = false, listening = false, listenSocket = null, closePromise = null;
+  let starting = true, startupError = null, acceptorClosed = false;
+
+  function failStartup(error) {
+    if (!startupError) startupError = error;
+    stopping = true;
+    for (const link of owned) link.rejectReady(startupError);
+  }
+
+  function cleanupDiagnostics(error, errors) {
+    if (!errors.length) return;
+    // Keep the original rejection object, including when a caller froze it.
+    try { error.cleanupErrors = [...(error.cleanupErrors || []), ...errors]; } catch { /* log still retains them */ }
+    for (const err of errors) {
+      try { log?.error('net worker cleanup failed', { err, cause: error }); } catch { /* cleanup must continue */ }
+    }
+  }
 
   // per-worker metrics (a gauge `collect` reads the shared rings — no hot-path Map work)
   const mBytesOut = opts.metrics?.counter?.('net_worker_bytes_out_total', 'bytes queued to WebSocket workers');
@@ -228,14 +247,31 @@ export async function createWorkerTransport(uWS, opts) {
     }
   }
 
+  function abortHttp(link) {
+    const pending = [...link.httpById.values()];
+    link.httpById.clear();
+    // Mark the entire batch before user callbacks can reenter another response.
+    for (const state of pending) if (!state.sent) state.aborted = true;
+    for (const state of pending) notifyAbort(state);
+  }
+
   function dropConns(link, why) {
+    abortHttp(link);
     for (const conn of [...link.conns.values()]) {
       conn.closed = true;
       link.conns.delete(conn.wcid);
       b.conns.delete(conn);
       if (conn.handlers.close) b.safe(conn.handlers.close, conn, 1011, why);
     }
-    link.httpById.clear();
+  }
+
+  function notifyAbort(state) {
+    for (const fn of state.onAbort.splice(0)) safeAbort(fn);
+  }
+
+  function safeAbort(fn) {
+    try { fn(); }
+    catch (err) { try { log?.error('http abort handler threw', { err }); } catch { /* keep notifying */ } }
   }
 
   // ---- one worker thread ---------------------------------------------------------------------------------------------
@@ -249,7 +285,16 @@ export async function createWorkerTransport(uWS, opts) {
       this.httpById = new Map();
       this.pendingFree = [];
       this.freeQueued = false;
+      this.freeTimer = null;
+      this.readyTimer = null;
+      this.readyDone = false;
       this.wakeQueued = false;
+      this.worker = null;
+      this.waitP = Promise.resolve();
+      this.failure = null;
+      this.cleanupErrors = [];
+      this.stopPromise = null;
+      owned.add(this);           // includes workers awaiting ready, admission, or constructor failure
       this.sab = new SharedArrayBuffer(SAB_SIZE);
       this.ctrl = new Int32Array(this.sab, 0, 16);
       this.slotPending = new Int32Array(this.sab, SAB_PENDING, RING.MAX_CONNS);
@@ -258,22 +303,57 @@ export async function createWorkerTransport(uWS, opts) {
       this.outRing = ringViews(this.sab, SAB_OUT, RING.OUT_BYTES);
       this.readyP = new Promise((resolve, reject) => {
         this._ready = resolve; this._readyErr = reject;
-        const t = setTimeout(() => reject(new Error(`worker ${index} did not become ready`)), 20000);
-        t.unref?.();
       });
       this.readyP.catch(() => {});
+      this.readyTimer = setTimeout(() => this.rejectReady(new Error(`worker ${index} did not become ready`)), 20000);
+      this.readyTimer.unref?.();
       this.exitP = new Promise((resolve) => { this._exit = resolve; });
-      this.worker = new Worker(new URL('./worker_main.js', import.meta.url), {
-        workerData: {
-          id: index, sab: this.sab,
-          limits: { maxPayload: limits.maxPayload, idleTimeout: limits.idleTimeout, maxBackpressure: limits.maxBackpressure },
-          trustProxy: opts.trustProxy || 'none', bodyLimit: limits.bodyLimit,
-        },
-      });
+      try {
+        this.worker = new WorkerCtor(new URL('./worker_main.js', import.meta.url), {
+          workerData: {
+            id: index, sab: this.sab,
+            limits: { maxPayload: limits.maxPayload, idleTimeout: limits.idleTimeout, maxBackpressure: limits.maxBackpressure },
+            trustProxy: opts.trustProxy || 'none', bodyLimit: limits.bodyLimit,
+          },
+        });
+      } catch (e) {
+        this.dead = true; this.exited = true;
+        this.rejectReady(e); this._exit();
+        throw e;
+      }
       this.worker.on('message', (m) => this.onMessage(m));
-      this.worker.on('error', (e) => log?.error('net worker thread error', { w: index, err: e }));
+      this.worker.on('error', (e) => {
+        if (this.stopping || stopping) this.cleanupErrors.push(e);
+        this.failure ||= e;
+        this.rejectReady(e);
+        if (starting) failStartup(e);
+        try { log?.error('net worker thread error', { w: index, err: e }); } catch (err) { this.cleanupErrors.push(err); }
+      });
       this.worker.on('exit', (code) => this.onExit(code));
       this.waitP = this.waitLoop();
+    }
+    resolveReady() {
+      if (this.readyDone) return;
+      this.readyDone = true;
+      clearTimeout(this.readyTimer); this.readyTimer = null;
+      this._ready();
+    }
+    rejectReady(error) {
+      if (this.readyDone) return;
+      this.readyDone = true;
+      this.failure ||= error;
+      clearTimeout(this.readyTimer); this.readyTimer = null;
+      this._readyErr(error);
+    }
+    cancelTimers() {
+      clearTimeout(this.readyTimer); this.readyTimer = null;
+      clearTimeout(this.freeTimer); this.freeTimer = null;
+      this.freeQueued = false;
+      this.pendingFree.length = 0;
+    }
+    wakeIn() {
+      Atomics.add(this.ctrl, C.IN_WAKE, 1);
+      Atomics.notify(this.ctrl, C.IN_WAKE, 1);
     }
     outFill() { return ringFill(this.ctrl, C.OUT_HEAD, C.OUT_TAIL, this.outRing.cap); }
     post(m) { try { this.worker.postMessage(m); } catch { /* gone */ } }
@@ -317,9 +397,9 @@ export async function createWorkerTransport(uWS, opts) {
       this.notifyOut();
     }
     scheduleFree() {
-      if (this.freeQueued) return;
+      if (this.dead || this.freeQueued) return;
       this.freeQueued = true;
-      setTimeout(() => { this.freeQueued = false; this.flushFree(); }, 5);
+      this.freeTimer = setTimeout(() => { this.freeTimer = null; this.freeQueued = false; this.flushFree(); }, 5);
     }
     flushFree() {
       if (this.dead) return;
@@ -334,13 +414,22 @@ export async function createWorkerTransport(uWS, opts) {
     }
     onMessage(m) {
       if (!m || typeof m !== 'object') return;
+      if ((this.dead || this.stopping || stopping) && m.t !== 'habort' && (m.t !== 'fatal' || this.exited)) return;
       switch (m.t) {
         case 'ready':
+          if (this.readyDone) break;
           this.descriptor = m.descriptor;
-          this._ready();
+          this.resolveReady();
           break;
         case 'fatal':
           this.fatalMsg = String(m.msg || 'fatal');
+          if (this.stopping || stopping) {
+            this.cleanupErrors.push(new Error(`worker ${this.index}: ${this.fatalMsg}`));
+            break;
+          }
+          this.failure ||= new Error(`worker ${this.index}: ${this.fatalMsg}`);
+          this.rejectReady(this.failure);
+          if (starting) failStartup(this.failure);
           break;
         case 'upg': {
           let deny;
@@ -352,10 +441,10 @@ export async function createWorkerTransport(uWS, opts) {
         case 'http': this.onHttpProxy(m); break;
         case 'habort': {
           const st = this.httpById.get(m.id);
-          if (st) {
+          if (st && !st.sent && !st.aborted) {
             st.aborted = true;
             this.httpById.delete(m.id);
-            for (const fn of st.onAbort) b.safe(fn);
+            notifyAbort(st);
           }
           break;
         }
@@ -375,10 +464,14 @@ export async function createWorkerTransport(uWS, opts) {
       const hres = {
         get aborted() { return state.aborted; },
         get sent() { return state.sent; },
-        onAborted(fn) { state.onAbort.push(fn); },
+        onAborted(fn) {
+          if (state.aborted) safeAbort(fn);
+          else if (!state.sent) state.onAbort.push(fn);
+        },
         send(status, hdrs, body) {
           if (state.aborted || state.sent) return false;
           state.sent = true;
+          state.onAbort.length = 0;
           link.httpById.delete(m.id);
           link.post({ t: 'res', id: m.id, status, headers: hdrs || {}, body: body == null ? '' : body });
           return true;
@@ -390,11 +483,17 @@ export async function createWorkerTransport(uWS, opts) {
       });
     }
     onExit(code) {
+      if (this.exited) return;
       this.exited = true;
       this.dead = true;
+      this.failure ||= new Error(`worker ${this.index} exited (${code})`);
+      this.rejectReady(this.failure);
+      this.cancelTimers();
+      this.wakeIn();
       this._exit();
-      try { this._readyErr(new Error(`worker ${this.index} exited (${code})`)); } catch { /* already ready */ }
-      if (!this.stopping && !stopping) workerDown(this, this.fatalMsg || `exit ${code}`);
+      if (this.stopping || stopping) dropConns(this, 'shutdown');
+      if (starting && !this.stopping) failStartup(this.failure);
+      else if (!this.stopping && !stopping) workerDown(this, this.fatalMsg || `exit ${code}`);
     }
     async waitLoop() {
       while (!this.dead) {
@@ -411,7 +510,10 @@ export async function createWorkerTransport(uWS, opts) {
         if (!ringEmpty(this.ctrl, C.IN_HEAD, C.IN_TAIL)) scheduleDrain();
       }
     }
-    requestStop(code, reason) { this.stopping = true; this.post({ t: 'stop', code, reason }); }
+    requestStop(code, reason) {
+      this.stopping = true;
+      if (this.worker && !this.exited) this.worker.postMessage({ t: 'stop', code, reason });
+    }
     async waitExit(ms) {
       if (this.exited) return true;
       let t;
@@ -425,45 +527,121 @@ export async function createWorkerTransport(uWS, opts) {
   }
 
   // ---- spawn / respawn ----------------------------------------------------------------------------------------------
-  async function spawn(index) {
-    const link = new Link(index);
-    try {
-      await link.readyP;
-    } catch (e) {
-      link.dead = true;
-      try { link.worker.terminate(); } catch { /* gone */ }
-      throw e;
+  function removeDescriptor(link, errors) {
+    if (!link.added) return;
+    link.added = false;          // clear before native code or callbacks can reenter
+    try { acceptor.removeChildAppDescriptor(link.descriptor); } catch (e) { errors.push(e); }
+  }
+
+  function stopLink(link, code, reason) {
+    if (link.stopPromise) return link.stopPromise;
+    link.stopping = true;
+    link.rejectReady(new Error(`worker ${link.index} stopped`));
+    link.cancelTimers();
+    link.wakeIn();
+    // Assign first: an abort/connection callback can call close() again.
+    link.stopPromise = Promise.resolve().then(async () => {
+      const errors = [];
+      removeDescriptor(link, errors);
+      try { abortHttp(link); } catch (e) { errors.push(e); }
+      try { link.requestStop(code, reason); } catch (e) { errors.push(e); }
+      if (!await link.waitExit(2000)) {
+        try { await link.worker.terminate(); } catch (e) { errors.push(e); }
+      }
+      // A failed terminate is diagnostic, never permission to return with a live thread.
+      await link.exitP;
+      await link.waitP;
+      // Keep draining native CLOSE records until exit, as on the ordinary path.
+      try { dropConns(link, reason); } catch (e) { errors.push(e); }
+      errors.push(...link.cleanupErrors);
+      owned.delete(link);
+      return errors;
+    });
+    return link.stopPromise;
+  }
+
+  async function shutdown(code, reason, flush) {
+    if (flush) {
+      for (const link of owned) if (!link.dead) link.notifyOut();
+      await new Promise((r) => setTimeout(r, 10));        // let queued sends reach the workers first
     }
-    if (stopping) { link.requestStop(1001, 'shutdown'); await link.waitExit(2000); return null; }
+    const stops = [...owned].map(link => stopLink(link, code, reason));
+    await Promise.resolve();                             // remove descriptors before closing the acceptor
+    const errors = [];
+    if (listening && listenSocket) {
+      const socket = listenSocket;
+      listenSocket = null; listening = false;
+      try { uWS.us_listen_socket_close(socket); } catch (e) { errors.push(e); }
+    }
+    if (!acceptorClosed) {
+      acceptorClosed = true;
+      try { acceptor.close(); } catch (e) { errors.push(e); }
+    }
+    const results = await Promise.allSettled(stops);
+    for (const result of results) {
+      if (result.status === 'fulfilled') errors.push(...result.value);
+      else errors.push(result.reason);
+    }
+    await Promise.allSettled([...spawning]);
+    return errors;
+  }
+
+  function spawn(index) {
+    if (stopping) return Promise.resolve(null);
+    const promise = spawnLink(index);
+    spawning.add(promise);
+    promise.then(() => spawning.delete(promise), () => spawning.delete(promise));
+    return promise;
+  }
+
+  async function spawnLink(index) {
+    let link;
     try {
+      link = new Link(index);
+      await link.readyP;
+      if (link.failure) throw link.failure;
+      if (stopping) return null;
       acceptor.addChildAppDescriptor(link.descriptor);
       link.added = true;
+      if (link.failure) throw link.failure;                // includes exit during descriptor admission
+      if (stopping) return null;
+      links[index] = link;
+      return link;
     } catch (e) {
-      link.dead = true;
-      link.requestStop(1001, 'add failed');
+      if (starting) { failStartup(e); throw startupError; }
+      if (stopping) return null;                          // shutdown owns and joins this pending spawn
+      if (link) cleanupDiagnostics(e, await stopLink(link, 1001, 'spawn failed'));
       throw e;
     }
-    links[index] = link;
-    return link;
   }
 
   function workerDown(link, why) {
-    try { if (link.added && link.descriptor) acceptor.removeChildAppDescriptor(link.descriptor); } catch { /* dead */ }
-    link.added = false;   // never remove the same native descriptor twice (use-after-free)
+    const errors = [];
+    removeDescriptor(link, errors);
     link.dead = true;
     dropConns(link, 'worker down');
+    stopLink(link, 1001, 'worker down').then(cleanup => cleanupDiagnostics(link.failure, [...errors, ...cleanup]));
     opts.onAlert?.('worker_down', `Luồng gửi ${link.index + 1} dừng bất thường (${why}); đang dựng lại.`);
     const now = Date.now();
     while (crashes.length && now - crashes[0] > 10 * 60_000) crashes.shift();
     crashes.push(now);
     if (crashes.length > 3) { opts.onFatal?.('worker_down'); return; }
+    if (stopping) return;
     spawn(link.index).catch((e) => {
       log?.error('net worker respawn failed', { w: link.index, err: e });
-      opts.onFatal?.('worker_down');
+      if (!stopping) opts.onFatal?.('worker_down');
     });
   }
 
-  for (let i = 0; i < count; i++) await spawn(i);
+  try {
+    for (let i = 0; i < count; i++) await spawn(i);
+    if (startupError) throw startupError;
+    starting = false;
+  } catch (e) {
+    failStartup(e);
+    cleanupDiagnostics(startupError, await shutdown(1001, 'startup failed', false));
+    throw startupError;
+  }
 
   return {
     kind: 'uws',
@@ -484,22 +662,11 @@ export async function createWorkerTransport(uWS, opts) {
     },
     close(code = 1001, reason = 'shutdown') {
       if (closePromise) return closePromise;
-      closePromise = (async () => {
-        stopping = true;
-        for (const l of links) if (l && !l.dead) l.notifyOut();
-        await new Promise((r) => setTimeout(r, 10));      // let queued sends reach the workers first
-        for (const l of links) {
-          if (!l) continue;
-          try { if (l.added && l.descriptor) acceptor.removeChildAppDescriptor(l.descriptor); } catch { /* dead */ }
-          l.added = false;
-          l.requestStop(code, reason);
-        }
-        if (listening && listenSocket) { try { uWS.us_listen_socket_close(listenSocket); } catch { /* gone */ } listenSocket = null; }
-        try { acceptor.close(); } catch { /* ignore */ }
-        await Promise.all(links.map((l) => (l ? l.waitExit(2000) : Promise.resolve(true))));
-        for (const l of links) if (l && !l.exited) { try { await l.worker.terminate(); } catch { /* gone */ } }
-        for (const l of links) if (l) dropConns(l, 'shutdown');
-      })();
+      stopping = true;
+      closePromise = Promise.resolve().then(async () => {
+        const errors = await shutdown(code, reason, true);
+        if (errors.length) throw new AggregateError(errors, 'worker transport cleanup failed');
+      });
       return closePromise;
     },
     _crashWorker(index) { const l = links[index]; if (!l || l.dead) return false; l.post({ t: 'crash' }); return true; },

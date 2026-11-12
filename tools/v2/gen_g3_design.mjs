@@ -10,6 +10,109 @@ const stable = obj => JSON.stringify(obj, null, 2) + '\n';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const JOBS = ['boc_xep', 'lai_cau', 'hoa_tieu', 'tho_han', 'xe_tai'];
 
+// Reviewed English additions for the finite set of missing D5 port labels.
+// Source strings are checked before insertion so an upstream edit cannot inherit a stale translation.
+const PORT_EN = Object.freeze([
+  ["/jobs/boc_xep/loop/0", { expectedVi: "Nhận phiếu xếp", en: "Receive the loading slip" }],
+  ["/jobs/boc_xep/loop/1", { expectedVi: "Nhấc kiện", en: "Lift the package" }],
+  ["/jobs/boc_xep/loop/2", { expectedVi: "Mang tới pallet", en: "Carry it to the pallet" }],
+  ["/jobs/boc_xep/loop/3", { expectedVi: "Đặt theo ô", en: "Place it in the marked space" }],
+  ["/jobs/boc_xep/loop/4", { expectedVi: "Chèn chống xô", en: "Chock it to prevent shifting" }],
+  ["/jobs/boc_xep/loop/5", { expectedVi: "Chằng dây (Thợ trở lên)", en: "Secure with straps (Worker or above)" }],
+  ["/jobs/lai_cau/loop/0", { expectedVi: "Nhận lệnh cẩu", en: "Receive the crane order" }],
+  ["/jobs/lai_cau/loop/1", { expectedVi: "Hạ khung chụp", en: "Lower the spreader" }],
+  ["/jobs/lai_cau/loop/2", { expectedVi: "Khoá chốt", en: "Lock the latches" }],
+  ["/jobs/lai_cau/loop/3", { expectedVi: "Nâng và di chuyển", en: "Lift and move" }],
+  ["/jobs/lai_cau/loop/4", { expectedVi: "Hạ vào vị trí", en: "Lower into position" }],
+  ["/jobs/lai_cau/loop/5", { expectedVi: "Mở chốt", en: "Release the latches" }],
+  ["/jobs/hoa_tieu/loop/0", { expectedVi: "Ra tàu bằng xuồng", en: "Take a boat to the ship" }],
+  ["/jobs/hoa_tieu/loop/1", { expectedVi: "Leo thang dây", en: "Climb the rope ladder" }],
+  ["/jobs/hoa_tieu/loop/2", { expectedVi: "Lên buồng lái", en: "Enter the bridge" }],
+  ["/jobs/hoa_tieu/loop/3", { expectedVi: "Lái theo luồng phao", en: "Steer along the buoyed channel" }],
+  ["/jobs/hoa_tieu/loop/4", { expectedVi: "Gọi tàu kéo", en: "Call a tugboat" }],
+  ["/jobs/hoa_tieu/loop/5", { expectedVi: "Cập cầu", en: "Berth the ship" }],
+  ["/jobs/tho_han/loop/0", { expectedVi: "Nhận đường hàn", en: "Receive the weld seam" }],
+  ["/jobs/tho_han/loop/1", { expectedVi: "Mài, làm sạch (Học việc)", en: "Grind and clean (Apprentice)" }],
+  ["/jobs/tho_han/loop/2", { expectedVi: "Mồi hồ quang", en: "Strike the arc" }],
+  ["/jobs/tho_han/loop/3", { expectedVi: "Kéo mỏ dọc đường nối", en: "Draw the torch along the seam" }],
+  ["/jobs/tho_han/loop/4", { expectedVi: "Gõ xỉ", en: "Chip the slag" }],
+  ["/jobs/tho_han/loop/5", { expectedVi: "Soi đường hàn", en: "Inspect the weld" }],
+  ["/jobs/xe_tai/loop/0", { expectedVi: "Thủ tục cổng", en: "Complete gate procedures" }],
+  ["/jobs/xe_tai/loop/1", { expectedVi: "Nhận hàng dưới cẩu", en: "Receive cargo under the crane" }],
+  ["/jobs/xe_tai/loop/2", { expectedVi: "Ôm cua có tải", en: "Turn with a load" }],
+  ["/jobs/xe_tai/loop/3", { expectedVi: "Lùi rơ-moóc vào ô", en: "Reverse the trailer into the space" }],
+  ["/jobs/xe_tai/loop/4", { expectedVi: "Xác nhận", en: "Confirm" }],
+  ["/groupTasks/ca_tau", { expectedVi: "Ca tàu lớn", en: "Large ship shift" }],
+  ["/groupTasks/tug_push", { expectedVi: "Đẩy tàu vào cầu", en: "Push the ship to the berth" }],
+  ["/groupTasks/weld_pair", { expectedVi: "Hàn đôi", en: "Pair welding" }],
+  ["/props/props/sts_crane", { expectedVi: "Cẩu bờ (cẩu giàn chân đế)", en: "Quay crane (portal gantry crane)" }],
+  ["/props/props/rtg_trainer", { expectedVi: "Cẩu khung bánh lốp (bãi tập)", en: "Rubber-tyred gantry crane (training yard)" }],
+  ["/props/props/spreader", { expectedVi: "Khung chụp container", en: "Container spreader" }],
+  ["/props/props/container_20", { expectedVi: "Container 20 feet", en: "20-foot container" }],
+  ["/props/props/container_40", { expectedVi: "Container 40 feet", en: "40-foot container" }],
+  ["/props/props/container_stack", { expectedVi: "Bãi container", en: "Container yard" }],
+  ["/props/props/truck_chassis_slot", { expectedVi: "Ô đặt trên rơ-moóc", en: "Trailer slot" }],
+  ["/props/props/ship_cell_guides", { expectedVi: "Khung dẫn hầm tàu", en: "Ship hold cell guides" }],
+  ["/props/props/windsock", { expectedVi: "Cờ gió", en: "Windsock" }],
+  ["/props/props/quay", { expectedVi: "Mép cầu cảng", en: "Quay edge" }],
+  ["/props/props/bollards", { expectedVi: "Cọc bích", en: "Bollards" }],
+  ["/props/props/quay_fenders", { expectedVi: "Đệm va", en: "Quay fenders" }],
+  ["/props/props/pilot_boat", { expectedVi: "Xuồng hoa tiêu", en: "Pilot boat" }],
+  ["/props/props/cargo_ship_60", { expectedVi: "Tàu hàng nhỏ", en: "Small cargo ship" }],
+  ["/props/props/cargo_ship_98", { expectedVi: "Tàu hàng tổng hợp", en: "General cargo ship" }],
+  ["/props/props/feeder_120", { expectedVi: "Tàu container feeder", en: "Feeder container ship" }],
+  ["/props/props/tug_24", { expectedVi: "Tàu kéo", en: "Tugboat" }],
+  ["/props/props/buoy_port", { expectedVi: "Phao bên trái luồng (đỏ)", en: "Port-side channel buoy (red)" }],
+  ["/props/props/buoy_stbd", { expectedVi: "Phao bên phải luồng (xanh)", en: "Starboard-side channel buoy (green)" }],
+  ["/props/props/buoy_cardinal_n", { expectedVi: "Phao báo hiệu phía bắc (bãi cạn)", en: "North cardinal buoy (shoal)" }],
+  ["/props/props/pilot_ladder", { expectedVi: "Thang dây hoa tiêu", en: "Pilot ladder" }],
+  ["/props/props/weld_rig", { expectedVi: "Bộ đồ hàn", en: "Welding kit" }],
+  ["/props/props/pallet_1210", { expectedVi: "Pa-lét 1,2 × 1,0", en: "Pallet 1.2 × 1.0" }],
+  ["/props/props/sack_25", { expectedVi: "Bao 25 kg", en: "25 kg sack" }],
+  ["/props/props/sack_50", { expectedVi: "Bao 50 kg", en: "50 kg sack" }],
+  ["/props/props/carton_s", { expectedVi: "Thùng giấy nhỏ", en: "Small carton" }],
+  ["/props/props/carton_m", { expectedVi: "Thùng giấy vừa", en: "Medium carton" }],
+  ["/props/props/crate_wood", { expectedVi: "Thùng gỗ", en: "Wooden crate" }],
+  ["/props/props/bale_cloth", { expectedVi: "Kiện vải", en: "Cloth bale" }],
+  ["/props/props/chock_wood", { expectedVi: "Nêm chèn gỗ", en: "Wooden chock" }],
+  ["/props/props/strap_ratchet", { expectedVi: "Dây chằng tăng đơ", en: "Ratchet strap" }],
+  ["/props/props/hand_truck", { expectedVi: "Xe đẩy tay 2 bánh", en: "2-wheel hand truck" }],
+  ["/props/props/cargo_pile", { expectedVi: "Đống hàng", en: "Cargo pile" }],
+  ["/props/props/forklift_15", { expectedVi: "Xe nâng 1,5 tấn", en: "1.5-tonne forklift" }],
+  ["/props/props/pallet_rack", { expectedVi: "Giá kê pa-lét", en: "Pallet rack" }],
+  ["/props/props/yard_marks", { expectedVi: "Vạch bãi", en: "Yard markings" }],
+  ["/props/props/gate_booth", { expectedVi: "Chốt cổng cảng", en: "Port gate booth" }],
+  ["/props/props/gate_barrier", { expectedVi: "Thanh chắn", en: "Barrier arm" }],
+  ["/props/props/container_code_panel", { expectedVi: "Ô mã container", en: "Container code panel" }],
+  ["/props/props/seal_tag", { expectedVi: "Kẹp chì", en: "Seal tag" }],
+]);
+function addPortEnglish(data) {
+  const seen = new Set();
+  for (const [pointer, { expectedVi, en }] of PORT_EN) {
+    if (seen.has(pointer)) throw Error('duplicate_port_en_pointer: ' + pointer);
+    seen.add(pointer);
+    const parts = pointer.slice(1).split('/').map(k => k.replace(/~1/g, '/').replace(/~0/g, '~'));
+    const key = parts.pop();
+    let parent = data;
+    for (const part of parts) {
+      if (!parent || !Object.hasOwn(parent, part)) throw Error('unused_port_en_pointer: ' + pointer);
+      parent = parent[part];
+    }
+    if (!parent || !Object.hasOwn(parent, key)) throw Error('unused_port_en_pointer: ' + pointer);
+    const row = parent[key];
+    if (!row || typeof row !== 'object' || Array.isArray(row) || row.vi !== expectedVi)
+      throw Error('changed_port_en_source: ' + pointer);
+    if (typeof en !== 'string' || !en.trim()) throw Error('empty_port_en: ' + pointer);
+    // Already-complete inputs may be replayed; never overwrite an existing translation.
+    if (Object.hasOwn(row, 'en')) {
+      if (row.en !== en) throw Error('changed_port_en_translation: ' + pointer);
+      continue;
+    }
+    parent[key] = Object.fromEntries(Object.entries(row).flatMap(([name, value]) =>
+      name === 'vi' ? [[name, value], ['en', en]] : [[name, value]]));
+  }
+}
+
 export function generateDesign(input) {
   const manifestPath = path.resolve(input, '../SOURCE_MANIFEST.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -168,6 +271,7 @@ export function generateDesign(input) {
   suppliedRefs(supplied);
   ref('/budgets', 'D5/data/budgets.json', '');
   const data = { version: 1, source, ownerDefaults, frame, jobs, groupTasks, props, vehicles, materials, lamps, palettes, budgets, tuning };
+  addPortEnglish(data);
   // Preserve source prose at runtime while keeping data-only words from being mistaken
   // for live identifiers by the existing lexical purity gate. JSON and ESM decode alike.
   const literal = JSON.stringify(data, null, 2).replace(/\b(?:document|window|fetch|localStorage)\b|node:|Date\.now|Math\.random/g,
