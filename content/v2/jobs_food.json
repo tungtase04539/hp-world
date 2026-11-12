@@ -4065,6 +4065,7 @@
       "vessels": {
         "vs.to_lon": {
           "vi": "Tô lớn",
+          "en": "Large bowl",
           "dims": {
             "dia": 0.21,
             "h": 0.095
@@ -4072,6 +4073,7 @@
         },
         "vs.la_chuoi": {
           "vi": "Lá chuối + giấy",
+          "en": "Banana leaf + paper",
           "dims": {
             "w": 0.22,
             "d": 0.18
@@ -4079,6 +4081,7 @@
         },
         "vs.dia": {
           "vi": "Đĩa tròn",
+          "en": "Round plate",
           "dims": {
             "dia": 0.24,
             "h": 0.02
@@ -4086,6 +4089,7 @@
         },
         "vs.khay_inox": {
           "vi": "Khay cơm inox 4 ngăn",
+          "en": "4-compartment stainless steel meal tray",
           "dims": {
             "w": 0.32,
             "d": 0.24,
@@ -4094,6 +4098,7 @@
         },
         "vs.set_bun_cha": {
           "vi": "Bộ bún chả (bát nước + đĩa bún + rổ rau)",
+          "en": "Bún chả set (bowl of liquid + noodle plate + basket of greens)",
           "parts": [
             "vs.bat_con",
             "vs.dia",
@@ -4102,6 +4107,7 @@
         },
         "vs.met": {
           "vi": "Mẹt tre lót lá",
+          "en": "Leaf-lined woven cane tray",
           "dims": {
             "dia": 0.34,
             "h": 0.03
@@ -4109,6 +4115,7 @@
         },
         "vs.bat_con": {
           "vi": "Bát con",
+          "en": "Small bowl",
           "dims": {
             "dia": 0.12,
             "h": 0.06
@@ -4116,6 +4123,7 @@
         },
         "vs.ly_cao": {
           "vi": "Cốc cao",
+          "en": "Tall glass",
           "dims": {
             "dia": 0.075,
             "h": 0.15
@@ -4123,6 +4131,7 @@
         },
         "vs.to": {
           "vi": "Tô sứ",
+          "en": "Porcelain bowl",
           "dims": {
             "dia": 0.18,
             "h": 0.085
@@ -4957,36 +4966,43 @@
         {
           "id": "phieu",
           "vi": "Phiếu món vào ray",
+          "en": "Order ticket enters the rail",
           "what": "D1 ticket rail: 1–5 tickets, wait ring drains."
         },
         {
           "id": "rua",
           "vi": "Rửa (Học việc)",
+          "en": "Wash (Apprentice)",
           "what": "Scrub drag on the item until clean sparkle."
         },
         {
           "id": "nhat",
           "vi": "Nhặt rau",
+          "en": "Trim greens",
           "what": "Swipe each leaf: up = keep, down = throw (yellow/torn leaves)."
         },
         {
           "id": "thai",
           "vi": "Thái theo nhịp",
+          "en": "Slice to the rhythm",
           "what": "A marker sweeps across the ingredient; cut on each guide line."
         },
         {
           "id": "nau",
           "vi": "Nấu",
+          "en": "Cook",
           "what": "Heat 3 steps; doneness bar above each pan; stir/flip prompt."
         },
         {
           "id": "bay",
           "vi": "Bày món",
+          "en": "Plate the food",
           "what": "Drag components into vessel slots in order."
         },
         {
           "id": "ra",
           "vi": "Ra món",
+          "en": "Send the dish out",
           "what": "Ring the bell; the ticket flies off the rail."
         }
       ],
@@ -5155,8 +5171,8 @@
           "CONTRACT.md": "6998e132796a84ea26f0ace9481387ca61eb9488d1a11745c64a25f9741d20be",
           "content/v2/foods.json": "51056667747d681c4e3701787d370b90a1ac74218e2ed93a26ce41ca339f3fd3",
           "content/v2/recipes.json": "6f5521da06df094fbbd9fae82e44ccf142ed4a7527e6f15ee213e1d4d99eaa26",
-          "content/v2/shops.json": "e7e88bfc572b6c29d5fd0e8c138cf36d60377466f1e432f0ba0042178d6ff2a4",
-          "content/v2/economy.json": "777392990529d2e4a7d470029f109c4d94cf99edde8a920a62fdaa1e998086a8",
+          "content/v2/shops.json": "c296bf01ec43ca6c7bd176e88e9c6555775ab8c88d5663b74d0e9642f307c9f6",
+          "content/v2/economy.json": "d4f3c8c9ce69bf292e46f18a461e8c18c77c33375c574d9be92f5ab3757bab4a",
           "content/v2/jobs.json": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72",
           "content/v2/ranks.json": "4ed27cde43392f7d690ea1b4869729e5a57b1e7c63ae79d37f41648c1a8dc15e",
           "content/v2/so/am_thuc.json": "5b59e6ddb16125821847ce31d8c76f2eca81cda084ec7a4e0cf06eb2a0fdd87f",
@@ -5235,6 +5251,7 @@
       "vessels": {
         "vs.to": {
           "vi": "Tô sứ",
+          "en": "Porcelain bowl",
           "dims": {
             "dia": 0.18,
             "h": 0.085
@@ -5804,36 +5821,43 @@
         {
           "id": "gia",
           "vi": "Giã cua theo nhịp",
+          "en": "Pound crab to the rhythm",
           "what": "8–16 strokes on the beat; paste goes from chunky to smooth."
         },
         {
           "id": "loc",
           "vi": "Lọc lấy nước",
+          "en": "Strain out the liquid",
           "what": "Circle-drag in the basin, then tip the bowl through the strainer."
         },
         {
           "id": "dun",
           "vi": "Đun nồi riêu",
+          "en": "Heat the crab-curd pot",
           "what": "Watch the surface: murky → simmer → curds → nổi tảng."
         },
         {
           "id": "ha_lua",
           "vi": "Canh lúc riêu nổi tảng",
+          "en": "Watch for the curds to float in a raft",
           "what": "Lower the heat inside the \"Nổi tảng\" window; lift rafts gently with the ladle."
         },
         {
           "id": "trung",
           "vi": "Trụng bánh đa đỏ",
+          "en": "Blanch red rice noodles",
           "what": "Dip the basket: 10–15 s ring."
         },
         {
           "id": "bay",
           "vi": "Xếp rau, chả, hành",
+          "en": "Arrange greens, patties and scallions",
           "what": "Drag toppings into the bowl."
         },
         {
           "id": "chan",
           "vi": "Chan nước dùng",
+          "en": "Ladle in the broth",
           "what": "Hold to pour to the \"Vừa\" line, add a riêu raft."
         }
       ],
@@ -5994,8 +6018,8 @@
           "CONTRACT.md": "6998e132796a84ea26f0ace9481387ca61eb9488d1a11745c64a25f9741d20be",
           "content/v2/foods.json": "51056667747d681c4e3701787d370b90a1ac74218e2ed93a26ce41ca339f3fd3",
           "content/v2/recipes.json": "6f5521da06df094fbbd9fae82e44ccf142ed4a7527e6f15ee213e1d4d99eaa26",
-          "content/v2/shops.json": "e7e88bfc572b6c29d5fd0e8c138cf36d60377466f1e432f0ba0042178d6ff2a4",
-          "content/v2/economy.json": "777392990529d2e4a7d470029f109c4d94cf99edde8a920a62fdaa1e998086a8",
+          "content/v2/shops.json": "c296bf01ec43ca6c7bd176e88e9c6555775ab8c88d5663b74d0e9642f307c9f6",
+          "content/v2/economy.json": "d4f3c8c9ce69bf292e46f18a461e8c18c77c33375c574d9be92f5ab3757bab4a",
           "content/v2/jobs.json": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72",
           "content/v2/ranks.json": "4ed27cde43392f7d690ea1b4869729e5a57b1e7c63ae79d37f41648c1a8dc15e",
           "content/v2/so/am_thuc.json": "5b59e6ddb16125821847ce31d8c76f2eca81cda084ec7a4e0cf06eb2a0fdd87f",
@@ -6017,24 +6041,28 @@
           {
             "id": "duc",
             "vi": "Đục",
+            "en": "Cloudy",
             "look": "opaque fd.nuoc_cua, no particles, faint foam ring at the wall",
             "bubbles": 0
           },
           {
             "id": "sui",
             "vi": "Sủi",
+            "en": "Bubbling",
             "look": "small bubble sprites rising along the wall, surface shimmer",
             "bubbles": 12
           },
           {
             "id": "ket",
             "vi": "Kết",
+            "en": "Setting",
             "look": "speckle of fd.rieu curds 20 % coverage, size 5–10 mm",
             "bubbles": 8
           },
           {
             "id": "noi_tang",
             "vi": "Nổi tảng",
+            "en": "Raft floating",
             "look": "3–5 rafts 0.06–0.12 m, fd.rieu with fd.rieu_dark rim, 45 % coverage, broth clears",
             "bubbles": 4,
             "target": true
@@ -6042,6 +6070,7 @@
           {
             "id": "vo_tang",
             "vi": "Vỡ tảng",
+            "en": "Raft breaking",
             "look": "many small bits 30 %, broth cloudy and 6 % darker",
             "bubbles": 14
           }
@@ -6109,6 +6138,7 @@
       "vessels": {
         "vs.dia_oval": {
           "vi": "Đĩa bầu dục",
+          "en": "Oval plate",
           "dims": {
             "w": 0.3,
             "d": 0.2,
@@ -6683,41 +6713,49 @@
         {
           "id": "chon",
           "vi": "Chọn cua bể (Thợ cả)",
+          "en": "Choose sea crab (Foreperson)",
           "what": "Tap the lively crab in the tank (leg movement + glossy shell)."
         },
         {
           "id": "tron",
           "vi": "Trộn nhân theo tỉ lệ",
+          "en": "Mix filling to the right ratio",
           "what": "5 sliders: cua · thịt · miến · mộc nhĩ · trứng, each with a target band."
         },
         {
           "id": "trai",
           "vi": "Trải bánh đa nem",
+          "en": "Lay out the rice paper",
           "what": "Square net-weave rice paper, dabbed with water."
         },
         {
           "id": "cuon",
           "vi": "Cuộn vuông",
+          "en": "Roll into squares",
           "what": "Swipe order: gấp dưới ↑, gấp trái →, gấp phải ←, cuộn ↑ ×2."
         },
         {
           "id": "ran1",
           "vi": "Rán lửa nhỏ",
+          "en": "Fry over low heat",
           "what": "Cook through; colour stays pale-gold."
         },
         {
           "id": "nghi",
           "vi": "Vớt ra nghỉ",
+          "en": "Remove and rest",
           "what": "Rest on the rack 20 s."
         },
         {
           "id": "ran2",
           "vi": "Rán lửa to",
+          "en": "Fry over high heat",
           "what": "Crisp to golden; flip once."
         },
         {
           "id": "bay",
           "vi": "Bày đĩa",
+          "en": "Plate",
           "what": "Cut each square in 4, plate with herbs, bún, dipping bowl."
         }
       ],
@@ -6878,8 +6916,8 @@
           "CONTRACT.md": "6998e132796a84ea26f0ace9481387ca61eb9488d1a11745c64a25f9741d20be",
           "content/v2/foods.json": "51056667747d681c4e3701787d370b90a1ac74218e2ed93a26ce41ca339f3fd3",
           "content/v2/recipes.json": "6f5521da06df094fbbd9fae82e44ccf142ed4a7527e6f15ee213e1d4d99eaa26",
-          "content/v2/shops.json": "e7e88bfc572b6c29d5fd0e8c138cf36d60377466f1e432f0ba0042178d6ff2a4",
-          "content/v2/economy.json": "777392990529d2e4a7d470029f109c4d94cf99edde8a920a62fdaa1e998086a8",
+          "content/v2/shops.json": "c296bf01ec43ca6c7bd176e88e9c6555775ab8c88d5663b74d0e9642f307c9f6",
+          "content/v2/economy.json": "d4f3c8c9ce69bf292e46f18a461e8c18c77c33375c574d9be92f5ab3757bab4a",
           "content/v2/jobs.json": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72",
           "content/v2/ranks.json": "4ed27cde43392f7d690ea1b4869729e5a57b1e7c63ae79d37f41648c1a8dc15e",
           "content/v2/so/am_thuc.json": "5b59e6ddb16125821847ce31d8c76f2eca81cda084ec7a4e0cf06eb2a0fdd87f",
@@ -6941,6 +6979,7 @@
       "vessels": {
         "vs.giay_kraft": {
           "vi": "Giấy gói",
+          "en": "Wrapping paper",
           "dims": {
             "w": 0.24,
             "d": 0.1
@@ -7467,31 +7506,37 @@
         {
           "id": "xep",
           "vi": "Xếp que lên than",
+          "en": "Place breadsticks over coals",
           "what": "Drag sticks from the tray onto the grill bars (4–8 slots = heat zones 0–7)."
         },
         {
           "id": "lat",
           "vi": "Lật đúng lúc",
+          "en": "Turn at the right time",
           "what": "Each stick has 2 sides; flip when the side is golden."
         },
         {
           "id": "doi",
           "vi": "Dời que",
+          "en": "Move the breadsticks",
           "what": "Move sticks between hot and cool zones."
         },
         {
           "id": "quat",
           "vi": "Quạt than (Thợ cả)",
+          "en": "Fan the coals (Foreperson)",
           "what": "Fan a zone to heat it; embers brighten."
         },
         {
           "id": "ret",
           "vi": "Rạch, quét pa-tê",
+          "en": "Slit and spread pate",
           "what": "Swipe along the slit; coverage meter."
         },
         {
           "id": "goi",
           "vi": "Gói giấy, đưa khách",
+          "en": "Wrap in paper and serve",
           "what": "Drag onto the paper; hand over."
         }
       ],
@@ -7650,8 +7695,8 @@
           "CONTRACT.md": "6998e132796a84ea26f0ace9481387ca61eb9488d1a11745c64a25f9741d20be",
           "content/v2/foods.json": "51056667747d681c4e3701787d370b90a1ac74218e2ed93a26ce41ca339f3fd3",
           "content/v2/recipes.json": "6f5521da06df094fbbd9fae82e44ccf142ed4a7527e6f15ee213e1d4d99eaa26",
-          "content/v2/shops.json": "e7e88bfc572b6c29d5fd0e8c138cf36d60377466f1e432f0ba0042178d6ff2a4",
-          "content/v2/economy.json": "777392990529d2e4a7d470029f109c4d94cf99edde8a920a62fdaa1e998086a8",
+          "content/v2/shops.json": "c296bf01ec43ca6c7bd176e88e9c6555775ab8c88d5663b74d0e9642f307c9f6",
+          "content/v2/economy.json": "d4f3c8c9ce69bf292e46f18a461e8c18c77c33375c574d9be92f5ab3757bab4a",
           "content/v2/jobs.json": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72",
           "content/v2/ranks.json": "4ed27cde43392f7d690ea1b4869729e5a57b1e7c63ae79d37f41648c1a8dc15e",
           "content/v2/so/am_thuc.json": "5b59e6ddb16125821847ce31d8c76f2eca81cda084ec7a4e0cf06eb2a0fdd87f",
@@ -7711,6 +7756,7 @@
       "vessels": {
         "vs.ly_tra": {
           "vi": "Cốc trà đá",
+          "en": "Trà đá glass",
           "dims": {
             "dia": 0.068,
             "h": 0.1
@@ -8194,31 +8240,37 @@
         {
           "id": "khach",
           "vi": "Khách ngồi",
+          "en": "Guest sits down",
           "what": "1–4 customers on stools/bench."
         },
         {
           "id": "rot",
           "vi": "Rót trà",
+          "en": "Pour tea",
           "what": "Hold over the glass; release at the line."
         },
         {
           "id": "da",
           "vi": "Thêm đá",
+          "en": "Add ice",
           "what": "Tap the scoop 2–3 times."
         },
         {
           "id": "dua",
           "vi": "Đưa ly",
+          "en": "Serve the glass",
           "what": "Swipe the glass toward the customer."
         },
         {
           "id": "chuyen",
           "vi": "Nghe chuyện",
+          "en": "Listen to the story",
           "what": "Speech bubble; choose 1 of 3 reply cards → \"tin phố\" or a regular."
         },
         {
           "id": "thu",
           "vi": "Thu tiền",
+          "en": "Collect payment",
           "what": "Coins on the box lid; tap to collect."
         }
       ],
@@ -8370,8 +8422,8 @@
           "CONTRACT.md": "6998e132796a84ea26f0ace9481387ca61eb9488d1a11745c64a25f9741d20be",
           "content/v2/foods.json": "51056667747d681c4e3701787d370b90a1ac74218e2ed93a26ce41ca339f3fd3",
           "content/v2/recipes.json": "6f5521da06df094fbbd9fae82e44ccf142ed4a7527e6f15ee213e1d4d99eaa26",
-          "content/v2/shops.json": "e7e88bfc572b6c29d5fd0e8c138cf36d60377466f1e432f0ba0042178d6ff2a4",
-          "content/v2/economy.json": "777392990529d2e4a7d470029f109c4d94cf99edde8a920a62fdaa1e998086a8",
+          "content/v2/shops.json": "c296bf01ec43ca6c7bd176e88e9c6555775ab8c88d5663b74d0e9642f307c9f6",
+          "content/v2/economy.json": "d4f3c8c9ce69bf292e46f18a461e8c18c77c33375c574d9be92f5ab3757bab4a",
           "content/v2/jobs.json": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72",
           "content/v2/ranks.json": "4ed27cde43392f7d690ea1b4869729e5a57b1e7c63ae79d37f41648c1a8dc15e",
           "content/v2/so/am_thuc.json": "5b59e6ddb16125821847ce31d8c76f2eca81cda084ec7a4e0cf06eb2a0fdd87f",
@@ -8423,6 +8475,7 @@
       "vessels": {
         "vs.ly_thap": {
           "vi": "Cốc thấp",
+          "en": "Short glass",
           "dims": {
             "dia": 0.07,
             "h": 0.09
@@ -8430,6 +8483,7 @@
         },
         "vs.ly_cao": {
           "vi": "Cốc cao",
+          "en": "Tall glass",
           "dims": {
             "dia": 0.075,
             "h": 0.15
@@ -8970,36 +9024,43 @@
         {
           "id": "bot",
           "vi": "Cho cà phê, nén",
+          "en": "Add and tamp coffee",
           "what": "Spoon grounds, hold to tamp the press disc."
         },
         {
           "id": "u",
           "vi": "Chế nước ủ",
+          "en": "Pour water for the bloom",
           "what": "Pour a little water to the bloom line."
         },
         {
           "id": "cho_no",
           "vi": "Chờ nở",
+          "en": "Wait for the bloom",
           "what": "Ring 20–30 s; grounds swell."
         },
         {
           "id": "che",
           "vi": "Chế đầy",
+          "en": "Fill with water",
           "what": "Pour to the top line; lid on."
         },
         {
           "id": "giot",
           "vi": "Canh giọt",
+          "en": "Watch the drip",
           "what": "Drip rate: Nhanh / Đều / Chậm; tap the lid to adjust (Thợ+)."
         },
         {
           "id": "pha",
           "vi": "Pha theo món",
+          "en": "Prepare according to the drink",
           "what": "Đen đá, nâu, bạc xỉu (ratio bar), cà phê muối (whisk cream + layer)."
         },
         {
           "id": "dua",
           "vi": "Thêm đá, đưa ly",
+          "en": "Add ice and serve the glass",
           "what": ""
         }
       ],
@@ -9158,8 +9219,8 @@
           "CONTRACT.md": "6998e132796a84ea26f0ace9481387ca61eb9488d1a11745c64a25f9741d20be",
           "content/v2/foods.json": "51056667747d681c4e3701787d370b90a1ac74218e2ed93a26ce41ca339f3fd3",
           "content/v2/recipes.json": "6f5521da06df094fbbd9fae82e44ccf142ed4a7527e6f15ee213e1d4d99eaa26",
-          "content/v2/shops.json": "e7e88bfc572b6c29d5fd0e8c138cf36d60377466f1e432f0ba0042178d6ff2a4",
-          "content/v2/economy.json": "777392990529d2e4a7d470029f109c4d94cf99edde8a920a62fdaa1e998086a8",
+          "content/v2/shops.json": "c296bf01ec43ca6c7bd176e88e9c6555775ab8c88d5663b74d0e9642f307c9f6",
+          "content/v2/economy.json": "d4f3c8c9ce69bf292e46f18a461e8c18c77c33375c574d9be92f5ab3757bab4a",
           "content/v2/jobs.json": "ba30ac3854009717c91e426c46cc55c0882ec045426520703b558d6972dcce72",
           "content/v2/ranks.json": "4ed27cde43392f7d690ea1b4869729e5a57b1e7c63ae79d37f41648c1a8dc15e",
           "content/v2/so/am_thuc.json": "5b59e6ddb16125821847ce31d8c76f2eca81cda084ec7a4e0cf06eb2a0fdd87f",

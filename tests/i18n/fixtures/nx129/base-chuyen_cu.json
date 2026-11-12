@@ -1,0 +1,2195 @@
+{
+  "format": "hp.v2.interim.so/1",
+  "page": "chuyen_cu",
+  "entries": [
+    {
+      "id": "cc01",
+      "title": {
+        "vi": "Dấu xưa bên Nhà hát",
+        "en": "Old traces near the theater"
+      },
+      "body": {
+        "vi": "Theo truyền thuyết địa phương, nữ tướng Lê Chân có công khai mở vùng đất gắn với Hải Phòng ngày nay. Tượng đài Lê Chân và Đền Nghè là những nơi gắn với việc tưởng nhớ bà. Nhà hát lớn nằm ở khu trung tâm của thành phố. Chuyện này là truyền thuyết thôi nhé. Đi qua khoảng sân trung tâm, thử tìm tên bà ở tượng đài rồi nhớ lại tên Đền Nghè. Đi từng chỗ một thôi.",
+        "en": "In local legend, the female general Lê Chân helped establish the land associated with present-day Hải Phòng. The Lê Chân monument and Đền Nghè are places associated with remembering her. Nhà hát lớn stands in the city center. The story remains a legend. Crossing the open space in the center, look for her name at the monument and recall the name Đền Nghè. Take in one place at a time."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Theo truyền thuyết địa phương, nữ tướng Lê Chân có công khai mở vùng đất gắn với Hải Phòng ngày nay.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Tượng đài Lê Chân và Đền Nghè là những nơi gắn với việc tưởng nhớ bà.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Nhà hát lớn nằm ở khu trung tâm của thành phố.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Truyền thuyết về Lê Chân còn được nhắc ở những nơi tưởng nhớ bà.",
+        "en": "The legend of Lê Chân is still recalled at sites dedicated to her memory."
+      }
+    },
+    {
+      "id": "cc02",
+      "title": {
+        "vi": "Mùa hoa đỏ",
+        "en": "The season of red flowers"
+      },
+      "body": {
+        "vi": "Hoa phượng đỏ là một biểu tượng quen thuộc của Hải Phòng. Phượng thường nở vào mùa hè. Quán hoa nằm ở khu trung tâm thành phố. Nếu đi đúng mùa hoa, thử ngẩng lên nhìn sắc đỏ giữa tán lá rồi hãy cúi xuống xem bản đồ. Có hôm chỉ nhớ một cánh hoa cũng đủ nhận ra buổi đi phố ấy. Còn lúc cây chưa nở, cứ ghé Quán hoa ngắm những bó đang bày; màu của phố đâu chỉ có trên cành.",
+        "en": "Red flamboyant blossoms are a familiar symbol of Hải Phòng. Flamboyant trees usually bloom in summer. Quán hoa stands in the city center. If you visit during the flowering season, look up at the red among the leaves before checking your map. A single petal may be what you remember of that walk. When the trees are not in bloom, browse the bouquets at Quán hoa; the branches are not the only place to find color."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Hoa phượng đỏ là một biểu tượng quen thuộc của Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Phượng thường nở vào mùa hè.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Quán hoa nằm ở khu trung tâm thành phố.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Sắc phượng đỏ là một cách nhiều người nhận ra Hải Phòng.",
+        "en": "Many people recognize Hải Phòng by the red of its flamboyant flowers."
+      }
+    },
+    {
+      "id": "cc03",
+      "title": {
+        "vi": "Dấu trang gấp vội",
+        "en": "The hastily folded bookmark"
+      },
+      "body": {
+        "vi": "Ở sạp sách khu trung tâm, một người đọc quên mang dấu trang. Người bán lấy mảnh bìa sạch, gấp thành góc nhỏ rồi kẹp đúng chỗ đang đọc dở. Hôm sau khách quay lại, vừa mở sách đã nhận ra nếp gấp ấy. Khách đặt thêm mấy mảnh bìa lên bàn: ai đọc dở thì dùng nhé. Bác Trực chỉ góc bìa: bé thế mà đỡ phải lật tìm mãi.",
+        "en": "At a bookstall in the center, a reader had forgotten a bookmark. The seller folded a clean scrap of card and slipped it into the right place. The next day the reader opened the book and recognized the fold. They left more scraps on the table for anyone who needed one. Bác Trực points to the little corner: it saves all that searching."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n03_bac_truc"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n03_bac_truc",
+      "tellLine": {
+        "id": "so_cc03_tell",
+        "vi": "Cháu thấy góc bìa kia không? Có người gấp để giữ chỗ đọc đấy.",
+        "en": "See that folded corner? Someone made it to keep a reader’s place.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1,
+        "speaker": "n03_bac_truc"
+      },
+      "guideFact": {
+        "vi": "Một chuyện bịa về dấu trang làm sạp sách thêm thân thuộc.",
+        "en": "An imagined bookmark story gives a bookstall a welcoming touch."
+      }
+    },
+    {
+      "id": "cc04",
+      "title": {
+        "vi": "Chiếc ô ở mái hiên",
+        "en": "The umbrella under the awning"
+      },
+      "body": {
+        "vi": "Mưa tạnh, dưới mái hiên gần Nhà hát lớn còn một chiếc ô chưa ai cầm về. Người trông xe dựng nó sát tường, kê tờ giấy báo đồ để quên cạnh cán, không ghi tên ai. Nước từ đầu ô nhỏ xuống, khách qua hiên vẫn có chỗ đi. Đến lúc chủ ô quay lại, vải đã ráo bớt. Người ấy đọc giấy, nhấc ô rồi ngoái lại cảm ơn.",
+        "en": "After the rain, an umbrella remained under an awning near Nhà hát lớn. The parking attendant leaned it against the wall with an unsigned lost-property note by the handle. Water dripped from its tip, leaving room for people to pass. When its owner returned, the fabric was almost dry. They read the note, lifted the umbrella and called back a thank-you."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n07_bac_toan"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n07_bac_toan",
+      "tellLine": {
+        "id": "so_cc04_tell",
+        "vi": "Chiếc ô cứ dựng gọn vào tường, rồi người quên sẽ dễ tìm.",
+        "en": "Keep the umbrella neatly against the wall; its owner can find it there.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7,
+        "speaker": "n07_bac_toan"
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng về chiếc ô nhắc người nghe chừa lối đi.",
+        "en": "An imagined umbrella story reminds visitors to keep the path clear."
+      }
+    },
+    {
+      "id": "cc05",
+      "title": {
+        "vi": "Vòng xe nhường đường",
+        "en": "The ride that made room"
+      },
+      "body": {
+        "vi": "Khách đang ngắm phố bỗng nhờ Bác Tư dừng xe ngay trước lối sang đường. Bác chỉ chỗ đỗ an toàn phía trước: ra kia đã, rồi đi bộ lại có xa đâu. Xe vừa gọn vào chỗ, hai người mới thong thả quay về nhìn hàng cây. Khách đứng ngắm tán lá, bác đứng bên cạnh, ai qua cũng còn lối. Lúc trở lại xe, khách tự nhắc điểm dừng vừa nãy, lần này chẳng phải chỉ nữa.",
+        "en": "A passenger admiring the street asked Bác Tư to stop at a crossing. He pointed to a safe stopping place ahead; they could walk back from there. Once the vehicle was parked, the two returned to look at the trees, leaving space for people to pass. Back at the vehicle, the passenger named that same stopping place without needing another reminder."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n10_bac_tu"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n10_bac_tu",
+      "tellLine": {
+        "id": "so_cc05_tell",
+        "vi": "Ngắm phố thì ngắm, cháu nhớ để đường cho người khác đi.",
+        "en": "Enjoy the street, but leave room for other people to pass.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7,
+        "speaker": "n10_bac_tu"
+      },
+      "guideFact": {
+        "vi": "Một chuyến xe tưởng tượng chọn chỗ dừng an toàn để ngắm phố.",
+        "en": "An imagined ride chooses a safe stopping place to view the street."
+      }
+    },
+    {
+      "id": "cc06",
+      "title": {
+        "vi": "Bó hoa chờ nắng",
+        "en": "Flowers waiting for sun"
+      },
+      "body": {
+        "vi": "Ở Quán hoa, một người chọn được bó hoa rồi lại ngần ngừ, chưa biết cầm thế nào cho khỏi ép cánh. Người bán gom phần gốc, gói vừa tay và chừa khoảng thoáng phía trên. Chị Thảo nhắc cầm dưới này thôi nhá, đừng ôm cả bó. Khách đi mấy bước giữa dòng người, nhìn xuống thấy hoa vẫn nguyên dáng bèn quay lại cảm ơn. Phần giấy ở gốc vừa đủ nằm gọn trong lòng bàn tay.",
+        "en": "At Quán hoa, a customer chose a bouquet but hesitated over how to carry it without crushing the petals. The seller gathered the stems and wrapped them with room left above. Chị Thảo suggested holding only the bottom. After a few steps through the crowd, the customer saw that the flowers still held their shape and turned back to thank her. The wrapped stems fitted neatly in one hand."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n02_chi_thao"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n02_chi_thao",
+      "tellLine": {
+        "id": "so_cc06_tell",
+        "vi": "Em cầm phần gốc nhá, để cánh hoa có chỗ thở.",
+        "en": "Hold the stems so the petals have room to breathe.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9,
+        "speaker": "n02_chi_thao"
+      },
+      "guideFact": {
+        "vi": "Chuyện bó hoa được tưởng tượng từ một lần gói hàng cẩn thận.",
+        "en": "An imagined flower bundle begins with careful wrapping."
+      }
+    },
+    {
+      "id": "cc07",
+      "title": {
+        "vi": "Ghế trống cạnh bát nóng",
+        "en": "An empty stool beside a hot bowl"
+      },
+      "body": {
+        "vi": "Quán sáng của Cô Ba đông khách, bên bàn chỉ còn một chiếc ghế nhỏ. Người đang ăn nhìn người mới tới rồi nhích vào, lấy khăn lau chỗ bàn còn trống. Ngồi đây em, bát vẫn nóng lắm. Hai người chưa quen nhau, cùng chờ hơi nóng dịu xuống mới cầm đũa. Đến khi khách sau cần đặt bát, người ngồi trước lại kéo chiếc ghế sát vào một chút; cả hai đã đủ chỗ.",
+        "en": "Cô Ba's breakfast stall was busy, with just one small chair left by the table. A diner moved over and wiped the empty space for a newcomer. Sit here; the bowl is still very hot. They had never met, but both waited for the steam to ease before picking up their chopsticks. When the new bowl arrived, the first diner tucked the chair in a little further so both had room."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n05_co_ba"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n05_co_ba",
+      "tellLine": {
+        "id": "so_cc07_tell",
+        "vi": "Bát còn nóng, em cứ ngồi xuống rồi ăn thong thả.",
+        "en": "The bowl is hot. Sit down and take your time.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n05_co_ba"
+      },
+      "guideFact": {
+        "vi": "Một chỗ ngồi được chia sẻ là chuyện bịa nhỏ của khu trung tâm.",
+        "en": "A shared seat is a small imagined tale from the center."
+      }
+    },
+    {
+      "id": "cc08",
+      "title": {
+        "vi": "Tờ chỉ đường không tên",
+        "en": "The unsigned directions"
+      },
+      "body": {
+        "vi": "Ở khu trung tâm, một người mới tới cứ xoay tờ giấy giữa hai lối rẽ. Linh ghé lại xem tên điểm hẹn rồi lật mặt sau, vẽ mũi tên chỉ hướng. Chưa đi ngay đâu, cả hai còn ngẩng lên đối chiếu biển phố. Khách dò mũi tên, gấp giấy để tên phố nằm ngoài. Linh thấy thế mới yên tâm chỉ tiếp lối rẽ; giấy không có tên người vẽ mà đường thì đã rõ hơn.",
+        "en": "In the center, a newcomer kept turning a sheet of paper at a fork in the street. Linh checked the destination and drew an arrow on the back. Before setting off, they looked up together at the street sign. The visitor traced the arrow with a finger, then folded the paper with the street name facing out. Linh could now point out the turn; the sketch was unsigned, but the route was clearer."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n01_linh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n01_linh",
+      "tellLine": {
+        "id": "so_cc08_tell",
+        "vi": "Mình xem lại tên phố trước đã, khỏi đi vòng bạn nhỉ.",
+        "en": "Let’s check the street name first, so we don’t take the long way around.",
+        "voiceRole": "f_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n01_linh"
+      },
+      "guideFact": {
+        "vi": "Chuyện hư cấu về tờ giấy nhắc cách chỉ đường rõ ràng.",
+        "en": "An imagined note illustrates the value of clear directions."
+      }
+    },
+    {
+      "id": "cc09",
+      "title": {
+        "vi": "Dãy phố nhiều lớp",
+        "en": "A street of many layers"
+      },
+      "body": {
+        "vi": "Một số công trình trung tâm Hải Phòng mang dấu ấn kiến trúc thời Pháp. Khu phố cổ có Bưu điện và Bảo tàng. Những công trình trong khu vẫn phục vụ các mục đích khác nhau. Đi ngang Bưu điện rồi tới Bảo tàng, bạn thử nhìn đường mái và các ô cửa, xem mắt mình dừng ở đâu trước. Chỗ chưa biết thì để dành hỏi sau. Cầm bản đồ đi chậm một đoạn, đôi khi nhớ được một nhịp cửa còn rõ hơn nhớ một mốc năm.",
+        "en": "Some buildings in central Hải Phòng bear traces of French-period architecture. The old quarter includes the post office and the museum. Buildings in the area still serve different purposes. Walking past the post office and museum, compare the rooflines and windows and notice what catches your eye first. Save what you do not know for a later question. With the map in hand, a slower walk may leave a clearer memory of the windows than of a date."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Một số công trình trung tâm Hải Phòng mang dấu ấn kiến trúc thời Pháp.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Khu phố cổ có Bưu điện và Bảo tàng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Những công trình trong khu vẫn phục vụ các mục đích khác nhau.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Phố trung tâm giữ những công trình mang dấu ấn của nhiều thời kỳ.",
+        "en": "The central streets retain buildings marked by different periods."
+      }
+    },
+    {
+      "id": "cc10",
+      "title": {
+        "vi": "Đường đi của lá thư",
+        "en": "The journey of a letter"
+      },
+      "body": {
+        "vi": "Bưu điện phục vụ việc gửi và nhận thư, bưu phẩm. Địa chỉ trên phong bì giúp phân biệt nơi thư cần đến. Bưu điện trung tâm Hải Phòng nằm trong khu phố cổ. Thử cầm một phong bì chưa dán, nhìn chỗ viết địa chỉ rồi chỗ đặt tem. Viết xong còn phải đọc lại cho rõ, nhất là dòng nơi nhận. Qua Bưu điện, nhớ thao tác nhỏ ấy cũng thấy lá thư có cả một quãng đường phía trước, còn lời bên trong cứ để người nhận tự mở.",
+        "en": "A post office serves people sending and receiving letters and parcels. An address on an envelope helps identify where a letter should go. Hải Phòng’s central post office is in the old quarter. Picture an unsealed envelope, with its space for an address and stamp. Once it is written, read it back carefully, especially the destination. Passing the post office, that small action brings the letter's journey to mind. The words inside are for its recipient to open."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Bưu điện phục vụ việc gửi và nhận thư, bưu phẩm.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Địa chỉ trên phong bì giúp phân biệt nơi thư cần đến.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Bưu điện trung tâm Hải Phòng nằm trong khu phố cổ.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Ở Bưu điện, người gửi và người nhận gặp nhau qua những địa chỉ.",
+        "en": "At the post office, senders and recipients meet through their addresses."
+      }
+    },
+    {
+      "id": "cc11",
+      "title": {
+        "vi": "Phong bì để trống",
+        "en": "The blank envelope"
+      },
+      "body": {
+        "vi": "Tại quầy Bưu điện, một khách cầm phong bì mà phần địa chỉ vẫn trắng, sợ đặt bút rồi viết sai. Người đứng quầy đưa bút lại, chừa một góc bàn cho khách dò từng dòng. Bác Nghiêm bảo cứ kiểm tra cho rõ đã. Khách viết xong còn đọc lại một lượt, ngón tay dừng ở dòng cuối. Phong bì đủ thông tin mới được nhận; cây bút trở về mặt bàn, thư vẫn kín.",
+        "en": "At the post office counter, a customer held an envelope with the address still blank, afraid of making a mistake. The clerk returned the pen and cleared a corner of the desk. Bác Nghiêm told them to check carefully first. After writing, the customer read it back, pausing at the final line. Only then was the envelope accepted. The pen returned to the desk; the letter stayed sealed."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n11_bac_nghiem"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n11_bac_nghiem",
+      "tellLine": {
+        "id": "so_cc11_tell",
+        "vi": "Em kiểm tra địa chỉ một lượt nhé, thư riêng cứ để kín.",
+        "en": "Check the address once; keep the letter itself private.",
+        "voiceRole": "m_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6,
+        "speaker": "n11_bac_nghiem"
+      },
+      "guideFact": {
+        "vi": "Một chuyện bịa ở Bưu điện nhắc sự cẩn thận với địa chỉ.",
+        "en": "An imagined post office tale is about checking an address carefully."
+      }
+    },
+    {
+      "id": "cc12",
+      "title": {
+        "vi": "Chiếc kim đứng yên",
+        "en": "The motionless hand"
+      },
+      "body": {
+        "vi": "Sắp ra khỏi nhà thì thấy đồng hồ bàn đứng kim, người chủ mang tới nhờ Ông Sơn xem. Ông trải miếng vải, đặt đồng hồ xuống rồi hỏi nó ngừng từ lúc nào. Khách sốt ruột nhìn mặt số, ông vẫn bảo phải kiểm tra đã cháu ạ. Hai người hẹn khách quay lại sau. Trước khi đi, khách còn nhìn miếng vải được vuốt phẳng dưới chân đồng hồ; ít nhất nó đã có chỗ nằm ngay ngắn để chờ thợ.",
+        "en": "A clock stopped just as its owner was about to leave home, so they took it to Ông Sơn. He spread a cloth, set the clock down and asked when it had stopped. The customer watched the dial impatiently, but he said it needed checking first. They agreed on a later visit. Before leaving, the customer noticed the cloth smoothed beneath the clock, now resting neatly while it waited for repair."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n15_ong_son"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n15_ong_son",
+      "tellLine": {
+        "id": "so_cc12_tell",
+        "vi": "Đồng hồ đứng rồi thì để bác xem kỹ đã, cháu ạ.",
+        "en": "If the clock has stopped, let me examine it carefully first.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n15_ong_son"
+      },
+      "guideFact": {
+        "vi": "Người thợ trong chuyện tưởng tượng chọn kiểm tra trước khi đoán.",
+        "en": "The repairer in this imagined story examines before guessing."
+      }
+    },
+    {
+      "id": "cc13",
+      "title": {
+        "vi": "Bóng mái qua ô cửa",
+        "en": "A roofline through an opening"
+      },
+      "body": {
+        "vi": "Một nhóm khách mải cúi nhìn bản đồ, đi qua dãy nhà phố cổ mà chẳng ai để ý mái. Cô Diệu tìm khoảng vỉa hè rộng, mời cả nhóm dừng rồi ngẩng lên một chút. Có người lấy tay giữ tờ bản đồ đang cuộn lại, người khác nhìn từ mái xuống ô cửa. Mỗi người nói một nét mình vừa thấy. Khi có người đi tới, nhóm thu gọn vào rồi mới bước tiếp; bản đồ cầm thấp xuống.",
+        "en": "A group studied their map so closely that they missed the rooflines of the old quarter. Cô Diệu found a wide part of the pavement and invited them to look up. One held the curling map flat while another followed a roofline down to a window. Each named something they had noticed. They gathered aside for a passerby, then continued with the map held lower."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n14_co_dieu"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n14_co_dieu",
+      "tellLine": {
+        "id": "so_cc13_tell",
+        "vi": "Em ngẩng nhìn mái một chút, rồi mình đi tiếp nhé.",
+        "en": "Look up at the roofline for a moment, then we’ll continue.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n14_co_dieu"
+      },
+      "guideFact": {
+        "vi": "Một đoàn khách tưởng tượng học cách nhìn phố mà không chắn đường.",
+        "en": "An imagined group learns to observe the street without blocking it."
+      }
+    },
+    {
+      "id": "cc14",
+      "title": {
+        "vi": "Khung cửa mở hé",
+        "en": "The partly open window"
+      },
+      "body": {
+        "vi": "Người tới xem nhà thử mở cửa sổ, thấy cánh cửa mắc lại ở một đoạn. Bà Quỳnh không đẩy mạnh cho qua, chỉ thử chốt rồi ghi chỗ cần sửa để hẹn thợ. Vị khách đứng nép bên cửa, nhìn ánh sáng lọt vào phòng và hỏi lại chỗ vừa kẹt. Bà chỉ đúng dòng mới ghi. Khách chưa quyết định quay lại, nhưng khi khép cửa đã biết phải nhẹ tay ở đâu, không còn cố kéo như lúc mới vào.",
+        "en": "A visitor viewing a home found that a window caught partway open. Bà Quỳnh did not force it; she checked the latch and noted the repair for a tradesperson. The visitor watched the light entering the room and asked about the sticking point. She pointed to her note. The visitor had not decided whether to return, but now knew where to ease the window gently when closing it."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n20_ba_quynh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n20_ba_quynh",
+      "tellLine": {
+        "id": "so_cc14_tell",
+        "vi": "Cửa hơi kẹt thì cứ nói, cháu ạ; mình xem lại chốt.",
+        "en": "If the window sticks, say so; we’ll check the latch.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n20_ba_quynh"
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng về cửa sổ đề cao việc nói rõ điều cần sửa.",
+        "en": "An imagined window story values being clear about a needed repair."
+      }
+    },
+    {
+      "id": "cc15",
+      "title": {
+        "vi": "Bàn sát cửa sổ",
+        "en": "The window table"
+      },
+      "body": {
+        "vi": "Khách ghé quán Chị Hồng muốn đọc giấy tờ dưới ánh sáng cửa sổ, nhưng bàn ấy đang có người uống dở. Chị hỏi người ngồi trước có muốn chuyển bàn sau khi xong không rồi mời khách mới chờ. Đến lúc đổi chỗ, cốc được nhấc đi trước, giấy tờ mới trải xuống. Khách kéo tờ cuối vào vùng sáng, cúi đọc thong thả. Người nhường bàn nhìn lại rồi gật đầu.",
+        "en": "A customer at Chị Hồng's café wanted window light for some paperwork, but someone was still finishing a drink at that table. She asked whether they would move afterwards and invited the newcomer to wait. The cup was cleared before the papers were spread out. The new reader drew the final sheet into the light. The person who had moved looked back and nodded."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n12_chi_hong"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n12_chi_hong",
+      "tellLine": {
+        "id": "so_cc15_tell",
+        "vi": "Em chờ bàn ấy một chút nhé, khách đang uống dở.",
+        "en": "Give that table a moment; the guest is still finishing their drink.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n12_chi_hong"
+      },
+      "guideFact": {
+        "vi": "Một chiếc bàn trong chuyện bịa được nhường bằng lời hỏi lịch sự.",
+        "en": "A table changes hands politely in this imagined café story."
+      }
+    },
+    {
+      "id": "cc16",
+      "title": {
+        "vi": "Chỗ rẽ có biển",
+        "en": "The sign at the turn"
+      },
+      "body": {
+        "vi": "Người đi xe vừa định rẽ vội thì hỏi Chú Tám đường tới điểm hẹn. Chú ra hiệu dừng ở chỗ an toàn trước, rồi mới cùng đọc biển phố. Khách nhắc lại tên đường, chú chỉ hướng bằng mấy lời ngắn gọn. Đã rõ lối, khách cất điện thoại vào túi và chỉnh lại mũ. Chú còn chờ nhìn chiếc mũ cài xong mới lùi khỏi xe; tới chỗ rẽ, người khách không phải vừa lái vừa cúi tìm màn hình nữa.",
+        "en": "A rider about to turn in a hurry asked Chú Tám for directions. He first signaled a safe place to stop, then read the street sign with them. The rider repeated the name and received a brief explanation. With the route clear, they put away the phone and adjusted their helmet. Chú Tám waited until it was fastened before stepping back; the rider could now approach the turn without looking down at a screen."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n18_chu_tam"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n18_chu_tam",
+      "tellLine": {
+        "id": "so_cc16_tell",
+        "vi": "Dừng chỗ an toàn đã em, rồi chú chỉ đường cho.",
+        "en": "Stop somewhere safe first, and I’ll show you the way.",
+        "voiceRole": "m_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n18_chu_tam"
+      },
+      "guideFact": {
+        "vi": "Chuyện chỉ đường tưởng tượng bắt đầu bằng một chỗ dừng an toàn.",
+        "en": "An imagined directions story begins with a safe place to stop."
+      }
+    },
+    {
+      "id": "cc17",
+      "title": {
+        "vi": "Dòng Tam Bạc và chợ",
+        "en": "The Tam Bạc and its market"
+      },
+      "body": {
+        "vi": "Sông Tam Bạc gắn với đời sống và giao thương của Hải Phòng. Chợ Sắt là một địa danh chợ quen thuộc của thành phố. Hồ Tam Bạc nằm trong khu trung tâm. Mở bản đồ ra, bạn thử chỉ riêng tên sông rồi tên hồ, kẻo mới tới lại gọi lẫn. Đến đoạn gần chợ thì gấp bản đồ gọn vào tay cho dễ tránh người mang hàng. Cứ lần từng cái tên như vậy, chuyến đi quanh Tam Bạc sẽ có những chỗ dừng rõ ràng hơn.",
+        "en": "The Tam Bạc River is connected with daily life and trade in Hải Phòng. Chợ Sắt is a familiar market landmark in the city. Tam Bạc Lake lies in the central area. Open the map and find the river and lake separately so their names do not get mixed up. Near the market, fold it into your hand to make room for people carrying goods. Following one name at a time gives a walk around Tam Bạc clearer stopping points."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Sông Tam Bạc gắn với đời sống và giao thương của Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Chợ Sắt là một địa danh chợ quen thuộc của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Hồ Tam Bạc nằm trong khu trung tâm.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Khu Tam Bạc có dòng sông, mặt hồ và Chợ Sắt gần nhịp phố.",
+        "en": "The Tam Bạc area brings river, lake and Chợ Sắt into the rhythm of the streets."
+      }
+    },
+    {
+      "id": "cc18",
+      "title": {
+        "vi": "Một buổi đi chợ",
+        "en": "A trip to market"
+      },
+      "body": {
+        "vi": "Chợ là nơi người mua và người bán gặp nhau để trao đổi hàng hóa. Chợ Sắt là tên một khu chợ ở Hải Phòng. Hàng thực phẩm và hàng dùng hằng ngày là những loại hàng thường thấy ở chợ. Đi chợ, có khi mới nhìn chiếc túi trên tay đã nhớ ra món còn thiếu. Bạn cứ hỏi người bán rõ món cần tìm; sạp nào có thì ghé, chưa có thì đi tiếp. Nếu gặp người chuyển hàng, nép túi vào người một chút để họ đưa hàng qua đã.",
+        "en": "A market is a place where buyers and sellers meet to exchange goods. Chợ Sắt is the name of a market in Hải Phòng. Food and everyday goods are common categories of market wares. At the market, the bag in your hand may remind you of something you forgot. Ask for the item you need, stop where it is available and keep going if it is not. When someone is moving goods through the aisle, tuck your bag close and let them pass."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Chợ là nơi người mua và người bán gặp nhau để trao đổi hàng hóa.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Chợ Sắt là tên một khu chợ ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Hàng thực phẩm và hàng dùng hằng ngày là những loại hàng thường thấy ở chợ.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Chợ Sắt gợi câu chuyện trao đổi và sinh hoạt thường ngày.",
+        "en": "Chợ Sắt evokes everyday trade and neighborhood life."
+      }
+    },
+    {
+      "id": "cc19",
+      "title": {
+        "vi": "Tấm lót cốc ven hồ",
+        "en": "The lakeside coaster"
+      },
+      "body": {
+        "vi": "Sau mưa, khách ở quầy Chị Yến đặt cốc trà xuống bàn ven hồ Tam Bạc, thấy đáy cốc dính nước. Chị xé miếng bìa sạch làm lót, còn khách lấy khăn giấy thấm chỗ nước gần mép. Miếng bìa vừa luồn xuống, cốc đã có chỗ khô để đặt. Khách kéo phần khăn ướt về phía mình cho khỏi rơi, rồi mới quay ra nhìn hồ. Khi khách sau tới, khoảng bàn cạnh đó cũng đã được lau ráo.",
+        "en": "After rain, a customer at Chị Yến's stall by Tam Bạc Lake set a tea glass on a wet table. She tore a clean piece of card for a coaster while the customer blotted the water near the edge. The card gave the glass a dry place to stand. The customer gathered the wet tissue before turning to the lake. By the time the next person arrived, the space beside them was dry too."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n21_chi_yen"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n21_chi_yen",
+      "tellLine": {
+        "id": "so_cc19_tell",
+        "vi": "Em đặt cốc lên đây, mép bàn vừa dính nước mưa.",
+        "en": "Put your glass here; the edge of the table is wet from rain.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n21_chi_yen"
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng ven hồ bắt đầu từ một miếng lót cốc.",
+        "en": "A lakeside fiction begins with a simple coaster."
+      }
+    },
+    {
+      "id": "cc20",
+      "title": {
+        "vi": "Đoạn dây được cuộn",
+        "en": "The line wound up"
+      },
+      "body": {
+        "vi": "Bên bờ Tam Bạc, một người mới câu kéo cần lên, nhìn đoạn dây rối rồi định bỏ lại. Chú Lộc chỉ chiếc túi đựng đồ: dây cũng mang về cùng chứ. Người ấy ngồi xuống, gỡ chỗ xoắn và cuộn từng vòng vào tay. Chú chờ tới lúc đoạn cuối vào túi mới nhấc đồ của mình. Hai người nhìn lại chỗ ngồi, thấy lối đi không còn sợi dây vắt ngang, rồi mới rời bờ.",
+        "en": "By the Tam Bạc bank, a new angler lifted the rod and was about to leave a tangled line behind. Chú Lộc pointed to the gear bag: the line goes home too. The angler sat down, untwisted it and wound it into loops. Chú Lộc waited until the final length was inside before picking up his own gear. They checked that no line crossed the path, then left the bank."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n22_chu_loc"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n22_chu_loc",
+      "tellLine": {
+        "id": "so_cc20_tell",
+        "vi": "Cuộn dây lại đã, đừng để vướng chân người đi.",
+        "en": "Wind the line up first; don’t leave it where people walk.",
+        "voiceRole": "m_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3,
+        "speaker": "n22_chu_loc"
+      },
+      "guideFact": {
+        "vi": "Một người câu trong chuyện bịa thu dây trước khi rời bờ.",
+        "en": "In this imagined tale, an angler winds up the line before leaving."
+      }
+    },
+    {
+      "id": "cc21",
+      "title": {
+        "vi": "Bánh xe bên chợ",
+        "en": "The wheel by the market"
+      },
+      "body": {
+        "vi": "Ở lối chợ, bánh trước chiếc xe đẩy lệch đi làm hàng phía trên nghiêng hẳn. Cô Thoa giữ người phụ lại, nhờ chuyển đồ xuống chỗ gọn để xem bánh, đừng cố đẩy thêm. Lối đang đông, hai người đặt hàng sát nhau cho khách còn đi qua. Khi xe đã đứng vững mới xếp từng món trở lên. Người phụ thử nhìn mặt xe cho ngay rồi kéo tay về, chờ cô kiểm tra xong mới đưa xe đi.",
+        "en": "At the market entrance, a cart's front wheel tilted and its load leaned with it. Cô Thoa stopped her helper and asked them to unload neatly before checking the wheel. In the busy aisle they kept the goods together so customers could pass. Only when the cart was steady did they reload it. The helper checked the level of the load and waited for her final check before moving off."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n23_co_thoa"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n23_co_thoa",
+      "tellLine": {
+        "id": "so_cc21_tell",
+        "vi": "Để hàng xuống đã em, bánh xe lệch thì đừng cố đẩy.",
+        "en": "Set the goods down first; don’t force a cart with a crooked wheel.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n23_co_thoa"
+      },
+      "guideFact": {
+        "vi": "Chuyện xe đẩy hư cấu chọn sửa bánh trước khi đi tiếp.",
+        "en": "A fictional cart story puts checking the wheel before moving on."
+      }
+    },
+    {
+      "id": "cc22",
+      "title": {
+        "vi": "Túi hàng khô",
+        "en": "The dry-goods bag"
+      },
+      "body": {
+        "vi": "Khách mua hàng khô ở chợ đưa chiếc túi vừa dính mưa, định cho đồ vào luôn. Cô Ngân sờ thấy ướt bèn lấy túi sạch thay, giữ phần dễ vụn ở trên. Khách đứng chờ, vừa nhìn cô xếp vừa kéo rộng miệng túi giúp. Đến lúc nhận hàng, người ấy đổi cách cầm để đáy túi đỡ đều. Ra khỏi mái che còn mở nhìn một lượt: mấy món vẫn tách gọn, không bị ép vụn vào nhau.",
+        "en": "A shopper handed over a bag wet from the rain for some dry goods. Cô Ngân noticed the dampness and replaced it with a clean bag, keeping fragile items on top. The customer waited and held the opening wide as she packed. On taking the bag, they supported its base evenly. Beyond the awning they checked once more: the items remained separate and uncrushed."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n24_co_ngan"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n24_co_ngan",
+      "tellLine": {
+        "id": "so_cc22_tell",
+        "vi": "Túi ướt rồi, để cô đổi túi sạch cho em.",
+        "en": "That bag is wet; let me find a clean one for you.",
+        "voiceRole": "f_middle",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6,
+        "speaker": "n24_co_ngan"
+      },
+      "guideFact": {
+        "vi": "Ở sạp hàng trong chuyện bịa, túi sạch giữ đồ khô ráo.",
+        "en": "At an imagined stall, a clean bag keeps dry goods dry."
+      }
+    },
+    {
+      "id": "cc23",
+      "title": {
+        "vi": "Rổ cá không chồng",
+        "en": "The fish baskets kept apart"
+      },
+      "body": {
+        "vi": "Dọn sạp cá, một người phụ định chồng hai rổ còn đầy cho nhanh hết vướng. Bảo gọi lại, chỉ chỗ được phép đặt rổ cạnh nhau. Hai người hạ rổ xuống, thấy nước còn loang trên nền thì lấy khăn lau trước. Người phụ giữ quai để rổ khỏi xê dịch, Bảo lau nốt phần mép lối. Đợi nền ráo, họ mới đứng dậy dọn tiếp; lần này chiếc rổ thứ hai được đặt xuống bên cạnh ngay từ đầu.",
+        "en": "While clearing a fish stall, a helper tried stacking two full baskets to make space quickly. Bảo called them back and pointed to a place where the baskets could stand side by side. They set them down, then wiped up the water on the floor. The helper held a handle steady while Bảo finished the edge of the aisle. Once it was dry, they continued, placing the next basket alongside from the start."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n25_bao"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n25_bao",
+      "tellLine": {
+        "id": "so_cc23_tell",
+        "vi": "Đặt rổ cạnh nhau nhé, mình lau chỗ nước này trước.",
+        "en": "Set the baskets side by side; let’s wipe this water first.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n25_bao"
+      },
+      "guideFact": {
+        "vi": "Chuyện sạp cá tưởng tượng nhắc giữ nền chợ khô ráo.",
+        "en": "An imagined fish-stall story keeps the market floor dry."
+      }
+    },
+    {
+      "id": "cc24",
+      "title": {
+        "vi": "Nước cờ chờ bạn",
+        "en": "A move waiting for a friend"
+      },
+      "body": {
+        "vi": "Đang ngồi đánh cờ bên hồ, một người chợt nhớ phải về lấy đồ. Ông Mùi tìm mảnh giấy, ghi bên nào sắp đi rồi đặt cạnh bàn, úp hộp quân lại cho gọn. Bạn quay về còn chưa ngồi đã hỏi tới lượt ai. Ông đưa mảnh giấy ra, cả hai nhìn lại thế cờ rồi cười vì suýt nhớ ngược. Tờ giấy được giữ dưới tay tới hết ván; quân cờ đặt xuống nghe gọn một tiếng, cuộc chơi lại tiếp.",
+        "en": "During a game by the lake, a player remembered something they had to fetch from home. Ông Mùi wrote down whose turn was next and put the piece box away neatly. On returning, the friend asked about the turn before even sitting down. They checked the note and laughed at almost remembering it backwards. The paper stayed close until the game ended, and a piece clicked down as play resumed."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n29_ong_mui"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n29_ong_mui",
+      "tellLine": {
+        "id": "so_cc24_tell",
+        "vi": "Cháu ghi giúp lượt đi, kẻo lát nữa bác lại nhớ nhầm.",
+        "en": "Note whose turn it is, would you? I might remember it wrong later.",
+        "voiceRole": "m_elder",
+        "emotion": "teasing",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n29_ong_mui"
+      },
+      "guideFact": {
+        "vi": "Một ván cờ tưởng tượng được nối lại nhờ mẩu giấy ghi lượt.",
+        "en": "An imagined board game resumes thanks to a note about the next turn."
+      }
+    },
+    {
+      "id": "cc25",
+      "title": {
+        "vi": "Sông Cấm và bến",
+        "en": "The Cấm River and its landing"
+      },
+      "body": {
+        "vi": "Sông Cấm chảy qua khu vực Hải Phòng và gắn với hoạt động cảng. Bến Bính là một khu bến ở Hải Phòng. Cầu Bính bắc qua sông Cấm. Đứng ở chỗ công cộng an toàn, bạn thử tìm dáng cầu trước rồi nhìn về khu bến. Hai cái tên cùng gắn với sông nhưng chỉ hai nơi khác nhau, đừng vội gọi lẫn. Cứ giữ bản đồ trong tay và nhìn từ xa, chẳng cần bước sát mép nước để nhận ra đường mình đi.",
+        "en": "The Cấm River runs through the Hải Phòng area and is connected with port activity. Bính is a landing area in Hải Phòng. Bính Bridge crosses the Cấm River. From a safe public spot, find the bridge first, then look toward the landing area. Both names belong with the river but identify different places. Keep the map in hand and view them from a distance; there is no need to approach the water's edge to find your way."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Sông Cấm chảy qua khu vực Hải Phòng và gắn với hoạt động cảng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Bến Bính là một khu bến ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Cầu Bính bắc qua sông Cấm.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Bến Bính và cầu Bính cùng gắn với dòng sông Cấm.",
+        "en": "Bính landing and Bính Bridge are both connected to the Cấm River."
+      }
+    },
+    {
+      "id": "cc26",
+      "title": {
+        "vi": "Qua sông an toàn",
+        "en": "Crossing the river safely"
+      },
+      "body": {
+        "vi": "Bến đò là nơi hành khách lên xuống phương tiện đường thủy. Sông Cấm có cầu bắc qua và có các khu bến. Hành khách cần làm theo hướng dẫn của người vận hành phương tiện. Đến bến, việc đầu tiên là tìm chỗ chờ rồi hỏi người phụ trách, chưa phải bước ngay xuống đò. Túi xách thu gọn bên chân để lối lên xuống còn rộng. Có đi chuyến nào thì nghe hướng dẫn chuyến ấy; chuyện qua sông bắt đầu từ lúc đứng đợi như thế.",
+        "en": "A ferry landing is where passengers board and leave water transport. The Cấm River has bridges and landing areas. Passengers need to follow the vessel operator’s instructions. At a landing, first find the waiting area and ask the person in charge. Keep your bag close so the boarding path stays clear. Follow the instructions for the actual crossing you take; a river journey begins while you are still waiting on shore."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Bến đò là nơi hành khách lên xuống phương tiện đường thủy.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Sông Cấm có cầu bắc qua và có các khu bến.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Hành khách cần làm theo hướng dẫn của người vận hành phương tiện.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Đi qua bến, hãy để ý lối chờ và hướng dẫn của người phụ trách.",
+        "en": "At a landing, look for the waiting area and the operator’s instructions."
+      }
+    },
+    {
+      "id": "cc27",
+      "title": {
+        "vi": "Áo phao vừa tay",
+        "en": "A life jacket within reach"
+      },
+      "body": {
+        "vi": "Khách tới bến còn vội, vừa thấy đò đã định bước lên. Bác Hải mời đứng lại ở chỗ chờ, đưa áo phao và chỉ cách mặc theo hướng dẫn. Khách luồn tay xong vẫn nhìn bác, nghe hết lời dặn mới theo lối được chỉ. Ngồi ổn rồi, người ấy kéo túi về sát chân để khỏi vướng. Bác nhìn lượt khách đã yên chỗ, nhắc lại điều cần nghe rõ trước khi chuyến qua sông bắt đầu.",
+        "en": "A hurried visitor reached the landing and immediately moved toward the ferry. Bác Hải asked them to wait and showed them how to put on a life jacket. The visitor listened to the instructions before following the arranged boarding route. Once seated, they drew their bag close. Bác Hải checked that the passengers were settled and repeated what they needed to hear before the crossing began."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n31_bac_hai"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n31_bac_hai",
+      "tellLine": {
+        "id": "so_cc27_tell",
+        "vi": "Cháu đợi ở đây, mặc áo phao xong rồi hãy lên đò.",
+        "en": "Wait here and put on a life jacket before boarding.",
+        "voiceRole": "m_elder",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n31_bac_hai"
+      },
+      "guideFact": {
+        "vi": "Một chuyến đò tưởng tượng bắt đầu bằng việc mặc áo phao.",
+        "en": "An imagined ferry trip starts with putting on a life jacket."
+      }
+    },
+    {
+      "id": "cc28",
+      "title": {
+        "vi": "Mắt lưới lệch",
+        "en": "The uneven mesh"
+      },
+      "body": {
+        "vi": "Ngồi vá lưới ở bến, người học kéo mạnh quá làm mắt bên cạnh dúm lại. Cô Hoà chạm vào chỗ lệch rồi gỡ nút, trải lưới lên mặt phẳng cho dễ nhìn. Kéo đều tay thôi em. Người học thử lại, lần này vừa kéo vừa so hai mắt sát nhau. Tới nút sau, họ tự dừng, nới sợi ra trước khi cô nhắc. Phần lưới trên bàn đã phẳng hơn, đầu dây còn nằm giữa hai ngón tay.",
+        "en": "At the landing, a learner pulled a net thread too hard and puckered the neighboring mesh. Cô Hoà pointed out the uneven part, undid the knot and spread the net flat. Keep the pull even, she said. The learner tried again, comparing adjacent openings. At the next knot they paused without a reminder and eased the thread. The net lay flatter, its loose end still held between two fingers."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n33_co_hoa"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n33_co_hoa",
+      "tellLine": {
+        "id": "so_cc28_tell",
+        "vi": "Em nới sợi này ra, mắt lưới bên cạnh đang bị dúm.",
+        "en": "Loosen this strand; it is bunching the mesh beside it.",
+        "voiceRole": "f_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n33_co_hoa"
+      },
+      "guideFact": {
+        "vi": "Chuyện vá lưới hư cấu chú ý đến một nút buộc vừa tay.",
+        "en": "An imagined net-mending story pays attention to a comfortably tied knot."
+      }
+    },
+    {
+      "id": "cc29",
+      "title": {
+        "vi": "Chỗ đặt cặp lồng",
+        "en": "A place for the lunch carrier"
+      },
+      "body": {
+        "vi": "Người ghé ăn cơm ở bến mang theo cặp lồng, cứ giữ trên tay vì chưa biết đặt đâu sạch. Bà Liễu chỉ bàn trống, lau lại mặt bàn rồi mới múc thức ăn. Khách đặt cặp lồng xuống, giữ nắp gọn bên cạnh cho bà làm. Đậy xong, người ấy thử lại quai rồi ngồi nghỉ một lát. Cặp lồng nằm sát phía mình, chừa lối bến cho người qua; lúc đứng lên cũng không phải nhờ ai tránh hộ.",
+        "en": "A diner at the landing kept holding a food carrier, unsure where to set it down. Bà Liễu pointed to an empty table and wiped it before serving. The customer held the lid aside while she filled the carrier, then checked the handle and sat for a moment. The carrier stayed close, leaving the path clear. When it was time to leave, nobody needed to move out of the way."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n35_ba_lieu"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n35_ba_lieu",
+      "tellLine": {
+        "id": "so_cc29_tell",
+        "vi": "Đặt cặp lồng lên bàn này đi cháu, bà vừa lau sạch.",
+        "en": "Put the carrier on this table; I’ve just wiped it clean.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n35_ba_lieu"
+      },
+      "guideFact": {
+        "vi": "Một bàn cơm bến tưởng tượng bắt đầu bằng chỗ đặt cặp lồng sạch.",
+        "en": "An imagined landing meal begins with a clean place for a carrier."
+      }
+    },
+    {
+      "id": "cc30",
+      "title": {
+        "vi": "Miếng gỗ chờ khô",
+        "en": "The plank left to dry"
+      },
+      "body": {
+        "vi": "Tấm gỗ vừa làm sạch còn phải chờ khô, người tập sửa thuyền đã muốn đem ghép ngay. Chú Phong giữ lại, nhờ đặt ở chỗ phù hợp để xem kỹ trước. Người học đành cất dụng cụ khỏi lối đi rồi quay sang nhìn mép gỗ cùng chú. Chỗ chưa rõ thì hỏi, chưa ghép thì cứ để yên. Tới cuối buổi, tấm ván vẫn nằm chờ, nhưng quanh chân đã hết vướng dụng cụ và người học cũng thôi giục.",
+        "en": "A cleaned plank still needed to dry, but a trainee boat repairer wanted to fit it immediately. Chú Phong stopped them and asked for it to be placed where it could be checked. The learner cleared tools from the path, then examined its edge with him. Questions could be asked while the plank waited. By the end of the session it was still resting, but the floor was clear and the learner had stopped rushing."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n36_chu_phong"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n36_chu_phong",
+      "tellLine": {
+        "id": "so_cc30_tell",
+        "vi": "Để tấm gỗ khô và xem lại đã, em đừng vội ghép.",
+        "en": "Let the plank dry and check it again before fitting it.",
+        "voiceRole": "m_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n36_chu_phong"
+      },
+      "guideFact": {
+        "vi": "Một tấm ván trong chuyện bịa dạy người học đừng vội.",
+        "en": "A plank in an imagined story teaches a learner not to rush."
+      }
+    },
+    {
+      "id": "cc31",
+      "title": {
+        "vi": "Tấm giấy có đường kẻ",
+        "en": "The sheet with lines"
+      },
+      "body": {
+        "vi": "Thấy tấm giấy có đường kẻ của Ông Khải, một người trẻ tưởng cầm theo là có thể tìm đường sông ngay. Ông giữ mép giấy, giải thích đây là kỷ vật để ngắm; đi sông phải có chỉ dẫn phù hợp và người chịu trách nhiệm. Người trẻ thôi dò đường, chuyển sang nhìn nếp gấp đã cũ. Lúc cất, cả hai cuộn thật nhẹ, tới chỗ mép yếu thì chậm tay để giấy không rách thêm.",
+        "en": "A young visitor saw lines on Ông Khải's old chart and thought it was ready to use for a river journey. He held its edge and explained that it was a keepsake; navigation needed suitable guidance and someone responsible. The visitor stopped tracing routes and studied the old folds instead. Together they rolled it gently, slowing at a fragile edge to avoid tearing it."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n37_ong_khai"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n37_ong_khai",
+      "tellLine": {
+        "id": "so_cc31_tell",
+        "vi": "Giấy này để ngắm thôi cháu, đi sông phải theo chỉ dẫn phù hợp.",
+        "en": "This paper is only for looking at; river travel needs proper guidance.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1,
+        "speaker": "n37_ong_khai"
+      },
+      "guideFact": {
+        "vi": "Chuyện tấm giấy hư cấu phân biệt kỷ vật và chỉ dẫn đi sông.",
+        "en": "An imagined paper chart distinguishes a keepsake from river guidance."
+      }
+    },
+    {
+      "id": "cc32",
+      "title": {
+        "vi": "Chậu cây sát mép",
+        "en": "The pot by the edge"
+      },
+      "body": {
+        "vi": "Chậu cây ven sông bị đặt lấn sát mép lối, khách đi qua phải nghiêng người tránh. Có người nhắc, Bà Năm liền dịch chậu vào trong rồi xoay mặt lá về phía sáng. Bà thử bước qua chỗ vừa đứng xem đã rộng chưa. Người khách sau đi thẳng được, không còn phải né. Từ ngoài đường vẫn thấy lá, còn miệng chậu đã gọn hẳn về phía trong như bà muốn.",
+        "en": "A riverside plant pot stood so close to the path that people had to turn sideways. After a reminder, Bà Năm moved it inward and turned the leaves toward the light. She checked the space and tried walking through it herself. The next passerby could walk straight past. The leaves were still visible from the path, while the pot now stood neatly out of the way."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n40_ba_nam"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n40_ba_nam",
+      "tellLine": {
+        "id": "so_cc32_tell",
+        "vi": "Cháu dịch chậu vào trong một chút, chừa lối cho người ta.",
+        "en": "Move the pot inward a little, so people have room to pass.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8,
+        "speaker": "n40_ba_nam"
+      },
+      "guideFact": {
+        "vi": "Một chậu cây trong chuyện tưởng tượng được đặt lại cho gọn lối.",
+        "en": "A pot in an imagined story is moved to keep the path clear."
+      }
+    },
+    {
+      "id": "cc33",
+      "title": {
+        "vi": "Đường ray tới thành phố",
+        "en": "Rails into the city"
+      },
+      "body": {
+        "vi": "Ga Hải Phòng là một ga đường sắt của thành phố. Đường sắt kết nối Hải Phòng với Hà Nội. Nhà Kèn cũng nằm trong khu trung tâm Hải Phòng. Nhìn tên ga trên bản đồ, người mới tới dễ mải nghĩ chuyện tàu chạy mà quên tìm lối khách vào. Cứ xem biển chỉ dẫn rồi thu gọn hành lý trước đã. Ra khỏi khu ga, bạn có thể tìm tiếp tên Nhà Kèn trên trang Sổ, để nhớ mình vừa đi qua những đâu.",
+        "en": "Ga Hải Phòng is a railway station in the city. The railway connects Hải Phòng with Hà Nội. Nhà Kèn also stands in central Hải Phòng. Seeing the station name on a map, a newcomer may think ahead to the train and forget to find the passenger entrance. Check the signs and gather your luggage first. After leaving the station area, you can look up Nhà Kèn in the notebook to recall the places along your walk."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Ga Hải Phòng là một ga đường sắt của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Đường sắt kết nối Hải Phòng với Hà Nội.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Nhà Kèn cũng nằm trong khu trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Ga Hải Phòng nối thành phố với tuyến đường sắt đi Hà Nội.",
+        "en": "Ga Hải Phòng connects the city to the railway toward Hà Nội."
+      }
+    },
+    {
+      "id": "cc34",
+      "title": {
+        "vi": "Túi hành lý có quai",
+        "en": "The bag with a handle"
+      },
+      "body": {
+        "vi": "Vừa tới ga, khách làm tuột quai túi khỏi tay, phải ôm cả túi vào người. Cô Mận chỉ mặt bàn thấp, giúp luồn phần quai lại cho gọn rồi chỉ lối nhà chờ. Khách nhấc thử, đặt xuống, lại nhìn nút buộc một lượt mới yên tâm mang đi. Được vài bước còn ngoái về phía quầy, giơ tay cảm ơn. Túi giờ sát bên hông, khỏi phải ôm trước ngực nữa.",
+        "en": "Arriving at the station, a traveler lost their grip on a bag strap and had to hug the bag to their chest. Cô Mận offered a low table, helped thread the strap back through and pointed toward the waiting room. The traveler tested the grip, checked the knot and set off. A few steps later they waved thanks. The bag now rested at their hip instead of being clutched against their chest."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n41_co_man"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n41_co_man",
+      "tellLine": {
+        "id": "so_cc34_tell",
+        "vi": "Để túi lên bàn, cô giúp em luồn lại quai cho chắc.",
+        "en": "Put the bag on the table; I’ll help secure the handle.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n41_co_man"
+      },
+      "guideFact": {
+        "vi": "Ở ga trong chuyện bịa, một chiếc quai được luồn lại cẩn thận.",
+        "en": "In an imagined station tale, a bag handle is carefully rethreaded."
+      }
+    },
+    {
+      "id": "cc35",
+      "title": {
+        "vi": "Con đường tránh vội",
+        "en": "A route without rushing"
+      },
+      "body": {
+        "vi": "Một hành khách tìm Chú Lâm gần ga, nói tên điểm hẹn chưa hết đã giục vì đang muộn. Chú hỏi lại cho rõ, chọn chỗ dừng rồi chờ khách cài mũ chắc mới đi. Người khách ban đầu cứ nhìn đồng hồ, sau nghe chú nhắc bèn thôi, để chú tập trung đường. Tên nơi đến được nói lại rành rọt giữa hai người. Xe đi tiếp, khách thôi nhìn giờ, giữ đồ gọn bên mình.",
+        "en": "A passenger near the station urged Chú Lâm to hurry before even finishing the destination name. He checked it, stopped safely and waited for the helmet to be fastened before setting off. At first the passenger kept looking at the time, then stopped so the driver could concentrate. They repeated the destination clearly. As they continued, the passenger's hand left the watch and held their belongings close."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n44_chu_lam"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n44_chu_lam",
+      "tellLine": {
+        "id": "so_cc35_tell",
+        "vi": "Muộn thì càng phải đội mũ chắc, em nhé.",
+        "en": "If we’re late, fastening your helmet matters all the more.",
+        "voiceRole": "m_middle",
+        "emotion": "teasing",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6,
+        "speaker": "n44_chu_lam"
+      },
+      "guideFact": {
+        "vi": "Một chuyến xe tưởng tượng ưu tiên mũ bảo hộ và đường đi rõ.",
+        "en": "An imagined ride puts helmets and a clear route first."
+      }
+    },
+    {
+      "id": "cc36",
+      "title": {
+        "vi": "Chìa khoá trên quầy",
+        "en": "The key on the counter"
+      },
+      "body": {
+        "vi": "Về phòng trọ rồi mà tìm mãi không thấy chìa, khách xuống quầy hỏi Chị Huệ. Chị nhắc xem từng ngăn túi và chỗ vừa đặt đồ, chìa dự phòng thì chị vẫn giữ riêng an toàn. Khách lật cuốn sổ lên, nghe một tiếng chạm nhỏ: chiếc chìa nằm ngay dưới bìa. Người ấy bật cười, cất vào ngăn riêng rồi kéo kín lại. Đặt sổ xuống, còn kiểm tra ngăn chìa một lượt.",
+        "en": "Unable to find a room key, a guest asked Chị Huệ at the desk. She suggested checking each pocket and the places where belongings had just been set down, keeping the spare key secure. The guest lifted a notebook and heard a little tap: the key had been under its cover. Laughing, they put it in a separate pocket and closed it. After setting down the book, they checked the pocket again."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n46_chi_hue"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n46_chi_hue",
+      "tellLine": {
+        "id": "so_cc36_tell",
+        "vi": "Em thử xem dưới cuốn sổ, chìa nhỏ hay bị giấy che.",
+        "en": "Try under the notebook; a small key can hide beneath paper.",
+        "voiceRole": "f_adult",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n46_chi_hue"
+      },
+      "guideFact": {
+        "vi": "Chuyện tìm chìa hư cấu kết thúc khi chiếc chìa có chỗ riêng.",
+        "en": "An imagined key search ends with a pocket set aside for it."
+      }
+    },
+    {
+      "id": "cc37",
+      "title": {
+        "vi": "Khoảng nghỉ của người nghe",
+        "en": "A pause for listeners"
+      },
+      "body": {
+        "vi": "Gần Nhà Kèn, một nhóm người đứng nghe Kiên chơi nhạc, đồ để hơi lan ra khoảng đi bộ. Thấy người cần đi qua, Kiên hạ âm lượng rồi nhờ mọi người dịch vào cùng mình. Khán giả đứng gọn lại, chừa một lối bên cạnh. Người qua đã đi khỏi, tiếng nhạc mới tiếp tục trong khoảng nghe ấy. Cuối buổi, mấy bàn tay vỗ nhịp rồi dừng; Kiên cúi xuống gom đồ đúng chỗ vừa thu gọn.",
+        "en": "Near Nhà Kèn, a group listening to Kiên had spread into the walking space. Seeing someone approach, he lowered the volume and asked the group to move closer. They left a path at one side. Once the passerby had gone through, the music continued within that smaller circle. At the end, the applause faded and Kiên gathered the gear where it had been neatly moved."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n47_kien"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n47_kien",
+      "tellLine": {
+        "id": "so_cc37_tell",
+        "vi": "Mình dịch vào trong nhé, còn chừa đường cho mọi người.",
+        "en": "Let’s move inward and leave a path for everyone.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6,
+        "speaker": "n47_kien"
+      },
+      "guideFact": {
+        "vi": "Một buổi nghe nhạc tưởng tượng vẫn chừa lối cho người qua.",
+        "en": "An imagined listening session leaves room for passersby."
+      }
+    },
+    {
+      "id": "cc38",
+      "title": {
+        "vi": "Giọt cuối trong phin",
+        "en": "The last drip"
+      },
+      "body": {
+        "vi": "Khách vừa ngồi ở quầy gần ga đã định nhấc phin lên xem, trong khi cà phê vẫn nhỏ. Cô Oanh nhắc chờ giọt cuối, đặt chiếc đĩa nhỏ bên cốc để lát nữa đỡ phin. Khách rút tay lại, nhìn giọt nâu chậm rơi rồi mới khuấy theo ý mình. Khi phin được đặt sang đĩa, đáy không còn làm ướt mặt bàn. Người ấy đưa cốc lên, trước hết còn hít mùi cà phê vừa chờ nãy giờ.",
+        "en": "At a stall near the station, a customer reached to lift a filter while coffee was still dripping. Cô Oanh asked them to wait for the final drop and placed a small saucer beside the cup. The customer watched the brown drops fall before stirring to taste. When the filter moved onto the saucer, it left the tabletop dry. Before taking a sip, the customer breathed in the coffee they had waited for."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n48_co_oanh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n48_co_oanh",
+      "tellLine": {
+        "id": "so_cc38_tell",
+        "vi": "Phin còn nhỏ đấy em, chờ giọt cuối rồi hãy nhấc.",
+        "en": "The filter is still dripping; wait for the last drop before lifting it.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n48_co_oanh"
+      },
+      "guideFact": {
+        "vi": "Một giọt cà phê trong chuyện bịa cho khách thêm phút nghỉ.",
+        "en": "A coffee drip gives an imagined guest another moment of rest."
+      }
+    },
+    {
+      "id": "cc39",
+      "title": {
+        "vi": "Ổ khoá và mảnh vải",
+        "en": "The lock and the cloth"
+      },
+      "body": {
+        "vi": "Chìa xoay không trơn, khách mang cả ổ khoá tới bàn Ông Luận. Ông trải vải, hỏi lúc nào bị mắc rồi đặt ổ xuống xem từng phần. Khách còn định cầm chìa vặn thử thật mạnh, ông nhắc để bác xem đã. Người ấy đứng chờ ngoài bàn, tránh chỗ dụng cụ. Từ đó chỉ đưa tay chỉ chỗ mình thấy kẹt, còn chiếc chìa nằm yên trên vải, không bị cố bẻ thêm lần nào.",
+        "en": "A customer brought Ông Luận a lock whose key would not turn smoothly. He spread a cloth, asked when it caught and examined each part. When the customer reached to force the key, he asked them to let him check first. They waited outside the work area, clear of the tools, and simply pointed to where it had caught. The key stayed on the cloth without being forced again."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n49_ong_luan"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n49_ong_luan",
+      "tellLine": {
+        "id": "so_cc39_tell",
+        "vi": "Cháu để ổ khoá xuống đây, đừng cố vặn chìa nữa.",
+        "en": "Set the lock down here; don’t force the key any further.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n49_ong_luan"
+      },
+      "guideFact": {
+        "vi": "Người thợ trong chuyện tưởng tượng xem ổ khoá trước khi tác động.",
+        "en": "In the imagined tale, a repairer examines a lock before working on it."
+      }
+    },
+    {
+      "id": "cc40",
+      "title": {
+        "vi": "Thành phố và cảng",
+        "en": "The city and its port"
+      },
+      "body": {
+        "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam. Cảng Hoàng Diệu là một khu cảng của thành phố. Công việc cảng liên quan đến việc đưa hàng giữa tàu và bờ. Đi qua phía ngoài cổng, bạn cứ nhìn về hướng sông rồi đọc lại tên Cảng Hoàng Diệu trên trang này. Đặt cạnh nhau, tàu, bờ, hàng hoá dễ hình dung hơn. Còn lối phía trong là chỗ làm việc; muốn hỏi đường thì dừng ở nơi được phép trước đã.",
+        "en": "Hải Phòng is a port city in northern Vietnam. Cảng Hoàng Diệu is one of the city’s port areas. Port work includes moving cargo between ships and shore. Passing outside the entrance, look toward the river and read the name Cảng Hoàng Diệu here again. Ship, shore and cargo become easier to picture together. The area inside is a workplace, so stop in a permitted place before asking for directions."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Cảng Hoàng Diệu là một khu cảng của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Công việc cảng liên quan đến việc đưa hàng giữa tàu và bờ.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Dòng sông và khu cảng cùng tạo nên một phần nhịp sống Hải Phòng.",
+        "en": "The river and port contribute to the rhythm of life in Hải Phòng."
+      }
+    },
+    {
+      "id": "cc41",
+      "title": {
+        "vi": "Đôi găng vừa vặn",
+        "en": "Gloves that fit"
+      },
+      "body": {
+        "vi": "Người mới tới ca làm xỏ găng, đầu ngón còn thừa một đoạn mà đã định nhận hàng. Chú Thắng gọi lại, yêu cầu đổi đôi vừa tay rồi kiểm tra mũ trước khi nghe phân công. Người ấy co duỗi ngón trong găng mới, chờ ngoài vùng làm việc. Có người hỏi đã vào được chưa, chú nhắc chờ báo. Cả nhóm cứ ở đúng chỗ, đôi găng mới được giữ gọn trong lúc nghe dặn.",
+        "en": "A newcomer put on gloves with loose fingertips and was about to start handling cargo. Chú Thắng called them back to change to a fitting pair and check their helmet before the briefing. They flexed their fingers in the new gloves and waited with the others outside the work zone. When someone asked whether they could enter, he told them to wait for the signal. The group stayed in place for the instructions."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n51_chu_thang"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n51_chu_thang",
+      "tellLine": {
+        "id": "so_cc41_tell",
+        "vi": "Găng phải vừa tay, mũ phải chắc rồi mới nhận việc.",
+        "en": "Gloves must fit and your helmet must be secure before work starts.",
+        "voiceRole": "m_middle",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n51_chu_thang"
+      },
+      "guideFact": {
+        "vi": "Một ca cảng tưởng tượng bắt đầu bằng kiểm tra đồ bảo hộ.",
+        "en": "An imagined port shift starts with checking protective equipment."
+      }
+    },
+    {
+      "id": "cc42",
+      "title": {
+        "vi": "Lối đi cạnh cổng",
+        "en": "The path beside the gate"
+      },
+      "body": {
+        "vi": "Chờ người quen ở cổng cảng, một khách chọn ngay lối xe vào vì thấy thoáng. Bác Bảy chỉ chỗ đợi bên ngoài, nhắc đừng băng qua đường xe đang chạy. Khách mang túi ra đúng chỗ bác chỉ, báo lại nơi hẹn cho người quen. Khi người ấy tới, họ nhìn thấy nhau từ đó, chẳng ai phải len ra tìm giữa lối xe. Bác vẫn ở cổng, nghe một tiếng cảm ơn vọng lại.",
+        "en": "A visitor waiting for a friend at the port stood in the vehicle entrance because it looked open. Bác Bảy pointed out an outside waiting place and told them not to cross moving traffic. The visitor took their bag over and told the friend where to meet. When the friend arrived, they spotted each other without searching in the vehicle lane. Bác Bảy stayed at the gate as a thank-you reached him."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n52_bac_bay"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n52_bac_bay",
+      "tellLine": {
+        "id": "so_cc42_tell",
+        "vi": "Cháu chờ ở chỗ được chỉ, đừng đứng ngay lối xe vào.",
+        "en": "Wait in the indicated place, not at the vehicle entrance.",
+        "voiceRole": "m_elder",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4,
+        "speaker": "n52_bac_bay"
+      },
+      "guideFact": {
+        "vi": "Chuyện cổng cảng hư cấu giữ khách chờ ngoài lối xe chạy.",
+        "en": "An imagined port-gate story keeps a visitor out of vehicle lanes."
+      }
+    },
+    {
+      "id": "cc43",
+      "title": {
+        "vi": "Tín hiệu trước khi nâng",
+        "en": "A signal before lifting"
+      },
+      "body": {
+        "vi": "Trong buổi tập vận hành cẩu, Anh Mạnh chưa nhìn rõ tín hiệu của người phối hợp nên dừng thao tác. Cả nhóm xem lại chỗ đứng, thống nhất nơi quan sát rồi xác nhận lại theo hướng dẫn. Người mới còn định đoán ý từ bàn tay phía xa, anh nhắc chưa rõ thì cứ hỏi. Đợi khu vực đã rõ và tín hiệu được xác nhận, hàng mới được nâng. Lần này mắt người học giữ ở đúng hướng vừa thống nhất.",
+        "en": "During crane training, Anh Mạnh stopped because he could not clearly see his partner's signal. The group reviewed positions and confirmed the viewing point under guidance. A learner was about to guess from a distant hand movement; he told them to ask whenever it was unclear. The load was raised only once the area and signal were confirmed. The learner now watched the agreed direction."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n53_anh_manh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n53_anh_manh",
+      "tellLine": {
+        "id": "so_cc43_tell",
+        "vi": "Chưa rõ tín hiệu thì dừng, mình xác nhận lại đã em.",
+        "en": "If the signal isn’t clear, stop and confirm it first.",
+        "voiceRole": "m_adult",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4,
+        "speaker": "n53_anh_manh"
+      },
+      "guideFact": {
+        "vi": "Một lần tập cẩu hư cấu coi tín hiệu rõ là điều kiện làm tiếp.",
+        "en": "An imagined crane practice continues only after a clear signal."
+      }
+    },
+    {
+      "id": "cc44",
+      "title": {
+        "vi": "Nắp hộp cơm",
+        "en": "The lunchbox lid"
+      },
+      "body": {
+        "vi": "Bếp ca cảng chia xong cơm, một hộp bị đặt nắp lệch, mép còn hở. Chị Duyên giữ hộp lại, nhắc đậy ngay ngắn rồi chuyển về khu sạch trước khi đưa người nhận. Khách nhìn phần rau, hỏi xin thêm và đứng chờ chị chuẩn bị. Nắp được nhấc lên rồi đậy lại cho khít, tay xách quay về phía khách. Người ấy nhận bằng tay đang rảnh, thôi phải vừa ôm đồ vừa lo giữ cái nắp.",
+        "en": "At the port canteen, a meal box had been filled but its lid sat crooked. Chị Duyên held it back, straightened the lid and kept it in the clean area before handing it over. The diner asked for more vegetables and waited while she prepared them. She opened and closed the lid properly, turning the handle toward the free hand waiting for it. The diner no longer had to juggle belongings and a loose lid."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n56_chi_duyen"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n56_chi_duyen",
+      "tellLine": {
+        "id": "so_cc44_tell",
+        "vi": "Nắp còn lệch em ạ, để chị đậy lại rồi đưa nhé.",
+        "en": "The lid is crooked; let me close it properly before handing it over.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n56_chi_duyen"
+      },
+      "guideFact": {
+        "vi": "Chuyện bếp ca tưởng tượng bắt đầu bằng một chiếc nắp đậy kín.",
+        "en": "An imagined shift-kitchen story starts with a properly closed lid."
+      }
+    },
+    {
+      "id": "cc45",
+      "title": {
+        "vi": "Bảng việc đã xoá",
+        "en": "The wiped work board"
+      },
+      "body": {
+        "vi": "Cuối buổi ở khu cảng, bảng việc còn nét phấn của lượt trước, nhìn vội dễ đọc lẫn. Cô Bích kiểm tra phần đã bàn giao rồi lau sạch, viết thông tin mới ở chỗ dễ nhìn. Người nhận việc chỉ vào một dòng chưa rõ và hỏi lại. Cô đọc cùng, chờ người ấy hiểu mới chuyển sang phần sau. Miếng lau được đặt xuống, trên bảng chỉ còn lượt chữ đang cần dùng, không phải đoán từ vệt cũ nữa.",
+        "en": "At the end of a port shift, old chalk marks on the work board could be mistaken for current instructions. Cô Bích checked the handover, wiped the board and wrote the new information clearly. The next worker pointed to a line they did not understand. She read it with them before moving on. The cloth was put down; only the current instructions remained to be read."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n58_co_bich"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n58_co_bich",
+      "tellLine": {
+        "id": "so_cc45_tell",
+        "vi": "Dòng cũ đã xoá rồi, em đọc lại phần bàn giao mới nhé.",
+        "en": "The old line is erased; please read the new handover.",
+        "voiceRole": "f_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n58_co_bich"
+      },
+      "guideFact": {
+        "vi": "Bảng việc trong chuyện bịa được làm rõ trước lượt tiếp theo.",
+        "en": "A board in an imagined story is cleared before the next handover."
+      }
+    },
+    {
+      "id": "cc46",
+      "title": {
+        "vi": "Bóng cần cẩu cuối buổi",
+        "en": "A crane shadow at day’s end"
+      },
+      "body": {
+        "vi": "Ngồi ở ghế công cộng phía ngoài khu cảng, một người nhìn bóng cần cẩu dài dần trong ánh chiều. Ông Long ngồi cạnh kể cảm giác lúc hết ca, bàn tay đặt xuống đầu gối như vừa được nghỉ. Người kia nghe, thỉnh thoảng lại nhìn bóng cẩu, không hỏi chuyện riêng của ai đang làm việc. Khi trời dịu hơn, hai người đứng dậy. Ghế trống lại, còn bóng cẩu vẫn ở phía xa cho người tới sau nhìn tiếp.",
+        "en": "From a public seat outside the port, someone watched a crane's shadow lengthen in the afternoon. Ông Long described how it felt to finish a shift, resting his hands on his knees. The listener glanced back at the shadow without asking about anyone currently at work. When the air grew milder, they stood up. The seat was free again, with the distant crane still there for the next visitor."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n59_ong_long"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n59_ong_long",
+      "tellLine": {
+        "id": "so_cc46_tell",
+        "vi": "Bóng cẩu dài ra rồi, cháu cứ ngồi đây mà nhìn từ xa.",
+        "en": "The crane’s shadow is stretching; watch from here at a distance.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n59_ong_long"
+      },
+      "guideFact": {
+        "vi": "Một cuộc ngồi ngắm bến tưởng tượng diễn ra ngoài khu làm việc.",
+        "en": "An imagined harbor rest takes place outside the work area."
+      }
+    },
+    {
+      "id": "cc47",
+      "title": {
+        "vi": "Đình và chùa trong phố",
+        "en": "A communal house and pagoda"
+      },
+      "body": {
+        "vi": "Đình Hàng Kênh là một công trình tín ngưỡng ở Hải Phòng. Chùa Dư Hàng là một ngôi chùa của thành phố. Đình và chùa có những chức năng tín ngưỡng khác nhau. Đi tới cổng nào thì đọc đúng tên nơi ấy, rồi nhìn phần mái từ chỗ được phép đứng. Có bạn đồng hành, cứ hạ giọng để nói vừa đủ nghe bên nhau. Gấp bản đồ lại trước lối vào cũng tiện hơn: tay gọn, mắt thấy rõ người đang đi ra để nhường bước.",
+        "en": "Đình Hàng Kênh is a religious heritage building in Hải Phòng. Chùa Dư Hàng is a pagoda in the city. Communal houses and pagodas have different religious functions. At each entrance, read its own name and view the roof from a permitted spot. With a companion, keep your voice low enough for the two of you. Folding the map before the entrance frees your hands and lets you see someone coming out in time to make room."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Đình Hàng Kênh là một công trình tín ngưỡng ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Chùa Dư Hàng là một ngôi chùa của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Đình và chùa có những chức năng tín ngưỡng khác nhau.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Đình Hàng Kênh và Chùa Dư Hàng là hai địa điểm thờ tự khác nhau.",
+        "en": "Đình Hàng Kênh and Chùa Dư Hàng are distinct places of worship."
+      }
+    },
+    {
+      "id": "cc48",
+      "title": {
+        "vi": "Góc nem chưa kín",
+        "en": "The roll with an open corner"
+      },
+      "body": {
+        "vi": "Tập gói nem ở quán Cô Kim, người học vừa đặt miếng xuống đã thấy góc bung, nhân lộ ra. Cô nhấc lên chỉ nếp cần gấp, rồi đưa lại để người học tự làm. Lần này ngón tay miết nhẹ theo góc, nhân nằm gọn hơn. Hai người dọn mặt bàn sạch trước khi rán những miếng đã kín và nấu chín. Người học nhìn hàng nem, nhận ngay miếng mình vừa sửa nhờ nếp gấp còn hơi vụng.",
+        "en": "At Cô Kim's stall, a learner set down a spring roll whose corner opened and exposed the filling. She lifted it, showed the fold and handed it back for another try. Gentle pressure along the corner kept the filling in place. They cleaned the table before frying the sealed rolls thoroughly. The learner could still recognize the repaired one by its slightly clumsy fold."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n61_co_kim"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n61_co_kim",
+      "tellLine": {
+        "id": "so_cc48_tell",
+        "vi": "Góc này còn hở em ạ, gấp lại cho nhân nằm gọn.",
+        "en": "This corner is open; fold it back so the filling stays inside.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n61_co_kim"
+      },
+      "guideFact": {
+        "vi": "Một buổi tập gói nem tưởng tượng chú ý tới góc bánh.",
+        "en": "An imagined crab-roll lesson pays attention to the corners."
+      }
+    },
+    {
+      "id": "cc49",
+      "title": {
+        "vi": "Bậc cửa cần thông",
+        "en": "Keeping the entrance clear"
+      },
+      "body": {
+        "vi": "Một nhóm khách mở bản đồ ngay lối cổng đình, mải nhìn nên đứng kín chỗ vào. Ông Năm Đình gọi nhẹ, chỉ khoảng trống bên ngoài để cả nhóm cùng xem. Người cầm bản đồ gấp bớt một mép rồi dẫn bạn dịch sang. Khách tới sau đi qua được, nhóm mới đứng ngắm mặt ngoài trong yên lặng. Lúc cần chỉ hướng, họ dùng ngón tay trên giấy, không còn giơ cả tờ chắn trước cổng.",
+        "en": "A group unfolded a map at the temple entrance and blocked the way without noticing. Ông Năm Đình gently pointed them toward an open space outside. The person holding the map folded back one edge and led the group over. Other visitors could pass while they quietly viewed the exterior. To indicate the route, they now used a finger on the paper instead of holding the whole sheet across the gateway."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n62_ong_nam_dinh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n62_ong_nam_dinh",
+      "tellLine": {
+        "id": "so_cc49_tell",
+        "vi": "Các cháu đứng gọn bên này, để lối cổng cho khách vào.",
+        "en": "Stand over here, please, and leave the gate clear for visitors.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n62_ong_nam_dinh"
+      },
+      "guideFact": {
+        "vi": "Chuyện bịa ở cổng đình nhắc khách giữ lối vào thông thoáng.",
+        "en": "An imagined gate story reminds visitors to leave the entrance clear."
+      }
+    },
+    {
+      "id": "cc50",
+      "title": {
+        "vi": "Nút buộc trên cánh",
+        "en": "A knot on the wing"
+      },
+      "body": {
+        "vi": "Ở chỗ làm diều Hàng Kênh, người học buộc mép cánh xong mà nút vẫn lỏng. Hà tháo ra, đặt khung lại vào tay bạn để thử lần nữa. Bạn giữ cánh, kéo đầu dây vừa tay rồi nhìn xem hai phía đã đều chưa. Khi cánh giữ được dáng, cả hai mới mang diều tới khoảng trống an toàn, xa dây điện và đường xe. Trước khi đi, bạn còn nhìn lại nút vừa buộc.",
+        "en": "At the kite workshop in Hàng Kênh, a learner's wing-edge knot was still loose. Hà undid it and returned the frame for another try. The learner held the wing, drew the thread snug and checked both sides. Once the shape held, they took the kite to a safe open space away from roads and power lines. Before leaving, the learner bent down for another look at that repaired knot."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n63_ha"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n63_ha",
+      "tellLine": {
+        "id": "so_cc50_tell",
+        "vi": "Nút này lỏng rồi, cậu thử buộc lại cho cánh đều nhé.",
+        "en": "This knot is loose; try tying it again so the wing sits evenly.",
+        "voiceRole": "f_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n63_ha"
+      },
+      "guideFact": {
+        "vi": "Nút buộc trong chuyện tưởng tượng dẫn tới một buổi thả diều an toàn.",
+        "en": "A knot in an imagined tale leads to safe kite flying."
+      }
+    },
+    {
+      "id": "cc51",
+      "title": {
+        "vi": "Tờ giấy thiếu góc",
+        "en": "The note missing a corner"
+      },
+      "body": {
+        "vi": "Tờ danh sách mua đồ rách mất góc, khách đứng ở quầy Bác Bằng đọc mãi không ra dòng cuối. Bác đưa giấy nháp, bảo nhớ được thì viết thêm, đừng đoán rồi lấy nhầm. Trong lúc chờ, hai người xếp món đã chọn về một phía. Khách đặt mảnh rách cạnh giấy mới, lấy tay giữ khỏi xê dịch. Dòng cuối còn bỏ trống, nhưng phần đã rõ nằm ngay ngắn trên quầy, không lẫn với món đang phải nhớ lại.",
+        "en": "A shopping list had lost a corner, and its owner could not read the final line at Bác Bằng's counter. He offered scrap paper so they could write it when remembered instead of guessing. They set the confirmed items to one side. The customer held the torn piece beside the fresh paper. The last line stayed blank, while the known purchases remained neatly separate from the forgotten item."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n64_bac_bang"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n64_bac_bang",
+      "tellLine": {
+        "id": "so_cc51_tell",
+        "vi": "Cháu nhớ lại đã, bác đưa giấy để viết thêm.",
+        "en": "Take your time remembering; here is paper to write it down.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9,
+        "speaker": "n64_bac_bang"
+      },
+      "guideFact": {
+        "vi": "Chuyện ở quầy tạp hoá tưởng tượng không đoán phần giấy bị rách.",
+        "en": "An imagined neighborhood shop does not guess the torn part of a note."
+      }
+    },
+    {
+      "id": "cc52",
+      "title": {
+        "vi": "Gói xôi còn ấm",
+        "en": "A warm sticky-rice parcel"
+      },
+      "body": {
+        "vi": "Mới nhận gói xôi ở mâm Bà Sen, khách đã đổi tay vì lớp giấy ngoài còn nóng. Bà đặt gói xuống mâm, thêm lớp bọc sạch rồi mời cầm thử. Khách đỡ từ phía dưới, không bóp chặt nữa, thấy vừa tay mới nhấc lên. Bà vuốt mép giấy cho gọn để dễ mang đi. Ra khỏi quầy, người ấy vẫn giữ nguyên cách đỡ, phần xôi bên trong không bị ép nát như lúc đầu vội nắm.",
+        "en": "At Bà Sen's tray, a customer shifted a sticky-rice parcel between hands because the wrapping was hot. She set it down, added a clean outer layer and invited another try. This time the customer supported it from underneath without squeezing. She smoothed the paper edges for carrying. Leaving the stall, the customer kept that gentler grip so the rice inside was not crushed."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n69_ba_sen"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n69_ba_sen",
+      "tellLine": {
+        "id": "so_cc52_tell",
+        "vi": "Cháu cầm thử lớp ngoài, nóng quá thì bà bọc thêm.",
+        "en": "Try holding the outside; I’ll add a wrapper if it is too hot.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n69_ba_sen"
+      },
+      "guideFact": {
+        "vi": "Gói xôi hư cấu được bọc thêm để người mua cầm thoải mái.",
+        "en": "An imagined sticky-rice parcel gets an extra wrapper for comfort."
+      }
+    },
+    {
+      "id": "cc53",
+      "title": {
+        "vi": "Nhịp bước dưới hàng cây",
+        "en": "Steps beneath the trees"
+      },
+      "body": {
+        "vi": "Hai người đi bộ dưới hàng cây, một người chợt dừng vì dây giày lỏng. Cụ Thịnh đứng chờ ở chỗ rộng, nhắc cứ buộc chắc đã rồi hãy đi. Người kia cúi xuống, kéo hai đầu dây và giấu phần thừa cho gọn. Cụ nhìn tán lá trong lúc đợi, không giục thêm câu nào. Đứng dậy thử bước thấy ổn, họ đi tiếp cùng nhau, gặp người ngược chiều gật đầu chào, không phải nhìn xuống giày nữa.",
+        "en": "Two people were walking under the trees when one stopped over a loose shoelace. Cụ Thịnh waited in a wide spot and said to fasten it properly first. The companion pulled both ends and tucked away the extra length. He watched the leaves without hurrying them. After a few test steps they continued, greeting a passerby without looking down at the shoe again."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n70_cu_thinh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n70_cu_thinh",
+      "tellLine": {
+        "id": "so_cc53_tell",
+        "vi": "Cháu buộc dây giày cho chắc, bác đợi ở chỗ rộng này.",
+        "en": "Tie your shoelace securely; I’ll wait here where there is room.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n70_cu_thinh"
+      },
+      "guideFact": {
+        "vi": "Một đoạn đi bộ tưởng tượng chậm lại để chờ người bạn.",
+        "en": "An imagined walk slows down to wait for a companion."
+      }
+    },
+    {
+      "id": "cc54",
+      "title": {
+        "vi": "Một khu phố quanh bệnh viện",
+        "en": "A neighborhood around a hospital"
+      },
+      "body": {
+        "vi": "Bệnh viện Việt Tiệp là một cơ sở chăm sóc sức khỏe ở Hải Phòng. Quanh bệnh viện có khu dân cư và những lối đi của người dân. Lối tiếp cận bệnh viện cần được giữ thông thoáng. Đi qua đây, bạn thử gấp bản đồ vào tay, nhìn lối trước mặt để nhường người đang cần đi gấp. Muốn dừng đọc Sổ thì tìm chỗ ngoài luồng ra vào. Nhớ tên bệnh viện và con phố mình vừa đi qua là đủ cho trang này; chuyện riêng của người đến khám cứ để họ giữ.",
+        "en": "Việt Tiệp Hospital is a health care facility in Hải Phòng. The hospital is surrounded by a residential area and local routes. Access to a hospital needs to be kept clear. Passing here, fold the map into your hand and watch the path so someone in a hurry can get through. Find a place clear of the entrances before stopping to read. The hospital and street names are enough for this notebook page; visitors' private matters remain their own."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Bệnh viện Việt Tiệp là một cơ sở chăm sóc sức khỏe ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Quanh bệnh viện có khu dân cư và những lối đi của người dân.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Lối tiếp cận bệnh viện cần được giữ thông thoáng.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Khu Việt Tiệp có đời sống khu dân cư quanh một bệnh viện.",
+        "en": "The Việt Tiệp area has a residential neighborhood around a hospital."
+      }
+    },
+    {
+      "id": "cc55",
+      "title": {
+        "vi": "Bát canh được san",
+        "en": "The soup shared out"
+      },
+      "body": {
+        "vi": "Một nhóm ăn cơm ở quán Chị Phương muốn san bát canh, nhưng trên bàn chưa có bát riêng. Chị lấy thêm bát sạch, đặt muôi cạnh đó rồi dịch sang cho khách tự chia. Người ngồi gần múc trước, chuyền bát dọc mép bàn chứ không với ngang qua bạn. Đến người cuối, ai cũng có canh trước mặt. Chiếc muôi được đặt lại gọn cạnh bát lớn, chỗ giữa bàn bớt vướng hẳn.",
+        "en": "A group at Chị Phương's rice stall wanted to share soup but had no separate bowls. She brought clean ones and a serving ladle, then gave them room. The nearest diner filled a bowl and passed it along the table edge instead of reaching across someone. Soon everyone had soup in front of them. The ladle returned beside the main bowl, leaving the middle of the table clear."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n71_chi_phuong"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n71_chi_phuong",
+      "tellLine": {
+        "id": "so_cc55_tell",
+        "vi": "Để chị lấy thêm bát sạch, em chia canh cho tiện.",
+        "en": "Let me bring clean bowls so you can share the soup easily.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n71_chi_phuong"
+      },
+      "guideFact": {
+        "vi": "Chuyện quán cơm bịa ra một cách chia canh gọn gàng.",
+        "en": "An imagined rice-stall story shares soup neatly."
+      }
+    },
+    {
+      "id": "cc56",
+      "title": {
+        "vi": "Ly nước sau ca",
+        "en": "Water after a shift"
+      },
+      "body": {
+        "vi": "Tan ca đêm, Hoàng ghé quầy nước đã mở, ngồi xuống mà chưa muốn nói gì. Người bán đưa cốc, để yên một lúc rồi mới hỏi có cần thêm gì không. Hoàng uống chậm, nhìn trời sớm, mãi sau mới hỏi đường về có thuận không. Hai người chỉ nói chuyện buổi sáng và quãng đường ấy. Lúc đứng lên, Hoàng đẩy chiếc ghế vào gọn, đặt cốc lại trong tầm tay người bán rồi chào.",
+        "en": "After a night shift, Hoàng sat at an open drink stall without feeling like talking. The seller brought a glass and waited before asking if anything else was needed. Hoàng drank slowly, looked at the early sky and eventually asked about the route home. They talked only of the morning and that journey. On leaving, Hoàng tucked in the chair, placed the glass within the seller's reach and said goodbye."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n72_hoang"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n72_hoang",
+      "tellLine": {
+        "id": "so_cc56_tell",
+        "vi": "Cho mình ngồi nghỉ một lát, trời sớm nay dịu thật.",
+        "en": "I’ll sit for a moment; the early air feels gentle today.",
+        "voiceRole": "m_young",
+        "emotion": "tired",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n72_hoang"
+      },
+      "guideFact": {
+        "vi": "Một phút nghỉ sau ca trong chuyện bịa không kể chuyện người bệnh.",
+        "en": "An imagined break after a shift shares no patient information."
+      }
+    },
+    {
+      "id": "cc57",
+      "title": {
+        "vi": "Bảng tin ngay ngắn",
+        "en": "A tidy notice board"
+      },
+      "body": {
+        "vi": "Gió làm bong góc một thông báo, mép giấy phủ lên dòng chữ của tờ bên cạnh. Ông Trung tháo xuống, hỏi lại nội dung cần giữ rồi tìm chỗ trống ghim cho ngay. Người phụ giữ góc giấy, đợi ông chỉnh thẳng mới rút tay. Hai người lùi ra đọc thử, dòng nào cũng hiện đủ. Khách đi qua dừng nhìn được luôn, không phải vén tờ này lên mới xem được tờ kia.",
+        "en": "Wind lifted a notice so that its edge covered the text on the next sheet. Ông Trung took it down, checked what needed to remain and found a clear space to pin it straight. A helper held the corners while he adjusted it. They stepped back and could read every line. Passersby could now view both notices without lifting one sheet to see the other."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n73_ong_trung"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n73_ong_trung",
+      "tellLine": {
+        "id": "so_cc57_tell",
+        "vi": "Cháu giữ góc giấy giúp bác, đừng che tờ bên cạnh.",
+        "en": "Hold that corner, please, without covering the neighboring notice.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n73_ong_trung"
+      },
+      "guideFact": {
+        "vi": "Bảng tin tưởng tượng dễ đọc hơn khi mỗi tờ có chỗ riêng.",
+        "en": "An imagined notice board is easier to read when each sheet has room."
+      }
+    },
+    {
+      "id": "cc58",
+      "title": {
+        "vi": "Bóng đèn chưa sáng",
+        "en": "The light that stayed dark"
+      },
+      "body": {
+        "vi": "Đèn hành lang không sáng, một người gần đó định tự tháo xem vì tưởng chỉ mắc nhẹ. Hậu nhắc đừng chạm, để thợ có chuyên môn kiểm tra sau khi ngắt nguồn an toàn. Người ấy rút tay, tránh chỗ đèn rồi nhắc khách giữ lối thông. Mọi người chờ thông báo, không ai thử bật hay tháo thêm. Đồ để dưới hành lang được thu gọn để thợ tới còn có chỗ làm.",
+        "en": "A corridor light failed, and someone nearby was about to remove it, assuming the fault was minor. Hậu told them not to touch it and to leave checks to a qualified electrician after safe isolation. They stepped back and asked others to keep the route clear. Everyone waited for word without trying switches or removing parts. Belongings in the corridor were gathered to give the electrician room."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n74_hau"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n74_hau",
+      "tellLine": {
+        "id": "so_cc58_tell",
+        "vi": "Đừng chạm vào nhé, để thợ kiểm tra sau khi ngắt điện an toàn.",
+        "en": "Don’t touch it; let a qualified worker check after safely isolating power.",
+        "voiceRole": "m_adult",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1,
+        "speaker": "n74_hau"
+      },
+      "guideFact": {
+        "vi": "Chuyện mất sáng tưởng tượng nhường việc kiểm tra cho thợ điện.",
+        "en": "An imagined failed light is left to a qualified electrician."
+      }
+    },
+    {
+      "id": "cc59",
+      "title": {
+        "vi": "Bó rau được buộc lại",
+        "en": "The retied greens"
+      },
+      "body": {
+        "vi": "Khách vừa chọn xong bó rau trên gánh thì dây tuột, mấy lá xoè ra khỏi tay. Cô Đào đặt rau lên mặt sạch, nhặt lá cho gọn rồi lấy dây khác buộc lại. Người mua đứng dưới mái che, giữ túi mở chờ cô. Cô đưa bó rau ngang tay, phần gốc đã chụm vừa miệng túi. Khách đỡ vào rồi mới xách đi; chiếc dây hỏng được gom lại, không để lẫn dưới chân gánh.",
+        "en": "A customer had just chosen a bunch of greens when the tie slipped and leaves spread loose. Cô Đào placed them on a clean surface and retied them with fresh cord. The customer waited under cover with the bag open. She handed over the bunch with its stems gathered to fit the opening. The customer supported it before carrying it away, and the broken tie was collected from beside the carrying baskets."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n75_co_dao"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n75_co_dao",
+      "tellLine": {
+        "id": "so_cc59_tell",
+        "vi": "Dây tuột rồi em, đợi cô buộc lại bó rau cho gọn.",
+        "en": "The tie came loose; wait while I make the greens neat again.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n75_co_dao"
+      },
+      "guideFact": {
+        "vi": "Một bó rau trong chuyện bịa được buộc lại trước khi qua tay.",
+        "en": "A bundle of greens is retied before changing hands in this imagined tale."
+      }
+    },
+    {
+      "id": "cc60",
+      "title": {
+        "vi": "Cánh cửa lồng để hé",
+        "en": "The open cage door"
+      },
+      "body": {
+        "vi": "Dọn lồng xong, người chăm chim mới thấy cửa chưa cài, còn con chim đang đậu yên gần đó. Ông Bổn nhắc mọi người đứng lùi, đừng đuổi, để trống chỗ cho chim tự trở lại. Bàn tay vừa định đưa ra cũng thu về. Đợi chim đã an toàn, người chăm mới kiểm tra lại cửa lồng và nhìn kỹ chốt. Lần này trước khi quay đi, họ còn dừng một nhịp ở chính cái chốt vừa quên.",
+        "en": "After cleaning a cage, its keeper noticed the door was unlatched and the bird was perched nearby. Ông Bổn asked everyone to step back and leave room for it to return without chasing it. An outstretched hand withdrew. Once the bird was safe, the keeper checked the door and inspected the latch. Before turning away, they paused again at the very fastening they had forgotten."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n79_ong_bon"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n79_ong_bon",
+      "tellLine": {
+        "id": "so_cc60_tell",
+        "vi": "Cháu cứ đứng yên, để con chim có chỗ tự quay lại.",
+        "en": "Please stand still and give the bird room to return on its own.",
+        "voiceRole": "m_elder",
+        "emotion": "worried",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n79_ong_bon"
+      },
+      "guideFact": {
+        "vi": "Chuyện chim sổng tưởng tượng chọn bình tĩnh thay vì đuổi bắt.",
+        "en": "An imagined escaped-bird tale chooses calm rather than pursuit."
+      }
+    }
+  ],
+  "meta": {
+    "count": 60,
+    "viChars": 30390,
+    "writtenBy": "G13d"
+  }
+}
