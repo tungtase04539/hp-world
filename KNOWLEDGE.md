@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX53 — health T1/T3: đầu vào CI và lỗi cache khi xác nhận
+
+- Lượt đầu đúng hai lệnh CI world T1/T3 trên `f9f67afc5c13773b5e6de2d52595c8db62b2db30` đạt **2/0/0** (đạt/hỏng/skip), không sửa mã/test đã xanh. Đầu vào hộp có đủ **842/842 horizon lite** khớp kích thước và SHA-256 manifest; full vắng được fallback HTTP hiện có phục vụ. Kết quả đó không chứng nhận đầu vào runner sau `git clean -ffdx -e node_modules`.
+- Log CIFIX53 T3 có tất cả phase/load đạt, reload 7 hit, 0 page/cache/GL error nhưng vẫn đỏ vì 6 HTTP + 6 console 404 của `horizon/land.png`. Giữ nguyên gate bắt buộc theo NX192F F2. Log T1 hết hạn post_frames rồi snapshot báo `Target crashed`; chưa có bằng chứng nguyên nhân crash, không suy là OOM hoặc chữa bằng nới hạn 15 s. Báo cáo NO-GO cho CI, chi tiết và bằng chứng: `docs/CIFIX53_REPORT.md`, `/work/evidence/cifix53/`.
+- Lượt xác nhận cùng mã: **1/1/0**, T1 xanh nhưng T3 reload có worker `index:error` sau **1504 ms**, vượt cache deadline **1500 ms**; cache 0 hit/1 error dù mọi phase đạt và 0 page/HTTP/console/GL/worker-timeout. Chưa chứng minh vì sao IDB index vượt hạn hoặc liên hệ với NX192F; main-thread gap giao với event không chứng minh worker bị main thread chặn. Giữ log đỏ và NO-GO, không coi lượt đầu xanh là ổn định, không tăng hạn hoặc chạy lại đến xanh.
+
 ## 2026-11-12 CIFIX52 — NX176 đã xanh trên base hiện tại
 
 - Đúng lệnh CI `cd server && node --test --test-concurrency=1 test/nx176_jobs_limits.test.js` đạt 53/0/0 (đạt/hỏng/skip) trên `486028f68a057098c2014bc49f1488284ba06794`; không sửa runtime hoặc test đã xanh. Có đủ 37 route rows, 854 request burst, 72 named 429 và 37 kiểm tra refill; refusal không SQL mutation/bus event.
@@ -2437,6 +2443,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-12 CIFIX53 — health vòng 2:** T1/T3 lượt đầu xanh trên `f9f67afc` (2/0/0), lượt xác nhận cùng mã 1/1/0 do T3 worker index 1504 ms vượt cache deadline 1500 ms. Giữ nguyên mã/test theo mục 1 và giữ kết quả đỏ. Hộp đủ 842 horizon lite đúng hash; CI T3 thiếu land.png, T1 renderer crash chưa rõ nguyên nhân. NO-GO cho đầu vào CI và lỗi xác nhận; xem `docs/CIFIX53_REPORT.md`, `/work/evidence/cifix53/`.
 - **2026-11-12 CIFIX52 — NX176 vòng 2:** Đã xanh trên `486028f68a057098c2014bc49f1488284ba06794`: đúng lệnh CI 53 đạt/0 hỏng/0 skip, đủ 37 ca route/refill. Giữ nguyên mã/test theo mục 1 của việc; log CI cũ là SIGKILL, chưa xác minh nguyên nhân. Xem `docs/CIFIX52_REPORT.md`, bằng chứng `/work/evidence/CIFIX52/`.
 - **2026-11-12 CIFIX51 — NX110 vòng 2:** Sửa controller: API dùng ws thật mặc định, CLI/explicit uWS vẫn yêu cầu native và lỗi đóng khi thiếu; summary ghi transport. Chờ credit dương thực tế shop + fleet cho từng actor trước collect, giờ mở cửa theo server clock. Giữ nguyên 7 test cũ; đúng lệnh CI 1/6/0 → 7/0/0, thêm 4 control transport và 12 ca I1g đều xanh. Không sửa binary/dependency hoặc công thức tiền. Xem `docs/CIFIX51_REPORT.md`, bằng chứng `/work/evidence/CIFIX51/`.
 - **2026-11-12 CIFIX50:** Test tích hợp NXZCAPF mới đưa vào noibo dùng oracle trước NXZDEV. Hai khách thật có thiết bị khác nhau phải nhận `groupRealPlayers=2` (+10%), không phải 0. Cập nhật hai kỳ vọng cùng kiểm tra khóa đã lưu; giữ nguyên runtime, cờ SOFT và kiểm idempotency qua reconnect. Nguyên lệnh CI 0/1/0 → 1/0/0; 42 kiểm tra thiết bị/receipt/rep/cups lân cận đạt, không skip. Xem `docs/CIFIX50_REPORT.md`.
