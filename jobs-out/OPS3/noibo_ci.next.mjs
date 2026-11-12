@@ -40,6 +40,7 @@ let JOBS = `${PD}/jobs`, ATT = `${W}/box-attach`, QV2 = `${PD}/box/queue-vps2`, 
 // Ảnh = ảnh của làn hộp (tools/ai/box_codex.mjs: IMG mặc định hp-box:2) — CI phải thấy đúng môi trường hộp thấy (Chromium cho test trình duyệt).
 const IMAGE = process.env.CI_IMAGE || 'hp-box:2', AGENT_UID = 10001, WVOL = 'hp-ci-w', CONC = 8, BROWSER_CONC = 2, CAP = 2, KEEP_DAYS = 3;
 const FILE_TIMEOUT_S = Number(process.env.CI_FILE_TIMEOUT_S || 900), RUN_TIMEOUT_MIN = Number(process.env.CI_RUN_TIMEOUT_MIN || 240);
+const CI_MEMORY_MIB = Number(process.env.CI_MEMORY_MB ?? 5120);
 const MIN_FREE_MB = Number(process.env.CI_MIN_FREE_MB || 6000), MIN_DISK_GB = 15, ENV_STOP = 2, BIG = 40, SAMPLE = 12, ENV_SAMPLE = 10;
 const REMOTE_CONC = Math.max(1, Math.min(16, Math.floor(Number(process.env.CI_CONCURRENCY) || 16)));
 const GIT_ENV = ['GIT_CONFIG_COUNT=1', 'GIT_CONFIG_KEY_0=safe.directory', 'GIT_CONFIG_VALUE_0=*', 'GIT_OPTIONAL_LOCKS=0'].flatMap((e) => ['-e', e]);
@@ -57,6 +58,18 @@ export function parseTag(subject) {
 }
 const fileOf = (id) => String(id).split('#')[0];
 export const isBad = (s) => s === 'fail' || s === 'skip';
+// Engineering budgets: four server lanes were clean in 5 GiB; these are not per-file peak measurements.
+export function planMemoryLanes({ memoryMiB, requested, reserveMiB = 1024, laneMiB = { normal: 1024, server: 1024, browser: 1536 } } = {}) {
+  if (!Number.isSafeInteger(memoryMiB) || !Number.isSafeInteger(reserveMiB) || reserveMiB < 0 || memoryMiB <= reserveMiB) throw new Error('CI memory: invalid memory/reserve MiB');
+  const out = { serial: 1, memoryMiB, notes: [] };
+  for (const phase of ['normal', 'server', 'browser']) {
+    const request = requested?.[phase], lane = laneMiB?.[phase];
+    if (!Number.isSafeInteger(request) || request < 1 || !Number.isSafeInteger(lane) || lane < 1) throw new Error(`CI memory: invalid ${phase} lanes/budget`);
+    out[phase] = Math.min(request, Math.max(1, Math.floor((memoryMiB - reserveMiB) / lane)));
+    out.notes.push(`${phase}: requested=${request} cap=${out[phase]} budget=${lane}MiB reserve=${reserveMiB}MiB (engineering limit)`);
+  }
+  return out;
+}
 // Parse only the root object's literal fields in Node's inspected Error. Never evaluate a detail or search its nested TAP/stack text.
 function nodeFailureFields(detail) {
   const text = String(detail || '').trim(), prefix = text.match(/^(?:\[Error: test failed\]|Error \[ERR_TEST_FAILURE\]: test failed(?:\r?\n[ \t]+at [^\r\n{]*)*)\s*\{/);
@@ -330,8 +343,9 @@ Báo cáo: docs/${T}_REPORT.md — nguyên nhân gốc, sửa gì (tệp:dòng),
 }
 
 // ───────────────────────── chế độ --runner (TRONG container) ─────────────────────────
-async function runner(planFile) {
+async function runner(planFile, { runFile = null, exit = (code) => process.exit(code) } = {}) {
   const plan = JSON.parse(fs.readFileSync(planFile, 'utf8')), out = path.posix.dirname(planFile), res = `${out}/results.ndjson`, total = plan.entries.length;
+  const lanes = planMemoryLanes({ memoryMiB: plan.memoryMiB, requested: { normal: plan.conc, server: plan.serverConc, browser: plan.browserConc } });
   for (const d of ['f', 'j']) fs.mkdirSync(`${out}/${d}`, { recursive: true });
   let fin0 = 0;
   const one = (e) => new Promise((resolve) => {
@@ -352,16 +366,16 @@ async function runner(planFile) {
     } catch (er) { return fin(null, null, er.message); }
     p.on('error', (er) => fin(null, null, er.message)); p.on('exit', (c, s) => fin(c, s));
   });
-  const pool = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) await one(list[i++]); })); };
+  const pool = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) await (runFile || one)(list[i++]); })); };
   // thường: conc làn; trình duyệt (Chromium SwiftShader ăn CPU/RAM): sau đó, browserConc làn; serialOnly: cuối cùng, một cái một
   // 08/11: server/ ở 8 làn tranh nhau (61–67 tệp "chập chờn" mỗi lượt) — đo: 5 GB chỉ sạch ở 4 ⇒ chạy riêng sau, serverConc (4) làn
   const srv = (e) => /\/server$/.test(e.cwd);
-  await pool(plan.entries.filter((e) => !e.serial && !e.browser && !srv(e)), plan.conc);
-  await pool(plan.entries.filter((e) => !e.serial && !e.browser && srv(e)), Math.min(plan.conc, plan.serverConc || 4));
-  await pool(plan.entries.filter((e) => !e.serial && e.browser), plan.browserConc || 1);
-  await pool(plan.entries.filter((e) => e.serial), 1);
+  await pool(plan.entries.filter((e) => !e.serial && !e.browser && !srv(e)), lanes.normal);
+  await pool(plan.entries.filter((e) => !e.serial && !e.browser && srv(e)), lanes.server);
+  await pool(plan.entries.filter((e) => !e.serial && e.browser), lanes.browser);
+  await pool(plan.entries.filter((e) => e.serial), lanes.serial);
   fs.writeFileSync(`${out}/DONE`, `${new Date().toISOString()}\n`);
-  process.exit(0);
+  exit(0);
 }
 
 // ───────────────────────── máy chủ (laptop) ─────────────────────────
@@ -520,8 +534,9 @@ async function prepDeps(sha, st) {
 }
 
 function container(sha, dir, mounts) {
+  const plan = JSON.parse(fs.readFileSync(`${dir}/plan.json`, 'utf8'));
   const name = WORKER ? path.posix.basename(path.posix.dirname(SELF)) : `hp-ci-${s7(sha)}-${process.pid}-${Date.now() % 1e6}`;
-  const args = ['run', '--rm', '--init', '--name', name, '--label', 'hp-ci=1', '--network', 'none', '--cpus', String(WORKER ? REMOTE_CONC : CONC), '--memory', '5g', '--memory-swap', '5g',
+  const args = ['run', '--rm', '--init', '--name', name, '--label', 'hp-ci=1', '--network', 'none', '--cpus', String(WORKER ? REMOTE_CONC : CONC), '--memory', `${plan.memoryMiB}m`, '--memory-swap', `${plan.memoryMiB}m`,
     '--pids-limit', '8192', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', `${AGENT_UID}:${AGENT_UID}`, '--entrypoint', 'node', '-w', '/w',
     '--mount', `type=volume,source=${WVOL},target=/w`, '--mount', `type=bind,source=${REPO_GIT},target=/repo.git,readonly`, '--mount', `type=bind,source=${dir},target=/out`,
     '--mount', `type=bind,source=${SELF},target=/ci/noibo_ci.mjs,readonly`, ...mounts, ...GIT_ENV, IMAGE, '/ci/noibo_ci.mjs', '--runner', '/out/plan.json'];
@@ -563,10 +578,11 @@ function pack(dir, info) {
   for (const x of info) if (!isBad(x.status)) fs.rmSync(`${dir}/f/${x.n}.log`, { force: true });
 }
 // Một lượt container trên sha. Trạng thái đã xét skip theo mốc đếm st.counts (của lần đạt gần nhất, KHÔNG phải sha này).
-function makeSuitePlan(sha, st, { only = null, byId = false, conc = CONC } = {}) {
-  const ser = readSerial(), nb = new Set(ser.notBrowser), br = new Set([...browserTests(sha)].filter((f) => !nb.has(f)));
-  const entries = buildPlan(listTests(sha), { serialOnly: ser.serialOnly, strict: ser.strict, browser: br, only, byId, durations: st.durations || {} });
-  return { sha, conc, serverConc: 4, browserConc: Math.min(conc, ser.browserConc), fileTimeoutS: FILE_TIMEOUT_S, entries };
+function makeSuitePlan(sha, st, { only = null, byId = false, conc = CONC } = {}, fixture = null) {
+  const ser = fixture?.serial || readSerial(), nb = new Set(ser.notBrowser), br = new Set([...(fixture?.browser || browserTests(sha))].filter((f) => !nb.has(f)));
+  const entries = buildPlan(fixture?.files || listTests(sha), { serialOnly: ser.serialOnly, strict: ser.strict, browser: br, only, byId, durations: st.durations || {} });
+  const memoryLanes = planMemoryLanes({ memoryMiB: CI_MEMORY_MIB, requested: { normal: conc, server: Math.min(conc, 4), browser: Math.min(conc, ser.browserConc) } });
+  return { sha, conc: memoryLanes.normal, serverConc: memoryLanes.server, browserConc: memoryLanes.browser, memoryMiB: memoryLanes.memoryMiB, memoryLanes, fileTimeoutS: FILE_TIMEOUT_S, entries };
 }
 async function localSuite(sha, dir, st, opts = {}) {
   st.imageId = imageCheck();
