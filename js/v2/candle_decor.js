@@ -36,10 +36,10 @@ export function candleParts(tables, site, tier){
   add('tray','b',[x,y+.009,z],[.60,.018,.32],'body','#806343');
   const offsets=low?[[-.14,0,.17],[.14,0,.22]]:[[-.22,-.09,.16],[-.09,-.09,.20],[.04,-.09,.14],[-.16,.07,.13],[-.02,.07,.18]];
   const flame=(id,px,base,pz)=>{
-    for(const ry of [0,90])add(`${id}.flame.${ry}`,'p',[px,base+.04,pz],[.046,.08],'flame','#fff1b5',{ry});
+    for(const ry of [0,90])add(`${id}.flame.${ry}`,'p',[px,base+.04,pz],[.054,.09],'flame','#ffe29a',{ry});
   };
   for(const [i,[dx,dz,height]]of offsets.entries()){
-    add(`candle.${i}`,'c',[x+dx,y+.018+height/2,z+dz],[.025,.028,height],'body','#eee0bc',{seg:low?5:8});
+    add(`candle.${i}`,'c',[x+dx,y+.018+height/2,z+dz],[.03,.034,height],'body','#f6e7c4',{seg:low?5:8});
     flame(`candle.${i}`,x+dx,y+.018+height,z+dz);
   }
   if(!low){
@@ -63,7 +63,7 @@ function primitive(part){
     ?new THREE.CylinderGeometry(...part.s,part.seg,1,part.open===true):new THREE.PlaneGeometry(...part.s);
   if(part.class==='flame'){
     const position=g.attributes.position;
-    for(let i=0;i<position.count;i++)if(position.getY(i)>0)position.setX(i,position.getX(i)*.08);
+    for(let i=0;i<position.count;i++)if(position.getY(i)>0)position.setX(i,position.getX(i)*.22);
   }
   if(g.index){const indexed=g;g=g.toNonIndexed();indexed.dispose();}
   return g;
@@ -101,7 +101,7 @@ export function startCandleDecor(ctx, game, {active, hooks, alive=()=>true, real
   const reduced=()=>low||(typeof reducedMotion==='function'?reducedMotion():reducedMotion??globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true);
   function materials(halo){
     if(!mats.body){
-      mats.body=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0,emissive:0x332211,emissiveIntensity:.18});
+      mats.body=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0,emissive:0x553a1c,emissiveIntensity:.35});
       mats.flame=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.96,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
       mats.flame.forceSinglePass=true;
       for(const [key,m]of Object.entries(mats))m.name=`sevc-candles:${key}`;
@@ -111,10 +111,10 @@ export function startCandleDecor(ctx, game, {active, hooks, alive=()=>true, real
       canvas.width=canvas.height=tier>=3?64:32;
       const o=canvas.getContext('2d'),size=canvas.width;
       const gradient=o.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
-      gradient.addColorStop(0,'rgba(255,235,180,0.8)');gradient.addColorStop(.3,'rgba(255,179,76,0.3)');gradient.addColorStop(1,'rgba(255,138,32,0)');
+      gradient.addColorStop(0,'rgba(255,235,180,1)');gradient.addColorStop(.35,'rgba(255,179,76,0.5)');gradient.addColorStop(1,'rgba(255,138,32,0)');
       o.fillStyle=gradient;o.fillRect(0,0,size,size);
       texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;
-      mats.halo=new THREE.MeshBasicMaterial({map:texture,vertexColors:true,transparent:true,opacity:.32,
+      mats.halo=new THREE.MeshBasicMaterial({map:texture,vertexColors:true,transparent:true,opacity:.6,
         blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
       mats.halo.forceSinglePass=true;mats.halo.name='sevc-candles:halo';
     }
