@@ -1,0 +1,305 @@
+import * as THREE from 'three';
+import { assertCell, L, emit as emitEvent } from '../contract.js';
+import { SITE } from '../site.js';
+import { createWalkGrid, entryPoint, seatApproach } from './layout.js';
+import { createInteriorCamera } from './camera.js';
+import { mountPanel } from './panel.js';
+
+const DEG = Math.PI / 180, RANGE = 1.2, SPEED = 1.6;
+const roomLoaders = Object.freeze({
+  nq_hanh_lang: () => import('../rooms/hanh_lang.js'),
+  nq_truyen_thong: () => import('../rooms/truyen_thong.js'),
+  nq_lop_hoc: () => import('../rooms/lop_hoc.js'),
+  nq_hoi_truong: () => import('../rooms/hoi_truong.js')
+});
+async function defaultLoadRoom(id) {
+  if (!Object.hasOwn(roomLoaders, id)) throw new TypeError('nq_unknown_room');
+  return roomLoaders[id]();
+}
+async function defaultActor() {
+  const { makeHumanoid } = await import('../../character.js');
+  const actor = makeHumanoid({ shirt: 0x287f78, shorts: 0x34507a, backpack: 0 });
+  // The street rig shares its skin/depth materials. This interior owns clones.
+  const materials = new Map();
+  const copy = material => { if (!materials.has(material)) materials.set(material, material.clone()); return materials.get(material); };
+  actor.group.traverse(mesh => {
+    if (mesh.isSkinnedMesh) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(copy) : copy(mesh.material);
+    if (mesh.customDepthMaterial) mesh.customDepthMaterial = copy(mesh.customDepthMaterial);
+  });
+  return actor;
+}
+function disposeActor(actor) {
+  if (!actor) return;
+  if (typeof actor.dispose === 'function') { actor.dispose(); return; }
+  const resources = new Set();
+  actor.disposeHelmet?.();
+  actor.group?.traverse(mesh => {
+    if (mesh.geometry) resources.add(mesh.geometry);
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) if (material) resources.add(material);
+    if (mesh.customDepthMaterial) resources.add(mesh.customDepthMaterial);
+    if (mesh.skeleton) resources.add(mesh.skeleton);
+  });
+  for (const resource of resources) resource.dispose?.();
+  actor.group?.clear();
+}
+function cellLights(cell) {
+  const config = cell.lights.day, hemi = config.hemi ?? ['#ffffff', '#43514a', 1], sun = config.sun ?? ['#ffffff', .8];
+  const ambient = new THREE.HemisphereLight(...hemi), direct = new THREE.DirectionalLight(...sun.slice(0, 2));
+  direct.position.set(...(config.sunPosition ?? [3, 12, 8])); direct.castShadow = false;
+  return [ambient, direct];
+}
+const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const keyName = event => ({ w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' })[event.key?.toLowerCase()]
+  ?? ({ KeyW: 'ArrowUp', KeyA: 'ArrowLeft', KeyS: 'ArrowDown', KeyD: 'ArrowRight' })[event.code] ?? event.key;
+
+export function createNqInterior(game, {
+  rooms = {}, loadRoom = defaultLoadRoom, roomOpts = {}, strings, handlers = {}, now = Date.now,
+  emit, doc = globalThis.document, win = globalThis.window, makeActor = defaultActor, exitTo = SITE.d1
+} = {}) {
+  if (typeof game?.interior?.transition !== 'function' || typeof game.interior.adopt !== 'function' || typeof now !== 'function') throw new TypeError('nq_invalid_host');
+  let session = null, busy = false, dead = false, epoch = 0, leaving = null, disposal = null, labels = strings, showState = 'idle';
+  const keyboard = new Set(), pointerKeys = new Set(), size = new THREE.Vector2(640, 360);
+  const send = emit ?? ((type, detail) => emitEvent(type, detail, win));
+  const text = label => L(label, doc?.documentElement?.lang);
+  const unavailable = () => game.ui?.toast?.(labels ? text(labels.unavailable) : '');
+  const teleportOut = () => {
+    if (typeof game.place === 'function') game.place(exitTo.x, exitTo.z, (exitTo.yaw ?? 0) * DEG);
+    else if (typeof game.teleport === 'function') game.teleport(exitTo.x, exitTo.z, exitTo.yaw);
+    else if (game.pState?.pos) { game.pState.pos.x = exitTo.x; game.pState.pos.z = exitTo.z; game.pState.yaw = (exitTo.yaw ?? 0) * DEG; }
+  };
+  const valid = (token, s) => token === epoch && !dead && (!s || session === s);
+  const clearKeys = () => { keyboard.clear(); pointerKeys.clear(); };
+  const listen = (s, target, name, fn, capture = false) => { target?.addEventListener?.(name, fn, capture); s.listeners.push(() => target?.removeEventListener?.(name, fn, capture)); };
+  async function roomData(id) {
+    if (!labels) labels = (await import('../../../content/nq/interior.json', { with: { type: 'json' } })).default;
+    const room = (rooms instanceof Map ? rooms.get(id) : Object.hasOwn(rooms, id) ? rooms[id] : undefined) ?? await loadRoom(id);
+    if (typeof room?.cellData !== 'function' || typeof room.buildCell !== 'function') throw new TypeError('nq_invalid_room_module');
+    const cell = assertCell(await room.cellData());
+    if (cell.id !== id) throw new TypeError('nq_room_id_mismatch');
+    return { room, cell, grid: createWalkGrid(cell) };
+  }
+  async function build(prepared) {
+    const built = await prepared.room.buildCell({ ...roomOpts[prepared.cell.id], tier: game.tier ?? 0 });
+    try {
+      if (!built?.group?.isObject3D || typeof built.dispose !== 'function' || typeof built.stats !== 'function') throw new TypeError('nq_invalid_built_room');
+      return built;
+    } catch (error) { built?.dispose?.(); throw error; }
+  }
+  function snapshot() {
+    return session ? Object.freeze({ cell: session.cell.id, player: Object.freeze({ ...session.player }), seated: session.seat?.id ?? null, showState }) : null;
+  }
+  function updateActor(s, dt = 0) {
+    const actor = s.actor, seated = !!s.seat;
+    actor.animate?.(dt, seated ? 0 : s.speed / SPEED, s.elapsed, seated ? 0 : s.speed);
+    actor.group.position.set(s.player.x, seated ? s.player.y - .9 : s.player.y, s.player.z);
+    actor.group.rotation.y = s.player.yaw * DEG;
+    for (const name of ['legL', 'legR']) if (actor[name] && seated) actor[name].rotation.x = -Math.PI / 2;
+    for (const name of ['shinL', 'shinR']) if (actor[name] && seated) actor[name].rotation.x = Math.PI / 2;
+    if (actor.blob) actor.blob.visible = !seated;
+  }
+  function stand(s, paint = true) {
+    if (!s.seat) return false;
+    s.player = { ...s.standing }; s.seat = null; s.standing = null;
+    for (const name of ['legL', 'legR', 'shinL', 'shinR']) if (s.actor?.[name]) s.actor[name].rotation.x = 0;
+    updateActor(s); if (paint) paintActions(); return true;
+  }
+  function cleanup(s) {
+    if (!s || s.disposed) return;
+    s.disposed = true;
+    if (!session || session === s) clearKeys();
+    // Finish every teardown even if an injected resource rejects disposal.
+    let failure;
+    const attempt = fn => { try { fn(); } catch (error) { failure ??= error; } };
+    for (const off of s.listeners.splice(0)) attempt(off);
+    attempt(() => s.panel?.dispose()); attempt(() => s.camera?.dispose());
+    attempt(() => s.built?.dispose()); attempt(() => disposeActor(s.actor));
+    for (const light of s.lights ?? []) attempt(() => light.dispose?.());
+    s.scene?.clear(); if (failure) throw failure;
+  }
+  function actions() {
+    const s = session; if (!s || busy || dead) return [];
+    if (s.seat) return [Object.freeze({ id: 'stand', act: 'stand', text: text(labels.stand), point: { ...s.player }, d: 0 })];
+    const result = [];
+    for (const p of s.cell.pointsOut) {
+      let label;
+      if (p.act === 'cell_link') label = p.o?.label ?? labels.goTo;
+      else if (p.act === 'exit' || p.act === 'leave') label = labels.leave;
+      else if (Object.hasOwn(handlers, p.act) && typeof handlers[p.act] === 'function') label = p.o?.label;
+      if (!label) continue;
+      result.push(Object.freeze({ id: p.id, act: p.act, text: text(label), point: p, d: distance(s.player, p) }));
+    }
+    for (const seat of s.cell.seats) {
+      if (seat.o?.occupied || seat.occupied || seat.o?.free === false) continue;
+      const approach = seatApproach(seat); if (!s.grid.canWalk(approach)) continue;
+      result.push(Object.freeze({ id: 'sit:' + seat.id, act: 'sit', text: text(labels.sit), point: approach, seatId: seat.id, d: distance(s.player, approach) }));
+    }
+    return result.sort((a, b) => a.d - b.d || a.id.localeCompare(b.id));
+  }
+  function paintActions() {
+    if (!session?.panel) return;
+    const available = actions().filter(action => action.d <= RANGE), signature = JSON.stringify(available.map(action => [action.id, action.text]));
+    if (signature === session.actionSignature) return;
+    session.actionSignature = signature; session.panel.setActions(available);
+  }
+  async function act(id) {
+    const s = session, action = actions().find(action => action.d <= RANGE && (id === undefined || action.id === id));
+    if (!action || !s || s.acting) return false;
+    if (action.act === 'cell_link') return changeCell(action.point.o.to, s.cell.id);
+    if (action.act === 'exit' || action.act === 'leave') return leave();
+    if (action.act === 'stand') return stand(s);
+    if (action.act === 'sit') {
+      const seat = s.cell.seats.find(seat => seat.id === action.seatId);
+      if (!seat || seat.o?.occupied || seat.occupied || !s.grid.reachable(s.player, action.point)) return false;
+      s.standing = { ...action.point, y: s.grid.heightAt(action.point), yaw: seat.yaw };
+      s.seat = seat; s.player = { x: seat.x, z: seat.z, y: seat.y ?? seat.o?.y ?? s.grid.heightAt(action.point), yaw: seat.yaw };
+      clearKeys(); s.speed = 0; updateActor(s); paintActions();
+      send('seat', { cell: s.cell.id, seatId: seat.id }); return true;
+    }
+    s.acting = true;
+    try {
+      await handlers[action.act](action.point, Object.freeze({ game, cell: s.cell.id, player: { ...s.player }, snapshot: snapshot(), changeCell, leave, setShowState }));
+      return true;
+    } catch (error) { if (session === s) unavailable(); return false; }
+    finally { s.acting = false; }
+  }
+  const stop = event => { event.preventDefault?.(); event.stopImmediatePropagation?.(); };
+  function keydown(event) {
+    if (!session || event.altKey || event.ctrlKey || event.metaKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName?.toUpperCase()) || event.target?.isContentEditable) return;
+    const key = keyName(event);
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) { stop(event); keyboard.add(key); }
+    else if (key?.toLowerCase() === 'e') { stop(event); if (!event.repeat) void act(); }
+    else if (key === 'Escape') { stop(event); void leave(); }
+  }
+  function keyup(event) { const key = keyName(event); if (keyboard.has(key)) { stop(event); keyboard.delete(key); } }
+  function step(dt) {
+    const s = session; if (!s || busy || dead) return false;
+    const seconds = Math.max(0, Math.min(.05, Number.isFinite(dt) ? dt : 0)); s.elapsed += seconds; s.speed = 0;
+    if (s.seat || !seconds) return false;
+    const held = key => keyboard.has(key) || pointerKeys.has(key);
+    let dx = Number(held('ArrowRight')) - Number(held('ArrowLeft')), dz = Number(held('ArrowDown')) - Number(held('ArrowUp'));
+    const magnitude = Math.hypot(dx, dz); if (!magnitude) return false;
+    dx *= SPEED * seconds / magnitude; dz *= SPEED * seconds / magnitude;
+    const before = { ...s.player }, next = { ...s.player, x: s.player.x + dx };
+    if (s.grid.canStep(s.player, next)) s.player.x = next.x;
+    next.x = s.player.x; next.z = s.player.z + dz;
+    if (s.grid.canStep(s.player, next)) s.player.z = next.z;
+    s.player.y = s.grid.heightAt(s.player); s.speed = distance(before, s.player) / seconds;
+    if (s.speed) s.player.yaw = Math.atan2(dx, dz) / DEG;
+    paintActions(); return s.speed > 0;
+  }
+  function render(renderer) {
+    const s = session; if (!s || busy || dead) return;
+    const stamp = now(); if (!Number.isFinite(stamp)) throw new TypeError('nq_invalid_clock');
+    const dt = s.lastFrame === null ? 0 : Math.max(0, Math.min(.05, (stamp - s.lastFrame) / 1000)); s.lastFrame = stamp;
+    step(dt); updateActor(s, dt); renderer.getSize?.(size);
+    s.camera.camera.aspect = size.x / Math.max(1, size.y);
+    if (s.seat) s.camera.seated(s.player); else s.camera.follow(s.player, s.cell, { portrait: size.y > size.x });
+    s.camera.cutaway(s.built.group, s.player); renderer.render(s.scene, s.camera.camera); paintActions();
+  }
+  async function enter(id) {
+    if (dead || busy || session || game.interior.active) return false;
+    busy = true; const token = ++epoch; let candidate;
+    try {
+      const prepared = await roomData(id); if (!valid(token) || game.interior.active) return false;
+      await game.interior.transition(async () => {
+        if (!valid(token) || game.interior.active) return;
+        if (game.pState?.mounted) game.dismountNow?.(); game.releaseKeys?.();
+        candidate = { ...prepared, listeners: [], disposed: false, adopted: false, lastFrame: null, elapsed: 0, speed: 0, seat: null, actionSignature: null };
+        candidate.built = await build(prepared);
+        if (!valid(token)) { cleanup(candidate); return; }
+        candidate.actor = await makeActor();
+        if (!valid(token)) { cleanup(candidate); return; }
+        if (!candidate.actor?.group?.isObject3D) throw new TypeError('nq_invalid_actor');
+        candidate.actor.group.name = 'nq-player';
+        candidate.player = entryPoint(prepared.cell); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
+        candidate.scene = new THREE.Scene(); candidate.scene.background = new THREE.Color('#172c32');
+        candidate.lights = cellLights(prepared.cell); candidate.camera = createInteriorCamera();
+        candidate.built.setShowState?.(showState);
+        if (!valid(token)) { cleanup(candidate); return; }
+        candidate.scene.add(candidate.built.group, candidate.actor.group, ...candidate.lights);
+        session = candidate; updateActor(candidate); game.interior.adopt({ render, leave }); candidate.adopted = true;
+        candidate.panel = mountPanel({ doc, win, L, strings: labels, title: prepared.cell.label ?? labels.goTo,
+          onKey: (key, down) => { if (down) pointerKeys.add(key); else pointerKeys.delete(key); },
+          onAction: id => { void act(id); }, onLeave: () => { void leave(); }
+        });
+        listen(candidate, win, 'keydown', keydown, true); listen(candidate, win, 'keyup', keyup, true); listen(candidate, win, 'blur', clearKeys);
+      });
+      return valid(token) && session === candidate;
+    } catch (error) {
+      if (candidate) {
+        if (session === candidate) session = null;
+        if (candidate.adopted) { candidate.adopted = false; game.interior.adopt(null); }
+        try { cleanup(candidate); } catch { /* All resource disposers already ran. */ }
+      }
+      if (token === epoch && !dead) unavailable(); return false;
+    } finally { if (token === epoch) { busy = false; paintActions(); } }
+  }
+  async function changeCell(id, via) {
+    const s = session; if (!s || busy || dead) return false; if (id === s.cell.id) return true;
+    busy = true; const token = ++epoch; let created = null;
+    try {
+      const prepared = await roomData(id); if (!valid(token, s)) return false;
+      await game.interior.transition(async () => {
+        if (!valid(token, s)) return;
+        clearKeys(); game.releaseKeys?.();
+        created = await build(prepared);
+        if (!valid(token, s)) { created.dispose(); created = null; return; }
+        const player = entryPoint(prepared.cell, typeof via === 'string' ? via : s.cell.id);
+        if (!player) throw new TypeError('nq_unwalkable_entry');
+        const lights = cellLights(prepared.cell), previous = s.built;
+        created.setShowState?.(showState);
+        if (!valid(token, s)) { created.dispose(); created = null; return; }
+        stand(s, false); s.camera.cutaway(null); s.scene.remove(previous.group, ...s.lights);
+        for (const light of s.lights) light.dispose?.();
+        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, actionSignature: null }); created = null;
+        s.scene.add(s.built.group, ...lights); previous.dispose(); updateActor(s);
+        s.panel.setTitle(s.cell.label ?? labels.goTo);
+      });
+      return valid(token, s) && s.cell.id === id;
+    } catch (error) {
+      try { created?.dispose(); } finally { if (token === epoch && !dead) unavailable(); }
+      return false;
+    } finally { if (token === epoch) { busy = false; paintActions(); } }
+  }
+  function leave() {
+    if (leaving) return leaving;
+    const s = session, token = ++epoch; clearKeys();
+    if (!s) { busy = false; return Promise.resolve(false); }
+    busy = true;
+    leaving = Promise.resolve().then(async () => {
+      try {
+        await game.interior.transition(() => {
+          if (session !== s) return;
+          stand(s, false); session = null;
+          if (s.adopted) { s.adopted = false; game.interior.adopt(null); }
+          try { cleanup(s); }
+          finally { game.releaseKeys?.(); teleportOut(); }
+        });
+        return true;
+      } catch (error) {
+        // A rejected fade still relinquishes this adapter and its resources.
+        if (session === s) {
+          session = null; if (s.adopted) { s.adopted = false; game.interior.adopt(null); }
+          try { cleanup(s); } catch { /* Cleanup attempts all owned resources. */ }
+        }
+        if (!dead) unavailable(); return false;
+      } finally { leaving = null; if (token === epoch) busy = false; }
+    });
+    return leaving;
+  }
+  function setShowState(state) {
+    if (!['idle', 'preshow', 'show'].includes(state)) throw new TypeError('nq_invalid_show_state');
+    showState = state; session?.built.setShowState?.(state);
+  }
+  function setPosition(p) {
+    const s = session; if (!s || busy || dead) return false;
+    if (!p || ![p.x, p.z].every(Number.isFinite) || p.yaw !== undefined && !Number.isFinite(p.yaw)) throw new TypeError('nq_invalid_position');
+    if (!s.grid.canWalk(p)) return false;
+    stand(s, false); s.player = { x: p.x, z: p.z, y: s.grid.heightAt(p), yaw: p.yaw ?? s.player.yaw };
+    updateActor(s); paintActions(); return true;
+  }
+  function dispose() { if (disposal) return disposal; dead = true; disposal = leave(); return disposal; }
+  return Object.freeze({ enter, leave, changeCell, actions, act, step, setShowState, setPosition, dispose,
+    get active() { return !!session; }, get cell() { return session?.cell.id ?? null; }, get snapshot() { return snapshot(); }
+  });
+}
