@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-const {envSkip, gitHas} = await import('../helpers/env_gate.mjs');
+import {envSkip, gitHas} from '../helpers/env_gate.mjs';
 
 const THREE = await import('three');
 const {makeHumanoid} = await import('../../js/character.js');
