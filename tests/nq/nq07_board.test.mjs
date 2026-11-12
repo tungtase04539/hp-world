@@ -1,13 +1,15 @@
+await import('../net/register.mjs');
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { filterChat } from '../../js/shared/textfilter.js';
-import { CHAT } from '../../js/shared/constants.js';
-import { BRAND_WATCH } from '../../js/brands.js';
-import { vnDay } from '../../js/shared/v2/clock.js';
-import { scanBrandText, lexJavaScript } from '../../tools/ci_brand_grep.mjs';
-import { scanJsLiterals } from '../../tools/check_i18n_js.mjs';
-import { scanContentPairs } from '../../tools/check_i18n_content.mjs';
+const { filterChat } = await import('../../js/shared/textfilter.js');
+const { CHAT } = await import('../../js/shared/constants.js');
+const { BRAND_WATCH } = await import('../../js/brands.js');
+const { vnDay } = await import('../../js/shared/v2/clock.js');
+const { scanBrandText, lexJavaScript } = await import('../../tools/ci_brand_grep.mjs');
+const { scanJsLiterals } = await import('../../tools/check_i18n_js.mjs');
+const { scanContentPairs } = await import('../../tools/check_i18n_content.mjs');
 
 const rulesURL = new URL('../../js/nq/board/rules.js', import.meta.url);
 const mod = fs.existsSync(rulesURL) ? await import(rulesURL) : null;
@@ -349,7 +351,7 @@ function host() {
     focus() { doc.activeElement = this; }
     set innerHTML(value) { throw Error('HTML injection: ' + value); }
   }
-  doc.createElement = tag => new Element(tag); doc.body = new Element('body');
+  doc.createElement = tag => new Element(tag); doc.body = new Element('body'); doc.head = new Element('head');
   doc.documentElement = { lang: 'vi' }; doc.defaultView = win;
   win.CustomEvent = class { constructor(type, { detail }) { this.type = type; this.detail = detail; } };
   const active = new Element('button'); active.focus();
@@ -453,11 +455,158 @@ owned('NQ07 default emit dispatches one hp3d:nq CustomEvent without message cont
 });
 
 owned('NQ07 new modules pass lexical brand and JS i18n scans unchanged', () => {
-  for (const file of ['rules', 'store', 'ui']) {
+  for (const file of ['rules', 'store', 'ui', 'style']) {
     const relative = `js/nq/board/${file}.js`, source = fs.readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
     assert.equal(lexJavaScript(source).state, 'code', relative);
     assert.deepEqual(scanBrandText(relative, source).hits, []);
     assert.deepEqual(scanJsLiterals(source, { file: relative }), []);
     assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|WebSocket)\s*\(/);
   }
+});
+
+const withClass = (h, name) => h.nodes.filter(node => node.className?.split(/\s+/).includes(name));
+const sheet = h => h.doc.head.children.find(node => node.className === 'nqBoardStyle');
+function cssRules(css) {
+  const rules = new Map();
+  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const declarations = Object.fromEntries([...body.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)].map(([, key, value]) => [key, value.trim()]));
+    for (const selector of selectors.split(',').map(s => s.trim())) rules.set(selector, { ...rules.get(selector), ...declarations });
+  }
+  return rules;
+}
+
+owned('NQ07FU modal uses classes with no inline styling or obsolete colour fallbacks', async t => {
+  const h = await setupUI({ freeSay: true }); t.after(() => h.ui.dispose()); h.ui.open();
+  for (const name of ['Overlay', 'Panel', 'Header', 'Title', 'Close', 'Body', 'Intro', 'Notice', 'Form', 'TemplateFields',
+    'Field', 'Label', 'Control', 'FreeFields', 'Hint', 'Preview', 'Button', 'Submit', 'Status', 'Recent', 'List', 'Entry']) {
+    assert.ok(withClass(h, 'nqBoard' + name).length > 0, name);
+  }
+  for (const node of h.nodes) assert.deepEqual(node.style, {}, node.className || node.tagName);
+  for (const file of ['ui', 'style']) {
+    const source = fs.readFileSync(new URL(`../../js/nq/board/${file}.js`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /var\(--(?:panel|text)\b/);
+    assert.doesNotMatch(source, /\.style\b|setAttribute\(['"]style['"]/);
+  }
+});
+
+owned('NQ07FU sticky header places Close immediately after the title and closes cleanly', async t => {
+  const h = await setupUI(); t.after(() => h.ui.dispose()); h.ui.open();
+  const panel = withClass(h, 'nqBoardPanel')[0], header = withClass(h, 'nqBoardHeader')[0];
+  const title = withClass(h, 'nqBoardTitle')[0], close = withClass(h, 'nqBoardClose')[0];
+  assert.ok(header, 'missing header row');
+  assert.equal(panel.children[0], header);
+  assert.deepEqual(header.children, [title, close]);
+  assert.equal(title.tagName, 'h2'); assert.equal(close.tagName, 'button'); assert.equal(close.type, 'button');
+  const rules = cssRules(sheet(h).textContent), row = rules.get('.nqBoardHeader');
+  assert.equal(row.display, 'flex'); assert.equal(row.position, 'sticky'); assert.equal(row.top, '0');
+  assert.equal(rules.get('.nqBoardTitle').flex, '1');
+  assert.equal(rules.get('.nqBoardClose')['flex-shrink'], '0');
+  close.dispatchEvent({ type: 'click' });
+  assert.equal(h.ui.isOpen(), false); assert.equal(h.doc.activeElement, h.active); assert.equal(h.count(), 0);
+});
+
+owned('NQ07FU text hint exists only with freeSay and follows the free field visibility', async t => {
+  const hint = templates().ui.textHint.vi.replace('{max}', mod.BOARD_MAX_CHARS);
+  const untrusted = await setupUI(); t.after(() => untrusted.ui.dispose()); untrusted.ui.open();
+  assert.equal(untrusted.nodes.some(node => node.textContent === hint), false);
+  assert.equal(withClass(untrusted, 'nqBoardHint').length, 0);
+  assert.equal(untrusted.nodes.some(node => node.tagName === 'textarea'), false);
+  const trusted = await setupUI({ freeSay: true }); t.after(() => trusted.ui.dispose()); trusted.ui.open();
+  const field = withClass(trusted, 'nqBoardFreeFields')[0], note = withClass(trusted, 'nqBoardHint')[0];
+  assert.equal(note.textContent, hint); assert.equal(note.parentNode, field); assert.equal(field.hidden, true);
+  const kind = trusted.find('kind'); kind.value = 'free'; kind.dispatchEvent({ type: 'change' });
+  assert.equal(field.hidden, false); assert.equal(withClass(trusted, 'nqBoardPreview')[0].hidden, true);
+  kind.value = 'tpl'; kind.dispatchEvent({ type: 'change' }); assert.equal(field.hidden, true);
+  assert.equal(cssRules(sheet(trusted).textContent).get('.nqBoardOverlay [hidden]').display, 'none');
+});
+
+owned('NQ07FU stylesheet is lazy reused across opens shared per document and removed on dispose', async t => {
+  const h = await setupUI(); t.after(() => h.ui.dispose());
+  assert.equal(h.doc.head.children.length, 0);
+  h.ui.open(); const first = sheet(h); assert.ok(first); assert.equal(h.doc.head.children.length, 1);
+  h.ui.open(); h.ui.close(); h.ui.open();
+  assert.equal(sheet(h), first); assert.equal(h.doc.head.children.length, 1);
+  const { createBoardUI } = await import('../../js/nq/board/ui.js');
+  const other = createBoardUI({ doc: h.doc, L: h.L, templates: templates(), store: h.store }); t.after(() => other.dispose());
+  other.open(); assert.equal(h.doc.head.children.length, 1);
+  h.ui.dispose(); h.ui.dispose(); assert.equal(sheet(h), first);
+  other.dispose(); other.dispose();
+  assert.equal(h.doc.head.children.length, 0); assert.equal(h.doc.body.children.length, 0); assert.equal(h.count(), 0);
+  const unopened = await setupUI(); unopened.ui.dispose();
+  assert.equal(unopened.doc.head.children.length, 0); assert.equal(unopened.ui.open(), false);
+  const next = createBoardUI({ doc: h.doc, templates: templates(), store: h.store }); t.after(() => next.dispose());
+  next.open(); assert.ok(sheet(h)); assert.notEqual(sheet(h), first);
+  next.dispose(); assert.equal(h.doc.head.children.length, 0); assert.equal(h.count(), 0);
+});
+
+owned('NQ07FU sheet uses existing UI3 tokens touch targets focus rings and safe responsive bounds', async t => {
+  const h = await setupUI(); t.after(() => h.ui.dispose()); h.ui.open();
+  const css = sheet(h)?.textContent; assert.equal(typeof css, 'string');
+  const tokens = fs.readFileSync(new URL('../../css/ui3/tokens.css', import.meta.url), 'utf8');
+  const known = new Set([...tokens.matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name));
+  for (const [, name] of css.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(known.has(name), name);
+  assert.doesNotMatch(css, /#[\da-f]{3,8}\b|rgba?\(|hsla?\(|url\(|@import|var\(--[\w-]+\s*,/i);
+  const rules = cssRules(css);
+  for (const selector of rules.keys()) assert.match(selector, /^(?:\[data-theme="night"\] )?(?:textarea)?\.nqBoard/);
+  const overlay = rules.get('.nqBoardOverlay'), panel = rules.get('.nqBoardPanel');
+  assert.equal(overlay['z-index'], 'var(--z-dialog)'); assert.equal(overlay['font-family'], 'var(--font-ui)');
+  for (const edge of ['top', 'right', 'bottom', 'left']) assert.ok(overlay.padding.includes(`env(safe-area-inset-${edge}, 0px)`));
+  assert.equal(panel.width, '100%'); assert.equal(panel['min-width'], '0'); assert.equal(panel['max-height'], '100%');
+  assert.equal(panel.overflow, 'auto'); assert.equal(panel['border-radius'], 'var(--radius-panel)');
+  assert.equal(rules.get('.nqBoardTitle')['font-family'], 'var(--font-display)');
+  for (const control of ['.nqBoardControl', '.nqBoardButton']) {
+    assert.ok(parseFloat(rules.get(control)['min-height']) >= 44, control);
+    const focus = rules.get(control + ':focus-visible');
+    assert.equal(focus.outline, '2px solid var(--accent)'); assert.equal(focus['box-shadow'], 'var(--focus-ring)');
+  }
+  assert.equal(rules.get('[data-theme="night"] .nqBoardOverlay')['color-scheme'], 'dark');
+  assert.equal(rules.get('.nqBoardEntry')['overflow-wrap'], 'anywhere');
+});
+
+owned('NQ07FU actual stylesheet text colours meet 4.5 to 1 from day and night token values', async t => {
+  const h = await setupUI({ freeSay: true }); t.after(() => h.ui.dispose()); h.ui.open();
+  const css = sheet(h)?.textContent; assert.equal(typeof css, 'string');
+  const rules = cssRules(css), tokenCSS = fs.readFileSync(new URL('../../css/ui3/tokens.css', import.meta.url), 'utf8');
+  const rgb = value => value.startsWith('#') ? value.slice(1).match(/../g).map(x => parseInt(x, 16)) : value.match(/[\d.]+/g).map(Number);
+  const composite = (fg, bg) => fg.length === 3 ? fg : fg.slice(0, 3).map((v, i) => v * fg[3] + bg[i] * (1 - fg[3]));
+  const luminance = c => c.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  const selectors = ['.nqBoardHeader', '.nqBoardTitle', '.nqBoardIntro', '.nqBoardNotice', '.nqBoardLabel', '.nqBoardControl',
+    '.nqBoardControl option', '.nqBoardButton', '.nqBoardSubmit', '.nqBoardHint', '.nqBoardPreview', '.nqBoardStatus',
+    '.nqBoardRecent', '.nqBoardEntry', '.nqBoardEntry::marker'];
+  for (const theme of ['day', 'night']) {
+    const body = tokenCSS.match(new RegExp(`\\[data-theme="${theme}"\\] \\{([^}]+)\\}`))[1];
+    const tokens = Object.fromEntries([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+    const resolve = value => rgb(value.replace(/var\((--[\w-]+)\)/g, (_, name) => {
+      assert.ok(tokens[name], `${theme}: missing ${name}`); return tokens[name];
+    }));
+    const panel = rules.get('.nqBoardPanel'), panelBG = resolve(panel.background);
+    let minimum = Infinity;
+    for (const selector of ['.nqBoardPanel', ...selectors]) {
+      const base = selector === '.nqBoardSubmit' ? rules.get('.nqBoardButton') : {};
+      const declaration = { color: panel.color, background: panel.background, ...base, ...rules.get(selector) };
+      const bg = composite(resolve(declaration.background), panelBG), fg = composite(resolve(declaration.color), bg);
+      const a = luminance(fg), b = luminance(bg), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      assert.ok(ratio >= 4.5, `${theme} ${selector}: ${ratio.toFixed(3)}:1`); minimum = Math.min(minimum, ratio);
+    }
+    t.diagnostic(`${theme}: 16 stylesheet text/background pairs, minimum ${minimum.toFixed(3)}:1`);
+  }
+});
+
+owned('NQ07FU focus still wraps between Close and submit in template and free modes', async t => {
+  const h = await setupUI({ freeSay: true }); t.after(() => h.ui.dispose()); h.ui.open();
+  const close = withClass(h, 'nqBoardClose')[0], submit = withClass(h, 'nqBoardSubmit')[0];
+  for (const mode of ['tpl', 'free']) {
+    h.find('kind').value = mode; h.find('kind').dispatchEvent({ type: 'change' });
+    close.focus(); h.doc.dispatchEvent({ type: 'keydown', key: 'Tab', shiftKey: true }); assert.equal(h.doc.activeElement, submit);
+    h.doc.dispatchEvent({ type: 'keydown', key: 'Tab' }); assert.equal(h.doc.activeElement, close);
+  }
+  h.ui.dispose(); assert.equal(h.count(), 0);
+});
+
+owned('NQ07FU all visible text writes use setUiText without HTML sinks', () => {
+  const source = fs.readFileSync(new URL('../../js/nq/board/ui.js', import.meta.url), 'utf8');
+  assert.match(source, /function setUiText\(node, text\) \{ node\.textContent = String\(text \?\? ''\); \}/);
+  assert.equal([...source.matchAll(/\.textContent\s*=/g)].length, 1);
+  assert.doesNotMatch(source, /\.(?:innerHTML|outerHTML|innerText)\b|insertAdjacentHTML/);
 });
