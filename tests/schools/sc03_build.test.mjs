@@ -310,8 +310,8 @@ test('SC03 all level cells, storey UVs, white roofs and deterministic corridor l
 });
 
 test('SC03 yard holes preserve block footprints and merged indices cross 16-bit capacity', () => {
-  const s = SCHOOLS.find(s => polygonSchool(s) && planned(s, 3).yard)
-    || fixture.schools.find(s => polygonSchool(s) && planned(s, 3).yard);
+  const s = SCHOOLS.find(s => polygonSchool(s) && planned(s, 3).yard?.holes.length)
+    || fixture.schools.find(s => polygonSchool(s) && planned(s, 3).yard?.holes.length);
   const p = planned(s, 3), detail = B.buildDetail(s, { tier: 3, planFn: () => p });
   assert.ok(p.yard && p.yard.holes.length > 0);
   const ground = detail.far.ground;
