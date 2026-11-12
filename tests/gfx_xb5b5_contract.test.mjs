@@ -62,7 +62,9 @@ if(!isMainThread){
   const s=run({cells:[0]});assert.ok(generated(s).length);assert.ok(s.decals.length);assert.equal(finishStreetDecalPlan(s).profile,'T3');
  });
  test('immutable authored provenance, pass1/2 bytes, source words and no caller mutation',()=>{
-  need();const pins={'content/gfx/street_kit.json':'cd5197b6507ad2d82d4c01e5f180f60ac04a2f2b6a897aeb5e04509a1bc9e89d','content/gfx/street_rules.json':'60aa1afd8bee51e6d0d266ff7d96b85fc570a8a08bc8d2d81eede79c757411b7','content/gfx/sign_system.json':'464335ead546a49da31475d35c1cb3c6bc54e055da1f0ca1223303317b582b8b','js/gfx/street/poles.js':'f8fa3905205949e6a9c5ba139c57862882ef9c5f0b80672843f2644b8f7abc61','js/gfx/street/wires.js':'95aa1c4525d85b35102cc42763d0baa6e462835c7f5b8366da150e12bc0e081c'};
+  // XB5b9 (cb226077e) changed pass1/2 wires; XB5b9FU (09b7dd8ae) finalized them.
+  // Pin those approved bytes (docs/XB5b9FU_REPORT.md); pass7/8 must preserve them.
+  need();const pins={'content/gfx/street_kit.json':'cd5197b6507ad2d82d4c01e5f180f60ac04a2f2b6a897aeb5e04509a1bc9e89d','content/gfx/street_rules.json':'60aa1afd8bee51e6d0d266ff7d96b85fc570a8a08bc8d2d81eede79c757411b7','content/gfx/sign_system.json':'464335ead546a49da31475d35c1cb3c6bc54e055da1f0ca1223303317b582b8b','js/gfx/street/poles.js':'f8fa3905205949e6a9c5ba139c57862882ef9c5f0b80672843f2644b8f7abc61','js/gfx/street/wires.js':'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453'};
   for(const [file,pin] of Object.entries(pins))assert.equal(sha(fs.readFileSync(new URL(file,root))),pin,file);
   const s=priorState({cells:[0]}),before=sha(s.input),prior=sha([s.items,s.bikeRows,s.seats]),length=s.items.length;clutterPass.run(s);decalsPass.run(s);
   assert.equal(sha(s.input),before);assert.equal(sha([s.items.filter(x=>x.pass!==7),s.bikeRows,s.seats]),prior);assert.ok(s.items.length>=length);assert.equal(s.seq,0);
