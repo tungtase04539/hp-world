@@ -18,28 +18,83 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const cpu = () => os.cpus().reduce((a, c) => ({ idle: a.idle + c.times.idle,
   total: a.total + Object.values(c.times).reduce((x, y) => x + y, 0) }), { idle: 0, total: 0 });
 export const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : null; };
+function requireDenseObservations(values, label) {
+  if (!Array.isArray(values)) throw new TypeError(`Invalid ${label}: expected a dense array`);
+  for (let i = 0; i < values.length; i++) if (!Object.hasOwn(values, i)) throw new TypeError(`Invalid ${label}[${i}]: missing observation`);
+}
+function nonnegativeObservation(value, label) {
+  if (!Number.isFinite(value) || value < 0) throw new TypeError(`Invalid summarize ${label}: expected a finite nonnegative number`);
+  return value;
+}
+function finiteRate(numerator, elapsedMs) {
+  const rate = elapsedMs > 0 ? numerator / elapsedMs : null;
+  return Number.isFinite(rate) ? rate : null;
+}
+function observedMedian(values) {
+  if (!values.length || values.some(value => value == null)) return null;
+  const sorted = [...values].sort((a, b) => a - b), lo = sorted[(sorted.length - 1) >> 1], hi = sorted[sorted.length >> 1];
+  return lo + (hi - lo) / 2;
+}
+function binomialUpperTail(n, wins) {
+  if (!wins) return 1;
+  if (n <= 51) {
+    // Multiplying before dividing keeps these integer coefficients and their
+    // intermediates exactly representable, preserving exact small-sample tails.
+    let combinations = 1, tail = 0;
+    for (let k = 0; k <= n; k++) { if (k >= wins) tail += combinations; combinations = combinations * (n - k) / (k + 1); }
+    return tail / 2 ** n;
+  }
+  // Scale the modal binomial coefficient to one. Every outward ratio is <=1,
+  // so neither coefficients nor 2**n need to be represented. Sum the upper
+  // tail directly, retaining tiny probabilities without subtracting from one.
+  const mode = Math.floor(n / 2);
+  let total = 1, tail = wins <= mode ? 1 : 0, weight = 1;
+  for (let k = mode; k > 0; k--) {
+    weight *= k / (n - k + 1); total += weight;
+    if (k - 1 >= wins) tail += weight;
+  }
+  weight = 1;
+  for (let k = mode; k < n; k++) {
+    weight *= (n - k) / (k + 1); total += weight;
+    if (k + 1 >= wins) tail += weight;
+  }
+  return Math.max(0, Math.min(1, tail / total));
+}
 export function signTest(deltas) {
-  const nonzero = deltas.filter(x => x !== 0), n = nonzero.length, wins = nonzero.filter(x => x < 0).length;
-  let combinations = 1, tail = 0;
-  for (let k = 0; k <= n; k++) { if (k >= wins) tail += combinations; combinations *= (n - k) / (k + 1); }
-  return { n, wins, ties: deltas.length - n, pDecreaseOneSided: tail / 2 ** n };
+  requireDenseObservations(deltas, 'signTest deltas');
+  let n = 0, wins = 0;
+  for (let i = 0; i < deltas.length; i++) {
+    const value = deltas[i];
+    if (!Number.isFinite(value)) throw new TypeError(`Invalid signTest deltas[${i}]: expected a finite number`);
+    if (value !== 0) { n++; if (value < 0) wins++; }
+  }
+  return { n, wins, ties: deltas.length - n, pDecreaseOneSided: binomialUpperTail(n, wins) };
 }
 export function summarize(frames) {
   // The first completion has no preceding completion inside its scenario. Its
   // measured CPU duration is a conservative interval; never drop its upload or
   // compile stall merely because it is the first frame after mounting a bike.
-  const v = frames.map(f => f.dt === null ? { ...f, dt: f.cpu } : f).filter(f => Number.isFinite(f.dt));
+  requireDenseObservations(frames, 'summarize frames');
+  const v = frames.map((f, i) => {
+    if (!f || typeof f !== 'object' || Array.isArray(f)) throw new TypeError(`Invalid summarize frames[${i}]: expected a frame object`);
+    const dt = nonnegativeObservation(f.dt === null ? f.cpu : f.dt, `frames[${i}].${f.dt === null ? 'cpu' : 'dt'}`);
+    for (const field of ['cpu', 'calls', 'renderMs']) {
+      if (field === 'cpu' ? f[field] !== undefined : f[field] != null) nonnegativeObservation(f[field], `frames[${i}].${field}`);
+    }
+    return f.dt === null ? { ...f, dt } : f;
+  });
   const sorted = v.map(f => f.dt).sort((a, b) => a - b);
-  const elapsedMs = sorted.reduce((a, b) => a + b, 0), q = f => sorted[Math.min(sorted.length - 1, Math.floor(f * sorted.length))] ?? null;
+  const elapsedMs = nonnegativeObservation(sorted.reduce((a, b) => a + b, 0), 'elapsedMs'), q = f => sorted[Math.min(sorted.length - 1, Math.floor(f * sorted.length))] ?? null;
   const edges = [17, 25, 33, 50, 100, 250, 500, Infinity];
   const histogram = Object.fromEntries(['<17', '17-25', '25-33', '33-50', '50-100', '100-250', '250-500', '>500'].map(k => [k, 0]));
   for (const dt of sorted) histogram[Object.keys(histogram)[edges.findIndex(edge => dt < edge || edge === 500 && dt === 500)]]++;
-  return { frames: v.length, elapsedMs, fps: elapsedMs ? 1000 * v.length / elapsedMs : null, p50: q(.5), p95: q(.95), p99: q(.99), p999: q(.999), histogram,
+  const render = v.map(f => f.renderMs);
+  return { frames: v.length, elapsedMs, fps: finiteRate(1000 * v.length, elapsedMs), p50: q(.5), p95: q(.95), p99: q(.99), p999: q(.999), histogram,
     stalls33: sorted.filter(x => x > 33).length, stalls50: sorted.filter(x => x > 50).length,
     stalls100: sorted.filter(x => x > 100).length, stalls250: sorted.filter(x => x > 250).length,
-    stalls33PerMinute: sorted.filter(x => x > 33).length * 60000 / elapsedMs,
-    stalls50PerMinute: sorted.filter(x => x > 50).length * 60000 / elapsedMs,
-    max: sorted.at(-1), callsMedian: median(v.map(f => f.calls)), renderP95: [...v.map(f => f.renderMs)].sort((a, b) => a - b)[Math.floor(v.length * .95)] };
+    stalls33PerMinute: finiteRate(sorted.filter(x => x > 33).length * 60000, elapsedMs),
+    stalls50PerMinute: finiteRate(sorted.filter(x => x > 50).length * 60000, elapsedMs),
+    max: sorted.at(-1) ?? null, callsMedian: observedMedian(v.map(f => f.calls)), renderP95: render.some(value => value == null) ? null : render.sort((a, b) => a - b)[Math.floor(v.length * .95)] ?? null };
 }
 
 export function idleBursts(frames, origin = frames[0]?.start ?? 0) {
@@ -567,7 +622,9 @@ function report(root, verdictFile) {
       try { const r = JSON.parse(fs.readFileSync(file)); if (r.id && r.done && r.frames) {
         r.scenarios = Object.fromEntries(['idle', 'route'].map(name => [name, summarize(r.frames.filter(f => f.scenario === name))]));
         records.push({ ...r, file, dir, artifact: path.relative(root, file).replaceAll('\\', '/'), orphan: dir.includes('interrupted-pair') });
-      } else if (r.id && !r.done && r.startedAt) incomplete.push({ ...r, artifact: path.relative(root, file).replaceAll('\\', '/') }); } catch {}
+      } else if (r.id && !r.done && r.startedAt) incomplete.push({ ...r, artifact: path.relative(root, file).replaceAll('\\', '/') }); } catch (error) {
+        incomplete.push({ artifact: path.relative(root, file).replaceAll('\\', '/'), failure: error.message });
+      }
     }
   } }
   visit(root);
