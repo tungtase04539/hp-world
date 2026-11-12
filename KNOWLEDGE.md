@@ -2543,6 +2543,22 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     (d) Gate B (GBRg): phố T1 giữ thường trú chữ biển của CẢ thế giới — 1964 MiB vân chữ / 2157 MiB CPU so với trần gfx2TexMiB 48 MiB; dây điện
     một mình 45,9 MiB > trần 40,8 MiB (15 % dư). Đổi một dòng ngân sách không cứu được ⇒ quyết kỹ thuật: GIỮ ngân sách, thường trú theo tầm
     nhìn (trang chữ/dây chỉ gần camera, LRU, chỗ chờ khi trang chưa nạp) — gói GBRh trước lượt đo XB10bKM.
+102. **13/11 01:30–02:15: sáu lỗi gốc của dây chuyền Mac/CI trong một giờ** —
+    (a) Việc Mac commit lên `mac/<T>`; laptop lấy về thành `fix/<T>` ⇒ vòng sửa <T>F chạy TRÊN Mac với "git merge --no-ff fix/<T>" NO-GO vì thiếu
+    ref (NX297F). Sửa: mac-kit/oa_codex_mac.mjs `syncFixRefs` tạo fix/<T> từ mac/<T> trước mỗi việc (chỉ tạo, không dời; lần đầu 86 ref).
+    advreview: vòng sửa phải chép MAC_ATTACH của việc gốc (trước để '' ⇒ thiếu đầu vào).
+    (b) CI và bộ gộp chạy test ngoài tests/*.test.mjs, tests/net, tests/v2 (vd tests/nq/**, tests/schools/**) KHÔNG --import ⇒ test cần three/js
+    phải tự nạp `await import('../net/register.mjs')` đầu tệp (mẫu tests/lm/nx125_schools.test.mjs). Luật nằm trong MAC_RULES (TEST MODE) +
+    advreview (CI MODE RULE sửa ngay trong lượt soát).
+    (c) Đỏ GIẢ hàng loạt của CI noibo: 16 làn trong một container 5 GB ⇒ OOM-kill (51 nhật ký SIGKILL ở 4143ff6; Pages planBuild ~1,45 GB/tệp),
+    4 lượt CIFIX "không tái hiện được" vì chạy riêng thì xanh. Sửa: RAM container theo làn (CI_MEM 1,5 GB/làn, 24 GB trên vps2 64 GB) +
+    ci/serial.json serialOnly cho tệp nặng; chẩn đoán CI phải nhìn tín hiệu CON trong f/<n>.log (results.ndjson chỉ thấy mã 1).
+    CIFIX tự sinh giờ xếp làn Mac (apinew cạn). Còn lại: volume assets theo ASSETS_SHA, ảnh hp-box:3 trixie (uWS cần GLIBC 2.38).
+    (d) revclean giữ bản sao soát 6 giờ × ~20 lượt/giờ × 1,3 GB ⇒ ổ C còn 4,6 GB, MIG3 ENOSPC ⇒ REV_AGE_H mặc định 1.
+    (e) Lặp lại bẫy #100: start_all -Only <daemon> báo "already running" khi DÒNG LỆNH của chính Claude chứa tên tệp daemon (echo ghi nhật ký
+    cùng lệnh) ⇒ trình CI tắt 45 phút. Luật: lệnh khởi động lại chỉ chứa start_all, rồi KIỂM có tiến trình mới (Get-CimInstance theo tên tệp).
+    (f) Việc đo năng lực (NXZe, I1soak) không bao giờ có "máy yên" trên Mac dùng chung ⇒ đo theo ƯU TIÊN CPU (crit_ids, việc khác nice 15),
+    cổng "tải của người khác" = load1 − CPU cây tiến trình của mình ≤ 1,0×ncpu, ABBA xen kẽ, ngưỡng chấp nhận giữ nguyên.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
