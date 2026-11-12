@@ -23,6 +23,7 @@ const TEXT = /\.(?:js|mjs|cjs|json|sql)$/;
 const NPC = 'js/shared/v2/npc.js';
 const REL = 'js/shared/v2/npc80/rel.js';
 const GDD = 'tests/fixtures/nx20/g5a/GDD.md.gz';
+export const GDD_TRACE_STATS_VERSION = 'gdd-trace-stats/1';
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const hashBlob = source => createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0`).update(source).digest('hex');
 const escapeRE = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -118,6 +119,39 @@ function nodesOf(ast) {
   return result;
 }
 
+// Traversal records are ephemeral; all internal consumers destructure them.
+// Reuse the record and raw node stacks to avoid allocations on every visit.
+function streamNodes(ast) {
+  let length;
+  const records = {
+    *[Symbol.iterator]() {
+      const stack = [ast], parents = [null], record = {node: null, parent: null};
+      let count = 0;
+      while (stack.length) {
+        const node = stack.pop();
+        record.node = node; record.parent = parents.pop(); count++;
+        yield record;
+        const start = stack.length;
+        for (const key in node) if (Object.hasOwn(node, key)) {
+          const value = node[key];
+          if (Array.isArray(value)) {
+            for (const child of value) if (child?.type) { stack.push(child); parents.push(node); }
+          } else if (value?.type) { stack.push(value); parents.push(node); }
+        }
+        for (let left = start, right = stack.length - 1; left < right; left++, right--) {
+          const swap = stack[left]; stack[left] = stack[right]; stack[right] = swap;
+        }
+      }
+      length = count; record.node = null; record.parent = null;
+    },
+    get length() {
+      if (length === undefined) for (const record of records) { /* count the complete walk */ }
+      return length;
+    },
+  };
+  return records;
+}
+
 function bindingScopes(ast) {
   const scopes = new WeakMap(), root = {parent: null, bindings: new Map(), isFunction: true};
   function declare(pattern, scope) {
@@ -138,7 +172,8 @@ function bindingScopes(ast) {
       if (fn) { declare(node.id, scope); for (const param of node.params) declare(param, scope); }
       if (node.type === 'CatchClause') declare(node.param, scope);
     }
-    scopes.set(node, scope);
+    // resolve only queries Identifier nodes.
+    if (node.type === 'Identifier') scopes.set(node, scope);
     if (node.type === 'ImportDeclaration') for (const spec of node.specifiers) declare(spec.local, scope);
     if (node.type === 'VariableDeclarator') {
       let target = scope;
@@ -288,7 +323,19 @@ function ctxField(node) {
 }
 
 function containsCtxRead(node, field) {
-  return nodesOf(node).some(({node: child}) => ctxField(child) === field);
+  // This predicate needs no parent/order evidence. Walk raw nodes rather than
+  // materializing a record array for every candidate writer subtree.
+  const stack = [node];
+  while (stack.length) {
+    const current = stack.pop();
+    if (ctxField(current) === field) return true;
+    for (const key in current) if (Object.hasOwn(current, key)) {
+      const value = current[key];
+      if (Array.isArray(value)) { for (const child of value) if (child?.type) stack.push(child); }
+      else if (value?.type) stack.push(value);
+    }
+  }
+  return false;
 }
 
 /** Sorted relationship, chapter-system and context-writer witnesses.
@@ -297,77 +344,130 @@ function containsCtxRead(node, field) {
  * establish behaviour. Systems intentionally require only a source mention.
  * Context writers are syntactic candidates, not a data-flow authority proof.
  */
-export function genericChecks(tree) {
-  const parse = parser(), parsed = new Map(), output = [];
-  const sources = filesOf(tree).filter(([file]) => sourceFile(file));
-  for (const [file, entry] of sources) {
-    let ast;
-    try { ast = parse.parse(entry.source, {ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true,
-      allowAwaitOutsideFunction: true, allowReturnOutsideFunction: true}); }
-    catch (error) { throw Error(`Cannot parse source ${file}: ${error.message}`); }
-    parsed.set(file, {ast, nodes: nodesOf(ast)});
+export function genericChecks(tree, {onParse, onRelease} = {}) {
+  const parse = parser(), parsed = new Map(), parseErrors = new Map(), output = [];
+  const files = filesOf(tree), sources = files.filter(([file]) => sourceFile(file));
+  function parseSource(file, entry) {
+    // Hooks bracket each parse attempt, including failures. A release is called
+    // only after all references owned by this call to that AST have been dropped.
+    onParse?.(file);
+    try {
+      let ast;
+      try { ast = parse.parse(entry.source, {ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true,
+        allowAwaitOutsideFunction: true, allowReturnOutsideFunction: true}); }
+      catch (error) { throw Error(`Cannot parse source ${file}: ${error.message}`); }
+      return {ast, nodes: streamNodes(ast)};
+    } catch (error) { onRelease?.(file); throw error; }
   }
-  const definitions = relationshipDefinitions(parsed, tree), consumers = new Map();
-  for (const [file, entry] of sources) if (![NPC, REL].includes(file)) {
-    for (const [flag, refs] of behaviourConsumers(file, parsed.get(file), definitions, entry)) {
-      consumers.set(flag, [...(consumers.get(flag) ?? []), ...refs]);
+  function addFileReference(refs, ref) {
+    // Sources arrive in sorted file order. fileReferences ultimately keeps
+    // only the earliest line per file, so discard later witnesses immediately.
+    const previous = refs[refs.length - 1];
+    if (previous?.file !== ref.file) refs.push(ref);
+    else if (ref.line < previous.line) refs[refs.length - 1] = ref;
+  }
+  try {
+    // Only the two definition modules survive between source files. Remember
+    // pre-pass failures until their sorted position so an earlier parse wins.
+    for (const [file, entry] of sources) if ([NPC, REL].includes(file)) {
+      try { parsed.set(file, parseSource(file, entry)); }
+      catch (error) { parseErrors.set(file, error); }
     }
-  }
-  for (const [flag, declaration] of definitions.flags) {
-    const matches = fileReferences(consumers.get(flag) ?? []);
-    output.push({id: `relUnlocks.${flag}`, kind: 'relationship_consumer', key: flag,
-      status: matches.length ? 'OK' : 'MISSING_PRODUCER', reads: [declaration], matches,
-      reason: matches.length ? 'Behaviour consumer found' : 'No behaviour consumer outside npc.js/rel.js'});
-  }
-  const systems = new Map();
-  for (const [file, entry] of filesOf(tree)) if (/^content\/v2\/story\/ch[^/]*\.json$/.test(file)) {
-    let chapter;
-    try { chapter = JSON.parse(entry.source); } catch { throw Error(`Invalid chapter JSON: ${file}`); }
-    for (const id of chapter.unlocks?.systems ?? []) {
-      if (typeof id !== 'string' || !id) throw Error(`Invalid unlocks.systems id in ${file}`);
-      const refs = systems.get(id) ?? [];
-      refs.push(evidence(file, entry, Math.max(0, entry.source.indexOf(JSON.stringify(id))))); systems.set(id, refs);
-    }
-  }
-  for (const [id, reads] of systems) {
-    const pattern = new RegExp(`(?:^|[^a-zA-Z0-9_])${escapeRE(id)}(?:$|[^a-zA-Z0-9_])`), matches = [];
-    for (const [file, entry] of sources) for (const {node} of parsed.get(file).nodes) {
-      const text = node.type === 'Identifier' ? node.name : node.type === 'Literal' && typeof node.value === 'string' ? node.value :
-        node.type === 'TemplateElement' ? node.value.cooked : null;
-      if (text !== null && pattern.test(text)) matches.push(evidence(file, entry, node.start));
-    }
-    output.push({id: `unlocks.systems.${id}`, kind: 'story_system', key: id, status: matches.length ? 'OK' : 'MISSING_PRODUCER',
-      reads: references(reads), matches: fileReferences(matches), reason: matches.length ? 'Source mention found' : 'No source mention outside story content'});
-  }
-  const reads = new Map(), writers = new Map();
-  for (const [file, entry] of sources) {
-    const target = file.startsWith('server/src/game/jobs4/') || /^js\/v2\/solo\/(?:jobs4|port|service_tour)\.js$/.test(file);
-    for (const {node, parent} of parsed.get(file).nodes) {
-      const field = ctxField(node);
-      const writeOnly = parent?.type === 'AssignmentExpression' && parent.left === node && parent.operator === '=' ||
-        parent?.type === 'UnaryExpression' && parent.operator === 'delete';
-      if (target && field && !writeOnly) {
-        if (!reads.has(field)) reads.set(field, []);
-        reads.get(field).push(evidence(file, entry, node.start));
+    let definitions, definitionError, aliasError, chapterError, contextError;
+    try { definitions = relationshipDefinitions(parsed, tree); }
+    catch (error) { definitionError = error; }
+    const consumers = new Map(), systems = new Map(), reads = new Map(), writers = new Map();
+    try {
+      for (const [file, entry] of files) if (/^content\/v2\/story\/ch[^/]*\.json$/.test(file)) {
+        let chapter;
+        try { chapter = JSON.parse(entry.source); } catch { throw Error(`Invalid chapter JSON: ${file}`); }
+        for (const id of chapter.unlocks?.systems ?? []) {
+          if (typeof id !== 'string' || !id) throw Error(`Invalid unlocks.systems id in ${file}`);
+          if (!systems.has(id)) systems.set(id, {reads: [], matches: []});
+          systems.get(id).reads.push(evidence(file, entry, Math.max(0, entry.source.indexOf(JSON.stringify(id)))));
+        }
       }
-      let written, value;
-      if (node.type === 'Property' && parent?.type === 'ObjectExpression' && !node.method && (!node.computed || node.key.type === 'Literal')) {
-        written = keyOf(node.key); value = node.value;
-      } else if (node.type === 'AssignmentExpression' && node.operator === '=' && unwrap(node.left)?.type === 'MemberExpression') {
-        written = memberKey(unwrap(node.left)); value = node.right;
-      }
-      if (written && value && !containsCtxRead(value, written)) {
-        if (!writers.has(written)) writers.set(written, []);
-        writers.get(written).push(evidence(file, entry, node.start));
+    } catch (error) { chapterError = error; }
+    if (!chapterError) for (const [id, system] of systems) {
+      try { system.pattern = new RegExp(`(?:^|[^a-zA-Z0-9_])${escapeRE(id)}(?:$|[^a-zA-Z0-9_])`); }
+      catch (error) { system.error = error; }
+    }
+    for (const [file, entry] of sources) {
+      if (parseErrors.has(file)) throw parseErrors.get(file);
+      const canonical = parsed.has(file);
+      let current = canonical ? parsed.get(file) : parseSource(file, entry);
+      try {
+        if (!canonical && !definitionError && !aliasError) {
+          try {
+            for (const [flag, refs] of behaviourConsumers(file, current, definitions, entry)) {
+              consumers.set(flag, [...(consumers.get(flag) ?? []), ...fileReferences(refs)]);
+            }
+          } catch (error) { aliasError = error; }
+        }
+        // The old all-AST implementation checked every parse before aliases,
+        // then chapters. Keep parsing after a deferred analysis error.
+        if (definitionError || aliasError || chapterError) continue;
+        const target = file.startsWith('server/src/game/jobs4/') || /^js\/v2\/solo\/(?:jobs4|port|service_tour)\.js$/.test(file);
+        for (const {node, parent} of current.nodes) {
+          const text = node.type === 'Identifier' ? node.name : node.type === 'Literal' && typeof node.value === 'string' ? node.value :
+            node.type === 'TemplateElement' ? node.value.cooked : null;
+          if (text !== null) for (const system of systems.values()) if (!system.error) {
+            try { if (system.pattern.test(text)) addFileReference(system.matches, evidence(file, entry, node.start)); }
+            catch (error) { system.error = error; }
+          }
+          if (!contextError) {
+            try {
+              const field = ctxField(node);
+              const writeOnly = parent?.type === 'AssignmentExpression' && parent.left === node && parent.operator === '=' ||
+                parent?.type === 'UnaryExpression' && parent.operator === 'delete';
+              if (target && field && !writeOnly) {
+                if (!reads.has(field)) reads.set(field, []);
+                reads.get(field).push(evidence(file, entry, node.start));
+              }
+              let written, value;
+              if (node.type === 'Property' && parent?.type === 'ObjectExpression' && !node.method && (!node.computed || node.key.type === 'Literal')) {
+                written = keyOf(node.key); value = node.value;
+              } else if (node.type === 'AssignmentExpression' && node.operator === '=' && unwrap(node.left)?.type === 'MemberExpression') {
+                written = memberKey(unwrap(node.left)); value = node.right;
+              }
+              if (written && value && !containsCtxRead(value, written)) {
+                if (!writers.has(written)) writers.set(written, []);
+                addFileReference(writers.get(written), evidence(file, entry, node.start));
+              }
+            } catch (error) { contextError = error; }
+          }
+        }
+      } finally {
+        current = null;
+        if (!canonical) onRelease?.(file);
       }
     }
+    if (definitionError) throw definitionError;
+    if (aliasError) throw aliasError;
+    if (chapterError) throw chapterError;
+    // System checks used to run in ID insertion order, all before context
+    // checks. Lazy regex-engine errors must keep that precedence as well.
+    for (const system of systems.values()) if (system.error) throw system.error;
+    if (contextError) throw contextError;
+    for (const [flag, declaration] of definitions.flags) {
+      const matches = fileReferences(consumers.get(flag) ?? []);
+      output.push({id: `relUnlocks.${flag}`, kind: 'relationship_consumer', key: flag,
+        status: matches.length ? 'OK' : 'MISSING_PRODUCER', reads: [declaration], matches,
+        reason: matches.length ? 'Behaviour consumer found' : 'No behaviour consumer outside npc.js/rel.js'});
+    }
+    for (const [id, {reads, matches}] of systems) {
+      output.push({id: `unlocks.systems.${id}`, kind: 'story_system', key: id, status: matches.length ? 'OK' : 'MISSING_PRODUCER',
+        reads: references(reads), matches: fileReferences(matches), reason: matches.length ? 'Source mention found' : 'No source mention outside story content'});
+    }
+    for (const [field, refs] of reads) {
+      const matches = fileReferences(writers.get(field) ?? []);
+      output.push({id: `ctx.${field}`, kind: 'ctx_writer', key: field, status: matches.length ? 'OK' : 'MISSING_PRODUCER',
+        reads: references(refs), matches, reason: matches.length ? 'Object key/shorthand or property assignment found' : 'No non-test writer; read-through keys do not count'});
+    }
+    return output.sort((a, b) => compare(a.id, b.id));
+  } finally {
+    for (const file of parsed.keys()) { parsed.delete(file); onRelease?.(file); }
   }
-  for (const [field, refs] of reads) {
-    const matches = fileReferences(writers.get(field) ?? []);
-    output.push({id: `ctx.${field}`, kind: 'ctx_writer', key: field, status: matches.length ? 'OK' : 'MISSING_PRODUCER',
-      reads: references(refs), matches, reason: matches.length ? 'Object key/shorthand or property assignment found' : 'No non-test writer; read-through keys do not count'});
-  }
-  return output.sort((a, b) => compare(a.id, b.id));
 }
 
 function readBounded(file) {

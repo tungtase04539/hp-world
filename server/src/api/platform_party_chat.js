@@ -2,7 +2,7 @@ import { analyzeChat } from '../../../js/shared/textfilter.js';
 import { httpError } from '../http/router.js';
 
 export async function register(app) {
-  const account=req=>app.get('platform').account(req);
+  const account=(req,options)=>app.get('platform').account(req,options);
   const member=async id=>{
     const row=await app.db.one('SELECT party_id FROM game.party_member WHERE account_id=$1',[id]);
     if(!row)throw httpError(403,'no_party');return row.party_id;

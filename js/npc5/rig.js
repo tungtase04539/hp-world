@@ -17,7 +17,7 @@ const check = (v, code) => { if (!v) throw Error(code); };
 const closeMatrix = (a, b) => a.elements.every((v, i) => Math.abs(v - b.elements[i]) <= 1e-5);
 
 /** Copy the complete transform hierarchy; never clone a live skeleton per LOD. */
-export function createNpc5Rig({ source, root, look, kit, holdFactory = createPlayerHold, acquireHelmet }) {
+export function createNpc5Rig({ source, root, look, kit, holdFactory = createPlayerHold, acquireHelmet, sockets = NPC5_SOCKETS }) {
   const mesh = (() => { let found; source.scene.traverse(m => { if (!found && m.isSkinnedMesh) found = m; }); return found; })();
   check(mesh && mesh.skeleton.bones.length === 24 && NPC5_JOINTS.every(n => mesh.skeleton.bones.some(b => b.name === n)), 'NPC5_RIG_PALETTE');
   const clone = source.scene.clone(true), byName = new Map(); clone.traverse(o => { if (o.isBone) byName.set(o.name, o); });
@@ -29,15 +29,17 @@ export function createNpc5Rig({ source, root, look, kit, holdFactory = createPla
   skeleton.computeBoneTexture();
   const bindMatrix = mesh.bindMatrix.clone();
   root.updateMatrixWorld(true);
-  const sockets = new Map();
+  const socketRows = sockets;
+  sockets = new Map();
   // Convert metres by the inverse linear source matrix, including .01 bone scale.
   clone.updateMatrixWorld(true);
   const rootQ = root.getWorldQuaternion(new THREE.Quaternion());
   const rootScale = root.getWorldScale(new THREE.Vector3());
-  for (const [id, name, offset] of NPC5_SOCKETS) {
+  for (const [id, name, offset, space] of socketRows) {
     const bone = byName.get(name), socket = new THREE.Group(); socket.name = id;
     const relative = root.matrixWorld.clone().invert().multiply(bone.matrixWorld), linear = new THREE.Matrix3().setFromMatrix4(relative).invert();
-    socket.position.fromArray(offset).applyMatrix3(linear);
+    socket.position.fromArray(offset);
+    if (space !== 'joint-local') socket.position.applyMatrix3(linear);
     socket.quaternion.copy(bone.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(rootQ));
     socket.scale.copy(rootScale).divide(bone.getWorldScale(new THREE.Vector3()));
     bone.add(socket); sockets.set(id, socket);
