@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {Writable} from 'node:stream';
 import {runOwnershipScenario} from '../bots/v2_scen_ownership.mjs';
@@ -28,7 +29,7 @@ test('NX110 export is import safe and rejects invalid options before side effect
     await assert.rejects(runOwnershipScenario({actors:1,gameMinutes:1,seed:110,runId:'nx110_invalid',out:output,...options}),/nx110_options/);
     assert.equal(fs.existsSync(output),false);
   }
-  const invalidCli=spawnSync(process.execPath,[new URL('../bots/v2_scen_ownership.mjs',import.meta.url).pathname,
+  const invalidCli=spawnSync(process.execPath,[fileURLToPath(new URL('../bots/v2_scen_ownership.mjs',import.meta.url)),
     '--actors','1','--actors','2','--out',output],{encoding:'utf8',timeout:10000});
   assert.equal(invalidCli.status,1);assert.equal(invalidCli.stderr.trim(),'nx110_options');
   assert.equal(fs.existsSync(output),false);
