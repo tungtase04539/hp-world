@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 const require=createRequire(import.meta.url);
 let parser;try{parser=require('acorn');}catch{const exports={};vm.runInNewContext(process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'],{exports,module:{exports}});parser=exports;}
 export const parse=(source)=>parser.parse(source,{ecmaVersion:'latest',sourceType:'module',locations:true,allowHashBang:true});
@@ -845,4 +845,4 @@ export function webgl1Matches(source){
   if(hit)matches.push({text:source.slice(n.start,n.end),line:n.loc.start.line,offset:n.start});
  });return matches;
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)){const a=process.argv.slice(2),val=k=>a[a.indexOf('--'+k)+1];if(!a.includes('--three'))throw Error('--three required');const r=await audit({three:val('three')});if(a.includes('--json'))fs.writeFileSync(val('json'),JSON.stringify(r,null,2));console.log(JSON.stringify({revision:r.revision,...r.counts}));for(const t of r.targets.filter(t=>t.status==='missing'||t.status==='guarded'))console.log(t.status==='guarded'?`${t.file}:${t.line} ${t.expression} -> guarded; authored ${t.provenance.producers.filter(p=>p.role==='source').map(p=>p.file+':'+p.line).join(', ')}; guard ${t.provenance.guard.file}:${t.provenance.guard.line}`:`${t.file}:${t.line} ${t.expression} -> ${t.hint}`);process.exitCode=r.counts.missing?1:0;}
+if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(fileURLToPath(import.meta.url))){const a=process.argv.slice(2),val=k=>a[a.indexOf('--'+k)+1];if(!a.includes('--three'))throw Error('--three required');const r=await audit({three:val('three')});if(a.includes('--json'))fs.writeFileSync(val('json'),JSON.stringify(r,null,2));console.log(JSON.stringify({revision:r.revision,...r.counts}));for(const t of r.targets.filter(t=>t.status==='missing'||t.status==='guarded'))console.log(t.status==='guarded'?`${t.file}:${t.line} ${t.expression} -> guarded; authored ${t.provenance.producers.filter(p=>p.role==='source').map(p=>p.file+':'+p.line).join(', ')}; guard ${t.provenance.guard.file}:${t.provenance.guard.line}`:`${t.file}:${t.line} ${t.expression} -> ${t.hint}`);process.exitCode=r.counts.missing?1:0;}
