@@ -140,7 +140,7 @@ Layout top → bottom, 1 column (PC 358):
    - `Nhận` `+26.000 đ` (Saira 22 `green`)
    - `Kinh nghiệm nghề` `+18 KN` and talent line `+12 KN thiên phú` when present.
    - If decay applied: row `Làm Bốc xếp hơn 150 phút hôm nay` `× 0,7` with info glyph.
-   - If cap hit: row `Chạm trần ngày` `−4.000 đ` and chip `Phần vượt trần không được trả`.
+   - If the shift starts at or above the daily cap: row `Đã chạm trần ngày` `× 0,5` and chip `Từ ca này nhận 50 %`; a shift starting below the cap is paid in full.
 5. Rank progress: rank glyph + `Học việc → Thợ`, bar 8 px, `112 / 400 KN`.
 6. Buttons: `Nhận việc tiếp` (primary 56) · `Về bản đồ` (secondary 48).
 Rank-up variant: extra stamp card before 4, `sun-soft`, rank glyph 48, `Lên bậc Thợ!`, list of what opens (from GDD §4 column "Bậc mở gì"), 600 ms stamp thud.

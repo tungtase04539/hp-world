@@ -129,20 +129,29 @@ export function mount(host,ctx={},params={}){
    view.node(section,'h3',text(copy.title));
    const place=view.node(section,'p',text(copy.loading),'nx116-note');
    const note=view.node(section,'p','','nx116-note');
+   const showHours=(parent,plan)=>{
+    parent.textContent=text(copy.hours)+': ';
+    view.node(parent,'span',meetingHours(plan)).style.whiteSpace='nowrap';
+   };
    const actions=view.node(section,'div',undefined,'i1-phone-actions nx45-actions');
+   actions.style.marginBlockStart='var(--space-2)';
    const meetings=()=>meetingSession(view.game,params.meetPorts??{},lang,view.game.i1Client?.signal??view.readyClient?.signal);
    const button=view.button(actions,text(copy.action),async()=>{
     const result=await meetings().arm(contact,record,profile);
     if(!view.current())return;
-    view.message(result.ok===false?text(copy.failed):text(copy.confirmed)+text(result.label)+' · '+meetingHours(result));
+    if(result.ok===false){view.message(text(copy.failed));return;}
+    view.message(text(copy.confirmed)+text(result.label));
+    const hours=view.node(view.status.querySelector('[role="status"]'),'span');
+    hours.style.display='block';showHours(hours,result);
    },{key:'meet',disabled:true});
+   button.classList.remove('u3-button-secondary');button.classList.add('u3-button-primary');
    let generation=0;
    updateMeeting=async()=>{
     const token=++generation,result=await meetings().plan(record);
     if(!view.current()||!section.isConnected||token!==generation)return;
     button.disabled=result.ok===false;
     place.textContent=result.ok===false?text(copy.unavailable):text(result.label);
-    note.textContent=result.ok===false?'':text(copy.hours)+': '+meetingHours(result);
+    if(result.ok===false)note.textContent='';else showHours(note,result);
    };
    void updateMeeting();
   }

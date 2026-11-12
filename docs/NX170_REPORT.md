@@ -2,7 +2,7 @@
 
 Source HEAD and diff target: `4c58e16e17da549110219462b060181ced63661f`; branch `mac/NX170`. Native arm64 macOS runtime; no dependency installation, child agents, push, deployment, release, or GPU claims. Repository guidance: `CLAUDE.md`, relevant `KNOWLEDGE.md` entries for census/auth/playtime. No attachments were supplied.
 
-The shared gate and all five owned API modules are implemented. The new regression passes all 7 tests both directly and in the selector. Readiness is blocked by 64 new existing-test failures: the fail-closed gate exposes app fixtures without required eligibility services. These fixtures are outside WRITE_SET; no out-of-scope edits have been made.
+The shared gate and all five owned API modules are implemented. The original NX170 regression passed all 7 tests directly and in its selector. NX170FU migrates the four hand-built fixtures in its authorized WRITE_SET and adds a public-demo age unit test. Current Linux validation is blocked by missing dependencies; GO requires the fixture, actor-gate and census reruns described below. Original NX170 results and failure names are retained as historical evidence.
 
 ## Behavior and policy
 
@@ -85,9 +85,9 @@ TEST_SELECT pass=2377 fail=79 files=298 ms=3186254 skip=12
 The selector reproduced the same 64 module fixture regressions and reported 15 other failure names. Matching base replay is complete (`selected-base-results.json`, `selector-base-comparison.json`): twelve fail with identical primary messages after normalizing only owned temporary paths and process IDs. They are `base/env` under the Mac test rule. Two NX112 failures required working sources to equal HEAD; their behavioral capture had already passed. After the local code commit, `node --test --test-concurrency=1 --test-timeout=1200000 server/test/nx112_u18_cohort.test.js` passed 6/6 with exit 0 and no skips (`nx112-postcommit.tap`, `nx112-postcommit-summary.json`). These two initial selector failures are resolved commit-state checks; no assertions were changed. The native V8 `core_session` crash (`Check failed: end > addr`) remains unreproduced: both isolated base replay and a base replay through the selector reporter passed 7/7 (`selected-base-00.tap`, `core-base-selector.tap`). It is not labeled `base/env`.
 - `node tools/ci_brand_grep.mjs` -> exit 0 (`brand-cli.log`); the same tool's `scanBrandText` checks all seven changed JavaScript files with 0 hits (`brand-changed.json`). `git diff --check` -> exit 0. The contract/provides/read-only/scope audit passes (`contract-audit.log`, `provides.json`, `read-only-integrity.json`, `scope.json`). `git diff --stat 4c58e16e17da549110219462b060181ced63661f` is retained in `diff-stat.txt`: exactly the eight WRITE_SET files change; no other API/game file or protocol constant changes.
 
-The 64 new existing-test failures are confined to four hand-built app fixtures: `anticheat_review.test.js` (1), `nx144_gift.test.js` (47), `nx145_world_buy_relationship.test.js` (12), and `nx90_claim_relationship.test.js` (4). These fixtures do not provide the required chat service; several legacy/null-age or minor cases also need playtime. Calls now correctly stop with 503 before the original business assertion. Migrating the fixtures, and aligning the exhausted-minor gate-code expectation where applicable, requires an expansion of WRITE_SET. That expansion was requested asynchronously; no approval has been received. These are new compatibility failures attributable to this change and prevent GO, even though real default server registration provides both services.
+NX170FU supplies chat/playtime eligibility services in all four fixtures responsible for the historical 64 regressions: `anticheat_review.test.js` (1), `nx144_gift.test.js` (47), `nx145_world_buy_relationship.test.js` (12), and `nx90_claim_relationship.test.js` (4), including NX90 remounts. NX144 uses real durable playtime; its exhausted-minor route now asserts exact 403 `playtime_over`, `retryAfterS` and `resetAt` instead of the old `NOT_ELIGIBLE`. None of the 64 names can yet be marked passing: missing `jose` prevents their files from loading. `/work/evidence/nx170fu/name-comparison.json` records all 64 as `not_executed`; the table below preserves their original names and source locations.
 
-| Existing test file:line | Newly failing test name |
+| Historical test file:line | Original NX170 regression name |
 | --- | --- |
 | `server/test/anticheat_review.test.js:106` | real TOUR stamp router records verified stamp IDs and rejected payloads |
 | `server/test/nx144_gift.test.js:138` | NX144 A1 authenticated existing-shape route consumes a committed owned unit and adds +6 |
@@ -186,4 +186,53 @@ All seven expressions match (`provides.json`), and behavior is tested by the new
 - Gỡ liên kết danh tính là quyền riêng tư tự phục vụ: kiểm chủ tài khoản và bia mộ, áp limiter có sẵn, giữ đường này mở khi bị cấm hoặc hết giờ chơi. Không kéo cổng chơi vào xoá tài khoản/xuất dữ liệu/báo cáo an toàn.
 - Census có adapter `kind: none` sẽ giữ gap tĩnh dù route đã có limiter. Khi fixture thuộc phạm vi chỉ đọc, truyền bản sao policy qua hook đã công bố và kiểm trace bucket thật; báo cả kết quả mặc định để tránh nhận sai đã sửa fixture.
 
-STATUS: NO-GO: 64 new existing-test regressions require fixture service updates outside WRITE_SET
+## NX170FU validation (2026-11-12, Linux box)
+
+File-content preconditions passed before edits; the working tree was clean. The box has Node v24.21.0 and neither root nor server `node_modules`. No dependencies were installed. Baseline files, the original 64-name list, command logs and a SHA-256 manifest of the gate, five API modules, census script and NX102 fixtures are saved under `/work/evidence/nx170fu/`. No Git ancestry or commit IDs were used to establish preconditions.
+
+Fixture changes provide `chat.isBanned` and `playtime.blocked`; NX144 builds `createPlaytime` on the fixture database and injected clock. The durable-budget test keeps its age/session, successful purchase and single-debit assertions. It remounts after editing the durable budget from 3600 to 3599 seconds because the real service caches today's budget. Its Date clock matches the fixture clock for exact Vietnam reset metadata. The additional NX170 unit test rejects public-demo bands `u12`, `12-13`, `14-15`, null, undefined and unknown with 403 `age_blocked`, before playtime, and accepts `16-17`/`18+`.
+
+Required commands use `node --test --test-concurrency=1 --test-timeout=1200000 --test-reporter=tap <files>` from the repository root. `required-runs.json` records exact arguments, exits and counts:
+
+| Run | Result in this box | Evidence |
+| --- | --- | --- |
+| Four migrated fixture files | Exit 1; four file-load failures, missing `jose`; all 64 historical names unexecuted | `fixtures-final.tap`, `name-comparison.json` |
+| `server/test/nx170_actor_gate.test.js` | Exit 1; file-load failure, missing `jose`; original seven and added eighth test unexecuted | `actor-gate-final.tap` |
+| `server/test/nx102_route_census.test.js` | Exit 1; 3 pass / 8 fail / 0 skip; live cases cannot import `ws`; no new-gap result available | `route-census-final.tap` |
+| `node --check` on all five changed JavaScript files | 5 pass / 0 fail | `syntax-checks.json` |
+
+The unchanged snapshot was also attempted before fixture edits (`baseline.tap`, `baseline-run.json`): the same missing dependencies prevented behavioral comparison. The 64-name comparison therefore reports unavailable execution, not resolved regressions. Step 2 is not fully green, so readiness remains NO-GO.
+
+The selector ran with `--files-from /work/evidence/nx170fu/changed-files.txt --run --no-cache --test-timeout 1200000`, using the six WRITE_SET paths instead of a historical Git base. It selected 38/1,423 files without a full-suite fallback. Literal result (`test-select.log`, `selector-summary.json`):
+
+```text
+TEST_SELECT pass=484 fail=39 files=38 ms=727662 skip=17
+```
+
+These broader logs include missing `jose`, `ws` and `@electric-sql/pglite`, plus NX153 checks requiring an unavailable historical revision. No ancestry replay or new-regression attribution is claimed. `git diff --check` passes; `scope.json` records exactly the six permitted files, and `readonly-integrity.json` confirms all ten protected files retain their original SHA-256. No test skip/todo or assertion relaxation was added.
+
+The primer's default acceptance CLI computes a root commit using Git ancestry, which this task prohibits. File-content checks are recorded in `content-audit.json`; final commit and clean-tree verification are recorded in `commit-state.json`.
+
+## NX170FUFU native Mac validation (2026-11-12)
+
+| Test file | Pass | Fail | Skip | Duration (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| `server/test/anticheat_review.test.js` | 6 | 0 | 0 | 4839.051 |
+| `server/test/nx144_gift.test.js` | 48 | 0 | 0 | 31996.979 |
+| `server/test/nx145_world_buy_relationship.test.js` | 14 | 0 | 0 | 11613.975 |
+| `server/test/nx90_claim_relationship.test.js` | 8 | 0 | 0 | 6595.148 |
+| `server/test/nx170_actor_gate.test.js` | 8 | 0 | 0 | 15226.631 |
+| `server/test/nx102_route_census.test.js` | 11 | 0 | 0 | 36971.717 |
+| **Total** | **95** | **0** | **0** | **108183.062** |
+
+| Acceptance check | Native Mac result |
+| --- | --- |
+| Dependencies | `jose`, `ws` and PGlite resolve through the existing `server/node_modules`; no install required |
+| Historical NX170 regressions | All 64 original names pass; exact comparison in `required-summary.json` |
+| Actor gate | All eight tests pass, including `NX170 public demo rejects every age band except 16-17 and 18+` |
+| Production route census | 309 routes; 249 controls; 1494 probes; 0 coverage errors; 0 new gaps |
+| NX170 owned census | 25 baseline rows; 23 resolved; 2 intentional privacy unlink rows remain; 0 rejected writes |
+| New fixture regression | Exhausted-minor TOUR write returns 403 with no stamp/action; 3599-second minor and adult controls pass; fails on pinned fixture with 200 instead of 403 |
+| Evidence | `docs/NX170FUFU_REPORT.md`; `/Users/macstudio/hp-world-work/jobs-out/NX170FUFU/required-final.log` and `required-summary.json` |
+
+STATUS: GO

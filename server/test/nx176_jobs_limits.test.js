@@ -182,6 +182,7 @@ async function accountFixture(app, adapter, minor = false) {
 }
 
 for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, { timeout: 240000 }, async t => {
+  // Convert file URLs to native paths so Windows drive letters work without OUT.
   const tmpRoot = process.env.OUT ? path.join(process.env.OUT, 'tmp-') : fileURLToPath(new URL('tmp-nx176-', root));
   const dir = await fs.mkdtemp(tmpRoot), previous = process.env.V2_ENABLED, vapid = process.env.HP_PLATFORM_VAPID_FILE;
   const context = new AsyncLocalStorage(), traces = new Map();

@@ -7,6 +7,7 @@ import {zoneOf} from '../../../../../js/shared/v2/world/objects.js';
 import {streetEventsAt,streetModifiers} from '../../../../../js/shared/v2/world/street.js';
 import {createI1JobWeather} from './weather.js';
 import {createI1FoodPorts} from './providers.js';
+import {readVenues} from '../venues.js';
 import {readDeviceKey} from './device_key.js';
 
 const read=name=>JSON.parse(fs.readFileSync(new URL('../../../../../content/v2/'+name+'.json',import.meta.url),'utf8'));
@@ -157,12 +158,12 @@ export async function createI1JobComposition(app,options={}){
       if(!s||session(id)!==s)return null;
       mixedContexts.set(s,ctx);return ctx;
     },
-    contextInTx(q,id){
+    async contextInTx(q,id){
       const s=session(id),ctx=s&&mixedContexts.get(s);
       if(s?.state!=='active'||!ctx||![s.entity?.x,s.entity?.z].every(Number.isFinite))return null;
       if(!mixedWeather.has(q))mixedWeather.set(q,snapshot(now()));
       const sampled=mixedWeather.get(q);
-      return {...ctx,position:{x:s.entity.x,z:s.entity.z},weather:sampled.weather,
+      return {...ctx,venues:await readVenues(q,id,tables),position:{x:s.entity.x,z:s.entity.z},weather:sampled.weather,
         weatherState:sampled.weather.kind??'clear'};
     },
     sessionOf:session,deviceIdOf:async id=>{

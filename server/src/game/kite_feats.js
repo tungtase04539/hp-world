@@ -1,12 +1,26 @@
 // Owner KF1b. Only this producer verifies flight evidence; G16 grants Sổ state.
 import {randomUUID,createHash} from 'node:crypto';
+import fs from 'node:fs';
 import {MODE} from '../../../js/shared/constants.js';
 import {GEAR} from '../../../js/shared/life2.js';
 import {kiteSpotNear} from '../../../js/shared/kite_spots.js';
 import {kiteSkyOk} from '../../../js/shared/kite.js';
 import {collectibleProof} from '../../../js/shared/v2/collectibles/proof.js';
+import {KITE_FEAT_IDS,KITE_MODEL_IDS} from '../../../js/shared/v2/collectibles/ids.js';
 import {kiteUuid,kiteExact,kiteModelForItem,kiteEnvironment,validateKiteEnd,decodeKiteTrace,replayKiteFlight} from '../../../js/shared/v2/collectibles/kite_feats.js';
 
+const loadRewards=()=>JSON.parse(fs.readFileSync(new URL('../../../content/v2/collectibles/kite_rewards.json',import.meta.url),'utf8'));
+function validateKiteRewards(data){
+  if(!kiteExact(data,['format','status','note','rows'])||data.format!=='nx201.kite-rewards/1'||data.status!=='PROPOSAL'||
+    typeof data.note!=='string'||!Array.isArray(data.rows))throw Error('invalid_kite_rewards');
+  const byFeat=new Map(),models=new Set();
+  for(const row of data.rows){
+    if(!kiteExact(row,['feat','reward'])||!KITE_FEAT_IDS.includes(row.feat)||!KITE_MODEL_IDS.includes(row.reward)||
+      !row.reward.startsWith('so.dieu.dkx_')||byFeat.has(row.feat)||models.has(row.reward))throw Error('invalid_kite_rewards');
+    byFeat.set(row.feat,row.reward);models.add(row.reward);
+  }
+  return byFeat;
+}
 const fail=(code,status=400)=>{throw Object.assign(Error(code),{code,status});};
 const answer=data=>({ok:true,data});
 const hash=body=>createHash('sha256').update(JSON.stringify(Object.keys(body).sort().map(key=>[key,body[key]]))).digest('hex');
@@ -15,8 +29,9 @@ const endOf=row=>new Date(row.ended_at).getTime();
 const publicFlight=row=>({flightId:row.flight_id,requestId:row.request_id,spotId:row.spot_id,kiteItem:row.kite_item,modelId:row.model_id,
   anchor:{x:row.anchor_x,y:row.anchor_y,z:row.anchor_z},t0:timeOf(row),policyVersion:row.policy_version,environment:row.environment});
 
-export function createKiteFeats({db,policy,catalog,position,environment,now=Date.now,so=()=>null,bus,activityIntervals=()=>[]}={}){
+export function createKiteFeats({db,policy,catalog,position,environment,now=Date.now,so=()=>null,bus,activityIntervals=()=>[],rewards=loadRewards()}={}){
   if(policy?.version!==1||!catalog?.rows||typeof position!=='function'||typeof environment!=='function')throw Error('invalid_kite_context');
+  const rewardByFeat=validateKiteRewards(rewards);
   const maxMs=policy.replay.maxDurationMs;
   const clock=()=>{const t=now();if(!Number.isSafeInteger(t)||t<0)fail('unavailable',503);return t;};
   async function lock(q,accountId){
@@ -45,6 +60,16 @@ export function createKiteFeats({db,policy,catalog,position,environment,now=Date
     return answer({flightId:row.flight_id,...row.verdict});
   }
   const unwrap=r=>{if(r.failure)fail(r.failure.error,r.failure.status);return r;};
+  async function confirmReward(q,provider,accountId,entryId,callbacks){
+    const reward=rewardByFeat.get(entryId);if(!reward)return;
+    // Read through the same account-locked transaction, including restart and
+    // pre-existing Sổ confirmations. A confirmed model is never sent again.
+    const current=await q.one('SELECT entry FROM v2_so_entry WHERE account_id=$1 AND entry_id=$2',[accountId,reward]);
+    if(current?.entry?.state==='confirmed')return;
+    const confirmed=await provider.confirm(accountId,reward,{kind:'model'},q);
+    if(typeof confirmed?.afterCommit!=='function'||confirmed.state?.entries?.[reward]?.state!=='confirmed')fail('so_confirmation_failed',503);
+    callbacks.push(confirmed.afterCommit);
+  }
   async function begin(accountId,body){
     if(!kiteExact(body,['requestId','spotId','kiteItem'])||!kiteUuid(body.requestId)||typeof body.spotId!=='string'||body.spotId.length>80||typeof body.kiteItem!=='string'||body.kiteItem.length>80)fail('invalid_request');
     return unwrap(await db.tx(async q=>{
@@ -125,6 +150,7 @@ export function createKiteFeats({db,policy,catalog,position,environment,now=Date
           const confirmed=await provider.confirm(accountId,entryId,collectibleProof(entryId,{lane:'server'}),q);
           if(typeof confirmed?.afterCommit!=='function'||confirmed.state?.entries?.[entryId]?.state!=='confirmed')fail('so_confirmation_failed',503);
           callbacks.push(confirmed.afterCommit);
+          await confirmReward(q,provider,accountId,entryId,callbacks);
           await q.query('UPDATE v2_kf1_kite_feat SET so_pending=false WHERE account_id=$1 AND entry_id=$2',[accountId,entryId]);
         }
         facts.push({accountId,entryId,flightId:row.flight_id});
@@ -144,11 +170,14 @@ export function createKiteFeats({db,policy,catalog,position,environment,now=Date
     const data=await db.tx(async q=>{
       await lock(q,accountId);const provider=so();
       const rows=(await q.query('SELECT entry_id,flight_id,earned_at,so_pending FROM v2_kf1_kite_feat WHERE account_id=$1 ORDER BY entry_id',[accountId])).rows;
-      if(provider?.confirm)for(const row of rows)if(row.so_pending){
-        const confirmed=await provider.confirm(accountId,row.entry_id,collectibleProof(row.entry_id,{lane:'server'}),q);
-        if(typeof confirmed?.afterCommit!=='function'||confirmed.state?.entries?.[row.entry_id]?.state!=='confirmed')fail('so_confirmation_failed',503);
-        callbacks.push(confirmed.afterCommit);row.so_pending=false;
-        await q.query('UPDATE v2_kf1_kite_feat SET so_pending=false WHERE account_id=$1 AND entry_id=$2',[accountId,row.entry_id]);
+      if(provider?.confirm)for(const row of rows){
+        if(row.so_pending){
+          const confirmed=await provider.confirm(accountId,row.entry_id,collectibleProof(row.entry_id,{lane:'server'}),q);
+          if(typeof confirmed?.afterCommit!=='function'||confirmed.state?.entries?.[row.entry_id]?.state!=='confirmed')fail('so_confirmation_failed',503);
+          callbacks.push(confirmed.afterCommit);row.so_pending=false;
+          await q.query('UPDATE v2_kf1_kite_feat SET so_pending=false WHERE account_id=$1 AND entry_id=$2',[accountId,row.entry_id]);
+        }
+        await confirmReward(q,provider,accountId,row.entry_id,callbacks);
       }
       return {feats:rows.map(r=>({entryId:r.entry_id,flightId:r.flight_id,earnedAt:Number(r.earned_at),soPending:r.so_pending})),
         models:(await q.query('SELECT model_id FROM v2_kf1_kite_model WHERE account_id=$1 ORDER BY model_id',[accountId])).rows.map(r=>r.model_id)};

@@ -259,6 +259,18 @@ export async function buildProcLandmarks(scene, deps) {
     const target=TARGETS[name === LM_DUMMY_AT ? name : (mod.target || name)];
     return { name, mod, target, center: LM_CENTROID[target.key] || LM[target.key] || LM[name] };
   });
+  function schoolPlan(e, p) {
+    // Opt-in schools share a two-tree world ledger. Keep the first producer
+    // placement per school, including on worker cache hits and local fallback.
+    if (e.name === 'thcsnq' || e.name === 'thcstp') {
+      let kept = false;
+      const plants = p.plants.filter(([kind]) => kind !== 'phuong' || (!kept && (kept = true)));
+      const positions = plants.filter(([kind]) => kind === 'phuong').map(([,x,z]) => [x,z]);
+      return { ...p, plants, info: { ...p.info, trees: { ...p.info.trees, count: positions.length, positions,
+        triangles: { 3: positions.length * 1056, 1: positions.length * 562 } } } };
+    }
+    return p;
+  }
   function installPlan(e, p) {
     const start=performance.now();
     state.planned[e.name] = p;
@@ -301,9 +313,9 @@ export async function buildProcLandmarks(scene, deps) {
         r=await worker.plan(data);
       }
       if(!r.plan)throw new Error('lm unresolved metadata '+e.name);
-      installPlan(e,r.plan);
+      installPlan(e,schoolPlan(e,r.plan));
     }else{
-      e.local=await localBuild(e);installPlan(e,e.local.plan);
+      e.local=await localBuild(e);installPlan(e,schoolPlan(e,e.local.plan));
     }
   }
   installLateSuppression(list, state, deps, scene);
@@ -334,7 +346,8 @@ export async function buildProcLandmarks(scene, deps) {
       publishLandmark(scene,meshes,world,{late:!initial,reduced:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||TIER===0});
       state.built[e.name]={tris:packet.tris,calls:packet.buffers?.map(b=>b.mk+'|'+b.bk).concat((packet.gfx||[]).map((b,i)=>'gfx_'+b.kind+i+'|'+b.bk))||packet.calls,meshes:meshes.length,
         solids:p.solids.length,colliders:p.colliders.length,removed:e.removed,removedGeometry:e.removed.geometry,workerMs:packet.workerMs||0,ms:performance.now()-start,
-        cacheHit:!!packet.cacheHit,bitmapFallbacks:packet.bitmapFallbacks||0,initial,...p.info};
+        cacheHit:!!packet.cacheHit,bitmapFallbacks:packet.bitmapFallbacks||0,initial,...p.info,
+        ...(['thcsnq','thcstp'].includes(e.name) ? { trees: state.planned[e.name].info.trees } : {})};
       xb9?.published(e.name,meshes);
       // world.js creates these immediately only when Le Chan is initially built.
       // Late construction reconnects the same live world property read by main.

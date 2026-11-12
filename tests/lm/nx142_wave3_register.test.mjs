@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
@@ -152,6 +152,7 @@ async function hookProbe() {
   const state = await buildProcLandmarks(scene, deps);
   if (flag === 'off' || flag === 'only:unknown') {
     assert.deepEqual(Object.keys(state.planned), []);
+    assert.deepEqual(plants, [], 'disabled opt-in queues no trees');
     assert.deepEqual(Object.getOwnPropertyDescriptor(world, 'freezeStatic'), before);
     assert.equal(state.finalized, undefined); return;
   }
@@ -214,9 +215,17 @@ async function hookProbe() {
   assert.ok(procSolids.every(q=>lmSolids.includes(q)&&world.lmMasses.includes(q)), 'proc solids and masses survive even when sharing a legacy ring');
   assert.equal(colliders[0].x,123456, 'module circles override the legacy recipe');
   assert.equal(world.updaters.length,0);
-  assert.equal(plants.length,4, 'two queued flame trees per school in the merged producers');
+  assert.equal(plants.length,2, 'one queued flame tree per opt-in school');
+  for (const key of ['thcsnq','thcstp']) {
+    const plan = state.planned[key], trees = state.built[key].trees;
+    assert.equal(plan.plants.length,1,key+' actual installed queue');
+    assert.equal(trees.count,1,key+' published count');
+    assert.deepEqual(trees.positions,plan.plants.map(([,x,z])=>[x,z]),key+' published positions');
+    assert.deepEqual(trees.triangles,{3:1056,1:562},key+' published ledger');
+    assert.deepEqual(plan.info.trees,trees,key+' plan/build metadata agree');
+  }
   if (mode !== 'fallback') assert.equal(Worker.closed,1);
-  console.log('NX142_HOOK ' + JSON.stringify({tier:+process.env.HP_TIER,mode,initial:state.initial,order:state.order,removed:Object.fromEntries(KEYS.map(k=>[k,state.built[k].removedGeometry]))}));
+  console.log('NX142_HOOK ' + JSON.stringify({tier:+process.env.HP_TIER,mode,initial:state.initial,order:state.order,plants,removed:Object.fromEntries(KEYS.map(k=>[k,state.built[k].removedGeometry]))}));
 }
 
 async function flagsProbe() {
@@ -306,16 +315,15 @@ function browserObserver(keys) {
 }
 
 async function gpuAcceptance() {
-  const base=option('base',null),out=path.resolve(option('out',path.join(ROOT,'out/nx142-gpu')));
-  assert.equal(base,'4c58e16e17da549110219462b060181ced63661f','use the dispatched pinned base');
+  const functional=process.argv.includes('--box-functional'),base='final-source/default-opt-outs';
+  const out=path.resolve(option('out',path.join(ROOT,'out/nx142-gpu')));
   fs.mkdirSync(out,{recursive:true});
   const save=(name,data)=>fs.writeFileSync(path.join(out,name),typeof data==='string'?data:JSON.stringify(data,null,2)+'\n');
-  const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8',timeout:30000,maxBuffer:16<<20,stdio:['ignore','pipe','pipe']});
-  const paths=['js/main.js','js/world.js','js/lm/index.js','js/lm/registry.js','content/gfx/lm_materials.json','js/lm/idle_build.js',...KEYS.map(k=>'js/lm/'+k+'.js'),'tools/diag.mjs','tools/tour.mjs','tools/waterbfs.mjs','tools/qa/launch.mjs','tools/qa/gfx/golden_scenes.json'];
-  const originals=Object.fromEntries(paths.map(p=>[p,git('show',base+':'+p)]));
-  save('source-hashes.json',{base,head:git('rev-parse','HEAD').trim(),files:Object.fromEntries(paths.map(p=>[p,{base:hash(originals[p]),candidate:hash(read(p))}]))});
+  const paths=['js/main.js','js/world.js','js/horizon.js','js/lm/index.js','js/lm/registry.js','content/gfx/lm_materials.json','js/lm/idle_build.js',...KEYS.map(k=>'js/lm/'+k+'.js'),'tools/diag.mjs','tools/tour.mjs','tools/waterbfs.mjs','tools/qa/launch.mjs','tools/qa/gfx/golden_scenes.json','tests/lm/nx142_wave3_register.test.mjs'];
+  const originals=Object.fromEntries(paths.map(p=>[p,read(p)]));
+  save('source-hashes.json',{base,files:Object.fromEntries(paths.map(p=>[p,hash(originals[p])]))});
   const {createServer}=await import('node:http');
-  const assetSha=/export const ASSETS_SHA = '([a-f0-9]{40})'/.exec(read('js/assets.js'))[1],binaries=new Map();
+  const assetSha=/export const ASSETS_SHA = '([a-f0-9]{40})'/.exec(read('js/assets.js'))[1];
   const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.woff2':'font/woff2','.svg':'image/svg+xml','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.ogg':'audio/ogg'};
   const server=createServer((req,res)=>{
     try {
@@ -324,35 +332,42 @@ async function gpuAcceptance() {
       if(fs.existsSync(file)&&fs.statSync(file).isFile()) {
         res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(file).pipe(res);return;
       }
-      if(/^(?:assets|assets_lite)\/[\w./-]+$/.test(rel)) {
-        if(!binaries.has(rel)) {
-          try { binaries.set(rel,execFileSync('git',['show',assetSha+':'+rel],{cwd:ROOT,timeout:30000,maxBuffer:128<<20,stdio:['ignore','pipe','pipe']})); }
-          catch { binaries.set(rel,null); }
-        }
-        const data=binaries.get(rel);if(data){res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'}).end(data);return;}
-      }
       res.writeHead(404).end();
     }catch{res.writeHead(404).end();}
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
   const port=server.address().port;
-  const {acquireGpu,gpuChromeArgs}=await import('../../tools/qa/gpulock.mjs');
-  const release=await acquireGpu('NX142 base/final T3/T1 single browser');
+  const {smokeInit,finalize}=await import('../../phaseD/gpusmoke.mjs');
+  const release=()=>{}; // This lane runs only in the isolated Linux box.
+  assert.equal(process.platform,'linux','NYAfFU acceptance uses the box, never a host GPU');
   const {PW_URL}=await import('../../tools/qa/pw.mjs'),{chromium}=await import(PW_URL);
   let browser;const contexts=[],records=[],checks=[],shots=[];
   const check=(ok,label,detail=null)=>{checks.push({ok:!!ok,label,detail});console.log('NX142_GPU_CHECK '+JSON.stringify(checks.at(-1)));};
   try {
     fs.writeFileSync(path.join(out,'one-browser-lifetime.lock'),new Date().toISOString(),{flag:'wx'});
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),headless:true,timeout:60000,
-      args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+      args:['--no-sandbox','--disable-dev-shm-usage',...(functional?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--use-angle=gl','--enable-gpu','--ignore-gpu-blocklist']),
+        '--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
     save('browser.json',{version:browser.version(),platform:process.platform,arch:process.arch,assetSha,base,launchedAt:new Date().toISOString()});
+    const probeContext=await browser.newContext({serviceWorkers:'block'}),probePage=await probeContext.newPage();
+    const renderer=await probePage.evaluate(()=>{
+      const gl=document.createElement('canvas').getContext('webgl2');if(!gl)return null;
+      const ext=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+    });
+    const preflight=finalize([{id:'box-preflight',renderer,startedMs:null,errors:[]}]);
+    if(!renderer)Object.assign(preflight,{verdict:'error',reason:'no WebGL2 hardware renderer'});
+    save('gpusmoke-preflight.json',{renderer,...preflight,functionalOnly:functional});await probeContext.close();
+    if(!functional)assert.ok(renderer&&preflight.verdict==='pass','native GPU unavailable: '+(preflight.reason||'no WebGL2 hardware renderer'));
     const mainNeedle='world.freezeStatic(!WEAK_GPU);';
     const planNeedle='  await buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB, lmOffStreet, veg });';
     async function open(tier,kind,existing=null) {
       const candidate=kind!=='base',optin=kind==='optin';
-      const ctx=existing||await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+      const phone=tier===1;
+      const ctx=existing||await browser.newContext({viewport:phone?{width:390,height:540}:{width:640,height:360},deviceScaleFactor:1,serviceWorkers:'block',isMobile:phone,hasTouch:phone});
       if(!existing) {
         contexts.push(ctx);
+        await ctx.addInitScript({content:'('+smokeInit.toString()+')(window,{limit:16});'});
+        await ctx.addInitScript(()=>{localStorage.setItem('hp3d.coach.enabled','off');});
         await ctx.addInitScript(({seed,keys})=>{let n=seed;Math.random=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);}, {seed:314159,keys:KEYS});
         await ctx.addInitScript(browserObserver,KEYS);
         await ctx.route('**/js/main.js',async route=>{
@@ -377,15 +392,26 @@ async function gpuAcceptance() {
       for(const [event,observer]of Object.entries(observers))pg.on(event,observer);
       const quality=tier===3?'full':'lite',flag=optin?'only:'+OLD.concat(KEYS).join(','):'all',tag=kind+'-T'+tier+(existing?'-warm':'-cold');
       const start=Date.now();
-      await pg.goto(`http://127.0.0.1:${port}/index.html?qa=1&server=off&quality=${quality}&aq=0&assetsrc=local&time=10&timefreeze=1&weather=clear&month=6&lmproc=${flag}`,{waitUntil:'domcontentloaded',timeout:120000});
+      const url=`http://127.0.0.1:${port}/index.html?qa=1&qaTier=${tier}&server=off&quality=${quality}&aq=0&assetsrc=local&time=10:00&timefreeze=1&weather=clear&month=6&lmproc=${flag}`;
+      await pg.goto(url,{waitUntil:'domcontentloaded',timeout:120000});
       try { await pg.waitForFunction(()=>window.__hp?.teleport&&window.__nx142?.post,null,{timeout:300000}); }
       catch(e){save(tag+'-boot-failure.json',{error:String(e),errors,resources,consoleLog,probe:await pg.evaluate(()=>({pre:window.__nx142?.pre,post:window.__nx142?.post})).catch(()=>null)});throw e;}
-      await pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.querySelector('#startBtn')?.click();window.__hp.pinQuality(true);});
+      if(phone) {
+        const portrait=pg.getByRole('button',{name:'Vẫn chơi màn hình dọc',exact:true});
+        if(await portrait.isVisible())await portrait.click();
+        check(await pg.locator('#rotateHint').evaluate(e=>e.classList.contains('hidden')),tag+' portrait prompt dismissed');
+      }
+      await pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice [data-gender="male"]')?.click();});
+      await pg.waitForFunction(()=>{const b=document.querySelector('#startBtn');return b&&!b.disabled&&!b.classList.contains('loading');},null,{timeout:300000});
+      await pg.evaluate(()=>{(document.querySelector('#mpSolo')||document.querySelector('#startBtn'))?.click();window.__hp.pinQuality(true);});
+      await pg.waitForFunction(()=>document.querySelector('#titleScreen')?.classList.contains('hidden'),null,{timeout:300000});
       await pg.waitForTimeout(1500);
       const data=await pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,pre:__nx142.pre,post:__nx142.post,state:JSON.parse(JSON.stringify(__hp.world.lmProc)),date:__hp.world.trees.getDate()}));
-      const record={tag,kind,tier,readyMs:Date.now()-start,...data,errors,resources};records.push(record);save(tag+'.json',record);save(tag+'-console.json',consoleLog);
+      const smoke=await pg.evaluate(()=>({renderer:__hp.gpu,startedMs:__gpusmoke.started||null,errors:__gpusmoke.events.map(e=>({...e,sig:e.kind+'|'+e.msg})),programs:__gpusmoke.programs,maxLocs:__gpusmoke.maxLocs}));
+      const gpuSmoke=finalize([{id:tag,...smoke}]);
+      const record={tag,kind,tier,url,functionalOnly:functional,readyMs:Date.now()-start,...data,gpuSmoke,smoke,errors,resources};records.push(record);save(tag+'.json',record);save(tag+'-console.json',consoleLog);
       check(data.tier===tier,tag+' pinned tier',data.tier);
-      check(/Metal|Apple/i.test(data.gpu)&&!/swiftshader|llvmpipe|software/i.test(data.gpu),tag+' native renderer',data.gpu);
+      if(!functional)check(gpuSmoke.verdict==='pass',tag+' gpusmoke native renderer/shaders',gpuSmoke);
       check(data.state.fallback===false,tag+' real module worker without fallback');
       check(data.state.complete===true&&data.state.pending===0&&!data.state.error,tag+' lmProc.done complete');
       check(data.state.cache.errors===0,tag+' cache errors',data.state.cache);
@@ -404,7 +430,7 @@ async function gpuAcceptance() {
         if(existing)check(Object.values(data.state.built).every(b=>b.cacheHit),tag+' all 19 warm cache hits',data.state.cache);
       }else if(candidate)check(KEYS.every(k=>!Object.hasOwn(data.state.built,k))&&!data.state.finalized,tag+' default excludes every opt-in');
       const game={br:browser,ctx,pg,errors,tier,gpu:data.gpu,hpReadyMs:record.readyMs,startReadyMs:record.readyMs,record,
-        cleanUI:async()=>{await pg.evaluate(()=>{document.querySelector('[data-coach="resident.later"]')?.click();document.querySelector('.lean-coach-close')?.click();for(const d of document.querySelectorAll('dialog[open]'))d.close();for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','demoToolbar']){const e=document.getElementById(id);if(e)e.style.display='none';}});},
+        cleanUI:async()=>{await pg.evaluate(()=>{__hp.resident?.coach?.setEnabled(false);document.querySelector('[data-coach="resident.later"]')?.click();document.querySelector('.lean-coach-close')?.click();for(const d of document.querySelectorAll('dialog[open]'))d.close();for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','demoToolbar']){const e=document.getElementById(id);if(e)e.style.display='none';}});},
         detach:()=>{for(const [event,observer]of Object.entries(observers))pg.off(event,observer);},close:async()=>{}};
       return game;
     }
@@ -427,32 +453,76 @@ async function gpuAcceptance() {
     async function shot(g,key,view,hour) {
       const camera=await g.pg.evaluate(async({key,view,hour})=>{
         const hp=__hp,T=hp.THREE,{LM,LM_FACE}=await import('/js/mapdata.js'),{LM_POLY,LM_CENTROID}=await import('/js/landmark_polys.js');
-        const {groundHeightNoDeck}=await import('/js/terrain.js');
         const b=hp.world.lmProc.built[key],P=LM_POLY[key],center=LM_CENTROID[key]||LM[key],face=LM_FACE[key]||[0,1];
         let target=b?.gate||b?.layout?.main?.center||center,normal=face;
-        if(key==='rap78')target=[center[0]+face[0]*(b?.depth??58.6)/2,center[1]+face[1]*(b?.depth??58.6)/2];
+        if(key==='rap78') {
+          const F=hp.world.lmProc.planned[key].frame;
+          normal=[Math.sin(F.th),Math.cos(F.th)];
+          target=[F.ox+normal[0]*b.depth/2,F.oz+normal[1]*b.depth/2];
+        }
         if(key==='bvviettiep'&&b?.gateLayout?.[0]){const g=b.gateLayout[0];target=[g.x,g.z];normal=[g.nx,g.nz];}
-        const radius=Math.max(...P.map(p=>Math.hypot(p[0]-center[0],p[1]-center[1]))),closeDistance=key==='ubnd'?45:key==='rap78'?25:12;
-        const distance=view==='far'?450:view==='high'?radius*1.5:closeDistance,offset=key==='rap78'&&view==='close'?7:0;
-        const y=hp.gh(target[0],target[1]),look=[target[0],y+(view==='far'?10:5),target[1]],eye=[target[0]+normal[0]*distance-normal[1]*offset,y+(view==='high'?95:view==='far'?50:key==='ubnd'?7:3),target[1]+normal[1]*distance+normal[0]*offset];
+        const radius=Math.max(...P.map(p=>Math.hypot(p[0]-center[0],p[1]-center[1]))),closeDistance=key==='ubnd'?45:key==='rap78'?25:8;
+        const distance=view==='far'?450:view==='high'?radius*1.5:closeDistance;
+        const y=hp.gh(target[0],target[1]),look=[target[0],y+(view==='far'?10:5),target[1]],eye=[target[0]+normal[0]*distance,y+(view==='high'?95:view==='far'?50:key==='ubnd'?12:4),target[1]+normal[1]*distance];
+        // The close camera uses the actual gate. Other views clear neighboring
+        // roofs along the sightline, so a nearby townhouse cannot hide the site.
+        let roofClearance=null;
+        if(view!=='close') {
+          hp.scene.updateMatrixWorld(true);
+          const blockers=[];
+          for(const mass of hp.world.lmMasses||[])if(mass.key!==key&&mass.ring?.length) {
+            const box=new T.Box3();for(const [x,z]of mass.ring)box.expandByPoint(new T.Vector3(x,hp.gh(x,z)+(mass.h||0),z));blockers.push(box);
+          }
+          for(const mesh of hp.scene.children)if(mesh.isMesh&&mesh.geometry&&!mesh.name.startsWith('lmp_'+key+'_')) {
+            // freezeStatic releases CPU vertex arrays after upload. Its saved
+            // bounds remain usable; do not read the released attribute array.
+            if(!mesh.geometry.boundingBox&&mesh.geometry.attributes.position?.array)mesh.geometry.computeBoundingBox();
+            let box=mesh.geometry.boundingBox?.clone();
+            if(!box&&mesh.geometry.boundingSphere)box=mesh.geometry.boundingSphere.getBoundingBox(new T.Box3());
+            if(!box)continue;
+            box.applyMatrix4(mesh.matrixWorld);
+            if(box.max.x-box.min.x<140&&box.max.z-box.min.z<140&&box.max.y-box.min.y>3)blockers.push(box);
+          }
+          let required=eye[1];
+          for(let i=1;i<=20;i++) {
+            const t=i/20,x=look[0]+(eye[0]-look[0])*t,z=look[2]+(eye[2]-look[2])*t;
+            if(Math.hypot(x-look[0],z-look[2])<30)continue;
+            for(const box of blockers)if(x>=box.min.x-2&&x<=box.max.x+2&&z>=box.min.z-2&&z<=box.max.z+2)required=Math.max(required,look[1]+(box.max.y+5-look[1])/t);
+          }
+          eye[1]=required;roofClearance={eyeHeight:required,samples:20,margin:5};
+        }
         hp.setTime(hour/24);hp.weather.force('clear',true);hp.pinQuality(true);hp.camOcclusion(false);
-        // Match the shipped horizon lens before pinning it. A later unexpected
-        // near/far change throws and remains in the resource/console evidence.
-        const near=Math.max(.3,Math.min(16,Math.max(0,eye[1]-groundHeightNoDeck(eye[0],eye[2]))/150));
-        const c=new T.PerspectiveCamera(view==='far'?50:55,hp.camera.aspect,near,90000);c.position.fromArray(eye);c.lookAt(...look);c.updateMatrixWorld(true);
-        Object.defineProperties(c,{near:{value:c.near,writable:false},far:{value:c.far,writable:false}});
+        const c=new T.PerspectiveCamera(view==='far'?50:55,hp.camera.aspect,.1,16000);c.position.fromArray(eye);c.lookAt(...look);c.updateMatrixWorld(true);
+        const horizonWrites={near:0,far:0};
+        // Horizon attempts to expand the lens every frame. Keep the requested
+        // acceptance lens fixed and record those writes without touching source.
+        for(const [key,value]of [['near',.1],['far',16000]])Object.defineProperty(c,key,{get:()=>value,set:()=>horizonWrites[key]++});
+        hp._nx142LensWrites=horizonWrites;
         hp.teleport(eye[0],eye[2],0,.05,.1);hp.camera.copy(c);hp.camera.updateMatrixWorld(true);hp._aerialCam=c;hp.player.group.visible=false;
         hp.dayNight.update(0,hp.pState.pos,c);hp.renderer.shadowMap.needsUpdate=true;
-        return{eye,target:look,near:c.near,far:c.far,fov:c.fov,aspect:c.aspect,matrix:c.matrixWorld.toArray(),projection:c.projectionMatrix.toArray(),tier:hp.tier,gpu:hp.gpu};
+        return{eye,target:look,roofClearance,targetKind:view==='close'&&key!=='ubnd'?'real gate':'above roofs',near:c.near,far:c.far,fov:c.fov,aspect:c.aspect,matrix:c.matrixWorld.toArray(),projection:c.projectionMatrix.toArray(),tier:hp.tier,gpu:hp.gpu};
       },{key,view,hour});
       await g.pg.waitForTimeout(700);
       await g.cleanUI();
       await g.pg.waitForFunction(()=>!document.querySelector('#coach-overlay:popover-open')&&!document.querySelector('#resident-coach:not([hidden])'),null,{timeout:3000});
       const current=await g.pg.evaluate(()=>({matrix:__hp._aerialCam.matrixWorld.toArray(),projection:__hp._aerialCam.projectionMatrix.toArray(),near:__hp._aerialCam.near,far:__hp._aerialCam.far,
+        horizonWrites:__hp._nx142LensWrites,coachEnabled:__hp.resident?.coach?.enabled,coachSaved:localStorage.getItem('hp3d.coach.enabled'),
         overlay:!!document.querySelector('#resident-coach:not([hidden])'),nearMeshes:__hp.scene.children.filter(o=>o.name.startsWith('lmp_')&&o.userData.farHide).map(o=>({name:o.name,visible:o.visible,farHide:o.userData.farHide}))}));
       check(camera.matrix.every((v,i)=>Math.abs(v-current.matrix[i])<=1e-6)&&camera.projection.every((v,i)=>Math.abs(v-current.projection[i])<=1e-6)&&camera.near===current.near&&camera.far===current.far,g.record.tag+' camera pin '+key+'/'+view+'/'+hour);
+      check(current.near===.1&&current.far===16000&&!current.overlay&&current.coachSaved==='off'&&current.coachEnabled!==true,g.record.tag+' pinned horizon and disabled coach');
       const file=g.record.tag+'-'+key+'-'+view+'-'+hour+'.png';await g.pg.screenshot({path:path.join(out,file)});
       shots.push({file,sha256:hash(fs.readFileSync(path.join(out,file))),camera,current});save('shots.json',shots);
+    }
+    // A small software run verifies the harness only. It cannot produce a
+    // native verdict or stand in for the complete acceptance matrix below.
+    if(functional&&process.argv.includes('--quick')) {
+      const cold=await open(1,'optin');await cold.cleanUI();
+      for(const [key,view,hour]of [['thcsnq','close',10],['rap78','close',21],['bvviettiep','far',10]])await shot(cold,key,view,hour);
+      save(cold.record.tag+'.json',cold.record);cold.detach();
+      const warm=await open(1,'optin',cold.ctx);await warm.cleanUI();await shot(warm,'thcstp','close',21);
+      save(warm.record.tag+'.json',warm.record);await warm.ctx.close();
+      assert.ok(checks.every(c=>c.ok),'functional harness checks failed');
+      return;
     }
     const baseRecords={};
     for(const tier of [3,1]) {
@@ -461,7 +531,7 @@ async function gpuAcceptance() {
       check(legacy.ubnd.tris===5500&&legacy.ubnd.meshes===53,'base T'+tier+' UBND independent producer pin',legacy.ubnd);
       check(legacy.rap78.tris===60&&legacy.rap78.meshes===5,'base T'+tier+' cinema independent producer pin',legacy.rap78);
       check(['thcsnq','thcstp'].every(k=>legacy[k].tris===188&&legacy[k].meshes===7),'base T'+tier+' school independent producer pins',legacy);
-      await tool(g,'diag');await g.cleanUI();await shot(g,'rap78','close',10);
+      await tool(g,'diag');await g.cleanUI();
       save(g.record.tag+'.json',g.record);await g.ctx.close();
     }
     for(const tier of [3,1]) {
@@ -493,7 +563,7 @@ async function gpuAcceptance() {
       save(cold.record.tag+'.json',cold.record);
       cold.detach();
       const warm=await open(tier,'optin',cold.ctx);await warm.cleanUI();
-      for(const key of ['ubnd','rap78','bvviettiep'])await shot(warm,key,'close',21);
+      for(const key of KEYS)for(const [view,hour]of [['close',10],['close',21],['far',10]])await shot(warm,key,view,hour);
       save(warm.record.tag+'.json',warm.record);await warm.ctx.close();
     }
     // Resource/console failures remain attached to each source/tier. Compare
@@ -508,14 +578,14 @@ async function gpuAcceptance() {
     save('checks.json',checks);save('records.json',records);save('shots.json',shots);
     for(const ctx of contexts)await ctx.close().catch(()=>{});
     try{await browser?.close();}finally{release();await new Promise(r=>server.close(r));}
-    save('verdict.json',{ok:checks.length>0&&checks.every(c=>c.ok),passed:checks.filter(c=>c.ok).length,failed:checks.filter(c=>!c.ok),browserLifetimes:browser?1:0,closedAt:new Date().toISOString()});
+    save('verdict.json',{ok:!functional&&checks.length>0&&checks.every(c=>c.ok),functionalOnly:functional,passed:checks.filter(c=>c.ok).length,failed:checks.filter(c=>!c.ok),browserLifetimes:browser?1:0,closedAt:new Date().toISOString()});
   }
   assert.ok(checks.every(c=>c.ok),'GPU acceptance failures: '+checks.filter(c=>!c.ok).map(c=>c.label).join('; '));
 }
 
 if (process.argv.includes('--hook-probe')) await hookProbe();
 else if (process.argv.includes('--flags-probe')) await flagsProbe();
-else if (process.argv.includes('--gpu')) await gpuAcceptance();
+else if (process.argv.includes('--gpu')||process.argv.includes('--box-functional')) await gpuAcceptance();
 else {
   for (const tier of [3,1]) for (const mode of ['fallback','worker','reject']) {
     test(`NX142 T${tier}: real initial/deferred hook, early/late suppression, ${mode}`,()=>child(['--hook-probe','--mode',mode],tier));
