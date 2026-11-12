@@ -7,11 +7,14 @@ import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopAccount,
  SHOP_TYPE_META,counterShift,recordShopSale,counterPositionOk,shopTrafficFactors,customersPerGameHour} from '../../shared/v2/shop_sim.js';
 import {soloJobHistory} from './jobs4.js';
 import {createSoloPassive,PASSIVE_STORE_KEY} from './passive.js';
+import {repDelta} from '../../shared/v2/rep/player_rep.js';
+import {createSoloPlayerRep} from './player_rep.js';
 export const SHOP4_STORE_KEY='shop4.state';
 export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],
  adapter,soState=()=>null,weather=()=> 'clear',passive:sharedPassive,capSources=[],registry}={}){
  if(assertSoloStore(store)!==true||!wallet?.balance||!wallet?.credit||!wallet?.debit)throw TypeError('invalid_solo_shop4');
  tables=freezeData(structuredClone(tables));
+ const playerRep=createSoloPlayerRep({store});
  const abort=result=>{throw Object.assign(Error(result.code),{result});};
  const check=result=>{if(result?.then)throw TypeError('synchronous_transaction_required');if(result?.ok===false)abort(result);return result;};
  const tx=fn=>{try{return store.tx(fn);}catch(error){if(error.result)return error.result;throw error;}};
@@ -41,6 +44,7 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
     pay(step.moves);
     const credit=passive.credit({accountId:'solo',vnDay:day,bucket:'shop',source:'shop4_passive',amount:step.amount,key:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`});
     if(credit.applied!==step.amount)abort(ruleError('passive_room_mismatch'));
+    playerRep.record({receiptKey:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`,lotId:original.id,zone:s.lots[original.id].zone,delta:repDelta(s.lots[original.id],step.state.lots[original.id])});
     store.set(key,used+step.amount);s=structuredClone(step.state);cursor=end;if(!s.lots[original.id].open||!s.lots[original.id].stock?.some(row=>row.id===s.lots[original.id].shopType&&row.quantity>0))break;
    }
    s.lots[original.id].accruedAt=time;
@@ -81,6 +85,7 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
   const sale=shift.task.orders.length?check(recordShopSale(tables,s,'solo',lot.id,time)):{state:s,moves:[]};
   const next=structuredClone(sale.state);next.lots[lot.id].reputation=(lot.reputation??0)+result.reputation;
   pay(sale.moves);if(result.pay)check(wallet.credit(`shop4_counter:${body.shiftId}`,result.pay,'shop4_counter'));
+  playerRep.record({receiptKey:`shop4_counter:${body.shiftId}`,lotId:lot.id,zone:lot.zone,delta:repDelta(lot,next.lots[lot.id])});
   shift.finished=true;store.set('shop4.shifts',shifts);store.set(SHOP4_STORE_KEY,next);return {...result,shiftId:body.shiftId};
  }
  function command(body){return tx(()=>{

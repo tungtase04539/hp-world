@@ -118,7 +118,7 @@ export function createI1Solo(options={}){
       command,transact:command,subscribe(fn){shopListeners.add(fn);return ()=>shopListeners.delete(fn);}});
     observation=needsObservation(game,now,options.eventTarget??globalThis.window);
     needs=register('needs',createSoloNeeds({store,wallet,tables,now,context:()=>({
-      online:current(),bench:game.pState?.sit===true,...observation.sample(),
+      online:current(),bench:game.pState?.sit===true,weather:game.weather?.current ?? null,...observation.sample(),
       ...(options.needsContext?.()??{}),
     })}));
     releaseHome=needs.registerSource('home',createSoloHomeCostSource({tables}));

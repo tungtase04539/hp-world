@@ -147,6 +147,12 @@ test('NXZCAP normal FEATURES port route: near-cap receipt survives same submit a
   await call('join', 1, { role: 'chang_buoc' }); await call('start');
   const shiftId = state.shiftId, start = state.deadlines.roundStartedAtMs;
   const stored = await server.app.db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [shiftId]);
+  const crew = stored.state.port.active.members;
+  assert.equal(crew.length, 2, 'both real guests started the round');
+  assert.ok(crew.every(m => typeof m.deviceKey === 'string' && m.deviceKey.length > 0),
+    'NXZDEV supplies trusted device keys for both guests');
+  const crewDevices = new Set(crew.map(m => m.deviceKey));
+  assert.equal(crewDevices.size, 2, 'the fixture has two distinct trusted devices');
   const round = JSON.parse(stored.state.port.taskJson).rounds[0];
   const track = round.npcScript.filter(a => ['crane_locked','crane_lifted','crane_placed'].includes(a.kind))
     .map(a => ({ ...round.craneTrack.track.find(p => p.atMs === a.atMs), atMs: a.atMs }));
@@ -177,12 +183,12 @@ test('NXZCAP normal FEATURES port route: near-cap receipt survives same submit a
   const submitted = await call('submit', 1, { round: 1, events: corners.log });
   const first = await receipt(task.task_id);
   assert.equal(first.valid, true); assert.ok(first.money > 10); assert.ok(first.jobXp > 0);
-  // Normal HELLO does not populate session.deviceId on this base. Keep that
-  // existing no-device payout path; the pure regression pins 2/3/4 bonuses.
-  assert.equal(first.groupRealPlayers, 0);
+  // NXZDEV hydrates both guests' devices. The two-device crew bonus also
+  // applies when this shift crosses the SOFT daily cap (CONTRACTS.md:31).
+  assert.equal(first.groupRealPlayers, 2);
   const active = stored.state.port.active.members.find(m => m.accountId === actors[0].account.id);
   assert.equal(first.money, shiftPay(tables.economy, { rank: active.rank, seconds: first.verifiedMinutes * 60,
-    quality: first.quality, modifiers: active.modifiers, groupRealPlayers: 0,
+    quality: first.quality, modifiers: active.modifiers, groupRealPlayers: 2,
     earnedToday: cap - 10, minutesWorkedToday: 0, dailyCap: cap, afkMs: first.afkMs }));
   // Run the replay/reconnect proof even on base, before asserting the new flag.
   const duplicate = await call('submit', 1, submitted.body);
@@ -208,6 +214,7 @@ test('NXZCAP normal FEATURES port route: near-cap receipt survives same submit a
   assert.equal(Object.hasOwn(first, 'dailyRoomBefore'), false);
   t.diagnostic('NXZCAP_ROUTE ' + JSON.stringify({ measured: true, money: first.money, flags: first.flags,
     revision: first.revision, ledgerRows: rows.length, valid: first.valid, groupRealPlayers: first.groupRealPlayers,
+    crewDeviceCount: crewDevices.size,
     busValid: validators.every(v => v === true), identicalAfterReplay: true, identicalAfterReconnect: true }));
   assert.deepEqual(first.flags, ['daily_cap_crossed'], 'missing durable daily-cap receipt record');
 });
