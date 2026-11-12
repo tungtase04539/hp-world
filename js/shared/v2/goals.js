@@ -1,5 +1,6 @@
 import {freezeData} from './econ.js';
 import {REL_LEVELS, npcId} from './npc.js';
+import {PLAYER_REP_VERSION, REP_THRESHOLDS} from './rep/player_rep.js';
 
 export const GOALS_VERSION = 'goals/1';
 
@@ -45,4 +46,58 @@ export function evaluateNguoiHaiPhong(facts) {
     }
     return evaluation(have);
   } catch { return evaluation(); }
+}
+
+// design/gameplay-v2/GDD.md:74, goal 1; owner decision #12. No monthly reset.
+export const GOAL_GOC_PHO = freezeData({
+  id: 'goc_pho', title: 'title_goc_pho',
+  criteria: {townhouse: 1, boughtFront: 1, shopLevel: 3, zoneRep: REP_THRESHOLDS.cornerZone, homeZone: 1},
+});
+
+// NX169 preserves ledger keys verbatim. Case is the only zone equivalence here;
+// in particular, cho_sat is not silently reassigned to k3.
+export function normalizeGoalZone(zone) {
+  return typeof zone === 'string' && /^k[1-8]$/i.test(zone) ? zone.toLowerCase() : null;
+}
+
+function cornerEvaluation(townhouse = false, lot = null, homeZone = null, zoneRep = 0) {
+  const zone = normalizeGoalZone(lot?.zone), resolved = normalizeGoalZone(homeZone);
+  const have = {townhouse: Number(townhouse), boughtFront: Number(!!lot),
+    shopLevel: Number.isSafeInteger(lot?.level) && lot.level >= 1 ? lot.level : 0,
+    zoneRep, homeZone: Number(!!resolved && !!zone && resolved === zone)};
+  const criteria = Object.entries(GOAL_GOC_PHO.criteria).map(([id, need]) => ({
+    id, have: have[id], need, met: have[id] >= need,
+    ...(id === 'homeZone' && !resolved ? {blocked: 'home_zone_undefined'} : {}),
+  }));
+  return freezeData({met: criteria.every(row => row.met), criteria, lotId: lot?.id ?? null});
+}
+
+/** Account-scoped homes and lots, each front's account-owned upgrade level,
+ * NX169/NX198 playerRep read snapshot, and an explicitly resolved homeZone.
+ * Evaluate each bought front independently, returning the best progress and ID.
+ * G7 js/shared/home.js:homeCostHolding and js/v2/solo/home.js:view treat
+ * legacy_free/free as owned (non-rent); rented homes never satisfy this goal.
+ */
+export function evaluateGocPho(facts) {
+  try {
+    if (!record(facts)) return cornerEvaluation();
+    const townhouse = Array.isArray(facts.homes) && facts.homes.some(home =>
+      home?.houseId === 'townhouse' && ['buy', 'legacy_free', 'free'].includes(home.hold));
+    const lots = Array.isArray(facts.lots) ? facts.lots.filter(lot =>
+      lot?.kind === 'front' && lot.hold === 'buy' && typeof lot.id === 'string' &&
+      /^lot\.k[1-8]\.[a-z0-9_]+$/.test(lot.id) && normalizeGoalZone(lot.zone)) : [];
+    const zones = facts.playerRep?.schema === PLAYER_REP_VERSION && record(facts.playerRep.zones)
+      ? Object.entries(facts.playerRep.zones) : [];
+    if (zones.some(([, value]) => !Number.isSafeInteger(value) || value < 0)) return cornerEvaluation(townhouse, null, facts.homeZone);
+    const candidates = lots.map(lot => {
+      const reputation = zones.filter(([zone]) => normalizeGoalZone(zone) === normalizeGoalZone(lot.zone))
+        .reduce((sum, [, value]) => sum + value, 0);
+      return cornerEvaluation(townhouse, lot, facts.homeZone, Number.isSafeInteger(reputation) ? reputation : 0);
+    });
+    const completed = result => result.criteria.filter(row => row.met).length;
+    candidates.sort((a, b) => completed(b) - completed(a) ||
+      b.criteria[3].have - a.criteria[3].have || b.criteria[2].have - a.criteria[2].have ||
+      (a.lotId < b.lotId ? -1 : a.lotId > b.lotId ? 1 : 0));
+    return candidates[0] ?? cornerEvaluation(townhouse, null, facts.homeZone);
+  } catch { return cornerEvaluation(); }
 }
