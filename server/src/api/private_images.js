@@ -5,6 +5,9 @@ export function privateImages(app,storage){
   let sweeping=null;
   const svc={
     async put(accountId,id,bytes){
+      if(!(bytes instanceof Uint8Array))throw new TypeError('Invalid image bytes');
+      // Own the caller's byte range before any asynchronous DB or storage work.
+      bytes=Buffer.from(bytes);
       await db.tx(async q=>{
         await q.query('SELECT pg_advisory_xact_lock(72420009)');
         const used=await q.one('SELECT count(*) AS n,COALESCE(sum(bytes),0) AS bytes FROM (SELECT bytes FROM private_images UNION ALL SELECT bytes FROM storage_deletions) storage_usage');
