@@ -876,6 +876,8 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
+- **CIFIX45 / NYAf (12/11/2026):** ngân sách cây tính hàng đợi đã cài qua hook, không chỉ `pend.plants` do producer đề xuất. Hai trường từng thêm bốn phượng (4.224/2.248 tris T3/T1), vượt trần cộng dồn 2.112/1.124 và làm delta T3 +1.606. NYAfFU đã có `schoolPlan` giữ một cây mỗi trường ở cả worker/cache/fallback, đồng bộ metadata; giữ trần và delta <= 0 trong test. Đúng lệnh CI NX142 đã xanh trên `ffadd2e1` (2 đạt/0 hỏng/0 skip); CIFIX45 không đổi mã/test. Xem `docs/CIFIX45_REPORT.md`.
+
 - **REL1 Pages (04/11/2026):** lỗi fallback A11 do import liền dòng/không khoảng trắng sau minify được sửa bằng scanner token static ESM trong `idle_build.js`; addon Three.js cũng đi qua rewrite đệ quy để xử lý bare `three` bên trong. Đích resolve relative/device và builder không đổi. Hai vòng ABBA/profile trên RTX 4060: median LM đồng bộ trước ready phone 673,0 → 37,8 ms, PC 764,85 → 32,25 ms; đủ 14 module và 3 font, không fallback, tam giác từng module khớp. Ảnh pixel tuyệt đối còn khác; xem giới hạn parity trong báo cáo REL1, không suy ra chứng nhận hình ảnh từ latency.
 
 Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
@@ -2394,6 +2396,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX45:** `tests/nx142_lm_budget.test.mjs` đã xanh trên `ffadd2e114cf252f46974630660a8b1ee08d8965`: 2 đạt/0 hỏng/0 skip bằng đúng lệnh CI. NYAfFU đã giới hạn tổng hai phượng qua `schoolPlan`; test đo hàng đợi hook thực tế, giữ trần và delta <= 0. Chỉ ghi tài liệu, không sửa mã/test đã xanh. Nguyên nhân lịch sử, đối chiếu nguồn và bằng chứng: `docs/CIFIX45_REPORT.md`, `/work/evidence/CIFIX45/`.
 
 - **2026-11-12 CIFIX43 — NX152 vòng 2:** Tái hiện trên `dceec6d9`: 9 đạt/6 hỏng/0 skip; CIFIX35 đã sửa smoke, còn sáu lỗi admission native. Đối chứng loader và transport production xác nhận GLIBC_2.38/2.36 trước boot; metadata gói vẫn 20.71.0 dù banner lỗi ghi 20.70.0. Giữ nguyên mã/test, không lặp lại sửa smoke hay fallback/skip; báo cáo và bằng chứng ở `docs/CIFIX43_REPORT.md`, `/work/evidence/CIFIX43/`.
 - **2026-11-12 CIFIX42:** Sửa phép đo sai của duy nhất ca speed trong `server/test/safety_filter.test.js`: CPU thread bị lượng tử hóa dưới ms trên Linux → CPU tiến trình và best-of-5 lô đầy đủ theo NX191 TASK 2. Giữ ngưỡng 1/0,3 ms, corpus, 200 junk, 7.700 mẫu, mọi kiểm verdict/determinism; 7/1/0 → 8/0/0, 5/5 lượt xác nhận đạt; scheduler control đạt và persistent CPU control hỏng đúng assertion. Xem `docs/CIFIX42_REPORT.md`.
