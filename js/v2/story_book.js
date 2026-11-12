@@ -156,7 +156,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
     const [copy, places] = await (unlockContent ??= Promise.all([
       read('../../content/v2/story/unlock_copy.json'), read('../../content/v2/places.json'),
     ]));
-    unlockNotice = { chapter, copy, places };
+    unlockNotice = { chapter, copy, places, fresh: true };
   }
   const npcs = ctx.quest3Content.npcs?.npcs ?? [], points = questNpcPublicPoints(npcs, landmarks);
   const canonical = target => typeof target?.npcId === 'string' && target.npcId.startsWith('npc.');
@@ -241,7 +241,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
     } else if (p.status === 'done' || p.status === 'claimed') {
       if (p.status === 'done') button(el, tr(language, 'Hoàn tất cảnh', 'Complete scene'), () => act('claim', q));
       const next = catalog().find(candidate => candidate.requires?.questDone === q.id);
-      if (next) button(el, tr(language, 'Cảnh tiếp theo', 'Next scene'), () => { selected = next.id; presence.reset(); render(); });
+      if (next) button(el, tr(language, 'Cảnh tiếp theo', 'Next scene'), () => { selected = next.id; unlockNotice = null; presence.reset(); render(); });
     } else {
       const step = q.steps.find(s => s.id === p.stepId), dialogue = p.choices?.dialogue, d = p.choices?.dialogueDefinition;
       el.dataset.stepId = p.stepId;
@@ -271,7 +271,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       node('h3', card, notice.title);
       const list = node('ul', card, null, 'pc-list');
       for (const zone of notice.zones) {
-        const row = node('li', list, zone.label); row.dataset.zoneId = zone.id;
+        const row = node('li', list, null, 'v2-unlock-row'); row.dataset.zoneId = zone.id; node('span', row, zone.label);
         const landmark = landmarks[zone.landmark];
         if (landmark && Number.isFinite(landmark.x) && Number.isFinite(landmark.z)) {
           button(row, tr(language, 'Chỉ đường', 'Directions'), async () => {
@@ -280,8 +280,9 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
           });
         }
       }
-      for (const system of notice.systems) { const row = node('li', list, system.label); row.dataset.systemId = system.id; }
-      button(card, tr(language, 'Ẩn thông báo', 'Dismiss'), () => { unlockNotice = null; render(); });
+      for (const system of notice.systems) { const row = node('li', list, system.label, 'pc-muted'); row.dataset.systemId = system.id; }
+      const dismiss = button(card, tr(language, 'Ẩn thông báo', 'Dismiss'), () => { unlockNotice = null; render(); });
+      if (unlockNotice.fresh) { unlockNotice.fresh = false; card.scrollIntoView?.({ block: 'nearest' }); dismiss.focus(); }
     }
     if (message) node('p', el, message).setAttribute('role', 'status');
     availability = availabilityKey();
@@ -306,5 +307,5 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
     });
   }
   el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  return { show(id) { selected = id; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.hidden = true; el.remove(); presence.reset(); }, get element() { return el; } };
+  return { show(id) { selected = id; unlockNotice = null; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.hidden = true; el.remove(); presence.reset(); }, get element() { return el; } };
 }
