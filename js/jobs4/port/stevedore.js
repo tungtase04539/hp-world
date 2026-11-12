@@ -74,6 +74,7 @@ export const mountStevedore = Object.freeze((options = {}) => {
     const root = frame.root;
     if (!root?.ownerDocument) throw TypeError('frame_required');
     const doc = root.ownerDocument, win = doc.defaultView;
+    const lang = (doc?.documentElement?.lang || 'vi').startsWith('en') ? 'en' : 'vi';
     root.classList.add('pc-stevedore'); root.dataset.role = task.role; root.dataset.forklift = String(task.forklift);
     const slot = name => root.querySelector(`[data-port-slot="${name}"]`);
     const stage = slot('stage'), controls = slot('controls'), gauges = slot('gauges');
@@ -86,7 +87,8 @@ export const mountStevedore = Object.freeze((options = {}) => {
     body.append(status); controls.append(actions);
     const manifest = make('ol', 'pc-stevedore-manifest'); manifest.setAttribute('aria-label', 'Phiếu xếp hàng');
     const manifestRows = task.pieces.map((p, i) => {
-      const name = `${i + 1}. ${design.props.props[p.prop].vi}`, kg = ` · ${p.kg} kg`;
+      const prop = design.props.props[p.prop];
+      const name = `${i + 1}. ${prop[lang] ?? prop.vi}`, kg = ` · ${p.kg} kg`;
       const row = make('li'); row.dataset.piece = p.id; row.setAttribute('title', name + kg);
       row.append(make('span', 'pc-stevedore-manifest-name', name), make('span', 'pc-stevedore-manifest-kg', kg)); manifest.append(row); return row;
     }); body.append(manifest);

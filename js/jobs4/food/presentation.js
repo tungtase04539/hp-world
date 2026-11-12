@@ -10,10 +10,29 @@ const emptyStats=()=>({calls:0,triangles:0,textureBytes:0,particles:0,lights:0})
 const sum=items=>items.filter(Boolean).reduce((a,b)=>{for(const k of Object.keys(a))a[k]+=b.stats[k]||0;return a;},emptyStats());
 const usage=v=>({calls:Number.isFinite(v?.calls)?v.calls:0,triangles:Number.isFinite(v?.triangles)?v.triangles:0});
 
+function createFoodSound(sfx) {
+  // A supplied port is mount-owned: hosts must provide a dedicated instance.
+  let port=sfx,pending=null,loading=false,failed=false,dead=false;
+  function play(id){
+    if(dead||failed||typeof id!=='string'||!id)return;
+    if(port){try{port.play?.(id);}catch{}return;}
+    pending=id;if(loading)return;loading=true;
+    import('../../audio/job_sfx.js').then(({createJobSfx})=>{
+      if(dead)return;port=createJobSfx();const newest=pending;pending=null;play(newest);
+    }).catch(()=>{pending=null;failed=true;});
+  }
+  return {play,dispose(){if(dead)return;dead=true;pending=null;try{port?.stopAll?.();}catch{}}};
+}
+
 export function createFoodPresentation(input) {
   const {root,scene,camera,renderer,look,profile,kit,clock,onAction,feedback}=input||{};
-  if(!root||!scene?.add||!camera?.isPerspectiveCamera||!renderer||!FOOD_PROFILES.includes(profile)||look?.version!==1||!look.jobs||!look.stations||!look.frame||!look.budgets||!Array.isArray(look.foods)||!Array.isArray(look.states?.order)||typeof clock?.now!=='function')return foodError('food_presentation_ports_required');
-  const hud=createFoodHud({root,look,profile,kit,clock,onAction,feedback});if(!hud.ok)return hud;
+  const sound=createFoodSound(input?.sfx);
+  let hud,object;
+  try {
+  if(!root||!scene?.add||!camera?.isPerspectiveCamera||!renderer||!FOOD_PROFILES.includes(profile)||look?.version!==1||!look.jobs||!look.stations||!look.frame||!look.budgets||!Array.isArray(look.foods)||!Array.isArray(look.states?.order)||typeof clock?.now!=='function'){sound.dispose();return foodError('food_presentation_ports_required');}
+  hud=createFoodHud({root,look,profile,kit,clock,onAction,feedback:beat=>{
+    sound.play(beat.sfx);try{feedback?.(beat);}catch{}
+  }});if(!hud.ok){sound.dispose();return hud;}
   // Capture each unit only when first written. Equality with the last write is
   // a temporary lease: another owner may save our value and later return it.
   const original={position:new THREE.Vector3(),quaternion:new THREE.Quaternion(),fov:0,aspect:0,view:null};
@@ -21,7 +40,7 @@ export function createFoodPresentation(input) {
   let wrotePose=false,wroteFov=false,wroteView=false,externalAspect,hasExternalAspect=false;
   const fitKey={fov:NaN,x:NaN,y:NaN,w:NaN,h:NaN,width:NaN,height:NaN};
   let fitView=false,fitFov=false;
-  const object=new THREE.Group();object.name='food-presentation';scene.add(object);
+  object=new THREE.Group();object.name='food-presentation';scene.add(object);
   // Host may supply exact room/actor usage. Otherwise the already rendered host
   // frame is conservatively treated as static and the D3 actor reserve remains.
   const baseline=scene.userData.foodRoomBudget;
@@ -161,7 +180,7 @@ export function createFoodPresentation(input) {
     },
     get budget(){return budget();},get state(){return hud.state;},get layout(){return hud.layout;},get liveCount(){return servings.size;},get lastBudget(){return lastBudget;},
     dispose(){
-      if(dead)return;hud.dispose();dead=true;
+      if(dead)return;dead=true;sound.dispose();hud.dispose();
       for(const s of servings.values())s.dispose();servings.clear();for(const p of Object.values(parts))p.dispose();parts={};object.removeFromParent();object.clear();
       let projectionRestored=false;
       if(wroteView&&ownsView()){
@@ -172,4 +191,7 @@ export function createFoodPresentation(input) {
       if(wrotePose&&ownsPose()){camera.position.copy(original.position);camera.quaternion.copy(original.quaternion);camera.updateMatrixWorld();}
     }
   };
+  } catch(error) {
+    sound.dispose();try{hud?.dispose();}catch{}object?.removeFromParent();object?.clear();throw error;
+  }
 }

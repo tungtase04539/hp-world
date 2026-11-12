@@ -6,7 +6,7 @@ let owner = null;
 const neutral = Object.freeze({ moveMul: 1, canRun: true, heavyTaskMul: 1 });
 export const needsEffects = () => owner ? effects(owner.values) : neutral;
 
-/** Grey-box HUD: D2 need symbols are absent on this base. No art is invented.
+/** Needs HUD uses the approved D2 symbols beside its HTML labels.
  * I1 supplies the resolved flag, parsed tables, decoded STATS subscription and
  * viewer identity. Solo refresh uses the adapter's authoritative local state.
  */
@@ -32,6 +32,14 @@ export function mountNeedsHud({ host, tables, enabled = getV2Enabled(), viewerId
     ring.setAttribute('aria-label', words[stat]); ring.setAttribute('aria-valuemin', String(rule.min)); ring.setAttribute('aria-valuemax', String(rule.max));
     const value = doc.createElement('span'); value.className = 'v2-need-value'; ring.appendChild(value);
     const label = doc.createElement('span'); label.className = 'v2-need-label'; label.textContent = words[stat];
+    if (typeof doc.createElementNS === 'function') {
+      const ns = 'http://www.w3.org/2000/svg', icon = doc.createElementNS(ns, 'svg');
+      icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('width', '18'); icon.setAttribute('height', '18');
+      icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('focusable', 'false'); icon.style.verticalAlign = 'middle';
+      const use = doc.createElementNS(ns, 'use'), sprite = new URL('../../assets/v2/d2-icons.svg', import.meta.url);
+      sprite.hash = stat === 'hunger' ? 'd2-need-bung-no' : 'd2-need-suc';
+      use.setAttribute('href', sprite.href); icon.appendChild(use); label.appendChild(icon);
+    }
     const status = doc.createElement('span'); status.className = 'v2-need-status';
     group.appendChild(ring); group.appendChild(label); group.appendChild(status); rings.appendChild(group);
     nodes[stat] = { group, ring, value, status };

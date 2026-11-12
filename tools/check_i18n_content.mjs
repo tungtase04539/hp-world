@@ -138,9 +138,41 @@ export function compareContentBaseline(findings, baseline) {
 }
 
 function diagnostic(file, code, name, message) { return { file, pointer: '', code, name, message }; }
+// root is canonical; only the caller's root may have been reached through a link.
+function checkedContentPath(root, file, directory = false) {
+  const components = file.split('/');
+  let target = root;
+  for (let i = 0; i < components.length; i++) {
+    target = path.join(target, components[i]);
+    const rel = components.slice(0, i + 1).join('/');
+    let stat;
+    try { stat = fs.lstatSync(target); }
+    catch (error) {
+      return { missing: error.code === 'ENOENT', error: diagnostic(file, 'READ_ERROR', 'ContentFileError',
+        `Cannot inspect content path (${error.code ?? 'unknown'})`) };
+    }
+    if (stat.isSymbolicLink())
+      return { error: diagnostic(rel, 'SYMLINK', 'ContentFileError', 'Content symlinks are not scanned') };
+    if (i < components.length - 1 || directory) {
+      if (!stat.isDirectory()) return { error: diagnostic(rel, 'READ_ERROR', 'ContentFileError', 'Content path component is not a directory') };
+    } else if (!stat.isFile()) {
+      return { error: diagnostic(file, 'READ_ERROR', 'ContentFileError', 'Content input must be a regular file') };
+    }
+  }
+  return { path: target };
+}
 function readJSON(root, file) {
+  const checked = checkedContentPath(root, file);
+  if (checked.error) return checked;
   let bytes;
-  try { bytes = fs.readFileSync(path.join(root, file)); }
+  try {
+    const fd = fs.openSync(checked.path, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0));
+    try {
+      if (!fs.fstatSync(fd).isFile())
+        return { error: diagnostic(file, 'READ_ERROR', 'ContentFileError', 'Content input must be a regular file') };
+      bytes = fs.readFileSync(fd);
+    } finally { fs.closeSync(fd); }
+  }
   catch (error) { return { error: diagnostic(file, 'READ_ERROR', 'ContentFileError', `Cannot read JSON file (${error.code ?? 'unknown'})`) }; }
   let text;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
@@ -149,9 +181,9 @@ function readJSON(root, file) {
   catch (error) { return { error: diagnostic(file, 'INVALID_JSON', 'ContentJSONError', error.message) }; }
 }
 function policyFor(root, required) {
-  if (!required && !fs.existsSync(path.join(root, POLICY_FILE)))
-    return { value: { version: 1, exclusions: [], baseline: { findings: [], perFile: [] } } };
   const result = readJSON(root, POLICY_FILE);
+  if (!required && result.missing)
+    return { value: { version: 1, exclusions: [], baseline: { findings: [], perFile: [] } } };
   if (result.error) return { error: { ...result.error, code: 'INVALID_POLICY', name: 'ContentPolicyError' } };
   try {
     const p = result.value;
@@ -182,8 +214,10 @@ function contentFiles(root, files, errors) {
   const found = [], pending = ['content'];
   while (pending.length) {
     const dir = pending.pop();
+    const checked = checkedContentPath(root, dir, true);
+    if (checked.error) { errors.push(checked.error); continue; }
     let entries;
-    try { entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true }); }
+    try { entries = fs.readdirSync(checked.path, { withFileTypes: true }); }
     catch (error) {
       errors.push(diagnostic(dir, 'READ_ERROR', 'ContentFileError', `Cannot list content directory (${error.code ?? 'unknown'})`));
       continue;
@@ -202,6 +236,13 @@ function contentFiles(root, files, errors) {
 export function auditContent({ root = '.', files, ci = false } = {}) {
   const report = { version: 1, mode: ci ? 'ci' : 'strict', ok: false, files: 0, scannedFiles: 0, excludedFiles: 0,
     findings: [], errors: [], inventory: [], comparison: null };
+  try {
+    root = fs.realpathSync(root);
+    if (!fs.lstatSync(root).isDirectory()) throw new TypeError('Selected root must be a directory');
+  } catch (error) {
+    report.errors.push(diagnostic('', 'READ_ERROR', 'ContentFileError', `Cannot resolve content root (${error.code ?? error.message})`));
+    return report;
+  }
   const policy = policyFor(root, ci);
   if (policy.error) { report.errors.push(policy.error); return report; }
   let selected;
@@ -222,7 +263,8 @@ export function auditContent({ root = '.', files, ci = false } = {}) {
   }
   report.findings.sort(findingOrder);
   report.errors.sort((a, b) => order(a.file, b.file) || order(a.code, b.code));
-  if (ci) {
+  if (ci && report.errors.length === 0) {
+    // An unreadable tree cannot establish that recorded findings were repaired.
     // A scoped audit compares only its selected files; omission is never reported as a fix.
     const scope = new Set(selected);
     const recorded = policy.value.baseline.findings;
@@ -258,7 +300,7 @@ function runCLI(args) {
     options = optionsFor(args);
     report = auditContent(options);
     if (options.capture && !report.errors.length) {
-      const policy = policyFor(options.root, true);
+      const policy = policyFor(fs.realpathSync(options.root), true);
       if (policy.error) { report.errors.push(policy.error); report.ok = false; }
       else {
         const next = { ...policy.value, baseline: { findings: report.findings, perFile: fileCounts(report.findings) } };
