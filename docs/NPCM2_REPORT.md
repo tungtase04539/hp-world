@@ -160,3 +160,7 @@ NPCM4 must add JPEG decoding to the npc5 texture pool, consume the joint-local s
 NPCM6 owns atlas integration; NPCM8 owns artifact ingestion; NPCM9 owns in-game visuals and performance. The trial bodies have no D4 identity row. No paid API calls, installs, downloads, new art, release, deployment or push were performed. No child agents were used.
 
 STATUS: GO
+
+## Rà soát 12/11: tint `skin` và `bottom` chỉ mang tính tham khảo
+
+`tint.skin` (#0f0906 / #050605) và `tint.bottom` của trial_f (#0f0e0b) gần đen vì vùng lấy mẫu nửa trước đầu dính tóc/đảo atlas tối. Đúng đặc tả nhưng KHÔNG phải màu da. NPCM4/NPCM6/D4 impostor KHÔNG dùng `skin` làm màu nền tô lại cho tới khi sửa lấy mẫu (chỉ lấy đỉnh mặt, lọc độ sáng/bão hoà, thêm kiểm tra luma hợp lý trong `validate.mjs` kèm control đỏ, dựng lại manifest/fixture bằng Blender trên Mac). Việc theo dõi: `phaseD/jobs/NPCM2-FOLLOWUP.md`.
