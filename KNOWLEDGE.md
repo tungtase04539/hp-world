@@ -2478,6 +2478,17 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     "Task: <…>.md" trong tệp việc (chỉ trong phaseD/jobs, ghi MAC_SPEC_ALIAS), không có ⇒ MAC_BADJOB một lần và KHÔNG nhận. Cùng lần: macq nhận
     tối đa 3 việc/lượt (MAC_ADMIT; RAM đã hứa trong lượt trừ vào freeMB, GPU vừa nhận tính vào GPU_SLOTS) — trước đó 1 việc/lượt nên 19 việc sẵn sàng
     mất ~20 phút mới vào. Phát hiện: HOSTQ_STALL cùng một việc > 3 lần liên tiếp là lỗi cấu hình, không phải chậm — stallwatch/selfcheck phải báo.
+94. **Lượt macq 10–13 phút vì mỗi ssh ~6 s ⇒ 24 việc sẵn sàng chỉ vào 3 việc/lượt** (12/11 17:54–18:07): laptop lại rò bộ nhớ nhân (pool 11 GB sau
+    26 giờ, `bash -c true` 8 s). Lượt cũ: poll TUẦN TỰ từng việc đang chạy (16 × ssh) + gọi `status` cho TỪNG ứng viên + gửi bài tuần tự.
+    Sửa (mac-kit/macq.mjs, bản cũ `.pre-fastpoll`): poll song song các việc đã có `.sent` (`pollConcurrency` 6), MỘT `status`/lượt (slot tính
+    `running+admitted`, RAM qua reservedMB), `admitPerTick` 8 trong macq.config.json; gửi bài/hoàn tất VẪN tuần tự vì `_mirror.git` ref `base` và repo
+    dùng chung (song song ⇒ "cannot lock ref"). Kết quả: lượt đầu sau sửa nhận 8 việc trong 1 phút. Phát hiện: QUEUED/DEPS_OK nhiều mà HOSTQ_START
+    thưa ⇒ đo thời gian 1 ssh + bash trước khi nghi logic; tests/mackit.test.mjs có 13 ca hỏng SẴN từ trước (giống hệt trên `.pre-admit3`).
+95. **Hai tài khoản Codex trên Mac: 1 % KHÔNG cùng cỡ** (12/11 17:55): pickAccount chia việc theo độ gấp (trần − % đã dùng)/giờ tới reset, nhưng
+    1 % x500 ≈ 130–180 tr token còn 1 % x20 ≈ 16–49 tr (đo từ `token_count` trong rollout-*.jsonl) ⇒ x20 vừa reset vẫn lấy 35 % việc, x500 chậm nhịp
+    (23 %, 1 %/giờ, cần 1,3). Sửa: `<name>_scale` trong pickAccount (mac-kit/oa_codex_mac.mjs, bản cũ `.pre-scale`), Mac
+    `~/hp-world-work/macq/accounts.json` `mac_scale: 4` ⇒ ~90 % việc sang x500 (đo trên Mac 90,3 %). Đo nhịp: ssh hp-mac '/opt/homebrew/bin/node -'
+    (node KHÔNG có trong PATH của ssh) đọc `rate_limits.primary` + `last_token_usage` theo thời gian.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
