@@ -205,3 +205,9 @@ the downstream TXP1 task. The two base-fixture orphan signals remain separately
 pending user approval under the host rule.
 
 STATUS: GO
+
+## Ghi chú cho nơi dùng (soát 13/11)
+
+- `drawUiText(..., maxW)` chỉ là chặn an toàn: canvas nén chữ theo chiều ngang nên dấu tiếng Việt méo. Nơi dùng phải `uiWrap` hoặc giảm cỡ chữ trước, không dựa vào `maxW`.
+- `uiWrap(..., maxLines)` cắt phần dư im lặng, không có dấu `…`. Nơi dùng cần tự đo và đảm bảo đủ dòng, hoặc dựng dấu `…` bằng UiText có kiểu.
+- `userText` đọc `ok`/`text` của phán quyết kiểm duyệt (mã tin cậy); nếu sau này coi phán quyết là dữ liệu không tin cậy thì phải ép thuộc tính dữ liệu thường.
