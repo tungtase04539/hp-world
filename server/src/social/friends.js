@@ -22,6 +22,7 @@ import { SPAWNS, nearestSpawn } from '../../../js/shared/spawns.js';
 import { canDm, canFreeDm, canFriendByCode, canFriendByTea, readsFree, teaInviteAllowed } from '../../../js/shared/trust.js';
 import { isAgeBand, msUntilVnMidnight, vnDayKey } from '../../../js/shared/safety.js';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
 import { isUuid } from '../chat/util.js';
 import { createKeyedLimiter, ipKey, isExemptIp } from '../game/ratelimit.js';
 
@@ -805,6 +806,7 @@ export function register(app, social) {
   // GET /v1/friends — danh sách bạn + khả năng nhắn tin của MÌNH tới từng người.
   app.http.get('/v1/friends', async (req) => {
     const me = await accountOf(req);
+    await gateActor(app, me, { playtime: true });
     const acc = await accountRow(me);
     const meS = social.sessionOf(me);
     const meBand = meS?.ageBand ?? acc.age_band ?? null;
@@ -846,6 +848,7 @@ export function register(app, social) {
   // POST /v1/friends/code — tạo mã trao tay (chỉ lưu sha256; đang shadow → mã GIẢ không lưu).
   app.http.post('/v1/friends/code', async (req) => {
     const me = await accountOf(req);
+    await gateActor(app, me, { playtime: true });
     const acc = await accountRow(me);
     if (!switchOn('codes')) throw httpError(403, API_ERR.FRIEND_DENIED);
     if (acc.status !== 'active') throw httpError(403, API_ERR.FRIEND_DENIED);
@@ -880,6 +883,7 @@ export function register(app, social) {
   // POST /v1/friends/redeem { code, confirm? } — thứ tự xét ĐÚNG §2.7 / D1-9.
   app.http.post('/v1/friends/redeem', async (req) => {
     const me = await accountOf(req);
+    await gateActor(app, me, { playtime: true });
     const acc = await accountRow(me);
     const body = req.json && typeof req.json === 'object' ? req.json : {};
     if (!switchOn('codes')) throw httpError(403, API_ERR.FRIEND_DENIED);
@@ -949,6 +953,7 @@ export function register(app, social) {
     return { friend: { fno: res.fnoB, displayName: maker?.display_name || '', via: 'code' } };
   }, { rateLimit: authRate });
 
+  // Safety self-service keeps ownership + tombstone checks, even while banned or over budget.
   // POST /v1/friends/remove { fno } — xoá cả hai dòng.
   app.http.post('/v1/friends/remove', async (req) => {
     const me = await accountOf(req);
@@ -983,6 +988,7 @@ export function register(app, social) {
   // POST /v1/friends/prefs { showArea?, showOnline?, teaInvites? } — thiếu trường nào giữ nguyên trường đó.
   app.http.post('/v1/friends/prefs', async (req) => {
     const me = await accountOf(req);
+    await gateActor(app, me, { playtime: true });
     if (!prefsLimiter.take(me)) throw httpError(429, API_ERR.RATE_LIMITED);
     const acc = await accountRow(me);
     const b = req.json && typeof req.json === 'object' ? req.json : {};

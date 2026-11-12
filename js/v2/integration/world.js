@@ -5,7 +5,7 @@ import {mountFuelChip} from '../../jobs4/transport/fuel_chip.js';
 import {installTransportVehicles} from '../vehicle_kit.js';
 import {acquireVehicleTemplate} from '../../vehicles.js';
 import {on} from '../../gamehooks.js';
-import {purchaseEligibility} from '../../shared/v2/world/objects.js';
+import {purchaseEligibility,zoneOf} from '../../shared/v2/world/objects.js';
 
 const installations=new WeakMap();
 const worldPortBindings=new WeakMap();
@@ -164,8 +164,42 @@ export async function startI1World(game,{content,solo,ports,now,signal,uiState,n
       })});
     const startWorldV2=gameCtx=>bootstrap(gameCtx);
     world=await startWorldV2(game);
-    own(()=>world?.dispose());
+    let restoreStreetNews=()=>{};
+    own(()=>{try{restoreStreetNews();}finally{world?.dispose();}});
     if(!current())throw Error('i1_session_unavailable');
+    if(world.enabled&&typeof world.events?.active==='function'){
+      const {streetNewsRows}=await import('../../phone/street_news.js');
+      if(!current())throw Error('i1_session_unavailable');
+      const oldNews=Object.getOwnPropertyDescriptor(game,'v2StreetNews');
+      const streetNews=Object.freeze({version:1,
+        rows(limit){
+          try{
+            if(!current())return [];
+            const nowMs=world.ctx.nowMs(),position=world.ctx.player.pos();
+            const playerZone=zoneOf(world.ctx.tables,position.x,position.z);
+            const language=(doc??globalThis.document)?.documentElement?.lang==='en'?'en':'vi';
+            const zoneName=id=>{
+              const name=world.ctx.tables.transit_geo.zones.find(zone=>zone.id===id)?.name;
+              return typeof name==='string'?name:name?.[language]??name?.vi??id;
+            };
+            return streetNewsRows(world.events.active(),{playerZone,zoneName,nowMs,limit});
+          }catch{return [];}
+        },
+        directions(position){try{return current()?world.ctx.map.setDestination(position):[];}catch{return [];}}
+      });
+      const getNews=()=>streetNews,newsBinding={old:oldNews,dead:false};
+      // Read-only descriptors use getter identity for the same lifetime chain
+      // as worldV2Ports, so overlapping sessions cannot revive a dead owner.
+      worldPortBindings.set(getNews,newsBinding);
+      restoreStreetNews=()=>{
+        newsBinding.dead=true;
+        if(game.v2StreetNews!==streetNews)return;
+        let prior=oldNews;
+        while(worldPortBindings.get(prior?.get)?.dead)prior=worldPortBindings.get(prior.get).old;
+        if(prior)Object.defineProperty(game,'v2StreetNews',prior);else delete game.v2StreetNews;
+      };
+      Object.defineProperty(game,'v2StreetNews',{configurable:true,enumerable:true,get:getNews});
+    }
     const backend={transact:body=>current()?(solo?solo.adapters.fleet.transact(body):ports.fleet(body)):fail('session_unavailable'),
       refill:body=>{
         const snap=vehicle.snapshot(),selected=snap?.authoritative,p=game.pState?.pos;

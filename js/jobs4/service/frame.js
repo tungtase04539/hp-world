@@ -1,14 +1,33 @@
 import { SERVICE_DESIGN } from '../../shared/v2/jobs/service/design.js';
 
+const FRAME_COPY = {
+  cancel: { vi: 'Bỏ ca · Esc', en: 'Leave shift · Esc' },
+  leftOn: { vi: 'Tay trái: bật', en: 'Left-handed: on' },
+  leftOff: { vi: 'Tay trái: tắt', en: 'Left-handed: off' },
+  holdOn: { vi: 'Chạm để giữ: bật', en: 'Tap to hold: on' },
+  holdOff: { vi: 'Chạm để giữ: tắt', en: 'Tap to hold: off' },
+  feedback: {
+    perfect: { vi: 'Chuẩn!', en: 'Perfect!' },
+    good: { vi: 'Khá', en: 'Good' },
+    ok: { vi: 'Được', en: 'OK' },
+    miss: { vi: 'Lệch', en: 'Miss' },
+    soft_fail: { vi: 'Hỏng một chút', en: 'Small mistake' },
+    streak: { vi: 'Liền tay ×{n}', en: 'Streak ×{n}' },
+    step_done: { vi: 'Xong {step}', en: 'Done {step}' },
+    task_done: { vi: 'Xong ca!', en: 'Shift complete!' },
+  },
+};
+
 // G6_SERVICE_CONTRACT_V1. G14 owns the kit; this module owns job composition only.
 export function createServiceFrame(options) {
   const { root, task, kit, clock, runner, camera, scene, assets, sfx, bowEye, tier = 1 } = options || {};
   if (!root?.ownerDocument || !task || typeof clock?.now !== 'function' || !runner || !['record', 'finish', 'cancel'].every(k => typeof runner[k] === 'function') || !kit?.render || !['MiniGameFrame', 'QualityMeter', 'ShiftTimer'].every(k => typeof kit.render[k] === 'function') || !['update', 'glyph', 'ensureCss'].every(k => typeof kit[k] === 'function')) throw new TypeError('invalid_service_mount');
+  const lang = options.lang === 'en' ? 'en' : 'vi';
   const doc = root.ownerDocument, cleanups = [], cleanupErrors = [];
   let disposed = false, cancelled = false, lastMs = -1;
   const settings = { leftHanded: false, tapToHold: false, reducedMotion: false, ...options.settings };
   const make = (tag, className, text) => { const el = doc.createElement(tag); el.className = className; if (text !== undefined) el.textContent = text; return el; };
-  const title = options.title || SERVICE_DESIGN.rows.find(j => j.id === task.jobId)?.name.vi || task.jobId;
+  const title = options.title || SERVICE_DESIGN.rows.find(j => j.id === task.jobId)?.name[lang] || task.jobId;
   kit.ensureCss();
   if (!doc.head.querySelector?.('[data-g6-service-css]')) {
     const link = doc.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('../../../css/v2/service.css', import.meta.url).href;
@@ -29,7 +48,7 @@ export function createServiceFrame(options) {
   timer.append(timerElement); quality.append(qualityElement);
   timer.setAttribute('data-service-slot', 'timer'); quality.setAttribute('data-service-slot', 'quality');
   header.append(chip, timer, quality, step);
-  const leave = make('button', 'g6-secondary g6-leave', 'Bỏ ca · Esc'); leave.type = 'button'; leave.setAttribute('data-service-action', 'cancel'); leave.setAttribute('data-service-slot', 'leave');
+  const leave = make('button', 'g6-secondary g6-leave', FRAME_COPY.cancel[lang]); leave.type = 'button'; leave.setAttribute('data-service-action', 'cancel'); leave.setAttribute('data-service-slot', 'leave');
   const left = make('button', 'g6-secondary', ''), hold = make('button', 'g6-secondary', '');
   for (const b of [left, hold]) b.type = 'button';
   left.setAttribute('data-service-action', 'left-handed'); hold.setAttribute('data-service-action', 'tap-to-hold');
@@ -68,8 +87,8 @@ export function createServiceFrame(options) {
     element.setAttribute('data-left-handed', String(settings.leftHanded));
     element.setAttribute('data-tap-to-hold', String(settings.tapToHold));
     element.setAttribute('data-motion', settings.reducedMotion ? 'reduced' : 'full');
-    left.textContent = `Tay trái: ${settings.leftHanded ? 'bật' : 'tắt'}`;
-    hold.textContent = `Chạm để giữ: ${settings.tapToHold ? 'bật' : 'tắt'}`;
+    left.textContent = FRAME_COPY[settings.leftHanded ? 'leftOn' : 'leftOff'][lang];
+    hold.textContent = FRAME_COPY[settings.tapToHold ? 'holdOn' : 'holdOff'][lang];
     left.setAttribute('aria-pressed', String(settings.leftHanded)); hold.setAttribute('aria-pressed', String(settings.tapToHold));
   }
   function dispose() {
@@ -137,7 +156,11 @@ export function createServiceFrame(options) {
       feedbackNode.setAttribute('data-grade', grade); feedbackNode.setAttribute('data-token', model.token);
       feedbackNode.style.setProperty('--g6-feedback-color', `var(--${model.token})`);
       feedbackShape.setAttribute('data-shape', model.shape);
-      feedbackWord.textContent = model.word.replace(/\{([a-z]+)\}/g, (_match, key) => typeof values[key] === 'string' || Number.isFinite(values[key]) ? String(values[key]) : '');
+      // Translate only this grade's canonical D5 word. Custom strings and leaf
+      // placeholder values stay verbatim; the stored task remains authoritative.
+      const copy = FRAME_COPY.feedback[grade];
+      const template = lang === 'en' && model.word === copy?.vi ? copy.en : model.word;
+      feedbackWord.textContent = template.replace(/\{([a-z]+)\}/g, (_match, key) => typeof values[key] === 'string' || Number.isFinite(values[key]) ? String(values[key]) : '');
       if (model.sfx) sfx?.play?.(model.sfx, { grade, atMs: clock.now() });
     },
     update(elapsedMs = clock.now()) {

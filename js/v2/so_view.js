@@ -7,6 +7,8 @@ const glyphs=Object.freeze({landmarks:'opera',cong_trinh:'museum',stories:'guide
 const text=(value,lang='vi')=>typeof value==='string'?value:value?.[lang]??value?.vi??'';
 const number=(v,lang='vi')=>new Intl.NumberFormat(lang==='en'?'en':'vi-VN',{maximumFractionDigits:1}).format(v);
 const tr=(lang,vi,en)=>lang==='en'?en:vi;
+const validProgress=value=>Number.isSafeInteger(value?.total)&&value.total>0&&Number.isSafeInteger(value.confirmed)&&value.confirmed>=0&&value.confirmed<=value.total&&Number.isFinite(value.pct)&&value.pct>=0&&value.pct<=100?value:null;
+const progressLabel=(progress,lang)=>progress?number(progress.confirmed,lang)+' / '+number(progress.total,lang):tr(lang,'Đang tải tiến độ…','Loading progress…');
 const src=path=>new URL('../../'+path,import.meta.url).href;
 export function loadSoStyle(){
  loadApps4Style();
@@ -149,36 +151,44 @@ export function mountJournal(host,ctx,params,service){
  const retry=action(root,tr(lang,'Thử lại','Retry'),()=>service.refresh(),'refresh');retry.hidden=true;
  function renderIndex(){
   index.replaceChildren();const state=service.state,catalog=service.content?.catalog;if(!catalog)return;
-  const overall=state?.progress?.overall??{confirmed:0,total:281,pct:0},pending=Object.values(state?.entries??{}).filter(e=>e.state==='seen_unconfirmed').length;
+  const overall=validProgress(state?.progress?.overall),pending=Object.values(state?.entries??{}).filter(e=>e.state==='seen_unconfirmed').length;
   const card=node(index,'section',null,'so16-progress-card'),ring=node(card,'div',null,'so16-ring');
-  ring.setAttribute('role','progressbar');ring.setAttribute('aria-label',tr(lang,'Tiến độ Sổ Hải Phòng','Journal progress'));ring.setAttribute('aria-valuemin','0');ring.setAttribute('aria-valuemax','100');ring.setAttribute('aria-valuenow',String(overall.pct));ring.style.setProperty('--so-progress',overall.pct+'%');
-  node(ring,'strong',number(overall.pct,lang)+' %');node(ring,'small',tr(lang,'đã mở','opened'));
-  const words=node(card,'div');node(words,'strong',number(overall.confirmed,lang)+' / 281 '+tr(lang,'mục','entries'));
+  ring.setAttribute('role','progressbar');ring.setAttribute('aria-label',tr(lang,'Tiến độ Sổ Hải Phòng','Journal progress'));ring.setAttribute('aria-valuemin','0');ring.setAttribute('aria-valuetext',progressLabel(overall,lang));
+  if(overall){ring.setAttribute('aria-valuemax',String(overall.total));ring.setAttribute('aria-valuenow',String(overall.confirmed));}
+  ring.style.setProperty('--so-progress',(overall?.pct??0)+'%');
+  node(ring,'strong',overall?number(overall.pct,lang)+' %':'—');node(ring,'small',overall?tr(lang,'đã mở','opened'):tr(lang,'Đang tải','Loading'));
+  const words=node(card,'div');node(words,'strong',progressLabel(overall,lang)+(overall?' '+tr(lang,'mục','entries'):''));
   node(words,'p',tr(lang,'Đang chờ xác nhận ','Awaiting confirmation ')+number(pending,lang));
   node(words,'small',tr(lang,'Đi từng góc phố, ghi từng điều hay.','Explore a corner, keep a memory.'));
   const pages=node(index,'nav',null,'so16-pages');pages.setAttribute('aria-label',tr(lang,'Tám trang Sổ','Eight journal pages'));
   for(const definition of catalog.pages.definitions){
    const b=action(pages,text(definition.title,lang),()=>{page=definition.id;entryId=null;filter=zone='all';render();},glyphs[definition.id]);
    b.classList.add('so16-page-tile');b.dataset.page=definition.id;b.setAttribute('aria-pressed',String(page===definition.id));
-   const progress=state?.progress?.pages?.[definition.id]??{confirmed:0,total:definition.total,pct:0};
-   node(b,'small',progress.confirmed+' / '+progress.total);
-   const bar=node(b,'progress');bar.max=definition.total;bar.value=progress.confirmed;bar.setAttribute('aria-label',text(definition.title,lang));
+   const progress=validProgress(state?.progress?.pages?.[definition.id]);
+   node(b,'small',progressLabel(progress,lang));
+   const bar=node(b,'progress');if(progress){bar.max=progress.total;bar.value=progress.confirmed;}bar.setAttribute('aria-label',text(definition.title,lang));bar.setAttribute('aria-valuetext',progressLabel(progress,lang));
   }
-  const earned=state?.rewards;
-  if(earned?.titles?.length||earned?.prints?.length){
+  const earned=state?.rewards,frames=[...new Map(frameChoices(state,catalog,lang).map(frame=>[frame.id,frame])).values()];
+  if(earned?.titles?.length||earned?.prints?.length||frames.length){
    const rewards=node(index,'section',null,'so16-earned');node(rewards,'h3',tr(lang,'Dấu mốc đã giữ','Milestones kept'));
-   for(const id of earned.titles){
+   for(const id of earned.titles??[]){
     const title=service.content.titles?.[id]?.title;
     if(title)node(rewards,'p',text(title,lang));
    }
-   if(earned.prints.length)node(rewards,'p',number(earned.prints.length,lang)+tr(lang,' bản in công trình',' architectural prints'));
+   if(earned.prints?.length)node(rewards,'p',number(earned.prints.length,lang)+tr(lang,' bản in công trình',' architectural prints'));
+   if(frames.length){
+    node(rewards,'h4',tr(lang,'Khung ảnh đã có','Owned photo frames'));
+    for(const frame of frames)node(rewards,'p',frame.label);
+    node(rewards,'small',tr(lang,'Dùng các khung ảnh này trong Album.','Use these frames in Album.'));
+    if(ctx.openApp)action(rewards,tr(lang,'Mở Album','Open Album'),()=>ctx.openApp('album'),'camera');
+   }
   }
  }
  function renderGrid(catalog,state){
   const def=catalog.pages.definitions.find(p=>p.id===page);if(!def){node(book,'p',tr(lang,'Chọn một trang để lật Sổ.','Choose a page to open the journal.'),'so16-welcome');return;}
   const header=node(book,'header',null,'so16-page-heading');
   action(header,tr(lang,'Mục lục','Index'),()=>{page=null;entryId=null;render();},'back');
-  node(header,'h3',text(def.title,lang));const p=state?.progress?.pages?.[page];node(header,'small',(p?.confirmed??0)+' / '+def.total);
+  node(header,'h3',text(def.title,lang));node(header,'small',progressLabel(validProgress(state?.progress?.pages?.[page]),lang));
   const path=catalog.pages.layout.layouts.header.files[def.interimPage];
   if(path){const image=node(book,'img',null,'so16-page-strip');image.src=src(path);image.alt='';}
   const filters=node(book,'div',null,'so16-filters');
