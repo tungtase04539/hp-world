@@ -114,6 +114,12 @@ export function freezeCaptureClock(file, bytes) {
   return { body, source: { file, ...clock, inputSha256: hash(bytes), servedSha256: hash(body) } };
 }
 
+export function finalizeIdentityResult(result) {
+  if (result.serverErrors.length && !result.errors.includes('identity server errors after cleanup')) result.errors.push('identity server errors after cleanup');
+  result.pass = result.pass === true && result.errors.length === 0 && result.serverErrors.length === 0;
+  return result;
+}
+
 async function assetDirectory(pin, out) {
   ensure(git(['cat-file', '-t', pin]).toString().trim() === 'commit', 'local ASSETS_SHA commit required');
   const refs = git(['for-each-ref', '--format=%(refname)', 'refs/heads/assets-storage', 'refs/heads/npcm*/storage']).toString().trim().split('\n').filter(Boolean);
@@ -210,6 +216,7 @@ async function proxyProbe(page) {
 
 export async function runIdentity({ base, out }) {
   ensure(/^[a-f0-9]{40}$/.test(base), '--base SHA required'); out = path.resolve(out); fs.mkdirSync(out, { recursive: true });
+  ensure(fs.readdirSync(out).length === 0, 'fresh empty evidence directory required: ' + out);
   const save = (name, data) => fs.writeFileSync(path.join(out, name), JSON.stringify(data, null, 2) + '\n');
   const now = V2_CLOCK_EPOCH_MS + 10 * GAME_DAY_S * 1000 / 24, views = viewsAt(now);
   const result = { schema: 'npcm-identity/2', base, candidate: git(['rev-parse', 'HEAD']).toString().trim(), startedAt: new Date().toISOString(),
@@ -221,7 +228,8 @@ export async function runIdentity({ base, out }) {
     baselineCaptures: BASE_PAIRS * 2, independentBasePairs: BASE_PAIRS, candidateRuns: CANDIDATE_RUNS,
     noisePolicy: 'componentwise maximum of all BASE pairs; every candidate must pass against every BASE; no masks or added tolerance',
     views, rows: [], runs: [], errors: [], serverErrors: [], lease: false, closed: false };
-  let release, browser, server, variant = captureModes[0], captureArm; const baseCache = new Map(), requests = [];
+  let release, browser, server, variant = captureModes[0], captureArm; const baseCache = new Map(), requests = [], activeResponses = new Set();
+  const drainResponses = async () => { while (activeResponses.size) await Promise.allSettled([...activeResponses]); };
   const onSignal = () => { void browser?.close().catch(() => {}); server?.closeAllConnections(); };
   process.once('SIGTERM', onSignal); process.once('SIGINT', onSignal);
   try {
@@ -233,7 +241,8 @@ export async function runIdentity({ base, out }) {
     const partBytes = Number(fs.readFileSync(path.join(ROOT, 'js/glbparts.js'), 'utf8').match(/GLB_PART_BYTES\s*=\s*(\d+)/)?.[1] ?? 24000000);
     const assetPath = relative => [path.join(ROOT, relative), path.join(result.assets.directory, relative)].find(file => fs.existsSync(file) && fs.statSync(file).isFile());
     const fallback = createAssetFallback({ pin, partBytes, exists: relative => !!assetPath(relative), readBlob: relative => git(['show', pin + ':' + relative]) });
-    server = http.createServer(async (req, res) => {
+    const serve = async (req, res) => {
+      const arm = captureArm, mode = variant;
       let relative, code = 200, body;
       try {
         relative = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname).slice(1) || 'index.html';
@@ -245,19 +254,25 @@ export async function runIdentity({ base, out }) {
           if (file) { res.setHeader('Content-Length', fs.statSync(file).size); if (req.method === 'HEAD') res.end(); else await pipeline(fs.createReadStream(file), res); return; }
           const resolved = fallback.resolve('http://127.0.0.1/' + relative);
           if (resolved) { body = resolved.body; res.setHeader('Content-Type', resolved.contentType); }
-        } else if (variant.startsWith('base')) {
+        } else if (mode.startsWith('base')) {
           if (!baseCache.has(relative)) { try { baseCache.set(relative, git(['show', base + ':' + relative])); } catch { baseCache.set(relative, null); } }
           body = baseCache.get(relative);
         } else if (fs.existsSync(path.join(ROOT, relative)) && fs.statSync(path.join(ROOT, relative)).isFile()) body = fs.readFileSync(path.join(ROOT, relative));
         if (!body) { code = 404; res.writeHead(code); res.end(); return; }
         const frozen = freezeCaptureClock(relative, body);
         if (frozen) {
-          (result.visualClockSources[captureArm] ??= {})[relative] = frozen.source;
+          (result.visualClockSources[arm] ??= {})[relative] = frozen.source;
           body = frozen.body;
         }
         res.setHeader('Content-Length', body.length); res.writeHead(code); res.end(req.method === 'HEAD' ? undefined : body);
-      } catch (error) { code = 500; result.serverErrors.push({ arm: captureArm, path: relative, error: clean(error.message) }); if (!res.headersSent) res.writeHead(code); res.end(); }
-      finally { requests.push({ arm: captureArm, variant, path: relative, code }); }
+      } catch (error) { code = 500; result.serverErrors.push({ arm, path: relative, error: clean(error.message) }); if (!res.headersSent) res.writeHead(code); res.end(); }
+      finally { requests.push({ arm, variant: mode, path: relative, code }); }
+    };
+    server = http.createServer((req, res) => {
+      const response = serve(req, res); activeResponses.add(response);
+      void response.then(() => activeResponses.delete(response), error => {
+        activeResponses.delete(response); result.serverErrors.push({ error: clean(error.message) });
+      });
     });
     server.requestTimeout = 30000; server.headersTimeout = 15000; server.timeout = 60000;
     await bounded(new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); }), 10000, 'loopback server');
@@ -333,6 +348,10 @@ export async function runIdentity({ base, out }) {
             run.views.push({ name: view.name, file: filename, sha256: hash(fs.readFileSync(path.join(out, filename))), state });
             save('result.json', result); console.log(JSON.stringify({ stage: 'captured', tier, mode, view: view.name, inView: state.inView, npcm: state.npcm }));
           }
+          // Finish background asset responses before closing their context;
+          // cancellation must not be misattributed to the next capture arm.
+          await page.waitForLoadState('networkidle', { timeout: 120000 });
+          await bounded(drainResponses(), 30000, captureArm + ' HTTP responses');
           ensure(run.errors.length === 0, captureArm + ' console/page errors');
         } catch (error) { run.failure = clean(error.message); throw error; }
         finally { await context.close(); save('result.json', result); }
@@ -359,6 +378,8 @@ export async function runIdentity({ base, out }) {
       const page = await context.newPage(), errors = [];
       page.on('pageerror', error => errors.push(clean(error.message))); page.on('console', message => { if (message.type() === 'error') errors.push(clean(message.text())); });
       await page.goto(origin + '/__npcm_proxy.html?qa=1&npcm=1'); result.proxy = await bounded(proxyProbe(page), 120000, 'real proxy render'); result.proxy.errors = errors;
+      await page.waitForLoadState('networkidle', { timeout: 120000 });
+      await bounded(drainResponses(), 30000, 'proxy HTTP responses');
       ensure(result.proxy.proxy.calls === 1 && result.proxy.proxy.triangles === 4 && result.proxy.colouredPixels > 0
         && result.proxy.near.calls === 1 && result.proxy.near.triangles === 1370 && result.proxy.refs === 0 && errors.length === 0, 'real four-triangle proxy / L1 return required');
     } finally { await context.close(); }
@@ -368,7 +389,10 @@ export async function runIdentity({ base, out }) {
   finally {
     await browser?.close().catch(error => result.errors.push(clean(error.message)));
     if (server) { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
+    try { await bounded(drainResponses(), 30000, 'identity response drain'); }
+    catch (error) { result.errors.push(clean(error.message)); }
     release?.(); result.closed = true; result.finishedAt = new Date().toISOString();
+    finalizeIdentityResult(result);
     process.removeListener('SIGTERM', onSignal); process.removeListener('SIGINT', onSignal);
     save('requests.json', requests); save('result.json', result);
   }

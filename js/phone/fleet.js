@@ -78,36 +78,41 @@ export function mount(host, ctx = {}, params = {}) {
   return mountI1Phone(host,ctx,params,{app:'fleet',title:t('title'),error:t('unavailable'),async initialize(view){
     const {content,node,card,current,game}=view,money=view.kit.money;
     const api=await client(ctx,params,view);if(!current())return;
-    let state,busy=false,pending=null;
+    let state,busy=false,pending=null,awaitingRead=false;
     const valid=()=>current()&&api.current?.()!==false;
     const pendingKey=()=>'hp3d.fleet.pending.'+api.account;
     const remember=()=>{
       if(pending)pendingByAccount.set(api.account,pending);else pendingByAccount.delete(api.account);
       try{if(pending)localStorage.setItem(pendingKey(),JSON.stringify(pending));else localStorage.removeItem(pendingKey());}catch{}
     };
-    const button=(parent,label,fn,disabled=false,key=label)=>view.button(parent,label,fn,{disabled:busy||disabled,key});
-    const on=(root,action,fn,disabled=false)=>{const b=root.querySelector(`[data-action="${action}"]`);if(b){b.disabled||=busy||disabled;b.onclick=()=>{if(!b.disabled&&valid())return view.run(fn);};}return b;};
+    const button=(parent,label,fn,disabled=false,key=label)=>view.button(parent,label,()=>{if(valid()&&!awaitingRead)return fn();},{disabled:busy||awaitingRead||disabled,key});
+    const on=(root,action,fn,disabled=false)=>{const b=root.querySelector(`[data-action="${action}"]`);if(b){b.disabled||=busy||awaitingRead||disabled;b.onclick=()=>{if(!b.disabled&&valid()&&!awaitingRead)return view.run(fn);};}return b;};
     async function refresh(){
-      if(!valid()||busy)return;busy=true;
-      try{const result=await api.state();if(!valid())return;state=unwrapPhoneResult(result);view.message('');render();}
+      if(!valid()||busy)return;busy=true;render();
+      try{await reloadAfter();if(valid())view.message('');}
       catch(e){if(valid())view.error(e,refresh);}finally{busy=false;if(valid()&&state)render();}
     }
     async function transact(action,extra={}){
-      if(!valid()||busy)return;const intent={action,...extra};
+      if(!valid()||busy||awaitingRead)return;const intent={action,...extra};
       if(pending&&JSON.stringify({...pending,requestId:undefined})!==JSON.stringify(intent)){view.message(t('waiting'));return;}
       pending??={...intent,requestId:crypto.randomUUID()};remember();busy=true;render();
       try{
         const response=await api.transact(pending);if(!valid())return;
         if(response.ok===false)throw Object.assign(Error(response.error??response.code),{status:response.status});
-        const result=unwrapPhoneResult(response);pending=null;remember();state=result.state;view.message(t('saved'));
-        if(!state)await reloadAfter();
-      }catch(e){if(valid()){if(e.status&&(e.status<500||e.status===501)){pending=null;remember();}view.error(e,()=>transact(action,extra));}}
+        const result=unwrapPhoneResult(response);pending=null;remember();
+        // Acknowledged work is complete. Only its authoritative read may retry.
+        awaitingRead=!result.state;if(result.state)state=result.state;view.message(t('saved'));
+        if(awaitingRead)await reloadAfter();
+      }catch(e){if(valid()){
+        if(awaitingRead)view.error(e,refresh);
+        else{if(e.status&&(e.status<500||e.status===501)){pending=null;remember();}view.error(e,()=>transact(action,extra));}
+      }}
       finally{busy=false;if(valid())render();}
     }
-    async function reloadAfter(){const result=await api.state();if(valid())state=unwrapPhoneResult(result);}
+    async function reloadAfter(){const result=await api.state();if(valid()){state=unwrapPhoneResult(result);awaitingRead=false;}}
     function render(){
       if(!valid())return;view.paint(content,()=>{
-        const actions=node(content,'div',undefined,'i1-phone-actions');button(actions,t('refresh'),refresh,false,'refresh');
+        const actions=node(content,'div',undefined,'i1-phone-actions');view.button(actions,t('refresh'),refresh,{disabled:busy,key:'refresh'});
         if(pending)button(actions,t('retry'),()=>{const {action,requestId,...extra}=pending;return transact(action,extra);},false,'retry-pending');
         if(!state){card('SkeletonRows',{elapsedMs:3000});return;}
         node(content,'p',`${t('balance')}: ${money(state.balance)}`);
@@ -141,7 +146,7 @@ export function mount(host, ctx = {}, params = {}) {
           }else{
             const label=node(controls,'label',t('assign')),select=node(label,'select');select.setAttribute('aria-label',t('assign'));
             for(let slot=1;slot<=state.slots;slot++)if(!state.vehicles.some(other=>other.slot===slot)){const o=node(select,'option',String(slot));o.value=String(slot);}
-            select.value=select.options[0]?.value??'';select.disabled=busy||!select.options.length;
+            select.value=select.options[0]?.value??'';select.disabled=busy||awaitingRead||!select.options.length;
             button(controls,t('assign'),()=>transact('assign',{vehicleId:v.id,slot:Number(select.value)}),select.disabled,'assign:'+v.id);
           }
           if(selected){

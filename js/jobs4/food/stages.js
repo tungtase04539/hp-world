@@ -3,29 +3,32 @@ import { FOOD_PROFILES, foodSegments, foodBatch, foodColour, ownFoodObject, food
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const steamCounts=Object.freeze({T3:8,T2:6,T2M:4,T1:2,T0:0});
+const stageWords={rieu:{duc:'Cloudy',sui:'Bubbling',ket:'Curdling',noi_tang:'Rafts',vo_tang:'Broken'},phin:{kho:'Dry',u:'Blooming',no:'Swollen',che:'Fill',giot:'Dripping',xong:'Done'}};
+const rampWords={FRY:{0:'White',0.35:'Pale gold',0.8:'Golden',1:'Dark',1.15:'Burnt'},GRILL:{0:'Raw',0.5:'Golden',0.85:'Crisp',1.1:'Burnt'}};
+const timerWords={cooking:{vi:'Đang nấu',en:'Cooking'},done:{vi:'Vừa chín',en:'Just cooked'},over:{vi:'Quá lửa',en:'Overcooked'}};
 
 export function rampState(input) {
-  const {ramp,progress,look}=input||{};
+  const {ramp,progress,look,lang='vi'}=input||{};
   const r=look?.ramps&&Object.hasOwn(look.ramps,ramp)?look.ramps[ramp]:null;
   if(!r||!Number.isFinite(progress))return foodError('invalid_ramp');
-  if(!r.keys)return Object.freeze({ok:true,word:progress<1?'Đang nấu':progress===1?'Vừa chín':'Quá lửa',shape:progress===1?'check-disc':progress>1?'cross':'ring',progress:Math.max(0,progress),look:r.look,over:r.over});
+  if(!r.keys)return Object.freeze({ok:true,word:(progress<1?timerWords.cooking:progress===1?timerWords.done:timerWords.over)[lang==='en'?'en':'vi'],shape:progress===1?'check-disc':progress>1?'cross':'ring',progress:Math.max(0,progress),look:r.look,over:r.over});
   const keys=r.keys,p=clamp(progress,keys[0][0],keys.at(-1)[0]);
   let index=0;for(let i=0;i<keys.length;i++)if(p>=keys[i][0])index=i;
   const a=keys[index],b=keys[Math.min(index+1,keys.length-1)],t=b[0]===a[0]?0:(p-a[0])/(b[0]-a[0]);
   const colour=new THREE.Color(foodColour(a[1],look)).lerp(new THREE.Color(foodColour(b[1],look)),t);
   const target=p>=r.target[0]&&p<=r.target[1];
-  return Object.freeze({ok:true,word:a[2],shape:target?'check-disc':index===keys.length-1?'cross':'ring',colour:'#'+colour.getHexString(),progress:p,target,smoke:p>=r.smokeFrom,
+  return Object.freeze({ok:true,word:lang==='en'&&Object.hasOwn(rampWords,ramp)?rampWords[ramp][a[0]]??a[2]:a[2],shape:target?'check-disc':index===keys.length-1?'cross':'ring',colour:'#'+colour.getHexString(),progress:p,target,smoke:p>=r.smokeFrom,
     roughness:target?r.rough[1]:p>r.target[1]?r.rough[2]:r.rough[0]});
 }
 
 export function stageModel(input) {
-  const {kind,stageId,look}=input||{};
+  const {kind,stageId,look,lang='vi'}=input||{};
   if(kind==='rieu'){
     const s=Array.isArray(look?.rieu?.stages)?look.rieu.stages.find(s=>s.id===stageId):null;
-    return s?Object.freeze({ok:true,id:s.id,word:s.vi,glyph:s.glyph,shape:s.target?'check-disc':s.id==='vo_tang'?'cross':'ring',target:!!s.target}):foodError('unknown_stage');
+    return s?Object.freeze({ok:true,id:s.id,word:lang==='en'&&Object.hasOwn(stageWords.rieu,s.id)?stageWords.rieu[s.id]:s.vi,glyph:s.glyph,shape:s.target?'check-disc':s.id==='vo_tang'?'cross':'ring',target:!!s.target}):foodError('unknown_stage');
   }
   const s=kind==='phin'&&Array.isArray(look?.phin?.stages)?look.phin.stages.find(s=>s[0]===stageId):null;
-  return s?Object.freeze({ok:true,id:s[0],word:s[1],description:s[2],glyph:'fd-drip-drop',shape:s[0]==='xong'?'check-disc':s[0]==='giot'?'chevrons':'ring'}):foodError('unknown_stage');
+  return s?Object.freeze({ok:true,id:s[0],word:lang==='en'&&Object.hasOwn(stageWords.phin,s[0])?stageWords.phin[s[0]]:s[1],description:s[2],glyph:'fd-drip-drop',shape:s[0]==='xong'?'check-disc':s[0]==='giot'?'chevrons':'ring'}):foodError('unknown_stage');
 }
 
 // These five deterministic rasters contain no text, fonts, fetched assets or
