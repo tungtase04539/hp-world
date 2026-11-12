@@ -65,96 +65,145 @@ function accumulator(){return {frames:[],pending:[],limit:131072,truncated:false
     callsP95:Object.fromEntries(['main','shadow','post','other','total'].map(k=>[k,quantile(f.map(s=>s.calls[k]),.95)])),trisP95:Object.fromEntries(['main','shadow','post','other','total'].map(k=>[k,quantile(f.map(s=>s.tris[k]),.95)])),hostStalls:f.filter(s=>s.frameMs>100).length,reservoirTruncated:this.truncated};
 }};}
 export function createBench({hp,stats,hooks,graphics={},storage,now=()=>performance.now(),wall=()=>Date.now(),groundHeight=()=>0,dispatch=detail=>window.dispatchEvent(new CustomEvent('hp-graphics-change',{detail})),profileInfo=()=>resolveProfile(hp)}) {
-  let running=false,result=null,cancelled=false,tracked=false,pinned=false,originalPin,originalForce,forced;
+  let running=false,starting=false,lastResult=null,activeRun=null,tracking=null,pinned=false,forced;
+  const errorText=error=>String(error?.message??error);
   function startTracking(){
-    if(tracked)return;tracked=true;
+    if(tracking)return;
     // Base starts unpinned. URL install happens before any external QA client can call the setter.
     // If activated later, the base API offers no getter: record this limit in pinStateSource.
-    originalPin=hp.pinQuality;
-    hp.pinQuality=function(on=true){const value=originalPin.call(this,on);pinned=!!value.pinned;return value;};
+    const owner={originalPin:hp.pinQuality,originalForce:hp.weather?.force};tracking=owner;
+    owner.pin=function(on=true){const value=owner.originalPin.call(this,on);pinned=!!value.pinned;return value;};
+    hp.pinQuality=owner.pin;
     const p=new URLSearchParams(globalThis.location?.search||'');forced=p.get('weather')||null;
-    originalForce=hp.weather?.force;
-    if(originalForce)hp.weather.force=function(state,immediate){const ok=originalForce.call(this,state,immediate);if(ok!==false)forced=state;return ok;};
+    if(owner.originalForce){owner.force=function(state,immediate){const ok=owner.originalForce.call(this,state,immediate);if(ok!==false)forced=state;return ok;};hp.weather.force=owner.force;}
   }
-  function stopTracking(){if(!tracked)return;hp.pinQuality=originalPin;if(originalForce)hp.weather.force=originalForce;tracked=false;}
+  function stopTracking(){
+    const owner=tracking;if(!owner)return;tracking=null;
+    const errors=[];
+    try{if(hp.pinQuality===owner.pin)hp.pinQuality=owner.originalPin;}catch(error){errors.push(error);}
+    try{if(owner.force&&hp.weather.force===owner.force)hp.weather.force=owner.originalForce;}catch(error){errors.push(error);}
+    if(errors.length)throw new AggregateError(errors,'Bench tracking restore failed: '+errors.map(errorText).join('; '));
+  }
   async function run(options={}) {
     if(!qaAllowed())throw new Error('Bench chỉ dùng trên máy cục bộ hoặc LAN với qa=1');
-    if(running)throw new Error('Bench is already running');
-    const opts={mode:'route',scenes:SCENE_IDS.slice(),dwell:90/16,minutes:15,fps:null,...options};
-    if(!finite(opts.dwell)||opts.dwell<=1||opts.dwell>600||!finite(opts.minutes)||opts.minutes<=0||opts.minutes>240)throw new RangeError('Invalid bench duration');
-    const info=opts.qaProfile?resolveProfile(hp,opts.qaProfile):profileInfo();
-    if(!['route','soak'].includes(opts.mode)||!Array.isArray(opts.scenes))throw new RangeError('Invalid bench mode/scenes');
-    running=true;cancelled=false;
-    const wasTracked=tracked;startTracking();
-    result=makeBenchResult({...deviceInfo(hp,stats),...info});result.mode=opts.mode;result.startedAt=wall();result.targetFps=60;result.measurementValid=!/SwiftShader|llvmpipe|software/i.test(hp.gpu||'');result.previousSoakInterrupted=readInterruption(storage);
-    result.settings={fps:graphics.fps??'auto',battery:!!graphics.battery,cap:stats.sample()?.cap??null,pinStateSource:wasTracked?'tracked-qa-setter':'base-default-unobservable-before-activation'};
-    const wasActive=stats.active,wasPinned=pinned,previousTime=hp.dayNight?.t,previousWeather=forced;
+    if(running||starting)throw new Error('Bench is already running');
+    let opts,info,result;starting=true;
+    try {
+      opts={mode:'route',scenes:SCENE_IDS.slice(),dwell:90/16,minutes:15,fps:null,...options};
+      if(!finite(opts.dwell)||opts.dwell<=1||opts.dwell>600||!finite(opts.minutes)||opts.minutes<=0||opts.minutes>240)throw new RangeError('Invalid bench duration');
+      info=opts.qaProfile?resolveProfile(hp,opts.qaProfile):profileInfo();
+      if(!['route','soak'].includes(opts.mode)||!Array.isArray(opts.scenes))throw new RangeError('Invalid bench mode/scenes');
+      result=makeBenchResult(info);
+    }finally{starting=false;}
+    const signal={cancelled:false,reason:new Error('Bench cancelled'),waits:new Set()};
+    running=true;lastResult=result;activeRun=signal;
+    const wasTracked=!!tracking;
+    let runTracking=null,wasPinned,previousTime,previousWeather,captured=false,startedStats=false,previousGraphics=null,restoreFps=false;
     let off=null,offCamera=null,beat=null,tick=null,oldOcclude=null;
     const all=accumulator();let current=null,start=0,nextMinute=60000,lastMinute=0;const sceneData=[];
-    const memory=async()=>{let b=stats.bytes();while(b.pending){await new Promise(r=>setTimeout(r,0));b=stats.bytes();}return {...b};};
+    const checkCancelled=()=>{if(signal.cancelled)throw signal.reason;};
+    // Register before scheduling/suspending. A single settlement owns all timers and
+    // the frame completion callback, including callbacks already queued by the host.
+    const wait=setup=>new Promise((resolve,reject)=>{
+      let settled=false,release=null;const timers=new Set();
+      const clear=()=>{for(const timer of timers)clearTimeout(timer);timers.clear();const fn=release;release=null;fn?.();};
+      const finish=(...errors)=>{if(settled)return;settled=true;signal.waits.delete(finish);clear();if(errors.length)reject(errors[0]);else resolve();};
+      signal.waits.add(finish);
+      try{checkCancelled();release=setup(finish,timers);}catch(error){finish(error);}
+      if(settled)clear();
+    });
+    const memory=async()=>{
+      checkCancelled();let b=stats.bytes();checkCancelled();
+      while(b.pending){await wait((finish,timers)=>{timers.add(setTimeout(()=>finish(),0));});checkCancelled();b=stats.bytes();checkCancelled();}
+      return {...b};
+    };
+    const cleanup=(step,work)=>{try{work();}catch(error){
+      (result.cleanupErrors??=[]).push({step,message:errorText(error)});
+      result.survived=false;result.abortReason??='Bench cleanup failed: '+step;
+    }};
     try {
+      try{startTracking();}finally{runTracking=tracking;}
+      wasPinned=pinned;previousTime=hp.dayNight?.t;previousWeather=forced;captured=true;
+      result.device=deviceInfo(hp,stats);result.mode=opts.mode;result.startedAt=wall();result.targetFps=60;result.measurementValid=!/SwiftShader|llvmpipe|software/i.test(hp.gpu||'');result.previousSoakInterrupted=readInterruption(storage);
+      result.settings={fps:graphics.fps??'auto',battery:!!graphics.battery,cap:stats.sample()?.cap??null,pinStateSource:wasTracked?'tracked-qa-setter':'base-default-unobservable-before-activation'};
+      checkCancelled();
       if(hp.interior?.active||hp.home?.active)throw new Error('Bench dừng: đang ở trong nhà/nội thất');
       const route=selectRoute(hp);result.routeSource=route.routeSource;
       const scenes=route.scenes.filter(s=>opts.scenes.includes(s.id));if(!scenes.length)throw new Error('Bench route has no matching scenes');
-      hp.pinQuality(true);stats.start();oldOcclude=hp.camOcclusion?.();hp.camOcclusion?.(false);
-      await withBenchFps(graphics,opts.fps,dispatch,async setting=>{
-        result.settings={...result.settings,...setting};start=now();
-        const beatNow=()=>writeHeartbeat(storage,{startedAt:result.startedAt,lastBeatAt:wall(),minute:Math.floor((now()-start)/60000),'url-mode':'soak'});
-        if(opts.mode==='soak'){beatNow();beat=setInterval(beatNow,10000);}
-        tick=setInterval(()=>stats.bytes(),100);
-        off=hooks.on('rendered',()=>{
-          const s=stats.sample();if(!s)return;
-          if(current){if(isTeleportHitch(s,current.start))current.hitch=Math.max(current.hitch||0,s.frameMs??s.cpuFrameMs??0);else{current.data.add(s);all.add(s);}if(current.finish && now()>=current.until && current.data.frames.length){const finish=current.finish;current.finish=null;finish();}}
-          const elapsed=now()-start;
-          if(opts.mode==='soak'&&elapsed>=nextMinute){lastMinute=Math.floor(elapsed/60000);nextMinute=(lastMinute+1)*60000;const w=stats.window(60000),b=stats.bytes();result.minutes.push({minute:lastMinute,frameP50:w.frameP50,frameP95:w.frameP95,cpuFrameP95:w.cpuFrameP95,renderScale:w.renderScale,programs:w.programs,texMiB:b.texMiB,geoMiB:b.geoMiB,rtMiB:b.rtMiB,jsHeapMiB:globalThis.performance?.memory?.usedJSHeapSize/1048576||null,geometries:hp.renderer.info.memory?.geometries??null,textures:hp.renderer.info.memory?.textures??null});}
-        });
-        const deadline=opts.mode==='soak'?start+opts.minutes*60000:Infinity;
-        do {
-          for(const scene of scenes)for(const cameraName of ['walk','high']) {
-            all.refresh(stats);
-            if(now()>=deadline)break;
-            if(cancelled)throw new Error('Bench đã hủy');if(hp.interior?.active||hp.home?.active)throw new Error('Bench dừng: đang ở trong nhà/nội thất');
-            const c=scene.cameras[cameraName],condition=scene.conditions.main;
-            const hour=condition.hour??condition.time;if(!finite(hour))throw new Error(`Invalid time for ${scene.id}`);
-            hp.setTime(hour/24);if(hp.weather.force(condition.weather??condition.state,true)===false)throw new Error('Bench dừng: thời tiết QA bị từ chối');
-            const x=c.x??c.position?.[0],z=c.z??c.position?.[2];if(!finite(x)||!finite(z))throw new Error(`Invalid camera ${scene.id}`);
-            if(hp.teleport(x,z,c.yaw??0,c.pitch??0,c.dist??.1)===false)throw new Error('Bench dừng: teleport bị từ chối (online thiếu QA)');
-            const gy=groundHeight(x,z),height=c.height??(c.y!=null?c.y-gy:cameraName==='walk'?1.6:60);
-            const cameraPose=()=>{const cam=hp.camera;cam.position.set(x,gy+height,z);const pitch=c.pitch??(cameraName==='walk'?0:Math.PI/3),yaw=c.yaw??0;cam.lookAt(x+Math.sin(yaw)*Math.cos(pitch),gy+height-Math.sin(pitch),z+Math.cos(yaw)*Math.cos(pitch));cam.updateMatrixWorld();};
-            offCamera?.();offCamera=hooks.on('camera',cameraPose);cameraPose();
-            current={start:now(),hitch:null,data:accumulator(),until:Math.min(now()+opts.dwell*1000,deadline),finish:null};
-            // A CPU renderer can miss the whole nominal dwell. Wait for at least one steady
-            // rendered frame, up to 120s, and report extended wall time; never pass an empty scene.
-            await new Promise((resolve,reject)=>{
-              const nominal=setTimeout(()=>{if(current?.data.frames.length)done();},Math.max(0,current.until-now()));
-              const watchdog=setTimeout(()=>{clearTimeout(nominal);reject(new Error('Bench dừng: không có frame ổn định trong 120 s'));},Math.max(opts.dwell*1000,120000));
-              function done(){clearTimeout(nominal);clearTimeout(watchdog);resolve();}
-              current.finish=done;
-            });
-            const data=current;current=null;
-            const bytes=await memory();data.data.refresh(stats);const window=data.data.window();sceneData.push(data.data);
-            result.scenes.push({id:scene.id,camera:cameraName,conditions:condition,pose:{x,z,y:gy+height,yaw:c.yaw??0,pitch:c.pitch??0,height},stats:{...window,...bytes},bytes,nominalDwellSeconds:opts.dwell,actualDwellSeconds:(now()-data.start)/1000,teleportHitchMs:data.hitch,evaluation:evaluate(info.profile,{...window,...bytes},info)});
-          }
-        }while(opts.mode==='soak'&&now()<deadline);
-        result.survived=true;
+      hp.pinQuality(true);if(!stats.active){try{stats.start();}finally{startedStats=!!stats.active;}}oldOcclude=hp.camOcclusion?.();hp.camOcclusion?.(false);
+      // run owns FPS restoration alongside the other restores, so a dispatch error
+      // cannot replace its primary error or prevent the remaining cleanup actions.
+      previousGraphics={...graphics};restoreFps=opts.fps===60&&!graphics.battery;
+      if(restoreFps)dispatch({...previousGraphics,fps:'60'});
+      result.settings={...result.settings,originalFps:previousGraphics.fps??'auto',battery:!!previousGraphics.battery,lifted:restoreFps};start=now();
+      const live=()=>activeRun===signal&&!signal.cancelled;
+      const beatNow=()=>{if(live())writeHeartbeat(storage,{startedAt:result.startedAt,lastBeatAt:wall(),minute:Math.floor((now()-start)/60000),'url-mode':'soak'});};
+      if(opts.mode==='soak'){beatNow();beat=setInterval(beatNow,10000);}
+      tick=setInterval(()=>{if(live())stats.bytes();},100);
+      off=hooks.on('rendered',()=>{
+        if(!live())return;
+        const s=stats.sample();if(!s)return;
+        if(current){if(isTeleportHitch(s,current.start))current.hitch=Math.max(current.hitch||0,s.frameMs??s.cpuFrameMs??0);else{current.data.add(s);all.add(s);}if(current.finish && now()>=current.until && current.data.frames.length){const finish=current.finish;current.finish=null;finish();}}
+        const elapsed=now()-start;
+        if(opts.mode==='soak'&&elapsed>=nextMinute){lastMinute=Math.floor(elapsed/60000);nextMinute=(lastMinute+1)*60000;const w=stats.window(60000),b=stats.bytes();result.minutes.push({minute:lastMinute,frameP50:w.frameP50,frameP95:w.frameP95,cpuFrameP95:w.cpuFrameP95,renderScale:w.renderScale,programs:w.programs,texMiB:b.texMiB,geoMiB:b.geoMiB,rtMiB:b.rtMiB,jsHeapMiB:globalThis.performance?.memory?.usedJSHeapSize/1048576||null,geometries:hp.renderer.info.memory?.geometries??null,textures:hp.renderer.info.memory?.textures??null});}
       });
-    }catch(error){result.abortReason=String(error.message||error);result.survived=false;}
+      const deadline=opts.mode==='soak'?start+opts.minutes*60000:Infinity;
+      do {
+        for(const scene of scenes)for(const cameraName of ['walk','high']) {
+          all.refresh(stats);
+          if(now()>=deadline)break;
+          checkCancelled();if(hp.interior?.active||hp.home?.active)throw new Error('Bench dừng: đang ở trong nhà/nội thất');
+          const c=scene.cameras[cameraName],condition=scene.conditions.main;
+          const hour=condition.hour??condition.time;if(!finite(hour))throw new Error(`Invalid time for ${scene.id}`);
+          hp.setTime(hour/24);if(hp.weather.force(condition.weather??condition.state,true)===false)throw new Error('Bench dừng: thời tiết QA bị từ chối');
+          const x=c.x??c.position?.[0],z=c.z??c.position?.[2];if(!finite(x)||!finite(z))throw new Error(`Invalid camera ${scene.id}`);
+          if(hp.teleport(x,z,c.yaw??0,c.pitch??0,c.dist??.1)===false)throw new Error('Bench dừng: teleport bị từ chối (online thiếu QA)');
+          const gy=groundHeight(x,z),height=c.height??(c.y!=null?c.y-gy:cameraName==='walk'?1.6:60);
+          const cameraPose=()=>{if(!live())return;const cam=hp.camera;cam.position.set(x,gy+height,z);const pitch=c.pitch??(cameraName==='walk'?0:Math.PI/3),yaw=c.yaw??0;cam.lookAt(x+Math.sin(yaw)*Math.cos(pitch),gy+height-Math.sin(pitch),z+Math.cos(yaw)*Math.cos(pitch));cam.updateMatrixWorld();};
+          const removeCamera=offCamera;offCamera=null;removeCamera?.();offCamera=hooks.on('camera',cameraPose);cameraPose();
+          current={start:now(),hitch:null,data:accumulator(),until:Math.min(now()+opts.dwell*1000,deadline),finish:null};
+          // A CPU renderer can miss the whole nominal dwell. Wait for at least one steady
+          // rendered frame, up to 120s, and report extended wall time; never pass an empty scene.
+          await wait((finish,timers)=>{
+            const data=current;
+            const nominal=setTimeout(()=>{if(data.data.frames.length)finish();},Math.max(0,data.until-now()));timers.add(nominal);
+            const watchdog=setTimeout(()=>finish(new Error('Bench dừng: không có frame ổn định trong 120 s')),Math.max(opts.dwell*1000,120000));timers.add(watchdog);
+            data.finish=finish;return ()=>{data.finish=null;};
+          });
+          checkCancelled();
+          const data=current;current=null;
+          const bytes=await memory();checkCancelled();data.data.refresh(stats);const window=data.data.window();sceneData.push(data.data);
+          result.scenes.push({id:scene.id,camera:cameraName,conditions:condition,pose:{x,z,y:gy+height,yaw:c.yaw??0,pitch:c.pitch??0,height},stats:{...window,...bytes},bytes,nominalDwellSeconds:opts.dwell,actualDwellSeconds:(now()-data.start)/1000,teleportHitchMs:data.hitch,evaluation:evaluate(info.profile,{...window,...bytes},info)});
+        }
+      }while(opts.mode==='soak'&&now()<deadline);
+      checkCancelled();result.survived=true;
+    }catch(error){result.abortReason=errorText(error);result.survived=false;}
     finally {
-      off?.();offCamera?.();clearInterval(beat);clearInterval(tick);
-      if(oldOcclude!==null)hp.camOcclusion?.(oldOcclude);
-      all.refresh(stats);
-      for(let i=0;i<result.scenes.length;i++){sceneData[i].refresh(stats);result.scenes[i].stats={...sceneData[i].window(),...result.scenes[i].bytes};result.scenes[i].evaluation=evaluate(info.profile,result.scenes[i].stats,info);}
-      result.overall={...all.window(),...stats.bytes()};result.evaluation=evaluate(info.profile,result.overall,info);result.device=deviceInfo(hp,stats);
-      result.device.gpuCapability=stats.window(2000).gpuTimer;result.device.gpuMs=result.overall.gpuP95;result.device.gpuTimer=result.overall.gpuP95==null?'none':'webgl2';result.endedAt=wall();
-      if(finite(previousTime))hp.setTime(previousTime);if(originalForce)hp.weather.force(previousWeather,true);hp.pinQuality(wasPinned);
-      if(!wasActive)stats.stop();if(!wasTracked)stopTracking();
-      if(result.survived)clearHeartbeat(storage);
-      try{storage?.setItem('hp3d.bench.last',JSON.stringify(result));}catch{}
-      running=false;showBenchResult(result);
+      try {
+        cleanup('waits',()=>{for(const finish of [...signal.waits])finish(signal.reason);current=null;});
+        cleanup('rendered hook',()=>off?.());cleanup('camera hook',()=>offCamera?.());
+        cleanup('heartbeat interval',()=>clearInterval(beat));cleanup('memory interval',()=>clearInterval(tick));
+        cleanup('occlusion',()=>{if(oldOcclude!==null)hp.camOcclusion?.(oldOcclude);});
+        cleanup('late GPU samples',()=>all.refresh(stats));
+        for(let i=0;i<result.scenes.length;i++)cleanup('scene '+i,()=>{sceneData[i].refresh(stats);result.scenes[i].stats={...sceneData[i].window(),...result.scenes[i].bytes};result.scenes[i].evaluation=evaluate(info.profile,result.scenes[i].stats,info);});
+        cleanup('overall counters',()=>{result.overall={...all.window(),...stats.bytes()};result.evaluation=evaluate(info.profile,result.overall,info);});
+        cleanup('device counters',()=>{result.device=deviceInfo(hp,stats);result.device.gpuCapability=stats.window(2000).gpuTimer;result.device.gpuMs=result.overall.gpuP95;result.device.gpuTimer=result.overall.gpuP95==null?'none':'webgl2';});
+        cleanup('end time',()=>{result.endedAt=wall();});
+        cleanup('time',()=>{if(captured&&tracking===runTracking&&finite(previousTime))hp.setTime(previousTime);});
+        cleanup('weather',()=>{if(captured&&tracking===runTracking&&runTracking.force&&hp.weather?.force===runTracking.force)hp.weather.force(previousWeather,true);});
+        cleanup('pin',()=>{if(captured&&tracking===runTracking&&hp.pinQuality===runTracking.pin)hp.pinQuality(wasPinned);});
+        cleanup('fps',()=>{if(restoreFps)dispatch(previousGraphics);});
+        cleanup('stats',()=>{if(startedStats)stats.stop();});
+        cleanup('tracking',()=>{if(!wasTracked&&tracking===runTracking)stopTracking();});
+        if(signal.cancelled&&result.abortReason===null){result.abortReason=signal.reason.message;result.survived=false;}
+        if(result.survived)cleanup('heartbeat storage',()=>storage?.removeItem?.(HEARTBEAT));
+        cleanup('result storage',()=>storage?.setItem?.('hp3d.bench.last',JSON.stringify(result)));
+        cleanup('result panel',()=>showBenchResult(result));
+      } finally {if(activeRun===signal)activeRun=null;running=false;}
     }
     return result;
   }
-  return {run,cancel(){cancelled=true;},get running(){return running;},get result(){return result;},startTracking,stopTracking};
+  return {run,cancel(){const signal=activeRun;if(!signal||signal.cancelled)return;signal.cancelled=true;for(const finish of [...signal.waits])finish(signal.reason);},get running(){return running;},get result(){return lastResult;},startTracking,stopTracking};
 }
 export function showBenchResult(result) {
   if(!globalThis.document?.body)return;
