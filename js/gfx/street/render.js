@@ -1,6 +1,6 @@
 // Inert COMMON composition. Placement and the game registry have separate owners.
 import * as THREE from 'three';
-import {buildKitMeshes,buildWireMeshes,buildDressingMeshes,dressingResidencyRecords,updateDressingMeshes,dressingLod,dressingCamera as cameraView} from './meshes.js';
+import {buildKitMeshes,buildWireMeshes,buildDressingMeshes,dressingItems,dressingMatrix,buildDressingGeometry,updateDressingMeshes,dressingLod,dressingCamera as cameraView} from './meshes.js';
 import {dressingMaterials} from './materials.js';
 import {buildStreetSigns,streetSignBounds} from './sign_render.js';
 import {createStreetResidency,streetResidencyCells,streetWireCells,disposeStreetGeometry} from './residency.js';
@@ -177,6 +177,22 @@ function kitActiveTriangles(mesh){
  const g=mesh.geometry,index=g.index,k=g.attributes.aKit,opt=g.attributes.aOpt,end=Math.min(index.count,g.drawRange.start+g.drawRange.count);
  const enabled=i=>{const gate=k.getY(i);if(!gate)return true;const on=(Math.floor(opt.getX(i)/2**(Math.abs(gate)-1))%2)===1;return gate>0?on:!on;};
  let total=0;for(let i=g.drawRange.start;i<end;i+=3)if([index.getX(i),index.getX(i+1),index.getX(i+2)].every(enabled))total++;return total;
+}
+
+// Bounds/byte metadata may outlive a cell; attribute arrays may not. Union all
+// existing LODs before selecting cells, including transformed canopies/cards.
+function dressingResidencyRecords(plan){
+ return dressingItems(plan).map(record=>{
+  const matrix=dressingMatrix(record),bounds=new THREE.Box3();let geometryBytes=0;
+  for(let lod=0;lod<3;lod++)for(const key of ['opaque','emit']){
+   const g=buildDressingGeometry(record.row,lod,plan.profile,key);
+   try{
+    g.applyMatrix4(matrix);g.computeBoundingBox();bounds.union(g.boundingBox);
+    geometryBytes+=Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+g.attributes.position.count*4;
+   }finally{g.dispose();}
+  }
+  return {...record,bounds,geometryBytes};
+ }).filter(r=>!r.bounds.isEmpty());
 }
 
 export function buildStreetVisuals(plan,options={}){
