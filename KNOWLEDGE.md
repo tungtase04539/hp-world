@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX47 — burst limiter không được phụ thuộc tốc độ PGlite
+
+- `nx176_jobs_limits.test.js` mới ở NX176 dùng `Date.now()` thật cho bucket nhưng chụp toàn bộ DB giữa các POST và sau các GET có lazy write. Với `[8,40]`, chỉ 250 ms đã có thêm hai token; với `[2,12]` là 1 s. Vì vậy `burst+2` chậm có thể không nhận 429 đúng luật, hoặc GET đã nhận 429 nhưng bucket đầy lại trước snapshot audit. Base `48a91761`: 41 đạt/12 hỏng/0 skip; không phải thiếu limiter trong runtime.
+- CIFIX47 điều khiển `Date.now()` trong trace AsyncLocalStorage của request test; HTTP/PGlite/SQL/bus vẫn thật, `app.nowMs()`, constructor Date và timers vẫn chạy thật. Giữ GET barrier/POST tuần tự; ride giữ cửa sổ session thật và chỉ cộng rõ 500 ms vào bucket tại lần chờ chủ ý. Mock được Node test tự phục hồi theo từng mode.
+- Giữ mọi assertion cũ và thêm số 429 chính xác (2, riêng ride 1), kiểm trước/đúng mốc 125 hoặc 500 ms và token chỉ dùng một lần cho đủ 37 route rows. Lệnh CI sau sửa 53/53, 0 skip. Không giảm rate/burst hay đổi refill production để ép oracle theo tốc độ máy; ngoại lệ sửa test sai, chứng minh từng ca ở `docs/CIFIX47_REPORT.md`, bằng chứng `/work/evidence/cifix47/`.
+
 ## 2026-11-12 CIFIX44 — NX110 bị chặn trước kịch bản bởi native uWS
 
 - Base `e344a0b4`: đúng lệnh CI NX110 đạt 1/hỏng 6/skip 0; chạy lại giữ nguyên kết quả. Sáu summary đều `failurePhase:boot`, chưa có actor/fixture/catalog/route. Ba tệp NXZaR vẫn khớp byte với `culprit.diff`; không cần lịch sử noibo để đối chiếu.
@@ -2402,6 +2408,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX47 — NX176:** Sửa oracle thời gian của `nx176_jobs_limits.test.js`: DB/snapshot chậm nạp lại bucket thật, làm sai giả định burst+2 và snapshot GET. Điều khiển Date.now theo trace, giữ các kiểm tra HTTP/SQL/bus/U18 và thêm ranh giới refill 125/500 ms cho 37 ca; nguyên lệnh CI từ 41 đạt/12 hỏng thành 53 đạt/0 hỏng, 0 skip. Runtime và chính sách NX176 giữ nguyên; chứng minh ngoại lệ từng test tại `docs/CIFIX47_REPORT.md`, số thô `/work/evidence/cifix47/`.
 
 - **2026-11-12 CIFIX45:** `tests/nx142_lm_budget.test.mjs` đã xanh trên `ffadd2e114cf252f46974630660a8b1ee08d8965`: 2 đạt/0 hỏng/0 skip bằng đúng lệnh CI. NYAfFU đã giới hạn tổng hai phượng qua `schoolPlan`; test đo hàng đợi hook thực tế, giữ trần và delta <= 0. Chỉ ghi tài liệu, không sửa mã/test đã xanh. Nguyên nhân lịch sử, đối chiếu nguồn và bằng chứng: `docs/CIFIX45_REPORT.md`, `/work/evidence/CIFIX45/`.
 
