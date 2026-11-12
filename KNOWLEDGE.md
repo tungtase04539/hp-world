@@ -2498,6 +2498,14 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `node -e while(true){}` (kiểm thử giết tiến trình) + runner kiểm thử ppid 1 từ 07:44 ăn mỗi cái 1 nhân — tìm `ps … | grep "while(true)"`, xem cwd bằng lsof.
     Hạn mức: ~10 tr token/việc-giờ; x500 1 % ≈ 160 tr ⇒ cả tuần chỉ nuôi ~10 việc x500 liên tục; chạy 40+ việc là đốt nhanh (xong sớm), muốn hơn phải
     thêm tài khoản — pickAccount nay tự nhận mọi `~/.codex-<tên>` có auth.json (+ chép config.toml chuẩn).
+97. **Làn 9r: Mac dùng 9Router của laptop qua đường hầm SSH NGƯỢC** (12/11 20:00, chủ dự án "dư 9router, tận dụng hết"): không đổi tường lửa —
+    `phaseD/nr_mac.mjs` (start_all) chạy `ssh -N -o ExitOnForwardFailure=yes -R 127.0.0.1:20127:127.0.0.1:20127 hp-mac` và mỗi 2 phút ghi
+    `~/hp-world-work/macq/nr_cap.json` = ⌊Σ(100−%5h) tài khoản khoẻ/120⌋ (÷2 khi tuần TB > 80 %) — trần cũ của oa_codex_retry. `oa_codex_mac.mjs`
+    `nineRouterSlot`: việc gpt-6.1-sol giành chỗ slot-<i> bằng cờ 'wx' (nguyên tử), thử cổng `nc -z`, rồi chạy `-m cx/gpt-6.1-sol(max)` + provider lp
+    (`base_url=http://127.0.0.1:20127/v1`, env LP_KEY=local) — ưu tiên trước tài khoản tuần vì khung 5 giờ không dùng là mất. Theo dõi
+    `account` trong macq/codex_spend.jsonl + dòng NR_CAP. Bẫy: TaskStop đường hầm thử để sót ssh.exe giữ cổng ⇒ daemon không mở được (giết đúng PID).
+    SPECCHK lô 11 (12 nhóm Claude song song, 35 phút): 47/48 GO, 39 cần sửa — người lập x20 vẫn sót ghim i18n (occurrence fingerprint), mutation anchor,
+    import-time isolation test (g4b_isolation cấm addEventListener lúc import ⇒ import động), refusal của i1_internal_manifest khi thêm `new URL`.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
