@@ -2489,6 +2489,15 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     (23 %, 1 %/giờ, cần 1,3). Sửa: `<name>_scale` trong pickAccount (mac-kit/oa_codex_mac.mjs, bản cũ `.pre-scale`), Mac
     `~/hp-world-work/macq/accounts.json` `mac_scale: 4` ⇒ ~90 % việc sang x500 (đo trên Mac 90,3 %). Đo nhịp: ssh hp-mac '/opt/homebrew/bin/node -'
     (node KHÔNG có trong PATH của ssh) đọc `rate_limits.primary` + `last_token_usage` theo thời gian.
+96. **Mac 64 chỗ: RAM chịu, CPU không — trần thật là tải CPU + hạn mức Codex** (12/11 18:25–19:50): 45 việc ⇒ RAM trống 80 % nhưng load 155/30 nhân
+    (~230 tiến trình node kiểm thử + fseventsd do tạo worktree) ⇒ kiểm thử chậm ×5, dễ quá giờ. Gốc: `node --test` không có --test-concurrency mặc định
+    (CPU−1)=29 luồng/lần chạy (test_select nhóm pages/khác cũng vậy); `--test-concurrency` KHÔNG được phép trong NODE_OPTIONS. Sửa: (1) macq trần CPU:
+    remote status trả `load1/ncpu`, không nhận việc khi load1 ≥ `maxLoadPerCpu`(2,0)×ncpu, báo MAC_CPU_HOLD; slots chỉ là trần cứng. (2) `mac-kit/shim/node`
+    đầu PATH phiên Codex ép `--test-concurrency=$HPW_TEST_CONC` (4) khi thiếu; vì zsh -lc chạy ~/.zprofile (brew shellenv đẩy /opt/homebrew/bin lên đầu)
+    ⇒ dòng có điều kiện `[ -n "$HPW_NODE_SHIM" ] && export PATH=…` cuối ~/.zprofile + ~/.bash_profile (chỉ phiên có biến). (3) Tiến trình mồ côi
+    `node -e while(true){}` (kiểm thử giết tiến trình) + runner kiểm thử ppid 1 từ 07:44 ăn mỗi cái 1 nhân — tìm `ps … | grep "while(true)"`, xem cwd bằng lsof.
+    Hạn mức: ~10 tr token/việc-giờ; x500 1 % ≈ 160 tr ⇒ cả tuần chỉ nuôi ~10 việc x500 liên tục; chạy 40+ việc là đốt nhanh (xong sớm), muốn hơn phải
+    thêm tài khoản — pickAccount nay tự nhận mọi `~/.codex-<tên>` có auth.json (+ chép config.toml chuẩn).
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
