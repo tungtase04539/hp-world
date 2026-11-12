@@ -101,6 +101,8 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
   if(!doc||!win?.addEventListener||!kit?.render?.MiniGameFrame||!kit?.update||!kit?.glyph||!kit?.ensureCss||!clock||typeof clock.now!=='function')return {ok:false,code:'food_hud_ports_required'};
   const lang=(root.lang||doc.documentElement?.lang||'vi').startsWith('en')?'en':'vi';
   const caption=(map,key,value)=>lang==='en'&&Object.hasOwn(map,key)&&value===map[key].vi?map[key].en:value;
+  // EN beat words carry {n}/{step}: fill from state.detail, else drop the unfilled slot.
+  const beatText=beat=>{const word=caption(beatWords,state.feedback.kind,beat.word);if(word===beat.word)return word;const d=state.detail||{},n=d.streak??d.n,step=d.step;return word.replace(/s*x{n}/,finite(n)?' x'+n:'').replace(/s*{step}/,typeof step==='string'&&step?' '+step:'');};
   const node=(tag,cls,value)=>{const e=doc.createElement(tag);e.className=cls;if(value!==undefined)e.textContent=value;return e;};
   const svg=(id,source='assets/v2/food/food-glyphs.svg')=>{const e=doc.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('aria-hidden','true');e.setAttribute('class','food-glyph');const u=doc.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href',new URL('../../../'+source,import.meta.url).href+'#'+id);e.append(u);return e;};
   const shape=(name)=>{const e=node('span','food-shape');e.dataset.shape=name;e.setAttribute('aria-hidden','true');return e;};
@@ -229,7 +231,7 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
     job.replaceChildren();if(state.jobId){const row=look.jobs[state.jobId],[source,symbol]=row.iconHref.split('#');job.append(svg(symbol,source),node('span','food-job-word',caption(jobNames,state.jobId,row.name)));}
     paintGauges();paintControls();resize();
     const signature=state.feedback?JSON.stringify([state.feedback,state.cueId]):null;
-    if(signature!==lastFeedback){lastFeedback=signature;hint.replaceChildren();if(signature){const beat=look.frame.feedback.beats[state.feedback.kind];hint.append(shape(beat.shape),node('span','food-feedback-word',caption(beatWords,state.feedback.kind,beat.word)));feedbackAt=clock.now();feedback?.({word:beat.word,shape:beat.shape,sfx:beat.sfx,hapticMs:[...beat.hapticMs||[]]});}}
+    if(signature!==lastFeedback){lastFeedback=signature;hint.replaceChildren();if(signature){const beat=look.frame.feedback.beats[state.feedback.kind];hint.append(shape(beat.shape),node('span','food-feedback-word',beatText(beat)));feedbackAt=clock.now();feedback?.({word:beat.word,shape:beat.shape,sfx:beat.sfx,hapticMs:[...beat.hapticMs||[]]});}}
   }
   resize();
   return {ok:true,element:frame,work,

@@ -17,10 +17,10 @@ const stationEnglish={gia_cua:'Pound',noi_rieu:'Crab broth',chan_bat:'Fill bowl'
 const jobEnglish={phu_bep:'Kitchen assistant',tra_da:'Iced tea',ca_phe:'Phin coffee'};
 const dishEnglish={tra_da:'Iced tea',ca_phe:'Phin coffee',ca_phe_muoi:'Salt coffee'};
 const stageEnglish={
-  rieu:{duc:'Cloudy',sui:'Bubbling',ket:'Curdling',noi_tang:'Floating curds',vo_tang:'Broken curds'},
+  rieu:{duc:'Cloudy',sui:'Bubbling',ket:'Curdling',noi_tang:'Rafts',vo_tang:'Broken'},
   phin:{kho:'Dry',u:'Blooming',no:'Swollen',che:'Fill',giot:'Dripping',xong:'Done'}
 };
-const beatEnglish={perfect:'Perfect!',good:'Good',ok:'OK',miss:'Miss',soft_fail:'Small mistake',streak:'Streak x{n}',step_done:'Done {step}',task_done:'Shift done!'};
+const beatEnglish={perfect:'Perfect!',good:'Good',ok:'OK',miss:'Miss',soft_fail:'Small mistake',streak:'Streak',step_done:'Done',task_done:'Shift done!'};
 const rampEnglish={FRY:['White','Pale gold','Golden','Dark','Burnt'],GRILL:['Raw','Golden','Crisp','Burnt']};
 const timerWords={cooking:{vi:'Đang nấu',en:'Cooking'},done:{vi:'Vừa chín',en:'Just cooked'},over:{vi:'Quá lửa',en:'Overcooked'}};
 const event=(type,props={})=>Object.assign(new Event(type,{cancelable:true}),props);
@@ -45,7 +45,7 @@ function setup(t,language='unset',{rootLang='',table=look,...overrides}={}) {
 test('NX275 decisive EN: actual rieu HUD cooking ARIA and active caption are English',t=>{
   const {hud}=setup(t,'en');hud.setState(model());
   assert.deepEqual({aria:select(hud,'gauges').getAttribute('aria-label'),caption:activeRow(hud).querySelector('.food-stage-word').textContent},
-    {aria:'Cooking status',caption:'Floating curds'});
+    {aria:'Cooking status',caption:'Rafts'});
 });
 
 for(const language of languages)test(`NX275 ${language}: all six jobs retain data and localize every HUD caption`,t=>{

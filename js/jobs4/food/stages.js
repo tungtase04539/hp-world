@@ -3,7 +3,7 @@ import { FOOD_PROFILES, foodSegments, foodBatch, foodColour, ownFoodObject, food
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const steamCounts=Object.freeze({T3:8,T2:6,T2M:4,T1:2,T0:0});
-const stageWords={rieu:{duc:'Cloudy',sui:'Bubbling',ket:'Curdling',noi_tang:'Floating curds',vo_tang:'Broken curds'},phin:{kho:'Dry',u:'Blooming',no:'Swollen',che:'Fill',giot:'Dripping',xong:'Done'}};
+const stageWords={rieu:{duc:'Cloudy',sui:'Bubbling',ket:'Curdling',noi_tang:'Rafts',vo_tang:'Broken'},phin:{kho:'Dry',u:'Blooming',no:'Swollen',che:'Fill',giot:'Dripping',xong:'Done'}};
 const rampWords={FRY:{0:'White',0.35:'Pale gold',0.8:'Golden',1:'Dark',1.15:'Burnt'},GRILL:{0:'Raw',0.5:'Golden',0.85:'Crisp',1.1:'Burnt'}};
 const timerWords={cooking:{vi:'Đang nấu',en:'Cooking'},done:{vi:'Vừa chín',en:'Just cooked'},over:{vi:'Quá lửa',en:'Overcooked'}};
 
