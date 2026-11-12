@@ -7,6 +7,9 @@ const DEFAULTS = contentTable(FALLBACK, 'content/nq/rooms/truyen_thong.json').st
 const PANEL_COUNT = 12;
 const KEYS = Object.freeze([...Array.from({length:PANEL_COUNT}, (_,i) => 'panel_' + (i+1).toString().padStart(2,'0')), 'names', 'sources', 'dedication', 'spare']);
 const ALTERNATES = Object.freeze({title:'roomTitle', names:'figuresTitle', sources:'sourcesBoard'});
+// Paper frame aspect (width/height) per atlas tile, equal to its quad in rooms/truyen_thong.js:
+// north panels 1.23x1.38 m, west panels .77x1.38 m, reading stands 1.23x1.43 m.
+const ASPECTS = Object.freeze(KEYS.map((_,i) => i < 6 ? 1.23/1.38 : i < PANEL_COUNT ? .77/1.38 : i < PANEL_COUNT+3 ? 1.23/1.43 : 1));
 const ownerDate = /^\d{4}-\d{2}-\d{2}$/;
 
 function sourceUrl(source) {
@@ -115,7 +118,8 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
     const index = KEYS.indexOf(key);
     if (index < 0) throw new TypeError('nq_atlas_key');
     const x = index % 4, y = Math.floor(index / 4), inset = 2 / size;
-    return Object.freeze({u0:x/4+inset, v0:1-(y+1)/4+inset, u1:(x+1)/4-inset, v1:1-y/4-inset});
+    // The paper frame is left-aligned in its tile and keeps the quad's aspect, so type is not stretched.
+    return Object.freeze({u0:x/4+inset, v0:1-(y+1)/4+inset, u1:x/4+ASPECTS[index]/4-inset, v1:1-y/4-inset});
   };
   function paintTile(index, blocks) {
     const x = index % 4 * tile, y = Math.floor(index / 4) * tile;
@@ -126,11 +130,11 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
       ctx.beginPath();ctx.moveTo(x,at);ctx.bezierCurveTo(x+tile*.3,at+tile*.012,x+tile*.7,at-tile*.013,x+tile,at);ctx.stroke();
     }
     if (!blocks.length) return;
-    const margin = tile*.065, width = tile-2*margin, height = tile-2*margin;
-    ctx.fillStyle = '#eee4ca';ctx.fillRect(x+margin*.6,y+margin*.6,tile-margin*1.2,tile-margin*1.2);
+    const paper = tile*ASPECTS[index], margin = tile*.065, width = paper-2*margin, height = tile-2*margin;
+    ctx.fillStyle = '#eee4ca';ctx.fillRect(x+margin*.6,y+margin*.6,paper-margin*1.2,tile-margin*1.2);
     // Lossless wrapping: fit all lines by reducing the type and leading together.
     // There is no line cap, slice, ellipsis, maxWidth squeeze or dropped record.
-    let fontSize = tile*.053, layout, total;
+    let fontSize = tile*.075, layout, total;
     for (let attempt=0;attempt<100;attempt++) {
       layout = blocks.map(block => {
         const font = fontSize*(block.kind === 'year' ? 1.34 : block.kind === 'source' ? .85 : 1);

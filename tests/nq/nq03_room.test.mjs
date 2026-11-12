@@ -150,3 +150,16 @@ test('NQ03 counts temporary and retained allocations through construction and di
     THREE.Material.prototype.setValues=setValues;
   }
 });
+
+test('atlas paper frame keeps the aspect of each exhibit quad',()=>{
+  const cell=room.buildCell({tier:1,history,plaques});
+  const mesh=cell.group.getObjectByName('nq_exhibit_surfaces'),pos=mesh.geometry.attributes.position,uv=mesh.geometry.attributes.uv;
+  assert.equal(pos.count%6,0);
+  for(let q=0;q<pos.count;q+=6){
+    const xs=[],ys=[],zs=[],us=[],vs=[];
+    for(let k=0;k<6;k++){xs.push(pos.getX(q+k));ys.push(pos.getY(q+k));zs.push(pos.getZ(q+k));us.push(uv.getX(q+k));vs.push(uv.getY(q+k));}
+    const span=a=>Math.max(...a)-Math.min(...a),w=Math.hypot(span(xs),span(zs)),h=span(ys);
+    assert.ok(Math.abs(span(us)/span(vs)-w/h)<.02,'quad '+q/6+' uv aspect '+span(us)/span(vs)+' vs '+w/h);
+  }
+  cell.dispose();
+});
