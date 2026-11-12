@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {Worker} from 'node:worker_threads';
 import {createHash} from 'node:crypto';
 import {streetPlanKey,streetPlanFacts,STREET_PLAN_SOURCE_PATHS} from '../js/gfx/street_qa/plans.js';
 import {streetPlanIdentity,streetPlanTasks,streetPlanManifestIssues} from '../tools/gfx/street_bake.mjs';
@@ -25,7 +27,7 @@ test('hour quantization preserves the planner schedule at a rounding boundary',(
  assert.notEqual(streetPlanKey('T1',after,before),streetPlanKey('T1',after,after),'the origin also carries the schedule guard');
 });
 test('source identity contains treeIdentity plus all declared actual-byte sources',()=>{
- const identity=streetPlanIdentity(),tree=treeIdentity(new URL('../',import.meta.url).pathname);
+ const identity=streetPlanIdentity(),tree=treeIdentity(fileURLToPath(new URL('../',import.meta.url)));
  assert.equal(new Set(STREET_PLAN_SOURCE_PATHS).size,STREET_PLAN_SOURCE_PATHS.length);
  for(const [p,hash]of Object.entries(tree.sourceHashes))assert.equal(identity.sourceHashes[p],hash,p);
  for(const p of ['js/world.js','js/props.js','js/mapdata.js','js/buildings_real.js','js/gfx/street/place.js','js/gfx/street/input.js','js/gfx/street/street_data.js','js/gfx/street/profile.js','js/gfx/street_qa/plans.js'])assert.match(identity.sourceHashes[p],/^[a-f0-9]{64}$/);
@@ -36,6 +38,47 @@ test('capture jobs deduplicate keys and prioritize equivalence origins/cells',()
  const capture={schema:'hp-street-plan-capture/1',sessions:[{tool:'probe',profiles:['T1','T3'],origin,steps:[{cell:'C1/main',facts}]},{tool:'golden',profiles:['T1','T3'],origin:{...origin,date:{month:10,day:4}},steps:[{cell:'C1/main',facts},{cell:'C1/main',facts}]}]};
  const jobs=streetPlanTasks(capture,['T1','T3']);assert.equal(jobs.length,4);assert.equal(jobs[0].profile,'T1');assert.equal(jobs[0].origin,null);assert.equal(jobs[1].profile,'T1');assert.equal(jobs[1].priority,1);
  assert.throws(()=>streetPlanTasks({sessions:[]},['T1']),/capture/);
+});
+test('baker seeds with construction clearance, then releases before origin and cell', {timeout:30000}, async t=>{
+ const out=fs.mkdtempSync(path.join(os.tmpdir(),'xb5bpln-order-'));t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+ const module=new URL('../tools/gfx/street_bake.mjs',import.meta.url).href;
+ // Replace only the expensive world assembly with the established frontage
+ // fixture. The worker protocol and all three planner calls remain real.
+ const script=`
+  const {registerHooks}=await import('node:module'),fs=await import('node:fs');
+  await import(${JSON.stringify(new URL('./net/register.mjs',import.meta.url).href)});
+  const clearance=await import(${JSON.stringify(new URL('../js/clearance.js',import.meta.url).href)});
+  globalThis.__bakeTrace=[];
+  globalThis.__bakeFixture=async()=>{
+   const {frontageInput}=await import(${JSON.stringify(new URL('./fixtures/gfx_xb5b2/frontages.mjs',import.meta.url).href)});
+   const {input}=frontageInput({count:12,callbacks:{clearDisc:clearance.clearDisc}});
+   clearance.initClearance({ROADS_DT:[],surfaceAt:()=>.1});
+   return {adapted:{preparedStreetInput:input,legacyInput:{}},input,facts:{fixture:true}};
+  };
+  registerHooks({load(url,ctx,next){
+   if(url===${JSON.stringify(module)}){
+    let source=fs.readFileSync(process.env.GBRBF_BAKE_SOURCE??new URL(url),'utf8');
+    const call='await streetPlanWorld(workerData.task.profile,workerData.task.origin??workerData.task.facts)';
+    if(source.split(call).length!==2)throw Error('Worker world seam changed');
+    source=source.replace(call,'await globalThis.__bakeFixture()').replace('parentPort.postMessage({entry:','parentPort.postMessage({trace:globalThis.__bakeTrace,entry:');
+    return {format:'module',shortCircuit:true,source};
+   }
+   const result=next(url,ctx);
+   if(url.endsWith('/js/gfx/street/place.js'))return {format:'module',shortCircuit:true,source:fs.readFileSync(new URL(url),'utf8').replace('export function placeStreet(input,options={})','function originalPlaceStreet(input,options={})')+
+    '\\nexport function placeStreet(input,options={}){globalThis.__bakeTrace.push({phase:options.legacyOnly?"seed":options.staticPlan?"cell":"origin",clearance:globalThis.__bakeClearance()});return originalPlaceStreet(input,options);}'};
+   return result;
+  }});
+  globalThis.__bakeClearance=clearance.clearanceReady;
+  await import(${JSON.stringify(module)});
+ `;
+ const origin={hour:10,date:{year:2026,month:10,day:4},weather:null,events:null,lunar:null},facts={...origin,hour:17.5,weather:{state:'clear',wet:0}},task={profile:'T1',key:streetPlanKey('T1',facts,origin),facts,origin,K:streetPlanFacts(facts)};
+ const worker=new Worker(script,{eval:true,workerData:{streetBake:true,out,task}});t.after(()=>worker.terminate());
+ const result=await new Promise((resolve,reject)=>{
+  worker.on('error',reject);worker.on('exit',code=>reject(Error('Worker exited before result: '+code)));
+  worker.on('message',m=>{if(m.ready)worker.postMessage(task);else if(m.error)reject(Error(m.error));else resolve(m);});
+ });
+ assert.deepEqual(result.trace,[{phase:'seed',clearance:true},{phase:'origin',clearance:false},{phase:'cell',clearance:false}]);
+ assert.equal(result.entry.key,task.key);assert.equal(result.entry.profile,'T1');
 });
 test('baker import performs no CLI work or output writes',t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'xb5bpln-inert-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
