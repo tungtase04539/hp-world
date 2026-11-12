@@ -168,6 +168,13 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
   const mime={'.html':'text/html','.css':'text/css','.json':'application/json','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
   res.setHeader('Content-Type',mime[path.extname(file)]??'text/javascript');
   let data=fs.readFileSync(file);
+  // __hp is published after world/actor construction. Observe the same real
+  // renderer at construction so that work belongs to kits_ready, not renderer.
+  if(world&&pathname==='/js/main.js'){
+   const source=data.toString(),constructor=/const renderer = new THREE\.WebGLRenderer\(\{[\s\S]*?\n\}\);/;
+   if(!constructor.test(source))throw Error('health renderer hook missing');
+   data=Buffer.from(source.replace(constructor,'$&\nglobalThis.__xb2chfuRenderer=renderer;'));
+  }
   if(world&&pathname==='/js/gfx/kits/runtime.js')data=Buffer.from(data.toString()+'\nexport const xb2chHealthSession=()=>session;\n');
   res.end(data);
  }catch{res.writeHead(404).end();}});
@@ -214,11 +221,21 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
   const origin='http://127.0.0.1:'+server.address().port;
   const snapshot=async meta=>{
    await phase('renderer',meta,async deadlineMs=>{
-    await page.waitForFunction(()=>!!window.__hp?.renderer,null,{timeout:deadlineMs,polling:100});
+    await page.waitForFunction(()=>!!(window.__xb2chfuRenderer??window.__hp?.renderer),null,{timeout:deadlineMs,polling:100});
     // Existing CPU-only MSAA substitution, identical to the fixed-camera probe.
-    await page.evaluate(()=>{const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}});
+    await page.evaluate(async()=>{
+     const {xb2chHealthSession}=await import('/js/gfx/kits/runtime.js');globalThis.__xb2chfuSession=xb2chHealthSession;
+     const rt=window.__hp?.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}
+    });
    });
-   await phase('kits_ready',meta,deadlineMs=>page.waitForFunction(()=>window.__hp?.gfx?.kits?.ready&&!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:deadlineMs,polling:100}));
+   await phase('kits_ready',meta,deadlineMs=>page.waitForFunction(()=>{
+    if(!window.__hp?.gfx?.kits?.ready||document.getElementById('startBtn')?.classList.contains('loading'))return false;
+    // Start publishes four buildings, then drain immediately expands that same
+    // cell. Join this startup work here; otherwise it owns the worker while a
+    // different post-Start cell is measured by the short traversal phase.
+    const runtime=globalThis.__xb2chfuSession(),boot=runtime.loaded.get('lod0:'+runtime.bootCell);
+    return boot?.indices.length===runtime.cells.get(runtime.bootCell)?.length;
+   },null,{timeout:deadlineMs,polling:100}));
    await phase('start_click',meta,()=>page.evaluate(()=>{
     // Do not render the title world repeatedly while entering solo and choosing
     // the traversal. Native timers, workers, IDB and CSS animations still run.
@@ -244,7 +261,12 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
     __hp.world.updateFarHide(rec.cx,rec.cz);
     return {cell,position:[rec.cx,rec.cz],bootCell:runtime.bootCell,cellBuildings:entries.length,neighbourBuildings:neighbours};
    }));
-   await phase('lod0_cell',meta,deadlineMs=>page.waitForFunction(cell=>globalThis.__xb2chfuRuntime.loaded.has('lod0:'+cell),target.cell,{timeout:deadlineMs,polling:100}));
+   await phase('lod0_cell',meta,deadlineMs=>page.waitForFunction(cell=>{
+    // animate is held in this CPU lane. Keep the production rescan/fade tick
+    // alive, including when teleport's first tick fell inside its scan interval.
+    const {x,z}=__hp.pState.pos;__hp.world.updateFarHide(x,z);
+    return globalThis.__xb2chfuRuntime.loaded.has('lod0:'+cell);
+   },target.cell,{timeout:deadlineMs,polling:100}));
    // Observe all six real world renders. The page has its own watchdog as well
    // as the host phase timer, and restores the hook on either outcome.
    await phase('post_frames',meta,deadlineMs=>page.evaluate(({deadlineMs,stall})=>new Promise((resolve,reject)=>{
