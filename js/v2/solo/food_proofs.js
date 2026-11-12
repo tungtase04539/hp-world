@@ -29,7 +29,7 @@ const empty=()=>({version:1,scope:'solo',nextSerial:1,events:{},requests:{},cons
 
 /** Local solo evidence only. All context ports are trusted simulation inputs;
  * action bodies contain IDs, never time, position, NPCs or receipt objects. */
-export function createSoloFoodProofs({store,catalog,npcs,anchors,paths,now,position,raining,signal,isCurrent=()=>true}={}){
+export function createSoloFoodProofs({store,catalog,npcs,anchors,paths,shelter,now,position,raining,signal,isCurrent=()=>true}={}){
  let disposed=false,records;
  const alive=()=>!disposed&&!signal?.aborted&&sync(isCurrent())===true;
  const available=()=>{
@@ -58,7 +58,7 @@ export function createSoloFoodProofs({store,catalog,npcs,anchors,paths,now,posit
  const presence=(npcId,at,wet,pos)=>{
   const record=records.get('npc.'+npcId);
   if(!slug(npcId)||!record||!time(at)||typeof wet!=='boolean'||!point(pos))return false;
-  const state=npcStateAt(record,anchors,paths,{...gameTime(at),hourFloat:gameHourFloat(at)},{raining:wet});
+  const state=npcStateAt(record,anchors,paths,{...gameTime(at),hourFloat:gameHourFloat(at)},{raining:wet,shelter});
   return state.ok!==false&&state.talkable===true&&state.atWork===true&&state.offHours===false&&state.moving===false&&
     [state.x,state.z].every(Number.isFinite)&&Math.hypot(state.x-pos.x,state.z-pos.z)<=RADIUS_M;
  };

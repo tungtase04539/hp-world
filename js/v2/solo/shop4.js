@@ -13,7 +13,7 @@ import {triKyEligible} from '../../shared/v2/npc80/tri_ky.js';
 import {validId} from '../../shared/v2/ids.js';
 export const SHOP4_STORE_KEY='shop4.state';
 export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],
- adapter,soState=()=>null,weather=()=> 'clear',passive:sharedPassive,capSources=[],registry}={}){
+ adapter,soState=()=>null,weather=()=> 'clear',demand=()=>1,passive:sharedPassive,capSources=[],registry}={}){
  if(assertSoloStore(store)!==true||!wallet?.balance||!wallet?.credit||!wallet?.debit)throw TypeError('invalid_solo_shop4');
  tables=freezeData(structuredClone(tables));
  const playerRep=createSoloPlayerRep({store});
@@ -44,7 +44,7 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
     const end=shopIntervalEnd(cursor,time),day=vnDay(cursor),budget=passive.load({vnDay:day});
     const key=`shop4.passive.${original.id}.${day}`,used=store.get(key)??0;
     const fleet=capSources.flatMap(source=>{const part=source(store,'solo',day);if(part?.then)throw TypeError('synchronous_cap_source_required');return part?.fleet??[];});
-    const step=check(shopIncomeStep(tables,s,'solo',original.id,{from:cursor,until:end,weather:weather(cursor),aggregateTill:budget.till.total,earnedPassive:budget.earned,shopEarned:used,fleet,counterActive}));
+    const step=check(shopIncomeStep(tables,s,'solo',original.id,{from:cursor,until:end,weather:weather(cursor),demand:demand(s.lots[original.id],cursor),aggregateTill:budget.till.total,earnedPassive:budget.earned,shopEarned:used,fleet,counterActive}));
     pay(step.moves);
     const credit=passive.credit({accountId:'solo',vnDay:day,bucket:'shop',source:'shop4_passive',amount:step.amount,key:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`});
     if(credit.applied!==step.amount)abort(ruleError('passive_room_mismatch'));
@@ -68,7 +68,7 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
    const jobId=SHOP_TYPE_META[lot.shopType].jobId,foodIds=check(adapter.menuFor({shopType:lot.shopType,jobId,soState:soState()}));
    if(!foodIds?.length)abort(ruleError('not_learned'));
    const serial=(store.get('shop4.shiftSerial')??0)+1,shiftId='solo_'+serial;
-   const task=check(adapter.makeCounterTask({seed:serial,shopType:lot.shopType,jobId,foodIds,customers:customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:gameHourFloat(time),weather:weather(time),priceFactor:lot.priceFactor,...shopTrafficFactors(lot)})}));
+   const task=check(adapter.makeCounterTask({seed:serial,shopType:lot.shopType,jobId,foodIds,customers:customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:gameHourFloat(time),weather:weather(time),demand:demand(lot,time),priceFactor:lot.priceFactor,...shopTrafficFactors(lot)})}));
    const job=tables.jobs.rows.find(r=>r.id===jobId);
    if(task?.mode!=='counter'||task?.rank!=='chu'||task?.jobId!==jobId||!Array.isArray(task.orders)||!Number.isFinite(task.durationS)||task.durationS<job.shiftMinutes[0]*60||task.durationS>job.shiftMinutes[1]*60)abort(ruleError('invalid_task'));
    shifts[shiftId]={lotId:lot.id,claimSerial:lot.claimSerial,task,startedAt:time,lastSeenAt:time,afkMs:0,finished:false};
