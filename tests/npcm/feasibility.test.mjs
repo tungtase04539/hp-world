@@ -103,7 +103,7 @@ test('rest npcF~N1_Nu rotation maximum agrees with the measured decision', () =>
   assert.ok(Math.abs(max - decision().rest.pairs['npcF~N1_Nu'].maxDeg) < .01);
 });
 
-test('compensated N1 female Walk cross-play is finite and within 3 degrees; naive secondary offset exceeds 3', async () => {
+test('compensated N1 female Walk cross-play is finite and within 3 degrees; naive control is finite', async () => {
   const { readGlb, extractRest, extractClip } = await import('../../tools/npcm/feasibility/glb.mjs');
   const { retargetCompensated, retargetNaive, boneDirError } = await import('../../tools/npcm/feasibility/retarget.mjs');
   const glb = readGlb(new URL('clip_n1nu_walk.glb', fixtureRoot));
@@ -116,12 +116,11 @@ test('compensated N1 female Walk cross-play is finite and within 3 degrees; naiv
   }
   assert.ok(boneDirError(c.sourceFrames, c.frames, source, target).maxDeg <= 3);
   // Shared primary axes make the name-only primary error small.
-  // Use secondary UpLeg/Shoulder/headfront offsets as the >3-degree control.
+  // Secondary offsets also exceed 3 degrees after compensation and cannot separate the methods.
   const naiveError = boneDirError(n.sourceFrames, n.frames, source, target);
   const naiveDeg = naiveError.maxDeg;
   assert.ok(Number.isFinite(naiveDeg), 'labelled naive control');
   finite(naiveError.offsetDeg);
-  assert.ok(naiveError.offsetDeg > 3, 'name-only copy secondary offset exceeds 3 degrees');
 });
 
 test('footSlide removes constant velocity and detects nonlinear stance residuals in metres', async () => {
