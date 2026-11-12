@@ -2,6 +2,11 @@
   "schema": "hp.gfx.lm_materials/1",
   "rows": {},
   "modules": {
+    "ubnd": { "age": { "provisional": true, "value": 0.5 } },
+    "rap78": { "age": { "provisional": true, "value": 0.5 } },
+    "thcsnq": { "age": { "provisional": true, "value": 0.5 } },
+    "thcstp": { "age": { "provisional": true, "value": 0.5 } },
+    "bvviettiep": { "age": { "provisional": true, "value": 0.5 } },
     "baotang": {
       "age": {
         "value": 0.5,
@@ -165,6 +170,16 @@
     }
   },
   "excluded": {
+    "ubnd:sign": "sign",
+    "rap78:r78_facade": "atlas",
+    "rap78:r78_sign": "sign",
+    "thcsnq:school_facade": "atlas",
+    "thcsnq:school_sign": "sign",
+    "thcstp:school_facade": "atlas",
+    "thcstp:school_sign": "sign",
+    "bvviettiep:facade": "atlas",
+    "bvviettiep:oldFacade": "atlas",
+    "bvviettiep:sign": "sign",
     "baotang:sign": "sign",
     "baotang:zinc": "uv-authored",
     "buudien:bd_arcsign": "sign",

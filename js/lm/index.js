@@ -82,6 +82,11 @@ export const TARGETS = {
     legacy: {},
   },
   nhnn: { key: 'nhnn', title: 'Ngân hàng Nhà nước', legacy: {} },
+  ubnd: { key: 'ubnd', title: 'Ủy ban nhân dân thành phố Hải Phòng', legacy: {} },
+  rap78: { key: 'rap78', title: 'Rạp Tháng Tám', legacy: {} },
+  thcsnq: { key: 'thcsnq', title: 'Trường THCS Ngô Quyền', legacy: {} },
+  thcstp: { key: 'thcstp', title: 'Trường THCS Trần Phú', legacy: {} },
+  bvviettiep: { key: 'bvviettiep', title: 'Bệnh viện Hữu nghị Việt Tiệp', legacy: {} },
 };
 
 // ===== chọn module theo URL (js/lm/registry.js) =====
@@ -157,22 +162,58 @@ export function makeCtx(name, T, deps, scene) {
 function suppress(name, T, extra, deps, scene) {
   const { world, lmSolids, colliders } = deps;
   const s = { ...T.legacy, ...(extra || {}) }, rep = { masses: 0, solids: 0, colliders: 0, objects: 0 };
+  const geometry = { tris: 0, meshes: 0 }, counted = new Set();
+  Object.defineProperty(rep, 'geometry', { value: geometry });
   if (s.masses) {
     const dead = new Set(), keep = [];
     for (const m of world.lmMasses || []) { if (m.key === T.key && !m.proc && (s.masses === 'all' || m.glb)) { dead.add(m.ring); rep.masses++; } else keep.push(m); }
     if (world.lmMasses) { world.lmMasses.length = 0; world.lmMasses.push(...keep); }
-    if (lmSolids) for (let i = lmSolids.length - 1; i >= 0; i--) { const q = lmSolids[i]; if (dead.has(q.ring) || (s.masses === 'all' && q.key === T.key && !q.proc)) { lmSolids.splice(i, 1); rep.solids++; } }
+    if (lmSolids) for (let i = lmSolids.length - 1; i >= 0; i--) { const q = lmSolids[i]; if (!q.proc && (dead.has(q.ring) || (s.masses === 'all' && q.key === T.key))) { lmSolids.splice(i, 1); rep.solids++; } }
   }
   const circ = typeof s.circles === 'function' ? s.circles() : (s.circles || []);
   for (const [x, z, r] of circ) for (const c of colliders || []) {
-    if (Math.abs(c.x - x) < 0.05 && Math.abs(c.z - z) < 0.05 && Math.abs(c.r - r) < 0.01) { c.x = 1e7; c.z = 1e7; rep.colliders++; }   // = lmRemoveCell (chỉ mục ô có thể đã dựng)
+    if (!c.proc && Math.abs(c.x - x) < 0.05 && Math.abs(c.z - z) < 0.05 && Math.abs(c.r - r) < 0.01) { c.x = 1e7; c.z = 1e7; rep.colliders++; }   // = lmRemoveCell (chỉ mục ô có thể đã dựng)
   }
   const kill = [];
   if (s.groups) for (const o of scene.children) if (s.groups(o)) kill.push(o);
   if (s.radius) { const { x, z, r } = s.radius; for (const o of scene.children) if ((o.isMesh || o.isGroup) && !o.userData.noMerge && (o.position.x || o.position.z) && Math.hypot(o.position.x - x, o.position.z - z) < r) kill.push(o); }
-  for (const n of s.names || []) { let o; while ((o = scene.getObjectByName(n))) { if (!o.parent) break; o.parent.remove(o); rep.objects++; } }
-  for (const o of new Set(kill)) { if (o.parent) { o.parent.remove(o); rep.objects++; } }
+  for (const n of s.names || []) { let o; while ((o = scene.getObjectByName(n))) {
+    if (!o.parent) break;
+    o.traverse(m => { if (m.isMesh && !counted.has(m)) { counted.add(m); geometry.meshes++; geometry.tris += (m.geometry?.index?.count ?? m.geometry?.attributes?.position?.count ?? 0) / 3; } });
+    o.parent.remove(o); rep.objects++;
+  } }
+  for (const o of new Set(kill)) { if (o.parent) {
+    o.traverse(m => { if (m.isMesh && !counted.has(m)) { counted.add(m); geometry.meshes++; geometry.tris += (m.geometry?.index?.count ?? m.geometry?.attributes?.position?.count ?? 0) / 3; } });
+    o.parent.remove(o); rep.objects++;
+  } }
   return rep;
+}
+
+// UBND và rạp được world dựng SAU hook. Chỉ giữ accessor tới lần freeze đầu;
+// trả lại thuộc tính trước cleanup/call, kể cả khi suppress hoặc freeze ném lỗi.
+function installLateSuppression(list, state, deps, scene) {
+  const late = list.filter(e => (e.name === 'ubnd' || e.name === 'rap78') && state.planned[e.name]);
+  if (!late.length) return;
+  const { world } = deps, descriptor = Object.getOwnPropertyDescriptor(world, 'freezeStatic');
+  let original = world.freezeStatic, finalized = false;
+  state.finalized = {};
+  function freeze(...args) {
+    if (finalized) return Reflect.apply(original, this, args);
+    finalized = true;
+    Object.defineProperty(world, 'freezeStatic', descriptor && !('value' in descriptor) ? descriptor :
+      { configurable: true, enumerable: true, writable: true, ...descriptor, value: original });
+    for (const e of late) {
+      const removed = suppress(e.name, e.target, e.mod.suppress, deps, scene);
+      for (const key of ['masses', 'solids', 'colliders', 'objects']) e.removed[key] += removed[key];
+      e.removed.geometry.tris += removed.geometry.tris;
+      e.removed.geometry.meshes += removed.geometry.meshes;
+      state.finalized[e.name] = { removed, removedGeometry: removed.geometry };
+      if (Object.hasOwn(state.built, e.name)) state.built[e.name].removedGeometry = e.removed.geometry;
+    }
+    return Reflect.apply(original, this, args);
+  }
+  Object.defineProperty(world, 'freezeStatic', { configurable: true, enumerable: descriptor?.enumerable ?? true,
+    get() { return freeze; }, set(value) { original = value; descriptor?.set?.call(this, value); } });
 }
 
 // ===== HOOK (world.js gọi 1 lần) =====
@@ -227,8 +268,10 @@ export async function buildProcLandmarks(scene, deps) {
       deps.lmSolid(ring,e.target.key);const q=deps.lmSolids?.[deps.lmSolids.length-1];if(q)q.proc=true;
       world.lmMasses.push({key:e.target.key,ring,h,proc:true});
     }
-    for (const [x,z,r] of p.colliders) deps.addCollider(x,z,r);
-    if(deps.veg)for(const [kind,x,z,o] of p.plants){deps.veg.plant(kind,x,z,o);deps.addCollider(x,z,.55);}
+    for (const [x,z,r] of p.colliders) {
+      deps.addCollider(x,z,r);const c=deps.colliders?.[deps.colliders.length-1];if(c)c.proc=true;
+    }
+    if(deps.veg)for(const [kind,x,z,o] of p.plants){deps.veg.plant(kind,x,z,o);deps.addCollider(x,z,.55);const c=deps.colliders?.[deps.colliders.length-1];if(c)c.proc=true;}
     if(p.info.signMove)Object.assign(state.signMove||(state.signMove={}),p.info.signMove);
     performance.measure('lm:plan:'+e.name,{start,duration:performance.now()-start});
   }
@@ -263,6 +306,7 @@ export async function buildProcLandmarks(scene, deps) {
       e.local=await localBuild(e);installPlan(e,e.local.plan);
     }
   }
+  installLateSuppression(list, state, deps, scene);
   let release;
   const ready = new Promise(resolve => {release=resolve;});
   let idleReleased = false;
@@ -289,7 +333,7 @@ export async function buildProcLandmarks(scene, deps) {
       }}
       publishLandmark(scene,meshes,world,{late:!initial,reduced:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||TIER===0});
       state.built[e.name]={tris:packet.tris,calls:packet.buffers?.map(b=>b.mk+'|'+b.bk).concat((packet.gfx||[]).map((b,i)=>'gfx_'+b.kind+i+'|'+b.bk))||packet.calls,meshes:meshes.length,
-        solids:p.solids.length,colliders:p.colliders.length,removed:e.removed,workerMs:packet.workerMs||0,ms:performance.now()-start,
+        solids:p.solids.length,colliders:p.colliders.length,removed:e.removed,removedGeometry:e.removed.geometry,workerMs:packet.workerMs||0,ms:performance.now()-start,
         cacheHit:!!packet.cacheHit,bitmapFallbacks:packet.bitmapFallbacks||0,initial,...p.info};
       xb9?.published(e.name,meshes);
       // world.js creates these immediately only when Le Chan is initially built.
