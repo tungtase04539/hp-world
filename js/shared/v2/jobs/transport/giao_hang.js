@@ -3,9 +3,10 @@ import { freezeData, ruleFunction, ruleError } from '../../econ.js';
 import { SPEED } from '../../../constants.js';
 import { PORT_DESIGN } from '../port/design.js';
 import { transportRandom, routeEta, qualityFromScore, telemetryMetrics } from './common.js';
-import { planRoute, routeRules } from './route.js';
+import { planRoute, routeRules, routeDistances } from './route.js';
 
 const finite = Number.isFinite, distance = routeRules.distance, failure = routeRules.failure;
+const closeDistance = (a, b) => finite(a) && finite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 const roles = ['tai_xe', 'chang_1', 'chang_2'];
 const grade = n => n === 0 ? 1.25 : n === 1 ? 1 : .8;
 const normalized = g => (g - .8) / .45;
@@ -178,10 +179,54 @@ export const makeGiaoHangPlugin = ruleFunction(supplied => {
       const shiftSeconds = job.shiftMinutes.map(n => n * 60), random = transportRandom(seed), vmax = kind === 'motorbike' ? SPEED.moto : SPEED[kind];
       const count = cfg.stopCount[0] + Math.floor(random() * (cfg.stopCount[1] - cfg.stopCount[0] + 1));
       const fronts = table.anchors.fronts.filter(f => f.selectable && f.address?.fictional && f.door && f.access).slice().sort((a, b) => distance(initial, a.access) - distance(initial, b.access) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-      const ranked = fronts.map(front => ({ front, path: planRoute(table, { start: { access }, stops: [{ id: front.id, access: front.access }], vehicleKind: kind }) }))
-        .filter(value => value.path.ok).sort((a, b) => a.path.distanceM - b.path.distanceM || (a.front.id < b.front.id ? -1 : a.front.id > b.front.id ? 1 : 0)).map(value => value.front);
+      const distances = routeDistances(table, { access }, fronts, kind);
+      const original = value => value.path ??= planRoute(table, { start: { access }, stops: [{ id: value.front.id, access: value.front.access }], vehicleKind: kind });
+      const ranked = fronts.map((front, i) => {
+        const value = { front, index: i + 1 };
+        if (!distances || !distances.valid(0, 2) || !distances.valid(i + 1, 2)) {
+          const path = original(value); value.distanceM = path.ok ? path.distanceM : Infinity;
+        } else value.distanceM = distances.distance(0, i + 1);
+        return value;
+      }).filter(value => finite(value.distanceM)).sort((a, b) => {
+        const delta = closeDistance(a.distanceM, b.distanceM) ? original(a).distanceM - original(b).distanceM : a.distanceM - b.distanceM;
+        return delta || (a.front.id < b.front.id ? -1 : a.front.id > b.front.id ? 1 : 0);
+      });
+      // routeEta is a nondecreasing linear map for these positive defaults.
+      // Otherwise retain the original route path, including its invalid verdicts.
+      const monotoneEta = finite(table.defaults.routeDistanceFactor) && table.defaults.routeDistanceFactor > 0 &&
+        finite(table.defaults.etaSpeedFactor) && table.defaults.etaSpeedFactor > 0 && finite(vmax) && vmax > 0;
       for (let start = 0; start + count <= ranked.length; start++) for (let end = start + count - 1; end < ranked.length; end++) {
-        const selected = [...ranked.slice(start, start + count - 1), ranked[end]].map((f, i) => ({ id: `d${i}.${role}`, frontId: f.id, role, door: { ...f.door }, access: { ...f.access }, address: structuredClone(f.address) }));
+        const candidates = [...ranked.slice(start, start + count - 1), ranked[end]];
+        let exact = !distances || !distances.valid(0, count + 1) || candidates.some(s => !distances.valid(s.index, count + 1));
+        if (!exact && monotoneEta) {
+          const radial = candidates.map(s => distance(initial, s.front.access));
+          const lower = routeEta(Math.max(...radial), vmax, table.defaults), upper = routeEta(2 * radial.reduce((n, d) => n + d, 0), vmax, table.defaults);
+          if (closeDistance(lower, shiftSeconds[1]) || closeDistance(upper, shiftSeconds[0])) exact = true;
+          else if (lower > shiftSeconds[1] || upper < shiftSeconds[0]) continue;
+        }
+        if (!exact) {
+          const todo = candidates.map(value => ({ ...value }));
+          let from = 0, length = 0, straight = 0, previous = initial, reachable = true;
+          while (todo.length) {
+            let best, bestDistance = Infinity;
+            for (const s of todo) {
+              const d = distances.distance(from, s.index);
+              if (closeDistance(d, bestDistance)) { exact = true; break; }
+              if (d < bestDistance) { best = s; bestDistance = d; }
+            }
+            if (exact) break;
+            if (!best) { reachable = false; break; }
+            length += bestDistance; straight += distance(previous, best.front.access); previous = best.front.access;
+            from = best.index; todo.splice(todo.indexOf(best), 1);
+          }
+          if (!exact) {
+            if (!reachable) continue;
+            const eta = routeEta(straight, vmax, table.defaults), minimum = length / (table.defaults.minimumDurationSpeedFactor * vmax);
+            exact = closeDistance(eta, shiftSeconds[0]) || closeDistance(eta, shiftSeconds[1]) || closeDistance(minimum, eta);
+            if (!exact && (eta < shiftSeconds[0] || eta > shiftSeconds[1] || minimum > eta)) continue;
+          }
+        }
+        const selected = candidates.map(({ front: f }, i) => ({ id: `d${i}.${role}`, frontId: f.id, role, door: { ...f.door }, access: { ...f.access }, address: structuredClone(f.address) }));
         const route = planRoute(table, { start: { access }, stops: selected, suggest: true, vehicleKind: kind }); if (!route.ok) continue;
         const stops = route.order.map(id => selected.find(s => s.id === id));
         let straight = 0, previous = initial; const cumulative = [];
