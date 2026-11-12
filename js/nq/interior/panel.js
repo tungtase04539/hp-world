@@ -32,7 +32,8 @@ export function mountPanel({ doc = globalThis.document, win = globalThis.window,
     moves.append(b);
   }
   el.append(moves);
-  const bar = node('div', 'nqCommandBar'), actions = node('div', 'nqActions'), primary = button('nqPrimary', ''), more = button('nqMore', strings.more), overflow = node('div', 'nqOverflow');
+  const bar = node('div', 'nqCommandBar'), actions = node('div', 'nqActions'), primary = button('nqPrimary', ''), more = button('nqMore', strings.moreShort ?? strings.more), overflow = node('div', 'nqOverflow');
+  more.setAttribute('aria-label', text(strings.more));
   const leave = button('nqLeave', strings.leave); bar.setAttribute('data-hud', ''); actions.setAttribute('aria-live', 'polite');
   actions.append(primary, more, overflow); bar.append(actions, leave); el.append(bar);
   listen(leave, 'click', onLeave);

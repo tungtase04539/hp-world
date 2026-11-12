@@ -11,5 +11,6 @@
   "stand": {"vi": "Đứng lên", "en": "Stand up"},
   "goTo": {"vi": "Sang phòng bên", "en": "Go to the next room"},
   "more": {"vi": "Thêm hành động", "en": "More actions"},
+  "moreShort": {"vi": "Thêm", "en": "More"},
   "unavailable": {"vi": "Chưa thể vào phòng hoặc thực hiện hành động này.", "en": "This room or action is unavailable at the moment."}
 }

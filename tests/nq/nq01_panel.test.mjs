@@ -15,7 +15,7 @@ function panel(h, extra = {}) { assert.equal(typeof panelMod.mountPanel, 'functi
 function camera() { assert.equal(typeof cameraMod.createInteriorCamera, 'function'); return cameraMod.createInteriorCamera(); }
 
 test('NQ01 HUD strings have complete original bilingual pairs', () => {
-  for (const key of ['help', 'leave', 'sit', 'stand', 'goTo', 'more', 'unavailable']) for (const lang of ['vi', 'en']) assert.ok(strings[key]?.[lang]?.trim(), key + ':' + lang);
+  for (const key of ['help', 'leave', 'sit', 'stand', 'goTo', 'more', 'moreShort', 'unavailable']) for (const lang of ['vi', 'en']) assert.ok(strings[key]?.[lang]?.trim(), key + ':' + lang);
   for (const key of ['left', 'up', 'down', 'right']) for (const lang of ['vi', 'en']) assert.ok(strings.move?.[key]?.[lang]?.trim(), key + ':' + lang);
 });
 test('NQ01 panel has four labelled buttons, localized title and one persistent CSS link', () => {
@@ -46,7 +46,7 @@ test('NQ01 action overflow retains every action, uses textContent, and leaves th
   const p = panel(h, { onAction: id => actions.push(id), onLeave: () => leaves++, onKey: (...args) => keys.push(args) });
   p.setActions([{ id: 'a', text: '<note>' }, { id: 'b', text: 'Second' }, { id: 'c', text: 'Third' }]);
   assert.equal(find(p.el, 'nqPrimary').textContent, 'E · <note>');
-  assert.equal(find(p.el, 'nqMore').textContent, strings.more.vi);
+  assert.equal(find(p.el, 'nqMore').textContent, strings.moreShort.vi);
   find(p.el, 'nqPrimary').dispatchEvent({ type: 'click' });
   find(p.el, 'nqMore').dispatchEvent({ type: 'click' });
   const moreAction = descend(p.el).find(node => node.dataset.action === 'c'); assert.equal(moreAction.textContent, 'E · Third'); moreAction.dispatchEvent({ type: 'click' });
