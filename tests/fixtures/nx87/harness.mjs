@@ -26,13 +26,17 @@ export function parseTap(text) {
   return { rows, tests: count('tests'), pass: count('pass'), fail: count('fail'), skipped: count('skipped'), todo: count('todo') };
 }
 
-export async function measured(command, args, { cwd, env, ownedRoot, deadlineMs = 10000, signal } = {}) {
+export async function measured(command, args, { cwd, env, ownedRoot, deadlineMs = 10000, signal,
+  readyLine, startupMs = 0, onReady } = {}) {
   assert.ok(deadlineMs > 0 && deadlineMs <= 120000);
+  assert.ok(!readyLine || (startupMs > 0 && startupMs <= 10000));
   const metadata = path.join(ownedRoot, 'process.json');
+  const readyPath = path.join(ownedRoot, 'ready');
   const supervisor = fileURLToPath(new URL('./supervise.py', import.meta.url));
   let stdout = '', stderr = '';
   const launched = performance.now();
-  const child = spawn('python3', [supervisor, String(deadlineMs), metadata, command, ...args], {
+  const child = spawn('python3', [supervisor, String(deadlineMs), metadata,
+    ...(readyLine ? ['--ready-file', readyPath, String(startupMs)] : []), command, ...args], {
     cwd, env, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'],
   });
   running.add(child);
@@ -40,10 +44,18 @@ export async function measured(command, args, { cwd, env, ownedRoot, deadlineMs 
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) abort();
   child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
-  child.stdout.on('data', (s) => { stdout += s; });
+  let readyAfterMs;
+  child.stdout.on('data', (s) => {
+    stdout += s;
+    if (readyLine && readyAfterMs === undefined && stdout.split(/\r?\n/).includes(readyLine)) {
+      readyAfterMs = performance.now() - launched;
+      fs.writeFileSync(readyPath, 'ready\n', {flag: 'wx'});
+      onReady?.();
+    }
+  });
   child.stderr.on('data', (s) => { stderr += s; });
   let watchdog = false;
-  const timer = setTimeout(() => { watchdog = true; child.kill('SIGTERM'); }, deadlineMs + 2000);
+  const timer = setTimeout(() => { watchdog = true; child.kill('SIGTERM'); }, startupMs + deadlineMs + 2000);
   let status;
   try {
     status = await new Promise((resolve, reject) => {
@@ -56,10 +68,11 @@ export async function measured(command, args, { cwd, env, ownedRoot, deadlineMs 
     running.delete(child);
   }
   assert.ok(fs.existsSync(metadata), 'supervisor must record exit, resources and reap observations: ' + stderr);
+  assert.ok(!readyLine || readyAfterMs !== undefined, 'probe must become ready before its owned startup deadline: ' + stdout + stderr);
   const result = {
     ...JSON.parse(fs.readFileSync(metadata, 'utf8')), command: [command, ...args], cwd,
     supervisorExit: status, parentObservedDurationMs: performance.now() - launched,
-    watchdog, stdout, stderr, tap: parseTap(stdout),
+    watchdog, readyObservedAfterMs: readyAfterMs ?? null, stdout, stderr, tap: parseTap(stdout),
   };
   assert.equal(result.remainingProcesses.length, 0, 'supervisor must reap all owned children');
   return result;

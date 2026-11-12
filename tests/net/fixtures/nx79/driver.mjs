@@ -1,6 +1,8 @@
 // A real node:test cancellation, rather than a synthetic worker kill.
 import fs from 'node:fs';
 import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {observeChildren} from './owner.mjs';
 import {run} from 'node:test';
 import {tap} from 'node:test/reporters';
 import {finished} from 'node:stream/promises';
@@ -17,6 +19,7 @@ const events = () => {
 const alive = pid => {
   try { process.kill(pid, 0); return true; } catch (e) { if (e.code === 'ESRCH') return false; throw e; }
 };
+const owner = observeChildren({directory: session, journal: 'events.jsonl', roles: true});
 const stream = run({files: ['tests/net/nx37_road_scope.test.mjs'], concurrency: 1,
   execArgv: ['--import', './tests/net/register.mjs', '--test-concurrency=1', '--import', instrument], env, signal: controller.signal});
 const names = [], failures = [], summaries = [];
@@ -31,22 +34,26 @@ const watcher = setInterval(() => {
   if (!cancelled && env.NX79_SCHEDULE === 'abort' && events().some(e => e.type === 'barrier')) {
     cancelled = true;
     fs.appendFileSync(path.join(session, 'events.jsonl'), JSON.stringify({type:'abort-request', pid:process.pid, at:Date.now()})+'\n');
+    if (env.NX79_FAULT === 'leak-worker') {
+      spawn(process.execPath, ['--import', instrument, fileURLToPath(new URL('./leak.mjs', import.meta.url))],
+        {env, stdio: ['pipe', 'ignore', 'ignore']});
+    }
     controller.abort(new Error('NX79 controlled owner cancellation'));
   }
 }, 10);
 try {
   await finished(output);
-  // Observe settlement after Node's runner has itself finished. This is an
-  // assertion budget, not a release timer for the paused real capture.
-  const until = Date.now() + 3000;
-  let live;
-  do {
-    live = events().flatMap(e => e.type === 'start' ? [e.pid] : e.type === 'nested-spawn' ? [e.childPid] : []).filter(alive);
-    if (!live.length) break;
-    await new Promise(resolve => setTimeout(resolve, 10));
-  } while (Date.now() < until);
+  // Result writing requires OS exit events for every owned worker. A live
+  // worker remains a failure; the existing three-second bound is unchanged.
+  try { await owner.settle(); }
+  catch (error) {
+    fs.writeFileSync(path.join(session, 'failure.json'), JSON.stringify({message: error.message, events: events(),
+      live: events().filter(row => row.type === 'start' && alive(row.pid)).map(row => row.pid)}, null, 2));
+    throw error;
+  }
+  const live = events().filter(row => row.type === 'start' && alive(row.pid)).map(row => row.pid);
   const journals = events().filter(e => e.type === 'nested-close');
   const childResults = fs.existsSync(path.join(session, 'children.jsonl')) ? fs.readFileSync(path.join(session, 'children.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
   fs.writeFileSync(path.join(session, 'result.json'), JSON.stringify({cancelled, names, failures, summaries, childResults, journals,
-    live, scratch: fs.readdirSync(session).filter(x => x.startsWith('input-')), events: events()}, null, 2));
-} finally { clearInterval(watcher); }
+    live, scratch: fs.readdirSync(session).filter(x => /^(?:input-|nx37-scratch-)/.test(x)), events: events()}, null, 2));
+} finally { clearInterval(watcher); owner.close(); }

@@ -5,6 +5,7 @@ import {parseBool} from '../game/v2/registry.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
 import {isUuid} from '../chat/util.js';
 import {httpError} from '../http/router.js';
+import {gateActor} from '../http/actor_gate.js';
 import {fromInterim} from '../../../js/shared/v2/npc80/convert.js';
 function loadContent(){
  const read=f=>JSON.parse(fs.readFileSync(new URL('../../../'+f,import.meta.url),'utf8'));
@@ -31,8 +32,7 @@ export function register(app,opts={}){
   const claims=token&&await app.get('auth').verifyAccess(token).catch(()=>null);
   if(!isUuid(claims?.sub))throw httpError(401,'unauthorized');
   if(!limiter.take(claims.sub,now()))throw httpError(429,'rate_limited');
-  let account;try{account=await app.db.one('SELECT status,age_band FROM accounts WHERE id=$1',[claims.sub]);}catch{throw httpError(503,'service_unavailable');}
-  if(account?.status!=='active')throw httpError(401,'unauthorized');
+  await gateActor(app,claims.sub);
   let result;try{result=await fn(ensure(),claims.sub,req);}catch(e){if(e.status)throw e;throw httpError(503,'service_unavailable');}
   if(result.ok===false)throw httpError(({BAD_REQUEST:400,NO_SESSION:403,NOT_ELIGIBLE:403,INTENT_CONFLICT:409,NPC_TOO_FAR:409,NPC_ASLEEP:409,GIFT_UNAVAILABLE:503})[result.code]??503,result.code);
   return result;

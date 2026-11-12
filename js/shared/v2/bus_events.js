@@ -31,6 +31,7 @@ export const BUS_EVENTS = freezeData({
   'v2.story.progress':row({accountId:'account',chapterId:'id',stepId:'id'},'account'),
   'v2.kite.feat':row({accountId:'account',entryId:'so',flightId:'id'},null,'KF1b: server/src/game/kite_feats.js after commit',{entryId:'so.dieu.dt01'}),
   'v2.rare.found':row({accountId:'account',entryId:'so',sourceId:'id',receiptId:'id'},null,'KF1c: server/src/game/rare_items.js after commit',{entryId:'so.rare.r01_thu_cu_that_lac'}),
+  'v2.rep.changed':row({accountId:'account',zone:'id',total:'integer'},'account'),
 });
 const opaque=v=>typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(v);
 function field(type,v){

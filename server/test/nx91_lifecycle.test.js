@@ -33,7 +33,8 @@ test('NX91 normal enabled directory discovery links the real eat provider before
  const run=await bootTestServer({}, {config:{...testConfig({TRANSPORT:'ws'}),v2:{enabled:true}},features:[['nx91_inspect',inspect],...FEATURES]});
  try{
   assert.equal(i1Server(run.app).linked,true);await whenI1Ready(run.app);
-  assert.deepEqual([...installed.keys()].sort(),['eat','fleet_rental','ride']);assert.equal(installed.get('eat').bucket,'shop');
+  // Normal discovery also loads the shipped NX93/NX94/NX95 service providers.
+  assert.deepEqual([...installed.keys()].sort(),['eat','fleet_rental','photo','repair','ride','tour']);assert.equal(installed.get('eat').bucket,'shop');
   for(const name of ['shop4','v2services','v2passive','needs','so'])assert.equal(run.app.has(name),true);
   assert.equal(run.app.get('shop4CounterAdapter'),(await i1Server(run.app).jobs()).food.counter);
   for(const path of ['/v1/services','/v1/shop4'])assert.equal((await fetch(run.game+path)).status,401);

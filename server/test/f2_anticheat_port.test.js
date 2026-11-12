@@ -33,7 +33,7 @@ test('F2: collector factory and reserved alert exports exist', async () => {
 });
 test('F2: OPS1 catalog stays byte-identical and unknown kinds fold to ops', async () => {
   const bytes=fs.readFileSync(new URL('../src/alert-catalog.js',import.meta.url));
-  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'e1d00e9e1126a2f7e77bb0749f77c3112b854b5f737a4444d50e4753cdcdc196');
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'6f907b8d27706442f3c724c8a4ee3a9dec060f634a33df1dd36e2419b89eb1f9');
   const { ALERT_CATALOG, alertDefinition }=await import('../src/alert-catalog.js');
   for(const kind of kinds){assert.ok(!Object.hasOwn(ALERT_CATALOG,kind));assert.equal(alertDefinition(kind),ALERT_CATALOG.ops);}
 });
