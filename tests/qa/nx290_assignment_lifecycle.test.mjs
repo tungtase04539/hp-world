@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const runner=fileURLToPath(new URL('./fixtures/nx290/runner.mjs',import.meta.url));
@@ -31,7 +31,7 @@ const cases=[
 for(const [scenario,name]of cases)test('NX290 '+name,async t=>{
  const env={...process.env};delete env.NODE_TEST_CONTEXT;
  const result=await new Promise(resolve=>execFile(process.execPath,
-  ['--import',register,runner,scenario],
+  ['--import',pathToFileURL(register).href,runner,scenario],
   {cwd:root,env,timeout:15000,maxBuffer:4*1024*1024},
   (error,stdout,stderr)=>resolve({error,stdout,stderr})));
  for(const line of result.stdout.trim().split('\n').filter(Boolean))t.diagnostic(line);
