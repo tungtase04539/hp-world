@@ -10,6 +10,7 @@ const packet = (bytes, value = bytes) => ({ data: new Uint8Array(bytes).fill(val
 // Held completions can be delivered in reverse order without using wall time.
 function controllableIDB() {
   const stored = new Map(), held = [], waiters = [], transactions = [];
+  const stores = new Map([['geometry', stored], ['meta', new Map()]]);
   let hold = () => false, opens = 0, closes = 0, serial = 0;
   const notify = () => {
     for (const waiter of [...waiters]) if (held.length >= waiter.count) {
@@ -21,7 +22,8 @@ function controllableIDB() {
     const changes = [], tx = { id: ++serial, mode, pending: 0, done: false, ready: false, keys: [],
       abort() { finish(Error('fixture abort')); },
       objectStore(name) {
-        assert.equal(name, 'geometry');
+        if (!stores.has(name)) throw Error('fixture missing store');
+        const rows = stores.get(name);
         const request = work => {
           const req = {}; tx.pending++;
           queueMicrotask(() => {
@@ -33,26 +35,27 @@ function controllableIDB() {
           return req;
         };
         return {
-          get: key => request(() => structuredClone(stored.get(key))),
+          get: key => request(() => structuredClone(rows.get(key))),
           put: (value, key) => {
-            const copy = structuredClone(value); tx.keys.push(['put', key]);
-            return request(() => { changes.push(() => stored.set(key, copy)); return key; });
+            const copy = structuredClone(value); if (name === 'geometry') tx.keys.push(['put', key]);
+            return request(() => { changes.push(() => rows.set(key, copy)); return key; });
           },
-          delete: key => { tx.keys.push(['delete', key]); return request(() => changes.push(() => stored.delete(key))); },
-          openCursor() {
-            const req = {}, entries = structuredClone([...stored]); let index = 0;
+          delete: key => { if (name === 'geometry') tx.keys.push(['delete', key]); return request(() => changes.push(() => rows.delete(key))); },
+          openCursor(keysOnly = false) {
+            const req = {}, entries = keysOnly ? [...rows.keys()].map(key => [key]) : structuredClone([...rows]); let index = 0;
             tx.pending++;
             const next = () => queueMicrotask(() => {
               if (tx.done) return;
               if (index < entries.length) {
                 const [key, value] = entries[index++];
-                req.result = { key, value, continue: next }; req.onsuccess?.();
+                req.result = { key, ...(keysOnly ? {} : { value }), continue: next }; req.onsuccess?.();
               } else {
                 req.result = null; req.onsuccess?.(); tx.pending--; schedule();
               }
             });
             next(); return req;
           },
+          openKeyCursor() { return this.openCursor(true); },
         };
       },
     };
@@ -83,14 +86,14 @@ function controllableIDB() {
     whenHeld(count = 1) { return held.length >= count ? Promise.resolve() : new Promise(resolve => waiters.push({ count, resolve })); },
     completeNewest(error) { assert.ok(held.length, 'a controllable transaction is ready'); held.at(-1).finish(error); },
     releaseAll() { hold = () => false; for (const tx of [...held].reverse()) tx.finish(); },
-    seed(key, row) { stored.set(key, structuredClone(row)); },
-    rows() { return structuredClone([...stored]); },
+    seed(key, row) { stored.set(key, structuredClone(row)); stores.get('meta').set(key, { bytes: row.bytes, used: row.used, signature: row.signature }); },
+    rows() { return structuredClone([...stored].map(([key, row]) => [key, stores.get('meta').has(key) ? { ...row, ...stores.get('meta').get(key) } : row])); },
     open() {
       opens++; const req = {};
       queueMicrotask(() => {
-        const connection = { closed: false, objectStoreNames: { contains: name => name === 'geometry' },
+        const connection = { closed: false, objectStoreNames: { contains: name => stores.has(name) },
           close() { closes++; connection.closed = true; },
-          transaction(name, mode) { assert.equal(name, 'geometry'); return transaction(connection, mode); },
+          transaction(names, mode) { for (const name of Array.isArray(names) ? names : [names]) if (!stores.has(name)) throw Error('fixture missing store'); return transaction(connection, mode); },
         };
         req.result = connection; req.onsuccess?.();
       });
