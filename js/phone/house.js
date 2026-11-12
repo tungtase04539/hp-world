@@ -225,7 +225,7 @@ export function mount(host,ctx={},params={}){
       }).dataset.coach='home.place';
     }else view.card('EmptyState',{title:tr('Chưa có đồ để đặt.','No furniture to place yet.'),body:tr('Mua nội thất để bố trí nhà.','Buy furniture to decorate your home.'),action:false},editor);
     for(const [index,p] of home.layout.entries()){
-      const line=add(editor,'div',undefined,'homeRow'),i=furniture.rows.find(i=>i.id===p.item);add(line,'span','#'+(index+1)+' · '+label(i)+' · '+cellLabel(homeCell(furniture,home.houseId,p.cell)));
+      const line=add(editor,'div',undefined,'homeRow'),i=furniture.rows.find(i=>i.id===p.item);line.style.flexWrap='wrap';line.style.gap='6px';add(line,'span','#'+(index+1)+' · '+label(i)+' · '+cellLabel(homeCell(furniture,home.houseId,p.cell)));
       if(isHomePhotoItem(i)){
         const hang=photoButton(line,tr('Treo ảnh','Hang photo'),()=>openPhotoPicker(index,hang));
         if(Object.hasOwn(p,'photoId')){
