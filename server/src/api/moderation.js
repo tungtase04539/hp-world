@@ -19,6 +19,8 @@ import { CHAT, NICK } from '../../../js/shared/constants.js';
 import { FILTER_VERSION } from '../../../js/shared/textfilter.js';
 import { API_ERR } from '../../../js/shared/protocol.js';
 import { httpError } from '../http/router.js';
+import { gateActor } from '../http/actor_gate.js';
+import { AUTH_ERR } from './auth.js';
 import { isUuid } from '../chat/util.js';
 
 export function register(app) {
@@ -76,15 +78,25 @@ export function register(app) {
 
   app.http.get('/v1/moderation/me', async (req) => {
     const id = await accountOf(req);
+    try { await gateActor(app, id, { playtime: false }); }
+    catch (error) {
+      // A banned player must still see the sanction; deletion and gate failures remain closed.
+      if (error.status !== 403 || error.code !== AUTH_ERR.BANNED) throw error;
+    }
     const s = chat().sanctionOf(id);
     const v = (u) => (u === 0 ? 0 : u);   // null = permanent
     return { mute: v(s.mute), ban: v(s.ban), shadow: false };
   }, { rateLimit: limit(60) });
 
-  app.http.get('/v1/moderation/blocks', async (req) => ({ blocks: await chat().listBlocks(await accountOf(req)) }), { rateLimit: limit(60) });
+  app.http.get('/v1/moderation/blocks', async (req) => {
+    const id = await accountOf(req);
+    await gateActor(app, id, { playtime: false });
+    return { blocks: await chat().listBlocks(id) };
+  }, { rateLimit: limit(60) });
 
   app.http.post('/v1/moderation/blocks', async (req) => {
     const id = await accountOf(req);
+    await gateActor(app, id, { playtime: false });
     const b = req.json || {};
     if (!isUuid(b.targetAccountId)) throw httpError(400, API_ERR.BAD_REQUEST);
     const kind = b.kind === 'mute' ? 'mute' : 'block';
