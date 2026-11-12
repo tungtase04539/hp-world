@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const E10_CONTRACT = 'E10 every pinned Git, host or box input declares its environment contract';
@@ -26,7 +26,7 @@ function run(file, { pattern, env = {} } = {}) {
   for (const key of ['NODE_TEST_CONTEXT', 'NPC5_HOST', 'NPC5_E', 'NPC5_BLENDER']) delete childEnv[key];
   Object.assign(childEnv, env);
   try {
-    const result = spawnSync(process.execPath, ['--test', '--test-reporter', reporter,
+    const result = spawnSync(process.execPath, ['--test', '--test-reporter', pathToFileURL(reporter).href,
       ...(pattern ? ['--test-name-pattern', pattern] : []), file],
     { cwd: ROOT, env: childEnv, encoding: 'utf8', timeout: 60_000 });
     const output = result.stdout + result.stderr;
