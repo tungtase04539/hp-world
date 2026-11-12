@@ -337,9 +337,10 @@ test('CLI help and bad arguments do not start scale or GPU work', () => {
 
 test('startup failures retain console, page errors, failed requests, GLB statuses and last hp keys', async () => {
   const listeners = new Map(), saved = new Map();
+  const out = path.join('/owned', 'probe');
   const page = { on(event, fn) { listeners.set(event, fn); },
     async evaluate() { return { hpKeys: ['boot'], renderer: false, profile: null, tier: null, gpu: null }; } };
-  const diagnostic = attachStartupDiagnostics(page, { out: '/owned/probe', save: (file, value) => saved.set(String(file).split(String.fromCharCode(92)).join('/'), value) });
+  const diagnostic = attachStartupDiagnostics(page, { out, save: (file, value) => saved.set(file, value) });
   diagnostic.begin('http://127.0.0.1:1234/index.html?qaProfile=T1&qaTier=1');
   listeners.get('console')({ type: () => 'error', text: () => 'fabric_mat duplicate declaration',
     location: () => ({ url: 'http://127.0.0.1:1234/js/gfx/materials/fabric.js', lineNumber: 8 }) });
@@ -349,8 +350,7 @@ test('startup failures retain console, page errors, failed requests, GLB statuse
   listeners.get('response')({ url: () => 'http://127.0.0.1:1234/assets/model.glb.part0', status: () => 200 });
   listeners.get('response')({ url: () => 'http://127.0.0.1:1234/assets/missing.glb', status: () => 404 });
   await diagnostic.capture(new Error('renderer startup timed out'));
-  assert.ok([...saved.keys()].every(f => f.startsWith('/owned/probe/')), 'diagnostics land under <out>/');
-  const row = saved.get('/owned/probe/T1-startup.json');
+  const row = saved.get(path.join(out, 'T1-startup.json'));
   assert.equal(row.profile, 'T1');
   assert.match(row.error, /renderer startup timed out/);
   assert.match(row.console[0].text, /fabric_mat/);
@@ -360,8 +360,10 @@ test('startup failures retain console, page errors, failed requests, GLB statuse
   assert.deepEqual(row.lastWindowHp.hpKeys, ['boot']);
   diagnostic.begin('http://127.0.0.1:1234/index.html?qaProfile=T0');
   await diagnostic.capture(new Error('next profile'));
-  assert.deepEqual(saved.get('/owned/probe/T0-startup.json').console, []);
+  assert.deepEqual(saved.get(path.join(out, 'T0-startup.json')).console, []);
   assert.match(row.console[0].text, /fabric_mat/, 'next navigation must not mutate retained evidence');
+  assert.deepEqual([...saved.keys()], ['T1-startup.json', 'T0-startup.json'].map(file => path.join(out, file)),
+    'startup diagnostics use only default profile filenames under <out>/probe/');
 });
 
 test('unuploaded water texture is named; explicit upload counts actual GL storage once', async () => {
