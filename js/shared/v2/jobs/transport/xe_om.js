@@ -2,6 +2,7 @@ import { definePlugin } from '../../jobs_api.js';
 import { freezeData, ruleFunction, ruleError } from '../../econ.js';
 import { SPEED } from '../../../constants.js';
 import { transportRandom, routeEta, qualityFromScore, telemetryMetrics } from './common.js';
+import { congestionValid, congestionTable } from './congestion.js';
 
 const finite = Number.isFinite;
 const positive = n => finite(n) && n > 0;
@@ -96,6 +97,7 @@ function taskShape(task, id) {
     task.shiftSeconds[0] <= task.shiftSeconds[1] && task.etaS >= task.shiftSeconds[0] && task.etaS <= task.shiftSeconds[1] &&
     task.vehicleKind === (id === 'taxi' ? 'car' : 'motorbike') &&
     (id !== 'taxi' || ['fast', 'smooth'].includes(task.want)) &&
+    (!Object.hasOwn(task, 'congestion') || id === 'taxi' && congestionValid(task.congestion) && Number.isFinite(task.congestion.etaMul)) &&
     (!task.booking || finite(task.booking.atMs) && positive(task.booking.toleranceS));
 }
 function actions(task) {
@@ -132,7 +134,7 @@ function indexRoads(table) {
 function trafficInterval(a, e, task, table, index) {
   const x = (a.x + e.payload.x) / 2, z = (a.z + e.payload.z) / 2, radius = table.defaults.telemetry.wrongWayRoadRadiusM;
   const ids = index.filter(r => x >= r.minX - radius && x <= r.maxX + radius && z >= r.minZ - radius && z <= r.maxZ + radius).map(r => r.id);
-  return telemetryMetrics([e], { ...task, initialObservation: { ...a }, potholes: [], route: { ...task.route, roadIds: ids } }, table);
+  return telemetryMetrics([e], { ...task, initialObservation: { ...a }, potholes: [], route: { ...task.route, roadIds: ids } }, congestionTable(table, task));
 }
 function trafficEpisodes(events, task, table, index) {
   let a = task.initialObservation, wrong = false, fast = false, count = 0;
@@ -219,6 +221,12 @@ export const createPassengerPlugin = ruleFunction((supplied, id, roles) => {
         initial.a !== undefined && !finite(initial.a) || !geo.access(ctx.startAccess) ||
         distance(initial, ctx.startAccess) > table.transportDetails.xe_om.tolerances.pickupRadiusM) return ruleError('initial_observation_required');
     if (typeof ctx.weather?.rain !== 'boolean') return ruleError('weather_required');
+    let congestion;
+    if (id === 'taxi' && ctx.congestion != null) {
+      if (!congestionValid(ctx.congestion) || ctx.congestion.overspeedKmh >= table.defaults.taxiOverspeedKmh) return ruleError('invalid_congestion');
+      congestion = { ...ctx.congestion, etaMul: table.defaults.taxiOverspeedKmh / ctx.congestion.overspeedKmh };
+      if (!congestionValid(congestion)) return ruleError('invalid_congestion');
+    }
     if (!positive(ctx.potholeRadiusM)) return ruleError('pothole_geometry_required');
     if (typeof ctx.planRoute !== 'function') return ruleError('routing_port_required');
     const job = ctx.jobs?.rows?.find(r => r.id === id);
@@ -229,7 +237,8 @@ export const createPassengerPlugin = ruleFunction((supplied, id, roles) => {
     for (const p of pickups) for (const d of destinations) {
       if (distance(p.access, d.access) <= table.transportDetails.xe_om.tolerances.pickupRadiusM) continue;
       const approachDistance = distance(initial, p.access), straight = approachDistance + distance(p.access, d.access);
-      const etaS = routeEta(straight, vmax(kind), table.defaults);
+      const etaS = routeEta(straight, vmax(kind), table.defaults) * (congestion?.etaMul ?? 1);
+      const bookingAt = ctx.bookingAtMs ?? routeEta(approachDistance, vmax(kind), table.defaults) * 1000 * (congestion?.etaMul ?? 1);
       if (etaS < shiftSeconds[0] || etaS > shiftSeconds[1]) continue;
       const approach = geo.route(ctx.planRoute(ctx.startAccess, p.access, { vehicleKind: kind }), ctx.startAccess, p.access);
       const rideRoute = geo.route(ctx.planRoute(p.access, d.access, { vehicleKind: kind }), p.access, d.access);
@@ -238,12 +247,12 @@ export const createPassengerPlugin = ruleFunction((supplied, id, roles) => {
       if (route.distanceM / (vmax(kind) * table.defaults.minimumDurationSpeedFactor) > etaS) continue;
       const potholes = holes(route, random, table, ctx.potholeRadiusM);
       const want = id === 'taxi' ? row.tolerances.wants[Math.floor(random() * row.tolerances.wants.length)] : null;
-      const bookingAt = ctx.bookingAtMs ?? routeEta(approachDistance, vmax(kind), table.defaults) * 1000;
       if (!finite(bookingAt)) return ruleError('invalid_booking');
       return freezeData({ jobId: id, rank, role, vehicleKind: kind, rental: rank === 'hoc_viec',
         regularCustomer: id === 'xe_om' && rank !== 'hoc_viec', passengerId: id + '.passenger.' + (seed >>> 0) + '.' + role,
         initialObservation: { atMs: initial.atMs, x: initial.x, z: initial.z, v: initial.v, h: initial.h, ...(initial.a === undefined ? {} : { a: initial.a }) },
         weather: { rain: ctx.weather.rain }, pickup: anchor(p), destination: anchor(d), route, rideRoute, potholes, etaS, shiftSeconds,
+        ...(congestion ? { congestion: { ...congestion, label: { ...congestion.label } } } : {}),
         ...(id === 'taxi' ? { want, ...(rank === 'tho_ca' ? { booking: { atMs: bookingAt, toleranceS: row.tolerances.bookingToleranceS } } : {}) } :
           { convoy: { size, role, gapM: [...table.transportDetails.xe_om.tolerances.convoyGapM] } }) });
     }

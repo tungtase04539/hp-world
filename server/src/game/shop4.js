@@ -109,7 +109,7 @@ export async function readUnpaidCustomerOrder(q,{sellerId,buyerId,lotId,shiftId,
 }
 
 export function createShop4({db,position=async()=>null,now=Date.now,tables=loadShop4Tables(),adapter,
- lotDoor=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],weather=()=> 'clear',
+ lotDoor=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],weather=()=> 'clear',demand=()=>1,
  passive:sharedPassive,capSources=[],soState=async()=>null,bus=v2bus,transitGeo,playerRep=playerRepFor(db)}={}){
  tables=freezeData(structuredClone(tables));
  let occupancyGeo=transitGeo;
@@ -222,7 +222,7 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
    if(!counterPositionOk(p,lot,time))shop4Fail('shop_far',403);
    const jobId=SHOP_TYPE_META[lot.shopType]?.jobId,learned=await soState(q,id);
    const foodIds=adapter.menuFor({shopType:lot.shopType,jobId,soState:learned});if(!Array.isArray(foodIds)||!foodIds.length)shop4Fail('not_learned');
-   const task=adapter.makeCounterTask({seed:randomUUID(),shopType:lot.shopType,jobId,foodIds,customers:customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:gameHourFloat(time),weather:weather(time),priceFactor:lot.priceFactor,...shopTrafficFactors(lot)})});
+   const task=adapter.makeCounterTask({seed:randomUUID(),shopType:lot.shopType,jobId,foodIds,customers:customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:gameHourFloat(time),weather:weather(time),demand:demand(lot,time),priceFactor:lot.priceFactor,...shopTrafficFactors(lot)})});
    const job=tables.jobs.rows.find(r=>r.id===jobId);
    if(task?.ok===false||task?.jobId!==jobId||task?.rank!=='chu'||task?.mode!=='counter'||!Array.isArray(task.orders)||!Number.isFinite(task.durationS)||task.durationS<job.shiftMinutes[0]*60||task.durationS>job.shiftMinutes[1]*60)shop4Fail('invalid_task');
    const shiftId='shop4_'+randomUUID().replace(/-/g,'');
@@ -311,7 +311,7 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
     const end=shopIntervalEnd(cursor,time),day=vnDay(cursor);
     const budget=await passive.load(q,id,day);
     const used=(await q.one('SELECT amount FROM v2_shop4_passive_days WHERE lot_id=$1 AND vn_day=$2',[original.id,day]))?.amount??0;
-    const step=checked(shopIncomeStep(tables,s,id,original.id,{from:cursor,until:end,weather:weather(cursor),aggregateTill:budget.till.total,earnedPassive:budget.earned,shopEarned:used,fleet,counterActive}));
+    const step=checked(shopIncomeStep(tables,s,id,original.id,{from:cursor,until:end,weather:weather(cursor),demand:demand(s.lots[original.id],cursor),aggregateTill:budget.till.total,earnedPassive:budget.earned,shopEarned:used,fleet,counterActive}));
     await pay(q,step.moves);
     const lot=s.lots[original.id];
     const credit=await passive.credit(q,{accountId:id,vnDay:day,bucket:'shop',source:'shop4_passive',amount:step.amount,key:`shop4_passive:${original.id}:${original.claimSerial}:${cursor}:${end}`});
