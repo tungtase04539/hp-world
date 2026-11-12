@@ -7,6 +7,7 @@ import {zoneOf} from '../../../../../js/shared/v2/world/objects.js';
 import {streetEventsAt,streetModifiers} from '../../../../../js/shared/v2/world/street.js';
 import {createI1JobWeather} from './weather.js';
 import {createI1FoodPorts} from './providers.js';
+import {readVenues} from '../venues.js';
 
 const read=name=>JSON.parse(fs.readFileSync(new URL('../../../../../content/v2/'+name+'.json',import.meta.url),'utf8'));
 const fail=code=>{throw Object.assign(Error(code),{status:409});};
@@ -133,10 +134,9 @@ export async function createI1JobComposition(app,options={}){
     async contextInTx(q,id){
       const s=session(id),ctx=s&&mixedContexts.get(s);
       if(s?.state!=='active'||!ctx||![s.entity?.x,s.entity?.z].every(Number.isFinite))return null;
-      const current=await get('quest3Authority')?.context(id,{q});
       if(!mixedWeather.has(q))mixedWeather.set(q,snapshot(now()));
       const sampled=mixedWeather.get(q);
-      return {...ctx,venues:current?.venues,position:{x:s.entity.x,z:s.entity.z},weather:sampled.weather,
+      return {...ctx,venues:await readVenues(q,id,tables),position:{x:s.entity.x,z:s.entity.z},weather:sampled.weather,
         weatherState:sampled.weather.kind??'clear'};
     },
     sessionOf:session,deviceIdOf:id=>session(id)?.deviceId??null,
