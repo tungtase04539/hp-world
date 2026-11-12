@@ -1,3 +1,7 @@
+## 2026-11-12 CIFIX31 — inventory provider khi boot V2
+
+- `nx91_lifecycle.test.js` dùng `FEATURES` và discovery mặc định G0c; kỳ vọng chỉ `eat/fleet_rental/ride` của test mới NXWa đã thiếu các feature `svc_*` được phát hành. CI gốc có thêm `photo/tour`; snapshot `9a54430` còn có `repair` (NX93/NX94/NX95). Inventory đúng hiện tại là `eat/fleet_rental/photo/repair/ride/tour`.
+- Giữ phép so sánh chính xác toàn bộ inventory và kiểm đăng ký trùng; không tắt provider hợp lệ hoặc thay discovery bằng danh sách fixture để làm xanh test. NXWa chỉ đổi nhánh eat, không đổi hợp đồng discovery. Căn cứ từng provider và kết quả trước/sau: `docs/CIFIX31_REPORT.md`; raw logs ở `/work/evidence/cifix31/`.
 ## 2026-11-12 CIFIX30 — smoke worker bệnh viện không phụ thuộc render cả thành phố
 
 - Test NX126 mặc định trước đây đưa cả thế giới T3 1440×900 và điều kiện GPU native vào CI hp-box/SwiftShader; timeout 60 s xảy ra dù worker bệnh viện đã trả plan/build, không có lỗi hay vòng hỏi đường. Probe nhỏ trên base nhận `__hp` ở mẫu 64,5 s; không dùng thời gian CPU này để kết luận perf. NYAeF mục 3 cho phép worker thật qua `createLandmarkWorker`, còn mục 4 là nghiệm thu GPU riêng.
@@ -2369,6 +2373,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-12 CIFIX31:** Sửa kỳ vọng inventory sai của test NX91 mới: ba provider → sáu provider đã phát hành theo G0c/NX93/NX94/NX95. Giữ strict equality, duplicate guard và toàn bộ kiểm lifecycle/API/cleanup; không đổi runtime ăn uống hoặc provider. Căn cứ ngoại lệ test sai và bằng chứng đỏ/xanh: `docs/CIFIX31_REPORT.md`.
 - **2026-11-12 CIFIX30:** sửa harness NX126 theo lựa chọn worker thật của NYAeF, giữ 60 s, pin nguồn và ngưỡng hình học; default không đòi GPU native/historical Git. Đăng ký tạm + installer/publisher thật kiểm T3/T1, không fallback/query; `--gpu` giữ nghiệm thu world/A3. Test gốc 3 đạt/2 hỏng → 5 đạt/0 hỏng, không skip. Xem `docs/CIFIX30_REPORT.md`.
 
 - **2026-11-11 CIFIX29:** NX122/NX123 ghim span legacy trước GBFXc nên đỏ sau khi painter được thêm RNG riêng. Đúng hai đối số seed UBND (`0x55424e44`/`0x55424e53`) và một seed Rạp Tháng Tám (`0x52415038`) giải thích toàn bộ hash cũ→mới; geometry/collision/budget không đổi. Test thường ghim hash tích hợp đã review, còn `--probe-base` NX122 giữ SOURCE/BASE lịch sử riêng; không đổi pin đo gốc theo pin runtime. Giữ hash toàn span, không lọc đối số RNG hay chấp nhận nhiều bản nguồn. Bằng chứng từng pin, đối chứng âm và 30/30 test liên quan: `docs/CIFIX29_REPORT.md`, `/work/evidence/CIFIX29/`.
