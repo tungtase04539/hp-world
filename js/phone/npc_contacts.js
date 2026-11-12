@@ -1,5 +1,7 @@
-import {mountI1Phone} from '../v2/phone/lifecycle.js';
+import {mountI1Phone,phoneRequest} from '../v2/phone/lifecycle.js';
 import {REL_LEVELS} from '../shared/v2/npc.js';
+import {triKyEligible} from '../shared/v2/npc80/tri_ky.js';
+import {createSoloTriKy} from '../v2/solo/tri_ky.js';
 import {contactDetails,meetingFor} from '../npc80/contacts.js';
 import {npcInstant,npcRain} from '../npc80/schedule.js';
 import {gameTime,vnDay} from '../shared/v2/clock.js';
@@ -61,6 +63,7 @@ function leaseStyles(doc){
 /** Reopening borrows the world's relationship service; no NPC runtime is made. */
 export function mount(host,ctx={},params={}){
  const lang=ctx.lang==='en'?'en':'vi';
+ const triKyBadge={vi:'Tri kỷ',en:'Kindred spirit'};
  const tr=(vi,en)=>lang==='en'?en:vi;
  const text=value=>value?.[lang]??value?.vi??'';
  let selectedId=null,listTop=0,previousIds=[];
@@ -72,18 +75,27 @@ export function mount(host,ctx={},params={}){
   if(!view.current())return;
   view.own(leaseStyles(view.doc));
   if(!service?.subscribe)throw Error('contacts_unavailable');
-  let lastView,lastSnapshot,updateMeeting;
+  let lastView,lastSnapshot,updateMeeting,awardKey;
+  const npcAdapter=view.adapter('npc');
+  const soloTitles=npcAdapter?.store?createSoloTriKy({store:npcAdapter.store,accountId:npcAdapter.accountId,
+   current:()=>view.current()&&npcAdapter.current?.()!==false}):null;
+  // Award failures must not block contact navigation or the meeting controls.
+  const awardTitles=()=>Promise.resolve().then(()=>{
+   if(!view.current())return;
+   if(soloTitles)return soloTitles.read();
+   if(view.game.net?.online&&view.readyClient?.ports?.request)return phoneRequest(view,'/v1/npc/tri-ky');
+  }).catch(()=>{});
   // A solo adapter deliberately returns null until the world's service exists.
   const read=()=>typeof service.state==='function'?service.state():service.snapshot?.();
   const refresh=async()=>{await service.refresh?.();if(!view.current())return;render(read());};
   const focus=key=>[...view.content.querySelectorAll('[data-i1-key]')].find(el=>el.dataset.i1Key===key)?.focus?.({preventScroll:true});
   function back(){
-   const id=selectedId;selectedId=null;render(lastSnapshot);
+   const id=selectedId;selectedId=null;awardKey=null;render(lastSnapshot);
    focus([...view.content.querySelectorAll('[data-npc-id]')].some(el=>el.dataset.npcId===id)?'contact:'+id:'refresh');
    view.root.scrollTop=listTop;
   }
   function select(id){
-   listTop=view.root.scrollTop;selectedId=id;render(lastSnapshot);focus('back');view.root.scrollTop=0;
+   listTop=view.root.scrollTop;selectedId=id;awardKey=null;render(lastSnapshot);focus('back');view.root.scrollTop=0;
   }
   function avatar(parent,contact){
    const el=view.node(parent,'span',Array.from(text(contact.name).trim())[0]??'','nx45-avatar');el.setAttribute('aria-hidden','true');
@@ -139,6 +151,11 @@ export function mount(host,ctx={},params={}){
    avatar(profile,contact);const info=view.node(profile,'div',undefined,'nx45-contact-text');
    view.node(info,'h3',text(contact.name),'nx45-name');view.node(info,'p',text(contact.role),'nx45-role');
    if(zone)view.node(info,'p',zone,'nx45-zone');
+   const eligible=triKyEligible(contact.points),nextAwardKey=contact.id+':'+eligible;
+   if(eligible){
+    const badge=view.node(info,'span',text(triKyBadge),'nx45-availability nx202-tri-ky');badge.dataset.triKy='';
+   }
+   if(awardKey!==nextAwardKey){awardKey=nextAwardKey;void awardTitles();}
    view.card('RelationMeter',{points:contact.points,levels:REL_LEVELS});
    const today=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages nx116-today');
    view.node(today,'h3',tr('Hôm nay','Today'));
