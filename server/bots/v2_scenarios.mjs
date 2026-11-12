@@ -623,7 +623,9 @@ async function runHarness(input){
     }
     let nextSample=performance.now(),nextQuote=performance.now(),pollIndex=0;
     const lastPoll=new Map();
-    while(performance.now()-measurementStart<o.seconds*1000){
+    // Discovery can consume a short smoke's budget. Complete one real control
+    // turn before checking the deadline so it still exercises catalog/traffic.
+    do{
       checkAbort();
       if(o.v2===1){
         phase='controls';
@@ -686,7 +688,7 @@ async function runHarness(input){
       }
       if(unexpectedHttp)throw error('unexpected_http');
       await waitMs(10);
-    }
+    }while(performance.now()-measurementStart<o.seconds*1000);
     phase='stop';await flush();await worker.call('sample');
     const cpu=process.cpuUsage(harnessStartCpu),legacySnapshots=runtime.W.c.snaps-legacySnapsAtStart;
     const botErrors=Object.values(runtime.W.errors).reduce((n,v)=>n+v,0);

@@ -12,6 +12,29 @@ import {
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../../', import.meta.url));
+// execFile's rejection keeps stdout/stderr as properties, which Node's test
+// reporter otherwise omits. Await close and include the actual status/output.
+async function auditChild(args, options) {
+  try { return await exec(process.execPath, args, {cwd: root, ...options}); }
+  catch (error) {
+    assert.fail('NX162 child failure ' + JSON.stringify({exitCode: error.code ?? null,
+      signal: error.signal ?? null, killed: error.killed ?? false,
+      stdout: error.stdout ?? '', stderr: error.stderr ?? '', message: error.message}));
+  }
+}
+
+test('NX191 NX162 failed child reports stdout, stderr and exit code', {timeout: 5000}, async () => {
+  await assert.rejects(auditChild(['--input-type=module', '-e',
+    "console.log('NX191 stdout'); console.error('NX191 stderr'); process.exitCode = 7;"],
+  {timeout: 3000, killSignal: 'SIGKILL'}), error => {
+    const detail = JSON.parse(error.message.slice('NX162 child failure '.length));
+    assert.equal(detail.exitCode, 7);
+    assert.equal(detail.stdout, 'NX191 stdout\n');
+    assert.equal(detail.stderr, 'NX191 stderr\n');
+    assert.equal(detail.signal, null);
+    return true;
+  });
+});
 
 test('NX162 audit contract is import-safe and validates real solo/PGlite evidence', {timeout: 110_000}, async t => {
   assert.equal(FLEET_BOUNDARY_PARITY_VERSION, 'fleet-boundary-parity/1');
@@ -19,8 +42,8 @@ test('NX162 audit contract is import-safe and validates real solo/PGlite evidenc
   await fs.mkdir(parent, {recursive: true});
   const owned = await fs.mkdtemp(path.join(parent, 'nx162-test-'));
   try {
-    const imported = await exec(process.execPath, ['--input-type=module', '-e',
-      "await import('./tools/qa/fleet_boundary_parity.mjs');"], {cwd: root, timeout: 5000, killSignal: 'SIGKILL'});
+    const imported = await auditChild(['--input-type=module', '-e',
+      "await import('./tools/qa/fleet_boundary_parity.mjs');"], {timeout: 5000, killSignal: 'SIGKILL'});
     assert.equal(imported.stdout, '', 'import must not run the CLI or print a verdict');
     assert.deepEqual(await fs.readdir(owned), [], 'import must not create evidence');
     const source = `
@@ -29,7 +52,10 @@ test('NX162 audit contract is import-safe and validates real solo/PGlite evidenc
         scenarioIds: ['fractional', 'expiry', 'wallet-refusal'], deadlineMs: 80000});
       console.log(JSON.stringify({exitCode: result.exitCode}));
     `;
-    const child = await exec(process.execPath, ['--input-type=module', '-e', source, owned], {
+    // 5 s import + 90 s child leaves 15 s for assertions and scratch removal
+    // inside the unchanged 110 s parent; the audit owns 80 s inside the child.
+    t.diagnostic(JSON.stringify({parentMs: 110000, importMs: 5000, childMs: 90000, auditMs: 80000, marginMs: 15000}));
+    const child = await auditChild(['--input-type=module', '-e', source, owned], {
       cwd: root, timeout: 90_000, killSignal: 'SIGKILL', maxBuffer: 1024 * 1024,
     });
     t.diagnostic(child.stdout.trim());
