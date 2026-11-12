@@ -8,6 +8,27 @@ provider or account. `createV2BotCapture()` returns a disabled object unless
 `enabled:true` is passed. This is an internal test interface; public activation
 remains blocked by V2GATE under the binding R3 decision.
 
+Failures retain the existing `i1g_*` rejection codes and add `.detail`. CLI stderr
+is one JSON object `{ok:false,error,detail}`; `error` retains the existing code
+without its `i1g_` prefix. A failed run writes the same envelope to
+`<out>.error.json` with exclusive creation (`wx`) and mode `0600`. Existing
+captures and sidecars are never overwritten. JSONL v1 and its parser are unchanged.
+Argument or output-ownership refusals return error detail before a run starts
+and create no output artifacts, preserving the existing admission contract.
+
+The diagnostic detail contains `phase`, `origin` (`harness` or `server_worker`),
+`name`, `code` (including a nested `cause.code`), `message`, `route` (path only),
+`method`, `status` (null before any response), `requestSeq` (one-based request
+attempt), `elapsedMs`, and `workerCommand`. Unavailable fields are null. Worker
+IPC errors use this same allowlist and sanitizer. Messages are limited to 160
+characters; UUIDs, long hex/base64url/JWT strings, Bearer values, URLs,
+host/port pairs and absolute paths are replaced by `<redacted>`. No request or
+response bodies, tokens, account/device IDs or stacks are recorded. The first
+failure remains primary; later cleanup failures are sanitized into
+`detail.cleanup`. Programmatic tests may inject `input.fetch`; the default is
+`globalThis.fetch`, and the CLI has no fetch override. The HTTP timeout remains
+15 seconds.
+
 ## Execution and coverage
 
 The runner forks its own server process, calls the target tree's existing

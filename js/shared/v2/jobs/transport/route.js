@@ -66,6 +66,67 @@ function shortest(graph, start, end) {
   return { points, roadIds: [...new Set(roadIds)], distanceM: dist.get(end) };
 }
 
+// Per-assignment distance oracle. Subdivision preserves directed distances,
+// but may change their last few bits. Consumers must use the original planner
+// for close comparisons and for the published path/legs of an issued task.
+export const routeDistances = Object.freeze((table, start, stops, kind) => {
+  const anchors = [start, ...stops], graph = network(table, anchors, kind);
+  if (!graph) return null;
+  const roads = table.roads.segments.filter(r => r.roadClass !== 'w' || kind === 'walk');
+  const roadMap = new Map(roads.map(r => [r.id, r])), authored = new Set(roads.flatMap(r => r.points.map(key)));
+  const pointCount = roads.reduce((n, r) => n + r.points.length, 0), splitEdges = new Map();
+  for (let i = 0; i < anchors.length; i++) {
+    const a = anchors[i]?.access ?? anchors[i], edge = `${a.roadId}/${a.segmentIndex}`, id = graph.accesses[i];
+    // An extra split must not create a junction that a smaller assignment did
+    // not have. Coincident accesses on one source edge are harmless.
+    if (a.t > 0 && a.t < 1 && authored.has(id) || splitEdges.has(id) && splitEdges.get(id) !== edge && !authored.has(id)) return null;
+    splitEdges.set(id, edge);
+  }
+  const nodes = [...graph.nodes.values()], indices = new Map([...graph.nodes.keys()].map((id, i) => [id, i]));
+  const edges = nodes.map(n => n.edges.map(e => [indices.get(e.to), e.distance]));
+  const accesses = graph.accesses.map(id => indices.get(id)), rows = new Map();
+  function all(from) {
+    if (rows.has(from)) return rows.get(from);
+    const dist = new Float64Array(nodes.length).fill(Infinity), heapIds = [], heapDistances = [];
+    const push = (id, d) => {
+      let i = heapIds.length; heapIds.push(id); heapDistances.push(d);
+      while (i) { const p = (i - 1) >> 1; if (heapDistances[p] <= d) break; heapIds[i] = heapIds[p]; heapDistances[i] = heapDistances[p]; i = p; }
+      heapIds[i] = id; heapDistances[i] = d;
+    };
+    dist[from] = 0; push(from, 0);
+    while (heapIds.length) {
+      const id = heapIds[0], d = heapDistances[0], lastId = heapIds.pop(), lastD = heapDistances.pop();
+      if (heapIds.length) {
+        let i = 0;
+        while (i * 2 + 1 < heapIds.length) {
+          let c = i * 2 + 1;
+          if (c + 1 < heapIds.length && heapDistances[c + 1] < heapDistances[c]) c++;
+          if (lastD <= heapDistances[c]) break;
+          heapIds[i] = heapIds[c]; heapDistances[i] = heapDistances[c]; i = c;
+        }
+        heapIds[i] = lastId; heapDistances[i] = lastD;
+      }
+      if (d !== dist[id]) continue;
+      for (const [to, length] of edges[id]) {
+        const next = d + length;
+        if (next < dist[to]) { dist[to] = next; push(to, next); }
+      }
+    }
+    rows.set(from, dist); return dist;
+  }
+  return Object.freeze({
+    distance: (from, to) => all(accesses[from])[accesses[to]],
+    valid(index, anchorCount) {
+      // network's epsilon depends on the ORIGINAL request's anchor count.
+      const a = anchors[index]?.access ?? anchors[index], r = roadMap.get(a.roadId);
+      const p = r.points[a.segmentIndex], q = r.points[a.segmentIndex + 1];
+      const epsilon = Number.EPSILON * (pointCount + anchorCount);
+      const near = (a, b) => Math.abs(a - b) <= epsilon * Math.max(1, Math.abs(a), Math.abs(b));
+      return near(a.x, p[0] + (q[0] - p[0]) * a.t) && near(a.z, p[1] + (q[1] - p[1]) * a.t);
+    },
+  });
+});
+
 // Inject the complete immutable G5a table. With two accesses this also supplies
 // G5c's synchronous planRoute(from,to) port through a host closure.
 export const planRoute = Object.freeze((table, input, destination, options = {}) => {
