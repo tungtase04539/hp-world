@@ -40,7 +40,7 @@ test('XB10PF base archive refuses nonempty output without overwriting it',{skip:
   const f=fixture(t);fs.mkdirSync(f.out);fs.writeFileSync(path.join(f.out,'.keep'),'unchanged');
   await assert.rejects(buildBaseTree({sha:f.newer,like:f.like,out:f.out}),/non-empty/i);assert.equal(fs.readFileSync(path.join(f.out,'.keep'),'utf8'),'unchanged');assert.deepEqual(fs.readdirSync(f.out),['.keep']);
 });
-for(const missing of ['assets/actor.glb','assets_lite/actor.glb','assets/horizon/land.png','assets_lite/horizon/land.png'])test(`XB10PF base archive refuses missing game input ${missing}`,async t=>{
+for(const missing of ['assets/actor.glb','assets_lite/actor.glb','assets/horizon/land.png','assets_lite/horizon/land.png'])test(`XB10PF base archive refuses missing game input ${missing}`,{skip:SKIP},async t=>{
   const f=fixture(t);fs.unlinkSync(path.join(f.like,missing));await assert.rejects(buildBaseTree({sha:f.older,like:f.like,out:f.out}),error=>/Missing runtime input/.test(error.message)&&error.message.includes(missing));
   assert.equal(fs.existsSync(path.join(f.out,'base-layout.json')),false);
 });
