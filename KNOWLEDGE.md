@@ -2235,6 +2235,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 `?quest3=1` chỉ mở client thử; `QUEST3_ENABLED=false` trên server vẫn là cổng phát hành. Dashboard admin `/admin/api/quest3/metrics?day=YYYY-MM-DD` chỉ trả số gộp, ngày Việt Nam; bước/kẹt/bỏ qua là ảnh chụp hiện tại, không phải lịch sử theo ngày. Schema chưa có mốc bắt đầu/kết thúc tutorial nên thời lượng 20–30 phút trả `null`, không suy từ `updated_at`. `economy_daily` được dọn quá 180 ngày mỗi 6 giờ bằng timer quản lý của app. Probe an toàn: `node server/bots/quest3_probe.mjs`; không dùng dữ liệu thật. Số đo A/B bật/tắt phải ghi GPU/tier và không đánh đồng với A/B bản `dot3` tại thời điểm cắt nhánh.
 ## 8e. Thời tiết ENV5 (thí điểm 24/10/2026)
 
+- **Sổ sai lầm #93 (NX168FFU; noibo chưa có sổ §8e — khi gộp vào dot3 chuyển xuống sau #92):** authority.context(id,{q}) trong db.tx phải nhận q — thiếu q thì gateway đọc venue bằng app.db và treo PGlite (1 kết nối) / làm cạn pool pg; adapter bọc phải chuyển `(id,options)`.
+
 - `js/weather.js`: lõi JS thuần v1, 9 trạng thái và bảng mùa/giờ A1. Giữ theo phút **thật**; smoothstep mây/fog/gió 60–90s, mưa 10s, pha âm u trung gian 45s khi nhảy xa. Sương tan 45s sau 09:00 game, không bật lại ở biên hold. Ướt tính giải tích từ lịch sử; phùn/nồm tách độ ẩm và lượng mưa, nền khô chậm 3–6 phút.
 - Đồng bộ dùng `net.weatherClock()` nối **ClockSync + dayEpoch/dayLength sẵn có**, hàm `dayTAt` chung (có pha 09:00), seed `0x48505735`, epoch `2026-01-01T00:00Z`, version 1. Mùa theo tháng lịch VN UTC+7 từ server time. Seed + revision quyết trạng thái và thời gian giữ; late join/reconnect dựng lại cùng lịch, không gửi từng hạt. Cache tối đa 512 mốc; dựng lạnh trước Start, đổi epoch server dựng từng lát 1.500 event rồi sửa hình 10s. Snapshot chuẩn tách khỏi nội suy hình; mất mạng giữ pha. Seed/version cấu hình từ server và snapshot schema A5 đầy đủ là việc tích hợp tiếp.
 - Solo neo Date.now **một lần** vào performance.now; ngày game 1.440s, cùng pha thế giới. Sai đồng hồ máy solo vẫn có thể lệch trời; online sau ClockSync mới có cam kết chung. `?time=` và `__hp.setTime()` vẫn ép giờ được, không tua thời gian giữ thời tiết.
@@ -2402,6 +2404,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 NX168FFU:** bổ sung census tĩnh các caller `quest3Authority.context` và adapter truyền `{q}` trong transaction; đối chứng âm bỏ q/options chỉ chạy trên chuỗi nguồn trong bộ nhớ. Tái chạy riêng các tệp I1a/I1e/NX102/NX112/NX140/NX91, ghi số đạt/hỏng/hủy và quy lỗi theo thông báo ở `docs/NX168F_REPORT.md`; NX83 nằm riêng trong `tests/pages/nx83_release_fixture_lifetime.test.mjs`, ngoài hai thư mục gợi ý. Chỉ đổi tài liệu/test, không đổi hành vi runtime.
 
 - **2026-11-12 CIFIX45:** `tests/nx142_lm_budget.test.mjs` đã xanh trên `ffadd2e114cf252f46974630660a8b1ee08d8965`: 2 đạt/0 hỏng/0 skip bằng đúng lệnh CI. NYAfFU đã giới hạn tổng hai phượng qua `schoolPlan`; test đo hàng đợi hook thực tế, giữ trần và delta <= 0. Chỉ ghi tài liệu, không sửa mã/test đã xanh. Nguyên nhân lịch sử, đối chiếu nguồn và bằng chứng: `docs/CIFIX45_REPORT.md`, `/work/evidence/CIFIX45/`.
 
