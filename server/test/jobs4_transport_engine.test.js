@@ -158,6 +158,7 @@ test('G5gcFU G1 skilled passenger requires REAL G9 ownership, not a ctx owned as
   await db.query("INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,'taxi',800,4)",[f.account]);
   const denied=await f.offer('taxi');assert.equal(denied.available,false);assert.equal(denied.reason,'vehicle_required');
   await db.query("INSERT INTO job_levels(account_id,job_id,xp,level) VALUES($1,'xeom',100,10)",[f.account]);
+  await db.query("UPDATE v2_job_xp SET xp=10000,level=10 WHERE account_id=$1 AND job_id='xe_om'",[f.account]);
   const fleet=createFleet({db,tables:fleetTables,now:f.now,bus:{emit(){}}});
   assert.equal((await fleet.transact(f.account,{action:'licence',requestId:'g5g_licence'})).ok,true);
   assert.equal((await fleet.transact(f.account,{action:'buy',kind:'car',requestId:'g5g_buy_1'})).ok,true);
