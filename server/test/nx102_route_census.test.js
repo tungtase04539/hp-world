@@ -151,7 +151,7 @@ test('NXWcF repair work is a guarded V2-only service route in the live census', 
   assert.ok(!result.currentGaps.some(matches));
 });
 
-test('strict-empty still names valid-PNG deleted+banned defects, while independent resolutions warn', { timeout: 90000 }, async () => {
+test('strict-empty covers feedback image probes; one retained non-strict resolution only warns', { timeout: 90000 }, async () => {
   const result = await census(), baseline = await json('gaps.json');
   const strict = compareRouteGaps(result.currentGaps, { schemaVersion: 1, gaps: [] });
   assert.equal(strict.ok, result.currentGaps.length === 0);
@@ -167,8 +167,12 @@ test('strict-empty still names valid-PNG deleted+banned defects, while independe
       console.log('NX102_RESOLVED feedback_image ' + row.probe);
     }
   }
-  const resolved = compareRouteGaps(result.currentGaps.filter(r => r.template !== '/v1/feedback/image' || !['deleted', 'banned'].includes(r.probe)), baseline);
-  assert.equal(resolved.ok, true); assert.ok(resolved.warnings.length >= 4);
+  // Simulate resolving a retained follow-up row after the feedback allowances were pruned.
+  const retained = baseline.gaps.find(r => r.followUp.tag === 'NX102-follow-up');
+  assert.ok(retained, 'baseline must retain a non-strict follow-up row');
+  assert.ok(result.currentGaps.some(r => gapKey(r) === gapKey(retained)));
+  const resolved = compareRouteGaps(result.currentGaps.filter(r => gapKey(r) !== gapKey(retained)), baseline);
+  assert.equal(resolved.ok, true); assert.deepEqual(resolved.warnings, ['resolved_gap ' + gapKey(retained)]);
   await evidence('strict-and-resolved.json', { strictOk: strict.ok, feedback: rows, simulatedResolution: resolved.warnings });
   console.log('NX102_STRICT_EMPTY ' + JSON.stringify({ ok: strict.ok, feedback: rows.map(r => ({ mode: r.mode, probe: r.probe, status: r.observed.status, imageWrites: r.observed.effects.imageWrites })) }));
 });
