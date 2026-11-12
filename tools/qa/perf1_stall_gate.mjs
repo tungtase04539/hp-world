@@ -22,12 +22,76 @@ export function sourceHashes(root) {
   return Object.fromEntries(files.sort().map(file => [path.relative(root, file).replaceAll('\\', '/'), createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
 }
 
+function isStallRecord(value) {
+  return value !== null && typeof value === 'object'
+    && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+}
+
+function isStallDuration(value) {
+  return Number.isFinite(value) && value >= 0;
+}
+
+function stallEvidenceReasons(row) {
+  if (!isStallRecord(row)) return ['capture must be an ordinary record'];
+  const reasons = [];
+  if (row.done !== true) reasons.push('done must be true');
+  if (row.validHost !== true) reasons.push('validHost must be true');
+  for (const field of ['errors', 'failedResponses', 'networkFailures']) {
+    if (Object.hasOwn(row, field) && !Array.isArray(row[field])) reasons.push(`${field} must be an array when present`);
+  }
+  if (!Array.isArray(row.frames) || !row.frames.length) {
+    reasons.push('frames must be a nonempty dense array');
+    return reasons;
+  }
+  for (let i = 0; i < row.frames.length; i++) {
+    const label = `frames[${i}]`;
+    if (!Object.hasOwn(row.frames, i) || !isStallRecord(row.frames[i])) {
+      reasons.push(`${label} must be an ordinary record at an occupied index`);
+      continue;
+    }
+    const frame = row.frames[i], duration = frame.dt === null ? 'cpu' : 'dt';
+    if (!isStallDuration(frame[duration])) reasons.push(`${label}.${duration} must be finite and nonnegative`);
+    if (Object.hasOwn(frame, 'api')) {
+      if (!isStallRecord(frame.api)) {
+        reasons.push(`${label}.api must be an ordinary record when present`);
+        continue;
+      }
+      for (const [name, observation] of Object.entries(frame.api)) {
+        if (!isStallRecord(observation) || !isStallDuration(observation.ms)) {
+          reasons.push(`${label}.api.${name}.ms must be finite and nonnegative in an ordinary record`);
+        }
+      }
+    }
+  }
+  return reasons;
+}
+
+function invalidStallEvidence(reasons) {
+  // Unknown evidence is not a measured zero-stall capture.
+  return { pass: false, blockingFrames: null, stalls100: null, reasons };
+}
+
 export function stallGate(row) {
-  const all = summarize(row.frames || []);
-  const blockingFrames = (row.frames || []).filter(f => blockingProgramWait(f) > 50);
-  return { pass: !!row.done && row.validHost && !row.errors?.length && !row.failedResponses?.length && !row.networkFailures?.length
-      && !blockingFrames.length && all.stalls100 <= 1,
-    blockingFrames: blockingFrames.map(f => ({ frame: f.i, ms: blockingProgramWait(f) })), stalls100: all.stalls100 };
+  const reasons = stallEvidenceReasons(row);
+  if (reasons.length) return invalidStallEvidence(reasons);
+  const waits = row.frames.map(f => blockingProgramWait(f));
+  const invalidWait = waits.findIndex(ms => !isStallDuration(ms));
+  if (invalidWait !== -1) return invalidStallEvidence([`frames[${invalidWait}] program wait sum must be finite and nonnegative`]);
+  let all;
+  try {
+    all = summarize(row.frames);
+  } catch (error) {
+    return invalidStallEvidence([`statistics validation failed: ${error?.message ?? error}`]);
+  }
+  if (!Number.isInteger(all?.stalls100) || all.stalls100 < 0) return invalidStallEvidence(['statistics must provide a nonnegative integer stalls100']);
+  const blockingFrames = row.frames.flatMap((f, i) => waits[i] > 50 ? [{ frame: f.i, ms: waits[i] }] : []);
+  for (const field of ['errors', 'failedResponses', 'networkFailures']) {
+    if (row[field]?.length) reasons.push(`${field} must be empty`);
+  }
+  if (blockingFrames.length) reasons.push('blocking program wait exceeds 50 ms');
+  if (all.stalls100 > 1) reasons.push('more than one frame exceeds 100 ms');
+  return { pass: !reasons.length && !blockingFrames.length && all.stalls100 <= 1,
+    blockingFrames, stalls100: all.stalls100, reasons };
 }
 
 export async function main() {

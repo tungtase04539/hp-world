@@ -78,41 +78,50 @@ export function createQuanApp(){
  return {id:'quan',title:{vi:'Quán',en:'Food stall'},icon:'quan',order:45,solo:true,
  mount(target,ctx){
   unmount();const host=appBody(target,'quan');host.classList.add('pc-kit');const visual=visualFor(ctx.game),en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
-  let alive=true,state=null,pending=null,sending=false;
-  const account=ctx.solo?null:ctx.net?.economyAccountId?.(),pendingKey=account?`hp3d.quan.pending.v1:${account}`:null;
+  let alive=true,retired=false,timer,state=null,pending=null,sending=false;
+  const solo=ctx.solo,net=ctx.net,account=solo?null:net?.economyAccountId?.(),pendingKey=account?`hp3d.quan.pending.v1:${account}`:null;
+  const stopView=()=>{alive=false;if(timer!==undefined){clearInterval(timer);timer=undefined;}host.replaceChildren();};
+  // A view may close for the minigame; only a changed owner retires its continuation.
+  const current=()=>{
+   if(retired)return false;
+   if(solo||(account&&ctx.net===net&&net?.economyAccountId?.()===account))return true;
+   retired=true;stopView();return false;
+  };
+  const clearPending=b=>{
+   if(!current()||pending?.requestId!==b.requestId)return;
+   pending=null;
+   if(pendingKey)try{if(JSON.parse(localStorage.getItem(pendingKey)||'null')?.requestId===b.requestId)localStorage.removeItem(pendingKey);}catch{}
+  };
   if(pendingKey)try{pending=JSON.parse(localStorage.getItem(pendingKey)||'null');}catch{pending=null;}
   const message=code=>{
    const vi={place_invalid:'Chỗ này chưa phải vỉa hè mở quán. Tìm lối cạnh chợ Sắt nhé.',too_crowded:'Đoạn này đông quán rồi, dịch xa ít nhất 5 m nhé.',market_far:'Đến gần chợ Sắt để mua nguyên liệu nhé.',stall_far:'Lại gần quán rồi thử nhé.',no_ingredients:'Hết nguyên liệu hoặc quầy đã đầy.',stock_remaining:'Dùng hết món đã nấu trước khi đổi thực đơn nhé.',npc_wait:'Khách mới đang đi tới, chờ một chút nhé.',daily_cap:'Hôm nay quán đã đạt trần thu nhập.',bag_full:'Túi món đã đầy.',no_food:'Túi chưa có món này.',insufficient_funds:'Ví chưa đủ tiền.',network:'Mạng chập chờn, thử lại cùng lượt nhé.',offline:'Mạng chập chờn, thử lại cùng lượt nhé.'};
    const english={place_invalid:'Find the market sidewalk to set up your stall.',too_crowded:'This stretch is busy. Move at least 5 m away.',market_far:'Go near Chợ Sắt to buy ingredients.',stall_far:'Move closer to the stall.',no_ingredients:'Not enough ingredients or the counter is full.',stock_remaining:'Use the cooked servings before changing the menu.',npc_wait:'The next customer is on the way.',daily_cap:'Your stall has reached today’s income cap.',bag_full:'Your food bag is full.',no_food:'This dish is not in your bag.',insufficient_funds:'Not enough money.',network:'Connection uncertain. Retry the same request.',offline:'Connection uncertain. Retry the same request.'};
    return (en?english:vi)[code]||tr('Chưa làm được, thử lại nhé.','Could not do that. Please retry.');
   };
-  const notify=message=>{let n=host.querySelector('[role=status]');if(!n)n=e('p',null,host);n.role='status';n.textContent=message;};
-  const call=async b=>ctx.solo?soloAction(ctx.game,b):ctx.net.quan(b);
-  async function refresh(){const r=ctx.solo?soloState(ctx.game):await ctx.net.quan();if(!alive)return;if(!r.ok){notify(message(r.error));return;}state=r;visual.sync([r.stall,...(r.nearby||[])]);ctx.game.interior?.setQuanPlaces?.([r.stall,...(r.nearby||[])].filter(Boolean));render();}
+  const notify=message=>{if(!current()||!alive)return;let n=host.querySelector('[role=status]');if(!n)n=e('p',null,host);n.role='status';n.textContent=message;};
+  const call=async b=>{if(!current())return {ok:false,error:'account_changed'};return solo?soloAction(ctx.game,b):net.quan(b);};
+  async function refresh(){if(!current()||!alive)return;const r=solo?soloState(ctx.game):await net.quan();if(!current()||!alive)return;if(!r.ok){notify(message(r.error));return;}state=r;visual.sync([r.stall,...(r.nearby||[])]);ctx.game.interior?.setQuanPlaces?.([r.stall,...(r.nearby||[])].filter(Boolean));render();}
   async function submit(b){
-   if(sending)return;sending=true;
+   if(!current()||!alive||!b||sending)return;sending=true;
    let r,uncertain;
-   try{({result:r,uncertain}=await settleQuanRequest(b,call,()=>{
-    if(pending?.requestId!==b.requestId)return;
-    pending=null;
-    if(pendingKey)try{if(JSON.parse(localStorage.getItem(pendingKey)||'null')?.requestId===b.requestId)localStorage.removeItem(pendingKey);}catch{}
-   }));}
+   try{({result:r,uncertain}=await settleQuanRequest(b,call,()=>clearPending(b)));}
    finally{sending=false;}
-   if(!alive)return;
+   if(!current()||!alive)return;
    if(uncertain){render();notify(message(r.error));return;}
    if(!r.ok){if(b.kind==='npc'&&r.error==='daily_cap'&&ctx.game?.tourQuest==='story.5.2'){ctx.game.tourQuanCapped=true;window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{capped:true}}));}render();notify(message(r.error));return;}
    if(b.kind==='open')document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:'cho_sat'}}));
    if(b.kind==='open')ctx.game?.resident?.signal('quan:opened');
    if(b.kind==='cook'){void audioEvent('quest.complete');if(ctx.game?.tourQuest==='story.5.2')ctx.game.tourSaleReadyAt=Date.now()+30000;ctx.game?.resident?.signal('quan:cooked');}
-   if(b.kind==='ingredients'&&b.quantity>=5)window.dispatchEvent(new CustomEvent('hp3d:quan:ingredients',{detail:{quantity:b.quantity}}));if(b.kind==='npc')window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{}}));if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();
+   if(b.kind==='ingredients'&&b.quantity>=5)window.dispatchEvent(new CustomEvent('hp3d:quan:ingredients',{detail:{quantity:b.quantity}}));if(b.kind==='npc')window.dispatchEvent(new CustomEvent('hp3d:quan:sale',{detail:{}}));if(b.kind==='eat')ctx.game?.completeFood?.();await refresh();if(!current())return;
   }
   async function act(kind,args={}){
-   if(pending)return;if(kind==='npc'&&ctx.game?.tourQuest==='story.5.2'&&Date.now()<(ctx.game.tourSaleReadyAt||0)){notify(message('npc_wait'));return;}const b={requestId:crypto.randomUUID(),kind,...args};pending=b;
+   if(!current()||!alive||pending)return;if(kind==='npc'&&ctx.game?.tourQuest==='story.5.2'&&Date.now()<(ctx.game.tourSaleReadyAt||0)){notify(message('npc_wait'));return;}const b={requestId:crypto.randomUUID(),kind,...args};pending=b;
    if(pendingKey)try{localStorage.setItem(pendingKey,JSON.stringify(b));}catch{pending=null;notify(tr('Không lưu được mã giao dịch. Bật bộ nhớ trình duyệt rồi thử lại nhé.','Could not save the transaction reference. Enable browser storage and retry.'));return;}
-   await submit(b);
+   await submit(b);if(!current())return;
   }
-  const button=(parent,label,fn)=>{const b=e('button',label,parent,'pc-btn');b.type='button';b.onclick=fn;return b;};
+  const button=(parent,label,fn)=>{const b=e('button',label,parent,'pc-btn');b.type='button';b.onclick=(...args)=>{if(!current()||!alive)return;return fn(...args);};return b;};
   function render(){
+   if(!current()||!alive)return;
    host.replaceChildren();const summary=node(host,'section',null,'a4-card a4-quan-hero'),heading=node(summary,'div',null,'a4-quan-summary');heading.append(ui3Icon('quan'));const title=node(heading,'div');node(title,'h2',state.stall?.name||tr('Quán của mình','My food stall'));node(title,'p',state.stall?.mode&&state.stall.mode!=='cart'?tr('Gian quán trong nhà','Indoor food stall'):tr('Xe đẩy · lối chợ Sắt','Food cart · Chợ Sắt entrance'));
    if(state.stall?.open){const pause=button(heading,'',()=>act('close'));pause.append(ui3Icon('pause',{size:20}));pause.classList.add('a4-quan-pause');pause.setAttribute('aria-label',tr('Tạm đóng quán','Pause stall'));}
    const openChip=node(summary,'span',null,'a4-quan-open');openChip.append(ui3Icon(state.stall?.open?'order':'info',{size:16}),document.createTextNode(state.stall?.open?tr('Quán đang mở','Stall open'):tr('Quán chưa mở · dựng quán để đón khách','Stall closed · set up to welcome guests')));
@@ -121,13 +130,13 @@ export function createQuanApp(){
    const money=n=>new Intl.NumberFormat(en?'en-US':'vi-VN').format(n);
    node(summary,'small',`${tr('Trần ngày','Daily cap')} ${money(state.cap)} đ · ${tr('Còn','Remaining')} ${money(Math.max(0,state.cap-state.dailyEarned))} đ`,'a4-note');
    const st=state.stall;
-   const directions=async()=>{const destination=st?.open?{x:st.x,z:st.z,label:st.name}:{...QUAN_ZONE,label:tr('Lối Chợ Sắt','Chợ Sắt entrance')};(await import('../map2/index.js')).setDestination(destination);ctx.openApp?.('maps');};
+   const directions=async()=>{if(!current()||!alive)return;const destination=st?.open?{x:st.x,z:st.z,label:st.name}:{...QUAN_ZONE,label:tr('Lối Chợ Sắt','Chợ Sắt entrance')};const map=await import('../map2/index.js');if(!current()||!alive)return;map.setDestination(destination);ctx.openApp?.('maps');};
    ctx.shell?.setHeader?.({action:{label:tr('Chỉ đường tới quán','Directions to stall'),icon:'navigate',onClick:directions}});
    if(!st?.open){const card=e('article',null,host,'pc-card');e('h3',tr('Dựng quán ở lối chợ','Set up by the market'),card);
     button(card,tr('Xem chợ Sắt trên bản đồ','Find Chợ Sắt on map'),directions);
     const label=e('label',tr('Tên quán','Stall name'),card,'pc-field'),name=e('input',null,label,'pc-input');name.dataset.coach='quan.name';name.maxLength=32;name.value=st?.name||'';
     const select=e('select',null,e('label',tr('Món chính','Main dish'),card,'pc-field'),'pc-input');for(const d of DISHES){const o=e('option',en?d.en:d.vi,select);o.value=d.id;}if(st?.dish_id)select.value=st.dish_id;
-    const story=e('p',en?dish(select.value)?.storyEn:dish(select.value)?.story,card);select.onchange=()=>{const selected=dish(select.value);story.textContent=(en?selected?.storyEn:selected?.story)||'';};
+    const story=e('p',en?dish(select.value)?.storyEn:dish(select.value)?.story,card);select.onchange=()=>{if(!current()||!alive)return;const selected=dish(select.value);story.textContent=(en?selected?.storyEn:selected?.story)||'';};
     button(card,tr('Mở quán tại đây','Open stall here'),()=>act('open',{name:name.value,dishId:select.value})).dataset.coach='quan.open';
     button(card,tr('Thuê gian trong nhà · 5.000 đ','Rent indoor shop · 5,000'),()=>{const p=ctx.game.pState.pos,facade=ctx.game.interior?.places.filter(d=>!d.id.startsWith('quan:')).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];if(facade)act('open',{name:name.value,dishId:select.value,mode:facade.kind==='mall'?'mall':'indoor',facade:facade.id});});
    }else{
@@ -145,11 +154,13 @@ export function createQuanApp(){
     const ingredients=button(cookBar,'',()=>act('ingredients',{quantity:5}));ingredients.dataset.coach='quan.ingredients';node(ingredients,'strong',tr('Mua nguyên liệu','Buy ingredients'));node(ingredients,'small',tr('5 phần · 2.500 đ','5 portions · 2,500 đ'));
 
     const cookButton=button(cookBar,tr('Nấu thêm','Cook more'),()=>{
+     if(pending||sending)return;
      if(d.id==='banh_da_cua'&&ctx.game?.openFoodMinigame&&ctx.game.tourQuest!=='story.5.2'){
-      ctx.close?.();ctx.game.openFoodMinigame(async won=>{if(!won)return;const body={requestId:crypto.randomUUID(),kind:'cook',quantity:1};
-       if(pendingKey)try{localStorage.setItem(pendingKey,JSON.stringify(body));}catch{return;}
-       const r=await call(body);if(r.ok){void audioEvent('quest.complete');ctx.game?.resident?.signal('quan:cooked');if(pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}
-       else{if(!['network','offline'].includes(r.error)&&pendingKey)localStorage.removeItem(pendingKey);ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:['network','offline'].includes(r.error)?tr('Mạng chập chờn. Mở Quán để gửi lại cùng lượt.','Connection uncertain. Open the stall app to retry the same request.'):message(r.error)});}
+      let completed=false;ctx.close?.();if(!current())return;ctx.game.openFoodMinigame(async won=>{if(!current()||!won||completed||pending||sending)return;completed=true;const body={requestId:crypto.randomUUID(),kind:'cook',quantity:1};
+       if(pendingKey)try{if(localStorage.getItem(pendingKey)){ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Mạng chập chờn. Mở Quán để gửi lại cùng lượt.','Connection uncertain. Open the stall app to retry the same request.')});return;}localStorage.setItem(pendingKey,JSON.stringify(body));}catch{return;}
+       pending=body;const {result:r,uncertain}=await settleQuanRequest(body,call,()=>clearPending(body));if(!current())return;
+       if(r.ok){void audioEvent('quest.complete');ctx.game?.resident?.signal('quan:cooked');ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:tr('Bánh đa cua đã nấu xong.','Crab noodles are ready.')});}
+       else{ctx.notify?.({app:'quan',title:tr('Quán','Food stall'),body:uncertain?tr('Mạng chập chờn. Mở Quán để gửi lại cùng lượt.','Connection uncertain. Open the stall app to retry the same request.'):message(r.error)});}
       });return;
      }
      const stage=e('div',null,card,'quan-cook');e('p',tr('Nhẹ tay nhé: rửa rau → nêm nước → dọn bát.','Prepare: wash herbs → season broth → serve.'),stage);let i=0;const steps=[tr('Rửa rau','Wash herbs'),tr('Nêm nước','Season broth'),tr('Dọn bát','Serve')];const next=button(stage,steps[0],()=>{if(i===1)void audioEvent('job.tea.pour');i++;if(i<steps.length)next.textContent=steps[i];else{stage.remove();act('cook',{quantity:1});}});next.dataset.coach='quan.prepare';
@@ -162,7 +173,7 @@ export function createQuanApp(){
    if(!ctx.solo){const list=e('section',null,host);e('h3',tr('Quán gần đây','Nearby stalls'),list);for(const other of state.nearby||[]){const d=dish(other.dish_id),row=e('article',null,list,'pc-card');e('strong',other.name,row);if(other.mode&&other.mode!=='cart'){const base=placeById(other.facade);if(base)button(row,tr('Vào quán','Enter stall'),()=>ctx.game.interior?.enter({...base,id:'quan:'+other.account_id,kind:'quan',label:other.name,owner:other.account_id}));}e('p',`${en?d?.en||'':d?.vi||''} · ${money(d?.price||0)} đ · ${other.stock} ${tr('phần','servings')}`,row);button(row,tr('Mua một phần','Buy one'),()=>act('buy',{sellerId:other.account_id,quantity:1}));}}
    const bag=e('section',null,host,'a4-group');e('h3',tr('Túi món ăn','Food bag'),bag);if(!(state.food||[]).some(f=>f.quantity))e('p',tr('Chưa có món trong túi. Nấu rồi cất một phần nhé.','Your food bag is empty. Cook and pack a serving.'),bag);for(const f of state.food||[]){if(!f.quantity)continue;const d=dish(f.dish_id),row=e('article',`${en?d?.en:d?.vi} × ${f.quantity}`,bag,'pc-card');button(row,tr('Ăn một phần','Eat one'),()=>act('eat',{dishId:f.dish_id}));}
   }
-  refresh();const timer=setInterval(()=>{if(!pending)refresh();},10000);unmount=()=>{alive=false;clearInterval(timer);host.replaceChildren();};
+  unmount=stopView;if(!current())return;refresh();timer=setInterval(()=>{if(!current()||!alive)return;if(!pending)refresh();},10000);
  },unmount(){unmount();unmount=()=>{};},onBack(){return false;}
  };
 }
