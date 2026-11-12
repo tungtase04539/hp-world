@@ -12,8 +12,8 @@ const placement=new URL('../cityx_placement.test.mjs',import.meta.url);
 const probe=new URL('./fixtures/nx255/import_probe.mjs',import.meta.url);
 
 async function runPlacementChild(pattern,{dataDir,expectedExit=0}={}){
-  const args=['--import',fileURLToPath(new URL('../net/register.mjs',import.meta.url)),
-    '--import',fileURLToPath(probe),'--test','--test-concurrency=1','--test-reporter=tap',
+  const args=['--import',new URL('../net/register.mjs',import.meta.url).href,
+    '--import',probe.href,'--test','--test-concurrency=1','--test-reporter=tap',
     ...(pattern?['--test-name-pattern',pattern]:[]),fileURLToPath(placement)];
   const child=spawn(process.execPath,args,{cwd:fileURLToPath(root),detached:process.platform!=='win32',
     env:{...process.env,NODE_TEST_CONTEXT:undefined,CITYX_DATA_DIR:dataDir},stdio:['ignore','pipe','pipe']});
