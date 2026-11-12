@@ -2,7 +2,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
   const records = new Map(content.teachers.map(row => [row.id, row]));
   const cursors = new Map(), bindings = [];
   let root = null, previousFocus = null, disposed = false;
-  let teacher, kind, line, gift, claimButton, nextButton, closeButton, highlight;
+  let buttons, teacher, kind, line, gift, claimButton, nextButton, closeButton, highlight;
   function listen(target, type, handler, options) {
     target.addEventListener(type, handler, options);
     bindings.push({ target, type, handler, options });
@@ -21,11 +21,11 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     host.append(node);
     return node;
   }
-  function action(host, label, handler) {
+  function action(host, label, handler, primary = false) {
     const node = element('button', host, L(label));
     node.type = 'button';
-    node.className = 'u3-button';
-    Object.assign(node.style, { minHeight: '48px', padding: '8px 16px' });
+    node.className = `u3-button u3-button-${primary ? 'primary' : 'secondary'}`;
+    Object.assign(node.style, { minHeight: '48px', padding: '8px 16px', maxWidth: '100%', whiteSpace: 'normal' });
     listen(node, 'click', handler);
     return node;
   }
@@ -48,13 +48,16 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
       unlisten(gift); gift.remove(); gift = null;
       if (focused) nextButton.focus();
     }
-    if (canGive && !gift) gift = action(root, content.ui.give, () => {
+    if (canGive && !gift) gift = action(buttons, content.ui.give, () => {
       const result = flowers.give(teacher.id);
       if (result.ok) { kind = 'thanks'; line.textContent = L(selectLine(kind, true)); }
       else line.textContent = L(teacher.noFlower);
       refreshActions();
-    });
-    if (gift) gift.dataset.highlightGift = highlight ? 'true' : 'false';
+    }, true);
+    if (gift) {
+      gift.dataset.highlightGift = highlight ? 'true' : 'false';
+      gift.style.boxShadow = highlight ? 'var(--glow-accent, 0 0 12px rgba(255, 200, 90, .7))' : '';
+    }
     if (claimButton) {
       claimButton.disabled = snapshot.held === 1 || snapshot.day === null || snapshot.claimDay === snapshot.day;
       claimButton.textContent = L(claimButton.disabled ? content.ui.claimed : content.ui.claim);
@@ -64,7 +67,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     if (!root) return;
     unlisten();
     root.remove(); root = null;
-    teacher = line = gift = claimButton = nextButton = closeButton = null;
+    teacher = buttons = line = gift = claimButton = nextButton = closeButton = null;
     const focus = previousFocus; previousFocus = null;
     focus?.focus?.();
     onClose();
@@ -95,17 +98,20 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     root.setAttribute('aria-label', L(content.ui.dialogLabel));
     Object.assign(root.style, { position: 'fixed', zIndex: '1400', left: '50%', bottom: 'max(16px, env(safe-area-inset-bottom))',
       transform: 'translateX(-50%)', width: 'min(560px, calc(100vw - 24px))', maxHeight: '70vh', overflow: 'auto',
-      padding: '16px', boxSizing: 'border-box', background: 'var(--u3-surface, #17242d)', color: 'var(--u3-text, #f4f0e8)', borderRadius: '16px' });
+      padding: '16px', boxSizing: 'border-box', background: 'var(--glass-solid, #17242d)', color: 'var(--ink, #f4f0e8)', borderRadius: '16px' });
     element('h2', root, L(teacher.role));
     line = element('p', root, L(selectLine(kind)));
+    line.style.margin = '0 0 12px';
     line.setAttribute('aria-live', 'polite');
-    nextButton = action(root, content.ui.next, () => { line.textContent = L(selectLine(kind, true)); refreshActions(); });
-    if (teacher.spot === 'gate') claimButton = action(root, content.ui.claim, () => {
+    buttons = element('div', root);
+    Object.assign(buttons.style, { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' });
+    nextButton = action(buttons, content.ui.next, () => { line.textContent = L(selectLine(kind, true)); refreshActions(); });
+    if (teacher.spot === 'gate') claimButton = action(buttons, content.ui.claim, () => {
       const result = flowers.claim();
       line.textContent = L(result.ok ? content.ui.claimed : teacher.noFlower);
       refreshActions();
     });
-    closeButton = action(root, content.ui.close, close);
+    closeButton = action(buttons, content.ui.close, close);
     refreshActions();
     doc.body.append(root);
     listen(doc, 'keydown', keydown, true);
