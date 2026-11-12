@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const root = process.env.NX190_EXIT_ROOT || fileURLToPath(new URL('../../../../', import.meta.url));
 const alive = pid => { try { process.kill(pid, 0); return true; } catch (error) { if (error.code === 'ESRCH') return false; throw error; } };
@@ -19,7 +19,7 @@ test('NX190 exit evidence: cancellation records the real signal before publishin
     return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
   };
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('NODE_TEST_') && key !== 'NODE_OPTIONS'));
-  const command = [process.execPath, '--import', fileURLToPath(new URL('./exit-fault.mjs', import.meta.url)),
+  const command = [process.execPath, '--import', pathToFileURL(fileURLToPath(new URL('./exit-fault.mjs', import.meta.url))).href,
     path.join(root, 'tests/net/fixtures/nx79/driver.mjs')];
   const child = spawn(command[0], command.slice(1), {cwd: root, detached: true,
     env: {...env, NX79_SESSION: session, NX79_SCHEDULE: 'abort', NX79_FAULT: '', TMPDIR: session},
