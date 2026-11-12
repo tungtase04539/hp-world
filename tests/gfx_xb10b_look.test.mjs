@@ -32,6 +32,13 @@ test('XB10b all shipped flags, including street, are members of literal gfx2=1',
   assert.equal(flags.has('street'),true);
 });
 
+test('XB10b empty runtime overrides preserve the injected catalog identity',async()=>{
+  const {createMaterialLibrary}=await import('../js/gfx/materials/library.js');
+  const catalog=json('content/gfx/materials.json'),lib=createMaterialLibrary({profile:'T1',catalog,capacities:1});
+  try{await lib.ready;assert.equal(lib.catalog,catalog,'external token feeds share the original catalog when no override applies');}
+  finally{lib.dispose();}
+});
+
 test('XB10b round-one source registry has no copied look values or overrides',async()=>{
   const {validateRegistry}=await api(),look=registry();validateRegistry(look);
   assert.equal(look.schema,'hp.gfx.look/1');assert.equal(look.round,1);assert.deepEqual(look.overrides,[]);
