@@ -58,5 +58,5 @@ export async function register(app) {
   app.provide('platformPush',service);
   app.http.get('/v1/platform/push/key',()=>({publicKey:service.publicKey()}));
   app.http.post('/v1/platform/push/subscribe',async req=>service.subscribe(await platform().account(req),req.json),{bodyLimit:4096});
-  app.http.post('/v1/platform/push/unsubscribe',async req=>service.unsubscribe(await platform().account(req),req.json?.endpoint),{bodyLimit:4096});
+  app.http.post('/v1/platform/push/unsubscribe',async req=>service.unsubscribe(await platform().account(req,{gate:false}),req.json?.endpoint),{bodyLimit:4096});
 }
