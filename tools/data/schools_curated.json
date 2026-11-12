@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "drop": [
+    { "id": "n4395632289", "why": "A street name incorrectly tagged as a school." },
+    { "id": "w1106491916", "why": "Existing Nguyen Van To txSchool compound; retain only its gate anchor." },
+    { "id": "w1120513525", "why": "Existing Tran Phu schoolCompound; retain only its gate anchor." },
+    { "id": "w240463141", "why": "Existing Ngo Quyen lower secondary schoolCompound; retain only its gate anchor." },
+    { "id": "w241574870", "why": "Unverified place label without an identifiable school or education level." },
+    { "id": "w242169921", "why": "Existing Ngo Quyen upper secondary landmark owned by NQ11." }
+  ],
+  "levelOverride": {},
+  "nameOverride": {},
+  "brandGeneric": [
+    { "id": "n2495948281", "why": "Private preschool trade name; publish the generic kindergarten label only." }
+  ],
+  "anchors": [
+    { "id": "thcsnq", "from": "schoolCompound", "key": "thcsnq" },
+    { "id": "thcstp", "from": "schoolCompound", "key": "thcstp" },
+    { "id": "saomai", "from": "txGate", "frame": "TX207" },
+    { "id": "nvt", "from": "txGate", "frame": "TX233" }
+  ]
+}
