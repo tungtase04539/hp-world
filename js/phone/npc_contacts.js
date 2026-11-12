@@ -35,7 +35,7 @@ function meetingSession(game,ports,lang,signal){
   if(meetingSessions.get(game)===session)meetingSessions.delete(game);
  }};
  const runtime=createNpcMeet({fetch:ports.fetch??globalThis.fetch,now:ports.now??(()=>npcInstant(game)),
-  raining:ports.raining??(()=>npcRain(game)),lang:()=>session.lang,
+  raining:ports.raining??(()=>npcRain(game)),shelter:ports.shelter??game.npc80?.streetShelter,lang:()=>session.lang,
   notify:ports.notify??(notice=>{void import('./registry.js').then(module=>{if(current())module.notify(notice);}).catch(()=>{});}),
   setDestination:ports.setDestination??(async point=>{
    const module=await import('../map2/index.js');return current()?module.setDestination(point):false;

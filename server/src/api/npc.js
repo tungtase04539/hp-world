@@ -7,11 +7,13 @@ import {isUuid} from '../chat/util.js';
 import {httpError} from '../http/router.js';
 import {gateActor} from '../http/actor_gate.js';
 import {fromInterim} from '../../../js/shared/v2/npc80/convert.js';
+import {createStreetShelter} from '../../../js/shared/v2/npc80/shelter.js';
 function loadContent(){
  const read=f=>JSON.parse(fs.readFileSync(new URL('../../../'+f,import.meta.url),'utf8'));
  const index=read('content/v2/npc_index.json');
  const records=index.rows.map(row=>{const r=fromInterim(read(row.interimFile),row);if(r.error)throw Error('npc_content_invalid:'+row.id);return r;});
- return {records,anchors:read('content/v2/npc80/anchors.json'),paths:read('content/v2/npc80/paths.json')};
+ return {records,anchors:read('content/v2/npc80/anchors.json'),paths:read('content/v2/npc80/paths.json'),
+  shelter:createStreetShelter({events:read('content/v2/events.json'),world_v2:read('content/v2/world_v2.json')})};
 }
 /** G0c invokes this once. Registration does no content/DB IO and resolves services lazily. */
 export function register(app,opts={}){
