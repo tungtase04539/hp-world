@@ -271,7 +271,7 @@ function createV2HomeScene(opts){
         if(aspect>imageAspect)texture.repeat.y=imageAspect/aspect;else texture.repeat.x=aspect/imageAspect;
         texture.offset.set((1-texture.repeat.x)/2,(1-texture.repeat.y)/2);texture.needsUpdate=true;
         texture.addEventListener('dispose',()=>image.close?.());
-        const geometry=track(new THREE.PlaneGeometry(1,1)),mat=track(new THREE.MeshBasicMaterial({map:texture})),quad=new THREE.Mesh(geometry,mat);
+        const geometry=track(new THREE.PlaneGeometry(1,1)),mat=track(new THREE.MeshBasicMaterial({map:texture,color:photoShade()})),quad=new THREE.Mesh(geometry,mat);
         quad.name='g7:photo:'+photoId;quad.matrixAutoUpdate=false;quad.matrix.copy(matrix);root.add(quad);photoQuads.push(quad);
       }).catch(()=>{/* Missing or undecodable album tiles retain the paper face. */});
     }
@@ -364,8 +364,9 @@ function createV2HomeScene(opts){
     setPhase(phase);
     buildPhotos(layout);
   }
+  function photoShade(){return phase==='night'?0x8c8c8c:phase==='dusk'?0xcccccc:0xffffff;}
   function setPhase(value){
-    phase=value;const rig=table.lights[phase]??table.lights.day;hemi.color.set(rig.hemi[0]);hemi.groundColor.set(rig.hemi[1]);hemi.intensity=rig.hemi[2];
+    phase=value;for(const q of photoQuads)q.material.color.set(photoShade());const rig=table.lights[phase]??table.lights.day;hemi.color.set(rig.hemi[0]);hemi.groundColor.set(rig.hemi[1]);hemi.intensity=rig.hemi[2];
     if(phase==='day'){hemi.intensity=Math.max(1.5,hemi.intensity);hemi.groundColor.set(0xabbab3);}
     fill.intensity=phase==='day'?.7:phase==='dusk'?.25:.08;
     sun.visible=!!rig.sun;if(rig.sun){sun.color.set(rig.sun[0]);sun.intensity=rig.sun[1];}
