@@ -187,3 +187,25 @@ test('NX200 phone: a pending player read leaves boards/roadmap usable and cannot
     await stop.ready; assert.equal(host.textContent, 'replacement');
   } finally {stop(); pending.resolve({ok: true, data: summary});}
 }));
+
+test('NX200 phone: the account panel preserves the first board failure and its existing retry', () => withTestDOM(async ({host}) => {
+  const calls = []; let first = true;
+  const game = {net: {online: true, economyAccountId: () => 'nx200'}, goals: {read: () => goals},
+    v2: {getV2Enabled: () => true, whenV2Ready: async () => ({enabled: true, ports: {request: async ({path}) => {
+      calls.push(path);
+      if (first) {first = false; throw Error('offline');}
+      if (path === '/v1/rep/player') return {ok: true, data: summary};
+      return {ok: true, data: path === '/v1/rep' ? {jobs: []} : {available: true, rows: []}};
+    }}})}};
+  const stop = phone.mount(host, {game, lang: 'en'});
+  try {
+    await stop.ready;
+    assert.equal(calls[0], '/v1/rep', 'the new panel must leave the existing first request intact');
+    assert.ok(host.querySelector('.v2k-error-chip'), 'the first board failure keeps its existing retry');
+    const panel = host.querySelector('.v2-rep-player'); assert.ok(panel);
+    assert.match(panel.textContent, /1000/);
+    host.querySelector('[data-action="retry"]').click(); await turn(); await turn();
+    assert.ok(host.querySelector('.v2k-empty-state'));
+    assert.equal(calls.filter(path => path === '/v1/rep/player').length, 1, 'board retry does not reload the account panel');
+  } finally {stop();}
+}));

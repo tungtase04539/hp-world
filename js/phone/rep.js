@@ -168,6 +168,7 @@ export function mount(host,ctx={},params={}) {
  function clubLink(root){const b=button(root,TEXT.club[l],()=>ctx.openApp?.('club',{tab:'ranking'}));b.className='v2-rep-club-link';}
  const online=ctx.solo!==true&&params.online!==false&&ctx.online!==false&&game.net?.online!==false&&game.net?.status?.()?.online!==false;
  const player=node(root,'section');player.className='v2-rep-card v2-rep-player';player.setAttribute('aria-label',TEXT.player[l]);
+ node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);
  async function refreshPlayer(){
   if(!alive||!currentAccount())return;
   view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);});
@@ -197,7 +198,6 @@ export function mount(host,ctx={},params={}) {
    if(alive&&currentAccount())view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.failed[l]);button(player,TEXT.retry[l],refreshPlayer);});
   }
  }
- const playerReady=refreshPlayer();
  const roadmap=node(root,'section');roadmap.className='v2-rep-card v2-rep-roadmap';roadmap.setAttribute('aria-label',TEXT.roadmap[l]);
  node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);
  let goalsTransport=params.goals??game.goals;
@@ -229,11 +229,12 @@ export function mount(host,ctx={},params={}) {
    if(alive&&currentAccount())view.paint(roadmap,()=>{node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.failed[l]);button(roadmap,TEXT.retry[l],refreshRoadmap);});
   }
  }
- if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshRoadmap();await playerReady;return;}
+ async function refreshCards(){await Promise.all([refreshRoadmap(),refreshPlayer()]);}
+ if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshCards();return;}
  let transport=game.rep?.transport??params.transport;
  if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),board:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
  if(!transport&&params.baseUrl&&params.authHeaders)transport=createRepTransport({...params,current:()=>alive&&currentAccount()});
- if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshRoadmap();await playerReady;return;}
+ if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshCards();return;}
  const tabs=node(root,'nav');tabs.className='v2-rep-tabs';tabs.setAttribute('aria-label',TEXT.title[l]);
  const controls=node(root,'div');controls.className='v2-rep-controls';
  const content=node(root,'div');content.className='v2-rep-content';
@@ -302,8 +303,7 @@ export function mount(host,ctx={},params={}) {
   } catch(error) {if(alive&&epoch===generation&&currentAccount()){view.error(error,refresh);content.replaceChildren();}}
  }
  await refresh();
- await refreshRoadmap();
- await playerReady;
+ await refreshCards();
  }});
 }
 export default mount;
