@@ -143,7 +143,7 @@ for (const online of [true, false]) for (const lang of ['vi', 'en']) test(`NX172
     const card = host.querySelector('.v2-rep-roadmap'); assert.ok(card);
     assert.match(card.textContent, new RegExp(lang === 'vi' ? 'Lộ trình' : 'Roadmap'));
     for (const number of ['3/4', '5/6', '90/90', '4/4', '20/20']) assert.ok(card.textContent.includes(number), number);
-    assert.match(card.textContent, /title_nguoi_hai_phong/); assert.match(card.textContent, /title_future_package/);
+    assert.match(card.textContent, lang === 'vi' ? /Người Hải Phòng/ : /Hai Phong local/); assert.match(card.textContent, /future package/); assert.doesNotMatch(card.textContent, /title_/);
     assert.doesNotMatch(card.textContent, /starter_hat|titlex_decoy/); assert.equal(card.querySelector('svg'), null);
     assert.equal(card.querySelectorAll('li').length, 6);
     assert.equal(host.querySelectorAll('.v2-rep-tabs button').length, online ? 4 : 0);

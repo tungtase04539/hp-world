@@ -12,6 +12,7 @@ export const TEXT=freezeData({
  title:{vi:'Danh tiếng',en:'Reputation'},
  roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
  criteriaMet:{vi:'Đạt {have}/{need} điều kiện',en:'{have}/{need} criteria met'},
+ titleNames:{title_nguoi_hai_phong:{vi:'Người Hải Phòng',en:'Hai Phong local'}},
  heldTitles:{vi:'Danh hiệu đang có',en:'Held titles'},noTitles:{vi:'Chưa có danh hiệu',en:'No titles yet'},
  criteria:{chapters:{vi:'Chương hoàn thành',en:'Chapters completed'},soPct:{vi:'Sổ Hải Phòng (%)',en:'Hai Phong journal (%)'},
  jobGroups:{vi:'Nhóm nghề từ bậc Thợ',en:'Job groups at Artisan or above'},npcs:{vi:'NPC từ mức Thân',en:'NPCs at Close or above'}},
@@ -87,7 +88,8 @@ export const roadmapViewModel=Object.freeze((data,{lang='vi'}={})=>{
    progress:`${finite(row.have)}/${finite(row.need)}`,
   })),met=criteria.filter(row=>row.met).length;
  const titles=(Array.isArray(data?.titles)?data.titles:[]).filter(row=>typeof row?.item_id==='string'&&
-  /^title_[a-z0-9_]+$/.test(row.item_id)&&count(row.quantity)>0).map(row=>({id:row.item_id,quantity:count(row.quantity)}));
+  /^title_[a-z0-9_]+$/.test(row.item_id)&&count(row.quantity)>0).map(row=>({id:row.item_id,quantity:count(row.quantity),
+  name:TEXT.titleNames[row.item_id]?.[l]??row.item_id.slice(6).replace(/_/g,' ')}));
  return freezeData({title:TEXT.roadmap[l],goal:TEXT.goal[l],summary:TEXT.criteriaMet[l].replace('{have}',String(met)).replace('{need}',String(criteria.length)),
   criteria,titles,titlesLabel:TEXT.heldTitles[l],empty:TEXT.noTitles[l]});
 });
@@ -160,12 +162,12 @@ export function mount(host,ctx={},params={}) {
    if(data?.schema!==GOALS_VERSION)throw Error('unavailable');
    const model=roadmapViewModel(data,{lang:l});
    view.paint(roadmap,()=>{
-    node(roadmap,'h3',model.title);node(roadmap,'p',model.goal);node(roadmap,'p',model.summary);
+    node(roadmap,'h3',`${model.title}: ${model.goal}`);node(roadmap,'p',model.summary);
     const criteria=node(roadmap,'ul');
-    for(const row of model.criteria){const item=node(criteria,'li',`${row.label}: ${row.progress}`);item.dataset.met=String(row.met);}
+    for(const row of model.criteria){const item=node(criteria,'li');node(item,'span',row.label);node(item,'span',row.progress);item.dataset.met=String(row.met);}
     node(roadmap,'h4',model.titlesLabel);const titles=node(roadmap,'ul');
     if(!model.titles.length)node(roadmap,'p',model.empty);
-    for(const title of model.titles)node(titles,'li',`${title.id} (${title.quantity})`);
+    for(const title of model.titles)node(titles,'li',title.quantity>1?`${title.name} (${title.quantity})`:title.name);
    });
   }catch{
    if(alive&&currentAccount())view.paint(roadmap,()=>{node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.failed[l]);button(roadmap,TEXT.retry[l],refreshRoadmap);});
