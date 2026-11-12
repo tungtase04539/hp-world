@@ -1,0 +1,6014 @@
+{
+  "clipShare": {
+    "footSlideMm": 68.92692636164435,
+    "hipScale": {
+      "npcF": 0.8931911812329171,
+      "npcM": 0.9944485169285288
+    },
+    "maxDeg": 0.0002565160042993142,
+    "method": "world-rest-compensated",
+    "naive": {
+      "footSlideMm": 68.89762634281838,
+      "maxDeg": 0.001053549760717432,
+      "method": "absolute-local-quaternion-copy",
+      "requiredControlMaxDeg": 0.001046068543559714,
+      "requiredControlPassed": false
+    },
+    "ok": false,
+    "pairs": [
+      {
+        "clip": "Walk",
+        "duration": 4,
+        "footSlideMm": 38.01296878663124,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.000026876924565181398,
+          "Hips": 0.000018841142131235978,
+          "LeftArm": 0.0003225072738032419,
+          "LeftFoot": 0.0005367534427221872,
+          "LeftForeArm": 0.0005987346027610415,
+          "LeftLeg": 0.00010203220201623923,
+          "LeftShoulder": 0.00012362925413374225,
+          "LeftUpLeg": 0.00013688896628015465,
+          "RightArm": 0.0003505726002822632,
+          "RightFoot": 0.0007551945224145171,
+          "RightForeArm": 0.00046651054547231023,
+          "RightLeg": 0.00015242908472209044,
+          "RightShoulder": 0.0002655002683095539,
+          "RightUpLeg": 0.0001417007068706211,
+          "Spine": 0.000010526028440638429,
+          "Spine01": 0.000009956626120759439,
+          "Spine02": 0.00001024528375501914,
+          "neck": 0.00005163742720145542
+        },
+        "maxDeg": 0.0007551945224145171,
+        "method": "naive",
+        "offsetDeg": 6.294298491495602,
+        "offsets": {
+          "Head->headfront": 0.05224710247827697,
+          "Hips->LeftUpLeg": 3.8558442301715505,
+          "Hips->RightUpLeg": 6.294298491495602,
+          "Spine->LeftShoulder": 5.224700258466025,
+          "Spine->RightShoulder": 2.717076930282693
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 47.456829206713955,
+        "sourceStanceWindows": [
+          {
+            "end": 13,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 47.456829206713955,
+            "start": 0
+          },
+          {
+            "end": 45,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 7.589512950082751,
+            "start": 31
+          },
+          {
+            "end": 55,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 2.0336467856545166,
+            "start": 52
+          },
+          {
+            "end": 77,
+            "foot": "LeftToeBase",
+            "frames": 17,
+            "residualMm": 11.143978992336097,
+            "start": 61
+          },
+          {
+            "end": 86,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.9406107728654372,
+            "start": 84
+          },
+          {
+            "end": 108,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 6.466661065115793,
+            "start": 93
+          },
+          {
+            "end": 29,
+            "foot": "RightToeBase",
+            "frames": 15,
+            "residualMm": 5.07177989683302,
+            "start": 15
+          },
+          {
+            "end": 61,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 7.829103048080197,
+            "start": 45
+          },
+          {
+            "end": 93,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 8.992791462746702,
+            "start": 77
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 12,
+            "residualMm": 17.39925533274834,
+            "start": 109
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 11,
+            "residualMm": 38.01296878663124,
+            "start": 0
+          },
+          {
+            "end": 42,
+            "foot": "LeftToeBase",
+            "frames": 13,
+            "residualMm": 6.038371609239935,
+            "start": 30
+          },
+          {
+            "end": 55,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 1.1893256429201506,
+            "start": 53
+          },
+          {
+            "end": 75,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.095407988555769,
+            "start": 61
+          },
+          {
+            "end": 106,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 6.633970896852014,
+            "start": 92
+          },
+          {
+            "end": 28,
+            "foot": "RightToeBase",
+            "frames": 14,
+            "residualMm": 5.393246630653955,
+            "start": 15
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 16,
+            "residualMm": 6.978438145841141,
+            "start": 45
+          },
+          {
+            "end": 92,
+            "foot": "RightToeBase",
+            "frames": 16,
+            "residualMm": 9.334561951603096,
+            "start": 77
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 12,
+            "residualMm": 17.216982335852816,
+            "start": 109
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Walk",
+        "duration": 4,
+        "footSlideMm": 38.00846825507449,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.000019052738927482492,
+          "Hips": 0.000015344191370284068,
+          "LeftArm": 0.00003670233784562505,
+          "LeftFoot": 0.00007996810594633371,
+          "LeftForeArm": 0.00004287610109656873,
+          "LeftLeg": 0.0000420521440487395,
+          "LeftShoulder": 0.000041695284051023696,
+          "LeftUpLeg": 0.000004353408482428142,
+          "RightArm": 0.000035848327729707684,
+          "RightFoot": 0.000031019136988713324,
+          "RightForeArm": 0.00006735619369105213,
+          "RightLeg": 0.000028915083720641714,
+          "RightShoulder": 0.00015762243177936864,
+          "RightUpLeg": 0.000006331754823653222,
+          "Spine": 0.000018587967992817196,
+          "Spine01": 0.000007091976543484069,
+          "Spine02": 0.000002699869328381916,
+          "neck": 0.00001698988104306101
+        },
+        "maxDeg": 0.00015762243177936864,
+        "method": "compensated",
+        "offsetDeg": 6.087807761637481,
+        "offsets": {
+          "Head->headfront": 0.04570891385626154,
+          "Hips->LeftUpLeg": 4.008621126129447,
+          "Hips->RightUpLeg": 6.087807761637481,
+          "Spine->LeftShoulder": 4.544670831641969,
+          "Spine->RightShoulder": 1.056308997460717
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 47.456829206713955,
+        "sourceStanceWindows": [
+          {
+            "end": 13,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 47.456829206713955,
+            "start": 0
+          },
+          {
+            "end": 45,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 7.589512950082751,
+            "start": 31
+          },
+          {
+            "end": 55,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 2.0336467856545166,
+            "start": 52
+          },
+          {
+            "end": 77,
+            "foot": "LeftToeBase",
+            "frames": 17,
+            "residualMm": 11.143978992336097,
+            "start": 61
+          },
+          {
+            "end": 86,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.9406107728654372,
+            "start": 84
+          },
+          {
+            "end": 108,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 6.466661065115793,
+            "start": 93
+          },
+          {
+            "end": 29,
+            "foot": "RightToeBase",
+            "frames": 15,
+            "residualMm": 5.07177989683302,
+            "start": 15
+          },
+          {
+            "end": 61,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 7.829103048080197,
+            "start": 45
+          },
+          {
+            "end": 93,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 8.992791462746702,
+            "start": 77
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 12,
+            "residualMm": 17.39925533274834,
+            "start": 109
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 11,
+            "residualMm": 38.00846825507449,
+            "start": 0
+          },
+          {
+            "end": 42,
+            "foot": "LeftToeBase",
+            "frames": 13,
+            "residualMm": 6.04726600679459,
+            "start": 30
+          },
+          {
+            "end": 55,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 1.1894795535136227,
+            "start": 53
+          },
+          {
+            "end": 75,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.105878256423054,
+            "start": 61
+          },
+          {
+            "end": 106,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 6.647323161026605,
+            "start": 92
+          },
+          {
+            "end": 28,
+            "foot": "RightToeBase",
+            "frames": 14,
+            "residualMm": 5.387471864317277,
+            "start": 15
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 16,
+            "residualMm": 6.970413880046264,
+            "start": 45
+          },
+          {
+            "end": 92,
+            "foot": "RightToeBase",
+            "frames": 16,
+            "residualMm": 9.291001824469948,
+            "start": 77
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 12,
+            "residualMm": 17.209727427488495,
+            "start": 109
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 13.202558773733845,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.000029476836521720566,
+          "Hips": 0.000020738089811501745,
+          "LeftArm": 0.0003308998002808097,
+          "LeftFoot": 0.0005408276992587244,
+          "LeftForeArm": 0.0005945551188253813,
+          "LeftLeg": 0.00009720279516946838,
+          "LeftShoulder": 0.00011815437620494287,
+          "LeftUpLeg": 0.00013667313490473368,
+          "RightArm": 0.0003744262263916064,
+          "RightFoot": 0.0007575368589634014,
+          "RightForeArm": 0.00043841339084666647,
+          "RightLeg": 0.0001555462180203132,
+          "RightShoulder": 0.0002363072100807274,
+          "RightUpLeg": 0.00014045290103297984,
+          "Spine": 0.00005855667409625499,
+          "Spine01": 0.00000984619801707684,
+          "Spine02": 0.000016154155476968805,
+          "neck": 0.00004828163570168314
+        },
+        "maxDeg": 0.0007575368589634014,
+        "method": "naive",
+        "offsetDeg": 6.294297673655756,
+        "offsets": {
+          "Head->headfront": 0.05222678606965539,
+          "Hips->LeftUpLeg": 3.8558171130296555,
+          "Hips->RightUpLeg": 6.294297673655756,
+          "Spine->LeftShoulder": 5.22480716828822,
+          "Spine->RightShoulder": 2.717079075244179
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 22.653500250488698,
+        "sourceStanceWindows": [
+          {
+            "end": 28,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 3.102723158917819,
+            "start": 25
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 4.153890575720111,
+            "start": 51
+          },
+          {
+            "end": 82,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 8.075286955377265,
+            "start": 77
+          },
+          {
+            "end": 15,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 22.653500250488698,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 9.617650131618852,
+            "start": 36
+          },
+          {
+            "end": 68,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 9.433963919058293,
+            "start": 62
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 27,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 4.003841454140895,
+            "start": 23
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 8.370850003612462,
+            "start": 49
+          },
+          {
+            "end": 81,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 4.998609933814441,
+            "start": 76
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 13.202558773733845,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.982375312898948,
+            "start": 36
+          },
+          {
+            "end": 68,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 5.499451723318907,
+            "start": 62
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 13.22972441381439,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.0000152966123677706,
+          "Hips": 0.000008009106731400786,
+          "LeftArm": 0.000052865068516512535,
+          "LeftFoot": 0.0000844070870076505,
+          "LeftForeArm": 0.000055861855755995925,
+          "LeftLeg": 0.00003844826267024927,
+          "LeftShoulder": 0.00004932713723190087,
+          "LeftUpLeg": 0.000014337297576862814,
+          "RightArm": 0.00007313606650367739,
+          "RightFoot": 0.00001735073077195706,
+          "RightForeArm": 0.000024700484620169932,
+          "RightLeg": 0.000033591409193784424,
+          "RightShoulder": 0.00018174753494691682,
+          "RightUpLeg": 0.000010316186218701491,
+          "Spine": 0.00005605074381518659,
+          "Spine01": 0.000010933637455190016,
+          "Spine02": 0.000011197136397927998,
+          "neck": 0.00003256673661566542
+        },
+        "maxDeg": 0.00018174753494691682,
+        "method": "compensated",
+        "offsetDeg": 6.087808534867593,
+        "offsets": {
+          "Head->headfront": 0.04568907820361296,
+          "Hips->LeftUpLeg": 4.008593590773685,
+          "Hips->RightUpLeg": 6.087808534867593,
+          "Spine->LeftShoulder": 4.5447950196909455,
+          "Spine->RightShoulder": 1.05625546677818
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 22.653500250488698,
+        "sourceStanceWindows": [
+          {
+            "end": 28,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 3.102723158917819,
+            "start": 25
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 4.153890575720111,
+            "start": 51
+          },
+          {
+            "end": 82,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 8.075286955377265,
+            "start": 77
+          },
+          {
+            "end": 15,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 22.653500250488698,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 9.617650131618852,
+            "start": 36
+          },
+          {
+            "end": 68,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 9.433963919058293,
+            "start": 62
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 27,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 2.396236341550433,
+            "start": 24
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 8.358019165293626,
+            "start": 49
+          },
+          {
+            "end": 81,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 4.9971866384694374,
+            "start": 76
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 13.22972441381439,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.998419464227347,
+            "start": 36
+          },
+          {
+            "end": 68,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 5.5105440181058185,
+            "start": 62
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 5.265855490429552,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.000024685724843160217,
+          "Hips": 0.000019636793863786753,
+          "LeftArm": 0.0003245092437345492,
+          "LeftFoot": 0.00053555227565134,
+          "LeftForeArm": 0.0005965746026024892,
+          "LeftLeg": 0.00010580250183830415,
+          "LeftShoulder": 0.00013569630267417003,
+          "LeftUpLeg": 0.00013786527888781126,
+          "RightArm": 0.0003559795882612759,
+          "RightFoot": 0.0007598758123054684,
+          "RightForeArm": 0.00043107368747682837,
+          "RightLeg": 0.00015414811660748973,
+          "RightShoulder": 0.00023396513662029636,
+          "RightUpLeg": 0.00014115437395475345,
+          "Spine": 0.00001668685248064749,
+          "Spine01": 0.000011262047877356564,
+          "Spine02": 0.000010933637455190016,
+          "neck": 0.000038476690225090627
+        },
+        "maxDeg": 0.0007598758123054684,
+        "method": "naive",
+        "offsetDeg": 6.2943057008884855,
+        "offsets": {
+          "Head->headfront": 0.05220465723893866,
+          "Hips->LeftUpLeg": 3.855833685251699,
+          "Hips->RightUpLeg": 6.2943057008884855,
+          "Spine->LeftShoulder": 5.22469370800484,
+          "Spine->RightShoulder": 2.7170911998071463
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 5.427268716608257,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 5.00129649095288,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 5.427268716608257,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 5.091874284477316,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 5.265855490429552,
+            "start": 0
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 5.26494749068946,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.000017118108379478333,
+          "Hips": 0.000006830189170012755,
+          "LeftArm": 0.00004656785459010863,
+          "LeftFoot": 0.00007944224998799535,
+          "LeftForeArm": 0.000044682633466633536,
+          "LeftLeg": 0.00004520165060715908,
+          "LeftShoulder": 0.00007023293752892548,
+          "LeftUpLeg": 0.0000035201989238640496,
+          "RightArm": 0.00004128240579788152,
+          "RightFoot": 0.00002419360121073552,
+          "RightForeArm": 0.000044975317601088016,
+          "RightLeg": 0.00003249951933736744,
+          "RightShoulder": 0.00016466325741875982,
+          "RightUpLeg": 0.000005331814711926507,
+          "Spine": 0.000008099607985145754,
+          "Spine01": 0.000006776618231767655,
+          "Spine02": 0.0000036222548091772005,
+          "neck": 0.000029686287942277552
+        },
+        "maxDeg": 0.00016466325741875982,
+        "method": "compensated",
+        "offsetDeg": 6.0878169252778696,
+        "offsets": {
+          "Head->headfront": 0.045657271363879905,
+          "Hips->LeftUpLeg": 4.008607200484486,
+          "Hips->RightUpLeg": 6.0878169252778696,
+          "Spine->LeftShoulder": 4.544660898385162,
+          "Spine->RightShoulder": 1.056370935803034
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 5.427268716608257,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 5.00129649095288,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 5.427268716608257,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 5.093012956153797,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 5.26494749068946,
+            "start": 0
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Wave",
+        "duration": 5.375,
+        "footSlideMm": 41.06877536986956,
+        "fps": 30,
+        "frames": 162,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.00003579745736531241,
+          "Hips": 0.000030414001021467725,
+          "LeftArm": 0.0003671077761859784,
+          "LeftFoot": 0.0005458205035543228,
+          "LeftForeArm": 0.0005845132919301572,
+          "LeftLeg": 0.00010086460320943398,
+          "LeftShoulder": 0.0001572473988049345,
+          "LeftUpLeg": 0.00014408805739050677,
+          "RightArm": 0.0003478402087126578,
+          "RightFoot": 0.0007530186759637943,
+          "RightForeArm": 0.00042312129536629554,
+          "RightLeg": 0.00014629704777923701,
+          "RightShoulder": 0.00018568153795379638,
+          "RightUpLeg": 0.00013671846109853308,
+          "Spine": 0.00004030860602410207,
+          "Spine01": 0.00004130888302505968,
+          "Spine02": 0.000021699963539503996,
+          "neck": 0.000021327258847706145
+        },
+        "maxDeg": 0.0007530186759637943,
+        "method": "naive",
+        "offsetDeg": 6.2942372005010245,
+        "offsets": {
+          "Head->headfront": 0.05209305023601133,
+          "Hips->LeftUpLeg": 3.855784464221271,
+          "Hips->RightUpLeg": 6.2942372005010245,
+          "Spine->LeftShoulder": 5.225173682007579,
+          "Spine->RightShoulder": 2.717144551087218
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 65.86020208261483,
+        "sourceStanceWindows": [
+          {
+            "end": 19,
+            "foot": "LeftToeBase",
+            "frames": 20,
+            "residualMm": 45.43770822377591,
+            "start": 0
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 33,
+            "residualMm": 28.689017399459413,
+            "start": 22
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 60,
+            "residualMm": 24.843216902744512,
+            "start": 102
+          },
+          {
+            "end": 22,
+            "foot": "RightToeBase",
+            "frames": 23,
+            "residualMm": 17.226249756179392,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 106,
+            "residualMm": 65.86020208261483,
+            "start": 56
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 18,
+            "foot": "LeftToeBase",
+            "frames": 19,
+            "residualMm": 34.134533958690746,
+            "start": 0
+          },
+          {
+            "end": 53,
+            "foot": "LeftToeBase",
+            "frames": 31,
+            "residualMm": 28.872566082903028,
+            "start": 23
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 58,
+            "residualMm": 20.428679234306774,
+            "start": 104
+          },
+          {
+            "end": 21,
+            "foot": "RightToeBase",
+            "frames": 22,
+            "residualMm": 9.444761828831416,
+            "start": 0
+          },
+          {
+            "end": 118,
+            "foot": "RightToeBase",
+            "frames": 63,
+            "residualMm": 41.06877536986956,
+            "start": 56
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 29,
+            "residualMm": 9.506907540595243,
+            "start": 133
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Wave",
+        "duration": 5.375,
+        "footSlideMm": 41.14102433881363,
+        "fps": 30,
+        "frames": 162,
+        "hipScale": 0.9944485169285288,
+        "joints": {
+          "Head": 0.000016221699278780337,
+          "Hips": 0.000022925054537412443,
+          "LeftArm": 0.00008415627385794305,
+          "LeftFoot": 0.00008904658577290115,
+          "LeftForeArm": 0.000025413214731393306,
+          "LeftLeg": 0.00004076713285229906,
+          "LeftShoulder": 0.00011057934409189999,
+          "LeftUpLeg": 0.00000899506352021738,
+          "RightArm": 0.00004038087610637673,
+          "RightFoot": 0.000028380751049475435,
+          "RightForeArm": 0.000009507220963046152,
+          "RightLeg": 0.00003200227901013354,
+          "RightShoulder": 0.000048769834524706385,
+          "RightUpLeg": 0.000012489631698061449,
+          "Spine": 0.0000419393220783133,
+          "Spine01": 0.00003431065496372123,
+          "Spine02": 0.000030581309165572243,
+          "neck": 0.000017847749574042874
+        },
+        "maxDeg": 0.00011057934409189999,
+        "method": "compensated",
+        "offsetDeg": 6.087748807045765,
+        "offsets": {
+          "Head->headfront": 0.04552210489039211,
+          "Hips->LeftUpLeg": 4.008558717016688,
+          "Hips->RightUpLeg": 6.087748807045765,
+          "Spine->LeftShoulder": 4.545247999155295,
+          "Spine->RightShoulder": 1.0564487605831365
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 65.86020208261483,
+        "sourceStanceWindows": [
+          {
+            "end": 19,
+            "foot": "LeftToeBase",
+            "frames": 20,
+            "residualMm": 45.43770822377591,
+            "start": 0
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 33,
+            "residualMm": 28.689017399459413,
+            "start": 22
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 60,
+            "residualMm": 24.843216902744512,
+            "start": 102
+          },
+          {
+            "end": 22,
+            "foot": "RightToeBase",
+            "frames": 23,
+            "residualMm": 17.226249756179392,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 106,
+            "residualMm": 65.86020208261483,
+            "start": 56
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 18,
+            "foot": "LeftToeBase",
+            "frames": 19,
+            "residualMm": 34.13431650627083,
+            "start": 0
+          },
+          {
+            "end": 53,
+            "foot": "LeftToeBase",
+            "frames": 31,
+            "residualMm": 29.096861076453198,
+            "start": 23
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 58,
+            "residualMm": 20.447589451809964,
+            "start": 104
+          },
+          {
+            "end": 21,
+            "foot": "RightToeBase",
+            "frames": 22,
+            "residualMm": 9.397033759875852,
+            "start": 0
+          },
+          {
+            "end": 118,
+            "foot": "RightToeBase",
+            "frames": 63,
+            "residualMm": 41.14102433881363,
+            "start": 56
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 29,
+            "residualMm": 9.487034632034542,
+            "start": 133
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Walk",
+        "duration": 4,
+        "footSlideMm": 30.77320782314908,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.000026672741375736855,
+          "Hips": 0.000018131386516320817,
+          "LeftArm": 0.00031638390818226653,
+          "LeftFoot": 0.0005407825459582337,
+          "LeftForeArm": 0.0005883442100550592,
+          "LeftLeg": 0.00010251685057585067,
+          "LeftShoulder": 0.00012604371116302,
+          "LeftUpLeg": 0.00013390644223038403,
+          "RightArm": 0.00035207372660702173,
+          "RightFoot": 0.000756580273264334,
+          "RightForeArm": 0.00045677289032486693,
+          "RightLeg": 0.00015256292445348628,
+          "RightShoulder": 0.00026304265854055375,
+          "RightUpLeg": 0.0001437132099898714,
+          "Spine": 0.000011164539134006841,
+          "Spine01": 0.000011229639039294084,
+          "Spine02": 0.000009430238149809192,
+          "neck": 0.000049230990085385654
+        },
+        "maxDeg": 0.000756580273264334,
+        "method": "naive",
+        "offsetDeg": 19.150527242531787,
+        "offsets": {
+          "Head->headfront": 1.6883910752169762,
+          "Hips->LeftUpLeg": 4.6448232840150165,
+          "Hips->RightUpLeg": 1.6525458552983479,
+          "Spine->LeftShoulder": 19.150527242531787,
+          "Spine->RightShoulder": 16.82865908256528
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 47.456829206713955,
+        "sourceStanceWindows": [
+          {
+            "end": 13,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 47.456829206713955,
+            "start": 0
+          },
+          {
+            "end": 45,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 7.589512950082751,
+            "start": 31
+          },
+          {
+            "end": 55,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 2.0336467856545166,
+            "start": 52
+          },
+          {
+            "end": 77,
+            "foot": "LeftToeBase",
+            "frames": 17,
+            "residualMm": 11.143978992336097,
+            "start": 61
+          },
+          {
+            "end": 86,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.9406107728654372,
+            "start": 84
+          },
+          {
+            "end": 108,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 6.466661065115793,
+            "start": 93
+          },
+          {
+            "end": 29,
+            "foot": "RightToeBase",
+            "frames": 15,
+            "residualMm": 5.07177989683302,
+            "start": 15
+          },
+          {
+            "end": 61,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 7.829103048080197,
+            "start": 45
+          },
+          {
+            "end": 93,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 8.992791462746702,
+            "start": 77
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 12,
+            "residualMm": 17.39925533274834,
+            "start": 109
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 10,
+            "residualMm": 30.77320782314908,
+            "start": 0
+          },
+          {
+            "end": 41,
+            "foot": "LeftToeBase",
+            "frames": 12,
+            "residualMm": 6.133088846223436,
+            "start": 30
+          },
+          {
+            "end": 74,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.268189104150938,
+            "start": 60
+          },
+          {
+            "end": 87,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 4.188374068121502,
+            "start": 85
+          },
+          {
+            "end": 105,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 7.669753602726638,
+            "start": 92
+          },
+          {
+            "end": 28,
+            "foot": "RightToeBase",
+            "frames": 14,
+            "residualMm": 4.290895806227311,
+            "start": 15
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 16,
+            "residualMm": 7.651631756822417,
+            "start": 45
+          },
+          {
+            "end": 92,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 9.665176640689817,
+            "start": 76
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 13,
+            "residualMm": 17.156674437234763,
+            "start": 108
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Walk",
+        "duration": 4,
+        "footSlideMm": 30.772471946972757,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.00001882178810236694,
+          "Hips": 0.000015344191370284068,
+          "LeftArm": 0.00003674203751958424,
+          "LeftFoot": 0.00005213614751932684,
+          "LeftForeArm": 0.000042791012500907763,
+          "LeftLeg": 0.00013536553563754224,
+          "LeftShoulder": 0.00004206081012694562,
+          "LeftUpLeg": 0.000004094554566467037,
+          "RightArm": 0.00003588897210526743,
+          "RightFoot": 0.0002565160042993142,
+          "RightForeArm": 0.00006436230264704015,
+          "RightLeg": 0.0001564736748712689,
+          "RightShoulder": 0.0001579042760396436,
+          "RightUpLeg": 0.000006097163388881822,
+          "Spine": 0.000018783020217535148,
+          "Spine01": 0.000007091976543484069,
+          "Spine02": 0.000002831646840510158,
+          "neck": 0.000016968415613083328
+        },
+        "maxDeg": 0.0002565160042993142,
+        "method": "compensated",
+        "offsetDeg": 18.997038295504453,
+        "offsets": {
+          "Head->headfront": 1.4314802994685045,
+          "Hips->LeftUpLeg": 4.709155675396882,
+          "Hips->RightUpLeg": 1.4447586795223353,
+          "Spine->LeftShoulder": 18.997038295504453,
+          "Spine->RightShoulder": 16.669910921983092
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 47.456829206713955,
+        "sourceStanceWindows": [
+          {
+            "end": 13,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 47.456829206713955,
+            "start": 0
+          },
+          {
+            "end": 45,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 7.589512950082751,
+            "start": 31
+          },
+          {
+            "end": 55,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 2.0336467856545166,
+            "start": 52
+          },
+          {
+            "end": 77,
+            "foot": "LeftToeBase",
+            "frames": 17,
+            "residualMm": 11.143978992336097,
+            "start": 61
+          },
+          {
+            "end": 86,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.9406107728654372,
+            "start": 84
+          },
+          {
+            "end": 108,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 6.466661065115793,
+            "start": 93
+          },
+          {
+            "end": 29,
+            "foot": "RightToeBase",
+            "frames": 15,
+            "residualMm": 5.07177989683302,
+            "start": 15
+          },
+          {
+            "end": 61,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 7.829103048080197,
+            "start": 45
+          },
+          {
+            "end": 93,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 8.992791462746702,
+            "start": 77
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 12,
+            "residualMm": 17.39925533274834,
+            "start": 109
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 10,
+            "residualMm": 30.772471946972757,
+            "start": 0
+          },
+          {
+            "end": 41,
+            "foot": "LeftToeBase",
+            "frames": 12,
+            "residualMm": 6.135210604016862,
+            "start": 30
+          },
+          {
+            "end": 74,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.270633226961168,
+            "start": 60
+          },
+          {
+            "end": 87,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 4.188287928682244,
+            "start": 85
+          },
+          {
+            "end": 105,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 7.6723071893925745,
+            "start": 92
+          },
+          {
+            "end": 28,
+            "foot": "RightToeBase",
+            "frames": 14,
+            "residualMm": 4.2897012164080275,
+            "start": 15
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 16,
+            "residualMm": 7.649966116995279,
+            "start": 45
+          },
+          {
+            "end": 92,
+            "foot": "RightToeBase",
+            "frames": 17,
+            "residualMm": 9.65857791902587,
+            "start": 76
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 13,
+            "residualMm": 17.155190588466315,
+            "start": 108
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 11.121730360162916,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.000027744359564056373,
+          "Hips": 0.000020526110585337575,
+          "LeftArm": 0.000326000696858961,
+          "LeftFoot": 0.0005448447348734218,
+          "LeftForeArm": 0.0005843804638012057,
+          "LeftLeg": 0.00009773377803554136,
+          "LeftShoulder": 0.00011927801470122528,
+          "LeftUpLeg": 0.00013366943708119364,
+          "RightArm": 0.00037562062415479443,
+          "RightFoot": 0.0007589188130659429,
+          "RightForeArm": 0.0004284251129389436,
+          "RightLeg": 0.00015567269551893382,
+          "RightShoulder": 0.00023295351226641501,
+          "RightUpLeg": 0.00014242674383303317,
+          "Spine": 0.00005918813127643476,
+          "Spine01": 0.000009734517300533534,
+          "Spine02": 0.000013766686389570068,
+          "neck": 0.00004687987050629357
+        },
+        "maxDeg": 0.0007589188130659429,
+        "method": "naive",
+        "offsetDeg": 19.15064658704183,
+        "offsets": {
+          "Head->headfront": 1.6883710761359343,
+          "Hips->LeftUpLeg": 4.6448236976537105,
+          "Hips->RightUpLeg": 1.652550405350544,
+          "Spine->LeftShoulder": 19.15064658704183,
+          "Spine->RightShoulder": 16.828587533038647
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 22.653500250488698,
+        "sourceStanceWindows": [
+          {
+            "end": 28,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 3.102723158917819,
+            "start": 25
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 4.153890575720111,
+            "start": 51
+          },
+          {
+            "end": 82,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 8.075286955377265,
+            "start": 77
+          },
+          {
+            "end": 15,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 22.653500250488698,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 9.617650131618852,
+            "start": 36
+          },
+          {
+            "end": 68,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 9.433963919058293,
+            "start": 62
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 27,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 2.6899009525325273,
+            "start": 23
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 5.9838210111364445,
+            "start": 49
+          },
+          {
+            "end": 81,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 2.8498244739573066,
+            "start": 76
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 11.121730360162916,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.702638232479048,
+            "start": 36
+          },
+          {
+            "end": 67,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 2.631618800894134,
+            "start": 62
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 11.126929264137653,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.000015509568494356516,
+          "Hips": 0.000008054484469784713,
+          "LeftArm": 0.00005272700333296865,
+          "LeftFoot": 0.00008808776236524408,
+          "LeftForeArm": 0.000054688184174972096,
+          "LeftLeg": 0.00013663046122173113,
+          "LeftShoulder": 0.00004933452540497186,
+          "LeftUpLeg": 0.000014002928947190925,
+          "RightArm": 0.00007315101511221444,
+          "RightFoot": 0.00024201132293024684,
+          "RightForeArm": 0.000021983635233495314,
+          "RightLeg": 0.00015362707240928805,
+          "RightShoulder": 0.00018168736493248423,
+          "RightUpLeg": 0.00001024528375501914,
+          "Spine": 0.000055959636078956085,
+          "Spine01": 0.000010933637455190016,
+          "Spine02": 0.000011197136397927998,
+          "neck": 0.00003249951933736744
+        },
+        "maxDeg": 0.00024201132293024684,
+        "method": "compensated",
+        "offsetDeg": 18.99715843648345,
+        "offsets": {
+          "Head->headfront": 1.431460504931498,
+          "Hips->LeftUpLeg": 4.709156224027549,
+          "Hips->RightUpLeg": 1.4447643865276767,
+          "Spine->LeftShoulder": 18.99715843648345,
+          "Spine->RightShoulder": 16.669838124899126
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 22.653500250488698,
+        "sourceStanceWindows": [
+          {
+            "end": 28,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 3.102723158917819,
+            "start": 25
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 4.153890575720111,
+            "start": 51
+          },
+          {
+            "end": 82,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 8.075286955377265,
+            "start": 77
+          },
+          {
+            "end": 15,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 22.653500250488698,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 9.617650131618852,
+            "start": 36
+          },
+          {
+            "end": 68,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 9.433963919058293,
+            "start": 62
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 27,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 2.687943500255994,
+            "start": 23
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 5.981506505669208,
+            "start": 49
+          },
+          {
+            "end": 81,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 2.849870974475979,
+            "start": 76
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 11.126929264137653,
+            "start": 8
+          },
+          {
+            "end": 41,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.705684909942093,
+            "start": 36
+          },
+          {
+            "end": 67,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 2.6333790223509705,
+            "start": 62
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 4.651592299768304,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.000022312749872215482,
+          "Hips": 0.00001961822478742201,
+          "LeftArm": 0.0003195486684964708,
+          "LeftFoot": 0.0005395849444330013,
+          "LeftForeArm": 0.0005862348320784023,
+          "LeftLeg": 0.00010631796090548142,
+          "LeftShoulder": 0.00013788906950068703,
+          "LeftUpLeg": 0.00013486921524816697,
+          "RightArm": 0.0003574763612980008,
+          "RightFoot": 0.0007612640532113928,
+          "RightForeArm": 0.0004212825784284178,
+          "RightLeg": 0.0001542781027002314,
+          "RightShoulder": 0.00023089487069253388,
+          "RightUpLeg": 0.00014316437394394394,
+          "Spine": 0.00001716063790683883,
+          "Spine01": 0.000009545479552082122,
+          "Spine02": 0.000009155702348202485,
+          "neck": 0.00003655308005830554
+        },
+        "maxDeg": 0.0007612640532113928,
+        "method": "naive",
+        "offsetDeg": 19.150518517367203,
+        "offsets": {
+          "Head->headfront": 1.6883502969375352,
+          "Hips->LeftUpLeg": 4.644808118549886,
+          "Hips->RightUpLeg": 1.6525374335983427,
+          "Spine->LeftShoulder": 19.150518517367203,
+          "Spine->RightShoulder": 16.82873444268209
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 5.427268716608257,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 5.00129649095288,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 5.427268716608257,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 4.461208551037842,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 4.651592299768304,
+            "start": 0
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 4.651421111953854,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.000016730478313215042,
+          "Hips": 0.000006776618231767655,
+          "LeftArm": 0.000046418912328746555,
+          "LeftFoot": 0.00005446112271546115,
+          "LeftForeArm": 0.00004422349697759808,
+          "LeftLeg": 0.00013497186573630706,
+          "LeftShoulder": 0.00007021736769222303,
+          "LeftUpLeg": 0.000003306651113363206,
+          "RightArm": 0.000041326525085665395,
+          "RightFoot": 0.0002469000608688607,
+          "RightForeArm": 0.0000441162283317623,
+          "RightLeg": 0.00015359148230114557,
+          "RightShoulder": 0.0001646654707982089,
+          "RightUpLeg": 0.000005193302344775284,
+          "Spine": 0.000007917571076845593,
+          "Spine01": 0.000006722620413208828,
+          "Spine02": 0.0000035201989238640496,
+          "neck": 0.00002971083221099471
+        },
+        "maxDeg": 0.0002469000608688607,
+        "method": "compensated",
+        "offsetDeg": 18.99702940026248,
+        "offsets": {
+          "Head->headfront": 1.4314286512040983,
+          "Hips->LeftUpLeg": 4.709140610782481,
+          "Hips->RightUpLeg": 1.4447502329546862,
+          "Spine->LeftShoulder": 18.99702940026248,
+          "Spine->RightShoulder": 16.669987141595506
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 5.427268716608257,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 5.00129649095288,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 5.427268716608257,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 4.461392239215296,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 4.651421111953854,
+            "start": 0
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Wave",
+        "duration": 5.375,
+        "footSlideMm": 68.89762634281838,
+        "fps": 30,
+        "frames": 162,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.000032081900939870606,
+          "Hips": 0.00003129985888245142,
+          "LeftArm": 0.0003618570309553517,
+          "LeftFoot": 0.00054984878817154,
+          "LeftForeArm": 0.0005740235856088595,
+          "LeftLeg": 0.00010135843089622213,
+          "LeftShoulder": 0.00015629655239432806,
+          "LeftUpLeg": 0.00014104588703722957,
+          "RightArm": 0.0003491829838308139,
+          "RightFoot": 0.0007544093897990583,
+          "RightForeArm": 0.00041305618417994134,
+          "RightLeg": 0.00014641409041671834,
+          "RightShoulder": 0.000184632375670903,
+          "RightUpLeg": 0.0001387953429146423,
+          "Spine": 0.00003981735212063269,
+          "Spine01": 0.000043925803636614426,
+          "Spine02": 0.000023645060366573138,
+          "neck": 0.00001860756522334479
+        },
+        "maxDeg": 0.0007544093897990583,
+        "method": "naive",
+        "offsetDeg": 19.151072278799056,
+        "offsets": {
+          "Head->headfront": 1.6882429308346543,
+          "Hips->LeftUpLeg": 4.6448493145340555,
+          "Hips->RightUpLeg": 1.6525284891278116,
+          "Spine->LeftShoulder": 19.151072278799056,
+          "Spine->RightShoulder": 16.828813438300482
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 65.86020208261483,
+        "sourceStanceWindows": [
+          {
+            "end": 19,
+            "foot": "LeftToeBase",
+            "frames": 20,
+            "residualMm": 45.43770822377591,
+            "start": 0
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 33,
+            "residualMm": 28.689017399459413,
+            "start": 22
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 60,
+            "residualMm": 24.843216902744512,
+            "start": 102
+          },
+          {
+            "end": 22,
+            "foot": "RightToeBase",
+            "frames": 23,
+            "residualMm": 17.226249756179392,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 106,
+            "residualMm": 65.86020208261483,
+            "start": 56
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 53,
+            "foot": "LeftToeBase",
+            "frames": 54,
+            "residualMm": 68.89762634281838,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 61,
+            "residualMm": 29.5954863032368,
+            "start": 101
+          },
+          {
+            "end": 22,
+            "foot": "RightToeBase",
+            "frames": 23,
+            "residualMm": 16.90636750488148,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 107,
+            "residualMm": 60.64342771896793,
+            "start": 55
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Wave",
+        "duration": 5.375,
+        "footSlideMm": 68.92692636164435,
+        "fps": 30,
+        "frames": 162,
+        "hipScale": 0.8744615916541874,
+        "joints": {
+          "Head": 0.000017011319387290263,
+          "Hips": 0.000022925054537412443,
+          "LeftArm": 0.00008410428809748466,
+          "LeftFoot": 0.000042268262976751035,
+          "LeftForeArm": 0.0000252982222195876,
+          "LeftLeg": 0.00013449035318635895,
+          "LeftShoulder": 0.00011041772410841537,
+          "LeftUpLeg": 0.000009155702348202485,
+          "RightArm": 0.00004039892342620797,
+          "RightFoot": 0.0002530456038791903,
+          "RightForeArm": 0.000010491346209810032,
+          "RightLeg": 0.00014905626220243476,
+          "RightShoulder": 0.00004892651916687875,
+          "RightUpLeg": 0.000012283663699401131,
+          "Spine": 0.0000420521440487395,
+          "Spine01": 0.00003430003082506624,
+          "Spine02": 0.000030581309165572243,
+          "neck": 0.00001805080217741265
+        },
+        "maxDeg": 0.0002530456038791903,
+        "method": "compensated",
+        "offsetDeg": 18.997588280077412,
+        "offsets": {
+          "Head->headfront": 1.4312934760484646,
+          "Hips->LeftUpLeg": 4.709180822842458,
+          "Hips->RightUpLeg": 1.4447433200797735,
+          "Spine->LeftShoulder": 18.997588280077412,
+          "Spine->RightShoulder": 16.67006598230507
+        },
+        "source": "N1_Nam",
+        "sourceFootSlideMm": 65.86020208261483,
+        "sourceStanceWindows": [
+          {
+            "end": 19,
+            "foot": "LeftToeBase",
+            "frames": 20,
+            "residualMm": 45.43770822377591,
+            "start": 0
+          },
+          {
+            "end": 54,
+            "foot": "LeftToeBase",
+            "frames": 33,
+            "residualMm": 28.689017399459413,
+            "start": 22
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 60,
+            "residualMm": 24.843216902744512,
+            "start": 102
+          },
+          {
+            "end": 22,
+            "foot": "RightToeBase",
+            "frames": 23,
+            "residualMm": 17.226249756179392,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 106,
+            "residualMm": 65.86020208261483,
+            "start": 56
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 53,
+            "foot": "LeftToeBase",
+            "frames": 54,
+            "residualMm": 68.92692636164435,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "LeftToeBase",
+            "frames": 61,
+            "residualMm": 29.600314835405165,
+            "start": 101
+          },
+          {
+            "end": 22,
+            "foot": "RightToeBase",
+            "frames": 23,
+            "residualMm": 16.90412304527679,
+            "start": 0
+          },
+          {
+            "end": 161,
+            "foot": "RightToeBase",
+            "frames": 107,
+            "residualMm": 60.634212665177195,
+            "start": 55
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1,
+        "footSlideMm": 43.66766277455212,
+        "fps": 30,
+        "frames": 31,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.00006350147759489595,
+          "Hips": 0.00001210433051621537,
+          "LeftArm": 0.0005460241254552799,
+          "LeftFoot": 0.0002633805212904083,
+          "LeftForeArm": 0.00023155059049538356,
+          "LeftLeg": 0.00009567599435275212,
+          "LeftShoulder": 0.0001899986882553143,
+          "LeftUpLeg": 0.0001479961884107089,
+          "RightArm": 0.0003177013227763174,
+          "RightFoot": 0.0010445473080155157,
+          "RightForeArm": 0.00037274431539187206,
+          "RightLeg": 0.00019636422654354486,
+          "RightShoulder": 0.00036088174806198233,
+          "RightUpLeg": 0.00011385640580916091,
+          "Spine": 0.00004359264900830249,
+          "Spine01": 0.000002831646840510158,
+          "Spine02": 0.00000400455336570039,
+          "neck": 0.00005703693615901767
+        },
+        "maxDeg": 0.0010445473080155157,
+        "method": "naive",
+        "offsetDeg": 24.373800407953677,
+        "offsets": {
+          "Head->headfront": 1.3677283730603198,
+          "Hips->LeftUpLeg": 9.212456312356968,
+          "Hips->RightUpLeg": 11.932468184050853,
+          "Spine->LeftShoulder": 13.95616246460879,
+          "Spine->RightShoulder": 24.373800407953677
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 43.26323119357924,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 15.894599147409188,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 43.26323119357924,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.692892952899858,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 12.111603918746388,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 43.66766277455212,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.132679479733962,
+            "start": 25
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1,
+        "footSlideMm": 43.67320810473154,
+        "fps": 30,
+        "frames": 31,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.000016968415613083328,
+          "Hips": 0.000012605816820395112,
+          "LeftArm": 0.000028915083720641714,
+          "LeftFoot": 0.00017568869370539468,
+          "LeftForeArm": 0.000022877310533063834,
+          "LeftLeg": 0.00011115463999143624,
+          "LeftShoulder": 0.00007133481908503875,
+          "LeftUpLeg": 0.000011830234667768806,
+          "RightArm": 0.00003945875418428887,
+          "RightFoot": 0.00019129102916636687,
+          "RightForeArm": 0.000023162298399097643,
+          "RightLeg": 0.00013985218878574289,
+          "RightShoulder": 0.00013757417230178128,
+          "RightUpLeg": 0.00001210433051621537,
+          "Spine": 0.00004380948770501585,
+          "Spine01": 0.000004517745487845102,
+          "Spine02": 0.0000035201989238640496,
+          "neck": 0.00006335207566702287
+        },
+        "maxDeg": 0.00019129102916636687,
+        "method": "compensated",
+        "offsetDeg": 24.416087025943785,
+        "offsets": {
+          "Head->headfront": 1.298115427201259,
+          "Hips->LeftUpLeg": 9.252125488317736,
+          "Hips->RightUpLeg": 11.888719848291275,
+          "Spine->LeftShoulder": 14.023344537471536,
+          "Spine->RightShoulder": 24.416087025943785
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 43.26323119357924,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 15.894599147409188,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 43.26323119357924,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.692892952899858,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 12.105604860331225,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 43.67320810473154,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.128433113623641,
+            "start": 25
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 19.718637555898653,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.00006914512412761215,
+          "Hips": 0.000004829673078902934,
+          "LeftArm": 0.0005097021517600755,
+          "LeftFoot": 0.0002499020401863795,
+          "LeftForeArm": 0.000280851303358199,
+          "LeftLeg": 0.00009567980364124339,
+          "LeftShoulder": 0.0001890699040558443,
+          "LeftUpLeg": 0.00015646901632221472,
+          "RightArm": 0.00032710674622608214,
+          "RightFoot": 0.0010520292962704707,
+          "RightForeArm": 0.000376251759271969,
+          "RightLeg": 0.0001836804265176495,
+          "RightShoulder": 0.0003634288878095394,
+          "RightUpLeg": 0.0001075314265291577,
+          "Spine": 0.00002306769365356317,
+          "Spine01": 0.000009507220963046152,
+          "Spine02": 0.000006830189170012755,
+          "neck": 0.00002175029208845031
+        },
+        "maxDeg": 0.0010520292962704707,
+        "method": "naive",
+        "offsetDeg": 24.373236628419768,
+        "offsets": {
+          "Head->headfront": 1.3679833333537061,
+          "Hips->LeftUpLeg": 9.212393526655237,
+          "Hips->RightUpLeg": 11.932430827556308,
+          "Spine->LeftShoulder": 13.9561523682556,
+          "Spine->RightShoulder": 24.373236628419768
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 19.274970225289124,
+        "sourceStanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 19.274970225289124,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.209746931526541,
+            "start": 21
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.324178604226906,
+            "start": 44
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 3.8045643770288184,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 12.370859208753593,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.899371541414238,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.3760197972012,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 4.06833064740825,
+            "start": 79
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 19.718637555898653,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 4.852172979484248,
+            "start": 21
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 4.9742484625514045,
+            "start": 44
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 3.464091578167317,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 11.370243305326072,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.917007936472974,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.286754190603007,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.135827776985007,
+            "start": 78
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 19.71768396857144,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.000022475500022255115,
+          "Hips": 0.000004436338000413295,
+          "LeftArm": 0.000012692257719825012,
+          "LeftFoot": 0.00019315862221753758,
+          "LeftForeArm": 0.00005058924056009967,
+          "LeftLeg": 0.0001078022358140979,
+          "LeftShoulder": 0.000052484515336513325,
+          "LeftUpLeg": 0.0000036222548091772005,
+          "RightArm": 0.00003829629265785323,
+          "RightFoot": 0.00019873312473205315,
+          "RightForeArm": 0.000018390847172212026,
+          "RightLeg": 0.00012692544871731326,
+          "RightShoulder": 0.00013813466590829217,
+          "RightUpLeg": 0.000011799386545725382,
+          "Spine": 0.00001059505231752994,
+          "Spine01": 0.000009697004570245026,
+          "Spine02": 0.000006331754823653222,
+          "neck": 0.00001728759873446386
+        },
+        "maxDeg": 0.00019873312473205315,
+        "method": "compensated",
+        "offsetDeg": 24.415524860511454,
+        "offsets": {
+          "Head->headfront": 1.298389305002567,
+          "Hips->LeftUpLeg": 9.252063124085348,
+          "Hips->RightUpLeg": 11.888682081956674,
+          "Spine->LeftShoulder": 14.023335003200183,
+          "Spine->RightShoulder": 24.415524860511454
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 19.274970225289124,
+        "sourceStanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 19.274970225289124,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.209746931526541,
+            "start": 21
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.324178604226906,
+            "start": 44
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 3.8045643770288184,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 12.370859208753593,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.899371541414238,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.3760197972012,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 4.06833064740825,
+            "start": 79
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 19.71768396857144,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 4.851315505265488,
+            "start": 21
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 4.974135990390654,
+            "start": 44
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 3.465150317161456,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 11.373642590415484,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.919099140207617,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 6.289395591542888,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.136136783026833,
+            "start": 78
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 3.6521765768546173,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.00006842983790974017,
+          "Hips": 0.000006502146373618259,
+          "LeftArm": 0.0005149578761457137,
+          "LeftFoot": 0.0002548939755272035,
+          "LeftForeArm": 0.00023521735114913773,
+          "LeftLeg": 0.00009620403883108855,
+          "LeftShoulder": 0.00019667765135175262,
+          "LeftUpLeg": 0.00015974011375616233,
+          "RightArm": 0.00033634997665711185,
+          "RightFoot": 0.0010460396248143271,
+          "RightForeArm": 0.0003944960889080622,
+          "RightLeg": 0.00019769607649660107,
+          "RightShoulder": 0.00032642302259565647,
+          "RightUpLeg": 0.00010619791090569193,
+          "Spine": 0.00003907821867454744,
+          "Spine01": 0.000032375925211961875,
+          "Spine02": 0.000009956626120759439,
+          "neck": 0.000018390847172212026
+        },
+        "maxDeg": 0.0010460396248143271,
+        "method": "naive",
+        "offsetDeg": 24.373417795126002,
+        "offsets": {
+          "Head->headfront": 1.3681605039278846,
+          "Hips->LeftUpLeg": 9.212444774800398,
+          "Hips->RightUpLeg": 11.932402440527367,
+          "Spine->LeftShoulder": 13.95602682174785,
+          "Spine->RightShoulder": 24.373417795126002
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 3.9347434850031315,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.514363373206361,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.9347434850031315,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.448664530981539,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.6521765768546173,
+            "start": 0
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 3.6527246110294262,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.00002175029208845031,
+          "Hips": 0.000002831646840510158,
+          "LeftArm": 0.000014983666681503355,
+          "LeftFoot": 0.00018636531305774246,
+          "LeftForeArm": 0.000012518779069552075,
+          "LeftLeg": 0.0001055092905526639,
+          "LeftShoulder": 0.00005186982320650153,
+          "LeftUpLeg": 0.0000037215130446689415,
+          "RightArm": 0.00001972937709214414,
+          "RightFoot": 0.0001928205771368557,
+          "RightForeArm": 0.00003485864849458861,
+          "RightLeg": 0.00014104071891209594,
+          "RightShoulder": 0.00021128957260989505,
+          "RightUpLeg": 0.000008622691156561379,
+          "Spine": 0.000018010374798155028,
+          "Spine01": 0.00003314357652130921,
+          "Spine02": 0.000009507220963046152,
+          "neck": 0.000007636383641665695
+        },
+        "maxDeg": 0.00021128957260989505,
+        "method": "compensated",
+        "offsetDeg": 24.4157056494581,
+        "offsets": {
+          "Head->headfront": 1.2985716343564067,
+          "Hips->LeftUpLeg": 9.252114136958395,
+          "Hips->RightUpLeg": 11.888653988249436,
+          "Spine->LeftShoulder": 14.023209345522435,
+          "Spine->RightShoulder": 24.4157056494581
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 3.9347434850031315,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.514363373206361,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.9347434850031315,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.5087696737644025,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.6527246110294262,
+            "start": 0
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Wave",
+        "duration": 4.125,
+        "footSlideMm": 2.775910215065452,
+        "fps": 30,
+        "frames": 124,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.000053119543093854045,
+          "Hips": 0.000005193302344775284,
+          "LeftArm": 0.0005104802519862735,
+          "LeftFoot": 0.00024912640999538103,
+          "LeftForeArm": 0.00022518917206376652,
+          "LeftLeg": 0.00009281033983917746,
+          "LeftShoulder": 0.00021753308098597162,
+          "LeftUpLeg": 0.00015804500968833233,
+          "RightArm": 0.0003440082766845639,
+          "RightFoot": 0.001050866001454899,
+          "RightForeArm": 0.0003866642721818246,
+          "RightLeg": 0.00019539668921899966,
+          "RightShoulder": 0.0003375970415161401,
+          "RightUpLeg": 0.00010290717608740922,
+          "Spine": 0.000037468895094184944,
+          "Spine01": 0.00002066767164616705,
+          "Spine02": 0.000005122641877509564,
+          "neck": 0.000010900252224719401
+        },
+        "maxDeg": 0.001050866001454899,
+        "method": "naive",
+        "offsetDeg": 24.37311140033144,
+        "offsets": {
+          "Head->headfront": 1.367608311589227,
+          "Hips->LeftUpLeg": 9.21238258505328,
+          "Hips->RightUpLeg": 11.932367986445438,
+          "Spine->LeftShoulder": 13.956142303431651,
+          "Spine->RightShoulder": 24.37311140033144
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 2.041721474150372,
+        "sourceStanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.041721474150372,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.8807935604869381,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.775910215065452,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.6419754649710645,
+            "start": 0
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Wave",
+        "duration": 4.125,
+        "footSlideMm": 2.7818400498845577,
+        "fps": 30,
+        "frames": 124,
+        "hipScale": 1.0157480374071977,
+        "joints": {
+          "Head": 0.000007143182815269534,
+          "Hips": 0.000004094554566467037,
+          "LeftArm": 0.000007917571076845593,
+          "LeftFoot": 0.00018230016726392324,
+          "LeftForeArm": 0.00000899506352021738,
+          "LeftLeg": 0.00011341700847153677,
+          "LeftShoulder": 0.000020790746916525475,
+          "LeftUpLeg": 0.000005399738656763834,
+          "RightArm": 0.000015972642350651045,
+          "RightFoot": 0.00019750240776013654,
+          "RightForeArm": 0.000032555543373672774,
+          "RightLeg": 0.00013874281468246368,
+          "RightShoulder": 0.00012744984746728652,
+          "RightUpLeg": 0.000010629396175241108,
+          "Spine": 0.00003702858726474068,
+          "Spine01": 0.000022049851152230296,
+          "Spine02": 0.000004829673078902934,
+          "neck": 0.00000832155614703197
+        },
+        "maxDeg": 0.00019750240776013654,
+        "method": "compensated",
+        "offsetDeg": 24.415397874887496,
+        "offsets": {
+          "Head->headfront": 1.2979866975577834,
+          "Hips->LeftUpLeg": 9.25205222069219,
+          "Hips->RightUpLeg": 11.888618942823477,
+          "Spine->LeftShoulder": 14.023327927139754,
+          "Spine->RightShoulder": 24.415397874887496
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 2.041721474150372,
+        "sourceStanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.041721474150372,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.8807935604869381,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.7818400498845577,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.6323276760773555,
+            "start": 0
+          }
+        ],
+        "target": "npcM"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1,
+        "footSlideMm": 37.84300051148305,
+        "fps": 30,
+        "frames": 31,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.00006710682584023008,
+          "Hips": 0.000011799386545725382,
+          "LeftArm": 0.0005357924523986051,
+          "LeftFoot": 0.00026053808963615304,
+          "LeftForeArm": 0.00021977500180582883,
+          "LeftLeg": 0.00009335849882323719,
+          "LeftShoulder": 0.00019418236519265212,
+          "LeftUpLeg": 0.00014604271767581852,
+          "RightArm": 0.0003186600766244435,
+          "RightFoot": 0.001046068543559714,
+          "RightForeArm": 0.00036575308261208635,
+          "RightLeg": 0.0001963512336604264,
+          "RightShoulder": 0.0003583480326256526,
+          "RightUpLeg": 0.00011352621464472338,
+          "Spine": 0.00004369286212677606,
+          "Spine01": 0.00000572728773124927,
+          "Spine02": 0.000006502146373618259,
+          "neck": 0.000058606446033924375
+        },
+        "maxDeg": 0.001046068543559714,
+        "method": "naive",
+        "offsetDeg": 39.43769033059337,
+        "offsets": {
+          "Head->headfront": 0.4514527683600748,
+          "Hips->LeftUpLeg": 1.842113197728429,
+          "Hips->RightUpLeg": 5.585521325701625,
+          "Spine->LeftShoulder": 27.827307824618266,
+          "Spine->RightShoulder": 39.43769033059337
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 43.26323119357924,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 15.894599147409188,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 43.26323119357924,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.692892952899858,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 9.775964944401377,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 37.84300051148305,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.416119077575673,
+            "start": 25
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1,
+        "footSlideMm": 37.84166010843638,
+        "fps": 30,
+        "frames": 31,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.00001657728561965808,
+          "Hips": 0.000012634696163675251,
+          "LeftArm": 0.000029003182112398563,
+          "LeftFoot": 0.00004545091891504211,
+          "LeftForeArm": 0.0000199863286421117,
+          "LeftLeg": 0.00012804612400300438,
+          "LeftShoulder": 0.0000714165196920135,
+          "LeftUpLeg": 0.000011830234667768806,
+          "RightArm": 0.00003945875418428887,
+          "RightFoot": 0.0002217265117564701,
+          "RightForeArm": 0.000026672741375736855,
+          "RightLeg": 0.00016363524685557106,
+          "RightShoulder": 0.00013779388240397342,
+          "RightUpLeg": 0.000011891690845819462,
+          "Spine": 0.00004379284592371073,
+          "Spine01": 0.000004436338000413295,
+          "Spine02": 0.0000036222548091772005,
+          "neck": 0.00006332905947165215
+        },
+        "maxDeg": 0.0002217265117564701,
+        "method": "compensated",
+        "offsetDeg": 39.48374138527365,
+        "offsets": {
+          "Head->headfront": 0.09922337541250355,
+          "Hips->LeftUpLeg": 1.7163834113697594,
+          "Hips->RightUpLeg": 5.617887213191665,
+          "Spine->LeftShoulder": 27.887612320207527,
+          "Spine->RightShoulder": 39.48374138527365
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 43.26323119357924,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 15.894599147409188,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 43.26323119357924,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.692892952899858,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 9.785829947434712,
+            "start": 11
+          },
+          {
+            "end": 10,
+            "foot": "RightToeBase",
+            "frames": 11,
+            "residualMm": 37.84166010843638,
+            "start": 0
+          },
+          {
+            "end": 30,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.417240516512415,
+            "start": 25
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 17.08880616900042,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.00007264605384055626,
+          "Hips": 0.000005263014220319209,
+          "LeftArm": 0.0004991882433630574,
+          "LeftFoot": 0.0002470668109715633,
+          "LeftForeArm": 0.00026909179217298124,
+          "LeftLeg": 0.00009338582231046432,
+          "LeftShoulder": 0.00019287349478786116,
+          "LeftUpLeg": 0.00015454010528181996,
+          "RightArm": 0.00032802467927553963,
+          "RightFoot": 0.001053549760717432,
+          "RightForeArm": 0.0003693279140113543,
+          "RightLeg": 0.0001836724894151258,
+          "RightShoulder": 0.0003612451393199997,
+          "RightUpLeg": 0.00010733126690062231,
+          "Spine": 0.000022345394732206442,
+          "Spine01": 0.00001374018648744405,
+          "Spine02": 0.000009274355708402698,
+          "neck": 0.00002086074962946319
+        },
+        "maxDeg": 0.001053549760717432,
+        "method": "naive",
+        "offsetDeg": 39.43712667039876,
+        "offsets": {
+          "Head->headfront": 0.45142634521143726,
+          "Hips->LeftUpLeg": 1.842085207793829,
+          "Hips->RightUpLeg": 5.585485013596966,
+          "Spine->LeftShoulder": 27.827296855171152,
+          "Spine->RightShoulder": 39.43712667039876
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 19.274970225289124,
+        "sourceStanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 19.274970225289124,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.209746931526541,
+            "start": 21
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.324178604226906,
+            "start": 44
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 3.8045643770288184,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 12.370859208753593,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.899371541414238,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.3760197972012,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 4.06833064740825,
+            "start": 79
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 17.08880616900042,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 7.368687839212905,
+            "start": 20
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 5.789273860523086,
+            "start": 43
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 2.339547033177005,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 9.701593474397077,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.824987317873786,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.360067173132229,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 4.315186745919969,
+            "start": 78
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Run",
+        "duration": 3,
+        "footSlideMm": 17.08907472815947,
+        "fps": 30,
+        "frames": 91,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.00002216525303055997,
+          "Hips": 0.000004353408482428142,
+          "LeftArm": 0.000012835032264144347,
+          "LeftFoot": 0.00006289015134500377,
+          "LeftForeArm": 0.00005359087599389613,
+          "LeftLeg": 0.00012521981138406598,
+          "LeftShoulder": 0.00005250534390350951,
+          "LeftUpLeg": 0.0000037215130446689415,
+          "RightArm": 0.00003828677450369656,
+          "RightFoot": 0.000225670964431841,
+          "RightForeArm": 0.0000210866535469853,
+          "RightLeg": 0.0001644971690815047,
+          "RightShoulder": 0.0001382111604731235,
+          "RightUpLeg": 0.000011549635809980122,
+          "Spine": 0.000010560596771592162,
+          "Spine01": 0.000009659346157805877,
+          "Spine02": 0.000006331754823653222,
+          "neck": 0.000017203062292734435
+        },
+        "maxDeg": 0.000225670964431841,
+        "method": "compensated",
+        "offsetDeg": 39.483177972077485,
+        "offsets": {
+          "Head->headfront": 0.09861999164828932,
+          "Hips->LeftUpLeg": 1.7163530230434574,
+          "Hips->RightUpLeg": 5.617851304549828,
+          "Spine->LeftShoulder": 27.887601284453602,
+          "Spine->RightShoulder": 39.483177972077485
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 19.274970225289124,
+        "sourceStanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 19.274970225289124,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.209746931526541,
+            "start": 21
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 5.324178604226906,
+            "start": 44
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 3.8045643770288184,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 12.370859208753593,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.899371541414238,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 7.3760197972012,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 4.06833064740825,
+            "start": 79
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 3,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 17.08907472815947,
+            "start": 0
+          },
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 7.369137326240855,
+            "start": 20
+          },
+          {
+            "end": 48,
+            "foot": "LeftToeBase",
+            "frames": 6,
+            "residualMm": 5.78949757628492,
+            "start": 43
+          },
+          {
+            "end": 71,
+            "foot": "LeftToeBase",
+            "frames": 5,
+            "residualMm": 2.3393016586234627,
+            "start": 67
+          },
+          {
+            "end": 14,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 9.700794775317622,
+            "start": 9
+          },
+          {
+            "end": 37,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.824508811683003,
+            "start": 32
+          },
+          {
+            "end": 60,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 5.35944768286661,
+            "start": 55
+          },
+          {
+            "end": 83,
+            "foot": "RightToeBase",
+            "frames": 6,
+            "residualMm": 4.315195277482295,
+            "start": 78
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 3.4893861422204298,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.0000717373113489688,
+          "Hips": 0.000007091976543484069,
+          "LeftArm": 0.0005044696989836121,
+          "LeftFoot": 0.00025207874745489733,
+          "LeftForeArm": 0.0002233201611137554,
+          "LeftLeg": 0.00009389569513622592,
+          "LeftShoulder": 0.00020054050715606224,
+          "LeftUpLeg": 0.0001578835014390441,
+          "RightArm": 0.0003374048206536203,
+          "RightFoot": 0.001047560084931712,
+          "RightForeArm": 0.0003876931509051586,
+          "RightLeg": 0.0001976868584781365,
+          "RightShoulder": 0.0003250770486597325,
+          "RightUpLeg": 0.00010603992421035441,
+          "Spine": 0.000038429299284301505,
+          "Spine01": 0.000028161591390912678,
+          "Spine02": 0.000011581149199548762,
+          "neck": 0.000016444841801656834
+        },
+        "maxDeg": 0.001047560084931712,
+        "method": "naive",
+        "offsetDeg": 39.437307497772146,
+        "offsets": {
+          "Head->headfront": 0.4513860211161955,
+          "Hips->LeftUpLeg": 1.8421099033820614,
+          "Hips->RightUpLeg": 5.585456155811592,
+          "Spine->LeftShoulder": 27.82717327017322,
+          "Spine->RightShoulder": 39.437307497772146
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 3.9347434850031315,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.514363373206361,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.9347434850031315,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.4893861422204298,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.2840251584995985,
+            "start": 0
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Idle",
+        "duration": 4,
+        "footSlideMm": 3.4686165558096858,
+        "fps": 30,
+        "frames": 121,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.000021598954627055457,
+          "Hips": 0.0000029575586669421963,
+          "LeftArm": 0.00001522496507755375,
+          "LeftFoot": 0.00005610923495456859,
+          "LeftForeArm": 0.000011326587362040649,
+          "LeftLeg": 0.00012692544871731326,
+          "LeftShoulder": 0.00005184873934009026,
+          "LeftUpLeg": 0.000003415094585006376,
+          "RightArm": 0.000019747841651255352,
+          "RightFoot": 0.0002244271961648541,
+          "RightForeArm": 0.00003583815943345159,
+          "RightLeg": 0.00016753771488501416,
+          "RightShoulder": 0.00021128094766560693,
+          "RightUpLeg": 0.00000832155614703197,
+          "Spine": 0.000018171544675186196,
+          "Spine01": 0.00003314357652130921,
+          "Spine02": 0.000009507220963046152,
+          "neck": 0.000007588506156264597
+        },
+        "maxDeg": 0.0002244271961648541,
+        "method": "compensated",
+        "offsetDeg": 39.483358693326664,
+        "offsets": {
+          "Head->headfront": 0.09842390360928766,
+          "Hips->LeftUpLeg": 1.7163796239290847,
+          "Hips->RightUpLeg": 5.617822333271369,
+          "Spine->LeftShoulder": 27.887477974451805,
+          "Spine->RightShoulder": 39.483358693326664
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 3.9347434850031315,
+        "sourceStanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.514363373206361,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.9347434850031315,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 120,
+            "foot": "LeftToeBase",
+            "frames": 121,
+            "residualMm": 3.4686165558096858,
+            "start": 0
+          },
+          {
+            "end": 120,
+            "foot": "RightToeBase",
+            "frames": 121,
+            "residualMm": 3.2838925275248108,
+            "start": 0
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Wave",
+        "duration": 4.125,
+        "footSlideMm": 2.516321999144179,
+        "fps": 30,
+        "frames": 124,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.000056316711456157186,
+          "Hips": 0.00000572728773124927,
+          "LeftArm": 0.000500255260923076,
+          "LeftFoot": 0.0002463340416627315,
+          "LeftForeArm": 0.00021332897521725964,
+          "LeftLeg": 0.0000905523454124313,
+          "LeftShoulder": 0.00022151765612910983,
+          "LeftUpLeg": 0.0001562149152929602,
+          "RightArm": 0.00034476919046537777,
+          "RightFoot": 0.0010523874539594938,
+          "RightForeArm": 0.00037995325423157203,
+          "RightLeg": 0.00019539109337282808,
+          "RightShoulder": 0.00033543961453276044,
+          "RightUpLeg": 0.00010271929531502947,
+          "Spine": 0.00003750778342337989,
+          "Spine01": 0.000016378218265868204,
+          "Spine02": 0.000007393896667355497,
+          "neck": 0.00000818910913293408
+        },
+        "maxDeg": 0.0010523874539594938,
+        "method": "naive",
+        "offsetDeg": 39.437005988133755,
+        "offsets": {
+          "Head->headfront": 0.45142280253561345,
+          "Hips->LeftUpLeg": 1.8420797309240684,
+          "Hips->RightUpLeg": 5.585423111047886,
+          "Spine->LeftShoulder": 27.82728153601905,
+          "Spine->RightShoulder": 39.437005988133755
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 2.041721474150372,
+        "sourceStanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.041721474150372,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.8807935604869381,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.516321999144179,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.461757443378392,
+            "start": 0
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Wave",
+        "duration": 4.125,
+        "footSlideMm": 2.5148216887511747,
+        "fps": 30,
+        "frames": 124,
+        "hipScale": 0.8931911812329171,
+        "joints": {
+          "Head": 0.000007344438609485204,
+          "Hips": 0.000004094554566467037,
+          "LeftArm": 0.000007636383641665695,
+          "LeftFoot": 0.00005200315585438414,
+          "LeftForeArm": 0.0000069360898910140305,
+          "LeftLeg": 0.00013003451925266984,
+          "LeftShoulder": 0.00002063237243740307,
+          "LeftUpLeg": 0.000005122641877509564,
+          "RightArm": 0.000015926940848252804,
+          "RightFoot": 0.00022617751442496317,
+          "RightForeArm": 0.0000346173366649069,
+          "RightLeg": 0.0001650766432565681,
+          "RightShoulder": 0.00012757561097150234,
+          "RightUpLeg": 0.0000103514553342977,
+          "Spine": 0.00003699904710266759,
+          "Spine01": 0.00002206637408534863,
+          "Spine02": 0.000004829673078902934,
+          "neck": 0.000008537736462515945
+        },
+        "maxDeg": 0.00022617751442496317,
+        "method": "compensated",
+        "offsetDeg": 39.483057746366995,
+        "offsets": {
+          "Head->headfront": 0.0988447673683316,
+          "Hips->LeftUpLeg": 1.7163471451793184,
+          "Hips->RightUpLeg": 5.61778980882576,
+          "Spine->LeftShoulder": 27.88758552316286,
+          "Spine->RightShoulder": 39.483057746366995
+        },
+        "source": "N1_Nu",
+        "sourceFootSlideMm": 2.041721474150372,
+        "sourceStanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.041721474150372,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.8807935604869381,
+            "start": 0
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 123,
+            "foot": "LeftToeBase",
+            "frames": 124,
+            "residualMm": 2.5148216887511747,
+            "start": 0
+          },
+          {
+            "end": 123,
+            "foot": "RightToeBase",
+            "frames": 124,
+            "residualMm": 1.4642010140559534,
+            "start": 0
+          }
+        ],
+        "target": "npcF"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.397744452922716,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 1.0055824740818335,
+        "joints": {
+          "Head": 0.000018976067634857112,
+          "Hips": 0.000019224131335124363,
+          "LeftArm": 0.00028556526948000975,
+          "LeftFoot": 0.0005290476446260854,
+          "LeftForeArm": 0.0005660216646963204,
+          "LeftLeg": 0.00010009927107107405,
+          "LeftShoulder": 0.00013458246059988184,
+          "LeftUpLeg": 0.0001389790353813321,
+          "RightArm": 0.0003147809131686687,
+          "RightFoot": 0.0007645227180507028,
+          "RightForeArm": 0.00043059995767418224,
+          "RightLeg": 0.00015484874522265113,
+          "RightShoulder": 0.00017210899341416313,
+          "RightUpLeg": 0.000144131051765515,
+          "Spine": 0.000009075738350724584,
+          "Spine01": 0.000008872676000826597,
+          "Spine02": 0.000009391510108767544,
+          "neck": 0.00003905022901928549
+        },
+        "maxDeg": 0.0007645227180507028,
+        "method": "naive",
+        "offsetDeg": 7.800293772006791,
+        "offsets": {
+          "Head->headfront": 0.05195924308879194,
+          "Hips->LeftUpLeg": 5.6359772596899695,
+          "Hips->RightUpLeg": 7.800293772006791,
+          "Spine->LeftShoulder": 5.2249567076732655,
+          "Spine->RightShoulder": 2.7171303414478416
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 34.55714881702948,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.762009301859885,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.55714881702948,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 1.0914665944949171,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 12.703406664148153,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.397744452922716,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 0.8982393591989563,
+            "start": 25
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.39699659670424,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 1.0055824740818335,
+        "joints": {
+          "Head": 0.0000014787793334710982,
+          "Hips": 0.0000014787793334710982,
+          "LeftArm": 0.0000014787793334710982,
+          "LeftFoot": 0.00007291646815577966,
+          "LeftForeArm": 0.000003306651113363206,
+          "LeftLeg": 0.00003960626406012911,
+          "LeftShoulder": 0.0000019090959104164224,
+          "LeftUpLeg": 0.0000014787793334710982,
+          "RightArm": 0.0000012074182697257333,
+          "RightFoot": 0.000026398040527968538,
+          "RightForeArm": 0.000006502146373618259,
+          "RightLeg": 0.000027992840994820227,
+          "RightShoulder": 0.0000017075472925031877,
+          "RightUpLeg": 0.0000012074182697257333,
+          "Spine": 0.0000014787793334710982,
+          "Spine01": 0.0000014787793334710982,
+          "Spine02": 0.0000014787793334710982,
+          "neck": 0.0000014787793334710982
+        },
+        "maxDeg": 0.00007291646815577966,
+        "method": "compensated",
+        "offsetDeg": 7.296210636636546,
+        "offsets": {
+          "Head->headfront": 0.045365886453444866,
+          "Hips->LeftUpLeg": 6.180294329892172,
+          "Hips->RightUpLeg": 7.296210636636546,
+          "Spine->LeftShoulder": 4.5449621407836664,
+          "Spine->RightShoulder": 1.0564439075525056
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 34.55714881702948,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.762009301859885,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.55714881702948,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 1.0914665944949171,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 12.716096004372988,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.39699659670424,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 0.8964360900709897,
+            "start": 25
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 15.977874429284867,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 1.0055824740818335,
+        "joints": {
+          "Head": 0.000018956851358905516,
+          "Hips": 0.000019224131335124363,
+          "LeftArm": 0.00028556399318498046,
+          "LeftFoot": 0.0005290476446260854,
+          "LeftForeArm": 0.0005660216646963204,
+          "LeftLeg": 0.00010009927107107405,
+          "LeftShoulder": 0.00013458246059988184,
+          "LeftUpLeg": 0.0001389790353813321,
+          "RightArm": 0.0003147797553303927,
+          "RightFoot": 0.0007645227180507028,
+          "RightForeArm": 0.00043059995767418224,
+          "RightLeg": 0.0001548463915226651,
+          "RightShoulder": 0.00017210687576211882,
+          "RightUpLeg": 0.0001441285230396625,
+          "Spine": 0.000009075738350724584,
+          "Spine01": 0.000008872676000826597,
+          "Spine02": 0.000009352621701108691,
+          "neck": 0.000039059561132937485
+        },
+        "maxDeg": 0.0007645227180507028,
+        "method": "naive",
+        "offsetDeg": 7.800293772006791,
+        "offsets": {
+          "Head->headfront": 0.05195924308879194,
+          "Hips->LeftUpLeg": 5.6359772596899695,
+          "Hips->RightUpLeg": 7.800293772006791,
+          "Spine->LeftShoulder": 5.224956707673126,
+          "Spine->RightShoulder": 2.7171303414478416
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 9.937183211285943,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.6484264510201495,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 9.937183211285943,
+            "start": 16
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 8.96463256603379,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 15.977874429284867,
+            "start": 16
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 15.960056044265244,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 1.0055824740818335,
+        "joints": {
+          "Head": 0.0000014787793334710982,
+          "Hips": 0.0000014787793334710982,
+          "LeftArm": 0.0000017075472925031877,
+          "LeftFoot": 0.00007291146959754545,
+          "LeftForeArm": 0.0000031945284701301985,
+          "LeftLeg": 0.00003960626406012911,
+          "LeftShoulder": 0.0000017075472925031877,
+          "LeftUpLeg": 0.0000014787793334710982,
+          "RightArm": 8.537736462515939e-7,
+          "RightFoot": 0.000026398040527968538,
+          "RightForeArm": 0.000006445849674396955,
+          "RightLeg": 0.000027979818039477206,
+          "RightShoulder": 0.0000012074182697257333,
+          "RightUpLeg": 0.0000012074182697257333,
+          "Spine": 0.0000014787793334710982,
+          "Spine01": 0.0000014787793334710982,
+          "Spine02": 0.0000014787793334710982,
+          "neck": 0.0000014787793334710982
+        },
+        "maxDeg": 0.00007291146959754545,
+        "method": "compensated",
+        "offsetDeg": 7.296210636636546,
+        "offsets": {
+          "Head->headfront": 0.045365886469512645,
+          "Hips->LeftUpLeg": 6.180294329892113,
+          "Hips->RightUpLeg": 7.296210636636546,
+          "Spine->LeftShoulder": 4.5449621407836664,
+          "Spine->RightShoulder": 1.0564439075525056
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 9.937183211285943,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.6484264510201495,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 9.937183211285943,
+            "start": 16
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 8.964557421851636,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 15.960056044265244,
+            "start": 16
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.11463142027206,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 0.9844961183017432,
+        "joints": {
+          "Head": 0.000047120261791472495,
+          "Hips": 0.000007091976543484069,
+          "LeftArm": 0.0005132876936437475,
+          "LeftFoot": 0.00025820830959001693,
+          "LeftForeArm": 0.0002360124403782164,
+          "LeftLeg": 0.00009437192318754699,
+          "LeftShoulder": 0.00019845784300427763,
+          "LeftUpLeg": 0.0001580542337463353,
+          "RightArm": 0.00033538745710716894,
+          "RightFoot": 0.0010511697746807777,
+          "RightForeArm": 0.0003747492542802712,
+          "RightLeg": 0.00019791902163327605,
+          "RightShoulder": 0.0004297815464987931,
+          "RightUpLeg": 0.00011175958991445489,
+          "Spine": 0.000021207297420553706,
+          "Spine01": 0.000004094554566467037,
+          "Spine02": 0.0000017075472925031877,
+          "neck": 0.00001631132260876835
+        },
+        "maxDeg": 0.0010511697746807777,
+        "method": "naive",
+        "offsetDeg": 24.373830499712664,
+        "offsets": {
+          "Head->headfront": 1.3676105569026726,
+          "Hips->LeftUpLeg": 10.470053427985096,
+          "Hips->RightUpLeg": 12.633805061725221,
+          "Spine->LeftShoulder": 13.956548360982488,
+          "Spine->RightShoulder": 24.373830499712664
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 34.55714881702948,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.762009301859885,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.55714881702948,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 1.0914665944949171,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 11.978696488857015,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.11463142027206,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 1.0907327361143573,
+            "start": 25
+          }
+        ],
+        "target": "N1_Nu"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.11427591600512,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 0.9844961183017432,
+        "joints": {
+          "Head": 0.0000017075472925031877,
+          "Hips": 0.0000014787793334710982,
+          "LeftArm": 0.000004353408482428142,
+          "LeftFoot": 0.0001694950354766144,
+          "LeftForeArm": 0.000003818191820832846,
+          "LeftLeg": 0.00010937303609202025,
+          "LeftShoulder": 0.0000014787793334710982,
+          "LeftUpLeg": 0.0000014787793334710982,
+          "RightArm": 0.000008706816964856289,
+          "RightFoot": 0.00019776243354579557,
+          "RightForeArm": 0.00000818910913293408,
+          "RightLeg": 0.00014117244700235105,
+          "RightShoulder": 0.0000014787793334710982,
+          "RightUpLeg": 0.0000012074182697257333,
+          "Spine": 0.0000014787793334710982,
+          "Spine01": 0.0000017075472925031877,
+          "Spine02": 0.0000014787793334710982,
+          "neck": 0.0000014787793334710982
+        },
+        "maxDeg": 0.00019776243354579557,
+        "method": "compensated",
+        "offsetDeg": 24.41611771777641,
+        "offsets": {
+          "Head->headfront": 1.2979841239654277,
+          "Hips->LeftUpLeg": 10.624418482091698,
+          "Hips->RightUpLeg": 12.496481203959526,
+          "Spine->LeftShoulder": 14.023728807053653,
+          "Spine->RightShoulder": 24.41611771777641
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 34.55714881702948,
+        "sourceStanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 8.762009301859885,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.55714881702948,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 1.0914665944949171,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 24,
+            "foot": "LeftToeBase",
+            "frames": 15,
+            "residualMm": 11.98288795085279,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.11427591600512,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 1.091138869273829,
+            "start": 25
+          }
+        ],
+        "target": "N1_Nu"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 4.333625676275777,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 0.9844961183017432,
+        "joints": {
+          "Head": 0.000047112526379487116,
+          "Hips": 0.000007091976543484069,
+          "LeftArm": 0.0005132876936437475,
+          "LeftFoot": 0.00025820830959001693,
+          "LeftForeArm": 0.0002360124403782164,
+          "LeftLeg": 0.00009437192318754699,
+          "LeftShoulder": 0.00019845600651144697,
+          "LeftUpLeg": 0.0001580542337463353,
+          "RightArm": 0.0003353863704078835,
+          "RightFoot": 0.0010511697746807777,
+          "RightForeArm": 0.0003747492542802712,
+          "RightLeg": 0.00019791902163327605,
+          "RightShoulder": 0.00042978069847476316,
+          "RightUpLeg": 0.00011175632871747394,
+          "Spine": 0.000021207297420553706,
+          "Spine01": 0.000004094554566467037,
+          "Spine02": 0.0000014787793334710982,
+          "neck": 0.000016333651602943885
+        },
+        "maxDeg": 0.0010511697746807777,
+        "method": "naive",
+        "offsetDeg": 24.373830499712664,
+        "offsets": {
+          "Head->headfront": 1.367610556902406,
+          "Hips->LeftUpLeg": 10.47005342798506,
+          "Hips->RightUpLeg": 12.633805061725253,
+          "Spine->LeftShoulder": 13.956548360982357,
+          "Spine->RightShoulder": 24.373830499712664
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 9.937183211285943,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.6484264510201495,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 9.937183211285943,
+            "start": 16
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.8038942073032959,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 4.333625676275777,
+            "start": 17
+          }
+        ],
+        "target": "N1_Nu"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 4.3325908695237585,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 0.9844961183017432,
+        "joints": {
+          "Head": 0.0000014787793334710982,
+          "Hips": 0.0000012074182697257333,
+          "LeftArm": 0.000004353408482428142,
+          "LeftFoot": 0.0001694950354766144,
+          "LeftForeArm": 0.00000391248236030638,
+          "LeftLeg": 0.00010937303609202025,
+          "LeftShoulder": 0.0000012074182697257333,
+          "LeftUpLeg": 0.0000014787793334710982,
+          "RightArm": 0.000008664856156940838,
+          "RightFoot": 0.00019776059059508337,
+          "RightForeArm": 0.000008144481502960801,
+          "RightLeg": 0.00014117244700235105,
+          "RightShoulder": 0.0000012074182697257333,
+          "RightUpLeg": 0.0000012074182697257333,
+          "Spine": 0.0000014787793334710982,
+          "Spine01": 0.0000012074182697257333,
+          "Spine02": 0.0000012074182697257333,
+          "neck": 0.0000012074182697257333
+        },
+        "maxDeg": 0.00019776059059508337,
+        "method": "compensated",
+        "offsetDeg": 24.41611771777632,
+        "offsets": {
+          "Head->headfront": 1.2979841239657088,
+          "Hips->LeftUpLeg": 10.624418482091698,
+          "Hips->RightUpLeg": 12.496481203959494,
+          "Spine->LeftShoulder": 14.023728807053574,
+          "Spine->RightShoulder": 24.41611771777632
+        },
+        "source": "npcM",
+        "sourceFootSlideMm": 9.937183211285943,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.6484264510201495,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 5,
+            "residualMm": 9.937183211285943,
+            "start": 16
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 0.8066665727216329,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 4.3325908695237585,
+            "start": 17
+          }
+        ],
+        "target": "N1_Nu"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.69505679111851,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 1.1435608030632154,
+        "joints": {
+          "Head": 0.000015248884911748955,
+          "Hips": 0.000019394009140490124,
+          "LeftArm": 0.0002794879899850595,
+          "LeftFoot": 0.0005330802938284553,
+          "LeftForeArm": 0.0005553979673655965,
+          "LeftLeg": 0.00010062945775000152,
+          "LeftShoulder": 0.00013747611609030827,
+          "LeftUpLeg": 0.00013598606891463433,
+          "RightArm": 0.0003163193912931972,
+          "RightFoot": 0.0007659134810000907,
+          "RightForeArm": 0.0004204763698230252,
+          "RightLeg": 0.0001549875502546336,
+          "RightShoulder": 0.00017222119171084982,
+          "RightUpLeg": 0.00014609511594970776,
+          "Spine": 0.000009621540352629896,
+          "Spine01": 0.000009993164321055812,
+          "Spine02": 0.000008494940521530481,
+          "neck": 0.00003640321030023845
+        },
+        "maxDeg": 0.0007659134810000907,
+        "method": "naive",
+        "offsetDeg": 19.150812083287505,
+        "offsets": {
+          "Head->headfront": 1.6881135164929006,
+          "Hips->LeftUpLeg": 6.925298930728288,
+          "Hips->RightUpLeg": 5.097044997894136,
+          "Spine->LeftShoulder": 19.150812083287505,
+          "Spine->RightShoulder": 16.828819117028527
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 30.63231399997903,
+        "sourceStanceWindows": [
+          {
+            "end": 23,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 2.9133816697443504,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 30.63231399997903,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 0.9117291189025345,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 19.477544991513774,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.69505679111851,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 2.478168811782906,
+            "start": 26
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.69475802375901,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 1.1435608030632154,
+        "joints": {
+          "Head": 0.0000012074182697257333,
+          "Hips": 0.0000019090959104164224,
+          "LeftArm": 0.0000012074182697257333,
+          "LeftFoot": 0.00005794349830817691,
+          "LeftForeArm": 0.000002699869328381916,
+          "LeftLeg": 0.0001360235860099349,
+          "LeftShoulder": 0.000002091309789151873,
+          "LeftUpLeg": 0.0000014787793334710982,
+          "RightArm": 0.0000012074182697257333,
+          "RightFoot": 0.0002463488367666604,
+          "RightForeArm": 0.0000022588727439225506,
+          "RightLeg": 0.00015954834336323514,
+          "RightShoulder": 0.0000012074182697257333,
+          "RightUpLeg": 0.0000014787793334710982,
+          "Spine": 0.0000012074182697257333,
+          "Spine01": 0.0000014787793334710982,
+          "Spine02": 0.0000017075472925031877,
+          "neck": 0.0000014787793334710982
+        },
+        "maxDeg": 0.0002463488367666604,
+        "method": "compensated",
+        "offsetDeg": 18.9973247285327,
+        "offsets": {
+          "Head->headfront": 1.4311373015429967,
+          "Hips->LeftUpLeg": 7.084012081804189,
+          "Hips->RightUpLeg": 4.882034538186026,
+          "Spine->LeftShoulder": 18.9973247285327,
+          "Spine->RightShoulder": 16.67007208789266
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 30.63231399997903,
+        "sourceStanceWindows": [
+          {
+            "end": 23,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 2.9133816697443504,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 30.63231399997903,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 0.9117291189025345,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 19.480573383243044,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.69475802375901,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 2.4779266273740737,
+            "start": 26
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 8.283666580842572,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 1.1435608030632154,
+        "joints": {
+          "Head": 0.00001522496507755375,
+          "Hips": 0.000019394009140490124,
+          "LeftArm": 0.0002794866859377199,
+          "LeftFoot": 0.0005330802938284553,
+          "LeftForeArm": 0.0005553979673655965,
+          "LeftLeg": 0.00010062583583563572,
+          "LeftShoulder": 0.00013747611609030827,
+          "LeftUpLeg": 0.00013598874905040753,
+          "RightArm": 0.0003163182390863033,
+          "RightFoot": 0.0007659130051436894,
+          "RightForeArm": 0.0004204755030321154,
+          "RightLeg": 0.0001549875502546336,
+          "RightShoulder": 0.00017222119171084982,
+          "RightUpLeg": 0.0001460976106368533,
+          "Spine": 0.000009621540352629896,
+          "Spine01": 0.000010029569411827041,
+          "Spine02": 0.000008494940521530481,
+          "neck": 0.000036383181022078316
+        },
+        "maxDeg": 0.0007659130051436894,
+        "method": "naive",
+        "offsetDeg": 19.150812083287487,
+        "offsets": {
+          "Head->headfront": 1.6881135164926846,
+          "Hips->LeftUpLeg": 6.925298930728288,
+          "Hips->RightUpLeg": 5.097044997894136,
+          "Spine->LeftShoulder": 19.150812083287487,
+          "Spine->RightShoulder": 16.828819117028527
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 3.445459186620583,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 1.0404260561452419,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 3.445459186620583,
+            "start": 17
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 8.283666580842572,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 5.657326633099355,
+            "start": 17
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 8.283683896678028,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 1.1435608030632154,
+        "joints": {
+          "Head": 0.0000014787793334710982,
+          "Hips": 0.0000014787793334710982,
+          "LeftArm": 0.0000012074182697257333,
+          "LeftFoot": 0.00005794978796879876,
+          "LeftForeArm": 0.000002699869328381916,
+          "LeftLeg": 0.0001360262654065059,
+          "LeftShoulder": 0.0000022588727439225506,
+          "LeftUpLeg": 0.0000012074182697257333,
+          "RightArm": 0.0000012074182697257333,
+          "RightFoot": 0.0002463488367666604,
+          "RightForeArm": 0.0000022588727439225506,
+          "RightLeg": 0.00015955062769977375,
+          "RightShoulder": 0.0000012074182697257333,
+          "RightUpLeg": 0.0000012074182697257333,
+          "Spine": 0.0000014787793334710982,
+          "Spine01": 0.0000014787793334710982,
+          "Spine02": 0.0000012074182697257333,
+          "neck": 0.0000014787793334710982
+        },
+        "maxDeg": 0.0002463488367666604,
+        "method": "compensated",
+        "offsetDeg": 18.99732472853266,
+        "offsets": {
+          "Head->headfront": 1.4311373015429967,
+          "Hips->LeftUpLeg": 7.084012081804137,
+          "Hips->RightUpLeg": 4.882034538186101,
+          "Spine->LeftShoulder": 18.99732472853266,
+          "Spine->RightShoulder": 16.67007208789266
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 3.445459186620583,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 1.0404260561452419,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 3.445459186620583,
+            "start": 17
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 8.283683896678028,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 5.6576725563986665,
+            "start": 17
+          }
+        ],
+        "target": "N1_Nam"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.53107301663171,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 1.1195811389669672,
+        "joints": {
+          "Head": 0.00005061804992494049,
+          "Hips": 0.000007963470424126384,
+          "LeftArm": 0.0005030045676517798,
+          "LeftFoot": 0.00025530401780831025,
+          "LeftForeArm": 0.0002241379417641501,
+          "LeftLeg": 0.00009208098193895582,
+          "LeftShoulder": 0.00020230652521090135,
+          "LeftUpLeg": 0.00015614257250146947,
+          "RightArm": 0.00033631855114386357,
+          "RightFoot": 0.0010526911343644032,
+          "RightForeArm": 0.0003675770707768369,
+          "RightLeg": 0.00019791349710405326,
+          "RightShoulder": 0.0004267766721151031,
+          "RightUpLeg": 0.00011169108478131729,
+          "Spine": 0.000020543859063003255,
+          "Spine01": 0.000006776618231767655,
+          "Spine02": 0.000003415094585006376,
+          "neck": 0.000013660378340025534
+        },
+        "maxDeg": 0.0010526911343644032,
+        "method": "naive",
+        "offsetDeg": 39.437724873133654,
+        "offsets": {
+          "Head->headfront": 0.45141029624415707,
+          "Hips->LeftUpLeg": 5.367053972187561,
+          "Hips->RightUpLeg": 7.788287400462823,
+          "Spine->LeftShoulder": 27.827693943870617,
+          "Spine->RightShoulder": 39.437724873133654
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 30.63231399997903,
+        "sourceStanceWindows": [
+          {
+            "end": 23,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 2.9133816697443504,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 30.63231399997903,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 0.9117291189025345,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 18.363978981746882,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.53107301663171,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 1.0290180287527093,
+            "start": 26
+          }
+        ],
+        "target": "N1_Nu"
+      },
+      {
+        "clip": "Walk",
+        "duration": 1.066666603088379,
+        "footSlideMm": 34.531097545599295,
+        "fps": 30,
+        "frames": 33,
+        "hipScale": 1.1195811389669672,
+        "joints": {
+          "Head": 0.0000014787793334710982,
+          "Hips": 0.0000017075472925031877,
+          "LeftArm": 0.000004182619578303747,
+          "LeftFoot": 0.0000394772230615858,
+          "LeftForeArm": 0.00000490455619685548,
+          "LeftLeg": 0.00012703738733228756,
+          "LeftShoulder": 0.0000014787793334710982,
+          "LeftUpLeg": 0.0000014787793334710982,
+          "RightArm": 0.000008664856156940838,
+          "RightFoot": 0.00022703477139517734,
+          "RightForeArm": 0.000009468807791963592,
+          "RightLeg": 0.0001671783854194422,
+          "RightShoulder": 0.0000014787793334710982,
+          "RightUpLeg": 0.0000012074182697257333,
+          "Spine": 0.0000012074182697257333,
+          "Spine01": 0.0000014787793334710982,
+          "Spine02": 0.0000017075472925031877,
+          "neck": 0.0000014787793334710982
+        },
+        "maxDeg": 0.00022703477139517734,
+        "method": "compensated",
+        "offsetDeg": 39.48377578652743,
+        "offsets": {
+          "Head->headfront": 0.0988532981832587,
+          "Hips->LeftUpLeg": 5.223468833704911,
+          "Hips->RightUpLeg": 7.874249917186693,
+          "Spine->LeftShoulder": 27.887997892800307,
+          "Spine->RightShoulder": 39.48377578652743
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 30.63231399997903,
+        "sourceStanceWindows": [
+          {
+            "end": 23,
+            "foot": "LeftToeBase",
+            "frames": 14,
+            "residualMm": 2.9133816697443504,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 30.63231399997903,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 8,
+            "residualMm": 0.9117291189025345,
+            "start": 25
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 25,
+            "foot": "LeftToeBase",
+            "frames": 16,
+            "residualMm": 18.362586584276468,
+            "start": 10
+          },
+          {
+            "end": 9,
+            "foot": "RightToeBase",
+            "frames": 10,
+            "residualMm": 34.531097545599295,
+            "start": 0
+          },
+          {
+            "end": 32,
+            "foot": "RightToeBase",
+            "frames": 7,
+            "residualMm": 1.0291765962068908,
+            "start": 26
+          }
+        ],
+        "target": "N1_Nu"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 6.510088563279356,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 1.1195811389669672,
+        "joints": {
+          "Head": 0.00005061084912115914,
+          "Hips": 0.000007963470424126384,
+          "LeftArm": 0.0005030038430758904,
+          "LeftFoot": 0.0002553025902328979,
+          "LeftForeArm": 0.0002241379417641501,
+          "LeftLeg": 0.00009208098193895582,
+          "LeftShoulder": 0.00020230652521090135,
+          "LeftUpLeg": 0.00015614490666305988,
+          "RightArm": 0.00033631855114386357,
+          "RightFoot": 0.001052690788142451,
+          "RightForeArm": 0.0003675770707768369,
+          "RightLeg": 0.00019791349710405326,
+          "RightShoulder": 0.0004267758181202435,
+          "RightUpLeg": 0.0001116878215840401,
+          "Spine": 0.00002050834674766529,
+          "Spine01": 0.000006722620413208828,
+          "Spine02": 0.000003306651113363206,
+          "neck": 0.000013660378340025534
+        },
+        "maxDeg": 0.001052690788142451,
+        "method": "naive",
+        "offsetDeg": 39.437724873133625,
+        "offsets": {
+          "Head->headfront": 0.4514102962433497,
+          "Hips->LeftUpLeg": 5.3670539721876285,
+          "Hips->RightUpLeg": 7.788287400462823,
+          "Spine->LeftShoulder": 27.82769394387055,
+          "Spine->RightShoulder": 39.437724873133625
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 3.445459186620583,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 1.0404260561452419,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 3.445459186620583,
+            "start": 17
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 6.510088563279356,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 5.31286248324205,
+            "start": 17
+          }
+        ],
+        "target": "N1_Nu"
+      },
+      {
+        "clip": "Run",
+        "duration": 0.6666666865348816,
+        "footSlideMm": 6.510116451907785,
+        "fps": 30,
+        "frames": 21,
+        "hipScale": 1.1195811389669672,
+        "joints": {
+          "Head": 0.0000014787793334710982,
+          "Hips": 0.0000017075472925031877,
+          "LeftArm": 0.000004182619578303747,
+          "LeftFoot": 0.00003945875418428887,
+          "LeftForeArm": 0.00000490455619685548,
+          "LeftLeg": 0.00012703738733228756,
+          "LeftShoulder": 0.0000014787793334710982,
+          "LeftUpLeg": 0.0000012074182697257333,
+          "RightArm": 0.000008664856156940838,
+          "RightFoot": 0.00022703477139517734,
+          "RightForeArm": 0.000009430238149809192,
+          "RightLeg": 0.00016717620531048227,
+          "RightShoulder": 0.0000012074182697257333,
+          "RightUpLeg": 0.0000012074182697257333,
+          "Spine": 0.0000014787793334710982,
+          "Spine01": 0.0000017075472925031877,
+          "Spine02": 0.0000012074182697257333,
+          "neck": 0.0000012074182697257333
+        },
+        "maxDeg": 0.00022703477139517734,
+        "method": "compensated",
+        "offsetDeg": 39.483775786527396,
+        "offsets": {
+          "Head->headfront": 0.09885329818694562,
+          "Hips->LeftUpLeg": 5.22346883370505,
+          "Hips->RightUpLeg": 7.874249917186646,
+          "Spine->LeftShoulder": 27.88799789280021,
+          "Spine->RightShoulder": 39.483775786527396
+        },
+        "source": "npcF",
+        "sourceFootSlideMm": 3.445459186620583,
+        "sourceStanceWindows": [
+          {
+            "end": 9,
+            "foot": "LeftToeBase",
+            "frames": 3,
+            "residualMm": 1.0404260561452419,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 3.445459186620583,
+            "start": 17
+          }
+        ],
+        "stanceWindows": [
+          {
+            "end": 10,
+            "foot": "LeftToeBase",
+            "frames": 4,
+            "residualMm": 6.510116451907785,
+            "start": 7
+          },
+          {
+            "end": 20,
+            "foot": "RightToeBase",
+            "frames": 4,
+            "residualMm": 5.31257598287562,
+            "start": 17
+          }
+        ],
+        "target": "N1_Nu"
+      }
+    ]
+  },
+  "inputs": {
+    "check.mjs": "8e3e7e6bf1f4e675cd8857ba7876dd7d4ee0e927671855c0caab0a6983eebf88",
+    "deadline.mjs": "99d600b1b29c23b9e1003af6fe54183e403bd57742c339ca038987c2768e14e7",
+    "facts.json": "f745f2e7dfa2f92d134bab24cb3b329a2fadb531d9a778d4efeeb6391eedbf28",
+    "glb/n1_nam.glb": "5d9990dce1c53f17efc899639de6e3a3021f36435c509ae4cc476ce7ab29c84e",
+    "glb/n1_nu.glb": "09249d7d3b5aa0217b463502075d81e42f8d1b3b2fd0ca98cfc6001127214cfb",
+    "glb/npcF_gen.glb": "0bfbdd0401bf00171096b1bcb94abde1f064efdc710859b5a212fd1d1caccc6f",
+    "glb/npcF_remesh30k.glb": "e9a45c3d7ee7a446ac2c381d247081c39a4e651c72c112d211a7f39923d1fd7d",
+    "glb/npcF_rigged.glb": "e9b49ce2fe7dd7fefbe2d4e78cf5af4f156d3d8e1f52f991d46671b0a7b86956",
+    "glb/npcF_run_arm.glb": "b136d6696f2925873a7cf4d969a5d53a16e268ccb05ea1a6a264112c26b88f74",
+    "glb/npcF_walk_arm.glb": "6b71b101e1081ffb6efd67dc0ead6ce6f3db22364ba2087b43fa64432e041c56",
+    "glb/npcM_gen.glb": "47e816f59c71515b1f5e2d6f4f8d528c006e70d28e5e6adf894bc8235ec60792",
+    "glb/npcM_remesh.glb": "faa64851d40271c75f789c7c669fde5826af47cb91b43459514e3db1aab8501e",
+    "glb/npcM_rigged.glb": "83b2953e400d74738ec2ad9a935b30d5ab7b6b871a7b4a7dcb4fcde0b0cfc91f",
+    "glb/npcM_run_arm.glb": "afecfdbd3f0131c6e30404befb766503823ef3bcb2543d17cb4d75fe38c411e8",
+    "glb/npcM_walk_arm.glb": "0e67c146f106e3686d1189bf666b30368247d68987a206c5d9d7d9f4b0a37fa7",
+    "job.json": "d3d9c1ec657ff07ec32c287110ab2cd3c43ba1cc9b0b2a2d01a65c892b28ce78",
+    "owner-excerpts.md": "fef6a85becdfd1c1a8bf36eb0fabf5e4ccc2b5cce804244cc57e3abee7eec400",
+    "plan.md": "98c14e15a82224a82bf3d3db46c9bbde25ff337578c6701453a5a5b9efd47eda",
+    "spec.md": "dd97edca5e368e45ac48631c78084e959fa6188990cdda8e977f6cccc9a959a1"
+  },
+  "recommend": {
+    "clipBankCredits": 148,
+    "perBody": 45,
+    "remeshCredits": 5
+  },
+  "remesh": {
+    "local": "no",
+    "npcF": {
+      "cameras": {
+        "back": {
+          "camera": [
+            0.0005884766578674316,
+            5.000452518463135,
+            -0.0007044970989227295
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 2.089908641576767,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            0.0005884766578674316,
+            0.00045249611139297485,
+            -0.0007044970989227295
+          ],
+          "view": "back"
+        },
+        "face": {
+          "camera": [
+            0.0005884766578674316,
+            -4.999547481536865,
+            0.7877610325813293
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 0.4559800672531128,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            0.0005884766578674316,
+            0.00045249611139297485,
+            0.7877610358595848
+          ],
+          "view": "face"
+        },
+        "front": {
+          "camera": [
+            0.0005884766578674316,
+            -4.999547481536865,
+            -0.0007044970989227295
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 2.089908641576767,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            0.0005884766578674316,
+            0.00045249611139297485,
+            -0.0007044970989227295
+          ],
+          "view": "front"
+        },
+        "quarter": {
+          "camera": [
+            3.5361223220825195,
+            -3.535081386566162,
+            -0.0007044970989227295
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 2.089908641576767,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            0.0005884766578674316,
+            0.00045249611139297485,
+            -0.0007044970989227295
+          ],
+          "view": "quarter"
+        }
+      },
+      "deciding": true,
+      "gates": {
+        "p99": true,
+        "seams": false,
+        "topology": true
+      },
+      "local": {
+        "boundaryEdges": 0,
+        "coincidentWeld": [
+          {
+            "distanceLocal": 1e-7,
+            "distanceWorldMaxM": 1e-7,
+            "nonManifoldEdgesSplit": 0,
+            "uvCornerMultisetUnchanged": true,
+            "verticesAfter": 344311,
+            "verticesAfterWeld": 344311,
+            "verticesBefore": 376892
+          }
+        ],
+        "degenerateAreaM2": 1e-12,
+        "degenerateFaces": 0,
+        "hausdorff": {
+          "maxMm": 1.7624696483835578,
+          "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+          "p99Mm": 0.8873510337434702,
+          "samplesPerDirection": 20000,
+          "seed": 471,
+          "sourceToTargetP99Mm": 0.8873510337434702,
+          "targetToSourceP99Mm": 0.8756452798843384
+        },
+        "nonManifoldEdges": 0,
+        "nonManifoldFaces": 0,
+        "texturesRetained": true,
+        "tris": 29998,
+        "uvLayersRetained": true,
+        "vertices": 14709,
+        "views": {
+          "back": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 1.3437054687317496,
+            "silhouettePixels": 214035,
+            "thresholdCIE76": 12
+          },
+          "face": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 3.571994233696367,
+            "silhouettePixels": 372509,
+            "thresholdCIE76": 12
+          },
+          "front": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 1.1946141914746502,
+            "silhouettePixels": 214044,
+            "thresholdCIE76": 12
+          },
+          "quarter": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 1.6047170356668015,
+            "silhouettePixels": 172990,
+            "thresholdCIE76": 12
+          }
+        },
+        "weldToleranceM": 1e-7,
+        "weldedVertices": 14709
+      },
+      "meshy": {
+        "boundaryEdges": 254,
+        "degenerateAreaM2": 1e-12,
+        "degenerateFaces": 0,
+        "hausdorff": {
+          "maxMm": 8.895124308764935,
+          "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+          "p99Mm": 1.0209773981478059,
+          "samplesPerDirection": 20000,
+          "seed": 471,
+          "sourceToTargetP99Mm": 1.0209773981478059,
+          "targetToSourceP99Mm": 1.0108770825900086
+        },
+        "nonManifoldEdges": 592,
+        "nonManifoldFaces": 1101,
+        "tris": 30645,
+        "vertices": 38522,
+        "views": {
+          "back": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.4440601117161755,
+            "silhouettePixels": 213935,
+            "thresholdCIE76": 12
+          },
+          "face": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 1.7832776422807906,
+            "silhouettePixels": 372292,
+            "thresholdCIE76": 12
+          },
+          "front": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.5478478740510826,
+            "silhouettePixels": 213928,
+            "thresholdCIE76": 12
+          },
+          "quarter": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.5396588523139392,
+            "silhouettePixels": 172887,
+            "thresholdCIE76": 12
+          }
+        },
+        "weldToleranceM": 1e-7,
+        "weldedVertices": 15244
+      },
+      "meshyTargetTris": 30000,
+      "raw": {
+        "boundaryEdges": 0,
+        "degenerateAreaM2": 1e-12,
+        "degenerateFaces": 0,
+        "nonManifoldEdges": 0,
+        "nonManifoldFaces": 0,
+        "tris": 689202,
+        "vertices": 376892,
+        "weldToleranceM": 1e-7,
+        "weldedVertices": 344311
+      },
+      "units": "original GLB world metres; no alignment or rescaling"
+    },
+    "npcM": {
+      "cameras": {
+        "back": {
+          "camera": [
+            -0.0003390014171600342,
+            4.992860794067383,
+            -0.0001285076141357422
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 2.090815079212189,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            -0.0003390014171600342,
+            -0.007138997316360474,
+            -0.0001285076141357422
+          ],
+          "view": "back"
+        },
+        "face": {
+          "camera": [
+            -0.0003390014171600342,
+            -5.007139205932617,
+            0.7886790037155151
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 0.45617783546447754,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            -0.0003390014171600342,
+            -0.007138997316360474,
+            0.78867899954319
+          ],
+          "view": "face"
+        },
+        "front": {
+          "camera": [
+            -0.0003390014171600342,
+            -5.007139205932617,
+            -0.0001285076141357422
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 2.090815079212189,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            -0.0003390014171600342,
+            -0.007138997316360474,
+            -0.0001285076141357422
+          ],
+          "view": "front"
+        },
+        "quarter": {
+          "camera": [
+            3.5351948738098145,
+            -3.542672872543335,
+            -0.0001285076141357422
+          ],
+          "device": "CPU",
+          "engine": "CYCLES",
+          "orthoScale": 2.090815079212189,
+          "resolution": 1024,
+          "samples": 16,
+          "seed": 471,
+          "target": [
+            -0.0003390014171600342,
+            -0.007138997316360474,
+            -0.0001285076141357422
+          ],
+          "view": "quarter"
+        }
+      },
+      "deciding": false,
+      "gates": {
+        "p99": true,
+        "seams": false,
+        "topology": true
+      },
+      "local": {
+        "boundaryEdges": 0,
+        "coincidentWeld": [
+          {
+            "distanceLocal": 1e-7,
+            "distanceWorldMaxM": 1e-7,
+            "nonManifoldEdgesSplit": 0,
+            "uvCornerMultisetUnchanged": true,
+            "verticesAfter": 369283,
+            "verticesAfterWeld": 369283,
+            "verticesBefore": 396196
+          }
+        ],
+        "degenerateAreaM2": 1e-12,
+        "degenerateFaces": 0,
+        "hausdorff": {
+          "maxMm": 1.5272076707333326,
+          "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+          "p99Mm": 0.9180968895088839,
+          "samplesPerDirection": 20000,
+          "seed": 471,
+          "sourceToTargetP99Mm": 0.8977087691891922,
+          "targetToSourceP99Mm": 0.9180968895088839
+        },
+        "nonManifoldEdges": 0,
+        "nonManifoldFaces": 0,
+        "texturesRetained": true,
+        "tris": 29998,
+        "uvLayersRetained": true,
+        "vertices": 14931,
+        "views": {
+          "back": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 1.37111801242236,
+            "silhouettePixels": 193200,
+            "thresholdCIE76": 12
+          },
+          "face": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 4.311962532624369,
+            "silhouettePixels": 441771,
+            "thresholdCIE76": 12
+          },
+          "front": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 1.0326461103663176,
+            "silhouettePixels": 193193,
+            "thresholdCIE76": 12
+          },
+          "quarter": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.9157909904525054,
+            "silhouettePixels": 187379,
+            "thresholdCIE76": 12
+          }
+        },
+        "weldToleranceM": 1e-7,
+        "weldedVertices": 14931
+      },
+      "meshy": {
+        "boundaryEdges": 177,
+        "degenerateAreaM2": 1e-12,
+        "degenerateFaces": 0,
+        "hausdorff": {
+          "maxMm": 1.2452645460143685,
+          "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+          "p99Mm": 0.4982733103679456,
+          "samplesPerDirection": 20000,
+          "seed": 471,
+          "sourceToTargetP99Mm": 0.485590405296533,
+          "targetToSourceP99Mm": 0.4982733103679456
+        },
+        "nonManifoldEdges": 269,
+        "nonManifoldFaces": 299,
+        "tris": 103092,
+        "vertices": 99749,
+        "views": {
+          "back": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.10309385166918789,
+            "silhouettePixels": 193028,
+            "thresholdCIE76": 12
+          },
+          "face": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.5625754764219022,
+            "silhouettePixels": 441363,
+            "thresholdCIE76": 12
+          },
+          "front": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.11293522802036979,
+            "silhouettePixels": 193031,
+            "thresholdCIE76": 12
+          },
+          "quarter": {
+            "colour": "Standard sRGB, D65 CIE76, neutral linear .94 background",
+            "mask": "union of raw/candidate alpha >= 0.5",
+            "seamPct": 0.1014626644095674,
+            "silhouettePixels": 187261,
+            "thresholdCIE76": 12
+          }
+        },
+        "weldToleranceM": 1e-7,
+        "weldedVertices": 51529
+      },
+      "meshyTargetTris": 100000,
+      "raw": {
+        "boundaryEdges": 0,
+        "degenerateAreaM2": 1e-12,
+        "degenerateFaces": 0,
+        "nonManifoldEdges": 0,
+        "nonManifoldFaces": 0,
+        "tris": 738702,
+        "vertices": 396196,
+        "weldToleranceM": 1e-7,
+        "weldedVertices": 369283
+      },
+      "units": "original GLB world metres; no alignment or rescaling"
+    }
+  },
+  "rest": {
+    "pairs": {
+      "N1_Nam~N1_Nu": {
+        "boneDirections": {
+          "Head": 1.4193241690928526,
+          "Hips": 0.5450052778648895,
+          "LeftArm": 5.010420822076758,
+          "LeftFoot": 8.026567727588958,
+          "LeftForeArm": 8.759169397597532,
+          "LeftHand": null,
+          "LeftLeg": 6.465812606061309,
+          "LeftShoulder": 6.311586366514777,
+          "LeftToeBase": null,
+          "LeftUpLeg": 4.420890000142904,
+          "RightArm": 2.0816117071218376,
+          "RightFoot": 4.827108243691688,
+          "RightForeArm": 9.682397017708956,
+          "RightHand": null,
+          "RightLeg": 10.43505384928533,
+          "RightShoulder": 7.0211261276005175,
+          "RightToeBase": null,
+          "RightUpLeg": 4.38057722547138,
+          "Spine": 1.3015164062320008,
+          "Spine01": 0.5449966383322974,
+          "Spine02": 0.5449806984229814,
+          "head_end": null,
+          "headfront": null,
+          "neck": 1.3015277050570166
+        },
+        "directionMaxDeg": 10.43505384928533,
+        "directionOver5": 8,
+        "joints": {
+          "Head": 1.5125855026649953,
+          "Hips": 0.7686783256495402,
+          "LeftArm": 5.73080112015288,
+          "LeftFoot": 15.831708517624921,
+          "LeftForeArm": 14.497581884395743,
+          "LeftHand": 8.982476721012516,
+          "LeftLeg": 7.975488685383643,
+          "LeftShoulder": 6.3116078019107,
+          "LeftToeBase": 10.197776642561209,
+          "LeftUpLeg": 4.593687936492445,
+          "RightArm": 2.8886847570578986,
+          "RightFoot": 9.907877944067886,
+          "RightForeArm": 15.153498892704985,
+          "RightHand": 13.749924380844174,
+          "RightLeg": 11.60542802216726,
+          "RightShoulder": 7.020661152058638,
+          "RightToeBase": 11.35773786558345,
+          "RightUpLeg": 4.699473162912398,
+          "Spine": 1.8364349817933738,
+          "Spine01": 0.7686877949189304,
+          "Spine02": 0.7686821210884923,
+          "head_end": 1.5126160497423449,
+          "headfront": 0.000010386604689550568,
+          "neck": 1.8364350395462474
+        },
+        "maxDeg": 15.831708517624921,
+        "over5": 13
+      },
+      "npcF~N1_Nu": {
+        "boneDirections": {
+          "Head": 0.45147162723767037,
+          "Hips": 1.9618240513035319,
+          "LeftArm": 10.81488690247436,
+          "LeftFoot": 11.583329202955255,
+          "LeftForeArm": 13.095670423787743,
+          "LeftHand": null,
+          "LeftLeg": 8.4947172741575,
+          "LeftShoulder": 15.291711570062787,
+          "LeftToeBase": null,
+          "LeftUpLeg": 3.90536492059723,
+          "RightArm": 14.900289125766125,
+          "RightFoot": 2.6041107305906595,
+          "RightForeArm": 12.899071437719103,
+          "RightHand": null,
+          "RightLeg": 12.917455312781923,
+          "RightShoulder": 3.7039067673527697,
+          "RightToeBase": null,
+          "RightUpLeg": 5.628086216013762,
+          "Spine": 1.9409208709707633,
+          "Spine01": 1.9618246795932572,
+          "Spine02": 1.9618290652233747,
+          "head_end": null,
+          "headfront": null,
+          "neck": 1.940936695533376
+        },
+        "directionMaxDeg": 15.291711570062787,
+        "directionOver5": 9,
+        "joints": {
+          "Head": 0.6722416767605283,
+          "Hips": 1.9747582212351578,
+          "LeftArm": 15.225582603329686,
+          "LeftFoot": 14.821100544855485,
+          "LeftForeArm": 19.34496758742438,
+          "LeftHand": 17.26888304141388,
+          "LeftLeg": 8.649791249234728,
+          "LeftShoulder": 15.291847802055655,
+          "LeftToeBase": 8.053030163492211,
+          "LeftUpLeg": 3.908249326933844,
+          "RightArm": 20.718325172567603,
+          "RightFoot": 2.823735023347968,
+          "RightForeArm": 18.857569385071052,
+          "RightHand": 21.284995211867496,
+          "RightLeg": 12.941883553664134,
+          "RightShoulder": 3.7036127322567642,
+          "RightToeBase": 3.1227390373685933,
+          "RightUpLeg": 5.812976184913509,
+          "Spine": 2.019419595238603,
+          "Spine01": 1.9747578515397552,
+          "Spine02": 1.9747598017233843,
+          "head_end": 0.6722350306011042,
+          "headfront": 0.00002639804052796836,
+          "neck": 2.019419147010758
+        },
+        "maxDeg": 21.284995211867496,
+        "over5": 12
+      },
+      "npcM~N1_Nam": {
+        "boneDirections": {
+          "Head": 0.05261128025781691,
+          "Hips": 2.1834137903705964,
+          "LeftArm": 6.842519344662331,
+          "LeftFoot": 7.576730800539588,
+          "LeftForeArm": 8.323397511762932,
+          "LeftHand": null,
+          "LeftLeg": 2.6306925112786184,
+          "LeftShoulder": 0.3195182401403385,
+          "LeftToeBase": null,
+          "LeftUpLeg": 4.4593210942942845,
+          "RightArm": 8.323717186706453,
+          "RightFoot": 4.093238427828276,
+          "RightForeArm": 7.704849849785416,
+          "RightHand": null,
+          "RightLeg": 4.31591421685637,
+          "RightShoulder": 1.3148787222863283,
+          "RightToeBase": null,
+          "RightUpLeg": 4.363143695576009,
+          "Spine": 3.281965401626119,
+          "Spine01": 2.1834139054357933,
+          "Spine02": 2.1834048181371926,
+          "head_end": null,
+          "headfront": null,
+          "neck": 3.281961300087134
+        },
+        "directionMaxDeg": 8.323717186706453,
+        "directionOver5": 5,
+        "joints": {
+          "Head": 0.06016882699807307,
+          "Hips": 2.4627315050968144,
+          "LeftArm": 9.382616173083564,
+          "LeftFoot": 7.743452672945896,
+          "LeftForeArm": 13.73045058157929,
+          "LeftHand": 8.299108516515462,
+          "LeftLeg": 2.8487304209918207,
+          "LeftShoulder": 0.31963257453686683,
+          "LeftToeBase": 8.081060835730336,
+          "LeftUpLeg": 4.773539610353301,
+          "RightArm": 11.560956127802271,
+          "RightFoot": 9.060346783769829,
+          "RightForeArm": 12.804195203492707,
+          "RightHand": 12.622614746432971,
+          "RightLeg": 4.3207537520308374,
+          "RightShoulder": 1.31505086510968,
+          "RightToeBase": 6.258560820556156,
+          "RightUpLeg": 4.704111045601795,
+          "Spine": 4.222700937492536,
+          "Spine01": 2.4627345507544796,
+          "Spine02": 2.4627290406681075,
+          "head_end": 0.060163320622695346,
+          "headfront": 0.000013766686389570044,
+          "neck": 4.222704810174619
+        },
+        "maxDeg": 13.73045058157929,
+        "over5": 10
+      },
+      "npcM~npcF": {
+        "boneDirections": {
+          "Head": 1.6363349550564281,
+          "Hips": 0.8515939174947975,
+          "LeftArm": 6.904740994668368,
+          "LeftFoot": 18.011920392100702,
+          "LeftForeArm": 13.045872788723605,
+          "LeftHand": null,
+          "LeftLeg": 5.524954413313182,
+          "LeftShoulder": 8.660606972991753,
+          "LeftToeBase": null,
+          "LeftUpLeg": 4.584112538807331,
+          "RightArm": 8.664099138764373,
+          "RightFoot": 1.3504048375513467,
+          "RightForeArm": 16.542711123055096,
+          "RightHand": null,
+          "RightLeg": 10.21455099425697,
+          "RightShoulder": 4.632098086935281,
+          "RightToeBase": null,
+          "RightUpLeg": 5.720644114740355,
+          "Spine": 1.9801356435960575,
+          "Spine01": 0.851593811313881,
+          "Spine02": 0.8515933840212534,
+          "head_end": null,
+          "headfront": null,
+          "neck": 1.9801322205653258
+        },
+        "directionMaxDeg": 18.011920392100702,
+        "directionOver5": 9,
+        "joints": {
+          "Head": 1.9158664776195378,
+          "Hips": 1.180504526819238,
+          "LeftArm": 9.608137548290715,
+          "LeftFoot": 30.493553935525085,
+          "LeftForeArm": 19.894278463185742,
+          "LeftHand": 16.256079467335233,
+          "LeftLeg": 7.189918161783213,
+          "LeftShoulder": 8.660607425915764,
+          "LeftToeBase": 26.33186761222018,
+          "LeftUpLeg": 5.378007915062502,
+          "RightArm": 12.089810139735219,
+          "RightFoot": 2.0924014559898616,
+          "RightForeArm": 22.95901158263435,
+          "RightHand": 18.835542299673957,
+          "RightLeg": 11.338528794194374,
+          "RightShoulder": 4.632099284955786,
+          "RightToeBase": 1.9764383041545281,
+          "RightUpLeg": 6.049577359573598,
+          "Spine": 2.750588060312385,
+          "Spine01": 1.180507019167401,
+          "Spine02": 1.1805083181409917,
+          "head_end": 1.9158886841317526,
+          "headfront": 0.000004829673078902933,
+          "neck": 2.7505913648538196
+        },
+        "maxDeg": 30.493553935525085,
+        "over5": 13
+      }
+    }
+  },
+  "schema": "npcm0-decision/1",
+  "skinnedDecimate": {
+    "1500": {
+      "bodies": {
+        "npcF": {
+          "coincidentWeld": [
+            {
+              "distanceLocal": 1e-7,
+              "distanceWorldMaxM": 9.99999977648258e-10,
+              "nonManifoldEdgesSplit": 338,
+              "uvCornerMultisetUnchanged": true,
+              "verticesAfter": 15305,
+              "verticesAfterWeld": 14604,
+              "verticesBefore": 37982
+            }
+          ],
+          "deformationHausdorff": {
+            "rest": {
+              "maxMm": 22.932222113013268,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 8.86163710616528,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 8.680934058502316,
+              "targetToSourceP99Mm": 8.86163710616528
+            },
+            "walk25": {
+              "maxMm": 59.58673730492592,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 21.293419785797592,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 21.293419785797592,
+              "targetToSourceP99Mm": 19.531016517430533
+            },
+            "walk75": {
+              "maxMm": 66.09933078289032,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 33.33477180451145,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 33.21403346955767,
+              "targetToSourceP99Mm": 33.33477180451145
+            }
+          },
+          "independentFromSource": true,
+          "joints": 24,
+          "maxInfluences": 4,
+          "maxPoseOriginErrorM": 0.000017289115219092673,
+          "maxWeightSumError": 4.470348358154297e-8,
+          "meshValidation": [
+            {
+              "repaired": true,
+              "trisAfter": 1370,
+              "trisBefore": 1499
+            }
+          ],
+          "minIoU": 0.9241839241839241,
+          "ok": true,
+          "poseMethod": "joint world delta applied to imported rest matrices; includes ancestor scale",
+          "silhouetteIoU": {
+            "rest": {
+              "back": 0.9748800603741038,
+              "front": 0.9751134548092096,
+              "quarter": 0.9810127357335293
+            },
+            "walk25": {
+              "back": 0.9687243036655279,
+              "front": 0.9686843126241365,
+              "quarter": 0.956372512927397
+            },
+            "walk75": {
+              "back": 0.9631559565457558,
+              "front": 0.9632625506321345,
+              "quarter": 0.9241839241839241
+            }
+          },
+          "sourceTris": 29369,
+          "tris": 1370,
+          "uvLayersRetained": true
+        },
+        "npcM": {
+          "coincidentWeld": [
+            {
+              "distanceLocal": 1e-7,
+              "distanceWorldMaxM": 9.99999977648258e-10,
+              "nonManifoldEdgesSplit": 92,
+              "uvCornerMultisetUnchanged": true,
+              "verticesAfter": 51716,
+              "verticesAfterWeld": 51529,
+              "verticesBefore": 100350
+            }
+          ],
+          "deformationHausdorff": {
+            "rest": {
+              "maxMm": 27.12460234761238,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 12.421398079022763,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 12.421398079022763,
+              "targetToSourceP99Mm": 12.021241011098013
+            },
+            "walk25": {
+              "maxMm": 26.453644037246704,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 14.867586549371458,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 14.867586549371458,
+              "targetToSourceP99Mm": 14.258364392444413
+            },
+            "walk75": {
+              "maxMm": 30.107449740171432,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 15.717329550534469,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 15.717329550534469,
+              "targetToSourceP99Mm": 15.38045841269193
+            }
+          },
+          "independentFromSource": true,
+          "joints": 24,
+          "maxInfluences": 4,
+          "maxPoseOriginErrorM": 0.000008617590941111556,
+          "maxWeightSumError": 4.0978193283081055e-8,
+          "meshValidation": [
+            {
+              "repaired": true,
+              "trisAfter": 1493,
+              "trisBefore": 1498
+            }
+          ],
+          "minIoU": 0.9571882406333518,
+          "ok": true,
+          "poseMethod": "joint world delta applied to imported rest matrices; includes ancestor scale",
+          "silhouetteIoU": {
+            "rest": {
+              "back": 0.9669008563039033,
+              "front": 0.9669343144237716,
+              "quarter": 0.9653861164731073
+            },
+            "walk25": {
+              "back": 0.9648855788761002,
+              "front": 0.9650667085570043,
+              "quarter": 0.9571882406333518
+            },
+            "walk75": {
+              "back": 0.9654446872218176,
+              "front": 0.9654456859129611,
+              "quarter": 0.9641027233487564
+            }
+          },
+          "sourceTris": 103092,
+          "tris": 1493,
+          "uvLayersRetained": true
+        }
+      },
+      "ok": true,
+      "threshold": 0.9
+    },
+    "6000": {
+      "bodies": {
+        "npcF": {
+          "coincidentWeld": [
+            {
+              "distanceLocal": 1e-7,
+              "distanceWorldMaxM": 9.99999977648258e-10,
+              "nonManifoldEdgesSplit": 338,
+              "uvCornerMultisetUnchanged": true,
+              "verticesAfter": 15305,
+              "verticesAfterWeld": 14604,
+              "verticesBefore": 37982
+            }
+          ],
+          "deformationHausdorff": {
+            "rest": {
+              "maxMm": 6.425647996366024,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 2.006451406050471,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 2.006451406050471,
+              "targetToSourceP99Mm": 1.9688851851969955
+            },
+            "walk25": {
+              "maxMm": 29.81860749423504,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 7.45717691257595,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 7.45717691257595,
+              "targetToSourceP99Mm": 7.105562747456127
+            },
+            "walk75": {
+              "maxMm": 16.21112786233425,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 7.14967073872682,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 7.14967073872682,
+              "targetToSourceP99Mm": 6.818065703846512
+            }
+          },
+          "independentFromSource": true,
+          "joints": 24,
+          "maxInfluences": 4,
+          "maxPoseOriginErrorM": 0.000017289115219092673,
+          "maxWeightSumError": 5.21540641784668e-8,
+          "meshValidation": [
+            {
+              "repaired": true,
+              "trisAfter": 5871,
+              "trisBefore": 5999
+            }
+          ],
+          "minIoU": 0.9851453064943565,
+          "ok": true,
+          "poseMethod": "joint world delta applied to imported rest matrices; includes ancestor scale",
+          "silhouetteIoU": {
+            "rest": {
+              "back": 0.9940332069293699,
+              "front": 0.994146596445549,
+              "quarter": 0.9946255403668652
+            },
+            "walk25": {
+              "back": 0.9921199308091486,
+              "front": 0.9922130717888386,
+              "quarter": 0.9890959203008814
+            },
+            "walk75": {
+              "back": 0.9896235671083844,
+              "front": 0.9895190433022465,
+              "quarter": 0.9851453064943565
+            }
+          },
+          "sourceTris": 29369,
+          "tris": 5871,
+          "uvLayersRetained": true
+        },
+        "npcM": {
+          "coincidentWeld": [
+            {
+              "distanceLocal": 1e-7,
+              "distanceWorldMaxM": 9.99999977648258e-10,
+              "nonManifoldEdgesSplit": 92,
+              "uvCornerMultisetUnchanged": true,
+              "verticesAfter": 51716,
+              "verticesAfterWeld": 51529,
+              "verticesBefore": 100350
+            }
+          ],
+          "deformationHausdorff": {
+            "rest": {
+              "maxMm": 10.446173138916492,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 2.9783304501324888,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 2.9783304501324888,
+              "targetToSourceP99Mm": 2.941697456408282
+            },
+            "walk25": {
+              "maxMm": 10.536781512200832,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 4.880394875071941,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 4.800399821251628,
+              "targetToSourceP99Mm": 4.880394875071941
+            },
+            "walk75": {
+              "maxMm": 12.596242129802704,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 5.757548431865867,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 5.706129106692959,
+              "targetToSourceP99Mm": 5.757548431865867
+            }
+          },
+          "independentFromSource": true,
+          "joints": 24,
+          "maxInfluences": 4,
+          "maxPoseOriginErrorM": 0.000008617590941111556,
+          "maxWeightSumError": 4.423782229423523e-8,
+          "meshValidation": [
+            {
+              "repaired": true,
+              "trisAfter": 5993,
+              "trisBefore": 5998
+            }
+          ],
+          "minIoU": 0.9889617264760875,
+          "ok": true,
+          "poseMethod": "joint world delta applied to imported rest matrices; includes ancestor scale",
+          "silhouetteIoU": {
+            "rest": {
+              "back": 0.9909344670839116,
+              "front": 0.990939673498029,
+              "quarter": 0.9909221518650562
+            },
+            "walk25": {
+              "back": 0.989863371125073,
+              "front": 0.9898687191244303,
+              "quarter": 0.9889617264760875
+            },
+            "walk75": {
+              "back": 0.9919733296162067,
+              "front": 0.9920890763038213,
+              "quarter": 0.9893573858493805
+            }
+          },
+          "sourceTris": 103092,
+          "tris": 5993,
+          "uvLayersRetained": true
+        }
+      },
+      "ok": true,
+      "threshold": 0.95
+    },
+    "12000": {
+      "bodies": {
+        "npcF": {
+          "coincidentWeld": [
+            {
+              "distanceLocal": 1e-7,
+              "distanceWorldMaxM": 9.99999977648258e-10,
+              "nonManifoldEdgesSplit": 338,
+              "uvCornerMultisetUnchanged": true,
+              "verticesAfter": 15305,
+              "verticesAfterWeld": 14604,
+              "verticesBefore": 37982
+            }
+          ],
+          "deformationHausdorff": {
+            "rest": {
+              "maxMm": 6.789577659219503,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 0.9192171005997797,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 0.9192171005997797,
+              "targetToSourceP99Mm": 0.8777806471334754
+            },
+            "walk25": {
+              "maxMm": 13.402478769421577,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 3.9443511003628298,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 3.9443511003628298,
+              "targetToSourceP99Mm": 3.5108526377007263
+            },
+            "walk75": {
+              "maxMm": 15.313821844756603,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 4.301523538306346,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 4.301523538306346,
+              "targetToSourceP99Mm": 4.1419197106733785
+            }
+          },
+          "independentFromSource": true,
+          "joints": 24,
+          "maxInfluences": 4,
+          "maxPoseOriginErrorM": 0.000017289115219092673,
+          "maxWeightSumError": 5.21540641784668e-8,
+          "meshValidation": [
+            {
+              "repaired": true,
+              "trisAfter": 11872,
+              "trisBefore": 11998
+            }
+          ],
+          "minIoU": 0.9896541114330402,
+          "ok": true,
+          "poseMethod": "joint world delta applied to imported rest matrices; includes ancestor scale",
+          "silhouetteIoU": {
+            "rest": {
+              "back": 0.9971209450016544,
+              "front": 0.997318253654682,
+              "quarter": 0.9967440543601359
+            },
+            "walk25": {
+              "back": 0.9969705636852888,
+              "front": 0.9968479301407924,
+              "quarter": 0.9927418798703538
+            },
+            "walk75": {
+              "back": 0.9956184362242513,
+              "front": 0.9957118994789459,
+              "quarter": 0.9896541114330402
+            }
+          },
+          "sourceTris": 29369,
+          "tris": 11872,
+          "uvLayersRetained": true
+        },
+        "npcM": {
+          "coincidentWeld": [
+            {
+              "distanceLocal": 1e-7,
+              "distanceWorldMaxM": 9.99999977648258e-10,
+              "nonManifoldEdgesSplit": 92,
+              "uvCornerMultisetUnchanged": true,
+              "verticesAfter": 51716,
+              "verticesAfterWeld": 51529,
+              "verticesBefore": 100350
+            }
+          ],
+          "deformationHausdorff": {
+            "rest": {
+              "maxMm": 4.246855620294809,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 1.5083443280309363,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 1.5072466142009944,
+              "targetToSourceP99Mm": 1.5083443280309363
+            },
+            "walk25": {
+              "maxMm": 8.584918454289436,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 2.8133862069807924,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 2.7921521826647178,
+              "targetToSourceP99Mm": 2.8133862069807924
+            },
+            "walk75": {
+              "maxMm": 9.438096545636654,
+              "method": "area-weighted surface samples to exact triangle BVH; maximum of directed 99th percentiles",
+              "p99Mm": 3.4770293161272705,
+              "samplesPerDirection": 20000,
+              "seed": 471,
+              "sourceToTargetP99Mm": 3.4770293161272705,
+              "targetToSourceP99Mm": 3.242680479306716
+            }
+          },
+          "independentFromSource": true,
+          "joints": 24,
+          "maxInfluences": 4,
+          "maxPoseOriginErrorM": 0.000008617590941111556,
+          "maxWeightSumError": 4.7730281949043274e-8,
+          "meshValidation": [
+            {
+              "repaired": true,
+              "trisAfter": 11994,
+              "trisBefore": 11998
+            }
+          ],
+          "minIoU": 0.9942379863991647,
+          "ok": true,
+          "poseMethod": "joint world delta applied to imported rest matrices; includes ancestor scale",
+          "silhouetteIoU": {
+            "rest": {
+              "back": 0.9952366668045843,
+              "front": 0.9951333291958874,
+              "quarter": 0.9952436559862216
+            },
+            "walk25": {
+              "back": 0.9951655154687098,
+              "front": 0.995121631081554,
+              "quarter": 0.9942379863991647
+            },
+            "walk75": {
+              "back": 0.9948403834519987,
+              "front": 0.9948751061626703,
+              "quarter": 0.9943428660728238
+            }
+          },
+          "sourceTris": 103092,
+          "tris": 11994,
+          "uvLayersRetained": true
+        }
+      },
+      "ok": true,
+      "threshold": 0.97
+    }
+  },
+  "snapshot": "c1d08989dc68556188ede56d7ba1d6ac28c4b01b"
+}
