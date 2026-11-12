@@ -1,8 +1,8 @@
 # NPCM7 — NPC80 body bridge
 
-The opt-in bridge is implemented and its 23 focused tests pass. Delivery remains **NO-GO**. NPCM7FU adds repeated strict comparisons, diff bounds and a targeted freeze for the v2 solo clock that moves the needs HUD. Historical A4 remains unvalidated: this Linux box lacks the original BASE/storage Git objects and Apple Metal. The original failed native results below are retained; local SwiftShader diagnostics do not replace them. The scene/budget/stats golden still matches byte-for-byte.
+The opt-in bridge is implemented and its 25 focused tests pass. Delivery is **GO** for the strict native A4 pixel gate: every T1/T3 view and all three candidate runs are within the independently measured BASE floor, and response/browser cleanup is error-free. The NPCM7FUFU section below contains the current evidence table. Earlier failed native and Linux-only diagnostic results remain as history. The scene/budget/stats golden still matches byte-for-byte.
 
-The sections through “NPCM7 (2026-11-12)” preserve the original delivery record and its historical hashes/commands. The NPCM7FU section below records this box follow-up.
+The sections through “NPCM7 (2026-11-12)” preserve the original delivery record and its historical hashes/commands. The NPCM7FU section below records the box follow-up; NPCM7FUFU records the subsequent native Mac validation.
 
 ## Source and inputs
 
@@ -202,4 +202,84 @@ node tools/qa/npcm_identity.mjs --base 63c99f94be8d0209180896a85a77643c1929d9b9 
 
 That run must supply all six strict rows and three candidate comparisons per row before changing this report to GO. The historical screenshots were not attached, so their diff boxes and a causal link to the local hunger-ring pixels cannot be asserted. There is no measured above-floor candidate under the new controls to justify a runtime hook fix. NPCM9 retains art-recognition and performance approval; this follow-up grants neither.
 
-STATUS: NO-GO: NPCM7FU controls implemented; native A4 baseline/Metal evidence unavailable
+Historical NPCM7FU outcome: **NO-GO**, pending native A4 baseline/Metal evidence.
+
+## NPCM7FUFU (2026-11-12) — native A4 completion
+
+Native result: **GO**. Historical comparison BASE is `63c99f94be8d0209180896a85a77643c1929d9b9`; selection/regression base and dispatch HEAD are `d00553c031b2c0d19d21107dccf67de86ca6781e`. The current branch is `mac/NPCM7FUFU`. Both requested preconditions passed before edits. No local `noibo` ref was used as a diff target.
+
+Evidence root `E=/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU`. The supplied follow-up spec path `/Users/macstudio/hp-world-work/phaseD/jobs/NPCM7FU-FOLLOWUP.md` was absent, with no matching file in that jobs directory and no MAC_ATTACH inputs. Validation followed the explicit native task and the existing NPCM7FU rerun requirements above.
+
+The historical BASE was checked out in a disposable worktree at `E/base-63c99f9`, with an empty source diff. Its unchanged standard Pages build was attempted with a 1,200-second deadline and exited 1 with 2177 existing source-context/reference checks, including missing SVG includes and browser-import checks for the vendored Basis transcoder. The complete diagnostics are in `base-build.log`; no build gate was changed or release bundle claimed. The native identity harness intentionally serves exact BASE Git blobs and the same complete immutable asset cache to all arms, rather than minified Pages output (which would change the freeze anchors). The independent audit checks the successful BASE source requests against the disposable worktree. This establishes source A4 identity; it is not release-build approval.
+
+The browser was `157.0.8103.51`, renderer `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Version 27.2 (Build 26B118))`. The required outer command was:
+
+```sh
+gtimeout --foreground 6600s node tools/qa/gpulock.mjs run --timeout-sec 6000 -- node tools/qa/npcm_identity.mjs --base 63c99f94be8d0209180896a85a77643c1929d9b9 --out /Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final
+```
+
+`identity-final.log`, `identity-final/result.json`, `identity-final/requests.json` and 84 fresh original PNGs retain the final run. Each tier has ten independent BASE contexts (five disjoint pairs), three flag-off candidate contexts and one missing-assets flag-on context. All 28 contexts capture all three named targets at 1280×720/DPR1, fixed seed/time/weather, at least 20 seconds and 240 actual frame hooks. Exact per-view tier/GPU, frame counts, named-NPC presence and screenshot SHA-256 are recorded. The browser/server closed and the lease was released; there were 0 run errors and 0 server errors, checked again after every response settled.
+
+The full-image floor is the componentwise maximum of all 45 BASE pairs per row. Every candidate run is checked against all ten BASE images on all three metrics. Columns below are differing pixels / total absolute RGBA channel error / maximum channel delta; each candidate column is its worst comparison with any BASE. No mask, exclusion, extra tolerance or candidate contribution to the floor is used.
+
+| Tier | View | Measured BASE floor | Candidate 1 | Candidate 2 | Candidate 3 | Gate | Candidate PNGs |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| T3 | K1-n01 | 4 / 39 / 13 | 4 / 39 / 13 | 4 / 39 / 13 | 4 / 39 / 13 | PASS | [1](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-01-K1-n01.png) / [2](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-02-K1-n01.png) / [3](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-03-K1-n01.png) |
+| T3 | K1-n02 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | PASS | [1](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-01-K1-n02.png) / [2](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-02-K1-n02.png) / [3](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-03-K1-n02.png) |
+| T3 | K1-n05 | 32221 / 3110337 / 234 | 32216 / 3110308 / 222 | 32216 / 3110308 / 222 | 32216 / 3110308 / 222 | PASS | [1](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-01-K1-n05.png) / [2](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-02-K1-n05.png) / [3](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t3-candidate-off-03-K1-n05.png) |
+| T1 | K1-n01 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | PASS | [1](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-01-K1-n01.png) / [2](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-02-K1-n01.png) / [3](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-03-K1-n01.png) |
+| T1 | K1-n02 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | PASS | [1](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-01-K1-n02.png) / [2](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-02-K1-n02.png) / [3](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-03-K1-n02.png) |
+| T1 | K1-n05 | 32216 / 10232258 / 213 | 32216 / 10232258 / 166 | 32216 / 10232258 / 166 | 32216 / 10232258 / 166 | PASS | [1](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-01-K1-n05.png) / [2](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-02-K1-n05.png) / [3](/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/identity-final/t1-candidate-off-03-K1-n05.png) |
+
+18/18 flag-off candidate images are also byte-identical to at least one BASE image of the same tier/view; the matching filenames are retained in the audit. This additional observation does not replace any of the 180 strict candidate-vs-BASE comparisons. The first native run observed ambient-dialogue subtitle variation in its T1 n02 BASE set: BASE 01 versus 02 differed by 32,216 pixels / 9,872,863 absolute channel error / 166 maximum delta, entirely within the band `x=192,y=554,w=896,h=36`. Those first-run screenshots remain under `identity-native/`, with `t1-subtitle-noise.json`. The final floor above is recomputed solely from its own ten fresh BASE captures; no first-run pixels or noise values are reused and no subtitle is hidden.
+
+The final n05 floors also include that ambient-dialogue band. `final-noise-bounds.json` names the maximum differing-pixel BASE pair for each row and preserves its exact bounds. T3 n05 additionally includes the small raster strip near `(1097,242)`; its combined box is `(192,242,910,348)`. T1 n05 is confined to `(192,554,896,36)`. All those pixels remain in the comparison.
+
+`identity-audit.json` independently re-decodes the PNGs, recomputes all six rows, verifies every screenshot hash and capture/clock/source invariant, and records 41 checks (0 failed). All BASE and candidate arms use the identical two served clock fixtures:
+
+| Clock source | Input SHA-256 (all 28 arms) | Served SHA-256 (all 28 arms) |
+| --- | --- | --- |
+| `js/life2.js` | `3b6b1274c30be3259271c88c2e9ffa14e85301705a3c756cd3542cc6c51f0a13` | `5ed79e13bc3bc0f55f75454eed3a9a76f15cfe2ff71d9cb9e92cf3d41589b1ce` |
+| `js/v2/world.js` | `6290be0ebf201cc98231615dc25d0ada8b35dd7f91c0d58e8e950aab09337f6c` | `c724fd3a9fbd1f6583812df0c637eab09956bf2b349f4879bf079a11650bd4c3` |
+
+The needs HUD remains visible. Production clocks, timers, `performance.now()` and work queues are unchanged. The final captured driver is retained as `captured-harness.mjs`, SHA-256 `e91ed656a8b1f16c9cda4d52c92d06d3738ad5cce82c94a2797e8203516d8c49`, byte-identical to the delivered driver (`e91ed656a8b1f16c9cda4d52c92d06d3738ad5cce82c94a2797e8203516d8c49`). Rendering, freeze controls and comparator thresholds are unchanged from dispatch.
+
+The first run's six pixel rows passed, but its independent audit rejected a late `Premature close` for `assets/lechan.glb`: the driver had checked errors before proxy/context cleanup and later appended that stream error while still reporting success. Its raw run and failed audit remain under `identity-native/`, `identity-original-audit.json` and `captured-original-harness.mjs`. The correction waits for network/HTTP responses before closing each context, snapshots request ownership at entry, drains outstanding responses after shutdown, and finalizes the verdict afterward. Any late server or browser-close error revokes success; no cancellation is ignored. The full native gate was repeated from fresh BASE/candidate contexts after that fix.
+
+All six flag-on pending-asset captures keep visible humanoids with `status:'no-assets'`, zero bound replacements and zero resident/first-payload bytes. The isolated leased-GPU proxy is 4 triangles / 1 call with 6 non-background pixels; approach returns to 1370 triangles / 1 call and disposal leaves 0 registry references. This is synthetic fixture mechanics, not named art/performance approval.
+
+### Native follow-up tests and scope
+
+Two new regressions cover the real identity entry point's refusal to overwrite an existing result/PNG before source/GPU admission, and finalization after a previously passing capture receives a late stream/browser fault. On the pinned selection base with only those new tests overlaid, both fail substantive assertions (0 pass / 2 fail). The delivered focused bridge suite passes 25/25 with no skip/TODO. See `bridge-regression-base.tap`, `bridge-candidate.tap` and `provenance.json`. The existing flag-off golden is byte-identical, SHA-256 `ff5f54954434243c8a89e4bd39cd43f87dcc59ccc4c89e31a327d5090b95c9ed`.
+
+The required selector completed with `full:false` (47/1514 files); no full suite ran:
+
+```sh
+TMPDIR=/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/tmp gtimeout --foreground 3900s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base d00553c031b2c0d19d21107dccf67de86ca6781e --run --test-timeout 300000
+```
+
+Its literal footer, from `selected-tests.log`, is:
+
+```text
+TEST_SELECT pass=621 fail=17 files=47 ms=776364 skip=10
+```
+
+Selected failures are reproduced on the pinned base with unchanged production/test sources (apart from the isolated new bridge regression overlay). They are **base/env**, not failures introduced here. `base-env-classification.json` maps every failure to its base replay and matching diagnostic. No assertion was removed, softened or given a new skip to clear a failure; the ten reported skips use existing unchanged test gates.
+
+| Family | Failed cases | Classification | Base evidence |
+| --- | ---: | --- | --- |
+| NX86 | 4 | base/env | `base-env-nx86.log` |
+| NXJc | 1 | base/env | `base-env-v2-first.log` |
+| NXJcc | 1 | base/env | `base-env-v2-first.log` |
+| G16a | 1 | base/env | `base-env-v2-first.log` |
+| I1e | 1 | base/env | `base-env-v2-first.log` |
+| NX07 | 2 | base/env | `base-env-nx07.tap` |
+| NX46 | 1 | base/env | `base-env-nx46.tap` |
+| NX75 | 4 | base/env | `base-env-nx75.tap` |
+| Pages build / stub login | 2 | base/env | `base-env-pages.log` |
+
+The first grouped BASE replay reached its 480-second bound after recording the matching NXJc, generated-art and I1e case failures; its I1e worker also reports cancellation. That partial replay is used for diagnostic parity, not claimed as a successful aggregate. The initial selector's NX07 mutation timeout was reproduced by a separate terminal BASE replay; that case passed in the final selector. The selected I1e case's missing-`/proc` error left two interval fixture descendants alive after its assertions. Their exact ancestry to each session-owned selector and cwd inside this worktree were rechecked before leaf-first SIGTERM; `owned-fixture-cleanup.json`, `selector-processes-final-i1e.json` and `owned-fixture-cleanup-final.json` retain both runs' verification. No assertion outcome was converted to passing by this cleanup.
+
+Scope is four files: `tools/qa/npcm_identity.mjs` (fresh-output guard, response ownership/draining and strict finalization), `tests/npcm/bridge.test.mjs` (two new regressions), `KNOWLEDGE.md` and this report. There are no runtime, fixture, dependency, asset, mask or tolerance changes. `git diff --check` passes. NPCM9 still owns real-art recognition and performance approval. No child agents, installs, network fetches, credentials/auth-home access, push, deployment, release or shared-process termination was used.
+
+STATUS: GO

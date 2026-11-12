@@ -3,12 +3,21 @@ function rgbToken(token) {
   if (Array.isArray(token)) return token;
   if (token?.rgb) return token.rgb;
   if (token?.srgb) return token.srgb;
-  const hex = typeof token === 'string' ? token.replace(/^#/, '') : token?.hex?.replace(/^#/, '');
+  const hexValue = typeof token === 'string' ? token : token?.hex;
+  const hex = typeof hexValue?.replace === 'function' ? hexValue.replace(/^#/, '') : '';
   return /^[0-9a-f]{6}$/i.test(hex || '') ? [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)] : null;
 }
 function tokenTable(data, kind) {
   const values = data?.[`${kind}Tokens`] ?? data?.[`${kind}s`] ?? data?.[kind] ?? [];
-  return Array.from(values, rgbToken).filter(v => v && v.length >= 3);
+  return Array.from(values, (token, index) => {
+    const rgb = rgbToken(token);
+    if (!rgb || !(rgb.length >= 3)) throw new TypeError(`HLOD ${kind} token at index ${index} needs at least three RGB components`);
+    for (let component = 0; component < 3; component++) {
+      const value = rgb[component];
+      if (!Number.isFinite(value) || value < 0 || value > 255) throw new TypeError(`HLOD ${kind} token at index ${index} component ${component} must be a finite number in [0,255]`);
+    }
+    return rgb;
+  });
 }
 
 /**
@@ -16,6 +25,7 @@ function tokenTable(data, kind) {
  * authored roof table by the packed Int8 normal's Y component; every other
  * face uses the wall table. Strictly-less comparison makes equal-distance
  * matches deterministic and keeps the lower authored token index.
+ * Both selected token tables are validated before any packed colour write.
  */
 export function remapHorizonColours(pos, nrm, col, HLOD_DATA) {
   if (!ArrayBuffer.isView(pos) || !ArrayBuffer.isView(nrm) || !ArrayBuffer.isView(col)) throw new TypeError('HLOD colour remap needs typed arrays');
