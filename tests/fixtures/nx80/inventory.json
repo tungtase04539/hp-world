@@ -5,6 +5,10 @@
     "queue consumer cleans interrupted client setup and runs a fresh fixture",
     "frontage consumer cleans interrupted lease setup and runs a fresh fixture",
     "owned runner rejects substantive assertion, early exit, absent result and late nonzero exit",
-    "real disposable frontage service preserves owner refusal and exact lease expiry"
+    "real disposable frontage service preserves owner refusal and exact lease expiry",
+    "killed fresh queue child reports resource diagnostics, reaps descendants and permits the next fresh fixture",
+    "concurrent runner invocations own separate evidence and temporary roots and remove successful output",
+    "runner cancellation and deadline reap children and remove owned temporary output",
+    "process evidence includes owned descendants and explicit darwin memory unavailability"
   ]
 }

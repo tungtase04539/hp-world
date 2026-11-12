@@ -5,6 +5,7 @@ import {qaAllowed} from '../../qagate.js';
 import {STREET_ON,STREET_WIRES} from './flag.js';
 import {streetProfile} from './profile.js';
 import {placeStreet,placeStreetAsync,STREET_PASS_IDS} from './place.js';
+import {createStreetYield,streetNow} from './yield.js';
 import {prepareStreetInput} from './input.js';
 import {prepareParkedInput} from './parked.js';
 import {buildKitMeshes,buildWireMeshes} from './meshes.js';
@@ -160,11 +161,16 @@ export function legacyPlacementJournal(covers){
 export function buildStreetDressing(input,ctx){
  const profile=ctx.streetProfile??streetProfile(),adapted=adaptInput(input,ctx),base=adapted.preparedStreetInput;
  const deferred=base.bays.length>256;
+ const initialPlanStartedAtMs=streetNow();
  const seed=deferred?placeStreet(adapted,{profile,legacyOnly:true}):null;
  let plan=deferred?{version:1,profile,input:{hour:base.hour,date:base.date,weather:base.weather},items:seed.items,wires:trimWires(seed.wires,profile),colliders:seed.colliders,
   stats:seed.stats,facades:[],signs:[],seats:[],bikes:[],bikeRows:[],decals:[],groups:[],ownership:[],bikeLods:{near:[],mid:[]},passIds:STREET_PASS_IDS,
   passCounts:{1:seed.items.length,2:trimWires(seed.wires,profile).length,3:0,4:0,5:0,6:0,7:0,8:0}}:placeStreet(adapted,{profile});
  let staticPlan=deferred?null:plan,needsInitialPlan=deferred,planning=false,planEpoch=0,disposed=false,current=null,pending=null,epoch=0,failure=null,lost=false;
+ let pendingFacts=null,bootPending=deferred,bootTimer=null,bootPreviousKey=null,bootFirstParts=null,bootUpdates=0;
+ const bootFactChanges=[],waiters=new Set();let taskYield=createStreetYield();
+ let planStartedAtMs=deferred?null:initialPlanStartedAtMs,firstReadyAtMs=null,lastPlanMs=deferred?null:streetNow()-initialPlanStartedAtMs,
+  lastPlanSlices=0,lastPlanYields=0,cancelledPlans=0,coalescedRefreshes=0;
  const geometryKey=visualKey;
  let geometry=geometryKey(plan);
  const legacyPlan={...plan,items:plan.items.filter(legacyItem)};
@@ -175,7 +181,7 @@ export function buildStreetDressing(input,ctx){
  const legacyBatches=[],legacyColliders=[],coverageMap=new Map(),coverageIds=new Set(),updates=[];
  let hiddenWires=false,hiddenKit=false,force=true,legacyChanged=false,clockKey=null,nightStep=-1,cameraNow,atlas=null,readyFlag=false,frame=null,replans=0,builds=0;
  let resolveFirst,rejectFirst;
- const firstReady=new Promise((yes,no)=>{resolveFirst=yes;rejectFirst=no;});firstReady.catch(()=>{});
+ let firstReady=new Promise((yes,no)=>{resolveFirst=yes;rejectFirst=no;});firstReady.catch(()=>{});
  let ready=firstReady;
  const placements=legacyPlacementJournal((cat,S,k)=>coverageMap.has(key(cat,S,k)));
  const key=(cat,S,k)=>cat+'|'+sideId(S)+'|'+k;
@@ -216,6 +222,7 @@ export function buildStreetDressing(input,ctx){
  }
  function setCoverage(on){
   readyFlag=on;coverageMap.clear();coverageIds.clear();
+  if(on&&firstReadyAtMs===null)firstReadyAtMs=streetNow();
   if(on){
    for(const row of [...plan.items,...plan.facades,...plan.seats,...plan.bikes])for(const cat of categories(row)){
     // A frontage may be wider than a street slot. Own the actual placed slot,
@@ -244,12 +251,55 @@ export function buildStreetDressing(input,ctx){
   // and holiday facts remain explicit; no calendar is synthesized here.
   const date=provided.date??ctx.date??hp?.world?.trees?.getDate?.()??input.date??null;
   const weather=w?{...w,wet:w.wet??w.wetness??w.precipitation??0}:null;
-  return {hour:Number.isFinite(hour)?((hour%24)+24)%24:null,date,weather,events:provided.events??input.events??null,lunar:provided.lunar??input.lunar??null};
+  const snapshot=value=>value&&typeof value==='object'?structuredClone(value):value;
+  return {hour:Number.isFinite(hour)?((hour%24)+24)%24:null,date:snapshot(date),weather,events:snapshot(provided.events??input.events??null),lunar:snapshot(provided.lunar??input.lunar??null)};
  }
  function factKey(f){
   const w=f.weather;
   const date=f.date&&typeof f.date==='object'?[f.date.year??null,f.date.month,f.date.day]:f.date;
   return JSON.stringify([f.hour===null?null:Math.floor(f.hour),date,w?.state??null,!!(w?.wet||w?.rain||w?.wetness>0||w?.precipitation>.05),f.events,f.lunar]);
+ }
+ function clearBootTimer(){if(bootTimer!==null){clearTimeout(bootTimer);bootTimer=null;}}
+ function observeBootFacts(nextKey){
+  if(bootUpdates>=2)return;
+  const parts=JSON.parse(nextKey),components=[parts[0],parts[1],[parts[2],parts[3]],parts[4],parts[5]];
+  if(bootUpdates++===0)bootFirstParts=components;
+  else{
+   const names=['hour','date','weather','events','lunar'];
+   for(let i=0;i<names.length;i++)if(JSON.stringify(components[i])!==JSON.stringify(bootFirstParts[i]))bootFactChanges.push(names[i]);
+   bootFirstParts=null;
+  }
+ }
+ function boot(f,nextKey){
+  if(bootPreviousKey===null){
+   // A real timer is independent of both patched QA clocks and future frames.
+   bootTimer=setTimeout(()=>{
+    bootTimer=null;if(disposed||lost||!bootPending||planning||failure)return;
+    bootPending=false;refresh(facts());
+   },3000);
+  }
+  const stable=bootPreviousKey===nextKey;bootPreviousKey=nextKey;
+  if(stable&&f.weather!==null&&f.date!==null){bootPending=false;clearBootTimer();refresh(f);}
+ }
+ function isSettled(){return readyFlag&&!planning&&!needsInitialPlan&&!pending&&(!pendingFacts||factKey(pendingFacts)===clockKey);}
+ function notifySettled(error=null){
+  error??=disposed?Error('Street dressing disposed'):failure?Error(failure.message):null;
+  if(!error&&!isSettled())return;
+  const now=streetNow();
+  for(const waiter of waiters){waiters.delete(waiter);clearTimeout(waiter.timer);
+   if(error)waiter.reject(error);else waiter.resolve({ready:true,planning:false,ms:now-waiter.start});}
+ }
+ function whenSettled({timeoutMs=30000}={}){
+  return new Promise((resolve,reject)=>{
+   if(!qaAllowed())return reject(Error('Street whenSettled requires local QA'));
+   if(disposed)return reject(Error('Street dressing disposed'));
+   if(failure)return reject(Error(failure.message));
+   if(!Number.isFinite(timeoutMs)||timeoutMs<=0)return reject(Error('Positive finite street settlement timeout required'));
+   if(isSettled())return resolve({ready:true,planning:false,ms:0});
+   if(waiters.size>=32)return reject(Error('Street settlement waiter limit reached'));
+   const waiter={resolve,reject,start:streetNow(),timer:null};
+   waiter.timer=setTimeout(()=>{waiters.delete(waiter);reject(Error('Street settlement timeout'));},timeoutMs);waiters.add(waiter);
+  });
  }
  function removeCurrent(){
   setCoverage(false);pending?.dispose();pending=null;current?.dispose();current=null;
@@ -275,13 +325,13 @@ export function buildStreetDressing(input,ctx){
    // Readiness includes a successful view update, not just asset acquisition.
    force=true;if(cameraNow)update(cameraNow);
    if(!readyFlag)throw Error(failure?.message??'Street view is not ready');
-   resolveFirst(api);return api;
+   resolveFirst(api);notifySettled();return api;
   })().catch(error=>{if(token!==epoch)candidate?.dispose();else failed(error,token);throw error;});
   work.catch(()=>{});ready=work;
  }
  function failed(error,token){
   if(disposed||token!==epoch)return;
-  failure={message:error.message,phase:'activation'};removeCurrent();placements.settle(false);rejectFirst(error);force=true;
+  failure={message:error.message,phase:'activation'};removeCurrent();placements.settle(false);rejectFirst(error);notifySettled(error);force=true;
  }
  function publish(){if(qaAllowed()&&globalThis.window?.__hp){window.__hp.gfx||={};window.__hp.gfx.street=api;}}
  function updateFallback(camera,view){
@@ -300,9 +350,13 @@ export function buildStreetDressing(input,ctx){
  function update(camera){
   if(disposed)return;const start=performance.now();cameraNow=camera;publish();syncAtlas();
   const f=facts(),nextKey=factKey(f);
-  if(needsInitialPlan&&!planning&&!failure){clockKey=nextKey;refresh(f);}
-  else if(clockKey===null){clockKey=nextKey;if(nextKey!==factKey(base))refresh(f);}
-  else if(nextKey!==clockKey){clockKey=nextKey;refresh(f);}
+  observeBootFacts(nextKey);
+  if(!lost&&!failure){
+   if(planning)pendingFacts=nextKey===clockKey?null:f;
+   else if(needsInitialPlan){if(bootPending)boot(f,nextKey);else refresh(f);}
+   else if(clockKey===null){clockKey=nextKey;if(nextKey!==factKey(base))refresh(f);}
+   else if(nextKey!==clockKey)refresh(f);
+  }
   const renderer=ctx.renderer??globalThis.window?.__hp?.renderer;
   if(renderer?.domElement&&renderer.domElement!==listenedTarget){
    listenedTarget?.removeEventListener('webglcontextlost',contextLost);listenedTarget?.removeEventListener('webglcontextrestored',onRestored);
@@ -312,7 +366,7 @@ export function buildStreetDressing(input,ctx){
   camera.getWorldDirection(dir);
   const night=ctx.streetNight?.()??ctx.dayNight?.night??globalThis.window?.__hp?.dayNight?.night??(ctx.sharedMats?.lampGlow?.emissiveIntensity??0)/1.6;
   const step=Math.round(night*64);
-  if(!force&&last.distanceToSquared(camera.position)<=4&&lastDir.dot(dir)>Math.cos(3*Math.PI/180)&&step===nightStep)return;
+  if(!force&&last.distanceToSquared(camera.position)<=4&&lastDir.dot(dir)>Math.cos(3*Math.PI/180)&&step===nightStep){notifySettled();return;}
   force=false;last.copy(camera.position);lastDir.copy(dir);nightStep=step;
   const view={position:camera.position,direction:dir,isOrthographicCamera:camera.isOrthographicCamera};
   if(renderer)updateWireMaterial(profile,camera,renderer.domElement?.height??360);
@@ -326,26 +380,33 @@ export function buildStreetDressing(input,ctx){
      if(!mesh.parent)ctx.scene.add(mesh);
      const wire=mesh.name.includes('wire');if(wire?!STREET_WIRES||hiddenWires:hiddenKit)mesh.visible=false;
     }
-   }catch(error){failure={message:error.message,phase:'update'};removeCurrent();placements.settle(false);}
+   }catch(error){failure={message:error.message,phase:'update'};removeCurrent();placements.settle(false);notifySettled(error);}
   }
   updateFallback(camera,view);
   if(qaAllowed()&&updates.length<1000)updates.push(performance.now()-start);
+  notifySettled();
  }
  function refresh(f){
-  replans++;
+  if(planning){pendingFacts=factKey(f)===clockKey?null:f;return;}
+  replans++;clockKey=factKey(f);planStartedAtMs=streetNow();lastPlanMs=null;lastPlanSlices=0;lastPlanYields=0;
   const preparedStreetInput=Object.freeze({...base,...f});
   if(deferred){
-   const token=++planEpoch;planning=true;
+   const token=++planEpoch,scheduler=taskYield;planning=true;
    placeStreetAsync({...adapted,preparedStreetInput},{profile,staticPlan,legacyState:seed,yieldTask:async()=>{
-    await new Promise(resolve=>setTimeout(resolve,0));
+    const yielded=await scheduler.yieldTask();
     if(disposed||token!==planEpoch)throw Error('Stale street planning');
-   }}).then(next=>{
+    if(yielded)lastPlanYields++;
+   },onSlice:()=>{lastPlanSlices++;}}).then(next=>{
     if(disposed||token!==planEpoch)return;
-    planning=false;needsInitialPlan=false;staticPlan??=next;acceptPlan(next);force=true;if(cameraNow)update(cameraNow);
-   }).catch(error=>{if(disposed||token!==planEpoch)return;planning=false;failure={phase:'planning',message:error.message};placements.settle(false);rejectFirst(error);});
+    lastPlanMs=streetNow()-planStartedAtMs;planning=false;needsInitialPlan=false;staticPlan??=next;acceptPlan(next);
+    const queued=pendingFacts;pendingFacts=null;
+    if(queued&&factKey(queued)!==clockKey){coalescedRefreshes++;refresh(queued);}
+    force=true;if(cameraNow)update(cameraNow);notifySettled();
+   }).catch(error=>{if(disposed||token!==planEpoch)return;lastPlanMs=streetNow()-planStartedAtMs;planning=false;pendingFacts=null;
+    clockKey=factKey(plan.input);failure={phase:'planning',message:error.message};placements.settle(false);rejectFirst(error);notifySettled(error);});
    return;
   }
-  acceptPlan(placeStreet({...adapted,preparedStreetInput},{profile,staticPlan}));
+  acceptPlan(placeStreet({...adapted,preparedStreetInput},{profile,staticPlan}));lastPlanMs=streetNow()-planStartedAtMs;
  }
  function acceptPlan(next){
   const nextGeometry=geometryKey(next);
@@ -353,10 +414,10 @@ export function buildStreetDressing(input,ctx){
   if(nextGeometry!==geometry){
    geometry=nextGeometry;
    if(current){
-    const owner=current,token=epoch;setCoverage(false);pending=owner;
+    const owner=current,token=++epoch;setCoverage(false);pending=owner;
     ready=owner.replacePlan(next).then(()=>{
      if(disposed||token!==epoch)throw Error('Stale street refresh');
-     pending=null;force=true;if(cameraNow)update(cameraNow);return api;
+     pending=null;force=true;if(cameraNow)update(cameraNow);notifySettled();return api;
     }).catch(error=>{failed(error,token);throw error;});ready.catch(()=>{});
    }else{epoch++;removeCurrent();failure=null;}
   }
@@ -370,7 +431,8 @@ export function buildStreetDressing(input,ctx){
    if(b.mesh.castShadow){legacy.shadowTriangles+=b.activeTriangles;legacy.shadowSubmittedTriangles+=kit.costs.variants[b.lod][b.key]*b.mesh.count;}}
   for(const b of wires)if(b.mesh.visible){legacy.calls++;legacy.triangles+=b.triangles;legacy.submittedTriangles+=b.triangles;materials.wires.calls++;materials.wires.triangles+=b.triangles;materials.wires.submittedTriangles+=b.triangles;}
   return {materials,...(frame??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
-   legacyPlacement:placements.stats(),legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds};
+   legacyPlacement:placements.stats(),legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds,
+   planStartedAtMs,firstReadyAtMs,lastPlanMs,lastPlanSlices,lastPlanYields,cancelledPlans,coalescedRefreshes,bootFactChanges:[...bootFactChanges]};
  }
  function stats(){const sorted=[...updates].sort((a,b)=>a-b);return {...plan.stats,profile,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,frame:frameStats(),updateMedianMs:sorted.length?sorted[Math.floor(sorted.length/2)]:null,updateSamples:sorted.length};}
  function setVisible(kind,on){if(!qaAllowed())return;if(kind==='wires')hiddenWires=!on;else if(kind==='kit')hiddenKit=!on;else return;force=true;if(cameraNow)update(cameraNow);}
@@ -387,10 +449,22 @@ export function buildStreetDressing(input,ctx){
   for(let i=start;i<colliders.length;i++){const collider=colliders[i],k=collider.x+':'+collider.z,keys=at.get(k);if(keys?.length&&!people.has(k))legacyColliders.push({collider,keys:[...new Set(keys)],x:collider.x,z:collider.z});}
   reconcile();
  }
- function contextLost(event){event?.preventDefault?.();if(disposed)return;lost=true;epoch++;removeCurrent();failure={phase:'context',message:'Street context lost'};placements.settle(false);force=true;}
- function restore(){if(disposed)return Promise.reject(Error('Street dressing disposed'));lost=false;failure=null;force=true;if(cameraNow)update(cameraNow);return ready;}
+ function cancelPlanning(){
+  if(planning){cancelledPlans++;lastPlanMs=streetNow()-planStartedAtMs;needsInitialPlan=true;}
+  planEpoch++;planning=false;pendingFacts=null;clearBootTimer();
+ }
+ function contextLost(event){
+  event?.preventDefault?.();if(disposed||lost)return;lost=true;epoch++;cancelPlanning();taskYield.dispose();removeCurrent();
+  const error=Error('Street context lost');failure={phase:'context',message:error.message};placements.settle(false);rejectFirst(error);notifySettled(error);force=true;
+ }
+ function restore(){
+  if(disposed)return Promise.reject(Error('Street dressing disposed'));
+  if(lost)taskYield=createStreetYield();
+  if(failure&&!readyFlag){firstReady=new Promise((yes,no)=>{resolveFirst=yes;rejectFirst=no;});firstReady.catch(()=>{});ready=firstReady;}
+  lost=false;failure=null;bootPending=false;clearBootTimer();force=true;if(cameraNow)update(cameraNow);return ready;
+ }
  function dispose(){
-  if(disposed)return;disposed=true;epoch++;planEpoch++;removeCurrent();placements.settle(false);atlas?.setStreetCoverage?.(null);atlas=null;
+  if(disposed)return;disposed=true;epoch++;cancelPlanning();taskYield.dispose();removeCurrent();placements.settle(false);atlas?.setStreetCoverage?.(null);atlas=null;notifySettled();
   rejectFirst(Error('Street dressing disposed before readiness'));
   for(const mesh of fallback){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose?.();}
   meshes.length=0;legacyBatches.length=0;legacyColliders.length=0;
@@ -400,7 +474,7 @@ export function buildStreetDressing(input,ctx){
  const onRestored=()=>{restore().catch(()=>{});};
  let listenedTarget=ctx.renderer?.domElement;
  listenedTarget?.addEventListener('webglcontextlost',contextLost);listenedTarget?.addEventListener('webglcontextrestored',onRestored);
- const api={get plan(){return plan;},get visualOwner(){return current;},meshes,get ready(){return ready;},update,stats,frameStats,setVisible,dispose,restore,contextLost,
+ const api={get plan(){return plan;},get visualOwner(){return current;},meshes,get ready(){return ready;},update,stats,frameStats,whenSettled,setVisible,dispose,restore,contextLost,
   covers:(cat,S,k)=>readyFlag&&coverageMap.has(key(cat,S,k)),coverage:()=>[...coverageMap].map(([slot,ids])=>({slot,ids:[...ids].sort(),ready:true})),
   deferLegacy:placements.defer,onLegacyFlush:placements.onFlush,bindLegacyBatch,bindLegacyColliders,takeLegacyChange(){const value=legacyChanged;legacyChanged=false;return value;}};
  return api;
