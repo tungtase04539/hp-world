@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { writeGlb } from '../../tools/lib/glb_io.mjs';
+import { envSkip, pathHas, cmdHas } from '../helpers/env_gate.mjs';
 
 const moduleURL = new URL('../../tools/npc5/build_host.mjs', import.meta.url);
 const hash = b => createHash('sha256').update(b).digest('hex');
@@ -236,6 +237,14 @@ test('FEATURE: NPC-only scalp v2, exact N1 rig and bounded shared morph foundati
 test('host-evidence: small CPU Blender fixture and both actual twice-built bodies', { timeout: 1150_000 }, async t => {
   if (process.env.NPC5_HOST !== '1') { t.skip('NPC5_HOST unset: host-only evidence'); return; }
   // No host path, IO or launch occurs before the guard above.
+  const E = process.env.NPC5_E ?? 'C:/Users/Admin/hp-world-work/jobs-out/NK1b';
+  const blender = process.env.NPC5_BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
+  const missing = ['out/MANIFEST.json', 'out-repeat/MANIFEST.json', 'source/n1/assets/N1_Nam.glb', 'source/n1/assets/N1_Nu.glb']
+    .map(file => path.join(E, file)).filter(file => !pathHas(file));
+  if (!(/[\\/]/.test(blender) ? pathHas(blender) : cmdHas(blender))) missing.push(blender);
+  const skip = envSkip('NK1b host evidence', { missing, owner: 'NK1b',
+    hint: 'set NPC5_E to the NK1b evidence root and NPC5_BLENDER to Blender 5.2' });
+  if (skip) { t.skip(skip); return; }
   const m = await import(moduleURL), { execFile } = await import('node:child_process');
   const { inflateSync } = await import('node:zlib');
   const pngPixels = bytes => {
@@ -248,7 +257,6 @@ test('host-evidence: small CPU Blender fixture and both actual twice-built bodie
     for (let row = 0; row < height; row++) { assert.equal(raw[row * (stride + 1)], 0); raw.copy(pixels, row * stride, row * (stride + 1) + 1, (row + 1) * (stride + 1)); }
     return pixels;
   };
-  const E = process.env.NPC5_E ?? 'C:/Users/Admin/hp-world-work/jobs-out/NK1b';
   const roots = [path.join(E, 'out'), path.join(E, 'out-repeat')], manifests = [];
   const execute = (exe, args, opts = {}) => new Promise((resolve, reject) => execFile(exe, args, { timeout: 180_000, windowsHide: true, maxBuffer: 2 * 1024 ** 2, ...opts }, (err, stdout, stderr) => err ? reject(Object.assign(err, { stdout, stderr })) : resolve({ stdout, stderr })));
   const metrics = {};
@@ -341,7 +349,7 @@ result=json.loads((root/'fixture-result.json').read_text());result['blendDetaile
 print('NPC5_DECODED_BLEND_ATTRIBUTES_PASS')
 `;
   const scriptPath = path.join(temp, 'fixture.py'); await fs.writeFile(scriptPath, script + socketFixture);
-  const result = await execute(process.env.NPC5_BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe', ['--background', '--threads', '4', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '--python', scriptPath], { env: { ...process.env, OMP_NUM_THREADS: '4', OPENBLAS_NUM_THREADS: '4' } });
+  const result = await execute(blender, ['--background', '--threads', '4', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '--python', scriptPath], { env: { ...process.env, OMP_NUM_THREADS: '4', OPENBLAS_NUM_THREADS: '4' } });
   await fs.writeFile(path.join(E, 'small-fixture.log'), result.stdout + result.stderr);
   assert.match(result.stdout, /NPC5_SMALL_FIXTURE_PASS/);
   assert.match(result.stdout, /NPC5_SOCKET_UNITS_PASS/);
