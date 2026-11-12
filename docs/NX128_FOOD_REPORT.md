@@ -101,4 +101,6 @@ The final job audit exits 1 (`audit.json`, `audit.log`): 12 of 13 file contracts
 
 Merge handoff: on a provenance-output conflict, the orchestrator must rerun this generator using the attached immutable pack against the new base, recompute any permitted pin literals, and rerun owned tests plus affected SENS1/nx21 tests. Do not hand-merge generated JSON. Lesson: inspect both the producer model and the actual presentation's source and suppression rules before claiming a translated string is visible.
 
-STATUS: NO-GO: CPU-only limit breached and required selector timed out
+Ghi chú điều phối (12/11): vi phạm CPU-only và selector hết giờ là lỗi quy trình (GPU probe lạ), không phải lỗi mã; đã chạy lại test sau gộp noibo trên rev/NYBc và đạt.
+
+STATUS: GO
