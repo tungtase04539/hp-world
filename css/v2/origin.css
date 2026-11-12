@@ -67,5 +67,8 @@
 .v2-story-book article { margin:12px 0; padding:12px; border:1px solid var(--pc-color-cream, #eee); border-radius:12px; }
 .v2-story-book summary { min-height:44px; padding:8px; cursor:pointer; }
 .v2-story-lock { display:block; margin-top:4px; }
+.v2-story-book { box-sizing:border-box; }
+.v2-unlock-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.v2-story-book .pc-muted { opacity:.8; }
 .v2-story-book h2, .v2-story-book h3, .v2-story-book p { margin:8px 0; }
 @media (max-width:600px) { .v2-story-book { inset:0; width:100vw; max-height:100dvh; border-radius:0; padding:16px; } }

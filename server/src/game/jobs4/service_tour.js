@@ -17,6 +17,7 @@ import {parseBool} from '../v2/registry.js';
 import {v2bus} from '../v2/bus.js';
 import {httpError} from '../../http/router.js';
 import {isUuid} from '../../chat/util.js';
+import {createKeyedLimiter} from '../ratelimit.js';
 
 const VERSION=1, KIND='tour_photo', clone=value=>structuredClone(value);
 const fail=(code,status=400)=>{throw Object.assign(new Error(code),{status});};
@@ -358,6 +359,8 @@ export function createTourPhoto({db,tables,authority={},playtime={},bus=v2bus,no
 export async function register(app,opts={}){
   if(opts.enabled===false)return;
   if((opts.enabled??app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED))!==true)return;
+  const tourReadLimiter = createKeyedLimiter({ rate: 8, burst: 40 }); // LIMITS.platformRead
+  const tourWriteLimiter = createKeyedLimiter({ rate: 2, burst: 12 }); // LIMITS.platformWrite
   const get=name=>app.has(name)?app.get(name):null;
   const tables=opts.tables??Object.fromEntries(['economy','ranks','jobs'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`../../../../content/v2/${name}.json`,import.meta.url),'utf8'))]));
   const tour=createTourPhoto({...opts,db:opts.db??app.db,tables,now:opts.now??(()=>app.nowMs?.()??Date.now()),bus:opts.bus??v2bus,
@@ -381,11 +384,14 @@ export async function register(app,opts={}){
   async function safe(work){try{return await work();}catch(error){throw httpError(error.status??503,error.status?error.message:'service_unavailable');}}
   app.http.get('/v1/jobs4/service/tour/state',req=>safe(async()=>{
     const id=await identity(req),query=req.queryObj??{};
+    if(!tourReadLimiter.take(id))throw httpError(429,'rate_limited');
     if(Buffer.byteLength(req.query??'')>TOUR_LIMITS.smallBytes||req.query!=null&&[...new URLSearchParams(req.query).keys()].length!==Object.keys(query).length)fail('bad_request');
     return tour.state(id,query);
   }));
   for(const op of ['create','join','leave','start','submit','cancel'])app.http.post('/v1/jobs4/service/tour/'+op,req=>safe(async()=>{
-    const id=await identity(req);if(req.query)fail('bad_request');return tour[op](id,req.json);
+    const id=await identity(req);
+    if(!tourWriteLimiter.take(id))throw httpError(429,'rate_limited');
+    if(req.query)fail('bad_request');return tour[op](id,req.json);
   }),{bodyLimit:op==='submit'?TOUR_LIMITS.bodyBytes:TOUR_LIMITS.smallBytes});
   return tour;
 }

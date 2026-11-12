@@ -2,15 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PerspectiveCamera } from 'three';
 import {fixture} from './fixtures/nx77/fixture.mjs';
-import { buildRoadNet } from '../../js/roadnet.js';
-import { ROADS_DT } from '../../js/mapdata.js';
-import { OSM_SIGNALS, OSM_CROSSINGS, ROAD_MARK_EVIDENCE } from '../../js/roadmarks.js';
+import {roadNet} from './fixtures/nx77/road-net.mjs';
 import { directionAllowed, signalPhase, vehicleOverlap } from '../../js/traffic_rules.js';
 
 for(const inView of [false,true])test(`actual central road network, ten minutes at 20 Hz: no wrong-way, stalls or ghost recovery (${inView?'junction in view':'original view'})`,async t=>{
   let now=0;const owner=fixture(t,()=>now);
-  const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,
-    OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
+  const net=await roadNet();
   const factory=await owner.factory();
   const {traffic}=owner.create(factory,{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net});
   const camera=new PerspectiveCamera(55,16/9,.1,2000);camera.position.set(-5,8.5,84);camera.lookAt(-5,4,72);
