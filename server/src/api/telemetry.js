@@ -8,7 +8,7 @@
 // netprobe cleanup job (api/netprobe.js owns that timer; this module only mirrors its schedule — see specGaps).
 import { API_ERR } from '../../../js/shared/protocol.js';
 import { httpError } from '../http/router.js';
-import { vnDay } from '../game/persist.js';
+import { vnDay, VN_OFFSET_MS } from '../game/persist.js';
 
 export const BOOT_TELEMETRY = Object.freeze({
   GPU_CLASSES: Object.freeze(['igpu', 'dgpu', 'mobile', 'unknown']),
@@ -68,7 +68,26 @@ export function register(app) {
 
   // Keep 180 days. Same cadence as api/netprobe.js's 6 h cleanup job (that timer belongs to another WP's file).
   async function purge(days = BOOT_TELEMETRY.RETENTION_DAYS) {
-    const cutoff = vnDay(now() - Math.max(1, Number(days) || BOOT_TELEMETRY.RETENTION_DAYS) * 86_400_000);
+    if (!Number.isSafeInteger(days) || days <= 0) throw httpError(400, API_ERR.BAD_REQUEST);
+    const current = now();
+    if (!Number.isFinite(current) || !Number.isFinite(new Date(current).getTime())) {
+      throw httpError(400, API_ERR.BAD_REQUEST);
+    }
+    const cutoffMs = current - days * 86_400_000;
+    const cutoffDate = new Date(cutoffMs + VN_OFFSET_MS);
+    if (!Number.isFinite(new Date(cutoffMs).getTime()) || !Number.isFinite(cutoffDate.getTime())
+        // PostgreSQL DATE starts at Julian day zero (4714-11-24 BC).
+        || cutoffDate.getTime() < Date.parse('-004713-11-24T00:00:00.000Z')) {
+      throw httpError(400, API_ERR.BAD_REQUEST);
+    }
+    let cutoff = vnDay(cutoffMs);
+    const year = cutoffDate.getUTCFullYear();
+    // vnDay's ten-character form covers ordinary years. Keep longer valid overrides too:
+    // SQL DATE uses an unsigned AD year or a BC suffix, rather than ISO's signed year.
+    if (year > 9999) cutoff = cutoffDate.toISOString().split('T')[0].slice(1);
+    else if (year <= 0) {
+      cutoff = `${String(1 - year).padStart(4, '0')}${cutoffDate.toISOString().split('T')[0].slice(-6)} BC`;
+    }
     const r = await db.query('DELETE FROM boot_stats WHERE day < $1::date', [cutoff]);
     return r.rowCount;
   }

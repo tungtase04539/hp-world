@@ -8,13 +8,28 @@ import { entryName } from '../../../js/shared/entry-name.js';
 import { POLICY_VERSION } from '../../../js/shared/policy.js';
 
 export function loadSupabase(env = process.env, files = fs) {
-  let c = { url: env.SUPABASE_URL, anonKey: env.SUPABASE_ANON_KEY };
-  const configPath = env.SUPABASE_CONFIG_FILE || 'C:/Users/Admin/.supabase/phocang.json';
-  if (!c.url && files.existsSync(configPath)) c = JSON.parse(files.readFileSync(configPath, 'utf8'));
-  if (!c.url || !c.anonKey) return null;
-  const u = new URL(c.url);
-  if (u.protocol !== 'https:' || u.hostname !== 'jenbqabgxlnefxaoxeoc.supabase.co') throw new Error('Unexpected Phocang identity project');
-  return { url: u.origin, anonKey: c.anonKey };
+  let u, anonKey;
+  try {
+    let c = { url: env.SUPABASE_URL, anonKey: env.SUPABASE_ANON_KEY };
+    const configPath = env.SUPABASE_CONFIG_FILE || 'C:/Users/Admin/.supabase/phocang.json';
+    if (c.url !== undefined && typeof c.url !== 'string') throw new Error();
+    if (!c.url) {
+      if (!files.existsSync(configPath)) return null;
+      c = JSON.parse(files.readFileSync(configPath, 'utf8'));
+    }
+    if (!c || typeof c !== 'object' || Array.isArray(c) || typeof c.url !== 'string' ||
+        typeof c.anonKey !== 'string' || !c.anonKey.trim()) throw new Error();
+    anonKey = c.anonKey;
+    u = new URL(c.url);
+    // Check the spelling too: URL parsing can erase empty credentials, suffixes and dot paths.
+    const roots = [u.origin, u.origin + '/', u.origin + ':443', u.origin + ':443/'];
+    if (u.protocol !== 'https:' || u.username || u.password || u.port || u.pathname !== '/' ||
+        u.search || u.hash || !roots.includes(c.url)) throw new Error();
+  } catch {
+    throw new Error('Invalid Supabase identity configuration');
+  }
+  if (u.hostname !== 'jenbqabgxlnefxaoxeoc.supabase.co') throw new Error('Unexpected Phocang identity project');
+  return { url: u.origin, anonKey };
 }
 
 export function createSupabaseVerifier({ url, keySet } = {}) {

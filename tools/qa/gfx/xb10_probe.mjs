@@ -10,6 +10,7 @@ import {canvasScreenshot} from './clip.mjs';
 import {comparePng,decodePng,pixelStats} from './png.mjs';
 import {loadScenes} from './golden_lib.mjs';
 import {enterSolo} from './perf_gate_lib.mjs';
+import {allowRuntimeInputs} from './xb10_base_tree.mjs';
 import {goldenViews,configureSession,applyGoldenCell,readPins,pinIssues,collectWindow,evaluateWindow,flagsSuffix,treeIdentity,sha256,COUNT_KEYS,loadAllocationCatalog} from './xb10_perf_golden.mjs';
 
 const standard=JSON.parse(fs.readFileSync(new URL('../views_std.json',import.meta.url)));
@@ -409,7 +410,9 @@ export async function runProbe(options={}) {
       const params=new URLSearchParams({qa:'1',server:'off',aq:'0',qaTier:String(profileTier[profile]),qaProfile:profile,time:'17:20',timefreeze:'1',weather:'clear',cityx:'1',assetsrc:'local'});
       if(bakedPlans&&streetWait(flags).enabled)params.set('streetplans',STREET_PLANS_PATH);
       const url=`http://127.0.0.1:${servers[tree].port}/index.html?${params}${flagsSuffix(flags)}`;session.url=url;console.log('Boot '+key);save();
+      const navigationStarted=Date.now();session.navigationAt=new Date(navigationStarted).toISOString();
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});await enterSolo(page);
+      session.bootSeconds=(Date.now()-navigationStarted)/1000;session.enterSoloDoneAt=new Date().toISOString();save();
       if(parity)Object.assign(session,await page.evaluate(()=>({parityWarmup:__hp.parityWarmup??null,programOwnerAudit:window.__xb10ProgramAudit?.schema??null})));
       if(parity&&!session.cellAtlasInjection.requests)throw Error('Cell atlas probe injection route was not used');
       await page.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/ui3/activity-overlay.js')).closeActivity();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();document.querySelector('[data-coach="resident.later"]')?.click();for(const id of ['hud','dialogue','prompt','toast','banner','touchControls','gpuWarn','minimap','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);});
@@ -450,12 +453,13 @@ export async function runProbe(options={}) {
   async function paritySession(g,profile,role) {
     const allSources=new Map();
     for(const [index,view]of plan.parity.views.entries()){
+      const captureStarted=Date.now();
       const dir=path.join(out,'parity'),file=`${profile}-${view.id}.png`,basePath=path.join(dir,'.base-'+file),controlPath=path.join(dir,'.control-'+file);
       const settle=await standardView(g.page,view,index,{parity:true});
       const cellAtlas=await g.page.evaluate(auditCellAtlasInPage);
       const captured=await parityProgramSources(g.page),programs=captured.programs;for(const p of captured.rawPrograms)allSources.set(p.sha256,p);
       const png=await canvasScreenshot(g.page),decoded=decodePng(png),hashes=programs.map(p=>p.sha256);
-      const row={profile,view:view.id,tree:g.session.tree,bootRole:role,sourceSet:hashes,programEligibility:captured.audit,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,cellAtlas,pixelStats:pixelStats(decoded),pass:false};
+      const row={profile,view:view.id,tree:g.session.tree,bootRole:role,captureSeconds:(Date.now()-captureStarted)/1000,sourceSet:hashes,programEligibility:captured.audit,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,cellAtlas,pixelStats:pixelStats(decoded),pass:false};
       if(view.id==='game_8'){
         const audit=await g.page.evaluate(auditParityDrawsInPage).catch(error=>({schema:'hp-xb10-draw-audit/1',error:String(error)}));
         if(audit){const file=`${role}-${profile}-${view.id}-draws.json.gz`,bytes=gzipSync(JSON.stringify(audit));fs.writeFileSync(path.join(dir,file),bytes);row.drawAudit={file,sha256:sha256(bytes),schema:audit.schema};}
@@ -501,7 +505,7 @@ export async function runProbe(options={}) {
   try{
     if(plan.streetPlans){try{bakedPlans=await loadStreetPlans(plan.streetPlans,final,plan.counts.profiles,identities.final);result.streetPlans={dir:bakedPlans.dir,manifestSha256:bakedPlans.manifestSha256};}catch(error){for(const profile of plan.counts.profiles)for(const cell of countCells(profile))result.counts.records.push({profile,cell:cell.id,status:'FAILED',streetReady:{status:'FAILED',error:String(error)},error:String(error),rows:[]});throw error;}}
     const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
-    for(const [tree,root]of Object.entries(roots)){const port=tree==='base'?18270:18271;servers[tree]={...await startServer(root,port,{env:'box',streetPlans:tree==='final'?bakedPlans:null}),port};}
+    for(const [tree,root]of Object.entries(roots)){servers[tree]=await startServer(root,0,{env:'box',streetPlans:tree==='final'?bakedPlans:null});allowRuntimeInputs(servers[tree],root);}
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,timeout:180000,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--disable-sync','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});result.browserProcesses=1;result.chromium=browser.version();save();
     if(plan.modes.includes('parity'))for(const profile of plan.parity.profiles)for(const role of ['base','control','final']){
       const tree=role==='control'?'final':role;

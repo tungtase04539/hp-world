@@ -165,7 +165,7 @@ export async function startServer(tree,port,{env='box',streetPlans=null}={}) {
     res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store'});if(req.method==='HEAD')res.end();else fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
-  return {server,assetFallback,notFound,close:()=>new Promise(r=>{server.close(r);server.closeAllConnections();})};
+  return {server,port:server.address().port,assetFallback,notFound,close:()=>new Promise(r=>{server.close(r);server.closeAllConnections();})};
 }
 async function startGame(page,env){
   await page.waitForFunction(()=>!!window.__hp?.teleport,null,{timeout:900000,polling:1000});
