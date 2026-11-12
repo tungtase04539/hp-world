@@ -79,12 +79,13 @@ test('fishing commerce routes to a real bank and keeps gear and bag without cast
  try{await f.mount('fish');assert.ok(f.find('hobby-gear'));assert.ok(f.find('hobby-bag'));assert.match(text(f.root),/2 con/);assert.ok(f.buttons().some(b=>b.textContent==='Tới điểm câu'));assert.equal(f.find('hobby-fishing-field'),undefined);assert.ok(!f.buttons().some(b=>/Thả mồi|Giật ngay|Giữ để kéo/.test(b.textContent||'')));}finally{f.cleanup();}
 });
 
-test('procedural hobby cues obey mute/master/SFX settings and release their AudioContext',()=>{
- const old=globalThis.window,source=fs.readFileSync(new URL('../js/life2_sound.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function','function');
- let settings={muted:true,master:1,sfx:1},contexts=0,closed=0,oscillators=0;
- class Audio{constructor(){contexts++;this.currentTime=0;}resume(){}close(){closed++;}createOscillator(){oscillators++;return{frequency:{setValueAtTime(){}},connect(){return{connect(){}};},start(){},stop(){},disconnect(){}};}createGain(){return{gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}};}}
- globalThis.window={AudioContext:Audio};
- try{const create=new Function('audioSettings',source+';return createHobbySound;')(()=>settings),sound=create();sound.play('catch');assert.equal(contexts,0);settings={muted:false,master:0,sfx:1};sound.play('stamp');assert.equal(contexts,0);settings={muted:false,master:1,sfx:0};sound.play('bite');assert.equal(contexts,0);settings={muted:false,master:.5,sfx:.5};sound.play('catch');assert.equal(contexts,1);assert.equal(oscillators,3);sound.destroy();assert.equal(closed,1);}finally{globalThis.window=old;}
+test('procedural hobby cues obey mute/master/SFX settings and release their AudioContext',async()=>{
+ const {createHobbySound}=await import('../js/life2_sound.js');
+ let settings={muted:true,master:1,sfx:1},contexts=0,closed=0,splashNodes=0;
+ const param=()=>({setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){}}),node=()=>({connect(){},start(){},stop(){},disconnect(){}});
+ class Audio{constructor(){contexts++;this.currentTime=0;this.sampleRate=8000;}resume(){}close(){closed++;}createOscillator(){return{...node(),frequency:param()};}createGain(){return{...node(),gain:param()};}createBuffer(channels,length,sampleRate){return{length,sampleRate,getChannelData:()=>new Float32Array(length)};}createBufferSource(){splashNodes++;return node();}createBiquadFilter(){return{...node(),frequency:param(),Q:param()};}}
+ const sound=createHobbySound({AudioContext:Audio,settings:()=>settings});
+ try{sound.play('catch');assert.equal(contexts,0);settings={muted:false,master:0,sfx:1};sound.play('stamp');assert.equal(contexts,0);settings={muted:false,master:1,sfx:0};sound.play('bite');assert.equal(contexts,0);settings={muted:false,master:.5,sfx:.5};sound.play('stamp');sound.play('catch');assert.equal(contexts,1);assert.ok(splashNodes>0,'catch created splash nodes');sound.destroy();assert.equal(closed,1);}finally{sound.destroy();}
 });
 
 test('fishing, kite and check-in retain authoritative state and immediate controls',()=>{
