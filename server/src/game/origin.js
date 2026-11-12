@@ -13,6 +13,7 @@ import { originRow, bonusGroups, starterItems, originBonusActive } from '../../.
 import { chapterClaims } from '../../../js/shared/v2/story/side_arcs.js';
 import { factMet, stateEventForStep, busEventForStep } from '../../../js/shared/v2/story/gates.js';
 import { readV2StoryFacts } from './v2/story_facts.js';
+import { readVenues } from './v2/venues.js';
 
 // G0 has no server accessor/feature hook. This is G18's ONLY env read; the
 // registry's opts.enabled override is not exposed to earlier FEATURES modules.
@@ -47,15 +48,16 @@ export const STORY_FACT_READERS = Object.freeze([
     const claimed = new Set(rows.map(row => row.quest_id));
     facts.chaptersDone = chapterClaims(chapters).filter(row => claimed.has(row.lastQuestId)).map(row => row.chapter);
   },
-  async (q, account, { tables }, facts) => {
+  async (q, account, { tables, venues }, facts) => {
+    venues ??= await readVenues(q, account, tables);
     facts.ranks = {};
     for (const row of (await q.query('SELECT job_id,level FROM job_levels WHERE account_id=$1', [account])).rows) {
       const job = tables.jobs.rows.find(job => job.id === LEGACY_MAPS.jobs[row.job_id]);
-      if (job) facts.ranks[job.id] = rankOf(row.level, { hasVenue: false, rankCap: job.rankCap });
+      if (job) facts.ranks[job.id] = rankOf(row.level, { hasVenue: venues.includes(job.id), rankCap: job.rankCap });
     }
   },
-  async (q, account, { tables }, facts) => {
-    const { ranks, ...domains } = await readV2StoryFacts(q, account, { tables });
+  async (q, account, { tables, venues }, facts) => {
+    const { ranks, ...domains } = await readV2StoryFacts(q, account, { tables, venues });
     Object.assign(facts, domains);
     for (const [job, rank] of Object.entries(ranks)) {
       if (rank === null) delete facts.ranks[job];
@@ -67,9 +69,10 @@ export const STORY_FACT_READERS = Object.freeze([
 export async function readStoryFacts(q, account, options = {}) {
   const tables = options.tables ?? await loadOriginTables();
   const chapters = options.chapters ?? (await loadOriginStory()).chapters;
+  const venues = await readVenues(q, account, tables);
   const facts = { origin: null, chaptersDone: null, ranks: null, relLevels: null,
     qualityShifts: null, owns: null, reputation: null, shopLevel: null };
-  for (const read of STORY_FACT_READERS) await read(q, account, { tables, chapters }, facts);
+  for (const read of STORY_FACT_READERS) await read(q, account, { tables, chapters, venues }, facts);
   return freezeData(facts);
 }
 

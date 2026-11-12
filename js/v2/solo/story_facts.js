@@ -4,6 +4,7 @@ import { jobRankState } from '../../shared/v2/jobs/rank.js';
 import { npcId } from '../../shared/v2/npc.js';
 import { relLevel } from '../../shared/v2/npc80/rel.js';
 import { chapterClaims } from '../../shared/v2/story/side_arcs.js';
+import { venuesFor } from '../../shared/v2/jobs/venues.js';
 
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const canonicalNpc = id => typeof id === 'string' && id.startsWith('npc.') ? npcId(id.slice(4)) : npcId(id);
@@ -54,12 +55,24 @@ export function createSoloStoryFactsReader({ getState, tables, context, getDurab
         front: lots.some(l => l.kind === 'front'), vehicle: vehicles.length > 0,
       } : null;
       const projectedRanks = { ...ranks };
+      // The ordinary story tables omit jobs_food. I1's existing jobs adapter
+      // exposes the same read-only list as its context, using its prepared tables.
+      const ownership = { lots,
+        fleet: { licensed: Number.isSafeInteger(fleet?.licensedAt) && fleet.licensedAt >= 0, vehicles: vehicles.length } };
+      const adapter = host.solo('jobs4');
+      const preparedVenues = !tables.jobs_food && adapter?.store === store &&
+        host.solo('shop4')?.store === store && host.solo('fleet')?.store === store ? adapter.venues?.(ownership) : null;
+      const venues = Array.isArray(preparedVenues) ? preparedVenues : venuesFor(tables, ownership);
+      for (const [old, id] of Object.entries(LEGACY_MAPS.jobs)) {
+        if (!venues.includes(id) || typeof projectedRanks[id] !== 'string') continue;
+        const job = tables.jobs.rows.find(row => row.id === id);
+        projectedRanks[id] = rankOf(state.jobs?.[old]?.level, { hasVenue: true, rankCap: job.rankCap });
+      }
       if (record(jobs?.xp)) for (const job of tables.jobs.rows) {
         if (!Object.hasOwn(jobs.xp, job.id)) continue;
         const value = jobs.xp[job.id];
         const xp = typeof value === 'number' || typeof value === 'string' && value.trim() ? Number(value) : NaN;
-        // Venue eligibility has consumers but no production producer.
-        const rank = jobRankState(tables, { jobId: job.id, xp, hasVenue: false });
+        const rank = jobRankState(tables, { jobId: job.id, xp, hasVenue: venues.includes(job.id) });
         if (typeof rank.rank === 'string') projectedRanks[job.id] = rank.rank;
         else delete projectedRanks[job.id];
       }

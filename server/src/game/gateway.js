@@ -93,7 +93,7 @@ export function register(app) {
   // A live session and the validated world service are the only sources of quest facts.
   // Missing map/action adapters fail closed until the D3-10 integration supplies them.
   app.provide('quest3Authority', {
-    async context(accountId) {
+    async context(accountId, opts) {
       const s = S?.byAccount.get(accountId);
       if (!s || s.state !== 'active' || !s.entity || !s.conn) return null;
       const blocked = app.has('playtime') ? await app.get('playtime').blocked(accountId, s.ageBand) : { blocked: false };
@@ -105,6 +105,7 @@ export function register(app) {
         cameraYaw: facts.cameraYaw,
         vehicle: s.entity.mode, orders: facts.orders, pickups: facts.pickups,
         nextCheckpoint: facts.nextCheckpoint, dialogueNode: facts.dialogueNode,
+        venues: await (await import('./v2/venues.js')).readVenues(opts?.q ?? app.db, accountId),
         questSupported: q => world?.supportsQuest?.(q) === true,
         features: { QUEST3_ENABLED: true, QUEST3_XE2_BIKE_SEAT_READY: config.quest3?.xe2BikeSeatReady === true,
           QUEST3_XE2_CAR_SEAT_READY: config.quest3?.xe2CarSeatReady === true, QUEST3_DOSON_READY: config.quest3?.dosonReady === true },
