@@ -2513,6 +2513,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     của _mirror.git dùng chung); `admitPerTick` 12 ⇒ lượt đầu nhận 12 việc trong 1 phút. Cùng lượt kiểm: follow-up hộp VPS2 chết rc=2 vì bộ soát đặt
     `--memory` thấp hơn mức box_codex tính (6144 < 6473, 4096 < 5248) ⇒ chuyển Mac bằng tiền đề LANE CHANGE (jobs/<TAG>.md + draft); CIFIX38 được duyệt
     "merge" ở 13:52 nhưng không gộp, giữ 1/4 chỗ CI_FIX_CAP 7,5 giờ ⇒ `remerge.sh`. Dấu hiệu: throughput_check.mjs "Mac idle cao + sẵn sàng > 0 + HOSTQ_START=0".
+99. **Ba lỗi của làn Mac đông việc** (12/11 21:30–22:15): (a) macq nhận 12 việc/lượt khi load vừa < 60 ⇒ vài phút sau cả loạt chạy kiểm thử, load 100,
+    NO-GO "selector timed out" (NX242/NX237/NX234) ⇒ chỗ trống: `load1 + đã_nhận×loadPerJob(2,5) < maxLoadPerCpu×ncpu`, admitPerTick 4 (bản cũ
+    macq.mjs.pre-headroom). (b) **Host dùng chung**: NX234 dọn tiến trình theo tên lệnh/SHA base ⇒ SIGTERM 2 fixture của VIỆC KHÁC ⇒ MAC_RULES (đầu mọi
+    việc Mac, mac-kit/oa_codex_mac.mjs) cấm pkill/killall/kill theo tên, chỉ PID tự mở có cwd trong worktree mình. (c) Vòng sửa/follow-up của bộ soát
+    luôn ghi việc HỘP vào queue-vps2 (luật B của advreview.mjs) dù apinew cạn ⇒ 4 việc kẹt trong ngày (NPCM7FU chặn NPCM9; NX197FU/NX186FFU chết rc=2 vì
+    --memory thấp; NX198FU thiếu NEED_MB/CPUS/ARGS ⇒ .invalid) ⇒ "LANE OVERRIDE" trong lời dặn bộ soát: <ID>.md mở đầu bằng tiền đề Mac + MỘT tệp
+    jobs/queue/09-<ID>.job CODEX=mac AFTER='' (bản cũ advreview.mjs.pre-maclane); việc kẹt cũ chuyển bằng scratchpad fu_to_mac.mjs (tiền đề LANE CHANGE).
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
