@@ -148,3 +148,46 @@ for (const lang of ['vi', 'en']) test('NX199 phone: per-criterion corner progres
     assert.equal(card.querySelector('svg text'), null);
   } finally {stop();}
 }));
+
+for (const lang of ['vi', 'en']) test('NX199FU phone: accessible reputation meter, shared check glyph and purchase hint ' + lang, () => withTestDOM(async ({host, doc}) => {
+  const data = fixture({useDefault: true, rep: 1000}).goals.read(), before = structuredClone(data);
+  const game = {net: {online: false}, goals: {read: () => data},
+    v2: {getV2Enabled: () => true, whenV2Ready: async () => ({enabled: true})}};
+  const stop = mount(host, {game, lang, solo: true});
+  try {
+    await stop.ready;
+    assert.match(doc.querySelector('link[data-i1-phone]').href, /\/css\/v2\/i1_phone\.css$/);
+    const card = host.querySelector('.v2-rep-roadmap'), rows = card.querySelectorAll('li[data-met]');
+    assert.equal(rows.length, 9);
+    for (const row of rows) {
+      const check = row.querySelector('.v2-rep-check'); assert.ok(check, 'criterion has a themeable shared glyph');
+      assert.equal(check.getAttribute('aria-hidden'), 'true');
+      assert.match(check.querySelector('use').getAttribute('href'), /\/assets\/ui3\/icons\.svg#u3-check$/);
+    }
+    const meter = card.querySelector('progress.v2-rep-zone-progress'); assert.ok(meter);
+    assert.equal(meter.getAttribute('value'), '1000'); assert.equal(meter.getAttribute('max'), '2000');
+    assert.equal(meter.getAttribute('aria-label'), lang === 'vi' ? 'Danh tiếng trong khu' : 'Zone reputation');
+    assert.match(meter.parentElement.textContent, /1000\/2000/);
+    const hint = card.querySelector('.v2-rep-criterion-homeZone .v2-rep-hint'); assert.ok(hint);
+    assert.equal(hint.textContent, lang === 'vi' ? 'Khu của nhà phố được chọn khi mua nhà phố.' : 'Choose the townhouse zone when buying it.');
+    assert.equal(card.querySelectorAll('.v2-rep-hint').length, 1);
+    assert.doesNotMatch(card.textContent, /\p{Extended_Pictographic}/u);
+    assert.deepEqual(data, before, 'presentation never changes goal facts or grants a title');
+  } finally {stop();}
+}));
+
+test('NX199FU phone: resolved townhouse zone keeps numeric progress without the purchase hint', () => withTestDOM(async ({host}) => {
+  const data = fixture().goals.read();
+  const game = {net: {online: false}, goals: {read: () => data},
+    v2: {getV2Enabled: () => true, whenV2Ready: async () => ({enabled: true})}};
+  const stop = mount(host, {game, solo: true});
+  try {
+    await stop.ready;
+    const card = host.querySelector('.v2-rep-roadmap');
+    assert.equal(card.querySelector('.v2-rep-hint'), null);
+    const zone = card.querySelector('.v2-rep-criterion-homeZone'); assert.ok(zone);
+    assert.equal(zone.dataset.met, 'true'); assert.match(zone.textContent, /1\/1/);
+    assert.equal(card.querySelector('progress').getAttribute('value'), '2000');
+    assert.equal(card.querySelector('progress').getAttribute('max'), '2000');
+  } finally {stop();}
+}));
