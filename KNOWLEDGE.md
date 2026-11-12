@@ -13965,3 +13965,9 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Before Start, weather can remain null until the real three-second boot fallback; null to dry clear metadata no longer wastes a second plan.
 - Advancing clocks use 20 ms IDLE / 8 ms ACTIVE tasks; input stays active for 1000 ms, pending input is checked every 32 slices, and held clocks keep 64 slices.
 - Worker planning remains out of scope: live inputs close over world callbacks and differ from the topology oracle; a worker spike needs separate lifecycle and byte-equivalence proof.
+
+## XB10b (2026-11-12) K
+
+- Registry hp.gfx.look/1 round 1 giữ overrides/defects rỗng; hash mọi nguồn trước overlay, khóa generator/argv/output/pointer trong mã, wildcard chỉ khớp chỉ số mảng. Nguồn XD6 dùng chung và veg/surfaces phải overlay một lần trước toàn bộ closure; không ghi normalized street content về nguồn canonical.
+- XB7 metadata phải cp nguyên byte, giữ thứ tự hash; --source tách pristine manifest validation khỏi input overlay mà không viết lại manifest. Mặc định generator giữ nguyên byte output. Runtime override xuất cả nhánh render cấp đầu để shallow spread ở đúng một binding library không mất sibling; test quan sát gfxDetail uniform của material thật.
+- Build trên base ghim d00553c031b2c0d19d21107dccf67de86ca6781e. Input checker thiếu XD1/img trong attachment Mac: không tự chế ảnh hoặc sửa manifest. Kết quả live P3/parity/selector và handoff cuối nằm trong docs/XB10b_REPORT.md; không sửa nguồn street. no GPU timing, colour or Gate B claim.

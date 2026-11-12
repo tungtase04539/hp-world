@@ -7,8 +7,10 @@ import { createPool } from './pool.js';
 import { createChunks } from './chunks.js';
 import { createCityMaterial,fixedState,assertOptions } from './city_pbr.js';
 import { createDecalBatch } from './decal.js';
+import { lookOverrides } from '../look.js';
 export { rowVariant,poolPlan } from './tokens.js';
 export function createMaterialLibrary({renderer,profile,catalog,residency,capacities,texManifest,textures,wetUniform={value:0},msaa=false,registerWarm}={}){
+ const render={...catalog.render,...lookOverrides('materials_render')};catalog={...catalog,render};
  const budget=budgetFor(profile),tokens=createTokens(catalog),chunks=createChunks(),policy=catalog.render.texturePolicy;
  const pairs=new Map(),rowPairs=new Map(),materials=new Map(),leases=new WeakSet(),uploads=[],decalMeshes=new Set(),warmObjects=[],batchTables=new Map();
  let disposed=false,warmed=false,textureSystem=textures,ownsTextures=false,caps=textures?.info?.().caps??{},diagnostic;
