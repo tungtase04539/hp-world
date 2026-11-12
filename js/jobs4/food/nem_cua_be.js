@@ -24,6 +24,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
   const {root,task,catalog,presentation,clock,emit,onExit}=input||{};
   if(!root?.addEventListener||task?.jobId!==jobId||!catalog?.byFood||!presentation?.setState||typeof clock?.now!=='function'||typeof emit!=='function'||!Array.isArray(task.params?.operations)||!task.params.limits||!task.params.eventSchemas||!task.params.orderMeta||!task.params.economy?.quality||!Array.isArray(task.orders)||!Array.isArray(task.cues))return Object.freeze({ok:false,code:'food_mount_ports_required'});
   const doc=root.ownerDocument,win=doc?.defaultView,ops=task.params.operations,cues=new Map(task.cues.map(c=>[c.id,c])),byId=new Map(ops.map(o=>[o.cueId,o])),limits=task.params.limits;
+  const lang=(doc?.documentElement?.lang||'vi').startsWith('en')?'en':'vi';
   const releaseCss=leaseCss(doc,jobId);
   const oldTab=root.tabIndex,oldFocus=doc?.activeElement,listeners=[],events=[],handles=new Set(),downKeys=new Map(),pendingCancels=new Map();
   let dead=false,disposing=false,painting=false,now=-Infinity,station=null,phin=0,selected=null,pointer=null,heldKeys=null,handle=null,servingOrder=null,lastOrderId=null,feedback=null,feedbackId=0,lastReplay={quality:task.params.economy.quality.min,orders:[],beats:[]};
@@ -244,7 +245,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
       }
       const elapsed=op&&held?Math.max(0,at-(s.startedAt??at)):0;
       const fryProgress=op?.kind==='high'?elapsed/op.fullHeatMs:op?.kind==='low'?elapsed/op.durationMs*limits.lowColourTarget:progress;
-      const operationWord=s?.broken?'Giấy rách · Space / Ra đĩa để thay':stage?.vi??'Xong ca';
+      const operationWord=s?.broken?'Giấy rách · Space / Ra đĩa để thay':stage?.[lang]??stage?.vi??'Xong ca';
       const measurement=op?.kind==='crab'?`Cua khỏe: ${op.target+1}`:op?.kind==='paper'?'Khô · Ẩm · Ướt':op?.metric==='ratio'?`${Math.round((inputs.get(op.cueId)??0)*100)}% / ${Math.round(op.target*100)}%`:op?.metric==='gesture'?({up:'Vuốt lên',down:'Vuốt xuống',left:'Vuốt trái',right:'Vuốt phải'}[op.target]??'Vuốt'):`${Math.max(0,Math.round((expectedAt(op??{})-at)/1000)||0)} s`;
       const foldWord=op?.metric==='gesture'?({up:'Gấp lên',down:'Gấp xuống',left:'Gấp trái',right:'Gấp phải'}[op.target]??'Gấp')+` · ${limits.minSwipePx} px`:'Nếp gấp';
       const workLabel=operationWord+' · '+measurement;

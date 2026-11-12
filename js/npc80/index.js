@@ -14,6 +14,7 @@ import {addInteraction,emit} from '../gamehooks.js';
 export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
  const abort=new AbortController(),listeners=new Set(),states=new Array(80),working=[],slots=npcs,noticeBoards=[];
  const base=npc4Budget(game.tier??0),cap=base.near+base.mid,recent=new Map();
+ const npcm=options.npcm===true||new URLSearchParams(globalThis.location?.search??'').get('npcm')==='1';let bridge;
  let records=[],profiles=[],anchors,paths,backend,status='loading',relationshipStatus='loading',relationship={npcs:{},completions:{}},disposed=false,lastUpdate=-Infinity,lastInstant=NaN,currentAccount,currentOnline,backendAbort,backendGeneration=0,nearWanted=0,midWanted=0,currentTalk=null;
  const snapshot=()=>({status,relationshipStatus,records,profiles,states,relationship,giftAvailable:false,contacts:npcContacts(records,relationship,profiles),stats:{...stats}});
  const notify=()=>{for(const fn of listeners)fn(snapshot());};
@@ -122,7 +123,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
     Object.assign(slot.data,{id:candidate.record.id,npc80:true,active:false,quest3:false,name:candidate.record.name,x:candidate.state.x,z:candidate.state.z,face:candidate.state.face,storySceneHidden:true});
     slot.data.storyAnchor.x=candidate.state.x;slot.data.storyAnchor.z=candidate.state.z;
    }
-   for(let i=n;i<slots.length;i++){slots[i].npc80Record=null;slots[i].rig.group.visible=false;slots[i].sprite.visible=false;slots[i].data.storySceneHidden=true;}
+   for(let i=n;i<slots.length;i++){slots[i].npc80Record=null;slots[i].rig.group.visible=false;slots[i].sprite.visible=false;slots[i].data.storySceneHidden=true;bridge?.hide(slots[i]);}
    reserve();stats.updates++;stats.data=records.length;stats.updateCpuMs=performance.now()-begin;notify();
    for(const notice of noticeBoards){const record=records.find(r=>r.id===notice.id);notice.sprite.visible=record?stateFor(record).offHours:false;}
   }
@@ -137,12 +138,14 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
    let lod=slot.npc80Lod;if(lod==='near'&&near>=availableNear)lod='mid';
    const visible=near+mid<availableTotal&&(lod==='near'?near<availableNear:mid<availableMid);
    slot.rig.group.visible=visible;slot.sprite.visible=visible;
-   if(!visible)continue;
+   if(!visible){bridge?.hide(slot);continue;}
    const s=npcStateAt(slot.npc80Record,anchors,paths,frameTime,{raining:frameRain});
-   if(s.ok===false){slot.rig.group.visible=false;slot.sprite.visible=false;continue;}
+   if(s.ok===false){slot.rig.group.visible=false;slot.sprite.visible=false;bridge?.hide(slot);continue;}
    if(lod==='near')near++;else mid++;
    walkNpc(slot,s,world,dt,time);slot.sprite.visible=slot.npc80Lod==='near';
+   bridge?.frame(slot,s,lod,dt,time,{talking:currentTalk===slot.npc80Record.id});
   }
+  bridge?.endFrame(slots);
   stats.visible=near+mid;stats.near=near;stats.mid=mid;stats.selectionCpuMs=performance.now()-tick;
  }
  const ready=(async()=>{
@@ -153,6 +156,12 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
    const converted=author.map((profile,i)=>fromInterim(profile,index.rows[i]));
    if(converted.length!==80||converted.some(r=>r.error))throw Error('NPC80_CONVERSION_UNAVAILABLE');
    if(disposed)return;records=converted;profiles=author;anchors=a;paths=p;status='ready';
+   if(npcm){
+    void Promise.resolve().then(()=> (options.npcmImport??(()=>import('./npcm_bridge.js')))()).then(m=>{
+     if(disposed)return;const created=m.createNpcmBridge({game,scene,slots,options});bridge=created;
+     return Promise.resolve(created.ready).catch(()=>{created.dispose();if(bridge===created)bridge=null;});
+    }).catch(()=>{bridge?.dispose();bridge=null;});
+   }
    for(const entry of questEntries){
     const id=legacyNpcId(entry.id,records);if(!id||!Number.isFinite(entry.x)||!Number.isFinite(entry.z))continue;
     const sprite=world.makeTextSprite('Bảng tin / Notice board',{color:'#ffe0a0',size:31});sprite.scale.set(6,1.5,1);
@@ -163,7 +172,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
  })();
  const service={ready,snapshot,update,refresh:()=>readRelationship(backendGeneration),subscribe(fn){listeners.add(fn);fn(snapshot());return ()=>listeners.delete(fn);},
   resolveLegacy:id=>legacyNpcId(id,records),removed:REMOVED_NPC80,
-  dispose(){if(disposed)return;disposed=true;abort.abort();backendAbort?.abort();backendGeneration++;offInteraction();offModal?.();talk.dispose();backend?.dispose?.();listeners.clear();const b=game.npc4?.budget;if(b){b.total=base.total;b.near=base.near;b.mid=base.mid;}for(const slot of slots)disposeSlot(slot,scene);for(const {sprite}of noticeBoards){scene.remove(sprite);sprite.material?.map?.dispose();sprite.material?.dispose();}noticeBoards.length=0;status='disposed';},
+  dispose(){if(disposed)return;disposed=true;bridge?.dispose();abort.abort();backendAbort?.abort();backendGeneration++;offInteraction();offModal?.();talk.dispose();backend?.dispose?.();listeners.clear();const b=game.npc4?.budget;if(b){b.total=base.total;b.near=base.near;b.mid=base.mid;}for(const slot of slots)disposeSlot(slot,scene);for(const {sprite}of noticeBoards){scene.remove(sprite);sprite.material?.map?.dispose();sprite.material?.dispose();}noticeBoards.length=0;status='disposed';},
  };
  game.npc80=service;return Object.freeze(service);
 }

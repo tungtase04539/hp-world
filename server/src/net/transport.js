@@ -18,7 +18,8 @@
 //   anything you keep. send() copies, so callers may reuse their encode buffer immediately.
 //
 // HttpRequest: { method (upper), url, path, query (string), headers (lower-case keys), ip, body() → Promise<Buffer> }
-//   body() rejects with err.status = 413 above limits.bodyLimit.
+//   body() returns the same promise; rejects with err.status = 413 above limits.bodyLimit,
+//   or err.code = 'http_body_aborted' if an unfinished upload is aborted.
 // HttpResponse: { send(status, headers, body), aborted (bool), sent (bool), onAborted(fn) }
 import http from 'node:http';
 import { createRequire } from 'node:module';
@@ -120,10 +121,59 @@ export function base(opts) {
   };
 }
 
+// A terminal body never accepts more chunks, including callbacks already queued by the transport.
+function httpBody(limit, empty) {
+  const chunks = [];
+  let size = 0, pending = !empty, resolveBody, rejectBody;
+  const bodyP = empty ? Promise.resolve(Buffer.alloc(0)) : new Promise((resolve, reject) => {
+    resolveBody = resolve; rejectBody = reject;
+  });
+  // Routes may reject a request without ever asking for its body.
+  bodyP.catch(() => {});
+  const settle = (error) => {
+    if (!pending) return;
+    pending = false;
+    const value = error ? undefined : Buffer.concat(chunks, size);
+    chunks.length = 0; size = 0;
+    if (error) rejectBody(error); else resolveBody(value);
+    resolveBody = rejectBody = null;
+  };
+  return {
+    promise: bodyP,
+    get pending() { return pending; },
+    get retainedChunks() { return chunks.length; },
+    get retainedBytes() { return size; },
+    data(chunk, copy = false) {
+      if (!pending) return;
+      size += chunk.byteLength;
+      if (size > limit) {
+        const error = new Error('payload too large'); error.status = 413;
+        settle(error);
+        return error;
+      }
+      chunks.push(copy ? Buffer.from(new Uint8Array(chunk)) : chunk);
+    },
+    end: () => settle(),
+    fail: settle,
+    abort() {
+      if (!pending) return;
+      const error = new Error('request body aborted'); error.code = 'http_body_aborted';
+      settle(error);
+    },
+  };
+}
+
+function notifyHttpAbort(state, b) {
+  if (state.aborted) return;
+  state.aborted = true;
+  for (const fn of state.onAbort.splice(0)) b.safe(fn);
+}
+
 // =====================================================================================================================
 // uWebSockets.js
 // =====================================================================================================================
-function createUwsTransport(uWS, opts) {
+// The optional observer exposes read-only body ownership for deterministic adapter tests.
+export function createUwsTransport(uWS, opts = {}, observeBody) {
   const b = base(opts);
   const { limits } = b;
   const trustProxy = opts.trustProxy || 'none';
@@ -200,35 +250,34 @@ function createUwsTransport(uWS, opts) {
 
   app.any('/*', (res, req) => {
     const state = { aborted: false, sent: false, onAbort: [] };
-    res.onAborted(() => { state.aborted = true; for (const f of state.onAbort) b.safe(f); });
     const headers = {};
     req.forEach((k, v) => { headers[k] = v; });
     const method = req.getCaseSensitiveMethod().toUpperCase();
     const path = req.getUrl();
     const query = req.getQuery() || '';
     const ip = clientIp(headers, decoder.decode(res.getRemoteAddressAsText()), trustProxy);
-    // body: must attach onData synchronously
-    let bodyP;
-    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') bodyP = Promise.resolve(Buffer.alloc(0));
-    else {
-      bodyP = new Promise((resolve, reject) => {
-        const chunks = []; let size = 0; let over = false;
-        res.onData((chunk, isLast) => {
-          if (!over) {
-            size += chunk.byteLength;
-            if (size > (path === '/v1/feedback/image' ? 2 * 1024 * 1024 : limits.bodyLimit)) { over = true; const e = new Error('payload too large'); e.status = 413; reject(e); }
-            else chunks.push(Buffer.from(chunk.slice(0)));   // copy: uWS reuses the chunk memory
-          }
-          if (isLast && !over) resolve(Buffer.concat(chunks));
-        });
+    const empty = method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
+    const body = httpBody(path === '/v1/feedback/image' ? 2 * 1024 * 1024 : limits.bodyLimit, empty);
+    observeBody?.(Object.freeze({
+      get retainedChunks() { return body.retainedChunks; },
+      get retainedBytes() { return body.retainedBytes; },
+    }));
+    res.onAborted(() => {
+      body.abort();
+      notifyHttpAbort(state, b);
+    });
+    // uWS requires synchronous registration and lends each chunk only for the callback.
+    if (!empty) {
+      res.onData((chunk, isLast) => {
+        body.data(chunk, true);
+        if (isLast) body.end();
       });
-      bodyP.catch(() => {});
     }
-    const hreq = { method, url: query ? `${path}?${query}` : path, path, query, headers, ip, body: () => bodyP };
+    const hreq = { method, url: query ? `${path}?${query}` : path, path, query, headers, ip, body: () => body.promise };
     const hres = {
       get aborted() { return state.aborted; },
       get sent() { return state.sent; },
-      onAborted(fn) { state.onAbort.push(fn); },
+      onAborted(fn) { if (state.aborted) b.safe(fn); else state.onAbort.push(fn); },
       send(status, hdrs, body) {
         if (state.aborted || state.sent) return false;
         state.sent = true;
@@ -362,34 +411,80 @@ async function createWsTransport(opts) {
     const method = (req.method || 'GET').toUpperCase();
     const ip = clientIp(req.headers, req.socket.remoteAddress, trustProxy);
     const state = { aborted: false, sent: false, onAbort: [] };
-    res.on('close', () => { if (!state.sent) { state.aborted = true; for (const f of state.onAbort) b.safe(f); } });
-    let bodyP = null;
+    const empty = method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
+    const collected = httpBody(path === '/v1/feedback/image' ? 2 * 1024 * 1024 : limits.bodyLimit, empty);
+    const cleanupBody = () => {
+      req.off('data', onData);
+      req.off('end', onEnd);
+    };
+    const cleanupRequest = () => {
+      cleanupBody();
+      req.off('aborted', abort);
+      req.off('error', onError);
+      req.off('close', onRequestClose);
+    };
+    const cleanupResponse = () => {
+      res.off('close', onResponseClose);
+      res.off('finish', onResponseFinish);
+    };
+    const abort = () => {
+      collected.abort();
+      cleanupBody();
+      // A completed response can close normally even if its body was never read.
+      if (!res.writableFinished) notifyHttpAbort(state, b);
+      cleanupResponse();
+    };
+    const onData = (chunk) => {
+      const error = collected.data(chunk);
+      if (error?.status === 413) {
+        state.closeAfter = true;
+        cleanupBody();
+        req.resume();     // keep draining so the 413 reaches the client
+      }
+    };
+    const onEnd = () => { collected.end(); cleanupBody(); };
+    const onError = (error) => {
+      if (req.aborted || (req.destroyed && !req.complete)) abort();
+      else { collected.fail(error); cleanupBody(); }
+    };
+    const onRequestClose = () => {
+      if (!req.complete) abort();
+      cleanupRequest();
+    };
+    const onResponseClose = () => {
+      if (!res.writableFinished) abort();
+      else {
+        // An early response can finish without the unread request ever emitting close.
+        // Release its body ownership without reporting a response abort.
+        collected.abort();
+        cleanupRequest();
+        state.onAbort.length = 0;
+      }
+      cleanupResponse();
+    };
+    const onResponseFinish = () => {
+      state.onAbort.length = 0;
+    };
+    req.once('aborted', abort);
+    // Keep the error listener until request close: node emits ECONNRESET after aborted.
+    req.once('error', onError);
+    req.once('close', onRequestClose);
+    res.once('close', onResponseClose);
+    res.once('finish', onResponseFinish);
+    let reading = false;
     const body = () => {
-      if (bodyP) return bodyP;
-      if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return (bodyP = Promise.resolve(Buffer.alloc(0)));
-      bodyP = new Promise((resolve, reject) => {
-        const chunks = []; let size = 0; let over = false;
-        req.on('data', (c) => {
-          if (over) return;   // keep draining so the 413 reaches the client
-          size += c.length;
-          if (size > (path === '/v1/feedback/image' ? 2 * 1024 * 1024 : limits.bodyLimit)) {
-            over = true; chunks.length = 0; state.closeAfter = true;
-            const e = new Error('payload too large'); e.status = 413; reject(e);
-            return;
-          }
-          chunks.push(c);
-        });
-        req.on('end', () => resolve(Buffer.concat(chunks)));
-        req.on('error', reject);
-      });
-      bodyP.catch(() => {});
-      return bodyP;
+      if (!reading && collected.pending) {
+        reading = true;
+        req.on('data', onData);
+        req.once('end', onEnd);
+      }
+      return collected.promise;
     };
     const hreq = { method, url, path, query, headers: req.headers, ip, body };
     const hres = {
       get aborted() { return state.aborted; },
       get sent() { return state.sent; },
-      onAborted(fn) { state.onAbort.push(fn); },
+      onAborted(fn) { if (state.aborted) b.safe(fn); else state.onAbort.push(fn); },
       send(status, hdrs, data) {
         if (state.aborted || state.sent) return false;
         state.sent = true;

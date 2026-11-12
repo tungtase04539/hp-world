@@ -1,6 +1,8 @@
 // Existing and later gameplay modules share these hooks; no simulated job progress.
 import { on } from './gamehooks.js';
 import * as audio from './audio.js';
+import { installWeatherSfx } from './audio/weather_sfx.js';
+installWeatherSfx({audio});
 // Existing catalog cues accompany successful player actions; no new recordings.
 globalThis.addEventListener?.('hp3d:stamp-added',()=>audio.event('ui.map.marker'));
 let wasMounted=false;

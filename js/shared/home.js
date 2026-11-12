@@ -27,6 +27,24 @@ import { freezeData, ruleFunction, ruleError, ledgerLimit } from './v2/econ.js';
 import { housePrice, livingFallback } from './v2/own.js';
 import { validId } from './v2/ids.js';
 
+export const HOME_PHOTO_VERSION = 1;
+const homePhotoId = id => typeof id === 'string' && id.length === 36 &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
+export const isHomePhotoItem = Object.freeze(item => item?.category === 'khung_anh' && item.flags?.photo >= 1);
+// Read bindings in layout order without trusting a stored layout's shape.
+export const hungPhotoIds = Object.freeze((furnitureTable, layout) => {
+  try {
+    if (!Array.isArray(furnitureTable?.rows) || !Array.isArray(layout)) return [];
+    const ids = new Set();
+    for (const p of layout) {
+      if (!p || !Object.hasOwn(p, 'photoId') || !homePhotoId(p.photoId)) continue;
+      const item = furnitureTable.rows.find(r => r?.id === p.item);
+      if (isHomePhotoItem(item) && ['wall','surface'].includes(item.mount)) ids.add(p.photoId);
+    }
+    return [...ids];
+  } catch { return []; }
+});
+
 export const HOME_LEVELS = ruleFunction(houses => freezeData(houses.rows.map(
   ({id, slots, guests, photos, cabinet, buy, rentPerPlayedDay, utilities}) =>
     ({id, slots, guests, photos, cabinet, buy, rentPerPlayedDay, utilities}))));
@@ -69,11 +87,16 @@ export const validLayoutV2 = Object.freeze((houses, furnitureTable, houseId, lay
     const level = houses.rows.find(r => r.id === houseId), rank = houses.rows.findIndex(r => r.id === houseId);
     if (!level || !Array.isArray(layout) || !ownedQty || typeof ownedQty !== 'object') return false;
     let slots = 0, photos = 0, cabinet = 0;
-    const used = new Map(), occupied = new Set(), walls = [], mounts = new Set();
+    const used = new Map(), occupied = new Set(), walls = [], mounts = new Set(), boundPhotos = new Set();
     for (const p of layout) {
       if (!p || typeof p !== 'object') return false;
       const item = furnitureTable.rows.find(r => r.id === p.item), cell = homeCell(furnitureTable, houseId, p.cell);
       if (!item || !cell || houses.rows.findIndex(r => r.id === item.minHome) > rank) return false;
+      const hasPhoto = Object.hasOwn(p, 'photoId');
+      if (hasPhoto) {
+        if (!isHomePhotoItem(item) || !['wall','surface'].includes(item.mount) || !homePhotoId(p.photoId) || boundPhotos.has(p.photoId)) return false;
+        boundPhotos.add(p.photoId);
+      }
       const qty = (used.get(item.id) ?? 0) + 1; used.set(item.id, qty);
       if (!Number.isSafeInteger(ownedQty[item.id]) || qty > ownedQty[item.id]) return false;
       slots += item.mount !== 'finish' ? 1 : 0;
@@ -92,7 +115,7 @@ export const validLayoutV2 = Object.freeze((houses, furnitureTable, houseId, lay
         // D3 partitions are fixed geometry; keep door gaps and walls clear.
         if (cell.rects.some(r => r.prop === 'partition' && rectangleOverlap([p.x,p.z,p.x+w,p.z+d], [r.x,r.z,r.x+r.w,r.z+r.d]))) return false;
       } else if (item.mount === 'wall') {
-        if (!keysAre(p, ['item','wall','u','y']) || !snapped(p.u, .5) || !snapped(p.y, .1)) return false;
+        if (!(keysAre(p, ['item','wall','u','y']) || hasPhoto && keysAre(p, ['item','wall','u','y','photoId'])) || !snapped(p.u, .5) || !snapped(p.y, .1)) return false;
         const b = homeItemBounds(item), band = item.category === 'cua_so' ? 'slot:cua_so' : 'slot:wall';
         // D3 windows replace an existing opening at its exact authored size.
         // The snapped selector lies inside it; its min corner need not be on the half-metre grid.
@@ -103,7 +126,7 @@ export const validLayoutV2 = Object.freeze((houses, furnitureTable, houseId, lay
         if (cell.walls.some(([,kind,wall,u0,u1,y0,y1,o]) => wall === p.wall && (o.opening || kind === 'slot:cua_so' && band !== kind) && rectangleOverlap(rect,[u0,y0,u1,y1]))) return false;
         walls.push({cell:cell.id, wall:p.wall, rect});
       } else if (item.mount === 'surface') {
-        if (!keysAre(p, ['item','host','slot']) || !Number.isInteger(p.host) || !Number.isInteger(p.slot) || p.host < 0 || p.slot < 0) return false;
+        if (!(keysAre(p, ['item','host','slot']) || hasPhoto && keysAre(p, ['item','host','slot','photoId'])) || !Number.isInteger(p.host) || !Number.isInteger(p.slot) || p.host < 0 || p.slot < 0) return false;
         const host = layout[p.host], hostItem = furnitureTable.rows.find(r => r.id === host?.item);
         if (!hostItem || !['floor','wall'].includes(hostItem.mount) || p.host === layout.indexOf(p) ||
           homeCell(furnitureTable, houseId, host.cell)?.id !== cell.id || p.slot >= surfaceCount(hostItem)) return false;
