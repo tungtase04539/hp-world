@@ -16,6 +16,12 @@
 .so16-ring{flex-shrink:0;position:relative;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--accent,#d24d38) var(--so-progress),var(--fill-quiet,#eee8dc) 0);display:flex;align-items:center;justify-content:center;flex-direction:column;isolation:isolate}
 .so16-ring::before{position:absolute;inset:10px;border-radius:50%;background:var(--card,#fff);content:"";z-index:-1}
 .so16-ring strong{font-size:24px;font-family:var(--font-numeric,"Saira Condensed",sans-serif)}.so16-ring small{font-size:10px}
+.so16-earned{display:flex;flex-wrap:wrap;gap:8px;padding:16px;margin-top:16px;background:var(--card,#fff);border:1px solid var(--line,#d9d1bf);border-radius:20px}
+.so16-earned h3,.so16-earned h4{flex:1 1 100%;margin:0;color:var(--ink,#352f29)}.so16-earned h3{font-size:16px}.so16-earned h4{font-size:13px;margin-top:8px;color:var(--ink-2,#665b50)}
+.so16-earned p{margin:0;padding:8px 12px;border-radius:999px;background:var(--fill-quiet,#eee8dc);font-size:13px;line-height:18px;min-width:0;overflow-wrap:anywhere}
+.so16-earned small{flex:1 1 100%;margin-top:4px;font-size:12px;line-height:1.5;color:var(--ink-2,#665b50)}
+.so16-earned .u3-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 100%;min-height:44px;padding:10px 16px;background:var(--accent,#d24d38);color:#fff;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+@media(min-width:640px){.so16-earned .u3-button{flex:0 0 auto}}
 .so16-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .so16 .so16-page-tile{min-width:0;min-height:112px;display:grid;grid-template-columns:36px 1fr;gap:4px 6px;align-content:center;align-items:center;text-align:left;padding:12px;border-radius:16px;background:var(--card,#fff)}
 .so16-page-tile svg{grid-row:span 2}.so16-page-tile small{font-size:12px}.so16-page-tile progress{grid-column:1/-1;width:100%;height:6px;accent-color:var(--accent,#d24d38)}
