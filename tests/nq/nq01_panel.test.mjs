@@ -10,6 +10,7 @@ const { L } = await import('../../js/nq/contract.js');
 const panelMod = await ownModule('panel'), cameraMod = await ownModule('camera');
 const stringsURL = new URL('../../content/nq/interior.json', import.meta.url);
 const strings = fs.existsSync(stringsURL) ? JSON.parse(fs.readFileSync(stringsURL, 'utf8')) : {};
+const css = fs.readFileSync(new URL('../../css/nq.css', import.meta.url), 'utf8');
 const find = (root, cls) => descend(root).find(node => node.className.split(/\s+/).includes(cls));
 function panel(h, extra = {}) { assert.equal(typeof panelMod.mountPanel, 'function'); return panelMod.mountPanel({ ...h.options, L, strings, title: cells.nq_hanh_lang.label, onKey() {}, onAction() {}, onLeave() {}, ...extra }); }
 function camera() { assert.equal(typeof cameraMod.createInteriorCamera, 'function'); return cameraMod.createInteriorCamera(); }
@@ -17,6 +18,48 @@ function camera() { assert.equal(typeof cameraMod.createInteriorCamera, 'functio
 test('NQ01 HUD strings have complete original bilingual pairs', () => {
   for (const key of ['help', 'leave', 'sit', 'stand', 'goTo', 'more', 'moreShort', 'unavailable']) for (const lang of ['vi', 'en']) assert.ok(strings[key]?.[lang]?.trim(), key + ':' + lang);
   for (const key of ['left', 'up', 'down', 'right']) for (const lang of ['vi', 'en']) assert.ok(strings.move?.[key]?.[lang]?.trim(), key + ':' + lang);
+});
+test('NQ01 phone overflow stays right-aligned beside the movement buttons', () => {
+  const phone = css.match(/@media\s*\(max-width:\s*600px\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/);
+  assert.ok(phone);
+  assert.match(phone[1], /\.nqOverflow\s*\{[^}]*left:\s*auto;[^}]*right:\s*0;[^}]*width:\s*calc\(100vw - 192px - env\(safe-area-inset-left,\s*0px\) - env\(safe-area-inset-right,\s*0px\)\)/);
+  assert.match(phone[1], /\.nqOverflow\s*\{[^}]*box-sizing:\s*border-box[;}]/);
+  assert.match(phone[1], /\.nqActions\s*\{[^}]*position:\s*static[;}]/);
+  assert.match(css, /(?:^|\n)\.nqOverflow\s*\{[^}]*position:\s*absolute;[^}]*left:\s*0;[^}]*right:\s*0;/);
+});
+test('NQ01 command buttons keep 13px labels and 44px targets at every width', () => {
+  const shared = css.match(/\.nqInteriorPanel \.nqPrimary,\.nqInteriorPanel \.nqMore,\.nqInteriorPanel \.nqAction,\.nqInteriorPanel \.nqLeave\s*\{([^}]+)\}/);
+  assert.ok(shared);
+  assert.match(shared[1], /min-width:\s*44px;/);
+  assert.match(shared[1], /min-height:\s*44px;/);
+  assert.match(shared[1], /font-size:\s*13px;/);
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/\.nq(?:Primary|More|Action|Leave)\b/.test(selector)) assert.doesNotMatch(body, /font-size:\s*(?:\d|1[0-2])(?:\.\d+)?px\b/, selector);
+  }
+});
+test('NQ01 panel and title inherit valid font families', () => {
+  for (const cls of ['nqInteriorPanel', 'nqTitle']) {
+    assert.match(css, new RegExp('\\.' + cls + '\\s*\\{[^}]*font-family:\\s*inherit[;}]'), cls);
+  }
+  assert.doesNotMatch(css, /font-family:\s*var\(--pc-font-(?:body|display)\b/);
+});
+test('NQ01 command bar stretches Leave to match wrapped action buttons', () => {
+  assert.match(css, /\.nqCommandBar\s*\{[^}]*align-items:\s*stretch;/);
+});
+for (const lang of ['vi', 'en']) test('NQ01 More uses a short visible label and full accessible label in ' + lang, () => {
+  assert.deepEqual(strings.moreShort, { vi: 'Thêm', en: 'More' });
+  const h = host({ lang }), baseline = h.baseline(), p = panel(h);
+  try {
+    p.setActions([{ id: 'a', text: 'First' }, { id: 'b', text: 'Second' }]);
+    const more = find(p.el, 'nqMore');
+    assert.equal(more.hidden, false);
+    assert.equal(more.textContent, strings.moreShort[lang]);
+    assert.equal(more.getAttribute('aria-label'), strings.more[lang]);
+    more.dispatchEvent({ type: 'click' });
+    assert.equal(more.getAttribute('aria-expanded'), 'true');
+    assert.equal(find(p.el, 'nqOverflow').hidden, false);
+  } finally { p.dispose(); }
+  assert.deepEqual(h.baseline(), baseline);
 });
 test('NQ01 panel has four labelled buttons, localized title and one persistent CSS link', () => {
   const h = host(), baseline = h.baseline(), p = panel(h);

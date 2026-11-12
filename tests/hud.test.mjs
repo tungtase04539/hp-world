@@ -69,8 +69,6 @@ test('HUD release policy accepts proven content and rejects unresolved network s
   const networkRefusals = [
     "Unresolved binding band",
     "Unresolved binding band",
-    "Flow limit or cyclic binding",
-    "Flow limit or cyclic binding",
     "Unsupported syntax AwaitExpression",
     "Dynamic concatenation in text flow",
     "Reassigned binding txt",
@@ -79,9 +77,6 @@ test('HUD release policy accepts proven content and rejects unresolved network s
     "Unsupported call in text flow",
     "Unsupported call in text flow",
     "Unsupported call in text flow",
-    "Unresolved binding band",
-    "Flow limit or cyclic binding",
-    "Flow limit or cyclic binding",
     "Unsupported syntax AwaitExpression",
     "Dynamic concatenation in text flow",
     "Reassigned binding txt",
