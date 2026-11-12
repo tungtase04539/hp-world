@@ -13978,6 +13978,11 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Advancing clocks use 20 ms IDLE / 8 ms ACTIVE tasks; input stays active for 1000 ms, pending input is checked every 32 slices, and held clocks keep 64 slices.
 - Worker planning remains out of scope: live inputs close over world callbacks and differ from the topology oracle; a worker spike needs separate lifecycle and byte-equivalence proof.
 
+## GBRg (2026-11-12)
+
+- Resident admission failures preserve detached per-owner/shared-pool resources before cleanup and through frameStats/whenSettled, with both inequalities, byte excesses and margins; earlier child-construction snapshots are marked incomplete. Pending owners remain observable. No budget or residency policy changes.
+- Native-arm64 CPU measurements (street CPU / shared CPU / L MiB): T3 UNMEASURED (settlement timeout before any visual build); T2M ≥91.609 / 0.961 / 96 (partial, bounded-atlas admission failed); T1 2156.928 / 0.796 / 48 (complete failing permanent owner, 1964 MiB sign textures). Wire arrays alone retain 45.947 MiB at T1, above the 40.8 MiB ceiling needed for 15% headroom. Exact byte tables and limits are in docs/GBRg_REPORT.md.
+- gfx2TexMiB currently caps street textures and retained CPU geometry separately, including shared non-street library allocations. OWNER_DECISION remains open on CPU row ownership and view-aware wire/lettering residency; the diagnostic does not certify activation. Changed street sources invalidate baked plans, so XB10bK must re-bake even though planner bytes are preserved. The read-only XB5b8 complete-renderer hash pin needs an owner update for the diagnostic.
 ## XB10b (2026-11-12) K
 
 - Registry hp.gfx.look/1 round 1 giữ overrides/defects rỗng; hash mọi nguồn trước overlay, khóa generator/argv/output/pointer trong mã, wildcard chỉ khớp chỉ số mảng. Nguồn XD6 dùng chung và veg/surfaces phải overlay một lần trước toàn bộ closure; không ghi normalized street content về nguồn canonical.
