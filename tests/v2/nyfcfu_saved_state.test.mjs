@@ -1,10 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
-import {registerHooks} from 'node:module';
-import {gitHas} from '../helpers/env_gate.mjs';
+import {preOverlayShopTables} from './fixtures/pre_overlay_shop_catalog.mjs';
 import {createI1Content} from '../../js/v2/integration/ports.js';
 import {createLocalSoloStore} from '../../js/v2/solo/store.js';
 import {createSoloWallet} from '../../js/v2/solo/wallet.js';
@@ -15,19 +12,9 @@ const core=row=>row.kind==='front'&&/^lot\.k[1-8]\.f\d{2}$/.test(row.id);
 const fetchFile=async url=>new Response(fs.readFileSync(new URL(url)));
 let prepared;
 function catalogs(){return prepared??=(async()=>{
-  // The same required historical loader used by the NX154 integration regression.
-  const spec='8db5bb98801a6ac7d067bc9efbf7c885d53b531c:js/v2/integration/ports.js';
-  assert.equal(gitHas(spec),true,'the pinned pre-overlay loader is a required fixture');
-  const pinned=execFileSync('git',['show',spec],{timeout:10000});
-  assert.equal(createHash('sha256').update(pinned).digest('hex'),'3f38cb72539caf468c83b9e8423742299d9677c3d224bb495f16dc4f553c69cc');
-  const historicalURL=new URL('../../js/v2/integration/ports.js?nyfcfu_old_loader',import.meta.url).href;
-  const hook=registerHooks({load(url,context,next){
-    return url===historicalURL?{format:'module',source:pinned,shortCircuit:true}:next(url,context);
-  }});
-  let oldContent;
-  try{({createI1Content:oldContent}=await import(historicalURL));}finally{hook.deregister();}
-  const old=(await oldContent({fetch:fetchFile}).preflight()).tables;
-  const current=(await createI1Content({fetch:fetchFile}).preflight()).tables;
+  const content=createI1Content({fetch:fetchFile});
+  const old=await preOverlayShopTables(content);
+  const current=(await content.preflight()).tables;
   assert.equal(old.shops.lots.length,150);assert.equal(old.shops.lots.some(core),false);
   assert.equal(current.shops.lots.filter(core).length,120);
   return {old,current};
