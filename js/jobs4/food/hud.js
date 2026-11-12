@@ -102,7 +102,7 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
   const lang=(root.lang||doc.documentElement?.lang||'vi').startsWith('en')?'en':'vi';
   const caption=(map,key,value)=>lang==='en'&&Object.hasOwn(map,key)&&value===map[key].vi?map[key].en:value;
   // EN beat words carry {n}/{step}: fill from state.detail, else drop the unfilled slot.
-  const beatText=beat=>{const word=caption(beatWords,state.feedback.kind,beat.word);if(word===beat.word)return word;const d=state.detail||{},n=d.streak??d.n,step=d.step;return word.replace(/s*x{n}/,finite(n)?' x'+n:'').replace(/s*{step}/,typeof step==='string'&&step?' '+step:'');};
+  const beatText=beat=>{const word=caption(beatWords,state.feedback.kind,beat.word);if(word===beat.word)return word;const d=state.detail||{},n=d.streak??d.n,step=d.step;return word.replace(/\s*x\{n\}/,finite(n)?' x'+n:'').replace(/\s*\{step\}/,typeof step==='string'&&step?' '+step:'');};
   const node=(tag,cls,value)=>{const e=doc.createElement(tag);e.className=cls;if(value!==undefined)e.textContent=value;return e;};
   const svg=(id,source='assets/v2/food/food-glyphs.svg')=>{const e=doc.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('aria-hidden','true');e.setAttribute('class','food-glyph');const u=doc.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href',new URL('../../../'+source,import.meta.url).href+'#'+id);e.append(u);return e;};
   const shape=(name)=>{const e=node('span','food-shape');e.dataset.shape=name;e.setAttribute('aria-hidden','true');return e;};
