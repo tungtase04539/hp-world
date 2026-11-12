@@ -392,6 +392,14 @@ function tapDetails(report) {
 const cell = value => String(value ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
 
 /** Pure, deterministic ranking. Input reports and their nested objects stay intact. */
+function shortCommand(command) {
+  if (typeof command !== 'string') return command;
+  const words = command.split(/\s+/).filter(Boolean);
+  const exe = (words.shift() ?? '').split(/[\/]/).pop();
+  const target = words.find(word => !word.startsWith('-'));
+  return target ? `${exe} ${target.length > 60 ? `${target.slice(0, 57)}...` : target}` : exe;
+}
+
 export function summarize(reports) {
   for (const report of reports) {
     if (report.schema !== TEST_RSS_SCHEMA || !Number.isSafeInteger(report.treePeakBytes) || report.treePeakBytes < 0) throw new Error('invalid RSS report');
@@ -403,7 +411,7 @@ export function summarize(reports) {
       wallMs: report.wallMs, exit: structuredClone(report.exit), timedOut: report.timedOut, ...tapDetails(report)}));
   const markdown = ['| Rank | File / label | Tree MiB | Peak PID command | Rusage MiB | Wall s | Exit | Tests / skips |',
     '| ---: | --- | ---: | --- | ---: | ---: | --- | --- |',
-    ...rankings.map(row => `| ${row.rank} | ${cell(row.label)} | ${row.treePeakMiB.toFixed(2)} | ${cell(row.peakPid?.command)} | ${row.rusageChildMaxBytes === null ? 'null' : (row.rusageChildMaxBytes / 1024 / 1024).toFixed(2)} | ${(row.wallMs / 1000).toFixed(2)} | ${cell(row.exit.code ?? row.exit.signal)} | ${row.testCounts.tests ?? '?'} / ${row.testCounts.skipped ?? '?'} |`)].join('\n');
+    ...rankings.map(row => `| ${row.rank} | ${cell(row.label)} | ${row.treePeakMiB.toFixed(2)} | ${cell(shortCommand(row.peakPid?.command))} | ${row.rusageChildMaxBytes === null ? 'null' : (row.rusageChildMaxBytes / 1024 / 1024).toFixed(2)} | ${(row.wallMs / 1000).toFixed(2)} | ${cell(row.exit.code ?? row.exit.signal)} | ${row.testCounts.tests ?? '?'} / ${row.testCounts.skipped ?? '?'} |`)].join('\n');
   return {schema: 'hp-test-rss-summary/1', rankings, markdown};
 }
 

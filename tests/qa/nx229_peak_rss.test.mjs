@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {spawn, spawnSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -12,7 +13,7 @@ const fixture = fileURLToPath(new URL('./fixtures/nx229/tree.mjs', import.meta.u
 const MiB = 1024 * 1024;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const temporary = t => {
-  const dir = fs.mkdtempSync(path.join(path.dirname(fixture), 'tmp-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nx229-'));
   t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   return dir;
 };
