@@ -1,4 +1,8 @@
-# NX142 / NYAf
+# NX142 / NYAf — NYAfFU follow-up
+
+NYAfFU (2026-11-12, Linux box) fixes the opt-in school flame ledger and raises the UBND sign above the flagpoles. NX142 now passes **26/26**, and the expanded producer group passes **39/39**. The complete Linux selection finishes **5,311 pass / 161 fail / 40 skip across 532 files**; failures and separate reruns are detailed below. Acceptance remains **NO-GO**: the box has no native GPU, and the required index edit invalidates I1 source hashes outside this task’s WRITE_SET. Current evidence is `/work/evidence/nyaffu/`; the original NYAf report below is historical. The follow-up results at the end supersede its current-status claims.
+
+## Original NYAf evidence (historical)
 
 The five registrations, opt-in policy, nineteen budget rows and one-shot late suppression are implemented. Acceptance is **NO-GO**. The merged schools queue four new flame trees rather than the aggregate two assumed by SPECCHK. Their incremental T3 ledger is **+1,606 triangles**, even after taking credit for every measured replaced mesh. The required index/registry changes also invalidate I1's read-only source pins. The full nineteen-module native scene, controlled images and T1 warm reload remain uncertified. No producer was pruned and no limit was raised.
 
@@ -110,3 +114,60 @@ Owner follow-up: reconcile the four-tree aggregate and positive T3 ledger with N
 Lessons: count k.plant output across **all** producers; distinguish mesh inventory from material draws; count far copies before freeze; preserve non-enumerable ledgers for sliced consumers; protect proc identity as well as keys; record the actual requested module list and final source hashes; match and pin the horizon projection before capture; inspect coach overlays and occlusion rather than trusting exit 0. The single-browser timebox needs sufficient host process lifetime as well as a child deadline.
 
 STATUS: NO-GO: T3 delta +1606, aggregate flame ceiling failure, read-only I1 source pins invalidated, and incomplete final-source full-scene GPU acceptance.
+
+## NYAfFU implementation and regression evidence — 2026-11-12
+
+The supplied noibo snapshot is `dd8449f2ef2b558f9d843326147bd4b6ea087602`. Preconditions were checked from file content: UBND is registered, the NX142 budget test exists, and I1’s finite landmark list includes all five new keys. No ancestry/admission checks were used. Only the five WRITE_SET paths are changed. `js/lm/bvviettiep.js`, all registry budget rows, `ASSETS_SHA` and the default opt-out policy retain their supplied bytes. No install, push, deployment or child agent was used.
+
+`schoolPlan` in `js/lm/index.js` retains the first proposed flame tree per opt-in school before installing the plan. It applies to the real worker, cache hits and local/rejected-worker fallback; standalone producer proposals stay intact. The installed plan and published tree positions/count/triangle metadata agree. The historical source-slice `installPlan` consumer still runs unchanged. UBND uses the task’s allowed vertical alternative: the 21 m sign moves from 8.8–10.1 m to 9.5–10.8 m above local base, clearing the 9 m poles and 8.8 m flags while retaining every pole station and the same buffers/calls.
+
+| Final ledger | T3 | T1 |
+|---|---:|---:|
+| Five builder buffers | 8,464 | 6,700 |
+| Two actually queued flame trees | 2,112 | 1,124 |
+| Independently pinned removed geometry | 11,082 | 11,082 |
+| Incremental world delta | **−506** | **−3,258** |
+| All nineteen plus queued trees | 283,872 / 300,000 | 126,151 / 130,000 |
+
+`tests/nx142_lm_budget.test.mjs` obtains the actual installed queue from the integration hook and explicitly asserts `delta <= 0` at both tiers; it retains the aggregate tree ceiling, every module/budget pin, all 96 golden-frustum rows, and the default opt-out check. A geometry assertion checks that the entire UBND sign sits above the pole height. Hook assertions check one tree per school and matching published metadata in fallback, worker transport and rejected-worker cases.
+
+Commands and persistent evidence:
+
+- `node --test --test-concurrency=1 tests/lm/nx142_wave3_register.test.mjs tests/nx142_lm_budget.test.mjs`: **26 pass / 0 fail / 0 skip** (`nx142-final.tap`). The same final regressions against supplied baseline production files give **17 pass / 9 fail**, with behavioral tree-count failures (`final-regressions-on-baseline.log`).
+- Expanded group adding `nx122_ubnd`, `nx123_rap78`, `nx125_schools`: **39 pass / 0 fail / 0 skip** (`focused-all-final.tap`).
+- `node --import ./tests/net/register.mjs tools/lm_check.mjs --json /work/evidence/nyaffu/lm-check.json`: all nineteen at T3/T1 pass; totals 281,760 and 125,027 before external trees (`lm-check.log`). `cpu-T3.log` / `cpu-T1.log` contain the actual hook queue, 96 camera matrices and explicit ledgers.
+- `node tools/waterbfs.mjs`: **5/5 reachable**, exit 0 (`waterbfs.log`).
+
+## NYAfFU GPU availability and corrected harness
+
+`GPU check: gpusmoke` cannot produce native evidence in this container. No GPU tool/connector or `/dev/dri` is exposed. The available `phaseD/gpusmoke.mjs --once NYAfFU --no-redo --no-log --mode laptop` exits 2 because there is no `NNN-NYAfFU.done` queue record (`gpusmoke-attempt.log`). No host GPU was contacted and no queue/admission receipt was invented. `/opt/box/env-probe.mjs --smoke` records Chromium 156.0.8078.73, WebGL2 and ANGLE SwiftShader (`box-renderer-probe.json`). The actual gpusmoke `finalize` rejects that renderer with `verdict: error` (`gpusmoke-result.json`). The revised NX142 `--gpu` entry runs only on Linux, uses final source without historical Git-object dependencies, and fails its preflight when no hardware WebGL2 renderer is available (`native-final/gpusmoke-preflight.json`, `native-final/verdict.json`). It does not certify software rendering.
+
+The corrected harness uses all nineteen keys in `lmproc=only:...`, records final source SHA-256 values, uses the actual school/cinema/hospital gate targets, samples neighboring roof bounds for other views, pins near/far to **0.1/16000** through horizon writes, and verifies camera matrices before each shot. Both cold and warm acceptance paths cover all five keys at close 10:00, close 21:00 and far 10:00 for T3/T1. T1 uses phone portrait and explicitly clicks **“Vẫn chơi màn hình dọc”**. It sets `hp3d.coach.enabled=off` (the runtime’s representation of false), calls `resident.coach.setEnabled(false)`, and verifies hidden coach banners. Shader/attribute observations use the existing gpusmoke observer. Warm reload requires all nineteen cache hits.
+
+Functional evidence is deliberately separate. `/opt/box/game-shot.mjs --name nyaffu-all19` loaded all nineteen at T1, entered the game and passed with zero page/console errors, zero same-origin JS/GLB failures and zero failed final GLB loads (`/work/evidence/shots/nyaffu-all19/summary.json`). Its Opera-House overview has a coach banner and is **not** controlled visual acceptance. A targeted phone run captured and inspected the actual THCS Ngô Quyền gate at 10:00 and Rạp Tháng Tám frontage at 21:00 with the requested lens and no coach (`functional/`, `shots.json`); its first far view hit a released CPU geometry array, now corrected to reuse saved bounds. `functional-final/` preserves a subsequent 300 s software boot timeout, with zero page/console/resource errors. Neither attempt certifies the full native matrix, T3, far shots, warm cache or visual approval. Native acceptance remains unavailable.
+
+## NYAfFU Linux isolation and selected tests
+
+The supplied Windows `ERR_UNSUPPORTED_ESM_URL_SCHEME` failures for G3a and NX126 registered boot are pre-existing host failures and are not used as candidate evidence. On Linux, NX126 registered boot and both hospital tiers pass; `gfx_xb5b8_contract` passes all 26 cases (`final-linux-isolation.tap`). G3a/G3c, G4a/G4b and I1c fail their actual off-graph checks because the mandatory index change invalidates its SHA-256 in read-only `tools/qa/i1_offgraph.mjs`. They report unknown computed edges for both the index loader and worker loader. The finite list already contains all nineteen, but its complete-source pins still apply. Finalizing this follow-up requires an owner to update the pins; no guard/assertion was bypassed. NX21’s dependent mutation/export cases consequently also fail.
+
+Baseline observations are kept distinct: `baseline-linux-isolation.tap` began before edits and contains 95 pass / 2 fail, but its late NX21 source-export fixture overlapped the edit and is not valid proof that those two failures were pre-existing. A separate exact source snapshot under `/work/nyaf-baseline` passes the direct G3/G4/I1 graph checks; its combined NX21 test process failed under box pressure (`base-snapshot-linux.tap`). The isolated repeat, `base-nx21-solo.tap`, finishes **47 pass / 0 fail / 0 skip**. Direct candidate checks finish **14 pass / 5 fail** (`final-isolation-direct.tap`); the five failures are G3a, G3c, G4a I1, G4b I1 and I1c offGraph. The earlier combined candidate run records **56 pass / 41 fail**, including dependent NX21 cases. No Windows URL-scheme excuse is applied to the new I1 pin regression.
+
+The complete NYAf selection finishes **5,311 pass / 161 fail / 40 skip, 532 files in 67 chunks** (66 eight-file chunks plus four files). All 67 raw `TEST_SELECT` footers are present. The manifest has no duplicate/omitted files and covers the final diff's 511-file selection (`selected-final-result.json`). Thirty-eight files report failures, including imported isolation tests; `selected-failures.json` lists every failing file and chunk, and `selected-summary.json` retains all counts. Initial failures and interrupted attempts remain preserved; later reruns do not replace their counts.
+
+The primer selector is `/work/attach/primer/test_select.mjs`. Its `--files` selection includes index, registry, UBND, both changed NX142 tests and this report, giving the NYAf superset **532/1426, full=no** (`selected.json`, `selector-info.log`). The final five-file diff against supplied snapshot `dd8449f2ef2b558f9d843326147bd4b6ea087602` selects **511/1426, full=no** (`selector-committed.json`). The evidence-only command `node /work/evidence/nyaffu/run-chunks.mjs child <chunk.json>` invokes the primer's exported `runTests` with normal group/preload handling, concurrency 1 and a 300 s default test timeout. Individual longer test timeouts still apply. Separate server/client/v2 processes are bounded by the box memory limit; no agents were used. No full suite was requested or run.
+
+Additional failure comparisons: exact baseline source reproduces the anticheat TOUR route's 503 versus expected 200 (`base-anticheat.tap`), the first NX145 real world-buy route's identical 503 (`base-nx145-one.log`), the E10 ungated host-input census (`base-e10-gitlist.tap`), and XB2a's unadmitted `ao_geometry.js -> dialects.js` edge (`base-gfx-xb2a-gitlist.tap`). These individual reproductions do not classify every other server 503. Baseline census scans use the supplied repository's read-only Git index against the exact source snapshot; an earlier XB2a run without that index skips its consumer scan and is not used as passing evidence. The i18n scanner reports the same pre-existing UBND title literal/fingerprint and 9,657 total findings on both baseline and candidate (`i18n-base-candidate.json`). No source, assertion or allowlist was changed for these failures.
+
+Node24/PGlite also terminates some selected file processes after successful assertions with only `test failed`. A QA-only preload uses the documented serial-Wasm flags, without changing application flags or assertions. A separate five-file repeat yields 20 pass / 1 fail: DM, emotes, guest nickname and homes pass, while I1b boot still terminates (`server-native-recheck.log`). These reruns are separate evidence, not replacements for the selected footer.
+
+Other limits are explicit in the raw logs. NX151/NX152 cannot load supplied uWebSockets because its binary requires `GLIBC_2.38`; NX151's plain server geometry import also lacks a bare `three` resolver (`selected-17.log`). NX153 telemetry requires absent Git object `63f855fcbf65622f42e717c4e9eb816a7bc91f84` (`selected-47.log`). NX154's mandatory pre-overlay loader is absent in both candidate and exact baseline (`selected-62.log`, `base-nx154-pre-overlay.log`); NX34b likewise lacks its mandatory pinned source (`selected-63.log`). The world-cache browser closes while waiting for readiness, NX83 exceeds 300 s, and NXJc lacks its required production measurement/saving rows (`selected-34.log`, `selected-45.log`, `selected-49.log`). Their behavioral causes, remaining server failures and process terminations are not broadly excused as pre-existing. The forty skips include unavailable uWS/PostgreSQL/PowerShell, Pillow/macOS tools, pinned assets/storage and optional authored attachments; they are not passing evidence. Raw skip messages are retained in each chunk and `selected-skips.json`.
+
+One selected failure was caused by this run's orchestration: a report-only commit changed HEAD between I1e's two public-plan reads, so generated boot metadata contained two different SHA values (`i1e-head-race.json`, `selected-58.log`). The isolated repeat on stable HEAD passes **1/1**, exit 0 (`i1e-stable-head.log`, `final-rechecks.json`); its original failure stays in the footer. I1e's separate off-graph failure remains the candidate-owned I1 pin regression. No further commit occurred during that repeat.
+
+`source-final.json` records final hashes and confirms byte identity for the hospital builder, complete registry/budgets, assets module and read-only I1 tool. All selected runners and owned browsers have finished. The native matrix and owner-reviewed I1 pin update remain required; this follow-up does not change defaults or claim their acceptance.
+
+```text
+TEST_SELECT pass=5311 fail=161 files=532 skip=40
+```
+
+STATUS: NO-GO: native GPU evidence unavailable; required index change invalidates I1 source pins outside WRITE_SET; complete Linux selection contains the failures detailed above.
