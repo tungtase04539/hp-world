@@ -7,6 +7,7 @@ import {zoneOf} from '../../../../../js/shared/v2/world/objects.js';
 import {streetEventsAt,streetModifiers} from '../../../../../js/shared/v2/world/street.js';
 import {createI1JobWeather} from './weather.js';
 import {createI1FoodPorts} from './providers.js';
+import {readDeviceKey} from './device_key.js';
 
 const read=name=>JSON.parse(fs.readFileSync(new URL('../../../../../content/v2/'+name+'.json',import.meta.url),'utf8'));
 const fail=code=>{throw Object.assign(Error(code),{status:409});};
@@ -124,6 +125,32 @@ export async function createI1JobComposition(app,options={}){
   });
   const mixedContexts=new WeakMap(),mixedPlaytime=new WeakMap(),mixedWeather=new WeakMap();
   const session=id=>get('social')?.sessionOf(id)??get('sessions')?.byAccount?.get(id);
+  const deviceReads=new WeakMap();
+  const pending=s=>{
+    if(!deviceReads.has(s))deviceReads.set(s,Promise.resolve().then(async()=>{
+      if(s.deviceId!==undefined)return;
+      let key=null;
+      try{key=await readDeviceKey(app.db,s.accountId);}
+      catch{try{app.log?.warn?.('i1_device_key_read_failed');}catch{}}
+      s.deviceId=key;
+    }));
+    return deviceReads.get(s);
+  };
+  // READY announces a Session once. Takeover/RESUME reuse both its key and
+  // pending read; a reader before READY can start that same read itself.
+  const offDeviceJoin=app.bus?.on?.('player:join',({session:s}={})=>{
+    if(s&&s.deviceId===undefined)void pending(s);
+  });
+  if(offDeviceJoin)app.onStop(offDeviceJoin);
+  const prime=()=>{
+    for(const s of get('sessions')?.byAccount?.values()??[]){
+      if(s.state==='active'&&s.deviceId===undefined)void pending(s);
+    }
+  };
+  // During registration I1's host services remain lazy until start. A late
+  // composition on an already-started app must catch up immediately instead.
+  if(app.stop===null&&app.bus?.once)app.onStop(app.bus.once('start',prime));
+  else prime();
   const mixed={tables,weatherOf,authority:{
     async context(id){
       const s=session(id),ctx=await get('quest3Authority')?.context(id);
@@ -138,7 +165,10 @@ export async function createI1JobComposition(app,options={}){
       return {...ctx,position:{x:s.entity.x,z:s.entity.z},weather:sampled.weather,
         weatherState:sampled.weather.kind??'clear'};
     },
-    sessionOf:session,deviceIdOf:id=>session(id)?.deviceId??null,
+    sessionOf:session,deviceIdOf:async id=>{
+      const s=session(id);if(!s)return null;
+      await pending(s);return session(id)===s?(s.deviceId??null):null;
+    },
   },playtime:{
     async usedTodayS(id){
       const s=session(id),used=await get('playtime')?.usedTodayS(id);

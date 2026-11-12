@@ -89,6 +89,7 @@ export function startI1Client(game,deps={}){
         ...(deps.storage===undefined?{}:{storage:deps.storage})});
       allowProducers();
       so=startSo(game);await so.ready;check();
+      if(solo){const {createSoloGoals}=await import('../solo/goals.js'),{installSoloRoadmap}=await import('../../phone/rep.js');check();own('goals',createSoloGoals({store:solo.store,readFacts:()=>game.v2Origin?.facts?.(),soState:()=>so.state,jobs:prepared.tables.jobs.rows,current:()=>!disposed&&sameIdentity()}));releases.push(installSoloRoadmap(game));}
       // Photo4 is lazy on the default path. Only enabled I1 sessions prepare
       // its existing openPhoto instance, without displaying a second camera.
       const {createPhotoJobHost}=await import('../../jobs4/service/photo_host.js');check();

@@ -232,7 +232,7 @@ test('G0b enabled v2push targets one capable account or exact area; malformed fr
     run.app.bus.emit('v2push', toV2Push('v2.lot.changed', { area: 'K1', lotId: 'lot.k1.a', occupied: true }));
     assert.equal(a.events().length, 2); assert.equal(b.events().length, 0); assert.equal(old.events().length, 0);
     const count = a.bytes.length;
-    for (const bad of [null, {}, { ...message, type: 63 }, { ...message, type: 81 }, { ...message, type: 64.5 }, { ...message, args: Array(9).fill(0) }, { ...message, args: Array(1) }, { ...message, args: [NaN] }, { ...message, args: [2147483648] }, { ...message, args: '1' }, { ...message, target: { accountId: a.id, area: 'K1' } }, { ...message, target: Object.assign(Object.create({area:'K1'}),{unknown:1}) }, { ...message, caps: 0 }]) assert.doesNotThrow(() => run.app.bus.emit('v2push', bad));
+    for (const bad of [null, {}, { ...message, type: 63 }, { ...message, type: 82 }, { ...message, type: 64.5 }, { ...message, args: Array(9).fill(0) }, { ...message, args: Array(1) }, { ...message, args: [NaN] }, { ...message, args: [2147483648] }, { ...message, args: '1' }, { ...message, target: { accountId: a.id, area: 'K1' } }, { ...message, target: Object.assign(Object.create({area:'K1'}),{unknown:1}) }, { ...message, caps: 0 }]) assert.doesNotThrow(() => run.app.bus.emit('v2push', bad));
     assert.equal(a.bytes.length, count);
     run.app.bus.emit('v2push', { ...message, target: { accountId: old.id } });
     assert.equal(old.events().length, 0);
@@ -243,7 +243,7 @@ test('G0b enabled v2push targets one capable account or exact area; malformed fr
     gateway.open(resumed);gateway.message(resumed,encodeHello(w,{resumeToken:a.resumeToken,tier:1}),true);
     for(let i=0;i<300&&a.session.conn!==resumed;i++)await new Promise(resolve=>setTimeout(resolve,10));
     assert.equal(a.session.conn,resumed);assert.equal(a.session.caps,0);
-    const v2Frames=()=>resumedBytes.filter(bytes=>bytes[0]===S2C.EVENT).map(bytes=>decodeS2C(bytes)).filter(frame=>frame.type>=64&&frame.type<=80);
+    const v2Frames=()=>resumedBytes.filter(bytes=>bytes[0]===S2C.EVENT).map(bytes=>decodeS2C(bytes)).filter(frame=>frame.type>=64&&frame.type<=81);
     run.app.bus.emit('v2push',message);assert.equal(v2Frames().length,0);
     gateway.message(resumed,encodeAction(w,2,ACTION.CAPS,0,CAPS.SOCIAL1|CAPS.V2),true);
     assert.equal(a.session.caps&CAPS.V2,CAPS.V2);
