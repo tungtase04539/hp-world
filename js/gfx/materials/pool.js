@@ -60,8 +60,8 @@ export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,targe
      // Its RGBA fallback needs the DataTexture CPU branch (no pixel-buffer copy).
      let source=src;
      if(target.format===RGBAFormat){const m=src.mipmaps[level];source=new DataTexture(m.data,m.width,m.height,RGBAFormat,UnsignedByteType);source.flipY=false;}
-     renderer.copyTextureToTexture(source,texture,null,new Vector3(0,0,layer),0,level);
-     if(source!==src)source.dispose();
+     try{renderer.copyTextureToTexture(source,texture,null,new Vector3(0,0,layer),0,level);}
+     finally{if(source!==src)source.dispose();}
     }
    }
    queue.shift();src.dispose();
