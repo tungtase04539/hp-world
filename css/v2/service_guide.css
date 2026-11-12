@@ -19,9 +19,9 @@
 .g6-guide-controls > button { position:absolute; pointer-events:auto; white-space:normal; font-size:13px; padding:8px; }
 .g6-guide-walk { left:32px; bottom:110px; width:120px; height:120px; min-width:120px; border-radius:50%; border:3px double var(--ink); }
 .g6-guide-gather { right:36px; bottom:126px; width:72px; height:72px; min-width:72px; border-radius:50%; }
-.g6-guide-pace { right:132px; bottom:100px; width:64px; height:56px; }
-.g6-guide-tell { right:28px; bottom:218px; width:64px; height:56px; }
-.g6-guide-next { right:132px; bottom:210px; width:88px; height:56px; }
+.g6-guide-pace { right:132px; bottom:100px; width:64px; height:auto; min-height:56px; }
+.g6-guide-tell { right:28px; bottom:218px; width:64px; height:auto; min-height:56px; }
+.g6-guide-next { right:132px; bottom:210px; width:88px; height:auto; min-height:56px; }
 .g6-guide-frame[data-left-handed="true"] .g6-guide-walk { left:auto; right:32px; }
 .g6-guide-frame[data-left-handed="true"] .g6-guide-gather { right:auto; left:36px; }
 .g6-guide-frame[data-left-handed="true"] .g6-guide-pace { right:auto; left:132px; }
@@ -36,9 +36,9 @@
   .g6-guide-reading { max-height:76px; font-size:12px; }
   .g6-guide-walk { left:24px; top:652px; bottom:auto; }
   .g6-guide-gather { right:36px; top:692px; bottom:auto; }
-  .g6-guide-pace { right:132px; top:716px; bottom:auto; }
-  .g6-guide-tell { right:28px; top:608px; bottom:auto; width:56px; }
-  .g6-guide-next { right:132px; top:620px; bottom:auto; width:72px; }
+  .g6-guide-pace { right:132px; top:716px; bottom:auto; height:auto; min-height:56px; }
+  .g6-guide-tell { right:28px; top:608px; bottom:auto; width:64px; }
+  .g6-guide-next { right:132px; top:620px; bottom:auto; width:84px; }
   .g6-guide-frame[data-left-handed="true"] .g6-guide-walk { right:24px; }
 }
 @media (max-height:500px) and (orientation:landscape) {
@@ -51,9 +51,9 @@
   .g6-guide-reading { max-height:26px; font-size:11px; margin:4px 0 0; }
   .g6-guide-walk { left:42px; top:240px; bottom:auto; }
   .g6-guide-gather { right:36px; top:270px; bottom:auto; }
-  .g6-guide-pace { right:132px; top:304px; bottom:auto; width:64px; height:56px; }
-  .g6-guide-tell { right:28px; top:190px; bottom:auto; width:56px; }
-  .g6-guide-next { right:132px; top:200px; bottom:auto; width:72px; }
+  .g6-guide-pace { right:132px; top:304px; bottom:auto; width:64px; height:auto; min-height:56px; }
+  .g6-guide-tell { right:28px; top:190px; bottom:auto; width:64px; }
+  .g6-guide-next { right:132px; top:200px; bottom:auto; width:84px; }
   .g6-guide-frame[data-left-handed="true"] .g6-guide-walk { right:42px; }
   .g6-guide-frame[data-left-handed="true"] .g6-guide-itinerary,
   .g6-guide-frame[data-left-handed="true"] .g6-guide-story-panel { left:230px; right:180px; }
