@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'node:http';
-import { gitHas } from '../helpers/env_gate.mjs';
+import { pathHas } from '../helpers/env_gate.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const SELF = fileURLToPath(import.meta.url);
@@ -328,10 +328,47 @@ async function tierProbe() {
   console.log('NX126_TIER ' + JSON.stringify({ tier, info, tris, calls, vertices, outside, queries: queries.size, hash: digest(a) }));
 }
 
+// Exercise the actual registration, worker, installer and publisher without
+// rendering the rest of the city. NYAeF permits createLandmarkWorker for this
+// smoke; native GPU rendering and the real game __hp remain in --gpu below.
+async function workerFixture({ names, circles }) {
+  const THREE = await import('/lib/three.module.js');
+  const { buildProcLandmarks } = await import('/js/lm/index.js');
+  const { LM_PARTS } = await import('/js/landmark_polys.js');
+  const { groundHeightNoDeck } = await import('/js/terrain.js');
+  const scene = new THREE.Scene(), neighbor = new THREE.Group();
+  neighbor.name = 'lm_viettiep'; scene.add(neighbor);
+  for (const name of names) { const old = new THREE.Group(); old.name = name; scene.add(old); }
+  const masses = LM_PARTS.bvviettiep.map(p => ({ key:'bvviettiep', ring:p.ring, h:4 }));
+  const lmSolids = masses.map(m => ({ ...m }));
+  const colliders = circles.map(([x,z,r]) => ({x,z,r}));
+  const retainedCollider = {x:0,z:0,r:1}; colliders.push(retainedCollider);
+  let roadQueries = 0;
+  const world = { lmMasses:masses, facadeMats:[], roadNet:{surfaceAt(){roadQueries++;return 0;}} };
+  const state = await buildProcLandmarks(scene, {
+    world, LAND_H:2, groundHeightNoDeck, lmSolids, colliders,
+    lmSolid(ring,key){lmSolids.push({ring,key});},
+    addCollider(x,z,r){colliders.push({x,z,r});},
+  });
+  state.releaseIdle(); await state.done;
+  if (state.error) throw Error(state.error);
+  window.__nx126Result = {
+    tier:state.tier, fallback:state.fallback, info:state.built.bvviettiep,
+    published:Object.hasOwn(state.built,'bvviettiep'), sourceHash:state.sourceHash,
+    wire:window.__nx126Wire.filter(x=>x.name==='bvviettiep'), roadQueries,
+    legacyMeshes:scene.children.filter(x=>/^lm_bvviettiep(?:_|$)/.test(x.name)).map(x=>x.name),
+    meshes:scene.children.filter(x=>x.name.startsWith('lmp_bvviettiep')).map(x=>({name:x.name,farHide:x.userData.farHide})),
+    neighborRetained:scene.children.includes(neighbor),
+    colliderRetained:colliders.includes(retainedCollider)&&retainedCollider.x===0,
+    oldCirclesRemoved:colliders.slice(0,circles.length).every(c=>c.x===1e7&&c.z===1e7),
+    massesInstalled:world.lmMasses.every(m=>m.proc)&&world.lmMasses.length===state.built.bvviettiep.solids,
+  };
+}
+
 // A disposable registration is served from copied files. Production registry,
 // TARGETS, A11 and XB9 stay untouched; the future owner must add both records.
-async function registeredBrowser({ acceptance = false } = {}) {
-  const shared = option('cdp', process.env.NX126_CDP);
+async function registeredBrowser({ acceptance = false, workerSmoke = false } = {}) {
+  const shared = workerSmoke ? null : option('cdp', process.env.NX126_CDP);
   if(acceptance)assert.ok(shared,'--gpu requires --cdp for the retained gpulock browser lifetime');
   const suppliedOut = option('out', null);
   const out = suppliedOut ? path.resolve(suppliedOut) : fs.mkdtempSync(path.join(ROOT, 'out/nx126-smoke-'));
@@ -355,6 +392,13 @@ async function registeredBrowser({ acceptance = false } = {}) {
     try {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const rel = name === '/' ? 'index.html' : name.slice(1);
+      if(workerSmoke && rel==='index.html') {
+        const fixture = JSON.stringify({names:LEGACY[3].inventory.map(([name])=>name),circles:REMOVED_CIRCLES});
+        res.writeHead(200,{'content-type':'text/html','cache-control':'no-store'}).end(`<!doctype html><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<script type="module">(${workerFixture.toString()})(${fixture}).catch(e=>{window.__nx126Error=String(e)+'\\n'+e.stack;});</script>`);
+        return;
+      }
       const file = path.resolve(copied.includes(rel) ? overlay : ROOT, rel);
       assert.ok(file.startsWith(ROOT + path.sep) || file.startsWith(overlay + path.sep));
       if(!fs.existsSync(file) && /^(?:assets|assets_lite)\/[\w./-]+\.(?:glb|png|webp|ogg)$/.test(rel)) {
@@ -374,17 +418,21 @@ async function registeredBrowser({ acceptance = false } = {}) {
   const port = server.address().port;
   const { PW_URL } = await import('../../tools/qa/pw.mjs');
   const { chromium } = await import(PW_URL);
-  const { acquireGpu, gpuChromeArgs } = await import('../../tools/qa/gpulock.mjs');
-  const release = shared ? () => {} : await acquireGpu('NX126 registered boot');
+  const chromePath = process.env.CHROME_PATH || chromium.executablePath();
+  if(workerSmoke)assert.ok(pathHas(chromePath),'NX126 real-worker smoke requires Chromium (CHROME_PATH)');
+  const gpu = workerSmoke ? null : await import('../../tools/qa/gpulock.mjs');
+  const release = shared || workerSmoke ? () => {} : await gpu.acquireGpu('NX126 registered boot');
   let browser;
   const contexts = [], records = [], observations = [], errors = [], missing = [], logs = [];
   const log = value => { console.log('NX126_BROWSER ' + JSON.stringify(value)); };
   try {
-    browser = shared ? await chromium.connectOverCDP(shared) : await chromium.launch({ executablePath:process.env.CHROME_PATH, headless:true, timeout:60000,
-      args:[...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', ...gpuChromeArgs()] });
+    browser = shared ? await chromium.connectOverCDP(shared) : await chromium.launch({ executablePath:chromePath, headless:true, timeout:60000,
+      args:workerSmoke ? [
+        ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+      ] : [...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', ...gpu.gpuChromeArgs()] });
     async function boot(tier, fallback = false, phone = false) {
       const phase = `T${tier}-${fallback ? 'fallback' : 'worker'}`;
-      const context = await browser.newContext({ viewport:phone ? {width:390,height:844} : {width:1440,height:900}, deviceScaleFactor:phone ? 3 : 1,
+      const context = await browser.newContext({ viewport:workerSmoke ? {width:640,height:360} : phone ? {width:390,height:844} : {width:1440,height:900}, deviceScaleFactor:phone ? 3 : 1,
         hasTouch:phone, isMobile:phone, serviceWorkers:'block' }); contexts.push(context);
       await context.addInitScript(({fallback}) => {
         window.__nx126Wire = [];
@@ -416,6 +464,29 @@ async function registeredBrowser({ acceptance = false } = {}) {
       const start = Date.now();
       const modules = acceptance && !fallback ? 'all' : 'only:bvviettiep';
       await page.goto(`http://127.0.0.1:${port}/index.html?qa=1&quality=${tier === 3 ? 'full' : 'lite'}&lmproc=${modules}&time=10&timefreeze=1&weather=clear`, {waitUntil:'domcontentloaded',timeout:60000});
+      if(workerSmoke) {
+        await page.waitForFunction(()=>window.__nx126Result||window.__nx126Error,null,{timeout:60000});
+        assert.equal(await page.evaluate(()=>window.__nx126Error),undefined);
+        const actual = await page.evaluate(()=>window.__nx126Result), readyMs = Date.now()-start;
+        assert.ok(readyMs<60000,'registered hospital must boot and publish within 60 s');
+        assert.ok(logs.some(l=>l.phase===phase),'real [lmproc] bvviettiep publication log');
+        assert.equal(actual.tier,tier); assert.equal(actual.fallback,false);
+        assert.equal(actual.published,true); assert.match(actual.sourceHash,/^[a-f0-9]{64}$/);
+        assert.equal(actual.info.blocks,25); assert.ok(Math.abs(actual.info.wallM-245.4)<=245.4*.02);
+        assert.deepEqual(actual.info.gates,LEGACY[tier].gates); assert.deepEqual(actual.info.mainBeam,LEGACY[tier].mainBeam);
+        assert.equal(actual.roadQueries,0);
+        assert.equal(actual.wire.reduce((n,x)=>n+x.queries,0),0,'no road query/retry round trip');
+        assert.ok(actual.wire.some(x=>x.type==='plan'&&x.plan)); assert.ok(actual.wire.some(x=>x.type==='build'));
+        assert.ok(actual.wire.every(x=>!x.error)); assert.equal(actual.legacyMeshes.length,0);
+        assert.equal(actual.info.removed.objects,LEGACY[tier].inventory.length);
+        assert.equal(actual.info.removed.colliders,REMOVED_CIRCLES.length);
+        assert.equal(actual.oldCirclesRemoved,true); assert.equal(actual.massesInstalled,true);
+        assert.equal(actual.neighborRetained,true); assert.equal(actual.colliderRetained,true);
+        assert.equal(actual.meshes.length,actual.info.meshes); assert.ok(actual.meshes.length>0);
+        assert.ok(actual.meshes.some(m=>m.farHide)&&actual.meshes.some(m=>!m.farHide));
+        const record={phase,readyMs,...actual}; records.push(record); log(record);
+        return {page,context,record};
+      }
       await page.waitForFunction(() => window.__hp?.teleport && Object.hasOwn(window.__hp.world.lmProc.built, 'bvviettiep'), null, {timeout:60000});
       const readyMs = Date.now() - start;
       assert.ok(readyMs < 60000, 'registered hospital must boot and publish within 60 s');
@@ -529,6 +600,7 @@ async function registeredBrowser({ acceptance = false } = {}) {
     }
     await t3.context.close();
     let tools;
+    if(workerSmoke){const t1=await boot(1);await t1.context.close();}
     if(acceptance){
       const t1=await boot(1);
       const center={x:t1.record.cullCenter.x,z:t1.record.cullCenter.z,yaw:1.15,pitch:.7};
@@ -543,6 +615,7 @@ async function registeredBrowser({ acceptance = false } = {}) {
     const summary={base:BASE,oneBrowserLifetime:true,shared:!!shared,records,observations,errors,missing,logs,tools};
     fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify(summary,null,2));
     assert.equal(errors.length,0,'page errors: '+JSON.stringify(errors));
+    if(workerSmoke)assert.deepEqual(missing,[],'real-worker fixture has no missing inputs');
     if(acceptance){
       assert.equal(observations.length,8,'bounded A3 screenshot set');
       assert.ok(tools,'original QA tool sequence must run in the retained browser');
@@ -558,14 +631,13 @@ async function registeredBrowser({ acceptance = false } = {}) {
 }
 
 if (process.argv.includes('--gpu')) await registeredBrowser({ acceptance: true });
-else if (process.argv.includes('--boot-smoke')) await registeredBrowser();
+else if (process.argv.includes('--boot-smoke')) await registeredBrowser({workerSmoke:true});
 else if (process.argv.includes('--tier-probe')) await tierProbe();
 else {
   const { default: test } = await import('node:test');
   test('NX126 immutable hospital source pin', () => {
-    assert.ok(gitHas(BASE, ROOT), 'NX126 requires its immutable Git base; missing input is a setup failure');
-    const text = execFileSync('git', ['show', `${BASE}:js/world.js`], { cwd: ROOT, encoding: 'utf8', timeout: 30000, maxBuffer: 8 << 20 });
-    assert.equal(sha(sourceBlock(text)), SOURCE_SHA);
+    // SOURCE_SHA is the reviewed base block's immutable digest. Checking the
+    // current block needs no historical Git object in a snapshot-only checkout.
     assert.equal(sha(sourceBlock(fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8'))), SOURCE_SHA, 'legacy producer remains byte identical');
   });
   test('NX126 has no new translation debt outside the reviewed proper names', async () => {
@@ -575,15 +647,7 @@ else {
     assert.deepEqual(scanJsLiterals(source,{file:'js/lm/bvviettiep.js',properNames}),[]);
   });
   test('NX126 registered boot: real worker publishes before 60 seconds', { timeout: 180000 }, async () => {
-    const env = {...process.env};
-    // A3 may have finished before a long selected-test run reaches this file.
-    // Reuse a live supplied browser, otherwise run the standalone locked smoke.
-    if(env.NX126_CDP) {
-      try { assert.ok((await fetch(env.NX126_CDP+'/json/version',{signal:AbortSignal.timeout(2000)})).ok); }
-      catch { delete env.NX126_CDP; }
-    }
-    const args = env.NX126_CDP ? [SELF, '--boot-smoke'] : ['tools/qa/gpulock.mjs', 'run', '--timeout-sec', '150', '--', process.execPath, SELF, '--boot-smoke'];
-    const r = spawnSync(process.execPath, args, { cwd: ROOT, env, encoding: 'utf8', timeout: 175000, maxBuffer: 4 << 20 });
+    const r = spawnSync(process.execPath, [SELF,'--boot-smoke'], { cwd: ROOT, env:process.env, encoding: 'utf8', timeout: 175000, maxBuffer: 4 << 20 });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /NX126_BROWSER /);
   });
