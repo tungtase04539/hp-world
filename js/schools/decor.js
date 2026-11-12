@@ -126,7 +126,7 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
     for (let i = 0; i < count; i++) {
       const row = rows[i];
       pose.position.set(row.x, row.y + row.h + .2, row.z); pose.rotation.set(0, row.th, 0);
-      pose.scale.set(row.w + .6, .8, 1); pose.updateMatrix(); bannerMesh.setMatrixAt(i, pose.matrix);
+      pose.scale.set(row.w + .6, Math.min(1, Math.max(.6, (row.w + .6) / 8)), 1); pose.updateMatrix(); bannerMesh.setMatrixAt(i, pose.matrix);
       // Encode gate width in the matrix; the shader keeps each side run 8 m long.
       pose.position.y = row.y; pose.scale.set(row.w, 1, 1); pose.updateMatrix(); buntingMesh.setMatrixAt(i, pose.matrix);
     }
