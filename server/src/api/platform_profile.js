@@ -6,13 +6,13 @@ import {lockCommandAccounts} from '../game/talent/command-locks.js';
 export async function register(app) {
   let photoBusy = false;
   const platform=()=>app.get('platform');
-  const account=req=>platform().account(req);
+  const account=(req,options)=>platform().account(req,options);
   const canRead=async(viewer,target)=>{
     if(viewer!==target && await app.db.one("SELECT 1 FROM social_blocks WHERE kind='block' AND ((account_id=$1 AND target_id=$2) OR (account_id=$2 AND target_id=$1))",[viewer,target])) throw httpError(404,'not_found');
   };
-  app.http.get('/v1/platform/profile/me',async req=>({id:await account(req)}));
+  app.http.get('/v1/platform/profile/me',async req=>({id:await account(req,{gate:false})}));
   app.http.post('/v1/platform/profile/:id/report',async req=>{
-    const id=await account(req),target=req.params.id;
+    const id=await account(req,{gate:false}),target=req.params.id;
     if(!isUuid(target)||target===id)throw httpError(400,'bad_report');
     const session=app.get('social').sessionOf(id);
     if(!session)throw httpError(403,'not_online');
@@ -33,11 +33,11 @@ export async function register(app) {
     const stamps=(await app.db.query('SELECT landmark_id FROM passport_stamps WHERE account_id=$1 ORDER BY landmark_id LIMIT 20',[id])).rows.map(x=>x.landmark_id);
     // D10 guild adapter; the profile can render before that feature is merged.
     const guild=app.has('guild') ? await app.get('guild').profileName?.(id) : null;
-    const talentProfile=app.has('talents')&&req.headers.authorization?await app.get('talents').profile(await account(req),id):null;
+    const talentProfile=app.has('talents')&&req.headers.authorization?await app.get('talents').profile(viewer,id):null;
     return {...row,stamps,guild:guild||null,...(talentProfile?{talents:talentProfile}:{})};
   });
   app.http.get('/v1/platform/photos',async req=>{
-    const id=await account(req);
+    const id=await account(req,{gate:false});
     return (await app.db.query('SELECT id,created_at FROM game.player_photo WHERE account_id=$1 ORDER BY created_at DESC LIMIT 20',[id])).rows;
   });
   app.http.get('/v1/platform/photo/:id',async (req,res)=>{

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 const require=createRequire(import.meta.url);
 let parser;try{parser=require('acorn');}catch{const exports={};vm.runInNewContext(process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'],{exports,module:{exports}});parser=exports;}
 export const parse=(source)=>parser.parse(source,{ecmaVersion:'latest',sourceType:'module',locations:true,allowHashBang:true});
@@ -593,6 +593,83 @@ class SourceProof {
   }
   return transforms.length?choice(transforms):null;
  }
+ localCalls(fn,m) {
+  const parent=m.parents.get(fn),name=fn.id?.name||(parent?.type==='VariableDeclarator'?parent.id.name:null);
+  if(!name)return [];
+  return m.calls.flatMap(call=>{
+   // Resolve only named candidates; unrelated runtime callees can otherwise
+   // traverse the whole caller-owned library while looking for authored text.
+   if(call.callee.type!=='Identifier'||call.callee.name!==name)return [];
+   this.steps=0;
+   const f=this.functions(call.callee,m).find(f=>f.node===fn&&f.model===m);
+   return f&&this.guard(call,m,{intrinsicOnly:true},call)?[{call,env:this.bindCall(f,call.arguments.map(a=>this.ref(a,m)))}]:[];
+  });
+ }
+ throwGuard(n,m,target) {
+  // Deliberately recognize the straight-line helper only. A conditional,
+  // caught, late or mutating check cannot establish this runtime contract.
+  const source=n.callee.object,pattern=n.arguments[0],fn=this.owner(n,m);
+  if(source?.type!=='Identifier'||pattern?.type!=='Identifier'||fn.body?.type!=='BlockStatement')return null;
+  const input=this.binding(source.name,source,m),anchor=this.binding(pattern.name,pattern,m);
+  if(input?.kind!=='param'||anchor?.kind!=='param'||input.fn!==fn||anchor.fn!==fn||input.keys.length||anchor.keys.length||input.index===anchor.index)return null;
+  const [guard,ret,...rest]=fn.body.body;
+  if(rest.length||guard?.type!=='IfStatement'||guard.alternate||ret?.type!=='ReturnStatement'||ret.argument!==n)return null;
+  const thrown=guard.consequent.type==='BlockStatement'&&guard.consequent.body.length===1?guard.consequent.body[0]:guard.consequent;
+  if(thrown.type!=='ThrowStatement')return null;
+  const lookup=(x,method)=>x?.type==='CallExpression'&&!x.optional&&x.callee.type==='MemberExpression'&&!x.callee.optional&&prop(x.callee)===method&&this.same(x.callee.object,source,m)&&x.arguments.length===1&&this.same(x.arguments[0],pattern,m);
+  const absent=x=>x?.type==='BinaryExpression'&&x.operator==='<'&&lookup(x.left,'indexOf')&&x.right.type==='Literal'&&x.right.value===0;
+  const ambiguous=x=>x?.type==='BinaryExpression'&&x.operator==='!=='&&lookup(x.left,'indexOf')&&lookup(x.right,'lastIndexOf');
+  const test=guard.test;
+  if(test.type!=='LogicalExpression'||test.operator!=='||'||!(absent(test.left)&&ambiguous(test.right)||ambiguous(test.left)&&absent(test.right)))return null;
+  // The extractor's literal must also be an actual, scoped helper argument.
+  const called=this.localCalls(fn,m).some(({call,env})=>{
+   const value=call.arguments[anchor.index],shader=call.arguments[input.index];this.steps=0;
+   return shader?.type==='MemberExpression'&&['vertexShader','fragmentShader'].includes(prop(shader))&&this.search(value,m,env)?.target===target;
+  });
+  return called?{file:m.file,line:guard.loc.start.line}:null;
+ }
+ authoredProducers(target,consumer,three) {
+  const producers=[];
+  for(const [file,source]of this.sources){
+   if(file===consumer||!/^js\/.*\.js$/.test(file)||path.posix.normalize(file)!==file||!source.includes(target))continue;
+   const m=this.module(file,source);if(!m)continue;
+   for(const t of extract(source,file,this)){
+    if(!['replace','replaceAll','split'].includes(t.operation))continue;
+    const n=t[PROOF].node;if(!n||!this.guard(n,m,{intrinsicOnly:true},n))continue;
+    const replacement=t.operation==='split'?m.parents.get(m.parents.get(n))?.arguments?.[0]:n.arguments[1];
+    if(!replacement)continue;
+    const calls=this.localCalls(this.owner(n,m),m);
+    for(const {call,env}of calls.length?calls:[{call:n,env:{}}]){
+     // A consumer re-emitting its own pattern is never an independent author,
+     // including through a parameter, alias, regex or split/join wrapper.
+     this.steps=0;const search=this.search(n.arguments[0],m,env);
+     if(search?.regex){if(new RegExp(search.regex.pattern,search.regex.flags).test(target))continue;}
+     else{
+      this.steps=0;const patterns=this.render(this.text(n.arguments[0],m,env),three);
+      if(!patterns.length||patterns.some(parts=>parts.some(p=>p.text===undefined)||!parts.map(p=>p.text).join('')||parts.map(p=>p.text).join('')===target))continue;
+     }
+     this.steps=0;
+     const values=this.render(this.text(replacement,m,env),three);
+     const origins=values.flat().filter(p=>p.text?.includes(target)).flatMap(p=>matchedOrigins({target},p));
+     const authored=[];
+     for(const origin of origins){
+      if(origin.role!=='source'||origin.file!==file)continue;
+      const text=m.nodes.find(n=>n.start===origin.offset&&['Literal','TemplateElement'].includes(n.type));
+      if(!text)continue;
+      const index=source.slice(text.start,text.end).indexOf(target);if(index<0)continue;
+      const offset=text.start+index;
+      authored.push({file,line:source.slice(0,offset).split('\n').length,offset,role:'source'});
+     }
+     if(authored.length){
+      const b=n.callee.object.type==='Identifier'?this.binding(n.callee.object.name,n.callee.object,m):null;
+      const input=call===n?n.callee.object:b?.kind==='param'?call.arguments[b.index]:null;
+      producers.push(...authored,{...this.anchor(call,m),...(input?{receiver:source.slice(input.start,input.end).slice(0,180)}:{})});
+     }
+    }
+   }
+  }
+  return [...new Map(producers.map(p=>[JSON.stringify(p),p])).values()];
+ }
  render(graph,three,cache=new Map()) {
   if(cache.has(graph))return cache.get(graph);
   const join=parts=>{const out=[];for(const p of parts){const last=out.at(-1);if(last?.text!==undefined&&p.text!==undefined)out[out.length-1]={text:last.text+p.text,origins:[...(last.origins||[]),...(p.origins||[])],spans:[...spans(last),...spans(p).map(s=>({...s,start:s.start+last.text.length,end:s.end+last.text.length}))]};else out.push(p);}return out;};
@@ -709,6 +786,16 @@ export function insertedTexts(source,file='<fixture>',context=null){
   for(const v of values)for(const part of v)if(part.text)parts.push({file,line:replacement.loc.start.line,text:part.text,receiver:source.slice(n.callee.object.start,n.callee.object.end),offset:n.start,origins:part.origins});
  }return parts;
 }
+function guardedEvidence(t,ref,three){
+ if(!ref?.node||t.operation!=='replace'||t.regex||!t.target||/#include\s*</.test(t.target))return null;
+ // Keep the connected-source proof and its budgets/cache independent of the
+ // guarded fallback. This status makes no assertion about the caller's input.
+ const proof=new SourceProof(ref.model.proof.sources),m=proof.module(t.file,ref.model.source);
+ const n=m.nodes.find(n=>n.type==='CallExpression'&&n.start===ref.node.start&&n.end===ref.node.end);
+ const guard=n&&proof.throwGuard(n,m,t.target);if(!guard)return null;
+ const producers=proof.authoredProducers(t.target,t.file,three);if(!producers.length)return null;
+ return {producers,consumer:{file:t.file,line:t.line,receiver:t.receiver},guard,ordering:'runtime guard before replace; independent authored shader text',scope:'caller input not statically connected; absence or ambiguity throws before replacement'};
+}
 export function checkTargets(targets,three,inserted=[],context=null){
  const texts=threeTexts(three),cache=new Map();
  return targets.map(t=>{
@@ -727,9 +814,11 @@ export function checkTargets(targets,three,inserted=[],context=null){
   const self=!found&&!include&&proofs.some(p=>p.length);
   const origins=self?proofs.filter(p=>p.length).flat().flatMap(p=>p.origins):[];
   const unique=[...new Map(origins.map(p=>[JSON.stringify(p),p])).values()];
-  return {...t,kind:found?'literal':self?'self':t.kind,status:found?'found':self?'self':'missing',
+  const guarded=!self&&!include?guardedEvidence(t,ref,three):null;
+  return {...t,kind:found?'literal':self?'self':t.kind,status:found?'found':self?'self':guarded?'guarded':'missing',
    ...(self?{insertedBy:{file:unique.find(p=>p.role==='transform')?.file||unique[0].file,line:unique.find(p=>p.role==='transform')?.line||unique[0].line},provenance:{producers:unique,consumer:{file:t.file,line:t.line,receiver:t.receiver},ordering:'input before consumer; connected assignments/calls only',scope:'reachable source path; conditions recorded, not exhaustive runtime coverage'}}:{}),
-   ...(!found&&!self?{hint:fuzzy(t.target||t.regex.pattern,texts),resolution:{state:unresolved.length?'unresolved':'missing',anchors:unresolved.length?[...new Map(unresolved.map(a=>[JSON.stringify(a),a])).values()]:[{file:t.file,line:t.line,reason:'no connected earlier producer proves this target'}]}}:{})};
+   ...(guarded?{provenance:guarded}:{}),
+   ...(!found&&!self&&!guarded?{hint:fuzzy(t.target||t.regex.pattern,texts),resolution:{state:unresolved.length?'unresolved':'missing',anchors:unresolved.length?[...new Map(unresolved.map(a=>[JSON.stringify(a),a])).values()]:[{file:t.file,line:t.line,reason:'no connected earlier producer proves this target'}]}}:{})};
  });
 }
 export async function audit({three,tree=process.cwd()}){
@@ -740,7 +829,7 @@ export async function audit({three,tree=process.cwd()}){
  const targets=[...sources].flatMap(([f,s])=>extract(s,f,context));
  const checked=checkTargets(targets,build,[],context);
  const unresolved=checked.filter(t=>t.status==='missing'&&t.resolution?.state==='unresolved').map(t=>({file:t.file,line:t.line,receiver:t.receiver,anchors:t.resolution.anchors}));
- return {revision:build.REVISION,counts:Object.fromEntries(['found','missing','dynamic','self'].map(k=>[k,checked.filter(t=>t.status===k).length])),targets:checked,resolution:unresolved.length?'PARTIAL':'complete',unresolved};
+ return {revision:build.REVISION,counts:Object.fromEntries(['found','missing','dynamic','self','guarded'].map(k=>[k,checked.filter(t=>t.status===k).length])),targets:checked,resolution:unresolved.length?'PARTIAL':'complete',unresolved};
 }
 export function webgl1Matches(source){
  if(!/isWebGL2|LuminanceFormat|derivatives|webgl|gl1|GL1/.test(source))return [];
@@ -756,4 +845,4 @@ export function webgl1Matches(source){
   if(hit)matches.push({text:source.slice(n.start,n.end),line:n.loc.start.line,offset:n.start});
  });return matches;
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)){const a=process.argv.slice(2),val=k=>a[a.indexOf('--'+k)+1];if(!a.includes('--three'))throw Error('--three required');const r=await audit({three:val('three')});if(a.includes('--json'))fs.writeFileSync(val('json'),JSON.stringify(r,null,2));console.log(JSON.stringify({revision:r.revision,...r.counts}));for(const t of r.targets.filter(t=>t.status==='missing'))console.log(`${t.file}:${t.line} ${t.expression} -> ${t.hint}`);process.exitCode=r.counts.missing?1:0;}
+if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(fileURLToPath(import.meta.url))){const a=process.argv.slice(2),val=k=>a[a.indexOf('--'+k)+1];if(!a.includes('--three'))throw Error('--three required');const r=await audit({three:val('three')});if(a.includes('--json'))fs.writeFileSync(val('json'),JSON.stringify(r,null,2));console.log(JSON.stringify({revision:r.revision,...r.counts}));for(const t of r.targets.filter(t=>t.status==='missing'||t.status==='guarded'))console.log(t.status==='guarded'?`${t.file}:${t.line} ${t.expression} -> guarded; authored ${t.provenance.producers.filter(p=>p.role==='source').map(p=>p.file+':'+p.line).join(', ')}; guard ${t.provenance.guard.file}:${t.provenance.guard.line}`:`${t.file}:${t.line} ${t.expression} -> ${t.hint}`);process.exitCode=r.counts.missing?1:0;}
