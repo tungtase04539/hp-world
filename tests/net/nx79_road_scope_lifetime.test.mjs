@@ -12,13 +12,13 @@ const cleanEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k
 const inventory = JSON.parse(fs.readFileSync(new URL('inventory.json', fixture)));
 const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { if (e.code === 'ESRCH') return false; throw e; } };
 
-async function exercise(schedule) {
+async function exercise(schedule, fault = process.env.NX79_FAULT) {
   const parent = process.env.NX79_OUT || os.tmpdir();
   fs.mkdirSync(parent, {recursive: true});
   const session = fs.mkdtempSync(path.join(parent, 'nx79-' + schedule + '-'));
   const command = [fileURLToPath(new URL('driver.mjs', fixture))];
   const child = spawn(process.execPath, command, {cwd: root, detached: true,
-    env: {...cleanEnv(), NX79_SESSION: session, NX79_SCHEDULE: schedule}, stdio: ['ignore', 'pipe', 'pipe']});
+    env: {...cleanEnv(), NX79_SESSION: session, NX79_SCHEDULE: schedule, NX79_FAULT: fault}, stdio: ['ignore', 'pipe', 'pipe']});
   let stderr = '';
   child.stderr.on('data', chunk => { stderr += chunk; });
   child.stdout.resume();
@@ -96,7 +96,7 @@ test('NX79 lifetime: the existing capture consumer settles success and cancellat
   const observed = [];
   const onResult = row => observed.push(row);
   for (const mode of ['assertion', 'early', 'empty', 'late']) {
-    await assert.rejects(() => runRoadScopeChild({args: ['--import', './tests/net/register.mjs', '--test', '--test-concurrency=1', '--test-reporter=tap', fileURLToPath(new URL('probe.mjs', fixture))], env: {NX79_CHILD_MODE: mode, NODE_TEST_NAME_PATTERN: 'should never reach child', NODE_OPTIONS: '--test-name-pattern=should-not-reach-child'}, expectedNames: ['NX79 owned child assertion'], onResult}),
+    await assert.rejects(() => runRoadScopeChild({args: [fileURLToPath(new URL('capture-controller.mjs', fixture)), '--import', './tests/net/register.mjs', '--test', '--test-concurrency=1', '--test-reporter=tap', fileURLToPath(new URL('probe.mjs', fixture))], env: {NX79_CHILD_MODE: mode, NODE_TEST_NAME_PATTERN: 'should never reach child', NODE_OPTIONS: '--test-name-pattern=should-not-reach-child'}, expectedNames: ['NX79 owned child assertion'], onResult}),
       mode === 'assertion' ? /substantive child assertion/ : mode === 'early' ? /exit.*7/s : mode === 'late' ? /exit.*9/s : /named.test|TAP|inventory/s);
   }
   assert.equal(observed.length, 4, 'every negative child produced an owned close result');
@@ -108,4 +108,13 @@ test('NX79 lifetime: the existing capture consumer settles success and cancellat
     t.diagnostic('NX79_NEGATIVE ' + JSON.stringify(row));
   }
   assert.equal(new Set(observed.map(row => row.directory)).size, 4, 'each error child owns a fresh fixture');
+  const delayed = await exercise('abort', 'delay-self-exit');
+  assert.ok(delayed.events.some(row => row.type === 'self-exit-delayed' && row.delayMs === 200), 'deferred worker exit write was reached');
+  const killed = await exercise('abort', 'sigkill');
+  const injection = killed.events.find(row => row.type === 'kill-injected');
+  assert.ok(injection, 'a started worker was killed during cancellation');
+  assert.ok(killed.events.some(row => row.type === 'exit' && row.pid === injection.pid && row.signal === 'SIGKILL' && row.source === 'parent'),
+    'parent records the real SIGKILL exit');
+  await assert.rejects(() => exercise('abort', 'leak-worker'), /all real capture descendants must settle|owned workers still awaiting exit/,
+    'a deliberately live worker remains a lifetime failure');
 });

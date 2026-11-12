@@ -7,6 +7,7 @@ export const ALERT_CATALOG = Object.freeze({
   watchdog_stale: ['critical', 'Bộ canh vận hành đã bỏ lỡ ba nhịp ghi trạng thái.', 'Kiểm tra tác vụ theo lịch và heartbeat trên máy chủ.'],
   rollback_missing: ['critical', 'Ảnh quay lui chưa được xuất, kiểm tra hoặc ghim hợp lệ.', 'Xuất ảnh, kiểm migration với lần thử khôi phục gần nhất rồi ghim trạng thái quay lui.'],
   db: ['critical', 'CSDL hoặc hàng đợi đồng bộ đang lỗi/tồn đọng.', 'Kiểm tra kết nối CSDL và hàng đợi xoá Auth/Storage; thử lại sau khi khôi phục.'],
+  db_pool_saturated: ['warning', 'Nhóm kết nối CSDL đã đầy và có tác vụ đang chờ.', 'Đối chiếu db_pool_waiting và db_pool_total với db_query_ms trước khi tăng poolMax.'],
   storage: ['warning', 'Dung lượng lưu trữ gần hoặc vượt hạn mức.', 'Kiểm tra dung lượng DB/Storage, dọn bản sao đã hết hạn; không xoá biên nhận chống lặp.'],
   disk: ['critical', 'Ổ đĩa sắp đầy hoặc không đọc được dung lượng.', 'Giải phóng dung lượng an toàn và kiểm tra ổ chứa dữ liệu/sao lưu.'],
   backup: ['critical', 'Sao lưu lỗi, thiếu hoặc quá hạn 26 giờ.', 'Kiểm tra lịch sao lưu, đích chép và bản sao gần nhất; chạy lại và thử khôi phục.'],

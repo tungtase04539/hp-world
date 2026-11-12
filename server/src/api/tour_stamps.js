@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {httpError} from '../http/router.js';
+import {gateActor} from '../http/actor_gate.js';
 import {isUuid} from '../chat/util.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../../../content/tour/stamps.json',import.meta.url),'utf8'));
@@ -11,8 +12,7 @@ export function register(app){
   const claims=token&&await app.get('auth').verifyAccess(token).catch(()=>null);
   if(!isUuid(claims?.sub))throw httpError(401,'unauthorized');
   if(!limiter.take(claims.sub))throw httpError(429,'rate_limited');
-  const row=await app.db.one('SELECT status,age_band FROM accounts WHERE id=$1',[claims.sub]);
-  if(row?.status!=='active'||row.age_band==='u12')throw httpError(403,'not_eligible');
+  await gateActor(app,claims.sub);
   return claims.sub;
  }
  const read=async id=>({stamps:(await app.db.query('SELECT stamp_id FROM tour_stamps WHERE account_id=$1 ORDER BY stamp_id',[id])).rows.map(r=>r.stamp_id)});

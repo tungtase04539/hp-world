@@ -59,14 +59,8 @@ async function smallFixture(out, label) {
   } catch (error) { try { await release(); } catch (cleanup) { throw new AggregateError([error, cleanup]); } throw error; }
   return { release, ready };
 }
-function childResults(directory) {
-  const result = [];
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    const file = path.join(directory, entry.name);
-    if (entry.isDirectory()) result.push(...childResults(file));
-    else if (entry.name === 'result.json') result.push(JSON.parse(fs.readFileSync(file, 'utf8')));
-  }
-  return result;
+function childResults(file) {
+  return fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
 }
 export async function repeat({ isolated, contended, out }) {
   assert.equal(isolated, 10, 'ten isolated iterations required');
@@ -101,7 +95,7 @@ export async function repeat({ isolated, contended, out }) {
         let holder, small, result, failure;
         try {
           if (mode === 'contended') holder = await smallFixture(runOut, label);
-          result = await runFile(regression, { out: runOut, label, extraEnv: { NX80_EVIDENCE: path.join(runOut, 'consumers') } });
+          result = await runFile(regression, { out: runOut, label, extraEnv: { NX80_EVIDENCE: path.join(runOut, 'consumers'), NX80_RESULTS: path.join(runOut, 'consumer-results.jsonl') } });
           assertPassed(result);
         } catch (error) { failure = error; failures.push({ mode, iteration, message: error.message }); }
         finally {
@@ -109,14 +103,16 @@ export async function repeat({ isolated, contended, out }) {
         }
         if (result) {
           const common = { mode, iteration, hashDigest: frozen.digest, barrier: holder?.ready || null, small: small ? path.join(runOut, label + '-contention.json') : null };
-          invocations.push({ ...common, result: path.join(result.scratch, 'result.json'), ok: result.ok, exit: result.exit, signal: result.signal, durationMs: result.durationMs });
-          rows.push({ ...common, file: regression, result: path.join(result.scratch, 'result.json'), ok: result.ok && !failure, command: result.command, exit: result.exit, signal: result.signal, names: result.names, counts: result.counts, durationMs: result.durationMs, pid: result.pid, rssPeak: result.rssPeak, memoryCurrentPeak: result.memoryCurrentPeak });
-          const children = childResults(path.join(runOut, 'consumers'));
+          const resultPath = path.join(runOut, 'regression-result.json');
+          fs.writeFileSync(resultPath, JSON.stringify(result, null, 2) + '\n');
+          invocations.push({ ...common, result: resultPath, ok: result.ok, exit: result.exit, signal: result.signal, durationMs: result.durationMs });
+          rows.push({ ...common, file: regression, result: resultPath, ok: result.ok && !failure, command: result.command, exit: result.exit, signal: result.signal, names: result.names, counts: result.counts, durationMs: result.durationMs, pid: result.pid, rssPeak: result.rssPeak, memoryCurrentPeak: result.memoryCurrentPeak });
+          const children = childResults(path.join(runOut, 'consumer-results.jsonl'));
           for (const file of originals) {
             const fresh = children.filter(r => r.file === file && r.label === 'fresh');
             assert.equal(fresh.length, 1, 'one complete original in each regression iteration');
             const r = fresh[0];
-            rows.push({ ...common, file, result: path.join(r.scratch, 'result.json'), ok: r.ok && !failure, command: r.command, exit: r.exit, signal: r.signal, names: r.names, counts: r.counts, durationMs: r.durationMs, pid: r.pid, rssPeak: r.rssPeak, memoryCurrentPeak: r.memoryCurrentPeak });
+            rows.push({ ...common, file, result: path.join(runOut, 'consumer-results.jsonl'), ok: r.ok && !failure, command: r.command, exit: r.exit, signal: r.signal, names: r.names, counts: r.counts, durationMs: r.durationMs, pid: r.pid, rssPeak: r.rssPeak, memoryCurrentPeak: r.memoryCurrentPeak });
           }
         }
         write();
