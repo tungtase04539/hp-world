@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "gate",
+      "label": { "vi": "Bước qua cổng trường", "en": "Enter the school gate" },
+      "hint": { "vi": "Bắt đầu chuyến về thăm trường từ cổng chính.", "en": "Begin your school visit at the main gate." }
+    },
+    {
+      "id": "flag",
+      "label": { "vi": "Ghé sân cờ", "en": "Visit the flag courtyard" },
+      "hint": { "vi": "Dừng chân bên cột cờ trong sân trường.", "en": "Pause beside the flagpole in the school courtyard." }
+    },
+    {
+      "id": "exhibits",
+      "label": { "vi": "Xem năm kỷ vật", "en": "View five keepsakes" },
+      "hint": { "vi": "Khám phá năm kỷ vật khác nhau trong khu trưng bày.", "en": "Explore five different keepsakes in the exhibition." }
+    },
+    {
+      "id": "seat_write",
+      "label": { "vi": "Ngồi lại và viết lời tri ân", "en": "Take a seat and leave a thank-you note" },
+      "hint": { "vi": "Ngồi trên ghế rồi gửi một lời nhắn lên bảng, hoặc viết trước và ngồi lại sau.", "en": "Take a seat and post a note on the board, in either order." }
+    },
+    {
+      "id": "show",
+      "label": { "vi": "Xem chương trình tri ân", "en": "Watch the tribute show" },
+      "hint": { "vi": "Ở lại theo dõi chương trình dành cho ngày Nhà giáo.", "en": "Stay to watch the Teachers' Day tribute show." }
+    },
+    {
+      "id": "flower",
+      "label": { "vi": "Tặng hoa thầy cô", "en": "Give a teacher flowers" },
+      "hint": { "vi": "Gửi một bông hoa thay lời cảm ơn đến thầy cô.", "en": "Offer a flower to a teacher as a thank-you." }
+    },
+    {
+      "id": "photo",
+      "label": { "vi": "Chụp ảnh ngày trở về", "en": "Take a photo of your return" },
+      "hint": { "vi": "Chụp một tấm ảnh tại góc lưu niệm của trường.", "en": "Take a photo at the school's commemorative photo spot." }
+    }
+  ],
+  "badge": {
+    "name": { "vi": "Kỷ niệm chương \"Về thăm trường · 20/11\"", "en": "School Visit · 20/11 Commemorative Medal" },
+    "school": { "vi": "THPT Ngô Quyền", "en": "Ngo Quyen High School" },
+    "line": { "vi": "Ngày trở về · {year}", "en": "A day to return · {year}" }
+  },
+  "ui": {
+    "progress": { "vi": "Về thăm trường: {count}/{total} bước", "en": "School visit: {count}/{total} steps" },
+    "done": { "vi": "Đã hoàn thành", "en": "Completed" },
+    "earned": { "vi": "Bạn đã nhận kỷ niệm chương ngày về thăm trường.", "en": "You have earned the school visit commemorative medal." }
+  },
+  "title": "title_nq2011_ve_tham_truong"
+}
