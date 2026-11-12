@@ -103,7 +103,7 @@ test('rest npcF~N1_Nu rotation maximum agrees with the measured decision', () =>
   assert.ok(Math.abs(max - decision().rest.pairs['npcF~N1_Nu'].maxDeg) < .01);
 });
 
-test('compensated N1 female Walk cross-play is finite and within 3 degrees; naive control recorded', async () => {
+test('compensated N1 female Walk cross-play is finite and within 3 degrees; naive secondary offset exceeds 3', async () => {
   const { readGlb, extractRest, extractClip } = await import('../../tools/npcm/feasibility/glb.mjs');
   const { retargetCompensated, retargetNaive, boneDirError } = await import('../../tools/npcm/feasibility/retarget.mjs');
   const glb = readGlb(new URL('clip_n1nu_walk.glb', fixtureRoot));
@@ -115,10 +115,13 @@ test('compensated N1 female Walk cross-play is finite and within 3 degrees; naiv
     assert.equal(j.matrix.length, 16); j.matrix.forEach(finite);
   }
   assert.ok(boneDirError(c.sourceFrames, c.frames, source, target).maxDeg <= 3);
-  // 12/11 (NPCM0 đo thực): bản chép tên-only chỉ lệch ~0.001° vì N1 và Meshy cùng trục xương chính, nên không phải control >3°.
-  // Giữ ghi nhận có nhãn 'labelled naive control' (hữu hạn); chỉ số tách được hai phương pháp là việc của NPCM0FU.
-  const naiveDeg = boneDirError(n.sourceFrames, n.frames, source, target).maxDeg;
+  // Shared primary axes make the name-only primary error small.
+  // Use secondary UpLeg/Shoulder/headfront offsets as the >3-degree control.
+  const naiveError = boneDirError(n.sourceFrames, n.frames, source, target);
+  const naiveDeg = naiveError.maxDeg;
   assert.ok(Number.isFinite(naiveDeg), 'labelled naive control');
+  finite(naiveError.offsetDeg);
+  assert.ok(naiveError.offsetDeg > 3, 'name-only copy secondary offset exceeds 3 degrees');
 });
 
 test('footSlide removes constant velocity and detects nonlinear stance residuals in metres', async () => {
