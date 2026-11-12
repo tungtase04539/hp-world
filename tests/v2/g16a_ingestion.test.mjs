@@ -16,6 +16,12 @@ test('G16a generator: all182 exact outputs reproducible with ICN1,196 symbols,19
   const a=generate(tmp),b=generate(tmp);assert.equal(a.size,182);assert.deepEqual([...a.keys()],[...b.keys()]);for(const [p,bytes]of a){assert.ok(bytes.equals(b.get(p)),p);assert.ok(bytes.equals(fs.readFileSync(new URL(p,root))),p);}
   const sprite=a.get('assets/v2/d2-icons.svg').toString(),manifest=JSON.parse(a.get('assets/v2/d2-icons.json')),art=JSON.parse(a.get('content/v2/so16/art.json'));
   assert.equal([...sprite.matchAll(/<symbol\b/g)].length,196);assert.equal(manifest.icons.length,198);assert.deepEqual(art.iconGaps,[]);
+  assert.deepEqual(Object.entries(art.authoredMeta).filter(([id,row])=>id.startsWith('so.dieu.')&&row.legacy).map(([id,row])=>[id,row.legacy]),[
+   ['so.dieu.dk01','life2_kite_song'],['so.dieu.dk02','life2_kite_phuong'],['so.dieu.dk03','life2_kite_sao'],
+   ['so.dieu.dk04','life2_kite_dk04'],['so.dieu.dk05','life2_kite_dk05'],['so.dieu.dk06','life2_kite_dk06'],
+   ['so.dieu.dk07','life2_kite_dk07'],['so.dieu.dk08','life2_kite_dk08'],
+  ]);
+  for(const p of ['js/shared/life2.js','content/v2/so/dieu.json'])assert.equal(art.provenance.repoAnchors[p],sha(fs.readFileSync(new URL(p,root))),p);
   assert.equal(Object.keys(f.icn1Vectors).length,13);assert.equal(f.icn1Art.rows.length,13);assert.deepEqual(f.icn1Art.iconGaps,[]);
   for(const row of f.icn1Art.rows){assert.equal(row.art.iconMatch,'exact');assert.equal(Object.hasOwn(row,'fallbackIcon'),false);assert.ok(f.icn1Manifest.icons.some(icon=>icon.id===row.art.icon));}
   for(const [p,s]of Object.entries(f.rawJson).filter(([p])=>p.startsWith('ICN1/')))assert.equal(manifest.ingestion.sourceHashes[p],sha(s),p);

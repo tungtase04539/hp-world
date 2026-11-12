@@ -9,6 +9,7 @@ import {closePhone} from '../phone/registry.js';
 import {closeActivity} from '../ui3/activity-overlay.js';
 import {kiteSkyOk,kiteWind,kiteEquilibrium} from '../shared/kite.js';
 import {KITE_SPOTS} from '../shared/kite_spots.js';
+import {GEAR} from '../shared/life2.js';
 import {kiteObstacles,kiteObstacleAt} from './kite_obst.js';
 import {createKiteTreeObstacles} from './kite_trees.js';
 import {createKiteSession,kiteHand} from './kite_session.js';
@@ -222,7 +223,7 @@ export async function createKiteWorld(game,options={}){
     const c=new THREE.Color();
     for(let i=0;i<remoteCount;i++){
       const r=rows[i],s=remoteData[i];s.x=Number(r.x);s.z=Number(r.z);s.L=Math.max(3,Math.min(60,Number(r.line)));s.waterside=KITE_SPOTS.some(p=>(p.kind==='riverbank'||p.kind==='beach')&&Math.hypot(p.x-s.x,p.z-s.z)<=p.r+8)?1:0;
-      s.color=r.kite_id==='life2_kite_song'?0x42aab2:r.kite_id==='life2_kite_sao'?0xf3bc55:0xe45b3e;c.set(s.color);remoteMesh.setColorAt(i,c);
+      c.set(GEAR.kites.find(k=>k.id===r.kite_id)?.color||GEAR.kites[0].color);s.color=c.getHex();remoteMesh.setColorAt(i,c);
     }
     remoteMesh.count=remoteCount;if(remoteMesh.instanceColor)remoteMesh.instanceColor.needsUpdate=true;
     remoteString.geometry.setDrawRange(0,remoteCount*62);
