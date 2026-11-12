@@ -24,3 +24,10 @@
 .v2-rep-status:empty { display:none; }
 .i1-phone .v2-rep-rows li:not(:has(button,small)) { flex-wrap:nowrap; }
 .i1-phone .v2-rep-rows li:not(:has(button,small)) > span:not(.v2k-standing-value):not(.v2k-ordinal-rank-badge) { min-width:0; flex:1 1 0; }
+.v2-rep-roadmap { gap:6px; }
+.v2-rep-roadmap h3,.v2-rep-roadmap h4,.v2-rep-roadmap p { margin:0; }
+.v2-rep-roadmap ul { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
+.v2-rep-roadmap li { display:flex; justify-content:space-between; gap:8px; min-height:28px; align-items:center; color:var(--ink-2,#595959); }
+.v2-rep-roadmap li[data-met="true"] { color:var(--ink,#222); font-weight:600; }
+.v2-rep-roadmap li[data-met="true"]::before { content:"¹3"; margin-right:6px; }
+.v2-rep-roadmap li[data-met] > span:first-child { flex:1 1 auto; }
