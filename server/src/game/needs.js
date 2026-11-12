@@ -54,13 +54,17 @@ export function createNeeds({ db, tables, now = Date.now, context = () => null,
     // No close event exists in the G0 catalog. Missing presence freezes at the
     // last positively observed instant, not at a later HTTP poll.
     const stamp = mode === 'offline' && last?.mode !== 'offline' ? h.lastSeen : at;
-    const sample = { at: stamp, mode, lastActiveMs: ctx?.lastActiveMs ?? null };
+    const sample = { at: stamp, mode, lastActiveMs: ctx?.lastActiveMs ?? null, rain: ctx?.rain === true };
     if (last?.at === stamp) h.samples[h.samples.length - 1] = sample;
-    else if (!last || last.mode !== mode || last.lastActiveMs !== sample.lastActiveMs) h.samples.push(sample);
+    else if (!last || last.mode !== mode || last.lastActiveMs !== sample.lastActiveMs || last.rain !== sample.rain) h.samples.push(sample);
     if (mode !== 'offline') h.lastSeen = at;
     h.lastAt = at;
   }
-  async function sample(id, at) { observe(id, await context(id), at); }
+  async function sample(id, at) {
+    const ctx = await context(id);
+    observe(id, ctx, at);
+    return ctx;
+  }
   async function readTx(q, id, at) {
     await storage.lock(q, id);
     const saved = await storage.load(q, id);
@@ -123,7 +127,7 @@ export function createNeeds({ db, tables, now = Date.now, context = () => null,
   async function effectTx(q, id, key, intent, change) {
     if (!validKey(key)) fail('bad_idempotency_key');
     const at = now();
-    await sample(id, at);
+    const ctx = await sample(id, at);
     await storage.lock(q, id);
     const receipt = await storage.receipt(q, id, key);
     if (receipt) {
@@ -132,13 +136,14 @@ export function createNeeds({ db, tables, now = Date.now, context = () => null,
       return receipt.result;
     }
     const { state: before } = await readTx(q, id, at);
-    const next = change(before), result = needsView(next);
+    const next = change(before, ctx), result = needsView(next);
     await storage.save(q, id, next);
     await storage.remember(q, id, key, intent, result);
     return result;
   }
   const consumeTx = (q, id, { kind, id: foodId, tasty = false, key }) =>
-    effectTx(q, id, key, { action: 'consume', kind, id: foodId, tasty }, s => consumeNeeds(tables, s, { kind, id: foodId, tasty }));
+    effectTx(q, id, key, { action: 'consume', kind, id: foodId, tasty }, (s, ctx) =>
+      consumeNeeds(tables, s, { kind, id: foodId, tasty, sunny: ctx?.sunny ?? false }));
   const sleep = (q, id, key) => effectTx(q, id, key, { action: 'sleep' }, s => ({ ...s, mode: 'sleep', sleepSince: s.at }));
   async function heavyTask(id, on, key) {
     if (typeof on !== 'boolean') fail('bad_heavy_task');

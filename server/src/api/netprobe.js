@@ -90,8 +90,14 @@ export function register(app) {
 
   app.ws.route('/probe', {
     open(conn) {
-      open++;
       const k = ipKey(conn.ip, 48);   // IPv6 grouped per /48 (fixer round 1: raw addresses let one host fill the pool)
+      // Overlapping upgrade approvals can arrive before any open callback counts them.
+      if (open >= PROBE.MAX_CONNS || (perIp.get(k) || 0) >= PROBE.MAX_PER_IP) {
+        conn.data = { counted: false };
+        conn.close(CLOSE.RATE, 'probe: limit');
+        return;
+      }
+      open++;
       perIp.set(k, (perIp.get(k) || 0) + 1);
       const st = { n: 0, last: 0, timer: null, counted: true, k };
       conn.data = st;
@@ -99,6 +105,7 @@ export function register(app) {
     },
     message(conn, bytes, isBinary) {
       const st = conn.data;
+      if (!st || !st.counted) return;
       const m = isBinary ? decodeC2S(bytes, pool) : null;
       if (!m || m.op !== C2S.PING) { conn.close(CLOSE.POLICY, 'probe: PING only'); return; }
       const now = app.nowMs();

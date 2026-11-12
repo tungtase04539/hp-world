@@ -18,6 +18,8 @@ import {guest} from './core_util.mjs';
 import * as ratelimit from '../src/game/ratelimit.js';
 import * as auth from '../src/api/auth.js';
 import * as platform from '../src/api/platform.js';
+import * as chat from '../src/chat/index.js';
+import * as playtime from '../src/game/playtime.js';
 
 const DAY=86400000;
 const expiry=(start,days=14)=>new Date(Date.parse(vnDay(start)+'T00:00:00+07:00')+days*DAY).toISOString();
@@ -54,7 +56,7 @@ async function setup(t,options={}){
  f.setNow(Date.now());
  server=await bootTestServer({INVITE_REQUIRED:'false',TRANSPORT:'ws',V2_ENABLED:'false'},{features:[
   ['nx100/fixture-db',{async register(app){await app.db.close();app.db=f.db;}}],
-  ['game/ratelimit',ratelimit],['api/auth',auth],['api/platform',platform],
+  ['game/ratelimit',ratelimit],['chat',chat],['game/playtime',playtime],['api/auth',auth],['api/platform',platform],
  ]});
  const headers=who=>({authorization:'Bearer '+who.accessToken,'content-type':'application/json'});
  const inbox=who=>getJson(server.game+'/v1/platform/mail',{headers:headers(who)});
