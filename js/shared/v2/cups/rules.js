@@ -2,6 +2,7 @@ import {freezeData, ruleError, ruleFunction} from '../econ.js';
 import {cupForDay, cupReward, weekKey} from '../rep.js';
 import {vnWeekday} from '../clock.js';
 import {weekAt, WEEK} from '../../club.js';
+import {abnormalFlags} from '../receipt_flags.js';
 
 const DAY = WEEK / 7, OFFSET = 7 * 3600000;
 const kinds = ['job', 'fishing', 'chess', 'delivery_relay'];
@@ -9,7 +10,7 @@ const time = n => Number.isSafeInteger(n) && n >= 0 && n < 8e15;
 const id = s => typeof s === 'string' && s.length > 0;
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const range = o => o && time(o.fromMs) && time(o.toMs) && time(o.sinceMs) && o.toMs > o.fromMs;
-const shift = s => s?.status === 'done' && s.valid === true && Array.isArray(s.flags) && !s.flags.length &&
+const shift = s => s?.status === 'done' && s.valid === true && Array.isArray(s.flags) && !abnormalFlags(s.flags).length &&
   Number.isFinite(s.quality) && s.quality >= .8 && s.quality <= 1.25 && time(s.acceptedAtMs) &&
   time(s.finishedAtMs) && s.finishedAtMs > s.acceptedAtMs && id(s.id);
 
