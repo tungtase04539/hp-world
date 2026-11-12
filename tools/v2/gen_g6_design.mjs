@@ -16,6 +16,103 @@ const NUM = '(\\d+(?:[.,]\\d+)?)';
 const has = (value, key) => Object.hasOwn(value, key);
 const fail = (source, message) => { throw new Error(`${source.file}#${source.pointer}: ${message}`); };
 
+// These are the missing service pairs in the authored pack and provisional musician row.
+const SERVICE_EN = [
+  ["/rows/0/loop/0", { expectedVi: "Nhận đơn có đề", en: "Receive a photo assignment with a brief" }],
+  ["/rows/0/loop/1", { expectedVi: "Tới chỗ chụp", en: "Go to the photo location" }],
+  ["/rows/0/loop/2", { expectedVi: "Xếp dáng khách", en: "Pose the client" }],
+  ["/rows/0/loop/3", { expectedVi: "Chọn chỗ đứng, tiêu cự, canh khung", en: "Choose position, focal length, and framing" }],
+  ["/rows/0/loop/4", { expectedVi: "Bấm máy (tối đa 5 kiểu)", en: "Take photos (up to 5 shots)" }],
+  ["/rows/0/loop/5", { expectedVi: "Chọn ảnh giao khách", en: "Choose a photo to deliver" }],
+  ["/rows/1/loop/0", { expectedVi: "Đón đoàn", en: "Meet the group" }],
+  ["/rows/1/loop/1", { expectedVi: "Đi theo tuyến", en: "Follow the route" }],
+  ["/rows/1/loop/2", { expectedVi: "Giữ đoàn", en: "Keep the group together" }],
+  ["/rows/1/loop/3", { expectedVi: "Kể chuyện ở điểm dừng", en: "Tell a story at the stop" }],
+  ["/rows/1/loop/4", { expectedVi: "Trả lời câu hỏi", en: "Answer questions" }],
+  ["/rows/1/loop/5", { expectedVi: "Về điểm cuối, nhận boa", en: "Reach the final stop and receive a tip" }],
+  ["/rows/2/loop/0", { expectedVi: "Nghe tiếng máy, xem triệu chứng", en: "Listen to the engine and check symptoms" }],
+  ["/rows/2/loop/1", { expectedVi: "Chọn chỗ hỏng", en: "Choose the faulty part" }],
+  ["/rows/2/loop/2", { expectedVi: "Tháo theo thứ tự", en: "Disassemble in order" }],
+  ["/rows/2/loop/3", { expectedVi: "Thay / sửa", en: "Replace / repair" }],
+  ["/rows/2/loop/4", { expectedVi: "Lắp lại, siết đúng lực", en: "Reassemble and tighten to the correct torque" }],
+  ["/rows/2/loop/5", { expectedVi: "Chạy thử", en: "Run a test" }],
+  ["/rows/3/loop/0", { expectedVi: "Bày hàng", en: "Display the goods" }],
+  ["/rows/3/loop/1", { expectedVi: "Chào khách", en: "Greet customers" }],
+  ["/rows/3/loop/2", { expectedVi: "Mặc cả", en: "Bargain" }],
+  ["/rows/3/loop/3", { expectedVi: "Cân", en: "Weigh" }],
+  ["/rows/3/loop/4", { expectedVi: "Gói, thu tiền", en: "Pack and collect payment" }],
+  ["/rows/4/loop/0", { expectedVi: "Đọc nước", en: "Read the water" }],
+  ["/rows/4/loop/1", { expectedVi: "Câu (giữ cơ chế cũ)", en: "Fish (keep the existing mechanics)" }],
+  ["/rows/4/loop/2", { expectedVi: "Quăng chài", en: "Cast the net" }],
+  ["/rows/4/loop/3", { expectedVi: "Chờ chài chìm", en: "Wait for the net to sink" }],
+  ["/rows/4/loop/4", { expectedVi: "Kéo thu, gỡ cá", en: "Haul in the net and remove the fish" }],
+  ["/rows/4/loop/5", { expectedVi: "Kéo lưới đêm (Thợ cả, 2–4 người)", en: "Haul the night net (Foreperson, 2–4 people)" }],
+  ["/rows/5/loop/0", { expectedVi: "Gõ theo nhịp", en: "Tap to the rhythm" }],
+  ["/rows/5/loop/1", { expectedVi: "Cất đàn", en: "Put away the instrument" }],
+  ["/props/reflector_disc", { expectedVi: "Tấm hắt sáng", en: "Light reflector" }],
+  ["/props/pose_marks", { expectedVi: "Dấu đứng", en: "Standing marks" }],
+  ["/props/guide_flag", { expectedVi: "Cờ dẫn đoàn", en: "Tour guide flag" }],
+  ["/props/stop_marker", { expectedVi: "Vòng điểm dừng", en: "Stop marker ring" }],
+  ["/props/moto_on_stand", { expectedVi: "Xe máy trên chân chống", en: "Motorbike on a stand" }],
+  ["/props/car_on_lift", { expectedVi: "Ô tô trên cầu nâng", en: "Car on a lift" }],
+  ["/props/parts_tray", { expectedVi: "Khay đồ", en: "Parts tray" }],
+  ["/props/torque_wrench", { expectedVi: "Cần siết lực", en: "Torque wrench" }],
+  ["/props/socket_set", { expectedVi: "Bộ khẩu", en: "Socket set" }],
+  ["/props/water_basin", { expectedVi: "Chậu nước tìm lỗ", en: "Water basin for finding holes" }],
+  ["/props/tube_patch_kit", { expectedVi: "Bộ vá săm", en: "Inner tube patch kit" }],
+  ["/props/air_hose", { expectedVi: "Vòi bơm", en: "Air hose" }],
+  ["/props/spare_parts", { expectedVi: "Linh kiện thay", en: "Spare parts" }],
+  ["/props/scale_dial", { expectedVi: "Cân đồng hồ", en: "Dial scale" }],
+  ["/props/plastic_bags", { expectedVi: "Túi ni-lông", en: "Plastic bags" }],
+  ["/props/price_slate", { expectedVi: "Bảng giá nhỏ", en: "Small price board" }],
+  ["/props/cast_net", { expectedVi: "Chài", en: "Cast net" }],
+  ["/props/night_net", { expectedVi: "Lưới đêm", en: "Night net" }],
+  ["/props/storm_lantern", { expectedVi: "Đèn bão", en: "Storm lantern" }],
+  ["/props/river_boat_ghe", { expectedVi: "Ghe câu nhỏ", en: "Small fishing boat" }],
+  ["/props/fish_basket", { expectedVi: "Giỏ cá", en: "Fish basket" }],
+  ["/props/bait_tin", { expectedVi: "Hộp mồi", en: "Bait tin" }],
+  ["/props/water_cues", { expectedVi: "Dấu hiệu đàn cá", en: "Signs of a fish school" }],
+  ["/groupTasks/tour_photo", { expectedVi: "Tour có thợ ảnh", en: "Tour with a photographer" }],
+  ["/groupTasks/stall_pair", { expectedVi: "Sạp hai người", en: "Two-person stall" }],
+  ["/groupTasks/night_net", { expectedVi: "Kéo lưới đêm", en: "Haul the night net" }],
+];
+
+/** Add only reviewed translations, refusing drift and unconsumed pointers. */
+export function applyServiceTranslations(value, entries = SERVICE_EN) {
+  const translations = new Map();
+  for (const [pointer, pair] of entries) {
+    if (typeof pointer !== 'string' || !/^(?:\/(?:[^~/]|~[01])*)+$/.test(pointer) ||
+        !pair || typeof pair.expectedVi !== 'string' || typeof pair.en !== 'string' || !pair.en.trim()) {
+      throw Error(`Invalid service translation: ${pointer}`);
+    }
+    if (translations.has(pointer)) throw Error(`Duplicate service translation pointer: ${pointer}`);
+    translations.set(pointer, pair);
+  }
+  const used = new Set();
+  const pointerKey = key => String(key).replaceAll('~', '~0').replaceAll('/', '~1');
+  function visit(node, pointer) {
+    if (Array.isArray(node)) return node.map((child, i) => visit(child, `${pointer}/${i}`));
+    if (!node || typeof node !== 'object') return node;
+    const pair = translations.get(pointer);
+    if (pair) {
+      if (node.vi !== pair.expectedVi || Object.hasOwn(node, 'en')) {
+        throw Error(`Service translation source drift: ${pointer}`);
+      }
+      used.add(pointer);
+    }
+    const fields = [];
+    for (const [key, child] of Object.entries(node)) {
+      fields.push([key, visit(child, `${pointer}/${pointerKey(key)}`)]);
+      if (pair && key === 'vi') fields.push(['en', pair.en]);
+    }
+    return Object.fromEntries(fields);
+  }
+  const result = visit(value, '');
+  const unused = [...translations.keys()].filter(pointer => !used.has(pointer));
+  if (unused.length) throw Error(`Unused service translation pointers: ${unused.join(', ')}`);
+  return result;
+}
+
 /** Parse the complete grammar of D5 service tol strings. Full-string matches only. */
 export function parseTolerance(raw, source) {
   if (typeof raw !== 'string') fail(source, 'unparseable tolerance (expected text)');
@@ -329,7 +426,7 @@ export function buildDesign({ input, root = ROOT }) {
   };
   const code = `${HEADER}import { freezeData } from '../../econ.js';\nexport const SERVICE_DESIGN = freezeData(${JSON.stringify(runtime)});\nexport const RIVER_FISH = freezeData(${JSON.stringify(fishRows)});\nexport const TOUR_ENTRIES = freezeData(${JSON.stringify(tourEntries)});\n`;
   if (/\bdocument\b|\bwindow\b|\bfetch\b|localStorage|node:|Date\.now|Math\.random/.test(code)) throw Error('Forbidden ambient term in runtime projection');
-  outputs.set('content/v2/jobs_service.json', Buffer.from(json(service)));
+  outputs.set('content/v2/jobs_service.json', Buffer.from(json(applyServiceTranslations(service))));
   outputs.set('content/v2/fish_river.json', Buffer.from(json(river)));
   outputs.set('js/shared/v2/jobs/service/design.js', Buffer.from(code));
   return outputs;

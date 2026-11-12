@@ -1,0 +1,362 @@
+[
+  {
+    "pointer": "/jobs/boc_xep/loop/0",
+    "vi": "Nhận phiếu xếp",
+    "en": "Receive the loading slip"
+  },
+  {
+    "pointer": "/jobs/boc_xep/loop/1",
+    "vi": "Nhấc kiện",
+    "en": "Lift the package"
+  },
+  {
+    "pointer": "/jobs/boc_xep/loop/2",
+    "vi": "Mang tới pallet",
+    "en": "Carry it to the pallet"
+  },
+  {
+    "pointer": "/jobs/boc_xep/loop/3",
+    "vi": "Đặt theo ô",
+    "en": "Place it in the marked space"
+  },
+  {
+    "pointer": "/jobs/boc_xep/loop/4",
+    "vi": "Chèn chống xô",
+    "en": "Chock it to prevent shifting"
+  },
+  {
+    "pointer": "/jobs/boc_xep/loop/5",
+    "vi": "Chằng dây (Thợ trở lên)",
+    "en": "Secure with straps (Worker or above)"
+  },
+  {
+    "pointer": "/jobs/lai_cau/loop/0",
+    "vi": "Nhận lệnh cẩu",
+    "en": "Receive the crane order"
+  },
+  {
+    "pointer": "/jobs/lai_cau/loop/1",
+    "vi": "Hạ khung chụp",
+    "en": "Lower the spreader"
+  },
+  {
+    "pointer": "/jobs/lai_cau/loop/2",
+    "vi": "Khoá chốt",
+    "en": "Lock the latches"
+  },
+  {
+    "pointer": "/jobs/lai_cau/loop/3",
+    "vi": "Nâng và di chuyển",
+    "en": "Lift and move"
+  },
+  {
+    "pointer": "/jobs/lai_cau/loop/4",
+    "vi": "Hạ vào vị trí",
+    "en": "Lower into position"
+  },
+  {
+    "pointer": "/jobs/lai_cau/loop/5",
+    "vi": "Mở chốt",
+    "en": "Release the latches"
+  },
+  {
+    "pointer": "/jobs/hoa_tieu/loop/0",
+    "vi": "Ra tàu bằng xuồng",
+    "en": "Take a boat to the ship"
+  },
+  {
+    "pointer": "/jobs/hoa_tieu/loop/1",
+    "vi": "Leo thang dây",
+    "en": "Climb the rope ladder"
+  },
+  {
+    "pointer": "/jobs/hoa_tieu/loop/2",
+    "vi": "Lên buồng lái",
+    "en": "Enter the bridge"
+  },
+  {
+    "pointer": "/jobs/hoa_tieu/loop/3",
+    "vi": "Lái theo luồng phao",
+    "en": "Steer along the buoyed channel"
+  },
+  {
+    "pointer": "/jobs/hoa_tieu/loop/4",
+    "vi": "Gọi tàu kéo",
+    "en": "Call a tugboat"
+  },
+  {
+    "pointer": "/jobs/hoa_tieu/loop/5",
+    "vi": "Cập cầu",
+    "en": "Berth the ship"
+  },
+  {
+    "pointer": "/jobs/tho_han/loop/0",
+    "vi": "Nhận đường hàn",
+    "en": "Receive the weld seam"
+  },
+  {
+    "pointer": "/jobs/tho_han/loop/1",
+    "vi": "Mài, làm sạch (Học việc)",
+    "en": "Grind and clean (Apprentice)"
+  },
+  {
+    "pointer": "/jobs/tho_han/loop/2",
+    "vi": "Mồi hồ quang",
+    "en": "Strike the arc"
+  },
+  {
+    "pointer": "/jobs/tho_han/loop/3",
+    "vi": "Kéo mỏ dọc đường nối",
+    "en": "Draw the torch along the seam"
+  },
+  {
+    "pointer": "/jobs/tho_han/loop/4",
+    "vi": "Gõ xỉ",
+    "en": "Chip the slag"
+  },
+  {
+    "pointer": "/jobs/tho_han/loop/5",
+    "vi": "Soi đường hàn",
+    "en": "Inspect the weld"
+  },
+  {
+    "pointer": "/jobs/xe_tai/loop/0",
+    "vi": "Thủ tục cổng",
+    "en": "Complete gate procedures"
+  },
+  {
+    "pointer": "/jobs/xe_tai/loop/1",
+    "vi": "Nhận hàng dưới cẩu",
+    "en": "Receive cargo under the crane"
+  },
+  {
+    "pointer": "/jobs/xe_tai/loop/2",
+    "vi": "Ôm cua có tải",
+    "en": "Turn with a load"
+  },
+  {
+    "pointer": "/jobs/xe_tai/loop/3",
+    "vi": "Lùi rơ-moóc vào ô",
+    "en": "Reverse the trailer into the space"
+  },
+  {
+    "pointer": "/jobs/xe_tai/loop/4",
+    "vi": "Xác nhận",
+    "en": "Confirm"
+  },
+  {
+    "pointer": "/groupTasks/ca_tau",
+    "vi": "Ca tàu lớn",
+    "en": "Large ship shift"
+  },
+  {
+    "pointer": "/groupTasks/tug_push",
+    "vi": "Đẩy tàu vào cầu",
+    "en": "Push the ship to the berth"
+  },
+  {
+    "pointer": "/groupTasks/weld_pair",
+    "vi": "Hàn đôi",
+    "en": "Pair welding"
+  },
+  {
+    "pointer": "/props/props/sts_crane",
+    "vi": "Cẩu bờ (cẩu giàn chân đế)",
+    "en": "Quay crane (portal gantry crane)"
+  },
+  {
+    "pointer": "/props/props/rtg_trainer",
+    "vi": "Cẩu khung bánh lốp (bãi tập)",
+    "en": "Rubber-tyred gantry crane (training yard)"
+  },
+  {
+    "pointer": "/props/props/spreader",
+    "vi": "Khung chụp container",
+    "en": "Container spreader"
+  },
+  {
+    "pointer": "/props/props/container_20",
+    "vi": "Container 20 feet",
+    "en": "20-foot container"
+  },
+  {
+    "pointer": "/props/props/container_40",
+    "vi": "Container 40 feet",
+    "en": "40-foot container"
+  },
+  {
+    "pointer": "/props/props/container_stack",
+    "vi": "Bãi container",
+    "en": "Container yard"
+  },
+  {
+    "pointer": "/props/props/truck_chassis_slot",
+    "vi": "Ô đặt trên rơ-moóc",
+    "en": "Trailer slot"
+  },
+  {
+    "pointer": "/props/props/ship_cell_guides",
+    "vi": "Khung dẫn hầm tàu",
+    "en": "Ship hold cell guides"
+  },
+  {
+    "pointer": "/props/props/windsock",
+    "vi": "Cờ gió",
+    "en": "Windsock"
+  },
+  {
+    "pointer": "/props/props/quay",
+    "vi": "Mép cầu cảng",
+    "en": "Quay edge"
+  },
+  {
+    "pointer": "/props/props/bollards",
+    "vi": "Cọc bích",
+    "en": "Bollards"
+  },
+  {
+    "pointer": "/props/props/quay_fenders",
+    "vi": "Đệm va",
+    "en": "Quay fenders"
+  },
+  {
+    "pointer": "/props/props/pilot_boat",
+    "vi": "Xuồng hoa tiêu",
+    "en": "Pilot boat"
+  },
+  {
+    "pointer": "/props/props/cargo_ship_60",
+    "vi": "Tàu hàng nhỏ",
+    "en": "Small cargo ship"
+  },
+  {
+    "pointer": "/props/props/cargo_ship_98",
+    "vi": "Tàu hàng tổng hợp",
+    "en": "General cargo ship"
+  },
+  {
+    "pointer": "/props/props/feeder_120",
+    "vi": "Tàu container feeder",
+    "en": "Feeder container ship"
+  },
+  {
+    "pointer": "/props/props/tug_24",
+    "vi": "Tàu kéo",
+    "en": "Tugboat"
+  },
+  {
+    "pointer": "/props/props/buoy_port",
+    "vi": "Phao bên trái luồng (đỏ)",
+    "en": "Port-side channel buoy (red)"
+  },
+  {
+    "pointer": "/props/props/buoy_stbd",
+    "vi": "Phao bên phải luồng (xanh)",
+    "en": "Starboard-side channel buoy (green)"
+  },
+  {
+    "pointer": "/props/props/buoy_cardinal_n",
+    "vi": "Phao báo hiệu phía bắc (bãi cạn)",
+    "en": "North cardinal buoy (shoal)"
+  },
+  {
+    "pointer": "/props/props/pilot_ladder",
+    "vi": "Thang dây hoa tiêu",
+    "en": "Pilot ladder"
+  },
+  {
+    "pointer": "/props/props/weld_rig",
+    "vi": "Bộ đồ hàn",
+    "en": "Welding kit"
+  },
+  {
+    "pointer": "/props/props/pallet_1210",
+    "vi": "Pa-lét 1,2 × 1,0",
+    "en": "Pallet 1.2 × 1.0"
+  },
+  {
+    "pointer": "/props/props/sack_25",
+    "vi": "Bao 25 kg",
+    "en": "25 kg sack"
+  },
+  {
+    "pointer": "/props/props/sack_50",
+    "vi": "Bao 50 kg",
+    "en": "50 kg sack"
+  },
+  {
+    "pointer": "/props/props/carton_s",
+    "vi": "Thùng giấy nhỏ",
+    "en": "Small carton"
+  },
+  {
+    "pointer": "/props/props/carton_m",
+    "vi": "Thùng giấy vừa",
+    "en": "Medium carton"
+  },
+  {
+    "pointer": "/props/props/crate_wood",
+    "vi": "Thùng gỗ",
+    "en": "Wooden crate"
+  },
+  {
+    "pointer": "/props/props/bale_cloth",
+    "vi": "Kiện vải",
+    "en": "Cloth bale"
+  },
+  {
+    "pointer": "/props/props/chock_wood",
+    "vi": "Nêm chèn gỗ",
+    "en": "Wooden chock"
+  },
+  {
+    "pointer": "/props/props/strap_ratchet",
+    "vi": "Dây chằng tăng đơ",
+    "en": "Ratchet strap"
+  },
+  {
+    "pointer": "/props/props/hand_truck",
+    "vi": "Xe đẩy tay 2 bánh",
+    "en": "2-wheel hand truck"
+  },
+  {
+    "pointer": "/props/props/cargo_pile",
+    "vi": "Đống hàng",
+    "en": "Cargo pile"
+  },
+  {
+    "pointer": "/props/props/forklift_15",
+    "vi": "Xe nâng 1,5 tấn",
+    "en": "1.5-tonne forklift"
+  },
+  {
+    "pointer": "/props/props/pallet_rack",
+    "vi": "Giá kê pa-lét",
+    "en": "Pallet rack"
+  },
+  {
+    "pointer": "/props/props/yard_marks",
+    "vi": "Vạch bãi",
+    "en": "Yard markings"
+  },
+  {
+    "pointer": "/props/props/gate_booth",
+    "vi": "Chốt cổng cảng",
+    "en": "Port gate booth"
+  },
+  {
+    "pointer": "/props/props/gate_barrier",
+    "vi": "Thanh chắn",
+    "en": "Barrier arm"
+  },
+  {
+    "pointer": "/props/props/container_code_panel",
+    "vi": "Ô mã container",
+    "en": "Container code panel"
+  },
+  {
+    "pointer": "/props/props/seal_tag",
+    "vi": "Kẹp chì",
+    "en": "Seal tag"
+  }
+]

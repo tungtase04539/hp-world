@@ -11,6 +11,11 @@ export function canonical(value){
 export const intent=value=>JSON.stringify(canonical(value));
 export const requestId=()=>globalThis.crypto.randomUUID();
 
+// Late port replies retain only this detachable relay, not the completed call.
+function observeRequest(result,relay){
+ Promise.resolve(result).then(value=>relay.settle?.(value),()=>relay.settle?.(unavailable()));
+}
+
 /** Only an authorized host port owns HTTP/authentication. No token storage or
  * credential discovery, and no default fetch to an online endpoint.
  * port.request({method,path,body?,binary,signal,expectedIdentity}) returns the
@@ -18,14 +23,19 @@ export const requestId=()=>globalThis.crypto.randomUUID();
  */
 export function createSoHttp({port,identity,catalog,signal}={}){
  let disposed=false;const controller=new AbortController(),abort=()=>controller.abort();
- signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)controller.abort();
+ if(signal?.aborted)controller.abort();else signal?.addEventListener('abort',abort,{once:true});
  const owner=identity?.();
  const current=()=>!disposed&&!controller.signal.aborted&&owner!=null&&identity?.()===owner;
  async function call(method,path,body,kind,action,binary=false){
   if(!current()||typeof port?.request!=='function')return unavailable();
   if(action){const valid=validateSoRequest(action,body,catalog);if(valid!==true)return failure(valid.code);}
+  const relay={settle:null},pending=new Promise(resolve=>{relay.settle=resolve;});
+  const onAbort=()=>relay.settle?.(unavailable());
+  controller.signal.addEventListener('abort',onAbort,{once:true});
   try{
-   const result=await port.request({method,path,...(body===undefined?{}:{body}),binary,signal:controller.signal,expectedIdentity:owner});
+   if(!current())return unavailable();
+   observeRequest(port.request({method,path,...(body===undefined?{}:{body}),binary,signal:controller.signal,expectedIdentity:owner}),relay);
+   const result=await pending;
    if(!current())return unavailable();
    if(result?.ok!==true)return failure(typeof result?.error==='string'?result.error:'unavailable',Number.isInteger(result?.status)?result.status:503);
    if(binary){
@@ -35,6 +45,7 @@ export function createSoHttp({port,identity,catalog,signal}={}){
    const valid=validateSoResponse(kind,result.data,catalog);
    return valid===true?{ok:true,data:result.data}:failure(valid.code,503);
   }catch{return unavailable();}
+  finally{relay.settle=null;controller.signal.removeEventListener('abort',onAbort);}
  }
  const validPhoto=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
  return Object.freeze({
@@ -45,7 +56,7 @@ export function createSoHttp({port,identity,catalog,signal}={}){
   albumPost:body=>call('POST','/v1/so/album',body,'albumPost','albumPost'),
   albumDelete:(id,body)=>validPhoto(id)?call('DELETE','/v1/so/album/'+id,body,'albumDelete','albumDelete'):Promise.resolve(failure('invalid_request')),
   albumImage:(id,size='image')=>validPhoto(id)&&['tile','image'].includes(size)?call('GET','/v1/so/album/'+id+'?size='+size,undefined,null,null,true):Promise.resolve(failure('invalid_request')),
-  dispose(){disposed=true;signal?.removeEventListener('abort',abort);controller.abort();},
+  dispose(){if(disposed)return;disposed=true;signal?.removeEventListener('abort',abort);controller.abort();},
  });
 }
 

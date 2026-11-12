@@ -74,6 +74,10 @@ export const createSoloJobs4 = Object.freeze(({store, wallet, tables, plugins = 
       for (const job of tables.jobs.rows) {
         const rank = jobRankState(tables, {jobId: job.id, xp: state.xp[job.id] ?? 0, hasVenue: ctx.venues?.includes(job.id) === true});
         let existing = state.tasks.find(t => t.jobId === job.id && ['offered','accepted'].includes(t.status));
+        if (existing?.status === 'offered' && existing.rank !== rank.rank) {
+          existing.status = 'expired'; existing.revision++;
+          existing = undefined;
+        }
         const reason = !jobOfferable(tables, {jobId: job.id, flags}) ? 'sea_closed' : !open(job.id, rank.rank, at) ? 'shift_closed' : !host.plugin(job.id) ? 'plugin_unavailable' : null;
         if (reason && existing?.status !== 'accepted') { result.push({jobId: job.id, name: job.name, ...rank, available: false, reason}); continue; }
         if (!existing) {
@@ -107,7 +111,7 @@ export const createSoloJobs4 = Object.freeze(({store, wallet, tables, plugins = 
             npcRoles: offer.roles.slice(1).map(role => ({role, npc: true}))};
           state.tasks.push(existing);
         }
-        result.push({...existing, name: job.name, ...rank, available: true});
+        result.push({...rank, ...existing, name: job.name, available: true});
       }
       save(q, account, state); return freezeData(structuredClone(result));
     });
