@@ -75,13 +75,20 @@ export function createJobSfx({audio = defaultAudio, AudioContext, catalog = defa
   function stopVoice(voice) {
     if (voice.done) return;
     detach(voice);
-    for (const source of voice.sources) {
-      source.onended = null;
-      try { source.stop(voice.ctx.currentTime); } catch {}
+    // A short release keeps stopped loops from clicking; onended disconnects each chain.
+    const now = voice.ctx.currentTime;
+    for (const gain of voice.gains) {
+      try {
+        gain.gain.cancelScheduledValues?.(now);
+        gain.gain.setValueAtTime(Math.max(.0001, gain.gain.value), now);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + .04);
+      } catch {}
     }
-    voice.sources.clear();
-    for (const node of voice.nodes) { try { node.disconnect(); } catch {} }
-    voice.nodes.clear();
+    for (const source of voice.sources) {
+      try { source.stop(now + .05); } catch {
+        try { source.onended?.(); } catch {}
+      }
+    }
   }
   function stop(id) {
     if (loops.has(id)) stopVoice(loops.get(id));
@@ -104,7 +111,7 @@ export function createJobSfx({audio = defaultAudio, AudioContext, catalog = defa
     const ctx = context();
     if (!ctx) return;
     if (!loop && shots.size >= 8) { stopVoice(shots.values().next().value); counts.dropped++; }
-    const voice = {id, ctx, done: false, sources: new Set(), nodes: new Set()};
+    const voice = {id, ctx, done: false, sources: new Set(), nodes: new Set(), gains: new Set()};
     if (loop) loops.set(id, voice); else shots.add(voice);
     try {
       for (const layer of JOB_SFX_RECIPES[id].voices) {
@@ -114,9 +121,18 @@ export function createJobSfx({audio = defaultAudio, AudioContext, catalog = defa
         voice.sources.add(source);
         if (layer.kind === 'noise') {
           const length = Math.max(2, Math.ceil(ctx.sampleRate * layer.duration));
-          const buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0);
-          // A zero-valued seam keeps repeated noise buffers from clicking.
-          for (let i = 0; i < length; i++) data[i] = nextNoise() * (loop ? Math.sin(Math.PI * i / (length - 1)) ** 2 : 1);
+          let buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) data[i] = nextNoise();
+          if (loop) {
+            // Crossfade the tail into the head so the loop seam is continuous at full level.
+            const fade = Math.min(Math.floor(ctx.sampleRate * .05), length >> 2), body = length - fade;
+            for (let i = 0; i < fade; i++) {
+              const a = (i + .5) / fade * Math.PI / 2;
+              data[i] = data[i] * Math.sin(a) + data[body + i] * Math.cos(a);
+            }
+            buffer = ctx.createBuffer(1, body, ctx.sampleRate);
+            buffer.getChannelData(0).set(data.subarray(0, body));
+          }
           source.buffer = buffer; source.loop = loop;
         } else {
           source.type = layer.type;
@@ -132,6 +148,7 @@ export function createJobSfx({audio = defaultAudio, AudioContext, catalog = defa
           tail.connect(filter); tail = filter;
         }
         const gain = own(ctx.createGain());
+        voice.gains.add(gain);
         gain.gain.setValueAtTime(.0001, at);
         gain.gain.linearRampToValueAtTime(volume * layer.amplitude, at + Math.min(.01, layer.duration / 4));
         if (!loop) gain.gain.exponentialRampToValueAtTime(.0001, at + layer.duration);

@@ -53,6 +53,7 @@ class FakeAudioContext {
     for (const node of this.nodes) if (node instanceof Source && node.stopAt <= this.currentTime) node.end();
   }
 }
+const settle = () => { for (const ctx of contexts) ctx.advance(.06); };
 const allNodes = () => contexts.flatMap(ctx => ctx.nodes);
 const sources = () => allNodes().filter(node => node instanceof Source);
 const originalContext = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
@@ -112,7 +113,7 @@ test('NX219 failing-first: default market scale creates sound and dispose stops 
     const loops = sources().filter(source => source.loop);
     assert.ok(loops.length > 0, 'the real market sell phase must start its crowd loop');
     assert.ok(loops.every(source => !source.ended && source.stopAt === undefined));
-    env.mounted.dispose();
+    env.mounted.dispose(); settle();
     assert.ok(loops.every(source => source.ended && source.disconnected), 'dispose must stop every loop source');
     assert.equal(env.root.children.length, 0);
   } finally { env.mounted.dispose(); }
@@ -147,7 +148,7 @@ test('NX219 every frozen recipe creates, starts and naturally disconnects its so
     if (id.endsWith('-loop')) {
       for (const ctx of contexts) ctx.advance(30);
       assert.ok(created.every(source => !source.ended && source.stopAt === undefined), id + ' must persist');
-      port.stop(id);
+      port.stop(id); settle();
     } else {
       assert.ok(created.every(source => Number.isFinite(source.stopAt)), id + ' must schedule an end');
       for (const ctx of contexts) ctx.advance(30);
@@ -174,10 +175,10 @@ test('NX219 callable welding loops are single-instance, independent, persistent 
   for (const ctx of contexts) ctx.advance(120);
   assert.equal(port.stats().loops, 2);
   assert.ok(welding.every(source => !source.ended));
-  port({id: 'sfx-weld-arc-loop', playing: false});
+  port({id: 'sfx-weld-arc-loop', playing: false}); settle();
   assert.ok(welding.every(source => source.ended && source.disconnected));
   assert.equal(port.stats().loops, 1);
-  port.stopAll(); port.stopAll();
+  port.stopAll(); port.stopAll(); settle();
   assert.equal(port.stats().loops, 0);
   assert.ok(sources().slice(before).every(source => source.ended && source.disconnected));
 });
@@ -190,10 +191,10 @@ test('NX219 eight one-shots keep the newest cues and stopAll cleans loops and ov
   const oldest = sources().slice(first);
   for (let i = 0; i < 8; i++) port.play('sfx-scale-clank');
   assert.equal(port.stats().oneShots, 8);
-  assert.equal(port.stats().dropped, 1);
+  assert.equal(port.stats().dropped, 1); settle();
   assert.ok(oldest.every(source => source.ended && source.disconnected));
   assert.ok(loop.every(source => !source.ended));
-  port.stopAll();
+  port.stopAll(); settle();
   assert.equal(port.stats().oneShots, 0);
   assert.ok(allNodes().filter(node => node instanceof Source).slice(before).every(source => source.disconnected));
 });
@@ -388,4 +389,17 @@ test('NX219 census resolves every code/feedback cue and records deterministic ev
     fs.writeFileSync(path.join(process.env.OUT, 'cue_census.json'), JSON.stringify(summary, null, 2) + '\n');
   }
   console.log('NX219_CENSUS ' + JSON.stringify(summary));
+});
+
+test('NX219 loop buffers keep full level at the seam and stop with a release ramp', () => {
+  const {port} = makePort(), buffers = contexts.flatMap(ctx => ctx.buffers).length;
+  port.play('sfx-weld-arc-loop');
+  const loop = contexts.flatMap(ctx => ctx.buffers).slice(buffers).at(-1).getChannelData(0);
+  const rms = (a, b) => Math.sqrt(loop.slice(a, b).reduce((sum, v) => sum + v * v, 0) / (b - a));
+  assert.ok(rms(0, 200) > .3 && rms(loop.length - 200, loop.length) > .3, 'no sin² dip at the loop seam');
+  const gains = allNodes().filter(node => node.kind === 'gain').slice(-2);
+  port.stop('sfx-weld-arc-loop');
+  assert.ok(gains.every(g => g.gain.events.at(-1).kind === 'exponential' && g.gain.events.at(-1).value < .001));
+  assert.ok(sources().slice(-2).every(s => s.stopAt > s.ctx.currentTime), 'release must precede the stop');
+  settle(); port.stopAll();
 });
