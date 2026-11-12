@@ -647,6 +647,42 @@ const gitText = (repo, args) => gitRun(repo, args, { encoding: 'utf8' }).trim();
 // of the total catalog size, including cat-file's header and trailing newline.
 // A single larger blob is read alone (one blob is the unavoidable working set).
 const CATALOG_BATCH_BYTES = 8 * MiB;
+// Source/output consumers finish each batch before starting the next Git read.
+// Include the protocol framing in the bound, just as for catalog payloads.
+function readBlobBatches(repo, entries, visit) {
+  let start = 0;
+  while (start < entries.length) {
+    let end = start, framedBytes = 0;
+    while (end < entries.length) {
+      const e = entries[end];
+      const bytes = e.size + e.oid.length + ' blob '.length + String(e.size).length + 2;
+      if (framedBytes + bytes > CATALOG_BATCH_BYTES) break;
+      framedBytes += bytes; end++;
+    }
+    const raw = end === start;
+    if (raw) end++;
+    const batch = entries.slice(start, end);
+    let blobs = gitRun(repo, raw ? ['cat-file', 'blob', batch[0].oid] : ['cat-file', '--batch'], {
+      input: raw ? undefined : batch.map(e => `${e.oid}\n`).join(''),
+    });
+    try {
+      let offset = 0;
+      for (const e of batch) {
+        const headerEnd = raw ? -1 : blobs.indexOf(10, offset);
+        const match = raw ? null : blobs.subarray(offset, headerEnd).toString().match(/^([0-9a-f]+) blob (\d+)$/);
+        const from = raw ? 0 : headerEnd + 1, to = from + e.size;
+        if (raw ? blobs.length !== e.size : headerEnd < 0 || !match || match[1] !== e.oid ||
+            Number(match[2]) !== e.size || to >= blobs.length || blobs[to] !== 10) {
+          throw new Error(`Git blob header mismatch: ${e.path}`);
+        }
+        visit(e, blobs.subarray(from, to));
+        offset = raw ? to : to + 1;
+      }
+      if (offset !== blobs.length) throw new Error(`Git blob header mismatch: ${batch.at(-1).path}`);
+    } finally { blobs = null; }
+    start = end;
+  }
+}
 function readCatalogBlobs(repo, catalogs, errors) {
   const loaded = new Set();
   if (!catalogs.some(c => c.entries.length)) return loaded;
@@ -741,7 +777,13 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const sha = gitText(repo, ['rev-parse', '--verify', commit + '^{commit}']);
   const tree = lsTree(repo, sha);
   const byPath = new Map(tree.map((e) => [e.path, e]));
-  const show = (p) => { const e = byPath.get(p); if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`); return gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'); };
+  const shown = new Map();
+  const show = (p) => {
+    const e = byPath.get(p);
+    if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`);
+    if (!shown.has(e.oid)) shown.set(e.oid, gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'));
+    return shown.get(e.oid);
+  };
   if (!manifest) manifest = JSON.parse(show('tools/pages_manifest.json'));
   // CITYX is deliberately absent from the release allowlist. QA may opt in
   // locally, but the default release plan can never copy its cells.
@@ -785,8 +827,12 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     // A game tree with a registry but no policy still fails closed below.
     if (!byPath.has('tools/release_ban.json') && !byPath.has('js/lm/registry.js')) {
       const builderRepo = repoRoot(), builderSha = gitText(builderRepo, ['rev-parse', '--verify', 'HEAD^{commit}']);
-      releaseRead = p => ['tools/release_ban.json', 'js/lm/registry.js'].includes(p)
-        ? gitRun(builderRepo, ['show', `${builderSha}:${p}`]).toString('utf8') : show(p);
+      const builderSources = new Map();
+      releaseRead = p => {
+        if (!['tools/release_ban.json', 'js/lm/registry.js'].includes(p)) return show(p);
+        if (!builderSources.has(p)) builderSources.set(p, gitRun(builderRepo, ['show', `${builderSha}:${p}`]).toString('utf8'));
+        return builderSources.get(p);
+      };
     }
     releaseBans = releaseBanReasons(releaseRead);
     releaseUrls = releaseGlbUrls(releaseRead);
@@ -913,23 +959,22 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
 
   // 5. tham chiếu tương đối phải có trong bản dựng
   const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
-  for (const e of plan) {
-    if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') continue;
+  const inspect = (e, raw) => {
+    if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') return;
     if (e.kind === 'bin') {
       // không gán e.content (buildPages chép blob nguyên byte); lưới nội dung chạy trên latin1 (1 byte = 1 ký tự, không mất
       // byte nào) để chuỗi ASCII lộ trong tệp (siêu dữ liệu tEXt của PNG…) vẫn bị quét khoá / "Google" / C:/Users
-      const c = checkContent(e.path, gitRun(repo, ['cat-file', 'blob', e.oid]).toString('latin1'), rules);
+      const c = checkContent(e.path, raw.toString('latin1'), rules);
       errors.push(...c.errors);
       if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
-      continue;
+      return;
     }
     let src;
     if (e.content != null) src = e.content;
     else {
-      const raw = gitRun(repo, ['cat-file', 'blob', e.oid]);
       src = raw.toString('utf8');
       // tệp xử lý như văn bản phải là UTF-8 hợp lệ — nếu không, Buffer.from(src) khi ghi sẽ làm HỎNG byte (nhị phân lọt lưới)
-      if (!Buffer.from(src, 'utf8').equals(raw)) { errors.push(`${e.path}: không phải UTF-8 hợp lệ (tệp nhị phân?) — thêm đuôi vào BINARY_EXT trong tools/build_pages.mjs để chép nguyên byte`); continue; }
+      if (!Buffer.from(src, 'utf8').equals(raw)) { errors.push(`${e.path}: không phải UTF-8 hợp lệ (tệp nhị phân?) — thêm đuôi vào BINARY_EXT trong tools/build_pages.mjs để chép nguyên byte`); return; }
     }
     // ASSET1 scans js/**/*.js, including comments and identifiers. Preserve its
     // coverage and inspect committed source before QA/site/release transforms.
@@ -943,7 +988,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     }
     if (e.kind === 'code') {
       try { src = qaOnlySource(e.path, src, rules); }
-      catch (err) { errors.push(err.message); continue; }
+      catch (err) { errors.push(err.message); return; }
     }
     src = siteNetworkSource(e.path, src, site);
     // 4. mã: GỠ CHÚ THÍCH (esbuild) — bản phát hành là e.content; lưới nội dung chạy trên bản đã gỡ (lib/: gỡ cả giấy phép)
@@ -951,7 +996,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     const orig = src;
     if (e.kind === 'code') {
       try { const r = releaseText(e.path, src); e.content = r.out; e.size = Buffer.byteLength(r.out); src = r.out; check = r.check; }
-      catch (err) { errors.push(err.message); continue; }
+      catch (err) { errors.push(err.message); return; }
     }
     if (publicSolo && e.path === 'js/demo_content_online.js') {
       src = "export { SOLO_COPY as COPY } from './solo_content.js'; export const POLICY_VERSION='solo-2026-10-25'; export const COMMUNITY={}; export const DEMO_REWARD={};";
@@ -969,7 +1014,15 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
     if (c.signKnown) signKnown[e.path] = c.signKnown;
     if (/\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
-  }
+  };
+  let inspected = 0;
+  readBlobBatches(repo, plan.filter(e => e.kind === 'bin' || (e.kind === 'code' && e.content == null)), (e, raw) => {
+    // Inspect already-materialized entries at their original position too, so
+    // all diagnostics and transformations retain the public plan's order.
+    while (plan[inspected] !== e) inspect(plan[inspected++]);
+    inspect(e, raw); inspected++;
+  });
+  while (inspected < plan.length) inspect(plan[inspected++]);
   for (const entry of brandAllow) {
     if (brandFiles.has(entry.file) && !brandSeen.has(entry)) errors.push(`brand: ${entry.file}: stale allowlist entry ${entry.token} (${entry.line_sha256 || 'whole file'})`);
   }
@@ -1038,26 +1091,48 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
   const marker = out + '.build.json';
   // Keep <out>.tmp and .hpw_pages_tmp under the publication lease.
   const tmp = preparePagesCandidate(publication);
-  let whole = null;   // blob của GLB đang chia phần (các phần của một tệp nằm liền nhau trong kế hoạch) — đọc một lần
-  for (const e of p.plan) {
+  const write = (e, buf) => {
     const dst = path.join(tmp, ...e.path.split('/'));
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    let buf;
-    if (e.content != null) buf = Buffer.isBuffer(e.content) ? e.content : Buffer.from(e.content);
-    else if (e.range) {
-      if (!whole || whole.oid !== e.oid) whole = { oid: e.oid, buf: gitRun(repo, ['cat-file', 'blob', e.oid]) };
-      if (whole.buf.length !== e.whole) throw new Error(`${e.of}: cỡ blob ${whole.buf.length} ≠ ${e.whole}`);
-      buf = whole.buf.subarray(e.range[0], e.range[1]);
-    } else buf = gitRun(repo, ['cat-file', 'blob', e.oid]);
     if (buf.length !== e.size) throw new Error(`${e.path}: cỡ ${buf.length} ≠ ${e.size}`);
     fs.writeFileSync(dst, buf);
+  };
+  const reads = [], splitHashes = new Map();
+  for (let i = 0; i < p.plan.length;) {
+    const e = p.plan[i];
+    if (e.content != null) { i++; continue; }
+    let end = i + 1;
+    // Contiguous parts share one whole-blob read and its original-byte hash.
+    if (e.range) while (end < p.plan.length && p.plan[end].range &&
+        p.plan[end].oid === e.oid && p.plan[end].of === e.of) end++;
+    reads.push({ path: e.of || e.path, oid: e.oid, size: e.range ? e.whole : e.size, index: i, end });
+    i = end;
   }
+  let written = 0;
+  const writeContentUntil = end => {
+    while (written < end) {
+      const e = p.plan[written++];
+      write(e, Buffer.isBuffer(e.content) ? e.content : Buffer.from(e.content));
+    }
+  };
+  readBlobBatches(repo, reads, (read, buf) => {
+    writeContentUntil(read.index);
+    const first = p.plan[written];
+    if (first.range) {
+      if (buf.length !== first.whole) throw new Error(`${first.of}: cỡ blob ${buf.length} ≠ ${first.whole}`);
+      splitHashes.set(first.of, createHash('sha256').update(buf).digest('hex'));
+    }
+    while (written < read.end) {
+      const e = p.plan[written++];
+      write(e, e.range ? buf.subarray(e.range[0], e.range[1]) : buf);
+    }
+  });
+  writeContentUntil(p.plan.length);
   // các phần đã ghi nối lại phải TRÙNG TỪNG BYTE bản gốc (băm sha256)
   for (const s of p.split) {
     const h = createHash('sha256');
     for (const [pp] of s.parts) h.update(fs.readFileSync(path.join(tmp, ...pp.split('/'))));
-    const e = p.plan.find((x) => x.of === s.path);
-    const want = createHash('sha256').update(gitRun(repo, ['cat-file', 'blob', e.oid])).digest('hex');
+    const want = splitHashes.get(s.path);
     if (h.digest('hex') !== want) throw new Error(`${s.path}: các phần ghi ra nối lại KHÁC bản gốc`);
     s.sha256 = want;
   }

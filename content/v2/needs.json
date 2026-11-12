@@ -12,7 +12,8 @@
     "energyPerMinute": "object",
     "teaEnergy": "number >= 0",
     "sleepFullSeconds": "number >= 0",
-    "buff": "object"
+    "buff": "object",
+    "weather": "object"
   },
   "rowOwners": {
     "rules": "G0"
@@ -34,5 +35,12 @@
   "buff": {
     "qualityMul": 1.05,
     "gameHours": 1
+  },
+  "weather": {
+    "rainBenchEnergyMul": 0.8,
+    "sunnyTeaEnergyMul": 1.5,
+    "sunnyKinds": ["clear"],
+    "sunnyHours": [6, 18],
+    "status": "PROPOSAL"
   }
 }
