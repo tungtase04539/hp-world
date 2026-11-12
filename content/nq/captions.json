@@ -1,0 +1,179 @@
+{
+  "schema": "nq.captions/1",
+  "ceremony": {
+    "gather": [
+      {
+        "vi": "Xin mời quý vị cùng trở về khoảng sân của những ngày đi học.",
+        "en": "Welcome back to a schoolyard full of memories."
+      },
+      {
+        "vi": "Mỗi cuộc gặp hôm nay nối thêm một nhịp giữa các thế hệ.",
+        "en": "Today’s gathering brings generations a little closer."
+      }
+    ],
+    "flag": [
+      {
+        "vi": "Xin mời quý vị hướng về lá cờ trong giây phút trang nghiêm.",
+        "en": "Please turn towards the flag for a moment of respect."
+      },
+      {
+        "vi": "Cùng giữ một khoảng lặng và nhớ những người đã đi trước.",
+        "en": "Let us pause and remember those who came before us."
+      }
+    ],
+    "speech": [
+      {
+        "vi": "Kính thưa các thầy cô và các thế hệ học sinh.",
+        "en": "To our teachers and every generation of students."
+      },
+      {
+        "vi": "Buổi gặp hôm nay dành cho lòng biết ơn đã theo chúng ta qua năm tháng.",
+        "en": "We gather with gratitude carried through the years."
+      },
+      {
+        "vi": "Có những bài học còn ở lại rất lâu sau ngày rời lớp.",
+        "en": "Some lessons stay with us long after we leave the classroom."
+      },
+      {
+        "vi": "Có những lời động viên giúp một học trò bước tiếp.",
+        "en": "A word of encouragement can help a student take another step."
+      },
+      {
+        "vi": "Xin trân trọng từng ngày thầy cô bền bỉ chăm lo việc học.",
+        "en": "We value the daily care our teachers give to learning."
+      },
+      {
+        "vi": "Mong ký ức hôm nay trở thành sự quan tâm dành cho người bên cạnh.",
+        "en": "May these memories inspire care for the people beside us."
+      }
+    ],
+    "show": [
+      {
+        "vi": "Xin dành một khoảng sân cho niềm vui được gặp lại.",
+        "en": "Let this schoolyard hold the joy of meeting again."
+      },
+      {
+        "vi": "Mời quý vị cùng chia sẻ phút giây ấm áp của buổi giao lưu.",
+        "en": "Please share in the warmth of our gathering."
+      }
+    ],
+    "flowers": [
+      {
+        "vi": "Những bông hoa thay lời cảm ơn gửi tới người đã dìu dắt bao lớp học trò.",
+        "en": "These flowers carry thanks to those who guided so many students."
+      },
+      {
+        "vi": "Xin trao nhau lời chúc bình an và một cuộc hẹn ngày trở lại.",
+        "en": "Let us exchange wishes for peace and hope to meet here again."
+      }
+    ],
+    "confetti": [
+      {
+        "vi": "Niềm vui hôm nay xin được gửi theo mỗi bước chân ra về.",
+        "en": "May the joy of today travel home with each of us."
+      },
+      {
+        "vi": "Mong những điều tử tế tiếp tục nảy nở từ ký ức mái trường.",
+        "en": "May kindness keep growing from our memories of school."
+      }
+    ]
+  },
+  "mc": {
+    "intro": [
+      {
+        "vi": "Kính chào quý thầy cô cùng quý vị đã đến với buổi tri ân.",
+        "en": "Welcome, teachers and guests, to our gathering of thanks."
+      },
+      {
+        "vi": "Chúng ta gặp nhau dưới mái trường Ngô Quyền thân thuộc.",
+        "en": "We meet again at our familiar Ngô Quyền School."
+      },
+      {
+        "vi": "Xin dành buổi gặp này cho những kỷ niệm và lòng biết ơn.",
+        "en": "Let us make room today for memories and gratitude."
+      }
+    ],
+    "between": [
+      {
+        "vi": "Xin cảm ơn phần chia sẻ vừa rồi; mời quý vị tiếp tục đồng hành.",
+        "en": "Thank you for those reflections; please stay with us."
+      },
+      {
+        "vi": "Một câu chuyện khép lại, một ký ức khác đang chờ được kể.",
+        "en": "As one story ends, another memory is ready to be shared."
+      },
+      {
+        "vi": "Xin mời quý vị cùng hướng tới phần tiếp theo của buổi gặp.",
+        "en": "Please join us for the next part of our gathering."
+      }
+    ],
+    "outro": [
+      {
+        "vi": "Xin cảm ơn thầy cô và quý vị đã dành thời gian trở về.",
+        "en": "Thank you, teachers and guests, for making time to return."
+      },
+      {
+        "vi": "Kính chúc mọi người mạnh khỏe và giữ mãi sự gắn bó này.",
+        "en": "Wishing everyone good health and a lasting bond with this place."
+      }
+    ]
+  },
+  "guide": [
+    {
+      "vi": "Mời quý vị ghé phòng truyền thống và chậm lại đôi chút.",
+      "en": "Please step into the tradition room and take your time."
+    },
+    {
+      "vi": "Dòng thời gian kể những chặng đường của nhà trường bằng các mốc ngắn.",
+      "en": "The timeline offers brief glimpses of the school’s journey."
+    },
+    {
+      "vi": "Mỗi mốc có nguồn để người xem tiếp tục tìm hiểu.",
+      "en": "Each milestone includes a source for further reading."
+    },
+    {
+      "vi": "Những tên gọi cũ giúp nối câu chuyện hôm nay với các thế hệ trước.",
+      "en": "Earlier school names connect today’s story with past generations."
+    },
+    {
+      "vi": "Tủ kỷ vật gợi việc học qua những đồ dùng quen thuộc.",
+      "en": "The keepsake cabinet recalls learning through familiar objects."
+    },
+    {
+      "vi": "Bảng tư liệu ghi rõ nơi đối chiếu và những điều còn cần làm sáng tỏ.",
+      "en": "The reference board shows where to look further and what still needs checking."
+    }
+  ],
+  "banner": [
+    {
+      "vi": "Tri ân 20/11 — Trường THPT Ngô Quyền",
+      "en": "20 November tribute — Ngô Quyền High School"
+    },
+    {
+      "vi": "Trở về mái trường, gửi lại lời cảm ơn",
+      "en": "Return to school and leave a word of thanks"
+    }
+  ],
+  "prompts": {
+    "visit": {
+      "vi": "Ghé phòng truyền thống",
+      "en": "Visit the tradition room"
+    },
+    "flag": {
+      "vi": "Hướng về lá cờ",
+      "en": "Turn towards the flag"
+    },
+    "stall": {
+      "vi": "Dừng chân bên quầy kỷ niệm",
+      "en": "Pause at the keepsake stand"
+    },
+    "photo": {
+      "vi": "Lưu một khung hình ngày trở lại",
+      "en": "Keep a picture of your return"
+    },
+    "board": {
+      "vi": "Xem bảng tư liệu",
+      "en": "Read the reference board"
+    }
+  }
+}

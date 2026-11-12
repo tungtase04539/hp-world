@@ -371,6 +371,7 @@ test('KF1c disabled feature has zero I/O and G0c discovers the adapter; authenti
   const bus = createV2Bus(), stops = [], app = {...createServices(), db, config: {}, nowMs: () => Math.ceil(boundary(4, 8)),
     log: nullLogger, onStop: fn => stops.push(fn), http: createRouter(), paths: {serverRoot: new URL('../', import.meta.url).pathname}};
   const id = await account(); app.provide('auth', {verifyAccess: async token => token === 'test-session' ? {sub: id} : null});
+  app.provide('chat', {isBanned: () => false});
   app.provide('quest3Authority', {context: async () => ({canPlay: true, dailyLimitReached: false})});
   // Real G0c loader for this owned feature; no G0 registry/test list is edited.
   const adapter = await import('../src/game/v2/features/rare_items.js');
@@ -396,6 +397,8 @@ test('KF1c disabled feature has zero I/O and G0c discovers the adapter; authenti
 test('KF1c real request port with actual router, source/G16 providers recovers at boot/open and refreshes Sổ', async t => {
   const f = fixture(t), id = await account(), app = {...createServices(), db, http: createRouter(), nowMs: f.now, log: nullLogger, onStop: fn => t.after(fn)};
   app.provide('auth', {verifyAccess: async () => ({sub: id})}); app.provide('so', f.so);
+  app.provide('chat', {isBanned: () => false});
+  app.provide('quest3Authority', {context: async () => ({canPlay: true, dailyLimitReached: false})});
   await register(app, {enabled: true, bus: f.bus});
   let requests = 0, refreshed;
   const game = {v2: {getV2Enabled: () => true}};
