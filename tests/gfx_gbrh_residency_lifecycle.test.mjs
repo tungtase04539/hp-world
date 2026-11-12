@@ -89,3 +89,20 @@ test('GBRh every later resident draw reuses the programs compiled at activation'
   }
  }finally{api.dispose();}
 });
+
+test('GBRh an early pending-owner budget failure survives cancellation cleanup',async t=>{
+ const previous=globalThis.location;globalThis.location={hostname:'localhost',search:'?qa=1'};
+ t.after(()=>{if(previous===undefined)delete globalThis.location;else globalThis.location=previous;});
+ const gate=deferred(),e=environment({fontGate:gate}),p=planFor({cells:2,segments:2,signs:1}),owners=[];
+ let allocated=0;e.shared.library.stats=()=>({allocated,cpuRetainedBytes:0});
+ const api=buildStreetDressing(input(),{scene:new THREE.Scene(),renderer:e.renderer,streetProfile:'T1',
+  streetVisualsFactory:(part,options)=>{const owner=buildStreetVisuals(p,{...e.options,camera:options.camera});owners.push(owner);return owner;}});
+ t.after(()=>{gate.resolve();api.dispose();});api.update(perspective());
+ for(let i=0;i<500&&(owners.length<2||owners.some(o=>!o.frameStats().residency.pendingCells));i++)await turn();
+ assert.equal(owners.length,2);assert.ok(owners.every(o=>o.frameStats().residency.pendingCells>0));
+ allocated=48*1048576;const rejection=assert.rejects(api.whenSettled({timeoutMs:5000}),error=>{
+  assert.equal(error.message,'Street dressing resident resources exceed whole-profile budget');assert.ok(error.resources);return true;
+ });
+ api.update(perspective(1));await rejection;for(let i=0;i<10;i++)await turn();
+ const failure=api.frameStats().failure;assert.equal(failure.message,'Street dressing resident resources exceed whole-profile budget');assert.ok(failure.resources);
+});

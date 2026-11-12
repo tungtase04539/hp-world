@@ -356,7 +356,7 @@ export function buildStreetDressing(input,ctx){
   work.catch(()=>{});ready=work;
  }
  function failed(error,token){
-  if(disposed||token!==epoch)return;
+  if(disposed||token!==epoch||failure)return;
   failure={message:error.message,phase:'activation',resources:error.resources??null};removeCurrent();placements.settle(false);rejectFirst(error);notifySettled(error);force=true;
  }
  function publish(){if(qaAllowed()&&globalThis.window?.__hp){window.__hp.gfx||={};window.__hp.gfx.street=api;}}

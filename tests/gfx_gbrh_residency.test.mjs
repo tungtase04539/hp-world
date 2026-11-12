@@ -110,3 +110,17 @@ test('GBRh in-radius demand over the unchanged limit preserves the exact residen
  try{await assert.rejects(api.ready,error=>{assert.equal(error.message,message);assert.ok(error.resources);return true;});}
  finally{api.dispose();}
 });
+
+test('GBRh T2M packs a fitting in-radius set into the actual bounded atlas capacity',async()=>{
+ const plan=planFor({cells:1,segments:2,signs:160});plan.profile='T2M';
+ const renderer=rendererDouble(),shared=libraryDouble('T2M'),record=recording();
+ const api=buildStreetVisuals(plan,{renderer,...shared,camera:camera(),signs:{...record.options,autoSchedule:true},registerWarm:()=>()=>{}});
+ let failure=null;
+ try{
+  try{await api.ready;}catch(error){failure=error.message;}
+  assert.equal(failure,null);const s=await settled(api),L=budgetFor('T2M').gfx2TexMiB*1048576;
+  assert.equal(s.diagnostics.signs.readyIds,160);assert.equal(s.diagnostics.signs.planned,160);
+  assert.ok(s.resources.fits);assert.ok(s.resources.textureBytes<=.85*L);assert.ok(s.resources.cpuBackingBytes<=.85*L);
+  assert.equal(s.residency.pendingPages,0);
+ }finally{api.dispose();}
+});
