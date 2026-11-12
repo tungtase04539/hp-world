@@ -1,6 +1,6 @@
 # CIFIX45 — kiểm lại hồi quy ngân sách NYAf
 
-`tests/nx142_lm_budget.test.mjs` **đã xanh trên ffadd2e114cf252f46974630660a8b1ee08d8965** ngay lần chạy đầu bằng đúng lệnh CI: **2 đạt / 0 hỏng / 0 skip**, exit 0. Snapshot được cấp đã có bản NYAfFU. Theo mục 1 của nhiệm vụ, CIFIX45 không sửa mã chạy hoặc test đã xanh.
+`tests/nx142_lm_budget.test.mjs` **đã xanh trên ffadd2e114cf252f46974630660a8b1ee08d8965** (snapshot cục bộ của hộp; base thật trong git là `d6477d5e2`) ngay lần chạy đầu bằng đúng lệnh CI: **2 đạt / 0 hỏng / 0 skip**, exit 0. Snapshot được cấp đã có bản NYAfFU. Theo mục 1 của nhiệm vụ, CIFIX45 không sửa mã chạy hoặc test đã xanh.
 
 ## Nguyên nhân lịch sử và bản sửa đã có
 
