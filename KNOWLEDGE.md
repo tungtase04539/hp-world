@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX44 — NX110 bị chặn trước kịch bản bởi native uWS
+
+- Base `e344a0b4`: đúng lệnh CI NX110 đạt 1/hỏng 6/skip 0; chạy lại giữ nguyên kết quả. Sáu summary đều `failurePhase:boot`, chưa có actor/fixture/catalog/route. Ba tệp NXZaR vẫn khớp byte với `culprit.diff`; không cần lịch sử noibo để đối chiếu.
+- `v2_scen_ownership.mjs:197` yêu cầu `TRANSPORT:'uws'`, còn `safeFailure` tại dòng 21/450 đổi lỗi loader thành `nx110_run_failed`. Đối chứng `loadUws()`, nạp trực tiếp binary Linux x64 ABI137 và `createTransport({kind:'uws',workers:0})` cùng xác nhận binary cần `GLIBC_2.38`, hộp chỉ có 2.36. Metadata gói 20.71.0; banner 20.70.0 là chuỗi thông báo cứng.
+- NXZaR A0 ghi rõ “Worktree loadUws must load; mismatch/failure => NO-GO, never skip.” Không đổi sang ws/auto hoặc skip để làm xanh; cần binary tương thích glibc 2.36 hoặc runner có glibc đáp ứng, rồi chạy lại nguyên lệnh. Giữ nguyên runtime/test/dependency, báo cáo NO-GO tại `docs/CIFIX44_REPORT.md`; bằng chứng `/work/evidence/CIFIX44/`.
+
 ## 2026-11-12 CIFIX43 — NX152 vòng 2: phân biệt lỗi harness và lỗi nạp native
 
 - Trên base `dceec6d9`, đúng lệnh CI NX152 vẫn là 9 đạt/6 hỏng/0 skip. Bản sửa smoke `do/while` của CIFIX35 đã có, ca omitted legacy ws đạt với catalog thật; sáu ca còn lại đều dừng tại kiểm `loadUws()` trước boot, chưa tới probe/capture/abort. Không sửa tiếp vòng smoke hoặc đổi kỳ vọng các ca này để chữa lỗi admission.
@@ -2395,6 +2401,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-12 CIFIX44 — NX110:** Tái hiện nguyên lệnh trên `e344a0b4`: trước/sau 1 đạt/6 hỏng/0 skip. Sáu ca đều dừng ở boot do uWS Linux ABI137 yêu cầu GLIBC_2.38 trong hộp 2.36; `safeFailure` che lỗi thành `nx110_run_failed`. A0 NXZaR bắt buộc native thật, nên giữ nguyên mã/test và ghi NO-GO, cần cấp binary/runner tương thích. Xem `docs/CIFIX44_REPORT.md`, `/work/evidence/CIFIX44/`.
 - **2026-11-12 CIFIX43 — NX152 vòng 2:** Tái hiện trên `dceec6d9`: 9 đạt/6 hỏng/0 skip; CIFIX35 đã sửa smoke, còn sáu lỗi admission native. Đối chứng loader và transport production xác nhận GLIBC_2.38/2.36 trước boot; metadata gói vẫn 20.71.0 dù banner lỗi ghi 20.70.0. Giữ nguyên mã/test, không lặp lại sửa smoke hay fallback/skip; báo cáo và bằng chứng ở `docs/CIFIX43_REPORT.md`, `/work/evidence/CIFIX43/`.
 - **2026-11-12 CIFIX42:** Sửa phép đo sai của duy nhất ca speed trong `server/test/safety_filter.test.js`: CPU thread bị lượng tử hóa dưới ms trên Linux → CPU tiến trình và best-of-5 lô đầy đủ theo NX191 TASK 2. Giữ ngưỡng 1/0,3 ms, corpus, 200 junk, 7.700 mẫu, mọi kiểm verdict/determinism; 7/1/0 → 8/0/0, 5/5 lượt xác nhận đạt; scheduler control đạt và persistent CPU control hỏng đúng assertion. Xem `docs/CIFIX42_REPORT.md`.
 
