@@ -10,6 +10,7 @@ const labels=Object.freeze({pound:'Giã theo nhịp',carry:'Bưng bát',filter:'
 export const mountFoodPair=Object.freeze((ports,jobId,replay)=>{
   const {root,task,catalog,presentation,clock,emit,onExit}=ports||{},win=root?.ownerDocument?.defaultView;
   if(!root?.addEventListener||!win?.addEventListener||task?.jobId!==jobId||!catalog?.byFood?.[jobId]||!presentation?.setState||!presentation?.setOrders||!presentation?.setStation||!presentation?.update||typeof clock?.now!=='function'||typeof emit!=='function'||replay([],task).valid!==true)return Object.freeze({ok:false,code:'food_mount_ports_required'});
+  const doc=root.ownerDocument,lang=(doc?.documentElement?.lang||'vi').startsWith('en')?'en':'vi';
   const p=task.params,cues=new Map(task.cues.map(c=>[c.id,c])),events=[],listeners=[],handles=new Map(),initialTabIndex=root.tabIndex;
   let dead=false,painting=false,pendingPaint=false,held=null,lastEvent=-Infinity,lastNow=-Infinity,station=null,chosenStation=null,feedback=null,exited=false;
   let model=null,verdict=replay([],task,0),point={x:.85,y:.85},pendingCancel=null;
@@ -35,7 +36,7 @@ export const mountFoodPair=Object.freeze((ports,jobId,replay)=>{
     if(jobId==='banh_da_cua'){
       const bowl=verdict.state?.bowls.find(b=>b.orderId===c?.orderId),prep=verdict.state?.prep.find(b=>b.orderId===c?.orderId),stage=verdict.state?.rieu;
       return p.ui.gauges.filter(g=>g.id===(c?.stationId==='gia_cua'?'pestle':c?.stationId==='noi_rieu'?'rieu':bowl?.pourAt!==null&&bowl?.pourAt!==undefined||bowl?.poured?'pour':'blanch')).map(g=>{
-        if(g.id==='rieu')return {id:g.id,kind:g.kind,value:p.rieu.stages.findIndex(s=>s.id===stage?.stageId),min:0,max:p.rieu.stages.length-1,target:p.rieu.stages.findIndex(s=>s.target),word:p.rieu.stages.find(s=>s.id===stage?.stageId)?.vi??'Đục'};
+        if(g.id==='rieu'){const row=p.rieu.stages.find(s=>s.id===stage?.stageId);return {id:g.id,kind:g.kind,value:p.rieu.stages.findIndex(s=>s.id===stage?.stageId),min:0,max:p.rieu.stages.length-1,target:p.rieu.stages.findIndex(s=>s.target),word:row?.[lang]??row?.vi??'Đục'};}
         if(g.id==='pestle'){const required=task.cues.filter(q=>q.orderId===c?.orderId&&q.kind==='pound').length;return {id:g.id,kind:g.kind,value:prep?.pounds??0,min:0,max:Math.max(1,required),target:required,word:prep?.filtered?'Đã lọc':`${prep?.pounds??0}/${required} · ${Math.max(0,Math.round((c?.targetAtMs??now)-now))} ms${typeof c?.tol?.perfect==='number'?' ±'+c.tol.perfect:''}`};}
         if(g.id==='blanch')return {id:g.id,kind:g.kind,value:bowl?.basketAt===null||bowl?.basketAt===undefined?0:Math.max(0,(now-bowl.basketAt)/1000),min:0,max:p.blanch.good.max/1000,target:(p.blanch.perfect.min+p.blanch.perfect.max)/2000,word:`Trụng ${p.blanch.perfect.min/1000}–${p.blanch.perfect.max/1000} giây`};
         return {id:g.id,kind:g.kind,value:bowl?.fill??0,min:0,max:1+p.pour.perfect.max,target:1,word:(bowl?.fill??0)<1+p.pour.perfect.min?'Ít':(bowl?.fill??0)>1+p.pour.perfect.max?'Đầy':'Vừa'};
