@@ -196,9 +196,9 @@ export function createBench({hp,stats,hooks,graphics={},storage,now=()=>performa
         cleanup('stats',()=>{if(startedStats)stats.stop();});
         cleanup('tracking',()=>{if(!wasTracked&&tracking===runTracking)stopTracking();});
         if(signal.cancelled&&result.abortReason===null){result.abortReason=signal.reason.message;result.survived=false;}
-        cleanup('result panel',()=>showBenchResult(result));
         if(result.survived)cleanup('heartbeat storage',()=>storage?.removeItem?.(HEARTBEAT));
         cleanup('result storage',()=>storage?.setItem?.('hp3d.bench.last',JSON.stringify(result)));
+        cleanup('result panel',()=>showBenchResult(result));
       } finally {if(activeRun===signal)activeRun=null;running=false;}
     }
     return result;
