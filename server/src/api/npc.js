@@ -22,7 +22,7 @@ export function register(app,opts={}){
   if(stopped)throw httpError(503,'service_unavailable');
   content??=opts.content??loadContent();
   return service??=createNpcRel({db:app.db,...content,now,bus:opts.bus??app.get('v2bus'),
-   authority:opts.authority??(id=>app.get('quest3Authority').context(id)),weather:opts.weather??(ms=>{const w=app.get('worldclock').weather(ms);return w.intensity>.15;}),completions:opts.completions??completions});
+   authority:opts.authority??((id,options)=>app.get('quest3Authority').context(id,options)),weather:opts.weather??(ms=>{const w=app.get('worldclock').weather(ms);return w.intensity>.15;}),completions:opts.completions??completions});
  };
  const completions=createNpcCompletions({db:app.db,getNpcRel:ensure,content:()=>{ensure();return content;},now,context:opts.context,log:app.log});
  const state=async id=>{await completions.drain(id);return ensure().state(id);};

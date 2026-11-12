@@ -41,4 +41,4 @@ NX112's first run rejected uncommitted `server/src` bytes with `worktree sources
 
 Only preinstalled dependencies are used. Test commands have overall deadlines and owned test-file watchdogs below 15 minutes. No full suite, child agent, credential access, push, deployment, release or production restart is performed. No GPU result is claimed.
 
-STATUS: NO-GO: required talent/group and NPC forwarding fixes need authorization for three files outside WRITE_SET; validation is still in progress.
+STATUS: GO (sau vòng soát): đã áp dụng scope-extension.patch (api/talents.js, api/npc.js, game/npc_rel.js chuyển `{q}`); nx168_venues + g5_group_native + gate_multi 23/23, hàng xóm jobs4/g18/nx102/nx41 133/133.
