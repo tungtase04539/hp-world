@@ -1,8 +1,18 @@
+## 2026-11-13 CIFIX55 — hash nguồn Sổ sau NYBe
+
+- `gen_so16` băm nguyên byte các đầu vào repo vào `art.provenance.repoAnchors`. Thêm `facts[].en` không đổi `authoredMeta` nhưng vẫn đổi SHA-256: NYBe để lại đúng hai hash cũ của `cong_trinh.json`/`chuyen_cu.json`, khiến hai test tái lập G16a/NX46 đỏ ở `content/v2/so16/art.json`.
+- Chỉ đồng bộ hai hash theo output của generator hiện có; 181 output khác khớp byte và toàn bộ dữ liệu ngoài hai hash giữ nguyên. Không cần đổi generator, asset, bản dịch hay kỳ vọng test. Test `tests/v2/cifix55_so_provenance.test.mjs` kiểm đủ 12 nguồn repo hiện tại, đỏ trên base ghim rồi xanh sau sửa. Xem `docs/CIFIX55_REPORT.md`.
+
 ## 2026-11-12 CIFIX54 — nhịp STATE của kịch bản ride NX111
 
 - `v2_scen_social.mjs` trước sửa tích phân bước đi theo toàn bộ `performance.now()-last`, trong khi heartbeat 1 Hz vẫn gửi vị trí cũ với timestamp mới. Khi vòng di chuyển chậm, bước tiếp theo tiêu lại thời gian đứng yên; trace thật có hành khách nhảy 6,38 m/50 ms, bị SPEED/CORRECT rồi kick 4009. `scenario_failure_Error` tại PONG chỉ là hậu quả; `safeError` đã che lỗi `wait timeout`.
 - Giới hạn thời gian mỗi bước tối đa 100 ms (nhịp sleep của vòng), tương ứng tối đa 0,8 m ở 8 m/s; không cộng bù thời gian đã đứng yên qua heartbeat. Giữ đường đi, STATE >=45 ms, ghế máy chủ, xác minh quãng đường, replay, pair cap và công thức tiền. Test cũ giữ nguyên byte.
 - Ca mới `nx111_ride_cadence.test.js` làm chậm đúng một nhịp 4 s, giữ server/WS/heartbeat/clock thật: mã gốc 0 đạt/1 hỏng/0 skip, bản sửa 1/0/0, đủ ba chuyến, không CORRECT/decode error và đối soát sạch. Xem `docs/CIFIX54_REPORT.md`, bằng chứng `/work/evidence/CIFIX54/`.
+## 2026-11-12 NPCM7FUFU — fresh native pixel evidence
+
+- `tools/qa/npcm_identity.mjs` requires an empty output directory before source admission. Reusing a directory must reject without overwriting its prior result or PNGs; the new bridge regression reproduces the overwrite on pinned base `d00553c031b2c0d19d21107dccf67de86ca6781e`.
+- Pixel success is provisional until browser/server cleanup and every HTTP response have settled. A late asset-stream `Premature close` can otherwise be appended after the success check and mislabeled as the next arm. Drain the page network before context closure, snapshot request ownership at entry, await the response set after shutdown, then revoke success for any server/browser error. Preserve the original failed audit rather than ignoring cancelled streams.
+- Native A4 retains ten independent BASE boots (five disjoint pairs), all 45 BASE comparisons and three candidate boots per tier/view. Each candidate must satisfy pixel count, absolute channel error and maximum delta against every BASE; no candidate contributes to the floor. Use historical BASE `63c99f94be8d0209180896a85a77643c1929d9b9`, the served v2 `monotonic` freeze and one leased Apple Metal GPU. Results belong to `docs/NPCM7_REPORT.md` and `/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/`.
 
 ## 2026-11-12 CIFIX52 — NX176 đã xanh trên base hiện tại
 
@@ -2443,6 +2453,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-13 CIFIX56 — NX154 vòng 2:** Đúng lệnh CI đã xanh trên base ghim `be5f896f9ee5cf00964420a546dec443cf0b267e`: 18 đạt/0 hỏng/0 skip; sáu ca NYFcFU saved-state cũng đạt. Giữ nguyên mã/test theo nhánh “đã xanh” của nhiệm vụ; reconciliation lô mới và fixture raw shops ghim hash của CIFIX38 đều đã có. Log CI được cấp chỉ có một ca đạt rồi SIGKILL, chưa chứng minh nguyên nhân tín hiệu; không suy từ kết quả Mac rằng đã chữa lỗi kill trên Linux. Chi tiết và bằng chứng: `docs/CIFIX56_REPORT.md`, `/Users/macstudio/hp-world-work/jobs-out/CIFIX56/`.
 - **2026-11-12 CIFIX54 — NX111:** Giới hạn mỗi bước ride ở một nhịp 100 ms để không tiêu lại thời gian mà heartbeat đã báo đứng yên. Trace nguyên nhân và ca gây trễ 4 s qua WS thật đỏ trên mã gốc, xanh trên bản sửa; test NX111 cũ không đổi. Chi tiết trước/sau, lệnh và giới hạn tại `docs/CIFIX54_REPORT.md`, `/work/evidence/CIFIX54/`.
 - **2026-11-12 CIFIX52 — NX176 vòng 2:** Đã xanh trên `486028f68a057098c2014bc49f1488284ba06794`: đúng lệnh CI 53 đạt/0 hỏng/0 skip, đủ 37 ca route/refill. Giữ nguyên mã/test theo mục 1 của việc; log CI cũ là SIGKILL, chưa xác minh nguyên nhân. Xem `docs/CIFIX52_REPORT.md`, bằng chứng `/work/evidence/CIFIX52/`.
 - **2026-11-12 CIFIX51 — NX110 vòng 2:** Sửa controller: API dùng ws thật mặc định, CLI/explicit uWS vẫn yêu cầu native và lỗi đóng khi thiếu; summary ghi transport. Chờ credit dương thực tế shop + fleet cho từng actor trước collect, giờ mở cửa theo server clock. Giữ nguyên 7 test cũ; đúng lệnh CI 1/6/0 → 7/0/0, thêm 4 control transport và 12 ca I1g đều xanh. Không sửa binary/dependency hoặc công thức tiền. Xem `docs/CIFIX51_REPORT.md`, bằng chứng `/work/evidence/CIFIX51/`.
@@ -13972,3 +13983,26 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Before Start, weather can remain null until the real three-second boot fallback; null to dry clear metadata no longer wastes a second plan.
 - Advancing clocks use 20 ms IDLE / 8 ms ACTIVE tasks; input stays active for 1000 ms, pending input is checked every 32 slices, and held clocks keep 64 slices.
 - Worker planning remains out of scope: live inputs close over world callbacks and differ from the topology oracle; a worker spike needs separate lifecycle and byte-equivalence proof.
+
+## GBRg (2026-11-12)
+
+- Resident admission failures preserve detached per-owner/shared-pool resources before cleanup and through frameStats/whenSettled, with both inequalities, byte excesses and margins; earlier child-construction snapshots are marked incomplete. Pending owners remain observable. No budget or residency policy changes.
+- Native-arm64 CPU measurements (street CPU / shared CPU / L MiB): T3 UNMEASURED (settlement timeout before any visual build); T2M ≥91.609 / 0.961 / 96 (partial, bounded-atlas admission failed); T1 2156.928 / 0.796 / 48 (complete failing permanent owner, 1964 MiB sign textures). Wire arrays alone retain 45.947 MiB at T1, above the 40.8 MiB ceiling needed for 15% headroom. Exact byte tables and limits are in docs/GBRg_REPORT.md.
+- gfx2TexMiB currently caps street textures and retained CPU geometry separately, including shared non-street library allocations. OWNER_DECISION remains open on CPU row ownership and view-aware wire/lettering residency; the diagnostic does not certify activation. Changed street sources invalidate baked plans, so XB10bK must re-bake even though planner bytes are preserved. The read-only XB5b8 complete-renderer hash pin needs an owner update for the diagnostic.
+## XB10b (2026-11-12) K
+
+- Registry hp.gfx.look/1 round 1 giữ overrides/defects rỗng; hash mọi nguồn trước overlay, khóa generator/argv/output/pointer trong mã, wildcard chỉ khớp chỉ số mảng. Nguồn XD6 dùng chung và veg/surfaces phải overlay một lần trước toàn bộ closure; không ghi normalized street content về nguồn canonical.
+- XB7 metadata phải cp nguyên byte, giữ thứ tự hash; --source tách pristine manifest validation khỏi input overlay mà không viết lại manifest. Mặc định generator giữ nguyên byte output. Runtime override xuất cả nhánh render cấp đầu để shallow spread ở đúng một binding library không mất sibling; test quan sát gfxDetail uniform của material thật.
+- Build trên base ghim d00553c031b2c0d19d21107dccf67de86ca6781e. Input checker thiếu XD1/img trong attachment Mac: không tự chế ảnh hoặc sửa manifest. Kết quả live P3/parity/selector và handoff cuối nằm trong docs/XB10b_REPORT.md; không sửa nguồn street. no GPU timing, colour or Gate B claim.
+
+- P3 K một lượt Chromium157/SwiftShader: plan live162241,7ms, 4680904 slice/4434 yield; replans/builds1/1, hủy0, coalesced0, refreshCauses rỗng và pass3–8 đều dương. Activation vẫn reject whole-profile resident budget, ready=false/firstReadyAtMs=null; owner XB5b/GBRg. Không có drive/journal sau-ready hay resource totals của candidate bị reject; không dùng pass-count của plan thay 288 count row.
+- lm_check base/final cùng281874 T3 /125141 T1, calls từng module và log giống byte; cao hơn pin task273296/118327 đúng8578/6814. Báo drift upstream, không sửa target hoặc landmark. waterbfs cả hai đạt5/5.
+- Empty look overrides phải giữ catalog identity của caller: decal factory đối chiếu library.catalog với tokens.catalog. Lượt đầu copy catalog vô điều kiện làm test injected XB3 đỏ; hồi quy mới được commit đỏ trước sửa, binding chỉ copy khi có override. Sau sửa A1 đạt16/16, decal test đạt trên base/final. P3 vẫn là evidence của commit build đầu, không chạy lại browser sau stop hoặc nhận fix identity thành nghiệm thu live.
+- Selector Mac giữ toàn bộ580 tệp impacted, không chạy full1516; chạm bound2700s/exit124 ở nhóm server trước footer TEST_SELECT, không tự dựng tổng pass/fail. Đối chiếu40 ca có diagnostic:38 base/env, một lỗi catalog OWN-FIXED, một G17bF 1280px night còn UNRESOLVED (base pass/final fail với SVG0×0); không coi base/env là nguyên nhân riêng để NO-GO. P3, parity/counts và input/whitespace vẫn chưa đủ nghiệm thu.
+
+## XB10PF (2026-11-13)
+
+- Cây nền QA phải được dựng bằng `tools/qa/gfx/xb10_base_tree.mjs`: archive commit được yêu cầu, giữ nguyên đầu vào runtime ngoài Git bằng symlink tới cùng realpath, ghi số tệp hai phía và từ chối thiếu GLB/full/lite hoặc payload horizon trước khi công bố manifest. Không thay asset bằng dữ liệu giả.
+- Probe parity/counts/combined dùng cổng 0 và URL lấy từ địa chỉ listener; mặc định `golden.makePlan` vẫn giữ cổng 18270. Probe chỉ cho phép các gốc symlink asset đã xác định, giữ kiểm tra ngăn liên kết lồng thoát gốc.
+- `session.bootSeconds` đo từ navigation tới khi `enterSolo` xong; `captureSeconds` ghi từng view. Không đổi seed, pixel, tập nguồn chương trình, clock khi chụp hay hạn chờ 900000/600000 ms. Checkout của lượt này thiếu `assets_lite/` và GLB ngoài Git; đồng hồ trong hai mẫu boot vẫn chạy trong lúc Start còn loading. Kết luận parity và giới hạn nghiệm thu ghi tại `docs/XB10PF_REPORT.md`.
+- Kiểm thử archive tạo repository tạm ngoài checkout (`os.tmpdir()`, ánh xạ vào thư mục riêng của job trên máy dùng chung), tránh để bài quét `git ls-files --others` đọc nhầm repository tạm như một tệp.

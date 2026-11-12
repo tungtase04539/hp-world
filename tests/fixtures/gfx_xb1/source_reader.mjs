@@ -76,11 +76,17 @@ function nonDockDoorLaw(n,count){
  };
  const result=solve(0,0);doorLawCache.set(key,result);return result;
 }
-function gridMetrics(source,samples){
+function gridAccumulator(source){
  const groups=new Map();
  const add=(name,observed,probabilities)=>{let g=groups.get(name);if(!g){g={name,origin:name,n:0,observed:{},expected:{}};groups.set(name,g);}g.n++;g.observed[observed]=(g.observed[observed]||0)+1;for(const [key,p]of Object.entries(probabilities))g.expected[key]=(g.expected[key]||0)+p;};
  const normalized=entries=>{const total=entries.reduce((sum,[,p])=>sum+p,0);return Object.fromEntries(entries.map(([k,p])=>[k,p/total]));};
- if(source.family==='collective_old')for(const p of samples){
+ let mix,height,colour;
+ if(source.family==='port_warehouse'){
+  mix=normalized(Object.entries(source.params.containerMix.values));height=normalized(Object.entries(source.params.stackHeight.values));
+  const palette=source.palette[source.params.containerColour.palette];colour=normalized(palette.map(x=>[x.c,x.w??1]));
+ }
+ return {add(p){
+ if(source.family==='collective_old'){
   const columns=p.flats_top,floors=p.floors,flat=p.flatStates;
   if(flat.length!==columns*floors)throw Error('flatStates dimensions differ from source grid');
   const ground=normalized(Object.entries(source.states.ground).map(([k,s])=>[k,weight(s.w,p)])),upper=normalized(Object.entries(source.states.upper).map(([k,s])=>[p.subtype==='gallery'&&k==='ORIG_BALC'?'CORR':k,weight(s.w,p)]));
@@ -91,15 +97,13 @@ function gridMetrics(source,samples){
   }
  }
  if(source.family==='port_warehouse'){
-  const mix=normalized(Object.entries(source.params.containerMix.values)),height=normalized(Object.entries(source.params.stackHeight.values)),palette=source.palette[source.params.containerColour.palette],colour=normalized(palette.map(x=>[x.c,x.w??1]));
-  for(const p of samples){
    const n=p.bayCount,doors=p.doorPattern.filter(x=>x==='D').length,expectedDoors=p.subtype==='open_shed'?0:Math.max(1,Math.min(n-1,Math.round(n*p.doorRatio)));
    if(p.doorPattern.length!==n||doors!==expectedDoors)throw Error('doorPattern source count mismatch');
    // Dock rows draw a uniform subset; non-dock rows use the independent exact
    // rejection law above; open sheds have one deterministic state.
    const law=p.subtype==='open_shed'?null:p.dock?Array(n).fill(doors/n):nonDockDoorLaw(n,doors);
    for(let i=0;i<n;i++)add('doorPattern.'+p.subtype+':'+(p.dock?'dock':'noDock')+':'+i,p.doorPattern[i],!law?{O:1}:{D:law[i],W:1-law[i]});
-   if(!p.yard)continue;
+   if(!p.yard)return;
    if(p.yardLayout.length!==p.yardRows)throw Error('yard row count mismatch');
    for(const row of p.yardLayout){const [kind,h,...colours]=row.split('/');add('yardLayout.kind',kind,mix);add('yardLayout.height',h,height);if(colours.length!==+h)throw Error('stack height mismatch');
     // Propagate the reference's one-redraw colour law, including its latent
@@ -110,26 +114,40 @@ function gridMetrics(source,samples){
      add('yardLayout.colour',seen,{...Object.fromEntries(Object.entries(next).map(([k,p])=>[k,p*.88])),rust:.12});previous=next;
     }
    }
-  }
  }
- return [...groups.values()].map(g=>({name:g.name,origin:g.name.startsWith('doorPattern.')?'subtypes.'+g.name.split('.')[1].split(':')[0]:g.origin,n:g.n,maxShareError:Math.max(...[...new Set([...Object.keys(g.observed),...Object.keys(g.expected)])].map(k=>Math.abs((g.observed[k]||0)-(g.expected[k]||0))/g.n)),limit:.02}));
+ },finish(){return [...groups.values()].map(g=>({name:g.name,origin:g.name.startsWith('doorPattern.')?'subtypes.'+g.name.split('.')[1].split(':')[0]:g.origin,n:g.n,maxShareError:Math.max(...[...new Set([...Object.keys(g.observed),...Object.keys(g.expected)])].map(k=>Math.abs((g.observed[k]||0)-(g.expected[k]||0))/g.n)),limit:.02}));}};
+}
+function deviationAccumulator(source,name){
+ const {minCount,pool}=source.rowGrammar.perHouseDeviations,fields=Object.entries(pool).filter(([,chance])=>typeof chance==='number');
+ // Independent Poisson-binomial tail: P(item | total>=min), not a read of
+ // the normalizer's finite subset enumeration.
+ const tail=(probs,min)=>{let mass=[1];for(const chance of probs){const next=Array(mass.length+1).fill(0);mass.forEach((v,i)=>{next[i]+=v*(1-chance);next[i+1]+=v*chance;});mass=next;}return mass.reduce((sum,v,i)=>sum+(i>=min?v:0),0);};
+ const denominator=tail(fields.map(([,chance])=>chance),minCount);
+ const counts=fields.map(([field,chance])=>({field,n:0,wanted:chance*tail(fields.filter(([k])=>k!==field).map(([,q])=>q),minCount-1)/denominator}));
+ let invalid=false;
+ return {add(p){
+  const values=p[name];for(const counter of counts)if(values.includes(counter.field))counter.n++;
+  if(values.length<minCount||values.some(k=>!fields.some(([field])=>field===k)))invalid=true;
+ },finish(n){
+  let maxShareError=0;for(const counter of counts)maxShareError=Math.max(maxShareError,Math.abs(counter.n/n-counter.wanted));
+  if(invalid)maxShareError=1;
+  return {name,origin:'rowGrammar.perHouseDeviations',n,maxShareError,limit:.02};
+ }};
 }
 export function checkFidelity(source,kit,samples,{pinned=[]}={}){
- const failures=[],metrics=[],unchecked=[];let checked=0;
+ const failures=[],metrics=[],unchecked=[],accumulators=[];let checked=0,sampleCount=0;
  for(const [name,spec]of Object.entries(kit.params)){
   if(pinned.includes(name)||spec.ctxOnly||name==='flatStates'||name==='doorPattern'||name==='yardLayout')continue;
-  if(name==='deviations'&&source.rowGrammar){
-   const {minCount,pool}=source.rowGrammar.perHouseDeviations,fields=Object.entries(pool).filter(([,p])=>typeof p==='number');
-   // Independent Poisson-binomial tail: P(item | total>=min), not a read of
-   // the normalizer's finite subset enumeration.
-   const tail=(probs,min)=>{let mass=[1];for(const p of probs){const next=Array(mass.length+1).fill(0);mass.forEach((v,i)=>{next[i]+=v*(1-p);next[i+1]+=v*p;});mass=next;}return mass.reduce((sum,v,i)=>sum+(i>=min?v:0),0);};
-   const denominator=tail(fields.map(([,p])=>p),minCount);let maxShareError=0;
-   for(const [field,p]of fields){const wanted=p*tail(fields.filter(([k])=>k!==field).map(([,q])=>q),minCount-1)/denominator,observed=samples.filter(row=>row[name].includes(field)).length/samples.length;maxShareError=Math.max(maxShareError,Math.abs(observed-wanted));}
-   if(samples.some(p=>p[name].length<minCount||p[name].some(k=>!fields.some(([f])=>f===k))))maxShareError=1;
-   const m={name,origin:'rowGrammar.perHouseDeviations',n:samples.length,maxShareError,limit:.02};metrics.push(m);checked++;if(maxShareError>.02)failures.push(m);continue;
-  }
-  const groups=new Map();
-  for(const p of samples){if(p[name]===null)continue;const observed=Array.isArray(p[name])?p[name]:[p[name]];if(!observed.length)continue;
+  accumulators.push({name,spec,groups:new Map(),deviations:name==='deviations'&&source.rowGrammar?deviationAccumulator(source,name):null});
+ }
+ const grid=gridAccumulator(source);
+ // The only traversal of the input. Accumulators keep counts, moments and
+ // source-law descriptions; no complete sample escapes this iteration.
+ // A lazy producer and this consumer can hold at most two samples at transfer.
+ for(const p of samples){sampleCount++;
+  for(const {name,spec,groups,deviations}of accumulators){
+   if(deviations){deviations.add(p);continue;}
+   if(p[name]===null)continue;const observed=Array.isArray(p[name])?p[name]:[p[name]];if(!observed.length)continue;
    const origin=source.neighbourKeys?'params.'+name:originFor(kit.paramSources[name],spec,p);if(!origin)continue;
    let s=at(source,origin),e=expected(s,source,p);
    if(source.family==='collective_old'&&name==='bayW'){const v=source.dims.bayW.by_subtype[p.subtype];e={values:v,weights:v.map(()=>1)};}
@@ -163,6 +181,11 @@ export function checkFidelity(source,kit,samples,{pinned=[]}={}){
    if(e.values){const total=e.weights.reduce((a,b)=>a+b,0);for(let i=0;i<e.values.length;i++){const key=JSON.stringify(e.values[i]);g.wanted.set(key,(g.wanted.get(key)||0)+e.weights[i]/total);}const key=JSON.stringify(value);g.observed.set(key,(g.observed.get(key)||0)+1);}
    }
   }
+  grid.add(p);
+ }
+ // Finalize in parameter order, then grid order, just as the array reader did.
+ for(const {name,groups,deviations}of accumulators){
+  if(deviations){const m=deviations.finish(sampleCount);metrics.push(m);checked++;if(m.maxShareError>.02)failures.push(m);continue;}
   if(!groups.size)unchecked.push(name);
   for(const g of groups.values()){
    const m={name,origin:g.origin,n:g.n};
@@ -173,6 +196,6 @@ export function checkFidelity(source,kit,samples,{pinned=[]}={}){
    checked++;metrics.push(m);
   }
  }
- const grids=gridMetrics(source,samples);metrics.push(...grids);checked+=grids.length;failures.push(...grids.filter(m=>m.maxShareError>.02));
- return {family:kit.family,samples:samples.length,checked,unchecked,failures,metrics};
+ const grids=grid.finish();metrics.push(...grids);checked+=grids.length;failures.push(...grids.filter(m=>m.maxShareError>.02));
+ return {family:kit.family,samples:sampleCount,checked,unchecked,failures,metrics};
 }
