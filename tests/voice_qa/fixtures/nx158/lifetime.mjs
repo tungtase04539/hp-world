@@ -26,7 +26,9 @@ export async function pidDead(pid){
   try{process.kill(pid,0);}catch(e){if(e.code==='ESRCH')return true;throw e;}
   if(process.platform==='linux'&&fs.existsSync('/proc')){
     try{const stat=await fsp.readFile(`/proc/${pid}/stat`,'utf8');return stat.slice(stat.lastIndexOf(')')+2).startsWith('Z ');}
-    catch(e){if(e.code!=='ENOENT')throw e;try{process.kill(pid,0);}catch(gone){if(gone.code==='ESRCH')return true;throw gone;}}
+    // Linux can return either error when the process exits during the read.
+    // Recheck the exact PID so a still-live process is never declared reaped.
+    catch(e){if(e.code!=='ENOENT'&&e.code!=='ESRCH')throw e;try{process.kill(pid,0);}catch(gone){if(gone.code==='ESRCH')return true;throw gone;}}
   }
   return false;
 }

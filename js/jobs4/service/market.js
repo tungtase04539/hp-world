@@ -1,11 +1,82 @@
 import { createServiceFrame } from './frame.js';
 import { marketPlugin, marketProgress, marketCue } from '../../shared/v2/jobs/service/market.js';
 
+// Leaf-owned view copy only. Task IDs, simulator labels and wire values stay intact.
+const COPY = {
+  vi: {
+    jobTitle: 'Bán hàng chợ', title: '{name} · {rank}',
+    ranks: { hoc_viec: 'Học việc', tho: 'Thợ', tho_ca: 'Thợ cả', chu: 'Chủ' },
+    goods: { rau: 'Rau', cu: 'Củ', qua: 'Quả', kho: 'Hàng khô', ca: 'Cá', tom: 'Tôm' },
+    moods: { vui: 'Vui', thich: 'Thích', phan_van: 'Phân vân', ngai: 'Ngại', bo_di: 'Bỏ đi' },
+    unknownGood: 'Hàng · {label}', unknownMood: 'Tâm trạng: chưa có dữ liệu',
+    tolerances: 'Cân: chuẩn ±{perfect}% · khá ±{good}%', stall: 'Sạp thép xanh 2,4 × 2,4 m',
+    goodsLabel: 'Hàng', chooseGoods: 'Chọn hàng để bày', slot: 'Ô {number}',
+    placedGood: 'Ô {number} · {label}{mark}', displayNote: 'Chọn hàng, chạm ô · phím 1–6 · thẻ kéo được',
+    offerBand: 'Đề nghị trong dải', normalizedPrice: 'Giá chuẩn hóa', offer: 'Đề nghị · O',
+    scaleCue: '±{cue} g · vạch nền', portion: '{grams} g', weigh: 'Đọc cân · W', wrap: 'Gói · B',
+    priceNote: 'Giá hiển thị không chuyển tiền', deal: 'Chốt', greet: 'Chào', complete: 'Đóng sạp · C',
+    stages: 'Công đoạn', displayTab: 'Bày', sellTab: 'Bán', weighTab: 'Cân',
+    wrapStep: 'gói', displayStep: 'bày', sellStep: 'bán',
+    priceBand: '{percent}% dải · {price}', amount: '{amount} đ (chỉ hiển thị)',
+    missingPrice: 'giá đ: chưa có dữ liệu', invalidPrice: 'Giá không hợp lệ',
+    appeal: 'Quầy: hút khách {value}/{total} {bar}', customerStep: 'Khách {number}/{total}',
+    doneHint: 'Xong ca · chờ kết quả', displayHint: 'Bày đủ sáu ô · đúng loại hút khách hơn',
+    preparingHint: 'Chuẩn bị đóng sạp', completeHint: 'Đóng sạp để kết ca',
+    customerHint: 'Khách {number} · {state}', arriving: 'sắp tới',
+    greetCue: 'Chào khách', offerCue: 'Đề nghị', dealCue: 'Chốt giá', weighCue: 'Đọc cân', wrapCue: 'Gói hàng',
+    wait: '{action} sau {seconds} s', empty: 'ô trống', fresh: 'Tươi |', fading: 'Héo dần /',
+    customer: 'Khách {number} · cần {grams} g', noCustomers: 'Hết lượt khách', waiting: 'Chờ khách',
+    moodAria: '{mood} · {segments}/{total}', scale: '{grams} / {target} g · chuẩn ±{perfect}%',
+    scaleAria: '{weight} · vùng nền ±{cue} g',
+  },
+  en: {
+    jobTitle: 'Market selling', title: '{name} · {rank}',
+    ranks: { hoc_viec: 'Apprentice', tho: 'Worker', tho_ca: 'Senior worker', chu: 'Owner' },
+    goods: { rau: 'Vegetables', cu: 'Roots', qua: 'Fruit', kho: 'Dry goods', ca: 'Fish', tom: 'Shrimp' },
+    moods: { vui: 'Happy', thich: 'Interested', phan_van: 'Unsure', ngai: 'Hesitant', bo_di: 'Leaving' },
+    unknownGood: 'Goods · {label}', unknownMood: 'Mood: no data',
+    tolerances: 'Scale: exact ±{perfect}% · good ±{good}%', stall: 'Green steel stall 2.4 × 2.4 m',
+    goodsLabel: 'Goods', chooseGoods: 'Choose goods to display', slot: 'Slot {number}',
+    placedGood: 'Slot {number} · {label}{mark}', displayNote: 'Choose goods, tap a slot · keys 1–6 · drag cards',
+    offerBand: 'Offer within band', normalizedPrice: 'Normalized price', offer: 'Offer · O',
+    scaleCue: '±{cue} g · guide marks', portion: '{grams} g', weigh: 'Read scale · W', wrap: 'Wrap · B',
+    priceNote: 'Displayed prices do not transfer money', deal: 'Agree', greet: 'Greet', complete: 'Close stall · C',
+    stages: 'Stages', displayTab: 'Display', sellTab: 'Sell', weighTab: 'Weigh',
+    wrapStep: 'wrapping', displayStep: 'display', sellStep: 'selling',
+    priceBand: '{percent}% of band · {price}', amount: '{amount} đ (display only)',
+    missingPrice: 'price in đ: no data', invalidPrice: 'Invalid price',
+    appeal: 'Stall: appeal {value}/{total} {bar}', customerStep: 'Customer {number}/{total}',
+    doneHint: 'Shift done · awaiting result', displayHint: 'Fill all six slots · matching goods attract more customers',
+    preparingHint: 'Preparing to close the stall', completeHint: 'Close the stall to end your shift',
+    customerHint: 'Customer {number} · {state}', arriving: 'arriving soon',
+    greetCue: 'Greet customer', offerCue: 'Offer', dealCue: 'Agree price', weighCue: 'Read scale', wrapCue: 'Wrap goods',
+    wait: '{action} in {seconds} s', empty: 'Empty slot', fresh: 'Fresh |', fading: 'Fading /',
+    customer: 'Customer {number} · needs {grams} g', noCustomers: 'No more customers', waiting: 'Waiting for customer',
+    moodAria: '{mood} · {segments}/{total}', scale: '{grams} / {target} g · exact ±{perfect}%',
+    scaleAria: '{weight} · guide zone ±{cue} g',
+  },
+};
+
 export function mountMarket(options) {
-  const { root, task, runner, clock, input, scene, assets, sfx } = options || {};
+  const { root, task, runner, clock, input, scene, assets, sfx, prose } = options || {};
   if (task?.kind !== 'service_task' || task.jobId !== 'ban_hang_cho' || marketPlugin.score([], task).flags.includes('invalid_task')) throw new TypeError('invalid_market_task');
-  const rankLabel = { hoc_viec: 'Học việc', tho: 'Thợ', tho_ca: 'Thợ cả', chu: 'Chủ' }[task.rank];
-  const frame = createServiceFrame({ ...options, title: 'Bán hàng chợ · ' + rankLabel, cameraPreset: task.cameraPreset }), doc = root.ownerDocument, keyboard = input?.target || root;
+  const lang = options.lang === 'en' ? 'en' : 'vi', locale = lang === 'en' ? 'en-US' : 'vi-VN', words = COPY[lang];
+  const copy = (key, values = {}) => words[key].replace(/\{([a-z]+)\}/g, (_match, name) => String(values[name]));
+  const text = value => typeof value === 'string' && value.trim() ? value : null;
+  const localized = value => text(value?.[lang]);
+  const goodLabel = good => {
+    const original = prose?.get?.(good.id);
+    const known = Object.hasOwn(words.goods, good.id);
+    // Only the default generic vocabulary uses enum copy; authored names stay data.
+    const suppliedName = [text(good.label) || text(good.label?.vi), text(original?.title?.vi)]
+      .find(label => label && (!known || label.normalize('NFC') !== COPY.vi.goods[good.id]));
+    return localized(good.label) || localized(original?.title) || (lang === 'vi' && text(good.label)) ||
+      (known && !suppliedName ? words.goods[good.id] : copy('unknownGood', { label: suppliedName || good.id }));
+  };
+  const moodLabel = mood => localized(mood?.label) || (lang === 'vi' && text(mood?.label)) ||
+    (Object.hasOwn(words.moods, mood?.id) ? words.moods[mood.id] : copy(mood ? 'unknownMood' : 'waiting'));
+  const title = localized(task.title) || localized(prose?.get?.(task.jobId)?.title) || copy('jobTitle');
+  const frame = createServiceFrame({ ...options, title: copy('title', { name: title, rank: words.ranks[task.rank] }), cameraPreset: task.cameraPreset }), doc = root.ownerDocument, keyboard = input?.target || root;
   const make = (tag, name, text) => { const el = doc.createElement(tag); el.className = name; if (text !== undefined) el.textContent = text; return el; };
   const button = (action, text, parent, primary = true) => { const el = make('button', primary ? 'g6-action' : 'g6-secondary', text); el.type = 'button'; el.setAttribute('data-service-action', action); parent.append(el); return el; };
   if (!doc.head.querySelector('[data-g6-market-css]')) { const link = make('link', ''); link.rel = 'stylesheet'; link.href = new URL('../../../css/v2/service_market.css', import.meta.url).href; link.setAttribute('data-g6-market-css', ''); doc.head.append(link); }
@@ -20,24 +91,24 @@ export function mountMarket(options) {
   ] });
   const gauge = make('aside', 'g6-market-gauge'), appeal = make('div', 'g6-market-appeal'), tolerances = make('div', 'g6-market-tolerances');
   const pct = grade => String(Math.round(task.tolerances.weigh[grade].predicates.find(p => p.metric === 'relativeWeightError').value * 100000) / 1000);
-  tolerances.textContent = 'Cân: chuẩn ±' + pct('perfect') + '% · khá ±' + pct('good') + '%'; gauge.setAttribute('data-service-slot', 'gaugeSide'); gauge.append(appeal, tolerances); frame.body.append(gauge);
+  tolerances.textContent = copy('tolerances', { perfect: pct('perfect'), good: pct('good') }); gauge.setAttribute('data-service-slot', 'gaugeSide'); gauge.append(appeal, tolerances); frame.body.append(gauge);
   const hint = make('div', 'g6-market-hint'), work = make('section', 'g6-market-work'); frame.body.append(hint, work);
-  hint.setAttribute('role', 'status'); work.setAttribute('aria-label', 'Sạp thép xanh 2,4 × 2,4 m');
-  const display = make('div', 'g6-market-display'), pick = make('label', 'g6-market-picker', 'Hàng'), goodSelect = make('select', '');
-  goodSelect.setAttribute('data-service-action', 'goods'); goodSelect.setAttribute('aria-label', 'Chọn hàng để bày');
-  for (const good of task.goods) { const opt = make('option', '', good.label); opt.value = good.id; goodSelect.append(opt); }
+  hint.setAttribute('role', 'status'); work.setAttribute('aria-label', copy('stall'));
+  const display = make('div', 'g6-market-display'), pick = make('label', 'g6-market-picker', copy('goodsLabel')), goodSelect = make('select', '');
+  goodSelect.setAttribute('data-service-action', 'goods'); goodSelect.setAttribute('aria-label', copy('chooseGoods'));
+  for (const good of task.goods) { const opt = make('option', '', goodLabel(good)); opt.value = good.id; goodSelect.append(opt); }
   goodSelect.value = task.goods[0].id; pick.append(goodSelect); display.append(pick);
   const slots = make('div', 'g6-market-slots'), slotNodes = [];
   for (const slot of task.slots) {
-    const cell = button('slot-' + slot.id, 'Ô ' + (slot.id + 1), slots), fresh = make('span', 'g6-market-fresh');
+    const cell = button('slot-' + slot.id, copy('slot', { number: slot.id + 1 }), slots), fresh = make('span', 'g6-market-fresh');
     cell.append(fresh); cell.setAttribute('data-slot', String(slot.id)); slotNodes.push({ cell, fresh });
     frame.listen(cell, 'click', () => place(slot.id));
     frame.listen(cell, 'pointerup', () => { if (dragGood) { place(slot.id, dragGood); dragGood = null; } });
   }
-  display.append(slots, make('p', 'g6-market-note', 'Chọn hàng, chạm ô · phím 1–6 · thẻ kéo được'));
+  display.append(slots, make('p', 'g6-market-note', copy('displayNote')));
   const cards = make('div', 'g6-market-cards');
   for (const good of task.goods) {
-    const card = make('span', 'g6-market-card', good.label); card.tabIndex = 0; card.setAttribute('data-good', good.id); card.setAttribute('role', 'option');
+    const card = make('span', 'g6-market-card', goodLabel(good)); card.tabIndex = 0; card.setAttribute('data-good', good.id); card.setAttribute('role', 'option');
     frame.listen(card, 'pointerdown', e => { dragGood = good.id; e.preventDefault(); });
     frame.listen(card, 'keydown', e => { if (['Enter', 'Space'].includes(e.code)) { e.preventDefault(); goodSelect.value = good.id; } });
     cards.append(card);
@@ -45,28 +116,28 @@ export function mountMarket(options) {
   display.append(cards);
   const sell = make('div', 'g6-market-sell'), customer = make('strong', 'g6-market-customer'), mood = make('div', 'g6-market-mood'), moodWord = make('span', '');
   const moodSegments = Array.from({ length: task.moodSteps }, () => { const span = make('i', 'g6-market-mood-segment'); mood.append(span); return span; }); mood.append(moodWord);
-  const price = make('label', 'g6-market-price', 'Đề nghị trong dải'), slider = make('input', 'g6-market-slider'), priceInput = make('input', 'g6-market-price-input'), priceWord = make('output', 'g6-market-price-word');
+  const price = make('label', 'g6-market-price', copy('offerBand')), slider = make('input', 'g6-market-slider'), priceInput = make('input', 'g6-market-price-input'), priceWord = make('output', 'g6-market-price-word');
   slider.type = 'range'; priceInput.type = 'number';
-  for (const node of [slider, priceInput]) { node.min = String(task.normalizedBand[0]); node.max = String(task.normalizedBand[1]); node.step = '.01'; node.value = '.85'; node.setAttribute('aria-label', 'Giá chuẩn hóa'); }
+  for (const node of [slider, priceInput]) { node.min = String(task.normalizedBand[0]); node.max = String(task.normalizedBand[1]); node.step = '.01'; node.value = '.85'; node.setAttribute('aria-label', copy('normalizedPrice')); }
   slider.setAttribute('data-service-action', 'offer-slider'); priceInput.setAttribute('data-service-action', 'offer-value');
   price.append(slider, priceInput, priceWord);
-  const offer = button('offer', 'Đề nghị · O', sell); sell.append(customer, mood, price);
+  const offer = button('offer', copy('offer'), sell); sell.append(customer, mood, price);
   const weigh = make('div', 'g6-market-weigh'), scaleWord = make('strong', 'g6-market-scale-word'), dial = make('div', 'g6-market-dial'), dialNeedle = make('i', 'g6-market-dial-needle');
-  dial.append(dialNeedle, make('span', '', '±' + task.scaleCueG + ' g · vạch nền')); dial.setAttribute('role', 'img');
+  dial.append(dialNeedle, make('span', '', copy('scaleCue', { cue: task.scaleCueG }))); dial.setAttribute('role', 'img');
   const scaleActions = make('div', 'g6-market-scale-actions');
   const scaleButtons = [];
   for (const portion of task.portions) for (const direction of [1, -1]) {
-    const action = 'portion-' + portion.id + (direction > 0 ? '-plus' : '-minus'), node = button(action, (direction > 0 ? '+' : '−') + portion.label, scaleActions);
+    const action = 'portion-' + portion.id + (direction > 0 ? '-plus' : '-minus'), label = localized(portion.label) || (lang === 'vi' && text(portion.label)) || copy('portion', { grams: portion.grams }), node = button(action, (direction > 0 ? '+' : '−') + label, scaleActions);
     frame.listen(node, 'click', () => scale(portion.id, direction)); scaleButtons.push(node);
   }
-  const scaleConfirm = button('weigh', 'Đọc cân · W', weigh), wrap = button('wrap', 'Gói · B', weigh);
+  const scaleConfirm = button('weigh', copy('weigh'), weigh), wrap = button('wrap', copy('wrap'), weigh);
   weigh.append(scaleWord, dial, scaleActions);
-  const note = make('p', 'g6-market-note', 'Giá hiển thị không chuyển tiền');
+  const note = make('p', 'g6-market-note', copy('priceNote'));
   work.append(note, display, sell, weigh);
   const auxiliary = make('div', 'g6-market-aux'); frame.body.append(auxiliary);
-  const deal = button('deal', 'Chốt', auxiliary), greet = button('greet', 'Chào', auxiliary), complete = button('complete', 'Đóng sạp · C', work);
-  const tabs = make('nav', 'g6-market-tabs'); tabs.setAttribute('aria-label', 'Công đoạn'); frame.body.append(tabs);
-  const tabNodes = ['Bày', 'Bán', 'Cân'].map((label, i) => { const node = button('tab-' + i, label, tabs, false); frame.listen(node, 'click', () => { selectedTab = i; update(); }); return node; });
+  const deal = button('deal', copy('deal'), auxiliary), greet = button('greet', copy('greet'), auxiliary), complete = button('complete', copy('complete'), work);
+  const tabs = make('nav', 'g6-market-tabs'); tabs.setAttribute('aria-label', copy('stages')); frame.body.append(tabs);
+  const tabNodes = ['displayTab', 'sellTab', 'weighTab'].map((key, i) => { const node = button('tab-' + i, copy(key), tabs, false); frame.listen(node, 'click', () => { selectedTab = i; update(); }); return node; });
   const log = []; let finished = false, selectedTab = null, dragGood = null, lastPhase = null, feedbackAtMs = -Infinity;
   const progress = () => marketProgress(log, task, Math.min(clock.now(), task.maxDurationMs));
   const allowed = kind => task.mode === 'solo' || task.role === (['greet', 'offer', 'deal'].includes(kind) ? 'chao' : 'bay');
@@ -81,7 +152,7 @@ export function mountMarket(options) {
     if (!after.state) { frame.feedback('soft_fail'); return false; }
     runner.record(event); log.push(event); selectedTab = null;
     const beatId = payload.customerId + ':' + (kind === 'weigh' ? 'weigh' : 'deal'), beat = after.beats.find(b => b.id === beatId);
-    frame.feedback(['weigh', 'deal'].includes(kind) ? beat?.grade || 'step_done' : 'step_done', { step: kind === 'wrap' ? 'gói' : kind === 'place' ? 'bày' : 'bán' }); frame.setQuality(after.quality);
+    frame.feedback(['weigh', 'deal'].includes(kind) ? beat?.grade || 'step_done' : 'step_done', { step: copy(kind === 'wrap' ? 'wrapStep' : kind === 'place' ? 'displayStep' : 'sellStep') }); frame.setQuality(after.quality);
     feedbackAtMs = atMs;
     if (kind === 'wrap') sfx?.play?.('sfx-bag-rustle', { atMs });
     if (kind === 'scale') sfx?.play?.('sfx-scale-clank', { atMs });
@@ -100,7 +171,7 @@ export function mountMarket(options) {
   frame.listen(priceInput, 'input', () => { slider.value = priceInput.value; updatePrice(); });
   function updatePrice() {
     const band = Number(priceInput.value), normalized = (band - task.normalizedBand[0]) / (task.normalizedBand[1] - task.normalizedBand[0]);
-    priceWord.textContent = Number.isFinite(normalized) ? Math.round(normalized * 100) + '% dải · ' + (task.money.available ? Math.round(task.money.band[0] + normalized * (task.money.band[1] - task.money.band[0])).toLocaleString('vi-VN') + ' đ (chỉ hiển thị)' : 'giá đ: chưa có dữ liệu') : 'Giá không hợp lệ';
+    priceWord.textContent = Number.isFinite(normalized) ? copy('priceBand', { percent: Math.round(normalized * 100), price: task.money.available ? copy('amount', { amount: Math.round(task.money.band[0] + normalized * (task.money.band[1] - task.money.band[0])).toLocaleString(locale) }) : copy('missingPrice') }) : copy('invalidPrice');
   }
   const resetDrag = () => { dragGood = null; };
   frame.listen(work, 'pointercancel', resetDrag); frame.listen(keyboard, 'blur', resetDrag);
@@ -133,31 +204,31 @@ export function mountMarket(options) {
     const automaticTab = phase === 'display' ? 0 : phase === 'sell' ? 1 : 2, tab = selectedTab ?? automaticTab;
     display.hidden = tab !== 0 || phase === 'complete'; sell.hidden = tab !== 1 || !c; weigh.hidden = tab !== 2 || !c;
     for (const [i, node] of tabNodes.entries()) node.setAttribute('aria-pressed', String(i === tab));
-    appeal.textContent = 'Quầy: hút khách ' + state.appeal + '/' + task.appealSegments + ' ' + '▰'.repeat(state.appeal) + '▱'.repeat(task.appealSegments - state.appeal);
-    frame.setStep('Khách ' + Math.min(state.current + 1, task.customers.length) + '/' + task.customers.length);
-    hint.textContent = finished ? 'Xong ca · chờ kết quả' : phase === 'display' ? 'Bày đủ sáu ô · đúng loại hút khách hơn' : phase === 'complete' ? (now < task.durationMs ? 'Chuẩn bị đóng sạp' : 'Đóng sạp để kết ca') : 'Khách ' + (state.current + 1) + ' · ' + (now < c.arrivalMs ? 'sắp tới' : state.mood?.label || 'Chào khách');
+    appeal.textContent = copy('appeal', { value: state.appeal, total: task.appealSegments, bar: '▰'.repeat(state.appeal) + '▱'.repeat(task.appealSegments - state.appeal) });
+    frame.setStep(copy('customerStep', { number: Math.min(state.current + 1, task.customers.length), total: task.customers.length }));
+    hint.textContent = finished ? copy('doneHint') : phase === 'display' ? copy('displayHint') : phase === 'complete' ? copy(now < task.durationMs ? 'preparingHint' : 'completeHint') : copy('customerHint', { number: state.current + 1, state: now < c.arrivalMs ? copy('arriving') : state.mood ? moodLabel(state.mood) : copy('greetCue') });
     if (c && phase !== 'display') {
       const next = !cs.greeted ? 'greet' : !cs.decided ? (cs.rounds ? 'deal' : 'offer') : cs.weighed ? 'wrap' : 'weigh';
       const waitMs = marketCue(task, { kind: next, payload: { customerId: c.id } }, state.previousAtMs) + task.validation.minReactionMs - now;
-      if (waitMs > 0) hint.textContent = ({ greet: 'Chào khách', offer: 'Đề nghị', deal: 'Chốt giá', weigh: 'Đọc cân', wrap: 'Gói hàng' }[next]) + ' sau ' + Math.ceil(waitMs / 1000) + ' s';
+      if (waitMs > 0) hint.textContent = copy('wait', { action: copy(next + 'Cue'), seconds: Math.ceil(waitMs / 1000) });
     }
     for (const [i, { cell, fresh }] of slotNodes.entries()) {
       const placed = state.placed.find(p => p.slot === i), g = task.goods.find(g => g.id === (placed?.goodId || task.slots[i].goodId));
-      cell.textContent = 'Ô ' + (i + 1) + ' · ' + g.label + (placed ? ' ✓' : '');
-      cell.append(fresh); fresh.textContent = !placed ? 'ô trống' : !task.seafood || !g.seafood || state.freshness[i].value >= .5 ? 'Tươi |' : 'Héo dần /';
+      cell.textContent = copy('placedGood', { number: i + 1, label: goodLabel(g), mark: placed ? ' ✓' : '' });
+      cell.append(fresh); fresh.textContent = copy(!placed ? 'empty' : !task.seafood || !g.seafood || state.freshness[i].value >= .5 ? 'fresh' : 'fading');
       cell.disabled = Boolean(placed) || !allowed('place') || finished;
       cell.hidden = display.hidden;
     }
-    customer.textContent = c ? 'Khách ' + (state.current + 1) + ' · cần ' + c.targetG + ' g' : 'Hết lượt khách';
-    const m = state.mood; moodWord.textContent = m?.label || 'Chờ khách';
+    customer.textContent = c ? copy('customer', { number: state.current + 1, grams: c.targetG }) : copy('noCustomers');
+    const m = state.mood; moodWord.textContent = moodLabel(m);
     for (let i = 0; i < moodSegments.length; i++) moodSegments[i].setAttribute('data-filled', String(i < (m?.segments || 0)));
-    mood.setAttribute('aria-label', (m?.label || 'Chờ khách') + ' · ' + (m?.segments || 0) + '/' + task.moodSteps);
-    scaleWord.textContent = c ? cs.grams + ' / ' + c.targetG + ' g · chuẩn ±' + pct('perfect') + '%' : '';
+    mood.setAttribute('aria-label', copy('moodAria', { mood: moodLabel(m), segments: m?.segments || 0, total: task.moodSteps }));
+    scaleWord.textContent = c ? copy('scale', { grams: cs.grams, target: c.targetG, perfect: pct('perfect') }) : '';
     const cueHalfDeg = c ? 90 * task.scaleCueG / c.targetG : 0;
     dial.style.setProperty('--scale-low', String(90 - cueHalfDeg) + 'deg');
     dial.style.setProperty('--scale-high', String(90 + cueHalfDeg) + 'deg');
     dialNeedle.style.transform = 'rotate(' + (c ? (cs.grams / c.targetG - 1) * 90 : 0) + 'deg)';
-    dial.setAttribute('aria-label', scaleWord.textContent + ' · vùng nền ±' + task.scaleCueG + ' g');
+    dial.setAttribute('aria-label', copy('scaleAria', { weight: scaleWord.textContent, cue: task.scaleCueG }));
     greet.disabled = !c || cs.greeted || !ready('greet') || !allowed('greet') || finished;
     deal.disabled = !c || !task.haggle || !cs.rounds || cs.decided || !ready('deal') || !allowed('deal') || finished;
     offer.hidden = !task.haggle || sell.hidden; price.hidden = !task.haggle;

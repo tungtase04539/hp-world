@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
+import { gateActor } from '../http/actor_gate.js';
 import { DEFAULT_CONFIG, SETTINGS, validateConfig, validateSettings, splitReward, referralCode, RaceGuard } from './platform_core.js';
 
 const bad = (code = 'bad_request', status = 400) => { throw httpError(status,code); };
@@ -12,13 +13,17 @@ export async function register(app) {
   let current = await app.db.one('SELECT revision,value FROM game.platform_config ORDER BY revision DESC LIMIT 1');
   if (!current) current = { revision: 0, value: DEFAULT_CONFIG };
   const config = () => ({ revision: Number(current.revision), value: current.value });
-  const account = async req => {
+  const account = async (req, { gate = { playtime: true } } = {}) => {
     const h = req.headers.authorization || '', token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
     if (!token || token.length > 4096 || !app.has('auth')) bad('unauthorized',401);
     const claims = await app.get('auth').verifyAccess(token).catch(() => null);
     if (!isUuid(claims?.sub)) bad('unauthorized',401);
     const row = await app.db.one('SELECT status FROM accounts WHERE id=$1', [claims.sub]);
     if (row?.status !== 'active') bad('unauthorized',401);
+    // Preserve platform's 401 contract before the shared gameplay gate. Only
+    // explicit ownership-only privacy/safety self-service opts out below.
+    // Eligibility runs before handlers open transactions or read player data.
+    if (gate !== false) await gateActor(app, claims.sub, gate);
     return claims.sub;
   };
   const googleLinked = async (q,id) => !!await q.one("SELECT 1 FROM identities WHERE account_id=$1 AND provider='google'",[id]);
@@ -257,18 +262,18 @@ export async function register(app) {
   app.provide('platform',platform);
   app.http.get('/v1/platform/config',()=>config());
   for(const kind of ['whats_new','faq','known_issue','announcement']) app.http.get('/v1/platform/'+kind,()=>platform.content(kind));
-  app.http.get('/v1/platform/mail',async req=>platform.inbox(await account(req)));
+  app.http.get('/v1/platform/mail',async req=>platform.inbox(await account(req,{gate:false})));
   app.http.post('/v1/platform/mail/:id/claim',async req=>platform.claim(await account(req),req.params.id),{bodyLimit:128});
-  app.http.get('/v1/platform/party',async req=>platform.partyOf(await account(req)));
-  app.http.get('/v1/platform/party/invites',async req=>(await app.db.query(`SELECT i.id,i.from_id,c.display_name,i.expires_at FROM game.party_invite i JOIN characters c ON c.account_id=i.from_id WHERE i.to_id=$1 AND i.accepted_at IS NULL AND i.expires_at>now() ORDER BY i.expires_at LIMIT 20`,[await account(req)])).rows);
+  app.http.get('/v1/platform/party',async req=>platform.partyOf(await account(req,{gate:false})));
+  app.http.get('/v1/platform/party/invites',async req=>(await app.db.query(`SELECT i.id,i.from_id,c.display_name,i.expires_at FROM game.party_invite i JOIN characters c ON c.account_id=i.from_id WHERE i.to_id=$1 AND i.accepted_at IS NULL AND i.expires_at>now() ORDER BY i.expires_at LIMIT 20`,[await account(req,{gate:false})])).rows);
   app.http.post('/v1/platform/party/invite',async req=>platform.invite(await account(req),req.json?.to),{bodyLimit:1024});
   app.http.post('/v1/platform/party/accept',async req=>platform.accept(await account(req),req.json?.inviteId),{bodyLimit:1024});
-  app.http.post('/v1/platform/party/leave',async req=>platform.leave(await account(req)),{bodyLimit:128});
+  app.http.post('/v1/platform/party/leave',async req=>platform.leave(await account(req,{gate:false})),{bodyLimit:128});
   app.http.post('/v1/platform/visit/consent',async req=>platform.visitConsent(await account(req),req.json?.from),{bodyLimit:512});
   app.http.post('/v1/platform/visit',async req=>platform.visit(await account(req),req.json?.targetId),{bodyLimit:512});
-  app.http.get('/v1/platform/settings',async req=>({value:(await app.db.one('SELECT value FROM game.settings WHERE account_id=$1',[await account(req)]))?.value||SETTINGS}));
-  app.http.post('/v1/platform/settings',async req=>{const id=await account(req),v=validateSettings(req.json);await app.db.tx(async q=>{if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))bad('not_eligible',403);await q.query('INSERT INTO game.settings(account_id,value) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[id,JSON.stringify(v)]);});return {value:v};},{bodyLimit:2048});
-  app.http.get('/v1/platform/referral',async req=>{const id=await account(req);return {code:await platform.referralCode(id),invites:(await app.db.query('SELECT invitee_id,status,created_at,completed_at FROM game.referral WHERE inviter_id=$1 ORDER BY created_at DESC LIMIT 30',[id])).rows};});
+  app.http.get('/v1/platform/settings',async req=>({value:(await app.db.one('SELECT value FROM game.settings WHERE account_id=$1',[await account(req,{gate:false})]))?.value||SETTINGS}));
+  app.http.post('/v1/platform/settings',async req=>{const id=await account(req,{gate:false}),v=validateSettings(req.json);await app.db.tx(async q=>{if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))bad('not_eligible',403);await q.query('INSERT INTO game.settings(account_id,value) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[id,JSON.stringify(v)]);});return {value:v};},{bodyLimit:2048});
+  app.http.get('/v1/platform/referral',async req=>{const id=await account(req,{gate:false});return {code:await platform.referralCode(id),invites:(await app.db.query('SELECT invitee_id,status,created_at,completed_at FROM game.referral WHERE inviter_id=$1 ORDER BY created_at DESC LIMIT 30',[id])).rows};});
   app.http.post('/v1/platform/referral/redeem',async req=>platform.redeemReferral(await account(req),req.json?.inviterId,req.json?.code),{bodyLimit:1024});
   app.http.post('/v1/platform/referral/finish',async req=>{const id=await account(req);const tutorial=await app.db.one('SELECT finished FROM onboarding WHERE account_id=$1',[id]);return platform.finishReferral(id,tutorial?.finished===true);},{bodyLimit:128});
   // A race authority is offered to D10. It consumes server accepted positions from the session layer.

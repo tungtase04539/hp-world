@@ -1,5 +1,6 @@
 import { assertSoloStore } from '../../shared/v2/index.js';
-import { vnDay, isDayPlayed } from '../../shared/v2/clock.js';
+import { vnDay, isDayPlayed, gameHourFloat } from '../../shared/v2/clock.js';
+import { needsWeatherFlags } from '../../shared/v2/needs.js';
 import {
   initialNeeds, advanceNeeds, needMode, needsView, consumeNeeds, needsQualityMul,
   dailyCostItems, settle, costKey, validKey, NEEDS_POLICY, SECOND_MS, MINUTE_S, DAILY_LEDGER_KIND,
@@ -13,9 +14,10 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
   playtime = null, ledgerKind = DAILY_LEDGER_KIND } = {}) {
   if (assertSoloStore(store) !== true || typeof now !== 'function') throw new TypeError('invalid_solo_needs');
   const prefix = `v2needs:${viewerId}:`, sources = new Map();
-  const at = now(), prior = store.get(prefix + 'state');
+  const at = now(), prior = store.get(prefix + 'state'), ctx = context();
+  let rain = needsWeatherFlags(tables.needs, ctx?.weather, gameHourFloat(at)).rain;
   let current = { ...(prior ?? initialNeeds(tables.needs, at)), at, writtenAt: at,
-    mode: needMode(tables.needs, context(), at), taskHeavy: false, sleepSince: null };
+    mode: needMode(tables.needs, ctx, at), taskHeavy: false, sleepSince: null };
   let closed = false, closedValue;
   store.set(prefix + 'state', current);
   function assertOpen() {
@@ -23,11 +25,12 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
   }
   function nextState(t) {
     const ctx = context(), mode = needMode(tables.needs, ctx, t);
-    let next = advanceNeeds(tables.needs, current, t);
+    const flags = needsWeatherFlags(tables.needs, ctx?.weather, gameHourFloat(t));
+    let next = advanceNeeds(tables.needs, current, t, current.mode, rain);
     if (mode === 'offline') { next.taskHeavy = false; next.sleepSince = null; }
     if (next.sleepSince !== null && ctx?.lastActiveMs > next.sleepSince) next.sleepSince = null;
     next.mode = mode === 'offline' ? mode : next.sleepSince !== null ? 'sleep' : next.taskHeavy ? 'heavy' : mode;
-    return next;
+    return { next, flags };
   }
   function meter(q, next) {
     const day = vnDay(next.at), saved = q.get(prefix + 'played');
@@ -38,32 +41,36 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
     return seconds;
   }
   function advance(t = now(), force = false, change = s => s) {
-    let next = { ...change(nextState(t)) };
+    const sampled = nextState(t);
+    let next = { ...change(sampled.next) };
     store.tx(q => {
       meter(q, next);
       if (force || current.mode !== next.mode || t - current.writtenAt > NEEDS_POLICY.writeAfterMs) {
         next.writtenAt = t; q.set(prefix + 'state', next);
       }
     });
-    current = next;
+    // Keep the next interval's weather in RAM, after the store transaction.
+    current = next; rain = sampled.flags.rain;
     return needsView(next);
   }
   function effect(key, intent, change) {
     assertOpen();
     if (!validKey(key)) throw new TypeError('bad_idempotency_key');
     const receiptKey = prefix + 'receipt:' + key;
-    let next, result;
+    let next, result, nextRain;
     store.tx(q => {
       const receipt = q.get(receiptKey);
       if (receipt) {
         if (JSON.stringify(receipt.intent) !== JSON.stringify(intent)) throw new Error('idempotency_conflict');
         result = receipt.result; return;
       }
-      next = { ...change(nextState(now())) }; next.writtenAt = next.at;
+      const sampled = nextState(now());
+      next = { ...change(sampled.next, sampled.flags) }; next.writtenAt = next.at;
+      nextRain = sampled.flags.rain;
       meter(q, next); result = needsView(next);
       q.set(prefix + 'state', next); q.set(receiptKey, { intent, result });
     });
-    if (next) current = next;
+    if (next) { current = next; rain = nextRain; }
     return result;
   }
   function registerSource(kind, source) {
@@ -114,7 +121,8 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
     consume(input) {
       assertOpen();
       const { kind, id, tasty = false, key } = input;
-      return effect(key, { action: 'consume', kind, id, tasty }, s => consumeNeeds(tables, s, { kind, id, tasty }));
+      return effect(key, { action: 'consume', kind, id, tasty }, (s, flags) =>
+        consumeNeeds(tables, s, { kind, id, tasty, sunny: flags.sunny }));
     },
     sleep(key) { assertOpen(); return effect(key, { action: 'sleep' }, s => ({ ...s, mode: 'sleep', sleepSince: s.at })); },
     heavyTask(on, key) {
@@ -129,7 +137,7 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
     close(t = undefined) {
       if (closed) return closedValue;
       if (t === undefined) t = now();
-      const next = { ...nextState(t), writtenAt: t }, value = needsView(next);
+      const next = { ...nextState(t).next, writtenAt: t }, value = needsView(next);
       next.mode = 'offline';
       const persistClose = q => { meter(q, next); q.set(prefix + 'state', next); };
       store.tx(persistClose);
