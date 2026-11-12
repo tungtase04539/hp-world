@@ -1,3 +1,8 @@
+## 2026-11-13 CIFIX59 — pin Git SHA-256 sau NX300
+
+- `parseAssetsSha` phải nhận cả pin SHA-1 lịch sử 7–40 ký tự và OID SHA-256 đủ 64 ký tự hex thường. NX300 siết thành `{7,40}`, làm caller NX48 dùng kho `--object-format=sha256` nhận `null` rồi báo `i1_manifest_pin_invalid`; báo cáo NX300 đã ghi nhận xung đột này trước khi merge.
+- Chỉ thêm nhánh đúng 64 ký tự, vẫn từ chối 41–63 hoặc >64, ký tự escape/nonhex, khai báo trùng, phép gán và biểu thức động. Giữ nguyên bộ đọc token, comment/string/template/regex opaque, cú pháp pin cũ và mọi test cũ. Test mới `tests/pages/cifix59_sha256_pin.test.mjs` đỏ trên base ghim ở assertion pin 64, kiểm thêm các biên từ chối; xem `docs/CIFIX59_REPORT.md`.
+
 ## 2026-11-13 CIFIX55 — hash nguồn Sổ sau NYBe
 
 - `gen_so16` băm nguyên byte các đầu vào repo vào `art.provenance.repoAnchors`. Thêm `facts[].en` không đổi `authoredMeta` nhưng vẫn đổi SHA-256: NYBe để lại đúng hai hash cũ của `cong_trinh.json`/`chuyen_cu.json`, khiến hai test tái lập G16a/NX46 đỏ ở `content/v2/so16/art.json`.

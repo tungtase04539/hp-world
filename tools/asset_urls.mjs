@@ -27,7 +27,8 @@ export function parseAssetsSha(assetsJs) {
   if (!declaration) return null;
   const { tokens, at } = declaration, literal = tokens[at + 2], end = tokens[at + 3];
   // Keep the historical single quotes and exact `ASSETS_SHA = '…'` spelling.
-  if (!literal || literal.type !== 'string' || !/^'[0-9a-f]{7,40}'$/.test(literal.value) ||
+  // Preserve historical SHA-1 pins and full SHA-256 Git object IDs.
+  if (!literal || literal.type !== 'string' || !/^'(?:[0-9a-f]{7,40}|[0-9a-f]{64})'$/.test(literal.value) ||
       assetsJs.slice(tokens[at].end, literal.start) !== ' = ') return null;
   if (end && end.value !== ';') {
     const continues = end.type === 'template' || /^(in|instanceof)$/.test(end.value) ||
