@@ -304,6 +304,98 @@ function foodCooking(food,kitchen){
  return result;
 }
 
+// Only these source-checked missing pairs may add localized food work text.
+const foodTranslations=[
+ ["/jobs/phu_bep/vessels/vs.to_lon",{expectedVi:"Tô lớn",en:"Large bowl"}],
+ ["/jobs/phu_bep/vessels/vs.la_chuoi",{expectedVi:"Lá chuối + giấy",en:"Banana leaf + paper"}],
+ ["/jobs/phu_bep/vessels/vs.dia",{expectedVi:"Đĩa tròn",en:"Round plate"}],
+ ["/jobs/phu_bep/vessels/vs.khay_inox",{expectedVi:"Khay cơm inox 4 ngăn",en:"4-compartment stainless steel meal tray"}],
+ ["/jobs/phu_bep/vessels/vs.set_bun_cha",{expectedVi:"Bộ bún chả (bát nước + đĩa bún + rổ rau)",en:"Bún chả set (bowl of liquid + noodle plate + basket of greens)"}],
+ ["/jobs/phu_bep/vessels/vs.met",{expectedVi:"Mẹt tre lót lá",en:"Leaf-lined woven cane tray"}],
+ ["/jobs/phu_bep/vessels/vs.bat_con",{expectedVi:"Bát con",en:"Small bowl"}],
+ ["/jobs/phu_bep/vessels/vs.ly_cao",{expectedVi:"Cốc cao",en:"Tall glass"}],
+ ["/jobs/phu_bep/vessels/vs.to",{expectedVi:"Tô sứ",en:"Porcelain bowl"}],
+ ["/jobs/phu_bep/loop/0",{expectedVi:"Phiếu món vào ray",en:"Order ticket enters the rail"}],
+ ["/jobs/phu_bep/loop/1",{expectedVi:"Rửa (Học việc)",en:"Wash (Apprentice)"}],
+ ["/jobs/phu_bep/loop/2",{expectedVi:"Nhặt rau",en:"Trim greens"}],
+ ["/jobs/phu_bep/loop/3",{expectedVi:"Thái theo nhịp",en:"Slice to the rhythm"}],
+ ["/jobs/phu_bep/loop/4",{expectedVi:"Nấu",en:"Cook"}],
+ ["/jobs/phu_bep/loop/5",{expectedVi:"Bày món",en:"Plate the food"}],
+ ["/jobs/phu_bep/loop/6",{expectedVi:"Ra món",en:"Send the dish out"}],
+ ["/jobs/banh_da_cua/vessels/vs.to",{expectedVi:"Tô sứ",en:"Porcelain bowl"}],
+ ["/jobs/banh_da_cua/loop/0",{expectedVi:"Giã cua theo nhịp",en:"Pound crab to the rhythm"}],
+ ["/jobs/banh_da_cua/loop/1",{expectedVi:"Lọc lấy nước",en:"Strain out the liquid"}],
+ ["/jobs/banh_da_cua/loop/2",{expectedVi:"Đun nồi riêu",en:"Heat the crab-curd pot"}],
+ ["/jobs/banh_da_cua/loop/3",{expectedVi:"Canh lúc riêu nổi tảng",en:"Watch for the curds to float in a raft"}],
+ ["/jobs/banh_da_cua/loop/4",{expectedVi:"Trụng bánh đa đỏ",en:"Blanch red rice noodles"}],
+ ["/jobs/banh_da_cua/loop/5",{expectedVi:"Xếp rau, chả, hành",en:"Arrange greens, patties and scallions"}],
+ ["/jobs/banh_da_cua/loop/6",{expectedVi:"Chan nước dùng",en:"Ladle in the broth"}],
+ ["/jobs/banh_da_cua/rieu/stages/0",{expectedVi:"Đục",en:"Cloudy"}],
+ ["/jobs/banh_da_cua/rieu/stages/1",{expectedVi:"Sủi",en:"Bubbling"}],
+ ["/jobs/banh_da_cua/rieu/stages/2",{expectedVi:"Kết",en:"Setting"}],
+ ["/jobs/banh_da_cua/rieu/stages/3",{expectedVi:"Nổi tảng",en:"Raft floating"}],
+ ["/jobs/banh_da_cua/rieu/stages/4",{expectedVi:"Vỡ tảng",en:"Raft breaking"}],
+ ["/jobs/nem_cua_be/vessels/vs.dia_oval",{expectedVi:"Đĩa bầu dục",en:"Oval plate"}],
+ ["/jobs/nem_cua_be/loop/0",{expectedVi:"Chọn cua bể (Thợ cả)",en:"Choose sea crab (Foreperson)"}],
+ ["/jobs/nem_cua_be/loop/1",{expectedVi:"Trộn nhân theo tỉ lệ",en:"Mix filling to the right ratio"}],
+ ["/jobs/nem_cua_be/loop/2",{expectedVi:"Trải bánh đa nem",en:"Lay out the rice paper"}],
+ ["/jobs/nem_cua_be/loop/3",{expectedVi:"Cuộn vuông",en:"Roll into squares"}],
+ ["/jobs/nem_cua_be/loop/4",{expectedVi:"Rán lửa nhỏ",en:"Fry over low heat"}],
+ ["/jobs/nem_cua_be/loop/5",{expectedVi:"Vớt ra nghỉ",en:"Remove and rest"}],
+ ["/jobs/nem_cua_be/loop/6",{expectedVi:"Rán lửa to",en:"Fry over high heat"}],
+ ["/jobs/nem_cua_be/loop/7",{expectedVi:"Bày đĩa",en:"Plate"}],
+ ["/jobs/banh_mi_que/vessels/vs.giay_kraft",{expectedVi:"Giấy gói",en:"Wrapping paper"}],
+ ["/jobs/banh_mi_que/loop/0",{expectedVi:"Xếp que lên than",en:"Place breadsticks over coals"}],
+ ["/jobs/banh_mi_que/loop/1",{expectedVi:"Lật đúng lúc",en:"Turn at the right time"}],
+ ["/jobs/banh_mi_que/loop/2",{expectedVi:"Dời que",en:"Move the breadsticks"}],
+ ["/jobs/banh_mi_que/loop/3",{expectedVi:"Quạt than (Thợ cả)",en:"Fan the coals (Foreperson)"}],
+ ["/jobs/banh_mi_que/loop/4",{expectedVi:"Rạch, quét pa-tê",en:"Slit and spread pate"}],
+ ["/jobs/banh_mi_que/loop/5",{expectedVi:"Gói giấy, đưa khách",en:"Wrap in paper and serve"}],
+ ["/jobs/tra_da/vessels/vs.ly_tra",{expectedVi:"Cốc trà đá",en:"Trà đá glass"}],
+ ["/jobs/tra_da/loop/0",{expectedVi:"Khách ngồi",en:"Guest sits down"}],
+ ["/jobs/tra_da/loop/1",{expectedVi:"Rót trà",en:"Pour tea"}],
+ ["/jobs/tra_da/loop/2",{expectedVi:"Thêm đá",en:"Add ice"}],
+ ["/jobs/tra_da/loop/3",{expectedVi:"Đưa ly",en:"Serve the glass"}],
+ ["/jobs/tra_da/loop/4",{expectedVi:"Nghe chuyện",en:"Listen to the story"}],
+ ["/jobs/tra_da/loop/5",{expectedVi:"Thu tiền",en:"Collect payment"}],
+ ["/jobs/ca_phe/vessels/vs.ly_thap",{expectedVi:"Cốc thấp",en:"Short glass"}],
+ ["/jobs/ca_phe/vessels/vs.ly_cao",{expectedVi:"Cốc cao",en:"Tall glass"}],
+ ["/jobs/ca_phe/loop/0",{expectedVi:"Cho cà phê, nén",en:"Add and tamp coffee"}],
+ ["/jobs/ca_phe/loop/1",{expectedVi:"Chế nước ủ",en:"Pour water for the bloom"}],
+ ["/jobs/ca_phe/loop/2",{expectedVi:"Chờ nở",en:"Wait for the bloom"}],
+ ["/jobs/ca_phe/loop/3",{expectedVi:"Chế đầy",en:"Fill with water"}],
+ ["/jobs/ca_phe/loop/4",{expectedVi:"Canh giọt",en:"Watch the drip"}],
+ ["/jobs/ca_phe/loop/5",{expectedVi:"Pha theo món",en:"Prepare according to the drink"}],
+ ["/jobs/ca_phe/loop/6",{expectedVi:"Thêm đá, đưa ly",en:"Add ice and serve the glass"}],
+];
+
+export function applyFoodTranslations(details,translations=foodTranslations){
+ const mapped=new Map(),used=new Set();
+ for(const [pointer,pair] of translations){
+  if(typeof pointer!=='string'||!pointer.startsWith('/')||mapped.has(pointer))fail('duplicate or invalid food translation pointer '+pointer);
+  if(typeof pair?.expectedVi!=='string'||typeof pair.en!=='string'||!pair.en.trim())fail('invalid food translation '+pointer);
+  mapped.set(pointer,pair);
+ }
+ const visit=(value,pointer)=>{
+  if(value===null||typeof value!=='object')return value;
+  if(Array.isArray(value))return value.map((v,i)=>visit(v,pointer+'/'+i));
+  const pair=mapped.get(pointer);
+  if(pair){
+   if(value.vi!==pair.expectedVi||Object.hasOwn(value,'en'))fail('food translation source drift '+pointer);
+   used.add(pointer);
+  }
+  return Object.fromEntries(Object.entries(value).flatMap(([key,child])=>{
+   const escaped=key.replaceAll('~','~0').replaceAll('/','~1');
+   const entries=[[key,visit(child,pointer+'/'+escaped)]];
+   if(pair&&key==='vi')entries.push(['en',pair.en]);
+   return entries;
+  }));
+ };
+ const translated=visit(details,'');
+ for(const pointer of mapped.keys())if(!used.has(pointer))fail('unused food translation pointer '+pointer);
+ return translated;
+}
+
 function buildDetails({tables,design,idMap,defaults,sources}){
  const {kitchen,minigames,d5Ids,d2,gaps}=design;
  const {maxEvents,maxEventBytes,bodyLimit}=FOOD_EVENT_LIMITS;
@@ -413,7 +505,7 @@ function generate(input,check){
  assertUnchanged(texts.foods,foodText,foodPaths());assertUnchanged(texts.recipes,recipeText,[['remainingRows']]);
  // The provenance of editable files names the immutable snapshot, not a self-referential output hash.
  sources['content/v2/foods.json']=hash(referenceFoods);sources['content/v2/recipes.json']=hash(referenceRecipes);
- const details=buildDetails({tables,design,idMap,defaults,sources});
+ const details=applyFoodTranslations(buildDetails({tables,design,idMap,defaults,sources}));
  const normalized=createFoodCatalog({...tables,foods:JSON.parse(foodText),recipes:JSON.parse(recipeText),details});
  if(normalized.ok===false)fail('catalog validation failed: '+normalized.code);
  const outputs={'content/v2/foods.json':foodText,'content/v2/recipes.json':recipeText,'content/v2/jobs_food.json':asJSON(details)+'\n'};

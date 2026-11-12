@@ -3,10 +3,15 @@
 const nativeNow=globalThis.performance&&Object.getPrototypeOf(performance)?.now;
 export const streetNow=typeof nativeNow==='function'?nativeNow.bind(performance):()=>new Date().getTime();
 
-/** One scheduler per street owner. Cheap checkpoints stay in this task; the
- * slice cap also bounds a task whose virtual clock never advances. */
+/** One scheduler per street owner. Input keeps tasks short; an idle page spends
+ * more of each turn planning. A held virtual clock still has a slice bound. */
 export function createStreetYield(){
  let start=performance.now(),slices=0,channel=null,closed=false;
+ let lastInputAt=-Infinity,yieldTasks=0,maxTaskMs=0,idleTasks=0,activeTasks=0,inputPendingYields=0;
+ const inputEvents=['pointerdown','pointermove','keydown','wheel','touchstart'],listenerOptions={passive:true,capture:true};
+ const onInput=()=>{lastInputAt=streetNow();};
+ const inputTarget=typeof globalThis.addEventListener==='function'?globalThis:null;
+ for(const type of inputEvents)inputTarget?.addEventListener(type,onInput,listenerOptions);
  const jobs=new Set();
  function macrotask(){
   return new Promise(resolve=>{
@@ -20,12 +25,17 @@ export function createStreetYield(){
  return {async yieldTask(){
   if(closed)throw Error('Street scheduler disposed');
   const elapsed=performance.now()-start;
-  // Only observed progress permits a larger batch. Re-evaluate each task so
-  // a newly held QA clock retains the 64-slice bound, even after a real one.
-  if(slices<(elapsed>0?256:64)&&elapsed<8){slices++;return false;}
+  const idle=streetNow()-lastInputAt>=1000,budget=idle?20:8;
+  const inputPending=slices>0&&slices%32===0&&globalThis.navigator?.scheduling?.isInputPending?.()===true;
+  if(!inputPending&&elapsed<budget&&(elapsed>0||slices<64)){slices++;return false;}
+  yieldTasks++;maxTaskMs=Math.max(maxTaskMs,elapsed);
+  if(idle)idleTasks++;else activeTasks++;
+  if(inputPending)inputPendingYields++;
   await macrotask();start=performance.now();slices=1;return true;
+ },stats(){return {yieldTasks,maxTaskMs,idleTasks,activeTasks,inputPendingYields};
  },dispose(){
   if(closed)return;closed=true;channel?.port1.close();channel?.port2.close();channel=null;
+  for(const type of inputEvents)inputTarget?.removeEventListener(type,onInput,listenerOptions);
   for(const job of jobs){if(job.timer!==null)clearTimeout(job.timer);job.finish();}
  }};
 }

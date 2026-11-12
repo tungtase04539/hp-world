@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 import {registerHooks} from 'node:module';
-import {gitHas} from '../helpers/env_gate.mjs';
+import {preOverlayShopTables,PRE_OVERLAY_SHOPS_SHA256} from './fixtures/pre_overlay_shop_catalog.mjs';
 import * as ports from '../../js/v2/integration/ports.js';
 import {createI1Solo} from '../../js/v2/integration/solo.js';
 import {createV2Registry} from '../../js/v2/registry.js';
@@ -337,22 +336,9 @@ test('NX154 all Provides expressions and capability behavior match the productio
 
 test('NX154 pre-overlay solo saves admit core fronts while preserving owned stalls, carts, wallet and receipts',
   {timeout:10000},async t=>{
-  // Mandatory historical fixture, declared through E10's existing input gate.
-  // A missing pinned object fails; there is no skip, fallback or invented catalog.
-  const baseline='8db5bb98801a6ac7d067bc9efbf7c885d53b531c';
-  const spec=baseline+':js/v2/integration/ports.js';
-  assert.equal(gitHas(spec),true,'the pinned pre-overlay loader is a required fixture');
-  const pinned=execFileSync('git',['show',spec],{timeout:10000});
-  assert.equal(sha(pinned),'3f38cb72539caf468c83b9e8423742299d9677c3d224bb495f16dc4f553c69cc');
-  const baselineURL=new URL('../../js/v2/integration/ports.js?nx154_pre_overlay',import.meta.url).href;
-  const historical=registerHooks({load(url,context,next){
-    return url===baselineURL?{format:'module',source:pinned,shortCircuit:true}:next(url,context);
-  }});
-  t.after(()=>historical.deregister());
-  const {createI1Content:oldContent}=await import(baselineURL);
-  const oldPrepared=await oldContent({fetch:async url=>new Response(fs.readFileSync(new URL(url)))}).preflight();
-  assert.equal(oldPrepared.tables.shops.lots.length,150);
-  const saved=storage(),old=await soloFixture(t,oldPrepared.tables,saved);
+  const oldTables=await preOverlayShopTables(contentFiles().content);
+  assert.equal(oldTables.shops.lots.length,150);
+  const saved=storage(),old=await soloFixture(t,oldTables,saved);
   assert.equal(old.solo.wallet.credit('nx154_existing_save_funds',500000).ok,true);
   const cartIntent=intent('buy_cart'),cart=old.shop.command(cartIntent);assert.equal(cart.ok,true);
   assert.equal(old.shop.command(intent('place_cart',{lotId:cart.lotId})).ok,true);
@@ -365,8 +351,8 @@ test('NX154 pre-overlay solo saves admit core fronts while preserving owned stal
   const currentReceipts=[cartIntent,stallIntent].map(body=>current.solo.store.get('shop4.receipt.'+body.requestId));
   const replays=[cartIntent,stallIntent].map(body=>current.shop.command(body));
   const frontAttempt=current.shop.command(intent('claim',{lotId:D7.fronts[0].id,hold:'rent'}));
-  evidence.existingSave={baseline,baselinePortsSha256:sha(pinned),fixtureFunds:500000,fixtureRank:'unchanged default hoc_viec',
-    before:{tableLots:oldPrepared.tables.shops.lots.length,ownedIds:oldView.places.map(row=>row.id)},
+  evidence.existingSave={baselineShopsSha256:PRE_OVERLAY_SHOPS_SHA256,fixtureFunds:500000,fixtureRank:'unchanged default hoc_viec',
+    before:{tableLots:oldTables.shops.lots.length,ownedIds:oldView.places.map(row=>row.id)},
     after:{tableLots:prepared.tables.shops.lots.length,catalogLots:view.catalog.lots.length,
       availableCoreFronts:coreRows(view.available).length,savedLots:Object.keys(current.solo.store.get('shop4.state').lots).length,
       ownedIds:view.places.map(row=>row.id),walletUnchanged:fingerprint(current.solo.store.get('v2.wallet'))===fingerprint(wallet),
