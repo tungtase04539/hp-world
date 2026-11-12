@@ -1,6 +1,8 @@
 # NPCM7 — NPC80 body bridge
 
-The opt-in bridge is implemented and its 23 focused tests pass. Delivery is **NO-GO**: the final A4 native-GPU capture exceeds the measured BASE noise in two of six views. The unchanged-base scene/budget/stats golden still matches byte-for-byte. No pixel assertion was relaxed and an earlier passing development capture was not substituted for the final result.
+The opt-in bridge is implemented and its 23 focused tests pass. Delivery remains **NO-GO**. NPCM7FU adds repeated strict comparisons, diff bounds and a targeted freeze for the v2 solo clock that moves the needs HUD. Historical A4 remains unvalidated: this Linux box lacks the original BASE/storage Git objects and Apple Metal. The original failed native results below are retained; local SwiftShader diagnostics do not replace them. The scene/budget/stats golden still matches byte-for-byte.
+
+The sections through “NPCM7 (2026-11-12)” preserve the original delivery record and its historical hashes/commands. The NPCM7FU section below records this box follow-up.
 
 ## Source and inputs
 
@@ -151,4 +153,53 @@ No child agents, package installation, credential/auth-home access, push, deploy
 
 Optional art IO must not delay the established humanoid service or revive it after disposal. Retry entries created while manifests were loading, and guard every awaited cancellation boundary. Keep the walking group as transform owner while merged NPCM4 owns LOD, retargeting and leases. Decode NPCM6 coverage with its bottom-left origin and preserve tint luminance. Require actual GPU counters for the four-triangle proxy, and retain a failed pixel gate even when the differences are small.
 
-STATUS: NO-GO: A4 flag-off pixel differences exceed measured BASE noise
+## NPCM7FU (2026-11-12) — repeated pixel gate and clock diagnosis
+
+Scope: `tools/qa/npcm_identity.mjs`, this report and the existing comparator case in `tests/npcm/bridge.test.mjs`. No runtime file, fixture, dependency, mask or tolerance changed. The box base snapshot is `0b862cac5d57edd45cda04d9d8d5e480b0f5e529`; it already contains the merged NPCM7 bridge. `js/npc80/index.js` and `npcm_bridge.js` still have the product hashes recorded above. All three file-content preconditions pass.
+
+The harness now boots ten independent BASE contexts per tier (five disjoint pairs), then three flag-off candidate contexts and the pending-assets flag-on arm. Every arm captures all three views with the original 1280×720, DPR 1, seed, 20-second/240-frame controls. The floor is the componentwise maximum of all 45 BASE pairs for each view. Each candidate must pass all three original metrics against every BASE capture. The full pair list, candidate comparisons and exact diff bounding boxes are saved in schema `npcm-identity/2`; tier results are saved as they finish. Candidate measurements never contribute to the noise floor. Missing baseline source, changed freeze anchors and unequal served clocks fail closed.
+
+The local n01 diagnosis found a separate advancing clock: `js/v2/world.js` defaults its injected `monotonic` source to `performance.now()`. I1 passes this world clock to solo needs, and its one-second refresh updates the hunger ring's `--need-fraction` conic gradient. Freezing `Date.now()` and simulation delta does not stop that clock. At 640×360, later T1 screenshots differ at `(55,139)` in a 1×2 then 1×3-pixel box on that ring, with 961/1448 absolute channel error and maximum delta 246. Nearest-neighbour crops show the ring edge; no NPC body is in that box. Earlier six T1 screenshots in the same boot are exact across all 15 pairs. This establishes local HUD motion, not the location of the unavailable historical Metal pixels.
+
+The served QA copy now changes only `monotonic = () => performance.now()` to `monotonic = () => 0`, alongside the pre-existing life2 head-clock freeze. It preserves the HUD, needs rules, production files, global `performance.now()`, timers and work queues. Every BASE/candidate arm records and verifies identical input/served hashes for both clocks. The tour-guide wave was investigated but its actor is hidden in this v2 state; no tour-wave freeze was added.
+
+New evidence is under `/work/evidence/npcm7fu/`. `motion-probe.mjs` and its screenshots retain the unfrozen-clock diagnosis; `needs-probe.mjs` applies the actual harness transformations. These are candidate-only probes, not BASE identity runs. T3 diagnosis substitutes supplied lite GLBs for full GLBs and logs missing non-GLB inputs; it is explicitly ineligible for A4 acceptance. The stock `/opt/box/game-shot.mjs` smoke passed with zero page/console errors and no failed same-origin JS/GLB requests, but its v2 screenshot remained on origin selection. It is boot evidence only; the custom probe completes origin/story selection and shows n01 in the world.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Original native harness on box snapshot | Exit 1: native Apple Silicon required | `identity-original/result.json` |
+| Historical BASE availability | Absent; no historical captures attempted | `environment.json`, `identity-historical-base/result.json` |
+| Pinned storage commit `0120be1…` | Absent; only 100 lite GLBs supplied, no full GLBs | `environment.json` |
+| T1 local n01, original world clock | Six initially exact screenshots; subsequent hunger-ring motion at `(55,139)` | `motion/result.json`, `pixel-inspect.log`, crops |
+| T3 local n01, original world clock | Diagnostic only: six captures, 15 pairs, maximum 324 px / 39444 absolute / 246 delta; missing-input errors | `motion/moving-pairs.json` |
+| T1 local n01, frozen world clock | Six screenshots / 15 pairs: 0 px / 0 absolute / 0 delta; no browser errors | `needs-frozen/result.json`, `needs-frozen/pairs.json` |
+| Native ≥5 BASE pairs per n01 view | Not measured: historical BASE and Metal unavailable | Original A4 remains open |
+| Native three candidate-vs-BASE runs | Not measured for the same reason | No passing acceptance table claimed |
+| Focused bridge suite | 23 pass, 0 fail/skip/TODO | `bridge-final.tap` |
+| Existing flag-off golden | Byte-identical, SHA-256 `ff5f54954434243c8a89e4bd39cd43f87dcc59ccc4c89e31a327d5090b95c9ed` | `flagoff_actual_snapshot.json` |
+| Comparator regression against original harness | 22 pass / 1 expected comparator failure | `bridge-base-harness.tap` |
+
+The T1 frozen-clock probe completed six n01 screenshots at 640×360: all 15 pair comparisons have **0 differing pixels / 0 absolute channel error / 0 maximum delta**, all PNG hashes match, and no page/console errors occurred. Both visible needs rings remain at `--need-fraction: 1` / `100`; no HUD element is hidden. `needs-frozen/pairs.json` retains full metrics and HUD state per capture. These are six repeated frames of one candidate boot, not ten independent BASE boots or three candidate-vs-BASE runs.
+
+The extended comparator case checks RGBA bounds including alpha changes, five independent pairs, all 45 measured pairs, all three candidate runs, separate rejection of excessive pixel count/channel sum/max delta, immutable BASE-only maxima, insufficient samples, duplicate capture names and fail-closed freeze anchors. The 23-test count is preserved. Existing pending-manifest and no-assets cases still require visible humanoid fallback and zero bound replacements.
+
+The affected-test selector uses the box root snapshot rather than the unavailable historical NPCM7 BASE. The selected 44-file run completed (exit 1) and is retained in `selected-tests.log`; it includes host capture, migration and authored-art checks beyond the focused bridge. Its literal footer is `TEST_SELECT pass=539 fail=10 files=44 ms=1754726 skip=20`. The report edit adds one selected file, `tests/v2/nx48_asset_manifest.test.mjs`; that file was run separately with network registration and passes 54/54, no skip/TODO (`nx48-additional.tap`). `selector-coverage.json` records 44 original plus one additional file, with no removed file. No synthetic combined TEST_SELECT footer is claimed. G16 generation fails at the same `content/v2/so16/art.json` assertion in an exact-source base export (`g16a-base.tap`, 364 source files checked against Git) and the candidate isolated replay (`g16a-isolated.tap`). NX46 reports the same generated-art mismatch. Five NX153 telemetry cases require absent Git revision `63f855fc…`. NXJc lacks native capture rows, and NX07 hits its child deadline; these outcomes have not been independently reproduced on BASE. No affected test was skipped or edited to clear these failures.
+
+Validation commands for this follow-up (all logs under the new evidence root):
+
+```sh
+NPCM7_SNAPSHOT_OUT=/work/evidence/npcm7fu/flagoff_actual_snapshot.json node --test --test-concurrency=1 tests/npcm/bridge.test.mjs
+node /work/attach/primer/test_select.mjs --base 0b862cac5d57edd45cda04d9d8d5e480b0f5e529 --run
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/nx48_asset_manifest.test.mjs
+node /work/evidence/npcm7fu/needs-probe.mjs
+```
+
+The native rerun command, on the original host with its local BASE and immutable storage cache, is:
+
+```sh
+node tools/qa/npcm_identity.mjs --base 63c99f94be8d0209180896a85a77643c1929d9b9 --out <fresh-evidence-directory>
+```
+
+That run must supply all six strict rows and three candidate comparisons per row before changing this report to GO. The historical screenshots were not attached, so their diff boxes and a causal link to the local hunger-ring pixels cannot be asserted. There is no measured above-floor candidate under the new controls to justify a runtime hook fix. NPCM9 retains art-recognition and performance approval; this follow-up grants neither.
+
+STATUS: NO-GO: NPCM7FU controls implemented; native A4 baseline/Metal evidence unavailable
