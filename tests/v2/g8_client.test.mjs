@@ -36,7 +36,7 @@ test('G8 phone: flag guard, VI/EN management actions, no late mount or account c
 test('G8 queue screen: real position, zone choice and offer commands with server-relative countdown',async()=>{
  const host=dom(),sent=[],view={...state(),solo:false,wallet:50000000,queues:{k1:2,k2:0},offers:[{lotId:'lot.k1.fixture_front',zone:'k1',expiresAt:Date.now()+3*86400000}]};
  const off=mountQueue(host,{state:view,lang:'en',zones:tables.places.zones,send:(kind,args)=>sent.push({kind,...args}),onBack(){}});await off.ready;
- assert.match(host.textContent,/Position: 2/);assert.match(host.textContent,/Time left: [23]d/);
+ assert.match(host.textContent,/Position: 2/);assert.match(host.textContent,/Time left: [23] real days/);
  await buttons(host).find(b=>b.textContent==='Leave queue').onclick();await buttons(host).find(b=>b.textContent==='Join queue').onclick();await buttons(host).find(b=>b.textContent==='Accept purchase').onclick();await buttons(host).find(b=>b.textContent==='Decline').onclick();
  assert.deepEqual(sent,[{kind:'queue_leave',zone:'k1'},{kind:'queue_join',zone:'k2'},{kind:'offer_accept',lotId:'lot.k1.fixture_front',hold:'buy'},{kind:'offer_decline',lotId:'lot.k1.fixture_front'}]);off();assert.equal(host.children.length,0);
 });

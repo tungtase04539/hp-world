@@ -22,7 +22,56 @@ export function initHome(game) {
   let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected='home_plant',rotation=0,epoch=0,entering=false,appMount=0;
   const v2=()=>typeof getV2Enabled==='function'&&getV2Enabled();
   let v2Client=null,phoneDispose=()=>{},look=null,entry=null,lookReason=null,refreshEpoch=0;
-  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>{if(v2()&&view)view.update({hour:gameHourFloat(Date.now()),playerId:online?account:'solo'});view?.render(r);},hasHome:()=>true,enter,leave,refreshV2,materialStats};game.home=api;
+  let photoSession=null;
+  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>{if(v2()&&view)updateView({hour:gameHourFloat(Date.now()),playerId:online?account:'solo',photoTiles:null},false);view?.render(r);},hasHome:()=>true,enter,leave,refreshV2,materialStats};game.home=api;
+  function photoState(){
+    const viewer=online?game.net?.economyAccountId?.():'solo';
+    if(!photoSession||photoSession.epoch!==epoch||photoSession.owner!==room?.owner||photoSession.viewer!==viewer){
+      photoSession={epoch,owner:room?.owner,viewer,tiles:{},pending:new Set(),attempts:0};
+    }
+    return photoSession;
+  }
+  function hungPhotoIds(){
+    const ids=[];
+    for(const p of room?.layout??[]){
+      const item=v2Client?.tables.furniture.rows.find(r=>r.id===p.item),id=p.photoId;
+      if(item?.category==='khung_anh'&&item.flags.photo>=1&&typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)&&!ids.includes(id))ids.push(id);
+      if(ids.length===12)break;
+    }
+    return ids;
+  }
+  function rememberJoinPhotos(){
+    const session=photoState(),tiles=room?.photoTiles;
+    if(!online||!tiles||typeof tiles!=='object'||Array.isArray(tiles))return;
+    for(const id of hungPhotoIds())if(Object.hasOwn(tiles,id)&&typeof tiles[id]==='string'&&tiles[id].startsWith('data:image/jpeg;base64,'))session.tiles[id]=tiles[id];
+  }
+  function currentPhotos(session){
+    return session===photoSession&&session.epoch===epoch&&!!room&&session.owner===room.owner&&(!online||account===game.net?.economyAccountId?.());
+  }
+  function fillPhotos(session){
+    if(!v2()||(online?(room.owner!==account||account!==game.net?.economyAccountId?.()):false)||session.attempts>=12)return;
+    const album=game.v2?.solo?.('so');if(typeof album?.albumImage!=='function')return;
+    for(const id of hungPhotoIds()){
+      if(session.tiles[id]||session.pending.has(id)||session.attempts>=12)continue;
+      session.attempts++;session.pending.add(id);
+      (async()=>{
+        try{
+          const result=await album.albumImage(id,'tile');
+          if(!currentPhotos(session)||!result?.ok||!(result.data instanceof Blob)||result.data.type!=='image/jpeg'||!result.data.size||result.data.size>8000)return;
+          const bytes=new Uint8Array(await result.data.arrayBuffer());if(!currentPhotos(session))return;
+          session.tiles={...session.tiles,[id]:'data:image/jpeg;base64,'+btoa(String.fromCharCode(...bytes))};
+          updateView(room,false);
+        }catch{/* Album availability never prevents entering the home. */}
+        finally{session.pending.delete(id);}
+      })();
+    }
+  }
+  function updateView(next=room,fill=true){
+    if(!view||!room)return;const session=photoState();
+    // Room responses stay untouched; clock frames already supply a fresh patch.
+    if(next===room)next={...next};next.photoTiles=session.tiles;
+    view.update(next);if(fill)fillPhotos(session);
+  }
   function materialStats(){
     const state=look?.stats(),scene=view?.materialStats?.(),reason=lookReason??(scene?.reason==='bind_failed'?'bind_failed':state?state.reason:scene?.reason??'unavailable');
     return {...scene,availability:reason==='bind_failed'?'local':state?.availability??'local',profile:state?.profile??null,reason,
@@ -62,7 +111,7 @@ export function initHome(game) {
     const nextState=await client.state();if(token!==epoch||request!==refreshEpoch||!room)return;
     const old=room.houseId;room=soloV2Room(nextState,room);
     if(old!==room.houseId)replaceView();
-    view?.update(room);refreshPeople();refreshFloorControls();
+    updateView();refreshPeople();refreshFloorControls();
   }
   function loadSolo(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&validLayout(s.layout,s.items)&&Array.isArray(s.items)&&s.items.every(i=>FURNITURE.some(f=>f.id===i)))return s;}catch{}
     return {account_id:'solo',layout:[],items:[],revision:0,access:'locked',guest_limit:0};}
@@ -73,7 +122,7 @@ export function initHome(game) {
     if(busy)return false;busy=true;
     try{
       if(online){if(pending&&JSON.stringify(pending.intent)!==JSON.stringify(body))throw Error(tr("Hãy thử lại thao tác đang chờ trước.","Retry the pending action first."));pending??={intent:body,body:{...body,requestId:crypto.randomUUID()}};await call('/edit',pending.body);pending=null;}
-      else {if(body.action==='layout'){if(!validLayout(body.layout,solo.items))throw Error('bad_layout');solo.layout=body.layout;solo.revision++;if(room?.owner==='solo'){room.layout=solo.layout;room.revision=solo.revision;for(const p of room.people)p.seat=null;view?.update(room);refreshPeople();}}saveSolo();}
+      else {if(body.action==='layout'){if(!validLayout(body.layout,solo.items))throw Error('bad_layout');solo.layout=body.layout;solo.revision++;if(room?.owner==='solo'){room.layout=solo.layout;room.revision=solo.revision;for(const p of room.people)p.seat=null;updateView();refreshPeople();}}saveSolo();}
       return true;
     }catch(e){if(e.message!=='network')pending=null;notice(e);return false;}finally{busy=false;}
   }
@@ -92,28 +141,29 @@ export function initHome(game) {
         if(token!==epoch){disposeEntry(attempt);return;}
       }
       if(token!==epoch){disposeEntry(attempt);return;}
-      if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch){disposeEntry(attempt);return;}room=result;}
+      if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch||account!==game.net?.economyAccountId?.()){disposeEntry(attempt);return;}room=result;}
       else if(v2()){const state=await v2Client.state();if(token!==epoch){disposeEntry(attempt);return;}room=soloV2Room(state);}
       else {solo=loadSolo();room={owner:'solo',layout:solo.layout,revision:solo.revision,people:[{account_id:'solo',display_name:tr("Bạn","You"),x:0,z:0,seat:null}],messages:[],guestLimit:0};}
+      rememberJoinPhotos();
       // main already sees room during the awaited fade and supplies only the
       // indoor position frame. Switch the mixer before yielding to that frame.
       game.audio?.setInterior?.(true);
       const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();
         if(v2()){const next=makeView(room,attempt.look);view=next.scene;lookReason=next.failed?'bind_failed':attempt.reason;}else view=createHomeScene();
-        view.update(room);game.interior?.adopt({render:r=>api.render(r),leave});mountRoom();look=attempt.look;
+        updateView();game.interior?.adopt({render:r=>api.render(r),leave});mountRoom();look=attempt.look;
       };if(game.interior)await game.interior.transition(mount);else mount();
       if(token!==epoch){disposeEntry(attempt);return;}
       api.enterMs=performance.now()-started;
       if(!online||game.net?.economyAccountId?.()===account)game.resident?.signal('home:entered');
       if(online)pollTimer=setInterval(poll,1000);
-    }catch(e){if(token===epoch){game.interior?.adopt(null);room=null;view?.dispose();view=null;look?.dispose();look=null;lookReason=null;overlay?.remove();overlay=null;document.body.classList.remove('homeInside');if(entry===attempt)entry=null;notice(e);}disposeEntry(attempt);}finally{if(token===epoch)entering=false;}
+    }catch(e){if(token===epoch){photoSession=null;game.interior?.adopt(null);room=null;view?.dispose();view=null;look?.dispose();look=null;lookReason=null;overlay?.remove();overlay=null;document.body.classList.remove('homeInside');if(entry===attempt)entry=null;notice(e);}disposeEntry(attempt);}finally{if(token===epoch)entering=false;}
   }
   async function leave(){
-    ++epoch;++refreshEpoch;entering=false;entry?.abort.abort();const oldEntry=entry;entry=null;game.interior?.adopt(null);document.body.classList.remove('homeInside');const wasOnline=online,oldAccount=account;clearInterval(pollTimer);pollTimer=null;room=null;view?.dispose();view=null;look?.dispose();look=null;lookReason=null;if(oldEntry)disposeEntry(oldEntry);overlay?.remove();overlay=null;game.releaseKeys?.();
+    ++epoch;++refreshEpoch;photoSession=null;entering=false;entry?.abort.abort();const oldEntry=entry;entry=null;game.interior?.adopt(null);document.body.classList.remove('homeInside');const wasOnline=online,oldAccount=account;clearInterval(pollTimer);pollTimer=null;room=null;view?.dispose();view=null;look?.dispose();look=null;lookReason=null;if(oldEntry)disposeEntry(oldEntry);overlay?.remove();overlay=null;game.releaseKeys?.();
     if(wasOnline)await game.net?.home('/room',{action:'leave'},oldAccount);
   }
   let polling=false;
-  async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{const r=await call('/room',{action:'poll'});if(!room||token!==epoch)return;room=r;view.update(room);refreshPeople();if(v2())refreshFloorControls();}catch(e){if(token===epoch){notice(e);await leave();}}finally{polling=false;}}
+  async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{const r=await call('/room',{action:'poll'});if(!room||token!==epoch)return;room=r;updateView();refreshPeople();if(v2())refreshFloorControls();}catch(e){if(token===epoch){notice(e);await leave();}}finally{polling=false;}}
   async function move(x,z,cell){if(!room||busy)return;busy=true;const token=epoch;try{
     if(online){const r=await call('/room',{action:'move',x,z,...(cell?{cell}:{})});if(token!==epoch)return;room=r;}
     else if(v2()){
@@ -121,7 +171,7 @@ export function initHome(game) {
       room={...room,cell:next.cell,people:[{...p,x:next.x,z:next.z,seat:next.seat,cell:next.cell}]};
     }
     else {const p=room.people[0];p.x=Math.max(0,Math.min(11,x));p.z=Math.max(0,Math.min(9,z));p.seat=null;for(const f of room.layout)if(f.x===p.x&&f.z===p.z&&FURNITURE.find(i=>i.id===f.item)?.seat)p.seat=f.item;}
-    view?.update(room);refreshPeople();if(v2())refreshFloorControls();
+    updateView();refreshPeople();if(v2())refreshFloorControls();
   }catch(e){notice(e);}finally{busy=false;}}
   let peopleHost,chatHost,floorHost,lightsHost;
   function refreshFloorControls(){
