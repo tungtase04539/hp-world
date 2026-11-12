@@ -6,6 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+const SYMLINKS=(()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'xb10pf-sl-'));try{fs.symlinkSync(d,path.join(d,'l'));return true}catch{return false}finally{fs.rmSync(d,{recursive:true,force:true})}})();
+const SKIP=SYMLINKS?false:'symlink privilege missing (Windows EPERM); runs on Mac/CI';
 const {buildBaseTree,allowRuntimeInputs}=await import('../tools/qa/gfx/xb10_base_tree.mjs');
 const {startServer}=await import('../tools/qa/gfx/golden.mjs');
 const cli=fileURLToPath(new URL('../tools/qa/gfx/xb10_base_tree.mjs',import.meta.url));
@@ -24,7 +26,7 @@ function fixture(t){
   fs.unlinkSync(trackedTarget);fs.symlinkSync(path.join(like,'assets/actor.glb'),trackedTarget);
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return {dir,like,out,older,newer,write};
 }
-test('XB10PF base archive accepts an older reachable SHA and mirrors ignored, untracked and symlink runtime inputs',async t=>{
+test('XB10PF base archive accepts an older reachable SHA and mirrors ignored, untracked and symlink runtime inputs',{skip:SKIP},async t=>{
   const f=fixture(t),layout=await buildBaseTree({sha:f.older,like:f.like,out:f.out});
   assert.equal(fs.readFileSync(path.join(f.out,'index.html'),'utf8'),'old');assert.equal(fs.readFileSync(path.join(f.out,'assets/tracked.txt'),'utf8'),'tracked-old');
   const disk=JSON.parse(fs.readFileSync(path.join(f.out,'base-layout.json'),'utf8'));assert.deepEqual(disk,layout);assert.equal(disk.sha,f.older);
@@ -34,7 +36,7 @@ test('XB10PF base archive accepts an older reachable SHA and mirrors ignored, un
   }
   assert.ok(!disk.links.some(row=>row.path==='assets/tracked.txt'));assert.equal(fs.readFileSync(path.join(f.like,'index.html'),'utf8'),'new');
 });
-test('XB10PF base archive refuses nonempty output without overwriting it',async t=>{
+test('XB10PF base archive refuses nonempty output without overwriting it',{skip:SKIP},async t=>{
   const f=fixture(t);fs.mkdirSync(f.out);fs.writeFileSync(path.join(f.out,'.keep'),'unchanged');
   await assert.rejects(buildBaseTree({sha:f.newer,like:f.like,out:f.out}),/non-empty/i);assert.equal(fs.readFileSync(path.join(f.out,'.keep'),'utf8'),'unchanged');assert.deepEqual(fs.readdirSync(f.out),['.keep']);
 });
@@ -42,17 +44,17 @@ for(const missing of ['assets/actor.glb','assets_lite/actor.glb','assets/horizon
   const f=fixture(t);fs.unlinkSync(path.join(f.like,missing));await assert.rejects(buildBaseTree({sha:f.older,like:f.like,out:f.out}),error=>/Missing runtime input/.test(error.message)&&error.message.includes(missing));
   assert.equal(fs.existsSync(path.join(f.out,'base-layout.json')),false);
 });
-test('XB10PF base archive refuses dangling runtime links and an invalid SHA',async t=>{
+test('XB10PF base archive refuses dangling runtime links and an invalid SHA',{skip:SKIP},async t=>{
   const f=fixture(t);fs.symlinkSync(path.join(f.dir,'absent'),path.join(f.like,'assets/broken.glb'));
   await assert.rejects(buildBaseTree({sha:f.newer,like:f.like,out:f.out}),/runtime input|dangling/i);
   await assert.rejects(buildBaseTree({sha:'missing-revision',like:f.like,out:path.join(f.dir,'invalid')}));assert.equal(fs.existsSync(path.join(f.dir,'invalid/base-layout.json')),false);
 });
-test('XB10PF base archive CLI emits its manifest and refuses a reused output',t=>{
+test('XB10PF base archive CLI emits its manifest and refuses a reused output',{skip:SKIP},t=>{
   const f=fixture(t),args=[cli,'--sha',f.newer,'--like',f.like,'--out',f.out];
   const output=execFileSync(process.execPath,args,{encoding:'utf8',timeout:30000});assert.equal(JSON.parse(output).sha,f.newer);
   assert.throws(()=>execFileSync(process.execPath,args,{encoding:'utf8',timeout:30000,stdio:'pipe'}),error=>error.status===1&&/non-empty/.test(error.stderr));
 });
-test('XB10PF mirrored runtime links serve original bytes while nested link escapes remain blocked',async t=>{
+test('XB10PF mirrored runtime links serve original bytes while nested link escapes remain blocked',{skip:SKIP},async t=>{
   const f=fixture(t);await buildBaseTree({sha:f.older,like:f.like,out:f.out});
   const outside=path.join(f.dir,'outside.txt');fs.writeFileSync(outside,'private fixture');fs.symlinkSync(outside,path.join(f.like,'assets_lite/escape.txt'));
   const server=await startServer(f.out,0);t.after(()=>server.close());
