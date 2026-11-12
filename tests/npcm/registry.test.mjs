@@ -376,9 +376,13 @@ test('bodies build/check: 12 named + two extras, deterministic row join, pin ver
     const originalPath = manifest.files.l1.path; manifest.files.l1.path = '../escape'; await writeManifest();
     assert.throws(() => B.pin({ bodies, id: 'x_trial_f', body: dir }), /NPCM_FILE_PATH/);
     manifest.files.l1.path = originalPath; await writeManifest();
-    await fs.rename(dir + '/' + originalPath, dir + '/original'); await fs.symlink('../original', dir + '/' + originalPath);
-    assert.throws(() => B.pin({ bodies, id: 'x_trial_f', body: dir }), /NPCM_FILE_PATH/);
-    await fs.unlink(dir + '/' + originalPath); await fs.rename(dir + '/original', dir + '/' + originalPath);
+    await fs.rename(dir + '/' + originalPath, dir + '/original');
+    try {
+      let linked = true;
+      try { await fs.symlink('../original', dir + '/' + originalPath); }
+      catch (e) { if (process.platform === 'win32' && e.code === 'EPERM') linked = false; else throw e; } // Windows thường không có quyền symlink
+      if (linked) { assert.throws(() => B.pin({ bodies, id: 'x_trial_f', body: dir }), /NPCM_FILE_PATH/); await fs.unlink(dir + '/' + originalPath); }
+    } finally { await fs.rename(dir + '/original', dir + '/' + originalPath); }
     await fs.writeFile(dir + '/bodies.json', JSON.stringify(bodies));
     const pinCli = spawnSync(process.execPath, ['tools/npcm/bodies.mjs', 'pin', '--bodies', dir + '/bodies.json', '--id', 'x_trial_f', '--body', dir,
       '--base', '/npcm/trial', '--out', dir + '/pinned.json'], { cwd: root, timeout: 20000, encoding: 'utf8' });
