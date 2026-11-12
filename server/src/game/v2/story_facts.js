@@ -3,6 +3,7 @@ import { jobRankState } from '../../../../js/shared/v2/jobs/rank.js';
 import { npcId } from '../../../../js/shared/v2/npc.js';
 import { relLevel } from '../../../../js/shared/v2/npc80/rel.js';
 import { readVenues } from './venues.js';
+import { createPlayerRep } from './player_rep.js';
 
 // The caller owns the account transaction. Only durable rows are observations;
 // reading facts must never seed XP, settle a business or create a holding.
@@ -43,7 +44,7 @@ export async function readV2StoryFacts(q, account, { tables, venues } = {}) {
   const done = await q.one("SELECT 1 FROM v2_jobs4_task WHERE account_id=$1 AND status='done' LIMIT 1", [account]);
   const qualityShifts = done ? Number((await q.one("SELECT count(DISTINCT task_id) n FROM v2_jobs4_task WHERE account_id=$1 AND status='done' AND valid IS TRUE AND quality >= 1", [account])).n) : null;
   const shop = await q.one('SELECT level FROM v2_shop4_accounts WHERE account_id=$1', [account]);
+  const { total: reputation } = await createPlayerRep({ db: q }).read(q, account);
 
-  // Board-specific reputation is not an authoritative story scalar.
-  return freezeData({ ranks, relLevels, qualityShifts, owns, reputation: null, shopLevel: shop ? Number(shop.level) : null });
+  return freezeData({ ranks, relLevels, qualityShifts, owns, reputation, shopLevel: shop ? Number(shop.level) : null });
 }
