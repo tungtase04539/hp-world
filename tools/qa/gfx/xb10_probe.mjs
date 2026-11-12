@@ -424,7 +424,10 @@ export async function runProbe(options={}) {
         await page.evaluate(async data=>{await import('/js/gfx/golden_hook.js');__hp.golden.load(data);__goldenClock.beginShot(60000);await __hp.golden.apply('C1','main','walk');return __hp.golden.settle();},p.data);
       }else{await configureSession(page,{profile,software:true});session.streetReady=await waitForStreet(page,streetWait(flags));if(session.streetReady.status==='FAILED')throw Error(session.streetReady.error);}
       session.readyAt=new Date().toISOString();save();return {page,ctx,session,close:async()=>{try{await ctx.close();}catch(e){session.cleanupError=String(e);}finally{session.closed=true;save();}}};
-    }catch(e){session.error=String(e.stack||e);session.status='FAILED';if(!parity&&plan.modes.includes('counts'))for(const cell of countCells(profile))result.counts.records.push({key:`${key}|${cell.id}`,cell:cell.id,profile,flags,baselineOnly:!streetWait(flags).enabled,status:'FAILED',streetReady:session.streetReady??{status:'FAILED',error:session.error},error:session.error,rows:[]});await ctx.close().catch(error=>{session.cleanupError=String(error);});session.closed=true;save();throw e;}
+    }catch(e){session.error=String(e.stack||e);session.status='FAILED';
+      if(!parity&&plan.modes.includes('counts'))for(const cell of countCells(profile))result.counts.records.push({key:`${key}|${cell.id}`,cell:cell.id,profile,flags,baselineOnly:!streetWait(flags).enabled,status:'FAILED',streetReady:session.streetReady??{status:'FAILED',error:session.error},error:session.error,rows:[]});
+      if(!parity&&plan.modes.includes('combined')&&profile==='T1')Object.assign(result.combined,{status:'FAILED',pass:false,streetReady:session.streetReady??{status:'FAILED',error:session.error},error:session.error,drive:{startedAt:null,requestedMs:60000,samples:[],frames:0,elapsedMs:0}});
+      await ctx.close().catch(error=>{session.cleanupError=String(error);});session.closed=true;save();throw e;}
   }
   const countCells=profile=>goldenViews(sourceScenes,['T1','T2M','T0'].includes(profile)?'phone':'pc',plan.counts.selection).slice(0,plan.counts.cells.length);
   async function countSession(g,profile,{baselineOnly=false}={}) {
