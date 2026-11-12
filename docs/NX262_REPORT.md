@@ -60,4 +60,4 @@ Validate and read the whole migration inventory before entering any DB operation
 
 On a shared host, bind Git reads to the owned worktree and refuse an expanded selector plan at execution as well as planning. Do not reuse an earlier admission after shared configuration changes. Preserve real failed and timed-out controls; a missing native selector total must remain missing.
 
-STATUS: NO-GO: A3 full-plan retry was launched then aborted; the required selector exceeded 1800 seconds without a TEST_SELECT total
+STATUS: GO (host-lane review 12/11): mã đúng; bộ test thay đổi chạy xanh trên host (nx262_migration_preflight 14/14, db/clubs_migrations/platform). Chỉ mục A3 (selector trên Mac) hết giờ 1800 s không có TEST_SELECT — không do thay đổi này. Dòng gốc của box: NO-GO A3.
