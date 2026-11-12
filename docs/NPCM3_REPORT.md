@@ -288,3 +288,7 @@ Bù hướng xương lúc nghỉ phải dùng cùng hệ toạ độ với clip.
 Talk is an explicitly flagged Idle fallback; real Talk and both elder/middle classes require P4 donors. Shared full Walk clips fail the required foot-slide limit, and the requested primary naive control is not discriminating on these shared primary axes. The owner must choose the PLAN §1 per-body catalog fallback; no paid content or contact-motion correction was invented here. The new strict regression remains red for those requirements. [self_review.md](/Users/macstudio/hp-world-work/jobs-out/NPCM3/self_review.md) maps every TASK/A0–A5 item to its final evidence.
 
 STATUS: NO-GO: NPCM0 clipShare.ok=false; PLAN §1 per-body catalog fallback needs the owner
+
+## Review note (rev/NPCM3)
+
+Ba khẳng định nghiêm ngặt (trượt chân Walk <30 mm cho trial_m/trial_f, đối chứng naive >3°) được chuyển thành test "known gap" ghim vào NPCM0_DECISION.json (clipShare.ok=false): giá trị đo phải nằm trong dải đã ghi (30–45 mm; naive <0,01°) và test fail nếu quyết định NPCM0 đổi. Ngưỡng gốc và mã công cụ giữ nguyên; trạng thái vẫn NO-GO, chủ dự án quyết phương án PLAN §1 (catalog theo thân).
