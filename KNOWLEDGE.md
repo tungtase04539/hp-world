@@ -2471,6 +2471,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     hiện: worktree --no-checkout giữ box/NX17 ⇒ lệnh cũ fatal, lệnh mới rc=0. Luật: bản sao soát/đối chiếu luôn `git worktree add --detach`,
     không bao giờ checkout nhánh box/*, fix/* đang sống. Phát hiện: stallwatch "STALL review X xong … mà chưa được soát" ⇒ kiểm ngay
     `git rev-parse --verify box/X` + `phaseD/box/vpssync*.state/err.log`.
+93. **Việc Mac tiếp nối có đặc tả tên <tag>-FOLLOWUP.md ⇒ macq nhận rồi kẹt 3 giờ** (12/11 12:34–15:40): bộ soát NX202 viết việc
+    `746-NX202FU` (CODEX=mac) với đặc tả `jobs/NX202-FOLLOWUP.md` (chỉ nhắc trong chú thích "Task: …"), nhưng processRunning của macq đọc
+    `jobs/<ID>.md` ⇒ đã đổi .job→.running rồi mỗi lượt ném "lstat …/NX202FU.md" (307 dòng HOSTQ_STALL), việc không bao giờ chạy; NX208 chờ theo.
+    Sửa 15:42: chép thành NX202FU.md. Sửa gốc (mac-kit/macq.mjs, bản cũ `.pre-admit3`): TRƯỚC khi nhận, thiếu `<ID>.md` thì chép từ đường dẫn
+    "Task: <…>.md" trong tệp việc (chỉ trong phaseD/jobs, ghi MAC_SPEC_ALIAS), không có ⇒ MAC_BADJOB một lần và KHÔNG nhận. Cùng lần: macq nhận
+    tối đa 3 việc/lượt (MAC_ADMIT; RAM đã hứa trong lượt trừ vào freeMB, GPU vừa nhận tính vào GPU_SLOTS) — trước đó 1 việc/lượt nên 19 việc sẵn sàng
+    mất ~20 phút mới vào. Phát hiện: HOSTQ_STALL cùng một việc > 3 lần liên tiếp là lỗi cấu hình, không phải chậm — stallwatch/selfcheck phải báo.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
