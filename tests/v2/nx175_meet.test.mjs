@@ -252,11 +252,32 @@ for(const lang of ['vi','en'])for(const online of [false,true])test(`NX175 A1c $
   assert.equal(host.querySelectorAll('[data-i1-key="meet"]').length,1);
   const {planMeeting}=await loadMeet(),plan=planMeeting(data.records[0],data.anchors,data.paths,at);
   const button=key(host,'meet');assert.equal(button.textContent,lang==='en'?'Set meeting point':'Đặt điểm hẹn');
+  assert.doesNotMatch(button.textContent,/\d/u,'the action label contains no schedule digits');
+  const section=button.closest('section'),[heading,place,window,actions]=section.children;
+  assert.deepEqual(section.children.map(el=>el.tagName.toLowerCase()),['h3','p','p','div']);
+  assert.equal(heading.textContent,lang==='en'?'Arrange a meeting':'Hẹn gặp');
+  assert.equal(place.textContent,plan.label[lang]);
+  assert.equal(window.childNodes[0].textContent,(lang==='en'?'Game hours':'Giờ trong game')+': ');
+  const range=window.querySelector('span');assert.ok(range,'the entire range has its own text node');
+  assert.equal(range.textContent,'07:00\u2060\u2013\u206021:00');
+  assert.equal(range.childNodes.length,1);assert.equal(range.childNodes[0].nodeType,3);
+  assert.equal(range.style.whiteSpace,'nowrap','even a narrow phone cannot split either endpoint');
+  for(const name of ['i1-phone-actions','nx45-actions'])assert.ok(actions.classList.contains(name));
+  assert.equal(button.parentElement,actions);assert.equal(actions.style.marginBlockStart,'var(--space-2)');
+  assert.ok(button.classList.contains('u3-button-primary'));assert.ok(!button.classList.contains('u3-button-secondary'));
   assert.ok(host.textContent.includes(plan.label[lang]));assert.match(host.textContent,/07:00⁠–⁠21:00/);
   f.publish();await settle();assert.equal(key(host,'meet'),button,'schedule ticks preserve the control');
   assert.equal(requests.length,2);const before=JSON.stringify(f.value.relationship);
   await click(button);assert.equal(waypoints.length,1);assert.equal(waypoints[0].label,plan.label[lang]);
   assert.match(host.textContent,lang==='en'?/Meeting waypoint set/:/Đã đặt điểm hẹn/);
+  const confirmation=host.querySelector('.i1-phone-status [role="status"]');
+  assert.equal(confirmation.childNodes[0].textContent,(lang==='en'?'Meeting waypoint set: ':'Đã đặt điểm hẹn: ')+plan.label[lang]);
+  const confirmedWindow=confirmation.querySelector('span');assert.ok(confirmedWindow);
+  assert.equal(confirmedWindow.style.display,'block','the confirmation puts game hours on a second line');
+  assert.equal(confirmedWindow.textContent,window.textContent);
+  const confirmedRange=confirmedWindow.querySelector('span');assert.ok(confirmedRange);
+  assert.equal(confirmedRange.textContent,range.textContent);assert.equal(confirmedRange.style.whiteSpace,'nowrap');
+  assert.equal(confirmedRange.childNodes.length,1);assert.equal(confirmedRange.childNodes[0].nodeType,3);
   stop();assert.equal(f.counts.listeners,0,'phone disposal releases its borrowed subscription');
   clock.at+=plan.startsInMs+1;game.pState.pos=npcStateAt(data.records[0],data.anchors,data.paths,time(clock.at));
   emit('frame',0,0,game);emit('frame',0,0,game);
@@ -281,4 +302,27 @@ for(const change of ['account','online','flag','abort'])test(`NX175 ${change} ch
   game.pState.pos=npcStateAt(data.records[0],data.anchors,data.paths,time(clock.at));emit('frame',0,0,game);
   assert.equal(notices.length,0);assert.equal(f.counts.listeners,0);assert.equal(f.counts.disposals,0);
  }finally{stop();controller.abort();}
+}));
+
+for(const lang of ['vi','en'])test(`NX175FU ${lang} keeps the meeting action disabled while loading or unavailable and recovers`,()=>withTestDOM(async({host})=>{
+ const {mount}=await import('../../js/phone/npc_contacts.js'),data=fresh(),at=atHour(6),gate=deferred(),controller=new AbortController();
+ const f=controlled(snapshot(data,140,at)),game={i1Client:{signal:controller.signal},
+  v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true})}};
+ let failing=true;
+ const stop=mount(host,{game,lang},{service:f.service,meetPorts:{now:()=>at,
+  fetch:async(...args)=>{await gate.promise;return failing?{ok:false}:contentFetch(data)(...args);},
+  setDestination:()=>assert.fail('a disabled action cannot set a waypoint')}});
+ try{
+  await stop.ready;await click(key(host,'contact:'+data.records[0].id));
+  const button=key(host,'meet'),section=button.closest('section');
+  assert.equal(button.disabled,true);assert.equal(section.querySelector('p').textContent,lang==='en'?'Finding a meeting window…':'Đang tìm giờ gặp…');
+  gate.resolve();await settle();
+  assert.equal(button.disabled,true);assert.equal(section.querySelector('p').textContent,lang==='en'?'No public meeting window is available right now.':'Hiện chưa tìm được giờ gặp ở nơi công cộng.');
+  assert.equal(section.querySelectorAll('p')[1].textContent,'');assert.equal(section.querySelector('span'),null);
+  button.click();await settle();assert.equal(host.querySelector('.i1-phone-status [role="status"]'),null);
+  failing=false;f.publish();await settle();
+  assert.equal(key(host,'meet'),button);assert.equal(button.disabled,false);
+  assert.equal(section.querySelector('span').textContent,'07:00\u2060\u2013\u206021:00');
+  assert.equal(section.querySelector('span').style.whiteSpace,'nowrap');assert.doesNotMatch(button.textContent,/\d/u);
+ }finally{gate.resolve();stop();controller.abort();}
 }));
