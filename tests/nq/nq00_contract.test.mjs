@@ -97,6 +97,8 @@ test('NQ00 live rings, D1, yard and anchors have geometric clearance',()=>{
   assert.ok(Math.abs(d1.v-(main.v0+12.5+.8))<.002);
   // Documented exception: D1 alone may sit closer than 1 m to the main-wing ring (spec TASK 3 offset).
   assert.ok(Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))>=.79&&Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))<=.81);
+  const mainRingClearance=ringDistance(s.d1,live.rings.find(({h})=>h===15).ring);
+  assert.ok(mainRingClearance>=.79&&mainRingClearance<=.81,'D1 main-ring clearance must be within [0.79, 0.81] m');
   const yard=s.yard;assert.equal(yard.side,'N');
   for(const k of ['u0','u1','v0','v1'])assert.ok(Math.abs(yard[k]*4-Math.round(yard[k]*4))<1e-8);
   assert.equal(site.inYard(s.flagpole.x,s.flagpole.z),true);
