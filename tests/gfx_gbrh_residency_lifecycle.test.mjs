@@ -109,3 +109,16 @@ test('GBRh an early pending-owner budget failure survives cancellation cleanup',
  api.update(perspective(1));await rejection;for(let i=0;i<10;i++)await turn();
  const failure=api.frameStats().failure;assert.equal(failure.message,'Street dressing resident resources exceed whole-profile budget');assert.ok(failure.resources);
 });
+
+test('GBRh activation waits for a camera change while compilation is held',async()=>{
+ const warm=deferred(),entered=deferred();let ink=null;
+ const e=environment({upload:()=>ink?.promise}),compile=e.renderer.compileAsync;
+ e.renderer.compileAsync=async(...args)=>{entered.resolve();await warm.promise;return compile(...args);};
+ const api=buildStreetVisuals(planFor({cells:4,segments:2,signs:1}),{...e.options,camera:camera(),registerWarm});
+ try{
+  let ready=false;const activation=api.ready.then(()=>{ready=true;});await entered.promise;
+  ink=deferred();api.update(camera(2));assert.ok(api.frameStats().residency.pendingCells>0);
+  warm.resolve();for(let i=0;i<20;i++)await turn();assert.equal(ready,false);
+  ink.resolve();await activation;const s=await settled(api,camera(2));assert.equal(s.residency.pendingPages,0);assert.equal(s.diagnostics.signs.planned,1);
+ }finally{warm.resolve();ink?.resolve();api.dispose();}
+});

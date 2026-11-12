@@ -53,7 +53,7 @@ test('dispatch provenance and the actual post-XB5b9 pass1/2 bytes survive every 
   'js/gfx/street/wires.js':'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453',
   // XB5b8FFU intentionally batches lettering pages (docs/XB5b8_REPORT.md,
   // section 2). Pin that renderer; dispatch placement pins stay unchanged.
-  'js/gfx/street/render.js':'f46ec1498f10489a63e4b3e2effbc47be42412db2800c2b86855a84245985ac2',
+  'js/gfx/street/render.js':'f93a8c00ec4522d3c4af42620ef7f5477e2cc3be838e6a1f26e6c5ab198ebc28',
   // XB5bSLFU checkpoints canonical/finalizer and legacy pass1/2 work here.
   // Pin this source; the independently captured pass1/2 plan bytes stay fixed.
   'js/gfx/street/context.js':'80c7c44f44763dd4dae1446b367012146b1275bf88033f3528581d0ffa9c9d71'};

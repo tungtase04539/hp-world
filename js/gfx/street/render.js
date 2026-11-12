@@ -47,6 +47,7 @@ export function streetSignChunks(signs,profile,options={}){
  const A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile],size=['T0','T1'].includes(profile)?512:A.page_px;
  const unit=profile==='T0'?short:short/2,grid=size/unit,chunks=[],entries=new Map();let pages=[],rows=[],offset=0;
  const requested=options.maxPages??4,L=budgetFor(profile).gfx2TexMiB*1048576,budget=Math.min(options.budgetBytes??L/2,L-(options.wholeUsedBytes??0));
+ if(!Number.isInteger(requested)||requested<1||requested>4||!Number.isFinite(budget)||budget<=0)throw Error('Invalid atlas page/budget bound');
  let pageLimit=requested;
  for(;pageLimit>0;pageLimit--){
   const cardArea=(profile==='T0'?long*short:long*short/4),capacity=Math.floor(pageLimit*size*size/cardArea),reserve=Math.floor(capacity/(profile==='T0'||options.cardOnly?1:2))*6*44*requested*2;
@@ -421,6 +422,10 @@ export function buildStreetVisuals(plan,options={}){
     checkResidencyMargin(resources);
     if(renderer?.compileAsync)await warmAll(renderer,lastCamera??new THREE.PerspectiveCamera(),{profile,sceneRT:options.sceneRT,lightingScene:options.scene??local.mount});
     if(stale())throw Error('Stale street readiness');
+    syncResidency(local,lastCamera&&cameraView(lastCamera,lastView));
+    while(local.signPending){await local.signWork;if(stale())throw Error('Stale street readiness');}
+    if(local.signError)throw local.signError;
+    const settledResources=resourceStats(local);if(!settledResources.fits)throw residentError(settledResources);checkResidencyMargin(settledResources);
     local.unbind=bindDressingCosts(plan,{measure:measure});local.ready=true;
     publishMeshes(local);
     if(lastCamera)update(lastCamera,lastView);
