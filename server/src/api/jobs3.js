@@ -2,6 +2,7 @@ import { createJobs3 } from '../game/jobs3.js';
 import { loadQuest3Content } from '../game/quest3_engine.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
+import { createKeyedLimiter } from '../game/ratelimit.js';
 
 // Completion from an earlier lesson cannot be replayed as T10 work.
 export async function tutorialJobEligible(db, account, offerId) {
@@ -14,6 +15,8 @@ export async function tutorialJobEligible(db, account, offerId) {
 }
 
 export async function register(app) {
+  const jobs3ReadLimiter = createKeyedLimiter({ rate: 8, burst: 40 }); // LIMITS.platformRead
+  const jobs3WriteLimiter = createKeyedLimiter({ rate: 2, burst: 12 }); // LIMITS.platformWrite
   const content = app.has('quest3Content') ? app.get('quest3Content') : await loadQuest3Content();
   // Feature registration order is fixed by main; resolve authority only when a request arrives.
   const authority = {
@@ -56,18 +59,25 @@ export async function register(app) {
       throw httpError(status, status === 409 ? 'stale_revision' : status === 403 ? 'not_eligible' : 'service_unavailable');
     }
   }
-  app.http.get('/v1/jobs3', req => safe(async () => { const { account, ctx } = await identity(req); return { jobs: await jobs.offers(account, ctx) }; }));
+  app.http.get('/v1/jobs3', req => safe(async () => {
+    const { account, ctx } = await identity(req);
+    if (!jobs3ReadLimiter.take(account)) throw httpError(429, 'rate_limited');
+    return { jobs: await jobs.offers(account, ctx) };
+  }));
   app.http.post('/v1/jobs3/accept', req => safe(async () => {
     const { account, ctx } = await identity(req), b = req.json;
+    if (!jobs3WriteLimiter.take(account)) throw httpError(429, 'rate_limited');
     if (!b || Object.keys(b).sort().join(',') !== 'offerId,reqId') throw httpError(400, 'bad_request');
     return jobs.accept(account, b.offerId, b.reqId, ctx);
   }), { bodyLimit: 2048 });
   app.http.post('/v1/jobs3/work', req => safe(async () => {
     const { account, ctx } = await identity(req);
+    if (!jobs3WriteLimiter.take(account)) throw httpError(429, 'rate_limited');
     return jobs.work(account, req.json, ctx);
   }), { bodyLimit: 2048 });
   app.http.post('/v1/jobs3/finish', req => safe(async () => {
     const { account, ctx } = await identity(req), b = req.json;
+    if (!jobs3WriteLimiter.take(account)) throw httpError(429, 'rate_limited');
     if (!b || Object.keys(b).sort().join(',') !== 'jobId,reqId') throw httpError(400, 'bad_request');
     return jobs.finish(account, b.jobId, b.reqId, ctx);
   }), { bodyLimit: 2048 });

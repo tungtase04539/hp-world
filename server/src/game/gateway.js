@@ -1305,7 +1305,7 @@ export function register(app) {
   if (v2Enabled) app.bus.on(V2_PUSH_EVENT, message => {
     try {
       const { target, type, args, caps } = message || {};
-      if (!S || caps !== CAPS.V2 || !Number.isInteger(type) || type < EVENT.V2_SHIFT_DONE || type > EVENT.V2_STORY_PROGRESS || !Array.isArray(args) || args.length > 8 || !Array.from(args).every(n => Number.isInteger(n) && n >= -0x80000000 && n <= 0x7fffffff)) return;
+      if (!S || caps !== CAPS.V2 || !Number.isInteger(type) || type < EVENT.V2_SHIFT_DONE || type > EVENT.V2_REP_CHANGED || !Array.isArray(args) || args.length > 8 || !Array.from(args).every(n => Number.isInteger(n) && n >= -0x80000000 && n <= 0x7fffffff)) return;
       if (!target || Object.keys(target).length !== 1) return;
       const account = Object.hasOwn(target, 'accountId') && typeof target.accountId === 'string';
       if (!account && !(Object.hasOwn(target, 'area') && typeof target.area === 'string' && /^K[1-8]$/.test(target.area))) return;

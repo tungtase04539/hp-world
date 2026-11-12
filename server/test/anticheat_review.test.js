@@ -25,6 +25,8 @@ async function fixture(t, options = {}) {
   t.after(async () => { for (const hook of hooks.reverse()) await hook(); metrics.stop(); await db.close(); });
   await migrate(db);
   services.provide('auth', { verifyAccess: async token => ({ sub: token }) });
+  services.provide('chat', { isBanned: async () => false });
+  services.provide('playtime', { blocked: async () => ({ blocked: false }) });
   services.provide('sessions', { get: id => sessions.get(id) });
   services.provide('social', { sessionOf: id => sessions.get(id), blocked: () => false, onAdmit: () => {} });
   services.provide('quest3Authority', { context: async () => ({ canPlay: true }) });

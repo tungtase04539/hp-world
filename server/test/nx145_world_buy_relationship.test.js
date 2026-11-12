@@ -113,6 +113,8 @@ async function fixture(t, options = {}) {
     };
     app.provide('sessions', { byAccount: sessions });
     app.provide('auth', { verifyAccess: async token => sessions.has(token) ? { sub: token } : null });
+    app.provide('chat', { isBanned: async () => false });
+    app.provide('playtime', { blocked: async () => ({ blocked: false }) });
     app.provide('v2bus', bus);
     app.provide('quest3Authority', { context: async () => {
       await db.one('SELECT 1');

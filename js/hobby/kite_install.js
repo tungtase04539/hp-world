@@ -2,11 +2,11 @@
 import {KITE_SPOTS,kiteSpotById} from '../shared/kite_spots.js';
 import {kiteSkyOk} from '../shared/kite.js';
 import {addInteraction} from '../gamehooks.js';
-import {KITE_FIELDS} from '../shared/life2.js';
+import {GEAR,KITE_FIELDS} from '../shared/life2.js';
 // Legacy fields whose id now names a generated spot elsewhere (square: (60,80) -> opera spot 67 m away). Discover pins
 // still point at the legacy coordinate; once LIFE2 hands over (useKite) its 85 m prompt is gone, so route from there.
 const LEGACY=KITE_FIELDS.map(f=>({f,s:KITE_SPOTS.find(s=>s.id===f.id&&Math.hypot(s.x-f.x,s.z-f.z)>s.r-2)})).filter(x=>x.s);
-const IDS=['life2_kite_phuong','life2_kite_song','life2_kite_sao'];
+const IDS=GEAR.kites.map(k=>k.id);
 const en=()=>globalThis.document?.documentElement?.lang==='en';
 const tr=(vi,eng)=>en()?eng:vi;
 export function init(game,options={}){

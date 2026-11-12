@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {registerHooks} from 'node:module';
 import {bootTestServer,testConfig} from './helpers/client.mjs';
 import {guest,connectPlayer,post,sleep} from './core_util.mjs';
 import {whenI1Ready,i1Server} from '../src/game/v2/integration/server.js';
@@ -293,7 +294,22 @@ test('NX151 invalid catalog, rule schema, source identity and geometry prevent p
 const normalize=s=>s.replace(/\/\/[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\bexport\s+/g,'').replace(/\s+/g,'');
 test('NX151 geometry: no registration/stall builds, one stable lazy existing delegate, realRoads construction and all exclusions',async()=>{
   const {SHOP_WORLD_VERSION,loadLiveShopWorld,createShopWorldGeometry}=await liveModule();
-  const {realRoads,rawBands}=await import('../../tests/v2/fixtures/nx27/real_roads.mjs');
+  // The standalone server test has no browser import map or tests/net loader.
+  // Load the real oracle with only bridges' shipped-library aliases; keep its
+  // world/terrain dependencies real and remove the hook before any assertions.
+  const bridge=new URL('../../js/bridges.js',import.meta.url).href;
+  const utils=new URL('../../lib/jsm/utils/BufferGeometryUtils.js',import.meta.url).href;
+  const hook=registerHooks({resolve(specifier,context,next){
+    if(context.parentURL===bridge||context.parentURL===utils){
+      if(specifier==='three')return {url:new URL('../../lib/three.module.js',import.meta.url).href,shortCircuit:true};
+      if(specifier==='three/addons/utils/BufferGeometryUtils.js')return {url:utils,shortCircuit:true};
+    }
+    return next(specifier,context);
+  }});
+  let oracleModule;
+  try{oracleModule=await import('../../tests/v2/fixtures/nx27/real_roads.mjs');}
+  finally{hook.deregister();}
+  const {realRoads,rawBands}=oracleModule;
   assert.equal(SHOP_WORLD_VERSION,'shop-world/1');
   const {tables,geometry:g}=loadLiveShopWorld();
   assert.equal(tables.shops.lots.length,270);assert.equal(g.version,SHOP_WORLD_VERSION);

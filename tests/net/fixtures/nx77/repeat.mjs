@@ -4,10 +4,10 @@ import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {runProcess,checkTap} from './process.mjs';
-import cases from './cases.json' with {type:'json'};
+import cases from './case-names.mjs';
 
 // Full, unfiltered entries; each gets a fresh Node runner using the original loader.
-const entries=[['traffic16_sim',2],['traffic_cd',12],['nx77_traffic_fixture_isolation',4]];
+const entries=Object.entries(cases).map(([entry,names])=>[entry,names.length]);
 export async function repeat(args){
   const options={};for(let i=0;i<args.length;i+=2)options[args[i]]=args[i+1];
   const mode=options['--mode'],runs=Number(options['--runs']),out=resolve(options['--out']||'');
@@ -23,12 +23,13 @@ export async function repeat(args){
     const command=[process.execPath,'--import','./tests/net/register.mjs'];
     if(mode==='contended'&&entry!=='nx77_traffic_fixture_isolation')command.push('--import','./tests/net/fixtures/nx77/preload.mjs');
     command.push('--test','--test-reporter=tap','--test-concurrency=1',`tests/net/${entry}.test.mjs`);
-    const result=await runProcess({command,dir,capMs:600000,env});
+    const result=await runProcess({command,dir,capMs:600000,env,caseOrder:cases[entry]});
     let tap=null,error=null;
     try{
+      assert.equal(result.classification,null,JSON.stringify(result));
       assert.equal(result.exit,0);assert.equal(result.signal,null);assert.equal(result.timeout,false);assert.equal(result.cancelled,null);assert.equal(result.error,null);
       assert.deepEqual(result.cleanup.survivors,[]);assert.equal(result.cleanup.childCloseAwaited,true);
-      tap=checkTap(await readFile(join(dir,'output.tap'),'utf8'),count,cases[entry]);
+      tap=checkTap(await readFile(join(dir,'output.tap'),'utf8'),count,cases[entry],result);
       if(mode==='contended'&&entry!=='nx77_traffic_fixture_isolation'){
         const state=(await readFile(join(dir,'competitor.jsonl'),'utf8')).trim().split('\n').map(s=>JSON.parse(s));
         assert.equal(state.filter(r=>r.event==='ready').length,1);assert.equal(state.filter(r=>r.event==='consumer-cleanup').length,count);

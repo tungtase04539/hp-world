@@ -319,6 +319,7 @@ Frames are resource invalidations with optional numeric hints, not sufficient ev
 | v2.fleet.changed | V2_FLEET_CHANGED / 78 | [revision] |
 | v2.home.changed | V2_HOME_CHANGED / 79 | [revision] |
 | v2.story.progress | V2_STORY_PROGRESS / 80 | [] |
+| v2.rep.changed | V2_REP_CHANGED / 81 | [zone K1–K8 → 1–8 else 0, total] (NX169, nối thêm cuối; gateway nhận 64–81) |
 
 areaNumber is 1–8 for K1–K8; relationshipLevel is 0–4 for la/biet_mat/quen/than/tri_ky. Boards are 1–5 for job_skill/busy_shop/nice_home/collector/strongest_club; cups are 1–4 for job/fishing/chess/delivery_relay. Deadline input is a nonnegative safe integer in UTC milliseconds, encoded as `low = expiresAt | 0`, `high = floor(expiresAt / 4294967296)`; decode with `(low >>> 0) + high * 4294967296`. This preserves millisecond precision through Number.MAX_SAFE_INTEGER without a 2038/uint32 wrap. The six legacy fact kinds have no push code.
 

@@ -198,9 +198,13 @@ test('food, legacy fish, qualitative kite feats and ordered rare items',()=>{
   const feats=data.dieu.entries.filter(entry=>entry.kind==='feat');
   assert.equal(models.length,8); assert.equal(feats.length,10);
   assert.equal(new Set(models.map(entry=>entry.name.vi)).size,8);
-  assert.deepEqual(models.map(entry=>entry.legacy).filter(Boolean).sort(),['life2_kite_song','life2_kite_phuong','life2_kite_sao'].sort());
+  const originalKites=['life2_kite_song','life2_kite_phuong','life2_kite_sao'];
+  assert.deepEqual(models.map(entry=>entry.legacy).filter(Boolean).sort(),[...originalKites,
+    'life2_kite_dk04','life2_kite_dk05','life2_kite_dk06','life2_kite_dk07','life2_kite_dk08'].sort());
   const oldKites=readFileSync(new URL('../../js/hobby/kite_design.js',import.meta.url),'utf8');
-  for (const entry of models.filter(item=>item.legacy)) assert(oldKites.includes(entry.legacy),entry.legacy);
+  for (const legacy of originalKites) assert(oldKites.includes(legacy),legacy);
+  const sellerKites=readFileSync(new URL('../../js/shared/life2.js',import.meta.url),'utf8');
+  for (const entry of models.filter(item=>item.legacy)) assert(sellerKites.includes(`id:'${entry.legacy}'`),entry.legacy);
   for (const entry of models) { assert('legacy' in entry && 'name' in entry); assert(!('condition' in entry)); assert(['make','buy'].includes(entry.unlock.how)); }
   for (const entry of feats) { assert(entry.condition && !('legacy' in entry) && !('name' in entry)); assert(!/\d/u.test(entry.condition.vi+entry.condition.en)); assert.equal(entry.unlock.how,'fly'); }
   assert.deepEqual(data.do_hiem.entries.map(entry=>[entry.id,entry.name.vi,entry.npc,entry.unlock]),rareTable);
