@@ -63,6 +63,41 @@ test('NX173 default boot awaits the warm registry drain before boot.finish', () 
   assert.match(boot, /return result;\s*\}\)\.then\(result => \{/);
 });
 
+test('NX173 boot drains deferred hydration and its new owners before readiness on both gfx paths', async () => {
+  const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const match = main.match(/\n_warmup\.then\(async result => \{([\s\S]*?)\n  return result;\n\}\)\.then/);
+  assert.ok(match, 'boot must await its material drain');
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  const drain = new AsyncFunction('_gfx', 'world', 'renderer', 'camera', 'scenePass', 'composer', 'scene', 'warmAPI', 'result',
+    match[1].replaceAll("await import('./gfx/warmup.js')", '({ warmAll: warmAPI })') + '\nreturn result;');
+  for (const core of [false, true]) {
+    const renderer = {}, camera = {}, scene = {}, scenePass = { sceneRT: {} }, composer = { writeBuffer: {} };
+    const events = [], result = {}, owners = [], world = { lmProc: { pending: 1 } };
+    let complete, ready = false;
+    world.lmProc.done = new Promise(resolve => { complete = () => { owners.push('late _night', 'late fade'); world.lmProc.pending = 0; resolve(); }; });
+    world.lmProc.releaseIdle = () => events.push('release-idle');
+    const gfx = { core, profile: core ? { id: 'T1' } : null, warm: async (...args) => {
+      assert.deepEqual(args, [renderer, camera, scenePass.sceneRT]); events.push('core-warm');
+    } };
+    const warmAll = async (r, c, options) => {
+      assert.equal(r, renderer); assert.equal(c, camera);
+      assert.equal(options.sceneRT, scenePass.sceneRT); assert.equal(options.postRT, composer.writeBuffer);
+      assert.equal(options.lightingScene, scene); owners.length = 0; events.push('registry-drain');
+    };
+    const pending = drain(gfx, world, renderer, camera, scenePass, composer, scene, warmAll, result).then(value => { ready = true; return value; });
+    await turn();
+    assert.equal(ready, false, 'Start must wait for deferred hydration, even after its first registry drain');
+    assert.equal(events.filter(e => e === 'release-idle').length, 1);
+    assert.equal(events.filter(e => e === 'core-warm').length, core ? 1 : 0, 'the core warmer keeps its existing invocation');
+    complete(); assert.equal(await pending, result);
+    assert.deepEqual(owners, [], 'owners created by pending hydration must also be drained');
+    assert.equal(events.at(-1), 'registry-drain');
+
+    world.lmProc.pending = 1; world.lmProc.done = Promise.resolve(); world.lmProc.error = 'NX173 hydration failed';
+    await assert.rejects(drain(gfx, world, renderer, camera, scenePass, composer, scene, warmAll, result), /NX173 hydration failed/);
+  }
+});
+
 test('NX173 hydrates and warms _night and real fade keys before their first display', async () => {
   const priorHp = globalThis.__hp, priorDocument = globalThis.document;
   const f = fixture(), cache = new Map();
@@ -99,13 +134,15 @@ test('NX173 hydrates and warms _night and real fade keys before their first disp
   }
 });
 
-test('NX173 late hydration waits for compile completion and restores the live render target while waiting', async () => {
+test('NX173 late hydration waits for compile completion and restores the live render target while waiting', { timeout: 5000 }, async () => {
   const priorHp = globalThis.__hp;
   const f = fixture(), compile = f.renderer.compileAsync;
-  let release, started = false, completed = false;
+  let release, observed, started = false, completed = false;
+  const progress = new Promise(resolve => { observed = resolve; });
   const gate = new Promise(resolve => { release = resolve; });
   f.renderer.compileAsync = (root, camera, lighting) => {
     started = true;
+    observed();
     assert.equal(lighting, f.scene, 'compile with the live lights, fog and environment');
     assert.equal(f.renderer.getRenderTarget(), f.renderTarget);
     compile(root, camera, lighting);
@@ -113,9 +150,9 @@ test('NX173 late hydration waits for compile completion and restores the live re
   };
   globalThis.__hp = f.hp;
   const pending = createIdleScheduler({ requestIdle: null }).run(hydrateGeometry(f.packet, f.THREE, new Map(), f.world))
-    .then(meshes => { completed = true; return meshes; });
+    .then(meshes => { completed = true; observed(); return meshes; });
   try {
-    for (let i = 0; i < 30 && !started && !completed; i++) await turn();
+    await progress;
     assert.equal(started, true, 'late hydration must start its own compile path after boot warming');
     assert.equal(completed, false, 'publish cannot receive meshes until asynchronous linking finishes');
     assert.equal(f.renderer.getRenderTarget(), null, 'the live renderer target is restored before awaiting the driver');

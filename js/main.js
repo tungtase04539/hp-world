@@ -1715,6 +1715,16 @@ _warmup.then(async result => {
     await warmAll(renderer, camera, { sceneRT: scenePass?.sceneRT ?? null,
       postRT: composer?.writeBuffer ?? null, lightingScene: scene });
   }
+  // Deferred landmarks normally wait for boot-ready. Release that gate here
+  // so their hydration and retained owners finish before Start becomes ready.
+  if (world.lmProc?.pending) {
+    world.lmProc.releaseIdle?.();
+    await world.lmProc.done;
+    if (world.lmProc.error) throw new Error(world.lmProc.error);
+    const { warmAll } = await import('./gfx/warmup.js');
+    await warmAll(renderer, camera, { sceneRT: scenePass?.sceneRT ?? null,
+      postRT: composer?.writeBuffer ?? null, profile: _gfx.profile, lightingScene: scene });
+  }
   return result;
 }).then(result => {
   _warmOwners = result.retained;
