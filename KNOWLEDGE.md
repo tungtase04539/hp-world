@@ -1,3 +1,10 @@
+## 2026-11-12 CIFIX48 — checkpoint health và warm NPC khi thiếu model
+
+- `__hp.renderer` chỉ lộ gần cuối dựng thế giới/nhân vật, không phải lúc tạo renderer. Harness có hạn riêng cho renderer phải quan sát chính constructor thật; không tính toàn bộ boot vào hạn 60 s hoặc tăng hạn để che lỗi phân pha.
+- Kit Start công bố 4 nhà rồi drain mở rộng thêm 451 nhà ở ô `0,0`. Giữ title rAF của NX192F làm traversal có thể tới khi worker còn bận ô boot; đích đã đứng đầu queue vẫn hết hạn LOD0 5 s. Health cần join phần mở rộng boot trong readiness cũ, rồi tiếp tục tick `world.updateFarHide` khi giữ render. Không đổi worker/cache deadline, cap, radius, geometry, profile hay assertion reload hit.
+- T3 `late_warm.ready` không được reject vì hai warm model NPC ngoài Git trả HTTP 404: điều đó chặn trước `kitsReady()`, khác với fallback tùy chọn vốn có. Chỉ cho 404 đúng `npc4_P1_l0_f0.glb`/`npc4_P2_l0_f0.glb` tiếp tục với các owner còn lại; lỗi decode, HTTP khác và texture thiếu vẫn reject. Không coi thiếu horizon là optional: NX192F F2 yêu cầu cohort ghim đầy đủ. Chi tiết và kết quả cuối ở `docs/CIFIX48_REPORT.md`; log thô `/work/evidence/cifix48/`.
+- Hai test đích trên bộ lite đã kiểm hash đạt 2/0/0; tổng 9 tệp liên quan 44/0/0. Đối chứng thiếu model + horizon có mọi phase/load đạt, reload 7 hit, page/worker/cache/GL error 0 nhưng vẫn đỏ vì 6 HTTP/console 404 của `horizon/land.png`. CI checkout dùng `git clean -ffdx -e node_modules`, không cấp asset mount: khôi phục trên máy nghiệm thu không khôi phục cho CI. Chốt NO-GO đầu vào CI, không nới gate hoặc sửa asset trong CIFIX48.
+
 ## 2026-11-12 CIFIX44 — NX110 bị chặn trước kịch bản bởi native uWS
 
 - Base `e344a0b4`: đúng lệnh CI NX110 đạt 1/hỏng 6/skip 0; chạy lại giữ nguyên kết quả. Sáu summary đều `failurePhase:boot`, chưa có actor/fixture/catalog/route. Ba tệp NXZaR vẫn khớp byte với `culprit.diff`; không cần lịch sử noibo để đối chiếu.
@@ -2402,6 +2409,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX48:** Health NX192F cần checkpoint renderer thật trước khi `__hp` lộ, join boot-cell expansion trong readiness và giữ tick streaming khi title rAF dừng. `late_warm` chỉ chấp nhận 404 đúng hai warm GLB NPC tùy chọn; decode/texture/HTTP khác vẫn lỗi. Giữ nguyên mọi deadline, ngân sách, profile và assertion T1/T3. Bộ lite đủ đạt 44/0/0 trên 9 tệp, hai đích 2/0/0; CI vẫn cần horizon ghim (đối chứng âm bắt đúng 6 HTTP/console 404), chốt NO-GO đầu vào. Xem `docs/CIFIX48_REPORT.md`, `/work/evidence/cifix48/`.
 
 - **2026-11-12 CIFIX45:** `tests/nx142_lm_budget.test.mjs` đã xanh trên `ffadd2e114cf252f46974630660a8b1ee08d8965`: 2 đạt/0 hỏng/0 skip bằng đúng lệnh CI. NYAfFU đã giới hạn tổng hai phượng qua `schoolPlan`; test đo hàng đợi hook thực tế, giữ trần và delta <= 0. Chỉ ghi tài liệu, không sửa mã/test đã xanh. Nguyên nhân lịch sử, đối chiếu nguồn và bằng chứng: `docs/CIFIX45_REPORT.md`, `/work/evidence/CIFIX45/`.
 
