@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {dosonEnabled, dosonBudget, dosonContains, createDosonLoader} from './doson_loader.js';
 import {pointInRing} from './cityx_collision.js';
+import {createKmPosts} from './doson_km.js';
+import {loadContentTable} from './shared/ui_text.js';
 
 // These internals are also the Node probe's geometry path. No canvas, labels,
 // textures, facade shaders or per-cell material/program allocations.
@@ -153,7 +155,7 @@ function attachDosonGround(world, doson) {
   groundAdapters.set(world, {owner: doson, sample, detach}); world.decks.yAt = sample; return detach;
 }
 
-export async function createDoson({scene, world, tier, camera, search = globalThis.location?.search ?? '', fetchImpl = globalThis.fetch, workerFactory}) {
+export async function createDoson({scene, world, tier, camera, search = globalThis.location?.search ?? '', fetchImpl = globalThis.fetch, workerFactory, kmText, kmCreateCanvas}) {
   if (!dosonEnabled(search)) return null;
   const response = await fetchImpl('content/doson/manifest.json');
   if (response.status === 404) return null;
@@ -166,6 +168,18 @@ export async function createDoson({scene, world, tier, camera, search = globalTh
   const group = new THREE.Group(); group.name = 'doson'; scene.add(group);
   const resources = createDosonResources(), groups = new Map(), requests = new Map(), adapters = new Set();
   let serial = 0, disposed = false, workerError = null;
+  let km = null;
+  // Optional decoration initializes after the core returns, without delaying cell IO.
+  const kmInit = setTimeout(async () => {
+    try {
+      const r = await fetchImpl('content/doson_km/posts.json'); if (!r.ok || disposed) return;
+      const data = await r.json(); if (data?.schema !== 'hp.doson.kmposts/1' || disposed) return;
+      const textTable = kmText ?? await loadContentTable('content/doson_km/text.json');
+      const layer = await createKmPosts({data, textTable, tier, groundAt, createCanvas: kmCreateCanvas});
+      if (disposed) {layer.dispose(); return;} km = layer; group.add(km.group);
+      for (const key of groups.keys()) km.setResident(key, true);
+    } catch { /* Optional decoration cannot disable corridor streaming. */ }
+  }, 0);
   worker.onmessage = ({data: m}) => {
     const request = requests.get(m.id); if (!request) return;
     if (m.progress != null) {request.onProgress(m.progress); return;}
@@ -198,8 +212,8 @@ export async function createDoson({scene, world, tier, camera, search = globalTh
     });
   }
   const loader = createDosonLoader({tier, manifest, budget, load, build: (tile, data) => buildDosonCell(tile, data, tier, resources),
-    publish(key, value) {group.add(value.group); groups.set(key, value);},
-    remove(key, value) {groups.delete(key); value.dispose();},
+    publish(key, value) {group.add(value.group); groups.set(key, value); km?.setResident(key, true);},
+    remove(key, value) {km?.setResident(key, false); groups.delete(key); value.dispose();},
   });
   const at = (x, z) => {
     const tile = manifest.cells.find(t => x >= t.x && x < t.x + t.size && z >= t.z && z < t.z + t.size);
@@ -253,7 +267,7 @@ export async function createDoson({scene, world, tier, camera, search = globalTh
   function dispose() {
     if (disposed) return; disposed = true;
     for (const detach of adapters) detach(); adapters.clear();
-    loader.dispose(); worker.terminate();
+    clearTimeout(kmInit); km?.dispose(); loader.dispose(); worker.terminate();
     for (const request of requests.values()) request.finish(Error('DOSON disposed'));
     resources.dispose(); group.removeFromParent(); group.clear();
   }
@@ -265,6 +279,6 @@ export async function createDoson({scene, world, tier, camera, search = globalTh
   attachGround(target = world) {
     if (disposed) return () => {};
     const detach = attachDosonGround(target, api); adapters.add(detach); return detach;
-  }, stats: () => ({...loader.stats(), ...resources.stats(), ready: !disposed && !loader.stats().disabled})};
+  }, stats: () => ({...loader.stats(), ...resources.stats(), km: km?.stats() ?? null, ready: !disposed && !loader.stats().disabled})};
   return api;
 }
