@@ -38,7 +38,12 @@ export function createNqNametag({THREE, parent, lang = 'vi', makeCanvas = () => 
     }
     ctx.clearRect(0,0,512,128);
     ctx.fillStyle = 'rgba(22,43,38,0.86)';
-    ctx.fillRect(0,24,512,80);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(8,24,496,80,18); else ctx.rect(8,24,496,80);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,253,245,0.35)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     // A 64px text cell with ample accent headroom, following the shared atlas rules.
     ctx.font = '600 36px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

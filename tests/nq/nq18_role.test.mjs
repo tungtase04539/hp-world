@@ -203,6 +203,7 @@ test('NQ18 picker is optional, accessible, compact, validates inline and restore
   assert.equal(doc.body.children.length,1);assert.equal(doc.count(),0);
   picker.open('panel');all=elements(doc.body);assert.equal(all.find(e=>e.tagName==='INPUT').value,'1990–1993');
   all.find(e=>e.getAttribute('data-role')==='guest').click();
+  {const rb=all.filter(e=>e.getAttribute('data-role'));assert.deepEqual(rb.map(e=>e.getAttribute('data-selected')),['false','false','true']);assert.notEqual(rb[2].style.background,rb[0].style.background);}
   assert.equal(elements(doc.body).filter(e=>e.tagName==='INPUT'&&!e.hidden&&!e.parentNode.hidden).length,0);
   all.find(e=>e.getAttribute('data-action')==='save').click();assert.equal(identity.get().role,'guest');assert.equal(identity.get().khoa,undefined);
   picker.open('panel');let prevented=0;doc.dispatchEvent({type:'keydown',key:'Escape',preventDefault(){prevented++;}});
@@ -223,7 +224,7 @@ test('NQ18 picker localises with injected L and never mutates identity on cancel
   picker.close();assert.equal(identity.get(),null);assert.equal(shouldPromptOnEnter(identity),true);picker.dispose();
 });
 
-function canvasFixture(){const draws=[];const ctx={clearRect(){},fillRect(){},measureText:s=>({width:s.length*20}),fillText(text,x,y,maxW){draws.push({text,x,y,maxW,stack:new Error().stack,font:this.font});}};return {draws,canvas:{width:0,height:0,getContext:()=>ctx}};}
+function canvasFixture(){const draws=[];const ctx={clearRect(){},fillRect(){},beginPath(){},roundRect(){},rect(){},fill(){},stroke(){},measureText:s=>({width:s.length*20}),fillText(text,x,y,maxW){draws.push({text,x,y,maxW,stack:new Error().stack,font:this.font});}};return {draws,canvas:{width:0,height:0,getContext:()=>ctx}};}
 test('NQ18 local nametag uses one sprite and typed NFC drawing, with exact ownership', () => {
   const parent=new THREE.Group(),fixture=canvasFixture();
   const tag=createNqNametag({THREE,parent,lang:'vi',makeCanvas:()=>fixture.canvas});

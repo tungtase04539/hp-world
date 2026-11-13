@@ -25,14 +25,25 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     parent.appendChild(element);
     return element;
   }
+  function styleRole(button, on) {
+    Object.assign(button.style, on
+      ? {background:'#1f4a40',color:'#fffdf5',borderColor:'#1f4a40'}
+      : {background:'#fffdf5',color:'#243531',borderColor:'#1f6f5f'});
+    button.setAttribute('data-selected', on ? 'true' : 'false');
+  }
   function choose(role) {
     selection = role;
-    for (const button of buttons) button.setAttribute('aria-pressed', button.getAttribute('data-role') === role ? 'true' : 'false');
+    for (const button of buttons) {
+      const on = button.getAttribute('data-role') === role;
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      styleRole(button, on);
+    }
     yearsRow.hidden = role === 'guest';
     years.hidden = role === 'guest';
     error.hidden = true;
     years.setAttribute('aria-invalid', 'false');
     save.disabled = false;
+    save.style.opacity = '1';
   }
   function close() {
     if (!root) return;
@@ -57,13 +68,17 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     const title = make('h2', dialog, 'picker.title');
     title.id = 'nq-role-title';
     dialog.setAttribute('aria-labelledby', title.id);
-    make('p', dialog, 'picker.help');
+    title.style.margin = '0 0 8px';
+    make('p', dialog, 'picker.help').style.margin = '0 0 12px';
     for (const role of ['student','alumni','guest']) {
       const button = make('button', dialog, 'roles.' + role);
       button.type = 'button';
       button.setAttribute('data-role', role);
       button.setAttribute('aria-pressed', 'false');
-      Object.assign(button.style, {display:'block',width:'100%',minHeight:'44px',marginBottom:'8px',font:'inherit',whiteSpace:'normal'});
+      Object.assign(button.style, {display:'block',width:'100%',minHeight:'44px',marginBottom:'8px',font:'inherit',fontWeight:'600',whiteSpace:'normal',border:'2px solid',borderRadius:'10px',cursor:'pointer',outline:'none'});
+      styleRole(button, false);
+      listen(button, 'focus', () => { button.style.boxShadow = '0 0 0 3px #e0a21b'; });
+      listen(button, 'blur', () => { button.style.boxShadow = 'none'; });
       listen(button, 'click', () => choose(role));
       buttons.push(button);
     }
@@ -76,8 +91,10 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     years.inputMode = 'numeric';
     years.maxLength = 9;
     years.autocomplete = 'off';
-    Object.assign(years.style, {display:'block',width:'100%',minHeight:'44px',boxSizing:'border-box',font:'inherit'});
+    caption.style.cssText = 'display:block;margin:12px 0 4px;font-weight:600';
+    Object.assign(years.style, {display:'block',width:'100%',minHeight:'44px',boxSizing:'border-box',font:'inherit',padding:'0 10px',border:'2px solid #1f6f5f',borderRadius:'8px',background:'#fffdf5',color:'#243531'});
     const hint = make('p', yearsRow, 'picker.yearsHelp');
+    hint.style.margin = '4px 0 8px';
     hint.id = 'nq-role-years-help';
     error = make('p', dialog);
     error.id = 'nq-role-error';
@@ -86,11 +103,17 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     error.hidden = true;
     years.setAttribute('aria-describedby', hint.id + ' ' + error.id);
     listen(years, 'input', () => { error.hidden = true; years.setAttribute('aria-invalid','false'); });
-    save = make('button', dialog, 'picker.save');
+    const actions = make('div', dialog);
+    Object.assign(actions.style, {display:'flex',gap:'8px',marginTop:'8px'});
+    save = make('button', actions, 'picker.save');
     save.type = 'button';
     save.setAttribute('data-action', 'save');
     save.disabled = true;
-    save.style.minHeight = '44px';
+    Object.assign(save.style, {flex:'1',minHeight:'44px',font:'inherit',fontWeight:'600',border:'2px solid #1f6f5f',borderRadius:'10px',background:'#1f6f5f',color:'#fffdf5',cursor:'pointer',outline:'none'});
+    const syncSave = () => { save.style.opacity = save.disabled ? '0.6' : '1'; };
+    syncSave();
+    listen(save, 'focus', () => { save.style.boxShadow = '0 0 0 3px #e0a21b'; });
+    listen(save, 'blur', () => { save.style.boxShadow = 'none'; });
     listen(save, 'click', () => {
       if (!selection) return;
       const result = identity.set({role:selection, khoa:selection === 'guest' ? undefined : years.value});
@@ -105,10 +128,12 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
       close();
       onDone(record);
     });
-    const exit = make('button', dialog, 'picker.close');
+    const exit = make('button', actions, 'picker.close');
     exit.type = 'button';
     exit.setAttribute('data-action','close');
-    exit.style.minHeight = '44px';
+    Object.assign(exit.style, {minHeight:'44px',padding:'0 16px',font:'inherit',fontWeight:'600',border:'2px solid #1f6f5f',borderRadius:'10px',background:'#fffdf5',color:'#243531',cursor:'pointer',outline:'none'});
+    listen(exit, 'focus', () => { exit.style.boxShadow = '0 0 0 3px #e0a21b'; });
+    listen(exit, 'blur', () => { exit.style.boxShadow = 'none'; });
     listen(exit,'click',close);
     listen(doc,'keydown',event => {
       if (event.key === 'Escape') { event.preventDefault(); close(); return; }
