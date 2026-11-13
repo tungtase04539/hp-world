@@ -11,7 +11,7 @@ const graph=buildRoadGraph(ROADS_DT,{radius:1588,margin:60,groundLevel:2.11,junc
 const jc=createJunctionControl(graph,net);
 test('every final signal entry has a matching head beside its actual stop stripe',()=>{
  const entries=[...jc.controls].filter(([,c])=>c.j.signal);
- assert.equal(entries.length,76);
+ assert.equal(entries.length,83); // TRSIG: seven inbound poles at the three owner-confirmed Opera junctions.
  assert.equal(net.signalLines?.length,entries.length);
  for(const [ref,c]of entries){
   const p={};edgePoint(graph.edges[ref>>1],ref&1,c.stop,p);

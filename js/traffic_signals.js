@@ -4,6 +4,11 @@ import { signalPhase, signalState, trafficNow } from './traffic_rules.js';
 
 // Presentation only. Never duplicate phase durations or grant right of way here.
 const ARM = 3.4, H = 5.7;
+export const SIGNAL_GEOMETRY = Object.freeze({
+  arm:ARM,height:H,
+  vehicle:Object.freeze({radius:.105,halfWidth:.17,halfCell:.13,faceZ:-.125,hoodBack:-.12,hoodFront:-.32,depth:.20,yawDegrees:8,cutoffDegrees:55}),
+  pedestrian:Object.freeze({x:.215,y:1.85,depth:.35,halfWindow:.13,scale:1.4,boxHeight:.868,boxWidth:.476}),
+});
 export const SIGNAL_SLOTS = Object.freeze({ high: 0, low: 3, digits: 6, pedestrian: 20, count: 38 });
 const DIGITS = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
 // a,b,c,d,e,f,g; normalized positions, widths and heights.
@@ -91,7 +96,9 @@ const WALKING = [[.014,.085,.028,.028],[0,.018,.024,.05],[-.035,.035,.032,.012,-
   [-.059,.013,.025,.012,.6],[.058,.031,.025,.012,.6],[0,-.025,.024,.014]];
 
 export function createTrafficSignals(input, { readPhase = signalState, lite = false } = {}) {
-  const signals=input.filter(s=>s.inbound!==false).map(s=>({...s,on:-1,pedestrian:null,seconds:null,blink:false}));
+  const signals=input.filter(s=>s.inbound!==false).map(s=>({...s,
+    dx:s.tx==null?s.dx:-s.tx,dz:s.tz==null?s.dz:-s.tz,
+    on:-1,pedestrian:null,seconds:null,blink:false}));
   if(!signals.length)return null;
   const parts=[];
   function colored(g,hex) {
@@ -105,24 +112,74 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
   const brace=new THREE.CylinderGeometry(.025,.025,1.6,4,1,true);brace.rotateZ(Math.PI/2-.42);brace.translate(.72,H-.33,0);colored(brace,0x7a7f84);
   function box(w,h,d,x,y,z=0){const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);colored(g,0x1b1d20);}
   box(.34,1,.24,ARM-.15,H-.62);box(.34,1,.24,.26,2.75);
+  const headParts=[{g:parts[4],x:ARM-.15,y:H-.62},{g:parts[5],x:.26,y:2.75}];
   box(.70,.52,.16,ARM-.88,H-.32); // two digits, blank above 99 seconds
-  box(.18,.62,.34,.12,1.85); // two pedestrian cells; front is local +X, across the zebra
+  const pg=SIGNAL_GEOMETRY.pedestrian,vg=SIGNAL_GEOMETRY.vehicle;
+  box(.18,pg.boxHeight,pg.boxWidth,.12,pg.y); // front is local +X, across the zebra
+  // Outward-facing sheets share the housing material and merged pole draw.
+  // No hidden thickness faces: the closed boxes already provide the backs.
+  function panel(points,normal) {
+    const a=new THREE.Vector3(...points[0]),b=new THREE.Vector3(...points[1]),c=new THREE.Vector3(...points[2]);
+    if(b.sub(a).cross(c.sub(a)).dot(new THREE.Vector3(...normal))<0)[points[1],points[3]]=[points[3],points[1]];
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points.flat(),3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);
+    g.computeVertexNormals();colored(g,0x1b1d20);
+  }
+  for(const [x,y]of [[ARM-.15,H-.62],[.26,2.75]]){
+    const start=parts.length;
+    for(let k=0;k<3;k++){
+    const cy=y+.3-k*.3,w=vg.halfWidth,h=vg.halfCell,back=vg.hoodBack,front=vg.hoodFront;
+    panel([[x-w,cy+h,back],[x+w,cy+h,back],[x+w,cy+h,front],[x-w,cy+h,front]],[0,1,0]);
+    for(const side of [-1,1])panel([[x+side*w,cy-h,back],[x+side*w,cy+h,back],[x+side*w,cy+h,front],[x+side*w,cy-h,front]],[side,0,0]);
+    }
+    for(const g of parts.slice(start))headParts.push({g,x,y});
+  }
+  // Aim slightly into the carriageway, so a far-kerb repeater serves its own
+  // inbound lanes without opening its hoods to the cross street.
+  for(const {g,x,y}of headParts)g.translate(-x,-y,0).rotateY(-vg.yawDegrees*Math.PI/180).translate(x,y,0);
+  const back=.21,front=back+pg.depth,w=pg.halfWindow,h=pg.boxHeight/2;
+  panel([[back,pg.y+h,-w],[back,pg.y+h,w],[front,pg.y+h,w],[front,pg.y+h,-w]],[0,1,0]);
+  for(const side of [-1,1])panel([[back,pg.y-h,side*w],[back,pg.y+h,side*w],[front,pg.y+h,side*w],[front,pg.y-h,side*w]],[0,0,side]);
   const nonIndexed=parts.map(g=>g.toNonIndexed());
   const poleGeo=mergeGeometries(nonIndexed);parts.forEach(g=>g.dispose());nonIndexed.forEach(g=>g.dispose());
-  const poles=new THREE.InstancedMesh(poleGeo,new THREE.MeshLambertMaterial({vertexColors:true}),signals.length);
+  const material=new THREE.MeshLambertMaterial({vertexColors:true});
+  const mirroredCount=signals.filter(s=>s.side===-1).length;
+  const poles=new THREE.InstancedMesh(poleGeo,material,signals.length-mirroredCount);
   poles.name='traffic_signal_poles';
+  let mirrored=null;
+  if(mirroredCount){
+    const g=poleGeo.clone().scale(-1,1,1);
+    // A reflection reverses winding. Swap complete vertices so FrontSide and normals agree.
+    for(const attribute of Object.values(g.attributes))for(let i=0;i<attribute.count;i+=3)for(let k=0;k<attribute.itemSize;k++){
+      const a=(i+1)*attribute.itemSize+k,b=(i+2)*attribute.itemSize+k,t=attribute.array[a];
+      attribute.array[a]=attribute.array[b];attribute.array[b]=t;
+    }
+    mirrored=new THREE.InstancedMesh(g,material,mirroredCount);mirrored.name='traffic_signal_poles_mirrored';
+    poles.add(mirrored); // existing world callers add this complete housing tree
+  }
   const lampGeo=new THREE.CircleGeometry(1,8);lampGeo.rotateY(Math.PI);
   const lamps=new THREE.InstancedMesh(lampGeo,new THREE.MeshBasicMaterial({color:0xffffff}),signals.length*SIGNAL_SLOTS.count);
   lamps.name='traffic_signal_lamps';lamps.userData.noCull=true;
   lamps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // Stable indexing for dynamic matrices/colours, independent of pole culling.
   lamps.userData.signals=signals;
-  const bases=[],pedBases=[],M=new THREE.Matrix4(),local=new THREE.Matrix4(),out=new THREE.Matrix4(),scale=new THREE.Vector3();
-  signals.forEach((s,i)=> {
+  const bases=[],pedBases=[],headBases=[],M=new THREE.Matrix4(),local=new THREE.Matrix4(),out=new THREE.Matrix4(),scale=new THREE.Vector3();
+  let positiveIndex=0,negativeIndex=0;
+  signals.forEach((s)=> {
     M.makeBasis(new THREE.Vector3(s.nx,0,s.nz),new THREE.Vector3(0,1,0),new THREE.Vector3(-s.dx,0,-s.dz));
-    M.setPosition(s.x,s.y,s.z);poles.setMatrixAt(i,M);bases.push(M.clone());
+    M.setPosition(s.x,s.y,s.z);
+    if(s.side===-1)mirrored.setMatrixAt(negativeIndex++,M);else poles.setMatrixAt(positiveIndex++,M);
+    bases.push(M.clone());
     // Rotate -Z to +X. The visible face points across the road toward the opposite sidewalk.
-    const ped=new THREE.Matrix4().makeRotationY(-Math.PI/2);ped.setPosition(.215,1.85,0);ped.premultiply(M);pedBases.push(ped);
+    const side=s.side===-1?-1:1;
+    headBases.push([[ARM-.15,H-.62],[.26,2.75]].map(([x,y])=>{
+      const head=new THREE.Matrix4().makeRotationY(-side*vg.yawDegrees*Math.PI/180);
+      head.setPosition(side*x,y,0);return head.premultiply(M);
+    }));
+    const ped=new THREE.Matrix4().makeRotationY(-side*Math.PI/2);ped.setPosition(side*pg.x,pg.y,0);ped.premultiply(M);pedBases.push(ped);
+    // Public presentation metadata names the visible road-facing normal. Keep the
+    // authored right-handed frame explicitly; phase readers use neither normal.
+    s.frameNx=s.nx;s.frameNz=s.nz;s.nx*=side;s.nz*=side;
   });
   const COL=[new THREE.Color(1,.12,.06),new THREE.Color(1,.62,0),new THREE.Color(.1,1,.45)];
   const DIM=new THREE.Color(.008,.008,.008),atlas=signalDigitAtlas();
@@ -142,7 +199,8 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
       const ch=text[digit-(2-text.length)],mask=ch===undefined?0:glyphMasks[+ch];
       SEGMENTS.forEach(([x,y,w,h],k)=> {
         const slot=i*SIGNAL_SLOTS.count+SIGNAL_SLOTS.digits+digit*7+k;
-        place(slot,bases[i],ARM-.88+(digit-.5)*.265+x*.25,H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
+        // Reflect every local X offset, including both digits and their segments.
+        place(slot,bases[i],(signals[i].side===-1?-1:1)*(ARM-.88+(digit-.5)*.265+x*.25),H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
         paint(slot,COL[on]);
       });
     }
@@ -158,8 +216,8 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
       const base=i*SIGNAL_SLOTS.count;
       if(s.on!==on) {
         // A single state read drives BOTH vehicle heads, in one synchronous update.
-        [[ARM-.15,H-.62],[.26,2.75]].forEach(([x,y],head)=> {
-          for(let k=0;k<3;k++) { const slot=base+head*3+k; place(slot,bases[i],x,y+.3-k*.3,-.125,.105,.105,0,k===on); paint(slot,COL[on]); }
+        headBases[i].forEach((headBase,head)=> {
+          for(let k=0;k<3;k++) { const slot=base+head*3+k; place(slot,headBase,0,.3-k*.3,vg.faceZ,vg.radius,vg.radius,0,k===on); paint(slot,COL[on]); }
         });
       }
       let seconds=remaining.seconds;
@@ -172,7 +230,7 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
       if(s.pedestrian!==ped || s.blink!==blink || s.hidden!==hidden) {
         [STANDING,WALKING].forEach((figure,cell)=>figure.forEach(([x,y,sx,sy,angle=0],k)=> {
           const slot=base+SIGNAL_SLOTS.pedestrian+cell*9+k;
-          place(slot,pedBases[i],x,y+(cell===0?.15:-.15),-.001,sx,sy,angle,!hidden);
+          place(slot,pedBases[i],x*pg.scale,(y+(cell===0?.15:-.15))*pg.scale,-.001,sx*pg.scale,sy*pg.scale,angle,!hidden);
           paint(slot,cell===(ped?1:0) && !blink?COL[ped?2:0]:DIM);
         }));
       }
@@ -185,6 +243,7 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
   update();
   lamps.instanceColor.setUsage(THREE.DynamicDrawUsage);
   poles.computeBoundingSphere();
+  if(mirrored){mirrored.computeBoundingSphere();poles.boundingSphere.union(mirrored.boundingSphere);}
   // Include every possible lamp placement, even when the initial countdown is blank.
   lamps.boundingSphere=poles.boundingSphere.clone();lamps.boundingSphere.radius+=1;
   return {poles,lamps,signals,update,countdown,atlas};
