@@ -46,7 +46,7 @@ for(const [name,file] of list){
  try{
   const mod=(await import(pathToFileURL(path.join(root,'js/lm',file)))).default;
   const world={lmMasses:[],facadeMats:[],roadNet:null},deps={world,LAND_H:2,groundHeightNoDeck:terrain.groundHeightNoDeck};
-  const {k,pend}=makeCtx(name,TARGETS[mod.target||name],deps,null), start=performance.now();
+  const {k,pend}=makeCtx(name,(mod.target&&typeof mod.target==='object'?mod.target:TARGETS[mod.target||name]),deps,null), start=performance.now();
   await mod.build(k);r.buildMs=+(performance.now()-start).toFixed(2);
   let vertices=0,badNormals=0,nan=0,far=0,maxDistance=0;const materialBands=new Set();
   const margin=+opt('margin',margins[name]??15);
@@ -58,7 +58,7 @@ for(const [name,file] of list){
    for(let i=0;i<b.p.length;i+=3){vertices++;if(k.poly){const d=distance(b.p[i],b.p[i+2],k.poly);maxDistance=Math.max(maxDistance,d);if(d>margin)far++;}}
    for(const i of b.i)if(!Number.isInteger(i)||i<0||i>=b.p.length/3)r.problems.push('index ngoài buffer');
   }
-  const budget=LM_BUDGETS[name]||{1:20000,3:60000,calls:7};
+  const budget=LM_BUDGETS[name]||mod.budget||{1:20000,3:60000,calls:7};
   Object.assign(r,{limit:budget[tv],callLimit:budget.calls,mergedCalls:materialBands.size,vertices,nan,badNormals,farVerts:far,maxFootprintDistance:k.poly?+maxDistance.toFixed(2):null,margin,solids:pend.solids.length});
   if(r.geometryTris>r.limit)r.problems.push(`tam giác ${r.geometryTris} > ${r.limit}`);
   if(r.calls>r.callLimit)r.problems.push(`calls ${r.calls} > ${r.callLimit}`);

@@ -100,3 +100,48 @@ This job performs none of those operational changes. There are no installs, chil
 Re-anchor both symbols and their ownership before wiring. A loader moved into a read-only glue factory cannot be repaired by changing only its root entry. Use the Node-inert NQ20 parser directly and ship its full import closure. Keep writing permission separate from reading permission, and deduplicate the bus/direct wall path by the same local id. Never weaken a guard or edit another owner's source to turn a scope conflict into GO.
 
 STATUS: NO-GO: js/nq/glue/install.js:91,181 is read-only; required NQ13 wiring and four integration cases remain incomplete
+
+## NQ15FU addendum — NQ13 board/wall sync wiring
+
+This addendum supersedes the historical wiring NO-GO above. NQ15FU is based on pinned commit `fcfceecdf2ff6e93d58dfa6e1137716461986da7`, branch `mac/NQ15FU`; evidence is in `/Users/macstudio/hp-world-work/jobs-out/NQ15FU`. Native environment: `darwin/arm64`, Node `v24.22.2` (`environment.json`). The glue is explicitly writable for this follow-up.
+
+`glue/install.js` now creates the synchronizer returned by the default module loader. One shared post/pull facade serves board events and the wall's direct callback, with the existing sync resource deduplicating by local id. The newest pending post per surface is retained while loading. Board lines, wall panels and both UI store views merge local/remote rows and filter free text using `caps.readFree`; composing free text still uses `caps.freeSay`. School entry pulls both surfaces, opening each surface pulls it, and loader completion catches up an entry that happened while loading. Teardown clears queued posts, disposes the live resource and disposes a late loader result. Missing/non-callable `net.nqBoard` and `?nq2011sync=0` prevent loading and requests.
+
+The factory receives the checked network method directly; the existing method uses its network closure. No scanner, baseline, UI copy, exported signature, tab name, Board host API v1, or fishing/kite code changes. Only `js/nq/glue/install.js`, the NQ15 sync test, NQ13 sync-seam assertions, this report and one line in the nq2011 KNOWLEDGE section change (2 diff lines, within 5). Incidental edits: none. Protected source hashes and scope checks are retained in `scope-check.json`.
+
+Validation uses the required command, bounded to 180 seconds: `node --test --test-concurrency=1 tests/nq/nq15_sync.test.mjs tests/nq/nq13_*.test.mjs tests/nq/nq07_board.test.mjs tests/nq/nq20_wall.test.mjs`. Both plain Node and the same command with `--import ./tests/net/register.mjs` pass **115 / 0 fail / 0 skip / 0 todo** (`acceptance-plain.tap`, `acceptance-preload.tap`). The unchanged pinned base runs 107 pass / 4 fail / 0 skip (`base-acceptance.tap`), reproducing the four known wiring failures. Copying only the final two regression test files into a detached pinned-base worktree and selecting `NQ15FU|NQ13 sync respects` yields 1 pass / 4 fail / 0 skip (`base-final-regressions.tap`); those production files remain at the pinned base, and the copied tests are restored afterward. The four failures cover factory creation, queued posting, pulls on opening and permission-aware merged canvas/UI feeds; the late-loader teardown control passes on both sides.
+
+`scanBrandText` on the sole changed JS source reports 0 hits (`brand-scan.json`). `node tools/check_i18n_js.mjs --ci` exits 0 on both base and final source; output is byte-identical, including the inherited 9,071 strict findings in 1,001 owner files (`base-i18n.log`, `final-i18n.log`). Own gates and new tests use Node/fake DOM only. The selector chose 391 of 1,685 files with `full=no`; the full suite was not run. Its existing E9 real-font atlas test ran headless with its existing software harness and passed; this is not a native GPU claim.
+
+The required selector command completed within its 7,200-second bound: `node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base fcfceecdf2ff6e93d58dfa6e1137716461986da7 --run` (exit 1 for the inherited failures below). Literal footer from `selector.log`:
+
+```text
+TEST_SELECT pass=3894 fail=25 files=391 ms=3614636 skip=16
+```
+
+All 25 failed records across 13 files match the pinned-base controls; no new or unclassified failure remains. The completed documentation selects the same 391 files (`selector-final-plan.json`). The 16 selector skips belong to existing tests; both required NQ acceptance modes have zero skips/TODOs.
+
+Pinned-base controls for the selected failures are retained below. `base-comparison.json` preserves raw diagnostic signatures and the comparison result. Repository roots and Node stack frames are normalized. For the two NX83 receipt witnesses only, temporary names use a bijective alias and runtime PID, elapsed time and raw TAP digest are normalized; the server I1e path masks only its runtime thread id. Child exits/signals, assertion values, resource fields and lifecycle results remain intact. These are inherited `base/env` failures, not NQ15FU failures.
+
+| Selected file | Failures | Matching base evidence and reason |
+| --- | ---: | --- |
+| `tests/fix2fu_watchdog.test.mjs` | 3 | `base-fix2fu-replay.tap`: missing Linux `/proc`. |
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 4 | `base-nx86.tap`: Python `prctl` unavailable on Darwin. |
+| `tests/ring_a_ne.test.mjs`, `tests/ring_a_sw.test.mjs` | 2 | `base-ring.tap`: identical `material_residency.json` SHA mismatch (`010136ca…` vs pinned `b22d5bcd…`). |
+| `tests/v2/i1e_activation.test.mjs` | 1 | `base-i1e-replay.tap`: missing `/proc` in child reaping. |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 | `base-nx07.tap`: NX75 supervisor explicitly rejects Darwin. |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | `base-nx75.tap`: same held-startup assertion and three Darwin supervisor refusals. |
+| `tests/pages/build_pages.test.mjs` | 2 | `base-pages-build.tap`: same inherited source-text refusal and dry-run exit 1 vs expected 2, using the stub Wrangler. |
+| `tests/pages/glb_parts.test.mjs` | 1 | `base-pages-glb.tap`: identical inherited release findings outside NQ15FU. |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` | 3 | `base-pages-nx83.tap`: same receipt/lifecycle failures, with runtime identities normalized as above. |
+| `server/test/i1a_economy.test.js` | 1 | `base-server-i1a.tap`: missing Linux `/work` fixture directory. |
+| `server/test/i1e_internal.test.js` | 1 | `base-server-i1e.tap`: missing `/proc/self/task/<runtime-tid>/children`, with only the thread id normalized. |
+| `server/test/nx140_gateway_seq_fuzz.test.js` | 1 | `base-server-nx140.tap`: same synchronous-handler `false !== true` assertion on the pinned base and unchanged candidate retry (`candidate-server-nx140-retry.tap`). |
+
+The selected FIX2FU and I1e tests reported their environment failures but retained fixture processes/handles. Only verified descendants of this session, with working directories inside this worktree or E, were signaled so the selector could continue; assertions and failure counts are retained. PID ancestry, working directory and signals are recorded in `owned-process-cleanup.json`, `owned-worker-cleanup.json`, `owned-i1e-selector-cleanup.json` and the two base replay cleanup records. No other job's process was signaled.
+
+A read-only audit after the initial bounded base replays found five lingering fixture PIDs using the base checkout as their working directory (`base-process-audit.log`). Their launching ancestors had already exited, so they were left unsignaled under the MAC host rule requiring ancestry verification before any kill. The final read-only audit finds no process using the base checkout (`base-process-audit-final.log`); no signal was sent to those unverified PIDs.
+
+Runbook remains unchanged: on 20/11 the owner sets `NQ_BOARD_ENABLED=true`, restarts through the normal operator procedure and verifies authenticated GET `enabled:true` for board and wall. To disable, set it back to false, restart and verify GET `enabled:false` plus POST 503 `nq_board_off`. The client emergency switch remains `?nq2011sync=0`. No flag is flipped by this job.
+
+STATUS: GO
