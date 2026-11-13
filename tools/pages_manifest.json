@@ -277,7 +277,10 @@
       "glob": "content/horizon/LICENSE.txt",
       "why": "ODbL derived geographic database notice and ESA WorldCover attribution"
     },
-    {"glob": "content/nq/**/*.json", "why": "nq2011 tribute data {vi,en}, self-written, flag-gated"},
+    {
+      "glob": "content/nq/**/*.json",
+      "why": "nq2011 tribute data {vi,en}, self-written, flag-gated"
+    },
     {
       "glob": "assets/facades/manifest.json",
       "why": "generated facade module layout and TIER atlas dimensions"
@@ -1274,6 +1277,946 @@
     {
       "glob": "css/ui3/brand.css",
       "why": "C-BRAND: F3 HTML lockup, shared UI3 tokens"
+    },
+    {
+      "glob": "assets/v2/D1/icons.svg",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/ui/v2kit.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d2-icons.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/integration/ports.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d2-icons.svg",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_05-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_06-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_07-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_08-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_09-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_10-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_11-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_12-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_13-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_14-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_15-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d5/fish/fish-river_16-256.png",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/shared/v2/jobs/service/design.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/d7/ferry_bow_eye.svg",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/vehicle_kit_transit.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "assets/v2/food/food-glyphs.svg",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/jobs4/food/hud.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/cell_mix.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/material_residency.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/design_src/XD1/data/lamps.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/design_src/XD1/data/materials_tokens.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/design_src/XD6/data/xd6_look.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/civic.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/collective_old.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/night.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/f10_suburban.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/night.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/f11_estate.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/night.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/f12_roadside.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/fr_shop.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/fr_villa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/highrise_new.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/night.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/index.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/runtime.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/market.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/port_warehouse.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/temple.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/tube_90s.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/tube_new.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/tube_old.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/civic.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/collective_old.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f10_suburban.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f11_estate.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f12_roadside.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/fr_shop.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/fr_villa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/highrise_new.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/market.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/paints.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/lod0.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/port_warehouse.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/temple.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_90s.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_new.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_old.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/lm_materials.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/materials/shared.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/look.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/street_qa/plans.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/material_repairs.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/materials.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/material_residency.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/lod0.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/materials.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/lod2.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/shopfront/index.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/runtime.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/shopfront/shopfront_plugins.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/night.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/shopfront/shopfront_slot.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/shopfront.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/sign_system.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/street_kit.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/shop_cart_data.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/street_rules.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd1_ground_water.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd5_ground.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd6_wet.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/textures.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/materials/shared.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/type_rules.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/gfx/kits/runtime.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/veg/atlas_layout.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/veg/leaf_light.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/veg/seasons.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/veg/species.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/gfx/veg/understory.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/collectibles/kite_rewards.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/solo/kite_feats.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/economy.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/solo/index.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/events.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/interior/special/index.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc_index.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/npc80/index.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc_vendors.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/solo/world.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n01_linh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n02_chi_thao.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n03_bac_truc.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n04_chi_mai.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n05_co_ba.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n06_anh_phuc.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n07_bac_toan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n08_minh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n09_co_nu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n10_bac_tu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n11_bac_nghiem.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n12_chi_hong.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n13_anh_quang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n14_co_dieu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n15_ong_son.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n16_hieu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n17_chi_lan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n18_chu_tam.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n19_vy.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n20_ba_quynh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n21_chi_yen.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n22_chu_loc.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n23_co_thoa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n24_co_ngan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n25_bao.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n26_di_hanh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n27_chu_dung.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n28_chi_nga.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n29_ong_mui.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n30_thu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n31_bac_hai.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n32_anh_cuong.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n33_co_hoa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n34_tien.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n35_ba_lieu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n36_chu_phong.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n37_ong_khai.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n38_ngoc.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n39_chu_tho.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n40_ba_nam.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n41_co_man.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n42_anh_hien.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n43_chi_binh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n44_chu_lam.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n45_anh_dat.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n46_chi_hue.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n47_kien.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n48_co_oanh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n49_ong_luan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n50_xuan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n51_chu_thang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n52_bac_bay.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n53_anh_manh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n54_chi_trang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n55_anh_vinh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n56_chi_duyen.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n57_tung.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n58_co_bich.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n59_ong_long.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n60_sang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n61_co_kim.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n62_ong_nam_dinh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n63_ha.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n64_bac_bang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n65_my.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n66_anh_quoc.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n67_chi_tra.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n68_hung.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n69_ba_sen.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n70_cu_thinh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n71_chi_phuong.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n72_hoang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n73_ong_trung.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n74_hau.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n75_co_dao.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n76_khang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n77_chi_loan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n78_tri.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n79_ong_bon.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc/n80_khoa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/npc_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc80/anchors.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/npc80/index.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npc80/paths.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/npc80/index.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/npcm/bodies.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/npc80/npcm_bridge.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/origin/story_files.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/story_content.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/places.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/phone/rep.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/shop_world.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/integration/ports.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/shops.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/interior/special/index.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n02_chi_thao.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n04_chi_mai.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n05_co_ba.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n07_bac_toan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n10_bac_tu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n11_bac_nghiem.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n15_ong_son.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n16_hieu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n19_vy.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n20_ba_quynh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n21_chi_yen.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n23_co_thoa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n25_bao.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n29_ong_mui.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n30_thu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n31_bac_hai.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n33_co_hoa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n36_chu_phong.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n37_ong_khai.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n38_ngoc.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n45_anh_dat.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n46_chi_hue.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n47_kien.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n49_ong_luan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n50_xuan.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n52_bac_bay.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n54_chi_trang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n56_chi_duyen.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n59_ong_long.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n60_sang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n61_co_kim.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n62_ong_nam_dinh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n63_ha.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n69_ba_sen.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n70_cu_thinh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n71_chi_phuong.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n73_ong_trung.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n74_hau.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n79_ong_bon.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/side/s_n80_khoa.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/so_index.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/so_http.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/so/am_thuc.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/integration/jobs.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/so/ca.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/so_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/so/chuyen_cu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/so_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/so/cong_trinh.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/so_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/so/dieu.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/so_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/so/do_hiem.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/so_index.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch0_bep_que.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch0_dan_chai.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch0_sinh_vien.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch0_tai_xe.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch0_tho_cang.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch0_van_phong.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch1.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch2.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch3.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch4.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch5.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/ch6.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/story/unlock_copy.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/story_book.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K1.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K2.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K3.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K4.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K5.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K6.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K7.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/tasks/viec_pho_K8.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/v2/origin/story_files.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "content/v2/world_v2.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/npc80/index.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
+    },
+    {
+      "glob": "lib/jsm/libs/basis/basis_transcoder.wasm",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — hardening; exact wasm dependency of reached lib/jsm/loaders/KTX2Loader.js; vendored Basis Universal, Apache-2.0, lib/jsm/libs/basis/LICENSE."
+    },
+    {
+      "glob": "lib/jsm/libs/basis/LICENSE",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — hardening; Apache-2.0 notice for the vendored Basis Universal transcoder used by reached KTX2Loader; provenance lib/jsm/libs/basis/LICENSE."
     }
   ],
   "exclude": [
@@ -1300,6 +2243,10 @@
     {
       "glob": "js/shared/footprints.js",
       "why": "Đợt 2 (D2-10): chỉ máy chủ dùng — dời người kẹt trong nhà (giải mã RB + LM_POLY/LM_PARTS); trình duyệt không import, giữ khỏi bản phát hành"
+    },
+    {
+      "glob": "js/gfx/kits/ao_sample_data.js",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — AO bake input only; absent from index.html/privacy.html import/Worker/URL closure and from every other js/** source reference; tools/gfx producer owns it. See docs/CZP2_REPORT.md."
     }
   ],
   "glb": {

@@ -432,18 +432,75 @@ export function releaseText(p, src) {
 }
 
 // ---------- Đồ thị tham chiếu (import / Worker / src / href) ----------
-// Bỏ dòng chú thích (// … đầu dòng, * … trong khối /** */): ví dụ trong chú thích như `import('./js/assets.js')` không được tính.
-// KHÔNG gỡ khối /* */ theo regex — chuỗi kiểu '/assets/*' sẽ nuốt mất mã thật.
-const stripComments = (src) => src.split('\n').map((l) => (/^\s*(?:\/\/|\*|\/\*)/.test(l) ? '' : l)).join('\n');
+// Parse syntax so comments and documentation strings never become edges.
+import {parse as parseRefSource, walk as walkRefSource} from './gfx/patch_audit.mjs';
 function jsRefs(src) {
-  const s = stripComments(src), out = [];
+  const out = [];
   // Parse real import/export edges; documentation strings are not module imports.
   const meta = esbuild().buildSync({ stdin: { contents: src }, write: false,
     metafile: true, format: 'esm', platform: 'browser', logLevel: 'silent' }).metafile;
   for (const output of Object.values(meta.outputs))
     for (const edge of output.imports) out.push(edge.path);
-  // A trailing slash denotes a base URL, not an asset fetched by the caller.
-  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) if (!m[2].endsWith('/')) out.push(m[2]); // Worker/asset
+  if (!/new\s+URL\s*\(/.test(src)) return out;
+  // A directory without a trailing slash is also a base when its only uses
+  // construct further URLs, or supply the KTX2 loader's transcoder path. Prove
+  // those uses in syntax; an alias that escapes, mutates or is shadowed earns
+  // no exemption. Never classify by the spelling of an asset path.
+  const parents = new Map(), nodes = [], identifiers = [];
+  walkRefSource(parseRefSource(src), (node, parent) => {
+    parents.set(node, parent);
+    if (node.type === 'NewExpression' && node.callee.type === 'Identifier' && node.callee.name === 'URL') nodes.push(node);
+    if (node.type === 'Identifier') identifiers.push(node);
+  });
+  const literal = n => n?.type === 'Literal' && typeof n.value === 'string' ? n.value : null;
+  const metaUrl = n => n?.type === 'MemberExpression' && !n.computed && n.property.name === 'url' &&
+    n.object.type === 'MetaProperty' && n.object.meta.name === 'import' && n.object.property.name === 'meta';
+  const stringValue = node => {
+    const p = parents.get(node);
+    if (p?.type === 'MemberExpression' && !p.computed && p.object === node) {
+      if (p.property.name === 'href') return p;
+      const call = parents.get(p);
+      if (p.property.name === 'toString' && call?.type === 'CallExpression' && call.callee === p && !call.arguments.length) return call;
+    }
+    return node;
+  };
+  const bases = new Set(), aliases = new Map();
+  for (const node of nodes) {
+    if (literal(node.arguments[0]) === null || !metaUrl(node.arguments[1])) continue;
+    const value = stringValue(node), p = parents.get(value);
+    if (nodes.includes(p) && p.arguments[1] === value) bases.add(node);
+    // setTranscoderPath consumes a directory string. Retain file URL edges in
+    // the loader itself (including basis_transcoder.{js,wasm}).
+    const arg = p?.type === 'BinaryExpression' && p.operator === '+' && p.left === value && literal(p.right) === '/' ? p : value;
+    const call = parents.get(arg);
+    if (arg !== node && call?.type === 'CallExpression' && call.arguments[0] === arg &&
+        call.callee.type === 'MemberExpression' && !call.callee.computed && call.callee.property.name === 'setTranscoderPath') bases.add(node);
+    if (p?.type !== 'VariableDeclarator' || p.init !== value || p.id.type !== 'Identifier') continue;
+    const declaration = parents.get(p);
+    if (declaration?.kind !== 'const' || parents.get(declaration)?.type === 'ExportNamedDeclaration') continue;
+    const uses = identifiers.filter(id => id.name === p.id.name && id !== p.id);
+    if (uses.length && uses.every(id => { const use = parents.get(id); return nodes.includes(use) && use.arguments[1] === id; })) {
+      bases.add(node); aliases.set(p.id.name, node);
+    }
+  }
+  const direct = new Map(nodes.filter(n => metaUrl(n.arguments[1])).map(n => [n.start, n]));
+  for (const m of src.matchAll(/new\s+URL\s*\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) {
+    const node = direct.get(m.index);
+    if (!node || bases.has(node)) continue; // ignore comments and documentation strings too
+    if (!m[2].endsWith('/')) out.push(m[2]); // Worker/asset
+  }
+  // Resolve literal children of proven bases too: accepting a base must not
+  // hide a real missing child. Use a sufficiently deep synthetic module URL
+  // to preserve every relative parent segment, including bare "../../..".
+  for (const node of nodes) {
+    const rel = literal(node.arguments[0]), baseArg = node.arguments[1];
+    const base = baseArg?.type === 'Identifier' ? aliases.get(baseArg.name) : nodes.find(n => bases.has(n) && stringValue(n) === baseArg);
+    if (rel === null || !base) continue;
+    const spec = literal(base.arguments[0]);
+    const anchor = new URL('https://refs.invalid/' + 'dir/'.repeat(spec.split('/').length + rel.split('/').length + 1) + 'module.js');
+    const target = new URL(rel, new URL(spec, anchor));
+    out.push(target.origin === anchor.origin ? './' + path.posix.relative(path.posix.dirname(anchor.pathname), target.pathname) + target.search + target.hash : target.href);
+  }
   return out;
 }
 function htmlRefs(src) {
