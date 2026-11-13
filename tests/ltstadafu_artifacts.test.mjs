@@ -77,7 +77,9 @@ test('LTSTADaFUFU night fill stays on the tread edge and seats retain separate d
   }finally{document.createElement=create;}
   const custom=built.pend.builders[0].custom,seats=custom.get('stadium_seats').m;
   assert.ok(seats.emissive.r>0&&seats.emissive.r<=new built.k.THREE.Color(0x606060).r,'soft night seats');
-  assert.ok(seats.color.r>=1.1&&seats.color.g>=1.1&&seats.color.b>=1.1,'diffuse daylight lift');
+  assert.equal(seats.color.getHex(),0xffffff,'daylight lift is baked in the palette, not in a >1 material colour');
+  const lifted=canvases.flatMap(c=>c.fills||[]).map(f=>String(f.colour).toLowerCase());
+  assert.ok(lifted.includes('#ff4439'),'seat palette lifted 15 %');
   const roof=custom.get('flat').m;
   assert.ok(roof.emissive.r>0&&roof.emissive.r<seats.emissive.r,'faint local roof fill');
   const edge=canvases.find(({canvas})=>canvas===custom.get('stadium_concrete').m.emissiveMap.image);

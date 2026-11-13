@@ -5,7 +5,9 @@ import { material as kitMaterial } from './kit.js';
 
 const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
 const SEAT_TEXTURE_SPAN=2; // Four painted buckets, .50 m per bucket.
-const SEAT_COLORS=['#e63b32','#229b5e','#4194d0'];
+// Daylight lift is baked into the palette (+15 %, clamped): a >1 material colour is
+// clamped to 1 by Material.toJSON on the serialized landmark path.
+const SEAT_COLORS=['#e63b32','#229b5e','#4194d0'].map(h=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*1.15)).toString(16).padStart(2,'0')).join(''));
 const round=n=>+n.toFixed(8);
 const point=(t,u,d)=>{const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th);return [t.frame.ox+u*c+d*s,t.frame.oz-u*s+d*c];};
 const local=(f,[x,z])=>{const c=Math.cos(f.th),s=Math.sin(f.th),dx=x-f.ox,dz=z-f.oz;return [dx*c-dz*s,dx*s+dz*c];};
@@ -147,9 +149,6 @@ function materials(k) {
   }
   const tex=new k.THREE.CanvasTexture(canvas);tex.wrapS=k.THREE.RepeatWrapping;tex.colorSpace=k.THREE.SRGBColorSpace;
   seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true,emissiveMap:tex,emissive:0x585858,emissiveIntensity:0});
-  // Lift diffuse colour only: shaded green seats need daylight fill, while
-  // their separate emissive colour controls the much softer night palette.
-  seatMaterial.color.multiplyScalar(1.15);
   concreteMaterial=kitMaterial('stucco').clone();
   const edge=document.createElement('canvas');edge.width=16;edge.height=128;
   const e=edge.getContext('2d');e.fillStyle='#000';e.fillRect(0,0,16,128);
