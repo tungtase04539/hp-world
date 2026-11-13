@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import {listProcesses, terminateProcessGroup} from '../../../tools/qa/proc_tree.mjs';
 import { fileURLToPath } from 'node:url';
 import { cgroupProcs, fixtureMemory } from './memory.mjs';
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -37,27 +38,10 @@ export function cgroup() {
   return result;
 }
 function processes() {
-  const result = [];
   try {
-    if (process.platform === 'darwin') {
-      const output = execFileSync('/bin/ps', ['-axo', 'pid,ppid,pgid,rss,stat,lstart'], { encoding: 'utf8', timeout: 2000, maxBuffer: 8 * 1024 * 1024 });
-      for (const line of output.trim().split('\n').slice(1)) {
-        const fields = line.trim().split(/\s+/);
-        if (fields.length < 10 || !/^\d+$/.test(fields[0])) throw new Error('Invalid process evidence row');
-        result.push({ pid: +fields[0], parent: +fields[1], group: +fields[2], rss: +fields[3] * 1024, state: fields[4], start: fields.slice(5).join(' ') });
-      }
-      return result;
-    }
-    for (const name of fs.readdirSync('/proc')) {
-      if (!/^\d+$/.test(name)) continue;
-      try {
-        const stat = fs.readFileSync(`/proc/${name}/stat`, 'utf8').replace(/^\d+ \(.*\) /, '').split(' ');
-        const status = fs.readFileSync(`/proc/${name}/status`, 'utf8');
-        result.push({ pid: +name, parent: +stat[1], group: +stat[2], state: stat[0], start: stat[19], rss: +(status.match(/^VmRSS:\s+(\d+)/m)?.[1] || 0) * 1024 });
-      } catch (error) { if (error.code !== 'ENOENT' && error.code !== 'ESRCH') throw error; }
-    }
+    return [...listProcesses().values()].map(({pid,ppid,pgid,rssKiB,state,start})=>
+      ({pid,parent:ppid,group:pgid,rss:rssKiB*1024,state,start}));
   } catch (error) { return { unavailable: error.code || error.message }; }
-  return result;
 }
 function tree(all, pid, owned = new Map()) {
   if (!Array.isArray(all)) return all;
@@ -175,7 +159,7 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
     if (cancelled || timedOut) {
       lifecycle.push({ event: cancelled ? 'cancel' : 'terminate', atMs: performance.now() - start });
       signalOwned('SIGTERM');
-      try { status = await deadline(closes, 'TERM reap', 3000); }
+      try { status = await deadline(closes, 'TERM reap', 2000); }
       catch { signalOwned('SIGKILL'); status = await deadline(closes, 'KILL reap', 3000); }
     }
     if (!status.error) await deadline(exits, 'child exit event', 1000);
@@ -183,7 +167,7 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
     remainingBeforeCleanup = membersOwned();
     if (Array.isArray(remainingBeforeCleanup) && remainingBeforeCleanup.length) {
       signalOwned('SIGTERM');
-      try { await until(() => { const members = membersOwned(); return Array.isArray(members) && !members.length; }, 'descendant reaping', 3000); }
+      try { await until(() => { const members = membersOwned(); return Array.isArray(members) && !members.length; }, 'descendant reaping', 2000); }
       catch { signalOwned('SIGKILL'); await until(() => { const members = membersOwned(); return Array.isArray(members) && !members.length; }, 'killed descendant reaping', 3000); }
     }
   } catch (error) {
@@ -191,9 +175,9 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
     signalOwned('SIGKILL');
     try { status = await deadline(closes, 'final KILL reap', 1000); } catch (error) { teardownErrors.push(error.message); }
   } finally {
-    clearInterval(sampling); sample();
-    remainingAfterCleanup = membersOwned();
-    signal?.removeEventListener('abort', onAbort); unregister();
+    clearInterval(sampling);
+    try{await terminateProcessGroup(child.pid);sample();remainingAfterCleanup=membersOwned();}
+    finally{signal?.removeEventListener('abort',onAbort);unregister();}
   }
   status ||= { exit: null, signal: null, error: 'child status unavailable' };
   const read = file => { try { return readLines(file); } catch (error) { telemetryErrors.push(error.message); return []; } };
