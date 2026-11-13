@@ -82,7 +82,7 @@ test('RG4e absent canonical map names are omitted and counted',async()=>{
 
 test('RG4e bus destinations use canonical names, reject unknown text and retain default indices',async()=>{
  const {buildBusGeometry}=await import('../../js/v2/vehicle_kit_transit.js');
- const r=recording(),bus=buildBusGeometry({profile:'T1',route:'01'}),name=tables.transit_geo.routes[0].name.vi;
+ const r=recording({omitEmpty:false}),bus=buildBusGeometry({profile:'T1',route:'01'}),name=tables.transit_geo.routes[0].name.vi;
  const display=bus.userData.resources.createDisplay({doc:r.doc,destination:name.normalize('NFD')+'  '});
  display.update();display.update({routeNumber:'03'});display.update();
  const drawn=r.ops.filter(o=>o.call==='fillText').map(o=>o.args[0]);

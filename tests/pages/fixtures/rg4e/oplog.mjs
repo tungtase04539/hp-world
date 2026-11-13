@@ -3,7 +3,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 export const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-export function recording(){
+export function recording({omitEmpty=true}={}){
  const ops=[],canvases=[];
  const normal=value=>value&&typeof value==='object'?Array.isArray(value)?value.map(normal):value.__gradient??value.__canvas??{width:value.width,height:value.height}:value;
  const canvas=()=>{
@@ -13,7 +13,7 @@ export function recording(){
    if(k==='canvas')return cv;
    if(k in state)return state[k];
    return (...args)=>{
-    if(k==='fillText'&&args[0]==='')return;
+    if(omitEmpty&&k==='fillText'&&args[0]==='')return;
     ops.push({canvas:cv.__canvas,call:k,args:args.map(normal),style:{...state}});
     if(k==='save')stack.push({...state});
     if(k==='restore'){const s=stack.pop();for(const key of Object.keys(state))delete state[key];Object.assign(state,s);}
