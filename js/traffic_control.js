@@ -1,10 +1,8 @@
 import {vehicleLeft,vehicleWidth} from './traffic_lanes.js';
 import { edgePoint } from './roadgraph.js';
-import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, vehicleOverlap, directionAllowed, turnAllowed } from './traffic_rules.js';
+import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, directionAllowed, turnAllowed } from './traffic_rules.js';
 import { createMovementConflicts } from './traffic_movements.js';
 import { compoundBoxes, insideBox, boxDistance } from './traffic_boxes.js';
-
-export const GRIDLOCK=Object.freeze({T_G:120,PASS_S:20,RETIRE_AFTER:90,FADE_S:1.5,RETIRE_IN_VIEW:true});
 
 // Index once at boot. Runtime is O(1) per approach, independent of the city size.
 export function createJunctionControl(graph, roadNet = {}) {
@@ -25,13 +23,6 @@ export function createJunctionControl(graph, roadNet = {}) {
   const nearby=(x,z)=>boxGrid.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||[];
   class Pedestrians extends Map { add(v) { this.set(v, null); return this; } }
   const state = new Map(), queues = new Map(), tails = new Map(), loads = new Map();
-  const gridlock={active:new Map(),passes:new Map(),plans:new Map(),bodies:[],retireInView:GRIDLOCK.RETIRE_IN_VIEW,
-    passAllowed(a,seconds=trafficNow()){return gridPass(a,a.movement?.active?a.movement:a.controlMovement,seconds);},
-    stats:{activations:0,cycle:0,chain:0,passes:0,replans:0,retires:0,active:0},retired(a){
-      if(!a.gridlockRetire||a.gridlockRetire.counted)return;
-      a.gridlockRetire.counted=true;gridlock.stats.retires++;
-    }};
-  state.gridlockLog=[];
   const roadVehicles=new Map();
   const laneTails = new Map(), laneFronts = new Map(), occupancy = new Map(), pending = new Map(), starts = new Map();
   const lanes = (e,dir) => Math.max(1,Math.min(6,(dir ? e.traffic?.backward : e.traffic?.forward) ||
@@ -278,10 +269,6 @@ export function createJunctionControl(graph, roadNet = {}) {
   }
   function spawnAllowed(a) {
     const e=graph.edges[a.e],ref=a.e*2+a.dir,start=starts.get(ref),c=controls.get(ref),half=vehicleHalfLength(a);
-    if(gridlock.active.size&&e.L-a.s<=120){
-      const j=c?.j||nearestBox(e,a.dir)||internal(ref);
-      for(const set of gridlock.active.values())if(set.j===j)return false;
-    }
     // An interior spawn has no committed route out of this enclosed ring.
     if(e.traffic?.roundabout&&closedRoundabouts.has(internal(ref)))return false;
     const end=graph.nodes?.[a.dir?e.a:e.b];
@@ -395,7 +382,6 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(ahead){s.electionBlockers.set(a,ahead);continue;}
       if(a.next&&!exitRoom(a).ok)continue;
       const c=controls.get(a.e*2+a.dir),m=movementOf(a,c);let held=false;
-      if(gridlock.active.size&&gridHeld(a,j)){a.holdReason='gridHold';continue;}
       for(const b of s.owners){if(b===a)continue;const bm=s.movements.get(b),hit=conflicts.conflict(bm,m);if(hit&&(hit.following?(bm.approach===m.approach&&movementPosition(b,bm)<0||conflicts.followBound(bm,m,movementPosition(b,bm))<movementPosition(a,m)+.5):movementPosition(b,bm)<hit.pA+(hit.body?.5:vehicleHalfLength(b)+1))){held=true;s.electionBlockers.set(a,b);break;}}
       ready.push(a);if(held)(s.held??=new Set()).add(a);
     }
@@ -439,7 +425,7 @@ export function createJunctionControl(graph, roadNet = {}) {
         if(a.holdReason==='unsigYield'&&s.electionBlockers?.has(a))bs.add(s.electionBlockers.get(a));
         if(a.holdReason==='ped')for(const ped of s.pedestrians.keys())if(ped!==a)bs.add(ped);
       }
-      if(a.next&&(a.holdReason==='exitFull'||a.holdReason==='gridHold'||a.next.blocked)){const room=exitRoom(a);if(!room.ok&&room.tail)bs.add(room.tail);
+      if(a.next&&(a.holdReason==='exitFull'||a.next.blocked)){const room=exitRoom(a);if(!room.ok&&room.tail)bs.add(room.tail);
         if(!room.ok)for(const b of pendingByLane.get(laneKey(room.ref,room.lane))||[])if(b!==a)bs.add(b);}
       waits.set(a,new Set([...bs].filter(b=>b&&(!b.kill))));
     }
@@ -450,126 +436,6 @@ export function createJunctionControl(graph, roadNet = {}) {
     }
     for(const a of fronts)if(!mark.has(a))visit(a);
     return cycles;
-  }
-  const gridOrder=(a,b)=>(a.movement?.grantOrder??Infinity)-(b.movement?.grantOrder??Infinity)||a.audioId-b.audioId;
-  function gridExit(a){
-    const m=a.movement?.active?a.movement:a.controlMovement;
-    const exit=m?.chain?.at(-1)?.ref??a.next?.chain?.at(-1)?.ref??m?.next;
-    return exit>=0?exit:a.next?a.next.e*2+a.next.dir:
-      a.movement?.chain?.at(-1)?.ref??a.movement?.next??-1;
-  }
-  function gridHeld(a,j){
-    const exit=routeFor(a)?.at(-1)?.ref??gridExit(a);
-    for(const set of gridlock.active.values())if(set.j===j&&set.exitRef===exit)return true;
-    return false;
-  }
-  function endGridlocks(agents){
-    const live=new Set(agents);
-    for(const [key,set]of gridlock.active){
-      let done=true;
-      for(const [a,origin]of set.members){
-        if(!origin.done&&(a.kill||!live.has(a)||Math.hypot(a.x-origin.x,a.z-origin.z)>=origin.length))origin.done=true;
-        if(!origin.done)done=false;
-      }
-      if(!done)continue;
-      gridlock.active.delete(key);
-      for(const a of set.members.keys()){
-        if(gridlock.passes.get(a)?.set===set)gridlock.passes.delete(a);
-        if(gridlock.plans.get(a)?.set===set){a.replanAt=gridlock.plans.get(a).replanAt;gridlock.plans.delete(a);}
-        if(a.gridlockRetire?.set===set&&!a.kill)delete a.gridlockRetire;
-      }
-    }
-    gridlock.stats.active=gridlock.active.size;
-  }
-  function detectGridlocks(agents,cycles,seconds){
-    const road=new Set(agents.filter(a=>a.type!=='walk'&&!a.kill));
-    const foreign=a=>{
-      if(!road.has(a)||!!a.playerBlocker&&!a.playerBlocker.kill||
-        ['red','amber','ped','player','noExit'].includes(a.holdReason)||!!a.next?.blocked||
-        a.holdReason==='exitFull'&&!waitGraph.get(a)?.size)return true;
-      const c=controls.get(a.e*2+a.dir);
-      return !!(c?.j.signal&&a.controlPassed!==c&&signalPhase(c,seconds).vehicle!==2);
-    };
-    function activate(members,kind,root){
-      const m=root.movement?.active?root.movement:root.controlMovement;
-      let j=m?.junction||root.movement?.junction||controls.get(root.e*2+root.dir)?.j||nearestBox(graph.edges[root.e],root.dir);
-      if(!j)for(const a of members){j=a.movement?.junction||controls.get(a.e*2+a.dir)?.j||nearestBox(graph.edges[a.e],a.dir);if(j)break;}
-      const exit=gridExit(root),exitRef=exit<0?root.e*2+root.dir:exit;if(!j)return;
-      const key=j.x+','+j.z+'/'+exitRef;if(gridlock.active.has(key))return;
-      const set={j,exitRef,kind,since:seconds,acted:false,members:new Map(),retiring:null};
-      for(const a of members)set.members.set(a,{x:a.x,z:a.z,length:2*vehicleHalfLength(a),done:false});
-      gridlock.active.set(key,set);gridlock.stats.activations++;gridlock.stats[kind]++;
-      state.gridlockLog.push({t:seconds,box:{x:j.x,z:j.z},kind,ids:[...members].map(a=>a.audioId).sort((a,b)=>a-b),step:gridlock.stats.activations,exitRef});
-      if(state.gridlockLog.length>2000)state.gridlockLog.splice(0,state.gridlockLog.length-2000);
-    }
-    for(const cycle of cycles){
-      if(cycle.length&&cycle.every(a=>!foreign(a)&&(a.stationary||0)>=GRIDLOCK.T_G))
-        activate(cycle,'cycle',[...cycle].sort(gridOrder)[0]);
-    }
-    for(const a of road){
-      if((a.stationary||0)<GRIDLOCK.T_G||foreign(a))continue;
-      const members=new Set(),visiting=new Set(),roots=[];
-      function follow(b){
-        if(foreign(b)||visiting.has(b))return false;
-        if(members.has(b))return true;
-        members.add(b);visiting.add(b);
-        const next=waitGraph.get(b);
-        if(!next?.size){visiting.delete(b);if((b.stationary||0)<GRIDLOCK.T_G)return false;roots.push(b);return true;}
-        for(const c of next)if(!follow(c))return false;
-        visiting.delete(b);return true;
-      }
-      if(follow(a)&&roots.length)activate(members,'chain',roots.sort(gridOrder)[0]);
-    }
-    gridlock.stats.active=gridlock.active.size;
-  }
-  function gridPathClear(a,m){
-    if(!m||!a.next||!exitRoom(a).ok)return false;
-    const position=movementPosition(a,m);
-    for(const b of gridlock.bodies)if(b!==a&&!b.kill&&
-      (vehicleOverlap(a,b)||conflicts.blockedPath(m,position,b)))return false;
-    return true;
-  }
-  function gridPass(a,m,seconds){
-    const pass=gridlock.passes.get(a);if(!pass)return false;
-    if(seconds>pass.until||a.e*2+a.dir!==pass.ref){gridlock.passes.delete(a);return false;}
-    return gridPathClear(a,m);
-  }
-  function breakGridlocks(seconds){
-    for(const set of gridlock.active.values()){
-      const members=[...set.members].filter(([a,o])=>!o.done&&!a.kill).map(([a])=>a).sort(gridOrder);
-      if(!set.acted){
-        for(const a of members){
-          const c=controls.get(a.e*2+a.dir),m=a.movement?.active?a.movement:a.controlMovement;
-          if(!c||!state.get(c.j)?.owners.has(a)&&gridHeld(a,c.j)||!gridPathClear(a,m))continue;
-          gridlock.passes.set(a,{set,until:seconds+GRIDLOCK.PASS_S,ref:a.e*2+a.dir});
-          gridlock.stats.passes++;set.acted=true;break;
-        }
-        if(!set.acted)for(const a of members){
-          const ref=a.e*2+a.dir,c=controls.get(ref),m=a.movement;
-          if(!c||a.controlPassed!==c||!m?.active||m.approach!==ref)continue;
-          let first=Infinity;
-          for(const b of gridlock.bodies){if(b===a)continue;const bm=b.movement?.active?b.movement:b.controlMovement;
-            const hit=bm&&conflicts.conflict(m,bm);if(hit)first=Math.min(first,hit.pA);}
-          if(!Number.isFinite(first)||movementPosition(a,m)>=first-vehicleHalfLength(a)-1)continue;
-          const edge=graph.edges[a.e],node=graph.nodes[a.dir?edge.a:edge.b];
-          for(const r of node.out){
-            if((r>>1)===a.e||r===set.exitRef||r===(a.next?.e*2+a.next?.dir)||!legalAlternate(a,r))continue;
-            const next={e:r>>1,dir:r&1},route=routeFor(a,next);
-            if(!route||route.at(-1).ref===set.exitRef||!exitRoom(a,next).ok)continue;
-            edgePoint(edge,a.dir,edge.L,p);edgePoint(graph.edges[next.e],next.dir,0,q);
-            next.cos=p.tx*q.tx+p.tz*q.tz;next.turn=p.tx*q.tz-p.tz*q.tx;
-            release(a,c.j);a.controlPassed=null;a.controlMovement=null;a.exitSlot=null;a.next=next;
-            a.rb=Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4),edge.L*.4,graph.edges[next.e].L*.4));
-            gridlock.plans.set(a,{set,replanAt:a.replanAt});a.replanAt=Infinity;a.replanRequest=false;
-            gridlock.stats.replans++;set.acted=true;break;
-          }
-          if(set.acted)break;
-        }
-      }
-      if(seconds-set.since<GRIDLOCK.RETIRE_AFTER||set.retiring&&!set.retiring.kill)continue;
-      const a=members.find(a=>(a.stationary||0)>=GRIDLOCK.T_G);
-      if(a){a.gridlockRetire={set,at:null,progress:0,counted:false};set.retiring=a;}
-    }
   }
   function breakRings(agents,seconds=trafficNow()){
     let escalations=0;
@@ -582,10 +448,6 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(!a.controlPassed){release(a);a.replanRequest=true;escalations++;}
     }
     const cycles=findWaitCycles(agents);
-    if(gridlock.active.size)endGridlocks(agents);
-    // Detection reuses the graph just built above and never mutates an agent.
-    detectGridlocks(agents,cycles,seconds);
-    if(gridlock.active.size){gridlock.bodies=agents;breakGridlocks(seconds);}
     let actions=0;
     for(const cycle of cycles){let changed=false;
       const active=cycle.filter(a=>a.type!=='walk'&&!a.kill&&(a.stationary||0)>15);
@@ -624,7 +486,6 @@ export function createJunctionControl(graph, roadNet = {}) {
   function mergeBound(a){
     let bound=Infinity;const ref=a.e*2+a.dir;
     a.mergeBlocker=null;
-    if(gridlock.passes.size&&gridPass(a,a.movement,trafficNow()))return bound;
     if(!a.mergeOrders)return bound;
     for(let i=a.mergeOrders.length-1;i>=0;i--){
       const {leader,movement,leaderMovement}=a.mergeOrders[i],lr=leader.e*2+leader.dir;
@@ -642,11 +503,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     const front=vehicleHalfLength(a)+.2, distance=c.stop-front-.5-a.s;
     // A vehicle committed past the line clears the junction even if the phase changes.
     if(a.controlPassed===c) {a.stopAt=Infinity;return Infinity;}
-    if(gridlock.active.size&&!state.get(c.j).owners.has(a)&&gridHeld(a,c.j)){
-      a.holdReason='gridHold';a.signalWaiting=true;a.stopDistance=Math.max(0,distance);a.stopAt=c.stop-front-.5;
-      return Math.sqrt(7*Math.max(0,distance));
-    }
-    if(distance < -.5&&!gridlock.plans.has(a)) {
+    if(distance < -.5) {
       const s=state.get(c.j),m=movementOf(a,c);a.controlPassed=c;a.stopAt=Infinity;
       if(!s.owners.has(a)){freezeLane(a);a.movement={...m,grantAt:seconds,active:true,junction:c.j};s.owners.add(a);s.movements.set(a,a.movement);}
       return Infinity;
@@ -659,8 +516,6 @@ export function createJunctionControl(graph, roadNet = {}) {
     const s=state.get(c.j);
     if(!prepared)releaseOwners(c.j,s);
     const candidate=movementOf(a,c);
-    const priority=gridlock.passes.size&&gridPass(a,candidate,seconds);
-    if(priority){blocked=false;a.holdReason=null;}
     if(c.j.signal&&phase.vehicle===2&&candidate.rank===2&&distance<2&&!s.owners.has(a)&&exitRoom(a).ok){
       a.turnGreenWait=(a.turnGreenWait||0)+Math.max(0,Math.min(.25,seconds-(a.turnGreenAt??seconds)));a.turnGreenAt=seconds;
       if(a.turnGreenWait>=12&&!s.forced)s.forced=a;
@@ -668,14 +523,13 @@ export function createJunctionControl(graph, roadNet = {}) {
     // prepare() releases once per tick. Synthetic direct limit callers may also
     // observe an owner that has physically cleared; conflict checks skip it.
     for(const owner of s.owners){
-      if(priority)break;
       if(owner===a)continue;const om=s.movements.get(owner),hit=om&&conflicts.conflict(om,candidate);
       const pos=movementPosition(owner,om);
       if(hit&&(hit.following?(om.approach===candidate.approach&&pos<0||conflicts.followBound(om,candidate,pos)<movementPosition(a,candidate)+.5):pos<hit.pA+(hit.body?.5:vehicleHalfLength(owner)+1))){blocked=true;a.holdReason='conflict';a.conflictBlocker=owner;break;}
     }
     if(s.forced&&(s.forced.kill||!exitRoom(s.forced).ok||signalPhase(controls.get(s.forced.e*2+s.forced.dir),seconds).vehicle!==2))s.forced=null;
-    if(!priority&&!blocked&&s.forced&&s.forced!==a&&candidate.approach!==s.forced.e*2+s.forced.dir&&movementConflict(candidate,movementOf(s.forced,c))){blocked=true;a.holdReason='forcedGap';a.yieldBlocker=s.forced;}
-    if(!priority&&!blocked&&c.j.signal&&candidate.rank===2&&s.forced!==a) {
+    if(!blocked&&s.forced&&s.forced!==a&&candidate.approach!==s.forced.e*2+s.forced.dir&&movementConflict(candidate,movementOf(s.forced,c))){blocked=true;a.holdReason='forcedGap';a.yieldBlocker=s.forced;}
+    if(!blocked&&c.j.signal&&candidate.rank===2&&s.forced!==a) {
       const incoming=s.approaching.find(b=>{
         if(b===a||b.controlPassed||b.e===a.e&&b.dir===a.dir||b!==queues.get(b.e*2+b.dir))return false;
         const bc=controls.get(b.e*2+b.dir);if(!bc||bc.j!==c.j||signalPhase(bc,seconds).vehicle!==2)return false;
@@ -693,7 +547,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(!exitRoom(a).ok){blocked=true;a.holdReason='exitFull';if(s.forced===a)s.forced=null;}
     }
     let yieldBlocked=false;
-    if(!priority&&!c.j.signal && !s.owners.has(a)) {
+    if(!c.j.signal && !s.owners.has(a)) {
       yieldBlocked=s.elected ? !s.elected.has(a) : false;
     }
     // Signalized junctions never serialize both greens through the old 40 s starvation override.
@@ -755,7 +609,6 @@ export function createJunctionControl(graph, roadNet = {}) {
       const c=controls.get(a.e*2+a.dir);
       if(c && c.stop-a.s>0 && c.stop-a.s<20){a.arrivedAt??=seconds;state.get(c.j).approaching.push(a);}else a.arrivedAt=null;
     }
-    if(gridlock.active.size){gridlock.bodies=agents;endGridlocks(agents);}
     for(const [j,s] of state){releaseOwners(j,s);elect(j,s,seconds);}
     if(seconds-breakerAt>=1||seconds<breakerAt){breakerAt=seconds;breakRings(agents,seconds);}
   }
@@ -771,5 +624,5 @@ export function createJunctionControl(graph, roadNet = {}) {
     }return bad;
   }
 
-  return { controls, walkControls, limit, state, closedRoundabouts, walkTurnbackBoxes, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,mergeBound,gridlock };
+  return { controls, walkControls, limit, state, closedRoundabouts, walkTurnbackBoxes, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,mergeBound };
 }
