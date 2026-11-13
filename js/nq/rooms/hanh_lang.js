@@ -58,7 +58,7 @@ export function buildCell({tier=1,lang='vi'}={}) {
       });
       group.add(batch);
     }
-    if(tier>=2)group.add(new THREE.HemisphereLight('#fff8e7','#f5e4be',.7));
+    if(tier>=2){const fill=new THREE.HemisphereLight('#fff8e7','#f5e4be',.7);fill.userData.nqFill=true;group.add(fill);}
     const tiles = canvasTexture({width:128,height:128,tracker,draw:ctx=>{
       ctx.fillStyle='#fff9e9';ctx.fillRect(0,0,128,128);ctx.fillStyle='#d8c7a7';ctx.fillRect(2,2,60,60);ctx.fillRect(66,66,60,60);
       ctx.fillStyle='#a98c66';for(const [x,y] of [[59,59],[123,123]]) {ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();}
@@ -81,6 +81,7 @@ export function buildCell({tier=1,lang='vi'}={}) {
     const painters=[];
     for (const r of CELL.rects.filter(r=>r.prop==='notice')) {
       const texture=canvasTexture({width:640,height:512,tracker,draw:ctx=>{ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,640,512);}});
+      if(tier>=2){texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.anisotropy=8;}
       const ctx=texture.image.getContext('2d'), index=r.o.text;
       painters.push(()=>{
         if(disposed)return;
