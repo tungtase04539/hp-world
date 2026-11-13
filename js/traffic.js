@@ -1,6 +1,6 @@
 import { advanceTrafficPose } from './traffic_pose.js';
 import { laneTurnPoint, lanePoint } from './traffic_path.js';
-import { createJunctionControl } from './traffic_control.js';
+import { createJunctionControl, GRIDLOCK } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
 import * as THREE from 'three';
@@ -918,8 +918,20 @@ export function createTraffic(scene, world, opts = {}) {
       }
     if(!wasKilled && a.kill)recovered++;
   }
+  function stepGridlockRetire(a){
+    const r=a.gridlockRetire;
+    recoverySphere.center.set(a.x,(a.y??2)+1,a.z);
+    const visible=!hasRecoveryView||recoveryFrustum.intersectsSphere(recoverySphere);
+    if(visible&&!junctionControl.gridlock.retireInView)return false;
+    const now=trafficNow();r.at??=now;
+    r.progress=Math.max(r.progress,Math.min(1,(now-r.at)/GRIDLOCK.FADE_S));
+    a.v=0;
+    if(r.progress>=1){a.kill=true;junctionControl.gridlock.retired(a);recovered++;}
+    return true;
+  }
   function stepAgent(a, dt, px, pz) {
     const e = edges[a.e];
+    if(a.gridlockRetire&&stepGridlockRetire(a))return;
     if (a.retire?.anchor){stepRetired(a,dt);return;}
     if (a.type==='walk' && stepCrossing(a,dt)) return;
     if(a.progressAt==null){a.progressEdge=a.e;a.progressDir=a.dir;a.progressS=a.s;a.progressAt=logicMs;}
@@ -1176,13 +1188,15 @@ export function createTraffic(scene, world, opts = {}) {
         a.wamp = (a.wamp ?? wt) + (wt - (a.wamp ?? wt)) * Math.min(1, dt * 5);
         if (riderSkin) continue; // NPC4 renders this same D16 agent and its zebra/signal path.
       }
+      const sinking=a.gridlockRetire?.progress||0,remaining=1-sinking;
+      if(sinking){sx*=remaining;sy*=remaining;sz*=remaining;}
       const arr = g.arr, o = g.n * STRIDE;
       const ch = pose.ch ?? Math.cos(pose.h), shh = pose.sh ?? Math.sin(pose.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
       // R = Ry(h)·Rz(lean)·S (cột-trước như Matrix4.elements)
       arr[o] = ch * cl * sx; arr[o + 1] = sl * sx; arr[o + 2] = -shh * cl * sx; arr[o + 3] = 0;
       arr[o + 4] = -ch * sl * sy; arr[o + 5] = cl * sy; arr[o + 6] = shh * sl * sy; arr[o + 7] = 0;
       arr[o + 8] = shh * sz; arr[o + 9] = 0; arr[o + 10] = ch * sz; arr[o + 11] = 0;
-      arr[o + 12] = pose.x; arr[o + 13] = a.y; arr[o + 14] = pose.z; arr[o + 15] = 1;
+      arr[o + 12] = pose.x; arr[o + 13] = a.y-sinking*2; arr[o + 14] = pose.z; arr[o + 15] = 1;
       arr[o + 16] = a.paint.r; arr[o + 17] = a.paint.g; arr[o + 18] = a.paint.b;
       arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
       arr[o + 22] = a.shirt2.r; arr[o + 23] = a.shirt2.g; arr[o + 24] = a.shirt2.b;
@@ -1191,12 +1205,12 @@ export function createTraffic(scene, world, opts = {}) {
       arr[o + 27] = a.opt || 0;
       g.n++;
       // bóng tiếp đất: elip (rx, rz) của mô hình gần, theo hướng xe (không nghiêng theo lean)
-      const shp = a.grp.sh, ks = a.type === 'walk' ? (a.sc || 1) : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;   // elip của mô hình GẦN theo kiểu (đã đúng kích thước — không nhân scale LOD xa)
+      const shp = a.grp.sh, ks = a.type === 'walk' ? (a.sc || 1) : remaining, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;   // elip của mô hình GẦN theo kiểu (đã đúng kích thước — không nhân scale LOD xa)
       sa[q] = ch * rx; sa[q + 1] = 0; sa[q + 2] = -shh * rx; sa[q + 3] = 0;
       sa[q + 4] = 0; sa[q + 5] = 1; sa[q + 6] = 0; sa[q + 7] = 0;
       sa[q + 8] = shh * rz; sa[q + 9] = 0; sa[q + 10] = ch * rz; sa[q + 11] = 0;
       sa[q + 12] = pose.x; sa[q + 13] = a.y; sa[q + 14] = pose.z; sa[q + 15] = 1;
-      sa[q + 16] = shp[2];
+      sa[q + 16] = shp[2]*remaining;
       ns++;
     }
     for (const k in groups) {
@@ -1304,6 +1318,7 @@ export function createTraffic(scene, world, opts = {}) {
     stats.bikes = nb; stats.cars = nc; stats.walkers = nw;
     msEMA += (performance.now() - now - msEMA) * 0.05;   // chi phí CPU trung bình/khung (ms) — __hp.traffic.stats().ms
     stats.recovered=recovered;
+    stats.gridlock=junctionControl.gridlock.stats;
     stats.ms = +msEMA.toFixed(3);
     return stats;
   }
