@@ -1,3 +1,8 @@
+## 2026-11-13 LTSTADaFU — pin nguồn và ánh sáng khán đài
+
+- Khi rebake provenance trên Mac arm64, so payload với artifact cũ trước khi thay: generator CITYX có thể lệch bit cuối số thực dù chạy BASE/HEAD cho cùng graph. Sinh cả hai ra scratch ngoài repo, giữ nguyên payload đã phát hành, chỉ lấy hash nguồn mới rồi gzip portable và chạy validator thật.
+- Vật liệu đêm riêng của landmark phải đăng ký vào `world.facadeMats` ở **mỗi** build, kể cả khi canvas/material đã cache ở module. Thuộc tính chuẩn `emissiveMap`/`emissive` đi qua worker/IndexedDB; shader callback riêng không được serialize. Atlas ghế chia ba dải V giữ ba màu cùng một call, U vẫn lặp đúng pitch .50 m.
+
 ## 2026-11-13 CIFIX68 — NQ15 đã được nối đồng bộ trước dispatch
 
 - Đúng lệnh CI `node --test --test-concurrency=1 tests/nq/nq15_sync.test.mjs` đã đạt 29/0/0 trên base ghim `11122f1d4be9bf832e9c150bca0ff5c97d86fc29`. NQ15 chỉ thêm loader; glue cũ nhận module namespace nhưng không gọi `createNqSync`. NQ15FU `77b5548c` đã nối factory, bus/pull và vòng đời trước job; không sửa lại runtime hoặc test đích đang xanh.
