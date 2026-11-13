@@ -2594,6 +2594,20 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     thì trần việc khác = 1,0×ncpu + measureOwnLoad (tải của chính việc đo nằm trong load1).
     (d) Đặc tả đợt sau phải chịu được thay đổi do gộp: điều kiện "NOT tệp chứa X" (NQ13 pages_manifest content/nq) vỡ khi gói anh em đã thêm
     X ⇒ ghim đúng dòng của mình; regex 'export function' trượt 'export async function' ⇒ viết '(?:async )?'.
+105. **13/11 trưa: lỗi thư viện chung làm hỏng gói song song, FU mồ côi, ngưỡng pool, backtick trong shell** —
+    (a) R1a/R1c/R1d (3 góc vành A, mỗi gói ~1 giờ) cùng NO-GO vì tools/gfx/ring_lib/cell.mjs chung trả height/floors null. Gói chia theo
+    vùng mà dùng chung thư viện ⇒ đặc tả phải có bước PRECONDITION đầu tiên: chạy hàm chung trên 1 khoá, kiểm schema sâu, sai thì NO-GO
+    ngay (vài phút thay vì 1 giờ × N). Sửa gốc một lần (R1aF), các gói còn lại chạy lại thành <tag>R với deps R1aF + "git merge fix/<tag>"
+    (không mở <tag>F trùng nhau).
+    (b) FU của gói đã bị thay (NQ09FU chờ NOIBO_MERGED NQ09, nhưng NQ09 đã thay bằng NQ09F + NQ09FFU) nằm trong queue-vps2 lúc apinew
+    0 USD ⇒ VPS2_SEND_FAIL mỗi 3 phút, không bao giờ chạy. Khi biến thể F gộp: ABANDON mọi FU của tag gốc (đổi .job.cancelled + dòng ABANDON).
+    (c) selfcheck báo "rò bộ nhớ nhân" khi pool tổng > 8 GB; sau khi tắt Docker nền ổn định là nonpaged 3,3 + paged ~5 GB ⇒ báo giả mỗi
+    lượt. Nâng ngưỡng lên 10 GB (rò cũ 2,8 GB/ngày vẫn bắt trong < 1 ngày); chỉ số rò thật là nonpaged.
+    (d) Viết nội dung đặc tả có `lệnh` bằng chuỗi nháy kép trong bash ⇒ backtick thành thay thế lệnh: lệnh chạy thật trong cwd và chữ
+    mất khỏi tệp. Cùng loại với #103 (thoát ký tự). Nội dung đặc tả luôn ghi bằng tệp script (Write) rồi chạy, không nhúng vào chuỗi shell.
+    (e) Kiểm định phát hành (RELH) phát hiện lối chơi v2 trên noibo chỉ bật bằng ?v2=1 ⇒ phạm vi "lối chơi v2 đã xong" của 17/11 cần gói
+    bật mặc định (V2DEF) gộp trước đóng băng. Bài học: khi chủ dự án chốt phạm vi phát hành theo tính năng, kiểm ngay cờ mặc định của
+    từng tính năng trên nhánh tích hợp, không đợi tới kiểm định cuối.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
