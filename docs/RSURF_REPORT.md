@@ -90,4 +90,6 @@ RSEAMR phải gọi portSurfaceKind, không dùng source để suy class; dùng 
 
 Tile ownership không chứng minh một cell có geometry ở seam; phải lấy primitive từ mọi tile và clip theo cell thật. R0 graph giữ class và các phố bị inventory bỏ vì core coverage. Empty-emission có thể là ray miss tại cap Float32, nên cần xem triangle và lượng tử vị trí trước khi loại cả cell. Terrain-water và OSM-water phải giữ hai cờ riêng; mọi ngoại lệ corridor phải có R0 provenance và số đếm công khai. KNOWLEDGE.md được giữ read-only theo task.
 
+ĐÍNH CHÍNH (RSURFRFU, 2026-11-13): thiếu đầu vào A5 đã được đóng bởi RSURFRFU — full p95 đo lại = 18003 ms (dòng RSURF_MS_PER_CELL ở trên); các câu "chưa đo được", "full=unavailable" và dòng STATUS NO-GO bên dưới là lịch sử của RSURFR, không còn hiệu lực.
+
 STATUS: NO-GO: A5 full-cell timing input missing (pinned Overture CSV or RSURF row/context partitions)
