@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "package": "D9",
+ "job": "ngu_dan_bien (content/v2/jobs.json, seaGated)",
+ "consumers": [
+  "G6b"
+ ],
+ "flow": [
+  "walk to the fishing landing board (Ngọc Hải side) → \"Ra khơi\" prompt (D1 service prompt pattern)",
+  "boat spawns at a mooring slot, player boards (fade 220 ms)",
+  "steer to a fishing area: map pin + gulls circling + ripple patch on the water",
+  "anchor (2 s anchor-drop animation, rope ribbon)",
+  "pick gear (throw net / gill net / hand line) → mini-game",
+  "return: catch crates visible on deck; sell at the landing (Cá về bến event)"
+ ],
+ "camera": {
+  "steer": {
+   "follow": "behind + above, distance 9 m (skiff) / 14 m (trawler), height 4 / 6 m, FOV 60, lag 0.25 s",
+   "horizonRule": "horizon at 38–42 % from the top"
+  },
+  "fish": {
+   "frame": "over-the-shoulder from the stern, 5 m back, 2.5 m up, looking along the cast direction; net target ring on the water",
+   "wide": "during the haul: pull back to 8 m"
+  }
+ },
+ "areas": {
+  "nearshore": {
+   "distM": [
+    300,
+    1500
+   ],
+   "depthM": [
+    3,
+    8
+   ],
+   "look": "olive-brown water, gulls 2–4, small boats around"
+  },
+  "offshore": {
+   "distM": [
+    1500,
+    4500
+   ],
+   "depthM": [
+    8,
+    15
+   ],
+   "look": "grey-olive water, longer swell, trawlers with lamp racks at night"
+  }
+ },
+ "controls": {
+  "pc": {
+   "throttle": "W / S",
+   "rudder": "A / D",
+   "anchor": "Space (hold 0.4 s)",
+   "interact": "E",
+   "gear": "1 / 2 / 3 or mouse wheel",
+   "cast": "hold LMB to charge power, release to cast; mouse aims",
+   "haul": "tap LMB in rhythm (quality meter from D1 job HUD)",
+   "camera": "RMB drag orbit"
+  },
+  "touch": {
+   "layout": "390 × 844 portrait and landscape; safe areas respected",
+   "left": "virtual stick Ø 120 (bottom-left, 24 from edges): up/down = throttle, left/right = rudder",
+   "right": [
+    "primary action button Ø 72 (bottom-right): hold to charge cast / tap to haul",
+    "anchor button Ø 52 above it",
+    "gear switch Ø 44 (3 segments) left of the primary"
+   ],
+   "hitTargets": "≥ 44 px, spacing ≥ 8 (D1 rule)"
+  }
+ },
+ "hud": "D1 job HUD (rank, quality meter, timer) + D2 icons for gear (request to D2: gear.throw_net, gear.gill_net, gear.hand_line, boat.anchor) — no new HUD style here",
+ "feedback": {
+  "castSplash": "ring splash card + 0.3 s foam decal",
+  "netSink": "net ribbons sink 1.2 s",
+  "bite": "float bobs + small ripple ring every 0.8 s",
+  "haulGood": "fish flicker cards in the net + spray",
+  "haulMiss": "empty net drip particles",
+  "weather": "thunderstorm / cold states close the offshore area (boat warning toast, D1 street-event toast style)"
+ },
+ "states": {
+  "dayNight": "night trips only for tho_ca+ (lamp kit); boats show masthead lamps",
+  "rain": "drizzle +10 % (like river) is G6b balance, visual = rain rings on the sea (XD6 ripples)"
+ },
+ "acceptance": [
+  "job hidden when ?doson or the M2 sea flag is off",
+  "boat cannot leave the soft world edge (6 km) — server side",
+  "T1: boat + sea within the zone call budget (boats ≤ 2 calls, sea ≤ 2 calls)"
+ ]
+}

@@ -7,6 +7,7 @@ import { createSchoolSignAtlas, createSchoolSignMesh } from './signs.js';
 import { createFlagLayer } from './flags.js';
 import { createDecorLayer } from './decor.js';
 import { createDecorWindow } from './window.js';
+import { claimPoly } from '../claims.js';
 
 export const STREAM = BUILD_STREAM;
 export const CALL_CAP = Object.freeze({ 3: 10, 2: 10, 1: 8, 0: 6 });
@@ -93,7 +94,7 @@ function textureMiB(textures) {
  * @param {number} deps.tier Explicit quality tier, integer 0..3.
  * @param {Array} deps.schools School data; planned once per initialization.
  * @param {Array} [deps.anchors=[]] Existing school gates, decoration only.
- * @param {object} deps.names Bilingual school names indexed by school ID.
+ * @param {object} deps.names Registered content table of bilingual school names indexed by school ID.
  * @param {string} [deps.lang='vi'] Sign and banner language.
  * @param {object} deps.decorTable Parsed school decoration JSON.
  * @param {object} deps.ceremonyTable Validated NQ06 ceremony table.
@@ -159,6 +160,13 @@ export function initSchools(world, deps) {
   let colliderCount = 0;
   for (const row of rows) {
     const p = row.planned;
+    if (row.school.zone === 'core') {
+      // Props are built after schools. Mark the entrance as open space so the
+      // shared parking planner rejects whole car owners before emitting them.
+      const g = p.gate, nx = Math.sin(g.th), nz = Math.cos(g.th), half = g.w / 2 + 1;
+      const at = (d, side) => [g.x + nx * d + nz * side, g.z + nz * d - nx * side];
+      claimPoly([at(4.5, -half), at(4.5, half), at(-4.5, half), at(-4.5, -half)], 'plaza', 'school_access_' + row.school.id);
+    }
     for (const c of p.colliders) if (c.k === 'gate') { addCollider(c.x, c.z, c.r); colliderCount++; }
     // Reserve the circle budget for the entrance and boundary. Building solids
     // use the exact static polygon API; tree/flag visuals add no circle owners.

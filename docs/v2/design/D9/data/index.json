@@ -1,0 +1,19 @@
+{
+ "package": "D9",
+ "files": {
+  "corridor.json": "M1: path, sections (family mix, overlays, vegetation, lamps), km posts, bridges, junctions, quarters, bus stop proposals",
+  "cross_sections.json": "M1/XB6: road cross-sections (OSM-checked widths) + named town roads → class/section/overlay",
+  "dressing_rules.json": "M1/M2/XB5: D9 overlays in the XD3 schema + per-TIER caps + priority",
+  "items.json": "M1/M2/XB5: new street/beach/field items (parts grammar) + colour tokens",
+  "vegetation.json": "XB6/M1/M2: coastal species addendum to XD4",
+  "kits_coastal.json": "XD7/XB1/XB2/M1/M2: coastal sub-kits on XD2 kits + district mix",
+  "materials_coast.json": "XB3/X0e/M2: material tokens (XD1 schema) + sea water look",
+  "coast.json": "M2/G6b/H4: beaches (labels, profiles, groynes, buoy lines), seafront roads, fishing landing, sea zones, night",
+  "landmarks.json": "js/lm builder (M2 or follow-up), G16: look sheets with positions and budgets",
+  "boats.json": "G6b/M2/D7: boat catalogue, rank map, gear, budgets",
+  "g6b_visual.json": "G6b: flow, camera, controls PC/touch, feedback",
+  "so_proposal.json": "M2/G16: Sổ rows, places zone, transit stops (proposals)",
+  "golden_scenes.json": "H4/X0c: 6 Đồ Sơn golden scenes with eye positions",
+  "sv_coords_doson.js": "owner: Street View capture list (copy over tools/streetview-capture/coords.js); internal comparison only"
+ }
+}
