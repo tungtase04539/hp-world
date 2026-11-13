@@ -1,0 +1,236 @@
+{
+ "version": 1,
+ "package": "D9",
+ "consumers": [
+  "G6b",
+  "M2 (moorings)",
+  "D7 (shares hull conventions with đò/ferry)"
+ ],
+ "note": "Hull geometry is procedural (station curves) like js/vehicles.js boats; one material class \"boat\" (texture array: ds_mat_boat_paint_atlas cells + basket weave) so a fleet batches to ≤ 4 calls. No registration numbers, no names, no flags (OQ8).",
+ "ds_boat_thung": {
+  "vi": "thúng chai",
+  "role": "shore ferrying of catch at the fishing landing; NPC idle + G6b hoc_viec errands",
+  "dims": {
+   "diameter": [
+    2,
+    2.4
+   ],
+   "depth": 0.55,
+   "rim": 0.06
+  },
+  "crew": [
+   1,
+   2
+  ],
+  "parts": [
+   "bowl: lathe-revolved profile (flat bottom Ø ×0.7, wall flare 15°), 12–16 segments",
+   "rim ring Ø+0.06 tre",
+   "1 paddle 1.8 m",
+   "optional cargo: 1–3 plastic baskets"
+  ],
+  "materials": {
+   "hull": "prop.basket_tar",
+   "rim": "ds.tre"
+  },
+  "tri": {
+   "T3": 800,
+   "T2": 700,
+   "T2M": 400,
+   "T1": 200,
+   "T0": 80
+  },
+  "states": [
+   "beached",
+   "floating",
+   "rowed (spin wobble ±6°)"
+  ]
+ },
+ "ds_boat_skiff": {
+  "vi": "thuyền gỗ nhỏ máy đuôi tôm",
+  "role": "G6b player boat for Thợ (rented) and Thợ cả; NPC nearshore fishers",
+  "dims": {
+   "L": [
+    6.5,
+    7.5
+   ],
+   "B": [
+    1.6,
+    1.9
+   ],
+   "D": 0.75,
+   "freeboard": 0.45
+  },
+  "crew": [
+   1,
+   3
+  ],
+  "parts": [
+   "hull: 7 stations, raised sheer at the bow (+0.35), transom stern",
+   "bow eyes decal ds_card_bow_eye both sides, 0.35 m",
+   "2 thwarts + 1 floor grating",
+   "long-tail engine (\"đuôi tôm\"): grey box 0.5 × 0.4 × 0.4 on a pivot, shaft 2.2 m, prop at the end",
+   "optional canvas sun cover on 4 tre poles (p 0.3)",
+   "gear: net pile card or crate"
+  ],
+  "materials": {
+   "hull": "veh.boat_paint atlas cell by seed (teal 0.4 / blue 0.4 / white 0.2) + antifoul cell below the waterline + white sheer strake",
+   "engine": "ds.engine_grey",
+   "fittings": "metal_rust"
+  },
+  "tri": {
+   "T3": 3000,
+   "T2": 2600,
+   "T2M": 1400,
+   "T1": 800,
+   "T0": 200
+  },
+  "states": [
+   "moored",
+   "beached",
+   "underway",
+   "anchored_fishing",
+   "night (masthead white bulb on a 2.5 m tre pole)"
+  ]
+ },
+ "ds_boat_trawler_s": {
+  "vi": "tàu cá vỏ gỗ",
+  "role": "NPC fleet moored off the fishing landing; G6b Chủ own boat (paint chosen by the player from the 4 atlas colours + trim)",
+  "dims": {
+   "L": [
+    11,
+    14
+   ],
+   "B": [
+    3.4,
+    4.2
+   ],
+   "D": 1.6,
+   "freeboard": 0.8
+  },
+  "crew": [
+   3,
+   6
+  ],
+  "parts": [
+   "hull: 9 stations, strong sheer, bow bulwark +0.6",
+   "bow eyes 0.6 m",
+   "wheelhouse aft third 2.4 × 2.2 × 2.0, cream (ds.wheelhouse), 4 windows each side, roof rail",
+   "mast 6 m + boom 4 m, rigging lines as ribbons",
+   "lamp rack (squid/light fishing): 2 rails of 6–12 bulbs on the mast/boom, p 0.5",
+   "tyre fenders 4–6 per side",
+   "deck: net piles, floats, baskets, ice boxes"
+  ],
+  "materials": {
+   "hull": "veh.boat_paint atlas",
+   "house": "ds.wheelhouse",
+   "fittings": "metal_rust + ds.engine_grey"
+  },
+  "tri": {
+   "T3": 8000,
+   "T2": 6500,
+   "T2M": 3500,
+   "T1": 2000,
+   "T0": 400
+  },
+  "states": [
+   "moored (anchor + stern line to a buoy)",
+   "underway (bow wave card, wake ribbon)",
+   "night (masthead white, lamp rack emissive L1 + 1 L2 point on T3/T2 within 300 m)"
+  ]
+ },
+ "ds_boat_trawler_s_passenger": {
+  "vi": "tàu chở khách nhỏ (biến thể Chủ)",
+  "base": "ds_boat_trawler_s",
+  "role": "GDD: Chủ = own boat that can carry passengers — Hòn Dấu run from Bến Nghiêng (legacy NPC line)",
+  "delta": [
+   "deck canopy 6 × 3.2 m on 6 posts (canvas fb.* tokens)",
+   "2 benches each side, 8 seats",
+   "life rings 2 (ds.float_orange) on the wheelhouse",
+   "no lamp rack"
+  ],
+  "tri": {
+   "T3": 8500,
+   "T2": 7000,
+   "T2M": 3800,
+   "T1": 2200,
+   "T0": 420
+  }
+ },
+ "rankMap": {
+  "hoc_viec": "crew seat on an NPC ds_boat_trawler_s (no own boat)",
+  "tho": "ds_boat_skiff rented at the fishing landing (daily rent, G6b economy)",
+  "tho_ca": "ds_boat_skiff + night net kit (lamp pole, gill net 50 m)",
+  "chu": "own ds_boat_trawler_s or ds_boat_trawler_s_passenger, persistent mooring slot"
+ },
+ "gear": {
+  "throw_net": {
+   "vi": "chài",
+   "openRadiusM": [
+    2.5,
+    3.5
+   ],
+   "mesh": "card ring + radial ribbons",
+   "sinkTimeS": 1.2
+  },
+  "gill_net": {
+   "vi": "lưới rê",
+   "floatLine": "ds_swim_buoy style floats Ø 0.15 every 1.5 m (ds.float_orange / ds.float_white alternating)",
+   "lengthM": [
+    50,
+    200
+   ],
+   "endMarker": "tre pole 2.5 m with a plain orange flag + ds_mooring_buoy"
+  },
+  "pot": {
+   "vi": "lồng bẫy",
+   "size": [
+    0.6,
+    0.3,
+    0.4
+   ],
+   "material": "net card over a wire frame"
+  },
+  "hand_line": {
+   "vi": "câu tay",
+   "reuse": "existing river rod/line (js fish) with a heavier sinker"
+  }
+ },
+ "budgetZone": {
+  "T3": {
+   "visibleBoats": 40,
+   "calls": 4
+  },
+  "T2": {
+   "visibleBoats": 32,
+   "calls": 4
+  },
+  "T2M": {
+   "visibleBoats": 20,
+   "calls": 3
+  },
+  "T1": {
+   "visibleBoats": 12,
+   "calls": 2,
+   "note": "beyond 120 m: one billboard card per boat"
+  },
+  "T0": {
+   "visibleBoats": 6,
+   "calls": 1
+  }
+ },
+ "bob": {
+  "heaveM": [
+   0.05,
+   0.15
+  ],
+  "rollDeg": [
+   2,
+   5
+  ],
+  "pitchDeg": [
+   1,
+   3
+  ],
+  "note": "driven by the M2 wave state; beached boats do not move"
+ }
+}
