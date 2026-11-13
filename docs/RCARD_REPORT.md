@@ -1,140 +1,91 @@
-# RCARD — RS5 ring keys to core cards
+# RCARDF — RCARD fix round (one round)
 
-Pinned BASE/initial HEAD: 194f5a7b33163f27693f21fbf68795b3a9a66194. Branch: mac/RCARD. Native Apple Silicon, Node v24.22.2, arm64. No push, deployment, installation, download, paid API, game server or child agent. Evidence E: /Users/macstudio/hp-world-work/jobs-out/RCARD.
+Final A4 result: **5/6 real positive-diff Apple Metal pairs; NO-GO**. The sixth `most-lod1-buildings` selection class remains unfilled. The sheet contains five real rows and an amplified-diff column; it contains no placeholder cells. Six pairs have not been established, and this run does not prove that all other cameras are impossible.
 
-## Result
+Pinned diff/base: 295ade75dce4e11f32f1f8eb3e14d85db3cbabae. Branch: mac/RCARDF. Apple Silicon arm64, Node v24.22.2. Evidence E: /Users/macstudio/hp-world-work/jobs-out/RCARDF. No push, deployment, restart, install, external network fetch, credential access or child agent. Code is confined to the seven original owned files; this fix round modifies five of them.
 
-All 1,632 A+B checkpoints and 584 owned ring-A payload cells are measured. Verified 137,260 T3 FULL LOD1 patches with zero reconstruction-union mismatches. Retained LOD1 buildings: 972, including six roadside buildings with no card patches. Non-exact keys affect 359 buildings (36.934%); eight buildings (0.823%) change fallback group visibly today. Overflow: zero of 567 card chunks. The full mapping is deterministic; compact JSON is 31014 bytes.
+## Starting state and scope
 
-Mapping union: 11109 keys = 4309 exact + 6503 nearest + 297 no-family. Checkpoint population: {"keys":5793,"exact":3908,"nearest":1588,"noFamily":297,"groupChanged":41}. Payload population: {"keys":11081,"exact":4301,"nearest":6483,"noFamily":297,"groupChanged":41}. Payload-only keys: 5316; checkpoint-only keys: 28. Payload/checkpoint key mismatch cells: 540/584. The union table is required; the old checkpoint key list alone is insufficient for these payloads. Every payload byte/hash still matches its pinned sector inventory. A separate audit checked 7,234 used payload layer metadata references with zero group mismatches (payload-metadata-audit.json).
+Executed the requested `git merge --no-ff fix/RCARD`: already up to date. That local ref points at 194f5a7b33163f27693f21fbf68795b3a9a66194 and contains none of the seven RCARD files. The completed commit recorded by the named original report is 7cf5240a483858fe591a711771d0d9979270ed89 on `mac/RCARD`; merged that commit through its branch with no-ff into this job's own branch. It adds exactly the seven allowed files. No shared RCARD ref or unrelated worktree was changed.
 
-## Inputs / SHA-256
+Read CLAUDE.md, relevant KNOWLEDGE.md host/GPU guidance, the original external RCARD_REPORT.md, both harness files and the accepted mapper/tests. The requested `phaseD/jobs/RCARD.md` is absent from this checkout and the named input/output paths; the original spec itself could not be read. The RCARDF requirements and original report supplied the acceptance gates and original A5 test list. An optional path request was left open while work continued.
 
-| Input | SHA-256 |
-|---|---|
-| Whole card plan (raw gzip; matches binding RB1 row) | c06b998fcc0d09d6c1f47643dc38d7edecf1f61badd4e4df51f5c57ce49ada32 |
-| Whole card plan (gunzipped) | af263f3a7d0ebe70d63dd008c71376c405ee1ba0d88bf1de7d574901521b5d0b |
-| Key extrema raw gzip | 234ddff2d2b9df955467218df99a662065b18c64eae28ca2e755330c6b86c38f |
-| Ordered [checkpoint filename, raw SHA] digest | be6f7ea68504e5ba65e2f13bc2a3f47f285e34aae246dc635d043a989adc07b5 |
-| Verified payload inventory digest | 920f81774da62ed73c16d04e8e90eb757da2b8e5866e6182cb0499e7c63b052d |
-| Core catalogue source | 24f4b3a75662ae972dee57ced1ff3d109c5732001e3aaad529bad3a04329c1aa |
-| Full mapping raw gzip | a10613e8f85d83c3100e2871cbf544d9a95de696ea9adb5075b74383f90f9054 |
-| Compact JSON | 3089abef5dbd9f8418a65f24cb38ad0b3654253cd6a7d466d61237e648217c68 |
-| nw sector (146 owned cells) | b6bf6fe9fef2da02f6238fb0efbd493ac2c189c66879e99e92beaf07f3af8693 |
-| ne sector (146 owned cells) | afdbcf4716680371f149bc190826c5a33201d4bd46518cc116952ea978b09abd |
-| sw sector (146 owned cells) | 3384818831dfe33311506eb5fd669e3c58e68fa05f5c5996571853ce87ba452f |
-| se sector (146 owned cells) | 44dca90fdaec272321bb69907feb1482fc6e49993c846b697c0e81cd850b3140 |
+Accepted mapping/histogram work is preserved. `tools/gfx/ring_cards.mjs` and `docs/gfx/ring_cards.json` match the completed RCARD commit byte-for-byte. Mapping remains 11109 keys (4309 exact, 6503 nearest, 297 no-family), 137260 verified patches, 972 retained LOD1 buildings, 8 fallback-group-changed buildings. Borrowed residual fallback residency remains 0.156250 MiB. No runtime/js, content, payload, factory cap, flag, budget or mapping result changed. The compact JSON retains its original offline pair list; final capture choices and skips are recorded separately in shots.json.
 
-Scale S: /Users/macstudio/hp-world-work/jobs-out/RB1a/run/scale. RB1A_SCALE_DIR fingerprint from the base report: 770ffc9cd1a02bce2c40338ca01585ba5fc47e023db7f3f9f160f31799a4d469. Full per-file bytes/SHAs: inputs.json and run/ring_cards_full.json.gz. Attachment hashes: attachments.json. All 3,489 inventory files verified. Raw input payloads and PNGs are external only.
+## Fixes and remaining gap
 
-## Method / histograms
+1. FACE_TABLE_LIMIT now produces a skip record containing the candidate cell, material rectangle count, all violating faces and factory limits. Selection deduplicates accepted/rejected candidates and advances within the same class. No source geometry is split or discarded. A class exhausted without a real pair fails the run.
+2. Candidate ranking uses viewport-clipped projected area of patches whose fallback group actually changes. Camera placement uses a face containing those patches, 45 m out, eye 1.7 m, pitch 8°, FOV 60. The final native capture rejects changed share 0. Cell 4,-3 now shows 10.561957% changed pixels. Two other cells still measure 0 and are rejected; the sixth class remains unsatisfied.
+3. `pairs.png` has BEFORE / AFTER / amplified-diff columns, one accepted pair per row. The heatmap uses max absolute RGB channel delta, threshold 2, gain 16, warm colours on #10141c, and 2×2 max pooling before reduction. The CPU regression preserves a changed pixel that ordinary nearest-neighbour reduction would miss. Native captures remain unmodified.
+4. RING_CARDS.md now places the requested sentence directly above the proposal: “the six pairs compare fallback-pixel look only, not the published baked cards; do not read them as final facade fidelity”. Proposal stays **no ring card bake**. RS6 retains the material cap 256 and the 306/279/297/297 rectangle findings.
 
-Exact key wins; otherwise same family is mandatory. Frozen weights: wall 8, bayKind 4, window 4, storey 2, closure 2, style 2, age 1. Shop window parses plugin/closure/awning/sign/card/crop/flip, with plugin 2, each other field 1, capped at 4. Tie-breaks: fallback-group mismatch, absolute log aspect ratio rounded to .001, sRGB D65 DeltaE76 rounded to .001, key string. Compare groups by JSON([wallClass,albedo,windowRects,tint]); IDs fallbackN are local namespaces.
+## Six-pair gate table
 
-Payload compactPlan removes per-record cardKeys and compactFaces removes patch.key. Recover from pinned variant seed/context, collision footprint, layout/heights and cardSurfaces. Match T3 FULL patch rectangle, metric width/height, normal/plane and source fallback group. Semantic keys are never guessed from local bank IDs.
+ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version). This exact renderer format is required in both the browser harness and shot tool for every captured image. Tier 3, 1280×720, DPR 1, hour 15, wet 0. Original FULL geometry and runtime card packing/material factory in both arms; all retained LOD1 visible, non-card chunks grey. Include owned ring-A cells intersecting the camera's 315 m disc. No bank overflows were observed.
 
-Histogram keys use the union population; wall m² use checkpoints (payload-only keys have zero checkpoint area); building columns use actual ring-A LOD1 patch keys and include no-card buildings as unaffected. Same/different building counts are complementary. Unmapped keys are different with an explicit unmapped count, not a fabricated DeltaE. Full top-ten changed value pairs and DeltaE buckets are in docs/gfx/ring_cards.json.
+| Pair | Cell | Selection class | LOD1 buildings | Calls B/A | Tris B/A | Changed share (>2 any channel) | Mean absolute RGB diff (byte) | BEFORE control pixels |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| 1 | 4,5 | largest-visible-changed-area-1 | 3 | 13/13 | 29431/29431 | 6.527561% | 0.356223 | 0 |
+| 2 | 3,5 | largest-visible-changed-area-2 | 3 | 7/7 | 19130/19130 | 4.581055% | 0.944748 | 0 |
+| 3 | 4,-3 | largest-visible-changed-area-3 | 2 | 12/12 | 28445/28445 | 10.561957% | 0.716787 | 0 |
+| 4 | -1,8 | median-nonzero-visible-area | 2 | 7/7 | 11328/11328 | 0.924479% | 0.186128 | 0 |
+| 5 | 3,-2 | lowest-nonzero-visible-area | 3 | 16/16 | 31032/31032 | 1.870009% | 0.118811 | 0 |
+| 6 | unfilled | most-lod1-buildings | unmeasured | — | — | — | — | — |
 
-| Field | Different keys | Wall m² | Affected LOD1 buildings |
-|---|---:|---:|---:|
-| family | 297 | 16371322.566 | 18 |
-| style | 1855 | 17241101.343 | 71 |
-| wall | 344 | 16511214.002 | 29 |
-| window | 5853 | 18655030.220 | 238 |
-| bayKind | 381 | 16590349.019 | 57 |
-| storey | 342 | 16584735.229 | 131 |
-| closure | 297 | 16371322.566 | 18 |
-| age | 300 | 16375290.238 | 18 |
-| wallClass | 332 | 16507246.329 | 26 |
-| deltaE | 332 | 16507246.329 | 26 |
-| windowRects | 303 | 16396986.123 | 18 |
-| tint | 298 | 16371731.069 | 18 |
-| wet | 332 | 16507246.329 | 26 |
-| rough | 332 | 16507246.329 | 26 |
-| insetScaleM | 297 | 16371322.566 | 18 |
-| aspect | 11108 | 93337865.105 | 966 |
+One shot invocation and exactly one shot-tool gpulock Metal lease: requested 2026-11-13T12:29:52.579Z, acquired 2026-11-13T12:30:45.896Z, released 2026-11-13T12:30:52.927Z; held 7.031000 s. Browser 2026-11-13T12:30:46.328Z → 2026-11-13T12:30:52.926Z. CPU preparation and input SHA checks preceded acquisition; sheet compression followed release. Browser/server/lease all closed. Capture exit 1, browser errors 0. No second shot lease was taken.
 
-Per-cell non-exact affected LOD1 buildings p50/p95/max = 0/2/3, versus the plan's “~4”. Visible fallback-group changes p50/p95/max = 0/0/1. Every cell's key mapping and area shares are external in run/ring_cards_full.json.gz.
+Files: `/Users/macstudio/hp-world-work/jobs-out/RCARDF/shots/before_N.png`, `after_N.png`, `shots.json`, `pairs.png` (1920×1800, five rows × three columns). `shots-audit.json` re-decodes the PNGs, verifies both file hashes, recomputes all changed-pixel counts/means, checks renderer metadata and zero BEFORE controls, and verifies that sheet dimensions contain exactly the five real rows. That artifact audit passes; A4 remains failed because it requires six pairs.
 
-## Memory / K1(c)
+## Skipped candidates
 
-Core catalogue: 108 sets, 4,989 layers, published:false; 10 fallback groups already resident (0.3125 MiB). No-family keys are 252 f10_suburban and 45 f11_estate keys; they occur on 18 retained ring-A LOD1 buildings. Preserve their fallback appearance: reuse identical core groups, otherwise share five residual groups globally. Extra = 5 × 64² × 4 × 2 = 163,840 B = 0.15625 MiB, both whole-ring and worst ring-A r315 window. Literal zero derived fallback residency is unsupported.
+| Cell | Selection class at first visit | Reason | Details |
+|---|---|---|---|
+| 5,-4 | largest-visible-changed-area-1 | FACE_TABLE_LIMIT | 306/279 material rectangles > 256; chunk 1, faces 10/19 |
+| 10,-1 | median-nonzero-visible-area | ZERO_CHANGE | 0 changed pixels; mean absolute RGB difference 0 |
+| 7,-3 | lowest-nonzero-visible-area | ZERO_CHANGE | 0 changed pixels; mean absolute RGB difference 0 |
+| 561 further cells | most-lod1-buildings | ZERO_PROJECTED_CHANGE | No projected group-changed patches; no GPU capture attempted. Includes original -7,-3 (five retained buildings, no group changes). |
 
-| Profile | RB1 whole bake MiB | RB1 current-radius selected-window max MiB | Borrowed extra whole MiB |
-|---|---:|---:|---:|
-| T3 | 1100.260071 | 611.153900 | 0.156250 |
-| T2 | 1100.260071 | 555.242798 | 0.156250 |
-| T2M | 276.136047 | 127.081329 | 0.156250 |
-| T1 | 70.105042 | 29.199890 | 0.156250 |
-| T0 | 70.105042 | 23.758972 | 0.156250 |
+All 564 individual skip records, exact cells, caps, zero-change metrics, eight projected candidate scores and camera/face choices are retained in `shots/shots.json`. The most-buildings ranking advances by descending retained-building count, then projected changed area and cell key, skipping already visited candidates. Five positive captures + one capped cell + two zero captures exhaust the eight cells with group-changed patches at these selected camera views. This establishes 5/6 for this run only. CPU `zero-change-audit.json` confirms the rejected cells do have different fallback bitmap bytes; it does not establish universal invisibility or replace a native camera search. The missing most-buildings pair remains an RCARDF deliverable gap.
 
-RB1 T3 r315 selected-window maximum: 507.126740 MiB, whole: 1100.260071 MiB. These are bake plans, not current live fallback residency. Current core/payload catalogues are unpublished; the pair comparison uses fallback pixels.
+## Verification
 
-Enumerate windowPatterns(315) over owned ring-A keys. Geometry-worst window: 7 cells, 32 calls, 68217 tris, 24.034579 MiB geometry + face tables. Independent maxima: calls 34; tris 68217; geometry 24.034579 MiB; cards 0.156250 MiB. The conservative geometry-plus-card bound is 24.190829 MiB. This informs only offline K1(c); V0b supersedes it. K1(a)/(b)/(d) require V0a/V0b and are n/a. No owner approval or K1 decision is claimed.
-
-## Six T3 pairs
-
-FAIL: 5/6 native pairs. GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version).
-
-1280×720, DPR 1, tier 3; eye 1.7 m, 45 m out from the most-changed building front midpoint, pitch +8° elevation, FOV 60. Include owned ring-A cells intersecting the camera 315 m disc. Original FULL geometry in both modes; card arrays via loadCardCatalog and createFacadeCardMaterial, runtime attribute names/packing; other chunks grey, flat ground, fixed lights, hour 15, wet 0, all retained LOD1 visible. Overflow chunks keep BEFORE in both (none measured).
-
-| Pair | Cell | Selection | Calls B/A | Tris B/A | Changed share (>2 any channel) | Mean absolute RGB diff (byte) | BEFORE control changed pixels |
-|---|---|---|---:|---:|---:|---:|---:|
-| 1 | 4,5 | largest-visible-changed-area-1 | 13/13 | 29431/29431 | 6.527235% | 0.356204 | 0 |
-| 2 | 5,-4 | FAIL: FACE_TABLE_LIMIT (306/279 > 256) | — | — | — | — | — |
-| 3 | 4,-3 | largest-visible-changed-area-3 | 11/11 | 28356/28356 | 0.000000% | 0.000000 | 0 |
-| 4 | 3,5 | median-nonzero-visible-area | 7/7 | 19130/19130 | 4.103733% | 0.847199 | 0 |
-| 5 | -1,8 | lowest-nonzero-visible-area | 7/7 | 11328/11328 | 0.924371% | 0.186105 | 0 |
-| 6 | -7,-3 | most-lod1-buildings | 11/11 | 29078/29078 | 0.000000% | 0.000000 | 0 |
-
-Images: /Users/macstudio/hp-world-work/jobs-out/RCARD/shots/before_N.png, after_N.png, pairs.png (6×2). Per-image tier/GPU/calls/tris/card bytes, packed attributes and camera are in shots/shots.json. Card bytes describe logical mode residency including resident core; the harness holds both modes for comparison. Lifecycle: {"nodePrepStarted":"2026-11-13T11:58:57.690Z","nodePrepFinished":"2026-11-13T11:59:00.451Z","serverStarted":"2026-11-13T11:59:00.457Z","httpPreflightFinished":"2026-11-13T11:59:00.662Z","leaseRequested":"2026-11-13T11:59:00.662Z","leaseAcquired":"2026-11-13T11:59:38.589Z","browserOpened":"2026-11-13T11:59:39.011Z","browserClosed":"2026-11-13T11:59:44.248Z","leaseReleased":"2026-11-13T11:59:44.249Z","serverClosed":"2026-11-13T11:59:44.249Z"}.
-
-Attempt 1: 600 s GPU lease timeout, no browser opened, server closed. Attempt 2: queued annotation snapshot superseded before any lease acquisition; only its verified owned process was stopped. Attempt 3 acquired a lease but its first HTTP page request was rejected by a trailing-slash path check; browser/lease/server closed cleanly. The root path is normalized and a Node HTTP preflight now precedes acquisition. Final capture uses the final full-map digest above. GPU claims require actual Apple Metal images. Attempt 4 rendered pair 1, then the unchanged factory rejected pair 2. The final run captured five valid pairs, recorded pair 2 as FACE_TABLE_LIMIT, wrote a 6×2 sheet with red crosses in the unrenderable column, and exited 1. No before_2.png/after_2.png is fabricated. Its five valid pairs have zero control differences and zero console errors; all use Apple Metal. The owner decides visual acceptability only after the required six-pair gate is complete.
-
-## RS6a/b findings and proposal
-
-Proposal: **no ring card bake**, no per-cell ring card catalogue residency; ring keys → core through {key,to}, with the explicit globally shared residual fallback exception above. Apply the table before the fallback loader's exact-only layerOf; catalog.coverage.nearest alone does not reach fallbackPixels.addresses. RS6a must retain/transfer patch keys or resolve semantic addresses before compaction. RS6b borrows core arrays once. Remap cardSets and every bank/layer together, and split or preserve BEFORE at >4 banks; never sample a fifth bank silently. No-family keys must preserve their own group and be counted; never invent a cross-family target. FULL source cell 5,-4, card chunk 1, faces 10/19 contain 306/279 flat-material rectangles, exceeding the factory cap 256; both are front-facing at the prescribed camera. Global census also finds faces 21/22 in cell 1,6 at 297 each (run/face_caps.json). Zero bank overflows do not establish material-table admissibility. RS6 must split or regenerate these faces losslessly under its own authorized scope before pair 2 can render. QA uses constant all-visible LOD1 fade 85 because independently built cells may reuse fadeIndex values.
-
-Ring remains OFF (O0). No runtime, payload, flags, residency policy or budget changed. Gaps: ring B is checkpoint-level only; baked look is not shown because core is unpublished.
-
-## A0–A6
-
-| Gate | Exit / outcome | Evidence |
+| Gate | Result | Evidence |
 |---|---|---|
-| A0 preconditions | 0; 15/15 REQUIRES, 1632 checkpoints, 3489/3489 inventory files | requires.json, inputs.json, precondition.log |
-| A1 base census | git grep exit 1 (empty, expected) | census.txt |
-| A2 first base red / final-base red | 1 / 1; first failure RS5 nearestCoreKey missing; no skips/SyntaxError | base-red.log, base-red-final.log |
-| A2 final plain / preload | 0 / 0; 10 pass, 0 fail/skip each | final-unit.log, final-unit-preload.log |
-| A3 primary / repeat | 0 / 0; byte-identical gzip/JSON/MD; 1632/584 cells; JSON ≤64 KiB | analysis.log, analysis2.log, determinism.json |
-| A4 six pairs | 1; 5/6 native pairs; FACE_TABLE_LIMIT blocks pair 2 | shots.log, shots/shots.json |
-| A5 named eight-file regression | 0; 69 pass, 0 fail/skip | regression/A5.log |
-| A5 brand grep | 0; 0 new hits | regression/brand.log |
-| A5 selector JSON | full=false, 59 files, 7 changed | selection.json |
-| A5 selector run | 1; inherited/base-env failures listed below | regression/test_select.log |
-| A6 write set / protected paths / Provides | PASS; exactly 7 allowed files, protected diff 0, runtime grep empty, no PNG/payload staged, all Provides match | scope.json |
+| New regression on original RCARD harness | exit 1; initial three new tests fail assertions for absent selection/ranking API, no SyntaxError/skip | rcard-red.log |
+| New regression on pinned BASE, plain / preload | exit 1 / 1; all four RCARDF tests fail assertions for missing fix APIs, no SyntaxError/skip | base-red.log, base-red-preload.log, base-red*-process.json |
+| Requested `node --test tests/gfx_rs5_ring_cards.test.mjs` | exit 0; 14 pass, 0 fail/skip; pure CPU | final-unit.log |
+| Same file with `--import ./tests/net/register.mjs` | exit 0; 14 pass, 0 fail/skip | final-unit-preload.log |
+| A3 two analysis reruns | exit 0 / 0; compact JSON and full gzip match original RCARD; both reruns match each other | analysis.log, analysis2.log, determinism.json |
+| A4 native capture | exit 1; five positive real pairs, zero controls; sixth/most-buildings missing | shots.log, shots/shots.json, shots-process.json |
+| Original A5 eight-file regression | exit 0; 69 pass, 0 fail/skip | A5.log |
+| A5 brand scan | exit 0; 0 hits, 77 allowed, 0 stale; content 0 hits / 22 files | brand.log |
+| Required selector | completed; see actual footer and base comparisons below; 59/1697 selected; full=false | selection.json, test_select.log, selector-process.json |
+| Scope / source preservation | seven allowed paths vs pinned BASE; five fix-round changes since the RCARD merge; protected runtime diff 0; no PNG/payload staged | scope.json |
 
-TEST_SELECT pass=811 fail=18 files=59 ms=1822370 skip=10
+Original A5 files: `tests/asset1_brand_grep.test.mjs`, `tests/e10_hermetic_census.test.mjs`, `tests/gfx_patch_audit.test.mjs`, `tests/gfx_rb1_lib.test.mjs`, `tests/gfx_rb1_table.test.mjs`, `tests/gfx_xb3_static.test.mjs`, `tests/nx225_hermetic_census.test.mjs`, `tests/rel1_worker_imports.test.mjs`. Run with the register and concurrency 1.
 
-Existing selected browser tests were run headless as selected. The full suite was never run; SELECTOR_FULL_SKIPPED is not applicable (full=false).
+Compact JSON: 31,014 bytes, SHA-256 `3089abef5dbd9f8418a65f24cb38ad0b3654253cd6a7d466d61237e648217c68`. Full deterministic mapping gzip: SHA-256 `a10613e8f85d83c3100e2871cbf544d9a95de696ea9adb5075b74383f90f9054`. Every repeat comparison in determinism.json is byte-identical. Generator-produced Markdown is also identical between the two external reruns; the owned RING_CARDS.md intentionally carries the RCARDF correction.
 
-| Inherited group | Failures | Base/env explanation | Detached BASE evidence under regression/ |
-|---|---:|---|---|
-| FIX2FU watchdog | 3 | Linux /proc unavailable; owned fixture and hung test worker cleaned only after ancestry/cwd verification | base-watchdog.log |
-| NX86 fixture supervisor | 4 | Linux supervisor/proc host contract | base-nx86.log |
-| NXJc/NXJcc browser fixture | 2 | shared Apple GPU lease timeout; no browser opened | base-nxjc.log |
-| I1e smoke child | 1 | Linux process discovery/cleanup unavailable | base-i1e.log |
-| NX07 migration scope | 2 | NX75 Linux supervisor host contract | base-nx07.log |
-| NX75 fixture lifetime | 4 | Linux /proc/prctl supervisor required | base-nx75.log |
-| Pages release guards | 2 | existing release/build refusal; compare actual base log | base-pages.log |
+Selector command: `node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 295ade75dce4e11f32f1f8eb3e14d85db3cbabae --run --test-timeout 120000`, inside the bounded owned runner. Existing selected browser tests run headless as selected. The full suite was never run; SELECTOR_FULL_SKIPPED is not applicable (full=false).
 
-Base dependency directories are read-only symlinks to the native checkout (base-env-links.json), no installs. Linux-only stuck watchdog/I1e fixtures were stopped only after verifying descent from this session's own shell and cwd within RCARD/E; exact PID/cwd/signal evidence is in regression/watchdog-cleanup.json and cleanup-current.json. No other job's process, port, temp directory or lease was changed. All 18 failed test names match detached BASE evidence (regression/inherited.json): 16 base/env and two preexisting source-context release refusals. These do not establish a new RCARD regression. The Pages test uses stub_wrangler and performs no account login or deployment. The detached BASE worktree was removed (base-remove.exit = 0).
+TEST_SELECT pass=817 fail=16 files=59 ms=1364385 skip=10
 
-Incidental: none. No edits outside WRITE_SET.
+All 16 actual selected failure names match pinned BASE logs. 14 are base/env; 2 are base/preexisting release refusals. The failed source files are byte-identical to pinned BASE (selector-comparison.json). These inherited failures are not the reason for RCARDF's NO-GO; A4 is the deliverable gap.
 
-## RCARD (2026-11-13)
+| Group | Selected failures | Classification | Matched reason | Pinned BASE evidence |
+|---|---:|---|---|---|
+| FIX2FU watchdog | 3 | base/env | Linux /proc failure; same three assertions and owned worker cleanup on both trees. | base-watchdog.log |
+| NX86 fixture supervisor | 4 | base/env | Linux supervisor /proc/prctl host requirement. | base-linux.log |
+| I1e child cleanup | 1 | base/env | Linux process discovery/cleanup; same detached-child assertion. | base-i1e.log |
+| NX07 migration scope | 2 | base/env | Linux NX75 supervisor host requirement. | base-linux.log |
+| NX75 fixture lifetime | 4 | base/env | Linux /proc/prctl supervisor requirement. | base-linux.log |
+| Pages release guards | 2 | base/preexisting | Preexisting source-context/release refusal; tests use a local wrangler stub, no deployment. | base-pages.log |
 
-Compacted render payloads omit semantic patch keys and may differ from the older checkpoint key population. Preserve a verified key/address handoff before compaction, distinguish local fallback IDs from group identity, and count retained buildings with no card geometry. Unpublished fallback comparisons cannot approve future baked art. A shared residual cache is necessary when a family is absent from core.
+Existing selected headless browser checks NXJc and NXJcc both passed in this run. The original RCARD report's two GPU-lease failures are not reused. No new/changed RCARDF test failed.
 
-K1_RCARD {"cardsMiBBorrowedT3r315":0.15625,"rb1CardsMiBT3Whole":1100.260071,"rb1CardsMiBT3WindowMax":507.12674,"r315Window":{"cells":7,"calls":32,"tris":68217,"geometryMiB":24.034579277038574},"k1a":null,"k1b":null,"k1d":null,"branch":"K1(c) not triggered by offline upper bound; V0b supersedes"}
-K1 branch supported: only (c), not triggered by this offline ≤+60 MiB / ≤+150k tris r315 bound; V0b supersedes. (a)/(b)/(d) = V0a/V0b, n/a.
-STATUS: NO-GO: pair 2 FULL faces contain 306/279 material rectangles > factory cap 256; only five of six required Apple Metal pairs captured
+
+Linux-only hung fixture cleanup is recorded per PID in cleanup.jsonl. Before each signal, the PID's live ancestry was verified back to this session's shell and cwd was verified inside RCARDF's worktree or E. No process was found or stopped by global name/port matching. Base dependency symlinks reuse installed dependencies; no installs or fetches. All base runs use the pinned commit, and no commit is made in the detached base tree. That temporary base worktree was removed after comparison (base-remove-process.json, exit 0).
+
+Incidental: none. No edits outside the seven-file WRITE_SET. The original mapping tool and compact JSON are unchanged within the fix round. Updated report is identical at docs/RCARD_REPORT.md and E/RCARDF_REPORT.md.
+
+STATUS: NO-GO: A4 produced 5/6 distinct positive-diff Apple Metal pairs; most-lod1-buildings remains unfilled

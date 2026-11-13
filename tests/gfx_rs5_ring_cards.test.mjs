@@ -87,3 +87,58 @@ test('RS5 mapping and histograms are deterministic under input reordering',()=>{
   const duplicate={...b,areaM2:2,dimensions:{maxW:4,maxH:3}};
   assert.deepEqual(m.mapRingCards({layers:[b,duplicate],index:m.coreIndex(catalog(a))}),m.mapRingCards({layers:[duplicate,b],index:m.coreIndex(catalog(a))}));
 });
+
+const shotTarget = new URL('../tools/qa/gfx/ring_cards_shot.mjs', import.meta.url);
+const shot = await import(shotTarget.href).catch(error => {
+  if (error.code === 'ERR_MODULE_NOT_FOUND' && error.url === shotTarget.href) return {};
+  throw error;
+});
+test('RCARDF skips overflowing faces, dedupes, and takes the next candidate in the same class',async()=>{
+  assert.equal(typeof shot.selectShotPairs,'function','RCARDF candidate selection missing');
+  const bad={key:'5,-4',projectedChangedPixels:900,faceCapViolations:[{cell:'5,-4',chunk:1,face:10,materials:306}]};
+  const a={key:'a',projectedChangedPixels:800},b={key:'b',projectedChangedPixels:700},calls=[];
+  const classes=[{reason:'largest-visible-changed-area-1',candidates:[bad,a,b]},{reason:'most-lod1-buildings',candidates:[bad,a,b]}];
+  const result=await shot.selectShotPairs(classes,async c=>{calls.push(c.key);return {diff:{changedPixels:8,changedShare:.008,meanAbsDiff:.04}};});
+  assert.deepEqual(calls,['a','b']);assert.deepEqual(result.pairs.map(p=>[p.key,p.reason]),[['a',classes[0].reason],['b',classes[1].reason]]);
+  assert.equal(result.skippedCandidates.length,1);assert.equal(result.skippedCandidates[0].reason,'FACE_TABLE_LIMIT');
+  assert.equal(result.skippedCandidates[0].cell,'5,-4');assert.equal(result.skippedCandidates[0].rects,306);
+  assert.deepEqual(result.missingClasses,[]);
+});
+test('RCARDF rejects measured zero change, including the most-buildings class, before accepting a pair',async()=>{
+  assert.equal(typeof shot.selectShotPairs,'function','RCARDF candidate selection missing');
+  const noPatch={key:'boxes',projectedChangedPixels:0},hidden={key:'hidden',projectedChangedPixels:100},visible={key:'visible',projectedChangedPixels:20},calls=[];
+  const result=await shot.selectShotPairs([{reason:'most-lod1-buildings',candidates:[noPatch,hidden,visible]}],async c=>{
+    calls.push(c.key);return {diff:{changedPixels:c===hidden?0:2,changedShare:c===hidden?0:.002,meanAbsDiff:c===hidden?0:.01}};
+  });
+  assert.deepEqual(calls,['hidden','visible']);assert.equal(result.pairs.length,1);assert.equal(result.pairs[0].key,'visible');
+  assert.deepEqual(result.skippedCandidates.map(c=>c.reason),['ZERO_PROJECTED_CHANGE','ZERO_CHANGE']);
+  assert.equal(result.skippedCandidates[1].diff.changedShare,0);
+  const exhausted=await shot.selectShotPairs([{reason:'most-lod1-buildings',candidates:[noPatch]}],()=>assert.fail('must not render unchanging boxes'));
+  assert.equal(exhausted.pairs.length,0);assert.deepEqual(exhausted.missingClasses,['most-lod1-buildings']);
+});
+test('RCARDF ranks projected changed patches and preserves tiny differences in the sheet heatmap',()=>{
+  assert.equal(typeof shot.rankShotCandidates,'function','RCARDF projected ranking missing');
+  const a={key:'large-source-area',visibleChangedAreaM2:1000,projectedChangedPixels:20,lod1Buildings:2};
+  const b={key:'large-projection',visibleChangedAreaM2:100,projectedChangedPixels:200,lod1Buildings:3};
+  assert.equal(shot.rankShotCandidates([a,b])[0].candidates[0],b);
+  const before={width:2,height:2,data:Buffer.from([0,0,0,255,0,0,0,255,0,0,0,255,0,0,0,255])};
+  const after={...before,data:Buffer.from(before.data)};after.data[12]=4;
+  const sheet=shot.contactSheet([[before,after]]),decoded=shot.decodeShotPng(sheet);
+  assert.equal(decoded.width,3);assert.equal(decoded.height,1);
+  assert.ok(decoded.data[8]>=96,'a changed pixel outside the nearest-neighbour sample must survive max pooling');
+  assert.ok(decoded.data[8]>decoded.data[10],'heatmap is warm, not an unchanged dark pixel');
+});
+test('RCARDF aims at a remapped face and excludes the larger unchanged front',()=>{
+  assert.equal(typeof shot.changedFaceView,'function','RCARDF changed-face camera missing');
+  const focus={id:'building',groundY:0},quad=(x0,z0,x1,z1)=>[x0,0,z0,x1,0,z1,x1,10,z1,x0,10,z0];
+  const chunk={kind:'card',positions:new Float32Array([...quad(0,0,100,0),...quad(0,10,0,0)]),
+    normals:new Float32Array([...Array(4).fill([0,0,1]).flat(),...Array(4).fill([-1,0,0]).flat()]),
+    cardUV:new Float32Array([0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1]),
+    cardMetric:new Float32Array([...Array(4).fill([-1,10,0,0]).flat(),...Array(4).fill([-2,10,0,0]).flat()]),kitBld:new Float32Array(8).fill(5),
+    cardFaces:[{patches:[{rect:[0,0,1,1]}]},{patches:[{rect:[0,0,1,1]}]}]};
+  const row={key:'cell',focus,buildings:[focus],patchKeys:[[['same'],['changed']]]},cell={kit:{plan:[{id:'building',fadeIndex:1}],lod1:{entries:[{chunks:[chunk]}]}}};
+  const mapping=new Map([['same',{groupChanged:false}],['changed',{groupChanged:true}]]),view=shot.changedFaceView(row,cell,mapping);
+  assert.equal(view.focusFace.face,1);assert.deepEqual(view.camera.faceNormal,[-1,0,0]);assert.equal(view.camera.position[0],-45);
+  assert.equal(view.focusFace.changedPatches,1);assert.ok(view.projectedChangedPixels>0);
+  mapping.get('changed').groupChanged=false;assert.equal(shot.changedFaceView(row,cell,mapping),null);
+});

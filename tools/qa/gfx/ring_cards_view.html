@@ -16,7 +16,7 @@ renderer.toneMapping=T.NoToneMapping;renderer.setClearColor(0x9ab7cc);document.b
 const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
 const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
 window.__hp={tier:3,gpu};
-if(!/Apple/i.test(gpu)||!/Metal/i.test(gpu)||/swiftshader|d3d11|llvmpipe|software/i.test(gpu))throw Error('RS5 requires Apple Metal: '+gpu);
+if(!/^ANGLE \(Apple, ANGLE Metal Renderer: .+\)$/.test(gpu)||/swiftshader|d3d11|llvmpipe|software/i.test(gpu))throw Error('RS5 requires Apple Metal: '+gpu);
 const names={positions:['position',3],normals:['normal',3],uvs:['uv',2],colors:['color',3],gfxTint:['gfxTint',3],gfxAux:['gfxAux',4],kitBld:['kitBld',1],cardLayer:['cardLayer',1],cardUV:['cardUV',2],cardRect:['cardRect',4],cardMetric:['cardMetric',4],kitWin:['kitWin',1],kitWinFB:['kitWinFB',2],kitNight:['kitNight',4],kitGlow:['kitGlow',4],kitFX:['kitFX',4]};
 function array(a){const bytes=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));return new window[a.type](bytes.buffer);}
 // Mirror runtime.js geometry() and packGeometry(): identical names, sizes and normalization.
