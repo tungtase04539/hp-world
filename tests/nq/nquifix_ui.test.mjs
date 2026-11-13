@@ -10,6 +10,7 @@ const {mountPanel} = await import('../../js/nq/interior/panel.js');
 const {createNqView} = await import('../../js/nq/glue/view.js');
 const {CELL_IDS, L} = await import('../../js/nq/contract.js');
 const {contentTable, contentText} = await import('../../js/shared/ui_text.js');
+const uiFit = await import('../../tools/qa/nq/ui_fit.mjs');
 const read = file => JSON.parse(fs.readFileSync(new URL('../../'+file, import.meta.url), 'utf8'));
 const strings = read('content/nq/interior.json');
 const cells = Object.fromEntries(Object.values(CELL_IDS).map(id=>[id,read('content/nq/rooms/'+id.slice(3)+'.json')]));
@@ -35,6 +36,40 @@ function playerUnion(focus,p) {
   return focus.clone().union(new THREE.Box3(new THREE.Vector3(p.x-1.5,p.y??0,p.z-1.5),new THREE.Vector3(p.x+1.5,(p.y??0)+2,p.z+1.5)));
 }
 const settle=h=>{for(let i=0;i<360;i++){h.advance(1000/60);h.render();}};
+for(const [width,height] of [[375,812],[390,844]]) test('NQUIFIXFFUFU rejects caption/touch collisions outside the focus '+width+'x'+height,()=>{
+  assert.equal(typeof uiFit.layoutVerdict,'function','ui_fit must check caption against touch buttons');
+  const focus={left:12,right:width-12,top:224,bottom:320};
+  const caption={selector:'[data-nq-caption]',left:12,right:width-178,top:height-173,bottom:height-100};
+  // Native portrait jump-button coordinates, including its leftward offset.
+  const button={selector:'#touchControls button#btnJumpT',left:width-170,right:width-122,top:height-120,bottom:height-72};
+  const options={requireCaptionTouch:true};
+  assert.deepEqual(uiFit.layoutVerdict(focus,[caption,button],options),{overlaps:[],captionTouchOk:true});
+  const collision={...caption,right:width-116};
+  const failed=uiFit.layoutVerdict(focus,[collision,button],options);
+  assert.equal(failed.overlaps.length,1,'a clear focus must not hide a caption/button collision');
+  assert.equal(failed.overlaps[0].selector,caption.selector);
+  assert.equal(failed.overlaps[0].against,button.selector);
+  assert.deepEqual(uiFit.layoutVerdict(focus,[{...caption,right:button.left},button],options).overlaps,[],'touching edges do not overlap');
+  assert.equal(uiFit.layoutVerdict(focus,[caption],options).captionTouchOk,false,'missing touch controls must not pass');
+  assert.equal(uiFit.layoutVerdict(focus,[button],options).captionTouchOk,false,'missing caption must not pass');
+  assert.equal(uiFit.layoutVerdict(focus,[{...button,top:250,bottom:294}]).overlaps.length,1,'retain focus/HUD checks');
+});
+test('NQUIFIXFFUFU 390px native acceptance requests DPR3 independently of quality tier',()=>{
+  const variants=uiFit.VARIANTS.filter(v=>v.viewport.width===390&&v.viewport.height===844);
+  assert.deepEqual(variants.map(v=>v.tier),[1,3]);
+  assert.ok(variants.every(v=>v.deviceScaleFactor===3),'both 390px tiers need an actual DPR3 frame');
+});
+test('NQUIFIXFFUFU rejects the sticky submit pill notching the preview card',()=>{
+  assert.equal(typeof uiFit.layoutVerdict,'function');
+  const focus={left:16,right:374,top:16,bottom:828};
+  const preview={left:33,right:357,top:670,bottom:774};
+  const submit={left:33,right:162.75,top:767,bottom:811};
+  const failed=uiFit.layoutVerdict(focus,[],{board:{preview,submit}});
+  assert.equal(failed.overlaps.length,1,'reject the measured 7px preview/pill intersection');
+  assert.equal(failed.overlaps[0].selector,'.nqBoardSubmit');
+  assert.equal(failed.overlaps[0].against,'.nqBoardPreview');
+  assert.deepEqual(uiFit.layoutVerdict(focus,[],{board:{preview,submit:{...submit,top:786,bottom:830}}}).overlaps,[]);
+});
 test('NQUIFIXFFU threshold walk damps fov monotonically with at most three degrees per frame',()=>{
   const cell=cells.nq_hoi_truong,focus=box(cell.rects.filter(r=>['stage_platform','backdrop'].includes(r.prop)),5);
   const p={x:8.01,z:6,y:0},insets={width:375,height:812,top:98,bottom:64,left:0,right:0};

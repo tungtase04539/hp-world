@@ -13,12 +13,23 @@ const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const SIZES=['375x812','390x844','430x932','932x430','1280x720'];
 export const VARIANTS=Object.freeze(SIZES.flatMap(size=>[1,3].map(tier=>{
   const [width,height]=size.split('x').map(Number);
-  return Object.freeze({id:size+'@'+tier,tier,viewport:Object.freeze({width,height}),mobile:width<1000});
+  return Object.freeze({id:size+'@'+tier,tier,viewport:Object.freeze({width,height}),mobile:width<1000,deviceScaleFactor:size==='390x844'?3:width<1000?2:1});
 })));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const json=(file,value)=>{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');};
 const read=(root,file)=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 const label=value=>value?.vi??value?.en;
+
+export function layoutVerdict(focus,hud,{requireCaptionTouch=false,board=null}={}) {
+  const intersects=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1e-7&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1e-7;
+  const captions=hud.filter(r=>r.selector==='[data-nq-caption]'),touch=hud.filter(r=>r.selector.startsWith('#touchControls button'));
+  const overlaps=hud.filter(r=>intersects(focus,r)).map(r=>({...r,against:'focus'}));
+  // These are both HUD elements, so comparing only against the main focus
+  // misses a caption painted over a touch button below that focus.
+  for(const caption of captions)for(const button of touch)if(intersects(caption,button))overlaps.push({...caption,against:button.selector});
+  if(board&&intersects(board.submit,board.preview))overlaps.push({...board.submit,selector:'.nqBoardSubmit',against:'.nqBoardPreview'});
+  return {overlaps,captionTouchOk:!requireCaptionTouch||(captions.length>0&&touch.length>0)};
+}
 
 export function options(argv) {
   const get=(key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
@@ -58,14 +69,14 @@ function cluster(cell,kind) {
 async function boot(server,variant) {
   let g,earlyBrowser;
   try{
-    g=await openGame({port:server.port,quality:'full',viewport:variant.viewport,mobile:variant.mobile,seed:20111,captureNetwork:true,
+    g=await openGame({port:server.port,quality:'full',viewport:variant.viewport,mobile:variant.mobile,deviceScaleFactor:variant.deviceScaleFactor,seed:20111,captureNetwork:true,
       chromeArgs:['--use-angle=metal'],extra:'&qaTier='+variant.tier+'&nq2011=1&nq2011date=2026-11-20T07:30&time=08:00&timefreeze=1&weather=clear',
       beforeNavigate:async page=>{earlyBrowser=page.context().browser();await page.addInitScript(()=>{window.__nquifixInitialKeys=Object.keys(localStorage).filter(k=>k.startsWith('hp3d.nq'));});}});
     g.pg.setDefaultTimeout(30000);await enterSolo(g.pg);
     if(variant.mobile&&await g.pg.locator('#rotateDismiss').isVisible())await g.pg.locator('#rotateDismiss').click();
     await g.pg.waitForFunction(()=>!!window.__hp?.nq,null,{timeout:30000});await g.pg.evaluate(()=>window.__hp.nq.ready);
-    g.identity=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)};});
-    if(g.identity.tier!==variant.tier||!/Apple/.test(g.identity.gpu+' '+g.identity.renderer)||/SwiftShader|llvmpipe|software/i.test(g.identity.gpu+' '+g.identity.renderer))throw Error('native Apple/tier identity '+JSON.stringify(g.identity));
+    g.identity=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER),deviceScaleFactor:devicePixelRatio};});
+    if(g.identity.tier!==variant.tier||g.identity.deviceScaleFactor!==variant.deviceScaleFactor||!/Apple/.test(g.identity.gpu+' '+g.identity.renderer)||/SwiftShader|llvmpipe|software/i.test(g.identity.gpu+' '+g.identity.renderer))throw Error('native Apple/tier/DPR identity '+JSON.stringify(g.identity));
     await g.pg.evaluate(()=>{
       const renderer=window.__hp.renderer,render=renderer.render,shadow=renderer.shadowMap.render;
       let shadowCalls=0,shadowTris=0;
@@ -115,10 +126,9 @@ async function closeDialog(button,taps) {
   taps.push({method:'dialog close button Enter'});
 }
 async function snapshot(g,focus) {
-  return g.pg.evaluate(async focus=>{
+  const measured=await g.pg.evaluate(async focus=>{
     const visible=el=>{if(!el||el.hidden)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0;};
     const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
-    const intersects=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1e-7&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1e-7;
     const state=window.__nquifix,focusRoot=focus.selector?document.querySelector(focus.selector):null;
     let bounds=null,points=[];
     if(focusRoot)bounds=rect(focusRoot);
@@ -134,7 +144,7 @@ async function snapshot(g,focus) {
     }
     const hudSelectors=['[data-nq-controls] > *','.nqTitleChip','.nqCommandBar','.nqMoveButtons','[data-nq-caption]','#coach-overlay .coach-tip','#coach-overlay .coach-ring','#resident-coach','#toast',...(focus.outdoor?['#hud-map','#phoneLauncher','#hud-objective','#touchControls button']:[])];
     const hud=hudSelectors.flatMap(selector=>[...document.querySelectorAll(selector)].filter(el=>visible(el)&&!focusRoot?.contains(el)).flatMap(el=>{
-      const r=rect(el),name=selector+(el.dataset.nqControl?'['+el.dataset.nqControl+']':'');
+      const r=rect(el),name=selector+(el.dataset.nqControl?'['+el.dataset.nqControl+']':'')+(selector==='#touchControls button'&&el.id?'#'+el.id:'');
       // A coach ring has a transparent centre (sometimes the whole viewport).
       // Measure its painted border, rather than treating that centre as a panel.
       if(el.classList.contains('coach-ring')){
@@ -161,7 +171,8 @@ async function snapshot(g,focus) {
       });
       if(nametag)hud.push(nametag);
     }
-    const overlaps=hud.filter(r=>intersects(bounds,r));
+    const submit=focusRoot?.querySelector('.nqBoardSubmit'),preview=focusRoot?.querySelector('.nqBoardPreview');
+    const board=submit&&preview?{submit:rect(submit),preview:rect(preview),gapPx:rect(submit).top-rect(preview).bottom,marginTop:getComputedStyle(submit).marginTop,boxShadow:getComputedStyle(submit).boxShadow}:null;
     const roots=[...document.querySelectorAll('[data-nq-controls],.nqTitleChip,.nqCommandBar,.nqMoveButtons,[data-nq-caption]'),...(focusRoot?[focusRoot]:[])];
     const buttonNodes=[...new Set(roots.flatMap(root=>[...root.querySelectorAll('button')]))].filter(visible);
     const clippedButtons=buttonNodes.filter(el=>{
@@ -187,8 +198,9 @@ async function snapshot(g,focus) {
       if(focus.roomSize){const s=focus.roomSize,ys=[];for(let i=0;i<8;i++)ys.push((1-new T.Vector3(i&1?s.W:0,i&2?s.H:0,i&4?s.D:0).project(camera).y)*innerHeight/2);roomTop=Math.min(...ys);}
       composition={usableTop:top,usableBottom:bottom,unionTop,unionBottom,centreErrorPx:(unionTop+unionBottom-top-bottom)/2,roomTop,emptyTopPx:roomTop===null?null:Math.max(0,roomTop-top),topBandLimitPx:.2*(bottom-top)};
     }
-    return {focus:bounds,points,hud,overlaps,buttons,clippedButtons,nametag,composition,inViewport,title:document.querySelector('.nqTitle')?.innerText??null,fov:camera?.fov??null,position:target,dist,view:camera?.view??null,samples:state?.samples.slice(-30)??[],viewport:{width:innerWidth,height:innerHeight},touch:navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches};
+    return {focus:bounds,points,hud,board,buttons,clippedButtons,nametag,composition,inViewport,title:document.querySelector('.nqTitle')?.innerText??null,fov:camera?.fov??null,position:target,dist,view:camera?.view??null,samples:state?.samples.slice(-30)??[],viewport:{width:innerWidth,height:innerHeight},touch:navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches};
   },focus);
+  return {...measured,...layoutVerdict(measured.focus,measured.hud,{requireCaptionTouch:!!focus.outdoor&&measured.touch,board:measured.board})};
 }
 async function take(g,variant,scene,focus,opts,rows,expectedTitle) {
   await g.pg.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
@@ -199,19 +211,19 @@ async function take(g,variant,scene,focus,opts,rows,expectedTitle) {
   // Give both trees the same outdoor observation window: otherwise BASE HUD
   // overlap retries alone can trigger a later ambient-audio asset request.
   const outdoorWindow=scene==='controls'||scene==='tasks';
-  for(;;){measured=await snapshot(g,focus);const elapsed=Date.now()-started;if((!measured.overlaps.length&&!outdoorWindow)||elapsed>=6000)break;await g.pg.waitForTimeout(Math.min(150,6000-elapsed));}
+  for(;;){measured=await snapshot(g,focus);const elapsed=Date.now()-started;if((!measured.overlaps.length&&measured.captionTouchOk&&!outdoorWindow)||elapsed>=6000)break;await g.pg.waitForTimeout(Math.min(150,6000-elapsed));}
   const errors=errorSnapshot(g),sizesOk=!measured.touch||measured.buttons.every(b=>b.width>=44-1e-7&&b.height>=44-1e-7);
   const room=scene.startsWith('nq_'),samples=measured.samples;
   const stats=samples.length?{calls:{main:0,other:Math.max(...samples.map(s=>s.calls)),shadow:Math.max(...samples.map(s=>s.shadowCalls))},tris:{main:0,other:Math.max(...samples.map(s=>s.tris)),shadow:Math.max(...samples.map(s=>s.shadowTris))}}:null;
   const verdict=room&&stats?roomVerdict(variant.tier,stats):null;
   const titleOk=!expectedTitle||measured.title===expectedTitle;
   const compositionOk=!room||variant.viewport.height<=variant.viewport.width||!measured.composition||(Math.abs(measured.composition.centreErrorPx)<=3&&measured.composition.emptyTopPx<=measured.composition.topBandLimitPx);
-  const pass=measured.inViewport&&!measured.overlaps.length&&!measured.clippedButtons.length&&compositionOk&&sizesOk&&titleOk&&!errors.page.length&&!errors.nqConsole.length&&!errors.nqResponses.length&&(!room||!!verdict?.pass)&&(!measured.fov||measured.fov<=65);
+  const pass=measured.inViewport&&!measured.overlaps.length&&measured.captionTouchOk&&!measured.clippedButtons.length&&compositionOk&&sizesOk&&titleOk&&!errors.page.length&&!errors.nqConsole.length&&!errors.nqResponses.length&&(!room||!!verdict?.pass)&&(!measured.fov||measured.fov<=65);
   const row={variant:variant.id,scene,...g.identity,...measured,expectedTitle,titleOk,sizesOk,compositionOk,minButtonPx:measured.buttons.length?Math.min(...measured.buttons.flatMap(b=>[b.width,b.height])):null,stats,roomVerdict:verdict,errors,settleMs:Date.now()-started,pass};
   const dir=path.join(opts.out,variant.id,scene);json(path.join(dir,'fit.json'),row);
   if(opts.shots)await g.pg.screenshot({path:path.join(dir,'frame.png')});
   rows.push(row);json(path.join(opts.out,'fit.json'),rows);
-  console.log('NQUIFIX_FIT '+variant.id+'/'+scene+' pass='+pass+' focus='+measured.inViewport+' overlaps='+measured.overlaps.length+' minPx='+row.minButtonPx+' fov='+row.fov+' title='+titleOk);
+  console.log('NQUIFIX_FIT '+variant.id+'/'+scene+' pass='+pass+' focus='+measured.inViewport+' overlaps='+measured.overlaps.length+' captionTouch='+measured.captionTouchOk+' minPx='+row.minButtonPx+' fov='+row.fov+' title='+titleOk);
   return row;
 }
 async function drive(g,variant,opts,rows,taps,cells,copy) {
