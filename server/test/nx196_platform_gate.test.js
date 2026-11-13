@@ -2,10 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { runRouteCensus, compareRouteGaps } from '../scripts/route_census.mjs';
 import { bootTestServer, getJson } from './helpers/client.mjs';
 import { vnDayKey } from '../../js/shared/safety.js';
+
+async function censusInTemp(options = {}) {
+  const parent = process.env.OUT || os.tmpdir();
+  const actualParent = await fs.realpath(parent);
+  const fixturePath = await fs.realpath(new URL('./fixtures/nx102/', import.meta.url));
+  assert.ok(actualParent !== fixturePath && !actualParent.startsWith(fixturePath + path.sep), 'census scratch must stay outside reviewed fixtures');
+  const tmpRoot = await fs.mkdtemp(path.join(parent, 'nx102-nx196-'));
+  try { return await runRouteCensus({ ...options, tmpRoot }); }
+  finally { await fs.rm(tmpRoot, { recursive: true, force: true }); }
+}
 
 const fixtures = new URL('./fixtures/nx102/', import.meta.url);
 const owned = row => /^server\/src\/api\/(platform|platform_profile|platform_party_chat|platform_push)\.js:\d+$/.test(row.source || '');
@@ -35,7 +46,7 @@ const evidence = async (name, data) => {
 test('NX196 census resolves every non-intentional platform gap without new gaps or rejected writes', { timeout: 300000 }, async () => {
   // Preserve all historical gates independently of the pruned allowance file.
   const baseline = (await readJson('actor_gate_history.json')).gaps.filter(owned);
-  const result = await runRouteCensus(process.env.OUT ? { tmpRoot: process.env.OUT } : {});
+  const result = await censusInTemp();
   const currentGaps = result.currentGaps.filter(owned);
   const comparison = compareRouteGaps(currentGaps, { schemaVersion: 1, gaps: baseline });
   const resolvedGaps = comparison.resolvedGaps;

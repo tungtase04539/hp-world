@@ -6,9 +6,13 @@ SHA-pinned R1 `seams.json` inventories. The generator is
 is [RSURF](RSURF.md), through `ringTerrain`, `ringSurfaceCell`,
 `sampleSurfaceY`, `portSurfaceKind`, and `RING_SEAM_TOLERANCE`.
 
-RSEAMR pins dispatch BASE
-`8ffd1e1cf20de73f65fb31c9b4d06b979d57098d`, containing RSURFR and its
-RSURFRFU timing correction. The computed SHA-256 of BASE's `surface.mjs` is
+RSEAMR retains `base` as the informational box snapshot id
+`8ffd1e1cf20de73f65fb31c9b4d06b979d57098d` (box snapshot id, not a noibo commit),
+containing RSURFR and its RSURFRFU timing correction. The generator needs no
+Git history. It computes SHA-256 from the working-tree `surface.mjs` bytes and
+checks it against the committed sidecars' `sources.surfaceSha256` and every
+non-null `cells[key].surfaceSha256`. A mismatch fails before building cells with
+a `regenerate sidecars` message. The current computed source SHA-256 is
 `b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34`.
 The earlier NW/SW reject ports now have two-sided real surface heights; NW
 `seam:00087504a170b1f6ac264595` is an R0 alley despite its graph source.
@@ -102,12 +106,13 @@ owner. No gate failure admits content.
 
 Each accepted `<q>.json` contains:
 
-- `schema`, `quadrant`, `base`: schema version, quadrant, pinned dispatch SHA.
+- `schema`, `quadrant`, `base`: schema version, quadrant, informational box
+  snapshot id, not a noibo commit. The `base` field remains byte-identical.
 - `sources`: relative seams path, raw seams SHA (equal to the R1 sector
-  inventory), raw sectors SHA, and raw surface.mjs SHA at the pinned BASE.
+  inventory), raw sectors SHA, and raw working-tree surface.mjs SHA.
 - `tolerance`: the two unchanged exported numbers and their source anchor.
 - `counts`: ringB, facing, gated (two distinct built cells), pass, host.
-- `cells[key]`: role and the SHA-256 of BASE's `surface.mjs` used to build that
+- `cells[key]`: role and the SHA-256 of the working-tree `surface.mjs` used to build that
   cell (null for an unsupported/unbuilt surface). This is source provenance.
 - `ports[id]`: edgeId, original source, seam kind (`cell`/`radial`), layer,
   bridge, point, facing, r2Owner, `a` fromKey, `b` toKey (null only for the same
@@ -126,7 +131,7 @@ sidecar is at most 1 MiB. No timestamp or host path is serialized.
 recursively sorted in binary string order, preserving arrays, with no final
 LF. A cached cell has the same unmodified meshes/metadata as RSURF returned;
 diagnostic timings are excluded from this digest. Cache paths are
-`out/cache/<fingerprint>/<key>.json`. The fingerprint includes the pinned base,
+`out/cache/<fingerprint>/<key>.json`. The fingerprint includes the box snapshot id,
 all four R1 source inventories, sectors/surface hashes, all four terrain R0
 logical hashes, the local surface/tool import closure, import-map Three.js,
 and the 60 m halo. `--resume` accepts only that fingerprint plus a verified
@@ -150,8 +155,9 @@ prints `RING_SEAM_GATE: PASS <pass>/<gated> host=0` only without host entries;
 host failures exit 1 and remain in the scratch output.
 
 R2aR–R2dR/R1e must first verify provenance and `host:[]`. In particular,
-`cells[OWNkey].surfaceSha256` must equal the SHA-256 of `surface.mjs` at their
-own BASE; `sources.surfaceSha256` must agree. Rebuild the OWN cell through
+`cells[OWNkey].surfaceSha256` must equal the computed SHA-256 of their working-tree
+`surface.mjs`; `sources.surfaceSha256` must agree. The informational `base` field
+requires no Git lookup. Rebuild the OWN cell through
 RSURF with the identical complete inputs and halo, classify the port with
 `portSurfaceKind`, and sample the same inward point. Preserve side direction:
 `a` always represents `fromKey`, `b` always represents `toKey`. Compare the

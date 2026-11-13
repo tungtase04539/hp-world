@@ -2,7 +2,8 @@
 // over CDP to that existing page; never launch a second browser for diagnostics.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import os from 'node:os';
+import { spawnBounded, waitDevToolsPort } from '../eph_ports.mjs';
 import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -12,13 +13,13 @@ const repo = fs.realpathSync(new URL('../../../../', import.meta.url));
 const out = path.resolve(process.argv[2] || '/work/evidence/nx25'), shotDir = path.join(out, 'shots/nx25-host');
 fs.mkdirSync(out, { recursive: true });
 const log = fs.openSync(path.join(out, 'game-shot.log'), 'w');
-const args = ['2900s', process.execPath, '/opt/box/game-shot.mjs', '--root', repo, '--name', 'nx25-host', '--out', path.join(out, 'shots'),
+const cdpTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nx25-cdp-'));
+const args = ['/opt/box/game-shot.mjs', '--root', repo, '--name', 'nx25-host', '--out', path.join(out, 'shots'),
   '--path', '/index.html?quality=lite&aq=0&labels=0', '--time', '10', '--shots', '2', '--every-s', '1800', '--w', '640', '--h', '360',
-  '--title-shot', 'off', '--settle-s', '5', '--frames', '0', '--port', '8177', '--timeout-s', '2800', '--chrome-arg', '--remote-debugging-port=9225'];
-const shooter = spawn('timeout', args, { cwd: repo, stdio: ['ignore', log, log] });
-const shooterDone = new Promise(resolve => shooter.on('exit', (code, signal) => resolve({ code, signal })));
+  '--title-shot', 'off', '--settle-s', '5', '--frames', '0', '--port', '0', '--timeout-s', '2800', '--chrome-arg', '--remote-debugging-port=0'];
+const { child: shooter, done: shooterDone } = spawnBounded(process.execPath, args, { cwd: repo, env: { ...process.env, TMPDIR: cdpTmp }, stdio: ['ignore', log, log] }, 2900000);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const result = { command: `timeout ${args.join(' ')}`, mode: 'CPU SwiftShader functional evidence only', phases: [], assertions: [], errors: [], pass: false };
+const result = { repo, command: `node ${args.join(' ')} (node-side deadline 2900s)`, mode: 'CPU SwiftShader functional evidence only', phases: [], assertions: [], errors: [], pass: false };
 result.productionSHA256 = Object.fromEntries(['js/input.js', 'js/jobs4/transport/control_port.js', 'js/jobs4/transport/camera_port.js', 'js/jobs4/transport/vehicle_observation.js'].map(file => [file, createHash('sha256').update(fs.readFileSync(path.join(repo, file))).digest('hex')]));
 let browser, page;
 const save = () => fs.writeFileSync(path.join(out, 'browser-check.json'), JSON.stringify(result, null, 2) + '\n');
@@ -41,17 +42,21 @@ async function phase(name, frames = 0) {
   result.phases.push(state); await trace('camera-trace'); save(); return state;
 }
 try {
-  for (let i = 0; i < 240; i++) {
-    try { const r = await fetch('http://127.0.0.1:9225/json/version'); if (r.ok) break; } catch {}
+  const cdpDeadline = Date.now() + 240000;
+  const { port } = await waitDevToolsPort(cdpTmp, { timeoutMs: 240000, alive: () => shooter.exitCode === null });
+  for (let i = 0; i < 240 && Date.now() < cdpDeadline; i++) {
+    try { const r = await fetch(`http://127.0.0.1:${port}/json/version`); if (r.ok) break; } catch {}
     if (shooter.exitCode !== null) throw Error('game-shot exited before CDP');
     await sleep(1000);
   }
-  browser = await chromium.connectOverCDP('http://127.0.0.1:9225', { timeout: 60000 });
+  browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`, { timeout: 60000 });
   for (let i = 0; i < 30; i++) {
     page = browser.contexts().flatMap(ctx => ctx.pages()).find(pg => pg.url().includes('/index.html'));
     if (page) break; await sleep(1000);
   }
   if (!page) throw Error('game-shot page missing');
+  result.ports = { cdp: port, shot: Number(new URL(page.url()).port) };
+  fs.writeFileSync(path.join(out, 'ports.json'), JSON.stringify(result.ports, null, 2) + '\n'); save();
   page.on('pageerror', e => { result.errors.push(e.message); save(); });
   for (let i = 0; i < 1200 && !fs.existsSync(path.join(shotDir, '01.png')); i++) {
     if (shooter.exitCode !== null) throw Error('game-shot exited before its no-lease baseline');
@@ -197,8 +202,11 @@ try {
   await page.evaluate(() => { const x = window.__nx25; x.cameraPort.dispose(); x.controls.dispose(); x.observation.dispose(); x.photo.destroy(); x.game.releaseKeys(); x.game.dismountNow(); x.game.vehicleApi.remove(x.vehicle); });
   console.log('NX25_BROWSER tools/diag.mjs on the SAME session');
   const diagLog = fs.openSync(path.join(out, 'diag.log'), 'w');
-  const diag = spawn('timeout', ['240s', process.execPath, '--import', './tests/v2/fixtures/nx25/diag_register.mjs', 'tools/diag.mjs', '--port', '8177', '--quality', 'lite', '--software', '--settle', '0'], { cwd: repo, env: { ...process.env, NX25_BROWSER_OUT: out }, stdio: ['ignore', diagLog, diagLog] });
-  result.diag = await new Promise(resolve => diag.on('exit', (code, signal) => resolve({ code, signal }))); fs.closeSync(diagLog);
+  // Keep the resumed assertion slice self-contained; its parameter list is shared.
+  const { pathToFileURL } = await import('node:url');
+  const { spawnBounded: runDiag } = await import(pathToFileURL(path.join(result.repo, 'tests/v2/fixtures/eph_ports.mjs')));
+  const { done: diagDone } = runDiag(process.execPath, ['--import', './tests/v2/fixtures/nx25/diag_register.mjs', 'tools/diag.mjs', '--port', String(result.ports.shot), '--quality', 'lite', '--software', '--settle', '0'], { cwd: result.repo, env: { ...process.env, NX25_BROWSER_OUT: out, NX25_CDP_PORT: String(result.ports.cdp) }, stdio: ['ignore', diagLog, diagLog] }, 240000);
+  try { result.diag = await diagDone; } finally { fs.closeSync(diagLog); }
   check(result.errors.length === 0, 'no JavaScript page errors during the host probes');
   result.pass = true; save();
 } catch (error) {
@@ -206,7 +214,8 @@ try {
   if (page) await trace('camera-trace').catch(() => {});
   console.error(result.fatal);
 } finally {
-  result.shooter = await shooterDone; fs.closeSync(log);
+  result.shooter = await shooterDone;
+  fs.rmSync(cdpTmp, { recursive: true, force: true }); fs.closeSync(log);
   result.stockSummary = fs.existsSync(path.join(shotDir, 'summary.json')) ? JSON.parse(fs.readFileSync(path.join(shotDir, 'summary.json'))) : null;
   result.pass = result.pass && result.shooter.code === 0; save();
   console.log(JSON.stringify({ pass: result.pass, shooter: result.shooter, diag: result.diag, assertions: result.assertions.length, fatal: result.fatal, out }));

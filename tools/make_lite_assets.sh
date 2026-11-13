@@ -24,7 +24,7 @@ for f in assets/*.glb; do
   b="$(basename "$f")"
   # Model NẶNG (>5MB = landmark ~300k tri) siết mạnh: 0.12 (~35k tri) — đo được 5 model chiếm 1.5M
   # tam giác NGAY tại chỗ đứng. Model nhẹ (cây/xe/prop) giữ 0.5 để không vỡ dáng.
-  SZ=$(stat -c%s "$f" 2>/dev/null || echo 0)
+  SZ=$(wc -c < "$f" 2>/dev/null | tr -d ' '); SZ=${SZ:-0}
   if [ "$SZ" -gt 5000000 ]; then RATIO=0.12; ERR=0.01; else RATIO=0.5; ERR=0.005; fi
   gltf-transform simplify "$f" "$TMP/a.glb" --ratio "$RATIO" --error "$ERR" >/dev/null 2>&1 || cp "$f" "$TMP/a.glb"
   gltf-transform resize "$TMP/a.glb" "$TMP/b.glb" --width 64 --height 64 \
