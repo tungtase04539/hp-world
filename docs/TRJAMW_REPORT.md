@@ -6,7 +6,8 @@ Evidence: C:/Users/Admin/hp-world-work/jobs-out/TRJAMW.
 
 ## A0 / A1
 All 15 BASE contracts pass (requires.json). Input, cand2 patch and tests archive
-SHA-256 match all three dispatch pins. Safe regular archive members validated.
+SHA-256 match all three dispatch pins. All 1,770 extracted SHA256SUMS entries pass.
+Safe regular archive members validated.
 The preserved runtime test fixtures are byte-identical to BASE; the dedicated
 walk graph is blob 5261dd0d4918f2f7329ad28e5cb23c43f033b2af with six import
 paths adjusted. The shared historical graph remains unchanged.
@@ -31,8 +32,22 @@ tests; no full repository or wildcard traffic suite.
 A6 functional GPU checks may be ENV-BLOCKED; page errors, wrong GPU or
 missing gridlock stats fail. A7 carve, write set and merge check required.
 
+## Raw-scalar policy (frozen before candidate matrix)
+Compare complete existing simulation payloads after excluding only wallS and
+fleet.ms timing. The mandated additive fleet.gridlock telemetry is compared
+separately; every zero-activation cell must report exactly {walk:0}. No existing
+simulation scalar is dropped. This handles the new required stats key without
+treating its presence as a simulation change. evaluate_m1.py records this policy.
+
 ## Progress
-A2 / A3 / A5 / A6 / A7: in progress, unverified.
+Windows Python 3.10 shim: blocking/nonblocking/unlock checks pass; smoke T1 b11
+exit 0 with 360 sidecar samples. A failed URI preload and native Path binding
+were fixed within win_run.py; no successful cell was rerun.
+Fresh BASE full started at T+6 with four workers. Initial report ecf5d9372.
+A2 BASE: 8 tests, 3 pass / 5 fail, no skips or timeouts. Pinned walker fails by
+AssertionError at 301.7 s. Dormancy and absent-walker behavior pass. New direct,
+fresh-chain and log cases fail by assertion. Tests commit 87d821929.
+M1 green run is in progress; A3 / A5 / A6 / A7 remain unverified.
 JAM_GATE_8_12: NOT_MET 0/12
 TRJAMW_DECIDED: REVERTED
 MERGE_ADVICE: HOLD in-progress
