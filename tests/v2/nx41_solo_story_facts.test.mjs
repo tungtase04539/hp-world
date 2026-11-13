@@ -543,7 +543,7 @@ test('NX41 B4: enabled done, active, nonfinal, volatile and no-getter rows never
   assert.deepEqual(f.origin.facts().chaptersDone, []);
   f.origin.attach({}); assert.deepEqual(f.origin.facts().chaptersDone, []);
   f.origin.attach({getDurableState() { throw Error('unavailable'); }}); assert.deepEqual(f.origin.facts().chaptersDone, []);
-  const registry = createV2Registry().init({v2: {search: ''}});
+  const registry = createV2Registry().init({v2: {search: '?v2=0'}});
   const legacy = createSoloOrigin({getState: () => f.solo.state, save: f.solo.save, tables: realTables, registry, now: f.clock});
   f.solo.state.quests.volatile.status = 'done';
   assert.deepEqual(legacy.facts().chaptersDone, ['ch1']);

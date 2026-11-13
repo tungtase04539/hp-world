@@ -80,7 +80,7 @@ import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
 import { bootSession } from './boot_session.js';
 import { initGfx2 } from './gfx/index.js';
-
+import { v2Requested } from './v2/flag.js';
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
 const _parityWarmup = qaAllowed() && params.get('qa') === '1' && window.__xb10NativeClock?.parityActive === true;
@@ -915,7 +915,7 @@ installTourStamps(gameCtx);
 installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
-if (params.get('v2') === '1') import('./v2/registry.js').then(async m => {
+if (v2Requested(location.search)) import('./v2/registry.js').then(async m => {
   m.init(gameCtx); gameCtx.v2=m; await installPhoneApps(m); const {ACTION,CAPS}=await import('./shared/protocol.js'); const advertise=()=>m.getV2Enabled()&&net?.social.action(ACTION.CAPS,0,CAPS.SOCIAL1|CAPS.SNAP2|CAPS.CHANNELS|CAPS.RIDE|(QUEST3_ON?CAPS.QUEST3:0)|CAPS.V2); net?.social.on('enabled',advertise); if(net?.social.enabled())advertise();
 }).catch(e => console.warn('[v2] init failed', e));
 registerTalentPhone(registerPhoneApp,{chapterTitles:Object.fromEntries((quest3Content?.main?.quests||[]).filter(q=>/^story\.[1-6]\.3$/.test(q.id)).map(q=>[Number(q.id.split('.')[1]),q.title])),soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:talentBranchDefinitions,roles:TALENT_BRANCHES.map(id=>({id,title:talentRoleTitles[id]}))}});

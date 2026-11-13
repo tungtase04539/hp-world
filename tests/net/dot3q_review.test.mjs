@@ -64,7 +64,7 @@ for (const status of ['active', 'done', 'claimed']) test(`${status} solo story r
     ...saved.state.quests, [key]: { ...saved.state.quests[key], status },
   } });
   const placed = [], free = [];
-  const ctx = { net: { online: false }, returning: false, quest3Content: { tutorial },
+  const ctx = { net: { online: false }, returning: false, quest3Content: { tutorial }, v2: { search: '?v2=0' },
     signs: PASSPORT_IDS.map((id, i) => ({ lm: { id, x: 100 + i * 10, z: 100, reachable: true } })), questEntries: [],
     pState: { pos: { x: 0, z: 0 } },
     world: { findFree(x, z) { free.push([x, z]); return [x + 1, z + 1]; } },

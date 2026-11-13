@@ -136,7 +136,7 @@ export async function runI1Boot(argv=process.argv.slice(2)){
       page.on('response',response=>{if(response.status()>=400)row.httpErrors.push({path:new URL(response.url()).pathname,status:response.status()});});
       try{
         const query='index.html?quality=lite&qa=1&aq=0&labels=0&time=10:00&timefreeze=1&weather=clear'+
-          (mode.v2?'&v2=1':'')+(mode.tier===undefined?'':'&qaTier='+mode.tier)+(mode.static?'&perfstatic=1':'');
+          (mode.v2?'&v2=1':'&v2=0')+(mode.tier===undefined?'':'&qaTier='+mode.tier)+(mode.static?'&perfstatic=1':'');
         await page.goto(baseURL+query,{waitUntil:'domcontentloaded',timeout:300000});
         await page.waitForFunction(()=>!!window.__hp?.teleport,null,{timeout:600000});
         await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:600000});

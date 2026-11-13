@@ -74,7 +74,7 @@ async function game(origin,tree,label,enabled){
  page.on('requestfailed',q=>{if(q.url().startsWith(origin)&&!/ERR_ABORTED/.test(q.failure()?.errorText||''))r.failedRequests.push({path:new URL(q.url()).pathname,error:q.failure()?.errorText});});
  page.on('response',q=>{if(q.status()>=400&&q.url().startsWith(origin))r.failedRequests.push({path:new URL(q.url()).pathname,status:q.status()});});
  try{
-  r.url=origin+'/index.html?quality=lite&qa=1&aq=0&perfstatic=1&time=10:00&timefreeze=1&weather=clear'+(enabled?'&v2=1':'');
+  r.url=origin+'/index.html?quality=lite&qa=1&aq=0&perfstatic=1&time=10:00&timefreeze=1&weather=clear'+(enabled?'&v2=1':'&v2=0');
   console.log('game',label);await page.goto(r.url,{waitUntil:'domcontentloaded',timeout:180000});
   await page.waitForFunction(()=>!!window.__hp?.teleport,null,{polling:1000,timeout:300000});r.hpReadyMs=Date.now()-started;
   await page.waitForFunction(()=>!document.querySelector('#startBtn')?.classList.contains('loading'),null,{polling:1000,timeout:300000});
