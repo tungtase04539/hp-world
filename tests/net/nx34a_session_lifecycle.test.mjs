@@ -334,7 +334,7 @@ test('NX34a pre-aborted I1 and Shop4 plus existing OFF boot/phone guards allocat
   const p=createI1ClientPorts(game,{signal:controller.signal});p.dispose();
   await assert.rejects(prepareShop4({game},shopParams(controller.signal)),/unavailable/);
   const {startI1Client}=await import('../../js/v2/integration/boot.js');
-  game.v2={getV2Enabled:()=>false,search:''};
+  game.v2={getV2Enabled:()=>false,search:'?v2=0'};
   assert.equal((await startI1Client(game)).enabled,false);
   await assert.rejects(prepareShop4({game},{tables:{}}),/unavailable/);
   assert.equal(h.window.listeners.size,0);assert.equal(h.calls.length,0);assert.equal(h.timers.size,0);
