@@ -2,13 +2,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {track,live,signalOwned,pause,snapshot} from './processes.mjs';
 import {devToolsPort,probeOwner,connectOwnerSocket,ownerReason,logTail} from './owner.mjs';
 const root=path.resolve(fileURLToPath(new URL('../../../../',import.meta.url)));
 const out=process.env.NX08_OUT||'/work/evidence/nx08';fs.mkdirSync(out,{recursive:true});
+const ownerScript=process.env.NX08_GAME_SHOT||'/opt/box/game-shot.mjs';
 const {PW_URL}=await import('../../../../tools/qa/pw.mjs');
-const real=PW_URL.startsWith('file:')?PW_URL:pathToFileURL(path.resolve(PW_URL)).href;
+let real=PW_URL.startsWith('file:')?PW_URL:pathToFileURL(path.resolve(PW_URL)).href;
+if(process.env.PW_PATH===undefined&&!fs.existsSync(fileURLToPath(real))){
+ // The box installs Playwright with its owner, without the checkout's QA deps.
+ const candidates=[];
+ try{
+  const manifest=createRequire(path.resolve(ownerScript)).resolve('playwright-core/package.json');
+  candidates.push(path.join(path.dirname(manifest),'index.mjs'));
+ }catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;}
+ candidates.push('/usr/local/lib/node_modules/playwright-core/index.mjs');
+ const installed=candidates.find(file=>fs.existsSync(file));
+ if(!installed)throw Error('NX08 Playwright unavailable for owner '+ownerScript+'; supply PW_PATH or an installed playwright-core');
+ real=pathToFileURL(installed).href;
+}
 const profile=fs.mkdtempSync(path.join(out,'chrome-profile-'));
 const quote=s=>"'"+s.replaceAll("'","'\\''")+"'";
 const executable=fileURLToPath(new URL('./chrome-pipe.sh',import.meta.url));
@@ -16,7 +30,8 @@ const clientLog=path.join(out,'browser-clients.jsonl'),ownerLog=path.join(out,'b
 if(fs.existsSync(finish))throw Error('NX08 finish sentinel exists; owner restart forbidden; owner exit reason unavailable: '+path.join(out,'owner-exit.json'));
 fs.writeFileSync(clientLog,'');fs.writeFileSync(ownerLog,'');
 // The override is only for owned test scripts; the default owner stays unchanged.
-const args=[process.env.NX08_GAME_SHOT||'/opt/box/game-shot.mjs','--root',root,'--out',out,'--name','owner','--path','/tests/v2/fixtures/nx08/owner.html','--qa','off','--start','off','--title-shot','off','--shots','0','--frames','0','--settle-s','9300','--ready-timeout-s','9500','--timeout-s','9600','--chrome-arg','--remote-debugging-port=0','--chrome-arg',`--user-data-dir=${profile}`];
+// pipe.mjs supplies the private profile after Playwright validates launch args.
+const args=[ownerScript,'--root',root,'--out',out,'--name','owner','--path','/tests/v2/fixtures/nx08/owner.html','--qa','off','--start','off','--title-shot','off','--shots','0','--frames','0','--settle-s','9300','--ready-timeout-s','9500','--timeout-s','9600','--chrome-arg','--remote-debugging-port=0'];
 const gameLog=path.join(out,'game-shot.log'),fd=fs.openSync(gameLog,'w');
 let child;
 try{child=spawn(process.execPath,args,{cwd:root,detached:true,stdio:['ignore',fd,fd],env:{...process.env,PW_PATH:real,CHROME_PATH:executable,NX08_NODE:process.execPath,NX08_OWNER_LOG:ownerLog,NX08_PROFILE_DIR:profile}});}finally{fs.closeSync(fd);}
