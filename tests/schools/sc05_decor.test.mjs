@@ -5,6 +5,7 @@ const {default: assert} = await import('node:assert/strict');
 const fs = await import('node:fs');
 const {spawnSync} = await import('node:child_process');
 const THREE = await import('three');
+const {contentTable} = await import('../../js/shared/ui_text.js');
 const {parseCeremonyTable, ceremonyStateAt} = await import('../../js/nq/shared/ceremony.js');
 const root = new URL('../../', import.meta.url);
 const table = parseCeremonyTable(JSON.parse(fs.readFileSync(new URL('content/nq/ceremony.json', root))));
@@ -33,7 +34,7 @@ async function factories() {
   assert.equal(typeof flags.createFlagLayer, 'function', 'flag factory must exist');
   return {...decor, ...flags};
 }
-const decorTable = () => JSON.parse(source('content/schools/decor.json'));
+const decorTable = () => contentTable(JSON.parse(source('content/schools/decor.json')), 'content/schools/decor.json');
 function canvasRecorder() {
   const canvases = [], texts = [], paths = [];
   function createCanvas(width, height) {
@@ -136,7 +137,7 @@ test('SC05 override is flag gated, reports rejection, and evaluates subminute ce
   now++; w.tick(); assert.equal(w.stats().evaluations, n + 1); w.dispose();
 });
 
-test('SC05 decor stays at two calls with tier caps and gate-local placement', async () => {
+test('SC05FU decor has readable front/plain back at two calls with tier caps and gate-local placement', async () => {
   const {createDecorLayer} = await factories();
   for (const tier of [0, 1, 2, 3]) {
     const cv = canvasRecorder(), layer = createDecorLayer({tier, table: decorTable(), createCanvas: cv.createCanvas, fontSet: null});
@@ -146,6 +147,19 @@ test('SC05 decor stays at two calls with tier caps and gate-local placement', as
       assert.equal(layer.stats().instances, n); assert.equal(layer.stats().calls, 2);
       assert.ok(objects.every(o => o.count === n));
       const banner = objects.find(o => o.name.endsWith('_banner')), bunting = objects.find(o => o.name.endsWith('_bunting'));
+      assert.equal(banner.material.side, THREE.FrontSide, 'the text must not show mirrored from behind');
+      assert.equal(tris(banner), 4, 'front and plain back share one geometry and material');
+      assert.equal(banner.geometry.groups.length, 0, 'the back must not add a material draw');
+      const surface = new THREE.Mesh(banner.geometry, banner.material);
+      const image = banner.material.map.image;
+      for (const [x, y] of [[-.2, -.1], [.2, .1]]) {
+        const front = new THREE.Raycaster(new THREE.Vector3(x, y, 1), new THREE.Vector3(0, 0, -1)).intersectObject(surface)[0];
+        const back = new THREE.Raycaster(new THREE.Vector3(x, y, -1), new THREE.Vector3(0, 0, 1)).intersectObject(surface)[0];
+        assert.ok(front && back, 'both faces must cover the banner');
+        near(front.uv.x, x + .5); near(front.uv.y, y + .5);
+        assert.ok(front.face.normal.z > 0 && back.face.normal.z < 0, 'opposite winding must cull the text from behind');
+        near(back.uv.x, .5 / image.width); near(back.uv.y, .5 / image.height);
+      }
       assert.ok(tris(banner) <= 12); assert.ok(tris(bunting) <= [36, 60, 108, 108][tier]);
       assert.ok(objects.reduce((sum, mesh) => sum + tris(mesh), 0) <= 120);
       assert.equal(layer.stats().tris, objects.reduce((sum, mesh) => sum + tris(mesh) * mesh.count, 0));
@@ -277,18 +291,23 @@ test('SC05 validates gate inputs atomically, grows buffers, and releases every r
   }
 });
 
-test('SC05 policy scanners, plain imports, names and supplied content stay within contract', async () => {
+test('SC05FU publication policy, plain imports, names and supplied content stay within contract', async () => {
   const {scanJsLiterals} = await import('../../tools/check_i18n_js.mjs');
   const {scanContentPairs} = await import('../../tools/check_i18n_content.mjs');
   const {brandHits} = await import('../../tools/ci_brand_grep.mjs');
   const {BRAND_WATCH} = await import('../../js/brands.js');
   const {RULES} = await import('../../js/gfx/subsys.js');
+  const {compileRules, checkContent, releaseText, parseSignBaseline} = await import('../../tools/build_pages.mjs');
+  const rules = compileRules(JSON.parse(source('tools/pages_manifest.json')));
+  rules.signBaseline = parseSignBaseline(JSON.parse(source('tools/pages_sign_baseline.json')));
   for (const file of ['js/schools/window.js', 'js/schools/decor.js', 'js/schools/flags.js']) {
     const text = source(file); assert.deepEqual(scanJsLiterals(text, {file}), []);
+    assert.deepEqual(checkContent(file, releaseText(file, text).check, rules, text).errors, [], file + ' publication policy');
     assert.doesNotMatch(text, /[À-ỹ]/u);
     assert.doesNotMatch(text, /<svg|<text|Math\.random|setInterval|\bfetch\b|Google|Street View|audit\//i);
     for (const token of BRAND_WATCH) assert.ok(!text.toUpperCase().includes(token.toUpperCase()), token);
-    if (!file.endsWith('window.js')) assert.deepEqual([...text.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)].map(m => m[1]), ['three']);
+    if (!file.endsWith('window.js')) assert.deepEqual([...text.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)].map(m => m[1]),
+      file.endsWith('decor.js') ? ['three', '../shared/ui_text.js'] : ['three']);
   }
   assert.deepEqual(scanContentPairs(decorTable(), {file: 'content/schools/decor.json'}), []);
   assert.deepEqual(brandHits(decorTable().banner.vi), []);
@@ -298,6 +317,26 @@ test('SC05 policy scanners, plain imports, names and supplied content stay withi
     const layer = factory({tier: 3, table: decorTable(), createCanvas: canvasRecorder().createCanvas, fontSet: null});
     layer.group.traverse(o => {assert.match(o.name, /^lmp_school_/); assert.equal(RULES.find(([, re]) => re.test(o.name))?.[0], 'landmarks');}); layer.dispose();
   }
+  const provided = JSON.parse(source('content/schools/decor.json'));
+  for (const lang of ['vi', 'en']) provided.banner[lang] = provided.banner[lang].normalize('NFD') + ' 2026';
+  const supplied = contentTable(provided, 'content/schools/decor.json');
+  assert.ok(Object.isFrozen(supplied));
+  const before = JSON.stringify(supplied);
+  for (const lang of ['vi', 'en']) {
+    const cv = canvasRecorder(), fonts = fakeFonts();
+    const layer = createDecorLayer({tier: 0, table: supplied, lang, createCanvas: cv.createCanvas, fontSet: fonts});
+    try {
+      const expected = supplied.banner[lang].normalize('NFC').toLocaleUpperCase('vi');
+      assert.deepEqual(cv.texts, [[expected, 256, 32]], 'the supplied table must drive exactly one initial draw');
+      assert.equal(fonts.loads[0][1], supplied.banner.vi.normalize('NFC'));
+      fonts.faces.push(loadedFace()); fonts.emit(); assert.equal(await layer.ready, true);
+      assert.deepEqual(cv.texts, [[expected, 256, 32], [expected, 256, 32]]);
+      fonts.emit(); assert.equal(cv.texts.length, 2);
+    } finally {layer.dispose();}
+  }
+  assert.equal(JSON.stringify(supplied), before, 'the registered table is passed through unchanged');
+  assert.throws(() => createDecorLayer({tier: 0, table: provided, createCanvas: canvasRecorder().createCanvas, fontSet: null}),
+    /ui_text_unregistered/, 'raw JSON must be registered at the caller');
 });
 
 test('SC05 cost: 100000 steady ticks fit the 200 ms margin', () => {
