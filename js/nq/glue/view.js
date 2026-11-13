@@ -30,7 +30,7 @@ export function createNqView({doc, content, captions, lang, onRole, onUniform, o
     if (!audible || !rows?.length) { subtitle?.remove();subtitle=null;return; }
     if (!subtitle) {
       subtitle=node('p',doc.body);subtitle.dataset.nqCaption='1';subtitle.setAttribute('aria-live','polite');
-      Object.assign(subtitle.style,{position:'fixed',zIndex:'1300',bottom:'100px',left:'10%',width:'80%',textAlign:'center',padding:'12px',background:'#17242de8',color:'#fffdf5',borderRadius:'12px',pointerEvents:'none'});
+      Object.assign(subtitle.style,{position:'fixed',zIndex:'1300',bottom:'100px',left:'max(10%,168px)',right:'10%',textAlign:'center',padding:'12px',background:'#17242de8',color:'#fffdf5',borderRadius:'12px',pointerEvents:'none'});
     }
     const index=Math.min(rows.length-1,Math.floor(state.tPhase*rows.length));
     setUiText(subtitle,contentText(captions,['ceremony',state.phase,index],lang()));
@@ -39,9 +39,9 @@ export function createNqView({doc, content, captions, lang, onRole, onUniform, o
     if (!on) { controls?.remove();controls=null;return; }
     if (controls) return;
     controls=node('div',doc.body);controls.dataset.nqControls='1';
-    Object.assign(controls.style,{position:'fixed',zIndex:'1200',top:'80px',right:'12px',display:'flex',gap:'8px'});
+    Object.assign(controls.style,{position:'fixed',top:'80px',right:'12px',display:'flex',gap:'8px',zIndex:'900'});
     for (const [key,fn] of [['role',onRole],['tasks',onTasks],['uniform',onUniform]]) {
-      const button=label('button',controls,contentText(content,key,lang()));button.type='button';button.className='u3-button';button.onclick=fn;
+      const button=label('button',controls,contentText(content,key,lang()));button.type='button';button.className='nq-chip';button.onclick=fn;
     }
   }
   function activities(roles, ids, progress, classroom) {
