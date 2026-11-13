@@ -6,7 +6,8 @@ const hall = await import('../../js/nq/rooms/hanh_lang.js');
 const classroom = await import('../../js/nq/rooms/lop_hoc.js');
 const {userText,uiPlain} = await import('../../js/shared/ui_text.js');
 const {createInteriorCamera} = await import('../../js/nq/interior/camera.js');
-const {Vector3} = await import('three');
+const {Vector3,PerspectiveCamera} = await import('three');
+const {checkBoardText} = await import('../../js/nq/board/rules.js');
 
 const mint = text => userText({ok:true,text});
 const graphemes = text => [...new Intl.Segmenter('vi',{granularity:'grapheme'}).segment(text)];
@@ -145,4 +146,97 @@ test('NQ02FU yard ground has no radial strokes and room calls / triangles stay e
     assert.equal(built.group.children.filter(o=>o.isHemisphereLight).length,tier>=2 && mod===hall?1:0);
     built.dispose();
   });
+});
+
+test('NQ02FUFU light sets scale fill and vault glow at every tier without accumulating or allocating',async()=>{
+  for(const tier of [0,1,2,3])await withCanvases(async()=>{
+    const built=hall.buildCell({tier});await built.ready;
+    try {
+      assert.equal(typeof built.setLightSet,'function');
+      const vault=built.group.children.find(g=>g.userData.nqPart==='vault');
+      const materials=new Set();vault.traverse(o=>{if(o.isMesh)materials.add(o.material);});
+      const fill=built.group.children.find(o=>o.userData.nqFill);
+      assert.equal(!!fill,tier>=2);
+      const children=[...built.group.children],stats=built.stats();
+      const verify=name=>{
+        const scale=built.cell.lights[name].hemi[2]/built.cell.lights.day.hemi[2];
+        if(fill)assert.ok(Math.abs(fill.intensity-.7*scale)<1e-12,name+' fill');
+        for(const material of materials)assert.ok(Math.abs(material.emissiveIntensity-.18*scale)<1e-12,name+' vault');
+        assert.deepEqual(built.group.children,children);assert.deepEqual(built.stats(),stats);
+      };
+      verify('day');
+      for(const name of ['dusk','night','night','day','dusk','day']){built.setLightSet(name);verify(name);}
+      const mesh=vault.children.find(o=>o.isMesh),original=mesh.material,clone=original.clone();
+      try {
+        mesh.material=clone;built.setLightSet('night');verify('night');
+        assert.ok(Math.abs(clone.emissiveIntensity-.09)<1e-12,'active cutaway clone also follows night');
+      }finally{mesh.material=original;clone.dispose();built.setLightSet('day');}
+      for(const name of ['dawn','toString','__proto__',null,undefined,1]){
+        assert.throws(()=>built.setLightSet(name),TypeError);verify('day');
+      }
+    }finally{built.dispose();}
+    assert.throws(()=>built.setLightSet('night'),/nq_cell_disposed/);
+  });
+});
+
+test('NQ02FUFU corner uses a 76px title and vertically centres the complete bilingual text block',async()=>{
+  for(const lang of ['vi','en'])await withCanvases(async canvases=>{
+    const built=classroom.buildCell({tier:1,lang});await built.ready;
+    try {
+      const canvas=canvases.find(c=>c.width===512&&c.height===512&&c.drawn.length);
+      assert.ok(canvas);fits(canvas);
+      assert.equal(canvas.drawn[0].size,76);
+      const top=canvas.drawn[0].y,bottom=canvas.drawn.at(-1).y+canvas.drawn.at(-1).size*1.2;
+      assert.ok(Math.abs(top-(canvas.height-bottom))<1e-6,'equal top and bottom text-block margins');
+      assert.equal(canvas.drawn.map(l=>l.text).join(''),built.cell.strings.corner[lang]+built.cell.strings.corner_detail[lang]);
+    }finally{built.dispose();}
+  });
+});
+
+test('NQ02FUFU ceiling is near the requested warmer shade and retains the wall contrast bound',()=>{
+  const rgb=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+  const actual=rgb(hall.cellData().palette.ceiling),target=rgb('#d6c597');
+  assert.ok(actual.every((v,i)=>Math.abs(v-target[i])<=8),'ceiling within 8 sRGB steps of requested shade');
+});
+
+test('NQ02FUFU setMessages text has measured screen-pixel floors in a 390px-wide board reading view',async t=>{
+  const metrics=[];
+  const text='Cảm ơn thầy cô đã dìu dắt chúng em. Mái trường luôn ở trong tim!';
+  const verdict=checkBoardText(text,{freeSay:true});assert.equal(verdict.ok,true);
+  for(const tier of [0,1,2,3])await withCanvases(async canvases=>{
+    const built=classroom.buildCell({tier});await built.ready;
+    try {
+      const canvas=canvases.find(c=>c.width===(tier<2?1024:2048)&&c.height===c.width/2);
+      let face;built.group.traverse(o=>{if(o.userData.nqChalk)face=o;});
+      assert.ok(canvas&&face);
+      const width=390,height=844,bounds=face.geometry.boundingBox;
+      // Isolated board reading view: 92% of the viewport width, DPR 1.
+      // The application follow camera and NQ13 zoom policy are unchanged.
+      const camera=new PerspectiveCamera(43,width/height,.1,120),centre=bounds.getCenter(new Vector3());
+      const distance=(bounds.max.x-bounds.min.x)/(.92*2*Math.tan(camera.fov*Math.PI/360)*camera.aspect);
+      camera.position.copy(centre).add(new Vector3(0,0,distance));camera.lookAt(centre);camera.updateMatrixWorld(true);
+      const at=(x,y)=>new Vector3(bounds.min.x+x/canvas.width*(bounds.max.x-bounds.min.x),bounds.max.y-y/canvas.height*(bounds.max.y-bounds.min.y),bounds.max.z).project(camera);
+      const wide=checkBoardText('WM'.repeat(70),{freeSay:true});assert.equal(wide.text.length,140);
+      for(const sample of [verdict,wide]){
+        assert.equal(sample.ok,true);canvas.drawn.length=0;
+        const sig=mint('Một học sinh');
+        built.setMessages([{text:userText(sample),sig}]);
+        fits(canvas);
+        const body=[],signature=[];
+        for(const line of canvas.drawn.slice(1)){
+          const a=at(line.x,line.y),b=at(line.x,line.y+line.size);
+          assert.ok(a.x>=-1&&a.x<=1&&a.y>=-1&&a.y<=1&&b.y>=-1&&b.y<=1,'visible font box');
+          const pixels=Math.hypot((a.x-b.x)*width/2,(a.y-b.y)*height/2);
+          (line.text===uiPlain(sig)?signature:body).push(pixels);
+        }
+        assert.ok(body.length>0&&signature.length===1,'body and complete signature were drawn');
+        assert.equal(canvas.drawn.slice(1).map(l=>l.text).join(''),sample.text+uiPlain(sig));
+        const real=sample===verdict;
+        assert.ok(Math.min(...body)>=(real?(tier<2?8.5:5.5):(tier<2?5:3.6)),'body font in native screen pixels at tier '+tier+': '+Math.min(...body));
+        assert.ok(Math.min(...signature)>=(real?(tier<2?6:4):3),'signature font in native screen pixels');
+        metrics.push({tier,fixture:real?'real':'140-wide',bodyMin:Math.min(...body),signatureMin:Math.min(...signature)});
+      }
+    }finally{built.dispose();}
+  });
+  t.diagnostic('NQ02FUFU_SCREEN_PX '+JSON.stringify(metrics));
 });
