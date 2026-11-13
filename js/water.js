@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { gfx2On, applyWater2 } from './gfx/water/water2.js';
-import { WATER, waterSD, LAKE_POLY } from './terrain.js';
+import { WATER, WATER_MP, WATER_LAKE_IDX, waterSD, LAKE_POLY, fullLakeSD, groundHeightNoDeck, WLAKE_BANK_WIDTH, WLAKE_OWNER_BAND } from './terrain.js';
 import { NIGHT_U } from './daynight.js';
 import { TIER } from './device.js';
 
@@ -148,7 +148,10 @@ function inPoly(x, z, poly) {
   return inside;
 }
 // polygon "nước tĩnh": tên Hồ…/bể bơi + hồ Tam Bạc (bản 20 đỉnh của terrain.js)
-const LAKE_POLYS = [LAKE_POLY].concat(WATER.filter((w) => /^(Hồ|Hô|bể)/i.test(w.n || '') && w.n !== 'Hồ Tam Bạc').map((w) => w.pts));
+const LAKE_POLYS = [{ pts: LAKE_POLY }].concat(WATER.filter((w) => /^(Hồ|Hô|bể)/i.test(w.n || '') && w.n !== 'Hồ Tam Bạc'))
+  // Giữ tương thích bộ đo A15 nạp mã thuần với tập binding WATER cũ.
+  .concat(typeof WATER_MP === 'undefined' ? [] : WATER_MP)
+  .concat(typeof WATER_LAKE_IDX === 'undefined' ? [] : WATER_LAKE_IDX.map(i => WATER[i]));
 
 export function makeShoreTexture() {
   const t0 = performance.now();
@@ -189,13 +192,16 @@ export function makeShoreTexture() {
     const lo = Math.round(128 + (best - HALFDIAG) * ENC);
     if (lo > v) { data[(tz * N + tx) * 4] = Math.min(255, lo); fixed++; }
   }
-  for (const poly of LAKE_POLYS) {
+  for (const { pts: poly, holes = [] } of LAKE_POLYS) {
     let x1 = 1e9, x2 = -1e9, z1 = 1e9, z2 = -1e9;
     for (const [x, z] of poly) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); z1 = Math.min(z1, z); z2 = Math.max(z2, z); }
     const i1 = Math.max(0, Math.floor((x1 + SHORE_HALF) / SHORE_STEP) - 1), i2 = Math.min(N - 1, Math.ceil((x2 + SHORE_HALF) / SHORE_STEP) + 1);
     const j1 = Math.max(0, Math.floor((z1 + SHORE_HALF) / SHORE_STEP) - 1), j2 = Math.min(N - 1, Math.ceil((z2 + SHORE_HALF) / SHORE_STEP) + 1);
     for (let j = j1; j <= j2; j++) for (let i = i1; i <= i2; i++) {
-      if (inPoly(-SHORE_HALF + (i + 0.5) * SHORE_STEP, -SHORE_HALF + (j + 0.5) * SHORE_STEP, poly)) data[(j * N + i) * 4 + 1] = 255;
+      const x = -SHORE_HALF + (i + 0.5) * SHORE_STEP, z = -SHORE_HALF + (j + 0.5) * SHORE_STEP;
+      let lake = inPoly(x, z, poly);
+      for (const hole of holes) if (inPoly(x, z, hole)) lake = !lake;
+      if (lake) data[(j * N + i) * 4 + 1] = 255;
     }
   }
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -262,3 +268,163 @@ export function makeWaterMaterial(W, D) {
   if (typeof gfx2On === 'function' && gfx2On('water')) applyWater2(mat, { shore, normal, city });
   return { mat, normal };
 }
+
+// ---------- WLAKER lake band ----------
+// The mesh follows distance contours rather than cutting a square grid at the
+// waterline. The mask is shared by every ground owner, including late HLOD.
+export const WLAKE_COVER_N = 2048, WLAKE_COVER_LIMIT = 13;
+export function makeLakeCover() {
+  const n = WLAKE_COVER_N, data = new Uint8Array(n * n * 4), step = 4096 / n;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = (j * n + i) * 4;
+    data[k] = Math.round(128 + fullLakeSD(-2048 + (i + .5) * step, -2048 + (j + .5) * step) * 3);
+    data[k + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  texture.magFilter = texture.minFilter = THREE.LinearFilter;
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.generateMipmaps = false; texture.needsUpdate = true;
+  return texture;
+}
+export function coverLakeGround(mesh, texture, patch = false) {
+  for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+    if (material.userData.wlakeCover === texture) continue;
+    const prior = material.onBeforeCompile, priorKey = material.customProgramCacheKey();
+    material.userData.wlakeCover = texture;
+    material.userData.wlakeRole = patch ? 'patch' : 'other';
+    material.onBeforeCompile = (shader, renderer) => {
+      prior.call(material, shader, renderer);
+      shader.uniforms.tWlakeCover = { value: texture };
+      shader.vertexShader = 'varying vec2 vWlakeXZ;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      // Complementary comparisons, no depth/dither/alpha exception in L+B.
+      shader.fragmentShader = 'uniform sampler2D tWlakeCover;\nvarying vec2 vWlakeXZ;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        if (max(abs(vWlakeXZ.x), abs(vWlakeXZ.y)) < 2048.0 && texture2D(tWlakeCover, vWlakeXZ / 4096.0 + 0.5).r ${patch ? '>=' : '<'} ${(128 + WLAKE_COVER_LIMIT * 3).toFixed(1)} / 255.0) discard;`);
+    };
+    material.customProgramCacheKey = () => priorKey + '|wlaker-cover-v1-' + (patch ? 'patch' : 'other');
+    material.needsUpdate = true;
+  }
+}
+
+function lakeRingArea(ring) {
+  let area = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) area += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+  return Math.abs(area) / 2;
+}
+function lakeRingInside(ring, x, z) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[j], b = ring[i];
+    if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+function simplifyLakeContour(ring) {
+  const distance2 = (p, a, b) => {
+    const dx = b[0]-a[0], dz = b[1]-a[1], t = Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1)));
+    return (p[0]-a[0]-t*dx)**2 + (p[1]-a[1]-t*dz)**2;
+  };
+  const simplify = points => {
+    let best = .12 ** 2, at = -1;
+    for (let i = 1; i < points.length - 1; i++) { const d = distance2(points[i], points[0], points.at(-1)); if (d > best) { best = d; at = i; } }
+    return at < 0 ? [points[0], points.at(-1)] : [...simplify(points.slice(0, at+1)).slice(0,-1), ...simplify(points.slice(at))];
+  };
+  let opposite = 1;
+  for (let i = 2; i < ring.length; i++) if (Math.hypot(ring[i][0]-ring[0][0],ring[i][1]-ring[0][1]) > Math.hypot(ring[opposite][0]-ring[0][0],ring[opposite][1]-ring[0][1])) opposite = i;
+  const reduced = [...simplify(ring.slice(0, opposite+1)).slice(0,-1), ...simplify([...ring.slice(opposite),ring[0]]).slice(0,-1)], result = [];
+  for (let i = 0; i < reduced.length; i++) {
+    const a = reduced[i], b = reduced[(i+1)%reduced.length], n = Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12);
+    for (let j = 0; j < n; j++) result.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);
+  }
+  return result;
+}
+// Marching triangles has an unambiguous shared diagonal, including in narrow
+// channels and where an inward contour splits. Every endpoint is keyed by its
+// source edge; adjoining cells therefore trace exactly the same closed ring.
+function lakeContours(field, nx, nz, x0, z0, level) {
+  const stride = nx + 1, nodes = new Map(), links = new Map();
+  const point = (a, b) => {
+    const key = a < b ? a + ':' + b : b + ':' + a;
+    if (!nodes.has(key)) {
+      const fa = field[a] - level || 1e-9, fb = field[b] - level || 1e-9, t = fa / (fa - fb);
+      const ax = a % stride, az = Math.floor(a / stride), bx = b % stride, bz = Math.floor(b / stride);
+      nodes.set(key, [x0+ax+(bx-ax)*t,z0+az+(bz-az)*t]);
+    }
+    return key;
+  };
+  const triangle = (a, b, c) => {
+    const ids = [a,b,c], hit = [];
+    for (let i = 0; i < 3; i++) {
+      const p = ids[i], q = ids[(i+1)%3];
+      if ((field[p] >= level) !== (field[q] >= level)) hit.push(point(p,q));
+    }
+    if (hit.length !== 2) return;
+    for (let i = 0; i < 2; i++) { if (!links.has(hit[i])) links.set(hit[i], []); links.get(hit[i]).push(hit[1-i]); }
+  };
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const a = j*stride+i, b = a+1, c = a+stride, d = c+1;
+    if ([a,b,c,d].every(k=>field[k]>=level) || [a,b,c,d].every(k=>field[k]<level)) continue;
+    triangle(a,c,b); triangle(b,c,d);
+  }
+  const used = new Set(), rings = [];
+  for (const start of links.keys()) {
+    if (used.has(start)) continue;
+    const ring = []; let key = start, previous = null;
+    do {
+      if (used.has(key)) throw new Error('WLAKER open/self-crossing distance contour');
+      used.add(key); ring.push(nodes.get(key));
+      const adjacent = links.get(key); if (adjacent.length !== 2) throw new Error('WLAKER contour degree');
+      const next = adjacent[0] === previous ? adjacent[1] : adjacent[0]; previous = key; key = next;
+    } while (key !== start);
+    if (ring.length >= 3 && lakeRingArea(ring) > .02) rings.push(simplifyLakeContour(ring));
+  }
+  return rings;
+}
+export function makeLakeBandGeometry(lakes) {
+  const lake = { pts:(Array.isArray(lakes) ? lakes : [lakes]).flatMap(w=>w.pts) };
+  const pad = 18, x0 = Math.floor(Math.min(...lake.pts.map(p=>p[0]))-pad), z0 = Math.floor(Math.min(...lake.pts.map(p=>p[1]))-pad);
+  const nx = Math.ceil(Math.max(...lake.pts.map(p=>p[0]))+pad)-x0, nz = Math.ceil(Math.max(...lake.pts.map(p=>p[1]))+pad)-z0;
+  const field = new Float64Array((nx+1)*(nz+1));
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) field[j*(nx+1)+i] = fullLakeSD(x0+i,z0+j);
+  const levels = [-(WLAKE_OWNER_BAND+3), -WLAKE_BANK_WIDTH, -WLAKE_BANK_WIDTH/2, 0, WLAKE_COVER_LIMIT+3];
+  // Quantize shared contour vertices before triangulating either side. Doing
+  // this only when uploading can collapse tiny marching edges differently in
+  // adjoining strips and leave a Float32 crack exactly on the shoreline.
+  const contours = levels.map(level=>lakeContours(field,nx,nz,x0,z0,level).map(ring=>{
+    const points = ring.map(p=>[Math.fround(p[0]),Math.fround(p[1])]);
+    return points.filter((p,i)=>p[0]!==points[(i+points.length-1)%points.length][0] || p[1]!==points[(i+points.length-1)%points.length][1]);
+  }).filter(ring=>ring.length>=3));
+  const positions = [], distances = [], indices = [], vertices = new Map();
+  const vertex = p => {
+    const key = p[0].toFixed(6)+','+p[1].toFixed(6);
+    if (!vertices.has(key)) {
+      vertices.set(key,positions.length/3); positions.push(p[0],groundHeightNoDeck(p[0],p[1])+.05,p[1]); distances.push(fullLakeSD(p[0],p[1]));
+    }
+    return vertices.get(key);
+  };
+  for (let band = 1; band < contours.length; band++) {
+    const rings = [...contours[band],...contours[band-1]].map(pts=>({pts,area:lakeRingArea(pts),parent:null,depth:0})).sort((a,b)=>b.area-a.area);
+    for (let i = 0; i < rings.length; i++) {
+      const r = rings[i];
+      for (let j = i-1; j >= 0; j--) if (lakeRingInside(rings[j].pts,...r.pts[0])) { r.parent = rings[j]; r.depth = rings[j].depth+1; break; }
+    }
+    for (const r of rings.filter(r=>r.depth%2===0)) {
+      const holes = rings.filter(h=>h.parent===r), all = [r,...holes].flatMap(r=>r.pts);
+      const faces = THREE.ShapeUtils.triangulateShape(r.pts.map(p=>new THREE.Vector2(...p)),holes.map(h=>h.pts.map(p=>new THREE.Vector2(...p))));
+      for (const face of faces) {
+        const ids = face.map(i=>vertex(all[i])), [a,b,c] = ids;
+        // Contour bands retain every triangle. Testing only submerged vertices
+        // can wrongly remove an inward triangle spanning a concave bank.
+        // The absent interior is already strictly beyond the -14 m contour.
+        const cross = (positions[b*3]-positions[a*3])*(positions[c*3+2]-positions[a*3+2])-(positions[b*3+2]-positions[a*3+2])*(positions[c*3]-positions[a*3]);
+        if (Math.abs(cross)<1e-8) continue;
+        indices.push(...(cross<0?[a,b,c]:[a,c,b]));
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();geometry.setIndex(indices);
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('lakeBank',new THREE.Float32BufferAttribute(distances,1));geometry.computeVertexNormals();
+  return geometry;
+}
+// ---------- End WLAKER lake band ----------

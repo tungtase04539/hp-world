@@ -1103,8 +1103,10 @@ export async function buildWorld(scene, prog = () => {}) {
     {
       const colA = local.geo.attributes.color.array;
       const nSnap = snapBankGrid(local.geo, { step: (2 * LOCAL_HALF) / N, waterSD, landY: LAND_H + 0.012,
-        skip: (x, z) => FINE_BOXES.some(([x1, x2, z1, z2]) => x > x1 - 14 && x < x2 + 14 && z > z1 - 14 && z < z2 + 14),
-        recolor: (i, x, z) => vertexHC(x, z, colA, i), nx: N + 1, rMax: R_POLY - 10 });
+        skip: (({ fullLakeSD }) => (x, z) => fullLakeSD(x, z) < 40 || FINE_BOXES.some(([x1, x2, z1, z2]) => x > x1 - 14 && x < x2 + 14 && z > z1 - 14 && z < z2 + 14))(await import('./terrain.js')),
+        recolor: (i, x, z) => vertexHC(x, z, colA, i), nx: N + 1, rMax: Infinity,
+        // Ngoài miền sông cũ chỉ nắn đỉnh thuộc L, không đụng điểm sông/đất khác.
+        isRiverAt: (({ fullLakeSD }) => (x, z) => Math.hypot(x, z) <= R_POLY - 10 || fullLakeSD(x, z) < 0)(await import('./terrain.js')) });
       console.log('[world] W3-F nắn bờ sông lưới nền:', nSnap, 'đỉnh');
     }
     // polygonOffset nhẹ: lưới local lùi sau trong depth so với các mặt lát +0.03 đặt trên nó (chống z-fight ở xa)
@@ -1208,6 +1210,63 @@ export async function buildWorld(scene, prog = () => {}) {
     g2.computeVertexNormals();
     const m2 = new THREE.Mesh(g2, luSys.material());
     m2.name = 'ground_hosen'; m2.receiveShadow = true; scene.add(m2);   // W2-D: ^ground như trên
+  }
+
+  // ---------- WLAKE: one ground owner throughout every lake/island band ----------
+  const { WATER_MP, WATER_LAKE_IDX, WATER } = await import('./terrain.js');
+  const { makeLakeCover, coverLakeGround, makeLakeBandGeometry } = await import('./water.js');
+  const lakeCover = makeLakeCover();
+  // Keep watching groups as well as the scene: CITYX ground arrives inside an
+  // already populated group; local/HLOD ground may also be attached later.
+  const watched = new WeakSet();
+  const watchLakeGround = object => {
+    if (watched.has(object)) return;
+    watched.add(object);
+    if (object.isMesh && !/^ground_wlake_/.test(object.name) && /^(?:ground(?:_|$)|horizon_ground$|cityx_ground$)/.test(object.name)) coverLakeGround(object, lakeCover);
+    object.addEventListener('childadded', ({ child }) => watchLakeGround(child));
+    for (const child of object.children) watchLakeGround(child);
+  };
+  watchLakeGround(scene);
+  const lakePatches = WATER_MP.map(w => ({ lake:w, name:w.id })).concat(WATER_LAKE_IDX.map(i => ({ lake:WATER[i], name:'rim'+i })));
+  // Nearby lake boxes share a mesh so their expanded bands can meet without
+  // introducing a second patch owner or clipping a contour at a box boundary.
+  const groups = [];
+  for (const patch of lakePatches) {
+    let group = { lakes:[patch.lake], names:[patch.name], box:patch.lake.pts.reduce((b,[x,z])=>[Math.min(b[0],x-18),Math.max(b[1],x+18),Math.min(b[2],z-18),Math.max(b[3],z+18)],[Infinity,-Infinity,Infinity,-Infinity]) };
+    for (let i = 0; i < groups.length;) {
+      const other = groups[i], a = group.box, b = other.box;
+      if (a[0]>b[1] || b[0]>a[1] || a[2]>b[3] || b[2]>a[3]) { i++; continue; }
+      group = { lakes:[...group.lakes,...other.lakes], names:[...group.names,...other.names], box:[Math.min(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.max(a[3],b[3])] };
+      groups.splice(i,1); i=0;
+    }
+    groups.push(group);
+  }
+  for (const group of groups) {
+    const name = group.names.join('_');
+    const g2 = makeLakeBandGeometry(group.lakes), p2 = g2.attributes.position, col2 = new Float32Array(p2.count * 3);
+    for (let i = 0; i < p2.count; i++) vertexHC(p2.getX(i), p2.getZ(i), col2, i);
+    g2.setAttribute('color', new THREE.BufferAttribute(col2, 3));
+    g2.computeBoundingSphere();
+    const bs = g2.boundingSphere;
+    bs.radius = Math.max(bs.radius, Math.hypot(bs.center.x, bs.center.z) - BUILD_RADIUS + 5);
+    const material = luSys.material(), prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+    material.onBeforeCompile = (shader, renderer) => {
+      prior.call(material, shader, renderer);
+      shader.vertexShader = 'attribute float lakeBank;\nvarying vec3 vWlakeBank;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvWlakeBank = vec3(position.x, lakeBank, position.z);');
+      shader.fragmentShader = 'varying vec3 vWlakeBank;\n' + shader.fragmentShader.replace('#include <alphamap_fragment>', `
+        float bankD = vWlakeBank.y;
+        float bankW = (1.0 - smoothstep(0.0, 3.5, bankD)) * smoothstep(-4.0, -1.5, bankD);
+        float grain = 0.5 + 0.5 * sin(vWlakeBank.x * 7.1) * sin(vWlakeBank.z * 9.3);
+        vec3 bankCol = mix(vec3(0.17, 0.20, 0.12), vec3(0.32, 0.30, 0.23), smoothstep(-0.6, 2.0, bankD));
+        diffuseColor.rgb = mix(diffuseColor.rgb, bankCol * (0.93 + grain * 0.14), bankW * 0.85);
+        #include <alphamap_fragment>`);
+    };
+    material.customProgramCacheKey = () => key + '|wlake-sloped-bank-v2';
+    const mesh = new THREE.Mesh(g2, material);
+    mesh.name = 'ground_wlake_' + name; mesh.receiveShadow = true;
+    coverLakeGround(mesh, lakeCover, true);
+    scene.add(mesh);
   }
 
   // ---------- Mặt nước ----------
