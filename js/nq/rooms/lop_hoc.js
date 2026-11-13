@@ -60,11 +60,11 @@ export function buildCell({tier=1,chalk,lang='vi'}={}) {
     const paint = () => {
       if (disposed) return;
       ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,512,512);ctx.textBaseline='top';ctx.fillStyle='#3d5b4a';
-      let y=48;
-      for (const [text,size] of [[title,44],[detail,29]]) {
+      let y=24;
+      for (const [text,size] of [[title,96],[detail,80]]) {
         ctx.font='400 '+size+'px "Be Vietnam Pro", sans-serif';
-        for (const t of uiWrap(text,448,s=>ctx.measureText(s).width)) {drawUiText(ctx,t,32,y,448);y+=size*1.45;}
-        y+=26;
+        for (const t of uiWrap(text,448,s=>ctx.measureText(s).width)) {drawUiText(ctx,t,32,y,448);y+=size*1.2;}
+        y+=16;
       }
       notes.needsUpdate=true;
     };

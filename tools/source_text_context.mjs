@@ -1,6 +1,14 @@
 // Offline source evidence only. The parser is shared with the graphics audit;
 // source modules are never imported or executed. Unknown flow cannot earn relief.
 import {parse} from './gfx/patch_audit.mjs';
+import {posix} from 'node:path';
+
+export const UI_TEXT_MODULE = 'js/shared/ui_text.js';
+export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText']);
+const UI_CONTENT_PATH = /^content\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.json$/;
+const uiMints = new Set(['contentTable', 'loadContentTable', 'userText']);
+const uiValues = new Set(['contentText', 'userText', 'uiFormat', 'uiUpper', 'uiSlice', 'uiJoin']);
+const uiSinks = new Set(['drawUiText', 'setUiText']);
 
 export const normalizePlace = value => String(value).normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleUpperCase('vi');
 const keyOf = node => node?.computed ? (node.property?.type === 'Literal' ? String(node.property.value) : null) : node?.property?.name;
@@ -97,6 +105,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   const places = new Set([...publicPlaces].map(normalizePlace));
   if (/\.html?$/i.test(path)) return classifyHtml(path, source, places, calibrationDevices);
   const records = [], signs = [], errors = [], starts = [0];
+  const uiText = {sinks: [], contentRefs: [], userSites: []};
   for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1);
   const location = start => {
     let lo = 0, hi = starts.length;
@@ -107,7 +116,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   let ast;
   try { ast = parse(source); } catch (error) {
     const start = error.pos || 0;
-    return {records, signs, errors: [{start, end: start, ...location(start), reason: 'JavaScript parse error: ' + error.message}], state: 'error'};
+    return {records, signs, uiText, errors: [{start, end: start, ...location(start), reason: 'JavaScript parse error: ' + error.message}], state: 'error'};
   }
   const nodes = [], parents = new Map(), scopes = new Map(), bindings = [], literalRecords = new Map(), owners = new Map(), functionRanges = new Map();
   const nodesByFunction = new Map();
@@ -904,7 +913,212 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (n.type === 'ConditionalExpression') return wrapperPropertyFlow(n.consequent, keys, seen) || wrapperPropertyFlow(n.alternate, keys, seen);
     return false;
   }
+  // UI authority comes only from lexical named imports. No spelling, receiver,
+  // helper return, or evaluated string can manufacture a UiText proof.
+  const resolveImport = declaration => {
+    const resolved = declaration?.type === 'ImportExpression' ? evalText(declaration.source) : null;
+    const specifier = resolved ? resolved.kind === 'text' ? resolved.text : null : declaration?.source?.value;
+    if (typeof specifier !== 'string' || specifier.includes('\\')) return null;
+    return specifier.startsWith('/') ? posix.normalize(specifier).slice(1)
+      : posix.normalize(posix.join(posix.dirname(path), specifier));
+  };
+  const uiImports = new Map(), jsonImports = new Map();
+  let importsUiModule = false;
+  for (const n of nodes) if (n.type === 'ImportDeclaration') {
+    const importedPath = resolveImport(n);
+    if (importedPath === UI_TEXT_MODULE) {
+      importsUiModule = true;
+      for (const spec of n.specifiers) if (spec.type === 'ImportSpecifier') {
+        uiImports.set(lookup(spec.local.name, spec.local), spec.imported.name ?? spec.imported.value);
+      }
+    }
+    if (UI_CONTENT_PATH.test(importedPath || '')) for (const spec of n.specifiers) {
+      jsonImports.set(lookup(spec.local.name, spec.local), {path: importedPath, spec, declaration: n});
+    }
+  }
+  const importedApi = (n, pristine = true) => {
+    if (n?.type !== 'Identifier') return null;
+    const b = lookup(n.name, n);
+    return b && (!pristine || !b.mutated && !b.members.length) ? uiImports.get(b) : null;
+  };
+  const uiRefused = (reason, expression, at = expression, via = null) => sign(unknown(reason), expression, at, reason, via);
+  const uiProofSinks = new Set();
+  function provenanceSink(expression, at) {
+    if (path !== UI_TEXT_MODULE || expression?.type !== 'CallExpression' || expression.callee.type !== 'Identifier'
+      || expression.callee.name !== 'textOf' || expression.arguments.length !== 1) return false;
+    const b = lookup('textOf', expression.callee), parameter = expression.arguments[0];
+    const input = parameter?.type === 'Identifier' && lookup(parameter.name, parameter);
+    if (b?.scope !== root || b.kind !== 'function' || b.init?.type !== 'FunctionDeclaration' || b.mutated || b.members.length
+      || input?.kind !== 'parameter' || !isFunction(input.declaration) || input.mutated || input.members.length
+      || parameterPosition(input).directIndex < 0) return false;
+    uiProofSinks.add(at); provenUses.add(at.start);
+    const api = at.type === 'AssignmentExpression' ? 'setUiText' : keyOf(at.callee);
+    records.push({...span(expression), text: '', context: 'ui-provenance-sink', nonSign: true, nonCommercial: false,
+      reason: 'Exact private textOf(parameter) sink in the UI text module', sinks: [sink(at)]});
+    uiText.sinks.push({...span(at), api, path, context: 'ui-provenance-sink'});
+    return true;
+  }
+  // ArgumentFrame retains the caller's AST node, rather than only its evaluated
+  // value. Substitution must preserve branches, methods and literal containers.
+  function acceptsUi(n, args = emptyArguments, seen = new Set()) {
+    if (!n || seen.has(n) || seen.size > 64) return false;
+    seen = new Set(seen).add(n);
+    const accept = child => acceptsUi(child, args, seen);
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n);
+      if (!b) return !globalWrites.has(n.name);
+      if (b.mutated || b.members.length) return false;
+      const input = args.get(b);
+      if (input !== undefined) return input.kind === 'argument' && acceptsUi(input.node, input.outer, seen);
+      if (b.kind === 'parameter' || b.kind === 'import' || !b.init) return true;
+      return b.kind === 'const' && accept(b.init);
+    }
+    if (n.type === 'CallExpression') return uiValues.has(importedApi(n.callee));
+    if (n.type === 'MemberExpression') return memberOfUi(n.object, args, seen);
+    if (n.type === 'ConditionalExpression') return accept(n.consequent) && accept(n.alternate);
+    if (n.type === 'LogicalExpression') return accept(n.left) && accept(n.right);
+    return false;
+  }
+  function memberOfUi(n, args, seen, wrappedConst = false) {
+    if (!n || seen.has(n) || seen.size > 64) return false;
+    seen = new Set(seen).add(n);
+    if (n.type === 'CallExpression') return uiValues.has(importedApi(n.callee)) || wrappedConst && importedApi(n.callee) === 'uiWrap';
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n);
+      if (!b || b.mutated || b.members.length) return false;
+      const input = args.get(b);
+      if (input !== undefined) return input.kind === 'argument' && memberOfUi(input.node, input.outer, seen, wrappedConst);
+      return b.kind === 'const' && memberOfUi(b.init, args, seen, true);
+    }
+    return false;
+  }
+  function sourceLetters(n, args = emptyArguments, seen = new Set(), lettersOnly = true) {
+    if (!n || seen.has(n)) return false;
+    if (seen.size > 64) return true;
+    seen = new Set(seen).add(n);
+    const letters = child => sourceLetters(child, args, seen, lettersOnly);
+    if (n.type === 'Literal') return typeof n.value === 'string' && (!lettersOnly || /\p{L}/u.test(n.value));
+    if (n.type === 'TemplateLiteral') return !lettersOnly || n.quasis.some(q => /\p{L}/u.test(q.value.cooked ?? q.value.raw)) || n.expressions.some(letters);
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n), input = args.get(b);
+      if (input?.kind === 'argument') return sourceLetters(input.node, input.outer, seen, lettersOnly);
+      return !!b && b.kind !== 'function' && [b.init, ...b.writes.map(w => w.right)].some(letters);
+    }
+    if (n.type === 'ArrayExpression') return n.elements.some(letters);
+    if (n.type === 'ObjectExpression') return n.properties.some(p => letters(p.value || p.argument));
+    if (n.type === 'MemberExpression') {
+      const object = allocation(n.object), key = keyOf(n);
+      if (!object) return false;
+      return (object.type === 'ArrayExpression' ? key === null ? object.elements : [object.elements[Number(key)]]
+        : object.properties.filter(p => p.type === 'Property' && (key === null || propertyKey(p) === key)).map(p => p.value)).some(letters);
+    }
+    if (n.type === 'ConditionalExpression') return letters(n.consequent) || letters(n.alternate);
+    if (n.type === 'LogicalExpression' || n.type === 'BinaryExpression') return letters(n.left) || letters(n.right);
+    // Calls and function bodies are not literal format variables. In particular,
+    // a UiText-producing callback's keys and URL validation are not UI copy.
+    return false;
+  }
+  function moderatorOptions(n) {
+    if (n === undefined) return true;
+    if (n.type !== 'ObjectExpression') return false;
+    const pending = [n];
+    while (pending.length) {
+      const at = pending.pop();
+      if (at.type === 'SpreadElement' || at.type === 'TemplateLiteral' || at.type === 'Literal' && typeof at.value === 'string') return false;
+      if (at.type === 'Property' && (at.computed || at.method || at.kind !== 'init' || propertyKey(at) === 'filter')) return false;
+      for (const [key, child] of Object.entries(at)) {
+        if (key === 'loc' || key === 'key' && !at.computed || key === 'property' && !at.computed) continue;
+        if (Array.isArray(child)) pending.push(...child.filter(c => c?.type));
+        else if (child?.type) pending.push(child);
+      }
+    }
+    return true;
+  }
+  const watchedJson = new Map([...jsonImports].filter(([, ref]) => importsUiModule || /^content\/(?:nq|schools)\//.test(ref.path)));
+  function jsonRoot(n, args = emptyArguments, seen = new Set()) {
+    if (!n || !watchedJson.size || seen.has(n)) return null;
+    if (seen.size > 64) return watchedJson.values().next().value; // exhaustion cannot conceal mutation
+    seen = new Set(seen).add(n);
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n);
+      if (watchedJson.has(b)) return watchedJson.get(b);
+      const input = args.get(b);
+      if (input?.kind === 'argument') { const ref = jsonRoot(input.node, input.outer, seen); if (ref) return ref; }
+      if (b) for (const child of [b.init, ...b.writes.map(w => w.right)]) { const ref = jsonRoot(child, args, seen); if (ref) return ref; }
+    }
+    if (n.type === 'MemberExpression') return jsonRoot(n.object, args, seen);
+    if (n.type === 'ConditionalExpression' || n.type === 'LogicalExpression') return jsonRoot(n.consequent || n.left, args, seen) || jsonRoot(n.alternate || n.right, args, seen);
+    return null;
+  }
   for (const n of nodes) {
+    if (n.type === 'AssignmentExpression' && keyOf(n.left) === 'textContent' && path === UI_TEXT_MODULE
+      && !(n.operator === '=' && provenanceSink(n.right, n))) sign(evalText(n.right), n.right, n, 'Text assigned to an unproven DOM text sink');
+    if (n.type === 'CallExpression' && ['fillText', 'strokeText'].includes(keyOf(n.callee))) provenanceSink(n.arguments[0], n);
+    if (path !== UI_TEXT_MODULE) {
+      if (n.type === 'ImportDeclaration' && resolveImport(n) === UI_TEXT_MODULE && n.specifiers.some(s => s.type === 'ImportNamespaceSpecifier')
+        || /^Export(?:Named|All)Declaration$/.test(n.type) && resolveImport(n) === UI_TEXT_MODULE
+        || n.type === 'ImportExpression' && resolveImport(n) === UI_TEXT_MODULE) uiRefused('UI text: indirect mint', n);
+      if (n.type === 'Identifier') {
+        const b = lookup(n.name, n), api = importedApi(n, false), parent = parents.get(n);
+        if (uiMints.has(api) && n !== b.id && parent?.type !== 'ImportSpecifier'
+          && !(parent?.type === 'CallExpression' && parent.callee === n && !b.mutated && !b.members.length)) uiRefused('UI text: indirect mint', n);
+      }
+    }
+    const lhs = n.type === 'AssignmentExpression' ? n.left : n.type === 'UpdateExpression' || n.type === 'UnaryExpression' && n.operator === 'delete' ? n.argument : null;
+    const method = n.type === 'CallExpression' && keyOf(n.callee);
+    const mutationTarget = lhs?.type === 'MemberExpression' ? lhs.object
+      : ['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'copyWithin', 'fill'].includes(method) ? n.callee.object
+      : ['assign', 'defineProperty', 'defineProperties'].includes(method) && builtinRoots(n.callee.object).has('Object') ? n.arguments[0] : null;
+    if (mutationTarget && watchedJson.size && contextsFor(owners.get(n)).some(args => jsonRoot(mutationTarget, args))) uiRefused('UI text: mutated content table', mutationTarget, n);
+    if (n.type !== 'CallExpression') continue;
+    const api = importedApi(n.callee);
+    if (uiSinks.has(api)) {
+      uiText.sinks.push({...span(n), api, path});
+      for (const args of contextsFor(owners.get(n))) if (!acceptsUi(n.arguments[1], args)) uiRefused('UI text sink: source text', n.arguments[1] || n, n);
+    }
+    if (path === UI_TEXT_MODULE) continue;
+    if (api === 'contentTable' || api === 'loadContentTable') {
+      const literal = n.arguments[api === 'contentTable' ? 1 : 0];
+      const contentPath = literal?.type === 'Literal' && typeof literal.value === 'string' && UI_CONTENT_PATH.test(literal.value) ? literal.value : null;
+      uiText.contentRefs.push({...span(n), api, path: contentPath});
+      let proven = contentPath && n.arguments.length === (api === 'contentTable' ? 2 : 1);
+      if (api === 'contentTable') {
+        const id = n.arguments[0], b = id?.type === 'Identifier' && lookup(id.name, id), ref = jsonImports.get(b);
+        proven &&= b && !b.mutated && ref?.spec.type === 'ImportDefaultSpecifier' && ref.path === contentPath
+          && ref.declaration.attributes?.length === 1 && (ref.declaration.attributes[0].key.name ?? ref.declaration.attributes[0].key.value) === 'type' && ref.declaration.attributes[0].value.value === 'json';
+      }
+      if (!proven) uiRefused('UI text: unproven content table', n);
+    }
+    if (api === 'userText') {
+      const call = n.arguments[0], callee = call?.type === 'CallExpression' && call.callee;
+      const b = callee?.type === 'Identifier' && lookup(callee.name, callee), spec = b?.declaration, declaration = parents.get(spec);
+      const moderator = spec?.type === 'ImportSpecifier' && resolveImport(declaration) + '#' + (spec.imported.name ?? spec.imported.value);
+      uiText.userSites.push({...span(n), api, moderator: moderator || null});
+      let proven = n.arguments.length === 1 && b && !b.mutated && !b.members.length && UI_TEXT_MODERATORS.includes(moderator)
+        && call.arguments.length >= 1 && call.arguments.length <= 2 && moderatorOptions(call.arguments[1]);
+      if (proven) for (const args of contextsFor(owners.get(n))) {
+        const input = evalText(call.arguments[0], 0, [], args);
+        if (['text', 'scalar'].includes(input.kind) || [...input.origins].some(o => o.type === 'TemplateElement' || o.type === 'Literal' && typeof o.value === 'string')
+          || sourceLetters(call.arguments[1], args, new Set(), false)) proven = false;
+      }
+      if (!proven) uiRefused('UI text: unmoderated user text', n);
+    }
+    if (api === 'uiFormat') for (const args of contextsFor(owners.get(n))) if (sourceLetters(n.arguments[1], args)) uiRefused('UI text: letters in format variable', n.arguments[1], n);
+  }
+  // Keep a located witness at each local forwarding call as well as its sink.
+  for (const [fn, calls] of incomingCalls) {
+    const candidates = (nodesByFunction.get(fn) || []).filter(n => n.type === 'CallExpression' && uiSinks.has(importedApi(n.callee)));
+    for (const call of calls) for (const outer of contextsFor(owners.get(call))) {
+      const args = callArguments(fn, call, outer);
+      for (const n of candidates) if (!acceptsUi(n.arguments[1], args)) {
+        const argument = n.arguments[1], b = argument?.type === 'Identifier' && lookup(argument.name, argument);
+        const index = b?.declaration === fn ? parameterPosition(b).directIndex : -1;
+        uiRefused('UI text sink: source text', call.arguments[index >= 0 ? index : 0] || call, call, n);
+      }
+    }
+  }
+  for (const n of nodes) {
+    if (uiProofSinks.has(n)) continue;
     if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression') {
       const dom = evalText(n.left.object), prop = keyOf(n.left), context = isUi(dom, n);
       if (context && n.operator === '=' && ['textContent', 'innerText'].includes(prop)) mark(evalText(n.right), context, 'Text assigned to proven DOM ' + dom.tag + ' UI', n);
@@ -1082,7 +1296,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     errors.push({...span(limitNode || intrinsicLimit), reason: 'Source constant-flow file limit requires review'});
     for (const r of records) { r.context = 'unknown'; r.nonSign = false; r.nonCommercial = false; r.publicPlace = false; }
   }
-  return {records, signs, errors, state: 'code'};
+  return {records, signs, errors, uiText, state: 'code'};
 }
 
 function validSvgPath(text) {
@@ -1114,6 +1328,7 @@ function validSvgPath(text) {
 
 function classifyHtml(path, source, places, calibrationDevices) {
   const records = [], signs = [], errors = [], scripts = [], stack = [], voids = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+  const uiText = {sinks: [], contentRefs: [], userSites: []};
   // Native document semantics prove prose without trusting a path, id or class.
   // Foreign/embedded/custom elements and attributes do not inherit this proof.
   const proseTags = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
@@ -1200,8 +1415,9 @@ function classifyHtml(path, source, places, calibrationDevices) {
     for (const script of scripts) { code += source.slice(end, script.start).replace(/[^\n\r]/g, ' ') + script.text; end = script.end; }
     const result = classifySourceText({path: path + '.js', source: code, publicPlaces: places, calibrationDevices});
     records.push(...result.records); signs.push(...result.signs); errors.push(...result.errors);
+    for (const key of Object.keys(uiText)) uiText[key].push(...result.uiText[key]);
   }
   // Partial HTML parsing must never retain exemptions established before failure.
   if (errors.length) for (const r of records) { r.nonSign = false; r.nonCommercial = false; r.context = 'unknown'; }
-  return {records, signs, errors, scripts, state: errors.length ? 'error' : 'html'};
+  return {records, signs, errors, scripts, uiText, state: errors.length ? 'error' : 'html'};
 }

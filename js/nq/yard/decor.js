@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { toWorld } from '../site.js';
 import { mergeParts, canvasTexture, createTracker, checkTier } from '../kit.js';
-import { ATLAS_SIZE, YARD_SLOTS, paintYardAtlas, YARD } from '../tex/banner.js';
+import { ATLAS_SIZE, YARD_SLOTS, YARD_CELLS, paintYardAtlas, YARD } from '../tex/banner.js';
 
 const DEG = Math.PI / 180;
 const PALETTE = ['#e66f79', '#f2cc65', '#6cbca6', '#7eafe0', '#eee0bd'];
@@ -17,11 +17,14 @@ export function yardLayout(site) {
     if (!c || sin * (c.x - spot.x) + cos * (c.z - spot.z) >= 0) return spot;
     return { ...spot, x: spot.x + sin * 2 * keep, z: spot.z + cos * 2 * keep, yaw: spot.yaw + 180 };
   };
+  const stage = inward(site.stage ?? fallback(.28, .92, 6, 3), .41), side = stage.yaw * DEG;
   return {
     photo: inward(site.photo ?? fallback(.08, .08, 2, 2)),
-    stage: inward(site.stage ?? fallback(.28, .92, 6, 3), .41),
+    stage,
     display: inward(site.board ?? fallback(.94, .08, 2.4, .5)),
-    stalls: (site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]).map(spot => inward(spot))
+    // Move the first counter sideways out of the yard-centre sightline to the stage front.
+    stalls: (site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]).map((spot, i) =>
+      inward(i ? spot : { ...spot, x: spot.x + 5 * Math.cos(side), z: spot.z - 5 * Math.sin(side) }))
   };
 }
 
@@ -63,7 +66,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     for (const x of [-2.92,2.92]) add(st,[x,2.13,-1.38],[.12,3.05,.16],'#e2c58d');
     add(st,[0,3.6,-1.38],[6,.14,.16],'#e2c58d');
     card('headline',st,0,2.95,-1.35,5.4,.94);
-    card('school_name',st,0,2.05,-1.35,4.8,.45);
+    card('school_name',st,0,2.05,-1.35,4.8,.7);
     card('stage_title',st,0,.34,1.515,2.5,.32);
 
     // thptnq.js:367 leaf top <= 3.05; :373 name panel starts at 4.1.
@@ -80,7 +83,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
         add(spot,[x,1.6,.5],[.065,2.4,.065],'#e5d5ad');
       }
       add(spot,[0,2.64,0],[2.5,.1,1.8],k?'#508a78':'#c26468');
-      card('flower_title',spot,0,2.47,.94,2.25,.32);
+      card('flower_title',spot,0,2.39,.94,2.25,.5);
       const bouquets = tier < 2 ? 2 : 4, flowers = tier < 2 ? 3 : 4;
       for (let b = 0; b < bouquets; b++) {
         const bx = (b - (bouquets-1)/2) * .5;
@@ -143,11 +146,15 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
       return {t:'box',p:[c.spot.x+c.x*cos+c.z*sin,baseY+c.y,c.spot.z-c.x*sin+c.z*cos],s:[c.w,c.h,.012],m:'matte',c:'#ffffff',ry:c.spot.yaw};
     });
     const lettering=mergeParts(cardParts,{}, {tier,tracker}).children[0];
-    lettering.name='nq_yard_atlas';lettering.material.map=atlas;lettering.material.needsUpdate=true;
+    lettering.name='nq_yard_atlas';lettering.material.map=atlas;
+    // Self-lit lettering: the lit scene dimmed the cards to ~4.0:1; emissive keeps the atlas contrast.
+    lettering.material.emissive.set('#ffffff');lettering.material.emissiveMap=atlas;lettering.material.emissiveIntensity=.55;
+    lettering.material.needsUpdate=true;
     const uv=lettering.geometry.attributes.uv;
     cards.forEach((c,i)=>{
-      const slot=YARD_SLOTS.indexOf(c.key),col=slot%2,row=Math.floor(slot/2);
-      for(let j=i*36;j<(i+1)*36;j++)uv.setXY(j,(col+uv.getX(j))/2,1-(row+1-uv.getY(j))/3);
+      const cell=YARD_CELLS[YARD_SLOTS.indexOf(c.key)];
+      for(let j=i*36;j<(i+1)*36;j++)uv.setXY(j,(cell.x+uv.getX(j)*cell.width)/ATLAS_SIZE.width,
+        1-(cell.y+(1-uv.getY(j))*cell.height)/ATLAS_SIZE.height);
     });
     uv.needsUpdate=true;group.add(lettering);
     let injected;
