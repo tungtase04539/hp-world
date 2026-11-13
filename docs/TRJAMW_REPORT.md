@@ -23,7 +23,7 @@ laptop-only envelope is zero.
 
 ## Frozen acceptance definitions
 M1_S=20, only M1. No retirement, cycles, impossible-exit or replanning change.
-No retune has been used. Target k is the count of the twelve P maxima <900 s.
+One permitted literal retune, 20→30, is recorded below. Target k is the count of the twelve P maxima <900 s.
 8/12 is required for GO and is never relaxed. GO_PARTIAL requires 1<=k<8,
 strictly lower P-maxima sum, every gate below, and A2/A5/A6 acceptance.
 Every harness tier (27 bubbles summed) and each minutes/tier/seed headline unit
@@ -112,5 +112,20 @@ Exact 138-unit input: base-envelope.json; SHA-256 3f951b8e3b6a4b1ebc08e36f27d266
 | headline/30/T3/s1/episodes | 0 | 0 |
 | headline/30/T3/s2/episodes | 0 | 0 |
 | headline/30/T3/s3/episodes | 0 | 0 |
+
+
+## A3 cand1 / single allowed retune
+Full candidate 97b103441 (M1_S=20) completed all 66 jobs successfully.
+The full tier floor fails: T1 episodes >120 s 963→1007 (+44);
+T3 3676→3707 (+31), envelope 0. The unchanged comparator has 16
+changed measurements, three gateWorse episode rows, zero DMeanFailures.
+All headline rows are unchanged. Full detailed gates are being retained.
+The successful local walker gate does not override these floor failures.
+
+Exactly one retune is authorized by the measured floor failure:
+M1_S 20→30. It changes only that literal; no other mechanism or assertion.
+Reason: delay activation to reduce collateral changes in shorter walker waits.
+retune.json records the timestamp and measured trigger. A2 must be green again
+before cand2 is admitted. No further retune will be used.
 
 STATUS: NO-GO: in progress
