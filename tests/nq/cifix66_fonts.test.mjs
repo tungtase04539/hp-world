@@ -1,3 +1,4 @@
+process.env.CHROME_PATH ||= '/nonexistent-chrome'; // trình duyệt đã bị stub, chỉ để qua cổng kiểm CHROME_PATH
 await import('../net/register.mjs');
 
 import test from 'node:test';
