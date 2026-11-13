@@ -2,6 +2,9 @@
 
 Base/HEAD trước sửa: `d67d1658e7e03846b64a63d5b0168f1f097e0e17`; nhánh giao việc `mac/M1b`. Bằng chứng: `/Users/macstudio/hp-world-work/jobs-out/M1b`. Chỉ dữ liệu và công cụ Node ngoại tuyến; toàn bộ js/**, index.html và Pages manifest giữ nguyên.
 
+Commit mã/dữ liệu được kiểm NX112: `4720f301dd2a18132221a2a11087d10a7faa4d6b`; commit tiếp theo chỉ chốt báo cáo. Content, server/src và js/shared của bản giao giống các Git blob đã kiểm.
+
+
 ## Kết quả dữ liệu và nguồn
 
 - 107 ô 450 m; 12.621 footprint thật được chấp nhận từ 47.091 dòng Overture release 2026-09-23.0. Bốn tệp đính kèm khớp bytes và SHA-256; cả 47.091 centroid nằm trong bbox yêu cầu ±50 m, 0 ngoài/0 không đọc được. H0 sidecar ghi bbox và lệnh reproduce của extract vành cũ; CSV thực tế có centroid bbox {"west":106.71063171377611,"south":20.66633240748454,"east":106.82072134537091,"north":20.794172190989304}. Giữ nguyên inputs; SOURCE lưu hash sidecar, bbox được đo và finding này.
@@ -70,8 +73,24 @@ Dressing, km posts, ao/đầm và landmarks thuộc các gói sau. Cờ runtime 
 - Test viết trước: base_red.tap có 0 đạt/9 lỗi/0 skip; assertion đầu đúng `M1b no Đồ Sơn cells`. Đối chứng detached BASE giữ mã gốc, chỉ chép test mới: base_reproduction.tap có 0 đạt/12 lỗi/0 skip, gồm cả ba ca đỏ của ngoại lệ sửa M1a; không SyntaxError hoặc timeout.
 - A2: attach_check.json, osm_regenerate.log/osm_check.log, osm_preservation.json, run1.sha/run2.sha, determinism.json. A3 plain Node: 26/0/0 và preload register: 26/0/0; final.tap/final_preload.tap; budget_check.json ok=true, breaches=[]; cells.tsv/windows.tsv/histogram.tsv/rejections.tsv.
 - A4: flagoff.txt và incidental.diff. A5 hồi quy chỉ định: 46 đạt/0 lỗi/0 skip (regression.tap); ci_brand_grep, check_i18n_content --ci, check_i18n_js --ci đều exit 0. JS i18n còn 9.071 finding của ratchet hiện có, lệnh CI vẫn exit 0; không sửa baseline hoặc nguồn JS.
-- Bộ chọn: đang chạy 97/1665 tệp, full=false; kết quả cuối sẽ ghi sau đối chứng BASE. selection.json/selector_run.log; script Mac-attach và đường dẫn primer host có cùng SHA-256 db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43. Không chạy full suite. Watchdog FIX2FU có lỗi /proc trên cả candidate và BASE; đang đối chứng những lỗi môi trường khác.
+- Bộ chọn: `TEST_SELECT pass=716 fail=4 files=47 ms=971120 skip=8`. selection.json/selector_run.log; script Mac-attach và đường dẫn primer host có cùng SHA-256 db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43. Không chạy full suite. Lượt --run trước commit chạm dl 1800 sau khi root+net (30 tệp) và v2 (20 tệp) hoàn tất, vì các watchdog Linux /proc bị kẹt trên Mac. Tiếp tục đúng 47 tệp còn lại bằng runTests của chính script đính kèm, không chọn thêm hoặc chạy full suite. Tổng trước commit: 1.218 đạt/20 lỗi/10 skip; 18 lỗi có toàn bộ thông báo assertion/error chuẩn hóa giống BASE và test source giống byte. Hai lỗi NX112 yêu cầu content khớp HEAD được giải quyết bằng commit dữ liệu; chạy lại đúng file trên worktree sạch đạt 6/0/0, không sửa test hoặc assertion. Probe NXJ được chọn thử native headless + gpulock/Metal nhưng không lấy được GPU lease; cùng lỗi timeout trên BASE, không có kết luận GPU.
 - A6/final review: provides.json, self_review.md, git diff --check và diff --stat. Bản báo cáo ở docs và jobs-out giống byte. Commit chỉ WRITE_SET và các ngoại lệ có tên bên dưới; không push/deploy/install/download/paid API.
+
+## Base/env của regression selector
+
+| Tệp | Ca | Nguyên nhân giống BASE | Bằng chứng BASE |
+|---|---:|---|---|
+| tests/fix2fu_watchdog.test.mjs | 3 | ENOENT scandir /proc | base_watchdog.tap |
+| tests/nx86_mackit_negative_fixture.test.mjs | 4 | Python prctl không có trên Darwin | base_nx86.tap |
+| tests/v2/fixtures/nxjc/rendered.test.mjs | 2 | GPU lease timeout, 3 slots busy; headless admission | base_origin.tap |
+| tests/v2/i1e_activation.test.mjs | 1 | ENOENT scandir /proc | base_i1e.tap |
+| tests/v2/nx07_migration_scope.test.mjs | 2 | supervisor yêu cầu Linux /proc/prctl | base_nx07.tap |
+| tests/v2/nx75_migration_fixture_lifetime.test.mjs | 4 | Linux supervisor/startup cancellation | base_nx75.tap |
+| tests/pages/build_pages.test.mjs | 2 | refusal của release plan và dry-run với stub_wrangler | base_pages.tap |
+
+base_env_comparison.json đối chiếu nguyên thông báo assertion/error sau khi chỉ chuẩn hóa root và tên scratch; đủ 18/18 giống nhau và source test giống byte. Các lệnh BASE dùng detached worktree tại SHA ghim; worktree đã được gỡ sau đối chiếu. Watchdog cũ kẹt tại /proc được dọn chỉ theo PID, birth/ancestry và cwd đã xác minh thuộc phiên này; bằng chứng owned_*_cleanup/finish/hard.json. Không giải phóng GPU lock hoặc tác động tiến trình job khác.
+
+Hai assertion NX112 về tracked Git blobs là điều kiện cần content đã commit, không gộp vào base/env. Lượt selector trước commit có đúng lỗi này; sau commit mã/dữ liệu, đúng file server/test/nx112_u18_cohort.test.js đạt 6/0/0, không đổi assertion. Dry-run Pages dùng tests/pages/stub_wrangler.mjs; không chạy Wrangler thật, không đọc tài khoản Cloudflare hoặc phát hành.
 
 ## Incidental (so với BASE ghim)
 
@@ -97,4 +116,4 @@ Diff BASE đầy đủ của ba tệp: incidental.diff. Hai tools này là đún
 
 Kiểm centroid từ WKT thật trước khi tin bbox trong sidecar; checksum chỉ chứng minh bytes, không chứng minh extract đúng vùng. Overpass out body cần join way.nodes với node lon/lat; không im lặng bỏ mạng đường khi thiếu geometry. Brand grep trên JSON phải phân biệt buffer số: JSON escaping có thể giữ nguyên mọi byte giải mã mà không sinh token chữ ngoài ý muốn. Giữ ngân sách CPU tách khỏi nghiệm thu seam/GPU/điện thoại và ghi chủ sở hữu phần chưa đo. KNOWLEDGE.md giữ read-only theo WRITE_SET, bài học được đặt tại đây.
 
-STATUS: NO-GO: NX112 requires committed content; post-commit verification pending
+STATUS: GO
