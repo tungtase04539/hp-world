@@ -6,7 +6,7 @@ import { bindActivityInput } from './ui3/activity-overlay.js';
 import { mountChess } from './ui3/chess.js';
 import { setDestination } from './map2/index.js';
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning,shuttleAt } from './shared/life.js';
-import { GLYPHS,initialBoard,side } from './shared/xiangqi.js';
+import { initialBoard as initialPosition,side } from './shared/xiangqi.js';
 import { BENCHES } from './shared/benches.js';
 import { seatCafe } from './life_transport.js';
 import { sitAt,standUp } from './ui/bench.js';
@@ -15,6 +15,9 @@ import { createSoloLife } from './life_solo.js';
 import {CHECKINS} from './shared/life2.js';
 import { initBoardBoot } from './act3d/board-boot.js';
 import { mountBoardDirectory } from './ui3/board-directory.js';
+// Read-only TXP2 rendering snapshot; regression checks the engine table exactly.
+const GLYPHS = Object.freeze({k:'將',a:'士',e:'象',r:'車',c:'砲',h:'馬',p:'卒',K:'帥',A:'仕',E:'相',R:'俥',C:'炮',H:'傌',P:'兵'});
+const GLYPH_KEYS = Object.freeze(['k','a','e','r','c','h','p','K','A','E','R','C','H','P']);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise is 05:00–07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tới điểm kế tiếp nhé.','Go to the next point.'],walk_slowly:['Đi đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
@@ -67,7 +70,7 @@ export function initLife(ctx) {
   });
   const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'activities',order:35,solo:true,mount};
   registerPhoneApp(app,ctx);
-  addInteraction(pos=>LIFE_POINTS.filter(p=>p.kind!=='chess'&&near(pos,p,3.5)).map(p=>({kind:'life',d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
+  addInteraction(pos=>LIFE_POINTS.filter(p=>p.kind!=='chess'&&near(pos,p,3.5)).map(p=>({kind:'life',experienceSource:p.id,experienceKind:p.kind,d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
   let lastPoll=0,lastSound=0,lastN4=0,lastWalk=0;let audioContext=null,rhythmMusic=false;
   function sound(kind,music=false){
     const settings=ctx.audio?.audioSettings?.();
@@ -385,9 +388,9 @@ export function initLife(ctx) {
     const css=el('link');css.rel='stylesheet';css.href=new URL('../css/life.css',import.meta.url).href;document.head.append(css);
     const ui3=el('link');ui3.rel='stylesheet';ui3.href=new URL('../css/ui3/act-life.css',import.meta.url).href;document.head.append(ui3);
     const wood=new THREE.MeshStandardMaterial({color:0x79614b,roughness:.9}),stone=new THREE.MeshStandardMaterial({color:0xb6b2a2,roughness:.95}),red=new THREE.MeshStandardMaterial({color:0xa72f33});
-    const pieceMats=new Map(),initial=initialBoard(),chipGeometry=new THREE.CylinderGeometry(.038,.038,.025,10),labelGeometry=new THREE.PlaneGeometry(.065,.065);
-    for(const [p,glyph]of Object.entries(GLYPHS)){
-      const c=document.createElement('canvas');c.width=c.height=96;const ink=c.getContext('2d');ink.fillStyle='#efdcb3';ink.fillRect(0,0,96,96);ink.fillStyle=side(p)==='red'?'#9c2024':'#292219';ink.font='bold 72px serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(glyph,48,52);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;pieceMats.set(p,new THREE.MeshStandardMaterial({map:texture,roughness:1}));
+    const pieceMats=new Map(),initial=initialPosition(),chipGeometry=new THREE.CylinderGeometry(.038,.038,.025,10),labelGeometry=new THREE.PlaneGeometry(.065,.065);
+    for(const p of GLYPH_KEYS){
+      const c=document.createElement('canvas');c.width=c.height=96;const ink=c.getContext('2d');ink.fillStyle='#efdcb3';ink.fillRect(0,0,96,96);ink.fillStyle=side(p)==='red'?'#9c2024':'#292219';ink.font='bold 72px serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(GLYPHS[p],48,52);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;pieceMats.set(p,new THREE.MeshStandardMaterial({map:texture,roughness:1}));
     }
     const box=(root,w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);root.add(m);return m;};
     for(const p of LIFE_POINTS){
@@ -406,7 +409,7 @@ export function initLife(ctx) {
         for(let i=0;i<2200;i++){const x=(i*173.31)%512,z=(i*81.73)%405;c.fillStyle=i%2?'rgba(60,58,52,.16)':'rgba(255,255,250,.2)';c.fillRect(x,z,1.4,1.4);}c.fillStyle='rgba(70,64,54,.10)';c.fillRect(256-.37*scale,202.5-.41*scale,.74*scale,.82*scale);
         for(let pass=0;pass<2;pass++){c.save();c.translate(0,pass?0:1.2);c.strokeStyle=pass?'#3B3934':'rgba(255,255,248,.55)';c.lineWidth=1.7;c.strokeRect(gx-pitch*.25,gy-pitch*.25,pitch*8.5,pitch*9.5);c.beginPath();for(let r=0;r<10;r++){c.moveTo(gx,gy+r*pitch);c.lineTo(gx+8*pitch,gy+r*pitch);}for(let f=0;f<9;f++){c.moveTo(gx+f*pitch,gy);c.lineTo(gx+f*pitch,gy+(f===0||f===8?9:4)*pitch);if(f>0&&f<8){c.moveTo(gx+f*pitch,gy+5*pitch);c.lineTo(gx+f*pitch,gy+9*pitch);}}for(const r of [0,7]){c.moveTo(gx+3*pitch,gy+r*pitch);c.lineTo(gx+5*pitch,gy+(r+2)*pitch);c.moveTo(gx+5*pitch,gy+r*pitch);c.lineTo(gx+3*pitch,gy+(r+2)*pitch);}c.stroke();c.restore();}
         const boardTexture=new THREE.CanvasTexture(canvas);boardTexture.colorSpace=THREE.SRGBColorSpace;const board=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.95),new THREE.MeshStandardMaterial({map:boardTexture,roughness:.95,emissive:0xffffff,emissiveMap:boardTexture,emissiveIntensity:0}));board.rotation.x=-Math.PI/2;board.position.y=.761;ambient.add(board);
-        const keys=Object.keys(GLYPHS),atlas=document.createElement('canvas');atlas.width=atlas.height=512;const ink=atlas.getContext('2d'),paintFaces=()=>{for(let i=0;i<keys.length;i++){const x=i%4*128,z=Math.floor(i/4)*128;ink.fillStyle='#E8D2A2';ink.fillRect(x,z,128,128);ink.strokeStyle=ink.fillStyle=side(keys[i])==='red'?'#A8261B':'#1E1A18';ink.lineWidth=3;ink.beginPath();ink.arc(x+64,z+64,57,0,Math.PI*2);ink.stroke();ink.font='900 56px "Noto Serif TC Chess",serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(GLYPHS[keys[i]],x+64,z+66);}};
+        const keys=GLYPH_KEYS,atlas=document.createElement('canvas');atlas.width=atlas.height=512;const ink=atlas.getContext('2d'),paintFaces=()=>{for(let i=0;i<keys.length;i++){const x=i%4*128,z=Math.floor(i/4)*128;ink.fillStyle='#E8D2A2';ink.fillRect(x,z,128,128);ink.strokeStyle=ink.fillStyle=side(keys[i])==='red'?'#A8261B':'#1E1A18';ink.lineWidth=3;ink.beginPath();ink.arc(x+64,z+64,57,0,Math.PI*2);ink.stroke();ink.font='900 56px "Noto Serif TC Chess",serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(GLYPHS[keys[i]],x+64,z+66);}};
         const tex=new THREE.CanvasTexture(atlas);tex.colorSpace=THREE.SRGBColorSpace;const redrawFaces=()=>{paintFaces();tex.needsUpdate=true;};if(document.fonts?.load){document.fonts.load('900 56px "Noto Serif TC Chess"',keys.map(k=>GLYPHS[k]).join('')).then(redrawFaces);document.fonts.addEventListener('loadingdone',redrawFaces);}else redrawFaces();const geom=new THREE.CylinderGeometry(.034,.034,.022,12);geom.clearGroups();for(let i=0;i<geom.attributes.normal.count;i++)if(geom.attributes.normal.getY(i)<.5)geom.attributes.uv.setXY(i,.03,.03);const cells=new THREE.InstancedBufferAttribute(new Float32Array(64),2);geom.setAttribute('ambientCell',cells);const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.8,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0});mat.onBeforeCompile=shader=>{shader.vertexShader='attribute vec2 ambientCell;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv=(uv+ambientCell)/4.0;\n#endif\n#ifdef USE_EMISSIVEMAP\nvEmissiveMapUv=(uv+ambientCell)/4.0;\n#endif');};mat.customProgramCacheKey=()=> 'life-stone-discs';
         const pieces=new THREE.InstancedMesh(geom,mat,32);pieces.userData.noCull=true;pieces.frustumCulled=false;ambient.add(pieces);m.pieces=pieces;m.pieceCells=cells;m.pieceKeys=keys;m.pieceDummy=new THREE.Object3D();
         box(root,.6,.4,.35,0,.2,-1,wood);box(root,.6,.4,.35,0,.2,1,wood);m.elder=person(0,-1,'sit',true).group;

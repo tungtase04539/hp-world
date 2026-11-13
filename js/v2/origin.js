@@ -67,10 +67,13 @@ export function createOriginClient({ fetch: http = globalThis.fetch, getAccess, 
 }
 
 export async function onlineOrigin(ctx) {
-  if(v2BindingEnabled(ctx)&&!v2Online(ctx))return Object.freeze({
-    state:()=>({available:false,origin:null,reason:'device_origin_not_ready'}),
-    refresh:async()=>({ok:true,data:{available:false,origin:null,reason:'device_origin_not_ready'}}),
-  });
+  const device=v2BindingEnabled(ctx)&&!v2Online(ctx);
+  // The server rejects origin with 404 when quest3 is disabled. Its negotiated
+  // capability is already available locally; do not probe that optional route.
+  if(device||ctx.net?.quest3?.enabled?.()===false){
+    const state=Object.freeze({available:false,origin:null,reason:device?'device_origin_not_ready':'server_origin_unavailable'});
+    return Object.freeze({state:()=>state,refresh:async()=>({ok:true,data:state})});
+  }
   // G0b does not expose its private session or a generic authenticated request.
   // Reuse createSession's shared-storage/refresh-lock implementation, without
   // creating an account, copying tokens or adding any storage key.
@@ -85,7 +88,7 @@ export async function onlineOrigin(ctx) {
 export async function startFirstHour(ctx, deps = {}) {
   if (!deps.v2) return { step: 'none', destroy() {} };
   const origin = deps.origin;
-  if (deps.online) {
+  if (deps.online && origin.state()?.available !== false) {
     const result = await origin.refresh?.();
     if (result && !result.ok && result.status !== 404) throw new Error('origin_state_unavailable');
   }

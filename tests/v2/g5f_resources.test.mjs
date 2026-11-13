@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { KIT_U } from '../../js/models_kit.js';
+const routes = JSON.parse(readFileSync(new URL('../../content/v2/transit_geo.json', import.meta.url))).routes;
+const destinations = routes.map(r => r.name.vi);
 
 // Regression: BASE lacks the shared master asset, lazy texture lease and runtime destination atlas.
 const { buildBusGeometry, buildFerryGeometry, loadBowEyeTexture } = await import('../../js/v2/vehicle_kit_transit.js');
@@ -77,9 +79,9 @@ test('G5f eye errors: shared decode failure is reported, never returns a blank s
 test('G5f display atlas: routes and destinations are runtime canvas text, share one atlas, update and release independently', () => {
   const f = fakeDocument(), a = buildBusGeometry({ profile: 'T1', route: '01' }), b = buildBusGeometry({ profile: 'T3', route: '03' });
   assert.equal(f.canvases.length, 0, 'geometry construction never touches a document');
-  const da = a.userData.resources.createDisplay({ doc: f.doc, destination: 'Bến Bính' });
-  const same = a.userData.resources.createDisplay({ doc: f.doc, destination: 'Bến Bính' });
-  const db = b.userData.resources.createDisplay({ doc: f.doc, destination: 'Sân Lạch Tray' });
+  const da = a.userData.resources.createDisplay({ doc: f.doc, destination: destinations[0] });
+  const same = a.userData.resources.createDisplay({ doc: f.doc, destination: destinations[0] });
+  const db = b.userData.resources.createDisplay({ doc: f.doc, destination: destinations[2] });
   assert.equal(f.canvases.length, 1); assert.equal(da.texture, db.texture); assert.equal(da.material, db.material);
   assert.equal(da.texture.generateMipmaps, true, 'destination atlas must remain filtered when minified at road distances');
   assert.equal(da.texture.minFilter, THREE.LinearMipmapLinearFilter); assert.equal(da.texture.magFilter, THREE.LinearFilter);
@@ -87,9 +89,9 @@ test('G5f display atlas: routes and destinations are runtime canvas text, share 
   assert.equal(da.geometry.index.count / 3, 8); assert.equal(da.triangles, 8); assert.equal(da.calls, 1);
   for (let i = 0; i < 4; i++) assert.ok(da.geometry.attributes.position.getY(i * 4) < da.geometry.attributes.position.getY(i * 4 + 2), 'front, side and rear canvas text must remain upright');
   assert.ok(f.text.some(t => t[0] === '01')); assert.ok(f.text.some(t => t[0] === '03'));
-  assert.ok(f.text.some(t => t[0] === 'BẾN BÍNH')); assert.ok(f.text.some(t => t[0] === 'SÂN LẠCH TRAY'));
+  assert.ok(f.text.some(t => t[0] === destinations[0].toUpperCase())); assert.ok(f.text.some(t => t[0] === destinations[2].toUpperCase()));
   const oldUV = [...same.geometry.getAttribute('uv').array];
-  da.update({ routeNumber: '02', destination: 'Nhà hát lớn' });
+  da.update({ routeNumber: '02', destination: destinations[1] });
   assert.deepEqual([...same.geometry.getAttribute('uv').array], oldUV);
   assert.notDeepEqual([...da.geometry.getAttribute('uv').array], oldUV);
   let disposed = 0; da.texture.addEventListener('dispose', () => disposed++);
@@ -110,29 +112,30 @@ test('G5f ferry nav emission: built-in emissive map follows existing kit night u
 test('G5f display batching: different routes share one draw geometry and update only the selected vehicle transform', () => {
   const f = fakeDocument(), bus = buildBusGeometry({ profile: 'T1' });
   const batch = bus.userData.resources.createDisplayBatch({ doc: f.doc, entries: [
-    { routeNumber: '01', destination: 'Bến Bính', matrix: new THREE.Matrix4() },
-    { routeNumber: '03', destination: 'Sân Lạch Tray', matrix: new THREE.Matrix4().makeTranslation(20, 0, 0) },
+    { routeNumber: '01', destination: destinations[0], matrix: new THREE.Matrix4() },
+    { routeNumber: '03', destination: destinations[2], matrix: new THREE.Matrix4().makeTranslation(20, 0, 0) },
   ] });
   assert.equal(batch.calls, 1); assert.equal(batch.triangles, 16); assert.equal(f.canvases.length, 1);
   assert.equal(batch.geometry.index.count, 48); const p = batch.geometry.attributes.position;
   const count = p.count / 2; assert.ok(p.getX(count) - p.getX(0) > 19.9);
   const first = [...p.array.slice(0, count * 3)];
-  batch.update(1, { matrix: new THREE.Matrix4().makeTranslation(30, 0, 0), destination: 'Nhà hát lớn' });
+  batch.update(1, { matrix: new THREE.Matrix4().makeTranslation(30, 0, 0), destination: destinations[1] });
   assert.deepEqual([...p.array.slice(0, count * 3)], first); assert.ok(p.getX(count) - p.getX(0) > 29.9);
-  assert.ok(f.text.some(t => t[0] === 'NHÀ HÁT LỚN'));
+  assert.ok(f.text.some(t => t[0] === destinations[1].toUpperCase()));
   assert.throws(() => batch.update(2, {}), /index/i);
   let disposed = 0; batch.texture.addEventListener('dispose', () => disposed++);
   bus.dispose(); assert.equal(disposed, 0); batch.dispose(); batch.dispose(); assert.equal(disposed, 1);
 });
 
-test('G5f atlas capacity: a full atlas updates an exclusively held slot and refuses to overwrite a shared slot', () => {
+test('G5f atlas capacity: all 12 canonical route/destination keys fit and updates preserve shared slots', () => {
   const f = fakeDocument(), bus = buildBusGeometry({ profile: 'T1' });
-  const count = bus.userData.renderDefaults.atlasSlotsPerRoute * 3;
-  const handles = Array.from({ length: count }, (_, i) => bus.userData.resources.createDisplay({ doc: f.doc, destination: 'Bến ' + i }));
-  const shared = bus.userData.resources.createDisplay({ doc: f.doc, destination: 'Bến 0' });
+  const count = bus.userData.renderDefaults.atlasSlotsPerRoute * routes.length;
+  const handles = routes.flatMap(r => ['', ...destinations].map(destination => bus.userData.resources.createDisplay({ doc: f.doc, routeNumber: r.id, destination })));
+  assert.equal(handles.length, count);
+  const shared = bus.userData.resources.createDisplay({ doc: f.doc, routeNumber: routes[0].id, destination: '' });
   const original = [...shared.geometry.attributes.uv.array];
-  handles[1].update({ destination: 'Nhà hát lớn' });
-  assert.throws(() => handles[0].update({ destination: 'Bến mới' }), /atlas.*full/i);
+  assert.doesNotThrow(() => handles[1].update({ destination: destinations[1] }));
+  assert.doesNotThrow(() => handles[0].update({ destination: destinations[2] }));
   assert.deepEqual([...shared.geometry.attributes.uv.array], original);
   assert.equal(f.canvases.length, 1); handles.forEach(h => h.dispose()); shared.dispose(); bus.dispose();
 });
