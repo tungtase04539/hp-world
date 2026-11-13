@@ -1,3 +1,9 @@
+## 2026-11-14 CIFIX75 — centroid từ site không phải phụ thuộc LM sinh sẵn
+
+- LTSTADa TASK 2 yêu cầu `makeCtx` và lịch dựng lấy centroid từ `TARGETS.site` khi thiếu `LM_CENTROID`/`LM`. Assertion M2L2 cũ đòi `k.centroid === undefined` nên từ chối đúng fallback của footprint D9; không cần thu hẹp runtime để giữ hành vi cũ ngoài hợp đồng. Kiểm inert bằng việc Bảo Đại vắng ở registry, đồ thị import và cả hai bảng LM; kiểm centroid/`k.lm` bằng mômen tam giác độc lập từ D9, không gọi lại helper shoelace của mã chạy.
+- Regression `tests/lm/cifix75_centroid_contract.test.mjs` chạy guard M2L2 thật, chấp nhận fallback đúng và bắt bốn mutation trong bộ nhớ: thiếu/sai centroid, thêm centroid hoặc vị trí vào bảng sinh sẵn (dù giá trị trùng fallback). Child `node --test` phải xóa `NODE_TEST_CONTEXT` kế thừa để tránh Node bỏ chạy vì tưởng runner đệ quy; vẫn kiểm đúng một ca/không skip. Tệp tự nạp register ở dòng đầu và chạy được plain/preload.
+- Trên base ghim `87e5130`, 11 tệp NQ/V2 được CI nêu đã xanh sau `652977dde` cập nhật pin LTSTADaFUFU; giữ nguyên chúng và runtime. Bằng chứng ngoại lệ sửa kỳ vọng test: `docs/CIFIX75_REPORT.md`.
+
 ## 2026-11-14 CIFIX74 — NX102 kiểm quyền sở hữu thư mục tạm
 
 - Lỗi CI ở `nx102_route_census.test.js:209` kiểm mọi `tmp-*` trong fixtures, nên bắt nhầm thư mục của census khác. Diff RG4bFU chỉ thêm báo cáo; `server/scripts/route_census.mjs` còn khớp byte giữa merge đó và base dispatch. CIFLAKY (`daa6c88fe`) đã cô lập từng invocation và kiểm cleanup trong root sở hữu trước CIFIX74; đúng lệnh CI trên base `60f9ebf` đạt 16/0/0. Không sửa lại mã/test đang xanh.
