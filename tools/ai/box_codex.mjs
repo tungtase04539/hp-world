@@ -7,6 +7,8 @@
 //        [--model gpt-6-astra] [--effort max] [--timeout-min 240] [--cpus 4] [--memory 6g]
 //        [--work-mb 4096] [--max-out-mb 900] [--exclude <pathspec>]… [--max-in-mb 2500] [--keep-in]   (lượt thật tự chạy --egress-test trước)
 //        [--evidence-mb 300] [--resume-wait-min 60] [--dry | --dry-resume]
+//        [--provider apinew|9r]   (13/11: 9r = 9Router của chủ dự án qua bộ lọc hp-box-9r + đường hầm laptop, KHÔNG khoá apinew; model mặc định
+//                                 cx/gpt-6.1-sol(max), --model gpt-6.1-sol ⇒ cx/gpt-6.1-sol(<effort>); xem box_9r.mjs + phaseD/README_9R_LANE.md)
 //        [--attach <thư mục>]…   (31/10: dữ liệu/công cụ đo NGOÀI repo — tar vào /in, giải ra /work/attach/<tên>, CHỈ đọc phía máy chủ;
 //                                 SẼ ĐI QUA RELAY như mã — tuyệt đối không đính kèm thứ có khoá/bí mật; tên tệp đáng ngờ bị từ chối)
 //        [--assets none|lite|full] [--assets-max-mb 2048] [--assets-sha <sha trong assets-storage>]   (31/10, ảnh hp-box:2: asset nặng của game (GLB/âm thanh/horizon) lấy từ kho git
@@ -52,6 +54,8 @@ import { guardText } from './ds_min.mjs';
 import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, reserveKey, keysTable, createKeyWatcher, settle, deliverKey, wakeBox, probeFailures,
   fakeUsageServer, dropHolder, redactKeys, INUSE_DIR, KEYS_DIR } from './box_keys.mjs';
 import { DEPS_MODES, readDepsManifests, builderImage, nodeVersionOfImage, ensureDeps, pruneDepsCache, depOidSet, depsPathDenied, SHORT_NAME_83, hpNetOk, hpNetSummary } from './box_deps.mjs';
+// 13/11 làn 9r (--provider 9r): hộp gọi 9Router của chủ dự án qua bộ lọc hp-box-9r + đường hầm laptop — box_9r.mjs (nguồn: hp-world-work/phaseD/box/9r/)
+import * as NR9 from './box_9r.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BOX_DIR = path.join(HERE, 'box');
@@ -864,10 +868,15 @@ async function main() {
   const taskFile = arg('task-file') || die('thiếu --task-file');
   const tag = arg('tag') || die('thiếu --tag');
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(tag) || tag.includes('..')) die('--tag chỉ gồm [A-Za-z0-9._-], ≤ 48 ký tự');
-  const model = arg('model', 'gpt-6-astra');
-  if (!/^[A-Za-z0-9._-]{1,64}$/.test(model)) die('--model lạ');
+  const provider = arg('provider', 'apinew');
+  if (!['apinew', '9r'].includes(provider)) die('--provider apinew|9r');
+  const nr9 = provider === '9r';
   const effort = arg('effort', 'max');
   if (!/^(minimal|low|medium|high|xhigh|max)$/.test(effort)) die('--effort lạ');
+  // 9r: tên model 9Router (cx/…(effort)); --model gpt-6.1-sol của việc cũ ⇒ cx/gpt-6.1-sol(<effort>)
+  const model = nr9 ? NR9.model9(arg('model', null), effort) : arg('model', 'gpt-6-astra');
+  if (!model || (!nr9 && !/^[A-Za-z0-9._-]{1,64}$/.test(model))) die('--model lạ');
+  if (nr9 && (flag('dry-keyswap') || flag('dry-resume'))) die('--provider 9r không dùng với --dry-keyswap/--dry-resume (chạy khô của kho khoá apinew)');
   const timeoutMin = Number(arg('timeout-min', '240')); if (!(timeoutMin > 0 && timeoutMin <= 720)) die('--timeout-min 1..720');
   // Trần 16 CPU / 10g (31/10, việc mô phỏng giao thông nặng): VM Docker có 24 CPU / 16,3 GB và còn chạy máy chủ game thật.
   const cpus = Number(arg('cpus', '4')); if (!(cpus > 0 && cpus <= 16)) die('--cpus tối đa 16');
@@ -925,7 +934,8 @@ async function main() {
   // Giữ chỗ (keys-inuse) được ghi NGAY khi chọn, trong khoá loại trừ — trước archive/asset/egress; gỡ khi thoát (kể cả die()).
   let releaseHolder = () => { if (heldId) dropHolder(INUSE_DIR, heldId); };
   process.on('exit', () => releaseHolder());
-  if ((!dry || dryKeyswap) && !flag('gate-only')) { // --gate-only: không gọi relay (kho vẫn đọc để quét --attach)
+  // 9r: không khoá apinew nào được chọn/giữ chỗ/gửi vào hộp (kho vẫn đọc để quét rò rỉ như cũ)
+  if ((!dry || dryKeyswap) && !flag('gate-only') && !nr9) { // --gate-only: không gọi relay (kho vẫn đọc để quét --attach)
     if (!pool.length) die(`kho khoá rỗng — mỗi khoá một tệp trong ${KEYS_DIR}/ (hoặc ${KEY_FILE})`);
     startStats = await queryAll(pool, usageBase, { timeoutMs: 15000 });
     // khoá không đo được (relay 429/503/timeout chốc lát) ⇒ hỏi lại tới 3 lần như lúc kết sổ, rồi mới chọn
@@ -949,7 +959,7 @@ async function main() {
   const inDir = `${runDir}/in`, outDir = `${runDir}/out`;
   fs.mkdirSync(inDir, { recursive: true });
   fs.writeFileSync(`${inDir}/task.md`, primerNote(args('attach')) + task);
-  const meta = { repo, base: baseSha, tag, model, effort, key: active ? active.id : null, pool: pool.map((k) => k.id), excludes };
+  const meta = { repo, base: baseSha, tag, provider, model, effort, key: active ? active.id : null, pool: pool.map((k) => k.id), excludes };
   const writeMeta = (extra = {}) => fs.writeFileSync(`${runDir}/meta.json`, JSON.stringify({ ...meta, ...extra })); // do máy chủ ghi, ngoài /out — chỉ id khoá
   writeMeta();
   // git archive: autocrlf tắt để blob đi nguyên dạng (thuộc tính eol trong cây vẫn áp dụng), container chuẩn hoá lại khi add.
@@ -1042,9 +1052,17 @@ async function main() {
   }
 
   ensureInfra();
+  if (nr9 && !dry) { try { NR9.ensure9r({ dk, dkOk, netOk: hpNetOk, script: path.join(BOX_DIR, 'nr9fwd.mjs') }); } catch (e) { dropIn(); die(`làn 9r: ${e.message}`, 3); } }
   const reaped = reapLeakedVolumes();
   let egress = null;
-  if (!dry) { // cổng cô lập: thăm dò đủ trước mỗi lượt thật, trượt ⇒ không chạy (chưa gọi relay, chưa gửi mã)
+  if (!dry && nr9) { // 9r: thăm dò riêng (mạng hp-box-9r-net, bộ lọc, đường hầm sống) — trượt ⇒ không chạy; chỉ GET /v1/models trượt (đường hầm chập chờn) ⇒ thử lại 2 lần cách 30 s
+    let g = NR9.egressTest9r({ dk, harden: HARDEN, img: IMG, agentUid: AGENT_UID });
+    for (let i = 0; i < 2 && !g.pass && g.failed.length === 1 && g.failed[0] === 'fwd_models'; i++) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30000); g = NR9.egressTest9r({ dk, harden: HARDEN, img: IMG, agentUid: AGENT_UID });
+    }
+    egress = g.pass ? 'pass' : `FAIL ${g.failed.join(',')}`;
+    if (!g.pass) { dropIn(); fs.writeFileSync(`${runDir}/egress_fail.json`, JSON.stringify(g, null, 1)); die(`cổng cô lập 9r TRƯỢT (${g.failed.join(', ')}) — không chạy; xem ${runDir}/egress_fail.json`, 3); }
+  } else if (!dry) { // cổng cô lập: thăm dò đủ trước mỗi lượt thật, trượt ⇒ không chạy (chưa gọi relay, chưa gửi mã)
     let g = egressTest({ ensure: false });
     // 11/11: relay chậm thoáng qua ⇒ proxy_relay_tls 'timeout' (3/12 hộp VPS2 lúc 17:10–17:17). Chỉ khi ĐÓ là lỗi duy nhất mới thử lại
     // (tối đa 2 lần, cách 30 s); mọi kiểm cô lập khác vẫn fail-closed ngay.
@@ -1055,15 +1073,17 @@ async function main() {
     if (!g.pass) { dropIn(); fs.writeFileSync(`${runDir}/egress_fail.json`, JSON.stringify(g, null, 1)); die(`cổng cô lập TRƯỢT (${g.failed.join(', ')}) — không chạy; xem ${runDir}/egress_fail.json`, 3); }
   }
   const name = `hp-box-${tag}`;
-  const dargs = ['run', '--rm', '--name', name, '--network', dry ? 'none' : NET, ...HARDEN(cpus, mem, 1024, workMb),
+  const dargs = ['run', '--rm', '--name', name, '--network', dry ? 'none' : nr9 ? NR9.NET9 : NET, ...HARDEN(cpus, mem, 1024, workMb),
     '--mount', `type=bind,src=${inDir},dst=/in,readonly`,
-    '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
-    '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
-    '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_TAG=${tag}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
+    ...(nr9 ? NR9.boxEnv9() : ['-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
+      '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_BASE_URL=${RELAY}`]),
+    '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
+    '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_TAG=${tag}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
     ...(dryKeyswap ? ['-e', 'BOX_DRY=keyswap', '-e', `BOX_DRY_QUOTA_KIDS=${pool[0].id} ${pool[1].id}`, '-e', 'BOX_RESUME_BASE_SEC=1', '-e', 'BOX_KEY_POLL_SEC=1'] : dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dryDeps ? ['-e', 'BOX_DRY=deps', '-e', `BOX_DRY_DEPS_TESTS=${depsTests.join(' ')}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
   // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
   const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
   if (active) denv.APINEW_KEY = active.key;
+  if (nr9) denv.APINEW_KEY = 'local'; // 9Router không cần khoá thật (bộ lọc cũng tự đặt Bearer local)
   // Canh khoá phía máy chủ: /usage của khoá đang dùng mỗi --keys-poll-sec (3 phút) + số lỗi API hộp báo trong box.log (20 s); hết ⇒ đổi nóng.
   const keyEvents = [];
   const inuseDir = dryKeyswap ? `${runDir}/keys-inuse` : INUSE_DIR;
@@ -1096,7 +1116,7 @@ async function main() {
 
   // Bằng chứng Codex đi qua proxy: nhật ký proxy trong khung giờ chạy, SAU cổng thăm dò (việc song song sẽ gộp chung số).
   const proxy = { opened: 0, denied: 0, denied_targets: [] };
-  for (const l of (dk(['logs', '--since', new Date(t0 - 500).toISOString(), PROXY]).stdout || '').split('\n')) {
+  for (const l of (dk(['logs', '--since', new Date(t0 - 500).toISOString(), nr9 ? NR9.FWD : PROXY]).stdout || '').split('\n')) {
     try { const j = JSON.parse(l); if (j.reason === 'open') proxy.opened++; else if (j.ok === false) { proxy.denied++; if (proxy.denied_targets.length < 20) proxy.denied_targets.push(`${j.target} ${j.reason}`); } } catch {}
   }
   if (!dry) await new Promise((s) => setTimeout(s, 5000)); // relay ghi sổ trễ
@@ -1147,7 +1167,7 @@ async function main() {
       only_dry_file: files.length === 1 && files[0] === 'BOX_DRY.txt' };
   }
   const depsOk = !dryDeps || ['all_pass', 'extracted_all', 'npm_ci_survives', 'clean_status', 'only_dry_file'].every((k) => dryDepsRes[k] === true);
-  const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk && depsOk, tag, dry_chrome: chrome, dry_deps: dryDepsRes, deps, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
+  const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk && depsOk, tag, dry_chrome: chrome, dry_deps: dryDepsRes, deps, provider, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
     files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
     usd, usd_before: usdBefore, usd_after: usdAfter, keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_leaks: keyLeaks, dry_keyswap: null, minutes,
     code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb, image: IMG,
@@ -1171,7 +1191,7 @@ async function main() {
       no_key_text: !texts.some((t) => secrets.some((k) => t.includes(k))) && keyLeaks.length === 0, files_scanned: scan.length };
     summary.ok = summary.ok && ['swapped', 'confirmed', 'quota_seen', 'started_c', 'committed_c', 'kept_work', 'fresh_fallback', 'no_key_text'].every((k) => summary.dry_keyswap[k] === true);
   } else writeMeta({ keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_wakes: watcher ? watcher.wakes : [], key_events: keyEvents, accept });
-  if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, keys: watcher ? Object.fromEntries(Object.entries(watcher.acct).map(([id, a]) => [id, a.usd ?? null])) : null, key_swaps: watcher ? watcher.swaps.length : 0, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
+  if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, provider, model, usd, keys: watcher ? Object.fromEntries(Object.entries(watcher.acct).map(([id, a]) => [id, a.usd ?? null])) : null, key_swaps: watcher ? watcher.swaps.length : 0, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
   console.log(JSON.stringify(summary, null, 1));
   process.exitCode = summary.ok ? 0 : 1;
 }
