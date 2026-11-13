@@ -132,12 +132,15 @@ test('GBDCc streetTexManifest respects explicit object/null, injected library an
  assert.equal(await render.streetTexManifest({}, {loadMaterialInputs:async()=>({})}),null);
 });
 
-test('GBDCc T2M producer renders synthetic publication and refuses committed unpublished art',async()=>{
+test('GBDCc T2M producer renders synthetic publication and refuses isolated unpublished art',async()=>{
  const plan=producerPlan(producerState(),'T2M'),before=JSON.stringify(plan);
  assert.ok(plan.decals.length>0);assert.ok(plan.decals.every(d=>decalRows.includes(d.materialRow)));
  const rows=decalRows.map(id=>({uid:'XD3D/'+id,kind:'decal',maps:{albedo:{full:'assets/gfx/tex/xd3d/'+id+'.albedo.ktx2',lite:'assets_lite/gfx/tex/xd3d/'+id+'.albedo.ktx2'}}}));
  const published={rows,files:rows.flatMap(r=>Object.values(r.maps.albedo).map(path=>({path})))};
- for(const [name,texManifest]of [['synthetic',published],['committed',await json('../content/gfx/textures.json')]]){
+ const unpublished=await json('../content/gfx/textures.json');
+ unpublished.rows=unpublished.rows.filter(row=>!row.uid.startsWith('XD3D/'));
+ unpublished.files=unpublished.files.filter(file=>!/^assets(?:_lite)?\/gfx\/tex\/xd3d\//.test(file.path));
+ for(const [name,texManifest]of [['synthetic',published],['unpublished',unpublished]]){
   const env=libraryDouble('T2M'),api=buildStreetDecals(plan,{...env,renderer:rendererDouble(),texManifest});
   try{
    await api.ready;const stats=api.frameStats();assert.ok(stats.retained>0);

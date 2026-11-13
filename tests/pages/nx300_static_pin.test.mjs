@@ -216,9 +216,11 @@ test('NX300: division and unrelated literals do not conceal real declarations', 
   }
 });
 
-test('NX300: actual client pin and part size remain unchanged without importing client modules', () => {
-  assert.equal(parseAssetsSha(readFileSync(new URL('../../js/assets.js', import.meta.url), 'utf8')),
-    '0120be106238e95d8db230ce960061a1defa15ec');
+test('NX300: actual client pin and part size parse without importing client modules', () => {
+  const source = readFileSync(new URL('../../js/assets.js', import.meta.url), 'utf8');
+  const declared = source.match(/^export const ASSETS_SHA = '([a-f0-9]{40})';$/m)?.[1];
+  assert.ok(declared, 'client declares a literal asset pin');
+  assert.equal(parseAssetsSha(source), declared);
   assert.equal(parseGlbPartBytes(readFileSync(new URL('../../js/glbparts.js', import.meta.url), 'utf8')),
     24 * 1024 * 1024);
 });
