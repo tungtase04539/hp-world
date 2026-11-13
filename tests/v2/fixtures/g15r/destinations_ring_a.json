@@ -1,0 +1,216 @@
+{
+  "schema": "hp.v2.destinations/1",
+  "owner": "R1",
+  "area": "ring_a",
+  "source": {
+    "kind": "poi",
+    "schema": "hp.ring.poi/1",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "generator": "tools/data/ring_poi.mjs"
+  },
+  "rows": [
+    {
+      "id": "dest.ring_a.airport_8a74ef81622b",
+      "kind": "airport",
+      "label": {
+        "vi": "Sân bay",
+        "en": "Airport"
+      },
+      "pos": {
+        "x": 4463.6,
+        "z": 3891.3
+      },
+      "access": {
+        "x": 4470,
+        "z": 3832,
+        "node": 14303978767
+      },
+      "routeM": 8786.4,
+      "crowM": 5921.65,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_airport:8a74ef81622b",
+        "sourceIds": [
+          "w627913350"
+        ]
+      }
+    },
+    {
+      "id": "dest.ring_a.bus_station_39489205487a",
+      "kind": "bus_station",
+      "label": {
+        "vi": "Bến xe",
+        "en": "Bus station"
+      },
+      "pos": {
+        "x": 4656.9,
+        "z": 3589.7
+      },
+      "access": {
+        "x": 4653.7,
+        "z": 3592,
+        "node": 12999565123
+      },
+      "routeM": 8572.5,
+      "crowM": 5879.85,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_bus_station:39489205487a",
+        "sourceIds": [
+          "n12999565122"
+        ]
+      }
+    },
+    {
+      "id": "dest.ring_a.hospital_01da018a2908",
+      "kind": "hospital",
+      "label": {
+        "vi": "Bệnh viện",
+        "en": "Hospital"
+      },
+      "pos": {
+        "x": 599.6,
+        "z": 3832.1
+      },
+      "access": {
+        "x": 568,
+        "z": 3794.8,
+        "node": 8536316506
+      },
+      "routeM": 5066,
+      "crowM": 3878.73,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_hospital:01da018a2908",
+        "sourceIds": [
+          "n6378297381"
+        ]
+      }
+    },
+    {
+      "id": "dest.ring_a.industrial_029a3a77dea6",
+      "kind": "industrial",
+      "label": {
+        "vi": "Khu công nghiệp",
+        "en": "Industrial area"
+      },
+      "pos": {
+        "x": -3500.440789991541,
+        "z": -735.8158056294565
+      },
+      "access": {
+        "x": -3647.7,
+        "z": -833.6,
+        "node": 11070518265
+      },
+      "routeM": 5421.7,
+      "crowM": 3576.94,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_industrial:029a3a77dea6",
+        "sourceIds": [
+          "w240654946"
+        ]
+      }
+    },
+    {
+      "id": "dest.ring_a.market_0cd5a7e4830e",
+      "kind": "market",
+      "label": {
+        "vi": "Chợ",
+        "en": "Market"
+      },
+      "pos": {
+        "x": -487.36821025168837,
+        "z": 2389.7950241934386
+      },
+      "access": {
+        "x": -446.6,
+        "z": 2426.5,
+        "node": 2505712717
+      },
+      "routeM": 3425.1,
+      "crowM": 2438.99,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_market:0cd5a7e4830e",
+        "sourceIds": [
+          "market:933e31966395"
+        ]
+      }
+    },
+    {
+      "id": "dest.ring_a.pier_07e0e6e103b6",
+      "kind": "pier",
+      "label": {
+        "vi": "Bến tàu",
+        "en": "Pier"
+      },
+      "pos": {
+        "x": -2546.8,
+        "z": -2248.7
+      },
+      "access": {
+        "x": -2726.9,
+        "z": -2734.6,
+        "node": 2484772900
+      },
+      "routeM": 8091.9,
+      "crowM": 3397.48,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_pier:07e0e6e103b6",
+        "sourceIds": [
+          "w241201850"
+        ]
+      }
+    },
+    {
+      "id": "dest.ring_a.university_31c0af4837d1",
+      "kind": "university",
+      "label": {
+        "vi": "Trường đại học",
+        "en": "University"
+      },
+      "pos": {
+        "x": 1213.3,
+        "z": 2325.6
+      },
+      "access": {
+        "x": 1194,
+        "z": 2163.6,
+        "node": 2480931448
+      },
+      "routeM": 3788,
+      "crowM": 2623.07,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_university:31c0af4837d1",
+        "sourceIds": [
+          "w240388337"
+        ]
+      }
+    }
+  ]
+}
