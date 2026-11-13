@@ -928,6 +928,7 @@ registerMessages(registerPhoneApp, gameCtx);
 registerClubPhone(registerPhoneApp);
 initLife2(gameCtx);
 initInteriors(gameCtx);
+import('./nq/flag.js').then(f => f.nqEnabled(location.search) ? import('./nq/index.js') : null).then(m => m?.installNq(gameCtx)).catch(e => console.warn('[nq2011]', e));
 initHome(gameCtx);
 gameCtx.clubVoice={join:result=>net?.voice?.joinClub(result)};
 // Thế giới đã dựng xong: cho module Đợt 1 khởi tạo, RỒI phát 'worldReady' (một lần). js/dot1.js bọc try/catch

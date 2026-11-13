@@ -2,6 +2,7 @@ import json from '../../../content/nq/wall_seed.json' with { type: 'json' };
 import templates from '../../../content/nq/board_templates.json' with { type: 'json' };
 import { contentTable, contentText, userText, uiFormat, uiSlice, uiWrap, uiPlain, drawUiText } from '../../shared/ui_text.js';
 import { checkBoardText, composeTemplate } from '../board/rules.js';
+import { templateText } from '../glue/templates.js';
 
 const SEED = contentTable(json, 'content/nq/wall_seed.json');
 const TPL = contentTable(templates, 'content/nq/board_templates.json');
@@ -14,10 +15,11 @@ function markText(e, lang) {
     return index < 0 ? null : contentText(SEED, ['marks', index, 'text'], lang);
   }
   if (e.kind === 'tpl' && (!e.tpl || typeof e.tpl !== 'object')) return null;
-  const raw = e.kind === 'tpl' ? composeTemplate(TPL, e.tpl, lang) : e.text;
+  if (e.kind === 'tpl') return templateText(TPL, e.tpl, lang);
+  const raw = e.text;
   if (typeof raw !== 'string' || !['free', 'tpl'].includes(e.kind)) return null;
   // Validated template composition is trusted input; no free-typing capability is needed.
-  const freeSay = e.kind === 'free' || (e.kind === 'tpl' && raw !== null);
+  const freeSay = Boolean(e.kind === 'free');
   return userText(checkBoardText(raw, { freeSay, schoolNames: TPL.schoolNames }));
 }
 
