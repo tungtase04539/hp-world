@@ -97,7 +97,11 @@ function nearestFocus(s) {
     const dx = Math.max(bounds.min.x - p.x, 0, p.x - bounds.max.x), dz = Math.max(bounds.min.z - p.z, 0, p.z - bounds.max.z);
     const dy = Math.max(bounds.min.y - p.y, 0, p.y - bounds.max.y), d = dx * dx + dy * dy + dz * dz;
     const x = (bounds.min.x + bounds.max.x) / 2 - p.x, z = (bounds.min.z + bounds.max.z) / 2 - p.z;
-    if (d < best && x * Math.sin(yaw) + z * Math.cos(yaw) >= -.5 * Math.hypot(x, z) - 1e-8) { nearest = bounds; best = d; }
+    const facing = x * Math.sin(yaw) + z * Math.cos(yaw), length = Math.hypot(x, z);
+    // Keep the current cluster until the wider drop boundary is crossed.
+    // Another, briefly nearer cluster cannot steal focus while turning.
+    if (bounds === s.focus && d <= 4.6 * 4.6 + 1e-8 && facing >= -Math.SQRT1_2 * length - 1e-8) return bounds;
+    if (d < best && facing >= -.5 * length - 1e-8) { nearest = bounds; best = d; }
   }
   return nearest;
 }
@@ -263,12 +267,13 @@ export function createNqInterior(game, {
   function render(renderer) {
     const s = session; if (!s || busy || dead) return;
     const stamp = now(); if (!Number.isFinite(stamp)) throw new TypeError('nq_invalid_clock');
-    const dt = s.lastFrame === null ? 0 : Math.max(0, Math.min(.05, (stamp - s.lastFrame) / 1000)); s.lastFrame = stamp;
+    const frameSeconds = s.lastFrame === null ? 0 : Math.max(0, (stamp - s.lastFrame) / 1000), dt = Math.min(.05, frameSeconds); s.lastFrame = stamp;
     step(dt); updateActor(s, dt); renderer.getSize?.(size);
     if (s.insets.width !== size.x || s.insets.height !== size.y) s.layoutDirty = true;
     if (s.layoutDirty) measureInsets(s);
     s.camera.camera.aspect = size.x / Math.max(1, size.y);
-    s.followOptions.portrait = size.y > size.x; s.followOptions.aspect = s.camera.camera.aspect; s.followOptions.focus = nearestFocus(s);
+    s.focus = nearestFocus(s);
+    s.followOptions.portrait = size.y > size.x; s.followOptions.aspect = s.camera.camera.aspect; s.followOptions.focus = s.focus; s.followOptions.dt = frameSeconds;
     if (s.seat) s.camera.seated(s.player); else s.camera.follow(s.player, s.cell, s.followOptions);
     s.camera.cutaway(s.built.group, s.player); renderer.render(s.scene, s.camera.camera); paintActions();
   }
@@ -288,7 +293,10 @@ export function createNqInterior(game, {
       insets[edge] = Math.max(insets[edge], pixels + 8);
     };
     reserve(s.panel?.el.querySelector?.('.nqTitleChip')); reserve(s.panel?.el.querySelector?.('.nqCommandBar'));
-    reserve(s.panel?.el.querySelector?.('.nqMoveButtons'), true); reserve(doc?.querySelector?.('[data-nq-caption]'));
+    // Portrait arrows occupy one lower corner, not a full-width bottom band.
+    // Centre the focus between the title chip and the real command bar.
+    if (width >= height) reserve(s.panel?.el.querySelector?.('.nqMoveButtons'), true);
+    reserve(doc?.querySelector?.('[data-nq-caption]'));
     s.layoutDirty = false;
   }
   async function enter(id) {
@@ -363,7 +371,7 @@ export function createNqInterior(game, {
         if (!valid(token, s)) { created.dispose(); created = null; return; }
         stand(s, false); s.camera.cutaway(null); s.scene.remove(previous.group, ...s.lights);
         for (const light of s.lights) light.dispose?.();
-        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, actionSignature: null }); created = null;
+        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, focus: null, actionSignature: null }); created = null;
         s.scene.add(s.built.group, ...lights); previous.dispose(); updateActor(s);
         s.panel.setTitle(panelTitle(s.cell)); s.layoutDirty = true;
       });

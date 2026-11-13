@@ -24,6 +24,93 @@ function assertFits(camera,bounds,insets) {
     assert.ok(y>=insets.top-1e-6&&y<=insets.height-insets.bottom+1e-6,`vertical corner ${y}`);
   }
 }
+function assertCentred(camera,bounds,insets) {
+  const projected=corners(bounds).map(p=>p.project(camera));
+  const x=(Math.min(...projected.map(p=>p.x))+Math.max(...projected.map(p=>p.x))+2)*insets.width/4;
+  const y=(2-Math.min(...projected.map(p=>p.y))-Math.max(...projected.map(p=>p.y)))*insets.height/4;
+  assert.ok(Math.abs(x-(insets.left+insets.width-insets.right)/2)<1e-5,`union centre x ${x}`);
+  assert.ok(Math.abs(y-(insets.top+insets.height-insets.bottom)/2)<1e-5,`union centre y ${y}`);
+}
+function playerUnion(focus,p) {
+  return focus.clone().union(new THREE.Box3(new THREE.Vector3(p.x-1.5,p.y??0,p.z-1.5),new THREE.Vector3(p.x+1.5,(p.y??0)+2,p.z+1.5)));
+}
+const settle=h=>{for(let i=0;i<360;i++){h.advance(1000/60);h.render();}};
+test('NQUIFIXFFU threshold walk damps fov monotonically with at most three degrees per frame',()=>{
+  const cell=cells.nq_hoi_truong,focus=box(cell.rects.filter(r=>['stage_platform','backdrop'].includes(r.prop)),5);
+  const p={x:8.01,z:6,y:0},insets={width:375,height:812,top:98,bottom:64,left:0,right:0};
+  const a=createInteriorCamera(),opts={portrait:true,aspect:375/812,insets,dt:1/60};
+  try {
+    a.follow(p,cell,opts);let previous=a.camera.fov;
+    for(let i=0;i<180;i++) {
+      // Cross the 4m admission boundary, walk a little farther, then stop.
+      p.x=7.99-Math.min(i,14)*.005;opts.focus=focus;a.follow(p,cell,opts);
+      const delta=a.camera.fov-previous;
+      assert.ok(delta>=-1e-8,'fov reversed at '+i);assert.ok(delta<=3,'fov jumped '+delta+' at '+i);previous=a.camera.fov;
+    }
+    assert.ok(previous>46,'the walk must exercise an actual fov transition');
+  }finally{a.dispose();}
+});
+test('NQUIFIXFFU camera damping agrees at 10/30/60/120Hz and snaps after sitting or changing rooms',()=>{
+  const cell=cells.nq_hoi_truong,p={x:7.9,z:6,y:0},focus=box(cell.rects.filter(r=>['stage_platform','backdrop'].includes(r.prop)),5);
+  const opts={portrait:true,aspect:375/812,insets:{width:375,height:812,top:98,bottom:64,left:0,right:0},focus};
+  const cameras=[10,30,60,120].map(hz=>{const a=createInteriorCamera();a.follow(p,cell,{...opts,focus:null,dt:1/hz});for(let i=0;i<hz/2;i++)a.follow(p,cell,{...opts,dt:1/hz});return a;});
+  try {
+    const fitted=createInteriorCamera();try{fitted.follow(p,cell,opts);assert.ok(Math.abs(cameras[0].camera.fov-(43+(fitted.camera.fov-43)*(1-Math.exp(-2))))<1e-9);}finally{fitted.dispose();}
+    for(const a of cameras.slice(1)) {assert.ok(Math.abs(a.camera.fov-cameras[0].camera.fov)<1e-9);assert.ok(a.camera.position.distanceTo(cameras[0].camera.position)<1e-9);}
+    const a=cameras[0],other=cells.nq_lop_hoc,q={x:3,z:3,y:0,yaw:90},staticFit=createInteriorCamera();
+    try {
+      a.follow(q,other,{dt:1/60});staticFit.follow(q,other);
+      assert.ok(a.camera.position.distanceTo(staticFit.camera.position)<1e-9);assert.equal(a.camera.fov,43);
+      a.seated(q);assert.equal(a.camera.fov,55);assert.deepEqual(a.camera.position.toArray(),[3,1.15,3]);
+      a.follow(q,other,{dt:1/60});assert.ok(a.camera.position.distanceTo(staticFit.camera.position)<1e-9);assert.equal(a.camera.fov,43);
+    }finally{staticFit.dispose();}
+  }finally{for(const a of cameras)a.dispose();}
+});
+test('NQUIFIXFFU controller uses elapsed camera time even when walking steps are capped at 50ms',async()=>{
+  const h=host(),{rooms}=fixtureRooms(cells),c=createNqInterior(h.game,{...h.options,rooms,strings});
+  h.renderer.getSize=size=>size.set(390,844);
+  const cell=cells.nq_hoi_truong,p=cell.pointsOut.find(p=>p.id==='watch_show'),a=createInteriorCamera();
+  try {
+    assert.equal(await c.enter(cell.id),true);h.render();assert.equal(c.setPosition(p),true);
+    for(let i=0;i<5;i++){h.advance(100);h.render();}
+    a.follow(p,cell,{portrait:true,aspect:390/844,insets:{width:390,height:844},focus:box(cell.rects.filter(r=>['stage_platform','backdrop'].includes(r.prop)),5)});
+    const expected=43+(a.camera.fov-43)*(1-Math.exp(-2));
+    assert.ok(Math.abs(h.renders.at(-1).camera.fov-expected)<1e-8);
+  }finally{a.dispose();await c.dispose();}
+});
+for(const [width,height] of [[375,812],[390,844],[430,932]]) for(const [id,point,key,h] of [
+  ['nq_lop_hoc','write_board','blackboard',2.6],['nq_truyen_thong','view_01','panel_north',3],['nq_hoi_truong','watch_show','stage',5]
+]) test('NQUIFIXFFU portrait union is centred between actual chips '+id+' '+width+'x'+height,()=>{
+  const cell=cells[id],p=cell.pointsOut.find(p=>p.id===point),focus=box(cell.rects.filter(r=>key==='stage'?['stage_platform','backdrop'].includes(r.prop):(r.key??r.prop)===key),h);
+  const insets={width,height,top:98,bottom:64,left:0,right:0},a=createInteriorCamera();
+  try {
+    a.follow(p,cell,{portrait:true,aspect:width/height,insets,focus});const union=playerUnion(focus,p);
+    assertFits(a.camera,union,insets);assertCentred(a.camera,union,insets);assert.ok(a.camera.fov<65);
+    if(id!=='nq_truyen_thong'){
+      const direction=a.camera.getWorldDirection(new THREE.Vector3());
+      assert.ok(Math.abs(Math.atan2(-direction.x,-direction.z)*180/Math.PI-35)<1e-8,'keep board and stage lettering at the original azimuth');
+    }
+    const room=new THREE.Box3(new THREE.Vector3(0,0,0),new THREE.Vector3(cell.W,cell.H,cell.D));
+    const roomTop=Math.min(...corners(room).map(p=>(1-p.project(a.camera).y)*height/2));
+    assert.ok(roomTop-insets.top<.2*(height-insets.top-insets.bottom),'empty band above room '+(roomTop-insets.top));
+  }finally{a.dispose();}
+});
+test('NQUIFIXFFU focus holds while turning in the 120 to 135 degree band and walking in the 4 to 4.6m band',async()=>{
+  const h=host(),cell=structuredClone(cells.nq_lop_hoc);cell.rects=cell.rects.filter(r=>r.key==='blackboard');cell.seats=[];
+  h.renderer.getSize=size=>size.set(390,844);
+  const {rooms}=fixtureRooms({[cell.id]:cell}),c=createNqInterior(h.game,{...h.options,rooms,strings});
+  const at=(distance,angle)=>{assert.equal(c.setPosition({x:3.95,z:.3+distance,yaw:180+angle}),true);settle(h);return h.renders.at(-1).camera.view?.enabled??false;};
+  try {
+    assert.equal(await c.enter(cell.id),true);h.render();
+    assert.equal(at(3.99,119),true,'pick inside 4m / 120 degrees');
+    for(const angle of [121,119,134,121,119])assert.equal(at(4.2,angle),true,'retain while turning '+angle);
+    assert.equal(at(4.59,134),true,'retain just inside drop range');
+    assert.equal(at(4.61,134),false,'drop beyond 4.6m');
+    assert.equal(at(4.01,0),false,'do not reacquire outside 4m');
+    assert.equal(at(4,120),true,'inclusive admission boundaries');
+    assert.equal(at(4.2,136),false,'drop beyond 135 degrees');
+  }finally{await c.dispose();}
+});
 for(const id of Object.values(CELL_IDS)) test('NQUIFIX title '+id+' uses the room title on entry and change',async()=>{
   const h=host(),{rooms}=fixtureRooms(cells),c=createNqInterior(h.game,{...h.options,rooms,strings});
   try {
@@ -99,6 +186,25 @@ test('NQUIFIX compact outdoor menu toggles three chips and unknown Node viewport
   }finally{h.v.dispose();}
   const unknown=viewHost({});try{unknown.v.showControls(true);assert.equal(descend(unknown.controls()).filter(el=>el.tagName==='BUTTON'&&!el.hidden).length,3);}finally{unknown.v.dispose();}
 });
+test('NQUIFIXFFU outdoor picks collapse the compact menu and preserve its accessible toggle state',()=>{
+  const h=viewHost({innerWidth:390,innerHeight:844});
+  try {
+    h.v.showControls(true);const menu=find(h.body,'nqControlsMenu');menu.onclick();
+    assert.equal(h.controls().dataset.menuOpen,'1');assert.equal(menu.getAttribute('aria-expanded'),'true');
+    const uniform=descend(h.controls()).find(el=>el.dataset.nqControl==='uniform');uniform.onclick();
+    assert.equal(h.controls().dataset.menuOpen,'0');assert.equal(menu.getAttribute('aria-expanded'),'false');
+    assert.ok(descend(h.controls()).filter(el=>el.dataset.nqControl).every(el=>el.hidden));
+  }finally{h.v.dispose();}
+});
+test('NQUIFIXFFU touch landscape also uses the compact menu clear of the centre nametag',()=>{
+  const h=viewHost({innerWidth:932,innerHeight:430});h.win.navigator.maxTouchPoints=1;
+  try {
+    h.v.showControls(true);const menu=find(h.body,'nqControlsMenu');assert.equal(menu.hidden,false);
+    assert.equal(h.controls().dataset.compact,'1');menu.onclick();
+    assert.equal(descend(h.controls()).filter(el=>el.tagName==='BUTTON'&&!el.hidden).length,4);
+    h.win.navigator.maxTouchPoints=0;h.v.showControls(true);assert.equal(h.controls().dataset.compact,'0');assert.equal(menu.hidden,true);
+  }finally{h.v.dispose();}
+});
 test('NQUIFIX both dialog closes have themed accessible 44px targets and a focus ring',()=>{
   const h=viewHost({});try{h.v.reader([]);assert.ok(find(h.body,'nqDialogClose'));}finally{h.v.dispose();}
   const wall=fs.readFileSync(new URL('../../js/nq/wall/ui.js',import.meta.url),'utf8'),css=fs.readFileSync(new URL('../../css/nq.css',import.meta.url),'utf8');
@@ -124,16 +230,17 @@ test('NQUIFIX controller selects nearby facing clusters and caches HUD measureme
     assert.equal(await c.enter(CELL_IDS.LOP_HOC),true);h.render();
     const entry=c.snapshot.player,target=new THREE.Vector3(Math.max(1.5,Math.min(7.5,entry.x)),1,Math.max(1.5,Math.min(6,entry.z)));
     assert.ok(Math.abs(h.renders.at(-1).camera.position.distanceTo(target)-12.42)<1e-8);
-    const point=cells.nq_lop_hoc.pointsOut.find(p=>p.id==='write_board');assert.equal(c.setPosition(point),true);h.render();
-    const a=h.renders.at(-1).camera;assert.ok(a.view?.enabled);assert.equal(a.view.offsetY,48);
-    assertFits(a,box(cells.nq_lop_hoc.rects.filter(r=>r.key==='blackboard'),2.6),{width:390,height:844,left:0,right:0,top:98,bottom:194});
+    const point=cells.nq_lop_hoc.pointsOut.find(p=>p.id==='write_board');assert.equal(c.setPosition(point),true);settle(h);
+    const a=h.renders.at(-1).camera,focus=box(cells.nq_lop_hoc.rects.filter(r=>r.key==='blackboard'),2.6),union=playerUnion(focus,point);
+    const area={width:390,height:844,left:0,right:0,top:98,bottom:64};assert.ok(a.view?.enabled);
+    assertFits(a,union,area);assertCentred(a,union,area);
     const cached=reads;h.render();h.render();assert.equal(reads,cached);
     h.win.dispatchEvent({type:'resize'});h.render();assert.ok(reads>cached);
-    modal=true;h.win.dispatchEvent({type:'resize'});h.render();assert.equal(a.view.offsetY,0);
-    modal=false;mutation();h.render();assert.equal(a.view.offsetY,48);
+    modal=true;h.win.dispatchEvent({type:'resize'});settle(h);assertCentred(a,union,{...area,top:0,bottom:0});
+    modal=false;mutation();settle(h);assertCentred(a,union,area);
     const restored=reads;resize();h.render();assert.ok(reads>restored);
-    caption=true;h.win.dispatchEvent({type:'nq-layout'});h.render();assert.equal(a.view.offsetY,62);
-    c.setPosition({...point,yaw:0});h.render();assert.ok(!a.view.enabled);assert.equal(a.fov,43);
+    caption=true;h.win.dispatchEvent({type:'nq-layout'});settle(h);assertCentred(a,union,{...area,bottom:222});
+    c.setPosition({...point,yaw:0});settle(h);assert.ok(!a.view.enabled);assert.ok(Math.abs(a.fov-43)<1e-7);
   }finally{await c.dispose();}
   assert.equal(disconnected,2);
 });
