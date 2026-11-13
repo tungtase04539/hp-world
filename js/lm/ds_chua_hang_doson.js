@@ -9,6 +9,7 @@
 // S cross_sections xs_town_single: nửa hành lang7m; mọi đỉnh z≤4.0 để chừa lối phố.
 // d: tường1.2, trụ0.7/sâu1.2, nền điện+0.30, hang x+6/z−19, sâu3 + hốc bàn thờ0.5,
 // ngưỡng+0.6 (SH vẽ+2.0), bàn thờ1.6×0.8×1.0; dốc sau về đất z−34, móng đá âm3m.
+// d F2: hai đầu x−9/+15 vuốt2m về đất; neo đỉnh14/16.5/12 tại x−7/+3/+13.
 // Màu S/SH: vữa BDB6A6, ngói 6E4A3C, cửa4A3E36, hang2A211A, sânB5AFA4;
 // đá S§6 7E705E/4E4A3E; rêu/mưa, bậc≤0.17, cây, chi tiết và hạt nhiễu là thiết kế d.
 // Tất cả vật liệu canvas tự vẽ của kit; không chữ khắc, biển hiệu hay ảnh dán.
@@ -53,11 +54,13 @@ function foundations(B,k,g) {
   for(let i=0;i<2;i++)B.box2(-2.2,bottom,-10.6+(1-i)*.3,2.2,(i+1)*.15,-10.6+(2-i)*.3,{skip:['bottom']});
   // Bậc tiền sân bám mép đất ở z+4; sân còn lại là hai dải lát bên.
   let road=-Infinity;for(let x=-4.4;x<=4.40001;x+=.4)road=Math.max(road,k.ground(...localToWorld(x,4))+.05);
-  const delta=g.y0-road,count=Math.min(30,Math.max(1,Math.ceil(Math.abs(delta)/.17))),terrace=Math.abs(delta)>30*.17;
-  const rise=terrace?.17:Math.abs(delta)/count;
-  const landing=terrace?g.y0-Math.sign(delta)*count*rise:road;
+  const delta=g.y0-road,terrace=Math.abs(delta)>30*.17;
+  const count=terrace?0:Math.max(1,Math.ceil(Math.abs(delta)/.17));
+  const rise=terrace?0:Math.abs(delta)/count;
+  const landing=terrace?g.y0:road;
   // Chừa5mm tại mép phố để lượng tử Float32 ở tọa độ lớn vẫn giữ z≤4.
-  const tread=(3.995-.6)/count;
+  const tread=(3.995-.6)/(count||1);
+  if(terrace)B.box2(-4.4,bottom,.6,4.4,0,3.995,{skip:['bottom']});
   for(let i=0;i<count;i++) {
     const z0=.6+i*tread,z1=.6+(i+1)*tread;
     const y=-Math.sign(delta)*rise*(i+1);
@@ -154,38 +157,61 @@ function hall(B,k) {
 function rockAndCave(B,k,g) {
   const random=rng(hashStr(NAME)),phase=Array.from({length:8},()=>random()*Math.PI*2);
   const low=g.groundMin-g.y0-3,nx=k.lod(32,12),ny=k.lod(14,6),nz=k.lod(10,4);
-  const xs=[...new Set(Array.from({length:nx+1},(_,i)=>-9+24*i/nx).concat([4,6,8]))].sort((a,b)=>a-b);
-  const crest=x=>x<=3?14+2.5*(1-((x-3)/12)**2):16.5-4.5*((x-3)/12)**2;
+  const xs=[...new Set(Array.from({length:nx+1},(_,i)=>-9+24*i/nx).concat([-8,-7,3,4,6,8,13,14]))].sort((a,b)=>a-b);
+  // Nhiễu theo mét trong khung đá, chung cho mặt trước, lưng và hai đầu; không theo ô lưới.
+  const noise=(x,y,z)=>.5*Math.sin(x*.73+y*.41+z*.33+phase[0])+.3*Math.sin(x*1.31-y*.62+z*.57+phase[1])+.2*Math.sin(x*.37+y*1.19-z*.83+phase[5]);
+  const smooth=t=>t*t*(3-2*t),spread=x=>Math.min(1,(x+9)/2,(15-x)/2);
+  const crest=x=>{
+    const u=Math.max(-7,Math.min(13,x)),h=u<=3?16.5-2.5*((u-3)/10)**2:16.5-4.5*((u-3)/10)**2;
+    const edge=k.ground(...localToWorld(x,-19))-g.y0;
+    const taper=smooth(spread(x)),ripple=.4*noise(x,h,-20)*Math.sin(Math.PI*(u+7)/10);
+    return edge+(h+ripple-edge)*taper;
+  };
   const arch=x=>3.1+.5*Math.sqrt(Math.max(0,1-((x-6)/2)**2));
   const front=(x,y)=>{
     const height=Math.max(0,y-3.6),seam=Math.min(1,Math.abs(x-4),Math.abs(x-8));
-    const strata=.38*Math.sin(x*.53+phase[0])+.22*Math.sin(y*.9+phase[1]);
-    return -19+strata*Math.min(1,height/2)*seam-1.2*(y-3.1)/13.4;
+    return -19+(.65*noise(x,y,-19)*seam-1.2*height/12.9)*Math.min(1,height/2)*spread(x);
   };
   const colour=(x,y,z)=>{
-    const streak=.5+.5*Math.sin(x*3.4+Math.sin(y*.45+phase[2])*.5),grain=.5+.5*Math.sin(x*8.1+y*4.7+z*.7+phase[3]);
-    const damp=Math.max(0,1-y/4)*.35,moss=Math.max(0,Math.sin(x*.6+y*.45+phase[4]))*.19;
+    const warp=noise(x*.7,y*.7,z*.7);
+    const streak=.5+.5*Math.sin(x*1.55+y*.35+z*.41+warp*1.3+phase[2]),grain=.5+.5*Math.sin(x*3.17+y*4.23+z*2.11+phase[3]);
+    const damp=Math.min(1,Math.max(0,1-y/4))*.35,moss=Math.max(0,Math.sin(x*.6+y*.45+z*.31+warp+phase[4]))*.19;
     return shade(mixc(mixc(C.rock,C.wet,damp),C.moss,moss),.78+streak*.19+grain*.12);
   };
-  const patch=(P)=>{const p=P[0];B.color(colour(...p)).poly(P);};
+  const patch=P=>{
+    const key=B.mk+'|'+B.bk,start=B.bufs.get(key)?.c.length??0;
+    B.color(0xffffff).poly(P);
+    // Giữ AO của kit; nhân màu riêng từng đỉnh để vệt mưa đi xuyên đường chéo/ô lưới.
+    const b=B.bufs.get(key);if(!b)return;
+    for(let i=start;i<b.c.length;i+=3){const c=colour(...P[(i-start)/3]);for(let j=0;j<3;j++)b.c[i+j]*=c[j];}
+  };
+  const cap=(x,t)=>{
+    const h=crest(x),z=front(x,h)*(1-t)-34*t,ground=k.ground(...localToWorld(x,-34))-g.y0;
+    const y=ground+(h-ground)*Math.pow(1-t,1.35),wave=Math.sin(t*Math.PI)*spread(x);
+    return [x+.18*noise(x,y,z)*wave,y+.55*noise(x+2,y,z-3)*wave,z+.35*noise(x,y+3,z)*wave];
+  };
   B.mat('stucco');
   for(let i=0;i<xs.length-1;i++) {
     const xa=xs[i],xb=xs[i+1],hole=(xa+xb)/2>4&&(xa+xb)/2<8;
     const base=x=>hole?arch(x):low;
-    const face=(x,t)=>{const y=base(x)+(crest(x)-base(x))*t+.22*Math.sin(x*1.7+t*9+phase[7])*Math.sin(Math.PI*t);return [x,y,front(x,y)];};
+    const face=(x,t)=>{const y=base(x)+(crest(x)-base(x))*t,dy=.22*noise(x,y,-19)*Math.sin(Math.PI*t)*spread(x);return [x,y+dy,front(x,y+dy)];};
     for(let j=0;j<ny;j++) {
       const a=face(xa,j/ny),b=face(xb,j/ny),c=face(xb,(j+1)/ny),d=face(xa,(j+1)/ny);
       patch([a,b,c]);patch([a,c,d]);
     }
-    const cap=(x,t)=>{const z=front(x,crest(x))*(1-t)-34*t,ground=k.ground(...localToWorld(x,-34))-g.y0;
-      return [x,ground+(crest(x)-ground)*Math.pow(1-t,1.35)+.25*Math.sin(t*Math.PI)*Math.sin(x*.9+phase[5]),z];};
     for(let j=0;j<nz;j++) {const a=cap(xa,j/nz),b=cap(xb,j/nz),c=cap(xb,(j+1)/nz),d=cap(xa,(j+1)/nz);patch([a,b,c]);patch([a,c,d]);}
+    patch([[xb,low,-34],[xa,low,-34],cap(xa,1)]);patch([[xb,low,-34],cap(xa,1),cap(xb,1)]);
   }
   for(const x of [-9,15]) {
-    const top=[x,crest(x),front(x,crest(x))],back=[x,k.ground(...localToWorld(x,-34))-g.y0,-34];
-    const P=[[x,low,front(x,low)],top,back,[x,low,-34]];patch(x<0?P:P.toReversed());
+    const end=(t,v)=>{
+      const top=cap(x,t),wave=Math.sin(t*Math.PI)*Math.sin(v*Math.PI),y=low+(top[1]-low)*v;
+      return [x-Math.sign(x)*.45*(.75+.25*noise(x,y,top[2]))*wave,y+.2*noise(x+1,y,top[2])*wave,top[2]+.28*noise(x,y,top[2]+2)*wave];
+    };
+    for(let j=0;j<nz;j++)for(let h=0;h<ny;h++) {
+      const a=end(j/nz,h/ny),b=end(j/nz,(h+1)/ny),c=end((j+1)/nz,(h+1)/ny),d=end((j+1)/nz,h/ny);
+      for(const P of [[a,b,c],[a,c,d]])patch(x<0?P:P.toReversed());
+    }
   }
-  B.color(C.wet).quad([15,low,-34],[-9,low,-34],[-9,k.ground(...localToWorld(-9,-34))-g.y0,-34],[15,k.ground(...localToWorld(15,-34))-g.y0,-34]);
   // Thành hang thẳng lên3.1, vòm nông tới3.6; lòng hang không bị bịt.
   B.color(C.cave).quad([4,.6,-19],[4,.6,-22.5],[4,3.1,-22.5],[4,3.1,-19]);
   B.quad([8,.6,-22.5],[8,.6,-19],[8,3.1,-19],[8,3.1,-22.5]);

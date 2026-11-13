@@ -30,6 +30,30 @@ const close = (a, b, eps = .001) => assert.ok(Math.abs(a-b) <= eps, `${a} != ${b
 const local = (x,z) => { const c=Math.cos(.4615),s=Math.sin(.4615),dx=x-11526,dz=z-16579; return [dx*c-dz*s,dx*s+dz*c]; };
 function inside(p, P) { let yes=false; for(let i=0,j=P.length-1;i<P.length;j=i++) {const a=P[j],b=P[i]; if((a[1]>p[1])!==(b[1]>p[1]) && p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes; }
 
+function rockSurfaces(buffers,y0) {
+  const triangles=[];
+  for(const b of buffers.filter(b=>b.mk==='stucco'))for(let j=0;j<b.i.length;j+=3) {
+    const ids=b.i.slice(j,j+3),points=ids.map(i=>{const [x,z]=local(b.p[i*3],b.p[i*3+2]);return [x,b.p[i*3+1]-y0,z];});
+    triangles.push({points,colours:ids.map(i=>b.c.slice(i*3,i*3+3))});
+  }
+  return triangles;
+}
+function assertRockEnds(triangles) {
+  const heights=x=>triangles.flatMap(t=>t.points).filter(p=>Math.abs(p[0]-x)<1e-5&&p[2]<-18.7).map(p=>p[1]);
+  for(const [end,shoulder]of [[-9,-8],[15,14]]) {
+    const caps=triangles.filter(t=>t.points.every(p=>Math.abs(p[0]-end)<.65));
+    assert.ok(caps.length>0,'rock end cap exists');
+    const xs=caps.flatMap(t=>t.points.map(p=>p[0]));
+    assert.ok(Math.max(...xs)-Math.min(...xs)>.12,'rock end cap is a planar vertical cut');
+    const edge=heights(end),inner=heights(shoulder);assert.ok(edge.length&&inner.length,'crest taper probes exist');
+    assert.ok(Math.max(...edge)+1<Math.max(...inner),'rock crest must taper into grade at each end');
+  }
+  const front=triangles.filter(t=>t.points.every(p=>p[1]>4&&p[2]>-22&&p[2]<-18.7));
+  assert.ok(front.length>20,'front rock colour probe exists');
+  const varied=front.filter(t=>t.colours.some(c=>c.some((v,i)=>Math.abs(v-t.colours[0][i])>1e-5)));
+  assert.ok(varied.length>front.length*.8,'rock colour must vary across vertices instead of grid cells');
+}
+
 async function importProbe() {
   const T=await import('three');
   let canvases=0,materials=0;
@@ -105,8 +129,11 @@ async function geometryProbe() {
     }
     assert.ok(Math.min(...points('stone',()=>true).map(p=>p[1]))+info.y0 <= info.groundMin-.4999,'skirt depth');
     assert.ok(Math.min(...points('stucco',v=>v.p[2]<-18.7).map(p=>p[1]))+info.y0 <= info.groundMin-2.9999,'rock depth');
-    for(const [x,height]of [[-9,14],[3,16.5],[15,12]])close(Math.max(...points('stucco',v=>v.p[2]<-18.7&&Math.abs(v.p[0]-x)<.00001).map(p=>p[1])),height,.01);
-    const slopeTop=all.filter(v=>v.mk==='stucco'&&v.p[2]<-23&&v.p[2]>-33.9&&v.p[0]>-8.9&&v.p[0]<14.9);assert.ok(slopeTop.length>20);assert.ok(slopeTop.every(v=>v.ny>0),'back slope faces sky');
+    // The 14/16.5/12 crest anchors sit inside the two-metre end tapers.
+    for(const [x,height]of [[-7,14],[3,16.5],[13,12]])close(Math.max(...points('stucco',v=>v.p[2]<-18.7&&Math.abs(v.p[0]-x)<.00001).map(p=>p[1])),height,.01);
+    assertRockEnds(rockSurfaces(buffers,info.y0));
+    // Exclude the inward-displaced end caps, which also have buried side normals.
+    const slopeTop=all.filter(v=>v.mk==='stucco'&&v.p[2]<-23&&v.p[2]>-33.9&&v.p[0]>-8.4&&v.p[0]<14.4);assert.ok(slopeTop.length>20);assert.ok(slopeTop.every(v=>v.ny>0),'back slope faces sky');
     assert.ok(all.some(v=>v.e>0&&v.p[0]>5&&v.p[0]<7&&v.p[2]<-21.5),'altar emission');
     for(const side of [-1,1])assert.ok(all.some(v=>v.e>0&&v.p[0]*side>2&&v.p[2]>.6&&v.p[2]<2),'lantern emission');
     assert.ok(info.steps.count<=30);assert.ok(info.steps.rise<=.170001);
@@ -122,13 +149,26 @@ async function geometryProbe() {
   }
   // A cliff is handled explicitly instead of silently emitting >30 risers.
   const cliff=makeCtx(NAME,m.TARGET,{world:{lmMasses:[],facadeMats:[]},groundHeightNoDeck:(x,z)=>local(x,z)[1]>3?-100:2},null);
-  const cliffInfo=m.default.build(cliff.k);assert.ok(cliffInfo.warn);assert.equal(cliffInfo.steps.terrace,true);assert.equal(cliffInfo.steps.count,30);
+  const cliffInfo=m.default.build(cliff.k);assert.ok(cliffInfo.warn);assert.equal(cliffInfo.steps.terrace,true);assert.equal(cliffInfo.steps.count,0);
+  for(const B of cliff.pend.builders)for(const b of B.bufs.values())if(b.mk==='stone')for(let i=0;i<b.p.length;i+=3)if(b.n[i+1]>.99)assert.ok(b.p[i+1]>=cliff.k.ground(b.p[i],b.p[i+2])-1e-6,'overflow terrace floor below ground');
   return results;
+}
+
+async function fixProbe(mode) {
+  const m=await required(),{makeCtx}=await import('../../js/lm/index.js');
+  const ground=mode==='overflow'?(x,z)=>local(x,z)[1]>3?-100:2:()=>2;
+  const c=makeCtx(NAME,m.TARGET,{world:{lmMasses:[],facadeMats:[]},groundHeightNoDeck:ground},null),info=m.default.build(c.k);
+  const buffers=c.pend.builders.flatMap(B=>[...B.bufs.values()]);
+  if(mode==='overflow') {
+    for(const b of buffers.filter(b=>b.mk==='stone'))for(let i=0;i<b.p.length;i+=3)if(b.n[i+1]>.99)assert.ok(b.p[i+1]>=c.k.ground(b.p[i],b.p[i+2])-1e-6,'overflow terrace floor below ground');
+    assert.equal(info.steps.count,0);assert.equal(info.steps.rise,0);assert.equal(info.steps.landingY,info.y0);assert.ok(info.warn);
+  } else assertRockEnds(rockSurfaces(buffers,info.y0));
+  return {mode,tier:info.tier,ok:true};
 }
 
 if(process.argv.includes('--probe')) {
   const mode=process.argv[process.argv.indexOf('--probe')+1];
-  console.log(JSON.stringify(await (mode==='import'?importProbe():geometryProbe())));
+  console.log(JSON.stringify(await (mode==='import'?importProbe():['overflow','rock'].includes(mode)?fixProbe(mode):geometryProbe())));
 } else {
   test('M2L4 module exports BUDGET',async()=>{const mod=await load();assert.deepEqual(mod.BUDGET,{3:20000,1:7000,calls:5},'M2L4 module missing');});
   test('M2L4 exports immutable metadata and imports without allocations',async()=>{
@@ -157,6 +197,8 @@ if(process.argv.includes('--probe')) {
     assert.deepEqual(scanJsLiterals(source,{file:`js/lm/${NAME}.js`}),[]);
     assert.deepEqual([...source.matchAll(/^import .*? from ['"](.+?)['"]/gm)].map(m=>m[1]),['./kit.js']);
   });
+  test('M2L4F overflow terrace has no buried upward stone surface',async()=>{await required();for(const tier of [0,1,2,3])assert.equal(child('overflow',tier).ok,true);});
+  test('M2L4F rock ends are displaced and tapered with spatial vertex colour',async()=>{await required();for(const tier of [0,1,2,3])assert.equal(child('rock',tier).ok,true);});
   const tiers=[];
   for(const tier of [0,1,2,3])test(`M2L4 T${tier}: terrain, dimensions, clearance, collision, emission and determinism`,async t=>{
     await required();const result=child('geometry',tier);tiers[tier]=result;t.diagnostic(JSON.stringify(result));

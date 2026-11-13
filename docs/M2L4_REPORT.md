@@ -129,3 +129,77 @@ Lesson for the read-only KNOWLEDGE ledger: kit tamQuan base/cap overhang and sid
 Evidence: `/Users/macstudio/hp-world-work/jobs-out/M2L4` (requires/census, red/green TAPs, geometry hashes, lmcheck, baseline comparisons, selector logs, GPU/shot records and self_review.md). Source/base and final commit receipts are retained there. No owner or visual approval is claimed.
 
 STATUS: NO-GO: overflow terrace buries walkable surfaces; native night luma and visual integration fail
+
+## M2L4F fixes
+
+2026-11-13; branch `mac/M2L4F`; CPU lane, GPU=0. Pinned base `1fe5db9191cf9b2ee2a5d2f7301227cceb4d3813`; reviewed M2L4 source `d25fef3ef`. The sections above preserve the original M2L4 evidence. This section records the authorized fix round; the shared worker/night and Do Son retention/play bounds remain M2 integration work.
+
+The requested `git merge --no-ff fix/M2L4` returned “Already up to date”: that local ref points to unrelated ancestor `d05b30ab2`, with none of the four deliverable files. Local history contained the reviewed four-file deliverable on `mac/M2L4`, commit `d25fef3ef`; its source matches the supplied F1 patch and findings. Merged that exact commit with `--no-ff` as `e19358d25038ff4ffcfce50287bfebc4e00241c2`. Its metadata was amended with the required co-author trailer as `8d54cfa068cf632730c9cca6d98fda5d81c52d10`, with an identical tree (`merge-commit.json`). Both the merge delta and the final pinned-base delta contain only WRITE_SET paths. No ref was moved on another branch.
+
+### Fixes and regression proof
+
+F1: applied the supplied retaining-terrace patch. Overflow now emits one floor at y0, zero stair risers, rise=0, landingY=y0 and the existing warning. On `local z>3 ? -100 : 2`, T3 has 264 upward-facing stone vertices, zero buried vertices and zero below-ground depth. The new surface test checks all four tiers. The F1-only stage preserves all 12 original normal-fixture buffer hashes exactly; see `f1-normal-hash-comparison.json`, `before-fixes.tap` and `f1-green.tap`. F2 subsequently changes rock buffers intentionally.
+
+F2: one metre-space seeded noise field from `rng(hashStr(NAME))` displaces the front shell, subdivided end caps and back slope. Two-metre smooth tapers reach grade at x−9/+15; the interior crest anchors remain 14/16.5/12 m at x−7/+3/+13. Crest ripple vanishes at those anchors. The shell retains x−9…15, the z−19 cave face, ground closure at z−34, the buried base and the unchanged 4×3 m cave mouth centred x+6 with sill+0.6. Vertex colours sample warped oblique x/y/z streaks, grain and moss separately at each vertex while preserving kit AO, so colour is continuous across cell diagonals. T3 end-cap x spans are 0.28779/0.29549 m. Tests assert displacement, tapered ends and colour variation within more than 80% of front triangles, plus the existing geometry, clearance, collision, emission, finite-channel, unit-normal and deterministic-buffer checks. The back-slope normal probe excludes the newly curved buried end caps.
+
+F3: the cave and existing paved approach retain their positions. No optional accent was added.
+
+Failing first: the complete final test file on the clean pinned base fails 0 pass/10 fail/0 skip with `M2L4 module missing`. Against the reviewed module, the two focused new regressions fail 0/2/0 with `overflow terrace floor below ground` and `rock end cap is a planar vertical cut`. Final plain Node and explicit register preload both pass 10/0/0. The test's first statement self-loads `../net/register.mjs`; repository imports follow dynamically. Evidence: `base-red.tap`, `reviewed-source-red.tap`, `acceptance-plain-final.log`, `acceptance-preload-final.log`, `base-red-results.json`.
+
+| Tier | Terrain triangles | Flat triangles | 1:6 slope triangles | Calls | Cap / floor |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 0 | 4364 | 4364 | 4384 | 4 | 7000 / 2500 |
+| 1 | 4364 | 4364 | 4384 | 4 | 7000 / 2500 |
+| 2 | 11376 | 11376 | 11396 | 4 | 20000 / 9000 |
+| 3 | 14214 | 14214 | 14234 | 4 | 20000 / 9000 |
+
+`node tools/ds_lm/chua_hang_doson_check.mjs --lmcheck --out E/lmcheck` exits 0: T3=14214, T1=4364, four calls each; NaN=0, badNormals=0, farVerts=0. The checker also enforces the module's tighter 20000/7000/5 budgets. The existing inertness/import-allocation test passes. Production registry/index/world/worker sources remain untouched.
+
+Four offline software previews compare reviewed/final front and back views, generated directly from CPU triangles and interpolated vertex colours on flat ground. Viewed all four; the final rock has rounded shoulders meeting grade and continuous oblique colour variation. The internal attached impression was viewed only as a look reference. No attachment is copied into the repository or report. See `cpu-*-*.png` and `look_notes.md`. These previews omit textures, world integration and GPU lighting; no new GPU measurement, A4 capture, owner approval or visual approval is claimed.
+
+### Checks and selected regressions
+
+All 12 pinned-base contract/absence/ancestor checks pass (`requires.json`); runtime/tools/test census=0 on the pinned base (`census.txt`). D9I ancestor `77b6e52823e7a09ec815877838a1ef96e44b1b7a` is recorded by `NOIBO_MERGED D9I` in `requires.log`.
+
+Named regression list: 81 pass/1 fail/0 skip. The one a10 roseWindow/spire raw-buffer hash failure has exactly the same failing assertion and hash diagnostics on the pinned base; classified base/env. Brand CLI exits 0. i18n CLI exits 0 with the same 9071 existing strict findings on both trees; only its emitted owner-file census changes 1000→1001. The new module has zero scanner findings. Default lm_check exits 0 and matches the pinned base per module, excluding build timing: totals T3=281874/T1=125141. See `baseline-comparison.json`, `named-*.log`, `brand-final.log`, `i18n-*.log`, `lm-default-*.json`.
+
+Attached MAC_ATTACH selector: full=false, 393 selected files of 1683, four changed paths, pinned base unchanged. The requested --run --no-cache invocation used a 2400 s outer deadline and --test-timeout 120000; it exited 124 during the server group, with no final TEST_SELECT footer. Its original first eight root files (including the Mac /proc watchdog failure) plus the exported attached runner's bounded resume cover all 393 selected files. The resume used two independent file lanes, 180 s per file (660 s for the selected rendered browser fixture), with all 385 tool footers recorded. No full suite ran. Existing selected browser tests ran headless; they are regression coverage, not new landmark GPU/A4 evidence.
+
+Actual raw resume summary:
+
+`TEST_SELECT_RESUME pass=3763 fail=23 files=385 skip=16 footers=385`
+
+Actual attached-runner TEST_SELECT line for the new landmark regression:
+
+`TEST_SELECT pass=10 fail=0 files=1 ms=4320`
+
+The initial 180 s file bounds were insufficient for NX110 ownership and Pages. Sufficient-bound retries give NX110 7/0 on both trees and Pages 32/2 on both trees. Replacing those two initial file results yields 3796 pass/23 fail/16 existing skips across the 385 resumed files. The new/changed landmark file has zero skips. Pages' actual final footer is `TEST_SELECT pass=32 fail=2 files=1 ms=276408`; its base footer has identical counts and failing names. All failures from the 13 initially red resumed files have matching failed assertions on the pinned base; NX110 is resolved by the longer run. NX140's base additionally fails its synchronous-handler canary; every final failed case is reproduced on base. These are base/env, with no owned failure.
+
+| Existing failure group | Pinned-base evidence |
+| --- | --- |
+| FIX2FU watchdog / I1e activation | same /proc assertions; unchanged fixture source, base-watchdog.log and base-selected-files/355.log |
+| I1a economy / I1e internal | same /work and /proc failures, base-selected-files/075.log and /085.log |
+| NX86 negative fixture | same four Linux supervisor failures, base-selected-files/289.log |
+| NX07 / NX75 migration fixture | same scope/lifetime failures, base-comparison-summary.json |
+| Pages / GLB parts / NX83 lifetime | same release/asset/supervisor assertions, pages-*-retry.log and base-comparison-summary.json |
+| Ring NE / SW inventory pins | identical committed inventory failures, base-selected-files/308.log and /311.log |
+| NX140 gateway sequence fuzz | every final failed case reproduced, with one additional base canary failure, base-selected-files/128.log |
+
+See selector-coverage.json, selector-resume-plan.json, selector-results.jsonl, selected-files/, base-selected-files/ and base-comparison-summary.json. The interrupted original run is retained in test-select.log; no successful footer is invented for it. Cleanup signals were restricted to exact owned PIDs after fresh ancestry and worktree/evidence cwd checks (owned-signals.jsonl, stalled-fixture-cleanup.json, timeout-ownership.jsonl). A detached Linux watchdog fixture lost live ancestry after its parent exited; no later signal was sent. Its base snapshot data is retained at E/base_fixture_hold to preserve its cwd inode; base-worktree-removal.json records removal of only this job's detached registration.
+
+
+### Incidental
+
+No incidental repository edit. The i18n output census rises solely because the new module exists; no census fixture, assertion, scanner or shared helper was changed.
+
+### INTEGRATION — M2 tasks
+
+M2 owns `js/lm/idle_build.js` worker serialization/hydration of `lmNight` and the night material. Historical A4 V4n luma std=3.53 and altar/rock mean ratio=1.199 describe the old worker path; main-thread flush retains the emission. Preserve both attributes and material through the worker packet, then re-shoot A4 night. This fix round makes no worker edit and no new night claim.
+
+M2 must extend the Do Son build/retention radius beyond the 1600 m freeze and extend PLAY_RADIUS, then re-shoot A4. The existing registration/flag/centre-fallback handoff above still applies. The final unregistered module adds 14214/4364 terrain triangles: unconditional addition to current default totals would produce 296088/129505, while its declared per-module caps remain 20000/7000. M2 must audit combined flag ON/OFF capacity, a11 fixtures and LM_TOTAL_BUDGETS across all Do Son landmarks.
+
+Lesson for the read-only KNOWLEDGE ledger: capture ordinary-fixture hashes before a targeted overflow fix, verify that isolated stage byte-for-byte, then record intentional later geometry changes separately. Rock-end shape tests should inspect emitted surfaces and per-vertex colours, while retaining independent dimension/clearance/budget gates.
+
+Evidence: `/Users/macstudio/hp-world-work/jobs-out/M2L4F`. `self_review.md` covers TASK 1–3/A0–A6 under this round's CPU-only acceptance. The final commit receipt is `commit.txt`. Report copies `E/M2L4_REPORT.md` and `E/M2L4F_REPORT.md` match this repository report byte-for-byte. Commit contains only WRITE_SET paths, with a Vietnamese message and the requested co-author trailer. No push, deploy, install, download, shared source edit or child agent was used.
+
+STATUS: GO
