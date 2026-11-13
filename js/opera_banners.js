@@ -14,12 +14,16 @@ import { nightMaterial } from './lm/kit.js';
 import { LM, LM_FACE, EXTRAS } from './mapdata.js';
 import { LANDMARKS } from './landmarks.js';
 import { OPERA_BANNER_GRIDS as G, OPERA_DISPLAY_SPEC as DISPLAY } from './opera_banners_data.js';
+import bannerCopy from '../content/v2/ui/opera_banners.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiPlain } from './shared/ui_text.js';
+
+const COPY = contentTable(bannerCopy, 'content/v2/ui/opera_banners.json');
 
 // ---- nội dung (signTextAllowed trong tools/pages_manifest.json; ' | ' = xuống dòng)
 const MAIN_1 = 'NHIỆT LIỆT CHÀO MỪNG';
 const MAIN_2 = 'KỶ NIỆM NGÀY GIẢI PHÓNG HẢI PHÒNG 13/5/1955';
-const LEFT_TXT = 'ĐẢNG | CỘNG SẢN | VIỆT NAM | QUANG VINH | MUÔN NĂM';
-const RIGHT_TXT = 'NƯỚC | CỘNG HÒA | XÃ HỘI | CHỦ NGHĨA | VIỆT NAM | MUÔN NĂM';
+const LEFT_TXT = COPY.left.join(' | ');
+const RIGHT_TXT = COPY.right.join(' | ');
 const PLAQUE_TXT = 'NHÀ HÁT THÀNH PHỐ';   // biển attic thật (đọc từ ảnh + chính bản GLB: chữ tối trên nền sáng)
 
 const SANS = '"Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif';   // font của game (OFL, assets/fonts) — dấu chồng chuẩn
@@ -91,12 +95,24 @@ function star(g, cx, cy, R) {
 }
 
 // 1 dòng chữ: đo hộp chữ THẬT (actualBoundingBox — dấu chồng Ệ/Ộ/Ủ không bị cắt), co ngang tối đa tới cmin nếu quá rộng
-function line(g, txt, cx, top, maxW, font, px, cmin = 0.72) {
+const LITERAL_LINES = Object.freeze([MAIN_1, MAIN_2, PLAQUE_TXT]);
+function line(g, index, cx, top, maxW, font, px, cmin = 0.72) {
+  const txt = LITERAL_LINES[index];
   g.font = `${font.w} ${px}px ${font.f}`;
   const m = g.measureText(txt), asc = m.actualBoundingBoxAscent, des = m.actualBoundingBoxDescent;
   const sx = Math.max(cmin, Math.min(1, maxW / m.width));
   g.save(); g.translate(cx, top + asc); g.scale(sx, 1);
   g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(txt, 0, 0);
+  g.restore();
+  return asc + des;
+}
+// Content lines accept only UiText; literal main/plaque lines retain line().
+function uiLine(g, txt, cx, top, maxW, font, px, cmin = 0.72) {
+  g.font = `${font.w} ${px}px ${font.f}`;
+  const m = g.measureText(uiPlain(txt)), asc = m.actualBoundingBoxAscent, des = m.actualBoundingBoxDescent;
+  const sx = Math.max(cmin, Math.min(1, maxW / m.width));
+  g.save(); g.translate(cx, top + asc); g.scale(sx, 1);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; drawUiText(g, txt, 0, 0);
   g.restore();
   return asc + des;
 }
@@ -116,14 +132,31 @@ function fitPx(g, lines, maxW, maxH, font, gap, cmin = 0.86) {
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) lo = mid; else hi = mid; }
   return lo;
 }
+function fitUiPx(g, key, maxW, maxH, font, gap, cmin = 0.86) {
+  const count = COPY[key].length;
+  let lo = 4, hi = 400;
+  const ok = (px) => {
+    g.font = `${font.w} ${px}px ${font.f}`;
+    let hsum = 0;
+    for (let i = 0; i < count; i++) {
+      const m = g.measureText(uiPlain(contentText(COPY, [key, i])));
+      if (m.width * cmin > maxW) return false;
+      hsum += m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    }
+    return hsum + gap * px * (count - 1) <= maxH;
+  };
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) lo = mid; else hi = mid; }
+  return lo;
+}
 // khối nhiều dòng căn giữa dọc trong [top, top+maxH], khoảng cách đều
-function block(g, lines, cx, top, maxW, maxH, font, px, cmin) {
+function block(g, key, cx, top, maxW, maxH, font, px, cmin) {
+  const count = COPY[key].length;
   g.font = `${font.w} ${px}px ${font.f}`;
-  const hs = lines.map((t) => { const m = g.measureText(t); return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; });
-  const gap = (maxH - hs.reduce((a, b) => a + b, 0)) / Math.max(1, lines.length + 1);
+  const hs = Array.from({ length: count }, (_, i) => { const m = g.measureText(uiPlain(contentText(COPY, [key, i]))); return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; });
+  const gap = (maxH - hs.reduce((a, b) => a + b, 0)) / Math.max(1, count + 1);
   let y = top + gap;
   g.fillStyle = YEL;
-  lines.forEach((t, i) => { line(g, t, cx, y, maxW, font, px, cmin); y += hs[i] + gap; });
+  for (let i = 0; i < count; i++) { uiLine(g, contentText(COPY, [key, i]), cx, y, maxW, font, px, cmin); y += hs[i] + gap; }
 }
 
 function drawAtlas(g) {
@@ -134,21 +167,20 @@ function drawAtlas(g) {
     cloth(g, x, y, w, h, false, 11);
     g.fillStyle = YEL;
     const mw = w * 0.92, p1 = fitPx(g, [MAIN_1], mw * 0.75, h * 0.42, F, 0), p2 = fitPx(g, [MAIN_2], mw, h * 0.31, F, 0, 0.8);
-    line(g, MAIN_1, x + w / 2, y + h * 0.09, mw, F, p1);
-    line(g, MAIN_2, x + w / 2, y + h * 0.58, mw, F, p2, 0.8);
+    line(g, 0, x + w / 2, y + h * 0.09, mw, F, p1);
+    line(g, 1, x + w / 2, y + h * 0.58, mw, F, p2, 0.8);
   }
   // băng dọc: sao vàng ở đầu (thay logo xanh của bản Meshy), chữ xếp dòng; vùng chữ tránh mép tường gợn sóng (u ≤ 0,09 trái /
   // ≥ 0,97 phải) và cột đứng trước mép trong (cột che u ≥ 0,95 trái / ≤ 0,075 phải khi nhìn thẳng; cột nhô 0,84 m trước vải ⇒
   // nhìn từ trục quảng trường cột che thêm ~0,4 m ⇒ chừa 0,15) — số đo ở tools/opera_banners
-  const L = LEFT_TXT.split(' | '), R = RIGHT_TXT.split(' | ');
   const side = (k) => { const [x, y, w, h] = REG[k], u0 = k === 'left' ? 0.11 : 0.22, u1 = k === 'left' ? 0.79 : 0.94; return { x, y, w, h, tx: x + w * u0, tw: w * (u1 - u0) }; };
   const sl = side('left'), sr = side('right');
   const top = (s) => s.y + s.h * 0.27, th = (s) => s.h * 0.68;
-  const px = Math.min(fitPx(g, L, sl.tw, th(sl), F, 0.28), fitPx(g, R, sr.tw, th(sr), F, 0.28));   // cùng cỡ 2 băng
-  for (const [s, lines, seed] of [[sl, L, 23], [sr, R, 37]]) {
+  const px = Math.min(fitUiPx(g, 'left', sl.tw, th(sl), F, 0.28), fitUiPx(g, 'right', sr.tw, th(sr), F, 0.28));   // cùng cỡ 2 băng
+  for (const [s, key, seed] of [[sl, 'left', 23], [sr, 'right', 37]]) {
     cloth(g, s.x, s.y, s.w, s.h, true, seed);
     star(g, s.tx + s.tw / 2, s.y + s.h * 0.145, Math.min(s.tw * 0.36, s.h * 0.095));
-    block(g, lines, s.tx + s.tw / 2, top(s), s.tw, th(s), F, px, 0.86);
+    block(g, key, s.tx + s.tw / 2, top(s), s.tw, th(s), F, px, 0.86);
   }
   // biển attic: nền đá sáng (như bản GLB và ảnh thật), chữ đồng sẫm có chân, viền khắc mảnh
   {
@@ -166,8 +198,8 @@ function drawAtlas(g) {
     g.font = `${P.w} ${pp}px ${P.f}`;
     const m = g.measureText(PLAQUE_TXT), hh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
     const ty = y + (h - hh) / 2;
-    g.fillStyle = 'rgba(255,255,255,0.45)'; line(g, PLAQUE_TXT, x + w / 2 + 1, ty + 1.2, w * 0.84, P, pp, 1);   // gờ sáng chữ đúc
-    g.fillStyle = '#4b3a20'; line(g, PLAQUE_TXT, x + w / 2, ty, w * 0.84, P, pp, 1);
+    g.fillStyle = 'rgba(255,255,255,0.45)'; line(g, 2, x + w / 2 + 1, ty + 1.2, w * 0.84, P, pp, 1);   // gờ sáng chữ đúc
+    g.fillStyle = '#4b3a20'; line(g, 2, x + w / 2, ty, w * 0.84, P, pp, 1);
     g.restore();
   }
 }
@@ -279,8 +311,8 @@ function drawDisplays(g) {
   for(let j=0;j<4;j++)g.strokeRect(x+w*(.12+j*.065),y+h*.38,w*.025,h*.22);
   g.beginPath();g.moveTo(x+w*.09,y+h*.66);g.lineTo(x+w*.37,y+h*.66);g.stroke();
   const F={w:700,f:SANS};g.fillStyle='#f4dfb0';
-  line(g,PLAQUE_TXT,x+w*.66,y+h*.24,w*.59,F,fitPx(g,[PLAQUE_TXT],w*.59,h*.22,F,0,1),1);
-  line(g,MAIN_1,x+w*.66,y+h*.58,w*.56,F,fitPx(g,[MAIN_1],w*.56,h*.15,F,0,1),1);
+  line(g,2,x+w*.66,y+h*.24,w*.59,F,fitPx(g,[PLAQUE_TXT],w*.59,h*.22,F,0,1),1);
+  line(g,0,x+w*.66,y+h*.58,w*.56,F,fitPx(g,[MAIN_1],w*.56,h*.15,F,0,1),1);
 }
 
 function displayUV(geo, key) {

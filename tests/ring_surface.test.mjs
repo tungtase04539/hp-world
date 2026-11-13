@@ -77,14 +77,17 @@ test('RSURF deck top samples the emitted road top and dense points',async()=>{
   assert.throws(()=>m.sampleSurfaceY(r.cell,x,z,{kind:'unknown'}),/kind/);
 });
 
-test('RSURF unsupported viaduct, layer 2 and empty emission close only touched cells',async()=>{
+test('RSURF unsupported viaduct and layer 2 close only touched cells; supported decks emit',async()=>{
   required('ringSurfaceCell');const r=await m.ringSurfaceCell({key:fixture.viaduct.key,r0:fixture});
   assert.equal(r.cell,null);assert.ok(r.unsupported.some(e=>e.wayId===fixture.viaduct.wayId&&/viaduct/.test(e.reason)));
   const synthetic=(edge)=>({roads:{roads:[],alleys:[],areas:[]},water:{polygons:[]},features:{landuse:[],poi:[]},graph:{edges:[edge]}});
   for(const [edge,reason]of [
-    [{w:9001,br:'yes',layer:2,c:'r',pts:[[-6100,4600],[-6000,4700]]},/layer/],
-    [{w:9002,br:'yes',layer:1,c:'r',pts:[[-6100,4600],[-6100,4600]]},/emission/]
+    [{w:9001,br:'yes',layer:2,c:'r',pts:[[-6100,4600],[-6000,4700]]},/layer/]
   ]){const got=await m.ringSurfaceCell({key:'-14,10',r0:synthetic(edge)});assert.equal(got.cell,null);assert.ok(got.unsupported.some(e=>e.wayId===edge.w&&reason.test(e.reason)));const far=await m.ringSurfaceCell({key:'10,10',r0:synthetic(edge)});assert.ok(far.cell);assert.deepEqual(far.unsupported,[]);}
+  const supported=await m.ringSurfaceCell({key:'-14,10',r0:synthetic({w:9002,br:'yes',layer:1,c:'h4',pts:[[-6100,4600],[-6096,4601]]})});
+  assert.ok(supported.cell?.meshes.roads);assert.deepEqual(supported.unsupported,[]);assert.ok(Number.isFinite(m.sampleSurfaceY(supported.cell,-6098,4600.5,{kind:'deck'})));
+  const collapsed=await m.ringSurfaceCell({key:'-14,10',r0:synthetic({w:9004,br:'yes',layer:1,c:'r',pts:[[-6100,4600],[-6100,4600]]})});
+  assert.ok(collapsed.cell?.meshes.roads);assert.deepEqual(collapsed.unsupported,[]);assert.ok(Number.isFinite(m.sampleSurfaceY(collapsed.cell,-6100,4600,{kind:'deck'})));
   const haloOnly=synthetic({w:9003,br:'viaduct',layer:1,c:'r',pts:[[-6340,4600],[-6340,4700]]});
   assert.ok((await m.ringSurfaceCell({key:'-14,10',r0:haloOnly})).cell);
 });

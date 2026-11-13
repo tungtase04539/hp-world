@@ -1,6 +1,6 @@
 import { v2Requested } from './v2/flag.js';
 // Single integration owner: optional quest failure never blocks the world.
-import { on, emit, addInteraction } from './gamehooks.js';
+import { on, emit, addInteraction, interactions } from './gamehooks.js';
 import { lang, onLangChange, tx } from './i18n.js';
 import { createTutorialSolo } from './quest3_solo_tutorial.js';
 import { createOnboardingPanel } from './ui/onboarding3.js';
@@ -195,6 +195,54 @@ export async function init(ctx) {
     return opening;
   }
   ctx.openPhoto = openPhoto;
+  ctx.openJobOffer = function openJobOffer(jobId) {
+    if (destroyed) return false;
+    if (!JOB_IDS.includes(jobId)) { unavailable(); return false; }
+    const request = Symbol(); openJobOffer.request = request;
+    const current = () => !destroyed && ctx.openJobOffer === openJobOffer && openJobOffer.request === request;
+    const focus = row => {
+      if (!row) return;
+      row.dataset.jobOffer = jobId; row.setAttribute('aria-current', 'true'); row.tabIndex = -1;
+      row.style.outline = '2px solid var(--pc-accent, #ffd178)';
+      row.scrollIntoView?.({ block: 'nearest' }); row.focus?.();
+    };
+    return (async () => {
+      if (v2Enabled) {
+        await openBook();
+        if (!current() || !book) return false;
+        // The story notebook has no jobs tab. Mount its existing quest jobs
+        // view inside the book; its next render/close owns the whole surface.
+        const { createQuestBook, questAction } = await import('./ui/questbook3.js');
+        if (!current()) return false;
+        if (!online && !ctx.quest3Content.jobs) {
+          const response = await fetch('./content/dot3q/jobs.json', { signal: AbortSignal.timeout(5000) });
+          if (!response.ok) throw Error('quest_content_unavailable');
+          ctx.quest3Content.jobs = await response.json();
+          if (!current()) return false;
+        }
+        const jobs = catalog().filter(q => q.kind === 'job' && (q.jobId === jobId || q.id.startsWith('job.' + jobId + '.')));
+        const view = createQuestBook({ host: book.element, lang, onClose: () => { view.destroy(); book.hide(); render(); }, onAction: async (kind, q) => {
+          if (!current() || busy) return; busy = true;
+          try { await questAction(kind, q, { qnet: online ? qnet : null, solo, gameHour: ctx.dayNight.hours }); render(); }
+          catch (_) { unavailable(); } finally { busy = false; }
+        } });
+        view.render({ ...bookData(true), catalog: jobs, showAll: true }); view.show();
+        view.element.querySelector('.dot3q-tabs')?.children[1]?.click();
+        view.element.dataset.jobOffer = jobId;
+        focus(view.element.querySelector('.dot3q-quest-card') ?? view.element);
+      } else {
+        if (online && qnet?.enabled()) {
+          const result = await qnet.jobs();
+          if (!current()) return false;
+          offers = result?.ok ? result.data.jobs ?? [] : [];
+        }
+        menu.hidden = false; panel.hide(); book?.hide(); story?.hide(); renderMenu();
+        const title = copy(...jobNames[jobId]);
+        focus([...actions.children].find(row => row.tagName === 'P' && row.textContent.startsWith(title)));
+      }
+      return true;
+    })().catch(() => { if (current()) unavailable(); return false; });
+  };
   ctx.preparePhoto = preparePhoto;
   function destroyPhoto() {
     if (photoLoading) {
@@ -414,7 +462,13 @@ export async function init(ctx) {
     desks = (ctx.questEntries ?? []).flatMap(n => {
       const d = Math.hypot(pos.x - n.x, pos.z - n.z);
       return d <= 4 ? [{ kind: 'questDesk', label: copy('Bàn tin · ', 'Information desk · ') + (n.name[lang] ?? n.name.vi), d: d - .01,
-        run() { if(ctx.story30){openStory();return;}ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet'); } }] : [];
+        run() {
+          // Re-resolve after the desk's distance cache: a nearby named activity
+          // owns E even when this older desk was selected before a player nudge.
+          const activity=interactions(ctx.pState.pos,ctx).filter(e=>e.experienceSource&&e.experienceKind).reduce((best,e)=>!best||e.d<best.d?e:best,null);
+          if(activity)return activity.run(ctx);
+          if(ctx.story30){openStory();return;}ctx.ui.toast(copy('Chào bạn đến phố Cảng!', 'Welcome to the city!')); practice.submit(n.id === 'man_ga' ? 'talk' : 'greet');
+        } }] : [];
     });
     return desks;
   }));
