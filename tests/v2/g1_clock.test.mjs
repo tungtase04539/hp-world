@@ -13,7 +13,7 @@ import { LIFE_POINTS, DRINKS, LAP_POINTS, morning } from '../../js/shared/life.j
 import { CHECKINS } from '../../js/shared/life2.js';
 import { BENCHES } from '../../js/shared/benches.js';
 import { sunDirection } from '../../js/skymodel.js';
-import { register as registerWorldClock } from '../../server/src/game/worldclock.js';
+const { register: registerWorldClock } = await import('../../server/src/game/worldclock.js');
 import { signLikeLiterals, signCallLiterals } from '../../tools/build_pages.mjs';
 
 const read = file => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
