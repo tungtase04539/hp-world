@@ -1,0 +1,260 @@
+{
+  "schema": "nq.history/1",
+  "milestones": [
+    {
+      "id": "test_01",
+      "year": 2010,
+      "text": {
+        "vi": "Mốc thử nghiệm 1: test milestone 1.",
+        "en": "Test milestone 1."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/1"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_02",
+      "year": 2011,
+      "text": {
+        "vi": "Mốc thử nghiệm 2: test milestone 2.",
+        "en": "Test milestone 2."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.net",
+          "url": "https://example.net/milestone/2"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_03",
+      "year": 2012,
+      "text": {
+        "vi": "Mốc thử nghiệm 3: test milestone 3.",
+        "en": "Test milestone 3."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/3"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_04",
+      "year": 2013,
+      "text": {
+        "vi": "Mốc thử nghiệm 4: test milestone 4.",
+        "en": "Test milestone 4."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.net",
+          "url": "https://example.net/milestone/4"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_05",
+      "year": 2014,
+      "text": {
+        "vi": "Mốc thử nghiệm 5: test milestone 5.",
+        "en": "Test milestone 5."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/5"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_06",
+      "year": 2015,
+      "text": {
+        "vi": "Mốc thử nghiệm 6: test milestone 6.",
+        "en": "Test milestone 6."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.net",
+          "url": "https://example.net/milestone/6"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_07",
+      "year": 2016,
+      "text": {
+        "vi": "Mốc thử nghiệm 7: test milestone 7.",
+        "en": "Test milestone 7."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/7"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_08",
+      "year": 2017,
+      "text": {
+        "vi": "Mốc thử nghiệm 8: test milestone 8.",
+        "en": "Test milestone 8."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.net",
+          "url": "https://example.net/milestone/8"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_09",
+      "year": 2018,
+      "text": {
+        "vi": "Mốc thử nghiệm 9: test milestone 9.",
+        "en": "Test milestone 9."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/9"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_10",
+      "year": 2019,
+      "text": {
+        "vi": "Mốc thử nghiệm 10: test milestone 10.",
+        "en": "Test milestone 10."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "example.net",
+          "url": "https://example.net/milestone/10"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "fictional fixture review"
+    },
+    {
+      "id": "test_11",
+      "year": 2020,
+      "text": {
+        "vi": "Mốc thử nghiệm 11: test milestone 11.",
+        "en": "Test milestone 11."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/11"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_12",
+      "year": 2021,
+      "text": {
+        "vi": "Mốc thử nghiệm 12: test milestone 12.",
+        "en": "Test milestone 12."
+      },
+      "conf": "M",
+      "sources": [
+        {
+          "domain": "example.net",
+          "url": "https://example.net/milestone/12"
+        }
+      ],
+      "approved": false
+    },
+    {
+      "id": "test_13",
+      "year": 2022,
+      "text": {
+        "vi": "Mốc thử nghiệm 13: test milestone 13.",
+        "en": "Test milestone 13."
+      },
+      "conf": "L",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/13"
+        }
+      ],
+      "approved": true
+    },
+    {
+      "id": "test_14",
+      "year": 2023,
+      "text": {
+        "vi": "Mốc thử nghiệm 14: test milestone 14.",
+        "en": "Test milestone 14."
+      },
+      "conf": "L",
+      "sources": [
+        {
+          "domain": "example.net",
+          "url": "https://example.net/milestone/14"
+        }
+      ],
+      "approved": true,
+      "ownerOk": "2026-11-12",
+      "ownerQ": "fictional fixture review"
+    },
+    {
+      "id": "test_15",
+      "year": 2024,
+      "text": {
+        "vi": "Mốc thử nghiệm 15: test milestone 15.",
+        "en": "Test milestone 15."
+      },
+      "conf": "H",
+      "sources": [
+        {
+          "domain": "example.org",
+          "url": "https://example.org/milestone/15"
+        }
+      ],
+      "approved": false
+    },
+    {
+      "id": "test_16",
+      "year": 2025,
+      "text": {
+        "vi": "Mốc thử nghiệm 16: test milestone 16.",
+        "en": "Test milestone 16."
+      },
+      "conf": "H",
+      "sources": [],
+      "approved": true
+    }
+  ]
+}

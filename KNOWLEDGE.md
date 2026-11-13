@@ -1,3 +1,9 @@
+## 2026-11-13 CIFIX60 — tách chính sách gate lịch sử khỏi allowance đã prune
+
+- NX211 (được merge cùng NX211F) chủ đích prune 99 gap đã bảo vệ và gắn lý do ngoại lệ có dẫn chứng; `gaps.json` là ratchet hiện tại, không còn là ảnh chụp 210 hàng để đo số resolved tích lũy của từng gói. Không khôi phục allowance hoặc bỏ strict-resolved để chữa assertion lịch sử.
+- Bốn test NX170/NX196/NX197/NX203 dùng `server/test/fixtures/nx102/actor_gate_history.json`: đúng 159 hàng gốc của bốn chủ sở hữu, lấy nguyên metadata từ diff thủ phạm và đối chiếu commit nguồn ghi trong fixture. Census vẫn đọc `gaps.json` mặc định; phép so sánh lịch sử riêng giữ nguyên 25/50/44/40 ca và 23/28/30/18 resolved. NX170 dùng hook limiter cũ nên vẫn còn sáu khai báo limiter tĩnh trong ratchet mặc định.
+- Metadata ngoại lệ trong `gaps.json` được NX211 gắn lý do như `intentional_self_service` và dẫn chứng; `result.currentGaps` vẫn phản ánh quan sát thô `accepted_past_auth`. Không đổi kỳ vọng quan sát theo nhãn của allowance. Regression `server/test/cifix60_actor_census.test.js` chạy riêng bốn assertion census thật để bắt lại lỗi khi baseline và chính sách lệch nhau. Xem `docs/CIFIX60_REPORT.md`.
+
 ## 2026-11-13 CIFIX57 — native admission NX256 khác nhau giữa Mac và Linux CI
 
 - Đúng lệnh CI `cd server && node --test --test-concurrency=1 test/nx256_http_abort.test.js` đã xanh 38/0/0 (đạt/hỏng/skip) trên base ghim `04f5a2edfb7c179face33a9d4c338b34b130400e`, Mac arm64/Node 24.22.2. Adapter, test và fixture vẫn khớp byte với merge NX256; không suy có bản sửa mã sau merge từ kết quả xanh trên nền tảng khác.

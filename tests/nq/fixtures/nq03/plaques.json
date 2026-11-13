@@ -1,0 +1,62 @@
+{
+  "schema": "nq.plaques/1",
+  "figures": [
+    {
+      "name": {
+        "vi": "Nhân vật thử A",
+        "en": "Test figure A"
+      },
+      "approved": true
+    },
+    {
+      "name": {
+        "vi": "Nhân vật thử B",
+        "en": "Test figure B"
+      },
+      "approved": true
+    },
+    {
+      "name": {
+        "vi": "Nhân vật thử C",
+        "en": "Test figure C"
+      },
+      "approved": false
+    }
+  ],
+  "labels": {
+    "source": {
+      "vi": "Nguồn: {domain}",
+      "en": "Source: {domain}"
+    },
+    "pending": {
+      "vi": "chờ xác nhận",
+      "en": "Awaiting confirmation"
+    },
+    "title": {
+      "vi": "Phòng truyền thống thử nghiệm",
+      "en": "Test tradition room"
+    },
+    "year": {
+      "vi": "{year}",
+      "en": "{year}"
+    },
+    "names": {
+      "vi": "Tên nhân vật thử nghiệm",
+      "en": "Test figures"
+    },
+    "sources": {
+      "vi": "Tư liệu thử nghiệm",
+      "en": "Test references"
+    }
+  },
+  "dedication": {
+    "text": {
+      "vi": "Lời đề tặng thử nghiệm, có dấu tiếng Việt.",
+      "en": "A fictional test dedication."
+    },
+    "signature": {
+      "vi": "Một người thử nghiệm",
+      "en": "A test visitor"
+    }
+  }
+}

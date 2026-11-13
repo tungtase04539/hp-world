@@ -1,0 +1,1456 @@
+{
+  "id": "nq_truyen_thong",
+  "W": 12,
+  "D": 7.5,
+  "H": 4.2,
+  "palette": {
+    "wall": "#edd9a1",
+    "floor": "#c9baa0",
+    "wood": "#76503a",
+    "darkWood": "#49372b",
+    "brass": "#b58b49",
+    "glass": "#b6d7d6",
+    "paper": "#eee4ca",
+    "ink": "#293b3d",
+    "green": "#63795b"
+  },
+  "walls": [
+    {
+      "id": "north_wall",
+      "side": "N",
+      "from": 0,
+      "to": 12
+    },
+    {
+      "id": "west_wall",
+      "side": "W",
+      "from": 0,
+      "to": 7.5
+    },
+    {
+      "id": "south_left",
+      "side": "S",
+      "from": 0,
+      "to": 5.25
+    },
+    {
+      "id": "south_right",
+      "side": "S",
+      "from": 6.75,
+      "to": 12
+    }
+  ],
+  "rects": [
+    {
+      "id": "panel_01",
+      "prop": "exhibit",
+      "key": "panel_north",
+      "x": 0.85,
+      "z": 0.1,
+      "w": 1.4,
+      "d": 0.2,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_01"
+      }
+    },
+    {
+      "id": "panel_02",
+      "prop": "exhibit",
+      "key": "panel_north",
+      "x": 2.6,
+      "z": 0.1,
+      "w": 1.4,
+      "d": 0.2,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_02"
+      }
+    },
+    {
+      "id": "panel_03",
+      "prop": "exhibit",
+      "key": "panel_north",
+      "x": 4.35,
+      "z": 0.1,
+      "w": 1.4,
+      "d": 0.2,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_03"
+      }
+    },
+    {
+      "id": "panel_04",
+      "prop": "exhibit",
+      "key": "panel_north",
+      "x": 6.1,
+      "z": 0.1,
+      "w": 1.4,
+      "d": 0.2,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_04"
+      }
+    },
+    {
+      "id": "panel_05",
+      "prop": "exhibit",
+      "key": "panel_north",
+      "x": 7.85,
+      "z": 0.1,
+      "w": 1.4,
+      "d": 0.2,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_05"
+      }
+    },
+    {
+      "id": "panel_06",
+      "prop": "exhibit",
+      "key": "panel_north",
+      "x": 9.6,
+      "z": 0.1,
+      "w": 1.4,
+      "d": 0.2,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_06"
+      }
+    },
+    {
+      "id": "panel_07",
+      "prop": "exhibit",
+      "key": "panel_west",
+      "x": 0.1,
+      "z": 0.45,
+      "w": 0.2,
+      "d": 0.92,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_07"
+      }
+    },
+    {
+      "id": "panel_08",
+      "prop": "exhibit",
+      "key": "panel_west",
+      "x": 0.1,
+      "z": 1.57,
+      "w": 0.2,
+      "d": 0.92,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_08"
+      }
+    },
+    {
+      "id": "panel_09",
+      "prop": "exhibit",
+      "key": "panel_west",
+      "x": 0.1,
+      "z": 2.6900000000000004,
+      "w": 0.2,
+      "d": 0.92,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_09"
+      }
+    },
+    {
+      "id": "panel_10",
+      "prop": "exhibit",
+      "key": "panel_west",
+      "x": 0.1,
+      "z": 3.8100000000000005,
+      "w": 0.2,
+      "d": 0.92,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_10"
+      }
+    },
+    {
+      "id": "panel_11",
+      "prop": "exhibit",
+      "key": "panel_west",
+      "x": 0.1,
+      "z": 4.930000000000001,
+      "w": 0.2,
+      "d": 0.92,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_11"
+      }
+    },
+    {
+      "id": "panel_12",
+      "prop": "exhibit",
+      "key": "panel_west",
+      "x": 0.1,
+      "z": 6.050000000000001,
+      "w": 0.2,
+      "d": 0.92,
+      "o": {
+        "kind": "decor",
+        "tile": "panel_12"
+      }
+    },
+    {
+      "id": "cabinet_01",
+      "prop": "cabinet",
+      "key": "case_one",
+      "x": 3,
+      "z": 2.65,
+      "w": 2.3,
+      "d": 1.1,
+      "o": {
+        "kind": "furniture"
+      }
+    },
+    {
+      "id": "cabinet_02",
+      "prop": "cabinet",
+      "key": "case_two",
+      "x": 7,
+      "z": 2.65,
+      "w": 2.3,
+      "d": 1.1,
+      "o": {
+        "kind": "furniture"
+      }
+    },
+    {
+      "id": "names_slot",
+      "prop": "reading_stand",
+      "key": "reading_stand",
+      "x": 7.1,
+      "z": 6.2,
+      "w": 1.4,
+      "d": 0.68,
+      "o": {
+        "kind": "decor",
+        "tile": "names"
+      }
+    },
+    {
+      "id": "sources_slot",
+      "prop": "reading_stand",
+      "key": "reading_stand",
+      "x": 9.3,
+      "z": 6.2,
+      "w": 1.4,
+      "d": 0.68,
+      "o": {
+        "kind": "decor",
+        "tile": "sources"
+      }
+    },
+    {
+      "id": "dedication_slot",
+      "prop": "reading_stand",
+      "key": "reading_stand",
+      "x": 3.6,
+      "z": 6.6,
+      "w": 1.4,
+      "d": 0.68,
+      "o": {
+        "kind": "decor",
+        "tile": "dedication"
+      }
+    },
+    {
+      "id": "north_trim",
+      "prop": "trim",
+      "key": "trim",
+      "x": 0,
+      "z": 0,
+      "w": 12,
+      "d": 0.1,
+      "o": {
+        "kind": "decor"
+      }
+    },
+    {
+      "id": "west_trim",
+      "prop": "west_trim",
+      "key": "west_trim",
+      "x": 0,
+      "z": 0,
+      "w": 0.1,
+      "d": 7.5,
+      "o": {
+        "kind": "decor"
+      }
+    }
+  ],
+  "pointsOut": [
+    {
+      "id": "view_01",
+      "act": "view_exhibit",
+      "x": 1.5499999999999998,
+      "z": 1.1,
+      "yaw": 180,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_01"
+      }
+    },
+    {
+      "id": "view_02",
+      "act": "view_exhibit",
+      "x": 3.3,
+      "z": 1.1,
+      "yaw": 180,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_02"
+      }
+    },
+    {
+      "id": "view_03",
+      "act": "view_exhibit",
+      "x": 5.05,
+      "z": 1.1,
+      "yaw": 180,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_03"
+      }
+    },
+    {
+      "id": "view_04",
+      "act": "view_exhibit",
+      "x": 6.8,
+      "z": 1.1,
+      "yaw": 180,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_04"
+      }
+    },
+    {
+      "id": "view_05",
+      "act": "view_exhibit",
+      "x": 8.549999999999999,
+      "z": 1.1,
+      "yaw": 180,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_05"
+      }
+    },
+    {
+      "id": "view_06",
+      "act": "view_exhibit",
+      "x": 10.299999999999999,
+      "z": 1.1,
+      "yaw": 180,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_06"
+      }
+    },
+    {
+      "id": "view_07",
+      "act": "view_exhibit",
+      "x": 1.1,
+      "z": 0.91,
+      "yaw": -90,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_07"
+      }
+    },
+    {
+      "id": "view_08",
+      "act": "view_exhibit",
+      "x": 1.1,
+      "z": 2.0300000000000002,
+      "yaw": -90,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_08"
+      }
+    },
+    {
+      "id": "view_09",
+      "act": "view_exhibit",
+      "x": 1.1,
+      "z": 3.1500000000000004,
+      "yaw": -90,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_09"
+      }
+    },
+    {
+      "id": "view_10",
+      "act": "view_exhibit",
+      "x": 1.1,
+      "z": 4.2700000000000005,
+      "yaw": -90,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_10"
+      }
+    },
+    {
+      "id": "view_11",
+      "act": "view_exhibit",
+      "x": 1.1,
+      "z": 5.390000000000001,
+      "yaw": -90,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_11"
+      }
+    },
+    {
+      "id": "view_12",
+      "act": "view_exhibit",
+      "x": 1.1,
+      "z": 6.510000000000001,
+      "yaw": -90,
+      "o": {
+        "label": {
+          "vi": "Xem mốc",
+          "en": "View exhibit"
+        },
+        "panel": "panel_12"
+      }
+    },
+    {
+      "id": "to_hanh_lang",
+      "act": "cell_link",
+      "x": 6,
+      "z": 6.95,
+      "yaw": 0,
+      "o": {
+        "label": {
+          "vi": "Ra hành lang",
+          "en": "Return to corridor"
+        },
+        "to": "nq_hanh_lang"
+      }
+    },
+    {
+      "id": "view_names",
+      "act": "view_names",
+      "x": 7.8,
+      "z": 5.6,
+      "yaw": 0,
+      "o": {
+        "label": {
+          "vi": "Xem bảng tên",
+          "en": "Read names"
+        }
+      }
+    },
+    {
+      "id": "view_sources",
+      "act": "view_sources",
+      "x": 10,
+      "z": 5.6,
+      "yaw": 0,
+      "o": {
+        "label": {
+          "vi": "Xem nguồn tư liệu",
+          "en": "Read references"
+        }
+      }
+    },
+    {
+      "id": "teacher",
+      "act": "teacher",
+      "x": 6,
+      "z": 4.6,
+      "yaw": 180,
+      "o": {
+        "label": {
+          "vi": "Thầy dạy Sử",
+          "en": "History teacher"
+        },
+        "teacherRole": "history"
+      }
+    }
+  ],
+  "seats": [],
+  "parts": {
+    "panel_north": [
+      {
+        "t": "box",
+        "p": [
+          0.7,
+          2.05,
+          0.08
+        ],
+        "s": [
+          1.4,
+          1.55,
+          0.16
+        ],
+        "m": "wood",
+        "c": "darkWood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.7,
+          2.05,
+          0.17
+        ],
+        "s": [
+          1.27,
+          1.42,
+          0.025
+        ],
+        "m": "metal",
+        "c": "brass"
+      }
+    ],
+    "panel_west": [
+      {
+        "t": "box",
+        "p": [
+          0.08,
+          2.05,
+          0.46
+        ],
+        "s": [
+          0.16,
+          1.55,
+          0.92
+        ],
+        "m": "wood",
+        "c": "darkWood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.17,
+          2.05,
+          0.46
+        ],
+        "s": [
+          0.025,
+          1.42,
+          0.81
+        ],
+        "m": "metal",
+        "c": "brass"
+      }
+    ],
+    "case_one": [
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          0.32,
+          0.55
+        ],
+        "s": [
+          2.3,
+          0.64,
+          1.1
+        ],
+        "m": "wood",
+        "c": "darkWood"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          0.69,
+          0.55
+        ],
+        "s": [
+          2.28,
+          0.1,
+          1.08
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.72,
+          0.55
+        ],
+        "s": [
+          2.3,
+          0.1,
+          1.1
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.06,
+          1.19,
+          0.06
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.06,
+          1.19,
+          1.04
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          2.24,
+          1.19,
+          0.06
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          2.24,
+          1.19,
+          1.04
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.2,
+          0.035
+        ],
+        "s": [
+          2.14,
+          0.92,
+          0.025
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.2,
+          1.065
+        ],
+        "s": [
+          2.14,
+          0.92,
+          0.025
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.035,
+          1.2,
+          0.55
+        ],
+        "s": [
+          0.025,
+          0.92,
+          0.98
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          2.265,
+          1.2,
+          0.55
+        ],
+        "s": [
+          0.025,
+          0.92,
+          0.98
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.76,
+          0.55
+        ],
+        "s": [
+          2.14,
+          0.018,
+          0.98
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.65,
+          1.08,
+          0.55
+        ],
+        "s": [
+          0.68,
+          0.6,
+          0.68
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.65,
+          1.395,
+          0.55
+        ],
+        "s": [
+          0.7,
+          0.035,
+          0.7
+        ],
+        "m": "paper",
+        "c": "paper"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.65,
+          0.78,
+          0.55
+        ],
+        "s": [
+          0.7,
+          0.035,
+          0.7
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.37,
+          1.08,
+          0.36
+        ],
+        "s": [
+          0.028,
+          0.58,
+          0.028
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.37,
+          1.08,
+          0.74
+        ],
+        "s": [
+          0.028,
+          0.58,
+          0.028
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.93,
+          1.08,
+          0.36
+        ],
+        "s": [
+          0.028,
+          0.58,
+          0.028
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.93,
+          1.08,
+          0.74
+        ],
+        "s": [
+          0.028,
+          0.58,
+          0.028
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.65,
+          0.8,
+          0.55
+        ],
+        "s": [
+          0.65,
+          0.07,
+          0.72
+        ],
+        "m": "wood",
+        "c": "green"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.65,
+          0.85,
+          0.55
+        ],
+        "s": [
+          0.6,
+          0.07,
+          0.68
+        ],
+        "m": "paper",
+        "c": "paper"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.65,
+          0.9,
+          0.55
+        ],
+        "s": [
+          0.65,
+          0.025,
+          0.72
+        ],
+        "m": "wood",
+        "c": "green"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          1.62,
+          1.0,
+          0.5
+        ],
+        "s": [
+          0.035,
+          0.63,
+          0.035
+        ],
+        "m": "metal",
+        "c": "ink",
+        "rz": 90
+      },
+      {
+        "t": "cyl",
+        "p": [
+          1.96,
+          1.0,
+          0.5
+        ],
+        "s": [
+          0.035,
+          0.08,
+          0.035
+        ],
+        "m": "metal",
+        "c": "brass",
+        "rz": 90
+      }
+    ],
+    "case_two": [
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          0.32,
+          0.55
+        ],
+        "s": [
+          2.3,
+          0.64,
+          1.1
+        ],
+        "m": "wood",
+        "c": "darkWood"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          0.69,
+          0.55
+        ],
+        "s": [
+          2.28,
+          0.1,
+          1.08
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.72,
+          0.55
+        ],
+        "s": [
+          2.3,
+          0.1,
+          1.1
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.06,
+          1.19,
+          0.06
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.06,
+          1.19,
+          1.04
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          2.24,
+          1.19,
+          0.06
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          2.24,
+          1.19,
+          1.04
+        ],
+        "s": [
+          0.08,
+          1,
+          0.08
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.2,
+          0.035
+        ],
+        "s": [
+          2.14,
+          0.92,
+          0.025
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.2,
+          1.065
+        ],
+        "s": [
+          2.14,
+          0.92,
+          0.025
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.035,
+          1.2,
+          0.55
+        ],
+        "s": [
+          0.025,
+          0.92,
+          0.98
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          2.265,
+          1.2,
+          0.55
+        ],
+        "s": [
+          0.025,
+          0.92,
+          0.98
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "box",
+        "p": [
+          1.15,
+          1.76,
+          0.55
+        ],
+        "s": [
+          2.14,
+          0.018,
+          0.98
+        ],
+        "m": "glass",
+        "c": "glass"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.6,
+          0.79,
+          0.55
+        ],
+        "s": [
+          0.7,
+          0.06,
+          0.7
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.6,
+          0.9,
+          0.55
+        ],
+        "s": [
+          0.62,
+          0.19,
+          0.62
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.6,
+          1.06,
+          0.55
+        ],
+        "s": [
+          0.48,
+          0.16,
+          0.48
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.6,
+          1.2,
+          0.55
+        ],
+        "s": [
+          0.32,
+          0.12,
+          0.32
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          0.6,
+          1.31,
+          0.55
+        ],
+        "s": [
+          0.13,
+          0.13,
+          0.13
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          1.68,
+          0.8,
+          0.55
+        ],
+        "s": [
+          0.86,
+          0.05,
+          0.7
+        ],
+        "m": "fabric",
+        "c": "green"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          1.68,
+          0.88,
+          0.55
+        ],
+        "s": [
+          0.63,
+          0.14,
+          0.58
+        ],
+        "m": "fabric",
+        "c": "green"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          1.68,
+          1.0,
+          0.55
+        ],
+        "s": [
+          0.52,
+          0.11,
+          0.49
+        ],
+        "m": "fabric",
+        "c": "green"
+      },
+      {
+        "t": "cyl",
+        "p": [
+          1.68,
+          1.09,
+          0.55
+        ],
+        "s": [
+          0.35,
+          0.07,
+          0.34
+        ],
+        "m": "fabric",
+        "c": "green"
+      }
+    ],
+    "reading_stand": [
+      {
+        "t": "box",
+        "p": [
+          0.7,
+          1.65,
+          0.14
+        ],
+        "s": [
+          1.4,
+          1.6,
+          0.22
+        ],
+        "m": "wood",
+        "c": "darkWood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.7,
+          1.65,
+          0.265
+        ],
+        "s": [
+          1.27,
+          1.47,
+          0.025
+        ],
+        "m": "metal",
+        "c": "brass"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.7,
+          0.58,
+          0.14
+        ],
+        "s": [
+          0.15,
+          1.16,
+          0.2
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.7,
+          0.06,
+          0.34
+        ],
+        "s": [
+          1.2,
+          0.12,
+          0.68
+        ],
+        "m": "wood",
+        "c": "darkWood"
+      }
+    ],
+    "trim": [
+      {
+        "t": "box",
+        "p": [
+          6,
+          0.15,
+          0.05
+        ],
+        "s": [
+          12,
+          0.3,
+          0.1
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          6,
+          3.5,
+          0.05
+        ],
+        "s": [
+          12,
+          0.13,
+          0.1
+        ],
+        "m": "wood",
+        "c": "wood"
+      }
+    ],
+    "west_trim": [
+      {
+        "t": "box",
+        "p": [
+          0.05,
+          0.15,
+          3.75
+        ],
+        "s": [
+          0.1,
+          0.3,
+          7.5
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.05,
+          3.5,
+          3.75
+        ],
+        "s": [
+          0.1,
+          0.13,
+          7.5
+        ],
+        "m": "wood",
+        "c": "wood"
+      }
+    ]
+  },
+  "lights": {
+    "day": {
+      "hemi": [
+        "#fff3db",
+        "#697369",
+        2.1
+      ],
+      "sun": [
+        "#ffe7bd",
+        2.1,
+        3,
+        8,
+        5
+      ]
+    },
+    "dusk": {
+      "hemi": [
+        "#fff3db",
+        "#697369",
+        2.1
+      ],
+      "sun": [
+        "#ffe7bd",
+        1.5,
+        3,
+        8,
+        5
+      ]
+    },
+    "night": {
+      "hemi": [
+        "#fff3db",
+        "#697369",
+        1.8
+      ],
+      "sun": [
+        "#ffe7bd",
+        1.5,
+        3,
+        8,
+        5
+      ]
+    }
+  },
+  "strings": {
+    "title": {
+      "vi": "Phòng truyền thống",
+      "en": "Tradition room"
+    },
+    "pending": {
+      "vi": "chờ xác nhận",
+      "en": "Awaiting confirmation"
+    },
+    "source": {
+      "vi": "Nguồn: {domain}",
+      "en": "Source: {domain}"
+    },
+    "year": {
+      "vi": "{year}",
+      "en": "{year}"
+    },
+    "names": {
+      "vi": "Những người gắn bó",
+      "en": "People remembered"
+    },
+    "sources": {
+      "vi": "Tư liệu và nguồn",
+      "en": "References and sources"
+    }
+  }
+}
