@@ -124,11 +124,10 @@ export function initSchools(world, deps) {
   }
   if (!doc?.createElement) throw new TypeError('schools: missing doc');
   if (lmSolid !== undefined && typeof lmSolid !== 'function') throw new TypeError('schools: lmSolid');
-  const signNames = Object.create(null), plans = new Map();
+  const plans = new Map();
   for (const school of schools) {
     if (plans.has(school.id)) throw new TypeError('schools: schools duplicate id');
     if (!Object.hasOwn(names, school.id)) throw new TypeError('schools: names ' + school.id);
-    signNames[school.id] = { ...names[school.id], vi: names[school.id][lang] ?? names[school.id].vi };
     plans.set(school.id, plan(school, tier));
   }
   function cachedPlan(school) { return plans.get(school.id); }
@@ -149,7 +148,7 @@ export function initSchools(world, deps) {
   const createCanvas = (w, h) => { const canvas = doc.createElement('canvas'); canvas.width = w; canvas.height = h; return canvas; };
   const atlas = createSchoolAtlas({ tier, createCanvas });
   const materials = createSchoolMaterials({ tier, atlas });
-  const signs = createSchoolSignAtlas({ tier, names: signNames, createCanvas, fontSet: doc.fonts });
+  const signs = createSchoolSignAtlas({ tier, names, createCanvas, fontSet: doc.fonts });
   const signMesh = createSchoolSignMesh(signs);
   const flags = createFlagLayer({ tier, table: decorTable, capacity: STREAM[tier].K, createCanvas });
   const decor = createDecorLayer({ tier, table: decorTable, lang, capacity: Math.max(1, STREAM[tier].K + anchorRows.length), createCanvas, fontSet: doc.fonts });
