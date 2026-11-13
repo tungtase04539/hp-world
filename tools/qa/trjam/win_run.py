@@ -14,6 +14,7 @@ def main():
     if os.environ.get('PYTHONUTF8') != '1':
         os.execve(sys.executable, [sys.executable, *sys.argv],
                   {**os.environ, 'PYTHONUTF8': '1'})
+    sys.dont_write_bytecode = True
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument('--root', default=str(Path(__file__).resolve().parents[3]))
     args, _ = parser.parse_known_args()
