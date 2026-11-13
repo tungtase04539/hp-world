@@ -82,6 +82,52 @@ export function footprintIndex(world = {}) {
       }
       return maxD;
     },
+    // Convex roof rings are read live: idle landmark plans can arrive after
+    // this index. Clip the ray exactly, including its target (no mass skip).
+    slabBoom(tx, ty, tz, dx, dy, dz, maxD) {
+      const slabs = world.camSlabs;
+      if (!slabs?.length) return maxD;
+      let first = Infinity;
+      const endX = tx + dx * maxD, endZ = tz + dz * maxD;
+      for (let n = 0; n < slabs.length; n++) {
+        const slab = slabs[n], ring = slab.ring;
+        let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, area = 0;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const a = ring[j], b = ring[i];
+          x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[0]);
+          z0 = Math.min(z0, b[1]); z1 = Math.max(z1, b[1]);
+          area += a[0] * b[1] - b[0] * a[1];
+        }
+        if (Math.max(tx, endX) < x0 || Math.min(tx, endX) > x1 || Math.max(tz, endZ) < z0 || Math.min(tz, endZ) > z1) continue;
+        let lo = 0, hi = maxD;
+        if (dy === 0) {
+          if (ty < slab.y0 - 0.3 || ty > slab.y1 + 0.3) continue;
+        } else {
+          const a = (slab.y0 - 0.3 - ty) / dy, b = (slab.y1 + 0.3 - ty) / dy;
+          lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b));
+        }
+        const sign = Math.sign(area);
+        for (let i = 0, j = ring.length - 1; i < ring.length && lo <= hi; j = i++) {
+          const a = ring[j], b = ring[i], ex = b[0] - a[0], ez = b[1] - a[1];
+          const v = sign * (ex * (tz - a[1]) - ez * (tx - a[0])), d = sign * (ex * dz - ez * dx);
+          if (d === 0) { if (v < 0) hi = -Infinity; }
+          else if (d > 0) lo = Math.max(lo, -v / d);
+          else hi = Math.min(hi, -v / d);
+        }
+        if (lo <= hi) first = Math.min(first, lo);
+      }
+      return first < Infinity ? Math.max(0.6, first - 0.6) : maxD;
+    },
+    slabCap(x, z, yRef) {
+      const slabs = world.camSlabs;
+      if (!slabs?.length) return Infinity;
+      let cap = Infinity;
+      for (let n = 0; n < slabs.length; n++) {
+        const slab = slabs[n];
+        if (yRef > slab.y0 - 4 && yRef < slab.y1 && pip(slab.ring, x, z)) cap = Math.min(cap, slab.y0 - 0.35);
+      }
+      return cap;
+    },
   };
   idx.ms = Math.round(performance.now() - t0);
   console.info('[footprints]', D ? D.nB + ' nhà thật (world.rbData)' : 'không có world.rbData → chỉ', '+', lms.length, 'địa danh —', idx.ms, 'ms');
