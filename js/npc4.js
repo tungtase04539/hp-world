@@ -320,6 +320,88 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   // 0 therefore needs room for both atlases plus at least one lite source;
   // otherwise every first request is deferred forever and the crowd vanishes.
   const memoryLimits = [24,32,64,96].map(m=>m*1024*1024);
+  // Full crowd skins belong to the bounded near ring. Named/low-tier actors
+  // retain their original policy. Selection is separate from resident swaps.
+  function npc4WantsLite(a, tier, lod) {
+    if (tier <= 1) return true;
+    if (a.namedRef) return false;
+    return !(a.npc4QualityNear ?? lod === 'near');
+  }
+  function npc4HeadScale(a) {
+    const seed = ((a.preset?.identitySeed ?? 0) ^ ((a.preset?.face ?? 0) << 1)) >>> 0;
+    return 1 + ((seed % 9) - 4) * .004;
+  }
+  const npc4NearSkins = new Set();
+  function npc4People(riders = false) {
+    return riders ? [...riderActors.values(), ...riderPassengers.values()]
+      : [...actors, ...trafficWalkers.values()];
+  }
+  function npc4SelectNearSkin(a, lod) {
+    a.npc4QualityLod = lod;
+    const cap = [2, 3, 5, 7][tier];
+    if (a.role.loop === 'ride') {
+      const distance = a.npc4CamDist ?? Infinity, edge = [12,16,20,24][tier];
+      if (distance > edge + 4) a.npc4PressureLite = false;
+      const eligible = npc4People(true).filter(p => !p.npc4PressureLite && (p.npc4CamDist ?? Infinity) <= edge + (p.npc4QualityNear ? 4 : 0));
+      eligible.sort((p,q) => ((p.npc4CamDist ?? Infinity) - (p.npc4QualityNear ? 4 : 0))
+        - ((q.npc4CamDist ?? Infinity) - (q.npc4QualityNear ? 4 : 0)) || p.id.localeCompare(q.id));
+      const selected = new Set(eligible.slice(0,cap));
+      for (const p of npc4People(true)) p.npc4QualityNear = selected.has(p);
+    } else {
+      // chooseLOD already has a four-metre hysteresis on the near boundary.
+      for (const p of npc4NearSkins) if (p !== a && p.lod !== 'near') {
+        npc4NearSkins.delete(p); p.npc4QualityNear = false; p.npc4PressureLite = false;
+      }
+      if (lod !== 'near') { npc4NearSkins.delete(a); a.npc4PressureLite = false; }
+      else if (!a.npc4PressureLite && npc4NearSkins.size < cap) npc4NearSkins.add(a);
+      a.npc4QualityNear = npc4NearSkins.has(a) && !a.npc4PressureLite;
+    }
+  }
+  function npc4PendingPerson(self) {
+    return npc4People().some(p => p !== self && ['near','mid'].includes(p.lod) && !p.model)
+      || npc4People(true).some(p => p !== self && (p.npc4CamDist ?? Infinity) <= [12,16,20,24][tier] + 4 && !p.model);
+  }
+  function npc4LiteShadow(key) {
+    return tier >= 2 && key.endsWith(':1') && [...npc4People(), ...npc4People(true)]
+      .some(p => !p.namedRef && p.model && p.modelSourceKey === key.slice(0,-1) + '0');
+  }
+  function npc4YieldFullSkins() {
+    let changed = false;
+    for (const p of [...npc4People(), ...npc4People(true)]) if (!p.namedRef && p.model && p.modelSourceKey?.endsWith(':0')
+      && templates.has(templateKey({ ...p, useLite: true }))) {
+      if (npc4SwapSkin(p, true)) { p.npc4PressureLite = true; p.npc4QualityNear = false; changed = true; }
+    }
+    return changed;
+  }
+  function npc4FullRoom(a) {
+    const people = npc4People(a.role.loop === 'ride');
+    if (!a.modelSourceKey?.endsWith(':0') && people.filter(p => !p.namedRef && p.model && p.modelSourceKey?.endsWith(':0')).length >= [2,3,5,7][tier]) return false;
+    if (npc4PendingPerson(a)) return false;
+    const wanted = templateKey({ ...a, useLite: false });
+    if (templates.has(wanted)) return templates.has(templateKey({ ...a, useLite: true }));
+    if (fetching) return false;
+    const lite = templates.get(templateKey({ ...a, useLite: true }));
+    // At the pinned catalogue every full image has twice the lite dimensions.
+    const liteBytes = lite?.npcMemory.texture ?? ((a.preset?.look ?? 0) ? 4 : 2) * 1024 * 1024;
+    const bytes = liteBytes * 4 + (lite ? 0 : liteBytes);
+    while (templates.size >= [8,10,14,16][tier] - (lite ? 0 : 1) || resident().texture + bytes > memoryLimits[tier]) {
+      const unused = [...templates.keys()].find(key => !sourceInUse(key) && !npc4LiteShadow(key));
+      if (!unused) return false;
+      disposeTemplate(templates.get(unused).scene); templates.delete(unused);
+    }
+    return true;
+  }
+  function npc4SwapSkin(a, useLite) {
+    const next = { ...a, useLite, model: null, mixer: null, trafficHelmet: null, prop: null,
+      modelProp: null, modelLeftProp: null, hardhat: null, ridePoseState: null, rideRest: null };
+    setModel(next, a.npc4QualityLod);
+    if (!next.model) return false;
+    next.model.position.copy(a.model.position); next.model.quaternion.copy(a.model.quaternion); next.model.visible = a.model.visible;
+    if (next.mixer && a.mixer) next.mixer.setTime(a.mixer.time);
+    const station = a.station; a.station = null;
+    releaseActor(a, root); Object.assign(a, next); a.station = station;
+    return true;
+  }
   function templateBytes(scene) {
     const textures=new Set(), geometries=new Set();let texture=0,geometry=0;
     scene.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);for(const a of Object.values(o.geometry.attributes))geometry+=a.array.byteLength;geometry+=o.geometry.index?.array.byteLength??0;}
@@ -330,6 +412,27 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   const templateKey = a => a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);
   const sourceInUse=key=>actors.some(other=>other.modelSourceKey===key&&other.model)||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>other.modelSourceKey===key&&other.model);
   async function requestBase(a) {
+    if (tier >= 2 && !a.namedRef && a.npc4QualityLod && !a.npc4VariantOnly) {
+      if (a.role.loop === 'ride') npc4SelectNearSkin(a, 'near');
+      let wantedLite = npc4WantsLite(a, tier, a.npc4QualityLod);
+      const currentLite = a.modelSourceKey?.endsWith(':1');
+      const liteKey = templateKey({ ...a, useLite: true });
+      // Visible baseline people take priority over upgrades. A pressure
+      // downgrade stays latched until the actor leaves the hysteresis band.
+      if (a.model && !currentLite && npc4PendingPerson(a)) {
+        wantedLite = true; a.npc4PressureLite = true; a.npc4QualityNear = false;
+      }
+      const wantedKey = templateKey({ ...a, useLite: wantedLite });
+      if (a.model) {
+        a.useLite = currentLite;
+        if (a.modelSourceKey === wantedKey) return;
+        if (!wantedLite && !npc4FullRoom(a)) return;
+        if (templates.has(wantedKey)) { npc4SwapSkin(a, wantedLite); return; }
+        return requestBase({ ...a, useLite: wantedLite, model: null, npc4VariantOnly: true, npc4UpgradeOwner: a });
+      }
+      a.useLite = wantedLite || !npc4FullRoom(a);
+    }
+    const needsLiteTwin = tier >= 2 && !a.namedRef && !a.useLite && !!a.npc4QualityLod && !a.npc4VariantOnly;
     const base = templateKey(a);
     if(templates.has(base)){const value=templates.get(base);templates.delete(base);templates.set(base,value);return;}
     if (fetching || failures.has(base)) return;
@@ -346,7 +449,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     // after the texture accounting was fixed; bytes remain the hard limit.
     const cacheCap = [8,10,14,16][tier];
     if (templates.size >= cacheCap) {
-      const unused = [...templates.keys()].find(key => !sourceInUse(key));
+      let unused = [...templates.keys()].find(key => !sourceInUse(key) && !npc4LiteShadow(key));
+      if (!unused && tier >= 2 && !a.npc4UpgradeOwner && npc4YieldFullSkins()) unused = [...templates.keys()].find(key => !sourceInUse(key) && !npc4LiteShadow(key));
       if (!unused) return;
       disposeTemplate(templates.get(unused).scene); templates.delete(unused);
     }
@@ -359,8 +463,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if (dead) { disposeTemplate(gltf.scene); return; }
       gltf.npcMemory=templateBytes(gltf.scene);
       while(resident().texture+gltf.npcMemory.texture>memoryLimits[tier]){
-        const unused=[...templates.keys()].find(key=>!sourceInUse(key));
+        let unused=[...templates.keys()].find(key=>!sourceInUse(key)&&!npc4LiteShadow(key));
+        if(!unused&&tier>=2&&!a.npc4UpgradeOwner&&npc4YieldFullSkins())unused=[...templates.keys()].find(key=>!sourceInUse(key)&&!npc4LiteShadow(key));
         if(!unused){disposeTemplate(gltf.scene);memoryDeferred.add(base);stats.memoryDeferred=(stats.memoryDeferred??0)+1;
+          if(a.npc4UpgradeOwner?.model&&a.npc4UpgradeOwner.modelSourceKey?.endsWith(':1'))stats.npc4UpgradeDeferred=(stats.npc4UpgradeDeferred??0)+1;
           console.warn('[npc4] texture budget exceeded; deferring Meshy source until a resident slot is free');return;}
         disposeTemplate(templates.get(unused).scene);templates.delete(unused);
       }
@@ -381,6 +487,9 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
     }
     finally { fetching = false; }
+    if (needsLiteTwin && templates.has(base) && !templates.has(templateKey({ ...a, useLite: true }))) {
+      await requestBase({ ...a, useLite: true, model: null, npc4VariantOnly: true });
+    }
   }
   // Current npc4 atlases are opaque and share one skin/clothes/hair material.
   // Only explicit hair materials may use cutout coverage; never cut the body.
@@ -443,20 +552,25 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const leftKind=a.role.prop==='ladle'?'bowl':a.role.prop==='kettle'||a.role.id==='08'?'cup':null;
     if(leftKind&&a.modelBones.handL){a.modelLeftProp=makeWorkProp(leftKind);a.modelLeftProp.scale.setScalar(1/scale);a.modelLeftProp.position.set(0,0,0);a.modelBones.handL.add(a.modelLeftProp);}
     // Small head-bone variation changes geometry silhouette without touching UV/skin weights.
-    model.traverse(o => { if (o.isBone && /head/i.test(o.name)) { const f = a.namedRef ? 1.035 + ((a.preset?.identitySeed ?? 0) % 13) * .005 : a.preset?.face ? .97 : 1.03; a.faceRest = o.scale.clone(); a.faceFactor = f; o.scale.x *= f; o.scale.z *= 2 - f; } });
+    model.traverse(o => { if (o.isBone && /head/i.test(o.name)) { const f = a.namedRef ? 1.035 + ((a.preset?.identitySeed ?? 0) % 13) * .005 : a.preset?.face ? .97 : 1.03; a.faceRest = o.scale.clone(); a.faceFactor = f; if (!a.namedRef && !a.useLite) o.scale.setScalar(npc4HeadScale(a)); else { o.scale.x *= f; o.scale.z *= 2 - f; } } });
     a.ownedGeometries = lodGeometries; a.ownedMaterials = [];
     model.traverse(o => {
       if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return;
       const g = o.geometry.clone(), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
       g.computeBoundingBox(); const box = g.boundingBox, h = box.max.y - box.min.y, center = (box.min.x + box.max.x) / 2;
       const mask = new Float32Array(pos.count), channels = ['getX', 'getY', 'getZ', 'getW'];
+      const softSurface = !a.namedRef && !a.useLite;
       for (let i = 0; i < pos.count; i++) {
         const relY = (pos.getY(i) - box.min.y) / h;
-        if(a.preset?.hair&&relY>.9){let head=0;for(const ch of channels)if(/^Head$/i.test(o.skeleton.bones[si[ch](i)]?.name??''))head+=sw[ch](i);if(head>.7){const t=Math.min(1,(relY-.9)/.1);pos.setXYZ(i,center+(pos.getX(i)-center)*(1+.05*t),pos.getY(i)+h*.015*t*t,pos.getZ(i)-h*.008*t*t);}}
-        if (relY < .07 || relY > .71 || Math.abs(pos.getX(i) - center) > (box.max.x - box.min.x) * .24) continue;
+        if(a.preset?.hair&&relY>.9){let head=0;for(const ch of channels)if(/^Head$/i.test(o.skeleton.bones[si[ch](i)]?.name??''))head+=sw[ch](i);if(softSurface){const t=Math.min(1,(relY-.9)/.1),w=THREE.MathUtils.smoothstep(head,.5,.9);pos.setXYZ(i,center+(pos.getX(i)-center)*(1+.05*t*w),pos.getY(i)+h*.015*t*t*w,pos.getZ(i)-h*.008*t*t*w);}else if(head>.7){const t=Math.min(1,(relY-.9)/.1);pos.setXYZ(i,center+(pos.getX(i)-center)*(1+.05*t),pos.getY(i)+h*.015*t*t,pos.getZ(i)-h*.008*t*t);}}
+        if (!softSurface && (relY < .07 || relY > .71 || Math.abs(pos.getX(i) - center) > (box.max.x - box.min.x) * .24)) continue;
         let clothWeight = 0;
         for (const ch of channels) if (/spine|hips|chest|thigh|upleg/i.test(o.skeleton.bones[si[ch](i)]?.name ?? '')) clothWeight += sw[ch](i);
-        mask[i] = clothWeight > .6 ? 1 : 0;
+        if (softSurface) {
+          const band = THREE.MathUtils.smoothstep(relY,.07,.10) * (1-THREE.MathUtils.smoothstep(relY,.68,.71))
+            * (1-THREE.MathUtils.smoothstep(Math.abs(pos.getX(i)-center)/(box.max.x-box.min.x),.21,.24));
+          mask[i] = THREE.MathUtils.smoothstep(clothWeight,.4,.8) * band;
+        } else mask[i] = clothWeight > .6 ? 1 : 0;
       }
       // Explicit clothing-only mask excludes head, hands and feet; shared source textures stay immutable.
       if(a.preset?.hair){pos.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();}
@@ -514,12 +628,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if (lod === 'near') a.rig.animate(dt, a.walking ? .65 : 0, time + Number(a.role.id));
       return true;
     }
-    // Keep one source variant for the actor across near/mid/far changes.  A
-    // quality switch that releases the old model before the new GLB arrives is
-    // the same visible fallback that this controller is designed to prevent.
-    // Authored lite surfaces bound crowd cost on all tiers.  Named actors keep
-    // the full source on tier 2/3.  This choice is fixed by identity, not LOD.
-    a.useLite ??= tier <= 1 || !a.namedRef;
+    // Keep the displayed skin until its replacement template is resident.
+    // Tier 0/1 and named identities retain their original fixed variant.
+    if (tier >= 2 && !a.namedRef) { npc4SelectNearSkin(a, lod); a.useLite = npc4WantsLite(a, tier, lod); }
+    else a.useLite ??= npc4WantsLite(a, tier, lod);
     // Near and mid share the same skinned Meshy actor.  Keeping that actor
     // across the boundary preserves identity, clothing, and seated poses while
     // the update interval supplies the cheaper mid-tier cadence.
@@ -538,7 +650,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       else if (lod === 'near') { a.rig?.animate(a.tick, a.walking ? .65 : 0, time + Number(a.role.id)); }
       a.tick = 0;
     }
-    if (a.modelBones?.head && a.faceRest) { a.modelBones.head.scale.copy(a.faceRest); a.modelBones.head.scale.x *= a.faceFactor; a.modelBones.head.scale.z *= 2 - a.faceFactor; }
+    if (a.modelBones?.head && a.faceRest) { if (!a.namedRef && !a.useLite) a.modelBones.head.scale.setScalar(npc4HeadScale(a)); else { a.modelBones.head.scale.copy(a.faceRest); a.modelBones.head.scale.x *= a.faceFactor; a.modelBones.head.scale.z *= 2 - a.faceFactor; } }
     if (a.sit) { const b=a.modelBones; for(const leg of [b.legL,b.legR])if(leg)leg.rotation.x=-1.35; for(const shin of [b.shinL,b.shinR])if(shin)shin.rotation.x=1.45; }
     return true;
   }
@@ -641,10 +753,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const map=passenger?riderPassengers:riderActors,a=map.get(agent)??makeRider(agent,passenger),pose=agent.renderPose??agent;
       seen.add(agent);a.x=pose.x;a.y=agent.y;a.z=pose.z;a.yaw=pose.h;
       const meshSession = !sessionFallback;
-      // Use the complete authored lite surface for every rider, including the
-      // overflow ring.  Sitting pose is frozen once and the bike transform
-      // follows every frame; approaching it never replaces the model.
-      a.useLite=true;
+      // Low tiers retain lite. Higher tiers request the nearest bounded ring;
+      // resident swaps reset the seated joints before this frame draws them.
+      a.useLite = tier <= 1;
+      if (tier >= 2) { a.npc4CamDist = Math.hypot(a.x-p.x,a.z-p.z); a.npc4QualityLod = 'near'; }
       if (!meshSession) ensureRig(a);
       if(modelRiders.has(agent)||forceFarMeshy){requestBase(a);setModel(a);}
       else if(a.model){releaseActor(a,root);if(!meshSession)ensureRig(a);}
