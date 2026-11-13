@@ -14,6 +14,8 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
  const budget=budgetFor(profile),tokens=createTokens(catalog),chunks=createChunks(),policy=catalog.render.texturePolicy;
  const pairs=new Map(),rowPairs=new Map(),materials=new Map(),leases=new WeakSet(),uploads=[],decalMeshes=new Set(),warmObjects=[],batchTables=new Map();
  let disposed=false,warmed=false,textureSystem=textures,ownsTextures=false,caps=textures?.info?.().caps??{},diagnostic;
+ let restorePromise,restoreEpoch=0,cancelRestore,restoreState={generation:0,running:false,pools:{},error:null};
+ const restoreClosed=new Promise(resolve=>{cancelRestore=resolve;});
  const flatRows={glass:{id:'flat:glass',uid:'flat:glass',tok:'open.glass_window',renderClass:'glass',tileM:1,tiling:true,noTex:true,tint:true},metal:{id:'flat:metal',uid:'flat:metal',tok:'metal.stainless',renderClass:'metal',tileM:1,tiling:true,noTex:true,tint:true}};
  let flatPair,defaultId;
  function open(){if(disposed)throw Error('Material library disposed');}
@@ -140,7 +142,56 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   }catch(error){for(const e of entries)if(!e.flat){const p=pairs.get(e.poolKey);p.color.release(e.uid);if(e.normal)p.normal.release(e.uid);}throw error;}
  }
  function release(lease){open();if(!leases.has(lease))throw Error('Unknown or already released material lease');leases.delete(lease);for(const e of lease.slots)if(!e.flat){const p=pairs.get(e.poolKey);p.color.release(e.uid);if(e.normal)p.normal.release(e.uid);}}
- function tick(n=catalog.render.uploadSlice[profile]){open();if(!Number.isInteger(n)||n<0)throw Error('Upload slice must be a non-negative integer');let done=0;while(uploads.length&&done<n){const {pair:p,normal}=uploads[0];p.color.tick(1);if(normal)p.normal.tick(1);uploads.shift();done++;}return done;}
+ function tick(n=catalog.render.uploadSlice[profile]){open();if(!Number.isInteger(n)||n<0)throw Error('Upload slice must be a non-negative integer');let done=0;while(uploads.length&&done<n){const {pair:p,color=true,normal}=uploads[0];if(color)p.color.tick(1);if(normal)p.normal.tick(1);uploads.shift();done++;}return done;}
+ // Three can recover mirrored arrays itself. Storage-only arrays must reload
+ // their cached residents, including released LRU slots, without reacquiring.
+ function restore(){
+  if(disposed)return Promise.resolve();
+  if(restorePromise)return restorePromise;
+  const epoch=restoreEpoch,current=()=>!disposed&&epoch===restoreEpoch;
+  restoreState={generation:epoch,running:true,pools:{},error:null};
+  const discard=source=>{source.dispose();source.mipmaps=[];if(source.image?.data)source.image.data=null;};
+  const load=async(row,map)=>{
+   const pending=textureSystem.load(row,map).then(source=>{if(!current()){discard(source);return null;}return source;});
+   return Promise.race([pending,restoreClosed]);
+  };
+  restorePromise=(async()=>{
+   await Promise.race([ready,restoreClosed]);if(!current())return;
+   await Promise.race([Promise.all([...pairs.values()].flatMap(p=>[...p.loading.values()])),restoreClosed]);if(!current())return;
+   const batch=Math.max(1,catalog.render.uploadSlice[profile]),yieldBatch=()=>new Promise(resolve=>setTimeout(resolve,0));
+   for(const pair of pairs.values())for(const pool of [pair.color,pair.normal])if(pool&&!pool.cpuBacked){pool.texture.needsUpdate=true;renderer.initTexture(pool.texture);restoreState.pools[pool.key]=0;}
+   while(current()&&uploads.length){tick(batch);await yieldBatch();}
+   let completed=0;
+   for(const pair of pairs.values()){
+    const color=pair.color&&!pair.color.cpuBacked,normal=pair.normal&&!pair.normal.cpuBacked;
+    if(!color&&!normal)continue;
+    const residents=pair.resident.map((id,layer)=>({id,layer}));
+    for(const {id,layer}of residents){
+     if(!current())return;
+     if(!id||pair.color.slots[layer].id!==id||pair.tokenRows?.has(id))continue;
+     const row=rowOf(id),manifestRow=pair.manifestRows.get(id);let src,nrao;
+     try{
+      if(color)src=await load(manifestRow,row.kind==='mask'?'mask':'albedo');
+      if(!current()){if(src)discard(src);return;}
+      if(normal&&row.kind!=='card')nrao=await load(manifestRow,'nrao');
+      if(!current()||pair.color.slots[layer].id!==id){if(src)discard(src);if(nrao)discard(nrao);continue;}
+      if(src){selectMips(src,pair);pair.color.validate(layer,src);}
+      if(nrao){selectMips(nrao,pair);pair.normal.validate(layer,nrao);}
+      if(src)pair.color.enqueue(layer,src);if(nrao)pair.normal.enqueue(layer,nrao);
+      const upload={pair,color:!!src,normal:!!nrao};uploads.push(upload);src=nrao=null;
+      while(current()&&uploads.includes(upload)){tick(batch);await yieldBatch();}
+      if(color)restoreState.pools[pair.color.key]++;
+      if(normal&&row.kind!=='card')restoreState.pools[pair.normal.key]++;
+     }catch(error){if(src)discard(src);if(nrao)discard(nrao);throw error;}
+     if(++completed%batch===0)await yieldBatch();
+    }
+   }
+  })().catch(error=>{if(current()){restoreState.error=error.message;throw error;}}).finally(()=>{if(current())restoreState.running=false;});
+  return restorePromise;
+ }
+ const canvas=renderer?.domElement;
+ function contextRestored(){restoreEpoch++;restorePromise=null;void restore().catch(()=>{});}
+ canvas?.addEventListener?.('webglcontextrestored',contextRestored);
  function material(poolKey,kind='opaque',opts={}){open();const pair=pairs.get(poolKey);if(!pair||!pair.color||pair.mapKind==='mask')throw Error('Unknown/unready material pool '+poolKey);if((pair.mapKind==='decal')!==(kind==='decal'))throw Error('Pool/program mismatch '+poolKey+':'+kind);
   const state=fixedState(kind,profile,msaa,catalog.render);assertOptions(opts,state);const key=poolKey+'/'+kind;
   if(!materials.has(key)){
@@ -220,9 +271,9 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   const bytes=pool.bytes();if(pool===pair.color&&pair.tokenMask){const token=pair.tokenMask.bytes();bytes.tokenMaskBytes=token.allocated;for(const key of ['textureBytes','allocated','cpuBytes','cpuRetainedBytes','hudBytes','hudGap'])bytes[key]+=token[key];}return bytes;
  }
  function stats(){const pools=[...pairs.values()].flatMap(p=>[p.color,p.normal].filter(Boolean).map(x=>poolBytes(p,x))),batchParamBytes=[...batchTables.values()].reduce((s,b)=>s+b.extraBytes,0),allocated=pools.reduce((s,p)=>s+p.allocated,0)+batchParamBytes,limit=budget.gfx2TexMiB*1048576;return {profile,pools,batchParamBytes,batchTables:[...batchTables.values()].map(({width,height,capacity,extraBytes})=>({width,height,capacity,extraBytes})),allocated,MiB:allocated/1048576,limit,fits:allocated<=limit,cpuBytes:pools.reduce((s,p)=>s+p.cpuBytes,0),cpuTableBytes:pools.reduce((s,p)=>s+p.cpuTableBytes,0),cpuPendingBytes:pools.reduce((s,p)=>s+p.cpuPendingBytes,0),cpuRetainedBytes:pools.reduce((s,p)=>s+p.cpuRetainedBytes,0)+batchParamBytes,hudGap:pools.reduce((s,p)=>s+p.hudGap,0),pendingUploads:uploads.length};}
- function info(){return {profile,caps:{...caps},extraMipSkip:residencySet()?.extraMipSkip??0,warmed,pools:[...pairs.values()].map(p=>({key:p.key,capacity:p.color?.capacity??capacityFor(p),target:p.color?.target.name??predictFormat(p.sourceKind,caps).name,nrao:p.nrao,allocated:!!p.color,fallback:!!p.fallback,uploadPath:p.color?.bytes().uploadPath??null})),fallbackPools:[...pairs.values()].filter(p=>p.fallback).map(p=>p.key),programKeys:programKeys()};}
+ function info(){return {profile,caps:{...caps},extraMipSkip:residencySet()?.extraMipSkip??0,warmed,restore:{...restoreState,pools:{...restoreState.pools}},pools:[...pairs.values()].map(p=>({key:p.key,capacity:p.color?.capacity??capacityFor(p),target:p.color?.target.name??predictFormat(p.sourceKind,caps).name,nrao:p.nrao,allocated:!!p.color,fallback:!!p.fallback,uploadPath:p.color?.bytes().uploadPath??null})),fallbackPools:[...pairs.values()].filter(p=>p.fallback).map(p=>p.key),programKeys:programKeys()};}
  function registerChunk(slot,def){chunks.register(slot,def);for(const m of materials.values())m.needsUpdate=true;}
  function maskArray(){open();return [...pairs.values()].filter(p=>p.mapKind==='mask'&&capacityFor(p)>0).map(p=>{initializePair(p);const useTokens=!p.fallback&&p.tokenMask&&p.color.slots.some(s=>s.refs&&p.tokenRows.has(s.id));return {poolKey:p.key,texture:useTokens?p.tokenMask.texture:p.color.texture};});}
- const library={ready,profile,catalog,place,acquire,release,tick,material,prepare,setInstance,batchParams,registerChunk,programKeys,warm,stats,info,maskArray,wet:{uniform:wetUniform,set(w){if(!Number.isFinite(w))throw Error('Invalid wetness');wetUniform.value=Math.max(0,Math.min(1,w));}},decalBatch(kind,capacity){const mesh=createDecalBatch({library,tokens,kind,capacity,profile});if(mesh)decalMeshes.add(mesh);return mesh;},dispose(){if(disposed)return;disposed=true;for(const m of decalMeshes){m.geometry.dispose();m.dispose();}for(const p of pairs.values()){p.color?.dispose();p.normal?.dispose();p.tokenMask?.dispose();}materials.forEach(m=>m.dispose());for(const b of batchTables.values())b.api.texture.dispose();batchTables.clear();if(ownsTextures)textureSystem.dispose();if(typeof window!=='undefined'&&window.__hp?.gfx?.mat===diagnostic)delete window.__hp.gfx.mat;}};
+ const library={ready,restore,profile,catalog,place,acquire,release,tick,material,prepare,setInstance,batchParams,registerChunk,programKeys,warm,stats,info,maskArray,wet:{uniform:wetUniform,set(w){if(!Number.isFinite(w))throw Error('Invalid wetness');wetUniform.value=Math.max(0,Math.min(1,w));}},decalBatch(kind,capacity){const mesh=createDecalBatch({library,tokens,kind,capacity,profile});if(mesh)decalMeshes.add(mesh);return mesh;},dispose(){if(disposed)return;disposed=true;cancelRestore();canvas?.removeEventListener?.('webglcontextrestored',contextRestored);for(const m of decalMeshes){m.geometry.dispose();m.dispose();}for(const p of pairs.values()){p.color?.dispose();p.normal?.dispose();p.tokenMask?.dispose();}uploads.length=0;materials.forEach(m=>m.dispose());for(const b of batchTables.values())b.api.texture.dispose();batchTables.clear();if(ownsTextures)textureSystem.dispose();if(typeof window!=='undefined'&&window.__hp?.gfx?.mat===diagnostic)delete window.__hp.gfx.mat;}};
  diagnostic={info,stats};if(typeof window!=='undefined'&&window.__hp?.gfx)window.__hp.gfx.mat=diagnostic;return library;
 }
