@@ -1,3 +1,9 @@
+## 2026-11-13 CIFIX65 — giữ nguồn UiText tại chỗ vẽ atlas trường
+
+- TXP1 chỉ chứng minh các dạng cú pháp UiText đã liệt kê; `layout.lines.map(... => ({ ...line, text: uiSlice(...) }))` rồi `drawUiText(ctx, line.text, ...)` không thuộc các dạng đó. Một sink còn sinh thêm finding tại lời gọi cục bộ `paint(entry)`; đây là hai vị trí của cùng một luồng, không phải hai lỗi vẽ.
+- Giữ metadata/bản chữ thuần của layout để đo, rồi lấy `const text = uiSlice(entry.text, offset, end)` ngay trong vòng vẽ và truyền trực tiếp vào `drawUiText`. Offset vẫn bỏ đúng một dấu cách phân dòng, giữ các dấu cách liền nhau và toàn bộ dấu tiếng Việt; không mở rộng gate hoặc đổi policy/baseline.
+- `tests/schools/cifix65_signs.test.mjs` đỏ trên base ghim vì hai finding thật; đối chứng literal và `uiPlain` tại chính sink vẫn phải bị từ chối. Test tự nạp register ở câu lệnh đầu, chạy cả plain và preload. Chi tiết: `docs/CIFIX65_REPORT.md`.
+
 ## 2026-11-13 CIFIX62 — SC03 đã xanh sau SC03FU
 
 - Đúng lệnh CI `node --test --test-concurrency=1 tests/schools/sc03_build.test.mjs` đạt 24/0/0 (đạt/hỏng/skip) trên base ghim `cfee833d5261d0e15e25cacf0dffcdc14bd92ee0`, cả plain và preload. Merge SC03FU `01db99a5` đã chứa bản sửa trước khi CIFIX62 bắt đầu; giữ nguyên runtime và test đích.

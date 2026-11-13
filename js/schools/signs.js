@@ -164,20 +164,14 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
   }
   function paint(entry) {
     const layout = layoutSignText(uiPlain(entry.text), { width: slotW, height: slotH, measure: (text, px) => { ctx.font = fontAt(px); return ctx.measureText(text).width; } });
-    let offset = 0;
-    const lines = layout.lines.map(line => {
-      const text = uiSlice(entry.text, offset, offset + line.text.length);
-      // The pure layout splits at one space, preserving any adjacent spaces.
-      offset += line.text.length + 1;
-      return { ...line, text };
-    });
+    const lines = layout.lines;
     const gap = layout.lines.length > 1 ? slotH * .02 : 0;
     let px = layout.px, metrics, inkHeight, scaleX;
     // Accent ink can exceed one em. Fit the actual ink inside the vertical margins.
     for (;;) {
       ctx.font = fontAt(px);
       metrics = lines.map(line => {
-        const measured = ctx.measureText(uiPlain(line.text));
+        const measured = ctx.measureText(line.text);
         const ascent = finite(measured.actualBoundingBoxAscent) ? measured.actualBoundingBoxAscent : px * .8;
         const descent = finite(measured.actualBoundingBoxDescent) ? measured.actualBoundingBoxDescent : px * .2;
         if (ascent + descent < 0) throw new TypeError('Invalid school sign ink measurement');
@@ -195,13 +189,16 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
     ctx.fillStyle = entry.pal.bg; ctx.fillRect(0, y, slotW, slotH);
     ctx.fillStyle = entry.pal.fg;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    let top = (slotH - inkHeight) / 2;
+    let top = (slotH - inkHeight) / 2, offset = 0;
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i], metric = metrics[i];
+      const text = uiSlice(entry.text, offset, offset + line.text.length);
+      // The pure layout splits at one space, preserving any adjacent spaces.
+      offset += line.text.length + 1;
       ctx.font = fontAt(px);
       ctx.save();
       ctx.scale(scaleX, 1);
-      drawUiText(ctx, line.text, line.x / scaleX, y + top + metric.ascent);
+      drawUiText(ctx, text, line.x / scaleX, y + top + metric.ascent);
       ctx.restore();
       top += metric.ascent + metric.descent + gap;
     }
