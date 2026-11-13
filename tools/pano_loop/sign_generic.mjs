@@ -113,6 +113,31 @@ export const LANDMARK_SIGNS = new Set([
   'BỆNH VIỆN PHỤ SẢN HẢI PHÒNG', 'ỦY BAN NHÂN DÂN QUẬN HỒNG BÀNG', 'ỦY BAN NHÂN DÂN QUẬN LÊ CHÂN', 'UBND QUẬN NGÔ QUYỀN',
   'CẢNG VỤ HÀNG HẢI HẢI PHÒNG', 'SỞ GIÁO DỤC & ĐÀO TẠO HẢI PHÒNG', 'SỞ TƯ PHÁP',
   'BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP',   // bệnh viện công tuyến cuối thành phố — biển cổng địa danh 'bvviettiep' (world.js)
+  // RG2FFU: public street/bridge wayfinding names in world.js STREET_SIGN_TEXT.
+  'LÊ HỒNG PHONG',
+  'ĐỖ MƯỜI',
+  'HÙNG VƯƠNG',
+  'MÁNG NƯỚC',
+  'LÊ QUANG ĐẠO',
+  'HỒ SEN',
+  'LÊ THÁNH TÔNG',
+  'HOÀNG VĂN THỤ',
+  'MỚI',
+  'TÔN ĐỨC THẮNG',
+  'BÍNH',
+  'BẠCH ĐẰNG',
+  'NGUYỄN VĂN LINH',
+  'ĐÀ NẴNG',
+  'MÁY CHAI',
+  'TAM BẠC',
+  'TÔ HIỆU',
+  'HỒNG BÀNG',
+  'TRẦN NGUYÊN HÃN',
+  'NGUYỄN ĐỨC CẢNH',
+  'LẠCH TRAY',
+  'LÊ LAI',
+  'TRẦN KIÊN',
+  'TRẦN PHÚ',
 ]);
 
 // Không nhận ra loại (tên riêng trần như "KIM THANH", mảnh chữ như "TRUNG") → từ chung chọn ổn định theo băm của chữ gốc.
