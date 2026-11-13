@@ -2579,6 +2579,21 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     theo ASSETS_SHA; tệp chết SIGKILL/SIGTRAP chạy lại riêng; khoá mồ côi khi ssh vps2 rớt ⇒ ATTACH/WAIT/RECLAIM (CI_LOCK_*). Lỗi V8 wasm
     "Check failed: jit_page_->allocations_" hiếm, có ở mọi Node 24 hiện có.
     (h) MIG3: canary đạt 13/11 03:55 nhưng HOÃN cắt chuyển khi công cụ laptop còn đổi liên tục (mỗi sửa gốc buộc port lại + rebase restart plan).
+104. **13/11 sáng: làn 9r cho VPS, thủ phạm rò laptop, GPU/ưu tiên macq** —
+    (a) Làn 9r VPS (apinew cạn): hộp → container lọc hp-box-9r (chỉ POST /v1/responses[/compact], GET /v1/models, luôn Bearer local) →
+    socket Unix /srv/hp/9r/sock/nr.sock trên VPS → `ssh -R` từ laptop (nr_mac.mjs) → laptop 127.0.0.1:20127 → 9Router Mac. Socket thay
+    host-gateway vì sshd GatewayPorts no; bộ lọc cần vì qua đường hầm mọi request đều "cục bộ" với 9Router (API quản trị lộ). Việc hộp thêm
+    `--provider 9r` vào ARGS (tools/ai/box_codex.mjs; box_9r.mjs, box/nr9fwd.mjs). Trần chung phaseD/nr_lanes.mjs: T = ⌊Σ trọng số gói
+    (Plus 1, Pro 6 ước tính) × (100 − %5h)/120⌋, trừ việc cx laptop + 9r Mac + 9r VPS, VPS nhận chỗ trước. cx_quota.mjs: `lim` từng nằm sau
+    chú thích ⇒ limitReached không có tác dụng (đã sửa). Laptop nằm trong đường đi — laptop ngủ/khởi động lại thì làn VPS dừng.
+    (b) Rò kernel pool laptop (nonpaged 3,5 GB + paged 5 GB sau 10 giờ): Docker Desktop chạy vô ích (com.docker.backend 13,6k handle, docker ps
+    treo) dù laptop không dùng Docker từ 11/11 ⇒ tắt Docker + wsl --shutdown + bỏ tự bật (Startup hp-docker-ensure.cmd → phaseD/disabled-startup/,
+    settings-store AutoStart=false) ⇒ pool ngừng tăng, giảm dần. Máy chủ game 17–20/11 chạy trên Mac (chủ dự án chọn).
+    (c) macq: suất GPU tính trọn lượt việc trong khi khoá GPU Mac (3 suất) chỉ giữ lúc chụp ⇒ 8 suất gây quá giờ chờ khoá, 3 suất để CPU rảnh và
+    chặn việc găng (NQ13 chờ vì 4 suất bị việc đánh bóng giữ) ⇒ 5 suất; nên dành 1 suất GPU cho việc găng (chưa làm). Việc ĐO đang chạy
+    thì trần việc khác = 1,0×ncpu + measureOwnLoad (tải của chính việc đo nằm trong load1).
+    (d) Đặc tả đợt sau phải chịu được thay đổi do gộp: điều kiện "NOT tệp chứa X" (NQ13 pages_manifest content/nq) vỡ khi gói anh em đã thêm
+    X ⇒ ghim đúng dòng của mình; regex 'export function' trượt 'export async function' ⇒ viết '(?:async )?'.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
