@@ -108,7 +108,7 @@ for (const lang of ['vi', 'en']) for (const online of [false, true]) {
     const npc = {...source.service, store: f.store, accountId: 'solo', current: () => true};
     f.store.set('npc80:solo', {state: {npcs: {[ID]: {points: MIN - 1}}}});
     const ready = {enabled: true, ports: {request: async request => {requests.push(request); return {data: {titles: []}};}}};
-    const game = {net: {online, weatherClock: () => ({now: T}), economyAccountId: () => online ? 'nx202-player' : null},
+    const game = {net: {online, cfg:{v2:true}, weatherClock: () => ({now: T}), economyAccountId: () => online ? 'nx202-player' : null},
       v2: {getV2Enabled: () => true, whenV2Ready: async () => ready, solo: name => name === 'npc' ? npc : null}};
     const stop = mount(host, {game, lang}, {service: source.service, meetPorts: {fetch: async () => ({ok: false})}});
     try {
@@ -163,7 +163,7 @@ test('NX202FU badge follows localized names, live renames and Vietnamese fallbac
 
 test('NX202 a failed lazy online read leaves the badge, navigation and meeting controls usable', () => withTestDOM(async ({host}) => {
   const source = controlled(snapshot({points: MIN})); let calls = 0;
-  const game = {net: {online: true, weatherClock: () => ({now: T})},
+  const game = {net: {online: true, cfg:{v2:true}, economyAccountId:()=> 'nx202-player', weatherClock: () => ({now: T})},
     v2: {getV2Enabled: () => true, whenV2Ready: async () => ({enabled: true, ports: {request: async () => {calls++; throw Error('offline');}}})}};
   const stop = mount(host, {game}, {service: source.service, meetPorts: {fetch: async () => ({ok: false})}});
   try {

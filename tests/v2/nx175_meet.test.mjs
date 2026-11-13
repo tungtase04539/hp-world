@@ -291,7 +291,7 @@ for(const change of ['account','online','flag','abort'])test(`NX175 ${change} ch
  const {planMeeting}=await loadMeet(),{mount}=await import('../../js/phone/npc_contacts.js'),data=fresh(),clock={at:atHour(6)};
  const f=controlled(snapshot(data,140,clock.at)),notices=[],controller=new AbortController();let account='nx175-owner',enabled=true;
  const game={pState:{pos:{x:0,z:0}},i1Client:{signal:controller.signal},
-  net:{online:true,economyAccountId:()=>account,weatherClock:()=>({now:clock.at})},
+  net:{online:true,cfg:{v2:true},economyAccountId:()=>account,weatherClock:()=>({now:clock.at})},
   v2:{getV2Enabled:()=>enabled,whenV2Ready:async()=>({enabled:true})}};
  const stop=mount(host,{game},{service:f.service,meetPorts:{fetch:contentFetch(data),notify:n=>notices.push(n),setDestination:()=>true}});
  try{

@@ -222,7 +222,7 @@ test('NX116 Back restores list selection/scroll/focus after same-points changes,
 test('NX116 current, abort, account, mode and disposal guards suppress late counter/likes notifications and refresh',()=>withTestDOM(async({host,doc})=>{
   for(const reason of ['dispose','abort','account','online','flag','current']){
     let account='a',enabled=true,current=true;const f=controlled(snapshot({points:60})),pending=deferred(),abort=new AbortController();
-    const game={net:{online:true,economyAccountId:()=>account,weatherClock:()=>({now:T})},v2:{getV2Enabled:()=>enabled}};
+    const game={net:{online:true,cfg:{v2:true},economyAccountId:()=>account,weatherClock:()=>({now:T})},v2:{getV2Enabled:()=>enabled}};
     f.setRefresh(()=>pending.promise);const stop=mount(host,{game},{service:f.service,signal:abort.signal,current:()=>current});
     try{
       await stop.ready;await click(key(host,'contact:'+ID));const notify=[...f.listeners][0];key(host,'refresh').click();await turn();

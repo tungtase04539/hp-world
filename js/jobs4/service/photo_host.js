@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from '../../v2/net_binding.js';
 import {isI1V2Enabled} from '../../v2/integration/boot.js';
 import {on} from '../../gamehooks.js';
 
@@ -15,12 +16,12 @@ export function createPhotoJobHost(game, options = {}) {
   if (!photoEnabled(game)) return Object.freeze({version:PHOTO_JOB_HOST_VERSION,enabled:false,
     ready:Promise.resolve({ok:false,code:'disabled'}),serviceMount:()=>undefined,dispose(){}});
   const upstream=options.serviceMount,signal=options.signal;
-  const online=game.net?.online===true,account=online?game.net.economyAccountId?.():'solo';
+  const online=v2Online(game)===true,account=online?v2Account(game):'solo';
   const lifetime = new AbortController();
   let disposed=false,adapter=null,entry=null,prepareEntry=null,attemptedEntry,attemptedPrepareEntry,preparing=null,readiness,failure='photo_not_ready',active=null;
   let stopReadiness=()=>{};
   const current=()=>!disposed&&!signal?.aborted&&photoEnabled(game)&&
-    (game.net?.online===true)===online&&(!online||game.net.economyAccountId?.()===account)&&options.current?.()!==false;
+    (v2Online(game)===true)===online&&(!online||v2Account(game)===account)&&options.current?.()!==false;
   function dispose(){
     if(disposed)return;disposed=true;stopReadiness();lifetime.abort();active?.dispose();adapter=null;
     failure='photo_session_unavailable';readiness=Promise.resolve({ok:false,code:failure});

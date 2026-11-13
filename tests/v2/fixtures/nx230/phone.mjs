@@ -49,7 +49,7 @@ export async function withPhone(jobs,fn,{lang='en',groups=false}={}){
         groupCalls.push({kind,body:structuredClone(body)});return {groupId:'group_created'};
       }]))}:{}),
     };
-    const game={v2:{getV2Enabled:()=>true},net:{online:true,economyAccountId:()=>account}};
+    const game={v2:{getV2Enabled:()=>true},net:{online:true,cfg:{v2:true},economyAccountId:()=>account}};
     const params={tables,plugins,transport,clock:{nowMs:()=>now}};
     globalThis.setInterval=(fn,ms)=>{assert.equal(ms,1000);const id=++serial;intervals.set(id,fn);return id;};
     globalThis.clearInterval=id=>intervals.delete(id);

@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from '../v2/net_binding.js';
 import {createShop4Scene} from './shop4.js';
 import {getV2Enabled} from '../v2/registry.js';
 import {mountClubRoom} from './club-room.js';
@@ -17,29 +18,32 @@ export function initInteriors(game){
  const friendly=code=>({club_access_denied:tr('Chỉ thành viên hoặc khách được mời mới vào được trụ sở.','Only members and invited guests can enter the headquarters.'),online_required:tr('Vào máy chủ để ghé trụ sở Hội nhé.','Join a server to visit a club headquarters.'),door_far:tr('Đến gần cửa trụ sở rồi thử lại nhé.','Go closer to the headquarters door and try again.'),location_closed:tr('Trụ sở đã hết hạn thuê hoặc chưa mở.','The headquarters lease has ended or the room is closed.'),hq_room_full:tr('Trụ sở đã đủ người. Hãy chờ một chút nhé.','The headquarters is full. Please wait a moment.'),not_in_room:tr('Bạn đã rời phòng hoặc lời mời đã được thu hồi.','You have left the room or your invitation was revoked.')})[code]||code;
  const link=e('link',undefined,document.head);link.rel='stylesheet';link.href='css/interior.css';
  let room=null,view=null,panel=null,timer=null,epoch=0,busy=false,external=null,cache=null,cachedAt=0,online=false,account=null,pending=null;
- let viewKey=null,viewTier=null,ownerKey=null,ownerAccount=null,closed=false,needsRefresh=false;
+ let viewKey=null,viewTier=null,ownerKey=null,ownerAccount=null,ownerPlace=null,closed=false,needsRefresh=false;
  const disposedViews=new WeakSet();
  const disposeView=v=>{if(v&&!disposedViews.has(v)){disposedViews.add(v);v.dispose();}};
  const dropCache=()=>{if(cache)disposeView(cache.view);cache=null;};
- const identity=()=>JSON.stringify([!!game.net?.online,game.net?.economyAccountId?.()??null]);
+ const transport=place=>place?.kind==='shop4'?v2Online(game):!!game.net?.online;
+ const identityAccount=place=>place?.kind==='shop4'?v2Account(game):game.net?.economyAccountId?.()??null;
+ const identity=(place=ownerPlace)=>JSON.stringify([transport(place),identityAccount(place)]);
+ const shopIdentity=()=>identity({kind:'shop4'});
  let shopPlacesOwner=null;
  function clearShop4Places(){
   for(let i=places.length-1;i>=0;i--)if(places[i].kind==='shop4')places.splice(i,1);
   shopPlacesOwner=null;
  }
- function syncShop4Places(){if(shopPlacesOwner!==null&&shopPlacesOwner!==identity())clearShop4Places();}
+ function syncShop4Places(){if(shopPlacesOwner!==null&&shopPlacesOwner!==shopIdentity())clearShop4Places();}
  function setShop4Places(next=[]){
   if(!getV2Enabled())return;
-  clearShop4Places();shopPlacesOwner=identity();
+  clearShop4Places();shopPlacesOwner=shopIdentity();
   // /v1/shop4's places contains only this session's owned lots. The phone's
   // v2InteriorPlaces projection drops holder, so bind its publication here.
-  const holderId=game.net?.online?(game.net.economyAccountId?.()??null):'solo';
+  const holderId=v2Account(game);
   for(const p of next)if(p?.kind==='shop4'&&p.id?.startsWith('shop4:'))places.push({...p,holderId});
  }
  const isKit=place=>place?.kind==='shop4'&&place.shopKit?.version===SHOP4_ROOM_VERSION;
  const key=(place,tier=game.tier)=>JSON.stringify([place.id,place.kind==='shop4'?place.shopType:null,
   isKit(place)?place.shopKit.level:'legacy',tier]);
- const current=token=>{if(closed||token!==epoch)return false;syncShop4Places();if(online!==!!game.net?.online||ownerAccount!==(game.net?.economyAccountId?.()??null))throw Error('account_changed');return true;};
+ const current=token=>{if(closed||token!==epoch)return false;syncShop4Places();if(online!==transport(ownerPlace)||ownerAccount!==identityAccount(ownerPlace))throw Error('account_changed');return true;};
  function soloPlace(place){
   const state=game.shop4?.state?.(),owned=state?.places?.find(l=>l.id===place.lotId&&l.open);
   if(!owned)throw Error(tr('Cửa hàng chưa mở.','The shop is closed.'));
@@ -93,27 +97,27 @@ export function initInteriors(game){
  function prefetch(place){
   syncShop4Places();
   if(closed||busy||api.active||place.kind==='club')return;
-  const token=epoch,owner=identity();
+  const token=epoch,owner=identity(place);
   if(cache?.owner!==owner)dropCache();
   if(place.kind==='shop4'){
    if(!getV2Enabled())return;
-   try{if(!game.net?.online)place=soloPlace(place);}catch{dropCache();return;}
+   try{if(!v2Online(game))place=soloPlace(place);}catch{dropCache();return;}
    if(!isKit(place)){dropCache();return;}
   }
   const cacheKey=key(place);if(cache?.key===cacheKey)return;dropCache();
   const built=roomScene(place,game.tier);
-  if(closed||token!==epoch||owner!==identity()||cacheKey!==key(place)||api.active){disposeView(built);return;}
-  cache={key:cacheKey,owner,tier:game.tier,view:built};cachedAt=performance.now();
+  if(closed||token!==epoch||owner!==identity(place)||cacheKey!==key(place)||api.active){disposeView(built);return;}
+  cache={key:cacheKey,owner,place,tier:game.tier,view:built};cachedAt=performance.now();
  }
  async function enter(place){
   syncShop4Places();
   if(closed||api.active||busy)return;
-  if(place?.kind==='shop4'){if(!getV2Enabled())return;if(!game.net?.online)try{place=soloPlace(place);}catch(error){dropCache();game.ui.toast(friendly(error.message));return;}}
-  if(Math.hypot(game.pState.pos.x-place.x,game.pState.pos.z-place.z)>6){game.ui.toast('Đến gần cửa rồi bấm E để vào.');return;}busy=true;const token=++epoch,started=performance.now();online=!!game.net?.online;ownerAccount=game.net?.economyAccountId?.()??null;ownerKey=identity();needsRefresh=false;if(place.kind==='club'&&!online){busy=false;game.ui.toast(friendly('online_required'));return;}account=online?game.net.economyAccountId():null;try{pending=JSON.parse(sessionStorage.getItem('hp3d.interior.pending.'+(account||'solo')));}catch{pending=null;}
+  if(place?.kind==='shop4'){if(!getV2Enabled())return;if(!v2Online(game))try{place=soloPlace(place);}catch(error){dropCache();game.ui.toast(friendly(error.message));return;}}
+  if(Math.hypot(game.pState.pos.x-place.x,game.pState.pos.z-place.z)>6){game.ui.toast('Đến gần cửa rồi bấm E để vào.');return;}busy=true;const token=++epoch,started=performance.now();ownerPlace=place;online=transport(place);ownerAccount=identityAccount(place);ownerKey=identity();needsRefresh=false;if(place.kind==='club'&&!online){busy=false;game.ui.toast(friendly('online_required'));return;}account=online?identityAccount(place):null;try{pending=JSON.parse(sessionStorage.getItem('hp3d.interior.pending.'+(account||'solo')));}catch{pending=null;}
   try{let next=online?await call({action:'join',location:place.id}):{location:place.id,cell:0,shard:0,people:[{account_id:'solo',display_name:'Bạn',x:isKit(place)?0:2,z:isKit(place)?0:7,cell:0}],messages:[],phone:JSON.parse(localStorage.getItem('hp3d.interior.phone.solo.v1')||'null')};if(!current(token))return;
    if(!online&&isKit(place)){place=soloPlace(place);next=soloSnapshot(next,place);}
    await fade(()=>{if(!current(token))return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();game.ui.closeDialogue?.();closePhone();room={...next,place:roomPlace(next,place)};viewKey=key(room.place);view=cache?.key===viewKey&&cache.owner===ownerKey&&place.kind!=='club'?cache.view:roomScene(room.place,game.tier);viewTier=game.tier;if(cache?.view===view)cache=null;else dropCache();view.update(room);mount();document.body.classList.add('interiorInside');game.audio?.setInterior?.(true);});
-   if(!current(token))return;window.dispatchEvent(new CustomEvent('hp3d:interior:entered',{detail:{place:place.id}}));api.enterMs=performance.now()-started;document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:place.id}}));if(!online||account===game.net?.economyAccountId?.())game.resident?.signal('interior:'+place.kind);if(online)timer=setInterval(poll,1500);
+   if(!current(token))return;window.dispatchEvent(new CustomEvent('hp3d:interior:entered',{detail:{place:place.id}}));api.enterMs=performance.now()-started;document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:place.id}}));if(!online||account===identityAccount(place))game.resident?.signal('interior:'+place.kind);if(online)timer=setInterval(poll,1500);
   }catch(err){if(token===epoch){room=null;disposeView(view);view=null;viewKey=null;dropCache();panel?.remove();panel=null;document.body.classList.remove('interiorInside');game.audio?.setInterior?.(false);if(online)await request({action:'leave'});}game.ui.toast(friendly(err.message));}finally{if(token===epoch)busy=false;}
  }
  async function leave(){
@@ -235,7 +239,7 @@ export function initInteriors(game){
  }
  function render(renderer){if(external)return external.render(renderer);if(room?.place.kind==='shop4')try{if(!current(epoch)){return;}if(viewTier!==game.tier)updateView(room);}catch(error){game.ui.toast(friendly(error.message));leave().catch(()=>{});return;}view?.render(renderer);if(view){api.calls=renderer.info.render.calls;api.triangles=renderer.info.render.triangles;}}
  const offInteraction=addInteraction(pos=>closed||api.active?[]:places.filter(p=>Math.hypot(p.x-pos.x,p.z-pos.z)<4).map(p=>({kind:'interior',label:`<b>E</b> — ${document.documentElement.lang==='en'?(p.kind==='shop'?'Go in':'Try this'):(p.kind==='shop'?'Vào quán':'Thử việc này')}: ${p.label}`,d:Math.hypot(p.x-pos.x,p.z-pos.z),run:()=>{document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:p.id}}));enter(p);}})));
- let last=0;const offFrame=on('frame',()=>{if(closed)return;syncShop4Places();if(performance.now()-last<400)return;last=performance.now();entrances.update();if(cache&&(cache.owner!==identity()||cache.tier!==game.tier))dropCache();if(api.active){if(room?.place.kind==='shop4'){
+ let last=0;const offFrame=on('frame',()=>{if(closed)return;syncShop4Places();if(performance.now()-last<400)return;last=performance.now();entrances.update();if(cache&&(cache.owner!==identity(cache.place)||cache.tier!==game.tier))dropCache();if(api.active){if(room?.place.kind==='shop4'){
    try{if(!current(epoch))return;if(!online&&!busy){const p=soloPlace({...room.place,...places.find(p=>p.id===room.place.id)});if(key(p)!==viewKey){updateView(soloSnapshot(room,p));mount();}}else if(viewKey!==key(room.place))updateView(room);}catch(error){game.ui.toast(friendly(error.message));leave().catch(()=>{});}
   }return;}const p=game.pState.pos,near=places.filter(d=>Math.hypot(p.x-d.x,p.z-d.z)<12).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];if(near)prefetch(near);else if(cache&&performance.now()-cachedAt>10000)dropCache();});
  game.ui.registerModal?.({blocking:true,isOpen:()=>api.active,close:leave});

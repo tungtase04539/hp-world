@@ -8,7 +8,7 @@ import {prepareShop4} from '../../../../js/phone/shop4.js';
 const scenario=process.argv[2],identity=scenario.startsWith('identity');
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const started=deferred(),late=deferred(),memory=new Map(),calls=[],listeners=new Set();
-const cfg={http:'https://nx34a.test',origin:'https://nx34a.test'},account={id:'nx34a-provider',displayName:'Resident'};
+const cfg={http:'https://nx34a.test',origin:'https://nx34a.test',v2:true},account={id:'nx34a-provider',displayName:'Resident'};
 memory.set('hp3d.mp.v1',JSON.stringify({[cfg.origin]:{refreshToken:'fabricated-provider-refresh',account}}));
 memory.set('hp3d.delRequested',JSON.stringify({accountId:account.id,at:1234}));
 memory.set('hp3d.device','fabricated-device');

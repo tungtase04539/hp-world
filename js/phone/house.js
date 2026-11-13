@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from '../v2/net_binding.js';
 import {HOME_ACCESS,homeCell,validLayoutV2,furnitureQtyLimit,removeHomePlacement,isHomePhotoItem,hungPhotoIds} from '../shared/home.js';
 import {houseDailyCost,housePrice} from '../shared/v2/own.js';
 import {mountI1Phone} from '../v2/phone/lifecycle.js';
@@ -13,7 +14,7 @@ export async function loadHomeTables(fetcher=globalThis.fetch){
   return contentPromise;
 }
 /** Explicit host adapter. Online responses remain bound to the account that opened the app. */
-export async function createHomeClient({game,solo=!game?.net?.online,tables,store,wallet,storage,now=Date.now}={}){
+export async function createHomeClient({game,solo=!v2Online(game),tables,store,wallet,storage,now=Date.now}={}){
   const ready=typeof game?.v2?.whenV2Ready==='function'?await game.v2.whenV2Ready(game):null;
   tables??=ready?.content?.tables??await loadHomeTables();
   let adapter;
@@ -31,10 +32,10 @@ export async function createHomeClient({game,solo=!game?.net?.online,tables,stor
     if(!adapter&&ready)throw Error('home_adapter_unavailable');
     if(!adapter){adapter=createSoloHome({store,wallet,tables,storage,now});registry?.registerSolo('home',adapter);}
   }
-  const account=solo?null:game?.net?.economyAccountId?.();
+  const account=solo?null:v2Account(game);
   if(!solo&&!account)throw Error('session_required');
   let pending=null;
-  function check(){if(!solo&&(!game?.net?.online||game.net.economyAccountId()!==account))throw Error('account_changed');if(solo&&game?.net?.online)throw Error('account_changed');}
+  function check(){if(!solo&&(!v2Online(game)||v2Account(game)!==account))throw Error('account_changed');if(solo&&v2Online(game))throw Error('account_changed');}
   async function request(path,body){check();const response=await game.net.home(path,body,account);check();if(!response?.ok)throw Error(response?.error??'network');return response.data;}
   return Object.freeze({tables,solo,adapter,account,
     async state(){check();return solo?adapter.state():request('/v2');},
@@ -244,7 +245,7 @@ export function mount(host,ctx={},params={}){
     }
     },{preserveDetails:false});
   }
-  client=(!view.adapter('home')&&params.api)||await createHomeClient({game:view.game,solo:ctx.solo,tables:params.tables??ctx.tables??view.readyClient?.content?.tables,store:ctx.store,wallet:ctx.wallet,storage:ctx.storage,now:ctx.now});
+  client=(!view.adapter('home')&&params.api)||await createHomeClient({game:view.game,solo:!v2Online(view.game),tables:params.tables??ctx.tables??view.readyClient?.content?.tables,store:ctx.store,wallet:ctx.wallet,storage:ctx.storage,now:ctx.now});
   if(!view.current())return;
   await reload();
   }});

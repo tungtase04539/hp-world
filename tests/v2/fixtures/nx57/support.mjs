@@ -29,7 +29,7 @@ export function scriptedAPI(){
 
 export function mounted(host,method,{mode='direct',script=scriptedAPI(),seller={id:'seller-a',name:'An',target:{route:{stops:['stop-a']}}},readyGate}={}){
   let account='owner-a';
-  const controller=new AbortController(),game={net:{online:true,economyAccountId:()=>account},i1Client:{signal:controller.signal},v2:{getV2Enabled:()=>true}};
+  const controller=new AbortController(),game={net:{online:true,cfg:{v2:true},economyAccountId:()=>account},i1Client:{signal:controller.signal},v2:{getV2Enabled:()=>true}};
   const ports=mode==='integrated'?createI1ClientPorts(game,{
     signal:controller.signal,config:{http:'http://fixture.invalid'},
     session:{account:{id:account},accessToken:async()=>({ok:true,token:'fixture-access'})},
