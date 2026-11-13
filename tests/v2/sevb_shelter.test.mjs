@@ -291,7 +291,26 @@ test('SEVb server story target resolves to the same wet anchor',async()=>{
 
 test('SEVb changed JavaScript adds no translated literal, watch token or interval',async()=>{
  const {BRAND_WATCH}=await import('../../js/brands.js');
- const diff=execFileSync('git',['diff','5a3d75c049b1d2fd84a0b33dcd1f362f6671fd99','--','js','server/src'],{encoding:'utf8',timeout:10000});
+ // SEVb's production scope (eb1d0897241); later features own their UI copy.
+ const paths=[
+  'js/npc80/index.js',
+  'js/npc80/schedule.js',
+  'js/phone/npc_contacts.js',
+  'js/shared/v2/npc80/shelter.js',
+  'js/shared/v2/npc_schedule.js',
+  'js/shared/v2/story/npc_targets.js',
+  'js/shared/v2/world/street_help.js',
+  'js/v2/npc_meet.js',
+  'js/v2/solo/food_proofs.js',
+  'js/v2/solo/npc.js',
+  'js/v2/solo/npc_gift.js',
+  'server/src/api/npc.js',
+  'server/src/game/npc_rel.js',
+  'server/src/game/quest3_world.js',
+  'server/src/game/v2/food_proofs.js',
+ ];
+ const diff=execFileSync('git',['diff','5a3d75c049b1d2fd84a0b33dcd1f362f6671fd99','--',...paths],
+  {cwd:new URL('../../',import.meta.url),encoding:'utf8',timeout:10000});
  const shelterPath=new URL('../../js/shared/v2/npc80/shelter.js',import.meta.url);
  const source=fs.existsSync(shelterPath)?fs.readFileSync(shelterPath,'utf8'):'';
  const added=diff.split('\n').filter(line=>line.startsWith('+')&&!line.startsWith('+++')).map(line=>line.slice(1)).join('\n')+source;
