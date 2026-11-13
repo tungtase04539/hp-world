@@ -1,0 +1,131 @@
+await import('../net/register.mjs');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const {buildProgram,computedBudget,disposeSystems,profiles,countStages,worker,lod1,createFacadeCardMaterial,buildLod2Chunks,fixture,families,kitCatalog,cardCatalog,createStreetPageArray,syncStreetPageArray,THREE,GFX2_NAMES}=await import('../fixtures/gsamp/sampler_programs.mjs');
+const caps=await import('../../js/gfx/caps.js').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND'&&error.url===new URL('../../js/gfx/caps.js',import.meta.url).href)return {};throw error;});
+const {register}=await import('node:module');register('../fixtures/gsamp/runtime_loader.mjs',import.meta.url);
+const budgetUrl=new URL('../../docs/gfx/sampler_budget.json',import.meta.url);
+const oracle=JSON.parse(fs.readFileSync(new URL('../fixtures/gsamp/base_oracle.json',import.meta.url)));
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const packetHash=value=>hash(JSON.stringify(value,(_,v)=>ArrayBuffer.isView(v)?{type:v.constructor.name,length:v.length,sha256:hash(Buffer.from(v.buffer,v.byteOffset,v.byteLength))}:v));
+test('GSAMP card_T3 fragment samplers fit 16',()=>{
+ const B=typeof caps.pickKitBanks==='function'?caps.pickKitBanks({frag:16,vert:16,combined:32},'T3',true):4;
+ const count=buildProgram('card','T3',{banks:B||4}).counts;
+ assert.ok(count.fragment <= 14, 'GSAMP card_T3 fragment ' + count.fragment + ' > 14');
+});
+test('GSAMP pickKitBanks exists',()=>assert.equal(typeof caps.pickKitBanks,'function'));
+for(const [family,profile]of [['lod2','T3'],['card','T2'],['card','T1'],['street_lettering','T3']])test('GSAMP '+family+'_'+profile+' budget',()=>{
+ const B=typeof caps.pickKitBanks==='function'?caps.pickKitBanks({frag:16,vert:16,combined:32},profile,true):4;
+ const count=buildProgram(family,profile,{banks:B||4}).counts;assert.ok(count.fragment<=14,family+'_'+profile+' fragment '+count.fragment+' > 14');
+});
+test('GSAMP budget json matches real factories',()=>{
+ const budget=computedBudget();if(process.argv.includes('--write'))fs.writeFileSync(budgetUrl,JSON.stringify(budget,null,2)+'\n');
+ assert.deepEqual(JSON.parse(fs.readFileSync(budgetUrl)),budget);
+ for(const profile of profiles){const B=caps.pickKitBanks({frag:16,vert:16,combined:32},profile,true);assert.ok([4,2,1].includes(B));for(const [family,rows]of Object.entries(budget.programs)){const c=rows[profile][B];assert.ok(c.fragment<=14,family+' '+profile+' fragment '+c.fragment);assert.ok(c.vertex<=16);assert.ok(c.combined<=32);}}
+});
+test('GSAMP counter follows active branches and main call graph',()=>{
+ assert.deepEqual(countStages({vertex:'void main(){}',fragment:'#define BANKS 1\nuniform sampler2D a;\nuniform sampler2D unused;\nvec4 dead(){return texture(unused,vec2(0));}\nvoid main(){\n#if BANKS > 1\nvec4 b=texture(unused,vec2(0));\n#else\nvec4 b=texture(a,vec2(0));\n#endif\n}'}),{vertex:0,fragment:1,combined:1});
+ assert.equal(countStages('uniform sampler2D live;uniform sampler2D dead;vec4 a(){return texture(live,vec2(0));}vec4 b(){return texture(dead,vec2(0));}void main(){vec4 c=(0 == 0 ? a() : b());}'),1);
+ assert.equal(countStages('uniform highp sampler2D a,b[2],dead;void main(){vec4 c=texture(a,vec2(0))+texture(b[1],vec2(0));}'),3);
+});
+test('GSAMP B=4 key identity and reduced-bank key separation',()=>{
+ for(const profile of profiles)for(const family of ['card','lod2','kit_depth','kit_emit'])assert.equal(buildProgram(family,profile,{patches:false,banks:4}).key,oracle.keys[family+'_'+profile]);
+ for(const family of ['card','lod2'])assert.notEqual(buildProgram(family,'T3',{patches:false,banks:2}).key,buildProgram(family,'T3',{patches:false,banks:4}).key);
+});
+test('GSAMP B=4 packets are byte-identical to pinned base for every kit, profile and LOD',()=>{
+ for(const family of families)for(const profile of profiles)for(const op of ['lod0','lod1','lod2']){
+  const input=fixture(family),request={op,profile,cell:'0,0',buildings:[input],catalog:kitCatalog,cards:cardCatalog,hour:12};
+  assert.equal(packetHash(worker.buildKitRequest({...request,kitBanks:4})),oracle.packets[family+'/'+profile+'/'+op],family+'/'+profile+'/'+op);
+ }
+ const packet=worker.buildKitRequest({op:'lod1',profile:'T3',cell:'0,0',buildings:[fixture('tube_old')],catalog:kitCatalog,cards:cardCatalog,hour:12,kitBanks:2});assert.equal(packet.kitBanks,2);
+});
+test('GSAMP reduced banks bound both individual faces and packed cell unions',()=>{
+ for(const banks of [2,1]){
+  const entries=families.map(family=>{const input=fixture(family);const built=lod1.buildLod1Chunks(input,{profile:'T3',catalog:kitCatalog,cards:cardCatalog,banks});for(const c of built.chunks.filter(c=>c.kind==='card'))assert.ok(c.cardSets.length<=banks,family);return {rec:input.rec,chunks:built.chunks};});
+  for(const g of lod1.mergeLod1Cells(entries,{banks}))if(g.kind==='card'){assert.ok(g.chunk.cardSets.length<=banks);assert.ok(g.chunk.poolKey.endsWith(':banks'+banks));}
+ }
+});
+test('GSAMP metadata concatenation preserves float texels and disposes the owned table once',()=>{
+ for(const profile of profiles){
+  const m=createFacadeCardMaterial({profile}),u=m.userData.uniforms,meta=u.cardMeta.value;assert.equal(meta.internalFormat,'RGBA32F');
+  for(const [i,name]of ['cardNightTable','cardSurfaceTable','cardFaceTable'].entries()){const expected=oracle.tables[profile][name],offset=u.cardMetaOrigins.value[i]*4,size=expected.size[0]*expected.size[1]*4;const bytes=meta.image.data.subarray(offset,offset+size);assert.equal(hash(Buffer.from(bytes.buffer,bytes.byteOffset,bytes.byteLength)),expected.sha256,name);}
+  assert.equal(u.cardNightTable,undefined);assert.equal(u.cardSurfaceTable,undefined);assert.equal(u.cardFaceTable,undefined);let disposed=0;meta.addEventListener('dispose',()=>disposed++);m.dispose();assert.equal(disposed,1);
+ }
+});
+test('GSAMP LOD2 samples no bank, face or normal map and walls retain positive bay metrics',()=>{
+ const p=buildProgram('lod2','T3');assert.ok(!p.samplers.fragment.some(u=>/^card(?:Albedo|Numeric|Face)/.test(u.name)));
+ const source=fs.readFileSync(new URL('../../js/gfx/materials/facade_card.js',import.meta.url),'utf8');assert.match(source,/cardBase=vCardTint;/);assert.match(source,/cardMask=1\.0;/);
+ const b=buildLod2Chunks({id:'positive',footprint:[[0,0],[8,0],[8,8],[0,8]],eave:12,floors:3,baysPerFace:[2,2,2,2],seed:1,index:1,colours:{wall:'#888888',roof:'#888888'}},{profile:'T3',catalog:kitCatalog});
+ let positive=0;for(let i=0;i<b.chunks[0].cardMetric.length;i+=4)if(b.chunks[0].cardMetric[i+1]>0){assert.ok(b.chunks[0].cardMetric[i]>0);positive++;}assert.ok(positive>0);
+});
+test('GSAMP fade samplers move to vertex while fragment Bayer remains screen-space',()=>{
+ for(const family of ['card','lod2','kit_depth','xb3_opaque']){
+  const p=buildProgram(family,'T3');assert.ok(!p.samplers.fragment.some(u=>u.name==='kitFade'),family);assert.ok(p.samplers.vertex.some(u=>u.name==='kitFade'),family);assert.match(p.fragment,/gl_FragCoord\.xy/);
+ }
+});
+test('GSAMP capabilities are cached, preserve four banks where safe, and fail closed',()=>{
+ assert.equal(typeof caps.readSamplerCaps,'function');assert.equal(typeof caps.samplerNeed,'function');
+ let reads=0;const gl={MAX_TEXTURE_IMAGE_UNITS:1,MAX_VERTEX_TEXTURE_IMAGE_UNITS:2,MAX_COMBINED_TEXTURE_IMAGE_UNITS:3,getParameter:n=>(reads++,({1:16,2:16,3:32})[n])};const c=caps.readSamplerCaps(gl);assert.equal(c,caps.readSamplerCaps(gl));assert.equal(reads,3);
+ for(const profile of profiles){assert.equal(caps.pickKitBanks({frag:32,vert:16,combined:64},profile,true),4);assert.equal(caps.pickKitBanks(c,profile,false),4);assert.equal(caps.pickKitBanks({frag:1,vert:16,combined:32},profile,true),0);}
+ assert.throws(()=>buildProgram('new_unbudgeted_family','T3'),/Unbudgeted/);assert.throws(()=>caps.samplerNeed('new_unbudgeted_family','T3'),/Unbudgeted/);
+});
+test('GSAMP runtime diagnostics and counter agree for real expanded shaders',()=>{
+ for(const family of ['card','lod2','xb3_opaque','kit_depth','kit_emit']){const p=buildProgram(family,'T3',{banks:2});const fake={getShaderSource:s=>s,getExtension:()=>null};const d=caps.programSamplerStages(fake,{vertexShader:p.vertex,fragmentShader:p.fragment});assert.deepEqual({vertex:d.vertex,fragment:d.fragment,combined:d.combined},p.counts,family);}
+});
+test('GSAMP stage diagnostics survive Three shader deletion',()=>{
+ const vertex={},fragment={},sources=new Map([[vertex,'uniform sampler2D fade;void main(){vec4 f=texture(fade,vec2(0));}'],[fragment,'uniform sampler2D colour;void main(){vec4 c=texture(colour,vec2(0));}']]);
+ const gl={MAX_TEXTURE_IMAGE_UNITS:1,MAX_VERTEX_TEXTURE_IMAGE_UNITS:2,MAX_COMBINED_TEXTURE_IMAGE_UNITS:3,getParameter:n=>n===3?32:16,getExtension:()=>null,getShaderSource:s=>sources.get(s)||'',deleteShader:s=>sources.delete(s)};
+ caps.readSamplerCaps(gl);gl.deleteShader(vertex);gl.deleteShader(fragment);assert.equal(sources.size,0);
+ const d=caps.programSamplerStages(gl,{vertexShader:vertex,fragmentShader:fragment});assert.deepEqual([d.vertex,d.fragment,d.combined],[1,1,2]);
+});
+test('GSAMP preparation captures shared shaders before the first capability read',()=>{
+ const prior=globalThis.WebGL2RenderingContext;
+ class Context{
+  constructor(){this.sources=new Map();this.deleted=new Set();this.MAX_TEXTURE_IMAGE_UNITS=1;this.MAX_VERTEX_TEXTURE_IMAGE_UNITS=2;this.MAX_COMBINED_TEXTURE_IMAGE_UNITS=3;this.DELETE_STATUS=4;}
+  getParameter(n){return n===3?32:16;}getExtension(){return null;}isShader(){return true;}
+  getShaderParameter(s){return this.deleted.has(s);}getShaderSource(s){assert.ok(!this.deleted.has(s),'queried a deleted shader');return this.sources.get(s);}
+  deleteShader(s){this.deleted.add(s);}
+ }
+ globalThis.WebGL2RenderingContext=Context;
+ try{caps.trackSamplerShaders();caps.trackSamplerShaders();const gl=new Context(),v={},f={};gl.sources.set(v,'void main(){}');gl.sources.set(f,'uniform sampler2D ink;void main(){vec4 c=texture(ink,vec2(0));}');gl.deleteShader(v);gl.deleteShader(f);caps.readSamplerCaps(gl);const d=caps.programSamplerStages(gl,{vertexShader:v,fragmentShader:f});assert.deepEqual([d.vertex,d.fragment,d.combined],[0,1,1]);}
+ finally{if(prior===undefined)delete globalThis.WebGL2RenderingContext;else globalThis.WebGL2RenderingContext=prior;}
+});
+test('GSAMP sun replacement leaves no native directional sampler reference',()=>{
+ for(const profile of ['T3','T2'])for(const family of ['card','lod2','xb3_opaque','xb3_cut','street_lettering','city_pbr'])assert.ok(!buildProgram(family,profile).samplers.fragment.some(s=>s.name==='directionalShadowMap'),family+'/'+profile);
+});
+test('GSAMP activation with no fitting bank resolves OFF and retains legacy for the session',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test'),oldWindow=globalThis.window;
+ let terminated=0,resolved;
+ const gl={MAX_TEXTURE_IMAGE_UNITS:1,MAX_VERTEX_TEXTURE_IMAGE_UNITS:2,MAX_COMBINED_TEXTURE_IMAGE_UNITS:3,getParameter:n=>({1:1,2:16,3:32})[n]};
+ const state={on:true,qa:true,ctx:{search:'?qa=1&gfx2=sky,light,weather,kits'},caps,batch:{multiDrawSupported:()=>false},device:{TIER:3},loaded:new Map(),records:new Map(),selected:new Set(),runnable:new Set(),fallback:new Map(),fades:new Set(),requested:new Set(),slice:[],ticks:[],radius:[90,450],worker:{terminate(){terminated++;}},resolveReady:value=>{resolved=value;}};
+ globalThis.window={__hp:{gfx:{profile:'T3'},renderer:{getContext:()=>gl},pState:{pos:{x:0,z:0}}}};
+ try{
+  runtime.gsampSession(state);await runtime.gsampActivate();
+  assert.equal(runtime.kitsState().on,false);assert.match(runtime.kitsState().source,/^sampler-cap:\d+\/1$/);
+  assert.equal(resolved.on,false);assert.equal(terminated,1);assert.equal(runtime.kitsSkip(123),false);
+  await runtime.gsampActivate();assert.equal(terminated,1);assert.equal(window.__hp.gfx.samplerCaps.frag,1);
+ }finally{globalThis.window=oldWindow;}
+});
+test('GSAMP touching a split boundary emits no degenerate polygon',async()=>{
+ const {gsampClip}=await import('../../js/gfx/kits/lod1.js?gsamp-test');assert.equal(typeof gsampClip,'function');
+ assert.deepEqual(gsampClip([[0,0],[1,1],[2,0]],{x0:1,x1:2,y0:1,y1:2}),[]);
+ assert.deepEqual(gsampClip([[0,0],[1,0],[1,1],[0,1]],{x0:1,x1:2,y0:0,y1:1}),[]);
+ assert.ok(gsampClip([[0,0],[1,1],[2,0]],{x0:.5,x1:1.5,y0:0,y1:1}).length>=3);
+});
+test('GSAMP new material factories and installer patch owners require an explicit inventory update',()=>{
+ assert.deepEqual([...GFX2_NAMES],['core','grade','kits','materials','light','sky','weather','street','veg','water','surfaces','actors','lod','diet']);
+ const factories=fs.readdirSync(new URL('../../js/gfx/materials/',import.meta.url)).filter(p=>p.endsWith('.js')).sort();
+ assert.deepEqual(factories,['chunks.js','city_pbr.js','decal.js','facade_card.js','kit_emit.js','library.js','pool.js','shared.js','tokens.js','trim.js','wet.js']);
+ const installer=fs.readFileSync(new URL('../../js/gfx/xb4_install.js',import.meta.url),'utf8'),composition=installer.match(/const patches=\[([^\n]+)\];/)[1];
+ const owners=[...composition.matchAll(/\.\.\.\((\w+)\?\.patches/g)].map(m=>m[1]);assert.deepEqual(owners,['shadows','sky','light','weatherFx']);
+});
+test('GSAMP lettering array keeps exact RGBA pixels, row orientation and layer updates',()=>{
+ const a=new THREE.DataTexture(new Uint8Array([1,2,3,4,5,6,7,8]),1,2),b=new THREE.DataTexture(new Uint8Array([11,12,13,14,15,16,17,18]),1,2);a.flipY=true;
+ const array=createStreetPageArray([a,b]);assert.deepEqual([...array.image.data],[5,6,7,8,1,2,3,4,11,12,13,14,15,16,17,18]);assert.equal(array.generateMipmaps,false);array.clearLayerUpdates();array.onUpdate();assert.equal(array.image.data,null);
+ b.image.data[0]=99;b.needsUpdate=true;syncStreetPageArray(array);assert.deepEqual([...array.layerUpdates],[1]);assert.equal(array.image.data[8],99);
+ array.clearLayerUpdates();array.onUpdate();syncStreetPageArray(array,{properties:{get:()=>({})}});assert.deepEqual([...array.layerUpdates],[0,1]);assert.equal(array.image.data[0],5);assert.equal(array.image.data[8],99);
+ assert.throws(()=>createStreetPageArray([a,new THREE.DataTexture(new Uint8Array(16),2,2)]),/share RGBA8/);array.dispose();a.dispose();b.dispose();
+});
+test.after(()=>disposeSystems());

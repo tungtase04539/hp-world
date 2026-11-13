@@ -264,7 +264,23 @@ export function lod1Silhouettes(input,assembly,{profile,catalog,encoded,room=Inf
 }
 /** One quad can address up to four existing arrays through a per-instance patch table.
  * This changes neither density nor allocation: every bank is an existing catalogue set. */
-export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
+function clipCardOutline(outline,box){
+ let points=outline;
+ for(const [axis,bound,sign]of [[0,box.x0,1],[0,box.x1,-1],[1,box.y0,1],[1,box.y1,-1]]){
+  const next=[];
+  for(let i=0;i<points.length;i++){
+   const a=points[i],b=points[(i+1)%points.length],insideA=sign*(a[axis]-bound)>=-1e-9,insideB=sign*(b[axis]-bound)>=-1e-9;
+   if(insideA)next.push(a);
+   if(insideA!==insideB){const t=(bound-a[axis])/(b[axis]-a[axis]);next.push(a.map((v,k)=>k===axis?bound:v+(b[k]-v)*t));}
+  }
+  points=next;if(points.length<3)return [];
+ }
+ const clean=points.filter((p,i)=>Math.hypot(p[0]-points[(i+points.length-1)%points.length][0],p[1]-points[(i+points.length-1)%points.length][1])>1e-9);
+ const area=clean.reduce((sum,p,i)=>{const q=clean[(i+1)%clean.length];return sum+p[0]*q[1]-p[1]*q[0];},0);
+ return clean.length>=3&&Math.abs(area)>1e-12?clean:[];
+}
+export function buildLod1Chunks(input,{profile='T3',cards,catalog,banks=KIT_RENDER.cardArrayBanks}={}){
+ if(![4,2,1].includes(banks))throw Error('Invalid card bank limit');
  const {rec,lay,kitRaw,params:p={}}=input,family=kitRaw.family;
  // T0 LOD0 has no parts, but sites/petrol omit generic wall cards: retain
  // their canonical minimum masses so a cleared site still has its hoarding.
@@ -325,24 +341,39 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
    // Bind only the arrays sampled by this face. Carrying every set of the
    // building onto a plain side prevents otherwise compatible cell batches.
    const sets=[...new Set(surfaces.map(s=>addresses.get(s.key).set))].sort();
-   if(sets.length<=4)plans.push({...range,edge:edge.edge,role:edge.role,surfaces,sets});
+   if(sets.length<=banks)plans.push({...range,edge:edge.edge,role:edge.role,surfaces,sets});
    else{
     // Binding-unit limit is explicit; retain exact addresses rather than silently dropping art.
     decisions.push('Face '+edge.edge+' requires '+sets.length+' arrays; split at existing bay boundaries');
-    for(const surface of surfaces)plans.push({...surface,edge:edge.edge,role:edge.role,surfaces:[surface],sets:[addresses.get(surface.key).set]});
+    const xs=[...new Set([range.x0,range.x1,...surfaces.flatMap(s=>[Math.max(range.x0,s.x0),Math.min(range.x1,s.x1)])])].sort((a,b)=>a-b);
+    const ys=[...new Set([range.y0,range.y1,...surfaces.flatMap(s=>[Math.max(range.y0,s.y0),Math.min(range.y1,s.y1)])])].sort((a,b)=>a-b);
+    for(let x=1;x<xs.length;x++)for(let y=1;y<ys.length;y++){
+     const piece={x0:xs[x-1],x1:xs[x],y0:ys[y-1],y1:ys[y]};
+     if(piece.x1-piece.x0<1e-6||piece.y1-piece.y0<1e-6)continue;
+     const at=surfaces.filter(s=>s.x0<piece.x1-1e-6&&s.x1>piece.x0+1e-6&&s.y0<piece.y1-1e-6&&s.y1>piece.y0+1e-6);
+     if(!at.length)continue;
+     // The shader's first matching patch wins. Coincident authored surfaces
+     // therefore need just that same winning patch on this rectangle.
+     const required=at.length>banks?[at[0]]:at,pieceSets=[...new Set(required.map(s=>addresses.get(s.key).set))].sort();
+     const outline=range.outline?clipCardOutline(range.outline,piece):null;
+     if(outline&&!outline.length)continue;
+     plans.push({...range,...piece,...(outline?{outline}:{}),coordinateRange:range,tintSurface:surfaces[0],edge:edge.edge,role:edge.role,surfaces:required,sets:pieceSets});
+    }
    }
   }
  }
  const groups=new Map(),walls=[];
  for(const face of plans){
   const key=face.sets.join('|');let chunk=groups.get(key);
-  if(!chunk){chunk=emptyChunk('kitcard:'+key,'card');chunk.uids=face.sets.map(id=>'KITCARD/'+id);chunk.cardSets=face.sets;chunk.cardFaces=[];groups.set(key,chunk);}
-  const width=face.x1-face.x0,height=face.y1-face.y0,frame=frames[face.edge];
+  if(!chunk){chunk=emptyChunk('kitcard:'+key+(banks===4?'':':banks'+banks),'card');chunk.uids=face.sets.map(id=>'KITCARD/'+id);chunk.cardSets=face.sets;chunk.cardFaces=[];groups.set(key,chunk);}
+  // Retain the original interpolation domain and full window/material metadata
+  // across splits. Only geometry and array bindings are partitioned.
+  const domain=face.coordinateRange??face,width=domain.x1-domain.x0,height=domain.y1-domain.y0,frame=frames[face.edge];
   const patches=face.surfaces.map(s=>{
    const a=addresses.get(s.key),wet=s.wet,token=catalog.tokens.find(t=>t.id===s.wallClass);
-   const x0=Math.max(s.x0,face.x0),x1=Math.min(s.x1,face.x1),y0=Math.max(s.y0,face.y0),y1=Math.min(s.y1,face.y1);
+   const x0=Math.max(s.x0,domain.x0),x1=Math.min(s.x1,domain.x1),y0=Math.max(s.y0,domain.y0),y1=Math.min(s.y1,domain.y1);
    return {
-    rect:[(x0-face.x0)/width,(y0-face.y0)/height,(x1-x0)/width,(y1-y0)/height],
+    rect:[(x0-domain.x0)/width,(y0-domain.y0)/height,(x1-x0)/width,(y1-y0)/height],
     bank:face.sets.indexOf(a.set),layer:a.layer,repeat:[1,1],
     wet:[wet.albedoWetMul,wet.satWetMul,wet.roughWet,0],
     surface:[wet.porosity,wet.darkPorosity?1:0,a.meta.insetScaleM??KIT_RENDER.cardInsetM,s.rough],
@@ -350,9 +381,10 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
     key:s.key
    };
   });
-  const surface={...face,repeatU:1,repeatV:1};
+  const surface={...face,...domain,repeatU:1,repeatV:1};
   const nearFace=cell=>(cell.depth??cell.surface?.[3]??0)>=(face.offset??0)-KIT_RENDER.cardInsetM;
-  const descriptor={metric:[width,height,0,0],depth:face.offset??0,patches,cells:surfaceWindowCells(cells,surface),materials:surfaceWindowCells(materialCells.filter(nearFace),surface),displays:surfaceWindowCells(displays.filter(nearFace),surface)};
+  const inPiece=cell=>!face.coordinateRange||cell.x1>face.x0+1e-6&&cell.x0<face.x1-1e-6&&cell.y1>face.y0+1e-6&&cell.y0<face.y1-1e-6;
+  const descriptor={metric:[width,height,0,0],depth:face.offset??0,patches,cells:surfaceWindowCells(cells.filter(inPiece),surface),materials:surfaceWindowCells(materialCells.filter(cell=>nearFace(cell)&&inPiece(cell)),surface),displays:surfaceWindowCells(displays.filter(cell=>nearFace(cell)&&inPiece(cell)),surface)};
   const faceIndex=chunk.cardFaces.length;chunk.cardFaces.push(descriptor);
   const point=(x,y)=>{
    if(face.plane){const {a,b,xA,xB}=face.plane,t=(x-xA)/(xB-xA);return [a[0]+(b[0]-a[0])*t,frame.origin[1]+y,a[1]+(b[1]-a[1])*t];}
@@ -361,8 +393,8 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
   const outline=face.outline??[[face.x0,face.y0],[face.x1,face.y0],[face.x1,face.y1],[face.x0,face.y1]];
   appendQuad(chunk,outline.map(([x,y])=>point(x,y)),face.plane?.normal??frame.out,{
    encoded:roof.encoded,metric:[-faceIndex-1,height,0,0],
-   uv:outline.map(([x,y])=>[(x-face.x0)/width,(y-face.y0)/height]),
-   tint:cardTint({...input,paints:input.paints??PAINTS},face.surfaces[0],catalog),
+   uv:outline.map(([x,y])=>[(x-domain.x0)/width,(y-domain.y0)/height]),
+   tint:cardTint({...input,paints:input.paints??PAINTS},face.tintSurface??face.surfaces[0],catalog),
    ao:v=>canyonAO(v[1]-frame.origin[1],lay.eave,rec.streetWidth??(Number.isFinite(rec.frontDistance)?2*rec.frontDistance:KIT_RENDER.streetWidthFallback),face.role)
   });
   walls.push({edge:face.edge,bay:face.surfaces[0].bay,floor:face.surfaces[0].floor,bottom:face.y0,top:face.y1,band:face.band??null,sets:face.sets,patches:patches.length});
@@ -379,7 +411,8 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
 /** Deterministic material packing for a complete LOD1 cell. Existing arrays are bound
  * in groups of four; no pixels are copied or resized and geometry buffers stay intact.
  * Metadata-only chunks work too, so kit_cost uses the same grouping as the renderer. */
-export function packLod1Entries(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
+export function packLod1Entries(entries,{cellM=KIT_RENDER.cardLodCellM,banks=KIT_RENDER.cardArrayBanks}={}){
+ if(![4,2,1].includes(banks))throw Error('Invalid card bank limit');
  const cells=new Map(),replacement=new Map();
  for(const entry of entries){
   const rec=entry.rec??entry,key=Math.floor(rec.cx/cellM)+','+Math.floor(rec.cz/cellM),list=cells.get(key)??[];
@@ -389,10 +422,11 @@ export function packLod1Entries(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
  for(const chunks of cells.values()){
   const bins=[],ordered=[...chunks].sort((a,b)=>b.cardSets.length-a.cardSets.length||a.cardSets.join('|').localeCompare(b.cardSets.join('|')));
   for(const chunk of ordered){
+   if(chunk.cardSets.length>banks)throw Error('Face exceeds selected card bank limit');
    let best=null,score=-1;
    for(const bin of bins){
     const union=new Set([...bin.sets,...chunk.cardSets]);
-    if(union.size>KIT_RENDER.cardArrayBanks)continue;
+    if(union.size>banks)continue;
     const overlap=chunk.cardSets.filter(set=>bin.sets.has(set)).length;
     if(overlap>score){best=bin;score=overlap;}
    }
@@ -402,14 +436,14 @@ export function packLod1Entries(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
   }
   for(let i=0;i<bins.length;i++)for(let j=i+1;j<bins.length;){
    const union=new Set([...bins[i].sets,...bins[j].sets]);
-   if(union.size<=KIT_RENDER.cardArrayBanks){bins[i].sets=union;bins[i].chunks.push(...bins[j].chunks);bins.splice(j,1);}
+   if(union.size<=banks){bins[i].sets=union;bins[i].chunks.push(...bins[j].chunks);bins.splice(j,1);}
    else j++;
   }
   for(const bin of bins){
    const sets=[...bin.sets].sort();
    for(const chunk of bin.chunks){
     const cardFaces=chunk.cardFaces?.map(face=>({...face,patches:face.patches?.map(patch=>({...patch,bank:sets.indexOf(chunk.cardSets[patch.bank])}))}));
-    replacement.set(chunk,{...chunk,poolKey:'kitcard:'+sets.join('|'),cardSets:sets,uids:sets.map(id=>'KITCARD/'+id),...(cardFaces?{cardFaces}:{})});
+    replacement.set(chunk,{...chunk,poolKey:'kitcard:'+sets.join('|')+(banks===4?'':':banks'+banks),cardSets:sets,uids:sets.map(id=>'KITCARD/'+id),...(cardFaces?{cardFaces}:{})});
    }
   }
  }
@@ -419,8 +453,8 @@ export function packLod1Entries(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
 /** Upload one mesh for each material/cell. Per-building kitBld values, material
  * slots and face-table indices are remapped explicitly; source buffers stay
  * reusable by the worker/cache. This is also the submitted-geometry cost unit. */
-export function mergeLod1Cells(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
- const packed=packLod1Entries(entries,{cellM}),groups=new Map();
+export function mergeLod1Cells(entries,{cellM=KIT_RENDER.cardLodCellM,banks=KIT_RENDER.cardArrayBanks}={}){
+ const packed=packLod1Entries(entries,{cellM,banks}),groups=new Map();
  for(const entry of packed){
   const rec=entry.rec??entry,cell=[Math.floor(rec.cx/cellM),Math.floor(rec.cz/cellM)];
   for(const chunk of entry.chunks){
