@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { plan, checkTier } from './plan.js';
 import { styleFor } from './styles.js';
 import { STREAM as BUILD_STREAM, SCHOOL_BUDGET, buildMassing, buildDetail, createSchoolMaterials } from './build.js';
-import { createSchoolAtlas } from './tex.js';
+import { createSchoolAtlas, schoolAtlasLayout } from './tex.js';
 import { createSchoolSignAtlas, createSchoolSignMesh } from './signs.js';
 import { createFlagLayer } from './flags.js';
 import { createDecorLayer } from './decor.js';
@@ -30,6 +30,7 @@ function target(parts, material, name) {
   geometry.setIndex(new THREE.BufferAttribute(vertices > 65535 ? new Uint32Array(indices) : new Uint16Array(indices), 1));
   geometry.index.setUsage(THREE.DynamicDrawUsage); geometry.setDrawRange(0, 0);
   const mesh = new THREE.Mesh(geometry, material); mesh.name = name; mesh.visible = false;
+  mesh.castShadow = false;
   // Bounds are accumulated while copying; completing a merge never scans the city.
   geometry.boundingBox = new THREE.Box3(); geometry.boundingSphere = new THREE.Sphere();
   return { mesh, vertexAt: 0, indexAt: 0 };
@@ -132,13 +133,14 @@ export function initSchools(world, deps) {
     plans.set(school.id, plan(school, tier));
   }
   function cachedPlan(school) { return plans.get(school.id); }
+  const layout = schoolAtlasLayout(tier, { compact: tier === 1 });
   const firstViewer = viewer();
   const rows = schools.map(school => {
     const planned = cachedPlan(school), y = groundHeightNoDeck(planned.gate.x, planned.gate.z);
     if (!Number.isFinite(y)) throw new TypeError('schools: groundHeightNoDeck');
     return { school, planned, y, dist: distance(planned.gate, firstViewer),
-      mass: buildMassing([school], { tier, planFn: cachedPlan }),
-      detail: buildDetail(school, { tier, planFn: cachedPlan }),
+      mass: buildMassing([school], { tier, planFn: cachedPlan, layout }),
+      detail: buildDetail(school, { tier, planFn: cachedPlan, layout }),
       gate: { id: school.id, ...planned.gate, y },
       flag: { id: school.id, ...planned.flag, th: planned.gate.th, y } };
   }).sort((a, b) => a.dist - b.dist || byId(a, b));
@@ -147,15 +149,17 @@ export function initSchools(world, deps) {
     return { id: a.id, ...gate, y };
   });
   const createCanvas = (w, h) => { const canvas = doc.createElement('canvas'); canvas.width = w; canvas.height = h; return canvas; };
-  const atlas = createSchoolAtlas({ tier, createCanvas });
+  const atlas = createSchoolAtlas({ tier, createCanvas, layout });
   const materials = createSchoolMaterials({ tier, atlas });
-  const signs = createSchoolSignAtlas({ tier, names, createCanvas, fontSet: doc.fonts });
-  const signMesh = createSchoolSignMesh(signs);
+  const signs = createSchoolSignAtlas({ tier, names, createCanvas, fontSet: doc.fonts, slotCount: tier === 1 ? STREAM[1].K : undefined });
+  const signMesh = createSchoolSignMesh(signs, { maxInstances: STREAM[tier].K });
   const flags = createFlagLayer({ tier, table: decorTable, capacity: STREAM[tier].K, createCanvas });
   const decor = createDecorLayer({ tier, table: decorTable, lang, capacity: Math.max(1, STREAM[tier].K + anchorRows.length), createCanvas, fontSet: doc.fonts });
   const window = createDecorWindow({ table: ceremonyTable, now, search, flagOn, doc });
   const root = new THREE.Group(); root.name = 'lmp_school_root';
+  root.userData.gfxSys = 'landmarks';
   root.add(signMesh, flags.group, decor.group); scene.add(root);
+  root.traverse(object => { object.castShadow = false; });
   decor.setOn(window.on());
   let colliderCount = 0;
   for (const row of rows) {
@@ -196,7 +200,7 @@ export function initSchools(world, deps) {
   // Normal city data retains per-school install boundaries. For oversized data,
   // defer to SC03's city-wide simplification/admission before allocating buffers.
   const overCap = rows.reduce((sum, row) => sum + row.mass.tris, 0) > SCHOOL_BUDGET[tier].massingTris;
-  const massRows = overCap ? [{ y: groundHeightNoDeck, mass: buildMassing(rows.map(r => r.school), { tier, planFn: cachedPlan }) }] : rows;
+  const massRows = overCap ? [{ y: groundHeightNoDeck, mass: buildMassing(rows.map(r => r.school), { tier, planFn: cachedPlan, layout }) }] : rows;
   for (const cls of ['facade', 'roof']) {
     const parts = massRows.filter(row => row.mass[cls]?.index.length).map(row => ({ raw: row.mass[cls], y: row.y }));
     if (parts.length) {
@@ -281,6 +285,9 @@ export function initSchools(world, deps) {
   }
   function tick(dt, time) {
     if (disposed) return;
+    // The shared world freeze enables opaque casters after initialization.
+    // Reassert the school owner's policy before the renderer builds its roster.
+    root.traverse(object => { object.castShadow = false; });
     const position = viewer(), previous = new Set(active.map(row => row.school.id)), limits = STREAM[tier];
     const selected = [];
     for (const row of rows) {

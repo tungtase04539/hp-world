@@ -6,6 +6,17 @@ import path from 'node:path';
 import {spawn, execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
+export function parsePsRows(text) {
+  const rows = new Map();
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S.*?)\s*$/);
+    if (!match) continue;
+    const [, pid, ppid, pgid, stat, lstart] = match;
+    rows.set(Number(pid), {pid: Number(pid), parent: Number(ppid), pgid: Number(pgid), start: lstart.split(/\s+/).join(' '), state: stat[0]});
+  }
+  return rows;
+}
+
 function processes() {
   if (process.platform === 'win32') {
     const raw = execFileSync('powershell.exe', ['-NoProfile', '-Command', "@(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,@{n='start';e={if($_.CreationDate){$_.CreationDate.ToUniversalTime().ToString('o')}else{''}}}) | ConvertTo-Json -Compress"], {encoding: 'utf8', timeout: 10000}).trim();
@@ -13,6 +24,7 @@ function processes() {
     return new Map((Array.isArray(data) ? data : [data]).map(row => [Number(row.ProcessId),
       {pid: Number(row.ProcessId), parent: Number(row.ParentProcessId), start: row.start, state: 'R'}]));
   }
+  if (process.platform === 'darwin') return parsePsRows(execFileSync('/bin/ps', ['-axo', 'pid=,ppid=,pgid=,stat=,lstart='], {encoding: 'utf8', timeout: 10000, maxBuffer: 64 << 20, env: {...process.env, LC_ALL: 'C', LANG: 'C'}}));
   const rows = new Map();
   for (const pid of fs.readdirSync('/proc').filter(p => /^\d+$/.test(p))) {
     try {
@@ -22,10 +34,12 @@ function processes() {
   }
   return rows;
 }
+export {processes as listProcesses};
 
 export async function runWithWatchdog({command = process.execPath, args, out, cwd = process.cwd(),
   timeoutMs = 7200000, idleMs = 1200000, graceMs = 5000, echo = true} = {}) {
   if (!Array.isArray(args) || !out || ![timeoutMs, idleMs, graceMs].every(v => Number.isFinite(v) && v > 0)) throw Error('Invalid watchdog options');
+  if (process.platform === 'darwin') processes();
   fs.mkdirSync(out, {recursive: true});
   const record = {schema: 'hp-xb10-watchdog/1', command: [command, ...args], cwd, timeoutMs, idleMs, graceMs,
     startedAt: new Date().toISOString(), status: 'running', timedOut: false, pass: false, lastOutput: null};

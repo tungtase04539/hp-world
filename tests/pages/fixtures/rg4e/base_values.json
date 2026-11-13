@@ -1,0 +1,420 @@
+{
+  "base": "35f7005f8ab3305ea7126ab2e4c3a51d706ba183",
+  "opera": {
+    "left": [
+      "ĐẢNG",
+      "CỘNG SẢN",
+      "VIỆT NAM",
+      "QUANG VINH",
+      "MUÔN NĂM"
+    ],
+    "right": [
+      "NƯỚC",
+      "CỘNG HÒA",
+      "XÃ HỘI",
+      "CHỦ NGHĨA",
+      "VIỆT NAM",
+      "MUÔN NĂM"
+    ]
+  },
+  "words": [
+    "BI-A",
+    "BIA HƠI",
+    "BIA RƯỢU",
+    "BÁNH MÌ",
+    "BÁNH ĐA CUA",
+    "BÚN",
+    "BƯU ĐIỆN",
+    "BƯU ĐIỆN TRUNG TÂM",
+    "BẢO HIỂM",
+    "BỆNH VIỆN",
+    "BỆNH VIỆN PHỤ SẢN HẢI PHÒNG",
+    "CHÁO",
+    "CHÈ",
+    "CHÌA KHÓA",
+    "CHÙA",
+    "CHÙA PHỔ NHI",
+    "CHĂN GA GỐI ĐỆM",
+    "CHỢ",
+    "CHỢ TAM BẠC",
+    "CÀ PHÊ",
+    "CƠ QUAN",
+    "CƠM",
+    "CẢNG HẢI PHÒNG",
+    "CẢNG VỤ HÀNG HẢI HẢI PHÒNG",
+    "CẤM ĐỖ XE",
+    "CỬA HÀNG",
+    "CỬA HÀNG TIỆN LỢI",
+    "DỊCH THUẬT",
+    "DỊCH VỤ TÀI CHÍNH",
+    "GA HẢI PHÒNG",
+    "GIÀY DÉP",
+    "GIẢI KHÁT",
+    "GIẶT LÀ",
+    "HOA TƯƠI",
+    "HẢI SẢN",
+    "IN ẤN",
+    "KARAOKE",
+    "KEM",
+    "KHÁCH SẠN",
+    "KÍNH MẮT",
+    "LẨU",
+    "LỐP XE",
+    "MAY ĐO",
+    "MÁY TÍNH",
+    "MẸ & BÉ",
+    "MỸ PHẨM - SPA",
+    "NAIL",
+    "NGÂN HÀNG",
+    "NHA KHOA",
+    "NHÀ SÁCH",
+    "NHÀ THUỐC",
+    "NỘI THẤT",
+    "PHÒNG KHÁM",
+    "PHỞ",
+    "QUÁN NƯỚNG",
+    "QUÁN ĂN",
+    "SALON TÓC",
+    "SIÊU THỊ",
+    "SỞ GIÁO DỤC & ĐÀO TẠO HẢI PHÒNG",
+    "SỞ TƯ PHÁP",
+    "SỬA CHỮA",
+    "THIẾT BỊ NHÀ BẾP",
+    "THIẾT BỊ VỆ SINH",
+    "THIẾT BỊ Y TẾ",
+    "THỂ THAO",
+    "THỜI TRANG",
+    "TIỆM BÁNH",
+    "TRUNG TÂM NGOẠI NGỮ",
+    "TRÀ",
+    "TRÀ SỮA",
+    "TRƯỜNG MẦM NON",
+    "TRƯỜNG TIỂU HỌC",
+    "TRẠM Y TẾ",
+    "TẠP HÓA",
+    "UBND QUẬN NGÔ QUYỀN",
+    "UBND TP HẢI PHÒNG",
+    "VÀNG BẠC",
+    "VÉ MÁY BAY",
+    "VĂN PHÒNG CÔNG TY",
+    "VẬN CHUYỂN",
+    "VẬT LIỆU XÂY DỰNG",
+    "XE MÁY",
+    "XE ĐẠP ĐIỆN",
+    "ÁO CƯỚI",
+    "Ô TÔ",
+    "ĐIỆN LỰC",
+    "ĐIỆN MÁY",
+    "ĐIỆN NƯỚC",
+    "ĐIỆN THOẠI",
+    "ĐỒ CHƠI",
+    "ĐỒ LÓT",
+    "ĐỒ THỜ",
+    "ĐỒNG HỒ",
+    "ỦY BAN NHÂN DÂN QUẬN HỒNG BÀNG",
+    "ỦY BAN NHÂN DÂN QUẬN LÊ CHÂN"
+  ],
+  "stops": [
+    {
+      "id": "stop.k1.nha_hat_lon",
+      "name": {
+        "vi": "Nhà hát lớn",
+        "en": "Opera House"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k2.nha_tho_lon",
+      "name": {
+        "vi": "Nhà thờ lớn",
+        "en": "Cathedral"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k2.buu_dien",
+      "name": {
+        "vi": "Bưu điện",
+        "en": "Post office"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k4.pho_ben_binh",
+      "name": {
+        "vi": "Phố Bến Bính",
+        "en": "Bến Bính street"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k4.ben_binh",
+      "name": {
+        "vi": "Bến Bính",
+        "en": "Bến Bính landing"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k2.ubnd_thanh_pho",
+      "name": {
+        "vi": "UBND thành phố",
+        "en": "City hall"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k6.cang_hoang_dieu",
+      "name": {
+        "vi": "Cảng Hoàng Diệu",
+        "en": "Hoàng Diệu port"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k6.tran_phu_cang",
+      "name": {
+        "vi": "Trần Phú (cảng)",
+        "en": "Trần Phú (port)"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k2.bao_tang",
+      "name": {
+        "vi": "Bảo tàng",
+        "en": "Museum"
+      },
+      "routes": [
+        "01"
+      ]
+    },
+    {
+      "id": "stop.k1.le_chan",
+      "name": {
+        "vi": "Tượng đài Lê Chân",
+        "en": "Lê Chân monument"
+      },
+      "routes": [
+        "02"
+      ]
+    },
+    {
+      "id": "stop.k3.ho_tam_bac",
+      "name": {
+        "vi": "Hồ Tam Bạc",
+        "en": "Tam Bạc lake"
+      },
+      "routes": [
+        "02"
+      ]
+    },
+    {
+      "id": "stop.k3.cho_sat",
+      "name": {
+        "vi": "Chợ Sắt",
+        "en": "Iron Market"
+      },
+      "routes": [
+        "02"
+      ]
+    },
+    {
+      "id": "stop.k3.den_tam_ky",
+      "name": {
+        "vi": "Đền Tam Kỳ",
+        "en": "Tam Kỳ temple"
+      },
+      "routes": [
+        "02"
+      ]
+    },
+    {
+      "id": "stop.k7.to_hieu_tay",
+      "name": {
+        "vi": "Tô Hiệu (tây)",
+        "en": "Tô Hiệu (west)"
+      },
+      "routes": [
+        "02"
+      ]
+    },
+    {
+      "id": "stop.k7.chua_hang",
+      "name": {
+        "vi": "Chùa Dư Hàng",
+        "en": "Dư Hàng pagoda"
+      },
+      "routes": [
+        "02"
+      ]
+    },
+    {
+      "id": "stop.k7.ho_sen",
+      "name": {
+        "vi": "Hồ Sen",
+        "en": "Lotus lake"
+      },
+      "routes": [
+        "02"
+      ]
+    },
+    {
+      "id": "stop.k5.cau_dat",
+      "name": {
+        "vi": "Cầu Đất",
+        "en": "Cầu Đất"
+      },
+      "routes": [
+        "02",
+        "03"
+      ]
+    },
+    {
+      "id": "stop.k5.ga_hai_phong",
+      "name": {
+        "vi": "Ga Hải Phòng",
+        "en": "Railway station"
+      },
+      "routes": [
+        "03"
+      ]
+    },
+    {
+      "id": "stop.k5.luong_khanh_thien",
+      "name": {
+        "vi": "Lương Khánh Thiện",
+        "en": "Lương Khánh Thiện"
+      },
+      "routes": [
+        "03"
+      ]
+    },
+    {
+      "id": "stop.k5.may_to",
+      "name": {
+        "vi": "Máy Tơ",
+        "en": "Máy Tơ"
+      },
+      "routes": [
+        "03"
+      ]
+    },
+    {
+      "id": "stop.k5.le_loi",
+      "name": {
+        "vi": "Lê Lợi",
+        "en": "Lê Lợi"
+      },
+      "routes": [
+        "03"
+      ]
+    },
+    {
+      "id": "stop.k8.san_lach_tray",
+      "name": {
+        "vi": "Sân Lạch Tray",
+        "en": "Lạch Tray stadium"
+      },
+      "routes": [
+        "03"
+      ]
+    },
+    {
+      "id": "stop.k8.hang_kenh",
+      "name": {
+        "vi": "Lạch Tray – Hàng Kênh",
+        "en": "Lạch Tray – Hàng Kênh"
+      },
+      "routes": [
+        "03"
+      ]
+    },
+    {
+      "id": "ferry.ben_binh.south",
+      "name": {
+        "vi": "Bến Bính",
+        "en": "Bến Bính"
+      }
+    },
+    {
+      "id": "ferry.ben_binh.north",
+      "name": {
+        "vi": "Bến đò bờ Bắc (Thủy Nguyên)",
+        "en": "North-bank landing (Thủy Nguyên)"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "01",
+      "name": {
+        "vi": "Nhà hát – Bến Bính – Cảng",
+        "en": "Opera – Bến Bính – Port"
+      }
+    },
+    {
+      "id": "02",
+      "name": {
+        "vi": "Nhà hát – Chợ Sắt – Chùa Hàng",
+        "en": "Opera – Iron Market – Hàng pagoda"
+      }
+    },
+    {
+      "id": "03",
+      "name": {
+        "vi": "Ga – Sân Lạch Tray",
+        "en": "Station – Lạch Tray Stadium"
+      }
+    }
+  ],
+  "glyphs": {
+    "k": "將",
+    "a": "士",
+    "e": "象",
+    "r": "車",
+    "c": "砲",
+    "h": "馬",
+    "p": "卒",
+    "K": "帥",
+    "A": "仕",
+    "E": "相",
+    "R": "俥",
+    "C": "炮",
+    "H": "傌",
+    "P": "兵"
+  },
+  "glyphKeys": [
+    "k",
+    "a",
+    "e",
+    "r",
+    "c",
+    "h",
+    "p",
+    "K",
+    "A",
+    "E",
+    "R",
+    "C",
+    "H",
+    "P"
+  ],
+  "fontSample": "將士象車砲馬卒帥仕相俥炮傌兵"
+}
