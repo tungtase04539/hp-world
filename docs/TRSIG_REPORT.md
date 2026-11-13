@@ -43,8 +43,18 @@ The QA runner also reports head visibility at the required 12 m (`driver-check`)
 
 New Node-only regressions pass plain and with `--import ./tests/net/register.mjs`. The new sidecar contract test fails on the pinned base artifact (wire version 1); the updated camera regression fails on the pinned runner's missing lesson-state/8 m behavior. Logs: E/base-artifact-regression.tap, E/shots-regression-red-base.log, E/sidecar-plain.tap, E/cityx-green.tap, E/shots-regression-green.log. Environmental ray coverage uses actual THREE meshes with a controlled canopy blocker and checks that hiding it restores visibility.
 
-Selected-test results and matched base comparisons are recorded in E/TRSIGFUFU_REPORT.md after the required pinned-base selector run. No full suite is run. Existing browser tests selected by the selector run headless; only this job's new tests are Node-only. TEST_SELECT_DARWIN_SKIP is classified base/env.
+The required pinned-base selector finished with 154/1720 selected, full=false; one Darwin-only file is skipped explicitly and 153 files execute. No full suite ran. Existing browser-capable selected tests used their headless runners; the new tests are Node-only. TEST_SELECT_DARWIN_SKIP is base/env.
+
+```text
+TEST_SELECT pass=1547 fail=64 files=153 ms=2104592 skip=27
+```
+
+All 64 failures match pinned base across 20 files, retaining error code/message, actual/expected/operator and nested cause; only checkout roots and TAP/spec timing fields are normalized. The final sidecar and camera adjustments also pass the focused tests on final source. E/TRSIGFUFU_REPORT.md has the per-file table, E/regression-comparison.json and E/replays/ retain the proof, and E/selection-coverage.json records the final selection and five executed groups. The two failing Pages cases were replayed without repeating unrelated heavy memory tests. Base uses the already supplied worktree server modules via a local symlink, without installation.
+
+J9 and NX78 were additionally compared as CITYX-named files: 22 pass / 1 identical base/env failure on both trees (missing Linux prlimit). The selected I1e cleanup failure left two owned fixture processes alive; both were closed only after live ancestry, PID/start identity and worktree cwd verification, retaining the failed test. E/selector-owned-processes.json, E/selector-owned-cleanup.json and E/replays/owned-cleanup-*.json contain the proof. No other job was signalled.
 
 Scope: generator float serialization; regenerated traffic sidecar; native path conversion and exact wire expectations in the existing sidecar oracle; QA capture, environmental visibility and Node regressions under tools/qa/trsig; this report; append-only KNOWLEDGE. Production js/traffic*.js, signal_plan*.js, roadnet.js, roadmarks.js and text/build scanners remain byte-identical to the pinned base.
 
 Incidental: none.
+
+STATUS: GO
