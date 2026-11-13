@@ -6,6 +6,8 @@ Chạy từ gốc checkout, Node 24 và Chrome hệ thống với Apple GPU qua 
 node tools/qa/nq/tour_nq.mjs --record --variants t1,t2,t3,m1 --out "$OUT/rec"
 node tools/qa/nq/tour_nq.mjs --check --variants t2 --out "$OUT/chk"
 node tools/qa/nq/tour_nq.mjs --perf --pairs 2 --out "$OUT/perf"
+node tools/qa/nq/tour_nq.mjs --capture --variants m1 --viewport 390x844 --scenes gate,picker,nq_lop_hoc,wall --out "$OUT/mobile390"
+node tools/qa/nq/tour_nq.mjs --capture --variants t2 --scenes gate --sync default --out "$OUT/default-sync"
 node --test tests/nq/nq14_tour.test.mjs
 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/nq/nq14_tour.test.mjs
 ```
@@ -35,21 +37,23 @@ Không hạ ngưỡng toàn bộ. Nếu một cảnh không đạt, đo thêm ba
 
 Hiệu năng T2 dùng ABBA ×2: A tắt cờ, B bật pha confetti, cùng camera từ điểm chụp ảnh về cột cờ. Tỷ lệ FPS = offP50ms/onP50ms, đạt từ 0,95. T1/T3 mỗi tier có thêm một boot OFF, so với ON của record. Ngân sách tăng calls sân T1/T2/T3 lần lượt 23/47/63, cộng dung sai max(2, độ trải của bốn dòng T2 OFF); tăng shadow không vượt dung sai. Báo cả tăng triangles. Chỉ được chạy lại một lần khi độ trải tỷ lệ cặp >10%.
 
-`--check` thêm `nq2011sync=1`; ở solo/offline vẫn phải không có request `/v1/nq/`, không lỗi và giữ lời cục bộ. Các boot OFF chỉ được nạp `/js/nq/flag.js` trong cây NQ, không nạp `content/nq`.
+`--record`, `--perf` và `--capture` mặc định thêm `nq2011sync=0`; `--check` thêm `nq2011sync=1`. `--sync default` bỏ hẳn query này để kiểm đúng mặc định sản phẩm. Trên base NQ14F, `NQ_SYNC_DEFAULT=true`: yêu cầu mặc định OFF vẫn FAIL/UNMET kể cả khi solo không có network host nên không phát request `/v1/nq/`. Không dùng kết quả solo để chứng nhận mặc định OFF. Các boot OFF chỉ được nạp `/js/nq/flag.js` trong cây NQ, không nạp `content/nq`.
 
-| Cổng | Kết quả |
+`--capture` chỉ ghi bằng chứng, không ghi hoặc so golden. Chỉ mode này cho phép `--viewport`, với một biến thể. Lượt 390×844 bổ sung việc xem chữ trên điện thoại; golden m1 vẫn giữ đúng 375×812 theo hợp đồng. Mọi lỗi console/HTTP được giữ nguyên trong JSON và mã thoát; không lọc asset thiếu để làm xanh cổng.
+
+| Cổng | Kết quả NQ14F |
 | --- | --- |
-| Contract base | 21/21 đạt |
-| Failing-first | đúng assertion tám cảnh thiếu trên base |
-| Thư viện thuần Node | 8/8 đạt trước khi chụp |
-| Record | 0/48 ảnh: load đạt, lease Apple GPU timeout 180 giây trước khi mở Chrome |
-| Check | 0/12 SSIM: chưa có manifest golden |
-| Perf | 0/10 cửa sổ: T2 OFF timeout tại lease; chưa có tỷ lệ FPS hay dung sai |
-| Test mới (plain/preload) | mỗi mode 8 đạt / 1 hỏng / 0 skip/TODO; lỗi là golden chưa được tạo |
-| Hồi quy bắt buộc | 518 đạt / 1 hỏng (golden mới), 0 skip/TODO |
-| Hồi quy bổ sung DESIGN | 42/42 đạt |
-| Selector | 55/1691 file, full=false; 781 đạt / 21 hỏng / 10 skip cũ; chi tiết đối chứng trong báo cáo |
-| Sync mặc định OFF | không đạt: `js/nq/flag.js:2` hiện đặt true, chủ sở hữu NQ15 |
+| Contract base | 21/21 |
+| A2 plain/preload | 10/10 mỗi mode; 0 fail/skip/todo |
+| Golden | 48/48 thật; 1569172 bytes; max 48494 bytes |
+| SSIM t2 | 12/12; min 0.994001; không hạ ngưỡng |
+| Room budgets | 20/20; shadow 0 |
+| Perf | 10/10 windows; ratio 1.006024; yard Δcalls 16/26/37, tol 2 |
+| Console/page | FAIL: record 132 lỗi asset; base/env control khớp |
+| Mobile 390×844 | Picker/wall reader đọc được; bảng đen FAIL do cắt/che |
+| Named regression | 521/521; DESIGN 42/42 |
+| Selector | TEST_SELECT pass=883 fail=16 files=60 ms=1270113 skip=10; full=false |
+| Sync default OFF | FAIL/UNMET: NQ_SYNC_DEFAULT=true, owner NQ15 |
 
 Checklist chủ dự án 15/11:
 
@@ -59,4 +63,4 @@ Checklist chủ dự án 15/11:
 - Duyệt riêng lời đề tặng, bố cục theo ảnh và mọi thay đổi hình ảnh. Ghi người duyệt/ngày cùng phản hồi; QA tự động không thay thế bước này.
 - Trước bản 17/11 xác minh sync OFF và không lỗi còn mở; chỉ chủ dự án quyết định cờ phát hành.
 
-Kết luận job: **NO-GO**. Còn finding sync mặc định bật, thiếu golden/SSIM và phép đo native; NX265 còn timeout chưa có đối chứng lỗi khớp. Các số đếm admission và dòng CSV chỉ có header không phải dữ liệu FPS. Xem `docs/NQ14_REPORT.md`.
+Kết luận NQ14F: **NO-GO** vì sync mặc định ON, bảng đen mobile bị cắt/che và cổng 0 lỗi console chưa đạt. Golden, SSIM, room/yard budgets và phép đo FPS native đã có thật; không có owner approval. Xem `docs/NQ14_REPORT.md` và bằng chứng được giao.

@@ -20,6 +20,17 @@ test('NQ14 tour covers every nq cell and yard phase', () => {
   assert.deepEqual(missing, [], 'NQ14 tour misses ' + missing.join(','));
 });
 
+test('NQ14F scene measurements explicitly disable sync and preserve a default audit', () => {
+  assert.equal(typeof lib.tourQuery,'function');
+  const query=sync=>new URLSearchParams(lib.tourQuery(2,'flag',true,sync).replace(/^&/,''));
+  assert.equal(query(undefined).get('nq2011sync'),'0');
+  assert.equal(query('1').get('nq2011sync'),'1');
+  assert.equal(query('default').has('nq2011sync'),false);
+  assert.equal(query('0').get('nq2011'),'1');
+  assert.equal(new URLSearchParams(lib.tourQuery(2,'confetti',false).replace(/^&/,'')).has('nq2011'),false);
+  assert.throws(()=>lib.tourQuery(2,'flag',true,'invalid'),/sync/);
+});
+
 test('NQ14 frozen plan has twelve scenes across four explicit tiers and viewports', () => {
   const plan = lib.planTour();
   assert.equal(plan.length, 12);
@@ -123,4 +134,7 @@ test('NQ14 runner import is inert and rejects an invalid invocation before nativ
   await assert.rejects(main(['--check','--variants','unknown']),/variant/);
   await assert.rejects(main(['--check','--scenes','missing']),/scene/);
   await assert.rejects(main(['--perf','--pairs','0']),/pairs/);
+  await assert.rejects(main(['--record','--viewport','390x844']),/viewport/);
+  await assert.rejects(main(['--capture','--variants','m1','--viewport','0x844']),/viewport/);
+  await assert.rejects(main(['--capture','--sync','invalid']),/sync/);
 });

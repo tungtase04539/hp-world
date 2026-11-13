@@ -27,6 +27,14 @@ const PLAN=freeze([
 ]);
 export function planTour() {return PLAN;}
 
+// Scene/perf measurements explicitly disable sync; a separate default audit
+// leaves the switch absent so the product default remains observable.
+export function tourQuery(tier,phase,enabled,sync='0') {
+  if(![1,2,3].includes(tier)||!['flag','gather','show','confetti'].includes(phase))throw new RangeError('tour tier/phase');
+  if(!['0','1','default'].includes(sync))throw new RangeError('sync must be 0, 1 or default');
+  return `&qaTier=${tier}${enabled?'&nq2011=1':''}&nq2011date=2026-11-20T07:30&nq2011ceremony=${phase}&time=08:00&timefreeze=1&weather=clear${enabled&&sync!=='default'?'&nq2011sync='+sync:''}`;
+}
+
 export function ssim(a,b) {
   const {width:w,height:h}=a;
   if(w!==b.width||h!==b.height||!Number.isInteger(w)||!Number.isInteger(h)||w<8||h<8)throw new RangeError('SSIM image size mismatch or smaller than 8 by 8');

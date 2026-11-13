@@ -8,7 +8,7 @@ import {openGame} from '../launch.mjs';
 import {staticServer,enterSolo,abba,validRow} from '../gfx/perf_gate_lib.mjs';
 import {decodePng} from '../gfx/png.mjs';
 import {SITE} from '../../../js/nq/site.js';
-import {VARIANTS,THRESHOLDS,planTour,ssim,roomVerdict,yardLimit,fpsVerdict,manifestCheck} from './tour_lib.mjs';
+import {VARIANTS,THRESHOLDS,planTour,tourQuery,ssim,roomVerdict,yardLimit,fpsVerdict,manifestCheck} from './tour_lib.mjs';
 
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const GOLDENS=path.join(ROOT,'tests/nq/goldens');
@@ -16,7 +16,6 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const median=values=>quantile(values,.5);
 function quantile(values,p) {const a=values.filter(Number.isFinite).sort((a,b)=>a-b);if(!a.length)return null;const i=(a.length-1)*p,lo=Math.floor(i);return a[lo]+(a[Math.ceil(i)]-a[lo])*(i-lo);}
 function json(file,value) {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');}
-function query(tier,phase,enabled,check=false) {return `&qaTier=${tier}${enabled?'&nq2011=1':''}&nq2011date=2026-11-20T07:30&nq2011ceremony=${phase}&time=08:00&timefreeze=1&weather=clear${check?'&nq2011sync=1':''}`;}
 function netSnapshot(g) {
   const paths=g.networkRequests.map(value=>new URL(value).pathname);
   return {requests:paths,failedResponses:g.failedResponses,failures:g.networkFailures.map(row=>({path:new URL(row.url).pathname,error:row.error})),syncRequests:paths.filter(p=>p.startsWith('/v1/nq/')),nqErrors:g.failedResponses.filter(r=>/^\/(?:js\/nq\/|content\/nq\/|css\/nq\.css$)/.test(r.path)),errors:g.errors.slice()};
@@ -45,10 +44,10 @@ async function teleport(g,anchor,yaw=0,pitch=.25,dist=8) {
   await g.pg.evaluate(({anchor,yaw,pitch,dist})=>window.__hp.teleport(anchor.x,anchor.z,yaw,pitch,dist),{anchor,yaw,pitch,dist});
   await g.pg.waitForTimeout(350);
 }
-async function boot(server,variant,phase,enabled,check,out,observeText=true) {
+async function boot(server,variant,phase,enabled,sync,out,observeText=true) {
   let g,earlyBrowser;
   try {
-    g=await openGame({port:server.port,quality:'full',viewport:variant.viewport,mobile:variant.mobile,seed:20111,captureNetwork:true,extra:query(variant.tier,phase,enabled,check),chromeArgs:['--use-angle=metal','--disable-gpu-vsync','--disable-frame-rate-limit'],
+    g=await openGame({port:server.port,quality:'full',viewport:variant.viewport,mobile:variant.mobile,seed:20111,captureNetwork:true,extra:tourQuery(variant.tier,phase,enabled,sync),chromeArgs:['--use-angle=metal','--disable-gpu-vsync','--disable-frame-rate-limit'],
       beforeNavigate:async page=>{earlyBrowser=page.context().browser();if(observeText)await page.addInitScript(()=>{
         const prototype=CanvasRenderingContext2D.prototype,draw=prototype.fillText,fill=prototype.fillRect,clear=prototype.clearRect;
         const reset=function(original,args){if(args[0]===0&&args[1]===0&&args[2]>=this.canvas.width&&args[3]>=this.canvas.height)this.canvas.__nq14Text=[];return original.apply(this,args);};
@@ -61,6 +60,11 @@ async function boot(server,variant,phase,enabled,check,out,observeText=true) {
       });}});
     g.pg.setDefaultTimeout(30000);
     await enterSolo(g.pg);
+    g.nq14EntryTaps=[];
+    if(variant.mobile&&await g.pg.locator('#rotateDismiss').isVisible()) {
+      await g.pg.locator('#rotateDismiss').click();
+      g.nq14EntryTaps.push({method:'player button',id:'rotateDismiss',reason:'continue in portrait using the shipped UI'});
+    }
     await g.pg.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:60000});
     if(enabled) {
       await g.pg.waitForFunction(()=>!!window.__hp?.nq,null,{timeout:30000});
@@ -165,7 +169,7 @@ async function shot(g,variant,scene,mode,out) {
     row.pass&&=row.blackboardLine.present;
   }
   if(mode==='record'){fs.mkdirSync(path.dirname(golden),{recursive:true});fs.writeFileSync(golden,bytes);}
-  else {row.ssim=ssim(decodePng(golden),png);row.threshold=THRESHOLDS[scene.class];row.pass&&=row.ssim>=row.threshold;console.log(`NQ14_SSIM ${variant.id}/${scene.id} ssim=${row.ssim.toFixed(6)} threshold=${row.threshold}`);}
+  else if(mode==='check'){row.ssim=ssim(decodePng(golden),png);row.threshold=THRESHOLDS[scene.class];row.pass&&=row.ssim>=row.threshold;console.log(`NQ14_SSIM ${variant.id}/${scene.id} ssim=${row.ssim.toFixed(6)} threshold=${row.threshold}`);}
   json(path.join(dir,`${scene.id}.json`),row);
   console.log(`NQ14_SHOT ${variant.id}/${scene.id} tier=${row.tier} fps=${(1000/row.frameP50).toFixed(2)} calls=${row.calls.main+row.calls.other} tris=${row.tris.main+row.tris.other} pass=${row.pass}`);
   return row;
@@ -241,19 +245,19 @@ async function flagTour(g,variant,mode,out,wanted,rows,taps) {
 }
 
 async function tour(options,server) {
-  const {mode,out,variants,scenes}=options,rows=[],boots=[],taps=[];
+  const {mode,out,variants,scenes,sync}=options,rows=[],boots=[],taps=[];
   json(path.join(out,'source.json'),{runnerSha256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),librarySha256:createHash('sha256').update(fs.readFileSync(new URL('./tour_lib.mjs',import.meta.url))).digest('hex')});
   const wanted=new Set(scenes??planTour().map(s=>s.id));
   for(const variant of variants)for(const phase of ['flag','gather','show','confetti']) {
     if(!planTour().some(s=>wanted.has(s.id)&&s.boot===phase))continue;
-    let g;const record={variant:variant.id,phase,enabled:true};boots.push(record);
+    let g;const record={variant:variant.id,phase,enabled:true,sync,query:tourQuery(variant.tier,phase,true,sync)};boots.push(record);
     try {
       console.log(`NQ14_BOOT ${variant.id}/${phase}`);
-      g=await boot(server,variant,phase,true,mode==='check',out);
+      g=await boot(server,variant,phase,true,sync,out);
       if(phase==='flag')await flagTour(g,variant,mode,out,wanted,rows,taps);
       else {await yardCamera(g);rows.push(await shot(g,variant,planTour().find(s=>s.id===`yard_${phase}`),mode,out));}
     } catch(error) {record.failure=error.message;console.error(`NQ14_FINDING ${variant.id}/${phase}: ${error.message}`);if(error.nq14FatalBoot)throw error;}
-    finally {if(g){await g.close();Object.assign(record,netSnapshot(g));}json(path.join(out,'boots.json'),boots);json(path.join(out,'rows.json'),rows);json(path.join(out,'taps.json'),taps);}
+    finally {if(g){record.entryTaps=g.nq14EntryTaps;await g.close();Object.assign(record,netSnapshot(g));}json(path.join(out,'boots.json'),boots);json(path.join(out,'rows.json'),rows);json(path.join(out,'taps.json'),taps);}
   }
   if(mode==='record') {
     let previous=[];try{previous=JSON.parse(fs.readFileSync(path.join(GOLDENS,'manifest.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
@@ -277,7 +281,7 @@ async function perf(options,server) {
       let g;const on=slot.side==='B',record={tier,...slot,enabled:on};boots.push(record);
       try {
         console.log(`NQ14_PERF tier=${tier} run=${slot.run} side=${slot.side}`);
-        g=await boot(server,variant,'confetti',on,false,out,false);await yardCamera(g);await settle(g);
+        g=await boot(server,variant,'confetti',on,'0',out,false);await yardCamera(g);await settle(g);
         const measured=await measure(g);rows.push({tier,...slot,on,...g.nq14Identity,...measured});
       } catch(error){record.failure=error.message;console.error('NQ14_FINDING '+error.message);if(error.nq14FatalBoot)throw error;}
       finally {if(g){await g.close();Object.assign(record,netSnapshot(g));}json(path.join(out,'boots.json'),boots);json(path.join(out,'rows.json'),rows);}
@@ -305,12 +309,16 @@ async function perf(options,server) {
 }
 export async function main(argv=process.argv.slice(2)) {
   const get=(flag,fallback)=>{const i=argv.indexOf(flag);return i<0?fallback:argv[i+1];};
-  const modes=['record','check','perf'].filter(m=>argv.includes('--'+m));
-  if(modes.length!==1)throw Error('usage: tour_nq.mjs --record|--check|--perf --variants t1,t2,t3,m1 --out DIR [--scenes ids] [--pairs 2]');
+  const modes=['record','check','perf','capture'].filter(m=>argv.includes('--'+m));
+  if(modes.length!==1)throw Error('usage: tour_nq.mjs --record|--check|--perf|--capture --variants t1,t2,t3,m1 --out DIR [--scenes ids] [--pairs 2] [--sync 0|1|default] [--viewport 390x844 (capture only)]');
   const mode=modes[0],out=path.resolve(get('--out','nq14-evidence')),ids=get('--variants','t1,t2,t3,m1').split(','),scenes=get('--scenes',null)?.split(',');
   if(ids.some(id=>!VARIANTS.some(v=>v.id===id))||new Set(ids).size!==ids.length)throw Error('Unknown or duplicate variant');
   if(scenes?.some(id=>!planTour().some(s=>s.id===id)))throw Error('Unknown scene');
   const pairs=Number(get('--pairs',2));if(!Number.isInteger(pairs)||pairs<1)throw Error('pairs must be a positive integer');
+  const sync=get('--sync',mode==='check'?'1':'0');if(!['0','1','default'].includes(sync))throw Error('sync must be 0, 1 or default');
+  const viewportArg=get('--viewport',null),viewportMatch=viewportArg?.match(/^(\d+)x(\d+)$/);
+  if(viewportArg&&(mode!=='capture'||ids.length!==1||!viewportMatch||viewportMatch.slice(1).some(v=>Number(v)<192||Number(v)>4096)))throw Error('viewport requires --capture, one variant and dimensions 192..4096');
+  const viewport=viewportMatch?{width:Number(viewportMatch[1]),height:Number(viewportMatch[2])}:null;
   fs.mkdirSync(out,{recursive:true});let server;
   if(mode==='check') {
     const manifest=JSON.parse(fs.readFileSync(path.join(GOLDENS,'manifest.json'),'utf8'));
@@ -323,7 +331,7 @@ export async function main(argv=process.argv.slice(2)) {
   }
   try {
     await loadGate(out,mode);server=await staticServer(ROOT);
-    const options={mode,out,variants:ids.map(id=>VARIANTS.find(v=>v.id===id)),scenes,pairs};
+    const options={mode,out,variants:ids.map(id=>{const variant=VARIANTS.find(v=>v.id===id);return viewport?{...variant,viewport}:variant;}),scenes,pairs,sync};
     const pass=mode==='perf'?await perf(options,server):await tour(options,server);
     if(mode==='record'&&!scenes&&ids.length===4){const manifest=JSON.parse(fs.readFileSync(path.join(GOLDENS,'manifest.json'),'utf8'));const checked=manifestCheck(manifest,planTour());json(path.join(out,'manifest-check.json'),checked);return pass&&checked.pass;}
     return pass;
