@@ -34,7 +34,7 @@ export function mapHTML(mix,pl,p,data){const ratio=pl.ratios,cell=(r,k)=>`mục 
 <div class="note"><strong>Xe buýt</strong>Chỉ đề xuất vị trí dừng. Số xe và tuyến cần chủ dự án/G0 quyết; hiện có 17 xe, tuyến 03 dừng ở Sân Lạch Tray.</div>
 </aside></div>
 <table><thead><tr><th>Hạng mục</th><th>Trung tâm (đang có)</th><th>Vành 1,6–6 km</th><th>Vành 6–10 km</th></tr></thead><tbody>${[['fronts','Mặt tiền'],['stalls','Sạp chợ'],['stops','Điểm dừng xe buýt']].map(([k,name])=>`<tr><td>${name}</td><td>${vi(ratio.coreCounts[k])}</td><td>${cell('A',k)}</td><td>${cell('B',k)}</td></tr>`).join('')}</tbody></table>
-<p class="basis">${escape(basis)}</p><footer class="footer">${escape(attribution)}<div class="approval">Đề xuất XD7 — chờ chủ dự án duyệt</div></footer>
+<p class="basis">${escape(basis)}</p><footer class="footer">${escape(attribution)}<div class="approval">${mix.approved ? 'XD7 — chủ dự án đã duyệt 13/11/2026' : 'Đề xuất XD7 — chờ chủ dự án duyệt'}</div></footer>
 <script>const D=${inline};
 function draw(canvas,extent,inset=false){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,sx=w/(extent.maxX-extent.minX),sz=h/(extent.maxZ-extent.minZ),X=x=>(x-extent.minX)*sx,Z=z=>(z-extent.minZ)*sz; c.fillStyle='#eef0ec';c.fillRect(0,0,w,h);
 const path=poly=>{c.beginPath();for(let i=0;i<poly.length;i++)(i?c.lineTo:c.moveTo).call(c,X(poly[i][0]),Z(poly[i][1]));c.closePath();};

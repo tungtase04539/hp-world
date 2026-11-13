@@ -1,0 +1,84 @@
+{
+  "schema": "hp.v2.ring-lots/1",
+  "owner": "R1",
+  "source": {
+    "poiSchema": "hp.ring.poi/1",
+    "poiSha256": "81ebfa7971152cf8c29ef8057cac24aa0195bf3ff6d3dc0959845bfea35b19e3",
+    "placementSha256": null,
+    "generator": "tests/v2/fixtures/g0r/README.md"
+  },
+  "rows": [
+    {
+      "id": "lot.ring_a.g0r_front_001419b5b54d",
+      "kind": "front",
+      "zone": "ring_a",
+      "queueZone": "ring_a.fronts",
+      "sector": "-11,-1",
+      "pos": {
+        "x": -4620.55,
+        "z": -362.36
+      },
+      "door": {
+        "x": -4620.55,
+        "z": -362.36,
+        "yaw": 0
+      },
+      "frontage": 5.251598966547625,
+      "provenance": {
+        "sourceId": "front:001419b5b54d",
+        "sourceRing": "A",
+        "sourceIds": [
+          "38e727b4-52df-4a14-9966-9650ad4334b1"
+        ]
+      }
+    },
+    {
+      "id": "lot.ring_a.g0r_market_1731f49ff95b",
+      "kind": "stall",
+      "zone": "ring_a",
+      "queueZone": "ring_a.market_1731f49ff95b",
+      "sector": "2,3",
+      "pos": {
+        "x": 1205.238294473359,
+        "z": 1517.0772995894688
+      },
+      "marketId": "market:1731f49ff95b",
+      "label": {
+        "vi": "Đoàn Kết",
+        "en": "Đoàn Kết"
+      },
+      "provenance": {
+        "sourceId": "market:1731f49ff95b",
+        "sourceRing": "A",
+        "sourceIds": [
+          "n2477234843",
+          "b4a9baec-5811-4afd-a3ad-c78bc137fc72"
+        ]
+      }
+    },
+    {
+      "id": "lot.ring_b.g0r_front_05009e0d6890",
+      "kind": "front",
+      "zone": "ring_b",
+      "queueZone": "ring_b.fronts",
+      "sector": "-14,-3",
+      "pos": {
+        "x": -6105.225,
+        "z": -1108.0700000000002
+      },
+      "door": {
+        "x": -6105.225,
+        "z": -1108.0700000000002,
+        "yaw": 0
+      },
+      "frontage": 11.011874745266104,
+      "provenance": {
+        "sourceId": "front:05009e0d6890",
+        "sourceRing": "B",
+        "sourceIds": [
+          "8cb43c4a-97b7-4935-bd74-8e303bb24061"
+        ]
+      }
+    }
+  ]
+}

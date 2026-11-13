@@ -1,6 +1,6 @@
 # XD7 — Đề xuất phân khu và bố trí vành 10 km
 
-Ngày chạy: 2026-11-06. Dữ liệu đề xuất, approved:false; chờ chủ dự án duyệt một bản đồ tổng.
+Ngày chạy: 2026-11-06. Dữ liệu đã được chủ dự án duyệt ngày 13/11/2026 (approved:true; bản đồ docs/XD7_MAP.png giữ nguyên bản đã duyệt).
 Nền dữ liệu: `4f8ffe4eea8533966641b8f841403ac0acc25233`. Hộp không có ref noibo; đối chiếu SHA nền này.
 
 ## Cơ sở tính mật độ

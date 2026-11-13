@@ -292,6 +292,35 @@ function cardHeight(api, index) {
   return Math.max(...ys) - Math.min(...ys);
 }
 
+test('NQ11FUFU lettering shares its colour atlas with the emissive map at every tier', () => {
+  for (const tier of [0, 1, 2, 3]) {
+    const { api } = open(tier);
+    try {
+      const { material } = api.group.getObjectByName('nq_yard_atlas');
+      assert.ok(material.map?.isCanvasTexture, 'lettering has its painted atlas');
+      assert.equal(material.emissiveMap, material.map, 'self-lit glyphs use the same atlas and UVs');
+      assert.equal(material.emissive.getHex(), 0xffffff);
+      assert.ok(material.emissiveIntensity >= .4 && material.emissiveIntensity <= .7);
+    } finally { api.dispose(); }
+  }
+});
+
+test('NQ11FUFU stage cards balance the backdrop with a smaller empty lower panel', () => {
+  const { api } = open();
+  try {
+    const p = api.group.getObjectByName('nq_yard_atlas').geometry.attributes.position;
+    const bounds = index => {
+      const ys = Array.from({ length: 36 }, (_, j) => p.getY(index * 36 + j) - (SITE.groundY ?? 2));
+      return { bottom: Math.min(...ys), top: Math.max(...ys) };
+    };
+    const headline = bounds(1), school = bounds(2);
+    assert.ok(school.bottom - .65 <= .65, 'no more than 0.65 m of blank panel above the deck');
+    assert.ok(school.bottom > .65, 'school card clears the stage deck');
+    assert.ok(headline.bottom - school.top >= .2, 'cards retain separate borders');
+    assert.ok(3.62 - headline.top >= .2 && 3.62 - headline.top <= .45, 'headline balances the top margin');
+  } finally { api.dispose(); }
+});
+
 test('NQ11FU school name stays complete on one legible cream-on-teal line in both languages', async t => {
   const { paintYardAtlas, YARD } = await import('../../js/nq/tex/banner.js');
   const raw = JSON.parse(source('content/nq/yard.json'));
