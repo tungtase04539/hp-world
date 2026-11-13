@@ -55,7 +55,7 @@ test('G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off 
   assert.equal(fs.readFileSync(path.join(root,'css/club.css'),'utf8'),execFileSync('git',['show',`${baseRef}:css/club.css`],{cwd:root,encoding:'utf8'}));
  }
  const errors=[],consoleErrors=[],failed=[],requests=[],metrics=[];
- const types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
+ const types={'.json':'application/json','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
  const server=http.createServer((req,res)=>{res.setHeader('Cache-Control','no-store');
   const pathname=new URL(req.url,'http://localhost').pathname;
   if(pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/components.css"><style>body{margin:0;background:var(--bg)}#phone{width:min(100%,680px);margin:auto}#app{max-height:none}</style><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><main id="phone"><section id="app"></section></main></html>`);return;}
@@ -179,7 +179,7 @@ test('authenticated cup fetch follows the G2 injected-session boundary and refus
 test('one DOM-only page: flag off stays identical; enabled cups, ranking, gates, actions, polling and solo card',async t=>{
  const chrome=process.env.CHROME_PATH||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium');
  const reason=envSkip('G17b DOM',{missing:fs.existsSync(chrome)?[]:['Chromium executable'],owner:'I1',hint:'Set CHROME_PATH to an installed Chromium browser.'});if(reason){t.skip(reason);return;}
- const root=fileURLToPath(new URL('../../',import.meta.url)),requests=[],errors=[],consoleErrors=[],failed=[],types={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
+ const root=fileURLToPath(new URL('../../',import.meta.url)),requests=[],errors=[],consoleErrors=[],failed=[],types={'.json':'application/json','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
  const server=http.createServer((req,res)=>{res.setHeader('Cache-Control','no-store');const pathname=new URL(req.url,'http://localhost').pathname;
   if(pathname==='/favicon.ico'){res.writeHead(204).end();return;}
   if(pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end('<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/components.css"><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><button id="accountBtn" hidden>Account</button><main id="phone"></main>');return;}

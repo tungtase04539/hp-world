@@ -90,7 +90,7 @@ test('the visible experience-sign producer yields to a tracked quest destination
   assert.equal(worldWaypoint(null,null),null);
   const discover = fs.readFileSync('js/discover.js', 'utf8');
   assert.match(discover, /worldWaypoint\(getMapInfo\(\)\.destination,game\.hudObjectiveTarget\)/);
-  assert.match(discover, /shouldShowExperienceSign\(\{enabled:options\.signs,hasDestination:!!target/);
+  assert.match(discover, /shouldShowExperienceLabel\(\{enabled:options\.signs,hasDestination:!!target/);
 });
 
 test('touch laptop controls can be hidden without changing its PC layout', () => {
