@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX70 — danh mục NX83 sau grammar SVG của RG3
+
+- RG3 loại ca REL2 R2 về ngoại lệ riêng cho `chess-set-data.js`: SVG path hợp grammar không còn là chữ biển ở bất kỳ tệp nào. Danh mục `tests/pages/fixtures/nx83/nx83_inventory.json` còn tên cũ khiến NX83 báo thiếu TAP dù consumer REL2 thoát 0 và đủ 17/17 ca hiện tại.
+- Đồng bộ đúng một bản ghi đã hết hiệu lực (18 → 17), giữ nguyên phép so tên/thứ tự/count/skip, exit và vòng đời child. Khi chủ đích thêm/bỏ/đổi tên consumer, cập nhật cả danh mục NX83; không suy rằng consumer exit 0 là đủ. Regression CIFIX70 chạy consumer thật và kiểm đối chứng thiếu/thừa/đổi tên/lệch skip vẫn bị từ chối. Xem `docs/CIFIX70_REPORT.md`.
+
 ## 2026-11-14 V2FIX1FU — origin chưa mở không dò lại HTTP
 
 - `/v1/origin` trả 404 khi Quest3 bị tắt, dù binding v2 là server. Dùng `net.quest3.enabled() === false` để trả trạng thái `server_origin_unavailable` ngay tại client; host cũ không có accessor và capability true vẫn dùng API cũ. Không dò route để xác định capability.
