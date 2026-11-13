@@ -1,0 +1,63 @@
+{
+  "away": {
+    "vi": "vắng mặt",
+    "en": "away"
+  },
+  "role_line": "· {role}",
+  "disc": "{d}",
+  "icon": "{icon}",
+  "anon": {
+    "vi": "Người chơi",
+    "en": "Player"
+  },
+  "roles": {
+    "courier": {
+      "vi": "Người giao hàng",
+      "en": "Courier"
+    },
+    "xeom": {
+      "vi": "Xe ôm",
+      "en": "Motorbike taxi"
+    },
+    "vendor": {
+      "vi": "Bán hàng rong",
+      "en": "Street vendor"
+    },
+    "tracksuit": {
+      "vi": "Người tập thể dục",
+      "en": "Morning exerciser"
+    },
+    "docker": {
+      "vi": "Công nhân cảng",
+      "en": "Port worker"
+    },
+    "fisher": {
+      "vi": "Ngư dân",
+      "en": "Fisher"
+    },
+    "cook": {
+      "vi": "Đầu bếp",
+      "en": "Cook"
+    },
+    "guide": {
+      "vi": "Hướng dẫn viên",
+      "en": "Tour guide"
+    },
+    "boatman": {
+      "vi": "Người lái đò",
+      "en": "Boatman"
+    },
+    "florist": {
+      "vi": "Bán hoa",
+      "en": "Flower seller"
+    },
+    "mechanic": {
+      "vi": "Thợ sửa xe",
+      "en": "Mechanic"
+    },
+    "busker": {
+      "vi": "Nghệ sĩ đường phố",
+      "en": "Street musician"
+    }
+  }
+}

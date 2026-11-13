@@ -1,4 +1,7 @@
 import {placeById} from '../shared/interior.js';
+import {PLACE_TEXT} from '../interior/place_text.js';
+import {contentText,userText,drawUiText} from '../shared/ui_text.js';
+import {checkBoardText} from '../nq/board/rules.js';
 import {appBody,node} from './apps4-ui.js';
 import {icon as ui3Icon} from '../ui3/icon.js';
 import * as THREE from 'three';
@@ -27,7 +30,7 @@ function makeVisual(game){
    box(g,.44,.65,.24,0,1.05,1.55,shirt);cylinder(g,.17,.32,0,1.54,1.55,skin);
    for(const x of [-.13,.13])box(g,.1,.52,.1,x,.48,1.55,blue);
   }
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const c=canvas.getContext('2d');c.fillStyle='#fff1cf';c.fillRect(0,0,512,96);c.fillStyle='#173e42';c.font='bold 38px sans-serif';c.textAlign='center';c.fillText(stall.name,256,61,490);
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const c=canvas.getContext('2d');c.fillStyle='#fff1cf';c.fillRect(0,0,512,96);c.fillStyle='#173e42';c.font='bold 38px sans-serif';c.textAlign='center';const text=userText(checkBoardText(stall.name, {freeSay: true}))||contentText(PLACE_TEXT,'stall_default',document.documentElement?.lang==='en'?'en':'vi');drawUiText(c,text,256,61,490);
   const tex=new THREE.CanvasTexture(canvas),signMaterial=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}),sign=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.39),signMaterial);sign.position.set(0,1.83,.53);g.add(sign);g.userData.tex=tex;g.userData.signMaterial=signMaterial;
  }
  const sync=stalls=>{const open=stalls.filter(s=>s&&s.open!==false),signature=JSON.stringify(open.map(s=>[s.account_id,s.name,s.x,s.z,s.stock]));if(signature===lastVisual)return;lastVisual=signature;for(const child of [...group.children]){child.userData.tex?.dispose();child.userData.signMaterial?.dispose();child.traverse(o=>{o.geometry?.dispose();});group.remove(child);}for(const s of open)if(!s.mode||s.mode==='cart')model(s);};
