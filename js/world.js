@@ -964,7 +964,8 @@ export async function buildWorld(scene, prog = () => {}) {
   const CZ = (WORLD_BOUNDS.maxZ + WORLD_BOUNDS.minZ) / 2;
   const LOCAL_HALF = BUILD_RADIUS + 400;
   // hộp [x1, x2, z1, z2] của 2 dải lưới mịn 5 m (hồ Tam Bạc, hồ Sen) — dùng lại ở 2 khối bên dưới
-  const FINE_BOXES = [[-1330, -65, -75, 530], [-215, 205, 690, 1220]];
+  const FINE_BOXES = [[-1330, -65, -75, 530], [-215, 205, 690, 1220], [815, 1570, 265, 1355], [-405, -25, 1530, 1755],
+    [-1775, -1450, -1200, -800], [825, 1020, -1935, -1660], [-1600, -1225, -1610, -1180], [-810, -595, 1410, 1555]];
   // Đợt 3 W2-D: bảng màu đỉnh hạ về tông ảnh vệ tinh (trước: be 0xcfc7b2 sáng gần gấp đôi bê tông/đất thật, cỏ
   // 0x83cb6a xanh nõn chuối). Trong ±2048 m shader landuse.js thay màu đỉnh bằng lớp sử dụng đất; màu đỉnh còn dùng cho
   // bờ nước/cát, tấm thô ngoài ô local và vài trăm ms đầu trước khi worker dựng xong raster.
@@ -1103,8 +1104,11 @@ export async function buildWorld(scene, prog = () => {}) {
     {
       const colA = local.geo.attributes.color.array;
       const nSnap = snapBankGrid(local.geo, { step: (2 * LOCAL_HALF) / N, waterSD, landY: LAND_H + 0.012,
-        skip: (x, z) => FINE_BOXES.some(([x1, x2, z1, z2]) => x > x1 - 14 && x < x2 + 14 && z > z1 - 14 && z < z2 + 14),
-        recolor: (i, x, z) => vertexHC(x, z, colA, i), nx: N + 1, rMax: R_POLY - 10 });
+        skip: (({ fullLakeSD }) => (x, z) => FINE_BOXES.slice(0, 2).some(([x1, x2, z1, z2]) => x > x1 - 14 && x < x2 + 14 && z > z1 - 14 && z < z2 + 14)
+          || (fullLakeSD(x, z) < 40 && FINE_BOXES.slice(2).some(([x1, x2, z1, z2]) => x > x1 - 14 && x < x2 + 14 && z > z1 - 14 && z < z2 + 14)))(await import('./terrain.js')),
+        recolor: (i, x, z) => vertexHC(x, z, colA, i), nx: N + 1, rMax: Infinity,
+        // Ngoài miền sông cũ chỉ nắn đỉnh thuộc L, không đụng điểm sông/đất khác.
+        isRiverAt: (({ fullLakeSD }) => (x, z) => Math.hypot(x, z) <= R_POLY - 10 || fullLakeSD(x, z) < 0)(await import('./terrain.js')) });
       console.log('[world] W3-F nắn bờ sông lưới nền:', nSnap, 'đỉnh');
     }
     // polygonOffset nhẹ: lưới local lùi sau trong depth so với các mặt lát +0.03 đặt trên nó (chống z-fight ở xa)
@@ -1208,6 +1212,117 @@ export async function buildWorld(scene, prog = () => {}) {
     g2.computeVertexNormals();
     const m2 = new THREE.Mesh(g2, luSys.material());
     m2.name = 'ground_hosen'; m2.receiveShadow = true; scene.add(m2);   // W2-D: ^ground như trên
+  }
+
+  // ---------- WLAKE: bờ hồ 5 m, cả T1 và T3 (kể cả ba hồ ngoài vùng chuyển tiếp) ----------
+  // Hai tấm dưới có thể bắc cầu qua hồ hẹp hoặc cao hơn nước ở mép LOCAL_HALF.
+  // Chỉ thay dải sát hồ bằng patch; trả nền local về cao độ cũ trên phần
+  // đất còn lại trong các bbox mới (bước dựng lưới phía trên đã dìm cả hộp).
+  const localGeo = scene.getObjectByName('ground_local').geometry, localPos = localGeo.attributes.position;
+  for (let i = 0; i < localPos.count; i++) {
+    const x = localPos.getX(i), z = localPos.getZ(i);
+    if (!FINE_BOXES.slice(2).some(([x1, x2, z1, z2]) => x > x1 && x < x2 && z > z1 && z < z2)) continue;
+    if (FINE_BOXES.slice(0, 2).some(([x1, x2, z1, z2]) => x > x1 && x < x2 && z > z1 && z < z2)) continue;
+    const h = groundHeightNoDeck(x, z);
+    if (Math.abs(localPos.getY(i) - (h - 1)) < 0.001) localPos.setY(i, Math.max(h, coarse.yAt(x, z)) + 0.012);
+  }
+  localGeo.computeVertexNormals();
+  const { fullLakeSD } = await import('./terrain.js');
+  // Một mask khoảng cách 4 m dùng chung cho nền thô và patch: chỉ thay dải
+  // sát hồ, không phủ cả đất trong bbox rộng của An Biên bằng tam giác mới.
+  const coverN = 1024, coverHalf = 2048, coverData = new Uint8Array(coverN * coverN * 4);
+  for (let j = 0; j < coverN; j++) for (let i = 0; i < coverN; i++) {
+    const d = fullLakeSD(-coverHalf + (i + 0.5) * 4, -coverHalf + (j + 0.5) * 4);
+    const k = (j * coverN + i) * 4;
+    coverData[k] = Math.round(128 + d * 3); coverData[k + 3] = 255;
+  }
+  const lakeCover = new THREE.DataTexture(coverData, coverN, coverN, THREE.RGBAFormat);
+  lakeCover.magFilter = lakeCover.minFilter = THREE.LinearFilter;
+  lakeCover.wrapS = lakeCover.wrapT = THREE.ClampToEdgeWrapping;
+  lakeCover.generateMipmaps = false; lakeCover.needsUpdate = true;
+  const coverLakeGround = (mesh) => {
+    const material = mesh.material, prior = material.onBeforeCompile, priorKey = material.customProgramCacheKey();
+    material.userData.wlakeCover = lakeCover;
+    material.onBeforeCompile = (shader, renderer) => {
+      prior.call(material, shader, renderer);
+      shader.vertexShader = 'varying vec2 vWlakeXZ;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      shader.uniforms.tWlakeCover = { value: lakeCover };
+      shader.fragmentShader = 'uniform sampler2D tWlakeCover;\nvarying vec2 vWlakeXZ;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        if (max(abs(vWlakeXZ.x), abs(vWlakeXZ.y)) < 2048.0 && texture2D(tWlakeCover, vWlakeXZ / 4096.0 + 0.5).r < 140.0 / 255.0) discard;`);
+    };
+    material.customProgramCacheKey = () => priorKey + '|wlake-ground-cover-v2';
+    material.needsUpdate = true;
+  };
+  for (const name of ['ground', 'ground_local']) coverLakeGround(scene.getObjectByName(name));
+  // HLOD dựng sau buildWorld, với mask đất 20 m và y >= 2.035. Nó cũng
+  // phải nhường đúng dải hồ; nếu không T1 vẫn thấy bậc đất che patch 5 m.
+  const horizonGround = scene.getObjectByName('horizon_ground');
+  if (horizonGround) coverLakeGround(horizonGround);
+  else {
+    const onLakeGround = ({ child }) => {
+      if (child.name !== 'horizon_ground') return;
+      coverLakeGround(child);
+      scene.removeEventListener('childadded', onLakeGround);
+    };
+    scene.addEventListener('childadded', onLakeGround);
+  }
+  for (const [patchIndex, box] of FINE_BOXES.slice(2).entries()) {
+    const [X1, X2, Z1, Z2] = box, STEP = 5;
+    const g2 = new THREE.PlaneGeometry(X2 - X1, Z2 - Z1, Math.ceil((X2 - X1) / STEP), Math.ceil((Z2 - Z1) / STEP));
+    g2.rotateX(-Math.PI / 2);
+    g2.translate((X1 + X2) / 2, 0, (Z1 + Z2) / 2);
+    const p2 = g2.attributes.position, col2 = new Float32Array(p2.count * 3);
+    for (let i = 0; i < p2.count; i++) {
+      const x = p2.getX(i), z = p2.getZ(i), h = vertexHC(x, z, col2, i);
+      p2.setY(i, h + 0.05);
+    }
+    g2.setAttribute('color', new THREE.BufferAttribute(col2, 3));
+    g2.computeVertexNormals();
+    // Giữ nguyên lưới 5 m: bộ nắn kè sông dìm đỉnh xuống -60 m, tạo vách
+    // đứng ở hồ. Hồ dùng taluy 3 m của terrain, không nắn/dìm đỉnh.
+    const bank = new Float32Array(p2.count);
+    for (let i = 0; i < p2.count; i++) bank[i] = fullLakeSD(p2.getX(i), p2.getZ(i));
+    g2.setAttribute('lakeBank', new THREE.BufferAttribute(bank, 1));
+    // Lưới đều 5 m trong mọi tam giác bờ, ở cả hai tier. Chỉ giữ dải được
+    // mask dùng tới (+4 m), thêm 4 m bảo thủ cho nội suy texture ở góc lõm.
+    const nx = Math.ceil((X2 - X1) / STEP), nz = Math.ceil((Z2 - Z1) / STEP), stride = nx + 1;
+    const indices = [];
+    const triangle = (a, b, c) => {
+      if (Math.min(bank[a], bank[b], bank[c]) > 8) return;
+      if (p2.getY(a) < -0.5 && p2.getY(b) < -0.5 && p2.getY(c) < -0.5) return;
+      indices.push(a, b, c);
+    };
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const a = j * stride + i, b = a + stride;
+      triangle(a, b, a + 1); triangle(b, b + 1, a + 1);
+    }
+    g2.setIndex(indices); g2.computeVertexNormals();
+    // Đây là nền local, cần giữ cả bờ hồ ngoài vòng dựng nhà BUILD_RADIUS.
+    // Bound bảo thủ chạm vòng trung tâm để freezeStatic giữ patch, như tấm ground_local.
+    g2.computeBoundingSphere();
+    const bs = g2.boundingSphere;
+    bs.radius = Math.max(bs.radius, Math.hypot(bs.center.x, bs.center.z) - BUILD_RADIUS + STEP);
+    const material = luSys.material(), prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+    material.onBeforeCompile = (shader, renderer) => {
+      prior.call(material, shader, renderer);
+      shader.vertexShader = 'attribute float lakeBank;\nvarying vec3 vWlakeBank;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvWlakeBank = vec3(position.x, lakeBank, position.z);');
+      // Sỏi/đất ẩm và rêu chuyển êm theo khoảng cách bờ, sau lớp landuse.
+      shader.uniforms.tWlakeCover = { value: lakeCover };
+      shader.fragmentShader = 'uniform sampler2D tWlakeCover;\nvarying vec3 vWlakeBank;\n' + shader.fragmentShader.replace('#include <alphamap_fragment>', `
+        if (texture2D(tWlakeCover, vWlakeBank.xz / 4096.0 + 0.5).r >= 140.0 / 255.0) discard;
+        float bankD = vWlakeBank.y;
+        float bankW = (1.0 - smoothstep(0.0, 3.5, bankD)) * smoothstep(-4.0, -1.5, bankD);
+        float grain = 0.5 + 0.5 * sin(vWlakeBank.x * 7.1) * sin(vWlakeBank.z * 9.3);
+        vec3 bankCol = mix(vec3(0.17, 0.20, 0.12), vec3(0.32, 0.30, 0.23), smoothstep(-0.6, 2.0, bankD));
+        diffuseColor.rgb = mix(diffuseColor.rgb, bankCol * (0.93 + grain * 0.14), bankW * 0.85);
+        #include <alphamap_fragment>`);
+    };
+    material.customProgramCacheKey = () => key + '|wlake-sloped-bank-v1';
+    const mesh = new THREE.Mesh(g2, material);
+    mesh.name = 'ground_wlake_' + ['quanngua_anbien', 'ongbao', 'rim20', 'rim21', 'rim22', 'lamtuong'][patchIndex];
+    mesh.receiveShadow = true; scene.add(mesh);
   }
 
   // ---------- Mặt nước ----------
