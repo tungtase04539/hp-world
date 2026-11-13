@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {terminateProcessGroup} from '../../tools/qa/proc_tree.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const fixture = new URL('./fixtures/nx79/', import.meta.url);
@@ -25,7 +26,7 @@ async function exercise(schedule, fault = process.env.NX79_FAULT) {
   let deadline = false, killTimer;
   const timer = setTimeout(() => {
     deadline = true;
-    process.kill(-child.pid, 'SIGTERM');
+    try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
     killTimer = setTimeout(() => {
       try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
     }, 2000);
@@ -70,17 +71,21 @@ async function exercise(schedule, fault = process.env.NX79_FAULT) {
     clearTimeout(timer); clearTimeout(killTimer);
     // Only release/terminate this invocation's recorded processes on failure.
     // Such cleanup never changes its recorded regression result into a pass.
-    fs.writeFileSync(path.join(session, 'release'), 'cleanup\n');
-    let events = [];
-    try { events = fs.readFileSync(path.join(session, 'events.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse); } catch {}
-    for (const e of events.filter(e => e.type === 'start').reverse()) if (alive(e.pid)) process.kill(e.pid, 'SIGTERM');
-    const until = Date.now() + 3000;
-    while (events.some(e => e.type === 'start' && alive(e.pid)) && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 10));
-    const remaining = events.filter(e => e.type === 'start' && alive(e.pid));
-    for (const e of remaining) process.kill(e.pid, 'SIGKILL');
-    const reapUntil = Date.now() + 1000;
-    while (remaining.some(e => alive(e.pid)) && Date.now() < reapUntil) await new Promise(resolve => setTimeout(resolve, 10));
-    assert.equal(remaining.some(e => alive(e.pid)), false, 'failure cleanup also awaits worker exit');
+    try {
+      fs.writeFileSync(path.join(session, 'release'), 'cleanup\n');
+      let events = [];
+      try { events = fs.readFileSync(path.join(session, 'events.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse); } catch {}
+      for (const e of events.filter(e => e.type === 'start').reverse()) if (alive(e.pid)) process.kill(e.pid, 'SIGTERM');
+      const until = Date.now() + 3000;
+      while (events.some(e => e.type === 'start' && alive(e.pid)) && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 10));
+      const remaining = events.filter(e => e.type === 'start' && alive(e.pid));
+      for (const e of remaining) process.kill(e.pid, 'SIGKILL');
+      const reapUntil = Date.now() + 1000;
+      while (remaining.some(e => alive(e.pid)) && Date.now() < reapUntil) await new Promise(resolve => setTimeout(resolve, 10));
+      assert.equal(remaining.some(e => alive(e.pid)), false, 'failure cleanup also awaits worker exit');
+    } finally {
+      await terminateProcessGroup(child.pid);
+    }
     if (!process.env.NX79_OUT) fs.rmSync(session, {recursive: true, force: true});
   }
 }
