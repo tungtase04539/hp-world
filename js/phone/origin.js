@@ -110,7 +110,8 @@ export function mount(host, ctx = {}, params = {}) {
   function render(focus) {
     if (!alive||!view.current()) return;
     const state = origin.state();
-    if (state?.origin || state?.available === false) { readOnly(state); return; }
+    if (state?.available === false) { view.unavailable(); return; }
+    if (state?.origin) { readOnly(state); return; }
     const model = pickerModel({ ...tables, legacy: params.legacy ?? state?.legacyAccount, lang });
     const initial = !root, inside = rememberFocus();
     if (focus) viewState.focus = focus;
@@ -203,7 +204,7 @@ export function mount(host, ctx = {}, params = {}) {
       if (!origin || !tables) { if(view.integrated)throw Error('origin_unavailable');await game.prepareV2Story?.();if(!view.current())return;origin = game.v2Origin; tables = game.v2StoryData?.tables; }
       if (!origin || !tables) throw new Error('origin_unavailable');
       if(!view.current())return;
-      if (!params.preloaded && v2Online(game)) { const result = await origin.refresh?.(); if (result && !result.ok && result.status !== 404) throw new Error('origin_unavailable'); }
+      if (!params.preloaded && v2Online(game) && origin.state()?.available !== false) { const result = await origin.refresh?.(); if (result && !result.ok && result.status !== 404) throw new Error('origin_unavailable'); }
       render();
   } catch (error) {if(view.current())view.error(error);}
   }});
