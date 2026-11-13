@@ -70,6 +70,13 @@ function arc(zone) {
   return t;
 }
 export const terraces=STAND_ZONES.map(z=>['W','E'].includes(z.id)?straight(z):arc(z));
+// Same rectangle as build(): roofZ=back-depth*.36, half=depth*.73/2;
+// box centre top-.45, height .22, and the underside quad at top-.56.
+export const camSlabs=terraces.filter(t=>t.id==='W').map(t=>{
+  const back=t.rows.at(-1).d1,top=t.rows.at(-1).y+3.1;
+  return {id:'W_roof',ring:[[-t.length/2,back-t.depth*.725],[t.length/2,back-t.depth*.725],
+    [t.length/2,back+t.depth*.005],[-t.length/2,back+t.depth*.005]].map(p=>point(t,...p)),y0:top-.56,y1:top-.34};
+});
 function intervals(t,at) {
   const hits=[],P=t.ring.map(p=>local(t.frame,p));
   if(t.kind==='straight'){
@@ -322,4 +329,4 @@ function build(k) {
   }
   return {rows:Object.fromEntries(terraces.map(t=>[t.id,t.rows.filter(r=>!r.aisle).length])),terraces:terraces.length,seats:seats.length,heights:'ESTIMATES',trackY:TRACK_Y,arcFits:terraces.filter(t=>t.fit).map(t=>({stand:t.id,...t.fit}))};
 }
-export default {build,suppress,seats,zones:STAND_ZONES};
+export default {build,suppress,seats,zones:STAND_ZONES,camSlabs};

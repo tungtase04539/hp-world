@@ -517,11 +517,12 @@ function updateCamera(dt) {
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   const ux = Math.sin(cam.yaw) * cp, uz = Math.cos(cam.yaw) * cp;
   let allow = cam.dist;
-  if (cam.occlude && cam.dist <= 40 && fp) allow = fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist);
+  if (cam.occlude && cam.dist <= 40 && fp) allow = Math.min(fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), fp.slabBoom ? fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist) : cam.dist);
   if (allow < cam.cur) cam.cur = allow;                               // co NGAY: không bao giờ lọt vào trong nhà
   else cam.cur += (allow - cam.cur) * (1 - Math.exp(-2.5 * dt));      // nhả ra từ từ
   _des.set(_tgtS.x + ux * cam.cur, _tgtS.y + sp * cam.cur, _tgtS.z + uz * cam.cur);
   const gy = surfaceY(_des.x, _des.z, _tgtS.y - 1.5);   // W3-F: mặt cầu nâng (tham chiếu = chân người chơi)
+  if (cam.occlude && cam.dist <= 40 && fp && fp.slabCap) _des.y = Math.min(_des.y, fp.slabCap(_des.x, _des.z, _tgtS.y));
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
   camera.position.copy(_des);
   camera.lookAt(_tgtS);
