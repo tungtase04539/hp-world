@@ -1106,7 +1106,7 @@
     },
     "T1": {
       "desktop": {
-        "allocatedBytes": 16859200,
+        "allocatedBytes": 17035712,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -1358,16 +1358,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 1323840,
-            "capacity": 60,
+            "allocatedBytes": 1500352,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 128,
             "key": "decal:albedoA:128x128",
-            "layers": 47,
+            "layers": 53,
             "levels": 8,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 256,
               "key": "decal:albedoA:256x256",
@@ -1375,7 +1375,7 @@
               "w": 256
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -1388,7 +1388,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 1312320,
+            "textureBytes": 1487296,
             "w": 128,
             "worstCountView": "block:-3,-3"
           },
@@ -1626,7 +1626,7 @@
             "tube_old"
           ],
           "id": "block:2,-2",
-          "materials": 167,
+          "materials": 173,
           "pools": [
             {
               "flatSlots": 2,
@@ -1740,7 +1740,7 @@
               "flatSlots": 0,
               "h": 128,
               "key": "decal:albedoA:128x128",
-              "layers": 44,
+              "layers": 50,
               "levels": 8,
               "source": {
                 "h": 256,
@@ -2036,6 +2036,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -2149,7 +2155,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 12497136,
+          "usedBytes": 12628368,
           "x": 600,
           "z": -600
         },
@@ -2170,7 +2176,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 169,
+          "materials": 175,
           "pools": [
             {
               "flatSlots": 2,
@@ -2284,7 +2290,7 @@
               "flatSlots": 0,
               "h": 128,
               "key": "decal:albedoA:128x128",
-              "layers": 47,
+              "layers": 53,
               "levels": 8,
               "source": {
                 "h": 256,
@@ -2581,6 +2587,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -2695,13 +2707,13 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 12256864,
+          "usedBytes": 12388096,
           "x": 0,
           "z": 0
         }
       },
       "phone": {
-        "allocatedBytes": 13181600,
+        "allocatedBytes": 13358112,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -2953,16 +2965,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 1323840,
-            "capacity": 60,
+            "allocatedBytes": 1500352,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 128,
             "key": "decal:albedoA:128x128",
-            "layers": 47,
+            "layers": 53,
             "levels": 8,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 256,
               "key": "decal:albedoA:256x256",
@@ -2970,7 +2982,7 @@
               "w": 256
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -2983,7 +2995,7 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 1312320,
+            "textureBytes": 1487296,
             "w": 128,
             "worstCountView": "block:-3,-3"
           },
@@ -3221,7 +3233,7 @@
             "tube_old"
           ],
           "id": "block:2,-2",
-          "materials": 167,
+          "materials": 173,
           "pools": [
             {
               "flatSlots": 2,
@@ -3335,7 +3347,7 @@
               "flatSlots": 0,
               "h": 128,
               "key": "decal:albedoA:128x128",
-              "layers": 44,
+              "layers": 50,
               "levels": 8,
               "source": {
                 "h": 256,
@@ -3631,6 +3643,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -3744,7 +3762,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 9729536,
+          "usedBytes": 9860768,
           "x": 600,
           "z": -600
         },
@@ -3765,7 +3783,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 169,
+          "materials": 175,
           "pools": [
             {
               "flatSlots": 2,
@@ -3879,7 +3897,7 @@
               "flatSlots": 0,
               "h": 128,
               "key": "decal:albedoA:128x128",
-              "layers": 47,
+              "layers": 53,
               "levels": 8,
               "source": {
                 "h": 256,
@@ -4176,6 +4194,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -4290,7 +4314,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 9565736,
+          "usedBytes": 9696968,
           "x": 0,
           "z": 0
         }
@@ -4298,7 +4322,7 @@
     },
     "T2": {
       "desktop": {
-        "allocatedBytes": 110279296,
+        "allocatedBytes": 113077248,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -4483,16 +4507,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 20984640,
-            "capacity": 60,
+            "allocatedBytes": 23782592,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 47,
+            "layers": 53,
             "levels": 10,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:1024x1024",
@@ -4500,7 +4524,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -4513,7 +4537,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 20973120,
+            "textureBytes": 23769536,
             "w": 512,
             "worstCountView": "block:-3,-3"
           },
@@ -4787,7 +4811,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -4955,7 +4979,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -5172,6 +5196,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -5302,7 +5332,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 84433472,
+          "usedBytes": 86530784,
           "x": 0,
           "z": -300
         },
@@ -5323,7 +5353,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -5491,7 +5521,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -5708,6 +5738,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -5838,13 +5874,13 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 84433472,
+          "usedBytes": 86530784,
           "x": 0,
           "z": 60
         }
       },
       "phone": {
-        "allocatedBytes": 91565312,
+        "allocatedBytes": 94363264,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -6029,16 +6065,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 20984640,
-            "capacity": 60,
+            "allocatedBytes": 23782592,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 47,
+            "layers": 53,
             "levels": 10,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:1024x1024",
@@ -6046,7 +6082,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -6059,7 +6095,7 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 20973120,
+            "textureBytes": 23769536,
             "w": 512,
             "worstCountView": "block:-3,-3"
           },
@@ -6333,7 +6369,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -6501,7 +6537,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -6718,6 +6754,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -6848,7 +6890,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 69898304,
+          "usedBytes": 71995616,
           "x": 0,
           "z": -300
         },
@@ -6869,7 +6911,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -7037,7 +7079,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -7254,6 +7296,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -7384,7 +7432,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 69898304,
+          "usedBytes": 71995616,
           "x": 0,
           "z": 60
         }
@@ -7392,7 +7440,7 @@
     },
     "T2M": {
       "desktop": {
-        "allocatedBytes": 44577920,
+        "allocatedBytes": 45278720,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -7722,16 +7770,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 5256000,
-            "capacity": 60,
+            "allocatedBytes": 5956800,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 256,
             "key": "decal:albedoA:256x256",
-            "layers": 47,
+            "layers": 53,
             "levels": 9,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 512,
               "key": "decal:albedoA:512x512",
@@ -7739,7 +7787,7 @@
               "w": 512
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -7752,7 +7800,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 5244480,
+            "textureBytes": 5943744,
             "w": 256,
             "worstCountView": "block:-3,-3"
           },
@@ -8026,7 +8074,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -8248,7 +8296,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "decal:albedoA:256x256",
-              "layers": 47,
+              "layers": 53,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -8519,6 +8567,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -8649,7 +8703,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 31898176,
+          "usedBytes": 32422624,
           "x": 0,
           "z": -300
         },
@@ -8670,7 +8724,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -8892,7 +8946,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "decal:albedoA:256x256",
-              "layers": 47,
+              "layers": 53,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -9163,6 +9217,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -9293,13 +9353,13 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 31898176,
+          "usedBytes": 32422624,
           "x": 0,
           "z": 0
         }
       },
       "phone": {
-        "allocatedBytes": 35658496,
+        "allocatedBytes": 36359296,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -9629,16 +9689,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 5256000,
-            "capacity": 60,
+            "allocatedBytes": 5956800,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 256,
             "key": "decal:albedoA:256x256",
-            "layers": 47,
+            "layers": 53,
             "levels": 9,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 512,
               "key": "decal:albedoA:512x512",
@@ -9646,7 +9706,7 @@
               "w": 512
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -9659,7 +9719,7 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 5244480,
+            "textureBytes": 5943744,
             "w": 256,
             "worstCountView": "block:-3,-3"
           },
@@ -9933,7 +9993,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -10155,7 +10215,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "decal:albedoA:256x256",
-              "layers": 47,
+              "layers": 53,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -10426,6 +10486,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -10556,7 +10622,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 25567296,
+          "usedBytes": 26091744,
           "x": 0,
           "z": -300
         },
@@ -10577,7 +10643,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -10799,7 +10865,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "decal:albedoA:256x256",
-              "layers": 47,
+              "layers": 53,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -11070,6 +11136,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -11200,7 +11272,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 25567296,
+          "usedBytes": 26091744,
           "x": 0,
           "z": 0
         }
@@ -11208,7 +11280,7 @@
     },
     "T3": {
       "desktop": {
-        "allocatedBytes": 178091136,
+        "allocatedBytes": 180889088,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -11468,16 +11540,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 20984640,
-            "capacity": 60,
+            "allocatedBytes": 23782592,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 47,
+            "layers": 53,
             "levels": 10,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:1024x1024",
@@ -11485,7 +11557,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -11498,7 +11570,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 20973120,
+            "textureBytes": 23769536,
             "w": 512,
             "worstCountView": "block:-3,-3"
           },
@@ -11842,7 +11914,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -12064,7 +12136,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -12335,6 +12407,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -12465,7 +12543,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 127556160,
+          "usedBytes": 129653472,
           "x": 0,
           "z": -300
         },
@@ -12486,7 +12564,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -12708,7 +12786,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -12979,6 +13057,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -13109,13 +13193,13 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 127556160,
+          "usedBytes": 129653472,
           "x": 0,
           "z": 60
         }
       },
       "phone": {
-        "allocatedBytes": 142424832,
+        "allocatedBytes": 145222784,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -13375,16 +13459,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 20984640,
-            "capacity": 60,
+            "allocatedBytes": 23782592,
+            "capacity": 68,
             "capacityLimited": false,
-            "fallbackBytes": 3840,
+            "fallbackBytes": 4352,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 47,
+            "layers": 53,
             "levels": 10,
-            "requestedCapacity": 60,
+            "requestedCapacity": 68,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:1024x1024",
@@ -13392,7 +13476,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 7680,
+            "tableBytes": 8704,
             "target": {
               "block": [
                 4,
@@ -13405,7 +13489,7 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 20973120,
+            "textureBytes": 23769536,
             "w": 512,
             "worstCountView": "block:-3,-3"
           },
@@ -13749,7 +13833,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -13971,7 +14055,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -14242,6 +14326,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -14372,7 +14462,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 102240320,
+          "usedBytes": 104337632,
           "x": 0,
           "z": -300
         },
@@ -14393,7 +14483,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 192,
           "pools": [
             {
               "flatSlots": 2,
@@ -14615,7 +14705,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedoA:512x512",
-              "layers": 47,
+              "layers": 53,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -14886,6 +14976,12 @@
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
+            "XD3D/xd3_d_food_grease",
+            "XD3D/xd3_d_market_litter",
+            "XD3D/xd3_d_oil_drips",
+            "XD3D/xd3_d_pole_base",
+            "XD3D/xd3_d_quan_spill",
+            "XD3D/xd3_d_wet_wash",
             "XD5/dec_crack_craze",
             "XD5/dec_crack_diag",
             "XD5/dec_crack_hair",
@@ -15016,7 +15112,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 102240320,
+          "usedBytes": 104337632,
           "x": 0,
           "z": 60
         }
@@ -15167,7 +15263,7 @@
     },
     {
       "file": "content/gfx/materials.json",
-      "sha256": "2ca5ba38c7fb27263f2addc3a5e8a5c19cc992db1a5223e8eac8f334e0564564"
+      "sha256": "1c1e6b5511159dcab2073ba7e08f653159d965c847dea56c03026898a400c9f3"
     },
     {
       "file": "content/gfx/shopfront/index.json",
@@ -15347,7 +15443,7 @@
     },
     {
       "file": "XB1/types_core.json.gz",
-      "sha256": "a6d4a43488272c37125324d560128c2e08dae43df98bdc9bf3acb1431aa1b957"
+      "sha256": "89164b0226b28b4321dd66cd37869a1e03f93362c0d3ad56e79662f714d5de3d"
     }
   ],
   "standardViewCount": 39,

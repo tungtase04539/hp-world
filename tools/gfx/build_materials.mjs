@@ -8,7 +8,7 @@ import { BUDGET } from '../../js/gfx/budget.js';
 import { brandHits } from '../ci_brand_grep.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 export function stable(o){return Array.isArray(o)?o.map(stable):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,stable(o[k])])):o;}
-const serial=o=>JSON.stringify(stable(o),null,2)+'\n';
+export const serial=o=>JSON.stringify(stable(o),null,2)+'\n';
 const entries=o=>Array.isArray(o)?o.map(r=>[r.id,r]):Object.entries(o??{});
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const map=(renderClass,tok)=>({renderClass,tok});
@@ -81,7 +81,23 @@ export function applyMaterialRepairs(catalog,provenance,repairs,source){
  if(source)for(const o of [c,p]){o.sources=o.sources.filter(s=>s.file!==source.file);o.sources.push(source);o.sources.sort((a,b)=>a.file.localeCompare(b.file));}
  return {catalog:c,provenance:p};
 }
-export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL('../../content/gfx/kits/',import.meta.url)),deferrals,repairs}={}){
+// The six street_budget decalRows are the owner-approved procedural overlay.
+const PROC_DECAL_ROWS=new Set(['xd3_d_oil_drips','xd3_d_quan_spill','xd3_d_food_grease','xd3_d_wet_wash','xd3_d_market_litter','xd3_d_pole_base']);
+export function applyProcDecals(catalog,provenance,proc,source){
+ if(proc?.schema!=='hp.gfx.proc-decals/1'||!Array.isArray(proc.rows))throw Error('INVALID_PROC_DECALS');
+ const c=structuredClone(catalog),p=structuredClone(provenance),tokens=new Set(c.tokens.map(t=>t.id)),seen=new Set();
+ const text=value=>typeof value==='string'&&value.trim().length>0;
+ for(const entry of proc.rows){
+  const r=entry?.material,v=entry?.provenance;
+  if(!r||!v||seen.has(r.uid)||r.pkg!=='XD3D'||r.uid!==r.pkg+'/'+r.id||!PROC_DECAL_ROWS.has(r.id)||v.uid!==r.uid||!tokens.has(r.tok)||r.kind!=='rgba'||r.renderClass!=='decal'||r.use!=='ground'||v.sourceKind!=='procedural'||v.visualTextCheck?.result!=='pass'||!text(v.visualTextCheck.by)||!text(v.visualTextCheck.at)||!text(v.promptRef)||!text(v.ledgerTag))throw Error('INVALID_PROC_DECAL_ROW');
+  seen.add(r.uid);c.decals=c.decals.filter(x=>x.uid!==r.uid);c.decals.push(structuredClone(r));p.rows=p.rows.filter(x=>x.uid!==r.uid);p.rows.push(structuredClone(v));
+ }
+ // Match applyMaterialRepairs and ingestion: uid order, then source file order.
+ c.decals.sort((a,b)=>a.uid.localeCompare(b.uid));p.rows.sort((a,b)=>a.uid.localeCompare(b.uid));
+ if(source)for(const o of [c,p]){o.sources=o.sources.filter(s=>s.file!==source.file);o.sources.push({...source});o.sources.sort((a,b)=>a.file.localeCompare(b.file));}
+ return {catalog:c,provenance:p};
+}
+export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL('../../content/gfx/kits/',import.meta.url)),deferrals,repairs,procDecals}={}){
  const sources=[];
  async function read(file,tag,fallback){try{const b=await fs.readFile(file);sources.push({file:tag,sha256:sha(b)});return JSON.parse(b);}catch(e){if(e.code==='ENOENT'&&fallback!==undefined)return fallback;throw e;}}
  async function inventory(dir,prefix){for(const entry of (await fs.readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const p=path.join(dir,entry.name),rel=prefix+'/'+entry.name;if(entry.isDirectory())await inventory(p,rel);else if(/\.(json|md)$/i.test(entry.name)){const b=await fs.readFile(p);sources.push({file:rel,sha256:sha(b)});}}}
@@ -149,11 +165,12 @@ export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL(
  let catalog={schema:'hp.gfx.materials/1',sources:uniqueSources,tokens,guards:Object.fromEntries(Object.entries(d1.guards??{}).filter(([,v])=>Array.isArray(v))),classMap,materials,decals,render,unmapped:{classes:[],wet},exclusions:exclusions.sort((a,b)=>(a.pkg+'/'+a.file).localeCompare(b.pkg+'/'+b.file)),ambiguities:ambiguities.sort((a,b)=>a.class.localeCompare(b.class)),familyClasses,families,paletteFamilies:Object.fromEntries(Object.entries(PALETTE_FAMILY_NO).map(([k,v])=>[k,kitIndex.kits.filter(f=>v.includes(f.familyNo)).map(f=>f.family)])),wetMapping:WET_MAP};
  let ground={schema:'hp.gfx.provenance/1',sources:uniqueSources,rows:provenance};
  if(repairs){const bytes=await fs.readFile(repairs),updated=applyMaterialRepairs(catalog,ground,JSON.parse(bytes),{file:'content/gfx/material_repairs.json',sha256:sha(bytes)});catalog=updated.catalog;ground=updated.provenance;}
+ if(procDecals){const bytes=await fs.readFile(procDecals),updated=applyProcDecals(catalog,ground,JSON.parse(bytes),{file:'content/gfx/proc_decals.json',sha256:sha(bytes)});catalog=updated.catalog;ground=updated.provenance;}
  for(const obj of [catalog,ground]){const hits=brandHits(serial(obj));if(hits.length)throw Error('BRAND_HITS:'+JSON.stringify(hits.slice(0,8)));}
  await fs.mkdir(out,{recursive:true});await fs.writeFile(path.join(out,'materials.json'),serial(catalog));await fs.writeFile(path.join(out,'provenance.json'),serial(ground));return catalog;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2),get=k=>args[args.indexOf(k)+1];
-  const c=await buildMaterials({design:get('--design'),xd6:get('--xd6'),out:get('--out'),...(args.includes('--kits')?{kits:get('--kits')}:{}),...(args.includes('--deferrals')?{deferrals:get('--deferrals')}:{}),...(args.includes('--repairs')?{repairs:get('--repairs')}:{})});
+  const c=await buildMaterials({design:get('--design'),xd6:get('--xd6'),out:get('--out'),...(args.includes('--kits')?{kits:get('--kits')}:{}),...(args.includes('--deferrals')?{deferrals:get('--deferrals')}:{}),...(args.includes('--repairs')?{repairs:get('--repairs')}:{}),...(args.includes('--proc-decals')?{procDecals:get('--proc-decals')}:{})});
  console.log(JSON.stringify({tokens:c.tokens.length,materials:c.materials.length,decals:c.decals.length,exclusions:c.exclusions.length,unmapped:c.unmapped}));
 }
