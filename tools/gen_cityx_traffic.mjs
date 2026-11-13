@@ -40,7 +40,9 @@ const wireNumber = value => Math.fround(value)===value ? value : +value.toFixed(
 export function cityxTrafficJSON(value) {
   function wire(v,key='') {
     if(typeof v==='number')return wireNumber(v);
-    if(!v||typeof v!=='object'||key==='plan')return v;
+    if(!v||typeof v!=='object')return v;
+    if(key==='plan')return {...v,...(v.coordination?{coordination:wire(v.coordination)}:{}),
+      ...(v.corridor?{corridor:{...v.corridor,from:wire(v.corridor.from)}}:{})};
     if(Array.isArray(v))return v.map(q=>wire(q));
     if(Array.isArray(v.nodes)&&Array.isArray(v.edges))return {...v,nodes:v.nodes,edges:v.edges.map(e=>({...e,
       sourceInterval:wire(e.sourceInterval),sourceArclength:wire(e.sourceArclength)}))};

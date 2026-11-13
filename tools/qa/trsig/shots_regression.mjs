@@ -69,7 +69,6 @@ for(const frame of near){
   assert.ok(line);
   const delta=[frame.eye[0]-line.x,frame.eye[2]-line.z];
   assert.ok(Math.abs(-delta[0]*line.tx-delta[1]*line.tz-8)<1e-6,'eye is 8 m upstream of the actual stop stripe');
-  const pole=net.signals.find(s=>s.entry===frame.pole.entry);
   assert.ok(Math.abs(delta[0]*line.tz-delta[1]*line.tx+.5)<1e-6,'eye stays in the approaching half of the road, towards its centre');
 }
 const checks=result.records.filter(r=>r.visibility&&r.view!=='driver-near');

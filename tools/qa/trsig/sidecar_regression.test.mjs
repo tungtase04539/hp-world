@@ -15,15 +15,15 @@ const read=()=>JSON.parse(gunzipSync(fs.readFileSync(artifact)));
 test('TRSIGFUFU serializes the reported x64/ARM pair identically, preserving Float32 bytes and timing',()=>{
   const data=read();assert.equal(data.core.serialisation.version,2);
   const arm={rad:26.71043655769337},x64={rad:26.710436557693374};
-  assert.equal(cityxTrafficJSON(arm),'\u007b"rad":26.7104365577}');
+  assert.equal(cityxTrafficJSON(arm),'{"rad":26.7104365577}');
   assert.equal(cityxTrafficJSON(x64),cityxTrafficJSON(arm));
   const array=Array.from(Float32Array.of(26.71043655769337,451.8864440917969));
   const graph={nodes:[{x:1/3}],edges:[{xs:array,sourceArclength:[arm.rad]}]};
-  const plan={off:1/3,C:72,walk:[[.1,.2]]};
+  const plan={off:1/3,C:72,walk:[[.1,.2]],coordination:{distance:x64.rad}};
   const wire=JSON.parse(cityxTrafficJSON({graph,plan}));
   assert.deepEqual(wire.graph.nodes,graph.nodes);
   assert.deepEqual(Buffer.from(Float32Array.from(wire.graph.edges[0].xs).buffer),Buffer.from(Float32Array.from(array).buffer));
-  assert.deepEqual(wire.plan,plan);
+  assert.deepEqual(wire.plan,{...plan,coordination:{distance:26.7104365577}});
   assert.equal(JSON.stringify(data),cityxTrafficJSON(data));
   const changed=structuredClone(data);changed.core.junctions[0].rad+=.000000000001;
   assert.throws(()=>validateCityxTraffic(changed),/noncanonical float/);
