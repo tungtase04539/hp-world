@@ -663,6 +663,25 @@ export function newStreetLifeStats() {
 // khoảng trống camera pano = hợp đồng W2-A (clearance.js) + 5 cm; bán kính THẬT của mô hình (đơn vị trước co giãn):
 // tán ô tròn R 1,45 / ô vuông 1,63 · nhóm hàng đất theo biến thể [sạp, mẹt, sọt, bạt đất, bao tải, ghế đẩu] (nửa đường chéo khung bao)
 const CAM_R = CLEAR.PANO_R + 0.05, UMB_R = 1.45, UMB_SQ_R = 1.63, GR = [0.78, 1.1, 0.85, 1.05, 0.6, 0.25];
+// Vendor stool and customer share one certified point beside their own stall.
+// All queries are injected so the placement can be swept without a world/DOM.
+export function vendorSeatSpot({fac,latG,stallAlong=0,H,toWorld=(lat,along)=>[lat,along],clear=()=>true,blocked=()=>false}) {
+  const lat=Math.max(fac-.95,Math.min(fac-.55,latG+.45));
+  if(lat<latG)return null;
+  const [sx,sz]=toWorld(latG,stallAlong);
+  for(const along of [stallAlong+.75,stallAlong-.75]){
+    const [x,z]=toWorld(lat,along);
+    if(blocked(x,z)||!clear(x,z))continue;
+    let safe=true;
+    // Include the twelve required directions and their bisectors; a narrow
+    // footprint corner can fall between the original thirty-degree probes.
+    for(let k=0;k<24;k++)if(!clear(x+Math.cos(k*Math.PI/12)*.5,z+Math.sin(k*Math.PI/12)*.5)){safe=false;break;}
+    if(!safe)continue;
+    const angle=Math.atan2(sx-x,sz-z)-H,delta=Math.atan2(Math.sin(angle),Math.cos(angle));
+    return {lat,along,heading:H+Math.max(-.35,Math.min(.35,delta))};
+  }
+  return null;
+}
 export function placeStreetLife(P) {
   const { sides, CELL, cellPos, hash3, inBuilding, obst, flat, roadIdx, nearPano, onCarriage, XS, OCC } = P;
   const placeLegacy = (category, S, k, place) => {
@@ -851,11 +870,15 @@ export function placeStreetLife(P) {
           }
           // người bán ngồi ghế đẩu phía mặt tiền, quay ra đường
           if (hash3(x, z, 320) < (lv === 3 ? 0.75 : lv === 2 ? 0.62 : 0.45)) {
-            const vl = Math.min(X.fac - 0.35, latG + 0.8);
-            const [vx, vz] = P2(vl, 0.9);
-            if (okAt(S, vx, vz, 0.3) && !obst.hit(vx, vz, 0.05)) {
-              groundI.push({ x: vx, z: vz, heading: H, v: 5, col: pick(STOOL, hash3(vx, vz, 321)) });
-              P.lists.sitI.push({ x: vx, z: vz, heading: H + (hash3(vx, vz, 322) - 0.5) * 0.6, yo: -0.03, vendor: 1 });
+            const spot = vendorSeatSpot({fac:X.fac,latG,stallAlong:.25+(gu-.5)*.4,H,toWorld:P2,clear:(x,z)=>{
+              for(const dx of [-.035,0,.035])for(const dz of [-.035,0,.035])if(inBuilding(x+dx,z+dz))return false;
+              return true;
+            },
+              blocked:(x,z)=>!okAt(S,x,z,.3)||obst.hit(x,z,.05)});
+            if (spot) {
+              const [vx, vz] = P2(spot.lat, spot.along);
+              groundI.push({ x: vx, z: vz, heading: spot.heading, v: 5, col: pick(STOOL, hash3(vx, vz, 321)) });
+              P.lists.sitI.push({ x: vx, z: vz, heading: spot.heading, roadHeading: H, yo: -0.03, vendor: 1 });
               obst.add(vx, vz, 0.3); st.vendors++;
             }
           }

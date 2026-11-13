@@ -207,7 +207,7 @@ test('SC07 ships all school content once and uses literal registered table loads
 
 test('SC07 flag-off source identity and zero new text or brand findings', () => {
   assert.equal(createHash('sha256').update(worldSource.replace(/^[ \t]*\/\/ SCHOOLS2011:begin (?:flag|claim|init|legacy)\n[\s\S]*?^[ \t]*\/\/ SCHOOLS2011:end\n/gm, '')).digest('hex'),
-    '1a81bb4f0d192907bd4b42dc3ed4e050682534f2e8abc58d91447191f36f9f9a');
+    '2216e6f14ae18ad4ebbe7f0016f40d49daa4a24c68061a878e4f0a82202f4151'); // CIFIX72: TRSIG removals, OPSQFIXF and RG4a
   assert.deepEqual(blocks.map(m => m[1]), ['flag', 'flag', 'legacy', 'claim', 'init']);
   const flagSource = read('js/schools/flag.js');
   const imports = [...flagSource.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
