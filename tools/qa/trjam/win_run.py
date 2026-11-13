@@ -24,6 +24,9 @@ def main():
     for name, value in [('CD9_ATTACH', inputs / 'CD10'), ('CD9_EVIDENCE', out / 'ev'),
                         ('CD9_SOURCES', out / 'src'), ('TMPDIR', out / 'tmp')]:
         os.environ.setdefault(name, str(value))
+    # Node's Windows os.tmpdir() reads TEMP/TMP rather than TMPDIR.
+    os.environ['TEMP'] = os.environ['TMPDIR']
+    os.environ['TMP'] = os.environ['TMPDIR']
     os.environ['TRJAM_SIDECAR'] = '1'
     import win_fcntl
     sys.modules['fcntl'] = win_fcntl
