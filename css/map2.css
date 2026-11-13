@@ -131,6 +131,9 @@ html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-
 @keyframes experienceHint{50%{box-shadow:0 0 18px #ffc668}}
 @media(prefers-reduced-motion:reduce){.experienceSign.first{animation:none}}
 #experienceHelp{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50;pointer-events:none;max-width:min(88vw,420px);padding:10px 14px;border:1px solid var(--pc-color-sun,#ffd178);border-radius:12px;background:var(--pc-color-deep,#092a2e);color:var(--pc-color-cream,#fff3db);font:600 13px/1.4 system-ui;box-shadow:0 4px 18px #09262b88}
+/* A sign's approach notice must remain readable while the context hint is busy. */
+#experienceApproach{position:fixed;left:50%;bottom:max(160px,calc(env(safe-area-inset-bottom) + 160px));transform:translateX(-50%);z-index:950;pointer-events:none;width:max-content;max-width:min(88vw,420px);box-sizing:border-box;padding:10px 14px;border:1px solid var(--line,#ffd178);border-radius:12px;background:var(--glass-solid,#092a2e);color:var(--ink,#fff3db);font:600 13px/1.4 var(--font-ui,system-ui);box-shadow:var(--shadow-1,0 4px 18px #09262b88)}
+body:has(#experienceApproach:not([hidden])) :is(#resident-coach,#coach-overlay,#prompt){visibility:hidden!important}
 #map2Place span{flex:1;min-width:100px}
 #map2Pins{flex-wrap:wrap;max-width:none}
 #map2Options{margin-top:8px}

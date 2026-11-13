@@ -49,8 +49,8 @@ export function init(game,options={}){
   }
   const message=text=>game.ui?.toast?.(text);
   const load=options.load||(()=>import('./kite_world.js'));
-  const entry={kind:'kite',label:'',d:0,run:()=>open({spotId:nearest(game.pState.pos)?.id})},entries=[entry];
-  const way={kind:'kite',label:'',d:0,spot:'',run:()=>open({spotId:way.spot})},ways=[way];
+  const entry={kind:'kite',experienceSource:'',experienceKind:'kite',label:'',d:0,run:()=>open({spotId:nearest(game.pState.pos)?.id})},entries=[entry];
+  const way={kind:'kite',experienceSource:'',experienceKind:'kite',label:'',d:0,spot:'',run:()=>open({spotId:way.spot})},ways=[way];
   const wayLabels=LEGACY.map(x=>['<b>E</b> — Đường tới bãi thả diều: '+x.s.vi,'<b>E</b> — Way to the kite field: '+x.s.en]);
   // @frame
   function nearest(pos){
@@ -141,11 +141,11 @@ export function init(game,options={}){
     if(!s){
       for(let i=0;i<LEGACY.length;i++){
         const q=Math.hypot(pos.x-LEGACY[i].f.x,pos.z-LEGACY[i].f.z);
-        if(q<=85){way.spot=LEGACY[i].s.id;way.label=wayLabels[i][en()?1:0];way.d=q;return ways;}
+        if(q<=85){way.experienceSource=LEGACY[i].f.id;way.spot=LEGACY[i].s.id;way.label=wayLabels[i][en()?1:0];way.d=q;return ways;}
       }
       return null;
     }
-    entry.label=labels[KITE_SPOTS.indexOf(s)][en()?1:0];entry.d=Math.hypot(pos.x-s.x,pos.z-s.z);
+    entry.experienceSource=s.id;entry.label=labels[KITE_SPOTS.indexOf(s)][en()?1:0];entry.d=Math.hypot(pos.x-s.x,pos.z-s.z);
     return entries;
   }
   // @endframe
