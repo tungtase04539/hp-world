@@ -8,17 +8,19 @@ import {openGame} from '../launch.mjs';
 import {staticServer,enterSolo,abba,validRow} from '../gfx/perf_gate_lib.mjs';
 import {decodePng} from '../gfx/png.mjs';
 import {SITE} from '../../../js/nq/site.js';
-import {VARIANTS,THRESHOLDS,planTour,tourQuery,ssim,roomVerdict,yardLimit,fpsVerdict,manifestCheck} from './tour_lib.mjs';
+import {VARIANTS,THRESHOLDS,TOUR_ASSETS_SHA,planTour,tourQuery,ssim,roomVerdict,yardLimit,fpsVerdict,manifestCheck} from './tour_lib.mjs';
 
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const GOLDENS=path.join(ROOT,'tests/nq/goldens');
+const INTERIOR=JSON.parse(fs.readFileSync(path.join(ROOT,'content/nq/interior.json'),'utf8'));
+const CELLS=Object.fromEntries(['hanh_lang','truyen_thong','lop_hoc','hoi_truong'].map(id=>['nq_'+id,JSON.parse(fs.readFileSync(path.join(ROOT,'content/nq/rooms',id+'.json'),'utf8'))]));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const median=values=>quantile(values,.5);
 function quantile(values,p) {const a=values.filter(Number.isFinite).sort((a,b)=>a-b);if(!a.length)return null;const i=(a.length-1)*p,lo=Math.floor(i);return a[lo]+(a[Math.ceil(i)]-a[lo])*(i-lo);}
 function json(file,value) {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');}
 function netSnapshot(g) {
   const paths=g.networkRequests.map(value=>new URL(value).pathname);
-  return {requests:paths,failedResponses:g.failedResponses,failures:g.networkFailures.map(row=>({path:new URL(row.url).pathname,error:row.error})),syncRequests:paths.filter(p=>p.startsWith('/v1/nq/')),nqErrors:g.failedResponses.filter(r=>/^\/(?:js\/nq\/|content\/nq\/|css\/nq\.css$)/.test(r.path)),errors:g.errors.slice()};
+  return {assetsSha:TOUR_ASSETS_SHA,requests:paths,http4xx:g.failedResponses.slice(),failedResponses:g.failedResponses.slice(),nonLoopbackRequests:g.networkRequests.map(value=>new URL(value)).filter(url=>/^https?:$/.test(url.protocol)&&url.hostname!=='127.0.0.1').map(url=>({origin:url.origin,path:url.pathname})),failures:g.networkFailures.map(row=>({path:new URL(row.url).pathname,error:row.error})),syncRequests:paths.filter(p=>p.startsWith('/v1/nq/')),nqErrors:g.failedResponses.filter(r=>/^\/(?:js\/nq\/|content\/nq\/|css\/nq\.css$)/.test(r.path)),errors:g.errors.slice()};
 }
 async function loadGate(out,phase) {
   const started=Date.now(),limit=os.cpus().length*1.5;
@@ -33,6 +35,14 @@ async function loadGate(out,phase) {
 }
 async function settle(g) {
   await g.cleanUI();
+  const before=await g.pg.locator('#coach-overlay,#resident-coach').evaluateAll(elements=>elements.some(el=>el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&el.getBoundingClientRect().width>0));
+  const taps=[];
+  for(const selector of ['#coach-overlay .lean-coach-close','[data-coach="resident.later"]'])if(await g.pg.locator(selector).first().isVisible()) {
+    await g.pg.locator(selector).first().click();
+    const tap={method:'player button',selector,reason:'dismiss visible base coach through its shipped control'};
+    taps.push(tap);g.nq14EntryTaps.push(tap);console.log('NQ14_TAP '+JSON.stringify(tap));
+  }
+  g.nq14Coach={visibleBeforeDismiss:before,taps};
   await g.pg.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
   await g.pg.waitForTimeout(1500);
 }
@@ -74,6 +84,13 @@ async function boot(server,variant,phase,enabled,sync,out,observeText=true) {
     const identity=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)};});
     g.nq14Identity=identity;
     if(identity.tier!==variant.tier||!identity.gpu||!validRow(identity.gpu)||!validRow(identity.renderer)||!/Apple/.test(identity.gpu+' '+identity.renderer))throw Error('Native Apple GPU/tier gate failed: '+JSON.stringify(identity));
+    if(enabled)await g.pg.evaluate(()=>{
+      const renderer=window.__hp.renderer,render=renderer.render;
+      renderer.render=function(scene,camera){
+        if(scene.children.some(o=>o.name==='nq-player')){window.__nq14RoomScene=scene;window.__nq14RoomCamera=camera;}
+        return render.call(this,scene,camera);
+      };
+    });
     return g;
   } catch(error) {
     if(g){json(path.join(out,'boot-failure.json'),{message:error.message,...netSnapshot(g)});await g.close();}
@@ -101,7 +118,7 @@ async function measure(g,cell) {
           const sc=shadowCalls,st=shadowTris,c=renderer.info.render.calls,t=renderer.info.render.triangles;
           const value=original.call(this,scene,camera);
           if(own){
-            window.__nq14RoomScene=scene;
+            window.__nq14RoomScene=scene;window.__nq14RoomCamera=camera;
             const at=performance.now(),dc=shadowCalls-sc,dt=shadowTris-st;
             samples.push({calls:Math.max(0,renderer.info.render.calls-(renderer.info.autoReset?0:c+dc)),tris:Math.max(0,renderer.info.render.triangles-(renderer.info.autoReset?0:t+dt)),shadowCalls:dc,shadowTris:dt,frame:previous===null?null:at-previous});previous=at;
             if(samples.length===30){clearTimeout(timer);renderer.render=original;resolve();}
@@ -122,6 +139,83 @@ async function textAudit(g) {
     return {fontsOk,svgViText:[...document.querySelectorAll('svg text,svg tspan')].filter(el=>/[À-ỹ]/u.test(el.textContent)).map(el=>el.textContent),nonNfc:strings.filter(s=>s!==s.normalize('NFC')),domStrings:strings};
   });
 }
+async function uiAudit(g,scene) {
+  return g.pg.evaluate(async({scene,cell,help})=>{
+    const visible=el=>!!el&&el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;
+    const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+    const keyHints=[],roots=[...document.querySelectorAll('.nqInteriorPanel,[data-nq-controls],[data-nq-reader],[data-nq-caption],.nqBoardOverlay,.nqWallOverlay,[aria-labelledby="nq-role-title"]')];
+    const seen=new Set();
+    for(const root of roots){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(walker.nextNode()){
+      const node=walker.currentNode,text=node.nodeValue.trim();
+      if(!seen.has(node)&&visible(node.parentElement)&&(text.includes('WASD')||text.includes('E \u00b7 ')||text.includes(help)))keyHints.push(text);
+      seen.add(node);
+    }}
+    const title=document.querySelector('.nqTitleChip .nqTitle'),close=[...document.querySelectorAll('.nqDialogClose')].find(visible);
+    const result={touch:document.body.classList.contains('touch'),keyHints,roomTitle:cell?title?.textContent?.trim()??null:null,expectedRoomTitle:cell?.strings?.title?.vi??null,closeBtn:scene.id==='wall'&&close?rect(close):null,focus:null,viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio}};
+    if(!cell)return result;
+    const T=await import('/lib/three.module.js'),root=window.__nq14RoomScene,camera=window.__nq14RoomCamera;
+    if(!root||!camera)throw Error('Missing adopted room scene/camera for focus');
+    root.updateMatrixWorld(true);const box=new T.Box3(),names=[];
+    const cluster=kind=>{
+      const rects=cell.rects.filter(r=>kind==='stage'?['stage_platform','backdrop'].includes(r.prop):kind==='slot'?r.prop==='slot':(r.key??r.prop)===kind);
+      for(const r of rects){const a=(r.o?.rot??0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),x=r.x+r.w/2,z=r.z+r.d/2,w=(r.w*c+r.d*s)/2,d=(r.w*s+r.d*c)/2;
+        box.expandByPoint(new T.Vector3(x-w,0,z-d));box.expandByPoint(new T.Vector3(x+w,kind==='stage'?Math.min(cell.H,5):kind.startsWith('panel_')?3:2.6,z+d));names.push(r.id);
+      }
+    };
+    if(scene.id==='nq_lop_hoc')root.traverse(o=>{if(o.userData.nqChalk){box.union(new T.Box3().setFromObject(o));names.push(o.name||'nqChalk');}});
+    else if(scene.id==='nq_hoi_truong'){cluster('stage');root.traverse(o=>{if(o.name==='nq_hall_backdrop'){box.union(new T.Box3().setFromObject(o));names.push(o.name);}});}
+    else if(scene.id==='nq_truyen_thong'){
+      const player=window.__hp.nq.state().room?.player;
+      if(!player)throw Error('Missing exhibit viewing position');
+      const groups=[...new Set(cell.rects.filter(r=>r.prop==='exhibit').map(r=>r.key??r.prop))];
+      const nearest=groups.map(kind=>{
+        const rects=cell.rects.filter(r=>(r.key??r.prop)===kind),left=Math.min(...rects.map(r=>r.x)),right=Math.max(...rects.map(r=>r.x+r.w)),top=Math.min(...rects.map(r=>r.z)),bottom=Math.max(...rects.map(r=>r.z+r.d));
+        const dx=Math.max(left-player.x,0,player.x-right),dz=Math.max(top-player.z,0,player.z-bottom);
+        return {kind,distance:dx*dx+dz*dz};
+      }).sort((a,b)=>a.distance-b.distance)[0];
+      if(!nearest)throw Error('Missing exhibit cluster');cluster(nearest.kind);
+    }
+    else cluster('slot');
+    if(box.isEmpty())throw Error('Missing room focus '+scene.id);
+    const points=[];
+    for(let i=0;i<8;i++){const p=new T.Vector3(i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z).project(camera);points.push({x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,z:p.z});}
+    const bounds={left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.min(...points.map(p=>p.y)),bottom:Math.max(...points.map(p=>p.y))};
+    const selectors=['[data-nq-controls] > *','.nqTitleChip','.nqCommandBar','.nqMoveButtons','[data-nq-caption]','#coach-overlay .coach-tip','#coach-overlay .coach-ring','#resident-coach','#toast'];
+    const hud=selectors.flatMap(selector=>[...document.querySelectorAll(selector)].filter(visible).flatMap(el=>{
+      const r=rect(el);
+      if(el.classList.contains('coach-ring')){const b=parseFloat(getComputedStyle(el).borderTopWidth)+2;return [{selector:selector+' top',...r,bottom:r.top+b},{selector:selector+' bottom',...r,top:r.bottom-b},{selector:selector+' left',...r,right:r.left+b},{selector:selector+' right',...r,left:r.right-b}];}
+      return [{selector,...r}];
+    }));
+    const intersections=hud.filter(r=>Math.min(bounds.right,r.right)>Math.max(bounds.left,r.left)&&Math.min(bounds.bottom,r.bottom)>Math.max(bounds.top,r.top));
+    result.focus={world:{min:box.min.toArray(),max:box.max.toArray()},names,points,...bounds,hud,intersections,inViewport:bounds.left>=0&&bounds.top>=0&&bounds.right<=innerWidth&&bounds.bottom<=innerHeight&&points.every(p=>p.z>=-1&&p.z<=1),tolerancePx:0};
+    return result;
+  },{scene,cell:CELLS[scene.cell]??null,help:INTERIOR.help.vi});
+}
+async function flagpoleCrop(g,out,id,full) {
+  const projection=await g.pg.evaluate(async site=>{
+    const T=await import('/lib/three.module.js'),points=[];
+    // The full pole column, including the low gathering cloth and the raised cloth.
+    for(const x of [-1.8,1.8])for(const z of [-1.8,1.8])for(const y of [0,site.flagpole.h]){
+      const p=new T.Vector3(site.flagpole.x+x,(site.groundY??2)+y,site.flagpole.z+z).project(window.__hp.camera);points.push({x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,z:p.z});
+    }
+    return {points,left:Math.max(0,Math.floor(Math.min(...points.map(p=>p.x)))),right:Math.min(innerWidth,Math.ceil(Math.max(...points.map(p=>p.x)))),top:Math.max(0,Math.floor(Math.min(...points.map(p=>p.y)))),bottom:Math.min(innerHeight,Math.ceil(Math.max(...points.map(p=>p.y)))),dpr:devicePixelRatio};
+  },SITE);
+  const png=decodePng(full),x0=Math.max(0,Math.round(projection.left*projection.dpr)),y0=Math.max(0,Math.round(projection.top*projection.dpr)),x1=Math.min(png.width,Math.round(projection.right*projection.dpr)),y1=Math.min(png.height,Math.round(projection.bottom*projection.dpr));
+  const components=[],seen=new Uint8Array(png.width*png.height),red=i=>png.data[i*4]>150&&png.data[i*4+1]<90&&png.data[i*4+2]<90;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const start=y*png.width+x;if(seen[start]||!red(start))continue;
+    const queue=[start];seen[start]=1;let left=x,right=x,top=y,bottom=y;
+    for(let n=0;n<queue.length;n++){const at=queue[n],px=at%png.width,py=Math.floor(at/png.width);left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+      for(const dy of [-1,0,1])for(const dx of [-1,0,1]){const nx=px+dx,ny=py+dy,i=ny*png.width+nx;if(nx<x0||nx>=x1||ny<y0||ny>=y1||seen[i]||!red(i))continue;seen[i]=1;queue.push(i);}
+    }
+    if(queue.length>=12)components.push({pixels:queue.length,left,right,top,bottom});
+  }
+  if(x1>x0&&y1>y0){
+    const data=await g.pg.evaluate(async({image,box})=>{const img=new Image();img.src=image;await img.decode();const c=document.createElement('canvas');c.width=(box.x1-box.x0)*2;c.height=(box.y1-box.y0)*2;c.getContext('2d').drawImage(img,box.x0,box.y0,box.x1-box.x0,box.y1-box.y0,0,0,c.width,c.height);return c.toDataURL('image/png');},{image:'data:image/png;base64,'+full.toString('base64'),box:{x0,y0,x1,y1}});
+    fs.writeFileSync(path.join(out,id+'-flagpole-2x.png'),Buffer.from(data.split(',')[1],'base64'));
+  }
+  return {kind:'flagpole',scale:2,projection,sourcePixels:{x0,y0,x1,y1},cloths:components.length,components,method:'8-connected RGB r>150 g<90 b<90; area>=12 source pixels; projected pole column +/-1.8 world metres; no component filtering'};
+}
 async function crops(g,scene,out,full) {
   const textures=await g.pg.evaluate(id=>{
     const hp=window.__hp,root=id.startsWith('nq_')||id==='wall'?window.__nq14RoomScene:hp.scene,result=[];
@@ -132,10 +226,11 @@ async function crops(g,scene,out,full) {
         if(o.name==='nq_yard_atlas'&&(id==='gate'||id.startsWith('yard_')))kind='banner';
         if(o.userData?.nqChalk&&id==='nq_lop_hoc')kind='blackboard';
         if(o.name==='nq_exhibit_surfaces'&&id==='nq_truyen_thong')kind='exhibit';
+        if(o.name==='nq_hall_backdrop'&&id==='nq_hoi_truong')kind='backdrop';
         if(id==='wall'&&o.geometry?.type==='PlaneGeometry'&&o.geometry.parameters?.width===12)kind='wall';
         if(kind&&!result.some(row=>row.kind===kind)){
           // A true 2x crop from the original texture; no lettering is redrawn by QA.
-          const w=Math.min(1024,c.width),h=Math.min(512,c.height),crop=document.createElement('canvas');crop.width=w*2;crop.height=h*2;crop.getContext('2d').drawImage(c,0,0,w,h,0,0,w*2,h*2);result.push({kind,w,h,text:c.__nq14Text??[],png:crop.toDataURL('image/png')});
+          const w=c.width,h=c.height,crop=document.createElement('canvas');crop.width=w*2;crop.height=h*2;crop.getContext('2d').drawImage(c,0,0,w,h,0,0,w*2,h*2);result.push({kind,w,h,text:c.__nq14Text??[],png:crop.toDataURL('image/png')});
         }
       }
     });return result;
@@ -145,21 +240,27 @@ async function crops(g,scene,out,full) {
     const box=await g.pg.locator('[aria-labelledby="nq-role-title"]').boundingBox();
     if(box){const png=await g.pg.evaluate(async({data,box,dpr})=>{const img=new Image();img.src=data;await img.decode();const c=document.createElement('canvas');c.width=Math.round(box.width*2);c.height=Math.round(box.height*2);c.getContext('2d').drawImage(img,box.x*dpr,box.y*dpr,box.width*dpr,box.height*dpr,0,0,c.width,c.height);return c.toDataURL('image/png');},{data:'data:image/png;base64,'+full.toString('base64'),box,dpr:await g.pg.evaluate(()=>devicePixelRatio)});fs.writeFileSync(path.join(out,'picker-text-2x.png'),Buffer.from(png.split(',')[1],'base64'));textures.push({kind:'picker'});}
   }
-  return textures.map(({kind,w,h,text})=>({kind,w,h,text,scale:2}));
+  const result=textures.map(({kind,w,h,text})=>({kind,w,h,text,scale:2}));
+  if(scene.id.startsWith('yard_')||scene.id==='uniform')result.push(await flagpoleCrop(g,out,scene.id,full));
+  return result;
 }
 async function shot(g,variant,scene,mode,out) {
   await settle(g);
-  const measured=await measure(g,scene.cell),audit=await textAudit(g),dir=path.join(out,'shots',variant.id);fs.mkdirSync(dir,{recursive:true});
+  const measured=await measure(g,scene.cell),audit=await textAudit(g),fit=await uiAudit(g,scene),dir=path.join(out,'shots',variant.id);fs.mkdirSync(dir,{recursive:true});
   const full=await g.pg.screenshot({path:path.join(dir,`${scene.id}.png`),timeout:30000});
   const small=await g.pg.evaluate(async data=>{
     const image=new Image();image.src=data;await image.decode();const c=document.createElement('canvas'),scale=192/Math.max(image.width,image.height);c.width=Math.round(image.width*scale);c.height=Math.round(image.height*scale);c.getContext('2d').drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png');
   },'data:image/png;base64,'+full.toString('base64'));
   const bytes=Buffer.from(small.split(',')[1],'base64'),png=decodePng(bytes),golden=path.join(GOLDENS,variant.id,`${scene.id}.png`);
   fs.writeFileSync(path.join(dir,`${scene.id}-192.png`),bytes);
-  const row={scene:scene.id,variant:variant.id,class:scene.class,...g.nq14Identity,...measured,...audit,errors:g.errors.slice(),crops:await crops(g,scene,dir,full),state:await g.pg.evaluate(()=>window.__hp.nq.state()),pass:true};
-  row.manifest={scene:scene.id,variant:variant.id,class:scene.class,w:png.width,h:png.height,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length};
+  const row={scene:scene.id,variant:variant.id,class:scene.class,assetsSha:TOUR_ASSETS_SHA,...g.nq14Identity,...measured,...audit,...fit,coach:g.nq14Coach.visibleBeforeDismiss,coachTaps:g.nq14Coach.taps,http4xx:g.failedResponses.slice(),errors:g.errors.slice(),crops:await crops(g,scene,dir,full),state:await g.pg.evaluate(()=>window.__hp.nq.state()),pass:true};
+  row.manifest={scene:scene.id,variant:variant.id,class:scene.class,w:png.width,h:png.height,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,assetsSha:TOUR_ASSETS_SHA,bootErrors:g.errors.length};
   if(scene.cell){row.roomVerdict=roomVerdict(row.tier,row);row.pass&&=row.roomVerdict.pass;}
-  row.pass&&=row.fontsOk&&!row.svgViText.length&&!row.nonNfc.length&&!row.errors.length&&Number.isFinite(row.frameP50)&&row.frameP50>0;
+  row.pass&&=row.fontsOk&&!row.svgViText.length&&!row.nonNfc.length&&!row.errors.length&&!row.http4xx.length&&Number.isFinite(row.frameP50)&&row.frameP50>0;
+  row.pass&&=!row.touch||!row.keyHints.length;
+  if(scene.cell)row.pass&&=row.roomTitle===row.expectedRoomTitle&&row.focus.inViewport&&!row.focus.intersections.length;
+  if(scene.id==='wall'&&row.touch)row.pass&&=!!row.closeBtn&&row.closeBtn.width>=44&&row.closeBtn.height>=44;
+  const flagpole=row.crops.find(c=>c.kind==='flagpole');if(flagpole)row.pass&&=flagpole.cloths===1;
   const cropKind={gate:'banner',nq_lop_hoc:'blackboard',nq_truyen_thong:'exhibit',wall:'wall',picker:'picker'}[scene.id];
   if(cropKind){row.textCropPresent=row.crops.some(c=>c.kind===cropKind);row.pass&&=row.textCropPresent;}
   if(scene.id==='nq_lop_hoc'){
@@ -257,7 +358,17 @@ async function tour(options,server) {
       if(phase==='flag')await flagTour(g,variant,mode,out,wanted,rows,taps);
       else {await yardCamera(g);rows.push(await shot(g,variant,planTour().find(s=>s.id===`yard_${phase}`),mode,out));}
     } catch(error) {record.failure=error.message;console.error(`NQ14_FINDING ${variant.id}/${phase}: ${error.message}`);if(error.nq14FatalBoot)throw error;}
-    finally {if(g){record.entryTaps=g.nq14EntryTaps;await g.close();Object.assign(record,netSnapshot(g));}json(path.join(out,'boots.json'),boots);json(path.join(out,'rows.json'),rows);json(path.join(out,'taps.json'),taps);}
+    finally {
+      if(g){
+        record.entryTaps=g.nq14EntryTaps;Object.assign(record,g.nq14Identity);await g.close();Object.assign(record,netSnapshot(g));
+        for(const row of rows.filter(r=>r.variant===variant.id&&planTour().find(s=>s.id===r.scene).boot===phase)){
+          row.errors=record.errors.slice();row.http4xx=record.http4xx.slice();row.manifest.bootErrors=record.errors.length;
+          row.pass&&=!record.errors.length&&!record.http4xx.length;
+          json(path.join(out,'shots',variant.id,row.scene+'.json'),row);
+        }
+      }
+      json(path.join(out,'boots.json'),boots);json(path.join(out,'rows.json'),rows);json(path.join(out,'taps.json'),taps);
+    }
   }
   if(mode==='record') {
     let previous=[];try{previous=JSON.parse(fs.readFileSync(path.join(GOLDENS,'manifest.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
@@ -266,9 +377,35 @@ async function tour(options,server) {
     json(path.join(GOLDENS,'manifest.json'),manifest);
   }
   const expected=variants.length*planTour().filter(s=>wanted.has(s.id)).length;
-  const pass=rows.length===expected&&rows.every(r=>r.pass)&&boots.every(b=>!b.failure&&!b.errors?.length&&!b.nqErrors?.length&&!b.syncRequests?.length);
+  const pass=rows.length===expected&&rows.every(r=>r.pass)&&boots.every(b=>!b.failure&&!b.errors?.length&&!b.http4xx?.length&&!b.syncRequests?.length);
   json(path.join(out,'summary.json'),{mode,expected,actual:rows.length,pass,boots:boots.length,findings:boots.filter(b=>b.failure)});
   return pass;
+}
+async function syncProof(out,server) {
+  const boots=[],variant=VARIANTS.find(v=>v.id==='t2');
+  for(const sync of ['default','1']) {
+    let g;const record={variant:'t2',scene:'gate',sync,query:tourQuery(2,'flag',true,sync)};boots.push(record);
+    try {
+      console.log('NQ14_SYNC_BOOT '+sync);
+      g=await boot(server,variant,'flag',true,sync,out);
+      const gate=SITE.gateWalkways[0];record.anchor={x:gate.x,z:gate.z};
+      await teleport(g,gate,Math.atan2(gate.x-gate.inner.x,gate.z-gate.inner.z),.16,10);await settle(g);
+      record.position=await g.pg.evaluate(()=>({x:window.__hp.pState.pos.x,z:window.__hp.pState.pos.z}));
+      record.gateDistance=Math.hypot(record.position.x-gate.x,record.position.z-gate.z);
+      await g.pg.screenshot({path:path.join(out,sync+'-gate.png')});
+      record.module=await g.pg.evaluate(async()=>{
+        await window.__hp.nq.ready;
+        const m=await import('/js/nq/flag.js');
+        return {NQ_SYNC_DEFAULT:m.NQ_SYNC_DEFAULT,enabled:m.nqSyncEnabled(location.search),hasServerOverride:new URL(location.href).searchParams.has('server')};
+      });
+      await g.pg.waitForTimeout(2000);Object.assign(record,g.nq14Identity);
+    }catch(error){record.failure=error.message;if(error.nq14FatalBoot)throw error;}
+    finally{if(g){record.entryTaps=g.nq14EntryTaps;await g.close();Object.assign(record,netSnapshot(g));}json(path.join(out,'boots.json'),boots);}
+    record.pass=!record.failure&&record.gateDistance<=1&&record.module?.hasServerOverride===false&&record.module.NQ_SYNC_DEFAULT===false&&record.module.enabled===(sync==='1')&&!record.errors?.length&&!record.http4xx?.length&&(sync!=='default'||!record.syncRequests.length&&!record.nonLoopbackRequests.length);
+    json(path.join(out,'boots.json'),boots);
+  }
+  const summary={pass:boots.length===2&&boots.every(b=>b.pass),boots:boots.length,default:boots[0],control:boots[1],netLevelProof:'tests/nq/nqsyncoff.test.mjs must independently pass; solo has no live WS session'};
+  json(path.join(out,'summary.json'),summary);console.log('NQ14_SYNC_PROOF pass='+summary.pass);return summary.pass;
 }
 async function perf(options,server) {
   const rows=[],boots=[],out=options.out;
@@ -282,9 +419,9 @@ async function perf(options,server) {
       try {
         console.log(`NQ14_PERF tier=${tier} run=${slot.run} side=${slot.side}`);
         g=await boot(server,variant,'confetti',on,'0',out,false);await yardCamera(g);await settle(g);
-        const measured=await measure(g);rows.push({tier,...slot,on,...g.nq14Identity,...measured});
+        const measured=await measure(g);rows.push({tier,...slot,on,assetsSha:TOUR_ASSETS_SHA,...g.nq14Identity,...measured});
       } catch(error){record.failure=error.message;console.error('NQ14_FINDING '+error.message);if(error.nq14FatalBoot)throw error;}
-      finally {if(g){await g.close();Object.assign(record,netSnapshot(g));}json(path.join(out,'boots.json'),boots);json(path.join(out,'rows.json'),rows);}
+      finally {if(g){Object.assign(record,g.nq14Identity);await g.close();Object.assign(record,netSnapshot(g));for(const row of rows.filter(r=>r.tier===tier&&r.run===slot.run))Object.assign(row,{errors:record.errors.slice(),http4xx:record.http4xx.slice()});}json(path.join(out,'boots.json'),boots);json(path.join(out,'rows.json'),rows);}
     }
   }
   const off2=rows.filter(r=>r.tier===2&&!r.on),on2=rows.filter(r=>r.tier===2&&r.on),sum=(r,k)=>r[k].main+r[k].other;
@@ -299,8 +436,9 @@ async function perf(options,server) {
   const pairRatios=Array.from({length:options.pairs},(_,pair)=>fpsVerdict(median(on2.filter(r=>r.pair===pair).map(r=>r.frameP50)),median(off2.filter(r=>r.pair===pair).map(r=>r.frameP50))).ratio);
   const ratioSpread=(Math.max(...pairRatios)-Math.min(...pairRatios))/Math.min(...pairRatios);
   const offIsolated=boots.filter(b=>!b.enabled).every(b=>{const nq=[...new Set((b.requests??[]).filter(p=>p.startsWith('/js/nq/')))];return nq.length===1&&nq[0]==='/js/nq/flag.js'&&!(b.requests??[]).some(p=>p.startsWith('/content/nq/'));});
-  const pass=rows.length===options.pairs*4+2&&fps.pass&&tiers.every(r=>r.pass)&&offIsolated&&boots.every(b=>!b.failure&&!b.errors?.length&&!b.nqErrors?.length&&!b.syncRequests?.length);
-  const summary={pass,fps,tiers,pairRatios,ratioSpread,rerunAllowed:ratioSpread>.1,offIsolated,expected:options.pairs*4+2,actual:rows.length};
+  const rooms=recorded.filter(r=>/^t[123]$/.test(r.variant)&&!!r.roomVerdict).map(r=>({variant:r.variant,scene:r.scene,...roomVerdict(r.tier,r)}));
+  const pass=rows.length===options.pairs*4+2&&fps.pass&&tiers.every(r=>r.pass)&&rooms.length===15&&rooms.every(r=>r.pass)&&offIsolated&&boots.every(b=>!b.failure&&!b.errors?.length&&!b.http4xx?.length&&!b.syncRequests?.length);
+  const summary={pass,fps,tiers,rooms,pairRatios,ratioSpread,rerunAllowed:ratioSpread>.1,offIsolated,expected:options.pairs*4+2,actual:rows.length};
   json(path.join(out,'summary.json'),summary);
   const keys=['tier','gpu','pair','order','side','run','frameP50','frameP95','callsMain','callsOther','callsShadow','trisMain','trisOther','trisShadow'];
   const escape=v=>JSON.stringify(String(v??''));
@@ -309,8 +447,8 @@ async function perf(options,server) {
 }
 export async function main(argv=process.argv.slice(2)) {
   const get=(flag,fallback)=>{const i=argv.indexOf(flag);return i<0?fallback:argv[i+1];};
-  const modes=['record','check','perf','capture'].filter(m=>argv.includes('--'+m));
-  if(modes.length!==1)throw Error('usage: tour_nq.mjs --record|--check|--perf|--capture --variants t1,t2,t3,m1 --out DIR [--scenes ids] [--pairs 2] [--sync 0|1|default] [--viewport 390x844 (capture only)]');
+  const modes=['record','check','perf','capture','sync-proof'].filter(m=>argv.includes('--'+m));
+  if(modes.length!==1)throw Error('usage: tour_nq.mjs --record|--check|--perf|--capture|--sync-proof --variants t1,t2,t3,m1 --out DIR [--scenes ids] [--pairs 2] [--sync 0|1|default] [--viewport 390x844 (capture only)]');
   const mode=modes[0],out=path.resolve(get('--out','nq14-evidence')),ids=get('--variants','t1,t2,t3,m1').split(','),scenes=get('--scenes',null)?.split(',');
   if(ids.some(id=>!VARIANTS.some(v=>v.id===id))||new Set(ids).size!==ids.length)throw Error('Unknown or duplicate variant');
   if(scenes?.some(id=>!planTour().some(s=>s.id===id)))throw Error('Unknown scene');
@@ -322,6 +460,7 @@ export async function main(argv=process.argv.slice(2)) {
   fs.mkdirSync(out,{recursive:true});let server;
   if(mode==='check') {
     const manifest=JSON.parse(fs.readFileSync(path.join(GOLDENS,'manifest.json'),'utf8'));
+    const checked=manifestCheck(manifest);if(!checked.pass)throw Error('Golden manifest: '+checked.errors.join(', '));
     for(const variant of ids)for(const scene of (scenes??planTour().map(s=>s.id))) {
       const entries=manifest.filter(row=>row.variant===variant&&row.scene===scene);
       if(entries.length!==1)throw Error(`Golden manifest coverage: ${variant}/${scene}`);
@@ -332,7 +471,7 @@ export async function main(argv=process.argv.slice(2)) {
   try {
     await loadGate(out,mode);server=await staticServer(ROOT);
     const options={mode,out,variants:ids.map(id=>{const variant=VARIANTS.find(v=>v.id===id);return viewport?{...variant,viewport}:variant;}),scenes,pairs,sync};
-    const pass=mode==='perf'?await perf(options,server):await tour(options,server);
+    const pass=mode==='perf'?await perf(options,server):mode==='sync-proof'?await syncProof(out,server):await tour(options,server);
     if(mode==='record'&&!scenes&&ids.length===4){const manifest=JSON.parse(fs.readFileSync(path.join(GOLDENS,'manifest.json'),'utf8'));const checked=manifestCheck(manifest,planTour());json(path.join(out,'manifest-check.json'),checked);return pass&&checked.pass;}
     return pass;
   } finally {await server?.close();}

@@ -5,8 +5,10 @@
     "class": "outdoor",
     "w": 89,
     "h": 192,
-    "sha256": "582b8f2f8b237f81567a99fcafdd54fd4e5488384e9ba81bd23c52de169497c3",
-    "bytes": 32054
+    "sha256": "d910ba1c260b13c2915c12bba12b1925bafb6b7b8908df80a96549f0e9aed449",
+    "bytes": 31534,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hanh_lang",
@@ -14,8 +16,10 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "323eb49b39e8c6287784fa476b3421be284f1cadbacb777b0ed9ad6b2ec6f330",
-    "bytes": 19724
+    "sha256": "6a16f1c02d5639dde911bbd6bcb61c439e6600710869463e753344252d5b6e81",
+    "bytes": 16073,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hoi_truong",
@@ -23,8 +27,10 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "7683a3ee6ba4a1fb4b70f63d9aa5917238e1f5528f2e23224e8890cc7d02add2",
-    "bytes": 28757
+    "sha256": "e84d9213f7d639dcfbbfcdd698eb9f6b8f7957718814ea57b6c52bb46be530d6",
+    "bytes": 22012,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_lop_hoc",
@@ -32,8 +38,10 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "391c14cebe215e9897ffa84a66e98aa8de7fbd63da3950b42d86b6b3ad96725e",
-    "bytes": 32195
+    "sha256": "f9d391a46c09bf0aab432628cccd1bbf1d73619eb8bd3b26a1ba1896aead8e84",
+    "bytes": 28571,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_truyen_thong",
@@ -41,8 +49,10 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "23411e13101caea38a30d310800fa44bd929c44ff8c54fdfb5583dfcc780dc5e",
-    "bytes": 19635
+    "sha256": "209f68010d365fbeda10eac5222f5ebb7d16a2a9bd5339b5ee6e3a1834381b7e",
+    "bytes": 17959,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "picker",
@@ -50,8 +60,10 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "c748890ea361ed03c2278fc600b7254f3a62496d4fb039d8a20cfcdfee3513ab",
-    "bytes": 21308
+    "sha256": "39f7b7bfdb4253dd121235c8b8daed722d2dfa114ac3e2a6800300c00e8007f1",
+    "bytes": 19960,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "uniform",
@@ -59,8 +71,10 @@
     "class": "outdoor",
     "w": 89,
     "h": 192,
-    "sha256": "bf91848ad4f5ab9d830e8877eb4ab794b7e5e8aad371ab66091a0265dfa1faae",
-    "bytes": 30681
+    "sha256": "0795326b24698bd6d94c279903aeb3331e3c6afc9236206e7148f2f9fe97118b",
+    "bytes": 29817,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "wall",
@@ -68,8 +82,10 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "892d043d08e8d5f1776f635a0fa60a3f55f6eaed07169b2d1706a6ea3ea6c54c",
-    "bytes": 23469
+    "sha256": "07c600b598cc6de482a243d860d8c945515946863e26a24772b6e35220a7cffe",
+    "bytes": 22819,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_confetti",
@@ -77,8 +93,10 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "bd692407d16cb7fa19bf1511a5d65e7df7ad80a160f0506a7507f06cc43f1a44",
-    "bytes": 27503
+    "sha256": "07f747d55884cdf0befcf802d6970c09c36b2d31873039eafa6f35fe9be242b5",
+    "bytes": 25171,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_flag",
@@ -86,8 +104,10 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "664fa0dbbad196d3ee329e0ea0c6dd389771613cac464bfcea73de3c79873416",
-    "bytes": 27629
+    "sha256": "f9c9d261f67a7c46611c2e03068c46771d9d8c5e2c20b44cdaaedea9f4ad4581",
+    "bytes": 25008,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_gather",
@@ -95,8 +115,10 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "caf2f4d9ae71499b829c3640fc3a9bcee0be0761121386e5d4b9004e10026a72",
-    "bytes": 27438
+    "sha256": "8922f122b248d9105f7ee7cf6e671cc856912ece867b648f609a7d18a604565f",
+    "bytes": 25038,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_show",
@@ -104,8 +126,10 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "075591ed500bd0b807f3945132333210b4f9db8024adc9d09081572549635b62",
-    "bytes": 27381
+    "sha256": "b2f4a1eee909ecc85eec44cc4e828166816163d7ccbf198121fb903e8be23fa5",
+    "bytes": 24962,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "gate",
@@ -113,8 +137,10 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "5f843df2b25cb7650fc58a4a516fcc5e1e16327de9089a4d4e53058196b5e5c8",
-    "bytes": 45594
+    "sha256": "dbe9a6c3195ac25a30334d3a136deaa4c7a73c9dd66be628203b78a2a714b43f",
+    "bytes": 45571,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hanh_lang",
@@ -122,8 +148,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "30c208e5fc6d0b905d097bae034aa9aacdb5ab16cec06dd1a3188665f479e563",
-    "bytes": 20383
+    "sha256": "e38f2074de5435d245b95add942248cce5ddb768bd2858a3bfd2398ac792205f",
+    "bytes": 16985,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hoi_truong",
@@ -131,8 +159,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "993da524b3f5f6ca19e938c0ab41d6f17fe43d6c09615d163282815e9f709729",
-    "bytes": 28660
+    "sha256": "e6df577455027a5853a262e35c73170ce27b1939cb50988d945d3418bd34ac23",
+    "bytes": 21518,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_lop_hoc",
@@ -140,8 +170,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "f4f7ed38a45d532ae63f9e56b4ebe25df01ef47e3dcc89b92f3c0ee66ea56502",
-    "bytes": 35271
+    "sha256": "594253a207ec7713c010371709070708be8f31077e2480d227def3a550eea36e",
+    "bytes": 33657,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_truyen_thong",
@@ -149,8 +181,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "0494a6382f58c203804d4ae0ef99d7704056722ea3e61a9f022f72d2afbccb85",
-    "bytes": 19364
+    "sha256": "eda384798e2b7040e844f03a8bf9a34e78c4f2f7d1de0bea525158c8d7707ae9",
+    "bytes": 16801,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "picker",
@@ -158,8 +192,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "d3b005e980ca42177b5e7cf2a5579967ea4a176f64bc8307fd9168425b905518",
-    "bytes": 32858
+    "sha256": "a209f0b6b37f0749c182f32234f3de2a7e2eb667ba070fc072d425a511c5f60c",
+    "bytes": 33057,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "uniform",
@@ -167,8 +203,10 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "4943419658d5f9876ff3bb223fc2f4dc705c110c2ca84960f73150efc019b4be",
-    "bytes": 40686
+    "sha256": "c360589aafe4c97e56263a9f28f8d1ce32d90629a5b4bbaf088e1405b5fb4a10",
+    "bytes": 40381,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "wall",
@@ -176,8 +214,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "42604602f937b1296fe0ad42d434ea7b8576dc69d43fe4209eb03d99f4579689",
-    "bytes": 17805
+    "sha256": "ff8915e2b3ddefc83759d5357f0344de7c6d3b21b25fafe7469e35fd39383e8d",
+    "bytes": 15303,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_confetti",
@@ -185,8 +225,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "52036fb87a611c379839c3ef0466690a769be8f944f44a9203619d5c28f8fc1b",
-    "bytes": 39130
+    "sha256": "c736eb54454d7bf0e0e71d00664a1b161fe7de145e8b2c66e53ca882d665bd65",
+    "bytes": 38824,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_flag",
@@ -194,8 +236,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "9402999fa0501eb39319b2078f6ca89386eefa744179c2f1988629de3be8f18f",
-    "bytes": 38734
+    "sha256": "0d1812e1502cbb5e6ce027f66e5ae8e6bbec315df64d3614a6583c80c0e3db85",
+    "bytes": 38198,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_gather",
@@ -203,8 +247,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "33b3a1e28e959ef44ff6b2ba3e1e460e4c157d0e973b35b093407605fe36b3e8",
-    "bytes": 38604
+    "sha256": "79170a6abc9221d5a9a0b5397eb8c3c80c6efb28d57c671780034008cb2b6e0b",
+    "bytes": 38059,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_show",
@@ -212,8 +258,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "7164240540520059aaaa6bdafd84042c0df80b6c5f1d3b880e8d391a9746d3c6",
-    "bytes": 38680
+    "sha256": "ca60c4dd73b72c25c032c847a23b9c638491b8486179ad1a0a3b1cab9931ae6d",
+    "bytes": 38235,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "gate",
@@ -221,8 +269,10 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "425b4b220929e91f2e91f6aa5d56ab2fe96517290b0ee3f766aa49862c075b40",
-    "bytes": 48494
+    "sha256": "b53489cc4de75c8d2fa949ef01e9ca34c86f0fa16e455742b767ccfe67a629aa",
+    "bytes": 48583,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hanh_lang",
@@ -230,8 +280,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "94e912ddeffe398a3dc34b0821c32e5282bd369b9c405d5f01cad94352f746a5",
-    "bytes": 19631
+    "sha256": "8aafa2021fb15d5a3881fb1361fc7a0663fd3d4245f4c17b1dc89bde9ad348f5",
+    "bytes": 16362,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hoi_truong",
@@ -239,8 +291,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "b5e237db43f93b4c46245c98e212a74f9f14eac3d502fb8f2d7b0bad5d2d30f8",
-    "bytes": 29339
+    "sha256": "45e2d18a92570b33e4eb4284796edc55989e2553a1db0d04350afb9ded33fd78",
+    "bytes": 21955,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_lop_hoc",
@@ -248,8 +302,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "8fdff196224d132472227cb5ddd8e7cb3a9cb1dd4f09e5c4a39dd760d70272f7",
-    "bytes": 35950
+    "sha256": "0a0b6d373748ce09bfe7588aeb7aa5c346e916a04b306b6e454ea3c5a4a9421a",
+    "bytes": 34280,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_truyen_thong",
@@ -257,8 +313,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "74a06aed6d30bd255e6e59d63c2234675a266a9e6ccc70abb0516efea429fcca",
-    "bytes": 19419
+    "sha256": "7f6e1e8440d80c9327ef3214d612c0467011e15db21577516f4d50c6562f6334",
+    "bytes": 16885,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "picker",
@@ -266,8 +324,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "141c16a345f617834a25854ea261afeeb9f1f72a37f22b8dfffc4bd57875fe9a",
-    "bytes": 38892
+    "sha256": "37d925bf2bb011c1d4689ca5e525a25d15b557fa71337c6789a3c78d27af57ec",
+    "bytes": 38638,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "uniform",
@@ -275,8 +335,10 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "b2ef6e39df8a073bd3094d19d34659c8e5a614d76f441c10bd69b89ce9762ef2",
-    "bytes": 46324
+    "sha256": "17875fa32914d5f89bc7150cbc30836de1301e4f210cbe7596b03d4e7bcdda70",
+    "bytes": 45924,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "wall",
@@ -284,8 +346,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "9bef1e0e1d2a489e7d748253555c8e125b4e5039aa750ed56dcde3c482a6a6cd",
-    "bytes": 17509
+    "sha256": "7bb9de4f901f8085bb7a383d8f720ef563f1a8aaad385bf2e5d6e0f63123b091",
+    "bytes": 15097,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_confetti",
@@ -293,8 +357,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "2c5fd1d75261ce529ca281ab7083bc912a3fa6597281bada63f9a6547a33fd58",
-    "bytes": 43848
+    "sha256": "f848386aed4f4b5170bd8d3b66f410fd0f30cfc8977d18a156635930bb85430d",
+    "bytes": 43626,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_flag",
@@ -302,8 +368,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "313957b7b07f200d895d9ab14a15b928b09e535bf3664b21b5afb9d839d9f425",
-    "bytes": 42880
+    "sha256": "b15622a0fc82c1759637f2281b7a42333e28a2c12a6d82d1e7e74268b8bfb5dd",
+    "bytes": 42474,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_gather",
@@ -311,8 +379,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "444cd08c9e31523de166e9164283ff88a453a78ef00ee8ec3fe5c6ebeaec8c1c",
-    "bytes": 42857
+    "sha256": "f15a195393194a24dead29a937a4205cee33e991a92b34a9bcfca8e948631935",
+    "bytes": 42438,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_show",
@@ -320,8 +390,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "07fa1d7b83a3c72cb5b1f70abce21989420232b324551a4d4f39a814016c5610",
-    "bytes": 42811
+    "sha256": "c18e39c10bc0a8246f6b570044e2e11f9d17ec322efa2191eb43930693d9cd37",
+    "bytes": 42453,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "gate",
@@ -329,8 +401,10 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "21c29e4f3ad1794662e1bf8c626c1554c0b7d134a250ef3ed7adfa30aa8699fa",
-    "bytes": 48366
+    "sha256": "db5d5ac2ad67a85894732e56d2fb2997ea749f5b2089cf9eda5a53d816bd5c57",
+    "bytes": 48313,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hanh_lang",
@@ -338,8 +412,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "22bfafe28453aaf6e569f565df600b2d3f04ef5bf45b288ddff2ddc7742380a4",
-    "bytes": 19646
+    "sha256": "026858a699cafccf57e644728eae3f7246bfbe977344c85bf637c50668aa11cb",
+    "bytes": 16370,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_hoi_truong",
@@ -347,8 +423,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "3d77c8af74918c728613aac954aed637ddfb4dcf0aa9d9ac1cf8620fa31a0501",
-    "bytes": 29300
+    "sha256": "0866127a74497691aaa8929b10bbf05d2fc9155fb9d0f71a9237cee905bb3b12",
+    "bytes": 21968,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_lop_hoc",
@@ -356,8 +434,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "b5f5a96f515aaede2b25584dbfa4b9ebb5cce24cff0b1aa082c11aec025a850f",
-    "bytes": 35970
+    "sha256": "30365829dfa0c75724e49a76355eb17d2123ab9beae21184bba99db51d90dabc",
+    "bytes": 34280,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "nq_truyen_thong",
@@ -365,8 +445,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "c00300afb4f81e4982d75451eb4b057960f1edcaa7f4773b8f083cf9f907ecf3",
-    "bytes": 19429
+    "sha256": "69cd702437cfed6ecc31de5441a41e1b17cbbf3fcb757ff4f62c3c73fba12c35",
+    "bytes": 16889,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "picker",
@@ -374,8 +456,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "195340feb5d9a1a39d931e37f4ab827845d1db96f960b5972a91ce901651ee60",
-    "bytes": 38560
+    "sha256": "1a2094314dab6065f7206594a208aded0af0c97ed93a4969aa4266b54ccf489a",
+    "bytes": 38266,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "uniform",
@@ -383,8 +467,10 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "9fba3abd1213ef0cbea2fbef289df1e64a2372c72a504134a2dc8c2d150ea22e",
-    "bytes": 46449
+    "sha256": "9233f68c7126aa911c496dc7790ff0e30d1ae5e565fd0abae3bda297d8e89240",
+    "bytes": 46020,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "wall",
@@ -392,8 +478,10 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "847ed00b86333f9f8937ba4af09d919c0f8c2dd1873898e034ffb7e9260fe80d",
-    "bytes": 17524
+    "sha256": "7bb9de4f901f8085bb7a383d8f720ef563f1a8aaad385bf2e5d6e0f63123b091",
+    "bytes": 15097,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_confetti",
@@ -401,8 +489,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "be219811218468acf21150cde4960b4f3982b18e5c4782bdf2ef5371d33b9a5c",
-    "bytes": 44209
+    "sha256": "012fac4f0e64281798f4b5dc67634d3c889616dc2ec7bd50ed8e8b5abcb85aa1",
+    "bytes": 44231,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_flag",
@@ -410,8 +500,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "1b386078114c6ba1ea8b4befd519a1e1db8aa1f718f3ca2ad8100c98ba9cedbd",
-    "bytes": 42759
+    "sha256": "342112172185c4bdc6369298b42cda4a2c49114541231a2526f8aca3d0f7eecf",
+    "bytes": 42306,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_gather",
@@ -419,8 +511,10 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "fea54bbaef13914572083e94f0a7332ec2412a7c2cf1257f51df6fd319d2a6e3",
-    "bytes": 42786
+    "sha256": "3c70ba3e2cb42b0a48e91eeecb5264e47b22e226720ba0fb7ab91f24f4cb8465",
+    "bytes": 42283,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   },
   {
     "scene": "yard_show",
@@ -428,7 +522,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "d327a555afe710d5606009b848f8a1e3844e4c51d10cd10ce0c8a659224d5c9f",
-    "bytes": 42677
+    "sha256": "592838119b29acfe59e27aad4ea370afc0fbb63d63e258c118743913837d5604",
+    "bytes": 42342,
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "bootErrors": 0
   }
 ]

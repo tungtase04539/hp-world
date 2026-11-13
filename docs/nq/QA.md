@@ -1,5 +1,45 @@
 # Tour QA nq2011
 
+## NQ14R — 14/11/2026
+
+NQ14R cho phép ghi lại một lần đủ 48 golden sau các bản sửa và sau khi cấp đúng asset. Lượt 16/11 dùng `--check`. Trước GPU, đọc `ASSETS_SHA` từ `js/assets.js`, kiểm object commit và quan hệ tổ tiên với ref assets-storage sẵn có; không fetch. Dùng cache theo SHA có `.complete`, chỉ nối các tệp còn thiếu và đã được Git ignore. Kiểm kích thước N1/N2/N2 split, các twin có trong cây và 19 đường từng 404. Golden mới bắt buộc có `assetsSha` đúng và `bootErrors: 0`; `manifestCheck` từ chối giá trị sai và metadata ngoài schema.
+
+Sau `cleanUI`, tour đóng coach nền qua nút `.lean-coach-close` hoặc `[data-coach="resident.later"]` đang hiện và ghi từng lần bấm. Không dùng script ẩn DOM NQ. Mỗi ảnh giữ toàn bộ lỗi console/page và HTTP ≥400 của boot, `body.touch`, coach trước khi đóng, gợi ý phím đang hiện, title chip, vùng close và bbox focus được chiếu bằng camera phòng thật. Bảng đen đo mesh `nqChalk` cùng lời vừa gửi; hội trường đo backdrop + stage; phòng truyền thống đo cụm exhibit tại điểm đang xem; hành lang/tường đo slot. Focus phải nằm trong viewport với dung sai 0 px, không giao HUD đang hiện. Cảm ứng không được có gợi ý WASD/E; close tường tối thiểu 44×44 CSS px. Title phải bằng `strings.title.vi` của JSON phòng; thiếu khóa là finding, không đổi sang nhãn chuyển phòng để làm xanh.
+
+Crop `flagpole` phóng 2× từ screenshot, giữ toàn bộ cột cờ được chiếu; đếm thành phần đỏ nối 8 hướng, r>150/g<90/b<90 và ít nhất 12 pixel nguồn. Không lọc mái đỏ hoặc tự suy số cờ từ số blob. Cổng NQ14R vẫn yêu cầu `cloths === 1`; khi pixel metric lẫn cảnh nền, phải báo giới hạn và không coi kiểm scene/ảnh là thay thế cổng đó. Crop bảng đen/backdrop giữ toàn bộ texture, không cắt mất cột chữ hoặc lời mới.
+
+```bash
+node tools/qa/nq/tour_nq.mjs --sync-proof --out "$OUT/sync"
+node tools/qa/nq/ui_fit.mjs --root . --variants all --out "$OUT/uifit" --shots
+node tools/qa/nq/tour_nq.mjs --capture --variants m1 --scenes picker,uniform,yard_flag,nq_hanh_lang,nq_truyen_thong,nq_lop_hoc,nq_hoi_truong,wall --viewport 390x844 --out "$OUT/owner390x844"
+```
+
+`--sync-proof` chạy hai boot t2 sạch, không có `server=`: mặc định và opt-in `nq2011sync=1`. Sau `nq.ready`, import flag trong trang, ghi hằng mặc định và kết quả `nqSyncEnabled(location.search)`, đếm `/v1/nq/` và request ngoài 127.0.0.1. Mặc định phải false/false và 0 request; control phải true. Solo không có WS live nên bằng chứng mạng còn phải dựa vào `tests/nq/nqsyncoff.test.mjs`, không dựng stub không thể tới được.
+
+UI fit chỉ đọc chạy 375×812, 390×844, 430×932, 932×430, 1280×720 tại qaTier 1/3 (10 boot). Capture owner bổ sung đủ 390×844, 844×390, 430×932, 932×430, vẫn giữ golden m1 ở 375×812. Xem frame và crop 2×: hai cột bảng đen + lời mới, title phòng, backdrop đầy đủ, plaque, một lá cờ và wall reader/close. QA xem ảnh không phải owner approval.
+
+Kết quả NQ14R và bằng chứng từng cổng nằm trong `docs/NQ14R_REPORT.md`. iOS Safari check stays with the owner: Chrome emulation does not catch iOS-only failures (iPhone 15 Pro Max).
+
+| Cổng NQ14R | Kết quả |
+| --- | --- |
+| Exact assets | 2.798 ignored hard links; 88/88 size checks; 19 đường 404 cũ đều có |
+| Golden / clean boot | 48/48, 1.482.593 bytes; 16 boot chính, 0 console/page và 0 HTTP ≥400 |
+| A2 plain / preload | 11/11 mỗi mode, 0 fail/skip/todo; BASE đỏ đúng test mới |
+| SSIM t2 | 12/12; min 0,977652; giữ nguyên ngưỡng |
+| Sync proof | default false/false, opt-in true, 0 request ngoài loopback; net regression 6/6 cả hai mode |
+| UI fit | 10/10 boot, 100/100 rows, 0 fail/overlap, minimum 44 CSS px |
+| Phone captures | 32/32; 20 room focus trong viewport, 0 giao HUD, 0 key hints; wall close ≥48 CSS px |
+| FPS / budgets | 10/10 windows; FPS ratio 0,997567; mọi room/yard budget PASS |
+| A4 OFF isolation | FAIL: cả sáu boot OFF còn nạp nq/board/rules.js từ js/net/nametags.js:36 |
+| Named / DESIGN regression | 569/569 + 42/42, không skip/todo |
+| Selector | TEST_SELECT pass=994 fail=16 files=67 ms=912739 skip=10; full=false; 16/16 lỗi khớp BASE, 0 lỗi mới |
+
+NQ14R **NO-GO**: actor trong phòng mặc áo teal khi state uniform=true (`js/nq/interior/controller.js:37`, `js/nq/glue/install.js:115`); thiếu `strings.title.vi` ở hành lang/lớp học; raw red-component gate không đạt 1; OFF isolation không đạt. Raw blobs gồm mái đỏ và mép mặt vải, không chứng minh có nhiều lá cờ. Frame/crop được QA xem, không phải owner approval; sản phẩm giữ chỉ đọc.
+
+Final review sửa thiếu sót `--sync-proof` còn ở điểm spawn: nay teleport tới gate, ghi vị trí thực và distance=0 m trong cả hai boot. Correction ở T+66,54 nên cổng feature stop T+40 được ghi FAIL; không che bằng kết quả kiểm thử. Sau correction, plain/preload vẫn 11/11 và named regression 569/569. Hai boot gate mới đều false/false mặc định, true khi opt-in, 0 lỗi/HTTP. Bằng chứng spawn ban đầu giữ riêng; chỉ có hai invocation selector.
+
+## Lịch sử NQ14F
+
 Chạy từ gốc checkout, Node 24 và Chrome hệ thống với Apple GPU qua ANGLE Metal. `openGame` giữ lease GPU tới khi đóng browser. Runner mở server riêng tại `127.0.0.1:0`, đóng từng boot và server trong `finally`. Không cần máy chủ tài khoản; không bật dịch vụ đồng bộ.
 
 ```bash
