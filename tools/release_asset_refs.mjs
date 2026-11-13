@@ -6,6 +6,16 @@ export const DESIGN_PROSE = Object.freeze([
   Object.freeze({ from: 'content/gfx/design_src/XD6/data/xd6_look.json', pointer: '/puddles/shapes', to: 'assets/puddle_stencils.svg' }),
   Object.freeze({ from: 'content/gfx/design_src/XD6/data/xd6_look.json', pointer: '/lut/referenceFrames', to: 'assets/keyframe_sheet.svg' }),
 ]);
+// The runtime ships for QA, while its corridor data remains deliberately absent.
+// These exact pairs defer only behind the parsed, default-off ?doson=1 policy.
+export const DOSON_FLAG_OFF = Object.freeze([
+  Object.freeze({ from: 'js/doson.js', to: 'content/doson/manifest.json' }),
+  Object.freeze({ from: 'js/doson.js', to: 'content/doson/budget.json' }),
+]);
+const DOSON_LOADER = 'js/doson_loader.js';
+const syntax = node => JSON.stringify(node, (key, value) => ['start', 'end', 'loc', 'raw'].includes(key) ? undefined : value);
+const dosonPolicy = parse("export const DOSON_FLAG='doson';export function dosonEnabled(search=''){return new URLSearchParams(search).get(DOSON_FLAG)==='1';}").body.map(syntax);
+const dosonGuard = syntax(parse('async function boot(){if(!dosonEnabled(search))return null;}').body[0].body.body[0]);
 const NPCM_BRIDGE = 'js/npc80/npcm_bridge.js';
 const NPCM_BODIES = 'content/v2/npcm/bodies.json';
 const NPCM_ASSETS = 'content/v2/npcm/assets.json';
@@ -44,6 +54,27 @@ function guardedNpcmRead(source) {
 }
 
 const anotherReference = (text, from, to) => [...text].some(([file, source]) => file !== from && source.includes(to));
+function dosonDeferred(text, paths) {
+  const from = DOSON_FLAG_OFF[0].from;
+  if (!paths.has(DOSON_LOADER) || !text.has(DOSON_LOADER) || !text.has(from)) return [];
+  try {
+    const loader = parse(text.get(DOSON_LOADER)).body;
+    const flag = loader.find(n => n.type === 'ExportNamedDeclaration' && n.declaration?.declarations?.some(d => d.id.name === 'DOSON_FLAG'));
+    const enabled = loader.find(n => n.type === 'ExportNamedDeclaration' && n.declaration?.id?.name === 'dosonEnabled');
+    if (syntax(flag) !== dosonPolicy[0] || syntax(enabled) !== dosonPolicy[1]) return [];
+    const source = text.get(from), body = parse(source).body;
+    const imported = body.some(n => n.type === 'ImportDeclaration' && literal(n.source, './doson_loader.js') &&
+      n.specifiers.some(s => s.type === 'ImportSpecifier' && s.imported.name === 'dosonEnabled' && s.local.name === 'dosonEnabled'));
+    const boot = body.find(n => n.type === 'ExportNamedDeclaration' && n.declaration?.id?.name === 'createDoson')?.declaration;
+    if (!imported || boot?.type !== 'FunctionDeclaration' || !boot.async || boot.generator || syntax(boot.body.body[0]) !== dosonGuard) return [];
+    // Both literal fetches must be in the guarded function's own top-level body.
+    const reads = boot.body.body.slice(1).flatMap(n => n.type === 'VariableDeclaration' ? n.declarations : [])
+      .map(n => n.init?.type === 'AwaitExpression' ? n.init.argument : null)
+      .filter(n => n?.type === 'CallExpression' && n.callee.type === 'Identifier' && n.callee.name === 'fetchImpl' && n.arguments.length === 1);
+    return DOSON_FLAG_OFF.filter(row => source.indexOf(row.to) === source.lastIndexOf(row.to) &&
+      reads.some(n => literal(n.arguments[0], row.to)) && !anotherReference(text, from, row.to));
+  } catch { return []; }
+}
 function npcmDeferred(text, paths) {
   if (!paths.has(NPCM_BODIES) || !text.has(NPCM_BODIES) || !text.has(NPCM_BRIDGE) || anotherReference(text, NPCM_BRIDGE, NPCM_ASSETS)) return false;
   try {
@@ -58,8 +89,9 @@ function designProseDeferred(text, paths, {from, pointer, to}) {
     const value = pointer.slice(1).split('/').reduce((v, key) => v?.[key.replace(/~1/g, '/').replace(/~0/g, '~')], JSON.parse(text.get(from)));
     if (typeof value !== 'string') return false;
     const at = value.indexOf(to), source = text.get(from);
-    // A whole path value (or a token at the end) never earns a prose exemption.
-    return at >= 0 && source.indexOf(to) === source.lastIndexOf(to) && /^\s+\S/.test(value.slice(at + to.length));
+    // Design prose may end at the token; a whole path value is still a reference.
+    return at >= 0 && value !== to && source.indexOf(to) === source.lastIndexOf(to) &&
+      (/\S/.test(value.slice(0, at)) || /^\s+\S/.test(value.slice(at + to.length)));
   } catch { return false; }
 }
 
@@ -67,6 +99,7 @@ export function checkReleaseAssetRefs(text, paths, { ipRemoved = new Set(), inte
   const checked = new Set(), deferred = new Set(), missing = [];
   const pendingNpcm = npcmDeferred(text, paths);
   const proseRows = DESIGN_PROSE.filter(row => designProseDeferred(text, paths, row));
+  const dosonRows = dosonDeferred(text, paths);
   for (const [file, source] of text) {
     if (!/\.(?:js|json|html|css)$/.test(file)) continue;
     for (const match of source.matchAll(/(?:^|["'`(\s=])(?:\.{1,2}\/)*\/?((?:assets(?:_lite)?|content)\/[A-Za-z0-9_./-]+\.(?:glb|png|jpe?g|webp|svg|json|ogg|mp3|wav|woff2?|bin\.gz))(?=["'`)\s?#]|$)/g)) {
@@ -77,7 +110,7 @@ export function checkReleaseAssetRefs(text, paths, { ipRemoved = new Set(), inte
         deferred.add(asset); continue;
       }
       if (!paths.has(asset) && ((pendingNpcm && file === NPCM_BRIDGE && asset === NPCM_ASSETS) ||
-          proseRows.some(row => row.from === file && row.to === asset))) {
+          [...proseRows, ...dosonRows].some(row => row.from === file && row.to === asset))) {
         deferred.add(asset); continue;
       }
       checked.add(asset);

@@ -10,8 +10,10 @@ export function fixture(t, files = {}, policy = {}) {
   t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
   const repo = path.join(dir, 'repo'), inert = path.join(dir, 'inert');
   fs.mkdirSync(repo); fs.mkdirSync(inert);
+  const emptyGitConfig = path.join(inert, 'empty.gitconfig');
+  fs.writeFileSync(emptyGitConfig, '');
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
-  Object.assign(env, {GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:os.devNull, GIT_CONFIG_SYSTEM:os.devNull, GIT_TERMINAL_PROMPT:'0'});
+  Object.assign(env, {GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:emptyGitConfig, GIT_CONFIG_SYSTEM:emptyGitConfig, GIT_TERMINAL_PROMPT:'0'});
   const git = (...args) => execFileSync('git', ['-c','commit.gpgsign=false','-c','tag.gpgsign=false','-c','gc.auto=0','-c','maintenance.auto=false','-c',`core.hooksPath=${inert}`,'-c',`init.templateDir=${inert}`,'-C',repo,...args], {env, encoding:'utf8', timeout:30000, stdio:['ignore','pipe','pipe']}).trim();
   const write = (file, source) => { const target=path.join(repo,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,source); };
   git('init','-q'); git('config','user.name','RG2 fixture'); git('config','user.email','rg2@example.invalid');

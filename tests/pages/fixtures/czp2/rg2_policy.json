@@ -845,6 +845,22 @@
       "brandHits": [],
       "decision": "approved",
       "reason": "NPC count suffix in shift UI."
+    },
+    {
+      "file": "js/interior/special/nhahat.js",
+      "line": 9,
+      "text": "Lịch diễn Nhà hát lớn",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/special/nhahat.js",
+      "line": 11,
+      "text": "Đêm nhạc Giai điệu phố cảng",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
     }
   ],
   "authentication": [

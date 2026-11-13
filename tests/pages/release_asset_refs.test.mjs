@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { checkReleaseAssetRefs } from '../../tools/release_asset_refs.mjs';
+
+test('RG2F XD6 prose ending at the keyframe asset token defers visibly', () => {
+  const from = 'content/gfx/design_src/XD6/data/xd6_look.json', to = 'assets/keyframe_sheet.svg';
+  const source = fs.readFileSync(new URL('../../' + from, import.meta.url), 'utf8');
+  assert.ok(JSON.parse(source).lut.referenceFrames.endsWith(to), 'use the real terminal-token prose');
+  const result = checkReleaseAssetRefs(new Map([[from, source]]), new Set([from]));
+  assert.deepEqual(result.missing, []);
+  assert.ok(result.deferred.includes(to), 'the omitted design asset must remain visible as deferred');
+});
+
+test('RG2F an XD6 string exactly equal to the asset token remains missing', () => {
+  const from = 'content/gfx/design_src/XD6/data/xd6_look.json', to = 'assets/keyframe_sheet.svg';
+  const source = JSON.stringify({lut: {referenceFrames: to}});
+  const result = checkReleaseAssetRefs(new Map([[from, source]]), new Set([from]));
+  assert.deepEqual(result.missing, [from + ' → ' + to + ' không có trong bản dựng']);
+  assert.deepEqual(result.deferred, []);
+});
 
 test('release gate catches runtime images/catalog fetches outside the ESM graph', () => {
   const text = new Map([

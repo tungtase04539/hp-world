@@ -7,7 +7,7 @@ const {default:os} = await import('node:os');
 const {createHash} = await import('node:crypto');
 const {fileURLToPath} = await import('node:url');
 const {planBuild, releaseText} = await import('../../tools/build_pages.mjs');
-const {checkReleaseAssetRefs, DESIGN_PROSE} = await import('../../tools/release_asset_refs.mjs');
+const {checkReleaseAssetRefs, DESIGN_PROSE, DOSON_FLAG_OFF} = await import('../../tools/release_asset_refs.mjs');
 const {brandHits} = await import('../../tools/ci_brand_grep.mjs');
 const {BRAND_WATCH} = await import('../../js/brands.js');
 const {LANDMARK_SIGNS} = await import('../../tools/pano_loop/sign_generic.mjs');
@@ -15,6 +15,59 @@ const {generateVehicleData} = await import('../../tools/v2/gen_g5_vehicles.mjs')
 const {fixture} = await import('./fixtures/czp2/repo.mjs');
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const dosonPath='js/doson.js', dosonLoader='js/doson_loader.js';
+const dosonSource=fs.readFileSync(path.join(ROOT,dosonPath),'utf8');
+const dosonLoaderSource=fs.readFileSync(path.join(ROOT,dosonLoader),'utf8');
+const dosonGate='if (!dosonEnabled(search)) return null;';
+function doson(source=dosonSource,loader=dosonLoaderSource,extra=[]) {
+  const text=new Map([[dosonPath,source],[dosonLoader,loader],...extra]);
+  return {text,paths:new Set(text.keys())};
+}
+function checkDoson(input) {return checkReleaseAssetRefs(input.text,input.paths);}
+function missingDoson(input) {
+  const result=checkDoson(input);
+  for(const row of DOSON_FLAG_OFF)assert.ok(result.missing.some(e=>e.startsWith(row.from+' → '+row.to)),row.to+' must fail closed');
+  assert.deepEqual(result.deferred,[]);
+}
+test('RG2F Do Son defers only the two exact flag-off data pairs, visibly and after release minification',()=>{
+  assert.ok(Object.isFrozen(DOSON_FLAG_OFF));
+  assert.deepEqual(DOSON_FLAG_OFF,[{from:dosonPath,to:'content/doson/manifest.json'},{from:dosonPath,to:'content/doson/budget.json'}]);
+  assert.ok(DOSON_FLAG_OFF.every(Object.isFrozen));
+  for(const input of [doson(),doson(releaseText(dosonPath,dosonSource).out,releaseText(dosonLoader,dosonLoaderSource).out)]) {
+    const result=checkDoson(input);
+    assert.deepEqual(result.missing,[]);assert.deepEqual(result.deferred,DOSON_FLAG_OFF.map(r=>r.to).sort());
+    for(const row of DOSON_FLAG_OFF)input.paths.add(row.to);
+    assert.deepEqual(checkDoson(input).deferred,[]);
+  }
+});
+test('RG2F Do Son requires its executable guard and the unchanged default-off loader policy',()=>{
+  for(const replacement of ['',JSON.stringify(dosonGate)+';', 'if (dosonEnabled(search)) return null;', 'if (!dosonEnabled(search)) {}']) {
+    missingDoson(doson(dosonSource.replace(dosonGate,replacement)));
+  }
+  missingDoson(doson(dosonSource.replace(dosonGate,'')+'\nfunction unrelated(){'+dosonGate+'}'));
+  missingDoson(doson(dosonSource.replace("from './doson_loader.js'","from './other_loader.js'")));
+  for(const [before,after] of [["search = ''","search = '?doson=1'"],["=== '1'","=== '0'"],["DOSON_FLAG = 'doson'","DOSON_FLAG = 'other'"],["return new URLSearchParams(search).get(DOSON_FLAG) === '1';","return true;"]]) {
+    assert.ok(dosonLoaderSource.includes(before));missingDoson(doson(dosonSource,dosonLoaderSource.replace(before,after)));
+  }
+  const unplanned=doson();unplanned.paths.delete(dosonLoader);missingDoson(unplanned);
+  const unread=doson();unread.text.delete(dosonLoader);missingDoson(unread);
+});
+test('RG2F Do Son wrong file, changed pair, early reads and additional callers remain missing',()=>{
+  const wrong=doson();wrong.text.set('js/other.js',wrong.text.get(dosonPath));wrong.text.delete(dosonPath);
+  const wrongResult=checkDoson(wrong);assert.equal(wrongResult.missing.length,2);assert.deepEqual(wrongResult.deferred,[]);
+  missingDoson(doson(dosonSource.replace(dosonGate,'').replace("const response = await fetchImpl('content/doson/manifest.json');", "$&\n"+dosonGate)));
+  for(const row of DOSON_FLAG_OFF) {
+    const early=doson(dosonSource.replace(dosonGate,`const early=await fetchImpl('${row.to}');${dosonGate}`));
+    assert.ok(checkDoson(early).missing.some(e=>e.startsWith(row.from+' → '+row.to)));
+    const extra=doson(dosonSource,dosonLoaderSource,[['js/reader.js',`fetch('${row.to}')`]]);
+    assert.equal(checkDoson(extra).missing.filter(e=>e.includes(row.to)).length,2);
+    const duplicate=doson(dosonSource+`\nconst duplicate='${row.to}';`);
+    assert.equal(checkDoson(duplicate).missing.filter(e=>e.includes(row.to)).length,2);
+    const changed='content/doson/other.json';
+    const result=checkDoson(doson(dosonSource.replace(row.to,changed)));
+    assert.ok(result.missing.some(e=>e.startsWith(row.from+' → '+changed)));
+  }
+});
 const TARGETS = [
   / → (?:[^\n]*\()?content\/gfx\//,
   /^js\/v2\/vehicle_kit_data\.js → assets\/(?:fleet_emblems|ferry_bow_eye)\.svg /,
@@ -71,7 +124,7 @@ function proseSource(row,value) {
   for(const key of keys.slice(0,-1))cursor=cursor[key]={};cursor[keys.at(-1)]=value;
   return JSON.stringify(root);
 }
-test('RG2 DESIGN_PROSE is an immutable exact table; only prose after the token is deferred', () => {
+test('RG2 DESIGN_PROSE is an immutable exact table; prose on either side of the token is deferred', () => {
   assert.ok(Object.isFrozen(DESIGN_PROSE));
   assert.deepEqual(DESIGN_PROSE,[
     {from:'content/gfx/design_src/XD6/data/xd6_look.json',pointer:'/puddles/shapes',to:'assets/puddle_stencils.svg'},
@@ -79,16 +132,18 @@ test('RG2 DESIGN_PROSE is an immutable exact table; only prose after the token i
   ]);
   for(const row of DESIGN_PROSE) {
     assert.ok(Object.isFrozen(row));assert.deepEqual(Object.keys(row),['from','pointer','to']);
-    const text=new Map([[row.from,proseSource(row,row.to+' — original design directions')]]);
-    const result=checkReleaseAssetRefs(text,new Set([row.from]));
-    assert.deepEqual(result.missing,[]);assert.deepEqual(result.deferred,[row.to]);
-    const planned=checkReleaseAssetRefs(text,new Set([row.from,row.to]));
-    assert.deepEqual(planned.missing,[]);assert.deepEqual(planned.deferred,[]);
+    for(const value of [row.to+' — original design directions','direction '+row.to,'direction '+row.to+' more prose']) {
+      const text=new Map([[row.from,proseSource(row,value)]]);
+      const result=checkReleaseAssetRefs(text,new Set([row.from]));
+      assert.deepEqual(result.missing,[]);assert.deepEqual(result.deferred,[row.to]);
+      const planned=checkReleaseAssetRefs(text,new Set([row.from,row.to]));
+      assert.deepEqual(planned.missing,[]);assert.deepEqual(planned.deferred,[]);
+    }
   }
 });
-test('RG2 DESIGN_PROSE whole values, trailing tokens, wrong pointers, other text and JS readers remain missing', () => {
+test('RG2 DESIGN_PROSE whole values, whitespace, wrong pointers, other text and JS readers remain missing', () => {
   for(const row of DESIGN_PROSE) {
-    for(const value of [row.to,'direction '+row.to,row.to+' ']) {
+    for(const value of [row.to,' '+row.to,row.to+' ']) {
       const result=checkReleaseAssetRefs(new Map([[row.from,proseSource(row,value)]]),new Set([row.from]));
       assert.equal(result.missing.length,1,value);assert.deepEqual(result.deferred,[]);
     }

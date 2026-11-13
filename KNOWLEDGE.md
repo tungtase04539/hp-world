@@ -2347,6 +2347,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 `?quest3=1` chỉ mở client thử; `QUEST3_ENABLED=false` trên server vẫn là cổng phát hành. Dashboard admin `/admin/api/quest3/metrics?day=YYYY-MM-DD` chỉ trả số gộp, ngày Việt Nam; bước/kẹt/bỏ qua là ảnh chụp hiện tại, không phải lịch sử theo ngày. Schema chưa có mốc bắt đầu/kết thúc tutorial nên thời lượng 20–30 phút trả `null`, không suy từ `updated_at`. `economy_daily` được dọn quá 180 ngày mỗi 6 giờ bằng timer quản lý của app. Probe an toàn: `node server/bots/quest3_probe.mjs`; không dùng dữ liệu thật. Số đo A/B bật/tắt phải ghi GPU/tier và không đánh đồng với A/B bản `dot3` tại thời điểm cắt nhánh.
 ## 8e. Thời tiết ENV5 (thí điểm 24/10/2026)
 
+- **2026-11-14 RG2F:** Ngoại lệ DESIGN_PROSE cần đúng tệp/con trỏ/một lần xuất hiện: chấp nhận token ở cuối khi có văn xuôi phía trước, nhưng giá trị chỉ bằng token vẫn phải bị từ chối. Khi chuyển manifest nguồn, sinh lại hash của registry và kiểm hai lần; ngoại lệ dữ liệu flag-off phải khóa đúng cặp from/to và phân tích AST cả guard lẫn policy mặc định tắt, giữ đường dẫn thiếu trong `deferred`.
+
 - **Sổ sai lầm #93 (NX168FFU; noibo chưa có sổ §8e — khi gộp vào dot3 chuyển xuống sau #92):** authority.context(id,{q}) trong db.tx phải nhận q — thiếu q thì gateway đọc venue bằng app.db và treo PGlite (1 kết nối) / làm cạn pool pg; adapter bọc phải chuyển `(id,options)`.
 
 - `js/weather.js`: lõi JS thuần v1, 9 trạng thái và bảng mùa/giờ A1. Giữ theo phút **thật**; smoothstep mây/fog/gió 60–90s, mưa 10s, pha âm u trung gian 45s khi nhảy xa. Sương tan 45s sau 09:00 game, không bật lại ở biên hold. Ướt tính giải tích từ lịch sử; phùn/nồm tách độ ẩm và lượng mưa, nền khô chậm 3–6 phút.
