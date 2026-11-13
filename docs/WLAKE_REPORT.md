@@ -305,6 +305,8 @@ Các lỗi không thuộc ngoại lệ, không được gắn nhãn BASE-identic
 
 SC07/SC07R hash world sau bỏ SCHOOLS2011 blocks: BASE cũng đỏ nhưng digest HEAD đổi; 5 school blocks vẫn byte-identical M (`sc07-pin-proof.json`). OPSQ hash gộp world/foot_surface/quanhoa cũng đổi; không phải whole-file mapdata/terrain pin. NX140 server không đổi mã nhưng chẩn đoán HEAD khác BASE; một retry cả hai phía vẫn không xanh (`nx140-head-retry.*`, `nx140-base-retry.*`). Giữ là unresolved, không quy thành lỗi hành vi WLAKER đã chứng minh, cũng không lờ đi theo GO rule. Các whole-file mapdata/terrain pin hợp lệ có expected/BASE/HEAD trong `pin_followups.json`; latent world pin của DOSON được ghi riêng ngoài ngoại lệ.
 
+Chạy NX112 riêng sau commit mã và báo cáo đầu: 6 pass/0 fail/0 skip, exit 0, 86.5 s (`nx112-after-commit.json`). Lượt này không thay số liệu selector ở trên; các commit báo cáo tiếp theo chỉ sửa văn bản metadata, không sửa mã đã kiểm.
+
 | File bắt buộc | BASE pass/fail | HEAD pass/fail | Phân loại |
 |---|---:|---:|---|
 | `server/test/core_auth.test.js` | 0/1 | 5/0 | HEAD PASS |
@@ -352,7 +354,7 @@ SC07/SC07R hash world sau bỏ SCHOOLS2011 blocks: BASE cũng đỏ nhưng diges
 | A4 | **FAIL** GO rule: còn assertion không được miễn | regress.json, test-select-final.log, test-select-M.log |
 | A5 | PASS: 31 path so BASE, 15 path mới so M; scope sạch | scope.json, cleanup.json, diff-stat-M.txt, provides.json |
 
-Đã bỏ đúng các bản sao OSM/horizon do job tạo, detached worktrees BASE/W và thư mục input scratch T; không xóa temp của job khác. Chỉ commit WRITE_SET trên branch mac/WLAKER, trailer Co-Authored-By đúng yêu cầu. `ring_a/**`, traffic, horizon code, LM, shared code ngoài spots và pin fixtures không bị sửa. Ba Provides đạt. `scope.json` kiểm thay đổi mới so M đúng tập thu hẹp; `git diff --check` đạt.
+Đã bỏ đúng các bản sao OSM/horizon do job tạo, detached worktrees BASE/W và thư mục input scratch T; không xóa temp của job khác. Chỉ commit WRITE_SET trên branch mac/WLAKER. Các commit sửa mã và báo cáo có trailer Co-Authored-By đúng yêu cầu; merge khởi tạo M thiếu trailer, được ghi FAIL metadata trong self_review.md/commits.json và không rewrite mốc M đã khóa. `ring_a/**`, traffic, horizon code, LM, shared code ngoài spots và pin fixtures không bị sửa. Ba Provides đạt. `scope.json` kiểm thay đổi mới so M đúng tập thu hẹp; `git diff --check` đạt.
 
 Incidental: không có edit incidental mới sau M. Bốn dòng i18n registry từ WLAKEF giữ nguyên M và đã được giải thích ở phần lịch sử; không đổi tools/source_text_context.mjs, tools/pre_c2c_content.mjs hoặc tools/build_pages.mjs.
 
