@@ -1,0 +1,1366 @@
+{
+  "schema": "hp.gfx.ring-cards/1",
+  "inputs": {
+    "cardPlanSha256Raw": "c06b998fcc0d09d6c1f47643dc38d7edecf1f61badd4e4df51f5c57ce49ada32",
+    "cardPlanSha256Gunzipped": "af263f3a7d0ebe70d63dd008c71376c405ee1ba0d88bf1de7d574901521b5d0b",
+    "cardPlanPinMatches": "raw",
+    "keyExtremaSha256Raw": "234ddff2d2b9df955467218df99a662065b18c64eae28ca2e755330c6b86c38f",
+    "checkpointsSha256": "be6f7ea68504e5ba65e2f13bc2a3f47f285e34aae246dc635d043a989adc07b5",
+    "payloadInventorySha256": "920f81774da62ed73c16d04e8e90eb757da2b8e5866e6182cb0499e7c63b052d",
+    "coreCatalogSourceSha256": "24f4b3a75662ae972dee57ced1ff3d109c5732001e3aaad529bad3a04329c1aa",
+    "rb1ReportSha256": "1f0ee70b4d1c747ac8989c9284d56e1f552b72ea3e3523095efe7db4e8f6be8b",
+    "sectors": [
+      {
+        "quadrant": "nw",
+        "sha256Raw": "b6bf6fe9fef2da02f6238fb0efbd493ac2c189c66879e99e92beaf07f3af8693",
+        "cells": 146
+      },
+      {
+        "quadrant": "ne",
+        "sha256Raw": "afdbcf4716680371f149bc190826c5a33201d4bd46518cc116952ea978b09abd",
+        "cells": 146
+      },
+      {
+        "quadrant": "sw",
+        "sha256Raw": "3384818831dfe33311506eb5fd669e3c58e68fa05f5c5996571853ce87ba452f",
+        "cells": 146
+      },
+      {
+        "quadrant": "se",
+        "sha256Raw": "44dca90fdaec272321bb69907feb1482fc6e49993c846b697c0e81cd850b3140",
+        "cells": 146
+      }
+    ]
+  },
+  "cells": 1632,
+  "core": {
+    "sets": 108,
+    "layers": 4989,
+    "groups": 10,
+    "published": false
+  },
+  "mapping": {
+    "keys": 11109,
+    "exact": 4309,
+    "nearest": 6503,
+    "noFamily": 297,
+    "groupChanged": 41,
+    "checkpoints": {
+      "keys": 5793,
+      "exact": 3908,
+      "nearest": 1588,
+      "noFamily": 297,
+      "groupChanged": 41
+    },
+    "payloads": {
+      "keys": 11081,
+      "exact": 4301,
+      "nearest": 6483,
+      "noFamily": 297,
+      "groupChanged": 41
+    },
+    "payloadOnlyKeys": 5316
+  },
+  "histogram": {
+    "family": {
+      "same": {
+        "keys": 10812,
+        "wallM2": 76966880.217688,
+        "buildings": 954
+      },
+      "different": {
+        "keys": 297,
+        "wallM2": 16371322.565608013,
+        "buildings": 18
+      },
+      "pairs": [
+        {
+          "from": "f10_suburban",
+          "to": null,
+          "keys": 252,
+          "wallM2": 16317680.406614013,
+          "buildings": 14
+        },
+        {
+          "from": "f11_estate",
+          "to": null,
+          "keys": 45,
+          "wallM2": 53642.15899399998,
+          "buildings": 4
+        }
+      ]
+    },
+    "style": {
+      "same": {
+        "keys": 9254,
+        "wallM2": 76097101.44046298,
+        "buildings": 901
+      },
+      "different": {
+        "keys": 1855,
+        "wallM2": 17241101.34283302,
+        "buildings": 71
+      },
+      "pairs": [
+        {
+          "from": "offset_box",
+          "to": "frame",
+          "keys": 105,
+          "wallM2": 0,
+          "buildings": 2
+        },
+        {
+          "from": "stone_grid",
+          "to": "balcony_stack",
+          "keys": 90,
+          "wallM2": 0,
+          "buildings": 3
+        },
+        {
+          "from": "double_height",
+          "to": "frame",
+          "keys": 86,
+          "wallM2": 0,
+          "buildings": 1
+        },
+        {
+          "from": "double_height",
+          "to": "balcony_stack",
+          "keys": 83,
+          "wallM2": 0,
+          "buildings": 0
+        },
+        {
+          "from": "louvre",
+          "to": "frame",
+          "keys": 82,
+          "wallM2": 0,
+          "buildings": 3
+        },
+        {
+          "from": "offset_box",
+          "to": "balcony_stack",
+          "keys": 76,
+          "wallM2": 0,
+          "buildings": 1
+        },
+        {
+          "from": "louvre",
+          "to": "balcony_stack",
+          "keys": 74,
+          "wallM2": 0,
+          "buildings": 2
+        },
+        {
+          "from": "stone_grid",
+          "to": "frame",
+          "keys": 72,
+          "wallM2": 0,
+          "buildings": 0
+        },
+        {
+          "from": "frame",
+          "to": "balcony_stack",
+          "keys": 57,
+          "wallM2": 0,
+          "buildings": 2
+        },
+        {
+          "from": "stone_grid",
+          "to": "offset_box",
+          "keys": 55,
+          "wallM2": 0,
+          "buildings": 0
+        }
+      ]
+    },
+    "wall": {
+      "same": {
+        "keys": 10765,
+        "wallM2": 76826988.78099097,
+        "buildings": 943
+      },
+      "different": {
+        "keys": 344,
+        "wallM2": 16511214.00230501,
+        "buildings": 29
+      },
+      "pairs": [
+        {
+          "from": "XD2-F10-12/f10_wall_limewash_blue",
+          "to": null,
+          "keys": 78,
+          "wallM2": 784813.069316,
+          "buildings": 4
+        },
+        {
+          "from": "XD2-F10-12/f10_wall_render_raw",
+          "to": null,
+          "keys": 42,
+          "wallM2": 5072087.167111003,
+          "buildings": 5
+        },
+        {
+          "from": "XD2-F10-12/f10_wall_brick_exposed",
+          "to": null,
+          "keys": 42,
+          "wallM2": 4257903.845246001,
+          "buildings": 2
+        },
+        {
+          "from": "XD2-F10-12/f10_wall_limewash_pale",
+          "to": null,
+          "keys": 42,
+          "wallM2": 3587124.3117090003,
+          "buildings": 7
+        },
+        {
+          "from": "XD2-F10-12/f10_wall_limewash_yellow",
+          "to": null,
+          "keys": 42,
+          "wallM2": 1330572.311591,
+          "buildings": 1
+        },
+        {
+          "from": "XD2-F10-12/f10_wall_ceramic_front",
+          "to": null,
+          "keys": 42,
+          "wallM2": 1323610.9841199997,
+          "buildings": 2
+        },
+        {
+          "from": "XD2-f456/f5_wall_brick_tile",
+          "to": "XD2-f456/f5_wall_render_joints",
+          "keys": 21,
+          "wallM2": 85141.50639499997,
+          "buildings": 4
+        },
+        {
+          "from": "XD2-f456/f5_wall_brick_tile",
+          "to": "XD2-f456/f5_wall_ceramic_mosaic",
+          "keys": 9,
+          "wallM2": 0,
+          "buildings": 3
+        },
+        {
+          "from": "XD2-f456/f5_wall_granite",
+          "to": "XD2-f456/f5_wall_render_joints",
+          "keys": 6,
+          "wallM2": 31220.342576,
+          "buildings": 3
+        },
+        {
+          "from": "XD2-f456/f5_wall_acp",
+          "to": "XD2-f456/f5_wall_render_joints",
+          "keys": 6,
+          "wallM2": 18613.33856,
+          "buildings": 1
+        }
+      ]
+    },
+    "window": {
+      "same": {
+        "keys": 5256,
+        "wallM2": 74683172.56368801,
+        "buildings": 734
+      },
+      "different": {
+        "keys": 5853,
+        "wallM2": 18655030.219607975,
+        "buildings": 238
+      },
+      "pairs": [
+        {
+          "from": "none",
+          "to": null,
+          "keys": 39,
+          "wallM2": 3997924.5158270015,
+          "buildings": 10
+        },
+        {
+          "from": "grille_glass",
+          "to": null,
+          "keys": 36,
+          "wallM2": 2479399.0542220008,
+          "buildings": 3
+        },
+        {
+          "from": "bars_casement",
+          "to": null,
+          "keys": 36,
+          "wallM2": 2475004.6223399993,
+          "buildings": 3
+        },
+        {
+          "from": "alu_slide",
+          "to": null,
+          "keys": 36,
+          "wallM2": 2211155.600007999,
+          "buildings": 1
+        },
+        {
+          "from": "louvre_green",
+          "to": null,
+          "keys": 36,
+          "wallM2": 2110070.9575220007,
+          "buildings": 1
+        },
+        {
+          "from": "casement_panes",
+          "to": null,
+          "keys": 36,
+          "wallM2": 1583277.1517370003,
+          "buildings": 2
+        },
+        {
+          "from": "louvre_blue",
+          "to": null,
+          "keys": 36,
+          "wallM2": 1460942.6187820002,
+          "buildings": 3
+        },
+        {
+          "from": "APT_LOGGIA",
+          "to": "APT_PUNCH",
+          "keys": 12,
+          "wallM2": 0,
+          "buildings": 19
+        },
+        {
+          "from": "RIBBON",
+          "to": "APT_PUNCH",
+          "keys": 10,
+          "wallM2": 86969.504816,
+          "buildings": 3
+        },
+        {
+          "from": "moi_grille",
+          "to": "moi_curtain",
+          "keys": 9,
+          "wallM2": 14842.799755,
+          "buildings": 0
+        }
+      ]
+    },
+    "bayKind": {
+      "same": {
+        "keys": 10728,
+        "wallM2": 76747853.76423799,
+        "buildings": 915
+      },
+      "different": {
+        "keys": 381,
+        "wallM2": 16590349.019058015,
+        "buildings": 57
+      },
+      "pairs": [
+        {
+          "from": "window",
+          "to": null,
+          "keys": 258,
+          "wallM2": 12373398.049781006,
+          "buildings": 17
+        },
+        {
+          "from": "blank",
+          "to": null,
+          "keys": 39,
+          "wallM2": 3997924.5158270015,
+          "buildings": 10
+        },
+        {
+          "from": "stair",
+          "to": "window",
+          "keys": 35,
+          "wallM2": 35542.25326599999,
+          "buildings": 2
+        },
+        {
+          "from": "stair",
+          "to": "flat",
+          "keys": 10,
+          "wallM2": 11991.368456999997,
+          "buildings": 1
+        },
+        {
+          "from": "curtain",
+          "to": "balcony",
+          "keys": 8,
+          "wallM2": 51524.053511,
+          "buildings": 7
+        },
+        {
+          "from": "curtain",
+          "to": "window",
+          "keys": 7,
+          "wallM2": 23348.549242,
+          "buildings": 9
+        },
+        {
+          "from": "stair",
+          "to": "gallery",
+          "keys": 6,
+          "wallM2": 9127.623343000001,
+          "buildings": 3
+        },
+        {
+          "from": "flat",
+          "to": "window",
+          "keys": 5,
+          "wallM2": 21584.868582,
+          "buildings": 3
+        },
+        {
+          "from": "balcony",
+          "to": "window",
+          "keys": 5,
+          "wallM2": 2240.753636,
+          "buildings": 20
+        },
+        {
+          "from": "gallery",
+          "to": "window",
+          "keys": 3,
+          "wallM2": 42545.269580999986,
+          "buildings": 1
+        }
+      ]
+    },
+    "storey": {
+      "same": {
+        "keys": 10767,
+        "wallM2": 76753467.55438899,
+        "buildings": 841
+      },
+      "different": {
+        "keys": 342,
+        "wallM2": 16584735.228907015,
+        "buildings": 131
+      },
+      "pairs": [
+        {
+          "from": "ground",
+          "to": null,
+          "keys": 267,
+          "wallM2": 16332863.049795013,
+          "buildings": 18
+        },
+        {
+          "from": "ground",
+          "to": "top",
+          "keys": 20,
+          "wallM2": 68933.793693,
+          "buildings": 95
+        },
+        {
+          "from": "typical",
+          "to": null,
+          "keys": 15,
+          "wallM2": 26671.833060999998,
+          "buildings": 4
+        },
+        {
+          "from": "top",
+          "to": null,
+          "keys": 15,
+          "wallM2": 11787.682752000002,
+          "buildings": 4
+        },
+        {
+          "from": "typical",
+          "to": "ground",
+          "keys": 12,
+          "wallM2": 83237.51965800002,
+          "buildings": 18
+        },
+        {
+          "from": "top",
+          "to": "ground",
+          "keys": 11,
+          "wallM2": 10573.477348,
+          "buildings": 17
+        },
+        {
+          "from": "typical",
+          "to": "top",
+          "keys": 2,
+          "wallM2": 50667.8726,
+          "buildings": 1
+        }
+      ]
+    },
+    "closure": {
+      "same": {
+        "keys": 10812,
+        "wallM2": 76966880.217688,
+        "buildings": 954
+      },
+      "different": {
+        "keys": 297,
+        "wallM2": 16371322.565608013,
+        "buildings": 18
+      },
+      "pairs": [
+        {
+          "from": "",
+          "to": null,
+          "keys": 297,
+          "wallM2": 16371322.565608013,
+          "buildings": 18
+        }
+      ]
+    },
+    "age": {
+      "same": {
+        "keys": 10809,
+        "wallM2": 76962912.54482898,
+        "buildings": 954
+      },
+      "different": {
+        "keys": 300,
+        "wallM2": 16375290.238467013,
+        "buildings": 18
+      },
+      "pairs": [
+        {
+          "from": "",
+          "to": null,
+          "keys": 297,
+          "wallM2": 16371322.565608013,
+          "buildings": 18
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "keys": 3,
+          "wallM2": 3967.6728590000002,
+          "buildings": 0
+        }
+      ]
+    },
+    "wallClass": {
+      "same": {
+        "keys": 10777,
+        "wallM2": 76830956.45384997,
+        "buildings": 946
+      },
+      "different": {
+        "keys": 332,
+        "wallM2": 16507246.32944601,
+        "buildings": 26
+      },
+      "pairs": [
+        {
+          "from": "wall.plaster_paint",
+          "to": null,
+          "keys": 207,
+          "wallM2": 10787397.446279006,
+          "buildings": 16
+        },
+        {
+          "from": "wall.brick_exposed",
+          "to": null,
+          "keys": 42,
+          "wallM2": 4257903.845246001,
+          "buildings": 2
+        },
+        {
+          "from": "wall.ceramic_tile",
+          "to": null,
+          "keys": 42,
+          "wallM2": 1323610.9841199997,
+          "buildings": 2
+        },
+        {
+          "from": "wall.ceramic_tile",
+          "to": "wall.plaster_paint",
+          "keys": 21,
+          "wallM2": 85141.50639499997,
+          "buildings": 4
+        },
+        {
+          "from": "ground.stone_paving",
+          "to": "wall.plaster_paint",
+          "keys": 6,
+          "wallM2": 31220.342576,
+          "buildings": 3
+        },
+        {
+          "from": "metal.steel_painted",
+          "to": "wall.plaster_paint",
+          "keys": 6,
+          "wallM2": 18613.33856,
+          "buildings": 1
+        },
+        {
+          "from": "wall.terrazzo_washed",
+          "to": null,
+          "keys": 6,
+          "wallM2": 2410.289963,
+          "buildings": 0
+        },
+        {
+          "from": "open.wood_raw",
+          "to": "wall.plaster_paint",
+          "keys": 1,
+          "wallM2": 540.072709,
+          "buildings": 0
+        },
+        {
+          "from": "roof.metal_galv",
+          "to": "wall.plaster_paint",
+          "keys": 1,
+          "wallM2": 408.503598,
+          "buildings": 0
+        }
+      ]
+    },
+    "deltaE": {
+      "same": {
+        "keys": 10777,
+        "wallM2": 76830956.45384997,
+        "buildings": 946
+      },
+      "different": {
+        "keys": 332,
+        "wallM2": 16507246.32944601,
+        "buildings": 26
+      },
+      "pairs": [
+        {
+          "from": 0,
+          "to": null,
+          "keys": 297,
+          "wallM2": 16371322.565608013,
+          "buildings": 18
+        },
+        {
+          "from": 0,
+          "to": 9.031506477643854,
+          "keys": 21,
+          "wallM2": 85141.50639499997,
+          "buildings": 4
+        },
+        {
+          "from": 0,
+          "to": 13.423154106816492,
+          "keys": 6,
+          "wallM2": 31220.342576,
+          "buildings": 3
+        },
+        {
+          "from": 0,
+          "to": 59.43720456097533,
+          "keys": 6,
+          "wallM2": 18613.33856,
+          "buildings": 1
+        },
+        {
+          "from": 0,
+          "to": 49.0495568600191,
+          "keys": 1,
+          "wallM2": 540.072709,
+          "buildings": 0
+        },
+        {
+          "from": 0,
+          "to": 21.516191907321048,
+          "keys": 1,
+          "wallM2": 408.503598,
+          "buildings": 0
+        }
+      ],
+      "buckets": [
+        {
+          "lo": 0,
+          "hi": 1,
+          "keys": 10777,
+          "wallM2": 76830956.45384997,
+          "buildings": 944
+        },
+        {
+          "lo": 1,
+          "hi": 3,
+          "keys": 0,
+          "wallM2": 0,
+          "buildings": 0
+        },
+        {
+          "lo": 3,
+          "hi": 6,
+          "keys": 0,
+          "wallM2": 0,
+          "buildings": 0
+        },
+        {
+          "lo": 6,
+          "hi": 12,
+          "keys": 21,
+          "wallM2": 85141.50639499997,
+          "buildings": 4
+        },
+        {
+          "lo": 12,
+          "hi": null,
+          "keys": 14,
+          "wallM2": 50782.257442999995,
+          "buildings": 4
+        }
+      ],
+      "unmappedKeys": 297
+    },
+    "windowRects": {
+      "same": {
+        "keys": 10806,
+        "wallM2": 76941216.66066499,
+        "buildings": 954
+      },
+      "different": {
+        "keys": 303,
+        "wallM2": 16396986.122631015,
+        "buildings": 18
+      },
+      "pairs": [
+        {
+          "from": [
+            [
+              0.18,
+              0.22,
+              0.64,
+              0.58
+            ]
+          ],
+          "to": null,
+          "keys": 258,
+          "wallM2": 12373398.049781006,
+          "buildings": 17
+        },
+        {
+          "from": [],
+          "to": null,
+          "keys": 39,
+          "wallM2": 3997924.5158270015,
+          "buildings": 10
+        },
+        {
+          "from": [
+            [
+              0.18,
+              0.22,
+              0.64,
+              0.58
+            ]
+          ],
+          "to": [],
+          "keys": 6,
+          "wallM2": 25663.557023,
+          "buildings": 0
+        }
+      ]
+    },
+    "tint": {
+      "same": {
+        "keys": 10811,
+        "wallM2": 76966471.71408999,
+        "buildings": 954
+      },
+      "different": {
+        "keys": 298,
+        "wallM2": 16371731.069206014,
+        "buildings": 18
+      },
+      "pairs": [
+        {
+          "from": false,
+          "to": null,
+          "keys": 210,
+          "wallM2": 7699310.500235999,
+          "buildings": 8
+        },
+        {
+          "from": true,
+          "to": null,
+          "keys": 87,
+          "wallM2": 8672012.065372005,
+          "buildings": 13
+        },
+        {
+          "from": true,
+          "to": false,
+          "keys": 1,
+          "wallM2": 408.503598,
+          "buildings": 0
+        }
+      ]
+    },
+    "wet": {
+      "same": {
+        "keys": 10777,
+        "wallM2": 76830956.45384997,
+        "buildings": 946
+      },
+      "different": {
+        "keys": 332,
+        "wallM2": 16507246.32944601,
+        "buildings": 26
+      },
+      "pairs": [
+        {
+          "from": {
+            "albedoWetMul": 0.72,
+            "dryTimeMul": 1.2,
+            "id": "plaster_painted",
+            "porosity": 0.55,
+            "puddles": 0,
+            "roughDryTypical": 0.9,
+            "roughWet": 0.55,
+            "satWetMul": 1.07
+          },
+          "to": null,
+          "keys": 207,
+          "wallM2": 10787397.446279006,
+          "buildings": 16
+        },
+        {
+          "from": {
+            "albedoWetMul": 0.55,
+            "dryTimeMul": 1.6,
+            "id": "brick_exposed",
+            "porosity": 0.85,
+            "puddles": 0,
+            "roughDryTypical": 0.9,
+            "roughWet": 0.5,
+            "satWetMul": 1.1
+          },
+          "to": null,
+          "keys": 42,
+          "wallM2": 4257903.845246001,
+          "buildings": 2
+        },
+        {
+          "from": {
+            "albedoWetMul": 0.95,
+            "dryTimeMul": 0.5,
+            "id": "ceramic_tile_glazed",
+            "porosity": 0.05,
+            "puddles": 0,
+            "roughDryTypical": 0.3,
+            "roughWet": 0.05,
+            "satWetMul": 1.01
+          },
+          "to": null,
+          "keys": 42,
+          "wallM2": 1323610.9841199997,
+          "buildings": 2
+        },
+        {
+          "from": {
+            "albedoWetMul": 0.95,
+            "dryTimeMul": 0.5,
+            "id": "ceramic_tile_glazed",
+            "porosity": 0.05,
+            "puddles": 0,
+            "roughDryTypical": 0.3,
+            "roughWet": 0.05,
+            "satWetMul": 1.01
+          },
+          "to": {
+            "albedoWetMul": 0.72,
+            "dryTimeMul": 1.2,
+            "id": "plaster_painted",
+            "porosity": 0.55,
+            "puddles": 0,
+            "roughDryTypical": 0.9,
+            "roughWet": 0.55,
+            "satWetMul": 1.07
+          },
+          "keys": 21,
+          "wallM2": 85141.50639499997,
+          "buildings": 4
+        },
+        {
+          "from": {
+            "albedoWetMul": 0.68,
+            "darkPorosity": 1,
+            "dryTimeMul": 1,
+            "porosity": 0.3,
+            "puddles": 1,
+            "roughDryTypical": 0.79,
+            "roughWet": 0.2,
+            "satWetMul": 1
+          },
+          "to": {
+            "albedoWetMul": 0.72,
+            "dryTimeMul": 1.2,
+            "id": "plaster_painted",
+            "porosity": 0.55,
+            "puddles": 0,
+            "roughDryTypical": 0.9,
+            "roughWet": 0.55,
+            "satWetMul": 1.07
+          },
+          "keys": 6,
+          "wallM2": 31220.342576,
+          "buildings": 3
+        },
+        {
+          "from": {
+            "albedoWetMul": 0.9,
+            "darkPorosity": 1,
+            "dryTimeMul": 1,
+            "porosity": 0,
+            "puddles": 0,
+            "roughDryTypical": 0.525,
+            "roughWet": 0.2,
+            "satWetMul": 1
+          },
+          "to": {
+            "albedoWetMul": 0.72,
+            "dryTimeMul": 1.2,
+            "id": "plaster_painted",
+            "porosity": 0.55,
+            "puddles": 0,
+            "roughDryTypical": 0.9,
+            "roughWet": 0.55,
+            "satWetMul": 1.07
+          },
+          "keys": 6,
+          "wallM2": 18613.33856,
+          "buildings": 1
+        },
+        {
+          "from": {
+            "albedoWetMul": 0.75,
+            "dryTimeMul": 1,
+            "id": "terrazzo_washed_stone",
+            "porosity": 0.4,
+            "puddles": 1,
+            "roughDryTypical": 0.7,
+            "roughWet": 0.22,
+            "satWetMul": 1.05
+          },
+          "to": null,
+          "keys": 6,
+          "wallM2": 2410.289963,
+          "buildings": 0
+        },
+        {
+          "from": {
+            "albedoWetMul": 0.6,
+            "dryTimeMul": 1.4,
+            "id": "wood",
+            "porosity": 0.7,
+            "puddles": 0,
+            "roughDryTypical": 0.85,
+            "roughWet": 0.45,
+            "satWetMul": 1.08
+          },
+          "to": {
+            "albedoWetMul": 0.72,
+            "dryTimeMul": 1.2,
+            "id": "plaster_painted",
+            "porosity": 0.55,
+            "puddles": 0,
+            "roughDryTypical": 0.9,
+            "roughWet": 0.55,
+            "satWetMul": 1.07
+          },
+          "keys": 1,
+          "wallM2": 540.072709,
+          "buildings": 0
+        },
+        {
+          "from": {
+            "albedoWetMul": 1,
+            "dryTimeMul": 0.4,
+            "id": "roof_metal_new",
+            "porosity": 0,
+            "puddles": 0,
+            "roughDryTypical": 0.4,
+            "roughWet": 0.1,
+            "satWetMul": 1
+          },
+          "to": {
+            "albedoWetMul": 0.72,
+            "dryTimeMul": 1.2,
+            "id": "plaster_painted",
+            "porosity": 0.55,
+            "puddles": 0,
+            "roughDryTypical": 0.9,
+            "roughWet": 0.55,
+            "satWetMul": 1.07
+          },
+          "keys": 1,
+          "wallM2": 408.503598,
+          "buildings": 0
+        }
+      ]
+    },
+    "rough": {
+      "same": {
+        "keys": 10777,
+        "wallM2": 76830956.45384997,
+        "buildings": 946
+      },
+      "different": {
+        "keys": 332,
+        "wallM2": 16507246.32944601,
+        "buildings": 26
+      },
+      "pairs": [
+        {
+          "from": 0.8500000000000001,
+          "to": null,
+          "keys": 207,
+          "wallM2": 10787397.446279006,
+          "buildings": 16
+        },
+        {
+          "from": 0.8899999999999999,
+          "to": null,
+          "keys": 42,
+          "wallM2": 4257903.845246001,
+          "buildings": 2
+        },
+        {
+          "from": 0.265,
+          "to": null,
+          "keys": 42,
+          "wallM2": 1323610.9841199997,
+          "buildings": 2
+        },
+        {
+          "from": 0.265,
+          "to": 0.8500000000000001,
+          "keys": 21,
+          "wallM2": 85141.50639499997,
+          "buildings": 4
+        },
+        {
+          "from": 0.79,
+          "to": 0.8500000000000001,
+          "keys": 6,
+          "wallM2": 31220.342576,
+          "buildings": 3
+        },
+        {
+          "from": 0.525,
+          "to": 0.8500000000000001,
+          "keys": 6,
+          "wallM2": 18613.33856,
+          "buildings": 1
+        },
+        {
+          "from": 0.885,
+          "to": null,
+          "keys": 6,
+          "wallM2": 2410.289963,
+          "buildings": 0
+        },
+        {
+          "from": 0.725,
+          "to": 0.8500000000000001,
+          "keys": 1,
+          "wallM2": 540.072709,
+          "buildings": 0
+        },
+        {
+          "from": 0.5,
+          "to": 0.8500000000000001,
+          "keys": 1,
+          "wallM2": 408.503598,
+          "buildings": 0
+        }
+      ]
+    },
+    "insetScaleM": {
+      "same": {
+        "keys": 10812,
+        "wallM2": 76966880.217688,
+        "buildings": 954
+      },
+      "different": {
+        "keys": 297,
+        "wallM2": 16371322.565608013,
+        "buildings": 18
+      },
+      "pairs": [
+        {
+          "from": 0.5,
+          "to": null,
+          "keys": 297,
+          "wallM2": 16371322.565608013,
+          "buildings": 18
+        }
+      ]
+    },
+    "aspect": {
+      "same": {
+        "keys": 1,
+        "wallM2": 337.678791,
+        "buildings": 6
+      },
+      "different": {
+        "keys": 11108,
+        "wallM2": 93337865.10450491,
+        "buildings": 966
+      },
+      "pairs": [
+        {
+          "from": 1.0908336363636364,
+          "to": 1.0205205128205128,
+          "keys": 9,
+          "wallM2": 466937.56448300043,
+          "buildings": 2
+        },
+        {
+          "from": 1.0905306060606061,
+          "to": 1.0205205128205128,
+          "keys": 9,
+          "wallM2": 230188.91223200003,
+          "buildings": 0
+        },
+        {
+          "from": 1.0908536363636363,
+          "to": 1.0205205128205128,
+          "keys": 9,
+          "wallM2": 120605.40528300001,
+          "buildings": 1
+        },
+        {
+          "from": 0.8647297297297297,
+          "to": null,
+          "keys": 7,
+          "wallM2": 762686.4998699999,
+          "buildings": 2
+        },
+        {
+          "from": 1.0764494871794872,
+          "to": 1.1388887482853396,
+          "keys": 6,
+          "wallM2": 253462.34537999998,
+          "buildings": 18
+        },
+        {
+          "from": 1.0908393939393939,
+          "to": 1.0205205128205128,
+          "keys": 6,
+          "wallM2": 221228.88850400003,
+          "buildings": 4
+        },
+        {
+          "from": 1.076093076923077,
+          "to": 1.1388887482853396,
+          "keys": 6,
+          "wallM2": 125408.43222999998,
+          "buildings": 7
+        },
+        {
+          "from": 0.9997961538461538,
+          "to": 0.9882145,
+          "keys": 6,
+          "wallM2": 114752.27835300002,
+          "buildings": 0
+        },
+        {
+          "from": 1.0892230303030304,
+          "to": 1.0205205128205128,
+          "keys": 6,
+          "wallM2": 95751.673746,
+          "buildings": 2
+        },
+        {
+          "from": 1.0903136363636363,
+          "to": 1.0205205128205128,
+          "keys": 6,
+          "wallM2": 92879.30202400005,
+          "buildings": 2
+        }
+      ]
+    }
+  },
+  "ringA": {
+    "cells": 584,
+    "lod1Buildings": 972,
+    "nonExactBuildings": 359,
+    "visibleChangedBuildings": 8,
+    "nonExactPerCell": {
+      "p50": 0,
+      "p95": 2,
+      "max": 3
+    },
+    "visiblePerCell": {
+      "p50": 0,
+      "p95": 0,
+      "max": 1
+    },
+    "overflowChunks": 0,
+    "cardChunks": 567,
+    "patches": 137260,
+    "keyMismatchCells": 540,
+    "reconstructionMismatchCells": 0
+  },
+  "memory": {
+    "borrowedGroupsWhole": 5,
+    "borrowedMiBWhole": 0.15625,
+    "borrowedMiBT3r315": 0.15625,
+    "rb1CardsMiBT3WindowMax": 507.12674,
+    "rb1": {
+      "T3": {
+        "radiusM": 450,
+        "wholeMiB": 1100.260071,
+        "windowMaxMiB": 611.1539
+      },
+      "T2": {
+        "radiusM": 400,
+        "wholeMiB": 1100.260071,
+        "windowMaxMiB": 555.242798
+      },
+      "T2M": {
+        "radiusM": 300,
+        "wholeMiB": 276.136047,
+        "windowMaxMiB": 127.081329
+      },
+      "T1": {
+        "radiusM": 250,
+        "wholeMiB": 70.105042,
+        "windowMaxMiB": 29.19989
+      },
+      "T0": {
+        "radiusM": 180,
+        "wholeMiB": 70.105042,
+        "windowMaxMiB": 23.758972
+      }
+    }
+  },
+  "windows": {
+    "patterns": 25,
+    "distinctWindows": 10496,
+    "calls": {
+      "keys": [
+        "6,5",
+        "6,6",
+        "7,4",
+        "7,5",
+        "7,6",
+        "8,5",
+        "8,6"
+      ],
+      "cells": 7,
+      "cameraXZ": [
+        3315.395010585,
+        2565
+      ],
+      "calls": 34,
+      "tris": 51261,
+      "geometryBytes": 18897541,
+      "borrowedBytes": 0
+    },
+    "tris": {
+      "keys": [
+        "-1,4",
+        "-2,3",
+        "-2,4",
+        "-2,5",
+        "-3,3",
+        "-3,4",
+        "-3,5"
+      ],
+      "cells": 7,
+      "cameraXZ": [
+        -765,
+        1965.395010585
+      ],
+      "calls": 32,
+      "tris": 68217,
+      "geometryBytes": 25202083,
+      "borrowedBytes": 0
+    },
+    "geometryBytes": {
+      "keys": [
+        "-1,4",
+        "-2,3",
+        "-2,4",
+        "-2,5",
+        "-3,3",
+        "-3,4",
+        "-3,5"
+      ],
+      "cells": 7,
+      "cameraXZ": [
+        -765,
+        1965.395010585
+      ],
+      "calls": 32,
+      "tris": 68217,
+      "geometryBytes": 25202083,
+      "borrowedBytes": 0
+    },
+    "borrowedBytes": {
+      "keys": [
+        "-1,-12",
+        "-1,-13",
+        "-1,-14",
+        "-2,-12",
+        "-2,-13"
+      ],
+      "cells": 5,
+      "cameraXZ": [
+        -382.5,
+        -5538.658563774
+      ],
+      "calls": 21,
+      "tris": 19485,
+      "geometryBytes": 7103845,
+      "borrowedBytes": 163840
+    }
+  },
+  "r315Window": {
+    "keys": [
+      "-1,4",
+      "-2,3",
+      "-2,4",
+      "-2,5",
+      "-3,3",
+      "-3,4",
+      "-3,5"
+    ],
+    "cells": 7,
+    "cameraXZ": [
+      -765,
+      1965.395010585
+    ],
+    "calls": 32,
+    "tris": 68217,
+    "geometryBytes": 25202083,
+    "borrowedBytes": 0,
+    "geometryMiB": 24.034579277038574
+  },
+  "pairs": [
+    {
+      "key": "4,5",
+      "reason": "largest-visible-changed-area-1"
+    },
+    {
+      "key": "5,-4",
+      "reason": "largest-visible-changed-area-2"
+    },
+    {
+      "key": "4,-3",
+      "reason": "largest-visible-changed-area-3"
+    },
+    {
+      "key": "3,5",
+      "reason": "median-nonzero-visible-area"
+    },
+    {
+      "key": "-1,8",
+      "reason": "lowest-nonzero-visible-area"
+    },
+    {
+      "key": "-7,-3",
+      "reason": "most-lod1-buildings"
+    }
+  ],
+  "fullSha256Raw": "a10613e8f85d83c3100e2871cbf544d9a95de696ea9adb5075b74383f90f9054"
+}
