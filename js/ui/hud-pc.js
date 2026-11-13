@@ -7,6 +7,7 @@ import {pressJump,pressInteract,releaseKeys} from '../input.js';
 import {registerModal,toast} from '../ui.js';
 import {on} from '../gamehooks.js';
 import {setText,setAttr,setProp,setClass,setStyle} from './hud-dom.js';
+import {isPhoneKeyBlocked} from './phone_key_guard.js';
 const tr=(vi,en)=>lang==='en'?en:vi;
 const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n;};
 export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false}) {
@@ -79,8 +80,9 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   // B opens the phone wardrobe app, and P/M open phone/map. T is owned by the
   // chat input controller; E and Enter remain world interaction keys.
   document.addEventListener('keydown',e=>{
-    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
-    if(document.body.dataset.hudLayout!=='pc'||hud.classList.contains('hidden'))return;
+    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+    if(document.body?.dataset?.hudLayout!=='pc'||hud.classList.contains('hidden'))return;
+    if(['KeyB','KeyP','KeyM'].includes(e.code)&&isPhoneKeyBlocked({document,window,isModalOpen}))return;
     if(e.code==='KeyH'&&ridingNow&&!isModalOpen()){e.preventDefault();e.stopImmediatePropagation();pressJump();}
     else if(e.code==='KeyB'){e.preventDefault();e.stopImmediatePropagation();openPhone('wardrobe');}
     else if(e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();openPhone();}

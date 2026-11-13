@@ -2,24 +2,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import os from 'node:os';
+import {spawnBounded,waitDevToolsPort} from '../eph_ports.mjs';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {chromium} from '/usr/local/lib/node_modules/playwright-core/index.mjs';
 
 const repo=fileURLToPath(new URL('../../../../',import.meta.url));
-const out=process.env.NX116_OUT??'/work/evidence/nxxd/browser',port=9216,shotPort=8116;
+const out=process.env.NX116_OUT??'/work/evidence/nxxd/browser';
+const cdpTmp=fs.mkdtempSync(path.join(os.tmpdir(),'nx116-cdp-'));
+let port;
 fs.mkdirSync(out,{recursive:true});
 const log=fs.openSync(path.join(out,'game-shot.log'),'w');
-const args=['600s',process.execPath,'/opt/box/game-shot.mjs','--root',repo,'--name','nx116-fixture','--out',path.join(out,'stock'),
+const args=['/opt/box/game-shot.mjs','--root',repo,'--name','nx116-fixture','--out',path.join(out,'stock'),
   '--path','/tests/v2/fixtures/nx116/contacts.html','--start','off','--title-shot','off','--qa','off','--frames','0','--settle-s','0',
-  '--shots','2','--every-s','500','--w','390','--h','844','--port',String(shotPort),'--ready-timeout-s','90','--timeout-s','590',
-  '--chrome-arg',`--remote-debugging-port=${port}`];
-const shooter=spawn('timeout',args,{cwd:repo,stdio:['ignore',log,log],detached:true});
-const done=new Promise(resolve=>{shooter.once('exit',(code,signal)=>resolve({code,signal}));shooter.once('error',error=>resolve({error:String(error)}));});
+  '--shots','2','--every-s','500','--w','390','--h','844','--port','0','--ready-timeout-s','90','--timeout-s','590',
+  '--chrome-arg','--remote-debugging-port=0'];
+const {child:shooter,done}=spawnBounded(process.execPath,args,{cwd:repo,env:{...process.env,TMPDIR:cdpTmp},stdio:['ignore',log,log]},600000);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const result={mode:'CPU DOM layout/function: real mount, lifecycle, kit and npcContacts; local fixture; no world or GPU claim',
-  command:`timeout ${args.join(' ')}`,assertions:[],captures:[],errors:[],consoleErrors:[],requests:[],pass:false,
+  command:`node ${args.join(' ')} (node-side deadline 600s)`,assertions:[],captures:[],errors:[],consoleErrors:[],requests:[],pass:false,
   hashes:Object.fromEntries(['js/phone/npc_contacts.js','css/v2/npc_contacts.css','js/npc80/contacts.js','tests/v2/fixtures/nx116/contacts.mjs',
     'tests/v2/fixtures/nx116/contacts.html','tests/v2/fixtures/nx116/snapshots.mjs','tests/v2/fixtures/nx116/browser.mjs']
     .map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(repo,p))).digest('hex')]))};
@@ -57,7 +59,9 @@ async function scrollCard(selector,tag){
 }
 try{
   save();
-  for(let i=0;i<90;i++){
+  const cdpDeadline=Date.now()+45000;
+  ({port}=await waitDevToolsPort(cdpTmp,{timeoutMs:45000,alive:()=>shooter.exitCode===null}));
+  for(let i=0;i<90&&Date.now()<cdpDeadline;i++){
     try{if((await fetch(`http://127.0.0.1:${port}/json/version`)).ok)break;}catch{}
     if(shooter.exitCode!==null)throw Error('stock shooter exited before CDP');await sleep(500);
   }
@@ -67,6 +71,7 @@ try{
     page=browser.contexts().flatMap(ctx=>ctx.pages()).find(p=>p.url().includes('/nx116/contacts.html'));if(!page)await sleep(500);
   }
   assert.ok(page,'fixture page belongs to the stock shooter');
+  result.ports={cdp:port,shot:Number(new URL(page.url()).port)};save();
   page.setDefaultTimeout(15000);
   page.on('pageerror',e=>{result.errors.push(e.message);save();});
   page.on('console',m=>{if(m.type()==='error'){result.consoleErrors.push(m.text());save();}});
@@ -146,8 +151,9 @@ try{
 finally{
   if(page)await page.evaluate(()=>window.__nx116?.stop?.()).catch(()=>{});
   if(browser)await browser.close().catch(()=>{});
-  try{process.kill(-shooter.pid,'SIGTERM');}catch{}
+  if(shooter.exitCode===null&&shooter.signalCode===null){try{process.kill(-shooter.pid,'SIGTERM');}catch{}}
   result.shooter=await Promise.race([done,sleep(5000).then(()=>({pending:true}))]);
   if(result.shooter.pending){try{process.kill(-shooter.pid,'SIGKILL');}catch{}result.shooter=await done;}
+  fs.rmSync(cdpTmp,{recursive:true,force:true});
   fs.closeSync(log);save();
 }

@@ -1,0 +1,97 @@
+{
+  "measureText": "41 * [...s].length",
+  "normalization": "Only empty fillText calls omitted (destination absent).",
+  "cases": {
+    "transit-vi-small": {
+      "sha256": "6ca9061a2f4941a95af0323f8a94444b688a4dc0a89b867c59d3bafcdef5fc82",
+      "operations": 399,
+      "draws": 25
+    },
+    "transit-vi-large": {
+      "sha256": "88e6f962ada6cb8c2a05224f11e3fed7d2cd46607086536c944be71b8127f1e9",
+      "operations": 474,
+      "draws": 50
+    },
+    "transit-en-small": {
+      "sha256": "6ca9061a2f4941a95af0323f8a94444b688a4dc0a89b867c59d3bafcdef5fc82",
+      "operations": 399,
+      "draws": 25
+    },
+    "transit-en-large": {
+      "sha256": "37664da40f03e4714781281651e1f0885408ada5fc924ff604454edbfa63d65b",
+      "operations": 474,
+      "draws": 50
+    },
+    "world-atlas-T1": {
+      "sha256": "f381d837ce6c2d12de153f004065dc77492071980cfe583ca475dee115e547a4",
+      "operations": 306,
+      "draws": 50
+    },
+    "world-atlas-T3": {
+      "sha256": "64747406e3c80dccbedfd67cf20865e3850a37e34834b621afbcb5b77926d6a9",
+      "operations": 306,
+      "draws": 50
+    },
+    "bus-T0": {
+      "sha256": "1986436fee0dc2b41d55bf59a5a44be69801a69b8ffe324977fef6734a6c34a3",
+      "operations": 400,
+      "draws": 94
+    },
+    "bus-T1": {
+      "sha256": "1986436fee0dc2b41d55bf59a5a44be69801a69b8ffe324977fef6734a6c34a3",
+      "operations": 400,
+      "draws": 94
+    },
+    "bus-T2": {
+      "sha256": "1986436fee0dc2b41d55bf59a5a44be69801a69b8ffe324977fef6734a6c34a3",
+      "operations": 400,
+      "draws": 94
+    },
+    "bus-T3": {
+      "sha256": "1986436fee0dc2b41d55bf59a5a44be69801a69b8ffe324977fef6734a6c34a3",
+      "operations": 400,
+      "draws": 94
+    },
+    "bus-far": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "operations": 0,
+      "draws": 0
+    },
+    "markers-events-vi": {
+      "sha256": "cc0d0f1d0c5bcd197f09864008432eab293acf184fe82cb7e9c22b921c223cce",
+      "operations": 782,
+      "draws": 60
+    },
+    "markers-objects-vi": {
+      "sha256": "9d80826f1158d100195137ab19d958d0b9f5d874db03831e1de38e4629104b37",
+      "operations": 62,
+      "draws": 10
+    },
+    "markers-events-en": {
+      "sha256": "c76376a2fd1bf2f8eb2ca378976f07b809f103c110cd078b0bbff24487db4df7",
+      "operations": 782,
+      "draws": 60
+    },
+    "markers-objects-en": {
+      "sha256": "f6a1933bdaf26d3437be346a82f8626da942ea93a60ace3ce8eed66f00208621",
+      "operations": 62,
+      "draws": 10
+    },
+    "opera": {
+      "sha256": "73cb4aa746c563f5a7dccaccfa65cac20537a8f00ad8806f634a78a81b75e026",
+      "operations": 13681,
+      "draws": 15
+    },
+    "shopsigns-T1": {
+      "sha256": "4744ce90c3adb32e64bd1d3eab9dea21bc5c50231e7ac0876c4153bf584a0160",
+      "operations": 7019,
+      "draws": 1154
+    },
+    "shopsigns-T3": {
+      "sha256": "e7bc649b3ab57d9fbe092ab4669ec3648265301fdc002a720cf202728c2ea1e1",
+      "operations": 7019,
+      "draws": 1154
+    }
+  },
+  "base": "35f7005f8ab3305ea7126ab2e4c3a51d706ba183"
+}

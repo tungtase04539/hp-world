@@ -6,6 +6,10 @@ import { V2_CLOCK_EPOCH_MS, GAME_DAY_S, gameTime, gameHourFloat } from '../share
 import { on } from '../gamehooks.js';
 import { qaAllowed } from '../qagate.js';
 import { lang } from '../i18n.js';
+import transitCopy from '../../content/v2/transit.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiJoin, uiPlain } from '../shared/ui_text.js';
+
+const T = contentTable(transitCopy, 'content/v2/transit.json');
 import { createTransitMeshes } from './transit_meshes.js';
 import { createTransitUI, transitText, boardingPrompt } from './transit_ui.js';
 
@@ -88,7 +92,7 @@ export function ferryBoard(tables, pier, nowMs, language = 'vi') {
  * c has 60 - transit.positions.length slots for events/objects. Polylines add no markers.
  */
 export function createTransitLayers(tables, language = () => 'vi') {
-  const positions = tables.transit.positions;
+  const positions = tables.transit.positions, stats = { unknownNames: 0 };
   if (!Array.isArray(positions) || positions.length > 60) throw new RangeError('Invalid shared map marker quota');
   const patterns = [[], [8, 4], [2, 4]];
   const visible = (p, width, height) => p.every(Number.isFinite) && p[0] >= -12 && p[0] <= width + 12 && p[1] >= -12 && p[1] <= height + 12;
@@ -97,19 +101,23 @@ export function createTransitLayers(tables, language = () => 'vi') {
     path.forEach(([x, z], i) => { const p = project(x, z); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); });
     c.strokeStyle = colour; c.lineWidth = large ? 4 : 2; c.setLineDash(dash); c.stroke(); c.setLineDash([]);
   };
-  const square = (c, x, y, label, colour, large) => {
+  const marker = (c, x, y, colour, large) => {
     const size = large ? 24 : 18;
     c.fillStyle = colour; c.fillRect(x - size / 2, y - size / 2, size, size);
     c.strokeStyle = '#fff8ee'; c.lineWidth = 1; c.strokeRect(x - size / 2, y - size / 2, size, size);
-    c.fillStyle = '#fff'; c.font = '700 ' + (label.length > 2 ? 8 : 12) + 'px "Saira Condensed",sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, x, y, size - 2);
+    return size;
+  };
+  const square = (c, x, y, label, colour, large) => {
+    const size = marker(c, x, y, colour, large);
+    c.fillStyle = '#fff'; c.font = '700 ' + (uiPlain(label).length > 2 ? 8 : 12) + 'px "Saira Condensed",sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; drawUiText(c, label, x, y, size - 2);
   };
   const name = (c, x, y, label, width) => {
     c.font = '600 11px "Be Vietnam Pro",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    const textWidth = Math.min(c.measureText(label).width, Math.max(0, width - x - 21));
+    const textWidth = Math.min(c.measureText(uiPlain(label)).width, Math.max(0, width - x - 21));
     if (textWidth < 10) return;
     c.fillStyle = 'rgba(255,248,238,.94)'; c.fillRect(x + 15, y - 9, textWidth + 6, 18);
-    c.fillStyle = '#2a1b17'; c.fillText(label, x + 18, y, textWidth);
+    c.fillStyle = '#2a1b17'; drawUiText(c, label, x + 18, y, textWidth);
   };
   const bus = {
     label: transitText(tables, language(), 'layers', 'bus') + ' 01, 02, 03 · ' + tables.transit.routes[0].fare.toLocaleString('vi-VN') + ' đ',
@@ -122,8 +130,13 @@ export function createTransitLayers(tables, language = () => 'vi') {
           const [x, y] = project(stop.x, stop.z); if (!visible([x, y], width, height)) continue;
           const routes = tables.transit.routes.filter(r => r.stops.includes(stop.id)).map(r => r.id);
           const colour = tables.transit_geo.routes.find(r => r.id === routes[0])?.colourHex || '#1b7a80';
-          square(c, x, y, routes.join('/'), colour, large);
-          if (large) name(c, x, y, local(stop.name, language()), width);
+          const ids = routes.map(id => contentText(T, ['routes', T.routes.findIndex(r => r.id === id), 'id']));
+          square(c, x, y, uiJoin(ids, '/'), colour, large);
+          if (large) {
+            const i = T.positions.findIndex(p => p.id === stop.id);
+            if (i < 0) stats.unknownNames++;
+            else name(c, x, y, contentText(T, ['positions', i, 'name'], language()), width);
+          }
         }
       } finally { c.restore(); }
     },
@@ -137,13 +150,19 @@ export function createTransitLayers(tables, language = () => 'vi') {
         line(c, tables.transit.ferry.route, project, '#1b7a80', [6, 4], large);
         for (const pier of positions.filter(p => p.kind === 'ferry_pier')) {
           const [x, y] = project(pier.x, pier.z); if (!visible([x, y], width, height)) continue;
-          square(c, x, y, '↔', '#1b7a80', large);
-          if (large) name(c, x, y, local(pier.name, language()), width);
+          const size = marker(c, x, y, '#1b7a80', large);
+          c.fillStyle = '#fff'; c.font = '700 12px "Saira Condensed",sans-serif';
+          c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('↔', x, y, size - 2);
+          if (large) {
+            const i = T.positions.findIndex(p => p.id === pier.id);
+            if (i < 0) stats.unknownNames++;
+            else name(c, x, y, contentText(T, ['positions', i, 'name'], language()), width);
+          }
         }
       } finally { c.restore(); }
     },
   };
-  return Object.freeze({ bus: Object.freeze(bus), ferry: Object.freeze(ferry), markerQuota: positions.length, otherLiteQuota: 60 - positions.length });
+  return Object.freeze({ bus: Object.freeze(bus), ferry: Object.freeze(ferry), markerQuota: positions.length, otherLiteQuota: 60 - positions.length, stats });
 }
 
 async function boot(ctx, record) {
