@@ -81,7 +81,7 @@ export async function createInstallation(game, opts={}) {
   const picker=createRolePicker({doc,L:localise,identity,onDone:()=>refresh()});
   const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers});
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
-  const view=createNqView({doc,content:tables.integration,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
+  const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
   function talkTo(point, ctx) {
     const teacherId=point.o?.teacherId ?? rooms.teacherId(ctx.cell);
@@ -154,7 +154,7 @@ export async function createInstallation(game, opts={}) {
       sfx.stopAll();cueKey=nextCue;
       if(nextCue)for(const cue of [].concat(NQ_PHASE_CUES[ceremonyState.phase] ?? []))sfx.play(cue);
     }
-    view.update(ceremonyState,audible);view.showControls(controller.active||inSite(pos.x,pos.z));
+    view.update(ceremonyState,audible&&(!hall||ceremonyState.phase==='show'));view.showControls(inSite(pos.x,pos.z),controller.active);
     for(const [cell,row] of rooms.live) {
       if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase==='show'&&row.built.info?.showState!=='show') {controller.setShowState('show');sfx.startMelody();}
       if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase!=='show'&&row.ceremonyShow)controller.setShowState('idle');

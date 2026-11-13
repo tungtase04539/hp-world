@@ -20,6 +20,9 @@
 .nqMove:focus-visible,.nqPrimary:focus-visible,.nqMore:focus-visible,.nqAction:focus-visible,.nqLeave:focus-visible{outline:3px solid #f3d688;outline-offset:2px}
 .nqInteriorPanel[data-touch="0"] .nqMoveButtons{opacity:.82}
 body.interiorInside:has(.nqInteriorPanel) :is(.experienceSign,#touchControls){display:none!important}
+body.interiorInside:has(.nqInteriorPanel) :is(#coach-overlay,#resident-coach){display:none!important}
+body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) .nqInteriorPanel{visibility:hidden}
+body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#coach-overlay,#resident-coach,[data-nq-caption]){display:none!important}
 @media(max-width:400px){.nqTitleChip{padding:8px 10px}.nqHelp{font-size:12px}.nqCommandBar{gap:6px}.nqInteriorPanel .nqPrimary,.nqInteriorPanel .nqMore,.nqInteriorPanel .nqLeave{padding:8px}.nqMore{max-width:74px}.nqLeave{max-width:82px}}
 @media(max-width:600px){.nqOverflow{left:auto;right:0;width:calc(100vw - 192px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));box-sizing:border-box}.nqActions{position:static}}
 .nqOverflow .nqAction{border-color:#b9a47855;border-radius:10px}
@@ -27,3 +30,11 @@ body.interiorInside:has(.nqInteriorPanel) :is(.experienceSign,#touchControls){di
 [data-nq-controls] { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 32px); }
 [data-nq-controls] .nq-chip { background: #17353a; color: #fff6dc; border: 1px solid #d9b45a; border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
 [data-nq-controls] .nq-chip:hover, [data-nq-controls] .nq-chip:focus-visible { background: #21474d; outline: 2px solid #d9b45a; outline-offset: 1px; }
+[data-nq-controls] .nq-chip{box-sizing:border-box;min-width:44px;min-height:44px;touch-action:manipulation}
+[data-nq-controls]{top:calc(184px + env(safe-area-inset-top,0px))!important}
+[data-nq-controls][data-compact="1"]{flex-direction:column;align-items:flex-end;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+[data-nq-controls]:is([data-compact="1"],[data-touch="1"]){top:calc(224px + env(safe-area-inset-top,0px))!important}
+[data-nq-controls] .nq-chip[hidden]{display:none!important}
+.nqDialogClose{box-sizing:border-box;min-width:44px;min-height:44px;padding:10px 16px;border:1px solid #d9b45a;border-radius:12px;background:#17353a;color:#fff6dc;font:inherit;line-height:1.4;cursor:pointer;touch-action:manipulation}
+.nqDialogClose:hover{background:#21474d}
+.nqDialogClose:focus-visible{outline:3px solid #f3d688;outline-offset:3px}
