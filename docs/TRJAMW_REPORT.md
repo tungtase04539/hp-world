@@ -12,13 +12,14 @@ The preserved runtime test fixtures are byte-identical to BASE; the dedicated
 walk graph is blob 5261dd0d4918f2f7329ad28e5cb23c43f033b2af with six import
 paths adjusted. The shared historical graph remains unchanged.
 Fresh Windows BASE rep1 is required. Mac base1 was copied for a cross-platform
-check only. Envelope is not yet frozen and no candidate matrix result is admitted.
+check only. The completed laptop envelope is frozen below before candidate admission.
 BASE rep1 completed all 66 jobs at T+15. The unchanged cross-platform
 comparator has zero changes / gateWorse / DMeanFailures across 54+36 rows.
 137/138 envelope units agree; T1 meanSpeed differs by one binary ULP:
 laptop 4.289989278645446 vs Mac 4.289989278645445.
 The 8.881784197001252e-16 cross-host difference does not widen any gate.
-A fresh laptop base2 was started at T+16; laptop-only envelope is pending.
+A fresh laptop base2 started at T+16 and completed at T+26; its measured
+laptop-only envelope is zero.
 
 ## Frozen acceptance definitions
 M1_S=20, only M1. No retirement, cycles, impossible-exit or replanning change.
@@ -64,7 +65,6 @@ the fixture has 52 attributed consumers. Exported selector reach/mode/stem
 functions reproduce all 628 pre-FULL selections. A files manifest expands to
 659/1757 full=no, dropping no selected consumer (selector-scope-proof.json).
 JAM_GATE_8_12: NOT_MET 0/12
-TRJAMW_DECIDED: REVERTED
 MERGE_ADVICE: HOLD in-progress
 NEXT_INCREMENT: unmeasured; cycle/exit/walker/other classification pending.
 
@@ -72,5 +72,35 @@ NEXT_INCREMENT: unmeasured; cycle/exit/walker/other classification pending.
 Fresh host baseline and exact graph provenance precede acceptance claims.
 Windows runner compatibility belongs in the new wrappers; frozen runners stay
 read-only. No sub-agents, installs, downloads, paid API, push or deployment.
+
+
+## A1 laptop envelope freeze — 2026-11-13T23:47:23.415174Z
+
+All 138 laptop-only units have envelope 0. All 66 normalized raw files match.
+Both repetitions completed 66/66 jobs with exit 0. The unchanged comparator
+has zero changes, zero gateWorse and zero DMeanFailures across 54+36 rows.
+The cross-host ULP is excluded. No candidate matrix result precedes this freeze.
+Exact 138-unit input: base-envelope.json; SHA-256 3f951b8e3b6a4b1ebc08e36f27d2661d5774f12177bd36d61b68d5f8796619d2.
+
+| Floor / flow unit | BASE rep1 | Envelope |
+| --- | ---: | ---: |
+| harness/T1/episodes | 963 | 0 |
+| harness/T1/meanSpeed | 4.289989278645446 | 0 |
+| harness/T1/stoppedShare | 0.1873169606944732 | 0 |
+| harness/T3/episodes | 3676 | 0 |
+| harness/T3/meanSpeed | 3.808776697862619 | 0 |
+| harness/T3/stoppedShare | 0.2656853582892945 | 0 |
+| headline/15/T1/s1/episodes | 0 | 0 |
+| headline/15/T1/s2/episodes | 0 | 0 |
+| headline/15/T1/s3/episodes | 55 | 0 |
+| headline/15/T3/s1/episodes | 0 | 0 |
+| headline/15/T3/s2/episodes | 0 | 0 |
+| headline/15/T3/s3/episodes | 0 | 0 |
+| headline/30/T1/s1/episodes | 0 | 0 |
+| headline/30/T1/s2/episodes | 0 | 0 |
+| headline/30/T1/s3/episodes | 63 | 0 |
+| headline/30/T3/s1/episodes | 0 | 0 |
+| headline/30/T3/s2/episodes | 0 | 0 |
+| headline/30/T3/s3/episodes | 0 | 0 |
 
 STATUS: NO-GO: in progress
