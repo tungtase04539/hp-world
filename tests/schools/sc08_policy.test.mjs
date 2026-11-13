@@ -161,3 +161,166 @@ test('SC08 G4 school content is bilingual, NFC, Latin and free of insignia/brand
 test('SC08 importing the QA tool has no global side effects', () => {
   assert.deepEqual(after, before);
 });
+
+const tour = await import(toolURL.href);
+
+test('SC08R a blocked view never passes', () => {
+  const blocked = {clearView:false, hitOwner:'fixture_wall', coachVisible:false, lumaStddev:40,
+    visibleSchoolObjects:5, tier:3, requestedTier:3, errors:[]};
+  const v = typeof tour.shotVerdict === 'function' ? tour.shotVerdict(blocked) : {pass:true, why:'no shotVerdict'};
+  assert.equal(v.pass, false, 'SC08R blocked view passed: ' + v.why);
+  assert.equal(v.why, 'blocked:fixture_wall');
+});
+
+test('SC08R pose candidates are bounded, deterministic and canonical first', () => {
+  for (const stop of stops) for (const kind of ['near', 'far']) {
+    const before = structuredClone(stop), cands = tour.poseCandidates(stop, kind);
+    assert.deepEqual(cands, tour.poseCandidates(stop, kind));
+    assert.deepEqual(stop, before);
+    assert.ok(cands.length > 0 && cands.length <= 48);
+    for (const key of ['x','z','yaw','pitch','height']) assert.equal(cands[0][key], stop[kind][key]);
+    assert.deepEqual(cands[0].delta, {dx:0,dz:0,dy:0,dist:0});
+    for (const c of cands) {
+      assert.ok(Math.hypot(c.x,c.z) <= 1588);
+      const d = distance(c, stop.gate);
+      assert.ok(d >= (kind === 'near' ? 10 : 50) - 1e-6 && d <= (kind === 'near' ? 30 : 120) + 1e-6, `${kind}: ${d}`);
+      assert.ok([1.6,6,12].includes(c.height));
+      assert.ok(Object.values(c.delta).every(Number.isFinite));
+    }
+  }
+  const outside = {gate:{x:2000,z:0},near:{x:2018,z:0,height:1.6,yaw:-Math.PI/2,pitch:0},far:{x:2080,z:0,height:1.6,yaw:-Math.PI/2,pitch:0}};
+  assert.deepEqual(tour.poseCandidates(outside,'near'), []);
+});
+
+test('SC08R pose selection takes the first clear view and retains failed probes', () => {
+  const cands = [{x:1},{x:2},{x:3}], seen = [];
+  const selected = tour.pickPose(cands, c => {seen.push(c.x); return {clear:c.x===2,hitOwner:'wall'+c.x};});
+  assert.equal(selected.clearView, true);
+  assert.deepEqual(selected.camera, cands[1]);
+  assert.deepEqual(seen,[1,2]);
+  assert.equal(selected.tries.length,2);
+  const blocked = tour.pickPose(cands, c => ({clear:false,hitOwner:'wall'+c.x}));
+  assert.equal(blocked.clearView,false);
+  assert.deepEqual(blocked.camera,cands[0]);
+  assert.equal(blocked.tries.length,3);
+  assert.deepEqual(blocked.tries.map(t=>t.result.hitOwner),['wall1','wall2','wall3']);
+  assert.equal(tour.pickPose([],()=>assert.fail('empty must not probe')).hitOwner,'radius');
+  assert.equal(tour.pickPose([],()=>{}).clearView,false);
+});
+
+test('SC08R coach, decor, font, console and tier checks cannot be masked by luma', () => {
+  const good = {clearView:true,coachVisible:false,lumaStddev:40,visibleSchoolObjects:5,
+    tier:3,requestedTier:3,errors:[],decor:'on',decorInstances:3,vietnameseFontLoaded:true,contextLosses:0};
+  assert.equal(tour.shotVerdict(good).pass,true);
+  for (const change of [{coachVisible:true},{clearView:false,hitOwner:'wall'}, {lumaStddev:3},
+    {tier:1},{errors:['fixture']},{failedResponses:[{status:404,path:'/fixture'}]},{decorInstances:0},{vietnameseFontLoaded:false},{contextLosses:1}])
+    assert.equal(tour.shotVerdict({...good,...change}).pass,false,JSON.stringify(change));
+});
+
+test('SC08R sweep covers all core IDs and the four anchors exactly once', () => {
+  const expected = [...SCHOOLS.filter(s=>s.zone==='core').map(s=>s.id),...SCHOOL_ANCHORS.map(s=>s.id)].sort();
+  const actual = tour.sweepStops(SCHOOLS,SCHOOL_ANCHORS);
+  assert.equal(expected.length,44);
+  assert.deepEqual(actual.map(s=>s.schoolId).sort(),expected);
+  assert.equal(new Set(actual.map(s=>s.schoolId)).size,44);
+  assert.deepEqual(tour.sweepStops([...SCHOOLS].reverse(),[...SCHOOL_ANCHORS].reverse()),actual);
+});
+
+test('SC08R coach init disables storage and all three overlay selectors', () => {
+  const source = read('tools/qa/schools_tour.mjs');
+  assert.match(source,/localStorage\.setItem\('hp3d\.coach\.enabled',\s*'off'\)/);
+  for (const selector of ['#coach-overlay','#resident-coach','[class*="lean-coach"]']) assert.ok(source.includes(selector),selector);
+  assert.match(source,/display:none!important/);
+  assert.match(source,/addInitScript\(coachInit\)/);
+});
+
+test('SC08R coach init works before DOM ready and with blocked storage', async () => {
+  const {runInNewContext} = await import('node:vm');
+  for (const blockedStorage of [false,true]) {
+    const values=[],nodes=[],listeners=[];
+    const doc={documentElement:null,head:null,
+      getElementById:id=>nodes.find(n=>n.id===id),
+      createElement:()=>({appendChild(n){this.css=n.text;}}),
+      createTextNode:text=>({text}),addEventListener:(_type,fn)=>listeners.push(fn)};
+    runInNewContext('('+tour.coachInit.toString()+')()', {document:doc,
+      localStorage:{setItem(k,v){if(blockedStorage)throw Error('SecurityError');values.push([k,v]);}}});
+    assert.equal(nodes.length,0);
+    doc.documentElement={appendChild:n=>nodes.push(n)};
+    for(const fn of listeners)fn();
+    assert.equal(nodes.length,1);
+    assert.equal(nodes[0].css,'#coach-overlay,#resident-coach,[class*="lean-coach"]{display:none!important}');
+    assert.deepEqual(values,blockedStorage?[]:[['hp3d.coach.enabled','off']]);
+    for(const fn of listeners)fn();
+    assert.equal(nodes.length,1,'style installs once');
+  }
+});
+
+
+test('SC08R capture rays retain citygen triangles without changing memory/perf modes', () => {
+  for(const mode of ['all','shots'])assert.equal(tour.captureFlags(mode),'&fabfree=0');
+  for(const mode of ['soak','budget'])assert.equal(tour.captureFlags(mode),'');
+  const source=read('tools/qa/schools_tour.mjs');
+  assert.match(source,/T\.Mesh\.prototype\.raycast\.call/);
+  assert.match(source,/T\.InstancedMesh\.prototype\.raycast\.call/);
+  assert.match(source,/QA ray geometry unavailable/);
+  assert.ok(source.includes('${captureFlags(mode)}'),'capture flags reach the launch URL');
+});
+
+async function rayFixture(mesh) {
+  const T=await import('three'),{runInNewContext}=await import('node:vm');
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(50,16/9,.1,200);
+  scene.add(mesh);camera.position.set(0,1.6,0);camera.lookAt(0,1.6,20);
+  const h={scene,camera,world:{colliders:[],landmarkHit:()=>false},player:{group:new T.Group()}};
+  const page={evaluate(fn,payload){
+    // Replace only browser module resolution; execute the actual page probe and
+    // real Three ray/geometry implementation in a CPU-only fixture.
+    const source=fn.toString().replace("await import('/lib/three.module.js')",'__three')
+      .replace("await import('/js/terrain.js')",'({groundHeight:()=>0})');
+    return runInNewContext('('+source+')(__payload)',{__hp:h,__three:T,__payload:payload});
+  }};
+  const stop={gate:{x:0,z:20}},cameras=[{x:0,z:0,height:1.6}];
+  return {T,h,page,stop,cameras,probe:()=>tour.probePoses(page,stop,cameras)};
+}
+
+test('SC08R actual rays reject visible geometry with picking disabled', async () => {
+  const T=await import('three'),wall=new T.Mesh(new T.BoxGeometry(12,10,1),new T.MeshBasicMaterial());
+  wall.name='fixture_wall';wall.position.set(0,5,8);wall.raycast=()=>{};
+  const f=await rayFixture(wall),[blocked]=await f.probe();
+  assert.equal(blocked.clear,false);assert.equal(blocked.hitOwner,'fixture_wall');
+  wall.visible=false;assert.equal((await f.probe())[0].clear,true);
+});
+
+test('SC08R front-sided roofs invalidate interior cameras from below', async () => {
+  const T=await import('three'),roof=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshBasicMaterial({side:T.FrontSide}));
+  roof.name='fixture_roof';roof.rotation.x=-Math.PI/2;roof.position.y=8;
+  const f=await rayFixture(roof),[blocked]=await f.probe();
+  assert.equal(blocked.clear,false);assert.equal(blocked.cameraValid,false);assert.equal(blocked.hitOwner,'fixture_roof');
+  assert.ok(Math.abs(blocked.hitDist-6.4)<1e-6);
+});
+
+test('SC08R interleaved visible instances participate in occlusion', async () => {
+  const T=await import('three'),mesh=new T.InstancedMesh(new T.BoxGeometry(12,10,1),new T.MeshBasicMaterial(),1);
+  const buffer=new T.InstancedInterleavedBuffer(new Float32Array(17),17);
+  new T.Matrix4().makeTranslation(0,5,8).toArray(buffer.array);
+  mesh.instanceMatrix=new T.InterleavedBufferAttribute(buffer,16,0);mesh.name='fixture_instance';mesh.raycast=()=>{};
+  const f=await rayFixture(mesh),[blocked]=await f.probe();
+  assert.equal(blocked.clear,false);assert.equal(blocked.hitOwner,'fixture_instance');assert.equal(blocked.instanceId,0);
+});
+
+test('SC08R released CPU geometry fails closed instead of a clear verdict', async () => {
+  const T=await import('three'),wall=new T.Mesh(new T.BoxGeometry(12,10,1),new T.MeshBasicMaterial());
+  wall.name='fixture_released';wall.geometry.attributes.position.array=null;
+  const f=await rayFixture(wall);
+  await assert.rejects(f.probe(),/QA ray geometry unavailable: fixture_released/);
+});
+
+test('SC08R corridor includes the exact -4 m endpoint after a fractional road edge', async () => {
+  const T=await import('three'),mesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());
+  mesh.name='fixture_far';mesh.position.x=10000;
+  const f=await rayFixture(mesh);
+  f.stop.roadPoint={x:0,z:23.017};f.stop.roadHalfWidth=0;
+  f.h.world.colliders=[{x:0,z:15.6,r:.01}];
+  const facts=await tour.probePoses(f.page,f.stop,f.cameras,{gate:{x:0,z:20,th:0,h:3.6},fence:[],blocks:[]},true);
+  assert.ok(facts.corridor.hits.some(hit=>hit.d===-4&&hit.side===0&&hit.z===16),
+    'fractional approach skipped the terminal player disc and missed its circle');
+});
