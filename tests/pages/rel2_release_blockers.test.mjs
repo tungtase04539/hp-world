@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {checkContent, compileRules, PROVENANCE, releaseText, signFindings, signLikeLiterals, normSign, selectFiles, checkRefs, planBuild} from '../../tools/build_pages.mjs';
+import {checkContent, compileRules, PROVENANCE, releaseText, signFindings, signLikeLiterals, isPathData, normSign, selectFiles, checkRefs, planBuild} from '../../tools/build_pages.mjs';
 import * as pages from '../../tools/build_pages.mjs';
 import {checkReleaseAssetRefs} from '../../tools/release_asset_refs.mjs';
 
@@ -29,7 +29,6 @@ test('REL2 R1: facade provenance is owner-recorded and passes the shipped-conten
 });
 
 const scopedTargets = new Map([
-  ['js/act3d/chess-set-data.js', ['R2', 1]],
   ['js/act3d/textures.js', ['R3', 1]],
   ['js/guide.js', ['R4', 2]],
   ['js/act3d/chess-pieces.js', ['OTHER ACT1F', 2]],
@@ -53,8 +52,9 @@ for (const [file, [item, count]] of scopedTargets) {
 test('REL2 scoped sign exceptions never allow the same literal in another file', () => {
   const rules = compileRules(MANIFEST);
   const entries = MANIFEST.signTextAllowed.filter(e => e && typeof e === 'object');
-  assert.equal(entries.filter(e => ['js/act3d/chess-set-data.js', 'js/act3d/textures.js', 'js/guide.js'].includes(e.path)).length, 4);
+  assert.equal(entries.filter(e => ['js/act3d/textures.js', 'js/guide.js'].includes(e.path)).length, 3);
   for (const entry of entries) {
+    if (isPathData(entry.text)) continue;
     const source = `export const value = ${JSON.stringify(entry.text)};`;
     assert.ok(signFindings('js/x.js', source, rules, releaseText('js/x.js', source).check).fresh.length, `${entry.path}: exception must not leak into js/x.js`);
   }

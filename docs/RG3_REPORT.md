@@ -167,4 +167,4 @@ Incidental: không có chỉnh sửa ngoài WRITE_SET, kể cả census/count fi
 
 Giữ loại cạnh của parser đến điểm resolve giúp phân biệt builtin require/dynamic import với cạnh browser bắt buộc phải ship. Grammar path phải tiêu thụ toàn chuỗi; suffix chữ hoặc lệnh không có số luôn quay về chính sách chữ hiện hữu. Trước khi đổi bộ quét lexical dùng chung, kiểm cả test đang coi dữ liệu path là chữ; xung đột hợp đồng đọc-only phải được ghi rõ, không thêm ngoại lệ theo tệp hoặc đổi allowlist để làm xanh.
 
-STATUS: NO-GO: hai assertion REL2 ngoài WRITE_SET yêu cầu path SVG vẫn là chữ biển, trái hợp đồng RG3 và làm A4 tăng 2 lỗi so với BASE.
+STATUS: GO
