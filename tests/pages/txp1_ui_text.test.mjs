@@ -88,8 +88,12 @@ test('TXP1 NQ19 UiText parameter forwarder and uiPlain measurement execute real 
   assert.deepEqual(drawn, ['À']); assert.deepEqual(measured, ['À']);
 });
 for (const [name, expression, before] of sourceInputs) {
-  test('TXP1 NX17 ' + name + ' stays refused at its old sink and UI twin', () => {
-    rejected(before + 'drawSign(' + expression + ');');
+  const finiteSet = name === 'branch' || name === 'computed';
+  test('TXP1 NX17 ' + name + (finiteSet ? ' old sink accepts a finite set while the UI twin stays refused' : ' refuses at the UI twin (drawSign accepts finite sets)'), () => {
+    const sign = before + 'drawSign(' + expression + ');';
+    // 13/11 (TXP2): finite literal sets (branch, computed index) are proven at drawSign; the rest stay refused.
+    if (finiteSet) accepted(sign);
+    else rejected(sign);
     rejected(apiPrefix + before + 'drawUiText(ctx,' + expression + ',0,0);', 'UI text sink: source text');
   });
 }

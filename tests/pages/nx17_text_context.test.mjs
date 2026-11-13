@@ -170,8 +170,8 @@ test('NX17 signs follow local constants, arrays, objects, aliases and templates'
 
 test('NX17 unknown, branch, computed, escaped and malformed inputs fail closed', async () => {
   for (const source of [
-    'drawSign(dynamic);', 'drawSign(flag ? "CÀ PHÊ" : "PHỞ");', 'drawSign(`Khu ${name}`);',
-    "const labels=['CÀ PHÊ'];drawSign(labels[i]);", "let s='CÀ PHÊ';if(flag)s=external;drawSign(s);",
+    'drawSign(dynamic);', 'drawSign(`Khu ${name}`);',
+    "let s='CÀ PHÊ';if(flag)s=external;drawSign(s);",
     "const labels={text:'CÀ PHÊ'};const alias=labels;alias.text=external;drawSign(labels.text);",
     "drawSign('C\\u00c0 PHÊ');", "const text='120 FPS';drawSign(text.toUpperCase());",
     "const option=document.createElement('option');if(flag)option.textContent='CÀ PHÊ';drawSign(option.textContent);",
@@ -181,6 +181,24 @@ test('NX17 unknown, branch, computed, escaped and malformed inputs fail closed',
     const r = await classify(source); assert.ok(r.errors.length || r.signs.some(s => s.unknown), source);
     for (const r2 of [...r.errors, ...r.signs.filter(s => s.unknown)]) assert.ok(r2.line && r2.column && r2.reason);
   }
+});
+
+test('NX17 finite generic branches and table reads follow the TXP2 literal policy', async () => {
+  for (const source of [
+    'drawSign(flag ? "CÀ PHÊ" : "PHỞ");',
+    "const labels=['CÀ PHÊ'];drawSign(labels[i]);",
+  ]) {
+    accepted(source);
+    assert.ok((await classify(source)).signs.every(s => !s.unknown && s.reason === 'Finite literal set'));
+  }
+  for (const source of [
+    'drawSign(flag ? "CÀ PHÊ" : external);',
+    `drawSign(flag ? "CÀ PHÊ" : ${token});`,
+    'let label=flag ? "CÀ PHÊ" : "PHỞ";drawSign(label);label=external;',
+    "const labels=['CÀ PHÊ',external];drawSign(labels[i]);",
+    `const labels=['CÀ PHÊ',${token}];drawSign(labels[i]);`,
+    "const labels=['CÀ PHÊ'];drawSign(labels[i]);labels.push(external);",
+  ]) refused(source);
 });
 
 test('NX17 HTML inline JS, text, attributes and SVG paths require explicit proof', async () => {

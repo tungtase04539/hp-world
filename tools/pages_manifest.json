@@ -2,10 +2,6 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
-      "glob": "content/nq/roles.json",
-      "why": "NQ18 self-authored bilingual role labels and optional school-year text."
-    },
-    {
       "glob": "assets/npcm/portraits/guide_128.webp",
       "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
     },
@@ -281,6 +277,7 @@
       "glob": "content/horizon/LICENSE.txt",
       "why": "ODbL derived geographic database notice and ESA WorldCover attribution"
     },
+    {"glob": "content/nq/**/*.json", "why": "nq2011 tribute data {vi,en}, self-written, flag-gated"},
     {
       "glob": "assets/facades/manifest.json",
       "why": "generated facade module layout and TIER atlas dimensions"

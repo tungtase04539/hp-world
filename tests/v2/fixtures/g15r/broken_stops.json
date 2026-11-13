@@ -1,0 +1,1303 @@
+[
+  {
+    "code": "invalid_batch",
+    "batch": null,
+    "context": {}
+  },
+  {
+    "code": "extra_key",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          },
+          "headwayGameMinutes": 1
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "missing_key",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_schema",
+    "batch": {
+      "schema": "hp.v2.stop-ext/0",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_owner",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R3",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_area",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_c",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "owner_area",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R2",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_source",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "../outside.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_rows",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": {}
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_row",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        null
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_id",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.bad-slug",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "area_mismatch",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_b.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_zone",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_b",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "unknown_route",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "99",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "route_closed",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "03",
+          "insertAfter": "stop.k5.ga_hai_phong",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_insert_after",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k3.ho_tam_bac",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_kind",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "bench",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_label",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": ""
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "brand_label",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Restricted label"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_osm_way",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1.5,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_pose",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": "0",
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_graph_edge",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            100,
+            100
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_provenance",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "duplicate_id",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        },
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "duplicate_existing",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.k2.nha_tho_lon",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "halt_off_path",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 1.2,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "near_junction",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {
+      "junctions": [
+        {
+          "x": 45,
+          "z": 0,
+          "degree": 3
+        }
+      ]
+    }
+  },
+  {
+    "code": "ownership",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_b",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_b.fixture_1",
+          "zone": "ring_b",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_context",
+    "batch": {
+      "schema": "hp.v2.stop-ext/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "design",
+        "schema": "d9",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "stop.ring_a.fixture_1",
+          "zone": "ring_a",
+          "routeId": "01",
+          "insertAfter": "stop.k2.nha_tho_lon",
+          "name": {
+            "vi": "Trạm nối dài",
+            "en": "Extension stop"
+          },
+          "kind": "pole",
+          "osmWay": 1001,
+          "x": 60,
+          "z": 2,
+          "yaw": 0,
+          "halt": {
+            "x": 60,
+            "z": 0,
+            "yaw": 0
+          },
+          "graphEdge": [
+            101,
+            102
+          ],
+          "provenance": {
+            "sourceId": "design:g15r_stop_1",
+            "sourceIds": [
+              "design:g15r_stop_1"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {
+      "transit": null
+    }
+  }
+]

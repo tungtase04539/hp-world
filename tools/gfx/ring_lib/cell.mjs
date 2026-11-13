@@ -20,7 +20,27 @@ import materials from '../../../content/gfx/materials.json' with {type:'json'};
 import {readHalo,readRows} from './stream.mjs';
 
 const sha=v=>createHash('sha256').update(v).digest('hex');
+// Resolve absent survey dimensions before either the collision tuples or b1's
+// plan sees them. Keep complete source rows untouched (including their bytes).
+function dimensions(row,kits){
+  const validFloors=Number.isInteger(row.floors)&&row.floors>=1,validHeight=Number.isFinite(row.height)&&row.height>0;
+  if(validFloors&&validHeight)return row;
+  let floors=validFloors?row.floors:Number.isFinite(row.height)?Math.max(1,Math.min(60,Math.round(row.height/3.2))):null;
+  if(validHeight)return {...row,floors};
+  // Reuse the class kit's existing storeys, rather than inventing another
+  // eave rule. Missing floor counts use that class's sampled layout default.
+  const rec=prepare([{...row,floors}],kits)[0],raw=kits.raw[rec.type.kit],variant=kits.variants[rec.type.kit];
+  let lay;
+  if(raw&&variant){
+    const params=variantOf(variant,rec.variantSeed,0,rec.ctx);
+    lay=layout(rec,raw,params);
+    floors??=1+lay.storeys.upper.length;
+  }
+  floors??=1;
+  return {...row,floors,height:Number.isFinite(lay?.eave)&&lay.eave>0?lay.eave:floors*3.2};
+}
 export function planInput(plan,row,kits=loadKits()){
+  row=dimensions(row,kits);
   const rec={...row,index:plan.fadeIndex-1,fadeIndex:plan.fadeIndex,kit:plan.kit,type:prepare([row],kits)[0].type,ctx:plan.variant.ctx,variantSeed:prepare([row],kits)[0].variantSeed};
   // b1 removes exact duplicate boundary vertices in geometry only. Reproduce
   // that existing adapter for the card planner, retaining the source footprint.
@@ -35,14 +55,16 @@ export function planInput(plan,row,kits=loadKits()){
 }
 
 export async function measureCell({key,rows,region,out,retain=false}){
-  const start=performance.now(),[x,z]=key.split(',').map(Number),own=rows.filter(r=>r.cells?.includes(key));
+  const start=performance.now(),kits=loadKits();
+  rows=rows.map(row=>dimensions(row,kits));
+  const [x,z]=key.split(',').map(Number),own=rows.filter(r=>r.cells?.includes(key));
   const cell={key,x,z,buildings:own.map(r=>[r.footprint,r.height,0,0xd0c0a0,0x888888,r.seed16??0]),props:[],junctions:[],meshes:{},fronts:own.map(r=>[r.frontEdge,0,0,Number.isFinite(r.frontDistance)?r.frontDistance:-1,-1]),alleys:[],nav:[]};
   fs.mkdirSync(out,{recursive:true});
   let result;
   try{result=await buildCityxGfx({region,rows,outDir:out,baseCells:[cell]});}
   catch(e){e.ringFailure={key,call:'buildCityxGfx({region, rows: halo, outDir, baseCells: [cell]})',message:e.message,details:fs.existsSync(path.join(out,'failures.json'))?JSON.parse(fs.readFileSync(path.join(out,'failures.json'))):null};throw e;}
   const tile=result.tiles[0],main=fs.readFileSync(path.join(out,tile.file)),doc=JSON.parse(gunzipSync(main)),decoded=decodeCityxDocument(doc),cards=JSON.parse(gunzipSync(fs.readFileSync(path.join(out,'cards.json.gz'))));
-  const byId=new Map(own.map(r=>[r.id,r])),kits=loadKits(),reps=[];
+  const byId=new Map(own.map(r=>[r.id,r])),reps=[];
   for(const p of decoded.kit.plan){const row=byId.get(p.id);if(!row)throw Error('b1 emitted foreign plan '+p.id);reps.push({plan:p,row});}
   const inputs=reps.map(r=>planInput(r.plan,r.row,kits)),ownCards=await planCards({inputs,materials});
   const memory=process.memoryUsage(),profiles={};

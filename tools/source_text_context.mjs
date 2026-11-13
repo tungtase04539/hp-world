@@ -757,15 +757,20 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     }
   };
   const signOrigins = new Set();
-  function sign(v, expression, at, reason, via = null) {
+  function sign(v, expression, at, reason, via = null, finiteSet = null) {
+    if (v.kind === 'finite-set') {
+      v.members.forEach((member, index) => sign(member, expression, at, 'Finite literal set', via, {size: v.members.length, index}));
+      return;
+    }
     for (const origin of v.origins) signOrigins.add(origin);
     if (v.kind === 'scalar' && (typeof v.text === 'boolean' || typeof v.text === 'number' && Number.isFinite(v.text))) v = value('text', {text: String(v.text), escaped: v.escaped}, v.origins);
     const unknownInput = v.kind !== 'text' || v.escaped;
     const r = {...span(expression || at), text: v.kind === 'text' ? v.text : null, context: 'sign', unknown: unknownInput,
       reason: v.escaped ? 'Escaped sign input requires review' : unknownInput ? v.reason || 'Non-string sign input' : reason,
-      sink: sink(at), ...(via ? {via: sink(via)} : {}), origins: [...v.origins].map(span), publicPlace: v.kind === 'text' && places.has(normalizePlace(v.text))};
+      sink: sink(at), ...(via ? {via: sink(via)} : {}), ...(finiteSet ? {finiteSet} : {}), ...(v.nonLiteral ? {nonLiteral: v.nonLiteral} : {}), origins: [...v.origins].map(span), publicPlace: v.kind === 'text' && places.has(normalizePlace(v.text))};
     if (v.kind === 'text' && !v.escaped && (/^#[\da-f]{3,8}$/i.test(v.text) || (v.text.match(/\p{L}/gu) || []).length < 2)) return;
-    const existing = signs.find(s => s.start === r.start && s.end === r.end && s.unknown === r.unknown && s.reason === r.reason && s.text === r.text && s.via?.start === r.via?.start);
+    const existing = signs.find(s => s.start === r.start && s.end === r.end && s.unknown === r.unknown && s.reason === r.reason && s.text === r.text && s.via?.start === r.via?.start
+      && (!finiteSet || s.finiteSet?.size === finiteSet.size && s.finiteSet?.index === finiteSet.index));
     if (existing) for (const origin of r.origins) {
       if (!existing.origins.some(o => o.start === origin.start && o.end === origin.end)) existing.origins.push(origin);
     }
@@ -862,6 +867,291 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (!contexts.length || exported || escaped) contexts.push(...contextsFor(owners.get(parents.get(fn)), seen));
     contextCache.set(fn, contexts);
     return contexts;
+  }
+  // A second, sink-only proof leaves the scalar evaluator (and UiText) intact.
+  // Containers stay lazy: a projected field need not evaluate unrelated fields,
+  // and large tables use the finite-set budget rather than scalar folding's.
+  let finiteSteps = 0, finiteAttemptSteps = 0;
+  const finiteBad = (node, reason) => ({kind: 'non-literal', node, reason});
+  const finiteContainer = node => ({kind: 'literal-container', node});
+  const finiteState = (discovery = false) => ({attempted: false, bound: null, discovery, steps: 0});
+  function finiteCharge(state, node) {
+    if (state.bound) return false;
+    if ((state.discovery ? ++state.steps : ++finiteSteps) <= 65536) return true;
+    state.bound = finiteBad(node, 'Finite literal set not proved: member evaluations > 65536');
+    return false;
+  }
+  const elementCallbacks = new Set(['forEach', 'map', 'filter', 'find', 'findIndex', 'some', 'every', 'reduce', 'reduceRight']);
+  function iterationInput(b, discovery = false) {
+    const declaration = parents.get(b?.declaration), loop = parents.get(declaration);
+    if ((b?.kind === 'const' || discovery && ['let', 'var'].includes(b?.kind)) && declaration?.type === 'VariableDeclaration' && loop?.type === 'ForOfStatement'
+      && loop.left === declaration && b.id.type === 'Identifier') return {node: loop.right, table: false};
+    const fn = b?.declaration, call = parents.get(fn), method = keyOf(call?.callee);
+    const reduce = ['reduce', 'reduceRight'].includes(method), element = reduce ? 1 : 0, table = reduce ? 3 : 2;
+    if (b?.kind === 'parameter' && isFunction(fn) && (!fn.id || discovery) && (fn.params[element] === b.id || discovery && fn.params[table] === b.id)
+      && call?.type === 'CallExpression' && call.arguments[0] === fn && (method === 'forEach' || discovery && elementCallbacks.has(method))
+      && builtin('Array', call) && pristineMethod(method, 'Array')) return {node: call.callee.object, table: fn.params[table] === b.id};
+    return null;
+  }
+  const iterationBindings = bindings.filter(b => iterationInput(b, true));
+  function finiteAttempt(n, args = emptyArguments, iterationsOnly = false, seen = new Set(), probe = null) {
+    probe ||= {cache: new WeakMap(), cycles: 0};
+    if (!n) return false;
+    if (seen.has(n) || seen.size > 64) { probe.cycles++; return false; }
+    if (++finiteAttemptSteps > 4000000) {
+      if (iterationsOnly) finiteWriteLimit ||= finiteBad(n, 'Flow limit or cyclic binding');
+      return false;
+    }
+    const key = seen.size * 2 + Number(iterationsOnly), cache = !args.size ? probe.cache.get(n) : null;
+    if (cache?.has(key)) return cache.get(key);
+    const cycles = probe.cycles, result = finiteAttemptValue(n, args, iterationsOnly, seen, probe);
+    // Only acyclic answers are independent of the caller's active path. Keep
+    // depth in the key, just as scalar folding does for its static subtrees.
+    if (!args.size && probe.cycles === cycles) {
+      if (!probe.cache.has(n)) probe.cache.set(n, new Map());
+      probe.cache.get(n).set(key, result);
+    }
+    return result;
+  }
+  function finiteAttemptValue(n, args, iterationsOnly, seen, probe) {
+    seen = new Set(seen).add(n);
+    const check = child => finiteAttempt(child, args, iterationsOnly, seen, probe);
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n), input = args.get(b);
+      if (input !== undefined) return input.kind === 'argument' && finiteAttempt(input.node, input.outer, iterationsOnly, seen, probe);
+      if (iterationInput(b, iterationsOnly)) return true;
+      return b ? [b.init, ...b.writes.map(w => w.right)].some(check) : (globalAssignments.get(n.name) || []).some(w => check(w.right));
+    }
+    if (!iterationsOnly && (n.type === 'ConditionalExpression' || n.type === 'LogicalExpression'
+      || n.type === 'MemberExpression' && (keyOf(n) === null || n.computed && n.property.type !== 'Literal'))) return true;
+    if (isFunction(n)) return false;
+    if (n.type === 'CallExpression' || n.type === 'AwaitExpression') {
+      const call = n.type === 'AwaitExpression' ? n.argument : n;
+      if (iterationsOnly && call?.type === 'CallExpression' && arrayMethods.has(keyOf(call.callee))) return true;
+      const c = call?.type === 'CallExpression' && evalText(call.callee, 0, [], args);
+      if (c?.kind === 'function') {
+        const {returned, pure} = functionSummary(c.node);
+        if (returned && pure && !c.node.generator && c.node.async === (n.type === 'AwaitExpression')
+          && finiteAttempt(returned, callArguments(c.node, call, args, c.closure), iterationsOnly, seen, probe)) return true;
+      }
+    }
+    return Object.entries(n).some(([key, child]) => {
+      if (key === 'loc' || key === 'key' && !n.computed || key === 'property' && !n.computed || key === 'callee' && child.type === 'Identifier') return false;
+      return Array.isArray(child) ? child.some(c => c?.type && check(c)) : child?.type && check(child);
+    });
+  }
+  function finiteAliasNodes() {
+    // Alias reachability is a monotone graph, not recursive expansion of every
+    // argument. Shared containers and cyclic aliases are visited only once.
+    const entries = new Map(), pending = [], ready = [];
+    const types = new Set(['Identifier', 'ArrayExpression', 'ObjectExpression', 'MemberExpression', 'CallExpression', 'NewExpression',
+      'ConditionalExpression', 'LogicalExpression', 'AwaitExpression', 'ChainExpression', 'AssignmentExpression', 'SequenceExpression',
+      'FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
+    const entry = node => {
+      if (!node || !types.has(node.type)) return null;
+      if (!entries.has(node)) { const e = {node, parents: new Set(), related: false}; entries.set(node, e); pending.push(e); }
+      return entries.get(node);
+    };
+    nodes.forEach(entry);
+    for (let i = 0; i < pending.length; i++) {
+      const e = pending[i], n = e.node;
+      let children = [];
+      if (n.type === 'Identifier') {
+        const b = lookup(n.name, n);
+        if (iterationInput(b, true)) e.related = true;
+        children = b ? [b.init, ...b.writes.map(w => w.right)] : (globalAssignments.get(n.name) || []).map(w => w.right);
+      } else if (n.type === 'ArrayExpression') children = n.elements;
+      else if (n.type === 'ObjectExpression') children = n.properties.map(p => p.value || p.argument);
+      else if (n.type === 'MemberExpression') children = [n.object];
+      else if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+        e.related = arrayMethods.has(keyOf(n.callee));
+        const c = evalText(n.callee);
+        children = [...n.arguments, n.callee.object, c.kind === 'function' ? c.node : null];
+      } else if (isFunction(n)) {
+        children = n.body.type === 'BlockStatement' ? (nodesByFunction.get(n) || []).filter(r => r.type === 'ReturnStatement').map(r => r.argument) : [n.body];
+      } else if (n.type === 'ConditionalExpression') children = [n.consequent, n.alternate];
+      else if (n.type === 'LogicalExpression') children = [n.left, n.right];
+      else if (n.type === 'SequenceExpression') children = [n.expressions.at(-1)];
+      else children = [n.argument || n.expression || n.right];
+      for (const child of children) entry(child)?.parents.add(e);
+      if (e.related) ready.push(e);
+    }
+    for (let i = 0; i < ready.length; i++) for (const parent of ready[i].parents) if (!parent.related) { parent.related = true; ready.push(parent); }
+    return new Set(ready.map(e => e.node));
+  }
+  let finiteWrites = null, finiteWriteLimit = null;
+  function discoverFiniteWrites() {
+    if (finiteWrites) return;
+    finiteWrites = new Set();
+    if (!iterationBindings.length && !nodes.some(n => n.type === 'CallExpression' && arrayMethods.has(keyOf(n.callee)) || n.type === 'UnaryExpression' && n.operator === 'delete' || n.type === 'ForOfStatement')) return;
+    // The scalar mutation pass cannot resolve element parameters. Resolve only
+    // this extra alias flow, retaining its writes/escapes for the new proof.
+    const state = finiteState(true);
+    const related = finiteAliasNodes();
+    const containers = n => related.has(n) ? finiteEval(n, emptyArguments, state).filter(v => v.kind === 'literal-container') : [];
+    const invalidate = n => { for (const v of finiteEval(n, emptyArguments, state)) if (v.kind === 'literal-container') finiteWrites.add(v.node); };
+    for (const n of nodes) {
+      const lhs = n.type === 'AssignmentExpression' ? n.left : n.type === 'UpdateExpression' ? n.argument : null;
+      if (lhs?.type === 'MemberExpression') for (const v of containers(lhs.object)) finiteWrites.add(v.node);
+      if (n.type === 'UnaryExpression' && n.operator === 'delete' && n.argument.type === 'MemberExpression') invalidate(n.argument.object);
+      if (n.type === 'ForOfStatement' && n.left?.type === 'VariableDeclaration' && n.left.declarations.some(d => d.id.type !== 'Identifier')) invalidate(n.right);
+      if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+        const method = keyOf(n.callee), callback = n.arguments[0], index = ['reduce', 'reduceRight'].includes(method) ? 1 : 0;
+        if (elementCallbacks.has(method) && (!isFunction(callback) || callback.id || callback.params[index]?.type !== 'Identifier')) invalidate(n.callee.object);
+        if (['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'copyWithin', 'fill'].includes(keyOf(n.callee))) {
+          for (const v of containers(n.callee.object)) finiteWrites.add(v.node);
+        }
+        const c = evalText(n.callee);
+        if (!['builtin', 'canvas-function', 'numeric-format', 'array-method'].includes(c.kind)) n.arguments.forEach((arg, i) => {
+          for (const v of containers(arg)) if (c.kind !== 'function' || !preservesContainers(c.node, i, v.node)) finiteWrites.add(v.node);
+        });
+      }
+      if (state.bound || finiteWriteLimit) { finiteWriteLimit ||= state.bound; break; }
+    }
+    finiteSteps += state.steps;
+  }
+  function finiteTable(v, state, at) {
+    if (v.kind !== 'literal-container') return v;
+    if (!state.discovery) {
+      discoverFiniteWrites();
+      if (finiteWriteLimit || finiteSteps > 65536) { state.bound = finiteWriteLimit || finiteBad(at, 'Finite literal set not proved: member evaluations > 65536'); return state.bound; }
+      if (finiteWrites.has(v.node) || containerWritten(value(v.node.type === 'ArrayExpression' ? 'array' : 'object', {}, [v.node]))) return finiteBad(at, 'Mutated array/object text flow');
+    }
+    if (v.node.type === 'ArrayExpression' && v.node.elements.some(e => !e || e.type === 'SpreadElement')) return finiteBad(at, 'Array hole/spread in text flow');
+    if (v.node.type === 'ObjectExpression' && v.node.properties.some(p => p.type !== 'Property' || propertyKey(p) === null || propertyKey(p) === '__proto__' || p.kind !== 'init' || p.method)) return finiteBad(at, 'Computed/spread/method object flow');
+    return v;
+  }
+  function finiteRead(input, key, node, args, state, seen) {
+    const output = [];
+    for (let v of input) {
+      if (!finiteCharge(state, node)) break;
+      v = finiteTable(v, state, node);
+      if (v.kind === 'literal-container') {
+        const table = v.node;
+        const props = table.type === 'ObjectExpression' ? new Map(table.properties.map(p => [propertyKey(p), p.value])) : null;
+        if (key === null) {
+          for (const item of props ? props.values() : table.elements) {
+            const members = finiteEval(item, args, state, seen);
+            output.push(...members);
+            if (state.bound || members.some(v => v.kind === 'non-literal')) break;
+          }
+        } else {
+          const item = props ? props.get(key) : /^(?:0|[1-9]\d*)$/.test(key) ? table.elements[Number(key)] : null;
+          if (item) output.push(...finiteEval(item, args, state, seen));
+          else output.push({kind: props || !/^(?:0|[1-9]\d*)$/.test(key) ? 'missing-property' : 'missing-index', node, reason: 'Unknown property ' + key});
+        }
+      } else if (v.kind === 'text' && (key === null || /^(?:0|[1-9]\d*)$/.test(key))) {
+        const chars = key === null ? v.text.split('') : Number(key) < v.text.length ? [v.text[Number(key)]] : [];
+        for (const text of chars) {
+          if (!finiteCharge(state, node)) break;
+          output.push(text.isWellFormed() ? value('text', {text, escaped: v.escaped}, v.origins) : finiteBad(node, 'Lone surrogate in indexed string'));
+        }
+      } else output.push(v.kind === 'non-literal' ? v : finiteBad(node, 'Unknown property ' + key));
+      if (output.some(v => v.kind === 'non-literal')) break;
+    }
+    return output;
+  }
+  function finiteEval(n, args, state, seen = new Set()) {
+    if (!n || seen.has(n) || seen.size > 64) return [finiteBad(n, 'Flow limit or cyclic binding')];
+    if (!finiteCharge(state, n)) return [state.bound];
+    seen = new Set(seen).add(n);
+    const ev = child => finiteEval(child, args, state, seen);
+    if (n.type === 'Literal') {
+      if (!['string', 'number', 'boolean'].includes(typeof n.value) || typeof n.value === 'number' && !Number.isFinite(n.value)) return [finiteBad(n, 'Non-literal or null member')];
+      const v = evalText(n);
+      return [v.escaped ? finiteBad(n, 'Escaped sign input requires review') : v];
+    }
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n), input = args.get(b);
+      if (input !== undefined) {
+        if (input.kind === 'argument') return finiteEval(input.node, input.outer, state, seen);
+        if (['text', 'scalar'].includes(input.kind) && input.text !== null && !input.escaped) return [input];
+        return [finiteBad(n, input.reason || 'Unresolved parameter member')];
+      }
+      const iteration = iterationInput(b, state.discovery);
+      if (iteration) {
+        state.attempted = true;
+        const inputs = ev(iteration.node).map(v => v.kind === 'literal-container' && v.node.type === 'ArrayExpression'
+          ? v : finiteBad(n, 'Element iteration requires an immutable literal array'));
+        const items = iteration.table ? inputs : finiteRead(inputs, null, n, args, state, seen);
+        return state.discovery ? [...items, ...b.writes.flatMap(w => w.right ? ev(w.right) : [])] : b.mutated ? [finiteBad(n, 'Reassigned binding ' + b.name)] : items;
+      }
+      if (b?.init) {
+        const items = ev(b.init);
+        if (state.discovery) return [...items, ...b.writes.flatMap(w => w.right ? ev(w.right) : [])];
+        if (b.mutated) return [finiteBad(n, 'Reassigned binding ' + b.name)];
+        if (b.id.start > n.start && b.kind !== 'function') return [finiteBad(n, 'Binding read before initialization: ' + b.name)];
+        if (b.kind !== 'const' && items.some(v => v.kind === 'literal-container')) return [finiteBad(n, 'Literal table requires an unmutated const')];
+        return items;
+      }
+      const writes = !b && globalAssignments.get(n.name);
+      if (state.discovery && writes) return writes.flatMap(w => w.right ? ev(w.right) : []);
+      if (writes?.length === 1 && writes[0].operator === '=') return ev(writes[0].right);
+      return [finiteBad(n, b?.kind === 'import' ? 'Imported table needs a provider' : evalText(n, 0, [], args).reason || 'Non-literal member')];
+    }
+    if (n.type === 'ArrayExpression' || n.type === 'ObjectExpression') return [finiteContainer(n)];
+    if (state.discovery && n.type === 'SequenceExpression') return ev(n.expressions.at(-1));
+    if (state.discovery && n.type === 'AssignmentExpression') return ev(n.right);
+    if (state.discovery && n.type === 'ChainExpression') return ev(n.expression);
+    if (state.discovery && isFunction(n)) {
+      const {returned} = functionSummary(n);
+      return returned ? ev(returned) : [finiteBad(n, 'Unresolved container callback return')];
+    }
+    if (n.type === 'ConditionalExpression' || n.type === 'LogicalExpression') {
+      state.attempted = true;
+      let left = ev(n.consequent || n.left);
+      if (left.some(v => v.kind === 'non-literal')) return left;
+      const right = ev(n.alternate || n.right);
+      if (n.type === 'LogicalExpression' && ['??', '||'].includes(n.operator) && right.length === 1 && ['text', 'scalar'].includes(right[0].kind) && !right[0].escaped) left = left.filter(v => v.kind !== 'missing-property' && v.kind !== 'missing-index');
+      return [...left, ...right];
+    }
+    if (n.type === 'MemberExpression') {
+      const key = keyOf(n);
+      if (key === null || n.computed && n.property.type !== 'Literal') state.attempted = true;
+      return finiteRead(ev(n.object), key, n, args, state, seen);
+    }
+    if (n.type === 'CallExpression' || n.type === 'AwaitExpression') {
+      const call = n.type === 'AwaitExpression' ? n.argument : n;
+      if (state.discovery && call?.type === 'CallExpression' && arrayMethods.has(keyOf(call.callee))) {
+        // Unsupported aggregate returns may alias any input element. They are
+        // never text proofs, but writes/escapes through them invalidate tables.
+        const inputs = ev(call.callee.object);
+        return [...inputs, ...finiteRead(inputs, null, n, args, state, seen), ...call.arguments.flatMap(ev)];
+      }
+      const c = call?.type === 'CallExpression' && evalText(call.callee, 0, [], args);
+      if (n.type === 'CallExpression' && c?.kind === 'builtin' && c.name === 'Object.freeze' && n.arguments.length === 1) return ev(n.arguments[0]);
+      if (c?.kind === 'function') {
+        const {returned, pure} = functionSummary(c.node);
+        if (returned && pure && !c.node.generator && c.node.async === (n.type === 'AwaitExpression')) {
+          const inner = callArguments(c.node, call, args, c.closure);
+          return finiteEval(returned, inner, state, seen).map(v => !state.discovery && v.kind === 'literal-container' ? finiteBad(n, 'Unsupported local container return') : v);
+        }
+      }
+    }
+    // Only the original evaluator can fold a template, concatenation, method,
+    // conversion or arithmetic expression. Sets never mint new strings here.
+    const base = evalText(n, 0, [], args);
+    if (['text', 'scalar'].includes(base.kind) && base.text !== null && !base.escaped) return [base];
+    return [finiteBad(n, base.escaped ? 'Escaped sign input requires review' : base.reason || 'Non-literal member')];
+  }
+  function signText(n, args = emptyArguments) {
+    const base = evalText(n, 0, [], args);
+    if (base.kind !== 'unknown') return base;
+    if (!finiteAttempt(n, args)) return base;
+    const state = finiteState(); state.attempted = true;
+    const items = finiteEval(n, args, state);
+    const members = new Map();
+    let bad = state.bound;
+    for (const item of items) {
+      if (bad) break;
+      if (item.kind === 'missing-index') continue; // out-of-range indexing draws no text
+      if (!['text', 'scalar'].includes(item.kind) || item.escaped || item.text === null) { bad = finiteBad(item.node || n, item.reason || 'Non-literal member'); break; }
+      const text = String(item.text).normalize('NFC'), previous = members.get(text);
+      members.set(text, value('text', {text, escaped: false}, previous ? merged([previous, item]) : item.origins));
+      if (members.size > 2048) { bad = finiteBad(item.origins.values().next().value || n, 'Finite literal set not proved: members > 2048'); break; }
+    }
+    if (bad) return {...base, ...(bad.reason.startsWith('Finite literal set not proved:') ? {reason: bad.reason} : {}), nonLiteral: {...location((bad.node || n).start), reason: bad.reason}};
+    return value('finite-set', {members: [...members.values()]}, merged([...members.values()]));
   }
   const namedTextWrapper = fn => {
     const parent = parents.get(fn);
@@ -1122,7 +1412,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression') {
       const dom = evalText(n.left.object), prop = keyOf(n.left), context = isUi(dom, n);
       if (context && n.operator === '=' && ['textContent', 'innerText'].includes(prop)) mark(evalText(n.right), context, 'Text assigned to proven DOM ' + dom.tag + ' UI', n);
-      else if (['textContent', 'innerText', 'innerHTML'].includes(prop) && (namedTextWrapper(owners.get(n)) || hasNamedTextWrapper && wrapperParameterFlow(n.right))) for (const args of contextsFor(owners.get(n))) sign(evalText(n.right, 0, [], args), n.right, n, 'Text assigned to an unproven DOM text sink');
+      else if (['textContent', 'innerText', 'innerHTML'].includes(prop) && (namedTextWrapper(owners.get(n)) || hasNamedTextWrapper && wrapperParameterFlow(n.right))) for (const args of contextsFor(owners.get(n))) sign(signText(n.right, args), n.right, n, 'Text assigned to an unproven DOM text sink');
     }
     if (n.type !== 'CallExpression' && n.type !== 'NewExpression') continue;
     const callee = evalText(n.callee), method = keyOf(n.callee);
@@ -1140,7 +1430,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         // Unknown named sinks have no proved parameter positions: every input
         // must resolve independently, including later text arguments.
         for (const argument of n.arguments.length ? n.arguments : [n]) {
-          const input = argument === n ? unknown('Missing signage input') : evalText(argument, 0, [], args);
+          const input = argument === n ? unknown('Missing signage input') : signText(argument, args);
           sign(c.maybeSign ? unknown('Unresolved signage callee binding', [input]) : input, argument, n, 'Text reaches an unresolved named signage sink');
         }
       } else if (['fillText', 'strokeText'].includes(method) || c.kind === 'canvas-function') {
@@ -1149,7 +1439,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         const pristineCanvas = textReceiver.kind === 'canvas-context' && !containerWritten(textReceiver)
           && ![...textReceiver.origins].some(origin => escapedDom.has(origin));
         if (pristineCanvas && isUi(textReceiver.canvas, n)) mark(evalText(n.arguments[0], 0, [], args), 'ui-hud', 'Canvas belongs to proven HUD element with unchanged text methods', n);
-        else sign(evalText(n.arguments[0], 0, [], args), n.arguments[0], n, 'Canvas fillText/strokeText is an unproven signage sink');
+        else sign(signText(n.arguments[0], args), n.arguments[0], n, 'Canvas fillText/strokeText is an unproven signage sink');
       }
     }
     if (callee.kind === 'function' && purePrefixFunction(callee.node)) {
@@ -1186,8 +1476,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (array.kind === 'array' && !containerWritten(array) && array.items.every(x => x.kind === 'text') && prefixCallback(callback)) mark(array, 'classification-data', 'Literal prefix array consumed by some(prefix => word.startsWith(prefix))', at);
   }
   // Keep call-site evidence as well as the primitive location. Each incoming
-  // environment is separate; repeated text at one primitive never forms a set
-  // of alternatives that could approve a branch or an array loop.
+  // environment is separate; a finite proof never merges distinct callers.
   for (const [fn, calls] of incomingCalls) {
     const candidates = (nodesByFunction.get(fn) || []).filter(n => {
       if (n.type !== 'CallExpression' && n.type !== 'NewExpression') return false;
@@ -1205,7 +1494,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         if (canvas && provenUses.has(n.start)) continue;
         for (let i = 0; i < (named ? n.arguments.length : Math.min(1, n.arguments.length)); i++) {
           const argument = n.arguments[i];
-          const input = evalText(argument, 0, [], args);
+          const input = signText(argument, args);
           const parameter = argument.type === 'Identifier' && lookup(argument.name, argument);
           const index = parameter?.declaration === fn ? parameterPosition(parameter).directIndex : -1;
           sign(c.maybeSign ? unknown('Unresolved signage callee binding', [input]) : input, call.arguments[index >= 0 ? index : 0], call, 'Local callee forwards text to a signage sink', n);

@@ -1,0 +1,195 @@
+import * as DefaultThree from 'three';
+import {makeHumanoid} from '../../character.js';
+import {qaAllowed} from '../../qagate.js';
+import {on, addInteraction} from '../../gamehooks.js';
+import {contentText, uiPlain} from '../../shared/ui_text.js';
+import {CELL_IDS, L, NQ_EVENT} from '../contract.js';
+import {SITE, inSite} from '../site.js';
+import {nqSyncEnabled} from '../flag.js';
+import {createCeremonyClock, parseCeremonyOverrides, parseCeremonyTable} from '../shared/ceremony.js';
+import {createNqInterior} from '../interior/controller.js';
+import {installNqWorld} from '../world/interactions.js';
+import {anchorsFrom} from '../world/entrances.js';
+import {createNqCrowd} from '../world/crowd.js';
+import {createYardProps} from '../yard/props.js';
+import {yardLayout} from '../yard/decor.js';
+import {createBlackboard} from '../tex/blackboard.js';
+import {createFlowers} from '../teachers/flowers.js';
+import {createTeacherRoster} from '../teachers/roster.js';
+import {createTeacherTalk} from '../teachers/talk.js';
+import {createBoardStore} from '../board/store.js';
+import {createBoardUI} from '../board/ui.js';
+import {createWallStore} from '../wall/wall.js';
+import {createWallUI} from '../wall/ui.js';
+import {createVisitTracker} from '../visit/tracker.js';
+import {createPhotoSpot} from '../visit/photo_spot.js';
+import {createIdentity} from '../role/identity.js';
+import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
+import {createRoleTasks} from '../role/tasks.js';
+import {createNqNametag} from '../role/nametag.js';
+import {createNqUniform} from '../role/uniform.js';
+import {createNqSfx, NQ_PHASE_CUES} from '../audio/sfx.js';
+import * as tables from './content.js';
+import {createNqEmitter} from './events.js';
+import {feedBoardLines, feedWallPanels} from './feeds.js';
+import {createNqView} from './view.js';
+import {createRoomLoader} from './rooms.js';
+import {colliderCircles, pushOut} from './collision.js';
+import {acquireNqStyle} from './style.js';
+
+
+export async function createInstallation(game, opts={}) {
+  if (!game?.scene?.add || !game?.interior?.adopt || !game?.pState?.pos) throw new TypeError('nq_invalid_host');
+  const win=opts.win ?? globalThis.window, doc=opts.doc ?? globalThis.document, THREE=opts.THREE ?? DefaultThree;
+  const now=opts.now ?? Date.now, search=opts.search ?? win.location?.search ?? '', tier=opts.tier ?? game.tier ?? 0;
+  let prompted=false, qaFrame=null;
+  let storage=opts.storage;
+  if (storage===undefined) { try {storage=win.localStorage;} catch {storage=null;} }
+  const lang=()=>doc.documentElement?.lang==='en'?'en':'vi', localise=pair=>L(pair,lang());
+  const canFreeSay=()=>{try{return game.net?.social?.trust?.()?.caps?.freeSay===true;}catch{return false;}};
+  const bus=createNqEmitter(win), emit=bus.emit, hooks=game.hooks ?? {on,addInteraction}, removers=[];
+  const ceremony=parseCeremonyTable(tables.ceremony), overrides=parseCeremonyOverrides(search,{flagOn:true});
+  let stamp=now(), previous=null, phaseKey=null, cueKey=null, dead=false, disposal=null, holding=null, crowd=null, crowdKey=null, syncResource=null;
+  const clock=createCeremonyClock({now:()=>stamp,table:ceremony,overrides});
+  let ceremonyState=clock.state();
+  const effectiveNow=()=>clock.nowMs(), identity=createIdentity({storage,now:effectiveNow,emit});
+  const boardStore=createBoardStore({storage,now:effectiveNow}), wallStore=createWallStore({storage,now:effectiveNow});
+  let boardEntries=[],wallEntries=[];
+  const messages=()=>feedBoardLines({entries:[...boardEntries,...boardStore.list()],seed:tables.board_seed,templates:tables.board_templates,lang:lang(),canFreeSay:canFreeSay()});
+  const panels=()=>feedWallPanels({entries:[...wallEntries,...wallStore.list()],seed:tables.wall_seed});
+  const flowers=createFlowers({storage,now:effectiveNow,events:win,teacherIds:tables.teachers.teachers.map(t=>t.id)});
+  const tracker=createVisitTracker({content:tables.visit,events:win,storage,now:effectiveNow,titles:null,v2Enabled:()=>game.v2?.getV2Enabled?.()===true});
+  const photo=createPhotoSpot({...SITE.photo,events:win,emit});
+  const tasks=createRoleTasks({identity,storage,now:effectiveNow,emit,events:win,lang,seats:tables.classroom.seats,
+    anchors:{duty_board:tables.classroom.pointsOut.find(p=>p.id==='duty_board')},getPos:()=>controller?.active?{...controller.snapshot.player,cell:controller.cell}:game.pState.pos});
+  const picker=createRolePicker({doc,L:localise,identity,onDone:()=>refresh()});
+  const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers});
+  const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
+  const view=createNqView({doc,content:tables.integration,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
+  const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
+  function talkTo(point, ctx) {
+    const teacherId=point.o?.teacherId ?? rooms.teacherId(ctx.cell);
+    talk.show({teacherId,role:identity.get()?.role,highlightGift:ceremonyState.phase==='flowers'});tasks.metTeacher(teacherId);
+  }
+  const host={...game,tier,place:(...args)=>game.place?.(...args),interior:{
+    get active(){return game.interior.active;},transition:fn=>game.interior.transition(fn),
+    adopt(adapter){
+      if (!adapter) {holding=null;view.dutyProgress(null);talk.close();view.close();sfx.stopAll();cueKey=null;return game.interior.adopt(null);}
+      return game.interior.adopt({render(renderer){tick(now());adapter.render(renderer);},leave:()=>adapter.leave()});
+    }
+  }};
+  const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,
+    handlers:{
+      view_exhibit(point,ctx){const entries=rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? [];view.reader(entries);for(const entry of entries)emit('exhibit_view',{id:entry.id,cell:ctx.cell});},
+      teacher:talkTo,talk:talkTo,
+      write_board(){boardUI.open();},wall(){wallUI.open();},
+      watch_show(point,ctx){const row=rooms.live.get(ctx.cell);if(row){row.manualShow=true;row.built.startShow?.(effectiveNow());sfx.startMelody();}},
+      duty(point,ctx){holding={stepId:point.o?.task ?? point.id,cell:ctx.cell,seconds:0};}
+    }
+  });
+  const boardUI=createBoardUI({doc,L:localise,templates:tables.board_templates,seed:tables.board_seed,store:boardStore,canFreeSay,emit,now:effectiveNow});
+  const wallUI=createWallUI({doc,L:localise,content:tables.wall_seed,templates:tables.board_templates,store:wallStore,getRole:identity.get,canFreeSay,emit,now:effectiveNow,sync:null});
+  const chalk=createBlackboard({tier,lang:lang()});
+  const yard=createYardProps({tier,site:SITE,now:effectiveNow,ceremony,getState:()=>ceremonyState,canvas:()=>doc.createElement('canvas'),boardTexture:chalk.texture,lang:lang()});
+  const worldRoot=new THREE.Group();worldRoot.name='nq_runtime';worldRoot.userData.dyn=true;worldRoot.add(yard.group);game.scene.add(worldRoot);
+  const crowdRoot=new THREE.Group();crowdRoot.name='nq_crowd';crowdRoot.position.y=game.surfaceY?.(SITE.yard.centre.x,SITE.yard.centre.z) ?? SITE.groundY ?? 2;worldRoot.add(crowdRoot);
+  const layout=yardLayout(SITE), anchors=anchorsFrom(SITE,{stalls:layout.stalls});
+  const gateSpot={x:layout.stalls[0].x+Math.sin(layout.stalls[0].yaw*Math.PI/180)*1.65,y:2,z:layout.stalls[0].z+Math.cos(layout.stalls[0].yaw*Math.PI/180)*1.65,yaw:layout.stalls[0].yaw*Math.PI/180};
+  const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'),spots:{nq_t04:gateSpot},parent:worldRoot});
+  const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
+  const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,makeCanvas:()=>doc.createElement('canvas')}) : null;
+  const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages());};
+  removers.push(acquireNqStyle(doc));tasks.start();refresh();
+  const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
+  removers.push(worldDispose,hooks.addInteraction(pos=>{
+    if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
+    const actions=[];
+    const teacherDistance=Math.hypot(pos.x-gateSpot.x,pos.z-gateSpot.z);
+    if(ceremonyState.decorOn&&teacherDistance<=3)actions.push({kind:'nq:teacher',label:localise(tables.teachers.teachers.find(t=>t.id==='nq_t04').role),d:teacherDistance,run:()=>{if(dead)return;talk.show({teacherId:'nq_t04',role:identity.get()?.role});tasks.metTeacher('nq_t04');}});
+    const d=Math.hypot(pos.x-SITE.plant.x,pos.z-SITE.plant.z);
+    if(identity.get()?.role==='student'&&d<=2)actions.push({kind:'nq:duty-water',label:localise(tables.integration.water),d,run:()=>{if(!dead)holding={stepId:'duty_water',cell:null,seconds:0};}});
+    return actions;
+  }));
+  function onEvent(event) {
+    const detail=event.detail;
+    if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(shouldPromptOnEnter(identity))picker.open();}
+    if(detail?.type==='board_post'||detail?.type==='role_set')refresh();
+    if(detail?.type==='show_watched'){for(const row of rooms.live.values())row.manualShow=false;if(ceremonyState.phase!=='show')sfx.stopMelody();}
+    if(detail?.type==='badge_earned') {
+      game.ui?.toast?.(localise(tables.integration.badge));view.badge(new Date(effectiveNow()+7*3600000).getUTCFullYear());
+    }
+  }
+  win.addEventListener(NQ_EVENT,onEvent);removers.push(()=>win.removeEventListener(NQ_EVENT,onEvent));
+  function tick(nowMs=now()) {
+    if(dead||!Number.isFinite(nowMs))return;
+    stamp=nowMs;const dt=previous===null?0:Math.max(0,(nowMs-previous)/1000);previous=nowMs;
+    ceremonyState=clock.state();
+    const nextKey=JSON.stringify([ceremonyState.phase,ceremonyState.session,ceremonyState.day]);
+    if(nextKey!==phaseKey) {phaseKey=nextKey;if(ceremonyState.phase)emit('ceremony_phase',{phase:ceremonyState.phase,session:ceremonyState.session,day:ceremonyState.day});}
+    const pos=game.pState.pos, distance=Math.hypot(pos.x-SITE.yard.centre.x,pos.z-SITE.yard.centre.z), near=distance<=150;
+    const hall=controller.cell===CELL_IDS.HOI_TRUONG, audible=hall||near&&!game.interior.active;
+    const nextCue=audible?nextKey:null;
+    if(nextCue!==cueKey) {
+      sfx.stopAll();cueKey=nextCue;
+      if(nextCue)for(const cue of [].concat(NQ_PHASE_CUES[ceremonyState.phase] ?? []))sfx.play(cue);
+    }
+    view.update(ceremonyState,audible);view.showControls(controller.active||inSite(pos.x,pos.z));
+    for(const [cell,row] of rooms.live) {
+      if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase==='show'&&row.built.info?.showState!=='show') {controller.setShowState('show');sfx.startMelody();}
+      if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase!=='show'&&row.ceremonyShow)controller.setShowState('idle');
+      row.ceremonyShow=cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase==='show';
+      row.built.update?.(effectiveNow());row.roster?.update(Math.min(.1,dt),effectiveNow()/1000);
+    }
+    worldRoot.visible=near&&!game.interior.active;
+    yard.update(pos,effectiveNow());
+    if(!game.interior.active&&!game.pState.mounted&&!game.pState.ride)pushOut(pos,yard.colliders());
+    gateRoster.update(Math.min(.1,dt),effectiveNow()/1000);
+    const key=near&&!game.interior.active&&ceremonyState.session?JSON.stringify([ceremonyState.day,ceremonyState.session,yard.visibleKinds()]):null;
+    if(key!==crowdKey) {crowd?.dispose();crowd=null;crowdKey=key;if(key)crowd=createNqCrowd({tier,anchors,parent:crowdRoot,makeBody:makeHumanoid,avoid:colliderCircles(yard.colliders())});}
+    if(key)crowd.update(Math.min(.1,dt),pos,ceremonyState);
+    const inSchool=controller.active||inSite(pos.x,pos.z);nametag?.update(identity.get(),inSchool);uniform?.tick(dt);
+    if(holding) {
+      const position=controller.active?{...controller.snapshot.player,cell:controller.cell}:pos;
+      const point=holding.stepId==='duty_board'?tables.classroom.pointsOut.find(p=>p.id==='duty_board'):SITE.plant;
+      if((holding.cell??null)!==(controller.cell??null)||Math.hypot(position.x-point.x,position.z-point.z)>2){tasks.dutyHold(holding.stepId,0,{x:Infinity,z:Infinity});holding=null;}
+      else {holding.seconds+=Math.min(.1,dt);tasks.dutyHold(holding.stepId,Math.min(.1,dt),position);if(holding.seconds>=3)holding=null;}
+    }
+    view.dutyProgress(holding?.seconds??null);worldRoot.updateMatrixWorld(true);
+    if(qaAllowed(win.location)&&win.__hp)win.__hp.nq=api;
+  }
+  function walkTo(target) {
+    if(dead||!controller.active)return false;
+    const action=typeof target==='string'?controller.actions().find(row=>row.id===target):null;
+    const point=action?.point ?? (typeof target==='object'?target:null);if(!point)return false;
+    if(controller.setPosition(point))return true;
+    for(let radius=.25;radius<=1;radius+=.25)for(const [dx,dz] of [[radius,0],[-radius,0],[0,radius],[0,-radius]])if(controller.setPosition({x:point.x+dx,z:point.z+dz,yaw:point.yaw}))return true;
+    return false;
+  }
+  function dispose() {
+    if(disposal)return disposal;dead=true;
+    for(const off of removers.splice(0))off?.();
+    for(const resource of [tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
+    tasks.stop();worldRoot.removeFromParent();worldRoot.clear();
+    if(win.__hp?.nq===api)delete win.__hp.nq;
+    syncResource?.dispose?.();
+    disposal=Promise.resolve(controller.dispose());return disposal;
+  }
+  const ready=Promise.resolve().then(async()=>{
+    tick(now());await chalk.ready;
+    const loadSync=opts.loadSync;
+    if(!dead&&nqSyncEnabled(search)&&typeof loadSync==='function') {
+      try {const loaded=await loadSync({game,feedBoardLines(entries){if(!dead){boardEntries=entries;refresh();}},feedWallPanels(entries){if(!dead){wallEntries=entries;refresh();}}});if(dead)loaded?.dispose?.();else syncResource=loaded;} catch { /* Offline surfaces remain available. */ }
+    }
+    return true;
+  });
+  const api=Object.freeze({ready,tick,progress:tracker.progress,dispose,state:()=>Object.freeze({disposed:dead,...ceremonyState,indoor:controller.active,cell:controller.cell,room:controller.snapshot,actions:controller.actions(),rooms:[...rooms.live].map(([cell,row])=>({cell,...row.built.stats()})),yard:yard.visibleKinds(),crowd:crowd?{...crowd.stats(),positions:crowd.positions()}:null,colliders:yard.colliders(),role:identity.get(),tasks:tasks.progress(),uniform:uniform?.isWorn()??false}),
+    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo})});
+  function exposeQa() {
+    qaFrame=null;if(dead||!qaAllowed(win.location))return;
+    if(win.__hp){win.__hp.nq=api;return;}
+    if(typeof win.requestAnimationFrame==='function')qaFrame=win.requestAnimationFrame(exposeQa);
+  }
+  removers.push(hooks.on('frame',()=>{if(!game.interior.active)tick(now());}),()=>{if(qaFrame!==null)win.cancelAnimationFrame?.(qaFrame);qaFrame=null;});
+  exposeQa();
+  return api;
+}

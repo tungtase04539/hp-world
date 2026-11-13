@@ -1,6 +1,7 @@
-import { contentText, userText, uiFormat, uiPlain, setUiText } from '../../shared/ui_text.js';
+import { contentText, userText, uiFormat, uiPlain, setUiText, uiJoin } from '../../shared/ui_text.js';
 import { checkBoardText, composeTemplate } from '../board/rules.js';
 import { groupByKhoa, parseKhoa } from './wall.js';
+import { templateText } from '../glue/templates.js';
 
 export function createWallUI({ doc = globalThis.document, L, content, templates, store, getRole, canFreeSay = () => false, emit, now = Date.now, sync = null }) {
   let root = null, disposed = false, previousFocus = null;
@@ -15,7 +16,7 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
   function listen(node, type, fn) { node.addEventListener(type, fn); removers.push(() => node.removeEventListener(type, fn)); }
   function node(tag, text, name) {
     const result = doc.createElement(tag);
-    if (text) setUiText(result, text);
+    if (text) setUiText(result, uiJoin([text]));
     if (name) result.name = name;
     return result;
   }
@@ -50,9 +51,8 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
             t = contentText(content, ['marks', index, 'text'], language());
           } else {
             if (e.kind === 'tpl' && (!e.tpl || typeof e.tpl !== 'object')) continue;
-            const raw = e.kind === 'tpl' ? composeTemplate(templates, e.tpl, language()) : e.text;
-            const freeSay = e.kind === 'free' || (e.kind === 'tpl' && typeof raw === 'string');
-            t = userText(checkBoardText(raw, { freeSay, schoolNames: templates.schoolNames }));
+            const raw = e.text, freeSay = Boolean(e.kind === 'free');
+            t = e.kind === 'tpl' ? templateText(templates, e.tpl, language()) : userText(checkBoardText(raw, { freeSay, schoolNames: templates.schoolNames }));
           }
           if (!t) continue;
           const item = node('article'); item.append(node('p', t), node('small', uiFormat(contentText(content, 'signature', language()), { khoa: cohort.khoa }))); section.append(item);
@@ -94,20 +94,20 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
         const current = identity();
         let khoa;
         try { khoa = parseKhoa(current.khoa, { nowMs: now() }); } catch {}
-        if (current.role !== 'alumni') { setUiText(status, label('alumniOnly')); return; }
-        if (!khoa || !['tpl', 'free'].includes(kind.value)) { setUiText(status, label('blocked')); return; }
+        if (current.role !== 'alumni') { setUiText(status, uiJoin([label('alumniOnly')])); return; }
+        if (!khoa || !['tpl', 'free'].includes(kind.value)) { setUiText(status, uiJoin([label('blocked')])); return; }
         const input = { role: current.role, khoa: khoa.label, kind: kind.value, freeSay: allowed() };
         if (kind.value === 'free') {
           const verdict = checkBoardText(textarea?.value, { freeSay: input.freeSay && !!textarea, schoolNames: templates.schoolNames });
-          if (!verdict.ok) { setUiText(status, label('blocked')); return; }
+          if (!verdict.ok) { setUiText(status, uiJoin([label('blocked')])); return; }
           input.text = verdict.text;
         } else {
           input.tpl = { o: o.value, t: t.value, w: w.value };
-          if (!composeTemplate(templates, input.tpl, 'vi') || !composeTemplate(templates, input.tpl, 'en')) { setUiText(status, label('blocked')); return; }
+          if (!composeTemplate(templates, input.tpl, 'vi') || !composeTemplate(templates, input.tpl, 'en')) { setUiText(status, uiJoin([label('blocked')])); return; }
         }
         const result = store.post(input);
-        if (!result.ok) { setUiText(status, label(result.reason === 'daily' ? 'onceADay' : 'blocked')); return; }
-        setUiText(status, label(result.persisted ? 'saved' : 'savedMemory'));
+        if (!result.ok) { setUiText(status, uiJoin([label(result.reason === 'daily' ? 'onceADay' : 'blocked')])); return; }
+        setUiText(status, uiJoin([label(result.persisted ? 'saved' : 'savedMemory')]));
         if (textarea) textarea.value = '';
         refresh();
         const detail = { type: 'board_post', surface: 'wall', khoa: khoa.label, kind: input.kind };
