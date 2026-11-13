@@ -2,6 +2,10 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "content/nq/roles.json",
+      "why": "NQ18 self-authored bilingual role labels and optional school-year text."
+    },
+    {
       "glob": "assets/npcm/portraits/guide_128.webp",
       "why": "NPCM10 dialogue portrait, crop of own concept; provenance js/npcm/portraits_data.js"
     },
@@ -380,6 +384,10 @@
     {
       "glob": "content/discover/spots.json",
       "why": "S30 reviewed bilingual experience anchors shared by game map and resident guide."
+    },
+    {
+      "glob": "content/schools/*.json",
+      "why": "SCHOOLS2011 school names and 20/11 banner text for js/schools"
     },
     {
       "glob": "content/audio/*.json",
