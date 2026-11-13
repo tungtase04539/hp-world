@@ -172,7 +172,7 @@ function setup(joinReply) {
   const ui = {
     toasts: [], banners: [],
     toast(msg) { this.toasts.push(msg); },
-    banner(msg) { this.banners.push(msg); },
+    notice(msg) { this.banners.push(msg); },
     registerModal() { }, isAnyModalOpen() { return false; },
   };
   const cfg = { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false };

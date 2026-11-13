@@ -191,7 +191,7 @@ function setupNet(hash = '') {
     if (path === '/v1/join') return respond(200, { ticket: 'tk-1', serverTime: Date.now(), spawnHint: { id: 'meet' } });
     return respond(404, { error: 'not_found' });
   };
-  const ui = { banners: [], toasts: [], banner(msg, ms) { this.banners.push({ msg, ms }); }, toast(msg, ms) { this.toasts.push({ msg, ms }); }, registerModal() { }, isAnyModalOpen() { return false; } };
+  const ui = { banners: [], toasts: [], notice(msg, ms) { this.banners.push({ msg, ms }); }, toast(msg, ms) { this.toasts.push({ msg, ms }); }, registerModal() { }, isAnyModalOpen() { return false; } };
   const net = createNet({
     cfg: { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false },
     ui, tier: 0, i18n: { t, tf, onLangChange },
