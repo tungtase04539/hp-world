@@ -2680,6 +2680,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     mac-kit/tests/gpulock_reentry.check.mjs (bản cũ tái hiện đúng thông báo sau 4 s, bản mới tái nhập 1 ms). Luật: mọi cơ chế tái nhập
     khoá phải nhận cha theo định danh của chính khoá, không theo cấu hình môi trường có thể thiếu ở tiến trình con; khi một việc NO-GO vì
     khoá/hạ tầng ≥ 2 lần, tìm gốc ở hạ tầng trước khi sửa đặc tả.
+114. **14/11 06:20: 2 việc laptop (TRJAMW crit, GSAMPFFU) "sẵn sàng" mà không chạy vì cổng RAM của hostq** — việc GPU cần
+    NEED_MB + biên 3000 MB ≤ "Available MBytes"; laptop 32 GB chỉ còn ~6 GB khả dụng (rò bộ nhớ nhân, xem laptop-kernel-leak) ⇒ 4096+3000
+    không bao giờ đạt, RAM_AGE_S=∞ nên việc nằm im, chỉ có dòng RAM_BLOCKED mỗi phút. Người viết đặc tả đặt NEED_MB theo thói quen (4096)
+    không nhìn RAM thật của làn. Sửa: hạ NEED_MB của việc mô phỏng node 1 worker xuống 3000 (giữ biên). Luật: trước khi xếp việc LANE=laptop,
+    đối chiếu NEED_MB + 3000 (GPU) / 1500 (không GPU) với Available MBytes lúc đó; lượt kiểm thông lượng thấy "sẵn sàng" > 0 mà laptop chạy 0
+    thì grep RAM_BLOCKED trước tiên; RAM laptop thấp kéo dài = cần khởi động lại (chủ dự án) hoặc chuyển việc sang Mac/VPS.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
