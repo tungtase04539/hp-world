@@ -33,7 +33,7 @@ function matrixFixture() {
     const id=locale+'/'+viewport.width+'x'+viewport.height+'@'+viewport.dpr;
     const expected=['phone:catalog-app/initial','world-label:catalog-landmark','job-card:catalog-job','so-detail:catalog-detail'];
     cells.push({id,locale,viewport,runtimeViewport:{...viewport},overview:'overview.jpg',tier:1,gpu:'Metal hardware fixture',fontsReady:true,fontChecks:[{loaded:true}],expected,
-      registry:{registered:[{id:'catalog-app'}],available:[{id:'catalog-app'}]},landmarks:[{id:'catalog-landmark'}],
+      registry:{registered:[{id:'catalog-app'}],finalRegistered:[{id:'catalog-app'}],available:[{id:'catalog-app'}]},landmarks:[{id:'catalog-landmark'}],
       catalogJobs:[{id:'catalog-job'}],soloFixture:{details:[{id:'catalog-detail'}]}});
     for(const surface of expected)coverage.push({cell:id,surface,status:'measured',elements:1,loadedContent:['Actual loaded catalog copy'],selectors:['#actual-surface'],state:{jobId:'catalog-job'}});
   }
@@ -138,6 +138,15 @@ test('NYBhF every observed coverage failure blocks GO, even outside the initial 
   report.coverage.push({cell:report.cells[0].id,surface:'phone:quests/expanded-story',status:'coverage-failure',
     elements:1,selectors:['.u3-quest-story'],loadedContent:['Opening the story…'],coverageReason:'No story mount after normal UI activation'});
   assert.equal(qa.validateMatrix(report).complete,false,'an undeclared pending observation cannot be dropped from the coverage gate');
+});
+test('NYBhF registry coverage includes controllers registered by normal UI navigation',()=>{
+  assert.equal(typeof qa.validateMatrix,'function');
+  const report=matrixFixture(),cell=report.cells[0];
+  cell.registry.finalRegistered.push({id:'late-controller'});
+  assert.equal(qa.validateMatrix(report).complete,false,'the startup inventory cannot hide a controller registered by the story notebook');
+  cell.expected.push('phone:late-controller/initial');
+  report.coverage.push({cell:cell.id,surface:'phone:late-controller/initial',status:'measured',elements:1,loadedContent:['Actual late controller copy'],selectors:['#actual-late-controller'],state:{}});
+  assert.equal(qa.validateMatrix(report).complete,true);
 });
 test('NYBhF facts coverage requires the translated fact in its measured DOM, not the authored body',()=>{
   assert.equal(typeof qa.validateMatrix,'function');

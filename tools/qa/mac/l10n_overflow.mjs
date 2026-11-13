@@ -232,8 +232,9 @@ export function validateMatrix(report) {
       if(row?.status==='measured'&&row.surface.startsWith('phone:')&&!isLoadedAppContent({text:row.loadedContent.join(' '),elementCount:row.elements}))errors.push('App content still loading '+id+':'+expected);
       if(row?.representation==='canvas-atlas'&&row.checks?.atlasFontsReady===false)errors.push('World atlas font unavailable '+id+':'+expected);
     }
-    if (!cell.registry?.available?.length || !cell.registry?.registered?.length) errors.push('Missing real registry ' + id);
-    for (const app of cell.registry?.registered || []) if (!(cell.expected || []).includes('phone:' + app.id + '/initial')) errors.push('Registered app omitted ' + id + ':' + app.id);
+    if (!cell.registry?.available?.length || !cell.registry?.registered?.length || !cell.registry?.finalRegistered?.length) errors.push('Missing real registry before/after navigation ' + id);
+    const registered=new Map([...(cell.registry?.registered||[]),...(cell.registry?.finalRegistered||[])].map(app=>[app.id,app]));
+    for (const app of registered.values()) if (!(cell.expected || []).includes('phone:' + app.id + '/initial')) errors.push('Registered app omitted ' + id + ':' + app.id);
     for (const label of cell.landmarks || []) if (!(cell.expected || []).includes('world-label:' + label.id)) errors.push('Landmark omitted ' + id + ':' + label.id);
     if(!cell.landmarks?.length||!cell.catalogJobs?.length||!cell.soloFixture?.details?.length)errors.push('Missing actual landmark/job/detail catalogs '+id);
     for(const job of cell.catalogJobs||[])if(!coverage.some(r=>r.cell===id&&r.surface==='job-card:'+job.id&&r.state.jobId===job.id&&r.status==='measured'))errors.push('Job omitted '+id+':'+job.id);
@@ -480,7 +481,7 @@ async function audit(out, fixtureOnly) {
       if(row.occluded.length)row.coverageReason='A native modal dialog occludes the requested surface; text behind its top layer is not visible coverage';
       if(!appReady&&loadedContent.some(t=>t==='Opening the story…'||t==='Đang mở truyện…')){
         row.state={...state,storyActivation:cell.storyActivation};
-        row.coverageReason='Expanded production story still displays pending copy. phone/quests.js story() needs game.mountStory; that function is installed only by ui/story3.js createStoryUI, reached through the legacy notebook. The lean phone HUD hides its launcher and has no solo UI path to the desktop Other activities menu. Profile state/query flags do not install a function.';
+        row.coverageReason='Expanded production story still displays pending copy after the normal notebook navigation attempt. phone/quests.js story() requires the production mountStory port installed by ui/story3.js createStoryUI. Activation outcome and the actual observed copy are retained in this row; no QA function replaces the missing owner.';
       }
       if(factProbe){
         row.state={...state,factProbe};
@@ -488,8 +489,15 @@ async function audit(out, fixtureOnly) {
       }
       report.coverage.push(row);
       if(defects.length){
-        const shot='failure-'+sha(cell.id+'|'+surface+'|'+JSON.stringify(state)).slice(0,14)+'.jpg';
-        await page.screenshot({path:path.join(out,shot),type:'jpeg',quality:68,scale:'css'});
+        const idFor=defect=>{
+          const canonicalSurface=representation==='canvas-atlas'?'world-label:'+defect.textId:surface.split('/')[0];
+          return 'NYBH-'+sha(cell.id+'|'+canonicalSurface+'|'+defect.textId+'|'+defect.text+'|'+defect.kind+'|'+defect.clipSelector+'|'+defect.requiredWidth+'|'+defect.availableWidth).slice(0,12);
+        };
+        // One canonical image per newly observed case. Repeated observations
+        // retain their own state and measurements without redundant images.
+        const needsShot=defects.some(d=>!report.findings.some(f=>f.id===idFor(d)));
+        const shot=needsShot?'failure-'+sha(cell.id+'|'+surface+'|'+JSON.stringify(state)).slice(0,14)+'.jpg':null;
+        if(shot)await page.screenshot({path:path.join(out,shot),type:'jpeg',quality:68,scale:'css'});
         // Repeat only the failing case immediately, before any navigation or
         // context change. No second full matrix or second browser is launched.
         await settle(page);
@@ -498,11 +506,10 @@ async function audit(out, fixtureOnly) {
         else repeat=await page.evaluate(({source,selectors})=>{const detect=(0,eval)('('+source+')');return selectors.flatMap(s=>{const root=document.querySelector(s);return root?detect(root):[];});},{source:detectorSource,selectors});
         const again=representation==='canvas-atlas'?findTextOverflow(repeat.measurements):repeat;
         for(const defect of defects){
-          const canonicalSurface=representation==='canvas-atlas'?'world-label:'+defect.textId:surface.split('/')[0];
-          const id='NYBH-'+sha(cell.id+'|'+canonicalSurface+'|'+defect.textId+'|'+defect.text+'|'+defect.kind+'|'+defect.clipSelector+'|'+defect.requiredWidth+'|'+defect.availableWidth).slice(0,12);
+          const id=idFor(defect);
           const confirmed=again.some(d=>d.textId===defect.textId&&d.kind===defect.kind&&d.text===defect.text&&d.requiredWidth===defect.requiredWidth&&d.availableWidth===defect.availableWidth);
           const previous=report.findings.find(f=>f.id===id);
-          if(previous){previous.observations.push({surface,state,screenshot:shot,confirmed});previous.confirmed&&=confirmed;continue;}
+          if(previous){previous.observations.push({surface,state,...(shot?{screenshot:shot}:{}),confirmed});previous.confirmed&&=confirmed;continue;}
           report.findings.push({id,cell:cell.id,surface,locale:cell.locale,viewport:cell.viewport,representation,
             selector:defect.selector,text:defect.text,requiredWidth:defect.requiredWidth,availableWidth:defect.availableWidth,
             screenshot:shot,confirmed,measurement:defect,repeat:again.find(d=>d.textId===defect.textId)||null,observations:[{surface,state,screenshot:shot,confirmed}],
@@ -659,11 +666,22 @@ async function audit(out, fixtureOnly) {
           controls:['#hud-pc-menu → Other activities','#v2-story-book details[data-group="s_tuan_dau_linh"] > summary',
             '#v2-story-book [data-quest-id="story.1.1"] button'],fixture:'Existing fresh solo profile; no story definition, clock, gameplay state or function changed'};
         try{
-          if(view.width!==1920)throw Error('Phone HUD has no visible Other activities menu; #btnQuest3 is inside CSS-hidden #hud-right (lean-hud.css). No profile/query consumer mounts the embedded legacy story.');
-          cell.storyActivation.step='Other activities';
-          await page.locator('#hud-pc-menu[open]').waitFor({state:'visible',timeout:10000});
-          await page.locator('#hud-pc-menu').getByRole('button',{name:locale==='en'?'Other activities':'Nhiệm vụ khác',exact:true}).click();
-          await page.locator('#hud-pc-menu').waitFor({state:'hidden',timeout:10000});
+          if(view.width===1920){
+            cell.storyActivation.step='Other activities';
+            await page.locator('#hud-pc-menu[open]').waitFor({state:'visible',timeout:10000});
+            await page.locator('#hud-pc-menu').getByRole('button',{name:locale==='en'?'Other activities':'Nhiệm vụ khác',exact:true}).click();
+            await page.locator('#hud-pc-menu').waitFor({state:'hidden',timeout:10000});
+          }else{
+            // dot3q publishes this existing navigation port at start(). It is
+            // the SAME openBook controller behind the desktop menu, not a QA
+            // mount, a replacement callback or a forced hidden-button click.
+            cell.storyActivation.controls[0]='game.openV2Book (production notebook navigation port)';
+            cell.storyActivation.sourceAnchors=['js/dot3q.js: openBook, start'];
+            await page.evaluate(async()=>{
+              if(typeof window.__nybhGame.openV2Book!=='function')throw Error('Production notebook navigation port unavailable');
+              await window.__nybhGame.openV2Book();
+            });
+          }
           cell.storyActivation.step='Story notebook';
           await page.locator('#v2-story-book').waitFor({state:'visible',timeout:45000});
           const group=page.locator('#v2-story-book details[data-group="s_tuan_dau_linh"]');
@@ -691,6 +709,15 @@ async function audit(out, fixtureOnly) {
         }
         phase('story-activation',{cell:id,...cell.storyActivation});
         await page.evaluate(async()=>{(await import('/js/phone/registry.js')).closePhone();});
+        // Opening the real legacy story registers its message controller.
+        // Re-enumerate instead of freezing the startup registry at 30 entries.
+        const afterNavigation=await page.evaluate(async()=>{
+          const r=(await import('/js/phone/registry.js')).__nybhReadRegistry();return {registered:r.registered,available:r.available};
+        });
+        cell.registry.beforeNavigationRegistered=cell.registry.registered;
+        Object.assign(cell.registry,afterNavigation);
+        cell.registry.routes=[...cell.registry.available,...cell.registry.registered.filter(a=>a.solo&&!cell.registry.available.some(b=>b.id===a.id)).map(a=>({...a,compatibilityRoute:true}))];
+        for(const app of cell.registry.routes)if(!cell.expected.includes('phone:'+app.id+'/initial'))cell.expected.push('phone:'+app.id+'/initial');
         await page.evaluate(async()=>{(await import('/js/phone/registry.js')).openPhone();});
         await scrollCapture(page,cell,'phone:home/initial','#phone');
         const weatherStates=await page.evaluate(async()=>[...(await import('/js/weather.js')).STATES]);
@@ -821,6 +848,12 @@ async function audit(out, fixtureOnly) {
           const crop=await page.evaluate(({rect})=>{let atlas;__hp.scene.traverse(s=>{if(s.userData?.labelAtlas)atlas=s.userData.labelAtlas;});if(!atlas)throw Error('Atlas disappeared');const c=document.createElement('canvas');c.width=rect.w;c.height=rect.h;c.getContext('2d').drawImage(atlas.canvas,rect.x,rect.y,rect.w,rect.h,0,0,rect.w,rect.h);return c.toDataURL('image/png');},{rect:finding.measurement.allocatedCell});
           finding.projectedScreenshot=finding.screenshot;finding.screenshot='atlas-failure-'+finding.id+'.png';
           fs.writeFileSync(path.join(out,finding.screenshot),Buffer.from(crop.split(',')[1],'base64'));
+        }
+        cell.registry.finalRegistered=await page.evaluate(async()=>(await import('/js/phone/registry.js')).__nybhReadRegistry().registered);
+        for(const app of cell.registry.finalRegistered)if(!cell.expected.includes('phone:'+app.id+'/initial')){
+          const surface='phone:'+app.id+'/initial';cell.expected.push(surface);
+          report.coverage.push({cell:id,surface,locale,viewport:view,representation:'dom',selectors:['#phoneScreen'],status:'coverage-failure',elements:0,loadedContent:[],
+            state:{app:app.id,source:'Registry reread after every production UI route'},coverageReason:'Controller registered after the captured route inventory; it has no measured production surface in this run'});
         }
       }catch(error){cell.error=error.stack;report.errors.push(id+': '+error.message);await page.screenshot({path:path.join(out,'coverage-failure-'+locale+'-'+view.width+'.jpg'),type:'jpeg',quality:65,scale:'css',timeout:10000}).catch(()=>{});}
       finally {await context?.close();context=null;save();}
