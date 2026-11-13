@@ -148,6 +148,17 @@ test('NYBhF registry coverage includes controllers registered by normal UI navig
   report.coverage.push({cell:cell.id,surface:'phone:late-controller/initial',status:'measured',elements:1,loadedContent:['Actual late controller copy'],selectors:['#actual-late-controller'],state:{}});
   assert.equal(qa.validateMatrix(report).complete,true);
 });
+test('NYBhF catalog scrolling cannot skip rows when the phone panel changes height',()=>{
+  assert.equal(typeof qa.nextScrollPosition,'function');
+  const previous={top:5610,left:0,width:388,height:660,scrollWidth:388,scrollHeight:11912};
+  const next=qa.nextScrollPosition(previous);
+  assert.ok(next.top>previous.top&&next.top<previous.top+previous.height,'the next viewport overlaps the actually measured interval');
+  assert.notEqual(next.top,11*754*.85,'a resized panel cannot reinterpret every previous step using its new height');
+  const resized={...previous,...next,height:754};
+  assert.ok(qa.nextScrollPosition(resized).top<resized.top+resized.height);
+  assert.equal(qa.nextScrollPosition({...resized,top:11912-754}),null,'the final viewport reaches the real end');
+  assert.deepEqual(qa.nextScrollPosition({...resized,left:0,scrollWidth:900},'x'),{top:resized.top,left:388*.85});
+});
 test('NYBhF facts coverage requires the translated fact in its measured DOM, not the authored body',()=>{
   assert.equal(typeof qa.validateMatrix,'function');
   const report=matrixFixture(),cell=report.cells[0],fact={vi:'Một câu dữ kiện riêng.',en:'A separate fact sentence.'};

@@ -217,6 +217,18 @@ export function probeRenderedFacts(facts, locale, measurements) {
   return {complete:expected.length>0&&!missing.length&&!untranslated,expected,matches,missing,untranslated};
 }
 
+// Advance from the viewport that was actually measured. Multiplying a step
+// index by a later panel height can skip an entire band of catalog rows.
+export function nextScrollPosition(view,axis='y') {
+  const position=axis==='x'?view.left:view.top,size=axis==='x'?view.width:view.height;
+  const extent=axis==='x'?view.scrollWidth:view.scrollHeight;
+  if(!['x','y'].includes(axis)||![position,size,extent].every(Number.isFinite)||size<=0)throw Error('Invalid measured scroll viewport');
+  const maximum=Math.max(0,extent-size);
+  if(position>=maximum)return null;
+  const next=Math.min(maximum,position+size*.85);
+  return {top:axis==='y'?next:view.top,left:axis==='x'?next:view.left};
+}
+
 export function validateMatrix(report) {
   const errors = [], cells = report.cells || [], coverage = report.coverage || [];
   for (const locale of ['vi', 'en']) for (const view of ['390x844@3', '1920x1080@1']) {
@@ -455,7 +467,10 @@ async function audit(out, fixtureOnly) {
           .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').map(el=>({selector:el.id?'#'+el.id:el.localName,
             label:el.getAttribute('aria-label'),labelledby:el.getAttribute('aria-labelledby'),title:el.getAttribute('title'),placeholder:el.getAttribute('placeholder'),alt:el.getAttribute('alt')}))
           .filter(a=>a.label||a.labelledby||a.title||a.placeholder||a.alt);
-        return {elements:visibleRoots.reduce((n,r)=>n+1+r.querySelectorAll('*').length,0),measurements,accessible,missing,occluded};
+        const scrollPositions=visibleRoots.flatMap(root=>[root,...root.querySelectorAll('*')]).filter(el=>{
+          const c=getComputedStyle(el);return el.clientWidth>0&&el.clientHeight>0&&(/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight||/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth);
+        }).map(el=>({tag:el.tagName,id:el.id,top:el.scrollTop,left:el.scrollLeft,width:el.clientWidth,height:el.clientHeight,scrollWidth:el.scrollWidth,scrollHeight:el.scrollHeight}));
+        return {elements:visibleRoots.reduce((n,r)=>n+1+r.querySelectorAll('*').length,0),measurements,accessible,missing,occluded,scrollPositions};
       },{source:detectorSource,selectors});
       const defects=findTextOverflow(measured.measurements);
       const rawMeasurementId='M'+String(++report.rawMeasurements.rows).padStart(6,'0');
@@ -473,7 +488,7 @@ async function audit(out, fixtureOnly) {
       const row={cell:cell.id,surface,locale:cell.locale,viewport:cell.viewport,representation,selectors,state,
         status:!measured.missing?.length&&!measured.occluded?.length&&measured.measurements.length&&appReady&&(!factProbe||factProbe.complete)?'measured':'coverage-failure',
         ...(!appReady?{coverageReason:'Visible production content is still pending; measurements are partial, not loaded coverage'}:{}),
-        elements:measured.elements,loadedContent,accessibleLabels:measured.accessible||[],
+        elements:measured.elements,loadedContent,accessibleLabels:measured.accessible||[],scrollPositions:measured.scrollPositions||[],
         scrollViewports:[...new Map(measured.measurements.filter(r=>r.scrollReason).map(r=>[JSON.stringify(r.scrollViewport||r.selector),{selector:r.scrollViewport||r.selector,reason:r.scrollReason}])).values()],
         rawMeasurementId,rawSha256:sha(rawLine),measurementCount:measured.measurements.length,
         checks:{strictWidthComparisons:measured.measurements.length,defects:defects.length,
@@ -519,20 +534,39 @@ async function audit(out, fixtureOnly) {
       save();return row;
     }
     async function scrollCapture(page,cell,surface,selector,state={}) {
-      await capture(page,cell,surface,[selector],state);
-      const scrolls=await page.locator(selector).evaluate(root=>[root,...root.querySelectorAll('*')].filter(el=>{
-        const c=getComputedStyle(el);return el.clientWidth>0&&el.clientHeight>0&&(/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight||/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth);
-      }).map(el=>({tag:el.tagName,id:el.id,width:el.clientWidth,height:el.clientHeight,scrollWidth:el.scrollWidth,scrollHeight:el.scrollHeight})));
-      // Resolve each owner by its document order at every step; don't add QA
-      // attributes or change styles. Scroll is the normal browser UI operation.
-      for(let i=0;i<scrolls.length;i++) {
-        const s=scrolls[i],steps=1+Math.ceil(Math.max((s.scrollHeight-s.height)/(s.height*.85),(s.scrollWidth-s.width)/(s.width*.85)));
-        if(steps>250)throw Error('Scroll coverage exceeds bounded 250 pages: '+surface);
-        for(let step=1;step<steps;step++){
-          await page.locator(selector).evaluate((root,{i,step})=>{const owners=[root,...root.querySelectorAll('*')].filter(el=>{const c=getComputedStyle(el);return el.clientWidth>0&&el.clientHeight>0&&(/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight||/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth);});const el=owners[i];if(!el)throw Error('Scroll owner disappeared');el.scrollTo({top:step*el.clientHeight*.85,left:step*el.clientWidth*.85,behavior:'instant'});},{i,step});
-          await capture(page,cell,surface+'/scroll-'+i+'-'+step,[selector],{...state,scrollOwner:s,step});
+      await settle(page);
+      await page.locator(selector).evaluate(root=>{
+        for(const el of [root,...root.querySelectorAll('*')]){
+          const c=getComputedStyle(el);if(/auto|scroll/.test(c.overflowY+c.overflowX))el.scrollTo({top:0,left:0,behavior:'instant'});
         }
-        await page.locator(selector).evaluate((root,i)=>{const owners=[root,...root.querySelectorAll('*')].filter(el=>{const c=getComputedStyle(el);return el.clientWidth>0&&el.clientHeight>0&&(/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight||/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth);});owners[i]?.scrollTo({top:0,left:0,behavior:'instant'});},i);
+      });
+      const initial=await capture(page,cell,surface,[selector],state),scrolls=initial.scrollPositions;
+      // Resolve each owner by its document order at every step; don't add QA
+      // attributes or change styles. Each horizontal slice of each vertical
+      // viewport is visited, using positions captured WITH the text metrics.
+      for(let i=0;i<scrolls.length;i++) {
+        let step=0,row=i===0?initial:await capture(page,cell,surface+'/scroll-'+i+'-0',[selector],state);
+        const move=async position=>page.locator(selector).evaluate((root,{i,position})=>{
+          const owners=[root,...root.querySelectorAll('*')].filter(el=>{const c=getComputedStyle(el);return el.clientWidth>0&&el.clientHeight>0&&(/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight||/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth);});
+          const el=owners[i];if(!el)throw Error('Scroll owner disappeared');el.scrollTo({...position,behavior:'instant'});
+        },{i,position});
+        const visit=async(position,previous)=>{
+          if(++step>250)throw Error('Scroll coverage exceeds bounded 250 pages: '+surface);
+          await move(position);
+          const next=await capture(page,cell,surface+'/scroll-'+i+'-'+step,[selector],{...state,scrollOwner:scrolls[i],previousViewport:previous,requestedPosition:position,step});
+          const actual=next.scrollPositions[i];
+          if(!actual||actual.top===previous.top&&actual.left===previous.left)throw Error('Native scroll did not advance: '+surface);
+          return next;
+        };
+        for(;;){
+          const vertical=row.scrollPositions[i];if(!vertical)throw Error('Measured scroll owner disappeared');
+          let horizontal=row,target;
+          while((target=nextScrollPosition(horizontal.scrollPositions[i],'x')))horizontal=await visit(target,horizontal.scrollPositions[i]);
+          if(horizontal!==row)await move({top:vertical.top,left:0});
+          target=nextScrollPosition(vertical,'y');if(!target)break;
+          row=await visit(target,vertical);
+        }
+        await move({top:0,left:0});
       }
     }
     async function expandPhoneDetails(page,cell,app,surface) {
@@ -876,7 +910,7 @@ async function audit(out, fixtureOnly) {
           selectors:[f.selector],status:'coverage-failure',elements:0,loadedContent:[],screenshot:f.screenshot,
           state:{findingId:f.id,observedCell:f.cell,candidates:f.localePairCandidates?.[language]||[],
             source:'Only measured locale packets count; no authored/source reconstruction'},
-          coverageReason:'No unique observed '+language+' counterpart for this text identity. Notifications are held in the live registry notices array; profile storage does not replay them, and the V2 world clock uses UTC plus monotonic elapsed time rather than the legacy time query. Producing text by calling notify or replacing its clock would be a new runtime fixture.'});
+          coverageReason:'No unique observed '+language+' counterpart for this text identity in the measured surface/state. This remains an explicit coverage gap; catalog/source reconstruction is not observed DOM evidence.'});
       }
     }
     // The reviewed transient is still an acceptance obligation even if that
