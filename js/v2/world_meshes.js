@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { STREET_KIT } from '../gfx/street/street_data.js';
 import { gameHourFloat } from '../shared/v2/clock.js';
 import { BENCHES_V2 } from '../shared/benches.js';
+import transitCopy from '../../content/v2/transit.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiJoin } from '../shared/ui_text.js';
+
+const T = contentTable(transitCopy, 'content/v2/transit.json');
 
 // XD3 uses 300m streaming cells. D7 budgets supply the per-model radius and
 // triangle ceiling. There is no T2M device export at this source revision.
@@ -138,8 +142,10 @@ function makeAtlas(tables, tier, doc) {
     if (words[key]) o.fillText(words[key],slotW/2,slotH/2,slotW-8);
     else if (stop) {
       const routes = stop.routes || tables.transit.routes.filter(r => r.stops.includes(key)).map(r => r.id);
-      o.fillText(routes.join(' · '),slotW/2,slotH*.28,slotW-8);
-      o.font=`600 ${Math.round(slotH*.17)}px "Be Vietnam Pro",sans-serif`; o.fillText(stop.name?.vi || key,slotW/2,slotH*.7,slotW-8);
+      const ids = routes.map(id => contentText(T, ['routes', T.routes.findIndex(r => r.id === id), 'id']));
+      drawUiText(o, uiJoin(ids, ' · '),slotW/2,slotH*.28,slotW-8);
+      const index = T.positions.findIndex(p => p.id === key);
+      o.font=`600 ${Math.round(slotH*.17)}px "Be Vietnam Pro",sans-serif`; drawUiText(o, contentText(T, ['positions', index, 'name'], 'vi'),slotW/2,slotH*.7,slotW-8);
     } else if (key === 'bottles') {
       o.fillStyle='#243233'; o.fillRect(0,0,slotW,slotH);
       for (let b=0;b<12;b++) { o.fillStyle=['#D23A2A','#2F6FB0','#3B8E5A','#ECE8E0'][b%4]; const bx=slotW*.14+(b%4)*slotW*.23,by=slotH*.12+Math.floor(b/4)*slotH*.29; o.fillRect(bx,by,slotW*.08,slotH*.18); o.fillRect(bx+slotW*.02,by-slotH*.03,slotW*.04,slotH*.04); }

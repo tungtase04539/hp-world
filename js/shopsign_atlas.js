@@ -1,6 +1,11 @@
 // A6: one recycled, street-bucketed atlas. No three/DOM imports: allocator and
 // raster contract also run under node with a fake canvas; the worker shares them.
 import { isBrand, brandWatchHit } from './brands.js';
+import wordCopy from '../content/v2/ui/shop_sign_words.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiPlain } from './shared/ui_text.js';
+
+const W = contentTable(wordCopy, 'content/v2/ui/shop_sign_words.json');
+const wordIndices = new Map(W.words.map((text, word) => [text, word]));
 
 export const SIGN_RADIUS = 250;
 export const SIGN_BUCKET = 64;
@@ -20,19 +25,22 @@ export function signAtlasLayout(tier) {
 }
 
 export function prepareShopSigns(rows, anchors, photoBackground, allowProc, groundHeight) {
-  const signs = [];
+  const signs = [], stats = { unknownWords: 0 };
   for (let id = 0; id < rows.length; id++) {
     const [x, z, rot, text] = rows[id];
     if (isBrand(text) || brandWatchHit(text)) continue;
+    const word = wordIndices.get(text);
+    if (word === undefined) { stats.unknownWords++; continue; }
     const a = anchors ? anchors[id] : null;
     if (anchors ? !a : !allowProc(x, z)) continue;
     const pb = a ? photoBackground(a[5]) : null;
     // The old palette index restarted every 424 catalogue rows, BEFORE filtering.
     const background = pb ? 'rgb(' + pb[0] + ',' + pb[1] + ',' + pb[2] + ')' : PALETTE[(text.length + id % 424) % PALETTE.length];
     const ink = pb && 0.2126 * pb[0] + 0.7152 * pb[1] + 0.0722 * pb[2] > 150 ? '#2a2622' : '#f2efe6';
-    signs.push({ id, text, x: a ? a[0] : x, y: a ? a[1] : groundHeight(x, z) + 3.35, z: a ? a[2] : z,
+    signs.push({ id, text, word, x: a ? a[0] : x, y: a ? a[1] : groundHeight(x, z) + 3.35, z: a ? a[2] : z,
       rot: a ? a[3] : rot, width: a ? a[4] : 4.2, background, ink });
   }
+  Object.defineProperty(signs, 'stats', { value: stats });
   return signs;
 }
 
@@ -128,10 +136,10 @@ export function createSignPainter(layout, signs, canvas) {
   canvas.width = layout.cellW; canvas.height = layout.cellH;
   const g = canvas.getContext('2d', { willReadFrequently: true });
   const fonts = new Map();
-  for (const s of signs) if (!fonts.has(s.text)) {
+  for (const s of signs) if (!fonts.has(s.word)) {
     g.font = 'bold 44px system-ui, sans-serif';
-    const tw = g.measureText(s.text).width;
-    fonts.set(s.text, 'bold ' + (tw > 482 ? Math.max(22, Math.floor(44 * 482 / tw)) : 44) + 'px system-ui, sans-serif');
+    const tw = g.measureText(uiPlain(contentText(W, ['words', s.word]))).width;
+    fonts.set(s.word, 'bold ' + (tw > 482 ? Math.max(22, Math.floor(44 * 482 / tw)) : 44) + 'px system-ui, sans-serif');
   }
   const linear = new Uint16Array(256), srgb = new Uint8Array(65536);
   for (let i = 0; i < 256; i++) linear[i] = Math.round((i <= 10 ? i / 3294.6 : ((i / 255 + 0.055) / 1.055) ** 2.4) * 65535);
@@ -142,8 +150,8 @@ export function createSignPainter(layout, signs, canvas) {
     g.fillStyle = s.background; g.fillRect(0, 0, layout.cellW, layout.cellH);
     g.setTransform(layout.inkW / 512, 0, 0, layout.inkH / 77, layout.padX, layout.padY);
     g.fillStyle = 'rgba(20,16,10,0.14)'; g.fillRect(0, 77 * 0.72, 512, 77 * 0.28);
-    g.fillStyle = s.ink; g.font = fonts.get(s.text); g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(s.text, 256, 77 / 2 + 2);
+    g.fillStyle = s.ink; g.font = fonts.get(s.word); g.textAlign = 'center'; g.textBaseline = 'middle';
+    drawUiText(g, contentText(W, ['words', s.word]), 256, 77 / 2 + 2);
     const data = g.getImageData(0, 0, layout.cellW, layout.cellH).data;
     // Alpha is ONLY the backlight mask, not board opacity. Preserve diffuse RGB.
     // The colour remains in the glow; dark boards never become white rectangles.
@@ -226,7 +234,7 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
   const ready = new Uint8Array(layout.capacity), busy = new Uint8Array(layout.capacity), packets = new Array(layout.capacity).fill(null);
   const jobs = Array.from({ length: layout.capacity }, (_, cell) => ({ type: 'draw', cell, id: -1, version: 0 }));
   const stats = { tier, gpu, width: layout.size, height: layout.size, textureBytes: layout.bytes, textureEstimateBytes: layout.estimateBytes,
-    capacity: layout.capacity, totalSigns: signs.length, buckets: residency.buckets.size, required: 0, resident: 0, cached: 0,
+    capacity: layout.capacity, totalSigns: signs.length, unknownWords: signs.stats.unknownWords, buckets: residency.buckets.size, required: 0, resident: 0, cached: 0,
     pending: 0, drawn: 0, evictions: 0, overflow: 0, worker: false, workerErrors: 0, frameJobs: 0, lastFrameMs: 0, maxFrameMs: 0,
     lastUploadBytes: 0, uploadBytes: 0, maxRasterMs: 0, frameStart: 0, frameEnd: 0, drawCalls: 1 };
   let worker = null, painter = null, inFlight = 0, disposed = false, warming = true, warmResolve = null, warmScheduled = false;
