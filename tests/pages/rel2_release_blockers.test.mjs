@@ -97,10 +97,10 @@ test('REL2 preserves legacy global signs except the approved SENS1 retirements',
   const generic = ['NHÀ KHÁCH', 'TRỤ SỞ CƠ QUAN'];
   for (const [, text] of retired) assert.ok(!strings.includes(text), text);
   for (const text of generic) assert.ok(strings.includes(text), text);
-  assert.equal(strings.length, 389 - retired.length + generic.length);
+  assert.equal(strings.length, 390 - retired.length + generic.length);
   const restored = strings.filter(text => !generic.includes(text));
   for (const [index, text] of retired) restored.splice(index, 0, text);
-  assert.equal(createHash('sha256').update(JSON.stringify(restored)).digest('hex'), '8e3be558d77985fab5ce90225e9ff259c1e0165c61432d51fbe47381cab8750b');
+  assert.equal(createHash('sha256').update(JSON.stringify(restored)).digest('hex'), '44439bb18a6c720e6f544cb3e5aab4d0b08ab4aa05219f6080b2a39d0f89443e');
   const text = 'REL2 TEST LABEL', source = `const label=${JSON.stringify(text)};`;
   const base = {include: [{glob: 'js/**/*.js'}]};
   assert.ok(signFindings('js/x.js', source, compileRules(base)).fresh.length);

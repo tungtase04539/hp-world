@@ -602,14 +602,16 @@ export function createDayNight(scene, world) {
         xb4.shadows.cache.setAerial(a); scene.fog.density = fogDensity(); return;
       }
       const sm = sun.shadow;
+      // Covered sun skips shadow refresh. Keep its sampled texture valid through
+      // aerial transitions; the renderer resizes it on the next real refresh.
       if (a) {
         aerial = { ...a, R: Math.hypot(a.half * (a.asp || 1), a.half) + 30 };
         SH.left = -aerial.R; SH.right = aerial.R; SH.top = aerial.R; SH.bottom = -aerial.R; SH.near = 100; SH.far = 5000;
-        if (sm.mapSize.x !== 4096) { sm.mapSize.set(4096, 4096); if (sm.map) { sm.map.dispose(); sm.map = null; } }
+        if (sm.mapSize.x !== 4096) sm.mapSize.set(4096, 4096);
       } else if (aerial) {
         aerial = null;
         SH.left = -SB; SH.right = SB; SH.top = SB; SH.bottom = -SB; SH.near = 20; SH.far = SB >= 100 ? 600 : 400;
-        if (sm.mapSize.x !== GFX.shadowMap) { sm.mapSize.set(GFX.shadowMap, GFX.shadowMap); if (sm.map) { sm.map.dispose(); sm.map = null; } }
+        if (sm.mapSize.x !== GFX.shadowMap) sm.mapSize.set(GFX.shadowMap, GFX.shadowMap);
       }
       SH.updateProjectionMatrix();
       scene.fog.density = fogDensity();
