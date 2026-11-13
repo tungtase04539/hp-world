@@ -81,8 +81,16 @@ export function viewsFor(stops) {
 
 /** Runtime alternatives; the committed tour/performance cameras remain canonical. */
 export function poseCandidates(stop, kind) {
-  if (!['near', 'far'].includes(kind)) throw new TypeError('Pose kind must be near or far');
-  const canonical = stop[kind], gate = stop.gate;
+  if (!['near', 'far', 'over'].includes(kind)) throw new TypeError('Pose kind must be near, far or over');
+  const gate = stop.gate, target = stop.overTarget || gate;
+  const nearLength = gate && stop.near ? distance(stop.near, gate) : 0;
+  const roadNormal = nearLength ? {x:(stop.near.x-gate.x)/nearLength,z:(stop.near.z-gate.z)/nearLength} : null;
+  const overview = (d, height, angle = 0) => {
+    const nx=roadNormal.x*Math.cos(angle)-roadNormal.z*Math.sin(angle),nz=roadNormal.x*Math.sin(angle)+roadNormal.z*Math.cos(angle);
+    const x=round(gate.x+nx*d),z=round(gate.z+nz*d);
+    return {x,z,height,yaw:round(Math.atan2(target.x-x,target.z-z)),pitch:round(Math.atan2(height-1.5,Math.hypot(target.x-x,target.z-z)))};
+  };
+  const canonical = kind === 'over' ? roadNormal && overview(30,12) : stop[kind];
   if (!canonical || !gate) return [];
   const length = distance(canonical, gate) || 1;
   const normal = {x:(canonical.x-gate.x)/length,z:(canonical.z-gate.z)/length};
@@ -93,7 +101,7 @@ export function poseCandidates(stop, kind) {
     if (keys.has(key) || result.length >= 48) return;
     keys.add(key);
     const dx = round(camera.x-canonical.x), dz = round(camera.z-canonical.z), dy = round(camera.height-canonical.height);
-    result.push({...camera,delta:{dx,dz,dy,dist:round(Math.hypot(dx,dz,dy))}});
+    result.push({...camera,kind,delta:{dx,dz,dy,dist:round(Math.hypot(dx,dz,dy))}});
   };
   add({...canonical});
   if (kind === 'near') {
@@ -102,6 +110,12 @@ export function poseCandidates(stop, kind) {
       if (Math.hypot(x-gate.x,z-gate.z)>30+1e-6) continue;
       add({x,z,height:1.6,yaw:round(Math.atan2(gate.x-x,gate.z-z)),pitch:0});
     }
+  } else if (kind === 'over') {
+    // Stratify distance, heading and height before the 48-pose ceiling. A
+    // reversed heading also supplies an in-radius fallback at boundary gates.
+    const headings=[0,Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2,Math.PI,3*Math.PI/4,-3*Math.PI/4];
+    for(const [di,d] of [30,24,18,36,42,48].entries())for(const [hi,angle] of headings.entries())
+      add(overview(d,[12,18,24][(di+Math.floor(hi/2))%3],angle));
   } else {
     // Cycle direction and height before increasing distance so the 48-pose
     // ceiling still covers both road tangents, the normal and every distance.
@@ -141,6 +155,11 @@ export function shotVerdict(facts) {
     font:facts.vietnameseFontLoaded===true,context:(facts.contextLosses??0)===0};
   const failed=Object.keys(checks).filter(k=>!checks[k]);
   return {pass:failed.length===0,why:!checks.clearView?'blocked:'+(facts.hitOwner||'unknown'):failed.join(','),checks};
+}
+
+export function sweepVerdict(row, tier) {
+  return row.shot?.pass === true && Object.values(row.checklist).every(c=>['PASS','NA'].includes(c.status)) &&
+    (tier !== 3 || row.over?.pass === true);
 }
 
 /** Full coverage is deliberately separate from the stable perf-view selection. */
@@ -236,7 +255,7 @@ export async function probePoses(page, stop, cameras, planned = null, checklist 
     h.scene.updateMatrixWorld(true); h.camera.updateMatrixWorld(true);
     const owner=o=>{for(let a=o;a;a=a.parent)if(a.name)return a.name;return '(unnamed)';};
     const ancestry=o=>{const a=[];for(let n=o;n;n=n.parent)a.push(n.name||'');return a.join(' ');};
-    const klass=name=>/^lmp_school_/.test(name)?'school':/gate|cong|sign|bien|truong|school|lhp_|tvo_/i.test(name)?'legacy':/tree|leaf|leaves|foliage|bush|grass|veg/i.test(name)?'veg':/terrain|ground|road|water/i.test(name)?'terrain':/build|real_|rb_|house|wall|roof|prop/i.test(name)?'building':'other';
+    const klass=name=>/tree|leaf|leaves|foliage|bush|grass|veg/i.test(name)?'veg':/^lmp_school_/.test(name)?'school':/gate|cong|sign|bien|truong|school|lhp_|tvo_/i.test(name)?'legacy':/terrain|ground|road|water/i.test(name)?'terrain':/build|real_|rb_|house|wall|roof|prop/i.test(name)?'building':'other';
     const meshes=[];
     h.scene.traverseVisible(o=>{
       if(!o.isMesh||o.isInstancedMesh&&!o.count)return;
@@ -262,9 +281,37 @@ export async function probePoses(page, stop, cameras, planned = null, checklist 
     }
     const n={x:Math.sin(gate.th||0),z:Math.cos(gate.th||0)};
     const target=new T.Vector3(gate.x,gy+1.5,gate.z);
-    const sign=new T.Vector3(gate.x+n.x*.45,gy+(gate.h||3.6)+.1,gate.z+n.z*.45);
-    const hits=(origin,direction,far,list=meshes)=>{
-      ray.set(origin,direction);ray.near=.02;ray.far=far;const intersections=[];
+    // Locate the painted instance once. Use its actual transform for both
+    // screen bounds and all six rays, including the geometry's .45 m offset.
+    let signMatrix=null,signInstance=null,nearest=Infinity;
+    const signMesh=meshes.find(m=>m.name==='lmp_school_signs');
+    if(signMesh){const mesh=rayMeshes.get(signMesh);for(let i=0;i<mesh.count;i++){
+      const matrix=new T.Matrix4();mesh.getMatrixAt(i,matrix);matrix.premultiply(mesh.matrixWorld);
+      if(Math.abs(matrix.determinant())<1e-10)continue;
+      const centre=new T.Vector3(0,0,.45).applyMatrix4(matrix),d=Math.hypot(centre.x-gate.x,centre.z-gate.z);
+      if(d>2||d>=nearest)continue;nearest=d;signMatrix=matrix;signInstance=i;
+    }}
+    // Generic geometry fixtures without a plan retain a virtual plate. Real
+    // planned schools require the painted instance; a missing one fails closed.
+    if(!signMatrix&&!p&&!stop.anchor)signMatrix=new T.Matrix4().compose(new T.Vector3(gate.x,gy+(gate.h||3.6)+.1,gate.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),gate.th??Math.atan2(h.camera.position.x-gate.x,h.camera.position.z-gate.z)),new T.Vector3(gate.w||8,.7,1));
+    const signPoints=signMatrix?[-.5,.5].flatMap(y=>[-.5,0,.5].map(x=>new T.Vector3(x,y,.45).applyMatrix4(signMatrix))):[];
+    const plateFor=(c,from)=>{
+      if(!signMatrix)return null;
+      const camera=h.camera.clone();camera.position.copy(from);
+      if(Number.isFinite(c.yaw))camera.lookAt(c.x+Math.sin(c.yaw),from.y-Math.tan(c.pitch||0),c.z+Math.cos(c.yaw));
+      camera.updateMatrixWorld(true);
+      const points=[0,2,5,3].map(i=>signPoints[i].clone().project(camera));
+      const width=globalThis.innerWidth||1280,height=globalThis.innerHeight||720;
+      const xs=points.map(v=>(v.x+1)*width/2),ys=points.map(v=>(1-v.y)*height/2);
+      const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys);
+      const normal=new T.Vector3(0,0,1).transformDirection(signMatrix),centre=new T.Vector3(0,0,.45).applyMatrix4(signMatrix);
+      return {instanceId:signInstance,source:signMesh?'painted-instance':'geometry-fixture',heightPx:bottom-top,widthPx:right-left,
+        frontFacing:normal.dot(from.clone().sub(centre))>0,
+        inFrame:points.every(v=>v.z>=-1&&v.z<=1)&&left>=0&&top>=0&&right<=width&&bottom<=height,
+        clip:{x:Math.max(0,Math.floor(left)-4),y:Math.max(0,Math.floor(top)-4),width:Math.max(1,Math.min(width-Math.max(0,Math.floor(left)-4),Math.ceil(right-left)+8)),height:Math.max(1,Math.min(height-Math.max(0,Math.floor(top)-4),Math.ceil(bottom-top)+8))}};
+    };
+    const hits=(origin,direction,far,list=meshes,near=.02)=>{
+      ray.set(origin,direction);ray.near=near;ray.far=far;const intersections=[];
       for(const source of list){
         const o=rayMeshes.get(source);
         if(o.isInstancedMesh)T.InstancedMesh.prototype.raycast.call(o,ray,intersections);
@@ -278,18 +325,24 @@ export async function probePoses(page, stop, cameras, planned = null, checklist 
     const describe=hit=>hit?{hitOwner:owner(hit.object),hitClass:klass(owner(hit.object)),hitDist:hit.distance,instanceId:hit.instanceId??null}:{hitOwner:null,hitClass:null,hitDist:null};
     const sight=(origin,to)=>{
       const d=origin.distanceTo(to),first=hits(origin,to.clone().sub(origin).normalize(),d+.1)[0];
-      return {clear:!first||/^lmp_school_/.test(owner(first.object))||first.distance>=d-1,targetDist:d,...describe(first)};
+      return {clear:!first||klass(owner(first.object))==='school'||first.distance>=d-1,targetDist:d,...describe(first)};
     };
     const results=[];
     for(const c of cameras){
       const from=new T.Vector3(c.x,groundHeight(c.x,c.z)+c.height,c.z);
       const upDirection=new T.Vector3(0,1,0);
       // A front-sided roof must also reject an interior camera underneath it.
-      const above=[...hits(from,upDirection,40),...hits(from.clone().addScaledVector(upDirection,40),new T.Vector3(0,-1,0),40).map(hit=>({...hit,distance:40-hit.distance}))].sort((a,b)=>a.distance-b.distance);
-      const up=above.find(hit=>!['veg','terrain'].includes(klass(owner(hit.object))));
+      const above=[...hits(from,upDirection,40,meshes,0),...hits(from.clone().addScaledVector(upDirection,40),new T.Vector3(0,-1,0),40,meshes,0).map(hit=>({...hit,distance:40-hit.distance}))].sort((a,b)=>a.distance-b.distance);
+      const up=above.find(hit=>klass(owner(hit.object))!=='veg');
       const circle=(h.world.colliders||[]).find(cir=>Math.hypot(c.x-cir.x,c.z-cir.z)<cir.r+.5);
       const landmark=!!h.world.landmarkHit?.(c.x,c.z,.5);
-      const gateRay=sight(from,target),signRay=stop.anchor?null:sight(from,sign);
+      const gateRay=sight(from,target),plate=plateFor(c,from);
+      const rays=stop.anchor?[]:signPoints.map(point=>({point:{x:point.x,y:point.y,z:point.z},...sight(from,point)}));
+      const clearCount=rays.filter(r=>r.clear).length,firstBlocked=rays.find(r=>!r.clear);
+      const signRay=stop.anchor?null:{rays,clearCount,plate,
+        clear:rays.length===6&&clearCount>=5&&plate?.inFrame===true&&plate.frontFacing&&plate.heightPx>=24,
+        ...(firstBlocked?{hitOwner:firstBlocked.hitOwner,hitClass:firstBlocked.hitClass,hitDist:firstBlocked.hitDist,instanceId:firstBlocked.instanceId}:
+          {hitOwner:!plate?'missing-sign-plate':!plate.inFrame?'sign-out-of-frame':!plate.frontFacing?'sign-back-face':plate.heightPx<24?'sign-under-24px':null,hitClass:'school',hitDist:null})};
       const valid=!landmark&&!circle&&!up;
       const blocked=up?describe(up):circle?{hitOwner:'world-circle',hitClass:'other',hitDist:0,circle:{x:circle.x,z:circle.z,r:circle.r}}:landmark?{hitOwner:'landmarkHit',hitClass:'building',hitDist:0}:!gateRay.clear?gateRay:signRay&&!signRay.clear?signRay:gateRay;
       const result={...blocked,clear:valid&&gateRay.clear&&(stop.anchor||signRay.clear),cameraValid:valid,landmark,circle:circle?{x:circle.x,z:circle.z,r:circle.r}:null,overhead:up?describe(up):null,gateRay,signRay};
@@ -330,19 +383,7 @@ export async function probePoses(page, stop, cameras, planned = null, checklist 
         corridor.samples++;if(landmark||circles.length)corridor.hits.push({x,z,d,side,landmark,circles:circles.map(c=>({x:c.x,z:c.z,r:c.r}))});
       }
     }
-    // Project the actual painted sign instance's plane, including its .45 m offset.
-    let plate=null;
-    const signMesh=meshes.find(m=>m.name==='lmp_school_signs');
-    if(signMesh){let nearest=Infinity;for(let i=0;i<signMesh.count;i++){
-      const matrix=new T.Matrix4();signMesh.getMatrixAt(i,matrix);matrix.premultiply(signMesh.matrixWorld);
-      const centre=new T.Vector3(0,0,.45).applyMatrix4(matrix),d=Math.hypot(centre.x-gate.x,centre.z-gate.z);
-      if(d>2||d>=nearest)continue;nearest=d;
-      const points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>new T.Vector3(x,y,.45).applyMatrix4(matrix).project(h.camera));
-      const width=innerWidth,height=innerHeight,xs=points.map(v=>(v.x+1)*width/2),ys=points.map(v=>(1-v.y)*height/2);
-      const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys);
-      plate={instanceId:i,heightPx:bottom-top,widthPx:right-left,inFrame:points.every(v=>v.z>=-1&&v.z<=1)&&left>=0&&top>=0&&right<=width&&bottom<=height,
-        clip:{x:Math.max(0,Math.floor(left)-4),y:Math.max(0,Math.floor(top)-4),width:Math.max(1,Math.min(width-Math.max(0,Math.floor(left)-4),Math.ceil(right-left)+8)),height:Math.max(1,Math.min(height-Math.max(0,Math.floor(top)-4),Math.ceil(bottom-top)+8))}};
-    }}
+    const plate=results[0]?.signRay?.plate||null;
     return {probe:results[0],fence,blocks,yard:p?.yard||null,flag:p?.flag?toPoint(p.flag.x,p.flag.z,p.flag.h):null,duplicates,corridor,plate};
   },{stop,cameras,p:planned,checklist,auditNames,stopAtClear});
 }
@@ -462,18 +503,15 @@ async function sweep(g,out,tier,report,save) {
         }
         if(tier===3){
           const yard=p?.yard?.ring,centre=yard?.length?{x:yard.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0)/(yard.length/2),z:yard.filter((_,i)=>i%2).reduce((a,b)=>a+b,0)/(yard.length/2)}:stop.gate;
-          const n={x:(stop.near.x-stop.gate.x)/18,z:(stop.near.z-stop.gate.z)/18},x=round(stop.gate.x+n.x*30),z=round(stop.gate.z+n.z*30);
-          if(Math.hypot(x,z)<=1588){
-            const over={x,z,height:12,yaw:round(Math.atan2(centre.x-x,centre.z-z)),pitch:round(Math.atan2(10.5,Math.hypot(centre.x-x,centre.z-z))),delta:{dx:round(x-stop.near.x),dz:round(z-stop.near.z),dy:10.4,dist:round(Math.hypot(x-stop.near.x,z-stop.near.z,10.4))}};
-            const probe=(await probePoses(g.pg,stop,[over],p))[0];
-            const shotOver=await capture(g,out,stop.id+'_over_10.png',stop,'near',10,p,report,'on',{camera:over,clearView:probe.clear,...probe,tries:[{camera:over,result:probe}]});
-            row.images.push(shotOver.file);report.shots.push(shotOver);
-          }else row.over={status:'FAIL',why:'radius'};
+          const overStop={...stop,overTarget:centre};
+          const shotOver=await capture(g,out,stop.id+'_over_10.png',overStop,'over',10,p,report);
+          row.over=shotOver;row.images.push(shotOver.file);report.shots.push(shotOver);
+          mark('overview',shotOver.pass,shotOver.file+'; sweep.json selection/live',shotOver.why||'clear overview');
         }
       }
     }
     // Manual items stay FAIL until an explicit review is recorded; never auto-PASS anchors.
-    row.pass=!!row.shot?.pass&&Object.values(row.checklist).every(c=>['PASS','NA'].includes(c.status));
+    row.pass=sweepVerdict(row,tier);
     report.stops.push(row);save();imageIndex(out,report.stops);
     console.log('SWEEP '+row.id+' '+(row.pass?'PASS':'FAIL')+' '+(row.reason||row.shot?.why||'manual pending'));
   }

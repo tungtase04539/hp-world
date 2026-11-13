@@ -324,3 +324,121 @@ test('SC08R corridor includes the exact -4 m endpoint after a fractional road ed
   assert.ok(facts.corridor.hits.some(hit=>hit.d===-4&&hit.side===0&&hit.z===16),
     'fractional approach skipped the terminal player disc and missed its circle');
 });
+
+test('SC08RF front-sided road roofs invalidate cameras below them', async () => {
+  assert.equal(typeof tour.probePoses, 'function', 'SC08RF requires an overhead camera-validity probe');
+  const T=await import('three');
+  for(const name of ['road_bridge_fixture','terrain_fixture','ground_fixture','fixture_unknown']) {
+    const roof=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshBasicMaterial({side:T.FrontSide}));
+    roof.name=name;roof.rotation.x=-Math.PI/2;roof.position.y=8;
+    const f=await rayFixture(roof),[blocked]=await f.probe();
+    assert.equal(blocked.cameraValid,false,`${name}: non-foliage roof accepted an interior camera`);
+    assert.equal(blocked.clear,false,name);assert.equal(blocked.overhead.hitOwner,name);
+    assert.ok(Math.abs(blocked.overhead.hitDist-6.4)<1e-6,name);
+  }
+});
+
+test('SC08RF only foliage is exempt from the 40 m overhead check', async () => {
+  const T=await import('three');
+  for(const [name,height,valid] of [['foliage_fixture',8,true],['lmp_school_detail_foliage',8,true],
+    ['road_fixture',41.59,false],['road_fixture',41.61,true]]) {
+    const roof=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshBasicMaterial({side:T.FrontSide}));
+    roof.name=name;roof.rotation.x=-Math.PI/2;roof.position.y=height;
+    const f=await rayFixture(roof);
+    assert.equal((await f.probe())[0].cameraValid,valid,`${name} at ${height} m`);
+  }
+});
+
+async function signFixture() {
+  const T=await import('three');
+  const geometry=new T.PlaneGeometry(1,1);geometry.translate(0,0,.45);
+  const mesh=new T.InstancedMesh(geometry,new T.MeshBasicMaterial(),1);
+  mesh.name='lmp_school_signs';
+  mesh.setMatrixAt(0,new T.Matrix4().compose(new T.Vector3(0,3.7,20),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI),new T.Vector3(8,.7,1)));
+  const f=await rayFixture(mesh);
+  f.planned={gate:{x:0,z:20,th:Math.PI,h:3.6,w:8},fence:[],blocks:[]};
+  f.cameras[0]={...f.cameras[0],yaw:0,pitch:0};
+  f.probe=cameras=>tour.probePoses(f.page,f.stop,cameras||f.cameras,f.planned);
+  return f;
+}
+
+test('SC08RF six sign rays reject a left-edge tree and select a lateral view', async () => {
+  const f=await signFixture(),{T}=f;
+  const trunk=new T.Mesh(new T.BoxGeometry(.35,8,.35),new T.MeshBasicMaterial());
+  trunk.name='tree_trunk_fixture';trunk.position.set(-2,4,10);f.h.scene.add(trunk);
+  const cameras=[f.cameras[0],{...f.cameras[0],x:6,yaw:Math.atan2(-6,20)}];
+  const probes=await f.probe(cameras),blocked=probes[0];
+  assert.equal(blocked.gateRay.clear,true,'centre gate ray misses the trunk');
+  assert.equal(blocked.clear,false,'centre-only sign probe accepted a tree across the left edge');
+  assert.equal(blocked.signRay.rays.length,6);assert.equal(blocked.signRay.clearCount,4);
+  assert.equal(blocked.hitClass,'veg');assert.equal(blocked.hitOwner,'tree_trunk_fixture');
+  assert.ok(blocked.signRay.rays.filter(r=>!r.clear).every(r=>r.hitClass==='veg'));
+  assert.equal(probes[1].signRay.clearCount,6);assert.equal(probes[1].clear,true);
+  const picked=tour.pickPose(cameras,(_camera,i)=>probes[i]);
+  assert.equal(picked.camera.x,6);assert.equal(picked.tries.length,2);
+});
+
+test('SC08RF sign acceptance needs five of six rays and a 24 px plate in frame', async () => {
+  const f=await signFixture(),{T}=f;
+  let [clear]=await f.probe();
+  assert.equal(clear.signRay.rays?.length,6,'sign probe must sample a 3 by 2 grid');
+  assert.equal(clear.signRay.clearCount,6);assert.equal(clear.signRay.clear,true);
+  assert.ok(clear.signRay.plate.inFrame&&clear.signRay.plate.heightPx>=24);
+  const points=clear.signRay.rays.map(r=>r.point);
+  assert.equal(new Set(points.map(p=>p.x)).size,3);assert.equal(new Set(points.map(p=>p.y)).size,2);
+  const leaf=new T.Mesh(new T.BoxGeometry(.35,.12,.2),new T.MeshBasicMaterial());
+  leaf.name='veg_one_corner';leaf.position.set(-4*10/19.55,1.6+(4.05-1.6)*10/19.55,10);f.h.scene.add(leaf);
+  [clear]=await f.probe();assert.equal(clear.signRay.clearCount,5);assert.equal(clear.signRay.clear,true);
+  leaf.visible=false;
+  const [small]=await f.probe([{...f.cameras[0],z:-60}]);
+  assert.ok(small.signRay.plate.heightPx<24);assert.equal(small.signRay.clear,false);assert.equal(small.clear,false);
+  const [away]=await f.probe([{...f.cameras[0],yaw:Math.PI}]);
+  assert.equal(away.signRay.plate.inFrame,false);assert.equal(away.clear,false);
+});
+
+test('SC08RF school foliage blocks sign rays as veg and missing plates fail closed', async () => {
+  const f=await signFixture(),{T}=f;
+  const leaves=new T.Mesh(new T.BoxGeometry(12,6,1),new T.MeshBasicMaterial());
+  leaves.name='lmp_school_detail_foliage';leaves.position.set(0,4,10);f.h.scene.add(leaves);
+  const [blocked]=await f.probe();
+  assert.equal(blocked.signRay.clear,false);assert.equal(blocked.signRay.clearCount,0);
+  assert.ok(blocked.signRay.rays.every(r=>r.hitClass==='veg'));
+  assert.equal(blocked.hitClass,'veg');
+  leaves.visible=false;f.h.scene.children.find(o=>o.name==='lmp_school_signs').visible=false;
+  const [missing]=await f.probe();assert.equal(missing.signRay.clear,false);assert.equal(missing.clear,false);
+});
+
+test('SC08RF overview candidates are bounded, canonical first and cover radius edges', () => {
+  const stop={gate:{x:0,z:0},near:{x:0,z:18,height:1.6,yaw:Math.PI,pitch:0},overTarget:{x:4,z:-8}};
+  let cands;
+  assert.doesNotThrow(()=>{cands=tour.poseCandidates(stop,'over');},'overview needs its own pose candidates');
+  const before=structuredClone(stop);
+  assert.deepEqual(cands,tour.poseCandidates(stop,'over'));assert.deepEqual(stop,before);
+  assert.ok(cands.length>1&&cands.length<=48);
+  assert.equal(cands[0].x,0);assert.equal(cands[0].z,30);assert.equal(cands[0].height,12);
+  assert.deepEqual(cands[0].delta,{dx:0,dz:0,dy:0,dist:0});
+  assert.ok(new Set(cands.map(c=>c.height)).size>=3);
+  assert.ok(new Set(cands.map(c=>Math.round(distance(c,stop.gate)))).size>=4);
+  for(const c of cands) {
+    assert.equal(c.kind,'over');assert.ok(Math.hypot(c.x,c.z)<=1588);
+    assert.ok(Math.abs(c.yaw-Math.atan2(stop.overTarget.x-c.x,stop.overTarget.z-c.z))<1e-6);
+    assert.ok(c.pitch>0);assert.ok(Object.values(c.delta).every(Number.isFinite));
+  }
+  const all=tour.sweepStops(SCHOOLS,SCHOOL_ANCHORS).filter(s=>Math.hypot(s.gate.x,s.gate.z)<=1584);
+  assert.equal(all.length,41);
+  for(const s of all) {
+    const poses=tour.poseCandidates(s,'over');
+    assert.ok(poses.length>0&&poses.length<=48,s.schoolId);
+    assert.ok(poses.every(c=>c.kind==='over'&&Math.hypot(c.x,c.z)<=1588),s.schoolId);
+  }
+});
+
+test('SC08RF T3 full verdict includes the mandatory overview', () => {
+  assert.equal(typeof tour.sweepVerdict,'function','sweep needs an all-item verdict including the overview');
+  const row={shot:{pass:true},checklist:{gate:{status:'PASS'},osm:{status:'NA'}}};
+  assert.equal(tour.sweepVerdict(row,1),true);
+  assert.equal(tour.sweepVerdict(row,3),false,'missing overview must not pass T3');
+  assert.equal(tour.sweepVerdict({...row,over:{pass:false}},3),false);
+  assert.equal(tour.sweepVerdict({...row,over:{pass:true}},3),true);
+  assert.equal(tour.sweepVerdict({...row,shot:{pass:false},over:{pass:true}},3),false);
+});
