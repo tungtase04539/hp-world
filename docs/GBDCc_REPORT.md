@@ -406,8 +406,11 @@ Searches cover readers in `js/`, `tools/` and `tests/`, including fixtures.
 | `jobs-out/GBG1/on-final-t1/result.json:401,3916,6048` (three occurrences) | Historical probe snapshots at `views[0].state.kits.files`, `start.kits.files` and `after.kits.files`. No source reader of this result path was found. | Unchanged. |
 | `jobs-out/GBG2/night-t1-on/result.json:401,3916,6048` (three occurrences) | Historical probe snapshots at the same three capture points. No source reader of this result path was found. | Unchanged. |
 
-The old digest is absent from `js/`, `tools/` and `tests/` themselves. Other
-quadrants' tests that validate their own `toolShas` do not validate the NW index.
+The old digest is absent from `js/`, `tools/` and `tests/` themselves. NE and SW
+tests explicitly compare every entry of their own `sources.toolShas` with current
+source bytes; those are LIVE pins, independent of NW's measured provenance.
+SE's inventory test does not compare current tool sources; its recorded source
+closure is also refreshed by GBDCcFFUFU below. NW retains its measured record.
 Evidence: preconditions-and-records.json, reader-searches.json,
 record-readers.log, hash-readers.log and old-hash-locations.log. All five records
 retain their original bytes; no measurement has been relabelled for new inputs.
@@ -467,5 +470,25 @@ also copied unchanged to E/GBDCc_REPORT.md and E/GBDCcFFU_REPORT.md; the resulti
 commit is recorded in E/commit.txt.
 
 Incidental: none.
+
+GBDCcFFUFU follow-up (base `b4597dd7a10ca7b16e7b9091bb93e578a94bf5aa`):
+NE/SE/SW source hashes are regenerated with each quadrant driver's unchanged
+private `toolShas()` producer. The evidence helper exposes that function through
+an in-memory export; no generator file is edited. Reproduce from the checkout
+with `E=/Users/macstudio/hp-world-work/jobs-out/GBDCcFFUFU` and
+`python3 "$E/run.py" 120 regeneration.log node "$E/regen-live-pins.mjs"`.
+Materials, residency and cards hashes change in all three indexes; NE/SW also
+refresh `docs/gfx/ring_options.json`. Only those eleven hash lines change.
+All other index bytes, including cell descriptors, budgets and determinism,
+and all twelve committed inventory files retain pinned-base bytes. NW and the
+historical CPU/probe records remain unchanged.
+
+The full generation commands in `docs/ring/R1_NE.md`, `R1_SE.md` and `R1_SW.md`
+require the frozen Overture attachment bundles, absent from this job's empty
+MAC_ATTACH. This follow-up regenerates the source-hash blocks only; it makes no
+new whole-cell rebuild, deep-validation or measurement claim. The new regression
+in E checks all three source closures and non-pin byte preservation, including
+SE, where the existing test does not check current tool hashes. Evidence and
+final test comparison: `E/GBDCcFFUFU_REPORT.md`.
 
 STATUS: GO
