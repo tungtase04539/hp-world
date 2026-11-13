@@ -1,3 +1,13 @@
+## 2026-11-14 V2FIX1FU — origin chưa mở không dò lại HTTP
+
+- `/v1/origin` trả 404 khi Quest3 bị tắt, dù binding v2 là server. Dùng `net.quest3.enabled() === false` để trả trạng thái `server_origin_unavailable` ngay tại client; host cũ không có accessor và capability true vẫn dùng API cũ. Không dò route để xác định capability.
+- First-hour và điện thoại không refresh origin đã có `available:false`; origin chưa mở dùng kit EmptyState, không dùng thẻ “đã chọn”. First-hour vẫn đọc state chưa biết và thử lại lỗi tạm thời; không đổi thứ tự commit của API origin. Chữ unavailable đã có helper `text(vi,en)` trong base V2FIX1 merge.
+- Bằng chứng điện thoại cần kiểm `elementFromPoint` trên nội dung app trước chụp; đóng prompt xoay ngang qua nút chơi dọc và mở detent Full. Xem `docs/V2FIX1FU_REPORT.md` và ảnh 390×844/DPR3 trong jobs-out/V2FIX1FU.
+## 2026-11-13 LTSTADaFU — pin nguồn và ánh sáng khán đài
+
+- Khi rebake provenance trên Mac arm64, so payload với artifact cũ trước khi thay: generator CITYX có thể lệch bit cuối số thực dù chạy BASE/HEAD cho cùng graph. Sinh cả hai ra scratch ngoài repo, giữ nguyên payload đã phát hành, chỉ lấy hash nguồn mới rồi gzip portable và chạy validator thật.
+- Vật liệu đêm riêng của landmark phải đăng ký vào `world.facadeMats` ở **mỗi** build, kể cả khi canvas/material đã cache ở module. Thuộc tính chuẩn `emissiveMap`/`emissive` đi qua worker/IndexedDB; shader callback riêng không được serialize. Atlas ghế chia ba dải V giữ ba màu cùng một call, U vẫn lặp đúng pitch .50 m.
+
 ## 2026-11-13 CIFIX68 — NQ15 đã được nối đồng bộ trước dispatch
 
 - Đúng lệnh CI `node --test --test-concurrency=1 tests/nq/nq15_sync.test.mjs` đã đạt 29/0/0 trên base ghim `11122f1d4be9bf832e9c150bca0ff5c97d86fc29`. NQ15 chỉ thêm loader; glue cũ nhận module namespace nhưng không gọi `createNqSync`. NQ15FU `77b5548c` đã nối factory, bus/pull và vòng đời trước job; không sửa lại runtime hoặc test đích đang xanh.
@@ -2347,7 +2357,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 `?quest3=1` chỉ mở client thử; `QUEST3_ENABLED=false` trên server vẫn là cổng phát hành. Dashboard admin `/admin/api/quest3/metrics?day=YYYY-MM-DD` chỉ trả số gộp, ngày Việt Nam; bước/kẹt/bỏ qua là ảnh chụp hiện tại, không phải lịch sử theo ngày. Schema chưa có mốc bắt đầu/kết thúc tutorial nên thời lượng 20–30 phút trả `null`, không suy từ `updated_at`. `economy_daily` được dọn quá 180 ngày mỗi 6 giờ bằng timer quản lý của app. Probe an toàn: `node server/bots/quest3_probe.mjs`; không dùng dữ liệu thật. Số đo A/B bật/tắt phải ghi GPU/tier và không đánh đồng với A/B bản `dot3` tại thời điểm cắt nhánh.
 ## 8e. Thời tiết ENV5 (thí điểm 24/10/2026)
 
-- **RG4dFU (13/11/2026):** diff toàn PNG của atlas nametag không tất định vì thứ tự ô LRU; so từng ô 256×64 trong lưới 4×16, lấy SAD nhỏ nhất với mọi ô BASE và đo ngưỡng bằng cùng phép so BASE1↔BASE2, giữ đủ RGBA, không chuẩn hoá alpha. Tên/discriminator chỉ có ở candidate chưa có đối chứng: ghi ô/tên/SAD và giữ kết quả chưa đạt, không suy thành glyph giống nhau hoặc nới nhiễu; helper và báo cáo ở `tests/pages/fixtures/rg4d/compare_atlas.test.mjs`, `docs/RG4dFU_REPORT.md`.
+- **RG4dFU (13/11/2026; bổ sung RG4dFUFU 14/11):** diff toàn PNG của atlas nametag không tất định vì thứ tự ô LRU; so từng ô 256×64 trong lưới 4×16, giữ đủ RGBA, không chuẩn hoá alpha. Ưu tiên đối chứng cùng nhãn; chỉ khi thiếu mới ghi SAD gần nhất kèm `no same-name evidence`, `pass:null`, tách khỏi FAIL và không gọi là đủ bằng chứng. Đo nhiễu bằng cùng phép so các nhãn khớp BASE1↔BASE2; không nới ngưỡng cho tên/discriminator mới. Chụp lại tuần tự qua gpulock với cùng nickname và discriminator cố định để có đối chứng tự thân. Chế độ `split` so SAD vùng tên với cùng nickname và chỉ kiểm mực/độ tương phản vùng `#NNNN`; vùng pixel phải ghi rõ, không dịch/căn lại, chữ tên thay đổi vẫn FAIL. Ô lưu cũ 31 `Lê Thị Ứng#6903` cần đối chiếu với `Lê Thị Ứng#7691`, không lấy ô khác tên chỉ vì SAD nhỏ hơn. Helper và báo cáo: `tests/pages/fixtures/rg4d/compare_atlas.test.mjs`, `docs/RG4dFU_REPORT.md`, `docs/RG4dFUFU_REPORT.md`.
 
 - **Sổ sai lầm #93 (NX168FFU; noibo chưa có sổ §8e — khi gộp vào dot3 chuyển xuống sau #92):** authority.context(id,{q}) trong db.tx phải nhận q — thiếu q thì gateway đọc venue bằng app.db và treo PGlite (1 kết nối) / làm cạn pool pg; adapter bọc phải chuyển `(id,options)`.
 
