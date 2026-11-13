@@ -44,10 +44,16 @@ Windows Python 3.10 shim: blocking/nonblocking/unlock checks pass; smoke T1 b11
 exit 0 with 360 sidecar samples. A failed URI preload and native Path binding
 were fixed within win_run.py; no successful cell was rerun.
 Fresh BASE full started at T+6 with four workers. Initial report ecf5d9372.
-A2 BASE: 8 tests, 3 pass / 5 fail, no skips or timeouts. Pinned walker fails by
+A2 BASE: 7 tests, 2 pass / 5 fail, no skips or timeouts. Pinned walker fails by
 AssertionError at 301.7 s. Dormancy and absent-walker behavior pass. New direct,
 fresh-chain and log cases fail by assertion. Tests commit 87d821929.
-M1 green run is in progress; A3 / A5 / A6 / A7 remain unverified.
+M1 run is green: 7/7, zero skips/timeouts (a2-m1.log). The unchanged walk
+assertion includes the zero swept-pair oracle. Dormancy compares 18,000 hashes
+and RNG counts. Runtime is sealed separately from tests.
+A3 / A5 / A6 / A7 remain unverified. Selector full fallback was not run:
+the fixture has 52 attributed consumers. Exported selector reach/mode/stem
+functions reproduce all 628 pre-FULL selections. A files manifest expands to
+659/1757 full=no, dropping no selected consumer (selector-scope-proof.json).
 JAM_GATE_8_12: NOT_MET 0/12
 TRJAMW_DECIDED: REVERTED
 MERGE_ADVICE: HOLD in-progress
