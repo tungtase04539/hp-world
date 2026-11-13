@@ -58,9 +58,9 @@ A5 audit 932 key = 732 OWN + mọi cell của cả bốn inventory R1 (272 port 
 
 Inventory R0: 456 bridge edges / 443 ways; supported 427 edges / 415 ways, trong đó 184 h* edges; unsupported 29 edges / 28 ways. Trong 932 key audit, unique emitted deck ways 100 → 210. Không suy rằng các way ngoài key audit đã được build.
 
-RSURF_MS_PER_CELL surface=347 full=unavailable max=347 n=12 workers=1
-RSURF_PEAK_RSS 746 MiB
-RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=unavailable/unavailable/unavailable/unavailable
+RSURF_MS_PER_CELL surface=275 full=18003 max=18003 n=12 workers=1 (RSURFRFU: re-measured 2026-11-13 on merged surface.mjs with pinned CSV; supersedes historical missing-input timing notes below)
+RSURF_PEAK_RSS 1570 MiB (RSURFRFU: native process maxRSS, KiB/1024)
+RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=19.503/34.318/34.318/49.133 (RSURFRFU: 1.25 x re-measured full p95 x keys x 2 / 4 / 60000)
 RSURF_DET: PASS a6c1d9c0d462eff77e77e02c9efeb6868b5366b12841a463322415458fd25597
 
 12 key giữ đúng rule/key của báo cáo RSURF tại BASE: sparsest/median/densest A/B, hai bridge, hai partial-WORLD B, một empty, A adjacent median làm slot thứ 12 (timing-keys.json). Hai process độc lập có cùng surface SHA ở trên và cùng payload SHA e28b00afb05709495590594b81a816e1461b0828327b02f0f793e3a7c3c982e9; ports_final.json và ports_repeat.json byte-equal (bỏ root nếu cần). Payload determinism/deep schema hiện dùng full adapter rows rỗng, có nhãn inputMode trong JSON. Không thay thế benchmark nhà thật bằng fixture giả.
@@ -89,5 +89,7 @@ RSEAMR phải gọi portSurfaceKind, không dùng source để suy class; dùng 
 ## RSURFR (2026-11-13)
 
 Tile ownership không chứng minh một cell có geometry ở seam; phải lấy primitive từ mọi tile và clip theo cell thật. R0 graph giữ class và các phố bị inventory bỏ vì core coverage. Empty-emission có thể là ray miss tại cap Float32, nên cần xem triangle và lượng tử vị trí trước khi loại cả cell. Terrain-water và OSM-water phải giữ hai cờ riêng; mọi ngoại lệ corridor phải có R0 provenance và số đếm công khai. KNOWLEDGE.md được giữ read-only theo task.
+
+ĐÍNH CHÍNH (RSURFRFU, 2026-11-13): thiếu đầu vào A5 đã được đóng bởi RSURFRFU — full p95 đo lại = 18003 ms (dòng RSURF_MS_PER_CELL ở trên); các câu "chưa đo được", "full=unavailable" và dòng STATUS NO-GO bên dưới là lịch sử của RSURFR, không còn hiệu lực.
 
 STATUS: NO-GO: A5 full-cell timing input missing (pinned Overture CSV or RSURF row/context partitions)
