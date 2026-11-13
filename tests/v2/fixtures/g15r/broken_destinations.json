@@ -1,0 +1,1387 @@
+[
+  {
+    "code": "invalid_batch",
+    "batch": null,
+    "context": {}
+  },
+  {
+    "code": "extra_key",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          },
+          "fare": 1
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "missing_key",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_schema",
+    "batch": {
+      "schema": "hp.v2.destinations/0",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_owner",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R3",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_area",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_c",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "owner_area",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R2",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_source",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "short",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_rows",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": {}
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_row",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        null
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_id",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "destination_airport:8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "area_mismatch",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_b.airport_fixture",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_kind",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "unknown_kind",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "kind_owner",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "beach",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_label",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": " ",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "brand_label",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Restricted label"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_position",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": "0",
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_access",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 1.5
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_distance",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 0,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "route_too_short",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 1,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_jobs",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "job_not_transport",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "boc_xep"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_provenance",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": []
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "unknown_source",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:000000000000",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "source_kind",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "hospital",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "source_position",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4465.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "duplicate_id",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        },
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "duplicate_source",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        },
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b_other",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "duplicate_existing",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {
+      "existing": [
+        "dest.ring_a.airport_8a74ef81622b"
+      ]
+    }
+  },
+  {
+    "code": "ownership",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_b",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_b.port_5801bdbaa752",
+          "kind": "port",
+          "label": {
+            "vi": "Cảng",
+            "en": "Port"
+          },
+          "pos": {
+            "x": 9827.859947336801,
+            "z": 3522.879559334058
+          },
+          "access": {
+            "x": 9979.8,
+            "z": 3064.3,
+            "node": 7013473860
+          },
+          "routeM": 12147.7,
+          "crowM": 10440.19,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_port:5801bdbaa752",
+            "sourceIds": [
+              "w627990023"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {}
+  },
+  {
+    "code": "invalid_context",
+    "batch": {
+      "schema": "hp.v2.destinations/1",
+      "owner": "R1",
+      "area": "ring_a",
+      "source": {
+        "kind": "poi",
+        "schema": "hp.ring.poi/1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "generator": "tools/data/ring_poi.mjs"
+      },
+      "rows": [
+        {
+          "id": "dest.ring_a.airport_8a74ef81622b",
+          "kind": "airport",
+          "label": {
+            "vi": "Sân bay",
+            "en": "Airport"
+          },
+          "pos": {
+            "x": 4463.6,
+            "z": 3891.3
+          },
+          "access": {
+            "x": 4470,
+            "z": 3832,
+            "node": 14303978767
+          },
+          "routeM": 8786.4,
+          "crowM": 5921.65,
+          "jobs": [
+            "taxi",
+            "xe_tai"
+          ],
+          "provenance": {
+            "sourceId": "destination_airport:8a74ef81622b",
+            "sourceIds": [
+              "w627913350"
+            ]
+          }
+        }
+      ]
+    },
+    "context": {
+      "jobs": null
+    }
+  }
+]

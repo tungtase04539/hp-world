@@ -320,3 +320,56 @@ test('M1a missing second carriageway is explicit and an output path inside repo 
   }
   await assert.rejects(generateDoson({ ...args, out: path.join(ROOT, 'content/doson') }), /outside the repository/);
 });
+
+test('M1b real Overpass out-body highways resolve node references for every fetched class', async () => {
+  const { extractDoson } = await load('tools/data/doson_osm.mjs');
+  const classes = { motorway: 'p', motorway_link: 'p', trunk: 'p', trunk_link: 'p', primary: 'p', primary_link: 'p', secondary: 's', secondary_link: 's', tertiary: 't', tertiary_link: 't', residential: 'r', unclassified: 'r', living_street: 'r', service: 'r', track: 'r', pedestrian: 'w', footway: 'w', path: 'w' };
+  const point = (id, x) => ({ type: 'node', id, lon: 106.68182 + x / (111320 * Math.cos(20.85750 * Math.PI / 180)), lat: 20.85750 - 12000 / 110574 });
+  const hw = { elements: [point(9001, 6000), point(9002, 6100), ...Object.keys(classes).map((highway, i) => ({ type: 'way', id: 9100 + i, nodes: [9001, 9002], tags: { highway, name: 'M1B_PRIVATE_LABEL' } }))] };
+  const result = extractDoson({ roads: { elements: [] }, coast: { elements: [] }, hw });
+  assert.equal(result.roads.length, Object.keys(classes).length, 'M1b out-body ways must not silently disappear');
+  for (const [i, c] of Object.values(classes).entries()) {
+    assert.equal(result.roads[i].c, c);
+    assert.deepEqual(result.roads[i].pts, [[6000, 12000], [6100, 12000]]);
+  }
+  assert.ok(!JSON.stringify(result).includes('M1B_PRIVATE_LABEL'));
+  hw.elements[2].nodes.push(999999);
+  assert.throws(() => extractDoson({ roads: { elements: [] }, coast: { elements: [] }, hw }), /Missing OSM node/);
+});
+
+test('M1b CLI supplements the committed normalized base without the absent raw M1a extracts', async () => {
+  const base = path.join(temporary, 'supplement-base/osm.json.gz');
+  assert.equal(command(['tools/data/doson_osm.mjs', '--roads', path.join(FIX, 'roads.json'), '--coast', path.join(FIX, 'coast.json'), '--out', base]).status, 0);
+  const hw = path.join(temporary, 'town.json');
+  fs.writeFileSync(hw, JSON.stringify({ elements: [{ type: 'way', id: 9901, tags: { highway: 'service' }, geometry: [{ lon: 106.75, lat: 20.74 }, { lon: 106.751, lat: 20.74 }] }] }));
+  const out = path.join(temporary, 'supplement-out/osm.json.gz');
+  const args = ['tools/data/doson_osm.mjs', '--base', base, '--hw', hw];
+  const made = command([...args, '--out', out]);
+  assert.equal(made.status, 0, made.stderr);
+  const { readDosonOsm } = await load('tools/data/doson_osm.mjs');
+  const prior = readDosonOsm(base), next = readDosonOsm(out);
+  assert.deepEqual(next.coast, prior.coast);
+  assert.deepEqual(next.roads.filter(row => row.id !== 9901), prior.roads);
+  assert.equal(next.roads.find(row => row.id === 9901).c, 'r');
+  for (const source of prior.sources) assert.deepEqual(next.sources.find(row => row.path === source.path), source);
+  assert.equal(next.sources.find(row => row.path === 'osm/town.json').sha256, digest(fs.readFileSync(hw)));
+  const checked = command([...args, '--check', out]);
+  assert.equal(checked.status, 0, checked.stderr);
+  assert.match(checked.stdout, /DOSON_OSM_CHECK OK/);
+});
+
+test('M1b generated numeric buffers cannot masquerade as brand text in cell JSON', async () => {
+  const { cells } = await fixture();
+  const { brandHits } = await import('../../tools/ci_brand_grep.mjs');
+  let checked = 0;
+  for (const { packed, data } of cells) {
+    const text = gunzipSync(packed).toString('utf8');
+    assert.deepEqual(brandHits(text), [], 'M1b binary buffer produced a brand token in ' + data.key);
+    for (const mesh of Object.values(data.meshes)) for (const attribute of Object.values(mesh)) {
+      const decoded = Buffer.from(attribute.data, 'base64');
+      assert.equal(decoded.toString('base64'), attribute.data);
+      checked++;
+    }
+  }
+  assert.ok(checked > 0);
+});

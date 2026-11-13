@@ -1,0 +1,252 @@
+{
+  "decision": "owner 2026-11-13: procedural Gate B decals",
+  "rows": [
+    {
+      "material": {
+        "alphaMeaning": "coverage",
+        "anchor": "centre",
+        "class": "fabric.canvas",
+        "family": "shared",
+        "hero": false,
+        "id": "xd3_d_food_grease",
+        "kind": "rgba",
+        "lite": 256,
+        "pkg": "XD3D",
+        "renderClass": "decal",
+        "roughOffset": 0.1,
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 2,
+        "tiling": false,
+        "tint": false,
+        "tok": "fabric.canvas_awning",
+        "uid": "XD3D/xd3_d_food_grease",
+        "use": "ground",
+        "worldSizeM": [
+          1,
+          1
+        ]
+      },
+      "provenance": {
+        "date": "2026-11-13",
+        "generator": "tools/gfx/decal_gen.mjs",
+        "ledgerTag": "proc:xd3_d_food_grease",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "tools/gfx/decal_gen.mjs#xd3_d_food_grease",
+        "sourceKind": "procedural",
+        "uid": "XD3D/xd3_d_food_grease",
+        "visualTextCheck": {
+          "at": "2026-11-13",
+          "by": "GBDC no-glyph generator (static scan)",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "material": {
+        "alphaMeaning": "coverage",
+        "anchor": "centre",
+        "class": "fabric.canvas",
+        "family": "shared",
+        "hero": false,
+        "id": "xd3_d_market_litter",
+        "kind": "rgba",
+        "lite": 256,
+        "pkg": "XD3D",
+        "renderClass": "decal",
+        "roughOffset": 0.1,
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 2,
+        "tiling": false,
+        "tint": false,
+        "tok": "fabric.canvas_awning",
+        "uid": "XD3D/xd3_d_market_litter",
+        "use": "ground",
+        "worldSizeM": [
+          1,
+          1
+        ]
+      },
+      "provenance": {
+        "date": "2026-11-13",
+        "generator": "tools/gfx/decal_gen.mjs",
+        "ledgerTag": "proc:xd3_d_market_litter",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "tools/gfx/decal_gen.mjs#xd3_d_market_litter",
+        "sourceKind": "procedural",
+        "uid": "XD3D/xd3_d_market_litter",
+        "visualTextCheck": {
+          "at": "2026-11-13",
+          "by": "GBDC no-glyph generator (static scan)",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "material": {
+        "alphaMeaning": "coverage",
+        "anchor": "centre",
+        "class": "fabric.canvas",
+        "family": "shared",
+        "hero": false,
+        "id": "xd3_d_oil_drips",
+        "kind": "rgba",
+        "lite": 256,
+        "pkg": "XD3D",
+        "renderClass": "decal",
+        "roughOffset": -0.3,
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 2,
+        "tiling": false,
+        "tint": false,
+        "tok": "fabric.canvas_awning",
+        "uid": "XD3D/xd3_d_oil_drips",
+        "use": "ground",
+        "worldSizeM": [
+          1,
+          1
+        ]
+      },
+      "provenance": {
+        "date": "2026-11-13",
+        "generator": "tools/gfx/decal_gen.mjs",
+        "ledgerTag": "proc:xd3_d_oil_drips",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "tools/gfx/decal_gen.mjs#xd3_d_oil_drips",
+        "sourceKind": "procedural",
+        "uid": "XD3D/xd3_d_oil_drips",
+        "visualTextCheck": {
+          "at": "2026-11-13",
+          "by": "GBDC no-glyph generator (static scan)",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "material": {
+        "alphaMeaning": "coverage",
+        "anchor": "centre",
+        "class": "fabric.canvas",
+        "family": "shared",
+        "hero": false,
+        "id": "xd3_d_pole_base",
+        "kind": "rgba",
+        "lite": 256,
+        "pkg": "XD3D",
+        "renderClass": "decal",
+        "roughOffset": 0.1,
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 2,
+        "tiling": false,
+        "tint": false,
+        "tok": "fabric.canvas_awning",
+        "uid": "XD3D/xd3_d_pole_base",
+        "use": "ground",
+        "worldSizeM": [
+          1,
+          1
+        ]
+      },
+      "provenance": {
+        "date": "2026-11-13",
+        "generator": "tools/gfx/decal_gen.mjs",
+        "ledgerTag": "proc:xd3_d_pole_base",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "tools/gfx/decal_gen.mjs#xd3_d_pole_base",
+        "sourceKind": "procedural",
+        "uid": "XD3D/xd3_d_pole_base",
+        "visualTextCheck": {
+          "at": "2026-11-13",
+          "by": "GBDC no-glyph generator (static scan)",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "material": {
+        "alphaMeaning": "coverage",
+        "anchor": "centre",
+        "class": "fabric.canvas",
+        "family": "shared",
+        "hero": false,
+        "id": "xd3_d_quan_spill",
+        "kind": "rgba",
+        "lite": 256,
+        "pkg": "XD3D",
+        "renderClass": "decal",
+        "roughOffset": 0.1,
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 2,
+        "tiling": false,
+        "tint": false,
+        "tok": "fabric.canvas_awning",
+        "uid": "XD3D/xd3_d_quan_spill",
+        "use": "ground",
+        "worldSizeM": [
+          1,
+          1
+        ]
+      },
+      "provenance": {
+        "date": "2026-11-13",
+        "generator": "tools/gfx/decal_gen.mjs",
+        "ledgerTag": "proc:xd3_d_quan_spill",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "tools/gfx/decal_gen.mjs#xd3_d_quan_spill",
+        "sourceKind": "procedural",
+        "uid": "XD3D/xd3_d_quan_spill",
+        "visualTextCheck": {
+          "at": "2026-11-13",
+          "by": "GBDC no-glyph generator (static scan)",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "material": {
+        "alphaMeaning": "coverage",
+        "anchor": "centre",
+        "class": "fabric.canvas",
+        "family": "shared",
+        "hero": false,
+        "id": "xd3_d_wet_wash",
+        "kind": "rgba",
+        "lite": 256,
+        "pkg": "XD3D",
+        "renderClass": "decal",
+        "roughOffset": 0.1,
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 2,
+        "tiling": false,
+        "tint": false,
+        "tok": "fabric.canvas_awning",
+        "uid": "XD3D/xd3_d_wet_wash",
+        "use": "ground",
+        "worldSizeM": [
+          1,
+          1
+        ]
+      },
+      "provenance": {
+        "date": "2026-11-13",
+        "generator": "tools/gfx/decal_gen.mjs",
+        "ledgerTag": "proc:xd3_d_wet_wash",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "tools/gfx/decal_gen.mjs#xd3_d_wet_wash",
+        "sourceKind": "procedural",
+        "uid": "XD3D/xd3_d_wet_wash",
+        "visualTextCheck": {
+          "at": "2026-11-13",
+          "by": "GBDC no-glyph generator (static scan)",
+          "result": "pass"
+        }
+      }
+    }
+  ],
+  "schema": "hp.gfx.proc-decals/1"
+}

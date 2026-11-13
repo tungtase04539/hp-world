@@ -1,0 +1,32 @@
+{
+  "hash": "493ed4f94711e151ea12ac18893f85d5d8786c61c6837ab4fa6bf99453a78e93",
+  "tris": 21316,
+  "calls": 5,
+  "counts": [
+    {
+      "name": "stone|core",
+      "vertices": 11640,
+      "tris": 5816
+    },
+    {
+      "name": "stucco|core",
+      "vertices": 8590,
+      "tris": 4702
+    },
+    {
+      "name": "flat|core",
+      "vertices": 2764,
+      "tris": 1624
+    },
+    {
+      "name": "tileVN|core",
+      "vertices": 10464,
+      "tris": 5216
+    },
+    {
+      "name": "wood|core",
+      "vertices": 7948,
+      "tris": 3958
+    }
+  ]
+}

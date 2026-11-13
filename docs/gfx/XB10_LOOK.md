@@ -84,7 +84,7 @@ Allowed prefixes: `tokens:/materials/*/roughness`, `xd6:/wet/classes/*/albedoWet
 
 ### materials_render
 
-- `content/gfx/materials.json` — `2ca5ba38c7fb27263f2addc3a5e8a5c19cc992db1a5223e8eac8f334e0564564`
+- `content/gfx/materials.json` — `1c1e6b5511159dcab2073ba7e08f653159d965c847dea56c03026898a400c9f3`
 
 Allowed prefixes: `/render/cutAlphaTest`, `/render/detail/strength`, `/render/detail/frequency`, `/render/detail/fadeM`, `/render/flatMetal/metalness`, `/render/flatMetal/roughness`, `/render/glassEnv`, `/render/t1NearM`, `/render/verticalWet`.
 
