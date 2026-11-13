@@ -1,3 +1,7 @@
+## 2026-11-14 CIFIX70 — danh mục NX83 sau grammar SVG của RG3
+
+- RG3 loại ca REL2 R2 về ngoại lệ riêng cho `chess-set-data.js`: SVG path hợp grammar không còn là chữ biển ở bất kỳ tệp nào. Danh mục `tests/pages/fixtures/nx83/nx83_inventory.json` còn tên cũ khiến NX83 báo thiếu TAP dù consumer REL2 thoát 0 và đủ 17/17 ca hiện tại.
+- Đồng bộ đúng một bản ghi đã hết hiệu lực (18 → 17), giữ nguyên phép so tên/thứ tự/count/skip, exit và vòng đời child. Khi chủ đích thêm/bỏ/đổi tên consumer, cập nhật cả danh mục NX83; không suy rằng consumer exit 0 là đủ. Regression CIFIX70 chạy consumer thật và kiểm đối chứng thiếu/thừa/đổi tên/lệch skip vẫn bị từ chối. Xem `docs/CIFIX70_REPORT.md`.
 ## 2026-11-14 CIFIX69 — phạm vi chứng minh byte boot M1c
 
 - Năm hash `doson_m1c/boot_hashes.json` chứng minh M1c không đổi boot, không đóng băng các tệp đó cho mọi tính năng tương lai. Merge SC07R chỉ thêm 100 dòng legacy có guard SCHOOLS_ON vào world.js; hash toàn tệp hiện tại vì vậy không còn là oracle đúng của M1c. main.js sau đó còn đổi có chủ đích ở LTSTADa/V2FIX1.
