@@ -12,6 +12,7 @@
     "exitArm",
     "exitRoom",
     "findWaitCycles",
+    "gridlock",
     "internal",
     "limit",
     "loads",
