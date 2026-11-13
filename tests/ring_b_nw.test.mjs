@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const root=new URL('../',import.meta.url);
 const read=p=>JSON.parse(fs.readFileSync(new URL(p,root)));
@@ -131,6 +131,14 @@ test('R2a rejects bad key SHA, foreign keys, CSV pins and malformed rows',()=>{
 });
 
 test('R2a has no runtime js/server reference',()=>{
-  const result=spawnSync('git',['grep','-n','-E','ring_b/|hp[.]ring-b[.]sector','--','js','server'],{cwd:root,encoding:'utf8',timeout:30000});
-  assert.equal(result.status,1,result.stdout||result.stderr);
+  const re=/ring_b\/|hp[.]ring-b[.]sector/;
+  const hits=[];
+  const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){
+    if(e.name==='node_modules'||e.name==='.git')continue;
+    const p=d+'/'+e.name;
+    if(e.isDirectory())walk(p);
+    else if(re.test(fs.readFileSync(p,'utf8')))hits.push(p);
+  }};
+  for(const d of ['js','server']){const p=fileURLToPath(new URL(d,root));if(fs.existsSync(p))walk(p);}
+  assert.deepEqual(hits,[]);
 });
