@@ -7,7 +7,7 @@ export async function instrumentedTraffic(baseline){
   const read=file=>fs.readFileSync(new URL(file,js),'utf8');
   let controlSource=baseline?baseRegion(read('traffic_control.js'),'exitRoom'):read('traffic_control.js');
   controlSource=controlSource.replace('  function exitRoom(a,next=a.next) {','  const trjameGrants=[];\n  function exitRoom(a,next=a.next) {');
-  controlSource=controlSource.replace('exitRoom.stats.granted++;','exitRoom.stats.granted++;trjameGrants.push({a,ref,lat,need,t:trafficNow()});');
+  controlSource=controlSource.replace('exitRoom.stats.granted++;','(exitRoom.stats.granted++,trjameGrants.push({a,ref,lat,need,t:trafficNow()}));');
   controlSource=controlSource.replace('return { controls, walkControls,','return { trjameGrants, controls, walkControls,');
   const control=data(absolute(controlSource));
   let source=absolute(baseline?baseRegion(read('traffic.js'),'replan'):read('traffic.js'));
