@@ -40,6 +40,7 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
   [data-nq-controls][data-compact="1"]{top:calc(118px + env(safe-area-inset-top,0px))!important}
   [data-nq-controls][data-compact="1"][data-menu-open="1"]{display:flex!important;flex-direction:row;flex-wrap:nowrap;width:auto}
   [data-nq-controls][data-compact="1"] .nq-chip{white-space:nowrap}
+  [data-nq-caption]{right:calc(132px + env(safe-area-inset-right,0px))!important}
 }
 .nqDialogClose{box-sizing:border-box;min-width:44px;min-height:44px;padding:10px 16px;border:1px solid #d9b45a;border-radius:12px;background:#17353a;color:#fff6dc;font:inherit;line-height:1.4;cursor:pointer;touch-action:manipulation}
 .nqDialogClose:hover{background:#21474d}
@@ -48,8 +49,8 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 /* Keep the board action wholly inside its scrolling dialog on short phones. */
 .nqBoardOverlay .nqBoardBody{padding-bottom:calc(var(--space-4) + env(safe-area-inset-bottom,0px))}
 .nqBoardOverlay .nqBoardSubmit{position:sticky;bottom:max(var(--space-4),env(safe-area-inset-bottom,0px));z-index:2;scroll-margin-block:var(--space-4);margin-top:var(--space-3,12px)}
+.nqBoardOverlay :is(.nqBoardBody,.nqBoardForm,.nqBoardTemplateFields){gap:var(--space-2,8px)}
 @media (max-width:700px){
-  .nqBoardOverlay :is(.nqBoardBody,.nqBoardForm,.nqBoardTemplateFields){gap:var(--space-2,8px)}
   .nqBoardOverlay .nqBoardSubmit{justify-self:stretch;width:100%}
 }
 
