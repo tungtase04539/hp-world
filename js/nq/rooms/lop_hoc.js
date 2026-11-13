@@ -59,7 +59,7 @@ export function buildCell({tier=1,chalk,lang='vi'}={}) {
     const ctx = notes.image.getContext('2d');
     const paint = () => {
       if (disposed) return;
-      ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,512,512);ctx.textBaseline='top';ctx.textAlign='center';ctx.fillStyle='#3d5b4a';
+      ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,512,512);ctx.textBaseline='top';ctx.fillStyle='#3d5b4a';
       const blocks=[[title,76],[detail,80]].map(([text,size])=>{
         ctx.font='400 '+size+'px "Be Vietnam Pro", sans-serif';
         const width=size===76?480:448;
@@ -69,7 +69,7 @@ export function buildCell({tier=1,chalk,lang='vi'}={}) {
       let y=(512-height)/2;
       for (const {size,width,lines} of blocks) {
         ctx.font='400 '+size+'px "Be Vietnam Pro", sans-serif';
-        for (const t of lines) {drawUiText(ctx,t,256,y,width);y+=size*1.2;}
+        for (const t of lines) {const w=Math.min(width,ctx.measureText(uiPlain(t).trimEnd()).width);drawUiText(ctx,t,(512-w)/2,y,w+1);y+=size*1.2;}
         y+=16;
       }
       notes.needsUpdate=true;
