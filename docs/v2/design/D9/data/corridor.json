@@ -1,0 +1,1773 @@
+{
+ "version": 1,
+ "package": "D9",
+ "consumers": [
+  "M1",
+  "XD7/XB8c (district mix)",
+  "R2 (seam at 10 km)"
+ ],
+ "flag": "?doson=1 (M1 corridor + town), sea zone flag owned by M2; G6b hidden while either is off",
+ "source": "ĐT.353 (Đường Phạm Văn Đồng → Phố Nguyễn Hữu Cầu → Phố Lý Thánh Tông) — OSM, see src/osm_snapshot.json (© OpenStreetMap contributors, ODbL)",
+ "frame": "game xz metres, origin Nhà hát lớn, +x east, +z south",
+ "ringEdge": {
+  "pos": [
+   4780,
+   8792
+  ],
+  "r": 10008,
+  "pathChainageM": 2290
+ },
+ "end": {
+  "pos": [
+   11676,
+   16437
+  ],
+  "r": 20162,
+  "note": "ĐT.353 continues as Phố Lý Thánh Tông into Khu 1"
+ },
+ "lengthM": 11041,
+ "rule": "D9 never invents buildings: footprints come from Overture/OSM (M1 pipeline); D9 types them (familyMix per section) and dresses the road. Only field structures (pond huts, pump houses, aerators) are placed by rule where no footprint exists.",
+ "sections": [
+  {
+   "id": "ds_s1_fringe",
+   "from": 0,
+   "to": 1200,
+   "vi": "Ven đô cuối vành B",
+   "character": "urban_fringe",
+   "evidence": "OSM landuse=residential in 30–90 % of samples",
+   "xs": "xs_dt353_dual",
+   "overlay": "CORR_VILLAGE",
+   "streetClass": "P",
+   "familyMix": {
+    "tube_new": 0.3,
+    "tube_90s": 0.2,
+    "f11_estate": 0.2,
+    "f10_suburban": 0.15,
+    "f12_roadside": 0.15
+   },
+   "f10Context": "ringB_roadside",
+   "setbackM": [
+    0,
+    6
+   ],
+   "median": {
+    "trees": {
+     "sau": 0.5,
+     "bang": 0.5
+    },
+    "spacingM": 12,
+    "shrubs": [
+     "ixora",
+     "duranta"
+    ]
+   },
+   "verge": "sidewalk 3–5 m where footprints front the road, else gravel + ditch",
+   "ground": {
+    "grass_patchy": 0.4,
+    "soil_dry": 0.3,
+    "ds_pond": 0.3
+   },
+   "lamps": {
+    "type": "street.led_4000",
+    "layout": "median double-arm, 35 m"
+   },
+   "start": [
+    4780,
+    8792
+   ],
+   "end": [
+    5536,
+    9716
+   ],
+   "rRange": [
+    10008,
+    11182
+   ],
+   "headingDeg": [
+    133,
+    149
+   ]
+  },
+  {
+   "id": "ds_s2_fields",
+   "from": 1200,
+   "to": 5000,
+   "vi": "Đồng ruộng – đầm nuôi",
+   "character": "open_aquaculture",
+   "evidence": "OSM: no landuse in 88/88 samples, 143 water polygons in the bbox (ponds); quarters Hợp Đức / Tân Thành / Minh Đức nearby",
+   "xs": "xs_dt353_dual",
+   "overlay": "CORR_OPEN",
+   "streetClass": "P",
+   "familyMix": {
+    "f10_suburban": 0.55,
+    "f12_roadside": 0.2,
+    "tube_90s": 0.15,
+    "tube_new": 0.1
+   },
+   "f10Context": "ringB_roadside",
+   "setbackM": [
+    2,
+    15
+   ],
+   "median": {
+    "trees": {
+     "sau": 0.4,
+     "catcut": 0.3,
+     "bang": 0.3
+    },
+    "spacingM": 14,
+    "shrubs": [
+     "duranta"
+    ]
+   },
+   "verge": "paved shoulder 2.5 + gravel 1.5 + ditch 2.0; guardrail where a pond bank is < 4 m from the shoulder",
+   "ground": {
+    "ds_paddy": 0.45,
+    "ds_pond": 0.35,
+    "grass_wild": 0.12,
+    "ds_casuarina_belt": 0.08
+   },
+   "lamps": {
+    "type": "street.led_4000",
+    "layout": "median double-arm, 40 m"
+   },
+   "start": [
+    5536,
+    9716
+   ],
+   "end": [
+    7859,
+    12683
+   ],
+   "rRange": [
+    11182,
+    14920
+   ],
+   "headingDeg": [
+    147,
+    148
+   ]
+  },
+  {
+   "id": "ds_s3_industrial",
+   "from": 5000,
+   "to": 6500,
+   "vi": "Khu công nghiệp",
+   "character": "industrial",
+   "evidence": "OSM landuse=industrial in 48–88 of 88 samples",
+   "xs": "xs_dt353_dual",
+   "overlay": "CORR_INDUSTRIAL",
+   "streetClass": "P",
+   "familyMix": {
+    "port_warehouse": 0.6,
+    "f12_roadside": 0.15,
+    "civic": 0.1,
+    "f10_suburban": 0.15
+   },
+   "setbackM": [
+    12,
+    35
+   ],
+   "median": {
+    "trees": {
+     "sau": 0.5,
+     "xacu": 0.5
+    },
+    "spacingM": 12,
+    "shrubs": [
+     "ixora"
+    ]
+   },
+   "verge": "grass verge 4–8 m to a boundary wall",
+   "ground": {
+    "grass_lawn_b": 0.5,
+    "gravel_crushed_grey": 0.2,
+    "road_concrete_slab_b": 0.3
+   },
+   "lamps": {
+    "type": "street.led_5000",
+    "layout": "median double-arm, 35 m"
+   },
+   "start": [
+    7859,
+    12683
+   ],
+   "end": [
+    8817,
+    13810
+   ],
+   "rRange": [
+    14920,
+    16384
+   ],
+   "headingDeg": [
+    146,
+    135
+   ]
+  },
+  {
+   "id": "ds_s4_resort",
+   "from": 6500,
+   "to": 8000,
+   "vi": "Cửa ngõ khu nghỉ – chân đồi",
+   "character": "resort_approach",
+   "evidence": "OSM golf_course in up to 44/88 samples, residential rising; road turns from heading 140° to 107°",
+   "xs": "xs_dt353_dual",
+   "overlay": "CORR_RESORT",
+   "streetClass": "P",
+   "familyMix": {
+    "f11_estate": 0.4,
+    "tube_new": 0.2,
+    "fr_villa": 0.1,
+    "f10_suburban": 0.2,
+    "f12_roadside": 0.1
+   },
+   "setbackM": [
+    3,
+    20
+   ],
+   "median": {
+    "trees": {
+     "cau": 0.5,
+     "bang": 0.5
+    },
+    "spacingM": 10,
+    "shrubs": [
+     "ixora",
+     "duranta"
+    ]
+   },
+   "verge": "landscaped grass + bougainvillea hedge; green mesh fence 3 m along the golf course (no sign, no emblem)",
+   "ground": {
+    "grass_lawn_a": 0.6,
+    "ds_pine_wood": 0.25,
+    "ds_pond": 0.15
+   },
+   "lamps": {
+    "type": "street.led_4000",
+    "layout": "median double-arm, 35 m"
+   },
+   "start": [
+    8817,
+    13810
+   ],
+   "end": [
+    9853,
+    14815
+   ],
+   "rRange": [
+    16384,
+    17792
+   ],
+   "headingDeg": [
+    137,
+    125
+   ]
+  },
+  {
+   "id": "ds_s5_town",
+   "from": 8000,
+   "to": 9500,
+   "vi": "Thị trấn Đồ Sơn (Ngọc Xuyên – Hải Sơn)",
+   "character": "town",
+   "evidence": "OSM residential 50–75 of 88 samples, Công viên Đầm Vuông park beside the road",
+   "xs": "xs_town_dual",
+   "overlay": "TOWN_MAIN",
+   "streetClass": "S",
+   "familyMix": {
+    "tube_90s": 0.3,
+    "tube_new": 0.25,
+    "tube_old": 0.1,
+    "f10_suburban": 0.1,
+    "civic": 0.08,
+    "market": 0.04,
+    "f12_roadside": 0.08,
+    "temple": 0.05
+   },
+   "setbackM": [
+    0,
+    3
+   ],
+   "median": {
+    "trees": {
+     "bang": 0.6,
+     "phuong": 0.4
+    },
+    "spacingM": 10,
+    "shrubs": [
+     "ixora"
+    ]
+   },
+   "verge": "XD3 class S sidewalk 4–6 m",
+   "ground": {
+    "paver_square_40_pattern_b": 0.6,
+    "paver_terrazzo_tile_a": 0.4
+   },
+   "lamps": {
+    "type": "street.sodium|street.led_4000",
+    "layout": "kerb poles both sides, 30 m"
+   },
+   "start": [
+    9853,
+    14815
+   ],
+   "end": [
+    11269,
+    15231
+   ],
+   "rRange": [
+    17792,
+    18947
+   ],
+   "headingDeg": [
+    110,
+    105
+   ]
+  },
+  {
+   "id": "ds_s6_seaside",
+   "from": 9500,
+   "to": 11041,
+   "vi": "Vào Khu 1 (Lý Thánh Tông)",
+   "character": "seaside_town",
+   "evidence": "OSM residential + wood (hills); ends at the Vạn Hương roundabout area",
+   "xs": "xs_town_dual",
+   "overlay": "SEASIDE_TOWN",
+   "streetClass": "S",
+   "familyMix": {
+    "ds_coast_guesthouse": 0.3,
+    "tube_new": 0.2,
+    "tube_90s": 0.15,
+    "ds_coast_hotel_block": 0.1,
+    "ds_seafood_hall": 0.1,
+    "fr_villa": 0.08,
+    "f12_roadside": 0.07
+   },
+   "setbackM": [
+    0,
+    5
+   ],
+   "median": {
+    "trees": {
+     "bang": 0.5,
+     "ds_phi_lao": 0.5
+    },
+    "spacingM": 10,
+    "shrubs": [
+     "ixora"
+    ]
+   },
+   "verge": "XD3 class S sidewalk + WATERFRONT where the sea is ≤ 25 m",
+   "ground": {
+    "paver_terrazzo_tile_a": 0.5,
+    "paver_brick_herringbone_b": 0.5
+   },
+   "lamps": {
+    "type": "street.led_4000",
+    "layout": "kerb poles, 30 m; promenade poles 20 m"
+   },
+   "start": [
+    11269,
+    15231
+   ],
+   "end": [
+    11676,
+    16437
+   ],
+   "rRange": [
+    18947,
+    20162
+   ],
+   "headingDeg": [
+    105,
+    121
+   ]
+  }
+ ],
+ "kmPosts": [
+  {
+   "s": 1000,
+   "pos": [
+    5420,
+    9553
+   ],
+   "headingDeg": 142,
+   "plateKm": 10
+  },
+  {
+   "s": 2000,
+   "pos": [
+    6031,
+    10335
+   ],
+   "headingDeg": 146,
+   "plateKm": 9
+  },
+  {
+   "s": 3000,
+   "pos": [
+    6650,
+    11106
+   ],
+   "headingDeg": 140,
+   "plateKm": 8
+  },
+  {
+   "s": 4000,
+   "pos": [
+    7277,
+    11882
+   ],
+   "headingDeg": 141,
+   "plateKm": 7
+  },
+  {
+   "s": 5000,
+   "pos": [
+    7859,
+    12683
+   ],
+   "headingDeg": 147,
+   "plateKm": 6
+  },
+  {
+   "s": 6000,
+   "pos": [
+    8481,
+    13439
+   ],
+   "headingDeg": 140,
+   "plateKm": 5
+  },
+  {
+   "s": 7000,
+   "pos": [
+    9138,
+    14186
+   ],
+   "headingDeg": 138,
+   "plateKm": 4
+  },
+  {
+   "s": 8000,
+   "pos": [
+    9853,
+    14815
+   ],
+   "headingDeg": 122,
+   "plateKm": 3
+  },
+  {
+   "s": 9000,
+   "pos": [
+    10790,
+    15086
+   ],
+   "headingDeg": 106,
+   "plateKm": 2
+  },
+  {
+   "s": 10000,
+   "pos": [
+    11450,
+    15578
+   ],
+   "headingDeg": 192,
+   "plateKm": 1
+  }
+ ],
+ "features": [
+  {
+   "kind": "bridge",
+   "name": "Đường Phạm Văn Đồng",
+   "osm": "way/755897603",
+   "s": 1110,
+   "lenM": 26,
+   "pos": [
+    5490,
+    9638
+   ],
+   "note": "small bridge over a canal: same lanes, parapet 1.1 m, no median planting on the deck"
+  },
+  {
+   "kind": "junction",
+   "name": "Phố Tư Thủy",
+   "osm": "way/1111164158",
+   "highway": "secondary",
+   "s": 2050,
+   "pos": [
+    6064,
+    10374
+   ]
+  },
+  {
+   "kind": "junction",
+   "name": "Đường bộ ven biển Hải Phòng",
+   "osm": "way/1121014290",
+   "highway": "primary",
+   "s": 4920,
+   "pos": [
+    7816,
+    12615
+   ]
+  },
+  {
+   "kind": "junction",
+   "name": "Đường tỉnh 361",
+   "osm": "way/751552053",
+   "highway": "primary",
+   "s": 7740,
+   "pos": [
+    9635,
+    14696
+   ]
+  },
+  {
+   "kind": "junction",
+   "name": "Phố Lý Thánh Tông",
+   "osm": "way/1121014310",
+   "highway": "secondary",
+   "s": 8720,
+   "pos": [
+    10524,
+    15006
+   ]
+  },
+  {
+   "kind": "junction",
+   "name": "Phố Lý Thánh Tông",
+   "osm": "way/405076974",
+   "highway": "secondary",
+   "s": 10660,
+   "pos": [
+    11366,
+    16228
+   ]
+  },
+  {
+   "kind": "junction",
+   "name": "Lý Thánh Tông",
+   "osm": "way/1103021291",
+   "highway": "secondary",
+   "s": 10660,
+   "pos": [
+    11366,
+    16228
+   ]
+  },
+  {
+   "kind": "junction",
+   "name": "Phố Yết Kiêu",
+   "osm": "way/1103021285",
+   "highway": "secondary",
+   "s": 11040,
+   "pos": [
+    11675,
+    16436
+   ]
+  },
+  {
+   "kind": "junction",
+   "name": "Phố Lý Thái Tổ",
+   "osm": "way/1414670500",
+   "highway": "secondary",
+   "s": 11040,
+   "pos": [
+    11675,
+    16436
+   ]
+  }
+ ],
+ "quarters": [
+  {
+   "name": "Nam Đồ Sơn",
+   "nearChainage": 4000,
+   "distM": 76
+  },
+  {
+   "name": "Đồ Sơn",
+   "nearChainage": 9060,
+   "distM": 131
+  },
+  {
+   "name": "Tân Thành",
+   "nearChainage": 4290,
+   "distM": 663
+  },
+  {
+   "name": "Hợp Đức",
+   "nearChainage": 3540,
+   "distM": 740
+  },
+  {
+   "name": "Minh Đức",
+   "nearChainage": 5200,
+   "distM": 930
+  },
+  {
+   "name": "Ngọc Xuyên",
+   "nearChainage": 8530,
+   "distM": 67
+  },
+  {
+   "name": "Hải Sơn",
+   "nearChainage": 10110,
+   "distM": 302
+  },
+  {
+   "name": "Vạn Hương",
+   "nearChainage": 11040,
+   "distM": 1292
+  }
+ ],
+ "busStopsProposal": [
+  {
+   "id": "stop.ds.corr_1",
+   "s": 2035,
+   "pos": [
+    6054,
+    10362
+   ],
+   "near": "Phố Tư Thủy"
+  },
+  {
+   "id": "stop.ds.corr_2",
+   "s": 4905,
+   "pos": [
+    7807,
+    12602
+   ],
+   "near": "Đường bộ ven biển Hải Phòng"
+  },
+  {
+   "id": "stop.ds.corr_3",
+   "s": 7725,
+   "pos": [
+    9621,
+    14691
+   ],
+   "near": "Đường tỉnh 361"
+  },
+  {
+   "id": "stop.ds.corr_4",
+   "s": 10645,
+   "pos": [
+    11366,
+    16213
+   ],
+   "near": "Phố Lý Thánh Tông"
+  }
+ ],
+ "path50": [
+  [
+   4780,
+   8792,
+   0
+  ],
+  [
+   4814,
+   8828,
+   50
+  ],
+  [
+   4855,
+   8857,
+   100
+  ],
+  [
+   4883,
+   8898,
+   150
+  ],
+  [
+   4909,
+   8940,
+   200
+  ],
+  [
+   4936,
+   8983,
+   250
+  ],
+  [
+   4964,
+   9024,
+   300
+  ],
+  [
+   4997,
+   9062,
+   350
+  ],
+  [
+   5029,
+   9100,
+   400
+  ],
+  [
+   5060,
+   9140,
+   450
+  ],
+  [
+   5091,
+   9179,
+   500
+  ],
+  [
+   5123,
+   9217,
+   550
+  ],
+  [
+   5161,
+   9249,
+   600
+  ],
+  [
+   5200,
+   9280,
+   650
+  ],
+  [
+   5232,
+   9319,
+   700
+  ],
+  [
+   5264,
+   9358,
+   750
+  ],
+  [
+   5295,
+   9397,
+   800
+  ],
+  [
+   5327,
+   9436,
+   850
+  ],
+  [
+   5358,
+   9474,
+   900
+  ],
+  [
+   5389,
+   9513,
+   950
+  ],
+  [
+   5420,
+   9553,
+   1000
+  ],
+  [
+   5452,
+   9592,
+   1050
+  ],
+  [
+   5484,
+   9630,
+   1100
+  ],
+  [
+   5510,
+   9672,
+   1150
+  ],
+  [
+   5536,
+   9716,
+   1200
+  ],
+  [
+   5563,
+   9758,
+   1250
+  ],
+  [
+   5594,
+   9797,
+   1300
+  ],
+  [
+   5626,
+   9835,
+   1350
+  ],
+  [
+   5657,
+   9874,
+   1400
+  ],
+  [
+   5688,
+   9913,
+   1450
+  ],
+  [
+   5720,
+   9951,
+   1500
+  ],
+  [
+   5760,
+   9980,
+   1550
+  ],
+  [
+   5797,
+   10013,
+   1600
+  ],
+  [
+   5829,
+   10052,
+   1650
+  ],
+  [
+   5860,
+   10091,
+   1700
+  ],
+  [
+   5891,
+   10130,
+   1750
+  ],
+  [
+   5923,
+   10169,
+   1800
+  ],
+  [
+   5954,
+   10208,
+   1850
+  ],
+  [
+   5985,
+   10247,
+   1900
+  ],
+  [
+   6009,
+   10291,
+   1950
+  ],
+  [
+   6031,
+   10335,
+   2000
+  ],
+  [
+   6064,
+   10374,
+   2050
+  ],
+  [
+   6096,
+   10412,
+   2100
+  ],
+  [
+   6127,
+   10450,
+   2150
+  ],
+  [
+   6163,
+   10484,
+   2200
+  ],
+  [
+   6200,
+   10515,
+   2250
+  ],
+  [
+   6222,
+   10560,
+   2300
+  ],
+  [
+   6258,
+   10591,
+   2350
+  ],
+  [
+   6288,
+   10629,
+   2400
+  ],
+  [
+   6313,
+   10672,
+   2450
+  ],
+  [
+   6340,
+   10715,
+   2500
+  ],
+  [
+   6371,
+   10754,
+   2550
+  ],
+  [
+   6401,
+   10794,
+   2600
+  ],
+  [
+   6432,
+   10833,
+   2650
+  ],
+  [
+   6463,
+   10871,
+   2700
+  ],
+  [
+   6494,
+   10911,
+   2750
+  ],
+  [
+   6525,
+   10950,
+   2800
+  ],
+  [
+   6556,
+   10989,
+   2850
+  ],
+  [
+   6588,
+   11028,
+   2900
+  ],
+  [
+   6619,
+   11068,
+   2950
+  ],
+  [
+   6650,
+   11106,
+   3000
+  ],
+  [
+   6682,
+   11145,
+   3050
+  ],
+  [
+   6713,
+   11184,
+   3100
+  ],
+  [
+   6745,
+   11223,
+   3150
+  ],
+  [
+   6777,
+   11262,
+   3200
+  ],
+  [
+   6809,
+   11301,
+   3250
+  ],
+  [
+   6843,
+   11338,
+   3300
+  ],
+  [
+   6879,
+   11372,
+   3350
+  ],
+  [
+   6915,
+   11405,
+   3400
+  ],
+  [
+   6943,
+   11446,
+   3450
+  ],
+  [
+   6968,
+   11489,
+   3500
+  ],
+  [
+   6995,
+   11531,
+   3550
+  ],
+  [
+   7026,
+   11570,
+   3600
+  ],
+  [
+   7057,
+   11609,
+   3650
+  ],
+  [
+   7089,
+   11648,
+   3700
+  ],
+  [
+   7120,
+   11687,
+   3750
+  ],
+  [
+   7152,
+   11726,
+   3800
+  ],
+  [
+   7183,
+   11765,
+   3850
+  ],
+  [
+   7215,
+   11804,
+   3900
+  ],
+  [
+   7247,
+   11843,
+   3950
+  ],
+  [
+   7277,
+   11882,
+   4000
+  ],
+  [
+   7309,
+   11921,
+   4050
+  ],
+  [
+   7341,
+   11959,
+   4100
+  ],
+  [
+   7373,
+   11998,
+   4150
+  ],
+  [
+   7404,
+   12036,
+   4200
+  ],
+  [
+   7437,
+   12073,
+   4250
+  ],
+  [
+   7477,
+   12102,
+   4300
+  ],
+  [
+   7495,
+   12149,
+   4350
+  ],
+  [
+   7525,
+   12189,
+   4400
+  ],
+  [
+   7554,
+   12230,
+   4450
+  ],
+  [
+   7587,
+   12266,
+   4500
+  ],
+  [
+   7623,
+   12300,
+   4550
+  ],
+  [
+   7652,
+   12340,
+   4600
+  ],
+  [
+   7677,
+   12384,
+   4650
+  ],
+  [
+   7699,
+   12429,
+   4700
+  ],
+  [
+   7722,
+   12473,
+   4750
+  ],
+  [
+   7746,
+   12517,
+   4800
+  ],
+  [
+   7775,
+   12558,
+   4850
+  ],
+  [
+   7804,
+   12598,
+   4900
+  ],
+  [
+   7832,
+   12640,
+   4950
+  ],
+  [
+   7859,
+   12683,
+   5000
+  ],
+  [
+   7886,
+   12724,
+   5050
+  ],
+  [
+   7920,
+   12759,
+   5100
+  ],
+  [
+   7957,
+   12790,
+   5150
+  ],
+  [
+   7975,
+   12837,
+   5200
+  ],
+  [
+   8016,
+   12864,
+   5250
+  ],
+  [
+   8049,
+   12902,
+   5300
+  ],
+  [
+   8078,
+   12942,
+   5350
+  ],
+  [
+   8096,
+   12988,
+   5400
+  ],
+  [
+   8128,
+   13027,
+   5450
+  ],
+  [
+   8163,
+   13063,
+   5500
+  ],
+  [
+   8196,
+   13100,
+   5550
+  ],
+  [
+   8237,
+   13127,
+   5600
+  ],
+  [
+   8272,
+   13162,
+   5650
+  ],
+  [
+   8304,
+   13200,
+   5700
+  ],
+  [
+   8336,
+   13239,
+   5750
+  ],
+  [
+   8369,
+   13277,
+   5800
+  ],
+  [
+   8396,
+   13318,
+   5850
+  ],
+  [
+   8417,
+   13362,
+   5900
+  ],
+  [
+   8450,
+   13401,
+   5950
+  ],
+  [
+   8481,
+   13439,
+   6000
+  ],
+  [
+   8514,
+   13477,
+   6050
+  ],
+  [
+   8546,
+   13515,
+   6100
+  ],
+  [
+   8579,
+   13554,
+   6150
+  ],
+  [
+   8611,
+   13592,
+   6200
+  ],
+  [
+   8643,
+   13630,
+   6250
+  ],
+  [
+   8676,
+   13667,
+   6300
+  ],
+  [
+   8711,
+   13703,
+   6350
+  ],
+  [
+   8746,
+   13739,
+   6400
+  ],
+  [
+   8781,
+   13774,
+   6450
+  ],
+  [
+   8817,
+   13810,
+   6500
+  ],
+  [
+   8851,
+   13846,
+   6550
+  ],
+  [
+   8884,
+   13884,
+   6600
+  ],
+  [
+   8917,
+   13922,
+   6650
+  ],
+  [
+   8947,
+   13961,
+   6700
+  ],
+  [
+   8966,
+   14007,
+   6750
+  ],
+  [
+   8995,
+   14047,
+   6800
+  ],
+  [
+   9028,
+   14085,
+   6850
+  ],
+  [
+   9062,
+   14122,
+   6900
+  ],
+  [
+   9100,
+   14154,
+   6950
+  ],
+  [
+   9138,
+   14186,
+   7000
+  ],
+  [
+   9165,
+   14227,
+   7050
+  ],
+  [
+   9189,
+   14269,
+   7100
+  ],
+  [
+   9231,
+   14295,
+   7150
+  ],
+  [
+   9244,
+   14342,
+   7200
+  ],
+  [
+   9276,
+   14380,
+   7250
+  ],
+  [
+   9309,
+   14418,
+   7300
+  ],
+  [
+   9343,
+   14455,
+   7350
+  ],
+  [
+   9378,
+   14491,
+   7400
+  ],
+  [
+   9413,
+   14526,
+   7450
+  ],
+  [
+   9449,
+   14560,
+   7500
+  ],
+  [
+   9486,
+   14593,
+   7550
+  ],
+  [
+   9526,
+   14625,
+   7600
+  ],
+  [
+   9570,
+   14643,
+   7650
+  ],
+  [
+   9607,
+   14671,
+   7700
+  ],
+  [
+   9644,
+   14699,
+   7750
+  ],
+  [
+   9692,
+   14715,
+   7800
+  ],
+  [
+   9731,
+   14743,
+   7850
+  ],
+  [
+   9770,
+   14767,
+   7900
+  ],
+  [
+   9815,
+   14782,
+   7950
+  ],
+  [
+   9853,
+   14815,
+   8000
+  ],
+  [
+   9898,
+   14833,
+   8050
+  ],
+  [
+   9949,
+   14829,
+   8100
+  ],
+  [
+   9986,
+   14862,
+   8150
+  ],
+  [
+   10032,
+   14878,
+   8200
+  ],
+  [
+   10081,
+   14893,
+   8250
+  ],
+  [
+   10129,
+   14907,
+   8300
+  ],
+  [
+   10178,
+   14908,
+   8350
+  ],
+  [
+   10225,
+   14918,
+   8400
+  ],
+  [
+   10265,
+   14947,
+   8450
+  ],
+  [
+   10313,
+   14959,
+   8500
+  ],
+  [
+   10362,
+   14955,
+   8550
+  ],
+  [
+   10410,
+   14969,
+   8600
+  ],
+  [
+   10458,
+   14983,
+   8650
+  ],
+  [
+   10505,
+   14997,
+   8700
+  ],
+  [
+   10551,
+   15018,
+   8750
+  ],
+  [
+   10597,
+   15038,
+   8800
+  ],
+  [
+   10644,
+   15053,
+   8850
+  ],
+  [
+   10693,
+   15064,
+   8900
+  ],
+  [
+   10742,
+   15075,
+   8950
+  ],
+  [
+   10790,
+   15086,
+   9000
+  ],
+  [
+   10838,
+   15103,
+   9050
+  ],
+  [
+   10885,
+   15121,
+   9100
+  ],
+  [
+   10931,
+   15140,
+   9150
+  ],
+  [
+   10978,
+   15155,
+   9200
+  ],
+  [
+   11026,
+   15169,
+   9250
+  ],
+  [
+   11074,
+   15181,
+   9300
+  ],
+  [
+   11123,
+   15194,
+   9350
+  ],
+  [
+   11172,
+   15206,
+   9400
+  ],
+  [
+   11220,
+   15219,
+   9450
+  ],
+  [
+   11269,
+   15231,
+   9500
+  ],
+  [
+   11317,
+   15245,
+   9550
+  ],
+  [
+   11365,
+   15258,
+   9600
+  ],
+  [
+   11413,
+   15273,
+   9650
+  ],
+  [
+   11452,
+   15300,
+   9700
+  ],
+  [
+   11479,
+   15342,
+   9750
+  ],
+  [
+   11498,
+   15386,
+   9800
+  ],
+  [
+   11488,
+   15433,
+   9850
+  ],
+  [
+   11471,
+   15480,
+   9900
+  ],
+  [
+   11461,
+   15529,
+   9950
+  ],
+  [
+   11450,
+   15578,
+   10000
+  ],
+  [
+   11439,
+   15627,
+   10050
+  ],
+  [
+   11429,
+   15676,
+   10100
+  ],
+  [
+   11419,
+   15724,
+   10150
+  ],
+  [
+   11409,
+   15773,
+   10200
+  ],
+  [
+   11408,
+   15823,
+   10250
+  ],
+  [
+   11406,
+   15873,
+   10300
+  ],
+  [
+   11401,
+   15923,
+   10350
+  ],
+  [
+   11395,
+   15972,
+   10400
+  ],
+  [
+   11389,
+   16022,
+   10450
+  ],
+  [
+   11372,
+   16070,
+   10500
+  ],
+  [
+   11367,
+   16119,
+   10550
+  ],
+  [
+   11367,
+   16168,
+   10600
+  ],
+  [
+   11366,
+   16218,
+   10650
+  ],
+  [
+   11385,
+   16257,
+   10700
+  ],
+  [
+   11428,
+   16283,
+   10750
+  ],
+  [
+   11470,
+   16310,
+   10800
+  ],
+  [
+   11513,
+   16336,
+   10850
+  ],
+  [
+   11555,
+   16363,
+   10900
+  ],
+  [
+   11598,
+   16389,
+   10950
+  ],
+  [
+   11640,
+   16416,
+   11000
+  ],
+  [
+   11676,
+   16437,
+   11041
+  ]
+ ]
+}

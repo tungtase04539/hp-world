@@ -1,0 +1,310 @@
+{
+ "version": 1,
+ "package": "D9",
+ "schema": "XD3 street_rules.json \"overlays\" (mult multiplies XD3 class bases) + D9 items",
+ "consumers": [
+  "M1 (corridor/town)",
+  "M2 (SEAFRONT, FISHING_VILLAGE)",
+  "XB5 street generator (same passes, same clearance.js)"
+ ],
+ "overlays": {
+  "CORR_OPEN": {
+   "when": "corridor chainage in an open section and no footprint within 25 m of the kerb on that side",
+   "mult": {
+    "signs": 0.1,
+    "awnings": 0.1,
+    "umbrellas": 0.2,
+    "quan": 0.15,
+    "bikes": 0.1,
+    "clutter": 0.2,
+    "wires": 0.3
+   },
+   "poles": "MV line only: pole_round_12 every 45–60 m on one side (side flips at most twice per section), 3 conductors, no bundles; LV drop + XD3 strands only within 30 m of a house",
+   "items": {
+    "ds_km_post": {
+     "perKm": 1,
+     "rule": "every whole km of chainage from the Nhà hát (ĐT.353 counts from the city): right side of each carriageway, 0.6 m outside the shoulder"
+    },
+    "ds_guardrail_w": {
+     "rule": "pond or ditch within 4 m of the shoulder edge, length = exposure + 8 m"
+    },
+    "ds_pond_hut": {
+     "perPond": [
+      0,
+      1
+     ],
+     "minPondM2": 1500
+    },
+    "ds_aerator": {
+     "perPond": [
+      1,
+      4
+     ],
+     "minPondM2": 800,
+     "hours": "18:00–07:00 running (splash cards), day 40 % running"
+    },
+    "ds_pond_lamp": {
+     "perPond": [
+      0,
+      2
+     ],
+     "night": true
+    },
+    "ds_roadside_shrine": {
+     "perKm": 0.6
+    },
+    "ds_pump_house": {
+     "perKm": 0.4,
+     "rule": "beside a canal crossing"
+    },
+    "ds_bus_shelter_rural": {
+     "perKm": 0.6,
+     "rule": "both carriageways, offset 15 m before a village lane junction"
+    },
+    "ds_casuarina_row": {
+     "rule": "field edges at 30–120 m from the road, rows 40–200 m long, 2–3 m spacing"
+    }
+   }
+  },
+  "CORR_VILLAGE": {
+   "when": "footprints front the road (≤ 25 m) in S1/S2/S5",
+   "mult": {
+    "signs": 0.8,
+    "awnings": 0.8,
+    "umbrellas": 0.6,
+    "quan": 0.9,
+    "bikes": 0.7,
+    "clutter": 0.8
+   },
+   "items": {
+    "ds_seafood_stand": {
+     "perKm": 1.5
+    },
+    "ds_fruit_stand": {
+     "perKm": 1,
+     "xd3": "cart_fruit"
+    },
+    "f12_petrol": {
+     "perKm": 0.25,
+     "rule": "one per carriageway side every ≥ 3 km; f12 small roadside variant; plain fascia band, no emblem"
+    },
+    "ds_roadside_shrine": {
+     "perKm": 0.8
+    },
+    "ds_bus_shelter_rural": {
+     "perKm": 0.8
+    }
+   }
+  },
+  "CORR_INDUSTRIAL": {
+   "when": "S3",
+   "mult": {
+    "signs": 0.2,
+    "awnings": 0.1,
+    "umbrellas": 0.1,
+    "quan": 0.3,
+    "bikes": 0.4,
+    "clutter": 0.4
+   },
+   "items": {
+    "ds_boundary_wall": {
+     "rule": "continuous along lot fronts, 2.2–2.5 m render + 0.6 m steel bar top, piers every 3 m"
+    },
+    "ds_factory_gate": {
+     "perKm": 4,
+     "rule": "sliding steel gate 8–12 m + guard booth (f12 kiosk \"booth\", no insignia)"
+    },
+    "ds_truck_bay": {
+     "perKm": 1,
+     "rule": "lay-by 40 × 4 m with 1–3 parked container trucks (D7 kit)"
+    },
+    "ds_bus_shelter_rural": {
+     "perKm": 1,
+     "rule": "opposite factory gates (shift buses)"
+    }
+   }
+  },
+  "CORR_RESORT": {
+   "when": "S4 + roads to the resort hills",
+   "mult": {
+    "signs": 0.3,
+    "awnings": 0.3,
+    "quan": 0.3,
+    "bikes": 0.3,
+    "clutter": 0.2,
+    "wires": 0.2
+   },
+   "items": {
+    "ds_mesh_fence_green": {
+     "rule": "along golf/landscaped lots, 3.0 m green steel mesh, posts every 3 m, NO sign or emblem"
+    },
+    "ds_bougainvillea_hedge": {
+     "rule": "verge hedge 1.2 m, 60 % of the length"
+    },
+    "ds_bus_shelter_rural": {
+     "perKm": 0.5
+    }
+   }
+  },
+  "TOWN_MAIN": {
+   "when": "S5 + town streets class S/T",
+   "base": "XD3 class S/T defaults",
+   "mult": {
+    "quan": 1.2,
+    "umbrellas": 1.1
+   },
+   "items": {
+    "ds_seafood_stand": {
+     "perKm": 3
+    },
+    "ds_roadside_shrine": {
+     "perKm": 0.4
+    }
+   }
+  },
+  "SEASIDE_TOWN": {
+   "when": "S6 + town streets within 400 m of the coastline",
+   "base": "XD3 class S/T defaults",
+   "mult": {
+    "quan": 1.4,
+    "umbrellas": 1.4,
+    "bikes": 1.2,
+    "signs": 1.1
+   },
+   "items": {
+    "ds_seafood_stand": {
+     "perKm": 4
+    },
+    "ds_float_rental_rack": {
+     "perKm": 2,
+     "rule": "only on streets leading to a beach"
+    }
+   },
+   "hotelSigns": "XD3 lightbox words KHÁCH SẠN / NHÀ NGHỈ / HẢI SẢN only (generic), no names"
+  },
+  "SEAFRONT": {
+   "when": "promenade side of xs_seafront and any road whose sea side is ≤ 25 m from the coastline",
+   "base": "XD3 WATERFRONT (signs 0, awnings 0 on the sea side, no wires on the sea side)",
+   "mult": {
+    "quan": 1.5,
+    "umbrellas": 1.2,
+    "bikes": 0.3
+   },
+   "items": {
+    "ds_promenade_lamp": {
+     "spacingM": 20
+    },
+    "ds_bench_seafront": {
+     "spacingM": 25
+    },
+    "ds_kiosk_beach": {
+     "perKm": 8,
+     "rule": "rows of 2–4, gap 0.6 m, never in front of a beach stair"
+    },
+    "ds_shower_row": {
+     "spacingM": 120
+    },
+    "ds_beach_stair": {
+     "spacingM": [
+      60,
+      120
+     ]
+    },
+    "ds_bin_pair": {
+     "spacingM": 40
+    }
+   }
+  },
+  "HILL_ROAD": {
+   "when": "xs_hill_road roads",
+   "mult": {
+    "signs": 0,
+    "awnings": 0,
+    "quan": 0.1,
+    "bikes": 0.05,
+    "clutter": 0.1,
+    "wires": 0.4
+   },
+   "items": {
+    "ds_guardrail_w": {
+     "rule": "downhill side, continuous where slope > 1:3"
+    },
+    "ds_viewpoint_layby": {
+     "spacingM": [
+      400,
+      600
+     ],
+     "rule": "on the sea side, 25 × 4 m, railing + 2 benches"
+    },
+    "ds_mirror_bend": {
+     "rule": "convex mirror at bends with radius < 40 m"
+    }
+   }
+  },
+  "FISHING_VILLAGE": {
+   "when": "Ngọc Hải side lanes within 300 m of the fishing landing (coast.json landing)",
+   "base": "XD3 class R",
+   "mult": {
+    "signs": 0.3,
+    "awnings": 0.5,
+    "bikes": 0.6
+   },
+   "items": {
+    "ds_net_rack": {
+     "perHouse": [
+      0,
+      1
+     ]
+    },
+    "ds_drying_rack": {
+     "perHouse": [
+      0,
+      2
+     ],
+     "hours": "07:00–17:00, not in rain"
+    },
+    "ds_basket_stack": {
+     "perHouse": [
+      0,
+      2
+     ]
+    },
+    "ds_boat_on_blocks": {
+     "perKm": 6,
+     "rule": "yards and lane ends, ds_boat_skiff hull on wooden blocks"
+    }
+   }
+  }
+ },
+ "seeds": "hash32(XB1 signature | side id, slot, pass, \"d9\") → sfc32; never Math.random (XD3 rule)",
+ "caps": {
+  "T3": {
+   "corridorItemsPerCell": 220,
+   "aerators": 60,
+   "pondLamps": 40
+  },
+  "T2": {
+   "corridorItemsPerCell": 180,
+   "aerators": 40,
+   "pondLamps": 30
+  },
+  "T2M": {
+   "corridorItemsPerCell": 90,
+   "aerators": 16,
+   "pondLamps": 16,
+   "note": "field items beyond 120 m as cards"
+  },
+  "T1": {
+   "corridorItemsPerCell": 50,
+   "aerators": 0,
+   "pondLamps": 8,
+   "note": "aerators only as cards ≤ 60 m; huts/pump houses LOD1 boxes"
+  },
+  "T0": {
+   "corridorItemsPerCell": 20,
+   "aerators": 0,
+   "pondLamps": 0
+  }
+ },
+ "priority": "wires > poles > km posts > guardrails > shelters > signs > awnings > umbrellas > field structures > quán > clutter > decals (T1 is a subset of T3)"
+}

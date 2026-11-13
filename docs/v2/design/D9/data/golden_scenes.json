@@ -1,0 +1,113 @@
+{
+ "version": 1,
+ "package": "D9",
+ "consumers": [
+  "H4",
+  "X0c (golden list, Đồ Sơn extension)"
+ ],
+ "note": "eye = [x, z, height above ground]; heights resolved in game by surfaceY",
+ "scenes": [
+  {
+   "id": "DS1",
+   "vi": "Đường ra Đồ Sơn buổi sáng",
+   "at": "corridor chainage 3000 m, right shoulder, looking along the road",
+   "time": "08:30",
+   "weather": "clear",
+   "ref": "img/ds_concept_corridor_day.png",
+   "eye": [
+    6650,
+    11106,
+    1.6
+   ],
+   "lookDir": [
+    0.64,
+    0.768
+   ]
+  },
+  {
+   "id": "DS2",
+   "vi": "Kè Khu 1 sau mưa",
+   "at": "promenade of ds_beach_khu1_b, eye 1.6 m, looking north along the beach",
+   "time": "10:00",
+   "weather": "cloudy",
+   "ref": "img/ds_concept_khu1_promenade.png",
+   "eye": [
+    11559,
+    17710,
+    1.6
+   ],
+   "lookDir": [
+    -0.438,
+    -0.899
+   ]
+  },
+  {
+   "id": "DS3",
+   "vi": "Bình minh bãi Khu 2",
+   "at": "ds_beach_khu2 dry sand, looking along the seaward normal (sunrise over the sea)",
+   "time": "05:45",
+   "weather": "fog",
+   "ref": "img/ds_concept_khu2_beach.png",
+   "eye": [
+    11826,
+    18969,
+    1.6
+   ],
+   "lookDir": [
+    0.973,
+    -0.229
+   ]
+  },
+  {
+   "id": "DS4",
+   "vi": "Bến cá rạng sáng",
+   "at": "ds_fishing_landing",
+   "time": "05:45",
+   "weather": "fog",
+   "ref": "img/ds_concept_wharf_dawn_r2.png",
+   "eye": [
+    12354,
+    15244,
+    1.6
+   ],
+   "lookDir": [
+    0.784,
+    0.62
+   ]
+  },
+  {
+   "id": "DS5",
+   "vi": "Kè đêm + quán hải sản",
+   "at": "promenade Khu 1, looking toward Hòn Dấu",
+   "time": "21:00",
+   "weather": "humid",
+   "ref": "img/ds_concept_promenade_night.png",
+   "eye": [
+    11536,
+    17720,
+    1.6
+   ],
+   "lookDir": [
+    0.586,
+    0.811
+   ]
+  },
+  {
+   "id": "DS6",
+   "vi": "Hòn Dấu hoàng hôn",
+   "at": "Khu 3 shore looking at the lighthouse",
+   "time": "17:40",
+   "weather": "clear",
+   "ref": "img/ds_concept_island_light.png",
+   "eye": [
+    12896,
+    19607,
+    1.6
+   ],
+   "lookDir": [
+    0.587,
+    0.809
+   ]
+  }
+ ]
+}
