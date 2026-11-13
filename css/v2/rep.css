@@ -29,7 +29,6 @@
 .v2-rep-roadmap ul { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
 .v2-rep-roadmap li { display:flex; justify-content:space-between; gap:8px; min-height:28px; align-items:center; color:var(--ink-2,#595959); }
 .v2-rep-roadmap li[data-met="true"] { color:var(--ink,#222); font-weight:600; }
-.v2-rep-roadmap li[data-met="true"]::before { content:"¹3"; margin-right:6px; }
 .v2-rep-roadmap li[data-met] > span:first-child { flex:1 1 auto; }
 .v2-rep-player { gap:6px; color:var(--ink,#222); }
 .v2-rep-player h3,.v2-rep-player p { margin:0; }
