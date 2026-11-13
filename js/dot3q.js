@@ -1,3 +1,4 @@
+import { v2Requested } from './v2/flag.js';
 // Single integration owner: optional quest failure never blocks the world.
 import { on, emit, addInteraction } from './gamehooks.js';
 import { lang, onLangChange, tx } from './i18n.js';
@@ -31,12 +32,11 @@ export function tutorialFromSnapshot(row) {
   return { step: row.finished ? null : `T${row.step ?? 0}`, skipped, finished: row.finished === true, starterGranted: !!row.starter_granted_at };
 }
 // G0b's boot import is asynchronous. Prefer its saved decision when ready;
-// otherwise use the same query expression, plus the documented build flag.
-// This is the only fallback parser and imports none of the opt-in graph.
+// otherwise use the shared resolver, plus the documented build flag.
+// The resolver is inert and imports none of the gameplay graph.
 export function clientV2Enabled(ctx) {
   if (typeof ctx.v2?.getV2Enabled === 'function') return ctx.v2.getV2Enabled();
-  const params = new URLSearchParams(ctx.v2?.search ?? globalThis.location?.search ?? '');
-  return ctx.v2?.buildFlag === true || params.get('v2') === '1';
+  return ctx.v2?.buildFlag === true || v2Requested(ctx.v2?.search ?? globalThis.location?.search ?? '');
 }
 export async function init(ctx) {
   if (!ctx.quest3Content) throw new Error('quest_content_unavailable');

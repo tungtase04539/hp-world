@@ -92,6 +92,7 @@ export function accountingEvent(method, params, sessionId = 'page') {
  */
 export function accountLoadEvents(events, requestedCutoff) {
   const reasons = [], seen = new Set(), current = new Map(), inventory = [];
+  const loadEventStates = new Map();
   const markers = [];
   let duplicates = 0;
   const unique = [];
@@ -111,7 +112,23 @@ export function accountLoadEvents(events, requestedCutoff) {
   const byType = Object.fromEntries(BYTE_TYPES.map(type => [type, 0]));
   const totals = { dataReceived: 0, postCutoffDataReceived: 0, response: 0, responseAfterCutoff: 0,
     loadingFinished: 0, loadingFinishedAfterCutoff: 0, excludedMarker: 0 };
+  function observeLoadEvent(row, method, timestamp) {
+    const state = loadEventStates.get(row);
+    if (state.terminal && ['Network.requestWillBeSent', 'Network.responseReceived', 'Network.dataReceived',
+      'Network.loadingFinished', 'Network.loadingFailed'].includes(method))
+      reasons.push(`${row.id}: ${method} after terminal state ${state.terminal}`);
+    if (method !== 'Network.requestServedFromCache' && !validBytes(timestamp))
+      reasons.push(`${row.id}: ${method} missing/invalid timestamp`);
+    if (validBytes(timestamp)) {
+      if (timestamp < row.start) reasons.push(`${row.id}: event timestamp precedes redirect hop/request`);
+      if (timestamp < state.lastTimestamp) reasons.push(`${row.id}: event timestamp moves backward within request/redirect hop`);
+      state.lastTimestamp = Math.max(state.lastTimestamp ?? timestamp, timestamp);
+    }
+    return state;
+  }
   function response(row, value, timestamp) {
+    const state = loadEventStates.get(row);
+    state.response = true;
     row.status = value.status; row.mime = value.mimeType ?? ''; row.responseAt = timestamp;
     row.responseEncoded = row.generated && value.encodedDataLength === -1 ? null : value.encodedDataLength ?? null;
     if (timestamp <= cutoff) row.responseEncodedAtCutoff = row.responseEncoded;
@@ -133,15 +150,27 @@ export function accountLoadEvents(events, requestedCutoff) {
     if (!row && method !== 'Network.requestWillBeSent') {
       const candidates = inventory.filter(candidate => candidate.requestId === p.requestId && !candidate.redirected);
       if (candidates.length === 1) {
-        row = candidates[0]; current.set(requestKey, row);
-        if (!row.sessions.includes(sessionId)) row.sessions.push(sessionId);
+        const candidate = candidates[0], state = loadEventStates.get(candidate);
+        if (state.terminal) reasons.push(`${requestKey}: ${method} handoff rejected after terminal state ${state.terminal} (${candidate.id})`);
+        else {
+          row = candidate; current.set(requestKey, row);
+          if (!row.sessions.includes(sessionId)) row.sessions.push(sessionId);
+        }
+      } else if (candidates.length > 1) reasons.push(`${requestKey}: ${method} ambiguous session handoff`);
+      else if (inventory.some(candidate => candidate.requestId === p.requestId && candidate.redirected)) {
+        reasons.push(`${requestKey}: ${method} handoff rejected after terminal state redirected`);
       }
     }
     if (method === 'Network.requestWillBeSent') {
+      if (row) observeLoadEvent(row, method, p.timestamp);
       if (row && !p.redirectResponse) reasons.push(`${row.id}: request id reused without redirectResponse`);
       if (p.redirectResponse) {
         if (!row) reasons.push(`${p.requestId}: redirect without prior hop`);
-        else { response(row, p.redirectResponse, p.timestamp); row.redirected = true; row.end = p.timestamp; }
+        else {
+          response(row, p.redirectResponse, p.timestamp);
+          loadEventStates.get(row).terminal ??= 'redirected';
+          row.redirected = true; row.end = p.timestamp;
+        }
       }
       const hop = row ? row.hop + 1 : 0;
       row = { id: `${requestKey}#${hop}`, requestId: p.requestId, sessionId, hop, url: p.request?.url ?? '',
@@ -150,15 +179,18 @@ export function accountLoadEvents(events, requestedCutoff) {
         bytes: 0, postCutoffBytes: 0, dataEvents: 0, decodedDataLength: 0,
         cached: false, fromServiceWorker: false, finished: false, failed: null, redirected: false };
       current.set(requestKey, row); inventory.push(row);
+      loadEventStates.set(row, { response: false, bodyBeforeResponse: false, terminal: null, lastTimestamp: undefined });
       if (row.generated) row.unsupportedReason = 'generated URL has no HTTP transfer; CDP may report unavailable totals as -1';
       if (!row.url || !row.method) reasons.push(`${row.id}: missing request URL/method`);
     } else if (!row) { reasons.push(`${p.requestId}: ${method} has no requestWillBeSent`); continue; }
-    if (method !== 'Network.requestServedFromCache' && !validBytes(p.timestamp))
-      reasons.push(`${row.id}: ${method} missing/invalid timestamp`);
-    if (validBytes(p.timestamp) && p.timestamp < row.start) reasons.push(`${row.id}: event timestamp precedes redirect hop/request`);
+    const state = observeLoadEvent(row, method, p.timestamp);
     if (method === 'Network.responseReceived') response(row, p.response ?? {}, p.timestamp);
     if (method === 'Network.requestServedFromCache') row.cached = true;
     if (method === 'Network.dataReceived') {
+      // Redirect bodies can precede response observations, reconciled by the
+      // next request's redirectResponse. Defer this check until the hop closes;
+      // an ordinary response cannot repair an earlier body on a non-redirect.
+      if (!state.response) state.bodyBeforeResponse = true;
       if (!validBytes(p.encodedDataLength) || !validBytes(p.dataLength)) {
         reasons.push(`${row.id}: missing/invalid dataReceived byte accounting`); continue;
       }
@@ -169,15 +201,22 @@ export function accountLoadEvents(events, requestedCutoff) {
       else { row.postCutoffBytes += p.encodedDataLength; totals.postCutoffDataReceived += p.encodedDataLength; }
     }
     if (method === 'Network.loadingFinished') {
+      if (!state.response) reasons.push(`${row.id}: Network.loadingFinished before response accounting`);
       if (row.finished) reasons.push(`${row.id}: multiple distinct loadingFinished events`);
+      state.terminal ??= 'finished';
       row.finished = true; row.end = p.timestamp;
       row.loadingFinishedEncoded = row.generated && p.encodedDataLength === -1 ? null : p.encodedDataLength;
       if (!validBytes(row.loadingFinishedEncoded) && !(row.generated && p.encodedDataLength === -1))
         reasons.push(`${row.id}: missing/invalid loadingFinished accounting`);
     }
-    if (method === 'Network.loadingFailed') { row.failed = p.errorText || (p.blockedReason ? `blocked: ${p.blockedReason}` : 'request failed'); row.end = p.timestamp; }
+    if (method === 'Network.loadingFailed') {
+      state.terminal ??= 'failed';
+      row.failed = p.errorText || (p.blockedReason ? `blocked: ${p.blockedReason}` : 'request failed'); row.end = p.timestamp;
+    }
   }
   for (const row of inventory) {
+    const state = loadEventStates.get(row);
+    if (state.bodyBeforeResponse && !row.redirected) reasons.push(`${row.id}: Network.dataReceived before response accounting`);
     row.type = byteType(row.url, row.mime, row.resource);
     row.captureHttp = captureOrigin !== null && httpOrigin(row.url) === captureOrigin;
     row.partialAtCutoff = row.start <= cutoff && !(row.end <= cutoff);

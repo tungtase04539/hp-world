@@ -55,7 +55,7 @@ try {
       Object.assign(row,await page.evaluate(()=>{
         const hp=window.__hp,gl=hp.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
         hp.pinQuality?.(true);
-        return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER),phase:hp.nq?.state().phase??null};
+        return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)};
       }));save();
       assert.ok(row.readyMs<=120000,'ready within 120 seconds');assert.equal(row.tier,tier);
       assert.doesNotMatch(row.renderer,/SwiftShader|llvmpipe|software/i);
@@ -64,6 +64,7 @@ try {
         document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.querySelector('#startBtn')?.click();
       });
       if(enabled) {
+        // Ready exposes QA before Start; the ceremony phase needs the first game tick.
         await page.waitForFunction(()=>window.__hp?.nq?.state().phase==='flag',null,{timeout:30000});
         row.phase=await page.evaluate(()=>window.__hp.nq.state().phase);save();
         assert.equal(row.phase,'flag');
@@ -71,14 +72,14 @@ try {
           const room=await page.evaluate(async cell=>{
             const hp=window.__hp,{ROOM_BUDGETS}=await import('/js/shared/interior.js');
             const entered=await hp.nq.qa.enter(cell),calls=[];
-            // Sample completed real indoor renders, excluding outdoor frames during transitions.
+            // Sample the adopted room scene, excluding outdoor and auxiliary render passes.
             const original=hp.renderer.render;
             try {
               await new Promise((resolve,reject)=>{
                 const timer=setTimeout(()=>reject(Error('30 indoor renders timed out')),30000);
                 hp.renderer.render=function(scene,camera){
                   const value=original.call(this,scene,camera);
-                  if(hp.nq.state().cell===cell&&scene!==hp.scene) {
+                  if(hp.nq.state().cell===cell&&scene.children.some(child=>child.name==='nq-player')) {
                     calls.push(this.info.render.calls);
                     if(calls.length===30){clearTimeout(timer);this.render=original;resolve();}
                   }

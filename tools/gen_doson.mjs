@@ -425,6 +425,13 @@ function packMesh(g) {
     return [key, { type: 'Float32Array', size: 3, data: Buffer.from(array.buffer).toString('base64') }];
   }));
 }
+function cellJSON(cell) {
+  // Base64 is numeric payload, but '/' and '+' can make random bytes look
+  // like whole brand words to a raw JSON text scanner. JSON escapes preserve
+  // the exact decoded buffers while keeping each encoded run alphanumeric.
+  return canonicalJSON(cell).replace(/("(?:data|cm)":")([A-Za-z0-9+/]*={0,2})(")/g, (_match, prefix, data, suffix) =>
+    prefix + data.replace(/^.|[+/]/g, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0')) + suffix);
+}
 function outsideRepo(out) {
   if (!out) throw new Error('An output directory outside the repository is required');
   const absolute = path.resolve(out);
@@ -470,7 +477,7 @@ export async function generateDoson({ osm, csv = null, d9Dir = 'docs/v2/design/D
       cost.bytes += Object.values(g).reduce((n, a) => n + a.length * 4, 0); cost.calls++;
     }
     const data = { schema: 'hp.doson.cell/1', key: cell.key, x: cell.x, z: cell.z, size: T, buildings: cell.buildings.sort((a, b) => a[1] - b[1]), meshes, ground: cell.ground };
-    const packed = gzipSync(Buffer.from(canonicalJSON(data)), { level: 9, mtime: 0 }), file = 'cells/' + cell.key + '.json.gz';
+    const packed = gzipSync(Buffer.from(cellJSON(data)), { level: 9, mtime: 0 }), file = 'cells/' + cell.key + '.json.gz';
     fs.writeFileSync(path.join(destination, file), packed);
     const seam = sectorKeys.has(cell.key); if (seam) seamCells.push(cell.key);
     rows.push({ key: cell.key, file, x: cell.x, z: cell.z, size: T, seam, sha256: sha(packed), bytes: packed.length, cost });

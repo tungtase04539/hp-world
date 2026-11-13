@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {createDb} from '../src/db/db.js';
-import {migrate} from '../src/db/migrate.js';
+import {migrate, listMigrations} from '../src/db/migrate.js';
 import {createShop4, loadShop4Tables} from '../src/game/shop4.js';
 import {createV2Bus} from '../src/game/v2/bus.js';
 import {register as registerV2} from '../src/game/v2/registry.js';
@@ -239,7 +239,7 @@ test('NX169 SUM ledger constraints, account isolation, concurrent receipts and a
   assert.equal((await f.read(id)).total, 13);
   const rerun = await migrate(f.db);
   assert.deepEqual(rerun.applied, []);
-  assert.equal(rerun.current, 244);
+  assert.equal(rerun.current, Math.max(...listMigrations().map(m => m.version)));
   assert.ok(await f.db.one("SELECT 1 FROM pg_class WHERE relname='v2_player_rep_ledger' AND relrowsecurity"));
 });
 

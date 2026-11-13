@@ -1,0 +1,103 @@
+{
+  "schema": "hp.v2.stop-ext/1",
+  "owner": "R1",
+  "area": "ring_a",
+  "source": {
+    "kind": "design",
+    "schema": "d9",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "generator": "tools/data/ring_poi.mjs"
+  },
+  "rows": [
+    {
+      "id": "stop.ring_a.fixture_1",
+      "zone": "ring_a",
+      "routeId": "01",
+      "insertAfter": "stop.k2.nha_tho_lon",
+      "name": {
+        "vi": "Trạm nối dài",
+        "en": "Extension stop"
+      },
+      "kind": "pole",
+      "osmWay": 1001,
+      "x": 60,
+      "z": 2,
+      "yaw": 0,
+      "halt": {
+        "x": 60,
+        "z": 0,
+        "yaw": 0
+      },
+      "graphEdge": [
+        101,
+        102
+      ],
+      "provenance": {
+        "sourceId": "design:g15r_stop_1",
+        "sourceIds": [
+          "design:g15r_stop_1"
+        ]
+      }
+    },
+    {
+      "id": "stop.ring_a.fixture_2",
+      "zone": "ring_a",
+      "routeId": "01",
+      "insertAfter": "stop.ring_a.fixture_1",
+      "name": {
+        "vi": "Trạm nối dài",
+        "en": "Extension stop"
+      },
+      "kind": "shelter",
+      "osmWay": 1002,
+      "x": 120,
+      "z": 2,
+      "yaw": 0,
+      "halt": {
+        "x": 120,
+        "z": 0,
+        "yaw": 0
+      },
+      "graphEdge": [
+        102,
+        103
+      ],
+      "provenance": {
+        "sourceId": "design:g15r_stop_2",
+        "sourceIds": [
+          "design:g15r_stop_2"
+        ]
+      }
+    },
+    {
+      "id": "stop.ring_a.fixture_3",
+      "zone": "ring_a",
+      "routeId": "02",
+      "insertAfter": "stop.k3.ho_tam_bac",
+      "name": {
+        "vi": "Trạm nối dài",
+        "en": "Extension stop"
+      },
+      "kind": "pole",
+      "osmWay": 1003,
+      "x": 180,
+      "z": 2,
+      "yaw": 0,
+      "halt": {
+        "x": 180,
+        "z": 0,
+        "yaw": 0
+      },
+      "graphEdge": [
+        103,
+        104
+      ],
+      "provenance": {
+        "sourceId": "design:g15r_stop_3",
+        "sourceIds": [
+          "design:g15r_stop_3"
+        ]
+      }
+    }
+  ]
+}

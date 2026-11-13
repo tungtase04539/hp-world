@@ -1,0 +1,69 @@
+{
+  "schema": "hp.v2.destinations/1",
+  "owner": "M2",
+  "area": "ds",
+  "source": {
+    "kind": "design",
+    "schema": "d9",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "generator": "tools/data/ring_poi.mjs"
+  },
+  "rows": [
+    {
+      "id": "dest.ds.beach_fixture",
+      "kind": "beach",
+      "label": {
+        "vi": "Bãi biển",
+        "en": "beach"
+      },
+      "pos": {
+        "x": 300,
+        "z": 0
+      },
+      "access": {
+        "x": 300,
+        "z": 0,
+        "node": null
+      },
+      "routeM": 500,
+      "crowM": 300,
+      "jobs": [
+        "taxi"
+      ],
+      "provenance": {
+        "sourceId": "design:g15r_beach",
+        "sourceIds": [
+          "design:g15r_beach"
+        ]
+      }
+    },
+    {
+      "id": "dest.ds.lighthouse_fixture",
+      "kind": "lighthouse",
+      "label": {
+        "vi": "Hải đăng",
+        "en": "lighthouse"
+      },
+      "pos": {
+        "x": 400,
+        "z": 0
+      },
+      "access": {
+        "x": 400,
+        "z": 0,
+        "node": null
+      },
+      "routeM": 600,
+      "crowM": 400,
+      "jobs": [
+        "taxi"
+      ],
+      "provenance": {
+        "sourceId": "design:g15r_lighthouse",
+        "sourceIds": [
+          "design:g15r_lighthouse"
+        ]
+      }
+    }
+  ]
+}

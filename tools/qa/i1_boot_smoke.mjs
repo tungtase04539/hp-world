@@ -204,7 +204,7 @@ async function runMode({mode,sourceRoot,serveRoot,server,endpoint,browser,out,on
     const {chromium}=await import('/usr/local/lib/node_modules/playwright-core/index.mjs');
     // Entry and origin are exercised explicitly so a clipped picker is retained
     // as a UI failure while keyboard activation can continue functional QA.
-    game=await openGame({quality:'lite',start:false,pin:true,viewport:{width:640,height:360},extra:'&v2='+query.get('v2')},{chromium,endpoint,baseURL:serveRoot.url+'/',out:modeOut,viewport:{width:640,height:360}});
+    game=await openGame({quality:'lite',start:false,pin:true,viewport:{width:640,height:360},extra:'&v2='+(query.get('v2')??'0')},{chromium,endpoint,baseURL:serveRoot.url+'/',out:modeOut,viewport:{width:640,height:360}});
     await page.evaluate(async()=>{const hooks=await import('/js/gamehooks.js');await new Promise(resolve=>{const off=hooks.on('frame',(_dt,_time,game)=>{window.__i1QAGame=game;off();resolve();});});});
     row.readiness=await page.evaluate(async()=>{
       const game=window.__i1QAGame??window.__hp?.game;

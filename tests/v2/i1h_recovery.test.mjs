@@ -41,7 +41,7 @@ for(const [label,v2,search,expected] of [
   ['explicit query',{search:'?v2=1'},'',true],
   ['location fallback',{},'?v2=1',true],
   ['explicit off masks location',{search:'?v2=0'},'?v2=1',false],
-  ['default off',{search:''},'',false],
+  ['default off',{search:'?v2=0'},'',false],
 ])test('I1h uses the boot predicate: '+label,async()=>{
   const boot=await import('../../js/v2/integration/boot.js'),old=globalThis.location.search;
   globalThis.location.search=search;

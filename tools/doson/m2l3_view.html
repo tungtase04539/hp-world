@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Procedural tower study</title>
+<style>html,body{margin:0;overflow:hidden;background:#a9c1cc}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../../lib/three.module.js", "three/addons/": "../../lib/jsm/" } }</script>
+<body>
+<script type="module">
+// Isolated viewer: keep the production registry dormant during this study.
+globalThis.__LM_WORKER = true;
+const errors = [];
+window.__m2l3View = { ready: false, errors };
+window.addEventListener('error', e => errors.push(e.message));
+window.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+try {
+  const THREE = await import('three');
+  const { makeCtx } = await import('../../js/lm/index.js');
+  const { initKit } = await import('../../js/lm/kit.js');
+  const { groundHeightNoDeck } = await import('../../js/terrain.js');
+  const { TIER } = await import('../../js/device.js');
+  const { default: tower, DS_LM, PLACE } = await import('../../js/lm/ds_tuonglong.js');
+  const { NIGHT_U } = await import('../../js/daynight.js');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+  document.body.appendChild(renderer.domElement);
+  const gl = renderer.getContext(), debug = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb5cedb);
+  const hemi = new THREE.HemisphereLight(0xe8f3ff, 0x5f6349, 2.1); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffebd0, 2.4); sun.position.set(PLACE.x-80,140,PLACE.z+50); sun.target.position.set(PLACE.x,0,PLACE.z); scene.add(sun, sun.target);
+  const world = { lmMasses: [], facadeMats: [], roadNet: null }; initKit(world);
+  const { k, pend } = makeCtx(DS_LM.name, { key: DS_LM.key, title: 'Tower', site: DS_LM.site }, {world, groundHeightNoDeck}, scene);
+  const info = tower.build(k);
+  for (const B of pend.builders) B.flush(scene, 'm2l3');
+  // Viewer-only 240 m terrain patch, sampled from the same live terrain datum.
+  const size=240, segments=120, terrain = new THREE.PlaneGeometry(size,size,segments,segments);
+  terrain.rotateX(-Math.PI/2);
+  const positions = terrain.attributes.position, colors = [];
+  for(let i=0;i<positions.count;i++) {
+    const x=PLACE.x+positions.getX(i),z=PLACE.z+positions.getZ(i),h=groundHeightNoDeck(x,z);
+    positions.setXYZ(i,x,h,z);
+    const color = new THREE.Color(0x7b8664).multiplyScalar(.90+.08*Math.sin(x*.17)*Math.cos(z*.13)); colors.push(color.r,color.g,color.b);
+  }
+  terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3)); terrain.computeVertexNormals();
+  const ground = new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true})); scene.add(ground);
+  const camera = new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,1200);
+  const at=(x,z,y)=>{const p=k.toWorld(x,z);return [p[0],y,p[1]];};
+  const seaLength=Math.hypot(-.811,.585);
+  const sea=[PLACE.x-.811/seaLength*300,info.yTop+50,PLACE.z+.585/seaLength*300];
+  const eye=at(0,info.stair.footZ+1.7,0);eye[1]=groundHeightNoDeck(eye[0],eye[2])+1.7;
+  const views = [
+    ...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z],i)=>({name:'diagonal_'+(i+1),eye:at(x*58,z*58,info.yTop+32),target:at(0,3,info.yTop+16),fov:45})),
+    {name:'stair_eye',eye,target:at(0,0,info.yTop+12),fov:95},
+    {name:'sea_300m',eye:sea,target:at(0,0,info.yTop+17),fov:35}
+  ];
+  const api = window.__m2l3View = { ready:false,tier:TIER,gpu,info,errors,views,
+    renderView(index, night=false) {
+      const view=views[index]; if(!view)throw Error('Unknown view');
+      NIGHT_U.value=night?1:0;hemi.intensity=night?.18:2.1;sun.intensity=night?.10:2.4;
+      scene.background.set(night?0x101b2b:0xb5cedb);
+      camera.position.fromArray(view.eye);camera.fov=view.fov;camera.updateProjectionMatrix();camera.lookAt(...view.target);
+      renderer.info.reset(); renderer.render(scene,camera);
+      const pixels = new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+      gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      let sum=0,sum2=0,n=0;
+      for(let i=0;i<pixels.length;i+=4){const l=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];sum+=l;sum2+=l*l;n++;}
+      const luma={mean:sum/n,stddev:Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))};
+      return {name:view.name,tier:TIER,gpu,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,luma,night,eye:view.eye,target:view.target,fov:view.fov};
+    }
+  };
+  api.renderView(0);api.ready=true;
+} catch (e) { errors.push(e.stack || String(e)); console.error(e); }
+</script></body></html>

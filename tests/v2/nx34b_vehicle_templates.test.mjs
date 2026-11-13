@@ -458,7 +458,7 @@ test('NX34b startup rejection preserves original failure plus teardown errors, a
 });
 
 test('NX34b default v2 OFF gate performs no transport registration, geometry, hook or installation work',async()=>{
-  const {game,engine,counts}=host();game.v2={search:''};
+  const {game,engine,counts}=host();game.v2={search:'?v2=0'};
   v2.init(game);assert.equal((await v2.whenV2Ready(game)).enabled,false);
   assert.equal(game.scene.children.length,0);assert.equal(counts.remove,0);assert.deepEqual(counts.approved,[]);
   assert.equal(Object.hasOwn(game,'worldV2Ports'),false);assert.equal(Object.hasOwn(game,'npc80Options'),false);
