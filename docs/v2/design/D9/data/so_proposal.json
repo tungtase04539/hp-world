@@ -1,0 +1,116 @@
+{
+ "version": 1,
+ "package": "D9",
+ "consumers": [
+  "M2 (rows owner)",
+  "G16/G13d (texts)"
+ ],
+ "note": "so_index.json landmarks page: total 27 = 23 play area + 4 \"chờ mở\". D9 proposes the 4 waiting slots for Đồ Sơn (OQ1, joint with D6 question 1). Ids follow the D6 pattern so.landmarks.lm_<id> (lm_doson / lm_hondau are the same rows D6 proposes, with art in D6 assets/vista). Extra Đồ Sơn entries need G16/owner to raise a page total.",
+ "waiting4": [
+  {
+   "id": "so.landmarks.lm_doson",
+   "title": {
+    "vi": "Bãi biển Đồ Sơn",
+    "en": "Đồ Sơn beaches"
+   },
+   "unlockKind": "proximity",
+   "near": "ds_beach_khu2",
+   "lm": "doson",
+   "d6Art": "assets/vista/doson.svg"
+  },
+  {
+   "id": "so.landmarks.lm_hondau",
+   "title": {
+    "vi": "Hải đăng Hòn Dấu",
+    "en": "Hòn Dấu Lighthouse"
+   },
+   "unlockKind": "proximity",
+   "near": "ds_lm_hondau",
+   "lm": "hondau",
+   "d6Art": "assets/vista/hondau.svg",
+   "note": "proximity from the Khu 3 shore (≤ 1.6 km view) or by boat"
+  },
+  {
+   "id": "so.landmarks.lm_baodai",
+   "title": {
+    "vi": "Biệt thự Bảo Đại",
+    "en": "Bảo Đại Villa"
+   },
+   "unlockKind": "proximity",
+   "near": "ds_lm_baodai",
+   "d6Art": null
+  },
+  {
+   "id": "so.landmarks.lm_tuonglong",
+   "title": {
+    "vi": "Tháp Tường Long",
+    "en": "Tường Long Tower"
+   },
+   "unlockKind": "proximity",
+   "near": "ds_lm_tuonglong",
+   "d6Art": null
+  }
+ ],
+ "extras": [
+  {
+   "id": "so.landmarks.lm_chua_hang_doson",
+   "title": {
+    "vi": "Chùa Hang (Đồ Sơn)",
+    "en": "Hang Pagoda (Đồ Sơn)"
+   },
+   "near": "ds_lm_chua_hang_doson"
+  },
+  {
+   "id": "so.landmarks.lm_ba_de",
+   "title": {
+    "vi": "Đền Bà Đế",
+    "en": "Bà Đế Temple"
+   },
+   "near": "ds_lm_ba_de",
+   "blockedUntil": "position confirmed"
+  },
+  {
+   "id": "so.landmarks.lm_ben_nghieng",
+   "title": {
+    "vi": "Bến Nghiêng",
+    "en": "Bến Nghiêng landing"
+   },
+   "near": "ds_lm_ben_nghieng"
+  }
+ ],
+ "places": {
+  "zones": [
+   {
+    "id": "DS",
+    "name": {
+     "vi": "Đồ Sơn",
+     "en": "Đồ Sơn"
+    },
+    "sub": [
+     "ds_corridor",
+     "ds_town",
+     "ds_coast",
+     "ds_hon_dau"
+    ]
+   }
+  ],
+  "note": "places.json zones are K1–K8 today; lot ids pattern lot.(k[1-8]|hq|ring_[ab]) has no Đồ Sơn branch — if M2 adds beach cart hotspots or fronts, G0 must extend ids.js first (OQ5)"
+ },
+ "transit": {
+  "stops": [
+   {
+    "id": "stop.ds.khu1",
+    "vi": "Đồ Sơn – Khu 1",
+    "at": "corridor end (Lý Thánh Tông), kerb side",
+    "look": "ds_bus_shelter_rural seaside tint (ds.cabin_blue roof)"
+   },
+   {
+    "id": "stop.ds.van_huong",
+    "vi": "Đồ Sơn – Vạn Hương",
+    "at": "Bùng binh Vạn Hương",
+    "look": "same"
+   }
+  ],
+  "note": "GDD: one bus-loop extension stop is enough; the second is optional. Ids follow D7 transit stops stop.<zone>.<slug>; zone ds needs the G0 zone extension (places.json zones, ids.js) before the rows merge."
+ }
+}
