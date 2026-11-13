@@ -1,6 +1,6 @@
 import { advanceTrafficPose } from './traffic_pose.js';
 import { laneTurnPoint, lanePoint } from './traffic_path.js';
-import { createJunctionControl, GRIDLOCK } from './traffic_control.js';
+import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
 import * as THREE from 'three';
@@ -91,7 +91,6 @@ export function createTraffic(scene, world, opts = {}) {
   const { nodes, edges } = G;
   if(!reuse)separateCarriageways(G,world.roadNet?.junctions||[]);
   const junctionControl = reuse ? prepared.junctionControl : createJunctionControl(G, world.roadNet);
-  junctionControl.gridlock.parkedBodies=[...(world.props?.parkedCars||[]),...(world.props?.stalls||[])];
   const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
   const noExit=edges.map((e,ei)=>[0,1].map(dir=>{
     const n=nodes[dir?e.a:e.b];
@@ -876,7 +875,7 @@ export function createTraffic(scene, world, opts = {}) {
       if(margin&&c.j.members?.length>1)margin=Math.max(margin,e.L-c.stop);
       if(margin && a.s>=e.L-margin-.2) {
         const arm=crossArm||c.a,phase=signalState({...c,phase:arm.ph??c.phase}),s=junctionControl.state.get(c.j);
-        const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents,a);
+        const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents);
         if(!clear&&c.j.signal&&2*margin/a.walkV+1>walkWindow(phase.plan,arm.ph??c.phase))return retireWait(a,phase.plan);
         if(!clear)return courtWait(a,c,true);
         if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
@@ -889,7 +888,7 @@ export function createTraffic(scene, world, opts = {}) {
     if(!a.crossing && (a.s<at-.1 || a.s>at+.1 || a.lat01<.55))return false;
     if(!a.crossing) {
       const phase=signalState(c), duration=2*Math.abs(a.latCur)/a.walkV;
-      const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.ownersTowards(c,c.a) : junctionControl.safeToCross(c,agents,a);
+      const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.ownersTowards(c,c.a) : junctionControl.safeToCross(c,agents);
       if(!clear&&c.j.signal&&duration+1>walkWindow(phase.plan,c.phase))return retireWait(a,phase.plan);
       if(!clear)return courtWait(a,c,false);
       if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
@@ -919,39 +918,19 @@ export function createTraffic(scene, world, opts = {}) {
       }
     if(!wasKilled && a.kill)recovered++;
   }
-  function stepGridlockRetire(a){
-    const r=a.gridlockRetire,seconds=trafficNow();
-    recoverySphere.center.set(a.x,(a.y??2)+1,a.z);
-    let visible=!hasRecoveryView||recoveryFrustum.intersectsSphere(recoverySphere);
-    if(visible&&fp?.boom){
-      const dx=a.x-observer.x,dy=(a.y??2)+1-observer.y,dz=a.z-observer.z,d=Math.hypot(dx,dy,dz);
-      if(d>12&&fp.boom(observer.x,observer.y,observer.z,dx/d,dy/d,dz/d,d,0)<d-4)visible=false;
-    }
-    if(!junctionControl.gridlock.allowRetire(a,visible,seconds)){r.lastAt=seconds;return false;}
-    r.at??=seconds;
-    r.progress=Math.max(r.progress,Math.min(1,r.progress+Math.max(0,seconds-(r.lastAt??seconds))/GRIDLOCK.FADE_S));
-    r.lastAt=seconds;a.v=0;
-    if(r.progress>=1){a.kill=true;junctionControl.gridlock.retired(a);recovered++;}
-    return true;
-  }
   function stepAgent(a, dt, px, pz) {
     const e = edges[a.e];
-    if(a.gridlockRetire&&stepGridlockRetire(a))return;
     if (a.retire?.anchor){stepRetired(a,dt);return;}
     if (a.type==='walk' && stepCrossing(a,dt)) return;
     if(a.progressAt==null){a.progressEdge=a.e;a.progressDir=a.dir;a.progressS=a.s;a.progressAt=logicMs;}
     a.stationary=(logicMs-a.progressAt)/1000;
     const filterDue=a.type==='bike' && a.v<.2 && a.stationary>8 && !a.controlPassed && !a.avT && !a.pk && (a.filterAt||0)<logicMs;
-    const impossible=junctionControl.gridlock.impossibleExit(a);
-    const replanDue=(impossible||a.replanRequest||a.stationary>(a.holdReason==='exitFull'||a.holdReason==='noExit'?20:90)) && a.next && !a.controlPassed && (a.replanAt||0)<logicMs;
-    if(replanDue&&(a.s<e.L-(a.rb||6)-1||impossible)) {
+    const replanDue=(a.replanRequest||a.stationary>(a.holdReason==='exitFull'||a.holdReason==='noExit'?20:90)) && a.next && !a.controlPassed && (a.replanAt||0)<logicMs;
+    if(replanDue&&a.s<e.L-(a.rb||6)-1) {
       const previousLane=a.routeLane;
       a.capacityReplan=true;const next=chooseNext(a,false,a.next.e*2+a.next.dir);a.capacityReplan=false;
       const en=edges[next.e],newRb=Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,en,0,next.dir))+4),e.L*.4,en.L*.4));
-      const accepted=!next.blocked&&!a.controlPassed&&(a.s<e.L-newRb-.5||
-        impossible&&junctionControl.gridlock.beforeConflict(a,next,newRb));
-      if(impossible)junctionControl.gridlock.attemptExit(a,accepted,!!next.blocked);
-      if(accepted) {
+      if(!next.blocked&&!a.controlPassed&&a.s<e.L-newRb-.5) {
         junctionControl.release(a);a.next=next;a.rb=newRb;junctionControl.limit(a);
       }else a.routeLane=previousLane;
       a.replanRequest=false;a.replanAt=logicMs+1000;
@@ -1197,15 +1176,13 @@ export function createTraffic(scene, world, opts = {}) {
         a.wamp = (a.wamp ?? wt) + (wt - (a.wamp ?? wt)) * Math.min(1, dt * 5);
         if (riderSkin) continue; // NPC4 renders this same D16 agent and its zebra/signal path.
       }
-      const sinking=a.gridlockRetire?.progress||0,remaining=1-sinking;
-      if(sinking){sx*=remaining;sy*=remaining;sz*=remaining;}
       const arr = g.arr, o = g.n * STRIDE;
       const ch = pose.ch ?? Math.cos(pose.h), shh = pose.sh ?? Math.sin(pose.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
       // R = Ry(h)·Rz(lean)·S (cột-trước như Matrix4.elements)
       arr[o] = ch * cl * sx; arr[o + 1] = sl * sx; arr[o + 2] = -shh * cl * sx; arr[o + 3] = 0;
       arr[o + 4] = -ch * sl * sy; arr[o + 5] = cl * sy; arr[o + 6] = shh * sl * sy; arr[o + 7] = 0;
       arr[o + 8] = shh * sz; arr[o + 9] = 0; arr[o + 10] = ch * sz; arr[o + 11] = 0;
-      arr[o + 12] = pose.x; arr[o + 13] = a.y-sinking*2; arr[o + 14] = pose.z; arr[o + 15] = 1;
+      arr[o + 12] = pose.x; arr[o + 13] = a.y; arr[o + 14] = pose.z; arr[o + 15] = 1;
       arr[o + 16] = a.paint.r; arr[o + 17] = a.paint.g; arr[o + 18] = a.paint.b;
       arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
       arr[o + 22] = a.shirt2.r; arr[o + 23] = a.shirt2.g; arr[o + 24] = a.shirt2.b;
@@ -1214,12 +1191,12 @@ export function createTraffic(scene, world, opts = {}) {
       arr[o + 27] = a.opt || 0;
       g.n++;
       // bóng tiếp đất: elip (rx, rz) của mô hình gần, theo hướng xe (không nghiêng theo lean)
-      const shp = a.grp.sh, ks = a.type === 'walk' ? (a.sc || 1) : remaining, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;   // elip của mô hình GẦN theo kiểu (đã đúng kích thước — không nhân scale LOD xa)
+      const shp = a.grp.sh, ks = a.type === 'walk' ? (a.sc || 1) : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;   // elip của mô hình GẦN theo kiểu (đã đúng kích thước — không nhân scale LOD xa)
       sa[q] = ch * rx; sa[q + 1] = 0; sa[q + 2] = -shh * rx; sa[q + 3] = 0;
       sa[q + 4] = 0; sa[q + 5] = 1; sa[q + 6] = 0; sa[q + 7] = 0;
       sa[q + 8] = shh * rz; sa[q + 9] = 0; sa[q + 10] = ch * rz; sa[q + 11] = 0;
       sa[q + 12] = pose.x; sa[q + 13] = a.y; sa[q + 14] = pose.z; sa[q + 15] = 1;
-      sa[q + 16] = shp[2]*remaining;
+      sa[q + 16] = shp[2];
       ns++;
     }
     for (const k in groups) {
@@ -1327,7 +1304,6 @@ export function createTraffic(scene, world, opts = {}) {
     stats.bikes = nb; stats.cars = nc; stats.walkers = nw;
     msEMA += (performance.now() - now - msEMA) * 0.05;   // chi phí CPU trung bình/khung (ms) — __hp.traffic.stats().ms
     stats.recovered=recovered;
-    stats.gridlock=junctionControl.gridlock.stats;
     stats.ms = +msEMA.toFixed(3);
     return stats;
   }
