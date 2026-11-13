@@ -166,10 +166,10 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
     const layout = layoutSignText(uiPlain(entry.text), { width: slotW, height: slotH, measure: (text, px) => { ctx.font = fontAt(px); return ctx.measureText(text).width; } });
     let offset = 0;
     const lines = layout.lines.map(line => {
-      const text = uiSlice(entry.text, offset, offset + line.text.length);
+      const start = offset, end = start + line.text.length;
       // The pure layout splits at one space, preserving any adjacent spaces.
       offset += line.text.length + 1;
-      return { ...line, text };
+      return { ...line, start, end };
     });
     const gap = layout.lines.length > 1 ? slotH * .02 : 0;
     let px = layout.px, metrics, inkHeight, scaleX;
@@ -177,7 +177,7 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
     for (;;) {
       ctx.font = fontAt(px);
       metrics = lines.map(line => {
-        const measured = ctx.measureText(uiPlain(line.text));
+        const measured = ctx.measureText(line.text);
         const ascent = finite(measured.actualBoundingBoxAscent) ? measured.actualBoundingBoxAscent : px * .8;
         const descent = finite(measured.actualBoundingBoxDescent) ? measured.actualBoundingBoxDescent : px * .2;
         if (ascent + descent < 0) throw new TypeError('Invalid school sign ink measurement');
@@ -201,7 +201,7 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
       ctx.font = fontAt(px);
       ctx.save();
       ctx.scale(scaleX, 1);
-      drawUiText(ctx, line.text, line.x / scaleX, y + top + metric.ascent);
+      drawUiText(ctx, uiSlice(entry.text, line.start, line.end), line.x / scaleX, y + top + metric.ascent);
       ctx.restore();
       top += metric.ascent + metric.descent + gap;
     }

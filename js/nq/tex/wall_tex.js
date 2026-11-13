@@ -13,12 +13,19 @@ function markText(e, lang) {
     const index = SEED.marks.findIndex(row => row.id === e.id && row.khoa === e.khoa);
     return index < 0 ? null : contentText(SEED, ['marks', index, 'text'], lang);
   }
-  if (e.kind === 'tpl' && (!e.tpl || typeof e.tpl !== 'object')) return null;
-  const raw = e.kind === 'tpl' ? composeTemplate(TPL, e.tpl, lang) : e.text;
-  if (typeof raw !== 'string' || !['free', 'tpl'].includes(e.kind)) return null;
-  // Validated template composition is trusted input; no free-typing capability is needed.
-  const freeSay = e.kind === 'free' || (e.kind === 'tpl' && raw !== null);
-  return userText(checkBoardText(raw, { freeSay, schoolNames: TPL.schoolNames }));
+  if (e.kind === 'free') {
+    if (typeof e.text !== 'string') return null;
+    return userText(checkBoardText(e.text, { freeSay: true, schoolNames: TPL.schoolNames }));
+  }
+  if (e.kind !== 'tpl' || !e.tpl || typeof e.tpl !== 'object') return null;
+  const raw = composeTemplate(TPL, e.tpl, lang);
+  if (typeof raw !== 'string' || !checkBoardText(raw, { freeSay: true, schoolNames: TPL.schoolNames }).ok) return null;
+  // Template IDs select registered content; retain its provenance after moderation.
+  return uiFormat(contentText(TPL, 'pattern', lang), {
+    opener: contentText(TPL, ['openers', TPL.openers.findIndex(row => row.id === e.tpl.o)], lang),
+    target: contentText(TPL, ['targets', TPL.targets.findIndex(row => row.id === e.tpl.t)], lang),
+    wish: contentText(TPL, ['wishes', TPL.wishes.findIndex(row => row.id === e.tpl.w)], lang),
+  });
 }
 
 function trimmed(t) {
@@ -55,12 +62,11 @@ export function drawWall(ctx, { w, h, panels = [], lang = 'vi', tier }) {
     const margin = w * .022, gap = w * .012, top = h * .115;
     const panelW = (w - 2 * margin - 3 * gap) / 4, panelH = (h - top - margin - gap) / 2;
     const inset = w * .009, textW = panelW - 2 * inset;
-    const slotH = (panelH - h * .061) / 4;
-    // Reserve four lines and a .7-font gap for tall accents above the top baseline.
-    const fullSlotH = 4 * h * .0185 + (.2 + .7) * h * .0155 + h * .0115;
-    const textScale = Math.min(1, slotH / fullSlotH);
-    const fontPx = h * .0155 * textScale, lineH = h * .0185 * textScale;
-    const signaturePx = h * .0115 * textScale;
+    const slotH = (panelH - h * .0589) / 4;
+    // Four lines use about 88% of a slot, with full leading for Vietnamese accents.
+    // Marks share the panel's khoa, so reserve one enlarged attribution at the end.
+    const fontPx = h * .015, lineH = 1.38 * fontPx;
+    const signaturePx = .9 * fontPx;
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
     ctx.font = '600 ' + h * .041 + 'px "Be Vietnam Pro"'; ctx.fillStyle = '#f5e6bf';
     drawUiText(ctx, contentText(SEED, 'ui.title', lang), margin, h * .029, w - 2 * margin);
@@ -74,19 +80,21 @@ export function drawWall(ctx, { w, h, panels = [], lang = 'vi', tier }) {
       ctx.strokeStyle = '#b69463'; ctx.lineWidth = Math.max(1, w / 1400); ctx.strokeRect(x, y, panelW, panelH);
       ctx.fillStyle = '#e7c98c'; ctx.font = '600 ' + h * .021 + 'px "Be Vietnam Pro"';
       drawUiText(ctx, uiFormat(contentText(SEED, 'ui.panel', lang), { khoa }), x + inset, y + h * .014, textW);
-      let slot = 0;
+      let slot = 0, sigY;
       for (const e of panel.marks ?? []) {
         const t = markText(e, lang); if (!t) continue;
         if (slot === 4) break;
-        const base = y + h * .055 + slot * slotH;
+        const base = y + h * .05 + slot * slotH;
         ctx.font = '400 ' + fontPx + 'px "Be Vietnam Pro"'; ctx.fillStyle = '#f1efe0';
         const lines = linesFor(ctx, t, textW, lang);
         if (!lines.length) continue;
-        const sigY = base + lines.length * lineH + .2 * fontPx;
+        sigY = base + (lines.length - 1) * lineH + 1.3 * fontPx;
         for (const [lineIndex, line] of lines.entries()) drawUiText(ctx, line, x + inset, base + lineIndex * lineH, textW);
+        slot++;
+      }
+      if (slot) {
         ctx.font = '500 ' + signaturePx + 'px "Be Vietnam Pro"'; ctx.fillStyle = '#c9c7ac';
         drawUiText(ctx, uiFormat(contentText(SEED, 'signature', lang), { khoa }), x + inset, sigY, textW);
-        slot++;
       }
     }
   } finally { ctx.restore(); }

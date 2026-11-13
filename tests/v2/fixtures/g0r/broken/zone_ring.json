@@ -1,0 +1,36 @@
+{
+  "schema": "hp.v2.ring-lots/1",
+  "owner": "R1",
+  "source": {
+    "poiSchema": "hp.ring.poi/1",
+    "poiSha256": "81ebfa7971152cf8c29ef8057cac24aa0195bf3ff6d3dc0959845bfea35b19e3",
+    "placementSha256": null,
+    "generator": "tests/v2/fixtures/g0r/README.md"
+  },
+  "rows": [
+    {
+      "id": "lot.ring_a.g0r_front_05009e0d6890",
+      "kind": "front",
+      "zone": "ring_a",
+      "queueZone": "ring_a.fronts",
+      "sector": "-14,-3",
+      "pos": {
+        "x": -6105.225,
+        "z": -1108.0700000000002
+      },
+      "door": {
+        "x": -6105.225,
+        "z": -1108.0700000000002,
+        "yaw": 0
+      },
+      "frontage": 11.011874745266104,
+      "provenance": {
+        "sourceId": "front:05009e0d6890",
+        "sourceRing": "B",
+        "sourceIds": [
+          "8cb43c4a-97b7-4935-bd74-8e303bb24061"
+        ]
+      }
+    }
+  ]
+}
