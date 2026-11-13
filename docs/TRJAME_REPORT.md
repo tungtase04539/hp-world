@@ -67,10 +67,19 @@ maxima sum; this candidate is ineligible.
 diag-e411.json existed and the diagnosis was committed before runtime edits.
 OUT/exit_diag.mjs uses50 ms replay, every5 s through600 s in T1/T3 b14 and
 the e217/e487 bubbles. Final evidence:8903 e411 rows,2858 blocked-next rows,
-164 direction/turn/static-filtered short-storage census combinations
+170 direction/turn/static-filtered short-storage census combinations
 (bike/car×rb4/6/8, both tiers). Each e411 row records s/hold/stationary/next,
 chain ref/L/lane/end-node box membership, exitRoom, release, final-ref pending
 bodies, d_box and read-only capacityReplan result with RNG restored.
+
+Completeness refinement at T+36–39: finalLat is taken from the full cloned
+movement profile, and the census final need from release+body even when
+exitRoom returns early on an occupied middle element. The earlier164 count
+becomes170. Original target diagnosis was before runtime; complete census
+finalization after T+25 is a recorded timing deviation. exit-class-summary.json
+also records3915 H-short/808 H-res rows,64 reservation rows observed accepting
+later on the same route,215 healthy accepts and3965 unplanned-next rows;
+no valid-next H-route sample was observed. No candidate number or runtime was rerun/retuned.
 
 Historical setup() currently makes505 nodes/688 edges: e409→658→ref618 maps
 by identical coordinates/lengths. The admitted replay uses the unchanged frozen
@@ -88,7 +97,9 @@ e217:16 observed vehicles (14 ordinary chooseNext,2 initial spawn);
 e487:10, all ordinary chooseNext. The earlier draft's all-spawn label was
 corrected by bounded origin labels before finalization. e217's forward out
 fails nodeIn; reverse/other outs fail dirOK and directionAllowed. e487 has
-no chosen legal onward candidate and its return is forbidden. Reverse
+no chosen legal onward candidate: ref228 fails nodeIn, ref976 has
+cos=-0.83684 below the -0.8 turn cutoff, and reverse975 is forbidden.
+All these branches have height difference0; dirOK and directionAllowed agree. Reverse
 exitRoom can report physical space without authorizing a U-turn.
 e217 has150 cutoff-blocked samples and max sampled age600 s; the cutoff/90 s
 delay is secondary to its direction prohibition. Two-way e378:23 vehicles,
@@ -305,7 +316,29 @@ Every selector invocation has a5400 s outer deadline, including JSON.
 Required global run:
 `node "$OUT/deadline.mjs" 5400 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base d156b2031efdfe7d00693f38be6599e83f59fa9c --run --no-cache --concurrency 1`.
 
-Selector execution and BASE failure comparison still in progress.
+~~~text
+TEST_SELECT_INFO base=d156b2031efdfe7d00693f38be6599e83f59fa9c changed=1 selected=37/1754 full=no graph_ms=1634 parsed=5088 reparsed=5088
+TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs (tools/qa/gfx/xb10_watchdog.mjs đọc /proc (macOS không có) ⇒ không giết con 'node -e while(true) {}' detached; 6 bản làm load Mac 115 lúc 22:50 13/11 (`8e #111), fixed by WDMAC) — base/env, laptop CI chạy lại trên Linux
+TEST_SELECT pass=611 fail=5 files=36 ms=495685 skip=1
+~~~
+
+All5 final failure payloads reproduce on pinned BASE;0 new/unmatched failures.
+BASE same-file replay:TEST_SELECT pass=57 fail=5 files=3 ms=231175.
+It acquired a shared slot after447.388 s; waiting is not a rejection reason.
+
+| Failed location | BASE comparison |
+| --- | --- |
+|tests/pages/build_pages.test.mjs:175:1|Identical|
+|tests/pages/build_pages.test.mjs:449:1|Identical|
+|tests/pages/rg4e_ui_text.test.mjs:26:1|Identical|
+|tests/tools/tsport_test_select.test.mjs:136:1|Identical|
+|tests/tools/tsport_test_select.test.mjs:157:1|Identical|
+
+Two Pages failures are inherited source-text findings; RG4e is a stale
+residual snapshot. The two semaphore tests are base/env:the own TMPDIR is
+under jobs-out/TRJAME, so jobIdOf finds TRJAME where their fixture expects
+a jobless path/inner CRIT1. No assertion, manifest or text gate was edited.
+selector-failure-comparison.json retains normalized complete-payload hashes.
 
 The supplied Darwin watchdog skip is base/env, for Linux CI. Slot waiting is
 not a rejection reason. Existing selected browser consumers, if any, run
@@ -317,6 +350,9 @@ command root and cwd in this worktree/OUT before each signal. Group signals
 are converted to individually checked PIDs. No name/port/base-SHA/command-line
 targeting, shared lease/port clearing or foreign temporary deletion.
 Signal requests and final ownership audit are retained under OUT.
+All BASE replay commands ended before removing the own detached worktree;
+base-worktree-cleanup.json records its clean status, no live cwd and the
+two dependency symlinks created by this job. No shared dependency was deleted.
 
 ## A8 — scope, exports and decision
 
@@ -350,5 +386,7 @@ OUT/self_review.md lists PASS/FAIL, commands and evidence. Required A2/A4
 FAILs and unverified later gates prohibit GO/PARTIAL.
 
 MERGE_ADVICE: HOLD
+
+TRJAME_DECIDED: REVERTED
 
 STATUS: NO-GO: A2 b14 progress/swept gates and A4 maxima/episodes fail; runtime reverted
