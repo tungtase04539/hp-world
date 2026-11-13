@@ -144,7 +144,6 @@ function roof(B, ring, y, kind, k) {
 }
 
 export function buildSchool(k, options) {
-  if (!options.signMaterial) throw new TypeError('school_sign_material_required');
   const P = k.poly, o = k.obb, F = k.face;
   k.frame(o.cx, o.cz, Math.atan2(F[0], F[1]));
   const old = legacy(P, F, o, k.key), B = k.builder(), wings = [], solids = [];
@@ -173,7 +172,8 @@ export function buildSchool(k, options) {
     B.color(0xe5ca88).box(x, .7, gz, 14, 1.4, .4, { skip: ['bottom'] });
     solids.push(k.solid([[x - 7, gz - .2], [x + 7, gz - .2], [x + 7, gz + .2], [x - 7, gz + .2]], 1.4));
   }
-  B.use('school_sign', options.signMaterial).color(0xffffff).quad([gx - 3.9, 3.3, gz + .501], [gx + 3.9, 3.3, gz + .501],
+  const sign = k.sign(options.title, { sub: options.subtitle, w: 2048, h: 256, bg: '#28457d', fg: '#fff0cf', serif: false, border: '#e8d29e' });
+  B.use('school_sign', sign).color(0xffffff).quad([gx - 3.9, 3.3, gz + .501], [gx + 3.9, 3.3, gz + .501],
     [gx + 3.9, 4.5, gz + .501], [gx - 3.9, 4.5, gz + .501], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   for (const [x, z, r] of old.posts) k.collider(x, z, r, { local: false });
   // Fixed query set: sample ALL points before filtering, also when roadAt is 0
