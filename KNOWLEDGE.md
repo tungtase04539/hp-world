@@ -1,3 +1,7 @@
+## 2026-11-14 CIFIX74 — NX102 kiểm quyền sở hữu thư mục tạm
+
+- Lỗi CI ở `nx102_route_census.test.js:209` kiểm mọi `tmp-*` trong fixtures, nên bắt nhầm thư mục của census khác. Diff RG4bFU chỉ thêm báo cáo; `server/scripts/route_census.mjs` còn khớp byte giữa merge đó và base dispatch. CIFLAKY (`daa6c88fe`) đã cô lập từng invocation và kiểm cleanup trong root sở hữu trước CIFIX74; đúng lệnh CI trên base `60f9ebf` đạt 16/0/0. Không sửa lại mã/test đang xanh.
+- Regression `server/test/cifix74_census_isolation.test.js` chạy nguyên byte test/script trên bản sao fixture riêng, giữ một sibling `tmp-*` có marker trong suốt test setup-failure thật, kiểm child chạy đúng một ca, lỗi setup đúng, scratch sở hữu đã xóa và marker sibling còn nguyên; không tạo co-writer trong fixtures của repo. Cùng regression đỏ đúng assertion CI với nguyên byte test ở `e2dc82e`, xanh với test ở base ghim; không gọi đối chứng lịch sử là fails-on-base dispatch đã xanh. Bằng chứng và giới hạn quy nguyên nhân: `docs/CIFIX74_REPORT.md`.
 ## 2026-11-14 CIFIX70 — danh mục NX83 sau grammar SVG của RG3
 
 - RG3 loại ca REL2 R2 về ngoại lệ riêng cho `chess-set-data.js`: SVG path hợp grammar không còn là chữ biển ở bất kỳ tệp nào. Danh mục `tests/pages/fixtures/nx83/nx83_inventory.json` còn tên cũ khiến NX83 báo thiếu TAP dù consumer REL2 thoát 0 và đủ 17/17 ca hiện tại.
