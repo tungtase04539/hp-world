@@ -102,6 +102,13 @@ chains/non-agent roots, same-tick release, monotonic presentation/kill and the
 RETIRE_IN_VIEW=false in-view case. Exact path frontiers can have `following=true`
 even across approaches; replan entry uses these physical conflicts too.
 
+Source-review limitation: the G3 controller body list enumerates live agents.
+Parked props still rely on the existing traffic movement guard; the candidate
+has no dedicated parked-body pass oracle. Its complete “every other body” scope
+is therefore not certified by these flat-world Node fixtures. This is an
+unresolved required safety check, not an acceptance claim; the candidate was
+already rejected at A3 and was not modified afterward.
+
 Tests were removed with the rejected runtime so final HEAD carries no knowingly
 failing feature tests. They remain in candidate history and `cand1-tests.tar`.
 The fixture archive is 163,840 bytes, below 2 MB.
@@ -152,8 +159,12 @@ headline areas (`probe-metrics.json`). These are probe results, not full coverag
 | cand1 matched T3, 7 probe bubbles | 4 | 2322 | 2.3612 | 54.1234% | 56/231 | 33/13 | 124 |
 
 Probe episodes increase 719→793 (T1, +10.29%) and 1927→2322 (T3, +20.50%), despite
-better matched mean speed and stopped share. A full-candidate tier total is not
-available. Final delivered runtime is exactly BASE; no final improvement is claimed.
+better matched mean speed and stopped share. The sampled counts alone also make
+the A4 episode cap impossible for this sealed candidate: 793 already exceeds
+0.5×963=481.5 (T1), and 2322 exceeds 0.5×3676=1838 (T3). Missing cells have
+non-negative episode counts, so a full run cannot rescue those bounds. A full
+candidate total is not measured. Final delivered runtime is exactly BASE; no
+final improvement is claimed.
 
 The A3 stop rule was applied immediately: export patch, revert, NO-GO. There was
 no constants retune, second candidate, A4 full candidate run or live run.
@@ -207,7 +218,8 @@ A4 full candidate and unchanged three-seed D comparison: NOT RUN after A3 FAIL.
 FLOOR_PERSEED: NOT RUN (full cand1 coverage absent); no floor owner decision or
 self-approval is asserted. Six-pair candidate CPU gate: NOT RUN after A3 stop.
 A6 base/final T1/T3 Opera/b26 180 s dwells and tools/diag.mjs: NOT RUN after A3
-stop; no screenshots, tier/GPU observations, visual approval or GPU claim exist.
+stop; no A6 screenshots, tier/GPU measurements, visual approval or performance
+claim exist. Selected native Chromium regressions below are separate from A6.
 
 A5 traffic suite was nevertheless run on final and exact detached BASE with a
 1500 s deadline, register preload and test-concurrency=1. Both have 138 tests:
@@ -226,12 +238,51 @@ Both named selector paths have identical SHA-256
 Every selector invocation has a 5400 s outer deadline. Mac-wide slot waiting is
 permitted; it is not a NO-GO condition. The full suite was never run.
 
+The first BASE CLI replay treated all selected filenames as changed, expanded to
+97 files and bypassed the unchanged-file quarantine. It was stopped and retained
+as test-select-base-expanded-stopped.log. Its three WDMAC watchdog tests had already
+passed with empty-survivor assertions. The final BASE comparison uses the unchanged
+selector exports on the exact final list, with the original seven changed paths,
+so the same Darwin quarantine yields 58 executed files on each tree.
+
+The selected I1e fixture spawns detached children then reads /proc on macOS. Both
+replays therefore preload OUT/process_guard.mjs: before any signal it validates
+live ancestry to the job's recorded shell/command PID, process start identity and
+cwd inside this worktree/OUT. It intercepts group signals into individually checked
+PIDs and cleans descendants on uncaught exceptions while the parent is alive.
+Errors remain visible. A standalone I1e proof reports the expected ENOENT and all
+three signaled PIDs are gone (guard-i1e-proof.json). No reparented or foreign PID is
+signaled. Owned stop proofs and every guard signal are retained as JSON evidence;
+process-guard-audit.json validates all 101 signal records against the ancestry,
+start-identity and own-cwd rules; 775 signal requests were refused.
+No read-only test or shared watchdog implementation was changed. TMPDIR is OUT/tmp.
+
 Command: `node "$OUT/deadline.mjs" 5400 node
  /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs
  --base 2d17603bd4b81b83f7f41777b71cb845db30990b --run --no-cache`.
 
-Final selector: `PENDING (Mac-wide slot queue)`.
-BASE same-file selector: `PENDING`.
+Final selector: `TEST_SELECT pass=843 fail=46 files=58 ms=851122 skip=4`.
+BASE same-file selector: `TEST_SELECT pass=781 fail=79 files=58 ms=923094 skip=10`.
+Final failed files: `tests/gfx_ao1a_bake.test.mjs`, `tests/net/nx79_road_scope_lifetime.test.mjs`, `tests/pages/build_pages.test.mjs`, `tests/v2/fixtures/nxjc/rendered.test.mjs`, `tests/v2/g3a_isolation.test.mjs`, `tests/v2/g3c_isolation.test.mjs`, `tests/v2/g4d_isolation.test.mjs`, `tests/v2/i1e_activation.test.mjs`, `tests/v2/nx21_port_isolation.test.mjs`.
+All 43 distinct final named failures reproduce on BASE at the same test location with the same primary assertion/error; the selector reports 46 failure events including nested/duplicate events. No unmatched final named failure remains (`selector-comparison.json`).
+
+The raw BASE/final totals differ. The detached BASE initially lacked the existing
+server dependencies; linking the already-installed shared server/node_modules
+(no installation) gives 37 tests, 36 pass, 0 fail, 1 skip in the four affected
+server files. A six-test BASE replay also reproduces the existing G3a/G3c/G4D/NX21
+assertions. These supplemental logs are retained; raw selector lines above have
+not been rewritten to imply equal aggregate totals.
+
+The selected NXJc/NXJcc native headless fixture passed on the initial BASE replay.
+Final attempts failed before browser launch because all three shared Apple GPU
+slots were busy. A respectful 20-minute attempt to acquire one lease also expired;
+no shared lease was cleared. The same fixture was then rerun on BASE and failed
+with the identical GPU-lock timeout (selector-nxjc-base-contention.log). Thus this
+is reproduced base/env contention, not a final functional GPU certificate.
+The selected browser consumer uses the existing gpulock, headless Chromium and
+ANGLE Metal. js/, css/, index.html, content/ and lib/ are exactly BASE-identical
+(ui-runtime-identity.json). No A6 result or visual-approval claim follows from
+these selected regression runs.
 
 `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is base/env (/proc fixture)
 and is left to Linux CI. Existing selected tests are executed as selected,
@@ -250,7 +301,7 @@ samples. It is an aggregate lane-length estimate, not a local exit guarantee.
 | T1 | 5–78 | 1–11 | 476.65–5935.00 | 2.75%–12.40% |
 | T3 | 8–169 | 1–22 | 1013.02–10515.43 | 3.56%–10.60% |
 
-Body+gap lengths: bike 3.6 m, car 7.3 m. Sparse-city aggregate storage cannot
+Body+gap lengths: bike 3.6 m; car 7.3 m is the van/truck upper bound (ordinary cars 6.0 m). Sparse-city aggregate storage cannot
 establish room on the particular stuck exit; density, graph and signals were not
 changed. Load-guard work is outside this mechanism's runtime scope.
 
@@ -272,6 +323,9 @@ is deliberately absent after rejection. The final decision marker below remains.
 Runtime restoration hashes are in `candidate-export-and-revert.json`.
 Candidate test/tool/report/runtime commits are separate, Vietnamese, with the
 requested Co-Authored-By trailer. No push or deploy occurred.
+Own detached BASE and historical-port worktrees were removed after all their
+replays finished; worktree-cleanup.json records the cwd/process and identity
+checks. Shared dependencies were only unlinked from those own trees.
 
 Live-versus-BASE: attached cd9.md's live column describes the older live source;
 for example T3 b25 was live 1799.55 s /194 episodes versus CD9 1705.95/185. Those
@@ -279,8 +333,9 @@ figures serve historical context and A1 proof only. Post-TRSIG pinned BASE is th
 floor here; its actual measured counts above differ from the older CD9 numbers.
 No new live traffic run was made.
 
-Owner questions: RETIRE_IN_VIEW remained true in rejected cand1; its 164 probe
-retires are a visible trade-off. false is supported by the candidate unit test
+Owner questions: RETIRE_IN_VIEW remained true in rejected cand1. It used 164 probe
+retires and permitted retirement in view; a separate visible-retire count was not
+sampled. false is supported by the candidate unit test
 but was not a matrix retune. The owner floor choice is not reached because A3
 fails; no 3-seed-floor exception was self-approved.
 
@@ -294,6 +349,6 @@ raw-data globs. A safe local recovery can improve average flow while increasing
 long-stop episode counts and leaving other locks intact; the 6/12 probe is a
 rejection, not evidence for relaxing the full gate or adding a city-wide repair.
 
-Decision: runtime reverted; final selector/base comparison pending.
+TRJAM_DECIDED: REVERTED
 
-STATUS: NO-GO: in progress; A3 only 6/12 target bubbles below 900 s
+STATUS: NO-GO: A3 only 6/12 target bubbles below 900 s (requires at least 8/12)
