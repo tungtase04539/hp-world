@@ -61,15 +61,16 @@ test('composed resources account for every atlas page and retained source buffer
  const seed=createDressingState(frontageInput({count:1,use:'cafe',frame:'band'}).input).signDescriptors[0];
  const signs=Array.from({length:100},(_,i)=>({...seed,id:'resource'+i,pose:{...seed.pose,x:i}}));
  const plan={profile:'T1',items:[],wires:[],facades:[],signs,seats:[],bikes:[],bikeRows:[],decals:[],bikeLods:{near:[],mid:[]}};
- const rec=recording(),owner=buildStreetVisuals(plan,{renderer:rendererDouble(),...libraryDouble('T1'),texManifest:manifest,signs:{...rec.options,autoSchedule:true}});
+ const camera={position:{x:50,y:4,z:seed.pose.z}};
+ const rec=recording(),owner=buildStreetVisuals(plan,{renderer:rendererDouble(),...libraryDouble('T1'),camera,texManifest:manifest,signs:{...rec.options,autoSchedule:true}});
  const bytes=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);
  try{
   await owner.ready;const stats=owner.frameStats(),resources=stats.resources;
   assert.ok(stats.diagnostics.signs.pages>owner.meshes.length,'multiple textures belong to each merged draw');
-  assert.equal(resources.textures,stats.diagnostics.signs.pages);
+  assert.equal(resources.textures,stats.diagnostics.signs.pages+1); // retained 1x1 warm texture
   assert.equal(resources.geometryBytes,owner.meshes.reduce((n,m)=>n+bytes(m.geometry),0)+stats.diagnostics.signs.sourceBufferBytes);
   assert.equal(resources.gpuBytes,resources.geometryBytes+resources.textureBytes);
-  assert.equal(resources.cpuBackingBytes,resources.geometryBytes+stats.diagnostics.signs.cpuBytes);
+  assert.equal(resources.cpuBackingBytes,resources.geometryBytes+stats.diagnostics.signs.cpuBytes+4); // retained RGBA warm pixel
  }finally{owner.dispose();}
  assert.ok(rec.textures.every(t=>t.disposed===1));assert.equal(rec.warm.size,0);
 });
