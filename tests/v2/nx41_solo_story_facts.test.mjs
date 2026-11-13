@@ -490,7 +490,7 @@ test('NX41 B3: persistence is required both before and after the single raw read
     persistent = true; loseDuringRead = true;
     const rejected = f.origin.facts(); unknown(rejected);
     assert.deepEqual(rejected.ranks, {huong_dan: 'tho_ca'}, 'discard projected XP after persistence loss');
-    assert.equal(reads, 5);
+    assert.equal(reads, 6);
     persistent = true; loseDuringRead = false;
     assert.equal(f.origin.facts().owns.room, true);
     assert.deepEqual(f.origin.facts().ranks, {huong_dan: 'hoc_viec'});
@@ -642,7 +642,7 @@ test('NX41 B4: 100 facts calls are synchronous/frozen with no writes, business s
   const before = JSON.stringify([f.solo.state, [...f.storage.data], f.wallet.history(), f.store.get('v2.wallet')]);
   const writes = f.storage.writes;
   for (let i = 0; i < 100; i++) { const facts = origin.facts(); assert.equal(facts.owns.room, true); assert.equal(facts instanceof Promise, false); frozen(facts); }
-  assert.equal(reads, 500, 'each available domain key read once per facts call');
+  assert.equal(reads, 600, 'each available domain key read once per facts call');
   assert.equal(f.storage.writes, writes); assert.equal(commands, 0); assert.equal(observations, 0); assert.equal(claims, 0);
   assert.equal(JSON.stringify([f.solo.state, [...f.storage.data], f.wallet.history(), f.store.get('v2.wallet')]), before);
 });

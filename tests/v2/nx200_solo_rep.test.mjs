@@ -131,8 +131,8 @@ for (const online of [true, false]) for (const lang of ['vi', 'en'])
       assert.ok(panel.textContent.includes(lang === 'vi' ? 'Danh tiếng của bạn' : 'Your reputation'));
       assert.match(panel.textContent, /1000/);
       assert.equal(panel.querySelectorAll('li').length, 2);
-      assert.match(panel.textContent, /k3.*601/); assert.match(panel.textContent, /cho_sat.*399/);
-      assert.doesNotMatch(panel.textContent, /k2/);
+      assert.match(panel.textContent, /Tam Bạc – Chợ Sắt.*601/); assert.match(panel.textContent, /Chợ Sắt.*399/);
+      assert.doesNotMatch(panel.textContent, /k2|k3|cho_sat/);
       assert.equal(calls.filter(call => call.path === '/v1/rep/player').length, online ? 1 : 0);
       assert.equal(host.querySelectorAll('.v2-rep-tabs button').length, online ? 4 : 0);
       assert.ok(host.querySelector('.v2-rep-roadmap'));

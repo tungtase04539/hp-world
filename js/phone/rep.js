@@ -8,11 +8,15 @@ import {registerPhoneApp,visiblePhoneApps} from './registry.js';
 import {icon} from '../ui3/icon.js';
 import {PLAYER_REP_VERSION} from '../shared/v2/rep/player_rep.js';
 import {createSoloPlayerRep} from '../v2/solo/player_rep.js';
+import PLACES from '../../content/v2/places.json' with {type:'json'};
+import {contentTable,contentText,setUiText} from '../shared/ui_text.js';
 
+const defaultPlaces=contentTable(PLACES,'content/v2/places.json');
 const homeRule=BOARDS.find(row=>row.id==='nice_home');
 export const TEXT=freezeData({
  title:{vi:'Danh tiếng',en:'Reputation'},
  player:{vi:'Danh tiếng của bạn',en:'Your reputation'},
+ total:{vi:'Tổng',en:'Total'},
  roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
  cornerGoal:{vi:'Chủ một góc phố',en:'Owner of a street corner'},
  homeZoneUndefined:{vi:'Chưa xác định khu của nhà phố',en:'The townhouse zone is not defined yet'},
@@ -168,8 +172,19 @@ export function mount(host,ctx={},params={}) {
  function button(root,label,action){return view.button(root,label,action);}
  function clubLink(root){const b=button(root,TEXT.club[l],()=>ctx.openApp?.('club',{tab:'ranking'}));b.className='v2-rep-club-link';}
  const online=ctx.solo!==true&&params.online!==false&&ctx.online!==false&&game.net?.online!==false&&game.net?.status?.()?.online!==false;
+ const roadmap=node(root,'section');roadmap.className='v2-rep-card v2-rep-roadmap';roadmap.setAttribute('aria-label',TEXT.roadmap[l]);
+ node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);
  const player=node(root,'section');player.className='v2-rep-card v2-rep-player';player.setAttribute('aria-label',TEXT.player[l]);
  node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);
+ const places=view.tables.places?contentTable(view.tables.places,'content/v2/places.json'):defaultPlaces;
+ function zoneName(label,id){
+  const index=places.zones?.findIndex(zone=>zone.id.toLowerCase()===id.toLowerCase())??-1;
+  if(index>=0&&places.zones[index].name?.[l])setUiText(label,contentText(places,['zones',index,'name'],l));
+  else if(id==='cho_sat'){
+   const special=defaultPlaces.special.findIndex(place=>place.id==='cho_sat_hall');
+   setUiText(label,contentText(defaultPlaces,['special',special,'name'],l));
+  }else label.textContent=id.toUpperCase();
+ }
  async function refreshPlayer(){
   if(!alive||!currentAccount())return;
   view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);});
@@ -191,16 +206,16 @@ export function mount(host,ctx={},params={}) {
    const model=playerRepViewModel(data,{lang:l});
    if(model.total===null)throw Error('unavailable');
    view.paint(player,()=>{
-    node(player,'h3',model.title);node(player,'p',String(model.total));
+    node(player,'h3',model.title);
+    const total=node(player,'p');total.className='v2-rep-player-total';
+    node(total,'small',TEXT.total[l]);node(total,'strong',String(model.total));
     const zones=node(player,'ul');
-    for(const row of model.zones)node(zones,'li',`${row.id}: ${row.value}`);
+    for(const row of model.zones){const item=node(zones,'li');zoneName(node(item,'span'),row.id);node(item,'strong',String(row.value));}
    });
   }catch{
    if(alive&&currentAccount())view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.failed[l]);button(player,TEXT.retry[l],refreshPlayer);});
   }
  }
- const roadmap=node(root,'section');roadmap.className='v2-rep-card v2-rep-roadmap';roadmap.setAttribute('aria-label',TEXT.roadmap[l]);
- node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);
  let goalsTransport=params.goals??game.goals;
  if(online&&!goalsTransport){
   if(view.readyClient?.ports?.request)goalsTransport={read:()=>phoneRequest(view,'/v1/goals')};
