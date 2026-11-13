@@ -36,6 +36,8 @@ Main --max-old-space-size=2048; đúng ba Worker threads, old generation 768 MiB
 
 run2_time_gate.json: còn đủ dự phòng 40 phút theo A2. Run 2 bắt đầu sau run 1. check.log/check.exit=0 chứng nhận 146 unique keys, 292 deep-valid, 876 file mỗi cây có raw + gunzip/LF hashes trùng, bốn inventory và index bằng nhau trừ determinism. sector.determinism={runs:2,verified:true,...}. Cây lần 2 chỉ giữ hash; scratch đã xóa (scratch_cleanup.json).
 
+output_portability.json quét cả 881 file đầu ra (kể cả gzip): không có host path, Date/ISO timestamp hoặc Math.random. committed_files.json kiểm Git blob của đủ 10 file khớp worktree; đúng năm file content, không có cell payload trong Git. Node native v24.22.2 arm64.
+
 ## Index và inventory
 
 Index có ownedKeys/sourceRingByKey/sources/cells/inventories/inventoryFiles/budget/hostItems/determinism/status. Mỗi cells[key] ghi records, sourceRecords, main/FULL gzip bytes, profiles, compact mix và files[{path,bytes,sha256Raw,sha256Semantic}]. Path tương đối cells/<key>/. Compact chỉ bỏ telemetry, không đổi geometry, classifier hoặc mix.
@@ -174,7 +176,7 @@ Selector exit 1; 23/23 failure events có cùng tên test/file/code và toàn b�
 | tests/v2/nx07_migration_scope.test.mjs | 2 | base_migrations_events.jsonl |
 | tests/v2/nx75_migration_fixture_lifetime.test.mjs | 4 | base_migrations_events.jsonl |
 
-Selector trước commit không có lỗi mới: 23 failure events đều khớp pinned BASE. Bốn ca NX111/NX112 đọc capture Git HEAD được replay sau commit để bao phủ năm JSON mới khi đã tracked; kết quả bổ sung sẽ ghi trong postcommit-source-captures.tap.
+Code commit `8b741df3669d57fb3b165c541cb0e7b9f78d84cb` chứa đủ năm file content mới trong HEAD. Replay đúng bốn ca capture NX111/NX112 sau commit đã PASS 4/4, exit 0, 0 skip (postcommit-source-captures.tap, postcommit_source_events.jsonl, postcommit_source_summary.json), xác nhận các reader Git HEAD đọc được dữ liệu mới khi tracked. Không có failure mới cần sửa. Commit báo cáo sau đó chỉ cập nhật tài liệu, code/data giữ nguyên.
 Hai chế độ tests riêng: 9/9 pass, 0 fail, 0 skip. Các skip selector đều thuộc tests có sẵn; không có skip R1c.
 
 Các lỗi /proc/prctl/prlimit là yêu cầu Linux; floating-point oracle khác ở một bước làm tròn trên Mac. Pages source-context/stub auth đã có trên base; không sửa tools/source_text_context.mjs, pre_c2c_content.mjs hoặc build_pages.mjs. Budget CLI lỗi ledger chung cũng giống byte trên BASE. Các mục này được ghi base/env, không coi là lỗi deliverable.
