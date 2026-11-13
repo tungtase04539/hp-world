@@ -45,13 +45,17 @@ test('E15 bridge ref 98 fixture / production 96: own mount at the stop line', {t
  const noMount=createTrafficSignals(filtered,{lines:[],allSignals:net.signals});assert.equal(mounted(noMount),undefined);assert.equal(noMount.lamps.count,filtered.length*38);
 });
 
-test('E15 original 76 poles and 2888 slots retain base bytes at 200 seeded authority times',()=>{
+test('E15 TRSIG 83 poles and 3154 slots retain approved display bytes at 200 seeded authority times',()=>{
  setTrafficClock(()=>0);const h=createTrafficSignals(net.signals,{lines:net.signalLines,allSignals:net.signals}),hash=createHash('sha256'),slots=net.signals.length*38;
- assert.equal(h.poles.count,76);assert.equal(SIGNAL_SLOTS.count,38);
- hash.update(Buffer.from(h.poles.instanceMatrix.array.buffer));
+ // TRSIG adds seven inbound Opera poles, mirrors two housings and aims/hoods heads.
+ // Include both housing batches in the exact pin, with all 200 authority samples.
+ const batches=[];h.poles.traverse(o=>{if(o.isInstancedMesh)batches.push(o);});
+ assert.deepEqual(batches.map(o=>[o.name,o.count]),[['traffic_signal_poles',81],['traffic_signal_poles_mirrored',2]]);
+ assert.equal(net.signals.length,83);assert.equal(h.lamps.count,3154);assert.equal(SIGNAL_SLOTS.count,38);
+ for(const batch of batches)hash.update(Buffer.from(batch.instanceMatrix.array.buffer));
  for(const t of times()){
   h.update(t);const matrices=h.lamps.instanceMatrix.array,colors=h.lamps.instanceColor.array;
   hash.update(Buffer.from(matrices.buffer,matrices.byteOffset,slots*16*4));hash.update(Buffer.from(colors.buffer,colors.byteOffset,slots*3*4));
  }
- assert.equal(hash.digest('hex'),'ac098b96f3743f397ad5d5b367bdd5959096c478afdfc7ea4aea0d9479fb6773');
+ assert.equal(hash.digest('hex'),'0a05f0bfe5afb6864a62040ab183df9ec7a7752fdf1d944b81bd6f580028fc24'); // CIFIX72/TRSIG
 });

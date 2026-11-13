@@ -397,7 +397,7 @@
       "tools/data/ring_lib/osm.mjs": "b5812c8d78d33c0bf7b4d9cb85542111534d84cc47b243e6ff331c11e99a1a76",
       "tools/data/ring_sectors.mjs": "23136d0f8b8ad7764fd13adf6c797189896169925fe3781ff85797445edad05e",
       "tools/data/ring_water.mjs": "a4a469ad094c10f8c528f8e2f5d137381e3444ad77aee005ede82fdedd04d538",
-      "tools/gen_cityx.mjs": "f8f46a09bffdded44b06c356967d6ba05f9e875a27cc861ad667ed1b2fc809c6",
+      "tools/gen_cityx.mjs": "a14513e4f467466ce9fe57c855df69dcff98bebe4c3d07ce3b20344187e2f525",
       "tools/gfx/bake_kit_cards.mjs": "021c6a043a378061de3b635298aeffd7e0744d76748867187a2f28c23aff9192",
       "tools/gfx/basis_node.mjs": "18dd85dee832e9d847c69ce0b4488d20c99bdea8b1c8feb77190d364f596da40",
       "tools/gfx/cityx_build.mjs": "e774b5983b9158aa0036c6a67c3e7571906728c4d3f066dd80748cd5d2a9ce11",
@@ -423,7 +423,7 @@
       "tools/qa/gpulock.mjs": "9c2072075bb44698ff5f7b18146269878cdb79c808950a00bb58e991cc2f297f",
       "tools/qa/mac/ring_env_probe.mjs": "437956ddc6b81edf63bcb4f749349ed4c212e6a4051108f20971e3e49a39e78c",
       "tools/qa/pw.mjs": "33caefd2def7a0ff3ede08f405258d6e9fdf43e3bf0897eff7f9ec0b0b2af765",
-      "tools/source_text_context.mjs": "d10c084900d9a6026478b40d4f706a8375d1f72eba4f81ba8b763c5fca15b5f3"
+      "tools/source_text_context.mjs": "0470be27cfda521579d3dbca76dce31dcc612bac1b3ac1a6e68aafc87b58c713"
     }
   },
   "cells": {
