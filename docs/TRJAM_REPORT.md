@@ -23,8 +23,31 @@ new frozen-observer events in every cell. Old per-seed floor is reported separat
 and needs an owner decision if it fails. Six interleaved T1 seed-1 CPU pairs must
 have median update overhead at most 5%. GPU checks are functional only.
 
-A0/A1: contract and historical port proof in progress. Runtime is unchanged.
-A2–A7: pending. No candidate sealed or accepted.
+A0: 18/18 pinned-base REQUIRES checks pass (`requires.json`). TRSIG merge
+`f90f58ced`, TRSIGFU merge `d549e4756` are ancestors of BASE.
+
+A1: PASS at T+4 min. Historical detached-reference harness T3 b25 is exactly
+1705.95 s / 185 episodes / 69,625 cycle samples. Headline 15m/T1/seed1 is exactly
+40.10 / 64.95 / 71.20 s. Both scalar proof and commands are in `port-proof.json`
+and `port-{harness,headline}.log`. The original runner modules remain unchanged.
+The port redirects pathlib `/work` construction and TemporaryDirectory paths,
+uses job-local environment paths, and resolves the detached worktree GIT_DIR.
+The first sidecar launch failed before starting a simulation because of a Python
+Path factory lookup; the error logs are retained and the adapter was fixed.
+Both BASE batches then completed all 66 jobs (54 harness + 12 headline jobs).
+
+Sidecar non-interference: original harness cell data and headline diagnostics
+are identical with/without sidecar on the two required historical cells. All
+headline simulation scalars match; wallS and fleet.ms are timing measurements
+and naturally differ. See `sidecar-noninterference.json`.
+
+A2: exact BASE fails the first new regression by AssertionError:
+`TRJAM cycle still stuck 507.6 s` after 600 simulated seconds. No syntax error,
+skip or timeout. `a2-red-base.log` retains the evidence. Corrected dormancy
+fixture compares independently constructed BASE/candidate controllers: 18,000
+per-tick hashes and RNG counters over 900 s pass. Nine policy tests pass.
+Runtime development still fails the broad bubble regression, so no candidate
+has been sealed or accepted; A3–A7 remain pending.
 
 Owner questions to document: visible retirement (`RETIRE_IN_VIEW`) and the old
 per-seed floor versus three-seed mean plus dormancy identity.
