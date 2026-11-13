@@ -27,10 +27,6 @@
       "skip": null
     },
     {
-      "name": "REL2 R2: only exact non-sign literals in js/act3d/chess-set-data.js are allowed",
-      "skip": null
-    },
-    {
       "name": "REL2 R3: only exact non-sign literals in js/act3d/textures.js are allowed",
       "skip": null
     },
