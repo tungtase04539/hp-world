@@ -2633,6 +2633,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     không tên), người bán ngồi lơ lửng không ghế (ghi đè xương chân lấy từ tư thế xe máy; test còn khoá đúng giá trị sai), hồ quanh sân Lạch Tray
     không nước, khán đài phẳng. Bài học: test khoá "giá trị hiện tại" (snapshot) không phải test đúng; QA ảnh cần ít nhất một cảnh gần
     NPC ở T3 và một cảnh bay trên mỗi quận, có người xem.
+108. **13/11 tối: shader kit GFX2 vượt 16 ô ảnh — chỉ GPU 32 ô mới chạy** — RHITCH/RFRAME (Mac M5 Ultra, Metal qua ANGLE) báo
+    gfx_kit_l2_T3/T2 và gfx_kit_card_T3/T2 "FRAGMENT shader texture image units count exceeds MAX_TEXTURE_IMAGE_UNITS(16)", "kit program is not
+    runnable". Laptop RTX 4060 (ANGLE D3D11, 32 ô) chạy được nên mọi cổng Gate B đo trên laptop đều xanh. GPU Apple (Mac, iPhone/iPad), nhiều
+    Android và Intel iGPU giới hạn 16 ô ở fragment ⇒ lật GFX2 sẽ làm nhà kit biến mất trên các máy đó. Luật: mọi chương trình shader mới phải
+    qua cổng biên dịch với trần 16 ô (đếm sampler trên GLSL sinh ra, tính cả sampler có sẵn của three.js: bóng mỗi đèn, env, fog…) + gác
+    năng lực lúc chạy (gl.MAX_TEXTURE_IMAGE_UNITS); QA GPU phải có ít nhất một lượt trên Metal/Apple, không chỉ laptop. Gói sửa GSAMP.
+    Kèm: rel1711 dựng thử (pre1311a) từ chối 837 dòng — cổng phát hành phải được dựng thử sớm theo lịch (mỗi ngày), không để tới RELH ngày cắt.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
