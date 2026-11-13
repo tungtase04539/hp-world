@@ -139,7 +139,7 @@ test('NQ03FUFU pending panel keeps standard body type and its complete source fo
           assert.ok(body.length>0);
           assert.ok(body.every(call=>Math.abs(parseFloat(call.font.slice(4))-standard)<1e-8),JSON.stringify({tier,lang,panel:panelIds[index],body}));
           if(index===10) {
-            const footer=local.filter(call=>call.fill==='#425956');
+            const footer=local.filter(call=>call.fill==='#2f4643');
             const text=footer.map(call=>call.text).join(''),entry=built.entriesFor('view_11')[0];
             assert.ok(text.includes(plaques.labels.pending[lang]),'complete pending label stays in the source footer');
             assert.ok(text.includes(uiPlain(entry.sourceLine)),'source stays complete');

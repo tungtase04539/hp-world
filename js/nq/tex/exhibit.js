@@ -137,7 +137,7 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
     let fontSize = tile*.075, layout, total;
     for (let attempt=0;attempt<100;attempt++) {
       layout = blocks.map(block => {
-        const font = fontSize*(block.kind === 'year' ? 1.34 : block.kind === 'source' ? (block.compact ? .8 : .85) : 1);
+        const font = fontSize*(block.kind === 'year' ? 1.34 : block.kind === 'source' ? (block.compact ? .65 : .85) : 1);
         ctx.font = (block.kind === 'year' ? '600 ' : '400 ') + font + 'px "Be Vietnam Pro", sans-serif';
         return {...block, font, lines:uiWrap(block.text, width, text => ctx.measureText(text).width)};
       });
