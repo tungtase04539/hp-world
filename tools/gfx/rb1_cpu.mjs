@@ -25,10 +25,12 @@ const TIERS={T3:3,T2:2,T2M:1,T1:1,T0:0};
 export async function withScaleResourceAdapter({scaleDir,fsModule=fs,platform=process.platform},callback){
   const {withDarwinResourceAdapter}=await import('../qa/mac/ring_env_probe.mjs');
   if(platform!=='darwin')return withDarwinResourceAdapter({scaleDir,fsModule,platform},callback);
-  const lstat=fsModule.lstatSync,readdir=fsModule.readdirSync,transient=path.join(path.resolve(scaleDir),'work','payloads');
-  const vanished=(file,error)=>typeof file==='string'&&error.code==='ENOENT'&&(file===transient||file.startsWith(transient+path.sep));
-  fsModule.lstatSync=function(file,...args){try{return lstat.call(this,file,...args);}catch(e){if(vanished(file,e))return {blocks:0};throw e;}};
-  fsModule.readdirSync=function(file,...args){try{return readdir.call(this,file,...args);}catch(e){if(vanished(file,e))return [];throw e;}};
+  const P=path.posix,lstat=fsModule.lstatSync,readdir=fsModule.readdirSync,transient=P.join(P.resolve(scaleDir),'work','payloads');
+  // The delegated census joins entries with the host's native separators.
+  const posixFile=file=>typeof file==='string'?file.split(path.sep).join(P.sep):file;
+  const vanished=(file,error)=>typeof file==='string'&&error.code==='ENOENT'&&(file===transient||file.startsWith(transient+P.sep));
+  fsModule.lstatSync=function(file,...args){file=posixFile(file);try{return lstat.call(this,file,...args);}catch(e){if(vanished(file,e))return {blocks:0};throw e;}};
+  fsModule.readdirSync=function(file,...args){file=posixFile(file);try{return readdir.call(this,file,...args);}catch(e){if(vanished(file,e))return [];throw e;}};
   try{return await withDarwinResourceAdapter({scaleDir,fsModule,platform},callback);}
   finally{fsModule.lstatSync=lstat;fsModule.readdirSync=readdir;}
 }
