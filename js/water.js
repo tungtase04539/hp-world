@@ -380,7 +380,7 @@ function lakeContours(field, nx, nz, x0, z0, level) {
   }
   return rings;
 }
-export function buildLakeBand(lakes) {
+export function makeLakeBandGeometry(lakes) {
   const lake = { pts:(Array.isArray(lakes) ? lakes : [lakes]).flatMap(w=>w.pts) };
   const pad = 18, x0 = Math.floor(Math.min(...lake.pts.map(p=>p[0]))-pad), z0 = Math.floor(Math.min(...lake.pts.map(p=>p[1]))-pad);
   const nx = Math.ceil(Math.max(...lake.pts.map(p=>p[0]))+pad)-x0, nz = Math.ceil(Math.max(...lake.pts.map(p=>p[1]))+pad)-z0;

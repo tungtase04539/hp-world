@@ -1214,7 +1214,7 @@ export async function buildWorld(scene, prog = () => {}) {
 
   // ---------- WLAKE: one ground owner throughout every lake/island band ----------
   const { WATER_MP, WATER_LAKE_IDX, WATER } = await import('./terrain.js');
-  const { makeLakeCover, coverLakeGround, buildLakeBand } = await import('./water.js');
+  const { makeLakeCover, coverLakeGround, makeLakeBandGeometry } = await import('./water.js');
   const lakeCover = makeLakeCover();
   // Keep watching groups as well as the scene: CITYX ground arrives inside an
   // already populated group; local/HLOD ground may also be attached later.
@@ -1243,7 +1243,7 @@ export async function buildWorld(scene, prog = () => {}) {
   }
   for (const group of groups) {
     const name = group.names.join('_');
-    const g2 = buildLakeBand(group.lakes), p2 = g2.attributes.position, col2 = new Float32Array(p2.count * 3);
+    const g2 = makeLakeBandGeometry(group.lakes), p2 = g2.attributes.position, col2 = new Float32Array(p2.count * 3);
     for (let i = 0; i < p2.count; i++) vertexHC(p2.getX(i), p2.getZ(i), col2, i);
     g2.setAttribute('color', new THREE.BufferAttribute(col2, 3));
     g2.computeBoundingSphere();
