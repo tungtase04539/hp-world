@@ -1,3 +1,37 @@
+# NQ09FFU — VI badge wrap follow-up (2026-11-13)
+
+Pinned BASE: `7496297740f63e8a795d87b3a770dacbc114ab66`; branch `mac/NQ09FFU`.
+Evidence E: `/Users/macstudio/hp-world-work/jobs-out/NQ09FFU`.
+Commands below run in the dispatched worktree with `dl N` meaning
+`python3 E/deadline.py N`; the helper verifies descendant ancestry and cwd before any timeout signal.
+
+| Task | Result, command and evidence |
+| --- | --- |
+| 1. Dispatched NQ09 tests | PASS: `dl 300 node --test --test-concurrency=1 tests/nq/nq09_*.test.mjs` on unchanged pinned-base production and tests: **31 pass, 0 fail/skip/TODO**. `E/dispatched.tap`, `E/base-provenance.json`. |
+| 2. VI name wrap | PASS: remove the middle dot from VI `badge.name`, retaining the NBSP phrase and quotes. Recorded lines are `Kỷ niệm chương ` / `"Về thăm trường ` / `20/11"`. Name is 13 px, school is largest at 16 px; name-to-school gap is 22.6 px (EN 29.1 px). Product JS needs no change. The new `VI name never leaves a separator at a line end` regression fails by assertion on pinned-base production (`E/base-red.tap`); `E/badge-run1.json` records the corrected draw operations and geometry. |
+| 3. Ops hash | PASS: `dl 30 node E/export_badge.mjs` twice produces byte-identical `E/badge-run1.json` and `E/badge-run2.json` (`cmp`, exit 0). VI / 256 / 2026 SHA-256 is `21617d58d7c8010b91521ad3731046ecffe78ea87162e12f2b8f6942734d81eb`; re-pinned in the existing test. EN hash remains `7a4b0c8a6e92372d44295c93606209530f702ae49b4370d99fa341eeeed2be15`. |
+
+After the fix, the task-1 command passes **32/32 twice**, including the new regression
+(`E/final1.tap`, `E/final2.tap`); both print the new VI hash. Adding
+`--import ./tests/net/register.mjs` also passes **32/32** (`E/preload.tap`).
+Selector: `dl 3600 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 7496297740f63e8a795d87b3a770dacbc114ab66 --run --concurrency 1 --no-cache`.
+It ran **63/1635 files, full=false**; the full suite was not run. Exact footer:
+
+```text
+TEST_SELECT pass=901 fail=17 files=63 ms=1399082 skip=10
+```
+
+Fifteen failures match detached pinned-base replays byte-for-byte after normalizing
+only the worktree path (`E/failure-comparison.json`, `E/base-root.log`,
+`E/base-v2.log`, `E/base-pages.log`): FIX2FU 3, NX86 4, NX07 2, NX75 4,
+Pages 2; classified **base/env**. The other two were NX112's Git-blob precondition:
+the uncommitted VI JSON path produced 22 bytes where zero were required.
+After code commit `70af4ab9e`, `cd server && dl 1200 node --test --test-concurrency=1 test/nx112_u18_cohort.test.js`
+passes **6/6**, zero failures/skips (`E/nx112-clean.tap`). No selector failure remains unresolved.
+Full command/evidence accounting and host process review are in `E/NQ09FFU_REPORT.md`.
+Only the VI JSON leaf, two NQ09 test files, and this report change; Incidental: none.
+The NQ09F report below retains the original integration/API handoff and its historical evidence.
+
 # NQ09F — Về thăm trường: UI-text and badge polish
 
 Pinned BASE: `dca2e681ced61daac69584470e6bcc69097ea852`. Branch: `mac/NQ09F`. Native macOS arm64 / Node v24.22.2. Evidence (E): `/Users/macstudio/hp-world-work/jobs-out/NQ09F`. `docs/NQ09_REPORT.md`, `E/NQ09_REPORT.md`, and `E/NQ09F_REPORT.md` have identical bytes.
