@@ -365,3 +365,87 @@ Cần sửa/đo lại handoff mép ngoài patch ở h1/h3 trên Metal trong job 
 Bài học: **phải kiểm HLOD bằng asset thật và xác nhận layer được vẽ**; kiểm owner count xanh chưa chứng minh vật liệu chuyển tiếp đẹp. `self_review.md` rà lại từng TASK 1–6 và A0–A5, ghi PASS/FAIL cùng lệnh/evidence. FAIL A3/A4 còn mở nên không thể GO. Đây là kết luận kỹ thuật, không phải owner approval.
 
 STATUS: NO-GO: T1 h1/h3 còn viền bậc vuông; hồi quy còn assertion không thuộc ngoại lệ pin mapdata/terrain.
+
+## WLAKERF (2026-11-14)
+
+Kết luận: **NO-GO**. T1 h1/h3 đã hết viền bậc vuông trong ảnh nguồn `b09396bd8`; h2 có mép nước liên tục và viền kem hẹp hơn. Tuy nhiên ảnh T3 h2 của nguồn đó còn các ô màu chữ nhật ở dải chuyển tiếp. Nguồn cuối `fb4059d5b62c6c8d7cf623746348e56a1bab93df` thêm phép hoà liên tục đã xanh trong Node nhưng **chưa có ảnh GPU của chính nguồn cuối**. Có **17 thư mục lượt chụp được ghi lại**, vượt giới hạn ≤6 lượt; không dùng sáu nhóm ảnh chọn cuối để che các lượt phát triển/khôi phục thêm. A3 chưa đạt nên không nhận GO hoặc owner approval.
+
+### Mốc và phạm vi
+
+- BASE ghim: `87e5130fc2451cbaeaf1cfdba93aa1db24cd8e4d`; không dùng local noibo.
+- START đã merge `--no-ff 6bad2ddad7841f77e39dab60db803e20885f2740` bằng SHA, object có sẵn. M: `18caf2d2ed3546a422bff9ed9005fb15110efa17`. Merge metadata ban đầu `6f31bbe573bdad80a4066553a649961f5681c76c` được amend **chỉ message** để thêm trailer; tree bằng M, W dùng tree bất biến đó (`merge.json`).
+- Các commit mã: `e11d01655` → `b09396bd8` → `fb4059d5b62c6c8d7cf623746348e56a1bab93df`. Commit báo cáo cuối ghi tại E/commit.txt. Nhánh: `mac/WLAKERF2`.
+- E = `/Users/macstudio/hp-world-work/jobs-out/WLAKERF`; bản bàn giao cùng nội dung: `/Users/macstudio/hp-world-work/jobs-out/WLAKERF2/WLAKERF2_REPORT.md`.
+- Nguồn mã dừng ở phút 107.9 (<T+120). Sau đó chỉ kiểm HEAD, đối chiếu bằng cache BASE/M và dọn scratch sở hữu. Không child agent, push, deploy, restart dịch vụ, cài đặt, tải mạng hay API trả phí.
+
+### F1/F2: chẩn đoán và mã cuối
+
+`cover_cpu.json` đo đúng **2048² trên 4096 m = 2 m/texel**, cả w681124218 và w798646580. Mask không vi phạm giới hạn 2 m. `t1_layers/` và `t1_layers.json` giữ ảnh Metal W trước sửa, đủ all-layers và ablation từng ground/water ở h1/h2/h3. Viền vẫn còn khi ẩn horizon: patch LU_LITE và normal bị trung bình từ taluy sang dải đất khô cũng tham gia. Asset HLOD thật có độ phân giải **20 m full /40 m lite**, alpha thô và RGB nước trong texel alpha=0; chỉ đếm owner không đo được các yếu tố này.
+
+Mã dùng cùng **311 cạnh Float32** của bảy hồ và parity của các hole để tính `wlakeSD` trong mọi ground sớm/muộn: coarse, local, hồ cũ, horizon_ground, CITYX và group thêm sau. Non-patch discard khi sdL<13; patch discard khi sdL≥13. Không thêm ngoại lệ depth/dither trong band B. G của texture 2 m giữ khoảng cách mọi polygon nước để sửa alpha HLOD **chỉ trên đất khô**, với smoothstep 4 m (hai texel), không lấp nước sông/canal thật.
+
+Patch mượn map HLOD và suy world UV từ geometry đã tải. RGB được nội suy bilinear có trọng số alpha; RGB xanh của nước trong texel trong suốt không được dùng làm màu đất. Nguồn b093 còn nhảy màu khi trọng số bilinear khô tiến về 0; nguồn cuối hoà với mẫu rộng theo trọng số đó. Normal trên đỉnh đất khô đặt lên, offset khớp 0.035 m ở mép ngoài; màu bờ giảm về dải 1.8 m. Water tint và đường cắt trong dùng sdL analytic (đường −1.32 m của taluy 3 m). Công thức cao độ địa hình không đổi so M.
+
+### A0/A1: đầu vào, ownership và regression
+
+- `requires.json`: 9/9 trên `git show BASE:<path>`, REQUIRES_NOT chỉ trước merge; tip và ba Provides đạt.
+- `inputs.json`: 1684 asset manifest đúng bytes/SHA; tar SHA `e9465cd81ca284f11ffa5cc59be36fa28c5c32675ca22ce8d87508d056d8c9dc`. CSV SHA `83afe6992b938fa3234c1dce61eabf1274d7e52792be242fc70cc5359b1a7d92`; supplement `d16bcabfcc1e9df624e8f54f2ff8c8877c4cf68af4e7e96695dfb04f91ec1ed8` bằng M; đủ 15 J4 có SHA riêng.
+- M và HEAD `node --test tests/mapdata_repro.test.mjs`: 1 pass/0 fail/0 skip (`M-mapdata-repro.tap`, `head-mapdata-repro.tap`).
+- HEAD `node --test --test-concurrency=1 tests/wlake_lakes.test.mjs`, plain và preload: **13/0/0 mỗi lượt** (`final.tap`, `final-preload.tap`). Test tự nạp register ở statement đầu.
+- `owner_cover.json`: 0.5 m, **1,598,989 mẫu mỗi tier**, 830,209 mẫu band mỗi tier; cả bảy hồ, 0 zero owner, 0 multiple owner, 0 deep-L non-patch owner. Patch +8864 tam giác, cùng T1/T3, dưới +14k/+16k; base_grid 160801 mẫu ngoài L+40 m đạt.
+- `red.tap`: core handoff trên WLAKER đỏ với bước màu **0.4 linear RGB**; `base-red.tap` đỏ vì BASE chưa có patch. Khi thêm các mẫu mạnh hơn, assertion đỏ gốc giữ nguyên. HEAD có bước ngoài band 0.000002417; sai số SDF so terrain tối đa 0.000063108 m.
+- `support-red-b093.tap`: regression bổ sung đỏ đúng lỗi hỗ trợ bilinear **0.116666667** trên b093. Nguồn cuối còn **0.000070140 linear RGB**, cả hai tier. Đây là mẫu analytic của shader thật; không thay cho nghiệm thu ảnh hiện tại.
+
+### CITYX, spots và dữ liệu dẫn xuất
+
+Giữ nguyên phần đã đạt từ tip WLAKER theo chỉ dẫn vòng này. `derived.json`: terrain/mapdata, ba output spots, schools, jobs_transport, so16 art, i18n và CITYX C/manifest đều bằng byte M. Không sửa generator hoặc traffic source.
+
+`cityx_identity.json`: chín C = `-1_3, -2_3, -4_-2, 1_2, 2_1, 2_2, 3_1, 3_2, 3_3`; **95 non-C cells** và `traffic.json.gz` bằng byte BASE, ring_a/** không đổi. `cityx_merge.json`/`cityx_cells.json` ghi rõ tái dùng output M, không giả một lượt dB/dH mới. Hai traffic generator BASE/HEAD đã chạy sớm; `traffic-generated-comparison.json` có **0 khác biệt ngoài provenance**. Hai source SHA mapdata/terrain và metadata của manifest +9 C cells là nguyên nhân: draft owner đổi đúng 21 trường provenance, validator đạt. Không có source mismatch bất ngờ (`traffic_pin_audit.json`).
+
+`fish_diff.json`: giữ nguyên 125 BASE id/stand/cast; 11 row mới thuộc L, validateSpot null, stand khô/cast ướt. `spots_split.json`: 136 fish/65 kite/162 anchors, 0 fish point trong kite circle, 0 kite vi phạm khoảng cách r+5, 0 anchor trong L. `sweep_diff.json`: đúng tám grid point bị bỏ, tất cả sdL<−2, không thêm/di chuyển điểm khác. `sens1-proof.json`: jobs_transport chỉ khác provenance.map.sha256/map.blob.
+
+F4 giữ đúng ghi nhận: **không tâm kite cũ nào ở trong L**; tâm (1338,1170) có sdL +3.587757 m nhưng circle r39.5 cắt hồ; ba id tiếp dịch do ranking generator. `pin_followups.json` liệt kê đủ `cong_vien_pho_lach_tray_1`, `_2`, `_3`, `_4`, với old→new và lý do, không viết lại thành “old centre in L”.
+
+### F3 và owner patches ngoài commit
+
+SC07/SC07R dùng world sau strip SCHOOLS2011: BASE **2216e6f1…**, M **6862be21…**, HEAD **d92e188d…**. OPSQ có hash gộp world/foot_surface/quanhoa. `pin_followups.json` ghi expected/base/M/head, nguyên nhân WLAKE block và đường dẫn patch; `preservation.json` chứng minh world ngoài block bằng M, Opera inputs bằng BASE, toàn bộ file read-only giữ nguyên. Không sửa test/fixture/pin trong nhánh.
+
+Owner patches ở `pin_patches/`: life2 (count +11 row theo thứ tự generator), qa_sweep (316→308), sens1 (đúng hai digest), sc07, opsq (chỉ sourceHash), cityx-traffic-owner (chỉ provenance), rg2-policy (tám vị trí dòng dịch +47, text/class/reason giữ nguyên). RG2 là follow-up vị trí của cùng world edit, không phải edit fixture trong commit. LTSTADaFU artifact cũng ghi nhận individual mapdata/terrain provenance pin và dùng patch traffic đã kiểm.
+
+Đã áp vào throw-away HEAD `fb4059d5b62c6c8d7cf623746348e56a1bab93df`: LIFE2/qa_sweep/SENS1 **29 pass/0 fail/0 skip**; F3 + RG2 + LTSTADaFU **73 pass/0 fail/1 skip** (case môi trường hiện hữu). `verify-target.json`, `verify.tap`, `verify-F3.tap` giữ bằng chứng. Patch nằm ngoài commit để pin owner xử lý khi merge. NX112 sau commit mã: 6/0/0 (`nx112-post-commit.tap`).
+
+### A2/A3: QA và giới hạn ảnh
+
+Diag BASE/HEAD cùng lỗi asset GLB 404 đã có; __hp.diag() rỗng, các invariant giao thông đều 0. Waterbfs cùng năm đích tới được. Tour nguồn b093 tạo 27 PNG, đã đọc qua ba contact sheet; exit 1 vì missing assets cũ, không dùng làm chứng nhận GPU nguồn fb cuối.
+
+Probe bổ sung r2200/bước2 phát hiện **390 điểm đất chung bị tách trên đảo An Biên so BASE**, 0 spawn/bench mới unreachable (`land_reach.json`). Height/navigation data bằng byte M; đây là phần đã có của hồ/đảo M, không thêm cầu hoặc đổi đảo trong vòng sửa shader. Không suy rằng probe giới hạn này chứng minh navigation toàn thế giới. **A2 toàn bộ chưa đạt**: điều kiện không có đất mới unreachable so BASE không được chứng minh, và tour chưa chạy trên source cuối; không dùng việc giữ byte M để biến điều kiện đó thành PASS.
+
+Sáu nhóm so sánh BASE/W/HEAD × T1/T3 có 30 frame: Metal Apple M5 Ultra, đúng __hp.tier, horizon_ground có onBeforeRender thật, **0 horizon 404, 0 URL 404 mới so BASE**. Phone An Biên đứng (924,416), mắt cao hơn đất 1.65 m và sdL thuộc [3,6]. `shots.json`, `shots_table.md`, `visual_review.json` ghi rõ **source ảnh b093 khác source cuối fb**. T3 h2 còn block màu trong ảnh cuối; Node đã sửa tính liên tục nhưng không chụp tiếp vì đã vượt allowance. `owner/` giữ bốn frame, **h2 T3 FAIL được giữ lại**, không chỉ chọn ảnh đẹp.
+
+**A3 FAIL:** 17 thư mục lượt chụp thay vì tối đa sáu; nguồn cuối chưa có native frame. Ảnh T1 h1/h3 cải thiện và owner count xanh không đủ để đổi thành GO. Bài học: kiểm asset HLOD thật, alpha/RGB/normal và đúng source cuối; kiểm độ phủ và analytic sample không chứng nhận hình ảnh.
+
+### A4: selector và đối chiếu BASE
+
+Lệnh bắt buộc dùng `/Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 87e5130fc2451cbaeaf1cfdba93aa1db24cd8e4d --run --no-cache`, timeout 6600 s (≥90 phút), có Mac-wide slot. **SELECTOR_FULL_SKIPPED:** helper base_coverage được 56 test dùng (>40); task cấm full suite. Adapter attachment chỉ sửa plan trong bộ nhớ thành union dependency/name theo từng file + regression bắt buộc; không sửa primer/repo tools. Không chạy full 1745-file suite. Adapter giữ Darwin helpers và `return await runTests` để lease tồn tại đến cuối.
+
+`TEST_SELECT pass=12902 fail=94 files=1127 ms=2960719 skip=50`
+
+Lượt trên bắt đầu trước source freeze. Mọi dependency của thay đổi runtime/test được refresh bằng lượt M và lượt cuối sau sửa support, cùng SHA cố định:
+
+`TEST_SELECT pass=7713 fail=52 files=670 ms=2801928 skip=23`
+
+`TEST_SELECT pass=6631 fail=40 files=563 ms=2409598 skip=16`
+
+`regress.json`: đầy đủ 34/34 regression bắt buộc; 45 file còn đỏ được đối chiếu từng assertion, **0 chưa phân loại**. Loại: BASE-identical, whole-file mapdata/terrain pin, owner patch F3 có verify, hoặc LIFE2/qa_sweep/SENS1 patch đã verify. NX265 timeout một lượt đạt 64/0 ở retry; NX140 retry còn một lỗi trùng BASE; giữ cả log gốc/retry. BASE cache sớm có server dependencies chưa link; các file HEAD lỗi đã chạy lại với dependencies có sẵn được link đúng, không cài package.
+
+Chuẩn hoá chỉ root/tmp paths, port/PID, dòng stack và timing; không xoá SHA nguồn hoặc giá trị assertion. NX08 trước-hook cùng thiếu `/opt/box/game-shot.mjs` trên cả hai phía; /proc và Darwin quarantine là base/env, laptop CI chạy lại Linux. `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` không phải lý do NO-GO. Audit sau báo cáo (`selection-post-report-audit.json`) có 1128 file được chọn, 1127 có kết quả trong tập 1144 file đã chạy; file còn lại chính là Darwin quarantine trên. Các test browser có sẵn được chạy headless như selector chọn. NO-GO có A3 của deliverable và giới hạn A2 nêu trên; FULL, chờ slot và lỗi BASE/env không phải lý do chặn.
+
+### A5, Incidental và tự duyệt
+
+`scope.json`: 31 path so BASE nằm WRITE_SET; mới so M chỉ world.js, water.js, wlake_lakes test và báo cáo. `cleanup.json`: xóa đúng input OSM/horizon và scratch/worktree job đã tạo; không xóa temp của job khác. `git diff --check` đạt; Provides đạt. Không đổi horizon code, shared code ngoài spots kế thừa, source-text checkers, server, tools/qa, KNOWLEDGE hoặc ring_a.
+
+Incidental mới trong commit: **không có**. Bốn dòng registry i18n của merge cũ giữ nguyên M. Tám vị trí RG2 chỉ có trong external owner patch, không vào nhánh.
+
+`self_review.md` rà TASK 1–6/A0–A5 với PASS/FAIL + lệnh + evidence. A0/A1 và A4 scoped đạt theo ngoại lệ đã nêu; phần dữ liệu giữ M; A2 toàn bộ và A3 vẫn FAIL, nguồn cuối chưa được xác minh render. Không bỏ qua FAIL này để nhận GO.
+
+STATUS: NO-GO: A2/A3 chưa đạt; ảnh T3 h2 cuối còn block màu; shader fb4059d5b chưa được xác minh GPU; vượt giới hạn 6 lượt chụp.
