@@ -39,7 +39,9 @@ test('CD12Rc ref42: one four-vertex STOP stripe agrees with controller stop with
 test('CD12Rc: other 75 signal entries, emitted stripes/poles and all other geometry-keyed stops retain BASE hashes',()=>{
   const actual=measureCaptured({net,graph,jc,tables:{stops:controlTables(graph,jc)}},edgePoint,MK);
   assert.equal(actual.otherSignalEntryCount,75);
-  assert.equal(actual.other75SHA256,'f024d15831fc058be4d89b2e3e69edcb124c24041d274456b3fbb6e6e02de826');
+  // TRSIG changes display-frame normals and adds side/stop-tangent metadata.
+  // Historical evidence, all 75 lines/stripes and the control-stop pin stay exact.
+  assert.equal(actual.other75SHA256,'820dd47327e568710149003f606af14c6502509cfd554776adc8782a11becc16'); // CIFIX72/TRSIG, đo x64 (Linux+Windows trùng nhau; bản Mac arm64 cho 7b408fb4 sai nền CI)
   assert.equal(actual.otherControlStopsSHA256,'e00b5a118dfa59b4fe0b008375afb96e7bd5472d95d1f2874230ac71800e1256');
   assert.ok(Math.abs(actual.target.mouthS-mouthS)<1e-9);
 });

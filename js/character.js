@@ -243,7 +243,7 @@ export function makeHumanoid(scheme = {}) {
   for(const [p,side,shin] of [[soleL,1,B.shinL],[soleR,-1,B.shinR]]){p.position.set(side*(SK.anX-SK.knX),SK.anY-SK.knY,SK.anZ-SK.knZ);shin.add(p);}
   const holdPose=createPlayerHold(g,[{arm:B.armL,fore:B.foreL,tip:palmL,side:1},{arm:B.armR,fore:B.foreR,tip:palmR,side:-1}],
     {head:B.head,torso:B.torso,legs:[{arm:B.legL,fore:B.shinL,tip:soleL,side:1},{arm:B.legR,fore:B.shinR,tip:soleR,side:-1}]});
-  let hold=null;
+  let hold=null,stoolPoseActive=false;
   const kiteHold=k=>!!k&&k.plantFeet!==undefined;
   const rig = {
     group: g, mesh, legL: B.legL, legR: B.legR, shinL: B.shinL, shinR: B.shinR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
@@ -341,8 +341,41 @@ export function makeHumanoid(scheme = {}) {
       }
       if(hold)holdPose.apply(hold); else poseHold();
     },
-    sit(on) {
+    sit(on, {seatTop=.28,groundY=0} = {}) {
       holdPose.before();
+      if (on === 'stool') {
+        stoolPoseActive=true;
+        for (const k of order) { B[k].position.copy(v(W[k], parent[k] ? W[parent[k]] : null)); B[k].quaternion.identity(); }
+        B.hips.position.set(0,groundY+seatTop+.08,-.04);
+        B.torso.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),.15);
+        g.updateMatrixWorld(true);
+        const aim = (bone,tip,target) => {
+          const start=bone.getWorldPosition(new THREE.Vector3());
+          holdAim(bone,tip.getWorldPosition(new THREE.Vector3()).sub(start),target.clone().sub(start));
+        };
+        const knees=[];
+        for(const [i,side,upper,lower,tip] of [[0,1,B.legL,B.shinL,soleL],[1,-1,B.legR,B.shinR,soleR]]){
+          const start=g.worldToLocal(upper.getWorldPosition(new THREE.Vector3()));
+          const length=Math.hypot(SK.knX-SK.hipX,SK.knY-SK.hipY,SK.knZ);
+          const x=side*(.14-SK.anX+SK.knX),y=groundY+SK.knY;
+          const z=start.z+Math.sqrt(Math.max(.001,length*length-(x-start.x)**2-(y-start.y)**2));
+          const knee=g.localToWorld(new THREE.Vector3(x,y,z));
+          aim(upper,lower,knee);
+          // The kit has no separate Foot bone: retain the rest shin/sole
+          // orientation and solve the thigh from SK lengths and sole tip.
+          lower.quaternion.copy(lower.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(g.getWorldQuaternion(new THREE.Quaternion())));
+          lower.updateMatrixWorld(true);knees[i]=lower.getWorldPosition(new THREE.Vector3());
+        }
+        for(const [i,side,upper,lower,tip] of [[0,1,B.armL,B.foreL,palmL],[1,-1,B.armR,B.foreR,palmR]]){
+          const start=upper.getWorldPosition(new THREE.Vector3()),elbow=lower.getWorldPosition(new THREE.Vector3()),hand=tip.getWorldPosition(new THREE.Vector3());
+          const target=g.worldToLocal(knees[i].clone());target.x-=side*.015;target.y+=.045;target.z-=.055;g.localToWorld(target);
+          const bend=new THREE.Vector3(side*.8,-.6,-.2).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));
+          const joint=new THREE.Vector3().fromArray(ik2(start.toArray(),target.toArray(),start.distanceTo(elbow),elbow.distanceTo(hand),bend.toArray()));
+          aim(upper,lower,joint);aim(lower,tip,target);
+        }
+        return;
+      }
+      if(stoolPoseActive){for(const k of order){B[k].position.copy(v(W[k],parent[k]?W[parent[k]]:null));B[k].quaternion.identity();}stoolPoseActive=false;}
       // ngồi xe máy: đùi đưa ra TRƯỚC gần ngang (hơi dạng), cẳng chân thả xuống sàn/gác chân, thân chồm nhẹ,
       // 2 tay vươn tới ghi-đông (khuỷu hơi gập). (Bản cũ xoay đùi +1 rad = chân ra SAU.)
       if (on) {

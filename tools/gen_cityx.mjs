@@ -248,6 +248,9 @@ export function roadDeps(extended=false){
   }));
   return {roads:extended?[...roads,...CITYX_ROADS]:roads,deps:{groundHeightNoDeck,groundHeight,isWater,LAND_H:2,R:CITYX_CORE,T,MEDIANS,bridges:BRIDGES.slice(1),
     skipWay:ri=>ELEVATED_RI.has(ri)&&!dr.has(ri),deckGapAt:gap,swTypeOf:ri=>SIDEWALK_BY_ROAD[ri]||SIDEWALK_DEFAULT,
+    // Frozen CITYX cells/sidecar retain the documented 26-signal OSM/pano policy.
+    // An explicit override keeps direct builds and structured clones identical.
+    OWNER_SIGNALS:[],
     MARKS:marks.ROAD_MARK_EVIDENCE,LABELS:marks.ROAD_MARK_LABELS,OSM_SIGNALS:marks.OSM_SIGNALS,OSM_CROSSINGS:marks.OSM_CROSSINGS,PAVE:marks.ROAD_PAVE_EVIDENCE,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,PARKS}};
 }
 export async function generate(csvFile,outDir,options={}){
