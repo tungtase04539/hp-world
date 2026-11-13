@@ -13851,6 +13851,8 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Watchdog QA `xb10_watchdog.mjs` phải lấy PID/parent/creation bằng CIM trên Windows; `/proc` gây ENOENT sau spawn và giữ timer/child sống. Giữ nguyên kiểm tra ownership/PID reuse và deadline; ba test watchdog đạt sau nhánh Windows, normal-exit case đỏ trên base. Selector host đặt Node test timeout 120 s; module I1e/build-pages vượt deadline được dừng theo ownership, giữ lỗi và bằng chứng riêng. Lượt cuối hoàn tất `TEST_SELECT pass=329 fail=60 files=45 ms=1041457 skip=3`, full=false; không gọi timeout là PASS hoặc tự suy mọi lỗi đỏ đều có trên base.
 - Darwin dùng `/bin/ps -axo pid=,ppid=,pgid=,stat=,lstart=` với LC_ALL=C; lstart ở cuối, chuẩn hoá khoảng trắng làm khóa start, state lấy ký tự đầu stat (Z là zombie); probe trước spawn để lỗi ps không tạo child bị bỏ lại.
 - Test watchdog phải dùng `listProcesses()` thay `/proc` để kiểm tra child/hậu duệ đã thoát trên mọi nền tảng; lstart chỉ phân giải 1 giây nên vẫn chấp nhận rủi ro tái sử dụng cùng PID trong giây đó.
+- DARWINPROC: `tools/qa/proc_tree.mjs` cung cấp listProcesses/descendants/processInfo cho Linux, Darwin ps và Windows CIM; fixture dùng API chung, không đọc `/proc` thô (trừ nhánh Linux pidDead được mock của NX158).
+- Child detached phải dọn process group trong finally, TERM rồi KILL trong tối đa 2 giây dù assertion/telemetry lỗi; NX78 chỉ skip contention khi thiếu `/usr/bin/prlimit` với lý do util-linux rõ ràng.
 - WDMACFU: listing Darwin thử lại một lần; lỗi sau spawn phải ghi failed và vẫn SIGTERM nhóm child đã biết, SIGKILL sau graceMs, không dùng PID hậu duệ cache khi mất listing.
 - I1e còn helper `/proc` riêng chỉ chạy trên Linux; đây là gap độc lập, ngoài phạm vi WDMACFU.
 

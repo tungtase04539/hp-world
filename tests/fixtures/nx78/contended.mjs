@@ -1,6 +1,8 @@
 import {register} from 'node:module';
 import {execFileSync} from 'node:child_process';
-import {saveEvents} from './resources.mjs';
+import {saveEvents,prlimitAvailable} from './resources.mjs';
+
+if (!prlimitAvailable) throw new Error('NX78_PRLIMIT_ABSENT');
 
 // This preload applies to the test-file process too. No competitor process or
 // second loader replaces the repository's original net/register.mjs preload.

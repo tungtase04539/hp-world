@@ -5,6 +5,8 @@ import net from 'node:net';
 import http from 'node:http';
 import {spawn,execFileSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {terminateProcessGroup} from '../../../../tools/qa/proc_tree.mjs';
+const CHROME_ROOT=/\/usr\/lib\/chromium\/chromium |\/Chromium\.app\/Contents\/MacOS\/Chromium|\/Google Chrome\.app\/Contents\/MacOS\/Google Chrome|\/Google Chrome for Testing\.app\/Contents\/MacOS\/Google Chrome for Testing/;
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const out=process.env.NX09_OUT||'/work/evidence/nx09';fs.mkdirSync(out,{recursive:true});
 const realPath=process.env.PW_REAL_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs';
@@ -23,7 +25,7 @@ const record={startedAt:new Date().toISOString(),pid:process.pid,ownerPid:child.
 const save=()=>fs.writeFileSync(path.join(out,'lifecycle.json'),JSON.stringify(record,null,2)+'\n');
 let browser,baseServer;
 const sample=()=>{
-  const lines=execFileSync('ps',['-eo','pid,ppid,args'],{encoding:'utf8'}).split('\n').filter(l=>/\/usr\/lib\/chromium\/chromium /.test(l)&&!l.includes('--type=')&&!l.includes('crashpad'));
+  const lines=execFileSync('ps',['-eo','pid,ppid,args'],{encoding:'utf8'}).split('\n').filter(l=>CHROME_ROOT.test(l)&&!l.includes('--type=')&&!l.includes('crashpad'));
   const pids=lines.map(l=>+l.trim().split(/\s+/)[0]);record.browserRoots=[...new Set([...record.browserRoots,...pids])];record.samples.push({at:new Date().toISOString(),nativeOwnerPids:pids});
   if(pids.length!==1||record.browserRoots.length!==1)throw Error('Expected exactly one native Chromium owner: '+lines.join('\n'));save();
 };
@@ -61,11 +63,13 @@ try{
   record.expectedFinish=true;
 }catch(e){record.error=String(e.stack??e);process.exitCode=1;}
 finally{
-  if(browser){for(const p of browser.contexts().flatMap(c=>c.pages())){await p.evaluate(()=>window.g3cQA?.shutdown()).catch(()=>{});await p.close().catch(()=>{});}await browser.close().catch(()=>{});}
-  if(baseServer)await new Promise(r=>baseServer.close(r));
-  try{process.kill(-child.pid,'SIGTERM');}catch{}
-  await Promise.race([exit,sleep(10000)]);if(child.exitCode===null&&!child.signalCode){try{process.kill(-child.pid,'SIGKILL');}catch{}await exit;}
+  try{
+    if(browser){for(const p of browser.contexts().flatMap(c=>c.pages())){await p.evaluate(()=>window.g3cQA?.shutdown()).catch(()=>{});await p.close().catch(()=>{});}await browser.close().catch(()=>{});}
+  }finally{
+    try{if(baseServer)await new Promise(r=>baseServer.close(r));}
+    finally{await terminateProcessGroup(child.pid);await exit;}
+  }
   record.ownerExit=await exit;record.finishedAt=new Date().toISOString();
-  record.remainingChromium=execFileSync('ps',['-eo','pid,ppid,args'],{encoding:'utf8'}).split('\n').filter(l=>/\/usr\/lib\/chromium\/chromium /.test(l));
+  record.remainingChromium=execFileSync('ps',['-eo','pid,ppid,args'],{encoding:'utf8'}).split('\n').filter(l=>CHROME_ROOT.test(l));
   fs.closeSync(log);save();
 }

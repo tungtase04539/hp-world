@@ -1,12 +1,8 @@
-import fs from 'node:fs';
+import {listProcesses} from '../../../../tools/qa/proc_tree.mjs';
 export const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export function snapshot(){
- const rows=new Map();
- for(const name of fs.readdirSync('/proc'))if(/^\d+$/.test(name))try{
-  const raw=fs.readFileSync('/proc/'+name+'/stat','utf8'),parts=raw.slice(raw.lastIndexOf(')')+2).split(' ');
-  rows.set(Number(name),{pid:Number(name),ppid:Number(parts[1]),pgid:Number(parts[2]),start:parts[19],rss:Number(parts[21])*4096,state:parts[0]});
- }catch(error){if(!['ENOENT','ESRCH','EACCES'].includes(error.code))throw error;}
- return rows;
+ return new Map([...listProcesses()].map(([pid,{ppid,pgid,start,rssKiB,state}])=>
+  [pid,{pid,ppid,pgid,start,rss:rssKiB*1024,state}]));
 }
 export function track(root,owned,rows=snapshot()){
  let ids=new Set([root,...owned.keys()]),changed=true;

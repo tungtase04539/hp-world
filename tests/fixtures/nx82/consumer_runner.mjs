@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
+import {listProcesses,terminateProcessGroup} from '../../../tools/qa/proc_tree.mjs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {cgroupProcs,fixtureMemory} from '../nx80/memory.mjs';
@@ -31,15 +32,8 @@ export function inventory(tap){
 const cgroup='/sys/fs/cgroup/';
 function readValue(file){try{return fs.readFileSync(file,'utf8').trim();}catch{return null;}}
 function processTable(){
- const found=[];
- for(const id of fs.readdirSync('/proc'))if(/^\d+$/.test(id)){
-  try{
-   const stat=fs.readFileSync('/proc/'+id+'/stat','utf8'),tail=stat.slice(stat.lastIndexOf(')')+2).split(' ');
-   const status=fs.readFileSync('/proc/'+id+'/status','utf8'),rss=Number(status.match(/^VmRSS:\s+(\d+)/m)?.[1]||0)*1024;
-   found.push({pid:Number(id),ppid:Number(tail[1]),group:Number(tail[2]),state:tail[0],start:tail[19],rss});
-  }catch{}
- }
- return found;
+ return [...listProcesses().values()].map(({pid,ppid,pgid,state,start,rssKiB})=>
+  ({pid,ppid,group:pgid,state,start,rss:rssKiB*1024}));
 }
 function processes(group){return processTable().filter(p=>p.group===group);}
 function ownedTree(groups,tracked=new Map()){
@@ -55,7 +49,7 @@ async function stopOwned(child,close){
  for(const signal of ['SIGTERM','SIGKILL']){
   if(!processes(child.pid).length)break;
   try{process.kill(-child.pid,signal);}catch(error){if(error.code!=='ESRCH')throw error;}
-  const phaseEnd=Math.min(until,performance.now()+3000);
+  const phaseEnd=Math.min(until,performance.now()+2000);
   while(processes(child.pid).length&&performance.now()<phaseEnd)await new Promise(resolve=>setTimeout(resolve,25));
  }
  await close;
@@ -66,7 +60,8 @@ export async function runFile(file,{label=file.replaceAll('/','_'),out,env={},co
  out??=fs.mkdtempSync(path.join(os.tmpdir(),'nx82-evidence-'));
  fs.mkdirSync(out,{recursive:true});
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'nx82-owned-')),temp=path.join(scratch,'tmp');fs.mkdirSync(temp);
- const contention=[];let fixture=null,fixtureClose=null;
+ const contention=[];let fixture=null,fixtureClose=null,child,childClose,poll,timer,escalation,tapFd,resFd,monitorError;
+ try{
  if(contended){
   fixture=spawn(process.execPath,['./tests/fixtures/nx82/contention.mjs'],{cwd:root,env:cleanEnv({TMPDIR:temp}),detached:true,stdio:['ignore','ignore','ignore','ipc']});
   fixtureClose=new Promise(resolve=>fixture.once('close',(code,signal)=>resolve({code,signal})));
@@ -78,10 +73,12 @@ export async function runFile(file,{label=file.replaceAll('/','_'),out,env={},co
   });}catch(error){await stopOwned(fixture,fixtureClose);fs.rmSync(scratch,{recursive:true,force:true});throw error;}
  }
  const events=path.join(out,label+'.events.jsonl'),tapFile=path.join(out,label+'.tap'),resourceFile=path.join(out,label+'.resources.jsonl');
- fs.writeFileSync(events,'');const tapFd=fs.openSync(tapFile,'w'),resFd=fs.openSync(resourceFile,'w');
- const args=command(file),started=performance.now(),child=spawn(process.execPath,args,{cwd:root,env:cleanEnv({...env,TMPDIR:temp,NX82_EVENTS:events}),detached:true,stdio:['ignore',tapFd,tapFd]});
+ fs.writeFileSync(events,'');tapFd=fs.openSync(tapFile,'w');resFd=fs.openSync(resourceFile,'w');
+ const args=command(file),started=performance.now();
+ child=spawn(process.execPath,args,{cwd:root,env:cleanEnv({...env,TMPDIR:temp,NX82_EVENTS:events}),detached:true,stdio:['ignore',tapFd,tapFd]});
  const pids=new Set(),childPids=new Set(),childOwned=new Map(),fixtureOwned=new Map();let cgroupShared=false,cgroupSoleTenantPeak=0,rssPeak=0,cgroupPeak=0,expired=false,forced=false,closed=false,spawnError=null;
  child.on('error',e=>{spawnError=e.message;});
+ childClose=new Promise(resolve=>child.once('close',(code,signal)=>{closed=true;resolve({code,signal});}));
  const sample=()=>{
   const childTree=ownedTree([child.pid],childOwned);for(const p of childTree)childPids.add(p.pid);
   const tree=[...childTree,...(fixture?ownedTree([fixture.pid],fixtureOwned):[])];for(const p of tree)pids.add(p.pid);
@@ -93,20 +90,26 @@ export async function runFile(file,{label=file.replaceAll('/','_'),out,env={},co
   if(memory['memory.current']!==null)cgroupPeak=Math.max(cgroupPeak,Number(memory['memory.current']));
   fs.writeSync(resFd,JSON.stringify({at:performance.now()-started,tree,rss,memory,cgroupPids,...scoped})+'\n');
  };
- const before=readValue(cgroup+'memory.events');sample();const poll=setInterval(sample,100);
+ const before=readValue(cgroup+'memory.events');sample();
+ poll=setInterval(()=>{
+  try{sample();}catch(error){
+   spawnError ||= String(error);monitorError ||= error;clearInterval(poll);
+   // Closing the child resumes the awaited body, which surfaces this error.
+   void terminateProcessGroup(child.pid).catch(e=>{spawnError ||= String(e);});
+  }
+ },100);
  const kill=signal=>{if(!closed){forced=true;try{process.kill(-child.pid,signal);}catch(e){if(e.code!=='ESRCH')throw e;}}};
- let escalation;
- const timer=setTimeout(()=>{expired=true;kill('SIGTERM');escalation=setTimeout(()=>kill('SIGKILL'),3000);},deadlineMs);
+ timer=setTimeout(()=>{expired=true;kill('SIGTERM');escalation=setTimeout(()=>kill('SIGKILL'),2000);},deadlineMs);
  let result;
- try{result=await new Promise(resolve=>child.once('close',(code,signal)=>{closed=true;resolve({code,signal});}));}
- finally{clearTimeout(timer);clearTimeout(escalation);clearInterval(poll);sample();fs.closeSync(tapFd);fs.closeSync(resFd);}
+ try{result=await childClose;if(monitorError)throw monitorError;}
+ finally{clearTimeout(timer);clearTimeout(escalation);clearInterval(poll);sample();}
  const remaining=()=>processTable().filter(p=>p.group===child.pid||childPids.has(p.pid));
  let survivors=remaining();
  if(survivors.length){
   forced=true;
   try{process.kill(-child.pid,'SIGTERM');}catch(e){if(e.code!=='ESRCH')throw e;}
   for(const p of survivors)if(p.group!==child.pid){try{process.kill(p.pid,'SIGTERM');}catch(e){if(e.code!=='ESRCH')throw e;}}
-  const until=performance.now()+3000;
+  const until=performance.now()+2000;
   while(remaining().length&&performance.now()<until)await new Promise(r=>setTimeout(r,25));
   survivors=remaining();
   if(survivors.length){try{process.kill(-child.pid,'SIGKILL');}catch(e){if(e.code!=='ESRCH')throw e;}}
@@ -129,6 +132,14 @@ export async function runFile(file,{label=file.replaceAll('/','_'),out,env={},co
  const row={file,label,contended,contention,fixtureResult,command:[process.execPath,...args],digest:digest().sha256,pid:child.pid,pids:[...pids],...result,spawnError,deadlineMs,expired,forced,durationMs:performance.now()-started,scratch,scratchRemoved:!fs.existsSync(scratch),temporaryEntries,survivors,rssPeak,cgroupSamplePeak:cgroupPeak,cgroupShared,cgroupSoleTenantPeak,cgroupEventsBefore:before,cgroupEventsAfter:readValue(cgroup+'memory.events'),telemetry:{processTree:'Linux /proc process groups and recursive descendants; 100 ms samples',cgroup:readValue(cgroup+'memory.current')===null?'unavailable':'cgroup v2; peak is cumulative'},inventory:inventory(tap),tapFile,events,resourceFile};
  fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify(row,null,2)+'\n');
  return {...row,tap,workerEvents};
+ }finally{
+  clearInterval(poll);clearTimeout(timer);clearTimeout(escalation);
+  try{if(child){await terminateProcessGroup(child.pid);await childClose;}}
+  finally{
+   try{if(fixture){await terminateProcessGroup(fixture.pid);await fixtureClose;}}
+   finally{if(tapFd!==undefined)fs.closeSync(tapFd);if(resFd!==undefined)fs.closeSync(resFd);}
+  }
+ }
 }
 export function validate(row,wanted=expected[row.file]){
  assert.equal(row.code,0,row.tap);assert.equal(row.signal,null);assert.equal(row.spawnError,null);
