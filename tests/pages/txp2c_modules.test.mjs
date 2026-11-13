@@ -263,8 +263,9 @@ test('TXP2c provider and source inspection read each selected blob object at mos
   const f = fixture(t);
   f.write('js/duplicate.js', data); f.write('js/data.js', data);
   const a = f.commit();
-  const objects = ['js/data.js', 'js/use.js', 'js/assets.js', 'js/glbparts.js'].map(p => f.git('rev-parse', a + ':' + p));
-  assert.equal(f.git('rev-parse', a + ':js/duplicate.js'), objects[0]);
+  // Both parts belong to this disposable repo; no historical Git input is required.
+  const objects = ['js/data.js', 'js/use.js', 'js/assets.js', 'js/glbparts.js'].map(p => f.git('rev-parse', [a, p].join(':')));
+  assert.equal(f.git('rev-parse', [a, 'js/duplicate.js'].join(':')), objects[0]);
   const cp = (await import('node:child_process')).default;
   const {syncBuiltinESMExports} = await import('node:module');
   const original = cp.execFileSync, counts = new Map();
