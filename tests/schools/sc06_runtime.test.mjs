@@ -57,7 +57,6 @@ function setup(tier = 3, {cluster=false, realClock=false, sliceClock, rows=schoo
   const viewer = {x:rows[0]?.gate.x ?? 0,z:rows[0]?.gate.z ?? 0};
   let wall = before;
   const clockSamples = [];
-  // Match SC07's registered content boundary; pass each returned table by reference.
   const names=contentTable(Object.fromEntries(rows.map((s,i)=>[s.id,{vi:'SCHOOL '+i,en:'SCHOOL '+i}])), 'content/schools/names.json');
   const deps={scene,tier,schools:rows,names,lang:'vi',decorTable,ceremonyTable,viewer:()=>viewer,
     anchors:anchors ?? [{id:'anchor_a',gate:{x:20,z:-10,th:0,w:6}},{id:'anchor_b',gate:{x:150,z:-10,th:0,w:5}},

@@ -81,4 +81,5 @@ Watchdog/I1e để lại timer và fixture khi `/proc` không tồn tại. Sau k
 
 Không có incidental. Không đổi runtime, nội dung JSON, asset, `ASSETS_SHA`, scanner/baseline hoặc `tools/ai`; không chạy full suite, browser/GPU riêng, push, deploy, restart hoặc child agent. Commit cuối cùng được ghi tại `E/commit.json`; chỉ commit trên `mac/CIFIX64`.
 
+NOTE: đã xanh trên noibo 14ada05 (SC07FU sửa fixture trùng); nhánh này chỉ thêm spy canvas + ca hồi quy mới.
 STATUS: GO
