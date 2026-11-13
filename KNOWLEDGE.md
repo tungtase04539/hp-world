@@ -2648,6 +2648,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     CPU còn rảnh 20 %; trần maxLoadPerCpu 1,1 làm 30′ không nhận việc nào trong khi 4 việc đường găng phát hành chờ. Sửa: macq CRIT_LOAD_CAP —
     việc trong phaseD/crit_gpu_ids dùng maxLoadPerCpuCrit 1,5, việc thường giữ 1,1; danh sách găng phải gồm cả vòng sửa (…F/…FU) và chuỗi
     phụ thuộc của bản dựng phát hành (RG*, TXP2*), không chỉ gói sửa lỗi người chơi.
+110. **13/11 22:43: khởi động lại cứng xoá trắng tệp vừa ghi** — chủ dự án khởi động lại laptop ~3 phút sau khi Claude sửa phaseD/nr_mac.mjs
+    (cp sao lưu + ghi đè): CẢ tệp lẫn bản sao lưu thành toàn byte 0 (kích thước giữ nguyên, NTFS chưa xả đĩa) — không lỗi nào báo. Dựng lại
+    đúng 10059 B từ lần Write cuối trong transcript phiên (subagent 13/11 10:56). Luật: (1) trước khởi động lại theo kế hoạch: KHÔNG sửa tệp
+    daemon trong ~5 phút cuối, hoặc chạy `sync`/đợi; (2) bản sao lưu phải tạo SỚM (không cùng lúc với lần ghi); (3) post_reboot.ps1 nay quét
+    tệp sửa trong 6 giờ ở phaseD/mac-kit/advreview/RELEASE1711, 4 KB đầu toàn 0 ⇒ STALL "TỆP BỊ XOÁ TRẮNG"; (4) tìm bản cũ: quét transcript
+    ~/.claude/projects/<proj>/**/*.jsonl lấy tool_use Write/Edit theo file_path.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
