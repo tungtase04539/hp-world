@@ -32,7 +32,7 @@ function fixture({online=true,so,transport}={}){
   let owner='account-a',flag=true,active=true,at=0,dependency=so,reads=0,writes=0;
   const data=new Map(),calls=[],partners=[],account=new AbortController(),events=new EventTarget();
   const store=createLocalSoloStore({storage:{getItem:key=>{reads++;return data.get(key)??null;},setItem(key,value){writes++;data.set(key,value);}}});
-  const game={v2:{getV2Enabled:()=>flag},net:{online},pState:{pos:{x:spot.x,y:0,z:spot.z}}};
+  const game={v2:{getV2Enabled:()=>flag},net:{online,cfg:{v2:true},economyAccountId:()=>owner},pState:{pos:{x:spot.x,y:0,z:spot.z}}};
   const accepted=body=>({ok:true,data:{...body,flightId:crypto.randomUUID(),modelId:'so.dieu.dk01',
     t0:at,anchor:{...game.pState.pos},environment,policyVersion:policy.version}});
   const ports={policy,catalog,store,identity:()=>owner,current:()=>active,now:()=>at,

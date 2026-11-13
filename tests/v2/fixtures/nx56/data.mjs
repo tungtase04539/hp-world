@@ -33,7 +33,7 @@ export function sessionFixture({board=boardFixture(),cups=cupsFixture(),lang='vi
     if(args.path.startsWith('/v1/cups/'))return {ok:true};
     throw Error('unexpected_fixture_path:'+args.path);
   };
-  const game={tier:1,net:{online,economyAccountId:()=>account},v2:{getV2Enabled:()=>enabled,
+  const game={tier:1,net:{online,cfg:{v2:true},economyAccountId:()=>account},v2:{getV2Enabled:()=>enabled,
     whenV2Ready:async()=>{readyCalls++;return {enabled:true,current:()=>true,content:{tables},ports:{request}};}}};
   return {game,ctx:{game,lang,openApp:(...args)=>opened.push(args)},calls,opened,
     get readyCalls(){return readyCalls;},setAccount:value=>{account=value;},setBoard:value=>{boardData=value;},setCups:value=>{cupsData=value;}};

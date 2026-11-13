@@ -23,7 +23,7 @@ function fixture({wind=.1,hour=10,missing=false,denied=false,albumStore}={}){
   const storage={getItem:k=>{reads++;return map.get(k)??null;},setItem(k,v){writes++;if(deny)throw Object.assign(Error('denied'),{name:'QuotaExceededError'});map.set(k,v);}};
   const store=createLocalSoloStore({storage}),spot=kiteSpotById('square'),pos={x:spot.x,y:0,z:spot.z},events=new EventTarget();
   const registry=createV2Registry();registry.init({v2:{search:'?v2=1'}});
-  const game={v2:{getV2Enabled:()=>true},net:{get online(){return online;}},pState:{pos},dayNight:{hours:hour}};
+  const game={v2:{getV2Enabled:()=>true},net:{get online(){return online;},cfg:{v2:true},economyAccountId:()=>identity},pState:{pos},dayNight:{hours:hour}};
   const timers=new Set(),items={life2_kite_song:1,life2_kite_phuong:1,life2_kite_sao:1};
   const backend=createSoloSo({store,catalog,now:()=>at,accountId:'solo',position:()=>pos,hour:()=>hour,weather:()=>({state:'clear',precipitation:0}),isCurrent:()=>identity==='solo'&&!online,
     albumStore:albumStore??{list:async()=>({ok:true,data:[]}),close(){}}});
@@ -141,7 +141,7 @@ test('KF1b service fixed20Hz frame chunking, clamp/quantization and canonical en
 
 test('KF1b online pending begin, identity/mode switch, dispose and rejection never fall back or apply late results',async()=>{
   let owner='a',online=true,resolve,calls=0,storage=0,partners=[];
-  const game={v2:{getV2Enabled:()=>true},net:{get online(){return online;}}};
+  const game={v2:{getV2Enabled:()=>true},net:{get online(){return online;},cfg:{v2:true},economyAccountId:()=>owner}};
   const ports={policy,catalog,identity:()=>owner,store:new Proxy({},{get(){storage++;throw Error('solo access');}}),partner:r=>partners.push(r),
     request:async()=>{calls++;return new Promise(r=>resolve=r);}};
   const svc=startKiteFeats(game,ports),pending=svc.begin('square','life2_kite_song');

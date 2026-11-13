@@ -1,3 +1,4 @@
+import {v2Online,v2NpcAccount} from '../v2/net_binding.js';
 import {fromInterim} from '../shared/v2/npc80/convert.js';
 import {npc4Budget,chooseLOD} from '../npc4_policy.js';
 import {npcStateAt} from '../shared/v2/npc_schedule.js';
@@ -22,8 +23,8 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
  const stats={data:0,pool:slots.length,visible:0,near:0,mid:0,updates:0,updateCpuMs:0,selectionCpuMs:0,cap,totalCap:base.total,unavailable:null};
  const talk=createNpcTalkView({onClose:()=>{currentTalk=null;}});
  const offModal=game.ui?.registerModal?.({blocking:true,isOpen:()=>!!talk.root,close:()=>talk.close()});
- const identity=()=>game.net?.online?game.net.economyAccountId?.()??null:game.net?.hudIdentity?.().playerId??'solo';
- const bindingMatches=()=>identity()===currentAccount&&!!game.net?.online===currentOnline;
+ const identity=()=>v2NpcAccount(game);
+ const bindingMatches=()=>identity()===currentAccount&&!!v2Online(game)===currentOnline;
  const now=()=>npcInstant(game,options),raining=()=>npcRain(game,options);
  const stateFor=record=>npcStateAt(record,anchors,paths,npcTime(game,options),{raining:raining(),shelter});
  const readRelationship=async generation=>{
@@ -32,15 +33,15 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
   notify();
  };
  async function bindAccount(){
-  const account=identity(),online=!!game.net?.online,generation=++backendGeneration;currentAccount=account;currentOnline=online;backendAbort?.abort();backend?.dispose?.();backendAbort=new AbortController();backend=null;relationship={npcs:{},completions:{}};recent.clear();talk.close();relationshipStatus='loading';
+  const account=identity(),online=!!v2Online(game),generation=++backendGeneration;currentAccount=account;currentOnline=online;backendAbort?.abort();backend?.dispose?.();backendAbort=new AbortController();backend=null;relationship={npcs:{},completions:{}};recent.clear();talk.close();relationshipStatus='loading';
   try {
    if(online){
     backend=options.api??game.npc80Options?.api;
-    const port=options.http??game.npc80Http;
+    const port=game.npc80Options?.http??options.http??game.npc80Http;
     if(!backend&&typeof port?.request==='function'){
      const call=async(method,path,body)=>{
       const result=await port.request({method,path,...(body?{body}:{}),signal:backendAbort.signal,expectedAccount:account});
-      if(identity()!==account||!!game.net?.online!==online||generation!==backendGeneration||backendAbort.signal.aborted)return {ok:false,code:'ACCOUNT_CHANGED'};
+      if(identity()!==account||!!v2Online(game)!==online||generation!==backendGeneration||backendAbort.signal.aborted)return {ok:false,code:'ACCOUNT_CHANGED'};
       return result?.data??result;
      };
      backend={state:()=>call('GET','/v1/npc'),talk:i=>call('POST','/v1/npc/talk',i),gift:i=>call('POST','/v1/npc/gift',i)};
@@ -49,7 +50,8 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
    }
    else {
     const [{initSolo},{createNpcSolo}]=await Promise.all([import('../v2/solo/index.js'),import('../v2/solo/npc.js')]);
-    const shared=options.store?{ok:true,store:options.store}:await initSolo({registry:game.v2?.init?.(game)});
+    const store=game.npc80Options?.store??options.store;
+    const shared=store?{ok:true,store}:await initSolo({registry:game.v2?.init?.(game)});
     if(!shared.ok)throw Error('SOLO_STORE_UNAVAILABLE');
     if(disposed||generation!==backendGeneration||!bindingMatches())return;
     backend=createNpcSolo({store:shared.store,records,anchors,paths,shelter,accountId:account??'solo',now,position:()=>game.pState.pos,weather:raining});
@@ -172,7 +174,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
    await bindAccount();update(0,0);notify();
   }catch(error){if(disposed)return;status='unavailable';stats.unavailable=error.name==='AbortError'?'aborted':error.message;notify();}
  })();
- const service={ready,snapshot,update,refresh:()=>readRelationship(backendGeneration),subscribe(fn){listeners.add(fn);fn(snapshot());return ()=>listeners.delete(fn);},
+ const service={ready,snapshot,update,rebind:()=>status==='ready'?bindAccount():undefined,refresh:()=>readRelationship(backendGeneration),subscribe(fn){listeners.add(fn);fn(snapshot());return ()=>listeners.delete(fn);},
   resolveLegacy:id=>legacyNpcId(id,records),removed:REMOVED_NPC80,streetShelter:()=>status==='ready'?shelter:undefined,
   dispose(){if(disposed)return;disposed=true;bridge?.dispose();abort.abort();backendAbort?.abort();backendGeneration++;offInteraction();offModal?.();talk.dispose();backend?.dispose?.();listeners.clear();const b=game.npc4?.budget;if(b){b.total=base.total;b.near=base.near;b.mid=base.mid;}for(const slot of slots)disposeSlot(slot,scene);for(const {sprite}of noticeBoards){scene.remove(sprite);sprite.material?.map?.dispose();sprite.material?.dispose();}noticeBoards.length=0;status='disposed';},
  };

@@ -29,6 +29,7 @@ export const createV2Registry=Object.freeze(()=>{
     },
     solo(feature){return adapters.get(feature)||null;},
     features(){return Object.freeze([...adapters.keys()].sort());},
+    resetSolo(){adapters.clear();},
   });
   return registry;
 });
@@ -36,6 +37,8 @@ export const createV2Registry=Object.freeze(()=>{
 const registry=createV2Registry();
 const ready=new WeakMap();
 const clients=new WeakMap();
+const bindings=new WeakMap();
+export function bindV2Ready(gameCtx,ensure){bindings.set(gameCtx,ensure);}
 const contextMissing=gameCtx=>[
   !gameCtx?.scene?.isScene&&'scene',!gameCtx?.camera?.isCamera&&'camera',!gameCtx?.renderer&&'renderer',
 ].filter(Boolean);
@@ -70,7 +73,8 @@ export const init=Object.freeze(gameCtx=>{
 export const getV2Enabled=Object.freeze(()=>registry.enabled());
 export const solo=Object.freeze(name=>registry.solo(name));
 export const whenV2Ready=Object.freeze(gameCtx=>{
-  if(clients.get(gameCtx)?.current?.()===false)return Promise.reject(new Error('i1_session_unavailable:account_changed_or_disposed'));
+  const active=bindings.get(gameCtx)?.();
+  if(active)return active;
   if(gameCtx&&ready.has(gameCtx))return ready.get(gameCtx);
   if(!registry.enabled())return Promise.resolve(Object.freeze({enabled:false}));
   return Promise.reject(new Error('i1_input_missing:'+(contextMissing(gameCtx).join(',')||'registry.init(gameCtx)')));

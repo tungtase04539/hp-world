@@ -1,3 +1,4 @@
+import {v2Online,v2NpcAccount} from '../v2/net_binding.js';
 import {node,action,loadApps4Style} from '../phone/apps4-ui.js';
 import {on} from '../gamehooks.js';
 import {npcInstant} from './schedule.js';
@@ -37,11 +38,13 @@ export function createNpcTalkView({document:doc=globalThis.document,onClose=()=>
   let news=null;
   try{
    if(!gameCtx){clearNews();return;}
-   const client=gameCtx.i1Client,online=!!gameCtx.net?.online;
-   const account=online?gameCtx.net?.economyAccountId?.()??null:gameCtx.net?.hudIdentity?.().playerId??'solo';
+   const client=gameCtx.i1Client;
+   if(gameCtx.v2?.getV2Enabled?.()!==true||client?.current?.()!==true){clearNews();return;}
+   const online=!!v2Online(gameCtx);
+   const account=v2NpcAccount(gameCtx);
    if(!binding)binding={game:gameCtx,client,online,account};
    else if(binding.game!==gameCtx||binding.online!==online||binding.account!==account||binding.client&&binding.client!==client)stale=true;
-   if(stale||gameCtx.v2?.getV2Enabled?.()!==true||client?.current?.()!==true){clearNews();return;}
+   if(stale){clearNews();return;}
    binding.client=client;
    const nowMs=Math.floor(npcInstant(gameCtx));
    if(Number.isFinite(nowMs))news=nextStreetNews({tables:client.content?.tables,record:shown.record,level:shown.level,nowMs});

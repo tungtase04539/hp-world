@@ -1,3 +1,4 @@
+import {v2Online} from './net_binding.js';
 import { isV2Enabled, getV2Enabled } from './registry.js';
 import { activeBenches, setBenchesV2 } from '../shared/benches.js';
 import { V2_CLOCK_EPOCH_MS } from '../shared/v2/clock.js';
@@ -66,7 +67,7 @@ export function createWorldIcons(manifest, doc = globalThis.document) {
   return Object.freeze({resolve,element,image,sprite,dispose(){disposed=true;abort.abort();for(const img of images.values())img.src='';images.clear();}});
 }
 export function createWorldContext(gameCtx, { tables, map, icons, soloWorld, nowMs, prompt, uiState } ) {
-  const ports=gameCtx.worldV2Ports || {},solo=gameCtx.net?.online!==true;
+  const ports=gameCtx.worldV2Ports || {},solo=v2Online(gameCtx)!==true;
   return {
     scene:gameCtx.scene,camera:gameCtx.camera,tier:gameCtx.tier,solo,nowMs,
     player:{pos:()=>gameCtx.pState.pos,yaw:()=>gameCtx.pState.yaw,setPose:(x,z,yaw)=>{
@@ -81,7 +82,7 @@ export function createWorldContext(gameCtx, { tables, map, icons, soloWorld, now
     }},
     prompt,toast:text=>gameCtx.ui?.toast?.(text,3200),map:{registerLayer:map.registerLayer,setDestination:map.setDestination},tables,
     buy:async(kind,body)=>{
-      if((gameCtx.net?.online!==true)!==solo)return unavailable('world_unavailable');
+      if((v2Online(gameCtx)!==true)!==solo)return unavailable('world_unavailable');
       if(solo)return soloWorld ? soloWorld.buy(kind,body) : unavailable('solo_unavailable');
       if(typeof ports.buy!=='function')return unavailable('world_unavailable');
       try{return normalizeWorldBuy(await ports.buy(kind,body));}catch{return unavailable('world_unavailable');}
@@ -147,7 +148,7 @@ export function createWorldBootstrap(deps={}) {
         if(!state||typeof state!=='object')state={unavailable:true,minigame:true,dialogue:true,currentJob:null};
         return objects?.isOpen?.()?{...state,dialogue:true}:state;
       };
-      const soloWorld=gameCtx.net?.online!==true&&ports.solo ? soloModule.createSoloWorld({tables,...ports.solo,nowMs,player:{pos:()=>gameCtx.pState.pos,vehicleClass:()=>gameCtx.pState.mounted?.type},fuel:ports.fuel,emit:ports.emit}) : null;
+      const soloWorld=v2Online(gameCtx)!==true&&ports.solo ? soloModule.createSoloWorld({tables,...ports.solo,nowMs,player:{pos:()=>gameCtx.pState.pos,vehicleClass:()=>gameCtx.pState.mounted?.type},fuel:ports.fuel,emit:ports.emit}) : null;
       const prompt={show(id,text,key,onUse){if(!disposed&&typeof onUse==='function')prompts.set(id,{kind:`v2prompt:${id}`,label:text,key,d:0,run:onUse});},hide:id=>prompts.delete(id)};
       const ctx=createWorldContext(gameCtx,{tables,map,icons:createWorldIcons(manifest),soloWorld,nowMs,prompt,uiState});
       const dispose=()=>{
@@ -168,7 +169,7 @@ export function createWorldBootstrap(deps={}) {
         releases.push(hooks.on('frame',()=>{
           // A new online/solo session needs a new context and wallet binding.
           // Never keep a pre-join solo adapter alive after joining online.
-          if((gameCtx.net?.online!==true)!==ctx.solo){dispose();return;}
+          if((v2Online(gameCtx)!==true)!==ctx.solo){dispose();return;}
           meshes.update();
         }));
         const world={enabled:true,ctx,objects,events,meshes,dispose,epochMs:V2_CLOCK_EPOCH_MS,ready:null};

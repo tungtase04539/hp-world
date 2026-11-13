@@ -1,3 +1,4 @@
+import {v2Online} from './net_binding.js';
 // Owner KF1b. Import inert; injected authenticated port is the only online path.
 import {getV2Enabled} from './registry.js';
 import {createKiteFeatTracker,encodeKiteTrace,kitePartner,kiteHourAt,kiteQuantize,KITE_MAX_SAMPLES} from '../shared/v2/collectibles/kite_feats.js';
@@ -16,12 +17,12 @@ const PARTNER_SPOT=/^bai_ven_song_cam_[1-4]$/;
 export function startKiteFeats(game,ports=game?.kiteFeatPorts??{}){
   if(!game)return disabled;
   if(!enabled(game)){games.get(game)?.dispose();return disabled;}
-  const owner=ports.identity?.(),online=!!game.net?.online,existing=games.get(game);
+  const owner=ports.identity?.(),online=!!v2Online(game),existing=games.get(game);
   if(existing?.current()&&existing.owner===owner)return existing;
   existing?.dispose();
   const controller=new AbortController(),pending=new Set(),ring=new Int8Array(KITE_MAX_SAMPLES*2),knownModels=new Set();
   let disposed=false,attempt=0,flight=null,tracker=null,solo=null,count=0,partialMs=0,steerSum=0,lineSum=0,recording=false,lastClock=null,partner=null,partnerAt=-Infinity,status='loading',lastResult=null;
-  const current=()=>!disposed&&!controller.signal.aborted&&!ports.signal?.aborted&&enabled(game)&&ports.identity?.()===owner&&!!game.net?.online===online&&ports.current?.()!==false;
+  const current=()=>!disposed&&!controller.signal.aborted&&!ports.signal?.aborted&&enabled(game)&&ports.identity?.()===owner&&!!v2Online(game)===online&&ports.current?.()!==false;
   const clock=ports.now??Date.now;
   const track=promise=>{pending.add(promise);promise.finally(()=>pending.delete(promise)).catch(()=>{});return promise;};
   const removePartner=()=>{partnerAt=-Infinity;if(partner){partner=null;ports.partner?.(null);}};
@@ -37,7 +38,7 @@ export function startKiteFeats(game,ports=game?.kiteFeatPorts??{}){
     if(!f?.flightId)return Promise.resolve();
     const body={flightId:f.flightId,packed:'',sampleCount:0,reason:'abort'};
     if(!online)return Promise.resolve(solo?.end(body)).catch(()=>{});
-    if(ports.identity?.()!==owner||!!game.net?.online!==online||typeof ports.request!=='function')return Promise.resolve();
+    if(ports.identity?.()!==owner||!!v2Online(game)!==online||typeof ports.request!=='function')return Promise.resolve();
     return Promise.resolve(ports.request('/v1/kite_feats/end',{method:'POST',body,signal:new AbortController().signal,expectedIdentity:owner})).catch(()=>{});
   };
   const soService=()=>typeof ports.so==='function'?ports.so():ports.so;
