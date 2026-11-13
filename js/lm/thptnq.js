@@ -299,7 +299,7 @@ export default {
   suppress: { masses: 'all', names: ['lm_thptnq', 'lm_thptnq_wall', 'v5_congso_phap_482'] },
   build(k) {
     k.frameOBB();
-    const B = k.builder(), S = k.builder();
+    const B = k.builder(), S = k.builder(); let pole;
     budgetMouldings(B);
     B.louvreKey='nq_louvres'; B.louvreTwoSided=true;
     B.custom.set(B.louvreKey,{m:louvreMaterial(),tile:.5,raw:false});
@@ -491,7 +491,7 @@ export default {
       solid(rectRing(N, u0, u1, v0, v0 + D), 15);
       // cột cờ giữa sân trước dãy chính
       const fp = N.at((u0 + u1) / 2, v0 + D + 9);
-      flagpole(B, fp[0], fp[1], 0, 11); k.collider(fp[0], fp[1], 0.4);
+      pole = { fp, M: B.M.slice() }; k.collider(fp[0], fp[1], 0.4);
       lay.main = { u0: +u0.toFixed(1), u1: +u1.toFixed(1), v0: +v0.toFixed(2), L: +Lb.toFixed(1) };
     }
     // 4a'. GÓC TÂY-BẮC: dãy nhà phố thấp (pano_036 h135: nhà 2 tầng trắng, cửa hàng 1–2 tầng — KHÔNG tên/biển hiệu) trong lô OSM
@@ -589,6 +589,8 @@ export default {
       if(S.custom.has(src.mk))B.custom.set(src.mk,S.custom.get(src.mk));
     }
     S.bufs.clear();
+    const { fp, M } = pole, bk = B.bk; B.push(); B.M = M; B.bk = 'core';
+    flagpole(B, fp[0], fp[1], 0, 11); B.pop(); B.bk = bk;
     lay.solids = solids.length; lay.ins = { N: +wN0.toFixed(2), E: +wE0.toFixed(2) };
     k.log('layout', JSON.stringify(lay));
     return { layout: lay };

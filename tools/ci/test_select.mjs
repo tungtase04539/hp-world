@@ -30,6 +30,7 @@
 // được thay đổi (base không tồn tại…).
 // --run: concurrency như primer (root+net, v2, server = 1; pages/khác = mặc định của node); serialOnly (mặc định
 // + <root>/ci-serial.json) chạy riêng 1 lượt tuần tự sau các tệp khác.
+// Primer (box/Mac) = bản sao byte của tệp này trên noibo; làm mới: git -C "$HPW_REPO" show noibo:tools/ci/test_select.mjs > "$HPW_WORK/box-attach/primer/test_select.mjs"
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -632,7 +633,9 @@ export async function buildGraph(root, opts = {}) {
   };
   await Promise.all(Array.from({ length: 32 }, worker));
   const edges = new Map(), any = new Map(), reg = new Set();
-  for (const [f, ex] of exs) {
+  for (const f of code) {
+    const ex = exs.get(f);
+    if (!ex) continue;
     const e = resolveFile(ctx, f, ex);
     if (e.length) edges.set(f, e);
     if (e.any) any.set(f, e.any);
@@ -661,7 +664,7 @@ export const modesOf = (t, g) => {
  *  stub), X = "chạy tệp này như chương trình thì thấy thay đổi" (tệp ngoài test quét thư mục/git): X chỉ lan qua
  *  import (X) và qua cạnh run (→ P/R của tệp chạy nó), không bao giờ tự chọn test. */
 export function reach(g, sources) {
-  const changed = new Set(sources);
+  const changed = new Set([...sources].sort());
   const via = new Map();
   const q = [];
   for (const c of changed) for (const m of ['P', 'R']) { const k = m + c; if (!via.has(k)) { via.set(k, null); q.push(k); } }
@@ -748,17 +751,18 @@ function testsReached(g, via) {
 /** Lõi chọn test. changed: đường dẫn tương đối gốc repo. */
 export function selectTests(g, changed, opts = {}) {
   changed = [...new Set(changed.map(norm).filter(Boolean))];
+  const sources = [...changed].sort();
   const total = g.tests.length;
   const result = { changed, total, selected: [], full: false, selectedBeforeFull: 0, warnings: [] };
   let full = opts.full || false;
-  if (!full) for (const c of changed) { for (const [re, why] of GLOBAL_RULES) if (re.test(c)) { full = `${why}: ${c}`; break; } if (full) break; }
-  if (!full) for (const c of changed) {
+  if (!full) for (const c of sources) { for (const [re, why] of GLOBAL_RULES) if (re.test(c)) { full = `${why}: ${c}`; break; } if (full) break; }
+  if (!full) for (const c of sources) {
     if (!HELPER_RE.test(c) || isTest(c)) continue;
     const n = testsReached(g, reach(g, [c])).length;
     if (n > HELPER_LIMIT) { full = `${c} được ${n} test dùng (> ${HELPER_LIMIT})`; break; }
   }
   const sel = new Map();
-  const via = reach(g, changed);
+  const via = reach(g, sources);
   const changedSet = new Set(changed);
   for (const t of g.tests) {
     if (changedSet.has(t)) { sel.set(t, 'changed'); continue; }
@@ -767,7 +771,7 @@ export function selectTests(g, changed, opts = {}) {
       if (via.has(k)) { sel.set(t, 'dep: ' + fmtChain(g, chainOf(via, k)) + (m === 'R' ? ' [register]' : '')); break; }
     }
   }
-  for (const c of changed) {
+  for (const c of sources) {
     if (isTest(c)) continue;
     const stem = stemOf(c);
     if (stem.length < STEM_MIN || STEM_STOP.has(stem)) continue;
