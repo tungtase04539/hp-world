@@ -5,6 +5,7 @@ const assert = await import('node:assert/strict');
 const fs = await import('node:fs');
 const {createHash} = await import('node:crypto');
 const {gunzipSync} = await import('node:zlib');
+const {fileURLToPath} = await import('node:url');
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/ring_a_se/sector_input.json', import.meta.url)));
 const indexURL = new URL('../content/cityx/ring_a/se/sector.json', import.meta.url);
 const driverURL = new URL('../tools/data/ring_a_se.mjs', import.meta.url);
@@ -241,7 +242,7 @@ test('R1d accepts resolved dimensions and rejects corrupted collision and plan d
       frontEdge: 0, frontDistance: null, streetClass: '', edgeRoles: ['front', 'side', 'side', 'side']};
     Object.assign(row, frontage(row, roadIndex([])));
     fs.writeFileSync(path.join(rowsDir, '4,0.ndjson'), JSON.stringify(row) + '\n');
-    await processCell({key: '4,0', rowsDir, contextDir, ringData: new URL('../tools/data/ring', import.meta.url).pathname, workDir: dir, retain: true});
+    await processCell({key: '4,0', rowsDir, contextDir, ringData: fileURLToPath(new URL('../tools/data/ring', import.meta.url)), workDir: dir, retain: true});
     const manifest = fs.readFileSync(path.join(dir, 'manifest.json'));
     assert.doesNotThrow(() => driver.validateCell(dir, '4,0'));
     const tile = JSON.parse(manifest).tiles[0];
