@@ -1,0 +1,35 @@
+[
+  {
+    "name": "an unshipped file URL is refused",
+    "source": "export const resource = new URL('../../../content/unshipped.json', import.meta.url);",
+    "missing": "content/unshipped.json"
+  },
+  {
+    "name": "a parent URL used as a base is accepted with its admitted target",
+    "source": "const base = new URL('../../..', import.meta.url); export const resource = new URL('content/allowed.json', base);"
+  },
+  {
+    "name": "a base URL never authorizes a missing content target",
+    "source": "const base = new URL('../../..', import.meta.url); export const resource = new URL('content/unshipped.json', base);",
+    "missing": "content/unshipped.json"
+  },
+  {
+    "name": "an excluded unreached module is absent and does not require its target",
+    "source": "export const active = true;"
+  },
+  {
+    "name": "an excluded reached static import is refused",
+    "source": "import '../../dev.js';",
+    "missing": "js/dev.js"
+  },
+  {
+    "name": "an excluded reached dynamic import is refused",
+    "source": "export const load = () => import('../../dev.js');",
+    "missing": "js/dev.js"
+  },
+  {
+    "name": "an excluded reached Worker URL is refused",
+    "source": "export const worker = () => new Worker(new URL('../../dev.js', import.meta.url), {type:'module'});",
+    "missing": "js/dev.js"
+  }
+]
