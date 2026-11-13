@@ -1,7 +1,7 @@
 .nqInteriorPanel{position:fixed;inset:0;z-index:35;display:block;pointer-events:none;box-sizing:border-box;width:auto;max-width:none;padding:0;background:none;border:0;box-shadow:none;overflow:hidden;color:#f7f1df;font-family:inherit}
 .nqTitleChip,.nqCommandBar,.nqMoveButtons{position:absolute;box-sizing:border-box;pointer-events:auto}
 .nqTitleChip{top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));max-width:420px;border:1px solid #b9a478;border-radius:14px;background:#183b3bf2;padding:10px 14px}
-.nqTitle{margin:0;font-family:var(--pc-font-display,"Saira Condensed",sans-serif);font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.nqTitle{margin:0;font-family:inherit;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
 .nqHelp{margin:5px 0 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .nqMoveButtons{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px}
 .nqInteriorPanel .nqMove{min-width:44px;min-height:44px;width:48px;height:48px;padding:0;touch-action:none;user-select:none;font-size:24px;background:#183b3bf2;color:#fff4d7;border:1px solid #b9a478;border-radius:12px}
@@ -20,5 +20,6 @@
 .nqMove:focus-visible,.nqPrimary:focus-visible,.nqMore:focus-visible,.nqAction:focus-visible,.nqLeave:focus-visible{outline:3px solid #f3d688;outline-offset:2px}
 .nqInteriorPanel[data-touch="0"] .nqMoveButtons{opacity:.82}
 body.interiorInside:has(.nqInteriorPanel) :is(.experienceSign,#touchControls){display:none!important}
-@media(max-width:400px){.nqTitleChip{padding:8px 10px}.nqHelp{font-size:11px}.nqCommandBar{gap:6px}.nqInteriorPanel .nqPrimary,.nqInteriorPanel .nqMore,.nqInteriorPanel .nqLeave{padding:8px}.nqMore{max-width:74px}.nqLeave{max-width:82px}}
-@media(max-width:600px){.nqOverflow{left:auto;right:0;width:calc(100vw - 192px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}}
+@media(max-width:400px){.nqTitleChip{padding:8px 10px}.nqHelp{font-size:12px}.nqCommandBar{gap:6px}.nqInteriorPanel .nqPrimary,.nqInteriorPanel .nqMore,.nqInteriorPanel .nqLeave{padding:8px}.nqMore{max-width:74px}.nqLeave{max-width:82px}}
+@media(max-width:600px){.nqOverflow{left:auto;right:0;width:calc(100vw - 192px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));box-sizing:border-box}.nqActions{position:static}}
+.nqOverflow .nqAction{border-color:#b9a47855;border-radius:10px}
