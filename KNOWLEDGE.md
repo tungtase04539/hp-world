@@ -13835,6 +13835,8 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Báo cáo và bằng chứng host: `docs/GBG1_REPORT.md`, `jobs-out/GBG1/`; giữ các kết quả box cũ làm lịch sử và đối chứng lỗi kiểm thử với đúng SHA noibo, không suy toàn bộ Gate B đạt từ một phần đo.
 - Strict OFF T1 đạt 16/16; T3 ba cặp chỉ 11/16, 13/16, 15/16 ảnh exact. Pixel C4_night (91,107) bằng [36,35,31,255] ở cả sáu ảnh hardware, nhưng các repeat candidate có audit PASS vẫn lệch 262/54 pixel ở góc khác: có biến thiên capture cùng nguồn, chưa chứng minh riêng lỗi GPU. Một audit OFF base vẫn có PID chưa rõ loại; giữ FAIL và toàn bộ lượt gốc/thu lại, không lặp đến khi xanh hoặc dùng tolerance.
 - Watchdog QA `xb10_watchdog.mjs` phải lấy PID/parent/creation bằng CIM trên Windows; `/proc` gây ENOENT sau spawn và giữ timer/child sống. Giữ nguyên kiểm tra ownership/PID reuse và deadline; ba test watchdog đạt sau nhánh Windows, normal-exit case đỏ trên base. Selector host đặt Node test timeout 120 s; module I1e/build-pages vượt deadline được dừng theo ownership, giữ lỗi và bằng chứng riêng. Lượt cuối hoàn tất `TEST_SELECT pass=329 fail=60 files=45 ms=1041457 skip=3`, full=false; không gọi timeout là PASS hoặc tự suy mọi lỗi đỏ đều có trên base.
+- Darwin dùng `/bin/ps -axo pid=,ppid=,pgid=,stat=,lstart=` với LC_ALL=C; lstart ở cuối, chuẩn hoá khoảng trắng làm khóa start, state lấy ký tự đầu stat (Z là zombie); probe trước spawn để lỗi ps không tạo child bị bỏ lại.
+- Test watchdog phải dùng `listProcesses()` thay `/proc` để kiểm tra child/hậu duệ đã thoát trên mọi nền tảng; lstart chỉ phân giải 1 giây nên vẫn chấp nhận rủi ro tái sử dụng cùng PID trong giây đó.
 
 
 ## MIG1 (2026-11-10) — Mac orchestration port
