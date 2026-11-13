@@ -2654,6 +2654,17 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     daemon trong ~5 phút cuối, hoặc chạy `sync`/đợi; (2) bản sao lưu phải tạo SỚM (không cùng lúc với lần ghi); (3) post_reboot.ps1 nay quét
     tệp sửa trong 6 giờ ở phaseD/mac-kit/advreview/RELEASE1711, 4 KB đầu toàn 0 ⇒ STALL "TỆP BỊ XOÁ TRẮNG"; (4) tìm bản cũ: quét transcript
     ~/.claude/projects/<proj>/**/*.jsonl lấy tool_use Write/Edit theo file_path.
+111. **13/11 22:50: Mac load 115 — bão test + fixture chỉ-Linux; kiểm toán wf_85b2321c** — (1) primer test_select.mjs spawn THẲNG
+    process.execPath nên bỏ qua shim HPW_TEST_CONC=4 (12/11): nhóm pages/other không có --test-concurrency ⇒ node mặc định ncpu−1 = 29
+    worker MỖI lượt; 48–65 `node --test` cùng lúc ăn 480–1214 % CPU (~90 % CPU ps là test + Chrome headless; Codex < 1 %). (2)
+    xb10_watchdog.mjs đọc /proc (macOS không có) ⇒ test fix2fu_watchdog để lại `node -e while(true) {}` bất tử (6 bản = load 115);
+    thêm 9 fixture /proc khác + cổng cố định. Census 48 h: 78 NO-GO quá tải/quá giờ ≈ 311 giờ-việc. Sửa: F1 test_select darwin
+    --test-concurrency=$HPW_TEST_CONC (3, mac.env); F2 semaphore Mac toàn cục cho pha --run (.locks/testrun-<k>, 10 suất, 1 giữ cho
+    crit, fail-open 20′, log macq/logs/testsem.log, chỉnh sống qua .locks/test_slots_override); F3 mac-kit/darwin_tests.json cách ly
+    test rò trên darwin (tới khi gói sửa gộp); F4 reap_leaks chạy launchd vn.hpworld.reaper mỗi 60 s (sống qua khởi động lại) + mẫu
+    macq/cpu_sample.json. Luật: đòn bẩy là PHA TEST chứ không phải số việc nhận (nhận theo load bỏ đói pha Codex rẻ); mọi tiến trình
+    con detached trong test phải có kill nhóm trong finally và liệt kê tiến trình đa nền tảng (gói WDMAC, DARWINPROC, EPHPORTS);
+    sửa ở primer phải port vào tools/ci/test_select.mjs của repo kẻo bị ghi đè.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
