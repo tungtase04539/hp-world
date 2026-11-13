@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-const {pickVariant}=await import('../js/gfx/tex_formats.js');
+const {pickPublishedVariant:pickVariant}=await import('../js/gfx/textures.js');
 const {BUDGET}=await import('../js/gfx/budget.js');
 const {poolPlan}=await import('../js/gfx/materials/tokens.js');
 const gen=await import('../tools/gfx/decal_gen.mjs');

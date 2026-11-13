@@ -42,12 +42,6 @@ function context(budget) {
   return {profiles,rules};
 }
 export function variantSize(row,file,budget) {
-  const declared=(row.maps?.albedo??row.maps?.mask)?.variants;
-  if(declared){
-    const size=declared[file];
-    if(!size||![size.w,size.h].every(n=>Number.isSafeInteger(n)&&n>0)||size.levels!==mipCount(size.w,size.h))throw new TypeError(`Invalid variant dimensions: ${row.uid??row.id}/${file}`);
-    return {w:size.w,h:size.h};
-  }
   const {profiles,rules}=context(budget),sizes=rules?.sizes;
   const b=profiles[file==='full'?(sizes?.fullProfile??'T3'):(sizes?.liteProfile??'T2M')];
   const hero=!!row.hero&&!['decal','poster','mask','card'].includes(row.kind);
@@ -60,17 +54,10 @@ export function variantSize(row,file,budget) {
 }
 export function pickVariant(profile,row,budget) {
   const {profiles,rules}=context(budget),b=profiles[profile];if(!b)throw new RangeError(`Unknown profile: ${profile}`);
-  const full=rules?.sizes?.fullProfiles??['T3','T2'];let file=full.includes(profile)?'full':'lite';
-  let desired=!!row.hero&&b.heroTexRes!=null&&!['decal','poster','mask','card'].includes(row.kind)?b.heroTexRes:b.tilingTexRes;
+  const full=rules?.sizes?.fullProfiles??['T3','T2'],file=full.includes(profile)?'full':'lite';
+  const base=variantSize(row,file,budget);let desired=!!row.hero&&b.heroTexRes!=null&&!['decal','poster','mask','card'].includes(row.kind)?b.heroTexRes:b.tilingTexRes;
   if(row.kind==='mask')desired/=rules?.sizes?.maskDivisor??2;
   if((rules?.sizes?.rowLiteProfiles??['T1']).includes(profile))desired=Math.min(desired,row.lite??((rules?.sizes?.t1DetailClasses??['ground.','wall.']).some(c=>row.class?.startsWith(c))?b.tilingTexRes:profiles[rules?.sizes?.fallbackLiteProfile??'T0'].tilingTexRes));
-  let base=variantSize(row,file,budget);
-  // Published source sizes can be below the policy cap. Use the FULL chain
-  // when its mip can supply that cap; never pretend a smaller LITE has it.
-  if(file==='lite'&&(row.maps?.albedo??row.maps?.mask)?.variants&&Math.max(base.w,base.h)<desired){
-    const larger=variantSize(row,'full',budget);
-    if(Math.max(larger.w,larger.h)>Math.max(base.w,base.h)){file='full';base=larger;}
-  }
   let w=base.w,h=base.h,skipLevels=0;
   while(Math.max(w,h)>desired && (w>1||h>1)){w=Math.max(1,Math.floor(w/2));h=Math.max(1,Math.floor(h/2));skipLevels++;}
   return {file,topSize:Math.max(w,h),skipLevels,w,h,levels:mipCount(w,h)};

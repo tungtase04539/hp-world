@@ -3,7 +3,27 @@
  */
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { FileLoader, CompressedArrayTexture, SRGBColorSpace, NoColorSpace, RepeatWrapping, ClampToEdgeWrapping, LinearFilter, LinearMipmapLinearFilter } from 'three';
-import { pickVariant, predictFormat, formatTarget, chainBytes, mapKind } from './tex_formats.js';
+import { pickVariant, predictFormat, formatTarget, chainBytes, mapKind, mipCount } from './tex_formats.js';
+
+// Publication metadata describes immutable source chains, while pickVariant
+// remains the residency policy. Adapt only at the loader's source boundary.
+export function pickPublishedVariant(profile,row,budget) {
+  const policy=pickVariant(profile,row,budget),declared=(row.maps?.albedo??row.maps?.mask)?.variants;
+  if(!declared)return policy;
+  const size=file=>{
+    const value=declared[file];
+    if(!value||![value.w,value.h].every(n=>Number.isSafeInteger(n)&&n>0)||value.levels!==mipCount(value.w,value.h))throw new TypeError(`Invalid variant dimensions: ${row.uid??row.id}/${file}`);
+    return value;
+  };
+  let file=policy.file,base=size(file);
+  if(file==='lite'&&Math.max(base.w,base.h)<policy.topSize){
+    const larger=size('full');
+    if(Math.max(larger.w,larger.h)>Math.max(base.w,base.h)){file='full';base=larger;}
+  }
+  let w=base.w,h=base.h,skipLevels=0;
+  while(Math.max(w,h)>policy.topSize&&(w>1||h>1)){w=Math.max(1,Math.floor(w/2));h=Math.max(1,Math.floor(h/2));skipLevels++;}
+  return {file,topSize:Math.max(w,h),skipLevels,w,h,levels:mipCount(w,h)};
+}
 
 export function createTextureSystem({renderer,profile,budget,transcoderPath,manifest}={}) {
   if(!renderer||!budget?.rules?.runtime)throw new TypeError('Texture system needs renderer and budget {profiles, rules}');
@@ -43,7 +63,7 @@ export function createTextureSystem({renderer,profile,budget,transcoderPath,mani
     return {target:target.name,bytes:actual};
   }
   async function fetchTexture(row,map) {
-    assertOpen();const current=generation,variant=pickVariant(profile,row,budget),entry=row.maps[map];if(!entry?.[variant.file])throw Error(`Missing texture map ${row.uid}/${map}/${variant.file}`);
+    assertOpen();const current=generation,variant=pickPublishedVariant(profile,row,budget),entry=row.maps[map];if(!entry?.[variant.file])throw Error(`Missing texture map ${row.uid}/${map}/${variant.file}`);
     const url=new URL(sameOrigin(entry[variant.file])),digest=fileHashes.get(entry[variant.file]);if(digest)url.searchParams.set('sha256',digest);
     const pending=(async()=>{
       const buffer=await readResource(url.href,'arraybuffer');assertOpen();
