@@ -276,8 +276,9 @@ export const WLAKE_COVER_N = 2048, WLAKE_COVER_LIMIT = 13;
 export function makeLakeCover() {
   const n = WLAKE_COVER_N, data = new Uint8Array(n * n * 4), step = 4096 / n;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const k = (j * n + i) * 4;
-    data[k] = Math.round(128 + fullLakeSD(-2048 + (i + .5) * step, -2048 + (j + .5) * step) * 3);
+    const k = (j * n + i) * 4, x = -2048+(i+.5)*step, z = -2048+(j+.5)*step, d = fullLakeSD(x,z);
+    data[k] = Math.round(128 + d * 3);
+    data[k+1] = Math.round(128 + (d < 40 ? waterSD(x,z) : 40) * 3);
     data[k + 3] = 255;
   }
   const texture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
@@ -300,7 +301,8 @@ export function makeLakeCover() {
   const placeholder = new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1,THREE.RGBAFormat);
   placeholder.needsUpdate = true;
   texture.userData.lakeBand = { segments, lakes,
-    neighbour: { value: placeholder }, neighbourOn: { value: 0 }, neighbourUV: { value: new THREE.Vector4() } };
+    neighbour: { value: placeholder }, neighbourOn: { value: 0 }, neighbourUV: { value: new THREE.Vector4() },
+    neighbourTexel: { value: new THREE.Vector2(1,1) } };
   return texture;
 }
 
@@ -343,6 +345,28 @@ float wlakeSD(vec2 p) {
 // Both sides use this colour at the 13 m ownership cut. The original ground
 // returns smoothly over 8 m (four diagnostic texels), rather than at a polygon.
 const LAKE_GROUND_COLOUR = `
+vec3 wlakeNeighbourColour(vec2 uv, vec3 fallback) {
+  vec3 sum = vec3(0.0); float weight = 0.0;
+  float px=uv.x/uWlakeNeighbourTexel.x-0.5, py=uv.y/uWlakeNeighbourTexel.y-0.5;
+  float bx=floor(px), by=floor(py), fx=px-bx, fy=py-by;
+  // Alpha-weighted bilinear colour: transparent blue water contributes no
+  // ground RGB. This also preserves the BOX-filtered lite texture's dry RGB.
+  for (int y=0; y<2; y++) for (int x=0; x<2; x++) {
+    vec4 tap = texture2D(tWlakeNeighbour, vec2((bx+float(x)+0.5)*uWlakeNeighbourTexel.x,(by+float(y)+0.5)*uWlakeNeighbourTexel.y));
+    float w = (x==0?1.0-fx:fx)*(y==0?1.0-fy:fy)*tap.a;
+    sum += tap.rgb*w; weight += w;
+  }
+  if (weight > 0.0001) return sum/max(weight,0.0001);
+  sum=vec3(0.0); weight=0.0;
+  for (int y=-1; y<=1; y++) for (int x=-1; x<=1; x++) {
+    vec4 tap = texture2D(tWlakeNeighbour, vec2(uv.x+float(x)*2.0*uWlakeNeighbourTexel.x, uv.y+float(y)*2.0*uWlakeNeighbourTexel.y));
+    float w = tap.a*tap.a/(1.0+float(x*x+y*y));
+    sum += tap.rgb*w; weight += w;
+  }
+  if (weight < 0.0001) return fallback;
+  vec3 ground = sum/max(weight,0.0001);
+  return ground;
+}
 vec3 wlakeGroundColour(vec3 original, vec3 neighbour, float d, vec2 p) {
   float handoff = smoothstep(13.0, 21.0, d);
   vec3 col = mix(neighbour, original, handoff);
@@ -350,6 +374,9 @@ vec3 wlakeGroundColour(vec3 original, vec3 neighbour, float d, vec2 p) {
   float grain = 0.5+0.5*sin(p.x*7.1)*sin(p.y*9.3);
   vec3 mud = mix(vec3(0.17, 0.20, 0.12), vec3(0.26, 0.25, 0.19), smoothstep(-0.6, 1.0, d));
   return mix(col, mud*(0.93+grain*0.14), bank*0.85);
+}
+float wlakeDryRepair(float lakeD, float waterD) {
+  return smoothstep(0.0,4.0,waterD)*(1.0-smoothstep(32.0,39.0,lakeD));
 }
 `;
 export function coverLakeGround(mesh, texture, patch = false) {
@@ -366,6 +393,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
     if (sx!==undefined && sz!==undefined) {
       band.neighbour.value=mesh.material.map; band.neighbourOn.value=1;
       band.neighbourUV.value.set(sx,sz,uv.getX(0)-p.getX(0)*sx,uv.getY(0)-p.getZ(0)*sz);
+      band.neighbourTexel.value.set(1/mesh.material.map.image.width,1/mesh.material.map.image.height);
     }
   }
   for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
@@ -380,23 +408,31 @@ export function coverLakeGround(mesh, texture, patch = false) {
       shader.uniforms.tWlakeNeighbour = band.neighbour;
       shader.uniforms.uWlakeNeighbourOn = band.neighbourOn;
       shader.uniforms.uWlakeNeighbourUV = band.neighbourUV;
+      shader.uniforms.uWlakeNeighbourTexel = band.neighbourTexel;
       shader.vertexShader = 'varying vec2 vWlakeXZ;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
         '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
-      // Complementary analytic comparisons, no depth/dither exception in L+B.
-      shader.fragmentShader = 'varying vec2 vWlakeXZ;\nuniform sampler2D tWlakeNeighbour;\nuniform float uWlakeNeighbourOn;\nuniform vec4 uWlakeNeighbourUV;\n'
+      // Exact complementary ownership; HLOD's old coarse alpha is repaired
+      // only on dry ground, using a bilinear 2 m SDF and a two-texel edge.
+      shader.fragmentShader = 'varying vec2 vWlakeXZ;\nuniform sampler2D tWlakeNeighbour, tWlakeCover;\nuniform float uWlakeNeighbourOn;\nuniform vec4 uWlakeNeighbourUV;\nuniform vec2 uWlakeNeighbourTexel;\n'
         + lakeDistanceGLSL(texture) + LAKE_GROUND_COLOUR + shader.fragmentShader
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         float wlakeD = wlakeSD(vWlakeXZ);
         if (wlakeD ${patch ? '>=' : '<'} ${WLAKE_COVER_LIMIT.toFixed(1)}) discard;`)
           .replace('#include <alphamap_fragment>', `
-        if (wlakeD < 21.0) {
-          vec3 neighbour = texture2D(tWlakeNeighbour, vWlakeXZ*uWlakeNeighbourUV.xy+uWlakeNeighbourUV.zw).rgb;
+        if (wlakeD < 39.0) {
+          vec3 neighbour = wlakeNeighbourColour(vWlakeXZ*uWlakeNeighbourUV.xy+uWlakeNeighbourUV.zw, diffuseColor.rgb);
           neighbour = mix(diffuseColor.rgb, neighbour, uWlakeNeighbourOn);
-          diffuseColor.rgb = wlakeGroundColour(diffuseColor.rgb, neighbour, wlakeD, vWlakeXZ);
+          ${mesh.name === 'horizon_ground' ? `float waterD = (texture2D(tWlakeCover,vWlakeXZ/4096.0+0.5).g*255.0-128.0)/3.0;
+          diffuseColor.rgb = mix(diffuseColor.rgb,neighbour,wlakeDryRepair(wlakeD,waterD));` : ''}
+          diffuseColor.rgb = wlakeGroundColour(${patch ? 'neighbour' : 'diffuseColor.rgb'}, neighbour, wlakeD, vWlakeXZ);
         }
-        #include <alphamap_fragment>`);
+        #include <alphamap_fragment>
+        ${mesh.name === 'horizon_ground' ? `if (wlakeD < 39.0) {
+          float waterD = (texture2D(tWlakeCover,vWlakeXZ/4096.0+0.5).g*255.0-128.0)/3.0;
+          diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD));
+        }` : ''}`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlakerf-analytic-v2-' + (patch ? 'patch' : 'other');
+    material.customProgramCacheKey = () => priorKey + '|wlakerf-analytic-v3-' + (patch ? 'patch' : 'other');
     material.needsUpdate = true;
   }
 }
@@ -540,6 +576,10 @@ export function makeLakeBandGeometry(lakes) {
   const geometry = new THREE.BufferGeometry();geometry.setIndex(indices);
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('lakeBank',new THREE.Float32BufferAttribute(distances,1));geometry.computeVertexNormals();
+  // The analytic slope is tangent to the flat dry shore. Averaging its bank
+  // normals across the wide dry strip brightens the entire outer handoff.
+  const normals=geometry.attributes.normal;
+  for(let i=0;i<distances.length;i++)if(distances[i]>=-.2)normals.setXYZ(i,0,1,0);
   return geometry;
 }
 // ---------- End WLAKER lake band ----------

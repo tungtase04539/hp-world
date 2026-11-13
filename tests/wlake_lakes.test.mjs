@@ -185,8 +185,8 @@ async function wlakeOwnerFixture(tier) {
   const waterSource = readFileSync(new URL('../js/water.js', import.meta.url), 'utf8');
   const band = waterSource.split('// ---------- WLAKER lake band ----------')[1]?.split('// ---------- End WLAKER lake band ----------')[0];
   const exports = band ? [...band.matchAll(/export (?:function|const) (\w+)/g)].map(m=>m[1]) : [];
-  const lakeWater = band ? new Function('THREE', 'fullLakeSD', 'groundHeightNoDeck', 'WLAKE_BANK_WIDTH', 'WLAKE_OWNER_BAND', 'WATER_MP', 'WATER_LAKE_IDX', 'WATER',
-    band.replaceAll('export ', '') + '\nreturn {' + exports.join(',') + '};')(THREE,T.fullLakeSD,T.groundHeightNoDeck,3,11,T.WATER_MP,T.WATER_LAKE_IDX,T.WATER) : {};
+  const lakeWater = band ? new Function('THREE', 'fullLakeSD', 'groundHeightNoDeck', 'WLAKE_BANK_WIDTH', 'WLAKE_OWNER_BAND', 'WATER_MP', 'WATER_LAKE_IDX', 'WATER', 'waterSD',
+    band.replaceAll('export ', '') + '\nreturn {' + exports.join(',') + '};')(THREE,T.fullLakeSD,T.groundHeightNoDeck,3,11,T.WATER_MP,T.WATER_LAKE_IDX,T.WATER,T.waterSD) : {};
   await run(THREE, scene, FINE_BOXES, T.groundHeightNoDeck, { yAt: () => -5 }, { material }, 1600,
     (x, z, colors, i) => { colors.set([.3, .4, .2], i * 3); return T.groundHeightNoDeck(x, z); }, T, lakeWater, tier === 1);
   const add = name => {
@@ -312,6 +312,8 @@ test('WLAKERF outer lake handoff has continuous colour and analytic edges', asyn
     const smoothstep=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
     const colour=new Function('original','neighbour','d','p','mix','vec3','smoothstep','sin','scale',body);
     const evaluate=(original,neighbour,d,x,z)=>colour(original,neighbour,d,{x,y:z},mix,(...a)=>a,smoothstep,Math.sin,(a,v)=>a.map(q=>q*v));
+    const patchUsesNeighbour=patches.every(p=>p.shader.fragmentShader.includes('wlakeGroundColour(neighbour, neighbour, wlakeD, vWlakeXZ)'));
+    const patchColour=(original,neighbour,d,x,z)=>evaluate(patchUsesNeighbour?neighbour:original,neighbour,d,x,z);
     let maxStep=0,maxDistanceError=0,samples=0;
     const originals=[[.3,.4,.2],[.12,.18,.16],[.7,.65,.42]], neighbour=[.19,.24,.17];
     for (const lake of lakes()) for (const ring of [lake.pts,...(lake.holes||[])]) for (let i=0;i<ring.length;i++) {
@@ -322,7 +324,7 @@ test('WLAKERF outer lake handoff has continuous colour and analytic edges', asyn
         if (Math.abs(d-13)>.05) continue;
         const texture=all[0].texture,actual=lakeWater.lakeCoverDistance ? lakeWater.lakeCoverDistance(texture,x,z) : d;
         maxDistanceError=Math.max(maxDistanceError,Math.abs(actual-d));
-        const inside=evaluate(originals[0],neighbour,actual-.01,x,z);
+        const inside=patchColour(originals[0],neighbour,actual-.01,x,z);
         for (const original of originals) {
           const outside=evaluate(original,neighbour,actual+.01,x,z);
           maxStep=Math.max(maxStep,...inside.map((q,k)=>Math.abs(q-outside[k])));
@@ -333,8 +335,9 @@ test('WLAKERF outer lake handoff has continuous colour and analytic edges', asyn
     assert.ok(samples>100,'sample all outer and island rings, including both narrow-lake banks');
     assert.ok(maxDistanceError<.001,`analytic GPU segment error ${maxDistanceError} m`);
     assert.ok(maxStep<.001,`outer-band colour step ${maxStep} linear RGB`);
-    assert.ok(all.every(r=>r.distance && r.shader.fragmentShader.includes('wlakeGroundColour(diffuseColor.rgb, neighbour, wlakeD, vWlakeXZ)')),
+    assert.ok(all.every(r=>r.distance && /wlakeGroundColour\((?:diffuseColor.rgb|neighbour), neighbour, wlakeD, vWlakeXZ\)/.test(r.shader.fragmentShader)),
       'every ground must apply the analytic distance and the shared handoff colour');
+    assert.ok(all.every(rule=>rule.threshold===13&&!rule.coverage),'the complete band has exact complementary ownership without dither');
     const shared=all[0].shader.uniforms;
     assert.equal(shared.uWlakeNeighbourOn.value,1,'late real horizon texture activates the shared neighbour colour');
     for(const rule of all) assert.equal(rule.shader.uniforms.tWlakeNeighbour,shared.tWlakeNeighbour,'all owners borrow the same live neighbour sampler');
@@ -346,6 +349,24 @@ test('WLAKERF outer lake handoff has continuous colour and analytic edges', asyn
         'the visible inner water line follows the analytic bank contour without cutting neighbouring rivers');
     }
     assert.equal(inherited.lakeCover,all[0].texture);
+    // Horizon PNGs store blue RGB even where alpha is zero. Evaluate the
+    // compiled sampler on that real failure shape, with opaque dry neighbours.
+    const neighbourGLSL=all[0].shader.fragmentShader.match(/vec3 wlakeNeighbourColour\([^]*?\n\}/)?.[0];
+    const sampleBody=(neighbourGLSL ? neighbourGLSL.slice(neighbourGLSL.indexOf('{')+1,-1) : 'return texture2D(tWlakeNeighbour,uv).rgb;')
+      .replace(/\b(?:float|vec[234])\s+(\w+)\s*=/g,'let $1 =').replace(/\bint\s+(\w+)\s*=/g,'let $1 =')
+      .replaceAll('sum += tap.rgb*w','sum = add(sum,scale(tap.rgb,w))').replaceAll('sum/max(weight,0.0001)','scale(sum,1/max(weight,0.0001))');
+    const sampler=new Function('uv','fallback','texture2D','tWlakeNeighbour','uWlakeNeighbourTexel','vec2','vec3','float','max','mix','smoothstep','add','scale','floor',sampleBody);
+    const dry=[.25,.22,.14],blue=[.05,.28,.42];
+    const sampled=sampler({x:0,y:0},[.3,.4,.2],(_t,p)=>p.x===0&&p.y===0?{rgb:blue,a:0}:{rgb:dry,a:1},null,{x:1,y:1},(x,y)=>({x,y}),v=>[v,v,v],Number,Math.max,mix,smoothstep,(a,b)=>a.map((q,i)=>q+b[i]),(a,v)=>a.map(q=>q*v),Math.floor);
+    assert.ok(sampled.every((q,i)=>Math.abs(q-dry[i])<1e-12),`transparent water RGB leaked into dry bank: ${sampled}`);
+    for(const patch of patches){const g=patch.mesh.geometry,n=g.attributes.normal,d=g.attributes.lakeBank;for(let i=0;i<d.count;i++)if(d.getX(i)>=0)assert.ok(n.getX(i)===0&&n.getY(i)===1&&n.getZ(i)===0,'dry patch normals match the flat neighbouring ground');}
+    const repairGLSL=all[0].shader.fragmentShader.match(/float wlakeDryRepair\([^]*?\n\}/)?.[0];
+    assert.ok(repairGLSL,'compile the live HLOD alpha repair');
+    const repair=new Function('lakeD','waterD','smoothstep',repairGLSL.slice(repairGLSL.indexOf('{')+1,-1));
+    assert.equal(repair(13,13,smoothstep),1,'dry ground beside the ownership cut must survive the old horizon alpha hole');
+    for(const d of [-40,-4,0])assert.equal(repair(13,d,smoothstep),0,'real neighbouring river water retains its old mask');
+    assert.equal(repair(40,40,smoothstep),0,'ground beyond L+40 remains unchanged');
+    for(const rule of others.filter(r=>r.name==='horizon_ground'))assert.ok(rule.shader.fragmentShader.includes('diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD))'));
     // Pixel size is an audit fact, not the ownership oracle.
     assert.equal(4096/all[0].texture.image.width,2);
     rows.push({tier,samples,maxStep,maxDistanceError,metresPerTexel:2,handoffWidth:8});
