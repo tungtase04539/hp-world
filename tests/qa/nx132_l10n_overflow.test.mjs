@@ -113,6 +113,10 @@ test('NX132 matrix coverage rejects a missing locale, app row, selector or loade
     for(const surface of expected)coverage.push({cell:id,surface,status:'measured',elements:1,loadedContent:['Actual loaded catalog copy'],selectors:['#actual-surface'],state:{jobId:'catalog-job'}});
   }
   const report={cells,coverage,findings:[],errors:[]};assert.equal(qa.validateMatrix(report).complete,true);
+  const gated=structuredClone(report);gated.cells[0].registry.registered.push({id:'online-only-app'});
+  assert.equal(qa.validateMatrix(gated).complete,false,'registered unavailable apps cannot disappear from the coverage contract');
+  const facts=structuredClone(report);facts.cells[0].soloFixture.details[0].facts=[{vi:'Chi tiết thực tế',en:'Actual fact detail'}];
+  assert.equal(qa.validateMatrix(facts).complete,false,'authored body coverage cannot stand in for translated facts-array DOM');
   assert.equal(qa.validateMatrix({...report,cells:cells.filter(c=>c.locale!=='en')}).complete,false);
   assert.equal(qa.validateMatrix({...report,coverage:coverage.slice(1)}).complete,false);
   for(const field of ['selectors','loadedContent']){
@@ -133,7 +137,7 @@ test('NX132 app admission waits past pending registry copy and asynchronous load
 test('NX132 browser fixture contains the controls and one deliberate defect', () => {
   assert.equal(typeof qa.FIXTURE_HTML, 'string');
   assert.equal((qa.FIXTURE_HTML.match(/id="deliberate"/g) || []).length, 1);
-  for (const id of ['fitting', 'hidden', 'zero', 'intentional', 'multiline', 'canvas'])
+  for (const id of ['fitting', 'hidden', 'zero', 'intentional', 'multiline', 'closed-body', 'canvas'])
     assert.ok(qa.FIXTURE_HTML.includes('id="' + id + '"'), id);
 });
 
@@ -181,8 +185,6 @@ test('NX132 renderBoard consumes current catalog names and exposes the locked re
 if (process.env.NYBH_MATRIX) test('NX132 captured matrix accounts for every declared surface and finding', async () => {
   const file = path.resolve(process.env.NYBH_MATRIX), report = JSON.parse(fs.readFileSync(file));
   const result = qa.validateMatrix(report);
-  assert.deepEqual(result.errors, [], result.errors.join('\n'));
-  assert.equal(result.complete, true);
   assert.equal(report.browser.sessions, 1);
   assert.match(report.browser.renderer, /ANGLE.*Metal/i);
   assert.doesNotMatch(report.browser.renderer, /swiftshader|llvmpipe|software/i);
@@ -202,6 +204,8 @@ if (process.env.NYBH_MATRIX) test('NX132 captured matrix accounts for every decl
     assert.equal(finding.confirmed, true, finding.id);
     assert.ok(qa.findTextOverflow([finding.measurement]).length > 0, finding.id);
   }
+  assert.deepEqual(result.errors, [], result.errors.join('\n'));
+  assert.equal(result.complete, true);
 });
 
 if (process.env.NYBH_FINDINGS) {

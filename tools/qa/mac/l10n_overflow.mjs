@@ -20,6 +20,7 @@ export const FIXTURE_HTML = `<!doctype html><html lang="en"><meta charset="utf-8
 <div id="hidden" hidden>Hidden text is not a visible defect</div><div id="zero"></div>
 <div id="intentional"><span>A deliberately scrolling list item</span></div>
 <div id="multiline">A longer fitting control wraps naturally across several lines.</div>
+<details id="closed"><summary>Closed control</summary><div id="closed-body">Closed body control</div></details>
 <canvas id="canvas" width="240" height="60"></canvas></html>`;
 
 /** Accept measured rows (pure Node/replay), or a DOM root (native Chromium).
@@ -51,7 +52,9 @@ export function findTextOverflow(input, {measurementsOnly = false} = {}) {
     const visible = el => {
       for (let p = el; p; p = p.parentElement) {
         const s = css(p);
+        if(p.localName==='details'&&!p.open){const summary=[...p.children].find(child=>child.localName==='summary');if(!summary?.contains(el))return false;}
         if (p.hidden || s.display === 'none' || s.visibility === 'hidden' || s.visibility === 'collapse' || Number(s.opacity) === 0 ||
+            s.contentVisibility==='hidden' ||
             /^inset\(50%(?: 50%){0,3}\)$/.test(s.clipPath) || /^rect\(0px[, ]+0px[, ]+0px[, ]+0px\)$/.test(s.clip)) return false;
       }
       return true;
@@ -213,15 +216,18 @@ export function validateMatrix(report) {
       const row = coverage.find(r => r.cell === id && r.surface === expected);
       if (!row || row.status !== 'measured' || !row.elements || !row.loadedContent?.length || !row.selectors?.length)
         errors.push('Missing/empty coverage ' + id + ':' + expected);
-      if(row?.surface.startsWith('phone:')&&!isLoadedAppContent({text:row.loadedContent.join(' '),elementCount:row.elements}))errors.push('App content still loading '+id+':'+expected);
+      if(row?.status==='measured'&&row.surface.startsWith('phone:')&&!isLoadedAppContent({text:row.loadedContent.join(' '),elementCount:row.elements}))errors.push('App content still loading '+id+':'+expected);
       if(row?.representation==='canvas-atlas'&&row.checks?.atlasFontsReady===false)errors.push('World atlas font unavailable '+id+':'+expected);
     }
     if (!cell.registry?.available?.length || !cell.registry?.registered?.length) errors.push('Missing real registry ' + id);
-    for (const app of cell.registry?.available || []) if (!(cell.expected || []).includes('phone:' + app.id + '/initial')) errors.push('App omitted ' + id + ':' + app.id);
+    for (const app of cell.registry?.registered || []) if (!(cell.expected || []).includes('phone:' + app.id + '/initial')) errors.push('Registered app omitted ' + id + ':' + app.id);
     for (const label of cell.landmarks || []) if (!(cell.expected || []).includes('world-label:' + label.id)) errors.push('Landmark omitted ' + id + ':' + label.id);
     if(!cell.landmarks?.length||!cell.catalogJobs?.length||!cell.soloFixture?.details?.length)errors.push('Missing actual landmark/job/detail catalogs '+id);
     for(const job of cell.catalogJobs||[])if(!coverage.some(r=>r.cell===id&&r.surface==='job-card:'+job.id&&r.state.jobId===job.id&&r.status==='measured'))errors.push('Job omitted '+id+':'+job.id);
-    for(const detail of cell.soloFixture?.details||[])if(!coverage.some(r=>r.cell===id&&r.surface==='so-detail:'+detail.id&&r.status==='measured'))errors.push('Sổ detail omitted '+id+':'+detail.id);
+    for(const detail of cell.soloFixture?.details||[]){
+      if(!coverage.some(r=>r.cell===id&&r.surface==='so-detail:'+detail.id&&r.status==='measured'))errors.push('Sổ detail omitted '+id+':'+detail.id);
+      if(detail.facts?.length&&!(cell.expected||[]).includes('so-facts:'+detail.id))errors.push('Translated Sổ facts are not rendered '+id+':'+detail.id);
+    }
   }
   for (const f of report.findings || []) if (!f.confirmed || !f.screenshot || !f.replay || !f.measurement)
     errors.push('Unconfirmed/incomplete finding ' + f.id);
@@ -343,7 +349,7 @@ async function audit(out, fixtureOnly) {
     if (!/ANGLE.*Metal/i.test(report.browser.renderer) || /swiftshader|llvmpipe|software/i.test(report.browser.renderer)) throw Error('Native ANGLE Metal renderer required: '+report.browser.renderer);
     const fixture=await fp.evaluate(source=>{const detect=(0,eval)('('+source+')');return {rows:detect(document.body,{measurementsOnly:true}),found:detect(document.body)};},detectorSource);
     const fixtureSelectors=[...new Set(fixture.found.map(f=>f.selector))];
-    report.fixture={...fixture,pass:fixtureSelectors.length===1&&fixtureSelectors[0]==='#deliberate'};
+    report.fixture={...fixture,pass:fixtureSelectors.length===1&&fixtureSelectors[0]==='#deliberate'&&!fixture.rows.some(row=>row.selector==='#closed-body')};
     await fp.screenshot({path:path.join(out,'fixture.jpg'),type:'jpeg',quality:65,scale:'css'});
     if (!report.fixture.pass) throw Error('Fixture must flag exactly #deliberate: '+JSON.stringify(fixtureSelectors));
     await context.close();context=null;
@@ -385,9 +391,12 @@ async function audit(out, fixtureOnly) {
         const key=cell.viewport.width+'|'+baseSurface+'|'+m.textId;
         const pair=textPairs.get(key)||{};(pair[cell.locale]||=new Set()).add(m.text);textPairs.set(key,pair);
       }
+      const loadedContent=[...new Set(measured.measurements.map(r=>r.text))];
+      const appReady=!surface.startsWith('phone:')||isLoadedAppContent({text:loadedContent.join(' '),elementCount:measured.elements});
       const row={cell:cell.id,surface,locale:cell.locale,viewport:cell.viewport,representation,selectors,state,
-        status:!measured.missing?.length&&measured.measurements.length?'measured':'coverage-failure',
-        elements:measured.elements,loadedContent:[...new Set(measured.measurements.map(r=>r.text))],accessibleLabels:measured.accessible||[],
+        status:!measured.missing?.length&&measured.measurements.length&&appReady?'measured':'coverage-failure',
+        ...(!appReady?{coverageReason:'Visible production content is still pending; measurements are partial, not loaded coverage'}:{}),
+        elements:measured.elements,loadedContent,accessibleLabels:measured.accessible||[],
         scrollViewports:[...new Map(measured.measurements.filter(r=>r.scrollReason).map(r=>[JSON.stringify(r.scrollViewport||r.selector),{selector:r.scrollViewport||r.selector,reason:r.scrollReason}])).values()],
         rawMeasurementId,rawSha256:sha(rawLine),measurementCount:measured.measurements.length,
         checks:{strictWidthComparisons:measured.measurements.length,defects:defects.length,
@@ -492,10 +501,17 @@ async function audit(out, fixtureOnly) {
           runtimeViewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,renderPixelRatio:__hp.renderer.getPixelRatio(),touchPoints:navigator.maxTouchPoints},
           fontChecks:['400 14px "Be Vietnam Pro"','600 32px "Be Vietnam Pro"'].map(font=>({font,loaded:document.fonts.check(font,'Ủy ban Nhà hát Lê Chân')})),
           registry:{registered:r.registered,available:r.available,unavailable:r.registered.filter(a=>!a.solo).map(a=>({...a,reason:'Online controller is unavailable in a fresh solo profile'}))},
+          readinessHooks:{mountStory:typeof window.__nybhGame.mountStory,mountResidentGuide:typeof window.__nybhGame.mountResidentGuide},
           landmarks:(await import('/js/landmarks.js')).LANDMARKS.map(l=>({id:l.id,name:l.name})),
           catalogJobs:window.__nybhGame.i1Client.jobs.tables.jobs.rows.map(j=>({id:j.id,name:j.name,group:j.group}))};}));
         cell.registry.routes=[...cell.registry.available,...cell.registry.registered.filter(a=>a.solo&&!cell.registry.available.some(b=>b.id===a.id)).map(a=>({...a,compatibilityRoute:true}))];
         cell.expected=['hud/initial','hud/expanded','phone:home/initial',...cell.registry.routes.map(a=>'phone:'+a.id+'/initial'),...cell.catalogJobs.map(j=>'job-card:'+j.id),...cell.landmarks.map(l=>'world-label:'+l.id)];
+        for(const app of cell.registry.unavailable){
+          const surface='phone:'+app.id+'/initial';cell.expected.push(surface);
+          report.coverage.push({cell:id,surface,locale,viewport:view,representation:'dom',selectors:['#phoneScreen'],
+            status:'coverage-failure',elements:0,loadedContent:[],state:{app:app.id,mode:'solo',reason:app.reason},
+            coverageReason:'Registered controller has no available production UI in the permitted fresh solo profile'});
+        }
         if(/swiftshader|llvmpipe|software/i.test(cell.gpu)||!/Apple|Metal/i.test(cell.gpu))throw Error('Real Apple GPU required: '+cell.gpu);
         cell.overview='overview-'+locale+'-'+view.width+'.jpg';await page.screenshot({path:path.join(out,cell.overview),type:'jpeg',quality:68,scale:'css'});
         await scrollCapture(page,cell,'hud/initial','#hud');
@@ -604,6 +620,13 @@ async function audit(out, fixtureOnly) {
           await page.waitForFunction(()=>!['Đang mở trang…','Opening the page…'].includes(document.querySelector('.so16-prose')?.textContent),null,{timeout:30000});
           await scrollCapture(page,cell,'so-detail:'+detail.id,'#phone',{entryId:detail.id,body:detail.body,facts:detail.facts,
             actualConsumer:'so_view.renderDetail authored body; facts metadata retained in evidence'});
+          if(detail.facts.length){
+            const surface='so-facts:'+detail.id;cell.expected.push(surface);
+            report.coverage.push({cell:id,surface,locale,viewport:view,representation:'dom',
+              selectors:['.so16-detail[data-detail-id="'+detail.id+'"] .so16-prose'],status:'coverage-failure',elements:0,loadedContent:[],
+              state:{entryId:detail.id,facts:detail.facts,actualConsumer:'so_view.renderDetail uses body, not facts[]'},
+              coverageReason:'Requested translated facts-array text has no rendered production DOM surface'});
+          }
         }
         // The current phone uses the production kit board. The Node contract
         // test separately calls renderBoard with this same canonical catalog.
