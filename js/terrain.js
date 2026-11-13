@@ -380,7 +380,12 @@ export function groundHeightNoDeck(x, z) {
   // ngoài mép là ĐẤT phố (v=1: bỏ MASK bờ biển thô 40 m — nó từng làm nước thò ra sau nhà)
   const sd = waterSD(x, z);
   polyWet = sd < 0;
-  const hPoly = polyWet ? lerp(-3, 1.7, smoothstep(-2, 0, sd)) : baseHeight(x, z, 1);
+  // WLAKEF: taluy hồ nối liên tục với cao độ bờ thật trong 3 m. Không áp
+  // dụng công thức mới cho sông hoặc bất kỳ điểm nào ngoài L + 40 m.
+  const sdL = fullLakeSD(x, z);
+  const hPoly = sdL < 0
+    ? lerp(-3, baseHeight(x, z, 1), smoothstep(-3, 0, sdL))
+    : polyWet ? lerp(-3, 1.7, smoothstep(-2, 0, sd)) : baseHeight(x, z, 1);
   return wp >= 1 ? hPoly : lerp(hLine, hPoly, wp);
 }
 

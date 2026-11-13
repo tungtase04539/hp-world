@@ -19,7 +19,7 @@ const lakes = () => [...(T.WATER_MP || []), ...(T.WATER_LAKE_IDX || []).map(i =>
 const sdL = (x, z) => Math.min(...lakes().map(w => polygonSD(x, z, w)));
 
 test('WLAKE all named probes are wet; islands and stadium stay dry', () => {
-  for (const [x, z] of [[835, 800], [950, 690], [909, 426], [1183, 776], [1304, 1004], [1450, 1250], [-666, 1482], [-119, 1702]]) {
+  for (const [x, z] of [[835, 800], [950, 690], [909, 426], [1183, 776], [1304, 1004], [1450, 1250], [-666, 1482], [-119, 1690]]) {
     assert.ok(T.isWater(x, z), `dry probe (${x},${z}): ${T.groundHeightNoDeck(x, z)}`);
   }
   for (const [x, z] of [[946, 806], [1419, 1078], [725, 627]]) {
@@ -112,7 +112,7 @@ test('WLAKE shore roads do not leave land fingers; crossing footbridges retain d
 
 test('WLAKE identity: BASE heights on the entire 10 m grid outside L + 40 m', () => {
   const base = json('./fixtures/wlake/base_grid.json');
-  assert.equal(base.base, '11122f1d4be9bf832e9c150bca0ff5c97d86fc29');
+  assert.equal(base.base, '35f7005f8ab3305ea7126ab2e4c3a51d706ba183');
   let i = 0, checked = 0;
   for (let z = base.min; z <= base.max; z += base.step) for (let x = base.min; x <= base.max; x += base.step, i++) {
     if (sdL(x, z) <= 40) continue;
@@ -122,4 +122,44 @@ test('WLAKE identity: BASE heights on the entire 10 m grid outside L + 40 m', ()
   }
   assert.equal(i, 160801);
   assert.ok(checked > 150000, 'identity coverage shrank');
+});
+
+// WLAKEF: sample the signed normal on long, straight shore segments. A bank
+// reaches its actual land height continuously, with no step at the OSM edge.
+test('WLAKEF lake banks meet land continuously over a three metre slope', () => {
+  assert.ok(T.groundHeightNoDeck(1062, 847) < -0.5, 'lake must exist before checking its bank');
+  let checked = 0;
+  for (const w of lakes()) for (const ring of [w.pts, ...(w.holes || [])]) {
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+      if (length < 12) continue;
+      const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
+      let nx = -dz / length, nz = dx / length;
+      if (polygonSD(x + nx, z + nz, w) < 0) { nx = -nx; nz = -nz; }
+      if (Math.abs(polygonSD(x - nx * 3, z - nz * 3, w) + 3) > 0.01) continue;
+      // A shared boundary with a river is water on both sides, not a bank.
+      if (T.WATER_ALL.some(other => polygonSD(x + nx * 0.001, z + nz * 0.001, other) < 0)) continue;
+      const land = T.groundHeightNoDeck(x + nx * 0.001, z + nz * 0.001);
+      const edge = T.groundHeightNoDeck(x - nx * 0.001, z - nz * 0.001);
+      assert.ok(Math.abs(land - edge) < 0.002, `${w.id || w.n}: shoreline step ${land - edge} at (${x},${z})`);
+      let previous = -3.001;
+      for (let k = 0; k <= 12; k++) {
+        const d = -3 + k / 4;
+        const h = T.groundHeightNoDeck(x + nx * d, z + nz * d);
+        assert.ok(h >= previous - 0.002 && h <= land + 0.002, `${w.id || w.n}: broken slope at ${d}`);
+        previous = h;
+      }
+      checked++;
+    }
+  }
+  assert.ok(checked >= 60, `only ${checked} banks checked`);
+});
+
+test('WLAKEF corrected Ông Báo probe follows the original attachment projection', () => {
+  const raw = json('../tools/data/osm_water_supp.json').elements.find(e => e.id === 240821920);
+  const original = { pts: supplementRings(raw, 'outer')[0] };
+  assert.ok(polygonSD(-119, 1702, original) > 4, 'old probe is on land in the unmodified attachment');
+  assert.ok(polygonSD(-119, 1690, original) < -4, 'replacement is safely inside the original lake');
+  assert.equal(T.isWater(-119, 1690), true);
 });
