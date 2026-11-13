@@ -33,14 +33,29 @@ const SOURCE_FILES = Object.freeze([
 const ARRAY_TYPES = Object.freeze({xs:'Float32Array', zs:'Float32Array', cum:'Float32Array', ys:'Float32Array|null'});
 const TRAFFIC_FIELDS = ['oneway','explicit','roundabout','lanes','forward','backward','turns','turnsForward','turnsBackward'];
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const jsonSha = value => sha(JSON.stringify(value));
+// Native libm can differ by one binary64 ulp (ARM/x64). Quantize geometric
+// metadata at the wire boundary, before hashing. Keep graph storage, Float32
+// bytes and authoritative plan timings exact; those have their own contracts.
+const wireNumber = value => Math.fround(value)===value ? value : +value.toFixed(10);
+export function cityxTrafficJSON(value) {
+  function wire(v,key='') {
+    if(typeof v==='number')return wireNumber(v);
+    if(!v||typeof v!=='object'||key==='plan')return v;
+    if(Array.isArray(v))return v.map(q=>wire(q));
+    if(Array.isArray(v.nodes)&&Array.isArray(v.edges))return {...v,nodes:v.nodes,edges:v.edges.map(e=>({...e,
+      sourceInterval:wire(e.sourceInterval),sourceArclength:wire(e.sourceArclength)}))};
+    return Object.fromEntries(Object.entries(v).map(([k,q])=>[k,wire(q,k)]));
+  }
+  return JSON.stringify(wire(value));
+}
+const jsonSha = value => sha(cityxTrafficJSON(value));
 const lf = text => text.replace(/\r\n?/g, '\n');
 const fileBytes = file => fs.readFileSync(path.join(ROOT, file));
 const sourceSha = file => sha(lf(fileBytes(file).toString('utf8')));
 const cmp = (a,b) => a < b ? -1 : a > b ? 1 : 0;
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 const check = (condition, message) => { if (!condition) throw new Error(`CITYX traffic: ${message}`); };
-const same = (a,b,message) => check(JSON.stringify(a) === JSON.stringify(b), message);
+const same = (a,b,message) => check(cityxTrafficJSON(a) === cityxTrafficJSON(b), message);
 const cloneDeps = deps => Object.fromEntries(Object.entries(deps).map(([k,v]) => [k,Array.isArray(v)?structuredClone(v):v]));
 const inBounds = (x,z,b) => x>=b.minX && x<b.maxX && z>=b.minZ && z<b.maxZ;
 const inArea = (x,z,p) => Math.hypot(x,z)>p.coreRadius && inBounds(x,z,p.bounds);
@@ -590,8 +605,9 @@ async function buildData() {
   const band=buildRoadNet(base.roads,{...cloneDeps(base.deps),emitRadius:5100});
   const full=buildRoadNet(extension.roads,{...cloneDeps(extension.deps),emitRadius:5100});
   const cg=buildRoadGraph(coreRoads,{radius:p.playRadius,margin:p.graphMargin,groundLevel:p.groundLevel,junctions:net.junctions});separateCarriageways(cg);
-  const coreGraph=serialGraph(cg,coreRoads),coreJunctions=publicRecords(net.junctions,()=> 'core'),controls=coreControls(cg,net.junctions);
-  const core={serialisation:{version:1,json:'ECMAScript JSON.stringify; explicit field insertion order; ordered arrays; no timing fields',
+  const coreGraph=JSON.parse(cityxTrafficJSON(serialGraph(cg,coreRoads))),coreJunctions=publicRecords(net.junctions,()=> 'core'),controls=coreControls(cg,net.junctions);
+  const core={serialisation:{version:2,json:'ECMAScript JSON.stringify; explicit field insertion order; ordered arrays; no timing fields',
+    floats:'geometric metadata: ten decimal places, exact Float32 values retained; graph storage and plan timings unchanged',
     arrays:'JSON numbers -> Float32Array; arraysSha256 hashes xs,zs,cum,ys per edge in order; uint32LE element count then IEEE754 float32LE values, zero count for null',
     digest:'SHA-256(JSON.stringify({graph,junctions,controls,parameters:{playRadius,graphMargin,groundLevel}}))'},
     graph:coreGraph,junctions:coreJunctions,controls,arraysSha256:arrayBytesSha(coreGraph),parameters:{playRadius:p.playRadius,graphMargin:p.graphMargin,groundLevel:p.groundLevel}};
@@ -599,12 +615,12 @@ async function buildData() {
   const retained=band.junctions.filter(j=>Math.hypot(j.x,j.z)-j.rad<=p.roadSeam);
   const suppressed=full.junctions.filter(j=>Math.hypot(j.x,j.z)-j.rad<=p.roadSeam&&Math.hypot(j.x,j.z)>p.coreRadius&&inBounds(j.x,j.z,p.bounds));
   const appended=full.junctions.filter(j=>Math.hypot(j.x,j.z)-j.rad>p.roadSeam&&inBounds(j.x,j.z,p.bounds));
-  const junctions=publicRecords([...retained,...appended],j=>Math.hypot(j.x,j.z)<=p.coreRadius||!inBounds(j.x,j.z,p.bounds)?'core':Math.hypot(j.x,j.z)-j.rad<=p.roadSeam?'legacyBand':'cityx');
+  const junctions=JSON.parse(cityxTrafficJSON(publicRecords([...retained,...appended],j=>Math.hypot(j.x,j.z)<=p.coreRadius||!inBounds(j.x,j.z,p.bounds)?'core':Math.hypot(j.x,j.z)-j.rad<=p.roadSeam?'legacyBand':'cityx')));
   check(new Set(junctions.map(j=>j.key)).size===junctions.length,'duplicate stable junction key');
   const armAudit=associateArms(junctions.filter(j=>j.region!=='core'),extension.roads,extension.deps);
   const evidence=matchSignals(junctions,p);planExtension(junctions,extension.roads,evidence);
   const eg=buildRoadGraph(roads,{radius:p.extendedRadius,margin:p.graphMargin,groundLevel:p.groundLevel,junctions});separateCarriageways(eg);
-  const graph=serialGraph(eg,roads),ports=seamPorts(coreGraph,graph,p),cells=cellIndex(graph,p),crossings=matchCrossings(graph,p);
+  const graph=JSON.parse(cityxTrafficJSON(serialGraph(eg,roads))),ports=seamPorts(coreGraph,graph,p),cells=cellIndex(graph,p),crossings=matchCrossings(graph,p);
   const tails=tailBeyondSeam(coreGraph,graph,ports,p),unresolved=unresolvedArms(junctions);
   const renderers=renderRecords(typedGraph(graph),junctions),surface=surfaceAudit(net,junctions,manifest);
   const data={schema:CITYX_TRAFFIC_SCHEMA,
@@ -627,7 +643,7 @@ async function buildData() {
   same(JSON.stringify([base.roads,extension.roads,base.deps.MARKS,OSM_SIGNALS,OSM_CROSSINGS]),snapshot,'imported numeric roads/evidence mutated');
   for(const s of [...sources,generator])check(sourceSha(s.file)===s.sha256,`source changed during generation: ${s.file}`);
   for(const r of raw)check(sha(fileBytes(r.file))===r.sha256,`existing content changed during generation: ${r.file}`);
-  return data;
+  return JSON.parse(cityxTrafficJSON(data));
 }
 
 function validateFinite(value,trail='data') {
@@ -712,6 +728,7 @@ export function validateCityxTraffic(data) {
   check(data&&data.schema===CITYX_TRAFFIC_SCHEMA,'schema hp.cityx.traffic/1 required');
   for(const k of ['provenance','parameters','core','graph','junctions','signals','crossings','seamPorts','cellEdges','audit'])check(data[k]&&typeof data[k]==='object',`required field ${k}`);
   validateFinite(data);
+  check(JSON.stringify(data)===cityxTrafficJSON(data),'noncanonical float serialization');
   const manifest=JSON.parse(fileBytes('content/cityx/manifest.json')),p=data.parameters;
   same(p,parameters(manifest),'graph/ownership parameter drift');
   const prov=data.provenance;
@@ -735,7 +752,7 @@ export function validateCityxTraffic(data) {
   const tailCount=expectedPorts.filter(port=>beyondSeamRanges(core.graph.edges[port.coreEdge],port.dir,p).length).length;
   check(data.audit.counts.tailBeyondSeam===tailCount&&expectedTails.length===tailCount,'tailBeyondSeam count must account for every eligible port with an outer tail');
   check(data.audit.counts.seamPorts===expectedPorts.length&&data.audit.counts.seamEdges===new Set(expectedPorts.map(q=>q.coreEdge)).size,'seam port audit counts');
-  check(data.audit.seamMaxError===Math.max(...expectedPorts.flatMap(q=>q.intervals.map(m=>m.maxError))),'seam maximum audit');
+  check(data.audit.seamMaxError===wireNumber(Math.max(...expectedPorts.flatMap(q=>q.intervals.map(m=>m.maxError)))),'seam maximum audit');
   same(data.cellEdges,cellIndex(data.graph,p),'cell intervals do not cover full edge arclength');
   check(data.audit.cellEdgesSha256===jsonSha(data.cellEdges),'cell index hash mismatch');
   same(data.signals.evidence,matchSignals(data.junctions,p),'OSM signal authorization/nearest-junction evidence mismatch');
