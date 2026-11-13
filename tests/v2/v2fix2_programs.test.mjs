@@ -1,8 +1,9 @@
 await import('../net/register.mjs');
-const [{default:test},{default:assert},{default:fs},{createHash},THREE,world,integration,transit,{diffPrograms}]=await Promise.all([
+const [{default:test},{default:assert},{default:fs},{createHash},THREE,world,integration,transit,qa]=await Promise.all([
   import('node:test'),import('node:assert/strict'),import('node:fs'),import('node:crypto'),import('three'),
   import('../../js/v2/world_meshes.js'),import('../../js/v2/integration/world.js'),import('../../js/v2/vehicle_kit_transit.js'),
   import('../../tools/qa/v2fix2_programs.mjs')]);
+const {diffPrograms,attributionDeltas,buildRowEnvelope,checkStreetRows,keyDifferences}=qa;
 const read=name=>JSON.parse(fs.readFileSync(new URL('./fixtures/v2fix2/'+name,import.meta.url)));
 const baseline=read('material_baseline.json'),table=read('key_table.json');
 const tables=Object.fromEntries(['transit','transit_geo'].map(name=>[name,JSON.parse(fs.readFileSync(new URL('../../content/v2/'+name+'.json',import.meta.url)))]));
@@ -92,4 +93,58 @@ test('V2FIX2 diff unions keys without mistaking union size for the budget delta'
   assert.equal(diffPrograms({...on,rows:[row('a',['common']),row('b',['common'])]},off).programsOverBase,0);
   assert.throws(()=>diffPrograms({...on,tier:2},off),/different tiers/);
   assert.throws(()=>diffPrograms({...on,rows:[]},off),/different views/);
+});
+
+test('V2FIX2F every streamed T2/T3 concrete/metal/soft bucket uses one program identity',()=>{
+  for(const tier of [2,3])withProducers(tier,materials=>{
+    const opaque=materials.filter(m=>/^g15\.street\.(concrete|metal|soft)$/.test(m.name));
+    assert.deepEqual([...new Set(opaque.map(m=>m.name))].sort(),['g15.street.concrete','g15.street.metal','g15.street.soft']);
+    assert.equal(new Set(opaque.map(identity)).size,1,'streamed G15 opaque identities at T'+tier);
+    assert.equal(new Set(opaque.map(m=>JSON.stringify(source(m)))).size,1,'all shared sources remain equal');
+  });
+});
+
+const draw=(name,calls,tris,extra={})=>({subsystem:'street',prefix:'g15-cell',materialName:'g15.street.'+name,calls,tris,...extra});
+const report=(id,rows)=>({tier:3,gpu:'fixture SwiftShader',root:'/fixture/base',variant:'on',startedAt:id,
+  rows:rows.map((attribution,i)=>({view:{id:i?'street_low':'cam_spawn'},attribution,programCacheKeys:['common'],programs:1}))});
+const baseRows=()=>[draw('concrete',1,12),draw('metal',2,24),draw('soft',1,6),
+  draw('npc',1,1850,{subsystem:'npc',prefix:'char1',materialName:''}),
+  draw('helmet',1,572,{subsystem:'traffic',prefix:'traffic-helmet',materialName:''}),
+  draw('bus',1,1412,{subsystem:'actors',prefix:'v2transit-bus-open',materialName:''}),
+  draw('sign',1,12,{prefix:'real_shop_signs_streamed',materialName:''})];
+const repeats=()=>Array.from({length:4},(_,i)=>report('base-'+i,[baseRows().map(row=>({...row,
+  calls:row.subsystem==='npc'?row.calls+i:row.calls,tris:row.subsystem==='npc'?row.tris+1850*i:row.tris}))]));
+
+test('V2FIX2F G15 gate uses material rows and keeps measured streaming noise separate',()=>{
+  const baselines=repeats(),envelope=buildRowEnvelope(baselines),before=baselines[0];
+  const after=report('flip',[baseRows().map(r=>({...r,calls:r.subsystem==='npc'?r.calls+3:r.calls,tris:r.subsystem==='npc'?r.tris+5550:r.tris}))]);
+  const result=checkStreetRows(before,after,envelope);
+  assert.equal(envelope.comparisons,3);assert.equal(result.pass,true);assert.equal(result.coverage,true);
+  assert.equal(result.rows[0].street.length,3);assert.equal(result.rows[0].streaming.length,4);
+  assert.equal(envelope.rows[0].bounds.find(b=>b.subsystem==='npc').triangles,1850,'bound comes only from BASE pairs');
+  assert.equal(result.rows[0].streaming.find(d=>d.subsystem==='npc').triangles,5550,'unbounded streaming delta stays visible');
+  const removed=report('removed',[baseRows().filter(r=>r.materialName!=='g15.street.metal')]);
+  assert.equal(checkStreetRows(before,removed,envelope).pass,false,'a disappeared bucket must not be dropped by intersection');
+  const altered=report('altered',[baseRows().map(r=>({...r,tris:r.materialName==='g15.street.concrete'?r.tris+1:r.tris}))]);
+  assert.equal(checkStreetRows(before,altered,envelope).pass,false,'NPC variance cannot excuse one changed G15 triangle');
+  assert.equal(checkStreetRows(report('empty',[[]]),report('empty2',[[]]),envelope).pass,false,'empty coverage never passes');
+});
+
+test('V2FIX2F envelope requires three independent BASE pairs and matching tier/GPU/views',()=>{
+  const baselines=repeats(),envelope=buildRowEnvelope(baselines);
+  assert.throws(()=>buildRowEnvelope(baselines.slice(0,3)),/three BASE-vs-BASE/);
+  assert.throws(()=>buildRowEnvelope([baselines[0],baselines[0],...baselines.slice(2)]),/independent/);
+  assert.throws(()=>buildRowEnvelope([...baselines.slice(0,3),{...baselines[3],root:'/fixture/flip'}]),/BASE source/);
+  assert.throws(()=>attributionDeltas(baselines[0],{...baselines[1],tier:2}),/different tiers/);
+  assert.throws(()=>attributionDeltas(baselines[0],{...baselines[1],gpu:'hardware'}),/different GPUs/);
+  assert.throws(()=>attributionDeltas(baselines[0],{...baselines[1],rows:[]}),/different views/);
+  assert.throws(()=>checkStreetRows(baselines[0],baselines[1],{...envelope,comparisons:2}),/Invalid baseline/);
+  const split=report('split',[[draw('metal',1,12),draw('metal',2,24)]]),combined=report('combined',[[draw('metal',3,36)]]);
+  assert.equal(attributionDeltas(split,combined).rows[0].deltas[0].triangles,0,'aggregate duplicate draw rows before comparing');
+});
+
+test('V2FIX2F key differences retain both sides and do not equate counts with key identity',()=>{
+  const a=report('a',[baseRows()]),b=report('b',[baseRows()]);
+  a.rows[0].programCacheKeys=['common','old'];b.rows[0].programCacheKeys=['common','new'];
+  assert.deepEqual(keyDifferences(a,b),{tier:3,gpu:'fixture SwiftShader',before:2,after:2,removed:['old'],added:['new']});
 });

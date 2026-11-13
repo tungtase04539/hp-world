@@ -5,6 +5,82 @@ import {arg,openBox,setupView,measure,viewsFor} from './gfx/diet_lib.mjs';
 
 const fixedViews=['cam_spawn','pano_001_h270','pano_014_h180','cam_high_lake','cam_street_low','game_6'];
 const union=report=>new Set(report.rows.flatMap(row=>row.programCacheKeys));
+const streetMaterial=/^g15\.street\.(concrete|metal|soft)$/;
+const rowKey=row=>JSON.stringify([row.subsystem,row.prefix,row.materialName??'']);
+export const isStreetSurfaceRow=row=>row.subsystem==='street'&&streetMaterial.test(row.materialName??'');
+export const isStreamingNoiseRow=row=>!isStreetSurfaceRow(row)&&(
+  ['npc','traffic'].includes(row.subsystem)||/^v2transit-bus/.test(row.prefix??'')||row.prefix==='real_shop_signs_streamed');
+function comparable(before,after){
+  if(before.tier!==after.tier)throw Error('Cannot compare different tiers');
+  if(!before.gpu||before.gpu!==after.gpu)throw Error('Cannot compare different GPUs');
+  const views=before.rows.map(r=>r.view.id);
+  if(!views.length||new Set(views).size!==views.length||JSON.stringify(views)!==JSON.stringify(after.rows.map(r=>r.view.id)))throw Error('Cannot compare different views');
+}
+function attributedRows(row){
+  if(!Array.isArray(row.attribution))throw Error('Missing draw attribution');
+  const rows=new Map();
+  for(const item of row.attribution){
+    if(!Number.isFinite(item.calls)||!Number.isFinite(item.tris))throw Error('Invalid draw attribution');
+    const key=rowKey(item),sum=rows.get(key)??{key,subsystem:item.subsystem,prefix:item.prefix,materialName:item.materialName??'',calls:0,triangles:0};
+    sum.calls+=item.calls;sum.triangles+=item.tris;rows.set(key,sum);
+  }
+  return rows;
+}
+export function attributionDeltas(before,after){
+  comparable(before,after);
+  return {tier:before.tier,gpu:before.gpu,rows:before.rows.map((row,i)=>{
+    const a=attributedRows(row),b=attributedRows(after.rows[i]);
+    return {view:row.view.id,deltas:[...new Set([...a.keys(),...b.keys()])].sort().map(key=>{
+      const x=a.get(key),y=b.get(key);
+      return {...(x??y),before:{calls:x?.calls??0,triangles:x?.triangles??0},after:{calls:y?.calls??0,triangles:y?.triangles??0},
+        calls:(y?.calls??0)-(x?.calls??0),triangles:(y?.triangles??0)-(x?.triangles??0)};
+    })};
+  })};
+}
+// Four independent boots yield three adjacent BASE-vs-BASE comparisons. A
+// streaming row's bound never becomes an allowance for an unrelated G15 row.
+export function buildRowEnvelope(baselines){
+  if(baselines.length<4)throw Error('Need at least three BASE-vs-BASE repeats (four boots)');
+  if(baselines.some(r=>!r.startedAt||!r.root)||new Set(baselines.map(r=>r.startedAt)).size!==baselines.length)throw Error('Need independent baseline boots');
+  const first=baselines[0],rows=new Map();
+  for(const report of baselines){
+    comparable(first,report);
+    if(report.root!==first.root||report.variant!==first.variant)throw Error('Envelope requires the same BASE source and variant');
+  }
+  for(let i=1;i<baselines.length;i++)for(const row of attributionDeltas(baselines[i-1],baselines[i]).rows){
+    const bounds=rows.get(row.view)??new Map();rows.set(row.view,bounds);
+    for(const delta of row.deltas){
+      const bound=bounds.get(delta.key)??{key:delta.key,subsystem:delta.subsystem,prefix:delta.prefix,materialName:delta.materialName,calls:0,triangles:0};
+      bound.calls=Math.max(bound.calls,Math.abs(delta.calls));bound.triangles=Math.max(bound.triangles,Math.abs(delta.triangles));bounds.set(delta.key,bound);
+    }
+  }
+  return {tier:first.tier,gpu:first.gpu,comparisons:baselines.length-1,boots:baselines.map(r=>r.startedAt),
+    rows:[...rows].map(([view,bounds])=>({view,bounds:[...bounds.values()]}))};
+}
+export function checkStreetRows(before,after,envelope){
+  const comparison=attributionDeltas(before,after);
+  if(envelope.tier!==comparison.tier||envelope.gpu!==comparison.gpu||envelope.comparisons<3)throw Error('Invalid baseline envelope');
+  if(JSON.stringify(envelope.rows.map(r=>r.view))!==JSON.stringify(comparison.rows.map(r=>r.view)))throw Error('Envelope views differ');
+  const materials=new Set();
+  const rows=comparison.rows.map((row,i)=>{
+    const bounds=new Map(envelope.rows[i].bounds.map(b=>[b.key,b]));
+    const street=row.deltas.filter(isStreetSurfaceRow).map(delta=>{
+      materials.add(delta.materialName);
+      const bound=bounds.get(delta.key)??{calls:0,triangles:0};
+      return {...delta,bound,pass:Math.abs(delta.calls)<=bound.calls&&Math.abs(delta.triangles)<=bound.triangles};
+    });
+    return {view:row.view,street,streaming:row.deltas.filter(isStreamingNoiseRow),
+      other:row.deltas.filter(d=>!isStreetSurfaceRow(d)&&!isStreamingNoiseRow(d)),pass:street.every(d=>d.pass)};
+  });
+  const coverage=['concrete','metal','soft'].every(name=>materials.has('g15.street.'+name));
+  return {tier:comparison.tier,gpu:comparison.gpu,coverage,pass:coverage&&rows.every(r=>r.pass),rows};
+}
+export function keyDifferences(before,after){
+  comparable(before,after);
+  const a=union(before),b=union(after);
+  return {tier:before.tier,gpu:before.gpu,before:a.size,after:b.size,
+    removed:[...a].filter(key=>!b.has(key)).sort(),added:[...b].filter(key=>!a.has(key)).sort()};
+}
 function cachedSource(key,owners){
   const names=owners.map(o=>o.program?.name??'').join(' ');
   if(/g15-surface-/.test(key))return 'js/v2/world_meshes.js (cached/unowned)';
@@ -91,11 +167,39 @@ export async function enterGameplay(pg){
   },{},{timeout:60000,polling:100});
 }
 
-export async function capture({root,tier,variant,out,views=fixedViews}){
+// Render the actual G15 materials alone with the existing camera, lights, fog
+// and environment. Layers exclude streaming actors/signs; all state is restored.
+// Run this after the complete census so the diagnostic pass cannot affect it.
+export async function captureStreetSurfaces(pg){
+  return pg.evaluate(()=>{
+    const h=window.__hp,r=h.renderer,s=h.scene,c=h._aerialCam||h.camera;
+    const masks=[],shadow=r.shadowMap.enabled,target=r.getRenderTarget(),cameraMask=c.layers.mask;
+    const scissor=r.getScissor(new h.THREE.Vector4()),test=r.getScissorTest(),viewport=r.getViewport(new h.THREE.Vector4());
+    let meshes=0;
+    try{
+      s.traverse(o=>{
+        if(!(o.isLight||o.isMesh||o.isLine||o.isPoints||o.isSprite))return;
+        masks.push([o,o.layers.mask]);
+        const selected=o.isMesh&&!Array.isArray(o.material)&&/^g15\.street\.(concrete|metal|soft)$/.test(o.material?.name??'');
+        o.layers.set(o.isLight||selected?31:0);if(selected)meshes++;
+      });
+      c.layers.set(31);r.shadowMap.enabled=false;r.setRenderTarget(null);r.setScissorTest(false);
+      r.setViewport(0,0,r.domElement.width,r.domElement.height);r.render(s,c);
+      return {png:r.domElement.toDataURL('image/png').split(',')[1],meshes,calls:r.info.render.calls,triangles:r.info.render.triangles,
+        method:'isolated actual G15 concrete/metal/soft; original camera/lights/fog/environment; no shadow or post pass'};
+    }finally{
+      for(const [o,mask]of masks)o.layers.mask=mask;
+      c.layers.mask=cameraMask;r.shadowMap.enabled=shadow;r.setRenderTarget(target);r.setViewport(viewport);r.setScissor(scissor);r.setScissorTest(test);
+    }
+  });
+}
+
+export async function capture({root,tier,variant,out,views=fixedViews,streetOnly=false}){
   if(![0,1,2,3].includes(tier)||!['default','on','off'].includes(variant))throw Error('Expected --tier 0..3 --variant default|on|off');
   root=path.resolve(root);out=path.resolve(out);
   const available=new Map(viewsFor(root,'std').map(v=>[v.id,v]));
-  for(const id of views)if(!available.has(id))throw Error('Unknown view '+id);
+  const requested=views.map(view=>typeof view==='string'?available.get(view):view);
+  if(!requested.length||requested.some(view=>!view?.id)||new Set(requested.map(view=>view.id)).size!==requested.length)throw Error('Unknown or duplicate view');
   const report={schema:'v2fix2/programs/1',root,requestedTier:tier,variant,startedAt:new Date().toISOString(),
     rows:[],errors:[],consoleErrors:[],failedRequests:[],buildLog:[],completed:false,
     note:'SwiftShader CPU shader census and image comparison; boot ms is not a GPU performance claim.'};
@@ -127,14 +231,20 @@ export async function capture({root,tier,variant,out,views=fixedViews}){
         storyOverlay:!!document.querySelector('#v2-story-scene:not([hidden]),#story3-panel:not([hidden])')};
     });
     if(report.state.originOverlay||report.state.storyOverlay)throw Error('Gameplay covered by origin/story overlay');
-    for(const id of views){
-      report.phase=id;save();const view=available.get(id);
+    for(const view of requested){
+      const id=view.id;report.phase=id;save();
       await setupView(pg,view);
       const row={view,...await measure(pg,true),...await attributePrograms(pg)};
       row.overlay=await pg.evaluate(()=>!!document.querySelector('.v2-origin-layer,#v2-story-scene:not([hidden]),#story3-panel:not([hidden])')||window.__v2fix2Context.ui.isAnyModalOpen());
       if(row.overlay)throw Error('Gameplay covered in '+id);
       row.shot=path.join(shotDir,id+'.png');await pg.screenshot({path:row.shot,timeout:180000});
       report.rows.push(row);save();console.log(`V2FIX2 T${tier} ${variant} ${id} programs=${row.programs} calls=${row.calls} triangles=${row.triangles}`);
+    }
+    if(streetOnly)for(const row of report.rows){
+      report.phase='G15 '+row.view.id;save();await setupView(pg,row.view);
+      const {png,...counts}=await captureStreetSurfaces(pg);
+      row.g15={...counts,shot:path.join(shotDir,row.view.id+'_g15.png')};
+      fs.writeFileSync(row.g15.shot,Buffer.from(png,'base64'));save();
     }
     report.completed=true;
   }catch(error){
@@ -157,7 +267,7 @@ async function main(){
   }
   const out=arg('out',null);if(!out)throw Error('Usage: --root <tree> --tier N --variant default|on|off --out F.json [--views ids]');
   const report=await capture({root:arg('root',process.cwd()),tier:Number(arg('tier','3')),variant:arg('variant','on'),out,
-    views:arg('views',fixedViews.join(',')).split(',')});
+    views:arg('views-file',null)?JSON.parse(fs.readFileSync(arg('views-file'))):arg('views',fixedViews.join(',')).split(','),streetOnly:argv.includes('--street-only')});
   if(report.errors.length)process.exitCode=1;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
