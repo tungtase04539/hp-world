@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from '../v2/net_binding.js';
 import {mountI1Phone,unwrapPhoneResult,phoneEnabled} from '../v2/phone/lifecycle.js';
 import {PriceBandModel} from '../ui/v2kit.js';
 import {createSoloShop4} from '../v2/solo/shop4.js';
@@ -59,27 +60,27 @@ export async function prepareShop4(ctx,params={},readyClient){
  // Integrated mounts always supply the real readiness result. The separately
  // exported producer client also supports direct callers without a world ctx.
  if(readyClient?.content?.tables){
-  const ready=readyClient,adapter=!game.net?.online?game.v2.solo?.('shop4'):null;
+  const ready=readyClient,adapter=!v2Online(game)?game.v2.solo?.('shop4'):null;
   if(adapter){
    if(!enabled(ctx)||params.signal?.aborted||ready.current?.()===false)throw Error('shop4_adapter_unavailable');
    if(ready.signal)params={...params,signal:params.signal?AbortSignal.any([params.signal,ready.signal]):ready.signal};
    const checkReady=()=>{if(!enabled(ctx)||params.signal?.aborted||params.current?.()===false||ready.current?.()===false)throw Error('shop4_adapter_unavailable');};
    const {acquireShopGeometry}=await awaitShop(import('../v2/shop_geometry.js'),params.signal,checkReady);
    if(params.signal?.aborted||ready.current?.()===false)throw Error('shop4_adapter_unavailable');
-   const live=()=>enabled(ctx)&&!game.net?.online&&ready.current?.()!==false;
+   const live=()=>enabled(ctx)&&!v2Online(game)&&ready.current?.()!==false;
    const lease=acquireShopGeometry(game,{enabled:true,signal:params.signal,current:live});
    try{return clientHandle({adapter,tables:ready.content.tables,account:'solo',state:()=>adapter.state(),command:body=>adapter.command(body)},lease,params,live);}
    catch(error){lease.release();throw error;}
   }
   if(params.api)return params.api;
-  if(!game.net?.online||!ready.ports?.request)throw Error('shop4_adapter_unavailable');
+  if(!v2Online(game)||!ready.ports?.request)throw Error('shop4_adapter_unavailable');
   const request=async(body,signal)=>unwrapPhoneResult(await ready.ports.request({method:body?'POST':'GET',path:'/v1/shop4'+(body?'/command':''),...(body?{body}:{}),
    signal:params.signal?AbortSignal.any([params.signal,signal]):signal}));
   // Some borrowed ports expose only request(); bind those handles to the current net account.
-  const net=game.net,{account=net.economyAccountId?.()}=ready.ports;
+  const net=game.net,{account=v2Account(game)}=ready.ports;
   if(ready.signal)params={...params,signal:params.signal?AbortSignal.any([params.signal,ready.signal]):ready.signal};
   return clientHandle({tables:ready.content.tables,account,state:signal=>request(undefined,signal),command:request},null,params,
-   ()=>enabled(ctx)&&game.net===net&&net.online&&net.economyAccountId?.()===account&&ready.current?.()!==false);
+   ()=>enabled(ctx)&&game.net===net&&v2Online(game)&&v2Account(game)===account&&ready.current?.()!==false);
  }
  if(params.api)return params.api;
  // Resolve the flag before fetching tables, initializing G20, or reading the
@@ -88,8 +89,8 @@ export async function prepareShop4(ctx,params={},readyClient){
  if(!params.signal&&retainedClients.has(game)){
   const old=retainedClients.get(game);if(old.current())return old;retainedClients.delete(game);
  }
- const net=ctx.net??game.net,solo=ctx.solo??!game.net?.online,owner=solo?'solo':net?.economyAccountId?.(),scope=solo?null:sessionScope(net?.cfg);
- const live=()=>enabled(ctx)&&(solo?!game.net?.online:!!game.net?.online&&(ctx.net??game.net)===net&&net.economyAccountId?.()===owner&&sessionScope(net.cfg)===scope);
+ const net=ctx.net??game.net,solo=!v2Online(game),owner=solo?'solo':v2Account(game),scope=solo?null:sessionScope(net?.cfg);
+ const live=()=>enabled(ctx)&&(solo?!v2Online(game):!!v2Online(game)&&(ctx.net??game.net)===net&&v2Account(game)===owner&&sessionScope(net.cfg)===scope);
  let lease;
  if(solo){
   const {acquireShopGeometry}=await awaitShop(import('../v2/shop_geometry.js'),params.signal,()=>{

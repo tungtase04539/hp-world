@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from './net_binding.js';
 import {mountI1Phone,phoneRequest} from './phone/lifecycle.js';
 import {freezeData} from '../shared/v2/econ.js';
 import {WEEKLY_CUPS, BOARDS} from '../shared/v2/rep.js';
@@ -80,8 +81,8 @@ export function cupsFetcher(ctx) {
 /** One controller per mounted club app; it owns no timer. The legacy 15-s poll drives refresh. */
 export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club',{tab:'tournaments'})}={}) {
   const lang=cleanLang(ctx.lang);let call=cupsFetcher(ctx),api,loading,currentHost=null,mode,alive=true,pending=null,offset=0,view=null,stop=null,epoch=0,owner;
-  const soloMode=()=>ctx.solo===true||(ctx.game??ctx).net?.online===false;
-  const ownerKey=()=>`${soloMode()?'solo':'online'}:${(ctx.game??ctx).net?.economyAccountId?.()??ctx.net?.economyAccountId?.()??''}`;
+  const soloMode=()=>!v2Online(ctx.game??ctx);
+  const ownerKey=()=>`${soloMode()?'solo':'online'}:${v2Account(ctx.game??ctx)??''}`;
   const node=(parent,tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;parent.append(e);return e;};
   const button=(parent,key,action,disabled=false)=>{const b=view.button(parent,text(key,lang),action,{disabled});if(['enter','start'].includes(key))b.classList.add('primary');return b;};
   function onlineOnly(host){view.card('SoloOnlyCard',{},host);}

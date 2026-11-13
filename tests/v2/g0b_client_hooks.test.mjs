@@ -65,11 +65,11 @@ test('G0b client advertises CAPS.V2 only after resolved init and reannounces aft
   const source = lines.slice(start, start + 3).join('\n')
     .replace("if (v2Requested(location.search)) import(", "if (v2Requested(location.search)) return import(")
     .replace("'./v2/registry.js'", JSON.stringify(new URL('../../js/v2/registry.js', import.meta.url).href))
-    .replace("'./shared/protocol.js'", JSON.stringify(new URL('../../js/shared/protocol.js', import.meta.url).href));
+    .replace("'./shared/protocol.js'", JSON.stringify(new URL('../../js/shared/protocol.js', import.meta.url).href)).replace("'./v2/net_binding.js'", JSON.stringify(new URL('../../js/v2/net_binding.js', import.meta.url).href));
   const {v2Requested}=await import('../../js/v2/flag.js');
   const boot = new Function('location', 'gameCtx', 'installPhoneApps', 'net', 'QUEST3_ON', 'v2Requested', source);
   const actions = [], handlers = {}, installed = [], ctx = { v2: { search: '?v2=1' } };
-  const net = { social: { enabled: () => true, on: (kind, fn) => { handlers[kind] = fn; }, action: (...args) => { assert.equal(getV2Enabled(), true); actions.push(args); } } };
+  const net = ctx.net = {online:true,cfg:{v2:true},economyAccountId:()=> 'fixture', social: { enabled: () => true, on: (kind, fn) => { handlers[kind] = fn; }, action: (...args) => { assert.equal(getV2Enabled(), true); actions.push(args); } } };
   init({ v2: { search: '?v2=0' } });
   await boot({search:'?v2=0'}, {}, m => installed.push(m), net, true, v2Requested);
   assert.deepEqual(actions, []); assert.deepEqual(installed, []); assert.deepEqual(handlers, {});

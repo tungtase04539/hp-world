@@ -1,3 +1,4 @@
+import {v2Online} from '../v2/net_binding.js';
 import {mountI1Phone} from '../v2/phone/lifecycle.js';
 import {fmtMoney} from '../ui/v2kit.js';
 import {phoneMoneyText} from '../v2/phone/kit.js';
@@ -198,10 +199,11 @@ export function mount(host, ctx = {}, params = {}) {
   window.addEventListener('resize', resize);
   view.own(()=>{const inside=root?.contains(document.activeElement);alive=false;window.removeEventListener('resize',resize);root?.remove();if(inside&&previous?.isConnected)previous.focus?.();});
   try {
+      if(v2Online(game)&&!params.origin&&origin?.current?.()!==true){const {onlineOrigin}=await import('../v2/origin.js');origin=await onlineOrigin(game);}
       if (!origin || !tables) { if(view.integrated)throw Error('origin_unavailable');await game.prepareV2Story?.();if(!view.current())return;origin = game.v2Origin; tables = game.v2StoryData?.tables; }
       if (!origin || !tables) throw new Error('origin_unavailable');
       if(!view.current())return;
-      if (!params.preloaded && !ctx.solo) { const result = await origin.refresh?.(); if (result && !result.ok && result.status !== 404) throw new Error('origin_unavailable'); }
+      if (!params.preloaded && v2Online(game)) { const result = await origin.refresh?.(); if (result && !result.ok && result.status !== 404) throw new Error('origin_unavailable'); }
       render();
   } catch (error) {if(view.current())view.error(error);}
   }});

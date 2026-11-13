@@ -52,7 +52,7 @@ export async function createI1dServer(tables,{after}={}){
   throw Error('unknown_i1d_fixture_route:'+path);
  }
  return {...f,buyer,seller,unlinked,rep,services,passive,shop,bodies,request,
-  game(account=buyer){return {tier:1,net:{online:true,economyAccountId:()=>account},v2:{getV2Enabled:()=>true,solo(){throw Error('online_solo_adapter');},whenV2Ready:async()=>({enabled:true,content:{tables},ports:{account,request:args=>request({...args,account})}})}};},
+  game(account=buyer){return {tier:1,net:{online:true,cfg:{v2:true},economyAccountId:()=>account},v2:{getV2Enabled:()=>true,solo(){throw Error('online_solo_adapter');},whenV2Ready:async()=>({enabled:true,content:{tables},ports:{account,request:args=>request({...args,account})}})}};},
   dispose,
  };
  }catch(error){return scope.run(()=>{throw error;});}

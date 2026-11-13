@@ -1,3 +1,4 @@
+import {v2Online} from './net_binding.js';
 import {mountI1Phone,phoneRequest,unwrapPhoneResult} from './phone/lifecycle.js';
 import {fmtMoney,fmtDecimal} from '../ui/v2kit.js';
 import {SERVICE_PAIR_CAPS} from '../shared/v2/services.js';
@@ -138,9 +139,10 @@ function mountOperations(view,api,{read,publish,readError,render}){
 /** Public synchronous controller API. Integrated callers supply their game/ctx;
  * direct producer callers may still supply the existing explicit API. */
 export function mountServicePrompt(host,options={}){
- const {kind,seller={}}=options,ctx=serviceContext(options),lang=options.lang??ctx.lang??'vi',solo=options.solo??ctx.solo??(ctx.game?!ctx.game.net?.online:false),w=words[language(lang)];
+ const {kind,seller={}}=options,ctx=serviceContext(options),lang=options.lang??ctx.lang??'vi',w=words[language(lang)];
  let refresh=async()=>{},complete=async()=>{},stop,initialized=false;
  stop=mountI1Phone(host,ctx,{}, {app:'service',title:'',enabled:directEnabled(options,ctx),async initialize(view){
+  const solo=ctx.game?!v2Online(ctx.game):options.solo??ctx.solo??false;
   const api=options.api??(view.readyClient?.ports?{
    quote:body=>phoneRequest(view,'/v1/services',{action:'quote',...body}),start:body=>phoneRequest(view,'/v1/services',{action:'start',...body}),complete:body=>phoneRequest(view,'/v1/services',{action:'complete',...body}),
   }:null);

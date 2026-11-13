@@ -1,3 +1,4 @@
+import {v2Online,v2NpcAccount} from '../net_binding.js';
 import {initSolo} from '../solo/index.js';
 import {createSoloHome,createSoloHomeCostSource} from '../solo/home.js';
 import {createSoloFleet} from '../solo/fleet.js';
@@ -46,7 +47,7 @@ export function createI1Solo(options={}){
     return tables.jobs.rows.some(row=>row.group==='transport'&&ranks[row.id]==='chu')?10:0;
   }}=options;
   if(!registry?.registerSolo||!game||typeof game!=='object')throw TypeError('i1_solo_registry_required');
-  if(registry.enabled?.()!==true||game.net?.online)return Promise.resolve(Object.freeze({enabled:false,dispose(){}}));
+  if(registry.enabled?.()!==true||v2Online(game))return Promise.resolve(Object.freeze({enabled:false,dispose(){}}));
   const cached=instances.get(game);
   if(cached?.current())return cached.pending;
   const identity=createSoloNpcIdentity(game),accountId=identity?.accountId;
@@ -78,7 +79,7 @@ export function createI1Solo(options={}){
     const explicit=options.position?shopGeometryPositionPorts(options.position):null;
     shared=registry.solo('shop4')?.soloShared??await initSolo({tables,now,storage,registry});check();
     if(!shared.ok)throw Error(`i1_solo_unavailable:${shared.code}`);
-    const {store,wallet,bridge}=shared,adapters={wallet:registry.solo('wallet')};
+    const {store,wallet,bridge}=shared,adapters={};
     function register(name,adapter){
       check();
       const result=registry.registerSolo(name,adapter);
@@ -86,6 +87,7 @@ export function createI1Solo(options={}){
       // G0 freezes a facade copy. Retain precisely what every view receives.
       return adapters[name]=registry.solo(name);
     }
+    adapters.wallet=registry.solo('wallet')??register('wallet',{store,wallet});
     const checkedWallet={balance:wallet.balance,credit(amount,key){
       const result=wallet.credit(key,amount,'till_collect');
       if(result?.then||result?.ok!==true)throw Error(result?.code??'solo_credit_failed');
@@ -128,9 +130,10 @@ export function createI1Solo(options={}){
       refresh:()=>current()?game.npc80?.refresh?.():undefined});
     // Delegate to dot3q's existing authority/save and picker. No second origin
     // engine, tutorial wallet or standalone Sổ save is constructed here.
-    register('origin',{store,current,state:()=>game.v2Origin?.state?.()??null,
-      choose:(...args)=>current()?game.v2Origin?.choose?.(...args)??unavailable():unavailable(),
-      facts:()=>game.v2Origin?.facts?.()??null,originBonus:id=>game.v2Origin?.originBonus?.(id)??false});
+    const origin=()=>game.v2Origin?.current?.()===false?null:game.v2Origin;
+    register('origin',{store,current,state:()=>origin()?.state?.()??{available:false,origin:null,reason:'device_origin_not_ready'},
+      choose:(...args)=>current()?origin()?.choose?.(...args)??unavailable():unavailable(),
+      facts:()=>origin()?.facts?.()??null,originBonus:id=>origin()?.originBonus?.(id)??false});
     const fuel=body=>{
       if(!current())return unavailable();
       const vehicle=game.pState?.mounted,vehicleId=vehicle?.vehicleId??vehicle?.fleetVehicleId??vehicle?.id;
@@ -140,7 +143,7 @@ export function createI1Solo(options={}){
     const emit=(name,body)=>{
       if(current()&&name==='v2.legacy.life.drink')needs.consume({kind:'drink',id:body.itemId,key:'world:'+body.requestId});
     };
-    register('world',{store,wallet,...createSoloWorld({tables,store,wallet,nowMs:now,npcAccount:()=>game.net?.hudIdentity?.().playerId??'solo',
+    register('world',{store,wallet,...createSoloWorld({tables,store,wallet,nowMs:now,npcAccount:()=>v2NpcAccount(game),
       player:{pos:()=>game.pState?.pos,vehicleClass:()=>game.pState?.mounted?.type},fuel,emit})});
     check();
     const result=Object.freeze({store,wallet,bridge,adapters:Object.freeze(adapters),fuel,emit,current,

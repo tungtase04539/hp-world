@@ -201,7 +201,7 @@ for(const invalidation of ['account','online','enabled','ready current','params 
   lifecycleTest('NX71 '+invalidation+' invalidation retires listeners and rejects late ownership',async({doc,host,mount,watch})=>{
     let account='first',enabled=true,readyCurrent=true,paramsCurrent=true,view,cleaned=0;
     const game=gameFor(async()=>({enabled:true,current:()=>readyCurrent}));
-    game.net={online:true,economyAccountId:()=>account};game.v2.getV2Enabled=()=>enabled;
+    game.net={online:true,cfg:{v2:true},economyAccountId:()=>account};game.v2.getV2Enabled=()=>enabled;
     const windowListeners=watch(doc.defaultView),documentListeners=watch(doc);
     const stop=mount(game,{current:()=>paramsCurrent},mounted=>{
       view=mounted;

@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from './net_binding.js';
 import {getV2Enabled,init} from './registry.js';
 import {loadSoContent,createSoHttp,requestId,unavailable} from './so_http.js';
 import {createSoloSo,createStandaloneSoStore} from './solo/so.js';
@@ -14,12 +15,12 @@ const frozen=value=>{
 };
 function identity(game,options){
  if(options.identity)return options.identity();
- return game.net?.online?game.net.economyAccountId?.()??game.net.hudIdentity?.().playerId??null:'solo';
+ return v2Online(game)?v2Account(game)??game.net.hudIdentity?.().playerId??null:'solo';
 }
 const flag=game=>game.v2?.getV2Enabled?.()??getV2Enabled();
 function bind(registry,service){
  let binding=bindings.get(registry);
- if(!binding){
+ if(!binding||!registry.solo('so')){
   binding={service:null};
   const facade=Object.fromEntries(methods.map(name=>[name,async(...args)=>{
    const active=binding.service;
@@ -39,7 +40,7 @@ export function startSo(ctx){
  const game=ctx?.game??ctx;
  if(!game||typeof game!=='object')return off;
  if(!flag(game)){games.get(game)?.dispose();return off;}
- const options=game.soOptions??{},owner=identity(game,options),online=!!game.net?.online;
+ const options=game.soOptions??{},owner=identity(game,options),online=!!v2Online(game);
  const accountId=String(owner??'solo'),key=(online?'online:':'solo:')+accountId,existing=games.get(game);
  if(existing&&!existing.disposed&&existing.identityKey===key)return existing;
  existing?.dispose();
@@ -48,7 +49,7 @@ export function startSo(ctx){
  const now=options.now??Date.now;
  let interval,overlay,binding,storage,importing,selected=null,status='loading',lastError=null,state=null,content,backend,disposed=false;
  const metrics={shots:0,saved:0,claims:0,visits:0};
- const current=()=>!disposed&&!controller.signal.aborted&&flag(game)&&identity(game,options)===owner&&!!game.net?.online===online;
+ const current=()=>!disposed&&!controller.signal.aborted&&flag(game)&&identity(game,options)===owner&&!!v2Online(game)===online;
  const emit=()=>{for(const fn of [...listeners])try{fn(service);}catch{}};
  const setStatus=(value,error=null)=>{if(!current())return;status=value;lastError=error;emit();};
  const setState=result=>{

@@ -77,7 +77,7 @@ test('G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off 
    const badge={part:'flower',color:'#168b88'};
    window.clubState={ok:true,accountId:'a',member:{club_id:'club-a',account_id:'a',role:'member'},clubs:[{id:'club-a',name:'Bến Sông',level:1,badge}],members:[],headquarters:[],invitations:[],loadout:[],items:[],events:[],requests:[],log:[],trophies:[],tournaments:[],ranking:[{name:'Mùa cũ',badge,score:12}],season:1,weekly:{progress:0,target:20},serverAt:0};
    window.calls=[];window.ctx={lang:'vi',shell:{},game:{v2:{getV2Enabled:()=>v2.enabled()}},openApp(){},net:{club:async()=>structuredClone(clubState),cups:async(path='',body)=>{calls.push({path,body});return body?{ok:true}:structuredClone(window.api);}}};
-   ctx.net.online=true;ctx.net.economyAccountId=()=>clubState.accountId;ctx.game.net=ctx.net;
+   ctx.net.online=true;ctx.net.cfg={v2:true};ctx.net.economyAccountId=()=>clubState.accountId;ctx.game.net=ctx.net;
    window.show=({api,on=true,tab='cups',base=false})=>{window.dispose?.();window.api=api;clubState.serverAt=api.serverAt;history.replaceState({},'',on?'/?v2=1':'/?v2=0');v2.init({v2:{search:location.search}});window.dispose=(base?mountBase:mountCandidate)(document.getElementById('app'),ctx,{tab});};
   },!!baseline);
   const render=async(api,{on=true,tab='cups',base=false}={})=>{
@@ -195,7 +195,7 @@ test('one DOM-only page: flag off stays identical; enabled cups, ranking, gates,
     const native=setInterval;window.polls=[];window.setInterval=(fn,delay,...args)=>delay===15000?(polls.push(fn),-1):native(fn,delay,...args);
     const badge={part:'flower',color:'#168b88'};window.base={ok:true,accountId:'a',member:{club_id:'club-a',account_id:'a',role:'member'},clubs:[{id:'club-a',name:'Bến Sông',level:1,badge}],members:[],headquarters:[],invitations:[],loadout:[],items:[],events:[],requests:[],log:[],trophies:[],tournaments:[],ranking:[{name:'Mùa cũ',badge,score:12}],season:1,weekly:{progress:0,target:20},serverAt:api.serverAt};
     window.v2=(await import('/js/v2/registry.js')).createV2Registry();v2.init({v2:{search:location.search}});window.ctx={lang:'vi',shell:{},game:{v2:{getV2Enabled:()=>v2.enabled()}},openApp:(...args)=>opened.push(args),net:{club:async body=>{if(body){calls.push({club:body});return {ok:true};}return structuredClone(base);},cups:async(path='',body)=>{calls.push({path,body});return body?{ok:true}:structuredClone(window.api);}}};
-    ctx.net.online=true;ctx.net.economyAccountId=()=>base.accountId;ctx.game.net=ctx.net;
+    ctx.net.online=true;ctx.net.cfg={v2:true};ctx.net.economyAccountId=()=>base.accountId;ctx.game.net=ctx.net;
     const {mountClub}=await import('/js/club_app.js');window.mountClub=mountClub;window.dispose=mountClub(document.getElementById('phone'),ctx);
   },response());
   await page.getByRole('tablist',{name:'Mục của Hội',exact:true}).waitFor();
