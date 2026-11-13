@@ -234,7 +234,7 @@ function rockAndCave(B,k,g) {
 export default {
   build(k) {
     const g=groundPlan(k);k.frame(OX,OZ,TH,g.y0);
-    const B=k.builder({night:{wash:.12,height:16.5}}).band('core');
+    const B=k.builder({night:{wash:.12,height:16.5}}).lodTier('core');
     const steps=foundations(B,k,g),gateInfo=gate(B,k),court=courtyard(B,k),hallInfo=hall(B,k),cave=rockAndCave(B,k,g);
     const info={...g,steps,gate:gateInfo,courtyard:court,hall:hallInfo,cave,tier:k.tier};
     if(steps.terrace)info.warn='forecourt terrace: ground change exceeds 30 risers';

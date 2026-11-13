@@ -3,9 +3,9 @@
 import { buildSchool, schoolSuppress } from './school_kit.js';
 
 export function build(k) {
-  const signName = { vi: 'THCS TRẦN PHÚ', en: 'TRAN PHU SECONDARY SCHOOL' };
+  const signMaterial = k.sign('THCS TRẦN PHÚ', { sub: 'TRAN PHU SECONDARY SCHOOL', w: 2048, h: 256, bg: '#28457d', fg: '#fff0cf', serif: false, border: '#e8d29e' });
   return buildSchool(k, {
-    title: signName.vi, subtitle: signName.en, facade: 'corridors',
+    title: 'THCS TRẦN PHÚ', signMaterial, facade: 'corridors',
     wings: [
       { edge: 5, depth: 9, floors: 3, roof: 'hip', start: 10, end: 9 },
       { edge: 7, depth: 7, floors: 2, roof: 'flat', start: 2, end: 2 },

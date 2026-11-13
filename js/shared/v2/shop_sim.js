@@ -30,7 +30,7 @@ export const basePrice = ruleFunction((tables,type)=>{
  if(key==='photo')return tables.economy.services.find(r=>r.id==='photo').buyerMin;
  const band=tables.economy.living[key];return Array.isArray(band)?(band[0]||band[1]):band;
 });
-export const priceInBand = ruleFunction((tables,base,price)=>money(base)&&base>0&&money(price)&&
+export const priceInRange = ruleFunction((tables,base,price)=>money(base)&&base>0&&money(price)&&
  price>=Math.ceil(base*tables.shops.priceBand[0])&&price<=Math.floor(base*tables.shops.priceBand[1]));
 export const usableLevel = ruleFunction((tables,level,kind)=>Number.isInteger(level)&&level>=1&&level<=tables.shops.passiveByLevel.length&&place(tables,kind)
  ?Math.min(level,place(tables,kind).maxLevel):0);
@@ -204,7 +204,7 @@ export const applyShopIntent = ruleFunction((tables,input,id,body,facts={})=>{
    lot.open=true;lot.temporaryClosed=false;lot.accruedAt=time;
   }else if(kind==='close'){lot.open=false;lot.accruedAt=time;
   }else if(kind==='menu'){
-   if(!Object.hasOwn(SHOP_TYPE_META,body.shopType)||!priceInBand(tables,basePrice(tables,body.shopType),body.price))return ruleError('price_out_of_band');
+   if(!Object.hasOwn(SHOP_TYPE_META,body.shopType)||!priceInRange(tables,basePrice(tables,body.shopType),body.price))return ruleError('price_out_of_band');
    lot.shopType=body.shopType;lot.price=body.price;lot.priceFactor=body.price/basePrice(tables,body.shopType);
   }else if(kind==='hours'){
    if(![body.start,body.end].every(n=>Number.isInteger(n)&&n>=0&&n<24)||body.start===body.end)return ruleError('invalid_hours');

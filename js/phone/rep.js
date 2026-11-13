@@ -138,7 +138,7 @@ export const createRepTransport=Object.freeze(({baseUrl,authHeaders,fetch:reques
   if(!response.ok)throw Object.assign(Error(data?.error??'service_unavailable'),{status:response.status});
   return data;
  };
- return Object.freeze({boards:()=>call(''),board:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body),goals:()=>call('',undefined,'/v1/goals'),player:()=>call('/player')});
+ return Object.freeze({boards:()=>call(''),leaderboard:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body),goals:()=>call('',undefined,'/v1/goals'),player:()=>call('/player')});
 });
 const node=(root,tag,content)=>{const element=document.createElement(tag);if(content!==undefined)element.textContent=content;root.append(element);return element;};
 
@@ -176,7 +176,7 @@ export function mount(host,ctx={},params={}) {
  node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);
  const player=node(root,'section');player.className='v2-rep-card v2-rep-player';player.setAttribute('aria-label',TEXT.player[l]);
  node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);
- const places=view.tables.places?contentTable(view.tables.places,'content/v2/places.json'):defaultPlaces;
+ const places=defaultPlaces;
  function zoneName(label,id){
   const index=places.zones?.findIndex(zone=>zone.id.toLowerCase()===id.toLowerCase())??-1;
   if(index>=0&&places.zones[index].name?.[l])setUiText(label,contentText(places,['zones',index,'name'],l));
@@ -258,7 +258,7 @@ export function mount(host,ctx={},params={}) {
  async function refreshCards(){await Promise.all([refreshRoadmap(),refreshPlayer()]);}
  if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshCards();return;}
  let transport=game.rep?.transport??params.transport;
- if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),board:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
+ if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),leaderboard:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
  if(!transport&&params.baseUrl&&params.authHeaders)transport=createRepTransport({...params,current:()=>alive&&currentAccount()});
  if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshCards();return;}
  const tabs=node(root,'nav');tabs.className='v2-rep-tabs';tabs.setAttribute('aria-label',TEXT.title[l]);
@@ -321,7 +321,7 @@ export function mount(host,ctx={},params={}) {
    if(!job||!catalog.jobs?.some(row=>row.id===job))job=catalog.jobs?.[0]?.id;
    const weekly=activeTab==='busy_shop'||activeTab==='nice_home';
    const query={board:activeTab,scope:weekly?activeScope:'all',...(activeTab==='job_skill'?{job}: {})};
-   const apiBoard=await transport.board(query),voteData=activeTab==='nice_home'?await transport.votes():null;
+   const apiBoard=await transport.leaderboard(query),voteData=activeTab==='nice_home'?await transport.votes():null;
    if(!alive||epoch!==generation||!currentAccount())return;
    const model=repViewModel(apiBoard,{lang:l,tab:activeTab,scope:query.scope});drawControls();render(model,voteData);
    if(weekly){const day=Number.isSafeInteger(apiBoard.computedAt)?vnWeekday(apiBoard.computedAt):undefined;view.card('WeekStrip',{today:day===0?6:day===undefined?undefined:day-1},content);}
