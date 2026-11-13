@@ -2622,6 +2622,17 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Kèm: dọn worktree tạm có junction node_modules — "cmd.exe /c rmdir" gọi từ Git Bash bị đổi tham số (mở cmd tương tác, không gỡ); phải gỡ
     junction bằng PowerShell (Remove-Item trên junction) và KIỂM đã mất trước khi "git worktree remove --force" (lần này thư mục đích vốn trống
     từ 22/10 nên không mất gì, nhưng là bẫy xoá xuyên junction).
+107. **13/11 chiều: soát tự động "xong" khi API lỗi, đặc tả bỏ sót thượng nguồn, lỗi thấy được từ ảnh chủ dự án** —
+    (a) 16:48–17:19 advreview gặp lỗi xác thực API (403 Cloudflare "Attention Required") nhưng vẫn thoát rc=0 ⇒ advwatch ghi .done,
+    ADV_DONE rc=0: 7 gói "đã soát" mà không có kết luận (có GBDCcFFUFU đường găng Gate B). Phát hiện khi đọc .out ("apply": "Failed to
+    authenticate"). Sửa: advwatch nhận dấu hiệu lỗi hạ tầng trong trường apply ⇒ ghi .authretry, soát lại sau 15 phút (tối đa 6 lần rồi .fail),
+    log ADV_AUTHRETRY. Bài học: rc=0 của công cụ có gọi mạng không chứng minh việc đã làm — kiểm trường kết luận.
+    (b) R2a–d (vành B) NO-GO đồng loạt vì đặc tả cho chạy khi thượng nguồn chưa có: bộ dựng ô đầy đủ vành B + cao độ/dung sai cổng nối R1.
+    Khi viết đặc tả theo lô vùng, liệt kê MỌI đầu vào dùng chung và kiểm chúng có trên noibo (precheck REQUIRES), không chỉ dữ liệu của mình.
+    (c) Ảnh chủ dự án chơi thử bắt 4 lỗi mà mọi cổng tự động bỏ qua: NPC đám đông dùng bản lite rách ở mọi TIER (npc4.js ép lite cho NPC
+    không tên), người bán ngồi lơ lửng không ghế (ghi đè xương chân lấy từ tư thế xe máy; test còn khoá đúng giá trị sai), hồ quanh sân Lạch Tray
+    không nước, khán đài phẳng. Bài học: test khoá "giá trị hiện tại" (snapshot) không phải test đúng; QA ảnh cần ít nhất một cảnh gần
+    NPC ở T3 và một cảnh bay trên mỗi quận, có người xem.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
