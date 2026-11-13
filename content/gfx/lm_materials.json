@@ -173,6 +173,8 @@
   "excluded": {
     "svd_lachtray:stadium_seats": "uv-authored",
     "svd_lachtray:stadium_rail": "cutout-atlas",
+    "svd_lachtray:stadium_concrete": "uv-authored",
+    "svd_lachtray:stadium_lamps": "cutout-atlas",
     "ubnd:sign": "sign",
     "rap78:r78_facade": "atlas",
     "rap78:r78_sign": "sign",

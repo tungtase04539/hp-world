@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import {listProcesses, terminateProcessGroup} from '../../../tools/qa/proc_tree.mjs';
 import { fileURLToPath } from 'node:url';
+import { cgroupProcs, fixtureMemory } from './memory.mjs';
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const inventory = JSON.parse(fs.readFileSync(new URL('./inventory.json', import.meta.url)));
 export function childEnv(extra = {}) {
@@ -36,31 +38,14 @@ export function cgroup() {
   return result;
 }
 function processes() {
-  const result = [];
   try {
-    if (process.platform === 'darwin') {
-      const output = execFileSync('/bin/ps', ['-axo', 'pid,ppid,pgid,rss,stat,lstart'], { encoding: 'utf8', timeout: 2000, maxBuffer: 8 * 1024 * 1024 });
-      for (const line of output.trim().split('\n').slice(1)) {
-        const fields = line.trim().split(/\s+/);
-        if (fields.length < 10 || !/^\d+$/.test(fields[0])) throw new Error('Invalid process evidence row');
-        result.push({ pid: +fields[0], parent: +fields[1], group: +fields[2], rss: +fields[3] * 1024, state: fields[4], start: fields.slice(5).join(' ') });
-      }
-      return result;
-    }
-    for (const name of fs.readdirSync('/proc')) {
-      if (!/^\d+$/.test(name)) continue;
-      try {
-        const stat = fs.readFileSync(`/proc/${name}/stat`, 'utf8').replace(/^\d+ \(.*\) /, '').split(' ');
-        const status = fs.readFileSync(`/proc/${name}/status`, 'utf8');
-        result.push({ pid: +name, parent: +stat[1], group: +stat[2], state: stat[0], start: stat[19], rss: +(status.match(/^VmRSS:\s+(\d+)/m)?.[1] || 0) * 1024 });
-      } catch (error) { if (error.code !== 'ENOENT' && error.code !== 'ESRCH') throw error; }
-    }
+    return [...listProcesses().values()].map(({pid,ppid,pgid,rssKiB,state,start})=>
+      ({pid,parent:ppid,group:pgid,rss:rssKiB*1024,state,start}));
   } catch (error) { return { unavailable: error.code || error.message }; }
-  return result;
 }
-function tree(all, pid) {
+function tree(all, pid, owned = new Map()) {
   if (!Array.isArray(all)) return all;
-  const ids = new Set([pid]);
+  const ids = new Set([pid, ...all.filter(p => owned.get(p.pid) === p.start).map(p => p.pid)]);
   let size;
   do { size = ids.size; for (const p of all) if (ids.has(p.parent) || p.group === pid) ids.add(p.pid); } while (ids.size !== size);
   return all.filter(p => ids.has(p.pid));
@@ -121,6 +106,7 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
     child.once('error', error => { lifecycle.push({ event: 'spawn-error', message: error.message }); resolve({ exit: null, signal: null, error: error.message }); });
     child.once('close', (exit, signal) => { lifecycle.push({ event: 'close', exit, signal, atMs: performance.now() - start }); resolve({ exit, signal }); });
   });
+  let cgroupShared = false, cgroupSoleTenantPeak = 0;
   let rssPeak = 0, memoryCurrentPeak = process.platform === 'darwin' ? null : 0, timedOut = false, cancelled = false;
   const owned = new Map(), forced = [], telemetryErrors = [], teardownErrors = [];
   const membersOwned = () => {
@@ -129,13 +115,17 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
   };
   const sample = () => {
     try {
-      const members = tree(processes(), child.pid);
+      const members = tree(processes(), child.pid, owned);
       if (!Array.isArray(members)) throw new Error('process-tree evidence unavailable: ' + JSON.stringify(members));
       for (const p of members) owned.set(p.pid, p.start);
       const group = cgroup();
-      rssPeak = Math.max(rssPeak, members.reduce((n, p) => n + p.rss, 0));
+      const cgroupPids = cgroupProcs();
+      const scoped = fixtureMemory(members, cgroupPids, group['memory.current']);
+      rssPeak = Math.max(rssPeak, scoped.rss);
+      cgroupShared ||= scoped.cgroupShared;
+      if (scoped.cgroupSoleTenantCurrent !== null) cgroupSoleTenantPeak = Math.max(cgroupSoleTenantPeak, scoped.cgroupSoleTenantCurrent);
       if (memoryCurrentPeak !== null) memoryCurrentPeak = Math.max(memoryCurrentPeak, Number(group['memory.current']) || 0);
-      fs.appendFileSync(samplesPath, JSON.stringify({ atMs: performance.now() - start, members, cgroup: group }) + '\n');
+      fs.appendFileSync(samplesPath, JSON.stringify({ atMs: performance.now() - start, members, cgroup: group, cgroupPids, ...scoped }) + '\n');
     } catch (error) { telemetryErrors.push(error.message); }
   };
   const signalOwned = signal => {
@@ -169,7 +159,7 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
     if (cancelled || timedOut) {
       lifecycle.push({ event: cancelled ? 'cancel' : 'terminate', atMs: performance.now() - start });
       signalOwned('SIGTERM');
-      try { status = await deadline(closes, 'TERM reap', 3000); }
+      try { status = await deadline(closes, 'TERM reap', 2000); }
       catch { signalOwned('SIGKILL'); status = await deadline(closes, 'KILL reap', 3000); }
     }
     if (!status.error) await deadline(exits, 'child exit event', 1000);
@@ -177,7 +167,7 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
     remainingBeforeCleanup = membersOwned();
     if (Array.isArray(remainingBeforeCleanup) && remainingBeforeCleanup.length) {
       signalOwned('SIGTERM');
-      try { await until(() => { const members = membersOwned(); return Array.isArray(members) && !members.length; }, 'descendant reaping', 3000); }
+      try { await until(() => { const members = membersOwned(); return Array.isArray(members) && !members.length; }, 'descendant reaping', 2000); }
       catch { signalOwned('SIGKILL'); await until(() => { const members = membersOwned(); return Array.isArray(members) && !members.length; }, 'killed descendant reaping', 3000); }
     }
   } catch (error) {
@@ -185,9 +175,9 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
     signalOwned('SIGKILL');
     try { status = await deadline(closes, 'final KILL reap', 1000); } catch (error) { teardownErrors.push(error.message); }
   } finally {
-    clearInterval(sampling); sample();
-    remainingAfterCleanup = membersOwned();
-    signal?.removeEventListener('abort', onAbort); unregister();
+    clearInterval(sampling);
+    try{await terminateProcessGroup(child.pid);sample();remainingAfterCleanup=membersOwned();}
+    finally{signal?.removeEventListener('abort',onAbort);unregister();}
   }
   status ||= { exit: null, signal: null, error: 'child status unavailable' };
   const read = file => { try { return readLines(file); } catch (error) { telemetryErrors.push(error.message); return []; } };
@@ -207,7 +197,7 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
   else if (remainingAfterCleanup.length) errors.push('owned descendants survived');
   if (telemetryErrors.length) errors.push('telemetry failed');
   if (teardownErrors.length) errors.push('teardown failed');
-  if (memoryCurrentPeak > 6656 * 1024 * 1024) errors.push('cgroup memory budget');
+  if (rssPeak > 6656 * 1024 * 1024 || cgroupSoleTenantPeak > 6656 * 1024 * 1024) errors.push('cgroup memory budget');
   if (trace.some(e => e.event === 'boot-ready' && (e.driver !== 'pglite' || e.directory !== 'memory' || e.health !== 200 || e.ports.game === 0 || e.ports.admin === 0 || e.counts.accounts !== 0 || e.counts.clubs !== 0 || e.queue.reserved !== 0 || e.queue.queued !== 0 || e.previousIdentity.identity !== null))) errors.push('fixture identity/readiness/isolation');
   const boots = trace.filter(e => e.event === 'boot-ready');
   if (boots.length !== trace.filter(e => e.event === 'stop-complete').length) errors.push('unfinished stop');
@@ -219,8 +209,8 @@ export async function runFile(file, { out = outputRoot(), label = path.basename(
   const failingSubtests = [...new Set([...events.filter(e => e.type === 'test:fail').map(e => e.data.name), ...[...tap.matchAll(/^\s*not ok \d+ - (.+)$/gm)].map(m => m[1]), ...(expected || []).filter(name => !passes.includes(name))])];
   const tapTail = tap.trimEnd().split('\n').slice(-60);
   const memoryEvidence = process.platform === 'darwin' ? 'unavailable-on-darwin' : typeof cgroupAfter['memory.events'] === 'string' ? 'linux-cgroup' : 'unavailable-on-linux';
-  const diagnostics = { classification, failingSubtests, exit: status.exit, signal: status.signal, workerSignals, rssPeak, memoryEvidence, memoryEventsDelta, tapTail };
-  const result = { file, label, command: [process.execPath, ...args], startedAt, durationMs: performance.now() - start, pid: child.pid, ...status, timedOut, cancelled, forced, runRoot, scratch, evidenceRoot, scratchOwner: process.pid, names, counts, errors, ok: errors.length === 0, classification, diagnostics, lifecycle, rssPeak, memoryCurrentPeak, memoryEvidence, memoryEventsDelta, cgroupBefore, cgroupAfter, telemetryErrors, teardownErrors, ownedPids: [...owned.keys()], remainingBeforeCleanup, remainingAfterCleanup, boots, paths: { tap: tapPath, events: eventPath, trace: tracePath, resources: samplesPath }, events, trace };
+  const diagnostics = { classification, failingSubtests, exit: status.exit, signal: status.signal, workerSignals, rssPeak, cgroupShared, cgroupSoleTenantPeak, memoryEvidence, memoryEventsDelta, tapTail };
+  const result = { file, label, command: [process.execPath, ...args], startedAt, durationMs: performance.now() - start, pid: child.pid, ...status, timedOut, cancelled, forced, runRoot, scratch, evidenceRoot, scratchOwner: process.pid, names, counts, errors, ok: errors.length === 0, classification, diagnostics, lifecycle, rssPeak, memoryCurrentPeak, cgroupShared, cgroupSoleTenantPeak, memoryEvidence, memoryEventsDelta, cgroupBefore, cgroupAfter, telemetryErrors, teardownErrors, ownedPids: [...owned.keys()], remainingBeforeCleanup, remainingAfterCleanup, boots, paths: { tap: tapPath, events: eventPath, trace: tracePath, resources: samplesPath }, events, trace };
   fs.rmSync(scratch, { recursive: true, force: true });
   result.retained = !result.ok && !cancelled;
   if (result.retained) fs.writeFileSync(path.join(evidenceRoot, 'result.json'), JSON.stringify(result, null, 2) + '\n');

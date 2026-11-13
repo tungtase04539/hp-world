@@ -164,6 +164,26 @@ function makeAtlas(tables, tier, doc) {
   } catch(error) { canvas.width=canvas.height=1;throw error; }
 }
 
+/** G15's untextured opaque buckets differ only in their aSurface/colour data.
+ * Compare the full preprocessor input and material defines/state before sharing
+ * a program. Keep every material and uniform owner; glass and atlas stay separate.
+ */
+export function shareStreetSurfacePrograms(materials) {
+  const maps=['map','emissiveMap','alphaMap','normalMap','roughnessMap','metalnessMap','aoMap','lightMap','bumpMap','displacementMap','envMap'];
+  if(materials.length<2||materials.some(m=>m.type!=='MeshStandardMaterial'||m.transparent||
+    !/^g15\.street\.(concrete|metal|soft)$/.test(m.name)||maps.some(key=>m[key])))return materials;
+  const signature=material=>{
+    const shader={vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader,uniforms:{}};
+    material.onBeforeCompile(shader);
+    const flags=['vertexColors','side','flatShading','fog','toneMapped','alphaTest','alphaToCoverage','premultipliedAlpha','dithering','blending'];
+    return JSON.stringify([shader.vertexShader,shader.fragmentShader,Object.entries(material.defines??{}).sort(),flags.map(key=>material[key])]);
+  };
+  const expected=signature(materials[0]);
+  if(materials.some(material=>signature(material)!==expected))return materials;
+  for(const material of materials)material.customProgramCacheKey=()=> 'g15-surface-opaque';
+  return materials;
+}
+
 function materials(atlas, low) {
   const out={};
   try { for(const key of ['concrete','metal','soft','glass','sign','emit']) {
@@ -176,7 +196,9 @@ function materials(atlas, low) {
       if(key==='emit')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;');
     };
     m.customProgramCacheKey=()=>`g15-surface-${key}`;out[key]=m;
-  } } catch(error) { Object.values(out).forEach(m=>m.dispose()); throw error; }
+  }
+    if(!low)shareStreetSurfacePrograms(['concrete','metal','soft'].map(key=>out[key]));
+  } catch(error) { Object.values(out).forEach(m=>m.dispose()); throw error; }
   return out;
 }
 const geometryBytes = g => Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength||0);

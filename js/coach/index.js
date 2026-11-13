@@ -52,7 +52,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
     if(target==='map.route')return lookup('map.result')||lookup('map.search');
     if(target==='life.checkin')return lookup('life.checkin.route')||lookup('life.checkin.tab')||lookup('activity.thu-vui')||lookup('app.activities')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target.startsWith('life.cafe.'))return lookup('life.cafe.view')||lookup('activity.activities')||lookup('app.activities')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
-    if(target.startsWith('quest.job.'))return lookup('quest.menu')||lookup('hud.right')||(doc.body?.classList?.contains('touch')?lookup('hud.phone'):null);
+    if(target.startsWith('quest.job.'))return lookup('quest.menu')||(doc.body?.classList?.contains('touch')?null:lookup('hud.right'))||null;
     if(target==='contact.moto'||target.startsWith('contact.'))return lookup('app.contacts')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(hidden?.closest('#phone'))return lookup('hud.phone');
     return lookup('hud.restore');
