@@ -24,8 +24,8 @@ export const DS_LM = Object.freeze({ name: 'ds_tuonglong', file: 'ds_tuonglong.j
   pos: Object.freeze([9206,15833]), heightM: 37.14, place: PLACE });
 export function dsRegistration(search = '') { return new URLSearchParams(search).get('doson') === '1' ? DS_LM : null; }
 const H = Object.freeze([4.6,4.2,3.9,3.6,3.4,3.2,3.1,3,3]);
-const C = Object.freeze({ wall: 0xd8c7a2, eave: 0x4a3e36, gilt: 0xc9a24a, stone: 0xbdb6a6,
-  trim: 0xe3d4b8, dark: 0x29231e, wood: 0x603d2a, clay: 0xe2b59c });
+const C = Object.freeze({ wall: 0xd8c7a2, eave: 0x5e5044, gilt: 0xc9a24a, stone: 0xbdb6a6,
+  trim: 0xe3d4b8, dark: 0x29231e, wood: 0x603d2a, clay: 0xb4907a });
 function inside(x, z, p) {
   let yes = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -204,7 +204,7 @@ export default { build(k) {
     if(tier>=2)for(let p=-1;p<=1;p++)B.color(C.wood).box(x+p*.78,1.15,4.095,.64,1.7,.06,{skip:['bottom']});
   }
   B.pop();
-  const roof=vnRoof(B,-6,hallZ-4,6,hallZ+4,hallY+3,{rise:2.25,over:.85,lift:.60,flare:.45,sag:.18,color:C.clay,under:0x9a7658,ns:tier>=3?16:tier===2?12:8,nt:tier>=2?5:3,large:true});
+  const roof=vnRoof(B,-6,hallZ-4,6,hallZ+4,hallY+3,{rise:2.25,over:.85,lift:.60,flare:.45,sag:.18,color:C.clay,under:0x8a6e56,ns:tier>=3?16:tier===2?12:8,nt:tier>=2?5:3,large:true});
   vnRidge(B,roof,{w:.24,h:.30,color:0xb5aa8b,dragons:tier>=3,pearl:true,curls:tier>=2,hipSegments:tier>=2?8:4});
   k.solid(square(12,hallZ,8),7);
   for(const x of [-7.6,7.6])for(const z of [-7.6,7.6]) {
