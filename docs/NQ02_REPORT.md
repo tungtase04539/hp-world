@@ -1,138 +1,94 @@
-# NQ02 — Hành lang và Lớp học
+# NQ02FU — room readability polish
 
-Base: `0eb7e7b99fa936ca32894e280f833bc62f74802b`. Branch: `mac/NQ02`.
-Implementation commit: `37b2cd0cbbd18336a3c9421423f5849adcdbad64`. Final branch head is recorded in `/Users/macstudio/hp-world-work/jobs-out/NQ02/commit.txt`.
-Evidence directory: `/Users/macstudio/hp-world-work/jobs-out/NQ02`. Native environment: darwin / arm64, Node v24.22.2.
+Pinned base: `cfee833d5261d0e15e25cacf0dffcdc14bd92ee0`. Branch: `mac/NQ02FU`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NQ02FU` (E). Native Mac arm64, Node v24.22.2. Production source captured at commit `3cec2a498`; the final commit is recorded in `/Users/macstudio/hp-world-work/jobs-out/NQ02FU/commit.txt`.
 
-The two isolated cells, procedural geometry, UiText chalk texture and hermetic Node regressions are complete. They remain unimported by the application until NQ13 connects the feature.
+T1–T3 are complete. `setMessages`, `createBlackboard`, `wrapText`, cell IDs, point IDs, `act`/`o.to` links, seats, dimensions and `ROOM_BUDGETS` retain their contracts. `scope-and-source.json` verifies the exact cell-data differences and matches all five production files to the GPU capture hashes.
 
-## Layout and handoff
+**T1 — chalk.** T0–T1 retain the newest twelve messages and display the newest six in two columns; T2–T3 display all twelve in three columns. Low-tier card text starts at 26 px; the hard floors are 11 px body and 9 px signature per 1024 canvas pixels, doubled on the 2048 canvas. Canvas dimensions remain 1024×512 / 2048×1024. Every displayed 140-character body and role signature is wrapped without ellipsis. Font loading, UiText validation, update reuse and disposal remain covered.
 
-- `nq_hanh_lang`: 24 × 3 × 4.2 m; nine 2.6 m segmental arcade bays, vaulted ceiling bays, cream trim/plinth, tile texture, bench, plants, two generic notices and a bright, self-drawn courtyard texture facing the corridor. Notice panels leave the door openings clear.
-- `nq_lop_hoc`: 9 × 7.5 × 4.2 m; 20 double desks in five rows and four columns, 40 chairs, longitudinal aisles ≥ 0.9 m and front/rear aisles ≥ 0.9 m. Every seat has an explicit side approach reachable on the 0.25 m / 0.3 m grid. Cream `#edd9a1` walls, green `#50a676` shutters, two ceiling fans, generic learning corner, teacher desk and day/dusk/night lighting profiles are data-driven.
-- `nq20_wall_slot`: x=4.7, z=0, w=6, d=0.3 on the far wall; `o.kind='zone'`, collision-free and clear of room links. The room builder does not render placeholder zone geometry.
+The pure Node regression uses a conservative font-aware advance model and measures the fonts sent to the drawer. It checks full text reconstruction, NFC/grapheme integrity (`ầ ữ ợ ễ`, decomposed accents and unbroken wide text), horizontal/vertical bounds and separation between cards. Its worst measured sizes across three 140-character fixtures are:
 
-| Cell | Point id | Action | Destination / options |
-| --- | --- | --- | --- |
-| Corridor | `exit_d1` | `exit` | `o.to='world'`; midpoint of yard side |
-| Corridor | `to_lop_hoc` | `cell_link` | `nq_lop_hoc` |
-| Corridor | `to_truyen_thong` | `cell_link` | `nq_truyen_thong` |
-| Corridor | `to_hoi_truong` | `cell_link` | `nq_hoi_truong` |
-| Classroom | `to_hanh_lang` | `cell_link` | `nq_hanh_lang` |
-| Classroom | `write_board` | `write_board` | Writing interaction |
-| Classroom | `duty_board` | `duty` | `o.task='duty_board'`, `o.roles=['student']`; within 1.5 m of chalk surface |
-| Classroom | `teacher` | `teacher` | `o.teacherRole='homeroom'` |
+| Tier | Visible cards | Minimum body, 1024 equivalent | Minimum signature, 1024 equivalent |
+| --- | ---: | ---: | ---: |
+| 0 | 6 | 15.592 px | 11.226 px |
+| 1 | 6 | 15.592 px | 11.226 px |
+| 2 | 12 | 11.585 px | 9.000 px |
+| 3 | 12 | 11.585 px | 9.000 px |
 
-All point labels are `{vi,en}` under `o.label`. NQ01/NQ13 must resolve links by `act === 'cell_link'` and `o.to`; point ids vary between room packages, including NQ04's `exit_hanh_lang`.
+**T2 — notices and corner.** The notices at x=14.0 and x=17.6 use 640×512 canvases, fixed 76 px titles (14.84% of height) and 48 px details (9.38%). The 512×512 learning corner uses 96 px titles and 80 px details. Generic VI/EN details are shorter; complete bilingual copy fits through `uiWrap`. The Node regression also projects the corner's font boxes through the real entrance-follow camera at 1280×720 and requires at least 9 px.
 
-Both modules export `CELL_ID`, `cellData()` and `buildCell({tier,lang,chalk?})`. `cellData()` returns the same deeply frozen, validated content table. Tiers outside integer 0..3 throw `TypeError`. `buildCell()` returns `{group,cell,ready,stats,dispose}`; the classroom additionally exposes `setMessages(messages, opts)`. Await `ready` when capturing fonts/text immediately after construction. Geometry uses the NQ00 kit, material merging and instanced desks/chairs/arches/louvres. T0/T1 use cheaper parts; only T2/T3 use the kit environment cube. Meshes do not cast or receive shadow maps. Disposal releases all owned resources once.
+Native GPU measurements below are in original screenshot pixels. “Font” is the projected em height; “ink” is the actual Canvas glyph bounding-box height. Crop enlargement does not increase native resolution.
 
-For NQ13, pass chronological messages, oldest first, as `{text:UiText,sig:UiText}`; only the newest 12 are retained. Signatures must be role phrases supplied by the caller. Raw string messages/signatures/headers throw `TypeError`. `setMessages(messages,{header:UiText})` supports NQ18's welcome header; omitting `header` selects the localized default. Tables are registered at their JSON imports; words reach canvas only through `contentText` / UiText transforms and `drawUiText`.
+| View | Body / title font | Body / title ink | Signature / detail font | Signature / detail ink |
+| --- | ---: | ---: | ---: | ---: |
+| T1 phone chalk, board view | 8.22 px | 9.13 px | 5.92 px | 5.92 px |
+| T3 PC chalk, board view | 8.54 px | 9.60 px | 6.15 px | 6.15 px |
+| T1 phone notices, both in view | 11.82 px | 9.85 px minimum | 7.47 px | 8.50 px minimum |
+| T3 PC notices, both in view | 24.71 px | 20.58 px minimum | 15.61 px | 17.76 px minimum |
+| T3 PC corner, actual entrance-follow camera | 13.53 px minimum | 13.53 px minimum | 10.99 px | 9.17 px |
 
-An optional external `chalk` is a `{texture,update,ready?}` object, such as the result of `createBlackboard()`. The room forwards message updates and leaves ownership/disposal of an injected chalk object to the caller. Without injection, the classroom owns its chalk texture. `createBlackboard({tier,lang})` exposes `{texture,canvas,ready,update,dispose}`. `wrapText(t,maxWidth,measure)` delegates to `uiWrap`. Canvas dimensions are 1024×512 at T0/T1 and 2048×1024 at T2/T3. Updates reuse one canvas/texture and fit all characters without truncation. Vietnamese font loading completes before text is painted, and pending readiness cannot repaint after disposal.
+The chalk minimum is a canvas-space requirement; screenshot-space sizes are recorded separately. NQ13 still owns tap-to-zoom and application camera behavior.
 
-## Validation
+**T3 — corridor.** The ceiling pigment is warm `#c9b889` versus wall `#edd9a1`: weighted sRGB luma ratio 0.848, or 15.2% darker. Existing vault vertices have continuous radial normals on the inner/outer curved faces, preserving end caps and all segment counts. A warm hemisphere fill of 0.7 is present only at T2–T3; the vault material has a small warm emissive lift. The yard ground is a flat `#d2bd8b` with no radial strokes; sky, building and trees remain bright and visible.
 
-`dl SECONDS ...` below means `node "$E/deadline.mjs" SECONDS ...`, with detached children and checked ownership/cwd before timeout signals. All baseline comparisons use the pinned SHA, including the detached baseline at `$E/base-audit-nq02-2236`. Its dependency links use the worktree's preinstalled dependencies; no packages were installed.
+Calls / triangles are unchanged from the pinned base, checked exactly at every tier:
 
-| Gate | Command / check | Exit and evidence |
+| Cell | T0 | T1 | T2 | T3 |
+| --- | --- | --- | --- | --- |
+| Corridor | 15 / 3330 | 15 / 3442 | 15 / 5822 | 15 / 5934 |
+| Classroom | 16 / 5380 | 16 / 5412 | 16 / 5684 | 16 / 5716 |
+
+`ROOM_BUDGETS` remains 40/12000, 55/20000, 70/35000 and 90/50000. Actual GPU counters, first render and settled render are retained in `shots.json`; culling can lower them. Every render is at or below the unchanged full scene counts. All meshes retain the existing shadow policy and resource-disposal checks pass.
+
+**A3 evidence.** The final `shoot.mjs` run holds one gpulock lease and one headless Chromium for all eighteen views, sequentially. Renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`. T1 is a 390×844 phone viewport; T3 is 1280×720 PC; both use DPR 1. These are isolated room renders. No phone-hardware or FPS claim is made. All font checks pass, all glyph ink stays inside its source canvas, all GL errors are zero, and console/page/HTTP error arrays are empty. The final run's source hashes match the committed production files. Draft previews are retained separately and are not acceptance evidence.
+
+| Artifact | T1 phone | T3 PC |
 | --- | --- | --- |
-| A0 | Read `CLAUDE.md`, relevant interior notes in `KNOWLEDGE.md`, DESIGN §§1–3/6–7, TEXT_RULE, NQ00 contract/kit/viewer and UiText API; `git show BASE:path` with `RegExp(...,'m')` | 16/16 source requirements pass; `requires.json`; NQ00/TXP1a merge-log rows are exempt before merge; `final_gate.log` was never read or generated |
-| A1 | Pre-edit `git grep -n -E 'js/nq|content/nq|nq_hanh_lang|nq_lop_hoc|CENSUS_ALLOW|hermetic_census|scanRepository|readdirSync' BASE -- tests/** tools/**` | `census.txt`; no required source edit outside WRITE_SET |
-| A1 | `dl 300 node tools/pre_c2c_content.mjs` on the unmodified pinned base | Exit 1, inherited 1,970 findings; `pre_c2c.base.json` |
-| A2 red | New tests before implementation, then the final tests copied onto detached BASE | Exit 1; `base-red.tap`, `base-red-final.tap`; seat witness `0 !== 40`, missing three corridor destinations, and empty wrapping result; assertion failures with no module/syntax error, timeout or skip |
-| A2 final | `dl 600 node --test --test-reporter=tap --test-concurrency=1 tests/nq/nq02_rooms.test.mjs tests/nq/nq02_blackboard.test.mjs` | 14 pass / 0 fail / 0 skip; exit 0; `final.tap` |
-| A2 loader | Same command with `--import ./tests/net/register.mjs` | 14 pass / 0 fail / 0 skip; exit 0; `final-preload.tap` |
-| A3 | `OUT="$E" dl 1200 node tools/qa/gpulock.mjs run -- node "$E/shoot.mjs"` | Exit 0; `shots.json`, four overview PNGs, arcade/front views, texture crops and actual GPU 2× crops; no tool files modified |
-| A4a | `dl 900 node --test --test-reporter=tap --test-concurrency=1 tests/nq/nq00_contract.test.mjs tests/v2/g23_client.test.mjs tests/v2/g23_places.test.mjs tests/i18n/nx131_js_scan.test.mjs` | Exit 0, 45/45; `regression-a4a.tap` |
-| A4b | `dl 1200 node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/rel1_worker_imports.test.mjs tests/a11_lm_budget.test.mjs tests/e10_hermetic_census.test.mjs tests/nx225_hermetic_census.test.mjs tests/asset1_brand_grep.test.mjs tests/net/interior_scene.test.mjs` | Exit 0, 39/39; `regression-a4b.tap` |
-| A4 census | E10/NX225 rerun after staging the new tests | Exit 0, 8/8; `census-staged.tap`; no CENSUS_ALLOW edit |
-| A4 text | `dl 300 node tools/check_i18n_content.mjs --ci`; `dl 300 node tools/check_i18n_js.mjs --ci`; `dl 300 node tools/ci_brand_grep.mjs` | All exit 0; corresponding `.log` / `.exit` files; zero new JS findings, nonempty EN, matching placeholders |
-| A4 release | `checkContent(f,releaseText(f,src).check,compileRules(manifest),src).errors` for each new JS; `scanBrandText` for both new JSON files | Exit 0; `release_gate.json`; all three errors arrays and both brand-hit arrays empty |
-| A4 content | `dl 300 node tools/pre_c2c_content.mjs`, compared with a detached BASE run | Exit 1 on both; findings identical; `pre_c2c.detached-diff.json`; zero added findings |
-| A4 selection | `dl 180 node "$TS" --base 0eb7e7b99fa936ca32894e280f833bc62f74802b --json --no-cache` | Exit 0, `full=false`, 366/1630; `selection.json`; adding the report leaves the selected file list unchanged |
-| A4 run | `dl 2400 node "$TS" --base 0eb7e7b99fa936ca32894e280f833bc62f74802b --run --no-cache` | Initial exit 124 at the required 40-minute bound; exact 109-file continuation completed, then HEAD-dependent fixtures were rechecked; full=false and all 366 selected files accounted for |
-| A5 | `audit.mjs`, `git diff --check BASE`, `git diff --stat BASE` | Eight paths inside WRITE_SET, seven Provides matches; `scope.json`, `provides.json`, `diff-stat.txt`, `source-shas.json` |
+| Classroom, board and corner | [front](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T1-front.png) | [front](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T3-front.png) |
+| Chalk board, native | [board](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T1-board.png) | [board](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T3-board.png) |
+| Chalk, 2× nearest-neighbor crop | [crop](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T1-board-crop-2x.png) | [crop](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T3-board-crop-2x.png) |
+| Corner, entrance camera | [entrance](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T1-entrance-follow.png) | [entrance](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/lop_hoc-T3-entrance-follow.png) |
+| Corridor notices and vault | [notices](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T1-notices.png) | [notices](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T3-notices.png) |
+| Notice, 2× nearest-neighbor crop | [crop](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T1-notice-crop-2x.png) | [crop](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T3-notice-crop-2x.png) |
+| Corridor ceiling | [arcade](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T1-arcade.png) | [arcade](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T3-arcade.png) |
+| Bright yard and flat ground | [yard](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T1-yard.png) | [yard](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/hanh_lang-T3-yard.png) |
 
-`TS=/Users/macstudio/hp-world-work/macq/jobs/NQ02/incoming/inputs/box-attach/primer/test_select.mjs` is the read-only attachment supplied for this job. Only selected regressions were run; no full suite was requested or run.
+**Validation.** Every long command has a deadline. `deadline.mjs` and `owned-stop.mjs` check session ancestry and worktree/evidence cwd before signals; cleanup proofs are in `owned-fixture-cleanup.jsonl` and `owned-timeout-cleanup.jsonl`. No process outside this session was signaled. The temporary pinned checkout was used only for base comparisons; no packages were installed or fetched.
 
-The required original CLI ran with its 2,400-second bound and exited 124. Its unchanged selection was 366 of 1,630 files with `full=false`. Four non-server groups and the completed server prefix ran before that bound. The owned progress record identifies the interrupted tail. `selection-coverage-plan.json` partitions the original selection into 257 completed-prefix files and 109 continuation files, including one deliberately repeated file before the last observed active file.
+| Gate | Result / evidence |
+| --- | --- |
+| Unmodified-base precondition: `node --test tests/nq/nq02_rooms.test.mjs tests/nq/nq02_blackboard.test.mjs` | 14 pass, 0 fail / skip; `precondition.tap` |
+| Final new test on pinned base, plain and `--import ./tests/net/register.mjs` | 0 pass, 4 assertion failures, 0 skip in each mode; `base-final-red.tap`, `base-final-red-preload.tap` |
+| `node --test tests/nq/nq02_rooms.test.mjs tests/nq/nq02_blackboard.test.mjs tests/nq/nq02_readability.test.mjs tests/nq/nq00_contract.test.mjs` | 36 pass, 0 fail / skip; `target-plain.tap` |
+| Same command with `--import ./tests/net/register.mjs` | 36 pass, 0 fail / skip; `target-preload.tap` |
+| `releaseText` + `checkContent` on all three owned JS files; brand scan on both JSON files | Zero errors / hits; `release-check.json` |
+| `ci_brand_grep`, `check_i18n_content --ci`, `check_i18n_js --ci` | Exit 0; global JS audit output is byte-identical to pinned base; corresponding logs |
+| GPU / budgets / public data / source identity | Pass; `shots.json`, `scope-and-source.json`, `audit.log` |
+| Required selector | TEST_SELECT pass=3494 fail=26 files=367 ms=3391929 skip=16; exit 1 from base/env assertions; all 367 selected files completed; no new failure. |
+| Final root/net recheck after font tuning | `TEST_SELECT pass=290 fail=7 files=40 ms=95775 skip=2`; all repeated failures match base; `root-final.log` |
+| Whitespace, final scope and commit | `git diff --check` passes; `scope-and-source.json`, `commit.txt` |
 
-The continuation command was `dl 2400 node "$E/resume.mjs"`. It imports the supplied attachment's exported `runTests` and passes exactly those 109 original selected files with concurrency 1. `selection-coverage.json` proves that the union covers all 366 original selected files and adds none. A CLI `--files-from` graph probe would expand the selection; its guard prevented execution, so the continuation used the exact original file list. The final graph in `selection-final.json` confirms that the completed code/report changes retain precisely the same 366 selected files.
+Selector command: `node /Users/macstudio/hp-world-work/jobs-out/NQ02FU/deadline.mjs 4200 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base cfee833d5261d0e15e25cacf0dffcdc14bd92ee0 --run --test-timeout 180000`. The selection is 367 of 1642 files, `full=no`: root/net 40, v2 53, pages 7, other 33, server 234. No full suite was run. The root/net group began during font iteration and was repeated against the final production source using the selector's unchanged `runTests` with exactly those forty original files; `root-final-files.json` records the subset. The later groups ran after the final production tuning. The final report adds no test beyond the original selection; final graph equality is recorded. Existing browser-aware tests were kept in their selected default headless modes; `selected-browser-policy.json` records references and no exclusions or added acceptance flags.
 
-Literal continuation result (exit 1, before the targeted fixture rechecks):
+Literal selector footer:
 
 ```text
-TEST_SELECT pass=1140 fail=10 files=109 ms=957051 skip=3
+TEST_SELECT pass=3494 fail=26 files=367 ms=3391929 skip=16
 ```
 
-Three continuation failures came from HEAD-dependent capture inputs: new content existed in the working tree before the first code commit but could not be read with `git show HEAD:<path>`. After implementation commit `ebb6ef8936404dfc85d3ee3a7012139bdafe0410`, NX111/NX112 capture checks and the delayed-ride case passed on rerun. The remaining seven continuation assertions reproduce on pinned BASE. Across the original run and continuation, the remaining inherited assertions are listed below. The timeout and interrupted-file work are fully resolved by continuation/rechecks; no selected file remains unrun.
-
-Existing optional browser lanes were kept as selected, without enabling extra acceptance modes. Their Chromium launch sites specify `headless:true` (`selected-browser-sources.json`). New NQ02 unit gates are Node-only; the NQ02 screenshot gate uses the explicitly required Metal/gpulock path. Manual cleanup of the two Linux-only hanging watchdog fixtures verified ancestry and cwd before each signal; `owned-fixture-cleanup.json` and `owned-i1e-cleanup.json` retain that proof.
-
-| Classification | Matching failures | Pinned baseline evidence |
+| Classification | Matched assertions | Evidence / reason |
 | --- | ---: | --- |
-| base/env | 3 | `base-fix2fu.tap` — Linux /proc watchdog; three matching ENOENT assertions and dangling fixture handled by checked timeout/owned cleanup |
-| base/env | 4 | `base-nx86.tap` — Linux prctl symbol missing on Darwin; four matching supervisor failures |
-| base/env | 1 | `base-i1e.tap` — Linux /proc process enumeration; same ENOENT assertion and asynchronous watchdog activity |
-| base/env | 2 | `base-nx07.tap` — NX75 supervisor requires Linux /proc and prctl; same two platform failures |
-| base/env + base/inherited | 5 | `base-nx75-sevb.tap` — Four NX75 platform/lifetime failures; one pre-existing SEVb historical-diff Unicode assertion |
-| base/env + base/inherited | 6 | `base-pages.tap` — The same six existing build/fixture failures reproduce on detached BASE. |
-| base/env | 2 | `base-server-env.tap` — The same /work temporary-directory and /proc children paths fail on native Darwin. |
-| base/inherited | 3 | `base-nx140.tap` — The same three NX140 observer/probe assertions fail on detached BASE. |
-| base/inherited | 4 | `base-server-gates.tap` — The same actor/platform/social/safety census expectations fail: 8 vs25,22 vs50,14 vs44 and unchanged route-list mismatch. |
+| base/env | 3 | [base-fix2fu.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-fix2fu.tap) — Linux /proc watchdog; three completed assertions, owned hanging fixture cleanup. |
+| base/env | 4 | [base-nx86.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-nx86.tap) — Four Linux supervisor/prctl assertions. |
+| base/env | 1 | [base-i1e.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-i1e.tap) — Linux /proc detached-child cleanup; all eleven assertions completed. |
+| base/env | 2 | [base-nx07.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-nx07.tap) — Two Linux supervisor admission assertions. |
+| base/env | 5 | [base-nx75-sevb.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-nx75-sevb.tap) — Four Linux lifetime assertions and one inherited historical-diff Unicode assertion. |
+| base/env | 6 | [base-pages.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-pages.tap) — The same six build/publication-fixture assertions fail on pinned base. |
+| base/env | 2 | [base-server-env.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-server-env.tap) — The same two /work and /proc fixture-path assertions fail on Darwin. |
+| base/env | 3 | [base-nx140.tap](/Users/macstudio/hp-world-work/jobs-out/NQ02FU/base-nx140.tap) — The same three gateway observer/sequence assertions fail on pinned base. |
 
-The normalized failure catalog has 30 inherited assertions and zero unclassified failures. `regression-audit.json` maps every observed failure to a pinned-base reproduction or a later passing rerun. The four HEAD-dependent assertions and the interrupted NX112 file are resolved by `head-fixtures-final.tap` (9 pass; its 3 NX140 failures reproduce on base) and `cadence-final.tap` (1 pass). The new NQ02 tests have zero failures and zero skips.
+Every observed selector failure has a matching pinned-base assertion; `base-failure-audit.json` lists each name and evidence file. The Linux-only watchdog fixtures can leave timers/children after their assertions fail on Darwin; owned cleanup preserved those failures and let the selector finish. New/changed NQ02 tests have zero failures or skips.
 
-The unchanged early content audit also contains two inherited findings in `js/nq/rooms/hoi_truong.js` at lines 121 and 156. Both occur identically on detached BASE. They remain outside NQ02's write set. Every new NQ02 JS file passes its release text gate, and both new JSON files have zero brand hits.
-
-## Budgets and screenshots
-
-Calls / triangles are measured from the actual scene graph. Browser rows retain raw frame-1 counters and a separate settled second render; the T3 settled counters equal Node. T0/T2 browser values were not requested and are not claimed. Every Node row meets `calls <= ROOM_BUDGETS[t].calls - 12` and `triangles <= .8 * ROOM_BUDGETS[t].triangles`; both browser counters meet the hard room budget and Node + 2.
-
-| Cell | Tier | Node calls / tris | Browser frame 1 | Browser settled |
-| --- | ---: | ---: | ---: | ---: |
-| `nq_hanh_lang` | 0 | 15 / 3330 | — | — |
-| `nq_hanh_lang` | 1 | 15 / 3442 | 15 / 3442 | 15 / 3442 |
-| `nq_hanh_lang` | 2 | 15 / 5822 | — | — |
-| `nq_hanh_lang` | 3 | 15 / 5934 | 10 / 5586 | 15 / 5934 |
-| `nq_lop_hoc` | 0 | 16 / 5380 | — | — |
-| `nq_lop_hoc` | 1 | 16 / 5412 | 16 / 5412 | 16 / 5412 |
-| `nq_lop_hoc` | 2 | 16 / 5684 | — | — |
-| `nq_lop_hoc` | 3 | 16 / 5716 | 9 / 5344 | 16 / 5716 |
-
-
-All four captures report `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`, matching standalone `__hp.tier` / `__hp.gpu` markers. `Be Vietnam Pro` weight 400 with Unicode range U+1EA0–1EF9 loaded before construction. All font-coverage checks pass, all WebGL errors are zero, and all console-error arrays are empty. Luma standard deviation is 69.06–70.87, above the required 4. These are isolated cell-render checks, without game FPS claims.
-
-| Artifact | T1 | T3 |
-| --- | --- | --- |
-| Corridor overview | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/hanh_lang-T1.png) | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/hanh_lang-T3.png) |
-| Corridor interior / bright yard | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/hanh_lang-T1-arcade.png) | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/hanh_lang-T3-arcade.png) |
-| Classroom overview | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/lop_hoc-T1.png) | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/lop_hoc-T3.png) |
-| GPU-rendered chalk crop, pixel ratio 2 | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/lop_hoc-T1-render-2x.png) | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/lop_hoc-T3-render-2x.png) |
-| Full chalk canvas, 2× | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/lop_hoc-T1-chalk-2x.png) | [PNG](/Users/macstudio/hp-world-work/jobs-out/NQ02/lop_hoc-T3-chalk-2x.png) |
-
-The twelve demo cards in `demo-messages.json` each have 140 NFC characters and include intact `ầ ữ ợ ễ`. The GPU crops were visually inspected at both tiers. `budget-proof.json` and `shots.json` retain source dimensions, crop rectangles, tier/GPU markers, font faces, frame counters and luma.
-
-## Scope, source identity and remaining integration
-
-Exactly the two JSON files, two room modules, chalk module, two new test files and this report changed. Incidental: none. No application import, controller, store, role implementation, teacher, wall implementation, build tool, manifest, allowlist, existing test or KNOWLEDGE file was edited. NQ13 still owns application wiring and the default-off feature integration; the NQ18/NQ20 APIs above are ready for their consumers.
-
-Source Git blob SHAs are recorded in `source-shas.json`:
-
-| File | Git blob SHA |
-| --- | --- |
-| `content/nq/rooms/hanh_lang.json` | `262a61aa62071fbbcc0b83d3d9af89e3f6850fb2` |
-| `content/nq/rooms/lop_hoc.json` | `eca2161fe04f15eaff6566c6287862d6df87ce91` |
-| `js/nq/rooms/hanh_lang.js` | `88e067b9e7e3432ce4960952039b7fd7f0e99e6d` |
-| `js/nq/rooms/lop_hoc.js` | `7e4dc25f53076a87848302abc983b89cd15079e7` |
-| `js/nq/tex/blackboard.js` | `9c1bea26ae87f3c917a93141abafdbae9f47754f` |
-| `tests/nq/nq02_blackboard.test.mjs` | `eb61bc9f5329a12480e60237d256899df67c7356` |
-| `tests/nq/nq02_rooms.test.mjs` | `fa7927cc22ca76969070589aab1adb11c36d51eb` |
-
-
-## NQ02 (2026-11-13)
-
-Keep every desk pair reachable from longitudinal aisles through explicit side approaches, and check the front and rear aisles separately. Treat reserved wall zones as nonblocking metadata and keep notice panels out of door openings. Preserve UiText through wrapping/drawing; load the Vietnamese font subset before painting and guard asynchronous completion after disposal. Count every allocated geometry/material/texture, including temporary kit geometry, as well as the final scene inventory when verifying ownership. Retain first-frame GPU counters and the settled render separately when procedural environment setup changes the initial counters. Capture fixtures that read files from HEAD need new content committed before complete captures can be rechecked; preserve the original failures and the passing reruns.
+**Scope.** Only `content/nq/rooms/{hanh_lang,lop_hoc}.json`, `js/nq/rooms/{hanh_lang,lop_hoc}.js`, `js/nq/tex/blackboard.js`, `tests/nq/nq02_blackboard.test.mjs`, `tests/nq/nq02_readability.test.mjs` and `docs/NQ02_REPORT.md` changed. The existing chalk test's visibility expectation follows the explicitly authorized low-tier reduction; its other assertions remain intact. All production text still travels through registered content / UiText, `uiWrap` and `drawUiText`. No shared text scanner, build tool, application wiring or budget was edited. Incidental: none. No push, deployment or release was performed.
 
 STATUS: GO

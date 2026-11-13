@@ -45,7 +45,8 @@ function fits(canvas) {
   }
 }
 
-test('NQ02FU every tier keeps chalk above 11px / 9px at 1024 width without clipping or losing diacritics',async()=>{
+test('NQ02FU every tier keeps chalk above 11px / 9px at 1024 width without clipping or losing diacritics',async t=>{
+  const metrics=[];
   const samples = [
     'W'.repeat(140),
     ('ầ ữ ợ ễ, những lời cảm ơn thầy cô. ').repeat(6).slice(0,140),
@@ -62,20 +63,23 @@ test('NQ02FU every tier keeps chalk above 11px / 9px at 1024 width without clipp
     assert.equal(plain.includes(uiPlain(messages.at(-1).text)),true);
     assert.equal(plain.includes(uiPlain(messages[0].text)),false);
     // A signature starts a new card; each preceding group must contain the whole body.
-    let body=[];const rects=[];
+    let body=[];const rects=[],bodies=[],signatures=[];
     for(const line of lines) {
       if(line.text.startsWith('Một học sinh')) {
         assert.ok(line.size/scale>=9,`tier ${tier}: signature ${line.size/scale}px`);
+        signatures.push(line.size/scale);
         assert.ok(messages.some(m=>uiPlain(m.text)===body.map(l=>l.text).join('')));
         rects.push({x:body[0].x,top:body[0].y,bottom:line.y+line.size*1.2});body=[];
       } else {
         assert.ok(line.size/scale>=11,`tier ${tier}: body ${line.size/scale}px`);body.push(line);
+        bodies.push(line.size/scale);
       }
     }
     assert.equal(rects.length,count);assert.equal(body.length,0);
     for(let i=0;i<rects.length;i++)for(let j=0;j<i;j++)if(rects[i].x===rects[j].x)assert.ok(rects[i].top>=rects[j].bottom);
-    fits(chalk.canvas);chalk.dispose();
+    fits(chalk.canvas);metrics.push({tier,body:Math.min(...bodies),signature:Math.min(...signatures),visible:count});chalk.dispose();
   });
+  t.diagnostic('NQ02FU_FONT_METRICS '+JSON.stringify([0,1,2,3].map(tier=>({tier,bodyMin:Math.min(...metrics.filter(m=>m.tier===tier).map(m=>m.body)),signatureMin:Math.min(...metrics.filter(m=>m.tier===tier).map(m=>m.signature)),visible:metrics.find(m=>m.tier===tier).visible}))));
 });
 
 test('NQ02FU bilingual notices and learning corner have fixed readable fonts and fit the complete copy',async()=>{
