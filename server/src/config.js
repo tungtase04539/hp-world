@@ -261,6 +261,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     demo: { public: g.bool('DEMO_PUBLIC', false), perIpDay: g.int('REGISTER_PER_IP_DAY', 10, 1, 1000), wsPerIp: g.int('WS_PER_IP', 64, 1, 1000), siteKey: g.str('TURNSTILE_SITE_KEY', ''), hostname: g.str('TURNSTILE_HOSTNAME', ''), via: g.str('TURNSTILE_VIA', '') },
     capacity: g.int('CAPACITY', g.bool('DEMO_PUBLIC', false) ? 500 : CAPACITY_DEFAULT, 1, 100000),
     inviteRequired: g.bool('INVITE_REQUIRED', true),
+    nqBoard: {enabled:g.bool('NQ_BOARD_ENABLED', false)},
     dayEpoch: g.int('DAY_EPOCH', DEFAULT_DAY_EPOCH, 0, Number.MAX_SAFE_INTEGER),
     dayLength: g.int('DAY_LENGTH', DAY_LENGTH, 60, 86400),
     tickHz: g.int('TICK_HZ', TICK_HZ, 1, 120),

@@ -1,3 +1,4 @@
+import {v2Requested} from './v2/flag.js';
 import { localRandom } from './rng_local.js';
 import * as audio from './audio.js';
 import { makeHumanoid } from './character.js';
@@ -129,7 +130,7 @@ const NPC_R = 0.7;
 const VOICE_ROLES = { guide:'V08', coba:'V08', xichlo:'V13', captain:'V07', florist:'V14', fisherman:'V07', catba:'V08' };
 export function buildNPCs(scene, world, playRadius = Infinity, questEntries = [], features = {}) {
   const npcs = [];
-  const requested=features.v2Requested===true||new URLSearchParams(globalThis.location?.search??'').get('v2')==='1';
+  const requested=features.v2Requested===true||v2Requested();
   const fixedEntries=requested?[...NPC_DATA,...questEntries].filter(d=>!['fisherman','catba'].includes(d.id)).map(d=>({...d,x:world.npcSpots?.[d.id]?.[0]??d.x,z:world.npcSpots?.[d.id]?.[1]??d.z})):questEntries;
   let data=[...NPC_DATA,...questEntries];
   if(requested){

@@ -80,7 +80,7 @@ function fixture() {
     response('redirect', 6, 'application/json'), data('redirect', 8, 30), finished('redirect', 9, 110),
     request('marker', 10, '/__nyd_cutoff'), response('marker', 10.1, '', { status: 204 }),
     // A deliberately nonzero marker chunk proves exclusion uses the same path.
-    data('marker', 10, 777), finished('marker', 10.2, 80),
+    data('marker', 10.15, 777), finished('marker', 10.2, 80),
     data('body', 11, 900), finished('body', 12, 1230),
     request('late', 14, '/later.png'), response('late', 14.1, 'image/png'), data('late', 15, 42), finished('late', 16, 122),
   ];
@@ -108,7 +108,7 @@ test('NX138 deterministic CDP cutoff includes partial and equality chunks, exclu
 });
 
 test('NX138 duplicate events are counted once, but equal chunks at different timestamps remain distinct', () => {
-  const events = fixture(); events.push(data('body', 9.5, 50));
+  const events = fixture(); events.splice(events.findIndex(e => e.method === 'Network.dataReceived' && e.params.requestId === 'body' && e.params.timestamp === 9) + 1, 0, data('body', 9.5, 50));
   const result = accountLoadEvents(events);
   assert.equal(result.ok, true);
   assert.equal(result.duplicates, 1);

@@ -30,7 +30,7 @@ test('I1e off graph has verified edges and isolates the discovered I1 integratio
   // R3 producer hooks only: unrelated authored/generated data may change freely.
   assert.match(normalized('js/npcs.js'),/if\(requested\)\{rig\.group\.visible=false;sprite\.visible=false;if\(board\)board\.visible=false;\}/);
   assert.match(normalized('js/npcs.js'),/if\(!rendered\|\|!enabled\(\)\|\|loading\)return;/);
-  assert.match(normalized('js/main.js'),/if \(params\.get\('v2'\) === '1'\) import\('\.\/v2\/registry\.js'\)/);
+  assert.match(normalized('js/main.js'),/if \(v2Requested\(location\.search\)\) import\('\.\/v2\/registry\.js'\)/);
   assert.match(normalized('js/main.js'),/gamehooks\.emit\('worldReady', gameCtx\)/);
   evidence('dispatch-off-source',{kind:'discovered I1 integration surface; cumulative pre-I1 proof requires host provenance',changed,
     graphFiles:graph.files.length,gated:graph.gated,unknown:graph.unknown,missing:graph.missing});

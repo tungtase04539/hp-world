@@ -13,7 +13,7 @@ const turns=()=>new Promise(r=>setImmediate(r));
 const c=content(),hour=h=>V2_CLOCK_EPOCH_MS+h*GAME_DAY_S*1000/24;
 function world(){return {npcSpots:{},groundHeight:()=>2,footSurfaceY:()=>2,makeTextSprite(){return new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.Texture()}));}};}
 for(const tier of [0,1,2,3])test(`G12 real buildNPCs boot tier ${tier}: first frame, saved flag, late context, all 80 data, NPC4 reservation, clocks/rain and cleanup`,async()=>{
- const old={document:globalThis.document,search:location.search};globalThis.document=createDom();location.search='?v2=1';registry.init({v2:{search:''}});
+ const old={document:globalThis.document,search:location.search};globalThis.document=createDom();location.search='?v2=1';registry.init({v2:{search:'?v2=0'}});
  const fetches=[],store=createMemorySoloStore(),scene=new THREE.Scene(),w=world();let now=hour(10),monotonic=0;
  const options={store,now:()=>now,monotonic:()=>monotonic,fetch:async url=>{fetches.push(String(url));const value=JSON.parse(fs.readFileSync(new URL(url)));return {ok:true,json:async()=>value};}};
  const result=buildNPCs(scene,w,1588,[],{tier}),stable=result.npcs,budget=npc4Budget(tier),initialBudget={...budget};
@@ -38,7 +38,7 @@ for(const tier of [0,1,2,3])test(`G12 real buildNPCs boot tier ${tier}: first fr
   assert.ok(stable.every(n=>n.data.storySceneHidden));assert.ok(!stable.some(n=>['fisherman','catba'].includes(n.data.id)));
   stable.npc80.dispose();stable.npc80.dispose();assert.deepEqual(budget,initialBudget);assert.equal(service.snapshot().status,'disposed');
   hooks.emit('frame',.016,2,game);assert.equal(fetches.length,85);assert.equal(hooks.interactions(p,game).length,0);
- }finally{stable.npc80.dispose();globalThis.document=old.document;location.search=old.search;registry.init({v2:{search:''}});}
+ }finally{stable.npc80.dispose();globalThis.document=old.document;location.search=old.search;registry.init({v2:{search:'?v2=0'}});}
 });
 test('G12 same-account online/solo transitions rebind before talk and never retain a solo backend online',async()=>{
  const old={document:globalThis.document,search:location.search};globalThis.document=createDom();location.search='?v2=1';registry.init({v2:{search:'?v2=1'}});
@@ -56,15 +56,15 @@ test('G12 same-account online/solo transitions rebind before talk and never reta
   options.api={state:async()=>({ok:true,state:{npcs:{},completions:{}}}),talk:async()=>{onlineTalks++;return {ok:true};}};
   net.online=true;await interact();assert.equal(onlineTalks,1);assert.equal(JSON.stringify(store.get('npc80:same-account')),before);
   net.online=false;await interact();assert.equal(service.snapshot().relationshipStatus,'ready');assert.equal(onlineTalks,1);
- }finally{result.npcs.npc80.dispose();globalThis.document=old.document;location.search=old.search;registry.init({v2:{search:''}});}
+ }finally{result.npcs.npc80.dispose();globalThis.document=old.document;location.search=old.search;registry.init({v2:{search:'?v2=0'}});}
 });
 test('G12 flag off creates no NPC80 bridge/hooks/fetch; failed enabled content leaves free play and explicit unavailable state',async()=>{
- const old={document:globalThis.document,search:location.search,fetch:globalThis.fetch};globalThis.document=createDom();location.search='';let fetched=0;globalThis.fetch=async()=>{fetched++;return {ok:false};};
+ const old={document:globalThis.document,search:location.search,fetch:globalThis.fetch};globalThis.document=createDom();location.search='?v2=0';let fetched=0;globalThis.fetch=async()=>{fetched++;return {ok:false};};
  try{
   const w=world(),scene=new THREE.Scene(),off=buildNPCs(scene,w,1588);assert.equal(off.npcs.npc80,undefined);
   hooks.emit('worldReady',{});hooks.emit('rendered');hooks.emit('frame',.016,0,{});await turns();assert.equal(fetched,0);
   location.search='?v2=1';const on=buildNPCs(new THREE.Scene(),w,1588,[],{tier:0}),game={scene:new THREE.Scene(),world:w,tier:0,npcs:on.npcs,pState:{pos:{x:0,z:0}},npc80Options:{fetch:globalThis.fetch},weather:{}};
   registry.init({v2:{search:'?v2=1'}});hooks.emit('rendered');await turns();hooks.emit('frame',.016,1,game);
   const service=await on.npcs.npc80.ready;await service.ready;assert.equal(service.snapshot().status,'unavailable');assert.ok(fetched>0);assert.doesNotThrow(()=>on.update(.016,1,{x:0,z:0},10));assert.doesNotThrow(()=>on.pushOut({x:0,z:0}));on.npcs.npc80.dispose();
- }finally{globalThis.document=old.document;location.search=old.search;globalThis.fetch=old.fetch;registry.init({v2:{search:''}});}
+ }finally{globalThis.document=old.document;location.search=old.search;globalThis.fetch=old.fetch;registry.init({v2:{search:'?v2=0'}});}
 });

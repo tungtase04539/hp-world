@@ -45,7 +45,7 @@ function host({tier=1, at=Date.parse('2026-11-20T07:31:00+07:00'), role='alumni'
   const values=new Map(), storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
   if(role)storage.setItem('hp3d.nq.role.v1',JSON.stringify({role,khoa:role==='alumni'?'1990–1993':undefined,at}));
   const player=makeHumanoid({shirt:0xffffff,shorts:0x253853,hat:null,backpack:null});
-  const game={tier,scene:new THREE.Scene(),player,hooks,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},world:{colliders:[]},net:{social:{trust:()=>({caps:{freeSay:true}})}},
+  const game={tier,scene:new THREE.Scene(),player,hooks,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},world:{colliders:[]},net:{nqBoard:async()=>({ok:true,data:{enabled:false,entries:[]}}),social:{trust:()=>({caps:{freeSay:true,readFree:true}})}},
     ui:{toast:text=>toasts.push(text)},releaseKeys(){},dismountNow(){this.pState.mounted=null;},
     place(x,z,yaw){Object.assign(this.pState.pos,{x,z});this.pState.yaw=yaw;},
     interior:{get active(){return !!adapter;},transition:async fn=>fn(),adopt:value=>{adapter=value;}}};
@@ -107,7 +107,7 @@ test('NQ13 full visit awards the badge exactly once',async()=>{
 
 test('NQ13 default-off main bootstrap imports the flag only until explicitly enabled',async()=>{
   const flags=await import('../../js/nq/flag.js');
-  assert.equal(flags.NQ_DEFAULT,false);assert.equal(flags.NQ_SYNC_DEFAULT,false);
+  assert.equal(flags.NQ_DEFAULT,false);assert.equal(flags.NQ_SYNC_DEFAULT,true);
   for(const search of ['', '?nq2011=0','?nq2011=yes','?nq2011=1&nq2011=0'])assert.equal(flags.nqEnabled(search),false);
   assert.equal(flags.nqEnabled('?nq2011=1'),true);
   assert.equal(flags.nqSyncEnabled('?nq2011sync=1'),false);
@@ -175,10 +175,10 @@ test('NQ13 one installation, three visits and dispose restore the host baseline'
   }finally{await api?.dispose();h.restore();}
 });
 
-test('NQ13 sync is opt-in, feeds stay moderated and a late loader is disposed',async()=>{
+test('NQ13 sync respects its switches, creates the resource and disposes late loaders',async()=>{
   for(const search of ['?nq2011=1','?nq2011=0&nq2011sync=1','?nq2011=1&nq2011sync=0','?nq2011=1&nq2011sync=1']){
-    const h=host();let calls=0,disposed=0,api;
-    try{api=await install(h,{search,loadSync:async feeds=>{calls++;assert.equal(typeof feeds.feedBoardLines,'function');assert.equal(typeof feeds.feedWallPanels,'function');feeds.feedBoardLines([]);feeds.feedWallPanels([]);return{dispose(){disposed++;}};}});await api.ready;assert.equal(calls,search==='?nq2011=1&nq2011sync=1'?1:0);await api.dispose();assert.equal(disposed,calls);}
+    const h=host();let calls=0,created=0,disposed=0,api;
+    try{api=await install(h,{search,loadSync:async feeds=>{calls++;assert.equal(typeof feeds.feedBoardLines,'function');assert.equal(typeof feeds.feedWallPanels,'function');feeds.feedBoardLines([]);feeds.feedWallPanels([]);return{createNqSync(options){created++;assert.equal(typeof options.request,'function');assert.equal(options.isOnline(),true);assert.equal(options.readFree(),true);return{dispose(){disposed++;}};}};}});await api.ready;assert.equal(calls,search==='?nq2011=1'||search==='?nq2011=1&nq2011sync=1'?1:0);assert.equal(created,calls);await api.dispose();assert.equal(disposed,created);}
     finally{await api?.dispose();h.restore();}
   }
   const h=host();let api,release,disposed=0;

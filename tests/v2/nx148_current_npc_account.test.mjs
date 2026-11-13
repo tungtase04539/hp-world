@@ -158,7 +158,7 @@ for (const loss of ['online', 'flag', 'abort', 'dispose', 'outer owner']) {
     assert.equal(f.solo.claimQuest(favour).ok, true);
     const save = f.solo.exportSave();
     if (loss === 'online') f.game.net.online = true;
-    if (loss === 'flag') f.registry.init({ v2: { buildFlag: false } });
+    if (loss === 'flag') f.registry.init({ v2: { search: '?v2=0', buildFlag: false } });
     if (loss === 'abort') controller.abort();
     if (loss === 'dispose') f.integrated.dispose();
     if (loss === 'outer owner') owner = false;
@@ -221,7 +221,7 @@ for (const loss of ['account', 'flag', 'abort', 'outer owner']) {
       signal: controller.signal, current: () => owner };
     const pending = createI1Solo(options); assert.equal(createI1Solo(options), pending);
     if (loss === 'account') account = 'B';
-    if (loss === 'flag') registry.init({ v2: { buildFlag: false } });
+    if (loss === 'flag') registry.init({ v2: { search: '?v2=0', buildFlag: false } });
     if (loss === 'abort') controller.abort();
     if (loss === 'outer owner') owner = false;
     await assert.rejects(pending, /i1_solo_session_unavailable/);
@@ -241,7 +241,7 @@ test('NX148 flag-off and online entry do no identity/storage/content IO; malform
   try {
     const storage = { getItem: () => assert.fail('no storage reads'), setItem: () => assert.fail('no storage writes') };
     const game = { net: { online: false, hudIdentity: () => assert.fail('flag-off identity read') } };
-    const registry = createV2Registry().init({ v2: { buildFlag: false } });
+    const registry = createV2Registry().init({ v2: { search: '?v2=0', buildFlag: false } });
     assert.equal((await createI1Solo({ game, registry, storage })).enabled, false);
     registry.init({ v2: { buildFlag: true } }); game.net.online = true;
     assert.equal((await createI1Solo({ game, registry, storage })).enabled, false);
@@ -291,7 +291,7 @@ test('NX148 origin default registry constructor borrows the current NPC facade a
     await settle(); f.origin.state();
     assert.equal(points(f.store, 'A'), 10); assert.equal(f.store.get('npc80:solo'), undefined);
     assert.equal(registry.solo('npc').store, f.store);
-  } finally { initDefaultRegistry({ v2: { search: '' } }); }
+  } finally { initDefaultRegistry({ v2: { search: '?v2=0' } }); }
 });
 
 test('NX148 explicit account facts require every store/account/current lease to agree, including after snapshot callbacks', async () => {

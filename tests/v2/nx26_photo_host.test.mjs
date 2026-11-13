@@ -223,7 +223,7 @@ test('NX26 account/session change drops in-flight producer and releases G6 liste
 
 test('NX26 flag-off gates precede every fetch, hook, DOM, clock and host option read',async()=>{
   const {createPhotoJobHost}=await import('../../js/jobs4/service/photo_host.js');
-  const game=new Proxy({v2:{search:''}},{get(target,key){if(key==='v2')return target.v2;throw Error('off game read '+String(key));}});
+  const game=new Proxy({v2:{search:'?v2=0'}},{get(target,key){if(key==='v2')return target.v2;throw Error('off game read '+String(key));}});
   const deps=new Proxy({},{get(_t,key){throw Error('off option read '+String(key));}});
   const result=await startI1Client(game,deps),host=createPhotoJobHost(game,deps);
   assert.equal(result.enabled,false);assert.equal(host.enabled,false);assert.equal(host.serviceMount({task:{jobId:'chup_anh'}}),undefined);host.dispose();result.dispose();

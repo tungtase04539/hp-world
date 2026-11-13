@@ -7,7 +7,7 @@ const repo=fileURLToPath(new URL('../../',import.meta.url));
 const row=(file,specifier,guard,owner,occurrence=0)=>Object.freeze({file,specifier,guard,owner,occurrence});
 // Exact edges only. An unverified row is reported AND remains reachable.
 export const V2_GATED_EDGES=Object.freeze([
-  row('js/main.js','./v2/registry.js',"params.get('v2') === '1'",'if (params.get'),
+  row('js/main.js','./v2/registry.js',"v2Requested(location.search)",'if (v2Requested'),
   row('js/v2/registry.js','./integration/boot.js','registry.enabled()&&contextMissing(gameCtx).length===0&&!ready.has(gameCtx)','export const init='),
   row('js/phone/apps.js','./v2_apps.js','!v2.getV2Enabled()','export function installPhoneApps'),
   row('js/home.js','./phone/house.js','v2()','async function clientV2'),

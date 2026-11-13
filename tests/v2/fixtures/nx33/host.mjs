@@ -53,7 +53,7 @@ export async function fixture(run, options = {}) {
   const clone=camera.clone.bind(camera);camera.clone=()=>{clones++;return clone();};
   const content = {};
   for(const name of ['tutorial','npcs','dialogues','collections'])content[name]=JSON.parse(await readFile(new URL(`content/dot3q/${name}.json`,repo)));
-  const game = {v2:{getV2Enabled:()=>v2,search:''},net:options.v2?{online:false}:{online:true,quest3:{enabled:()=>false,on:()=>()=>{}}},
+  const game = {v2:{getV2Enabled:()=>v2,search:'?v2=0'},net:options.v2?{online:false}:{online:true,quest3:{enabled:()=>false,on:()=>()=>{}}},
     quest3Content:content,signs:[],questEntries:[],camera,renderer:{domElement:{width:640,height:360}},
     pState:{pos:new THREE.Vector3()},world:{},place(){},dayNight:{hours:10,mode:'pho'},surfaceY:()=>0,
     ui:{toast:message=>messages.push(message)},releaseKeys(){releases++;},...options.game};
