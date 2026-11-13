@@ -10,7 +10,7 @@ const upper = {
   wall: 0xf0e9db, trim: 0x955449,
   roof: { kind: 'hip', color: 0x843f38, pitch: .2 },
   gate: { kind: 'tallPiers', h: 4.2 },
-  fence: { kind: 'pierRail', h: 2.2, color: 0x52636b },
+  fence: { kind: 'pierRail', h: 2.2, color: 0x52636b, stripColor: 0xf2ece0 },
   sign: { bg: 0x7f252b, fg: 0xf3d477 },
 };
 
@@ -20,7 +20,7 @@ export const STYLES = freeze({
     wall: 0xf3d9d3, trim: 0x68b6b6,
     roof: { kind: 'mono', color: 0xc86b4b, pitch: .12 },
     gate: { kind: 'arch', h: 2.6 },
-    fence: { kind: 'rail', h: 1.4, color: 0x6da6a0 },
+    fence: { kind: 'rail', h: 1.4, color: 0x6da6a0, stripColor: 0xf7f1e1 },
     sign: { bg: 0x33734f, fg: 0xffffff },
   },
   th: {
@@ -28,7 +28,7 @@ export const STYLES = freeze({
     wall: 0xe6ca85, trim: 0xf6efdc,
     roof: { kind: 'hip', color: 0xad4f3c, pitch: .2 },
     gate: { kind: 'piersRoof', h: 3.2 },
-    fence: { kind: 'iron', h: 1.8, color: 0x3f6f62 },
+    fence: { kind: 'iron', h: 1.8, color: 0x3f6f62, stripColor: 0xf7f1e1 },
     sign: { bg: 0x28457d, fg: 0xffffff },
   },
   thcs: {
@@ -36,7 +36,7 @@ export const STYLES = freeze({
     wall: 0xe9e3ca, trim: 0xf6efdc,
     roof: { kind: 'gable', color: 0x4f7b73, pitch: .22 },
     gate: { kind: 'piersLintel', h: 3.6 },
-    fence: { kind: 'pierRail', h: 2, color: 0x52636b },
+    fence: { kind: 'pierRail', h: 2, color: 0x52636b, stripColor: 0xf7f1e1 },
     sign: { bg: 0x28457d, fg: 0xfff0cf },
   },
   thpt: upper,
@@ -46,7 +46,7 @@ export const STYLES = freeze({
     wall: 0xc5d1d5, trim: 0xf7f7f2,
     roof: { kind: 'mono', color: 0x838f92, pitch: .12 },
     gate: { kind: 'tallPiers', h: 4.2 },
-    fence: { kind: 'pierRail', h: 2.2, color: 0x52636b },
+    fence: { kind: 'pierRail', h: 2.2, color: 0x52636b, stripColor: 0xf8f8f4 },
     sign: { bg: 0x405c6b, fg: 0xffffff },
   },
 });

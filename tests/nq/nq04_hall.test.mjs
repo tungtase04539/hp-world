@@ -26,16 +26,18 @@ const source = file => readFileSync(new URL('../../' + file, import.meta.url), '
 const factory = () => {
   const operations = [];
   return {operations, create() {
+    const drawn=[];
+    const record=operation=>{operations.push(operation);drawn.push(operation);};
     const context = new Proxy({}, {
       get(target, key) {
         if (key in target) return target[key];
         if (key === 'measureText') return text => ({width:String(text).length * 14});
         if (key === 'createLinearGradient') return () => ({addColorStop(){}});
-        return (...args) => operations.push([key,...args]);
+        return (...args) => record([key,...args]);
       },
-      set(target,key,value) {target[key]=value;return true;}
+      set(target,key,value) {target[key]=value;record(['set',key,value]);return true;}
     });
-    return {width:0,height:0,getContext:() => context};
+    return {width:0,height:0,operations:drawn,getContext:() => context};
   }};
 };
 function build(options = {}) {
@@ -137,6 +139,74 @@ test('NQ04 timeline is preshow [0,5s), show [5,65s), idle from 65s', () => {
   assert.throws(()=>hall.showTimeline(NaN,0),TypeError);
 });
 
+test('NQ04FU room-owned house lights and audience materials dim and restore at every tier', t => {
+  for(const tier of [0,1,2,3]) {
+    const cell=build({tier}),scene=new THREE.Scene(),external=new THREE.AmbientLight('#ffffff',.77);
+    scene.add(cell.group,external);
+    try {
+      const audience=new Set(),lights=[];
+      cell.group.traverse(node=>{
+        if(node.isLight)lights.push(node);
+        if(node.isMesh&&(node.userData.nqSeats||['floor','stucco'].includes(node.userData.nqMaterialClass)))audience.add(node.material);
+      });
+      assert.ok(audience.size>=4,'floor, walls and both seat materials must be covered');
+      const originals=[...audience].map(material=>({material,color:material.color.clone(),env:material.envMapIntensity}));
+      const house=cell.group.getObjectByName('nq_house_light'),fill=cell.group.getObjectByName('nq_house_fill'),spot=cell.group.getObjectByName('nq_stage_light');
+      const idle=house.intensity+(fill?.intensity??0);
+      for(const [state,factor]of [['preshow',.5],['show',.15],['show',.15],['idle',1],['show',.15],['idle',1]]) {
+        cell.setShowState(state);
+        for(const {material,color,env}of originals) {
+          assert.ok(['r','g','b'].every(channel=>Math.abs(material.color[channel]-color[channel]*factor)<1e-12),`${state} dims ${material.userData.nqMaterialClass} independently of viewer lights`);
+          if(env!==undefined)assert.ok(Math.abs(material.envMapIntensity-env*factor)<1e-12,'PBR environment fill follows the house factor');
+        }
+        assert.equal(external.intensity,.77,'room state cannot change viewer-owned lights');
+        assert.ok(fill?.isAmbientLight,'a room-owned ambient fill is required');
+        assert.ok(fill.intensity>0&&fill.intensity<house.intensity);
+        assert.ok(Math.abs(house.intensity+fill.intensity-idle*factor)<1e-12);
+        assert.equal(spot.intensity>0,state!=='idle');
+        if(state==='show')assert.ok(house.intensity+fill.intensity<=idle*.15+1e-12);
+      }
+      assert.deepEqual(lights.map(light=>light.name).sort(),['nq_house_fill','nq_house_light','nq_stage_light']);
+      cell.setShowState('show');
+      t.diagnostic('NQ04FU_LIGHTS '+JSON.stringify({tier,idle,show:house.intensity+fill.intensity,ratio:(house.intensity+fill.intensity)/idle,stage:spot.intensity}));
+    } finally {cell.dispose();scene.clear();}
+  }
+});
+
+test('NQ04FU side-wall door, window and banner patterns share one original text-free canvas atlas', () => {
+  const fake=factory(),cell=build({tier:0,canvas:()=>fake.create()});
+  try {
+    const decor=cell.group.getObjectByName('nq_hall_decor');
+    assert.ok(decor?.isMesh,'side-wall decor must be present');
+    assert.equal(decor.material.map.isCanvasTexture,true);
+    const atlas=decor.material.map.image;
+    assert.equal(atlas.width,512);assert.equal(atlas.height,512);
+    assert.equal(atlas.operations.some(([operation])=>operation==='fillText'||operation==='strokeText'),false);
+    assert.equal(digest(atlas.operations),'dc6c9064e440037a27bdbc58ab0e209ae4c6c152c259e4cbc4b292f88906a1f5');
+    const {position,normal,uv}=decor.geometry.attributes;
+    assert.equal(position.count,60,'two doors, six windows and two banner strips use twenty triangles');
+    assert.equal(decor.geometry.groups.length,0,'one material batch');
+    assert.equal(decor.material.transparent,false);
+    assert.equal(decor.material.side,THREE.FrontSide,'cutaway-facing backs are hidden');
+    const counts={door:0,window:0,banner:0},sides=new Map();
+    for(let vertex=0;vertex<position.count;vertex+=6) {
+      const indices=Array.from({length:6},(_,i)=>vertex+i),xs=indices.map(i=>position.getX(i)),ys=indices.map(i=>position.getY(i)),zs=indices.map(i=>position.getZ(i));
+      assert.ok(Math.min(...xs)>4&&Math.max(...xs)<data.W);
+      assert.ok(Math.min(...ys)>=0&&Math.max(...ys)<data.H);
+      assert.ok(zs.every(z=>z===zs[0]));
+      const side=zs[0]<data.D/2?'north':'south';
+      assert.ok(Math.abs(zs[0]-(side==='north'?.025:data.D-.025))<1e-6);
+      assert.ok(indices.every(i=>normal.getZ(i)===(side==='north'?1:-1)));
+      const us=indices.map(i=>uv.getX(i)),vs=indices.map(i=>uv.getY(i));
+      assert.ok(us.every(u=>u>0&&u<1)&&vs.every(v=>v>0&&v<1));
+      const kind=Math.max(...vs)<.25?'banner':Math.max(...us)<.5?'door':'window';
+      counts[kind]++;sides.set(side,(sides.get(side)??0)+1);
+    }
+    assert.deepEqual(counts,{door:2,window:6,banner:2});
+    assert.deepEqual([...sides.values()],[5,5]);
+  } finally {cell.dispose();}
+});
+
 test('NQ04 each completed show emits once; reset, restart, disposal and sparse updates are safe', () => {
   let time=0;const events=[];
   const cell=build({now:()=>time,emit:(...args)=>events.push(args)});
@@ -204,6 +274,10 @@ test('NQ04 all tiers retain headroom at idle and at show t=30s, with instanced s
         t.diagnostic('NQ04_BUDGET '+JSON.stringify({tier,state,...actual,budget,headroom:{calls:budget.calls-actual.calls,triangles:budget.triangles-actual.triangles}}));
         assert.ok(actual.calls<=budget.calls-6);
         assert.ok(actual.triangles<=budget.triangles-2000);
+        const baseline={idle:[[13,3794],[13,7250],[13,7250],[13,7250]],show:[[19,8168],[19,11624],[25,11708],[25,11708]]}[state][tier];
+        assert.ok(actual.calls<=baseline[0]+1,'decor adds at most one draw call');
+        assert.ok(actual.triangles<=baseline[1]+300,'NQ04FU decor stays within the 300-triangle allowance');
+        if(tier===0&&state==='show')assert.ok(actual.triangles<=8168+300);
         cell.group.traverse(o=>{
           assert.notEqual(o.castShadow,true);
           if(o.isMesh) for(const material of [o.material].flat()) {
