@@ -166,7 +166,7 @@ test('SC05FU decor has readable front/plain back at two calls with tier caps and
       const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), scale = new THREE.Vector3(), q = new THREE.Quaternion();
       banner.getMatrixAt(0, matrix); matrix.decompose(position, q, scale);
       near(scale.x, rows[0].w + .6); near(scale.y, Math.min(1, Math.max(.6, (rows[0].w + .6) / 8))); near(position.x, rows[0].x);
-      near(position.y, 3.2 + .2); near(position.z, rows[0].z);
+      near(position.y, 3.2 + .5 + scale.y / 2); near(position.z, rows[0].z);
       const shader = {vertexShader: THREE.ShaderLib.lambert.vertexShader}; bunting.material.onBeforeCompile(shader);
       assert.match(shader.vertexShader, /instanceMatrix\[0\]\.xyz/);
       assert.match(shader.vertexShader, /aSide/);
