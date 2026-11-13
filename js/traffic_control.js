@@ -250,7 +250,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     const profile=routeProfile(a,chain,firstLat),aw=a.type==='car'?1:.48;let result;
     for(let i=0;i<chain.length;i++){
       const {ref,lane}=chain[i],e=graph.edges[ref>>1],lat=profile[i].lat;
-      const release=Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*e.L),need=i===chain.length-1?release+body(a):Math.min(e.L-1,body(a));
+      const release=Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*e.L);let need=i===chain.length-1?release+body(a):Math.min(e.L-1,body(a));
       let free=e.L,tail=null;
       for(const b of roadVehicles.get(ref)||[]){
         if(b===a)continue;
@@ -263,10 +263,55 @@ export function createJunctionControl(graph, roadNet = {}) {
         if(bm?.lat!=null&&Math.abs(lat-bm.lat)>=aw+(b.type==='car'?1:.48)+.3)continue;
         free-=body(b);
       }
+      if(i===chain.length-1&&need>e.L&&free===e.L&&!tail){
+        exitRoom.stats.hits++;
+        need=shortExitClearance(a,chain,lat);
+        if(need>e.L)exitRoom.stats.unusable++;else exitRoom.stats.granted++;
+      }
       result={ok:free>=need,free,need,tail,ref,lane,lat};if(!result.ok)return result;
     }
     return result;
   }
+  function shortExitClearance(a,chain,lat){
+    const {ref,lane}=chain[chain.length-1],e=graph.edges[ref>>1],j=starts.get(chain[0].ref);
+    if(!j)return body(a);
+    // One bounded entry per ref/lane/type; a different lateral band or origin
+    // invalidates it, rather than borrowing clearance from another trajectory.
+    const cache=shortExitClearance.cache??(shortExitClearance.cache=new Map()),key=ref+':'+lane+':'+a.type;
+    const old=cache.get(key);if(old?.j===j&&old.lat===lat)return Math.max(body(a),old.distance+body(a));
+    const margin=(j.members?.length||0)>1?2:0,dir=ref&1,n=e.xs.length,points=[];
+    if(!Number.isFinite(lat)||n<2)return Infinity;
+    // Same offset vertices as the existing lane path. Intersections of each
+    // linear segment with each member disc give the last insideBox position.
+    for(let i=0;i<n;i++){
+      const k=Math.min(i,n-2),len=e.cum[k+1]-e.cum[k];
+      if(!(len>0))return Infinity;
+      const tx=(e.xs[k+1]-e.xs[k])/len,tz=(e.zs[k+1]-e.zs[k])/len;
+      let ox=-tz,oz=tx;
+      if(i>0&&i<n-1){
+        const prev=e.cum[i]-e.cum[i-1],px=(e.xs[i]-e.xs[i-1])/prev,pz=(e.zs[i]-e.zs[i-1])/prev;
+        const denominator=Math.max(.01,1+px*tx+pz*tz);ox=-(pz+tz)/denominator;oz=(px+tx)/denominator;
+        const scale=Math.min(1,2/Math.hypot(ox,oz));ox*=scale;oz*=scale;
+      }
+      const offset=dir?-lat:lat;points.push({x:e.xs[i]+ox*offset,z:e.zs[i]+oz*offset});
+    }
+    let distance=0;const end=points[dir?0:n-1];
+    if(insideBox(j,end.x,end.z,margin))distance=e.L;
+    else for(let i=0;i<n-1;i++){
+      const p=points[i],q=points[i+1],dx=q.x-p.x,dz=q.z-p.z,A=dx*dx+dz*dz;
+      if(!(A>0))return Infinity;
+      for(const box of j.members||[j]){
+        const x=p.x-box.x,z=p.z-box.z,r=box.rad+margin,B=2*(x*dx+z*dz),C=x*x+z*z-r*r,D=B*B-4*A*C;
+        if(D<0)continue;
+        const root=Math.sqrt(D),lo=Math.max(0,(-B-root)/(2*A)),hi=Math.min(1,(-B+root)/(2*A));
+        if(lo>hi)continue;
+        const u=e.cum[i]+(e.cum[i+1]-e.cum[i])*(dir?lo:hi);
+        distance=Math.max(distance,dir?e.L-u:u);
+      }
+    }
+    cache.set(key,{j,lat,distance});return Math.max(body(a),distance+body(a));
+  }
+  exitRoom.stats={hits:0,granted:0,unusable:0};
   function spawnAllowed(a) {
     const e=graph.edges[a.e],ref=a.e*2+a.dir,start=starts.get(ref),c=controls.get(ref),half=vehicleHalfLength(a);
     // An interior spawn has no committed route out of this enclosed ring.
