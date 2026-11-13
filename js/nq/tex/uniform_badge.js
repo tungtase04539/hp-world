@@ -26,8 +26,8 @@ export function drawUniformBadge(ctx, t, {w = 256, h = 96} = {}) {
   ctx.roundRect(2, 2, w - 4, h - 4, radius);
   ctx.fill();
   ctx.stroke();
-  let size = Math.min(28, Math.floor(h / 1.6));
-  const font = px => `600 ${px}px system-ui, -apple-system, sans-serif`;
+  let size = Math.min(36, Math.floor(h / 1.6));
+  const font = px => `700 ${px}px system-ui, -apple-system, sans-serif`;
   ctx.font = font(size);
   const width = ctx.measureText(uiPlain(t)).width;
   if (width > w - 2 * padding) size = Math.max(1, Math.floor(size * (w - 2 * padding) / width));
