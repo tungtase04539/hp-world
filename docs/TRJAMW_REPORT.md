@@ -12,7 +12,13 @@ The preserved runtime test fixtures are byte-identical to BASE; the dedicated
 walk graph is blob 5261dd0d4918f2f7329ad28e5cb23c43f033b2af with six import
 paths adjusted. The shared historical graph remains unchanged.
 Fresh Windows BASE rep1 is required. Mac base1 was copied for a cross-platform
-check only. Envelope is not yet frozen and no candidate result is admitted.
+check only. Envelope is not yet frozen and no candidate matrix result is admitted.
+BASE rep1 completed all 66 jobs at T+15. The unchanged cross-platform
+comparator has zero changes / gateWorse / DMeanFailures across 54+36 rows.
+137/138 envelope units agree; T1 meanSpeed differs by one binary ULP:
+laptop 4.289989278645446 vs Mac 4.289989278645445.
+The 8.881784197001252e-16 cross-host difference does not widen any gate.
+A fresh laptop base2 was started at T+16; laptop-only envelope is pending.
 
 ## Frozen acceptance definitions
 M1_S=20, only M1. No retirement, cycles, impossible-exit or replanning change.
