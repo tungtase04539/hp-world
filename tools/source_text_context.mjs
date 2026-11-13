@@ -5,13 +5,48 @@ import {parse} from './gfx/patch_audit.mjs';
 export const normalizePlace = value => String(value).normalize('NFC').replace(/\s+/gu, ' ').trim().toLocaleUpperCase('vi');
 const keyOf = node => node?.computed ? (node.property?.type === 'Literal' ? String(node.property.value) : null) : node?.property?.name;
 const propertyKey = node => !node?.computed && node?.key?.type === 'Identifier' ? node.key.name : node?.key?.type === 'Literal' ? String(node.key.value) : null;
-const isFunction = node => /^(?:FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(node?.type);
+const isFunction = node => node?.type === 'FunctionDeclaration' || node?.type === 'FunctionExpression' || node?.type === 'ArrowFunctionExpression';
 const signName = name => /(?:Sign|Board|Band|Banner)$/.test(name || '') || /^(?:sign|board|band|banner|plate|plaque)$/.test(name || '');
-const merged = values => new Set(values.flatMap(v => [...(v?.origins || [])]));
-const value = (kind, fields = {}, origins = []) => ({kind, ...fields, origins: new Set(origins)});
-const containsSink = v => !!v && (['sign-function', 'canvas-function'].includes(v.kind) || v.maybeSign || v.kind === 'array' && v.items.some(containsSink) || v.kind === 'object' && [...v.props.values()].some(containsSink));
-const unknown = (reason, values = []) => value('unknown', {reason, maybeSign: values.some(containsSink)}, merged(values));
+const emptyOrigins = new Set(); // Internal provenance sets are read-only after construction.
+const merged = values => {
+  let origins;
+  for (const v of values) for (const origin of v?.origins || []) (origins ||= new Set()).add(origin);
+  return origins || emptyOrigins;
+};
+const value = (kind, fields = {}, origins = []) => {
+  // Flow values never mutate an origin set; unions always build a new one.
+  const result = {kind, ...fields, origins: origins instanceof Set ? origins : origins.length ? new Set(origins) : emptyOrigins};
+  if (['object', 'array', 'dom', 'canvas-context'].includes(kind)) {
+    const first = result.origins.values().next();
+    result.identity = first.done ? emptyOrigins : new Set([first.value]);
+  }
+  return result;
+};
+const containsSink = v => {
+  if (!v) return false;
+  if (['sign-function', 'canvas-function'].includes(v.kind) || v.maybeSign || v.kind === 'array' && v.items.some(containsSink)) return true;
+  if (v.kind === 'object') for (const item of v.props.values()) if (containsSink(item)) return true;
+  return false;
+};
+const unknown = (reason, values = []) => {
+  let identity;
+  for (const v of values) for (const origin of v?.identity || []) (identity ||= new Set()).add(origin);
+  return {kind: 'unknown', reason, maybeSign: values.some(containsSink), identity: identity || emptyOrigins, origins: merged(values)};
+};
 const uiIds = new Set(['hud', 'fps-hud', 'controls', 'control-hints']);
+
+// Each frame snapshots the caller's immutable binding stack. Defaults may add
+// bindings to their own frame without copying or changing a captured caller.
+class ArgumentFrame {
+  constructor(outer) { this.head = outer?.head; this.size = outer?.size || 0; }
+  get(binding) {
+    for (let entry = this.head; entry; entry = entry.parent) if (entry.binding === binding) return entry.input;
+  }
+  set(binding, input) {
+    if (this.get(binding) === undefined) this.size++;
+    this.head = {binding, input, parent: this.head};
+  }
+}
 
 // Only the named fields of these catalogues confer public-place authority.
 // Missing catalogues contribute nothing; malformed selectors are caller errors.
@@ -74,8 +109,8 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const start = error.pos || 0;
     return {records, signs, errors: [{start, end: start, ...location(start), reason: 'JavaScript parse error: ' + error.message}], state: 'error'};
   }
-  const nodes = [], parents = new Map(), scopes = new Map(), bindings = [], literalRecords = new Map();
-  const callsByFunction = new Map();
+  const nodes = [], parents = new Map(), scopes = new Map(), bindings = [], literalRecords = new Map(), owners = new Map(), functionRanges = new Map();
+  const nodesByFunction = new Map();
   const root = {parent: null, bindings: new Map(), function: true};
   function bind(scope, id, init, kind, declaration) {
     if (!id) return;
@@ -106,7 +141,9 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       scope = {parent: scope, bindings: new Map(), function: false};
       if (node.type === 'CatchClause') bind(scope, node.param, null, 'parameter', node);
     }
+    const begin = nodes.length;
     scopes.set(node, scope); nodes.push(node); parents.set(node, parent);
+    owners.set(node, isFunction(node) ? node : owners.get(parent));
     if (node.type === 'VariableDeclaration') for (const d of node.declarations) {
       let target = scope;
       if (node.kind === 'var') while (target.parent && !target.function) target = target.parent;
@@ -119,14 +156,37 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       if (Array.isArray(v)) v.forEach(n => collect(n, scope, node));
       else if (v?.type) collect(v, scope, node);
     }
+    if (isFunction(node)) functionRanges.set(node, {begin, end: nodes.length});
   }
   collect(ast, root);
-  for (const n of nodes) if (n.type === 'CallExpression') {
-    let fn = parents.get(n); while (fn && !isFunction(fn)) fn = parents.get(fn);
-    if (fn) { if (!callsByFunction.has(fn)) callsByFunction.set(fn, []); callsByFunction.get(fn).push(n); }
+  for (const n of nodes) {
+    const fn = owners.get(n);
+    if (fn) { if (!nodesByFunction.has(fn)) nodesByFunction.set(fn, []); nodesByFunction.get(fn).push(n); }
   }
-  const lookup = (name, node) => { for (let s = scopes.get(node); s; s = s.parent) if (s.bindings.has(name)) return s.bindings.get(name); return null; };
-  const globalWrites = new Set(), globalAssignments = new Map(), methodWrites = new Set();
+  // Collection is complete: lexical definitions (including misses) cannot
+  // change during flow analysis. Keep the requested name in the cache key;
+  // intrinsic checks can ask about several names at the same AST node.
+  const definitions = new Map();
+  const lookup = (name, node) => {
+    const cached = definitions.get(node);
+    for (let entry = cached; entry; entry = entry.next) if (entry.name === name) return entry.binding;
+    let binding = null;
+    for (let s = scopes.get(node); s; s = s.parent) if (s.bindings.has(name)) { binding = s.bindings.get(name); break; }
+    definitions.set(node, {name, binding, next: cached});
+    return binding;
+  };
+  const parameterPositions = new Map();
+  function parameterPosition(b) {
+    if (parameterPositions.has(b)) return parameterPositions.get(b);
+    const fn = b.declaration;
+    const position = {
+      index: fn.params.findIndex(p => p.start <= b.id.start && p.end >= b.id.end),
+      directIndex: fn.params.findIndex(p => (p.type === 'AssignmentPattern' ? p.left : p) === b.id),
+    };
+    parameterPositions.set(b, position);
+    return position;
+  }
+  const globalWrites = new Set(), globalAssignments = new Map(), methodWrites = new Set(), methodAssignments = new Map();
   const rootId = n => n?.type === 'MemberExpression' ? rootId(n.object) : n?.type === 'Identifier' ? n : null;
   for (const n of nodes) if (n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') {
     const lhs = n.left || n.argument, id = rootId(lhs), b = id && lookup(id.name, id);
@@ -136,7 +196,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     } else if (b) b.members.push(n);
   }
   const builtin = (name, n) => !lookup(name, n) && !globalWrites.has(name) && !methodWrites.has('globalThis:' + name) && !methodWrites.has('globalThis:*');
-  const uncertainBuiltinRoots = () => new Set(['document', 'Math', 'Object', 'globalThis']);
+  const uncertainBuiltinRoots = () => new Set(['document', 'Math', 'Object', 'globalThis', 'Number', 'String', 'Boolean', 'Array']);
   let intrinsicSteps = 0, intrinsicFlow = 0, intrinsicLimit = null;
   const intrinsicBudget = (n, seen) => {
     if (!seen.size) intrinsicFlow = 0;
@@ -155,7 +215,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       // Mutation discovery deliberately retains every possible intrinsic root.
       // Reassigning an alias must not erase an earlier write through that alias.
       if (b) return union([b.init, ...b.writes.map(w => w.right)]);
-      return new Set(['document', 'Math', 'Object', 'globalThis'].includes(n.name) ? [n.name] : []);
+      return new Set(['document', 'Math', 'Object', 'globalThis', 'Number', 'String', 'Boolean', 'Array'].includes(n.name) ? [n.name] : []);
     }
     if (n.type === 'MemberExpression') return memberBuiltinRoots(n.object, keyOf(n), seen);
     if (n.type === 'ArrayExpression') return union(n.elements);
@@ -176,7 +236,8 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (n.type === 'Identifier') {
       const b = lookup(n.name, n);
       if (b) return members([b.init, ...b.writes.map(w => w.right)]);
-      if (n.name === 'globalThis') return new Set(['document', 'Math', 'Object', 'globalThis'].filter(name => key === null || key === name));
+      if (['Number', 'String', 'Boolean', 'Array'].includes(n.name) && key === 'prototype') return new Set([n.name]);
+      if (n.name === 'globalThis') return new Set(['document', 'Math', 'Object', 'globalThis', 'Number', 'String', 'Boolean', 'Array'].filter(name => key === null || key === name));
     }
     if (n.type === 'ObjectExpression') return roots(n.properties.filter(p => key === null || propertyKey(p) === null || propertyKey(p) === key).map(p => p.value || p.argument));
     if (n.type === 'ArrayExpression') return roots(key === null ? n.elements : [n.elements[Number(key)]]);
@@ -189,7 +250,12 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   for (const n of nodes) {
     const lhs = n.type === 'AssignmentExpression' ? n.left : n.type === 'UpdateExpression' ? n.argument : null;
     if (lhs?.type === 'MemberExpression') {
-      for (const target of builtinRoots(lhs.object)) methodWrites.add(target + ':' + (keyOf(lhs) ?? '*'));
+      for (const target of builtinRoots(lhs.object)) {
+        const method = target + ':' + (keyOf(lhs) ?? '*');
+        methodWrites.add(method);
+        if (!methodAssignments.has(method)) methodAssignments.set(method, []);
+        if (n.right) methodAssignments.get(method).push(n.right);
+      }
     }
     if (n.type === 'CallExpression') for (const arg of n.arguments) {
       for (const target of builtinRoots(arg)) methodWrites.add(target + ':*'); // escaping a builtin object prevents proof of a pristine method
@@ -209,9 +275,73 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   // Operation budgets bound even cyclic or highly shared input. Exhaustion
   // withdraws every proof and reports an error; it never approves a large file.
   // Cache only fully resolved values after mutation discovery is complete.
+  const arrayMethods = new Set(['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'copyWithin', 'fill', 'map', 'filter', 'forEach', 'find', 'findIndex', 'some', 'every', 'reduce', 'reduceRight', 'join', 'includes', 'indexOf', 'slice', 'concat', 'at']);
+  const numericMath = new Set(['abs', 'acos', 'acosh', 'asin', 'asinh', 'atan', 'atan2', 'atanh', 'cbrt', 'ceil', 'clz32', 'cos', 'cosh', 'exp', 'expm1', 'floor', 'fround', 'hypot', 'imul', 'log', 'log10', 'log1p', 'log2', 'max', 'min', 'pow', 'round', 'sign', 'sin', 'sinh', 'sqrt', 'tan', 'tanh', 'trunc']);
+  const numericBinary = new Map([
+    ['-', (a,b) => a-b], ['*', (a,b) => a*b], ['/', (a,b) => a/b], ['%', (a,b) => a%b], ['**', (a,b) => a**b],
+    ['<', (a,b) => a<b], ['<=', (a,b) => a<=b], ['>', (a,b) => a>b], ['>=', (a,b) => a>=b],
+    ['===', (a,b) => a===b], ['!==', (a,b) => a!==b], ['==', (a,b) => a==b], ['!=', (a,b) => a!=b],
+    ['&', (a,b) => a&b], ['|', (a,b) => a|b], ['^', (a,b) => a^b], ['<<', (a,b) => a<<b], ['>>', (a,b) => a>>b], ['>>>', (a,b) => a>>>b],
+  ]);
+  const emptyArguments = new ArgumentFrame(), functionSummaries = new Map();
+  function functionSummary(fn) {
+    if (functionSummaries.has(fn)) return functionSummaries.get(fn);
+    const statements = fn.body.type === 'BlockStatement' ? fn.body.body : null;
+    const returned = statements ? statements.length && statements.at(-1).type === 'ReturnStatement' && statements.at(-1).argument : fn.body;
+    let pure = true;
+    if (statements) for (let i = 0; i + 1 < statements.length; i++) {
+      const s = statements[i];
+      if (s.type !== 'FunctionDeclaration' && !(s.type === 'VariableDeclaration' && s.kind === 'const')) { pure = false; break; }
+    }
+    const summary = {returned, pure};
+    functionSummaries.set(fn, summary);
+    return summary;
+  }
+  function callArguments(fn, call, outer = emptyArguments, closure = outer, depth = 0, seen = []) {
+    const args = new ArgumentFrame(closure);
+    function assign(pattern, input) {
+      if (!pattern) return;
+      if (pattern.type === 'Identifier') { const b = lookup(pattern.name, pattern); args.set(b, b?.mutated ? unknown('Reassigned binding ' + b.name, [input.kind === 'argument' ? evalText(input.node, depth + 1, seen, input.outer) : input]) : input); }
+      else if (pattern.type === 'AssignmentPattern') assign(pattern.left, input.kind === 'missing' ? evalText(pattern.right, depth + 1, seen, args) : input);
+      else if (input.kind === 'argument') assign(pattern, evalText(input.node, depth + 1, seen, input.outer));
+      else if (pattern.type === 'ObjectPattern') for (const p of pattern.properties) {
+        const key = propertyKey(p), item = input.kind === 'object' && !containerWritten(input) ? input.props.get(key) : null;
+        assign(p.value || p.argument, item || unknown('Unresolved parameter property ' + key, [input]));
+      }
+      else if (pattern.type === 'ArrayPattern') pattern.elements.forEach((p,i) => assign(p, input.kind === 'array' && !containerWritten(input) ? input.items[i] || unknown('Missing parameter element') : unknown('Unresolved parameter element', [input])));
+      else assign(pattern.argument, unknown('Unsupported parameter pattern', [input]));
+    }
+    const spread = call.arguments.findIndex(a => a.type === 'SpreadElement');
+    fn.params.forEach((p,i) => assign(p, spread >= 0 && i >= spread ? unknown('Unresolved spread argument in local call', [evalText(call.arguments[spread].argument, depth + 1, seen, outer)]) : call.arguments[i] ? value('argument', {node: call.arguments[i], outer}) : value('missing')));
+    return args;
+  }
   const evaluated = new WeakMap(), evaluatedRoots = new WeakMap(), discoveryRoots = new WeakMap(); let flowSteps = 0, fileSteps = 0, limitNode = null;
-  const resolved = v => v.kind !== 'unknown' && (v.kind !== 'array' || v.items.every(resolved)) && (v.kind !== 'object' || [...v.props.values()].every(resolved));
-  function evalText(n, depth = 0, seen = new Set(), args = new Map()) {
+  const literalValues = new WeakMap(), memberValues = new WeakMap(), staticShapes = new WeakMap(), staticValues = new WeakMap(), resolvedValues = new WeakMap();
+  const resolved = v => {
+    if (v.kind === 'unknown') return false;
+    if (v.kind !== 'array' && v.kind !== 'object') return true;
+    if (resolvedValues.has(v)) return resolvedValues.get(v);
+    let result = v.kind !== 'array' || v.items.every(resolved);
+    if (result && v.kind === 'object') for (const item of v.props.values()) if (!resolved(item)) { result = false; break; }
+    resolvedValues.set(v, result);
+    return result;
+  };
+  // These trees contain no references, calls or functions, so neither argument
+  // frames nor mutation discovery can affect them. Depth remains part of the
+  // key, and replay charges the exact original evaluation work to both budgets.
+  function staticShape(n) {
+    if (!n) return false;
+    if (staticShapes.has(n)) return staticShapes.get(n);
+    let result = n.type === 'Literal';
+    if (n.type === 'ArrayExpression') result = n.elements.every(staticShape);
+    if (n.type === 'ObjectExpression') result = n.properties.every(p => p.type === 'Property' && propertyKey(p) !== null && p.kind === 'init' && staticShape(p.value));
+    if (n.type === 'TemplateLiteral') result = n.expressions.every(staticShape);
+    if (n.type === 'UnaryExpression') result = staticShape(n.argument);
+    if (n.type === 'BinaryExpression') result = staticShape(n.left) && staticShape(n.right);
+    staticShapes.set(n, result);
+    return result;
+  }
+  function evalText(n, depth = 0, seen = [], args = emptyArguments) {
     const rootEvaluation = depth === 0 && !args.size;
     const roots = discoveringWrites ? discoveryRoots : evaluatedRoots;
     if (depth === 0) flowSteps = 0;
@@ -219,20 +349,42 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       if (n && roots.has(n)) return roots.get(n);
     }
     if (!discoveringWrites && !args.size && n && evaluated.has(n)) return evaluated.get(n);
+    const staticContext = (discoveringWrites || args.size) && (n?.type === 'ArrayExpression' || n?.type === 'ObjectExpression');
+    const cached = staticContext && n && staticValues.get(n)?.get(depth);
+    if (cached && !seen.includes(n) && fileSteps + cached.steps <= 4000000 && flowSteps + cached.steps <= 4096) {
+      fileSteps += cached.steps; flowSteps += cached.steps;
+      if (rootEvaluation) roots.set(n, cached.result);
+      return cached.result;
+    }
+    const begin = fileSteps;
     if (++fileSteps > 4000000) { limitNode ||= n; return unknown('Source constant-flow file limit'); }
     if (++flowSteps > 4096) return unknown('Source constant-flow operation limit');
-    const result = evaluate(n, depth, seen, args);
+    let result;
+    if (!n || depth > 14 || seen.includes(n)) result = unknown('Flow limit or cyclic binding');
+    else {
+      seen.push(n);
+      try { result = evaluate(n, depth, seen, args); }
+      finally { seen.pop(); }
+    }
     if (!discoveringWrites && !args.size && n && resolved(result)) evaluated.set(n, result);
+    if (staticContext && n && n.type !== 'Literal' && resolved(result) && staticShape(n)) {
+      if (!staticValues.has(n)) staticValues.set(n, new Map());
+      staticValues.get(n).set(depth, {result, steps: fileSteps - begin});
+    }
     if (rootEvaluation && n) roots.set(n, result);
     return result;
   }
   function evaluate(n, depth, seen, args) {
-    if (!n || depth > 14 || seen.has(n)) return unknown('Flow limit or cyclic binding');
-    seen = new Set(seen).add(n);
     const ev = x => evalText(x, depth + 1, seen, args);
     if (n.type === 'Literal') {
-      if (typeof n.value === 'string') return value('text', {text: n.value, escaped: /\\/.test(source.slice(n.start + 1, n.end - 1))}, [n]);
-      return value('scalar', {text: n.value}, [n]);
+      let result = literalValues.get(n);
+      if (!result) {
+        result = typeof n.value === 'string'
+          ? value('text', {text: n.value, escaped: /\\/.test(source.slice(n.start + 1, n.end - 1))}, [n])
+          : value('scalar', {text: n.value}, [n]);
+        literalValues.set(n, result);
+      }
+      return result;
     }
     if (n.type === 'TemplateLiteral') {
       const parts = n.quasis.map(q => value('text', {text: q.value.cooked ?? q.value.raw, escaped: /\\/.test(q.value.raw)}, [q]));
@@ -242,10 +394,21 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     }
     if (n.type === 'Identifier') {
       const b = lookup(n.name, n);
-      if (args.has(b)) return args.get(b);
+      const input = args.get(b);
+      if (input !== undefined) {
+        if (input.kind !== 'argument') return input;
+        if (input.cached) return input.cached;
+        const result = evalText(input.node, depth + 1, seen, input.outer);
+        if (resolved(result)) input.cached = result;
+        return result;
+      }
       if (b) {
         if (b.mutated) return unknown('Reassigned binding ' + b.name, [b.init ? ev(b.init) : null, ...b.writes.map(w => w.right ? ev(w.right) : null)]);
-        if (!b.init) return unknown('Unresolved binding ' + b.name);
+        if (!b.init) {
+          let result = literalValues.get(n);
+          if (!result) literalValues.set(n, result = unknown('Unresolved binding ' + b.name));
+          return result;
+        }
         if (b.id.start > n.start && b.kind !== 'function') return unknown('Binding read before initialization: ' + b.name);
         return ev(b.init);
       }
@@ -254,13 +417,18 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         if (writes.length === 1 && writes[0].operator === '=') return ev(writes[0].right);
         return unknown('Reassigned global binding ' + n.name, writes.map(w => w.right ? ev(w.right) : null));
       }
-      if (builtin(n.name, n) && ['Error', 'TypeError', 'RangeError', 'document', 'globalThis', 'Object', 'console', 'Math'].includes(n.name)) return value('builtin', {name: n.name});
-      if (signName(n.name)) return value('sign-function', {name: n.name});
-      return unknown('Unbound identifier ' + n.name);
+      let result = literalValues.get(n);
+      if (!result) {
+        result = builtin(n.name, n) && ['Error', 'TypeError', 'RangeError', 'document', 'globalThis', 'Object', 'console', 'Math', 'Number', 'String', 'Boolean', 'Array'].includes(n.name)
+          ? value('builtin', {name: n.name}) : signName(n.name) ? value('sign-function', {name: n.name}) : unknown('Unbound identifier ' + n.name);
+        literalValues.set(n, result);
+      }
+      return result;
     }
-    if (isFunction(n)) return value('function', {node: n});
+    if (isFunction(n)) return value('function', {node: n, closure: args});
     if (n.type === 'ArrayExpression') {
       const items = n.elements.map(ev);
+      if (n.elements.some(e => e?.type === 'SpreadElement')) return unknown('Array spread in text flow', items);
       return value('array', {items}, [n, ...merged(items)]);
     }
     if (n.type === 'ObjectExpression') {
@@ -268,7 +436,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       for (const p of n.properties) {
         const v = p.type === 'Property' ? ev(p.value) : unknown('Object spread', [ev(p.argument)]); all.push(v);
         const key = propertyKey(p);
-        if (key === null || p.kind !== 'init' || p.method) return unknown('Computed/spread/method object flow', all);
+        if (key === null || p.kind !== 'init') return unknown('Computed/spread/method object flow', all);
         props.set(key, v);
       }
       return value('object', {props}, [n, ...merged(all)]);
@@ -277,13 +445,17 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       const obj = ev(n.object), key = keyOf(n);
       if (key === null || n.computed && n.property?.type !== 'Literal') return unknown('Computed member in text flow', [obj]);
       if (!discoveringWrites && obj.kind === 'dom') {
-        const writes = writesToContainers.filter(w => intersects(w.container, obj) && (w.key === key || w.key === null));
+        const writes = containerWrites(obj).filter(w => w.key === key || w.key === null);
         if (writes.length && !['textContent', 'innerText'].includes(key)) return unknown('Reassigned DOM member ' + key, [obj, ...writes.map(w => w.assigned)]);
       }
+      if (obj.kind === 'array' && arrayMethods.has(key) && !pristineMethod(key, 'Array')) return unknown('Reassigned array intrinsic', [obj, ...(methodAssignments.get('Array:' + key) || []).map(ev), ...(methodAssignments.get('Array:*') || []).map(ev)]);
+      if (obj.kind === 'array' && arrayMethods.has(key) && builtin('Array', n) && pristineMethod(key, 'Array') && !containerWrites(obj).some(w => w.key === key || w.key === null)) return value('array-method', {name: key, receiver: obj});
       // Member writes through aliases invalidate static containers, not just
       // the spelling used to declare them. DOM text writes are read separately.
       if (obj.kind === 'object' || obj.kind === 'array') {
-        if (containerWritten(obj)) return unknown('Mutated array/object text flow', [obj, ...writesToContainers.filter(w => intersects(w.container, obj)).map(w => w.assigned)]);
+        const writes = discoveringWrites ? [] : containerWrites(obj).filter(w => w.key === null || w.key === key || obj.kind === 'array' && /^\d+$/.test(key) && w.key === undefined);
+        if (writes.length === 1 && writes[0].node?.operator === '=' && writes[0].node.start < n.start && !conditionalWrite(writes[0].node) && isFunction(writes[0].node.right)) return ev(writes[0].node.right);
+        if (writes.length) return unknown('Mutated array/object text flow', [obj, ...writes.map(w => w.assigned)]);
         const item = obj.kind === 'object' ? obj.props.get(key) : obj.items[/^\d+$/.test(key) ? Number(key) : -1];
         return item || unknown('Unknown property ' + key, [obj]);
       }
@@ -293,24 +465,74 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         return unknown('Ambiguous DOM text value', [obj]);
       }
       if (obj.kind === 'builtin' && obj.name === 'globalThis' && key === 'document' && builtin('document', n)) return value('builtin', {name: 'document'});
-      if (obj.kind === 'builtin' && obj.name === 'Math' && key === 'sign' && pristineMethod(key, 'Math')) return value('builtin', {name: 'Math.sign'});
+      if (obj.kind === 'builtin' && obj.name === 'Math' && pristineMethod(key, 'Math')) {
+        if (numericMath.has(key)) return value('builtin', {name: 'Math.' + key});
+        if (['E', 'PI', 'LN2', 'LN10', 'LOG2E', 'LOG10E', 'SQRT1_2', 'SQRT2'].includes(key)) return value('scalar', {text: Math[key]});
+      }
+      if (obj.kind === 'scalar' && typeof obj.text === 'number' && key === 'toFixed' && builtin('Number', n) && pristineMethod(key, 'Number')) return value('numeric-format', {receiver: obj});
       if (obj.kind === 'builtin' && obj.name === 'Object' && key === 'freeze' && pristineMethod(key, 'Object')) return value('builtin', {name: 'Object.freeze'});
       if (obj.kind === 'builtin' && obj.name === 'document' && ['createElement', 'createElementNS', 'getElementById', 'querySelector'].includes(key) && pristineMethod(key)) return value('builtin', {name: 'document.' + key});
       if (obj.kind === 'dom' && ['canvas', 'hud'].includes(obj.tag) && key === 'getContext') return value('canvas-factory', {canvas: obj});
-      if (['fillText', 'strokeText'].includes(key)) return value('canvas-function', {receiver: n.object, method: key});
-      if (signName(key) && !n.computed) return value('sign-function', {name: key});
-      return unknown('Unresolved member ' + key, [obj]);
+      const cached = memberValues.get(n);
+      if (cached?.object === obj) return cached.result;
+      let result;
+      if (['fillText', 'strokeText'].includes(key)) result = value('canvas-function', {receiver: n.object, method: key});
+      else if (signName(key) && !n.computed) result = value('sign-function', {name: key});
+      // A property of a possibly callable receiver is not that receiver itself.
+      // Preserve uncertainty only for invocation adapters of an actual sink.
+      else {
+        result = unknown('Unresolved member ' + key, [obj]);
+        result.maybeSign = ['call', 'apply', 'bind'].includes(key) && containsSink(obj);
+      }
+      memberValues.set(n, {object: obj, result});
+      return result;
     }
     if (n.type === 'BinaryExpression' && n.operator === '+') {
       const left = ev(n.left), right = ev(n.right);
       if ([left, right].every(v => ['text', 'scalar'].includes(v.kind))) return value(typeof left.text === 'string' || typeof right.text === 'string' ? 'text' : 'scalar', {text: left.text + right.text, escaped: left.escaped || right.escaped}, merged([left, right]));
       return unknown('Dynamic concatenation in text flow', [left, right]);
     }
+    if (n.type === 'BinaryExpression' && numericBinary.has(n.operator)) {
+      const left = ev(n.left), right = ev(n.right);
+      if ([left, right].every(v => v.kind === 'scalar' && ['number', 'boolean'].includes(typeof v.text))) {
+        const text = numericBinary.get(n.operator)(left.text, right.text);
+        if (typeof text === 'boolean' || Number.isFinite(text)) return value('scalar', {text, escaped: left.escaped || right.escaped}, merged([left, right]));
+      }
+      return unknown('Unresolved numeric operation in text flow', [left, right]);
+    }
+    if (n.type === 'UnaryExpression' && ['+', '-', '!', '~'].includes(n.operator)) {
+      const input = ev(n.argument);
+      if (input.kind === 'scalar' && ['number', 'boolean'].includes(typeof input.text)) {
+        const text = n.operator === '+' ? +input.text : n.operator === '-' ? -input.text : n.operator === '!' ? !input.text : ~input.text;
+        if (typeof text === 'boolean' || Number.isFinite(text)) return value('scalar', {text, escaped: input.escaped}, input.origins);
+      }
+      return unknown('Unresolved numeric operation in text flow', [input]);
+    }
+    if (n.type === 'AwaitExpression') {
+      const awaited = ev(n.argument);
+      return awaited.kind === 'local-promise' ? awaited.result : unknown('Unsupported syntax AwaitExpression', [awaited]);
+    }
     if (n.type === 'ConditionalExpression' || n.type === 'LogicalExpression') return unknown('Branch-dependent sign text', [ev(n.consequent || n.left), ev(n.alternate || n.right)]);
     if (n.type === 'CallExpression' || n.type === 'NewExpression') {
       const callee = ev(n.callee);
       if (callee.kind === 'canvas-factory' && n.type === 'CallExpression' && n.arguments.length === 1 && ev(n.arguments[0]).text === '2d') return value('canvas-context', {canvas: callee.canvas}, [n]);
       if (callee.kind === 'builtin') {
+        if (callee.name.startsWith('Math.') && numericMath.has(callee.name.slice(5))) {
+          const inputs = n.arguments.map(ev);
+          if (inputs.every(v => v.kind === 'scalar' && typeof v.text === 'number' && Number.isFinite(v.text))) {
+            const text = Math[callee.name.slice(5)](...inputs.map(v => v.text));
+            if (Number.isFinite(text)) return value('scalar', {text, escaped: inputs.some(v => v.escaped)}, merged(inputs));
+          }
+          return unknown('Unresolved numeric Math input', inputs);
+        }
+        if (['Number', 'String', 'Boolean'].includes(callee.name) && n.type === 'CallExpression' && n.arguments.length === 1) {
+          const input = ev(n.arguments[0]);
+          if (['scalar', 'text'].includes(input.kind)) {
+            const text = callee.name === 'Number' ? Number(input.text) : callee.name === 'String' ? String(input.text) : Boolean(input.text);
+            if (typeof text !== 'number' || Number.isFinite(text)) return value(typeof text === 'string' ? 'text' : 'scalar', {text, escaped: input.escaped}, input.origins);
+          }
+          return unknown('Unresolved scalar conversion', [input]);
+        }
         if (callee.name === 'Object.freeze' && n.arguments.length === 1) return ev(n.arguments[0]);
         if (callee.name === 'document.createElement' && n.callee.type === 'MemberExpression' && n.arguments.length === 1) {
           const tag = ev(n.arguments[0]);
@@ -323,8 +545,24 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
           if (uiIds.has(id) && (callee.name.endsWith('getElementById') || selector.text === '#' + id)) return value('dom', {tag: 'hud', id}, [n]);
         }
       }
+      if (n.type === 'CallExpression' && callee.kind === 'numeric-format' && n.arguments.length <= 1) {
+        const digits = n.arguments.length ? ev(n.arguments[0]) : value('scalar', {text: 0});
+        if (digits.kind === 'scalar' && Number.isInteger(digits.text) && digits.text >= 0 && digits.text <= 100 && Number.isFinite(callee.receiver.text)) return value('text', {text: callee.receiver.text.toFixed(digits.text), escaped: callee.receiver.escaped || digits.escaped}, merged([callee.receiver, digits]));
+        return unknown('Unresolved numeric format', [callee.receiver, digits]);
+      }
+      if (n.type === 'CallExpression' && callee.kind === 'function') {
+        const fn = callee.node, {returned, pure} = functionSummary(fn);
+        if (returned && pure && !fn.generator) {
+          const inner = callArguments(fn, n, args, callee.closure, depth, seen);
+          const result = evalText(returned, depth + 1, seen, inner);
+          if (['array', 'object'].includes(result.kind)) return unknown('Unsupported local container return', [result]);
+          return fn.async ? value('local-promise', {result}, result.origins) : result;
+        }
+      }
       if (n.type === 'CallExpression' && (keyOf(n.callee) === 'some' && prefixCallback(n.arguments[0]) || callee.kind === 'function' && purePrefixFunction(callee.node))) return unknown('Classification predicate result is not literal text');
-      return unknown('Unsupported call in text flow', [callee, ...n.arguments.map(ev)]);
+      const result = unknown('Unsupported call in text flow', [callee, ...n.arguments.map(ev)]);
+      result.maybeSign = n.arguments.some(a => containsSink(ev(a)));
+      return result;
     }
     const children = ['argument', 'expression', 'left', 'right', 'quasi'].map(k => n[k]).filter(Boolean);
     if (n.expressions) children.push(...n.expressions);
@@ -334,16 +572,171 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     for (let p = parents.get(node); p && !isFunction(p); p = parents.get(p)) if (/^(?:IfStatement|ConditionalExpression|LogicalExpression|SwitchCase|ForStatement|ForOfStatement|ForInStatement|WhileStatement|DoWhileStatement|TryStatement)$/.test(p.type)) return true;
     return false;
   };
-  const sameOrigins = (a, b) => a?.origins?.size && a.origins.size === b.origins.size && [...a.origins].every(x => b.origins.has(x));
+  const sameOrigins = (a, b) => {
+    if (!a?.origins?.size || a.origins.size !== b.origins.size) return false;
+    for (const origin of a.origins) if (!b.origins.has(origin)) return false;
+    return true;
+  };
   // Avoid recursive mutation discovery while evaluating a write receiver.
   let discoveringWrites = false;
-  const writesToContainers = [];
-  const intersects = (a, b) => [...(a?.origins || [])].some(x => b.origins.has(x));
-  function containerWritten(v) { return !discoveringWrites && writesToContainers.some(w => intersects(w.container, v)); }
+  const writesToContainers = [], writesByIdentity = new Map(), writeOrder = new Map();
+  function addContainerWrite(write) {
+    writeOrder.set(write, writesToContainers.length);
+    writesToContainers.push(write);
+    for (const origin of write.container?.identity || write.container?.origins || []) {
+      if (!writesByIdentity.has(origin)) writesByIdentity.set(origin, []);
+      writesByIdentity.get(origin).push(write);
+    }
+  }
+  function containerWrites(v) {
+    const identities = v?.identity || v?.origins;
+    if (!identities?.size) return [];
+    if (identities.size === 1) return writesByIdentity.get(identities.values().next().value) || [];
+    const writes = new Set();
+    for (const identity of identities) for (const write of writesByIdentity.get(identity) || []) writes.add(write);
+    return [...writes].sort((a, b) => writeOrder.get(a) - writeOrder.get(b));
+  }
+  function containerWritten(v) { return !discoveringWrites && containerWrites(v).length > 0; }
   discoveringWrites = true;
   for (const n of nodes) {
-    if ((n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') && (n.left || n.argument)?.type === 'MemberExpression') writesToContainers.push({container: evalText((n.left || n.argument).object), key: keyOf(n.left || n.argument), assigned: n.right ? evalText(n.right) : null});
-    if (n.type === 'CallExpression' && ['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'copyWithin', 'fill'].includes(keyOf(n.callee))) writesToContainers.push({container: evalText(n.callee.object), assigned: unknown('Mutating array method', n.arguments.map(a => evalText(a)))});
+    if ((n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') && (n.left || n.argument)?.type === 'MemberExpression') addContainerWrite({node: n, container: evalText((n.left || n.argument).object), key: keyOf(n.left || n.argument), assigned: n.right ? evalText(n.right) : null});
+    if (n.type === 'CallExpression' && ['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'copyWithin', 'fill'].includes(keyOf(n.callee))) addContainerWrite({container: evalText(n.callee.object), assigned: unknown('Mutating array method', n.arguments.map(a => evalText(a)))});
+  }
+  // A const container is not an immutable table after an unknown consumer can
+  // mutate it. Local consumers must prove that they preserve their inputs.
+  const safeContainerFunctions = new WeakMap();
+  function preservesContainers(fn, index, shape, seen = new Set()) {
+    if (purePrefixFunction(fn)) return true;
+    const cache = safeContainerFunctions.get(fn);
+    const cacheKey = index + ':' + shape.start + ':' + shape.end;
+    if (cache?.has(cacheKey)) return cache.get(cacheKey);
+    if (seen.has(fn) || seen.size > 14) return false;
+    seen = new Set(seen).add(fn);
+    const targets = new Set();
+    function parameters(n) {
+      if (!n) return;
+      if (n.type === 'Identifier') targets.add(lookup(n.name, n));
+      else if (n.type === 'AssignmentPattern') parameters(n.left);
+      else if (n.type === 'ObjectPattern') n.properties.forEach(p => parameters(p.value || p.argument));
+      else if (n.type === 'ArrayPattern') n.elements.forEach(parameters);
+      else if (n.type === 'RestElement') parameters(n.argument);
+    }
+    parameters(fn.params[index]);
+    function inputShape(n, visited = new Set()) {
+      if (!n || visited.has(n) || visited.size > 14) return null;
+      visited = new Set(visited).add(n);
+      if (n.type === 'Identifier') { const b = lookup(n.name, n); return targets.has(b) ? shape : b && !b.mutated ? inputShape(b.init, visited) : null; }
+      if (n.type === 'MemberExpression') {
+        const object = inputShape(n.object, visited), key = keyOf(n);
+        if (key === null || !object) return null;
+        if (object.type === 'ArrayExpression' && object.elements.some(e => e?.type === 'SpreadElement')) return null;
+        const child = object.type === 'ArrayExpression' ? object.elements[Number(key)] : object.type === 'ObjectExpression' ? object.properties.find(p => p.type === 'Property' && propertyKey(p) === key)?.value : null;
+        const plainObject = object.type === 'ObjectExpression' && object.properties.every(p => p.type === 'Property' && !p.computed && p.kind === 'init' && propertyKey(p) !== '__proto__');
+        if (!child && plainObject && builtin('Object', n) && pristineMethod(key, 'Object') && !(key in Object.prototype)) return {type: 'Literal', value: undefined};
+        return inputShape(child, visited);
+      }
+      if (['UnaryExpression', 'BinaryExpression', 'TemplateLiteral'].includes(n.type)) return {type: 'Literal', value: 0}; // these operators produce primitives, never container aliases
+      return ['Literal', 'ObjectExpression', 'ArrayExpression'].includes(n.type) ? n : null;
+    }
+    function aliasesInput(n, visited = new Set()) {
+      if (!n || visited.has(n) || visited.size > 14) return !!n;
+      visited = new Set(visited).add(n);
+      if (n.type === 'Identifier') { const b = lookup(n.name, n); return targets.has(b) || !!b && aliasesInput(b.init, visited); }
+      if (n.type === 'MemberExpression') {
+        const projected = inputShape(n);
+        if (projected?.type === 'Literal' && (projected.value === null || ['undefined', 'string', 'number', 'boolean'].includes(typeof projected.value))) return false;
+        return aliasesInput(n.object, visited);
+      }
+      if (n.type === 'ObjectExpression') return n.properties.some(p => aliasesInput(p.value || p.argument, visited));
+      if (n.type === 'ArrayExpression') return n.elements.some(p => aliasesInput(p, visited));
+      if (n.type === 'CallExpression') return n.arguments.some(a => aliasesInput(a, visited));
+      if (n.type === 'ConditionalExpression') return aliasesInput(n.consequent, visited) || aliasesInput(n.alternate, visited);
+      if (n.type === 'LogicalExpression') return aliasesInput(n.left, visited) || aliasesInput(n.right, visited);
+      return false;
+    }
+    const summary = functionSummary(fn);
+    if (!summary.containerOperations) {
+      const range = functionRanges.get(fn), operations = [];
+      for (let i = range.begin; i < range.end; i++) {
+        const n = nodes[i];
+        if (n.type === 'CallExpression' || n.type === 'NewExpression' ||
+          (n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') && (n.left || n.argument)?.type === 'MemberExpression') operations.push(n);
+      }
+      summary.containerOperations = operations;
+    }
+    const safe = summary.containerOperations.every(n => {
+      // Nested callbacks can close over this input as well.
+      if ((n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') && (n.left || n.argument)?.type === 'MemberExpression') return !aliasesInput((n.left || n.argument).object);
+      const inputs = n.arguments.map((a,i) => aliasesInput(a) ? i : -1).filter(i => i >= 0);
+      if (!inputs.length && !aliasesInput(n.callee.object)) return true;
+      const c = evalText(n.callee);
+      if (['builtin', 'canvas-function', 'numeric-format'].includes(c.kind)) return true;
+      return c.kind === 'function' && inputs.every(i => preservesContainers(c.node, i, inputShape(n.arguments[i]) || shape, seen));
+    });
+    if (!safeContainerFunctions.has(fn)) safeContainerFunctions.set(fn, new Map());
+    safeContainerFunctions.get(fn).set(cacheKey, safe);
+    return safe;
+  }
+  function allocation(n, seen = new Set()) {
+    if (!n || seen.has(n) || seen.size > 14) return null;
+    seen = new Set(seen).add(n);
+    if (['ArrayExpression', 'ObjectExpression'].includes(n.type)) return n;
+    if (n.type === 'Identifier') { const b = lookup(n.name, n); return b && !b.mutated ? allocation(b.init, seen) : null; }
+    if (n.type === 'MemberExpression') {
+      const object = allocation(n.object, seen), key = keyOf(n);
+      if (key === null || !object) return null;
+      const child = object.type === 'ArrayExpression' ? object.elements[Number(key)] : object.properties.find(p => p.type === 'Property' && propertyKey(p) === key)?.value;
+      return allocation(child, seen);
+    }
+    if (n.type === 'CallExpression' && evalText(n.callee).name === 'Object.freeze') return allocation(n.arguments[0], seen);
+    return null;
+  }
+  // Mutation discovery keeps all possible container roots of an alias. A
+  // reassignment or a long alias must not hide a write to an earlier table.
+  let escapeSteps = 0;
+  const allocationEntries = new WeakMap(), allocationQueue = new Set();
+  function allocationEntry(node) {
+    if (!node) return null;
+    if (!allocationEntries.has(node)) {
+      const entry = {node, roots: new Set(), parents: new Set()};
+      allocationEntries.set(node, entry); allocationQueue.add(entry);
+    }
+    return allocationEntries.get(node);
+  }
+  function possibleAllocations(n) {
+    const root = allocationEntry(n);
+    // A monotone worklist closes cycles and shared subgraphs once. Recursive
+    // branch expansion must not spend the file budget exponentially.
+    while (allocationQueue.size) {
+      const entry = allocationQueue.values().next().value; allocationQueue.delete(entry);
+      const node = entry.node;
+      if (++escapeSteps > 4000000) { limitNode ||= node; allocationQueue.clear(); break; }
+      let children = [], changed = false;
+      const depend = child => { const c = allocationEntry(child); if (c) c.parents.add(entry); return c; };
+      if (node.type === 'ArrayExpression' || node.type === 'ObjectExpression') {
+        if (!entry.roots.has(node)) { entry.roots.add(node); changed = true; }
+      } else if (node.type === 'Identifier') { const b = lookup(node.name, node); if (b) children = [b.init, ...b.writes.map(w => w.right)]; }
+      else if (node.type === 'ConditionalExpression') children = [node.consequent, node.alternate];
+      else if (node.type === 'LogicalExpression') children = [node.left, node.right];
+      else if (node.type === 'CallExpression') children = node.arguments;
+      else if (node.type === 'MemberExpression') {
+        const object = depend(node.object), key = keyOf(node);
+        children = [...(object?.roots || [])].flatMap(o => o.type === 'ArrayExpression' ? key === null ? o.elements : [o.elements[Number(key)]] : o.properties.filter(p => p.type === 'Property' && (key === null || propertyKey(p) === key)).map(p => p.value));
+      }
+      for (const child of children) for (const at of depend(child)?.roots || []) if (!entry.roots.has(at)) { entry.roots.add(at); changed = true; }
+      if (changed) for (const parent of entry.parents) allocationQueue.add(parent);
+    }
+    return [...(root?.roots || [])];
+  }
+  for (const n of nodes) if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+    const containers = n.arguments.flatMap((a,index) => { const at = allocation(a); return (at ? [at] : possibleAllocations(a)).map(at => ({at, index})); });
+    if (!containers.length) continue;
+    const c = evalText(n.callee);
+    if (['builtin', 'canvas-function', 'numeric-format', 'array-method'].includes(c.kind)) continue;
+    for (const {at, index} of containers) {
+      if (c.kind === 'function' && preservesContainers(c.node, index, at)) continue;
+      addContainerWrite({node: n, container: value('container', {identity: new Set([at])}, [at]), key: null, assigned: unknown('Container escapes to an unproved consumer')});
+    }
   }
   discoveringWrites = false;
   const provenUses = new Set();
@@ -355,14 +748,19 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     }
   };
   const signOrigins = new Set();
-  function sign(v, expression, at, reason) {
+  function sign(v, expression, at, reason, via = null) {
     for (const origin of v.origins) signOrigins.add(origin);
+    if (v.kind === 'scalar' && (typeof v.text === 'boolean' || typeof v.text === 'number' && Number.isFinite(v.text))) v = value('text', {text: String(v.text), escaped: v.escaped}, v.origins);
     const unknownInput = v.kind !== 'text' || v.escaped;
     const r = {...span(expression || at), text: v.kind === 'text' ? v.text : null, context: 'sign', unknown: unknownInput,
       reason: v.escaped ? 'Escaped sign input requires review' : unknownInput ? v.reason || 'Non-string sign input' : reason,
-      sink: sink(at), origins: [...v.origins].map(span), publicPlace: v.kind === 'text' && places.has(normalizePlace(v.text))};
+      sink: sink(at), ...(via ? {via: sink(via)} : {}), origins: [...v.origins].map(span), publicPlace: v.kind === 'text' && places.has(normalizePlace(v.text))};
     if (v.kind === 'text' && !v.escaped && (/^#[\da-f]{3,8}$/i.test(v.text) || (v.text.match(/\p{L}/gu) || []).length < 2)) return;
-    signs.push(r);
+    const existing = signs.find(s => s.start === r.start && s.end === r.end && s.unknown === r.unknown && s.reason === r.reason && s.text === r.text && s.via?.start === r.via?.start);
+    if (existing) for (const origin of r.origins) {
+      if (!existing.origins.some(o => o.start === origin.start && o.end === origin.end)) existing.origins.push(origin);
+    }
+    else signs.push(r);
   }
   const escapedDom = new Set();
   const domEscapes = v => { for (const origin of v?.origins || []) escapedDom.add(origin); };
@@ -375,7 +773,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       const b = n.callee.object.type === 'Identifier' && lookup(n.callee.object.name, n.callee.object);
       const init = b && !b.mutated && b.init;
       if (init?.type === 'CallExpression' && evalText(init.callee).name === 'document.querySelector' && evalText(init.arguments[0]).text === 'select[data-graphics="fps"]') receiver = value('dom', {tag: 'select'});
-      if (receiver.kind === 'dom' && receiver.tag === 'select' && !writesToContainers.some(w => intersects(w.container, receiver) && (w.key === method || w.key === null))) continue;
+      if (receiver.kind === 'dom' && receiver.tag === 'select' && !containerWrites(receiver).some(w => w.key === method || w.key === null)) continue;
     }
     if (c.kind !== 'builtin') for (const arg of n.arguments) domEscapes(evalText(arg));
   }
@@ -389,12 +787,128 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (idWrites.length === 1 && idWrites[0].start < at.start && idWrites[0].operator === '=' && !conditionalWrite(idWrites[0]) && uiIds.has(evalText(idWrites[0].right).text)) return 'ui-hud';
     return null;
   };
-  const directSign = (call, resolved) => resolved.name !== 'Math.sign' && (resolved.kind === 'sign-function' || resolved.maybeSign || call.callee.type === 'Identifier' && signName(call.callee.name) || call.callee.type === 'MemberExpression' && signName(keyOf(call.callee)));
-  const functionCalls = [];
+  const directSign = (call, resolved) => resolved.kind !== 'function' && !(resolved.kind === 'builtin' && resolved.name.startsWith('Math.')) && (resolved.kind === 'sign-function' || resolved.maybeSign || call.callee.type === 'Identifier' && signName(call.callee.name) || call.callee.type === 'MemberExpression' && signName(keyOf(call.callee)));
+  const incomingCalls = new Map(), contextCache = new Map(), escapingFunctions = new Set();
+  for (const n of nodes) if (n.type === 'Identifier') {
+    const fn = lookup(n.name, n)?.init, parent = parents.get(n);
+    if (isFunction(fn) && n !== fn.id && parent?.type !== 'VariableDeclarator' && !(parent?.type === 'CallExpression' && parent.callee === n)) escapingFunctions.add(fn);
+  }
+  for (const n of nodes) if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+    const c = evalText(n.callee);
+    if (c.kind === 'function') { if (!incomingCalls.has(c.node)) incomingCalls.set(c.node, []); incomingCalls.get(c.node).push(n); }
+  }
+  // Exported function values can be called with values absent from local call
+  // sites, including methods in exported containers and returned callbacks.
+  let exportSteps = 0;
+  const exportQueue = [], exportSeen = new Set();
+  for (const n of nodes) {
+    if (n.type === 'ExportDefaultDeclaration') exportQueue.push(n.declaration);
+    if (n.type === 'ExportNamedDeclaration') {
+      if (isFunction(n.declaration)) exportQueue.push(n.declaration);
+      for (const d of n.declaration?.declarations || []) exportQueue.push(d.init);
+      for (const spec of n.specifiers || []) exportQueue.push(spec.local);
+    }
+  }
+  while (exportQueue.length) {
+    const n = exportQueue.pop();
+    if (!n || exportSeen.has(n)) continue;
+    exportSeen.add(n);
+    if (++exportSteps > 4000000) { limitNode ||= n; break; }
+    if (isFunction(n)) { escapingFunctions.add(n); continue; }
+    if (n.type === 'Identifier') { const b = lookup(n.name, n); if (b) { exportQueue.push(b.init); for (const w of b.writes) exportQueue.push(w.right); } }
+    else if (n.type === 'ObjectExpression') for (const p of n.properties) exportQueue.push(p.value || p.argument);
+    else if (n.type === 'ArrayExpression') for (const child of n.elements) exportQueue.push(child);
+    else if (n.type === 'ConditionalExpression') exportQueue.push(n.consequent, n.alternate);
+    else if (n.type === 'LogicalExpression') exportQueue.push(n.left, n.right);
+    else if (n.type === 'MemberExpression') {
+      const object = allocation(n.object), key = keyOf(n);
+      if (object && key !== null) exportQueue.push(object.type === 'ArrayExpression' ? object.elements[Number(key)] : object.properties.find(p => p.type === 'Property' && propertyKey(p) === key)?.value);
+      else exportQueue.push(n.object);
+    } else if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+      const c = evalText(n.callee);
+      if (c.kind === 'function') {
+        if (c.node.body.type !== 'BlockStatement') exportQueue.push(c.node.body);
+        else for (const r of nodesByFunction.get(c.node) || []) if (r.type === 'ReturnStatement') exportQueue.push(r.argument);
+      }
+      for (const argument of n.arguments) exportQueue.push(argument);
+    } else if (n.type === 'AwaitExpression' || n.type === 'ChainExpression') exportQueue.push(n.argument || n.expression);
+    else if (n.type === 'SequenceExpression') exportQueue.push(n.expressions.at(-1));
+  }
+  function contextsFor(fn, seen = new Set()) {
+    if (!fn) return [emptyArguments];
+    if (contextCache.has(fn)) return contextCache.get(fn);
+    if (seen.has(fn) || seen.size > 14) return [emptyArguments];
+    seen = new Set(seen).add(fn);
+    const contexts = [];
+    for (const call of incomingCalls.get(fn) || []) {
+      for (const outer of contextsFor(owners.get(parents.get(call)), seen)) {
+        if (contexts.length >= 128) return [emptyArguments];
+        contexts.push(callArguments(fn, call, outer));
+      }
+    }
+    // Public entry points and callbacks retain their unbound execution too.
+    const declaration = fn.type === 'FunctionDeclaration' ? fn : parents.get(fn);
+    const exported = /^Export(?:Named|Default)Declaration$/.test(parents.get(declaration)?.type) || /^Export(?:Named|Default)Declaration$/.test(parents.get(parents.get(declaration))?.type);
+    const escaped = escapingFunctions.has(fn);
+    if (!contexts.length || exported || escaped) contexts.push(...contextsFor(owners.get(parents.get(fn)), seen));
+    contextCache.set(fn, contexts);
+    return contexts;
+  }
+  const namedTextWrapper = fn => {
+    const parent = parents.get(fn);
+    const name = fn?.id?.name || (parent?.type === 'VariableDeclarator' ? parent.id.name : null);
+    return signName(name);
+  };
+  const hasNamedTextWrapper = nodes.some(n => isFunction(n) && namedTextWrapper(n));
+  function wrapperParameterFlow(n, seen = new Set()) {
+    if (!n || seen.has(n)) return false;
+    if (seen.size > 14) return true; // an exhausted dependency proof retains the sink
+    seen = new Set(seen).add(n);
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n);
+      if (!b) return false;
+      if (b.kind !== 'parameter') return wrapperParameterFlow(b.init, seen);
+      const fn = b.declaration;
+      if (!isFunction(fn)) return false;
+      if (namedTextWrapper(fn)) return true;
+      const index = parameterPosition(b).index;
+      return index >= 0 && (incomingCalls.get(fn) || []).some(call => wrapperParameterFlow(call.arguments[index], seen));
+    }
+    if (n.type === 'MemberExpression' && keyOf(n) !== null) return wrapperPropertyFlow(n.object, [keyOf(n)], seen);
+    if (n.type === 'CallExpression' || n.type === 'NewExpression') return n.arguments.some(a => wrapperParameterFlow(a, seen));
+    if (isFunction(n)) return false;
+    return Object.entries(n).some(([key, item]) => {
+      if (key === 'loc' || n.type === 'MemberExpression' && key === 'property' && !n.computed || n.type === 'Property' && key === 'key' && !n.computed) return false;
+      return Array.isArray(item) ? item.some(child => child?.type && wrapperParameterFlow(child, seen)) : item?.type ? wrapperParameterFlow(item, seen) : false;
+    });
+  }
+  function wrapperPropertyFlow(n, keys, seen) {
+    if (!n || seen.has(n)) return false;
+    if (seen.size > 14) return true;
+    seen = new Set(seen).add(n);
+    if (!keys.length) return wrapperParameterFlow(n, new Set([...seen].filter(x => x !== n)));
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n);
+      if (!b) return false;
+      if (b.kind !== 'parameter') return wrapperPropertyFlow(b.init, keys, seen);
+      const fn = b.declaration;
+      if (!isFunction(fn)) return false;
+      if (namedTextWrapper(fn)) return true;
+      const index = parameterPosition(b).index;
+      return index >= 0 && (incomingCalls.get(fn) || []).some(call => wrapperPropertyFlow(call.arguments[index], keys, seen));
+    }
+    if (n.type === 'MemberExpression' && keyOf(n) !== null) return wrapperPropertyFlow(n.object, [keyOf(n), ...keys], seen);
+    if (n.type === 'ObjectExpression') return n.properties.some(p => p.type === 'Property' && propertyKey(p) === keys[0] && wrapperPropertyFlow(p.value, keys.slice(1), seen));
+    if (n.type === 'ArrayExpression') return wrapperPropertyFlow(n.elements[Number(keys[0])], keys.slice(1), seen);
+    if (n.type === 'LogicalExpression') return wrapperPropertyFlow(n.left, keys, seen) || wrapperPropertyFlow(n.right, keys, seen);
+    if (n.type === 'ConditionalExpression') return wrapperPropertyFlow(n.consequent, keys, seen) || wrapperPropertyFlow(n.alternate, keys, seen);
+    return false;
+  }
   for (const n of nodes) {
     if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression') {
       const dom = evalText(n.left.object), prop = keyOf(n.left), context = isUi(dom, n);
       if (context && n.operator === '=' && ['textContent', 'innerText'].includes(prop)) mark(evalText(n.right), context, 'Text assigned to proven DOM ' + dom.tag + ' UI', n);
+      else if (['textContent', 'innerText', 'innerHTML'].includes(prop) && (namedTextWrapper(owners.get(n)) || hasNamedTextWrapper && wrapperParameterFlow(n.right))) for (const args of contextsFor(owners.get(n))) sign(evalText(n.right, 0, [], args), n.right, n, 'Text assigned to an unproven DOM text sink');
     }
     if (n.type !== 'CallExpression' && n.type !== 'NewExpression') continue;
     const callee = evalText(n.callee), method = keyOf(n.callee);
@@ -405,24 +919,30 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       const context = isUi(dom, n);
       if (context && ['title', 'aria-label', 'label'].includes(name.text)) mark(text, context, 'Accessible label of proven DOM UI', n);
     }
-    if (directSign(n, callee)) {
-      let argument = n.arguments[0];
-      if (argument?.type === 'Identifier' && evalText(argument).kind === 'unknown' && n.arguments[1] && evalText(n.arguments[1]).kind === 'text' && !evalText(n.arguments[1]).text.startsWith('#')) {
-        sign(evalText(argument), argument, n, 'Unresolved leading signage argument');
-        argument = n.arguments[1];
+    const parameterCallee = n.callee.type === 'Identifier' && lookup(n.callee.name, n.callee)?.kind === 'parameter';
+    if (directSign(n, callee) || callee.kind === 'canvas-function' || ['fillText', 'strokeText'].includes(method) || parameterCallee) for (const args of contextsFor(owners.get(n))) {
+      const c = evalText(n.callee, 0, [], args);
+      if (directSign(n, c)) {
+        // Unknown named sinks have no proved parameter positions: every input
+        // must resolve independently, including later text arguments.
+        for (const argument of n.arguments.length ? n.arguments : [n]) {
+          const input = argument === n ? unknown('Missing signage input') : evalText(argument, 0, [], args);
+          sign(c.maybeSign ? unknown('Unresolved signage callee binding', [input]) : input, argument, n, 'Text reaches an unresolved named signage sink');
+        }
+      } else if (['fillText', 'strokeText'].includes(method) || c.kind === 'canvas-function') {
+        const receiver = c.receiver || n.callee.object;
+        const textReceiver = evalText(receiver, 0, [], args);
+        const pristineCanvas = textReceiver.kind === 'canvas-context' && !containerWritten(textReceiver)
+          && ![...textReceiver.origins].some(origin => escapedDom.has(origin));
+        if (pristineCanvas && isUi(textReceiver.canvas, n)) mark(evalText(n.arguments[0], 0, [], args), 'ui-hud', 'Canvas belongs to proven HUD element with unchanged text methods', n);
+        else sign(evalText(n.arguments[0], 0, [], args), n.arguments[0], n, 'Canvas fillText/strokeText is an unproven signage sink');
       }
-      const input = evalText(argument);
-      sign(callee.maybeSign ? unknown('Unresolved signage callee binding', [input]) : input, argument, n, 'Text reaches a Sign/Board/Band/Banner or plate sink');
-    } else if (['fillText', 'strokeText'].includes(method) || callee.kind === 'canvas-function') {
-      const receiver = callee.receiver || n.callee.object;
-      // Canvas text is signage unless its canvas is explicitly the HUD.
-      const textReceiver = evalText(receiver);
-      const pristineCanvas = textReceiver.kind === 'canvas-context' && !containerWritten(textReceiver)
-        && ![...textReceiver.origins].some(origin => escapedDom.has(origin));
-      if (pristineCanvas && isUi(textReceiver.canvas, n)) mark(evalText(n.arguments[0]), 'ui-hud', 'Canvas belongs to proven HUD element with unchanged text methods', n);
-      else sign(evalText(n.arguments[0]), n.arguments[0], n, 'Canvas fillText/strokeText is an unproven signage sink');
     }
-    if (callee.kind === 'function') functionCalls.push({call: n, fn: callee.node});
+    if (callee.kind === 'function' && purePrefixFunction(callee.node)) {
+      const fn = callee.node, body = fn.body.type === 'BlockStatement' ? fn.body.body[0].argument : fn.body;
+      const args = callArguments(fn, n);
+      classifyPrefixArray(evalText(body.callee.object, 0, [], args), n, body.arguments[0]);
+    }
     if (method === 'some') classifyPrefixArray(evalText(n.callee.object), n, n.arguments[0]);
   }
   function prefixCallback(callback) {
@@ -451,14 +971,32 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   function classifyPrefixArray(array, at, callback) {
     if (array.kind === 'array' && !containerWritten(array) && array.items.every(x => x.kind === 'text') && prefixCallback(callback)) mark(array, 'classification-data', 'Literal prefix array consumed by some(prefix => word.startsWith(prefix))', at);
   }
-  // Local calls: a bounded parameter substitution, never interprocedural guessing.
-  for (const {call, fn} of functionCalls) {
-    const args = new Map();
-    fn.params.forEach((p, i) => { if (p.type === 'Identifier') args.set(lookup(p.name, p), evalText(call.arguments[i])); });
-    for (const n of callsByFunction.get(fn) || []) {
-      const c = evalText(n.callee, 0, new Set(), args);
-      if (directSign(n, c) || c.kind === 'canvas-function' || ['fillText', 'strokeText'].includes(keyOf(n.callee))) sign(evalText(n.arguments[0], 0, new Set(), args), call.arguments[0], call, 'Local callee forwards text to a signage sink');
-      if (keyOf(n.callee) === 'some') classifyPrefixArray(evalText(n.callee.object, 0, new Set(), args), call, n.arguments[0]);
+  // Keep call-site evidence as well as the primitive location. Each incoming
+  // environment is separate; repeated text at one primitive never forms a set
+  // of alternatives that could approve a branch or an array loop.
+  for (const [fn, calls] of incomingCalls) {
+    const candidates = (nodesByFunction.get(fn) || []).filter(n => {
+      if (n.type !== 'CallExpression' && n.type !== 'NewExpression') return false;
+      const c = evalText(n.callee);
+      return directSign(n, c) || c.kind === 'canvas-function' || ['fillText', 'strokeText'].includes(keyOf(n.callee));
+    });
+    if (!candidates.length) continue;
+    for (const call of calls) for (const outer of contextsFor(owners.get(call))) {
+      const args = callArguments(fn, call, outer);
+      for (const n of candidates) {
+        const c = evalText(n.callee, 0, [], args), method = keyOf(n.callee);
+        const named = directSign(n, c), canvas = c.kind === 'canvas-function' || ['fillText', 'strokeText'].includes(method);
+        if (!named && !canvas) continue;
+        // Proven HUD text stays UI at both levels of evidence.
+        if (canvas && provenUses.has(n.start)) continue;
+        for (let i = 0; i < (named ? n.arguments.length : Math.min(1, n.arguments.length)); i++) {
+          const argument = n.arguments[i];
+          const input = evalText(argument, 0, [], args);
+          const parameter = argument.type === 'Identifier' && lookup(argument.name, argument);
+          const index = parameter?.declaration === fn ? parameterPosition(parameter).directIndex : -1;
+          sign(c.maybeSign ? unknown('Unresolved signage callee binding', [input]) : input, call.arguments[index >= 0 ? index : 0], call, 'Local callee forwards text to a signage sink', n);
+        }
+      }
     }
   }
   // The established tuple schema explicitly renders the fourth field as text.
@@ -499,6 +1037,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const match = /^\s*(\/\/ PROVISIONAL: XH0 calibrates on the owner's ([\p{L}\p{N}]+))\s*$/u.exec(tail);
     const compared = nodes.some(n => n.type === 'BinaryExpression' && n.operator === '>=' && n.right.type === 'Identifier' && lookup(n.right.name, n.right) === b && keyOf(n.left) === 'score');
     const iosGate = bindings.some(x => x.name === 'IOS_T2M_ALLOWED' && !x.mutated && x.init?.value === false);
+    if (exported && match && signOrigins.has(b.init)) errors.push({...span(b.init), reason: 'Calibration annotation also reaches a signage sink'});
     if (exported && match && calibrationDevices.some(name => name.toLowerCase() === match[2].toLowerCase()) && compared && iosGate) {
       const start = declaration.end + tail.indexOf('//');
       records.push({start, end: start + match[1].length, ...location(start), text: match[1], context: 'device-calibration', nonSign: true,

@@ -280,11 +280,31 @@ function fenceRuns(fence, g) {
 function strip(out, a, b, h, color) {
   face(out, [[a[0], 0, a[1]], [a[0], h, a[1]], [b[0], h, b[1]], [b[0], 0, b[1]]], color);
 }
-function canopy(out, x, z, radius, color) {
-  const ring = [[x - radius, 3.3, z], [x, 3.3, z + radius], [x + radius, 3.3, z], [x, 3.3, z - radius]];
-  for (let i = 0; i < 4; i++) {
-    face(out, [ring[i], ring[(i + 1) % 4], [x, 5, z]], color);
-    face(out, [ring[(i + 1) % 4], ring[i], [x, 2, z]], color);
+const crown = new THREE.IcosahedronGeometry(1, 0);
+const crownPositions = crown.getAttribute('position').array;
+crown.dispose();
+function canopy(out, x, z, radius, seed, lobes) {
+  const variation = .92 + hash(seed) / 0xffffffff * .16;
+  const color = [16, 8, 0].reduce((n, shift) => n | Math.round((0x3f7a3a >> shift & 255) * variation) << shift, 0);
+  const angle = hash(seed + 1) / 0xffffffff * Math.PI * 2, c = Math.cos(angle), s = Math.sin(angle);
+  for (const [dx, y, dz, scale] of [[-.28, 3.4, -.08, .74], [.28, 3.55, .08, .74], [0, 4.2, 0, .64]].slice(0, lobes)) {
+    for (let i = 0; i < crownPositions.length; i += 9) {
+      const triangle = [];
+      for (let j = 0; j < 9; j += 3) {
+        const px = (dx + crownPositions[i + j] * scale) * radius;
+        const pz = (dz + crownPositions[i + j + 2] * scale) * radius;
+        triangle.push([x + c * px - s * pz, y + crownPositions[i + j + 1] * radius * scale * .78, z + s * px + c * pz]);
+      }
+      face(out, triangle, color);
+    }
+  }
+}
+function trunk(out, x, z) {
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2, b = (i + 1) / 6 * Math.PI * 2;
+    const ax = x + Math.cos(a) * .14, az = z + Math.sin(a) * .14;
+    const bx = x + Math.cos(b) * .14, bz = z + Math.sin(b) * .14;
+    face(out, [[ax, 0, az], [ax, 2.6, az], [bx, 2.6, bz], [bx, 0, bz]], 0x70523d);
   }
 }
 function benches(yard, g, seed) {
@@ -333,7 +353,8 @@ export function buildDetail(school, { tier = TIER, planFn = plan } = {}) {
     for (const f of runs) {
       const L = length(f.a, f.b), th = Math.atan2(f.a[1] - f.b[1], f.b[0] - f.a[0]), middle = lerp(f.a, f.b, .5);
       piece(far.solid, out => {
-        if (f.post === 0 || quality >= 4) strip(out, f.a, f.b, f.h, style.fence.color);
+        if (f.post === 0 || quality >= 4) strip(out, f.a, f.b, tier <= 1 ? Math.min(f.h, .9) : f.h,
+          tier <= 1 ? style.fence.stripColor : style.fence.color);
         else for (const y of [.25, .78]) box(out, middle[0], f.h * y, middle[1], L, .075, .075, th, style.fence.color);
       });
       if (f.post > 0 && quality < 4) {
@@ -354,11 +375,12 @@ export function buildDetail(school, { tier = TIER, planFn = plan } = {}) {
       }
     }
     if (quality < 3 && school.synth !== 2) {
-      const limit = quality === 2 ? Math.ceil(p.trees.length / 2) : p.trees.length;
+      const treeCount = Math.min(6, p.trees.length);
+      const limit = quality === 2 ? Math.ceil(treeCount / 2) : treeCount;
       for (const [i, tree] of p.trees.slice(0, limit).entries()) {
-        box(near.solid, tree.x, 1.3, tree.z, .22, 2.6, .22, 0, style.trim);
+        trunk(near.solid, tree.x, tree.z);
         canopy(near.foliage || near.solid, tree.x, tree.z, Math.min(2, tree.r + 1.4),
-          hash(school.seed + i) % 2 ? style.fence.color : styleFor('mn').trim);
+          school.seed + i, tier === 3 ? 3 : 2);
         check();
       }
       const seatCount = quality === 2 ? 1 : [0, 1, 2, 4][tier];
@@ -441,9 +463,10 @@ vec2 schoolLocal = clamp(fract(vSchoolUv), schoolInset, vec2(1.0) - schoolInset)
 vec2 schoolUv = vSchoolTile + uSchoolNight * uSchoolNightStep + schoolLocal * uSchoolCell;
 vec4 schoolSample = textureGrad(map, schoolUv, schoolGx, schoolGy);
 diffuseColor *= schoolSample;
-totalEmissiveRadiance += uSchoolNight * schoolSample.rgb * step(0.5, max(schoolSample.r, max(schoolSample.g, schoolSample.b))) * 0.18;`);
+float litMask = smoothstep(0.12, 0.5, dot(schoolSample.rgb, vec3(0.2126, 0.7152, 0.0722)));
+totalEmissiveRadiance += litMask * vec3(1.0, 0.85, 0.54) * 0.6 * uSchoolNight;`);
   };
-  facade.customProgramCacheKey = () => 'lmp_school_facade_v1';
+  facade.customProgramCacheKey = () => 'lmp_school_facade_v2';
   const detail = { solid: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }) };
   if (tier >= 2) {
     detail.ground = new THREE.MeshLambertMaterial({ map: atlas.texture, vertexColors: true,
