@@ -350,7 +350,7 @@ export function buildStreetDressing(input,ctx){
    meshes.splice(0,meshes.length,...fallback,...current.meshes);
    // Readiness includes a successful view update, not just asset acquisition.
    force=true;if(cameraNow)update(cameraNow);
-   if(!readyFlag)throw Object.assign(Error(failure?.message??'Street view is not ready'),{resources:failure?.resources??null});
+   if(!readyFlag)throw Object.assign(Error(failure?.message??'Street scene is not ready'),{resources:failure?.resources??null});
    resolveFirst(api);notifySettled();return api;
   })().catch(error=>{if(token!==epoch)candidate?.dispose();else failed(error,token);throw error;});
   work.catch(()=>{});ready=work;

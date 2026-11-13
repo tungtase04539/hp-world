@@ -792,7 +792,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   cell('S_ADS', W4, UPH, () => {       // quảng cáo vẽ tay trên tường hồi (đặc sản phố VN) — từ CHUNG, không thương hiệu
     WALL(0.5);
-    const t = textMask([{ t: ADS[1], size: 0.34, y: 0.3 }, { t: '0000.345.678', size: 0.3, y: 0.72 }], 512, 128);
+    const t = textMask([{ t: ADS[1], size: 0.34, y: 0.3 }], 512, 128);
     blitText(t, 512, 128, 0.15, 1.2, 3.85, 2.3, [178, 34, 30], M_KEEP);
   });
   cell('S_BACK', W4, UPH, () => {      // mặt sau: cửa sổ nhỏ + cục nóng + ống
@@ -889,16 +889,16 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
 
   // =================== DẢI BIỂN HIỆU (4 dải 4×1 m mỗi ô, 16 biến thể) ===================
   // Nền = M_SIGN (shader nhuộm màu biển theo hạt giống nhà/bay), chữ = M_TEXT (shader tô màu tương phản),
-  // viền = giữ màu. Chữ lớn + dòng nhỏ (SĐT/địa chỉ chung chung) — KHÔNG tên thương hiệu thật.
+  // viền = giữ màu. Chữ lớn — no phone numbers on signs (owner rule).
   for (let s = 0; s < SIGN_CELLS; s++) cell('SIGN' + s, 4, 4, () => {
     for (let k = 0; k < 4; k++) {
       const y0 = k * 1.0, wi = s * 4 + k, word = WORDS[wi % WORDS.length];
       vgrad(0, y0, 4, y0 + 1, [246, 246, 246], [212, 212, 212], M_SIGN, 4);
       rect(0, y0, 4, y0 + 0.05, [56, 56, 58], M_KEEP); rect(0, y0 + 0.95, 4, y0 + 1, [56, 56, 58], M_KEEP);
       rect(0, y0, 0.05, y0 + 1, [56, 56, 58], M_KEEP); rect(3.95, y0, 4, y0 + 1, [56, 56, 58], M_KEEP);
-      // SĐT GIẢ RÕ RÀNG: đầu '0000.' không phải mã vùng/mạng VN nào → không thể trùng thuê bao thật (từng dùng '0225.3xxx' = định dạng máy bàn HP thật)
-      const ph = '0000.' + String(100 + ((wi * 37) % 900)) + '.' + String(100 + ((wi * 71) % 900));
-      const t = textMask([{ t: word, size: 0.52, y: 0.4 }, { t: 'ĐT: ' + ph, size: 0.2, y: 0.84 }], 512, 128);
+
+
+      const t = textMask([{ t: word, size: 0.52, y: 0.4 }], 512, 128);
       blitText(t, 512, 128, 0.12, y0 + 0.08, 3.88, y0 + 0.92, [255, 255, 255], M_TEXT);
     }
   });
@@ -1164,9 +1164,9 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     acUnit(2.2, 1.2, 0.72, 0.5); vline(3.55, 0, UPH, 0.08, [140, 140, 138], M_KEEP);
     shade(3.48, 0, 3.75, 1.6, 0.8); shade(2.3, 0.2, 2.42, 1.2, 0.78);
   });
-  cell('S_EXP2', W4, UPH, () => {      // QUẢNG CÁO SƠN PHAI trên tường hồi (từ CHUNG + SĐT 0000) — nét đặc trưng phố VN
+  cell('S_EXP2', W4, UPH, () => {      // QUẢNG CÁO SƠN PHAI trên tường hồi — no phone numbers on signs (owner rule)
     WALL(0.6);
-    const t = textMask([{ t: ADS[0], size: 0.4, y: 0.32 }, { t: 'LH: 0000.226.688', size: 0.28, y: 0.76 }], 512, 128);
+    const t = textMask([{ t: ADS[0], size: 0.4, y: 0.32 }], 512, 128);
     blitText(t, 512, 128, 0.1, 1.0, 3.9, 2.4, [40, 70, 150], M_KEEP, 0.78);
     for (let k = 0; k < 5; k++) softStreak(R(0.1, 3.9), R(0.06, 0.2), UPH, R(0.8, 2.6), R(0.12, 0.26));
   });
@@ -1186,12 +1186,12 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     ['NHÀ NGHỈ', 'NGHỈ GIỜ - NGHỈ ĐÊM']];
   for (let s = 0; s < PANEL_CELLS; s++) cell('PANEL' + s, 4, 4, () => {
     for (let k = 0; k < 2; k++) {
-      const y0 = k * 2.0, w = PANEL_W[s * 2 + k], wi = 40 + s * 2 + k;
+      const y0 = k * 2.0, w = PANEL_W[s * 2 + k];
       vgrad(0, y0, 4, y0 + 2, [246, 246, 246], [208, 208, 208], M_SIGN, 4);
       rect(0, y0, 4, y0 + 0.06, [58, 58, 60], M_KEEP); rect(0, y0 + 1.94, 4, y0 + 2, [58, 58, 60], M_KEEP);
       rect(0, y0, 0.05, y0 + 2, [58, 58, 60], M_KEEP); rect(3.95, y0, 4, y0 + 2, [58, 58, 60], M_KEEP);
-      const ph = '0000.' + String(100 + ((wi * 37) % 900)) + '.' + String(100 + ((wi * 71) % 900));
-      const t = textMask([{ t: w[0], size: 0.34, y: 0.32 }, { t: w[1], size: 0.17, y: 0.64 }, { t: 'ĐT: ' + ph, size: 0.13, y: 0.85 }], 512, 256);
+
+      const t = textMask([{ t: w[0], size: 0.34, y: 0.32 }, { t: w[1], size: 0.17, y: 0.64 }], 512, 256);
       blitText(t, 512, 256, 0.1, y0 + 0.1, 3.9, y0 + 1.9, [255, 255, 255], M_TEXT);
     }
   });
@@ -1211,7 +1211,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   // ---- BIỂN QUẢNG CÁO TRÊN MÁI: 2 ô × 2 dải 4×2 m, ảnh tự vẽ GIỮ MÀU (không nhuộm), từ chung ----
   const BILL = [
     { bg: [[44, 112, 182], [22, 72, 142]], tc: [255, 255, 255], l: ['SƠN CHỐNG THẤM', 'BỀN ĐẸP MỌI THỜI TIẾT'], icon: 0 },
-    { bg: [[248, 204, 46], [232, 172, 22]], tc: [34, 34, 38], l: ['CHO THUÊ QUẢNG CÁO', 'LH: 0000.888.999'], icon: -1 },
+    { bg: [[248, 204, 46], [232, 172, 22]], tc: [34, 34, 38], l: ['CHO THUÊ QUẢNG CÁO'], icon: -1 },
     { bg: [[200, 40, 36], [150, 22, 22]], tc: [255, 240, 200], l: ['ĐIỆN MÁY GIÁ TỐT', 'TRẢ GÓP 0%'], icon: 1 },
     { bg: [[30, 120, 80], [16, 84, 56]], tc: [255, 255, 255], l: ['CĂN HỘ VEN SÔNG', 'NHẬN NHÀ NGAY'], icon: 2 },
   ];
@@ -1223,7 +1223,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
       if (A.icon === 0) { rect(2.95, y0 + 0.3, 3.65, y0 + 1.25, [236, 236, 232], M_KEEP); rect(2.95, y0 + 1.1, 3.65, y0 + 1.25, [200, 44, 40], M_KEEP); disc(3.3, y0 + 1.5, 0.28, [250, 220, 60], M_KEEP); }
       else if (A.icon === 1) { rect(2.9, y0 + 0.3, 3.7, y0 + 1.6, [230, 232, 236], M_KEEP); rect(2.98, y0 + 0.9, 3.62, y0 + 1.52, [60, 70, 84], M_KEEP); disc(3.3, y0 + 0.6, 0.18, [120, 124, 130], M_KEEP); }
       else if (A.icon === 2) { for (let q = 0; q < 3; q++) { const x = 2.85 + q * 0.32, h = 0.8 + q * 0.35; rect(x, y0 + 0.25, x + 0.26, y0 + 0.25 + h, [214, 222, 228], M_KEEP); for (let yy = y0 + 0.35; yy < y0 + 0.2 + h; yy += 0.14) hline(yy, x + 0.04, x + 0.22, 0.04, [90, 120, 150], M_KEEP); } }
-      const t = textMask([{ t: A.l[0], size: 0.32, y: 0.36 }, { t: A.l[1], size: 0.2, y: 0.72 }], 512, 256);
+      const t = textMask(A.l.length > 1 ? [{ t: A.l[0], size: 0.32, y: 0.36 }, { t: A.l[1], size: 0.2, y: 0.72 }] : [{ t: A.l[0], size: 0.32, y: 0.36 }], 512, 256);
       blitText(t, 512, 256, 0.12, y0 + 0.12, tx1, y0 + 1.88, A.tc, M_KEEP);
       rect(0, y0, 4, y0 + 0.05, [230, 230, 230], M_KEEP); rect(0, y0 + 1.95, 4, y0 + 2, [230, 230, 230], M_KEEP);
     }

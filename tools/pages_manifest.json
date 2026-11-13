@@ -2388,11 +2388,6 @@
     "VÀO PHỐ",
     "ENTER THE CITY",
     {
-      "path": "js/act3d/chess-set-data.js",
-      "text": "M13 0C15 -12 14 -24 10 -34C8 -40 6 -46 3 -50L4 -56L-1 -51C-6 -50 -11 -47 -15 -42C-19 -37 -22 -32 -23 -27C-24 -24 -22 -21 -19 -21L-13 -22C-10 -22 -8 -24 -6 -26C-4 -20 -6 -12 -12 -6C-14 -4 -15 -2 -14 0Z",
-      "reason": "SVG path data for a chess piece outline, not text"
-    },
-    {
       "path": "js/act3d/textures.js",
       "text": "帥將仕士相象俥車炮砲傌馬兵卒",
       "reason": "The CJK xiangqi glyph list for the font preload"

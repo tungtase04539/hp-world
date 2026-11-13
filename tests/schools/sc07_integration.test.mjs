@@ -40,7 +40,7 @@ function centroid(D, b) {
   return Math.abs(A) < 1e-6 ? [D.x[s], D.z[s]] : [cx / (3 * A), cz / (3 * A)];
 }
 const worldSource = read('js/world.js');
-const blocks = [...worldSource.matchAll(/^[ \t]*\/\/ SCHOOLS2011:begin (flag|claim|init)\n([\s\S]*?)^[ \t]*\/\/ SCHOOLS2011:end\n/gm)];
+const blocks = [...worldSource.matchAll(/^[ \t]*\/\/ SCHOOLS2011:begin (flag|claim|init|legacy)\n([\s\S]*?)^[ \t]*\/\/ SCHOOLS2011:end\n/gm)];
 const block = kind => blocks.filter(m => m[1] === kind).map(m => m[2]).join('\n');
 
 test('SC07 flag on: no RB centre survives inside a core school poly', async t => {
@@ -206,9 +206,9 @@ test('SC07 ships all school content once and uses literal registered table loads
 });
 
 test('SC07 flag-off source identity and zero new text or brand findings', () => {
-  assert.equal(createHash('sha256').update(worldSource.replace(/^[ \t]*\/\/ SCHOOLS2011:begin (?:flag|claim|init)\n[\s\S]*?^[ \t]*\/\/ SCHOOLS2011:end\n/gm, '')).digest('hex'),
+  assert.equal(createHash('sha256').update(worldSource.replace(/^[ \t]*\/\/ SCHOOLS2011:begin (?:flag|claim|init|legacy)\n[\s\S]*?^[ \t]*\/\/ SCHOOLS2011:end\n/gm, '')).digest('hex'),
     '1a81bb4f0d192907bd4b42dc3ed4e050682534f2e8abc58d91447191f36f9f9a');
-  assert.equal(blocks.length, 4, 'imports, start flag, claim, init');
+  assert.deepEqual(blocks.map(m => m[1]), ['flag', 'flag', 'legacy', 'claim', 'init']);
   const flagSource = read('js/schools/flag.js');
   const imports = [...flagSource.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
   assert.deepEqual(imports, ['./data.js']);
