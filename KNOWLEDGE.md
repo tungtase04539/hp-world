@@ -1,3 +1,9 @@
+## 2026-11-14 NQ14RFU — actor phòng, lệnh thoát và hành lang dọc
+
+- Actor phòng là rig riêng: `styleActor` cấp NQ19 cùng vai/preference/palette/badge, wear trước adopt, tick cùng actor và dispose trước rig; không suy áo trong phòng từ `state().uniform` của rig ngoài trời. Regression kiểm uniform thật trên material ở cả bốn phòng, màu shader, texture badge và dispose đúng một lần; người xem và preference tắt giữ trang phục thường.
+- Panel lọc `exit`/`leave` khỏi lệnh ngữ cảnh vì đã có `.nqLeave`; danh sách controller giữ nguyên để E/QA vẫn thoát. Phòng dài có tỉ lệ ≥4 dùng fit toàn cell trên điện thoại dọc, hướng camera theo trục dài và giữ bbox giữa title/command bar. Golden hành lang phải xem được sàn/vách, không chỉ đủ tám góc chiếu.
+- F4 còn vướng hợp đồng TXP1: ngoài nametag, `club_world`, `tour-postcard`, `phone/quan` và ba consumer interior cũng import moderator NQ. Chuyển chúng sang shared cần đăng ký đường dẫn moderator mới ở cả runtime/checker; không tự sửa checker bị host rule bảo vệ. Patch và bằng chứng nằm trong jobs-out/NQ14RFU; không gọi OFF-isolation đạt khi còn import `nq/board/rules.js`.
+
 ## 2026-11-14 CIFIX76 — oracle OPSQ/RG4d sau RG4a
 
 - RG4a Task 5 chỉ đổi biểu diễn chữ biển: hash gộp world/foot_surface/quanhoa đổi `d77a3e0c` → `0e92cd5a`, nhưng đảo đúng 5 bảng/34 phép viết lại cho AST world trùng toàn bộ nguồn capture; hai nguồn còn lại khớp byte. Giữ hash provenance cũ trong capture và ghim riêng toàn bộ byte nguồn mới đã chứng minh, không sửa nhãn capture thành lần chụp mới hoặc bỏ kiểm hash.

@@ -95,6 +95,9 @@ export async function createInstallation(game, opts={}) {
     }
   }};
   const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,
+    // The adopted room owns a separate rig. Give it the same live role,
+    // saved preference, palette and badge as the street player.
+    styleActor:rig=>createNqUniform({rig,getRole:()=>identity.get()?.role,getPlayer:()=>({x:0,z:0,mounted:false}),inSchool:()=>true,storage,makeCanvas:()=>doc.createElement('canvas')}),
     handlers:{
       view_exhibit(point,ctx){const entries=rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? [];view.reader(entries);for(const entry of entries)emit('exhibit_view',{id:entry.id,cell:ctx.cell});},
       teacher:talkTo,talk:talkTo,

@@ -63,6 +63,10 @@ export function mountPanel({ doc = globalThis.document, win = globalThis.window,
   function setTitle(value) { if (disposed) return; paint(heading, value); el.setAttribute('aria-label', text(value)); onLayout(); }
   function setActions(list) {
     if (disposed) return;
+    // E still invokes the nearest action. If that is Leave, its permanent
+    // control is enough; promoting another action would mislabel the E key.
+    const exits = action => action?.act === 'exit' || action?.act === 'leave';
+    list = exits(list[0]) ? [] : list.filter(action => !exits(action));
     for (const off of actionListeners.splice(0)) off(); overflow.replaceChildren(); actionButtons.length = 0;
     const first = list[0]; primary.textContent = ''; primary.disabled = !first; primary.hidden = !first;
     if (first) { actionText(primary, first); actionButtons.push([primary, first]); listen(primary, 'click', () => onAction(first.id), false, actionListeners); }

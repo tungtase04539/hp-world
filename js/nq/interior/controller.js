@@ -108,7 +108,7 @@ function nearestFocus(s) {
 
 export function createNqInterior(game, {
   rooms = {}, loadRoom = defaultLoadRoom, roomOpts = {}, strings, handlers = {}, now = Date.now,
-  emit, doc = globalThis.document, win = globalThis.window, makeActor = defaultActor, exitTo = SITE.d1
+  emit, doc = globalThis.document, win = globalThis.window, makeActor = defaultActor, styleActor, exitTo = SITE.d1
 } = {}) {
   if (typeof game?.interior?.transition !== 'function' || typeof game.interior.adopt !== 'function' || typeof now !== 'function') throw new TypeError('nq_invalid_host');
   let session = null, busy = false, dead = false, epoch = 0, leaving = null, disposal = null, labels = strings, showState = 'idle';
@@ -167,6 +167,7 @@ export function createNqInterior(game, {
   }
   function updateActor(s, dt = 0) {
     const actor = s.actor, seated = !!s.seat;
+    s.actorStyle?.tick?.(dt);
     actor.animate?.(dt, seated ? 0 : s.speed / SPEED, s.elapsed, seated ? 0 : s.speed);
     actor.group.position.set(s.player.x, seated ? s.player.y - .9 : s.player.y, s.player.z);
     actor.group.rotation.y = s.player.yaw * DEG;
@@ -189,7 +190,7 @@ export function createNqInterior(game, {
     const attempt = fn => { try { fn(); } catch (error) { failure ??= error; } };
     for (const off of s.listeners.splice(0)) attempt(off);
     attempt(() => s.panel?.dispose()); attempt(() => s.camera?.dispose());
-    attempt(() => s.built?.dispose()); attempt(() => disposeActor(s.actor));
+    attempt(() => s.built?.dispose()); attempt(() => s.actorStyle?.dispose()); attempt(() => disposeActor(s.actor));
     for (const light of s.lights ?? []) attempt(() => light.dispose?.());
     s.scene?.clear(); if (failure) throw failure;
   }
@@ -315,6 +316,8 @@ export function createNqInterior(game, {
         candidate.actor = await makeActor();
         if (!valid(token)) { cleanup(candidate); return; }
         if (!candidate.actor?.group?.isObject3D) throw new TypeError('nq_invalid_actor');
+        candidate.actorStyle = styleActor?.(candidate.actor);
+        candidate.actorStyle?.wear?.();
         candidate.actor.group.name = 'nq-player';
         candidate.player = entryPoint(prepared.cell); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
         candidate.scene = new THREE.Scene(); candidate.scene.background = new THREE.Color('#172c32');

@@ -4,6 +4,7 @@ const DEG = Math.PI / 180;
 export function createInteriorCamera() {
   const camera = new THREE.PerspectiveCamera(43, 16 / 9, .1, 120);
   const target = new THREE.Vector3(), followed = new THREE.Vector3(), offset = new THREE.Vector3(), sight = new THREE.Vector3();
+  const lengthBounds = new THREE.Box3();
   const ray = new THREE.Raycaster(), box = new THREE.Box3(), faded = new Map();
   let sx, cx, sy, cy, followedCell = null, followedDist = 0, azimuth = 35, pitch = 42, viewX = 0, viewY = 0;
   // Allocate Three's view descriptor once, rather than on the first fitted frame.
@@ -29,13 +30,21 @@ export function createInteriorCamera() {
   function follow(player, cell, { portrait = false, aspect, insets, focus, dt } = {}) {
     if (disposed) return;
     camera.aspect = aspect ?? camera.aspect;
+    // A long, narrow cell uses the portrait height for its length. Fit the
+    // whole room, including its ends, instead of following a cropped strip.
+    const lengthFit = portrait && Math.max(cell.W / cell.D, cell.D / cell.W) >= 4;
+    if (lengthFit) {
+      lengthBounds.min.set(-.15, 0, -.15);
+      lengthBounds.max.set(cell.W + .15, cell.H, cell.D + .15);
+      focus = lengthBounds;
+    }
     const mx = Math.min(1.5, cell.W / 2), mz = Math.min(1.5, cell.D / 2);
     target.set(Math.max(mx, Math.min(cell.W - mx, player.x)), (player.y ?? 0) + 1, Math.max(mz, Math.min(cell.D - mz, player.z)));
     let dist = Math.max(8, Math.min(18, 1.15 * Math.max(cell.W, cell.D))) * (portrait ? 1.2 : 1);
     let fov = 43, fittedX = 0, fittedY = 0;
     // Only wide displays need the portrait diagonal. Keep smaller boards and
     // the stage at the original azimuth so their lettering stays face-on.
-    const fittedAzimuth = portrait && focus ? 35 + 25 * Math.max(0, Math.min(1, (focus.max.x - focus.min.x - 6) / 4)) : 35;
+    const fittedAzimuth = lengthFit ? (cell.W >= cell.D ? 65 : 25) : portrait && focus ? 35 + 25 * Math.max(0, Math.min(1, (focus.max.x - focus.min.x - 6) / 4)) : 35;
     const fittedPitch = portrait && focus ? 48 : 42;
     sx = Math.sin(fittedAzimuth * DEG); cx = Math.cos(fittedAzimuth * DEG);
     sy = Math.sin(fittedPitch * DEG); cy = Math.cos(fittedPitch * DEG);
@@ -47,8 +56,8 @@ export function createInteriorCamera() {
       target.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
       const top = Math.max(0, insets?.top ?? 0), bottom = Math.max(0, insets?.bottom ?? 0), left = Math.max(0, insets?.left ?? 0), right = Math.max(0, insets?.right ?? 0);
       usableX = Math.max(1, width - left - right) / width; usableY = Math.max(1, height - top - bottom) / height;
-      const cap = portrait ? 24 : 18, required = fit(43);
-      dist = Math.max(8, Math.min(cap, Math.max(dist, required)));
+      const cap = lengthFit ? 36 : portrait ? 24 : 18, required = fit(43);
+      dist = Math.max(8, Math.min(cap, lengthFit ? required : Math.max(dist, required)));
       if (required > cap) {
         let low = 43, high = 65;
         for (let i = 0; i < 32; i++) { const middle = (low + high) / 2; if (fit(middle) > cap) low = middle; else high = middle; }
