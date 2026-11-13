@@ -51,6 +51,16 @@ export const HI = TIER >= 2;
 export const lod = (hi, lo) => (HI ? hi : lo);
 export const seg = (n) => Math.max(3, Math.round(n * (TIER >= 3 ? 1 : TIER === 2 ? 0.75 : 0.5)));
 
+// Declarative local terrace -> world plan; no closures or Three objects cross
+// the worker/cache boundary. Heights, including stair treads, are absolute.
+export function terraceSpec(spec, frame) {
+  const t=JSON.parse(JSON.stringify(spec)),f=t.frame,c=Math.cos(frame.th),s=Math.sin(frame.th);
+  t.frame={ox:frame.ox+f.ox*c+f.oz*s,oz:frame.oz-f.ox*s+f.oz*c,th:frame.th+f.th,y0:0};
+  t.ring=t.ring.map(([x,z])=>[frame.ox+x*c+z*s,frame.oz-x*s+z*c]);
+  for(const rows of [t.rows,...t.stairs.map(q=>q.rows)])for(const r of rows)r.y+=frame.y0+(f.y0||0);
+  return t;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // TEXTURE THỦ TỤC (canvas, cache theo khoá, LITE nửa độ phân giải)
 const _tex = new Map();

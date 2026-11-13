@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { LM, LM_FACE, LM_DIR, LM_SIZE } from '../mapdata.js';
 import { LM_POLY, LM_CENTROID } from '../landmark_polys.js';
 import { TIER } from '../device.js';
-import { Builder, initKit, signMaterial, HI, lod, seg } from './kit.js';
+import { Builder, initKit, signMaterial, HI, lod, seg, terraceSpec } from './kit.js';
 import { LM_FLAG, LM_DUMMY_AT, LM_REPLACED, lmActiveList } from './registry.js';
 import { entryPoint } from '../entrypoint.js';
 import { createIdleScheduler, createLandmarkWorker, buildNearestFirst, hydrateGeometry, publishLandmark } from './idle_build.js';
@@ -27,7 +27,9 @@ export { LM_MODULES, LM_REPLACES } from './registry.js';
 const near = (o, p, d) => Math.abs(o.position.x - p[0]) < d && Math.abs(o.position.z - p[1]) < d;
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const ubndTitle = Object.freeze({ vi: 'Ủy ban nhân dân thành phố Hải Phòng', en: 'Hai Phong City People’s Committee' });
+const stadiumTitle = Object.freeze({ vi: 'Sân vận động Lạch Tray', en: 'Lach Tray Stadium' });
 export const TARGETS = {
+  svd_lachtray: { key:'svd_lachtray', title:stadiumTitle.vi, legacy:{}, site:[[726.58,724.43],[698.53,699.84],[686.11,688.61],[670.74,674.72],[661.11,666.02],[631.05,640.02],[616.13,627.1],[632.88,605.83],[632.44,590.16],[636.79,573.66],[644.88,561.17],[655.71,551],[670.8,544.72],[687.29,543.01],[695.93,539.92],[711.28,532.45],[719.29,538.52],[757.95,571.31],[779.73,590.16],[815.94,621.79],[821.77,627.65],[813.18,640.52],[816.37,656.75],[815.21,670.78],[810.68,686.7],[801.68,699.05],[789.19,707.85],[775.21,713.93],[760.97,716.1],[747.82,715.36],[746.15,719.53],[737.18,712.4],[733.77,716.39],[726.58,724.43]] },
   baotang: {
     key: 'museum', title: 'Bảo tàng Hải Phòng', legacy: { masses: 'glb' },
     // KHU ĐẤT phụ (FIXER v1): dải sân tây giữa tường bảo tàng và rào Đinh Tiên Hoàng — RB 14539 (5,3 × 6,5 m sát góc tây-nam) là
@@ -118,11 +120,17 @@ export function obbOf(P) {
   if (o.hv > o.hu) o = { cx: o.cx, cz: o.cz, ux: o.vx, uz: o.vz, vx: -o.vz, vz: o.vx, hu: o.hv, hv: o.hu };
   return o;
 }
+export function siteCentroid(P) {
+  if(!P?.length)return null;
+  let area=0,x=0,z=0;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],q=a[0]*b[1]-b[0]*a[1];area+=q;x+=(a[0]+b[0])*q;z+=(a[1]+b[1])*q;}
+  return Math.abs(area)>1e-8?[x/(3*area),z/(3*area)]:P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
+}
 export function makeCtx(name, T, deps, scene) {
   const { world, LAND_H = 2, groundHeightNoDeck } = deps;
   const key = T.key, poly = LM_POLY[key] || T.site || null;
-  const centroid = LM_CENTROID[key] || LM[key] || LM[name];
-  const pend = { solids: [], colliders: [], builders: [], plants: [] };
+  const centroid = LM_CENTROID[key] || LM[key] || LM[name] || siteCentroid(T.site);
+  const pend = { solids: [], colliders: [], builders: [], plants: [], terraces: [] };
   const k = {
     THREE, name, key, title: T.title, tier: TIER, hi: HI, lod, seg, LAND_H, world,
     poly, centroid, lm: LM[key] || LM[name] || centroid, face: LM_FACE[key] || LM_FACE[name] || [0, 1],
@@ -150,6 +158,7 @@ export function makeCtx(name, T, deps, scene) {
     polyLocal(P = poly) { return P ? P.map(([x, z]) => k.toLocal(x, z)) : null; },
     builder(opt = {}) { if (!k.F) k.frameOBB(); const B = new Builder(k.F, opt); pend.builders.push(B); return B; },
     sign: signMaterial,
+    terrace(spec) { const t=terraceSpec(spec,k.F);pend.terraces.push(t);return t; },
     // VA CHẠM: vòng (local mặc định) cao h → lmSolid + world.lmMasses (biển địa danh, camera, người đi bộ dùng)
     solid(ring, h, { local = true } = {}) { const R = local ? ring.map(([x, z]) => k.toWorld(x, z)) : ring; pend.solids.push({ ring: R, h }); return R; },
     collider(x, z, r, { local = true } = {}) { const [wx, wz] = local ? k.toWorld(x, z) : [x, z]; pend.colliders.push([wx, wz, r]); },
@@ -258,7 +267,7 @@ export async function buildProcLandmarks(scene, deps) {
   state.spawn = spawn;
   const list = loaded.map(([name,mod]) => {
     const target=TARGETS[name === LM_DUMMY_AT ? name : (mod.target || name)];
-    return { name, mod, target, center: LM_CENTROID[target.key] || LM[target.key] || LM[name] };
+    return { name, mod, target, center: LM_CENTROID[target.key] || LM[target.key] || LM[name] || siteCentroid(target.site) };
   });
   function schoolPlan(e, p) {
     // Opt-in schools share a two-tree world ledger. Keep the first producer
@@ -277,6 +286,13 @@ export async function buildProcLandmarks(scene, deps) {
     state.planned[e.name] = p;
     state.layout[e.name] = { ...p.info, state: 'planned' };
     e.removed = suppress(e.name,e.target,e.mod.suppress,deps,scene);
+    for(const t of p.terraces||[]){
+      world.decks?.addTerrace(t);
+      // Camera and ambient pedestrians still need a footprint after the fabric
+      // replacement. Player collision uses the steps, never a bowl lmSolid.
+      world.lmMasses.push({key:e.target.key,ring:t.ring,h:Math.max(...t.rows.map(r=>r.y))-(deps.LAND_H??2),proc:true});
+    }
+    if(p.seats?.length)(state.seats||(state.seats={}))[e.name]=p.seats;
     for (const {ring,h} of p.solids) {
       deps.lmSolid(ring,e.target.key);const q=deps.lmSolids?.[deps.lmSolids.length-1];if(q)q.proc=true;
       world.lmMasses.push({key:e.target.key,ring,h,proc:true});
@@ -296,7 +312,7 @@ export async function buildProcLandmarks(scene, deps) {
     const staging=new THREE.Group(),gfx=xb9?.local(e.name,pend.builders);
     for(const B of pend.builders){const r=B.flush(staging,'lmp_'+e.name);tris+=r.tris;calls.push(...r.calls);meshes.push(...r.meshes);}
     performance.measure('lm:fallback:'+e.name,{start,duration:performance.now()-start});
-    return {name:e.name,plan:{solids:pend.solids,colliders:pend.colliders,plants:pend.plants,frame:k.F,info},meshes,tris,calls,...(gfx?{gfx}:{})};
+    return {name:e.name,plan:{solids:pend.solids,colliders:pend.colliders,plants:pend.plants,terraces:pend.terraces,seats:e.mod.seats||[],frame:k.F,info},meshes,tris,calls,...(gfx?{gfx}:{})};
   }
   // Metadata uses the exact ground function and road/off-street queries. Queries
   // are batched back to the owning world, never approximated by a flat terrain.
