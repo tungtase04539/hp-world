@@ -94,7 +94,7 @@ async function withPhone(fn,{supplied=false,pluginThrows=false}={}){
     }finally{
       for(const stop of stops.reverse())stop();
       globalThis.setInterval=oldSet;globalThis.clearInterval=oldClear;
-      init({v2:{search:'',buildFlag:previous}});
+      init({v2:{search:'?v2=0',buildFlag:previous}});
       assert.equal(intervals.size,0,'teardown releases every interval');
       assert.equal(stats.intervalClears,stats.intervalStarts);
       assert.equal(env.host.querySelector('.i1-phone'),null);

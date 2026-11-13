@@ -69,7 +69,7 @@ test('G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off 
   const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-webgl']});
   const context=await browser.newContext({serviceWorkers:'block'}),page=await context.newPage();page.setDefaultTimeout(10000);
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});page.on('request',r=>requests.push(new URL(r.url()).pathname));page.on('requestfailed',r=>failed.push(r.url()));page.on('response',r=>{if(r.status()>=400)failed.push(`${r.status()} ${r.url()}`);});
-  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?v2=0`);
   await page.evaluate(async hasBaseline=>{
    window.mountCandidate=(await import('/js/club_app.js')).mountClub;
    window.v2=(await import('/js/v2/registry.js')).createV2Registry();
@@ -189,7 +189,7 @@ test('one DOM-only page: flag off stays identical; enabled cups, ranking, gates,
   const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-webgl']});
   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:900,height:520}}),page=await context.newPage();page.setDefaultTimeout(10000);
   page.on('request',r=>requests.push(new URL(r.url()).pathname));page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});page.on('requestfailed',r=>failed.push(r.url()));page.on('response',r=>{if(r.status()>=400)failed.push(r.url());});
-  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/?v2=0`);
   await page.evaluate(async api=>{
     window.api=api;window.calls=[];window.opened=[];window.linked=0;document.getElementById('accountBtn').onclick=()=>linked++;
     const native=setInterval;window.polls=[];window.setInterval=(fn,delay,...args)=>delay===15000?(polls.push(fn),-1):native(fn,delay,...args);

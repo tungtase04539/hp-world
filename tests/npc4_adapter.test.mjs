@@ -17,7 +17,15 @@ test('N4 visual adapter preserves authoritative identity, split shifts and a rev
 test('N4 owns visual sampling while legacy named schedules remain live and baseline animation can resume',async()=>{
  const THREE=await import('../lib/three.module.js');const {buildNPCs}=await import('../js/npcs.js');
  const world={groundHeight:()=>2,footSurfaceY:(_x,_z,y)=>y,makeTextSprite:()=>new THREE.Object3D()};
- const controller=buildNPCs(new THREE.Scene(),world,100);let ticks=0;
+ const hadLocation=Object.hasOwn(globalThis,'location'),previousLocation=globalThis.location;
+ let controller;
+ try {
+  globalThis.location={search:'?v2=0'};
+  controller=buildNPCs(new THREE.Scene(),world,100);
+ } finally {
+  if(hadLocation)globalThis.location=previousLocation;else delete globalThis.location;
+ }
+ let ticks=0;
  for(const n of controller.npcs)n.rig.animate=()=>ticks++;
  assert.ok(controller.npcs.length>0);
  controller.update(.1,10,{x:0,z:0},9,false);assert.equal(ticks,0);

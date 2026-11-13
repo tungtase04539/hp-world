@@ -261,7 +261,7 @@ try {
     const online = phase.name === 'online', enabled = online || phase.name === 'on';
     const context = await browser.newContext({ viewport:{ width:640, height:360 }, deviceScaleFactor:1, serviceWorkers:'block' });
     const page = await context.newPage(), started = Date.now();
-    const record = { name:phase.name, url:phase.origin+'/index.html?quality=lite&qa=1&aq=0'+(enabled?'&v2=1':'')+
+    const record = { name:phase.name, url:phase.origin+'/index.html?quality=lite&qa=1&aq=0'+(enabled?'&v2=1':'&v2=0')+
       (online?'&server='+encodeURIComponent(onlineService.game):''), pageErrors:[], consoleErrors:[], failedRequests:[], v2Requests:[], expectedPending404s:[], expectedPendingConsoleErrors:[],
       ...(online ? { online:{ requests:[] } } : {}) };
     const pendingModule = url => enabled && V2_APPS.some(app =>

@@ -30,7 +30,7 @@ try{
   page.on('requestfailed',request=>{const why=request.failure()?.errorText??'';if(request.url().startsWith(origin)&&!why.includes('ERR_ABORTED'))run.failedRequests.push({url:request.url().slice(origin.length),why});});
   page.on('response',response=>{if(response.status()>=400&&response.url().startsWith(origin))run.failedRequests.push({url:response.url().slice(origin.length),status:response.status()});});
   run.phase='load-page';save();
-  await page.goto(origin+'/index.html?quality=lite&qa=1&qaTier=1&aq=0&time=12&timefreeze=1&labels=0'+(enabled?'&v2=1':''),{waitUntil:'domcontentloaded',timeout:300000});
+  await page.goto(origin+'/index.html?quality=lite&qa=1&qaTier=1&aq=0&time=12&timefreeze=1&labels=0'+(enabled?'&v2=1':'&v2=0'),{waitUntil:'domcontentloaded',timeout:300000});
   run.phase='wait-world';save();
   await page.waitForFunction(()=>!!window.__hp?.teleport,{},{timeout:900000,polling:1000});
   await page.waitForFunction(()=>{const b=document.getElementById('startBtn');return !b||!b.classList.contains('loading');},{},{timeout:900000,polling:1000});

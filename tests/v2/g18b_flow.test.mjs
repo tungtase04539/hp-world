@@ -57,18 +57,20 @@ test('online contract uses Bearer helper, exact choose body/fresh u16 reqId; 409
   assert.equal((await startFirstHour({}, { v2: true, online: true, origin: api, showPicker: () => { shown = true; } })).step, 'none');
   assert.equal(shown, false);
 });
-test('legacy entry modules retain no static import of v2 modules or content, and flag fallback lives in one helper', () => {
+test('legacy entry modules retain no static import of v2 modules or content, and flag fallback lives in one helper', async () => {
   for (const file of ['js/dot3q.js', 'js/quest3_solo.js', 'js/quest3_solo_tutorial.js']) {
     const source = fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
-    for (const statement of source.matchAll(/^\s*import\s+(?!\()[^;]+;/gm)) assert.doesNotMatch(statement[0], /(?:\/v2\/|content\/v2\/)/, file);
+    for (const statement of source.matchAll(/^\s*import\s+(?!\()[^;]+;/gm)) assert.doesNotMatch(statement[0], /(?:\/v2\/(?!flag\.js)|content\/v2\/)/, file);
   }
   const source = fs.readFileSync(new URL('../../js/dot3q.js', import.meta.url), 'utf8');
   const body = source.match(/export function clientV2Enabled\(ctx\) \{([\s\S]*?)\n\}/)[1];
-  const decide = new Function('ctx', body);
-  assert.equal(decide({ v2: { search: '' } }), false);
+  const {v2Requested}=await import('../../js/v2/flag.js');
+  const invoke = new Function('ctx', 'v2Requested', body);
+  const decide = ctx => invoke(ctx, v2Requested);
+  assert.equal(decide({ v2: { search: '?v2=0' } }), false);
   assert.equal(decide({ v2: { search: '?v2=1' } }), true);
   assert.equal(decide({ v2: { search: '?v2=0', buildFlag: true } }), true);
   assert.equal(decide({ v2: { getV2Enabled: () => false, search: '?v2=1' } }), false);
-  assert.equal((source.match(/params\.get\('v2'\)/g) ?? []).length, 1);
+  assert.equal((source.match(/v2Requested\(ctx\.v2\?\.search/g) ?? []).length, 1);
   assert.match(source, /v2Enabled = clientV2Enabled\(ctx\)/);
 });

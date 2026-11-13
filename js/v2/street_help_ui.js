@@ -1,3 +1,4 @@
+import { v2Requested } from './flag.js';
 import * as registryModule from './registry.js';
 import { streetEventsAt } from '../shared/v2/world/street.js';
 import { streetHelpLead } from '../shared/v2/world/street_help.js';
@@ -6,7 +7,7 @@ import { createSoloStreetHelp, listSoloStreetHelpSuccesses } from './solo/street
 
 const identity = game => game.net?.online === true ? game.net.economyAccountId?.() : game.net?.hudIdentity?.().playerId ?? 'solo';
 const enabled = game => typeof game.v2?.getV2Enabled === 'function' ? game.v2.getV2Enabled() === true :
-  game.v2?.buildFlag === true || new URLSearchParams(game.v2?.search ?? globalThis.location?.search ?? '').get('v2') === '1';
+  game.v2?.buildFlag === true || v2Requested(game.v2?.search ?? globalThis.location?.search ?? '');
 const occurrenceKeys = ['id', 'type', 'zone', 'gameDay', 'startHour', 'endHour'];
 const occurrenceIdentity = row => Object.fromEntries(occurrenceKeys.map(key => [key, row[key]]));
 const sameOccurrence = (a, b) => occurrenceKeys.every(key => a?.[key] === b?.[key]);

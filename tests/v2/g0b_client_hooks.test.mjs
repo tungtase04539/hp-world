@@ -28,10 +28,10 @@ test('G0b legacy EVENT enumerables/wire, protocol version, launcher routes and S
 
 test('G0b default boot has no static v2 import and opt-in uses resolved init/accessors in one three-line main block', () => {
   for (const file of ['js/main.js', 'js/phone/apps.js', 'js/ui/photo4.js']) {
-    assert.doesNotMatch(read(file), /^\s*import\s+(?!\()[^;]*?(?:from\s*)?['"][^'"]*(?:\/v2\/|v2_apps)/m, file);
+    assert.doesNotMatch(read(file), /^\s*import\s+(?!\()(?![^;]*\/v2\/flag\.js)[^;]*?(?:from\s*)?['"][^'"]*(?:\/v2\/|v2_apps)/m, file);
   }
   const main = read('js/main.js');
-  assert.match(main, /registerQuanPhone\(registerPhoneApp\);\nif \(params.get\('v2'\) === '1'\) import\('\.\/v2\/registry.js'\)\.then/);
+  assert.match(main, /registerQuanPhone\(registerPhoneApp\);\nif \(v2Requested\(location\.search\)\) import\('\.\/v2\/registry.js'\)\.then/);
   assert.match(main, /m\.init\(gameCtx\); gameCtx\.v2=m;/);
   assert.match(main, /m\.getV2Enabled\(\).*social\.action\(ACTION\.CAPS/);
   assert.match(main, /social\.on\('enabled',advertise\)/);
@@ -42,7 +42,7 @@ test('G0b default boot has no static v2 import and opt-in uses resolved init/acc
 test('G0b phone default registrations are unchanged; enabled apps are lazy, solo flags/icons exact, missing mounts stay pending', async () => {
   const source = read('js/phone/apps.js'), baseURL = new URL('../../js/phone/apps.js', import.meta.url);
   const phone = phoneInstaller(source, baseURL, resolveIconName);
-  init({ v2: { search: '' } });
+  init({ v2: { search: '?v2=0' } });
   phone.install();
   assert.deepEqual(phone.calls, ['wardrobe','photo','guide','maps','contacts','community','calls','quests','settings','wallet','club']);
   const before = phone.calls.slice();
@@ -56,28 +56,29 @@ test('G0b phone default registrations are unchanged; enabled apps are lazy, solo
     const host = phone.host(); app.mount(host, { lang: 'en' }); assert.equal(host.children[0].textContent, 'Coming soon'); app.unmount();
   }
   await new Promise(resolve => setImmediate(resolve));
-  init({ v2: { search: '' } });
+  init({ v2: { search: '?v2=0' } });
 });
 
 test('G0b client advertises CAPS.V2 only after resolved init and reannounces after each enabled connection', async () => {
-  const lines = read('js/main.js').split('\n'), start = lines.findIndex(line => line.startsWith("if (params.get('v2') === '1') import('./v2/registry.js')"));
+  const lines = read('js/main.js').split('\n'), start = lines.findIndex(line => line.startsWith("if (v2Requested(location.search)) import('./v2/registry.js')"));
   assert.ok(start >= 0, 'guarded bootstrap must exist');
   const source = lines.slice(start, start + 3).join('\n')
-    .replace("if (params.get('v2') === '1') import(", "if (params.get('v2') === '1') return import(")
+    .replace("if (v2Requested(location.search)) import(", "if (v2Requested(location.search)) return import(")
     .replace("'./v2/registry.js'", JSON.stringify(new URL('../../js/v2/registry.js', import.meta.url).href))
     .replace("'./shared/protocol.js'", JSON.stringify(new URL('../../js/shared/protocol.js', import.meta.url).href));
-  const boot = new Function('params', 'gameCtx', 'installPhoneApps', 'net', 'QUEST3_ON', source);
+  const {v2Requested}=await import('../../js/v2/flag.js');
+  const boot = new Function('location', 'gameCtx', 'installPhoneApps', 'net', 'QUEST3_ON', 'v2Requested', source);
   const actions = [], handlers = {}, installed = [], ctx = { v2: { search: '?v2=1' } };
   const net = { social: { enabled: () => true, on: (kind, fn) => { handlers[kind] = fn; }, action: (...args) => { assert.equal(getV2Enabled(), true); actions.push(args); } } };
-  init({ v2: { search: '' } });
-  await boot(new URLSearchParams(), {}, m => installed.push(m), net, true);
+  init({ v2: { search: '?v2=0' } });
+  await boot({search:'?v2=0'}, {}, m => installed.push(m), net, true, v2Requested);
   assert.deepEqual(actions, []); assert.deepEqual(installed, []); assert.deepEqual(handlers, {});
-  await boot(new URLSearchParams('v2=1'), ctx, m => installed.push(m), net, true);
+  await boot({search:'?v2=1'}, ctx, m => installed.push(m), net, true, v2Requested);
   assert.equal(installed.length, 1); assert.equal(ctx.v2.getV2Enabled(), true);
   const mask = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | CAPS.QUEST3 | CAPS.V2;
   assert.deepEqual(actions, [[ACTION.CAPS, 0, mask]]);
   handlers.enabled(); assert.deepEqual(actions, [[ACTION.CAPS, 0, mask], [ACTION.CAPS, 0, mask]]);
-  init({ v2: { search: '' } }); handlers.enabled(); assert.equal(actions.length, 2);
+  init({ v2: { search: '?v2=0' } }); handlers.enabled(); assert.equal(actions.length, 2);
 });
 
 test('G0b phone imports only on mount, drops obsolete mounts, disposes once and catches missing modules', async () => {
@@ -92,7 +93,7 @@ test('G0b phone imports only on mount, drops obsolete mounts, disposes once and 
   app.unmount(); app.unmount(); assert.equal(cleanups, 1);
   app.mount(host, { lang: 'vi' }); loads[2].reject(Error('missing future module')); await new Promise(resolve => setImmediate(resolve));
   assert.equal(host.children[0].textContent, 'Sắp mở'); assert.equal(mounts, 1); app.unmount();
-  init({ v2: { search: '' } });
+  init({ v2: { search: '?v2=0' } });
 });
 
 test('G0b hp-photo-shot carries one frozen capture snapshot and accepted identity/blob; off/null/hidden/stale/retry emit none', async () => {
