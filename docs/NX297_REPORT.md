@@ -2,7 +2,7 @@
 
 Task date: 2026-11-12. Branch: `mac/NX297`.
 BASE: `fc37caa1416af6a7da853d462802d1da7e5f7213` (HEAD at dispatch; no local branch alias used).
-Evidence directory: `/Users/macstudio/hp-world-work/jobs-out/NX297` (`OUT`).
+Evidence directory: the original NX297 job output (`OUT`).
 Input directory: `$OUT/input` (`INPUT`). All deadline values below are seconds.
 
 The accounting change rejects distinct response/body/terminal events after a hop
@@ -54,7 +54,7 @@ tar hash and six regular entries. No account material, network or install was us
 | A2: `2400 node "$INPUT/audit.mjs" regressions` after source edits | 1; 128 pass, 14 reported failures | `regressions.tap` |
 | A2: `300 node "$INPUT/audit.mjs" references` | 0; 4 read-only files | `references.log` |
 | A3 plan: `180 node "$INPUT/test_select.mjs" --base "$BASE" --json --no-cache` | 0; full=false; 45/1524 files | `test-select-plan.json` |
-| A3 run: `1800 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run --no-cache --concurrency 1 --test-timeout 120000` | 1; literal result below | `test-select.log`, `test-select-exit.json` |
+| A3 run: `1800 node "$PRIMER/test_select.mjs" --base "$BASE" --run --no-cache --concurrency 1 --test-timeout 120000` | 1; literal result below | `test-select.log`, `test-select-exit.json` |
 | Exact-file base controls: `2400 node "$OUT/run-base-controls.mjs"` | 0 orchestrator; each of 10 test files exits 1; 93 pass / 19 fail / 0 skip/TODO | `base-controls.log`, `base-controls/results.json` |
 | A4: `120 node "$INPUT/audit.mjs" final "$BASE"` | 0; scope, syntax and Provides | `final-gate.log` |
 | A4: `30 git diff --stat "$BASE"` | 0; exactly 3 WRITE_SET files | `diff-stat.log` |
