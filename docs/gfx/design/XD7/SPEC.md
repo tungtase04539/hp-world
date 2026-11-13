@@ -1,6 +1,6 @@
 # XD7 — Phân khu và vị trí đề xuất cho vành 10 km
 
-Trạng thái: đề xuất để chủ dự án duyệt **một** bản đồ tổng; cả hai payload luôn có `approved:false`. Gói này chỉ sinh dữ liệu offline và tài liệu. Không thay đổi thế giới chạy, bảng v2, giá, ngân sách hay tuyến xe.
+Trạng thái: chủ dự án (chat 13/11/2026) đã duyệt **một** bản đồ tổng. Payload do `xd7_build.mjs` sinh luôn có `approved:false`; chỉ `tools/gfx/xd7_approve.mjs --approval content/gfx/xd7/approval.json --dir content/gfx/xd7` được đóng dấu `approved:true`, ràng buộc SHA-256 byte bản đồ và payload nguồn chưa duyệt. Gói này chỉ sinh dữ liệu offline và tài liệu. Không thay đổi thế giới chạy, bảng v2, giá, ngân sách hay tuyến xe.
 
 Quyết định chủ dự án (2): “(2) vành 10 km — Claude Design làm theo tỉ lệ khu trung tâm (1,6–6 km dày như trung tâm, 6–10 km ≈ ½), chủ dự án duyệt 1 bản đồ tổng;”. Giữ “mỗi mặt tiền một chủ”. Quyết định (3) được chép nguyên văn trong `policy.ownerDecision3`, thuộc XB1R; XD7 không thi hành cap hay tái tạo predicate nhà nhỏ.
 
@@ -98,7 +98,7 @@ Schema literal: `hp.xd7.district_mix/1`. JSON UTF-8, key sắp đệ quy, newlin
 
 | Trường | Kiểu và ý nghĩa |
 |---|---|
-| schema / approved | Literal schema trên / false cho tới quyết định ngoài gói này. |
+| schema / approved | Literal schema trên / false khi build; true chỉ qua `xd7_approve.mjs` + `approval.json` (chủ dự án 13/11/2026), gắn SHA-256 bản đồ và payload nguồn. |
 | sources.baseSha | Commit cuối thay các nguồn dữ liệu bảo vệ, chính là nền dispatch trong hộp; không lấy HEAD mới của commit XD7. |
 | sources.files | Map đường dẫn → SHA256 nội dung nguồn (CRLF chuẩn LF); đường dẫn attach được rút thành XD7-in, ring thành ring. |
 | sources.paramsSha256 | SHA256 canonical params; không phụ thuộc whitespace đầu vào hay thư mục out. |
@@ -138,11 +138,11 @@ Schema literal: `hp.xd7.district_mix/1`. JSON UTF-8, key sắp đệ quy, newlin
 
 ## Schema placement, từng trường
 
-Schema literal: `hp.xd7.placement/1`. Geometry đề xuất tách khỏi row v2. Không có trường approved=true và không có tuyến mới.
+Schema literal: `hp.xd7.placement/1`. Geometry đề xuất tách khỏi row v2. Build luôn xuất `approved:false`; `approved:true` chỉ do `xd7_approve.mjs` + `approval.json` (chủ dự án 13/11/2026) đóng dấu theo SHA-256 bản đồ và payload nguồn. Không có tuyến mới.
 
 | Trường | Kiểu và ý nghĩa |
 |---|---|
-| schema / approved | Literal schema trên / false. |
+| schema / approved | Literal schema trên / false khi build; true chỉ qua `xd7_approve.mjs` + `approval.json` (chủ dự án 13/11/2026), gắn SHA-256 bản đồ và payload nguồn. |
 | frame | unit:metres, x:east, z:south, origin:Nhà hát lớn, mô tả yaw0→+z. |
 | sources | Cùng cấu trúc và SHA như district_mix.sources. |
 | ratios.coreCounts / coreBases / densities | Số gốc, cơ sở tính và mật độ trước nhân factor. |

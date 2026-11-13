@@ -24,7 +24,7 @@ const SHEETS = [
   'ds_map_overview.svg', 'ds_palette.svg', 'ds_xsections.svg',
 ];
 const PAYLOAD = ['SPEC.md', ...DATA.map(file => `data/${file}`), ...SHEETS.map(file => `assets/${file}`)].sort();
-const TREE = [...PAYLOAD, 'PROVENANCE.md', 'SHA256SUMS'].sort();
+const TREE = [...PAYLOAD, 'PROVENANCE.md', 'SHA256SUMS', 'OWNER_ANSWERS_1311.md'].sort();
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function read(file) {
@@ -59,7 +59,7 @@ test('D9I corridor cut point is ingested', () => {
 test('D9I source manifest pins all 24 byte-identical files', () => {
   const manifest = read(`${D9}/SHA256SUMS`);
   assert.ok(manifest, 'D9I SHA256SUMS missing');
-  assert.equal(sha256(manifest), '41783e5405d04c5d9ced32df8a84ddc878a0fcd030bf98abb9b0430e747552f9');
+  assert.equal(sha256(manifest), 'b59fdb4255d26ea9ef8439572a38e1ea7e75534a825bd8d3d809a98e72bebba4');
   const rows = manifest.toString('utf8').trimEnd().split('\n').map(line => {
     const match = /^([0-9a-f]{64})  (\S+)$/.exec(line);
     assert.ok(match, `D9I invalid checksum row: ${line}`);
@@ -82,7 +82,7 @@ test('D9I tree contains only the 24 sources, provenance and checksums', () => {
 
 test('D9I owner capture paths are excluded while source references remain intact', () => {
   const files = tree();
-  assert.equal(files.length, 26, 'D9I ingestion missing');
+  assert.equal(files.length, 27, 'D9I ingestion missing');
   assert.deepEqual(files.filter(file => /^sv_coords_doson\./i.test(path.posix.basename(file))), []);
   assert.ok(Object.hasOwn(readJson(`${D9}/data/index.json`).files, 'sv_coords_doson.js'));
   assert.match(readText(`${D9}/SPEC.md`), /data\/sv_coords_doson\.js/);
@@ -167,7 +167,7 @@ test('D9I provenance records source, geometry rights, exclusions and no edits', 
     /Source: Claude Design D9, 2026-11-05, self-made\./,
     /© OpenStreetMap contributors \(ODbL\)/,
     /1 spec \/ 14 data \/ 9 sheets/,
-    /SHA256SUMS sha256: 41783e5405d04c5d9ced32df8a84ddc878a0fcd030bf98abb9b0430e747552f9/,
+    /SHA256SUMS sha256: b59fdb4255d26ea9ef8439572a38e1ea7e75534a825bd8d3d809a98e72bebba4/,
     /sv_coords_doson\.\*.*owner-only capture list.*SPEC §12b\.4/,
     /img\/\*\*.*_check\/.*src\//,
     /no visual or data edits by D9I/,

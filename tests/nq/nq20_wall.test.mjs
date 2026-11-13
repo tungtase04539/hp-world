@@ -42,7 +42,7 @@ function context() {
   const measure = s => 9 * [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(s)].length;
   const ctx = new Proxy({ ops, text, measureText: s => ({ width: measure(s) }), fillText(s, x, y, maxW) {
     const fontPx = Number(/([\d.]+)px/.exec(ctx.font)[1]), metrics = ctx.measureText(s);
-    text.push({ s, x, y, maxW, font: ctx.font, fontPx, baseline: ctx.textBaseline, inkTop: y - (metrics.actualBoundingBoxAscent ?? 0), inkBottom: y + (metrics.actualBoundingBoxDescent ?? fontPx) });
+    text.push({ s, x, y, maxW, font: ctx.font, fontPx, colour: ctx.fillStyle, baseline: ctx.textBaseline, inkTop: y - (metrics.actualBoundingBoxAscent ?? 0), inkBottom: y + (metrics.actualBoundingBoxDescent ?? fontPx) });
     ops.push(['text', s, x, y, maxW]);
   } }, {
     get(target, key) { if (key in target) return target[key]; return (...args) => ops.push([key, ...args]); },
@@ -181,6 +181,15 @@ owned('NQ20 stored brands never reach canvas and templates draw composed text', 
   assert.equal(ctx.text.filter(row => row.font.includes('400 ')).map(row => row.s).join(' '), composeTemplate(templates, tpl, 'vi'));
 });
 
+owned('NQ20FUFU registered template fragments preserve every moderated bilingual composition', async () => {
+  const { drawWall } = await drawing();
+  for (const lang of ['vi', 'en']) for (const tpl of listCombos(templates)) {
+    const ctx = context();
+    drawWall(ctx, { w: 2048, h: 1024, tier: 3, lang, panels: [{ khoa: '1990–1993', marks: [{ kind: 'tpl', tpl }] }] });
+    assert.equal(ctx.text.filter(row => row.font.startsWith('400 ')).map(row => row.s).join(' '), composeTemplate(templates, tpl, lang));
+  }
+});
+
 owned('NQ20 drawing caps panels marks and ellipsis and has a stable operation hash', async t => {
   const { drawWall, WALL_TEX } = await drawing(); assert.deepEqual(WALL_TEX, { 3: [2048, 1024], 2: [2048, 1024], 1: [1024, 512], 0: [512, 256] });
   const panels = wall.groupByKhoa([], seed().marks);
@@ -189,11 +198,54 @@ owned('NQ20 drawing caps panels marks and ellipsis and has a stable operation ha
   t.diagnostic('NQ20_OP_SHA256 ' + sha(a.ops));
   const crowded = Array.from({ length: 9 }, (_, index) => ({ khoa: (1950 + index * 5) + '–' + (1953 + index * 5), marks: Array.from({ length: 6 }, () => ({ kind: 'tpl', tpl })) }));
   const capped = draw(crowded);
-  assert.equal(capped.text.filter(row => row.font.includes('500 ')).length, 32, 'eight panels and four signatures per panel');
+  assert.equal(capped.text.filter(row => row.font.includes('500 ')).length, 8, 'one shared class-year signature per panel');
   assert.equal(capped.text.filter(row => row.font.includes('600 ')).length, 9, 'title plus eight panel headings');
   const changed = structuredClone(panels); changed[0].marks.unshift({ kind: 'free', text: 'Em nhớ thầy cô.', khoa: changed[0].khoa, at }); assert.notEqual(sha(a.ops), sha(draw(changed).ops));
   const ctx = context(); drawWall(ctx, { w: 512, h: 256, panels: wall.groupByKhoa([{ kind: 'free', text: 'Em nhớ mái trường. '.repeat(7).trim(), khoa: '1990–1993', at }], []), lang: 'vi', tier: 0 });
   const lines = ctx.text.filter(row => row.font.includes('400 ')); assert.equal(lines.length, 4); assert.ok(lines.at(-1).s.endsWith('…')); for (const row of lines) assert.ok(ctx.measureText(row.s).width <= row.maxW);
+});
+
+owned('NQ20FUFU tier 3 mark font retains at least 95 percent of the full design size', async () => {
+  const { drawWall, WALL_TEX } = await drawing(), [w, h] = WALL_TEX[3], ctx = context();
+  drawWall(ctx, { w, h, panels: wall.groupByKhoa([], seed().marks), lang: 'vi', tier: 3 });
+  const marks = ctx.text.filter(row => row.font.startsWith('400 '));
+  assert.ok(marks.length >= 30);
+  for (const mark of marks) assert.ok(mark.fontPx >= .0155 * h * .95, 'mark font too small: ' + mark.fontPx);
+});
+
+owned('NQ20FUFU shared signatures are at least 0.8 mark font with accessible contrast', async () => {
+  const { drawWall, WALL_TEX } = await drawing();
+  const luma = hex => {
+    const rgb = hex.slice(1).match(/../g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+  };
+  for (const tier of [0, 1, 2, 3]) for (const lang of ['vi', 'en']) {
+    const [w, h] = WALL_TEX[tier], ctx = context(), panels = wall.groupByKhoa([], seed().marks);
+    drawWall(ctx, { w, h, panels, lang, tier });
+    const signatures = ctx.text.filter(row => row.font.startsWith('500 ')), marks = ctx.text.filter(row => row.font.startsWith('400 '));
+    assert.equal(signatures.length, panels.length, 'repeat the common attribution only once');
+    for (const signature of signatures) {
+      assert.ok(signature.fontPx + 1e-8 >= .8 * marks[0].fontPx, 'signature is too small');
+      for (const fill of ['#393127', '#342e28', '#493c30']) assert.ok((luma(signature.colour) + .05) / (luma(fill) + .05) >= 4.5, 'signature contrast against panel/grain');
+    }
+  }
+});
+
+owned('NQ20FUFU invalid or overflowing marks do not repeat or detach the panel signature', async () => {
+  const { drawWall } = await drawing(), ctx = context();
+  const good = { kind: 'free', text: 'Em nhớ thầy cô.', khoa: '1990–1993' };
+  const bad = { ...good, text: `Thank you ${BRAND_WATCH[0]}` };
+  drawWall(ctx, { w: 2048, h: 1024, tier: 3, panels: [
+    { khoa: '1990–1993', marks: [bad, good, bad, good, good, good, good, bad] },
+    { khoa: '2000–2003', marks: [bad] },
+    { khoa: '2010–2013', marks: [{ kind: 'free', text: 12 }, { kind: 'tpl', tpl: { ...tpl, o: 'invalid' } }] },
+    { khoa: '2020–2023', marks: [] },
+  ] });
+  const marks = ctx.text.filter(row => row.font.startsWith('400 ')), signatures = ctx.text.filter(row => row.font.startsWith('500 '));
+  assert.equal(marks.length, 4); assert.equal(signatures.length, 1);
+  const last = marks.at(-1), signature = signatures[0];
+  assert.equal(signature.x, last.x); assert.ok(signature.y > last.y + last.fontPx);
+  assert.ok(signature.y - last.y - last.fontPx <= .5 * last.fontPx);
 });
 
 for (const lengths of [[1, 1, 1, 1], [4, 4, 4, 4], [1, 4, 1, 4]]) {
@@ -216,7 +268,7 @@ for (const lengths of [[1, 1, 1, 1], [4, 4, 4, 4], [1, 4, 1, 4]]) {
       for (const rect of rects) {
         const rows = ctx.text.filter(row => row.x >= rect.x && row.x < rect.x + rect.width && row.y >= rect.y && row.y < rect.y + rect.height);
         const signatures = rows.filter(row => row.font.startsWith('500 '));
-        assert.equal(signatures.length, 4, 'T' + tier + ': all four marks fit even with four lines each');
+        assert.equal(signatures.length, 1, 'T' + tier + ': a shared signature under the last mark');
         for (const row of rows) {
           assert.equal(row.baseline, 'top');
           assert.ok(row.y + row.fontPx <= rect.y + rect.height + 1e-8, 'text bottom inside panel');
@@ -224,23 +276,32 @@ for (const lengths of [[1, 1, 1, 1], [4, 4, 4, 4], [1, 4, 1, 4]]) {
           assert.ok(row.x + Math.min(width, row.maxW) <= rect.x + rect.width + 1e-8, 'text right inside panel');
           assert.ok(row.inkTop >= rect.y && row.inkBottom <= rect.y + rect.height + 1e-8, 'accent ink inside panel');
         }
-        let previous;
-        for (const [i, signature] of signatures.entries()) {
-          const lines = rows.filter(row => row.font.startsWith('400 ') && row.y < signature.y && (!previous || row.y > previous.y));
+        const marks = rows.filter(row => row.font.startsWith('400 '));
+        assert.equal(marks.length, lengths.reduce((sum, n) => sum + n, 0), 'all four marks and every expected line fit');
+        const slotH = marks[lengths[0]].y - marks[0].y;
+        let previous, offset = 0;
+        for (const [i, length] of lengths.entries()) {
+          const lines = marks.slice(offset, offset + length); offset += length;
           assert.equal(lines.length, lengths[i], 'T' + tier + ': own line count');
-          const last = lines.at(-1), ownGap = signature.y - (last.y + last.fontPx);
-          assert.ok(ownGap >= -1e-8 && ownGap <= .5 * last.fontPx, 'signature directly below its own last line');
-          assert.ok(signature.inkTop >= last.inkBottom, 'signature ink below its own last line');
+          const last = lines.at(-1);
+          for (let j = 1; j < lines.length; j++) assert.ok(lines[j].inkTop + 1e-8 >= lines[j - 1].inkBottom, 'Vietnamese accent ink clears the preceding line');
+          if (length === 4) {
+            const occupied = (last.y + last.fontPx - lines[0].y) / slotH;
+            assert.ok(occupied >= .80 && occupied <= .90, 'four-line mark uses about 85 percent of its slot');
+          }
           if (previous) {
             const gap = lines[0].y - (previous.y + previous.fontPx);
             minGap = Math.min(minGap, gap / lines[0].fontPx);
-            assert.ok(gap + 1e-8 >= .3 * lines[0].fontPx, 'T' + tier + ': minimum signature-to-next-mark gap');
+            assert.ok(gap + 1e-8 >= .3 * lines[0].fontPx, 'T' + tier + ': minimum mark-to-next-mark gap');
             assert.ok(lines[0].inkTop - previous.inkBottom + 1e-8 >= .3 * lines[0].fontPx, 'T' + tier + ': minimum clearance includes tall Vietnamese accents');
           }
-          previous = signature;
+          previous = last;
         }
+        const signature = signatures[0], ownGap = signature.y - (previous.y + previous.fontPx);
+        assert.ok(ownGap >= -1e-8 && ownGap <= .5 * previous.fontPx, 'shared signature directly below the last visible mark');
+        assert.ok(signature.inkTop >= previous.inkBottom, 'signature ink below the last visible mark');
       }
-      t.diagnostic('NQ20FU_CLEARANCE ' + JSON.stringify({ tier, lengths, panels: rects.length, signatures: 32, minGapInMarkFonts: minGap }));
+      t.diagnostic('NQ20FUFU_CLEARANCE ' + JSON.stringify({ tier, lengths, panels: rects.length, signatures: 8, minGapInMarkFonts: minGap }));
     }
   });
 }

@@ -1,0 +1,35 @@
+{
+  "schema": "hp.v2.ring-lots/1",
+  "owner": "R1",
+  "source": {
+    "poiSchema": "hp.ring.poi/1",
+    "poiSha256": "81ebfa7971152cf8c29ef8057cac24aa0195bf3ff6d3dc0959845bfea35b19e3",
+    "placementSha256": null,
+    "generator": "tests/v2/fixtures/g0r/README.md"
+  },
+  "rows": [
+    {
+      "id": "lot.ring_a.g0r_market_1731f49ff95b",
+      "kind": "stall",
+      "zone": "ring_a",
+      "queueZone": "ring_a.market_1731f49ff95b",
+      "sector": "2,3",
+      "pos": {
+        "x": 1205.238294473359,
+        "z": 1517.0772995894688
+      },
+      "label": {
+        "vi": "Đoàn Kết",
+        "en": "Đoàn Kết"
+      },
+      "provenance": {
+        "sourceId": "market:1731f49ff95b",
+        "sourceRing": "A",
+        "sourceIds": [
+          "n2477234843",
+          "b4a9baec-5811-4afd-a3ad-c78bc137fc72"
+        ]
+      }
+    }
+  ]
+}

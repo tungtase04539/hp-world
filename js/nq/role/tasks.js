@@ -69,7 +69,7 @@ export function createRoleTasks({identity, now = Date.now, emit, storage, getPos
     if (detail.type === NQ18_EVENT_TYPES.role_set) { signature = null; resetHolds(); }
     const record = sync();
     if (record?.role === 'student') {
-      if (detail.type === 'ceremony_phase' && detail.phase === 'flag' && near(getPos(),points.flagpole,25)) complete('flag','student');
+      if ((detail.type === 'ceremony_phase' || detail.type === 'flag_visit') && detail.phase === 'flag' && near(getPos(),points.flagpole,25)) complete('flag','student');
       if (detail.type === 'seat' && detail.cell === CELL_IDS.LOP_HOC && detail.seatId != null && detail.seatId === assignedSeat(record)) complete('seat','student');
     } else if (record?.role === 'alumni') {
       if (detail.type === 'badge_earned') complete('visit','alumni');

@@ -65,8 +65,9 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     add(st,[0,2.12,-1.42],[6,3,.1],'#234f50');
     for (const x of [-2.92,2.92]) add(st,[x,2.13,-1.38],[.12,3.05,.16],'#e2c58d');
     add(st,[0,3.6,-1.38],[6,.14,.16],'#e2c58d');
-    card('headline',st,0,2.95,-1.35,5.4,.94);
-    card('school_name',st,0,2.05,-1.35,4.8,.7);
+    // Balance the top margin and lower panel space without adding a draw call.
+    card('headline',st,0,2.75,-1.35,5.4,.94);
+    card('school_name',st,0,1.6,-1.35,4.8,.7);
     card('stage_title',st,0,.34,1.515,2.5,.32);
 
     // thptnq.js:367 leaf top <= 3.05; :373 name panel starts at 4.1.

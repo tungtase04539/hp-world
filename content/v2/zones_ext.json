@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "zones": "array"
+  },
+  "rowOwners": {
+    "zones": "G0"
+  },
+  "zones": [
+    {
+      "id": "DS",
+      "key": "ds",
+      "name": {
+        "vi": "Đồ Sơn",
+        "en": "Đồ Sơn"
+      },
+      "flag": "doson",
+      "sub": [
+        "ds_corridor",
+        "ds_town",
+        "ds_coast",
+        "ds_hon_dau"
+      ],
+      "lotZone": null,
+      "pos": null
+    }
+  ]
+}
