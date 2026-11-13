@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landmark study</title>
+<style>html,body{margin:0;background:#131b21;overflow:hidden}canvas{display:block;width:1500px;height:1000px}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<canvas id="view" width="1500" height="1000"></canvas>
+<script type="module">
+// Isolated QA study. No game boot, registration or terrain replacement.
+globalThis.__LM_WORKER=true;
+const state=window.__lmView={ready:false,tier:null,gpu:null,stats:null,errors:[]};
+addEventListener('error',e=>state.errors.push(e.message));
+addEventListener('unhandledrejection',e=>state.errors.push(String(e.reason?.stack||e.reason)));
+try {
+  const query=new URLSearchParams(location.search),name=query.get('module'),key=query.get('key'),night=query.get('mode')==='night';
+  if(!/^js\/lm\/[a-z0-9_]+\.js$/.test(name??'')||!/^[a-z0-9_]+$/.test(key??''))throw Error('invalid module/key');
+  const T=await import('three');
+  const {TIER,GPU_NAME}=await import('/js/device.js');
+  const {makeCtx}=await import('/js/lm/index.js');
+  const {initKit,nightMaterial}=await import('/js/lm/kit.js');
+  const mod=await import('/'+name);
+  const row=mod.HONDAU_TARGET_ROW;
+  if(!row||mod.default.target!==key)throw Error('module target row/key mismatch');
+  state.tier=TIER;state.gpu=GPU_NAME;
+  const scene=new T.Scene(),world={lmMasses:[],facadeMats:[],roadNet:null};initKit(world);
+  scene.background=new T.Color(night?0x192635:0xc6d0d1);
+  const cx=13998.87,cz=21128;
+  // design: deterministic six-metre mound; builder alone queries this ground.
+  const ground=(x,z)=>6*Math.exp(-((x-cx)**2+(z-cz)**2)/(2*95**2));
+  const {k,pend}=makeCtx(key,row,{world,LAND_H:2,groundHeightNoDeck:ground},scene),info=await mod.default.build(k);
+  const staticStats={tris:0,calls:0,byMat:{}};
+  // The isolated study binds the kit shader directly, without importing the game clock.
+  const savedWorker=globalThis.Worker;globalThis.Worker=undefined;
+  const nightUniform={value:night?1:0};
+  for(const B of pend.builders){
+    for(const [key,b]of B.bufs)if(b.i.length)staticStats.byMat[key]=b.i.length/3;
+    const result=B.flush(scene,'study_'+key);staticStats.tris+=result.tris;staticStats.calls+=result.calls.length;
+    for(const mesh of result.meshes){
+      if(!mesh.material.userData.lmNight)mesh.material=nightMaterial(mesh.material);
+      const compile=mesh.material.onBeforeCompile;
+      mesh.material.onBeforeCompile=function(shader,renderer){compile.call(this,shader,renderer);shader.uniforms.uLmNight=nightUniform;};
+    }
+  }
+  globalThis.Worker=savedWorker;
+  let light=null;
+  if(night){
+    const lightName=name.replace(/\.js$/,'_light.js');
+    const {createHonDauLight}=await import('/'+lightName);
+    light=createHonDauLight({THREE:T,tier:TIER,at:info.lantern});scene.add(light.group);
+    light.lamp.emissiveIntensity=2.0;light.beam.mat.opacity=.28;light.update(0,2.5);
+  }
+  for(const m of world.facadeMats)m.emissiveIntensity=night?.65:0;
+  const ambient=new T.HemisphereLight(night?0x8da6c0:0xf4eee0,night?0x303d35:0x6c7562,night?.8:2.0);scene.add(ambient);
+  const sun=new T.DirectionalLight(night?0xadc5e0:0xffeed1,night?.9:2.8);sun.position.set(cx-90,90,cz-70);sun.target.position.set(cx,0,cz);scene.add(sun,sun.target);
+  const terrain=new T.PlaneGeometry(1300,1300,100,100);terrain.rotateX(-Math.PI/2);
+  const positions=terrain.attributes.position;
+  for(let i=0;i<positions.count;i++){const x=positions.getX(i)+cx,z=positions.getZ(i)+cz;positions.setXYZ(i,x,ground(x,z)-.01,z);}
+  terrain.computeVertexNormals();
+  const terrainMat=new T.MeshLambertMaterial({color:night?0x626655:0x7e866a});scene.add(new T.Mesh(terrain,terrainMat));
+  const renderer=new T.WebGLRenderer({canvas:document.getElementById('view'),antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(1);renderer.setSize(1500,1000,false);renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=night?1.0:1.05;
+  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+  state.gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  const floor=info.y0.keepers,look=new T.Vector3(cx,floor+8.5,cz),distance=70,pitch=15*Math.PI/180;
+  const views=[
+    {name:'NE',bearing:45},{name:'SE',bearing:135},{name:'SW',bearing:225},{name:'NW',bearing:315},
+    {name:'lantern',close:true},{name:'ben_nghieng',far:true},
+  ];
+  const camera=new T.PerspectiveCamera(42,1,0.1,2000),tiles=[];
+  renderer.setScissorTest(true);renderer.info.autoReset=false;
+  const read=new Uint8Array(500*500*4);
+  for(let i=0;i<views.length;i++){
+    const v=views[i],x=(i%3)*500,y=(1-Math.floor(i/3))*500;
+    let target=look.clone();
+    if(v.close){target.set(cx,floor+18.6,cz);camera.position.set(cx-9,floor+22.8,cz-11);camera.fov=36;}
+    // D9 landmarks.json: mainland landing [11831,18925], distinct from the island jetty.
+    else if(v.far){const dx=11831-cx,dz=18925-cz,L=Math.hypot(dx,dz);camera.position.set(cx+dx/L*400,floor+4.5,cz+dz/L*400);target.set(cx,floor+12,cz);camera.fov=8;}
+    else {const a=v.bearing*Math.PI/180;camera.position.set(cx+Math.sin(a)*distance*Math.cos(pitch),look.y+distance*Math.sin(pitch),cz-Math.cos(a)*distance*Math.cos(pitch));camera.fov=42;}
+    camera.updateProjectionMatrix();camera.lookAt(target);camera.updateMatrixWorld(true);
+    renderer.setViewport(x,y,500,500);renderer.setScissor(x,y,500,500);renderer.info.reset();renderer.render(scene,camera);
+    gl.readPixels(x,y,500,500,gl.RGBA,gl.UNSIGNED_BYTE,read);
+    let sum=0,sum2=0,n=0;
+    // Leave a four-pixel border out of the per-tile luma gate.
+    for(let py=4;py<496;py++)for(let px=4;px<496;px++){const j=(py*500+px)*4,l=.2126*read[j]+.7152*read[j+1]+.0722*read[j+2];sum+=l;sum2+=l*l;n++;}
+    tiles.push({name:v.name,lumaMean:sum/n,lumaStddev:Math.sqrt(Math.max(0,sum2/n-(sum/n)**2)),calls:renderer.info.render.calls,tris:renderer.info.render.triangles,camera:camera.position.toArray(),target:target.toArray(),fov:camera.fov});
+  }
+  renderer.setScissorTest(false);
+  state.stats={static:staticStats,tiles,mode:night?'night':'day',info};
+  state.ready=true;
+}catch(error){state.errors.push(String(error.stack||error));console.error(error);}
+</script>
+</html>
