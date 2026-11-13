@@ -99,7 +99,8 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  const h=hp(),p=idOf(h?.gfx?.profile);h?.world?.lmProc?.releaseIdle?.();s.profile=profiles.includes(p)?p:s.budget.provisionalProfileFromTier(s.device.TIER);s.profileSource=p?'X0d':'provisionalProfileFromTier';if(!p)console.warn('[gfx/kits] X0d profile unavailable; provisional profile '+s.profile);if(!h?.renderer)throw Error('kit activation requires renderer');s.multiDraw=s.batch.multiDrawSupported(h.renderer);expose();if(Number.isFinite(h.pState?.pos?.x)&&Number.isFinite(h.pState?.pos?.z))s.center=[h.pState.pos.x,h.pState.pos.z];
  s.radius=s.budget.budgetFor(s.profile).kitLodRadiusM;s.shadowOn=s.shadowOn&&KIT_RENDER.shadow[s.profile].live>0;
  const T=s.THREE,width=KIT_RUNTIME.fadeWidth,height=Math.ceil(Math.max(KIT_RUNTIME.fadeMinTexels,s.D.nB+1)/width);s.fadeBytes=new Uint8Array(width*height).fill(170);s.fadeBytes[0]=0;s.fade=new T.DataTexture(s.fadeBytes,width,height,T.RedFormat,T.UnsignedByteType);s.fade.minFilter=s.fade.magFilter=T.NearestFilter;s.fade.generateMipmaps=false;s.fade.needsUpdate=true;
- const {texManifest}=await s.shared.loadMaterialInputs();
+ // Low profiles retain their existing token path and policy-disabled street decals.
+ const texManifest=['T0','T1'].includes(s.profile)?undefined:(await s.shared.loadMaterialInputs()).texManifest;
  s.library=await s.shared.sharedMaterialLibrary({renderer:h.renderer,profile:s.profile,catalog:s.materials,residency:s.residency,texManifest,wetUniform:s.wet.WEATHER_WET_U,registerWarm:s.warm.registerWarm});
  s.programsWithoutChunk=s.library.programKeys();const uniforms={kitFade:{value:s.fade},kitFadeWidth:{value:width}};
  // Reserved fade index 0 accepts all generic attribute defaults [0,4), including

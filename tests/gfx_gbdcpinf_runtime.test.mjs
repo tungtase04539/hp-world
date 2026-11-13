@@ -20,7 +20,7 @@ for(const uid of ids)if(!manifest.rows.some(row=>row.uid===uid)){
  manifest.rows.push({uid,kind:'decal',maps});manifest.files.push(...Object.values(maps.albedo).map(path=>({path})));
 }
 
-for(const profile of ['T2M','T1','T0'])test('GBDCpinF kit activation shares a manifest-backed library at '+profile,async t=>{
+for(const profile of ['T2M','T1','T0'])test('GBDCpinF kit activation '+(profile==='T2M'?'shares the live manifest at ':'preserves token-only policy at ')+profile,async t=>{
  const runtimeURL=new URL('../js/gfx/kits/runtime.js?gbdcpinf='+profile,import.meta.url).href;
  const sharedURL=new URL('../js/gfx/materials/shared.js?gbdcpinf='+profile,import.meta.url).href;
  const loads=[],requests=[],created=[],key=Symbol.for('hp.test.gbdcpinf.'+profile);
@@ -67,8 +67,14 @@ for(const profile of ['T2M','T1','T0'])test('GBDCpinF kit activation shares a ma
  runtime.installTestSession(state);
  const lib=await runtime.kitsLibrary();assert.ok(lib);lib.programKeys=programKeys;t.after(()=>lib.dispose());
  assert.match(state.error,/GBDCpinF activation reached the library boundary/);
- assert.ok(captured.texManifest===manifest,'kit activation must forward the live manifest with its catalog');
- assert.deepEqual(requests.sort(),Object.keys(responses).sort());assert.equal(created.length,1);assert.equal(created[0].manifest,manifest);
+ if(profile==='T2M'){
+  assert.ok(captured.texManifest===manifest,'kit activation must forward the live manifest with its catalog');
+  assert.deepEqual(requests.sort(),Object.keys(responses).sort());assert.equal(created.length,1);assert.equal(created[0].manifest,manifest);
+ }else{
+  assert.equal(captured.texManifest,undefined);assert.deepEqual(requests,[]);assert.deepEqual(created,[]);
+  assert.equal(lib.info().fallbackPools.length,lib.info().pools.length);
+  const lease=await lib.acquire([catalog.materials[0].uid]);lib.release(lease);assert.deepEqual(loads,[]);
+ }
  const api=buildStreetDecals(producerPlan(producerState(),profile),{renderer,library:lib,tokens:createTokens(catalog),texManifest:captured.texManifest});
  try{
   await api.ready;const stats=api.frameStats();assert.equal(stats.missingArt,0);
