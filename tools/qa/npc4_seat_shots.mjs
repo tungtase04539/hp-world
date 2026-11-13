@@ -123,7 +123,7 @@ export async function seatShots(argv=process.argv.slice(2)) {
   console.log(JSON.stringify({stage:'server-ready',root,tier,port:server.port}));
   try{
     game=await openGame({port:server.port,quality:tier===3?'full':'lite',seed:314159,blockServiceWorkers:true,
-      extra:`${tier===1?'&qaTier=1':''}&time=10&timefreeze=1&weather=clear&assetsrc=pages`,chromeArgs:['--use-angle=metal'],
+      extra:`${tier===1?'&qaTier=1':''}&time=10&timefreeze=1&weather=clear&assetsrc=pages`,chromeArgs:['--use-angle='+(process.platform==='darwin'?'metal':'d3d11')],
       beforeLaunch:async()=>console.log(JSON.stringify({stage:'gpu-acquired',tier})),beforeNavigate:async pg=>{
         await pg.route('**/*',route=>{
           const url=new URL(route.request().url());
