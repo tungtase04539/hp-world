@@ -27,6 +27,7 @@ COPY js/coach/catalog.js js/coach/progress.js /app/js/coach/
 COPY js/terrain.js js/mapdata.js js/brands.js js/xsection.js js/passport3.js js/quest_mapbridge.js /app/js/
 COPY js/passport3_core.js js/onboarding3.js js/quest3_adapters.js /app/js/
 COPY js/weather.js js/i18n_weather.js js/game_time.js /app/js/
+COPY js/v2/flag.js /app/js/v2/flag.js
 COPY content/dot3q/ /app/content/dot3q/
 COPY content/tour/ /app/content/tour/
 COPY content/nq/board_templates.json /app/content/nq/board_templates.json

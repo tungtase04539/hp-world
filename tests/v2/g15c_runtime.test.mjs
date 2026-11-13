@@ -77,7 +77,7 @@ test('G15c world objects route purchases once with stable reqId on retry; pump c
 });
 
 test('G15c explicit gate, exact ctx, authenticated buy normalization and monotonic/synced clock',async()=>{
-  const {createWorldBootstrap,createWorldContext,createWorldClock,normalizeWorldBuy,worldEnabled}=await boot();let effects=0;const start=createWorldBootstrap({loadTables(){effects++;throw Error('must not load');},styles(){effects++;}});const off=await start({v2:{search:''}});assert.equal(off.enabled,false);assert.equal(effects,0);assert.equal(activeBenches().length,16);
+  const {createWorldBootstrap,createWorldContext,createWorldClock,normalizeWorldBuy,worldEnabled}=await boot();let effects=0;const start=createWorldBootstrap({loadTables(){effects++;throw Error('must not load');},styles(){effects++;}});const off=await start({v2:{search:'?v2=0'}});assert.equal(off.enabled,false);assert.equal(effects,0);assert.equal(activeBenches().length,16);
   const oldLocation=globalThis.location;globalThis.location={search:'?v2=1'};try{assert.equal(worldEnabled({v2:{getV2Enabled:()=>false}}),false,'explicit false registry overrides URL');assert.equal(worldEnabled({v2:{getV2Enabled:()=> 'true'}}),false);}finally{if(oldLocation===undefined)delete globalThis.location;else globalThis.location=oldLocation;}
   const f=fixture(),map={registerLayer(){},setDestination(){}},prompts={show(){},hide(){}},icons={},nowMs=()=>E;
   f.game.worldV2Ports={buy:async(k,b)=>({ok:true,data:{ok:true,balance:42,replay:true}}),uiState:()=>({minigame:false,dialogue:false,currentJob:null}),view:{releaseCamera(){}}};

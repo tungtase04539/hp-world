@@ -296,7 +296,7 @@ test('NX146 persisted G20 purchases and consumption rehydrate from a filesystem 
   assert.deepEqual(await restored.gift(intent), purchase); assert.deepEqual(await restored.gift(giving), result);
   assert.equal(storage.getItem(store.status().key), raw);
   assert.equal(store.get('npc80:A').state.npcs[npcId].points, 6);
-  initRegistry({ v2: { search: '' } });
+  initRegistry({ v2: { search: '?v2=0' } });
 });
 
 function wrappedNpc(f, { set, current = () => true } = {}) {
@@ -334,7 +334,7 @@ test('NX146 losing the NPC lease inside a gift write rolls back its wallet debit
 });
 
 test('NX146 disabled registry performs no catalog or storage IO through state, talk, gift or trusted commands', async t => {
-  const f = await fixture(t); f.registry.init({ v2: { search: '' } });
+  const f = await fixture(t); f.registry.init({ v2: { search: '?v2=0' } });
   const reads = f.storage.reads.length, writes = f.storage.writes.length, fetches = f.fetched.length;
   assert.equal(f.npc.state().ok, false);
   refused(f.npc.talk({ npcId, requestId: randomUUID() }), 'NO_SESSION');

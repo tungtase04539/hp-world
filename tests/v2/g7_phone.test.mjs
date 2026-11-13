@@ -16,7 +16,7 @@ const find=(root,tag,text)=>all(root).find(e=>e.tagName===tag&&e.textContent===t
 
 test('G7 phone: flag gate, HTML labels, table quotes, starter, category shop and quantity limits',async()=>{
  const {doc,host}=dom();globalThis.document=doc;
- init({v2:{search:''}});assert.equal(getV2Enabled(),false);let dispose=mount(host,{...context(),game:{v2:{getV2Enabled:()=>false,whenV2Ready(){assert.fail('off must not await readiness');}}}});assert.equal(typeof dispose,'function');assert.equal(dispose.then,undefined);assert.equal(host.children.length,0);assert.equal(doc.head.children.length,0);dispose();assert.equal(host.children.length,0);
+ init({v2:{search:'?v2=0'}});assert.equal(getV2Enabled(),false);let dispose=mount(host,{...context(),game:{v2:{getV2Enabled:()=>false,whenV2Ready(){assert.fail('off must not await readiness');}}}});assert.equal(typeof dispose,'function');assert.equal(dispose.then,undefined);assert.equal(host.children.length,0);assert.equal(doc.head.children.length,0);dispose();assert.equal(host.children.length,0);
  init({v2:{search:'?v2=1'}});const ctx=context(),home=createSoloHome(ctx);ctx.game={v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true,content:{tables}}),solo:name=>name==='home'?home:null}};dispose=mount(host,ctx);assert.equal(typeof dispose,'function');await dispose.ready;
  assert.ok(find(host,'h2',tables.houses.rows[0].name.vi));assert.ok(find(host,'p','Miễn phí'));
  const rent=all(host).find(e=>e.tagName==='button'&&e.textContent.startsWith('Thuê · '));await rent.onclick();

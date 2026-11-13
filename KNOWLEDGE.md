@@ -1,3 +1,9 @@
+## 2026-11-13 CIFIX67 — pin nguồn vành A đã được sửa trước dispatch
+
+- Hai lệnh CI của `ring_a_ne`/`ring_a_sw` đã xanh trên base ghim `7e80cd8d033d67ec48359f5df04327be9e7ea3bc`: 8/0/0 và 9/0/0 (đạt/hỏng/skip). Merge GBDCcFFUFU đã đồng bộ pin; không sửa lại runtime, index hoặc test đang xanh.
+- GBDCcF đổi materials/residency/cards nhưng để NE/SW ghim byte cũ trong `sources.toolShas`. Đây là pin đang được test so với nguồn hiện tại, khác provenance đo lịch sử của NW. Báo cáo GBDCc ở base đã phân biệt hai loại; không khôi phục vật liệu cũ hoặc bỏ hash khỏi phép kiểm.
+- Regression `tests/ring_cifix67_sources.test.mjs` còn yêu cầu bốn pin liên quan tồn tại, tránh việc xóa pin để vòng lặp kiểm hash rỗng đi. Phân biệt đối chứng đỏ trên commit thủ phạm `1fe5db9` với base dispatch đã sửa; không gọi đối chứng lịch sử là fails-on-base hiện tại. Xem `docs/CIFIX67_REPORT.md`.
+
 ## 2026-11-13 CIFIX66 — font chung cho trang QA NQ20
 
 - Trang QA cũng tuân hợp đồng một chủ sở hữu font: liên kết `/css/ui3/fonts.css`, không chép `@font-face` vào HTML. NQ20 từng chép sáu face Việt/Latin không có `?v=2`, làm `tests/ui3_fonts.test.mjs` đỏ; CSS chung giữ đủ ba subset và revision đã sửa byte font.

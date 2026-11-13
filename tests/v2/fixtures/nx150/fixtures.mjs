@@ -55,7 +55,7 @@ export async function session({ accountId = 'A', storage = disk(), singleton = f
       loadModules: async () => [{ startWorldObjects: () => ({ dispose() {} }) }, { startStreetEvents: () => ({ dispose() {} }) },
         { startWorldMeshes: () => ({ update() {}, dispose() {} }) }, {}, h, { registerLayer() {}, unregisterLayer() {} }, {}],
       loadTransit: async () => ({ startTransit: () => ({ dispose() {} }) }) },
-    dispose() { integrated.dispose(); if (singleton) defaultRegistry.init({ v2: { search: '' } }); } };
+    dispose() { integrated.dispose(); if (singleton) defaultRegistry.init({ v2: { search: '?v2=0' } }); } };
 }
 export async function settle(predicate) {
   for (let i = 0; i < 200; i++) { if (predicate()) return; await new Promise(resolve => setImmediate(resolve)); }

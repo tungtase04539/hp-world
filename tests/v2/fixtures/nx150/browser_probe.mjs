@@ -163,7 +163,7 @@ export async function createBrowserProbe() {
       restore('now', previous.now); restore('raining', previous.rain);
       // The synthetic account switch is terminal by design. Release the real
       // I1/NPC owners, then restore ordinary free-play input/pose for diag.
-      ready.dispose(); registryModule.init({ v2: { search: '' } }); game.v2 = previous.v2; game.net = window.__nx150PriorNet; game.returning = window.__nx150PriorReturning;
+      ready.dispose(); registryModule.init({ v2: { search: '?v2=0' } }); game.v2 = previous.v2; game.net = window.__nx150PriorNet; game.returning = window.__nx150PriorReturning;
       game.pState.pos.copy(previous.pos); game.pState.yaw = previous.yaw; game.releaseKeys();
       check(!root() && counts.frames === 0 && counts.interactions === 0, 'final cleanup');
       return { counts: { ...counts }, domRemoved: true, originalPoseRestored: true, originalNetRestored: true, i1Released: true };

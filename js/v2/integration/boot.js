@@ -1,3 +1,4 @@
+import {v2Requested} from '../flag.js';
 import {createI1ClientPorts,createI1Content} from './ports.js';
 import {createI1Solo} from './solo.js';
 import {createI1ClientJobs,prepareI1JobTables} from './jobs.js';
@@ -16,7 +17,7 @@ const noop=()=>{};
 // the additive boot/materials ESM cycle safe; neither calls it during import.
 export function isI1V2Enabled(game){
   return game.v2?.getV2Enabled?.()===true||game.v2?.buildFlag===true||
-    new URLSearchParams(game.v2?.search??globalThis.location?.search??'').get('v2')==='1';
+    v2Requested(game.v2?.search??globalThis.location?.search??'');
 }
 
 /** Real enabled composition. The returned promise settles after ports/producers

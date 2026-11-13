@@ -10,6 +10,7 @@
 !server/data/filter/
 !js/shared/
 !js/game_time.js
+!js/v2/flag.js
 !js/passport3.js
 !js/passport3_core.js
 !js/onboarding3.js

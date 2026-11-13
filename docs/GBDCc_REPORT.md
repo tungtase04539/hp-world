@@ -7,10 +7,11 @@ Candidate SHA-256 values are in `E/candidate-hashes.json`; catalogue/provenance
 change proofs are in `E/catalogue-diff.json`.
 
 The six procedural metadata rows and default live-manifest wiring are implemented.
-The task cannot receive GO: its required changes fail read-only generated-input
-checks (AO kitGeometry, look source registry, cards catalogue SHA) and the
-whole-renderer source pin at `tests/gfx_xb5b8_contract.test.mjs:66`.
-The exact same named test passes on the pinned base. The pin remains unchanged.
+The original GBDCc run ended NO-GO because its required changes failed read-only
+generated-input checks (AO kitGeometry, look source registry, cards catalogue SHA)
+and the whole-renderer source pin at `tests/gfx_xb5b8_contract.test.mjs:66`.
+The same named test passed on that run's pinned base. These are historical findings;
+GBDCcF refreshed the generated contracts and pin, as verified again below.
 
 ## Both original gaps
 
@@ -342,22 +343,152 @@ observed before the bounded runner exited plus matching birth identity and cwd.
 No process was selected by name, command line, port or base SHA; no GPU lease was
 recovered manually.
 
-### Remaining acceptance item
+### CLI check behavior accepted by GBDCcFFU
 
 The existing cards CLI has no working `--check`. It writes output despite the
 flag and returns 2 for the existing density-budget DESIGN gate; pinned base does
-the same. The plan CLI also ignores `--check`. Independent fresh byte comparisons
-exit 0 and all consumers pass, but they are not described as native check modes.
-The task explicitly requires a zero-exit cards `--check` while limiting edits to
-artifact outputs and forbidding generator-logic changes. A scope clarification
-for CLI-only checks was requested and remains unanswered. This strict command
-requirement is the remaining NO-GO item; inherited selector failures alone do not
-make this deliverable NO-GO. No CLI or generator logic was altered to force zero.
+the same. The plan CLI also ignores `--check` and writes output while exiting 0.
+Both behaviors predate this follow-up. On the clean pinned base
+`1fe5db9191cf9b2ee2a5d2f7301227cceb4d3813`, cards generation exits 2 with
+`DESIGN: minimum card density exceeds resident budget; no lower resolution published`;
+see GBDCcFFU E/base-cards-generate.log and base-cards-generate.exit.
+The accepted check is an independent byte comparison of freshly generated
+cards/plan output against the committed modules. All four comparisons pass;
+these CLI flags are not described as read-only check modes. No generator logic
+changed. Implementing real read-only CLI checks remains separate backlog work.
 
 The remaining old materials digest in `docs/gfx/rb1_cpu.json` describes the inputs
 to its recorded CPU measurement; it is not a live generated-input pin. That
 measurement record was not rewritten as evidence for different inputs.
 
+## GBDCcFFU — report status and residual source digests
+
+Pinned base for this follow-up: `1fe5db9191cf9b2ee2a5d2f7301227cceb4d3813`.
+Native macOS arm64, Node 24.22.2. Evidence directory (E):
+`/Users/macstudio/hp-world-work/jobs-out/GBDCcFFU`.
+The three file-content preconditions pass. The residency result above is retained.
+The pinned report already has no intermediate `STATUS:` line; its original
+generated-input failures are explicitly historical. Only the final status is live.
+
+### Re-verification
+
+All repository commands below run from the checkout; the Node commands use
+`--import ./tests/net/register.mjs`. Scratch files are confined to E.
+
+| Gate | Result | Evidence in GBDCcFFU E |
+|---|---|---|
+| `gfx_xb2c_runtime`, `gfx_ao1a_bake`, `gfx_xb5b8_contract`, `gfx_xb10b_look`, `gfx_gbdcc_catalog`, `gfx_xb3_catalog` via `node --test --test-concurrency=1` | 70 pass / 0 fail / 0 skip; exit 0 | required-six.tap |
+| `node tools/gfx/bake_kit_ao.mjs --sample-three --workers 4 --out js/gfx/kits/ao_sample_data.js --check` | exit 0, current bytes | ao-check.log |
+| `node tools/gfx/xb10_look.mjs --check` | exit 0 | look-check.log |
+| `node tools/gfx/bake_kit_cards.mjs --plan --out E/base-cards.js` on clean pinned base | exit 2, pre-existing DESIGN gate; output equals committed cards | base-tree-head.txt, base-tree-status.txt, base-cards-generate.log |
+| `node tools/gfx/bake_kit_cards.mjs --plan --check --out E/cards-literal-check.js` | exit 2, flag ignored; fresh bytes equal committed cards | cards-literal-check.log, independent-byte-checks.json |
+| `node tools/gfx/kit_plan.mjs --core --out E/plan-generate.js` and `--core --check --out E/plan-literal-check.js` | both exit 0; flag ignored; both fresh outputs equal committed plan | plan-*.log, independent-byte-checks.json |
+
+The cards module is 49,403 bytes with SHA-256
+`24f4b3a75662ae972dee57ced1ff3d109c5732001e3aaad529bad3a04329c1aa`;
+the plan is 1,101,193 bytes with SHA-256
+`a7ed51270058d1d3427bd6824cc8829aac0266dfe23889f648309e483106c243`.
+Both generators and their committed outputs match pinned-base bytes.
+
+### Residual old materials digest
+
+The full old digest is
+`2ca5ba38c7fb27263f2addc3a5e8a5c19cc992db1a5223e8eac8f334e0564564`;
+the current materials digest remains
+`1c1e6b5511159dcab2073ba7e08f653159d965c847dea56c03026898a400c9f3`.
+Searches cover readers in `js/`, `tools/` and `tests/`, including fixtures.
+
+| Location with old digest | Classification and reader evidence | Action |
+|---|---|---|
+| `content/cityx/ring_a/nw/sector.json:314` (one occurrence) | Historical measured inventory provenance at `sources.toolShas["content/gfx/materials.json"]`. `tools/data/ring_a_nw.mjs:422` captures the source closure when building the index, whose status is `measured`. `tests/ring_a_nw.test.mjs:42` reads the index and verifies committed inventories/cell metadata; it never compares `sources.toolShas` to current sources. The producer's `checkedOutput()` at line 465 checks cell/inventory bytes, likewise without current-source admission. No runtime reader was found. The digest itself is not a live pin. | Preserve the recorded build; no regeneration. |
+| `docs/RB1a_REPORT.md:409` (one occurrence) | Historical CPU measurement input in the provenance table; no reader in `js/`, `tools/` or `tests/`. | Unchanged. |
+| `docs/gfx/rb1_cpu.json` (one occurrence) | Historical CPU measurement `sources["content/gfx/materials.json"]`; `tools/gfx/rb1_cpu.mjs:218` writes it as measured output, with no reader admitting runtime/test inputs from this digest. | Unchanged. |
+| `jobs-out/GBG1/on-final-t1/result.json:401,3916,6048` (three occurrences) | Historical probe snapshots at `views[0].state.kits.files`, `start.kits.files` and `after.kits.files`. No source reader of this result path was found. | Unchanged. |
+| `jobs-out/GBG2/night-t1-on/result.json:401,3916,6048` (three occurrences) | Historical probe snapshots at the same three capture points. No source reader of this result path was found. | Unchanged. |
+
+The old digest is absent from `js/`, `tools/` and `tests/` themselves. NE and SW
+tests explicitly compare every entry of their own `sources.toolShas` with current
+source bytes; those are LIVE pins, independent of NW's measured provenance.
+SE's inventory test does not compare current tool sources; its recorded source
+closure is also refreshed by GBDCcFFUFU below. NW retains its measured record.
+Evidence: preconditions-and-records.json, reader-searches.json,
+record-readers.log, hash-readers.log and old-hash-locations.log. All five records
+retain their original bytes; no measurement has been relabelled for new inputs.
+
+The unchanged NW reader tests pass 7/0/0 in both plain Node and register-preload
+modes while retaining the old digest. Evidence: nw-readers-plain.tap,
+nw-readers-preload.tap and records-unchanged.json.
+
+### Report-gate regression and selected comparison
+
+The new Node-only regression `E/gbdccffu_status_gate.test.mjs` exercises GBDCpin's
+two report REQUIRES and rejects duplicate or nonfinal status lines. It self-loads
+the register as its first statement. The exact report blob from the pinned base
+fails 0 pass/1 fail/0 skip at the missing GO prerequisite; the final report passes
+1/0/0 both plain and with `--import ./tests/net/register.mjs`. Test source SHA-256:
+`dabb93424ff8288801536c28ab45dd4d4e9318057d38bab2e55f9d89770b01df`.
+Evidence: status-regression.json and status-regression-*.tap.
+
+The required selector command used the pinned base, a 1,800-second outer bound,
+`--run --no-cache --test-timeout 300000`, and E/tmp for scratch:
+`node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 1fe5db9191cf9b2ee2a5d2f7301227cceb4d3813 --run --no-cache --test-timeout 300000`.
+It selected 31/1682 files for the sole changed report, full=false, and completed
+all five groups. Its unmodified footer and raw exit 1 are retained:
+
+`TEST_SELECT pass=539 fail=5 files=31 ms=522522 skip=1`
+
+All five failures match the pinned base by exact file/name and diagnostic;
+there are zero new failures. Classification: base/env.
+
+| File | Exact failing test name | Reproduced base diagnostic |
+|---|---|---|
+| `tests/fix2fu_watchdog.test.mjs` | FIX2FU external watchdog terminates a blocked child event loop and records a failed partial run | ENOENT scanning Linux `/proc` |
+| `tests/fix2fu_watchdog.test.mjs` | FIX2FU idle watchdog also kills owned descendants with separate process groups | ENOENT scanning Linux `/proc` |
+| `tests/fix2fu_watchdog.test.mjs` | FIX2FU watchdog preserves the probe exit and summary on normal completion | ENOENT scanning Linux `/proc` |
+| `tests/pages/build_pages.test.mjs` | kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD | Existing source-context release refusals; identical findings |
+| `tests/pages/build_pages.test.mjs` | deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản | Same existing source-context refusals in the injected dry-run fixture |
+
+The watchdog replay uses the exact pinned test/tool blobs, whose complete local
+import closure otherwise contains only Node built-ins. The two page assertions
+were replayed with HEAD at the pin, every tracked byte equal to base, and a clean
+status; the candidate report was then restored. Evidence: base-watchdog-source-proof.json,
+base-watchdog-replay.log, base-pages-source-proof.json, base-pages-replay.log,
+selection-final.json, selector-run.log and selected-comparison.json.
+
+The selector ran every selected file in its existing mode. Browser-facing CLI
+cases used their shipped injected launchers; optional GPU entrypoints were not
+selected. Own gates and the new regression are Node-only; GPU=0. The full suite
+was never invoked. Stalled watchdog fixtures and their signal-intercepting test
+processes required cleanup in both runs. Every manual signal followed a fresh
+birth-identity, current ancestry to this job's shell, and worktree/E cwd check;
+the checks and signals are preserved in *-owned-tree*.json and *-term.json,
+*-kill.json / selector-owned-cleanup.json. No foreign process was selected.
+
+Only `docs/GBDCc_REPORT.md` changes in the commit. Generator logic, numerical
+outputs and all five historical records retain pinned-base bytes. The report is
+also copied unchanged to E/GBDCc_REPORT.md and E/GBDCcFFU_REPORT.md; the resulting
+commit is recorded in E/commit.txt.
+
 Incidental: none.
 
-STATUS: NO-GO: required cards --check exits 2; generator CLI scope remains unresolved
+GBDCcFFUFU follow-up (base `b4597dd7a10ca7b16e7b9091bb93e578a94bf5aa`):
+NE/SE/SW source hashes are regenerated with each quadrant driver's unchanged
+private `toolShas()` producer. The evidence helper exposes that function through
+an in-memory export; no generator file is edited. Reproduce from the checkout
+with `E=/Users/macstudio/hp-world-work/jobs-out/GBDCcFFUFU` and
+`python3 "$E/run.py" 120 regeneration.log node "$E/regen-live-pins.mjs"`.
+Materials, residency and cards hashes change in all three indexes; NE/SW also
+refresh `docs/gfx/ring_options.json`. Only those eleven hash lines change.
+All other index bytes, including cell descriptors, budgets and determinism,
+and all twelve committed inventory files retain pinned-base bytes. NW and the
+historical CPU/probe records remain unchanged.
+
+The full generation commands in `docs/ring/R1_NE.md`, `R1_SE.md` and `R1_SW.md`
+require the frozen Overture attachment bundles, absent from this job's empty
+MAC_ATTACH. This follow-up regenerates the source-hash blocks only; it makes no
+new whole-cell rebuild, deep-validation or measurement claim. The new regression
+in E checks all three source closures and non-pin byte preservation, including
+SE, where the existing test does not check current tool hashes. Evidence and
+final test comparison: `E/GBDCcFFUFU_REPORT.md`.
+
+STATUS: GO
