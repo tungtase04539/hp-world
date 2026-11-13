@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { gfx2On, applyWater2 } from './gfx/water/water2.js';
-import { WATER, waterSD, LAKE_POLY } from './terrain.js';
+import { WATER, WATER_MP, WATER_LAKE_IDX, waterSD, LAKE_POLY } from './terrain.js';
 import { NIGHT_U } from './daynight.js';
 import { TIER } from './device.js';
 
@@ -148,7 +148,10 @@ function inPoly(x, z, poly) {
   return inside;
 }
 // polygon "nước tĩnh": tên Hồ…/bể bơi + hồ Tam Bạc (bản 20 đỉnh của terrain.js)
-const LAKE_POLYS = [LAKE_POLY].concat(WATER.filter((w) => /^(Hồ|Hô|bể)/i.test(w.n || '') && w.n !== 'Hồ Tam Bạc').map((w) => w.pts));
+const LAKE_POLYS = [{ pts: LAKE_POLY }].concat(WATER.filter((w) => /^(Hồ|Hô|bể)/i.test(w.n || '') && w.n !== 'Hồ Tam Bạc'))
+  // Giữ tương thích bộ đo A15 nạp mã thuần với tập binding WATER cũ.
+  .concat(typeof WATER_MP === 'undefined' ? [] : WATER_MP)
+  .concat(typeof WATER_LAKE_IDX === 'undefined' ? [] : WATER_LAKE_IDX.map(i => WATER[i]));
 
 export function makeShoreTexture() {
   const t0 = performance.now();
@@ -189,13 +192,16 @@ export function makeShoreTexture() {
     const lo = Math.round(128 + (best - HALFDIAG) * ENC);
     if (lo > v) { data[(tz * N + tx) * 4] = Math.min(255, lo); fixed++; }
   }
-  for (const poly of LAKE_POLYS) {
+  for (const { pts: poly, holes = [] } of LAKE_POLYS) {
     let x1 = 1e9, x2 = -1e9, z1 = 1e9, z2 = -1e9;
     for (const [x, z] of poly) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); z1 = Math.min(z1, z); z2 = Math.max(z2, z); }
     const i1 = Math.max(0, Math.floor((x1 + SHORE_HALF) / SHORE_STEP) - 1), i2 = Math.min(N - 1, Math.ceil((x2 + SHORE_HALF) / SHORE_STEP) + 1);
     const j1 = Math.max(0, Math.floor((z1 + SHORE_HALF) / SHORE_STEP) - 1), j2 = Math.min(N - 1, Math.ceil((z2 + SHORE_HALF) / SHORE_STEP) + 1);
     for (let j = j1; j <= j2; j++) for (let i = i1; i <= i2; i++) {
-      if (inPoly(-SHORE_HALF + (i + 0.5) * SHORE_STEP, -SHORE_HALF + (j + 0.5) * SHORE_STEP, poly)) data[(j * N + i) * 4 + 1] = 255;
+      const x = -SHORE_HALF + (i + 0.5) * SHORE_STEP, z = -SHORE_HALF + (j + 0.5) * SHORE_STEP;
+      let lake = inPoly(x, z, poly);
+      for (const hole of holes) if (inPoly(x, z, hole)) lake = !lake;
+      if (lake) data[(j * N + i) * 4 + 1] = 255;
     }
   }
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);

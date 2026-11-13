@@ -687,6 +687,7 @@ console.log(`parks thật: ${PARKS.length}`);
 // Relation multipolygon (sông có đảo): ghép các way outer theo đầu-cuối. File 2026-09 CHƯA có relation
 // (fetch cũ chỉ lấy way) — fetch_osm.sh mục 11 đã thêm rel[natural=water] cho lần tải sau.
 const WATER = [];
+const waterSources = []; // metadata nguồn, không đổi schema/byte của WATER đã ghim
 {
   const WR = 1750 + 600;
   const isWaterTag = (t) => !!t && (t.natural === 'water' || !!t.water);
@@ -698,7 +699,7 @@ const WATER = [];
     const name = e.tags.name || '';
     if (e.type === 'way') {
       const g = e.geometry;
-      if (g && g.length >= 4 && samePt(g[0], g[g.length - 1])) rings.push({ n: name, geo: g });
+      if (g && g.length >= 4 && samePt(g[0], g[g.length - 1])) rings.push({ n: name, geo: g, source: e });
     } else if (e.type === 'relation' && e.members) {
       nRel++;
       const pool = e.members.filter((m) => m.type === 'way' && m.role === 'outer' && m.geometry).map((m) => m.geometry.slice());
@@ -712,12 +713,12 @@ const WATER = [];
             if (samePt(s[s.length - 1], end)) { ring = ring.concat(s.slice(0, -1).reverse()); pool.splice(i, 1); grew = true; break; }
           }
         }
-        if (ring.length >= 4 && samePt(ring[0], ring[ring.length - 1])) rings.push({ n: name, geo: ring });
+        if (ring.length >= 4 && samePt(ring[0], ring[ring.length - 1])) rings.push({ n: name, geo: ring, source: e });
         else console.log(`  water relation ${e.id} "${name}": vòng outer hở (${ring.length} điểm) — bỏ`);
       }
     }
   }
-  for (const { n, geo } of rings) {
+  for (const { n, geo, source } of rings) {
     let pts = geo.map((g) => toXZ(g.lon, g.lat));
     if (!pts.some(([x, z]) => Math.hypot(x, z) < WR)) continue;
     pts = simplify(pts, 1.5).slice(0, -1);   // giữ vòng kín khi simplify rồi bỏ điểm cuối trùng điểm đầu
@@ -726,9 +727,90 @@ const WATER = [];
     for (let i = 0; i < pts.length; i++) { const [x1, z1] = pts[i], [x2, z2] = pts[(i + 1) % pts.length]; area += x1 * z2 - x2 * z1; }
     if (Math.abs(area) / 2 < 200) continue;
     WATER.push({ n, pts: pts.map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]) });
+    waterSources.push(source);
   }
   console.log(`water polygon: ${WATER.length} (relation: ${nRel}), đỉnh ${WATER.reduce((s, w) => s + w.pts.length, 0)}:`,
     WATER.filter((w) => w.n).map((w) => w.n + '(' + w.pts.length + ')').join(', '));
+}
+
+// WLAKE: hồ nguyên vẹn trong lưới waterSD (WG 2000 − WMARGIN 40).
+// Bổ sung độc lập: WATER và mọi chỉ số/pin cũ giữ nguyên.
+const WATER_MP = [], WATER_LAKE_IDX = [];
+{
+  const supplement = JSON.parse(fs.readFileSync(new URL('./data/osm_water_supp.json', import.meta.url), 'utf8')).elements;
+  const seen = new Set(load('osm_water_dt.json').map(e => `${e.type}:${e.id}`));
+  const riverKinds = new Set(['river', 'canal', 'stream', 'ditch', 'drain']);
+  const nonRiver = t => !riverKinds.has(t?.water) && !/^(Sông|Kênh|Mương)/i.test(t?.name || '');
+  const area = pts => Math.abs(pts.reduce((s, [x, z], i) => { const q = pts[(i + 1) % pts.length]; return s + x * q[1] - q[0] * z; }, 0)) / 2;
+  const fitsGrid = pts => pts.every(([x, z]) => Math.abs(x) <= 1960 && Math.abs(z) <= 1960);
+  const contains = (pts, [x, z]) => {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[j];
+      if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside;
+    }
+    return inside;
+  };
+  const same = (a, b) => Math.abs(a.lat - b.lat) < 1e-7 && Math.abs(a.lon - b.lon) < 1e-7;
+  // Cùng joiner cho outer và inner; không đóng giả một vòng bị thiếu member.
+  function stitch(pool, id, role) {
+    pool = pool.map(g => g.slice());
+    const rings = [];
+    while (pool.length) {
+      let ring = pool.pop(), grew = true;
+      while (grew && !same(ring[0], ring[ring.length - 1])) {
+        grew = false;
+        for (let i = 0; i < pool.length; i++) {
+          const s = pool[i], end = ring[ring.length - 1];
+          if (same(s[0], end)) { ring = ring.concat(s.slice(1)); pool.splice(i, 1); grew = true; break; }
+          if (same(s[s.length - 1], end)) { ring = ring.concat(s.slice(0, -1).reverse()); pool.splice(i, 1); grew = true; break; }
+        }
+      }
+      if (ring.length < 4 || !same(ring[0], ring[ring.length - 1])) {
+        console.warn(`WLAKE ${id}: ${role} hở (${ring.length} điểm) — bỏ hồ`);
+        return null;
+      }
+      rings.push(ring.map(g => toXZ(g.lon, g.lat)));
+    }
+    return rings;
+  }
+  const roundRing = pts => simplify(pts, 1.5).slice(0, -1).map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]);
+  for (const e of supplement) {
+    const key = `${e.type}:${e.id}`, id = (e.type === 'relation' ? 'r' : 'w') + e.id;
+    if (seen.has(key)) { console.log(`WLAKE ${id}: đã có trong osm_water_dt — bỏ`); continue; }
+    seen.add(key);
+    if (!(e.tags?.natural === 'water' || e.tags?.water) || !nonRiver(e.tags)) { console.log(`WLAKE ${id}: sông/kênh/mương — bỏ`); continue; }
+    const get = role => e.type === 'way'
+      ? (role === 'outer' && e.geometry ? [e.geometry] : [])
+      : (e.members || []).filter(m => m.type === 'way' && m.role === role && m.geometry).map(m => m.geometry);
+    const outer = stitch(get('outer'), id, 'outer'), inner = stitch(get('inner'), id, 'inner');
+    if (!outer?.length || !inner) continue;
+    if (!outer.every(fitsGrid) || !inner.every(fitsGrid)) { console.log(`WLAKE ${id}: ngoài hộp ±1960 m — bỏ toàn hồ`); continue; }
+    const full = outer.filter(p => area(p) >= 200);
+    if (!full.some(p => p.some(([x, z]) => Math.hypot(x, z) < 1950))) { console.log(`WLAKE ${id}: không có đỉnh r < 1950 m/diện tích < 200 m² — bỏ`); continue; }
+    const lakes = full.map(p => ({ n: e.tags?.name || '', id, pts: roundRing(p), holes: [] }));
+    let orphan = false;
+    for (const hole of inner) {
+      if (area(hole) < 20) continue;
+      const pi = full.findIndex(p => contains(p, hole[0]));
+      if (pi < 0) { console.warn(`WLAKE ${id}: inner không thuộc outer — bỏ toàn hồ`); orphan = true; break; }
+      const pts = roundRing(hole);
+      if (pts.length >= 3 && area(pts) >= 20) lakes[pi].holes.push(pts);
+    }
+    if (orphan) continue;
+    for (const lake of lakes) {
+      if (lake.pts.length < 3) continue;
+      if (!lake.holes.length) delete lake.holes;
+      WATER_MP.push(lake);
+    }
+  }
+  WATER_MP.sort((a, b) => a.id.localeCompare(b.id, 'en'));
+  WATER.forEach((w, i) => {
+    const rs = w.pts.map(([x, z]) => Math.hypot(x, z));
+    if (nonRiver(waterSources[i]?.tags) && fitsGrid(w.pts) && Math.max(...rs) > 1750 && Math.min(...rs) < 1950) WATER_LAKE_IDX.push(i);
+  });
+  console.log('WLAKE WATER_MP:', WATER_MP.map(w => `${w.id} ${w.n} (${w.holes?.length || 0} đảo)`).join('; '));
+  console.log('WLAKE WATER_LAKE_IDX:', WATER_LAKE_IDX.map(i => `${i}:w${waterSources[i].id}`).join(', '));
 }
 
 // ---------- 6b3. BỜ SÔNG LÙI KHỎI PHỐ VEN SÔNG (Đợt 3 W3-F, AUDIT3 FP-6) ----------
@@ -1151,6 +1233,8 @@ export const MEDIANS = ${JSON.stringify(MEDIANS)};
 export const GARDENS = ${JSON.stringify(GARDENS)};
 export const BUILDINGS = ${JSON.stringify(BUILDINGS)};
 export const WATER = ${JSON.stringify(WATER)};
+export const WATER_MP = ${JSON.stringify(WATER_MP)};
+export const WATER_LAKE_IDX = ${JSON.stringify(WATER_LAKE_IDX)};
 export const BRIDGE_WAYS = ${JSON.stringify(BRIDGE_WAYS)};
 export const BEACHES = ${JSON.stringify(BEACHES)};
 `;

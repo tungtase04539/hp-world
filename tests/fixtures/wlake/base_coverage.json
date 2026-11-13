@@ -1,0 +1,50 @@
+{
+  "base": "11122f1d4be9bf832e9c150bca0ff5c97d86fc29",
+  "entries": [
+    {
+      "index": 4,
+      "n": "Hồ Sen",
+      "area": 16259.679999999993,
+      "samples": 873,
+      "wet": 873,
+      "ratio": 1,
+      "dry": []
+    },
+    {
+      "index": 9,
+      "n": "Hô Tiên Dung",
+      "area": 7387.589999999967,
+      "samples": 378,
+      "wet": 378,
+      "ratio": 1,
+      "dry": []
+    },
+    {
+      "index": 11,
+      "n": "Hồ Tiên Nga",
+      "area": 24041.060000000012,
+      "samples": 1277,
+      "wet": 1277,
+      "ratio": 1,
+      "dry": []
+    },
+    {
+      "index": 12,
+      "n": "bể bơi Việt Tiệp",
+      "area": 1115.580000000191,
+      "samples": 30,
+      "wet": 30,
+      "ratio": 1,
+      "dry": []
+    },
+    {
+      "index": 19,
+      "n": "",
+      "area": 1456.3249999999825,
+      "samples": 58,
+      "wet": 58,
+      "ratio": 1,
+      "dry": []
+    }
+  ]
+}
