@@ -5,6 +5,7 @@ import { npcId } from '../../shared/v2/npc.js';
 import { relLevel } from '../../shared/v2/npc80/rel.js';
 import { chapterClaims } from '../../shared/v2/story/side_arcs.js';
 import { venuesFor } from '../../shared/v2/jobs/venues.js';
+import { PLAYER_REP_VERSION } from '../../shared/v2/rep/player_rep.js';
 
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const canonicalNpc = id => typeof id === 'string' && id.startsWith('npc.') ? npcId(id.slice(4)) : npcId(id);
@@ -42,6 +43,8 @@ export function createSoloStoryFactsReader({ getState, tables, context, getDurab
       const fleet = readDomain('fleet', 'fleet.state');
       const jobs = readDomain('jobs4', 'v2.jobs4.account.solo');
       const npc = readDomain('npc', 'npc80:solo');
+      // NX198's account history belongs to the shared shop adapter, not a board.
+      const playerRep = readDomain('shop4', 'player_rep');
       if (store.status().persistent !== true) return freezeData(base);
 
       const homes = Array.isArray(home?.homes) ? home.homes.filter(h => record(h) &&
@@ -90,7 +93,11 @@ export function createSoloStoryFactsReader({ getState, tables, context, getDurab
         t.result?.valid === true && Number.isFinite(t.result.quality) && t.result.quality >= 1).map(t => t.taskId)).size : null;
       const level = record(shop?.accounts?.solo) ? shop.accounts.solo.shopLevel : null;
       const shopLevel = Number.isSafeInteger(level) && level >= 0 ? level : null;
-      return freezeData({ ...base, ranks: projectedRanks, owns, relLevels, qualityShifts, shopLevel });
+      const reputation = playerRep?.schema === PLAYER_REP_VERSION &&
+        Number.isSafeInteger(playerRep.total) && playerRep.total >= 0 &&
+        record(playerRep.zones) && Object.values(playerRep.zones).every(value => Number.isSafeInteger(value) && value >= 0) &&
+        record(playerRep.receipts) ? playerRep.total : null;
+      return freezeData({ ...base, ranks: projectedRanks, owns, relLevels, qualityShifts, reputation, shopLevel });
     } catch { return freezeData(base); }
   });
 }

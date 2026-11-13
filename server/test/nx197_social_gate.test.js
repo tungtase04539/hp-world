@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runRouteCensus } from '../scripts/route_census.mjs';
+import { runRouteCensus, compareRouteGaps } from '../scripts/route_census.mjs';
 import { vnDayKey } from '../../js/shared/safety.js';
 import { bootTestServer, getJson } from './helpers/client.mjs';
 import { guest, post } from './core_util.mjs';
@@ -35,24 +35,28 @@ async function isolated(t) {
 }
 
 test('NX197 census resolves owned eligibility gaps and retains only safety and static limiter rows', { timeout: 300000 }, async () => {
-  const baseline = JSON.parse(await fs.readFile(new URL('./fixtures/nx102/gaps.json', import.meta.url), 'utf8')).gaps.filter(owned);
+  // The reviewed policy is historical; runRouteCensus retains the live ratchet.
+  const baseline = JSON.parse(await fs.readFile(new URL('./fixtures/nx102/actor_gate_history.json', import.meta.url), 'utf8')).gaps.filter(owned);
   assert.equal(baseline.length, 44, 'reviewed baseline, distinct from currently open gaps');
   assert.equal(baseline.filter(intentional).length, 12);
   assert.equal(baseline.filter(row => row.reason === 'missing_limiter').length, 2);
   // Keep the immutable adapters unchanged: their GET policy still declares no limiter.
   const result = await runRouteCensus(process.env.NX197_EVIDENCE_DIR ? { tmpRoot: process.env.NX197_EVIDENCE_DIR } : {});
+  const comparison = compareRouteGaps(result.currentGaps.filter(owned), { schemaVersion: 1, gaps: baseline });
   if (process.env.NX197_EVIDENCE_DIR) await fs.writeFile(path.join(process.env.NX197_EVIDENCE_DIR,
     `${process.env.NX197_PHASE || 'final'}-census.json`), JSON.stringify(result, null, 2) + '\n');
   console.log('NX197_CENSUS ' + JSON.stringify({ baseline: baseline.length,
-    open: result.currentGaps.filter(owned).length, resolved: result.resolvedGaps.filter(owned).length,
+    open: result.currentGaps.filter(owned).length, resolved: comparison.resolvedGaps.length,
     newGaps: result.newGaps.length, coverageErrors: result.coverageErrors.length }));
   assert.deepEqual(result.coverageErrors, []);
   assert.deepEqual(result.newGaps, [], 'the full census must introduce no new keys');
-  const resolved = new Set(result.resolvedGaps.map(key));
+  assert.equal(result.ok, true);
+  assert.equal(comparison.ok, true);
+  const resolved = new Set(comparison.resolvedGaps.map(key));
   for (const row of baseline.filter(row => !intentional(row) && row.reason === 'accepted_past_auth')) {
     assert.ok(resolved.has(key(row)), `unresolved owned eligibility gap: ${key(row)}`);
   }
-  assert.equal(result.resolvedGaps.filter(owned).length, 30);
+  assert.equal(comparison.resolvedGaps.length, 30);
   const remaining = baseline.filter(row => intentional(row) || row.reason === 'missing_limiter');
   assert.deepEqual(result.currentGaps.filter(owned).map(key).sort(), remaining.map(key).sort());
   for (const row of result.currentGaps.filter(owned)) {

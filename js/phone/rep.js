@@ -6,10 +6,17 @@ import {vnWeekday} from '../shared/v2/clock.js';
 import {GOALS_VERSION,GOAL_NGUOI_HAI_PHONG,evaluateNguoiHaiPhong,GOAL_GOC_PHO} from '../shared/v2/goals.js';
 import {registerPhoneApp,visiblePhoneApps} from './registry.js';
 import {icon} from '../ui3/icon.js';
+import {PLAYER_REP_VERSION} from '../shared/v2/rep/player_rep.js';
+import {createSoloPlayerRep} from '../v2/solo/player_rep.js';
+import PLACES from '../../content/v2/places.json' with {type:'json'};
+import {contentTable,contentText,setUiText} from '../shared/ui_text.js';
 
+const defaultPlaces=contentTable(PLACES,'content/v2/places.json');
 const homeRule=BOARDS.find(row=>row.id==='nice_home');
 export const TEXT=freezeData({
  title:{vi:'Danh tiếng',en:'Reputation'},
+ player:{vi:'Danh tiếng của bạn',en:'Your reputation'},
+ total:{vi:'Tổng',en:'Total'},
  roadmap:{vi:'Lộ trình',en:'Roadmap'},goal:{vi:'Người Hải Phòng',en:'Hai Phong local'},
  cornerGoal:{vi:'Chủ một góc phố',en:'Owner of a street corner'},
  homeZoneUndefined:{vi:'Chưa xác định khu của nhà phố',en:'The townhouse zone is not defined yet'},
@@ -87,6 +94,14 @@ export const voteCardModel=Object.freeze((votes,{lang='vi',scope='current'}={})=
  reasonText:reasonText(row.reason,l,limit),button:TEXT.vote[l]}))});
 });
 
+export const playerRepViewModel=Object.freeze((data,{lang='vi'}={})=>{
+ const natural=value=>Number.isSafeInteger(value)&&value>=0;
+ const valid=data?.schema===PLAYER_REP_VERSION&&natural(data.total)&&data.zones&&
+  typeof data.zones==='object'&&!Array.isArray(data.zones)&&Object.values(data.zones).every(natural);
+ return freezeData({title:TEXT.player[langOf(lang)],total:valid?data.total:null,
+  zones:valid?Object.entries(data.zones).filter(([,value])=>value>0).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([id,value])=>({id,value})):[]});
+});
+
 export const roadmapViewModel=Object.freeze((data,{lang='vi'}={})=>{
  const l=langOf(lang),rows=Array.isArray(data?.goals)?data.goals:[],
   definitions=[{id:GOAL_NGUOI_HAI_PHONG.id,label:TEXT.goal[l],fallback:evaluateNguoiHaiPhong(null).criteria},
@@ -123,7 +138,7 @@ export const createRepTransport=Object.freeze(({baseUrl,authHeaders,fetch:reques
   if(!response.ok)throw Object.assign(Error(data?.error??'service_unavailable'),{status:response.status});
   return data;
  };
- return Object.freeze({boards:()=>call(''),board:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body),goals:()=>call('',undefined,'/v1/goals')});
+ return Object.freeze({boards:()=>call(''),board:query=>call('/board?'+new URLSearchParams(query)),votes:()=>call('/votes'),vote:body=>call('/vote',body),goals:()=>call('',undefined,'/v1/goals'),player:()=>call('/player')});
 });
 const node=(root,tag,content)=>{const element=document.createElement(tag);if(content!==undefined)element.textContent=content;root.append(element);return element;};
 
@@ -159,6 +174,48 @@ export function mount(host,ctx={},params={}) {
  const online=ctx.solo!==true&&params.online!==false&&ctx.online!==false&&game.net?.online!==false&&game.net?.status?.()?.online!==false;
  const roadmap=node(root,'section');roadmap.className='v2-rep-card v2-rep-roadmap';roadmap.setAttribute('aria-label',TEXT.roadmap[l]);
  node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.loading[l]);
+ const player=node(root,'section');player.className='v2-rep-card v2-rep-player';player.setAttribute('aria-label',TEXT.player[l]);
+ node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);
+ const places=view.tables.places?contentTable(view.tables.places,'content/v2/places.json'):defaultPlaces;
+ function zoneName(label,id){
+  const index=places.zones?.findIndex(zone=>zone.id.toLowerCase()===id.toLowerCase())??-1;
+  if(index>=0&&places.zones[index].name?.[l])setUiText(label,contentText(places,['zones',index,'name'],l));
+  else if(id==='cho_sat'){
+   const special=defaultPlaces.special.findIndex(place=>place.id==='cho_sat_hall');
+   setUiText(label,contentText(defaultPlaces,['special',special,'name'],l));
+  }else label.textContent=id.toUpperCase();
+ }
+ async function refreshPlayer(){
+  if(!alive||!currentAccount())return;
+  view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.loading[l]);});
+  try{
+   let data;
+   if(!online){
+    const store=view.adapter('shop4')?.store;
+    if(store?.status?.().persistent!==true)throw Error('unavailable');
+    data=createSoloPlayerRep({store}).read();
+    if(store.status().persistent!==true)throw Error('unavailable');
+   }else{
+    const api=game.rep?.transport??params.transport;
+    if(api?.player)data=await api.player();
+    else if(view.readyClient?.ports?.request)data=await phoneRequest(view,'/v1/rep/player');
+    else if(params.baseUrl&&params.authHeaders)data=await createRepTransport({...params,current:()=>alive&&currentAccount()}).player();
+    else throw Error('unavailable');
+   }
+   if(!alive||!currentAccount())return;
+   const model=playerRepViewModel(data,{lang:l});
+   if(model.total===null)throw Error('unavailable');
+   view.paint(player,()=>{
+    node(player,'h3',model.title);
+    const total=node(player,'p');total.className='v2-rep-player-total';
+    node(total,'small',TEXT.total[l]);node(total,'strong',String(model.total));
+    const zones=node(player,'ul');
+    for(const row of model.zones){const item=node(zones,'li');zoneName(node(item,'span'),row.id);node(item,'strong',String(row.value));}
+   });
+  }catch{
+   if(alive&&currentAccount())view.paint(player,()=>{node(player,'h3',TEXT.player[l]);node(player,'p',TEXT.failed[l]);button(player,TEXT.retry[l],refreshPlayer);});
+  }
+ }
  let goalsTransport=params.goals??game.goals;
  if(online&&!goalsTransport){
   if(view.readyClient?.ports?.request)goalsTransport={read:()=>phoneRequest(view,'/v1/goals')};
@@ -198,11 +255,12 @@ export function mount(host,ctx={},params={}) {
    if(alive&&currentAccount())view.paint(roadmap,()=>{node(roadmap,'h3',TEXT.roadmap[l]);node(roadmap,'p',TEXT.failed[l]);button(roadmap,TEXT.retry[l],refreshRoadmap);});
   }
  }
- if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshRoadmap();return;}
+ async function refreshCards(){await Promise.all([refreshRoadmap(),refreshPlayer()]);}
+ if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);await refreshCards();return;}
  let transport=game.rep?.transport??params.transport;
  if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),board:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
  if(!transport&&params.baseUrl&&params.authHeaders)transport=createRepTransport({...params,current:()=>alive&&currentAccount()});
- if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshRoadmap();return;}
+ if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);await refreshCards();return;}
  const tabs=node(root,'nav');tabs.className='v2-rep-tabs';tabs.setAttribute('aria-label',TEXT.title[l]);
  const controls=node(root,'div');controls.className='v2-rep-controls';
  const content=node(root,'div');content.className='v2-rep-content';
@@ -271,7 +329,7 @@ export function mount(host,ctx={},params={}) {
   } catch(error) {if(alive&&epoch===generation&&currentAccount()){view.error(error,refresh);content.replaceChildren();}}
  }
  await refresh();
- await refreshRoadmap();
+ await refreshCards();
  }});
 }
 export default mount;
