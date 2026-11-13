@@ -99,10 +99,12 @@ function signColor(value, fallback) {
   throw new TypeError('Invalid school sign palette color');
 }
 
-export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () => document.createElement('canvas'), createTexture = canvas => new THREE.CanvasTexture(canvas), fontSet = globalThis.document?.fonts, brandCheck } = {}) {
+export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLOTS, createCanvas = () => document.createElement('canvas'), createTexture = canvas => new THREE.CanvasTexture(canvas), fontSet = globalThis.document?.fonts, brandCheck } = {}) {
   const profile = signProfile(tier), { page, slotW, slotH } = profile;
-  const canvas = createCanvas(page, page);
-  canvas.width = page; canvas.height = page;
+  if (!Number.isInteger(slotCount) || slotCount < 1 || slotCount > SIGN_SLOTS) throw new TypeError('Invalid school sign slot count');
+  const pageHeight = slotH * slotCount, texMiB = slotW * pageHeight * 4 / 2 ** 20;
+  const canvas = createCanvas(page, pageHeight);
+  canvas.width = page; canvas.height = pageHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('School sign canvas context is required');
   const texture = createTexture(canvas);
@@ -110,7 +112,7 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
   texture.generateMipmaps = false;
   texture.minFilter = THREE.LinearFilter; texture.magFilter = THREE.LinearFilter;
   texture.flipY = true;
-  const entries = new Map(), slots = Array(SIGN_SLOTS).fill(null), pending = new Set(), subscribers = new Set();
+  const entries = new Map(), slots = Array(slotCount).fill(null), pending = new Set(), subscribers = new Set();
   let disposed = false, ready = false, fontError, tick = 0, serial = 0, evictions = 0, overflow = 0;
   schoolSignFontReady(fontSet).then(() => { if (!disposed) ready = true; }, error => { if (!disposed) fontError = error; });
   const notify = () => { for (const subscriber of subscribers) subscriber(); };
@@ -120,9 +122,9 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
     entry.painted = false; notify();
   };
   function uvRect(slot) {
-    if (!Number.isInteger(slot) || slot < 0 || slot >= SIGN_SLOTS) throw new RangeError('Invalid school sign slot');
-    const inset = .5 / page;
-    return [inset, 1 - (slot + 1) / SIGN_SLOTS + inset, 1 - inset, 1 - slot / SIGN_SLOTS - inset];
+    if (!Number.isInteger(slot) || slot < 0 || slot >= slotCount) throw new RangeError('Invalid school sign slot');
+    const insetX = .5 / slotW, insetY = .5 / pageHeight;
+    return [insetX, 1 - (slot + 1) / slotCount + insetY, 1 - insetX, 1 - slot / slotCount - insetY];
   }
   function acquire(id, pal = {}) {
     if (disposed) throw new Error('School sign atlas is disposed');
@@ -225,7 +227,7 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
     return painted;
   }
   function stats() {
-    return { resident: entries.size, pinned: [...entries.values()].filter(entry => entry.refs > 0).length, painted: entries.size - pending.size, pending: pending.size, evictions, overflow, texMiB: profile.texMiB };
+    return { resident: entries.size, pinned: [...entries.values()].filter(entry => entry.refs > 0).length, painted: entries.size - pending.size, pending: pending.size, evictions, overflow, texMiB };
   }
   function dispose() {
     if (disposed) return;
@@ -249,19 +251,20 @@ export function createSchoolSignMesh(atlas, { maxInstances = SIGN_SLOTS } = {}) 
   uvSlot.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute('uvSlot', uvSlot);
   const material = new THREE.MeshLambertMaterial({ map: atlas.texture,
     emissive: 0xffffff, emissiveMap: atlas.texture, emissiveIntensity: .2 });
-  const rects = Array.from({ length: SIGN_SLOTS }, (_, slot) => new THREE.Vector4(...atlas.uvRect(slot)));
+  const slotCount = state.slots.length;
+  const rects = Array.from({ length: slotCount }, (_, slot) => new THREE.Vector4(...atlas.uvRect(slot)));
   material.onBeforeCompile = shader => {
     shader.uniforms.schoolSignRects = { value: rects };
-    shader.vertexShader = 'attribute float uvSlot;\nuniform vec4 schoolSignRects[8];\n' + shader.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+    shader.vertexShader = `attribute float uvSlot;\nuniform vec4 schoolSignRects[${slotCount}];\n` + shader.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
 #ifdef USE_MAP
-  vec4 schoolSignRect = schoolSignRects[int(clamp(uvSlot, 0.0, 7.0))];
+  vec4 schoolSignRect = schoolSignRects[int(clamp(uvSlot, 0.0, ${slotCount - 1}.0))];
   vMapUv = mix(schoolSignRect.xy, schoolSignRect.zw, vMapUv);
 #ifdef USE_EMISSIVEMAP
   vEmissiveMapUv = mix(schoolSignRect.xy, schoolSignRect.zw, vEmissiveMapUv);
 #endif
 #endif`);
   };
-  material.customProgramCacheKey = () => 'school-signs-v2';
+  material.customProgramCacheKey = () => 'school-signs-v2' + (slotCount === SIGN_SLOTS ? '' : '-' + slotCount);
   const mesh = new THREE.InstancedMesh(geometry, material, maxInstances);
   mesh.name = 'lmp_school_signs'; mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -282,7 +285,7 @@ export function createSchoolSignMesh(atlas, { maxInstances = SIGN_SLOTS } = {}) 
   mesh.set = (i, { x = 0, y = 0, z = 0, yaw = 0, w = 1, h = 1, slot = -1 } = {}) => {
     if (disposed) throw new Error('School sign mesh is disposed');
     if (!Number.isInteger(i) || i < 0 || i >= maxInstances) throw new RangeError('Invalid school sign instance');
-    if (!Number.isInteger(slot) || slot < -1 || slot >= SIGN_SLOTS) throw new RangeError('Invalid school sign slot');
+    if (!Number.isInteger(slot) || slot < -1 || slot >= slotCount) throw new RangeError('Invalid school sign slot');
     if (![x, y, z, yaw, w, h].every(finite) || w < 0 || h < 0) throw new TypeError('Invalid school sign pose');
     poses[i] = { x, y, z, yaw, w, h, slot, serial: state.slots[slot]?.serial };
     uvSlot.setX(i, slot); uvSlot.needsUpdate = true;
