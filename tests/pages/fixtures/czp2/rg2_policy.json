@@ -861,6 +861,438 @@
       "class": "generic",
       "brandHits": [],
       "decision": "approved"
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 14,
+      "text": "Tầng 1 — Hải sản",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 18,
+      "text": "Tầng 1 — Rau củ, thịt",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 22,
+      "text": "Tầng 1 — Đồ ăn chín",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 26,
+      "text": "Tầng 2 — Khô, gia vị",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 30,
+      "text": "Tầng 2 — Vải, quần áo",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 34,
+      "text": "Tầng 2 — Gia dụng, hoa, đồ cũ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 39,
+      "text": "Lên tầng",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 40,
+      "text": "Xuống tầng",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 41,
+      "text": "Khu 1A",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 42,
+      "text": "Khu 1B",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 43,
+      "text": "Khu 1C",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 44,
+      "text": "Khu 2A",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 45,
+      "text": "Khu 2B",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/interior/special/chosat.js",
+      "line": 46,
+      "text": "Khu 2C",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic market floor/category or wayfinding label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 358,
+      "text": "LÊ HỒNG PHONG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Lê Hồng Phong; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 362,
+      "text": "ĐỖ MƯỜI",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Đỗ Mười; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 366,
+      "text": "HÙNG VƯƠNG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Hùng Vương; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 370,
+      "text": "MÁNG NƯỚC",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Máng Nước; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 374,
+      "text": "LÊ QUANG ĐẠO",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Lê Quang Đạo; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 378,
+      "text": "HỒ SEN",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Hồ Sen; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 382,
+      "text": "LÊ THÁNH TÔNG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Lê Thánh Tông; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 386,
+      "text": "HOÀNG VĂN THỤ",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Cầu Hoàng Văn Thụ; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 390,
+      "text": "MỚI",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Mới; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 394,
+      "text": "TÔN ĐỨC THẮNG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Tôn Đức Thắng; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 398,
+      "text": "BÍNH",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Cầu Bính; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 402,
+      "text": "BẠCH ĐẰNG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Bạch Đằng; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 406,
+      "text": "NGUYỄN VĂN LINH",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Nguyễn Văn Linh; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 410,
+      "text": "ĐÀ NẴNG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Đà Nẵng; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 414,
+      "text": "MÁY CHAI",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Cầu Máy Chai; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 418,
+      "text": "TAM BẠC",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Tam Bạc; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 430,
+      "text": "TÔ HIỆU",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Tô Hiệu; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 434,
+      "text": "HỒNG BÀNG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Hồng Bàng; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 438,
+      "text": "TRẦN NGUYÊN HÃN",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Trần Nguyên Hãn; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 442,
+      "text": "NGUYỄN ĐỨC CẢNH",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Nguyễn Đức Cảnh; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 446,
+      "text": "LẠCH TRAY",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Lạch Tray; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 450,
+      "text": "LÊ LAI",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Lê Lai; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 454,
+      "text": "TRẦN KIÊN",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Đường Trần Kiên; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 458,
+      "text": "TRẦN PHÚ",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Public street/bridge wayfinding name: Phố Trần Phú; no business name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 9130,
+      "text": "ONLINE",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 464,
+      "text": "SỐ 218",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 468,
+      "text": "SỐ 220",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 9079,
+      "text": "SNACK",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 11431,
+      "text": "SALON",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 11431,
+      "text": "CAFE",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 11545,
+      "text": "SHOP",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 16145,
+      "text": "BILLIARDS",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 16676,
+      "text": "SIM",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
+    },
+    {
+      "file": "js/world.js",
+      "line": 16729,
+      "text": "SPORTS",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Generic house-number, retail category or online-service label; no business or person name."
     }
   ],
   "authentication": [
