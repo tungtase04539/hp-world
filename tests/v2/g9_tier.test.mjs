@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../net/register.mjs');
+globalThis.location.search = '?v2=0';
 const THREE = await import('three');
 const economy = await import('../../js/shared/economy.js');
 const { init } = await import('../../js/v2/registry.js');
@@ -33,7 +34,7 @@ test('G9 tier decode preserves legacy appearance with clear bits, and the entire
     for (let byte = 0; byte < 256; byte++) {
       const input = encodeAppearance({ seed: 200, hat: 'cap', shirt: 3, height: 1, shorts: true });
       input[3] = byte;
-      init({ v2: { search: '' } });
+      init({ v2: { search: '?v2=0' } });
       const disabled = decodeAppearance(input);
       assert.equal(disabled.paint, BIKE_PAINT[byte % BIKE_PAINT.length]);
       assert.equal(disabled.vehicleTier, 0);
@@ -46,15 +47,15 @@ test('G9 tier decode preserves legacy appearance with clear bits, and the entire
         assert.equal(enabled.vehicleTier, tier);
       }
     }
-  } finally { init({ v2: { search: '' } }); }
+  } finally { init({ v2: { search: '?v2=0' } }); }
 });
 
 function render(t, enabled, tiers, car = false, far = false) {
-  init({ v2: { search: enabled ? '?v2=1' : '' } });
+  init({ v2: { search: enabled ? '?v2=1' : '?v2=0' } });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 16 / 9, .3, 3000);
   camera.position.set(0, 10, 20); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
   const remote = createRemoteAvatars({ scene, camera, tier: 3 });
-  t.after(() => { remote.dispose(); init({ v2: { search: '' } }); });
+  t.after(() => { remote.dispose(); init({ v2: { search: '?v2=0' } }); });
   tiers.forEach((tier, i) => remote.enter(100 + i,
     { x: i * 3, z: far ? -70 : 0, y: 2, yaw: 0, spd: 0, state: packState(MODE.MOTO, car ? SFLAG.CARGO : 0) },
     economy.withVehicleTier(encodeAppearance({ shirt: 3, paint: 5 }), tier), 0));
@@ -117,7 +118,7 @@ test('G9 URL flag enables remote tiers when net.attach precedes the asynchronous
   } finally {
     if (previous === undefined) delete globalThis.location;
     else globalThis.location = previous;
-    init({ v2: { search: '' } });
+    init({ v2: { search: '?v2=0' } });
   }
 });
 
@@ -178,6 +179,6 @@ test('G9 noibo admission preserves all 12 tier-0 paints on nearby bikes, far bik
     }
   } finally {
     for (const stop of stops.reverse()) stop();
-    init({ v2: { search: '' } });
+    init({ v2: { search: '?v2=0' } });
   }
 });

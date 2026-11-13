@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sc_cluster",
+    "kind": "golden",
+    "camera": {
+      "x": -878.039993,
+      "z": -254.500369,
+      "yaw": -1.570796,
+      "pitch": 0,
+      "height": 1.6
+    },
+    "conditions": {
+      "hour": 10
+    }
+  },
+  {
+    "id": "sc_thpt",
+    "kind": "golden",
+    "camera": {
+      "x": -824.878,
+      "z": -237.485,
+      "yaw": -1.570796,
+      "pitch": 0,
+      "height": 1.6
+    },
+    "conditions": {
+      "hour": 10
+    }
+  },
+  {
+    "id": "sc_voc",
+    "kind": "golden",
+    "camera": {
+      "x": 748.491361,
+      "z": -525.136116,
+      "yaw": 1.46945,
+      "pitch": 0,
+      "height": 1.6
+    },
+    "conditions": {
+      "hour": 10
+    }
+  }
+]

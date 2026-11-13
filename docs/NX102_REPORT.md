@@ -65,3 +65,5 @@ Engineering lessons: v2 discovery reads `V2_ENABLED` directly, so an unused conf
 Owner questions: confirm whether read-only social/platform endpoints and committed receipt replays should remain available after a minor exhausts the budget. The exact baseline retains these observations pending that decision. Missing-limiter follow-ups belong to `server-security` / `NX102-follow-up`; feedback-image status checks belong to NX101 / SEC-M1. The ratchet permits independent resolutions without baseline regeneration.
 
 STATUS: GO
+
+NQ15 (2026-11-14): thêm GET/POST /v1/nq/board (bearer, limiter tài khoản, gateActor) và hai route admin; cả hai chế độ census bật cờ NQ riêng trong fixture. Không đổi gaps.json.

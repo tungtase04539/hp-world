@@ -77,7 +77,7 @@ test('NX96 I1 disabled gate constructs no consumer and performs no default conte
   const old = globalThis.fetch; let loads = 0;
   globalThis.fetch = () => { loads++; throw Error('flag_off_fetch'); };
   t.after(() => globalThis.fetch = old);
-  const registry = createV2Registry(); registry.init({ v2: { buildFlag: false } });
+  const registry = createV2Registry(); registry.init({ v2: { search: '?v2=0', buildFlag: false } });
   const result = await createI1Solo({ registry, game: { net: { online: false } }, storage: null });
   assert.equal(result.enabled, false); assert.equal(loads, 0); assert.equal(registry.solo('world'), null);
 });

@@ -66,6 +66,7 @@ import * as clubs from './api/clubs.js';
 import * as life2 from './api/life2.js';
 import * as quan from './api/quan.js';
 import * as talents from './api/talents.js';
+import * as nqBoard from './api/nq_board.js';
 import * as admin from './admin/index.js';
 import * as tombstonePurge from './admin/purge.js';
 import * as v2registry from './game/v2/registry.js';
@@ -117,6 +118,7 @@ export const FEATURES = Object.freeze([
   ['api/life2', life2],
   ['api/quan', quan],
   ['api/talents', talents],
+  ['api/nq-board', nqBoard],
   ['admin', admin],
   ['admin/tombstone-purge', tombstonePurge],
   ['game/v2', v2registry],
