@@ -198,9 +198,10 @@ test('NX40 A2: ranks use v2 XP authority, retain legacy-only jobs and enforce ra
 
 test('NX40 A2: null domains, all legal home holds and actual shop/fleet holdings', async t => {
   const db = await database(t), tables = await loadOriginTables();
-  await t.test('no rows keeps all five optional domains null', async () => {
+  await t.test('no rows keeps four optional domains null and account reputation zero', async () => {
     const id = await newAccount(db), facts = await read(db, id, tables);
-    for (const key of ['relLevels', 'qualityShifts', 'owns', 'reputation', 'shopLevel']) assert.equal(facts[key], null);
+    for (const key of ['relLevels', 'qualityShifts', 'owns', 'shopLevel']) assert.equal(facts[key], null);
+    assert.equal(facts.reputation, 0);
     assert.deepEqual(facts.ranks, {});
   });
   await t.test('ward bed is observed but not a room; all legal holds of larger homes qualify', async () => {
@@ -321,8 +322,8 @@ test('NX40 A2: shop level belongs to this account; reputation board values never
   }
   await db.query("INSERT INTO v2_rep_rank(board,scope_key,subject,account_id,rank,value) VALUES('busy_shop','nx40',$1,$2,1,999999)", [id, id]);
   const facts = await read(db, id, tables);
-  assert.equal(facts.reputation, null);
-  assert.equal(chapterGates([{id: 'rep', requires: [{kind: 'reputation', min: 0}]}], [], facts, tables).rep, false);
+  assert.equal(facts.reputation, 0);
+  assert.equal(chapterGates([{id: 'rep', requires: [{kind: 'reputation', min: 0}]}], [], facts, tables).rep, true);
 });
 
 test('NX40 A3: enclosing q only, immutable projections, unchanged rows over three reads, rollback and SQL errors', async t => {
