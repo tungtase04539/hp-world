@@ -64,3 +64,5 @@ Checklist chủ dự án 15/11:
 - Trước bản 17/11 xác minh sync OFF và không lỗi còn mở; chỉ chủ dự án quyết định cờ phát hành.
 
 Kết luận NQ14F: **NO-GO** vì sync mặc định ON, bảng đen mobile bị cắt/che và cổng 0 lỗi console chưa đạt. Golden, SSIM, room/yard budgets và phép đo FPS native đã có thật; không có owner approval. Xem `docs/NQ14_REPORT.md` và bằng chứng được giao.
+
+Lưu ý baseline golden (review NQ14F): `goldens/m1/nq_lop_hoc.png` đang ghi lại khung bảng đen bị cắt ở phải (lỗi camera/HUD di động, chủ NQ01/NQ13) — là baseline đã biết, KHÔNG phải ảnh đã duyệt; ghi lại sau khi sửa camera. Các golden ngoài trời cũng được chụp khi 7 asset cục bộ (GLB nhân vật Lê Chân, horizon, âm thanh) 404; ghi lại một lần khi bộ asset đầy đủ và chủ dự án đồng ý.
