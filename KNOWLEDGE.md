@@ -2665,6 +2665,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     macq/cpu_sample.json. Luật: đòn bẩy là PHA TEST chứ không phải số việc nhận (nhận theo load bỏ đói pha Codex rẻ); mọi tiến trình
     con detached trong test phải có kill nhóm trong finally và liệt kê tiến trình đa nền tảng (gói WDMAC, DARWINPROC, EPHPORTS);
     sửa ở primer phải port vào tools/ci/test_select.mjs của repo kẻo bị ghi đè.
+112. **14/11 00:57: macq — việc thường bị giữ ở ĐẦU hàng chặn mọi việc găng phía sau (break)** — vòng nhận việc sắp theo PRIO rồi
+    `break` ngay khi việc đầu bị giữ (cpu/idle-hold/hard-cap) ⇒ việc găng xếp sau không bao giờ được xét dù trần găng (1,5×) còn chỗ;
+    F5 (nhận theo CPU rảnh thật: idle ≥ 12 % nhận tới trần cứng 2,0×ncpu, idle < 3 % giữ; mẫu cpu_sample.json từ launchd reaper qua
+    remote_mac status, cũ > 3′ ⇒ luật load cũ) làm lộ ra. Sửa: việc thường bị giữ đặt cờ heldNormal và `continue` để việc găng phía sau
+    vẫn được xét; găng không bao giờ bị giữ vì idle. Kèm: gpuSlots 12→9 (Chrome QA ~12,7 nhân), RUNNER của reap_leaks khớp cả
+    `node --import x --test`. Luật: mọi cổng nhận việc theo hàng ưu tiên phải có test "việc thường bị giữ ở đầu không chặn việc găng".
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
