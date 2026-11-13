@@ -66,7 +66,7 @@ export function drawWall(ctx, { w, h, panels = [], lang = 'vi', tier }) {
     // Four lines use about 88% of a slot, with full leading for Vietnamese accents.
     // Marks share the panel's khoa, so reserve one enlarged attribution at the end.
     const fontPx = h * .015, lineH = 1.38 * fontPx;
-    const signaturePx = .8 * fontPx;
+    const signaturePx = .9 * fontPx;
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
     ctx.font = '600 ' + h * .041 + 'px "Be Vietnam Pro"'; ctx.fillStyle = '#f5e6bf';
     drawUiText(ctx, contentText(SEED, 'ui.title', lang), margin, h * .029, w - 2 * margin);
