@@ -236,8 +236,8 @@ test('NX132 current registry, atlas, GPU and language exports have their require
     i18n.setLang('vi'); assert.equal(globalThis.document.documentElement.lang, 'vi');
   } finally { globalThis.document = previous; }
 });
-test('NX132 renderBoard consumes current catalog names and exposes the locked reason', async () => {
-  const {boardModel, renderBoard} = await import('../../js/jobs4/board.js');
+test('NX132 renderJobOffers consumes current catalog names and exposes the locked reason', async () => {
+  const {boardModel, renderJobOffers} = await import('../../js/jobs4/board.js');
   const jobs = JSON.parse(fs.readFileSync(new URL('../../content/v2/jobs.json', import.meta.url))).rows;
   const previous = globalThis.document;
   const element = tag => ({tag, children: [], attributes: {}, append(...nodes) {this.children.push(...nodes);},
@@ -247,7 +247,7 @@ test('NX132 renderBoard consumes current catalog names and exposes the locked re
     for (const lang of ['vi', 'en']) {
       const root = element('main');
       const model = boardModel(jobs.map(j => ({jobId: j.id, name: j.name, rank: 'hoc_viec', available: false, reason: 'shift_closed'})));
-      renderBoard(root, model, {lang});
+      renderJobOffers(root, model, {lang});
       assert.equal(root.children.length, jobs.length);
       for (let i = 0; i < jobs.length; i++) {
         const card = root.children[i];

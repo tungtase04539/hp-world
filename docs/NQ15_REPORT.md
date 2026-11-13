@@ -144,4 +144,6 @@ A read-only audit after the initial bounded base replays found five lingering fi
 
 Runbook remains unchanged: on 20/11 the owner sets `NQ_BOARD_ENABLED=true`, restarts through the normal operator procedure and verifies authenticated GET `enabled:true` for board and wall. To disable, set it back to false, restart and verify GET `enabled:false` plus POST 503 `nq_board_off`. The client emergency switch remains `?nq2011sync=0`. No flag is flipped by this job.
 
+Superseded 13/11 by docs/NQSYNCOFF_REPORT.md: the client default is OFF; on 20/11 the server flip alone does nothing for default boots — follow the NQSYNCOFF 20/11 switch.
+
 STATUS: GO
