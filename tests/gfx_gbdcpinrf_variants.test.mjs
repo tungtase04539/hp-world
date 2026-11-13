@@ -62,3 +62,16 @@ test('GBDCpinRF generator derives only six row contracts from immutable publicat
  fs.writeFileSync(file,JSON.stringify(bad));const damaged=fs.readFileSync(file,'utf8');
  assert.throws(()=>gen.syncPublishedContract(file,pin),/SHA256 mismatch/);assert.equal(fs.readFileSync(file,'utf8'),damaged);
 });
+
+test('GBDCpinRF live decal factory starts in the acquired pool without reserving an unrelated catalog pool',async t=>{
+ const {createMaterialLibrary}=await import('../js/gfx/materials/library.js');
+ const lib=createMaterialLibrary({profile:'T2M',catalog,residency:read('content/gfx/material_residency.json'),renderer:{initTexture(){}},textures:{ready:Promise.resolve(),info:()=>({caps:{etc2:true,astc:true}})}});
+ let lease;t.after(()=>{if(lease)lib.release(lease);lib.dispose();});await lib.ready;
+ const first=catalog.decals.find(r=>r.kind==='rgba'),row=catalog.decals.find(r=>r.uid==='XD3D/xd3_d_food_grease');
+ const unused=lib.place(first.uid).poolKey;
+ assert.equal(lib.info().pools.find(p=>p.key===unused).allocated,false);
+ lease=await lib.acquire([row.uid]);
+ const mesh=lib.decalBatch('rgba',2);
+ assert.equal(mesh.material.userData.gfx.poolKey,lib.place(row.uid).poolKey);
+ assert.equal(lib.info().pools.find(p=>p.key===unused).allocated,false);
+});
