@@ -61,7 +61,7 @@ export async function createInstallation(game, opts={}) {
   const sync={
     post(entry){
       if(dead)return Promise.resolve({ok:false});
-      if(!syncResource?.push){pendingPosts.set(entry.surface??'wall',entry);return Promise.resolve({ok:false});}
+      if(!syncResource?.push){pendingPosts.set(entry.id??`${entry.surface??'wall'}:${pendingPosts.size}`,entry);return Promise.resolve({ok:false});}
       return Promise.resolve(syncResource.push(entry.surface??'wall',entry)).then(result=>{refresh();return result;}).catch(()=>({ok:false}));
     },
     pull(surface){
