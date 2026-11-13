@@ -1,4 +1,9 @@
 import { localRandom } from './rng_local.js';
+// SCHOOLS2011:begin flag
+import { schoolsEnabled, schoolClaimPolys } from './schools/flag.js';
+import { SCHOOLS, SCHOOL_ANCHORS } from './schools/data.js';
+import { loadContentTable } from './shared/ui_text.js';
+// SCHOOLS2011:end
 import { createTrafficSignals } from './traffic_signals.js';
 import { trafficNow, nextSignalTick } from './traffic_rules.js';
 import { GENERAL_ENVELOPES, GENERAL_RETIRED_ENVELOPES, GENERAL_FRONTAGES, generalizedAt, generalizedFootprint, publicWallPieces, siteRing } from './general_sites.js';
@@ -714,6 +719,9 @@ function karstGeo(r, h, seed) {
 // ASYNC (Đợt 3 WP8): `await prog('<bước>')` ở cấp 1 giữa các khu vực lớn = báo tiến trình + nhường luồng chính cho
 // màn chờ (js/boot.js). CHỈ đặt `await` ở cấp 1 của hàm này hoặc trong block trần — trong hàm con là lỗi cú pháp.
 export async function buildWorld(scene, prog = () => {}) {
+  // SCHOOLS2011:begin flag
+  const SCHOOLS_ON = (() => { try { return schoolsEnabled(location.search); } catch (e) { return false; } })();
+  // SCHOOLS2011:end
   const colliders = [];
   const updaters = [];
   const signalViewer = { x: 0, z: 0 };
@@ -17721,6 +17729,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // LMPROC: khu đất địa danh tự dựng đang bật (js/lm/index.js TARGETS.site) — Đền Nghè: vòng khu đền thay vòng r14 GLB cũ
     { const ps = lmProcSites(); for (const [n, P] of ps) claimPoly(P, 'landmark', 'lmproc_' + n);
       if (!ps.some(([n]) => n === 'dennghe')) fc(LM.dennghe[0] - LM_FACE.dennghe[0] * 9, LM.dennghe[1] - LM_FACE.dennghe[1] * 9, 14, 'dennghe_glb'); }
+    // SCHOOLS2011:begin claim
+    if (SCHOOLS_ON) for (const [P, n] of schoolClaimPolys()) claimPoly(P, 'landmark', n);
+    // SCHOOLS2011:end
     fc(LM.nhaken[0], LM.nhaken[1], 12, 'nhaken');
     claimBox(947, 800, 30, 27, 0, 'civic', 'cvh_thanhnien');
     claimBox(BANK_TOWER.x, BANK_TOWER.z, BANK_TOWER.w / 2 + 0.5, BANK_TOWER.d / 2 + 0.5, BANK_TOWER.rot, 'landmark', 'bank_minhkhai');
@@ -21188,6 +21199,24 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
   // LMPROC (22/10/2026): địa danh TỰ DỰNG (js/lm/ — registry LM_MODULES) thay khối/GLB/collider cũ của key đã đăng ký (KNOWLEDGE §10)
   await buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB, lmOffStreet, veg });
+  // SCHOOLS2011:begin init
+  if (SCHOOLS_ON) try {
+    const { initSchools } = await import('./schools/index.js');
+    const { parseCeremonyTable } = await import('./nq/shared/ceremony.js');
+    const names = await loadContentTable('content/schools/names.json');
+    const decorTable = await loadContentTable('content/schools/decor.json');
+    const response = await fetch(new URL('../content/nq/ceremony.json', import.meta.url));
+    if (!response.ok) throw new Error('schools: ceremony HTTP ' + response.status);
+    const raw = await response.json();
+    const h = await initSchools(world, {
+      scene, tier: TIER, schools: SCHOOLS, anchors: SCHOOL_ANCHORS, names, decorTable,
+      ceremonyTable: parseCeremonyTable(raw), search: location.search, flagOn: SCHOOLS_ON,
+      viewer: () => signalViewer, addCollider, lmSolid, groundHeightNoDeck,
+    });
+    world.schools = h;
+    updaters.push((dt, t) => h.tick(dt, t));
+  } catch (e) { console.warn('[schools2011]', e); }
+  // SCHOOLS2011:end
   world.lechanCenter = LM.lechan;
   world.lechanLighting = createLeChanLights(scene, world, addCollider);
 
