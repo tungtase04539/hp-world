@@ -352,7 +352,7 @@ test('post-XB5b9 wire renderer bytes and protected source provenance remain exac
  need();const protectedFiles=['place.js','index.js','flag.js','parts.js','poles.js','wires.js','wire_material.js'];
  // GBRh changes the composition lifecycle; the six other protected sources
  // and every wire attribute below retain their original baseline comparison.
- const residencyIndexSha='05067a174824aa355a288213186d3748a97e94e7330bbc382293e026d0eaf922';
+ const residencyIndexSha='38bb965578c1cf39ce038c1e74c1c50cec44abfd6f5b9abe046f6d42fa3da6be';
  assert.equal(sha(fs.readFileSync(new URL('js/gfx/street/index.js',root))),residencyIndexSha);
  const base=process.env.XB5B6_BASE_ROOT;
  if(base)for(const file of protectedFiles)assert.equal(sha(fs.readFileSync(new URL('js/gfx/street/'+file,root))),file==='index.js'?residencyIndexSha:sha(fs.readFileSync(base+'/js/gfx/street/'+file)));

@@ -115,15 +115,15 @@ export default {
 
     // ---------- NỀN LÁT: gạch đỏ + ô xám (ảnh: đỏ hồng, lưới ô xám) ----------
     const px0 = -hu - 0.3, px1 = hu + 0.3, pz0 = -hv - 0.3, pz1 = hv + 0.3, PY = 0.03;
-    B.ao = false; B.band('core').mat('flat').color(PAVE_RED);
+    B.ao = false; B.lodTier('core').mat('flat').color(PAVE_RED);
     B.quad([px0, PY, pz1], [px1, PY, pz1], [px1, PY, pz0], [px0, PY, pz0]);
-    B.band('near').color(PAVE_GREY);
+    B.lodTier('near').color(PAVE_GREY);
     {
       const P = lod(.9, 1.35), w = px1 - px0, h = pz1 - pz0;
       B.use('qh_pave', paving());
       B.quad([px0, PY + .008, pz1], [px1, PY + .008, pz1], [px1, PY + .008, pz0], [px0, PY + .008, pz0], [[-.2/P, (h-.2)/P], [(w-.2)/P, (h-.2)/P], [(w-.2)/P, -.2/P], [-.2/P, -.2/P]]);
     }
-    B.band('core'); B.ao = true;
+    B.lodTier('core'); B.ao = true;
 
     // ---------- 5 KI-ỐT ----------
     for (const K of KIOSKS) {
@@ -147,14 +147,14 @@ export default {
     ];
     for (const [x, z, r, h, cols] of UMBS) umbrella(B, x * S, z, r, h, cols);
     // sạp/bàn thấp dưới các ô giữa ki-ốt (bàn gỗ + xô hoa)
-    B.band('near');
+    B.lodTier('near');
     for (const [x, z] of [[-13.5, -0.6], [-3.95, -0.9], [5.75, -0.4], [15.9, -0.7], [27.6, 0.4]]) {
       B.mat('wood').color(RACK); B.box(x * S, 0.4, z, 1.6, 0.06, 0.8); for (const [dx, dz] of [[-0.7, -0.33], [0.7, -0.33], [0.7, 0.33], [-0.7, 0.33]]) B.box(x * S + dx, 0.2, z + dz, 0.05, 0.4, 0.05);
       B.mat('flat'); for (let i = 0; i < 3; i++) bucket(B, x * S - 0.5 + i * 0.5, z + (i & 1 ? 0.15 : -0.15), 0.43, R);
       for (let i = 0; i < lod(3, 1); i++) bucket(B, x * S - 0.6 + i * 0.6, z + 0.75, 0, R);
     }
     for (let i = 0; i < lod(3, 1); i++) wreath(B, (26.4 + i * 1.1) * S, 2.2 + (i & 1) * 0.3, 0.4 + R() * 0.1, R);
-    B.band('core');
+    B.lodTier('core');
 
     // ---------- bảng tuyên truyền đỏ sao vàng đầu BẮC (ảnh pano_407 h315: bảng đỏ trên trụ, cạnh ki-ốt hoa) ----------
     {
@@ -219,7 +219,7 @@ function kiosk(B, K, R, idx) {
     }
   }
   // ---------- hàng hoá (band near: ẩn xa > 220 m) ----------
-  B.band('near');
+  B.lodTier('near');
   // hàng chất sát lưng (thùng các-tông, thùng xốp, sọt nhựa) — lấp khoảng trống nhìn xuyên
   if (kind === 'goods' || kind === 'fans') for (let i = 0, n = lod(7, 4); i < n; i++) {
     const w = 0.45 + R() * 0.35, h = 0.5 + R() * 0.9, x = -px + 0.35 + (i + R() * 0.5) * (2 * px - 0.7) / n;
@@ -271,7 +271,7 @@ function kiosk(B, K, R, idx) {
     for (const [dx, dz] of [[-1.6, -0.35], [1.0, -0.35], [1.0, 0.55], [-1.6, 0.55]]) B.box(dx, 0.36, dz, 0.05, 0.72, 0.05);
     B.mat('flat'); for (let i = 0; i < lod(3, 1); i++) bucket(B, px - 0.6 - i * 0.5, 0.2, 0, R);
   }
-  B.band('core');
+  B.lodTier('core');
 }
 
 // BỜ NÓC (ngói, sẫm hơn mặt mái) + 4 bờ dải theo đường hông + 2 đầu nóc hất nhẹ (ảnh: đầu nóc vểnh ngắn)
