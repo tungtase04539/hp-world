@@ -112,14 +112,14 @@ async function fixRound(spots){
  if(touch)await game.pg.locator('#ctxBtn').tap({timeout:5000});else await game.pg.keyboard.press('KeyE');
  const near=await record(shuttle,'near-E',{}, {applicable:true});
  if(!near.surface.some(s=>s.startsWith('overlay:')&&s.includes('Đá cầu'))||near.phoneApps.includes('quests'))throw Error('shuttle E did not own the activity');
- if(touch&&!A.has('retake-approach')){const file=path.join(shots,'shuttle-near-E-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);}
+ if(touch&&!A.has('retake-approach')&&!A.has('no-shots')){const file=path.join(shots,'shuttle-near-E-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);}
  const photo=spots.find(s=>s.id==='photo-job-opera');
  const frame=await sign(photo,photo.anchor,'photo-frame');
  if(!frame?.surface.includes('photo4'))throw Error('Photo4 camera did not open');
  report.photoNameplates=await game.pg.evaluate(()=>({active:document.body.classList.contains('d4-photograph'),
   plates:window.__phoneactCtx.npcs.map(n=>({visible:n.sprite.visible,inkVisible:n.sprite.material.visible,guarded:!!Object.getOwnPropertyDescriptor(n.sprite.material,'visible')?.get}))}));
  if(!report.photoNameplates.active||!report.photoNameplates.plates.length||report.photoNameplates.plates.some(p=>!p.guarded||p.inkVisible))throw Error('world nameplate ink remained in Photo4');
- if(touch&&!A.has('retake-approach')){const file=path.join(shots,'photo-job-opera-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);}
+ if(touch&&!A.has('retake-approach')&&!A.has('no-shots')){const file=path.join(shots,'photo-job-opera-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);}
  if(touch){
   await reset({x:shuttle.anchor.x+9.5,z:shuttle.anchor.z,lookX:shuttle.x,lookZ:shuttle.z});
   const button=game.pg.locator('#experienceSigns > .experienceSign:not(.trackedWaypoint)').nth(shuttle.index);
@@ -133,7 +133,7 @@ async function fixRound(spots){
    }
    return {text:notice.textContent,rect:r.toJSON(),color:style.color,background:style.backgroundColor,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),theme:document.documentElement.dataset.theme,controls};
   });
-  const file=path.join(shots,'approach-notice-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);save();
+  if(!A.has('no-shots')){const file=path.join(shots,'approach-notice-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);}save();
   if(report.approach.contrast<4.5||report.approach.controls.some(c=>c.overlap))throw Error('approach notice contrast/overlap gate failed');
  }
 }

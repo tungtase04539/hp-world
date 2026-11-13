@@ -26,7 +26,7 @@ const copy={
  helpBefore:{vi:'Thử việc này · ',en:'Try this · '},helpAfter:{vi:'Dừng lúc nào cũng được.',en:'Stop any time.'},
 };
 function valid(s){return s&&/^[a-z0-9-]+$/.test(s.id)&&KINDS.has(s.kind)&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&Math.hypot(s.x,s.z)<4000&&['name','description','receives'].every(k=>['vi','en'].every(l=>typeof s[k]?.[l]==='string'&&s[k][l].length>5))&&Number.isInteger(s.minutes)&&s.minutes>=2&&s.minutes<=5&&TALENTS.has(s.talent)&&typeof s.source==='string'&&s.source.length>1&&typeof s.host==='string'&&s.host.length>2&&(s.online===undefined||typeof s.online==='boolean');}
-export async function initDiscover(game,loadSpots=typeof loadContentTable==='function'?()=>loadContentTable('content/discover/spots.json'):async()=>{const r=await fetch('content/discover/spots.json');if(!r.ok)throw Error('catalog');return r.json();}){
+export async function initDiscover(game,loadSpots=typeof setUiText==='function'?()=>loadContentTable('content/discover/spots.json'):async()=>{const r=await fetch('content/discover/spots.json');if(!r.ok)throw Error('catalog');return r.json();}){
  try{const data=await loadSpots();if(!Array.isArray(data)||!data.every(valid)||new Set(data.map(s=>s.id)).size!==data.length)throw Error('schema');spots=data;}catch(e){console.warn('[discover]',e);return;}
  setExperienceSpots(spots);
  document.addEventListener('hp3d:experience-complete',e=>markExperience(e.detail?.source));
@@ -77,7 +77,7 @@ export async function initDiscover(game,loadSpots=typeof loadContentTable==='fun
  // Legacy source-renderer harnesses inject their dependencies by name. Their
  // waypoint checks need no content painter; normal module imports always do.
  await Promise.all(labels.map(async({b},i)=>{
-  if(typeof loadContentTable==='undefined')return;
+  if(typeof setUiText==='undefined')return;
   const content=await loadContentTable('content/discover/spots.json');
   setUiText(b,contentText(content,[i,'name'],document.documentElement.lang==='en'?'en':'vi'));
  }));
