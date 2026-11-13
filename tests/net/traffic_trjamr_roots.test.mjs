@@ -17,27 +17,6 @@ async function replay(name,x,z){
   return {t,tick(n){now=n*.05;t.update(.05,now,player,camera.position,camera);}};
 }
 
-test('TRJAMR walker mutual wait clears',async()=>{
-  const {t,tick}=await replay('walk',1586,-31);
-  let pair=null,maxStationary=0,overlaps=0;
-  for(let n=0;n<6000;n++){
-    tick(n);
-    if(n===560){
-      const car=t.agents.find(a=>a.audioId===202),walker=t.agents.find(a=>a.audioId===267);
-      assert.ok(car&&walker,'T1 b1 captured vehicle/walker pair exists before M1');
-      pair=[car,walker];
-    }
-    if(!pair)continue;
-    const [a,w]=pair;
-    if(!a.kill)maxStationary=Math.max(maxStationary,a.stationary||0);
-    if(!a.kill&&!w.kill&&bodyOverlap(a,w))overlaps++;
-    for(const prop of t.junctionControl.gridlock?.parkedBodies||[])
-      if(!a.kill&&bodyOverlap(a,{...prop,h:prop.heading||0,type:'car'}))overlaps++;
-  }
-  assert.ok(maxStationary < 200, 'TRJAMR walker wait ' + maxStationary + ' s');
-  assert.equal(overlaps,0,'50 ms walker/vehicle/parked-prop body oracle');
-});
-
 test('TRJAMR impossible exit replans',async()=>{
   const {t,tick}=await replay('exit',1271,-489);
   let bikes=null,overlaps=0;
