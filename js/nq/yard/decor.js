@@ -146,7 +146,10 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
       return {t:'box',p:[c.spot.x+c.x*cos+c.z*sin,baseY+c.y,c.spot.z-c.x*sin+c.z*cos],s:[c.w,c.h,.012],m:'matte',c:'#ffffff',ry:c.spot.yaw};
     });
     const lettering=mergeParts(cardParts,{}, {tier,tracker}).children[0];
-    lettering.name='nq_yard_atlas';lettering.material.map=atlas;lettering.material.needsUpdate=true;
+    lettering.name='nq_yard_atlas';lettering.material.map=atlas;
+    // Self-lit lettering: the lit scene dimmed the cards to ~4.0:1; emissive keeps the atlas contrast.
+    lettering.material.emissive.set('#ffffff');lettering.material.emissiveMap=atlas;lettering.material.emissiveIntensity=.55;
+    lettering.material.needsUpdate=true;
     const uv=lettering.geometry.attributes.uv;
     cards.forEach((c,i)=>{
       const cell=YARD_CELLS[YARD_SLOTS.indexOf(c.key)];
