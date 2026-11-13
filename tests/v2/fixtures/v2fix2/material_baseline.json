@@ -1,0 +1,3043 @@
+{
+  "schema": "v2fix2/material-baseline/1",
+  "base": "bf2da305631605b4e6e8d0a0a6f0f0b15cde3e99",
+  "stateKeys": [
+    "side",
+    "shadowSide",
+    "transparent",
+    "opacity",
+    "depthWrite",
+    "depthTest",
+    "alphaTest",
+    "alphaToCoverage",
+    "premultipliedAlpha",
+    "polygonOffset",
+    "polygonOffsetFactor",
+    "polygonOffsetUnits",
+    "forceSinglePass",
+    "vertexColors",
+    "flatShading",
+    "fog",
+    "toneMapped",
+    "roughness",
+    "metalness",
+    "emissiveIntensity",
+    "envMapIntensity"
+  ],
+  "textureKeys": [
+    "map",
+    "emissiveMap",
+    "alphaMap",
+    "normalMap",
+    "roughnessMap",
+    "metalnessMap",
+    "aoMap",
+    "lightMap",
+    "bumpMap",
+    "displacementMap",
+    "envMap"
+  ],
+  "parameterKeys": [
+    "side",
+    "transparent",
+    "alphaTest",
+    "alphaToCoverage",
+    "premultipliedAlpha",
+    "vertexColors",
+    "flatShading",
+    "fog",
+    "toneMapped"
+  ],
+  "tiers": {
+    "0": {
+      "count": 4,
+      "rows": [
+        {
+          "name": "g15.street.concrete",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.emit",
+          "key": "g15-surface-atlas",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "bba0877b2d56d39e946ed02907db9eeb6d7e6c275ccab549ce7808352a87f5b7",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              1,
+              1,
+              1
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 0,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-atlas\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.glass",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.metal",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.sign",
+          "key": "g15-surface-atlas",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "bba0877b2d56d39e946ed02907db9eeb6d7e6c275ccab549ce7808352a87f5b7",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-atlas\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.soft",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g5f_bus_display",
+          "key": "onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "type": "MeshBasicMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": false,
+              "flatShading": null,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "405cbca99b610dfca1437b07a5463934dd7dd08fdd39403fcee918a90889d5dd",
+          "fragmentHash": "dffb0590521202bc3aee87ec745f0e58571f733ed03d5cdcfa80ae0554e4e2ab",
+          "snapshot": {
+            "type": "MeshBasicMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": null,
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": false,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1008,
+                "magFilter": 1006
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshBasicMaterial\",\"onBeforeCompile( /* shaderobject, renderer */ ) {}\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":false,\"flatShading\":null,\"fog\":true,\"toneMapped\":false},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "kit_g5f_bus",
+          "key": "hp_kit_v3|none|false|true|g5f_bus",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "bb4b3cf68002243ce992890bc2c0d8134102b56b73b35ce60e5655e6b347c9ec",
+          "fragmentHash": "b04d18dee97aa7707f4c214b92cd9f9f61e53a266f728a5a32dc12b3dd711e6d",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 0.85
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"hp_kit_v3|none|false|true|g5f_bus\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        }
+      ]
+    },
+    "1": {
+      "count": 4,
+      "rows": [
+        {
+          "name": "g15.street.concrete",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.emit",
+          "key": "g15-surface-atlas",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "bba0877b2d56d39e946ed02907db9eeb6d7e6c275ccab549ce7808352a87f5b7",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              1,
+              1,
+              1
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 0,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-atlas\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.glass",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.metal",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.sign",
+          "key": "g15-surface-atlas",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "bba0877b2d56d39e946ed02907db9eeb6d7e6c275ccab549ce7808352a87f5b7",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-atlas\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.soft",
+          "key": "g15-surface-opaque",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-opaque\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g5f_bus_display",
+          "key": "onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "type": "MeshBasicMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": false,
+              "flatShading": null,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "405cbca99b610dfca1437b07a5463934dd7dd08fdd39403fcee918a90889d5dd",
+          "fragmentHash": "dffb0590521202bc3aee87ec745f0e58571f733ed03d5cdcfa80ae0554e4e2ab",
+          "snapshot": {
+            "type": "MeshBasicMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": null,
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": false,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1008,
+                "magFilter": 1006
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshBasicMaterial\",\"onBeforeCompile( /* shaderobject, renderer */ ) {}\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":false,\"flatShading\":null,\"fog\":true,\"toneMapped\":false},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "kit_g5f_bus",
+          "key": "hp_kit_v3|none|false|true|g5f_bus",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "bb4b3cf68002243ce992890bc2c0d8134102b56b73b35ce60e5655e6b347c9ec",
+          "fragmentHash": "b04d18dee97aa7707f4c214b92cd9f9f61e53a266f728a5a32dc12b3dd711e6d",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 0.85
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"hp_kit_v3|none|false|true|g5f_bus\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        }
+      ]
+    },
+    "2": {
+      "count": 8,
+      "rows": [
+        {
+          "name": "g15.street.concrete",
+          "key": "g15-surface-concrete",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-concrete\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.emit",
+          "key": "g15-surface-emit",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "bba0877b2d56d39e946ed02907db9eeb6d7e6c275ccab549ce7808352a87f5b7",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              1,
+              1,
+              1
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 0,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-emit\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.glass",
+          "key": "g15-surface-glass",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": true,
+              "opacity": 0.35,
+              "depthWrite": false,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-glass\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":true,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.metal",
+          "key": "g15-surface-metal",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-metal\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.sign",
+          "key": "g15-surface-sign",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-sign\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.soft",
+          "key": "g15-surface-soft",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-soft\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g5f_bus_display",
+          "key": "onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "type": "MeshBasicMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": false,
+              "flatShading": null,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "405cbca99b610dfca1437b07a5463934dd7dd08fdd39403fcee918a90889d5dd",
+          "fragmentHash": "dffb0590521202bc3aee87ec745f0e58571f733ed03d5cdcfa80ae0554e4e2ab",
+          "snapshot": {
+            "type": "MeshBasicMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": null,
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": false,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1008,
+                "magFilter": 1006
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshBasicMaterial\",\"onBeforeCompile( /* shaderobject, renderer */ ) {}\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":false,\"flatShading\":null,\"fog\":true,\"toneMapped\":false},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "kit_g5f_bus",
+          "key": "hp_kit_v3|none|false|true|g5f_bus",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "bb4b3cf68002243ce992890bc2c0d8134102b56b73b35ce60e5655e6b347c9ec",
+          "fragmentHash": "b04d18dee97aa7707f4c214b92cd9f9f61e53a266f728a5a32dc12b3dd711e6d",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 0.85
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"hp_kit_v3|none|false|true|g5f_bus\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        }
+      ]
+    },
+    "3": {
+      "count": 8,
+      "rows": [
+        {
+          "name": "g15.street.concrete",
+          "key": "g15-surface-concrete",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-concrete\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.emit",
+          "key": "g15-surface-emit",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "bba0877b2d56d39e946ed02907db9eeb6d7e6c275ccab549ce7808352a87f5b7",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              1,
+              1,
+              1
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 0,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-emit\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.glass",
+          "key": "g15-surface-glass",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": true,
+              "opacity": 0.35,
+              "depthWrite": false,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-glass\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":true,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.metal",
+          "key": "g15-surface-metal",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-metal\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.sign",
+          "key": "g15-surface-sign",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0.2,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": true,
+              "polygonOffsetFactor": -1,
+              "polygonOffsetUnits": -1,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1006,
+                "magFilter": 1006
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-sign\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0.2,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g15.street.soft",
+          "key": "g15-surface-soft",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [
+              [
+                "STANDARD",
+                ""
+              ]
+            ],
+            "flags": {
+              "side": 2,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "8b40671f95018c23b9a1694ee99337f72668e519754b4fd1542bf0c9b39d0159",
+          "fragmentHash": "65daa980695e05fa348ef9ded9e193a461aa77b56dfdfcd665766d235063612c",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 2,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": true,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 1
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"g15-surface-soft\",{\"defines\":[[\"STANDARD\",\"\"]],\"flags\":{\"side\":2,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "g5f_bus_display",
+          "key": "onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "type": "MeshBasicMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": false,
+              "flatShading": null,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "channel": 0,
+                "colorSpace": "srgb"
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "405cbca99b610dfca1437b07a5463934dd7dd08fdd39403fcee918a90889d5dd",
+          "fragmentHash": "dffb0590521202bc3aee87ec745f0e58571f733ed03d5cdcfa80ae0554e4e2ab",
+          "snapshot": {
+            "type": "MeshBasicMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": null,
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": false,
+              "fog": true,
+              "toneMapped": false
+            },
+            "textures": {
+              "map": {
+                "type": "CanvasTexture",
+                "colorSpace": "srgb",
+                "channel": 0,
+                "wrapS": 1001,
+                "wrapT": 1001,
+                "minFilter": 1008,
+                "magFilter": 1006
+              },
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshBasicMaterial\",\"onBeforeCompile( /* shaderobject, renderer */ ) {}\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":false,\"flatShading\":null,\"fog\":true,\"toneMapped\":false},\"textures\":{\"map\":{\"channel\":0,\"colorSpace\":\"srgb\"},\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        },
+        {
+          "name": "kit_g5f_bus",
+          "key": "hp_kit_v3|none|false|true|g5f_bus",
+          "type": "MeshStandardMaterial",
+          "parameters": {
+            "defines": [],
+            "flags": {
+              "side": 0,
+              "transparent": false,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "vertexHash": "bb4b3cf68002243ce992890bc2c0d8134102b56b73b35ce60e5655e6b347c9ec",
+          "fragmentHash": "b04d18dee97aa7707f4c214b92cd9f9f61e53a266f728a5a32dc12b3dd711e6d",
+          "snapshot": {
+            "type": "MeshStandardMaterial",
+            "color": [
+              1,
+              1,
+              1
+            ],
+            "emissive": [
+              0,
+              0,
+              0
+            ],
+            "state": {
+              "side": 0,
+              "shadowSide": null,
+              "transparent": false,
+              "opacity": 1,
+              "depthWrite": true,
+              "depthTest": true,
+              "alphaTest": 0,
+              "alphaToCoverage": false,
+              "premultipliedAlpha": false,
+              "polygonOffset": false,
+              "polygonOffsetFactor": 0,
+              "polygonOffsetUnits": 0,
+              "forceSinglePass": false,
+              "vertexColors": true,
+              "flatShading": false,
+              "fog": true,
+              "toneMapped": true,
+              "roughness": 0.8,
+              "metalness": 0,
+              "emissiveIntensity": 1,
+              "envMapIntensity": 0.85
+            },
+            "textures": {
+              "map": null,
+              "emissiveMap": null,
+              "alphaMap": null,
+              "normalMap": null,
+              "roughnessMap": null,
+              "metalnessMap": null,
+              "aoMap": null,
+              "lightMap": null,
+              "bumpMap": null,
+              "displacementMap": null,
+              "envMap": null
+            }
+          },
+          "identity": "[\"MeshStandardMaterial\",\"hp_kit_v3|none|false|true|g5f_bus\",{\"defines\":[],\"flags\":{\"side\":0,\"transparent\":false,\"alphaTest\":0,\"alphaToCoverage\":false,\"premultipliedAlpha\":false,\"vertexColors\":true,\"flatShading\":false,\"fog\":true,\"toneMapped\":true},\"textures\":{\"map\":null,\"emissiveMap\":null,\"alphaMap\":null,\"normalMap\":null,\"roughnessMap\":null,\"metalnessMap\":null,\"aoMap\":null,\"lightMap\":null,\"bumpMap\":null,\"displacementMap\":null,\"envMap\":null}}]"
+        }
+      ]
+    }
+  }
+}
