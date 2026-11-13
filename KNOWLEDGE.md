@@ -1,3 +1,8 @@
+## 2026-11-13 CIFIX64 — fixture SC06 sau hợp đồng UiText của SC04FU/SC05FU
+
+- SC06 phải tiêm bảng trả về từ `contentTable`/`loadContentTable` bằng tham chiếu, giống SC07. Sau SC04FU, `signs.acquire()` gọi `contentText(names, id, 'vi')`; SC05FU cũng đòi decor đã đăng ký. Fixture JSON thô làm cả 20 ca SC06 dừng ở `ui_text_unregistered`, trước khi kiểm runtime; chỉ đăng ký decor còn để lộ lỗi names khi tick.
+- Đăng ký tại nơi test đọc/tạo fixture, giữ nguyên chuỗi và mọi assertion cũ; không tự đăng ký dependency bất kỳ trong runtime hoặc nới factory từ chối JSON thô. Regression canvas spy kiểm tên trường và chữ lễ qua runtime thật ở T0/T3, sau font-ready, giữ bảng và ngân sách. Plain/preload đều 21/0/0; ca mới đỏ trên base ghim. Bằng chứng ngoại lệ sửa fixture: `docs/CIFIX64_REPORT.md`.
+
 ## 2026-11-13 CIFIX62 — SC03 đã xanh sau SC03FU
 
 - Đúng lệnh CI `node --test --test-concurrency=1 tests/schools/sc03_build.test.mjs` đạt 24/0/0 (đạt/hỏng/skip) trên base ghim `cfee833d5261d0e15e25cacf0dffcdc14bd92ee0`, cả plain và preload. Merge SC03FU `01db99a5` đã chứa bản sửa trước khi CIFIX62 bắt đầu; giữ nguyên runtime và test đích.
