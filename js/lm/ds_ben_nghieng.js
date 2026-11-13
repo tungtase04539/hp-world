@@ -24,7 +24,8 @@ function materials(k) {
         g.fillStyle=i%3?'rgba(18,22,15,.10)':'rgba(239,233,211,.16)';
         g.fillRect(x+r()*h,y+r()*h,1+r()*size/600,1+r()*size/600);
       }
-      for(let i=0;i<14;i++) {
+      // Title face stays clean polished granite: no stain layer behind the text.
+      for(let i=0;i<(x===h&&y===h?0:14);i++) {
         g.fillStyle='rgba(32,35,24,.055)';g.beginPath();
         g.ellipse(x+r()*h,y+r()*h,h*(.03+r()*.08),h*(.02+r()*.05),r()*3,0,Math.PI*2);g.fill();
       }
@@ -169,7 +170,7 @@ export default {
     face(B,[[l-1.3,4.451,-4.7],[l+1.3,4.451,-4.7],[l+1.3,4.451,-7.3],[l-1.3,4.451,-7.3]],2);
     B.poly(panel,[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>regionUV(3,u,v)));
     for(const x of [-4,4])box(B,x,9.86,-.9,.44,.12,.82);
-    for(const x of [l-.95,l+.95])box(B,x,4.47,-4.95,.16,.04,.28);
+    for(const x of [l-.95,l+.95])box(B,x,4.47,-4.95,.16,.04,.28,2);
     return {layout:{anchor:SITE.anchor,axis:SITE.axis,backLine:SITE.backLine,side:SITE.side,
       ramp:{poly:rect(0,40,-3,3),size:[6,40]},jetty:{poly:rect(40,65,-2,2),size:[25,4],deckY:1.6},
       stele:{x:toWorld(-6,l)[0],z:toWorld(-6,l)[1],yaw},text:[TITLE.vi,DATE.vi],
