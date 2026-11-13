@@ -27,7 +27,7 @@ const raw=file=>{const b=fs.readFileSync(file);return Buffer.from((file.endsWith
 const ungz=file=>JSON.parse(raw(file));
 function files(dir,prefix=''){return fs.readdirSync(path.join(dir,prefix),{withFileTypes:true}).sort((a,b)=>compare(a.name,b.name)).flatMap(e=>e.isDirectory()?files(dir,path.join(prefix,e.name)):e.isFile()?[path.join(prefix,e.name).replaceAll('\\','/')]:[]);}
 export function inventory(dir){return files(dir).map(p=>({path:p,bytes:fs.statSync(path.join(dir,p)).size,sha256Raw:sha(raw(path.join(dir,p)))}));}
-function baseSha(){return process.env.RING_B_BASE||execFileSync('git',['rev-list','--max-parents=0','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();}
+function baseSha(){if(process.env.RING_B_BASE)return process.env.RING_B_BASE;try{return execFileSync('git',['rev-list','--max-parents=0','HEAD'],{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{return 'worktree';}}
 const gitBytes=(base,p)=>{try{return execFileSync('git',['show',base+':'+p],{cwd:ROOT,maxBuffer:40*1024**2,stdio:['ignore','pipe','ignore']});}catch{return fs.readFileSync(path.join(ROOT,p));}};
 
 let apiPromise;
