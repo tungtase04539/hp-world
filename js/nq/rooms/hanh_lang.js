@@ -33,7 +33,8 @@ export function buildCell({tier=1,lang='vi'}={}) {
   const details = CELL.strings.notices.map((_,i)=>contentText(HANH,['strings','notices',i,'detail'],lang));
   const tracker = createTracker(), group = new THREE.Group(); group.name = CELL_ID;
   const instanceKeys = new Set(['pier','arcade','vault','plant']);
-  let base, disposed = false;
+  const vaultMaterials = new Set();
+  let base, fill, disposed = false;
   try {
     base = buildCellGroup({...CELL,rects:CELL.rects.filter(r=>r.o.kind!=='zone' && !instanceKeys.has(r.prop))},{tier}); group.add(base.group);
     for (const key of instanceKeys) {
@@ -54,11 +55,11 @@ export function buildCell({tier=1,lang='vi'}={}) {
           }
         }
         normal.needsUpdate=true;
-        o.material.emissive.set(CELL.palette.ceiling);o.material.emissiveIntensity=.18;
+        o.material.emissive.set(CELL.palette.ceiling);o.material.emissiveIntensity=.18;vaultMaterials.add(o.material);
       });
       group.add(batch);
     }
-    if(tier>=2){const fill=new THREE.HemisphereLight('#fff8e7','#f5e4be',.7);fill.userData.nqFill=true;group.add(fill);}
+    if(tier>=2){fill=new THREE.HemisphereLight('#fff8e7','#f5e4be',.7);fill.userData.nqFill=true;group.add(fill);}
     const tiles = canvasTexture({width:128,height:128,tracker,draw:ctx=>{
       ctx.fillStyle='#fff9e9';ctx.fillRect(0,0,128,128);ctx.fillStyle='#d8c7a7';ctx.fillRect(2,2,60,60);ctx.fillRect(66,66,60,60);
       ctx.fillStyle='#a98c66';for(const [x,y] of [[59,59],[123,123]]) {ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();}
@@ -98,8 +99,17 @@ export function buildCell({tier=1,lang='vi'}={}) {
     }
     const ready=Promise.all([fontReady(),document.fonts?.load?.('400 18px "Be Vietnam Pro"',uiPlain(titles[0]))]).then(()=>{for(const paint of painters)paint();});
     group.updateMatrixWorld(true);
-    return {group,cell:CELL,ready,stats:()=>measure(group),dispose(){
-      if(disposed)return;disposed=true;group.clear();base.dispose();tracker.dispose();
+    return {group,cell:CELL,ready,setLightSet(name){
+      if(disposed)throw new Error('nq_cell_disposed');
+      if(!['day','dusk','night'].includes(name))throw new TypeError('nq_invalid_light_set');
+      // Match the caller's ambient preset, relative to the original day lift.
+      const scale=CELL.lights[name].hemi[2]/CELL.lights.day.hemi[2];
+      if(fill)fill.intensity=.7*scale;
+      for(const material of vaultMaterials)material.emissiveIntensity=.18*scale;
+      // A caller's cutaway camera may currently be displaying material clones.
+      group.children.find(o=>o.userData.nqPart==='vault').traverse(o=>{if(o.isMesh)o.material.emissiveIntensity=.18*scale;});
+    },stats:()=>measure(group),dispose(){
+      if(disposed)return;disposed=true;group.clear();vaultMaterials.clear();base.dispose();tracker.dispose();
     }};
-  } catch(error) {disposed=true;group.clear();base?.dispose();tracker.dispose();throw error;}
+  } catch(error) {disposed=true;group.clear();vaultMaterials.clear();base?.dispose();tracker.dispose();throw error;}
 }
