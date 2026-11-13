@@ -1,3 +1,7 @@
+## 2026-11-13 NXZeMFU — lập lịch đo CCU trên Mac dùng chung
+
+NXZeM đã thấy OTHER (load1 trừ CPU của cây tiến trình sở hữu và dư âm EMA của lượt trước) khoảng 28–45 trên Mac 30 CPU, dù nhiều job khác ở nice 15. Nice 0 ưu tiên CPU nhưng không bảo đảm cổng OTHER ≤ ncpu trong ba poll liên tiếp; không được hạ ngưỡng hoặc coi dữ liệu chưa đo là PASS. Job tiếp nối phải kiểm tra đúng ID của mình trong `macq/crit_ids` (chỉ đọc), giữ trace mỗi 5 giây, và dừng sau tối đa 300 giây nếu admission chưa đạt. Lập lịch cần dành cửa sổ tải phù hợp hoặc đề xuất sửa thiết kế cổng để chủ dự án duyệt trước; không tự sửa scheduler. Cổng NXZeMFU sau đó lấy 60 poll/300 giây: OTHER 17,86–37,36 (trung vị 25,80), 34 poll đạt ngưỡng tải; ID không có trong crit_ids ở cả 60 poll và cây controller/sampler vẫn nice 15. Không lượt CCU mới nào được khởi chạy; dừng đúng admission, giữ 12 dòng UNMEASURED. Bằng chứng và kết quả tiếp nối: `docs/v2/NX114_CCU_LADDER_REPORT.md`, mục NXZeMFU.
+
 ## 2026-11-13 CIFIX57 — native admission NX256 khác nhau giữa Mac và Linux CI
 
 - Đúng lệnh CI `cd server && node --test --test-concurrency=1 test/nx256_http_abort.test.js` đã xanh 38/0/0 (đạt/hỏng/skip) trên base ghim `04f5a2edfb7c179face33a9d4c338b34b130400e`, Mac arm64/Node 24.22.2. Adapter, test và fixture vẫn khớp byte với merge NX256; không suy có bản sửa mã sau merge từ kết quả xanh trên nền tảng khác.
