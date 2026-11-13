@@ -59,8 +59,14 @@ AssertionError at 301.7 s. Dormancy and absent-walker behavior pass. New direct,
 fresh-chain and log cases fail by assertion. Tests commit 87d821929.
 M1 run is green: 7/7, zero skips/timeouts (a2-m1.log). The unchanged walk
 assertion includes the zero swept-pair oracle. Dormancy compares 18,000 hashes
-and RNG counts. Runtime is sealed separately from tests.
-A3 / A5 / A6 / A7 remain unverified. Selector full fallback was not run:
+and RNG counts. Runtime 97b1034411c53dc4e8db984ab8e91ad7d4a5cb61 is sealed separately
+from tests. After envelope freeze, an unchanged-assertion evidence copy reports
+T3 b11 car1110/walker776 peak 90.75 s vs BASE 301.7 s and zero swept overlaps
+(a2-walk-evidence.log). This local replay is not a P-bubble matrix result.
+A7 exact-inverse proof reconstructs both BASE runtime files byte for byte
+after removing only the carve additions (a7-carve-cand1.json).
+A3 cand1 full started at T+27 with four workers, after both BASE matrices
+ended. M1_S remains 20. A3 / A5 / A6 remain unverified. Selector full fallback was not run:
 the fixture has 52 attributed consumers. Exported selector reach/mode/stem
 functions reproduce all 628 pre-FULL selections. A files manifest expands to
 659/1757 full=no, dropping no selected consumer (selector-scope-proof.json).
@@ -72,6 +78,10 @@ NEXT_INCREMENT: unmeasured; cycle/exit/walker/other classification pending.
 Fresh host baseline and exact graph provenance precede acceptance claims.
 Windows runner compatibility belongs in the new wrappers; frozen runners stay
 read-only. No sub-agents, installs, downloads, paid API, push or deployment.
+Playwright was unpacked from the supplied local 1.48.2 archive only. Windows
+TEMP/TMP now follow OUT/tmp alongside Python TMPDIR; early BASE headline
+temporary modules used inherited Windows TEMP, with no simulation code change.
+No completed matrix cell was rerun (runner-temp-note.json).
 
 
 ## A1 laptop envelope freeze — 2026-11-13T23:47:23.415174Z
