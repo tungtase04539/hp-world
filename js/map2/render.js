@@ -1,5 +1,5 @@
-import { ROADS_DT, RAIL, WATER, PARKS, BUILDINGS, STREETS, GARDENS } from '../mapdata.js';
-import { LAKE_POLY } from '../terrain.js';
+import { ROADS_DT, RAIL, PARKS, BUILDINGS, STREETS, GARDENS } from '../mapdata.js';
+import { WATER_ALL } from '../terrain.js';
 import { LANDMARKS } from '../landmarks.js';
 import { fabricData } from '../citygen.js';
 import { FABRIC } from '../world.js';
@@ -30,7 +30,7 @@ const cache = new Map();
 const bounds = (pts) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of pts) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
 const inside = (b, box) => b[0] <= box[2] && b[2] >= box[0] && b[1] <= box[3] && b[3] >= box[1];
 const roads = ROADS_DT.filter((r) => r.pts.length > 1).map((r) => ({ ...r, box: bounds(r.pts) }));
-const water = WATER.map((w) => ({ ...w, pts: w.n === 'Hồ Tam Bạc' ? LAKE_POLY : w.pts, box: bounds(w.n === 'Hồ Tam Bạc' ? LAKE_POLY : w.pts) }));
+const water = WATER_ALL.map((w) => ({ ...w, box: bounds(w.pts) }));
 const parks = PARKS.map((p) => ({ pts: p, box: bounds(p) }));
 const buildings = BUILDINGS.filter((b) => b.p.length > 2 && Math.hypot(b.p[0][0], b.p[0][1]) < 1800).map((b) => ({ ...b, box: bounds(b.p) }));
 let real = null;
@@ -68,7 +68,9 @@ const DISTRICTS = [
   { n: 'Khu Bến Bính', x: 350, z: -1050 },
 ];
 export function palette(style,night){if(!colors)refreshPalette();return colors;}
-function path(o, pts, close = false) { o.beginPath(); o.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) o.lineTo(pts[i][0], pts[i][1]); if (close) o.closePath(); }
+function ring(o, pts, close = false) { o.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) o.lineTo(pts[i][0], pts[i][1]); if (close) o.closePath(); }
+function path(o, pts, close = false) { o.beginPath(); ring(o, pts, close); }
+function waterPath(o, w) { path(o, w.pts, true); for (const hole of w.holes || []) ring(o, hole, true); }
 function paintTile(ix, iz, ppm, style, night) {
   const key = `${ix},${iz},${ppm.toFixed(4)},${style},${night}`;
   if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return v; }
@@ -84,12 +86,12 @@ function paintTile(ix, iz, ppm, style, night) {
     for (let i = 0; i < 210; i++) { const x = rand() * TILE, y = rand() * TILE, len = 2 + rand() * 14; o.beginPath(); o.moveTo(x, y); o.lineTo(x + len, y + (rand() - .5) * 2); o.stroke(); }
   }
   o.setTransform(ppm, 0, 0, ppm, -x0 * ppm, -z0 * ppm);
-  o.fillStyle = p.sea;
-  for (const w of water) if (inside(w.box, box)) { path(o, w.pts, true); o.fill(); }
-  o.strokeStyle = p.seaEdge; o.lineWidth = 1.5 / ppm;
-  for (const w of water) if (inside(w.box, box)) { path(o, w.pts, true); o.stroke(); }
   o.fillStyle = p.park;
   for (const w of parks) if (inside(w.box, box)) { path(o, w.pts, true); o.fill(); }
+  o.fillStyle = p.sea;
+  for (const w of water) if (inside(w.box, box)) { waterPath(o, w); o.fill('evenodd'); }
+  o.strokeStyle = p.seaEdge; o.lineWidth = 1.5 / ppm;
+  for (const w of water) if (inside(w.box, box)) { waterPath(o, w); o.stroke(); }
   o.fillStyle = p.building;
   const rb = realBuildings();
   if (rb.D) {
