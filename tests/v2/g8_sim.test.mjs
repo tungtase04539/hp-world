@@ -40,7 +40,7 @@ test('G8 till is net passive only; 1x/10x, place and aggregate caps, collect kee
 test('G8 tables supply prices, helpers, costs, usable level and metadata job IDs',()=>{
  assert.deepEqual(Object.keys(sim.SHOP_TYPE_META).sort(),tables.shops.types.map(r=>r.id).sort());
  for(const meta of Object.values(sim.SHOP_TYPE_META))if(meta.jobId)assert.ok(tables.jobs.rows.some(r=>r.id===meta.jobId));
- assert.equal(sim.priceInBand(tables,10000,8000),true);assert.equal(sim.priceInBand(tables,10000,12001),false);
+ assert.equal(sim.priceInRange(tables,10000,8000),true);assert.equal(sim.priceInRange(tables,10000,12001),false);
  assert.equal(sim.ingredientCost(tables,10000),3500);
  assert.equal(sim.usableLevel(tables,4,'cart'),2);assert.equal(sim.usableLevel(tables,4,'stall'),3);
  assert.equal(sim.helperLimit(tables,1),2);assert.equal(sim.helperLimit(tables,4),3);

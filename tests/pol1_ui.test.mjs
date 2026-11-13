@@ -7,7 +7,7 @@ import {init} from '../js/v2/registry.js';
 import {setLang} from '../js/i18n.js';
 import {initHome} from '../js/home.js';
 import {createHomeScene} from '../js/interior/home.js';
-import {boardModel, renderBoard} from '../js/jobs4/board.js';
+import {boardModel, renderJobOffers} from '../js/jobs4/board.js';
 const furniture=JSON.parse(fs.readFileSync(new URL('../content/v2/furniture.json',import.meta.url)));
 const noop=()=>{};
 function dom(){
@@ -47,13 +47,13 @@ for(const language of ['vi','en'])test(`POL1 home hint: real initHome, ${languag
   assert.deepEqual(errors,[]);assert.ok(calls.some(c=>c.body?.action==='poll'));
  }finally{await home?.leave();globalThis.fetch=fetchBefore;globalThis.setInterval=intervalBefore;globalThis.clearInterval=clearBefore;}
 });
-for(const language of ['vi','en'])test(`POL1 Jobs4 locked label and reason: real renderBoard ${language}, two boards/rerenders/callbacks`,()=>{
+for(const language of ['vi','en'])test(`POL1 Jobs4 locked label and reason: real renderJobOffers ${language}, two boards/rerenders/callbacks`,()=>{
  const doc=dom(),roots=[doc.createElement('div'),doc.createElement('div')];doc.body.append(...roots);const accepted=[];
  const offers=[true,false].flatMap(available=>[true,false].map(active=>({jobId:'fixture',taskId:`${available}-${active}`,name:{vi:'Công việc',en:'Work'},rank:'hoc_viec',available,status:active?'accepted':'offered',reason:active?'sea_closed':'unknown'})));
  const expected=language==='vi'?['Tiếp tục ca','Nhận ca','Chưa mở','Chưa mở']:['Continue shift','Accept shift','Locked','Locked'];
  const oldIds=new Set();
  for(let rerender=0;rerender<3;rerender++){
-  for(const root of roots)renderBoard(root,boardModel(offers),{lang:language,onAccept:id=>accepted.push(id)});
+  for(const root of roots)renderJobOffers(root,boardModel(offers),{lang:language,onAccept:id=>accepted.push(id)});
   const reasons=roots.flatMap(root=>root.querySelectorAll('.jobs4-reason')),ids=reasons.map(r=>r.id);assert.equal(new Set(ids).size,4);
   for(const id of ids){assert.equal(oldIds.has(id),false);oldIds.add(id);}
   for(const root of roots){const buttons=root.querySelectorAll('button');assert.deepEqual(buttons.map(b=>b.textContent),expected,'unavailable always says Locked even if active');

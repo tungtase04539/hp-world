@@ -107,7 +107,7 @@ test('NQ13 full visit awards the badge exactly once',async()=>{
 
 test('NQ13 default-off main bootstrap imports the flag only until explicitly enabled',async()=>{
   const flags=await import('../../js/nq/flag.js');
-  assert.equal(flags.NQ_DEFAULT,false);assert.equal(flags.NQ_SYNC_DEFAULT,true);
+  assert.equal(flags.NQ_DEFAULT,false);assert.equal(flags.NQ_SYNC_DEFAULT,false);
   for(const search of ['', '?nq2011=0','?nq2011=yes','?nq2011=1&nq2011=0'])assert.equal(flags.nqEnabled(search),false);
   assert.equal(flags.nqEnabled('?nq2011=1'),true);
   assert.equal(flags.nqSyncEnabled('?nq2011sync=1'),false);
@@ -178,7 +178,7 @@ test('NQ13 one installation, three visits and dispose restore the host baseline'
 test('NQ13 sync respects its switches, creates the resource and disposes late loaders',async()=>{
   for(const search of ['?nq2011=1','?nq2011=0&nq2011sync=1','?nq2011=1&nq2011sync=0','?nq2011=1&nq2011sync=1']){
     const h=host();let calls=0,created=0,disposed=0,api;
-    try{api=await install(h,{search,loadSync:async feeds=>{calls++;assert.equal(typeof feeds.feedBoardLines,'function');assert.equal(typeof feeds.feedWallPanels,'function');feeds.feedBoardLines([]);feeds.feedWallPanels([]);return{createNqSync(options){created++;assert.equal(typeof options.request,'function');assert.equal(options.isOnline(),true);assert.equal(options.readFree(),true);return{dispose(){disposed++;}};}};}});await api.ready;assert.equal(calls,search==='?nq2011=1'||search==='?nq2011=1&nq2011sync=1'?1:0);assert.equal(created,calls);await api.dispose();assert.equal(disposed,created);}
+    try{api=await install(h,{search,loadSync:async feeds=>{calls++;assert.equal(typeof feeds.feedBoardLines,'function');assert.equal(typeof feeds.feedWallPanels,'function');feeds.feedBoardLines([]);feeds.feedWallPanels([]);return{createNqSync(options){created++;assert.equal(typeof options.request,'function');assert.equal(options.isOnline(),true);assert.equal(options.readFree(),true);return{dispose(){disposed++;}};}};}});await api.ready;assert.equal(calls,search==='?nq2011=1&nq2011sync=1'?1:0);assert.equal(created,calls);await api.dispose();assert.equal(disposed,created);}
     finally{await api?.dispose();h.restore();}
   }
   const h=host();let api,release,disposed=0;

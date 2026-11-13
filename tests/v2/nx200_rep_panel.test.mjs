@@ -27,8 +27,9 @@ for (const lang of ['vi', 'en']) test(`NX200F panel: ${lang} content labels, lab
     await stop.ready;
     const panel = host.querySelector('.v2-rep-player'); assert.ok(panel, 'personal reputation panel must exist');
     const rows = panel.querySelectorAll('li'); assert.equal(rows.length, 3);
-    assert.equal(rows[0].textContent, (lang === 'vi' ? 'Chợ Sắt' : 'Iron market') + '399', 'show a content display name instead of a ledger zone id');
-    assert.equal(rows[0].querySelector('span').textContent, lang === 'vi' ? 'Chợ Sắt' : 'Iron market');
+    assert.equal(rows[0].textContent, places.special.find(row => row.id === 'cho_sat_hall').name[lang] + '399', 'show a content display name instead of a ledger zone id');
+    assert.equal(rows[0].querySelector('span').textContent, places.special.find(row => row.id === 'cho_sat_hall').name[lang]);
+    if (lang === 'en') assert.notEqual(rows[0].querySelector('span').textContent, input.zones.at(-1).name[lang], 'injected tables no longer change shipped labels');
     assert.equal(rows[0].querySelector('strong').textContent, '399');
     assert.equal(rows[1].querySelector('span').textContent, places.zones.find(row => row.id === 'K3').name[lang]);
     assert.equal(rows[1].querySelector('strong').textContent, '601');

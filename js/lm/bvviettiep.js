@@ -92,7 +92,7 @@ function walls(B,R,y0,y1,style,local,k){
   const old=style==='hospital_old',S=LM_STYLE[style],m=facade(old,k.hi);
   // This is the existing context material queue, consumed by worker hydration/daynight.
   if(k.world.facadeMats&&!k.world.facadeMats.includes(m))k.world.facadeMats.push(m);
-  B.band('core').use(old?'oldFacade':'facade',m,{raw:true}).color(0xffffff);
+  B.lodTier('core').use(old?'oldFacade':'facade',m,{raw:true}).color(0xffffff);
   let tris=0;
   for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;
     const [nx,nz]=lmOutN(R,a,b),f=(b[0]-a[0])*nz-(b[1]-a[1])*nx>0,p=f?a:b,q=f?b:a,nb=Math.max(1,Math.round(L/S.bayW)),v0=-.3/S.storeyH,v1=(y1-y0)/S.storeyH;
@@ -102,7 +102,7 @@ function walls(B,R,y0,y1,style,local,k){
   return tris;
 }
 function hip(G,B,o,u0,u1,v0,v1,y,{over=.7,pitch=.5,kind='tile'}={}){
-  B.band('core').mat('flat').color(ROOF[kind]);u0-=over;u1+=over;v0-=over;v1+=over;
+  B.lodTier('core').mat('flat').color(ROOF[kind]);u0-=over;u1+=over;v0-=over;v1+=over;
   const lu=u1-u0,lv=v1-v0,cu=(u0+u1)/2,cv=(v0+v1)/2,hs=Math.min(lu,lv)/2,yr=y+hs*Math.tan(pitch),at=(u,v,h)=>{const p=lmAt(o,u,v);return[p[0],h,p[1]];};
   const a=at(u0,v0,y),b=at(u1,v0,y),c=at(u1,v1,y),d=at(u0,v1,y),r0=lu>=lv?at(u0+hs,cv,yr):at(cu,v0+hs,yr),r1=lu>=lv?at(u1-hs,cv,yr):at(cu,v1-hs,yr);
   const up=p=>{const n=(p[1][2]-p[0][2])*(p[2][0]-p[0][0])-(p[1][0]-p[0][0])*(p[2][2]-p[0][2]);if(n<0)p.reverse();if(p.length===4)G.quad(...p);else G.tri(...p);};
@@ -135,7 +135,7 @@ export function build(k){
     const count=n=>{if(B.bk==='core')trisBlocks+=n;else trisExtra+=n;};
     const G={quad:(a,b,c,d,uv)=>{count(2);return B.quad(local(a),local(b),local(c),local(d),uv);},tri:(a,b,c)=>{count(1);return B.poly([local(a),local(b),local(c)]);}};
     const lmWalls=(G,R,y0,y1,style)=>{trisBlocks+=walls(B,R,y0,y1,style,local,k);};
-    const lmFlatRoof=(G,R,y,id,kind)=>{B.band('core').mat('flat').color(id?roofConcrete(id):ROOF[kind]);trisBlocks+=THREE.ShapeUtils.triangulateShape(R.map(([x,z])=>new THREE.Vector2(x,z)),[]).length;B.flatPoly(R.map(([x,z])=>[x-ox,z-oz]),y);};
+    const lmFlatRoof=(G,R,y,id,kind)=>{B.lodTier('core').mat('flat').color(id?roofConcrete(id):ROOF[kind]);trisBlocks+=THREE.ShapeUtils.triangulateShape(R.map(([x,z])=>new THREE.Vector2(x,z)),[]).length;B.flatPoly(R.map(([x,z])=>[x-ox,z-oz]),y);};
     const lmHipRoof=(G,o,u0,u1,v0,v1,y,opt)=>hip(G,B,o,u0,u1,v0,v1,y,opt);
     const lmOffStreet=(R,m,onFn)=>clipStreet(R,m,onFn||road.clipOnRoad);
     const localPt=(x,z,u,v,th)=>[x+u*Math.cos(th)+v*Math.sin(th),z-u*Math.sin(th)+v*Math.cos(th)];
@@ -222,7 +222,7 @@ export function build(k){
         });
         if(!fits)continue;
         const top=y+2.4+.8*hash(id,7);
-        B.band('core').mat('flat').color(roofConcrete(id,.07));
+        B.lodTier('core').mat('flat').color(roofConcrete(id,.07));
         for(let i=0;i<q.length;i++){
           const a=q[i],b=q[(i+1)%q.length],[nx,nz]=lmOutN(q,a,b),f=(b[0]-a[0])*nz-(b[1]-a[1])*nx>0,p=f?a:b,r=f?b:a;
           G.quad([p[0],y,p[1]],[r[0],y,r[1]],[r[0],top,r[1]],[p[0],top,p[1]]);
@@ -233,7 +233,7 @@ export function build(k){
     for(const {id,ring,y} of flatParts){
       const cost=ring.length*4;if(cost>roofHeadroom)continue;
       const inner=lmShrink(ring,.25);
-      B.band('core').mat('flat').color(roofConcrete(id,.10));
+      B.lodTier('core').mat('flat').color(roofConcrete(id,.10));
       for(let i=0;i<ring.length;i++){
         const j=(i+1)%ring.length,a=ring[i],b=ring[j],[nx,nz]=lmOutN(ring,a,b),
           f=(b[0]-a[0])*nz-(b[1]-a[1])*nx>0,p=f?inner[j]:inner[i],q=f?inner[i]:inner[j];
@@ -268,14 +268,14 @@ export function build(k){
     const inGate = (x, z) => GATES.some((g) => { const a = (x - g.x) * g.ux + (z - g.z) * g.uz, b = (x - g.x) * g.nx + (z - g.z) * g.nz; return Math.abs(a) < g.w / 2 + 0.6 && Math.abs(b) < 3; });
     const LOTX = LOT ? lmShrink(LOT, -2.5) : null;      // bãi xe nở 2,5 m: mép bãi → bồn granite + bụi cắt xén thay rào sắt
     // All fence, gate, sign and hedge details use the shipped near band.
-    B.band('near');
-    const vbox=(w,h,d,x,y,z,rot,hex)=>{trisExtra+=10;return B.band('near').mat('flat').color(hex).box(x-ox,y,z-oz,w,h,d,{ry:rot,skip:['bottom']});};
+    B.lodTier('near');
+    const vbox=(w,h,d,x,y,z,rot,hex)=>{trisExtra+=10;return B.lodTier('near').mat('flat').color(hex).box(x-ox,y,z-oz,w,h,d,{ry:rot,skip:['bottom']});};
     const CREAM=0xe9e2cf, WHITE=0xf6f3ea, GREEN=0x24452f, GRANITE=0x9c9a93, STEEL=0xb9bec2;
     const hedgeRuns=[];
     const railQuad=(ax,az,bx,bz,y0,y1)=>{
       const L=Math.hypot(bx-ax,bz-az);
       trisExtra+=2;
-      B.band('near').mat('cutout').color(GREEN).quad(local([ax,y0,az]),local([bx,y0,bz]),local([bx,y1,bz]),local([ax,y1,az]),[[0,0],[L/.6,0],[L/.6,1],[0,1]]);
+      B.lodTier('near').mat('cutout').color(GREEN).quad(local([ax,y0,az]),local([bx,y0,bz]),local([bx,y1,bz]),local([ax,y1,az]),[[0,0],[L/.6,0],[L/.6,1],[0,1]]);
     };
     let wallLen = 0, planterLen = 0;
     const piece = (ax, az, bx, bz, nx, nz, planter) => {
@@ -318,7 +318,7 @@ export function build(k){
     const SR=5.8;
     const signPlane=(g,w,y,b)=>{
       const h=w/SR;
-      B.band('near').use('sign',hospitalSign(k.hi,k.world),{raw:true}).color(0xffffff);
+      B.lodTier('near').use('sign',hospitalSign(k.hi,k.world),{raw:true}).color(0xffffff);
       for(const side of [1,-1]){
         let a=gAt(g,-w/2,b*side), q=gAt(g,w/2,b*side);
         if((-g.uz*g.nx+g.ux*g.nz)*side<0)[a,q]=[q,a];

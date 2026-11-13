@@ -1,0 +1,273 @@
+// Lạch Tray: OSM 655573588–591 / pitch 242712123 (ODbL 1.0, 2026-11-13).
+// All elevations are estimates: no height/levels tags in the supplied survey.
+import { STAND_ZONES } from '../shared/stand_zones.js';
+
+const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
+const SEAT_TEXTURE_SPAN=2; // Four painted buckets, .50 m per bucket.
+const round=n=>+n.toFixed(8);
+const point=(t,u,d)=>{const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th);return [t.frame.ox+u*c+d*s,t.frame.oz-u*s+d*c];};
+const local=(f,[x,z])=>{const c=Math.cos(f.th),s=Math.sin(f.th),dx=x-f.ox,dz=z-f.oz;return [dx*c-dz*s,dx*s+dz*c];};
+const angle=(a,mid)=>mid+Math.atan2(Math.sin(a-mid),Math.cos(a-mid));
+function circle(P) {
+  const M=Array.from({length:3},()=>[0,0,0,0]);
+  for(const[x,z]of P){const a=[2*x,2*z,1],b=x*x+z*z;for(let i=0;i<3;i++){for(let j=0;j<3;j++)M[i][j]+=a[i]*a[j];M[i][3]+=a[i]*b;}}
+  for(let k=0;k<3;k++){const s=M[k][k];for(let j=k;j<4;j++)M[k][j]/=s;for(let i=0;i<3;i++)if(i!==k){const v=M[i][k];for(let j=k;j<4;j++)M[i][j]-=v*M[k][j];}}
+  const center=[M[0][3],M[1][3]];return {center,r:Math.sqrt(M[2][3]+center[0]**2+center[1]**2)};
+}
+function rowsFor(start,end,cross) {
+  const rows=[],rear=cross?1.2:0,limit=end-rear;let d=start,y=TRACK_Y+1.6,n=0;
+  while(d<limit-1e-6){const aisle=cross&&n===12,width=aisle?1.2:Math.min(TREAD,limit-d);rows.push({d0:round(d),d1:round(Math.min(limit,d+width)),y:round(aisle||width<TREAD-.001?(rows.at(-1)?.y??y):y),aisle:!!aisle||width<TREAD-.001});d+=width;if(!aisle){y+=RISE;n++;}else cross=false;}
+  if(rear)rows.push({d0:round(limit),d1:round(end),y:rows.at(-1).y,aisle:true});
+  return rows;
+}
+function stairRows(rows,lo,hi,entrance=rows[0][lo]) {
+  const out=[],start=rows[0][lo],end=rows.at(-1)[hi];
+  // Short entry flight catches the 1.6 m front wall inside the footprint.
+  // Thereafter each .4 m terrace riser is split into two .20 m stair risers.
+  for(let d=start;d<end-1e-7;d=round(d+.2)){
+    const e=Math.min(end,round(d+.2)),m=(d+e)/2,row=rows.find(r=>m>=r[lo]-1e-8&&m<r[hi]+1e-8);
+    const half=row.aisle?0:(m-row[lo]<.4? .2:0);
+    const y=round(Math.min(row.y-half,TRACK_Y+.2+Math.max(0,Math.floor((m-entrance)/.2))*.2,(out.at(-1)?.y??TRACK_Y)+.2));
+    if(out.at(-1)?.y===y)out.at(-1)[hi]=e;else out.push({[lo]:round(d),[hi]:e,y});
+  }
+  return out;
+}
+function straight(zone) {
+  const edges=zone.ring.map((a,i)=>{const b=zone.ring[(i+1)%zone.ring.length];return {a,b,L:Math.hypot(b[0]-a[0],b[1]-a[1]),mid:a.map((v,j)=>(v+b[j])/2)};}).filter(e=>e.L>100);
+  const front=edges.sort((a,b)=>Math.hypot(a.mid[0]-PITCH[0],a.mid[1]-PITCH[1])-Math.hypot(b.mid[0]-PITCH[0],b.mid[1]-PITCH[1]))[0];
+  let ux=(front.b[0]-front.a[0])/front.L,uz=(front.b[1]-front.a[1])/front.L;
+  if(-uz*(front.mid[0]-PITCH[0])+ux*(front.mid[1]-PITCH[1])<0){ux=-ux;uz=-uz;}
+  const frame={ox:front.mid[0],oz:front.mid[1],th:Math.atan2(-uz,ux),y0:0},P=zone.ring.map(p=>local(frame,p));
+  const u0=Math.min(...P.map(p=>p[0])),u1=Math.max(...P.map(p=>p[0]));
+  const rear=edges[1];
+  const depth=Math.min(local(frame,rear.a)[1],local(frame,rear.b)[1]);
+  const rows=rowsFor(.02,depth-.08,depth>15),stairs=[];
+  // The rear survey edge is slightly skewed. Its whole service aisle stays
+  // covered, including the narrow wedge behind the shorter measured depth.
+  rows[0].d0=round(Math.min(...P.map(p=>p[1]))-.001);
+  rows.at(-1).d1=round(Math.max(...P.map(p=>p[1]))+.001);
+  const n=Math.ceil((u1-u0-3)/24);
+  for(let i=0;i<=n;i++){const u=u0+1.5+(u1-u0-3)*i/n;stairs.push({u0:u-.7,u1:u+.7,rows:stairRows(rows,'d0','d1')});}
+  return {id:zone.id,kind:'straight',frame,ring:zone.ring,u0,u1,rows,stairs,solidBelow:true,depth,length:front.L};
+}
+function arc(zone) {
+  const outer=zone.id==='NW'?zone.ring.slice(0,9):zone.ring.slice(9),inner=zone.id==='NW'?zone.ring.slice(9):zone.ring.slice(0,9);
+  const fit=circle(outer),fitInner=circle(inner),[ox,oz]=fit.center,mid=Math.atan2(oz-PITCH[1],ox-PITCH[0]);
+  const a=zone.ring.map(p=>angle(Math.atan2(p[1]-oz,p[0]-ox),mid)),r=P=>P.map(p=>Math.hypot(p[0]-ox,p[1]-oz));
+  const edgeR=zone.ring.map((p,i)=>{const q=zone.ring[(i+1)%zone.ring.length],dx=q[0]-p[0],dz=q[1]-p[1],t=Math.max(0,Math.min(1,((ox-p[0])*dx+(oz-p[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(p[0]+t*dx-ox,p[1]+t*dz-oz);});
+  const r0=Math.min(...edgeR)-.02,r1=Math.max(...r(outer))+.02;
+  const rows=rowsFor(r0,r1,false).map(({d0,d1,...o})=>({r0:d0,r1:d1,...o}));
+  const a0=Math.min(...a)+.0001,a1=Math.max(...a)-.0001,stairs=[],n=Math.ceil((a1-a0)*fit.r/23);
+  const t={id:zone.id,kind:'arc',frame:{ox,oz,th:0,y0:0},ring:zone.ring,a0,a1,rows,stairs,solidBelow:true,fit:{outer:fit.r,inner:fitInner.r},depth:fit.r-fitInner.r};
+  for(let i=0;i<=n;i++){const at=a0+.025+(a1-a0-.05)*i/n,w=.7/fitInner.r;
+    // The surveyed inner edge is polygonal, not a perfect fitted circle.
+    // Every aisle starts at its own real entrance, without a floating first step.
+    const entrance=intervals(t,at)?.[0]??r0;
+    stairs.push({a0:at-w,a1:at+w,rows:stairRows(rows,'r0','r1',entrance)});
+  }
+  return t;
+}
+export const terraces=STAND_ZONES.map(z=>['W','E'].includes(z.id)?straight(z):arc(z));
+function intervals(t,at) {
+  const hits=[],P=t.ring.map(p=>local(t.frame,p));
+  if(t.kind==='straight'){
+    for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i];if((a[1]>at)!==(b[1]>at))hits.push(a[0]+(b[0]-a[0])*(at-a[1])/(b[1]-a[1]));}
+  }else{
+    const ux=Math.cos(at),uz=Math.sin(at);
+    for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],dx=b[0]-a[0],dz=b[1]-a[1],det=ux*dz-uz*dx;if(Math.abs(det)<1e-10)continue;
+      const r=(a[0]*dz-a[1]*dx)/det,s=(a[0]*uz-a[1]*ux)/det;if(r>=0&&s>=-1e-8&&s<=1+1e-8)hits.push(r);}
+  }
+  hits.sort((a,b)=>a-b);return hits.length>1?[hits[0],hits.at(-1)]:null;
+}
+function spans(t) {
+  const lo=t.kind==='straight'?t.u0:t.a0,hi=t.kind==='straight'?t.u1:t.a1;
+  let start=lo;const out=[];
+  for(const s of t.stairs){const a=Math.max(lo,s.u0??s.a0),b=Math.min(hi,s.u1??s.a1);if(a>start)out.push([start,a]);start=b;}
+  if(start<hi)out.push([start,hi]);return out;
+}
+function arcAt(t,a,r){return point(t,Math.cos(a)*r,Math.sin(a)*r);}
+function seatRows() {
+  const out=[];
+  for(const t of terraces)for(const row of t.rows){
+    if(row.aisle)continue;
+    const d=t.kind==='straight'?(row.d0+row.d1)/2:(row.r0+row.r1)/2;
+    if((row.d1??row.r1)-(row.d0??row.r0)<.7)continue;
+    for(const [lo,hi]of spans(t)){
+      if(t.kind==='straight'){
+        const bounds=intervals(t,d);if(!bounds)continue;
+        const u0=Math.max(lo,bounds[0])+.4,u1=Math.min(hi,bounds[1])-.4;if(u1-u0<.5)continue;
+        const a=point(t,u0,d),b=point(t,u1,d),mid=a.map((v,i)=>(v+b[i])/2);
+        out.push({stand:t.id,a,b,y:row.y,yaw:Math.atan2(PITCH[0]-mid[0],PITCH[1]-mid[1]),pitch:.5});
+      }else{
+        const a0=lo+.4/d,a1=hi-.4/d,n=Math.ceil((a1-a0)*d/4);
+        for(let i=0;i<n;i++){
+          const x=a0+(a1-a0)*i/n,z=a0+(a1-a0)*(i+1)/n,m=(x+z)/2;
+          if([x,m,z].some(a=>{const b=intervals(t,a);return !b||d-b[0]<.4||b[1]-d<.4;}))continue;
+          const a=arcAt(t,x,d),b=arcAt(t,z,d),mid=a.map((v,i)=>(v+b[i])/2);
+          out.push({stand:t.id,a,b,y:row.y,yaw:Math.atan2(PITCH[0]-mid[0],PITCH[1]-mid[1]),pitch:.5});
+        }
+      }
+    }
+  }
+  return out;
+}
+// Reject an entire short arc segment if the polygonal survey clips a seat.
+// Dense samples also cover the descriptor endpoints used by LTSTADb.
+function seatClear(row){
+ const t=terraces.find(t=>t.id===row.stand),dx=row.b[0]-row.a[0],dz=row.b[1]-row.a[1],n=Math.ceil(Math.hypot(dx,dz)/.125);
+ for(let k=0;k<=n;k++){const x=row.a[0]+dx*k/n,z=row.a[1]+dz*k/n;
+  for(let i=0,j=t.ring.length-1;i<t.ring.length;j=i++){const a=t.ring[j],b=t.ring[i],u=b[0]-a[0],v=b[1]-a[1],f=Math.max(0,Math.min(1,((x-a[0])*u+(z-a[1])*v)/(u*u+v*v)));if(Math.hypot(x-a[0]-f*u,z-a[1]-f*v)<.38)return false;}
+ }return true;
+}
+export const seats=seatRows().filter(seatClear);
+const LT=(t,off)=>[478+.7586*t+.6518*off,624+.6518*t-.7586*off];
+const th=Math.atan2(-.6518,.7586);
+export const suppress={names:['dl_svd_khandai150','dl_svd_khandai240'],circles:[150,240].flatMap(t=>{
+ const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);
+})};
+let seatMaterial,railMaterial;
+function materials(k) {
+  if(seatMaterial)return;
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
+  const c=canvas.getContext('2d');c.fillStyle='#d2d0c6';c.fillRect(0,0,256,128);
+  // Hand-painted repeating bucket seats: highlights, recess and moulded rim.
+  for(let i=0;i<4;i++){
+    const x=i*64;c.fillStyle='#383635';c.fillRect(x+6,18,53,99);c.fillStyle='#eee9df';c.fillRect(x+8,8,48,98);
+    c.fillStyle='#b3afa7';c.fillRect(x+13,23,38,67);c.fillStyle='#fff7e9';c.fillRect(x+11,11,42,7);
+    c.fillStyle='#78756f';c.fillRect(x+20,94,24,6);
+  }
+  const tex=new k.THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=k.THREE.RepeatWrapping;tex.colorSpace=k.THREE.SRGBColorSpace;
+  seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true});
+  const cv=document.createElement('canvas');cv.width=128;cv.height=128;const r=cv.getContext('2d');r.clearRect(0,0,128,128);r.fillStyle='#dddcd2';
+  r.fillRect(0,4,128,6);r.fillRect(0,63,128,4);for(let x=4;x<128;x+=24)r.fillRect(x,4,4,124);
+  const rt=new k.THREE.CanvasTexture(cv);rt.wrapS=k.THREE.RepeatWrapping;
+  railMaterial=new k.THREE.MeshLambertMaterial({map:rt,alphaTest:.5,side:k.THREE.DoubleSide,vertexColors:true});
+}
+function clipRect(P,u0,u1,d0,d1){
+ let R=P;
+ for(const[axis,bound,sign]of [[0,u0,1],[0,u1,-1],[1,d0,1],[1,d1,-1]]){
+  const Q=[];for(let i=0,j=R.length-1;i<R.length;j=i++){const a=R[j],b=R[i],ia=(a[axis]-bound)*sign>=-1e-9,ib=(b[axis]-bound)*sign>=-1e-9;
+   if(ia!==ib){const f=(bound-a[axis])/(b[axis]-a[axis]);Q.push(a.map((v,k)=>v+(b[k]-v)*f));}if(ib)Q.push(b);
+  }R=Q;if(!R.length)break;
+ }return R;
+}
+function build(k) {
+  k.frame(0,0,0,0);materials(k);const B=k.builder();
+  const colors=[0xb52c26,0xe6dfcc,0x306b9b];
+  const uv=(len)=>[[0,0],[len/SEAT_TEXTURE_SPAN,0],[len/SEAT_TEXTURE_SPAN,1],[0,1]];
+  function surface(t,a,b,d0,d1,y,previous,paint=false) {
+    let Q,clipped;
+    if(t.kind==='straight'){
+      clipped=clipRect(t.ring.map(p=>local(t.frame,p)),a,b,d0,d1);if(clipped.length<3)return;
+      Q=[];
+    }else{
+      const x=intervals(t,a),z=intervals(t,b);if(!x||!z)return;
+      const l0=Math.max(d0,x[0]+.002),h0=Math.min(d1,x[1]-.002),l1=Math.max(d0,z[0]+.002),h1=Math.min(d1,z[1]-.002);
+      if(h0<=l0||h1<=l1)return;Q=[arcAt(t,a,l0),arcAt(t,b,l1),arcAt(t,b,h1),arcAt(t,a,h0)];
+    }
+    if(paint)B.use('stadium_seats',seatMaterial).color(colors[Math.min(2,Math.floor((a+b-(t.u0??t.a0)*2)/((t.u1??t.a1)-(t.u0??t.a0))*1.5))]);else B.mat('stucco').color(0xc2bcae);
+    const pts=Q.map(([x,z])=>[x,y,z]);
+    // World X/Z winding differs for the two fitted end arcs.
+    if(t.kind==='straight'){
+      const buf=B._buf(),begin=buf.p.length;B.flatPoly(clipped.map(p=>point(t,...p)),y);
+      if(paint)for(let i=begin;i<buf.p.length;i+=3){const p=local(t.frame,[buf.p[i],buf.p[i+2]]),v=i/3*2;buf.u[v]=(p[0]-a)/SEAT_TEXTURE_SPAN;buf.u[v+1]=(p[1]-d0)/.8;}
+    }
+    else B.quad(...pts,uv(Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1])));
+    B.mat('stucco').color(0xaba79d);
+    if(t.kind==='straight')for(let i=0;i<clipped.length;i++){
+      const p=clipped[i],q=clipped[(i+1)%clipped.length];
+      // A clipped corner may begin behind d0. Only its real front edge gets a
+      // riser; an inverted rectangle here would otherwise bridge an aisle.
+      if(Math.abs(p[1]-d0)>1e-7||Math.abs(q[1]-d0)>1e-7||Math.abs(p[0]-q[0])<1e-7)continue;
+      const A=point(t,...(p[0]<q[0]?p:q)),C=point(t,...(p[0]<q[0]?q:p));B.quad([A[0],y,A[1]],[C[0],y,C[1]],[C[0],previous,C[1]],[A[0],previous,A[1]]);
+    }
+    else B.quad([Q[0][0],previous,Q[0][1]],[Q[1][0],previous,Q[1][1]],pts[1],pts[0]);
+  }
+  for(const t of terraces){
+    k.terrace(t);const cuts=spans(t);
+    for(let j=0;j<t.rows.length;j++){
+      const r=t.rows[j],d0=r.d0??r.r0,d1=r.d1??r.r1,prev=j?t.rows[j-1].y:TRACK_Y;
+      for(const[a,b]of cuts){const n=t.kind==='arc'?Math.ceil((b-a)*(d0+d1)/2/(k.hi?8:20)):1;
+        for(let i=0;i<n;i++)surface(t,a+(b-a)*i/n,a+(b-a)*(i+1)/n,d0,d1,r.y,prev,!k.hi&&!r.aisle);
+      }
+    }
+    for(const s of t.stairs){
+      if(k.hi)for(let i=0;i<s.rows.length;i++){const r=s.rows[i];surface(t,s.u0??s.a0,s.u1??s.a1,r.d0??r.r0,r.d1??r.r1,r.y,i?s.rows[i-1].y:TRACK_Y);}
+      else {
+        // T1 keeps the stepped bowl; narrow aisle flights use textured slopes.
+        // Collision retains every .20 m step from the same declarative plan.
+        const groups=t.rows;
+        for(const r of groups){const lo=r.d0??r.r0,hi=r.d1??r.r1,rows=s.rows.filter(q=>(q.d0??q.r0)>=lo-1e-7&&(q.d0??q.r0)<hi-1e-7);if(!rows.length)continue;
+          const a=s.u0??s.a0,b=s.u1??s.a1;let q;
+          if(t.kind==='straight'){const P=clipRect(t.ring.map(p=>local(t.frame,p)),a,b,lo,hi);if(P.length<3)continue;q=P.map(p=>point(t,...p));}
+          else {const A=intervals(t,a),C=intervals(t,b);if(!A||!C||Math.max(lo,A[0])>=Math.min(hi,A[1])||Math.max(lo,C[0])>=Math.min(hi,C[1]))continue;q=[arcAt(t,a,Math.max(lo,A[0])),arcAt(t,b,Math.max(lo,C[0])),arcAt(t,b,Math.min(hi,C[1])),arcAt(t,a,Math.min(hi,A[1]))];}
+          const h0=rows[0].y,h1=rows.at(-1).y;B.mat('stucco').color(0xc2bcae);const p=q.map(([x,z])=>{const p=local(t.frame,[x,z]),d=t.kind==='straight'?p[1]:Math.hypot(...p);return [x,h0+(h1-h0)*Math.max(0,Math.min(1,(d-lo)/(hi-lo))),z];});B.poly(t.kind==='straight'?p.reverse():p);
+        }
+      }
+    }
+    // Back/side/front walls follow the OSM boundary and each entrance cut.
+    // Sampling the staircase height keeps the ground-level aisle mouth open.
+    const P=t.ring.map(p=>local(t.frame,p));
+    for(let i=0;i<P.length;i++){
+      const a=P[i],b=P[(i+1)%P.length],splits=[0,1];
+      if(t.kind==='straight'&&Math.abs(b[0]-a[0])>1e-8)for(const stair of t.stairs)for(const u of [stair.u0,stair.u1]){const f=(u-a[0])/(b[0]-a[0]);if(f>0&&f<1)splits.push(f);}
+      if(t.kind==='arc')for(const stair of t.stairs)for(const at of [stair.a0,stair.a1]){
+        const ux=Math.cos(at),uz=Math.sin(at),dx=b[0]-a[0],dz=b[1]-a[1],det=ux*dz-uz*dx;
+        if(Math.abs(det)<1e-9)continue;
+        const f=(a[0]*uz-a[1]*ux)/det,r=(a[0]*dz-a[1]*dx)/det;
+        if(f>0&&f<1&&r>=0)splits.push(f);
+      }
+      splits.sort((a,b)=>a-b);
+      for(let j=1;j<splits.length;j++){
+        const p=a.map((v,k)=>v+(b[k]-v)*splits[j-1]),q=a.map((v,k)=>v+(b[k]-v)*splits[j]),m=p.map((v,k)=>(v+q[k])/2);
+        const u=t.kind==='straight'?m[0]:angle(Math.atan2(m[1],m[0]),(t.a0+t.a1)/2);
+        const stair=t.stairs.find(s=>u>=(s.u0??s.a0)&&u<=(s.u1??s.a1)),rows=stair?.rows||t.rows;
+        // A long aisle side wall must start at its entrance height, rather
+        // than using its midpoint's much higher stair tread for the whole face.
+        const height=p=>{const d=t.kind==='straight'?p[1]:Math.hypot(...p);return (rows.find(r=>d>=(r.d0??r.r0)&&d<=(r.d1??r.r1))||(d<(rows[0].d0??rows[0].r0)?rows[0]:rows.at(-1))).y;};
+        const A=point(t,...p),C=point(t,...q);
+        B.mat('stucco').color(0xb5b0a5).quad([A[0],TRACK_Y,A[1]],[C[0],TRACK_Y,C[1]],[C[0],height(q),C[1]],[A[0],height(p),A[1]]);
+      }
+    }
+    if(t.id==='W'){
+      const back=t.rows.at(-1).d1,top=t.rows.at(-1).y+3.1;
+      B.push().translate(t.frame.ox,0,t.frame.oz).rotateY(t.frame.th);
+      B.mat('flat').color(0xb42e25).box(0,top-.45,back-t.depth*.36,t.length,.22,t.depth*.73);
+      for(let u=t.u0+3;u<t.u1-2;u+=16){
+        B.mat('stucco').color(0xcac7bc).box(u,(TRACK_Y+top)/2,back-.35,.38,top-TRACK_Y,.38);
+        const ring=[[u-.2,back-.55],[u+.2,back-.55],[u+.2,back-.15],[u-.2,back-.15]].map(p=>point(t,...p));k.solid(ring,top-TRACK_Y,{local:false});
+        if(k.hi){B.mat('flat').color(0xd5d4cb).tube([[u,top,back-.35],[u,top-.5,back-t.depth*.74]],.08,4);
+          B.tube([[u,top-1.3,back-.35],[u,top-.5,back-t.depth*.74]],.055,4);}
+      }
+      B.pop();
+    }
+    if(k.hi){
+      // Front guard follows the polygonal track edge; leave every stair mouth open.
+      for(const[a,b]of cuts){const n=t.kind==='arc'?Math.ceil((b-a)*t.fit.inner/8):1;for(let i=0;i<n;i++){
+        const l=a+(b-a)*i/n,h=a+(b-a)*(i+1)/n,dl=t.kind==='arc'?(intervals(t,l)?.[0]??t.rows[0].r0)+.03:t.rows[0].d0+.03,dh=t.kind==='arc'?(intervals(t,h)?.[0]??t.rows[0].r0)+.03:t.rows[0].d0+.03;
+        const A=t.kind==='arc'?arcAt(t,l,dl):point(t,l,dl),C=t.kind==='arc'?arcAt(t,h,dh):point(t,h,dh);
+        const rowL=t.rows.find(r=>dl>=(r.d0??r.r0)&&dl<=(r.d1??r.r1))||t.rows[0],rowH=t.rows.find(r=>dh>=(r.d0??r.r0)&&dh<=(r.d1??r.r1))||t.rows[0];
+        const length=Math.hypot(C[0]-A[0],C[1]-A[1]);B.use('stadium_rail',railMaterial).color(0xbac3c0).quad([A[0],rowL.y,A[1]],[C[0],rowH.y,C[1]],[C[0],rowH.y+1.05,C[1]],[A[0],rowL.y+1.05,A[1]],[[0,0],[length/2,0],[length/2,1],[0,1]]);
+      }}
+      const r=t.rows.at(-1),d=(r.d1??r.r1)-.08;
+      for(const[a,b]of cuts){const n=t.kind==='arc'?Math.ceil((b-a)*d/6):1;for(let i=0;i<n;i++){
+        const l=a+(b-a)*i/n,h=a+(b-a)*(i+1)/n,A=t.kind==='arc'?arcAt(t,l,d):point(t,l,d),C=t.kind==='arc'?arcAt(t,h,d):point(t,h,d);
+        B.use('stadium_rail',railMaterial).color(0xc7cdca).quad([A[0],r.y,A[1]],[C[0],r.y,C[1]],[C[0],r.y+1.05,C[1]],[A[0],r.y+1.05,A[1]],[[0,0],[Math.hypot(C[0]-A[0],C[1]-A[1])/2,0],[Math.hypot(C[0]-A[0],C[1]-A[1])/2,1],[0,1]]);
+      }}
+    }
+  }
+  if(k.hi)for(const row of seats){
+    const dx=row.b[0]-row.a[0],dz=row.b[1]-row.a[1],len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
+    const mid=row.a.map((v,i)=>(v+row.b[i])/2),away=(mid[0]-PITCH[0])*nx+(mid[1]-PITCH[1])*nz>0?1:-1;
+    const a=[row.a[0]+nx*away*.25,row.a[1]+nz*away*.25],b=[row.b[0]+nx*away*.25,row.b[1]+nz*away*.25];
+    const t=terraces.find(t=>t.id===row.stand),p=local(t.frame,mid),at=t.kind==='straight'?p[0]:angle(Math.atan2(p[1],p[0]),(t.a0+t.a1)/2);
+    B.use('stadium_seats',seatMaterial).color(colors[Math.max(0,Math.min(2,Math.floor((at-(t.u0??t.a0))/((t.u1??t.a1)-(t.u0??t.a0))*3)))]);
+    B.quad([a[0],row.y+.08,a[1]],[b[0],row.y+.08,b[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],uv(len));
+    const rearA=[a[0]+nx*away*.07,a[1]+nz*away*.07],rearB=[b[0]+nx*away*.07,b[1]+nz*away*.07];
+    B.quad([rearB[0],row.y+.08,rearB[1]],[rearA[0],row.y+.08,rearA[1]],[rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],uv(len));
+    B.quad([rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]]);
+    B.quad([a[0],row.y+.12,a[1]],[b[0],row.y+.12,b[1]],[b[0]-nx*away*.32,row.y+.12,b[1]-nz*away*.32],[a[0]-nx*away*.32,row.y+.12,a[1]-nz*away*.32],uv(len));
+  }
+  return {rows:Object.fromEntries(terraces.map(t=>[t.id,t.rows.filter(r=>!r.aisle).length])),terraces:terraces.length,seats:seats.length,heights:'ESTIMATES',trackY:TRACK_Y,arcFits:terraces.filter(t=>t.fit).map(t=>({stand:t.id,...t.fit}))};
+}
+export default {build,suppress,seats,zones:STAND_ZONES};

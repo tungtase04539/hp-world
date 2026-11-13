@@ -24,6 +24,7 @@ export const LM_MODULES = {
   chuahang: 'chuahang.js',    // Chùa Dư Hàng — key 'chuahang' (thay assets/chuahang.glb + khối thủ tục 'lm_chuahang')
   nhnn: 'nhnn.js',   // Ngân hàng Nhà nước — key 'nhnn'
   nhahat: 'nhahat.js',   // Nhà hát lớn — key 'opera' (thay assets/nhahat.glb; chân dung Bác + băng rôn chữ chuẩn dựng lại trong module)
+  svd_lachtray: 'svd_lachtray.js',
   ubnd: 'ubnd.js',
   rap78: 'rap78.js',
   thcsnq: 'thcsnq.js',
@@ -49,6 +50,7 @@ export const LM_REPLACES = {
 // A11: trần cứng cho hình học module (kể cả band near). Calls = số mesh thật
 // trước freezeStatic, không trừ material flat. Băng rôn A10 tính riêng.
 export const LM_BUDGETS = Object.freeze({
+  svd_lachtray: { 3: 15535, 1: 3647, calls: 5 },
   nhnn: { 3: 45000, 1: 16000, calls: 5 },
   thptnq: { 3: 25000, 1: 9000, calls: 6 },
   quanhoa: { 3: 10000, 1: 4000, calls: 6 },

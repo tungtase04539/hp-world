@@ -11,7 +11,7 @@ import { measureGlb, accessorData, assemble, encodeAccessor } from '../tools/npc
 import { dilateIslands, getSharp, resizeRgba, sha256 } from '../tools/npc4_lite_rebuild.mjs';
 
 // Original in-memory fixture: the shared seamed/skinned box with three maps.
-async function fixture() {
+async function fixture({ pbrJpeg = [] } = {}) {
   const g = skinnedBox(), sharp = getSharp(), swaps = new Map();
   for (let i = 1; i < 3; i++) g.json.images.push({ ...g.json.images[0], bufferView: g.json.bufferViews.length });
   // Each image needs an independent, aligned span for replaceImages.
@@ -23,13 +23,14 @@ async function fixture() {
   }
   g.json.buffers[0].byteLength = g.bin.length;
   for (let i = 0; i < 3; i++) {
-    const size = i === 1 ? 64 : 32, rgba = Buffer.alloc(size * size * 4);
+    const jpeg = i === 1 || pbrJpeg.includes(i);
+    const size = jpeg ? 64 : 32, rgba = Buffer.alloc(size * size * 4);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const p = (y * size + x) * 4;
       rgba.set(i === 0 ? [128,128,255,255] : i === 2 ? [255,150,0,255] : [80+x,70+y,55,255], p);
     }
     const image = sharp(rgba, { raw: { width:size,height:size,channels:4 } });
-    swaps.set(i,{ bytes: await (i === 1 ? image.removeAlpha().jpeg({quality:90,chromaSubsampling:'4:4:4'}) : image.png({compressionLevel:9,palette:false})).toBuffer(), mimeType:i===1?'image/jpeg':'image/png' });
+    swaps.set(i,{ bytes: await (jpeg ? image.removeAlpha().jpeg({quality:90,chromaSubsampling:'4:4:4'}) : image.png({compressionLevel:9,palette:false})).toBuffer(), mimeType:jpeg?'image/jpeg':'image/png' });
   }
   g.json.textures = [0,1,2].map(source=>({source,sampler:0}));
   g.json.materials[0].pbrMetallicRoughness.baseColorTexture.index = 1;
@@ -50,6 +51,23 @@ const packSkip = envSkip('NPCQB_GLTFPACK', { missing: fs.existsSync(packer) && f
 let input, built;
 const source = async()=> input ??= await fixture();
 const build = async()=> built ??= await api.buildVariant?.(await source(), {sizes});
+
+async function slotFixture(pbrJpeg) {
+  const full=readGlb(await fixture({pbrJpeg})),p=full.json.meshes[0].primitives[0],uv=await accessorData(full,p.attributes.TEXCOORD_0);
+  // Six separated charts in FULL; OLD deliberately overlays all six charts.
+  for(let i=0;i<uv.length/2;i++){
+    const face=Math.floor(i/25);
+    uv[i*2]=(face%3+0.15+uv[i*2]*0.7)/3;
+    uv[i*2+1]=(Math.floor(face/3)+0.15+uv[i*2+1]*0.7)/2;
+  }
+  const separated=assemble(full,full,new Map([[p.attributes.TEXCOORD_0,encodeAccessor(uv,'VEC2',5126)]]));
+  const old=readGlb(writeGlb(full)),swaps=new Map(),dimensions=[24,32,16],sharp=getSharp();
+  for(let i=0;i<3;i++){
+    const encoder=sharp(imageBytes(old,i)).resize(dimensions[i],dimensions[i],{kernel:'lanczos3'}),mimeType=old.json.images[i].mimeType;
+    swaps.set(i,{bytes:await (mimeType==='image/jpeg'?encoder.jpeg({quality:90,chromaSubsampling:'4:4:4'}):encoder.png()).toBuffer(),mimeType});
+  }
+  return {fullBytes:writeGlb(separated),oldLiteBytes:writeGlb(replaceImages(old,swaps)),dimensions};
+}
 
 test('NPCQB lite keeps the full mesh', {skip:packSkip}, async()=>{
   const full = {tris:(await measureGlb(readGlb(await source()))).triangles};
@@ -88,6 +106,47 @@ test('NPCQB requires meshopt and exactly the three FULL map formats and lite siz
   assert.deepEqual(await Promise.all(g.json.images.map(async(im,i)=>{const m=await sharp(imageBytes(g,i)).metadata();return [m.width,m.height,im.mimeType];})),[[16,16,'image/png'],[32,32,'image/jpeg'],[16,16,'image/png']]);
   assert.equal((await sharp(imageBytes(g,1)).metadata()).chromaSubsampling,'4:4:4');
   for(const i of [0,2])assert.equal((await sharp(imageBytes(g,i)).metadata()).isPalette,false);
+});
+
+test('NPCQBFU JPEG normal/MR inherit FULL MIME and OLD per-slot sizes', {skip:packSkip},async()=>{
+  for(const jpeg of [[0,2],[0],[2],[]]){
+    const {fullBytes,oldLiteBytes,dimensions}=await slotFixture(jpeg);
+    const result=await api.buildVariant(fullBytes,{oldLiteBytes});
+    const maps=await Promise.all(readGlb(result.bytes).json.images.map(async(im,i)=>{
+      const m=await getSharp()(imageBytes(readGlb(result.bytes),i)).metadata();
+      assert.equal(m.format,jpeg.includes(i)||i===1?'jpeg':'png');
+      if(m.format==='jpeg')assert.equal(m.chromaSubsampling,'4:4:4');
+      return [m.width,m.height,im.mimeType];
+    }));
+    assert.deepEqual(maps,dimensions.map((d,i)=>[d,d,jpeg.includes(i)||i===1?'image/jpeg':'image/png']));
+    assert.equal(result.textureBytes,result.oldTextureBytes);
+    assert.ok(result.wrongShare.new<result.wrongShare.old);
+    assert.equal((await api.verifyVariant(fullBytes,result.bytes,oldLiteBytes)).tris,result.tris);
+    const g=readGlb(result.bytes),sharp=getSharp(),swaps=new Map();
+    // Swapping normal/MR dimensions preserves the aggregate texture byte count.
+    for(const [i,size] of [[0,16],[2,24]]){
+      const encoder=sharp(imageBytes(g,i)).resize(size,size),mimeType=g.json.images[i].mimeType;
+      swaps.set(i,{bytes:await (mimeType==='image/jpeg'?encoder.jpeg({quality:90,chromaSubsampling:'4:4:4'}):encoder.png()).toBuffer(),mimeType});
+    }
+    await assert.rejects(api.verifyVariant(fullBytes,writeGlb(replaceImages(g,swaps)),oldLiteBytes),/normal map dimensions/);
+    const alternate=await sharp(imageBytes(g,0)).toFormat(jpeg.includes(0)?'png':'jpeg').toBuffer();
+    const changed=replaceImages(g,new Map([[0,{bytes:alternate,mimeType:jpeg.includes(0)?'image/png':'image/jpeg'}]]));
+    await assert.rejects(api.verifyVariant(fullBytes,writeGlb(changed),oldLiteBytes),/MIME/);
+  }
+});
+
+test('NPCQBFU batch reports every blocked variant and retains later successes', {skip:packSkip},async()=>{
+  assert.equal(typeof api.buildVariants,'function');
+  const visited=[],written=[],names=['blocked-source','good-png','blocked-mime','good-jpeg'];
+  const good=await slotFixture([]),jpeg=await slotFixture([0,2]),bad=readGlb(good.fullBytes);bad.json.images[0].mimeType='image/webp';
+  const result=await api.buildVariants(names,{
+    sourceFor:async v=>{visited.push(v);if(v==='blocked-source')throw Error('missing source');return v==='blocked-mime'?{...good,fullBytes:writeGlb(bad)}:v==='good-jpeg'?jpeg:good;},
+    onVariant:async(v,src,built)=>{assert.ok(built.bytes.length);written.push(v);}
+  });
+  assert.deepEqual(visited,names);assert.deepEqual(written,['good-png','good-jpeg']);
+  assert.deepEqual(result.blocked,[{variant:'blocked-source',cause:'missing source'},{variant:'blocked-mime',cause:'normal source MIME image/webp is unsupported'}]);
+  const writeFailure=await api.buildVariants(['unwritable','later'],{sourceFor:async()=>good,onVariant:async v=>{if(v==='unwritable')throw Error('write denied');}});
+  assert.deepEqual(writeFailure.blocked,[{variant:'unwritable',cause:'write denied'}]);
 });
 
 test('NPCQB dilation changes empty texels only and propagates the same chart labels', ()=>{
@@ -146,7 +205,7 @@ test('NPCQB verifier enforces covered mean DeltaE and exact old texture accounti
   const bytes=await getSharp()({create:{width:32,height:32,channels:3,background:'#ffffff'}}).jpeg({quality:90,chromaSubsampling:'4:4:4'}).toBuffer();
   const bad=replaceImages(g,new Map([[1,{bytes,mimeType:'image/jpeg'}]]));
   await assert.rejects(api.verifyVariant(await source(),writeGlb(bad),undefined,{sizes}),/ΔE2000/);
-  await assert.rejects(api.verifyVariant(await source(),(await build()).bytes,await source(),{sizes}),/templateBytes/);
+  await assert.rejects(api.verifyVariant(await source(),(await build()).bytes,await source(),{sizes}),/map dimensions/);
 });
 
 function archiveInput(bytes){const files=api.VARIANTS48.map(v=>({path:'assets_lite/'+v,bytes}));return {files,manifest:{schema:'hp.npcqb-lite/1',sourcePin:'1'.repeat(40),files:files.map(f=>({path:f.path,bytes:f.bytes.length,sha256:sha256(f.bytes),full:{path:f.path.replace('assets_lite/','assets/'),blob:'2'.repeat(40),sha256:sha256(input)}}))}};}

@@ -11,8 +11,8 @@ import { getSharp, resizeRgba, dilateIslands, rgbToLab, deltaE2000 } from '../np
 import { MeshoptDecoder } from '../../lib/jsm/libs/meshopt_decoder.module.js';
 
 export const VARIANTS48 = Object.freeze(Array.from({length:8},(_,i)=>[0,1,2].flatMap(l=>[0,1].map(f=>`npc4_P${i+1}_l${l}_f${f}.glb`))).flat());
-export const BASE = '194f5a7b33163f27693f21fbf68795b3a9a66194';
-export const PARAMS = Object.freeze({sizes:{base:512,normal:256,mr:256},resize:'lanczos3',dilation:'8-connected nearest covered texel; row-order ties',radiusDivisor:64,jpeg:{quality:90,chromaSubsampling:'4:4:4'},png:{compressionLevel:9,palette:false},geometry:['-c','-noq','-kv','-kn','-km','-ke'],wrongShare:{samplesPerTriangle:16,weight:'surface area',raster:'texel centres; conservative edge epsilon 1e-7',bilinear:'all four texels, sampler wrap'}});
+export const BASE = 'ac061e783a4d5312752110f5becdc7765e256364';
+export const PARAMS = Object.freeze({sizes:{base:512,normal:256,mr:256},sizeSource:'OLD dimensions per material slot; sizes fallback without OLD',mimeSource:'FULL per material slot',resize:'lanczos3',dilation:'8-connected nearest covered texel; row-order ties',radiusDivisor:64,jpeg:{quality:90,chromaSubsampling:'4:4:4'},png:{compressionLevel:9,palette:false},geometry:['-c','-noq','-kv','-kn','-km','-ke'],wrongShare:{samplesPerTriangle:16,weight:'surface area',raster:'texel centres; conservative edge epsilon 1e-7',bilinear:'all four texels, sampler wrap'}});
 const HASHES = {version:'1.3.0',librarySha256:'fdeee2ee7b3828939fc6d346b4f6452201e0c9cd0994e0dd743f2a4d86704ee9',wasmSha256:'ddd1658ec64b95916dc2b8d5ecff906501c178b5aa2df2fbf22eb8ae5422a417'};
 const hash = b=>createHash('sha256').update(b).digest('hex');
 const jsonBytes = o=>Buffer.from(JSON.stringify(o,null,2)+'\n');
@@ -41,6 +41,17 @@ async function decoded(g,i){
   let m=decodeCache.get(g);if(!m)decodeCache.set(g,m=new Map());
   if(!m.has(i))m.set(i,(async()=>{const decoder=getSharp()(imageBytes(g,i)),metadata=await decoder.metadata();return {...await decoder.ensureAlpha().raw().toBuffer({resolveWithObject:true}),metadata};})());
   return m.get(i);
+}
+async function mapPlan(full,old,sizes=PARAMS.sizes){
+  const oldSlots=old?mapSlots(old):[];
+  return Promise.all(mapSlots(full).map(async s=>{
+    const mime=full.json.images[s.image].mimeType;
+    ensure(mime==='image/jpeg'||mime==='image/png',`${s.slot} source MIME ${mime} is unsupported`);
+    const oldSlot=oldSlots.find(o=>o.slot===s.slot),info=oldSlot?(await decoded(old,oldSlot.image)).info:null;
+    const size=info?.width??sizes[s.slot];
+    ensure(Number.isInteger(size)&&size>0&&size<=4096&&(!info||info.height===size),`${s.slot} target must be a square map`);
+    return {...s,size,mime};
+  }));
 }
 function chosenPrimitives(g,imageIndex){
   const out=[];
@@ -187,7 +198,8 @@ async function deltaMean(reference,candidate,mask){
 
 export async function verifyVariant(fullBytes,liteBytes,oldLiteBytes,opts={}){
   await MeshoptDecoder.ready;
-  const full=asGlb(fullBytes),lite=asGlb(liteBytes),old=oldLiteBytes?asGlb(oldLiteBytes):undefined,sizes=opts.sizes??PARAMS.sizes;
+  const full=asGlb(fullBytes),lite=asGlb(liteBytes),old=oldLiteBytes?asGlb(oldLiteBytes):undefined;
+  const plan=await mapPlan(full,old,opts.sizes),sizes=Object.fromEntries(plan.map(m=>[m.slot,m.size]));
   const [f,l]=await Promise.all([geometry(full),geometry(lite)]);
   for(const key of ['tris','openEdges','components','nonManifold','degenerate'])ensure(f[key]===l[key],`${key}: new ${l[key]} != FULL ${f[key]}`);
   equal(await cornerMultiset(full),await cornerMultiset(lite),'Decoded corner multiset changed');
@@ -200,9 +212,9 @@ export async function verifyVariant(fullBytes,liteBytes,oldLiteBytes,opts={}){
   const maps=await mapMetrics(lite),fullMaps=await mapMetrics(full),oldMaps=old?await mapMetrics(old):undefined;
   for(const m of maps){
     ensure(m.width===sizes[m.slot]&&m.height===sizes[m.slot],`${m.slot} map dimensions`);
-    const format=m.slot==='base'?'jpeg':'png';ensure(m.format===format&&m.mime==='image/'+format,`${m.slot} output MIME/format must be image/${format}`);
-    ensure(m.mime===full.json.images[m.image].mimeType,`${m.slot} map MIME changed from FULL`);
-    if(m.slot==='base')ensure(m.chromaSubsampling==='4:4:4','Base JPEG must be 4:4:4');else ensure(!m.palette,`${m.slot} PNG must not use a palette`);
+    const target=plan.find(s=>s.slot===m.slot),format=target.mime==='image/jpeg'?'jpeg':'png';
+    ensure(m.mime===target.mime&&m.format===format,`${m.slot} map MIME/format changed from FULL (expected ${target.mime})`);
+    if(format==='jpeg')ensure(m.chromaSubsampling==='4:4:4',`${m.slot} JPEG must be 4:4:4`);else ensure(!m.palette,`${m.slot} PNG must not use a palette`);
   }
   if(old)ensure(textureBytes(maps)===textureBytes(oldMaps),'templateBytes texture accounting changed');
   const base=maps.find(m=>m.slot==='base'),image=base.image;
@@ -217,22 +229,34 @@ export async function verifyVariant(fullBytes,liteBytes,oldLiteBytes,opts={}){
 }
 
 export async function buildVariant(fullBytes,opts={}){
-  const full=asGlb(fullBytes),sizes=opts.sizes??PARAMS.sizes;
+  const full=asGlb(fullBytes),old=opts.oldLiteBytes?asGlb(opts.oldLiteBytes):undefined;
   ensure(full.json.meshes.length===1&&full.json.meshes[0].primitives.length===1,'Packer requires one mesh/primitive');
-  const slots=mapSlots(full);
-  for(const {slot,image} of slots){const mime=full.json.images[image].mimeType,required=slot==='base'?'image/jpeg':'image/png';ensure(mime===required,`${slot} source MIME ${mime} conflicts with mandatory ${required} and FULL-MIME equality`);}
+  const slots=await mapPlan(full,old,opts.sizes);
   const packed=await packGeometry(full),replacements=new Map(),sharp=getSharp();
-  for(const {slot,image} of slots){
-    const src=await decoded(full,image),resized=await resizeRgba(src.data,src.info.width,src.info.height,sizes[slot]);
-    ensure(resized.info.width===sizes[slot]&&resized.info.height===sizes[slot],`${slot} source too small`);
-    const {mask}=await atlasFor(full,image,sizes[slot]);
-    const data=dilateIslands(resized.data,sizes[slot],sizes[slot],mask,Math.ceil(sizes[slot]/64));
-    const encoder=sharp(data,{raw:{width:sizes[slot],height:sizes[slot],channels:4}}),mimeType=full.json.images[image].mimeType;
-    const bytes=await (slot==='base'?encoder.removeAlpha().jpeg(PARAMS.jpeg):encoder.png(PARAMS.png)).toBuffer();
+  for(const {slot,image,size,mime:mimeType} of slots){
+    const src=await decoded(full,image),resized=await resizeRgba(src.data,src.info.width,src.info.height,size);
+    ensure(resized.info.width===size&&resized.info.height===size,`${slot} source too small`);
+    const {mask}=await atlasFor(full,image,size);
+    const data=dilateIslands(resized.data,size,size,mask,Math.ceil(size/64));
+    const encoder=sharp(data,{raw:{width:size,height:size,channels:4}});
+    const bytes=await (mimeType==='image/jpeg'?encoder.removeAlpha().jpeg(PARAMS.jpeg):encoder.png(PARAMS.png)).toBuffer();
     replacements.set(image,{bytes,mimeType});
   }
   const output=replaceImages(packed,replacements),bytes=writeGlb(output);
-  const metrics=await verifyVariant(full,output,opts.oldLiteBytes,{sizes});return {...metrics,byteLength:bytes.length,bytes};
+  const metrics=await verifyVariant(full,output,old,opts);return {...metrics,byteLength:bytes.length,bytes};
+}
+
+// The WASM packer has one shared runtime, so keep builds serial and retain all
+// blockers, including source reads and output writes, until the batch finishes.
+export async function buildVariants(variants,{sourceFor,onVariant,...opts}){
+  const blocked=[];
+  for(const variant of variants){
+    try{
+      const src=await sourceFor(variant),result=await buildVariant(src.fullBytes,{...opts,oldLiteBytes:src.oldLiteBytes});
+      await onVariant(variant,src,result);
+    }catch(e){blocked.push({variant,cause:e.message});}
+  }
+  return {blocked};
 }
 
 const expectedNames=()=>['NPCQB_MANIFEST.json',...VARIANTS48.map(v=>'assets_lite/'+v)].sort(cmp);
@@ -296,13 +320,15 @@ async function cli(){
     await fs.mkdir(path.join(options.out,'assets_lite'),{recursive:true});const rows=[];
     // One encoder at a time: the supplied WASM module has one shared FS/runtime.
     // --jobs is an upper bound; serial scheduling also bounds host memory/CPU.
-    for(const v of variants){
-      const src=gitSource(sourcePin,v);let result;try{result=await buildVariant(src.fullBytes,{oldLiteBytes:src.oldLiteBytes});}catch(e){throw new Error(`${v}: ${e.message}`,{cause:e});}
+    const {blocked}=await buildVariants(variants,{sourceFor:v=>gitSource(sourcePin,v),onVariant:async(v,src,result)=>{
       const {bytes,...metrics}=result;const rel='assets_lite/'+v;await fs.writeFile(path.join(options.out,rel),bytes);
       manifest.files.push({path:rel,bytes:bytes.length,sha256:hash(bytes),full:{path:'assets/'+v,blob:src.blob,sha256:hash(src.fullBytes)},replaces:{sha256:hash(src.oldLiteBytes),bytes:src.oldLiteBytes.length},tris:result.tris,openEdges:result.openEdges,components:result.components,wrongShare:result.wrongShare,maps:result.maps});rows.push({path:rel,...metrics,bytes:bytes.length});
       console.log(`${v} tris=${result.tris} components=${result.components} open=${result.openEdges} bytes=${bytes.length} wrong=${result.wrongShare.new.toFixed(6)} deltaE=${result.deltaE2000.toFixed(4)}`);
-    }
-    await fs.writeFile(path.join(options.out,'NPCQB_MANIFEST.json'),jsonBytes(manifest));await fs.writeFile(path.join(options.out,'metrics.json'),jsonBytes({schema:'hp.npcqb-metrics/1',sourcePin,files:rows}));
+    }});
+    await fs.writeFile(path.join(options.out,'NPCQB_MANIFEST.json'),jsonBytes(manifest));await fs.writeFile(path.join(options.out,'metrics.json'),jsonBytes({schema:'hp.npcqb-metrics/1',sourcePin,files:rows,blocked}));
+    for(const row of blocked)console.error(`NPCQB_BLOCKED ${row.variant}: ${row.cause}`);
+    console.log(`NPCQB_BUILD built=${rows.length} blocked=${blocked.length} requested=${variants.length}`);
+    if(blocked.length)process.exitCode=1;
   }else if(command==='pack'){
     ensure(options.in&&options.out,'pack --in D --out T.tar');const manifest=JSON.parse(await fs.readFile(path.join(options.in,'NPCQB_MANIFEST.json'),'utf8'));
     const disk=await fs.readdir(path.join(options.in,'assets_lite'));equal(disk.sort(cmp),[...VARIANTS48].sort(cmp),'Input GLB names');

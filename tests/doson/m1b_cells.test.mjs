@@ -255,7 +255,8 @@ test('M1b content has no display strings, brand hits or live Pages/JS references
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).split('\0').filter(Boolean);
   const selected = selectFiles([...tracked, ...m.cells.map(row => 'content/doson/' + row.file), 'content/doson/manifest.json', 'content/doson/budget.json', 'content/doson/SOURCE.json'], compileRules(readJson('tools/pages_manifest.json')));
   assert.deepEqual(selected.files.filter(file => file.startsWith('content/doson/')), []);
-  for (const file of [...tracked.filter(file => file.startsWith('js/')), 'index.html']) {
+  const runtimeAllow = new Set(['js/doson.js', 'js/doson_loader.js']); // M1c opt-in owners; boot boundary covered by doson_flagoff.
+  for (const file of [...tracked.filter(file => file.startsWith('js/') && !runtimeAllow.has(file)), 'index.html']) {
     if (!/\.(js|html|json)$/.test(file)) continue;
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /content\/doson|doson_budget/, file);
   }

@@ -133,7 +133,7 @@ export function validGeometryPacket(packet) {
     (packet.gfx !== undefined && !Array.isArray(packet.gfx)) ||
     !Number.isInteger(packet.tris) || packet.tris<=0 || !Array.isArray(packet.materials) || !packet.plan) return false;
   const plan=packet.plan,finite=a=>Array.isArray(a)&&a.every(Number.isFinite);
-  if (!Array.isArray(plan.solids) || !plan.solids.every(s=>s&&Number.isFinite(s.h)&&Array.isArray(s.ring)&&s.ring.every(p=>finite(p)&&p.length===2)) ||
+  if ((plan.terraces!==undefined&&!Array.isArray(plan.terraces)) || (plan.seats!==undefined&&!Array.isArray(plan.seats)) || !Array.isArray(plan.solids) || !plan.solids.every(s=>s&&Number.isFinite(s.h)&&Array.isArray(s.ring)&&s.ring.every(p=>finite(p)&&p.length===2)) ||
     !Array.isArray(plan.colliders) || !plan.colliders.every(p=>finite(p)&&p.length===3) || !Array.isArray(plan.plants) || !plan.info) return false;
   const ids=new Set(packet.materials.map(m=>m?.id));
   if (ids.size!==packet.materials.length || !packet.materials.every(m => m && Number.isInteger(m.id) && typeof m.key==='string' && typeof m.json?.type === 'string' && m.textures && Object.values(m.textures).every(t =>
@@ -460,7 +460,7 @@ async function workerMain() {
     if(cached){state.plans.set(data.name,{data,key,plan:cached.plan});state.packets.set(data.name,cached);return {plan:cached.plan,cacheHit:true,key};}
     const {k,pend,missing}=context(data,true),mod=state.modules.get(data.name),info=(await mod.build(k))||{};
     if(missing.size)return {queries:[...missing],key};
-    const p={solids:pend.solids,colliders:pend.colliders,plants:pend.plants,frame:k.F,info};
+    const p={solids:pend.solids,colliders:pend.colliders,plants:pend.plants,terraces:pend.terraces,seats:mod.seats||[],frame:k.F,info};
     state.plans.set(data.name,{data,key,plan:p});return {plan:p,key,cacheHit:false};
   }
   function serializeMaterial(m,id,key,night){

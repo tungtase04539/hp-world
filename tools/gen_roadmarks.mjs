@@ -180,6 +180,9 @@ if (fs.existsSync('tools/osm_crossings.json')) {
   console.warn('THIẾU tools/osm_crossings.json (fetch_osm.sh mục 13) — giữ mảng OSM cũ:', osmSig.length, osmX.length);
 }
 
+// Owner 13/11/2026, Nhà hát lớn: Đinh Tiên Hoàng × Trần Hưng Đạo; Hoàng Văn Thụ × Phan Bội Châu; Đinh Tiên Hoàng × Phan Chu Trinh. Not OSM.
+const OWNER_SIGNALS = [[41,59],[-39.2,-4.2],[36.3,-101.9]];
+
 const src = `// SINH TỰ ĐỘNG bởi tools/gen_roadmarks.mjs — ĐỪNG SỬA TAY.
 // ROAD_MARK_EVIDENCE [X, Z, cờ] (chữ mô tả pano): 1 tim vàng đứt, 2 tim vàng đôi, 4 tim trắng, 8 có vạch qua đường, 16 có đèn tín hiệu.
 export const ROAD_MARK_EVIDENCE = ${JSON.stringify(out)};
@@ -193,6 +196,9 @@ export const ROAD_MARK_DEFAULT = ${JSON.stringify(markDefault)};
 export const ROAD_PAVE_EVIDENCE = ${JSON.stringify(pave)};
 // OSM_SIGNALS [x, z] node đèn tín hiệu; OSM_CROSSINGS [x, z] vạch qua đường (node crossing / giữa way footway=crossing). Toạ độ game (m).
 export const OSM_SIGNALS = ${JSON.stringify(osmSig)};
+// Owner 13/11/2026, Nhà hát lớn: Đinh Tiên Hoàng × Trần Hưng Đạo; Hoàng Văn Thụ × Phan Bội Châu; Đinh Tiên Hoàng × Phan Chu Trinh. Not OSM.
+export const OWNER_SIGNALS = ${JSON.stringify(OWNER_SIGNALS)};
+Object.defineProperty(OSM_SIGNALS,'owner',{value:OWNER_SIGNALS});
 export const OSM_CROSSINGS = ${JSON.stringify(osmX)};
 `;
 fs.writeFileSync('js/roadmarks.js', src);
