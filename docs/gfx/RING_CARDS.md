@@ -1,6 +1,6 @@
 # RS5 — borrow the core card catalogue
 
-the six pairs compare fallback-pixel look only, not the published baked cards; do not read them as final facade fidelity
+the six pairs compare fallback-pixel look only, not the published baked cards; do not read them as final facade fidelity (5 of 6 pairs delivered; the most-lod1-buildings pair is missing, see RCARDF-FOLLOWUP)
 
 Proposal: **no ring card bake**, no ring card residency. Resolve ring keys through a deterministic {key,to} table into the existing core catalogue. Ring remains OFF (O0); the owner reviews six T3 pairs and the later r315 FPS test decides wave 2 versus 3. This report makes no owner approval or K1 decision.
 
