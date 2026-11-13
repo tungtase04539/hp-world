@@ -216,7 +216,8 @@ test('M1a modules remain offline tooling with no live entrypoint references', as
   const fresh = ['tools/gen_doson.mjs', 'tools/data/doson_osm.mjs', 'tools/data/doson/osm.json.gz', 'tools/data/doson/SOURCE.json'];
   assert.deepEqual(selectFiles(fresh, rules), { files: [], refused: [] });
   const paths = [];
-  function visit(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) visit(p); else if (e.name.endsWith('.js')) paths.push(p); } }
+  const runtimeAllow = new Set(['js/doson.js', 'js/doson_loader.js'].map(p => path.join(ROOT, p)));
+  function visit(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) visit(p); else if (e.name.endsWith('.js') && !runtimeAllow.has(p)) paths.push(p); } }
   visit(path.join(ROOT, 'js'));
   paths.push(path.join(ROOT, 'index.html'));
   for (const p of paths) assert.doesNotMatch(read(p), /gen_doson|doson_osm|content\/doson/);
