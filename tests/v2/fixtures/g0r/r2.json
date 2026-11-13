@@ -1,0 +1,60 @@
+{
+  "schema": "hp.v2.ring-lots/1",
+  "owner": "R2",
+  "source": {
+    "poiSchema": "hp.ring.poi/1",
+    "poiSha256": "81ebfa7971152cf8c29ef8057cac24aa0195bf3ff6d3dc0959845bfea35b19e3",
+    "placementSha256": null,
+    "generator": "tests/v2/fixtures/g0r/README.md"
+  },
+  "rows": [
+    {
+      "id": "lot.ring_b.g0r_front_005881c17659",
+      "kind": "front",
+      "zone": "ring_b",
+      "queueZone": "ring_b.fronts",
+      "sector": "-2,15",
+      "pos": {
+        "x": -509.925,
+        "z": 7148.61
+      },
+      "door": {
+        "x": -509.925,
+        "z": 7148.61,
+        "yaw": 0
+      },
+      "frontage": 9.68497768849066,
+      "provenance": {
+        "sourceId": "front:005881c17659",
+        "sourceRing": "B",
+        "sourceIds": [
+          "c65a1f91-02af-446a-82fa-44561d9045dc"
+        ]
+      }
+    },
+    {
+      "id": "lot.ring_b.g0r_market_0c22795e02c6",
+      "kind": "stall",
+      "zone": "ring_b",
+      "queueZone": "ring_b.market_0c22795e02c6",
+      "sector": "-13,13",
+      "pos": {
+        "x": -5733.88715321377,
+        "z": 6177.196311289031
+      },
+      "marketId": "market:0c22795e02c6",
+      "label": {
+        "vi": "Chợ Gò Công",
+        "en": "Chợ Gò Công"
+      },
+      "provenance": {
+        "sourceId": "market:0c22795e02c6",
+        "sourceRing": "B",
+        "sourceIds": [
+          "n12813271402",
+          "17a758b4-905f-4124-8ac6-d984a9f498fb"
+        ]
+      }
+    }
+  ]
+}

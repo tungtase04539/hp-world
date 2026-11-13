@@ -23,3 +23,7 @@ body.interiorInside:has(.nqInteriorPanel) :is(.experienceSign,#touchControls){di
 @media(max-width:400px){.nqTitleChip{padding:8px 10px}.nqHelp{font-size:12px}.nqCommandBar{gap:6px}.nqInteriorPanel .nqPrimary,.nqInteriorPanel .nqMore,.nqInteriorPanel .nqLeave{padding:8px}.nqMore{max-width:74px}.nqLeave{max-width:82px}}
 @media(max-width:600px){.nqOverflow{left:auto;right:0;width:calc(100vw - 192px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));box-sizing:border-box}.nqActions{position:static}}
 .nqOverflow .nqAction{border-color:#b9a47855;border-radius:10px}
+
+[data-nq-controls] { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 32px); }
+[data-nq-controls] .nq-chip { background: #17353a; color: #fff6dc; border: 1px solid #d9b45a; border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
+[data-nq-controls] .nq-chip:hover, [data-nq-controls] .nq-chip:focus-visible { background: #21474d; outline: 2px solid #d9b45a; outline-offset: 1px; }
