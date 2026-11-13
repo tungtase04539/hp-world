@@ -81,3 +81,49 @@ Recorded 2026-11-14 from runs begun 2026-11-13: probe a platform-specific proces
 Final task/gate review: `E/self_review.md`. Functional deliverable passes; strict A3 and A4 global snapshot requirements remain unresolved, so GO is forbidden.
 
 STATUS: NO-GO: A3 repeats and A4 global process snapshots contaminated by unrelated jobs
+
+## WDMACFU
+
+Pinned BASE: `2d17603bd4b81b83f7f41777b71cb845db30990b`; branch `mac/WDMACFU`; native Darwin arm64, Node v24.22.2. Evidence: `/Users/macstudio/hp-world-work/jobs-out/WDMACFU` (E). This addendum supersedes the ownership-scoped A3 acceptance and post-spawn ps failure gap above; the original report and its status history remain intact.
+
+Darwin watchdog listings now retry once. A persistent failure during initial discovery, polling, stopping or finalization records `failed`/code 1, preserves a failed partial summary, and still signals the known live detached child's group with SIGTERM followed by SIGKILL after `graceMs`. Cleanup avoids more synchronous ps calls between these signals, so a stuck ps cannot defer escalation. A bounded reap wait precedes the listing-unavailable survivor check. Cached descendant PIDs are never signalled without a fresh creation-key check. Windows/Linux listing blocks, parser, default deadlines and record schema remain unchanged; the injectable lister is Darwin-only.
+
+The existing blocked-child test includes persistent poll/EAGAIN, immediate post-spawn/ETIMEDOUT, finalization and transient-recovery scenarios. It checks real child death, both group signals and their grace interval, and death of a descendant spawned after the last successful listing. The six-test repeat contract is preserved. KNOWLEDGE.md adds two lines, including I1e's separate Linux-only `/proc` gap.
+
+Fails-on-BASE: the modified six-test set ran against an exact `git show BASE:tools/qa/gfx/xb10_watchdog.mjs` projection in E, returning 1 with 5 pass/1 fail/0 skip. The first failure is `AssertionError: poll: listing failure must be handled after spawn` (`timeout` versus `failed`), not an import error or timeout. The final regression was rechecked on BASE (`base-red-final.log/json`); HEAD returns 0 with 6/0/0 (`head-final.log/json` and the repeats below). Both snapshots contain zero new fixtures. The original red run preceded the implementation change and is preserved under `initial-snapshot-filter/`.
+
+A3 command, run three times: `node --test --test-concurrency=1 tests/fix2fu_watchdog.test.mjs tests/wdmac_ps_parser.test.mjs`.
+
+| Repeat | Exit | Pass/fail/skip | Wall ms | Pre-existing fixture PIDs | New own fixture PIDs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 6/0/0 | 5212 | 2 | 0 |
+| 2 | 0 | 6/0/0 | 5157 | 2 | 0 |
+| 3 | 0 | 6/0/0 | 4874 | 2 | 0 |
+
+All repeats finish below 30 seconds. `pre_final-repeat{1,2,3}.{txt,json}` and `post_final-repeat{1,2,3}.{txt,json}` are ps leak snapshots, including `while(true) {}` fixtures; `final-repeat{1,2,3}.log/json/trace.json` contain results and observed ownership. The same two pre-existing fixture identities remain unchanged in all six snapshots; no new global fixture appears. No pre-existing peer process was signalled. Own gates remain Node-only, with no browser or GPU lease. Register-preloaded execution also passes 6/0/0 with zero new fixtures (`final-preload.log/json`, 4913 ms).
+
+The authoritative repeats above use executable matching from ps arguments: Darwin truncates the separate `comm` column. Earlier runs with the defective evidence filter are archived under `initial-snapshot-filter/` and are not A3 evidence. Each final trace positively identifies live fixture identities while its tests execute. Earlier corrected `repeat2` also saw concurrent PIDs 26377/26382 outside its own tree; no such new match appears in the final repeats. These earlier artifacts remain for transparency, and no peer fixture was signalled.
+
+Selected regression: `node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 2d17603bd4b81b83f7f41777b71cb845db30990b --run --test-timeout 120000`. Final selection is full=false, 62/1720 files, with both watchdog tests included. Every selector invocation, including JSON planning, has a 5,400-second supervisor deadline. The final run waited 20,064 ms for a Mac-wide slot. No full suite ran and no TEST_SELECT_DARWIN_SKIP lines were emitted; the 10 legacy skips are outside these six watchdog tests.
+
+`TEST_SELECT pass=798 fail=62 files=62 ms=760653 skip=10`
+
+The selector's exit 1 is preserved. `regression-final-failure-comparison.json` accounts for all 62 failed events: 55 match pinned BASE after normalising repository/scratch paths, durations and Node internal async stack frames; seven resource-related events pass targeted reruns on both BASE and HEAD. There are zero unresolved failures.
+
+| Evidence | Final HEAD failures accounted for | Result |
+| --- | ---: | --- |
+| `base-root.log` | 7 | Same external-input census, stale AO catalogue, NX79 inventory and four missing Linux `prctl` failures. |
+| `base-v2.log` | 46 | Same off-graph/unknown-edge findings, NX21 mutation container/children, I1e `/proc`, and NX07/NX75 Linux-only helper gaps. Its isolated BASE batch also has one extra NX07 failure absent from HEAD. |
+| `base-pages.log` | 2 | Same source-text/reference refusals and resulting stub login-check exit mismatch; no text-policy tool was edited. |
+| `base-gbrc.log`, `head-gbrc-retry.log` | 5, resolved | Transient fixture failures, including an existing fixed-port 18270 collision; both complete reruns pass 23/0/0. No port owner was touched. |
+| `base-native.log`, `head-native-retry.log` | 2, resolved | Selector GPU-lease timeouts occurred before launch. The existing selected browser file subsequently passes headlessly, 2/0/0 on both BASE and HEAD through its normal gpulock/Metal path. These are regression runs, not a watchdog GPU gate or rendering claim. |
+
+The earlier selector result is retained in `regression.log`: `TEST_SELECT pass=803 fail=57 files=62 ms=803901 skip=10` (55 BASE matches plus the two lease timeouts resolved above). The final selector ran after the last production/test edits. All primary results, including the fixed-port and lease failures, remain archived rather than being overwritten by retries.
+
+Cleanup: I1e left two owned fixtures in each selector run and its BASE comparison. After retaining each test failure, the evidence-only hygiene wrapper verified fresh PID/start identity, live ancestry to this job's supervisor and cwd inside this worktree/E before each SIGTERM, deepest child first. `regression-hygiene.json`, `base-v2-hygiene.json` and `regression-final-hygiene.json` contain all six proofs; `final-audit.json` confirms all six identities are inactive and zero own fixtures remain. Final selector post-snapshot additions 68695/68713 belong to EPHPORTS, verified by cwd and absence from this job's trace; they were never signalled. The clean detached BASE worktree was removed (`base-cleanup.json`, exit 0).
+
+`source-review.json` passes all nine checks, including byte-identical complete `processes()`, parser, CLI and record initializer, original report prefix, exactly two KNOWLEDGE additions, six top-level tests and WRITE_SET containment. Changed paths are only `tools/qa/gfx/xb10_watchdog.mjs`, `tests/fix2fu_watchdog.test.mjs`, `docs/WDMAC_REPORT.md` and `KNOWLEDGE.md`. Incidental: none. Windows/Linux execution was not claimed; Darwin lstart's one-second PID-reuse limitation remains. During a listing outage the fallback can kill the known child's group, but cannot discover new separate descendant groups; the run stays failed and known possible survivors are retained conservatively.
+
+The enclosing commit contains the implementation and this addendum; E/commit.txt records its SHA. No push, deployment, release, credentials access or child agent was used. Final acceptance is recorded in E/acceptance.json and E/WDMACFU_REPORT.md.
+
+STATUS: GO
