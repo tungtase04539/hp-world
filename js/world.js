@@ -13743,8 +13743,6 @@ const w2Umb = (x, z, hex) => {
       const s = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.4), w2Sign('CỬA HÀNG TIỆN LỢI', '#a96040', '#ffffff', 44)); s.position.set(0, 2.9, D / 2 + 0.12); g.add(s);
       g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); g.name = 'w2_goc_convenience_177'; scene.add(g);
       addCollider(x, z, 7); FEATURED_CLEAR.push([x, z, 12]); } }
-  // đèn tín hiệu 3 góc (cột + hộp đèn — KHÔNG collider)
-  for (const [x, z] of [[203, 410], [232, 391], [205, 391]]) { if (!w2OK(x, z)) continue; const y = groundHeight(x, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 5, 6), mat(0x3a3f42)); p.position.set(x, y + 2.5, z); scene.add(p); const box = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.9, 0.3), mat(0x1a1d1f)); box.position.set(x, y + 5.2, z); scene.add(box); }
 }
 
 // ============================================================================
@@ -14250,22 +14248,6 @@ const w4Umb = (x, z, hex = 0xc02020) => {
   const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.7, 8), mat(0xdad2c4));
   tb.position.set(x, gy + 0.35, z); scene.add(tb);
 };
-// Cột đèn TÍN HIỆU góc phố (trụ + cần ngang + 3 đèn đỏ/vàng/xanh)
-const w4Traffic = (x, z) => {
-  const gy = groundHeight(x, z);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 5.4, 6), mat(0x3a3f45));
-  post.position.set(x, gy + 2.7, z); post.castShadow = true; scene.add(post);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.12), mat(0x3a3f45));
-  arm.position.set(x + 1.1, gy + 5.1, z); scene.add(arm);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 1.0, 0.3), mat(0x222528));
-  head.position.set(x + 2.1, gy + 5.0, z); scene.add(head);
-  const cols = [0xd8342b, 0xe6b422, 0x33a852];
-  for (let i = 0; i < 3; i++) {
-    const lp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), mat(cols[i]));
-    lp.position.set(x + 2.26, gy + 5.28 - i * 0.28, z); scene.add(lp);
-  }
-  addCollider(x, z, 0.35);
-};
 // Cột điện bê tông + xà + búi dây (nét phố cũ HP)
 const w4Pole = (x, z, wireTo) => {
   const gy = groundHeight(x, z);
@@ -14405,8 +14387,6 @@ const w4Pole = (x, z, wireTo) => {
   w4Tree(345, -262, 4.6, 6.6);      // góc TÂY-BẮC
   w4Tree(345, -286, 4.4, 6.4);      // góc TÂY-NAM
   w4Tree(370, -259, 4.4, 6.4);      // góc ĐÔNG-BẮC (DL4 có cây ở -284, đặt cây này lệch bắc)
-  w4Traffic(363, -266);             // đèn tín hiệu góc ĐÔNG
-  w4Traffic(349, -270);             // đèn tín hiệu góc TÂY
   w4Pole(362, -288, [362, -262]);   // cột điện + dây dọc MK
 }
 
