@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { scanContentPairs } from '../../tools/check_i18n_content.mjs';
-import { renderBoard } from '../../js/jobs4/board.js';
+import { renderJobOffers } from '../../js/jobs4/board.js';
 import { SERVICE_DESIGN, RIVER_FISH, TOUR_ENTRIES } from '../../js/shared/v2/jobs/service/design.js';
 
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
@@ -85,7 +85,7 @@ test('NX128 real board retains service names in unset, VI and EN modes', () => {
       globalThis.document = doc;
       const root = new Element('root', doc);
       const model = service.rows.map(row => ({ name: row.name, rank: 'tho', level: 1, xp: 0, available: true }));
-      renderBoard(root, model, lang === undefined ? {} : { lang });
+      renderJobOffers(root, model, lang === undefined ? {} : { lang });
       assert.equal(root.children.length, service.rows.length);
       for (let i = 0; i < model.length; i++) {
         const expected = dispatchService.rows[i].name[lang === 'en' ? 'en' : 'vi'];

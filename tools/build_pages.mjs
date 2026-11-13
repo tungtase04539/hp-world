@@ -35,7 +35,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
+import { createRequire, isBuiltin } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { collectGlbUrls, releaseGlbUrls, releaseBanReasons, releaseBanReason, releaseBanErrors, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
 import { GENERIC_SIGN_WORDS, isAllowedSignText } from './pano_loop/sign_generic.mjs';
@@ -43,7 +43,7 @@ import { assertProductionState } from './audio_production_gate.mjs';
 import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
 import { brandHead } from './ui3_brand_head.mjs';
 import { scanBrandText, validateAllowlist } from './ci_brand_grep.mjs';
-import { classifySourceText, normalizePlace, publicPlacesFromSources } from './source_text_context.mjs';
+import { classifySourceText, createSourceModules, normalizePlace, publicPlacesFromSources } from './source_text_context.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -231,6 +231,42 @@ const lineOf = (src, idx) => src.slice(0, idx).split('\n').length;
 export const normSign = (t) => String(t).normalize('NFC').replace(/\s+/g, ' ').trim();
 export const signHash = (t) => createHash('sha1').update(normSign(t)).digest('hex').slice(0, 12);
 const STR_RE = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\\n]|\\.)*)`/g;
+// Whole SVG path strings only: decimal numbers, no exponent or text suffix.
+export function isPathData(t) {
+  if (typeof t !== 'string' || !/^[Mm]/.test(t)) return false;
+  const token = /[MLHVCSQTAZmlhvcsqtaz]|[-+]?(?:\d+\.?\d*|\.\d+)/y;
+  let i = 0, numbers = 0, needsNumber = false, previousNumber = false;
+  while (i < t.length) {
+    const beforeSpace = i;
+    while (t[i] === ' ' || t[i] === ',') i++;
+    if (i === t.length) break;
+    token.lastIndex = i;
+    const m = token.exec(t);
+    if (!m) return false;
+    if (/^[A-Za-z]/.test(m[0])) {
+      if (needsNumber) return false;
+      needsNumber = !/^[Zz]$/.test(m[0]);
+      previousNumber = false;
+    } else {
+      if (previousNumber && i === beforeSpace && !/^[+-]/.test(m[0])) return false;
+      numbers++;
+      needsNumber = false;
+      previousNumber = true;
+    }
+    i = token.lastIndex;
+  }
+  return numbers >= 4 && !needsNumber;
+}
+function pathDataLiterals(src, shipped = null) {
+  const out = [];
+  for (const line of src.split('\n')) for (const m of line.matchAll(STR_RE)) {
+    const raw = m[1] ?? m[2] ?? m[3];
+    if (shipped != null && !shipped.includes(raw.replace(/\\(['"`\\])/g, '$1'))) continue;
+    const t = normSign(raw);
+    if (isPathData(t)) out.push(t);
+  }
+  return out;
+}
 export function signLikeLiterals(src, shipped = null) {
   const out = [];
   for (const line of src.split('\n')) {
@@ -240,6 +276,7 @@ export function signLikeLiterals(src, shipped = null) {
       // (chuỗi trong chú thích đã bị gỡ; quét trực tiếp bản một dòng dễ ghép nhầm dấu nháy qua regex như /MCDONALD'?S/)
       if (shipped != null && !shipped.includes(raw.replace(/\\(['"`\\])/g, '$1'))) continue;
       const t = normSign(raw);
+      if (isPathData(t)) continue;
       if (t.includes('${')) continue;
       if ((t.match(/\p{L}/gu) || []).length < 3) continue;
       if (/\p{Ll}/u.test(t)) continue;
@@ -259,6 +296,7 @@ export function signCallLiterals(src, shipped = null) {
     for (const m of line.matchAll(SIGN_CALL_RE)) {
       if (shipped != null && !shipped.includes(m[2].replace(/\\(['"`\\])/g, '$1'))) continue;
       const t = normSign(m[2]);
+      if (isPathData(t)) continue;
       if (t.includes('${') || t.startsWith('#')) continue;
       if ((t.match(/\p{L}/gu) || []).length < 2) continue;
       out.push(t);
@@ -274,7 +312,7 @@ const signCallOk = (p, t, rules) => signOk(p, t, rules) || globalSignOk(t.toLoca
 export function signFindings(p, src, rules, shipped = null, context = null) {
   const base = (rules.signBaseline || new Map()).get(p) || new Set();
   const known = new Set(), fresh = new Set();
-  context ||= classifySourceText({path: p, source: src, publicPlaces: rules.publicPlaces});
+  context ||= classifySourceText({path: p, source: src, publicPlaces: rules.publicPlaces, modules: rules.sourceModules});
   // Raw helpers remain lexical APIs. Relief belongs only to a particular span;
   // another occurrence of the same text (or a flow into a sign) is still checked.
   const norm = t => normSign(t);
@@ -347,7 +385,7 @@ export function checkContent(p, src, rules, orig = null) {
   let signKnown = 0;
   if (/\.(js|html)$/.test(p)) {
     const source = orig ?? src;
-    const context = classifySourceText({path: p, source, publicPlaces: rules.publicPlaces});
+    const context = classifySourceText({path: p, source, publicPlaces: rules.publicPlaces, modules: rules.sourceModules});
     const sf = signFindings(p, source, rules, orig != null ? src : null, context);
     for (const finding of [...context.errors, ...context.signs.filter(s => s.unknown)]) {
       errors.push(`${p}:${finding.line}:${finding.column}: source-context: ${finding.reason}`);
@@ -441,9 +479,9 @@ function jsRefs(src) {
   const meta = esbuild().buildSync({ stdin: { contents: src }, write: false,
     metafile: true, format: 'esm', platform: 'browser', logLevel: 'silent' }).metafile;
   for (const output of Object.values(meta.outputs))
-    for (const edge of output.imports) out.push(edge.path);
+    for (const edge of output.imports) out.push({ spec: edge.path, kind: edge.kind });
   // A trailing slash denotes a base URL, not an asset fetched by the caller.
-  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) if (!m[2].endsWith('/')) out.push(m[2]); // Worker/asset
+  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) if (!m[2].endsWith('/')) out.push({ spec: m[2] }); // Worker/asset
   return out;
 }
 function htmlRefs(src) {
@@ -455,17 +493,23 @@ function htmlRefs(src) {
   }
   return out;
 }
-// files: Map(path → string nội dung, chỉ .js/.html) ; all: Set mọi đường dẫn trong bản dựng → { missing: [], reached: Set }
+// files: Map(path → string nội dung, chỉ .js/.html) ; all: Set mọi đường dẫn trong bản dựng → { missing: [], reached: Set, nodeOnly: [] }
 export function checkRefs(files, all) {
-  const missing = [], reached = new Set();
+  const missing = [], reached = new Set(), nodeOnly = new Map();
   let imports = {};
   for (const [p, src] of files) if (p.endsWith('.html')) { const h = htmlRefs(src); if (h.importmap === 'bad') missing.push(`${p}: importmap hỏng`); else if (h.importmap) imports = { ...imports, ...h.importmap }; }
-  const resolve = (from, spec, attr) => {
+  const resolve = (from, spec, attr, kind) => {
     if (/^(?:https?:|data:|blob:|mailto:|#|javascript:)/i.test(spec)) return null;
     let s = spec;
     if (attr && !/^[./]/.test(s)) s = './' + s;   // src/href của HTML: luôn tương đối theo trang
     if (!/^[./]/.test(s)) {   // bare specifier của module → importmap
+      const nodeEdge = isBuiltin(spec) && (kind === 'require-call' || kind === 'dynamic-import');
       const key = Object.keys(imports).filter((k) => (k.endsWith('/') ? s.startsWith(k) : s === k)).sort((a, b) => b.length - a.length)[0];
+      // Explicit importmap mappings still resolve and must ship their targets.
+      if (!key && nodeEdge) {
+        nodeOnly.set(JSON.stringify([from, spec, kind]), { from, spec, kind });
+        return null;
+      }
       if (!key) return { bad: `bare specifier '${spec}' không có trong importmap` };
       s = imports[key] + s.slice(key.length);
       from = 'index.html';
@@ -478,16 +522,16 @@ export function checkRefs(files, all) {
   const specsByFile = new Map();
   const specsFor = (p, src) => {
     if (!specsByFile.has(p)) {
-      if (p.endsWith('.html')) { const h = htmlRefs(src); specsByFile.set(p, [...h.attrs.map(x => [x, true]), ...h.modules.map(x => [x, false])]); }
-      else specsByFile.set(p, jsRefs(src).map(x => [x, false]));
+      if (p.endsWith('.html')) { const h = htmlRefs(src); specsByFile.set(p, [...h.attrs.map(x => [x, true]), ...h.modules.map(x => [x.spec, false, x.kind])]); }
+      else specsByFile.set(p, jsRefs(src).map(x => [x.spec, false, x.kind]));
     }
     return specsByFile.get(p);
   };
   const isTestPath = p => /^tests(?:\/|$)/i.test(p || '');
   // Inspect every shipped module, including modules unreachable from HTML.
   // An exact include of the target cannot authorize a QA fixture reference.
-  for (const [p, src] of files) for (const [spec, attr] of specsFor(p, src)) {
-    const r = resolve(p, spec, attr);
+  for (const [p, src] of files) for (const [spec, attr, kind] of specsFor(p, src)) {
+    const r = resolve(p, spec, attr, kind);
     if (isTestPath(r?.path)) missing.push(`${p} → ${spec} (${r.path}) tham chiếu tests/ bị CẤM trong bản phát hành`);
   }
   const queue = [...files.keys()].filter((p) => p.endsWith('.html'));
@@ -496,8 +540,8 @@ export function checkRefs(files, all) {
     const p = queue.shift();
     const src = files.get(p);
     if (src == null) continue;
-    for (const [spec, attr] of specsFor(p, src)) {
-      const r = resolve(p, spec, attr);
+    for (const [spec, attr, kind] of specsFor(p, src)) {
+      const r = resolve(p, spec, attr, kind);
       if (!r) continue;
       if (r.bad) { missing.push(`${p}: ${r.bad}`); continue; }
       if (isTestPath(r.path)) continue; // already refused above, even if its target exists
@@ -505,7 +549,7 @@ export function checkRefs(files, all) {
       if (!reached.has(r.path)) { reached.add(r.path); if (files.has(r.path)) queue.push(r.path); }
     }
   }
-  return { missing, reached };
+  return { missing, reached, nodeOnly: [...nodeOnly].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, edge]) => edge) };
 }
 
 // ---------- Tệp sinh ----------
@@ -777,11 +821,15 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const sha = gitText(repo, ['rev-parse', '--verify', commit + '^{commit}']);
   const tree = lsTree(repo, sha);
   const byPath = new Map(tree.map((e) => [e.path, e]));
-  const shown = new Map();
+  const shown = new Map(), sourceBlobs = new Map();
   const show = (p) => {
     const e = byPath.get(p);
     if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`);
-    if (!shown.has(e.oid)) shown.set(e.oid, gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'));
+    if (!shown.has(e.oid)) {
+      const raw = sourceBlobs.get(e.oid) || gitRun(repo, ['cat-file', 'blob', e.oid]);
+      sourceBlobs.set(e.oid, raw);
+      shown.set(e.oid, raw.toString('utf8'));
+    }
     return shown.get(e.oid);
   };
   if (!manifest) manifest = JSON.parse(show('tools/pages_manifest.json'));
@@ -859,6 +907,19 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // tệp NHỊ PHÂN (phông, PNG…) → kind 'bin': chép NGUYÊN BYTE từ blob git, không qua chuỗi UTF-8 (trước 22/10/2026 mọi tệp
   // không phải GLB là 'code' → toString('utf8') + Buffer.from() thay byte lạ bằng U+FFFD: woff2/PNG trên site hỏng, ~1,8× cỡ)
   const plan = files.map((p) => ({ path: p, oid: byPath.get(p).oid, size: byPath.get(p).size, kind: BINARY_EXT.test(p) ? 'bin' : 'code' }));
+  // The provider and the existing source inspection share original blob bytes.
+  // Deduplicate by OID too: several shipped paths may contain the same object.
+  const readSourceBlobs = (entries, visit) => {
+    const missing = new Map(entries.filter(e => !sourceBlobs.has(e.oid)).map(e => [e.oid, e]));
+    readBlobBatches(repo, [...missing.values()], (e, raw) => sourceBlobs.set(e.oid, Buffer.from(raw)));
+    for (const e of entries) visit(e, sourceBlobs.get(e.oid));
+  };
+  const modulePaths = new Set(files.filter(p => /\.(?:m?js|html)$/i.test(p)));
+  rules.sourceModules = createSourceModules({list: () => modulePaths, read: p => {
+    if (!modulePaths.has(p)) return null;
+    if (!sourceBlobs.has(byPath.get(p).oid)) readSourceBlobs([byPath.get(p)], () => {});
+    return show(p);
+  }});
   for (const file of rules.qaOnlyStrip.keys()) {
     if (!plan.some(e => e.path === file && e.kind === 'code')) errors.push(`${file}: qaOnlyStrip target is not a selected code file`);
   }
@@ -958,7 +1019,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   }
 
   // 5. tham chiếu tương đối phải có trong bản dựng
-  const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
+  const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {}, pathDataSkipped = {};
   const inspect = (e, raw) => {
     if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') return;
     if (e.kind === 'bin') {
@@ -1014,9 +1075,13 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
     if (c.signKnown) signKnown[e.path] = c.signKnown;
     if (/\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
+    if (/\.(js|html)$/.test(e.path)) {
+      const skipped = pathDataLiterals(orig, e.kind === 'code' ? check : null).length;
+      if (skipped) pathDataSkipped[e.path] = skipped;
+    }
   };
   let inspected = 0;
-  readBlobBatches(repo, plan.filter(e => e.kind === 'bin' || (e.kind === 'code' && e.content == null)), (e, raw) => {
+  readSourceBlobs(plan.filter(e => e.kind === 'bin' || (e.kind === 'code' && e.content == null)), (e, raw) => {
     // Inspect already-materialized entries at their original position too, so
     // all diagnostics and transformations retain the public plan's order.
     while (plan[inspected] !== e) inspect(plan[inspected++]);
@@ -1054,7 +1119,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
-  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, skippedRelease, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs };
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, skippedRelease, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs, nodeOnly: refs.nodeOnly, pathDataSkipped };
 }
 
 // Kiểm cách chia một blob GLB (Buffer) theo parts = splitPlan(…): các khoảng liền nhau từ 0, tổng = cỡ blob, mỗi phần ≤ maxBytes,
@@ -1136,7 +1201,7 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
     if (h.digest('hex') !== want) throw new Error(`${s.path}: các phần ghi ra nối lại KHÁC bản gốc`);
     s.sha256 = want;
   }
-  const summary = summarize(p.plan);
+  const summary = { ...summarize(p.plan), nodeOnly: p.nodeOnly, pathDataSkipped: p.pathDataSkipped };
   publishPagesCandidate({publication, out, marker, receipt: JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, skippedRelease: p.skippedRelease, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1)});
   return { ...p, out, summary };
   });

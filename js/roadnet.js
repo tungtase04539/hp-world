@@ -190,11 +190,12 @@ export function buildRoadNet(ROADS_DT, deps) {
   const MEDIANS = deps.MEDIANS || [], MARKS = deps.MARKS || [];
   // W3-D: bằng chứng vạch kẻ — nhãn nhìn ảnh pano (tim Y/D/W/N), node OSM đèn tín hiệu / vạch qua đường (js/roadmarks.js)
   const LABELS = deps.LABELS || [], OSM_SIG = deps.OSM_SIGNALS || [], OSM_X = deps.OSM_CROSSINGS || [], PAVE = deps.PAVE || [];
+  const OWN_SIG = deps.OWNER_SIGNALS ?? OSM_SIG.owner ?? [];
   const LAB_R = 250;   // Đợt 6 W6-B: tầm lan nhãn ảnh dọc way (m) — xem emitRun
   const PARKS = deps.PARKS || [];   // đa giác công viên/vườn hoa (mapdata PARKS): ô vỉa hè giáp vườn lấy lớp "phía công viên" (PAVE[3])
   const gh = (x, z) => Math.max(ghN(x, z), LAND_H);
   const stats = { tsnap: 0, tsnapIns: 0, xcross: 0, nodes: 0, junctions: 0, miters: 0, driveways: 0, deadEnds: 0, signals: 0, zebraArms: 0, runs: 0, waterGaps: 0, chordCorners: 0,
-    sigOsm: 0, sigEv: 0, zebOsm: 0, zebSig: 0, zebEv: 0, midX: 0, marks: { def: 0, lab: 0, ev: 0, none: 0, dual: 0 } };
+    sigOsm: 0, sigOwner: 0, sigEv: 0, zebOsm: 0, zebSig: 0, zebEv: 0, midX: 0, marks: { def: 0, lab: 0, ev: 0, none: 0, dual: 0 } };
   const gapQuads = [];   // W2-A: [4 đỉnh XZ của mẩu nhựa khe, mặt nhựa so với nền] × n → surfaceAt (makeQueries)
 
   // ---------- 0) way ----------
@@ -349,7 +350,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       return out;
     };
   };
-  const marksNear = ptGrid(MARKS), sigNear = ptGrid(OSM_SIG), xNear = ptGrid(OSM_X);
+  const marksNear = ptGrid(MARKS), sigNear = ptGrid(OSM_SIG), ownNear = ptGrid(OWN_SIG), xNear = ptGrid(OSM_X);
   const swSpec = (e, cut, cap) => ({ e, cut, cap });
   // điểm trên đường mép: gốc O (nút của nhánh) + pháp tuyến·off + hướng·t
   const lineAt = (O, nx, nz, off, d, t) => [O[0] + nx * off + d[0] * t, O[1] + nz * off + d[1] * t];
@@ -556,6 +557,7 @@ export function buildRoadNet(ROADS_DT, deps) {
     J.rankSum = arms.reduce((s, a) => s + RANK[a.c], 0);
     J.inside = Math.hypot(cx, cz) < R;
     J.osmS = sigNear(cx, cz, Math.min(49, J.rad + 10)).length > 0;
+    J.ownS = ownNear(cx, cz, Math.min(49, J.rad + 10)).length > 0;
     J.xPts = xNear(cx, cz, Math.min(49, J.rad + 10));
     J.evS = false; J.evZ = false;
     junctions.push(J);
@@ -588,21 +590,24 @@ export function buildRoadNet(ROADS_DT, deps) {
   }
   for (const J of junctions) {
     if (J.degenerate || !J.xPts) { J.signal = J.zebra = false; continue; }
-    J.signal = J.inside && J.nSt >= 3 && (J.osmS || (J.evS && J.nPST >= 2));
+    J.signal = J.inside && J.nSt >= 3 && (J.osmS || J.ownS || (J.evS && J.nPST >= 2));
     J.zebra = J.inside && J.nSt >= 3 && (J.signal || J.xPts.length > 0 || J.evZ);
   }
   // đèn tín hiệu: nút cách nhau ≥ 45 m (cụm sát nhau chỉ giữ 1: OSM > pano > nhiều nhánh/cấp cao)
   {
     const sig = junctions.filter((J) => J.signal);
-    const score = (J) => (J.osmS ? 200 : 0) + (J.evS ? 100 : 0) + J.rankSum;
+    const score = (J) => (J.osmS || J.ownS ? 200 : 0) + (J.evS ? 100 : 0) + J.rankSum;
     sig.sort((p, q) => score(q) - score(p));
     const kept = [];
     for (const J of sig) {
       if (kept.some((K) => Math.hypot(K.x - J.x, K.z - J.z) < 45)) { J.signal = false; continue; }
       kept.push(J);
+      J.sigSrc = J.osmS ? 'osm' : J.ownS ? 'owner' : 'pano';
     }
     stats.signals = kept.length;
-    stats.sigOsm = kept.filter((J) => J.osmS).length; stats.sigEv = kept.length - stats.sigOsm;
+    stats.sigOsm = kept.filter((J) => J.sigSrc === 'osm').length;
+    stats.sigOwner = kept.filter((J) => J.sigSrc === 'owner').length;
+    stats.sigEv = kept.length - stats.sigOsm - stats.sigOwner;
     // nút bị bỏ đèn (cụm < 45 m) chỉ còn zebra nếu có node OSM / bằng chứng chữ zebra
     for (const J of junctions) if (J.zebra && !J.signal) J.zebra = J.xPts.length > 0 || J.evZ;
   }
@@ -846,7 +851,7 @@ export function buildRoadNet(ROADS_DT, deps) {
   // ô 4 m quanh ứng viên (bitmap ô 4 m + ô thô 32 m, lọc theo hộp bao của cả polygon — khỏi quét lại ~150k tam giác sau
   // khi phát: bản quét-sau tốn ~70 ms lúc JIT còn nguội); placeSignals() chọn ứng viên đầu tiên có tâm + vòng r 0,25 m đều
   // trên tam giác vỉa hè và không điểm nào trên tam giác lòng; không có → bỏ cột nhánh đó; y = mặt vỉa hè nội suy.
-  const publicJunctions = () => junctions.map((J) => ({ x: J.x, z: J.z, h: J.h, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, plan: J.plan, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, trim: a.spec?.trim ?? a.s ?? 0, zebra: !!a.spec?.zebra, stop: !!a.spec?.stop, hw: a.hw, sw: a.sw, inbound: !!a.inbound, ph: a.ph ?? 0 })) }));
+  const publicJunctions = () => junctions.map((J) => ({ x: J.x, z: J.z, h: J.h, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, sigSrc: J.sigSrc, ownS: !!J.ownS, plan: J.plan, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, trim: a.spec?.trim ?? a.s ?? 0, zebra: !!a.spec?.zebra, stop: !!a.spec?.stop, hw: a.hw, sw: a.sw, inbound: !!a.inbound, ph: a.ph ?? 0 })) }));
   const trafficContext = {};
   const signalLines = signalDisplayLines(deps.trafficRoads || ROADS_DT, publicJunctions(), R - 12, trafficContext);
   // Require agreement with actual traffic edges, not a photograph label that
@@ -874,7 +879,9 @@ export function buildRoadNet(ROADS_DT, deps) {
       if(Math.hypot(along,lateral)<=reach)fallback.push({along,lateral,side,d:Math.hypot(along,lateral)});
     fallback.sort((a,b)=>a.d-b.d);
     for(const {along,lateral,side}of fallback)pts.push([x+tx*along-tz*lateral*side,z+tz*along+tx*lateral*side]);
-    sigCands.push({pts,s:{dx:line.dx,dz:line.dz,nx:-line.dz,nz:line.dx,hw,phase:line.phase,plan:line.plan,jx:line.jx,jz:line.jz,ri:line.ri,dir:line.dir,inbound:true,entry:line.ref}});
+    // The display frame follows the real stop-stripe tangent. Authored arm dx/dz
+    // remain control metadata; a curved approach can differ by over 20 degrees.
+    sigCands.push({pts,stop:[x,z],s:{dx:line.dx,dz:line.dz,tx,tz,nx:tz,nz:-tx,hw,phase:line.phase,plan:line.plan,jx:line.jx,jz:line.jz,ri:line.ri,dir:line.dir,inbound:true,entry:line.ref}});
   }
   const SG = (() => {
     if (!sigCands.length) return null;
@@ -933,7 +940,8 @@ export function buildRoadNet(ROADS_DT, deps) {
         if (good) { ok = { x: px, z: pz, y }; if (i) moved++; }
       }
       if (!ok) { dropped++; continue; }
-      out.push(Object.assign({ x: ok.x, z: ok.z, y: ok.y }, c.s));
+      const side = Math.sign((c.stop[0] - ok.x) * c.s.nx + (c.stop[1] - ok.z) * c.s.nz) || 1;
+      out.push(Object.assign({ x: ok.x, z: ok.z, y: ok.y, side }, c.s));
     }
     stats.sigMoved = moved; stats.sigDropped = dropped; stats.sigTris = SG.nT();
   }

@@ -13,7 +13,7 @@ const TEXT = freezeData({
   failed:{vi:'Chưa tải được. Bạn thử lại nhé.',en:'Could not load. Please retry.'},retry:{vi:'Thử lại',en:'Retry'},
   rewards:{vi:'Phần thưởng',en:'Rewards'},decoration:{vi:'Trang trí',en:'Decoration'},title:{vi:'Danh hiệu',en:'Title'},club_points:{vi:'Điểm Hội',en:'Club points'},
   noReward:{vi:'Giải tuần không thưởng tiền.',en:'Weekly cups award no money.'},
-  google:{vi:'Thi xếp hạng cần liên kết Google.',en:'Ranked cups require a Google link.'},link:{vi:'Liên kết',en:'Link account'},
+  accountLink:{vi:'Thi xếp hạng cần liên kết Google.',en:'Ranked cups require a Google link.'},link:{vi:'Liên kết',en:'Link account'},
   enter:{vi:'Vào thi',en:'Enter cup'},closed:{vi:'Đã đóng đăng ký',en:'Registration closed'},
   tournaments:{vi:'Xem Giải đấu',en:'View tournaments'},best:{vi:'Kết quả của bạn',en:'Your best'},
   clubRequired:{vi:'Tham gia Hội để vào giải tuần.',en:'Join a club to enter weekly cups.'},
@@ -50,7 +50,7 @@ export const cupsViewModel = Object.freeze((api = {},{lang='vi',nowMs}={})=>{
     eyebrow:`${text('weekly',lang)} · ${periods[kind]?.[lang] ?? ''}`,title:kind==='job'?`${label(kind,lang)}: ${JOBS[current.jobId]?.[lang] ?? ''}`:label(kind,lang),rule:rules[kind]?.[lang] ?? '',
     division:division ? `${lang==='en'?'Division':'Bảng'} ${division.title[lang]}` : '',divisionRow:division??null,divisionId:typeof band==='string'?band:null,remaining,best:scoreLabel(kind,numeric(own?.score),lang),
     position:pos?.rank ? lang==='en'?`Your club is ${pos.rank} / ${pos.count}`:`Hội bạn đang thứ ${pos.rank} / ${pos.count}` : '',available:current.available!==false,
-    registered:!!own,closed:end!==null&&at>=end},googleLinked:me.googleLinked===true,hasClub:!!me.club,team,openTeams,
+    registered:!!own,closed:end!==null&&at>=end},accountLinked:me.googleLinked===true,hasClub:!!me.club,team,openTeams,
     chess:chess?{tournamentId:chess.tournamentId,state:chess.state,registered:!!me.entries?.some(e=>e.kind==='chess'),registrationOpen:chess.state==='registration'&&chessEnd!==null&&at<chessEnd}:null,
     chessDivisionRow:WEEKLY_CUPS.divisions.find(d=>d.id===me.chessDivision)??null,chessDivisionId:typeof me.chessDivision==='string'?me.chessDivision:null,
     rewards:(api.rewards?.kinds ?? ['decoration','title','club_points']).filter(k=>['decoration','title','club_points'].includes(k)).map(k=>text(k,lang)),
@@ -103,7 +103,7 @@ export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club'
       if(token!==epoch||view!==mounted||!mounted.current())return;
       if(data?.ok===false) {pending=null;throw Error(data.error ?? data.code);}
       pending=null;if(loading)await loading;await refresh();if(alive&&token===epoch&&mounted.current())intent.after?.();
-    } catch(e) {if(token!==epoch||!mounted.current())return;if(e.status>=400&&e.status<500)pending=null;error(e.message==='link_required'?text('google',lang):text('failed',lang));if(pending&&currentHost)button(currentHost,'retry',transmit);}
+    } catch(e) {if(token!==epoch||!mounted.current())return;if(e.status>=400&&e.status<500)pending=null;error(e.message==='link_required'?text('accountLink',lang):text('failed',lang));if(pending&&currentHost)button(currentHost,'retry',transmit);}
   }
   function render() {
     const host=currentHost;if(!host?.isConnected||!alive||!view?.current())return;view.paint(host,()=>{host.className='v2-cups i1-phone-stack';
@@ -118,25 +118,25 @@ export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club'
     const vm=cupsViewModel(api,{lang,nowMs:Date.now()+offset});
     const today=vm.days.findIndex(d=>d.today),strip=view.card('WeekStrip',{today:today<0?undefined:today},host);strip.classList.add('v2-cups-week');strip.setAttribute('aria-label',text('weekly',lang));
     for(const [i,cell]of [...strip.querySelectorAll('.v2k-week-cell')].entries()){const d=vm.days[i];if(!d)continue;cell.setAttribute('aria-label',`${d.label} · ${d.title}${d.today?' · '+text('today',lang):''}`);node(cell,'span',d.short);}
-    if(!vm.googleLinked){const gate=view.card('LockedNote',{reason:text('google',lang)},host);gate.classList.add('v2-cups-gate');button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
+    if(!vm.accountLinked){const gate=view.card('LockedNote',{reason:text('accountLink',lang)},host);gate.classList.add('v2-cups-gate');button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
     if(!vm.hasClub)view.card('LockedNote',{reason:text('clubRequired',lang)},host);
     const card=node(host,'article');card.className='v2-cups-current';node(card,'p',vm.current.eyebrow);node(card,'h3',vm.current.title);node(card,'p',vm.current.rule);
     if(vm.current.divisionId!==null)view.card('CupDivisionBadge',{division:vm.current.divisionRow},card);node(card,'p',vm.current.remaining).className='v2-cups-countdown';
     const best=node(card,'p',text('best',lang));node(best,'strong',vm.current.best).className='v2-cups-best';if(vm.current.position)node(card,'p',vm.current.position).className='v2-cups-position';
     if(!vm.current.available)view.card('LockedNote',{reason:text('unavailable',lang)},card);
-    else if(vm.current.kind==='job'||vm.current.kind==='fishing')button(card,'enter',async()=>{const open=()=>ctx.openApp?.('jobs4');if(vm.current.registered)open();else await act('/register',{kind:vm.current.kind},open);},!vm.googleLinked||!vm.hasClub||vm.current.closed);
+    else if(vm.current.kind==='job'||vm.current.kind==='fishing')button(card,'enter',async()=>{const open=()=>ctx.openApp?.('jobs4');if(vm.current.registered)open();else await act('/register',{kind:vm.current.kind},open);},!vm.accountLinked||!vm.hasClub||vm.current.closed);
     const rewards=node(host,'article');rewards.className='v2-cups-rewards';node(rewards,'h3',text('rewards',lang));for(const chip of vm.rewards)node(rewards,'span',chip).className='v2-cups-chip';node(rewards,'p',text('noReward',lang));
     if(vm.chess){const chess=node(host,'article');node(chess,'h3',label('chess',lang));if(vm.chessDivisionId!==null)view.card('CupDivisionBadge',{division:vm.chessDivisionRow},chess);
-      if(vm.chess.registrationOpen&&!vm.chess.registered)button(chess,'enter',()=>act('chess',{tournamentId:vm.chess.tournamentId},showTournaments),!vm.googleLinked||!vm.hasClub);
+      if(vm.chess.registrationOpen&&!vm.chess.registered)button(chess,'enter',()=>act('chess',{tournamentId:vm.chess.tournamentId},showTournaments),!vm.accountLinked||!vm.hasClub);
       else button(chess,'tournaments',showTournaments);
     }
     const relay=node(host,'article');relay.className='v2-cups-relay';node(relay,'h3',vm.team?.creatorName?(lang==='en'?`Team led by ${vm.team.creatorName}`:`Đội của ${vm.team.creatorName}`):text('team',lang));
     const roster=(parent,members)=>{const list=node(parent,'ul');list.className='v2-cups-roster';for(const m of members)if(m.name)node(list,'li',m.name);if(members.some(m=>!m.name))node(parent,'p',text('namesPending',lang));};
     if(vm.team){node(relay,'p',`${vm.team.members.length} · ${text(vm.team.started?'started':'waiting',lang)}`);roster(relay,vm.team.members);
-      if(!vm.team.started&&vm.team.isCreator)button(relay,'start',()=>act('/relay/start',{teamId:vm.team.id},()=>ctx.openApp?.('jobs4')),!vm.googleLinked||!vm.hasClub||vm.team.members.length<2||vm.current.kind!=='delivery_relay'||vm.current.closed);
-      if(vm.team.started)button(relay,'enter',()=>ctx.openApp?.('jobs4'),!vm.googleLinked||!vm.hasClub||vm.current.kind!=='delivery_relay'||vm.current.closed);
-    }else{button(relay,'create',()=>act('/relay/create',{}),!vm.googleLinked||!vm.hasClub);const teams=node(relay,'ul');teams.className='v2-cups-teams';
-      for(const team of vm.openTeams){const row=node(teams,'li'),join=button(row,team.creatorName?(lang==='en'?`Join ${team.creatorName}’s team`:`Vào đội của ${team.creatorName}`):'namesPending',()=>act('/relay/join',{teamId:team.id}),!vm.googleLinked||!vm.hasClub||!team.creatorName);join.dataset.teamId=team.id;roster(row,team.members);}
+      if(!vm.team.started&&vm.team.isCreator)button(relay,'start',()=>act('/relay/start',{teamId:vm.team.id},()=>ctx.openApp?.('jobs4')),!vm.accountLinked||!vm.hasClub||vm.team.members.length<2||vm.current.kind!=='delivery_relay'||vm.current.closed);
+      if(vm.team.started)button(relay,'enter',()=>ctx.openApp?.('jobs4'),!vm.accountLinked||!vm.hasClub||vm.current.kind!=='delivery_relay'||vm.current.closed);
+    }else{button(relay,'create',()=>act('/relay/create',{}),!vm.accountLinked||!vm.hasClub);const teams=node(relay,'ul');teams.className='v2-cups-teams';
+      for(const team of vm.openTeams){const row=node(teams,'li'),join=button(row,team.creatorName?(lang==='en'?`Join ${team.creatorName}’s team`:`Vào đội của ${team.creatorName}`):'namesPending',()=>act('/relay/join',{teamId:team.id}),!vm.accountLinked||!vm.hasClub||!team.creatorName);join.dataset.teamId=team.id;roster(row,team.members);}
       if(!vm.openTeams.length)view.card('EmptyState',{title:text('noTeams',lang),body:text('clubRequired',lang),action:false},relay);}
     if(vm.lastWeek.length){const previous=node(host,'article');node(previous,'h3',text('lastWeek',lang));for(const row of vm.lastWeek)node(previous,'p',row);}
     node(host,'footer',text('separate',lang));

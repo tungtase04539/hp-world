@@ -35,5 +35,9 @@
       "vi": "{n}/7 tem. Mới đi được mấy chỗ, phố còn dài.",
       "en": "{n}/7 stamps. Only a few places so far, plenty of town left."
     }
-  ]
+  ],
+  "friend": {
+    "vi": "Người bạn Phố Cảng",
+    "en": "Phố Cảng friend"
+  }
 }

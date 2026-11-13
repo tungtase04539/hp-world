@@ -361,7 +361,7 @@ let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi
 const onHighDeck = (p) => p.y != null && world.decks && world.decks.yAt(p.x, p.z, p.y + 0.3) > groundHeight(p.x, p.z) + 2.5;
 const resolveAll = (p, r = 0.45) => {
   if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }
-  if (_trafficRef) _trafficRef.pushOut(p, r);
+  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r);
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
 let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe máy (xe mọc trên mặt cầu người đang đứng, không dưới gầm)
