@@ -9,11 +9,19 @@ const PALETTE = ['#e66f79', '#f2cc65', '#6cbca6', '#7eafe0', '#eee0bd'];
 export function yardLayout(site) {
   const rect = site.yard, yaw = site.photo?.yaw ?? 0;
   const fallback = (u, v, w, d) => ({ ...toWorld(rect.u0 + (rect.u1 - rect.u0) * u, rect.v0 + (rect.v1 - rect.v0) * v), w, d, yaw });
+  const c = site.yard.centre;
+  // Lettered faces must look into the yard: flip 180 deg when the front points out.
+  // `keep` re-centres a flipped spot so a footprint offset along the front (stage steps) stays put.
+  const inward = (spot, keep = 0) => {
+    const sin = Math.sin(spot.yaw * DEG), cos = Math.cos(spot.yaw * DEG);
+    if (!c || sin * (c.x - spot.x) + cos * (c.z - spot.z) >= 0) return spot;
+    return { ...spot, x: spot.x + sin * 2 * keep, z: spot.z + cos * 2 * keep, yaw: spot.yaw + 180 };
+  };
   return {
-    photo: site.photo ?? fallback(.08, .08, 2, 2),
-    stage: site.stage ?? fallback(.28, .92, 6, 3),
-    display: site.board ?? fallback(.94, .08, 2.4, .5),
-    stalls: site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]
+    photo: inward(site.photo ?? fallback(.08, .08, 2, 2)),
+    stage: inward(site.stage ?? fallback(.28, .92, 6, 3), .41),
+    display: inward(site.board ?? fallback(.94, .08, 2.4, .5)),
+    stalls: (site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]).map(spot => inward(spot))
   };
 }
 

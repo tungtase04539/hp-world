@@ -258,3 +258,10 @@ test('NQ11 shipped JS has no Vietnamese literals, direct text sinks, time reads 
     assert.deepEqual(scanBrandText(path,s).hits,[]);
   }
 });
+
+test('NQ11 every textured prop faces into the yard', async () => {
+  const { yardLayout } = await import('../../js/nq/yard/decor.js');
+  const L = yardLayout(SITE), c = SITE.yard.centre, D = Math.PI / 180;
+  for (const [name, s] of Object.entries({ photo: L.photo, stage: L.stage, board: L.display, stall_a: L.stalls[0], stall_b: L.stalls[1] }))
+    assert.ok(Math.sin(s.yaw * D) * (c.x - s.x) + Math.cos(s.yaw * D) * (c.z - s.z) > 0, name + ' faces out of the yard');
+});
