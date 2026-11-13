@@ -8,6 +8,10 @@
     {
       "path": "js/gfx/kits/ao_sample_data.js",
       "proof": "No import/Worker/new URL path from index.html/privacy.html; no source reference in any other js/** module. Standalone AO bake sample catalogue, not a release runtime input."
+    },
+    {
+      "path": "js/v2/shop_cart_data.js",
+      "proof": "Absent from the full index.html/privacy.html import/Worker/URL closure; only literal incoming module imports are in js/v2/shop_cart_meshes.js and js/v2/shop_cart_materials.js, both also unreached; no literal public registry/loader reference to either caller."
     }
   ],
   "ownerDecisionNeeded": [

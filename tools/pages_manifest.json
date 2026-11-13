@@ -1519,10 +1519,6 @@
       "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
     },
     {
-      "glob": "content/gfx/street_kit.json",
-      "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of js/v2/shop_cart_data.js; repo-authored data/art (see docs/CZP2_REPORT.md)."
-    },
-    {
       "glob": "content/gfx/street_rules.json",
       "why": "CZP2: OWNER_DECISION 13/11 00:41 — finished v2 gameplay + hardening; exact dependency of content/gfx/look.json; repo-authored data/art (see docs/CZP2_REPORT.md)."
     },
@@ -2217,6 +2213,10 @@
     {
       "glob": "lib/jsm/libs/basis/LICENSE",
       "why": "CZP2: OWNER_DECISION 13/11 00:41 — hardening; Apache-2.0 notice for the vendored Basis Universal transcoder used by reached KTX2Loader; provenance lib/jsm/libs/basis/LICENSE."
+    },
+    {
+      "glob": "content/gfx/street_kit.json",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — hardening; exact catalog dependency of reached content/gfx/look.json; repo-authored procedural street data (see docs/CZP2_REPORT.md)."
     }
   ],
   "exclude": [
@@ -2247,6 +2247,10 @@
     {
       "glob": "js/gfx/kits/ao_sample_data.js",
       "why": "CZP2: OWNER_DECISION 13/11 00:41 — AO bake input only; absent from index.html/privacy.html import/Worker/URL closure and from every other js/** source reference; tools/gfx producer owns it. See docs/CZP2_REPORT.md."
+    },
+    {
+      "glob": "js/v2/shop_cart_data.js",
+      "why": "CZP2: OWNER_DECISION 13/11 00:41 — legacy cart-look data is absent from the index.html/privacy.html import/Worker/URL closure; incoming imports are only from unreached shop_cart_meshes.js and shop_cart_materials.js. See docs/CZP2_REPORT.md."
     }
   ],
   "glb": {
