@@ -26,14 +26,51 @@ export async function serveRoot(root, port = 0) {
   return {port:server.address().port,close:()=>new Promise(r=>{server.closeAllConnections();server.close(r);})};
 }
 
-export async function captureGround(page) {
-  return page.evaluate(async () => {
+// Capture source identities before freezeStatic folds unrelated surfaces into tier buckets.
+// This changes QA metadata only; the renderer still uses the actual merged geometry.
+function rememberSurfaceOrigins(scene, T) {
+  const origins = new Map(), box = new T.Box3(), points = [new T.Vector3(), new T.Vector3(), new T.Vector3()];
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return;
+    const g=o.geometry,p=g?.attributes.position;if(!p?.array)return;
+    if(!g.boundingBox)g.computeBoundingBox();box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+    if(box.max.x< -120||box.min.x>110||box.max.z< -40||box.min.z>180||box.max.y<1.95||box.min.y>2.35)return;
+    const idx=g.index,count=idx?idx.count:p.count;
+    const groups=g.groups.length?g.groups:[{start:0,count,materialIndex:0}];
+    for(const group of groups){
+      const m=Array.isArray(o.material)?o.material[group.materialIndex]:o.material;
+      if(!m||m.transparent||m.opacity<1)continue;
+      for(let i=group.start;i+2<Math.min(count,group.start+group.count);i+=3){
+        for(let k=0;k<3;k++)points[k].fromBufferAttribute(p,idx?idx.getX(i+k):i+k).applyMatrix4(o.matrixWorld);
+        if(points.some(v=>v.y<1.95||v.y>2.35))continue;
+        const key=points.map(v=>[v.x,v.y,v.z].map(n=>Math.round(n*1000)).join(',')).sort().join('|');
+        const name=o.name||`anonymous:${m.color?.getHexString()||m.type}:${[box.min.x,box.min.y,box.min.z,box.max.x,box.max.y,box.max.z].map(n=>Math.round(n*100)).join(',')}`;
+        origins.set(key,name);
+      }
+    }
+  });
+  window.__opsqSurfaceOrigins=origins;
+}
+export async function installGroundCapture(page) {
+  await page.route('**/js/citygen.js',async route=>{
+    const res=await route.fetch();await route.fulfill({response:res,body:(await res.text()).replace('const freeArr = function () { this.array = null; };','const freeArr = function () {};')});
+  });
+  await page.route('**/js/world.js',async route=>{
+    const res=await route.fetch(),source=await res.text(),anchor='world.freezeStatic = (shadowOn) => {';
+    if(!source.includes(anchor))throw Error('freezeStatic capture anchor missing');
+    await route.fulfill({response:res,body:source.replace(anchor,anchor+'\n('+rememberSurfaceOrigins.toString()+')(scene,THREE);')});
+  });
+}
+
+export async function captureGround(page, bounds = {}) {
+  return page.evaluate(async (bounds) => {
     const hp = window.__hp, T = hp.THREE;
     const {EXTRAS,LM_FACE,PARKS} = await import('/js/mapdata.js');
     const {LM_POLY} = await import('/js/landmark_polys.js');
     const foot = await import('/js/foot_surface.js');
     const {footSurfaceY} = await import('/js/world.js');
-    const landH = 2, minX=-80, minZ=-10, width=171, height=191;
+    const landH = 2, minX=bounds.minX??-80, minZ=bounds.minZ??-10, maxX=bounds.maxX??90, maxZ=bounds.maxZ??180, width=maxX-minX+1, height=maxZ-minZ+1;
     const hint=[[-31,27],[29,27],[41,59],[67,142],[45.7,148.9],[16.7,155.6],[-5.3,159.7],[-20,162],[-47,169],[-65,85],[-35,79],[-31,55]];
     const ring=foot.OPERA_PLAZA_RING || [];
     const oldQuad=[[12,45],[62,58],[78,140],[20,152]];
@@ -48,8 +85,8 @@ export async function captureGround(page) {
       return {flags:(region?1:0)|(inside(ring,x,z)?2:0)|(park?4:0)|(qh?16:0),surface:Math.round(hp.world.roadNet.surfaceAt(x,z)*1000),foot:Math.round(footSurfaceY(x,z,landH)*1000),hits:[]};
     });
     const hits=[],hitKeys=new Map(), meshes=[],missing=[];
-    function hitId(y,o,m,group) {
-      const record={y:Math.round(y*1000),mesh:o.name||'(unnamed)',material:m.name||'(unnamed)',group,near:!!o.userData.farHide,polygonOffset:m.polygonOffset?[m.polygonOffsetFactor,m.polygonOffsetUnits]:null};
+    function hitId(y,o,m,group,meshKey) {
+      const record={y:Math.round(y*1000),mesh:o.name||'(unnamed)',meshKey:meshKey||o.name||'(unnamed)',material:m.name||'(unnamed)',group,near:!!o.userData.farHide,polygonOffset:m.polygonOffset?[m.polygonOffsetFactor,m.polygonOffsetUnits]:null};
       const key=JSON.stringify(record);if(!hitKeys.has(key)){hitKeys.set(key,hits.length);hits.push(record);}return hitKeys.get(key);
     }
     hp.scene.updateMatrixWorld(true);
@@ -62,31 +99,36 @@ export async function captureGround(page) {
       const g=o.geometry,position=g?.attributes.position;if(!position)return;
       if(!position.array){missing.push(o.name);return;}
       if(!g.boundingBox)g.computeBoundingBox();box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
-      if(box.max.x<minX||box.min.x>90||box.max.z<minZ||box.min.z>180)return;
+      if(box.max.x<minX||box.min.x>maxX||box.max.z<minZ||box.min.z>maxZ)return;
       meshes.push(o);
       const idx=g.index, count=idx?idx.count:position.count, groups=g.groups.length?g.groups:[{start:0,count,materialIndex:0}];
       for(const group of groups){
         const m=Array.isArray(o.material)?o.material[group.materialIndex]:o.material;
-        if(!m||m.visible===false||m.transparent||m.opacity<1)continue;
+        if(!m||m.visible===false)continue;
+        const poolWater=o.name==='opera_fountain_water';
+        if((m.transparent||m.opacity<1)&&!poolWater)continue;
         const start=Math.max(group.start,g.drawRange.start),end=Math.min(group.start+group.count,g.drawRange.start+g.drawRange.count,count);
         for(let i=start;i+2<end;i+=3){
           a.fromBufferAttribute(position,idx?idx.getX(i):i).applyMatrix4(o.matrixWorld);
           b.fromBufferAttribute(position,idx?idx.getX(i+1):i+1).applyMatrix4(o.matrixWorld);
           c.fromBufferAttribute(position,idx?idx.getX(i+2):i+2).applyMatrix4(o.matrixWorld);
           ab.subVectors(b,a);ac.subVectors(c,a);normal.crossVectors(ab,ac).normalize();
-          if(Math.abs(normal.y)<=.95||Math.max(a.y,b.y,c.y)<landH-.05)continue;
+          // Front-side undersides are invisible to a downward ray and cannot z-fight with paving.
+          if(Math.abs(normal.y)<=.95||Math.max(a.y,b.y,c.y)<landH-.05||(m.side===T.FrontSide&&normal.y<0)||(m.side===T.BackSide&&normal.y>0))continue;
           if(normal.y>.95&&[a,b,c].every(v=>v.y>landH+.85&&v.y<landH+1.2&&Math.hypot(v.x-17,v.z-115)<=5.5))rimHeights.push(Math.round(Math.max(a.y,b.y,c.y)*1000));
-          const x0=Math.max(minX,Math.ceil(Math.min(a.x,b.x,c.x)-1e-6)),x1=Math.min(90,Math.floor(Math.max(a.x,b.x,c.x)+1e-6));
-          const z0=Math.max(minZ,Math.ceil(Math.min(a.z,b.z,c.z)-1e-6)),z1=Math.min(180,Math.floor(Math.max(a.z,b.z,c.z)+1e-6));
+          const x0=Math.max(minX,Math.ceil(Math.min(a.x,b.x,c.x)-1e-6)),x1=Math.min(maxX,Math.floor(Math.max(a.x,b.x,c.x)+1e-6));
+          const z0=Math.max(minZ,Math.ceil(Math.min(a.z,b.z,c.z)-1e-6)),z1=Math.min(maxZ,Math.floor(Math.max(a.z,b.z,c.z)+1e-6));
           if(x0>x1||z0>z1)continue;
           const den=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);if(Math.abs(den)<1e-9)continue;triangleCount++;
+          const triangleKey=[a,b,c].map(v=>[v.x,v.y,v.z].map(n=>Math.round(n*1000)).join(',')).sort().join('|');
+          const meshKey=window.__opsqSurfaceOrigins?.get(triangleKey)||o.name;
           for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
             const u=((b.z-c.z)*(x-c.x)+(c.x-b.x)*(z-c.z))/den,v=((c.z-a.z)*(x-c.x)+(a.x-c.x)*(z-c.z))/den,w=1-u-v;
             if(u< -1e-6||v< -1e-6||w< -1e-6)continue;
             const y=u*a.y+v*b.y+w*c.y,p=pixels[(z-minZ)*width+x-minX];
             if(y>landH+.35){p.flags|=8;continue;}
             if(y<landH-.05)continue;
-            const id=hitId(y,o,m,group.materialIndex||0);
+            const id=hitId(y,o,m,group.materialIndex||0,meshKey);
             const edge=Math.min(u,v,w)<1e-7;const previous=p.hits.find(h=>h.id===id);if(previous)previous.edge&&=edge;else p.hits.push({id,edge});
           }
         }
@@ -95,16 +137,26 @@ export async function captureGround(page) {
     const states=[],stateKeys=new Map(),cells=pixels.map(p=>{
       p.hits.sort((a,b)=>hits[b.id].y-hits[a.id].y || Number(/border/.test(hits[b.id].material))-Number(/border/.test(hits[a.id].material)));
       // Triangles sharing a face are one surface; retain distinct mesh/groups.
-      const unique=[],edges=[];for(const entry of p.hits){const {id,edge}=entry,h=hits[id];if(!unique.some((k,i)=>{const q=hits[k];return q.mesh===h.mesh&&q.y===h.y&&((q.material===h.material&&q.group===h.group)||(edge&&edges[i]));})){unique.push(id);edges.push(edge);}}
+      const unique=[],edges=[];for(const entry of p.hits){const {id,edge}=entry,h=hits[id];if(!unique.some((k,i)=>{const q=hits[k];return q.meshKey===h.meshKey&&q.y===h.y&&((q.material===h.material&&q.group===h.group)||(edge&&edges[i]));})){unique.push(id);edges.push(edge);}}
+      const top=hits[unique[0]];
+      // The actual single inset quad is authoritative at the OBB's corner fringe.
+      if(/^lmp_quanhoa_qh_pave(?:_near)?$/.test(top?.meshKey||'')&&top.material==='qh_pave')p.flags|=16;
       const row=[p.flags,p.surface,p.foot,unique[0]??-1,unique[1]??-1];
       const key=row.join(',');if(!stateKeys.has(key)){stateKeys.set(key,states.length);states.push(row);}return stateKeys.get(key);
     });
     const rc=new T.Raycaster(),poolRays=[];
     for(let z=-3;z<=3;z++)for(let x=-3;x<=3;x++){if(Math.hypot(x,z)>3)continue;rc.set(new T.Vector3(17+x,30,115+z),new T.Vector3(0,-1,0));const hs=rc.intersectObjects(meshes,false);const first=hs[0];poolRays.push({x:17+x,z:115+z,y:first?Math.round(first.point.y*1000):null,mesh:first?.object.name||'(unnamed)',material:first?(Array.isArray(first.object.material)?first.object.material[first.face.materialIndex]:first.object.material)?.name||'(unnamed)':null});}
+    const groundRays=[];
+    for(const [x,z] of [[-10,112],[-10,125],[0,136],[10,126],[17,134],[15,140]]) {
+      rc.set(new T.Vector3(x,30,z),new T.Vector3(0,-1,0));
+      const first=rc.intersectObjects(meshes,false)[0];
+      const material=first?(Array.isArray(first.object.material)?first.object.material[first.face.materialIndex]:first.object.material):null;
+      groundRays.push({x,z,y:first?Math.round(first.point.y*1000):null,mesh:first?.object.name||null,material:material?.name||null});
+    }
     const water=[],coping=[];
     for(const o of meshes){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(box.min.x<10||box.max.x>24||box.min.z<108||box.max.z>122)continue;const m=Array.isArray(o.material)?o.material[0]:o.material;if(m?.transparent&&box.max.y<landH+2&&box.max.x-box.min.x>8)water.push(Math.round(box.max.y*1000));if(o.name==='opera_fountain_basin')coping.push(Math.round(box.max.y*1000));}
-    return {schema:1,landH,tier:hp.tier,gpu:hp.gpu,url:location.href,grid:[minX,minZ,width,height],states,cells,hits,ring,region:{disc,quad:oldQuad,square:LM_POLY.square,island:hint,quanhoa:LM_POLY.quanhoa},paving:meshes.filter(o=>/lm_opera_square_paving|opera_sq_stone/.test(o.name)||[].concat(o.material).some(m=>/^opera_plaza_/.test(m.name))).map(o=>({mesh:o.name,castShadow:o.castShadow,groups:o.geometry.groups.length||1})),fountain:{waterTop:water.length?Math.max(...water):null,copingTop:coping.length?Math.max(...coping):rimHeights.length?Math.max(...rimHeights):null,down:poolRays},scan:{triangles:triangleCount,meshes:meshes.length,missing}};
-  });
+    return {schema:1,landH,tier:hp.tier,gpu:hp.gpu,url:location.href,grid:[minX,minZ,width,height],states,cells,hits,ring,region:{disc,quad:oldQuad,square:LM_POLY.square,island:hint,quanhoa:LM_POLY.quanhoa},paving:meshes.filter(o=>/lm_opera_square_paving|opera_sq_stone/.test(o.name)||[].concat(o.material).some(m=>/^opera_plaza_/.test(m.name))).map(o=>({mesh:o.name,castShadow:o.castShadow,groups:o.geometry.groups.length||1})),fountain:{waterTop:water.length?Math.max(...water):null,copingTop:coping.length?Math.max(...coping):rimHeights.length?Math.max(...rimHeights):null,down:poolRays,groundRays},scan:{triangles:triangleCount,meshes:meshes.length,missing}};
+  },bounds);
 }
 
 export async function probe(argv=process.argv.slice(2)) {
@@ -114,9 +166,7 @@ export async function probe(argv=process.argv.slice(2)) {
   const server=await serveRoot(root,+arg('port','0'));
   let game;
   try {
-    game=await openGame({port:server.port,quality:tier===3?'full':'lite',extra:`&qaTier=${tier}&time=12&timefreeze=1&weather=clear&traffic=off&aq=0`,seed:314159,chromeArgs:['--use-angle=metal'],beforeNavigate:async page=>{
-      await page.route('**/js/citygen.js',async route=>{const res=await route.fetch();await route.fulfill({response:res,body:(await res.text()).replace('const freeArr = function () { this.array = null; };','const freeArr = function () {};')});});
-    }});
+    game=await openGame({port:server.port,quality:tier===3?'full':'lite',extra:`&qaTier=${tier}&time=12&timefreeze=1&weather=clear&traffic=off&aq=0`,seed:314159,chromeArgs:['--use-angle=metal'],beforeNavigate:installGroundCapture});
     if(!game.hpReadyMs||game.tier!==tier||/SwiftShader|llvmpipe|software/i.test(game.gpu||''))throw Error('Hardware/tier mismatch: '+JSON.stringify({ready:game.hpReadyMs,tier:game.tier,gpu:game.gpu,errors:game.errors}));
     await game.pg.evaluate(()=>{const h=__hp;h.pinQuality(true);h.teleport(5,95,0,.02,.1);h.traffic?.setEnabled(false);h.player.group.visible=false;});
     await game.pg.waitForTimeout(6000);

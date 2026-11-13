@@ -19831,14 +19831,20 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // Một nền granite tới đường/vỉa hè; biên và sân dùng chung cao độ, UV thế giới.
     const sqTex = makeTex(256, 256, (g, w, h) => {
       const rnd = localRandom(0x53515541);
-      g.fillStyle = '#b9bcb9'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 240; i++) { const v = 170 + rnd() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(rnd()*w, rnd()*h, 3, 3); }
-      g.strokeStyle = 'rgba(70,74,72,.42)'; g.lineWidth = 2;
+      g.fillStyle = '#a4a8a6'; g.fillRect(0, 0, w, h);
       const s = w / 4;
+      for (let z = 0; z < 4; z++) for (let x = 0; x < 4; x++) {
+        const tone = 1 + (rnd() * 2 - 1) * .06;
+        g.fillStyle = `rgb(${Math.round(164*tone)},${Math.round(168*tone)},${Math.round(166*tone)})`;
+        g.beginPath(); g.rect(x*s, z*s, s, s); g.fill();
+      }
+      for (let i = 0; i < 240; i++) { const v = 150 + rnd() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(rnd()*w, rnd()*h, 3, 3); }
+      g.strokeStyle = 'rgba(70,74,72,.55)'; g.lineWidth = 3;
       for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); }
     });
     sqTex.wrapS = sqTex.wrapT = THREE.RepeatWrapping;
-    // Bốn phiến / 4,2 m: UV đã ở hệ mét, không nhân repeat theo kích thước sân.
+    sqTex.anisotropy = TIER >= 2 ? 8 : 1;
+    // Mỗi phiến 4,2 m; atlas 4×4 = 16,8 m, cùng tỷ lệ ở mọi tier.
     const pcx = EXTRAS.square[0] + LM_FACE.opera[0] * 9;
     const pcz = EXTRAS.square[1] + LM_FACE.opera[1] * 9;
     const [ftX, ftZ] = EXTRAS.fountain;
@@ -19855,19 +19861,19 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const pavingGeo = mergeGeometries([stoneGeo, borderGeo], true);
     stoneGeo.dispose(); borderGeo.dispose();
     const pos = pavingGeo.attributes.position, uv = new Float32Array(pos.count * 2);
-    for (let i = 0; i < pos.count; i++) { uv[i * 2] = pos.getX(i) / 4.2; uv[i * 2 + 1] = pos.getZ(i) / 4.2; }
+    for (let i = 0; i < pos.count; i++) { uv[i * 2] = pos.getX(i) / 16.8; uv[i * 2 + 1] = pos.getZ(i) / 16.8; }
     pavingGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    const stone = new THREE.MeshLambertMaterial({ map: sqTex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const stone = new THREE.MeshLambertMaterial({ map: sqTex, emissiveMap: sqTex, emissive: 0x505452, emissiveIntensity: 2.0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     stone.name = 'opera_plaza_stone';
-    const border = stone.clone(); border.color.setHex(0x8b9294); border.name = 'opera_plaza_border';
+    const border = stone.clone(); border.color.setHex(0x8b9294); border.emissive.multiply(border.color); border.name = 'opera_plaza_border';
     const plaza = new THREE.Mesh(pavingGeo, [stone, border]);
     plaza.position.y = LAND_H + OPERA_PLAZA_DY;
     plaza.receiveShadow = true; plaza.name = 'lm_opera_square_paving';
     scene.add(plaza);
     const white2 = mat(0xfdf6e0);
-    const outer = new THREE.CylinderGeometry(5, 5, 1.08, 16, 1, true); outer.translate(0, .54, 0);
-    const coping = new THREE.RingGeometry(4.4, 5.4, 16); coping.rotateX(-Math.PI / 2); coping.translate(0, 1.08, 0);
-    const inner = new THREE.CylinderGeometry(4.4, 4.4, 1.08, 16, 1, true); inner.translate(0, .54, 0);
+    const outer = new THREE.CylinderGeometry(5, 5, 1.08, 32, 1, true); outer.translate(0, .54, 0);
+    const coping = new THREE.RingGeometry(4.4, 5.4, 32); coping.rotateX(-Math.PI / 2); coping.translate(0, 1.08, 0);
+    const inner = new THREE.CylinderGeometry(4.4, 4.4, 1.08, 32, 1, true); inner.translate(0, .54, 0);
     // Lát trong hướng vào lòng bể; giữ một geometry/vật liệu trắng để gộp tĩnh như cũ.
     const ii = inner.index, nn = inner.attributes.normal;
     for (let i = 0; i < ii.count; i += 3) { const v = ii.getX(i + 1); ii.setX(i + 1, ii.getX(i + 2)); ii.setX(i + 2, v); }
@@ -19876,14 +19882,34 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     outer.dispose(); coping.dispose(); inner.dispose();
     pool.name = 'opera_fountain_basin'; pool.position.set(ftX, LAND_H, ftZ);
     scene.add(pool);
-    const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 0.9, 16),
+    // Một mesh phụ: chân đá sẫm và hai tầng bát trắng; màu đỉnh giữ đúng 1 call.
+    const footing = new THREE.CylinderGeometry(5.4, 5.4, .12, 32, 1, true); footing.translate(0, .06, 0);
+    const footTop = new THREE.RingGeometry(4.95, 5.4, 32); footTop.rotateX(-Math.PI / 2); footTop.translate(0, .12, 0);
+    const stem = new THREE.CylinderGeometry(.16, .24, 2.15, 16); stem.translate(0, 1.995, 0);
+    const bowl = (y, r) => new THREE.LatheGeometry([
+      new THREE.Vector2(.14, y-.26), new THREE.Vector2(r*.65, y-.19),
+      new THREE.Vector2(r, y-.04), new THREE.Vector2(r, y+.03),
+      new THREE.Vector2(r*.86, y+.03), new THREE.Vector2(.14, y-.14),
+    ], 32);
+    const details = [footing, footTop, stem, bowl(1.65, .95), bowl(2.7, .65)];
+    details.forEach((g, i) => {
+      const c = new THREE.Color(i < 2 ? 0x626a69 : 0xfdf6e0), n = g.attributes.position.count;
+      const colors = new Float32Array(n*3);
+      for (let j=0; j<n; j++) { colors[j*3]=c.r; colors[j*3+1]=c.g; colors[j*3+2]=c.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    });
+    const fountainStone = new THREE.Mesh(mergeGeometries(details), mat(0xffffff, {vertexColors:true}));
+    details.forEach(g => g.dispose());
+    fountainStone.name = 'opera_fountain_jet_stone'; fountainStone.userData.noMerge = true;
+    fountainStone.position.set(ftX, LAND_H, ftZ); fountainStone.receiveShadow = true; scene.add(fountainStone);
+    const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 0.9, 32),
       new THREE.MeshLambertMaterial({ color: 0x5ec8e8, transparent: true, opacity: 0.85 }));
     poolWater.name = 'opera_fountain_water'; poolWater.position.set(ftX, LAND_H + 0.47, ftZ);
     scene.add(poolWater);
-    const jet = new THREE.Mesh(new THREE.ConeGeometry(0.7, 4, 8),
+    const jet = new THREE.Mesh(new THREE.ConeGeometry(0.7, 5.2, 12),
       new THREE.MeshLambertMaterial({ color: 0xeafaff, transparent: true, opacity: 0.7 }));
     jet.name = 'opera_fountain_jet';
-    jet.position.set(ftX, LAND_H + 3, ftZ);
+    jet.position.set(ftX, LAND_H + 3.6, ftZ);
     scene.add(jet);
     jet.userData.dyn = true;
     updaters.push((dt, time) => { jet.scale.y = 0.8 + Math.sin(time * 3) * 0.2; });

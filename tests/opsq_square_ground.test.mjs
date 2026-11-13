@@ -27,6 +27,9 @@ test('OPSQ ring is frozen, simple, CCW and covers the open square', () => {
   }
   for(const [x,z] of [[17,115],[-7,45],[0,100],[-10,140],[40,120]])assert.ok(inOperaPlaza(x,z),`${x},${z}`);
   assert.ok(distance(ring,[17,115])>=8);
+  assert.equal(inOperaPlaza(-65,10),false,'do not overlap the 2.050 m lake ground');
+  assert.ok(inOperaPlaza(-64,20),'cover the former NW free edge');
+  assert.equal(inOperaPlaza(50,38),false,'NE edge stays under the road');
   for(const [x,z] of [[-120,130],[120,60],[0,-30]])assert.equal(inOperaPlaza(x,z),false);
   assert.equal(OPERA_PLAZA_DY,.045);
   assert.equal(footSurfaceLevel({ground:2,deck:-Infinity,terrain:2,plaza:true}),2.045);
@@ -88,6 +91,47 @@ test('OPSQ Quán Hoa keeps one textured core floor above the granite', () => {
   const src=fs.readFileSync('js/lm/quanhoa.js','utf8'),block=src.split('// ---------- NỀN LÁT:')[1].split('// ---------- 5 KI-ỐT')[0];
   assert.equal((block.match(/B\.quad\(/g)||[]).length,1);
   assert.ok(!block.includes('PY + .008'));
-  assert.match(block,/PY = 0\.065/);assert.match(block,/band\('core'\)/);assert.match(block,/B\.use\('qh_pave', paving\(\)\)/);
-  assert.doesNotMatch(block,/band\('near'\)/);
+  assert.match(block,/PY = 0\.065/);assert.match(block,/lodTier\('core'\)/);assert.match(block,/B\.use\('qh_pave', paving\(\)\)/);
+  assert.doesNotMatch(block,/lodTier\('near'\)/);
+});
+
+test('OPSQF C5 uses canonical surface keys while still catching replaced protected surfaces', () => {
+  const base=clean(),c=clean();
+  change(base,17,115,{0:19,3:hit(base,{mesh:'lmp_quanhoa_qh_pave_near',material:'qh_pave',y:2038})});
+  change(c,17,115,{0:19,3:hit(c,{mesh:'lmp_quanhoa_qh_pave',material:'qh_pave',y:2065})});
+  assert.equal(checkGround(c,{base}).stats.counts.C5,0);
+  change(c,17,115,{3:hit(c,{mesh:'lmp_other_qh_pave',material:'qh_pave',y:2065})});
+  catches(c,'C5',{base});
+});
+
+test('OPSQF preserved Opera steps bound the paving, but new coplanar overlaps still fail', () => {
+  const base=clean(),c=clean();
+  for(const f of [base,c])change(f,17,115,{3:hit(f,{mesh:'lmp_nhahat_stone',material:'lm_stone',y:2300})});
+  const r=checkGround(c,{base});
+  assert.equal(r.stats.counts.C1,0);assert.equal(r.stats.counts.C8,0);
+  change(c,16,115,{4:hit(c,{mesh:'new_overlap',y:2045})});catches(c,'C3',{base});
+  change(c,17,115,{3:hit(c,{mesh:'lmp_nhahat_stone',material:'lm_stone',y:2310})});
+  catches(c,'C5',{base});
+});
+
+test('OPSQF granite painter has distinct neutral slabs, strong joints and anisotropic sampling', async () => {
+  const {runInNewContext}=await import('node:vm');
+  const {localRandom}=await import('../js/rng_local.js');
+  const root=process.env.OPSQF_SOURCE_ROOT||'.';
+  const source=fs.readFileSync(`${root}/js/world.js`,'utf8');
+  const anchor='const sqTex = makeTex(256, 256,',at=source.indexOf(anchor);
+  assert.ok(at>=0,'granite painter exists');
+  const tail=source.slice(at+anchor.length),end=/\n\s*\}\);/.exec(tail);
+  const commands=[],g=new Proxy({}, {set(o,k,v){o[k]=v;commands.push([k,v]);return true;},get(o,k){return o[k]??((...args)=>commands.push([k,...args]));}});
+  runInNewContext('const paint='+tail.slice(0,end.index+end[0].lastIndexOf('}')+1)+';paint(g,256,256)',{g,localRandom,Math});
+  assert.ok(commands.some(c=>c[0]==='fillStyle'&&c[1]==='#a4a8a6'),'neutral darker granite');
+  const tones=commands.filter(c=>c[0]==='fillStyle'&&/^rgb\(/.test(c[1])).map(c=>c[1]);
+  assert.ok(new Set(tones).size>=8,'slabs vary independently');
+  for(const tone of tones){const rgb=tone.match(/\d+/g).map(Number);for(let i=0;i<3;i++)assert.ok(Math.abs(rgb[i]/[164,168,166][i]-1)<=.065,tone);}
+  const slab=commands.find(c=>c[0]==='rect');
+  const uvMetres=Number(/pos\.getX\(i\) \/ ([0-9.]+)/.exec(source)?.[1]);
+  assert.equal(uvMetres*slab[3]/256,4.2,'one slab spans 4.2 world metres');
+  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===3));
+  assert.ok(commands.some(c=>c[0]==='strokeStyle'&&/\.55/.test(c[1])));
+  assert.match(source,/sqTex\.anisotropy\s*=\s*TIER\s*>=\s*2\s*\?\s*8\s*:\s*1/);
 });

@@ -4,13 +4,14 @@ export const OPERA_PLAZA_RING = Object.freeze([
   [-32, -13],
   [29, -13],
   [43, 28],
+  [47, 40],
   [65, 58],
   [80, 140],
   [20, 156],
   [-47, 169],
   [-64.9, 85],
   [-64.9, 30],
-  [-50, 15],
+  [-64.9, 6],
 ].map(p => Object.freeze(p)));
 const PLAZA_BOUNDS = OPERA_PLAZA_RING.reduce((b, [x,z]) => [Math.min(b[0],x), Math.min(b[1],z), Math.max(b[2],x), Math.max(b[3],z)], [Infinity, Infinity, -Infinity, -Infinity]);
 export function inOperaPlaza(x, z) {
