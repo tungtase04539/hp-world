@@ -90,6 +90,11 @@ All numbers describe **Apple M5 Ultra CPU, not phone, not laptop**. The detailed
 tables, native availability and the ≤25 ms verdict are generated from the run
 JSON below and duplicated in `docs/RWIRE_REPORT.md`.
 
+Transfer MiB counts unique decoded dictionary buffers (1 MiB = 1,048,576 bytes).
+Residual JSON KiB measures main+FULL JSON with typed views replaced by byte-length
+markers; it includes descriptors, plans and faces, and excludes typed payload bytes,
+transfer lists, stats and bounds. One KiB is 1,024 bytes.
+
 <!-- RS2_MEASUREMENTS -->
 ## Local CPU measurements
 

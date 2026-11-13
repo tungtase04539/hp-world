@@ -2,13 +2,13 @@
 
 Delivered an unimported CPU decoder, hermetic fails-on-base tests, whole-corpus verifier and worker benchmark. Ring stays off. All 594 verified corpus rows pass exact byte/metadata comparison in Node LUT and native/LUT per-array SHA comparison in Chrome.
 
-Base: `194f5a7b33163f27693f21fbf68795b3a9a66194`. Branch: `mac/RWIRE`. Implementation/source checkpoint at report generation: `689239b2b0648df07bea7771d7f5d25341a24f9c` (the report is finalized in a subsequent commit on this branch). The attached RING_OPT_PLAN §2.2 RS2 and §2.4 K1/K2 were read; CLAUDE.md and relevant KNOWLEDGE.md sections were read. KNOWLEDGE.md remains read-only; the lesson is included below.
+Base: `194f5a7b33163f27693f21fbf68795b3a9a66194`. Branch: `mac/RWIRE`. Implementation/source checkpoint at report generation: `7a2bad3a8fc43d91304166d646367186766e26ed` (the report is finalized in a subsequent commit on this branch). The attached RING_OPT_PLAN §2.2 RS2 and §2.4 K1/K2 were read; CLAUDE.md and relevant KNOWLEDGE.md sections were read. KNOWLEDGE.md remains read-only; the lesson is included below.
 
 | Source file | SHA-256 |
 |---|---|
 | js/gfx/cityx/wire.js | 6682b3cf6756a96073bfb69c8d5f12f78422535ccfeb9338b06e4347c0544e3b |
 | tests/gfx_rs2_wire.test.mjs | 3e386cd0011ea451827b67cf203046efc6f8b2c40e85a536f4b92965d44bcd4e |
-| tools/gfx/rs2_wire_bench.mjs | 65362204ca2b714e30cc8b7ea408714e50688f74c3efe6cdf47210c8764390f7 |
+| tools/gfx/rs2_wire_bench.mjs | 9727096a09f7b79c1e2d8886bec20f7177570922ac871460ce6a3091ff2ebefa |
 | tools/gfx/rs2_wire_worker.mjs | ff88d5f8acac0ef743dccb49e6211f12888e59613c16120ca13cac8add03842b |
 
 ## Corpus and K2
@@ -176,9 +176,9 @@ All timing cells below are p50 / p95 / max milliseconds from five runs.
 - A3: full 594-row verification, no T+90 sampling fallback; 10 legacy passthrough checks pass.
 - A4: all-cell Node timing and 28-row Chrome timing complete with one warm-up and five samples each. Native Chrome SHA covers all 594 cells. Rendering twice from the same run files is byte-identical; docs JSON is 43038 bytes, SHA-256 `62393f45fd03c24fb1db12e85bc39222b55db8a77d8f47b798b5287ba650c732`.
 - A5: fixed 13-file regression list: 86 pass, 0 fail, 1 inherited skip, identical on BASE. The skip is XB3RFU roof capacity outside its --check path. i18n and brand CLIs both exit 0. Brand logs are byte-identical to BASE; i18n findings remain 9,071 with only owner-file census 1002→1003 from the new decoder.
-- Selector: pinned base, full=false, selected 390/1691; no full suite run. Initial bounded run reached 2400 seconds (exit 124) during server tests. Its four other groups completed 153 files (1815 pass, 22 fail, 13 skip). The selected 237-file server group is rerun through the same attached selector API, preserving concurrency=1. Final resumed TEST_SELECT line pending.
+- Selector: pinned base, full=false, selected 390/1691; no full suite run. Initial bounded run reached 2400 seconds (exit 124) during server tests. Its four other groups completed 153 files (1815 pass, 22 fail, 13 skip). The selected 237-file server group is rerun through the same attached selector API, preserving concurrency=1. Raw resumed line: `TEST_SELECT pass=2002 fail=5 files=237 ms=2543654 skip=4`. Aggregate of completed groups: `TEST_SELECT_AGGREGATE pass=3817 fail=27 files=390 skip=17 full=false`.
 
-Confirmed base/env controls: 22/22 failing test names and failure signatures match the detached pinned BASE. Zero unmatched failures so far. Comparison normalizes worktree paths and excludes elapsed time/PIDs; error messages, platform faults, assertion values and fixture issue lists remain checked. Full signatures are in base-env.json.
+All 27/27 selected failures match detached pinned-BASE test names and failure signatures. Zero unmatched failures. Comparison normalizes worktree/evidence paths and the /proc thread PID; it excludes elapsed time/PIDs but retains error messages, platform faults, assertion values, fixture issue lists and fuzzer failure categories. Full signatures are in base-env.json.
 
 | Selected file | Failures matching BASE | Reason | Evidence |
 |---|---:|---|---|
@@ -191,8 +191,11 @@ Confirmed base/env controls: 22/22 failing test names and failure signatures mat
 | tests/pages/build_pages.test.mjs | 2 | AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:; AssertionError [ERR_ASSERTION]: | base-pages.tap |
 | tests/pages/glb_parts.test.mjs | 1 | AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: | base-pages.tap |
 | tests/pages/nx83_release_fixture_lifetime.test.mjs | 3 | "event append barrier did not hold a live incomplete record", "input/helper missing before child completion"; AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | base-pages.tap |
+| server/test/i1a_economy.test.js | 1 | Error: ENOENT: no such file or directory, mkdtemp '/work/i1a-restart-XXXXXX' | base-server-i1a.tap |
+| server/test/i1e_internal.test.js | 1 | Error: ENOENT: no such file or directory, open '/proc/self/task/<pid>/children' | base-server-i1e.tap |
+| server/test/nx140_gateway_seq_fuzz.test.js | 3 | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:; AssertionError [ERR_ASSERTION]: {"failure":"child-rss-ceiling","caseName":"resource-baseline","faults":{"handlerThrows":0,"unhandledRejections":0,"uncaughtExceptions":0,"loggerErrors":0,"markers":[],"records":[]},"child":{"exitCode":1,"signal":null,"timedOut":false,"stdoutBytes":0,"stderrBytes":0,"runtime":{"node":"v24.22.2","arch":"arm64","args":["--expose-gc","--max-old-space-size=128","--max-semi-space-size=4","--v8-pool-size=1","--wasm-num-compilation-tasks=1","--liftoff-only"]}}} | base-nx140.tap, base-nx140-seeded-repeat.tap |
 
-Release-plan failures are inherited policy refusals; both BASE and candidate have exactly the same 837 errors. Native origin tests were attempted headless through gpulock and both timed out at the same shared lease. The release command test uses dry-run plus stub_wrangler. The Linux watchdog and I1e reproductions required cleanup of verified owned processes only; cleanup sources and PID/cwd/ancestry evidence are retained.
+Release-plan failures are inherited policy refusals; BASE and candidate retain exactly the same 837 errors. Native origin tests were attempted headless through gpulock and timed out at the same shared lease. Release guard tests use dry-run and stub_wrangler. The NX140 valid-sequence case passed its first BASE run, then naturally reproduced the candidate's child-rss-ceiling/resource-baseline failure on a BASE repeat; its two negative controls fail replay verification on both trees. No threshold, production code or test assertion was changed. The I1 failures reproduce missing /work and Linux /proc paths. Linux watchdog cleanup was limited to verified owned processes.
 
 Fence status: PASS. Changed and untracked paths are within the seven-file write set; protected source/content/mapdata bytes match the pinned base. Runtime grep finds only the decoder's own definition. Pages plan membership differs only by wire.js. Both plans retain 837 identical existing release refusals, with no added/removed errors. This is a read-only planner comparison; no release build is claimed. Details: fences.json and build-plan-*.json.
 
@@ -216,4 +219,4 @@ K1 first REF/LUT worker fields use Node timings; the native field is the Chrome 
 
 K1_INPUT RWIRE largest=14,-15 worker_ref_ms=69.952/82.628/82.628 worker_wire_native_ms=18.400/23.200/23.200(Chrome) worker_wire_lut_ms=27.169/29.359/29.359 chrome_ref_atob_ms_largest=162.300 chrome_worker_total_ms_largest=27.400 recv_clone_ms_largest=5.400 recv_clone_ref_ms_largest=9.000 transfer_mib_largest=4.365 residual_json_kib_largest=1679.416 K2=PASS cells=594/594
 K1_BRANCH_SUPPORT: b — consistent with b, not decisive (V0a decides); REF-shape clone median 9.000 ms ≤10, p95/max 11.000 ms. a/c/d=n/a: no three.js, upload, memory or tris measured.
-STATUS: NO-GO: final selected regression and fences pending
+STATUS: GO
