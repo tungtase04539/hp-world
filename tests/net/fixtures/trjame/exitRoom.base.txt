@@ -1,0 +1,25 @@
+  function exitRoom(a,next=a.next) {
+    const chain=routeFor(a,next);if(!chain)return {ok:false,free:0,need:Infinity};
+    const ee=graph.edges[a.e],en=graph.edges[next.e],entryLane=laneOf(a,ee,a.dir),exitLane=chain[0].lane;
+    const pw=vehicleWidth(ee)/lanes(ee,a.dir),nw=vehicleWidth(en)/lanes(en,next.dir),left=vehicleLeft(en)+exitLane*nw,half=a.type==='car'?1.05:.5;
+    const firstLat=Math.max(left+half+.15,Math.min(left+nw-half-.15,left+.5*nw+(a.latCur-vehicleLeft(ee)-(entryLane+.5)*pw)*nw/pw));
+    const profile=routeProfile(a,chain,firstLat),aw=a.type==='car'?1:.48;let result;
+    for(let i=0;i<chain.length;i++){
+      const {ref,lane}=chain[i],e=graph.edges[ref>>1],lat=profile[i].lat;
+      const release=Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*e.L),need=i===chain.length-1?release+body(a):Math.min(e.L-1,body(a));
+      let free=e.L,tail=null;
+      for(const b of roadVehicles.get(ref)||[]){
+        if(b===a)continue;
+        // Until its rear clears the curve, a body can sweep across a neighbour's lateral band.
+        if(b.s>(b.prevRb||6)+vehicleHalfLength(b)+1&&Math.abs(lat-b.latCur)>=aw+(b.type==='car'?1:.48)+.3)continue;
+        const room=b.s-vehicleHalfLength(b);if(room<free){free=room;tail=b;}
+      }
+      for(let ln=0;ln<lanes(e,ref&1);ln++)for(const b of pendingByLane.get(laneKey(ref,ln))||[]){
+        if(b===a)continue;const bm=pending.get(b);
+        if(bm?.lat!=null&&Math.abs(lat-bm.lat)>=aw+(b.type==='car'?1:.48)+.3)continue;
+        free-=body(b);
+      }
+      result={ok:free>=need,free,need,tail,ref,lane,lat};if(!result.ok)return result;
+    }
+    return result;
+  }
