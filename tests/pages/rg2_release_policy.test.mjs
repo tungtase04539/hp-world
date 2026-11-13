@@ -46,6 +46,9 @@ test('RG2F Do Son requires its executable guard and the unchanged default-off lo
   }
   missingDoson(doson(dosonSource.replace(dosonGate,'')+'\nfunction unrelated(){'+dosonGate+'}'));
   missingDoson(doson(dosonSource.replace("from './doson_loader.js'","from './other_loader.js'")));
+  const searchDefault="search = globalThis.location?.search ?? ''";
+  assert.ok(dosonSource.includes(searchDefault));
+  missingDoson(doson(dosonSource.replace(searchDefault,"search = '?doson=1'")));
   for(const [before,after] of [["search = ''","search = '?doson=1'"],["=== '1'","=== '0'"],["DOSON_FLAG = 'doson'","DOSON_FLAG = 'other'"],["return new URLSearchParams(search).get(DOSON_FLAG) === '1';","return true;"]]) {
     assert.ok(dosonLoaderSource.includes(before));missingDoson(doson(dosonSource,dosonLoaderSource.replace(before,after)));
   }

@@ -16,6 +16,7 @@ const DOSON_LOADER = 'js/doson_loader.js';
 const syntax = node => JSON.stringify(node, (key, value) => ['start', 'end', 'loc', 'raw'].includes(key) ? undefined : value);
 const dosonPolicy = parse("export const DOSON_FLAG='doson';export function dosonEnabled(search=''){return new URLSearchParams(search).get(DOSON_FLAG)==='1';}").body.map(syntax);
 const dosonGuard = syntax(parse('async function boot(){if(!dosonEnabled(search))return null;}').body[0].body.body[0]);
+const dosonSearch = syntax(parse('async function boot({search=globalThis.location?.search??""}){}').body[0].params[0].properties[0]);
 const identifierCount = (ast, name) => {
   let count = 0;
   walk(ast, node => { if (node.type === 'Identifier' && node.name === name) count++; });
@@ -75,6 +76,9 @@ function dosonDeferred(text, paths) {
       n.specifiers.some(s => s.type === 'ImportSpecifier' && s.imported.name === 'dosonEnabled' && s.local.name === 'dosonEnabled'));
     const boot = body.find(n => n.type === 'ExportNamedDeclaration' && n.declaration?.id?.name === 'createDoson')?.declaration;
     if (!imported || boot?.type !== 'FunctionDeclaration' || !boot.async || boot.generator || syntax(boot.body.body[0]) !== dosonGuard) return [];
+    const search = boot.params.length === 1 && boot.params[0].type === 'ObjectPattern' &&
+      boot.params[0].properties.filter(p => p.type === 'Property' && !p.computed && p.key.name === 'search');
+    if (!search || search.length !== 1 || syntax(search[0]) !== dosonSearch) return [];
     if (identifierCount(boot, 'dosonEnabled') !== 1) return [];
     // Both literal fetches must be in the guarded function's own top-level body.
     const reads = boot.body.body.slice(1).flatMap(n => n.type === 'VariableDeclaration' ? n.declarations : [])
