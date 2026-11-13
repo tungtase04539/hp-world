@@ -1,0 +1,83 @@
+{
+  "base": "295ade75dce4e11f32f1f8eb3e14d85db3cbabae",
+  "sha": "808a5705e8ecc8c8480e2c4a58551b7d19e46c1002b28be850f61cb49973fb13",
+  "calls": 8028,
+  "sections": {
+    "nametags.vi": {
+      "calls": 328,
+      "sha": "2dd16dd3ca037c7b8d511958ebe0d6c7c45da244359b07cdb1f3575f05b97776"
+    },
+    "nametags.en": {
+      "calls": 328,
+      "sha": "1d921beda6bc8fd74d4152756c6f1821e9e4505027775154c0349ef2fb3dc36a"
+    },
+    "club_world": {
+      "calls": 6,
+      "sha": "398498594c790fdbff766652d5cb5b8dabdf476375dcaf6024c8b18fd37debd2"
+    },
+    "quan": {
+      "calls": 2,
+      "sha": "c760ebedabde0214e16097a21f5473152dd9831c0ab15312336864a94ac69f15"
+    },
+    "entrances": {
+      "calls": 74,
+      "sha": "d5a48375f73c2f17be8eb6b6137357db8de2bf1271448afe6d9c3489ff0927c4"
+    },
+    "scene.club.vi": {
+      "calls": 7,
+      "sha": "a99af205f3399bc2cd87a572fac622d8ffde210bcd8d852b9b777d84ae4520cc"
+    },
+    "scene.club.en": {
+      "calls": 7,
+      "sha": "5280a1e034a548031339185f9b4fb4e4e7da30047a5b219d494bd61d4092c252"
+    },
+    "scene.shop": {
+      "calls": 2,
+      "sha": "3bc7884e99b28be7597b2e7595f8a4f3c7fa153c08105e28b89db3927cafe2ee"
+    },
+    "scene.mall": {
+      "calls": 16,
+      "sha": "cab6b505a4179c4c0fa4999d9acbd4532df88f9f466fbc5e5f7d92ebfdf82cf9"
+    },
+    "shop4": {
+      "calls": 4,
+      "sha": "1f5aa3390841dbbe9e90e0292dc1bbb9107116b296ecfd58a0a24424cd1527bb"
+    },
+    "chosat.chosat_1A": {
+      "calls": 749,
+      "sha": "1547b4e174095f2e3c0cab3e6c713ba94fc7a06ff7b0b721eac5982e4fbaeca1"
+    },
+    "chosat.chosat_1B": {
+      "calls": 979,
+      "sha": "e0f7a2832d9db7762bcabfe321600d98f8752b9b254f6aa08cb9c02a46fa1290"
+    },
+    "chosat.chosat_1C": {
+      "calls": 973,
+      "sha": "4c8df7204f50ecbbe925ecd156892043ec4922e36d9af9d7ce47d529f3057f74"
+    },
+    "chosat.chosat_2A": {
+      "calls": 979,
+      "sha": "0d98b8aa5ead0256a534d3eb2d73f153e326a48b4bcf5b799709b0345e3c63a2"
+    },
+    "chosat.chosat_2B": {
+      "calls": 831,
+      "sha": "06c19ef8e68f019423caa39b5bfec1249325ce0ec948a07fdbb659b2c576f0eb"
+    },
+    "chosat.chosat_2C": {
+      "calls": 825,
+      "sha": "7facce010d60be093094692759126be1226b421a8717fd31e584b21223e54b02"
+    },
+    "nhahat.nhahat_sanh": {
+      "calls": 637,
+      "sha": "0feb93858e3900a05ab879cf6021b73b90dd9df52ed6e781c73bb4d1e0e0de7e"
+    },
+    "nhahat.nhahat_khan_phong": {
+      "calls": 1267,
+      "sha": "dc0850c103efca0f507dd89bc9bb168ce81512eb33dfda871f4c8e13161a3c12"
+    },
+    "postcard": {
+      "calls": 14,
+      "sha": "20011464357ca7cdda110cfbaa47f4d32e1922aecb5e7248185d33113508b0a6"
+    }
+  }
+}

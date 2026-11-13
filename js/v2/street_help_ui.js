@@ -1,3 +1,4 @@
+import {v2Online,v2NpcAccount} from './net_binding.js';
 import { v2Requested } from './flag.js';
 import * as registryModule from './registry.js';
 import { streetEventsAt } from '../shared/v2/world/street.js';
@@ -5,7 +6,7 @@ import { streetHelpLead } from '../shared/v2/world/street_help.js';
 import { zoneOf } from '../shared/v2/world/objects.js';
 import { createSoloStreetHelp, listSoloStreetHelpSuccesses } from './solo/street_help.js';
 
-const identity = game => game.net?.online === true ? game.net.economyAccountId?.() : game.net?.hudIdentity?.().playerId ?? 'solo';
+const identity = game => v2NpcAccount(game);
 const enabled = game => typeof game.v2?.getV2Enabled === 'function' ? game.v2.getV2Enabled() === true :
   game.v2?.buildFlag === true || v2Requested(game.v2?.search ?? globalThis.location?.search ?? '');
 const occurrenceKeys = ['id', 'type', 'zone', 'gameDay', 'startHour', 'endHour'];
@@ -29,7 +30,7 @@ export function startStreetHelpUI(game, options = {}) {
   const { ctx, hooks, registry = registryModule, whenV2Ready = registryModule.whenV2Ready,
     document: doc = globalThis.document, fetch: fetchJSON = globalThis.fetch } = options;
   if (!enabled(game) || !ctx?.prompt || !hooks?.on) return Object.freeze({ dispose() {} });
-  const online = game.net?.online === true, accountId = identity(game);
+  const online = v2Online(game) === true, accountId = identity(game);
   if (typeof accountId !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(accountId)) return Object.freeze({ dispose() {} });
   const promptIds = new Set(), releases = [], finished = new Set();
   let disposed = false, active = null, binding = null, content = null, probingModal = false;
@@ -45,7 +46,7 @@ export function startStreetHelpUI(game, options = {}) {
     if (disposed) return false;
     let live = false;
     try {
-      live = enabled(game) && (game.net?.online === true) === online && identity(game) === accountId &&
+      live = enabled(game) && (v2Online(game) === true) === online && identity(game) === accountId &&
         (!binding || binding.current() === true);
     } catch { /* A failed lease is terminal. */ }
     if (!live) dispose();

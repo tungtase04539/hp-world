@@ -423,7 +423,7 @@ test('NX27 setup failure, pending abort, account switch and I1 abort release geo
     await new Promise(resolve=>setTimeout(resolve,20));control.abort();unblock();await assert.rejects(pending,/account_changed|unavailable/);
     assert.equal(Object.hasOwn(next.game,'shop4Geometry'),false);assert.deepEqual(next.registry.features(),[]);
   }finally{unblock();globalThis.fetch=saved;}
-  const f=await soloFixture(),provider=f.game.shop4Geometry;f.game.net={online:true,economyAccountId:()=> 'changed'};
+  const f=await soloFixture(),provider=f.game.shop4Geometry;f.game.net={online:true,cfg:{v2:true},economyAccountId:()=> 'changed'};
   assert.equal(f.shop.command(intent('buy_cart')).code,'session_unavailable');assert.equal(provider.sidewalk(-6,57.5),false);f.solo.dispose();
   const signal=new AbortController(),last=await soloFixture({signal:signal.signal}),lastProvider=last.game.shop4Geometry;
   signal.abort();assert.equal(lastProvider.sidewalk(-6,57.5),false);assert.equal(last.solo.current(),false);
@@ -439,7 +439,7 @@ test('NX27 off defaults load no new geometry, touch no game hooks/store/wallet, 
 
 test('NX27 online phone remains authoritative and sends only the unchanged G8 intent, without acquiring local geometry',async()=>{
   const registry=createV2Registry();registry.init({v2:{buildFlag:true}});let calls=0;
-  const game={v2:registry,net:{online:true,economyAccountId:()=> 'online-fixture'}};
+  const game={v2:registry,net:{online:true,cfg:{v2:true},economyAccountId:()=> 'online-fixture'}};
   Object.defineProperty(game,'shop4Geometry',{get(){throw Error('online_geometry_read');}});
   const ready={content,current:()=>true,ports:{account:'online-fixture',request:async request=>{calls++;assert.deepEqual(Object.keys(request.body).sort(),['kind','lotId','requestId']);return {ok:true,data:{ok:false,code:'place_invalid'}};}}};
   const api=await prepareShop4({game},{},ready),body=intent('place_cart',{lotId:'lot.k1.cart_fixture_1'});

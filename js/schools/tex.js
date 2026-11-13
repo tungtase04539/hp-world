@@ -13,17 +13,29 @@ export function texBudget(tier) {
   return { canvases, bytes, MiB: bytes / 1048576 };
 }
 
-export function createSchoolAtlas({ tier, createCanvas = (w, h) => {
+export function schoolAtlasLayout(tier, { compact = false } = {}) {
+  const { canvases: [{ w, h: fullHeight }] } = texBudget(tier);
+  const h = compact && tier === 1 ? 384 : fullHeight, cellPx = w / 4, rows = h / cellPx;
+  const origin = slot => Object.freeze([slot % 4 / 4, 1 - (Math.floor(slot / 4) + 1) / rows]);
+  const cells = {};
+  for (let i = 0; i < LEVELS.length; i++) {
+    const slot = tier ? i * 2 : i;
+    cells[LEVELS[i]] = Object.freeze({ day: origin(slot), ...(tier ? { night: origin(slot + 1) } : {}) });
+  }
+  cells.lc = cells.thpt;
+  cells.yard = origin(tier ? 10 : 5); cells.white = origin(tier ? 11 : 6);
+  return Object.freeze({ tier, w, h, cellPx, rows, cells: Object.freeze(cells) });
+}
+
+export function createSchoolAtlas({ tier, compact = false, layout = schoolAtlasLayout(tier, { compact }), createCanvas = (w, h) => {
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h; return canvas;
 }, createTexture = canvas => new THREE.CanvasTexture(canvas) }) {
-  const { canvases: [{ w, h }] } = texBudget(tier);
+  const { w, h, cellPx, rows, cells } = layout;
   const canvas = createCanvas(w, h);
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new TypeError('school atlas: missing 2d context');
-  const cellPx = w / 4, rows = h / cellPx, cells = {};
-  const origin = slot => Object.freeze([slot % 4 / 4, 1 - (Math.floor(slot / 4) + 1) / rows]);
   const rect = (slot, x, y, width, height, color) => {
     ctx.fillStyle = css(color);
     ctx.fillRect((slot % 4 + x) * cellPx, (Math.floor(slot / 4) + y) * cellPx, width * cellPx, height * cellPx);
@@ -48,11 +60,8 @@ export function createSchoolAtlas({ tier, createCanvas = (w, h) => {
         night ? shade(style.trim, .25) : [style.trim, style.roof.color, style.wall][band % 3]);
     };
     draw(slot, false);
-    cells[lv] = { day: origin(slot) };
-    if (tier) { draw(slot + 1, true); cells[lv].night = origin(slot + 1); }
-    Object.freeze(cells[lv]);
+    if (tier) draw(slot + 1, true);
   }
-  cells.lc = cells.thpt;
   const yardSlot = tier ? 10 : 5, whiteSlot = yardSlot + 1;
   const yardColor = shade(styleFor('voc').wall, .8), lineColor = styleFor('voc').trim;
   rect(yardSlot, 0, 0, 1, 1, yardColor);
@@ -60,7 +69,6 @@ export function createSchoolAtlas({ tier, createCanvas = (w, h) => {
     rect(yardSlot, x, y, rw, rh, lineColor);
   }
   rect(whiteSlot, 0, 0, 1, 1, 0xffffff);
-  cells.yard = origin(yardSlot); cells.white = origin(whiteSlot);
   const texture = createTexture(canvas);
   texture.name = 'lmp_school_atlas';
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -70,7 +78,7 @@ export function createSchoolAtlas({ tier, createCanvas = (w, h) => {
   texture.generateMipmaps = true;
   texture.needsUpdate = true;
   let disposed = false;
-  return { texture, cells: Object.freeze(cells), cellPx, dispose() {
+  return { texture, cells, cellPx, layout, dispose() {
     if (disposed) return;
     disposed = true; texture.dispose();
   } };

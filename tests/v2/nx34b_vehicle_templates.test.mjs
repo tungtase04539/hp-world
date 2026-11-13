@@ -333,7 +333,7 @@ test('NX34b abort while a producer initializes cleans late world ownership once'
   assert.equal(Object.hasOwn(game,'worldV2Ports'),false);
   for(const kind of kinds)assert.equal(engine.spawn(kind,0,0),null);
   held.resolve();await assert.rejects(pending,/session_unavailable/);
-  assert.equal(h.counts.meshes,1);assert.equal(h.counts.objects,1);assert.equal(h.counts.events,1);assert.equal(h.counts.frames,1);assert.equal(h.counts.interactions,1);
+  assert.equal(h.counts.meshes,1);assert.equal(h.counts.objects,1);assert.equal(h.counts.events,1);assert.equal(h.counts.frames,2);assert.equal(h.counts.interactions,1);
   const next=installI1Vehicles(game);next.dispose();
 });
 

@@ -1,0 +1,39 @@
+{
+  "club": {
+    "notice_default": "Hội phố mình · Club gathering",
+    "level": "★ {level}",
+    "label_default": "Hội",
+    "bulletin": {
+      "vi": "Bảng tin Hội",
+      "en": "Club bulletin"
+    },
+    "welcome": "Welcome to the club headquarters."
+  },
+  "stall_default": {
+    "vi": "Quán",
+    "en": "Stall"
+  },
+  "shop_types": [
+    "CƠM",
+    "PHỞ",
+    "BÚN",
+    "BÁNH ĐA CUA",
+    "CÀ PHÊ",
+    "TRÀ CHANH",
+    "TẠP HOÁ",
+    "THỜI TRANG",
+    "ĐIỆN THOẠI",
+    "NHÀ THUỐC"
+  ],
+  "mall_entrance": "TT THƯƠNG MẠI",
+  "mall": "Trung tâm thương mại",
+  "mall_zones": [
+    "THỜI TRANG",
+    "SIÊU THỊ",
+    "KHU ẨM THỰC",
+    "KHU VUI CHƠI",
+    "SÂN KHẤU SỰ KIỆN",
+    "ĐIỆN THOẠI"
+  ],
+  "shop_default": "Cửa hàng"
+}

@@ -48,7 +48,7 @@ for (const loss of ['account', 'mode', 'flag', 'dispose']) test('NX150 pending r
   const f = await session(); t.after(() => f.dispose()); let release;
   const world = await boot(f, { whenV2Ready: () => new Promise(resolve => { release = resolve; }) }); t.after(() => world.dispose());
   const running = action(f).run(); assert.ok(mounted(f)); const writes = f.storage.writes.length;
-  if (loss === 'account') f.setAccount('B'); if (loss === 'mode') f.game.net.online = true;
+  if (loss === 'account') f.setAccount('B'); if (loss === 'mode') { f.game.net.cfg = { v2: true }; f.game.net.economyAccountId = () => 'A'; f.game.net.online = true; }
   if (loss === 'flag') f.game.v2.search = '?v2=0'; if (loss === 'dispose') world.dispose();
   f.h.frame(); assert.equal(mounted(f), null); release(f.ready); await running;
   assert.equal(f.storage.writes.length, writes); assert.equal(f.fetches.length, 0); assert.equal(f.store.get('v2.street_help:A'), undefined);
@@ -116,7 +116,7 @@ async function onlineFixture() {
   const f = await session(), authorityStore = createLocalSoloStore({ storage: null });
   const authority = createSoloStreetHelp({ store: authorityStore, accountId: 'A', current: () => true, data, now: f.now,
     position: () => f.game.pState.pos, weather: () => false });
-  f.game.net.online = true; f.game.net.economyAccountId = () => 'A';
+  f.game.net.cfg = { v2: true }; f.game.net.online = true; f.game.net.economyAccountId = () => 'A';
   f.game.worldV2Ports.uiState = () => ({ minigame: f.game.ui.isAnyModalOpen(), dialogue: false });
   const wire = [], control = { missing: false, release: null, holdSubmit: false };
   const ports = createI1ClientPorts(f.game, { config: { http: 'http://127.0.0.1:1' },
@@ -173,10 +173,10 @@ test('NX150 UI reports successful help as session-only after a storage write fai
   assert.equal(f.store.status().persistent, false); assert.ok(f.messages.some(message => /chỉ lưu tạm trong phiên này/.test(message)));
 });
 
-test('NX150 online help requires a captured account before installing prompts or resolving readiness', () => {
-  for (const accountId of [undefined, null, '', 7, ' ', 'A/B']) {
+test('NX150 declared server help rejects invalid non-null accounts before installing prompts or resolving readiness', () => {
+  for (const accountId of ['', 7, ' ', 'A/B']) {
     const effects = () => assert.fail('unbound online UI side effect');
-    const handle = startStreetHelpUI({ v2: { search: '?v2=1' }, net: { online: true, economyAccountId: () => accountId } },
+    const handle = startStreetHelpUI({ v2: { search: '?v2=1' }, net: { cfg: { v2: true }, online: true, economyAccountId: () => accountId } },
       { ctx: { prompt: {} }, hooks: { on: effects }, document: new Proxy({}, { get: effects }), whenV2Ready: effects });
     handle.dispose();
   }

@@ -1,116 +1,95 @@
-# RSURF — bề mặt dùng chung A/B (2026-11-13)
+# RSURFR — bề mặt hai phía mọi cổng vành B
 
-GO cho bộ công cụ Node ngoại tuyến và test RSURF. Wave 2 vẫn OFF. Phạm vi commit gồm đúng 6 file trong WRITE_SET; Incidental: none. Không thay runtime hoặc content đã phát hành.
+Ngày chạy: 2026-11-13. Nhánh: mac/RSURFR. Công cụ Node ngoại tuyến trên Apple Silicon; Ring O0 vẫn OFF. Không push, deploy, cài đặt, network, paid API, browser/GPU gate riêng hoặc child agent.
+
+Kết quả chức năng: 558/558 FACING ports có mặt đúng class ở cả hai phía. Hai reject ports và tám cell C3 đã được sửa. Chưa đạt toàn bộ nghiệm thu vì MAC_ATTACH không có CSV Overture đã ghim hoặc partitions RSURF để đo full-cell timing theo mật độ nhà thật. Đã hỏi đường dẫn đầu vào qua câu hỏi bất đồng bộ; không tìm/đọc thư mục ngoài phạm vi được giao. Số đo adapter với rows rỗng dưới đây được ghi riêng, không thay số full R2 và không dùng làm projection.
 
 ## Nguồn và hợp đồng
 
-- BASE/HEAD lúc bắt đầu: `194f5a7b33163f27693f21fbf68795b3a9a66194`; dùng base ghim này cho mọi đối chứng, không dùng local noibo.
-- `tools/gfx/ring_lib/surface.mjs` SHA-256: `259dadbeff28237542de2ddeddcca9a160ed7ad81bbc2d436f4f17737e5d54ff`.
-- CSV MAC_ATTACH SHA-256: `32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11` (đúng pin). `.source.json` SHA và hai bản selector nằm trong `source-shas.json`; hai selector byte-identical.
-- 14/14 REQUIRES/REQUIRES_NOT/input checks đạt trên BASE (`requires.json`). Census importer ở BASE không có kết quả (`census.txt`).
-- 423 entries toolShas, 107 đường dẫn độc lập, giữ nguyên byte so BASE. Bốn manifest pin NW đã stale trên BASE: material_residency, materials, cards_data, source_text_context; không repin hoặc sửa các file đó (`pins.json`).
-- Fixture R0 58436 byte, được test tái trích từ logical roads/graph/water/features/sectors hiện có; không dùng CSV trong test hermetic.
+- BASE duy nhất: 35f7005f8ab3305ea7126ab2e4c3a51d706ba183; không diff local noibo.
+- surface.mjs trước: 259dadbeff28237542de2ddeddcca9a160ed7ad81bbc2d436f4f17737e5d54ff
+- surface.mjs sau: b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34
+- Tool vendored read-only: cf71f403fec622c1cb19a07fd2388b56951f82650d0ca85e5b55ee4b5c58f6ca.
+- Acceptance harness read-only: 8c85d53812f66d07bc5b7009ed7edf63a92162827b6b81d1b8783ca9266ccc23.
+- A0: REQUIRES/REQUIRES_NOT kiểm bằng RegExp m trên git show BASE; 15 kiểm tra kể cả hai SHA đều PASS (requires.json). Không chép tool/harness vào checkout.
+- A1: census trước chỉnh sửa ở census.txt; 107 đường dẫn toolShas lưu cả pin và SHA byte thực tại BASE trong pins.json. Không sửa các pin đang lệch ở BASE.
 
-## API và hành vi
+## C1–C4 và cách sửa
 
-`ringTerrain` dùng đúng exports/args partition: roadIndex với ROADS_DT + R0 roads/ngõ, joinIndex, groundHeightNoDeck, LM_POLY và WORLD. Flags terrainWet/osmWet/outsideWorld khớp makeRecord. `ringSurfaceCell` chỉ nhận key/R0/terrain, giữ nguyên polyline đầu vào có bbox gặp ô + halo, không phân quadrant. Ground bắt đầu bằng lưới 3.600 đỉnh, aFp version và normals dùng bước 15 m; roads/sidewalk qua buildRoadNet, alleys/nav/kerbs qua detailContext + tileSurfaces. Props rỗng, không thêm relief, tint hoặc paint. Nước dùng SURFACE.soil theo height<1 và isWater lõi; không thêm mesh nước.
+C1: source graph không phải class road. Way 972560184 của reject nw seam:00087504a170b1f6ac264595 là h0/alley. Trong 558 FACING có 170 port source=graph nhưng class R0 là alley. portSurfaceKind(port,{ringData,r0}) là hàm thuần: bridge → deck; source alley/alleys → alley; còn lại lấy wayId, roadId hoặc số đầu edgeId sau prefix graph:/road:/alley:, xét R0 alleys hoặc graph /^h/. sampleSurfaceY thêm kind alley, đúng authored ground class: cả ba đỉnh ≥3600 và aFac.z===0. Test đối chiếu view của tool tại hai cell; các kind cũ giữ cách raycast.
 
-Roadnet R=1600, T=450, emitRadius=10900. Tam giác chạm nước ngoài deck được thay bằng phần giao với union dải deck; nội suy barycentric giữ mặt phẳng/thuộc tính và phần đã nhận được trừ trước khi xử lý dải tiếp theo. Phần không có deck bị bỏ có diagnostics. roadOverWater đo lại bảy điểm mỗi triangle cuối, bằng 0 ở các ô nghiệm thu.
+C2: raw roadnet của -12,7 có minX=-5404.119140625, vượt biên -5400; tại reject sw 01301338ef24aedfbafb628b (-5400,3295.3875) khoảng cách raw triangle của -12,7 là 0, của -13,7 là 3.6123537751024513 m (pre.json). Lấy một tile làm mất cùng primitive ở phía bên kia. Bây giờ lấy mọi tile sau xử lý deck/nước, thứ tự tile key binary rồi triangle gốc, cắt polygon theo bốn mặt cell square, nội suy toàn bộ attribute. Bỏ diện tích 3D bằng 0 trên tọa độ Float32 thực sự sẽ pack; regression bắt được sliver -15,0 chỉ co về diện tích 0 khi pack. meshTriangles và roadOverWater đếm mesh sau cắt, fallback nước chỉ đếm phần giao cell.
 
-`sampleSurfaceY` ray top-most cho road/sidewalk/ground/deck, ngoài mặt trả null. `measureRingCell`/`processRingCell` vắng surface delegate nguyên hàm cũ; có surface dùng region view thay cells, giữ nguyên tuples/fronts của measureCell. readHalo/readRows/context/null→Infinity có đối chứng thực. Tài liệu sử dụng R2xR/RSEAM/R1e: `docs/ring/RSURF.md`.
+C3: tám null cell và 45 port được tái hiện chính xác trước chỉnh sửa. Raw probe làm rõ một chi tiết khác mô tả laptop: way h0 761247278 dài 4,6 m CÓ 10 triangle khi chạy riêng (20 triangle trong halo có hai deck); cap Float32 lệch điểm nguồn khoảng 0,0001 m, nên ray tại endpoint không hit và RSURF gắn nhãn empty emission. Không giả vờ raw roadnet hoàn toàn rỗng. Cùng nhánh reject đó cũng bao gồm trường hợp trim nuốt dải. Khi profile supported thiếu hit, phát strip theo polyline R0, bước ≤3 m, rộng theo graphRoad/roadHW, y=max(height,2)+ROAD_TOP+0.004*rank, cap dư 0,001 m để pack giữ endpoint. Profile lấy lại top từ triangle thật và bù đúng +0,11 m của makeDeckIndex. Supported deck co về một điểm có cap dài 0,05 m quanh nguồn. Không thay tolerance. Test kiểm đúng từng way của cả tám cell, gồm way residential 934385898 (không phải mọi case C3 đều h*), cùng short/collapsed deck, viaduct và layer>1.
 
-Pack/types chép nguyên hai dòng từ gen_cityx, SHA-256 `f8f46a09bffdded44b06c356967d6ba05f9e875a27cc861ad667ed1b2fc809c6`, có roundtrip mọi mesh của 5_5.json.gz. Nợ adapter được phép: callback roadEmission không nhận baseCells/rows đã dimension, nên chép nguyên dimensions, function SHA `9689a24c350454b1dbc7975235b702cccd7c0852d772b5902e8831e3ff96ecd8`; test ghim nguyên văn và so tuples thiếu survey dimensions.
+C4: c4_evidence.json liệt kê đủ 11 both-missing ban đầu và một port lộ ra sau khi C3 mở cell. Mọi điểm đều trên R0 way đúng class, khoảng cách gần nhất tối đa 0,000000231 m khi xét cả graph; host.json = []. Không patch/skip/relax port hoặc R1 data.
 
-## Tolerance, deck và unsupported
+| Way / nhóm port | Số port | Nguyên nhân và sửa |
+| --- | ---: | --- |
+| 174774574, nw seam:73d92ab553b24f1c83f4ed6e | 1 | R0 roads bỏ way đã phủ bởi ROADS_DT; graph còn extension. Phục hồi phố thiếu từ graph R0. |
+| 1343437770, ne tại [6300,-126.6] | 2 | Terrain mask báo nước, OSM-dry; wet-triangle omission xóa road. |
+| 240893276, se tại [6300,518.5] | 2 | Midpoint nước khiến tileSurfaces bỏ toàn alley segment. |
+| 755986892, se tại [6300,472.4] | 2 | Cùng midpoint suppression. |
+| 933832357, se tại [2700,5686.3] | 2 | Cùng midpoint suppression. |
+| 743185509, sw tại [-4950,3702.8] | 2 | Cùng midpoint suppression. |
+| 241457648, nw seam:ce49d36b86af5f60824a500f | 1 thêm | Trước là cell-null; sau C3 còn graph-only road và terrain mask nước. |
 
-RING_SEAM_TOLERANCE được freeze: endpointM = 1/20 + 0.1 ≈ 0.15 m; heightM = 0.03 + 2^(floor(log2(10900))-23) = 0.0309765625 m. Nguồn: vkey roadnet 1/20 m, grid R0 0.1 m, band lift gen_cityx 0.03 m, float32 quantum 0.0009765625 m.
+Corridor chỉ được giữ khi R0 graph không cầu chứng thực inventory roads/alleys và osmWet=false tại điểm kiểm. Dùng bề rộng lòng/vỉa thật; không dựa port ID hoặc R1 point. Terrain height/isWater/terrainWet/osmWet và plane nước giữ nguyên; corridor không trở thành deck. Đường ướt thiếu graph, hoặc thật sự OSM-wet, vẫn bỏ như cũ (test cũ và regression mới cùng kiểm). 6290 triangle roads trong phạm vi audit còn chạm terrain-water ngoài deck được công khai bằng terrainWaterRoadTriangles; roadOverWater kiểm phần không có deck/corridor hợp lệ vẫn bằng 0. Đây là quy tắc bề mặt ngoại tuyến, không chứng nhận bờ sông hoặc hình ảnh runtime.
 
-Toàn graph có 456 bridge edges / 443 ways: theo metadata, supported 427 edges / 415 ways (br=yes, layer≤1); unsupported 29 edges / 28 ways (1 viaduct edge, 28 layer>1 edges). Empty emission được kiểm thêm theo ô, không suy toàn vành đã phát hình học. 12 ô đo đều unsupported=[] (`deck-counts.json`, `timing-1.json`).
+## Nghiệm thu cổng
 
-Deck pts [x,z,roadTopY] cách ≤3 m, Y lấy từ triangle đường sau xử lý; makeDeckIndex kind=deck tự cộng .11 nên profile trừ đúng .11. Viaduct/layer>1/empty emission trả unsupported với wayId/reason và cell:null tại ô đường thực sự chạm, không throw; halo-only không làm hỏng ô. Hai neo thực -14,10 (425523898) và 13,4 (240892516): 98 mẫu tim trong ô, 0 miss, chênh road/deckTop tối đa 0 m (`deck-oracle.json`).
+RSURFR_PORTS: 558/558 ok=558 nullCells=0 kind=surface.mjs#portSurfaceKind
+RSURFR_PROBE: 4/4 ok=4 nullCells=0 kind=surface.mjs#portSurfaceKind
 
-## Gates và kết quả
+BASE: 302/558; both-missing=11, cell-null=45 (8 cell), one-side:r1=100, one-side:r2=100. Probe 3/4, đúng precondition trước sửa. Harness cuối kindVsR0Rule=0; dxz max/p95=0/0 m; dy max/p95=0.0017/0.0015 m (giá trị JSON harness làm tròn). ySource: alley=680, road=436, deck=0, fallback/none=0; inventories FACING hiện không có bridge port, nên deck được kiểm riêng bằng tám way C3 và fixture cầu. Không sampler exception làm census crash.
 
-| Gate | Kết quả / exit | Bằng chứng OUT |
-|---|---|---|
-| A0 | PASS, 0: 14 contracts/input checks | requires.json, a0.log |
-| A1 | PASS: census exit1 nghĩa là không importer; 423 pin entries snapshot | census.txt, pins.json |
-| A2 | PASS, 0; precondition trước surface.mjs, trong T+30; partition thật đúng một lần với Darwin resource adapter | pre_probe.mjs, pre.json, pre.log, partition.json |
-| A2b | PASS, 0; surface-only và full, hai key, deep errors=0 | cells2.json, cells2.log |
-| A3 | PASS: BASE exit1 đúng assertion; final plain/preload exit0, 14 pass/0 fail/0 skip mỗi cách | base-red.tap, final-plain.tap, final-preload.tap |
-| A4 | PASS, 0; 12 key, một worker, RSS native | timing-1.json, metrics.json |
-| A5 | PASS, 0; hai process độc lập, surface + payload + full sidecar hashes bằng nhau; delegation/tuples/fronts thật bằng nhau | timing-1.json, timing-2.json, metrics.json |
-| A6 | PASS về fence/file list: diff exit0, pins không đổi; Pages plan 4315 file, added/removed/changed=[] | fence-diff.log, fences.json, pages-*-plan.json |
-| A7 | PASS cho phần giao; named regression exit1: 128 pass / 2 base-env / 0 skip; selector exit1 với phân loại bên dưới; brand exit0 | regression-final.tap, base-regression.tap, test-select-final.log, base-env.json, brand.log |
-| A8 | PASS: chỉ WRITE_SET, Provides đủ, không importer runtime; 6 file | a8.json, self_review.md |
+| Quadrant | Trước | Sau |
+| --- | ---: | ---: |
+| nw | 72/142 | 142/142 |
+| ne | 78/120 | 120/120 |
+| sw | 62/116 | 116/116 |
+| se | 90/180 | 180/180 |
 
-Pages CLI baseline exit1 với 837 lỗi có sẵn; CLI HEAD và planned file list được kiểm tương ứng. Không chỉnh build_pages/source_text_context/pre_c2c để làm gate xanh. Phép so plan và code fence chứng minh RSURF không thêm payload phát hành; các lỗi Pages nền vẫn giữ nguyên.
+RING_SEAM_TOLERANCE giữ nguyên freeze: endpointM=1/20+0.1=0.15; heightM=0.03+2^(floor(log2(10900))-23)=0.0309765625. Không snap cao độ hay nới gate.
 
-Raw precondition: -14,10 ground=11012 đỉnh / 540 road tris / 196 deck pts; -8,-8 ground=7872 / 294 road tris. Sau khi cấp roadTriangles thật:
+## Audit toàn phạm vi, determinism và timing
 
-| Key | Mode | Nhà | Ground vertices | Road triangles | Deep errors |
-|---|---|---:|---:|---:|---:|
-| -14,10 | surface | 0 | 7732 | 472 | 0 |
-| -14,10 | full | 591 | 7732 | 472 | 0 |
-| -8,-8 | surface | 0 | 6756 | 294 | 0 |
-| -8,-8 | full | 100 | 6756 | 294 | 0 |
+A5 audit 932 key = 732 OWN + mọi cell của cả bốn inventory R1 (272 port cells, union thêm 200 key). Null 119 → 29; lý do tính theo way/cell: empty emission 114 → 0, layer>1 56 → 56, viaduct 2 → 2. 29 cell còn null chỉ do hai loại unsupported được giữ nguyên. Roads mesh xuất hiện ở 127 cell, biến mất ở 0; danh sách đầy đủ trong metrics.json/ring_{base,final}.json. Không lỗi sampler/builder trong scan, roadOverWater=0.
 
-Failing-first BASE đỏ bằng `RSURF -14,10 has no roads mesh`, không SyntaxError/MODULE_NOT_FOUND/skip. Full matrix mỗi ô giữ surface meshes đúng byte; hai đối chứng delegation/tuples/fronts dùng 100 nhà (-8,-8) và 591 nhà (-14,10), hashes trong timing-1.json.
+Inventory R0: 456 bridge edges / 443 ways; supported 427 edges / 415 ways, trong đó 184 h* edges; unsupported 29 edges / 28 ways. Trong 932 key audit, unique emitted deck ways 100 → 210. Không suy rằng các way ngoài key audit đã được build.
 
-## Timing và determinism
+RSURF_MS_PER_CELL surface=275 full=18003 max=18003 n=12 workers=1 (RSURFRFU: re-measured 2026-11-13 on merged surface.mjs with pinned CSV; supersedes historical missing-input timing notes below)
+RSURF_PEAK_RSS 1570 MiB (RSURFRFU: native process maxRSS, KiB/1024)
+RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=19.503/34.318/34.318/49.133 (RSURFRFU: 1.25 x re-measured full p95 x keys x 2 / 4 / 60000)
+RSURF_DET: PASS a6c1d9c0d462eff77e77e02c9efeb6868b5366b12841a463322415458fd25597
 
-RSURF_MS_PER_CELL surface=238 full=19417 max=19417 n=12 workers=1
-RSURF_PEAK_RSS 1516 MiB
-RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=21.034/37.012/37.012/52.991
-RSURF_DET: PASS 74450bebc3ed017a93d66ff820f42221e842d9b4a8f14e5e4d492ebf05dbb5ba
+12 key giữ đúng rule/key của báo cáo RSURF tại BASE: sparsest/median/densest A/B, hai bridge, hai partial-WORLD B, một empty, A adjacent median làm slot thứ 12 (timing-keys.json). Hai process độc lập có cùng surface SHA ở trên và cùng payload SHA e28b00afb05709495590594b81a816e1461b0828327b02f0f793e3a7c3c982e9; ports_final.json và ports_repeat.json byte-equal (bỏ root nếu cần). Payload determinism/deep schema hiện dùng full adapter rows rỗng, có nhãn inputMode trong JSON. Không thay thế benchmark nhà thật bằng fixture giả.
 
-Đơn vị thời gian là ms; p95 nearest rank trên 12 ô (n=12 nên là max). Full gồm sinh surface + processRingCell, giữ payload để deep-validate; terrain/R0 nạp một lần mỗi process. RSS là maxRSS của process native (KiB→MiB), không phải toàn host. Mac dùng chung có tải khác và các regression đồng thời; đây là số đo công cụ, không phải chứng nhận FPS/VRAM hoặc thiết bị chạy game.
+Surface p95 hai run: 321/347 ms; dòng chính lấy số chậm hơn. Empty-row adapter p95 riêng: 442/465 ms, không phải full R2. CSV ghim 32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11 và row/context partitions không có trong MAC_ATTACH. Vì vậy full p95 và projection bắt buộc của A5 chưa đo được: FAIL, cấm GO. Không tái sử dụng full=19417 của lần RSURF cũ hoặc đưa số rows rỗng vào projection cho R2.
 
-Rule: mỗi A/B lấy sparsest non-empty, median, densest theo eligibleByCell và tie binary lexical; thêm hai neo bridge, hai B partial-WORLD, một empty. Các vị trí nêu trong spec có 11 slot, nên key thứ 12 là A median liền trước theo cùng thứ tự, ghi rõ trong timing-keys.json.
+## Tests, fences và phạm vi
 
-| Key | Lý do | Nhà | Surface ms | Full ms |
-|---|---|---:|---:|---:|
-| 10,-5 | A sparsest nonempty | 1 | 237.857 | 472.896 |
-| -10,5 | A median eligibleByCell | 232 | 140.675 | 4954.454 |
-| -7,-3 | A densest | 1028 | 96.168 | 19416.371 |
-| -1,-23 | B sparsest nonempty | 1 | 51.532 | 194.980 |
-| -6,-16 | B median eligibleByCell | 110 | 128.830 | 1532.735 |
-| 14,-15 | B densest | 1061 | 27.747 | 11613.597 |
-| -14,10 | bridge 425523898 | 591 | 73.448 | 8070.010 |
-| 13,4 | bridge 240892516 | 197 | 45.195 | 2443.398 |
-| -1,-16 | partial WORLD B | 549 | 89.397 | 10036.974 |
-| -10,-16 | partial WORLD B | 521 | 136.781 | 7432.944 |
-| -12,19 | empty eligibleByCell | 0 | 25.389 | 113.657 |
-| -3,-7 | A adjacent median (deterministic twelfth) | 227 | 32.302 | 3755.971 |
+- A3: first regression đỏ trên detached BASE bằng đúng 10 ID (hai reject + một ID cho mỗi cell C3), assertion RSURFR missing two-sided surface; không SyntaxError/MODULE_NOT_FOUND/skip. Bản test tạm được gỡ khỏi BASE sau đó. Plain Node cuối: 21 pass / 0 fail / 0 skip; bản có --import và regression rộng ở regression.tap. First statement test mới tự nạp register, repo imports động, chỉ đọc repo.
+- Chỉ đổi một expected surfaceSha256: 07fbe4641ab7699a2e5f518eb7d365c8c6a579388f74986abf04aea396db3dbe → 12962d37c0f30ff9f5153821fb6401ebda9188b484b88cc782db916a9bd36af7 do C2 clip/loại sliver sau Float32. Component diff giữ ground/grid/normal, junctions, alleys, nav và tuples/fronts; pack/types và dimensions pins giữ nguyên. Viaduct/layer test vẫn fail closed; chỉ phần supported empty-emission đổi theo C3.
+- A6: fence diff đối với js/server/lib/assets/index/content/tools/data/generator/detail/KNOWLEDGE và tools/gfx trừ surface.mjs = 0. 107 toolShas paths và js/mapdata.js byte-identical với BASE; không runtime importer. Incidental: none.
+- build_pages.mjs --commit HEAD --json từ chối cùng lỗi có sẵn tại BASE (784 findings, gồm source-context và missing refs). planBuild với cùng ngày cho 4323 files có added=[], removed=[], cùng lỗi; final comparison trong pages_parity.json. Các path sửa đều bị loại khỏi release plan; Ring OFF source/payload bytes giữ nguyên. Không sửa text scanner/build tool để làm qua gate. Metadata version.json theo commit có thể khác sau commit; không coi đó là đổi runtime.
+- A7: danh sách regression spec đã chạy; lỗi hiện có được đối chiếu BASE bằng test name và lỗi đầu. A7 explicit BASE/final có cùng 10 fail: cityx generated count; E10/NX225 pin contract mới từ TXP2c; E5a/hash và ARM float; prlimit vắng; sector R1b/R1c bridges source pin cũ. Chi tiết regression{,_base}.tap.
+- SELECTOR_FULL_SKIPPED: expected.json được 50 test dùng (>40); spec cấm full suite. Dùng reach/modes/stem của chính selector cho từng file đổi, rồi --files-from để CLI --run giữ full=false. selection.json giữ quyết định FULL; selection-scoped.json và selection-run.json giữ danh sách thực. Hai bản primer có cùng SHA db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43. Không chạy full suite.
 
-Projection dùng đúng 1.25 × full p95 × số key × 2 / 4, đổi sang phút; chưa chạy hai lượt cả bốn quadrant.
+TEST_SELECT pass=1272 fail=65 files=110 ms=1863162 skip=12
 
-## Regression selector và base/env
+Paired replay 17 file xác nhận đủ 65 test fail trên BASE và candidate có cùng tên, error code và headline lỗi sau chuẩn hóa đường dẫn tạm; unmatched=0, khác code=0, khác headline=0 (base_env_comparison.json). Các lỗi G3a/G3c/G4d/NX21 integration boundary cũng là lỗi có sẵn của BASE, không quy hết thành lỗi Darwin. Selector/base evidence ở selector.tap, current_comparison.tap, base_comparison.tap và JSON events. Các fixture Linux /proc, prlimit/supervisor, pin cũ và host-input omissions được ghi base/env khi lỗi giống BASE; không là lý do NO-GO riêng. Các file có nhánh browser được selector chạy theo argv mặc định; optional --gpu acceptance của NX125/NX142 không được gọi, không có GPU claim; selected_browser_census.json ghi các launch path/headless flags. Hook OUT chỉ dọn child/timer của đúng hai fixture Linux sau assertions, không đổi assertion hoặc repo; mọi PID signal có ancestry và cwd của job trong cleanup.jsonl/owned_worker_cleanup.json. Một BASE watchdog worker giữ timer lỗi sau assertion được dừng riêng rồi rerun fixture; không signal process của job khác.
 
-SELECTOR_FULL_SKIPPED: `tests/fixtures/ring_surface/expected.json được 49 test dùng (> 40)`. Spec cấm full suite. Dùng reach/modes/stem của chính selector cho từng file đổi: 74 test file; CLI --files-from mở rộng thành 106 file, full=false. Chạy thêm đúng danh sách regression spec yêu cầu. selection.json giữ quyết định FULL ban đầu, selection-scoped.json và selection-run.json giữ phạm vi thực. Không chạy full suite.
+WRITE_SET: surface.mjs; ring_surface.test.mjs; ring_surface_ports.test.mjs; fixtures/ring_surface/expected.json; docs/ring/RSURF.md; docs/RSURF_REPORT.md. Provides và changed/untracked được kiểm trong self_review.md. Không đổi runtime, content, R1, RSEAM tool hoặc sidecars. Report ngoài Git: /Users/macstudio/hp-world-work/jobs-out/RSURFR/RSURFR_REPORT.md, cùng byte với tài liệu này. Scratch riêng và detached BASE worktree đã được gỡ sau khi giữ đủ evidence; dependency symlinks được unlink, không đi theo target.
 
-TEST_SELECT pass=1272 fail=20 files=106 ms=1712635 skip=12
+## Bàn giao RSEAMR và giới hạn
 
-20 TAP failures gồm 18 base/env (17 leaf assertions + một parent NX20) và 2 lần GPU contention đã phục hồi. Không có failure mới của RSURF. Các leaf base/env được đối chiếu chính xác file/name/first error trong base-env.json:
+RSEAMR phải gọi portSurfaceKind, không dùng source để suy class; dùng kind alley mới hoặc đúng authored class view hiện có. surfaceSha256 đã đổi thành b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34; cập nhật provenance sau merge. LOW notes về dy=null/fallback và ySource+dxz precheck thuộc RSEAMR, không sửa tại đây. 558/558 là bằng chứng geometry/sample ngoại tuyến; không phải owner approval, sidecar release, ảnh đẹp hoặc runtime fit. R2xR không được dùng full=unavailable để suy thời gian phát hành.
 
-- FIX2FU watchdog và I1e cleanup: /proc không có trên Darwin. Hai fixture cũ để lại child khi assertion hỏng; chỉ PIDs đã kiểm ancestry/cwd thuộc job được dọn. Lượt cuối dùng hook OUT sau assertions để dọn con của đúng hai test file; không đổi assertion hoặc source repo.
-- NX86 prctl, NX07/NX75 Linux supervisor và startup: lỗi giống BASE. Base dùng lại server/node_modules hiện có bằng symlink, không cài thêm; symlink được xóa cùng detached worktree.
-- NX20 g5b và cityx_traffic_data: chênh floating-point ARM giống BASE (ví dụ 26.710436557693374 vs 26.71043655769337).
-- NX78: /usr/bin/prlimit ENOENT giống BASE.
-- Hai Pages assertions: cùng lỗi plan/fixture stub ở BASE; test dùng stub_wrangler, không gọi đăng nhập/phát hành thật.
+## RSURFR (2026-11-13)
 
-Selector đã chọn existing headless NXJC/NXJCC tests. Chạy đúng regression này với gpulock và ANGLE Metal requested; slot bận làm hai assertions fail ở selector và retry đầu. Pair cuối giữ một inherited Apple lease và chạy tuần tự: BASE 2/2, current 2/2 PASS, không skip (`browser-pair.json`, `base-selected-browser-pair.tap`, `candidate-selected-browser-pair.tap`). Đây là ngoại lệ regression đã chọn theo MAC rule, không phải gate browser/GPU mới của RSURF.
+Tile ownership không chứng minh một cell có geometry ở seam; phải lấy primitive từ mọi tile và clip theo cell thật. R0 graph giữ class và các phố bị inventory bỏ vì core coverage. Empty-emission có thể là ray miss tại cap Float32, nên cần xem triangle và lượng tử vị trí trước khi loại cả cell. Terrain-water và OSM-water phải giữ hai cờ riêng; mọi ngoại lệ corridor phải có R0 provenance và số đếm công khai. KNOWLEDGE.md được giữ read-only theo task.
 
-Lượt selector đường dẫn primer gốc bị timeout 124 sau hai fixture Linux cũ gây stall; giữ test-select.log và cleanup evidence, process group cuối rỗng. Lượt hoàn chỉnh dùng bản MAC_ATTACH byte-identical, concurrency=1, test timeout=120s, xuất TEST_SELECT ở trên. Không reset lease, free port hoặc signal process của job khác.
+ĐÍNH CHÍNH (RSURFRFU, 2026-11-13): thiếu đầu vào A5 đã được đóng bởi RSURFRFU — full p95 đo lại = 18003 ms (dòng RSURF_MS_PER_CELL ở trên); các câu "chưa đo được", "full=unavailable" và dòng STATUS NO-GO bên dưới là lịch sử của RSURFR, không còn hiệu lực.
 
-## Giới hạn và bàn giao
-
-Nợ dimensions cần gỡ khi upstream mở callback nhận dimensioned rows/baseCells. Audit nước bảy mẫu vẫn rời rạc, có thể để mép thô ở đoạn không có deck; không chứng minh giao polygon liên tục. Deck là hộp xám theo roadnet/terrain, không có cao độ khảo sát hoặc hỗ trợ viaduct nhiều tầng. Chỉ đo seam ground sát hai ô/neo bridge nêu trên, chưa chứng nhận mọi seam của toàn vành. Khi reload cell từ subset tùy biến, kind=deck cần giữ provenance; fallback mặc định dùng graph committed. R2xR/RSEAM/R1e dùng cùng builder và kiểm unsupported trước phát payload.
-
-Scratch và detached BASE được xóa sau khi lưu JSON/TAP/log; report tại docs và OUT có cùng byte. Không push, deploy, release, cài dependency hoặc git fetch; không sửa cờ runtime.
-
-## RSURF (2026-11-13)
-
-Graph `w` là way ID, khác roadnet `w` là bề rộng: chuyển đổi rõ trước khi phát mesh. Kiểm một điểm deck chưa đủ: audit dày đã bắt hai lỗ do bỏ cả triangle gặp nước; clip phần giao deck và so toàn bộ 90+8 mẫu với mesh cuối mới đóng lỗi. Tuples cần lấy nguyên chính sách dimension của measureCell; parity trên rows thiếu survey và dữ liệu thật giữ nợ copy có thể kiểm toán.
-
-STATUS: GO
+STATUS: NO-GO: A5 full-cell timing input missing (pinned Overture CSV or RSURF row/context partitions)

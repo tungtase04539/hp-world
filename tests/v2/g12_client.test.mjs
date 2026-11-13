@@ -43,7 +43,7 @@ for(const tier of [0,1,2,3])test(`G12 real buildNPCs boot tier ${tier}: first fr
 test('G12 same-account online/solo transitions rebind before talk and never retain a solo backend online',async()=>{
  const old={document:globalThis.document,search:location.search};globalThis.document=createDom();location.search='?v2=1';registry.init({v2:{search:'?v2=1'}});
  const store=createMemorySoloStore(),w=world(),scene=new THREE.Scene(),p=c.anchors.points[c.anchors.npcs[c.records[0].id].work];let onlineTalks=0;
- const net={online:false,hudIdentity:()=>({playerId:'same-account',playerName:'Player'}),economyAccountId:()=> 'same-account'};
+ const net={online:false,cfg:{v2:true},hudIdentity:()=>({playerId:'same-account',playerName:'Player'}),economyAccountId:()=> 'same-account'};
  const options={store,now:()=>hour(10),fetch:async url=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL(url)))})};
  const result=buildNPCs(scene,w,1588,[],{tier:0}),game={scene,world:w,tier:0,npcs:result.npcs,net,pState:{pos:{...p}},npc80Options:options,weather:{current:{precipitation:0}}};
  try{

@@ -8,6 +8,44 @@ import {gameHourFloat} from '../../shared/v2/clock.js';
 import {cleanQuanName} from '../../shared/quan.js';
 import {isBrand,brandWatchHit} from '../../brands.js';
 
+// Literal mirrors of the authored cell labels; the drift regression checks DATA.
+const MARKET_SIGN = Object.freeze({
+  "chosat_1A": {
+    "vi": "Tầng 1 — Hải sản",
+    "en": "Floor 1 — Seafood"
+  },
+  "chosat_1B": {
+    "vi": "Tầng 1 — Rau củ, thịt",
+    "en": "Floor 1 — Vegetables and meat"
+  },
+  "chosat_1C": {
+    "vi": "Tầng 1 — Đồ ăn chín",
+    "en": "Floor 1 — Cooked food"
+  },
+  "chosat_2A": {
+    "vi": "Tầng 2 — Khô, gia vị",
+    "en": "Floor 2 — Dried goods and spices"
+  },
+  "chosat_2B": {
+    "vi": "Tầng 2 — Vải, quần áo",
+    "en": "Floor 2 — Fabrics and clothing"
+  },
+  "chosat_2C": {
+    "vi": "Tầng 2 — Gia dụng, hoa, đồ cũ",
+    "en": "Floor 2 — Household goods, flowers and used items"
+  }
+});
+const POINT_SIGN = Object.freeze({
+  "floor_up": "Lên tầng",
+  "floor_down": "Xuống tầng",
+  "1A": "Khu 1A",
+  "1B": "Khu 1B",
+  "1C": "Khu 1C",
+  "2A": "Khu 2A",
+  "2B": "Khu 2B",
+  "2C": "Khu 2C"
+});
+
 export const stallPlate=Object.freeze((slotId,name)=>{
   const clean=cleanQuanName(name),number=slotId.slice(3);
   return clean&&!isBrand(clean)&&!brandWatchHit(clean)?`${number}\n${clean}`:number;
@@ -75,9 +113,9 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
       }
       if(active)for(const [y,z,diameter] of [[.975,1.9,2.4],[.022,2.65,2.2]]){const p=new THREE.Vector3(1.2,y,z).applyMatrix4(parent);pools.push([p.x,p.y,p.z,diameter]);}
     }
-    for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign(c.vi,[14.8,3.5,.16],[21.6,.6],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
+    for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign(MARKET_SIGN[c.id].vi,[14.8,3.5,.16],[21.6,.6],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
     kit.sign('CHỢ SẮT',[1.8,2.2,.15],[2.8,.6],{},{bg:'m.iron_green',ink:'paper'});
-    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))kit.sign(p.act==='floor_up'?'Lên tầng':p.act==='floor_down'?'Xuống tầng':`Khu ${p.o.to}`,[p.x,1.5,p.z],[1.5,.35],{},{bg:'m.iron_green',ink:'paper'});
+    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))kit.sign(POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],[p.x,1.5,p.z],[1.5,.35],{},{bg:'m.iron_green',ink:'paper'});
     // Sellers share the fixture's primitive/material batch; no draw per NPC.
     for(const s of sellers){const p=s.owner;for(const [y,w,h,d,colour]of [[.4,.3,.8,.28,'fb.indigo'],[1.06,.48,.56,.3,'fb.teal'],[1.53,.3,.36,.3,'wd.light']])kit.box([p.x,y,p.z],[w,h,d],'matte',colour);}
     kit.build(group);

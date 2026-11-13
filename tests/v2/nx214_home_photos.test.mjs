@@ -190,7 +190,7 @@ async function phoneFixture(t,{online=false,lang='en',photos=ids.slice(0,3),layo
   if(facade)services.set('so',so);
   t.mock.method(URL,'createObjectURL',()=>{const url='blob:nx214-'+urls.length;urls.push(url);return url;});
   t.mock.method(URL,'revokeObjectURL',url=>revoked.push(url));
-  const game={v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true,content:{tables}}),solo:name=>services.get(name)??null,registerSolo(name,service){if(services.has(name))return false;services.set(name,service);return true;}},net:{online,economyAccountId:()=> 'account',async home(path,body){calls.push({path,body});if(path==='/v2')return{ok:true,data:adapter.state()};if(path==='/v2/act')return{ok:true,data:adapter.act(body)};return{ok:true,data:{access:'public',guest_limit:8,invites:[],blocks:[]}};}}};
+  const game={v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true,content:{tables}}),solo:name=>services.get(name)??null,registerSolo(name,service){if(services.has(name))return false;services.set(name,service);return true;}},net:{online,cfg:{v2:true},economyAccountId:()=> 'account',async home(path,body){calls.push({path,body});if(path==='/v2')return{ok:true,data:adapter.state()};if(path==='/v2/act')return{ok:true,data:adapter.act(body)};return{ok:true,data:{access:'public',guest_limit:8,invites:[],blocks:[]}};}}};
   const dispose=phone.mount(host,{game,solo:!online,lang,tables,store,wallet,now:()=>0},{page:'layout'});t.after(dispose);await dispose.ready;
   return{doc,host,store,adapter,game,services,so,calls,imageCalls,urls,revoked,dispose};
 }
@@ -275,5 +275,5 @@ test('NX214 Provides patterns and lazy import boundary are present in production
   const shared=fs.readFileSync(new URL('../../js/shared/home.js',import.meta.url),'utf8'),server=fs.readFileSync(new URL('../../server/src/game/homes.js',import.meta.url),'utf8'),ui=fs.readFileSync(new URL('../../js/phone/house.js',import.meta.url),'utf8');
   for(const re of [/export const HOME_PHOTO_VERSION\s*=\s*1/,/export (const|function) hungPhotoIds\b/,/export (const|function) isHomePhotoItem\b/])assert.match(shared,re);
   assert.match(server,/photoTiles/);assert.match(server,/photo_not_owned/);assert.match(ui,/data-home-photo-picker/);
-  assert.equal((ui.match(/^import /gm)??[]).length,5,'NX55 import chains keep the same static dependencies');assert.match(ui,/import\('\.\.\/v2\/so_boot\.js'\)/);
+  assert.equal((ui.match(/^import /gm)??[]).length,6,'NX55 import chains include the shared v2 binding');assert.match(ui,/import\('\.\.\/v2\/so_boot\.js'\)/);
 });

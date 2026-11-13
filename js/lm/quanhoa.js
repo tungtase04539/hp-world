@@ -114,14 +114,12 @@ export default {
     let nk = 0;
 
     // ---------- NỀN LÁT: gạch đỏ + ô xám (ảnh: đỏ hồng, lưới ô xám) ----------
-    const px0 = -hu - 0.3, px1 = hu + 0.3, pz0 = -hv - 0.3, pz1 = hv + 0.3, PY = 0.03;
-    B.ao = false; B.lodTier('core').mat('flat').color(PAVE_RED);
-    B.quad([px0, PY, pz1], [px1, PY, pz1], [px1, PY, pz0], [px0, PY, pz0]);
-    B.lodTier('near').color(PAVE_GREY);
+    const px0 = -hu - 0.3, px1 = hu + 0.3, pz0 = -hv - 0.3, pz1 = hv + 0.3, PY = 0.065;
+    B.ao = false; B.lodTier('core').color(PAVE_GREY);
     {
       const P = lod(.9, 1.35), w = px1 - px0, h = pz1 - pz0;
       B.use('qh_pave', paving());
-      B.quad([px0, PY + .008, pz1], [px1, PY + .008, pz1], [px1, PY + .008, pz0], [px0, PY + .008, pz0], [[-.2/P, (h-.2)/P], [(w-.2)/P, (h-.2)/P], [(w-.2)/P, -.2/P], [-.2/P, -.2/P]]);
+      B.quad([px0, PY, pz1], [px1, PY, pz1], [px1, PY, pz0], [px0, PY, pz0], [[-.2/P, (h-.2)/P], [(w-.2)/P, (h-.2)/P], [(w-.2)/P, -.2/P], [-.2/P, -.2/P]]);
     }
     B.lodTier('core'); B.ao = true;
 

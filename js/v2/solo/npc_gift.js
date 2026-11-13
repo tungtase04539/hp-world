@@ -1,3 +1,4 @@
+import {v2Online} from '../net_binding.js';
 import { assertSoloStore } from '../../shared/v2/index.js';
 import { freezeData, ledgerLimit } from '../../shared/v2/econ.js';
 import { gameTime, gameHourFloat, vnDay } from '../../shared/v2/clock.js';
@@ -98,7 +99,7 @@ export function createSoloNpcGift({ store, records, anchors, paths, shelter, now
   }
 
   const releaseFrame = on('frame', (_dt, _time, candidate) => {
-    if (disposed || cancelled || !candidate || candidate.net?.online || candidate.npc80Options?.store !== store) return;
+    if (disposed || cancelled || !candidate || v2Online(candidate) || candidate.npc80Options?.store !== store) return;
     if (game && candidate !== game) return;
     if (!game) {
       const next = createSoloNpcIdentity(candidate);
