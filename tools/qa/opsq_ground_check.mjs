@@ -64,6 +64,16 @@ export function checkGround(capture, {base} = {}) {
   if(capture.tier===3)for(const p of capture.paving||[])if(p.castShadow)add('C6',null,null,p.mesh+' casts shadow');
   const f=capture.fountain;
   if(!f||!Number.isFinite(f.waterTop)||!Number.isFinite(f.copingTop)||!(f.waterTop<f.copingTop)||!f.down?.length)add('C7',17,115,'water must be below coping');
-  for(const ray of f?.down||[])if(!/opera_fountain_(water|jet)/.test(ray.mesh))add('C7',ray.x,ray.z,'basin down-ray hit '+ray.mesh);
+  for(const ray of f?.down||[]) {
+    const centralStone=ray.opaque===true&&Math.hypot(ray.x-17,ray.z-115)<=1&&ray.y>f.waterTop;
+    if(!/^opera_fountain_(water|jet)$/.test(ray.mesh)&&!centralStone)add('C7',ray.x,ray.z,'basin down-ray hit '+ray.mesh);
+  }
+  // Rim dimensions are world metres; waterTop/copingTop and down-ray heights are mm.
+  const rim=f?.rim;
+  if(!rim||!['waterR','innerR','waterBottom','wallBottom'].every(k=>Number.isFinite(rim[k])))add('C7',17,115,'missing fountain rim measurements');
+  else {
+    if(rim.waterR>rim.innerR-.02+1e-6)add('C7',17,115,'water radius must be at least 20 mm inside the inner wall');
+    if(rim.waterBottom<rim.wallBottom+.03-1e-6)add('C7',17,115,'water bottom must be at least 30 mm above wall bottom');
+  }
   return {ok:fails.length===0,fails,stats:{samples:w*h,openSamples,plazaSamples,qhSamples,preservedSamples,inheritedPairs,counts}};
 }

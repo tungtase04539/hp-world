@@ -5,7 +5,8 @@ import {buildRoadGraph,edgePoint} from '../../js/roadgraph.js';
 import {separateCarriageways} from '../../js/traffic_lanes.js';
 import {createJunctionControl} from '../../js/traffic_control.js';
 export function setup(){
- const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
+ // Historical CD10/CD12 fixture: retain the pre-TRSIG OSM/pano evidence.
+ const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OWNER_SIGNALS:[],OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
  const graph=buildRoadGraph(ROADS_DT,{radius:1588,margin:60,groundLevel:2.11,junctions:net.junctions});separateCarriageways(graph);
  const jc=createJunctionControl(graph,net);
  function vehicle(ref,next,id=1){
