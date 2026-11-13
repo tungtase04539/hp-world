@@ -36,7 +36,7 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', uiPlain(label('title')));
     const header = node('header'), closeButton = node('button', label('close'));
     Object.assign(header.style, { position: 'sticky', top: '-20px', background: '#182b25', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '8px 0', zIndex: '1' });
-    closeButton.type = 'button'; header.append(node('h2', label('title')), closeButton);
+    closeButton.type = 'button'; closeButton.className = 'u3-button nqDialogClose'; header.append(node('h2', label('title')), closeButton);
     panel.append(header, node('p', label('intro')), node('p', label('localNotice')));
     const list = node('div');
     function refresh() {
