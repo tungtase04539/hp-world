@@ -264,7 +264,7 @@ test('NQ15 installNq pulls both surfaces on school entry and teardown removes li
   }finally{await f.dispose();}
 });
 
-test('NQ15FU queues the newest board post and the wall post while the loader starts',gate,async()=>{
+test('NQ15FU queues every board post and the wall post while the loader starts',gate,async()=>{
   let release;
   const f=await installation({waitReady:false,loadSync:()=>new Promise(resolve=>release=()=>resolve(module))});
   try {
@@ -279,10 +279,10 @@ test('NQ15FU queues the newest board post and the wall post while the loader sta
     assert.deepEqual(f.calls,[]);
     release();await f.api.ready;await settle();
     const posts=f.calls.filter(call=>call.method==='POST');
-    assert.deepEqual(posts.map(call=>call.body.surface).sort(),['board','wall']);
+    assert.deepEqual(posts.map(call=>call.body.surface).sort(),['board','board','wall']);
     const saved=JSON.parse(f.h.values.get('hp3d.nq.board.v1')).entries;
     assert.equal(saved.length,2);
-    assert.equal(posts.find(call=>call.body.surface==='board').body.clientId,saved.at(-1).id);
+    assert.deepEqual(posts.filter(call=>call.body.surface==='board').map(call=>call.body.clientId).sort(),saved.map(entry=>entry.id).sort());
     assert.deepEqual(f.calls.filter(call=>call.method==='GET').map(call=>call.query).sort(),['?surface=board','?surface=wall']);
   }finally{release?.();await f.api.ready;await f.dispose();}
 });
