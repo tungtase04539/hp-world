@@ -96,14 +96,349 @@ export function publicPlacesFromSources({landmarkSigns, landmarks, soIndex} = {}
   return places;
 }
 
+// Snapshot state stays private: public plans can be compared across calls while
+// each provider retains its own source/parse cache and one stable method shape.
+class SourceModulesProvider {
+  #resolve;
+  constructor(resolve) { this.#resolve = resolve; Object.freeze(this); }
+  resolve(request) { return this.#resolve(request); }
+}
+Object.freeze(SourceModulesProvider.prototype);
+
+// A provider owns one immutable source snapshot. Its parser never imports code.
+// Import edges and lexical references are indexed once, then each literal root
+// is checked against every shipped consumer, including otherwise unused files.
+export function createSourceModules({read, list}) {
+  if (typeof read !== 'function' || typeof list !== 'function') throw TypeError('Source modules require read and list functions');
+  const paths = new Set([...list()].filter(p => typeof p === 'string' && /\.(?:m?js|html)$/i.test(p)));
+  const cache = new Map(), incoming = new Map(), proofs = new Map(), unsafeIntrinsics = new Set();
+  let indexed = false, indexError = null;
+  const resolvePath = (path, specifier) => {
+    if (typeof specifier !== 'string' || specifier.includes('\\') || !/^(?:\.?\.?\/)/.test(specifier)) return null;
+    const clean = specifier.split(/[?#]/, 1)[0];
+    const target = clean.startsWith('/') ? posix.normalize(clean).slice(1) : posix.normalize(posix.join(posix.dirname(path), clean));
+    return paths.has(target) ? target : null;
+  };
+  const nameOf = n => n?.name ?? n?.value;
+  function moduleAt(path) {
+    if (cache.has(path)) return cache.get(path);
+    const m = {path, exports: new Map(), edges: [], nodes: [], parents: new Map(), scopes: new Map(), root: {parent: null, bindings: new Map()}, ids: new Set(), source: null};
+    cache.set(path, m);
+    try {
+      m.source = paths.has(path) ? read(path) : null;
+      if (typeof m.source !== 'string') throw Error('Missing shipped module: ' + path);
+      m.code = m.source;
+      if (/\.html$/i.test(path)) {
+        const html = classifyHtml(path, m.source, new Set(), [], undefined, true);
+        if (html.errors.length) throw Error('Unparsed shipped HTML: ' + path);
+        let end = 0; m.code = '';
+        for (const script of html.scripts) { m.code += m.source.slice(end, script.start).replace(/[^\r\n]/g, ' ') + script.text; end = script.end; }
+      }
+      m.ast = parse(m.code);
+      const bind = (scope, id, init, kind, declaration) => {
+        if (!id) return;
+        if (id.type !== 'Identifier') {
+          if (id.type === 'ObjectPattern') id.properties.forEach(p => bind(scope, p.value || p.argument, null, 'pattern', declaration));
+          else if (id.type === 'ArrayPattern') id.elements.forEach(p => bind(scope, p, null, 'pattern', declaration));
+          else bind(scope, id.left || id.argument, null, 'pattern', declaration);
+          return;
+        }
+        m.ids.add(id);
+        if (scope.bindings.has(id.name)) { scope.bindings.get(id.name).duplicate = true; return; }
+        scope.bindings.set(id.name, {id, init, kind, declaration, scope, refs: []});
+      };
+      const walk = (n, scope, parent = null) => {
+        if (!n?.type) return;
+        if (n.type === 'FunctionDeclaration' && n.id) bind(scope, n.id, n, 'function', n);
+        if (isFunction(n)) {
+          scope = {parent: scope, bindings: new Map(), function: true};
+          if (n.type === 'FunctionExpression' && n.id) bind(scope, n.id, n, 'function', n);
+          n.params.forEach(p => bind(scope, p, null, 'parameter', n));
+        } else if (['BlockStatement', 'CatchClause', 'ForStatement', 'ForOfStatement', 'ForInStatement', 'SwitchStatement'].includes(n.type)) {
+          scope = {parent: scope, bindings: new Map()};
+          if (n.type === 'CatchClause') bind(scope, n.param, null, 'parameter', n);
+        }
+        m.nodes.push(n); m.parents.set(n, parent); m.scopes.set(n, scope);
+        if (n.type === 'VariableDeclaration') for (const d of n.declarations) {
+          let target = scope;
+          if (n.kind === 'var') while (target.parent && !target.function) target = target.parent;
+          bind(target, d.id, d.init, n.kind, d);
+        }
+        if (n.type === 'ClassDeclaration' && n.id) bind(scope, n.id, null, 'class', n);
+        if (n.type === 'ImportDeclaration') {
+          m.edges.push({node: n, target: resolvePath(path, n.source.value), kind: 'import'});
+          n.specifiers.forEach(s => bind(scope, s.local, null, 'import', s));
+        }
+        if (n.type === 'ImportExpression') m.edges.push({node: n, target: resolvePath(path, n.source?.type === 'Literal' ? n.source.value : null), kind: 'dynamic', unknown: n.source?.type !== 'Literal'});
+        for (const [key, child] of Object.entries(n)) {
+          if (key === 'loc') continue;
+          if (Array.isArray(child)) child.forEach(c => walk(c, scope, n));
+          else if (child?.type) walk(child, scope, n);
+        }
+      };
+      walk(m.ast, m.root);
+      m.lookup = (name, n) => {
+        for (let s = m.scopes.get(n); s; s = s.parent) if (s.bindings.has(name)) return s.bindings.get(name);
+        return null;
+      };
+      for (const n of m.nodes) if (n.type === 'Identifier' && !m.ids.has(n)) {
+        const p = m.parents.get(n);
+        if (p?.type === 'MemberExpression' && p.property === n && !p.computed
+          || p?.type === 'Property' && p.key === n && !p.computed && p.value !== n
+          || /^Import.*Specifier$/.test(p?.type || '') || p?.type === 'ExportSpecifier' && p.local !== n
+          || ['LabeledStatement', 'BreakStatement', 'ContinueStatement'].includes(p?.type)) continue;
+        m.lookup(n.name, n)?.refs.push(n);
+      }
+      for (const n of m.ast.body) {
+        if (n.type === 'ExportNamedDeclaration') {
+          if (n.declaration?.type === 'VariableDeclaration') for (const d of n.declaration.declarations) if (d.id.type === 'Identifier') m.exports.set(d.id.name, {binding: m.root.bindings.get(d.id.name)});
+          for (const s of n.specifiers) {
+            const exported = nameOf(s.exported);
+            if (n.source) {
+              const edge = {kind: 'forward', target: resolvePath(path, n.source.value), imported: nameOf(s.local), exported, node: n};
+              m.exports.set(exported, edge); m.edges.push(edge);
+            } else m.exports.set(exported, {binding: m.root.bindings.get(nameOf(s.local))});
+          }
+        } else if (n.type === 'ExportDefaultDeclaration' && n.declaration.type === 'Identifier') m.exports.set('default', {binding: m.root.bindings.get(n.declaration.name)});
+        else if (n.type === 'ExportAllDeclaration') m.edges.push({kind: 'all', target: resolvePath(path, n.source.value), exported: nameOf(n.exported), node: n});
+      }
+      // A replaced or escaped intrinsic cannot certify freeze/iteration helpers.
+      const broken = new Map();
+      m.brokenIntrinsic = name => {
+        if (broken.has(name)) return broken.get(name);
+        const result = m.nodes.some(n => {
+        let target = n.type === 'AssignmentExpression' ? n.left : n.type === 'UpdateExpression' || n.type === 'UnaryExpression' && n.operator === 'delete' ? n.argument : null;
+        let firstKey = null;
+        while (target?.type === 'MemberExpression') { firstKey = keyOf(target); target = target.object; }
+        if (target?.type === 'Identifier' && !m.lookup(target.name, target)
+          && (target.name === name || target.name === 'globalThis' && (firstKey === null || firstKey === name))) return true;
+        if (n.type !== 'Identifier' || m.lookup(n.name, n)) return false;
+        if (['globalThis', 'window', 'self', 'global'].includes(n.name)) {
+          const p = m.parents.get(n);
+          return !(p?.type === 'MemberExpression' && p.object === n && keyOf(p) !== null && keyOf(p) !== name);
+        }
+        if (n.name !== name) return false;
+        let at = n, p = m.parents.get(at);
+        if (p?.type === 'Property' && p.key === n && !p.computed || p?.type === 'MemberExpression' && p.property === n && !p.computed) return false;
+        while (p?.type === 'MemberExpression' && p.object === at) { at = p; p = m.parents.get(at); }
+        return !(p?.type === 'CallExpression' && p.callee === at || at !== n && p?.type === 'ExpressionStatement');
+        });
+        broken.set(name, result); return result;
+      };
+      m.intrinsic = (name, at) => !m.lookup(name, at) && !unsafeIntrinsics.has(name) && !m.brokenIntrinsic(name);
+    } catch (error) { m.error = error.message; }
+    return m;
+  }
+  function index() {
+    if (indexed) return; indexed = true;
+    for (const path of paths) {
+      const m = moduleAt(path);
+      if (m.error) { indexError ||= m.error; return; }
+      for (const edge of m.edges) {
+        if (edge.unknown) indexError ||= 'Dynamic import target is not a literal: ' + path;
+        if (!edge.target) continue;
+        if (!incoming.has(edge.target)) incoming.set(edge.target, []);
+        incoming.get(edge.target).push({m, ...edge});
+      }
+      if (indexError) return; // No root can earn authority from an open graph.
+      if (m.nodes.some(n => ['CallExpression', 'NewExpression'].includes(n.type) && (
+        n.callee.type === 'Identifier' && ['eval', 'Function'].includes(n.callee.name) && !m.lookup(n.callee.name, n.callee)
+        || n.callee.type === 'MemberExpression' && ['eval', 'Function'].includes(keyOf(n.callee))
+          && ['globalThis', 'window', 'self', 'global'].includes(n.callee.object.name) && !m.lookup(n.callee.object.name, n.callee.object)))) {
+        indexError ||= 'Dynamic code cannot prove shipped importers: ' + path;
+      }
+      if (indexError) return;
+      for (const name of ['Object', 'Array']) if (m.brokenIntrinsic(name)) unsafeIntrinsics.add(name);
+    }
+  }
+  function exported(path, name, hops = 0, seen = new Set()) {
+    if (!path || hops > 4 || seen.has(path + ':' + name)) return null;
+    const m = moduleAt(path), e = m.exports.get(name);
+    if (m.error || !e) return null;
+    seen = new Set(seen).add(path + ':' + name);
+    if (e.kind === 'forward') return exported(e.target, e.imported, hops + 1, seen);
+    const b = e.binding;
+    if (b?.kind === 'import') {
+      const declaration = m.parents.get(b.declaration);
+      if (b.declaration.type === 'ImportNamespaceSpecifier') return null;
+      return exported(resolvePath(path, declaration.source.value), b.declaration.type === 'ImportDefaultSpecifier' ? 'default' : nameOf(b.declaration.imported), hops + 1, seen);
+    }
+    return b?.kind === 'const' && !b.duplicate && b.scope === m.root ? {m, b} : null;
+  }
+  function literal(m, n, state = {steps: 0}, depth = 0) {
+    if (!n || depth > 64) return null;
+    if (++state.steps > 65536) { state.reason = 'Finite literal set not proved: member evaluations > 65536'; return null; }
+    const origin = {path: m.path, start: n.start, end: n.end, line: n.loc.start.line, column: n.loc.start.column + 1};
+    if (n.type === 'Literal' && ['string', 'number', 'boolean'].includes(typeof n.value) && (typeof n.value !== 'number' || Number.isFinite(n.value))) {
+      return {...n, sourceOrigin: origin, sourceEscaped: typeof n.value === 'string' && /\\/.test(m.code.slice(n.start + 1, n.end - 1))};
+    }
+    if (n.type === 'UnaryExpression' && ['+', '-'].includes(n.operator) && n.argument.type === 'Literal' && typeof n.argument.value === 'number' && Number.isFinite(n.argument.value)) {
+      return {...n, type: 'Literal', value: n.operator === '-' ? -n.argument.value : n.argument.value, sourceOrigin: origin};
+    }
+    if (n.type === 'TemplateLiteral' && !n.expressions.length) {
+      return {...n, type: 'Literal', value: n.quasis[0].value.cooked ?? n.quasis[0].value.raw, sourceOrigin: origin, sourceEscaped: /\\/.test(n.quasis[0].value.raw)};
+    }
+    if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.name === 'Object' && keyOf(n.callee) === 'freeze' && n.arguments.length === 1 && m.intrinsic('Object', n.callee.object)) return literal(m, n.arguments[0], state, depth + 1);
+    if (n.type === 'ArrayExpression') {
+      const elements = n.elements.map(c => literal(m, c, state, depth + 1));
+      return elements.every(Boolean) ? {...n, elements, sourceOrigin: origin} : null;
+    }
+    if (n.type === 'ObjectExpression') {
+      const properties = [];
+      for (const p of n.properties) {
+        if (p.type !== 'Property' || propertyKey(p) === null || propertyKey(p) === '__proto__' || p.kind !== 'init' || p.method) return null;
+        const v = literal(m, p.value, state, depth + 1); if (!v) return null;
+        properties.push({...p, value: v});
+      }
+      return {...n, properties, sourceOrigin: origin};
+    }
+    return null;
+  }
+  const opaque = {type: 'opaque-container'};
+  const arrayLike = n => n?.type === 'ArrayExpression' || n?.type === 'aggregate';
+  const container = n => arrayLike(n) || n?.type === 'ObjectExpression' || n?.type === 'namespace' || n?.type === 'opaque-container';
+  const children = n => n.type === 'ArrayExpression' ? n.elements : n.type === 'ObjectExpression' ? n.properties.map(p => p.value)
+    : n.type === 'namespace' ? [n.table] : n.type === 'aggregate' ? n.items : n.type === 'opaque-container' ? [opaque] : [];
+  function safeUses(m, start, shapes, binding = null) {
+    const visited = new Map(); let steps = 0;
+    const written = node => {
+      let n = node, p = m.parents.get(n);
+      while (p && (p.type === 'ChainExpression' || p.type === 'RestElement' && p.argument === n
+        || p.type === 'AssignmentPattern' && p.left === n || p.type === 'ArrayPattern' || p.type === 'ObjectPattern'
+        || p.type === 'Property' && p.value === n && m.parents.get(p)?.type === 'ObjectPattern')) {
+        n = p; p = m.parents.get(n);
+      }
+      return p?.type === 'AssignmentExpression' && p.left === n || p?.type === 'UpdateExpression'
+        || p?.type === 'UnaryExpression' && p.operator === 'delete' || ['ForOfStatement', 'ForInStatement'].includes(p?.type) && p.left === n;
+    };
+    const useBinding = (b, items) => {
+      if (!b || b.duplicate) return false;
+      const old = visited.get(b) || new Set(), fresh = items.filter(n => !old.has(n));
+      if (!fresh.length) return true;
+      fresh.forEach(n => old.add(n)); visited.set(b, old);
+      return b.refs.every(n => use(n, fresh));
+    };
+    const use = (n, items) => {
+      if (++steps > 65536) return false;
+      const p = m.parents.get(n);
+      if (written(n)) return false;
+      if (p?.type === 'AwaitExpression' || p?.type === 'ChainExpression') return use(p, items);
+      if (!items.some(container)) return true;
+      if (p?.type === 'MemberExpression' && p.object === n) {
+        const key = keyOf(p), call = m.parents.get(p);
+        if (call?.type === 'CallExpression' && call.callee === p) {
+          if (key !== 'forEach' || items.some(n => !arrayLike(n)) || !m.intrinsic('Array', p)) return false;
+          const fn = call.arguments[0];
+          if (call.arguments.length !== 1 || !isFunction(fn) || fn.id || fn.params.some(p => p.type !== 'Identifier') || fn.params.length > 3) return false;
+          if (m.nodes.some(n => n.type === 'Identifier' && n.name === 'arguments' && n.start > fn.start && n.end < fn.end)) return false;
+          return (!fn.params[0] || useBinding(m.lookup(fn.params[0].name, fn.params[0]), items.flatMap(children)))
+            && (!fn.params[2] || useBinding(m.lookup(fn.params[2].name, fn.params[2]), items));
+        }
+        const projected = items.flatMap(item => {
+          if (item.type === 'namespace') return key === null || key === item.name ? [item.table] : [];
+          if (item.type === 'ObjectExpression') {
+            const props = item.properties.filter(prop => key === null || propertyKey(prop) === key);
+            return props.length ? props.map(prop => prop.value) : ['__proto__', 'prototype', 'constructor'].includes(key) ? [opaque] : [];
+          }
+          if (item.type === 'opaque-container' || ['__proto__', 'prototype', 'constructor'].includes(key)) return [opaque];
+          if (item.type === 'aggregate') return key === null || /^\d+$/.test(key) ? item.items : [];
+          if (item.type === 'ArrayExpression') return key === null ? item.elements : /^\d+$/.test(key) ? [item.elements[Number(key)]].filter(Boolean) : [];
+          return [];
+        });
+        return use(p, projected);
+      }
+      if (p?.type === 'ForOfStatement' && p.right === n) {
+        const d = p.left?.type === 'VariableDeclaration' && p.left.kind === 'const' && p.left.declarations[0];
+        return items.every(arrayLike) && m.intrinsic('Array', p) && d?.id.type === 'Identifier' && useBinding(m.lookup(d.id.name, d.id), items.flatMap(children));
+      }
+      if (p?.type === 'CallExpression' && p.arguments.length === 1 && p.arguments[0] === n && p.callee.type === 'MemberExpression'
+        && p.callee.object.name === 'Object' && ['keys', 'values', 'entries'].includes(keyOf(p.callee)) && m.intrinsic('Object', p.callee.object)) {
+        if (keyOf(p.callee) === 'keys') return true;
+        const values = items.flatMap(children);
+        if (!values.some(container)) return true;
+        // Numeric object keys are enumerated in runtime key order, and a
+        // namespace may have other exports. Every aggregate index therefore
+        // retains every borrowed value instead of guessing one position.
+        const result = {type: 'aggregate', items: keyOf(p.callee) === 'entries' ? values.map(v => ({type: 'ArrayExpression', elements: [{type: 'Literal', value: ''}, v]})) : values};
+        return use(p, [result]);
+      }
+      if (p?.type === 'BinaryExpression' && p.operator === 'in' && p.right === n || p?.type === 'ExpressionStatement') return true;
+      if (binding && (p?.type === 'ExportSpecifier' && p.local === n || p?.type === 'ExportDefaultDeclaration' && p.declaration === n)) {
+        return [...m.exports.values()].some(e => e.binding === binding);
+      }
+      return false; // aliases, calls, stores, returns, spreads and unknown methods
+    };
+    return binding ? useBinding(binding, shapes) : use(start, shapes);
+  }
+  function prove(root) {
+    if (proofs.has(root.b)) return proofs.get(root.b);
+    index();
+    const result = {node: null, reason: indexError || 'Shipped table is mutated or escapes'};
+    proofs.set(root.b, result);
+    if (indexError) return result;
+    const state = {steps: 0}, table = literal(root.m, root.b.init, state);
+    if (!table) { result.reason = state.reason || 'Export is not a literal const initializer'; return result; }
+    if (!safeUses(root.m, null, [table], root.b)) return result;
+    const queue = [], exposed = new Set();
+    const expose = (m, name) => { const key = m.path + ':' + name; if (!exposed.has(key)) { exposed.add(key); queue.push({m, name}); } };
+    for (const [name, e] of root.m.exports) if (e.binding === root.b) expose(root.m, name);
+    for (let i = 0; i < queue.length; i++) {
+      const {m, name} = queue[i];
+      for (const edge of incoming.get(m.path) || []) {
+        const consumer = edge.m;
+        if (edge.kind === 'forward' && edge.imported === name) expose(consumer, edge.exported);
+        if (edge.kind === 'all') {
+          if (edge.exported) return result;
+          if (name !== 'default') expose(consumer, name);
+        }
+        if (edge.kind === 'import') for (const s of edge.node.specifiers) {
+          const namespace = s.type === 'ImportNamespaceSpecifier';
+          if (!namespace && (s.type === 'ImportDefaultSpecifier' ? 'default' : nameOf(s.imported)) !== name) continue;
+          const b = consumer.lookup(s.local.name, s.local);
+          if (!safeUses(consumer, null, [namespace ? {type: 'namespace', name, table} : table], b)) return result;
+          for (const [out, e] of consumer.exports) if (e.binding === b) {
+            if (namespace) return result;
+            expose(consumer, out);
+          }
+        }
+        if (edge.kind === 'dynamic') {
+          const namespace = {type: 'namespace', name, table}, p = consumer.parents.get(edge.node), call = consumer.parents.get(p);
+          if (p?.type === 'AwaitExpression' && call?.type === 'VariableDeclarator' && call.id.type === 'Identifier'
+            && consumer.parents.get(call)?.kind === 'const') {
+            const b = consumer.lookup(call.id.name, call.id);
+            if ([...consumer.exports.values()].some(e => e.binding === b) || !safeUses(consumer, null, [namespace], b)) return result;
+            continue;
+          }
+          if (p?.type === 'MemberExpression' && p.object === edge.node && keyOf(p) === 'then' && call?.type === 'CallExpression' && call.callee === p) {
+            const fn = call.arguments[0];
+            if (call.arguments.length !== 1 || !isFunction(fn) || fn.id || fn.params.length !== 1 || fn.params[0].type !== 'Identifier'
+              || consumer.nodes.some(n => n.type === 'Identifier' && n.name === 'arguments' && n.start > fn.start && n.end < fn.end)
+              || !safeUses(consumer, null, [namespace], consumer.lookup(fn.params[0].name, fn.params[0]))) return result;
+          } else if (p?.type === 'AwaitExpression') {
+            if (!safeUses(consumer, p, [namespace])) return result;
+          } else if (p?.type !== 'ExpressionStatement') return result;
+        }
+      }
+    }
+    result.node = table; result.reason = 'Read-only shipped literal const';
+    return result;
+  }
+  return new SourceModulesProvider(({path, source, specifier, name}) => {
+    const caller = moduleAt(path);
+    if (caller.error || source !== caller.source && source !== caller.code) return {reason: 'Importer is not the provider snapshot'};
+    const target = resolvePath(path, specifier), root = exported(target, name);
+    return root ? prove(root) : {reason: 'Missing shipped literal export or more than four re-export hops'};
+  });
+}
+
 /** Offsets are UTF-16 offsets in the supplied source (including inline HTML).
  * nonSign and nonCommercial are separate: visible UI still undergoes branding.
  * signs includes unresolved sinks with their location/reason; errors never exempt.
  */
-export function classifySourceText({path = '<source>.js', source, publicPlaces = new Set(), calibrationDevices = []} = {}) {
+export function classifySourceText({path = '<source>.js', source, publicPlaces = new Set(), calibrationDevices = [], modules} = {}) {
   if (typeof source !== 'string') throw TypeError('Source text must be a string');
   const places = new Set([...publicPlaces].map(normalizePlace));
-  if (/\.html?$/i.test(path)) return classifyHtml(path, source, places, calibrationDevices);
+  if (/\.html?$/i.test(path)) return classifyHtml(path, source, places, calibrationDevices, modules);
   const records = [], signs = [], errors = [], starts = [0];
   const uiText = {sinks: [], contentRefs: [], userSites: []};
   for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1);
@@ -112,7 +447,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     while (lo + 1 < hi) { const mid = (lo + hi) >> 1; if (starts[mid] <= start) lo = mid; else hi = mid; }
     return {line: lo + 1, column: start - starts[lo] + 1};
   };
-  const span = node => ({start: node.start, end: node.end, ...location(node.start)});
+  const span = node => node.sourceOrigin || ({start: node.start, end: node.end, ...location(node.start)});
   let ast;
   try { ast = parse(source); } catch (error) {
     const start = error.pos || 0;
@@ -772,7 +1107,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const existing = signs.find(s => s.start === r.start && s.end === r.end && s.unknown === r.unknown && s.reason === r.reason && s.text === r.text && s.via?.start === r.via?.start
       && (!finiteSet || s.finiteSet?.size === finiteSet.size && s.finiteSet?.index === finiteSet.index));
     if (existing) for (const origin of r.origins) {
-      if (!existing.origins.some(o => o.start === origin.start && o.end === origin.end)) existing.origins.push(origin);
+      if (!existing.origins.some(o => o.path === origin.path && o.start === origin.start && o.end === origin.end)) existing.origins.push(origin);
     }
     else signs.push(r);
   }
@@ -894,6 +1229,16 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     return null;
   }
   const iterationBindings = bindings.filter(b => iterationInput(b, true));
+  const importedLiterals = new Map();
+  function importedLiteral(b, name = null) {
+    if (!modules || b?.kind !== 'import') return null;
+    const spec = b.declaration, declaration = parents.get(spec);
+    if (spec.type === 'ImportNamespaceSpecifier' && name === null) return null;
+    const key = spec.start + ':' + name;
+    if (!importedLiterals.has(key)) importedLiterals.set(key, modules.resolve({path, source,
+      specifier: declaration.source.value, name: spec.type === 'ImportNamespaceSpecifier' ? name : spec.type === 'ImportDefaultSpecifier' ? 'default' : spec.imported.name ?? spec.imported.value}));
+    return importedLiterals.get(key);
+  }
   function finiteAttempt(n, args = emptyArguments, iterationsOnly = false, seen = new Set(), probe = null) {
     probe ||= {cache: new WeakMap(), cycles: 0};
     if (!n) return false;
@@ -920,7 +1265,12 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       const b = lookup(n.name, n), input = args.get(b);
       if (input !== undefined) return input.kind === 'argument' && finiteAttempt(input.node, input.outer, iterationsOnly, seen, probe);
       if (iterationInput(b, iterationsOnly)) return true;
+      if (!iterationsOnly && modules && b?.kind === 'import') return !!importedLiteral(b)?.node;
       return b ? [b.init, ...b.writes.map(w => w.right)].some(check) : (globalAssignments.get(n.name) || []).some(w => check(w.right));
+    }
+    if (!iterationsOnly && modules && n.type === 'MemberExpression' && keyOf(n) !== null && n.object.type === 'Identifier') {
+      const b = lookup(n.object.name, n.object);
+      if (b?.declaration?.type === 'ImportNamespaceSpecifier') return !!importedLiteral(b, keyOf(n))?.node;
     }
     if (!iterationsOnly && (n.type === 'ConditionalExpression' || n.type === 'LogicalExpression'
       || n.type === 'MemberExpression' && (keyOf(n) === null || n.computed && n.property.type !== 'Literal'))) return true;
@@ -1012,7 +1362,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   }
   function finiteTable(v, state, at) {
     if (v.kind !== 'literal-container') return v;
-    if (!state.discovery) {
+    if (!state.discovery && !v.node.sourceOrigin) {
       discoverFiniteWrites();
       if (finiteWriteLimit || finiteSteps > 65536) { state.bound = finiteWriteLimit || finiteBad(at, 'Finite literal set not proved: member evaluations > 65536'); return state.bound; }
       if (finiteWrites.has(v.node) || containerWritten(value(v.node.type === 'ArrayExpression' ? 'array' : 'object', {}, [v.node]))) return finiteBad(at, 'Mutated array/object text flow');
@@ -1058,7 +1408,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const ev = child => finiteEval(child, args, state, seen);
     if (n.type === 'Literal') {
       if (!['string', 'number', 'boolean'].includes(typeof n.value) || typeof n.value === 'number' && !Number.isFinite(n.value)) return [finiteBad(n, 'Non-literal or null member')];
-      const v = evalText(n);
+      const v = n.sourceOrigin ? value(typeof n.value === 'string' ? 'text' : 'scalar', {text: n.value, escaped: n.sourceEscaped}, [n]) : evalText(n);
       return [v.escaped ? finiteBad(n, 'Escaped sign input requires review') : v];
     }
     if (n.type === 'Identifier') {
@@ -1075,6 +1425,10 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
           ? v : finiteBad(n, 'Element iteration requires an immutable literal array'));
         const items = iteration.table ? inputs : finiteRead(inputs, null, n, args, state, seen);
         return state.discovery ? [...items, ...b.writes.flatMap(w => w.right ? ev(w.right) : [])] : b.mutated ? [finiteBad(n, 'Reassigned binding ' + b.name)] : items;
+      }
+      if (modules && b?.kind === 'import') {
+        const imported = importedLiteral(b);
+        return imported?.node ? ev(imported.node) : [finiteBad(n, imported?.reason || 'Imported namespace needs a static member')];
       }
       if (b?.init) {
         const items = ev(b.init);
@@ -1108,6 +1462,11 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (n.type === 'MemberExpression') {
       const key = keyOf(n);
       if (key === null || n.computed && n.property.type !== 'Literal') state.attempted = true;
+      const b = n.object.type === 'Identifier' && lookup(n.object.name, n.object);
+      if (modules && b?.declaration?.type === 'ImportNamespaceSpecifier' && key !== null) {
+        const imported = importedLiteral(b, key);
+        return imported?.node ? ev(imported.node) : [finiteBad(n, imported?.reason || 'Unproved namespace member')];
+      }
       return finiteRead(ev(n.object), key, n, args, state, seen);
     }
     if (n.type === 'CallExpression' || n.type === 'AwaitExpression') {
@@ -1150,7 +1509,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       members.set(text, value('text', {text, escaped: false}, previous ? merged([previous, item]) : item.origins));
       if (members.size > 2048) { bad = finiteBad(item.origins.values().next().value || n, 'Finite literal set not proved: members > 2048'); break; }
     }
-    if (bad) return {...base, ...(bad.reason.startsWith('Finite literal set not proved:') ? {reason: bad.reason} : {}), nonLiteral: {...location((bad.node || n).start), reason: bad.reason}};
+    if (bad) return {...base, ...(bad.reason.startsWith('Finite literal set not proved:') ? {reason: bad.reason} : {}), nonLiteral: {...(bad.node?.sourceOrigin || location((bad.node || n).start)), reason: bad.reason}};
     return value('finite-set', {members: [...members.values()]}, merged([...members.values()]));
   }
   const namedTextWrapper = fn => {
@@ -1615,7 +1974,7 @@ function validSvgPath(text) {
   return true;
 }
 
-function classifyHtml(path, source, places, calibrationDevices) {
+function classifyHtml(path, source, places, calibrationDevices, modules, scriptsOnly = false) {
   const records = [], signs = [], errors = [], scripts = [], stack = [], voids = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
   const uiText = {sinks: [], contentRefs: [], userSites: []};
   // Native document semantics prove prose without trusting a path, id or class.
@@ -1695,6 +2054,7 @@ function classifyHtml(path, source, places, calibrationDevices) {
     }
     if (stack.length) throw Error('Unclosed HTML element ' + stack.at(-1).tag);
   } catch (error) { errors.push({...position(i), end: i, reason: 'HTML parse error: ' + error.message}); }
+  if (scriptsOnly) return {scripts, errors};
   if (scripts.length) {
     // Preserve original offsets while sharing bindings across inline chunks.
     // Separate script/module scopes which cannot share this proof fail closed
@@ -1702,7 +2062,8 @@ function classifyHtml(path, source, places, calibrationDevices) {
     // earlier chunk has shadowed or replaced.
     let code = '', end = 0;
     for (const script of scripts) { code += source.slice(end, script.start).replace(/[^\n\r]/g, ' ') + script.text; end = script.end; }
-    const result = classifySourceText({path: path + '.js', source: code, publicPlaces: places, calibrationDevices});
+    const scriptModules = modules && {resolve: request => modules.resolve({...request, path, source})};
+    const result = classifySourceText({path: path + '.js', source: code, publicPlaces: places, calibrationDevices, modules: scriptModules});
     records.push(...result.records); signs.push(...result.signs); errors.push(...result.errors);
     for (const key of Object.keys(uiText)) uiText[key].push(...result.uiText[key]);
   }

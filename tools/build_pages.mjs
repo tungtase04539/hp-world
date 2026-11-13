@@ -43,7 +43,7 @@ import { assertProductionState } from './audio_production_gate.mjs';
 import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
 import { brandHead } from './ui3_brand_head.mjs';
 import { scanBrandText, validateAllowlist } from './ci_brand_grep.mjs';
-import { classifySourceText, normalizePlace, publicPlacesFromSources } from './source_text_context.mjs';
+import { classifySourceText, createSourceModules, normalizePlace, publicPlacesFromSources } from './source_text_context.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -312,7 +312,7 @@ const signCallOk = (p, t, rules) => signOk(p, t, rules) || globalSignOk(t.toLoca
 export function signFindings(p, src, rules, shipped = null, context = null) {
   const base = (rules.signBaseline || new Map()).get(p) || new Set();
   const known = new Set(), fresh = new Set();
-  context ||= classifySourceText({path: p, source: src, publicPlaces: rules.publicPlaces});
+  context ||= classifySourceText({path: p, source: src, publicPlaces: rules.publicPlaces, modules: rules.sourceModules});
   // Raw helpers remain lexical APIs. Relief belongs only to a particular span;
   // another occurrence of the same text (or a flow into a sign) is still checked.
   const norm = t => normSign(t);
@@ -385,7 +385,7 @@ export function checkContent(p, src, rules, orig = null) {
   let signKnown = 0;
   if (/\.(js|html)$/.test(p)) {
     const source = orig ?? src;
-    const context = classifySourceText({path: p, source, publicPlaces: rules.publicPlaces});
+    const context = classifySourceText({path: p, source, publicPlaces: rules.publicPlaces, modules: rules.sourceModules});
     const sf = signFindings(p, source, rules, orig != null ? src : null, context);
     for (const finding of [...context.errors, ...context.signs.filter(s => s.unknown)]) {
       errors.push(`${p}:${finding.line}:${finding.column}: source-context: ${finding.reason}`);
@@ -821,11 +821,15 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const sha = gitText(repo, ['rev-parse', '--verify', commit + '^{commit}']);
   const tree = lsTree(repo, sha);
   const byPath = new Map(tree.map((e) => [e.path, e]));
-  const shown = new Map();
+  const shown = new Map(), sourceBlobs = new Map();
   const show = (p) => {
     const e = byPath.get(p);
     if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`);
-    if (!shown.has(e.oid)) shown.set(e.oid, gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'));
+    if (!shown.has(e.oid)) {
+      const raw = sourceBlobs.get(e.oid) || gitRun(repo, ['cat-file', 'blob', e.oid]);
+      sourceBlobs.set(e.oid, raw);
+      shown.set(e.oid, raw.toString('utf8'));
+    }
     return shown.get(e.oid);
   };
   if (!manifest) manifest = JSON.parse(show('tools/pages_manifest.json'));
@@ -903,6 +907,19 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // tệp NHỊ PHÂN (phông, PNG…) → kind 'bin': chép NGUYÊN BYTE từ blob git, không qua chuỗi UTF-8 (trước 22/10/2026 mọi tệp
   // không phải GLB là 'code' → toString('utf8') + Buffer.from() thay byte lạ bằng U+FFFD: woff2/PNG trên site hỏng, ~1,8× cỡ)
   const plan = files.map((p) => ({ path: p, oid: byPath.get(p).oid, size: byPath.get(p).size, kind: BINARY_EXT.test(p) ? 'bin' : 'code' }));
+  // The provider and the existing source inspection share original blob bytes.
+  // Deduplicate by OID too: several shipped paths may contain the same object.
+  const readSourceBlobs = (entries, visit) => {
+    const missing = new Map(entries.filter(e => !sourceBlobs.has(e.oid)).map(e => [e.oid, e]));
+    readBlobBatches(repo, [...missing.values()], (e, raw) => sourceBlobs.set(e.oid, Buffer.from(raw)));
+    for (const e of entries) visit(e, sourceBlobs.get(e.oid));
+  };
+  const modulePaths = new Set(files.filter(p => /\.(?:m?js|html)$/i.test(p)));
+  rules.sourceModules = createSourceModules({list: () => modulePaths, read: p => {
+    if (!modulePaths.has(p)) return null;
+    if (!sourceBlobs.has(byPath.get(p).oid)) readSourceBlobs([byPath.get(p)], () => {});
+    return show(p);
+  }});
   for (const file of rules.qaOnlyStrip.keys()) {
     if (!plan.some(e => e.path === file && e.kind === 'code')) errors.push(`${file}: qaOnlyStrip target is not a selected code file`);
   }
@@ -1064,7 +1081,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     }
   };
   let inspected = 0;
-  readBlobBatches(repo, plan.filter(e => e.kind === 'bin' || (e.kind === 'code' && e.content == null)), (e, raw) => {
+  readSourceBlobs(plan.filter(e => e.kind === 'bin' || (e.kind === 'code' && e.content == null)), (e, raw) => {
     // Inspect already-materialized entries at their original position too, so
     // all diagnostics and transformations retain the public plan's order.
     while (plan[inspected] !== e) inspect(plan[inspected++]);
