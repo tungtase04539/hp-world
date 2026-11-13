@@ -146,7 +146,7 @@ test('SRVMAC1 --prod render refuses missing dummy secrets before Docker',async t
   const p=await paths(t),{main}=await ownImport(moduleUrl);await fs.unlink(p.data.HP_TUNNEL_TOKEN_FILE);const {runner,calls}=runnerFor({rendered:p.rendered});assert.equal((await main(['render','--env-file',p.envFile,'--prod'],{env:{},runner})).code,1);assert.equal(calls.length,0);
 });
 
-test('SRVMAC1 preflight detects another_server_live and enforces measured modes',async t=>{
+test('SRVMAC1 preflight detects another_server_live and enforces measured modes',{skip:process.platform==='win32'&&'POSIX file modes (Windows host only; Mac runs it)'},async t=>{
   const p=await paths(t),{main}=await ownImport(moduleUrl),f=runnerFor({rendered:p.rendered}),args=['preflight','--env-file',p.envFile,'--public','https://fixture.invalid'];
   const deps={env:{},runner:f.runner,fetcher:async()=>({status:200,json:async()=>({ok:true})})};
   const live=await main(args,deps);assert.equal(live.code,1);assert.equal(live.checks.find(c=>c.id==='another_server_live').ok,false);
