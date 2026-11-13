@@ -79,8 +79,9 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   // B opens the phone wardrobe app, and P/M open phone/map. T is owned by the
   // chat input controller; E and Enter remain world interaction keys.
   document.addEventListener('keydown',e=>{
-    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
-    if(document.body.dataset.hudLayout!=='pc'||hud.classList.contains('hidden'))return;
+    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+    if(document.body?.dataset?.hudLayout!=='pc'||hud.classList.contains('hidden'))return;
+    if(['KeyB','KeyP','KeyM'].includes(e.code)&&(isModalOpen()||document.querySelector?.('dialog.act-overlay[open]')||document.body?.classList?.contains('d4-photograph')||window.__cine?.active||document.querySelector?.('[data-job],[data-service-job],.pc-port,.g5t-frame')))return;
     if(e.code==='KeyH'&&ridingNow&&!isModalOpen()){e.preventDefault();e.stopImmediatePropagation();pressJump();}
     else if(e.code==='KeyB'){e.preventDefault();e.stopImmediatePropagation();openPhone('wardrobe');}
     else if(e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();openPhone();}
