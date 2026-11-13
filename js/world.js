@@ -19988,17 +19988,20 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     lmSolidGLB('nhahat', F, 'opera');   // va chạm = viền GLB thật (thay LM_POLY nguyên khối / vòng tròn r15 cũ)
 
     // Một nền granite tới đường/vỉa hè; biên và sân dùng chung cao độ, UV thế giới.
-    const sqTex = makeTex(256, 256, (g, w, h) => {
+    const sqTex = makeTex(512, 512, (g, w, h) => {
       const rnd = localRandom(0x53515541);
       g.fillStyle = '#a4a8a6'; g.fillRect(0, 0, w, h);
       const s = w / 4;
       for (let z = 0; z < 4; z++) for (let x = 0; x < 4; x++) {
-        const tone = 1 + (rnd() * 2 - 1) * .06;
+        const tone = 1 + (rnd() * 2 - 1) * .075;
         g.fillStyle = `rgb(${Math.round(164*tone)},${Math.round(168*tone)},${Math.round(166*tone)})`;
         g.beginPath(); g.rect(x*s, z*s, s, s); g.fill();
       }
-      for (let i = 0; i < 240; i++) { const v = 150 + rnd() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(rnd()*w, rnd()*h, 3, 3); }
-      g.strokeStyle = 'rgba(70,74,72,.7)'; g.lineWidth = 4;
+      for (let i = 0; i < 240; i++) { const v = 150 + rnd() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(rnd()*w, rnd()*h, 6, 6); }
+      // Dải cát xám hai bên mạch giữ độ tương phản khi atlas xuống mip xa.
+      g.strokeStyle = 'rgba(130,132,130,.35)'; g.lineWidth = 10;
+      for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); }
+      g.strokeStyle = 'rgba(70,74,72,.7)'; g.lineWidth = 6;
       for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); }
     });
     sqTex.wrapS = sqTex.wrapT = THREE.RepeatWrapping;
@@ -20030,20 +20033,29 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     plaza.receiveShadow = true; plaza.name = 'lm_opera_square_paving';
     scene.add(plaza);
     const white2 = mat(0xfdf6e0);
-    const outer = new THREE.CylinderGeometry(5, 5, 1.08, 32, 1, true); outer.translate(0, .54, 0);
-    const coping = new THREE.RingGeometry(4.4, 5.4, 32); coping.rotateX(-Math.PI / 2); coping.translate(0, 1.08, 0);
-    const inner = new THREE.CylinderGeometry(4.4, 4.4, 1.08, 32, 1, true); inner.translate(0, .54, 0);
+    const outer = new THREE.CylinderGeometry(5, 5, 1.08, 24, 1, true); outer.translate(0, .54, 0);
+    const coping = new THREE.RingGeometry(4.4, 5.4, 24); coping.rotateX(-Math.PI / 2); coping.translate(0, 1.08, 0);
+    const inner = new THREE.CylinderGeometry(4.4, 4.4, 1.08, 24, 1, true); inner.translate(0, .54, 0);
     // Lát trong hướng vào lòng bể; giữ một geometry/vật liệu trắng để gộp tĩnh như cũ.
     const ii = inner.index, nn = inner.attributes.normal;
     for (let i = 0; i < ii.count; i += 3) { const v = ii.getX(i + 1); ii.setX(i + 1, ii.getX(i + 2)); ii.setX(i + 2, v); }
     for (let i = 0; i < nn.count; i++) nn.setXYZ(i, -nn.getX(i), -nn.getY(i), -nn.getZ(i));
     // Cột và hai bát dùng chung hình học/vật liệu trắng với bể để gộp tĩnh.
-    const stem = new THREE.CylinderGeometry(.16, .24, 2.15, 32); stem.translate(0, 1.995, 0);
+    const stem = new THREE.CylinderGeometry(.16, .24, 2.15, 16); stem.translate(0, 1.995, 0);
+    // Vuốt normal thân cột về mặt trên: không phụ thuộc receiveShadow bị gộp tĩnh ghi đè.
+    const stemNormals = stem.attributes.normal, stemNormal = new THREE.Vector3();
+    for (let i = 0; i < stemNormals.count; i++) {
+      stemNormal.fromBufferAttribute(stemNormals, i);
+      if (Math.abs(stemNormal.y) < .5) {
+        stemNormal.y = .45; stemNormal.normalize();
+        stemNormals.setXYZ(i, stemNormal.x, stemNormal.y, stemNormal.z);
+      }
+    }
     const bowl = (y, r) => new THREE.LatheGeometry([
       new THREE.Vector2(.14, y-.26), new THREE.Vector2(r*.65, y-.19),
       new THREE.Vector2(r, y-.04), new THREE.Vector2(r, y+.03),
       new THREE.Vector2(r*.86, y+.03), new THREE.Vector2(.14, y-.14),
-    ], 32);
+    ], 24);
     const bowl1 = bowl(1.65, .95), bowl2 = bowl(2.7, .65);
     const basinParts = [outer, coping, inner, stem, bowl1, bowl2];
     basinParts.forEach(g => g.deleteAttribute('color'));
@@ -20051,7 +20063,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     basinParts.forEach(g => g.dispose());
     pool.name = 'opera_fountain_basin'; pool.position.set(ftX, LAND_H, ftZ);
     scene.add(pool);
-    const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(4.36, 4.36, .86, 32),
+    // r4,34 còn cách dây cung thành 24 cạnh hơn 2 cm, không chỉ cách đỉnh đa giác.
+    const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(4.34, 4.34, .86, 32),
       new THREE.MeshLambertMaterial({ color: 0x5ec8e8, transparent: true, opacity: 0.85 }));
     poolWater.name = 'opera_fountain_water'; poolWater.position.set(ftX, LAND_H + .49, ftZ);
     scene.add(poolWater);

@@ -133,22 +133,74 @@ test('OPSQF granite painter has distinct neutral slabs, strong joints and anisot
   const {localRandom}=await import('../js/rng_local.js');
   const root=process.env.OPSQF_SOURCE_ROOT||'.';
   const source=fs.readFileSync(`${root}/js/world.js`,'utf8');
-  const anchor='const sqTex = makeTex(256, 256,',at=source.indexOf(anchor);
+  const anchor='const sqTex = makeTex(512, 512,',at=source.indexOf(anchor);
   assert.ok(at>=0,'granite painter exists');
   const tail=source.slice(at+anchor.length),end=/\n\s*\}\);/.exec(tail);
   const commands=[],g=new Proxy({}, {set(o,k,v){o[k]=v;commands.push([k,v]);return true;},get(o,k){return o[k]??((...args)=>commands.push([k,...args]));}});
-  runInNewContext('const paint='+tail.slice(0,end.index+end[0].lastIndexOf('}')+1)+';paint(g,256,256)',{g,localRandom,Math});
+  runInNewContext('const paint='+tail.slice(0,end.index+end[0].lastIndexOf('}')+1)+';paint(g,512,512)',{g,localRandom,Math});
   assert.ok(commands.some(c=>c[0]==='fillStyle'&&c[1]==='#a4a8a6'),'neutral darker granite');
   const tones=commands.filter(c=>c[0]==='fillStyle'&&/^rgb\(/.test(c[1])).map(c=>c[1]);
   assert.ok(new Set(tones).size>=8,'slabs vary independently');
-  for(const tone of tones){const rgb=tone.match(/\d+/g).map(Number);for(let i=0;i<3;i++)assert.ok(Math.abs(rgb[i]/[164,168,166][i]-1)<=.065,tone);}
+  for(const tone of tones){const rgb=tone.match(/\d+/g).map(Number);for(let i=0;i<3;i++)assert.ok(Math.abs(rgb[i]/[164,168,166][i]-1)<=.085,tone);}
   const slab=commands.find(c=>c[0]==='rect');
   const uvMetres=Number(/pos\.getX\(i\) \/ ([0-9.]+)/.exec(source)?.[1]);
-  assert.equal(uvMetres*slab[3]/256,4.2,'one slab spans 4.2 world metres');
-  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===4));
+  assert.equal(uvMetres*slab[3]/512,4.2,'one slab spans 4.2 world metres');
+  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===6));
   assert.ok(commands.some(c=>c[0]==='strokeStyle'&&/\.7/.test(c[1])));
   const sampling=/sqTex\.anisotropy\s*=\s*TIER\s*>=\s*2\s*\?\s*(\d+)\s*:\s*(\d+)/.exec(source);
   assert.ok(sampling,'tier-specific anisotropy is explicit');
   assert.ok(+sampling[1]>=8&&+sampling[1]<=16,'full tiers use anisotropy 8–16');
   assert.ok(+sampling[2]>=4,'every lower tier keeps at least anisotropy 4');
+});
+
+test('OPSQFUF slab atlas survives mip sampling without shared RNG', async () => {
+  const {runInNewContext}=await import('node:vm');
+  const {localRandom}=await import('../js/rng_local.js');
+  const source=fs.readFileSync(`${process.env.OPSQF_SOURCE_ROOT||'.'}/js/world.js`,'utf8');
+  const match=/const sqTex = makeTex\((\d+), (\d+),/.exec(source);
+  assert.ok(match,'production slab painter exists');
+  assert.deepEqual(match.slice(1).map(Number),[512,512],'512 px atlas preserves low-angle joints');
+  const tail=source.slice(match.index+match[0].length),end=/\n\s*\}\);/.exec(tail);
+  const code='const paint='+tail.slice(0,end.index+end[0].lastIndexOf('}')+1)+';paint(g,512,512)';
+  const draw=()=>{
+    const commands=[],g=new Proxy({}, {set(o,k,v){o[k]=v;commands.push([k,v]);return true;},get(o,k){return o[k]??((...args)=>commands.push([k,...args]));}});
+    const math=Object.create(Math);math.random=()=>{throw Error('shared RNG consumed');};
+    runInNewContext(code,{g,localRandom,Math:math});return commands;
+  };
+  const commands=draw();assert.deepEqual(draw(),commands);
+  const tones=commands.filter(c=>c[0]==='fillStyle'&&/^rgb\(/.test(c[1])).map(c=>c[1].match(/\d+/g).map(Number));
+  assert.equal(tones.length,16);
+  const lumas=tones.map(([r,g,b])=>.2126*r+.7152*g+.0722*b),neutral=.2126*164+.7152*168+.0722*166;
+  assert.ok(Math.max(...lumas)-Math.min(...lumas)>=neutral*.11,'independent slab tones remain visible in far mips');
+  for(const y of lumas)assert.ok(Math.abs(y/neutral-1)<=.085);
+  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===6));
+  assert.doesNotMatch(code,/Math\.random/);
+});
+
+test('OPSQFUF basin keeps one white merged mesh with smooth stem normals and fewer triangles', async () => {
+  await import('./net/register.mjs');
+  const THREE=await import('../lib/three.module.js');
+  const {mergeGeometries}=await import('../lib/jsm/utils/BufferGeometryUtils.js');
+  const {runInNewContext}=await import('node:vm');
+  const source=fs.readFileSync(`${process.env.OPSQF_SOURCE_ROOT||'.'}/js/world.js`,'utf8');
+  const block=source.slice(source.indexOf('    const white2 = mat(0xfdf6e0);'),source.indexOf('    const poolWater =',source.indexOf('const sqTex = makeTex(')));
+  const meshes=[],context={THREE,mergeGeometries,mat:c=>new THREE.MeshLambertMaterial({color:c}),scene:{add:o=>meshes.push(o)},ftX:17,ftZ:115,LAND_H:2};
+  runInNewContext(block+';globalThis.stemGeometry=stem;globalThis.innerGeometry=inner;',context);
+  assert.equal(meshes.length,1,'column and bowls share the basin draw');
+  const pool=meshes[0],g=pool.geometry;
+  assert.equal(pool.name,'opera_fountain_basin');assert.equal(pool.material.color.getHex(),0xfdf6e0);
+  assert.ok(!pool.userData.noMerge&&!pool.userData.dyn);assert.ok(!g.attributes.color);
+  assert.ok(g.index.count/3<=688,`basin triangle budget: ${g.index.count/3}`);
+  const sg=context.stemGeometry,p=sg.attributes.position,n=sg.attributes.normal;
+  assert.equal(sg.parameters.radialSegments,16);
+  let stem=0;
+  for(let i=0;i<(sg.parameters.radialSegments+1)*(sg.parameters.heightSegments+1);i++)if(p.getY(i)<1.39){
+    assert.ok(n.getY(i)>=.35,'stem normals blend upward below the lower bowl');
+    assert.ok(Math.abs(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))-1)<1e-5);stem++;
+  }
+  assert.ok(stem>0,'probe the real lower stem vertices');
+  const wall=context.innerGeometry.parameters;
+  const water=Number(/const poolWater = new THREE.Mesh\(new THREE.CylinderGeometry\(([\d.]+)/.exec(source)?.[1]);
+  assert.ok(water>=4.32&&water<=4.38);
+  assert.ok(water<=wall.radiusTop*Math.cos(Math.PI/wall.radialSegments)-.02,'water clears wall faces by 2 cm, including polygon midpoints');
 });
