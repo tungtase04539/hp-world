@@ -1349,6 +1349,230 @@
     {
       "glob": "lib/jsm/libs/basis/basis_transcoder.wasm",
       "why": "Vendored Basis Universal decoder companion required by the v2 runtime; existing library provenance retained"
+    },
+    {
+      "glob": "content/gfx/material_residency.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/lod0.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/paints.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/lod2.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/materials.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/lod2.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/collective_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/highrise_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/f10_suburban.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/f11_estate.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/shopfront/shopfront_plugins.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/night.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/index.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/shopfront/index.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/type_rules.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/shopfront/shopfront_slot.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/kits/shopfront.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/lm_materials.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/textures.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/civic.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/f12_roadside.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/fr_shop.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/fr_villa.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/market.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/port_warehouse.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/temple.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/tube_90s.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/tube_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/tube_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/civic.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/collective_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f10_suburban.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f11_estate.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/f12_roadside.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/fr_shop.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/fr_villa.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/highrise_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/market.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/port_warehouse.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/temple.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_90s.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_new.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/kits/variant/tube_old.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/look.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped js/gfx/street_qa/plans.js; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XD6/data/xd6_look.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/seasons.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/species.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/leaf_light.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/understory.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/veg/atlas_layout.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd1_ground_water.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd6_wet.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/surfaces/xd5_ground.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/street_rules.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/sign_system.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XD1/data/lamps.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XD1/data/materials_tokens.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/look.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/cell_mix.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/material_residency.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/material_repairs.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/materials.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/proc_decals.json",
+      "why": "RG2: repo-authored numeric/design data referenced by shipped content/gfx/materials.json; no artwork."
+    },
+    {
+      "glob": "content/gfx/design_src/XB7/MANIFEST.json",
+      "why": "RG2: XB7 hash list referenced by shipped look.json; repo-authored hash metadata, no art."
     }
   ],
   "exclude": [
@@ -1375,6 +1599,10 @@
     {
       "glob": "js/shared/footprints.js",
       "why": "Đợt 2 (D2-10): chỉ máy chủ dùng — dời người kẹt trong nhà (giải mã RB + LM_POLY/LM_PARTS); trình duyệt không import, giữ khỏi bản phát hành"
+    },
+    {
+      "glob": "js/gfx/kits/ao_sample_data.js",
+      "why": "No import, Worker, new URL or fetch path from index.html/privacy.html; no reference in another js module. Standalone repo-authored AO bake sample data, unused at runtime."
     }
   ],
   "glb": {
@@ -2412,7 +2640,131 @@
       "text": "L-24 -25L-22 -21L-14 -21L-14 -24L-9 -24",
       "reason": "ACT1F SVG path replacement data for the chess knight outline"
     },
-    "BẾN NGHIÊNG"
+    "BẾN NGHIÊNG",
+    "BÒ - GÀ",
+    "GIA TRUYỀN",
+    "ĂN SÁNG",
+    "BÚN RIÊU",
+    "BÁNH ĐA",
+    "ĐẶC SẢN",
+    "CƠM - PHỞ",
+    "ĐỒ NHẮM",
+    "TƯƠI SỐNG",
+    "NƯỚNG - HẤP",
+    "NƯỚNG",
+    "ĐỒ NƯỚNG",
+    "LẨU CUA",
+    "LẨU CÁ",
+    "SINH TỐ",
+    "TRÂN CHÂU",
+    "ĐỒ UỐNG",
+    "CHÈ - KEM",
+    "TÀO PHỚ",
+    "BÁNH",
+    "BÁNH NGỌT",
+    "BÁNH SINH NHẬT",
+    "BIA TƯƠI",
+    "BÁN LẺ",
+    "HÀNG GIA DỤNG",
+    "TIỆN LỢI",
+    "BÁN BUÔN - BÁN LẺ",
+    "QUẦN ÁO",
+    "NAM - NỮ",
+    "TRẺ EM",
+    "SỬA QUẦN ÁO",
+    "LINH KIỆN",
+    "VẬT TƯ",
+    "VÁ XE",
+    "THAY DẦU",
+    "SĂM LỐP",
+    "CHĂM SÓC DA",
+    "LÀM MÓNG",
+    "ĐA KHOA",
+    "RĂNG HÀM MẶT",
+    "ĐO MẮT",
+    "ĐÁ QUÝ",
+    "ĐIỆN HOA",
+    "VĂN PHÒNG PHẨM",
+    "TIỆM ẢNH",
+    "ẢNH",
+    "CHỤP ẢNH - IN ẢNH",
+    "CHĂN GA",
+    "ĐỆM",
+    "BÀN GHẾ",
+    "VẬT LIỆU",
+    "SẮT THÉP",
+    "XI MĂNG",
+    "HÀNG MÃ",
+    "PHÒNG GIAO DỊCH",
+    "NGOẠI NGỮ",
+    "TIẾNG ANH",
+    "GIẶT KHÔ",
+    "KHAI TRƯƠNG",
+    "GIẢM GIÁ",
+    "CHO THUÊ",
+    "MỞ CỬA",
+    "ĐANG MỞ",
+    "Quán bánh đa cua",
+    "Noodle shop",
+    "Quán nem, hải sản",
+    "Rolls and seafood",
+    "Tiệm bánh mì que",
+    "Bread shop",
+    "Quán trà đá",
+    "Iced tea shop",
+    "Quán cà phê",
+    "Coffee shop",
+    "Tiệm sửa xe",
+    "Repair shop",
+    "Tiệm ảnh",
+    "Photo studio",
+    "Grocery shop",
+    "Hàng chợ",
+    "Market stall",
+    "Cửa hàng quần áo",
+    "Clothing shop",
+    "Club bulletin",
+    "Bảng tin Hội",
+    "Quầy vé",
+    "Sảnh Nhà hát",
+    "PHOTO",
+    "GÓC PHỐ · SƯU TẦM",
+    "CITY CORNERS · COLLECTION",
+    "NƯỚC MÁT",
+    "VÉ ĐÒ",
+    "SỐ 234",
+    "PIZZA",
+    "CH 39",
+    {
+      "path": "js/gfx/street/sign_atlas.js",
+      "text": "ỂỘỖỮ ĐĂÂÊÔƠƯ ABC",
+      "reason": "Font glyph coverage sample, not a shop sign."
+    },
+    {
+      "path": "js/gfx/street/sign_atlas.js",
+      "text": "ỂỘỖỮ ABC",
+      "reason": "Font glyph coverage sample, not a shop sign."
+    },
+    {
+      "path": "js/v2/integration/materials.js",
+      "text": "G23 / XB3",
+      "reason": "Material integration diagnostic label."
+    },
+    {
+      "path": "js/shared/v2/jobs/port/design.js",
+      "text": "W A S D",
+      "reason": "Keyboard movement hint."
+    },
+    {
+      "path": "js/shared/v2/jobs/service/design.js",
+      "text": "W A S D",
+      "reason": "Keyboard movement hint."
+    },
+    {
+      "path": "js/jobs4/port/ship_shift.js",
+      "text": "· NPC",
+      "reason": "NPC count suffix in shift UI."
+    }
   ],
   "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng. Object entries {path, text, reason} allow only that exact source path and normalized literal, require a reason, and never apply to shop-sign producers.",
   "limits": {
@@ -2490,6 +2842,44 @@
         }
       ],
       "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+    },
+    {
+      "path": "js/net/session.js",
+      "tokens": [
+        {
+          "text": "/v1/auth/google/unlink",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 identity unlink endpoint; exact released API path, no imagery or provenance exemption."
+    },
+    {
+      "path": "js/shared/v2/rep.js",
+      "tokens": [
+        {
+          "text": "googleLinkRequired",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 account-link requirement in reputation policy; exact released field."
+    },
+    {
+      "path": "js/v2/cups_tab.js",
+      "tokens": [
+        {
+          "text": "Thi xếp hạng cần liên kết Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Ranked cups require a Google link.",
+          "maxHits": 1
+        },
+        {
+          "text": "me.googleLinked",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 ranked-cup sign-in copy and server wire property, exact tokens recorded by RG1."
     }
   ],
   "_authenticationAllowedDoc": "Owner approved 2026-10-26: exact bounded identity UI phrases only, scoped to listed files; separate from dataset provenance. Other Google, Street View and audit/ occurrences remain forbidden."

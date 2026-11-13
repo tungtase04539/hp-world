@@ -1,0 +1,890 @@
+{
+  "signs": [
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÒ - GÀ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "GIA TRUYỀN",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĂN SÁNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÚN RIÊU",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÁNH ĐA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐẶC SẢN",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "CƠM - PHỞ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐỒ NHẮM",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "TƯƠI SỐNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "NƯỚNG - HẤP",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "NƯỚNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐỒ NƯỚNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "LẨU CUA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "LẨU CÁ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "SINH TỐ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "TRÂN CHÂU",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐỒ UỐNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "CHÈ - KEM",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "TÀO PHỚ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÁNH",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÁNH NGỌT",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÁNH SINH NHẬT",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BIA TƯƠI",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÁN LẺ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "HÀNG GIA DỤNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "TIỆN LỢI",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÁN BUÔN - BÁN LẺ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "QUẦN ÁO",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "NAM - NỮ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "TRẺ EM",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "SỬA QUẦN ÁO",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "LINH KIỆN",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "VẬT TƯ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "VÁ XE",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "THAY DẦU",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "SĂM LỐP",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "CHĂM SÓC DA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "LÀM MÓNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐA KHOA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "RĂNG HÀM MẶT",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐO MẮT",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐÁ QUÝ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐIỆN HOA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "VĂN PHÒNG PHẨM",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "TIỆM ẢNH",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ẢNH",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "CHỤP ẢNH - IN ẢNH",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "CHĂN GA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐỆM",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "BÀN GHẾ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "VẬT LIỆU",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "SẮT THÉP",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "XI MĂNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "HÀNG MÃ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "PHÒNG GIAO DỊCH",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "NGOẠI NGỮ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "TIẾNG ANH",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "GIẶT KHÔ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "KHAI TRƯƠNG",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "GIẢM GIÁ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 3,
+      "text": "CHO THUÊ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "MỞ CỬA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/street_data.js",
+      "line": 4,
+      "text": "ĐANG MỞ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 18,
+      "text": "Quán bánh đa cua",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 18,
+      "text": "Noodle shop",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 18,
+      "text": "Quán nem, hải sản",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 18,
+      "text": "Rolls and seafood",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 19,
+      "text": "Tiệm bánh mì que",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 19,
+      "text": "Bread shop",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 19,
+      "text": "Quán trà đá",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 19,
+      "text": "Iced tea shop",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 19,
+      "text": "Quán cà phê",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 19,
+      "text": "Coffee shop",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 20,
+      "text": "Tiệm sửa xe",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 20,
+      "text": "Repair shop",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 20,
+      "text": "Tiệm ảnh",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 20,
+      "text": "Photo studio",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 20,
+      "text": "Grocery shop",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 21,
+      "text": "Hàng chợ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 21,
+      "text": "Market stall",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 21,
+      "text": "Cửa hàng quần áo",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/shop4_view.js",
+      "line": 21,
+      "text": "Clothing shop",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/scene.js",
+      "line": 66,
+      "text": "Club bulletin",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/scene.js",
+      "line": 66,
+      "text": "Bảng tin Hội",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/special/nhahat.js",
+      "line": 80,
+      "text": "Quầy vé",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/interior/special/nhahat.js",
+      "line": 84,
+      "text": "Sảnh Nhà hát",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/props.js",
+      "line": 468,
+      "text": "PHOTO",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/v2/so_view.js",
+      "line": 133,
+      "text": "GÓC PHỐ · SƯU TẦM",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/v2/so_view.js",
+      "line": 133,
+      "text": "CITY CORNERS · COLLECTION",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/v2/world_meshes.js",
+      "line": 137,
+      "text": "NƯỚC MÁT",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/v2/world_meshes.js",
+      "line": 137,
+      "text": "VÉ ĐÒ",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/world.js",
+      "line": 9302,
+      "text": "SỐ 234",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/world.js",
+      "line": 10469,
+      "text": "PIZZA",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/world.js",
+      "line": 12558,
+      "text": "CH 39",
+      "class": "generic",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/lm/ga.js",
+      "line": 11,
+      "text": "Haiphong Station",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/lm/thcsnq.js",
+      "line": 6,
+      "text": "NGO QUYEN SECONDARY SCHOOL",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/lm/thcstp.js",
+      "line": 6,
+      "text": "TRAN PHU SECONDARY SCHOOL",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/lm/ubnd.js",
+      "line": 203,
+      "text": "ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/lm/ubnd.js",
+      "line": 203,
+      "text": "HAI PHONG CITY PEOPLE’S COMMITTEE",
+      "class": "public-place",
+      "brandHits": [],
+      "decision": "approved"
+    },
+    {
+      "file": "js/gfx/street/sign_atlas.js",
+      "line": 265,
+      "text": "ỂỘỖỮ ĐĂÂÊÔƠƯ ABC",
+      "class": "non-sign",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Font glyph coverage sample, not a shop sign."
+    },
+    {
+      "file": "js/gfx/street/sign_atlas.js",
+      "line": 266,
+      "text": "ỂỘỖỮ ABC",
+      "class": "non-sign",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Font glyph coverage sample, not a shop sign."
+    },
+    {
+      "file": "js/v2/integration/materials.js",
+      "line": 54,
+      "text": "G23 / XB3",
+      "class": "non-sign",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Material integration diagnostic label."
+    },
+    {
+      "file": "js/shared/v2/jobs/port/design.js",
+      "line": 2279,
+      "text": "W A S D",
+      "class": "non-sign",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Keyboard movement hint."
+    },
+    {
+      "file": "js/shared/v2/jobs/service/design.js",
+      "line": 3,
+      "text": "W A S D",
+      "class": "non-sign",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "Keyboard movement hint."
+    },
+    {
+      "file": "js/jobs4/port/ship_shift.js",
+      "line": 180,
+      "text": "· NPC",
+      "class": "non-sign",
+      "brandHits": [],
+      "decision": "approved",
+      "reason": "NPC count suffix in shift UI."
+    }
+  ],
+  "authentication": [
+    {
+      "path": "js/net/session.js",
+      "tokens": [
+        {
+          "text": "/v1/auth/google/unlink",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 identity unlink endpoint; exact released API path, no imagery or provenance exemption."
+    },
+    {
+      "path": "js/shared/v2/rep.js",
+      "tokens": [
+        {
+          "text": "googleLinkRequired",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 account-link requirement in reputation policy; exact released field."
+    },
+    {
+      "path": "js/v2/cups_tab.js",
+      "tokens": [
+        {
+          "text": "Thi xếp hạng cần liên kết Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Ranked cups require a Google link.",
+          "maxHits": 1
+        },
+        {
+          "text": "me.googleLinked",
+          "maxHits": 1
+        }
+      ],
+      "why": "D9 ranked-cup sign-in copy and server wire property, exact tokens recorded by RG1."
+    }
+  ]
+}
