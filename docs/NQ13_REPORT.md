@@ -2,7 +2,7 @@
 
 The code is integrated behind a default-off flag. Required acceptance remains **NO-GO**: both native browser attempts failed GPU admission before Chromium launched, and the selector driver exceeded its 2700-second limit. No native GPU, visual, deployment or approval result is claimed.
 
-Pinned BASE: `079a7d6b7b106f66647e370bc1d227f7f7a529a4`. Branch: `mac/NQ13`. Implementation commit: `pending first commit`. Final commit SHA is recorded in `E/commit.txt`. E is the task results directory. No comparison uses a local moving base reference.
+Pinned BASE: `079a7d6b7b106f66647e370bc1d227f7f7a529a4`. Branch: `mac/NQ13`. Implementation commit: `579e75aac75f51fbf76497b00c8a8a015cd8f908`. Final commit SHA is recorded in `E/commit.txt`. E is the task results directory. No comparison uses a local moving base reference.
 
 ## Wiring
 
@@ -30,7 +30,7 @@ Pinned BASE: `079a7d6b7b106f66647e370bc1d227f7f7a529a4`. Branch: `mac/NQ13`. Imp
 | A4 static | PASS: content i18n, JS i18n, brand scan, waterbfs exit 0 | content-i18n.log, js-i18n.log, brand-final.log, waterbfs.log |
 | A4 diag | No new code issue; missing legacy assets reproduced/verified on BASE | base-diag.log, final-diag.log, final-diag-enabled.log, gate_comparison.json |
 | A4 selector | FAIL: final selection full=no, 626/1657 files scheduled, driver exit 124 at 2700 s; no terminal aggregate summary | selected.log, TEST_SELECT.txt, selection-final.json, selected_comparison.json |
-| A5 | PENDING post-commit planBuild comparison | plan_comparison.json, plan_BASE.json, plan_HEAD.json |
+| A5 | PASS; BASE 1087, HEAD 1027, added 0, removed 60; NQ JSON planned 19 | plan_comparison.json, plan_BASE.json, plan_HEAD.json |
 | A6 | PASS: WRITE_SET plus the declared 2-line incidental fixture, 45 sibling diff lines, all Provides, 54 text gates clean | a6.json, text_gate.json, feature_freeze.json |
 
 The historical commit bodies lack literal NOIBO_MERGED markers. The Mac BASE recheck reconstructs those evidence rows from actual pinned merge ancestors and verifies their source objects; requires.json preserves that distinction and the original raw-marker observation. No final_gate.log was read.
