@@ -31,6 +31,11 @@
 import * as THREE from 'three';
 import { lang } from '../i18n.js';
 import { outfitById } from '../shared/roleplay.js';
+import NAMETAGS from '../../content/v2/ui/nametags.json' with {type:'json'};
+import {contentTable,contentText,userText,uiFormat,uiSlice,uiPlain,drawUiText} from '../shared/ui_text.js';
+import {checkBoardText} from '../nq/board/rules.js';
+
+const TEXT = contentTable(NAMETAGS, 'content/v2/ui/nametags.json');
 
 const CW = 256, CH = 64, COLS = 4, ROWS = 16, AW = CW * COLS, AH = CH * ROWS, NCELL = COLS * ROWS;
 const STATIC = { RING: 0, RING_AWAY: 1, AWAY_VI: 2, AWAY_EN: 3 };   // ô hàng 0
@@ -121,23 +126,26 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.closePath();
   }
   // vẽ bảng tên vào ô i: nick đậm trắng + "#1234" nhạt; huy hiệu 1 = vàng (chủ dự án/điều hành)
-  function drawTag(i, name, badge, alpha, ro) {
+  function drawTag(i, name, badge, alpha, ro, full) {
     const cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH;
     g.save();
     g.clearRect(cx, cy, CW, CH);
     g.beginPath(); g.rect(cx, cy, CW, CH); g.clip();
     g.globalAlpha = alpha;
     const hash = name.lastIndexOf('#');
-    const nick = hash > 0 && /^#\d{1,6}$/.test(name.slice(hash)) ? name.slice(0, hash) : name;
-    const disc = nick.length < name.length ? name.slice(nick.length) : '';
+    const split = hash > 0 && /^#\d{1,6}$/.test(name.slice(hash)) ? hash : name.length;
+    // Keep the original suffix split if moderation composes accents or trims spaces.
+    const fullSplit = full ? uiPlain(full).length - (name.length - split) : 0;
+    const nick = full && fullSplit > 0 ? uiSlice(full, 0, fullSplit) : contentText(TEXT, 'anon', lang);
+    const disc = split < name.length ? (full ? uiSlice(full, fullSplit, uiPlain(full).length) : uiFormat(contentText(TEXT, 'disc'), {d:name.slice(split)})) : null;
     const of = ro ? outfitById(ro) : null;   // D1-18: dòng phụ "· {vai}" dưới tên khi có trang phục
-    const role = of && of.role_vi ? '· ' + (lang === 'en' ? of.role_en : of.role_vi) : '';
+    const role = of && of.role_vi ? uiFormat(contentText(TEXT, 'role_line'), {role:contentText(TEXT, ['roles', of.key], lang)}) : null;
     let fs = role ? 22 : 30;
     let wN = 0, wD = 0, wR = 0;
     for (; fs >= 14; fs -= 2) {
-      g.font = `600 ${fs}px ${FONT}`; wN = g.measureText(nick).width;
-      g.font = `500 ${Math.round(fs * 0.7)}px ${FONT}`; wD = disc ? g.measureText(disc).width + 4 : 0;
-      if (role) { g.font = `500 ${Math.round(fs * 0.62)}px ${FONT}`; wR = g.measureText(role).width; }
+      g.font = `600 ${fs}px ${FONT}`; wN = g.measureText(uiPlain(nick)).width;
+      g.font = `500 ${Math.round(fs * 0.7)}px ${FONT}`; wD = disc ? g.measureText(uiPlain(disc)).width + 4 : 0;
+      if (role) { g.font = `500 ${Math.round(fs * 0.62)}px ${FONT}`; wR = g.measureText(uiPlain(role)).width; }
       if (Math.max(wN + wD, wR) <= CW - 36) break;
     }
     const w = Math.min(CW - 16, Math.ceil(Math.max(wN + wD, wR) + 24));
@@ -147,27 +155,27 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     g.lineWidth = 2; g.strokeStyle = badge === 1 ? 'rgba(255,211,77,0.9)' : 'rgba(80,215,255,0.75)'; g.stroke();
     // đường cơ sở: căn giữa theo khung chữ thực tế (gồm dấu chồng phía trên)
     g.font = `600 ${fs}px ${FONT}`;
-    const m = g.measureText(nick + 'ẤỆ');
+    const m = g.measureText(uiPlain(nick) + 'ẤỆ');
     const asc = m.actualBoundingBoxAscent || fs * 0.95, desc = m.actualBoundingBoxDescent || fs * 0.25;
     const base = role ? cy + 33 : cy + CH / 2 + (asc - desc) / 2 - 1;
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     let tx = cx + (CW - (wN + wD)) / 2;
     g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,0.55)';
-    g.strokeText(nick, tx, base);
+    drawUiText(g, nick, tx, base, undefined, {stroke:true});
     g.fillStyle = badge === 1 ? '#ffd34d' : '#ffffff';
-    g.fillText(nick, tx, base);
+    drawUiText(g, nick, tx, base);
     if (disc) {
       g.font = `500 ${Math.round(fs * 0.7)}px ${FONT}`;
       tx += wN + 4;
       g.fillStyle = '#a9bfd6';
-      g.fillText(disc, tx, base);
+      drawUiText(g, uiSlice(disc, 0, uiPlain(disc).length), tx, base);
     }
     if (role) {
       g.font = `500 ${Math.round(fs * 0.62)}px ${FONT}`;
       g.textAlign = 'center'; g.lineWidth = 3;
-      g.strokeText(role, cx + CW / 2, cy + 52);
+      drawUiText(g, uiSlice(role, 0, uiPlain(role).length), cx + CW / 2, cy + 52, undefined, {stroke:true});
       g.fillStyle = '#cfe0ef';
-      g.fillText(role, cx + CW / 2, cy + 52);
+      drawUiText(g, uiSlice(role, 0, uiPlain(role).length), cx + CW / 2, cy + 52);
     }
     g.restore();
     return w;
@@ -179,7 +187,8 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `48px ${FONT}`;
     g.fillStyle = '#ffffff';
-    g.fillText(icon, cx + 32, cy + 33);
+    // Gesture cells accept symbols only; a malformed gesture leaves a blank cell.
+    try { drawUiText(g, uiFormat(contentText(TEXT, 'icon'), {icon}), cx + 32, cy + 33); } catch {}
     g.restore();
   }
   function drawRing(i, rgb, alpha) {
@@ -197,19 +206,19 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     const cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH;
     g.save(); g.clearRect(cx, cy, CW, CH);
     g.font = `500 24px ${FONT}`;
-    const w = Math.min(CW - 16, Math.ceil(g.measureText(text).width + 50));
+    const w = Math.min(CW - 16, Math.ceil(g.measureText(uiPlain(text)).width + 50));
     const x0 = cx + (CW - w) / 2;
     g.fillStyle = 'rgba(70,74,82,0.78)'; pill(x0, cy + 14, w, CH - 28, (CH - 28) / 2); g.fill();
     // biểu tượng "tạm dừng" (2 vạch) — không phụ thuộc phông emoji
     g.fillStyle = '#e8edf3'; g.fillRect(x0 + 14, cy + 22, 5, 20); g.fillRect(x0 + 23, cy + 22, 5, 20);
-    g.textBaseline = 'middle'; g.fillText(text, x0 + 36, cy + CH / 2 + 1);
+    g.textBaseline = 'middle'; drawUiText(g, text, x0 + 36, cy + CH / 2 + 1);
     g.restore();
     return w;
   }
   drawRing(STATIC.RING, '64,220,255', 1);
   drawRing(STATIC.RING_AWAY, '170,176,186', 0.8);
-  cells[STATIC.AWAY_VI].w = drawAway(STATIC.AWAY_VI, 'vắng mặt');
-  cells[STATIC.AWAY_EN].w = drawAway(STATIC.AWAY_EN, 'away');
+  cells[STATIC.AWAY_VI].w = drawAway(STATIC.AWAY_VI, contentText(TEXT, 'away', 'vi'));
+  cells[STATIC.AWAY_EN].w = drawAway(STATIC.AWAY_EN, contentText(TEXT, 'away', 'en'));
   for (let i = 0; i < 4; i++) { cells[i].level = -2; cells[i].used = Infinity; cells[i].ready = true; }
   // ô tĩnh: lần tải ĐẦU của texture (CanvasTexture mới = needsUpdate) mang cả atlas lên GPU
 
@@ -220,7 +229,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     // trường số thực khởi tạo bằng SỐ THỰC (0.5, không phải Smi 0): biểu diễn Double ngay từ đầu → không đổi hidden class
     // (Smi → Double làm map cũ bị bỏ, mã tối ưu của tagA khử tối ưu "wrong map" rồi chạy Maglev — đóng hộp số thực = rác)
     return {
-      netId: 0, name: '', badge: 0, ro: 0, cell: new Int16Array(5), seen: -10, lastCell: -1,
+      netId: 0, name: '', full: null, badge: 0, ro: 0, cell: new Int16Array(5), seen: -10, lastCell: -1,
       f: 0.5, vis: false, wasBlocked: false, blockT: 0.5, freeT: 0.5, lift: 0.5, liftTo: 0, downT: 0.5, res: false,
       eic: '', et: 0.5, ex: 1e9, ez: 0.5, ci2: -1,   // D1-18: icon, ms còn lại (1e9 = lặp), chỗ bắt đầu, ô atlas khung này
       // tham số vẽ của khung này (ghi ở tag(), tứ giác phát ở end())
@@ -231,7 +240,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     let r = recs.get(netId);
     if (r === undefined) {
       r = pool.length ? pool.pop() : newRec();
-      r.netId = netId; r.name = ''; r.badge = 0; r.ro = 0; r.cell.fill(-1); r.seen = -10; r.lastCell = -1;
+      r.netId = netId; r.name = ''; r.full = null; r.badge = 0; r.ro = 0; r.cell.fill(-1); r.seen = -10; r.lastCell = -1;
       r.eic = ''; r.et = 0; r.ex = 1e9; r.ci2 = -1;
       recs.set(netId, r);
     }
@@ -269,7 +278,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     if (c.owner !== null) { const o = c.owner; if (o.cell[c.level] === best) o.cell[c.level] = -1; if (o.lastCell === best) o.lastCell = -1; }
     else nCellsUsed++;
     c.owner = r; c.level = level; c.used = frameNo; c.ready = false;
-    c.w = level === 4 ? drawIcon(best, r.eic) : drawTag(best, r.name, r.badge, TAG_LEVELS[level], r.ro);
+    c.w = level === 4 ? drawIcon(best, r.eic) : drawTag(best, r.name, r.badge, TAG_LEVELS[level], r.ro, r.full);
     r.cell[level] = best;
     drawnThisFrame++; drawsTotal++; pendAdd(best);
     return -1;
@@ -402,7 +411,11 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     const x = A[0], yBottom = A[1], z = A[2], d = A[3], fadeStart = A[4], fadeEnd = A[5];
     const tanH = K[0], aspect = K[1], dt = K[2];
     const r = recFor(netId);
-    if (r.name !== name || r.badge !== badge || r.ro !== ro) { releaseCells(r); r.name = name; r.badge = badge; r.ro = ro; }
+    if (r.name !== name || r.badge !== badge || r.ro !== ro) {
+      // Alpha/outfit repaints share one verdict; a changed name gets a fresh mint.
+      if (r.name !== name) r.full = userText(checkBoardText(name, {freeSay: true}));
+      releaseCells(r); r.name = name; r.badge = badge; r.ro = ro;
+    }
     if (r.seen !== frameNo - 1) {   // mới vào tầm (hoặc khuất ≥ 1 khung): bắt đầu ẩn, hiện ngay nếu có chỗ (mờ dần vào)
       r.f = 0; r.vis = false; r.wasBlocked = false; r.blockT = 0; r.freeT = 0; r.lift = 0; r.liftTo = 0; r.downT = 0;
     }
@@ -556,7 +569,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     },
     forget(netId) {   // tên đổi / người rời hẳn: nhả ô (LRU sẽ dùng lại)
       const r = recs.get(netId);
-      if (r !== undefined) { releaseCells(r); r.name = ''; }
+      if (r !== undefined) { releaseCells(r); r.name = ''; r.full = null; }
     },
     ringCount: () => nRings,
     tagCount: () => nTags,

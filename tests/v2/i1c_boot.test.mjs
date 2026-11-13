@@ -61,7 +61,7 @@ test('I1c lifecycle installs ports once, readiness does not open another origin 
   assert.equal(timers.size,0);assert.equal(soTimers.size,0);assert.equal(events.listeners.size,0);
   assert.equal(worldStops,1);assert.equal(hudStops,1);client.dispose();
 });
-test('I1c account switch during preflight discards startup and restores producer options without mutation',async()=>{
+test('I1c device mode change during preflight keeps startup and restores options on teardown',async()=>{
   const {startI1Client}=await import('../../js/v2/integration/boot.js');
   const registry=singleton.createV2Registry();registry.init({v2:{buildFlag:true}});
   const events=new CountedEvents(),original={fixture:true};
@@ -69,12 +69,12 @@ test('I1c account switch during preflight discards startup and restores producer
     pState:{pos:{x:0,z:0}},net:{online:false},ui:{},surfaceY:()=>0,npc80Options:original};
   let release,entered,warnings=0;
   const held=new Promise(resolve=>entered=resolve);
-  const pending=startI1Client(game,{registry,storage:null,eventTarget:events,warn:()=>warnings++,fetch:async url=>{
+  const pending=startI1Client(game,{registry,storage:null,eventTarget:events,warn:()=>warnings++,startWorld:async()=>({dispose(){}}),mountNeeds:()=>({refresh(){},dispose(){}}),installSpecial:()=>({setLotStates(){},dispose(){}}),installVehicles:()=>null,fetch:async url=>{
     if(String(url).endsWith('/economy.json')){entered();await new Promise(resolve=>release=resolve);}
     return new Response(await fs.readFile(new URL(url)));
   }});
   await held;game.net.online=true;release();
-  await assert.rejects(pending,/account_changed_or_disposed/);
+  assert.equal((await pending).current(),true);events.dispatchEvent(new Event('hp-game-teardown'));
   assert.deepEqual(game.scene.children,[]);assert.equal(game.npc80Options,original);assert.equal(game.i1Client,undefined);
-  assert.equal(events.listeners.size,0);assert.equal(warnings,1);
+  assert.equal(events.listeners.size,0);assert.equal(warnings,0);
 });

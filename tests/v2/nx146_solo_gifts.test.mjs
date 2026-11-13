@@ -399,7 +399,7 @@ test('NX146 only a current offline frame with the exact NPC store and account ca
   const f = await fixture(t, { bindFrame: false }), shopId = openShop(f);
   for (const other of [{ ...f.game, npc80Options: { store: createLocalSoloStore({ storage: null }) } },
     { ...f.game, net: { online: false, hudIdentity: () => ({ playerId: 'B' }) } },
-    { ...f.game, net: { online: true, hudIdentity: () => ({ playerId: 'A' }) } }]) {
+    { ...f.game, net: { online: true, cfg:{v2:true},economyAccountId:()=> 'A',hudIdentity: () => ({ playerId: 'A' }) } }]) {
     emit('frame', 0, 0, other); refused(await f.npc.gift(buy(shopId)), 'NO_SESSION');
   }
   assert.equal(f.fetched.length, 0); assert.equal(f.store.get('npc80:A'), undefined);

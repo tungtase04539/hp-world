@@ -16,7 +16,7 @@ function fixture({online=true}={}) {
   const subs=new Map(),sends=[],chatSends=new Set();let channels=[{id:'say',label:'Say'},{id:'dm',label:'DM'}],channel='dm',resolve;
   const chat={mode:'preset',modeReason:0,modeWaitMin:0,channels:()=>channels.map(c=>({...c})),channel:()=>channel,setChannels:v=>{channels=v.map(c=>({...c}));channel=channels[0].id;},setChannel:v=>{channel=v;},onSend(fn){chatSends.add(fn);return ()=>chatSends.delete(fn);},system(){},setMode(){}};
   const net={online,conn:'live',chat:()=>chat,social:{enabled:()=>true,sendBench:text=>{sends.push(['chat',text]);return true;},on(name,fn){if(!subs.has(name))subs.set(name,new Set());subs.get(name).add(fn);return ()=>subs.get(name).delete(fn);},action(...a){sends.push(a);if(a[0]===ACTION.SIT)return new Promise(r=>resolve=r);return Promise.resolve(ACTION_RESULT.OK);}}};
-  const game={scene:{},camera:{},tier:1,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},net,input:{forward:0,right:0},surfaceY:()=>2,ui:{toast(){}},v2:{search:'?v2=1'}};
+  net.cfg={v2:true};net.economyAccountId=()=> 'fixture';const game={scene:{},camera:{},tier:1,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},net,input:{forward:0,right:0},surfaceY:()=>2,ui:{toast(){}},v2:{search:'?v2=1'}};
   const ctx={scene:game.scene,camera:game.camera,tier:1,solo:!online,player:{pos:()=>game.pState.pos},tables,nowMs:()=>E,map:{registerLayer(){},setDestination(){}},toast(){},buy:async()=>({ok:true}),icons:{}};
   return {game,ctx,sends,chat,chatSends,resolve:v=>resolve(v),subs,emit(p){for(const fn of subs.get('bench')||[])fn(p);},at(i,seat=0){Object.assign(game.pState.pos,benchSeatWorld(i,seat));}};
 }

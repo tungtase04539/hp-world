@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {PW_URL} from '../tools/qa/pw.mjs';
 
 test('club polling preserves edited form after focus moves to submit and sends the original draft',async()=>{
- const root=fileURLToPath(new URL('../',import.meta.url)),types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
+ const root=fileURLToPath(new URL('../',import.meta.url)),types={'.json':'application/json','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
  const server=http.createServer((req,res)=>{
   if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<!doctype html><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><main id="phone"></main>');return;}
   try{const name=new URL(req.url,'http://localhost').pathname,bytes=fs.readFileSync(path.join(root,name));res.writeHead(200,{'Content-Type':types[path.extname(name)]||'application/octet-stream'}).end(bytes);}catch{res.writeHead(404).end();}

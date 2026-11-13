@@ -97,7 +97,7 @@ test('I1h the actual boot installs once after preflight and account teardown dro
   const {startI1Client}=await import('../../js/v2/integration/boot.js');
   const {createV2Registry}=await import('../../js/v2/registry.js');
   const registry=createV2Registry();registry.init({v2:{buildFlag:true}});
-  const g=game('?v2=1&gfx2=0');Object.assign(g,{net:{online:false},pState:{pos:{x:0,z:0}},surfaceY:()=>0,ui:{}});
+  const g=game('?v2=1&gfx2=0');Object.assign(g,{net:{online:false,cfg:{v2:true},economyAccountId:()=> 'next-account'},pState:{pos:{x:0,z:0}},surfaceY:()=>0,ui:{}});
   const events=new EventTarget(),timers=new Map();let client;
   g.soOptions={setInterval:fn=>fn,clearInterval(){}};
   const deps={registry,storage:null,eventTarget:events,fetch:async url=>new Response(await fs.readFile(new URL(url))),

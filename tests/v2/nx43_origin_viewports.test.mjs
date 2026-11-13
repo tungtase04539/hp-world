@@ -229,7 +229,7 @@ originTest('closing during an awaited onChosen callback prevents its rejection f
 
 originTest('late Continue activation cannot notify a different account', use(async ({host, f, facade, real, open}) => {
   real.choose('dan_chai'); let account='account-a'; const chosen=[];
-  f.game.net={online:true,economyAccountId:()=>account};
+  f.game.net={online:true,cfg:{v2:true},economyAccountId:()=>account};
   const stop=open({origin:facade,onChosen:data=>chosen.push(data)}); await stop.ready;
   const next=host.querySelector('.v2-origin-readonly button'); account='account-b'; next.click();
   assert.deepEqual(chosen,[]); same(host.querySelector('.i1-phone'),null);
@@ -265,7 +265,7 @@ for (const ending of ['resolve', 'reject']) {
   }));
 
   originTest(`account change before pending ${ending} invalidates the view with no later writes or onChosen`, use(async ({host, f, facade, calls, open, deferChoose}) => {
-    let account='account-a'; f.game.net={online:true,economyAccountId:()=>account};
+    let account='account-a'; f.game.net={online:true,cfg:{v2:true},economyAccountId:()=>account};
     const wait=deferred(),chosen=[]; deferChoose(()=>wait.promise);
     const stop=open({origin:facade,onChosen:data=>chosen.push(data)}); await stop.ready;
     card(host,'tai_xe').click(); start(host).click();

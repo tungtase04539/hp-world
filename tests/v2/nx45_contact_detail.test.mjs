@@ -183,7 +183,7 @@ test('NX45 snapshot-only and nested ready service fallbacks remain borrowed',()=
 test('NX45 late refresh/notification after close, abort, flag, account or online switch cannot paint an old identity',()=>withTestDOM(async({host,doc})=>{
   for(const reason of ['close','abort','flag','account','online','current']){
     let enabled=true,account='account.a',current=true;const f=controlled(),g=game(),pending=deferred(),abort=new AbortController();
-    g.v2.getV2Enabled=()=>enabled;g.net={online:true,economyAccountId:()=>account};f.setRefresh(()=>pending.promise);
+    g.v2.getV2Enabled=()=>enabled;g.net={online:true,cfg:{v2:true},economyAccountId:()=>account};f.setRefresh(()=>pending.promise);
     let stop;stop=mount(host,{game:g,close:()=>stop()},{service:f.service,signal:abort.signal,current:()=>current});
     try{await stop.ready;await click(key(host,'contact:npc.a'));const notify=[...f.listeners][0],refresh=key(host,'refresh');refresh.click();await turn();
       // Explicit unmount is the phone registry's close path, including while
@@ -198,7 +198,7 @@ test('NX45 late refresh/notification after close, abort, flag, account or online
 test('NX45 account/flag switch or close while notebook is pending prevents late close',()=>withTestDOM(async({host})=>{
   for(const reason of ['account','flag','close']){
     let account='a',enabled=true,closed=0;const pending=deferred(),g=game(),f=controlled();
-    g.net={online:true,economyAccountId:()=>account};g.v2.getV2Enabled=()=>enabled;g.openV2Book=()=>pending.promise;
+    g.net={online:true,cfg:{v2:true},economyAccountId:()=>account};g.v2.getV2Enabled=()=>enabled;g.openV2Book=()=>pending.promise;
     const stop=mount(host,{game:g,close:()=>closed++},{service:f.service});
     try{await stop.ready;await click(key(host,'contact:npc.a'));key(host,'story').click();if(reason==='account')account='b';if(reason==='flag')enabled=false;if(reason==='close')stop();
       pending.resolve();await settle();assert.equal(closed,0);assert.equal(host.querySelector('.i1-phone'),null);assert.equal(f.counts.disposals,0);

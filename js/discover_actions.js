@@ -14,6 +14,9 @@ export function worldWaypoint(destination,objective){
  return point&&Number.isFinite(point.x)&&Number.isFinite(point.z)?point:null;
 }
 // Untracked POIs are local labels, never directional waypoints.
-export function shouldShowExperienceSign({enabled=true,hasDestination=false,distance=Infinity,shown=0,phoneOpen=false,inInterior=false,inHome=false}={}){
+export function shouldShowExperienceLabel({enabled=true,hasDestination=false,distance=Infinity,shown=0,phoneOpen=false,inInterior=false,inHome=false}={}){
  return enabled&&!hasDestination&&distance<=20&&shown<1&&!phoneOpen&&!inInterior&&!inHome;
 }
+
+// Compatibility for existing clients and tests; shipped callers use the label API.
+export const shouldShowExperienceSign = shouldShowExperienceLabel;

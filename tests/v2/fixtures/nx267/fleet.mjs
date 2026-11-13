@@ -37,7 +37,7 @@ export function withFleet(fn,{integrated=false,licensed=true,lang='en'}={}){
     const calls={state:[],transact:[]},events=[],stops=[],removals=[];
     const originalRemove=storage.removeItem;
     storage.removeItem=key=>{removals.push(key);originalRemove(key);};
-    const game={tier:0,net:{online:integrated,economyAccountId:()=>account},v2:{getV2Enabled:()=>true}};
+    const game={tier:0,net:{online:integrated,cfg:{v2:true},economyAccountId:()=>account},v2:{getV2Enabled:()=>true}};
     if(integrated)game.v2.whenV2Ready=async()=>({enabled:true});
     const api={account,current:()=>api.account===account,
       state(){const call=deferred();calls.state.push(call);events.push({type:'state'});return call.promise;},

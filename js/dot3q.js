@@ -41,7 +41,7 @@ export function clientV2Enabled(ctx) {
 export async function init(ctx) {
   if (!ctx.quest3Content) throw new Error('quest_content_unavailable');
   const initResident=ctx.scene&&ctx.camera&&ctx.renderer?(await import('./coach/runtime.js')).initResident:null;
-  const online = !!ctx.net?.online, qnet = online ? ctx.net.quest3 : null;
+  const online = clientV2Enabled(ctx) ? (await import('./v2/net_binding.js')).v2Online(ctx) : !!ctx.net?.online, qnet = online ? ctx.net.quest3 : null;
   let resident, v2Enabled = false, v2Loading, v2Content, v2Origin, firstHour, v2Scene;
   let started, paused, destroyed = false, choice = !ctx.story30 && !!ctx.returning;
   let offers = [], loading;
