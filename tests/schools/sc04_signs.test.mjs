@@ -7,6 +7,7 @@ const THREE = await import('three');
 const { BRAND_WATCH } = await import('../../js/brands.js');
 const { brandHits } = await import('../../tools/ci_brand_grep.mjs');
 const { RULES } = await import('../../js/gfx/subsys.js');
+const { contentTable } = await import('../../js/shared/ui_text.js');
 const moduleURL = new URL('../../js/schools/signs.js', import.meta.url);
 const S = await import(moduleURL.href).catch(error => {
   if (error.code === 'ERR_MODULE_NOT_FOUND' && error.url === moduleURL.href) return {};
@@ -14,7 +15,7 @@ const S = await import(moduleURL.href).catch(error => {
 });
 
 const LONG = 'TRƯỜNG TRUNG HỌC PHỔ THÔNG CHUYÊN TRẦN PHÚ';
-const NAMES = {
+const NAMES = contentTable({
   A: { vi: LONG, en: '' },
   B: { vi: 'TRƯỜNG MẦM NON', en: '' },
   C: { vi: 'TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN', en: '' },
@@ -27,7 +28,7 @@ const NAMES = {
   J: { vi: 'TRƯỜNG TRUNG HỌC CƠ SỞ HỒNG BÀNG', en: '' },
   brand: { vi: 'TRƯỜNG ' + BRAND_WATCH[0], en: '' },
   decomposed: { vi: LONG.normalize('NFD'), en: '' },
-};
+}, 'content/schools/names.json');
 const measure = (text, px) => px * [...text].reduce((sum, char) => sum + (char === ' ' ? .3 : .62), 0);
 const face = (overrides = {}) => ({ family: '"Be Vietnam Pro"', weight: '700', status: 'loaded', unicodeRange: 'U+0102-0103, U+1EA0-1EF9', ...overrides });
 function fonts(faces = [face()]) {
@@ -356,6 +357,43 @@ test('SC04 source uses only allowed imports and has no inline names, unsafe draw
   for (const token of BRAND_WATCH) assert.equal(brandHits(source).some(hit => hit.text.toUpperCase() === token.toUpperCase()), false, token);
   assert.deepEqual(brandHits(source), []);
   const imports = [...source.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map(match => match[1]);
-  assert.ok(imports.every(specifier => ['three', '../brands.js', '../device.js'].includes(specifier)));
+  assert.ok(imports.every(specifier => ['three', '../brands.js', '../device.js', '../shared/ui_text.js'].includes(specifier)));
   assert.doesNotMatch(source, /\bimport\s*\(/);
+});
+
+test('SC04FU registered content paints losslessly with zero source-context findings', async t => {
+  const source = await readFile(moduleURL, 'utf8');
+  const { checkContent, compileRules, parseSignBaseline, releaseText } = await import('../../tools/build_pages.mjs');
+  const rules = compileRules(JSON.parse(await readFile(new URL('../../tools/pages_manifest.json', import.meta.url), 'utf8')));
+  rules.signBaseline = parseSignBaseline(JSON.parse(await readFile(new URL('../../tools/pages_sign_baseline.json', import.meta.url), 'utf8')));
+  assert.deepEqual(checkContent('js/schools/signs.js', releaseText('js/schools/signs.js', source).check, rules, source).errors, []);
+  assert.doesNotMatch(source, /\.(?:fillText|strokeText)\s*\(/);
+
+  const { default: json } = await import('../../content/schools/names.json', { with: { type: 'json' } });
+  const names = contentTable(json, 'content/schools/names.json');
+  const id = Object.keys(names)[0];
+  for (const unregistered of [json, { ...names }]) {
+    const { atlas, log } = makeAtlas(t, { names: unregistered });
+    assert.throws(() => atlas.acquire(id), /ui_text_unregistered/);
+    assert.equal(atlas.stats().resident, 0);
+    assert.equal(atlas.stats().pending, 0);
+    assert.equal(log.filter(row => row.op === 'fillText').length, 0);
+  }
+  for (const tier of [3, 1]) {
+    const { atlas, log } = makeAtlas(t, { tier, names });
+    await settled();
+    for (const [id, row] of Object.entries(names)) {
+      atlas.acquire(id);
+      assert.equal(atlas.paintPending(100, () => 0), 1);
+      assert.equal(log.filter(item => item.op === 'fillText').map(item => item.text).join(' '), row.vi);
+      atlas.acquire(id);
+      assert.equal(atlas.stats().pending, 0, 'minting the same name must not queue a repaint');
+      atlas.release(id); atlas.release(id);
+      log.length = 0;
+    }
+  }
+  const spaced = contentTable({ row: { vi: 'TRƯỜNG  MẦM NON TRƯỜNG  MẦM NON' } }, 'content/schools/names.json');
+  const { atlas, log } = makeAtlas(t, { names: spaced });
+  atlas.acquire('row'); await settled(); atlas.paintPending(100, () => 0);
+  assert.equal(log.filter(row => row.op === 'fillText').map(row => row.text).join(' '), spaced.row.vi);
 });

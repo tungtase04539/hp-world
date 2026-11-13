@@ -1,0 +1,85 @@
+{
+  "roles": {
+    "student": {"vi": "Học sinh đang học", "en": "Current student"},
+    "alumni": {"vi": "Cựu học sinh", "en": "Alumni"},
+    "guest": {"vi": "Khách", "en": "Guest"}
+  },
+  "picker": {
+    "title": {"vi": "Bạn về trường với vai nào?", "en": "What brings you to school?"},
+    "help": {"vi": "Tự chọn vai để cùng tham gia. Không cần tên hay giấy tờ.", "en": "Choose a role to join in. No name or documents needed."},
+    "years": {"vi": "Niên khóa (không bắt buộc)", "en": "School years (optional)"},
+    "yearsHelp": {"vi": "Ghi năm vào và năm ra trường, dạng 1990–1993.", "en": "Enter your starting and finishing years, such as 1990–1993."},
+    "save": {"vi": "Chọn vai này", "en": "Use this role"},
+    "close": {"vi": "Đóng", "en": "Close"}
+  },
+  "errors": {
+    "format": {"vi": "Dùng dạng YYYY–YYYY với các chữ số từ 0 đến 9.", "en": "Use YYYY–YYYY with digits from 0 to 9."},
+    "range": {"vi": "Năm đầu cần từ 1920 đến năm hiện tại.", "en": "The starting year must be between 1920 and the current year."},
+    "length": {"vi": "Hai năm cần cách nhau từ 2 đến 4 năm.", "en": "The two years must be 2 to 4 years apart."},
+    "future": {"vi": "Niên khóa này chưa kết thúc. Bạn có thể chọn vai học sinh.", "en": "These school years have not ended yet. You can choose the student role."},
+    "past": {"vi": "Niên khóa này đã kết thúc. Bạn có thể chọn vai cựu học sinh.", "en": "These school years have ended. You can choose the alumni role."},
+    "role": {"vi": "Hãy chọn một trong ba vai.", "en": "Please choose one of the three roles."},
+    "invalid_time": {"vi": "Chưa đọc được ngày hiện tại. Mời bạn thử lại.", "en": "The current date is unavailable. Please try again."}
+  },
+  "nametag": {
+    "student": {"vi": "Học sinh NQ", "en": "NQ student"},
+    "alumniYears": {"vi": "Cựu học sinh NQ · khóa {khoa}", "en": "NQ alumni · class {khoa}"},
+    "alumni": {"vi": "Cựu học sinh NQ", "en": "NQ alumni"}
+  },
+  "classroom": {
+    "years": {"vi": "Chào mừng khóa {khoa} về thăm lớp", "en": "Welcome back to class, {khoa}"},
+    "noYears": {"vi": "Chào mừng cựu học sinh về thăm lớp", "en": "Welcome back to class, alumni"}
+  },
+  "activities": {
+    "flag": {
+      "title": {"vi": "Cùng chào cờ", "en": "Join the flag ceremony"},
+      "hint": {"vi": "Đến gần cột cờ khi bắt đầu chào cờ.", "en": "Gather near the flagpole during the flag phase."}
+    },
+    "seat": {
+      "title": {"vi": "Vào chỗ trong lớp", "en": "Take your classroom seat"},
+      "hint": {"vi": "Ngồi vào chỗ được chọn cho hôm nay.", "en": "Sit in your assigned seat for today."}
+    },
+    "duty": {
+      "title": {"vi": "Cùng trực nhật", "en": "Help with classroom duties"},
+      "hint": {"vi": "Lau bảng rồi tưới cây, mỗi việc giữ 3 giây ở gần.", "en": "Clean the classroom surface and water the plant, holding nearby for 3 seconds each."}
+    },
+    "visit": {
+      "title": {"vi": "Về thăm trường", "en": "Visit your school"},
+      "hint": {"vi": "Hoàn thành hành trình thăm trường để nhận kỷ niệm chương.", "en": "Finish the school visit to receive a keepsake badge."}
+    },
+    "reunion": {
+      "title": {"vi": "Gặp lại thầy cô", "en": "Meet the school staff again"},
+      "hint": {"vi": "Ghé chào một thầy cô hoặc bác bảo vệ.", "en": "Greet a teacher or the school caretaker."}
+    },
+    "old_class": {
+      "title": {"vi": "Xem lại lớp cũ", "en": "Return to the classroom"},
+      "hint": {"vi": "Vào lớp và ngồi lại một chút.", "en": "Come into the classroom and take a seat for a moment."}
+    },
+    "tour": {
+      "title": {"vi": "Dạo thăm trường", "en": "Explore the school"},
+      "hint": {"vi": "Mời bạn ghé sân, lớp học và các phòng.", "en": "Visit the yard, classroom and other rooms."}
+    },
+    "flowers": {
+      "title": {"vi": "Gửi một bó hoa", "en": "Offer a bouquet"},
+      "hint": {"vi": "Nhận hoa ở cổng và gửi lời cảm ơn đến thầy cô.", "en": "Collect flowers at the gate and thank the teachers."}
+    }
+  },
+  "alumniLines": {
+    "nq_t01": [
+      {"vi": "Cô chủ nhiệm: Mừng em trở lại lớp. Mời em ngồi một chút.", "en": "Homeroom teacher: Welcome back to class. Please take a seat for a moment."},
+      {"vi": "Cô chủ nhiệm: Những lần trở về làm căn phòng thêm ấm áp.", "en": "Homeroom teacher: Each return brings warmth to this room."}
+    ],
+    "nq_t02": [
+      {"vi": "Thầy dạy Sử: Mừng em ghé lại. Cùng xem những mốc của trường nhé.", "en": "History teacher: Welcome back. Let us look at the school's milestones."},
+      {"vi": "Thầy dạy Sử: Mỗi thế hệ đều góp một phần vào ký ức chung.", "en": "History teacher: Each generation adds to our shared memories."}
+    ],
+    "nq_t03": [
+      {"vi": "Cô dạy Văn: Mời em ngồi nghe một tiết mục cùng mọi người.", "en": "Literature teacher: Please sit and enjoy a performance with everyone."},
+      {"vi": "Cô dạy Văn: Một lời hỏi thăm cũng là món quà ấm lòng.", "en": "Literature teacher: A kind greeting is a heartwarming gift."}
+    ],
+    "nq_t04": [
+      {"vi": "Bác bảo vệ: Mừng cháu về thăm trường. Mời cháu vào sân.", "en": "Caretaker: Welcome back to school. Please come into the yard."},
+      {"vi": "Bác bảo vệ: Có bó hoa ở đây, cháu mang gửi thầy cô nhé.", "en": "Caretaker: Here is a bouquet for you to offer the teachers."}
+    ]
+  }
+}

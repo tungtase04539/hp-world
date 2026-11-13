@@ -359,7 +359,7 @@ function recordingContext() {
   return { ctx, log };
 }
 const hash = log => createHash('sha256').update(JSON.stringify(log)).digest('hex');
-const pinnedBadgeHash = '3864bb044e4fc9d51f74307f53800e56da7af8b7bd2cac3c2c00a4b29873bffd';
+const pinnedBadgeHash = '21617d58d7c8010b91521ad3731046ecffe78ea87162e12f2b8f6942734d81eb';
 function render(year, language = 'vi', supplied = content()) {
   const recording = recordingContext();
   drawBadge(recording.ctx, { size: 256, lang: language, content: supplied, year });
@@ -411,7 +411,7 @@ test('NQ09 content: ordered steps, bilingual leaves, matching placeholders and c
   assert.deepEqual(value.steps.map(step => step.id), ids);
   assert.equal(value.title, 'title_nq2011_ve_tham_truong');
   for (const step of value.steps) for (const field of ['label', 'hint']) assert.ok(step[field]);
-  assert.equal(value.badge.name.vi, 'Kỷ niệm chương "Về\u00a0thăm\u00a0trường · 20/11"');
+  assert.equal(value.badge.name.vi, 'Kỷ niệm chương "Về\u00a0thăm\u00a0trường 20/11"');
   assert.deepEqual(value.badge.school, { vi: 'THPT Ngô Quyền', en: 'Ngo Quyen High School' });
   for (const field of ['progress', 'done', 'earned']) assert.ok(value.ui[field]);
   let pairs = 0;
