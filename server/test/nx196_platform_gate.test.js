@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { runRouteCensus } from '../scripts/route_census.mjs';
+import { runRouteCensus, compareRouteGaps } from '../scripts/route_census.mjs';
 import { bootTestServer, getJson } from './helpers/client.mjs';
 import { vnDayKey } from '../../js/shared/safety.js';
 
@@ -33,9 +33,12 @@ const evidence = async (name, data) => {
 };
 
 test('NX196 census resolves every non-intentional platform gap without new gaps or rejected writes', { timeout: 300000 }, async () => {
-  const baseline = (await readJson('gaps.json')).gaps.filter(owned);
+  // Preserve all historical gates independently of the pruned allowance file.
+  const baseline = (await readJson('actor_gate_history.json')).gaps.filter(owned);
   const result = await runRouteCensus(process.env.OUT ? { tmpRoot: process.env.OUT } : {});
-  const resolvedGaps = result.resolvedGaps.filter(owned), currentGaps = result.currentGaps.filter(owned);
+  const currentGaps = result.currentGaps.filter(owned);
+  const comparison = compareRouteGaps(currentGaps, { schemaVersion: 1, gaps: baseline });
+  const resolvedGaps = comparison.resolvedGaps;
   await evidence('census', result);
   await evidence('owned-rows', baseline.map(row => ({ key: key(row), source: row.source,
     outcome: resolvedGaps.some(after => key(after) === key(row)) ? 'resolved' : 'open',
@@ -47,6 +50,8 @@ test('NX196 census resolves every non-intentional platform gap without new gaps 
   assert.ok(baseline.every(row => row.probe === 'u18' && row.reason === 'accepted_past_auth'));
   assert.deepEqual(result.coverageErrors, []);
   assert.deepEqual(result.newGaps, [], 'retain the complete census ratchet');
+  assert.equal(result.ok, true);
+  assert.equal(comparison.ok, true);
   const resolved = new Set(resolvedGaps.map(key));
   for (const row of baseline.filter(row => !intentional(row))) assert.ok(resolved.has(key(row)), `unresolved platform gap: ${key(row)}`);
   assert.deepEqual(currentGaps.map(key).sort(), baseline.filter(intentional).map(key).sort());

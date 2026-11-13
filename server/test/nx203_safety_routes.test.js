@@ -56,7 +56,8 @@ const imageFiles = dir => fs.readdir(path.join(dir, 'feedback-images')).catch(er
 const png = () => sharp({ create: { width: 1, height: 1, channels: 4, background: { r: 40, g: 80, b: 120, alpha: 1 } } }).png().toBuffer();
 
 test('NX203 exact 40-row policy resolves 18 gates and retains exactly 22 intentional rows', { timeout: 300000 }, async () => {
-  const baseline = JSON.parse(await fs.readFile(new URL('./fixtures/nx102/gaps.json', import.meta.url), 'utf8'));
+  // Keep the complete 40-row policy after resolved production allowances vanish.
+  const baseline = JSON.parse(await fs.readFile(new URL('./fixtures/nx102/actor_gate_history.json', import.meta.url), 'utf8'));
   const before = baseline.gaps.filter(owned);
   assert.equal(GATE.length, 18); assert.equal(INTENTIONAL.length, 22);
   assert.equal(new Set(keys([...GATE, ...INTENTIONAL])).size, 40);
