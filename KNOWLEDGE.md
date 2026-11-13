@@ -2671,6 +2671,15 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     remote_mac status, cũ > 3′ ⇒ luật load cũ) làm lộ ra. Sửa: việc thường bị giữ đặt cờ heldNormal và `continue` để việc găng phía sau
     vẫn được xét; găng không bao giờ bị giữ vì idle. Kèm: gpuSlots 12→9 (Chrome QA ~12,7 nhân), RUNNER của reap_leaks khớp cả
     `node --import x --test`. Luật: mọi cổng nhận việc theo hàng ưu tiên phải có test "việc thường bị giữ ở đầu không chặn việc găng".
+113. **14/11 03:15: "GPU lock timeout … apple-gpu.lock (3 slots busy)" trong việc Mac = tái nhập khoá GPU hỏng khi khoá cha ≥ suất 4** —
+    macq giữ khoá GPU cho cả lượt việc (apple-gpu.lock-N, N tới HPW_MAC_GPU_SLOTS=14); trong việc, openGame/probe gọi lại acquireGpu
+    (mac_compat chuyển tools/qa/gpulock.mjs → mac-kit/mac_gpulock.mjs) và chỉ được "tái nhập" (lấy <cha>/child) nếu cha nằm trong danh
+    sách suất dựng từ HPW_MAC_GPU_SLOTS — mà tiến trình con thường KHÔNG có biến này (mặc định 3) ⇒ cha -4…-14 không được nhận ⇒ xin 1
+    trong 3 khoá đầu đang bị việc khác giữ ⇒ hết giờ. NQFLAGFIX hỏng 3 lần vì đúng lỗi này (đã tưởng là "khoá lồng nhau" trong đặc tả); càng
+    nâng gpuSlots càng hay gặp. Sửa: nhận cha theo TÊN apple-gpu.lock(-N) dưới root + leaseEnv truyền HPW_MAC_GPU_SLOTS; kiểm
+    mac-kit/tests/gpulock_reentry.check.mjs (bản cũ tái hiện đúng thông báo sau 4 s, bản mới tái nhập 1 ms). Luật: mọi cơ chế tái nhập
+    khoá phải nhận cha theo định danh của chính khoá, không theo cấu hình môi trường có thể thiếu ở tiến trình con; khi một việc NO-GO vì
+    khoá/hạ tầng ≥ 2 lần, tìm gốc ở hạ tầng trước khi sửa đặc tả.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
