@@ -1,0 +1,554 @@
+{
+  "cells": {
+    "30,30": {
+      "T0": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T1": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T2": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T2M": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T3": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      }
+    },
+    "31,30": {
+      "T0": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T1": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T2": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T2M": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T3": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      }
+    },
+    "32,30": {
+      "T0": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T1": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T2": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T2M": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      },
+      "T3": {
+        "triangles": 5,
+        "calls": 3,
+        "bytes": 360
+      }
+    }
+  },
+  "fits": {
+    "T0": true,
+    "T1": true,
+    "T2": true,
+    "T2M": true,
+    "T3": true
+  },
+  "profiles": {
+    "T0": {
+      "bytes": 800,
+      "calls": 4,
+      "items": {
+        "aerators": 0,
+        "corridorItemsPerCell": 20,
+        "pondLamps": 0
+      },
+      "perCell": {
+        "triangles": 6,
+        "calls": 3,
+        "bytes": 432
+      },
+      "radiusM": 420,
+      "residentCells": 1,
+      "source": {
+        "buildingRoadLods": 1,
+        "groundStepM": 30,
+        "items": "docs/v2/design/D9/data/dressing_rules.json#caps",
+        "policy": "js/cityx_policy.js#cityxBudget"
+      },
+      "tier": 0,
+      "triangles": 10
+    },
+    "T1": {
+      "bytes": 1000,
+      "calls": 6,
+      "items": {
+        "aerators": 0,
+        "corridorItemsPerCell": 50,
+        "pondLamps": 8
+      },
+      "perCell": {
+        "triangles": 6,
+        "calls": 3,
+        "bytes": 432
+      },
+      "radiusM": 520,
+      "residentCells": 2,
+      "source": {
+        "buildingRoadLods": 1,
+        "groundStepM": 30,
+        "items": "docs/v2/design/D9/data/dressing_rules.json#caps",
+        "policy": "js/cityx_policy.js#cityxBudget"
+      },
+      "tier": 1,
+      "triangles": 14
+    },
+    "T2": {
+      "bytes": 1200,
+      "calls": 6,
+      "items": {
+        "aerators": 40,
+        "corridorItemsPerCell": 180,
+        "pondLamps": 30
+      },
+      "perCell": {
+        "triangles": 6,
+        "calls": 3,
+        "bytes": 432
+      },
+      "radiusM": 700,
+      "residentCells": 2,
+      "source": {
+        "buildingRoadLods": 1,
+        "groundStepM": 15,
+        "items": "docs/v2/design/D9/data/dressing_rules.json#caps",
+        "policy": "js/cityx_policy.js#cityxBudget"
+      },
+      "tier": 2,
+      "triangles": 18
+    },
+    "T2M": {
+      "bytes": 1200,
+      "calls": 6,
+      "items": {
+        "aerators": 16,
+        "corridorItemsPerCell": 90,
+        "pondLamps": 16
+      },
+      "perCell": {
+        "triangles": 6,
+        "calls": 3,
+        "bytes": 432
+      },
+      "radiusM": 700,
+      "residentCells": 2,
+      "source": {
+        "buildingRoadLods": 1,
+        "groundStepM": 15,
+        "items": "docs/v2/design/D9/data/dressing_rules.json#caps",
+        "note": "TIER 2 geometry and D9 T2M items; real phone measurement pending H4",
+        "policy": "js/cityx_policy.js#cityxBudget"
+      },
+      "tier": 2,
+      "triangles": 18
+    },
+    "T3": {
+      "bytes": 2000,
+      "calls": 9,
+      "items": {
+        "aerators": 60,
+        "corridorItemsPerCell": 220,
+        "pondLamps": 40
+      },
+      "perCell": {
+        "triangles": 6,
+        "calls": 3,
+        "bytes": 432
+      },
+      "radiusM": 900,
+      "residentCells": 3,
+      "source": {
+        "buildingRoadLods": 1,
+        "groundStepM": 15,
+        "items": "docs/v2/design/D9/data/dressing_rules.json#caps",
+        "policy": "js/cityx_policy.js#cityxBudget"
+      },
+      "tier": 3,
+      "triangles": 30
+    }
+  },
+  "ringSeam": {
+    "cells": [],
+    "note": "co-residency with ring B decided by M1d/H4; RING_BUDGET fits:false"
+  },
+  "schema": "hp.doson.budget/1",
+  "windows": {
+    "T0": {
+      "bytes": 1844496,
+      "calls": 12,
+      "triangles": 25618,
+      "worstAt": {
+        "bytes": {
+          "cells": [
+            "25,34",
+            "25,35",
+            "24,34",
+            "24,35"
+          ],
+          "position": [
+            11439,
+            15627
+          ],
+          "s": 10050
+        },
+        "calls": {
+          "cells": [
+            "10,19",
+            "11,19",
+            "10,20",
+            "11,20"
+          ],
+          "position": [
+            4780,
+            8792
+          ],
+          "s": 0
+        },
+        "triangles": {
+          "cells": [
+            "25,34",
+            "25,35",
+            "24,34",
+            "24,35"
+          ],
+          "position": [
+            11439,
+            15627
+          ],
+          "s": 10050
+        }
+      }
+    },
+    "T1": {
+      "bytes": 2343024,
+      "calls": 18,
+      "triangles": 32542,
+      "worstAt": {
+        "bytes": {
+          "cells": [
+            "25,35",
+            "24,35",
+            "25,34",
+            "25,36",
+            "24,34",
+            "24,36"
+          ],
+          "position": [
+            11395,
+            15972
+          ],
+          "s": 10400
+        },
+        "calls": {
+          "cells": [
+            "11,20",
+            "10,20",
+            "11,19",
+            "10,19",
+            "11,21",
+            "10,21"
+          ],
+          "position": [
+            4964,
+            9024
+          ],
+          "s": 300
+        },
+        "triangles": {
+          "cells": [
+            "25,35",
+            "24,35",
+            "25,34",
+            "25,36",
+            "24,34",
+            "24,36"
+          ],
+          "position": [
+            11395,
+            15972
+          ],
+          "s": 10400
+        }
+      }
+    },
+    "T2": {
+      "bytes": 5017032,
+      "calls": 36,
+      "triangles": 69681,
+      "worstAt": {
+        "bytes": {
+          "cells": [
+            "24,33",
+            "24,34",
+            "23,33",
+            "23,34",
+            "25,33",
+            "24,32",
+            "25,34",
+            "23,32",
+            "25,32",
+            "24,35",
+            "23,35",
+            "22,33"
+          ],
+          "position": [
+            10978,
+            15155
+          ],
+          "s": 9200
+        },
+        "calls": {
+          "cells": [
+            "11,20",
+            "11,21",
+            "12,20",
+            "12,21",
+            "10,20",
+            "10,21",
+            "11,19",
+            "11,22",
+            "12,22",
+            "13,21",
+            "10,19",
+            "13,22"
+          ],
+          "position": [
+            5327,
+            9436
+          ],
+          "s": 850
+        },
+        "triangles": {
+          "cells": [
+            "24,33",
+            "24,34",
+            "23,33",
+            "23,34",
+            "25,33",
+            "24,32",
+            "25,34",
+            "23,32",
+            "25,32",
+            "24,35",
+            "23,35",
+            "22,33"
+          ],
+          "position": [
+            10978,
+            15155
+          ],
+          "s": 9200
+        }
+      }
+    },
+    "T2M": {
+      "bytes": 5017032,
+      "calls": 36,
+      "triangles": 69681,
+      "worstAt": {
+        "bytes": {
+          "cells": [
+            "24,33",
+            "24,34",
+            "23,33",
+            "23,34",
+            "25,33",
+            "24,32",
+            "25,34",
+            "23,32",
+            "25,32",
+            "24,35",
+            "23,35",
+            "22,33"
+          ],
+          "position": [
+            10978,
+            15155
+          ],
+          "s": 9200
+        },
+        "calls": {
+          "cells": [
+            "11,20",
+            "11,21",
+            "12,20",
+            "12,21",
+            "10,20",
+            "10,21",
+            "11,19",
+            "11,22",
+            "12,22",
+            "13,21",
+            "10,19",
+            "13,22"
+          ],
+          "position": [
+            5327,
+            9436
+          ],
+          "s": 850
+        },
+        "triangles": {
+          "cells": [
+            "24,33",
+            "24,34",
+            "23,33",
+            "23,34",
+            "25,33",
+            "24,32",
+            "25,34",
+            "23,32",
+            "25,32",
+            "24,35",
+            "23,35",
+            "22,33"
+          ],
+          "position": [
+            10978,
+            15155
+          ],
+          "s": 9200
+        }
+      }
+    },
+    "T3": {
+      "bytes": 7277760,
+      "calls": 60,
+      "triangles": 101080,
+      "worstAt": {
+        "bytes": {
+          "cells": [
+            "23,33",
+            "24,33",
+            "23,32",
+            "23,34",
+            "24,32",
+            "24,34",
+            "22,33",
+            "22,32",
+            "22,34",
+            "25,33",
+            "25,32",
+            "23,31",
+            "25,34",
+            "24,31",
+            "23,35",
+            "24,35",
+            "22,31",
+            "21,33",
+            "22,35",
+            "21,32"
+          ],
+          "position": [
+            10644,
+            15053
+          ],
+          "s": 8850
+        },
+        "calls": {
+          "cells": [
+            "20,32",
+            "20,31",
+            "21,32",
+            "21,31",
+            "19,32",
+            "19,31",
+            "20,33",
+            "21,33",
+            "20,30",
+            "21,30",
+            "19,33",
+            "19,30",
+            "22,32",
+            "22,31",
+            "22,33",
+            "22,30",
+            "18,31",
+            "20,34",
+            "18,30",
+            "21,34"
+          ],
+          "position": [
+            9309,
+            14418
+          ],
+          "s": 7300
+        },
+        "triangles": {
+          "cells": [
+            "23,33",
+            "24,33",
+            "23,32",
+            "23,34",
+            "24,32",
+            "24,34",
+            "22,33",
+            "22,32",
+            "22,34",
+            "25,33",
+            "25,32",
+            "23,31",
+            "25,34",
+            "24,31",
+            "23,35",
+            "24,35",
+            "22,31",
+            "21,33",
+            "22,35",
+            "21,32"
+          ],
+          "position": [
+            10644,
+            15053
+          ],
+          "s": 8850
+        }
+      }
+    }
+  }
+}

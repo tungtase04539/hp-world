@@ -6,7 +6,7 @@
 // missing data behaves like a brand-new account, a broken sanction date behaves like a sanction in force, and only
 // `freeTextEnabled === true` opens free text (the owner's kill switch beats everything, DOT0_SPEC §2.2).
 
-import { AGE_BANDS, isAgeBand, canShareExactLocation } from './safety.js';
+import { AGE_BANDS, isAgeGroup, canShareExactLocation } from './safety.js';
 import { CHAT_MODE, CHAT_MODE_REASON, TRUST_CAP_BIT } from './protocol.js';
 
 const DAY_MS = 86_400_000;
@@ -63,14 +63,14 @@ export function canShareExactPin(senderBand, receiverBand, friends, blocked = fa
 
 // Distance between two declared bands, in AGE_BANDS steps. Unknown / missing bands are infinitely far apart.
 export function bandDistance(a, b) {
-  if (!isAgeBand(a) || !isAgeBand(b)) return Infinity;
+  if (!isAgeGroup(a) || !isAgeGroup(b)) return Infinity;
   return Math.abs(AGE_BANDS.indexOf(a) - AGE_BANDS.indexOf(b));
 }
 
 // The "invite for iced tea" friendship matrix (§0.1): adults with adults, minors within one band of each other.
 // u12 and undeclared bands can never befriend this way (they need a hand-over code).
 export function canFriendByTea(a, b) {
-  if (!isAgeBand(a) || !isAgeBand(b) || a === 'u12' || b === 'u12') return false;
+  if (!isAgeGroup(a) || !isAgeGroup(b) || a === 'u12' || b === 'u12') return false;
   if (a === '18+' && b === '18+') return true;
   if (a === '18+' || b === '18+') return false;
   return bandDistance(a, b) <= 1;
@@ -85,7 +85,7 @@ export function canRideStranger(a, b) {
 
 // A hand-over code works for every declared band pair except u12 (children under 12 cannot enter the world).
 export function canFriendByCode(a, b) {
-  return isAgeBand(a) && isAgeBand(b) && a !== 'u12' && b !== 'u12';
+  return isAgeGroup(a) && isAgeGroup(b) && a !== 'u12' && b !== 'u12';
 }
 
 // Private messages: friends, both at level ≥ 1, and (for cross-band pairs) only when the friendship came from a code.
@@ -103,14 +103,14 @@ export function canFreeDm(a, b) {
   return (a === '18+' && b === '18+') || (a === '16-17' && b === '16-17');
 }
 
-// May `from` ({band, level}) send an iced-tea invitation to someone of band `toBand`? Level 1 is the base right; a
+// May `from` ({band, level}) send an iced-tea invitation to someone of band `toGroup`? Level 1 is the base right; a
 // 16-17 account inviting a 14-15 account needs level 2 (the younger side is the protected one).
-export function teaInviteAllowed(from, toBand) {
+export function teaInviteAllowed(from, toGroup) {
   if (!from || typeof from !== 'object') return false;
   const level = finiteOr(from.level, 0);
   if (level < 1) return false;
-  if (!canFriendByTea(from.band, toBand)) return false;
-  if (from.band === '16-17' && toBand !== '16-17' && level < 2) return false;
+  if (!canFriendByTea(from.band, toGroup)) return false;
+  if (from.band === '16-17' && toGroup !== '16-17' && level < 2) return false;
   return true;
 }
 
@@ -126,7 +126,7 @@ export function trustFor(p, nowMs, cfg = TRUST_DEFAULTS) {
 
   // ---- step 1: no usable age band → level 0, social baseline only --------------------------------------------------
   // (the owner's switch is still the FIRST reason, exactly like Đợt 0: a kill switch beats every other explanation)
-  if (!isAgeBand(o.band) || o.band === 'u12') {
+  if (!isAgeGroup(o.band) || o.band === 'u12') {
     const reason = !freeTextEnabled ? CHAT_MODE_REASON.SWITCH_OFF
       : o.band === 'u12' ? CHAT_MODE_REASON.AGE
         : CHAT_MODE_REASON.UNKNOWN_AGE;

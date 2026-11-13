@@ -200,7 +200,7 @@ const {yardLayout}=await import('../../js/nq/yard/decor.js');
 
 const installModule=await import('../../js/nq/index.js');
 const settle=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmediate(resolve));};
-async function installation({search='?nq2011=1',enabled=true,noNet=false,rows=[],setup=()=>{},loadSync,waitReady=true}={}) {
+async function installation({search='?nq2011=1&nq2011sync=1',enabled=true,noNet=false,rows=[],setup=()=>{},loadSync,waitReady=true}={}) {
   const h=host(), calls=[];
   h.game.net={online:true,social:{trust:()=>({caps:{freeSay:true,readFree:true}})},nqBoard:async(method,body,query)=>{
     calls.push({method,body,query});

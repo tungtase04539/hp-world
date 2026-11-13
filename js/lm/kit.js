@@ -3,12 +3,12 @@
 // gộp theo material, không JS mỗi khung. Mọi thứ TỰ VẼ (canvas + hình học) — không ảnh/texture/mô hình tải về.
 //
 // HỢP ĐỒNG HIỆU NĂNG (đọc trước khi dùng):
-//  • Builder gom đỉnh theo (material × band). Material là ĐỒ DÙNG CHUNG toàn game (cache module) → freezeStatic (world.js)
+//  • Builder gom đỉnh theo (material × lodTier). Material là ĐỒ DÙNG CHUNG toàn game (cache module) → freezeStatic (world.js)
 //    gộp tiếp: lượt 1 'flat' (Lambert vertexColors, không map) nhập vào mesh gộp màu của ô 450 m (≈ 0 draw call thêm);
 //    lượt 2 các material có map/emissive gộp theo (ô × material) — nhiều địa danh cùng ô dùng chung 1 call mỗi material.
 //    'bronze' (Phong) và biển tên (sign) không gộp: 1 call mỗi cái. Ngân sách: ≤ 6 call/địa danh, ≤ 60 k tam giác TIER 3,
 //    ≤ 20 k TIER 1 (k.hi = false: ít đoạn tròn hơn, bỏ chi tiết nhỏ, lan can/con tiện = tấm cắt alpha).
-//  • band 'near' (B.band('near')): chi tiết nhỏ chỉ hiện trong bán kính k.nearR (mặc định 220 m) — mesh userData.noMerge +
+//  • lodTier 'near' (B.lodTier('near')): chi tiết nhỏ chỉ hiện trong bán kính k.nearR (mặc định 220 m) — mesh userData.noMerge +
 //    farHide (cơ chế ẩn xa sẵn có của world.freezeStatic/main.js), KHÔNG có cập nhật mỗi khung của riêng địa danh.
 //  • UV: mặc định UV THẾ GIỚI theo mặt (u = ngang theo mặt, v = lên dốc/lên cao, mét / tile của material) → texture liền
 //    mạch qua mọi mặt, mật độ texel đều. Mặt cong (lathe/loft) dùng uv tường minh.
@@ -303,7 +303,7 @@ export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// BUILDER — đỉnh vào bộ đệm (material × band); toạ độ LOCAL của khung địa danh (+Z = mặt tiền, +X = phải khi nhìn vào
+// BUILDER — đỉnh vào bộ đệm (material × lodTier); toạ độ LOCAL của khung địa danh (+Z = mặt tiền, +X = phải khi nhìn vào
 // mặt tiền, y = mét trên cốt nền k.baseY) → ghi thẳng toạ độ THẾ GIỚI (mesh ở gốc, không ma trận).
 // Ma trận affine 3×4 (hàng): [a b c tx; d e f ty; g h i tz] — chỉ quay + tịnh tiến (+ scale đều).
 const I3 = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
@@ -344,7 +344,7 @@ export class Builder {
   light(value = 0) { this.emission = value; return this; }
   opacity(value = 1) { this.coverage = value; return this; }
   color(c) { this.c = rgb(c); return this; }
-  band(b) { this.bk = b; return this; }
+  lodTier(b) { this.bk = b; return this; }
   use(key, m, { tile = 1, raw = true } = {}) { this.custom.set(key, { m, tile, raw }); this.mk = key; return this; }
   push() { this.stack.push(this.M); return this; }
   pop() { this.M = this.stack.pop(); return this; }

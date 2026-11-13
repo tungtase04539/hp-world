@@ -9,7 +9,7 @@ register(new URL('../net/loader.mjs', import.meta.url), import.meta.url);
 const { mountStevedore } = await import('../../js/jobs4/port/stevedore.js');
 const { stevedorePlugin } = await import('../../js/shared/v2/jobs/port/stevedore.js');
 const { PORT_DESIGN } = await import('../../js/shared/v2/jobs/port/design.js');
-const { renderBoard } = await import('../../js/jobs4/board.js');
+const { renderJobOffers } = await import('../../js/jobs4/board.js');
 const pairs = JSON.parse(fs.readFileSync(new URL('./fixtures/nx128_port/pairs.json', import.meta.url), 'utf8'));
 const json = JSON.parse(fs.readFileSync(new URL('../../content/v2/jobs_port.json', import.meta.url), 'utf8'));
 const jobsTable = JSON.parse(fs.readFileSync(new URL('../../content/v2/jobs.json', import.meta.url), 'utf8'));
@@ -117,7 +117,7 @@ test('existing board continues selecting EN names', () => {
   const env = environment('en'), previous = globalThis.document;
   try {
     globalThis.document = env.doc;
-    renderBoard(env.root, [{ name: { vi: 'Tên việc', en: 'Job name' }, rank: 'hoc_viec', level: 1, xp: 0, available: true }], { lang: 'en' });
+    renderJobOffers(env.root, [{ name: { vi: 'Tên việc', en: 'Job name' }, rank: 'hoc_viec', level: 1, xp: 0, available: true }], { lang: 'en' });
     assert.equal(env.root.querySelector('h3').textContent, 'Job name');
   } finally { if (previous === undefined) delete globalThis.document; else globalThis.document = previous; }
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {renderBoard} from '../../js/jobs4/board.js';
+import {renderJobOffers} from '../../js/jobs4/board.js';
 import {mountScenario} from './fixtures/nx128_food/mounts.mjs';
 
 const read=url=>JSON.parse(fs.readFileSync(new URL(url,import.meta.url),'utf8'));
@@ -70,7 +70,7 @@ test('NX128 board keeps existing bilingual name selection',()=>{
   const jobs=read('../../content/v2/jobs.json'),name=jobs.rows.find(j=>j.id==='banh_da_cua').name;
   class Element {constructor(tag){this.tag=tag;this.children=[];}append(...children){this.children.push(...children);}replaceChildren(...children){this.children=children;}setAttribute(){}}
   const previous=globalThis.document;globalThis.document={createElement:tag=>new Element(tag)};
-  try{const root=new Element('root');renderBoard(root,[{name,rank:'tho',level:1,xp:0,available:true}],{lang:'en'});assert.equal(root.children[0].children[0].textContent,name.en);}
+  try{const root=new Element('root');renderJobOffers(root,[{name,rank:'tho',level:1,xp:0,available:true}],{lang:'en'});assert.equal(root.children[0].children[0].textContent,name.en);}
   finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
 
