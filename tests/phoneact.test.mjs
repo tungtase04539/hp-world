@@ -223,3 +223,75 @@ test('PHONEACT concurrent job taps leave one book focused on the last job',async
   const books=f.doc.querySelectorAll('.dot3q-book');assert.equal(books.length,1);assert.equal(books[0].dataset.jobOffer,'musician');
  },{v2:true});
 });
+
+// PHONEACTF additions: the capture listener must yield before consuming a key.
+// The original PHONEACT HUD case evaluates a callback with Function(), so expose
+// its new imported dependency without changing any existing case or assertion.
+const phoneactfGuard=await import('../js/ui/phone_key_guard.js').catch(error=>{
+ if(error.code!=='ERR_MODULE_NOT_FOUND')throw error;
+ return {isPhoneKeyBlocked:()=>false};
+});
+const previousPhoneGuard=Object.getOwnPropertyDescriptor(globalThis,'isPhoneKeyBlocked');
+globalThis.isPhoneKeyBlocked=phoneactfGuard.isPhoneKeyBlocked;
+test.after(()=>{if(previousPhoneGuard)Object.defineProperty(globalThis,'isPhoneKeyBlocked',previousPhoneGuard);else delete globalThis.isPhoneKeyBlocked;});
+
+function phoneactfKeys(mode='street'){
+ const marker={job:'[data-job]',service:'[data-service-job]',port:'.pc-port',transport:'.g5t-frame'}[mode];
+ const root={hidden:false,isConnected:true,getClientRects(){return this.hidden?[]:[{}];}};
+ const doc={body:{dataset:{hudLayout:'pc'},classList:{contains:c=>mode==='photo'&&c==='d4-photograph'}},
+  querySelector:q=>q.includes('act-overlay')&&mode==='overlay'?{}:marker&&q.includes(marker)&&root.isConnected?root:null,
+  querySelectorAll:q=>marker&&q.includes(marker)&&root.isConnected?[root]:[]};
+ const win={__cine:{active:mode==='cine'}},isModalOpen=()=>mode==='modal';
+ const registry=read('js/phone/registry.js'),hud=read('js/ui/hud-pc.js');
+ const extract=(text,start)=>{const i=text.indexOf(start);assert.ok(i>=0);return text.slice(i+start.length,text.indexOf('  },true);',i));};
+ const registryBody=extract(registry,"  document.addEventListener('keydown',e=>{");
+ // Match the same callback as the original test, skipping key-teaching listeners.
+ const hudStart=hud.indexOf("  document.addEventListener('keydown',e=>{\n    if(e.repeat");
+ const hudHandler=hud.slice(hudStart+"  document.addEventListener('keydown',e=>{".length,hud.indexOf('  },true);',hudStart));
+ const keyAction=new Function('e','visible',registry.slice(registry.indexOf('export function phoneKeyAction(e,visible){')+'export function phoneKeyAction(e,visible){'.length,registry.indexOf('\nexport const onPhone=')-2));
+ return {root,press(key,owner='registry'){
+  const opened=[];let prevented=0,stopped=0;
+  const event={key,code:'Key'+key.toUpperCase(),target:{tagName:'BODY'},preventDefault(){prevented++;},stopImmediatePropagation(){stopped++;}};
+  const deps={document:doc,window:win,game:{ui:{isAnyModalOpen:isModalOpen}},host:{hidden:true},phoneKeyAction:keyAction,isPhoneKeyBlocked:phoneactfGuard.isPhoneKeyBlocked,
+   hud:{classList:{contains:()=>false}},isModalOpen,openPhone:id=>opened.push(id??'home'),backPhone(){},ridingNow:false,pressJump(){},e:event};
+  new Function(...Object.keys(deps),owner==='registry'?registryBody:hudHandler)(...Object.values(deps));
+  return {opened,prevented,stopped};
+ }};
+}
+for(const mode of ['modal','overlay','photo','cine','job','service','port','transport'])for(const key of ['m','b','p'])test('PHONEACTF '+key+' yields untouched to '+mode+' in both listeners',()=>{
+ const h=phoneactfKeys(mode);
+ for(const owner of ['registry','hud'])assert.deepEqual(h.press(key,owner),{opened:[],prevented:0,stopped:0},owner);
+});
+for(const mode of ['street','service','transport'])test('PHONEACTF shortcuts resume after '+mode+' roots unmount or hide',()=>{
+ const h=phoneactfKeys(mode);
+ const expected={m:'maps',b:'wardrobe',p:'home'};
+ for(const state of mode==='street'?['removed']:['hidden','removed']){
+  h.root.hidden=state==='hidden';h.root.isConnected=state!=='removed';
+  for(const [key,app] of Object.entries(expected))for(const owner of ['registry','hud'])assert.deepEqual(h.press(key,owner),{opened:[app],prevented:1,stopped:1},state+' '+owner+' '+key);
+ }
+});
+
+test('PHONEACTF legacy quest desk E yields to a current tagged activity',async()=>{
+ const {fixture}=await import('./v2/fixtures/nx33/host.mjs');
+ const hooks=await import('../js/gamehooks.js');
+ await fixture(async f=>{
+  f.game.questEntries=[{id:'desk',x:0,z:0,name:{vi:'Bàn tin',en:'Desk'}}];
+  const desk=hooks.interactions(f.game.pState.pos,f.game).find(e=>e.kind==='questDesk');assert.ok(desk);
+  let played=0;
+  const off=hooks.addInteraction(()=>[{kind:'life',experienceSource:'shuttle-opera',experienceKind:'shuttle',d:1,run(){played++;}}]);
+  try{desk.run(f.game);assert.equal(played,1);assert.equal(f.doc.querySelector('.dot3q-menu')?.hidden,true);assert.deepEqual(f.messages,[]);}
+  finally{off();}
+ });
+});
+
+test('PHONEACTF Photo4 hides nameplate material and restores visibility without changing LOD',async()=>{
+ const {photoNameplate=plate=>plate}=await import('../js/npcs.js');
+ const classes=new Set(),doc={body:{classList:{contains:c=>classes.has(c)}}};
+ const plate={visible:true,material:{visible:true}},hidden={visible:false,material:{visible:false}};
+ assert.equal(photoNameplate(plate,doc),plate);photoNameplate(hidden,doc);
+ assert.equal(plate.material.visible,true);classes.add('d4-photograph');
+ assert.equal(plate.material.visible,false);assert.equal(plate.visible,true);
+ plate.visible=false;plate.material.visible=false;classes.delete('d4-photograph');
+ assert.equal(plate.material.visible,false);assert.equal(hidden.material.visible,false);
+ plate.material.visible=true;assert.equal(plate.material.visible,true);assert.equal(plate.visible,false);
+});

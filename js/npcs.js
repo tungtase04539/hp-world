@@ -8,6 +8,13 @@ import {TIER} from './device.js';
 import {npc4Budget} from './npc4_policy.js';
 const audioRandom = localRandom(0x4e504341);
 
+// Keep authored visibility/LOD intact; camera mode only suppresses nameplate ink.
+export function photoNameplate(sprite,doc=globalThis.document) {
+  const material=sprite.material;let visible=material.visible;
+  Object.defineProperty(material,'visible',{configurable:true,get:()=>visible&&!doc?.body?.classList?.contains('d4-photograph'),set:value=>{visible=value;}});
+  return sprite;
+}
+
 // D3-6 adapter: the catalog is fetched by the integration package. No JSON or net module is
 // imported here; the server supplies gameHour and remains authoritative for interaction.
 const QUEST_SCHEMES = Object.freeze([
@@ -157,7 +164,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
     if (d.quest3) rig.group.visible = d.active;
     scene.add(rig.group);
 
-    let sprite = world.makeTextSprite(tx(d.name), { color: '#bfe8ff', size: 36 });
+    let sprite = photoNameplate(world.makeTextSprite(tx(d.name), { color: '#bfe8ff', size: 36 }));
     sprite.scale.set(11, 2.75, 1);
     sprite.position.set(d.x, y + 3, d.z);
     if (d.quest3) sprite.visible = d.active;
@@ -167,7 +174,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
     if (d.quest3 && d.afterHours) {
       const openings = (d.hourRanges?.length ? d.hourRanges : [d.hours]).map(([from]) => `${String(from).padStart(2, '0')}:00`).join(', ');
       d.boardName = { vi: `Bảng tin · mở ${openings}`, en: `Notice board · opens ${openings}` };
-      board = world.makeTextSprite(tx(d.boardName), { color: '#ffe0a0', size: 31 });
+      board = photoNameplate(world.makeTextSprite(tx(d.boardName), { color: '#ffe0a0', size: 31 }));
       board.scale.set(11, 2.75, 1);
       board.position.set(d.x, y + 2, d.z);
       board.visible = !d.active;
@@ -206,7 +213,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
 
   if(!requested) onLangChange(() => {
     for (const n of npcs) {
-      const ns = world.makeTextSprite(tx(n.data.name), { color: '#bfe8ff', size: 36 });
+      const ns = photoNameplate(world.makeTextSprite(tx(n.data.name), { color: '#bfe8ff', size: 36 }));
       ns.scale.set(11, 2.75, 1);
       ns.position.copy(n.sprite.position);
       ns.visible = n.sprite.visible;
@@ -216,7 +223,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
       scene.add(ns);
       n.sprite = ns;
       if (n.board) {
-        const nb = world.makeTextSprite(tx(n.data.boardName), { color: '#ffe0a0', size: 31 });
+        const nb = photoNameplate(world.makeTextSprite(tx(n.data.boardName), { color: '#ffe0a0', size: 31 }));
         nb.scale.copy(n.board.scale);
         nb.position.copy(n.board.position);
         nb.visible = n.board.visible;

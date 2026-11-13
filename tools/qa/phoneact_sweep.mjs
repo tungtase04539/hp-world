@@ -106,6 +106,37 @@ async function sign(spot,point,pathName){
  }
  return row;
 }
+async function fixRound(spots){
+ const shuttle=spots.find(s=>s.id==='shuttle-opera');
+ await reset(shuttle.anchor);
+ if(touch)await game.pg.locator('#ctxBtn').tap({timeout:5000});else await game.pg.keyboard.press('KeyE');
+ const near=await record(shuttle,'near-E',{}, {applicable:true});
+ if(!near.surface.some(s=>s.startsWith('overlay:')&&s.includes('Đá cầu'))||near.phoneApps.includes('quests'))throw Error('shuttle E did not own the activity');
+ if(touch&&!A.has('retake-approach')){const file=path.join(shots,'shuttle-near-E-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);}
+ const photo=spots.find(s=>s.id==='photo-job-opera');
+ const frame=await sign(photo,photo.anchor,'photo-frame');
+ if(!frame?.surface.includes('photo4'))throw Error('Photo4 camera did not open');
+ report.photoNameplates=await game.pg.evaluate(()=>({active:document.body.classList.contains('d4-photograph'),
+  plates:window.__phoneactCtx.npcs.map(n=>({visible:n.sprite.visible,inkVisible:n.sprite.material.visible,guarded:!!Object.getOwnPropertyDescriptor(n.sprite.material,'visible')?.get}))}));
+ if(!report.photoNameplates.active||!report.photoNameplates.plates.length||report.photoNameplates.plates.some(p=>!p.guarded||p.inkVisible))throw Error('world nameplate ink remained in Photo4');
+ if(touch&&!A.has('retake-approach')){const file=path.join(shots,'photo-job-opera-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);}
+ if(touch){
+  await reset({x:shuttle.anchor.x+9.5,z:shuttle.anchor.z,lookX:shuttle.x,lookZ:shuttle.z});
+  const button=game.pg.locator('#experienceSigns > .experienceSign:not(.trackedWaypoint)').nth(shuttle.index);
+  await button.tap({timeout:5000});await game.pg.locator('#experienceApproach').waitFor({state:'visible',timeout:5000});
+  report.approach=await game.pg.evaluate(()=>{
+   const notice=document.getElementById('experienceApproach'),style=getComputedStyle(notice),r=notice.getBoundingClientRect();
+   const luminance=c=>{const rgb=c.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
+   const a=luminance(style.color),b=luminance(style.backgroundColor),controls=[];
+   for(const el of document.querySelectorAll('#joystick,#joy,#btnMoto,#motoBtn,#ctxBtn,#btnRideT,[data-coach="hud.moto"],.joystick,#touchButtons button')){
+    if(el.hidden||!el.getClientRects().length)continue;const q=el.getBoundingClientRect();controls.push({id:el.id,class:el.className,rect:q.toJSON(),overlap:r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top});
+   }
+   return {text:notice.textContent,rect:r.toJSON(),color:style.color,background:style.backgroundColor,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),theme:document.documentElement.dataset.theme,controls};
+  });
+  const file=path.join(shots,'approach-notice-t1.png');await game.pg.screenshot({path:file});report.shots.push(file);save();
+  if(report.approach.contrast<4.5||report.approach.controls.some(c=>c.overlap))throw Error('approach notice contrast/overlap gate failed');
+ }
+}
 try{
  // openGame owns the GPU lease, including when this command runs under gpulock.
  save();
@@ -117,7 +148,10 @@ try{
  else{
   game=await openGame({port:server.address().port,quality:'full',viewport:touch?{width:390,height:844}:{width:1280,height:720},mobile:touch,extra:extra+(origin?'&server='+encodeURIComponent(origin):''),chromeArgs:[...gpuChromeArgs(),'--use-angle=metal'],blockServiceWorkers:true,
    initialStorage:{'hp3d.quest3.hints':'off','hp3d.life2.solo.v1':JSON.stringify({coins:40000,items:{life2_kite_phuong:1,life2_rod:1,life2_bait:20},stamps:[],daily:{day:'',earned:0}})},
-   beforeNavigate:async pg=>{await pg.addInitScript(()=>{window.__phoneactPhone=[];for(const type of ['hp3d:phone-open','hp3d:phone-app'])document.addEventListener(type,e=>window.__phoneactPhone.push({type,app:e.detail?.appId??e.detail?.id??null}));});}
+   beforeNavigate:async pg=>{
+    await pg.route('**/*',route=>{const url=new URL(route.request().url());return url.protocol==='http:'&&['127.0.0.1','localhost'].includes(url.hostname)?route.continue():route.abort();});
+    await pg.addInitScript(()=>{window.__phoneactPhone=[];for(const type of ['hp3d:phone-open','hp3d:phone-app'])document.addEventListener(type,e=>window.__phoneactPhone.push({type,app:e.detail?.appId??e.detail?.id??null}));});
+   }
   });
   report.port=server.address().port;
   report.tier=game.tier;report.gpu=game.gpu;report.hpReadyMs=game.hpReadyMs;report.startReadyMs=game.startReadyMs;save();
@@ -130,7 +164,8 @@ try{
    const providers=[...LIFE_POINTS,...FISHING_SPOTS,...CHECKINS,...KITE_SPOTS,...interiorPlaces()];
    return spots.map((s,index)=>{const anchor=providers.find(p=>p.id===s.source)||s;return {...s,index,anchor:{x:anchor.x,z:anchor.z,yaw:anchor.yaw??0}};});
   });
-  for(const spot of spots){
+  if(A.has('fix-round'))await fixRound(spots);
+  else for(const spot of spots){
    console.log('PHONEACT_SPOT',spot.id);save();
    await reset(spot.anchor);
    const entries=await game.pg.evaluate(()=>window.__phoneactInteractions(window.__hp.pState.pos,window.__phoneactCtx).map(e=>({kind:e.kind,label:e.label,experienceSource:e.experienceSource,experienceKind:e.experienceKind})));
@@ -170,6 +205,7 @@ try{
    }catch(error){return {applicable:false,reason:error.message};}finally{stage?.dispose();root.remove();}
   });
   if(!report.jobs4.applicable)report.gaps.push('jobs4 browser run UNMEASURED: '+report.jobs4.reason);
+  if(A.has('fix-round')&&(!report.jobs4.applicable||report.jobs4.phoneApps.some(app=>app==='maps'||app==='map')||report.jobs4.prevented))throw Error('jobs4 M-key gate failed');
   report.errors=game.errors;report.failedResponses=game.failedResponses;
   report.summary={records:report.records.length,mapRecords:report.records.filter(r=>r.phoneApps.some(a=>a==='maps'||a==='map')).length,taggedMapRecords:report.records.filter(r=>r.tagged&&r.phoneApps.includes('maps')).length};
  }
