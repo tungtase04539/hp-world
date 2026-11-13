@@ -20,6 +20,7 @@ async function captureTourShot(shot) {
   cleanupRows.push(row);
   try {
     Object.assign(row, await dismissTourCoach(g.pg));
+    row.weather = await g.pg.evaluate(() => window.__hp?.weather?.current ?? null);
     await g.pg.screenshot({ path: path.join(OUT, row.file) });
     row.captured = true;
   } catch (error) {
@@ -29,6 +30,20 @@ async function captureTourShot(shot) {
     throw new Error(`Tour screenshot ${row.file} failed: ${error.message}`, { cause: error });
   } finally {
     fs.writeFileSync(path.join(OUT, 'tour-ui-cleanup.json'), JSON.stringify(cleanupRows, null, 2) + '\n');
+  }
+}
+async function captureAerialShot() {
+  const weatherBefore = await g.pg.evaluate(() => window.__hp?.weather?.current?.state ?? null);
+  try {
+    // Compare the street layout in repeatable daylight, including on lower tiers.
+    await g.pg.evaluate(() => {
+      const hp = window.__hp; hp.weather?.force('clear', true);
+      hp.setTime(0.4); hp.teleport(-71, 13, 0, 0.3, 12); hp.aerial(-71, 13, 340);
+    });
+    await g.pg.waitForTimeout(2500);
+    await captureTourShot('aerial_center');
+  } finally {
+    await g.pg.evaluate(state => window.__hp?.weather?.force(state, true), weatherBefore);
   }
 }
 try {
@@ -181,9 +196,7 @@ if (g.hpReadyMs) {
     await g.pg.waitForTimeout(+A.get('wait', '1800'));
     await captureTourShot(s.name);
   }
-  await g.pg.evaluate(() => { const hp = window.__hp; hp.setTime(0.4); hp.teleport(-71, 13, 0, 0.3, 12); hp.aerial(-71, 13, 340); });
-  await g.pg.waitForTimeout(2500);
-  await captureTourShot('aerial_center');
+  await captureAerialShot();
 }
 for (const s of stops) if (s.d !== undefined) console.log(`${s.name.padEnd(11)} đứng (${Math.round(s.x)},${Math.round(s.z)}) cách ${s.d} m — tia giữa ${s.clear ? 'thoáng' : 'BỊ CHE bởi ' + s.hit}, tia bên thoáng ${s.side}/4, thân cây ống kính ${(s.lens * 100).toFixed(0)} %, cây che địa danh ${(s.occ * 100).toFixed(0)} %${s.up ? ', CÓ MÁI TRÊN ĐẦU' : ''} (thử ${s.tested} điểm, ${s.nTrees} cây) [điểm đầu ${JSON.stringify(s.first)}]`);
 console.log(`${stops.length + 1} ảnh → ${OUT}  (XEM BẰNG MẮT từng ảnh)`);
