@@ -17,6 +17,10 @@
 - Hash descriptor phải làm tròn **mọi số** tới 1e-6 trong JSON replacer: arm64 và giá trị x64 Windows được review đo đều là `210745fd2d03ddf66e0649936ba91be5a87a1dd042168c7c6608f68f150bc03b`. Hash số thực thô arm64 `8294ff1f…` không dùng làm pin đa nền tảng; không đổi descriptor để ép hash.
 - Nâng diffuse ghế ×1.15 độc lập với emissive đêm `0x585858`. Mask bê tông đen ngoài dải mép 5px; nền xám làm cả tường tự sáng. Flat clone riêng khán đài cho mái/mast chút sáng đêm, vẫn cùng bucket và đăng ký mỗi build. Shim Node không rasterize: quan sát lệnh vẽ hoặc đo pixel thật. Hình học T3/T1 vẫn 14899/3577 tam giác, 5/4 calls; xem `docs/LTSTADaFUFU_REPORT.md`.
 - Khi đổi sang mép sáng/nền tối, không dùng lại số tương phản aisle-area 6.021:1 cũ: phép đo đó nay 1.519:1. Đo 20 mép thật cho tối thiểu theo khán đài 7.791:1; ray phải chạm bê tông và UV nằm trong dải 5/128. Với cung, điểm giữa nằm trên dây cung, không phải bán kính tròn danh nghĩa. Ảnh phone phải kiểm kích thước PNG 1170×2532 cho viewport 390×844 DPR3; chỉ đổi CDP metrics có thể vẫn chụp viewport desktop.
+## 2026-11-14 CIFIX71 — RG1 và nguồn AO gián tiếp
+
+- RG1 bỏ số điện thoại trên biển và cập nhật hash atlas trong `content/gfx/material_residency.json`; `lod0.js` import JSON này nên cả thay đổi pin nguồn cũng làm `aoSourceIdentity().kitGeometry` đổi. Sau cập nhật residency phải sinh lại `js/gfx/kits/ao_sample_data.js` bằng baker hiện có, kể cả khi hình học và atlas AO giữ nguyên byte; không bỏ nguồn khỏi digest hoặc nới validator.
+- `tests/gfx_cifix71_ao_freshness.test.mjs` chạy CLI `--check` với workers 1/4 để kiểm toàn bộ byte sinh từ nguồn hiện tại, bổ sung cho kiểm provenance/hình học của AO1a. Regression đỏ trên base `2c1d0ef1` vì `AO output is stale`; xem `docs/CIFIX71_REPORT.md`.
 
 ## 2026-11-14 V2FIX1FU — origin chưa mở không dò lại HTTP
 
