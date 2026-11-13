@@ -3,7 +3,7 @@
 Đã sửa phần hiển thị và bổ sung ba nút có bằng chứng của chủ dự án. Chưa đạt nghiệm thu: jam và các gate CITYX/scope đóng băng vẫn đỏ. Không coi các ảnh hoặc kiểm hình học là chấp thuận của chủ dự án hay chấp thuận phát hành.
 
 - Base ghim: `11122f1d4be9bf832e9c150bca0ff5c97d86fc29`; không dùng ref noibo cũ.
-- Nhánh: `mac/TRSIG`. Implementation commit: `chưa commit; byte nguồn được ghim trong source_hashes.json`.
+- Nhánh: `mac/TRSIG`. Implementation commit: `503eaace440aa18b1406ab5aef7d738143bfe95c`.
 - E / bằng chứng: `/Users/macstudio/hp-world-work/jobs-out/TRSIG`. Commit báo cáo được ghi thêm trong `commits.json` sau khi commit; không tự nhúng SHA của chính báo cáo.
 - Mã traffic.js, traffic_control.js, signal_plan.js và observer không đổi byte. Nguồn được đo trước commit; đối chiếu SHA ở `source_hashes.json`, `ab.json` và từng boot trong `final-shots.json`.
 
@@ -123,7 +123,7 @@ check_i18n_js --ci: exit 0 (ratchet), 9.071 strict findings / 1.005 owner file g
 
 ## A7, provides và phần còn lại
 
-scope.json: branch mac/TRSIG, changed+untracked trong WRITE_SET, world có 0 dòng thêm, 5/5 Provides khớp. KNOWLEDGE chỉ append một mục TRSIG (2026-11-13), mọi byte trước giữ nguyên (knowledge_append.json). Incidental: **không có**; count 76→83 trong traffic_cd9_signals là dòng được WRITE_SET cho phép, có // TRSIG.
+scope.json: branch mac/TRSIG, changed+untracked trong WRITE_SET, world có 0 dòng thêm, 5/5 Provides khớp. KNOWLEDGE chỉ append một mục TRSIG (2026-11-13), mọi byte trước giữ nguyên (knowledge_append.json). Detached basewt đã gỡ sau khi các replay cuối hoàn tất (basewt_cleanup.json). Incidental: **không có**; count 76→83 trong traffic_cd9_signals là dòng được WRITE_SET cho phép, có // TRSIG.
 
 Khoảng trống ngoài phạm vi: nút hai nhánh (-43.1,-96.6) không thêm đèn. CITYX data không regenerate; cloneDeps làm mất .owner. Các ảnh bị che và gate đỏ được giữ nguyên trong bằng chứng. Không có push, deploy, release hoặc chấp thuận hình ảnh của chủ dự án.
 
