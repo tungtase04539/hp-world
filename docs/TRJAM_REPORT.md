@@ -46,8 +46,32 @@ A2: exact BASE fails the first new regression by AssertionError:
 skip or timeout. `a2-red-base.log` retains the evidence. Corrected dormancy
 fixture compares independently constructed BASE/candidate controllers: 18,000
 per-tick hashes and RNG counters over 900 s pass. Nine policy tests pass.
-Runtime development still fails the broad bubble regression, so no candidate
-has been sealed or accepted; A3–A7 remain pending.
+Final A2: 13/13 pass, zero skips/failures, both plain Node and register preload
+(`a2-final-plain.log`, `a2-final-preload.log`). The first test pins the committed
+cycle at 200 s, before T_G, then measures those same bodies through 600 s; it
+remains red by the same 507.6 s assertion on exact BASE. Independent jams in the
+bubble remain subject to A3/A4. The positive G3 oracle tests both a clear swept
+path and an intruding body every 50 ms; a separate test covers safe committed
+replan before the first physical conflict and retained ownership after entry.
+
+The initial sidecar loader observed only harness traffic.js, while the frozen
+headline runner imports a temporary traffic_instr.mjs. This was found before
+candidate sealing and fixed. Completed BASE headline raw/diagnostic outputs
+remain untouched; their missing optional speed samples are not fabricated.
+Sidecars moved into a sibling sidecar/ tree because the unchanged analyzer reads
+every harness *.json.gz as raw data. Relocation hashes and initial errors remain
+in external evidence; no completed BASE cell was rerun.
+
+Incidental: add the sole `gridlock` API registry row to
+`tools/qa/cd12r/a/controller-contract.json` (one data line, no assertion logic),
+per the task's census/registry exception.
+
+SELECTOR_FULL_SKIPPED: the selector requests FULL because the new baseline fixture
+is read by 46 tests (>40 shared-helper limit). The task forbids the full suite.
+`select_scope.mjs` uses the unchanged selector's reach/mode/stem functions to
+compute each changed file's dependency set, then adds all A5 traffic tests.
+The resulting 619-file union will be run through the unchanged selector CLI.
+A3–A7 remain pending; no candidate is accepted.
 
 Owner questions to document: visible retirement (`RETIRE_IN_VIEW`) and the old
 per-seed floor versus three-seed mean plus dormancy identity.
