@@ -1,8 +1,18 @@
+# GBDCpin — current GBDCpinRF result
+
+RESIDENCY_LIVE: T1 PASS T2M FAIL T3 FAIL
+
+GBDCpinRF fixes the published XD3D source-size contract and the acquired-pool decal factory; SwiftShader and Metal pixel parity pass. T2M reaches initial ready/strict with 4320 real decals and no missing art, then fails in-radius admission during the prescribed drive. T3 independently fails admission before readiness. Full evidence and selected-test accounting: [GBDCpinR_REPORT.md](GBDCpinR_REPORT.md). No passing repin certificate is provided.
+
+GBDCpinRF lesson: verify immutable header sizes before choosing mips, initialize batches from acquired rows, and measure required views after initial readiness. Keep the 0.85 guards and report projected admission refusal accurately.
+
+## Historical GBDCpinF evidence
+
 # GBDCpinF — manifest forwarding and publication repair
 
 T1 passes the required live CPU residency witness. T2M fails before first readiness: combined retained CPU backing is 86,118,012 B, exceeding 85% of its 100,663,296 B limit by 554,210.4 B. It makes zero XD3D requests and never creates a decal-owner frame statistic. The publication and manifest-forwarding regressions pass; the live street result remains blocked.
 
-RESIDENCY_LIVE: T1 PASS T2M FAIL
+Historical F: RESIDENCY_LIVE: T1 PASS T2M FAIL
 
 Base: `7e80cd8d033d67ec48359f5df04327be9e7ea3bc`; branch: `mac/GBDCpinF`. Code commits: `41c934dc9`, `62cff2fd2`. Host: macOS arm64, Node 24.22.2. E: `/Users/macstudio/hp-world-work/jobs-out/GBDCpinF`. All base comparisons use the pinned base. This is SwiftShader CPU evidence at 320×180/DPR1; no hardware-GPU, appearance or owner-approval certificate is asserted.
 
@@ -194,4 +204,6 @@ The ignored assets/gfx and assets_lite/gfx directories were absent before this s
 
 Passing a catalog bypasses sharedMaterialLibrary's default input loading. Forward publication metadata explicitly at runtime while preserving lower-profile policy and source-less token callers. Hermetic publication/producer success does not establish live residency fit: separate texture and retained-CPU inequalities include the shared material pools. Keep the first resource failure before owner cleanup, and require an actual XD3D HTTP 200 plus rendered decals before claiming T2M live success.
 
-STATUS: NO-GO: T2M live CPU backing exceeds the 85% budget before decal art requests
+Historical F STATUS: NO-GO: T2M live CPU backing exceeds the 85% budget before decal art requests
+
+STATUS: NO-GO: T2M/T3 residency admission fails; T2M restore raises page errors

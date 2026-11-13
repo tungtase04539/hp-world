@@ -1,214 +1,162 @@
-# GBDCpinR — decal pin and r186 no-copy pool upload
+# GBDCpinRF — published size contract, no-copy parity and live residency
 
-NO-GO: the required SwiftShader and Metal parity probes both stop before the decal byte matrix is returned. The published XD3D LITE image is 256×256 with nine levels; the existing T2M loader requests 512×512 with ten. No live fit, pixel parity, native boot or live context-restore certificate is claimed.
+NO-GO: the size contract and decal-factory fixes pass their Node gates and zero-byte pixel parity on SwiftShader and Metal. The final T2M drive and final T3 activation reject mandatory in-radius demand through the unchanged street headroom guard. A 512px LITE republication is not needed for the size fix, and none was performed. Whole-app T2M context restoration also raises geometry-buffer page errors despite successful material-layer reuploads. There is no complete live-fit certificate for repinning.
 
-A6 also retains an unmatched NX140 async-handler failure: the selected run and a targeted candidate probe fail replay verification at server/test/nx140_gateway_seq_fuzz.test.js:33, while two BASE runs pass that exact case. No server code was changed. It remains an unresolved candidate-versus-base discrepancy, not a certified inherited failure.
+RESIDENCY_LIVE: T1 PASS T2M FAIL T3 FAIL
 
-RESIDENCY_LIVE: T1 NOT_RUN T2M NOT_RUN T3 NOT_RUN
+BASE: `e2dc82eab2f449f99f4db4cb5241deb8bb37af49`. Branch: `mac/GBDCpinRF`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/GBDCpinRF`. Native macOS arm64 / Node 24.22.2. Generated: 2026-11-13T16:58:22.666062+00:00.
 
-BASE: `bf2da305631605b4e6e8d0a0a6f0f0b15cde3e99`. Branch: `mac/GBDCpinR`. Merged tip: `354877946c75af7b387370bbdd748b3f8acb7267`, merge `d50c01b019f7492c94f2248edc5caedea00599d8`. Code commits: `1068161ef`, `fe76651ea`; the coverage barrier regression is `c478d1c24`. The code and new tests were committed by T+39, before T+70. Start: 2026-11-13 12:58:31 UTC. Report generated: 2026-11-13T14:54:55.686210+00:00.
+## Merge and preconditions
 
-Host: native macOS arm64, Node 24.22.2. Evidence E: `/Users/macstudio/hp-world-work/jobs-out/GBDCpinR`. Every base comparison uses the pinned BASE. The stale local noibo ref was not a diff target. No final_gate.log was read.
+The requested `git merge --no-ff fix/GBDCpinR` returned “Already up to date”: that stale local ref pointed to `bf2da305631605b4e6e8d0a0a6f0f0b15cde3e99`, an ancestor of BASE, without the required patch. The supplied F bundle was unbundled locally without fetching. The real R tip was already available on local `mac/GBDCpinR`, commit `252cc84717cd7cf357b33cb6761ef7bc5f8c6397`; merging that exact tip produced `07811a6cf`, without conflicts. No other branch was moved.
 
-## Implementation and publication
+All three preconditions now pass: the two `HPW r186 backport (GBDCpinR)` markers in vendored Three, `library.restore()`, and `ASSETS_SHA = '29f55cf8c9503df4a52d5a077bcf6a0fbc598787'`. The inherited R code keeps the two-expression vendor backport, CPU-backing getter and context-restoration barrier. No comparison uses the stale noibo ref.
 
-The supplied GBDCpinF commit was already present locally, so no bundle import was needed. Its thirteen paths merged without conflicts. This preserves the generated six XD3D additions, the asset repin and decoupled negative tests. Runtime forwards texManifest only for T2M/T2/T3, keeping T0/T1 policy. The source change in the kits recovery handler is one guarded await of the shared library restore; an absent library in a pre-activation test state preserves the prior path.
+## Size contract and factory fixes
 
-The vendor diff is exactly two expressions plus HPW marker comments:
-
-```diff
-- const glFormat = utils.convert( dstTexture.format );
-+ const glFormat = utils.convert( dstTexture.format, dstTexture.colorSpace );
-- const isDst3D = dstTexture.isDataArrayTexture || dstTexture.isData3DTexture;
-+ const isDst3D = dstTexture.isDataArrayTexture || dstTexture.isData3DTexture || dstTexture.isCompressedArrayTexture;
-```
-
-The existing compressedTexSubImage3D branch is activated without changing another copy branch. Pool uploads retain srcLevel=0 and pass each mip as dstLevel. lib/README.md adds five lines describing the fourth vendor edit. pool.js adds only the cpuBacked getter, including token pools; CPU release and byte formulas are unchanged.
-
-library.restore() listens to the renderer canvas itself, reinitializes storage-only pools and reloads published cached residents, including released LRU slots and nrao twins. It preserves slot/refcount/table identity, drains bounded upload batches with yields, shares one restoration promise per generation, and discards late sources after disposal. Mirrored/token arrays retain Three's upload path. Initial info() shape remains byte-compatible with the frozen token snapshot; restore diagnostics appear after restore is requested. dispose removes the event listener.
-
-All nine BASE source predicates pass. The supplied PUBLISHED.json handoff identifies `29f55cf8c9503df4a52d5a077bcf6a0fbc598787` with parent `0120be106238e95d8db230ce960061a1defa15ec`. The fragment SHA-256 is `fa6111f5a95b3b6f9638b7a703d6da2d191e639b13b24fd12683bfbe19350ea9`. Local Git contains the commit and exactly twelve added XD3D paths. The publication test verifies all twelve blobs' byte sizes, SHA-256 and KTX2 magic. check_assets exits 0: 490 KTX2 files, 173 rows, 129,378,010 bytes. The stale origin/assets-storage warning does not change the verified pin. No fetch, asset-storage edit or publication was performed.
-
-Evidence: requires.json, attachment-checks.json, census.txt (314 before-edit lines), merge.log, check_assets.log, vendor.diff and code-commit.txt.
-
-## CPU accounting and tests
-
-The historical GBDCpinF T2M live CPU total was 86,118,012 B: 50,451,996 B owned plus 35,666,016 B shared. This run's post-fix whole-profile live total is UNMEASURED. The following is a Node-only initial shared-pool allocation comparison, with no acquired rows; it is not a live street result:
-
-| Profile | BASE copy guard: shared CPU B | Backport: shared CPU B |
-|---|---:|---:|
-| T1 | 50,944 | 50,944 |
-| T2M | 34,911,136 | 32,512 |
-| T3 | 139,506,592 | 32,512 |
-
-The T2M-sized upload test retains only its table after the pending source is uploaded. Initial pool tables by key, target, capacity, used, cached, uploadPath and cpuRetainedBytes are pool-table-T1.json, pool-table-T2M.json and pool-table-T3.json; these are allocation-model tables. Non-token pools select copyTextureToTexture. Full evidence: cpu-accounting.json and cpu-accounting.log.
-
-The first new test is exactly “GBDCpinR vendored r186 copies compressed array layers”. It executes the real vendored WebGLRenderer method and WebGLUtils converter with a recording WebGL boundary. On BASE it reports r186_array_copy_or_srgb_target instead of null. The final three-file failing-first group is BASE 5/17/0 and candidate 22/0/0 (pass/fail/skip). The final new file has thirteen tests. It verifies layer z and every mip; sRGB ETC2/ASTC versus linear nrao enums; DataTexture/Canvas 2D GL-call equivalence to the pre-backport method; pending/table accounting; exact synthetic cached-resident restoration; mirrored/token exclusion; cancellation/disposal; and the actual kits handler awaiting the restoration barrier before program/coverage work.
-
-Plain new-file plus NX300 execution: 47/0/0; NX300 preloaded: 34/0/0. The final 28-file named/compatibility regression group is 262/0/1. Its one unchanged XB3RFU skip is the missing CITYX LOD1 roof path, explicitly outside --check. Core regressions also passed 96/0/0 on both candidate and BASE. The three early compatibility failures were fixed in product code, with no assertion edits; the final unmodified-selector supplement is `TEST_SELECT pass=26 fail=0 files=2 ms=2270`. See new-final.tap, plain-final.tap, final-compatibility.tap, selector-compatibility-final.log and regression-final.tap.
-
-Brand exits 0. i18n exits 0 on candidate and BASE, with identical 47-byte output SHA-256 `1ed23dc5e7ca5cc6bd1ed6ac0be09f1578f18ac983d35c811c474d3d6ba48120`. The committed source was checked again; see brand-final.log, i18n-final-committed.log and i18n-base.log.
-
-## A4 and A5 rendering gates
-
-| Profile | Ready ms (configure/navigation) | Strict/drive/residency | Decals/creates/errors | Worst bytes and margins |
-|---|---|---|---|---|
-| T1 | UNMEASURED | NOT RUN | UNMEASURED | UNMEASURED |
-| T2M | UNMEASURED | NOT RUN | UNMEASURED | UNMEASURED |
-| T3 | UNMEASURED | NOT RUN | UNMEASURED | UNMEASURED |
-
-A5 was attempted before A4, differing from the requested ordering. Its failure triggered STOP, so the three-profile drive, T2M live loss/restore and the native T2M boot were not run. No RESIDENCY_LIVE PASS Provides line is available. docs/GBDCpin_REPORT.md retains its historical GBDCpinF T1 PASS/T2M FAIL and NO-GO status.
-
-The attached measure.mjs and observe_live.mjs were prepared with root/output replacements only; their quoted diffs are measure.mjs.diff and observe_live.mjs.diff. The scripted three-cell drive and two-cell teleport were not executed. observe_extra.mjs is an unused sidecar for pool/restore observations.
-
-```diff
-diff --git a/Users/macstudio/hp-world-work/macq/jobs/GBDCpinR/incoming/inputs/jobs-out/GBDCpinF/mac/evidence/measure.mjs b/Users/macstudio/hp-world-work/jobs-out/GBDCpinR/measure.mjs
-index 593fe1783..ad0f15176 100644
---- a/Users/macstudio/hp-world-work/macq/jobs/GBDCpinR/incoming/inputs/jobs-out/GBDCpinF/mac/evidence/measure.mjs
-+++ b/Users/macstudio/hp-world-work/jobs-out/GBDCpinR/measure.mjs
-@@ -5,10 +5,10 @@ import {pathToFileURL} from 'node:url';
- import {execFileSync} from 'node:child_process';
- import {createHash} from 'node:crypto';
-
--const root="/Users/macstudio/hp-world-work/macq/wt/GBDCpinF";
-+const root="/Users/macstudio/hp-world-work/macq/wt/GBDCpinR";
- const profile=process.argv[process.argv.indexOf('--profile')+1],phase=process.argv.includes('--phase')?process.argv[process.argv.indexOf('--phase')+1]:'before';
- if(!['T3','T2M','T1'].includes(profile))throw Error('Expected --profile T3|T2M|T1');
--const out=path.join("/Users/macstudio/hp-world-work/jobs-out/GBDCpinF",phase,profile);fs.mkdirSync(out,{recursive:true});
-+const out=path.join("/Users/macstudio/hp-world-work/jobs-out/GBDCpinR",phase,profile);fs.mkdirSync(out,{recursive:true});
- const {PW_URL}=await import(pathToFileURL(path.join(root,'tools/qa/pw.mjs')));
- const {acquireGpu,gpuChromeArgs}=await import(pathToFileURL(path.join(root,'tools/qa/gpulock.mjs')));
- const {chromium}=await import(PW_URL);
-diff --git a/Users/macstudio/hp-world-work/macq/jobs/GBDCpinR/incoming/inputs/jobs-out/GBDCpinF/mac/evidence/observe_live.mjs b/Users/macstudio/hp-world-work/jobs-out/GBDCpinR/observe_live.mjs
-index 0407b8af8..cca25a673 100644
---- a/Users/macstudio/hp-world-work/macq/jobs/GBDCpinR/incoming/inputs/jobs-out/GBDCpinF/mac/evidence/observe_live.mjs
-+++ b/Users/macstudio/hp-world-work/jobs-out/GBDCpinR/observe_live.mjs
-@@ -2,7 +2,7 @@
- import fs from 'node:fs';
- import path from 'node:path';
- import {pathToFileURL} from 'node:url';
--const root='/Users/macstudio/hp-world-work/macq/wt/GBDCpinF',E='/Users/macstudio/hp-world-work/jobs-out/GBDCpinF';
-+const root='/Users/macstudio/hp-world-work/macq/wt/GBDCpinR',E='/Users/macstudio/hp-world-work/jobs-out/GBDCpinR';
- const profile=process.argv[process.argv.indexOf('--profile')+1],phase=process.argv[process.argv.indexOf('--phase')+1];
- const out=path.join(E,phase,profile);fs.mkdirSync(out,{recursive:true});
- const observations={profile,xd3dResponses:[],xd3dFailed:[],snapshots:[]};
-```
-
-Parity commands, each bounded at 900 s, exit 1:
+`270795ed1` adds explicit per-file dimensions to all six XD3D rows, generated exclusively with:
 
 ```sh
-node E/deadline.mjs 900 node E/parity.mjs
-node E/deadline.mjs 900 node tools/qa/gpulock.mjs run -- node E/parity.mjs --gpu
+node tools/gfx/decal_gen.mjs contract --into content/gfx/textures.json --assets-sha 29f55cf8c9503df4a52d5a077bcf6a0fbc598787
 ```
 
-Both use actual pinned art and the BASE pool source for the CPU-mirror comparison, targeting 64×64 readbacks. Both stop at `KTX2 selected size mismatch XD3D/xd3_d_food_grease/albedo: 256x256, expected 512x512`. No complete differing-byte matrix or GPU string is returned. No zero-byte parity claim is made. The independent Node header/pickVariant witness confirms this mismatch for all six XD3D LITE rows; FULL T3 dimensions match 1024×1024/eleven levels. This is a publication/consumer variant-contract mismatch, not evidence of corrupt local storage. No Metal retry followed the failure. The error is outside the inherited GSAMP sampler exception. Pool sizes, signs, budgets and the 0.85 guards were not adjusted.
+The generator verifies all twelve local Git blobs against manifest sizes, SHA-256, KTX2 headers and provenance before writing. It changes only row size metadata; paths, file hashes, payload bytes and profile caps are preserved. Encoding future sources emits the same metadata. Re-running the command returns `{"changed":false,"rows":6,"files":12}`. A forged payload hash is rejected without changing the target.
 
-Evidence: parity-{swiftshader,metal}.{log,json}, parity.mjs, base-pool.js, xd3d-variant-dimensions.{json,log}. Synthetic restore evidence is new-final.tap; live restore is unmeasured.
+All six FULL headers are 1024×1024/11 levels, and all six LITE headers are 256×256/9 levels. The loader adapter `pickPublishedVariant` in `js/gfx/textures.js` now measures from the declared source chain and selects the existing FULL chain when the smaller LITE cannot supply the profile's desired mip. Unannotated rows keep their original selection.
 
-## Selector and BASE comparisons
+| Profile | File | Source mip skipped | Selected size / levels |
+|---|---|---:|---|
+| T3 / T2 | FULL | 0 | 1024×1024 / 11 |
+| T2M | FULL | 1 | 512×512 / 10 |
+| T1 / T0 | LITE | 0 | 256×256 / 9 |
 
-SELECTOR_FULL_SKIPPED: 996/1706 test bị chọn (> 50 %); full suite forbidden. The requested pinned-base CLI was evaluated with --json --no-cache before --run. FULL expansion was not executed. The exact per-file dependency/name union is 996 of 1706 files; each per-file pre-FULL count and the aggregate union count were checked against the exported selector. The unmodified runTests/planRuns functions execute that union in checkpointed segments, preserving group, serial and concurrency settings. No full suite ran. Existing selected browser tests ran headless; they are separate from A4/A5 acceptance.
+This is the texture-loader contract. `536295b3f` places the adapter at this boundary and restores provenance-pinned `tex_formats.js` byte-for-byte to BASE. The selector caught the initial helper edit; the final `gfx_xb3r_selection` gate passes 8/8 without altering residency JSON. All **865** row/profile outputs match the earlier size-fix implementation (`variant-policy-refactor-equivalence.json`). The library subsequently applies its existing residency mip skip, including T2M phone skip 1, without changing residency JSON or pool dimensions. Evidence: `headers-before.json`, `headers-after.json`, `contract-idempotent.json`.
 
-The initial bounded run exited 124 at 2,400 s during Pages; its partial log was retained and the checkpoint resumed. A wrapper path error then made three server segments exit before running tests; those invalid attempts are preserved in selector-server-path-error.json and were excluded from final coverage before all 239 server files were restarted with correct repository-relative paths. Temporary fixture paths use E/tmp from segment 2 onward. BASE comparisons use the same preinstalled dependencies by symlink, without installation.
+Loading real art exposed a second failure: `createDecalBatch` chose the catalog's first rgba row, whose unrelated `decal:albedo:256x144` pool has no reservation. `f2b898383` starts the mesh in an acquired row's pool. Existing `setDecal` pool selection and the single-pool batch guard remain. The regression uses the real catalog/residency and confirms the unrelated pool remains unallocated. No street source was edited.
 
-The final server segment uses a durable per-file journal with the unchanged serial runTests settings, so later bounded continuations preserve completed-file counts. Both raw per-file logs and aggregate segment footers are retained. selection-coverage.json checks the executed path union against all 996 selected paths.
+## A5 pixel parity
 
-Final aggregate footer: `TEST_SELECT pass=10671 fail=52 files=996 ms=5559143 skip=67`.
+PASS on both renderers: three actual pinned layers (opaque albedo, XD3D decal, linear nrao), each sampled at mips 0, 1 and 3 into 64×64 targets. All nine comparisons per renderer have **0 differing bytes**, nonzero readbacks and GL errors 0. Targets are ETC2_RGB, ETC2_RGBA and ASTC_4x4.
 
-Completed segment footers:
+The reference is the unchanged CPU-mirror pool and unpatched Three from an archive of pinned BASE, served in a separate import-map scope. The candidate selects `copyTextureToTexture`; the reference selects `cpu_layer_updates`. Both sample array layer 1. Exact reference source hashes and per-readback hashes are recorded.
 
-- Segment 0: `TEST_SELECT pass=655 fail=6 files=80 ms=650825 skip=28`
-- Segment 1: `TEST_SELECT pass=613 fail=5 files=80 ms=384522 skip=1`
-- Segment 2: `TEST_SELECT pass=641 fail=1 files=80 ms=137353 skip=3`
-- Segment 3: `TEST_SELECT pass=603 fail=0 files=80 ms=70683 skip=11`
-- Segment 4: `TEST_SELECT pass=519 fail=8 files=80 ms=137374 skip=5`
-- Segment 5: `TEST_SELECT pass=6 fail=1 files=4 ms=2043`
-- Segment 6: `TEST_SELECT pass=643 fail=5 files=80 ms=240714 skip=4`
-- Segment 7: `TEST_SELECT pass=928 fail=3 files=80 ms=518073 skip=3`
-- Segment 8: `TEST_SELECT pass=1840 fail=12 files=67 ms=208140`
-- Segment 9: `TEST_SELECT pass=352 fail=6 files=17 ms=312406`
-- Segment 10: `TEST_SELECT pass=1151 fail=0 files=80 ms=43342 skip=8`
-- Segment 11: `TEST_SELECT pass=666 fail=0 files=29 ms=78507`
-- Segment 12: `TEST_SELECT pass=394 fail=1 files=80 ms=576199`
-- Segment 13: `TEST_SELECT pass=922 fail=4 files=80 ms=1671988 skip=1`
-- Segment 14: `TEST_SELECT pass=738 fail=0 files=79 ms=526974 skip=3`
+```sh
+node E/parity.mjs
+GPU=1 node tools/qa/gpulock.mjs run -- node E/parity.mjs --gpu
+```
 
-There are 1 unconfirmed failure-name rows at this report generation. Three early failures introduced by this change now pass the final 26-test supplement. Raw failures and skips remain in their original logs. The exact-name classifications below cover completed/current segment output; BASE-only failures are not attributed to this change. Browser health T1/T3 has matching missing-resource paths on BASE/candidate, zero page errors and zero upload errors; world-health-comparisons.json retains the per-profile witnesses. G17b SVG sizing assertions reproduce across recorded BASE runs with different viewport subsets; all runs are preserved.
+SwiftShader: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)`.
+Metal: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`.
+Evidence: `parity-swiftshader.json`, `parity-metal.json`, `parity.mjs`. The first complete SwiftShader matrix was rejected only for a favicon 404 from the evidence server; that attempt is retained, the server now serves it with 204, and the final matrix has no page/console/HTTP errors. No raster payload was published or committed.
 
-| Exact failure name | Classification | Evidence |
+## A4 live SwiftShader, 320×180 / DPR 1
+
+| Profile | First ready from configure / navigation | Result |
 |---|---|---|
-| FIX2FU external watchdog terminates a blocked child event loop and records a failed partial run | base/env | base-watchdog.log |
-| FIX2FU idle watchdog also kills owned descendants with separate process groups | base/env | base-watchdog.log |
-| FIX2FU watchdog preserves the probe exit and summary on normal completion | base/env | base-watchdog.log |
-| M1c flag-off leaves boot bytes and the module import boundary intact | base/inherited | base-first-failures.tap |
-| all existing geometry helpers retain base counts AND vertex data with night options off | base/inherited | base-first-failures.tap |
-| real deck-aware core, Float32 round trip and ordered extension retain upstream semantics | base/inherited | base-first-failures.tap, base-root-late.tap |
-| X0ePUBF absent/null/404 manifest preserves BASE texture bytes, uniforms, shader and state at every tier/caps | fixed | BASE passes: base-second-failures.tap; selector-compatibility-final.log |
-| browser world cache: reload after streamed LOD0 has hits and no worker/cache/GL timeouts | base/env | base-world-health.tap |
-| context restore keeps legacy visible for a compiled shell whose nearby detail is still pending | fixed | BASE passes: base-second-failures.tap; selector-compatibility-final.log |
-| context restore rechecks program links before hiding the legacy building again | fixed | BASE passes: base-second-failures.tap; selector-compatibility-final.log |
-| XB5bSLFU pass1 and pass2 yield inside gradual callbacks with exact dispatch tapes | base/inherited | base-slices.tap |
-| NX20 defaults consume originals and reject missing/corrupt/version/override inputs in both strict modes | base/inherited | base-root-late.tap |
-| NX78 shipped consumer survives descriptor contention, partial initialization and cleanup faults before clean validation | base/env | base-root-late.tap |
-| NX86 actual original consumer passes inside a three-slot outer environment | base/env | base-root-late.tap |
-| NX86 supervisor reaps detached descendants and removes owned fixtures on abort | base/env | base-root-late.tap |
-| NX86 supervisor reaps detached descendants and removes owned fixtures on deadline | base/env | base-root-late.tap |
-| NX86 supervisor reaps detached descendants and removes owned fixtures on failure | base/env | base-root-late.tap |
-| g5b | base/inherited | base-root-late.tap |
-| solid ridge stays visible along its axis, inside the ridge, and within both tier budgets | base/inherited | base-root-late.tap |
-| 1280 px day | base/flaky CSS | base-g17b-second.tap |
-| 1280 px night | base/flaky CSS | base-v2-validation.tap |
-| 390 px day | base/flaky CSS | base-g17b-second.tap, base-g17b.tap |
-| G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off parity | base/flaky CSS | base-v2-validation.tap, base-g17b-second.tap, base-g17b.tap |
-| G5b flag off: actual current constants, geometry attributes, templates, callbacks, transforms and rides deep-equal legacy fixture | base/inherited | base-v2-validation.tap |
-| I1e smoke timeout cleans a real detached grandchild before returning | base/env | base-v2-validation.tap |
-| NX07 migration scope: G9r migration 240 target accepts current catch-up | base/env | base-migrations.tap |
-| NX07 migration scope: migration 220 target accepts current catch-up | base/env | base-migrations.tap |
-| NX75 lifetime: acquisition, assertion and cleanup faults retain ownership and rejection | base/env | base-migrations.tap |
-| NX75 lifetime: actual G7 startup cancellation closes the acquired DB before game mode starts | base/env | base-migrations.tap |
-| NX75 lifetime: actual NX07 target cancellation drains startup before the next target | base/env | base-migrations.tap |
-| NX75 lifetime: parent exit and deadline both reap detached owners before scratch removal | base/env | base-migrations.tap |
-| NX76 real G8 QueueCard requires the captured readiness account and keeps leave receipt identity | base/env | base-migrations.tap |
-| NX76 real authority dispose fault is asserted and all owned disposers run | base/env | base-migrations.tap |
-| NX76 real authority setup fault is asserted and all owned disposers run | base/env | base-migrations.tap |
-| NX76 resource cleanup is awaited, idempotent and exposes every body/disposal failure | base/env | base-migrations.tap |
-| NX76 runChild cancellation awaits the resistant detached descendant without timing out | base/env | base-migrations.tap |
-| NX76 runChild close waits for delayed descendant checks before releasing the borrowed owner | base/env | base-migrations.tap |
-| NX76 runChild spawn error is bounded and leaves the borrowed owner available | base/env | base-migrations.tap |
-| NX76 runChild timeout reaps a TERM-resistant detached descendant | base/env | base-migrations.tap |
-| NX83 complete original consumers retain scratch until delayed Git completion and isolate fixture settings | base/inherited | base-pages.tap |
-| NX83 independent real build outputs clean success, refusal and error siblings | base/inherited | base-pages.tap |
-| NX83 interruption fails the owned child and reaps descendants before scratch deletion | base/inherited | base-pages.tap |
-| deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản | base/inherited | base-pages.tap |
-| kế hoạch dựng từ HEAD: bản gốc OVERSIZE được phát hành = các phần (không còn tệp nguyên), lite nguyên tệp, mọi tệp ≤ 25 MiB | base/inherited | base-pages.tap |
-| kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD | base/inherited | base-pages.tap |
-| I1a durable reopen across VN midnight preserves fleet remainder, accrual identity and collection replay | base/env | base-server-known.tap |
-| I1e rejected options and startup timeout leave no generated fixture or child | base/env | base-server-known.tap |
-| NX140 observes a swallowed synchronous handler throw | base/inherited | base-server-known.tap, base-server-nx140-second.tap |
-| NX140 observes an asynchronous handler rejection | unconfirmed | BASE passes: base-server-known.tap, base-server-nx140-second.tap; candidate-nx140-async-diagnostic.tap |
-| NX140 seeded valid sequences preserve policies, canary and cleaned memory | base/inherited | base-server-known.tap, base-server-nx140-second.tap |
+| T1 | 188617.8 / 218910.5 ms | PASS: strict, drive, teleport, zero post-ready creates, zero page errors |
+| T2M | 255418.8 / 286755.2 ms | Initial readiness/strict PASS; later scripted view admission FAIL |
+| T3 | Not reached | Activation admission FAIL; not eligible for PASS_UNSETTLED |
 
-Only explicitly recorded session descendants were signalled after ancestry/cwd verification for inherited /proc fixture leaks. No process was selected for termination by name, port or base SHA. owned-process-actions.jsonl and process snapshots retain the checks. The expired selector group has no surviving recorded members.
+T1's 34 resource observations have maximum texture+shared **33,547,012 B / 50,331,648 B = 0.666519 L**, and CPU+shared **41,831,196 B / 50,331,648 B = 0.831111 L**. Both stay below 0.85 L. All original harness checks are true, with zero program creates after ready and zero page errors. T1 ground decals remain policy-disabled.
 
-## Acceptance and scope
+Before its later admission rejection, T2M renders all **4,320 decals**, `missingArt=0`, with **4 XD3D HTTP 200 responses**. Every observed non-token pool uses `copyTextureToTexture`. Maximum retained texture+shared in the completed resource snapshots is **69,975,332 B / 100,663,296 B = 0.695142 L**; CPU+shared is **52,459,932 B / 100,663,296 B = 0.521143 L**. These are within the 0.70 target. This does not certify the failed view: the guard rejects projected mandatory demand before allocating it. The failure has `admission.fits=false`, reason `In-radius street residency exceeds headroom`, phase `update`. The drive aborts before the final program-journal query and its result is not claimed as zero.
 
-| Gate | Result / exit | Evidence |
-|---|---|---|
-| A0 BASE contracts, attachments, local storage | PASS / 0 | requires.json, attachment-checks.json |
-| A1 before-edit census | PASS / 0 | census.txt |
-| A2 failing-first and final | PASS / expected BASE 1, candidate 0 | base-all-red-final.tap, new-final.tap, plain-final.tap |
-| A3 merge, assets, code before T+70 | PASS / 0 | merge.log, check_assets.log, commit logs |
-| A4 live fit, strict drive and restore | FAIL / NOT RUN | A5 stop; metrics unmeasured |
-| A5 parity and native boot | FAIL / parity 1, boot NOT RUN | parity JSON/logs; no retry |
-| A6 regressions, selector, BASE comparison | FAIL / candidate-versus-base discrepancy | selector logs/checkpoint, failure-comparisons.json, regression-final.tap |
-| A7 scope and read-only identity | PASS | scope.json |
+The final T3 run independently reproduces the same admission reason at activation, with `ready=false`. This is a real failure, not an otherwise-valid profile merely waiting at 1500 seconds. Its pre-allocation diagnostic does not represent complete retained street backing and is not presented as a whole-profile fit. `failure.resources` preserves the rejected-demand diagnostic.
 
-Scope is 19 paths, all within WRITE_SET; outside paths: []. budget.js, street/**, materials.json, material_residency.json, tools/** and KNOWLEDGE.md are byte-identical to BASE. Activities, chess API, fishing and kite code are untouched. Incidental: the one inherited tests/e10_hermetic_census.test.mjs registry row declares the publication test's local Git-blob input; it is already within the thirteen-path inherited WRITE_SET. No additional incidental edits were needed.
+Final committed-code evidence: `committed/T1/`, `committed/T2M/`, `committed/T3/`, `live-summary.json`. The earlier `after/T1/` and `final/T2M|T3/` runs before the behavior-identical adapter move are retained. The supplied measure/observer scripts were copied through MAC_ATTACH with root/output replacements. The T1 and full T2M script logic is unchanged; T3 passes a 1500-second timeout explicitly into browser evaluation. Early T2M/T3 attempts hit an evidence-harness closure error before settlement; those attempts are retained and superseded. The obsolete T3 attempt was closed only after exact PID, parent-chain and cwd verification; a final committed-code run then confirmed the admission failure.
 
-Cleanup: {"at": "2026-11-13T14:52:22.204429+00:00", "ownership": "Initial precheck refused overwrite and passed before this session archived the verified asset commit. Only those two directories and the detached worktree created in E were removed.", "removedAssets": ["assets/gfx", "assets_lite/gfx"], "assetsAbsent": true, "baseHeadBeforeRemoval": "bf2da305631605b4e6e8d0a0a6f0f0b15cde3e99", "baseWorktreeAbsent": true, "porcelainBeforeRemoval": "", "porcelainAfterRemoval": "", "trackedAssetChanges": [], "preinstalledCandidateDependenciesPresent": true, "pass": true}. Ignored gfx assets were absent initially and materialised from the verified local commit. The immediate before/after porcelain pair was not captured around that extraction; the retained status snapshots straddle the code commit. No tracked asset path changed. Final scope/status and removed-asset/worktree evidence are recorded separately. No push, deploy, release, install, fetch, paid API, child agent or asset-storage modification occurred.
+### T2M context restoration
 
-## GBDCpinR (2026-11-13)
+Overall **FAIL**: material-layer restoration itself passes (`True`), comparing 5 arrays / 28 real resident layers. The probe records **81 page errors** after context loss, all `Cannot read properties of null (reading 'byteLength')`. Its journal also records 0 program create after initial ready **before** the observer initiates loss; this covers the initial pre-loss window only. Re-upload counts: `{"albedo:256x144":0,"nrao:albedo:256x144":0,"albedo:256x256":8,"nrao:albedo:256x256":8,"albedoA:256x256":0,"nrao:albedoA:256x256":0,"albedo:512x512":4,"nrao:albedo:512x512":4,"decal:albedoA:256x256":4,"decal:albedoA:256x144":0,"decal:albedo:144x256":0,"decal:albedoA:144x256":0}`. Error: `Initial restore probe checks failed`.
 
-Fix compressed-array destination selection and colour-space conversion together, then recover storage-only arrays from publication metadata after context restoration. A passing synthetic upload/accounting proof does not establish live fit or pixel parity. Validate the real publication variant dimensions before relying on a declared budget cap as an exact source size. Preserve the failed witness and stop rendering acceptance when the mandatory native/parity gate fails.
+This independent probe uses the original initial ready/strict checks, then real `WEBGL_lose_context.loseContext()/restoreContext()`. The observer records the latest resident uid/layer/mip count for each destination array before loss and compares every tuple after the library restoration barrier. It does not substitute for the failed multi-view live gate. Final evidence: `committed-restore/T2M/`, `measure_restore.mjs`, `observe_extra.mjs`. The first observer attempt incorrectly included a 2D table texture among arrays; it is retained under `restore/T2M/` and superseded by the array-only comparison. The corrected run saves the full before/after comparison even on failure. The preceding corrected attempt (`restore-final/T2M/`) also restored all five arrays, with 20 page errors and one pre-loss program create. The preceding trace attempt (`restore-stacks/T2M/`) records zero pre-loss creates and 32 page errors; the final committed-code result is stated above. Their identical stacks enter `WebGLAttributes.createBuffer` at `lib/three.module.js:70` through the shadow-cache draw. `js/citygen.js:2255` contains the sole explicit null-array writer under `js/`, freeing static attributes on upload; that source is byte-identical to BASE. No whole-app context recovery or base/env waiver is claimed from the material-array success.
 
-STATUS: NO-GO: no-copy parity T2M/XD3D dimension mismatch; A6 NX140 async replay differs from BASE
+### Native T2M boot
+
+The Metal run reaches first readiness and strict initial settlement, with zero page errors; the browser closes during the later drive at about 300 seconds, so the full native harness and native restore are not certified. Its card/LOD2 shader logs include the inherited 16 texture-image-unit limit: **METAL_INHERITED_GSAMP**. GSAMP is absent from pinned BASE; this lane does not alter its sampler layout. The separate Metal parity matrix passes cleanly. Evidence: `metal-final/T2M/`.
+
+## Node regressions and selector
+
+Four new tests: **BASE 0 pass / 4 fail; candidate 4 pass / 0 fail**, plain and register-preloaded candidate. The merged-R size tests were red before the contract fix; the real-residency factory regression was red before `f2b898383`. The expanded seven-file core group is **61/61**, and the final nine-file focused selector rerun is **83/83**, including the inherited no-copy/restore tests, pool cleanup, publication and runtime tests. The generator/publication group is **20/20**. `check_assets` exits 0 and validates the pinned storage; the stale origin/assets-storage warning is retained without fetching.
+
+Evidence: `base-red-refactor.tap`, `base-red-final.tap`, `merged-red.tap`, `decal-factory-red.tap`, `new-plain-refactor.tap`, `core-refactor.tap`, `selector-reruns-corrected.log`, `core-regression-final.tap`, `generator-publish.tap`, `check-assets.log`.
+
+SELECTOR_FULL_SKIPPED: the pinned-base selector requests FULL because **1006/1716** files exceed its 50% threshold; the task forbids the full suite. The pre-expansion per-file dependency/name union is run instead, preserving loader and group modes. The initial union has 1026 files, plus one KNOWLEDGE-only supplement (`gfx_gbrhffu_handoff`, 1/1). Existing selected browser tests run headless. No full-suite expansion executes.
+
+The requested CLI is retained in `selector-plan.json` / `selector-final-plan.json`; a bounded `--base BASE --run --files ...` attempt preserves its interrupted log. The full permitted union uses exported selector graph/mode functions, durable per-file TAP journals, 300-second test bounds and checkpointed disjoint groups; after the server/auxiliary groups finish, three workers claim only unfinished client files atomically. After the active test completed, the initial controller was paused/stopped only with verified ownership before the groups resumed. The one unjournaled active file is run again. One later checkpoint window expired while an active browser test was still closing, so the controller was resumed; the next checkpoint succeeded. Focused final-code reruns replace earlier rows by file. A mistyped nonexistent pool-test path in an evidence command is retained as an invalid invocation, excluded from selector coverage and corrected to the real pool/program tests.
+
+TEST_SELECT pass=10827 fail=112 files=1027 ms=7087300 skip=71
+
+The footer covers **1027 unique files**, includes the passing one-file supplement and latest focused reruns, and sums per-file elapsed milliseconds. `fail` also includes bounded invocations whose timeout or output-capture limit prevents a final TAP footer; these are retained as failures, with partial passes not credited. Coverage: `selector-coverage.json`; raw and final rows: `selector-results.jsonl`, `selector-final-results.json`. Full-suite expansion remains skipped.
+
+| Candidate failing file | Failed tests | BASE comparison |
+|---|---:|---|
+| `server/test/i1a_economy.test.js` | 1 | base/env — matching failed checks |
+| `server/test/i1e_internal.test.js` | 1 | base/env — matching failed checks |
+| `server/test/nx140_gateway_seq_fuzz.test.js` | 3 | base/env — matching failed checks |
+| `tests/a10_lm_night.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/cityx_data.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/cityx_traffic_data.test.mjs` | 3 | base/env — matching failed checks |
+| `tests/doson_flagoff.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/e10_hermetic_census.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/lm/m2l2_baodai.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/nq/nq13_integration.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/fix2fu_watchdog.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/gfx_ao1a_bake.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/pages/build_pages.test.mjs` | 2 | base/env — matching failed checks |
+| `tests/pages/glb_parts.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` | 3 | base/env — matching failed checks |
+| `tests/gfx_xb2c_health_world_t1.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/schools/sc07r_legacy.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/gfx_xb2c_health_world_t3.test.mjs` | 1 | BASE also fails; differing pattern retained, unwaived |
+| `tests/gfx_xb5bsl_slices.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/net/e15_bridge_signal_mount.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/net/nx79_road_scope_lifetime.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/net/traffic_cd5.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/nx225_hermetic_census.test.mjs` | 2 | base/env — matching failed checks |
+| `tests/nx78_cityx_fixture_isolation.test.mjs` | 4 | base/env — matching failed checks |
+| `tests/nx20_hermetic_inputs.test.mjs` | 3 | base/env — matching failed checks |
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 4 | base/env — matching failed checks |
+| `tests/ring_a_ne.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/ring_a_sw.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/ring_surface.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g17b_cups_tab_dom.test.mjs` | 3 | BASE also fails; differing pattern retained, unwaived |
+| `tests/v2/g3a_isolation.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g3c_isolation.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g4a_isolation.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g4b_isolation.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g4c_isolation.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g4d_isolation.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g4e_isolation.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/g5b_integration.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/i1c_qa.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/fixtures/nxjc/rendered.test.mjs` | 2 | base/env — matching failed checks |
+| `tests/v2/i1e_proof.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 | base/env — matching failed checks |
+| `tests/v2/nx21_port_isolation.test.mjs` | 36 | base/env — matching failed checks |
+| `tests/v2/nx76_phone_fixture_ownership.test.mjs` | 8 | base/env — matching failed checks |
+| `tests/world1_ridge_dragons.test.mjs` | 1 | base/env — matching failed checks |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | base/env — matching failed checks |
+| `tests/v2/i1e_activation.test.mjs` | 1 | base/env — matching failed checks |
+
+**45/47 final failing files** have matching BASE failure signatures. Two varying browser results stay unwaived: the T3 cache test was initially cut off during bounded capture; its final retry fails `post_frames` on the second load, while BASE completes loads but fails for the absent horizon image. The G17b DOM check fails the same flag-off CSS assertion on both trees, with varying day/night and width cases; its compact reporter preserves the extra cases instead of calling them identical. The large G5b TAP hit capture limits on both trees; an additional same-register in-process reporter confirms identical first 12 floating-point differences and 4 pass / 1 fail on each. See `health-T3-final.tap`, `compact-candidate.jsonl`, `compact-base.jsonl`, `g5b-*-registered.jsonl`. These files are unchanged by this task.
+
+All comparisons use pinned BASE in an E-owned detached worktree, the same preinstalled dependencies and matching locally materialised gfx inputs. Exact failing subtests and assertions are retained in `base-comparisons/`; matching failures are labelled base/env in `failure-classification.json` after comparing their errors, operators and actual/expected values; normalization is listed in that manifest, including NX83 per-run metadata and the XB2C diagnostic checks; assertion values and failed checks are preserved. New/changed-test failures are not waived.
+
+### Known NX140
+
+Both the pinned-base archive and the detached pinned-base worktree reproduce the async-handler replay assertion at line 33, as does the merged tree. All three NX140 cases fail on this Mac: the two minimized replay assertions and the seeded run's `child-rss-ceiling` baseline. No server source changes were made. This is **base/env**, and does not independently determine this job's NO-GO. Evidence: `nx140-base.tap`, `nx140-base-worktree.tap`, `nx140-merged.tap` and the selector's paired logs.
+
+## Scope, incidental and cleanup
+
+Completed code commits: `270795ed1`, `f2b898383`, `536295b3f`; merge: `07811a6cf`. The own implementation changes are `js/gfx/textures.js`, `tools/gfx/decal_gen.mjs`, generated `content/gfx/textures.json`, `js/gfx/materials/decal.js`, the new regression, and the short KNOWLEDGE lesson. Reports update `docs/GBDCpinR_REPORT.md` and `docs/GBDCpin_REPORT.md`.
+
+Incidental: one added `tests/e10_hermetic_census.test.mjs` registry line declares the new test's immutable local Git-header input. No assertion logic changes. Its unrelated TXP2c missing registry entry fails identically on BASE and candidate.
+
+`js/gfx/budget.js`, `js/gfx/tex_formats.js`, all 0.85 guards, `js/gfx/street/**`, materials/residency JSON, Activities, chess Board API v1, fishing and kite are byte-identical to pinned BASE. Pinned gfx directories were absent before this session and have been removed after the probes/tests. The E-owned detached BASE worktree was verified clean and removed; its ignored dependency symlinks were unlinked without following their targets. All four final live measurement cleanup records confirm browser/server closure and lease release. The read-only process watcher was stopped by its own sentinel. Evidence: `cleanup.json`, `scope-check.json`, `owned-signals.jsonl`. The BASE source archive remains as parity-reference evidence. Final audit also records two BASE-test fixtures (PIDs 26304/26305) reparented after the activation test timed out. Their original ownership chains and matching births are recorded, but current ancestry no longer reaches this session; they are left untouched under the host rule. The Codex code-mode host is retained. See `owned-process-audit-final.json`. No claim of complete fixture-process cleanup is made. Only session-owned recorded PIDs may be signalled after ancestry and cwd checks. No name-, port- or base-SHA-based process termination, push, deploy, server restart, fetch, install, storage publication, paid API or child agent is used.
+
+## GBDCpinRF lesson
+
+An encoder cap is not an immutable publication's source size. Derive row variant dimensions from verified headers and pick a chain that actually contains the required mip. A decal factory must begin in an acquired pool rather than assuming the first catalog row has a reservation. Successful no-copy pixels and initial fit still do not prove mandatory in-radius demand fits every scripted view; preserve rejection evidence and withhold the repin certificate.
+
+STATUS: NO-GO: T2M/T3 residency admission fails; T2M restore raises page errors
