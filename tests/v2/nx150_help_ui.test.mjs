@@ -49,7 +49,7 @@ for (const loss of ['account', 'mode', 'flag', 'dispose']) test('NX150 pending r
   const world = await boot(f, { whenV2Ready: () => new Promise(resolve => { release = resolve; }) }); t.after(() => world.dispose());
   const running = action(f).run(); assert.ok(mounted(f)); const writes = f.storage.writes.length;
   if (loss === 'account') f.setAccount('B'); if (loss === 'mode') f.game.net.online = true;
-  if (loss === 'flag') f.game.v2.search = ''; if (loss === 'dispose') world.dispose();
+  if (loss === 'flag') f.game.v2.search = '?v2=0'; if (loss === 'dispose') world.dispose();
   f.h.frame(); assert.equal(mounted(f), null); release(f.ready); await running;
   assert.equal(f.storage.writes.length, writes); assert.equal(f.fetches.length, 0); assert.equal(f.store.get('v2.street_help:A'), undefined);
   assert.equal(f.modals.size, 0); assert.equal(action(f), undefined);
@@ -96,7 +96,7 @@ for (const mismatch of ['wallet', 'I1 store', 'I1 lease', 'NPC lease', 'snapshot
 test('NX150 active callbacks stop after account/flag/dispose and stale mechanic keys cannot submit', async t => {
   for (const loss of ['account', 'flag', 'dispose']) {
     const f = await session(); const world = await boot(f); await action(f).run(); const root = mounted(f), task = pending(f), writes = f.storage.writes.length;
-    if (loss === 'account') f.setAccount('B'); if (loss === 'flag') f.game.v2.search = ''; if (loss === 'dispose') world.dispose();
+    if (loss === 'account') f.setAccount('B'); if (loss === 'flag') f.game.v2.search = '?v2=0'; if (loss === 'dispose') world.dispose();
     f.h.frame(); assert.equal(mounted(f), null);
     for (const step of task.task.steps) {
       f.setTime(task.startedAt + Math.ceil(step.targetAtMs));
@@ -162,7 +162,7 @@ test('NX150 late online submit result after mode switch is ignored and removes e
 
 test('NX150 flag off before UI install touches no DOM, readiness, fetch, identity or hooks', () => {
   const effects = () => assert.fail('disabled UI side effect');
-  const result = startStreetHelpUI({ v2: { search: '' }, net: { hudIdentity: effects } }, { ctx: {}, hooks: { on: effects },
+  const result = startStreetHelpUI({ v2: { search: '?v2=0' }, net: { hudIdentity: effects } }, { ctx: {}, hooks: { on: effects },
     document: new Proxy({}, { get: effects }), whenV2Ready: effects, fetch: effects }); result.dispose();
 });
 

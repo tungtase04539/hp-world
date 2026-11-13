@@ -309,7 +309,7 @@ test('NX154 aborted preflight does no fetch; a fresh session can recover from a 
 test('NX154 disabled/online solo gates stay inert; account replacement and signal disposal retire owned adapters',async t=>{
   const prepared=await contentFiles().content.preflight();
   for(const online of [false,true]){
-    const registry=createV2Registry().init({v2:{buildFlag:online,search:''}});
+    const registry=createV2Registry().init({v2:{buildFlag:online,search:'?v2=0'}});
     const game={net:{online},get world(){assert.fail('gated solo path must not inspect geometry');}};
     const result=await createI1Solo({game,registry,tables:prepared.tables,storage:{getItem(){assert.fail('gated storage');}}});
     assert.equal(result.enabled,false);assert.deepEqual(registry.features(),[]);result.dispose();

@@ -173,12 +173,12 @@ test('G0c client init resolves opt-in once per call and exposes state independen
   assert.equal(registry.enabled(), true);
   ctx.v2.search = '?v2=0';
   assert.equal(client.getV2Enabled(), true, 'consumers read the resolved decision');
-  assert.equal(client.isV2Enabled(), false, 'existing pure flag parser stays pure');
+  assert.equal(client.isV2Enabled({ search: '?v2=0' }), false, 'existing pure flag parser stays pure');
   assert.equal(client.init(ctx), registry);
   assert.equal(client.getV2Enabled(), false);
   client.init({ v2: { search: '?v2=0', buildFlag: true } });
   assert.equal(client.getV2Enabled(), true);
-  client.init({ v2: { search: '', buildFlag: 'true' } });
+  client.init({ v2: { search: '?v2=0', buildFlag: 'true' } });
   assert.equal(client.getV2Enabled(), false);
   const isolated = client.createV2Registry();
   isolated.init({ v2: { search: '?v2=1' } });
@@ -188,7 +188,7 @@ test('G0c client init resolves opt-in once per call and exposes state independen
   try {
     Object.defineProperty(globalThis, 'location', { configurable: true, value: { search: '?v2=1' } });
     assert.equal(isolated.init({}).enabled(), true);
-    assert.equal(isolated.init({ v2: { search: '' } }).enabled(), false);
+    assert.equal(isolated.init({ v2: { search: '?v2=0' } }).enabled(), false);
   } finally {
     if (location) Object.defineProperty(globalThis, 'location', location);
     else delete globalThis.location;
@@ -197,7 +197,7 @@ test('G0c client init resolves opt-in once per call and exposes state independen
 
 test('G0c disabled client init touches no host service and server import stays inert even with env opt-in', () => {
   assert.equal(typeof client.init, 'function');
-  const ctx = new Proxy({ v2: { search: '' } }, { get(o, key) {
+  const ctx = new Proxy({ v2: { search: '?v2=0' } }, { get(o, key) {
     if (key !== 'v2') throw Error('disabled init touched ' + String(key));
     return o[key];
   } });

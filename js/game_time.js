@@ -1,3 +1,4 @@
+import { v2Requested } from './v2/flag.js';
 // One wall-clock policy for rendering, UI and weather. UTC+7 is fixed year round.
 export const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 export const TIME_MODE_KEY = 'hp3d.timeMode.v1';
@@ -20,7 +21,7 @@ export function saveTimeMode(mode) {
 export const PHO_MODE = 'pho';
 // Same query rule as the guarded v2 boot in main.js; safe in plain Node too.
 export function gameClockRequested(search = globalThis.location?.search ?? '') {
-  return typeof search === 'string' && new URLSearchParams(search).get('v2') === '1';
+  return typeof search === 'string' && v2Requested(search);
 }
 let clockImport, gameClock = null;
 export function loadGameClock(search) {

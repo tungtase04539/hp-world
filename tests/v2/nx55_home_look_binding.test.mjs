@@ -227,7 +227,7 @@ test('NX55 I1 cleanup leaves Home borrowing; levels/live stats/re-entry x3 prese
 });
 
 test('NX55 non-v2 controller never reads the published owner or imports its look',async()=>{
-  const h=host();init({v2:{search:''}});
+  const h=host();init({v2:{search:'?v2=0'}});
   Object.defineProperty(h.game,'i1Materials',{get(){throw Error('legacy touched materials');}});
   try{await h.home.enter();assert.equal(h.home.active,true);assert.deepEqual(h.errors,[]);assert.ok(h.capture());}
   finally{await h.restore();}
