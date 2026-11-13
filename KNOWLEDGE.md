@@ -1,3 +1,9 @@
+## 2026-11-14 CIFIX69 — phạm vi chứng minh byte boot M1c
+
+- Năm hash `doson_m1c/boot_hashes.json` chứng minh M1c không đổi boot, không đóng băng các tệp đó cho mọi tính năng tương lai. Merge SC07R chỉ thêm 100 dòng legacy có guard SCHOOLS_ON vào world.js; hash toàn tệp hiện tại vì vậy không còn là oracle đúng của M1c. main.js sau đó còn đổi có chủ đích ở LTSTADa/V2FIX1.
+- Giữ nguyên năm hash và kiểm cả parent thứ nhất lẫn merge M1c bất biến `1b03aa732954b515303fb628df0e794620528f0a`; Git history là đầu vào bắt buộc, không fetch/fallback/skip khi thiếu. Biên module vẫn quét mọi JS hiện tại, thêm index.html, và giữ cấm Three/DOM/timer trong loader.
+- Regression `tests/doson_cifix69_flagoff.test.mjs` chạy nguyên guard qua fixture tách byte lịch sử/hiện tại: chấp nhận sửa trường độc lập, bắt đủ 10 lỗi byte lịch sử, 22 tham chiếu boot/bridge vào hai module, 4 lỗi dependency/DOM/timer và thiếu lịch sử. Dùng gitHas từ env_gate để khai báo đầu vào bắt buộc với E10, vẫn fail-closed. Đỏ trên base ghim, xanh plain/preload sau sửa. Xem `docs/CIFIX69_REPORT.md`; không chữa hash trường học nền ngoài phạm vi.
+
 ## 2026-11-14 V2FIX1FU — origin chưa mở không dò lại HTTP
 
 - `/v1/origin` trả 404 khi Quest3 bị tắt, dù binding v2 là server. Dùng `net.quest3.enabled() === false` để trả trạng thái `server_origin_unavailable` ngay tại client; host cũ không có accessor và capability true vẫn dùng API cũ. Không dò route để xác định capability.
