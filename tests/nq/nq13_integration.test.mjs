@@ -225,6 +225,49 @@ test('NQ13 released NQ modules preserve UI text provenance and isolated imports'
   assert.deepEqual(errors,[]);
 });
 
+test('NQ13 wall template entries render identical registered text on canvas and DOM',async()=>{
+  const {drawWall,WALL_TEX}=await import('../../js/nq/tex/wall_tex.js');
+  const {createWallUI}=await import('../../js/nq/wall/ui.js');
+  const {listCombos,composeTemplate}=await import('../../js/nq/board/rules.js');
+  const {contentTable,contentText,uiPlain}=await import('../../js/shared/ui_text.js');
+  const read=name=>JSON.parse(fs.readFileSync(new URL('../../content/nq/'+name+'.json',import.meta.url)));
+  const content=contentTable(read('wall_seed'),'content/nq/wall_seed.json');
+  const templates=contentTable(read('board_templates'),'content/nq/board_templates.json');
+  const h=host();
+  try {
+    // Unregistered tables must still be rejected at the DOM text boundary.
+    const unregistered=createWallUI({doc:h.doc,content:read('wall_seed'),templates,store:{list:()=>[]}});
+    assert.throws(()=>unregistered.open(),/ui_text_unregistered/);
+    unregistered.dispose();
+    for(const lang of ['vi','en'])for(const tpl of listCombos(templates)) {
+      h.doc.documentElement.lang=lang;
+      // Saved template IDs, never a stale or injected text field, select the copy.
+      const mark={id:'nq13-template',kind:'tpl',khoa:'1990–1993',tpl,text:'NQSCHOOL',at:0};
+      const expected=composeTemplate(templates,tpl,lang);
+      const ui=createWallUI({doc:h.doc,content,templates,store:{list:()=>[mark]},getRole:()=>({role:'guest'})});
+      try {
+        assert.equal(ui.open(),true);
+        const articles=h.nodes().filter(node=>node.tagName==='ARTICLE');
+        assert.equal(articles.length,content.marks.length+1);
+        assert.ok(articles.some(node=>node.children[0].textContent===expected),lang+' '+JSON.stringify(tpl));
+        for(const tier of [1,3]) {
+          const drawn=[],[w,height]=WALL_TEX[tier];
+          // Keep the message on one line: this checks copy/provenance, not font layout.
+          const ctx=new Proxy({measureText:s=>({width:[...s].length}),fillText:s=>drawn.push(s)},
+            {get:(target,key)=>key in target?target[key]:()=>{}});
+          drawWall(ctx,{w,h:height,tier,lang,panels:[{khoa:mark.khoa,marks:[mark]}]});
+          assert.deepEqual(drawn,[uiPlain(contentText(content,'ui.title',lang)),
+            uiPlain(contentText(content,'ui.panel',lang)).replace('{khoa}',mark.khoa),expected,
+            uiPlain(contentText(content,'signature',lang)).replace('{khoa}',mark.khoa)]);
+        }
+      } finally {ui.dispose();}
+    }
+    const raw=fs.readFileSync(new URL('../../js/nq/tex/wall_tex.js',import.meta.url),'utf8');
+    assert.doesNotMatch(raw,/templateText/);
+    assert.match(fs.readFileSync(new URL('../../js/nq/wall/ui.js',import.meta.url),'utf8'),/from ['"]\.\.\/glue\/templates\.js['"]/);
+  } finally {h.restore();}
+});
+
 test('NQ13 gate picker, student flag/seat/duty and uniform use the merged role APIs',async()=>{
   const h=host({role:null}),facts=[];let api;h.game.place(SITE.flagpole.x,SITE.flagpole.z,0);
   h.win.addEventListener('hp3d:nq',e=>facts.push(e.detail));
