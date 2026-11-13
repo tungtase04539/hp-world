@@ -10,6 +10,7 @@ const audioRandom = localRandom(0x4e504341);
 
 // Keep authored visibility/LOD intact; camera mode only suppresses nameplate ink.
 export function photoNameplate(sprite,doc=globalThis.document) {
+  if(!sprite.material)return sprite;
   const material=sprite.material;let visible=material.visible;
   Object.defineProperty(material,'visible',{configurable:true,get:()=>visible&&!doc?.body?.classList?.contains('d4-photograph'),set:value=>{visible=value;}});
   return sprite;
