@@ -88,6 +88,6 @@ test('OPSQ Quán Hoa keeps one textured core floor above the granite', () => {
   const src=fs.readFileSync('js/lm/quanhoa.js','utf8'),block=src.split('// ---------- NỀN LÁT:')[1].split('// ---------- 5 KI-ỐT')[0];
   assert.equal((block.match(/B\.quad\(/g)||[]).length,1);
   assert.ok(!block.includes('PY + .008'));
-  assert.match(block,/PY = 0\.065/);assert.match(block,/band\('core'\)/);assert.match(block,/B\.use\('qh_pave_near', paving\(\)\)/);
+  assert.match(block,/PY = 0\.065/);assert.match(block,/band\('core'\)/);assert.match(block,/B\.use\('qh_pave', paving\(\)\)/);
   assert.doesNotMatch(block,/band\('near'\)/);
 });

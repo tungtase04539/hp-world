@@ -118,8 +118,7 @@ export default {
     B.ao = false; B.band('core').color(PAVE_GREY);
     {
       const P = lod(.9, 1.35), w = px1 - px0, h = pz1 - pz0;
-      // Giữ tên mesh đã có khi chuyển near → core; không còn farHide/sàn trùng.
-      B.use('qh_pave_near', paving());
+      B.use('qh_pave', paving());
       B.quad([px0, PY, pz1], [px1, PY, pz1], [px1, PY, pz0], [px0, PY, pz0], [[-.2/P, (h-.2)/P], [(w-.2)/P, (h-.2)/P], [(w-.2)/P, -.2/P], [-.2/P, -.2/P]]);
     }
     B.band('core'); B.ao = true;
