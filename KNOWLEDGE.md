@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX69 — phạm vi chứng minh byte boot M1c
+
+- Năm hash `doson_m1c/boot_hashes.json` chứng minh M1c không đổi boot, không đóng băng các tệp đó cho mọi tính năng tương lai. Merge SC07R chỉ thêm 100 dòng legacy có guard SCHOOLS_ON vào world.js; hash toàn tệp hiện tại vì vậy không còn là oracle đúng của M1c. main.js sau đó còn đổi có chủ đích ở LTSTADa/V2FIX1.
+- Giữ nguyên năm hash và kiểm cả parent thứ nhất lẫn merge M1c bất biến `1b03aa732954b515303fb628df0e794620528f0a`; Git history là đầu vào bắt buộc, không fetch/fallback/skip khi thiếu. Biên module vẫn quét mọi JS hiện tại, thêm index.html, và giữ cấm Three/DOM/timer trong loader.
+- Regression `tests/doson_cifix69_flagoff.test.mjs` chạy nguyên guard qua fixture tách byte lịch sử/hiện tại: chấp nhận sửa trường độc lập, bắt đủ 10 lỗi byte lịch sử, 22 tham chiếu boot/bridge vào hai module, 4 lỗi dependency/DOM/timer và thiếu lịch sử. Dùng gitHas từ env_gate để khai báo đầu vào bắt buộc với E10, vẫn fail-closed. Đỏ trên base ghim, xanh plain/preload sau sửa. Xem `docs/CIFIX69_REPORT.md`; không chữa hash trường học nền ngoài phạm vi.
 ## 2026-11-14 LTSTADaFUFU — ghim cô lập và hash khán đài đa nền tảng
 
 - Bốn dòng dữ liệu `i1_offgraph.mjs` đã được đặc tả cho phép cập nhật: ba SHA nguồn LM và đích `svd_lachtray`. Trước khi thay, đối chiếu pin cũ với nguồn trước `69bb890f9`, so toàn bộ biểu thức/đích import bằng parser và kiểm nguồn hiện tại đúng plumbing terrace/seat của commit đó. Candidate native trùng byte bằng chứng LTSTADaFU; graph còn 0 unknown/0 missing, không đổi logic checker hoặc guard.
