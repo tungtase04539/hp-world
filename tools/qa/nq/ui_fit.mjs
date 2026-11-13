@@ -13,20 +13,31 @@ const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const SIZES=['375x812','390x844','430x932','932x430','1280x720'];
 export const VARIANTS=Object.freeze(SIZES.flatMap(size=>[1,3].map(tier=>{
   const [width,height]=size.split('x').map(Number);
-  return Object.freeze({id:size+'@'+tier,tier,viewport:Object.freeze({width,height}),mobile:width<1000});
+  return Object.freeze({id:size+'@'+tier,tier,viewport:Object.freeze({width,height}),mobile:width<1000,deviceScaleFactor:size==='390x844'?3:width<1000?2:1});
 })));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const json=(file,value)=>{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');};
 const read=(root,file)=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 const label=value=>value?.vi??value?.en;
 
+export function layoutVerdict(focus,hud,{requireCaptionTouch=false,board=null}={}) {
+  const intersects=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1e-7&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1e-7;
+  const captions=hud.filter(r=>r.selector==='[data-nq-caption]'),touch=hud.filter(r=>r.selector.startsWith('#touchControls button'));
+  const overlaps=hud.filter(r=>intersects(focus,r)).map(r=>({...r,against:'focus'}));
+  // These are both HUD elements, so comparing only against the main focus
+  // misses a caption painted over a touch button below that focus.
+  for(const caption of captions)for(const button of touch)if(intersects(caption,button))overlaps.push({...caption,against:button.selector});
+  if(board&&intersects(board.submit,board.preview))overlaps.push({...board.submit,selector:'.nqBoardSubmit',against:'.nqBoardPreview'});
+  return {overlaps,captionTouchOk:!requireCaptionTouch||(captions.length>0&&touch.length>0)};
+}
+
 export function options(argv) {
   const get=(key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
   const root=path.resolve(get('root',ROOT)),out=get('out'),ids=get('variants','all');
-  if(!out||!ids)throw Error('usage: ui_fit.mjs --root DIR --variants list|all --out DIR [--shots]');
+  if(!out||!ids)throw Error('usage: ui_fit.mjs --root DIR --variants list|all --out DIR [--shots] [--functional]');
   const variants=ids==='all'?VARIANTS:ids.split(',').map(id=>{const value=VARIANTS.find(v=>v.id===id);if(!value)throw Error('unknown variant '+id);return value;});
   if(new Set(variants.map(v=>v.id)).size!==variants.length)throw Error('duplicate variant');
-  return {root,out:path.resolve(out),variants,shots:argv.includes('--shots')};
+  return {root,out:path.resolve(out),variants,shots:argv.includes('--shots'),functional:argv.includes('--functional')};
 }
 async function loadGate(out,phase) {
   const started=Date.now(),limit=os.cpus().length*1.5;
@@ -58,14 +69,14 @@ function cluster(cell,kind) {
 async function boot(server,variant) {
   let g,earlyBrowser;
   try{
-    g=await openGame({port:server.port,quality:'full',viewport:variant.viewport,mobile:variant.mobile,seed:20111,captureNetwork:true,
+    g=await openGame({port:server.port,quality:'full',viewport:variant.viewport,mobile:variant.mobile,deviceScaleFactor:variant.deviceScaleFactor,seed:20111,captureNetwork:true,
       chromeArgs:['--use-angle=metal'],extra:'&qaTier='+variant.tier+'&nq2011=1&nq2011date=2026-11-20T07:30&time=08:00&timefreeze=1&weather=clear',
       beforeNavigate:async page=>{earlyBrowser=page.context().browser();await page.addInitScript(()=>{window.__nquifixInitialKeys=Object.keys(localStorage).filter(k=>k.startsWith('hp3d.nq'));});}});
     g.pg.setDefaultTimeout(30000);await enterSolo(g.pg);
     if(variant.mobile&&await g.pg.locator('#rotateDismiss').isVisible())await g.pg.locator('#rotateDismiss').click();
     await g.pg.waitForFunction(()=>!!window.__hp?.nq,null,{timeout:30000});await g.pg.evaluate(()=>window.__hp.nq.ready);
-    g.identity=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)};});
-    if(g.identity.tier!==variant.tier||!/Apple/.test(g.identity.gpu+' '+g.identity.renderer)||/SwiftShader|llvmpipe|software/i.test(g.identity.gpu+' '+g.identity.renderer))throw Error('native Apple/tier identity '+JSON.stringify(g.identity));
+    g.identity=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER),deviceScaleFactor:devicePixelRatio};});
+    if(g.identity.tier!==variant.tier||g.identity.deviceScaleFactor!==variant.deviceScaleFactor||!/Apple/.test(g.identity.gpu+' '+g.identity.renderer)||/SwiftShader|llvmpipe|software/i.test(g.identity.gpu+' '+g.identity.renderer))throw Error('native Apple/tier/DPR identity '+JSON.stringify(g.identity));
     await g.pg.evaluate(()=>{
       const renderer=window.__hp.renderer,render=renderer.render,shadow=renderer.shadowMap.render;
       let shadowCalls=0,shadowTris=0;
@@ -115,10 +126,9 @@ async function closeDialog(button,taps) {
   taps.push({method:'dialog close button Enter'});
 }
 async function snapshot(g,focus) {
-  return g.pg.evaluate(async focus=>{
+  const measured=await g.pg.evaluate(async focus=>{
     const visible=el=>{if(!el||el.hidden)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0;};
     const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
-    const intersects=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1e-7&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1e-7;
     const state=window.__nquifix,focusRoot=focus.selector?document.querySelector(focus.selector):null;
     let bounds=null,points=[];
     if(focusRoot)bounds=rect(focusRoot);
@@ -134,7 +144,7 @@ async function snapshot(g,focus) {
     }
     const hudSelectors=['[data-nq-controls] > *','.nqTitleChip','.nqCommandBar','.nqMoveButtons','[data-nq-caption]','#coach-overlay .coach-tip','#coach-overlay .coach-ring','#resident-coach','#toast',...(focus.outdoor?['#hud-map','#phoneLauncher','#hud-objective','#touchControls button']:[])];
     const hud=hudSelectors.flatMap(selector=>[...document.querySelectorAll(selector)].filter(el=>visible(el)&&!focusRoot?.contains(el)).flatMap(el=>{
-      const r=rect(el),name=selector+(el.dataset.nqControl?'['+el.dataset.nqControl+']':'');
+      const r=rect(el),name=selector+(el.dataset.nqControl?'['+el.dataset.nqControl+']':'')+(selector==='#touchControls button'&&el.id?'#'+el.id:'');
       // A coach ring has a transparent centre (sometimes the whole viewport).
       // Measure its painted border, rather than treating that centre as a panel.
       if(el.classList.contains('coach-ring')){
@@ -148,9 +158,29 @@ async function snapshot(g,focus) {
       }
       return [{selector:name,...r}];
     }));
-    const overlaps=hud.filter(r=>intersects(bounds,r));
+    // The NQ role label is a billboard in the world, so DOM-only overlap
+    // checks miss it. Project its actual sprite quad through the live camera.
+    let nametag=null;
+    if(focus.outdoor){
+      const T=await import('/lib/three.module.js'),hp=window.__hp;
+      hp.scene?.traverse(o=>{
+        if(!o.isSprite||!o.visible||Math.abs(o.scale.x-3.2)>1e-6||Math.abs(o.position.y-2.15)>1e-6)return;
+        const centre=o.getWorldPosition(new T.Vector3()),scale=o.getWorldScale(new T.Vector3()),v=centre.clone().applyMatrix4(hp.camera.matrixWorldInverse),ps=[];
+        for(const x of [-.5,.5])for(const y of [-.5,.5]){const q=new T.Vector3(v.x+x*scale.x,v.y+y*scale.y,v.z).applyMatrix4(hp.camera.projectionMatrix);ps.push({x:(q.x+1)*innerWidth/2,y:(1-q.y)*innerHeight/2,z:q.z});}
+        if(ps.every(p=>p.z>=-1&&p.z<=1))nametag={selector:'NQ role nametag',left:Math.min(...ps.map(p=>p.x)),right:Math.max(...ps.map(p=>p.x)),top:Math.min(...ps.map(p=>p.y)),bottom:Math.max(...ps.map(p=>p.y))};
+      });
+      if(nametag)hud.push(nametag);
+    }
+    const submit=focusRoot?.querySelector('.nqBoardSubmit'),preview=focusRoot?.querySelector('.nqBoardPreview');
+    const board=submit&&preview?{submit:rect(submit),preview:rect(preview),gapPx:rect(submit).top-rect(preview).bottom,marginTop:getComputedStyle(submit).marginTop,boxShadow:getComputedStyle(submit).boxShadow}:null;
     const roots=[...document.querySelectorAll('[data-nq-controls],.nqTitleChip,.nqCommandBar,.nqMoveButtons,[data-nq-caption]'),...(focusRoot?[focusRoot]:[])];
-    const buttons=[...new Set(roots.flatMap(root=>[...root.querySelectorAll('button')]))].filter(visible).map(el=>({text:el.innerText,aria:el.getAttribute('aria-label'),...rect(el)}));
+    const buttonNodes=[...new Set(roots.flatMap(root=>[...root.querySelectorAll('button')]))].filter(visible);
+    const clippedButtons=buttonNodes.filter(el=>{
+      const r=rect(el);if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)return true;
+      for(let ancestor=el.parentElement;ancestor&&ancestor!==document.body;ancestor=ancestor.parentElement){const s=getComputedStyle(ancestor),a=rect(ancestor);if(/auto|scroll|hidden|clip/.test(s.overflowY)&&(r.top<a.top||r.bottom>a.bottom))return true;}
+      return false;
+    }).map(el=>({text:el.innerText,...rect(el)}));
+    const buttons=buttonNodes.map(el=>({text:el.innerText,aria:el.getAttribute('aria-label'),...rect(el)}));
     const inViewport=bounds.width>0&&bounds.height>0&&bounds.left>=-1e-7&&bounds.top>=-1e-7&&bounds.right<=innerWidth+1e-7&&bounds.bottom<=innerHeight+1e-7&&points.every(p=>p.z>=-1&&p.z<=1);
     const camera=state?.camera,p=window.__hp.nq.state().room?.player;
     const target=camera?{x:camera.position.x,y:camera.position.y,z:camera.position.z}:null;
@@ -158,31 +188,46 @@ async function snapshot(g,focus) {
     if(camera){const direction=camera.getWorldDirection(new (await import('/lib/three.module.js')).Vector3());let reference=p?{x:p.x,y:(p.y??0)+1,z:p.z}:null;
       if(p&&focus.box){const b=focus.box;reference={x:(Math.min(b.min.x,p.x-1.5)+Math.max(b.max.x,p.x+1.5))/2,y:(Math.min(b.min.y,p.y??0)+Math.max(b.max.y,(p.y??0)+2))/2,z:(Math.min(b.min.z,p.z-1.5)+Math.max(b.max.z,p.z+1.5))/2};}
       dist=reference?Math.hypot(target.x-reference.x,target.y-reference.y,target.z-reference.z):null;target.direction=direction.toArray();}
-    return {focus:bounds,points,hud,overlaps,buttons,inViewport,title:document.querySelector('.nqTitle')?.innerText??null,fov:camera?.fov??null,position:target,dist,view:camera?.view??null,samples:state?.samples.slice(-30)??[],viewport:{width:innerWidth,height:innerHeight},touch:navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches};
+    let composition=null;
+    if(focus.box&&p&&camera){
+      const T=await import('/lib/three.module.js'),b=focus.box,union=new T.Box3(new T.Vector3(Math.min(b.min.x,p.x-1.5),Math.min(b.min.y,p.y??0),Math.min(b.min.z,p.z-1.5)),new T.Vector3(Math.max(b.max.x,p.x+1.5),Math.max(b.max.y,(p.y??0)+2),Math.max(b.max.z,p.z+1.5))),ps=[];
+      for(let i=0;i<8;i++){const q=new T.Vector3(i&1?union.max.x:union.min.x,i&2?union.max.y:union.min.y,i&4?union.max.z:union.min.z).project(camera);ps.push({x:(q.x+1)*innerWidth/2,y:(1-q.y)*innerHeight/2});}
+      const chip=document.querySelector('.nqTitleChip')?.getBoundingClientRect(),bar=document.querySelector('.nqCommandBar')?.getBoundingClientRect(),top=(chip?.bottom??-8)+8,bottom=(bar?.top??innerHeight)-8;
+      const unionTop=Math.min(...ps.map(p=>p.y)),unionBottom=Math.max(...ps.map(p=>p.y));
+      let roomTop=null;
+      if(focus.roomSize){const s=focus.roomSize,ys=[];for(let i=0;i<8;i++)ys.push((1-new T.Vector3(i&1?s.W:0,i&2?s.H:0,i&4?s.D:0).project(camera).y)*innerHeight/2);roomTop=Math.min(...ys);}
+      composition={usableTop:top,usableBottom:bottom,unionTop,unionBottom,centreErrorPx:(unionTop+unionBottom-top-bottom)/2,roomTop,emptyTopPx:roomTop===null?null:Math.max(0,roomTop-top),topBandLimitPx:.2*(bottom-top)};
+    }
+    return {focus:bounds,points,hud,board,buttons,clippedButtons,nametag,composition,inViewport,title:document.querySelector('.nqTitle')?.innerText??null,fov:camera?.fov??null,position:target,dist,view:camera?.view??null,samples:state?.samples.slice(-30)??[],viewport:{width:innerWidth,height:innerHeight},touch:navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches};
   },focus);
+  return {...measured,...layoutVerdict(measured.focus,measured.hud,{requireCaptionTouch:!!focus.outdoor&&measured.touch,board:measured.board})};
 }
 async function take(g,variant,scene,focus,opts,rows,expectedTitle) {
   await g.pg.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
   const started=Date.now();let measured;
+  // Follow now settles over .25s. Capture after six time constants, including
+  // the view offset, instead of accepting an early transient that happens to fit.
+  if(scene.startsWith('nq_'))await g.pg.waitForTimeout(1500);
   // Give both trees the same outdoor observation window: otherwise BASE HUD
   // overlap retries alone can trigger a later ambient-audio asset request.
   const outdoorWindow=scene==='controls'||scene==='tasks';
-  for(;;){measured=await snapshot(g,focus);const elapsed=Date.now()-started;if((!measured.overlaps.length&&!outdoorWindow)||elapsed>=6000)break;await g.pg.waitForTimeout(Math.min(150,6000-elapsed));}
+  for(;;){measured=await snapshot(g,focus);const elapsed=Date.now()-started;if((!measured.overlaps.length&&measured.captionTouchOk&&!outdoorWindow)||elapsed>=6000)break;await g.pg.waitForTimeout(Math.min(150,6000-elapsed));}
   const errors=errorSnapshot(g),sizesOk=!measured.touch||measured.buttons.every(b=>b.width>=44-1e-7&&b.height>=44-1e-7);
   const room=scene.startsWith('nq_'),samples=measured.samples;
   const stats=samples.length?{calls:{main:0,other:Math.max(...samples.map(s=>s.calls)),shadow:Math.max(...samples.map(s=>s.shadowCalls))},tris:{main:0,other:Math.max(...samples.map(s=>s.tris)),shadow:Math.max(...samples.map(s=>s.shadowTris))}}:null;
   const verdict=room&&stats?roomVerdict(variant.tier,stats):null;
   const titleOk=!expectedTitle||measured.title===expectedTitle;
-  const pass=measured.inViewport&&!measured.overlaps.length&&sizesOk&&titleOk&&!errors.page.length&&!errors.nqConsole.length&&!errors.nqResponses.length&&(!room||!!verdict?.pass)&&(!measured.fov||measured.fov<=65);
-  const row={variant:variant.id,scene,...g.identity,...measured,expectedTitle,titleOk,sizesOk,minButtonPx:measured.buttons.length?Math.min(...measured.buttons.flatMap(b=>[b.width,b.height])):null,stats,roomVerdict:verdict,errors,settleMs:Date.now()-started,pass};
+  const compositionOk=!room||variant.viewport.height<=variant.viewport.width||!measured.composition||(Math.abs(measured.composition.centreErrorPx)<=3&&measured.composition.emptyTopPx<=measured.composition.topBandLimitPx);
+  const pass=measured.inViewport&&!measured.overlaps.length&&measured.captionTouchOk&&!measured.clippedButtons.length&&compositionOk&&sizesOk&&titleOk&&!errors.page.length&&!errors.nqConsole.length&&!errors.nqResponses.length&&(!room||!!verdict?.pass)&&(!measured.fov||measured.fov<=65);
+  const row={variant:variant.id,scene,...g.identity,...measured,expectedTitle,titleOk,sizesOk,compositionOk,minButtonPx:measured.buttons.length?Math.min(...measured.buttons.flatMap(b=>[b.width,b.height])):null,stats,roomVerdict:verdict,errors,settleMs:Date.now()-started,pass};
   const dir=path.join(opts.out,variant.id,scene);json(path.join(dir,'fit.json'),row);
   if(opts.shots)await g.pg.screenshot({path:path.join(dir,'frame.png')});
   rows.push(row);json(path.join(opts.out,'fit.json'),rows);
-  console.log('NQUIFIX_FIT '+variant.id+'/'+scene+' pass='+pass+' focus='+measured.inViewport+' overlaps='+measured.overlaps.length+' minPx='+row.minButtonPx+' fov='+row.fov+' title='+titleOk);
+  console.log('NQUIFIX_FIT '+variant.id+'/'+scene+' pass='+pass+' focus='+measured.inViewport+' overlaps='+measured.overlaps.length+' captionTouch='+measured.captionTouchOk+' minPx='+row.minButtonPx+' fov='+row.fov+' title='+titleOk);
   return row;
 }
 async function drive(g,variant,opts,rows,taps,cells,copy) {
-  const takeScene=(scene,focus,cell)=>take(g,variant,scene,focus,opts,rows,cell?label(cell.label??cell.strings?.title):undefined);
+  const takeScene=(scene,focus,cell)=>take(g,variant,scene,cell?{...focus,roomSize:{W:cell.W,H:cell.H,D:cell.D}}:focus,opts,rows,cell?label(cell.label??cell.strings?.title):undefined);
   const gate=SITE.gateWalkways[0],yaw=Math.atan2(gate.x-gate.inner.x,gate.z-gate.inner.z);
   const keys=await g.pg.evaluate(()=>window.__nquifixInitialKeys);if(!Array.isArray(keys)||keys.length)throw Error('storage is not fresh');
   taps.push({variant:variant.id,method:'fresh storage',keys});
@@ -221,7 +266,11 @@ async function drive(g,variant,opts,rows,taps,cells,copy) {
   await g.pg.locator('.nqLeave').click();
 }
 export async function run(opts) {
-  fs.mkdirSync(opts.out,{recursive:true});await loadGate(opts.out,'ui-fit');
+  fs.mkdirSync(opts.out,{recursive:true});
+  // Layout captures make no frame-time claim. On a busy shared host, record
+  // CPU load without timing admission; GPU leases and every row gate still apply.
+  if(opts.functional)json(path.join(opts.out,'functional-load.json'),{at:new Date().toISOString(),functional:true,ncpu:os.cpus().length,load:os.loadavg()});
+  else await loadGate(opts.out,'ui-fit');
   const server=await staticServer(opts.root),rows=[],boots=[],taps=[];
   const cells=Object.fromEntries(['hanh_lang','lop_hoc','truyen_thong','hoi_truong'].map(id=>['nq_'+id,read(opts.root,'content/nq/rooms/'+id+'.json')])),copy=read(opts.root,'content/nq/integration.json');
   try{
@@ -234,7 +283,7 @@ export async function run(opts) {
       finally{if(g){record.errors=errorSnapshot(g);await g.close();}json(path.join(opts.out,'boots.json'),boots);json(path.join(opts.out,'taps.json'),taps);}
     }
   }finally{await server.close();}
-  const expected=opts.variants.length*10,summary={at:new Date().toISOString(),expected,rows:rows.length,pass:rows.length===expected&&rows.every(r=>r.pass)&&boots.every(b=>!b.failure),failed:rows.filter(r=>!r.pass).map(r=>r.variant+'/'+r.scene),boots};
+  const expected=opts.variants.length*10,summary={at:new Date().toISOString(),functional:!!opts.functional,expected,rows:rows.length,pass:rows.length===expected&&rows.every(r=>r.pass)&&boots.every(b=>!b.failure),failed:rows.filter(r=>!r.pass).map(r=>r.variant+'/'+r.scene),boots};
   json(path.join(opts.out,'summary.json'),summary);console.log('NQUIFIX_SUMMARY '+JSON.stringify({expected,rows:rows.length,pass:summary.pass,failed:summary.failed}));return summary;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

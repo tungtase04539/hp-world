@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -18,10 +19,25 @@ const gapKey = row => `${row.mode} ${row.method} ${row.template} ${row.probe}`;
 const evidence = async (name, value) => {
   if (process.env.NX102_EVIDENCE_DIR) await fs.writeFile(path.join(process.env.NX102_EVIDENCE_DIR, name), JSON.stringify(value, null, 2) + '\n');
 };
+// Each invocation owns its root, including validation-only calls. Evidence
+// overrides remain parents; none may point into the reviewed fixture tree.
+async function isolatedCensus(options = {}, inspect = async () => {}) {
+  const parent = process.env.NX102_EVIDENCE_DIR || os.tmpdir();
+  const actualParent = await fs.realpath(parent), fixturePath = await fs.realpath(fixtures);
+  assert.ok(actualParent !== fixturePath && !actualParent.startsWith(fixturePath + path.sep), 'census scratch must stay outside reviewed fixtures');
+  const tmpRoot = await fs.mkdtemp(path.join(parent, 'nx102-census-'));
+  try {
+    const result = await runRouteCensus({ ...options, tmpRoot });
+    await inspect(tmpRoot);
+    return result;
+  } finally { await fs.rm(tmpRoot, { recursive: true, force: true }); }
+}
 let production;
-const census = () => production ??= runRouteCensus();
-const negative = async (name, options) => {
-  const result = await runRouteCensus({ modes: ['on'], ...options });
+const census = () => production ??= isolatedCensus({}, async tmpRoot => {
+  assert.ok(!(await fs.readdir(tmpRoot)).some(name => name.startsWith('tmp-')));
+});
+const negative = async (name, options, inspect) => {
+  const result = await isolatedCensus({ modes: ['on'], ...options }, inspect);
   await evidence(name + '.json', { ok: result.ok, totals: result.totals, errors: result.coverageErrors, newGaps: result.newGaps });
   console.log('NX102_NEGATIVE ' + JSON.stringify({ injected: true, name, ok: result.ok, errors: result.coverageErrors.map(r => r.code) }));
   return result;
@@ -34,19 +50,19 @@ test('import is inert; CLI rejects invalid inputs before boot', { timeout: 10000
     ['--input-type=module', '-e', 'await import(' + JSON.stringify(moduleUrl) + "); process.stdout.write('inert');"], { timeout: 5000 });
   assert.equal(stdout, 'inert'); assert.equal(stderr, '');
   assert.deepEqual(await fs.readdir(fixtures), before);
-  await assert.rejects(runRouteCensus({ seed: -1 }), /seed_must_be_uint32/);
-  await assert.rejects(runRouteCensus({ seed: 0x100000000 }), /seed_must_be_uint32/);
-  await assert.rejects(runRouteCensus({ writeBaseline: 'false' }), /writeBaseline_must_be_boolean/);
-  await assert.rejects(runRouteCensus({ strictEmpty: true, writeBaseline: true }), /strict_empty_cannot_write_baseline/);
-  await assert.rejects(runRouteCensus({ gapsPath: new URL('absent.json', fixtures) }), { code: 'ENOENT' });
-  await assert.rejects(runRouteCensus({ baseline: { schemaVersion: 2, gaps: [] } }), /malformed_baseline/);
-  await assert.rejects(runRouteCensus({ outPath: baselineFile }), /out_cannot_overwrite_baseline/);
-  const linkDir = await fs.mkdtemp(new URL('tmp-', fixtures));
+  await assert.rejects(isolatedCensus({ seed: -1 }), /seed_must_be_uint32/);
+  await assert.rejects(isolatedCensus({ seed: 0x100000000 }), /seed_must_be_uint32/);
+  await assert.rejects(isolatedCensus({ writeBaseline: 'false' }), /writeBaseline_must_be_boolean/);
+  await assert.rejects(isolatedCensus({ strictEmpty: true, writeBaseline: true }), /strict_empty_cannot_write_baseline/);
+  await assert.rejects(isolatedCensus({ gapsPath: new URL('absent.json', fixtures) }), { code: 'ENOENT' });
+  await assert.rejects(isolatedCensus({ baseline: { schemaVersion: 2, gaps: [] } }), /malformed_baseline/);
+  await assert.rejects(isolatedCensus({ outPath: baselineFile }), /out_cannot_overwrite_baseline/);
+  const linkDir = await fs.mkdtemp(path.join(os.tmpdir(), 'nx102-invalid-'));
   try {
     const link = path.join(linkDir, 'baseline-alias.json');
     let linked = true;
     try { await fs.symlink(baselineFile, link); } catch (error) { if (error.code !== 'EPERM') throw error; linked = false; }
-    if (linked) await assert.rejects(runRouteCensus({ outPath: link }), /out_cannot_overwrite_baseline/);
+    if (linked) await assert.rejects(isolatedCensus({ outPath: link }), /out_cannot_overwrite_baseline/);
     const malformed = path.join(linkDir, 'malformed.json');
     await fs.writeFile(malformed, 'nx102_redaction_sentinel');
     await assert.rejects(promisify(execFile)(process.execPath, [fileURLToPath(moduleUrl), '--gaps', malformed], { timeout: 5000 }), error => {
@@ -54,7 +70,7 @@ test('import is inert; CLI rejects invalid inputs before boot', { timeout: 10000
       assert.doesNotMatch(error.stderr, /nx102_redaction_sentinel/); return true;
     });
   } finally { await fs.rm(linkDir, { recursive: true, force: true }); }
-  await assert.rejects(runRouteCensus({ configOverrides: { GAME_HOST: '0.0.0.0' } }), /unsafe_test_config_override/);
+  await assert.rejects(isolatedCensus({ configOverrides: { GAME_HOST: '0.0.0.0' } }), /unsafe_test_config_override/);
 });
 
 test('differential oracle rejects ambiguous validation, setup failures and unrelated throttles', () => {
@@ -103,6 +119,7 @@ test('exact gap keys reject duplicates, wildcards and status-only allowances; re
 });
 
 test('production discovery in both flag modes passes the reviewed ratchet without writing it', { timeout: 180000 }, async () => {
+  const sharedBefore = new Set(await fs.readdir(fixtures));
   const before = await fs.readFile(baselineFile), result = await census();
   await evidence('test-production-census.json', result);
   assert.deepEqual(result.coverageErrors, []);
@@ -131,7 +148,7 @@ test('production discovery in both flag modes passes the reviewed ratchet withou
   for (const gap of result.currentGaps.filter(r => r.reason === 'intentional_banned_self_service')) assert.ok(gap.policy.source && gap.policy.reason);
   assert.doesNotMatch(JSON.stringify(result), /eyJ[A-Za-z0-9_-]{20,}|\/Users\/|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i);
   assert.equal(hash(await fs.readFile(baselineFile)), hash(before), 'normal census must never rewrite reviewed gaps');
-  assert.ok(!(await fs.readdir(fixtures)).some(name => name.startsWith('tmp-')));
+  assert.deepEqual((await fs.readdir(fixtures)).filter(name => !sharedBefore.has(name)), [], 'census must not add shared fixture entries');
   console.log('NX102_PRODUCTION ' + JSON.stringify(result.totals));
 });
 
@@ -202,11 +219,14 @@ test('a failed matched adult control is a hard error even with a reviewed baseli
 });
 
 test('setup failure closes discovered feature resources and removes owned data', { timeout: 15000 }, async () => {
-  const result = await negative('boot-setup-failure', { extraFeatures: [['nx102-failed-setup', { register() { throw Error('injected_setup_failure'); } }]] });
+  const sharedBefore = new Set(await fs.readdir(fixtures));
+  const result = await negative('boot-setup-failure', { extraFeatures: [['nx102-failed-setup', { register() { throw Error('injected_setup_failure'); } }]] }, async tmpRoot => {
+    assert.ok(!(await fs.readdir(tmpRoot)).some(name => name.startsWith('tmp-')));
+  });
   assert.equal(result.ok, false);
   assert.ok(result.coverageErrors.some(r => r.code === 'boot_or_harness_failure' && r.detail === 'injected_setup_failure'));
   assert.equal(result.currentGaps.length, 0);
-  assert.ok(!(await fs.readdir(fixtures)).some(name => name.startsWith('tmp-')));
+  assert.deepEqual((await fs.readdir(fixtures)).filter(name => !sharedBefore.has(name)), [], 'failed setup must not add shared fixture entries');
 });
 
 test('injected auth gaps, real query placement, over-budget limiter and committed/rolled-back writes', { timeout: 180000 }, async () => {

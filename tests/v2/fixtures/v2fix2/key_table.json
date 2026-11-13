@@ -1,0 +1,2156 @@
+{
+  "schema": "v2fix2/key-table/1",
+  "base": "bf2da305631605b4e6e8d0a0a6f0f0b15cde3e99",
+  "scope": "G15 street materials plus G5f bus body/display: all editable producers attributed live at T2/T3; ambient and cached/unowned programs remain in the live budget census",
+  "limits": {
+    "2": 6,
+    "3": 6
+  },
+  "proof": {
+    "state": "A4 verified",
+    "countDefinition": "Distinct live renderer cacheKeys for G15 street plus G5f bus body/display; equals the Node material identities for those producers",
+    "boots": [
+      {
+        "tier": 3,
+        "boot": "T3_default1.json",
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "livePrograms": 6,
+        "identities": 6,
+        "liveKeys": [
+          "basic,highp,srgb-linear,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8391683,srgb,g15-surface-glass",
+          "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+          "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-sign",
+          "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-emit",
+          "physical,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389651,8520707,srgb,hp_kit_v3|none|false|true|g5f_bus"
+        ],
+        "liveKeyHashes": [
+          "27b61c727bf4c1f61986c3700f7e0547e43f3fa0e34d2c8e0b72ec6858c0dab7",
+          "2fc0d6fc381e9719b41f2a2886f3a839df78b984f002d1c5ce33e05a54cbdfd8",
+          "34db7403bfa6a7bff8a744b4ddbfc0f1cdc05ca95392a97ad0fbfc57a457a77d",
+          "4f14ecce095631696cddb2e07a6a819a49da39fef2d0c51a4dd16fbddb8b79f4",
+          "50e0efb99a641084852dad49f340b9eab9c402e4adeadcd5ca4f3433ffd23010",
+          "cc00a55772106de68df464c70d58e7a99d13ba9281fd9f000fa167c783b5141e"
+        ],
+        "groups": [
+          {
+            "before": [
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal"
+            ],
+            "after": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "shaderHash": "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a",
+            "sourceEqual": true,
+            "saved": 1
+          },
+          {
+            "before": [
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft"
+            ],
+            "after": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+            "shaderHash": "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+            "sourceEqual": true,
+            "saved": 2
+          }
+        ]
+      },
+      {
+        "tier": 3,
+        "boot": "T3_default2.json",
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "livePrograms": 6,
+        "identities": 6,
+        "liveKeys": [
+          "basic,highp,srgb-linear,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8391683,srgb,g15-surface-glass",
+          "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+          "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-sign",
+          "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-emit",
+          "physical,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389651,8520707,srgb,hp_kit_v3|none|false|true|g5f_bus"
+        ],
+        "liveKeyHashes": [
+          "27b61c727bf4c1f61986c3700f7e0547e43f3fa0e34d2c8e0b72ec6858c0dab7",
+          "2fc0d6fc381e9719b41f2a2886f3a839df78b984f002d1c5ce33e05a54cbdfd8",
+          "34db7403bfa6a7bff8a744b4ddbfc0f1cdc05ca95392a97ad0fbfc57a457a77d",
+          "4f14ecce095631696cddb2e07a6a819a49da39fef2d0c51a4dd16fbddb8b79f4",
+          "50e0efb99a641084852dad49f340b9eab9c402e4adeadcd5ca4f3433ffd23010",
+          "cc00a55772106de68df464c70d58e7a99d13ba9281fd9f000fa167c783b5141e"
+        ],
+        "groups": [
+          {
+            "before": [
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal"
+            ],
+            "after": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "shaderHash": "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a",
+            "sourceEqual": true,
+            "saved": 1
+          },
+          {
+            "before": [
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft"
+            ],
+            "after": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+            "shaderHash": "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+            "sourceEqual": true,
+            "saved": 2
+          }
+        ]
+      },
+      {
+        "tier": 2,
+        "boot": "T2_default.json",
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+        "livePrograms": 6,
+        "identities": 6,
+        "liveKeys": [
+          "basic,highp,srgb-linear,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8391683,srgb,g15-surface-glass",
+          "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+          "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-sign",
+          "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-emit",
+          "physical,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389651,8520707,srgb,hp_kit_v3|none|false|true|g5f_bus"
+        ],
+        "liveKeyHashes": [
+          "27b61c727bf4c1f61986c3700f7e0547e43f3fa0e34d2c8e0b72ec6858c0dab7",
+          "2fc0d6fc381e9719b41f2a2886f3a839df78b984f002d1c5ce33e05a54cbdfd8",
+          "34db7403bfa6a7bff8a744b4ddbfc0f1cdc05ca95392a97ad0fbfc57a457a77d",
+          "4f14ecce095631696cddb2e07a6a819a49da39fef2d0c51a4dd16fbddb8b79f4",
+          "50e0efb99a641084852dad49f340b9eab9c402e4adeadcd5ca4f3433ffd23010",
+          "cc00a55772106de68df464c70d58e7a99d13ba9281fd9f000fa167c783b5141e"
+        ],
+        "groups": [
+          {
+            "before": [
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal"
+            ],
+            "after": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "shaderHash": "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a",
+            "sourceEqual": true,
+            "saved": 1
+          },
+          {
+            "before": [
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft"
+            ],
+            "after": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+            "shaderHash": "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+            "sourceEqual": true,
+            "saved": 2
+          }
+        ]
+      }
+    ]
+  },
+  "tiers": {
+    "0": {
+      "programsOverBase": [
+        2,
+        2
+      ],
+      "groups": [
+        {
+          "source": "js/v2/world_meshes.js",
+          "count": 2,
+          "cacheKeys": [
+            "physical,STANDARD,,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "physical,STANDARD,,highp,srgb,306,256,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-atlas"
+          ]
+        },
+        {
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "count": 1,
+          "cacheKeys": [
+            "physical,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus"
+          ]
+        },
+        {
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "count": 1,
+          "cacheKeys": [
+            "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
+          ]
+        }
+      ],
+      "table": [
+        {
+          "cacheKey": "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g5f_bus_display"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:0:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.soft"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:0:0:soft",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:0:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:-1:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:-1:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:2:-3:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:2:-3:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:2:-3:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,256,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-atlas",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:0:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:-1:0:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:-1:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:2:-3:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:2:-3:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,2,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus",
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "owners": [
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "kit_g5f_bus"
+              },
+              "customProgramCacheKey": "hp_kit_v3|none|false|true|g5f_bus",
+              "mesh": "v2transit-bus-far",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            }
+          ]
+        }
+      ]
+    },
+    "1": {
+      "programsOverBase": [
+        7,
+        7
+      ],
+      "groups": [
+        {
+          "source": "js/v2/world_meshes.js",
+          "count": 2,
+          "cacheKeys": [
+            "physical,STANDARD,,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "physical,STANDARD,,highp,srgb,306,256,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-atlas"
+          ]
+        },
+        {
+          "source": "unowned / lm_cutout",
+          "count": 2,
+          "cacheKeys": [
+            "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+            "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8392707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
+          ]
+        },
+        {
+          "source": "unowned / qh_flowers",
+          "count": 2,
+          "cacheKeys": [
+            "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389136,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+            "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389136,8392707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
+          ]
+        },
+        {
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "count": 1,
+          "cacheKeys": [
+            "physical,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus"
+          ]
+        },
+        {
+          "source": "unowned / lm_glass",
+          "count": 1,
+          "cacheKeys": [
+            "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
+          ]
+        },
+        {
+          "source": "unowned / lm_nhahat_portrait",
+          "count": 1,
+          "cacheKeys": [
+            "lambert,highp,srgb,306,256,false,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8388624,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
+          ]
+        }
+      ],
+      "table": [
+        {
+          "cacheKey": "lambert,highp,srgb,306,256,false,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8388624,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "unowned / lm_nhahat_portrait",
+          "owners": [
+            {
+              "program": {
+                "name": "lm_nhahat_portrait"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389136,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "unowned / qh_flowers",
+          "owners": [
+            {
+              "program": {
+                "name": "qh_flowers"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389136,8392707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "unowned / qh_flowers",
+          "owners": [
+            {
+              "program": {
+                "name": "qh_flowers"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "unowned / lm_cutout",
+          "owners": [
+            {
+              "program": {
+                "name": "lm_cutout"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8392707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "unowned / lm_cutout",
+          "owners": [
+            {
+              "program": {
+                "name": "lm_cutout"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "lambert,highp,srgb,306,256,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8388611,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "unowned / lm_glass",
+          "owners": [
+            {
+              "program": {
+                "name": "lm_glass"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:0:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.soft"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:0:0:soft",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:0:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:-1:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:-1:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:2:-3:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:2:-3:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-opaque",
+              "mesh": "g15-cell:2:-3:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,256,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-atlas",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:0:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:-1:0:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:-1:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:2:-3:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-atlas",
+              "mesh": "g15-cell:2:-3:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,highp,srgb,306,256,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus",
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "owners": [
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "kit_g5f_bus"
+              },
+              "customProgramCacheKey": "hp_kit_v3|none|false|true|g5f_bus",
+              "mesh": "v2transit-bus-far",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            },
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "programsOverBase": [
+        11,
+        11
+      ],
+      "groups": [
+        {
+          "source": "js/v2/world_meshes.js",
+          "count": 6,
+          "cacheKeys": [
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8391683,srgb,g15-surface-glass",
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft",
+            "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-sign",
+            "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-emit"
+          ]
+        },
+        {
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "count": 5,
+          "cacheKeys": [
+            "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8390659,srgb,g15-surface-glass",
+            "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+            "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal",
+            "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-sign",
+            "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-emit"
+          ]
+        },
+        {
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "count": 2,
+          "cacheKeys": [
+            "basic,highp,srgb-linear,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+            "physical,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389651,8520707,srgb,hp_kit_v3|none|false|true|g5f_bus"
+          ]
+        },
+        {
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "count": 2,
+          "cacheKeys": [
+            "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+            "physical,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus"
+          ]
+        }
+      ],
+      "table": [
+        {
+          "cacheKey": "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g5f_bus_display"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "basic,highp,srgb-linear,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g5f_bus_display"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            },
+            {
+              "program": {
+                "name": "g5f_bus_display"
+              },
+              "material": {
+                "type": "MeshBasicMaterial",
+                "name": "g5f_bus_display"
+              },
+              "customProgramCacheKey": "onBeforeCompile( /* shaderobject, renderer */ ) {}",
+              "mesh": "v2transit-bus-displays",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8390659,srgb,g15-surface-glass",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-sign",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-emit",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8391683,srgb,g15-surface-glass",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-glass",
+              "mesh": "g15-cell:-1:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-glass",
+              "mesh": "g15-cell:0:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-glass",
+              "mesh": "g15-cell:2:-3:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:-1:0:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:0:-1:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:0:0:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:2:-3:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:2:-4:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:-1:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:0:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:2:-3:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:2:-4:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.soft"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.soft"
+              },
+              "customProgramCacheKey": "g15-surface-soft",
+              "mesh": "g15-cell:0:0:soft",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.soft"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-sign",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-sign",
+              "mesh": "g15-cell:-1:0:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-sign",
+              "mesh": "g15-cell:0:0:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-sign",
+              "mesh": "g15-cell:2:-3:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-emit",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:-1:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:0:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:2:-3:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:2:-4:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus",
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389651,8520707,srgb,hp_kit_v3|none|false|true|g5f_bus",
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "owners": [
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "kit_g5f_bus"
+              },
+              "customProgramCacheKey": "hp_kit_v3|none|false|true|g5f_bus",
+              "mesh": "v2transit-bus-far",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            },
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "kit_g5f_bus"
+              },
+              "customProgramCacheKey": "hp_kit_v3|none|false|true|g5f_bus",
+              "mesh": "v2transit-bus-open",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "programsOverBase": [
+        12,
+        12
+      ],
+      "groups": [
+        {
+          "source": "js/v2/world_meshes.js",
+          "count": 6,
+          "cacheKeys": [
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8391683,srgb,g15-surface-glass",
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+            "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft",
+            "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-sign",
+            "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-emit"
+          ]
+        },
+        {
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "count": 5,
+          "cacheKeys": [
+            "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8390659,srgb,g15-surface-glass",
+            "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+            "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal",
+            "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-sign",
+            "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-emit"
+          ]
+        },
+        {
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "count": 2,
+          "cacheKeys": [
+            "basic,highp,srgb-linear,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+            "physical,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389651,8520707,srgb,hp_kit_v3|none|false|true|g5f_bus"
+          ]
+        },
+        {
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "count": 2,
+          "cacheKeys": [
+            "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+            "physical,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus"
+          ]
+        },
+        {
+          "source": "js/npc4.js",
+          "count": 1,
+          "cacheKeys": [
+            "lambert,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}:npc4_dither_v1"
+          ]
+        },
+        {
+          "source": "js/npc4.js (cached/unowned)",
+          "count": 1,
+          "cacheKeys": [
+            "lambert,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}:npc4_dither_v1"
+          ]
+        },
+        {
+          "source": "unowned / hp_humanoid",
+          "count": 1,
+          "cacheKeys": [
+            "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8519715,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}"
+          ]
+        }
+      ],
+      "table": [
+        {
+          "cacheKey": "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g5f_bus_display"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "basic,highp,srgb-linear,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8388608,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g5f_bus_display"
+              },
+              "material": {
+                "type": "MeshBasicMaterial",
+                "name": "g5f_bus_display"
+              },
+              "customProgramCacheKey": "onBeforeCompile( /* shaderobject, renderer */ ) {}",
+              "mesh": "v2transit-bus-displays",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            },
+            {
+              "program": {
+                "name": "g5f_bus_display"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "lambert,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}:npc4_dither_v1",
+          "source": "js/npc4.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": ""
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "lambert,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8520707,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}:npc4_dither_v1",
+          "source": "js/npc4.js",
+          "owners": [
+            {
+              "program": {
+                "name": ""
+              },
+              "material": {
+                "type": "MeshLambertMaterial",
+                "name": ""
+              },
+              "customProgramCacheKey": "onBeforeCompile( /* shaderobject, renderer */ ) {}:npc4_dither_v1",
+              "mesh": "npc4_prop_cup",
+              "subsystem": "npc",
+              "source": "js/npc4.js"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8390659,srgb,g15-surface-glass",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8519715,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}",
+          "source": "unowned / hp_humanoid",
+          "owners": [
+            {
+              "program": {
+                "name": "hp_humanoid"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-sign",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8390160,8521731,srgb,g15-surface-emit",
+          "source": "js/v2/world_meshes.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8391683,srgb,g15-surface-glass",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-glass",
+              "mesh": "g15-cell:-1:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-glass",
+              "mesh": "g15-cell:0:0:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.glass"
+              },
+              "customProgramCacheKey": "g15-surface-glass",
+              "mesh": "g15-cell:2:-3:glass",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.glass"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:-1:0:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:0:-1:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:0:0:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:2:-3:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.concrete"
+              },
+              "customProgramCacheKey": "g15-surface-concrete",
+              "mesh": "g15-cell:2:-4:concrete",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.concrete"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:-1:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:0:0:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:2:-3:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.metal"
+              },
+              "customProgramCacheKey": "g15-surface-metal",
+              "mesh": "g15-cell:2:-4:metal",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.metal"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.soft"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.soft"
+              },
+              "customProgramCacheKey": "g15-surface-soft",
+              "mesh": "g15-cell:0:0:soft",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.soft"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-sign",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-sign",
+              "mesh": "g15-cell:-1:0:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-sign",
+              "mesh": "g15-cell:0:0:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.sign"
+              },
+              "customProgramCacheKey": "g15-surface-sign",
+              "mesh": "g15-cell:2:-3:sign",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.sign"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,STANDARD,,highp,srgb-linear,306,512,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8390160,8522755,srgb,g15-surface-emit",
+          "source": "js/v2/world_meshes.js",
+          "owners": [
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:-1:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:0:0:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:2:-3:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "g15.street.emit"
+              },
+              "customProgramCacheKey": "g15-surface-emit",
+              "mesh": "g15-cell:2:-4:emit",
+              "subsystem": "street",
+              "source": "js/v2/world_meshes.js"
+            },
+            {
+              "program": {
+                "name": "g15.street.emit"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389651,8519683,srgb,hp_kit_v3|none|false|true|g5f_bus",
+          "source": "js/v2/vehicle_kit_transit.js (cached/unowned)",
+          "owners": [
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": null,
+              "mesh": null,
+              "subsystem": "unowned",
+              "source": "unowned"
+            }
+          ]
+        },
+        {
+          "cacheKey": "physical,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389651,8520707,srgb,hp_kit_v3|none|false|true|g5f_bus",
+          "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js",
+          "owners": [
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "kit_g5f_bus"
+              },
+              "customProgramCacheKey": "hp_kit_v3|none|false|true|g5f_bus",
+              "mesh": "v2transit-bus-closed",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            },
+            {
+              "program": {
+                "name": "kit_g5f_bus"
+              },
+              "material": {
+                "type": "MeshStandardMaterial",
+                "name": "kit_g5f_bus"
+              },
+              "customProgramCacheKey": "hp_kit_v3|none|false|true|g5f_bus",
+              "mesh": "v2transit-bus-far",
+              "subsystem": "actors",
+              "source": "js/v2/transit_meshes.js + js/v2/vehicle_kit_transit.js"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "plan": {
+    "0": [
+      {
+        "run": "on1",
+        "before": 2,
+        "saved": 0,
+        "projected": 2,
+        "groups": []
+      },
+      {
+        "run": "on2",
+        "before": 2,
+        "saved": 0,
+        "projected": 2,
+        "groups": []
+      }
+    ],
+    "1": [
+      {
+        "run": "on1",
+        "before": 7,
+        "saved": 0,
+        "projected": 7,
+        "groups": []
+      },
+      {
+        "run": "on2",
+        "before": 7,
+        "saved": 0,
+        "projected": 7,
+        "groups": []
+      }
+    ],
+    "2": [
+      {
+        "run": "on1",
+        "before": 11,
+        "saved": 3,
+        "projected": 8,
+        "groups": [
+          {
+            "after": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal"
+            ],
+            "sourceHashes": [
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a",
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a"
+            ]
+          },
+          {
+            "after": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft"
+            ],
+            "sourceHashes": [
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7"
+            ]
+          }
+        ]
+      },
+      {
+        "run": "on2",
+        "before": 11,
+        "saved": 3,
+        "projected": 8,
+        "groups": [
+          {
+            "after": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal"
+            ],
+            "sourceHashes": [
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a",
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a"
+            ]
+          },
+          {
+            "after": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft"
+            ],
+            "sourceHashes": [
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7"
+            ]
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "run": "on1",
+        "before": 12,
+        "saved": 3,
+        "projected": 9,
+        "groups": [
+          {
+            "after": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal"
+            ],
+            "sourceHashes": [
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a",
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a"
+            ]
+          },
+          {
+            "after": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft"
+            ],
+            "sourceHashes": [
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7"
+            ]
+          }
+        ]
+      },
+      {
+        "run": "on2",
+        "before": 12,
+        "saved": 3,
+        "projected": 9,
+        "groups": [
+          {
+            "after": "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,5,0,0,0,8389648,8521731,srgb,g15-surface-metal"
+            ],
+            "sourceHashes": [
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a",
+              "1b385334f0aa189581fe590d369eab06cd43fbb049bacbc0e8491f9ebd87c49a"
+            ]
+          },
+          {
+            "after": "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-opaque",
+            "before": [
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-concrete",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-metal",
+              "physical,STANDARD,,highp,srgb-linear,306,512,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,true,false,0,,0,1,0,3,0,1,0,0,1,0,0,0,0,1,0,0,0,0,8389648,8522755,srgb,g15-surface-soft"
+            ],
+            "sourceHashes": [
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7",
+              "6f754aaa2476932d819f6cc493dfdd7b562985a56261517ae79c5ff39ec7f2f7"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
