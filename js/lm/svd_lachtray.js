@@ -1,9 +1,11 @@
 // Lạch Tray: OSM 655573588–591 / pitch 242712123 (ODbL 1.0, 2026-11-13).
 // All elevations are estimates: no height/levels tags in the supplied survey.
 import { STAND_ZONES } from '../shared/stand_zones.js';
+import { material as kitMaterial } from './kit.js';
 
 const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
 const SEAT_TEXTURE_SPAN=2; // Four painted buckets, .50 m per bucket.
+const SEAT_COLORS=['#e63b32','#229b5e','#4194d0'];
 const round=n=>+n.toFixed(8);
 const point=(t,u,d)=>{const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th);return [t.frame.ox+u*c+d*s,t.frame.oz-u*s+d*c];};
 const local=(f,[x,z])=>{const c=Math.cos(f.th),s=Math.sin(f.th),dx=x-f.ox,dz=z-f.oz;return [dx*c-dz*s,dx*s+dz*c];};
@@ -125,23 +127,48 @@ const th=Math.atan2(-.6518,.7586);
 export const suppress={names:['dl_svd_khandai150','dl_svd_khandai240'],circles:[150,240].flatMap(t=>{
  const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);
 })};
-let seatMaterial,railMaterial;
+let seatMaterial,railMaterial,concreteMaterial,lampMaterial;
 function materials(k) {
-  if(seatMaterial)return;
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
-  const c=canvas.getContext('2d');c.fillStyle='#d2d0c6';c.fillRect(0,0,256,128);
-  // Hand-painted repeating bucket seats: highlights, recess and moulded rim.
-  for(let i=0;i<4;i++){
-    const x=i*64;c.fillStyle='#383635';c.fillRect(x+6,18,53,99);c.fillStyle='#eee9df';c.fillRect(x+8,8,48,98);
-    c.fillStyle='#b3afa7';c.fillRect(x+13,23,38,67);c.fillStyle='#fff7e9';c.fillRect(x+11,11,42,7);
-    c.fillStyle='#78756f';c.fillRect(x+20,94,24,6);
+  if(!seatMaterial){
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=384;
+  const c=canvas.getContext('2d');
+  // Three saturated palette rows share one draw call. U still repeats every
+  // four buckets; V stays inside its palette row, including the emissive map.
+  for(let band=0;band<3;band++){
+    c.save();c.translate(0,band*128);c.fillStyle=SEAT_COLORS[band];c.fillRect(0,0,256,128);
+    for(let i=0;i<4;i++){
+      const x=i*64;c.fillStyle='rgba(0,0,0,.16)';c.fillRect(x+6,18,53,99);
+      c.fillStyle=SEAT_COLORS[band];c.fillRect(x+8,8,48,98);
+      c.fillStyle='rgba(0,0,0,.10)';c.fillRect(x+13,23,38,67);
+      c.fillStyle='rgba(255,255,255,.24)';c.fillRect(x+11,11,42,7);
+      c.fillStyle='rgba(0,0,0,.20)';c.fillRect(x+20,94,24,6);
+    }
+    c.restore();
   }
-  const tex=new k.THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=k.THREE.RepeatWrapping;tex.colorSpace=k.THREE.SRGBColorSpace;
-  seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true});
+  const tex=new k.THREE.CanvasTexture(canvas);tex.wrapS=k.THREE.RepeatWrapping;tex.colorSpace=k.THREE.SRGBColorSpace;
+  seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true,emissiveMap:tex,emissive:0x808080,emissiveIntensity:0});
+  concreteMaterial=kitMaterial('stucco').clone();
+  const edge=document.createElement('canvas');edge.width=16;edge.height=128;
+  const e=edge.getContext('2d');e.fillStyle='#a4abb3';e.fillRect(0,0,16,128);
+  e.fillStyle='#d3e6f1';e.fillRect(0,123,16,5);
+  const et=new k.THREE.CanvasTexture(edge);et.wrapS=et.wrapT=k.THREE.RepeatWrapping;et.colorSpace=k.THREE.SRGBColorSpace;
+  concreteMaterial.emissiveMap=et;concreteMaterial.emissive.setHex(0xbec4cc);concreteMaterial.emissiveIntensity=0;
   const cv=document.createElement('canvas');cv.width=128;cv.height=128;const r=cv.getContext('2d');r.clearRect(0,0,128,128);r.fillStyle='#dddcd2';
   r.fillRect(0,4,128,6);r.fillRect(0,63,128,4);for(let x=4;x<128;x+=24)r.fillRect(x,4,4,124);
   const rt=new k.THREE.CanvasTexture(cv);rt.wrapS=k.THREE.RepeatWrapping;
   railMaterial=new k.THREE.MeshLambertMaterial({map:rt,alphaTest:.5,side:k.THREE.DoubleSide,vertexColors:true});
+  const glow=document.createElement('canvas');glow.width=128;glow.height=256;
+  const g=glow.getContext('2d');g.clearRect(0,0,128,256);
+  // Upper atlas half: lamp array alpha card. Lower half: a soft glow sprite,
+  // emitted on crossed cards so it is visible from both sides of the bowl.
+  g.fillStyle='#e8f4ff';for(let y=14;y<116;y+=26)for(let x=8;x<120;x+=28)g.fillRect(x,y,20,15);
+  const halo=g.createRadialGradient(64,192,2,64,192,62);halo.addColorStop(0,'rgba(208,233,255,.48)');halo.addColorStop(.25,'rgba(163,208,255,.16)');halo.addColorStop(1,'rgba(163,208,255,0)');g.fillStyle=halo;g.fillRect(0,128,128,128);
+  const gt=new k.THREE.CanvasTexture(glow);gt.colorSpace=k.THREE.SRGBColorSpace;
+  lampMaterial=new k.THREE.MeshLambertMaterial({map:gt,emissiveMap:gt,color:0x000000,emissive:0xe0efff,emissiveIntensity:0,transparent:true,blending:k.THREE.AdditiveBlending,depthWrite:false,side:k.THREE.DoubleSide,fog:false,toneMapped:false});
+  }
+  // Standard material properties and this existing night registration survive
+  // worker/IndexedDB serialization; no clock hook or custom shader is needed.
+  for(const m of [seatMaterial,concreteMaterial,lampMaterial])if(k.world.facadeMats&&!k.world.facadeMats.includes(m))k.world.facadeMats.push(m);
 }
 function clipRect(P,u0,u1,d0,d1){
  let R=P;
@@ -152,9 +179,10 @@ function clipRect(P,u0,u1,d0,d1){
  }return R;
 }
 function build(k) {
-  k.frame(0,0,0,0);materials(k);const B=k.builder();
-  const colors=[0xb52c26,0xe6dfcc,0x306b9b];
-  const uv=(len)=>[[0,0],[len/SEAT_TEXTURE_SPAN,0],[len/SEAT_TEXTURE_SPAN,1],[0,1]];
+  k.frame(0,0,0,0);materials(k);const B=k.builder({aliases:{stucco:'stadium_concrete'}});
+  B.use('stadium_concrete',concreteMaterial,{raw:false,tile:4});
+  const palette=(t,at)=>Math.max(0,Math.min(2,Math.floor((at-(t.u0??t.a0))/((t.u1??t.a1)-(t.u0??t.a0))*3)));
+  const uv=(len,band=0)=>[[0,(2-band)/3],[len/SEAT_TEXTURE_SPAN,(2-band)/3],[len/SEAT_TEXTURE_SPAN,(3-band)/3],[0,(3-band)/3]];
   function surface(t,a,b,d0,d1,y,previous,paint=false) {
     let Q,clipped;
     if(t.kind==='straight'){
@@ -165,14 +193,21 @@ function build(k) {
       const l0=Math.max(d0,x[0]+.002),h0=Math.min(d1,x[1]-.002),l1=Math.max(d0,z[0]+.002),h1=Math.min(d1,z[1]-.002);
       if(h0<=l0||h1<=l1)return;Q=[arcAt(t,a,l0),arcAt(t,b,l1),arcAt(t,b,h1),arcAt(t,a,h0)];
     }
-    if(paint)B.use('stadium_seats',seatMaterial).color(colors[Math.min(2,Math.floor((a+b-(t.u0??t.a0)*2)/((t.u1??t.a1)-(t.u0??t.a0))*1.5))]);else B.mat('stucco').color(0xc2bcae);
+    const band=palette(t,(a+b)/2);
+    if(paint)B.use('stadium_seats',seatMaterial).color(0xffffff);else B.mat('stucco').color(0xc2bcae);
+    const topBuffer=B._buf(),begin=topBuffer.p.length;
     const pts=Q.map(([x,z])=>[x,y,z]);
     // World X/Z winding differs for the two fitted end arcs.
     if(t.kind==='straight'){
-      const buf=B._buf(),begin=buf.p.length;B.flatPoly(clipped.map(p=>point(t,...p)),y);
-      if(paint)for(let i=begin;i<buf.p.length;i+=3){const p=local(t.frame,[buf.p[i],buf.p[i+2]]),v=i/3*2;buf.u[v]=(p[0]-a)/SEAT_TEXTURE_SPAN;buf.u[v+1]=(p[1]-d0)/.8;}
+      B.flatPoly(clipped.map(p=>point(t,...p)),y);
     }
-    else B.quad(...pts,uv(Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1])));
+    else B.quad(...pts);
+    for(let i=begin;i<topBuffer.p.length;i+=3){
+      const p=local(t.frame,[topBuffer.p[i],topBuffer.p[i+2]]),v=i/3*2,d=t.kind==='straight'?p[1]:Math.hypot(...p);
+      topBuffer.u[v]=(t.kind==='straight'?p[0]-a:angle(Math.atan2(p[1],p[0]),a)*d)/SEAT_TEXTURE_SPAN;
+      const depth=Math.max(0,Math.min(1,(d-d0)/(d1-d0)));
+      topBuffer.u[v+1]=paint?(2-band+.01+depth*.98)/3:.01+depth*.98;
+    }
     B.mat('stucco').color(0xaba79d);
     if(t.kind==='straight')for(let i=0;i<clipped.length;i++){
       const p=clipped[i],q=clipped[(i+1)%clipped.length];
@@ -232,12 +267,14 @@ function build(k) {
     if(t.id==='W'){
       const back=t.rows.at(-1).d1,top=t.rows.at(-1).y+3.1;
       B.push().translate(t.frame.ox,0,t.frame.oz).rotateY(t.frame.th);
-      B.mat('flat').color(0xb42e25).box(0,top-.45,back-t.depth*.36,t.length,.22,t.depth*.73);
+      const roofZ=back-t.depth*.36,roofHalf=t.depth*.73/2;
+      B.mat('flat').color(0xb42e25).box(0,top-.45,roofZ,t.length,.22,t.depth*.73,{skip:['bottom']});
+      B.color(0xe0d9c9).quad([-t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ+roofHalf],[-t.length/2,top-.56,roofZ+roofHalf]);
       for(let u=t.u0+3;u<t.u1-2;u+=16){
         B.mat('stucco').color(0xcac7bc).box(u,(TRACK_Y+top)/2,back-.35,.38,top-TRACK_Y,.38);
         const ring=[[u-.2,back-.55],[u+.2,back-.55],[u+.2,back-.15],[u-.2,back-.15]].map(p=>point(t,...p));k.solid(ring,top-TRACK_Y,{local:false});
-        if(k.hi){B.mat('flat').color(0xd5d4cb).tube([[u,top,back-.35],[u,top-.5,back-t.depth*.74]],.08,4);
-          B.tube([[u,top-1.3,back-.35],[u,top-.5,back-t.depth*.74]],.055,4);}
+        if(k.hi){B.mat('flat').color(0xd5d4cb).tube([[u,top,back-.35],[u,top-.34,back-t.depth*.725]],.12,4);
+          B.tube([[u,top-1.3,back-.35],[u,top-.34,back-t.depth*.725]],.085,4);}
       }
       B.pop();
     }
@@ -261,12 +298,27 @@ function build(k) {
     const mid=row.a.map((v,i)=>(v+row.b[i])/2),away=(mid[0]-PITCH[0])*nx+(mid[1]-PITCH[1])*nz>0?1:-1;
     const a=[row.a[0]+nx*away*.25,row.a[1]+nz*away*.25],b=[row.b[0]+nx*away*.25,row.b[1]+nz*away*.25];
     const t=terraces.find(t=>t.id===row.stand),p=local(t.frame,mid),at=t.kind==='straight'?p[0]:angle(Math.atan2(p[1],p[0]),(t.a0+t.a1)/2);
-    B.use('stadium_seats',seatMaterial).color(colors[Math.max(0,Math.min(2,Math.floor((at-(t.u0??t.a0))/((t.u1??t.a1)-(t.u0??t.a0))*3)))]);
-    B.quad([a[0],row.y+.08,a[1]],[b[0],row.y+.08,b[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],uv(len));
+    const band=palette(t,at);
+    B.use('stadium_seats',seatMaterial).color([1.18,1.18,1.18]);
+    B.quad([a[0],row.y+.08,a[1]],[b[0],row.y+.08,b[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],uv(len,band));
     const rearA=[a[0]+nx*away*.07,a[1]+nz*away*.07],rearB=[b[0]+nx*away*.07,b[1]+nz*away*.07];
-    B.quad([rearB[0],row.y+.08,rearB[1]],[rearA[0],row.y+.08,rearA[1]],[rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],uv(len));
-    B.quad([rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]]);
-    B.quad([a[0],row.y+.12,a[1]],[b[0],row.y+.12,b[1]],[b[0]-nx*away*.32,row.y+.12,b[1]-nz*away*.32],[a[0]-nx*away*.32,row.y+.12,a[1]-nz*away*.32],uv(len));
+    B.quad([rearB[0],row.y+.08,rearB[1]],[rearA[0],row.y+.08,rearA[1]],[rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],uv(len,band));
+    B.quad([rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],uv(len,band));
+    B.color(0xffffff).quad([a[0],row.y+.12,a[1]],[b[0],row.y+.12,b[1]],[b[0]-nx*away*.32,row.y+.12,b[1]-nz*away*.32],[a[0]-nx*away*.32,row.y+.12,a[1]-nz*away*.32],uv(len,band));
+  }
+  // Four estimated lighting masts at the rear corners; no walking/collision
+  // descriptors change. The additive lamp/glow bucket contributes zero by day.
+  for(const t of terraces.filter(t=>t.kind==='straight'))for(const u of [t.u0+5,t.u1-5]){
+    const [x,z]=point(t,u,t.rows.at(-1).d1-1.3),height=26;
+    B.mat('flat').color(0xc7cfd2).cyl(x,z,TRACK_Y,height,.30,.17,4);
+    B.push().translate(x,height,z).rotateY(t.frame.th);
+    B.mat('flat').color(0xaab7bf).box(0,0,0,3.8,1.8,.5);
+    B.use('stadium_lamps',lampMaterial).color(0xffffff);
+    B.quad([-1.8,-.8,-.26],[1.8,-.8,-.26],[1.8,.8,-.26],[-1.8,.8,-.26],[[0,.5],[1,.5],[1,1],[0,1]]);
+    for(const ry of [0,Math.PI/2]){
+      B.push().rotateY(ry).quad([-5,-5,-.28],[5,-5,-.28],[5,5,-.28],[-5,5,-.28],[[0,0],[1,0],[1,.5],[0,.5]]).pop();
+    }
+    B.pop();
   }
   return {rows:Object.fromEntries(terraces.map(t=>[t.id,t.rows.filter(r=>!r.aisle).length])),terraces:terraces.length,seats:seats.length,heights:'ESTIMATES',trackY:TRACK_Y,arcFits:terraces.filter(t=>t.fit).map(t=>({stand:t.id,...t.fit}))};
 }

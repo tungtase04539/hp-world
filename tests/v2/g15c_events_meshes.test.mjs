@@ -61,7 +61,7 @@ test('G15c remote events notify quietly; current-job relevance allows distant to
 });
 
 test('G15c map layers cluster >6 within48px and combined LITE marker quota keeps 25 transit slots, no pulse',async()=>{
-  const {clusterMarkers,markerQuota,drawWorldMarkers,startStreetEvents}=await eventModule();const rows=Array.from({length:80},(_,i)=>({id:'p'+String(i).padStart(3,'0'),x:i<8?10+i:100+i*10,z:i<8?20:100,label:'Object'}));
+  const {clusterMarkers,markerQuota,drawWorldMarkers,startStreetEvents}=await eventModule();const rows=Array.from({length:80},(_,i)=>({id:'p'+String(i).padStart(3,'0'),x:i<8?10+i:100+i*10,z:i<8?20:100,labelRef:{table:'objects',key:['rows',0,'name']}}));
   const draw={ctx:new Proxy({},{get:(_,k)=>()=>{}}),width:1600,height:400,project:(x,z)=>[x,z],large:true};
   const clustered=clusterMarkers(rows,draw);assert.equal(clustered.find(p=>p.id==='p000').count,8);const quota=markerQuota(tables,8,1);assert.deepEqual(quota,{transit:25,events:8,objects:27});const marks=drawWorldMarkers(rows,draw,{limit:quota.objects});assert.equal(marks.length,27);assert.equal(marks.reduce((n,m)=>n+m.count,0),80);
   const map=fakeMap(),listeners=new Set(),hooks={on(name,fn){listeners.add(fn);return ()=>listeners.delete(fn);}},removed=[];const occurrence=zoneEventsForDay(tables.events,'K1',0,'v2-street-events')[0],now=atHour(0,occurrence.startHour+.25),ctx={tables,tier:1,nowMs:()=>now,player:{pos:()=>({x:0,z:0})},uiState:()=>({minigame:false,dialogue:false}),map,icons:{},notify(){}};

@@ -21,6 +21,8 @@ fs.writeFileSync(path.join(out,`${version}-scene-observer.json`),JSON.stringify(
 try{
   for(const [quality,time]of modes){
     const g=await openGame({port:server.port,quality,seed:1616,extra:`&time=${time}&timefreeze=1&weather=clear`,viewport:{width:1440,height:900},blockServiceWorkers:true,
+      // Coach persists its disabled boolean as "off"; set it before boot.
+      initialStorage:{'hp3d.coach.enabled':'off'},
       beforeNavigate:async pg=>{
         await pg.addInitScript({content:`globalThis.__trsigAuditScene = ${auditScene.toString()};`});
         await pg.route('**/js/world.js',route=>route.fulfill({contentType:'text/javascript',body:observed}));
@@ -30,12 +32,27 @@ try{
       if(!g.hpReadyMs)throw Error('World not ready');
       if(!/Apple/i.test(g.gpu)||!/Metal/i.test(g.gpu)||/SwiftShader|D3D11|software|llvmpipe/i.test(g.gpu))throw Error('Apple Metal GPU required');
       await g.cleanUI();
+      await g.pg.waitForFunction(()=>!!window.__hp.resident?.coach,null,{timeout:30000});
+      boot.coach=await g.pg.evaluate(()=>{
+        const coach=window.__hp.resident?.coach;
+        if(!coach)throw Error('resident coach API missing');
+        coach.setEnabled(false);
+        // The resident lesson card is separate from the pointer overlay.
+        document.querySelector('[data-coach="resident.later"]')?.click();
+        return {enabled:coach.enabled,stored:localStorage.getItem('hp3d.coach.enabled')};
+      });
+      if(boot.coach.enabled!==false)throw Error('coach still enabled');
+      await g.pg.addStyleTag({content:'#coach-overlay,#resident-coach{display:none!important;visibility:hidden!important}'});
+      boot.coach.visible=await g.pg.evaluate(()=>['coach-overlay','resident-coach'].some(id=>
+        document.getElementById(id)?.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})));
+      if(boot.coach.visible)throw Error('coach still visible');
       const snapshot=await g.pg.evaluate(()=>globalThis.__trsigPreFreezeResult);
       if(!snapshot)throw Error('pre-freeze audit did not run');
       audits.push({...snapshot,version,quality,time,tier:g.tier,gpu:g.gpu});
       if(argv.includes('--audit-only'))continue;
-      for(let target=0;target<targets.length;target++)for(const view of ['driver','pedestrian']){
-        const pose=await g.pg.evaluate(async({point,view})=>{
+      for(let target=0;target<targets.length;target++)for(const [view,driverDistance] of
+        (target===3?[['driver',25],['driver-near',12],['pedestrian',null]]:[['driver',25],['pedestrian',null]])){
+        const pose=await g.pg.evaluate(async({point,view,driverDistance})=>{
           const hp=window.__hp,T=hp.THREE,net=hp.world.roadNet;
           const candidates=net.signals.filter(s=>Math.hypot(s.jx-point[0],s.jz-point[1])<3);
           const s=candidates.sort((a,b)=>(a.entry??0)-(b.entry??0))[0];
@@ -46,11 +63,11 @@ try{
           const dx=l?-l.tx:s.dx,dz=l?-l.tz:s.dz;
           const nx=l?l.tz:s.nx,nz=l?-l.tx:s.nz,side=s.side??1;
           hp.teleport(s.x,s.z);if(hp.player)hp.player.visible=false;
-          const cam=new T.PerspectiveCamera(view==='driver'?48:55,1440/900,.05,1200);
+          const cam=new T.PerspectiveCamera(view.startsWith('driver')?48:55,1440/900,.05,1200);
           let eye,look;
-          if(view==='driver'){
+          if(view.startsWith('driver')){
             const lateral=Math.min(s.hw*.5,3),x=l?.x??s.x,z=l?.z??s.z;
-            eye=[x+dx*25-nx*lateral,s.y+1.5,z+dz*25-nz*lateral];
+            eye=[x+dx*driverDistance-nx*lateral,s.y+1.5,z+dz*driverDistance-nz*lateral];
             look=[s.x+side*nx*1.7,s.y+3.7,s.z+side*nz*1.7];
           }else{
             const lateral=2*s.hw+(l?.sw??3.5)/2;
@@ -58,8 +75,8 @@ try{
             look=[s.x+side*nx*.215,s.y+1.85,s.z+side*nz*.215];
           }
           cam.position.set(...eye);cam.lookAt(...look);cam.updateMatrixWorld();hp._aerialCam=cam;
-          return {junction:point,pole:{x:s.x,y:s.y,z:s.z,side:s.side,entry:s.entry,phase:s.phase},eye,look};
-        },{point:targets[target],view});
+          return {junction:point,driverDistance,pole:{x:s.x,y:s.y,z:s.z,side:s.side,entry:s.entry,phase:s.phase},eye,look};
+        },{point:targets[target],view,driverDistance});
         if(pose.missing){records.push({version,quality,time,view,...pose});continue;}
         await g.pg.waitForTimeout(700);
         const phase=await g.pg.evaluate(async entry=>{
