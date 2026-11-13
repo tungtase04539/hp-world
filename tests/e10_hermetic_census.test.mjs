@@ -18,6 +18,7 @@ const CENSUS_ALLOW = {
   'tests/a8_lechan.test.mjs': 'Own fixture guard: missing A8 input has a stated skip reason.',
   'tests/act_compact.test.mjs': 'Committed F5 key fixture first; Git is an optional provenance cross-check.',
   'tests/club_form.test.mjs': 'Browser executable uses CHROME_PATH, supplied by the box.',
+  'tests/gfx_gbdcpin_publish.test.mjs': 'GBDCpin requires the locally synced asset pin; preflight verifies its twelve blobs without network access.',
   'tests/j13a_fx_timeline.test.mjs': 'Committed reference fallback when optional attached design is absent.',
   'tests/j13b_pieces.test.mjs': 'Committed chess design fallback when optional attach is absent.',
   'tests/j13c_framing.test.mjs': 'Git baseline is opt-in through J13CF_FRAMING_BASE.',

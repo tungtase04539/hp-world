@@ -532,6 +532,36 @@
       "sha256": "75cb88f4e7dbebe4defad2d7f8aebe49136a570883bce1b47f8cda90ec3a0c83"
     },
     {
+      "path": "assets_lite/gfx/tex/xd3d/xd3_d_food_grease.albedo.ktx2",
+      "bytes": 22372,
+      "sha256": "f650bcebdb11ad693d35569cdedaa7594a27922e6c7b357e59f5a586bcc0b620"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd3d/xd3_d_market_litter.albedo.ktx2",
+      "bytes": 26056,
+      "sha256": "1d6f01ea476a170ef3ffaee39b007ac075186a1784746cedbde7354f5270badb"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd3d/xd3_d_oil_drips.albedo.ktx2",
+      "bytes": 19596,
+      "sha256": "09eddfd97ef37f7f3a807fa663c7fc8bd9aa041a15899a5d140f9144b4281a72"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd3d/xd3_d_pole_base.albedo.ktx2",
+      "bytes": 26150,
+      "sha256": "33173b4fb9de2a58a20d95f25493034ac7456d114876d7f9843c168c46871e1d"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd3d/xd3_d_quan_spill.albedo.ktx2",
+      "bytes": 20706,
+      "sha256": "49c46a924dd70bedf307edb371208fb3db2cece2ffc26c9870b7d6e0ae792050"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd3d/xd3_d_wet_wash.albedo.ktx2",
+      "bytes": 26338,
+      "sha256": "e26a43f70b6986231d5b5dfed3b329f42662648a242e649dc15291d3a77f8606"
+    },
+    {
       "path": "assets_lite/gfx/tex/xd5/bark_phuong.albedo.ktx2",
       "bytes": 93226,
       "sha256": "03f091004a3bbee7cda9a1e509f55fc393753866474f81a802801d981f60bcb8"
@@ -1725,6 +1755,36 @@
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_tmp_decal_incense_soot.albedo.ktx2",
       "bytes": 150843,
       "sha256": "2d57066e2816f7021105ad5c71b8aaadbcde63fd36189570881183c0944169ad"
+    },
+    {
+      "path": "assets/gfx/tex/xd3d/xd3_d_food_grease.albedo.ktx2",
+      "bytes": 202717,
+      "sha256": "33a1317634159d11edf22eee0ead36b2dce0427304f75f5e6181bbd75ba7fbdc"
+    },
+    {
+      "path": "assets/gfx/tex/xd3d/xd3_d_market_litter.albedo.ktx2",
+      "bytes": 261372,
+      "sha256": "5e3ade2d6cc5dbcec8b971c4d5d52ea64044d1ad9ae8ccc36aa527180e05b120"
+    },
+    {
+      "path": "assets/gfx/tex/xd3d/xd3_d_oil_drips.albedo.ktx2",
+      "bytes": 181539,
+      "sha256": "2e00dce821fe7f2140d18cfb1dfff73fb24728f842b5d8cfa58265f621948b3c"
+    },
+    {
+      "path": "assets/gfx/tex/xd3d/xd3_d_pole_base.albedo.ktx2",
+      "bytes": 247579,
+      "sha256": "19c2cfb8f4f7c58c84a078eadad307f66316069b3f216609223efa3171350045"
+    },
+    {
+      "path": "assets/gfx/tex/xd3d/xd3_d_quan_spill.albedo.ktx2",
+      "bytes": 175749,
+      "sha256": "95a8cea7df28b43db8ed79e9b3b69c5072ce86906084d0ebc8533a5b037a6498"
+    },
+    {
+      "path": "assets/gfx/tex/xd3d/xd3_d_wet_wash.albedo.ktx2",
+      "bytes": 246097,
+      "sha256": "4bf1352dc83a0fc3a82bd8b3a22c476cfbb2a23717e88e41b592642f571b3a76"
     },
     {
       "path": "assets/gfx/tex/xd5/bark_phuong.albedo.ktx2",
@@ -5474,6 +5534,192 @@
         "visualTextCheck": {
           "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
           "at": "2026-11-06",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "XD3D/xd3_d_food_grease",
+      "kind": "decal",
+      "class": "fabric.canvas",
+      "tiling": false,
+      "tileM": 2,
+      "hero": false,
+      "lite": 256,
+      "alphaMeaning": "coverage",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd3d/xd3_d_food_grease.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_food_grease.albedo.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "gpt-image-2.5-sunburst medium 2048 transparent",
+        "promptSha256": "6afd38591b01611eae4705b8d501ce49534a3309de37ad5faa2dbcc8478a9a2d",
+        "sourceSha256": "e001ca656dcb5d78d1575a19bb1c2dcdfcc36d44657ec4b8a08d36545a81c781",
+        "ledgerTag": "bulk:xd3_d_food_grease",
+        "visualTextCheck": {
+          "by": "GBDC source/contact review (no text/logos)",
+          "at": "2026-11-13",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "XD3D/xd3_d_market_litter",
+      "kind": "decal",
+      "class": "fabric.canvas",
+      "tiling": false,
+      "tileM": 2,
+      "hero": false,
+      "lite": 256,
+      "alphaMeaning": "coverage",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd3d/xd3_d_market_litter.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_market_litter.albedo.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "gpt-image-2.5-sunburst medium 2048 transparent",
+        "promptSha256": "e9b56dac4e88d0a94b85d14895e6f1e0ce4cd52374c6cd6478504e7af52b4cc8",
+        "sourceSha256": "f7dc0aa430c050880541b4d48cc68193435d8e4c1aa0e7859b9254e76907ada8",
+        "ledgerTag": "bulk:xd3_d_market_litter",
+        "visualTextCheck": {
+          "by": "GBDC source/contact review (no text/logos)",
+          "at": "2026-11-13",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "XD3D/xd3_d_oil_drips",
+      "kind": "decal",
+      "class": "fabric.canvas",
+      "tiling": false,
+      "tileM": 2,
+      "hero": false,
+      "lite": 256,
+      "alphaMeaning": "coverage",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd3d/xd3_d_oil_drips.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_oil_drips.albedo.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "gpt-image-2.5-sunburst medium 2048 transparent",
+        "promptSha256": "d6361f38d8ef2c8a4685e94d4d77038e83492b2092e86776e3869e148b24d5d3",
+        "sourceSha256": "1fc42f9dd40bead349a8531ee69e5aec90f5a6283fbd7706b124c2c4092bd5d0",
+        "ledgerTag": "bulk:xd3_d_oil_drips",
+        "visualTextCheck": {
+          "by": "GBDC source/contact review (no text/logos)",
+          "at": "2026-11-13",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "XD3D/xd3_d_pole_base",
+      "kind": "decal",
+      "class": "fabric.canvas",
+      "tiling": false,
+      "tileM": 2,
+      "hero": false,
+      "lite": 256,
+      "alphaMeaning": "coverage",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd3d/xd3_d_pole_base.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_pole_base.albedo.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "gpt-image-2.5-sunburst medium 2048 transparent",
+        "promptSha256": "b2830deff893b748afb6ca1b9882bf8249337cfe764c06a78e04e0c9dc67e6d4",
+        "sourceSha256": "4074c75455efc3f3de7db018abda8a37edc6a76e24b734fd03bf07ff091c21eb",
+        "ledgerTag": "bulk:xd3_d_pole_base",
+        "visualTextCheck": {
+          "by": "GBDC source/contact review (no text/logos)",
+          "at": "2026-11-13",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "XD3D/xd3_d_quan_spill",
+      "kind": "decal",
+      "class": "fabric.canvas",
+      "tiling": false,
+      "tileM": 2,
+      "hero": false,
+      "lite": 256,
+      "alphaMeaning": "coverage",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd3d/xd3_d_quan_spill.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_quan_spill.albedo.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "gpt-image-2.5-sunburst medium 2048 transparent",
+        "promptSha256": "7fa08aa14119f5946d1d8ea5b2368b843f94aaaaca609ba1bf22ba904b1d8f82",
+        "sourceSha256": "d201e716e01d0f11a3e4338ae44984444e64231746dbb2d679e23d8bab8c759c",
+        "ledgerTag": "bulk:xd3_d_quan_spill",
+        "visualTextCheck": {
+          "by": "GBDC source/contact review (no text/logos)",
+          "at": "2026-11-13",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "XD3D/xd3_d_wet_wash",
+      "kind": "decal",
+      "class": "fabric.canvas",
+      "tiling": false,
+      "tileM": 2,
+      "hero": false,
+      "lite": 256,
+      "alphaMeaning": "coverage",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd3d/xd3_d_wet_wash.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_wet_wash.albedo.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "gpt-image-2.5-sunburst medium 2048 transparent",
+        "promptSha256": "7ba07afc9d1d8b6176784a061c1b255c9e8a2bec9f6d85ce872e0ca57f4fea69",
+        "sourceSha256": "07fdc3d08ca9f63c124c91e7ae1954ae97f84983c682b29fc23f0b71c08a60a6",
+        "ledgerTag": "bulk:xd3_d_wet_wash",
+        "visualTextCheck": {
+          "by": "GBDC source/contact review (no text/logos)",
+          "at": "2026-11-13",
           "result": "pass"
         }
       }

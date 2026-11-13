@@ -24,3 +24,8 @@ are recorded as `X0a-lib-sphere`, `X0a-lib-extrude-endpoint`, `X0a-lib-earcut` i
 IDs as the authority). Geometry tests retain their byte-level assertions.
 The old r160 `compileAsync` disposal guard is already present upstream in r186;
 it is not a fourth patch. Lighting compatibility belongs in game code (`js/post.js`).
+
+Fourth vendor edit, GBDCpinR: `three.module.js` `copyTextureToTexture` treats
+compressed arrays as 3D destinations and converts the destination format with
+its colour space, matching sRGB storage. The existing compressed 3D upload
+branch and all other copy branches are unchanged. Marker: `HPW r186 backport (GBDCpinR)`.
