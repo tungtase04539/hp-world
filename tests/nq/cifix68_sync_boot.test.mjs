@@ -23,7 +23,7 @@ function host(storage, request) {
     querySelector() { return null; }
   }
   const win = new EventTarget(), doc = new EventTarget(), hooks = new Set();
-  Object.assign(win, {CustomEvent, location: {hostname: 'example.org', search: '?nq2011=1'}});
+  Object.assign(win, {CustomEvent, location: {hostname: 'example.org', search: '?nq2011=1&nq2011sync=1'}});
   Object.assign(doc, {head: new Element(), body: new Element(), documentElement: {lang: 'vi'}, defaultView: win,
     createElement: tag => tag === 'canvas' ? makeCanvas(tag) : new Element(), querySelector: () => null});
   Object.assign(globalThis, {window: win, document: doc});
