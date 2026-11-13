@@ -1,0 +1,13 @@
+# R2b: NE ring-B upstream handoff
+
+Target contract: `hp.ring-b.sector/1`, quadrant `ne`, tile 450 m, playable radius 10000 m. This run is blocked before generation. No sector index or 183-cell payload has been published.
+
+The pinned base is `fcfceecdf2ff6e93d58dfa6e1137716461986da7`. OWN contains 183 sectors with `ring === 'B'`, `world !== 'out'`, `rMin > 6000`, `x >= 0`, `z < 0`, ordered by `(z,x)`. Its LF key-list SHA256 is `ca5ba2d62cf2ab6841c984e3b6ccc646b1f42149c66623d2fae38cb76fc1ab41`: 166 in-WORLD and 17 partial-WORLD. It is disjoint from every committed ring-A owner; adding R1b's 13 B-border keys gives all 196 NE in/partial ring-B cells. Twenty OWN cells share an edge with R1b.
+
+`buildRingASector` currently accepts `{input,out,scratch}` and validates an `hp.ring-a.input/1` attachment and the fixed 6 km selection. The requested one-cell `{ownedKeys:['0,-15'],ring:'B',out,scratch}` call rejects the missing `input`; it cannot serve as an owned-key ring-B builder. The fallback shared `measureCell` path accepts the B region but initializes `meshes:{}` and `alleys:[]`. Its empty-square fixture at `0,-15` passes deep `hp.gfx.cityx/1` validation while retaining no ground mesh. Deep schema validity therefore cannot certify the full-square terrain/roads/water/bridges required by R2b. Owner: XB8c1. R1b documents this building-only limitation in `docs/R1b_REPORT.md`.
+
+R1b's `hp.ring-a.seams/1` inventory has 120 ports facing OWN: 60 graph, 16 road and 44 alley ports. All record 2D points; none records a height. Neither that inventory nor `docs/ring/R1_NE.md` records endpoint/height tolerances. Matching the required 6 km endpoint heights and citing their recorded tolerance is blocked. Owner: R1b. Exact port IDs are retained in the job evidence `upstream-probe.json` and `seam.json`.
+
+Run the minimal reproducer with plain `node --test tests/ring_b_ne.test.mjs` or with `--import ./tests/net/register.mjs`. Coverage must fail with `R2b missing 183 of 183 owned keys` until the deliverable exists. The two upstream assertions identify missing XB8c1 ground and R1b seam heights. They are intentional red handoff fixtures, not waived gates.
+
+TASK 1 requires NO-GO when the shared capability is missing and forbids a copied generator. This checkpoint adds the test and documentation only. It does not supply `buildRingBSector`, sector data, reverse obligations, cost measurements, mix certification, partial-WORLD height fallbacks, or R2e stream rows. A follow-up needs the shared full-square/deck path and recorded R1b seam heights/tolerances before the two independent 183-cell builds can start. The intended index must inventory every external payload file using decompressed LF-normalized SHA256 and remain at most 4 MiB.
