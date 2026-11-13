@@ -33,6 +33,9 @@ mean lock max <=1.10 BASE per area/tier/minutes; unchanged D comparator and
 DBP T3 seed3 must pass. Zero-activation cells must have identical raw scalars.
 No new frozen-observer event per cell; walker overlap zero; no new kill.
 Six interleaved CPU pairs, T1 seed1: median update ms <=+5%.
+CPU metric: median of six per-run means, each averaging the three original
+traffic_cpu_ab.mjs centres equally (four simulation minutes per centre).
+No matrix runs during CPU measurement.
 Host test override: test_select.mjs --base noibo --run plus new failing-first
 tests; no full repository or wildcard traffic suite.
 A6 functional GPU checks may be ENV-BLOCKED; page errors, wrong GPU or
