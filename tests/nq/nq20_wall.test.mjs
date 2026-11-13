@@ -40,7 +40,11 @@ const sha = ops => createHash('sha256').update(JSON.stringify(ops)).digest('hex'
 function context() {
   const ops = [], text = [];
   const measure = s => 9 * [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(s)].length;
-  const ctx = new Proxy({ ops, text, measureText: s => ({ width: measure(s) }), fillText(s, x, y, maxW) { text.push({ s, x, y, maxW, font: ctx.font }); ops.push(['text', s, x, y, maxW]); } }, {
+  const ctx = new Proxy({ ops, text, measureText: s => ({ width: measure(s) }), fillText(s, x, y, maxW) {
+    const fontPx = Number(/([\d.]+)px/.exec(ctx.font)[1]), metrics = ctx.measureText(s);
+    text.push({ s, x, y, maxW, font: ctx.font, fontPx, baseline: ctx.textBaseline, inkTop: y - (metrics.actualBoundingBoxAscent ?? 0), inkBottom: y + (metrics.actualBoundingBoxDescent ?? fontPx) });
+    ops.push(['text', s, x, y, maxW]);
+  } }, {
     get(target, key) { if (key in target) return target[key]; return (...args) => ops.push([key, ...args]); },
     set(target, key, value) { target[key] = value; ops.push(['set', key, value]); return true; }
   });
@@ -191,6 +195,55 @@ owned('NQ20 drawing caps panels marks and ellipsis and has a stable operation ha
   const ctx = context(); drawWall(ctx, { w: 512, h: 256, panels: wall.groupByKhoa([{ kind: 'free', text: 'Em nhớ mái trường. '.repeat(7).trim(), khoa: '1990–1993', at }], []), lang: 'vi', tier: 0 });
   const lines = ctx.text.filter(row => row.font.includes('400 ')); assert.equal(lines.length, 4); assert.ok(lines.at(-1).s.endsWith('…')); for (const row of lines) assert.ok(ctx.measureText(row.s).width <= row.maxW);
 });
+
+for (const lengths of [[1, 1, 1, 1], [4, 4, 4, 4], [1, 4, 1, 4]]) {
+  owned('NQ20FU signature clearance and panel bounds for ' + lengths.join('/') + ' lines at every tier', async t => {
+    const { drawWall, WALL_TEX } = await drawing();
+    const long = 'Em nhớ mái trường và lời thầy cô dạy. '.repeat(4).slice(0, 140).trim();
+    for (const tier of [0, 1, 2, 3]) {
+      const [w, h] = WALL_TEX[tier], ctx = context();
+      // Model tall Vietnamese accents (Metal measured 0.334 em above top).
+      // Font-relative widths keep the one/four-line cases identical at all tiers.
+      ctx.measureText = s => {
+        const px = Number(/([\d.]+)px/.exec(ctx.font)[1]);
+        return { width: [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(s)].length * px, actualBoundingBoxAscent: ctx.font.startsWith('400 ') ? .35 * px : 0, actualBoundingBoxDescent: 1.03 * px };
+      };
+      const panels = Array.from({ length: 8 }, (_, i) => ({ khoa: (1950 + i * 5) + '–' + (1953 + i * 5), marks: lengths.map(n => ({ kind: 'free', text: n === 1 ? 'Ấm.' : long })) }));
+      drawWall(ctx, { w, h, panels, lang: 'vi', tier });
+      const rects = ctx.ops.filter(op => op[0] === 'strokeRect').map(([, x, y, width, height]) => ({ x, y, width, height }));
+      assert.equal(rects.length, 8);
+      let minGap = Infinity;
+      for (const rect of rects) {
+        const rows = ctx.text.filter(row => row.x >= rect.x && row.x < rect.x + rect.width && row.y >= rect.y && row.y < rect.y + rect.height);
+        const signatures = rows.filter(row => row.font.startsWith('500 '));
+        assert.equal(signatures.length, 4, 'T' + tier + ': all four marks fit even with four lines each');
+        for (const row of rows) {
+          assert.equal(row.baseline, 'top');
+          assert.ok(row.y + row.fontPx <= rect.y + rect.height + 1e-8, 'text bottom inside panel');
+          const width = [...new Intl.Segmenter('vi', { granularity: 'grapheme' }).segment(row.s)].length * row.fontPx;
+          assert.ok(row.x + Math.min(width, row.maxW) <= rect.x + rect.width + 1e-8, 'text right inside panel');
+          assert.ok(row.inkTop >= rect.y && row.inkBottom <= rect.y + rect.height + 1e-8, 'accent ink inside panel');
+        }
+        let previous;
+        for (const [i, signature] of signatures.entries()) {
+          const lines = rows.filter(row => row.font.startsWith('400 ') && row.y < signature.y && (!previous || row.y > previous.y));
+          assert.equal(lines.length, lengths[i], 'T' + tier + ': own line count');
+          const last = lines.at(-1), ownGap = signature.y - (last.y + last.fontPx);
+          assert.ok(ownGap >= -1e-8 && ownGap <= .5 * last.fontPx, 'signature directly below its own last line');
+          assert.ok(signature.inkTop >= last.inkBottom, 'signature ink below its own last line');
+          if (previous) {
+            const gap = lines[0].y - (previous.y + previous.fontPx);
+            minGap = Math.min(minGap, gap / lines[0].fontPx);
+            assert.ok(gap + 1e-8 >= .3 * lines[0].fontPx, 'T' + tier + ': minimum signature-to-next-mark gap');
+            assert.ok(lines[0].inkTop - previous.inkBottom + 1e-8 >= .3 * lines[0].fontPx, 'T' + tier + ': minimum clearance includes tall Vietnamese accents');
+          }
+          previous = signature;
+        }
+      }
+      t.diagnostic('NQ20FU_CLEARANCE ' + JSON.stringify({ tier, lengths, panels: rects.length, signatures: 32, minGapInMarkFonts: minGap }));
+    }
+  });
+}
 
 owned('NQ20 real Three wall stays within budget and disposes every resource once', async t => {
   const THREE = await import('../../lib/three.module.js'); const { measure } = await import('../../js/nq/kit.js');
