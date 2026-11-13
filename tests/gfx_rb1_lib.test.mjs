@@ -2,6 +2,7 @@ await import('./net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 
 const {BUDGET,PROFILES,SHARES}=await import('../js/gfx/budget.js');
 const policy=await import('../js/horizon_policy.js');
@@ -96,13 +97,13 @@ test('RB1 window arrangement retains all sampled masks and exact tangencies',asy
 
 test('RB1 Darwin resource census tolerates only vanished transient worker files and restores fs',async()=>{
   const {withScaleResourceAdapter}=await import('../tools/gfx/rb1_cpu.mjs');
-  const scaleDir='/owned/scale',payload=scaleDir+'/work/payloads',enoent=()=>Object.assign(new Error('vanished'),{code:'ENOENT'});
+  const scaleDir=path.resolve('/owned/scale'),J=(...a)=>path.join(...a),payload=J(scaleDir,'work','payloads'),enoent=()=>Object.assign(new Error('vanished'),{code:'ENOENT'});
   const entry=(name,dir=false)=>({name,isDirectory:()=>dir});
   let missingCheckpoint=false;
   const io={
     statfsSync:()=>({blocks:100,bfree:99,bsize:4096}),readFileSync:()=>{throw Error('outside adapter');},
-    readdirSync:file=>{if(file===scaleDir)return [entry('checkpoint'),entry('work',true)];if(file===scaleDir+'/work')return [entry('payloads',true)];if(file===payload)return [entry('gone'),entry('gone-dir',true)];if(file===payload+'/gone-dir')throw enoent();throw Error('unexpected read');},
-    lstatSync:file=>{if(file.startsWith(payload+'/')||missingCheckpoint&&file===scaleDir+'/checkpoint')throw enoent();return {blocks:file===scaleDir+'/checkpoint'?16:0};},
+    readdirSync:file=>{if(file===scaleDir)return [entry('checkpoint'),entry('work',true)];if(file===J(scaleDir,'work'))return [entry('payloads',true)];if(file===payload)return [entry('gone'),entry('gone-dir',true)];if(file===J(payload,'gone-dir'))throw enoent();throw Error('unexpected read');},
+    lstatSync:file=>{if(file.startsWith(payload+path.sep)||missingCheckpoint&&file===J(scaleDir,'checkpoint'))throw enoent();return {blocks:file===J(scaleDir,'checkpoint')?16:0};},
   };
   const original={...io};
   await withScaleResourceAdapter({scaleDir,fsModule:io,platform:'darwin'},async()=>{const sample=io.statfsSync('/work');assert.equal((sample.blocks-sample.bfree)*sample.bsize,8192);assert.ok(Number(io.readFileSync('/sys/fs/cgroup/memory.current'))>0);});
