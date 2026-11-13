@@ -3,6 +3,14 @@ import { lang } from '../i18n.js';
 import { streetEventsAt, streetScheduleForDay } from '../shared/v2/world/street.js';
 import { zoneOf } from '../shared/v2/world/objects.js';
 import { gameTime, gameHourFloat } from '../shared/v2/clock.js';
+import worldCopy from '../../content/v2/world_copy.json' with { type: 'json' };
+import eventCopy from '../../content/v2/events.json' with { type: 'json' };
+import objectCopy from '../../content/v2/objects.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
+
+const COPY = contentTable(worldCopy, 'content/v2/world_copy.json');
+const EVENTS = contentTable(eventCopy, 'content/v2/events.json');
+const OBJECTS = contentTable(objectCopy, 'content/v2/objects.json');
 
 export const localText = value => typeof value === 'string' ? value : value?.[lang] ?? value?.vi ?? '';
 export function copyText(tables, group, key, vars = {}) {
@@ -21,6 +29,19 @@ export function eventPresentation(tables, event, nowMs) {
   const lead = fill(variant?.lead) || localText(tables.events.rows.find(r => r.id === event.type)?.title);
   const position = tables.events.positions?.find(p => p.typeId === event.type && p.zone === event.zone);
   return { ...event, label: lead, lead, tail: fill(variant?.tail), benefit: fill(variant?.benefit), position: position ? { x: position.x, z: position.z, id: position.id, label: lead, kind: 'event' } : null, icon: eventIcon(event.type) };
+}
+
+// Keep marker state serializable; the painter mints from these canonical keys.
+export function eventLabelRef(tables, event) {
+  const copy = !!tables.world_copy?.variants?.length;
+  const variants = copy ? tables.world_copy.variants : tables.events?.variants || [];
+  const options = variants.filter(v => v.typeId === event.type);
+  const variant = options[hash(event.id) % options.length];
+  if (localText(variant?.lead)) {
+    const index = (copy ? COPY : EVENTS).variants.findIndex(v => v.id === variant.id);
+    return { table: copy ? 'copy' : 'events', key: ['variants', index, 'lead'] };
+  }
+  return { table: 'events', key: ['rows', EVENTS.rows.findIndex(r => r.id === event.type), 'title'] };
 }
 
 /** Exact adjacency of the shared seed Voronoi cells inside the playable disc.
@@ -100,9 +121,12 @@ export function drawWorldMarkers(rows, draw, { shape = 'circle', limit = Infinit
       const glyph=icons?.image?.(p.icon,shape==='diamond'?'#243233':'#FFF6E6');
       if(glyph)o.drawImage(glyph,p.sx-9,p.sy-9,18,18);
       if (draw.large) {
-        const label=p.label||'', maxWidth=Math.max(1,draw.width-12), width=Math.min(maxWidth,o.measureText?.(label)?.width??label.length*7);
+        const ref = p.labelRef;
+        const label = ref.table === 'copy' ? contentText(COPY, ref.key, lang)
+          : ref.table === 'events' ? contentText(EVENTS, ref.key, lang) : contentText(OBJECTS, ref.key, lang);
+        const maxWidth=Math.max(1,draw.width-12), width=Math.min(maxWidth,o.measureText?.(uiPlain(label))?.width??uiPlain(label).length*7);
         const x=Math.max(6+width/2,Math.min(draw.width-6-width/2,p.sx));
-        o.fillStyle = '#243233'; o.fillText(label,x,Math.min(draw.height-8,p.sy+26),maxWidth);
+        o.fillStyle = '#243233'; drawUiText(o,label,x,Math.min(draw.height-8,p.sy+26),maxWidth);
       }
     }
     if (pulse && p.count === 1) { o.beginPath(); o.arc(p.sx, p.sy, 20 + (realNow % 1000) / 1000 * 5, 0, Math.PI * 2); o.strokeStyle = '#F6B93B'; o.stroke(); }
@@ -163,7 +187,7 @@ export function startStreetEvents(ctx, { hooks = { on }, document: doc = globalT
   const reduced = () => ctx.tier <= 1 || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
   ctx.map.registerLayer('v2events', { label: copyText(ctx.tables, 'layers', 'events'), enabled: true, draw(draw) {
     const active = controller.active(), quota = markerQuota(ctx.tables, active.length, ctx.tier);
-    return drawWorldMarkers(active.filter(e => e.position).map(e => ({ ...e.position, id: e.id, icon:e.icon, label:e.lead })), draw, { shape: 'diamond', limit: quota.events, pulse: !reduced(), realNow: realNow(), icons:ctx.icons });
+    return drawWorldMarkers(active.filter(e => e.position).map(e => ({ x:e.position.x, z:e.position.z, kind:e.position.kind, id:e.id, icon:e.icon, labelRef:eventLabelRef(ctx.tables, e) })), draw, { shape: 'diamond', limit: quota.events, pulse: !reduced(), realNow: realNow(), icons:ctx.icons });
   } });
   const off = hooks.on('frame', () => controller.tick());
   controller.tick();

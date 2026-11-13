@@ -7,7 +7,7 @@ import { SERVICE_DESIGN, RIVER_FISH } from '../../shared/v2/jobs/service/design.
 import { FishKinematics } from '../../hobby/fish_sim.js';
 
 const limit = (t, beat, grade) => t.tolerances[beat][grade].predicates.find(p => p.metric === 'timingErrorMs')?.value;
-const band = (t, grade) => t.tolerances.power[grade].predicates.find(p => p.metric === 'powerRatio');
+const powerWindow = (t, grade) => t.tolerances.power[grade].predicates.find(p => p.metric === 'powerRatio');
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 // Leaf-owned view copy. IDs, task data and recorder payloads stay in their
 // original form; the shared frame owns its feedback and settings labels.
@@ -218,8 +218,8 @@ export function mountFisher(options) {
   const previousFocus=doc.activeElement;frame.own(()=>previousFocus?.focus?.());
   const view=make('section','g6-fish-view'),label=make('p','g6-fish-placeholder',copy.line('location',{place:copy.word(task.boat?'boat':'shore'),water:task.spot.water})),hint=make('p','g6-fish-hint'),gauge=make('aside','g6-fish-gauges'),ring=make('div','g6-fish-ring'),ringWord=make('strong','g6-fish-ring-word'),needle=make('i','g6-fish-needle');
   ring.append(needle,ringWord);gauge.setAttribute('data-service-slot','gaugeSide');gauge.setAttribute('aria-label',copy.word('gauges'));hint.setAttribute('role','status');view.append(label,ring);frame.body.append(view,hint,gauge);
-  const powerBand=band(task,'perfect'),goodPower=band(task,'good');
-  const tolerance=make('p','g6-fish-tolerances',copy.line('tolerances',{powerMin:copy.number(Math.round(powerBand.min*100)),powerMax:copy.number(Math.round(powerBand.max*100)),goodMin:copy.number(Math.round(goodPower.min*100)),goodMax:copy.number(Math.round(goodPower.max*100)),spreadPerfect:copy.number(limit(task,'spread','perfect')),spreadGood:copy.number(limit(task,'spread','good')),pullPerfect:copy.number(limit(task,'pull','perfect')),pullGood:copy.number(limit(task,'pull','good'))}));gauge.append(tolerance);
+  const perfectPower=powerWindow(task,'perfect'),goodPower=powerWindow(task,'good');
+  const tolerance=make('p','g6-fish-tolerances',copy.line('tolerances',{powerMin:copy.number(Math.round(perfectPower.min*100)),powerMax:copy.number(Math.round(perfectPower.max*100)),goodMin:copy.number(Math.round(goodPower.min*100)),goodMax:copy.number(Math.round(goodPower.max*100)),spreadPerfect:copy.number(limit(task,'spread','perfect')),spreadGood:copy.number(limit(task,'spread','good')),pullPerfect:copy.number(limit(task,'pull','perfect')),pullGood:copy.number(limit(task,'pull','good'))}));gauge.append(tolerance);
   const status=make('p','g6-fish-status'),lanes=make('div','g6-fish-lanes');gauge.append(status,lanes);
   const laneNodes=task.slots.map((slot,i)=>{const l=make('div','g6-fish-lane'),word=make('span','',copy.line('lane_owner',{lane:copy.number(i+1),owner:copy.word(slot.id===task.role?'you':slot.npc?'npc':'teammate')})),marker=make('i','g6-fish-marker');l.setAttribute('data-lane',String(i));l.append(word,marker);lanes.append(l);return{l,marker};});
   const controls=make('div','g6-fish-controls'),main=button('cast',copy.word('cast')),read=button('read_water',copy.word('read_water'),'g6-secondary'),retrieve=button('retrieve',copy.word('retrieve'),'g6-secondary'),finish=button('complete',copy.word('complete'),'g6-secondary'),cameraButton=button('camera',copy.word('camera'),'g6-secondary');
