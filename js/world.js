@@ -20033,7 +20033,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     plaza.receiveShadow = true; plaza.name = 'lm_opera_square_paving';
     scene.add(plaza);
     const white2 = mat(0xfdf6e0);
-    const outer = new THREE.CylinderGeometry(5, 5, 1.08, 24, 1, true); outer.translate(0, .54, 0);
+    const outer = new THREE.CylinderGeometry(5, 5, 1.08, 32, 1, true); outer.translate(0, .54, 0);
     const coping = new THREE.RingGeometry(4.4, 5.4, 24); coping.rotateX(-Math.PI / 2); coping.translate(0, 1.08, 0);
     const inner = new THREE.CylinderGeometry(4.4, 4.4, 1.08, 24, 1, true); inner.translate(0, .54, 0);
     // Lát trong hướng vào lòng bể; giữ một geometry/vật liệu trắng để gộp tĩnh như cũ.

@@ -190,7 +190,7 @@ test('OPSQFUF basin keeps one white merged mesh with smooth stem normals and few
   const pool=meshes[0],g=pool.geometry;
   assert.equal(pool.name,'opera_fountain_basin');assert.equal(pool.material.color.getHex(),0xfdf6e0);
   assert.ok(!pool.userData.noMerge&&!pool.userData.dyn);assert.ok(!g.attributes.color);
-  assert.ok(g.index.count/3<=688,`basin triangle budget: ${g.index.count/3}`);
+  assert.ok(g.index.count/3<=704,`basin triangle budget: ${g.index.count/3}`);
   const sg=context.stemGeometry,p=sg.attributes.position,n=sg.attributes.normal;
   assert.equal(sg.parameters.radialSegments,16);
   let stem=0;
