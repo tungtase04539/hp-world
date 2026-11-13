@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {cgroupProcs,fixtureMemory} from '../nx80/memory.mjs';
 
 export const root=fileURLToPath(new URL('../../../',import.meta.url));
 export const originals=['tests/gfx_xb1_gate.test.mjs','tests/gfx_xb1_kits.test.mjs','tests/gfx_xb5b2_contract.test.mjs'];
@@ -35,17 +36,19 @@ function processTable(){
   try{
    const stat=fs.readFileSync('/proc/'+id+'/stat','utf8'),tail=stat.slice(stat.lastIndexOf(')')+2).split(' ');
    const status=fs.readFileSync('/proc/'+id+'/status','utf8'),rss=Number(status.match(/^VmRSS:\s+(\d+)/m)?.[1]||0)*1024;
-   found.push({pid:Number(id),ppid:Number(tail[1]),group:Number(tail[2]),state:tail[0],rss});
+   found.push({pid:Number(id),ppid:Number(tail[1]),group:Number(tail[2]),state:tail[0],start:tail[19],rss});
   }catch{}
  }
  return found;
 }
 function processes(group){return processTable().filter(p=>p.group===group);}
-function ownedTree(groups){
- const table=processTable(),pids=new Set(table.filter(p=>groups.includes(p.group)).map(p=>p.pid));
+function ownedTree(groups,tracked=new Map()){
+ const table=processTable(),pids=new Set(table.filter(p=>groups.includes(p.group)||tracked.get(p.pid)===p.start).map(p=>p.pid));
  let added=true;
  while(added){added=false;for(const p of table)if(pids.has(p.ppid)&&!pids.has(p.pid)){pids.add(p.pid);added=true;}}
- return table.filter(p=>pids.has(p.pid));
+ const members=table.filter(p=>pids.has(p.pid));
+ for(const p of members)tracked.set(p.pid,p.start);
+ return members;
 }
 async function stopOwned(child,close){
  const until=performance.now()+6000;
@@ -77,15 +80,18 @@ export async function runFile(file,{label=file.replaceAll('/','_'),out,env={},co
  const events=path.join(out,label+'.events.jsonl'),tapFile=path.join(out,label+'.tap'),resourceFile=path.join(out,label+'.resources.jsonl');
  fs.writeFileSync(events,'');const tapFd=fs.openSync(tapFile,'w'),resFd=fs.openSync(resourceFile,'w');
  const args=command(file),started=performance.now(),child=spawn(process.execPath,args,{cwd:root,env:cleanEnv({...env,TMPDIR:temp,NX82_EVENTS:events}),detached:true,stdio:['ignore',tapFd,tapFd]});
- const pids=new Set(),childPids=new Set();let rssPeak=0,cgroupPeak=0,expired=false,forced=false,closed=false,spawnError=null;
+ const pids=new Set(),childPids=new Set(),childOwned=new Map(),fixtureOwned=new Map();let cgroupShared=false,cgroupSoleTenantPeak=0,rssPeak=0,cgroupPeak=0,expired=false,forced=false,closed=false,spawnError=null;
  child.on('error',e=>{spawnError=e.message;});
  const sample=()=>{
-  const childTree=ownedTree([child.pid]);for(const p of childTree)childPids.add(p.pid);
-  const tree=[...childTree,...(fixture?ownedTree([fixture.pid]):[])];for(const p of tree)pids.add(p.pid);
+  const childTree=ownedTree([child.pid],childOwned);for(const p of childTree)childPids.add(p.pid);
+  const tree=[...childTree,...(fixture?ownedTree([fixture.pid],fixtureOwned):[])];for(const p of tree)pids.add(p.pid);
   const rss=tree.reduce((a,p)=>a+p.rss,0);rssPeak=Math.max(rssPeak,rss);
   const memory=Object.fromEntries(['memory.current','memory.peak','memory.events','memory.max'].map(n=>[n,readValue(cgroup+n)]));
+  const cgroupPids=cgroupProcs(),scoped=fixtureMemory(tree,cgroupPids,memory['memory.current']);
+  cgroupShared ||= scoped.cgroupShared;
+  if(scoped.cgroupSoleTenantCurrent!==null)cgroupSoleTenantPeak=Math.max(cgroupSoleTenantPeak,scoped.cgroupSoleTenantCurrent);
   if(memory['memory.current']!==null)cgroupPeak=Math.max(cgroupPeak,Number(memory['memory.current']));
-  fs.writeSync(resFd,JSON.stringify({at:performance.now()-started,tree,rss,memory})+'\n');
+  fs.writeSync(resFd,JSON.stringify({at:performance.now()-started,tree,rss,memory,cgroupPids,...scoped})+'\n');
  };
  const before=readValue(cgroup+'memory.events');sample();const poll=setInterval(sample,100);
  const kill=signal=>{if(!closed){forced=true;try{process.kill(-child.pid,signal);}catch(e){if(e.code!=='ESRCH')throw e;}}};
@@ -120,7 +126,7 @@ export async function runFile(file,{label=file.replaceAll('/','_'),out,env={},co
  }
  const temporaryEntries=fs.readdirSync(temp),tap=fs.readFileSync(tapFile,'utf8'),workerEvents=fs.readFileSync(events,'utf8').trim().split('\n').filter(Boolean).map(l=>JSON.parse(l));
  fs.rmSync(scratch,{recursive:true,force:true});
- const row={file,label,contended,contention,fixtureResult,command:[process.execPath,...args],digest:digest().sha256,pid:child.pid,pids:[...pids],...result,spawnError,deadlineMs,expired,forced,durationMs:performance.now()-started,scratch,scratchRemoved:!fs.existsSync(scratch),temporaryEntries,survivors,rssPeak,cgroupSamplePeak:cgroupPeak,cgroupEventsBefore:before,cgroupEventsAfter:readValue(cgroup+'memory.events'),telemetry:{processTree:'Linux /proc process groups and recursive descendants; 100 ms samples',cgroup:readValue(cgroup+'memory.current')===null?'unavailable':'cgroup v2; peak is cumulative'},inventory:inventory(tap),tapFile,events,resourceFile};
+ const row={file,label,contended,contention,fixtureResult,command:[process.execPath,...args],digest:digest().sha256,pid:child.pid,pids:[...pids],...result,spawnError,deadlineMs,expired,forced,durationMs:performance.now()-started,scratch,scratchRemoved:!fs.existsSync(scratch),temporaryEntries,survivors,rssPeak,cgroupSamplePeak:cgroupPeak,cgroupShared,cgroupSoleTenantPeak,cgroupEventsBefore:before,cgroupEventsAfter:readValue(cgroup+'memory.events'),telemetry:{processTree:'Linux /proc process groups and recursive descendants; 100 ms samples',cgroup:readValue(cgroup+'memory.current')===null?'unavailable':'cgroup v2; peak is cumulative'},inventory:inventory(tap),tapFile,events,resourceFile};
  fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify(row,null,2)+'\n');
  return {...row,tap,workerEvents};
 }
@@ -133,7 +139,9 @@ export function validate(row,wanted=expected[row.file]){
  assert.equal(row.inventory.counts.tests,row.inventory.names.length,'partial TAP inventory');
  assert.equal(row.inventory.counts.fail,0);assert.equal(row.inventory.counts.cancelled,0);assert.equal(row.inventory.counts.todo,0);
  if(wanted)assert.deepEqual(row.inventory,wanted,'named TAP inventory changed');
- assert.ok(row.cgroupSamplePeak<=6656*1024*1024,'cgroup memory budget');
+ assert.ok(row.rssPeak<=6656*1024*1024,'cgroup memory budget');
+ assert.ok(row.cgroupSoleTenantPeak<=6656*1024*1024,'cgroup memory budget');
+ if(!row.cgroupShared)assert.ok(row.cgroupSamplePeak<=6656*1024*1024,'cgroup memory budget');
  if(row.cgroupEventsBefore!==null&&row.cgroupEventsAfter!==null)assert.equal(row.cgroupEventsAfter,row.cgroupEventsBefore,'cgroup memory events increased');
 }
 export function reaped(row){
