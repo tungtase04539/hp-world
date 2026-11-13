@@ -200,8 +200,21 @@ export function isLoadedAppContent({text='',elementCount=0,busy=false}={}) {
     'Opening the page…','Đang mở trang…','Loading Journal…','Đang tải Sổ…',
     'Loading fleet…','Đang tải đội xe…','Loading home…','Đang tải nhà…',
     'Opening stamp book…','Đang mở sổ tem…','Opening the story…','Đang mở truyện…',
+    'Opening your album…','Đang mở sổ…',
     'Opening conversation…','Đang mở cuộc trò chuyện…'].some(copy=>text.includes(copy))&&
     !/(?:^|\n)(?:Loading|Đang tải)(?:\n|$)/.test(text);
+}
+
+/** Only actual visible text-node measurements prove facts coverage. An authored
+ * paragraph containing a similar sentence is a different production consumer. */
+export function probeRenderedFacts(facts, locale, measurements) {
+  const normal=value=>String(value??'').replace(/\s+/g,' ').trim();
+  const expected=facts.map(f=>typeof f==='string'?f:f?.[locale]);
+  const matches=expected.filter(t=>typeof t==='string'&&normal(t)).map(text=>({text,
+    selectors:[...new Set(measurements.filter(m=>m.visible!==false&&normal(m.text)===normal(text)).map(m=>m.selector))]}));
+  const missing=matches.filter(m=>!m.selectors.length).map(m=>m.text);
+  const untranslated=expected.filter(t=>typeof t!=='string'||!normal(t)).length;
+  return {complete:expected.length>0&&!missing.length&&!untranslated,expected,matches,missing,untranslated};
 }
 
 export function validateMatrix(report) {
@@ -226,13 +239,63 @@ export function validateMatrix(report) {
     for(const job of cell.catalogJobs||[])if(!coverage.some(r=>r.cell===id&&r.surface==='job-card:'+job.id&&r.state.jobId===job.id&&r.status==='measured'))errors.push('Job omitted '+id+':'+job.id);
     for(const detail of cell.soloFixture?.details||[]){
       if(!coverage.some(r=>r.cell===id&&r.surface==='so-detail:'+detail.id&&r.status==='measured'))errors.push('Sổ detail omitted '+id+':'+detail.id);
-      if(detail.facts?.length&&!(cell.expected||[]).includes('so-facts:'+detail.id))errors.push('Translated Sổ facts are not rendered '+id+':'+detail.id);
+      if(detail.facts?.length){
+        const row=coverage.find(r=>r.cell===id&&r.surface==='so-facts:'+detail.id);
+        if(!(cell.expected||[]).includes('so-facts:'+detail.id)||row?.status!=='measured'||
+          !probeRenderedFacts(detail.facts,locale,(row?.loadedContent||[]).map(text=>({text,selector:row.selectors?.[0]}))).complete)
+          errors.push('Translated Sổ facts are not rendered '+id+':'+detail.id);
+      }
     }
   }
-  for (const f of report.findings || []) if (!f.confirmed || !f.screenshot || !f.replay || !f.measurement)
-    errors.push('Unconfirmed/incomplete finding ' + f.id);
+  // Expanded/scroll observations and late counterparts also count, even when a
+  // future collector forgets to add them to the initial expected inventory.
+  for(const row of coverage){
+    if(row.status!=='measured')errors.push('Coverage failure '+row.cell+':'+row.surface+': '+(row.coverageReason||'unmeasured surface'));
+    else if(!row.elements||!row.selectors?.length||!row.loadedContent?.length)errors.push('Empty measured observation '+row.cell+':'+row.surface);
+  }
+  for (const f of report.findings || []) {
+    if (!f.confirmed || !f.screenshot || !f.replay || !f.measurement)errors.push('Unconfirmed/incomplete finding ' + f.id);
+    for(const locale of ['vi','en']){
+      if(typeof f.textByLocale?.[locale]!=='string'||!f.textByLocale[locale].trim())errors.push('Unobserved '+locale+' counterpart '+f.id);
+      else if(!f.localePairEvidence?.[locale]?.some(packet=>coverage.some(row=>row.rawMeasurementId===packet&&
+        (row.locale||cells.find(c=>c.id===row.cell)?.locale)===locale&&row.loadedContent?.includes(f.textByLocale[locale]))))
+        errors.push('Missing measured '+locale+' counterpart packet '+f.id);
+    }
+  }
   errors.push(...(report.errors || []).map(e => typeof e === 'string' ? e : JSON.stringify(e)));
   return {complete: errors.length === 0, errors};
+}
+
+/** The contract status is derived from coverage, separately from UI defects. */
+export function renderAuditReport(report,{evidenceDir='.',verification=''}={}) {
+  const validation=validateMatrix(report),escape=value=>String(value??'').replaceAll('|','\\|').replaceAll('\n','<br>');
+  const link=file=>'['+escape(file)+']('+path.join(evidenceDir,file)+')';
+  const gaps=(report.coverage||[]).filter(r=>r.status!=='measured');
+  const lines=['# NX132 — Vietnamese / English overflow audit (NYBhF)','',
+    'auditResult: '+(report.auditResult||'INCOMPLETE'),'',
+    'Coverage: '+(validation.complete?'COMPLETE':'INCOMPLETE')+'. Product overflow findings remain audit findings; no runtime or CSS change is included.','',
+    '- Source SHA: `'+(report.sourceSha||'fixture')+'`.',
+    '- Native renderer: '+escape(report.browser?.renderer||'fixture')+'.',
+    '- Machine/browser: '+escape(JSON.stringify(report.machine||{}))+' / '+escape(report.browser?.version||'fixture')+'.',
+    '- One native browser lifetime: '+(report.browser?.sessions??'fixture')+'. Desktop DPR1 is an engineering configuration; these captures are not physical-phone or performance measurements.',
+    '- Matrix and raw packets: '+link('matrix.json')+'; '+link(report.rawMeasurements?.file||'measurements.jsonl.gz')+'.','',
+    '| Cell | Tier / GPU | Registry routes | Coverage rows | Coverage failures | Findings | Overview |',
+    '|---|---|---:|---:|---:|---:|---|'];
+  for(const c of report.cells||[])lines.push('| '+escape(c.id)+' | '+c.tier+' / '+escape(c.gpu)+' | '+(c.registry?.routes?.length??0)+' | '+report.coverage.filter(r=>r.cell===c.id).length+' | '+gaps.filter(r=>r.cell===c.id).length+' | '+(report.findings||[]).filter(f=>f.cell===c.id).length+' | '+(c.overview?link(c.overview):'missing')+' |');
+  lines.push('','## Coverage failures','',gaps.length+' explicit rows remain. Full selectors, measured copy, profile state, attempted UI paths and source anchors are in matrix.json.','',
+    '| Cell / surface | Exact reason | Screenshot |','|---|---|---|');
+  for(const r of gaps)lines.push('| '+escape(r.cell+' / '+r.surface)+' | '+escape(r.coverageReason||r.state?.error)+' | '+(r.screenshot?link(r.screenshot):'see cell overview')+' |');
+  lines.push('','## Measured findings','',
+    'Strict width/ink comparisons use no pixel allowance. Each case was repeated immediately in the same browser. Intentional scroll viewports retain explicit reasons and individual text bounds. Atlas rows retain real metrics, allocated cells, projected bounds and native atlas images.','',
+    '| Case / surface / selector | VI / EN observed text | Required / available; axis | Screenshot / exact red replay |',
+    '|---|---|---|---|');
+  for(const f of report.findings||[])lines.push('| '+escape(f.id+' / '+f.cell+' / '+f.surface)+'<br>'+escape(f.selector)+' | '+escape(f.textByLocale?.vi||'[UNOBSERVED VI]')+'<br>'+escape(f.textByLocale?.en||'[UNOBSERVED EN]')+' | '+f.requiredWidth+' / '+f.availableWidth+'; '+escape(f.measurement?.axis)+' | '+link(f.screenshot)+'<br>`'+f.replay+'` |');
+  if(report.reviewedFindings)lines.push('','## Retained NYBh findings','',
+    report.reviewedFindings.count+' reviewed findings remain in '+link(report.reviewedFindings.file)+'. Their original source SHA is `'+report.reviewedFindings.sourceSha+'`; original matrix SHA-256 `'+report.reviewedFindings.originalSha256+'`. Screenshots and measurements are retained, and this historical snapshot is not a certificate for the current source.','',
+    '`NYBH_FINDINGS='+shellQuote(path.resolve(evidenceDir,report.reviewedFindings.file))+' node --test tests/qa/nx132_l10n_overflow.test.mjs` produces one red named subtest per reviewed finding.');
+  if(verification)lines.push('',verification.trim());
+  lines.push('',validation.complete?'STATUS: GO':'STATUS: NO-GO: '+gaps.length+' coverage failures; '+validation.errors.length+' coverage/validation errors.');
+  return lines.join('\n')+'\n';
 }
 
 // Idempotent teardown is shared by normal completion, errors and the signal
@@ -266,6 +329,13 @@ async function audit(out, fixtureOnly) {
     browser:{sessions:0}, cells:[], coverage:[], findings:[], errors:[], diagnostics:{pageErrors:[],consoleErrors:[],httpErrors:[],blocked:[]}};
   for (const file of ['js/phone/registry.js','js/jobs4/board.js','js/world_labels.js','js/i18n.js','tools/qa/mac/l10n_overflow.mjs'])
     report.sourceHashes[file] = sha(fs.readFileSync(path.join(ROOT,file)));
+  let reviewed;
+  if(process.env.NYBH_REVIEWED_FINDINGS){
+    const file=path.resolve(process.env.NYBH_REVIEWED_FINDINGS);reviewed=JSON.parse(fs.readFileSync(file,'utf8'));
+    if(reviewed.schema!==report.schema||!reviewed.findings?.length||reviewed.coverageCertificate!==false)throw Error('Expected an explicitly historical reviewed-findings snapshot');
+    report.reviewedFindings={file:path.relative(out,file),sha256:sha(fs.readFileSync(file)),count:reviewed.findings.length,
+      sourceSha:reviewed.sourceSha,originalSha256:reviewed.provenance.sourceSha256};
+  }
   let browser, server, release, context, launching, interrupted = false;
   const profile = path.join(out, 'browser-tmp'); fs.mkdirSync(profile);
   const rawZip=createGzip({level:6}),rawFile=path.join(out,'measurements.jsonl.gz');
@@ -389,18 +459,24 @@ async function audit(out, fixtureOnly) {
       const baseSurface=surface.replace(/\/scroll-\d+-\d+$/,'');
       for(const m of measured.measurements){
         const key=cell.viewport.width+'|'+baseSurface+'|'+m.textId;
-        const pair=textPairs.get(key)||{};(pair[cell.locale]||=new Set()).add(m.text);textPairs.set(key,pair);
+        const pair=textPairs.get(key)||{},texts=pair[cell.locale]||=new Map(),packets=texts.get(m.text)||new Set();
+        packets.add(rawMeasurementId);texts.set(m.text,packets);textPairs.set(key,pair);
       }
       const loadedContent=[...new Set(measured.measurements.map(r=>r.text))];
       const appReady=!surface.startsWith('phone:')||isLoadedAppContent({text:loadedContent.join(' '),elementCount:measured.elements});
+      const factProbe=state.requiredFacts?probeRenderedFacts(state.requiredFacts,cell.locale,measured.measurements):null;
       const row={cell:cell.id,surface,locale:cell.locale,viewport:cell.viewport,representation,selectors,state,
-        status:!measured.missing?.length&&measured.measurements.length&&appReady?'measured':'coverage-failure',
+        status:!measured.missing?.length&&measured.measurements.length&&appReady&&(!factProbe||factProbe.complete)?'measured':'coverage-failure',
         ...(!appReady?{coverageReason:'Visible production content is still pending; measurements are partial, not loaded coverage'}:{}),
         elements:measured.elements,loadedContent,accessibleLabels:measured.accessible||[],
         scrollViewports:[...new Map(measured.measurements.filter(r=>r.scrollReason).map(r=>[JSON.stringify(r.scrollViewport||r.selector),{selector:r.scrollViewport||r.selector,reason:r.scrollReason}])).values()],
         rawMeasurementId,rawSha256:sha(rawLine),measurementCount:measured.measurements.length,
         checks:{strictWidthComparisons:measured.measurements.length,defects:defects.length,
           atlasFontsReady:representation==='canvas-atlas'?measured.measurements.every(m=>m.atlasStats?.fontLoaded):null},missing:measured.missing||[]};
+      if(factProbe){
+        row.state={...state,factProbe};
+        if(!factProbe.complete)row.coverageReason='Normal Sổ entry opened and its real .so16-prose text was measured; requested facts[] has no matching visible text node. js/v2/so_view.js renderDetail reads row.body/brief or authored value.body, never facts[]. Profile entry confirmation cannot change that consumer.';
+      }
       report.coverage.push(row);
       if(defects.length){
         const shot='failure-'+sha(cell.id+'|'+surface+'|'+JSON.stringify(state)).slice(0,14)+'.jpg';
@@ -442,6 +518,17 @@ async function audit(out, fixtureOnly) {
         }
         await page.locator(selector).evaluate((root,i)=>{const owners=[root,...root.querySelectorAll('*')].filter(el=>{const c=getComputedStyle(el);return el.clientWidth>0&&el.clientHeight>0&&(/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight||/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth);});owners[i]?.scrollTo({top:0,left:0,behavior:'instant'});},i);
       }
+    }
+    async function expandPhoneDetails(page,cell,app,surface) {
+      for(let index=0;index<128;index++){
+        const summaries=page.locator('#phone details:not([open]) > summary');let control=null;
+        for(let i=0;i<await summaries.count();i++)if(await summaries.nth(i).isVisible()){control=summaries.nth(i);break;}
+        if(!control)return;
+        const label=await control.innerText();await control.scrollIntoViewIfNeeded();await control.click();
+        await waitForAppContent(page);
+        await scrollCapture(page,cell,surface+'/expanded-'+index,'#phone',{app,summary:label,state:'Normal visible details/summary activation in this tab'});
+      }
+      throw Error('More than 128 expandable sections: '+app);
     }
     async function worldRows(page,cell,labelId=null) {
       return page.evaluate(async({labelId})=>{
@@ -508,10 +595,23 @@ async function audit(out, fixtureOnly) {
         cell.expected=['hud/initial','hud/expanded','phone:home/initial',...cell.registry.routes.map(a=>'phone:'+a.id+'/initial'),...cell.catalogJobs.map(j=>'job-card:'+j.id),...cell.landmarks.map(l=>'world-label:'+l.id)];
         for(const app of cell.registry.unavailable){
           const surface='phone:'+app.id+'/initial';cell.expected.push(surface);
+          const attempt=await page.evaluate(async appId=>{
+            const registry=await import('/js/phone/registry.js');registry.openPhone();
+            const opened=registry.openPhone(appId),screen=document.querySelector('#phoneScreen');
+            return {opened,netPresent:!!window.__nybhGame.net,online:window.__nybhGame.net?.online===true,
+              screenHidden:screen.hidden,launcherEntries:[...document.querySelectorAll('#phoneHome [data-app]')].map(e=>e.dataset.app),
+              query:location.search,serverProfile:localStorage.getItem('hp3d.server'),
+              gate:'registry solo() = !game.net.online; routes phoneRouteController rejects online-only tabs/controllers'};
+          },app.id);
+          if(attempt.opened){cell.registry.routes.push(app);continue;}
+          const shot='unavailable-'+locale+'-'+view.width+'.jpg';
+          if(!fs.existsSync(path.join(out,shot)))await page.screenshot({path:path.join(out,shot),type:'jpeg',quality:65,scale:'css'});
           report.coverage.push({cell:id,surface,locale,viewport:view,representation:'dom',selectors:['#phoneScreen'],
-            status:'coverage-failure',elements:0,loadedContent:[],state:{app:app.id,mode:'solo',reason:app.reason},
-            coverageReason:'Registered controller has no available production UI in the permitted fresh solo profile'});
+            status:'coverage-failure',elements:0,loadedContent:[],screenshot:shot,state:{app:app.id,mode:'solo',attempt,
+              sourceAnchors:['js/phone/registry.js: solo, openPhone','js/phone/routes.js: phoneRouteController','js/server-config.js: resolveServer','js/net/net.js: goOnline, online getter']},
+            coverageReason:'Public openPhone('+app.id+') returned false. Browser profile/query data selects a server but does not create game.net.online; online mode requires the normal account/join flow. No permitted profile-only fixture supplies that authority. No controller flag, network object or runtime hook was replaced.'});
         }
+        await page.evaluate(async()=>{(await import('/js/phone/registry.js')).closePhone();});
         if(/swiftshader|llvmpipe|software/i.test(cell.gpu)||!/Apple|Metal/i.test(cell.gpu))throw Error('Real Apple GPU required: '+cell.gpu);
         cell.overview='overview-'+locale+'-'+view.width+'.jpg';await page.screenshot({path:path.join(out,cell.overview),type:'jpeg',quality:68,scale:'css'});
         await scrollCapture(page,cell,'hud/initial','#hud');
@@ -524,6 +624,34 @@ async function audit(out, fixtureOnly) {
           await scrollCapture(page,cell,'hud/menu','#hud-pc-menu',{state:'Existing desktop Escape menu opened'});
           await page.keyboard.press('Escape');
         }
+        // Loading a legacy scene from the EXISTING V2 notebook installs the
+        // production story mount. Do not manufacture game.mountStory or mount a
+        // detached component. The notebook's real Open scene button owns this.
+        const storySurface='phone:quests/story-activation';cell.expected.push(storySurface);
+        cell.storyActivation={before:cell.readinessHooks.mountStory,
+          controls:['#btnQuest3','#v2-story-book details[data-group="s_tuan_dau_linh"] > summary',
+            '#v2-story-book [data-quest-id="story.1.1"] button'],fixture:'Existing fresh solo profile; no story definition, clock, gameplay state or function changed'};
+        try{
+          await page.locator('#btnQuest3').scrollIntoViewIfNeeded();await page.locator('#btnQuest3').click();
+          await page.locator('#v2-story-book').waitFor({state:'visible',timeout:45000});
+          const group=page.locator('#v2-story-book details[data-group="s_tuan_dau_linh"]');
+          if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+          const scene=page.locator('#v2-story-book [data-quest-id="story.1.1"] button');
+          await scene.scrollIntoViewIfNeeded();await scene.click();
+          await page.waitForFunction(()=>typeof window.__nybhGame.mountStory==='function',null,{timeout:45000});
+          await waitForAppContent(page);
+          cell.storyActivation.after=await page.evaluate(()=>typeof window.__nybhGame.mountStory);
+          await scrollCapture(page,cell,storySurface,'#phone',{state:'Existing story notebook → First Week with Linh → Open scene',questId:'story.1.1'});
+          Object.assign(cell.readinessHooks,await page.evaluate(()=>({mountStory:typeof window.__nybhGame.mountStory,mountResidentGuide:typeof window.__nybhGame.mountResidentGuide})));
+        }catch(error){
+          cell.storyActivation.error=error.message.split('\n')[0];
+          report.coverage.push({cell:id,surface:storySurface,locale,viewport:view,representation:'dom',selectors:cell.storyActivation.controls,
+            status:'coverage-failure',elements:0,loadedContent:[],state:cell.storyActivation,
+            coverageReason:'Normal story notebook activation failed: '+cell.storyActivation.error});
+          await page.keyboard.press('Escape');
+        }
+        phase('story-activation',{cell:id,...cell.storyActivation});
+        await page.evaluate(async()=>{(await import('/js/phone/registry.js')).closePhone();});
         await page.evaluate(async()=>{(await import('/js/phone/registry.js')).openPhone();});
         await scrollCapture(page,cell,'phone:home/initial','#phone');
         const weatherStates=await page.evaluate(async()=>[...(await import('/js/weather.js')).STATES]);
@@ -582,6 +710,7 @@ async function audit(out, fixtureOnly) {
           await scrollCapture(page,cell,'phone:'+app.id+'/initial','#phone',{app:app.id,mode:'solo',data:'live production service/catalog'});
           const full=page.locator('#phone button[data-detent="full"][aria-pressed="false"]');
           if(await full.count()&&await full.isVisible()){await full.click();await scrollCapture(page,cell,'phone:'+app.id+'/full','#phone',{app:app.id,state:'Existing Full tray control activated'});}
+          await expandPhoneDetails(page,cell,app.id,'phone:'+app.id+'/initial');
           // Enumerate the actual tab/section controls after mount. Tabs are
           // activated through normal clicks; never remove hidden attributes.
           const tabs=await page.locator('#phone [role="tab"],#phone button[data-page],#phone button[data-job-filter]').evaluateAll(els=>els.filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map((e,i)=>({index:i,id:e.id,text:e.textContent,role:e.getAttribute('role'),page:e.dataset.page,filter:e.dataset.jobFilter,tab:e.dataset.tab,disabled:e.disabled||e.getAttribute('aria-disabled')==='true'})));
@@ -599,13 +728,7 @@ async function audit(out, fixtureOnly) {
             if(tab.disabled){await control.scrollIntoViewIfNeeded();await capture(page,cell,'phone:'+app.id+'/locked-tab-'+tab.index,[selector],{app:app.id,tab:tab.text,state:'Production control is disabled; visible locked copy measured'});continue;}
             await control.scrollIntoViewIfNeeded();await control.click();await settle(page);
             await scrollCapture(page,cell,'phone:'+app.id+'/tab-'+(tab.page||tab.filter||tab.index),'#phone',{app:app.id,tab:tab.text});
-          }
-          const details=await page.locator('#phone details:not([open]) > summary').count();
-          for(let i=0;i<details;i++){
-            const summary=page.locator('#phone details:not([open]) > summary').first();if(!await summary.count())break;
-            if(!await summary.isVisible())break;
-            await summary.scrollIntoViewIfNeeded();await summary.click();
-            await scrollCapture(page,cell,'phone:'+app.id+'/expanded-'+i,'#phone',{app:app.id,state:'Normal details/summary activation'});
+            await expandPhoneDetails(page,cell,app.id,'phone:'+app.id+'/tab-'+(tab.page||tab.filter||tab.index));
           }
           }catch(error){
             const shot='coverage-failure-'+locale+'-'+view.width+'-'+app.id+'.jpg';
@@ -619,13 +742,16 @@ async function audit(out, fixtureOnly) {
           await page.locator('.so16-detail[data-detail-id="'+detail.id+'"] .so16-prose p').waitFor({state:'visible',timeout:30000});
           await page.waitForFunction(()=>!['Đang mở trang…','Opening the page…'].includes(document.querySelector('.so16-prose')?.textContent),null,{timeout:30000});
           await scrollCapture(page,cell,'so-detail:'+detail.id,'#phone',{entryId:detail.id,body:detail.body,facts:detail.facts,
-            actualConsumer:'so_view.renderDetail authored body; facts metadata retained in evidence'});
+            actualConsumer:'so_view.renderDetail authored body; facts are probed independently against the real detail text below'});
           if(detail.facts.length){
-            const surface='so-facts:'+detail.id;cell.expected.push(surface);
-            report.coverage.push({cell:id,surface,locale,viewport:view,representation:'dom',
-              selectors:['.so16-detail[data-detail-id="'+detail.id+'"] .so16-prose'],status:'coverage-failure',elements:0,loadedContent:[],
-              state:{entryId:detail.id,facts:detail.facts,actualConsumer:'so_view.renderDetail uses body, not facts[]'},
-              coverageReason:'Requested translated facts-array text has no rendered production DOM surface'});
+            const selector='.so16-detail[data-detail-id="'+detail.id+'"] .so16-prose';
+            await page.locator(selector).scrollIntoViewIfNeeded();
+            const row=await capture(page,cell,'so-facts:'+detail.id,[selector],{entryId:detail.id,requiredFacts:detail.facts,
+              actualConsumer:'Observed production detail DOM; no fact markup or text is inserted by QA'});
+            if(row.status!=='measured'){
+              row.screenshot='facts-unrendered-'+locale+'-'+view.width+'-'+detail.id+'.jpg';
+              await page.screenshot({path:path.join(out,row.screenshot),type:'jpeg',quality:65,scale:'css'});
+            }
           }
         }
         // The current phone uses the production kit board. The Node contract
@@ -665,10 +791,32 @@ async function audit(out, fixtureOnly) {
     for(const f of report.findings){
       const key=f.viewport.width+'|'+f.surface.replace(/\/scroll-\d+-\d+$/,'')+'|'+f.measurement.textId;
       const pair=textPairs.get(key)||{},texts={};for(const language of ['vi','en']){
-        const candidates=[...(pair[language]||[])];texts[language]=candidates.length===1?candidates[0]:null;
+        const candidates=[...(pair[language]?.keys()||[])];texts[language]=candidates.length===1?candidates[0]:null;
         if(candidates.length>1)(f.localePairCandidates||={})[language]=candidates;
+        if(texts[language])(f.localePairEvidence||={})[language]=[...(pair[language].get(texts[language])||[])];
       }
       texts[f.locale]=f.text;f.textByLocale=texts;
+      (f.localePairEvidence||={})[f.locale]=[...(pair[f.locale]?.get(f.text)||[])];
+      for(const language of ['vi','en'])if(!texts[language]){
+        const cell=report.cells.find(c=>c.locale===language&&c.viewport.width===f.viewport.width),surface='locale-counterpart:'+f.id;
+        if(cell&&!cell.expected.includes(surface))cell.expected.push(surface);
+        report.coverage.push({cell:cell?.id||language,locale:language,viewport:f.viewport,surface,representation:'dom',
+          selectors:[f.selector],status:'coverage-failure',elements:0,loadedContent:[],screenshot:f.screenshot,
+          state:{findingId:f.id,observedCell:f.cell,candidates:f.localePairCandidates?.[language]||[],
+            source:'Only measured locale packets count; no authored/source reconstruction'},
+          coverageReason:'No unique observed '+language+' counterpart for this text identity. Notifications are held in the live registry notices array; profile storage does not replay them, and the V2 world clock uses UTC plus monotonic elapsed time rather than the legacy time query. Producing text by calling notify or replacing its clock would be a new runtime fixture.'});
+      }
+    }
+    // The reviewed transient is still an acceptance obligation even if that
+    // event does not reoccur in this run. Preserve the absent locale honestly;
+    // don't replace it with a catalog string or an unrelated current notice.
+    for(const f of reviewed?.findings||[])for(const language of ['vi','en'])if(!f.textByLocale?.[language]){
+      const cell=report.cells.find(c=>c.locale===language&&c.viewport.width===f.viewport.width),surface='reviewed-locale-counterpart:'+f.id;
+      cell?.expected.push(surface);
+      report.coverage.push({cell:cell?.id||language,locale:language,viewport:f.viewport,surface,representation:'dom',selectors:[f.selector],
+        status:'coverage-failure',elements:0,loadedContent:[],screenshot:path.join(path.dirname(report.reviewedFindings.file),f.screenshot),
+        state:{findingId:f.id,observedText:f.text,observedCell:f.cell,sourceSha:reviewed.sourceSha},
+        coverageReason:'The reviewed notification has no observed '+language+' counterpart. Its producer is the real UTC/monotonic street schedule, and registry notices exist only in memory. No localStorage, IndexedDB or query consumer can replay that exact notification; source reconstruction or a direct notify/clock hook would not be production DOM coverage.'});
     }
     if(report.diagnostics.pageErrors.length)report.errors.push('Page/renderer exceptions: '+report.diagnostics.pageErrors.length);
     for(const e of report.diagnostics.consoleErrors.filter(e=>/WebGL.*(?:error|lost)|GL_INVALID|CONTEXT_LOST/i.test(e.message)))report.errors.push(e);
@@ -681,6 +829,7 @@ async function audit(out, fixtureOnly) {
     report.finishedAt=new Date().toISOString();report.elapsedMs=Date.now()-started;
     report.validation=fixtureOnly?{complete:report.fixture?.pass===true&&!report.errors.length,errors:report.errors}:validateMatrix(report);
     report.auditResult=report.findings.length?'FAIL':report.validation.complete?'PASS':'INCOMPLETE';save();
+    fs.writeFileSync(path.join(out,'NX132_REPORT.md'),renderAuditReport(report,{evidenceDir:out}));
     // Only this runner's temporary profile directory is removed after Chrome
     // has closed. All screenshots and measurements remain evidence.
     fs.rmSync(profile,{recursive:true,force:true});

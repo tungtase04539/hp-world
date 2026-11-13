@@ -27,6 +27,19 @@ const fixtures = [
     clips: [{selector: '#intentional', left: 0, right: 80, top: 0, bottom: 24, x: true, y: false, scrollX: true}]}),
 ];
 
+function matrixFixture() {
+  const cells=[],coverage=[];
+  for(const locale of ['vi','en'])for(const viewport of [{width:390,height:844,dpr:3},{width:1920,height:1080,dpr:1}]){
+    const id=locale+'/'+viewport.width+'x'+viewport.height+'@'+viewport.dpr;
+    const expected=['phone:catalog-app/initial','world-label:catalog-landmark','job-card:catalog-job','so-detail:catalog-detail'];
+    cells.push({id,locale,viewport,runtimeViewport:{...viewport},overview:'overview.jpg',tier:1,gpu:'Metal hardware fixture',fontsReady:true,fontChecks:[{loaded:true}],expected,
+      registry:{registered:[{id:'catalog-app'}],available:[{id:'catalog-app'}]},landmarks:[{id:'catalog-landmark'}],
+      catalogJobs:[{id:'catalog-job'}],soloFixture:{details:[{id:'catalog-detail'}]}});
+    for(const surface of expected)coverage.push({cell:id,surface,status:'measured',elements:1,loadedContent:['Actual loaded catalog copy'],selectors:['#actual-surface'],state:{jobId:'catalog-job'}});
+  }
+  return {cells,coverage,findings:[],errors:[]};
+}
+
 test('NX132 coverage: exactly one deliberate overflow and a fitting control', () => {
   assert.deepEqual(qa.findTextOverflow(fixtures).map(x => x.selector), ['#deliberate'],
     'NX132 coverage: base has no detector; candidate must flag exactly the deliberate element');
@@ -103,16 +116,7 @@ test('NX132 missing selectors and empty surfaces are coverage failures', () => {
 });
 test('NX132 matrix coverage rejects a missing locale, app row, selector or loaded content', () => {
   assert.equal(typeof qa.validateMatrix,'function');
-  const cells=[],coverage=[];
-  for(const locale of ['vi','en'])for(const viewport of [{width:390,height:844,dpr:3},{width:1920,height:1080,dpr:1}]){
-    const id=locale+'/'+viewport.width+'x'+viewport.height+'@'+viewport.dpr;
-    const expected=['phone:catalog-app/initial','world-label:catalog-landmark','job-card:catalog-job','so-detail:catalog-detail'];
-    cells.push({id,locale,viewport,runtimeViewport:{...viewport},overview:'overview.jpg',tier:1,gpu:'Metal hardware fixture',fontsReady:true,fontChecks:[{loaded:true}],expected,
-      registry:{registered:[{id:'catalog-app'}],available:[{id:'catalog-app'}]},landmarks:[{id:'catalog-landmark'}],
-      catalogJobs:[{id:'catalog-job'}],soloFixture:{details:[{id:'catalog-detail'}]}});
-    for(const surface of expected)coverage.push({cell:id,surface,status:'measured',elements:1,loadedContent:['Actual loaded catalog copy'],selectors:['#actual-surface'],state:{jobId:'catalog-job'}});
-  }
-  const report={cells,coverage,findings:[],errors:[]};assert.equal(qa.validateMatrix(report).complete,true);
+  const report=matrixFixture(),{cells,coverage}=report;assert.equal(qa.validateMatrix(report).complete,true);
   const gated=structuredClone(report);gated.cells[0].registry.registered.push({id:'online-only-app'});
   assert.equal(qa.validateMatrix(gated).complete,false,'registered unavailable apps cannot disappear from the coverage contract');
   const facts=structuredClone(report);facts.cells[0].soloFixture.details[0].facts=[{vi:'Chi tiết thực tế',en:'Actual fact detail'}];
@@ -125,6 +129,58 @@ test('NX132 matrix coverage rejects a missing locale, app row, selector or loade
   }
   const pending=structuredClone(report);pending.coverage[0].loadedContent=['Coming soon','This feature opens soon.'];
   assert.equal(qa.validateMatrix(pending).complete,false,'a registry placeholder is missing app content');
+});
+test('NYBhF every observed coverage failure blocks GO, even outside the initial expected list',()=>{
+  assert.equal(typeof qa.validateMatrix,'function');
+  const report=matrixFixture();
+  report.coverage.push({cell:report.cells[0].id,surface:'phone:quests/expanded-story',status:'coverage-failure',
+    elements:1,selectors:['.u3-quest-story'],loadedContent:['Opening the story…'],coverageReason:'No story mount after normal UI activation'});
+  assert.equal(qa.validateMatrix(report).complete,false,'an undeclared pending observation cannot be dropped from the coverage gate');
+});
+test('NYBhF facts coverage requires the translated fact in its measured DOM, not the authored body',()=>{
+  assert.equal(typeof qa.validateMatrix,'function');
+  const report=matrixFixture(),cell=report.cells[0],fact={vi:'Một câu dữ kiện riêng.',en:'A separate fact sentence.'};
+  cell.soloFixture.details[0].facts=[fact];cell.expected.push('so-facts:catalog-detail');
+  const row={cell:cell.id,surface:'so-facts:catalog-detail',status:'measured',elements:1,selectors:['.so16-prose p'],loadedContent:['A longer authored body.'],state:{}};
+  report.coverage.push(row);
+  assert.equal(qa.validateMatrix(report).complete,false,'a row named so-facts is not proof that facts[] was rendered');
+  row.loadedContent=[fact.vi];
+  assert.equal(qa.validateMatrix(report).complete,true,'the exact requested locale text is observed');
+});
+test('NYBhF fact probes read visible text nodes and reject substring, hidden and wrong-locale substitutes',()=>{
+  assert.equal(typeof qa.probeRenderedFacts,'function');
+  const facts=[{vi:'Một câu dữ kiện riêng.',en:'A separate fact sentence.'}];
+  const rows=[dom('body',{text:'A separate fact sentence. Followed by authored prose.'}),dom('hidden-fact',{text:facts[0].en,visible:false})];
+  assert.deepEqual(qa.probeRenderedFacts(facts,'en',rows).missing,[facts[0].en]);
+  rows.push(dom('real-fact',{text:facts[0].en}));
+  const probe=qa.probeRenderedFacts(facts,'en',rows);
+  assert.deepEqual(probe.missing,[]);assert.deepEqual(probe.matches[0].selectors,['#real-fact']);
+  assert.deepEqual(qa.probeRenderedFacts(facts,'vi',rows).missing,[facts[0].vi]);
+  assert.equal(qa.probeRenderedFacts([{vi:'Chưa có bản dịch'}],'en',rows).complete,false);
+});
+test('NYBhF a finding needs observed counterparts in both locales',()=>{
+  assert.equal(typeof qa.validateMatrix,'function');
+  const report=matrixFixture();
+  report.findings.push({id:'transient',confirmed:true,screenshot:'failure.jpg',replay:'NYBH_FINDINGS=matrix.json node --test',measurement:fixtures[1],
+    textByLocale:{vi:null,en:'Vehicle stalled on the road'}});
+  assert.equal(qa.validateMatrix(report).complete,false,'source reconstruction is not measured VI coverage');
+  const finding=report.findings[0];finding.textByLocale.vi='Xe chết máy trên đường';
+  assert.equal(qa.validateMatrix(report).complete,false,'even plausible source translations need actual measurement packets');
+  for(const [index,locale]of ['vi','en'].entries()){
+    const cell=report.cells.find(c=>c.locale===locale),row=report.coverage.find(r=>r.cell===cell.id);
+    row.rawMeasurementId='pair-'+index;row.loadedContent=[finding.textByLocale[locale]];
+    (finding.localePairEvidence||={})[locale]=[row.rawMeasurementId];
+  }
+  assert.equal(qa.validateMatrix(report).complete,true);
+});
+test('NYBhF generated report admits GO only with complete coverage and keeps product defects separate',()=>{
+  assert.equal(typeof qa.renderAuditReport,'function');
+  const report=matrixFixture();report.auditResult='FAIL';
+  const complete=qa.renderAuditReport(report,{evidenceDir:'/evidence'});
+  assert.match(complete,/auditResult: FAIL/);assert.match(complete,/\nSTATUS: GO\n?$/);
+  report.coverage[0].status='coverage-failure';
+  const incomplete=qa.renderAuditReport(report,{evidenceDir:'/evidence'});
+  assert.doesNotMatch(incomplete,/^STATUS:\s*GO$/m);assert.match(incomplete,/\nSTATUS: NO-GO: .+\n?$/);
 });
 test('NX132 app admission waits past pending registry copy and asynchronous loading states',()=>{
   assert.equal(typeof qa.isLoadedAppContent,'function');
