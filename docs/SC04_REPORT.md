@@ -5,7 +5,7 @@ Source blob: `149bc809ac95042ca57f58686c101288e41113b9`; test blob: `5cd34e656bf
 The final delivery commit is recorded in `commit.json` beside this evidence report.
 Evidence: `/Users/macstudio/hp-world-work/jobs-out/SC04`. No attachments were supplied.
 
-The component and its new regressions pass. Acceptance is **NO-GO** because the unchanged content audit adds three unresolved school-sign text findings. The binding design inputs became available during acceptance and their required sections have now been reviewed.
+The component and its regressions pass. SC04FU resolves the school-sign content-audit blocker through the shared UiText API; the original SC04 evidence below is retained as history. The binding design inputs became available during the original acceptance and their required sections were reviewed.
 
 ## API and ownership
 
@@ -13,7 +13,7 @@ The component and its new regressions pass. Acceptance is **NO-GO** because the 
 - `validateSchoolSign(id, names, {brandCheck})` reads only an own table row's `vi`: nonempty NFC, at most 80 Unicode characters, restricted lettering/punctuation, and runtime brand checks. No free-text acquisition or runtime name catalogue is embedded in the module.
 - `layoutSignText(text, {width,height,measure})` keeps every character: 6% horizontal/12% vertical margins; one line at 0.62h; otherwise a minimum-widest word split, two lines from 0.40h, 0.95 shrinking down to 0.24h, then horizontal condensation down to 0.72. Overflow throws. The pure width plan and actual painted font sizes are both recorded in `layout.json`.
 - `schoolSignFontReady(fontSet)` loads the specified code-point probe and base-letter subset through existing CSS faces. It requires an actual loaded Be Vietnam Pro 700 face in the set whose parsed unicode range covers U+1EA0–1EF9; fallback `check()` does not admit a face.
-- `createSchoolSignAtlas({tier,names,createCanvas,createTexture,fontSet,brandCheck})` returns `acquire/release/touch/paintPending/stats/texture/uvRect/dispose`. Canvas factory arguments are page width and height; the texture factory receives that canvas. Exactly one canvas/texture is allocated. CanvasTexture is sRGB, flipY, linear, without mipmaps. Each row gets a half-texel UV inset; row 0 is at the top, v≈0.875–1.
+- `createSchoolSignAtlas({tier,names,createCanvas,createTexture,fontSet,brandCheck})` returns `acquire/release/touch/paintPending/stats/texture/uvRect/dispose`. SC06 must pass the registered `content/schools/names.json` table by reference, from `contentTable` at JSON import or `loadContentTable` at fetch; clones/spreads are unregistered and rejected. Canvas factory arguments are page width and height; the texture factory receives that canvas. Exactly one canvas/texture is allocated. CanvasTexture is sRGB, flipY, linear, without mipmaps. Each row gets a half-texel UV inset; row 0 is at the top, v≈0.875–1.
 - Ref counts pin live rows. The ninth ID evicts the least recently used unpinned entry, comparing use tick then serial. Eight pinned rows return null and increase overflow. Pending work for an evicted owner is removed; the new owner clears/repaints the row. Optional palettes accept packed RGB integers or six-digit hex colors, defaulting to #28457d/#fff0cf.
 - Painting starts after font admission, observes the injected clock/budget between atomic rows, and marks one texture update per batch. Actual accent ink is fitted vertically by the same 0.95 step and 0.24h floor, with a 2% row-height interline gap. This avoids overlapping Vietnamese accents while preserving the complete two-line text. Raster sizes may therefore be smaller than the pure width plan.
 - `createSchoolSignMesh(atlas,{maxInstances=8})` creates one unit-plane InstancedMesh named `lmp_school_signs`, one Lambert material, and a scalar instanced `uvSlot`. `mesh.set(i,{x,y,z,yaw,w,h,slot})` hides unpainted/−1 rows. The r186 Lambert vertex patch remaps map UVs immediately after `uv_vertex`, using a constant program key. Slot ownership serials prevent a recycled row from revealing a stale instance. Atlas disposal hides instances and releases its texture/canvas; mesh disposal separately releases its geometry/material.
@@ -81,19 +81,39 @@ The complete run has 26 reproduced base/env failures and one unresolved native-r
 
 The playtime process abort is not counted as a confirmed base/env exemption: its grouped base replay and five separate plain base runs each passed all eight tests. The selected run's native V8 diagnostic is `Check failed: end > addr.`. No source in that server test's runtime path was changed by SC04; treating it as a host-runtime candidate is an inference, and the failure remains unresolved in this report.
 
+## SC04FU acceptance (2026-11-13)
+
+Follow-up evidence: `/Users/macstudio/hp-world-work/jobs-out/SC04FU`. Base: `6ea6a01d971e0ec7f85681a73e44b265fe9f9e3a`; branch: `mac/SC04FU`. No GPU, Docker, deployment or push is part of this lane. The original SC04 acceptance results above are historical.
+
+| Gate | Follow-up result | Evidence |
+|---|---|---|
+| Fails-on-base regression, plain and preload | Both fail at the two unresolved source-context members, 0 pass / 1 fail / 0 skip | base-red.tap, base-red-register.tap |
+| School tests, plain and preload | Both 15/15, 0 fail/skip: original 14 plus one regression | final.tap, final-register.tap |
+| Registered content behavior | All 40 production rows paint losslessly at T3/T1; unregistered JSON/copies reject before slot allocation; cache hits and doubled spaces are preserved | final.tap |
+| UiText runtime dependency | 14/14, 0 fail/skip | ui-text.tap |
+| Content audit | 801→799 inherited errors; no added error and no school-sign error | base-pre_c2c.json, final-pre_c2c.json, gate-comparison.json |
+| JS i18n | Exit 0 on both; identical 9,071-finding inventory; school signs 0 | base-i18n.json, final-i18n.json, gate-comparison.json |
+| Brand audit | Exit 0; 0 hits, 0 stale allowances | brand.log |
+| Public declarations | All seven export declarations and `mesh.set` match the pinned base byte for byte | gate-comparison.json |
+| Selected regressions | 366/1,630 files, full=false; 3,496 pass / 33 base/env failures / 16 existing skips | selected.log, TEST_SELECT.txt, regression-base-comparison.json |
+
+The required selector completed with exit 1; every failed case across its 17 failed files has a matching witness from the pinned base on this Mac. There are no unmatched failures. Existing selected browser paths retain their headless configuration and existing optional skips; the full suite was never run. FIX2FU/I1e failures leave Linux `/proc` cleanup timers active on this host: only verified descendants with a task-local cwd were signaled, with fresh ancestry/cwd evidence recorded before every signal. The bounded base watchdog/I1e replays preserve the same failures and exit 124; the other base replays complete with exit 1. SC04FU's own tests have no skips or failures.
+
+```text
+TEST_SELECT pass=3496 fail=33 files=366 ms=3441537 skip=16
+```
+
 ## Gaps and scope
 
 The supplied shared paths were absent at setup. A clarification request was sent and independent implementation continued from the detailed task. They became visible before final acceptance: DESIGN_1311 §1–§2 and SCOUT_perf §2–§3 were read on 2026-11-13 (local time). They confirm a separate main-thread atlas, eight LRU rows, canvas text, one instanced batch, no registry addition, and the final §1.4 ledger. This late input review is disclosed rather than represented as a successful pre-edit read.
 
-The content checker cannot prove the dynamic table text flows. Its three new findings are:
+SC04FU routes registered names through `contentText(names, id, 'vi')`, uses `uiPlain` for the unchanged pure layout, slices each complete line with `uiSlice`, and paints with `drawUiText`. The public `validateSchoolSign` declaration is unchanged and delegates to a private `checkSchoolName`; shipped code calls that helper directly, preserving NFC/length/character/brand checks without introducing a sign-name sink. Comparing the minted text by its plain value preserves cache hits. Scanners, baselines and content files remain unchanged.
 
-- js/schools/signs.js:124:37: source-context: Unresolved binding id
-- js/schools/signs.js:191:20: source-context: Unresolved member text
-- js/schools/signs.js:207:15: source-context: Unresolved member text
+The pinned SC04FU base is `6ea6a01d971e0ec7f85681a73e44b265fe9f9e3a`, rather than the stale local noibo ref. Its current audit has 801 errors, including two school-sign findings; the historical 1950→1953 count above predates the current scanner. SC04FU removes both remaining findings, leaving 799 inherited errors, zero errors for `js/schools/signs.js`, and zero added errors in the complete base comparison. The new regression fails on the pinned base at those unresolved members.
 
-The module validates that input before queuing and has no inline Vietnamese name text, but that runtime validation does not satisfy the unchanged static content gate. The scanner, allowlist and name-table ownership are outside WRITE_SET. No scanner bypass, baseline expansion or out-of-scope edit was made. These findings are a deliverable acceptance blocker, separate from inherited base/env failures.
+SC06 placement/readability note: long two-line names rasterise at about 35.8 px in a T3 128 px row and 17.9 px in a T1 64 px row. The supplied real-GPU observation at 20 m found an 8:1 world sign unreadable. Keep the eight-row atlas layout, but use a sign aspect ratio ≤6:1 or a larger world height (h ≥0.6 m per 4 m width) for long names. Accent leading remains tight at 2% of row height: TIỂU/HỌC and PHƯỢNG touch the margin. This follow-up preserves the gap and bounded fit within 0.76·slotH; it makes no new GPU or distance-readability claim.
 
-The Linux-only I1e supervisor leaves live timer fixtures on this host. The requested selector run resumed after cleanup of only its verified descendants; proof of ancestry and task-local cwd precedes every cleanup signal in `fixture-cleanup.json`. A duplicate bounded rerun was stopped after the requested run resumed (`duplicate-stop.json`); it is diagnostic and is not the acceptance result. Base I1e replay records the same missing /proc failure and times out at the outer bound. The Linux supervisor tests and missing generated-table failures are tracked as base/env only after matching base evidence.
+Original SC04 host-cleanup history follows. The Linux-only I1e supervisor leaves live timer fixtures on this host. The requested selector run resumed after cleanup of only its verified descendants; proof of ancestry and task-local cwd precedes every cleanup signal in `fixture-cleanup.json`. A duplicate bounded rerun was stopped after the requested run resumed (`duplicate-stop.json`); it is diagnostic and is not the acceptance result. Base I1e replay records the same missing /proc failure and times out at the outer bound. The Linux supervisor tests and missing generated-table failures are tracked as base/env only after matching base evidence.
 
 The 3600-second supplemental run uses the identical selected set and finishes in 3,161,394 ms; its known I1e fixture descendants were also verified before cleanup (`finish-fixture-cleanup.json`). The separate timed baseline I1e replay left timer processes 82401 and 82434 reparented outside the live launch ancestry. They were not signaled because the binding Mac rule requires verified descendant ancestry before every signal; see `cleanup_notes.md`.
 
@@ -103,4 +123,4 @@ No new school table, gate/banner, registry/worker entry, feature-flag wiring, sh
 
 A successful FontFaceSet.check may be a fallback: inspect a loaded set face, its weight and parsed coverage. Vietnamese accent ink can exceed one em, so width-only fitting needs a second bounded raster fit with real glyph measurements. Keep atlas refs separate from LRU recency and bind mesh visibility to an ownership serial when rows are reused. A schools test that imports browser modules must register the local loader as its first statement and dynamically import dependencies so both plain and preloaded Node lanes work.
 
-STATUS: NO-GO: pre_c2c_content adds three unresolved school-sign text findings
+STATUS: GO

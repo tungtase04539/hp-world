@@ -252,6 +252,71 @@ export function scanBrands(scanRoot = root, options = {}) {
     stale: allow.filter(e => fs.existsSync(path.join(scanRoot, e.file)) && !seen.has(e)),
     sources: { map: BRAND_MAP.length, watch: BRAND_WATCH.length, extra: extra.names.length } };
 }
+// JSON keys do not enter the visible-text inventory. Every string value does;
+// pointers use RFC 6901 escaping and array indices, with no content exceptions.
+export function scanContentJson(rel, text) {
+  const hits = [], pending = [{value: JSON.parse(text), pointer: ''}];
+  while (pending.length) {
+    const {value, pointer} = pending.pop();
+    if (typeof value === 'string') for (const hit of brandHits(value.normalize('NFC'))) hits.push({file: rel, pointer, token: hit.text});
+    else if (value && typeof value === 'object') {
+      const entries = Object.entries(value);
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const [key, child] = entries[i];
+        pending.push({value: child, pointer: pointer + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1')});
+      }
+    }
+  }
+  return {hits};
+}
+
+// Source is lexed, never executed. In addition to audited aliases, retain
+// literal paths in direct mint calls even when their source proof is refused.
+export function uiContentFiles(scanRoot = root) {
+  const found = new Set(), valid = /^content\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.json$/;
+  for (const dir of ['content/nq', 'content/schools']) {
+    const absolute = path.join(scanRoot, dir);
+    if (fs.existsSync(absolute)) for (const file of fs.readdirSync(absolute, {recursive: true})) {
+      const rel = dir + '/' + file.split(path.sep).join('/');
+      if (rel.endsWith('.json') && fs.statSync(path.join(scanRoot, rel)).isFile()) found.add(rel);
+    }
+  }
+  const js = path.join(scanRoot, 'js');
+  if (!fs.existsSync(js)) return [...found].sort();
+  for (const file of fs.readdirSync(js, {recursive: true}).filter(f => /\.[cm]?js$/.test(f)).sort()) {
+    const rel = 'js/' + file.split(path.sep).join('/'), source = fs.readFileSync(path.join(js, file), 'utf8');
+    if (!/\b(?:contentTable|loadContentTable)\b/.test(source)) continue;
+    const classification = classifySourceText({path: rel, source});
+    for (const ref of classification.uiText.contentRefs) if (valid.test(ref.path || '')) found.add(ref.path);
+    const literals = new Map(classification.records.map(r => [r.start, r.text]));
+    const tokens = [];
+    for (const span of lexJavaScript(source).spans) {
+      if (span.kind === 'code') for (const m of source.slice(span.start, span.end).matchAll(/[$\p{L}_][$\p{L}\p{N}_]*|[^\s]/gu)) tokens.push({text: m[0]});
+      else if (span.kind === 'string') tokens.push({literal: true, value: literals.get(span.start)
+        ?? classifySourceText({source: source.slice(span.start, span.end)}).records[0]?.text});
+      else if (span.kind !== 'comment') tokens.push({opaque: true});
+    }
+    const names = new Map(['contentTable', 'loadContentTable'].map(name => [name, name]));
+    for (let i = 0; i < tokens.length; i++) if (names.has(tokens[i].text) && tokens[i + 1]?.text === 'as' && tokens[i + 2]?.text) names.set(tokens[i + 2].text, names.get(tokens[i].text));
+    for (let i = 0; i < tokens.length; i++) {
+      const name = names.get(tokens[i].text);
+      if (!name || tokens[i + 1]?.text !== '(') continue;
+      const args = [[]]; let depth = 0;
+      for (let j = i + 2; j < tokens.length; j++) {
+        const t = tokens[j];
+        if (t.text === ')' && depth === 0) break;
+        if (t.text === ',' && depth === 0) { args.push([]); continue; }
+        if (['(', '[', '{'].includes(t.text)) depth++;
+        if ([')', ']', '}'].includes(t.text)) depth--;
+        args.at(-1).push(t);
+      }
+      const arg = args[name === 'contentTable' ? 1 : 0];
+      if (arg?.length === 1 && arg[0].literal && valid.test(arg[0].value || '')) found.add(arg[0].value);
+    }
+  }
+  return [...found].sort();
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
     const option = key => { const at = process.argv.indexOf(key); if (at < 0) return undefined; if (!process.argv[at + 1]) throw new Error('Missing ' + key); return process.argv[at + 1]; };
@@ -267,6 +332,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       console.log(`brand-grep: ${result.hits.length} hits, ${result.allowed.length} allowed, ${result.stale.length} stale; common words: ${COMMON_BRANDS.join(', ')}`);
       for (const s of result.skipped) console.log(`encoded literal: ${s.file}:${s.line} (${s.length} chars)`);
     }
-    process.exitCode = result.hits.length || result.stale.length ? 1 : 0;
+    const contentFiles = uiContentFiles(path.resolve(option('--root') || root));
+    const contentHits = contentFiles.flatMap(file => scanContentJson(file, fs.readFileSync(path.join(path.resolve(option('--root') || root), file), 'utf8')).hits);
+    for (const hit of contentHits) console.error(`${hit.file}#${hit.pointer}: ${hit.token}`);
+    if (!process.argv.includes('--json')) console.log(`brand-grep content: ${contentHits.length} hits in ${contentFiles.length} files`);
+    process.exitCode = result.hits.length || result.stale.length || contentHits.length ? 1 : 0;
   } catch (error) { console.error('brand-grep: ' + error.message); process.exitCode = 1; }
 }

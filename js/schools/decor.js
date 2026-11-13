@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {contentText, uiUpper, uiPlain, drawUiText} from '../shared/ui_text.js';
 
 function finite(value) {
   if (!Number.isFinite(value)) throw TypeError('schools.decor:coordinate');
@@ -43,29 +44,28 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
   fontSet = globalThis.document?.fonts}) {
   if (!Number.isInteger(tier) || tier < 0 || tier > 3) throw TypeError('schools.decor:tier');
   if (!Number.isSafeInteger(capacity) || capacity < 1) throw TypeError('schools.decor:capacity');
-  const label = table?.banner?.[lang] ?? table?.banner?.vi;
-  if (typeof label !== 'string' || !label.trim() || typeof table?.banner?.vi !== 'string' ||
-    !Array.isArray(table?.bunting?.colors) || table.bunting.colors.length !== 4)
+  if (!Array.isArray(table?.bunting?.colors) || table.bunting.colors.length !== 4)
     throw TypeError('schools.decor:table');
-  const text = label.normalize('NFC').toLocaleUpperCase('vi');
+  const text = uiUpper(contentText(table, 'banner', lang));
+  const vietnameseText = contentText(table, 'banner', 'vi');
   const group = new THREE.Group(); group.name = 'lmp_school_decor';
   const high = tier >= 2, width = high ? 1024 : 512, height = high ? 128 : 64;
   function canvas(w, h) {
     const result = createCanvas ? createCanvas(w, h) : globalThis.document.createElement('canvas');
     result.width = w; result.height = h; return result;
   }
-  const bannerCanvas = canvas(width, height), ctx = bannerCanvas.getContext('2d');
-  const bannerTexture = new THREE.CanvasTexture(bannerCanvas); bannerTexture.colorSpace = THREE.SRGBColorSpace;
-  function paintBanner() {
+  const captionCanvas = canvas(width, height), ctx = captionCanvas.getContext('2d');
+  const captionTexture = new THREE.CanvasTexture(captionCanvas); captionTexture.colorSpace = THREE.SRGBColorSpace;
+  function paintCaption() {
     ctx.fillStyle = '#b82420'; ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = '#fff0cf'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     let size = high ? 72 : 36;
     ctx.font = `700 ${size}px "Be Vietnam Pro"`;
-    const available = width - (high ? 48 : 24), measured = ctx.measureText(text).width;
+    const available = width - (high ? 48 : 24), measured = ctx.measureText(uiPlain(text)).width;
     if (measured > available) {size = Math.max(1, Math.floor(size * available / measured)); ctx.font = `700 ${size}px "Be Vietnam Pro"`;}
-    ctx.fillText(text, width / 2, height / 2); bannerTexture.needsUpdate = true;
+    drawUiText(ctx, text, width / 2, height / 2); captionTexture.needsUpdate = true;
   }
-  paintBanner();
+  paintCaption();
   const tile = canvas(high ? 256 : 128, high ? 32 : 16), tileCtx = tile.getContext('2d');
   tileCtx.clearRect(0, 0, tile.width, tile.height);
   for (let i = 0; i < 4; i++) {
@@ -75,9 +75,20 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
   }
   tileCtx.fillStyle = '#fff0cf'; tileCtx.fillRect(0, 0, tile.width, 1);
   const buntingTexture = new THREE.CanvasTexture(tile); buntingTexture.colorSpace = THREE.SRGBColorSpace;
-  const bannerGeometry = new THREE.PlaneGeometry(1, 1);
+  const captionGeometry = new THREE.BufferGeometry();
+  captionGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
+    -.5, .5, 0, .5, .5, 0, -.5, -.5, 0, .5, -.5, 0,
+    -.5, .5, 0, .5, .5, 0, -.5, -.5, 0, .5, -.5, 0,
+  ], 3));
+  // Reversed winding, one material: the back samples only the solid red margin.
+  captionGeometry.setAttribute('uv', new THREE.Float32BufferAttribute([
+    0, 1, 1, 1, 0, 0, 1, 0,
+    .5 / width, .5 / height, .5 / width, .5 / height, .5 / width, .5 / height, .5 / width, .5 / height,
+  ], 2));
+  captionGeometry.setIndex([0, 2, 1, 2, 3, 1, 4, 5, 6, 6, 5, 7]);
+  captionGeometry.computeVertexNormals();
   const bunting = buntingGeometry([6, 10, 18, 18][tier]);
-  const bannerMaterial = new THREE.MeshLambertMaterial({map: bannerTexture, side: THREE.DoubleSide});
+  const captionMaterial = new THREE.MeshLambertMaterial({map: captionTexture, side: THREE.FrontSide});
   const buntingMaterial = new THREE.MeshLambertMaterial({map: buntingTexture, side: THREE.DoubleSide, alphaTest: .1});
   buntingMaterial.onBeforeCompile = shader => {
     shader.vertexShader = shader.vertexShader.replace('#include <common>',
@@ -88,21 +99,21 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
       #endif`);
   };
   buntingMaterial.customProgramCacheKey = () => 'lmp_school_decor_bunting_1';
-  let allocated = capacity, count = 0, enabled = true, disposed = false, bannerMesh, buntingMesh;
+  let allocated = capacity, count = 0, enabled = true, disposed = false, captionMesh, buntingMesh;
   function mesh(geometry, material, name) {
     const result = new THREE.InstancedMesh(geometry, material, allocated);
     result.name = name; result.count = 0; result.visible = false; result.frustumCulled = false;
     result.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(result); return result;
   }
   function allocate() {
-    bannerMesh = mesh(bannerGeometry, bannerMaterial, 'lmp_school_decor_banner');
+    captionMesh = mesh(captionGeometry, captionMaterial, 'lmp_school_decor_banner');
     buntingMesh = mesh(bunting, buntingMaterial, 'lmp_school_decor_bunting');
   }
   allocate();
   const pose = new THREE.Object3D();
   function show() {
     group.visible = !disposed && enabled && count > 0;
-    for (const object of [bannerMesh, buntingMesh]) {object.visible = group.visible; object.count = group.visible ? count : 0;}
+    for (const object of [captionMesh, buntingMesh]) {object.visible = group.visible; object.count = group.visible ? count : 0;}
   }
   function setGates(list) {
     if (disposed) return;
@@ -119,24 +130,24 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
     const rows = [...unique.values()];
     if (rows.length > allocated) {
       while (allocated < rows.length) allocated *= 2;
-      for (const old of [bannerMesh, buntingMesh]) {group.remove(old); old.dispose();}
+      for (const old of [captionMesh, buntingMesh]) {group.remove(old); old.dispose();}
       allocate();
     }
     count = rows.length;
     for (let i = 0; i < count; i++) {
       const row = rows[i];
       pose.position.set(row.x, row.y + row.h + .2, row.z); pose.rotation.set(0, row.th, 0);
-      pose.scale.set(row.w + .6, Math.min(1, Math.max(.6, (row.w + .6) / 8)), 1); pose.updateMatrix(); bannerMesh.setMatrixAt(i, pose.matrix);
+      pose.scale.set(row.w + .6, Math.min(1, Math.max(.6, (row.w + .6) / 8)), 1); pose.updateMatrix(); captionMesh.setMatrixAt(i, pose.matrix);
       // Encode gate width in the matrix; the shader keeps each side run 8 m long.
       pose.position.y = row.y; pose.scale.set(row.w, 1, 1); pose.updateMatrix(); buntingMesh.setMatrixAt(i, pose.matrix);
     }
-    bannerMesh.instanceMatrix.needsUpdate = true; buntingMesh.instanceMatrix.needsUpdate = true; show();
+    captionMesh.instanceMatrix.needsUpdate = true; buntingMesh.instanceMatrix.needsUpdate = true; show();
   }
   function setOn(value) {if (!disposed) {enabled = value === true; show();}}
   const bytes = (width * height + tile.width * tile.height) * 4;
   function stats() {
     const instances = disposed || !enabled ? 0 : count;
-    return {calls: instances ? 2 : 0, tris: instances * (2 + bunting.attributes.position.count / 3), instances,
+    return {calls: instances ? 2 : 0, tris: instances * (captionGeometry.index.count / 3 + bunting.attributes.position.count / 3), instances,
       texBytes: disposed ? 0 : bytes, texBytesMip: disposed ? 0 : bytes * 4 / 3};
   }
   let resolveReady, repainted = false;
@@ -144,20 +155,20 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
   function inspectFont() {
     if (disposed || repainted || !fontSet?.[Symbol.iterator]) return;
     for (const face of fontSet) if (vietnameseFace(face)) {
-      repainted = true; paintBanner(); fontSet.removeEventListener?.('loadingdone', inspectFont); resolveReady(true); break;
+      repainted = true; paintCaption(); fontSet.removeEventListener?.('loadingdone', inspectFont); resolveReady(true); break;
     }
   }
   fontSet?.addEventListener?.('loadingdone', inspectFont);
   if (fontSet?.load) {
     // Request the supplied Vietnamese label even when the displayed language is English.
-    try {Promise.resolve(fontSet.load(`700 ${high ? 72 : 36}px "Be Vietnam Pro"`, table.banner.vi.normalize('NFC'))).then(inspectFont, () => {});} catch {}
+    try {Promise.resolve(fontSet.load(`700 ${high ? 72 : 36}px "Be Vietnam Pro"`, uiPlain(vietnameseText))).then(inspectFont, () => {});} catch {}
   }
   inspectFont();
   function dispose() {
     if (disposed) return;
     disposed = true; fontSet?.removeEventListener?.('loadingdone', inspectFont); resolveReady(false); show();
-    bannerMesh.dispose(); buntingMesh.dispose(); bannerGeometry.dispose(); bunting.dispose();
-    bannerMaterial.dispose(); buntingMaterial.dispose(); bannerTexture.dispose(); buntingTexture.dispose(); group.removeFromParent();
+    captionMesh.dispose(); buntingMesh.dispose(); captionGeometry.dispose(); bunting.dispose();
+    captionMaterial.dispose(); buntingMaterial.dispose(); captionTexture.dispose(); buntingTexture.dispose(); group.removeFromParent();
   }
   return {group, setGates, setOn, on: () => enabled, ready, stats, dispose};
 }

@@ -158,6 +158,7 @@ test('NX172 phone: roadmap failure keeps boards usable, retry only reloads goals
   const game = {net: {online: true}, v2: {getV2Enabled: () => true, whenV2Ready: async () => ({enabled: true,
     ports: {request: async ({path}) => {
       if (path === '/v1/goals') { if (++attempts === 1) throw Error('offline'); return {ok: true, data: response()}; }
+      if (path === '/v1/rep/player') return {ok: true, data: {schema: 'player-rep/1', total: 0, zones: {}}};
       boards++; return {ok: true, data: path === '/v1/rep' ? {jobs: []} : {available: true, rows: []}};
     }}})}};
   const stop = mount(host, {game, lang: 'en'});
