@@ -1,0 +1,10 @@
+# Platform override only. Production hardening remains in docker-compose.prod.yml.
+services:
+  game:
+    platform: linux/arm64
+  auth-worker:
+    platform: linux/arm64
+  storage-worker:
+    platform: linux/arm64
+  cloudflared:
+    platform: linux/arm64
