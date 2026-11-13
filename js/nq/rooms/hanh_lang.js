@@ -2,13 +2,29 @@ import * as THREE from 'three';
 import HANH_IMPORT from '../../../content/nq/rooms/hanh_lang.json' with {type:'json'};
 import {contentTable,contentText,uiWrap,uiPlain,drawUiText} from '../../shared/ui_text.js';
 import {assertCell} from '../contract.js';
-import {buildCellGroup,canvasTexture,checkTier,createTracker,fontReady,instanced,measure} from '../kit.js';
+import {buildCellGroup,canvasTexture,checkTier,createTracker,fontReady,instanced,measure,mergeParts} from '../kit.js';
 
 const HANH = contentTable(HANH_IMPORT,'content/nq/rooms/hanh_lang.json');
 const CELL = assertCell(HANH);
 export const CELL_ID = 'nq_hanh_lang';
 export function cellData() { return CELL; }
 const partsAt = (key,tier) => CELL.parts[key].filter(p=>tier >= (p.minTier??0) && tier <= (p.maxTier??3));
+
+// Keep the selected box face from kit geometry; dimensions and transforms come from cell data.
+function canvasFace(part,texture,{tier,tracker,rect,side=1,lift=0}) {
+  const local={...part,p:[part.p[0],part.p[1],part.p[2]+side*lift]};
+  const batch=mergeParts([local],CELL.palette,{tier,tracker,...(rect?{transforms:[rect]}:{})});
+  const mesh=batch.children[0],geometry=mesh.geometry,normal=geometry.getAttribute('normal'),indices=[];
+  for(let i=0;i<normal.count;i++)if(normal.getZ(i)*side>.99)indices.push(i);
+  for(const [name,attribute] of Object.entries(geometry.attributes)) {
+    const size=attribute.itemSize,values=new attribute.array.constructor(indices.length*size);
+    indices.forEach((index,i)=>values.set(attribute.array.subarray(index*size,(index+1)*size),i*size));
+    geometry.setAttribute(name,new THREE.BufferAttribute(values,size));
+  }
+  geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  mesh.material=tracker.own(new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
+  return mesh;
+}
 
 export function buildCell({tier=1,lang='vi'}={}) {
   checkTier(tier);
@@ -43,8 +59,8 @@ export function buildCell({tier=1,lang='vi'}={}) {
         ctx.fillStyle=i%2?'#82ab72':'#719b68';ctx.beginPath();ctx.ellipse(x,h*.45,w*.026,h*.18,0,0,Math.PI*2);ctx.fill();
       }
     }});
-    const backdrop = new THREE.Mesh(tracker.own(new THREE.PlaneGeometry(CELL.W,4.2)),tracker.own(new THREE.MeshBasicMaterial({map:yard,toneMapped:false})));
-    backdrop.position.set(CELL.W/2,2.1,CELL.D+.02);backdrop.rotation.y=Math.PI;backdrop.userData.nqYard=true;group.add(backdrop);
+    const backdrop = canvasFace({t:'box',p:[CELL.W/2,CELL.H/2,CELL.D+.04],s:[CELL.W,CELL.H,.04],m:'matte',c:'wall'},yard,{tier,tracker,side:-1});
+    backdrop.userData.nqYard=true;group.add(backdrop);
     const painters=[];
     for (const r of CELL.rects.filter(r=>r.prop==='notice')) {
       const texture=canvasTexture({width:512,height:384,tracker,draw:ctx=>{ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,512,384);}});
@@ -59,8 +75,8 @@ export function buildCell({tier=1,lang='vi'}={}) {
         }
         texture.needsUpdate=true;
       });
-      const face=new THREE.Mesh(tracker.own(new THREE.PlaneGeometry(1.28,1.03)),tracker.own(new THREE.MeshBasicMaterial({map:texture,toneMapped:false})));
-      face.position.set(r.x+.7,2.15,.145);group.add(face);
+      const face=canvasFace(CELL.parts.notice.find(p=>p.m==='paper'),texture,{tier,tracker,rect:r,lift:.005});
+      group.add(face);
     }
     const ready=Promise.all([fontReady(),document.fonts?.load?.('400 18px "Be Vietnam Pro"',uiPlain(titles[0]))]).then(()=>{for(const paint of painters)paint();});
     group.updateMatrixWorld(true);

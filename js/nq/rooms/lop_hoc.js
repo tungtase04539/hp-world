@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import LOP_IMPORT from '../../../content/nq/rooms/lop_hoc.json' with {type:'json'};
 import {contentTable,contentText,uiWrap,uiPlain,drawUiText} from '../../shared/ui_text.js';
 import {assertCell} from '../contract.js';
-import {buildCellGroup,canvasTexture,checkTier,createTracker,fontReady,instanced,measure} from '../kit.js';
+import {buildCellGroup,canvasTexture,checkTier,createTracker,fontReady,instanced,measure,mergeParts} from '../kit.js';
 import {createBlackboard} from '../tex/blackboard.js';
 
 const LOP = contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
@@ -10,6 +10,22 @@ const CELL = assertCell(LOP);
 export const CELL_ID = 'nq_lop_hoc';
 export function cellData() { return CELL; }
 const partsAt = (key,tier) => CELL.parts[key].filter(p=>tier >= (p.minTier??0) && tier <= (p.maxTier??3));
+
+// Keep the selected box face from kit geometry; dimensions and transforms come from cell data.
+function canvasFace(part,texture,{tier,tracker,rect,side=1,lift=0}) {
+  const local={...part,p:[part.p[0],part.p[1],part.p[2]+side*lift]};
+  const batch=mergeParts([local],CELL.palette,{tier,tracker,...(rect?{transforms:[rect]}:{})});
+  const mesh=batch.children[0],geometry=mesh.geometry,normal=geometry.getAttribute('normal'),indices=[];
+  for(let i=0;i<normal.count;i++)if(normal.getZ(i)*side>.99)indices.push(i);
+  for(const [name,attribute] of Object.entries(geometry.attributes)) {
+    const size=attribute.itemSize,values=new attribute.array.constructor(indices.length*size);
+    indices.forEach((index,i)=>values.set(attribute.array.subarray(index*size,(index+1)*size),i*size));
+    geometry.setAttribute(name,new THREE.BufferAttribute(values,size));
+  }
+  geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  mesh.material=tracker.own(new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
+  return mesh;
+}
 
 export function buildCell({tier=1,chalk,lang='vi'}={}) {
   checkTier(tier);
@@ -37,8 +53,8 @@ export function buildCell({tier=1,chalk,lang='vi'}={}) {
     base.group.traverse(o=>{if(o.isMesh && o.material.userData.nqMaterialClass === 'floor') {o.material.map=tiles;o.material.needsUpdate=true;}});
     writing = chalk ?? createBlackboard({tier,lang});
     const r = CELL.rects.find(r=>r.key === 'blackboard');
-    const surface = new THREE.Mesh(tracker.own(new THREE.PlaneGeometry(r.w-.22,2.38)),tracker.own(new THREE.MeshBasicMaterial({map:writing.texture,toneMapped:false})));
-    surface.position.set(r.x+r.w/2,2.25,.14); surface.userData.nqChalk = true; group.add(surface);
+    const surface = canvasFace(CELL.parts.blackboard.find(p=>p.m==='matte'),writing.texture,{tier,tracker,rect:r,lift:.0075});
+    surface.userData.nqChalk = true; group.add(surface);
     const notes = canvasTexture({width:512,height:512,tracker,draw:ctx=>{ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,512,512);}});
     const ctx = notes.image.getContext('2d');
     const paint = () => {
@@ -54,8 +70,8 @@ export function buildCell({tier=1,chalk,lang='vi'}={}) {
     };
     const ready = Promise.all([writing.ready,fontReady(),document.fonts?.load?.('400 18px "Be Vietnam Pro"',uiPlain(title))]).then(paint);
     const corner = CELL.rects.find(r=>r.prop === 'corner');
-    const face = new THREE.Mesh(tracker.own(new THREE.PlaneGeometry(.8,1.05)),tracker.own(new THREE.MeshBasicMaterial({map:notes,toneMapped:false})));
-    face.position.set(corner.x+.45,2.1,.145); group.add(face);
+    const face = canvasFace(CELL.parts.corner.find(p=>p.m==='paper'),notes,{tier,tracker,rect:corner,lift:.0075});
+    group.add(face);
     group.updateMatrixWorld(true);
     return {group,cell:CELL,ready,setMessages(messages,opts){
       if (disposed) throw new Error('nq_cell_disposed');

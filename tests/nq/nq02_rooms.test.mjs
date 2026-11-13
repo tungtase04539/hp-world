@@ -91,6 +91,7 @@ test('NQ02 seats are row-major, double desks have 0.9m longitudinal aisles and r
   assert.equal(desks.length,20);
   const teaching = cls.rects.find(r=>r.prop==='teacher_desk');
   assert.ok(Math.min(...desks.map(r=>r.z))-teaching.z-teaching.d >= .9-1e-8);
+  assert.ok(cls.D-Math.max(...cls.rects.filter(r=>r.prop==='chair').map(r=>r.z+r.d)) >= .9-1e-8);
   assert.deepEqual(cls.seats.map(s => s.id),Array.from({length:40},(_,i) => 'seat_' + String(i+1).padStart(2,'0')));
   assert.equal(new Set(cls.seats.map(s => s.id)).size,40);
   for (let row = 0; row < 5; row++) {
@@ -213,5 +214,12 @@ test('NQ02 notice panels leave the three corridor door openings clear', () => {
     for (const link of hall.pointsOut.filter(p=>p.act==='cell_link')) {
       assert.ok(notice.x >= link.x+.75 || notice.x+notice.w <= link.x-.75,notice.id+':'+link.o.to);
     }
+  }
+});
+
+test('NQ02 room geometry is produced through the NQ00 kit, including textured faces', () => {
+  for (const [id,file] of [['nq_hanh_lang','../../js/nq/rooms/hanh_lang.js'],['nq_lop_hoc','../../js/nq/rooms/lop_hoc.js']]) {
+    assert.ok(rooms.get(id),id);
+    assert.doesNotMatch(readFileSync(new URL(file,import.meta.url),'utf8'),/new\s+THREE\.(?:Plane|Box|Cylinder|Buffer)Geometry\b/);
   }
 });
