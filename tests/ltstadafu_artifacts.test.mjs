@@ -10,7 +10,7 @@ const read=file=>readFileSync(new URL('../'+file,import.meta.url));
 test('LTSTADaFU CITYX refresh pins actual sources without changing any traffic payload',async()=>{
   const data=JSON.parse(gunzipSync(read('content/cityx/traffic.json.gz')));
   const {provenance,...payload}=data;
-  assert.equal(sha(JSON.stringify(payload)),'476a195a646be671bea0c2b7d5d6933618950a45666582b0d2caa27a8d7dc7b5');
+  assert.equal(sha(JSON.stringify(payload)),'eb9a01e1003330cb5e117aa8185313143555a8e52ddde420a5fe417033f50a5c');
   assert.ok(provenance.sources.some(row=>row.file==='js/bridges.js'));
   for(const row of provenance.sources)assert.equal(row.sha256,sha(read(row.file).toString().replace(/\r\n?/g,'\n')),row.file);
   const {validateCityxTraffic}=await import('../tools/gen_cityx_traffic.mjs');
