@@ -104,14 +104,17 @@ function createGeneration(game,deps,binding,lifetime){
       const registry=deps.registry;
       if(!registry?.registerSolo)throw Error('i1_input_missing:registry');
       const npcOptions=deps.npc80Options??own('npc80Options',{...game.npc80Options});
-      npcOptions.fetch=async(input,options)=>{
-        await producerReady;check();return content.response(input,options);
+      const fetchForGeneration=async(input,options)=>{
+        try{await producerReady;check();return await content.response(input,options);}
+        catch(error){
+          if(npcOptions.fetch!==fetchForGeneration&&!options?.signal?.aborted)return npcOptions.fetch(input,options);
+          throw error;
+        }
       };
+      npcOptions.fetch=fetchForGeneration;
       // Cache the producer's live content promise before dot3q can load it.
       // Its public fetchJson seam waits for complete validation and one store.
-      if(game.quest3Content)loadV2Story({content:game.quest3Content,fetchJson:async path=>{
-        await producerReady;check();return content.json(path);
-      }}).catch(noop);
+      if(game.quest3Content)loadV2Story({content:game.quest3Content,fetchJson:async path=>(await npcOptions.fetch(path)).json()}).catch(noop);
       const prepared=await content.preflight();check();
       const jobTables=await prepareI1JobTables(prepared.tables,content,prepared.soContent);check();
       try{

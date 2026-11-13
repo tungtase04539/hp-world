@@ -134,6 +134,32 @@ test('V2FIX1 actual NPC80 story pool stays assigned and visible through a server
   });
 });
 
+test('V2FIX1 an NPC80 content read in flight follows the new generation without hiding the story pool',async()=>{
+  const {withTestDOM}=await import('../../tools/qa/i1d_test_support.mjs');
+  const {content}=await import('./fixtures/g12_content.mjs');
+  const THREE=await import('three'),{buildNPCs}=await import('../../js/npcs.js');
+  const {startNpc80}=await import('../../js/npc80/index.js');
+  const {loadV2Story}=await import('../../js/v2/story_content.js');
+  const {GAME_DAY_S,V2_CLOCK_EPOCH_MS}=await import('../../js/shared/v2/clock.js');
+  await withTestDOM(async()=>{
+    const f=fixture(),c=content(),p=c.anchors.points[c.anchors.npcs[c.records[0].id].work];
+    f.game.scene=new THREE.Scene();f.game.tier=0;f.game.pState.pos={...p};f.game.quest3Content={};
+    const world={npcSpots:{},groundHeight:()=>0,footSurfaceY:()=>0,makeTextSprite:()=>new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.Texture()}))};
+    const built=buildNPCs(f.game.scene,world,1588,[],{tier:0,v2Requested:true});
+    let release,entered,first=true,npc;const held=new Promise(resolve=>entered=resolve),fetch=f.deps.fetch;
+    f.deps.fetch=async url=>{if(first&&String(url).endsWith('/economy.json')){first=false;entered();await new Promise(resolve=>release=resolve);}return fetch(url);};
+    try{
+      const initial=startI1Client(f.game,f.deps);await held;
+      f.game.npc80Options.now=()=>V2_CLOCK_EPOCH_MS+10*GAME_DAY_S*1000/24;
+      npc=startNpc80({game:f.game,npcs:built.npcs,scene:f.game.scene,world,options:f.game.npc80Options});
+      f.game.net.cfg.v2=true;f.mode('online','server-owner');release();
+      const current=await initial;await npc.ready;
+      assert.equal(current.current(),true);assert.equal(npc.snapshot().status,'ready');assert.ok(npc.snapshot().stats.visible>0);
+      assert.ok((await loadV2Story({content:f.game.quest3Content})).tables);
+    }finally{release?.();f.close();npc?.dispose();built.npcs.npc80.dispose();}
+  });
+});
+
 test('V2FIX1 mounted phone reinitializes once on binding change and survives device sign-in',async()=>{
   const {withTestDOM,turn}=await import('../../tools/qa/i1d_test_support.mjs');
   const {mountI1Phone}=await import('../../js/v2/phone/lifecycle.js');
