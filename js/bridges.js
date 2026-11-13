@@ -30,6 +30,52 @@ export function countHvtTriangles(deps) {
 const STEP_UP = 1.2;
 
 export function makeDeckIndex(ways) {
+  // Landmark terraces are JSON plans. Keep their index separate from bridge
+  // segments: nearestInfo/nearestAt/segAt must remain ground-spawn queries.
+  const terraces = [], terraceGrid = new Map();
+  const terraceKey = (x,z) => Math.floor(x/16)+','+Math.floor(z/16);
+  function edgePoint(x,z,ring) {
+    let best={d:Infinity};
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++) {
+      const a=ring[j],b=ring[i],dx=b[0]-a[0],dz=b[1]-a[1];
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
+      const qx=a[0]+t*dx,qz=a[1]+t*dz,d=Math.hypot(x-qx,z-qz);
+      if(d<best.d)best={x:qx,z:qz,d,dx,dz};
+    }
+    return best;
+  }
+  function inside(x,z,ring) {
+    let yes=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++) {
+      const a=ring[j],b=ring[i];
+      if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;
+    }
+    return yes;
+  }
+  function terraceY(t,x,z,pad=0) {
+    if(!inside(x,z,t.ring)&&edgePoint(x,z,t.ring).d>Math.max(1e-7,pad))return -Infinity;
+    const f=t.frame,c=Math.cos(f.th),s=Math.sin(f.th),dx=x-f.ox,dz=z-f.oz;
+    const u=dx*c-dz*s,v=dx*s+dz*c;
+    let d=v,a=u,lo='d0',hi='d1';
+    if(t.kind==='arc') {
+      d=Math.hypot(u,v);a=Math.atan2(v,u);
+      a=t.a0+((a-t.a0)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+      if(a>t.a1+1e-8)return -Infinity;
+      lo='r0';hi='r1';
+    } else if(a<t.u0-pad||a>t.u1+pad)return -Infinity;
+    const stair=t.stairs.find(q=>a>=(q.u0??q.a0)&&a<=(q.u1??q.a1));
+    const rows=stair?stair.rows:t.rows;
+    // Half-open rows give each riser a single surface, even at exact boundaries.
+    const row=rows.find((r,i)=>d>=r[lo]-1e-8&&d<(r[hi]+(i===rows.length-1?1e-7:0)));
+    return row?row.y:-Infinity;
+  }
+  function eachTerrace(x,z,pad,cb) {
+    const candidates=new Set();
+    for(let ix=Math.floor((x-pad)/16);ix<=Math.floor((x+pad)/16);ix++)
+      for(let iz=Math.floor((z-pad)/16);iz<=Math.floor((z+pad)/16);iz++)
+        for(const t of terraceGrid.get(ix+','+iz)||[])candidates.add(t);
+    for(const t of candidates){const y=terraceY(t,x,z,pad);if(Number.isFinite(y))cb(y,t);}
+  }
   const segs = [];   // [ax, az, ay, bx, bz, by, hw, wi (chỉ số way), span (1: nhịp chính)]
   for (const [wi, b] of ways.entries()) {
     if (b.kind === 'flat') continue;
@@ -67,16 +113,49 @@ export function makeDeckIndex(ways) {
     return bs;
   }
   return {
-    segs,
+    segs, terraces,
+    addTerrace(spec) {
+      // Own a plain-data copy: worker packets and IDB cache entries stay immutable.
+      const t=JSON.parse(JSON.stringify(spec));
+      if(!['straight','arc'].includes(t.kind)||!t.ring?.length||!t.rows?.length)throw Error('invalid terrace');
+      t.stairs ||= [];terraces.push(t);
+      const xs=t.ring.map(p=>p[0]),zs=t.ring.map(p=>p[1]);
+      for(let x=Math.floor(Math.min(...xs)/16);x<=Math.floor(Math.max(...xs)/16);x++)
+        for(let z=Math.floor(Math.min(...zs)/16);z<=Math.floor(Math.max(...zs)/16);z++){
+          const key=terraceKey(x*16,z*16);let list=terraceGrid.get(key);if(!list)terraceGrid.set(key,list=[]);list.push(t);
+        }
+      return t;
+    },
+    pushOutBelow(p,r=0.45) {
+      if(!Number.isFinite(p.y))return false;
+      let moved=false;
+      eachTerrace(p.x,p.z,0,(y,t)=>{
+        if(!t.solidBelow||p.y+STEP_UP>=y-1e-7)return;
+        const q=edgePoint(p.x,p.z,t.ring),d=q.d;
+        let nx=d>1e-8?(q.x-p.x)/d:q.dz,nz=d>1e-8?(q.z-p.z)/d:-q.dx;
+        const len=Math.hypot(nx,nz)||1;nx/=len;nz/=len;
+        if(inside(q.x+nx*.001,q.z+nz*.001,t.ring)){nx=-nx;nz=-nz;}
+        let clearance=r+.002;
+        p.x=q.x+nx*clearance;p.z=q.z+nz*clearance;
+        // At polygon corners the adjoining edge can still touch the body.
+        // Continue along the same nearest-edge exit until the whole radius fits.
+        for(let i=0;i<12&&(inside(p.x,p.z,t.ring)||edgePoint(p.x,p.z,t.ring).d<r);i++){
+          clearance*=1.5;p.x=q.x+nx*clearance;p.z=q.z+nz*clearance;
+        }
+        moved=true;
+      });
+      return moved;
+    },
     yAt(x, z, yRef) {
       let best = -Infinity;
       each(x, z, 0.15, (y) => { if (y <= yRef + STEP_UP && y > best) best = y; });
+      eachTerrace(x,z,0,y=>{if(y<=yRef+STEP_UP&&y>best)best=y;});
       return best;
     },
-    topAt(x, z, pad = 0.15) { let best = -Infinity; each(x, z, pad, (y) => { if (y > best) best = y; }); return best; },
+    topAt(x, z, pad = 0.15) { let best = -Infinity; each(x, z, pad, (y) => { if (y > best) best = y; }); eachTerrace(x,z,pad,y=>{if(y>best)best=y;}); return best; },
     nearestAt(x, z) { let best = -Infinity, bd = Infinity; each(x, z, 0.15, (y, d) => { if (d < bd) { bd = d; best = y; } }); return best; },
     nearestInfo(x, z) { let best = -Infinity, bd = Infinity; each(x, z, 0.15, (y, d) => { if (d < bd) { bd = d; best = y; } }); return { y: best, d: bd }; },
-    covers(x, z, pad = 0) { let hit = false; each(x, z, pad, () => { hit = true; }); return hit; },
+    covers(x, z, pad = 0) { let hit = false; each(x, z, pad, () => { hit = true; }); eachTerrace(x,z,pad,()=>{hit=true;}); return hit; },
     // W3-F r5 (phản biện r2): bước (x0,z0)→(x1,z1) ở tầng yRef VƯỢT GỜ LAN CAN giữa 2 NHỊP CHÍNH (span) khác way — 2 nhịp HVT
     // một chiều chạm/chồng mép nhau ở x ≈ −53,5 (main.js tắt collider 2D trên cầu cao → từng đi/chạy xe xuyên 2 gờ). Nhịp chỉ
     // nối đầu-đầu với vòng xoắn/dốc (không bao giờ nhịp-nhịp) → đổi way giữa 2 nhịp luôn là đi NGANG qua gờ. (Thử tiêu chí

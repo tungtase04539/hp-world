@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 const ROOT = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const SELF = fileURLToPath(import.meta.url);
 const KEYS = ['ubnd', 'rap78', 'thcsnq', 'thcstp', 'bvviettiep'];
-const OLD = ['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat'];
+const OLD = ['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat','svd_lachtray'];
 const TITLES = ['Ủy ban nhân dân thành phố Hải Phòng', 'Rạp Tháng Tám', 'Trường THCS Ngô Quyền', 'Trường THCS Trần Phú', 'Bệnh viện Hữu nghị Việt Tiệp'];
 const option = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const hash = data => createHash('sha256').update(data).digest('hex');
