@@ -57,6 +57,45 @@ test('RG4a R1s injected sign geometry and constrained style keys',()=>{
  refused(`kit.sign(${a},{bg:external});`);
 });
 
+test('RG4aFU R1 member reads of boolean parameters require every use to be style',()=>{
+ for(const body of [
+  'if(options.enabled)return true;return false;',
+  'return options.enabled!==false;',
+  'return !options.enabled;',
+  'if(options.flags.enabled)return true;return false;',
+  'const enabled=options.enabled;if(enabled)return true;return false;',
+ ]){
+  const api=`function shouldShowExperienceSign(options){${body}}`;
+  const use='shouldShowExperienceSign({enabled:options.signs,flags:options.flags});';
+  accepted(api+use);
+  accepted({'js/api.js':'export '+api,'js/use.js':`import {shouldShowExperienceSign} from './api.js';${use}`});
+ }
+ for(const body of [
+  'if(options.enabled)g.fillText(options.enabled,0,0);',
+  'if(options.enabled)return options.enabled;return false;',
+  'if(options.enabled)saved=options.enabled;',
+  'if(options.enabled)unknown(options.enabled);',
+  'if(options[key])return true;return false;',
+  'options.enabled=external;if(options.enabled)return true;return false;',
+ ])refused({'js/api.js':`export function shouldShowExperienceSign(options){${body}}`,'js/use.js':`import {shouldShowExperienceSign} from './api.js';shouldShowExperienceSign({enabled:options.signs});`});
+});
+
+test('RG4aFU R1s bare style identifiers and known families preserve literal refusals',()=>{
+ const phrase=BRAND_WATCH.find(t=>/^[A-Z]+(?: [A-Z]+)+$/.test(t));
+ assert.ok(phrase);
+ for(const key of ['ink','font','serif']){
+  for(const style of ['paper','ink','iron_green','Baloo 2'])accepted(`kit.sign(${a},{${key}:${JSON.stringify(style)}});`);
+  for(const literal of [token,token.toLowerCase(),`dark_${token.toLowerCase()}`,`${token} 2`,phrase.toLowerCase().replaceAll(' ','_')]){
+   const r=refused(`kit.sign(${a},{${key}:${JSON.stringify(literal)}});`);
+   assert.ok(r.signs.some(s=>s.text===literal),'Brand member must remain a checked text literal');
+  }
+  for(const literal of ['Quầy vé','Sảnh Nhà hát','Unexpected Family'])refused(`kit.sign(${a},{${key}:${JSON.stringify(literal)}});`);
+ }
+ for(const key of ['bg','fg','border','color','align','title'])refused(`kit.sign(${a},{${key}:'paper'});`);
+ refused(`kit.sign(${a},{ink:'paper',font:external});`);
+ refused(`kit.sign(${a},{ink:'paper'});g.fillText('paper',0,0);`);
+});
+
 test('RG4a R2 literal row projections, object rows and literal arms',()=>{
  accepted(`const ROWS=[['PHỞ','#abc',32],['CÀ PHÊ','#def',40]];function shopSign(t,bg,px){g.fillStyle=bg;g.font=px+'px a';g.fillText(t,0,0);}for(const sign of ROWS)shopSign(sign[0],sign[1],sign[2]);`);
  accepted(`const lots=[{sign:'PHỞ',band:'#abc',ssz:32},{sign:'CÀ PHÊ',band:'#def',ssz:40}];${painter}for(const L of lots)shopSign(L.sign,L.band,external,L.ssz);`);
@@ -119,6 +158,14 @@ test('RG4a R3 numeric labels and skeletons pass the existing literal policy',()=
  for(const expression of ['1/0','0/0','Math.sqrt(-1)','Math.exp(1000)'])refused(`g.fillText(String(${expression}),0,0);`);
  refused(`for(let n=0;n<8;n++)g.fillText(String(1/n),0,0);`);
  refused(`let n=0;while(external){n++;}g.fillText(String(n),0,0);`);
+});
+
+test('RG4aFU R3 same-name loop bindings keep independent numeric updates',()=>{
+ accepted(`function drawChessBoard(){for(let i=0;i<8;i++)g.fillRect(i,0,1,1);for(let i=0;i<8;i++)g.fillText(String(8-i),0,0);}drawChessBoard();`);
+ accepted(`for(let i=0;i<8;i++)for(let i=0;i<8;i++)g.fillText(String(8-i),0,0);`);
+ refused(`for(var i=0;i<8;i++)g.fillRect(i,0,1,1);for(var i=0;i<8;i++)g.fillText(String(8-i),0,0);`);
+ refused(`for(let i=0;i<8;i++)g.fillRect(i,0,1,1);for(let i=0;i<8;i++){i=external;g.fillText(String(8-i),0,0);}`);
+ refused(`for(let i=0;i<8;i++)g.fillRect(i,0,1,1);g.fillText(String(i),0,0);`);
 });
 
 test('RG4a R5 delegates array elements without losing a caller member',()=>{

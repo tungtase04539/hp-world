@@ -981,8 +981,8 @@
       "owner": "XB7",
       "mode": "source",
       "source": {
-        "manifest": "tests/fixtures/gfx_xb10b/XB7/MANIFEST.json",
-        "readme": "tests/fixtures/gfx_xb10b/XB7/README.txt",
+        "manifest": "content/gfx/design_src/XB7/MANIFEST.json",
+        "readme": "content/gfx/design_src/XB7/README.txt",
         "lamps": "content/gfx/design_src/XD1/data/lamps.json",
         "tokens": "content/gfx/design_src/XD1/data/materials_tokens.json",
         "spec": "content/gfx/design_src/XD1/SPEC.md",

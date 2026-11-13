@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { runRouteCensus, compareRouteGaps } from '../scripts/route_census.mjs';
 import { API_ERR } from '../../js/shared/protocol.js';
 import { msUntilVnMidnight, vnDayKey } from '../../js/shared/safety.js';
@@ -10,6 +11,16 @@ import { AUTH_ERR } from '../src/api/auth.js';
 import { LIMITS } from '../src/game/ratelimit.js';
 import { bootTestServer, getJson } from './helpers/client.mjs';
 import { guest, post } from './core_util.mjs';
+
+async function censusInTemp(options = {}) {
+  const parent = process.env.NX170_EVIDENCE_DIR || os.tmpdir();
+  const actualParent = await fs.realpath(parent);
+  const fixturePath = await fs.realpath(new URL('./fixtures/nx102/', import.meta.url));
+  assert.ok(actualParent !== fixturePath && !actualParent.startsWith(fixturePath + path.sep), 'census scratch must stay outside reviewed fixtures');
+  const tmpRoot = await fs.mkdtemp(path.join(parent, 'nx102-nx170-'));
+  try { return await runRouteCensus({ ...options, tmpRoot }); }
+  finally { await fs.rm(tmpRoot, { recursive: true, force: true }); }
+}
 
 const gateUrl = new URL('../src/http/actor_gate.js', import.meta.url);
 const fixtures = new URL('./fixtures/nx102/', import.meta.url);
@@ -48,8 +59,7 @@ async function census() {
       assert.ok(line > 0, `the named bucket must already exist: ${name}`);
       return { ...adapter, limiter: { kind: 'named', name, bucket: 'account', source: `server/src/game/ratelimit.js:${line}` } };
     });
-    const result = await runRouteCensus({ adapters: policies,
-      ...(process.env.NX170_EVIDENCE_DIR ? { tmpRoot: process.env.NX170_EVIDENCE_DIR } : {}) });
+    const result = await censusInTemp({ adapters: policies });
     // Historical cases survive pruning; the live census still uses gaps.json.
     const baseline = (await json('actor_gate_history.json')).gaps.filter(owned);
     const current = result.currentGaps.filter(owned);

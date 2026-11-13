@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import { spawn } from 'node:child_process';
+import { listenEphemeral, spawnBounded } from '../eph_ports.mjs';
 import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2), arg = (name, fallback) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
 const root = path.resolve(arg('--root', process.cwd())), out = path.resolve(arg('--out', '/work/evidence/nx03/diag-candidate'));
@@ -24,18 +24,22 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
 });
-await new Promise((resolve, reject) => { server.once('error', reject); server.listen(8177, '127.0.0.1', resolve); });
+const port = await listenEphemeral(server);
 const log = fs.createWriteStream(path.join(out, 'diag.log'));
 const env = { ...process.env, CHROME_PATH: '/usr/bin/chromium', PW_PATH: '/usr/local/lib/node_modules/playwright-core/index.mjs', NX03_DIAG_OUT: out,
   NODE_OPTIONS: '--max-old-space-size=1536 --import=' + fileURLToPath(new URL('./diag_register.mjs', import.meta.url)) };
-const command = ['timeout', '600s', 'node', 'tools/diag.mjs', '--software', '--quality', 'lite'];
-fs.writeFileSync(path.join(out, 'command.json'), JSON.stringify({ root, command, launchShim: env.NODE_OPTIONS, assetRoot, startedAt: new Date().toISOString() }, null, 2));
-const child = spawn(command[0], command.slice(1), { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
+const command = [process.execPath, 'tools/diag.mjs', '--port', String(port), '--software', '--quality', 'lite'];
+fs.writeFileSync(path.join(out, 'command.json'), JSON.stringify({ root, command, port, launchShim: env.NODE_OPTIONS, assetRoot, startedAt: new Date().toISOString() }, null, 2));
+const { child, done } = spawnBounded(process.execPath, command.slice(1), { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] }, 600000);
 child.stdout.pipe(log); child.stderr.pipe(log);
-const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('exit', (code, signal) => resolve(code ?? signal)); });
+let status;
+try { status = await done; }
+finally {
+  server.closeAllConnections(); await new Promise(resolve => server.close(resolve));
+}
+const code = status.code ?? status.signal;
 await new Promise(resolve => log.end(resolve));
-fs.writeFileSync(path.join(out, 'exit.json'), JSON.stringify({ code, finishedAt: new Date().toISOString(), missing }, null, 2));
-server.closeAllConnections(); await new Promise(resolve => server.close(resolve));
+fs.writeFileSync(path.join(out, 'exit.json'), JSON.stringify({ code, timedOut: status.timedOut, finishedAt: new Date().toISOString(), missing }, null, 2));
 const text = fs.readFileSync(path.join(out, 'diag.log'), 'utf8'), marker = 'VẤN ĐỀ:\n';
 const problems = text.includes(marker) ? text.slice(text.indexOf(marker) + marker.length).trim().split('\n') : [];
 fs.writeFileSync(path.join(out, 'problems.json'), JSON.stringify(problems, null, 2));

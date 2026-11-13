@@ -4,6 +4,22 @@ import { SITE } from '../site.js';
 import { createWalkGrid, entryPoint, seatApproach } from './layout.js';
 import { createInteriorCamera } from './camera.js';
 import { mountPanel } from './panel.js';
+import INTERIOR from '../../../content/nq/interior.json' with { type: 'json' };
+import HALL from '../../../content/nq/rooms/hanh_lang.json' with { type: 'json' };
+import CLASSROOM from '../../../content/nq/rooms/lop_hoc.json' with { type: 'json' };
+import TRADITION from '../../../content/nq/rooms/truyen_thong.json' with { type: 'json' };
+import ASSEMBLY from '../../../content/nq/rooms/hoi_truong.json' with { type: 'json' };
+import INTEGRATION from '../../../content/nq/integration.json' with { type: 'json' };
+import { contentTable, contentText, uiPlain } from '../../shared/ui_text.js';
+
+const interiorCopy = contentTable(INTERIOR, 'content/nq/interior.json');
+const integrationCopy = contentTable(INTEGRATION, 'content/nq/integration.json');
+const roomCopy = Object.freeze({
+  nq_hanh_lang: contentTable(HALL, 'content/nq/rooms/hanh_lang.json'),
+  nq_lop_hoc: contentTable(CLASSROOM, 'content/nq/rooms/lop_hoc.json'),
+  nq_truyen_thong: contentTable(TRADITION, 'content/nq/rooms/truyen_thong.json'),
+  nq_hoi_truong: contentTable(ASSEMBLY, 'content/nq/rooms/hoi_truong.json')
+});
 
 const DEG = Math.PI / 180, RANGE = 1.2, SPEED = 1.6;
 const roomLoaders = Object.freeze({
@@ -52,6 +68,44 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const keyName = event => ({ w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' })[event.key?.toLowerCase()]
   ?? ({ KeyW: 'ArrowUp', KeyA: 'ArrowLeft', KeyS: 'ArrowDown', KeyD: 'ArrowRight' })[event.code] ?? event.key;
 
+function focusClusters(cell) {
+  const groups = new Map();
+  for (const rect of cell.rects) {
+    const key = rect.key ?? rect.prop;
+    let name, height;
+    if (key === 'blackboard') { name = key; height = 2.6; }
+    else if (rect.prop === 'stage_platform' || rect.prop === 'backdrop') { name = 'stage'; height = Math.min(cell.H, 5); }
+    else if (rect.prop === 'exhibit') { name = key; height = 3; }
+    else if (rect.prop === 'slot') { name = rect.id; height = 2.6; }
+    else continue;
+    let bounds = groups.get(name);
+    if (!bounds) { bounds = new THREE.Box3(); groups.set(name, bounds); }
+    const angle = (rect.o?.rot ?? 0) * DEG, c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+    const x = rect.x + rect.w / 2, z = rect.z + rect.d / 2, w = (rect.w * c + rect.d * s) / 2, d = (rect.w * s + rect.d * c) / 2;
+    bounds.min.x = Math.min(bounds.min.x, x - w); bounds.max.x = Math.max(bounds.max.x, x + w);
+    bounds.min.z = Math.min(bounds.min.z, z - d); bounds.max.z = Math.max(bounds.max.z, z + d);
+    bounds.min.y = 0; bounds.max.y = height;
+  }
+  return [...groups.values()];
+}
+function nearestFocus(s) {
+  const p = s.player;
+  // The assembly room's authored action yaw is in radians; walking uses degrees.
+  const yaw = p.yaw * (s.cell.id === 'nq_hoi_truong' && Math.abs(p.yaw) <= Math.PI * 2 ? 1 : DEG);
+  let nearest = null, best = 4 * 4 + 1e-8;
+  for (const bounds of s.clusters) {
+    const dx = Math.max(bounds.min.x - p.x, 0, p.x - bounds.max.x), dz = Math.max(bounds.min.z - p.z, 0, p.z - bounds.max.z);
+    const dy = Math.max(bounds.min.y - p.y, 0, p.y - bounds.max.y), d = dx * dx + dy * dy + dz * dz;
+    const x = (bounds.min.x + bounds.max.x) / 2 - p.x, z = (bounds.min.z + bounds.max.z) / 2 - p.z;
+    const facing = x * Math.sin(yaw) + z * Math.cos(yaw), length = Math.hypot(x, z);
+    // Keep the current cluster until the wider drop boundary is crossed.
+    // Another, briefly nearer cluster cannot steal focus while turning.
+    if (bounds === s.focus && d <= 4.6 * 4.6 + 1e-8 && facing >= -Math.SQRT1_2 * length - 1e-8) return bounds;
+    if (d < best && facing >= -.5 * length - 1e-8) { nearest = bounds; best = d; }
+  }
+  return nearest;
+}
+
 export function createNqInterior(game, {
   rooms = {}, loadRoom = defaultLoadRoom, roomOpts = {}, strings, handlers = {}, now = Date.now,
   emit, doc = globalThis.document, win = globalThis.window, makeActor = defaultActor, exitTo = SITE.d1
@@ -61,6 +115,29 @@ export function createNqInterior(game, {
   const keyboard = new Set(), pointerKeys = new Set(), size = new THREE.Vector2(640, 360);
   const send = emit ?? ((type, detail) => emitEvent(type, detail, win));
   const text = label => L(label, doc?.documentElement?.lang);
+  const language = () => doc?.documentElement?.lang === 'en' ? 'en' : 'vi';
+  function uiLabel(label, cell, point) {
+    const source = roomCopy[cell?.id], plain = text(label), lang = language();
+    if (source) {
+      if (!point) {
+        const key = source.label ? 'label' : 'strings.title';
+        const typed = contentText(source, key, lang); if (uiPlain(typed) === plain) return typed;
+      } else {
+        const i = source.pointsOut.findIndex(p => p.id === point.id);
+        if (i >= 0 && source.pointsOut[i].o?.label) { const typed = contentText(source, ['pointsOut', i, 'o', 'label'], lang); if (uiPlain(typed) === plain) return typed; }
+      }
+    }
+    for (const key of ['leave', 'sit', 'stand', 'goTo']) {
+      const typed = contentText(interiorCopy, key, lang); if (uiPlain(typed) === plain) return typed;
+    }
+    if (point?.act === 'wall') return contentText(integrationCopy, 'wall', lang);
+    // Injected Node hosts may supply their own labels, preserving the old API.
+    return undefined;
+  }
+  function panelTitle(cell) {
+    const label = cell.label ?? cell.strings?.title ?? labels.goTo;
+    return uiLabel(label, cell) ?? label;
+  }
   const unavailable = () => game.ui?.toast?.(labels ? text(labels.unavailable) : '');
   const teleportOut = () => {
     if (typeof game.place === 'function') game.place(exitTo.x, exitTo.z, (exitTo.yaw ?? 0) * DEG);
@@ -71,12 +148,12 @@ export function createNqInterior(game, {
   const clearKeys = () => { keyboard.clear(); pointerKeys.clear(); };
   const listen = (s, target, name, fn, capture = false) => { target?.addEventListener?.(name, fn, capture); s.listeners.push(() => target?.removeEventListener?.(name, fn, capture)); };
   async function roomData(id) {
-    if (!labels) labels = (await import('../../../content/nq/interior.json', { with: { type: 'json' } })).default;
+    if (!labels) labels = interiorCopy;
     const room = (rooms instanceof Map ? rooms.get(id) : Object.hasOwn(rooms, id) ? rooms[id] : undefined) ?? await loadRoom(id);
     if (typeof room?.cellData !== 'function' || typeof room.buildCell !== 'function') throw new TypeError('nq_invalid_room_module');
     const cell = assertCell(await room.cellData());
     if (cell.id !== id) throw new TypeError('nq_room_id_mismatch');
-    return { room, cell, grid: createWalkGrid(cell) };
+    return { room, cell, grid: createWalkGrid(cell), clusters: focusClusters(cell) };
   }
   async function build(prepared) {
     const built = await prepared.room.buildCell({ ...roomOpts[prepared.cell.id], tier: game.tier ?? 0 });
@@ -118,7 +195,7 @@ export function createNqInterior(game, {
   }
   function actions() {
     const s = session; if (!s || busy || dead) return [];
-    if (s.seat) return [Object.freeze({ id: 'stand', act: 'stand', text: text(labels.stand), point: { ...s.player }, d: 0 })];
+    if (s.seat) return [Object.freeze({ id: 'stand', act: 'stand', text: text(labels.stand), uiText: uiLabel(labels.stand), point: { ...s.player }, d: 0 })];
     const result = [];
     for (const p of s.cell.pointsOut) {
       let label;
@@ -126,12 +203,12 @@ export function createNqInterior(game, {
       else if (p.act === 'exit' || p.act === 'leave') label = labels.leave;
       else if (Object.hasOwn(handlers, p.act) && typeof handlers[p.act] === 'function') label = p.o?.label;
       if (!label) continue;
-      result.push(Object.freeze({ id: p.id, act: p.act, text: text(label), point: p, d: distance(s.player, p) }));
+      result.push(Object.freeze({ id: p.id, act: p.act, text: text(label), uiText: uiLabel(label, s.cell, p), point: p, d: distance(s.player, p) }));
     }
     for (const seat of s.cell.seats) {
       if (seat.o?.occupied || seat.occupied || seat.o?.free === false) continue;
       const approach = seatApproach(seat); if (!s.grid.canWalk(approach)) continue;
-      result.push(Object.freeze({ id: 'sit:' + seat.id, act: 'sit', text: text(labels.sit), point: approach, seatId: seat.id, d: distance(s.player, approach) }));
+      result.push(Object.freeze({ id: 'sit:' + seat.id, act: 'sit', text: text(labels.sit), uiText: uiLabel(labels.sit), point: approach, seatId: seat.id, d: distance(s.player, approach) }));
     }
     return result.sort((a, b) => a.d - b.d || a.id.localeCompare(b.id));
   }
@@ -190,11 +267,37 @@ export function createNqInterior(game, {
   function render(renderer) {
     const s = session; if (!s || busy || dead) return;
     const stamp = now(); if (!Number.isFinite(stamp)) throw new TypeError('nq_invalid_clock');
-    const dt = s.lastFrame === null ? 0 : Math.max(0, Math.min(.05, (stamp - s.lastFrame) / 1000)); s.lastFrame = stamp;
+    const frameSeconds = s.lastFrame === null ? 0 : Math.max(0, (stamp - s.lastFrame) / 1000), dt = Math.min(.05, frameSeconds); s.lastFrame = stamp;
     step(dt); updateActor(s, dt); renderer.getSize?.(size);
+    if (s.insets.width !== size.x || s.insets.height !== size.y) s.layoutDirty = true;
+    if (s.layoutDirty) measureInsets(s);
     s.camera.camera.aspect = size.x / Math.max(1, size.y);
-    if (s.seat) s.camera.seated(s.player); else s.camera.follow(s.player, s.cell, { portrait: size.y > size.x });
+    s.focus = nearestFocus(s);
+    s.followOptions.portrait = size.y > size.x; s.followOptions.aspect = s.camera.camera.aspect; s.followOptions.focus = s.focus; s.followOptions.dt = frameSeconds;
+    if (s.seat) s.camera.seated(s.player); else s.camera.follow(s.player, s.cell, s.followOptions);
     s.camera.cutaway(s.built.group, s.player); renderer.render(s.scene, s.camera.camera); paintActions();
+  }
+  function measureInsets(s) {
+    const insets = s.insets, width = size.x, height = size.y;
+    Object.assign(insets, { width, height, top: 0, bottom: 0, left: 0, right: 0 });
+    const reserve = (el, move = false) => {
+      if (!el || el.hidden) return;
+      const rect = el.getBoundingClientRect?.(); if (!rect?.width || !rect.height) return;
+      const style = win?.getComputedStyle?.(el); if (style?.display === 'none' || style?.visibility === 'hidden') return;
+      let edge = move ? (height > width ? 'bottom' : 'left') : 'top', fraction = Infinity;
+      if (!move) for (const key of ['top', 'bottom', 'left', 'right']) {
+        const next = key === 'top' ? rect.bottom / height : key === 'bottom' ? (height - rect.top) / height : key === 'left' ? rect.right / width : (width - rect.left) / width;
+        if (next < fraction) { edge = key; fraction = next; }
+      }
+      const pixels = edge === 'top' ? rect.bottom : edge === 'bottom' ? height - rect.top : edge === 'left' ? rect.right : width - rect.left;
+      insets[edge] = Math.max(insets[edge], pixels + 8);
+    };
+    reserve(s.panel?.el.querySelector?.('.nqTitleChip')); reserve(s.panel?.el.querySelector?.('.nqCommandBar'));
+    // Portrait arrows occupy one lower corner, not a full-width bottom band.
+    // Centre the focus between the title chip and the real command bar.
+    if (width >= height) reserve(s.panel?.el.querySelector?.('.nqMoveButtons'), true);
+    reserve(doc?.querySelector?.('[data-nq-caption]'));
+    s.layoutDirty = false;
   }
   async function enter(id) {
     if (dead || busy || session || game.interior.active) return false;
@@ -204,7 +307,9 @@ export function createNqInterior(game, {
       await game.interior.transition(async () => {
         if (!valid(token) || game.interior.active) return;
         if (game.pState?.mounted) game.dismountNow?.(); game.releaseKeys?.();
-        candidate = { ...prepared, listeners: [], disposed: false, adopted: false, lastFrame: null, elapsed: 0, speed: 0, seat: null, actionSignature: null };
+        candidate = { ...prepared, listeners: [], disposed: false, adopted: false, lastFrame: null, elapsed: 0, speed: 0, seat: null, actionSignature: null, layoutDirty: true,
+          insets: { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 }, followOptions: {} };
+        candidate.followOptions.insets = candidate.insets;
         candidate.built = await build(prepared);
         if (!valid(token)) { cleanup(candidate); return; }
         candidate.actor = await makeActor();
@@ -218,11 +323,26 @@ export function createNqInterior(game, {
         if (!valid(token)) { cleanup(candidate); return; }
         candidate.scene.add(candidate.built.group, candidate.actor.group, ...candidate.lights);
         session = candidate; updateActor(candidate); game.interior.adopt({ render, leave }); candidate.adopted = true;
-        candidate.panel = mountPanel({ doc, win, L, strings: labels, title: prepared.cell.label ?? labels.goTo,
+        candidate.panel = mountPanel({ doc, win, L, strings: labels, title: panelTitle(prepared.cell), onLayout: () => { candidate.layoutDirty = true; },
           onKey: (key, down) => { if (down) pointerKeys.add(key); else pointerKeys.delete(key); },
           onAction: id => { void act(id); }, onLeave: () => { void leave(); }
         });
         listen(candidate, win, 'keydown', keydown, true); listen(candidate, win, 'keyup', keyup, true); listen(candidate, win, 'blur', clearKeys);
+        listen(candidate, win, 'resize', () => { candidate.layoutDirty = true; });
+        listen(candidate, win, 'nq-layout', () => { candidate.layoutDirty = true; });
+        // Dialogs are body children; their removal restores the panel after a
+        // resize while it was hidden. Text updates inside the HUD are ignored.
+        if (win?.MutationObserver) {
+          const observer = new win.MutationObserver(() => { candidate.layoutDirty = true; });
+          observer.observe(doc.body, { childList: true }); candidate.listeners.push(() => observer.disconnect());
+        }
+        if (win?.ResizeObserver) {
+          const observer = new win.ResizeObserver(() => { candidate.layoutDirty = true; });
+          for (const selector of ['.nqTitleChip', '.nqCommandBar', '.nqMoveButtons']) {
+            const element = candidate.panel.el.querySelector?.(selector); if (element) observer.observe(element);
+          }
+          candidate.listeners.push(() => observer.disconnect());
+        }
       });
       return valid(token) && session === candidate;
     } catch (error) {
@@ -251,9 +371,9 @@ export function createNqInterior(game, {
         if (!valid(token, s)) { created.dispose(); created = null; return; }
         stand(s, false); s.camera.cutaway(null); s.scene.remove(previous.group, ...s.lights);
         for (const light of s.lights) light.dispose?.();
-        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, actionSignature: null }); created = null;
+        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, focus: null, actionSignature: null }); created = null;
         s.scene.add(s.built.group, ...lights); previous.dispose(); updateActor(s);
-        s.panel.setTitle(s.cell.label ?? labels.goTo);
+        s.panel.setTitle(panelTitle(s.cell)); s.layoutDirty = true;
       });
       return valid(token, s) && s.cell.id === id;
     } catch (error) {

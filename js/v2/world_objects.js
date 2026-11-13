@@ -5,7 +5,11 @@ import { activeBenches, benchSeatWorld } from '../shared/benches.js';
 import { ACTION, ACTION_RESULT, BENCH_KIND } from '../shared/protocol.js';
 import { t, lang } from '../i18n.js';
 import { worldObjects, zoneOf, quote } from '../shared/v2/world/objects.js';
+import objectCopy from '../../content/v2/objects.json' with { type: 'json' };
+import { contentTable } from '../shared/ui_text.js';
 import { activeStreetEvents, eventPresentation, markerQuota, drawWorldMarkers, copyText, localText } from './street_events.js';
+
+const OBJECTS = contentTable(objectCopy, 'content/v2/objects.json');
 
 let fuelTank = null;
 let fuelSerial = 0;
@@ -183,6 +187,11 @@ export function objectLabel(tables, kind) {
   const pair = { tea_stall: ['tea', 'title'], vending: ['vending', 'title'], public_tap: ['tap', 'title'], ward_board: ['wardBoard', 'title'], fuel: ['fuel', 'pump'] }[kind];
   return pair ? copyText(tables, ...pair) : localText(tables.objects.rows.find(r => r.id === kind)?.name);
 }
+export function objectLabelRef(tables, kind) {
+  const pair = { tea_stall: ['tea', 'title'], vending: ['vending', 'title'], public_tap: ['tap', 'title'], ward_board: ['wardBoard', 'title'], fuel: ['fuel', 'pump'] }[kind];
+  return pair ? { table: 'copy', key: ['ui', ...pair] }
+    : { table: 'objects', key: ['rows', OBJECTS.rows.findIndex(r => r.id === kind), 'name'] };
+}
 const objectIcon = kind => ({bench:'obj-ghe-da',tea_stall:'obj-tra-da-via-he',vending:'obj-may-ban-nuoc',public_tap:'obj-voi-nuoc',ward_board:'obj-bang-tin',fuel:'tr-cay-xang',court:'obj-da-cau'}[kind]);
 
 export function startWorldObjects(ctx, gameCtx, { hooks = { on, addInteraction, addPose }, meshes = null, events = null, unregisterLayer = () => {}, consumers = {}, document: doc = globalThis.document } = {}) {
@@ -263,7 +272,7 @@ export function startWorldObjects(ctx, gameCtx, { hooks = { on, addInteraction, 
   doc?.addEventListener?.('keydown', key);
   ctx.map.registerLayer('v2objects', { enabled: false, label: copyText(ctx.tables, 'layers', 'objects'), draw(draw) {
     const now = Math.floor(ctx.nowMs()), count = activeStreetEvents(ctx.tables, now).length, quota = markerQuota(ctx.tables, count, ctx.tier);
-    return drawWorldMarkers(rows.filter(r => !['bus_stop', 'ferry'].includes(r.kind)).map(r => ({ ...r, icon:objectIcon(r.kind), label: objectLabel(ctx.tables, r.kind) })), draw, { shape: 'circle', limit: quota.objects, icons:ctx.icons });
+    return drawWorldMarkers(rows.filter(r => !['bus_stop', 'ferry'].includes(r.kind)).map(r => ({ ...r, icon:objectIcon(r.kind), labelRef: objectLabelRef(ctx.tables, r.kind) })), draw, { shape: 'circle', limit: quota.objects, icons:ctx.icons });
   } });
   return { seating, actions, interactions, open, close, isOpen: () => !!panel, meshes, dispose() { if (disposed) return; disposed = true; close(); seating.dispose(); actions.dispose(); offInteractions(); offModal?.(); doc?.removeEventListener?.('keydown', key); unregisterLayer('v2objects'); meshes?.dispose(); } };
 }

@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import { Kit, box, loft, kitMaterial, KIT_U, CH, triCount } from '../models_kit.js';
 import { VEHICLE_KIT_DATA as DATA } from './vehicle_kit_data.js';
+import transitGeo from '../../content/v2/transit_geo.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiUpper, uiPlain } from '../shared/ui_text.js';
+
+const ROUTES = contentTable(transitGeo, 'content/v2/transit_geo.json');
 
 const G = DATA.defaults.geometry;
 const BUS = DATA.vehicles.city_bus, FERRY = DATA.vehicles.do_ben_binh;
@@ -470,9 +474,12 @@ const displayAtlases=new WeakMap();
 function displayText(routeNumber,destination) {
   const route=routeOf(routeNumber);
   if(typeof destination!=='string')throw new TypeError('destination must be a string');
-  const name=destination.normalize('NFC').trim().toUpperCase();
-  if([...name].length>RENDER.maxDestinationChars)throw new RangeError('destination exceeds '+RENDER.maxDestinationChars+' characters');
-  return {route,name,key:JSON.stringify([route,name])};
+  const r=ROUTES.routes.findIndex(row=>row.id===route);
+  const name=destination.normalize('NFC').trim();
+  const d=name===''?-1:ROUTES.routes.findIndex(row=>row.name.vi.normalize('NFC').trim()===name);
+  if(name!==''&&d<0)throw new TypeError('Unknown transit destination');
+  if(d>=0&&[...uiPlain(uiUpper(contentText(ROUTES,['routes',d,'name'],'vi')))].length>RENDER.maxDestinationChars)throw new RangeError('destination exceeds '+RENDER.maxDestinationChars+' characters');
+  return {r,d,key:JSON.stringify([r,d])};
 }
 function atlasFor(doc) {
   if(!doc||typeof doc.createElement!=='function')throw new TypeError('Display requires an injected document');
@@ -492,12 +499,12 @@ function paintSlot(a,entry) {
   ctx.save();ctx.clearRect(0,y,w,h);ctx.fillStyle=a.background;ctx.fillRect(0,y,w,h);
   ctx.beginPath();ctx.rect(0,y,RENDER.atlasFrontPx,h);ctx.clip();
   ctx.fillStyle=a.foreground;ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.font='700 '+(h*3/4)+'px "Saira Condensed", sans-serif';ctx.fillText(entry.route,h/8,y+h/2,h*3/2);
+  ctx.font='700 '+(h*3/4)+'px "Saira Condensed", sans-serif';drawUiText(ctx,contentText(ROUTES,['routes',entry.r,'id']),h/8,y+h/2,h*3/2);
   ctx.font='600 '+(h*7/16)+'px "Be Vietnam Pro", sans-serif';
-  ctx.fillText(entry.name,h*13/8,y+h/2,RENDER.atlasFrontPx-h*7/4);ctx.restore();
+  if(entry.d>=0)drawUiText(ctx,uiUpper(contentText(ROUTES,['routes',entry.d,'name'],'vi')),h*13/8,y+h/2,RENDER.atlasFrontPx-h*7/4);ctx.restore();
   ctx.save();ctx.fillStyle=a.foreground;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='700 '+(h*3/4)+'px "Saira Condensed", sans-serif';
-  ctx.fillText(entry.route,RENDER.atlasFrontPx+RENDER.atlasNumberPx/2,y+h/2,RENDER.atlasNumberPx*3/4);
+  drawUiText(ctx,contentText(ROUTES,['routes',entry.r,'id']),RENDER.atlasFrontPx+RENDER.atlasNumberPx/2,y+h/2,RENDER.atlasNumberPx*3/4);
   ctx.restore();a.texture.needsUpdate=true;
 }
 function reserveSlot(a,text) {
@@ -545,7 +552,7 @@ function createDisplay(profile,route,{doc,routeNumber=route,destination=''}={}) 
   const text=displayText(routeNumber,destination),a=atlasFor(doc);
   let entry=reserveSlot(a,text),alive=true;
   const geometry=displayGeometry().clone();applyDisplayUV(geometry,a,entry);
-  const update=({routeNumber=entry.route,destination=entry.name}={})=>{
+  const update=({routeNumber=ROUTES.routes[entry.r].id,destination=entry.d<0?'':ROUTES.routes[entry.d].name.vi}={})=>{
     if(!alive)throw Error('Display lease was released');
     const next=displayText(routeNumber,destination);
     if(next.key!==entry.key){
