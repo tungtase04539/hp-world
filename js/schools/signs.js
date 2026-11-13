@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isBrand, brandWatchHit } from '../brands.js';
 import { TIER } from '../device.js';
+import { contentText, drawUiText, uiPlain, uiSlice } from '../shared/ui_text.js';
 
 export const SIGN_SLOTS = 8;
 const FONT = '700 64px "Be Vietnam Pro"';
@@ -15,6 +16,10 @@ export function signProfile(tier) {
 }
 
 export function validateSchoolSign(id, names, { brandCheck = text => isBrand(text) || brandWatchHit(text) } = {}) {
+  return checkSchoolName(id, names, brandCheck);
+}
+
+function checkSchoolName(id, names, brandCheck = text => isBrand(text) || brandWatchHit(text)) {
   if (!names || !Object.hasOwn(names, id)) throw new TypeError('Unknown school sign ID');
   const text = names[id]?.vi;
   if (typeof text !== 'string' || !text.trim() || text !== text.normalize('NFC') || [...text].length > 80 || !/^[\p{L}\p{M}\p{Nd} .,'()/\-]+$/u.test(text)) {
@@ -121,12 +126,13 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
   }
   function acquire(id, pal = {}) {
     if (disposed) throw new Error('School sign atlas is disposed');
-    const text = validateSchoolSign(id, names, { brandCheck });
+    checkSchoolName(id, names, brandCheck);
+    const text = contentText(names, id, 'vi');
     const colors = { bg: signColor(pal.bg, '#28457d'), fg: signColor(pal.fg, '#fff0cf') };
     let entry = entries.get(id);
     if (entry) {
       entry.refs++; entry.used = ++tick;
-      if (entry.text !== text || (arguments.length > 1 && (entry.pal.bg !== colors.bg || entry.pal.fg !== colors.fg))) {
+      if (uiPlain(entry.text) !== uiPlain(text) || (arguments.length > 1 && (entry.pal.bg !== colors.bg || entry.pal.fg !== colors.fg))) {
         entry.text = text;
         if (arguments.length > 1) entry.pal = colors;
         markPending(entry);
@@ -157,14 +163,21 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
     entry.used = ++tick; return true;
   }
   function paint(entry) {
-    const layout = layoutSignText(entry.text, { width: slotW, height: slotH, measure: (text, px) => { ctx.font = fontAt(px); return ctx.measureText(text).width; } });
+    const layout = layoutSignText(uiPlain(entry.text), { width: slotW, height: slotH, measure: (text, px) => { ctx.font = fontAt(px); return ctx.measureText(text).width; } });
+    let offset = 0;
+    const lines = layout.lines.map(line => {
+      const text = uiSlice(entry.text, offset, offset + line.text.length);
+      // The pure layout splits at one space, preserving any adjacent spaces.
+      offset += line.text.length + 1;
+      return { ...line, text };
+    });
     const gap = layout.lines.length > 1 ? slotH * .02 : 0;
     let px = layout.px, metrics, inkHeight, scaleX;
     // Accent ink can exceed one em. Fit the actual ink inside the vertical margins.
     for (;;) {
       ctx.font = fontAt(px);
-      metrics = layout.lines.map(line => {
-        const measured = ctx.measureText(line.text);
+      metrics = lines.map(line => {
+        const measured = ctx.measureText(uiPlain(line.text));
         const ascent = finite(measured.actualBoundingBoxAscent) ? measured.actualBoundingBoxAscent : px * .8;
         const descent = finite(measured.actualBoundingBoxDescent) ? measured.actualBoundingBoxDescent : px * .2;
         if (ascent + descent < 0) throw new TypeError('Invalid school sign ink measurement');
@@ -183,12 +196,12 @@ export function createSchoolSignAtlas({ tier = TIER, names, createCanvas = () =>
     ctx.fillStyle = entry.pal.fg;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     let top = (slotH - inkHeight) / 2;
-    for (let i = 0; i < layout.lines.length; i++) {
-      const line = layout.lines[i], metric = metrics[i];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i], metric = metrics[i];
       ctx.font = fontAt(px);
       ctx.save();
       ctx.scale(scaleX, 1);
-      ctx.fillText(line.text, line.x / scaleX, y + top + metric.ascent);
+      drawUiText(ctx, line.text, line.x / scaleX, y + top + metric.ascent);
       ctx.restore();
       top += metric.ascent + metric.descent + gap;
     }
