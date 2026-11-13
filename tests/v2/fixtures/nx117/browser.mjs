@@ -3,23 +3,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import os from 'node:os';
+import {spawnBounded,waitDevToolsPort} from '../eph_ports.mjs';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {chromium} from '/usr/local/lib/node_modules/playwright-core/index.mjs';
 
 const repo=fileURLToPath(new URL('../../../../',import.meta.url));
-const out='/work/evidence/nxxe/browser',port=9317,shotPort=8217;
+const out=process.env.NX117_OUT??'/work/evidence/nxxe/browser';
+const cdpTmp=fs.mkdtempSync(path.join(os.tmpdir(),'nx117-cdp-'));
+let port;
 fs.mkdirSync(out,{recursive:true});const log=fs.openSync(path.join(out,'game-shot.log'),'w');
-const args=['600s',process.execPath,'/opt/box/game-shot.mjs','--root',repo,'--name','nx117-fixture','--out',path.join(out,'stock'),
+const args=['/opt/box/game-shot.mjs','--root',repo,'--name','nx117-fixture','--out',path.join(out,'stock'),
   '--path','/tests/v2/fixtures/nx117/talk.html','--start','off','--title-shot','off','--qa','off','--frames','0','--settle-s','0',
-  '--shots','2','--every-s','500','--w','390','--h','844','--port',String(shotPort),'--ready-timeout-s','90','--timeout-s','590',
-  '--chrome-arg',`--remote-debugging-port=${port}`];
-const shooter=spawn('timeout',args,{cwd:repo,stdio:['ignore',log,log],detached:true});
-const done=new Promise(resolve=>shooter.on('exit',(code,signal)=>resolve({code,signal})));
+  '--shots','2','--every-s','500','--w','390','--h','844','--port','0','--ready-timeout-s','90','--timeout-s','590',
+  '--chrome-arg','--remote-debugging-port=0'];
+const {child:shooter,done}=spawnBounded(process.execPath,args,{cwd:repo,env:{...process.env,TMPDIR:cdpTmp},stdio:['ignore',log,log]},600000);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const result={mode:'CPU DOM view and local authored-content fixture; no world/GPU/performance proof',sessionCount:1,
-  command:`timeout ${args.join(' ')}`,assertions:[],captures:[],errors:[],consoleErrors:[],requests:[],pass:false,
+  command:`node ${args.join(' ')} (node-side deadline 600s)`,assertions:[],captures:[],errors:[],consoleErrors:[],requests:[],pass:false,
   hashes:Object.fromEntries(['js/npc80/talk_ui.js','js/npc80/street_news.js','tests/v2/fixtures/nx117/talk.mjs'].map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(repo,p))).digest('hex')]))};
 const save=()=>fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(result,null,2)+'\n');
 const check=(ok,message)=>{result.assertions.push({message,pass:!!ok});save();assert.ok(ok,message);};
@@ -71,13 +73,16 @@ async function focusUpdates(name){
 }
 try{
   save();
-  for(let i=0;i<100;i++){
+  const cdpDeadline=Date.now()+50000;
+  ({port}=await waitDevToolsPort(cdpTmp,{timeoutMs:50000,alive:()=>shooter.exitCode===null}));
+  for(let i=0;i<100&&Date.now()<cdpDeadline;i++){
     try{if((await fetch(`http://127.0.0.1:${port}/json/version`,{signal:AbortSignal.timeout(1000)})).ok)break;}catch{}
     if(shooter.exitCode!==null)throw Error('stock shooter exited before CDP');await sleep(500);
   }
   browser=await chromium.connectOverCDP(`http://127.0.0.1:${port}`,{timeout:30000});
   for(let i=0;i<60&&!page;i++){page=browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().includes('/nx117/talk.html'));if(!page)await sleep(500);}
   check(!!page,'attached to the stock shooter fixture page');page.setDefaultTimeout(15000);
+  result.ports={cdp:port,shot:Number(new URL(page.url()).port)};save();
   page.on('pageerror',e=>{result.errors.push(e.message);save();});
   page.on('console',m=>{if(m.type()==='error'){result.consoleErrors.push(m.text());save();}});
   page.on('requestfailed',r=>{result.requests.push({url:r.url(),failure:r.failure()});save();});
@@ -113,8 +118,9 @@ try{
 finally{
   if(page)await page.evaluate(()=>{window.__nx117?.stop();window.__nx117?.stop();}).catch(()=>{});
   if(browser)await browser.close().catch(()=>{});
-  try{process.kill(-shooter.pid,'SIGTERM');}catch{}
+  if(shooter.exitCode===null&&shooter.signalCode===null){try{process.kill(-shooter.pid,'SIGTERM');}catch{}}
   result.shooter=await Promise.race([done,sleep(5000).then(()=>({pending:true}))]);
   if(result.shooter.pending){try{process.kill(-shooter.pid,'SIGKILL');}catch{}result.shooter=await done;}
+  fs.rmSync(cdpTmp,{recursive:true,force:true});
   fs.closeSync(log);save();
 }

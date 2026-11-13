@@ -2,6 +2,7 @@
 // source modules are never imported or executed. Unknown flow cannot earn relief.
 import {parse} from './gfx/patch_audit.mjs';
 import {posix} from 'node:path';
+import {brandWatchHit} from '../js/brands.js';
 
 export const UI_TEXT_MODULE = 'js/shared/ui_text.js';
 export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText']);
@@ -19,6 +20,10 @@ const textKeys = new Set(['sub', 'title', 'text', 'label', 'name', 'caption']);
 const styleProperties = new Set(['fillStyle', 'strokeStyle', 'shadowColor', 'font', 'lineWidth', 'globalAlpha', 'textAlign']);
 const styleKey = /^(?:bg|fg|ink|border|font|color|align|serif)$/;
 const styleLiteral = /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%]+\)|[a-z]{1,3}\.[a-z_]+)$/i;
+const identifierStyleKey = /^(?:ink|font|serif)$/;
+const fontFamilies = new Set(['Baloo 2', 'Saira Condensed', 'Be Vietnam Pro', 'sans-serif', 'system-ui']);
+const identifierStyleLiteral = (key, text) => identifierStyleKey.test(key)
+  && (/^[a-z_]+$/.test(text) || fontFamilies.has(text)) && !brandWatchHit(text) && !brandWatchHit(text.replaceAll('_', ' '));
 const styleMath = new Set(['abs', 'acos', 'acosh', 'asin', 'asinh', 'atan', 'atan2', 'atanh', 'cbrt', 'ceil', 'clz32', 'cos', 'cosh', 'exp', 'expm1', 'floor', 'fround', 'hypot', 'imul', 'log', 'log10', 'log1p', 'log2', 'max', 'min', 'pow', 'random', 'round', 'sign', 'sin', 'sinh', 'sqrt', 'tan', 'tanh', 'trunc']);
 
 // R1 is a use proof, never a parameter-name guess. A single escape withdraws
@@ -66,6 +71,9 @@ function argumentRoles(fn, view, resolve, active = new Set()) {
     seen = new Set(seen).add(n);
     const p = parents.get(n);
     if (!p) return false;
+    // A static parameter member inherits only the proof of its consumers.
+    // Computed keys, text-named fields, writes and escapes still retain TEXT.
+    if (p.type === 'MemberExpression' && p.object === n && keyOf(p) !== null && !textKeys.has(keyOf(p))) return use(p, fontOnly, seen);
     if (p.type === 'VariableDeclarator' && p.init === n && p.id.type === 'Identifier' && parents.get(p)?.kind === 'const') return bindingSafe(lookup(p.id.name, p.id), fontOnly, seen);
     if (p.type === 'AssignmentExpression' && p.right === n && p.operator === '=' && p.left.type === 'MemberExpression') return fontOnly ? keyOf(p.left) === 'font' : styleProperties.has(keyOf(p.left));
     if (p.type === 'TemplateLiteral' || p.type === 'BinaryExpression' && p.operator === '+') return use(p, true, seen);
@@ -734,7 +742,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       scope = {parent: scope, bindings: new Map(), function: true};
       if (node.type === 'FunctionExpression' && node.id) bind(scope, node.id, node, 'function', node);
       for (const p of node.params) bind(scope, p.type === 'AssignmentPattern' ? p.left : p, null, 'parameter', node);
-    } else if (node.type === 'BlockStatement' || node.type === 'CatchClause') {
+    } else if (node.type === 'BlockStatement' || node.type === 'CatchClause' || node.type === 'ForStatement') {
       scope = {parent: scope, bindings: new Map(), function: false};
       if (node.type === 'CatchClause') bind(scope, node.param, null, 'parameter', node);
     }
@@ -2187,7 +2195,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         if (p.type !== 'Property' || propertyKey(p) === null || p.kind !== 'init' || p.method) { sign(signText(argument, args), argument, call, 'Text reaches an unresolved named signage sink'); return; }
         const n = p.value, key = propertyKey(p);
         if (n.type === 'Literal' && typeof n.value === 'boolean' || numericExpression(n, args)) { audit('R1s', n, {key, shape: 'numeric/boolean property'}); continue; }
-        if (n.type === 'Literal' && typeof n.value === 'string' && styleKey.test(key) && styleLiteral.test(n.value)) { audit('R1s', n, {key, shape: 'constrained style literal'}); continue; }
+        if (n.type === 'Literal' && typeof n.value === 'string' && styleKey.test(key) && (styleLiteral.test(n.value) || identifierStyleLiteral(key, n.value))) { audit('R1s', n, {key, shape: 'constrained style literal'}); continue; }
         if (n.type === 'Literal' && typeof n.value === 'string') sign(signText(n, args), n, call, 'Text reaches an unresolved named signage sink');
         else unproved = true;
       }

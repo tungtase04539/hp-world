@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFile} from 'node:child_process';
 
+export const prlimitAvailable = fs.existsSync('/usr/bin/prlimit');
 export const seed = 780104;
 export const softLimit = 96;
 export const schedule = 'warm shipped read -> acquire descriptors -> read -> close all -> validate again';

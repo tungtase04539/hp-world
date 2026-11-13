@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
+import {listProcesses,processInfo,terminateProcessGroup} from '../../../tools/qa/proc_tree.mjs';
 import assert from 'node:assert/strict';
 import {cases, checkTap, checkFixture, hash} from './evidence.mjs';
 
@@ -36,16 +37,8 @@ const active = new Map();
 let cancellation = null;
 
 function snapshot() {
-  const rows=[];
-  for (const pid of fs.readdirSync('/proc').filter(p=>/^\d+$/.test(p))) {
-    try {
-      const stat = fs.readFileSync(`/proc/${pid}/stat`,'utf8').replace(/^.*\) /,'').split(' ');
-      const status = fs.readFileSync(`/proc/${pid}/status`,'utf8');
-      rows.push({pid:Number(pid),ppid:Number(stat[1]),pgid:Number(stat[2]),
-        start:stat[19],rssKiB:Number(status.match(/^VmRSS:\s+(\d+)/m)?.[1]||0),state:stat[0]});
-    } catch (error) { if (!['ENOENT','ESRCH'].includes(error.code)) throw error; }
-  }
-  return rows;
+  return [...listProcesses().values()].map(({pid,ppid,pgid,start,rssKiB,state})=>
+    ({pid,ppid,pgid,start,rssKiB,state}));
 }
 function ownedRows(pid,owned) {
   const rows=snapshot();
@@ -61,7 +54,10 @@ function ownedRows(pid,owned) {
 function signalOwned(pid,owned,signal) {
   try { process.kill(-pid,signal); }
   catch (error) { if (error.code!=='ESRCH') throw error; }
-  for (const row of ownedRows(pid,owned)) {
+  let rows;
+  try { rows=ownedRows(pid,owned); }
+  catch (error) { cancellation ??= 'process listing failed: '+String(error); return; }
+  for (const row of rows) {
     try { process.kill(row.pid,signal); }
     catch (error) { if (error.code!=='ESRCH') throw error; }
   }
@@ -90,12 +86,12 @@ async function attempt(entry,index) {
     cgroupBefore:cgroup(),samples:[],treeRssPeakKiB:0,aggregateProcessTreePeakKiB:0,containerCurrentPeakBytes:0,
     timedOut:false,cancelled:null,errors:[]};
   write(path.join(dir,'started.json'),row);
-  let child, owned=new Map(), result, sampleError;
+  let child, done, monitor, stop, kill, cancel, owned=new Map(), result, sampleError;
   try {
     assert.ok(row.capMs>0,'absolute deadline reached before attempt');
     child=spawn(command[0],command.slice(1),{cwd:root,env,detached:true,stdio:['ignore',log,log]});
     row.pid=child.pid; row.pgid=child.pid;
-    const done=new Promise(resolve=>{
+    done=new Promise(resolve=>{
       child.once('error',error=>resolve({code:null,signal:null,error:error.message}));
       child.once('close',(code,signal)=>resolve({code,signal}));
     });
@@ -104,7 +100,7 @@ async function attempt(entry,index) {
       try {
         const members=ownedRows(child.pid,owned);
         const rss=members.reduce((sum,p)=>sum+p.rssKiB,0),cg=cgroup();
-        const runnerRss=Number(fs.readFileSync('/proc/self/status','utf8').match(/^VmRSS:\s+(\d+)/m)?.[1]||0);
+        const runnerRss=processInfo(process.pid)?.rssKiB ?? 0;
         row.treeRssPeakKiB=Math.max(row.treeRssPeakKiB,rss);
         row.aggregateProcessTreePeakKiB=Math.max(row.aggregateProcessTreePeakKiB,rss+runnerRss);
         if (typeof cg.current==='string') row.containerCurrentPeakBytes=Math.max(row.containerCurrentPeakBytes,Number(cg.current));
@@ -112,16 +108,16 @@ async function attempt(entry,index) {
       } catch (error) { sampleError=error; }
     };
     sample();
-    const monitor=setInterval(sample,100);
-    const stop=setTimeout(()=>{
+    monitor=setInterval(sample,100);
+    stop=setTimeout(()=>{
       row.timedOut=true; signalOwned(child.pid,owned,'SIGTERM');
     },row.capMs);
-    const kill=setTimeout(()=>signalOwned(child.pid,owned,'SIGKILL'),row.capMs+5000);
+    kill=setTimeout(()=>signalOwned(child.pid,owned,'SIGKILL'),row.capMs+2000);
     // Cancellation must escalate even when a child ignores TERM.
-    const cancel=setInterval(()=>{
+    cancel=setInterval(()=>{
       if (!cancellation) return;
       row.cancelled ??= {signal:cancellation,at:Date.now()};
-      if (Date.now()-row.cancelled.at>=5000) signalOwned(child.pid,owned,'SIGKILL');
+      if (Date.now()-row.cancelled.at>=2000) signalOwned(child.pid,owned,'SIGKILL');
     },100);
     result=await done;
     clearInterval(monitor); clearInterval(cancel); clearTimeout(stop); clearTimeout(kill);
@@ -133,7 +129,7 @@ async function attempt(entry,index) {
     row.remainingAtClose=remaining;
     if (remaining.length) {
       signalOwned(child.pid,owned,'SIGTERM');
-      const termEnd=Date.now()+5000;
+      const termEnd=Date.now()+2000;
       while (remaining.length&&Date.now()<termEnd) { await delay(50); remaining=ownedRows(child.pid,owned); }
       if (remaining.length) signalOwned(child.pid,owned,'SIGKILL');
       const killEnd=Date.now()+4000;
@@ -153,8 +149,9 @@ async function attempt(entry,index) {
     assert.deepEqual(row.scratchEntriesBeforeRemoval,[],'fixture scratch leaked');
   } catch (error) { row.errors.push(error.stack??String(error)); }
   finally {
-    if (child) active.delete(child.pid);
-    fs.closeSync(log);
+    clearInterval(monitor);clearInterval(cancel);clearTimeout(stop);clearTimeout(kill);
+    try{if(child){await terminateProcessGroup(child.pid);await done;}}
+    finally{if(child)active.delete(child.pid);fs.closeSync(log);}
     if (row.remainingAfterCleanup?.length===0) {
       fs.rmSync(scratch,{recursive:true}); row.scratchRemoved=!fs.existsSync(scratch);
     } else { row.scratchRemoved=false; row.errors.push('scratch retained: process ownership was not cleared'); }

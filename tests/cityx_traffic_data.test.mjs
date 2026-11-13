@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
 import {buildRoadGraph, deckRoads, edgePoint, edgeY} from '../js/roadgraph.js';
 import {separateCarriageways} from '../js/traffic_lanes.js';
 import {buildRoadNet} from '../js/roadnet.js';
@@ -15,6 +16,9 @@ const root = new URL('../', import.meta.url);
 const generator = new URL('tools/gen_cityx_traffic.mjs', root);
 const artifact = new URL('content/cityx/traffic.json.gz', root);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+// Independent wire expectation: compare exact serialized values, never an
+// epsilon. Float32 storage and plan timing assertions below remain byte exact.
+const wire = v => v===undefined?v:JSON.parse(JSON.stringify(v,(_k,q)=>typeof q==='number'&&Math.fround(q)!==q?+q.toFixed(10):q));
 // Cache immutable JSON text, never the mutable validation object. Each case
 // gets its own parse; negative cases additionally clone before every mutation.
 let productionJSON;
@@ -123,7 +127,7 @@ test('generator requires an explicit output and keeps scratch files outside the 
   const {generateCityxTraffic}=await tool();
   const before=fs.existsSync(artifact);
   await assert.rejects(generateCityxTraffic(),/explicit --out/);
-  await assert.rejects(generateCityxTraffic({out:new URL('content/cityx/scratch.json.gz',root).pathname}),/scratch output must be outside/);
+  await assert.rejects(generateCityxTraffic({out:fileURLToPath(new URL('content/cityx/scratch.json.gz',root))}),/scratch output must be outside/);
   assert.equal(fs.existsSync(artifact),before);
 });
 
@@ -162,8 +166,8 @@ test('real deck-aware core, Float32 round trip and ordered extension retain upst
   assert.equal(d.core.junctions.length,net.junctions.length);
   net.junctions.forEach((j,i)=>{
     const q=d.core.junctions[i];
-    for(const k of ['x','z','h','rad','signal','zebra'])assert.equal(q[k],j[k]);
-    for(const [a,n]of j.arms.map((a,n)=>[a,n]))for(const k of Object.keys(a))assert.deepEqual(q.arms[n][k],a[k]);
+    for(const k of ['x','z','h','rad','signal','zebra'])assert.equal(q[k],wire(j[k]));
+    for(const [a,n]of j.arms.map((a,n)=>[a,n]))for(const k of Object.keys(a))assert.deepEqual(q.arms[n][k],wire(a[k]));
     if(j.plan)for(const k of ['C','off','amber','allRed','walk'])assert.deepEqual(q.plan[k],j.plan[k]);
   });
   const {roadDeps}=await import('../tools/gen_cityx.mjs'), ext=roadDeps(true);
@@ -339,11 +343,11 @@ test('unresolved arms and unmatched surface probes are explicit, sourced and cou
       if(kind==='unresolvedArm') {
         assert.equal(a.ri,-1);assert.equal(a.association.disposition,'unmatched');assert.equal(j.plan,null);
         assert.deepEqual(r.source,[a.ox,a.oz]);
-        const along=Math.max(8,Math.min(16,a.trim+5));assert.deepEqual(r.probe,[a.ox+a.dx*along,a.oz+a.dz*along]);
+        const along=Math.max(8,Math.min(16,a.trim+5));assert.deepEqual(r.probe,wire([a.ox+a.dx*along,a.oz+a.dz*along]));
       } else {
         const s=d.audit.surface.samples.find(s=>s.junction===j.key&&s.arm===a.id);
         assert.deepEqual(s.hits,[]);assert.equal(s.disposition,'unmatched');assert.deepEqual(r.source,[s.x,s.z]);
-        assert.deepEqual(r.source,[a.ox+a.dx*(a.trim+2.3),a.oz+a.dz*(a.trim+2.3)]);
+        assert.deepEqual(r.source,wire([a.ox+a.dx*(a.trim+2.3),a.oz+a.dz*(a.trim+2.3)]));
       }
     }
   }
