@@ -2635,8 +2635,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     NPC ở T3 và một cảnh bay trên mỗi quận, có người xem.
 108. **13/11 tối: shader kit GFX2 vượt 16 ô ảnh — chỉ GPU 32 ô mới chạy** — RHITCH/RFRAME (Mac M5 Ultra, Metal qua ANGLE) báo
     gfx_kit_l2_T3/T2 và gfx_kit_card_T3/T2 "FRAGMENT shader texture image units count exceeds MAX_TEXTURE_IMAGE_UNITS(16)", "kit program is not
-    runnable". Laptop RTX 4060 (ANGLE D3D11, 32 ô) chạy được nên mọi cổng Gate B đo trên laptop đều xanh. GPU Apple (Mac, iPhone/iPad), nhiều
-    Android và Intel iGPU giới hạn 16 ô ở fragment ⇒ lật GFX2 sẽ làm nhà kit biến mất trên các máy đó. Luật: mọi chương trình shader mới phải
+    runnable". ĐÍNH CHÍNH (đo 13/11 19:35 dưới gpulock): Chrome trên laptop RTX 4060 (ANGLE D3D11) CŨNG chỉ có MAX_TEXTURE_IMAGE_UNITS=16
+    (vertex 16, combined 32) — không phải 32 ⇒ lỗi áp cho MỌI máy (Windows, Mac, iPhone); cổng Gate B trên laptop xanh chỉ vì tổ hợp cờ không
+    biên dịch các chương trình card/LOD2 (kits + light). Lật GFX2 sẽ làm nhà kit biến mất ở mọi nơi; chữ phố "street-owned-lettering" dự đoán 24 ô. Luật: mọi chương trình shader mới phải
     qua cổng biên dịch với trần 16 ô (đếm sampler trên GLSL sinh ra, tính cả sampler có sẵn của three.js: bóng mỗi đèn, env, fog…) + gác
     năng lực lúc chạy (gl.MAX_TEXTURE_IMAGE_UNITS); QA GPU phải có ít nhất một lượt trên Metal/Apple, không chỉ laptop. Gói sửa GSAMP.
     Kèm: rel1711 dựng thử (pre1311a) từ chối 837 dòng — cổng phát hành phải được dựng thử sớm theo lịch (mỗi ngày), không để tới RELH ngày cắt.
