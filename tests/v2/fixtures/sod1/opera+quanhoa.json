@@ -1,0 +1,23 @@
+{
+  "entries": {
+    "so.landmarks.passport_opera": {
+      "id": "so.landmarks.passport_opera",
+      "page": "landmarks",
+      "state": "confirmed",
+      "seenAt": 1000,
+      "confirmedAt": 1000
+    },
+    "so.landmarks.passport_quanhoa": {
+      "id": "so.landmarks.passport_quanhoa",
+      "page": "landmarks",
+      "state": "confirmed",
+      "seenAt": 1000,
+      "confirmedAt": 1000
+    }
+  },
+  "evidence": {
+    "fishMaxG": {},
+    "missions": {}
+  },
+  "toldStories": []
+}

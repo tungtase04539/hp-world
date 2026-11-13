@@ -164,7 +164,11 @@ export function startSo(ctx){
  interval=(options.setInterval??globalThis.setInterval)(tick,500);
  service.ready=(async()=>{
   try{
-   content=options.content??(options.catalog?{catalog:options.catalog,titles:{},authored:async()=>null}:await (options.loadContent??loadSoContent)({signal:controller.signal}));
+   const doson=!online&&new URLSearchParams(globalThis.location?.search??'').get('doson')==='1';
+   // I1 prepares BASE content before this service. Reuse only a matching view;
+   // the solo variant is loaded here without changing I1 or online requests.
+   const prepared=options.content??(options.catalog?{catalog:options.catalog,titles:{},authored:async()=>null}:null);
+   content=prepared&&(prepared.catalog?.variant?.id??null)===(doson?'doson':null)?prepared:await (options.loadContent??loadSoContent)(doson?{signal:controller.signal,variant:'doson'}:{signal:controller.signal});
    if(!current())return;
    try{storage=options.storage??globalThis.localStorage;}catch{}
    backend=options.backend??(online?

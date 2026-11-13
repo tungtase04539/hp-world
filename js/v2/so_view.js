@@ -2,6 +2,7 @@ import {node,action,toggle,loadApps4Style} from '../phone/apps4-ui.js';
 import {icon} from '../ui3/icon.js';
 import {resolveSoPlace} from '../shared/v2/so16/places.js';
 import {requestId} from './so_http.js';
+import {contentTable,contentText,setUiText,isUiText,uiJoin} from '../shared/ui_text.js';
 
 const glyphs=Object.freeze({landmarks:'opera',cong_trinh:'museum',stories:'guide',am_thuc:'bowl',ca:'fishing',dieu:'kite',rare:'box',photos:'camera'});
 const text=(value,lang='vi')=>typeof value==='string'?value:value?.[lang]??value?.vi??'';
@@ -10,19 +11,41 @@ const tr=(lang,vi,en)=>lang==='en'?en:vi;
 const validProgress=value=>Number.isSafeInteger(value?.total)&&value.total>0&&Number.isSafeInteger(value.confirmed)&&value.confirmed>=0&&value.confirmed<=value.total&&Number.isFinite(value.pct)&&value.pct>=0&&value.pct<=100?value:null;
 const progressLabel=(progress,lang)=>progress?number(progress.confirmed,lang)+' / '+number(progress.total,lang):tr(lang,'Đang tải tiến độ…','Loading progress…');
 const src=path=>new URL('../../'+path,import.meta.url).href;
+const variantTables=new WeakMap();
+const areaWords=contentTable({prefix:{vi:'Ở khu ',en:'In area '}},'content/v2/so16/doson_variant.json');
+function variantTable(catalog){
+ if(!variantTables.has(catalog))variantTables.set(catalog,contentTable(catalog,'content/v2/so16/doson_variant.json'));
+ return variantTables.get(catalog);
+}
+const zoneName=(catalog,zone,lang)=>text(catalog.zoneLabels?.[zone],lang)||zone;
+const zoneText=(catalog,zone,lang)=>catalog.zoneLabels?.[zone]?contentText(variantTable(catalog),['zoneLabels',zone],lang):null;
+function rowText(catalog,row,key,lang){
+ return catalog.variant?.id==='doson'&&row[key]?contentText(variantTable(catalog),['byId',row.id,key],lang):null;
+}
+function titleText(catalog,row,labels,lang){
+ if(catalog.variant?.id!=='doson')return null;
+ return rowText(catalog,row,'title',lang)??(labels?.[row.id]?contentText(contentTable(labels,'content/v2/so16/art.json'),[row.id],lang):null);
+}
+function wordNode(parent,tag,value,fallback,className){
+ const element=node(parent,tag,value?null:fallback,className);if(value)setUiText(element,value);return element;
+}
+function visibleEntry(row,state){
+ const entries=[row.id,...(row.aliases??[])].map(id=>state?.entries?.[id]);
+ return entries.find(e=>e?.state==='confirmed')??entries.find(e=>e?.state==='seen_unconfirmed');
+}
 export function loadSoStyle(){
  loadApps4Style();
  if(document.querySelector('link[data-so16-css]'))return;
  const link=node(document.head,'link');link.rel='stylesheet';link.href=src('css/v2/so.css');link.dataset.so16Css='';
 }
 export function entryPresentation(row,state,catalog,lang='vi',labels={}){
- const entry=state?.entries?.[row.id],waiting=row.waiting===true;
+ const entry=visibleEntry(row,state),waiting=row.waiting===true;
  const mode=waiting?'locked':entry?.state==='confirmed'?'open':entry?.state==='seen_unconfirmed'?'pending':'unseen';
  const place=resolveSoPlace(catalog,row.id),showArt=mode==='open'||mode==='pending';
  let hint=mode==='locked'?tr(lang,'Mở khi vùng mới mở','Opens with the new region'):mode==='pending'?
   place?tr(lang,'Đi ngang qua để xác nhận','Visit to confirm'):
   tr(lang,'Chờ hành động xác nhận','Awaiting confirmed action'):mode==='unseen'&&['landmarks','cong_trinh'].includes(row.page)&&row.zone?
-  tr(lang,'Ở khu ','In area ')+row.zone:'';
+  tr(lang,'Ở khu ','In area ')+zoneName(catalog,row.zone,lang):'';
  if(row.legacySource==='flowers'&&mode==='pending'&&!place)hint=tr(lang,'Chờ xác định điểm hoa','Flower location pending');
  const title=mode==='unseen'?tr(lang,'Chưa mở','Unopened'):text(row.title??labels[row.id],lang)||tr(lang,'Mục đã ghi','Recorded entry');
  const stamps=['tim','nem','hoc'].map(k=>Number.isSafeInteger(entry?.stamps?.[k])&&entry.stamps[k]>=0);
@@ -138,7 +161,7 @@ function shell(host,service,ctx,title){
 function filterSelect(host,label,values,value,change){
  const wrap=node(host,'label');node(wrap,'span',label,'so16-sr-only');
  const select=node(wrap,'select');select.setAttribute('aria-label',label);
- for(const [id,name]of values){const option=node(select,'option',name);option.value=id;}
+ for(const [id,name]of values){const option=node(select,'option',isUiText(name)?null:name);if(isUiText(name))setUiText(option,name);option.value=id;}
  select.value=value;select.onchange=()=>change(select.value);return select;
 }
 function dayLabel(ms,lang){return new Intl.DateTimeFormat(lang==='en'?'en-GB':'vi-VN',{day:'2-digit',month:'2-digit'}).format(new Date(ms));}
@@ -151,7 +174,7 @@ export function mountJournal(host,ctx,params,service){
  const retry=action(root,tr(lang,'Thử lại','Retry'),()=>service.refresh(),'refresh');retry.hidden=true;
  function renderIndex(){
   index.replaceChildren();const state=service.state,catalog=service.content?.catalog;if(!catalog)return;
-  const overall=validProgress(state?.progress?.overall),pending=Object.values(state?.entries??{}).filter(e=>e.state==='seen_unconfirmed').length;
+  const overall=validProgress(state?.progress?.overall),pending=Object.values(state?.entries??{}).filter(e=>e.state==='seen_unconfirmed'&&catalog.byId[e.id]?.hidden!==true).length;
   const card=node(index,'section',null,'so16-progress-card'),ring=node(card,'div',null,'so16-ring');
   ring.setAttribute('role','progressbar');ring.setAttribute('aria-label',tr(lang,'Tiến độ Sổ Hải Phòng','Journal progress'));ring.setAttribute('aria-valuemin','0');ring.setAttribute('aria-valuetext',progressLabel(overall,lang));
   if(overall){ring.setAttribute('aria-valuemax',String(overall.total));ring.setAttribute('aria-valuenow',String(overall.confirmed));}
@@ -193,19 +216,26 @@ export function mountJournal(host,ctx,params,service){
   if(path){const image=node(book,'img',null,'so16-page-strip');image.src=src(path);image.alt='';}
   const filters=node(book,'div',null,'so16-filters');
   filterSelect(filters,tr(lang,'Trạng thái','State'),[['all',tr(lang,'Tất cả','All')],['open',tr(lang,'Đã mở','Opened')],['unseen',tr(lang,'Chưa mở','Unopened')],['pending',tr(lang,'Chờ xác nhận','Pending')],['locked',tr(lang,'Chờ mở vùng','Region locked')]],filter,value=>{filter=value;render();});
-  filterSelect(filters,tr(lang,'Khu vực','Area'),[['all',tr(lang,'Mọi khu','All areas')],...Array.from({length:8},(_,i)=>['K'+(i+1),'K'+(i+1)])],zone,value=>{zone=value;render();});
-  const rows=catalog.rows.filter(row=>row.page===page&&(zone==='all'||row.zone===zone)&&(filter==='all'||entryPresentation(row,state,catalog,lang).state===filter));
+  const zones=[...new Set([...Array.from({length:8},(_,i)=>'K'+(i+1)),...Object.keys(catalog.zoneLabels??{})])];
+  filterSelect(filters,tr(lang,'Khu vực','Area'),[['all',tr(lang,'Mọi khu','All areas')],...zones.map(id=>[id,zoneText(catalog,id,lang)??id])],zone,value=>{zone=value;render();});
+  const rows=catalog.rows.filter(row=>row.hidden!==true&&row.page===page&&(zone==='all'||row.zone===zone)&&(filter==='all'||entryPresentation(row,state,catalog,lang).state===filter));
   if(page==='dieu')node(book,'p',tr(lang,'14 mẫu diều · 10 thành tích · 6 mẫu bổ sung không tăng tỷ lệ.','14 kite models · 10 feats · 6 extra models do not increase progress.'),'so16-muted');
   if(page==='stories')node(book,'p',tr(lang,'Danh hiệu cũ vẫn giữ · không tính tỷ lệ Sổ.','Legacy titles are retained · excluded from journal progress.'),'so16-muted');
   if(!rows.length){node(book,'p',tr(lang,'Chưa có mục khớp bộ lọc.','No entries match these filters.'));return;}
   pageClean=createVirtualGrid(book,rows,row=>{
    const presentation=entryPresentation(row,state,catalog,lang,service.content.labels),cleanups=[];
    const tile=document.createElement('button');tile.type='button';tile.className='so16-entry so16-'+presentation.state;tile.dataset.entryId=row.id;
+   // The I1 adapter retains completed bodies. Keep variant content in this
+   // UiText renderer instead of copying it through its legacy string model.
+   if(catalog.variant?.id==='doson')tile.dataset.i1Kit='true';
    tile.setAttribute('aria-label',presentation.title+(presentation.hint?' · '+presentation.hint:''));
    if(presentation.showArt)art(tile,row,false,metrics,cleanups);
    else{const silhouette=node(tile,'div',null,'so16-silhouette');silhouette.append(icon(presentation.state==='locked'?'lock':glyphs[row.page],{size:32}));}
-   node(tile,'strong',presentation.title);
-   if(presentation.hint)node(tile,'small',presentation.hint);
+   wordNode(tile,'strong',presentation.state==='unseen'?null:titleText(catalog,row,service.content.labels,lang),presentation.title);
+   if(presentation.hint){
+    const area=presentation.state==='unseen'?zoneText(catalog,row.zone,lang):null;
+    wordNode(tile,'small',area?uiJoin([contentText(areaWords,'prefix',lang),area]):null,presentation.hint);
+   }
    if(row.page==='am_thuc'){
     const stamps=node(tile,'span',null,'so16-food-stamps');stamps.setAttribute('aria-label',presentation.stamps.map((v,i)=>['Tìm quán','Nếm','Học nấu'][i]+(v?' · đạt':' · chưa')).join(', '));
     for(const completed of presentation.stamps){const dot=node(stamps,'i');dot.dataset.done=String(completed);}
@@ -217,23 +247,26 @@ export function mountJournal(host,ctx,params,service){
   },{metrics});
  }
  function renderDetail(catalog,state){
-  const row=catalog.byId[entryId];if(!row){entryId=null;renderGrid(catalog,state);return;}
+  const row=catalog.byId[entryId];if(!row||row.hidden===true){entryId=null;renderGrid(catalog,state);return;}
   const presentation=entryPresentation(row,state,catalog,lang,service.content.labels),cleanups=[];
   const sheet=node(book,'article',null,'so16-detail so16-'+presentation.state);sheet.dataset.detailId=row.id;
   action(sheet,tr(lang,'Lùi','Back'),()=>{entryId=null;render();},'back');
   if(presentation.showArt)art(sheet,row,true,metrics,cleanups);else node(sheet,'div',null,'so16-silhouette').append(icon(presentation.state==='locked'?'lock':glyphs[row.page],{size:48}));
-  node(sheet,'h3',presentation.title);
-  const opened=state?.entries?.[row.id]?.confirmedAt;
-  node(sheet,'p',row.zone??tr(lang,'Chờ mở vùng','Region pending'),'so16-chip');
+  wordNode(sheet,'h3',presentation.state==='unseen'?null:titleText(catalog,row,service.content.labels,lang),presentation.title);
+  const opened=visibleEntry(row,state)?.confirmedAt;
+  wordNode(sheet,'p',zoneText(catalog,row.zone,lang),row.zone??tr(lang,'Chờ mở vùng','Region pending'),'so16-chip');
   if(opened!==undefined)node(sheet,'p',tr(lang,'Đã mở ','Opened ')+dayLabel(opened,lang),'so16-chip');
-  if(presentation.hint)node(sheet,'p',presentation.hint);
+  if(presentation.hint){
+   const area=presentation.state==='unseen'?zoneText(catalog,row.zone,lang):null;
+   wordNode(sheet,'p',area?uiJoin([contentText(areaWords,'prefix',lang),area]):null,presentation.hint);
+  }
   if(row.art.dims&&presentation.showArt)node(sheet,'p',tr(lang,'Thước ','Scale ')+number(row.art.scaleBarM,lang)+' m · '+tr(lang,'Rộng ','Width ')+number(row.art.dims.w,lang)+' m · '+tr(lang,'Cao ','Height ')+number(row.art.dims.h,lang)+' m'+(row.art.dims.src.startsWith('est')?tr(lang,' · ước tính',' · estimated'):''),'so16-scale');
   if(row.page==='am_thuc')for(const [i,name]of (lang==='en'?['Find a stall','Taste','Learn to cook']:['Tìm quán','Nếm','Học nấu']).entries())node(sheet,'p',(presentation.stamps[i]?tr(lang,'Đạt · ','Done · '):tr(lang,'Chưa · ','Pending · '))+name,'so16-stamp-word');
   if(presentation.record)node(sheet,'p',presentation.record,'so16-record');
   const prose=node(sheet,'div',null,'so16-prose');
   const gen=++detailGeneration;
   if(presentation.showArt){
-   if(row.body||row.brief)node(prose,'p',text(row.body??row.brief,lang));
+   if(row.body||row.brief)wordNode(prose,'p',rowText(catalog,row,row.body?'body':'brief',lang),text(row.body??row.brief,lang));
    else{
     node(prose,'p',tr(lang,'Đang mở trang…','Opening the page…'));
     Promise.resolve(service.content.authored(row)).then(value=>{

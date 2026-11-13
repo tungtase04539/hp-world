@@ -61,7 +61,7 @@ export function createSoHttp({port,identity,catalog,signal}={}){
 }
 
 /** Parsed-data composition is exactly CONTRACT r3. G13 prose stays lazy. */
-export async function loadSoContent({fetchJson,signal}={}){
+export async function loadSoContent({fetchJson,signal,variant}={}){
  const get=fetchJson??(async path=>{
   const response=await fetch(new URL('../../'+path,import.meta.url),{signal,cache:'no-cache'});
   if(!response.ok)throw Error('content_unavailable');
@@ -74,7 +74,12 @@ export async function loadSoContent({fetchJson,signal}={}){
   if(!/^so\.rare\.flower_[0-9]$/.test(spot.id)||![spot.x,spot.y,spot.z].every(Number.isFinite)||spot.visitRadiusM!==6||!spot.src?.center?.startsWith('measured:'))continue;
   rows16.places[spot.id]={...structuredClone(spot),kind:'flower',ref:spot.id.split('_').at(-1),subjectRadiusM:spot.subjectRadiusM??1,zone:spot.zone??null,waiting:false};
  }
- const catalog=buildSoCatalog({index,rows16,overlay:data.overlay,missions:data.missions_src,kites:data.kites_extra,art:{...data.art,layout:data.layout,frames:data.frames,rewards:data.rewards}});
+ let inputs={index,rows16,overlay:data.overlay,missions:data.missions_src,kites:data.kites_extra,art:{...data.art,layout:data.layout,frames:data.frames,rewards:data.rewards}};
+ if(variant==='doson'){
+  const [{applySoDoson},projection]=await Promise.all([import('../shared/v2/so16/doson_variant.js'),get('content/v2/so16/doson_variant.json')]);
+  inputs=applySoDoson(inputs,projection);if(inputs?.ok===false)throw Error(inputs.code);
+ }
+ const catalog=buildSoCatalog(inputs);
  if(catalog?.ok===false)throw Error(catalog.code);
  const labels=Object.fromEntries(catalog.rows.map(row=>[row.id,row.title??data.art.sites?.sites?.[row.art.site]?.name??(row.legacySource==='flowers'?{vi:'Hoa phượng '+(Number(row.legacyId)+1),en:'Flamboyant flower '+(Number(row.legacyId)+1)}:row.legacySource==='titles'?{vi:'Danh hiệu cũ '+row.legacyId.replace('d4_title_',''),en:'Legacy title '+row.legacyId.replace('d4_title_','')}:null)]));
  const books=new Map(),titles=Object.fromEntries((data.titles.rows??[]).map(r=>[r.id,r]));

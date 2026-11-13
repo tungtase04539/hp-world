@@ -1,0 +1,51 @@
+{
+  "format": "so16.doson-variant/1",
+  "hide": ["so.landmarks.lm_catba", "so.landmarks.passport_quanhoa", "so.landmarks.tour_quanhoa"],
+  "fold": {"so.landmarks.passport_opera": ["so.landmarks.passport_quanhoa", "so.landmarks.tour_quanhoa"]},
+  "overlay": {"so.landmarks.tour_quanhoa": {"progressKey": "so.landmarks.passport_opera"}},
+  "open": {
+    "so.landmarks.lm_doson": {"zone": "DS", "waiting": false},
+    "so.landmarks.lm_hondau": {"zone": "DS", "waiting": false}
+  },
+  "rows": [
+    {"id": "so.landmarks.lm_baodai", "page": "landmarks", "title": {"vi": "Biệt thự Bảo Đại", "en": "Biệt thự Bảo Đại"}, "progressKey": "so.landmarks.lm_baodai", "countsTowardProgress": true, "landmarkId": "baodai", "waiting": false, "zone": "DS", "owner": "SOD1", "unlockKind": "proximity"},
+    {"id": "so.landmarks.lm_tuonglong", "page": "landmarks", "title": {"vi": "Tháp Tường Long", "en": "Tháp Tường Long"}, "progressKey": "so.landmarks.lm_tuonglong", "countsTowardProgress": true, "landmarkId": "tuonglong", "waiting": false, "zone": "DS", "owner": "SOD1", "unlockKind": "proximity"}
+  ],
+  "places": {
+    "so.landmarks.lm_hondau": {
+      "id": "so.landmarks.lm_hondau", "kind": "landmark", "ref": "hondau", "x": 12891, "y": 7.350, "z": 19586,
+      "subjectRadiusM": 11.35, "visitRadiusM": 18, "zone": "DS", "waiting": false,
+      "src": {"center": "D9 §5.2 ds_beach_khu3_b; so_proposal.json: shore check-in facing Hòn Dấu, island unwalkable", "y": "estimated: groundHeightNoDeck + D9 §7.1 tower h22.7 / 2; tools/v2/sod1_flagoff.mjs --places (BASE terrain)", "subjectRadiusM": "estimated: D9 §7.1 tower h22.7 / 2", "visitRadiusM": "estimated: existing Sổ landmark check-in radius 18m"}
+    },
+    "so.landmarks.lm_baodai": {
+      "id": "so.landmarks.lm_baodai", "kind": "landmark", "ref": "baodai", "x": 11601, "y": 41.150, "z": 18790,
+      "subjectRadiusM": 7.2905, "visitRadiusM": 18, "zone": "DS", "waiting": false,
+      "src": {"center": "D9 §7.2 centre [11589,18790] +12m east, inside the 34×26m stone terrace", "y": "estimated: groundHeightNoDeck + h14.581 / 2; tools/v2/sod1_flagoff.mjs --places (BASE terrain)", "subjectRadiusM": "estimated: D9 §7.2 basement1.5 + storeys4.2+3.8 + roof(17.6/2*tan30°), h14.581 / 2", "visitRadiusM": "estimated: existing Sổ landmark check-in radius 18m"}
+    },
+    "so.landmarks.lm_tuonglong": {
+      "id": "so.landmarks.lm_tuonglong", "kind": "landmark", "ref": "tuonglong", "x": 9206, "y": 28.581, "z": 15833,
+      "subjectRadiusM": 18.57, "visitRadiusM": 18, "zone": "DS", "waiting": false,
+      "src": {"center": "D9 §7.3 site centre [9206,15833]; estimated: tower position until M2 site survey", "y": "estimated: groundHeightNoDeck + D9 §7.3 h37.14 / 2; tools/v2/sod1_flagoff.mjs --places (BASE terrain)", "subjectRadiusM": "estimated: D9 §7.3 h37.14 / 2", "visitRadiusM": "estimated: existing Sổ landmark check-in radius 18m"}
+    }
+  },
+  "art": {
+    "so.landmarks.lm_baodai": {"kind": "vista", "site": "baodai", "tile": "assets/v2/d6/vista_ds/baodai.tile.svg", "plate": "assets/v2/d6/vista_ds/baodai.svg"},
+    "so.landmarks.lm_tuonglong": {"kind": "vista", "site": "tuonglong", "tile": "assets/v2/d6/vista_ds/tuonglong.tile.svg", "plate": "assets/v2/d6/vista_ds/tuonglong.svg"}
+  },
+  "briefs": {
+    "so.landmarks.lm_baodai": {
+      "vi": "Biệt thự hai tầng thời Pháp trên đồi Vung, hàng vòm mặt biển nhìn ra bãi Khu 2. Lên sân đá trước nhà để ghi dấu.",
+      "en": "A two-storey French-era villa on Vung hill; its arched sea front looks over the Khu 2 beach. Reach the stone terrace to log it."
+    },
+    "so.landmarks.lm_tuonglong": {
+      "vi": "Tháp chín tầng cao khoảng 37 m, dựng lại trên nền ngôi tháp có từ thời Lý và khánh thành năm 2017.",
+      "en": "A nine-storey tower about 37 m tall, rebuilt on the site of a Lý-dynasty tower and opened in 2017."
+    },
+    "so.landmarks.passport_opera": {
+      "vi": "Mục này gồm quảng trường Nhà hát và dãy ki-ốt hoa Quán Hoa; ghé một trong hai nơi đều được tính.",
+      "en": "This entry covers the theatre square and the Quán Hoa flower kiosks; a visit to either counts."
+    }
+  },
+  "rewards": {"so_landmarks_24": {"threshold": 23}},
+  "zoneLabels": {"DS": {"vi": "Đồ Sơn", "en": "Đồ Sơn"}}
+}

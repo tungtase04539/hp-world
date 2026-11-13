@@ -1,0 +1,16 @@
+{
+  "entries": {
+    "so.landmarks.lm_baodai": {
+      "id": "so.landmarks.lm_baodai",
+      "page": "landmarks",
+      "state": "confirmed",
+      "seenAt": 1000,
+      "confirmedAt": 1000
+    }
+  },
+  "evidence": {
+    "fishMaxG": {},
+    "missions": {}
+  },
+  "toldStories": []
+}

@@ -167,11 +167,18 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
   state.evidence??={fishMaxG:{},missions:{}};state.receipts??={};state.photoClaims??={};state.toldStories??=[];
   return {value,state};
  };
+ const projected=state=>({entries:Object.fromEntries(Object.entries(state.entries).filter(([id])=>own(catalog.byId,id)))});
  const dto=state=>{
-  const cleaned=importSeen({entries:state.entries},[],now());
+  const cleaned=importSeen(projected(state),[],now());
   if(cleaned?.ok===false)throw Error(cleaned.code);
   const entries=cleaned.entries,evidence=clone(state.evidence),progress=soProgress({entries},catalog);
   return {entries,progress,rewards:soRewards(progress,{entries,evidence},catalog),toldStories:[...new Set(state.toldStories)].sort(),evidence};
+ };
+ const replay=receipt=>{
+  const result=clone(receipt.result);
+  if(result.state?.entries)result.state=dto(result.state);
+  else if(result.entries)return dto(result);
+  return result;
  };
  const read=()=>root(store).state;
  // G4 owns recipe transitions; these ports only project and persist G16's
@@ -182,7 +189,7 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
   return status?.persistent===true&&typeof status.key==='string'&&status.key!==KEY;
  };
  const learning=state=>{
-  const view=importSeen({entries:state.entries},[],now());
+  const view=importSeen(projected(state),[],now());
   if(view?.ok===false||validateSoResponse('state',dto(state),catalog)!==true)throw Error('invalid_recipe_state');
   for(const e of Object.values(view.entries))if(e.page==='am_thuc'){
    let missing=false,previous=0;
@@ -199,7 +206,7 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
  const peek=body=>{
   const receipt=read().receipts[body.requestId];
   if(!receipt)return null;
-  return receipt.fingerprint===intent(body)?{ok:true,data:clone(receipt.result)}:failure('idempotency_conflict',409);
+  return receipt.fingerprint===intent(body)?{ok:true,data:replay(receipt)}:failure('idempotency_conflict',409);
  };
  function atomic(body,fn,kind='state'){
   if(!usable())return unavailable();
@@ -207,7 +214,7 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
    const result=store.tx(tx=>{
     if(!alive()||!persistent(store))throw Error('unavailable');
     const {value,state}=root(tx),fingerprint=body&&intent(body),old=body&&state.receipts[body.requestId];
-    if(old)return old.fingerprint===fingerprint?{ok:true,data:clone(old.result)}:failure('idempotency_conflict',409);
+    if(old)return old.fingerprint===fingerprint?{ok:true,data:replay(old)}:failure('idempotency_conflict',409);
     const change=fn(state);
     if(change?.ok===false)return change;
     const data=kind==='mission'?{state:dto(state),verdict:change.verdict}:dto(state),checked=accepted(kind,data,catalog);
@@ -235,12 +242,12 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
   const allowed={landmarks:['proximity','legacy'],cong_trinh:['proximity','legacy'],stories:['story','legacy'],am_thuc:['find','proximity','taste','cook'],ca:['catch','legacy'],dieu:row.kind==='flight_feat'?['flight_feat','legacy']:['model','legacy'],rare:['find','legacy'],photos:['photo','legacy']};
   if(!allowed[row.page]?.includes(proof?.kind)){
    // Preserve G0's specific food proof failure.
-   const checked=confirmEntry({entries:state.entries},id,proof);
+   const checked=confirmEntry(projected(state),id,proof);
    return failure(checked?.code??'not_eligible',checked?.code?400:403);
   }
   if(proof.weightG!==undefined&&(row.page!=='ca'||proof.kind!=='catch'||!Number.isSafeInteger(proof.weightG)||proof.weightG<=0))return failure('invalid_request');
-  const next=confirmEntry({entries:state.entries},id,proof);if(next?.ok===false)return failure(next.code);
-  state.entries=clone(next.entries);
+  const next=confirmEntry(projected(state),id,proof);if(next?.ok===false)return failure(next.code);
+  state.entries={...state.entries,...clone(next.entries)};
   if(proof.weightG!==undefined)state.evidence.fishMaxG[id]=Math.max(state.evidence.fishMaxG[id]??0,proof.weightG);
   return {ok:true};
  }
@@ -300,7 +307,7 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
   async importLocal(marks,requestId){
    const body={action:'import',requestId,ids:marks?.ids},bad=validate('import',body);if(bad)return bad;
    return atomic(body,state=>{
-    const next=importSeen({entries:state.entries},body.ids,now());if(next?.ok===false)return failure(next.code);state.entries=clone(next.entries);
+    const next=importSeen(projected(state),body.ids,now());if(next?.ok===false)return failure(next.code);state.entries={...state.entries,...clone(next.entries)};
     for(const id of body.ids){
      const row=catalog.byId[id],old=marks.entries?.[id],place=resolveSoPlace(catalog,id);
      if(old&&old.state==='seen_unconfirmed')continue;
@@ -343,7 +350,7 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
    }
    return atomic(body,state=>{
     if(body.action==='import'){
-     const next=importSeen({entries:state.entries},body.ids,now());if(next?.ok===false)return failure(next.code);state.entries=clone(next.entries);return {ok:true};
+     const next=importSeen(projected(state),body.ids,now());if(next?.ok===false)return failure(next.code);state.entries={...state.entries,...clone(next.entries)};return {ok:true};
     }
     const row=catalog.byId[body.entryId];
     if(body.action==='tell'){

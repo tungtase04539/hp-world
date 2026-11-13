@@ -5,7 +5,8 @@ const plain=o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&[Object.prototy
 const extraKites=freezeData(['canh_cop','buom','ca_chep','sao','con_cua','hai_au']);
 const copy=x=>structuredClone(x);
 /** Parsed-data composition only. Authored prose is read by consumers through contentRef. */
-export const buildSoCatalog = ruleFunction(({index,rows16,overlay,missions,kites,art})=>{
+export const buildSoCatalog = ruleFunction(({index,rows16,overlay,missions,kites,art,zoneLabels,variant})=>{
+ if(variant!==undefined&&(variant?.id!=='doson'||variant.rows!==364))return ruleError('invalid_so_catalog');
  if(!Array.isArray(index?.rows)||rows16?.format!=='so16.rows/1'||!Array.isArray(rows16.rows)||!plain(rows16.places)||overlay?.format!=='so16.overlay/1'||!plain(overlay.patches)||missions?.format!=='so16.missions/1'||missions.missions?.length!==60||kites?.format!=='so16.kites/1'||kites.rows?.length!==6||art?.format!=='so16.art/1'||art.layout?.format!=='so16.layout/1'||art.frames?.format!=='so16.frames/1'||art.rewards?.format!=='so16.rewards/1')return ruleError('invalid_so_catalog');
  const rows=[...copy(index.rows),...copy(rows16.rows)],byId={},places=copy(rows16.places);const artwork={};
  for(const r of art.rows??[]){if(Object.hasOwn(artwork,r.soId))return ruleError('invalid_so_art');artwork[r.soId]=copy(r.art);}
@@ -30,7 +31,7 @@ export const buildSoCatalog = ruleFunction(({index,rows16,overlay,missions,kites
   if(places[row.id]){row.waiting=places[row.id].waiting;row.zone=places[row.id].zone;}
   byId[row.id]=row;
  }
- if(rows.length!==362)return ruleError('invalid_so_catalog_count');
+ if(rows.length!==(variant?.id==='doson'?364:362))return ruleError('invalid_so_catalog_count');
  for(const [id,p] of Object.entries(places)){if(!Object.hasOwn(byId,id)||p?.id!==id)return ruleError('invalid_so_place');if(p.kind==='flower'&&(!p.src?.center?.startsWith('measured:')||p.visitRadiusM!==6))delete places[id];}
- return freezeData({rows,byId,places,pages:{definitions:copy(SO_PAGES),layout:copy(art.layout),frames:copy(art.frames),rewards:copy(art.rewards)}});
+ return freezeData({rows,byId,places,pages:{definitions:copy(SO_PAGES),layout:copy(art.layout),frames:copy(art.frames),rewards:copy(art.rewards)},...(variant===undefined?{}:{zoneLabels:copy(zoneLabels),variant:copy(variant)})});
 });
