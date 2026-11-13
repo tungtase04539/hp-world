@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
 import {SCHOOLS, SCHOOL_ANCHORS} from '../../js/schools/data.js';
 
 const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
@@ -78,6 +79,93 @@ export function viewsFor(stops) {
   return unique.map(stop => ({id: 'sc_' + stop.id, kind: 'golden', camera: {...stop.near}, conditions: {hour: 10}}));
 }
 
+/** Runtime alternatives; the committed tour/performance cameras remain canonical. */
+export function poseCandidates(stop, kind) {
+  if (!['near', 'far'].includes(kind)) throw new TypeError('Pose kind must be near or far');
+  const canonical = stop[kind], gate = stop.gate;
+  if (!canonical || !gate) return [];
+  const length = distance(canonical, gate) || 1;
+  const normal = {x:(canonical.x-gate.x)/length,z:(canonical.z-gate.z)/length};
+  const tangent = {x:normal.z,z:-normal.x}, result = [], keys = new Set();
+  const add = camera => {
+    if (Math.hypot(camera.x,camera.z) > 1588) return;
+    const key = [camera.x,camera.z,camera.height].join('/');
+    if (keys.has(key) || result.length >= 48) return;
+    keys.add(key);
+    const dx = round(camera.x-canonical.x), dz = round(camera.z-canonical.z), dy = round(camera.height-canonical.height);
+    result.push({...camera,delta:{dx,dz,dy,dist:round(Math.hypot(dx,dz,dy))}});
+  };
+  add({...canonical});
+  if (kind === 'near') {
+    for (const d of [18,14,22,26,12,30]) for (const lateral of [0,3,-3,6,-6,9,-9]) {
+      const x = round(gate.x+normal.x*d+tangent.x*lateral), z = round(gate.z+normal.z*d+tangent.z*lateral);
+      if (Math.hypot(x-gate.x,z-gate.z)>30+1e-6) continue;
+      add({x,z,height:1.6,yaw:round(Math.atan2(gate.x-x,gate.z-z)),pitch:0});
+    }
+  } else {
+    // Cycle direction and height before increasing distance so the 48-pose
+    // ceiling still covers both road tangents, the normal and every distance.
+    const school = SCHOOLS.find(s=>s.id===stop.schoolId)||SCHOOL_ANCHORS.find(s=>s.id===stop.schoolId);
+    const th=stop.gate.th??school?.gate.th;
+    const gateNormal=Number.isFinite(th)?{x:Math.sin(th),z:Math.cos(th)}:normal;
+    const directions = [gateNormal,tangent,{x:-tangent.x,z:-tangent.z}],distances=[80,70,90,60,100,120],heights=[1.6,6,12];
+    const far=(d,height,n)=>{
+      const x=round(gate.x+n.x*d),z=round(gate.z+n.z*d);
+      add({x,z,height,yaw:round(Math.atan2(gate.x-x,gate.z-z)),pitch:round(Math.atan2(height-1.5,d))});
+    };
+    // Cover every distance/height and all directions before filling the grid.
+    for(const [di,d] of distances.entries())for(const [hi,height] of heights.entries())far(d,height,directions[(di+hi)%3]);
+    for(const d of distances)for(const height of heights)for(const n of directions)far(d,height,n);
+  }
+  return result;
+}
+
+/** Probe is synchronous and supplied by the caller; no scene/browser dependency. */
+export function pickPose(cands, probe) {
+  if (!cands.length) return {camera:null,clearView:false,hitOwner:'radius',tries:[]};
+  const tries=[];
+  for (const [index,camera] of cands.entries()) {
+    const result=probe(camera,index); tries.push({camera,result});
+    if (result?.clear === true) return {...result,camera,clearView:true,tries};
+  }
+  return {...tries[0].result,camera:cands[0],clearView:false,tries};
+}
+
+export function shotVerdict(facts) {
+  const checks={clearView:facts.clearView===true,coach:facts.coachVisible===false,
+    luma:Number.isFinite(facts.lumaStddev)&&facts.lumaStddev>=4,
+    tier:Number.isInteger(facts.tier)&&facts.tier===facts.requestedTier,console:Array.isArray(facts.errors)&&facts.errors.length===0,
+    http:(facts.failedResponses||[]).length===0,
+    visible:facts.anchorExempt===true||facts.visibleSchoolObjects>0,
+    decor:facts.decor==='on'?facts.decorInstances>0:facts.decor==='off'&&facts.decorInstances===0,
+    font:facts.vietnameseFontLoaded===true,context:(facts.contextLosses??0)===0};
+  const failed=Object.keys(checks).filter(k=>!checks[k]);
+  return {pass:failed.length===0,why:!checks.clearView?'blocked:'+(facts.hitOwner||'unknown'):failed.join(','),checks};
+}
+
+/** Full coverage is deliberately separate from the stable perf-view selection. */
+export function sweepStops(schools, anchors) {
+  return [...schools.filter(s=>s.zone==='core').map(s=>({...stopFor(s.id,s.lv,s),anchor:false})),
+    ...anchors.map(s=>({...stopFor(s.id,'anchor',s),anchor:true}))].sort((a,b)=>order(a.schoolId,b.schoolId));
+}
+
+export function captureFlags(mode) {
+  // Citygen's supported diagnostic switch retains CPU triangles for raycasting.
+  return ['all','shots'].includes(mode) ? '&fabfree=0' : '';
+}
+
+export function coachInit() {
+  try {localStorage.setItem('hp3d.coach.enabled', 'off');} catch {}
+  const install=()=>{
+    if (document.getElementById('sc08-coach-off')) return;
+    const style=document.createElement('style'); style.id='sc08-coach-off';
+    style.appendChild(document.createTextNode('#coach-overlay,#resident-coach,[class*="lean-coach"]{display:none!important}'));
+    (document.head||document.documentElement)?.appendChild(style);
+  };
+  if (document.documentElement) install();
+  document.addEventListener('DOMContentLoaded',install,{once:true});
+}
+
 function json(file, value) {
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
@@ -135,40 +223,278 @@ async function sceneFacts(page) {
     };
     return {tier: h.tier, gpu: h.gpu, visibleSchoolObjects, decorInstances, fonts: faces,
       vietnameseFontLoaded: faces.some(f => f.status === 'loaded' && covers(f.unicodeRange)),
+      coachVisible: [...document.querySelectorAll('#coach-overlay,#resident-coach,[class*=\"lean-coach\"]')].some(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0;}),
       stats: h.world.schools?.stats() ?? null, debug: h.world.schools?.debug() ?? null,
       contextLosses: globalThis.__sc08ContextLosses || 0};
   });
 }
-async function shots(g, out, tier, decor, report, save) {
-  fs.mkdirSync(out, {recursive: true});
-  await g.cleanUI();
-  await g.pg.evaluate(() => document.fonts.ready);
-  for (const stop of tourStops(SCHOOLS, SCHOOL_ANCHORS)) for (const kind of decor === 'on' ? ['near', 'far'] : ['near'])
-    for (const hour of decor === 'on' ? [10, 21] : [10]) {
-      await setPose(g.pg, stop[kind], hour);
-      const facts = await sceneFacts(g.pg), file = `${stop.id}_${kind}_${hour}.png`;
-      const buffer = await g.pg.screenshot({path: path.join(out, file), timeout: 30000});
-      const luma = await g.pg.evaluate(async base64 => {
-        const image = new Image(); image.src = 'data:image/png;base64,' + base64; await image.decode();
-        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
-        const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0); const {data} = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        let sum = 0, squares = 0;
-        for (let i = 0; i < data.length; i += 4) {const y = .2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]; sum += y; squares += y * y;}
-        const n = data.length / 4; return Math.sqrt(Math.max(0, squares / n - (sum / n) ** 2));
-      }, buffer.toString('base64'));
-      const exempt = stop.id === 'thcsnq' && decor === 'off';
-      const errors = g.errors.map(e => safeError(e, report.root, out));
-      const checks = {luma: luma >= 4, visible: exempt || facts.visibleSchoolObjects > 0,
-        decor: decor === 'on' ? facts.decorInstances > 0 : facts.decorInstances === 0,
-        console: errors.length === 0, tier: facts.tier === tier, font: facts.vietnameseFontLoaded, context: facts.contextLosses === 0};
-      report.shots.push({file, stop: stop.id, kind, hour, ...facts, lumaStddev: luma, errors, checks, pass: Object.values(checks).every(Boolean)});
-      save();
-      console.log(`SHOT ${file} ${Object.values(checks).every(Boolean) ? 'PASS' : 'FAIL'}`);
+/** Raycaster sees the actual visible mesh and instance transforms, never just a frustum. */
+export async function probePoses(page, stop, cameras, planned = null, checklist = false, stopAtClear = false) {
+  const auditNames=checklist?[...new Set([...fs.readFileSync(new URL('../../tests/schools/sc07r_legacy.test.mjs',import.meta.url),'utf8').matchAll(/\"name\":\"([^\"]+)\"/g)].map(m=>m[1]))]:[];
+  return page.evaluate(async ({stop,cameras,p,checklist,auditNames,stopAtClear}) => {
+    const h=__hp,T=await import('/lib/three.module.js'),{groundHeight}=await import('/js/terrain.js');
+    h.scene.updateMatrixWorld(true); h.camera.updateMatrixWorld(true);
+    const owner=o=>{for(let a=o;a;a=a.parent)if(a.name)return a.name;return '(unnamed)';};
+    const ancestry=o=>{const a=[];for(let n=o;n;n=n.parent)a.push(n.name||'');return a.join(' ');};
+    const klass=name=>/^lmp_school_/.test(name)?'school':/gate|cong|sign|bien|truong|school|lhp_|tvo_/i.test(name)?'legacy':/tree|leaf|leaves|foliage|bush|grass|veg/i.test(name)?'veg':/terrain|ground|road|water/i.test(name)?'terrain':/build|real_|rb_|house|wall|roof|prop/i.test(name)?'building':'other';
+    const meshes=[];
+    h.scene.traverseVisible(o=>{
+      if(!o.isMesh||o.isInstancedMesh&&!o.count)return;
+      const names=ancestry(o);
+      if(/sky|player|particle|nq-player/i.test(names))return;
+      for(let a=o;a;a=a.parent)if(a===h.player?.group)return;
+      if((Array.isArray(o.material)?o.material:[o.material]).every(m=>m?.visible===false))return;
+      // Streaming changes count/matrices without necessarily refreshing the
+      // cached instance sphere used by Three's Raycaster.
+      if(o.isInstancedMesh&&o.instanceMatrix.array)o.computeBoundingSphere();
+      meshes.push(o);
+    });
+    const ray=new T.Raycaster(),gate=p?.gate||stop.gate,gy=groundHeight(gate.x,gate.z);
+    const rayMeshes=new Map();
+    for(const o of meshes){
+      if(!o.geometry.attributes.position?.array&&!o.geometry.attributes.position?.data?.array)throw Error('QA ray geometry unavailable: '+owner(o));
+      if(o.isInstancedMesh&&!o.instanceMatrix.array){
+        const a=o.instanceMatrix,data=a.data,copy=new Float32Array(o.count*16);
+        if(!data?.array)throw Error('QA instance geometry unavailable: '+owner(o));
+        for(let i=0;i<o.count;i++)for(let j=0;j<16;j++)copy[i*16+j]=data.array[i*data.stride+a.offset+j];
+        const proxy=new T.InstancedMesh(o.geometry,o.material,o.count);proxy.name=owner(o);proxy.instanceMatrix=new T.InstancedBufferAttribute(copy,16);proxy.matrixWorld.copy(o.matrixWorld);proxy.computeBoundingSphere();rayMeshes.set(o,proxy);
+      }else rayMeshes.set(o,o);
     }
-  const escape = s => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>School tour</title><style>body{background:#222;color:#eee;font:16px sans-serif}main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}img{width:100%}figure{margin:0}</style><main>' +
-    report.shots.map(s => `<figure><a href="${escape(s.file)}"><img src="${escape(s.file)}"></a><figcaption>${escape(s.file)}: ${s.pass ? 'PASS' : 'FAIL'}; luma ${s.lumaStddev.toFixed(2)}</figcaption></figure>`).join('') + '</main>');
-  report.pass = report.shots.length > 0 && report.shots.every(s => s.pass);
+    const n={x:Math.sin(gate.th||0),z:Math.cos(gate.th||0)};
+    const target=new T.Vector3(gate.x,gy+1.5,gate.z);
+    const sign=new T.Vector3(gate.x+n.x*.45,gy+(gate.h||3.6)+.1,gate.z+n.z*.45);
+    const hits=(origin,direction,far,list=meshes)=>{
+      ray.set(origin,direction);ray.near=.02;ray.far=far;const intersections=[];
+      for(const source of list){
+        const o=rayMeshes.get(source);
+        if(o.isInstancedMesh)T.InstancedMesh.prototype.raycast.call(o,ray,intersections);
+        else if(o.isSkinnedMesh)T.SkinnedMesh.prototype.raycast.call(o,ray,intersections);
+        else T.Mesh.prototype.raycast.call(o,ray,intersections);
+      }
+      return intersections.sort((a,b)=>a.distance-b.distance).filter(hit=>{
+      const m=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
+      return m?.visible!==false&&!(m?.transparent&&m.opacity===0);
+    });};
+    const describe=hit=>hit?{hitOwner:owner(hit.object),hitClass:klass(owner(hit.object)),hitDist:hit.distance,instanceId:hit.instanceId??null}:{hitOwner:null,hitClass:null,hitDist:null};
+    const sight=(origin,to)=>{
+      const d=origin.distanceTo(to),first=hits(origin,to.clone().sub(origin).normalize(),d+.1)[0];
+      return {clear:!first||/^lmp_school_/.test(owner(first.object))||first.distance>=d-1,targetDist:d,...describe(first)};
+    };
+    const results=[];
+    for(const c of cameras){
+      const from=new T.Vector3(c.x,groundHeight(c.x,c.z)+c.height,c.z);
+      const upDirection=new T.Vector3(0,1,0);
+      // A front-sided roof must also reject an interior camera underneath it.
+      const above=[...hits(from,upDirection,40),...hits(from.clone().addScaledVector(upDirection,40),new T.Vector3(0,-1,0),40).map(hit=>({...hit,distance:40-hit.distance}))].sort((a,b)=>a.distance-b.distance);
+      const up=above.find(hit=>!['veg','terrain'].includes(klass(owner(hit.object))));
+      const circle=(h.world.colliders||[]).find(cir=>Math.hypot(c.x-cir.x,c.z-cir.z)<cir.r+.5);
+      const landmark=!!h.world.landmarkHit?.(c.x,c.z,.5);
+      const gateRay=sight(from,target),signRay=stop.anchor?null:sight(from,sign);
+      const valid=!landmark&&!circle&&!up;
+      const blocked=up?describe(up):circle?{hitOwner:'world-circle',hitClass:'other',hitDist:0,circle:{x:circle.x,z:circle.z,r:circle.r}}:landmark?{hitOwner:'landmarkHit',hitClass:'building',hitDist:0}:!gateRay.clear?gateRay:signRay&&!signRay.clear?signRay:gateRay;
+      const result={...blocked,clear:valid&&gateRay.clear&&(stop.anchor||signRay.clear),cameraValid:valid,landmark,circle:circle?{x:circle.x,z:circle.z,r:circle.r}:null,overhead:up?describe(up):null,gateRay,signRay};
+      results.push(result);if(stopAtClear&&result.clear)break;
+    }
+    if(!checklist)return results;
+    const c=cameras[0],origin=new T.Vector3(c.x,groundHeight(c.x,c.z)+c.height,c.z);
+    const toPoint=(x,z,height)=>sight(origin,new T.Vector3(x,groundHeight(x,z)+height,z));
+    const fence=(p?.fence||[]).map(f=>{
+      const a=f.a||f.slice?.(0,2),b=f.b||f.slice?.(2,4);
+      return a&&b?{point:{x:(a[0]+b[0])/2,z:(a[1]+b[1])/2},...toPoint((a[0]+b[0])/2,(a[1]+b[1])/2,1)}:null;
+    }).filter(Boolean);
+    const blocks=(p?.blocks||[]).map(b=>{
+      const ring=b.ring,points=Array.from({length:ring.length/2},(_,i)=>({x:ring[2*i],z:ring[2*i+1]}));
+      let twice=0,x=0,z=0;
+      for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],cross=a.x*b.z-b.x*a.z;twice+=cross;x+=(a.x+b.x)*cross;z+=(a.z+b.z)*cross;}
+      const centre=Math.abs(twice)>1e-8?{x:x/(3*twice),z:z/(3*twice)}:points[0];
+      return {point:centre,...toPoint(centre.x,centre.z,(b.h||3)/2)};
+    });
+    const duplicates=[];
+    // SC07R audit owners also cover generic legacy names which lack 'school'.
+    const legacy=/gate|cong|sign|bien|truong|school|lhp_|tvo_|nvt_|saomai|thcsnq|thcstp|w1_dongbac_gate044/i;
+    const seen=new Set();
+    for(const m of meshes){
+      const name=owner(m);if(/^lmp_school_/.test(name)||!legacy.test(name)&&!auditNames.some(n=>ancestry(m).split(' ').includes(n)))continue;
+      const add=(box,instanceId)=>{const q=box.clampPoint(new T.Vector3(gate.x,box.min.y,gate.z),new T.Vector3());if(Math.hypot(q.x-gate.x,q.z-gate.z)>15)return;const key=m.uuid+'/'+instanceId;if(!seen.has(key)){seen.add(key);duplicates.push({owner:name,instanceId,box:{min:box.min.toArray(),max:box.max.toArray()}});}};
+      if(m.isInstancedMesh){m.geometry.computeBoundingBox();for(let i=0;i<m.count;i++){const matrix=new T.Matrix4();m.getMatrixAt(i,matrix);matrix.premultiply(m.matrixWorld);add(m.geometry.boundingBox.clone().applyMatrix4(matrix),i);}}
+      else add(new T.Box3().setFromObject(m),null);
+    }
+    const corridor={samples:0,hits:[]};
+    if(!stop.anchor){
+      const road=stop.roadPoint,projection=road?Math.max(3,(road.x-gate.x)*n.x+(road.z-gate.z)*n.z-(stop.roadHalfWidth||0)):3;
+      const steps=Math.ceil((projection+4)/.1);
+      for(let step=0;step<=steps;step++)for(const side of [-.4,0,.4]){
+        const d=step===steps?-4:projection-step*.1;
+        const x=gate.x+n.x*d+n.z*side,z=gate.z+n.z*d-n.x*side;
+        const landmark=!!h.world.landmarkHit(x,z,.4),circles=(h.world.colliders||[]).filter(c=>Math.hypot(x-c.x,z-c.z)<c.r+.4);
+        corridor.samples++;if(landmark||circles.length)corridor.hits.push({x,z,d,side,landmark,circles:circles.map(c=>({x:c.x,z:c.z,r:c.r}))});
+      }
+    }
+    // Project the actual painted sign instance's plane, including its .45 m offset.
+    let plate=null;
+    const signMesh=meshes.find(m=>m.name==='lmp_school_signs');
+    if(signMesh){let nearest=Infinity;for(let i=0;i<signMesh.count;i++){
+      const matrix=new T.Matrix4();signMesh.getMatrixAt(i,matrix);matrix.premultiply(signMesh.matrixWorld);
+      const centre=new T.Vector3(0,0,.45).applyMatrix4(matrix),d=Math.hypot(centre.x-gate.x,centre.z-gate.z);
+      if(d>2||d>=nearest)continue;nearest=d;
+      const points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>new T.Vector3(x,y,.45).applyMatrix4(matrix).project(h.camera));
+      const width=innerWidth,height=innerHeight,xs=points.map(v=>(v.x+1)*width/2),ys=points.map(v=>(1-v.y)*height/2);
+      const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys);
+      plate={instanceId:i,heightPx:bottom-top,widthPx:right-left,inFrame:points.every(v=>v.z>=-1&&v.z<=1)&&left>=0&&top>=0&&right<=width&&bottom<=height,
+        clip:{x:Math.max(0,Math.floor(left)-4),y:Math.max(0,Math.floor(top)-4),width:Math.max(1,Math.min(width-Math.max(0,Math.floor(left)-4),Math.ceil(right-left)+8)),height:Math.max(1,Math.min(height-Math.max(0,Math.floor(top)-4),Math.ceil(bottom-top)+8))}};
+    }}
+    return {probe:results[0],fence,blocks,yard:p?.yard||null,flag:p?.flag?toPoint(p.flag.x,p.flag.z,p.flag.h):null,duplicates,corridor,plate};
+  },{stop,cameras,p:planned,checklist,auditNames,stopAtClear});
+}
+
+async function settleSchool(page, stop) {
+  if(stop.anchor){await page.waitForTimeout(8000);return {ready:true,anchor:true,waitMs:8000};}
+  const started=Date.now();let previous=null,last=null;
+  while(Date.now()-started<30000){
+    last=await page.evaluate(id=>{
+      const s=__hp.world.schools;return {resident:s?.resident()||[],stats:s?.stats()||null,debug:s?.debug()||null,id};
+    },stop.schoolId);
+    const current=JSON.stringify(last.stats);
+    if(last.resident.includes(stop.schoolId)&&last.debug?.signSlots>=1&&previous===current)return {...last,ready:true,waitMs:Date.now()-started};
+    previous=current;await page.waitForTimeout(500);
+  }
+  return {...last,ready:false,why:'not resident',waitMs:Date.now()-started};
+}
+
+async function resolvedPose(page, stop, kind, planned) {
+  const candidates=poseCandidates(stop,kind);
+  // The probe moves no camera/player. A single scene snapshot stops at the
+  // first clear candidate; an all-blocked result retains every attempt.
+  const results=await probePoses(page,stop,candidates,planned,false,true);
+  return pickPose(candidates,(_c,i)=>results[i]);
+}
+
+async function capture(g,out,file,stop,kind,hour,planned,report,decor='on',selection=null) {
+  selection ||= await resolvedPose(g.pg,stop,kind,planned);
+  const camera=selection.camera||stop[kind];
+  await setPose(g.pg,camera,hour);
+  const live=(await probePoses(g.pg,stop,[camera],planned))[0],facts=await sceneFacts(g.pg);
+  const buffer=await g.pg.screenshot({path:path.join(out,file),timeout:30000});
+  const luma=await g.pg.evaluate(async base64=>{
+    const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const {data}=ctx.getImageData(0,0,canvas.width,canvas.height);
+    let sum=0,squares=0;for(let i=0;i<data.length;i+=4){const y=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];sum+=y;squares+=y*y;}
+    const n=data.length/4;return Math.sqrt(Math.max(0,squares/n-(sum/n)**2));
+  },buffer.toString('base64'));
+  const errors=g.errors.map(e=>safeError(e,report.root,out));
+  const row={file,stop:stop.id,schoolId:stop.schoolId,kind,hour,...facts,lumaStddev:luma,
+    clearView:selection.clearView&&live.clear,hitOwner:live.clear?selection.hitOwner:live.hitOwner,
+    hitClass:live.hitClass,hitDist:live.hitDist,pose:camera,delta:camera.delta||{dx:0,dz:0,dy:0,dist:0},selection,live,
+    requestedTier:report.requestedTier,decor,errors,failedResponses:[...g.failedResponses],anchorExempt:stop.anchor||stop.id==='thcsnq'&&decor==='off'};
+  Object.assign(row,shotVerdict(row));return row;
+}
+
+const escapeHTML = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function imageIndex(out,rows) {
+  fs.writeFileSync(path.join(out,'index.html'),'<!doctype html><meta charset="utf-8"><title>School QA</title><style>body{background:#222;color:#eee;font:16px sans-serif}article{break-inside:avoid;margin:16px 0}img{max-width:100%}pre{white-space:pre-wrap}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}</style>'+rows.map(s=>`<article><h2>${escapeHTML(s.id||s.stop)}: ${s.pass?'PASS':'FAIL'}</h2><section>${(s.images||[s.file]).filter(Boolean).map(f=>`<a href="${escapeHTML(f)}"><img src="${escapeHTML(f)}"></a>`).join('')}</section>${s.crop?`<img src="${escapeHTML(s.crop)}" alt="2x sign crop">`:''}<pre>${escapeHTML(JSON.stringify(s.checklist||{why:s.why,delta:s.delta,hitOwner:s.hitOwner},null,2))}</pre></article>`).join(''));
+}
+
+async function reviewPages(g,out,rows) {
+  const page=await g.ctx.newPage(),pages=[];
+  try{
+    await page.setViewportSize({width:1440,height:1500});
+    for(let i=0;i<rows.length;i+=6){
+      const tiles=rows.slice(i,i+6),file=`review_${String(pages.length+1).padStart(2,'0')}.png`;
+      const html='<style>body{margin:0;background:#ddd;font:18px sans-serif}main{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0;padding:6px}img{width:100%}label{display:block}</style><main>'+tiles.map(s=>'<figure><label>'+escapeHTML(s.id)+'</label>'+(s.images?.length?s.images.map(f=>'<img src="data:image/png;base64,'+fs.readFileSync(path.join(out,f)).toString('base64')+'">').join(''):'<p>'+escapeHTML(s.reason||'No image')+'</p>')+(s.crop?'<img style="width:auto;max-width:100%;max-height:145px" src="data:image/png;base64,'+fs.readFileSync(path.join(out,s.crop)).toString('base64')+'">':'')+'</figure>').join('')+'</main>';
+      await page.setContent(html);await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
+      await page.screenshot({path:path.join(out,file),fullPage:true,timeout:30000});pages.push({file,schools:tiles.map(s=>s.id)});
+    }
+  }finally{await page.close();}
+  const file=path.join(out,'visual-review.json');
+  // Preserve human/agent decisions if a completed run is reopened.
+  if(!fs.existsSync(file))json(file,{status:'PENDING',method:'Agent must view every tile; pages contain at most six schools',pages,schools:rows.map(s=>({id:s.id,images:s.images||[],crop:s.crop||null,verdict:'UNMEASURED',items:{},evidence:[],reason:'awaiting image review'}))});
+}
+
+async function cropSign(page,out,file,clip) {
+  const png=await page.screenshot({clip,timeout:30000});
+  const scaled=await page.evaluate(async b64=>{
+    const image=new Image();image.src='data:image/png;base64,'+b64;await image.decode();const c=document.createElement('canvas');c.width=image.width*2;c.height=image.height*2;
+    const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];
+  },png.toString('base64'));
+  fs.writeFileSync(path.join(out,file),Buffer.from(scaled,'base64'));
+}
+
+async function sweep(g,out,tier,report,save) {
+  fs.mkdirSync(out,{recursive:true});await g.cleanUI();await g.pg.evaluate(()=>document.fonts.ready);
+  const {plan}=await import('../../js/schools/plan.js');
+  const names=JSON.parse(fs.readFileSync(new URL('../../content/schools/names.json',import.meta.url),'utf8'));
+  const stops=sweepStops(SCHOOLS,SCHOOL_ANCHORS);
+  report.coreCount=stops.filter(s=>!s.anchor).length;report.anchorCount=stops.filter(s=>s.anchor).length;report.expectedCount=stops.length;
+  const itemNames=['gate','sign','realName','noLogo','fence','osmBlocks','yard','flagpole','noLegacyDuplicate','corridor'];
+  for(const stop of stops){
+    const school=SCHOOLS.find(s=>s.id===stop.schoolId),p=stop.anchor?null:plan(school,tier);
+    const row={id:stop.schoolId,anchor:stop.anchor,lv:stop.lv,synth:school?.synth,gate:stop.gate,expectedName:names[stop.schoolId]?.vi||null,images:[],checklist:{},pass:false};
+    const mark=(item,pass,evidence,reason)=>row.checklist[item]={status:pass?'PASS':'FAIL',evidence,reason};
+    if(Math.hypot(stop.gate.x,stop.gate.z)>1584){
+      row.reason='outside PLAY_RADIUS';for(const item of itemNames)mark(item,false,'data.js gate radius',row.reason);
+    }else{
+      await setPose(g.pg,stop.near,10);row.settle=await settleSchool(g.pg,stop);
+      if(!row.settle.ready){row.reason='not resident';for(const item of itemNames)mark(item,false,'resident()/debug()/stats()',row.reason);}
+      else{
+        const shot=await capture(g,out,stop.id+'_near_10.png',stop,'near',10,p,report);
+        row.images.push(shot.file);report.shots.push(shot);row.shot=shot;
+        const extended={...stop,roadPoint:school?roadPoint(school.gate,school.road):null,roadHalfWidth:school?.roads?.[0]?.[4]||0};
+        row.facts=await probePoses(g.pg,extended,[shot.pose],p,true);
+        const facts=row.facts,proof=shot.file+'; sweep.json facts';
+        mark('gate',shot.clearView&&facts.probe.gateRay.clear,proof,shot.why||'gate ray clear');
+        if(stop.anchor){
+          for(const item of itemNames.filter(i=>i!=='gate'))mark(item,false,proof,'manual image review required for legacy anchor');
+        }else{
+          const signOK=shot.clearView&&facts.probe.signRay?.clear&&facts.plate?.inFrame&&facts.plate.heightPx>=24;
+          mark('sign',signOK,proof,`plate ${facts.plate?.heightPx??0} px; minimum 24 px`);
+          if(facts.plate?.inFrame){row.crop=stop.id+'_sign_2x.png';await cropSign(g.pg,out,row.crop,facts.plate.clip);row.checklist.sign.evidence+='; '+row.crop;}
+          for(const item of ['realName','noLogo'])mark(item,false,row.crop||proof,'manual comparison with names.json vi and G4 policy required');
+          for(const [item,parts,allowed] of [['fence',facts.fence,school.synth===2],['osmBlocks',facts.blocks,school.synth!==0]]){
+            if(!parts.length&&allowed)row.checklist[item]={status:'NA',evidence:'plan()',reason:school.synth===2?'gate-only synth 2 has no campus part':'synthetic campus has no OSM block'};
+            else mark(item,parts.length>0&&parts.some(x=>x.clear),proof,parts.length+' plan parts; at least one ray clear required');
+          }
+          if(!p.yard&&school.synth===2)row.checklist.yard={status:'NA',evidence:'plan()',reason:'gate-only synth 2 has no yard'};
+          else mark('yard',!!p.yard&&p.yard.area>0,proof,'planned yard with positive area');
+          mark('flagpole',!!facts.flag?.clear,proof,'ray to planned pole top');
+          mark('noLegacyDuplicate',facts.duplicates.length===0,proof,facts.duplicates.length+' non-school named objects within 15 m');
+          mark('corridor',facts.corridor.samples>0&&facts.corridor.hits.length===0,proof,facts.corridor.hits.length+' hits on centre and +/-0.4 m tracks, step 0.1 m, radius 0.4 m');
+        }
+        if(tier===3){
+          const yard=p?.yard?.ring,centre=yard?.length?{x:yard.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0)/(yard.length/2),z:yard.filter((_,i)=>i%2).reduce((a,b)=>a+b,0)/(yard.length/2)}:stop.gate;
+          const n={x:(stop.near.x-stop.gate.x)/18,z:(stop.near.z-stop.gate.z)/18},x=round(stop.gate.x+n.x*30),z=round(stop.gate.z+n.z*30);
+          if(Math.hypot(x,z)<=1588){
+            const over={x,z,height:12,yaw:round(Math.atan2(centre.x-x,centre.z-z)),pitch:round(Math.atan2(10.5,Math.hypot(centre.x-x,centre.z-z))),delta:{dx:round(x-stop.near.x),dz:round(z-stop.near.z),dy:10.4,dist:round(Math.hypot(x-stop.near.x,z-stop.near.z,10.4))}};
+            const probe=(await probePoses(g.pg,stop,[over],p))[0];
+            const shotOver=await capture(g,out,stop.id+'_over_10.png',stop,'near',10,p,report,'on',{camera:over,clearView:probe.clear,...probe,tries:[{camera:over,result:probe}]});
+            row.images.push(shotOver.file);report.shots.push(shotOver);
+          }else row.over={status:'FAIL',why:'radius'};
+        }
+      }
+    }
+    // Manual items stay FAIL until an explicit review is recorded; never auto-PASS anchors.
+    row.pass=!!row.shot?.pass&&Object.values(row.checklist).every(c=>['PASS','NA'].includes(c.status));
+    report.stops.push(row);save();imageIndex(out,report.stops);
+    console.log('SWEEP '+row.id+' '+(row.pass?'PASS':'FAIL')+' '+(row.reason||row.shot?.why||'manual pending'));
+  }
+  await reviewPages(g,out,report.stops);
+  report.pass=report.stops.length===44&&report.stops.every(s=>s.pass);
+}
+
+async function shots(g, out, tier, decor, report, save) {
+  fs.mkdirSync(out, {recursive:true});await g.cleanUI();await g.pg.evaluate(()=>document.fonts.ready);
+  const {plan}=await import('../../js/schools/plan.js');
+  for(const stop of tourStops(SCHOOLS,SCHOOL_ANCHORS)) {
+    const school=SCHOOLS.find(s=>s.id===stop.schoolId),p=school?plan(school,tier):null;
+    await setPose(g.pg,stop.near,10);const settle=await settleSchool(g.pg,{...stop,anchor:!school});
+    for(const kind of decor==='on'?['near','far']:['near'])for(const hour of decor==='on'?[10,21]:[10]) {
+      const row=await capture(g,out,`${stop.id}_${kind}_${hour}.png`,{...stop,anchor:!school},kind,hour,p,report,decor);
+      row.settle=settle;if(!settle.ready){row.pass=false;row.why='not resident';}
+      report.shots.push(row);save();imageIndex(out,report.shots);
+      console.log(`SHOT ${row.file} ${row.pass?'PASS':'FAIL'} ${row.why}`);
+    }
+  }
+  report.pass=report.shots.length>0&&report.shots.every(s=>s.pass);
 }
 async function soak(g, flag, report, save) {
   const gates = SCHOOLS.filter(s => s.zone === 'core').slice().sort((a, b) => Math.hypot(a.gate.x, a.gate.z) - Math.hypot(b.gate.x, b.gate.z) || order(a.id, b.id)).slice(0, 10);
@@ -222,13 +548,13 @@ async function main(argv) {
     json(fileURLToPath(file), viewsFor(tourStops(SCHOOLS, SCHOOL_ANCHORS)));
     console.log('WROTE tools/qa/schools_views.json'); return;
   }
-  const modes = ['shots', 'soak', 'budget'].filter(k => argv.includes('--' + k));
-  const tier = Number(get('tier', '3')), decor = get('decor', 'on'), flag = get('flag', 'on'), output = get('out');
+  const modes = ['all', 'shots', 'soak', 'budget'].filter(k => argv.includes('--' + k));
+  const tier = Number(get('tier', '3')), decor = argv.includes('--all') ? 'on' : get('decor', 'on'), flag = get('flag', 'on'), output = get('out');
   if (modes.length !== 1 || ![0, 1, 2, 3].includes(tier) || !['on', 'off'].includes(decor) || !['on', 'off'].includes(flag) || !output)
-    throw new Error('Use --write-views or --shots|--soak|--budget --tier N --decor on|off --flag on|off --out PATH');
-  const mode = modes[0], root = fileURLToPath(new URL('../../', import.meta.url)), out = path.resolve(output);
-  const resultFile = mode === 'shots' ? path.join(out, 'result.json') : out;
-  const report = {schema: 'schools.qa/1', mode, requestedTier: tier, flag: mode === 'shots' ? 'on' : flag, decor,
+    throw new Error('Use --write-views or --all|--shots|--soak|--budget [--root DIR] --tier N --decor on|off --flag on|off --out PATH');
+  const mode = modes[0], root = path.resolve(get('root', fileURLToPath(new URL('../../', import.meta.url)))), out = path.resolve(output);
+  const resultFile = mode === 'all' ? path.join(out, 'sweep.json') : mode === 'shots' ? path.join(out, 'result.json') : out;
+  const report = {schema: 'schools.qa/2', sourceSha256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'), mode, requestedTier: tier, flag: ['shots','all'].includes(mode) ? 'on' : flag, decor,
     started: new Date().toISOString(), shots: [], stops: [], pass: false, root};
   const save = () => {const {root: ignored, ...publicReport} = report; json(resultFile, publicReport);};
   const {staticServer, enterSolo, validRow} = await import('./gfx/perf_gate_lib.mjs');
@@ -237,8 +563,8 @@ async function main(argv) {
   try {
     save(); server = await staticServer(root);
     game = await openGame({port: server.port, quality: null, start: false, pin: true, seed: 314159, blockServiceWorkers: true,
-      extra: `&qaTier=${tier}${report.flag === 'on' ? '&schools2011=1' : ''}&time=10:00&timefreeze=1&weather=clear&traffic=off&aq=0${tier === 1 ? '&qaProfile=T2M' : ''}&nq2011date=${decor === 'on' ? '2026-11-20T09:00' : '2026-11-25T09:00'}`,
-      beforeNavigate: async page => {await page.addInitScript(() => {
+      extra: `&qaTier=${tier}${captureFlags(mode)}${report.flag === 'on' ? '&schools2011=1' : ''}&time=10:00&timefreeze=1&weather=clear&traffic=off&aq=0${tier === 1 ? '&qaProfile=T2M' : ''}&nq2011date=${decor === 'on' ? '2026-11-20T09:00' : '2026-11-25T09:00'}`,
+      beforeNavigate: async page => {await page.addInitScript(coachInit); await page.addInitScript(() => {
         globalThis.__sc08ContextLosses = 0;
         document.addEventListener('webglcontextlost', () => globalThis.__sc08ContextLosses++, true);
       });}});
@@ -248,7 +574,8 @@ async function main(argv) {
     if (game.tier !== tier) throw new Error('Requested tier does not match runtime');
     await enterSolo(game.pg);
     if (report.flag === 'on') await game.pg.waitForFunction(() => __hp.world.schools?.stats().built > 0, null, {timeout: 60000});
-    if (mode === 'shots') await shots(game, out, tier, decor, report, save);
+    if (mode === 'all') await sweep(game, out, tier, report, save);
+    else if (mode === 'shots') await shots(game, out, tier, decor, report, save);
     else if (mode === 'soak') await soak(game, flag, report, save);
     else await budget(game, tier, flag, report);
   } catch (error) {
@@ -264,7 +591,7 @@ async function main(argv) {
     }
     if (server) await server.close();
     report.finished = new Date().toISOString();
-    if (report.errors?.length || report.cleanupError) report.pass = false;
+    if (report.errors?.length || report.failedResponses?.length || report.cleanupError) report.pass = false;
     report.status ||= report.pass ? 'PASS' : 'FAIL'; save();
   }
   console.log(`SCHOOLS_QA mode=${mode} tier=${tier} status=${report.status}`);
