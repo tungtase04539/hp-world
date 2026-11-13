@@ -1,4 +1,220 @@
-# NQ20 — Bức tường niên khóa
+# NQ20FU — class-year wall signature spacing and Metal evidence
+
+Four long marks and their signatures fit each panel with Vietnamese accent clearance. The implementation, final Node gates and tier 1/3 Metal captures pass. The selector's 25 inherited failures reproduce on the pinned base.
+
+
+BASE: `d70627d843297c4debd34f6fcfa7963f9dcbaa02` (pinned dispatch base).
+Branch: `mac/NQ20FU`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NQ20FU` (E).
+Native arm64 macOS, Node 24.22.2. Every long command uses `E/deadline.mjs`;
+`E/commands.jsonl` records commands, deadlines and exits.
+
+The supplied source precondition is stale on this pinned base. Commit
+`29093ac3b` already replaced the fixed signature position with a content-dependent
+cursor, and the existing file contains 21 tests. The current base consequently
+has a positive font-box gap, but drops the fourth four-line mark and lacks the
+required ink clearance for tall capital accents. The follow-up
+preserves the earlier attachment fix and makes four worst-case marks fit. No comparison
+uses the local noibo ref.
+
+Four slots divide the panel below its heading, retaining a bottom inset.
+Typography scales to fit four text lines, signature leading of 0.2 mark-font
+units, the signature, and a 0.7 mark-font clearance before the next slot. On the
+2:1 textures the scale is about 0.8736 of the prior text size. Each signature
+follows its own last line; one-line marks leave the remaining slot empty. The
+0.7 font-box clearance includes room for Vietnamese ink above the top baseline.
+Eight panels, four marks per panel and four lines per mark are retained. Text
+still passes through the registered content/moderation and UiText drawing APIs.
+No public export or function signature changed; `wall.js` and `ui.js` are untouched.
+
+The capture tool retains the Mac Chrome default and ANGLE Metal on Darwin.
+Other hosts require `CHROME_PATH` and use their native default backend. Strict
+Apple admission remains the default; exactly `NQ20_ANY_GPU=1` permits another
+renderer and records its name in `gpu`, `gpuPolicy` and `warnings`. Crops now
+include all four first-panel marks so adjacency can be reviewed.
+
+### Direct regressions and gates
+
+- New injected-context tests record fillText y/font size/baseline for one-line,
+  four-line and alternating marks, across all eight panels and tiers 0–3.
+  They require four signatures, correct own-line membership, a signature directly
+  below its last line, at least 0.3 mark-font clearance to the next mark, and
+  text boxes within each panel. The injected metrics also model 0.35-font accent
+  overhang and 1.03-font descent, checking ink clearance and panel containment.
+  Minimum candidate font-box clearance is 0.7 mark-font units (floating-point
+  diagnostic 0.6999999999999958); modelled minimum ink clearance exceeds 0.327.
+- Candidate plain and preloaded gates each pass **24 tests, 0 failures,
+  0 skips/cancellations/TODO**: `E/final-plain-accent.log` and
+  `E/final-register-accent.log`. Commands are
+  `node --test --test-concurrency=1 tests/nq/nq20_wall.test.mjs` and the same
+  command with `--import ./tests/net/register.mjs`. The first test-file statement
+  still self-loads the register; repo imports remain dynamic.
+- The final candidate tests on a detached pinned base fail **21 pass / 3 fail / 0 skip**:
+  the fourth four-line signature is missing (`3 !== 4`), and short/mixed marks
+  fail the tall-accent ink clearance. Evidence:
+  `E/detached-base-red-accent.log`; `E/base-red-manifest.json` verifies identical
+  final test bytes and pristine base runtime sources. Earlier controls are
+  `E/detached-base-red-final.log`, `E/detached-base-red.log` and `E/base-red-valid.log`
+  (23 pass / 1 fail before adding the ink assertions). The initial `E/base-red.log` used a rejected fixture
+  sentence and is superseded by those valid-fixture controls.
+- A separate historical-source control uses the exact fixed-position source
+  from `40fdd8f73`, which satisfies both supplied precondition strings. All
+  three new tests fail: short marks have detached signatures and four-line
+  marks violate next-mark clearance. This is historical evidence, not the
+  pinned-base comparison (`E/historical-fixed-layout-final.log` and hook/source).
+- `node tools/ci_brand_grep.mjs`: exit 0 (`E/brand-final.log`).
+- Changed-JS text gate: exit 0, zero release/content errors, brand hits and strict
+  i18n findings for `js/nq/tex/wall_tex.js` (`E/text_gate.json`,
+  `E/text-final.log`). No text-gate implementation was changed.
+- Six Node-only capture-policy controls pass (`E/portable-check.json`): non-Apple
+  opt-in/strict/invalid-opt-in, required non-Mac Chrome path, and Mac default/
+  explicit path. Browser/pixels are mocked in these controls and provide no GPU
+  evidence.
+- Syntax checks and `git diff --check` pass. Incidental edits: none.
+
+### A4: fresh Apple Metal shots, visually inspected
+
+Both required commands passed through the shared gpulock:
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/qa/nq/nq20_wall_shot.mjs --tier 1 --out "$E/shots"
+node tools/qa/gpulock.mjs run -- node tools/qa/nq/nq20_wall_shot.mjs --tier 3 --out "$E/shots"
+```
+
+| Tier | Renderer | Calls / triangles | Font | Luma standard deviation | Errors |
+| --- | --- | --- | --- | --- | --- |
+| 1 | ANGLE Metal Renderer: Apple M5 Ultra | 2 / 50 | loaded | 30.8470436372 | 0 |
+| 3 | ANGLE Metal Renderer: Apple M5 Ultra | 2 / 50 | loaded | 31.9195594298 | 0 |
+
+Both use strict `gpuPolicy: Apple`, no warnings, 1280×720 viewport and DPR 1.
+Full shots: `E/shots/tier1.png`, `E/shots/tier3.png`. Nearest-neighbour 2× crops:
+`E/shots/tier1-mark-2x.png`, `E/shots/tier3-mark-2x.png` (508×426 each).
+JSON receipts and command logs are next to the images / `E/shot-final-tier{1,3}.log`.
+The crops were opened and inspected: each signature belongs visually to its
+own mark, remains within the panel, and is clearly separated from the next
+mark; Vietnamese text has no overprinting. These are real Apple Metal captures,
+separate from the Node geometry and policy controls.
+
+Supplemental long-mark captures also pass at both tiers. `E/stress_capture.mjs`
+uses the same `shoot()` and gpulock with a clearly labelled response-only JSON
+fixture: the thirty trusted seed memories are lengthened and start with capital
+“Ấ”, without any repository
+or player-storage edit. Each tier draws 120 text lines and 30 signatures through
+the real UI text API. Native `TextMetrics` confirms all glyph ink remains inside
+its panel and checks actual ink separation, including Vietnamese accents.
+The glyph measurements below use canvas texture pixels:
+
+| Tier | Own-last-line to signature minimum, px | Signature to next-mark minimum, px | Next gap / mark font |
+| --- | --- | --- | --- |
+| 1 | 2.6103684462 | 2.4191233871 | 0.3489524585 |
+| 3 | 5.2363618923 | 4.8226217742 | 0.3478245216 |
+
+Both additional 2× crops were opened and inspected; all four long marks and
+their signatures remain distinct. Full shots, 2× crops and glyph-box receipts
+are in `E/shots/four-line-accents/tier{1,3}{,-mark-2x}.png` and
+`tier{1,3}-ink.json`. Earlier candidate captures are retained under
+`E/shots-initial`. The first supplemental attempt misclassified native canvas's
+omitted normal `400` font weight; the external helper was corrected. Its later
+capital-“Ấ” probe exposed only 0.15-font ink clearance with the initial 0.5-font
+slot allowance. `E/accent-node-red.log` then reproduces that issue in Node
+(22 pass / 2 fail); increasing the allowance to 0.7 makes all gates above pass.
+The original seed-wall captures and long-fixture captures remain separate.
+
+This accent refinement followed the selector's NQ20 execution. Final source and
+test bytes were rechecked in both Node modes and in the explicit seven-file
+consumer regression below: **191 pass / 0 fail / 0 skip**
+(`E/accent-consumer-regression.log`). The selector's file set remains unchanged;
+its raw result is reported separately without rewriting its counts.
+
+```sh
+node --import ./tests/net/register.mjs --test --test-concurrency=1 \
+  tests/nq/{nq00_contract,nq07_board,nq20_wall}.test.mjs \
+  tests/asset1_brand_grep.test.mjs tests/e10_hermetic_census.test.mjs \
+  tests/i18n/nx131_js_scan.test.mjs tests/tools/script_hygiene.test.mjs
+```
+
+### Regression selector and base/environment controls
+
+The required selector command runs against the pinned base, with `--no-cache`:
+
+```sh
+node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base d70627d843297c4debd34f6fcfa7963f9dcbaa02 --run --no-cache
+```
+
+It selected 367/1652 files, `full=false` (`E/selector-plan.log`). The full suite
+is never run. Existing selected browser-driven tests run headless as selected.
+`E/run-selector.mjs` preserves the selection and adds an external cleanup import
+only for FIX2FU/I1e's known Linux `/proc` leaks. Cleanup runs after all their
+assertions, leaves failures visible, and verifies fresh supervisor ancestry and
+worktree/E cwd before every individual signal (`E/fixture_cleanup.jsonl`).
+The outer selector deadline is 5400 seconds. No other job's process, port or
+temporary file is targeted.
+
+The selector completed, exit 1, with this literal final line:
+
+```text
+TEST_SELECT pass=3492 fail=25 files=367 ms=2594101 skip=16
+```
+
+| Selected group | Files | Pass | Base/env fail | Existing skips |
+| --- | ---: | ---: | ---: | ---: |
+| Root + net | 41 | 297 | 7 | 2 |
+| v2 | 55 | 631 | 7 | 2 |
+| Pages | 7 | 90 | 6 | 0 |
+| Other | 29 | 528 | 0 | 8 |
+| Server | 235 | 1946 | 5 | 4 |
+| Total | 367 | 3492 | 25 | 16 |
+
+All 25 failures reproduce on the detached pinned base and are **base/env** under
+the Mac host rule. `E/base-comparison.json` matches each failure's message and
+actual/expected/operator or error-code diagnostics, with zero unverified cases.
+Normalization is limited to checkout roots, `/proc/self/task/<pid>`, generated
+six-character temp-directory suffixes, and NX83's embedded child-receipt PID,
+duration and timing-dependent TAP digest. NX83's issues, assertion outcomes,
+inventory and resource fields remain compared.
+
+| Existing failing file / cause | Failures | Pinned-base evidence |
+| --- | ---: | --- |
+| FIX2FU watchdog: absent Linux `/proc` | 3 | `E/base-root-env.log` |
+| NX86 supervisor: absent Python `prctl` symbol | 4 | `E/base-root-env.log` |
+| I1e activation: absent Linux `/proc` | 1 | `E/base-v2-env.log` |
+| NX07 migration scope: supervisor explicitly requires Linux | 2 | `E/base-v2-env.log` |
+| NX75 lifetime: missing startup hold / unsupported Darwin supervisor | 4 | `E/base-nx75-env.log` |
+| Pages build: pre-existing release source-context refusals | 2 | `E/base-pages-env.log` |
+| GLB parts plan: the same release source-context refusals | 1 | `E/base-pages-env.log` |
+| NX83 fixture lifetime: append-barrier/helper/interruption checks | 3 | `E/base-pages-env.log` |
+| Server I1a durable reopen: missing Linux `/work` root | 1 | `E/base-server-internal-env.log` |
+| Server I1e startup: absent `/proc/self/task/.../children` | 1 | `E/base-server-internal-env.log` |
+| NX140 gateway fuzz: handler/replay observations and `child-rss-ceiling` | 3 | `E/base-server-nx140-exact-env.log` |
+
+The first NX140 base control without the cleanup preload failed two cases and
+passed the synchronous-throw case. Replaying with the selector's exact inherited
+`NODE_OPTIONS` reproduces all three failures and their diagnostics. Both controls
+are retained; no assertion, threshold or implementation was changed to force a
+match. Selected headless browser witnesses `NXJc native origin Start remains
+reachable with the production stylesheet cascade` and `NXJcc native saving focus
+stays in the active dialog after disabling, resizing and both Tab directions`
+pass in the selector.
+
+The report and accent refinement preserve the identical 367-file selection
+(`E/selection-identity.json`, `E/selector-plan-final.log`). All 24 NQ20 tests also
+passed in the selector before the strengthened accent assertions; final bytes
+are covered by the fresh 24-test gates and 191-test consumer regression above.
+`E/code-freeze.json` and `E/final-review.json` bind final source bytes to these
+witnesses and verify the unchanged exports, four-file scope and report copies.
+
+Only the four authorized files are changed. Incidental: none. The original
+NQ20 orphan mentioned in the historical record belongs to the previous job;
+this follow-up did not inspect or signal it. Current cleanup audits cover only
+descendants started by this job, with fresh ancestry/cwd checks before signals.
+No push, deployment, release, install, network fetch, credential access or child
+agent was used. Final deliverable tests and required Metal evidence pass; the
+selected inherited failures do not block GO under the supplied Mac rule.
+
+## Historical NQ20 implementation record
+
+The following is the original job record. Its A4 lease failures and process note are historical; the current NQ20FU evidence above supersedes its capture status.
+
+### Original NQ20 — Bức tường niên khóa
 
 BASE: `dca2e681ced61daac69584470e6bcc69097ea852` (HEAD captured before edits).
 Branch: `mac/NQ20`. Native arm64 macOS, 2026-11-13.
@@ -252,4 +468,4 @@ ghi rõ thiếu ảnh thay vì suy diễn từ phép đo hình học Node. Dọn
 kiểm ancestry/cwd trước từng signal, khi quan hệ cha vẫn còn sống.
 KNOWLEDGE.md is read-only; the lesson is recorded here.
 
-STATUS: NO-GO: A4 Metal shots and 2× crops remain unverified after GPU lease timeouts; one base watchdog fixture remains orphaned
+STATUS: GO
