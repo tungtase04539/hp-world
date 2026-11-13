@@ -66,6 +66,13 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   const actors = [], reservations = named.map(n => ({ x: n.data.x, z: n.data.z, clearance: 4 }));
   const safety = { radius, ground: world.groundHeight, water: waterSD, blocked: (x,z)=>{if(footprints.blocked(x,z,.45))return true;const p={x,z,y:world.groundHeight(x,z)};world.resolveCollisions?.(p,.4);return Math.hypot(p.x-x,p.z-z)>.02;},
     road: (x, z) => world.roadNet?.surfaceAt(x, z), forbidden: makeCorridorGuard(ROADS_DT, RAIL, roadHW), occupied: reservations };
+  // A stool is an authored physical anchor. Probe its footprint clearance,
+  // without resolving the seated person's own props_people collider.
+  const sitSafety = { ...safety, blocked: (x,z) => {
+    if (footprints.blocked(x,z,.45)) return true;
+    for (let k=0;k<8;k++) if (footprints.blocked(x+Math.cos(k*Math.PI/4)*.45,z+Math.sin(k*Math.PI/4)*.45,.45)) return true;
+    return false;
+  } };
   const root = new THREE.Group(); root.name = 'npc4_local';
   // props.js mixes vendors, seated customers and walkers into these two dedicated human batches.
   // Layers stay suppressed even when its camera-cull callback changes visible/count each frame.
@@ -185,11 +192,12 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   const marketRoles=openRoles.filter(r=>['arrange','sort','carry','serve'].includes(r.loop));
   const cafeRoles=openRoles.filter(r=>['pour','serve','read','phone'].includes(r.loop));
   const seatedRoles=openRoles.filter(r=>['read','phone','pour','serve','wait'].includes(r.loop));
-  let authoredSnapped=0,authoredSkipped=0;
+  let authoredSnapped=0,authoredSkipped=0,seatedSkipped=0;
   const safePlacement=(x,z,sit=false,occupied=safety.occupied)=>{
-    const query={...safety,occupied};
+    const query={...(sit?sitSafety:safety),occupied};
     if(safeNpcPoint(x,z,query))return {x,z};
-    for(const radius of sit?[.25,.5]:[.5,1,1.5,2,2.5,3])for(let k=0;k<16;k++){
+    if(sit)return null;
+    for(const radius of [.5,1,1.5,2,2.5,3])for(let k=0;k<16;k++){
       const angle=k*Math.PI/8,p={x:x+Math.cos(angle)*radius,z:z+Math.sin(angle)*radius};
       if(safeNpcPoint(p.x,p.z,query))return p;
     }
@@ -208,7 +216,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   for (let i = 0; i < authored.length && openRoles.length; i++) {
     const p = authored[i], seed = Math.abs(Math.floor(p.x * 31 + p.z * 73 + i * 17));
     const placed=safePlacement(p.x,p.z,!!p.sit);
-    if(!placed){authoredSkipped++;continue;}
+    if(!placed){authoredSkipped++;if(p.sit)seatedSkipped++;continue;}
     if(Math.hypot(placed.x-p.x,placed.z-p.z)>.01)authoredSnapped++;
     const roleChoices=(p.mk||p.vendor?marketRoles:p.sp?cafeRoles:p.npc4Kind==='sit'?seatedRoles:openRoles);
     let source, preset, appearance;
@@ -226,6 +234,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       home, x: placed.x, z: placed.z, y: world.footSurfaceY(placed.x, placed.z, world.groundHeight(placed.x, placed.z)), yaw: p.heading ?? 0,
       lod: 'hidden', state: 'WORK', tick: 0, aiAt: 0, greetAt: -Infinity, scale: p.sc?.[0] ?? 1,
       rig: null, model: null, mixer: null, sit: !!p.sit, authored: true, authoredKind: p.npc4Kind, timeSeed: seed,
+      seatAt: p.sit ? {x:p.x,z:p.z} : undefined, seatTop: p.sit ? p.seatTop ?? .28 : undefined,
       mobile: p.npc4Kind === 'walk', speed: p.walk?.[1] ?? 1.2, routePoint: {} };
     if (a.mobile) { a.route = activityLoop(home, a.yaw, (x,z) => safeNpcPoint(x,z,{...safety,occupied:reservations})); a.routeDistance = 0; }
     actors.push(a); addAppearance(a);
@@ -306,7 +315,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const rig = makeHumanoid({ shirt: SHIRTS[Number(a.role.id) % 4], shorts: 0x43505b,
       hair: elderly ? 0x85817a : 0x211d1a, hat: a.role.loop !== 'ride' && Number(a.role.id) % 5 === 0 ? 'cap' : null, backpack: teen ? 0x777058 : 0,
       helmetSeed: a.helmetSeed });
-    rig.sit(a.sit || a.role.loop==='guitar');
+    rig.sit(a.sit ? 'stool' : a.role.loop==='guitar', {seatTop:a.seatTop});
     rig.group.scale.setScalar(a.scale * (teen ? .91 : 1)); rig.group.name = a.id; root.add(rig.group); a.rig = rig;
     const prop = a.role.loop === 'ride' ? null : makeWorkProp(a.role.prop ?? a.role.propSet ?? '');
     if (prop) {
@@ -656,7 +665,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       a.rig.group.visible = true;
       a.rig.group.position.set(a.x, a.y, a.z);
       a.rig.group.rotation.y = a.yaw;
-      if (lod === 'near') a.rig.animate(dt, a.walking ? .65 : 0, time + Number(a.role.id));
+      if (lod === 'near' && !a.sit) a.rig.animate(dt, a.walking ? .65 : 0, time + Number(a.role.id));
       return true;
     }
     // Keep the displayed skin until its replacement template is resident.
@@ -674,15 +683,134 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     target.rotation.order = 'YZX';
     target.rotation.set(0, a.yaw, a.lean || 0);
     target.userData.hpLod = lod;
+    // Capture the bind/rest transforms before the first mixer tick, including
+    // standing story actors that may receive storySeat later in the session.
+    npc4SeatRest(a);
     a.tick += dt;
     const interval = lod === 'near' ? 1 / 30 : lod === 'mid' ? 1 / 12 : 1 / 5;
     if (a.tick >= interval) {
       if (a.mixer) { playWorkClip(a); a.mixer.update(a.tick); alignSoles(a); }
-      else if (lod === 'near') { a.rig?.animate(a.tick, a.walking ? .65 : 0, time + Number(a.role.id)); }
+      else if (lod === 'near' && !a.sit) { a.rig?.animate(a.tick, a.walking ? .65 : 0, time + Number(a.role.id)); }
       a.tick = 0;
     }
     if (a.modelBones?.head && a.faceRest) { if (!a.namedRef && !a.useLite) a.modelBones.head.scale.setScalar(npc4HeadScale(a)); else { a.modelBones.head.scale.copy(a.faceRest); a.modelBones.head.scale.x *= a.faceFactor; a.modelBones.head.scale.z *= 2 - a.faceFactor; } }
-    if (a.sit) { const b=a.modelBones; for(const leg of [b.legL,b.legR])if(leg)leg.rotation.x=-1.35; for(const shin of [b.shinL,b.shinR])if(shin)shin.rotation.x=1.45; }
+    if (a.sit) npc4StoolPose(a);
+    return true;
+  }
+  const npc4SeatRests = new WeakMap();
+  function npc4SeatRest(a) {
+    const group=a.model,model=group?.children[0];
+    if(!model)return null;
+    let rest=npc4SeatRests.get(group);
+    if(!rest){
+      // A resident skin swap may already have called mixer.setTime(). The
+      // immutable template still owns the actual rest TRS in that case.
+      const source=templates.get(a.modelSourceKey)?.scene,bones=[];
+      model.traverse(b=>{if(b.isBone){const base=source?.getObjectByName(b.name)??b;bones.push([b,base.position.clone(),base.quaternion.clone(),(/head/i.test(b.name)?b:base).scale.clone()]);}});
+      rest={bones,position:model.position.clone(),pose:null,key:null};npc4SeatRests.set(group,rest);
+    }
+    if(!a.sit&&rest.pose){
+      for(const [b,p,q,s] of rest.bones){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}
+      model.position.copy(rest.position);rest.pose=null;rest.key=null;
+    }
+    return rest;
+  }
+  function npc4SeatAim(bone,child,target) {
+    const start=bone.getWorldPosition(new THREE.Vector3()),from=child.getWorldPosition(new THREE.Vector3()).sub(start),to=target.clone().sub(start);
+    if(from.lengthSq()<1e-10||to.lengthSq()<1e-10)return;
+    const turn=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize()),parent=bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));bone.updateMatrixWorld(true);
+  }
+  // Solve in world space, then conjugate the turn into the actual parent
+  // frame. Meshy thigh rest quaternions are almost a half turn, not kit axes.
+  function npc4SeatJoint(start,target,upper,lower,pole,limits) {
+    const axis=target.clone().sub(start),raw=axis.length(),distance=Math.max(Math.abs(upper-lower)+.0001,Math.min(raw,(upper+lower)*.98));
+    axis.normalize();target.copy(start).addScaledVector(axis,distance);
+    const along=(upper*upper-lower*lower+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,upper*upper-along*along));
+    const bend=pole.clone().addScaledVector(axis,-pole.dot(axis)).normalize();
+    if(limits&&height>1e-6){
+      const centreY=start.y+axis.y*along,currentY=centreY+bend.y*height;
+      const wanted=Math.max(limits.min,Math.min(limits.max,currentY));
+      if(Math.abs(wanted-currentY)>1e-6){
+        const up=new THREE.Vector3(0,1,0).addScaledVector(axis,-axis.y).normalize();
+        const lateral=new THREE.Vector3().crossVectors(up,axis).normalize();
+        if(lateral.dot(limits.side)<0)lateral.negate();
+        const amount=Math.max(-1,Math.min(1,(wanted-centreY)/Math.max(1e-6,height*up.y)));
+        bend.copy(up).multiplyScalar(amount).addScaledVector(lateral,Math.sqrt(1-amount*amount));
+      }
+    }
+    return start.clone().addScaledVector(axis,along).addScaledVector(bend,height);
+  }
+  function npc4StoolPose(a) {
+    const group=a.model,model=group?.children[0],hips=model?.getObjectByName('Hips'),rest=npc4SeatRest(a);
+    if(!hips||!rest)return false;
+    const seat=a.seatAt??{x:a.x,z:a.z},top=Math.max(.25,Math.min(.50,a.seatTop??.28));
+    const key=JSON.stringify([a.x,a.y,a.z,a.yaw,seat.x,seat.z,top,a.feetAvoid,a.kneeMax]);
+    if(rest.key===key&&rest.pose){
+      model.position.copy(rest.pose.position);
+      for(const [b,p,q,s] of rest.pose.bones){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}
+      return true;
+    }
+    for(const [b,p,q,s] of rest.bones){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}
+    model.position.copy(rest.position);group.updateMatrixWorld(true);
+    const groupQ=group.getWorldQuaternion(new THREE.Quaternion()),parentQ=hips.parent.getWorldQuaternion(new THREE.Quaternion());
+    const feet=['LeftFoot','RightFoot'].map(name=>model.getObjectByName(name));
+    if(feet.some(b=>!b))return false;
+    const footRest=feet.map((b,i)=>{
+      const ankle=b.getWorldPosition(new THREE.Vector3()),toe=model.getObjectByName(i?'RightToeBase':'LeftToeBase')?.getWorldPosition(new THREE.Vector3());
+      // Normalise the rest ankle to the lowest foot joint. A GLB's skinned
+      // bounding box can extend below its rest bones and is not ankle height.
+      return {q:b.getWorldQuaternion(new THREE.Quaternion()),height:Math.max(.04,Math.min(.15,ankle.y-Math.min(ankle.y,toe?.y??ankle.y)+.025))};
+    });
+    const lean=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0).applyQuaternion(groupQ),.15);
+    hips.quaternion.premultiply(parentQ.clone().invert().multiply(lean).multiply(parentQ));group.updateMatrixWorld(true);
+    const target=new THREE.Vector3(seat.x-Math.sin(a.yaw)*.04,a.y+top+.08,seat.z-Math.cos(a.yaw)*.04);
+    model.position.add(model.parent.worldToLocal(target.clone()).sub(model.parent.worldToLocal(hips.getWorldPosition(new THREE.Vector3()))));
+    group.updateMatrixWorld(true);
+    const seatOrigin=new THREE.Vector3(seat.x,a.y,seat.z),inverseQ=groupQ.clone().invert();
+    const toWorld=p=>p.clone().applyQuaternion(groupQ).add(seatOrigin),toLocal=p=>p.clone().sub(seatOrigin).applyQuaternion(inverseQ);
+    const boxes=a.feetAvoid??[],inside=(p,b,margin=.06)=>p.x>=b.x0-margin&&p.x<=b.x1+margin&&p.z>=b.z0-margin&&p.z<=b.z1+margin;
+    const knees=[];
+    for(let i=0;i<2;i++){
+      const side=i===0?1:-1,upper=model.getObjectByName(i?'RightUpLeg':'LeftUpLeg'),lower=model.getObjectByName(i?'RightLeg':'LeftLeg'),end=feet[i];
+      if(!upper||!lower)return false;
+      const start=upper.getWorldPosition(new THREE.Vector3()),mid=lower.getWorldPosition(new THREE.Vector3()),tip=end.getWorldPosition(new THREE.Vector3());
+      const upperLen=start.distanceTo(mid),lowerLen=mid.distanceTo(tip);
+      let x=side*.14,z=.35,joint,ankle,ceilingPass=false;
+      // The cap and avoid boxes are tiny seat-local constraints, solved only
+      // when the model or seat parameters change, never in the steady frame.
+      for(let attempt=0;attempt<48;attempt++){
+        ankle=toWorld(new THREE.Vector3(x,footRest[i].height,z));
+        const pole=new THREE.Vector3(side*.08,1,1).applyQuaternion(groupQ);
+        const minKnee=top<=.30?target.y:a.y+top-.05;
+        joint=npc4SeatJoint(start,ankle,upperLen,lowerLen,pole,{
+          min:minKnee,max:ceilingPass?a.y+a.kneeMax-.00001:Infinity,side:new THREE.Vector3(side,0,0).applyQuaternion(groupQ)});
+        if(a.kneeMax!=null&&joint.y>a.y+a.kneeMax+.000001&&z>.22){z=Math.max(.22,z-.01);ceilingPass=true;continue;}
+        const kneeLocal=toLocal(joint),ankleLocal=toLocal(ankle);
+        const kneeBox=boxes.find(b=>inside(kneeLocal,b)),footBox=boxes.find(b=>inside(ankleLocal,b));
+        if(kneeBox||footBox){
+          const b=kneeBox??footBox,bound=side>0?b.x1+.075:b.x0-.075;
+          x=side>0?Math.max(x+.025,bound):Math.min(x-.025,bound);
+          if(Math.abs(x)>.34)z=Math.max(.22,z-.015);
+          continue;
+        }
+        if(joint.y<minKnee&&z<.38){z=Math.min(.38,z+.01);continue;}
+        break;
+      }
+      npc4SeatAim(upper,lower,joint);npc4SeatAim(lower,end,ankle);
+      // Keep the sole in its rest world orientation after changing both legs.
+      end.quaternion.copy(end.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(footRest[i].q));end.updateMatrixWorld(true);
+      knees.push(lower.getWorldPosition(new THREE.Vector3()));
+    }
+    for(let i=0;i<2;i++){
+      const side=i===0?1:-1,upper=model.getObjectByName(i?'RightArm':'LeftArm'),lower=model.getObjectByName(i?'RightForeArm':'LeftForeArm'),end=model.getObjectByName(i?'RightHand':'LeftHand');
+      if(!upper||!lower||!end)continue;
+      const start=upper.getWorldPosition(new THREE.Vector3()),mid=lower.getWorldPosition(new THREE.Vector3()),tip=end.getWorldPosition(new THREE.Vector3());
+      const hand=toLocal(knees[i]);hand.x-=side*.015;hand.y+=.045;hand.z-=.055;
+      const goal=toWorld(hand),joint=npc4SeatJoint(start,goal,start.distanceTo(mid),mid.distanceTo(tip),new THREE.Vector3(side*.8,-.6,-.2).applyQuaternion(groupQ));
+      npc4SeatAim(upper,lower,joint);npc4SeatAim(lower,end,goal);
+    }
+    rest.key=key;rest.pose={position:model.position.clone(),bones:rest.bones.map(([b])=>[b,b.position.clone(),b.quaternion.clone(),b.scale.clone()])};
     return true;
   }
   let lastGlobalGreet = -Infinity,avoidAt=0;const crowdGrid=new Map();
@@ -876,7 +1004,14 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if (camera.isCamera) { camera.updateMatrixWorld(); projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(projection); }
     const pool = localActors(viewPos);
     for (const a of pool) {
-      if(a.namedRef?.data.storyAnchor){const p=a.namedRef.data.storyAnchor;a.x=p.x;a.z=p.z;a.home={x:p.x,z:p.z};a.y=world.footSurfaceY(a.x,a.z,world.groundHeight(a.x,a.z));}
+      if(a.namedRef){
+        const s=a.namedRef.data.storySeat,changed=s?a.storySeatKey!==JSON.stringify(s):!!a.storySeatActive;
+        if(s){
+          a.x=s.x;a.z=s.z;a.yaw=s.yaw;a.sit=true;a.seatAt={x:s.x,z:s.z};a.seatTop=s.seatTop??.28;a.feetAvoid=s.feetAvoid;a.kneeMax=s.kneeMax;a.storySeatActive=true;
+        }else if(a.storySeatActive){a.sit=false;a.seatAt=undefined;a.seatTop=undefined;a.feetAvoid=undefined;a.kneeMax=undefined;a.storySeatActive=false;}
+        if(s||a.namedRef.data.storyAnchor){const p=s??a.namedRef.data.storyAnchor;a.x=p.x;a.z=p.z;a.home={x:p.x,z:p.z};a.y=world.footSurfaceY(a.x,a.z,world.groundHeight(a.x,a.z));}
+        if(changed){a.storySeatKey=JSON.stringify(s??null);if(a.mixer)playWorkClip(a);a.rig?.sit(a.sit?'stool':a.role.loop==='guitar',{seatTop:a.seatTop});}
+      }
 
       a.dist = Math.hypot(a.x - player.x, a.z - player.z);
       a.camDist = Math.hypot(a.x - viewPos.x, a.z - viewPos.z);
@@ -910,6 +1045,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if (lod === 'mid' && nm >= budget.mid) lod = 'far';
       if (lod === 'far' && nf >= budget.far) lod = 'hidden';
       a.lod = lod;
+      if(a.sit){a.walking=false;a.yieldTarget=null;}
       if (a.rig) { if (a.borrowedRig) a.rig.mesh.visible = false; else a.rig.group.visible = false; }
       if (a.namedRef) {
         if(a.namedRef.board){a.namedRef.board.visible=!a.open&&a.camDist<20;a.namedRef.board.scale.set(3.6,.9,1);}
@@ -939,14 +1075,14 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         // Yield within the reserved safe patch; never move towards a carriageway/water/another slot.
         const dx = a.x - player.x, dz = a.z - player.z, d = Math.hypot(dx, dz) || 1;
         const moving=['COMMUTE','LEAVE'].includes(a.state)||a.mobile&&a.state==='WORK'&&(a.role.loop!=='deliver'||(time+Number(a.role.id))%a.role.loopSeconds<a.role.loopSeconds*.55);
-        a.walking=!!(moving&&a.route);
-        if(!a.namedRef&&!a.walking&&a.state==='YIELD'&&a.role.loop!=='guitar'){
+        a.walking=!!(!a.sit&&moving&&a.route);
+        if(!a.sit&&!a.namedRef&&!a.walking&&a.state==='YIELD'&&a.role.loop!=='guitar'){
           const tx=a.x+dx/d*.9,tz=a.z+dz/d*.9;
           if(Math.hypot(tx-a.home.x,tz-a.home.z)<8&&safeNpcPoint(tx,tz,{...safety,occupied:reservations.filter(p=>p!==a.home)})){a.yieldTarget={x:tx,z:tz};}
         }else a.yieldTarget=null;
-        if(a.dist<8){const desired=Math.atan2(player.x-a.x,player.z-a.z);if(a.walking||['guitar','pour','serve','sew','repair'].includes(a.role.loop)){let delta=desired-a.yaw;delta=Math.atan2(Math.sin(delta),Math.cos(delta));a.headYaw=Math.max(-.65,Math.min(.65,delta));}else a.yaw=desired;}
+        if(a.dist<8){const desired=Math.atan2(player.x-a.x,player.z-a.z);if(a.sit||a.walking||['guitar','pour','serve','sew','repair'].includes(a.role.loop)){let delta=desired-a.yaw;delta=Math.atan2(Math.sin(delta),Math.cos(delta));a.headYaw=Math.max(-.65,Math.min(.65,delta));}else a.yaw=desired;}
       }
-      if(!a.namedRef){
+      if(!a.namedRef&&!a.sit){
         const previousX=a.x,previousZ=a.z;
         if(a.walking){let p=activityPoint(a.route,a.routeDistance??0,a.routePoint);const distance=Math.hypot(a.x-p.x,a.z-p.z);
           a.returningToRoute=distance>.015;
@@ -1072,9 +1208,27 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         a.namedRef.sprite.scale.copy(a.labelScale); a.namedRef.sprite.position.y = a.labelY; if(a.namedRef.board&&a.boardScale)a.namedRef.board.scale.copy(a.boardScale); }
       onEnabled(enabled);
       return enabled; },
-    check() { const invalid = actors.filter(a => !a.namedRef && !safeNpcPoint(a.x, a.z, { ...safety, occupied: reservations.filter(p => p !== a.home) }));
+    check() { const invalid = actors.filter(a => !a.namedRef && !safeNpcPoint(a.x, a.z, { ...(a.sit?sitSafety:safety), occupied: reservations.filter(p => p !== a.home) }));
       return { actors: actors.length, invalid: invalid.map(a => a.id), overCap: stats.active > budget.total, enabled,
-        anchors: Object.fromEntries([...new Set(actors.filter(a => !a.namedRef).map(a => a.anchorId))].map(id => [id, actors.filter(a => a.anchorId === id).length])), ...stats }; },
+        anchors: Object.fromEntries([...new Set(actors.filter(a => !a.namedRef).map(a => a.anchorId))].map(id => [id, actors.filter(a => a.anchorId === id).length])), ...stats,
+        seatedSkipped,seatedSnapped:actors.filter(a=>a.sit&&a.authored&&Math.hypot(a.x-a.seatAt.x,a.z-a.seatAt.z)>.01).length }; },
+    seatReport() { return actors.filter(a=>a.sit).map(a=>{
+      const model=a.model?.children[0],group=a.model??a.rig?.group,hips=model?.getObjectByName('Hips')??a.rig?.hips;
+      const footNames=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'],feet=model?footNames.map(n=>model.getObjectByName(n)).filter(Boolean):[];
+      const read=b=>{if(!b)return null;const p=b.getWorldPosition(new THREE.Vector3());return {x:p.x,y:p.y,z:p.z};};
+      const hip=read(hips),points=feet.map(read),knees=model?['LeftLeg','RightLeg'].map(n=>read(model.getObjectByName(n))):[read(a.rig?.shinL),read(a.rig?.shinR)];
+      if(!model&&a.rig?.mesh){
+        const mesh=a.rig.mesh,p=new THREE.Vector3();let lowest=Infinity;
+        for(let i=0;i<mesh.geometry.attributes.position.count;i++){p.fromBufferAttribute(mesh.geometry.attributes.position,i);mesh.applyBoneTransform(i,p);mesh.localToWorld(p);if(p.y<lowest)lowest=p.y;}
+        if(Number.isFinite(lowest))points.push({x:a.x,y:lowest,z:a.z});
+      }
+      const bones=[];if(model)model.traverse(b=>{if(b.isBone)bones.push(read(b));});else for(const b of a.rig?.mesh.skeleton.bones??[])bones.push(read(b));
+      return {id:a.id,base:a.role.base,actorScale:a.scale,sourceKey:a.modelSourceKey,x:a.x,y:a.y,z:a.z,yaw:a.yaw,seatAt:{x:a.seatAt?.x??a.x,z:a.seatAt?.z??a.z},seatTop:a.seatTop??.28,lod:a.lod,
+        hips:hip,head:read(model?.getObjectByName('Head')??a.rig?.head),feet:points,knees,lowestFoot:points.length?Math.min(...points.map(p=>p.y))-a.y:null,
+        lowestBone:bones.length?Math.min(...bones.map(p=>p.y))-a.y:null,
+        stoolDist:hip?Math.hypot(hip.x-(a.seatAt?.x??a.x),hip.z-(a.seatAt?.z??a.z)):null,
+        clip:a.clip?.name??(a.rig?'stool':null),scale:model?.scale.toArray()??group?.scale.toArray(),model:!!model,visible:!!group?.visible};
+    }); },
     dispose() { dead = true; for (const p of staticPeople) p.mesh.layers.mask = p.layers; for (const a of actors) releaseActor(a, root); for(const a of riderActors.values())releaseActor(a,root);for(const a of riderPassengers.values())releaseActor(a,root);for(const a of trafficWalkers.values())releaseActor(a,root);scene.remove(root); far.geometry.dispose(); far.material.dispose(); atlas.dispose(); riderGeometry.dispose();riderMaterial.dispose();riderTexture.dispose();for (const x of templates.values()) disposeTemplate(x.scene); } };
   // Commit the visual swap only after all N4 objects are constructed. A boot
   // exception leaves the original street batches visible for main's catch.
@@ -1099,7 +1253,8 @@ function releaseActor(a, root) {
 function playWorkClip(a) {
   const preferred = { pour: 'Serve', serve: 'Serve', arrange: 'Serve', deliver: 'Deliver', carry: 'Carry', net: 'Idle', exercise: 'Exercise',
     student: 'StudentWalk', run: 'Run|Walk', guitar: 'Guitar', commute: 'Walk', patrol: 'Walk' };
-  const wanted = a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i
+  const wanted = a.sit ? (a.clips.some(c=>/^sit$/i.test(c.name)) ? /^sit$/i : /idle|rest/i)
+    : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i
     : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(preferred[a.role.loop] ?? 'idle', 'i');
   const clip = a.clips.find(c => wanted.test(c.name)) ?? a.clips.find(c => /idle|rest/i.test(c.name));
   if (!clip) { a.mixer.stopAllAction(); a.usingWorkClip = false; a.clip = null; return; }
