@@ -252,6 +252,7 @@ export function validateMatrix(report) {
   for(const row of coverage){
     if(row.status!=='measured')errors.push('Coverage failure '+row.cell+':'+row.surface+': '+(row.coverageReason||'unmeasured surface'));
     else if(!row.elements||!row.selectors?.length||!row.loadedContent?.length)errors.push('Empty measured observation '+row.cell+':'+row.surface);
+    if(row.occluded?.length)errors.push('Modal-occluded observation '+row.cell+':'+row.surface);
   }
   for (const f of report.findings || []) {
     if (!f.confirmed || !f.screenshot || !f.replay || !f.measurement)errors.push('Unconfirmed/incomplete finding ' + f.id);
@@ -445,12 +446,15 @@ async function audit(out, fixtureOnly) {
       const measured = supplied || await page.evaluate(({source,selectors})=>{
         const detect=(0,eval)('('+source+')'), roots=selectors.map(s=>document.querySelector(s));
         const missing=selectors.filter((_,i)=>!roots[i]);
-        const measurements=roots.filter(Boolean).flatMap(root=>detect(root,{measurementsOnly:true}));
-        const accessible=roots.filter(Boolean).flatMap(root=>[root,...root.querySelectorAll('[aria-label],[aria-labelledby],[title],input[placeholder],img[alt]')])
+        const modal=document.querySelector('dialog:modal');
+        const occluded=selectors.filter((_,i)=>roots[i]&&modal&&!modal.contains(roots[i])&&!roots[i].contains(modal));
+        const visibleRoots=roots.filter((root,i)=>root&&!occluded.includes(selectors[i]));
+        const measurements=visibleRoots.flatMap(root=>detect(root,{measurementsOnly:true}));
+        const accessible=visibleRoots.flatMap(root=>[root,...root.querySelectorAll('[aria-label],[aria-labelledby],[title],input[placeholder],img[alt]')])
           .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').map(el=>({selector:el.id?'#'+el.id:el.localName,
             label:el.getAttribute('aria-label'),labelledby:el.getAttribute('aria-labelledby'),title:el.getAttribute('title'),placeholder:el.getAttribute('placeholder'),alt:el.getAttribute('alt')}))
           .filter(a=>a.label||a.labelledby||a.title||a.placeholder||a.alt);
-        return {elements:roots.filter(Boolean).reduce((n,r)=>n+1+r.querySelectorAll('*').length,0),measurements,accessible,missing};
+        return {elements:visibleRoots.reduce((n,r)=>n+1+r.querySelectorAll('*').length,0),measurements,accessible,missing,occluded};
       },{source:detectorSource,selectors});
       const defects=findTextOverflow(measured.measurements);
       const rawMeasurementId='M'+String(++report.rawMeasurements.rows).padStart(6,'0');
@@ -466,13 +470,14 @@ async function audit(out, fixtureOnly) {
       const appReady=!surface.startsWith('phone:')||isLoadedAppContent({text:loadedContent.join(' '),elementCount:measured.elements});
       const factProbe=state.requiredFacts?probeRenderedFacts(state.requiredFacts,cell.locale,measured.measurements):null;
       const row={cell:cell.id,surface,locale:cell.locale,viewport:cell.viewport,representation,selectors,state,
-        status:!measured.missing?.length&&measured.measurements.length&&appReady&&(!factProbe||factProbe.complete)?'measured':'coverage-failure',
+        status:!measured.missing?.length&&!measured.occluded?.length&&measured.measurements.length&&appReady&&(!factProbe||factProbe.complete)?'measured':'coverage-failure',
         ...(!appReady?{coverageReason:'Visible production content is still pending; measurements are partial, not loaded coverage'}:{}),
         elements:measured.elements,loadedContent,accessibleLabels:measured.accessible||[],
         scrollViewports:[...new Map(measured.measurements.filter(r=>r.scrollReason).map(r=>[JSON.stringify(r.scrollViewport||r.selector),{selector:r.scrollViewport||r.selector,reason:r.scrollReason}])).values()],
         rawMeasurementId,rawSha256:sha(rawLine),measurementCount:measured.measurements.length,
         checks:{strictWidthComparisons:measured.measurements.length,defects:defects.length,
-          atlasFontsReady:representation==='canvas-atlas'?measured.measurements.every(m=>m.atlasStats?.fontLoaded):null},missing:measured.missing||[]};
+          atlasFontsReady:representation==='canvas-atlas'?measured.measurements.every(m=>m.atlasStats?.fontLoaded):null},missing:measured.missing||[],occluded:measured.occluded||[]};
+      if(row.occluded.length)row.coverageReason='A native modal dialog occludes the requested surface; text behind its top layer is not visible coverage';
       if(!appReady&&loadedContent.some(t=>t==='Opening the story…'||t==='Đang mở truyện…')){
         row.state={...state,storyActivation:cell.storyActivation};
         row.coverageReason='Expanded production story still displays pending copy. phone/quests.js story() needs game.mountStory; that function is installed only by ui/story3.js createStoryUI, reached through the legacy notebook. The lean phone HUD hides its launcher and has no solo UI path to the desktop Other activities menu. Profile state/query flags do not install a function.';
@@ -638,7 +643,6 @@ async function audit(out, fixtureOnly) {
           cell.expected.push('hud/menu');await page.keyboard.press('Escape');
           await page.locator('#hud-pc-menu[open]').waitFor({state:'visible',timeout:10000});
           await scrollCapture(page,cell,'hud/menu','#hud-pc-menu',{state:'Existing desktop Escape menu opened'});
-          await page.keyboard.press('Escape');
         }
         // Loading a legacy scene from the EXISTING V2 notebook installs the
         // production story mount. Do not manufacture game.mountStory or mount a
@@ -649,11 +653,15 @@ async function audit(out, fixtureOnly) {
             '#v2-story-book [data-quest-id="story.1.1"] button'],fixture:'Existing fresh solo profile; no story definition, clock, gameplay state or function changed'};
         try{
           if(view.width!==1920)throw Error('Phone HUD has no visible Other activities menu; #btnQuest3 is inside CSS-hidden #hud-right (lean-hud.css). No profile/query consumer mounts the embedded legacy story.');
-          await page.keyboard.press('Escape');await page.locator('#hud-pc-menu[open]').waitFor({state:'visible',timeout:10000});
+          cell.storyActivation.step='Other activities';
+          await page.locator('#hud-pc-menu[open]').waitFor({state:'visible',timeout:10000});
           await page.locator('#hud-pc-menu').getByRole('button',{name:locale==='en'?'Other activities':'Nhiệm vụ khác',exact:true}).click();
+          await page.locator('#hud-pc-menu').waitFor({state:'hidden',timeout:10000});
+          cell.storyActivation.step='Story notebook';
           await page.locator('#v2-story-book').waitFor({state:'visible',timeout:45000});
           const group=page.locator('#v2-story-book details[data-group="s_tuan_dau_linh"]');
           if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
+          cell.storyActivation.step='Open scene story.1.1';
           const scene=page.locator('#v2-story-book [data-quest-id="story.1.1"] button');
           await scene.scrollIntoViewIfNeeded();await scene.click();
           await page.waitForFunction(()=>typeof window.__nybhGame.mountStory==='function',null,{timeout:45000});
@@ -663,12 +671,16 @@ async function audit(out, fixtureOnly) {
           Object.assign(cell.readinessHooks,await page.evaluate(()=>({mountStory:typeof window.__nybhGame.mountStory,mountResidentGuide:typeof window.__nybhGame.mountResidentGuide})));
         }catch(error){
           cell.storyActivation.error=error.message.split('\n')[0];
+          cell.storyActivation.errorDetail=error.message.slice(0,4000);
           const shot='story-unavailable-'+locale+'-'+view.width+'.jpg';
           await page.screenshot({path:path.join(out,shot),type:'jpeg',quality:65,scale:'css'});
           report.coverage.push({cell:id,surface:storySurface,locale,viewport:view,representation:'dom',selectors:cell.storyActivation.controls,
             status:'coverage-failure',elements:0,loadedContent:[],state:cell.storyActivation,screenshot:shot,
             coverageReason:'Normal story notebook activation failed: '+cell.storyActivation.error});
-          await page.keyboard.press('Escape');
+          const menu=page.locator('#hud-pc-menu');
+          if(await menu.isVisible())await menu.getByRole('button',{name:locale==='en'?'Close menu':'Đóng menu',exact:true}).click();
+          const notebook=page.locator('#v2-story-book');
+          if(await notebook.isVisible())await notebook.getByRole('button',{name:locale==='en'?'Close':'Đóng',exact:true}).click();
         }
         phase('story-activation',{cell:id,...cell.storyActivation});
         await page.evaluate(async()=>{(await import('/js/phone/registry.js')).closePhone();});

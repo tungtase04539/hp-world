@@ -127,6 +127,8 @@ test('NX132 matrix coverage rejects a missing locale, app row, selector or loade
     const modified=structuredClone(report);modified.coverage[0][field]=[];
     assert.equal(qa.validateMatrix(modified).complete,false,field);
   }
+  const occluded=structuredClone(report);occluded.coverage[0].occluded=['#actual-surface'];
+  assert.equal(qa.validateMatrix(occluded).complete,false,'text behind a native modal is not visible coverage');
   const pending=structuredClone(report);pending.coverage[0].loadedContent=['Coming soon','This feature opens soon.'];
   assert.equal(qa.validateMatrix(pending).complete,false,'a registry placeholder is missing app content');
 });
