@@ -1,3 +1,9 @@
+## 2026-11-14 CIFIX76 — oracle OPSQ/RG4d sau RG4a
+
+- RG4a Task 5 chỉ đổi biểu diễn chữ biển: hash gộp world/foot_surface/quanhoa đổi `d77a3e0c` → `0e92cd5a`, nhưng đảo đúng 5 bảng/34 phép viết lại cho AST world trùng toàn bộ nguồn capture; hai nguồn còn lại khớp byte. Giữ hash provenance cũ trong capture và ghim riêng toàn bộ byte nguồn mới đã chứng minh, không sửa nhãn capture thành lần chụp mới hoặc bỏ kiểm hash.
+- R1s chủ đích xóa diagnostic cho numeric arrays, `{}` và style literal được chứng minh; RG4aFU nhận thêm `ink:'paper'` và font family đã biết. RG4d phải giữ đúng residual động: chợ 1; nhà hát 5 (riêng row 1), thay vì ghim 12 và 2/18 của classifier cũ. Không khôi phục false positive hoặc miễn toàn bộ geometry/options.
+- Regression `tests/pages/cifix76_rg4a_oracles.test.mjs` chạy nguyên callback assertion của hai test qua đầu vào cô lập: bắt thay byte từng nguồn, đổi provenance cả hai capture, C6/missing surface, mất/thêm refusal. Đỏ trên base ghim ở bốn assertion, xanh plain/preload sau sửa oracle. Bằng chứng ngoại lệ sửa test sai: `docs/CIFIX76_REPORT.md`.
+
 ## 2026-11-14 CIFIX74 — NX102 kiểm quyền sở hữu thư mục tạm
 
 - Lỗi CI ở `nx102_route_census.test.js:209` kiểm mọi `tmp-*` trong fixtures, nên bắt nhầm thư mục của census khác. Diff RG4bFU chỉ thêm báo cáo; `server/scripts/route_census.mjs` còn khớp byte giữa merge đó và base dispatch. CIFLAKY (`daa6c88fe`) đã cô lập từng invocation và kiểm cleanup trong root sở hữu trước CIFIX74; đúng lệnh CI trên base `60f9ebf` đạt 16/0/0. Không sửa lại mã/test đang xanh.
