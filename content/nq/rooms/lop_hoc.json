@@ -16,6 +16,7 @@
     "en": "A student"
   },
   "strings": {
+    "title": {"vi": "Lớp học","en": "Classroom"},
     "corner": {
       "vi": "Góc học tập",
       "en": "Learning corner"
