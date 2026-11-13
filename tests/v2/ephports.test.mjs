@@ -105,6 +105,7 @@ test('EPHPORTS helper parsing, discovery, listeners and bounded process group', 
 });
 
 test('EPHPORTS nx150 concurrent static servers and explicit pin conflict', { timeout: 60000 }, async t => {
+  if (process.platform === 'win32') return t.skip('fixtures hard-code POSIX roots (Mac/Linux only)');
   assert.ok(await import('./fixtures/eph_ports.mjs').catch(() => null), 'EPHPORTS helper missing');
   const dir = await temporary(), workers = [];
   const held = http.createServer();
@@ -130,6 +131,7 @@ test('EPHPORTS nx150 concurrent static servers and explicit pin conflict', { tim
 });
 
 test('EPHPORTS nx03 concurrent diagnostics use their own HTTP ports', { timeout: 60000 }, async t => {
+  if (process.platform === 'win32') return t.skip('fixtures hard-code POSIX roots (Mac/Linux only)');
   assert.ok(await import('./fixtures/eph_ports.mjs').catch(() => null), 'EPHPORTS helper missing');
   const dir = await temporary(), workers = [];
   try {
@@ -151,10 +153,10 @@ test('EPHPORTS nx03 concurrent diagnostics use their own HTTP ports', { timeout:
 });
 
 test('EPHPORTS nx34b concurrent Python diagnostics discover stdout ports', { timeout: 60000 }, async t => {
+  if (process.platform === 'win32') return t.skip('fixtures hard-code POSIX roots (Mac/Linux only)');
   assert.ok(await import('./fixtures/eph_ports.mjs').catch(() => null), 'EPHPORTS helper missing');
   const python = spawnSync('python3', ['--version'], { timeout: 5000, encoding: 'utf8' });
-  if (python.error?.code === 'ENOENT') return t.skip('python3 absent');
-  assert.equal(python.status, 0, python.stderr);
+  if (python.error || python.status !== 0) return t.skip('python3 absent or unusable');
   const dir = await temporary(), workers = [];
   try {
     const stub = path.join(dir, 'root'); await fs.mkdir(path.join(stub, 'tools'), { recursive: true });
