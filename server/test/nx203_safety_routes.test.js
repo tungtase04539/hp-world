@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { runRouteCensus, compareRouteGaps } from '../scripts/route_census.mjs';
@@ -10,6 +11,16 @@ import { register as registerDemo } from '../src/api/demo_feedback.js';
 import { registerImage } from '../src/api/feedback_image.js';
 import { bootTestServer } from './helpers/client.mjs';
 import { vnDayKey } from '../../js/shared/safety.js';
+
+async function censusInTemp(options = {}) {
+  const parent = process.env.NX203_EVIDENCE_DIR || os.tmpdir();
+  const actualParent = await fs.realpath(parent);
+  const fixturePath = await fs.realpath(new URL('./fixtures/nx102/', import.meta.url));
+  assert.ok(actualParent !== fixturePath && !actualParent.startsWith(fixturePath + path.sep), 'census scratch must stay outside reviewed fixtures');
+  const tmpRoot = await fs.mkdtemp(path.join(parent, 'nx102-nx203-'));
+  try { return await runRouteCensus({ ...options, tmpRoot }); }
+  finally { await fs.rm(tmpRoot, { recursive: true, force: true }); }
+}
 
 const SOURCES = new Set(['server/src/api/moderation.js', 'server/src/api/demo_feedback.js', 'server/src/api/feedback_image.js']);
 const gapKey = row => `${row.mode} ${row.method} ${row.template} ${row.probe}`;
@@ -63,7 +74,7 @@ test('NX203 exact 40-row policy resolves 18 gates and retains exactly 22 intenti
   assert.equal(new Set(keys([...GATE, ...INTENTIONAL])).size, 40);
   assert.deepEqual(keys(before), keys([...GATE, ...INTENTIONAL]));
   // Same production/default options as nx102_route_census.test.js; no adapter overrides.
-  const result = await runRouteCensus();
+  const result = await censusInTemp();
   const current = result.currentGaps.filter(owned);
   const comparison = compareRouteGaps(current, { schemaVersion: 1, gaps: before });
   const summary = { baseline: before.length, open: current.length, resolved: comparison.resolvedGaps.length,

@@ -9,6 +9,7 @@ import queueSchedule from './fixtures/nx80/ld_queue_server.json' with { type: 'j
 import frontageSchedule from './fixtures/nx80/ld_queue_frontage.json' with { type: 'json' };
 import { runFile, assertPassed, inventory, outputRoot, deadline } from './fixtures/nx80/runner.mjs';
 import { processTree, cgroup, until, childEnv } from './fixtures/nx80/runner.mjs';
+import { fixtureMemory } from './fixtures/nx80/memory.mjs';
 
 async function withOutput(action) {
   const out = outputRoot();
@@ -208,3 +209,12 @@ test('process evidence includes owned descendants and explicit darwin memory una
   }
   assert.ok(!processTree(process.pid).some(p => p.pid === child.pid), 'reaped descendant absent from native evidence');
 });
+
+ test('fixture memory sums owned RSS and admits cgroup accounting only for a sole tenant', () => {
+  const members = [{ pid: 10, rss: 2048 }, { pid: 11, rss: 4096 }];
+  assert.deepEqual(fixtureMemory(members, [10, 11], '9000'), { rss: 6144, cgroupShared: false, cgroupSoleTenantCurrent: 9000 });
+  for (const pids of [[10, 11, 12], [], [0], null]) {
+    assert.deepEqual(fixtureMemory(members, pids, String(8 * 1024 ** 3)), { rss: 6144, cgroupShared: true, cgroupSoleTenantCurrent: null });
+  }
+  assert.equal(fixtureMemory([{ pid: 10, rss: 6656 * 1024 * 1024 + 1 }], [10, 12], '0').rss, 6656 * 1024 * 1024 + 1, 'sharing cannot erase a real tree overbudget sample');
+ });

@@ -2,6 +2,7 @@
 // source modules are never imported or executed. Unknown flow cannot earn relief.
 import {parse} from './gfx/patch_audit.mjs';
 import {posix} from 'node:path';
+import {brandWatchHit} from '../js/brands.js';
 
 export const UI_TEXT_MODULE = 'js/shared/ui_text.js';
 export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText']);
@@ -15,6 +16,86 @@ const keyOf = node => node?.computed ? (node.property?.type === 'Literal' ? Stri
 const propertyKey = node => !node?.computed && node?.key?.type === 'Identifier' ? node.key.name : node?.key?.type === 'Literal' ? String(node.key.value) : null;
 const isFunction = node => node?.type === 'FunctionDeclaration' || node?.type === 'FunctionExpression' || node?.type === 'ArrowFunctionExpression';
 const signName = name => /(?:Sign|Board|Band|Banner)$/.test(name || '') || /^(?:sign|board|band|banner|plate|plaque)$/.test(name || '');
+const textKeys = new Set(['sub', 'title', 'text', 'label', 'name', 'caption']);
+const styleProperties = new Set(['fillStyle', 'strokeStyle', 'shadowColor', 'font', 'lineWidth', 'globalAlpha', 'textAlign']);
+const styleKey = /^(?:bg|fg|ink|border|font|color|align|serif)$/;
+const styleLiteral = /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%]+\)|[a-z]{1,3}\.[a-z_]+)$/i;
+const identifierStyleKey = /^(?:ink|font|serif)$/;
+const fontFamilies = new Set(['Baloo 2', 'Saira Condensed', 'Be Vietnam Pro', 'sans-serif', 'system-ui']);
+const identifierStyleLiteral = (key, text) => identifierStyleKey.test(key)
+  && (/^[a-z_]+$/.test(text) || fontFamilies.has(text)) && !brandWatchHit(text) && !brandWatchHit(text.replaceAll('_', ' '));
+const styleMath = new Set(['abs', 'acos', 'acosh', 'asin', 'asinh', 'atan', 'atan2', 'atanh', 'cbrt', 'ceil', 'clz32', 'cos', 'cosh', 'exp', 'expm1', 'floor', 'fround', 'hypot', 'imul', 'log', 'log10', 'log1p', 'log2', 'max', 'min', 'pow', 'random', 'round', 'sign', 'sin', 'sinh', 'sqrt', 'tan', 'tanh', 'trunc']);
+
+// R1 is a use proof, never a parameter-name guess. A single escape withdraws
+// STYLE, including escapes through const aliases and nested drawing callbacks.
+function parameterSlots(fn, lookup) {
+  const slots = [];
+  const visit = (p, index, keys = [], fallback = null) => {
+    if (!p) return;
+    if (p.type === 'AssignmentPattern') return visit(p.left, index, keys, p.right);
+    if (p.type === 'Identifier') slots.push({index, keys, fallback, binding: lookup(p.name, p), name: p.name});
+    else if (p.type === 'ObjectPattern') for (const item of p.properties) {
+      if (item.type === 'Property' && propertyKey(item) !== null) visit(item.value, index, [...keys, propertyKey(item)], fallback);
+    }
+    else if (p.type === 'ArrayPattern') p.elements.forEach((item, i) => visit(item, index, [...keys, String(i)], fallback));
+  };
+  fn.params.forEach((p, i) => visit(p, i));
+  return slots;
+}
+function patternKeys(pattern, id) {
+  if (!pattern) return null;
+  if (pattern === id) return [];
+  if (pattern.type === 'AssignmentPattern') return patternKeys(pattern.left, id);
+  const entries = pattern.type === 'ArrayPattern' ? pattern.elements.map((p, i) => [String(i), p])
+    : pattern.type === 'ObjectPattern' ? pattern.properties.filter(p => p.type === 'Property' && propertyKey(p) !== null).map(p => [propertyKey(p), p.value]) : [];
+  for (const [key, child] of entries) { const tail = patternKeys(child, id); if (tail) return [key, ...tail]; }
+  return null;
+}
+function argumentRoles(fn, view, resolve, active = new Set()) {
+  if (active.has(fn) || active.size >= 8) return null;
+  active = new Set(active).add(fn);
+  const slots = parameterSlots(fn, view.lookup), {parents, lookup} = view;
+  let steps = 0;
+  const stable = b => b && !b.mutated && !b.duplicate && !(b.writes?.length);
+  const refs = b => view.references(b);
+  const bindingSafe = (b, fontOnly, seen) => stable(b) && refs(b).every(ref => use(ref, fontOnly, seen));
+  const color = (n, seen = new Set()) => {
+    if (!n || seen.has(n) || seen.size >= 8) return false;
+    seen = new Set(seen).add(n);
+    if (n.type === 'NewExpression') return n.callee.type === 'MemberExpression' && n.callee.object.name === 'THREE' && keyOf(n.callee) === 'Color';
+    if (n.type === 'Identifier') { const b = lookup(n.name, n); return stable(b) && color(b.init, seen); }
+    return false;
+  };
+  function use(n, fontOnly = false, seen = new Set()) {
+    if (++steps > 65536 || seen.has(n) || seen.size > 64) return false;
+    seen = new Set(seen).add(n);
+    const p = parents.get(n);
+    if (!p) return false;
+    // A static parameter member inherits only the proof of its consumers.
+    // Computed keys, text-named fields, writes and escapes still retain TEXT.
+    if (p.type === 'MemberExpression' && p.object === n && keyOf(p) !== null && !textKeys.has(keyOf(p))) return use(p, fontOnly, seen);
+    if (p.type === 'VariableDeclarator' && p.init === n && p.id.type === 'Identifier' && parents.get(p)?.kind === 'const') return bindingSafe(lookup(p.id.name, p.id), fontOnly, seen);
+    if (p.type === 'AssignmentExpression' && p.right === n && p.operator === '=' && p.left.type === 'MemberExpression') return fontOnly ? keyOf(p.left) === 'font' : styleProperties.has(keyOf(p.left));
+    if (p.type === 'TemplateLiteral' || p.type === 'BinaryExpression' && p.operator === '+') return use(p, true, seen);
+    if (fontOnly) return false;
+    if (p.type === 'BinaryExpression' && ['-', '*', '/', '%', '**', '&', '|', '^', '<<', '>>', '>>>', '<', '<=', '>', '>=', '===', '!==', '==', '!='].includes(p.operator) || p.type === 'UnaryExpression' && ['+', '-', '~', '!'].includes(p.operator)) return true;
+    if (p.type === 'LogicalExpression' && ['||', '??'].includes(p.operator) && p.left === n && p.right.type === 'Literal') return use(p, false, seen);
+    if (p.type === 'IfStatement' && p.test === n || p.type === 'ConditionalExpression' && p.test === n) return true;
+    if (p.type === 'CallExpression' || p.type === 'NewExpression') {
+      const index = p.arguments.indexOf(n);
+      if (index < 0) return false;
+      if (p.callee.type === 'MemberExpression') {
+        if (p.callee.object.name === 'Math' && styleMath.has(keyOf(p.callee)) && view.mathStyle?.(p)) return true;
+        if (p.type === 'NewExpression' && p.callee.object.name === 'THREE' && keyOf(p.callee) === 'Color') return true;
+        if (/^set(?:Hex|Style|RGB|HSL|Scalar)?$/.test(keyOf(p.callee) || '') && color(p.callee.object)) return true;
+      }
+      const target = resolve(p.callee), roles = target?.roles || target?.node && argumentRoles(target.node, view, resolve, active);
+      return !!roles && roles.filter(s => s.index === index).length > 0 && roles.filter(s => s.index === index).every(s => s.role === 'STYLE');
+    }
+    return false;
+  }
+  return slots.map(slot => ({...slot, role: slot.keys.some(k => textKeys.has(k)) || !bindingSafe(slot.binding, false, new Set()) ? 'TEXT' : 'STYLE'}));
+}
 const emptyOrigins = new Set(); // Internal provenance sets are read-only after construction.
 const merged = values => {
   let origins;
@@ -192,6 +273,7 @@ export function createSourceModules({read, list}) {
       for (const n of m.ast.body) {
         if (n.type === 'ExportNamedDeclaration') {
           if (n.declaration?.type === 'VariableDeclaration') for (const d of n.declaration.declarations) if (d.id.type === 'Identifier') m.exports.set(d.id.name, {binding: m.root.bindings.get(d.id.name)});
+          if (n.declaration?.type === 'FunctionDeclaration' && n.declaration.id) m.exports.set(n.declaration.id.name, {binding: m.root.bindings.get(n.declaration.id.name)});
           for (const s of n.specifiers) {
             const exported = nameOf(s.exported);
             if (n.source) {
@@ -200,6 +282,7 @@ export function createSourceModules({read, list}) {
             } else m.exports.set(exported, {binding: m.root.bindings.get(nameOf(s.local))});
           }
         } else if (n.type === 'ExportDefaultDeclaration' && n.declaration.type === 'Identifier') m.exports.set('default', {binding: m.root.bindings.get(n.declaration.name)});
+        else if (n.type === 'ExportDefaultDeclaration' && n.declaration.type === 'FunctionDeclaration' && n.declaration.id) m.exports.set('default', {binding: m.root.bindings.get(n.declaration.id.name)});
         else if (n.type === 'ExportAllDeclaration') m.edges.push({kind: 'all', target: resolvePath(path, n.source.value), exported: nameOf(n.exported), node: n});
       }
       // A replaced or escaped intrinsic cannot certify freeze/iteration helpers.
@@ -423,9 +506,187 @@ export function createSourceModules({read, list}) {
     result.node = table; result.reason = 'Read-only shipped literal const';
     return result;
   }
-  return new SourceModulesProvider(({path, source, specifier, name}) => {
+  // Function descriptions borrow the same immutable snapshot as literal tables.
+  // Their ASTs are inspected here and are never evaluated in an importer's scope.
+  const functionProofs = new Map(), delegationProofs = new Map();
+  const bindingOfFunction = (m, fn) => fn.id ? m.lookup(fn.id.name, fn.id) : m.parents.get(fn)?.type === 'VariableDeclarator' ? m.lookup(m.parents.get(fn).id.name, m.parents.get(fn).id) : null;
+  const functionExport = (path, name, seen = new Set()) => {
+    if (!path || seen.size > 4 || seen.has(path + ':' + name)) return null;
+    seen = new Set(seen).add(path + ':' + name);
+    const m = moduleAt(path), e = m.exports.get(name);
+    if (m.error || !e) return null;
+    if (e.kind === 'forward') return functionExport(e.target, e.imported, seen);
+    const b = e.binding;
+    if (b?.kind === 'import') {
+      const d = m.parents.get(b.declaration);
+      return functionExport(resolvePath(path, d.source.value), b.declaration.type === 'ImportDefaultSpecifier' ? 'default' : nameOf(b.declaration.imported), seen);
+    }
+    return b && !b.duplicate && ['const', 'function'].includes(b.kind) && isFunction(b.init) ? {m, b, fn: b.init} : null;
+  };
+  function directFunction(m, n) {
+    if (n?.type !== 'Identifier') return null;
+    const b = m.lookup(n.name, n);
+    if (b?.kind === 'import') {
+      const d = m.parents.get(b.declaration);
+      return functionExport(resolvePath(m.path, d.source.value), b.declaration.type === 'ImportDefaultSpecifier' ? 'default' : nameOf(b.declaration.imported));
+    }
+    return b && !b.duplicate && ['const', 'function'].includes(b.kind) && isFunction(b.init) ? {m, b, fn: b.init} : null;
+  }
+  function forwardMemo(m, factory) {
+    const owned = n => { for (let p = m.parents.get(n); p; p = m.parents.get(p)) if (isFunction(p)) return p === factory; return false; };
+    const returned = m.nodes.filter(n => n.type === 'ReturnStatement' && owned(n));
+    if (returned.length !== 1) return false;
+    const deref = (n, seen = new Set()) => {
+      if (n?.type !== 'Identifier') return n;
+      const b = m.lookup(n.name, n);
+      if (!b || b.duplicate || b.kind !== 'const' || seen.has(b)) return null;
+      return deref(b.init, new Set(seen).add(b));
+    };
+    const object = deref(returned[0].argument);
+    if (object?.type !== 'ObjectExpression') return false;
+    const prop = object.properties.find(p => p.type === 'Property' && propertyKey(p) === 'memo');
+    const memo = deref(prop?.value);
+    if (!isFunction(memo) || memo.params.length !== 2 || memo.params[1].type !== 'Identifier') return false;
+    const memoReturns = m.nodes.filter(n => {
+      if (n.type !== 'ReturnStatement') return false;
+      for (let p = m.parents.get(n); p; p = m.parents.get(p)) if (isFunction(p)) return p === memo;
+      return false;
+    });
+    const returnedWrapper = memo.body.type === 'BlockStatement' ? memoReturns.length === 1 && memoReturns[0].argument : memo.body;
+    const wrapper = deref(returnedWrapper);
+    if (!isFunction(wrapper)) return false;
+    if (returnedWrapper?.type === 'Identifier') {
+      const binding = m.lookup(returnedWrapper.name, returnedWrapper);
+      if (binding.refs.some(ref => ref !== returnedWrapper)) return false;
+    }
+    const input = m.lookup(memo.params[1].name, memo.params[1]);
+    let forwards = 0;
+    if (!input?.refs.every(ref => {
+      const call = m.parents.get(ref);
+      if (call?.type !== 'CallExpression' || call.callee !== ref || call.arguments.length !== 1 || call.arguments[0].type !== 'SpreadElement') return false;
+      const arg = call.arguments[0].argument;
+      if (arg.type !== 'Identifier') return false;
+      const rest = m.lookup(arg.name, arg), restNode = rest?.declaration;
+      if (!['parameter', 'pattern'].includes(rest?.kind) || restNode !== wrapper || restNode.params.length !== 1 || restNode.params[0].type !== 'RestElement' || restNode.params[0].argument !== rest.id) return false;
+      const safe = rest.refs.every(r => {
+        const p = m.parents.get(r);
+        if (p?.type === 'AssignmentExpression' && p.left === r || p?.type === 'UpdateExpression') return false;
+        if (p?.type === 'MemberExpression' && p.object === r) {
+          const use = m.parents.get(p);
+          return !(use?.type === 'AssignmentExpression' && use.left === p || use?.type === 'UpdateExpression' || use?.type === 'CallExpression' && use.callee === p);
+        }
+        if (p?.type === 'CallExpression' && p.arguments.includes(r)) return p.callee.type === 'MemberExpression' && p.callee.object.name === 'JSON' && keyOf(p.callee) === 'stringify' && !m.lookup('JSON', p.callee.object);
+        const callee = p?.type === 'SpreadElement' && m.parents.get(p)?.callee;
+        return callee?.type === 'Identifier' && m.lookup(callee.name, callee) === input || p?.type === 'ForOfStatement' && p.right === r;
+      });
+      if (safe) forwards++;
+      return safe;
+    })) return false;
+    const objectBinding = returned[0].argument.type === 'Identifier' && m.lookup(returned[0].argument.name, returned[0].argument);
+    if (objectBinding && objectBinding.refs.some(r => { const p = m.parents.get(r), use = m.parents.get(p); return p?.type === 'MemberExpression' && (keyOf(p) === 'memo' || keyOf(p) === null) && (use?.type === 'AssignmentExpression' && use.left === p || use?.type === 'UpdateExpression'); })) return false;
+    return forwards > 0;
+  }
+  function delegated(root) {
+    if (delegationProofs.has(root.b)) return delegationProofs.get(root.b);
+    const result = {safe: false, calls: [], reason: 'Sign API has an unproved reference'};
+    delegationProofs.set(root.b, result);
+    index();
+    if (indexError) { result.reason = indexError; return result; }
+    const pending = [], visited = new Set();
+    const reject = (m, node, reason) => {
+      result.reason = reason;
+      result.blockingReference = {path: m.path, start: node.start, end: node.end, line: node.loc.start.line, column: node.loc.start.column + 1};
+      return false;
+    };
+    const add = (m, b) => {
+      if (!b || visited.has(b)) return !!b;
+      visited.add(b);
+      for (const ref of b.refs) {
+        const p = m.parents.get(ref);
+        if (p?.type === 'CallExpression' && p.callee === ref) result.calls.push({path: m.path, start: p.start, end: p.end});
+        else if (p?.type === 'ExportSpecifier' && p.local === ref && signName(nameOf(p.exported))) continue;
+        else return reject(m, ref, 'Sign API reference is aliased, stored, or passed as a value');
+      }
+      for (const [name, e] of m.exports) if (e.binding === b) pending.push({m, name});
+      return true;
+    };
+    if (!add(root.m, root.b)) return result;
+    for (let i = 0; i < pending.length; i++) {
+      const {m, name} = pending[i];
+      for (const edge of incoming.get(m.path) || []) {
+        const consumer = edge.m;
+        if (edge.kind === 'dynamic' || edge.kind === 'all') { reject(consumer, edge.node, 'Dynamic import or export-all can escape the sign API'); return result; }
+        if (edge.kind === 'forward' && edge.imported === name) {
+          if (!signName(edge.exported)) { reject(consumer, edge.node, 'Sign API is re-exported under a non-sign name'); return result; }
+          if (!pending.some(p => p.m === consumer && p.name === edge.exported)) pending.push({m: consumer, name: edge.exported});
+        }
+        if (edge.kind !== 'import') continue;
+        for (const s of edge.node.specifiers) {
+          const b = consumer.lookup(s.local.name, s.local);
+          if (s.type === 'ImportNamespaceSpecifier') {
+            for (const ref of b.refs) {
+              const member = consumer.parents.get(ref), call = consumer.parents.get(member);
+              if (member?.type !== 'MemberExpression' || member.object !== ref || keyOf(member) === null) { reject(consumer, ref, 'Sign API namespace has an unproved reference'); return result; }
+              if (keyOf(member) !== name) continue;
+              if (call?.type !== 'CallExpression' || call.callee !== member) { reject(consumer, member, 'Sign API namespace member escapes a direct call'); return result; }
+              result.calls.push({path: consumer.path, start: call.start, end: call.end});
+            }
+          } else if ((s.type === 'ImportDefaultSpecifier' ? 'default' : nameOf(s.imported)) === name) {
+            if (s.local.name !== name) { reject(consumer, s, 'Sign API named import is aliased'); return result; }
+            if (!add(consumer, b)) return result;
+          }
+        }
+      }
+    }
+    result.safe = true; result.reason = 'Every shipped sign API reference is a direct call';
+    return result;
+  }
+  function describe(root) {
+    if (!root) return null;
+    if (functionProofs.has(root.b)) return functionProofs.get(root.b);
+    const {m, fn} = root, result = {path: m.path, start: fn.start, name: root.b.id.name, memoForward: forwardMemo(m, fn), eligible: signName(root.b.id.name) || [...m.exports.values()].some(e => e.binding === root.b)};
+    functionProofs.set(root.b, result);
+    const view = {parents: m.parents, lookup: m.lookup, references: b => b?.refs || [], mathStyle: n => m.intrinsic('Math', n.callee.object)};
+    result.roles = argumentRoles(fn, view, n => {
+      const next = directFunction(m, n);
+      return next ? next.m === m ? {node: next.fn} : describe(next) : null;
+    })?.map(({binding, fallback, ...slot}) => ({...slot, fallback: fallback ? literal(m, fallback) : null}));
+    const slots = parameterSlots(fn, m.lookup), sinks = [];
+    for (const n of m.nodes) if (n.type === 'CallExpression' && ['fillText', 'strokeText'].includes(keyOf(n.callee))) {
+      let input = n.arguments[0], keys = [];
+      if (input?.type === 'ArrayExpression' && input.elements.length === 1 && input.elements[0]?.type === 'SpreadElement') { input = input.elements[0].argument; keys.push('*'); }
+      while (input?.type === 'MemberExpression') { keys.unshift(keyOf(input) ?? '*'); input = input.object; }
+      const b = input?.type === 'Identifier' && m.lookup(input.name, input);
+      const slot = slots.find(s => s.binding === b);
+      if (slot) {
+        const safe = b.refs.every(ref => {
+          let child = ref, parent = m.parents.get(child);
+          while (parent?.type === 'MemberExpression' && parent.object === child) { child = parent; parent = m.parents.get(child); }
+          if (parent?.type === 'AssignmentExpression' && parent.left === child || parent?.type === 'UpdateExpression' || parent?.type === 'UnaryExpression' && parent.operator === 'delete') return false;
+          if (!keys.length) return true;
+          if (parent?.type === 'SpreadElement') { child = m.parents.get(parent); parent = m.parents.get(child); }
+          return parent?.type === 'CallExpression' && ['fillText', 'strokeText'].includes(keyOf(parent.callee)) && parent.arguments[0] === child
+            || parent?.type === 'IfStatement' && parent.test === child;
+        });
+        sinks.push({index: slot.index, keys: [...slot.keys, ...keys], start: n.start, end: n.end, safe});
+      }
+    }
+    result.sinks = sinks;
+    result.delegation = () => delegated(root);
+    return result;
+  }
+  return new SourceModulesProvider(({path, source, specifier, name, mode, definitionStart}) => {
     const caller = moduleAt(path);
     if (caller.error || source !== caller.source && source !== caller.code) return {reason: 'Importer is not the provider snapshot'};
+    if (mode === 'function') return describe(functionExport(resolvePath(path, specifier), name));
+    if (mode === 'delegation') {
+      const fn = caller.nodes.find(n => isFunction(n) && n.start === definitionStart), b = fn && bindingOfFunction(caller, fn);
+      return b ? delegated({m: caller, b, fn}) : null;
+    }
+    if (mode === 'definition') {
+      const fn = caller.nodes.find(n => isFunction(n) && n.start === definitionStart), b = fn && bindingOfFunction(caller, fn);
+      return b ? describe({m: caller, b, fn}) : null;
+    }
     const target = resolvePath(path, specifier), root = exported(target, name);
     return root ? prove(root) : {reason: 'Missing shipped literal export or more than four re-export hops'};
   });
@@ -435,7 +696,7 @@ export function createSourceModules({read, list}) {
  * nonSign and nonCommercial are separate: visible UI still undergoes branding.
  * signs includes unresolved sinks with their location/reason; errors never exempt.
  */
-export function classifySourceText({path = '<source>.js', source, publicPlaces = new Set(), calibrationDevices = [], modules} = {}) {
+export function classifySourceText({path = '<source>.js', source, publicPlaces = new Set(), calibrationDevices = [], modules, proofs} = {}) {
   if (typeof source !== 'string') throw TypeError('Source text must be a string');
   const places = new Set([...publicPlaces].map(normalizePlace));
   if (/\.html?$/i.test(path)) return classifyHtml(path, source, places, calibrationDevices, modules);
@@ -481,7 +742,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       scope = {parent: scope, bindings: new Map(), function: true};
       if (node.type === 'FunctionExpression' && node.id) bind(scope, node.id, node, 'function', node);
       for (const p of node.params) bind(scope, p.type === 'AssignmentPattern' ? p.left : p, null, 'parameter', node);
-    } else if (node.type === 'BlockStatement' || node.type === 'CatchClause') {
+    } else if (node.type === 'BlockStatement' || node.type === 'CatchClause' || node.type === 'ForStatement') {
       scope = {parent: scope, bindings: new Map(), function: false};
       if (node.type === 'CatchClause') bind(scope, node.param, null, 'parameter', node);
     }
@@ -538,6 +799,63 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       if (b) { b.mutated = true; b.writes.push(n); }
       else { globalWrites.add(lhs.name); if (!globalAssignments.has(lhs.name)) globalAssignments.set(lhs.name, []); globalAssignments.get(lhs.name).push(n); }
     } else if (b) b.members.push(n);
+  }
+  const bindingReferences = new Map(), declaredIds = new Set(bindings.map(b => b.id));
+  for (const n of nodes) if (n.type === 'Identifier' && !declaredIds.has(n)) {
+    const p = parents.get(n);
+    if (p?.type === 'MemberExpression' && p.property === n && !p.computed
+      || p?.type === 'Property' && p.key === n && !p.computed && p.value !== n
+      || /^Import/.test(p?.type || '') || p?.type === 'ExportSpecifier' && p.local !== n
+      || ['LabeledStatement', 'BreakStatement', 'ContinueStatement'].includes(p?.type)) continue;
+    const b = lookup(n.name, n);
+    if (b) { if (!bindingReferences.has(b)) bindingReferences.set(b, []); bindingReferences.get(b).push(n); }
+  }
+  const roleView = {parents, lookup, references: b => bindingReferences.get(b) || [], mathStyle: n => builtin('Math', n.callee.object) && pristineMethod(keyOf(n.callee), 'Math')};
+  const importedFunctions = new Map(), memoFunctions = new Map(), roleCache = new Map();
+  const audit = (rule, node, evidence) => { if (proofs) proofs.push({rule, start: node.start, end: node.end, ...location(node.start), ...evidence}); };
+  function importedFunction(n) {
+    let b, name;
+    if (n?.type === 'Identifier') b = lookup(n.name, n);
+    else if (n?.type === 'MemberExpression' && n.object.type === 'Identifier' && keyOf(n) !== null) {
+      b = lookup(n.object.name, n.object); name = keyOf(n);
+      if (b?.declaration?.type !== 'ImportNamespaceSpecifier') return null;
+    }
+    if (!modules || b?.kind !== 'import' || b.mutated || b.members.length) return null;
+    const spec = b.declaration, d = parents.get(spec);
+    if (spec.type === 'ImportNamespaceSpecifier' && name === undefined) return null;
+    const key = spec.start + ':' + name;
+    if (!importedFunctions.has(key)) importedFunctions.set(key, modules.resolve({path, source, specifier: d.source.value,
+      name: name ?? (spec.type === 'ImportDefaultSpecifier' ? 'default' : spec.imported.name ?? spec.imported.value), mode: 'function'}));
+    return importedFunctions.get(key);
+  }
+  function memoFunction(n) {
+    if (!n || memoFunctions.has(n)) return memoFunctions.get(n) || null;
+    memoFunctions.set(n, null);
+    if (n.type !== 'CallExpression' || n.callee.type !== 'MemberExpression' || keyOf(n.callee) !== 'memo'
+      || n.callee.object.type !== 'Identifier' || n.arguments.length !== 2 || n.arguments[0].type !== 'Literal' || typeof n.arguments[0].value !== 'string' || !isFunction(n.arguments[1])) return null;
+    const b = lookup(n.callee.object.name, n.callee.object);
+    if (!b || b.kind !== 'const' || b.mutated || b.init?.type !== 'CallExpression') return null;
+    const factory = importedFunction(b.init.callee);
+    if (!factory?.memoForward || b.members.some(w => keyOf(w.left || w.argument) === 'memo' || keyOf(w.left || w.argument) === null)) return null;
+    const fn = n.arguments[1]; memoFunctions.set(n, fn);
+    audit('R1w', n, {factory: {path: factory.path, start: factory.start}, forwarding: 'fn(...args) unchanged'});
+    return fn;
+  }
+  function localFunction(n) {
+    if (n?.type !== 'Identifier') return null;
+    const b = lookup(n.name, n);
+    if (!b || b.mutated || !['const', 'function'].includes(b.kind)) return null;
+    return isFunction(b.init) ? b.init : memoFunction(b.init);
+  }
+  function rolesFor(fn) {
+    if (!roleCache.has(fn)) {
+      roleCache.set(fn, argumentRoles(fn, roleView, n => {
+        const local = localFunction(n);
+        return local ? {node: local} : importedFunction(n);
+      }));
+      audit('R1', fn, {roleTable: roleCache.get(fn)?.map(s => ({index: s.index, keys: s.keys, name: s.name, role: s.role, mutated: s.binding?.mutated, uses: (bindingReferences.get(s.binding) || []).map(ref => ({...span(ref), parent: parents.get(ref)?.type}))}))});
+    }
+    return roleCache.get(fn);
   }
   const builtin = (name, n) => !lookup(name, n) && !globalWrites.has(name) && !methodWrites.has('globalThis:' + name) && !methodWrites.has('globalThis:*');
   const uncertainBuiltinRoots = () => new Set(['document', 'Math', 'Object', 'globalThis', 'Number', 'String', 'Boolean', 'Array']);
@@ -655,9 +973,31 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       else if (pattern.type === 'ArrayPattern') pattern.elements.forEach((p,i) => assign(p, input.kind === 'array' && !containerWritten(input) ? input.items[i] || unknown('Missing parameter element') : unknown('Unresolved parameter element', [input])));
       else assign(pattern.argument, unknown('Unsupported parameter pattern', [input]));
     }
-    const spread = call.arguments.findIndex(a => a.type === 'SpreadElement');
-    fn.params.forEach((p,i) => assign(p, spread >= 0 && i >= spread ? unknown('Unresolved spread argument in local call', [evalText(call.arguments[spread].argument, depth + 1, seen, outer)]) : call.arguments[i] ? value('argument', {node: call.arguments[i], outer}) : value('missing')));
+    const inputs = [];
+    let spread = -1;
+    for (const argument of call.arguments) {
+      if (argument.type !== 'SpreadElement') { inputs.push(value('argument', {node: argument, outer})); continue; }
+      const c = argument.argument.type === 'CallExpression' && evalText(argument.argument.callee, depth + 1, seen, outer);
+      const summary = c?.kind === 'function' && functionSummary(c.node);
+      if (summary?.pure && summary.returned?.type === 'ArrayExpression' && !summary.returned.elements.some(e => !e || e.type === 'SpreadElement') && !c.node.async && !c.node.generator) {
+        const inner = callArguments(c.node, argument.argument, outer, c.closure, depth + 1, seen);
+        inputs.push(...summary.returned.elements.map(node => value('argument', {node, outer: inner})));
+      } else { spread = inputs.length; inputs.push(unknown('Unresolved spread argument in local call', [evalText(argument.argument, depth + 1, seen, outer)])); break; }
+    }
+    fn.params.forEach((p,i) => assign(p, spread >= 0 && i >= spread ? inputs[spread] : inputs[i] || value('missing')));
     return args;
+  }
+  function callParameterIndex(call, physical) {
+    let index = 0;
+    for (let i = 0; i < physical; i++) {
+      const argument = call.arguments[i];
+      if (argument.type !== 'SpreadElement') { index++; continue; }
+      const c = argument.argument.type === 'CallExpression' && evalText(argument.argument.callee);
+      const summary = c?.kind === 'function' && functionSummary(c.node);
+      if (!summary?.pure || summary.returned?.type !== 'ArrayExpression' || summary.returned.elements.some(e => !e || e.type === 'SpreadElement') || c.node.async || c.node.generator) return null;
+      index += summary.returned.elements.length;
+    }
+    return index;
   }
   const evaluated = new WeakMap(), evaluatedRoots = new WeakMap(), discoveryRoots = new WeakMap(); let flowSteps = 0, fileSteps = 0, limitNode = null;
   const literalValues = new WeakMap(), memberValues = new WeakMap(), staticShapes = new WeakMap(), staticValues = new WeakMap(), resolvedValues = new WeakMap();
@@ -858,6 +1198,8 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     }
     if (n.type === 'ConditionalExpression' || n.type === 'LogicalExpression') return unknown('Branch-dependent sign text', [ev(n.consequent || n.left), ev(n.alternate || n.right)]);
     if (n.type === 'CallExpression' || n.type === 'NewExpression') {
+      const memo = memoFunction(n);
+      if (memo) return value('function', {node: memo, closure: args, memo: true});
       const callee = ev(n.callee);
       if (callee.kind === 'canvas-factory' && n.type === 'CallExpression' && n.arguments.length === 1 && ev(n.arguments[0]).text === '2d') return value('canvas-context', {canvas: callee.canvas}, [n]);
       if (callee.kind === 'builtin') {
@@ -966,17 +1308,52 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       else if (n.type === 'RestElement') parameters(n.argument);
     }
     parameters(fn.params[index]);
+    const unionShape = items => {
+      const flat = items.flatMap(n => n?.type === 'role-shapes' ? n.items : [n]);
+      return flat.length && flat.every(n => n?.type === 'Literal') ? {type: 'Literal', value: 0} : {type: 'role-shapes', items: flat};
+    };
+    const projectShape = (object, key) => {
+      if (object?.type === 'role-shapes') return unionShape(object.items.map(item => projectShape(item, key)));
+      if (object?.type === 'ArrayExpression') return key === null ? unionShape(object.elements) : object.elements[Number(key)] || (/^\d+$/.test(key) ? {type: 'Literal', value: undefined} : null);
+      if (object?.type === 'ObjectExpression') return key === null ? unionShape(object.properties.map(p => p.value)) : object.properties.find(p => p.type === 'Property' && propertyKey(p) === key)?.value || {type: 'Literal', value: undefined};
+      return null;
+    };
+    const borrowedIteration = b => {
+      const declaration = parents.get(b?.declaration), loop = parents.get(declaration);
+      if (loop?.type === 'ForOfStatement' && loop.left === declaration) return {node: loop.right, keys: patternKeys(b.declaration.id, b.id) || []};
+      const callback = b?.declaration, call = parents.get(callback), method = keyOf(call?.callee), element = ['reduce', 'reduceRight'].includes(method) ? 1 : 0;
+      if (isFunction(callback) && call?.type === 'CallExpression' && call.arguments[0] === callback && arrayMethods.has(method) && patternKeys(callback.params[element], b.id) !== null) return {node: call.callee.object, keys: patternKeys(callback.params[element], b.id)};
+      return null;
+    };
     function inputShape(n, visited = new Set()) {
       if (!n || visited.has(n) || visited.size > 14) return null;
       visited = new Set(visited).add(n);
-      if (n.type === 'Identifier') { const b = lookup(n.name, n); return targets.has(b) ? shape : b && !b.mutated ? inputShape(b.init, visited) : null; }
+      if (n.type === 'Identifier') {
+        const b = lookup(n.name, n);
+        if (targets.has(b)) return shape;
+        if (!b || b.mutated) return null;
+        const iteration = borrowedIteration(b);
+        if (iteration) {
+          let item = projectShape(inputShape(iteration.node, visited), null);
+          for (const key of iteration.keys) item = projectShape(item, key);
+          return item;
+        }
+        return inputShape(b.init, visited);
+      }
+      if (n.type === 'LogicalExpression' && ['||', '??'].includes(n.operator) && n.right.type === 'ArrayExpression' && !n.right.elements.length) {
+        const items = [inputShape(n.left, visited), inputShape(n.right, visited)];
+        return items.every(Boolean) ? unionShape(items) : null;
+      }
       if (n.type === 'MemberExpression') {
         const object = inputShape(n.object, visited), key = keyOf(n);
-        if (key === null || !object) return null;
+        if (!object) return null;
+        if (key === null) return staticShape(shape) && object.type === 'ArrayExpression' ? projectShape(object, key) : null;
+        if (object.type === 'role-shapes') return projectShape(object, key);
         if (object.type === 'ArrayExpression' && object.elements.some(e => e?.type === 'SpreadElement')) return null;
         const child = object.type === 'ArrayExpression' ? object.elements[Number(key)] : object.type === 'ObjectExpression' ? object.properties.find(p => p.type === 'Property' && propertyKey(p) === key)?.value : null;
         const plainObject = object.type === 'ObjectExpression' && object.properties.every(p => p.type === 'Property' && !p.computed && p.kind === 'init' && propertyKey(p) !== '__proto__');
         if (!child && plainObject && builtin('Object', n) && pristineMethod(key, 'Object') && !(key in Object.prototype)) return {type: 'Literal', value: undefined};
+        if (!child && object.type === 'ArrayExpression' && /^\d+$/.test(key)) return {type: 'Literal', value: undefined};
         return inputShape(child, visited);
       }
       if (['UnaryExpression', 'BinaryExpression', 'TemplateLiteral'].includes(n.type)) return {type: 'Literal', value: 0}; // these operators produce primitives, never container aliases
@@ -985,7 +1362,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     function aliasesInput(n, visited = new Set()) {
       if (!n || visited.has(n) || visited.size > 14) return !!n;
       visited = new Set(visited).add(n);
-      if (n.type === 'Identifier') { const b = lookup(n.name, n); return targets.has(b) || !!b && aliasesInput(b.init, visited); }
+      if (n.type === 'Identifier') { const b = lookup(n.name, n), iteration = borrowedIteration(b); return targets.has(b) || !!b && (aliasesInput(b.init, visited) || !!iteration && aliasesInput(iteration.node, visited)); }
       if (n.type === 'MemberExpression') {
         const projected = inputShape(n);
         if (projected?.type === 'Literal' && (projected.value === null || ['undefined', 'string', 'number', 'boolean'].includes(typeof projected.value))) return false;
@@ -1008,15 +1385,23 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       }
       summary.containerOperations = operations;
     }
-    const safe = summary.containerOperations.every(n => {
+    const operationSafe = n => {
       // Nested callbacks can close over this input as well.
       if ((n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') && (n.left || n.argument)?.type === 'MemberExpression') return !aliasesInput((n.left || n.argument).object);
       const inputs = n.arguments.map((a,i) => aliasesInput(a) ? i : -1).filter(i => i >= 0);
       if (!inputs.length && !aliasesInput(n.callee.object)) return true;
       const c = evalText(n.callee);
       if (['builtin', 'canvas-function', 'numeric-format'].includes(c.kind)) return true;
-      return c.kind === 'function' && inputs.every(i => preservesContainers(c.node, i, inputShape(n.arguments[i]) || shape, seen));
-    });
+      const method = keyOf(n.callee), receiver = inputShape(n.callee.object);
+      if (['forEach', 'map', 'filter', 'find', 'findIndex', 'some', 'every', 'reduce', 'reduceRight'].includes(method)
+        && receiver?.type === 'ArrayExpression' && isFunction(n.arguments[0]) && builtin('Array', n) && pristineMethod(method, 'Array')) {
+        const callback = n.arguments[0], element = ['reduce', 'reduceRight'].includes(method) ? 1 : 0, table = element ? 3 : 2;
+        return receiver.elements.every(row => preservesContainers(callback, element, row, seen)) && (!callback.params[table] || preservesContainers(callback, table, receiver, seen));
+      }
+      return c.kind === 'function' && inputs.every(i => callParameterIndex(n, i) !== null && preservesContainers(c.node, callParameterIndex(n, i), inputShape(n.arguments[i]) || shape, seen));
+    };
+    const rejected = summary.containerOperations.find(n => !operationSafe(n)), safe = !rejected;
+    if (rejected) audit('R2-preservation-rejected', rejected, {function: span(fn), parameter: index, container: span(shape), cause: 'Parameter may retain a mutable container'});
     if (!safeContainerFunctions.has(fn)) safeContainerFunctions.set(fn, new Map());
     safeContainerFunctions.get(fn).set(cacheKey, safe);
     return safe;
@@ -1078,7 +1463,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const c = evalText(n.callee);
     if (['builtin', 'canvas-function', 'numeric-format', 'array-method'].includes(c.kind)) continue;
     for (const {at, index} of containers) {
-      if (c.kind === 'function' && preservesContainers(c.node, index, at)) continue;
+      if (c.kind === 'function' && callParameterIndex(n, index) !== null && preservesContainers(c.node, callParameterIndex(n, index), at)) continue;
       addContainerWrite({node: n, container: value('container', {identity: new Set([at])}, [at]), key: null, assigned: unknown('Container escapes to an unproved consumer')});
     }
   }
@@ -1092,9 +1477,10 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     }
   };
   const signOrigins = new Set();
-  function sign(v, expression, at, reason, via = null, finiteSet = null) {
+  function sign(v, expression, at, reason, via = null, finiteSet = null, finiteProof = null) {
     if (v.kind === 'finite-set') {
-      v.members.forEach((member, index) => sign(member, expression, at, 'Finite literal set', via, {size: v.members.length, index}));
+      v.members.forEach((member, index) => sign(member, expression, at, 'Finite literal set', via, {size: v.members.length, index}, v.proof));
+      if (v.proof) audit('R2', expression || at, {...v.proof, members: v.members.map(m => m.text)});
       return;
     }
     for (const origin of v.origins) signOrigins.add(origin);
@@ -1102,7 +1488,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const unknownInput = v.kind !== 'text' || v.escaped;
     const r = {...span(expression || at), text: v.kind === 'text' ? v.text : null, context: 'sign', unknown: unknownInput,
       reason: v.escaped ? 'Escaped sign input requires review' : unknownInput ? v.reason || 'Non-string sign input' : reason,
-      sink: sink(at), ...(via ? {via: sink(via)} : {}), ...(finiteSet ? {finiteSet} : {}), ...(v.nonLiteral ? {nonLiteral: v.nonLiteral} : {}), origins: [...v.origins].map(span), publicPlace: v.kind === 'text' && places.has(normalizePlace(v.text))};
+      sink: sink(at), ...(via ? {via: sink(via)} : {}), ...(finiteSet ? {finiteSet} : {}), ...(finiteProof ? {proof: finiteProof} : {}), ...(v.nonLiteral ? {nonLiteral: v.nonLiteral} : {}), origins: [...v.origins].map(span), publicPlace: v.kind === 'text' && places.has(normalizePlace(v.text))};
     if (v.kind === 'text' && !v.escaped && (/^#[\da-f]{3,8}$/i.test(v.text) || (v.text.match(/\p{L}/gu) || []).length < 2)) return;
     const existing = signs.find(s => s.start === r.start && s.end === r.end && s.unknown === r.unknown && s.reason === r.reason && s.text === r.text && s.via?.start === r.via?.start
       && (!finiteSet || s.finiteSet?.size === finiteSet.size && s.finiteSet?.index === finiteSet.index));
@@ -1141,6 +1527,9 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   for (const n of nodes) if (n.type === 'Identifier') {
     const fn = lookup(n.name, n)?.init, parent = parents.get(n);
     if (isFunction(fn) && n !== fn.id && parent?.type !== 'VariableDeclarator' && !(parent?.type === 'CallExpression' && parent.callee === n)) escapingFunctions.add(fn);
+    const memo = lookup(n.name, n)?.init;
+    const wrapped = memoFunction(memo);
+    if (wrapped && n !== lookup(n.name, n)?.id && !(parent?.type === 'CallExpression' && parent.callee === n)) escapingFunctions.add(wrapped);
   }
   for (const n of nodes) if (n.type === 'CallExpression' || n.type === 'NewExpression') {
     const c = evalText(n.callee);
@@ -1183,6 +1572,24 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     } else if (n.type === 'AwaitExpression' || n.type === 'ChainExpression') exportQueue.push(n.argument || n.expression);
     else if (n.type === 'SequenceExpression') exportQueue.push(n.expressions.at(-1));
   }
+  const conditionValues = new WeakMap();
+  function conditionValue(test, args) {
+    if (!conditionValues.has(args)) conditionValues.set(args, new WeakMap());
+    const cache = conditionValues.get(args);
+    if (!cache.has(test)) cache.set(test, evalText(test, 0, [], args));
+    return cache.get(test);
+  }
+  function unreachableCall(call, args) {
+    for (let child = call, p = parents.get(child); p && !isFunction(p); child = p, p = parents.get(p)) {
+      if (p.type !== 'IfStatement') continue;
+      const testId = p.test.type === 'Identifier' ? p.test : p.test.type === 'UnaryExpression' && p.test.operator === '!' && p.test.argument.type === 'Identifier' ? p.test.argument : null;
+      const binding = testId && lookup(testId.name, testId);
+      if (!binding || args.get(binding) === undefined) continue;
+      const v = conditionValue(p.test, args);
+      if (['scalar', 'text'].includes(v.kind) && (p.consequent === child && !v.text || p.alternate === child && !!v.text)) return true;
+    }
+    return false;
+  }
   function contextsFor(fn, seen = new Set()) {
     if (!fn) return [emptyArguments];
     if (contextCache.has(fn)) return contextCache.get(fn);
@@ -1191,6 +1598,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const contexts = [];
     for (const call of incomingCalls.get(fn) || []) {
       for (const outer of contextsFor(owners.get(parents.get(call)), seen)) {
+        if (unreachableCall(call, outer)) continue;
         if (contexts.length >= 128) return [emptyArguments];
         contexts.push(callArguments(fn, call, outer));
       }
@@ -1199,9 +1607,44 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const declaration = fn.type === 'FunctionDeclaration' ? fn : parents.get(fn);
     const exported = /^Export(?:Named|Default)Declaration$/.test(parents.get(declaration)?.type) || /^Export(?:Named|Default)Declaration$/.test(parents.get(parents.get(declaration))?.type);
     const escaped = escapingFunctions.has(fn);
-    if (!contexts.length || exported || escaped) contexts.push(...contextsFor(owners.get(parents.get(fn)), seen));
+    if (!contexts.length && !(incomingCalls.get(fn)?.length) || exported || escaped) contexts.push(...contextsFor(owners.get(parents.get(fn)), seen));
     contextCache.set(fn, contexts);
     return contexts;
+  }
+  const closedFunctions = new Map();
+  function closedFunction(fn) {
+    if (closedFunctions.has(fn)) return closedFunctions.get(fn);
+    let b = fn.id && lookup(fn.id.name, fn.id);
+    if (!b) b = bindings.find(b => isFunction(b.init) ? b.init === fn : memoFunction(b.init) === fn);
+    const calls = incomingCalls.get(fn) || [];
+    const safe = !!b && !b.mutated && !escapingFunctions.has(fn)
+      && (bindingReferences.get(b) || []).every(ref => { const p = parents.get(ref); return p?.type === 'CallExpression' && p.callee === ref && owners.get(p) !== fn; });
+    closedFunctions.set(fn, safe);
+    return safe;
+  }
+  function parameterUnion(b, state) {
+    const fn = b?.declaration;
+    if (!isFunction(fn) || !closedFunction(fn)) return null;
+    state.unionStack ||= new Set(); state.unions ||= [];
+    if (state.unionStack.has(fn) || state.unionStack.size >= 8) return [finiteBad(b.id, 'Call-site union recursion or depth > 8')];
+    const slot = parameterSlots(fn, lookup).find(s => s.binding === b);
+    if (!slot) return null;
+    state.attempted = true;
+    state.unionStack.add(fn);
+    const members = [], calls = incomingCalls.get(fn) || [];
+    try {
+      for (const call of calls) {
+        const args = callArguments(fn, call), input = args.get(b);
+        const expression = input?.kind === 'argument' ? input.node : slotExpression(call, slot);
+        if (!expression) return [finiteBad(call, 'Unproved call site in call-site union')];
+        const values = finiteEval(expression, input?.kind === 'argument' ? input.outer : emptyArguments, state);
+        if (values.some(v => v.kind === 'non-literal')) return values;
+        members.push(...values);
+        if (state.bound) return [state.bound];
+      }
+    } finally { state.unionStack.delete(fn); }
+    state.unions.push({function: fn.id?.name || b.name, parameter: slot.index, calls: calls.map(sink)});
+    return members;
   }
   // A second, sink-only proof leaves the scalar evaluator (and UiText) intact.
   // Containers stay lazy: a projected field need not evaluate unrelated fields,
@@ -1220,12 +1663,12 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
   function iterationInput(b, discovery = false) {
     const declaration = parents.get(b?.declaration), loop = parents.get(declaration);
     if ((b?.kind === 'const' || discovery && ['let', 'var'].includes(b?.kind)) && declaration?.type === 'VariableDeclaration' && loop?.type === 'ForOfStatement'
-      && loop.left === declaration && b.id.type === 'Identifier') return {node: loop.right, table: false};
+      && loop.left === declaration && b.id.type === 'Identifier') return {node: loop.right, table: false, keys: patternKeys(b.declaration.id, b.id) || []};
     const fn = b?.declaration, call = parents.get(fn), method = keyOf(call?.callee);
     const reduce = ['reduce', 'reduceRight'].includes(method), element = reduce ? 1 : 0, table = reduce ? 3 : 2;
-    if (b?.kind === 'parameter' && isFunction(fn) && (!fn.id || discovery) && (fn.params[element] === b.id || discovery && fn.params[table] === b.id)
-      && call?.type === 'CallExpression' && call.arguments[0] === fn && (method === 'forEach' || discovery && elementCallbacks.has(method))
-      && builtin('Array', call) && pristineMethod(method, 'Array')) return {node: call.callee.object, table: fn.params[table] === b.id};
+    if (b?.kind === 'parameter' && isFunction(fn) && (!fn.id || discovery) && (patternKeys(fn.params[element], b.id) !== null || discovery && fn.params[table] === b.id)
+      && call?.type === 'CallExpression' && call.arguments[0] === fn && (['forEach', 'map'].includes(method) || discovery && elementCallbacks.has(method))
+      && builtin('Array', call) && pristineMethod(method, 'Array')) return {node: call.callee.object, table: fn.params[table] === b.id, keys: patternKeys(fn.params[element], b.id) || []};
     return null;
   }
   const iterationBindings = bindings.filter(b => iterationInput(b, true));
@@ -1265,6 +1708,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       const b = lookup(n.name, n), input = args.get(b);
       if (input !== undefined) return input.kind === 'argument' && finiteAttempt(input.node, input.outer, iterationsOnly, seen, probe);
       if (iterationInput(b, iterationsOnly)) return true;
+      if (!iterationsOnly && isFunction(b?.declaration) && closedFunction(b.declaration)) return true;
       if (!iterationsOnly && modules && b?.kind === 'import') return !!importedLiteral(b)?.node;
       return b ? [b.init, ...b.writes.map(w => w.right)].some(check) : (globalAssignments.get(n.name) || []).some(w => check(w.right));
     }
@@ -1340,20 +1784,26 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     const related = finiteAliasNodes();
     const containers = n => related.has(n) ? finiteEval(n, emptyArguments, state).filter(v => v.kind === 'literal-container') : [];
     const invalidate = n => { for (const v of finiteEval(n, emptyArguments, state)) if (v.kind === 'literal-container') finiteWrites.add(v.node); };
+    const plainPattern = p => p?.type === 'Identifier' || p?.type === 'AssignmentPattern' && plainPattern(p.left)
+      || p?.type === 'ArrayPattern' && p.elements.every(e => !e || plainPattern(e))
+      || p?.type === 'ObjectPattern' && p.properties.every(e => e.type === 'Property' && propertyKey(e) !== null && plainPattern(e.value));
     for (const n of nodes) {
       const lhs = n.type === 'AssignmentExpression' ? n.left : n.type === 'UpdateExpression' ? n.argument : null;
       if (lhs?.type === 'MemberExpression') for (const v of containers(lhs.object)) finiteWrites.add(v.node);
       if (n.type === 'UnaryExpression' && n.operator === 'delete' && n.argument.type === 'MemberExpression') invalidate(n.argument.object);
-      if (n.type === 'ForOfStatement' && n.left?.type === 'VariableDeclaration' && n.left.declarations.some(d => d.id.type !== 'Identifier')) invalidate(n.right);
+      if (n.type === 'ForOfStatement' && n.left?.type === 'VariableDeclaration' && n.left.declarations.some(d => !plainPattern(d.id))) invalidate(n.right);
       if (n.type === 'CallExpression' || n.type === 'NewExpression') {
         const method = keyOf(n.callee), callback = n.arguments[0], index = ['reduce', 'reduceRight'].includes(method) ? 1 : 0;
-        if (elementCallbacks.has(method) && (!isFunction(callback) || callback.id || callback.params[index]?.type !== 'Identifier')) invalidate(n.callee.object);
+        if (elementCallbacks.has(method) && (!isFunction(callback) || callback.id || !plainPattern(callback.params[index]))) invalidate(n.callee.object);
         if (['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'copyWithin', 'fill'].includes(keyOf(n.callee))) {
           for (const v of containers(n.callee.object)) finiteWrites.add(v.node);
         }
         const c = evalText(n.callee);
         if (!['builtin', 'canvas-function', 'numeric-format', 'array-method'].includes(c.kind)) n.arguments.forEach((arg, i) => {
-          for (const v of containers(arg)) if (c.kind !== 'function' || !preservesContainers(c.node, i, v.node)) finiteWrites.add(v.node);
+          for (const v of containers(arg)) if (c.kind !== 'function' || callParameterIndex(n, i) === null || !preservesContainers(c.node, callParameterIndex(n, i), v.node)) {
+            finiteWrites.add(v.node);
+            audit('R2-rejected', arg, {container: span(v.node), cause: 'Container escapes or is not proved read-only', callee: source.slice(n.callee.start, n.callee.end)});
+          }
         });
       }
       if (state.bound || finiteWriteLimit) { finiteWriteLimit ||= state.bound; break; }
@@ -1401,6 +1851,25 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     }
     return output;
   }
+  function truthyGuard(expression, at) {
+    const same = (a, b) => a?.type === 'Identifier' && b?.type === 'Identifier' ? lookup(a.name, a) === lookup(b.name, b) && a.name === b.name
+      : a?.type === 'MemberExpression' && b?.type === 'MemberExpression' && keyOf(a) !== null && keyOf(a) === keyOf(b) && same(a.object, b.object);
+    const implies = n => same(n, expression) || n?.type === 'LogicalExpression' && n.operator === '&&' && (implies(n.left) || implies(n.right));
+    for (let child = at, p = parents.get(child); p; child = p, p = parents.get(p)) {
+      if (p.type === 'IfStatement' && p.consequent === child && implies(p.test)
+        || p.type === 'ConditionalExpression' && p.consequent === child && implies(p.test)
+        || p.type === 'LogicalExpression' && p.operator === '&&' && p.right === child && implies(p.left)) return true;
+      if (p.type === 'BlockStatement') {
+        for (const statement of p.body.slice(0, p.body.indexOf(child))) if (statement.type === 'IfStatement' && !statement.alternate && statement.test.type === 'UnaryExpression' && statement.test.operator === '!' && implies(statement.test.argument)) {
+          const body = statement.consequent;
+          if (body.type === 'ReturnStatement' || body.type === 'BlockStatement' && body.body.length === 1 && body.body[0].type === 'ReturnStatement') return true;
+        }
+      }
+    }
+    return false;
+  }
+  const absentFiniteMember = v => ['missing-property', 'missing-index'].includes(v.kind) || v.kind === 'scalar' && !v.text || v.kind === 'text' && !v.text
+    || v.kind === 'non-literal' && v.node?.type === 'Literal' && v.node.value === null;
   function finiteEval(n, args, state, seen = new Set()) {
     if (!n || seen.has(n) || seen.size > 64) return [finiteBad(n, 'Flow limit or cyclic binding')];
     if (!finiteCharge(state, n)) return [state.bound];
@@ -1414,7 +1883,10 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (n.type === 'Identifier') {
       const b = lookup(n.name, n), input = args.get(b);
       if (input !== undefined) {
-        if (input.kind === 'argument') return finiteEval(input.node, input.outer, state, seen);
+        if (input.kind === 'argument') {
+          const values = finiteEval(input.node, input.outer, state, seen);
+          return !state.discovery && truthyGuard(n, n) ? values.filter(v => !absentFiniteMember(v)) : values;
+        }
         if (['text', 'scalar'].includes(input.kind) && input.text !== null && !input.escaped) return [input];
         return [finiteBad(n, input.reason || 'Unresolved parameter member')];
       }
@@ -1423,7 +1895,8 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         state.attempted = true;
         const inputs = ev(iteration.node).map(v => v.kind === 'literal-container' && v.node.type === 'ArrayExpression'
           ? v : finiteBad(n, 'Element iteration requires an immutable literal array'));
-        const items = iteration.table ? inputs : finiteRead(inputs, null, n, args, state, seen);
+        let items = iteration.table ? inputs : finiteRead(inputs, null, n, args, state, seen);
+        for (const key of iteration.keys || []) items = finiteRead(items, key, n, args, state, seen);
         return state.discovery ? [...items, ...b.writes.flatMap(w => w.right ? ev(w.right) : [])] : b.mutated ? [finiteBad(n, 'Reassigned binding ' + b.name)] : items;
       }
       if (modules && b?.kind === 'import') {
@@ -1437,6 +1910,10 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         if (b.id.start > n.start && b.kind !== 'function') return [finiteBad(n, 'Binding read before initialization: ' + b.name)];
         if (b.kind !== 'const' && items.some(v => v.kind === 'literal-container')) return [finiteBad(n, 'Literal table requires an unmutated const')];
         return items;
+      }
+      if (!state.discovery && b && isFunction(b.declaration)) {
+        const union = parameterUnion(b, state);
+        if (union) return union;
       }
       const writes = !b && globalAssignments.get(n.name);
       if (state.discovery && writes) return writes.flatMap(w => w.right ? ev(w.right) : []);
@@ -1467,7 +1944,10 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         const imported = importedLiteral(b, key);
         return imported?.node ? ev(imported.node) : [finiteBad(n, imported?.reason || 'Unproved namespace member')];
       }
-      return finiteRead(ev(n.object), key, n, args, state, seen);
+      let inputs = ev(n.object);
+      if (!state.discovery && truthyGuard(n.object, n)) inputs = inputs.filter(v => !absentFiniteMember(v));
+      const output = finiteRead(inputs, key, n, args, state, seen);
+      return !state.discovery && truthyGuard(n, n) ? output.filter(v => !absentFiniteMember(v)) : output;
     }
     if (n.type === 'CallExpression' || n.type === 'AwaitExpression') {
       const call = n.type === 'AwaitExpression' ? n.argument : n;
@@ -1493,9 +1973,141 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
     if (['text', 'scalar'].includes(base.kind) && base.text !== null && !base.escaped) return [base];
     return [finiteBad(n, base.escaped ? 'Escaped sign input requires review' : base.reason || 'Non-literal member')];
   }
+  function numericBounds(n, args, seen = new Set()) {
+    if (!n || seen.has(n) || seen.size >= 32) return null;
+    seen = new Set(seen).add(n);
+    const bounds = values => values.length && values.every(Number.isFinite) ? [Math.min(...values), Math.max(...values)] : null;
+    const child = x => numericBounds(x, args, seen);
+    const scalar = evalText(n, 0, [], args);
+    if (scalar.kind === 'scalar' && typeof scalar.text === 'number') return bounds([scalar.text]);
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n), input = args.get(b);
+      if (input?.kind === 'argument') return numericBounds(input.node, input.outer, seen);
+      const declaration = parents.get(b?.declaration), loop = parents.get(declaration);
+      if (loop?.type === 'ForStatement') {
+        const endpoints = [b.init, loop.test?.right].map(x => x && evalText(x, 0, [], args));
+        if (endpoints.every(v => v?.kind === 'scalar' && typeof v.text === 'number')) return bounds(endpoints.map(v => v.text));
+      }
+      if (b?.kind === 'const' && !b.mutated && !b.writes.length && b.init) return child(b.init);
+    }
+    if (n.type === 'BinaryExpression') {
+      const a = child(n.left), b = child(n.right);
+      if (!a || !b) return null;
+      if (n.operator === '+') return bounds([a[0] + b[0], a[1] + b[1]]);
+      if (n.operator === '-') return bounds([a[0] - b[1], a[1] - b[0]]);
+      if (n.operator === '*') return bounds(a.flatMap(x => b.map(y => x * y)));
+      if (['/', '%'].includes(n.operator) && b[0] <= 0 && b[1] >= 0) return null;
+      if (n.operator === '/') return bounds(a.flatMap(x => b.map(y => x / y)));
+      if (n.operator === '%') return bounds([-Math.max(...b.map(Math.abs)), Math.max(...b.map(Math.abs))]);
+      if (n.operator === '**' && b[0] === b[1] && Number.isInteger(b[0]) && !(b[0] < 0 && a[0] <= 0 && a[1] >= 0)) return bounds([a[0] ** b[0], a[1] ** b[0], ...(a[0] <= 0 && a[1] >= 0 ? [0] : [])]);
+      if (['&', '|', '^', '<<', '>>'].includes(n.operator)) return [-2147483648, 2147483647];
+      if (n.operator === '>>>') return [0, 4294967295];
+    }
+    if (n.type === 'UnaryExpression' && ['+', '-', '~'].includes(n.operator)) {
+      const r = child(n.argument);
+      if (r) return n.operator === '+' ? r : n.operator === '-' ? [-r[1], -r[0]] : [-2147483648, 2147483647];
+    }
+    if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.name === 'Math' && builtin('Math', n.callee.object) && pristineMethod(keyOf(n.callee), 'Math')) {
+      const method = keyOf(n.callee), ranges = n.arguments.map(child), r = ranges[0];
+      if (method === 'random' && !ranges.length) return [0, 1];
+      if (ranges.length && ranges.every(Boolean)) {
+        if (['floor', 'ceil', 'round', 'trunc', 'cbrt', 'atan', 'asinh', 'tanh'].includes(method) && ranges.length === 1) return bounds(r.map(x => Math[method](x)));
+        if (method === 'abs' && ranges.length === 1) return bounds([Math.abs(r[0]), Math.abs(r[1]), ...(r[0] <= 0 && r[1] >= 0 ? [0] : [])]);
+        if (['sin', 'cos', 'sign'].includes(method) && ranges.length === 1) return [-1, 1];
+        if (['min', 'max'].includes(method)) return bounds([Math[method](...ranges.map(r => r[0])), Math[method](...ranges.map(r => r[1]))]);
+        if (method === 'sqrt' && ranges.length === 1 && r[0] >= 0) return bounds(r.map(Math.sqrt));
+        if (['log', 'log2', 'log10'].includes(method) && ranges.length === 1 && r[0] > 0) return bounds(r.map(x => Math[method](x)));
+        if (method === 'hypot') return bounds([0, Math.hypot(...ranges.map(r => Math.max(...r.map(Math.abs))))]);
+      }
+    }
+    if (finiteAttempt(n, args)) {
+      const values = finiteEval(n, args, finiteState());
+      if (values.length && values.every(v => v.kind === 'scalar' && typeof v.text === 'number')) return bounds(values.map(v => v.text));
+    }
+    return null;
+  }
+  function numericExpression(n, args = emptyArguments, seen = new Set()) {
+    if (!n || seen.has(n) || seen.size > 32) return false;
+    seen = new Set(seen).add(n);
+    const number = child => numericExpression(child, args, seen);
+    if (n.type === 'Literal') return typeof n.value === 'number' && Number.isFinite(n.value);
+    if (n.type === 'Identifier') {
+      const b = lookup(n.name, n), input = args.get(b);
+      if (input?.kind === 'argument') return numericExpression(input.node, input.outer, seen);
+      if (input?.kind === 'scalar') return typeof input.text === 'number' && Number.isFinite(input.text);
+      if (!b?.init) {
+        if (!iterationInput(b) && !(isFunction(b?.declaration) && closedFunction(b.declaration))) return false;
+        const values = finiteEval(n, args, finiteState());
+        return values.length > 0 && values.every(v => v.kind === 'scalar' && typeof v.text === 'number' && Number.isFinite(v.text));
+      }
+      if (!['const', 'let', 'var'].includes(b.kind) || !number(b.init)) return false;
+      if (!b.writes.length) return true;
+      const declaration = parents.get(b.declaration), loop = parents.get(declaration), test = loop?.test, update = loop?.update;
+      return loop?.type === 'ForStatement' && test?.type === 'BinaryExpression' && ['<', '<=', '>', '>='].includes(test.operator)
+        && test.left.type === 'Identifier' && lookup(test.left.name, test.left) === b && number(test.right)
+        && update?.type === 'UpdateExpression' && lookup(update.argument.name, update.argument) === b
+        && (update.operator === '++' ? ['<', '<='].includes(test.operator) : ['>', '>='].includes(test.operator))
+        && b.writes.every(w => w === update);
+    }
+    if (n.type === 'UnaryExpression' && ['+', '-', '~'].includes(n.operator)) return number(n.argument);
+    if (n.type === 'BinaryExpression' && ['+', '-', '*', '/', '%', '**', '&', '|', '^', '<<', '>>', '>>>'].includes(n.operator)) {
+      if (!number(n.left) || !number(n.right)) return false;
+      // A numeric type is insufficient: NaN and Infinity contain letters.
+      return numericBounds(n, args) !== null;
+    }
+    if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.name === 'Math' && builtin('Math', n.callee.object) && pristineMethod(keyOf(n.callee), 'Math')) {
+      const method = keyOf(n.callee);
+      if (method === 'random' && !n.arguments.length) return true;
+      if (!numericMath.has(method) || !n.arguments.every(number)) return false;
+      if (['floor', 'ceil', 'round', 'trunc', 'abs', 'sign', 'sin', 'cos', 'atan', 'asinh', 'tanh', 'cbrt', 'clz32', 'imul', 'min', 'max'].includes(method) && n.arguments.length) return true;
+      const v = evalText(n, 0, [], args);
+      return v.kind === 'scalar' && typeof v.text === 'number' && Number.isFinite(v.text);
+    }
+    if (n.type === 'MemberExpression' && keyOf(n) === 'length') {
+      const v = evalText(n.object, 0, [], args);
+      return ['text', 'array'].includes(v.kind) && !containerWritten(v);
+    }
+    const v = evalText(n, 0, [], args);
+    if (v.kind === 'scalar' && typeof v.text === 'number' && Number.isFinite(v.text)) return true;
+    if (finiteAttempt(n, args)) {
+      const values = finiteEval(n, args, finiteState());
+      return values.length > 0 && values.every(v => v.kind === 'scalar' && typeof v.text === 'number' && Number.isFinite(v.text));
+    }
+    return false;
+  }
+  function numericText(n, args) {
+    const number = child => numericExpression(child, args);
+    if (number(n)) return value('text', {text: '0', escaped: false});
+    if (n?.type === 'CallExpression' && n.arguments.length === 1 && n.callee.type === 'Identifier' && n.callee.name === 'String' && builtin('String', n.callee) && number(n.arguments[0])) return value('text', {text: '0', escaped: false});
+    if (n?.type === 'CallExpression' && n.callee.type === 'MemberExpression' && keyOf(n.callee) === 'toFixed' && number(n.callee.object) && builtin('Number', n) && pristineMethod('toFixed', 'Number') && n.arguments.length <= 1) {
+      const digits = n.arguments.length ? evalText(n.arguments[0], 0, [], args) : {kind: 'scalar', text: 0};
+      if (digits.kind === 'scalar' && Number.isInteger(digits.text) && digits.text >= 0 && digits.text <= 100) return value('text', {text: '0', escaped: false});
+    }
+    const skeleton = (node, hole, origins) => {
+      if (node?.type === 'Literal' && typeof node.value === 'string') { origins.add(node); return /\\/.test(source.slice(node.start + 1, node.end - 1)) ? null : node.value; }
+      if (node?.type === 'TemplateLiteral') {
+        if (!node.expressions.every(number) || node.quasis.some(q => /\\/.test(q.value.raw))) return null;
+        node.quasis.forEach(q => origins.add(q));
+        return node.quasis.map((q, i) => (q.value.cooked ?? q.value.raw) + (i < node.expressions.length ? hole : '')).join('');
+      }
+      if (node?.type === 'BinaryExpression' && node.operator === '+' && !number(node)) {
+        const left = skeleton(node.left, hole, origins), right = skeleton(node.right, hole, origins);
+        return left === null || right === null ? null : left + right;
+      }
+      return number(node) ? hole : null;
+    };
+    if (n?.type === 'TemplateLiteral' || n?.type === 'BinaryExpression' && n.operator === '+') {
+      const origins = new Set(), first = skeleton(n, '0', origins), second = skeleton(n, '0123456789', origins);
+      if (first !== null && second !== null) return value('finite-set', {members: [...new Set([first, second])].map(text => value('text', {text, escaped: false}, origins))}, origins);
+    }
+    return null;
+  }
   function signText(n, args = emptyArguments) {
     const base = evalText(n, 0, [], args);
-    if (base.kind !== 'unknown') return base;
+    if (base.kind === 'scalar' && !base.text && truthyGuard(n, n)) return value('finite-set', {members: []});
+    if (base.kind !== 'unknown' && !(base.kind === 'sign-function' && finiteAttempt(n, args))) return base;
+    const numeric = numericText(n, args);
+    if (numeric) { audit('R3', n, {proof: 'numeric expression / two numeric skeletons', members: numeric.kind === 'finite-set' ? numeric.members.map(m => m.text) : []}); return numeric; }
     if (!finiteAttempt(n, args)) return base;
     const state = finiteState(); state.attempted = true;
     const items = finiteEval(n, args, state);
@@ -1510,7 +2122,109 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       if (members.size > 2048) { bad = finiteBad(item.origins.values().next().value || n, 'Finite literal set not proved: members > 2048'); break; }
     }
     if (bad) return {...base, ...(bad.reason.startsWith('Finite literal set not proved:') ? {reason: bad.reason} : {}), nonLiteral: {...(bad.node?.sourceOrigin || location((bad.node || n).start)), reason: bad.reason}};
-    return value('finite-set', {members: [...members.values()]}, merged([...members.values()]));
+    if (proofs) audit('R2', n, {via: state.unions?.length ? 'call-site union' : 'finite literal row projection', members: [...members.values()].map(m => ({text: m.text, origins: [...m.origins].map(span)})), unions: state.unions || []});
+    return value('finite-set', {members: [...members.values()], ...(state.unions?.length ? {proof: {rule: 'R2', via: 'call-site union', unions: state.unions}} : {})}, merged([...members.values()]));
+  }
+  function slotExpression(call, slot) {
+    let n = call.arguments[slot.index];
+    if (!n && slot.keys.length && ['ObjectExpression', 'ArrayExpression'].includes(slot.fallback?.type)) n = slot.fallback;
+    for (const key of slot.keys) {
+      if (key === '*' && n) n = {type: 'MemberExpression', object: n, computed: true, property: {type: 'Identifier', name: '<numeric-index>'}, start: n.start, end: n.end};
+      else if (n?.type === 'ObjectExpression') n = n.properties.find(p => p.type === 'Property' && propertyKey(p) === key)?.value;
+      else if (n?.type === 'ArrayExpression' && /^\d+$/.test(key)) n = n.elements[Number(key)];
+      else if (n) n = {type: 'MemberExpression', object: n, computed: true, property: {type: 'Literal', value: key}, start: n.start, end: n.end};
+    }
+    return n || slot.fallback;
+  }
+  const definitionDescriptions = new Map();
+  function definitionDescription(fn) {
+    if (!modules) return null;
+    const declaration = fn.type === 'FunctionDeclaration' ? fn : parents.get(fn);
+    const name = fn.id?.name || (declaration?.type === 'VariableDeclarator' ? declaration.id.name : null);
+    if (!signName(name) && !/^Export(?:Named|Default)Declaration$/.test(parents.get(declaration)?.type)
+      && !/^Export(?:Named|Default)Declaration$/.test(parents.get(parents.get(declaration))?.type)) return null;
+    if (!definitionDescriptions.has(fn)) definitionDescriptions.set(fn, modules.resolve({path, source, mode: 'definition', definitionStart: fn.start}));
+    return definitionDescriptions.get(fn);
+  }
+  function roleCalls(call, c, args) {
+    const imported = importedFunction(call.callee), fn = c.kind === 'function' ? c.node : null;
+    const named = signName(call.callee.name || keyOf(call.callee));
+    const descriptor = imported || fn && definitionDescription(fn);
+    const delegatedApi = descriptor?.eligible && descriptor.sinks?.length && descriptor.sinks.every(s => s.safe) && descriptor.delegation?.().safe;
+    if (!named && !delegatedApi) return false;
+    const roles = fn ? rolesFor(fn) : imported?.roles;
+    if (!roles) return false;
+    const declaration = fn && parents.get(fn);
+    const memo = c.memo || declaration?.type === 'CallExpression' && memoFunction(declaration) === fn;
+    const selected = roles.filter(slot => {
+      if (delegatedApi && slot.role === 'TEXT') return false;
+      if (memo || imported || slot.role === 'STYLE' || slot.keys.some(k => textKeys.has(k))) return true;
+      // Existing resolved bodies already check their actual primitive sinks.
+      // Also retain a mixed style/escape slot as TEXT at the named API call.
+      return (bindingReferences.get(slot.binding) || []).some(ref => {
+        const p = parents.get(ref);
+        return p?.type === 'AssignmentExpression' && p.right === ref && styleProperties.has(keyOf(p.left));
+      });
+    });
+    if (delegatedApi) for (const sinkSlot of descriptor.sinks) {
+      const original = roles.find(s => s.index === sinkSlot.index && s.keys.every((k, i) => k === sinkSlot.keys[i]));
+      selected.push({...original, ...sinkSlot, role: 'TEXT'});
+    }
+    for (const slot of selected) {
+      const expression = slotExpression(call, slot);
+      if (!expression) continue;
+      if (slot.role === 'STYLE') { audit('R1', expression, {callee: call.callee.name || keyOf(call.callee), index: slot.index, keys: slot.keys, role: 'STYLE', uses: slot.binding ? (bindingReferences.get(slot.binding) || []).map(span) : [], body: imported ? {path: imported.path, start: imported.start} : {start: fn.start}}); continue; }
+      let input;
+      // A caller's array literal is projected before it is passed to the API.
+      // The provider separately proves that collection parameters are read-only.
+      if (delegatedApi && slot.keys.at(-1) === '*' && expression.object?.type === 'ArrayExpression') {
+        const members = expression.object.elements.map(item => signText(item, args));
+        input = members.every(v => v.kind === 'text' || v.kind === 'scalar' || v.kind === 'finite-set')
+          ? value('finite-set', {members: members.flatMap(v => v.kind === 'finite-set' ? v.members : [v])}, merged(members)) : unknown('Unproved delegated array member', members);
+      } else input = signText(expression, args);
+      sign(input, expression, call, delegatedApi ? 'Sign API caller text' : 'Text reaches an unresolved named signage sink');
+      audit(delegatedApi ? 'R5' : 'R1', expression, {index: slot.index, keys: slot.keys, role: 'TEXT', members: input.kind === 'finite-set' ? input.members.map(m => m.text) : input.kind === 'text' ? [input.text] : null, definition: imported ? {path: imported.path, start: imported.start} : {path, start: fn.start}});
+    }
+    return !!(memo || imported || delegatedApi);
+  }
+  function injectedArgument(argument, call, args) {
+    if (argument.type === 'ArrayExpression' && argument.elements.every(n => n && numericExpression(n, args))) { audit('R1s', argument, {shape: 'numeric array'}); return; }
+    if (argument.type === 'ObjectExpression') {
+      let unproved = false;
+      for (const p of argument.properties) {
+        if (p.type !== 'Property' || propertyKey(p) === null || p.kind !== 'init' || p.method) { sign(signText(argument, args), argument, call, 'Text reaches an unresolved named signage sink'); return; }
+        const n = p.value, key = propertyKey(p);
+        if (n.type === 'Literal' && typeof n.value === 'boolean' || numericExpression(n, args)) { audit('R1s', n, {key, shape: 'numeric/boolean property'}); continue; }
+        if (n.type === 'Literal' && typeof n.value === 'string' && styleKey.test(key) && (styleLiteral.test(n.value) || identifierStyleLiteral(key, n.value))) { audit('R1s', n, {key, shape: 'constrained style literal'}); continue; }
+        if (n.type === 'Literal' && typeof n.value === 'string') sign(signText(n, args), n, call, 'Text reaches an unresolved named signage sink');
+        else unproved = true;
+      }
+      // Unsupported property expressions retain the BASE object refusal and
+      // location; checking sibling literals must not weaken that refusal.
+      if (unproved) sign(evalText(argument, 0, [], args), argument, call, 'Text reaches an unresolved named signage sink');
+      if (!argument.properties.length) audit('R1s', argument, {shape: 'empty options'});
+      return;
+    }
+    sign(signText(argument, args), argument, call, 'Text reaches an unresolved named signage sink');
+  }
+  const delegatedDefinitions = new Map();
+  function delegatedSink(expression, at) {
+    if (!modules || !expression) return false;
+    let input = expression;
+    if (input.type === 'ArrayExpression' && input.elements.length === 1 && input.elements[0]?.type === 'SpreadElement') input = input.elements[0].argument;
+    while (input?.type === 'MemberExpression') input = input.object;
+    const b = input?.type === 'Identifier' && lookup(input.name, input), fn = b?.declaration;
+    if (!isFunction(fn) || !parameterSlots(fn, lookup).some(s => s.binding === b)) return false;
+    const declaration = fn.type === 'FunctionDeclaration' ? fn : parents.get(fn);
+    const exported = /^Export(?:Named|Default)Declaration$/.test(parents.get(declaration)?.type) || /^Export(?:Named|Default)Declaration$/.test(parents.get(parents.get(declaration))?.type);
+    if (!namedTextWrapper(fn) && !exported) return false;
+    const descriptor = definitionDescription(fn);
+    if (!descriptor?.sinks?.length || !descriptor.sinks.every(s => s.safe)) return false;
+    if (!delegatedDefinitions.has(fn)) delegatedDefinitions.set(fn, modules.resolve({path, source, mode: 'delegation', definitionStart: fn.start}));
+    const proof = delegatedDefinitions.get(fn);
+    if (!proof?.safe) { audit('R5-rejected', expression, {definition: {path, start: fn.start}, cause: proof?.reason || 'Missing complete module reference proof', reference: proof?.blockingReference}); return false; }
+    audit('R5', expression, {definition: {path, start: fn.start}, references: proof.calls, proof: proof.reason});
+    return true;
   }
   const namedTextWrapper = fn => {
     const parent = parents.get(fn);
@@ -1783,12 +2497,16 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
       if (context && ['title', 'aria-label', 'label'].includes(name.text)) mark(text, context, 'Accessible label of proven DOM UI', n);
     }
     const parameterCallee = n.callee.type === 'Identifier' && lookup(n.callee.name, n.callee)?.kind === 'parameter';
-    if (directSign(n, callee) || callee.kind === 'canvas-function' || ['fillText', 'strokeText'].includes(method) || parameterCallee) for (const args of contextsFor(owners.get(n))) {
+    const roleApi = importedFunction(n.callee);
+    if (directSign(n, callee) || callee.kind === 'function' && (signName(n.callee.name || method) || definitionDescription(callee.node)?.eligible && definitionDescription(callee.node)?.sinks?.length) || roleApi?.sinks?.length || callee.kind === 'canvas-function' || ['fillText', 'strokeText'].includes(method) || parameterCallee) for (const args of contextsFor(owners.get(n))) {
+      if (unreachableCall(n, args)) continue;
       const c = evalText(n.callee, 0, [], args);
+      if (roleCalls(n, c, args)) continue;
       if (directSign(n, c)) {
         // Unknown named sinks have no proved parameter positions: every input
         // must resolve independently, including later text arguments.
         for (const argument of n.arguments.length ? n.arguments : [n]) {
+          if (argument !== n && !c.maybeSign) { injectedArgument(argument, n, args); continue; }
           const input = argument === n ? unknown('Missing signage input') : signText(argument, args);
           sign(c.maybeSign ? unknown('Unresolved signage callee binding', [input]) : input, argument, n, 'Text reaches an unresolved named signage sink');
         }
@@ -1798,7 +2516,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         const pristineCanvas = textReceiver.kind === 'canvas-context' && !containerWritten(textReceiver)
           && ![...textReceiver.origins].some(origin => escapedDom.has(origin));
         if (pristineCanvas && isUi(textReceiver.canvas, n)) mark(evalText(n.arguments[0], 0, [], args), 'ui-hud', 'Canvas belongs to proven HUD element with unchanged text methods', n);
-        else sign(signText(n.arguments[0], args), n.arguments[0], n, 'Canvas fillText/strokeText is an unproven signage sink');
+        else if (!delegatedSink(n.arguments[0], n)) sign(signText(n.arguments[0], args), n.arguments[0], n, 'Canvas fillText/strokeText is an unproven signage sink');
       }
     }
     if (callee.kind === 'function' && purePrefixFunction(callee.node)) {
@@ -1853,6 +2571,7 @@ export function classifySourceText({path = '<source>.js', source, publicPlaces =
         if (canvas && provenUses.has(n.start)) continue;
         for (let i = 0; i < (named ? n.arguments.length : Math.min(1, n.arguments.length)); i++) {
           const argument = n.arguments[i];
+          if (named && !c.maybeSign && argument.type === 'ObjectExpression') { injectedArgument(argument, n, args); continue; }
           const input = signText(argument, args);
           const parameter = argument.type === 'Identifier' && lookup(argument.name, argument);
           const index = parameter?.declaration === fn ? parameterPosition(parameter).directIndex : -1;
