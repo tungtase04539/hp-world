@@ -137,7 +137,7 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
     let fontSize = tile*.075, layout, total;
     for (let attempt=0;attempt<100;attempt++) {
       layout = blocks.map(block => {
-        const font = fontSize*(block.kind === 'year' ? 1.34 : block.kind === 'source' ? (block.compact ? .65 : .85) : 1);
+        const font = fontSize*(block.kind === 'year' ? 1.34 : block.kind === 'source' ? (block.compact ? .8 : .85) : 1);
         ctx.font = (block.kind === 'year' ? '600 ' : '400 ') + font + 'px "Be Vietnam Pro", sans-serif';
         return {...block, font, lines:uiWrap(block.text, width, text => ctx.measureText(text).width)};
       });
@@ -149,7 +149,7 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
     ctx.textAlign = 'left';ctx.textBaseline = 'top';
     for (const block of layout) {
       ctx.font = (block.kind === 'year' ? '600 ' : '400 ') + block.font + 'px "Be Vietnam Pro", sans-serif';
-      ctx.fillStyle = block.kind === 'source' ? '#425956' : '#293b3d';
+      ctx.fillStyle = block.kind === 'source' ? '#2f4643' : '#293b3d';
       for (const line of block.lines) {drawUiText(ctx,line,x+margin,baseline);baseline+=block.font*1.24;}
       baseline += fontSize*.38;
     }
