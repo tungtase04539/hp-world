@@ -10,6 +10,7 @@ const {parseCeremonyTable} = await import('../../js/nq/shared/ceremony.js');
 const {RULES} = await import('../../js/gfx/subsys.js');
 const {scanJsLiterals} = await import('../../tools/check_i18n_js.mjs');
 const {BRAND_WATCH} = await import('../../js/brands.js');
+const {contentTable} = await import('../../js/shared/ui_text.js');
 const root = new URL('../../', import.meta.url);
 const ownURL = new URL('js/schools/index.js', root);
 let api;
@@ -21,7 +22,7 @@ try {api = await import(ownURL.href);} catch (error) {
       debug:()=>({sliceVertsMax:0,sliceMsMax:0,merges:0,colliders:0,signSlots:0}),resident:()=>[],dispose(){}})};
 }
 const {STREAM, CALL_CAP, SLICE_VERTS, SLICE_MS, initSchools} = api;
-const decorTable = JSON.parse(fs.readFileSync(new URL('content/schools/decor.json', root)));
+const decorTable = contentTable(JSON.parse(fs.readFileSync(new URL('content/schools/decor.json', root))), 'content/schools/decor.json');
 const ceremonyTable = parseCeremonyTable(JSON.parse(fs.readFileSync(new URL('content/nq/ceremony.json', root))));
 const before = Date.parse('2026-11-12T23:59:30+07:00'), midnight = before + 30000;
 const levels = ['mn','th','thcs','thpt','lc','voc'];
@@ -36,16 +37,16 @@ function schools(cluster = false) {
   });
 }
 function documentStub() {
-  const listeners = new Map(), fontListeners = new Set(), canvases = [];
+  const listeners = new Map(), fontListeners = new Set(), canvases = [], texts = [];
   const face = {family:'Be Vietnam Pro',weight:'700',status:'loaded',unicodeRange:'U+0000-FFFF'};
   const fonts = {load:async()=>[face], [Symbol.iterator]:function*(){yield face;},
     addEventListener:(_type,fn)=>fontListeners.add(fn),removeEventListener:(_type,fn)=>fontListeners.delete(fn)};
-  return {listeners,fontListeners,canvases,fonts,
+  return {listeners,fontListeners,canvases,texts,fonts,
     addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},
     removeEventListener(type,fn){listeners.get(type)?.delete(fn);},
     createElement(tag){
       assert.equal(tag,'canvas');
-      const target = {font:'',measureText(s){const px=Number.parseFloat(this.font.replace(/^700\s+/,''))||32;
+      const target = {font:'',fillText(text){texts.push({canvas,text});},measureText(s){const px=Number.parseFloat(this.font.replace(/^700\s+/,''))||32;
         return {width:s.length*px*.52,actualBoundingBoxAscent:px*.72,actualBoundingBoxDescent:px*.17};}};
       const ctx = new Proxy(target,{get:(o,k)=>k in o ? o[k] : ()=>{}});
       const canvas={width:0,height:0,getContext:()=>ctx};canvases.push(canvas);return canvas;
@@ -56,7 +57,7 @@ function setup(tier = 3, {cluster=false, realClock=false, sliceClock, rows=schoo
   const viewer = {x:rows[0]?.gate.x ?? 0,z:rows[0]?.gate.z ?? 0};
   let wall = before;
   const clockSamples = [];
-  const names=Object.fromEntries(rows.map((s,i)=>[s.id,{vi:'SCHOOL '+i,en:'SCHOOL '+i}]));
+  const names=contentTable(Object.fromEntries(rows.map((s,i)=>[s.id,{vi:'SCHOOL '+i,en:'SCHOOL '+i}])), 'content/schools/names.json');
   const deps={scene,tier,schools:rows,names,lang:'vi',decorTable,ceremonyTable,viewer:()=>viewer,
     anchors:anchors ?? [{id:'anchor_a',gate:{x:20,z:-10,th:0,w:6}},{id:'anchor_b',gate:{x:150,z:-10,th:0,w:5}},
       {id:'thptnq',gate:{x:0,z:-30,th:0,w:8}}],
@@ -114,6 +115,30 @@ test('SC06 red: residency follows the player',()=>{
   const f=setup();try{Object.assign(f.viewer,f.rows[3].gate);tickN(f);
     assert.ok(f.h.stats().resident>=1,'player at a school gate must have that school resident');
   }finally{f.h.dispose();}
+});
+
+test('CIFIX64 SC06 registered fixtures paint school names and ceremony text',async()=>{
+  for(const tier of [0,3]){
+    const f=setup(tier);
+    try{
+      const names=f.deps.names,decor=f.deps.decorTable;
+      assert.ok(Object.isFrozen(names));assert.ok(Object.isFrozen(decor));
+      const snapshot=JSON.stringify({names,decor});
+      for(let i=0;i<8;i++)await Promise.resolve();
+      f.setNow(midnight);tickN(f);
+      const signCanvas=f.scene.getObjectByName('lmp_school_signs').material.map.image;
+      const signTexts=f.doc.texts.filter(row=>row.canvas===signCanvas).map(row=>row.text);
+      assert.ok(signTexts.length>0,'font-ready resident schools must paint their names');
+      for(const id of f.h.resident())assert.ok(signTexts.includes(names[id].vi),id+' must paint its supplied name');
+      const captionCanvas=f.scene.getObjectByName('lmp_school_decor_banner').material.map.image;
+      const captions=f.doc.texts.filter(row=>row.canvas===captionCanvas).map(row=>row.text);
+      assert.ok(captions.length>0,'ceremony text must reach the decor canvas');
+      for(const text of captions)assert.equal(text,decor.banner.vi.normalize('NFC').toLocaleUpperCase('vi'));
+      assert.equal(f.deps.names,names);assert.equal(f.deps.decorTable,decor);
+      assert.equal(JSON.stringify({names,decor}),snapshot,'painting must preserve the supplied tables');
+      checkBudgets(f,tier);
+    }finally{f.h.dispose();}
+  }
 });
 
 test('SC06 public contracts and missing dependency diagnostics',()=>{
