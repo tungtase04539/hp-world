@@ -18,6 +18,12 @@ const {readImage,writeImage,readRules}=await import('../tools/gfx/texproc.mjs');
 const {encodeKtx2}=await import('../tools/gfx/ktx2_pack.mjs');
 const fixture=fileURLToPath(new URL('./fixtures/gfx_gbdc/',import.meta.url));
 const realManifest=fileURLToPath(new URL('../content/gfx/textures.json',import.meta.url));
+function unpublishedManifest(){
+  const value=JSON.parse(fs.readFileSync(realManifest,'utf8'));
+  value.rows=value.rows.filter(row=>!row.uid.startsWith('XD3D/'));
+  value.files=value.files.filter(file=>!/^assets(?:_lite)?\/gfx\/tex\/xd3d\//.test(file.path));
+  return value;
+}
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=value=>JSON.stringify(value,null,2)+'\n';
 const decalRows=new Set(Object.values(STREET_RULES.ground_uses).flatMap(v=>Object.keys(v.decals??{})).concat(['xd3_d_pole_base','xd3_d_quan_spill','xd3_d_wet_wash','xd3_d_market_litter','xd3_d_oil_drips']));
@@ -172,7 +178,7 @@ test('GBDC pack refuses corrupt payloads and non-contract fragments',async t=>{
 });
 
 test('GBDC merge is sorted and idempotent, and removing additions restores original bytes',async t=>{
-  const {dir,fragment}=await bundleInput(t),target=path.join(dir,'textures.json'),source=fs.readFileSync(realManifest,'utf8');fs.writeFileSync(target,source);
+  const {dir,fragment}=await bundleInput(t),target=path.join(dir,'textures.json'),source=json(unpublishedManifest());fs.writeFileSync(target,source);
   await gen.mergeFragment(path.join(dir,'textures_fragment.json'),target);const merged=fs.readFileSync(target,'utf8'),value=JSON.parse(merged);
   assert.deepEqual(value.rows.map(r=>r.uid),value.rows.map(r=>r.uid).sort((a,b)=>a.localeCompare(b)));
   assert.deepEqual(value.files.map(f=>f.path),value.files.map(f=>f.path).sort((a,b)=>a.localeCompare(b)));
@@ -181,7 +187,7 @@ test('GBDC merge is sorted and idempotent, and removing additions restores origi
 });
 
 test('GBDC merge refuses duplicate uid/path, partial overlap, policy mismatch, and non-contract paths',async t=>{
-  const {dir,fragment}=await bundleInput(t),target=path.join(dir,'target.json'),input=path.join(dir,'fragment.json'),original=fs.readFileSync(realManifest,'utf8');
+  const {dir,fragment}=await bundleInput(t),target=path.join(dir,'target.json'),input=path.join(dir,'fragment.json'),original=json(unpublishedManifest());
   for(const [change,pattern]of [
     [f=>f.rows.push(f.rows[0]),/Duplicate.*uid|rows/],
     [f=>f.files.push(f.files[0]),/Duplicate.*path|files/],

@@ -285,7 +285,10 @@ test('opt-in atlas predicate hides only matched ready catalogue IDs and null res
 
 test('actual composed renderer readiness rejects unavailable source art instead of retiring legacy',async()=>{
  const renderer=rendererDouble(),library=libraryDouble(),record=recording();
- const api=buildStreetDressing(input(),{scene:new THREE.Scene(),renderer,streetProfile:'T3',streetVisualOptions:{...library,texManifest:manifest,signs:{...record.options,autoSchedule:true}}});
+ const unpublished=structuredClone(manifest);
+ unpublished.rows=unpublished.rows.filter(row=>!row.uid.startsWith('XD3D/'));
+ unpublished.files=unpublished.files.filter(file=>!/^assets(?:_lite)?\/gfx\/tex\/xd3d\//.test(file.path));
+ const api=buildStreetDressing(input(),{scene:new THREE.Scene(),renderer,streetProfile:'T3',streetVisualOptions:{...library,texManifest:unpublished,signs:{...record.options,autoSchedule:true}}});
  try{api.update(camera());await assert.rejects(api.ready,/decal|art|material|row/i);assert.equal(api.frameStats().ready,false);assert.equal(api.coverage().length,0);}
  finally{api.dispose();}
  assert.equal(library.refs.disposed,0);assert.equal(library.leases.size,0);

@@ -248,7 +248,10 @@ if(!isMainThread){
  });
  test('unknown/unpublished art is explicit and raw plans cannot render orphan children',async()=>{
   const d=libraryDouble(),p=visualPlan(4);p.decals[0].materialRow='xd3_d_pole_base';p.decals[1].materialRow='unknown-art';p.decals[2].parentId='removed';
-  const f=buildStreetDecals(p,options(d));await f.ready;const st=f.frameStats();assert.equal(st.missingArt,2);assert.equal(st.orphaned,1);assert.equal(st.rendered,1);assert.equal(st.diagnostics.length,3);f.dispose();
+  const unpublished=structuredClone(manifest);
+  unpublished.rows=unpublished.rows.filter(row=>!row.uid.startsWith('XD3D/'));
+  unpublished.files=unpublished.files.filter(file=>!/^assets(?:_lite)?\/gfx\/tex\/xd3d\//.test(file.path));
+  const f=buildStreetDecals(p,{...d,texManifest:unpublished});await f.ready;const st=f.frameStats();assert.equal(st.missingArt,2);assert.equal(st.orphaned,1);assert.equal(st.rendered,1);assert.equal(st.diagnostics.length,3);f.dispose();
   const no=buildStreetDecals(visualPlan(1),libraryDouble());await no.ready;assert.equal(no.frameStats().missingArt,1);assert.equal(no.frameStats().rendered,0);no.dispose();
  });
  test('supported XB3 batches use finite surface matrices, one draw/cell/pool, zero shadows, owned disposal',async()=>{
