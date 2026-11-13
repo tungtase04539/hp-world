@@ -1,0 +1,277 @@
+{
+ "version": 1,
+ "package": "D9",
+ "schema": "XD4 species.json subset; LOD radii/card multipliers = XD4 `lod` block",
+ "consumers": [
+  "XB6",
+  "M1",
+  "M2"
+ ],
+ "species": [
+  {
+   "id": "ds_phi_lao",
+   "vi": "phi lao",
+   "sci": "Casuarina equisetifolia",
+   "role": "beach belts behind the sand, windbreak rows on fields, hill slopes facing the sea",
+   "habit": "evergreen, wispy drooping grey-green twigs; no seasonal change",
+   "dims": {
+    "height": [
+     8,
+     18
+    ],
+    "crownBase": [
+     2.5,
+     5
+    ],
+    "crownRadius": [
+     1.8,
+     3.5
+    ]
+   },
+   "trunk": {
+    "dbh": [
+     0.2,
+     0.45
+    ],
+    "barkTex": "bark_sau (reuse, tint #6B5A4A)",
+    "lean": [
+     0,
+     8
+    ],
+    "leanAway": "wind lean away from the sea (NE) on the beach belt"
+   },
+   "cards": {
+    "atlas": [
+     "ds_card_casuarina"
+    ],
+    "cardSize": [
+     1,
+     1.4
+    ],
+    "nearCards": [
+     70,
+     120
+    ],
+    "midCards": [
+     20,
+     30
+    ],
+    "orient": "hanging (cards tilted 60–80° from horizontal)"
+   },
+   "translucency": 0.3,
+   "wind": {
+    "amp": 0.35,
+    "freq": 0.5,
+    "flutter": 0.8
+   },
+   "placement": [
+    "beach_belt",
+    "field_windbreak",
+    "hill_seaward",
+    "median_s6"
+   ],
+   "groundUnder": "ground.needle_litter"
+  },
+  {
+   "id": "ds_thong",
+   "vi": "thông",
+   "sci": "Pinus sp. (planted hill pine)",
+   "role": "dominant on the Đồ Sơn hills (Vạn Hoa, Bảo Đại hill, Tường Long hill), around villas",
+   "habit": "evergreen, rounded-irregular crown when old",
+   "dims": {
+    "height": [
+     8,
+     20
+    ],
+    "crownBase": [
+     3,
+     8
+    ],
+    "crownRadius": [
+     2.5,
+     5
+    ]
+   },
+   "trunk": {
+    "dbh": [
+     0.25,
+     0.6
+    ],
+    "barkTex": "bark_xacu (reuse, tint #5E4A3A)",
+    "lean": [
+     0,
+     10
+    ]
+   },
+   "cards": {
+    "atlas": [
+     "ds_card_pine"
+    ],
+    "cardSize": [
+     0.9,
+     1.2
+    ],
+    "nearCards": [
+     90,
+     150
+    ],
+    "midCards": [
+     24,
+     36
+    ],
+    "orient": "outward dome with layered tufts"
+   },
+   "translucency": 0.2,
+   "wind": {
+    "amp": 0.2,
+    "freq": 0.3,
+    "flutter": 0.3
+   },
+   "placement": [
+    "hill_wood",
+    "villa_garden",
+    "temple_yard"
+   ],
+   "groundUnder": "ground.needle_litter"
+  },
+  {
+   "id": "ds_dua",
+   "vi": "dừa",
+   "sci": "Cocos nucifera",
+   "role": "accent in resort gardens and promenade planters only (low share — northern coast)",
+   "habit": "evergreen palm",
+   "dims": {
+    "height": [
+     6,
+     14
+    ],
+    "crownRadius": [
+     3,
+     4.5
+    ]
+   },
+   "trunk": {
+    "dbh": [
+     0.25,
+     0.35
+    ],
+    "barkTex": "bark_palm",
+    "curve": [
+     0,
+     15
+    ]
+   },
+   "cards": {
+    "atlas": [
+     "ds_card_coconut_frond"
+    ],
+    "frondCount": [
+     14,
+     20
+    ],
+    "frondLen": [
+     3.5,
+     5
+    ]
+   },
+   "translucency": 0.3,
+   "wind": {
+    "amp": 0.4,
+    "freq": 0.4,
+    "flutter": 0.6
+   },
+   "placement": [
+    "resort_garden",
+    "promenade_planter"
+   ],
+   "share": "max 10 % of trees within 200 m of the promenade"
+  },
+  {
+   "id": "ds_dua_dai",
+   "vi": "dứa dại",
+   "sci": "Pandanus tectorius",
+   "role": "shrub clumps on rocky headlands and the back of beaches",
+   "dims": {
+    "height": [
+     1.5,
+     4
+    ],
+    "crownRadius": [
+     1,
+     2.5
+    ]
+   },
+   "cards": {
+    "atlas": [
+     "ds_card_pandanus"
+    ],
+    "kind": "crossed cards ×3"
+   },
+   "placement": [
+    "headland",
+    "beach_back"
+   ]
+  },
+  {
+   "id": "ds_muong_bien",
+   "vi": "muống biển",
+   "sci": "Ipomoea pes-caprae",
+   "role": "creeping ground cover on dry sand above the wrack line, flowers May–Oct",
+   "dims": {
+    "height": [
+     0.05,
+     0.15
+    ],
+    "patchRadius": [
+     1,
+     4
+    ]
+   },
+   "cards": {
+    "atlas": [
+     "ds_card_morning_glory"
+    ],
+    "kind": "flat ground cards, alpha-tested, 0.02 m above sand"
+   },
+   "placement": [
+    "beach_upper"
+   ],
+   "tiers": "T3/T2 only within 60 m; T2M 30 m; T1 none (baked into sand albedo variation)"
+  },
+  {
+   "id": "ds_keo",
+   "vi": "keo lá tràm",
+   "sci": "Acacia auriculiformis",
+   "role": "roadside plantation strips and pond banks on the corridor",
+   "reuse": "XD4 \"lop\" kit with leaf tint #5E7A3A and narrower crown (×0.8)",
+   "dims": {
+    "height": [
+     6,
+     14
+    ]
+   },
+   "placement": [
+    "field_edge",
+    "pond_bank"
+   ]
+  },
+  {
+   "id": "bang",
+   "vi": "bàng (XD4)",
+   "role": "already in XD4 — also the main seafront shade tree (sea almond); seasonal red per XD4 table",
+   "placement": [
+    "promenade",
+    "median_s5",
+    "median_s6"
+   ]
+  }
+ ],
+ "seasonal": "ds_muong_bien flowers May–Oct; bàng red per XD4; phi lao/thông evergreen (no change)",
+ "placementRules": {
+  "beach_belt": "ds_phi_lao 2.5–4 m spacing, 3–8 rows, 15–40 m deep behind the dry sand, gaps at stairs/paths",
+  "hill_wood": "ds_thong 0.6 + ds_phi_lao 0.3 + bang 0.1, density 1 tree / 30 m²; laterite cuts bare",
+  "field_windbreak": "ds_phi_lao single rows",
+  "headland": "ds_dua_dai clumps + ds_thong on top",
+  "promenade": "bang 0.6 + ds_phi_lao 0.3 + ds_dua 0.1 every 10 m in the kerb strip"
+ }
+}

@@ -23,12 +23,12 @@ const START = at('2026-11-20T07:30:00+07:00');
 const CLOSE = START + 18.5 * 60000;
 const FULL = ['banner','board','bunting','flag','photo_frame','stage','stall_a','stall_b'];
 const source = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
-function fakeCanvas() {
+function fakeCanvas(emWidth) {
   const commands = [];
   const ctx = new Proxy({}, {
     get(target, key) {
       if (key in target) return target[key];
-      if (key === 'measureText') return s => ({width: [...s].length * 14, actualBoundingBoxAscent: 26, actualBoundingBoxDescent: 7});
+      if (key === 'measureText') return s => ({width: [...s].length * (emWidth ? Number(/([\d.]+)px/.exec(target.font)[1]) * emWidth : 14), actualBoundingBoxAscent: 26, actualBoundingBoxDescent: 7});
       return (...args) => { commands.push([key, ...args]); };
     },
     set(target, key, value) { commands.push(['set', key, value]); target[key] = value; return true; }
@@ -264,4 +264,94 @@ test('NQ11 every textured prop faces into the yard', async () => {
   const L = yardLayout(SITE), c = SITE.yard.centre, D = Math.PI / 180;
   for (const [name, s] of Object.entries({ photo: L.photo, stage: L.stage, board: L.display, stall_a: L.stalls[0], stall_b: L.stalls[1] }))
     assert.ok(Math.sin(s.yaw * D) * (c.x - s.x) + Math.cos(s.yaw * D) * (c.z - s.z) > 0, name + ' faces out of the yard');
+});
+
+function paintedLabels(canvas) {
+  const labels = [], style = {};
+  let background;
+  for (const [op, ...args] of canvas.commands) {
+    if (op === 'set') style[args[0]] = args[1];
+    if (op === 'fillRect') background = { colour: style.fillStyle, rect: args };
+    if (op === 'fillText') labels.push({ text: args[0], x: args[1], y: args[2], maxWidth: args[3],
+      colour: style.fillStyle, font: style.font, background });
+  }
+  return labels;
+}
+function contrast(a, b) {
+  const luminance = hex => {
+    const rgb = hex.slice(1).match(/../g).map(v => parseInt(v, 16) / 255)
+      .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+  };
+  const pair = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (pair[1] + .05) / (pair[0] + .05);
+}
+function cardHeight(api, index) {
+  const p = api.group.getObjectByName('nq_yard_atlas').geometry.attributes.position;
+  const ys = Array.from({length: 36}, (_, j) => p.getY(index * 36 + j));
+  return Math.max(...ys) - Math.min(...ys);
+}
+
+test('NQ11FU school name stays complete on one legible cream-on-teal line in both languages', async t => {
+  const { paintYardAtlas, YARD } = await import('../../js/nq/tex/banner.js');
+  const raw = JSON.parse(source('content/nq/yard.json'));
+  let rect;
+  for (const lang of ['vi', 'en']) {
+    // Unlike the tiny default Node metric, this exercises wrapping at 80 px.
+    const cv = fakeCanvas(.65); paintYardAtlas(cv.getContext('2d'), YARD, lang);
+    const labels = paintedLabels(cv), school = labels.filter(row => row.background.rect[0] === 1024 && row.background.rect[1] === 0);
+    assert.equal(school.length, 1, lang + ' school name must use one line');
+    assert.equal(school[0].text, raw.school_name[lang], 'no dropped word or truncation');
+    assert.equal(school[0].colour, '#fff1cd'); assert.equal(school[0].background.colour, '#174c4c');
+    assert.ok(contrast(school[0].colour, school[0].background.colour) >= 4.5);
+    const font = Number(/([\d.]+)px/.exec(school[0].font)[1]);
+    assert.ok([...school[0].text].length * font * .65 <= school[0].maxWidth);
+    rect = school[0].background.rect;
+    t.diagnostic('NQ11FU_CONTRAST school_name ' + lang + ' ' + contrast(school[0].colour, school[0].background.colour));
+  }
+  const { api } = open();
+  try {
+    const height = cardHeight(api, 2);
+    assert.ok(height >= .69, 'school name card is about 0.7 m tall');
+    assert.ok(Math.abs((rect[2] / rect[3]) / (4.8 / height) - 1) < .05, 'cell preserves lettering proportions');
+    const atlas = api.group.getObjectByName('nq_yard_atlas'), uv = atlas.geometry.attributes.uv, image = atlas.material.map.image;
+    const xs = [], ys = [];
+    for (let j = 72; j < 108; j++) { xs.push(uv.getX(j) * image.width); ys.push((1 - uv.getY(j)) * image.height); }
+    for (const [actual, expected] of [[Math.min(...xs), rect[0]], [Math.max(...xs), rect[0] + rect[2]],
+      [Math.min(...ys), rect[1]], [Math.max(...ys), rect[1] + rect[3]]]) {
+      assert.ok(Math.abs(actual - expected) < .001, 'school card samples exactly its painted atlas cell');
+    }
+  }
+  finally { api.dispose(); }
+});
+
+test('NQ11FU flower titles have a taller cream card with readable contrast', async t => {
+  const { paintYardAtlas, YARD } = await import('../../js/nq/tex/banner.js');
+  const raw = JSON.parse(source('content/nq/yard.json'));
+  for (const lang of ['vi', 'en']) {
+    const cv = fakeCanvas(.65); paintYardAtlas(cv.getContext('2d'), YARD, lang);
+    const flower = paintedLabels(cv).filter(row => row.background.rect[0] === 0 && row.background.rect[1] === 512);
+    assert.equal(flower.length, 1); assert.equal(flower[0].text, raw.flower_title[lang]);
+    assert.equal(flower[0].background.colour, '#fff1cd', 'cream awning label fill');
+    assert.ok(contrast(flower[0].colour, flower[0].background.colour) >= 4.5);
+    t.diagnostic('NQ11FU_CONTRAST flower_title ' + lang + ' ' + contrast(flower[0].colour, flower[0].background.colour));
+  }
+  const { api } = open();
+  try { for (const index of [5, 6]) assert.ok(cardHeight(api, index) >= .48, 'both awning cards are taller'); }
+  finally { api.dispose(); }
+});
+
+test('NQ11FU stalls leave the stage front visible from eye level at the yard centre', async () => {
+  const { yardLayout } = await import('../../js/nq/yard/decor.js');
+  const { api } = open(3), st = yardLayout(SITE).stage, a = st.yaw * Math.PI / 180;
+  try {
+    api.group.updateMatrixWorld(true);
+    const origin = new THREE.Vector3(SITE.yard.centre.x, (SITE.groundY ?? 2) + 1.65, SITE.yard.centre.z);
+    for (const x of [-2.5, -1.25, 0, 1.25, 2.5]) {
+      const end = new THREE.Vector3(st.x + x * Math.cos(a) + 1.53 * Math.sin(a), (SITE.groundY ?? 2) + .5,
+        st.z - x * Math.sin(a) + 1.53 * Math.cos(a));
+      const ray = new THREE.Raycaster(origin, end.clone().sub(origin).normalize(), 0, origin.distanceTo(end) - .02);
+      assert.equal(ray.intersectObject(api.group, true).length, 0, 'stage front blocked at lateral offset ' + x);
+    }
+  } finally { api.dispose(); }
 });
