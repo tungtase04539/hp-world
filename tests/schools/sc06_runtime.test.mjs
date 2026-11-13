@@ -10,6 +10,7 @@ const {parseCeremonyTable} = await import('../../js/nq/shared/ceremony.js');
 const {RULES} = await import('../../js/gfx/subsys.js');
 const {scanJsLiterals} = await import('../../tools/check_i18n_js.mjs');
 const {BRAND_WATCH} = await import('../../js/brands.js');
+const {contentTable} = await import('../../js/shared/ui_text.js');
 const root = new URL('../../', import.meta.url);
 const ownURL = new URL('js/schools/index.js', root);
 let api;
@@ -21,7 +22,7 @@ try {api = await import(ownURL.href);} catch (error) {
       debug:()=>({sliceVertsMax:0,sliceMsMax:0,merges:0,colliders:0,signSlots:0}),resident:()=>[],dispose(){}})};
 }
 const {STREAM, CALL_CAP, SLICE_VERTS, SLICE_MS, initSchools} = api;
-const decorTable = JSON.parse(fs.readFileSync(new URL('content/schools/decor.json', root)));
+const decorTable = contentTable(JSON.parse(fs.readFileSync(new URL('content/schools/decor.json', root))), 'content/schools/decor.json');
 const ceremonyTable = parseCeremonyTable(JSON.parse(fs.readFileSync(new URL('content/nq/ceremony.json', root))));
 const before = Date.parse('2026-11-12T23:59:30+07:00'), midnight = before + 30000;
 const levels = ['mn','th','thcs','thpt','lc','voc'];
@@ -56,7 +57,7 @@ function setup(tier = 3, {cluster=false, realClock=false, sliceClock, rows=schoo
   const viewer = {x:rows[0]?.gate.x ?? 0,z:rows[0]?.gate.z ?? 0};
   let wall = before;
   const clockSamples = [];
-  const names=Object.fromEntries(rows.map((s,i)=>[s.id,{vi:'SCHOOL '+i,en:'SCHOOL '+i}]));
+  const names=contentTable(Object.fromEntries(rows.map((s,i)=>[s.id,{vi:'SCHOOL '+i,en:'SCHOOL '+i}])), 'content/schools/names.json');
   const deps={scene,tier,schools:rows,names,lang:'vi',decorTable,ceremonyTable,viewer:()=>viewer,
     anchors:anchors ?? [{id:'anchor_a',gate:{x:20,z:-10,th:0,w:6}},{id:'anchor_b',gate:{x:150,z:-10,th:0,w:5}},
       {id:'thptnq',gate:{x:0,z:-30,th:0,w:8}}],
