@@ -473,6 +473,10 @@ async function audit(out, fixtureOnly) {
         rawMeasurementId,rawSha256:sha(rawLine),measurementCount:measured.measurements.length,
         checks:{strictWidthComparisons:measured.measurements.length,defects:defects.length,
           atlasFontsReady:representation==='canvas-atlas'?measured.measurements.every(m=>m.atlasStats?.fontLoaded):null},missing:measured.missing||[]};
+      if(!appReady&&loadedContent.some(t=>t==='Opening the story…'||t==='Đang mở truyện…')){
+        row.state={...state,storyActivation:cell.storyActivation};
+        row.coverageReason='Expanded production story still displays pending copy. phone/quests.js story() needs game.mountStory; that function is installed only by ui/story3.js createStoryUI, reached through the legacy notebook. The lean phone HUD hides its launcher and has no solo UI path to the desktop Other activities menu. Profile state/query flags do not install a function.';
+      }
       if(factProbe){
         row.state={...state,factProbe};
         if(!factProbe.complete)row.coverageReason='Normal Sổ entry opened and its real .so16-prose text was measured; requested facts[] has no matching visible text node. js/v2/so_view.js renderDetail reads row.body/brief or authored value.body, never facts[]. Profile entry confirmation cannot change that consumer.';
@@ -520,13 +524,25 @@ async function audit(out, fixtureOnly) {
       }
     }
     async function expandPhoneDetails(page,cell,app,surface) {
+      const visited=new Set();
       for(let index=0;index<128;index++){
-        const summaries=page.locator('#phone details:not([open]) > summary');let control=null;
-        for(let i=0;i<await summaries.count();i++)if(await summaries.nth(i).isVisible()){control=summaries.nth(i);break;}
+        const summaries=page.locator('#phone details > summary');let control=null;
+        for(let i=0;i<await summaries.count();i++)if(!visited.has(i)&&await summaries.nth(i).isVisible()&&
+          await summaries.nth(i).evaluate(s=>!s.parentElement.open)){visited.add(i);control=summaries.nth(i);break;}
         if(!control)return;
         const label=await control.innerText();await control.scrollIntoViewIfNeeded();await control.click();
-        await waitForAppContent(page);
+        const canMountStory=await page.evaluate(()=>typeof window.__nybhGame.mountStory==='function');
+        if(canMountStory)await waitForAppContent(page);
+        else await page.waitForFunction(()=>{
+          // The tour's ordinary fetch can settle; the absent story integration
+          // cannot. Capture retains its visible pending text as a failure.
+          const progress=document.querySelector('#phone .u3-tour-progress');
+          return !progress||!/Opening stamp book…|Đang mở sổ tem…/.test(progress.innerText);
+        },null,{timeout:30000});
         await scrollCapture(page,cell,surface+'/expanded-'+index,'#phone',{app,summary:label,state:'Normal visible details/summary activation in this tab'});
+        // Preserve the failed open state above, then close it with its summary
+        // so an unreachable story does not obscure the other actual sections.
+        if(!canMountStory&&await control.evaluate(s=>!!s.parentElement.querySelector('.u3-quest-story')))await control.click();
       }
       throw Error('More than 128 expandable sections: '+app);
     }
@@ -629,10 +645,12 @@ async function audit(out, fixtureOnly) {
         // detached component. The notebook's real Open scene button owns this.
         const storySurface='phone:quests/story-activation';cell.expected.push(storySurface);
         cell.storyActivation={before:cell.readinessHooks.mountStory,
-          controls:['#btnQuest3','#v2-story-book details[data-group="s_tuan_dau_linh"] > summary',
+          controls:['#hud-pc-menu → Other activities','#v2-story-book details[data-group="s_tuan_dau_linh"] > summary',
             '#v2-story-book [data-quest-id="story.1.1"] button'],fixture:'Existing fresh solo profile; no story definition, clock, gameplay state or function changed'};
         try{
-          await page.locator('#btnQuest3').scrollIntoViewIfNeeded();await page.locator('#btnQuest3').click();
+          if(view.width!==1920)throw Error('Phone HUD has no visible Other activities menu; #btnQuest3 is inside CSS-hidden #hud-right (lean-hud.css). No profile/query consumer mounts the embedded legacy story.');
+          await page.keyboard.press('Escape');await page.locator('#hud-pc-menu[open]').waitFor({state:'visible',timeout:10000});
+          await page.locator('#hud-pc-menu').getByRole('button',{name:locale==='en'?'Other activities':'Nhiệm vụ khác',exact:true}).click();
           await page.locator('#v2-story-book').waitFor({state:'visible',timeout:45000});
           const group=page.locator('#v2-story-book details[data-group="s_tuan_dau_linh"]');
           if(await group.getAttribute('open')===null)await group.locator(':scope > summary').click();
@@ -645,8 +663,10 @@ async function audit(out, fixtureOnly) {
           Object.assign(cell.readinessHooks,await page.evaluate(()=>({mountStory:typeof window.__nybhGame.mountStory,mountResidentGuide:typeof window.__nybhGame.mountResidentGuide})));
         }catch(error){
           cell.storyActivation.error=error.message.split('\n')[0];
+          const shot='story-unavailable-'+locale+'-'+view.width+'.jpg';
+          await page.screenshot({path:path.join(out,shot),type:'jpeg',quality:65,scale:'css'});
           report.coverage.push({cell:id,surface:storySurface,locale,viewport:view,representation:'dom',selectors:cell.storyActivation.controls,
-            status:'coverage-failure',elements:0,loadedContent:[],state:cell.storyActivation,
+            status:'coverage-failure',elements:0,loadedContent:[],state:cell.storyActivation,screenshot:shot,
             coverageReason:'Normal story notebook activation failed: '+cell.storyActivation.error});
           await page.keyboard.press('Escape');
         }
