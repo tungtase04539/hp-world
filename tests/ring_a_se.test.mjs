@@ -223,14 +223,15 @@ test('R1d budget aggregation preserves p95, max, sum and both reference ratios',
   }
 });
 
-test('R1d fails closed on null dimensions emitted by the shared cell path', async () => {
+test('R1d accepts resolved dimensions and rejects corrupted collision and plan dimensions', async () => {
   assert.equal(typeof driver.validateCell, 'function');
-  const {default: os} = await import('node:os');
   const {default: path} = await import('node:path');
+  const {gzipSync} = await import('node:zlib');
   const {processCell} = await import('../tools/gfx/ring_lib/cell.mjs');
+  const {decodeCityxDocument} = await import('../tools/gfx/cityx_schema.mjs');
   const {shape} = await import('../tools/gfx/xb1_lib/geometry.mjs');
   const {frontage, roadIndex} = await import('../js/gfx/kits/signature.js');
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'r1d-invalid-cell-'));
+  const temporary = fs.mkdtempSync(new URL('./fixtures/ring_a_se/.cell-', import.meta.url));
   try {
     const rowsDir = path.join(temporary, 'rows'), contextDir = path.join(temporary, 'contexts'), dir = path.join(temporary, 'cell');
     fs.mkdirSync(rowsDir); fs.mkdirSync(contextDir);
@@ -242,6 +243,16 @@ test('R1d fails closed on null dimensions emitted by the shared cell path', asyn
     fs.writeFileSync(path.join(rowsDir, '4,0.ndjson'), JSON.stringify(row) + '\n');
     await processCell({key: '4,0', rowsDir, contextDir, ringData: new URL('../tools/data/ring', import.meta.url).pathname, workDir: dir, retain: true});
     const manifest = fs.readFileSync(path.join(dir, 'manifest.json'));
+    assert.doesNotThrow(() => driver.validateCell(dir, '4,0'));
+    const tile = JSON.parse(manifest).tiles[0];
+    const file = path.join(dir, tile.file);
+    const document = decodeCityxDocument(JSON.parse(gunzipSync(fs.readFileSync(file))));
+    assert.ok(document.buildings.every(b => Number.isFinite(b[1]) && b[1] > 0));
+    assert.ok(document.kit.plan.every(p => Number.isFinite(p.height) && Number.isInteger(p.floors) && p.floors >= 1));
+    document.buildings[0][1] = null;
+    document.kit.plan[0].height = null;
+    document.kit.plan[0].floors = null;
+    fs.writeFileSync(file, gzipSync(JSON.stringify(document)));
     assert.throws(() => driver.validateCell(dir, '4,0'), error => {
       assert.equal(error.ringFailure.key, '4,0');
       assert.ok(error.ringFailure.errors.some(e => e.includes('TUPLE: building')));
