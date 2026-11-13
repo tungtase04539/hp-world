@@ -7,7 +7,8 @@ import {buildRoadGraph,edgePoint} from '../../js/roadgraph.js';
 import {directionAllowed} from '../../js/traffic_rules.js';
 import {separateCarriageways} from '../../js/traffic_lanes.js';
 import {createJunctionControl} from '../../js/traffic_control.js';
-const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
+// The numeric turning-court fixture predates TRSIG's three Opera signals.
+const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OWNER_SIGNALS:[],OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
 const graph=buildRoadGraph(ROADS_DT,{radius:1588,margin:60,groundLevel:2.11,junctions:net.junctions});separateCarriageways(graph);
 const jc=createJunctionControl(graph,net),closed=[...jc.closedRoundabouts];
 test('only a complete one-way ring within one controller gets the closed-ring policy',()=>{
