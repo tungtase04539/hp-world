@@ -1,3 +1,8 @@
+## 2026-11-13 CIFIX61 — giới hạn source guard SEVb theo phạm vi của tính năng
+
+- `sevb_shelter.test.mjs` từng diff toàn bộ `js/` và `server/src/` từ base SEVb, nên NX199 thêm UI tiếng Việt đúng TASK 5 vẫn làm assertion cấm literal SEVb đỏ. Phạm vi kiểm phải là đủ 15 tệp production của SEVb (`eb1d0897241`); giữ nguyên regex, kiểm BRAND_WATCH/timer và kiểm toàn bộ nguồn shelter không dùng clock/random/fetch/timer.
+- Regression `tests/v2/cifix61_sevb_scope.test.mjs` chạy nguyên guard hiện có trên Git fixture riêng trong worktree: UI NX199 ngoài phạm vi được chấp nhận, 45 đối chứng literal/brand/interval trên đủ 15 tệp và bốn đối chứng bất định của shelter vẫn bị bắt. Tự nạp register đầu tệp; chạy được cả plain Node và `--import`. Bằng chứng ngoại lệ sửa test sai và trước/sau: `docs/CIFIX61_REPORT.md`.
+
 ## 2026-11-13 CIFIX60 — tách chính sách gate lịch sử khỏi allowance đã prune
 
 - NX211 (được merge cùng NX211F) chủ đích prune 99 gap đã bảo vệ và gắn lý do ngoại lệ có dẫn chứng; `gaps.json` là ratchet hiện tại, không còn là ảnh chụp 210 hàng để đo số resolved tích lũy của từng gói. Không khôi phục allowance hoặc bỏ strict-resolved để chữa assertion lịch sử.
