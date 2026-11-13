@@ -284,9 +284,90 @@ export function makeLakeCover() {
   texture.magFilter = texture.minFilter = THREE.LinearFilter;
   texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.generateMipmaps = false; texture.needsUpdate = true;
+  // Retain the 2 m raster for diagnostics; fragment ownership uses the exact
+  // same Float32 ring segments on every ground, including late HLOD/CITYX.
+  const edges = [], lakes = [];
+  for (const lake of [...WATER_MP, ...WATER_LAKE_IDX.map(i => WATER[i])]) {
+    const start = edges.length / 4;
+    for (const ring of [lake.pts, ...(lake.holes || [])]) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) edges.push(...ring[j], ...ring[i]);
+    lakes.push({ start, count: edges.length / 4 - start,
+      box: [Math.min(...lake.pts.map(p=>p[0]))-40, Math.min(...lake.pts.map(p=>p[1]))-40,
+        Math.max(...lake.pts.map(p=>p[0]))+40, Math.max(...lake.pts.map(p=>p[1]))+40] });
+  }
+  const segments = new THREE.DataTexture(new Float32Array(edges), edges.length / 4, 1, THREE.RGBAFormat, THREE.FloatType);
+  segments.magFilter = segments.minFilter = THREE.NearestFilter;
+  segments.generateMipmaps = false; segments.needsUpdate = true;
+  const placeholder = new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1,THREE.RGBAFormat);
+  placeholder.needsUpdate = true;
+  texture.userData.lakeBand = { segments, lakes,
+    neighbour: { value: placeholder }, neighbourOn: { value: 0 }, neighbourUV: { value: new THREE.Vector4() } };
   return texture;
 }
+
+// CPU evaluation reads the GPU's actual segment bytes, including hole parity.
+export function lakeCoverDistance(texture, x, z) {
+  const { segments, lakes } = texture.userData.lakeBand, data = segments.image.data;
+  let distance = 40;
+  for (const {start, count, box} of lakes) {
+    if (x < box[0] || z < box[1] || x > box[2] || z > box[3]) continue;
+    let inside = false, d2 = 1600;
+    for (let k = start * 4; k < (start + count) * 4; k += 4) {
+      const ax=data[k], az=data[k+1], bx=data[k+2], bz=data[k+3], dx=bx-ax, dz=bz-az;
+      const t=Math.max(0, Math.min(1, ((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz || 1)));
+      d2=Math.min(d2, (x-ax-t*dx)**2+(z-az-t*dz)**2);
+      if ((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax) inside=!inside;
+    }
+    distance=Math.min(distance, (inside?-1:1)*Math.sqrt(d2));
+  }
+  return distance;
+}
+function lakeDistanceGLSL(texture) {
+  return `uniform sampler2D tWlakeEdges;
+float wlakeSD(vec2 p) {
+  float sd = 40.0;
+  ${texture.userData.lakeBand.lakes.map(({start,count,box})=>`
+  if (p.x >= ${box[0].toFixed(6)} && p.y >= ${box[1].toFixed(6)} && p.x <= ${box[2].toFixed(6)} && p.y <= ${box[3].toFixed(6)}) {
+    bool inside = false; float d2 = 1600.0;
+    for (int k = ${start}; k < ${start+count}; k++) {
+      vec4 e = texelFetch(tWlakeEdges, ivec2(k, 0), 0);
+      vec2 ab = e.zw-e.xy, ap = p-e.xy;
+      float t = clamp(dot(ap,ab)/max(dot(ab,ab),1e-12),0.0,1.0);
+      vec2 delta = ap-t*ab; d2 = min(d2,dot(delta,delta));
+      if ((e.y > p.y) != (e.w > p.y) && p.x < (e.z-e.x)*(p.y-e.y)/(e.w-e.y)+e.x) inside = !inside;
+    }
+    sd = min(sd, (inside?-1.0:1.0)*sqrt(d2));
+  }`).join('\n')}
+  return sd;
+}\n`;
+}
+// Both sides use this colour at the 13 m ownership cut. The original ground
+// returns smoothly over 8 m (four diagnostic texels), rather than at a polygon.
+const LAKE_GROUND_COLOUR = `
+vec3 wlakeGroundColour(vec3 original, vec3 neighbour, float d, vec2 p) {
+  float handoff = smoothstep(13.0, 21.0, d);
+  vec3 col = mix(neighbour, original, handoff);
+  float bank = (1.0-smoothstep(0.0, 1.8, d))*smoothstep(-4.0, -1.5, d);
+  float grain = 0.5+0.5*sin(p.x*7.1)*sin(p.y*9.3);
+  vec3 mud = mix(vec3(0.17, 0.20, 0.12), vec3(0.26, 0.25, 0.19), smoothstep(-0.6, 1.0, d));
+  return mix(col, mud*(0.93+grain*0.14), bank*0.85);
+}
+`;
 export function coverLakeGround(mesh, texture, patch = false) {
+  const band = texture.userData.lakeBand;
+  if (mesh.name === 'horizon_ground' && mesh.material.map) {
+    // Borrow the real neighbour texture and infer its world UV transform from
+    // the loaded geometry; no second asset request or hard-coded map extent.
+    const p=mesh.geometry.attributes.position, uv=mesh.geometry.attributes.uv;
+    let sx, sz;
+    for (let i=1; i<p.count && (sx===undefined || sz===undefined); i++) {
+      if (p.getX(i)!==p.getX(0)) sx=(uv.getX(i)-uv.getX(0))/(p.getX(i)-p.getX(0));
+      if (p.getZ(i)!==p.getZ(0)) sz=(uv.getY(i)-uv.getY(0))/(p.getZ(i)-p.getZ(0));
+    }
+    if (sx!==undefined && sz!==undefined) {
+      band.neighbour.value=mesh.material.map; band.neighbourOn.value=1;
+      band.neighbourUV.value.set(sx,sz,uv.getX(0)-p.getX(0)*sx,uv.getY(0)-p.getZ(0)*sz);
+    }
+  }
   for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
     if (material.userData.wlakeCover === texture) continue;
     const prior = material.onBeforeCompile, priorKey = material.customProgramCacheKey();
@@ -295,15 +376,48 @@ export function coverLakeGround(mesh, texture, patch = false) {
     material.onBeforeCompile = (shader, renderer) => {
       prior.call(material, shader, renderer);
       shader.uniforms.tWlakeCover = { value: texture };
+      shader.uniforms.tWlakeEdges = { value: band.segments };
+      shader.uniforms.tWlakeNeighbour = band.neighbour;
+      shader.uniforms.uWlakeNeighbourOn = band.neighbourOn;
+      shader.uniforms.uWlakeNeighbourUV = band.neighbourUV;
       shader.vertexShader = 'varying vec2 vWlakeXZ;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
         '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
-      // Complementary comparisons, no depth/dither/alpha exception in L+B.
-      shader.fragmentShader = 'uniform sampler2D tWlakeCover;\nvarying vec2 vWlakeXZ;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        if (max(abs(vWlakeXZ.x), abs(vWlakeXZ.y)) < 2048.0 && texture2D(tWlakeCover, vWlakeXZ / 4096.0 + 0.5).r ${patch ? '>=' : '<'} ${(128 + WLAKE_COVER_LIMIT * 3).toFixed(1)} / 255.0) discard;`);
+      // Complementary analytic comparisons, no depth/dither exception in L+B.
+      shader.fragmentShader = 'varying vec2 vWlakeXZ;\nuniform sampler2D tWlakeNeighbour;\nuniform float uWlakeNeighbourOn;\nuniform vec4 uWlakeNeighbourUV;\n'
+        + lakeDistanceGLSL(texture) + LAKE_GROUND_COLOUR + shader.fragmentShader
+          .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        float wlakeD = wlakeSD(vWlakeXZ);
+        if (wlakeD ${patch ? '>=' : '<'} ${WLAKE_COVER_LIMIT.toFixed(1)}) discard;`)
+          .replace('#include <alphamap_fragment>', `
+        if (wlakeD < 21.0) {
+          vec3 neighbour = texture2D(tWlakeNeighbour, vWlakeXZ*uWlakeNeighbourUV.xy+uWlakeNeighbourUV.zw).rgb;
+          neighbour = mix(diffuseColor.rgb, neighbour, uWlakeNeighbourOn);
+          diffuseColor.rgb = wlakeGroundColour(diffuseColor.rgb, neighbour, wlakeD, vWlakeXZ);
+        }
+        #include <alphamap_fragment>`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlaker-cover-v1-' + (patch ? 'patch' : 'other');
+    material.customProgramCacheKey = () => priorKey + '|wlakerf-analytic-v2-' + (patch ? 'patch' : 'other');
     material.needsUpdate = true;
   }
+}
+export function coverLakeWater(material, texture) {
+  // The elevated Tam Bạc material inherits this callback from the main water.
+  if (material.onBeforeCompile.lakeCover === texture) return;
+  const prior=material.onBeforeCompile, key=material.customProgramCacheKey();
+  material.onBeforeCompile=(shader,renderer)=>{
+    prior.call(material,shader,renderer);
+    shader.uniforms.tWlakeEdges={value:texture.userData.lakeBand.segments};
+    shader.fragmentShader=lakeDistanceGLSL(texture)+shader.fragmentShader
+      .replace('float hpLake = hpIn * hpSh.g;', `float hpLake = hpIn * hpSh.g;
+        float lakeD = wlakeSD(vHpWXZ);
+        if (lakeD < 0.0) { hpDepth = -lakeD; hpLake = 1.0; }
+        // The -1.32 m contour is the zero-height crossing of the 3 m bank.
+        // Keep neighbouring river/canal water outside L on its original path.
+        if (lakeD >= -${(WLAKE_BANK_WIDTH*.44).toFixed(2)} && lakeD < 0.0) discard;`);
+  };
+  material.onBeforeCompile.lakeCover=texture;
+  material.customProgramCacheKey=()=>key+'|wlakerf-water-distance-v1';
+  material.needsUpdate=true;
 }
 
 function lakeRingArea(ring) {
@@ -398,7 +512,8 @@ export function makeLakeBandGeometry(lakes) {
   const vertex = p => {
     const key = p[0].toFixed(6)+','+p[1].toFixed(6);
     if (!vertices.has(key)) {
-      vertices.set(key,positions.length/3); positions.push(p[0],groundHeightNoDeck(p[0],p[1])+.05,p[1]); distances.push(fullLakeSD(p[0],p[1]));
+      const d=fullLakeSD(p[0],p[1]), t=Math.max(0,Math.min(1,(d-5)/6));
+      vertices.set(key,positions.length/3); positions.push(p[0],groundHeightNoDeck(p[0],p[1])+.05-.015*t*t*(3-2*t),p[1]); distances.push(d);
     }
     return vertices.get(key);
   };

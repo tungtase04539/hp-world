@@ -1214,7 +1214,7 @@ export async function buildWorld(scene, prog = () => {}) {
 
   // ---------- WLAKE: one ground owner throughout every lake/island band ----------
   const { WATER_MP, WATER_LAKE_IDX, WATER } = await import('./terrain.js');
-  const { makeLakeCover, coverLakeGround, makeLakeBandGeometry } = await import('./water.js');
+  const { makeLakeCover, coverLakeGround, coverLakeWater, makeLakeBandGeometry } = await import('./water.js');
   const lakeCover = makeLakeCover();
   // Keep watching groups as well as the scene: CITYX ground arrives inside an
   // already populated group; local/HLOD ground may also be attached later.
@@ -1223,6 +1223,7 @@ export async function buildWorld(scene, prog = () => {}) {
     if (watched.has(object)) return;
     watched.add(object);
     if (object.isMesh && !/^ground_wlake_/.test(object.name) && /^(?:ground(?:_|$)|horizon_ground$|cityx_ground$)/.test(object.name)) coverLakeGround(object, lakeCover);
+    if (object.isMesh && object.name === 'water') coverLakeWater(object.material, lakeCover);
     object.addEventListener('childadded', ({ child }) => watchLakeGround(child));
     for (const child of object.children) watchLakeGround(child);
   };
@@ -1249,20 +1250,7 @@ export async function buildWorld(scene, prog = () => {}) {
     g2.computeBoundingSphere();
     const bs = g2.boundingSphere;
     bs.radius = Math.max(bs.radius, Math.hypot(bs.center.x, bs.center.z) - BUILD_RADIUS + 5);
-    const material = luSys.material(), prior = material.onBeforeCompile, key = material.customProgramCacheKey();
-    material.onBeforeCompile = (shader, renderer) => {
-      prior.call(material, shader, renderer);
-      shader.vertexShader = 'attribute float lakeBank;\nvarying vec3 vWlakeBank;\n' + shader.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\nvWlakeBank = vec3(position.x, lakeBank, position.z);');
-      shader.fragmentShader = 'varying vec3 vWlakeBank;\n' + shader.fragmentShader.replace('#include <alphamap_fragment>', `
-        float bankD = vWlakeBank.y;
-        float bankW = (1.0 - smoothstep(0.0, 3.5, bankD)) * smoothstep(-4.0, -1.5, bankD);
-        float grain = 0.5 + 0.5 * sin(vWlakeBank.x * 7.1) * sin(vWlakeBank.z * 9.3);
-        vec3 bankCol = mix(vec3(0.17, 0.20, 0.12), vec3(0.32, 0.30, 0.23), smoothstep(-0.6, 2.0, bankD));
-        diffuseColor.rgb = mix(diffuseColor.rgb, bankCol * (0.93 + grain * 0.14), bankW * 0.85);
-        #include <alphamap_fragment>`);
-    };
-    material.customProgramCacheKey = () => key + '|wlake-sloped-bank-v2';
+    const material = luSys.material();
     const mesh = new THREE.Mesh(g2, material);
     mesh.name = 'ground_wlake_' + name; mesh.receiveShadow = true;
     coverLakeGround(mesh, lakeCover, true);

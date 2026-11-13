@@ -167,7 +167,9 @@ test('WLAKEF corrected Ông Báo probe follows the original attachment projectio
 
 // Exercise the actual world block, including objects added after buildWorld,
 // without booting a browser or substituting a different ownership mask.
+const wlakeFixtures = new Map();
 async function wlakeOwnerFixture(tier) {
+  if (wlakeFixtures.has(tier)) return wlakeFixtures.get(tier);
   const THREE = await import('../lib/three.module.js');
   const source = readFileSync(new URL('../js/world.js', import.meta.url), 'utf8');
   const FINE_BOXES = JSON.parse(source.match(/const FINE_BOXES = ([\s\S]*?);/)[1]);
@@ -183,11 +185,15 @@ async function wlakeOwnerFixture(tier) {
   const waterSource = readFileSync(new URL('../js/water.js', import.meta.url), 'utf8');
   const band = waterSource.split('// ---------- WLAKER lake band ----------')[1]?.split('// ---------- End WLAKER lake band ----------')[0];
   const exports = band ? [...band.matchAll(/export (?:function|const) (\w+)/g)].map(m=>m[1]) : [];
-  const lakeWater = band ? new Function('THREE', 'fullLakeSD', 'groundHeightNoDeck', 'WLAKE_BANK_WIDTH', 'WLAKE_OWNER_BAND',
-    band.replaceAll('export ', '') + '\nreturn {' + exports.join(',') + '};')(THREE,T.fullLakeSD,T.groundHeightNoDeck,3,11) : {};
+  const lakeWater = band ? new Function('THREE', 'fullLakeSD', 'groundHeightNoDeck', 'WLAKE_BANK_WIDTH', 'WLAKE_OWNER_BAND', 'WATER_MP', 'WATER_LAKE_IDX', 'WATER',
+    band.replaceAll('export ', '') + '\nreturn {' + exports.join(',') + '};')(THREE,T.fullLakeSD,T.groundHeightNoDeck,3,11,T.WATER_MP,T.WATER_LAKE_IDX,T.WATER) : {};
   await run(THREE, scene, FINE_BOXES, T.groundHeightNoDeck, { yAt: () => -5 }, { material }, 1600,
     (x, z, colors, i) => { colors.set([.3, .4, .2], i * 3); return T.groundHeightNoDeck(x, z); }, T, lakeWater, tier === 1);
-  const add = name => { const m = new THREE.Mesh(new THREE.PlaneGeometry(4096, 4096), material()); m.name = name; return m; };
+  const add = name => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(4096,4096).rotateX(-Math.PI/2),material()); m.name=name;
+    if(name==='horizon_ground') m.material.map=new THREE.DataTexture(new Uint8Array([48,61,43,255]),1,1,THREE.RGBAFormat);
+    return m;
+  };
   scene.add(add('horizon_ground'));
   const city = new THREE.Group(); city.add(add('cityx_ground')); scene.add(city);
   const local = new THREE.Group(); scene.add(local); local.add(add('ground_local_late'));
@@ -196,11 +202,19 @@ async function wlakeOwnerFixture(tier) {
       fragmentShader: '#include <clipping_planes_fragment>\n#include <alphamap_fragment>\n#include <alphatest_fragment>' };
     mesh.material.onBeforeCompile(shader, {});
     const rule = shader.fragmentShader.match(/texture2D\(tWlakeCover,[\s\S]*?\)\.r\s*(<|>=)\s*([\d.]+)\s*\/\s*255\.0/);
-    return { name: mesh.name, texture: shader.uniforms.tWlakeCover?.value, op: rule?.[1], threshold: Number(rule?.[2]), shader };
+    const analytic = shader.fragmentShader.match(/if \(wlakeD\s*(<|>=)\s*([\d.]+)\) discard/);
+    return { name: mesh.name, texture: shader.uniforms.tWlakeCover?.value, op: analytic?.[1] || rule?.[1],
+      threshold: Number(analytic?.[2] || rule?.[2]), distance: analytic ? lakeWater.lakeCoverDistance : null, shader };
   };
   const patches = [], others = [];
   scene.traverse(o => { if (o.isMesh) (/^ground_wlake_/.test(o.name) ? patches : others).push({ mesh:o, ...compile(o) }); });
-  return { patches, others };
+  const water = add('water');
+  water.material.onBeforeCompile = shader => { shader.fragmentShader += '\nfloat hpDepth=0.0; float hpLake = hpIn * hpSh.g;'; };
+  scene.add(water);
+  const inherited = water.material.onBeforeCompile;
+  const raised = add('water'); raised.material.onBeforeCompile=inherited; scene.add(raised);
+  const waterRules=[compile(water),compile(raised)];
+  const result = { patches, others, lakeWater, waterRules, inherited }; wlakeFixtures.set(tier,result); return result;
 }
 function wlakeTextureByte(texture, x, z) {
   const { data, width, height } = texture.image;
@@ -209,8 +223,10 @@ function wlakeTextureByte(texture, x, z) {
   const at = (i, j) => data[(Math.max(0, Math.min(height - 1, j)) * width + Math.max(0, Math.min(width - 1, i))) * 4];
   return at(ix, iz) * (1-u) * (1-v) + at(ix+1, iz) * u * (1-v) + at(ix, iz+1) * (1-u) * v + at(ix+1, iz+1) * u * v;
 }
-const wlakeDiscard = (rule, x, z) => rule.op === '<' ? wlakeTextureByte(rule.texture, x, z) < rule.threshold
-  : rule.op === '>=' ? wlakeTextureByte(rule.texture, x, z) >= rule.threshold : false;
+const wlakeDiscard = (rule, x, z) => {
+  const d = rule.distance ? rule.distance(rule.texture,x,z) : wlakeTextureByte(rule.texture,x,z);
+  return rule.op === '<' ? d < rule.threshold : rule.op === '>=' ? d >= rule.threshold : false;
+};
 function wlakeTriangleIndex(patches) {
   const cells = new Map(), step = 16;
   for (const patch of patches) {
@@ -260,7 +276,7 @@ test('WLAKER every lake band has exactly one ground owner', async t => {
       }
       rows.push(row);
     }
-    results.push({tier,triangles,layers:others.map(r=>({name:r.name,op:r.op,threshold:r.threshold,width:r.texture?.image.width})),lakes:rows});
+    results.push({tier,triangles,layers:others.map(r=>({name:r.name,op:r.op,threshold:r.threshold,width:r.texture?.image.width,analytic:!!r.distance})),lakes:rows});
     t.diagnostic(JSON.stringify(results.at(-1)));
   }
   if (process.env.WLAKER_OWNER_OUT) {
@@ -271,4 +287,69 @@ test('WLAKER every lake band has exactly one ground owner', async t => {
     assert.ok(r.triangles <= (r.tier===1?14000:16000),`T${r.tier} triangle delta ${r.triangles}`);
     assert.ok(r.layers.every(l=>l.width>=2048),'same lake mask must be at most 2 m per texel on every early/late ground layer');
   }
+});
+
+// Evaluate the colour function taken from the compiled material, with distinct
+// patch/local/HLOD colours. At the ownership cut those inputs must converge;
+// counting owners alone accepted the green/cream fringe on fix/WLAKER.
+test('WLAKERF outer lake handoff has continuous colour and analytic edges', async t => {
+  const rows = [];
+  for (const tier of [1,3]) {
+    const {patches,others,lakeWater,waterRules,inherited} = await wlakeOwnerFixture(tier);
+    assert.ok(patches.length && others.length, 'exercise real patch and early/late ground materials');
+    const all=[...patches,...others];
+    const glsl=all[0].shader.fragmentShader.match(/vec3 wlakeGroundColour\([^]*?\n\}/)?.[0];
+    // This function uses only scalar arithmetic and vector mix/multiply. The
+    // translation keeps its expressions and constants rather than restating
+    // the fade in the test.
+    // The old patch's bank tint has already faded to zero at 3.5 m; at the
+    // 13 m cut it therefore returns the original land-use colour. Let that
+    // real old path reach the metric, so red records the colour jump itself.
+    const body=(glsl ? glsl.slice(glsl.indexOf('{')+1,-1) : 'return original;')
+      .replace(/\b(?:float|vec3)\s+(\w+)\s*=/g,'const $1 =')
+      .replace(/mud\*\(([^;]+?)\)/g,'scale(mud,($1))');
+    const mix=(a,b,v)=>Array.isArray(a)?a.map((q,i)=>q*(1-v)+b[i]*v):a*(1-v)+b*v;
+    const smoothstep=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
+    const colour=new Function('original','neighbour','d','p','mix','vec3','smoothstep','sin','scale',body);
+    const evaluate=(original,neighbour,d,x,z)=>colour(original,neighbour,d,{x,y:z},mix,(...a)=>a,smoothstep,Math.sin,(a,v)=>a.map(q=>q*v));
+    let maxStep=0,maxDistanceError=0,samples=0;
+    const originals=[[.3,.4,.2],[.12,.18,.16],[.7,.65,.42]], neighbour=[.19,.24,.17];
+    for (const lake of lakes()) for (const ring of [lake.pts,...(lake.holes||[])]) for (let i=0;i<ring.length;i++) {
+      const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+      if (length<4) continue;
+      for (const sign of [-1,1]) for (const fraction of [.25,.5,.75]) {
+        const x=a[0]+dx*fraction-sign*dz/length*13,z=a[1]+dz*fraction+sign*dx/length*13,d=T.fullLakeSD(x,z);
+        if (Math.abs(d-13)>.05) continue;
+        const texture=all[0].texture,actual=lakeWater.lakeCoverDistance ? lakeWater.lakeCoverDistance(texture,x,z) : d;
+        maxDistanceError=Math.max(maxDistanceError,Math.abs(actual-d));
+        const inside=evaluate(originals[0],neighbour,actual-.01,x,z);
+        for (const original of originals) {
+          const outside=evaluate(original,neighbour,actual+.01,x,z);
+          maxStep=Math.max(maxStep,...inside.map((q,k)=>Math.abs(q-outside[k])));
+        }
+        samples++;
+      }
+    }
+    assert.ok(samples>100,'sample all outer and island rings, including both narrow-lake banks');
+    assert.ok(maxDistanceError<.001,`analytic GPU segment error ${maxDistanceError} m`);
+    assert.ok(maxStep<.001,`outer-band colour step ${maxStep} linear RGB`);
+    assert.ok(all.every(r=>r.distance && r.shader.fragmentShader.includes('wlakeGroundColour(diffuseColor.rgb, neighbour, wlakeD, vWlakeXZ)')),
+      'every ground must apply the analytic distance and the shared handoff colour');
+    const shared=all[0].shader.uniforms;
+    assert.equal(shared.uWlakeNeighbourOn.value,1,'late real horizon texture activates the shared neighbour colour');
+    for(const rule of all) assert.equal(rule.shader.uniforms.tWlakeNeighbour,shared.tWlakeNeighbour,'all owners borrow the same live neighbour sampler');
+    for(const water of waterRules){
+      assert.equal((water.shader.fragmentShader.match(/float wlakeSD\(/g)||[]).length,1,'main and inherited raised water each compile one distance function');
+      assert.equal((water.shader.fragmentShader.match(/float lakeD =/g)||[]).length,1,'inherited water is not patched twice');
+      assert.ok(water.shader.fragmentShader.includes('hpDepth = -lakeD; hpLake = 1.0;'),'inner water tint follows analytic sdL');
+      assert.ok(water.shader.fragmentShader.includes('if (lakeD >= -1.32 && lakeD < 0.0) discard;'),
+        'the visible inner water line follows the analytic bank contour without cutting neighbouring rivers');
+    }
+    assert.equal(inherited.lakeCover,all[0].texture);
+    // Pixel size is an audit fact, not the ownership oracle.
+    assert.equal(4096/all[0].texture.image.width,2);
+    rows.push({tier,samples,maxStep,maxDistanceError,metresPerTexel:2,handoffWidth:8});
+  }
+  t.diagnostic(JSON.stringify(rows));
+  if(process.env.WLAKER_HANDOFF_OUT){const {writeFileSync}=await import('node:fs');writeFileSync(process.env.WLAKER_HANDOFF_OUT,JSON.stringify(rows,null,2)+'\n');}
 });
