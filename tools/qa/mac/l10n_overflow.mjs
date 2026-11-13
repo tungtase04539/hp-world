@@ -599,7 +599,14 @@ async function audit(out, fixtureOnly) {
         if(await page.locator('.v2-origin-layer .v2-origin').count()){
           await page.locator('.v2-origin-footer > button').click();
           await page.locator('.v2-origin-layer').waitFor({state:'hidden',timeout:30000});
-          const story=page.locator('#v2-story-scene');if(await story.isVisible())await story.getByRole('button',{name:/^(Đóng|Close)$/}).click();
+          // onChosen removes the picker BEFORE its awaited openStory import.
+          // Wait for that actual next surface; a one-shot isVisible check races
+          // the import and lets its dialog intercept the portrait control.
+          const story=page.locator('#v2-story-scene');
+          await story.waitFor({state:'visible',timeout:30000});
+          await story.getByRole('button',{name:/^(Đóng|Close)$/}).click();
+          await story.waitFor({state:'hidden',timeout:10000});
+          cell.onboarding='Origin chosen and its asynchronous chapter-zero scene closed through the existing controls';
         }
         const rotateDismiss=page.locator('#rotateDismiss');
         if(await rotateDismiss.isVisible()){await rotateDismiss.click();cell.portraitPrompt='Existing Keep portrait control activated after onboarding';}
