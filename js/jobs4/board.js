@@ -18,7 +18,7 @@ export function boardModel(offers = [], ranks = {}) {
   }));
 }
 let nextReasonId = 0;
-export function renderBoard(root, model, {lang = 'vi', onAccept = () => {}} = {}) {
+export function renderJobOffers(root, model, {lang = 'vi', onAccept = () => {}} = {}) {
   root.replaceChildren();
   for (const row of model) {
     const card = document.createElement('section'), title = document.createElement('h3'), info = document.createElement('p');

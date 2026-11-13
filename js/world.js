@@ -17199,6 +17199,106 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
 
   }
+  // SCHOOLS2011:begin legacy
+  if (SCHOOLS_ON) {
+    // Preserve the replacement runtime's parent through static flattening/culling.
+    function schoolLegacyKeepRoot({ child }) {
+      if (child.name !== 'lmp_school_root') return;
+      child.userData.dyn = true;
+      scene.removeEventListener('childadded', schoolLegacyKeepRoot);
+    }
+    scene.addEventListener('childadded', schoolLegacyKeepRoot);
+    const SCHOOL_LEGACY_RECTS = [
+      { id: 'w1124706317', rect: [18.5, -748.5, 58.1, -716.3] }, // source 5157-5173
+      { id: 'w242055607', rect: [3.5, -322.2, 27.1, -282.8] }, // source 5466-5484
+      { id: 'w241574815', rect: [-851.1, -256.1, -831, -211.9] }, // source 5835-5865
+      { id: 'w241574835', rect: [-821.2, -402.1, -796.6, -339.9] }, // source 5933-5971, shared campuses
+      { id: 'w240409589', rect: [596.6, 745.6, 649.9, 794.2] }, // source 7215-7228
+    ];
+    // The non-school ward assembly overlaps a parcel: keep its entire envelope.
+    const schoolLegacyKeep = [[-106, 297, -85, 326]]; // source 11459-11467
+    const inRect = (x, z, r) => x >= r[0] && z >= r[1] && x <= r[2] && z <= r[3];
+    const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const inRing = (x, z, P) => {
+      let hit = false;
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+        const a = P[i], b = P[j];
+        if (Math.abs(cross(a, b, [x, z])) < 1e-8 && x >= Math.min(a[0], b[0]) - 1e-8 && x <= Math.max(a[0], b[0]) + 1e-8 && z >= Math.min(a[1], b[1]) - 1e-8 && z <= Math.max(a[1], b[1]) + 1e-8) return true;
+        if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) hit = !hit;
+      }
+      return hit;
+    };
+    const regions = schoolClaimPolys().map(([P]) => P);
+    for (const { rect: [x0, z0, x1, z1] } of SCHOOL_LEGACY_RECTS) regions.push([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+    const strips = [];
+    for (const school of SCHOOLS) {
+      if (school.zone !== 'core') continue;
+      const g = school.gate, nx = Math.sin(g.th), nz = Math.cos(g.th);
+      const start = Math.max(3, g.d - school.roads[0][4] / 2), r = g.w / 2 + 1.5;
+      const point = (d, side) => [g.x + nx * d + nz * side, g.z + nz * d - nx * side];
+      const corridor = [point(-4, -r), point(start, -r), point(start, r), point(-4, r)];
+      regions.push(corridor);
+      // Street trees read landmark claims; lamps read the separate reserved discs.
+      claimPoly(corridor, 'landmark', 'school_legacy_' + school.id);
+      strips.push({ point, start, r });
+    }
+    function schoolLegacyOff(x, z) {
+      return !schoolLegacyKeep.some(r => inRect(x, z, r)) && regions.some(P => inRing(x, z, P));
+    }
+    const covers = (x0, z0, x1, z1) => {
+      if (schoolLegacyKeep.some(r => x0 <= r[2] && x1 >= r[0] && z0 <= r[3] && z1 >= r[1])) return false;
+      const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+      return regions.some(P => {
+        if (!corners.every(([x, z]) => inRing(x, z, P))) return false;
+        // Corner tests alone admit boxes spanning a concave notch.
+        for (let i = 0; i < P.length; i++) {
+          const a = P[i], b = P[(i + 1) % P.length];
+          if (a[0] > x0 && a[0] < x1 && a[1] > z0 && a[1] < z1) return false;
+          for (let j = 0; j < 4; j++) {
+            const c = corners[j], d = corners[(j + 1) % 4];
+            if (cross(a, b, c) * cross(a, b, d) < -1e-12 && cross(c, d, a) * cross(c, d, b) < -1e-12) return false;
+          }
+        }
+        return true;
+      });
+    };
+    const box = new THREE.Box3(), centre = new THREE.Vector3();
+    scene.updateMatrixWorld(true);
+    for (let i = _cells.recs.length - 1; i >= 0; i--) {
+      const { o } = _cells.recs[i];
+      if (o.userData.kind === 'sys') continue;
+      box.setFromObject(o);
+      if (!box.isEmpty() && covers(box.min.x, box.min.z, box.max.x, box.max.z)) {
+        scene.remove(o); _cells.recs.splice(i, 1);
+      }
+    }
+    for (let i = _cells.cols.length - 1; i >= 0; i--) {
+      const { c } = _cells.cols[i];
+      if (schoolLegacyOff(c.x, c.z)) { c.x = c.z = 1e7; _cells.cols.splice(i, 1); }
+    }
+    // Keep the real clearing circles; commit must not reassign their owners.
+    for (let i = _cells.fcs.length - 1; i >= 0; i--) {
+      const { e } = _cells.fcs[i];
+      if (schoolLegacyOff(e[0], e[1])) _cells.fcs.splice(i, 1);
+    }
+    for (let i = signLightboxes.length - 1; i >= 0; i--) {
+      box.setFromObject(signLightboxes[i][0]).getCenter(centre);
+      if (schoolLegacyOff(centre.x, centre.z)) signLightboxes.splice(i, 1);
+    }
+    if (world.twWalls) for (let i = world.twWalls.length - 1; i >= 0; i--) {
+      const [ax, az, bx, bz] = world.twWalls[i];
+      if (schoolLegacyOff(ax, az) && schoolLegacyOff(bx, bz)) world.twWalls.splice(i, 1);
+    }
+    for (const { point, start, r } of strips) {
+      const steps = Math.ceil((start + 4) / 2);
+      for (let i = 0; i <= steps; i++) {
+        const [x, z] = point(start - (start + 4) * i / steps, 0);
+        FEATURED_CLEAR.push([x, z, r]);
+        propReserved.push([x, z, r]);
+      }
+    }
+  }
+  // SCHOOLS2011:end
   world.cellSink = _cells.commit({ foliage: [sharedMats.leafGreen, sharedMats.leafGreen2, sharedMats.leafDark, sharedMats.flower, sharedMats.trunk] });   // gỡ nhà ô trùng nhà thật + claim công trình giữ + xuất cellShops
   for (const args of signLightboxes) lightboxSign(...args, world, scene);
   world.cellShops = world.cellSink.shops || [];

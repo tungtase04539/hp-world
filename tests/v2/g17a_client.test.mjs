@@ -61,7 +61,7 @@ test('G17a mount shows the first job, visited zero-vote home, previous scope and
  const {mount}=await import('../../js/phone/rep.js'),old=globalThis.document;globalThis.document=fakeDom();
  try {
   const host=document.createElement('div'),queries=[];
-  const transport={boards:async()=>({jobs:[{id:'giao_hang',name:{vi:'Giao hàng',en:'Delivery'}}]}),board:async query=>{queries.push(query);return query.board==='job_skill'?board:{rows:[],available:true};},votes:async()=>({remaining:3,limit:3,visited:[{target:'home',name:'Nhà chưa phiếu',canVote:true}]})};
+  const transport={boards:async()=>({jobs:[{id:'giao_hang',name:{vi:'Giao hàng',en:'Delivery'}}]}),leaderboard:async query=>{queries.push(query);return query.board==='job_skill'?board:{rows:[],available:true};},votes:async()=>({remaining:3,limit:3,visited:[{target:'home',name:'Nhà chưa phiếu',canVote:true}]})};
   const off=mount(host,{lang:'vi',solo:false,game:{v2:{getV2Enabled:()=>true}}},{transport});await tick();
   assert.deepEqual(queries[0],{board:'job_skill',scope:'all',job:'giao_hang'});assert.ok(host.querySelectorAll('select').length);assert.match(host.textContent,/Mọi lúc/);
   host.querySelectorAll('button').find(b=>b.textContent==='Mọi lúc').onclick();await tick();
@@ -74,7 +74,7 @@ test('G17a stale board request cannot render after tab change or unmount',async(
  const {mount}=await import('../../js/phone/rep.js'),old=globalThis.document;globalThis.document=fakeDom();
  try {
   const host=document.createElement('div');let release;
-  const transport={boards:async()=>({jobs:[{id:'giao_hang',name:{vi:'Giao hàng'}}]}),board:query=>query.board==='job_skill'?new Promise(resolve=>release=resolve):Promise.resolve({available:false})};
+  const transport={boards:async()=>({jobs:[{id:'giao_hang',name:{vi:'Giao hàng'}}]}),leaderboard:query=>query.board==='job_skill'?new Promise(resolve=>release=resolve):Promise.resolve({available:false})};
   const off=mount(host,{game:{v2:{getV2Enabled:()=>true}}},{transport});await tick();
   host.querySelectorAll('button').find(b=>b.textContent==='Sưu tầm').onclick();await tick();assert.match(host.textContent,/Sắp mở/);
   release(board);await tick();assert.doesNotMatch(host.textContent,/24 ca/);off();assert.equal(host.children.length,0);
@@ -83,7 +83,7 @@ test('G17a stale board request cannot render after tab change or unmount',async(
 test('G17a authenticated transport uses injected session headers and blocks stale accounts',async()=>{
  const {createRepTransport}=await import('../../js/phone/rep.js');const calls=[];let current=true;
  const api=createRepTransport({baseUrl:'http://local.invalid/',authHeaders:async()=>({authorization:'Bearer fake-session'}),current:()=>current,fetch:async(url,opts)=>{calls.push({url,opts});return {ok:true,json:async()=>({available:false})};}});
- assert.deepEqual(await api.board({board:'collector',scope:'all'}),{available:false});assert.equal(calls[0].url,'http://local.invalid/v1/rep/board?board=collector&scope=all');assert.equal(calls[0].opts.headers.authorization,'Bearer fake-session');
+ assert.deepEqual(await api.leaderboard({board:'collector',scope:'all'}),{available:false});assert.equal(calls[0].url,'http://local.invalid/v1/rep/board?board=collector&scope=all');assert.equal(calls[0].opts.headers.authorization,'Bearer fake-session');
  await api.vote({target:'a',reqId:'r'});assert.equal(calls[1].opts.method,'POST');assert.deepEqual(JSON.parse(calls[1].opts.body),{target:'a',reqId:'r'});
  current=false;await assert.rejects(api.votes(),/account_changed/);assert.equal(calls.length,2);
  const noAuth=createRepTransport({baseUrl:'',authHeaders:async()=>({}),fetch:async()=>{throw Error('must_not_fetch');}});await assert.rejects(noAuth.boards(),/unauthorized/);

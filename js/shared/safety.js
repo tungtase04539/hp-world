@@ -9,9 +9,11 @@ import { CHAT_MODE, CHAT_MODE_REASON } from './protocol.js';
 // Age bands, youngest first. Only these exact strings are valid; anything else counts as "not declared".
 export const AGE_BANDS = Object.freeze(['u12', '12-13', '14-15', '16-17', '18+']);
 
-export function isAgeBand(v) {
+export function isAgeGroup(v) {
   return typeof v === 'string' && AGE_BANDS.includes(v);
 }
+
+export const isAgeBand = isAgeGroup;
 
 // Everything except 18+ is a minor — including an account that has not declared a band yet (pre-Dợt 0 accounts).
 export function isMinor(band) {
@@ -30,7 +32,7 @@ export function canShareExactLocation(band) {
 // Bands may be lowered by the player at any time; raising one needs the owner's admin page. An unknown `from`
 // (indexOf = -1) can never be "raised" to a known band.
 export function canChangeAgeBand(from, to) {
-  return isAgeBand(to) && (from == null || AGE_BANDS.indexOf(to) <= AGE_BANDS.indexOf(from));
+  return isAgeGroup(to) && (from == null || AGE_BANDS.indexOf(to) <= AGE_BANDS.indexOf(from));
 }
 
 // Daily play budget in seconds. u12 is 0 (cannot play), 18+ is unlimited, everyone else (null included) gets the

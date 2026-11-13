@@ -1,3 +1,8 @@
+## 2026-11-13 CIFIX68 — NQ15 đã được nối đồng bộ trước dispatch
+
+- Đúng lệnh CI `node --test --test-concurrency=1 tests/nq/nq15_sync.test.mjs` đã đạt 29/0/0 trên base ghim `11122f1d4be9bf832e9c150bca0ff5c97d86fc29`. NQ15 chỉ thêm loader; glue cũ nhận module namespace nhưng không gọi `createNqSync`. NQ15FU `77b5548c` đã nối factory, bus/pull và vòng đời trước job; không sửa lại runtime hoặc test đích đang xanh.
+- Regression `tests/nq/cifix68_sync_boot.test.mjs` dùng default loader thật, khởi động ngay trong trường, kéo cả hai bề mặt không cần sự kiện vào cổng, rồi kiểm hai lần cài đặt dùng cùng storage chỉ POST một lần cho local id đã xác nhận. Tự nạp register đầu tệp; chạy plain/preload. Đối chứng đỏ dùng glue thủ phạm lịch sử, không gọi đó là fails-on-base dispatch đã xanh. Xem `docs/CIFIX68_REPORT.md`.
+
 ## 2026-11-13 CIFIX67 — pin nguồn vành A đã được sửa trước dispatch
 
 - Hai lệnh CI của `ring_a_ne`/`ring_a_sw` đã xanh trên base ghim `7e80cd8d033d67ec48359f5df04327be9e7ea3bc`: 8/0/0 và 9/0/0 (đạt/hỏng/skip). Merge GBDCcFFUFU đã đồng bộ pin; không sửa lại runtime, index hoặc test đang xanh.
