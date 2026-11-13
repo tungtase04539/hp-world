@@ -34,9 +34,39 @@ functional only and requires A4 admission. No full repository suite.
 
 ## A2 diagnosis
 
-In progress: fixture replay at 50 ms for T1/T3, e411 samples every 5 s through
-600 s, blocked-next census and geometric short-storage census. The diagnostic
-script lives only in OUT. No candidate is admitted yet.
+Diagnosis completed before runtime edits. `diag-e411.json` has 8903 samples,
+`diag-deadend.json` 2858 blocked-next samples and `short-exit-census.json` 184
+short-storage combinations. Both tiers use 50 ms replay through 600 s, sampled
+every 5 s, resetting the BASE PRNG before each bubble. Historical fixture
+`setup()` now yields 505 nodes/688 edges; its e409→658→ref618 maps by identical
+coordinates/lengths to the frozen runner's 507-node e411→660→ref622. The admitted
+replay uses the frozen runner's road-net construction; original IDs match.
+
+**H-short is confirmed.** e411 L=120.27609252929688, ONLY legal next e660
+L=20.954496383666992, final ref622 L=9.682467460632324. The empty final edge has
+free=L, no tail/pending, but BASE need=11.34597396850586. Some lateral bands have
+geometric need≤L; others remain inside the box through the final edge and have
+geometric need>L. F1 must retain those unusable bands as blocked. T1 tick4000
+pins ten exitFull vehicles including bikes191/199 in unusable bands. This is a
+material risk to the mandatory all-pinned-vehicles gate, not permission to
+extend the chain, change lanes or weaken the geometric rejection.
+
+**F2 is not admitted by this census.** e217/e487 are one-way. Every sampled
+blocked route originates at spawn. e217's forward branch fails nodeIn while
+its other outs fail dirOK/directionAllowed; e487 similarly has no chosen
+forward candidate and its return is prohibited. Although reverse exitRoom
+can report physical room, both direction checks prohibit the U-turn. e217
+also has late-cutoff and 90 s waits, but bypassing them cannot create a legal
+return. The two-way e378 cases already replan under BASE's exitFull 20 s
+branch (sampled stationary max19.8 s), before the cutoff. No F2 runtime edit
+is justified by these measured states.
+
+The narrow attempt is F1 alone: only the final empty element whose heuristic
+need exceeds L consults cached geometric clearance. Middle elements, normal
+needs, occupied bands and pending reservations retain BASE behavior. A band
+whose geometric need exceeds L remains !ok and increments unusable. Counters
+have no RNG or admission side effects. The required b14 assertion is frozen
+before the attempt and may reject this geometry-limited fix.
 
 MERGE_ADVICE: HOLD
 
