@@ -24,7 +24,7 @@ test('CIFIX74 setup cleanup ignores and preserves another census scratch directo
       await fs.copyFile(new URL(name, root), destination);
     }
     for (const name of ['server/src', 'server/node_modules', 'server/test/helpers', 'js', 'content']) {
-      await fs.symlink(fileURLToPath(new URL(name, root)), path.join(scratch, name), 'dir');
+      await fs.symlink(fileURLToPath(new URL(name, root)), path.join(scratch, name), 'junction');
     }
     const cwd = path.join(scratch, 'server');
     const fixtures = path.join(cwd, 'test/fixtures/nx102');
