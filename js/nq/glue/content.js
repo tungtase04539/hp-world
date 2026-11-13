@@ -1,0 +1,28 @@
+import J0 from '../../../content/nq/integration.json' with {type:'json'};
+import J1 from '../../../content/nq/ceremony.json' with {type:'json'};
+import J2 from '../../../content/nq/captions.json' with {type:'json'};
+import J3 from '../../../content/nq/history.json' with {type:'json'};
+import J4 from '../../../content/nq/plaques.json' with {type:'json'};
+import J5 from '../../../content/nq/teachers.json' with {type:'json'};
+import J6 from '../../../content/nq/visit.json' with {type:'json'};
+import J7 from '../../../content/nq/world.json' with {type:'json'};
+import J8 from '../../../content/nq/interior.json' with {type:'json'};
+import J9 from '../../../content/nq/board_templates.json' with {type:'json'};
+import J10 from '../../../content/nq/board_seed.json' with {type:'json'};
+import J11 from '../../../content/nq/wall_seed.json' with {type:'json'};
+import {contentTable} from '../../shared/ui_text.js';
+
+export const integration = contentTable(J0, 'content/nq/integration.json');
+export const ceremony = contentTable(J1, 'content/nq/ceremony.json');
+export const captions = contentTable(J2, 'content/nq/captions.json');
+export const history = contentTable(J3, 'content/nq/history.json');
+export const plaques = contentTable(J4, 'content/nq/plaques.json');
+export const teachers = contentTable(J5, 'content/nq/teachers.json');
+export const visit = contentTable(J6, 'content/nq/visit.json');
+export const world = contentTable(J7, 'content/nq/world.json');
+export const interior = contentTable(J8, 'content/nq/interior.json');
+export const board_templates = contentTable(J9, 'content/nq/board_templates.json');
+export const board_seed = contentTable(J10, 'content/nq/board_seed.json');
+export const wall_seed = contentTable(J11, 'content/nq/wall_seed.json');
+import CLASSROOM from '../../../content/nq/rooms/lop_hoc.json' with {type:'json'};
+export const classroom = contentTable(CLASSROOM, 'content/nq/rooms/lop_hoc.json');
