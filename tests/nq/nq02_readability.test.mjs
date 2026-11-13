@@ -5,6 +5,8 @@ const {createBlackboard} = await import('../../js/nq/tex/blackboard.js');
 const hall = await import('../../js/nq/rooms/hanh_lang.js');
 const classroom = await import('../../js/nq/rooms/lop_hoc.js');
 const {userText,uiPlain} = await import('../../js/shared/ui_text.js');
+const {createInteriorCamera} = await import('../../js/nq/interior/camera.js');
+const {Vector3} = await import('three');
 
 const mint = text => userText({ok:true,text});
 const graphemes = text => [...new Intl.Segmenter('vi',{granularity:'grapheme'}).segment(text)];
@@ -19,7 +21,7 @@ async function withCanvases(run) {
     // A conservative font-aware advance, including wide unbroken messages.
     const context = new Proxy({
       font:'400 16px sans-serif',
-      measureText(text){return {width:graphemes(text).length*fontSize(this.font),actualBoundingBoxAscent:0,actualBoundingBoxDescent:fontSize(this.font)*1.2};},
+      measureText(text){return {width:graphemes(text).reduce((w,{segment})=>w+(/[WMwm]/u.test(segment)?1:.7),0)*fontSize(this.font),actualBoundingBoxAscent:0,actualBoundingBoxDescent:fontSize(this.font)*1.2};},
       fillText(text,x,y,maxWidth){drawn.push({text,x,y,maxWidth,size:fontSize(this.font),width:this.measureText(text.trimEnd()).width});},
       stroke(){strokes.push(true);}
     },{
@@ -90,6 +92,18 @@ test('NQ02FU bilingual notices and learning corner have fixed readable fonts and
       assert.ok(sizes[0]>=canvas.height*.14,`title ${sizes[0]}/${canvas.height}`);
       assert.ok(sizes[1]>=canvas.height*.09,`detail ${sizes[1]}/${canvas.height}`);
       assert.equal(canvas.drawn.map(l=>l.text).join(''),copy[index].join(''));
+      if(mod===classroom) {
+        const follower=createInteriorCamera();
+        follower.follow(built.cell.pointsOut.find(p=>p.act==='cell_link'&&p.o.to==='nq_hanh_lang'),built.cell);
+        let face;built.group.traverse(o=>{if(o.material?.map?.image===canvas)face=o;});
+        const bounds=face.geometry.boundingBox;
+        const at=(x,y)=>new Vector3(bounds.min.x+x/canvas.width*(bounds.max.x-bounds.min.x),bounds.max.y-y/canvas.height*(bounds.max.y-bounds.min.y),bounds.max.z).project(follower.camera);
+        for(const line of canvas.drawn) {
+          const a=at(line.x,line.y),b=at(line.x,line.y+line.size);
+          assert.ok(Math.hypot((a.x-b.x)*640,(a.y-b.y)*360)>=9,'corner font at the 1280x720 entrance camera');
+        }
+        follower.dispose();
+      }
     }
     built.dispose();
   });

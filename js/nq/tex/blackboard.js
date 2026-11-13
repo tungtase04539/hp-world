@@ -38,14 +38,14 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     ctx.fillStyle = '#f1f4df';
     lines.forEach((t,i)=>drawUiText(ctx,t,margin,14*scale+i*size*1.28,width-2*margin));
     ctx.fillStyle = 'rgba(236,241,218,.5)'; ctx.fillRect(margin,64*scale,width-2*margin,scale);
-    // Low tiers retain the newest twelve, but show eight larger cards. High
-    // tiers show all twelve. Two columns leave room for full 140-character text.
-    const visible = cards.slice(tier<2 ? -8 : -12), rows = tier<2 ? 4 : 6;
-    const colWidth = (width-2*margin)/2, rowHeight = (height-80*scale)/rows, inset = 10*scale;
+    // Low tiers retain the newest twelve, but show six larger cards in two
+    // columns. High tiers use four rows to keep all twelve legible.
+    const visible = cards.slice(tier<2 ? -6 : -12), columns = tier<2 ? 2 : 3, rows = tier<2 ? 3 : 4;
+    const colWidth = (width-2*margin)/columns, rowHeight = (height-80*scale)/rows, inset = 10*scale;
     visible.forEach((card,index)=>{
-      const x = margin+(index%2)*colWidth+inset, y = 72*scale+Math.floor(index/2)*rowHeight;
+      const x = margin+(index%columns)*colWidth+inset, y = 72*scale+Math.floor(index/columns)*rowHeight;
       const maxWidth = colWidth-2*inset, available = rowHeight-2*scale;
-      let bodySize = 17*scale, sigSize, body, signature;
+      let bodySize = (tier<2 ? 26 : 17)*scale, sigSize, body, signature;
       // Fit every line, including long unbroken words and full 140-character cards.
       do {
         setFont(bodySize); body = linesFor(card.text,maxWidth);
