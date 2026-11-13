@@ -1,3 +1,10 @@
+## 2026-11-14 LTSTADaFUFU — ghim cô lập và hash khán đài đa nền tảng
+
+- Bốn dòng dữ liệu `i1_offgraph.mjs` đã được đặc tả cho phép cập nhật: ba SHA nguồn LM và đích `svd_lachtray`. Trước khi thay, đối chiếu pin cũ với nguồn trước `69bb890f9`, so toàn bộ biểu thức/đích import bằng parser và kiểm nguồn hiện tại đúng plumbing terrace/seat của commit đó. Candidate native trùng byte bằng chứng LTSTADaFU; graph còn 0 unknown/0 missing, không đổi logic checker hoặc guard.
+- Hash descriptor phải làm tròn **mọi số** tới 1e-6 trong JSON replacer: arm64 và giá trị x64 Windows được review đo đều là `210745fd2d03ddf66e0649936ba91be5a87a1dd042168c7c6608f68f150bc03b`. Hash số thực thô arm64 `8294ff1f…` không dùng làm pin đa nền tảng; không đổi descriptor để ép hash.
+- Nâng diffuse ghế ×1.15 độc lập với emissive đêm `0x585858`. Mask bê tông đen ngoài dải mép 5px; nền xám làm cả tường tự sáng. Flat clone riêng khán đài cho mái/mast chút sáng đêm, vẫn cùng bucket và đăng ký mỗi build. Shim Node không rasterize: quan sát lệnh vẽ hoặc đo pixel thật. Hình học T3/T1 vẫn 14899/3577 tam giác, 5/4 calls; xem `docs/LTSTADaFUFU_REPORT.md`.
+- Khi đổi sang mép sáng/nền tối, không dùng lại số tương phản aisle-area 6.021:1 cũ: phép đo đó nay 1.519:1. Đo 20 mép thật cho tối thiểu theo khán đài 7.791:1; ray phải chạm bê tông và UV nằm trong dải 5/128. Với cung, điểm giữa nằm trên dây cung, không phải bán kính tròn danh nghĩa. Ảnh phone phải kiểm kích thước PNG 1170×2532 cho viewport 390×844 DPR3; chỉ đổi CDP metrics có thể vẫn chụp viewport desktop.
+
 ## 2026-11-13 LTSTADaFU — pin nguồn và ánh sáng khán đài
 
 - Khi rebake provenance trên Mac arm64, so payload với artifact cũ trước khi thay: generator CITYX có thể lệch bit cuối số thực dù chạy BASE/HEAD cho cùng graph. Sinh cả hai ra scratch ngoài repo, giữ nguyên payload đã phát hành, chỉ lấy hash nguồn mới rồi gzip portable và chạy validator thật.

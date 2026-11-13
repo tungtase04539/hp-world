@@ -28,7 +28,63 @@ test('LTSTADaFU both ring descriptors retain and validate the affected source in
 test('LTSTADaFU art preserves every terrace, seat, zone and suppression descriptor',async()=>{
   const m=await import('../js/lm/svd_lachtray.js');
   const descriptors={zones:m.default.zones,seats:m.seats,terraces:m.terraces,suppress:m.suppress};
+  // Rounded x64 Windows and arm64 Mac descriptors share this pin.
   assert.equal(sha(JSON.stringify(descriptors,(k,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v)),'210745fd2d03ddf66e0649936ba91be5a87a1dd042168c7c6608f68f150bc03b');
+});
+
+test('LTSTADaFUFU finite imports include the stadium without exposing off integration',async()=>{
+  const {fileURLToPath}=await import('node:url');
+  const {offGraph,checkOffIsolation}=await import('../tools/qa/i1_offgraph.mjs');
+  const {LM_MODULES}=await import('../js/lm/registry.js');
+  const graph=offGraph(fileURLToPath(new URL('../',import.meta.url)));
+  assert.deepEqual(graph.unknown,[]);assert.deepEqual(graph.missing,[]);
+  assert.deepEqual(graph.gated.filter(row=>!row.ok),[]);
+  const targets=[...Object.values(LM_MODULES).filter(Boolean),'_dummy.js','_dummy2.js'].map(f=>'js/lm/'+f).sort();
+  const edges=graph.frozen.filter(row=>row.file==='js/lm/index.js'||row.file==='js/lm/idle_build.js');
+  assert.equal(edges.length,3,'all reviewed landmark imports remain finite');
+  assert.deepEqual([...edges.find(row=>row.file==='js/lm/index.js').targets].sort(),targets);
+  assert.deepEqual([...edges.find(row=>row.expression.startsWith('await moduleURL')).targets].sort(),[...targets,'js/lm/index.js','js/lm/kit.js','js/terrain.js'].sort());
+  assert.ok(graph.has('js/lm/svd_lachtray.js'));
+  assert.equal(checkOffIsolation(graph,['js/v2/integration/boot.js']).ok,true);
+  assert.equal(checkOffIsolation(graph,['js/main.js']).ok,false);
+});
+
+test('LTSTADaFUFU night fill stays on the tread edge and seats retain separate day/night controls',async()=>{
+  const create=document.createElement,canvases=[];
+  // Observe the actual canvas paint operations; the shared Node shim does not
+  // rasterise and its getImageData buffer cannot certify an emissive mask.
+  document.createElement=function(...args){
+    const canvas=create.apply(this,args),get=canvas.getContext;
+    if(args[0]==='canvas'){
+      const fills=[];canvases.push({canvas,fills});
+      canvas.getContext=function(...params){
+        const context=get.apply(this,params);
+        return new Proxy(context,{get(target,key){
+          if(key==='fillRect')return (x,y,w,h)=>fills.push({colour:target.fillStyle,x,y,w,h});
+          const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;
+        },set(target,key,value){target[key]=value;return true;}});
+      };
+    }
+    return canvas;
+  };
+  let built;
+  try{
+    const {default:stadium}=await import('../js/lm/svd_lachtray.js?edge-regression');
+    const {makeCtx,TARGETS}=await import('../js/lm/index.js');
+    const {groundHeightNoDeck}=await import('../js/terrain.js');
+    built=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:{lmMasses:[],facadeMats:[]},LAND_H:2,groundHeightNoDeck},null);
+    stadium.build(built.k);
+  }finally{document.createElement=create;}
+  const custom=built.pend.builders[0].custom,seats=custom.get('stadium_seats').m;
+  assert.ok(seats.emissive.r>0&&seats.emissive.r<=new built.k.THREE.Color(0x606060).r,'soft night seats');
+  assert.ok(seats.color.r>=1.1&&seats.color.g>=1.1&&seats.color.b>=1.1,'diffuse daylight lift');
+  const roof=custom.get('flat').m;
+  assert.ok(roof.emissive.r>0&&roof.emissive.r<seats.emissive.r,'faint local roof fill');
+  const edge=canvases.find(({canvas})=>canvas===custom.get('stadium_concrete').m.emissiveMap.image);
+  assert.ok(edge,'concrete uses the authored emissive mask');
+  const paintAt=y=>edge.fills.filter(r=>r.x<=8&&8<r.x+r.w&&r.y<=y&&y<r.y+r.h).at(-1)?.colour;
+  for(let y=0;y<123;y++)assert.equal(new built.k.THREE.Color(paintAt(y)).getHex(),0,'unlit concrete at texel '+y);
+  for(let y=123;y<128;y++)assert.notEqual(new built.k.THREE.Color(paintAt(y)).getHex(),0,'visible edge at texel '+y);
 });
 
 test('LTSTADaFU repeated builds register serializable night materials and keep lamps dark by day',async()=>{
@@ -42,7 +98,7 @@ test('LTSTADaFU repeated builds register serializable night materials and keep l
     const {k,pend}=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world,LAND_H:2,groundHeightNoDeck},null);
     stadium.build(k);
     const custom=pend.builders[0].custom;
-    for(const key of ['stadium_seats','stadium_concrete','stadium_lamps']){
+    for(const key of ['stadium_seats','stadium_concrete','stadium_lamps','flat']){
       const material=custom.get(key)?.m;assert.ok(material,key);
       assert.ok(world.facadeMats.includes(material),key+' missing night registration');
       assert.ok(material.emissive.getHex()>0,key+' has no night contribution');
