@@ -1,4 +1,4 @@
-const defaultLoadSync = null; // NQ15
+const defaultLoadSync = () => import('./board/sync.js');
 const installed = new WeakMap();
 
 export async function installNq(game, opts={}) {
