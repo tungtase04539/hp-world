@@ -432,8 +432,9 @@ export function releaseText(p, src) {
 }
 
 // ---------- Đồ thị tham chiếu (import / Worker / src / href) ----------
-// Parse syntax so comments and documentation strings never become edges.
-import {parse as parseRefSource, walk as walkRefSource} from './gfx/patch_audit.mjs';
+// Bỏ dòng chú thích (// … đầu dòng, * … trong khối /** */): ví dụ trong chú thích như `import('./js/assets.js')` không được tính.
+// KHÔNG gỡ khối /* */ theo regex — chuỗi kiểu '/assets/*' sẽ nuốt mất mã thật.
+const stripComments = (src) => src.split('\n').map((l) => (/^\s*(?:\/\/|\*|\/\*)/.test(l) ? '' : l)).join('\n');
 function jsRefs(src) {
   const out = [];
   // Parse real import/export edges; documentation strings are not module imports.
@@ -442,6 +443,28 @@ function jsRefs(src) {
   for (const output of Object.values(meta.outputs))
     for (const edge of output.imports) out.push(edge.path);
   if (!/new\s+URL\s*\(/.test(src)) return out;
+  // The same offline Acorn parser as the source audit, kept local to jsRefs.
+  // Node bundles Acorn when an installed copy is unavailable; no dependency
+  // install, source execution or asynchronous module load is needed here.
+  const req = createRequire(import.meta.url);
+  const parser = jsRefs.parser ??= (() => {
+    try { return req('acorn'); }
+    catch {
+      const exports = {};
+      req('node:vm').runInNewContext(process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'], {exports, module: {exports}});
+      return exports;
+    }
+  })();
+  const parseRefSource = source => parser.parse(source, {ecmaVersion: 'latest', sourceType: 'module', locations: true, allowHashBang: true});
+  const walkRefSource = (node, fn, parent = null) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.type) fn(node, parent);
+    for (const [key, value] of Object.entries(node)) {
+      if (key === 'loc') continue;
+      if (Array.isArray(value)) value.forEach(child => walkRefSource(child, fn, node));
+      else if (value && typeof value === 'object') walkRefSource(value, fn, node);
+    }
+  };
   // A directory without a trailing slash is also a base when its only uses
   // construct further URLs, or supply the KTX2 loader's transcoder path. Prove
   // those uses in syntax; an alias that escapes, mutates or is shadowed earns
