@@ -50,7 +50,11 @@ test('RG2F Do Son requires its executable guard and the unchanged default-off lo
     assert.ok(dosonLoaderSource.includes(before));missingDoson(doson(dosonSource,dosonLoaderSource.replace(before,after)));
   }
   const unplanned=doson();unplanned.paths.delete(dosonLoader);missingDoson(unplanned);
+  const unplannedCaller=doson();unplannedCaller.paths.delete(dosonPath);missingDoson(unplannedCaller);
   const unread=doson();unread.text.delete(dosonLoader);missingDoson(unread);
+  missingDoson(doson(dosonSource,dosonLoaderSource+'\ndosonEnabled=()=>true;'));
+  missingDoson(doson(dosonSource,dosonLoaderSource+'\nconst URLSearchParams=class {};'));
+  missingDoson(doson(dosonSource.replace(dosonGate,dosonGate+'\nfunction dosonEnabled(){return true;}')));
 });
 test('RG2F Do Son wrong file, changed pair, early reads and additional callers remain missing',()=>{
   const wrong=doson();wrong.text.set('js/other.js',wrong.text.get(dosonPath));wrong.text.delete(dosonPath);

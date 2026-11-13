@@ -16,6 +16,11 @@ const DOSON_LOADER = 'js/doson_loader.js';
 const syntax = node => JSON.stringify(node, (key, value) => ['start', 'end', 'loc', 'raw'].includes(key) ? undefined : value);
 const dosonPolicy = parse("export const DOSON_FLAG='doson';export function dosonEnabled(search=''){return new URLSearchParams(search).get(DOSON_FLAG)==='1';}").body.map(syntax);
 const dosonGuard = syntax(parse('async function boot(){if(!dosonEnabled(search))return null;}').body[0].body.body[0]);
+const identifierCount = (ast, name) => {
+  let count = 0;
+  walk(ast, node => { if (node.type === 'Identifier' && node.name === name) count++; });
+  return count;
+};
 const NPCM_BRIDGE = 'js/npc80/npcm_bridge.js';
 const NPCM_BODIES = 'content/v2/npcm/bodies.json';
 const NPCM_ASSETS = 'content/v2/npcm/assets.json';
@@ -56,17 +61,21 @@ function guardedNpcmRead(source) {
 const anotherReference = (text, from, to) => [...text].some(([file, source]) => file !== from && source.includes(to));
 function dosonDeferred(text, paths) {
   const from = DOSON_FLAG_OFF[0].from;
-  if (!paths.has(DOSON_LOADER) || !text.has(DOSON_LOADER) || !text.has(from)) return [];
+  if (!paths.has(from) || !paths.has(DOSON_LOADER) || !text.has(DOSON_LOADER) || !text.has(from)) return [];
   try {
-    const loader = parse(text.get(DOSON_LOADER)).body;
+    const loaderAst = parse(text.get(DOSON_LOADER)), loader = loaderAst.body;
     const flag = loader.find(n => n.type === 'ExportNamedDeclaration' && n.declaration?.declarations?.some(d => d.id.name === 'DOSON_FLAG'));
     const enabled = loader.find(n => n.type === 'ExportNamedDeclaration' && n.declaration?.id?.name === 'dosonEnabled');
     if (syntax(flag) !== dosonPolicy[0] || syntax(enabled) !== dosonPolicy[1]) return [];
+    // Reject rebinding/shadowing of the opt-in policy and its global parser.
+    if (identifierCount(loaderAst, 'dosonEnabled') !== 1 || identifierCount(loaderAst, 'DOSON_FLAG') !== 2 ||
+        identifierCount(loaderAst, 'URLSearchParams') !== 1) return [];
     const source = text.get(from), body = parse(source).body;
     const imported = body.some(n => n.type === 'ImportDeclaration' && literal(n.source, './doson_loader.js') &&
       n.specifiers.some(s => s.type === 'ImportSpecifier' && s.imported.name === 'dosonEnabled' && s.local.name === 'dosonEnabled'));
     const boot = body.find(n => n.type === 'ExportNamedDeclaration' && n.declaration?.id?.name === 'createDoson')?.declaration;
     if (!imported || boot?.type !== 'FunctionDeclaration' || !boot.async || boot.generator || syntax(boot.body.body[0]) !== dosonGuard) return [];
+    if (identifierCount(boot, 'dosonEnabled') !== 1) return [];
     // Both literal fetches must be in the guarded function's own top-level body.
     const reads = boot.body.body.slice(1).flatMap(n => n.type === 'VariableDeclaration' ? n.declarations : [])
       .map(n => n.init?.type === 'AwaitExpression' ? n.init.argument : null)
@@ -98,8 +107,7 @@ function designProseDeferred(text, paths, {from, pointer, to}) {
 export function checkReleaseAssetRefs(text, paths, { ipRemoved = new Set(), internalAudio = false } = {}) {
   const checked = new Set(), deferred = new Set(), missing = [];
   const pendingNpcm = npcmDeferred(text, paths);
-  const proseRows = DESIGN_PROSE.filter(row => designProseDeferred(text, paths, row));
-  const dosonRows = dosonDeferred(text, paths);
+  const deferredRows = [...DESIGN_PROSE.filter(row => designProseDeferred(text, paths, row)), ...dosonDeferred(text, paths)];
   for (const [file, source] of text) {
     if (!/\.(?:js|json|html|css)$/.test(file)) continue;
     for (const match of source.matchAll(/(?:^|["'`(\s=])(?:\.{1,2}\/)*\/?((?:assets(?:_lite)?|content)\/[A-Za-z0-9_./-]+\.(?:glb|png|jpe?g|webp|svg|json|ogg|mp3|wav|woff2?|bin\.gz))(?=["'`)\s?#]|$)/g)) {
@@ -110,7 +118,7 @@ export function checkReleaseAssetRefs(text, paths, { ipRemoved = new Set(), inte
         deferred.add(asset); continue;
       }
       if (!paths.has(asset) && ((pendingNpcm && file === NPCM_BRIDGE && asset === NPCM_ASSETS) ||
-          [...proseRows, ...dosonRows].some(row => row.from === file && row.to === asset))) {
+          deferredRows.some(row => row.from === file && row.to === asset))) {
         deferred.add(asset); continue;
       }
       checked.add(asset);
