@@ -10,13 +10,20 @@ process.once('beforeExit',()=>{
 
 export function observeTrjam(traffic){
   const update=traffic.update;
-  const row={center:null,samples:[],activations:[],gridlock:null};
+  const row={center:null,samples:[],activations:[],gridlock:null,churn:[]};
   const cycles=new Map();
+  let previous=new Set();
   let sampleAt=-Infinity,lastLog=0;
   rows.push(row);
   traffic.update=function(...args){
     const result=update(...args),now=args[1],jc=traffic.junctionControl;
     row.center??=[args[2].x,args[2].z];
+    const currentIds=new Set(traffic.agents.filter(a=>a.type!=='walk'&&!a.kill).map(a=>a.audioId));
+    const bin=Math.floor((now+1e-7)/600);
+    const churn=row.churn[bin]??(row.churn[bin]={start:bin*600,end:bin*600+600,spawn:0,despawn:0});
+    for(const id of currentIds)if(!previous.has(id))churn.spawn++;
+    for(const id of previous)if(!currentIds.has(id))churn.despawn++;
+    previous=currentIds;
     const log=jc.state.gridlockLog||[];
     for(const entry of log)if(entry.step>lastLog){row.activations.push(entry);lastLog=entry.step;}
     row.gridlock=jc.gridlock?.stats||null;

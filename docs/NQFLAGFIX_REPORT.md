@@ -3,7 +3,7 @@
 BASE: `959e8cdf10c2eae0463864b4574796e03b90f536` (pinned; no local noibo diff).
 Tested implementation HEAD: `fb7c4e84969bdca255470e57762e586b51c67aff`, branch `mac/NQFLAGFIXRF`. The following report-only commit records this evidence; runtime and test bytes remain those of this SHA. The final branch HEAD and both commit SHAs are recorded externally in E/commits.json to avoid a self-referential report hash.
 Evidence root E: `/Users/macstudio/hp-world-work/jobs-out/NQFLAGFIXRF`.
-Acceptance outcome: NO-GO: gpu lease; A4 triangle comparison unresolved. Unresolved required gates: A4, A5, visuals.
+Historical NQFLAGFIXRF outcome: NO-GO: gpu lease; A4 triangle comparison unresolved. The NQFLAGFIXRFFU addendum below supersedes these incomplete A4/A5/visual rows.
 
 The yard now draws one flag while NQ is active. The landmark's existing pole and cloth move together to the end of `flat|core`; the collider stays at its original site. This changes triangle order only. Runtime verifies the final 24 cloth triangles and hides exactly their 72 indices through `geometry.drawRange`. It restores the saved start/count when the yard flag is not effectively drawn, including every ancestor's visibility, far travel, release, detach and dispose.
 
@@ -181,3 +181,86 @@ Raw red-blob counts in the pole column include the red campus roof. Use scene-qu
 A merged landmark can expose a verified cloth tail without spending a seventh draw call: move the unchanged pole/cloth run last, prove sorted triangles and all other modules unchanged, then alter only drawRange at runtime. Verify position, height and linear colour before trimming; preserve exact original ranges and restore whenever the replacement flag is not drawn through all ancestors. Failing-first tests and scene queries distinguish the defect from roof contamination in screenshots.
 
 STATUS: NO-GO: gpu lease; A4 triangle comparison unresolved
+
+## NQFLAGFIXRFFU — missing GPU evidence completed (2026-11-14, Asia/Ho_Chi_Minh)
+
+NQFLAGFIXRFFU closes tasks 1–3. This addendum supersedes the historical NO-GO above. Dispatch BASE is `da86c11f80b61a6569cac6f65391c2abc62254f9`; the captured HEAD has identical runtime bytes. E is `/Users/macstudio/hp-world-work/jobs-out/NQFLAGFIXRFFU`. Only this report changes in the repository. No production or test gap was found requiring an edit to runtime or `tests/nq/nqflagfix.test.mjs`.
+
+All acceptance captures use `openGame`'s own GPU lease, headless Chromium, ANGLE Metal Apple M5 Ultra, seed 20111, the original `tourQuery` and pole-facing `yardCamera`, fixed 08:00/clear weather, locally staged pinned assets, DPR 1 and ephemeral ports. Actual `__hp.tier` matches qaTier. Each capture waits ready plus two seconds and retains 30 consecutive main-scene render samples. Every acceptance capture has zero console/page errors, failed HTTP responses and server 404s. All leases succeeded on attempt 1 (zero lease retries; cap three attempts per boot); there is no outer gpulock. Captures and servers closed normally.
+
+### Task 1 — A4 T1 flag-OFF
+
+NQFLAGFIXRFFU T1 flag-OFF: PASS.
+
+| qaTier / viewport | nq2011 | BASE / HEAD main calls (upper median) | BASE / HEAD rendered triangles (upper median) | Full-frame SSIM | drawRange throughout all 30 frames |
+| --- | --- | --- | --- | --- | --- |
+| 1 / 1280×720 | query key absent | 270 / 270 | 1,192,896 / 1,192,896 | 0.994792529849 ≥ 0.99 | start 0, count Infinity, untouched |
+
+`E/off_final/base_t1.{json,png}` and `head_t1.{json,png}` contain the raw pair. There is no NQ yard flag; the landmark's 24 cloth triangles remain included. The screenshot comparison uses the complete original PNGs, without masking, crops or replacement pixels.
+
+### Task 2 — A4 T3 rendered-triangle repeatability
+
+NQFLAGFIXRFFU T3 triangle repeatability: PASS.
+
+The metric is the upper median of the 30 consecutive rendered triangle samples, matching the original probe. BASE1 is the comparison reference. The empirical BASE rerun noise bound is `abs(median(BASE2) − median(BASE1))`; it is a two-run repeatability measurement, not a statistical confidence interval.
+
+| T3 flag-OFF capture | Rendered triangle upper median | Main-call upper median | Frame triangle span |
+| --- | --- | --- | --- |
+| BASE1 | 2,589,520 | 266 | 2,587,671–3,480,080 |
+| BASE2 | 2,587,841 | 266 | 2,587,837–3,480,246 |
+| HEAD | 2,590,622 | 267 | 2,586,471–3,479,898 |
+
+Measured noise bound = **1,679 triangles**. HEAD−BASE1 = **+1,102**, so `abs(1,102) ≤ 1,679`. The previously unresolved **−218** also satisfies `abs(−218) ≤ 1,679`. All three flag-OFF captures leave drawRange at 0/Infinity and include exactly 24 landmark cloth triangles; their landmark cloth contribution delta is zero. T3 full-frame BASE1/HEAD SSIM is 0.997574770810. The whole-scene call medians 266/266/267 are retained as diagnostics; this task's T3 gate is the specified rendered-triangle noise comparison. T1's required exact call equality is independently satisfied above.
+
+Raw evidence: `E/off_final/base_t3_1.{json,png}`, `base_t3_2.{json,png}`, `head_t3.{json,png}`; computed values and artifact SHA-256s: `E/evidence_summary.json`. Source-manifest comparison is byte-identical and `runtimeChanged=[]`. Supplemental pre-fix source snapshots from historical `959e8cdf10c2eae0463864b4574796e03b90f536` are retained under `E/historical_final/`; acceptance and diff/selector targets use the pinned dispatch BASE above.
+
+### Task 3 — A5 flowers and phone
+
+NQFLAGFIXRFFU T3 flowers: PASS.
+
+NQFLAGFIXRFFU 430x932 flag: PASS.
+
+| Capture | Actual tier / PNG dimensions | Phase | Scene cloths / frames / bad frames | Cloth bottom above ground across 30 frames | Landmark index count → drawRange count |
+| --- | --- | --- | --- | --- | --- |
+| `on/t3_flowers` | 3 / 1280×720 | flowers | 1 / 30 / 0 | 9.815 m throughout, fully hoisted | 8,526 → 8,454 |
+| `on/phone_430x932_flag` | 1 / 430×932 | flag | 1 / 30 / 0 | 1.311384771–1.328722458 m, rising | 4,494 → 4,422 |
+
+Flowers uses the gather query with only `nq2011ceremony=gather` replaced by `nq2011ceremony=flowers`, retaining sync=0. The phone uses mobile/touch mode and the shipped `#rotateDismiss` control; its initial scene snapshot bottom is 1.310164313 m. Both scene wrappers show the yard flag and exclude the baked cloth on every sampled frame. The phone also retains 30 pixel/scene samples, all with one scene cloth. The expected phase heights remain gather=1.2 m, flag between 1.2 and 9.815 m, and speech/show/flowers/confetti=9.815 m.
+
+Both raw JSON/PNG pairs are in `E/on/`. Visual inspection confirms one hoisted cloth in flowers, one low/rising cloth on the phone, and one original top cloth in final T1/T3 flag-OFF. The roof remains visible and is not counted as cloth. `E/visual_review.json` records that review.
+
+### Validation, provenance and scope
+
+NQFLAGFIXRFFU evidence manifest: PASS.
+
+<!-- NQFLAGFIXRFFU evidence-summary sha256=5a0c15e52020457a28452748831227baf46c1fe06ec91f6c16a21b6cc7a65fc8 -->
+
+The new Node-only `E/evidence_regression.test.mjs` reads this report, recomputes SSIM and the BASE median noise bound from raw captures, checks 30-frame scene counts/heights/ranges, verifies every artifact hash, and requires the completed evidence references. With `NQ_REPORT_FILE=E/base_report.md` (exact `git show` of the pinned dispatch report), it fails all five assertions for missing completion evidence, with no timeout or skip. This is a fails-on-base **report-evidence regression**: the runtime fix is already merged and its existing behavior tests are green on dispatch BASE. No unmerged runtime defect is claimed. HEAD passes 5/5 with zero failures/skips in both plain and preloaded Node modes; final-report results are in `E/evidence_head_plain.tap` and `E/evidence_head_registered.tap`.
+
+The existing focused command `node --test --test-concurrency=1 tests/nq/nqflagfix.test.mjs tests/nq/nq11_yard.test.mjs` passes **27/27**, zero fail/skip, both plain and with `--import ./tests/net/register.mjs`; logs are `E/focused_plain.tap` and `E/focused_registered.tap`. The current yard file contains 20 tests, alongside seven NQFLAGFIX tests. No full suite is run.
+
+Selector command (7,200-second outer timeout, including the permitted Mac-wide slot wait): `node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base da86c11f80b61a6569cac6f65391c2abc62254f9 --run`.
+
+Selection is full=false, 37/1,740 files, with 36 executed after the Darwin quarantine. Actual footer from `E/test_select.log`:
+
+`TEST_SELECT pass=612 fail=4 files=36 ms=486907 skip=1`
+
+All four failed assertions reproduce with identical assertion payloads on the clean pinned BASE checkout. The three affected files are:
+
+| Existing selected file | Failed assertions | Paired BASE evidence / classification |
+| --- | --- | --- |
+| `tests/net/nx79_road_scope_lifetime.test.mjs` | 1 | `E/base_nx79.tap`; identical NX37 source-export proof title list; base/env |
+| `tests/pages/build_pages.test.mjs` | 2 | `E/base_pages.tap`; same inherited source-text refusals and dry-run/stub login exit 1 vs expected 2; base/env |
+| `tests/pages/rg4e_ui_text.test.mjs` | 1 | `E/base_pages.tap`; same stale expected residual for world_meshes; base/env |
+
+`E/selector_comparison.json` records each title and the matching BASE/HEAD assertion-payload SHA-256; unresolved=0. The Pages login case uses the existing local stub and `--dry-run`. No account was accessed. The ordinary skip is the existing optional attached-input/CSV case (R0_OV not set). `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is the selector's unchanged macOS /proc quarantine, classified base/env and rerun by laptop CI on Linux. The selector waited 6 ms for its Mac-wide slot; nested selector slot-fixture messages are retained in its log. SELECTOR_FULL_SKIPPED is inapplicable (full=false). No full suite was run and no selected file was omitted beyond that recorded Darwin quarantine. New evidence tests have zero failures or skips.
+
+The first probe preflight served Git snapshots through synchronous responses while HEAD used file streams. Final A4 uses one common file-stream response path and pre-materialized source snapshots for BASE and HEAD; `E/harness_correction.json` explains the correction. Preflight `E/off/` and `E/historical/` are diagnostic and excluded from the acceptance summary. The HEAD-only flowers/phone captures are unaffected. No image or production code was changed to obtain the final evidence.
+
+Repository WRITE_SET used: `docs/NQFLAGFIX_REPORT.md` only. Incidental edits: none. No goldens, registry, kit, KNOWLEDGE, runtime, pins or dependencies changed. No push, deployment, release, restart, installation, network download or child agent was used. No manual process signals were issued. Report bytes are mirrored in `E/NQFLAGFIXRFFU_REPORT.md`; commit identity is recorded externally in `E/commits.json`.
+
+### KNOWLEDGE candidate (report only)
+
+Raw red-blob counts include the red campus roof. These captures report flowers raw/strict-filter blobs=3/0 and phone=4/0 while the scene contains exactly one cloth. Use scene queries and visual review as primary evidence; calibrate a pixel filter against a known scene count before treating it as a gate. The strict ±0.6 m centroid filter can miss a 1.5 m-wide cloth whose centre lies approximately 0.75 m from the pole. Do not edit `KNOWLEDGE.md` for this evidence-only follow-up.
+
+STATUS: GO
