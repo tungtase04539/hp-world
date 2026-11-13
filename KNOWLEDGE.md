@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX71 — RG1 và nguồn AO gián tiếp
+
+- RG1 bỏ số điện thoại trên biển và cập nhật hash atlas trong `content/gfx/material_residency.json`; `lod0.js` import JSON này nên cả thay đổi pin nguồn cũng làm `aoSourceIdentity().kitGeometry` đổi. Sau cập nhật residency phải sinh lại `js/gfx/kits/ao_sample_data.js` bằng baker hiện có, kể cả khi hình học và atlas AO giữ nguyên byte; không bỏ nguồn khỏi digest hoặc nới validator.
+- `tests/gfx_cifix71_ao_freshness.test.mjs` chạy CLI `--check` với workers 1/4 để kiểm toàn bộ byte sinh từ nguồn hiện tại, bổ sung cho kiểm provenance/hình học của AO1a. Regression đỏ trên base `2c1d0ef1` vì `AO output is stale`; xem `docs/CIFIX71_REPORT.md`.
+
 ## 2026-11-14 V2FIX1FU — origin chưa mở không dò lại HTTP
 
 - `/v1/origin` trả 404 khi Quest3 bị tắt, dù binding v2 là server. Dùng `net.quest3.enabled() === false` để trả trạng thái `server_origin_unavailable` ngay tại client; host cũ không có accessor và capability true vẫn dùng API cũ. Không dò route để xác định capability.
