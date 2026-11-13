@@ -31,11 +31,13 @@ test('RG4b release rules accept every cleared owner', () => {
 });
 
 test('RG4b leaves only findings that belong to RG4a and RG2', () => {
-  for (const err of errors('js/lm/kit.js')) assert.match(err, /source-context: Unresolved binding (text|sub|title)/);
-  for (const err of errors('js/lm/bvviettiep.js')) assert.match(err, /source-context.*toUpperCase|toUpperCase/);
-  for (const file of ['js/lm/school_kit.js', 'js/lm/thcsnq.js', 'js/lm/thcstp.js']) {
-    for (const err of errors(file)) assert.match(err, /source-context|SECONDARY SCHOOL/, file + ': ' + err);
-  }
+  const only = (file, re) => { for (const err of errors(file)) assert.match(err, re, file + ': ' + err); };
+  only('js/lm/kit.js', /source-context: Unresolved binding (text|sub|title)$/);
+  only('js/lm/bvviettiep.js', /^js\/lm\/bvviettiep\.js:118:\d+: source-context: Unsupported call in text flow$/);
+  only('js/lm/school_kit.js', /^js\/lm\/school_kit\.js:175:\d+: source-context: (Unresolved member title|Non-string sign input)$/);
+  only('js/lm/thcsnq.js', /'NGO QUYEN SECONDARY SCHOOL'/);
+  only('js/lm/thcstp.js', /'TRAN PHU SECONDARY SCHOOL'/);
+  for (const file of ['js/lm/thcsnq.js', 'js/lm/thcstp.js']) assert.ok(errors(file).every(e => !e.includes('source-context')), file);
 });
 
 const jsFiles = (dir = 'js') => readdirSync(new URL('../../' + dir + '/', import.meta.url), {withFileTypes: true})
