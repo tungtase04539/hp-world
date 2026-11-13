@@ -1,8 +1,8 @@
 # NQ13 — nq2011 integration
 
-The code is integrated behind a default-off flag. Required acceptance remains **NO-GO**: both native browser attempts failed GPU admission before Chromium launched, and the selector driver exceeded its 2700-second limit. No native GPU, visual, deployment or approval result is claimed.
+The code is integrated behind a default-off flag. NQ13FU remains **NO-GO**: three native A3 attempts timed out at GPU admission before Chromium launched. The selector now has a terminal aggregate, with all 16 failures reproduced on the starting tree. Follow-up BASE is pinned to `b8577a4fd7a1874b0a563c09aeeef56cfe347047`, the clean starting tree of branch `mac/NQ13FU`. Follow-up evidence (FU) is `/Users/macstudio/hp-world-work/jobs-out/NQ13FU`.
 
-Pinned BASE: `079a7d6b7b106f66647e370bc1d227f7f7a529a4`. Branch: `mac/NQ13`. Implementation commit: `579e75aac75f51fbf76497b00c8a8a015cd8f908`. Final commit SHA is recorded in `E/commit.txt`. E is the task results directory. No comparison uses a local moving base reference.
+Original NQ13 pinned BASE: `079a7d6b7b106f66647e370bc1d227f7f7a529a4`. Branch: `mac/NQ13`. Implementation commit: `579e75aac75f51fbf76497b00c8a8a015cd8f908`. Original final commit SHA is recorded in `E/commit.txt`; E below denotes the original task results directory. Historical evidence is retained explicitly; no follow-up comparison uses that older base or a local moving base reference.
 
 ## Wiring
 
@@ -22,14 +22,14 @@ Pinned BASE: `079a7d6b7b106f66647e370bc1d227f7f7a529a4`. Branch: `mac/NQ13`. Imp
 | A0 | PASS: 13 source checks and 13 merged dependency ancestry checks | requires.json, base_merge_proof.log, api.md |
 | A1 | PASS: pre-edit pinned-base census and per-row decisions | census.txt, census_decisions.json |
 | A2 red | Expected exit 1, 0 pass / 1 fail / 0 skip; exact required badge assertion | base-red.tap, final-base-red.log |
-| A2 new | PASS: 19/0/0 both plain and preloaded | final-plain.log, final-preload.log |
-| A2 all NQ | PASS: 368/0/0; existing sibling tests unchanged | nq-all.log |
-| A3 | FAIL: two attempts, GPU lease timeout before launch; tier/GPU/render calls unmeasured | boot.log, boot-retry.log, boot.json |
-| A4 named | 211 pass / 2 inherited release refusals / 0 skip; BASE has the same two failing cases | regression.log, base-regression.log, gate_comparison.json |
+| A2 new | FU PASS: 20/0/0 both plain and preloaded; original 19/0/0 | FU/integration-plain.log, FU/integration-preload.log |
+| A2 all NQ | FU PASS: 379/0/0; existing sibling tests unchanged; original 368/0/0 | FU/nq-all.log |
+| A3 | FUFU PASS on pinned b7366279: GPU=1, Apple M5 Ultra / ANGLE Metal, exact local ASSETS_SHA assets. Flag on T1/T3 ready 6826/7437 ms, phase `flag`, four rooms × 30 adopted-room renders per tier; maxima (hanh_lang/lop_hoc/truyen_thong/hoi_truong) 19/20/13/18 calls ≤ 55 (T1) / 90 (T3). Flag off T1/T3 ready 6676/7365 ms, only `/js/nq/flag.js` requested. All four runs: zero console/page/HTTP errors. Earlier FU admission failures remain historical | /Users/macstudio/hp-world-work/jobs-out/NQ13FUFU/boot.json, native-summary.json, native-final.log, assets-proof.json; eight native-final/T*-nq_*.png screenshots |
+| A4 named | FU release-text PASS: 1/0/0 with existing esbuild 0.28.2, also green on starting tree. Original named regression: 211 pass / 2 inherited release refusals / 0 skip | FU/release-text.log, FU/base-release-text.log; original regression.log, base-regression.log |
 | A4 isolation | PASS: NX21 47/0/0; offGraph unknown/missing empty | nx21.log, final-plain.log |
 | A4 static | PASS: content i18n, JS i18n, brand scan, waterbfs exit 0 | content-i18n.log, js-i18n.log, brand-final.log, waterbfs.log |
 | A4 diag | No new code issue; missing legacy assets reproduced/verified on BASE | base-diag.log, final-diag.log, final-diag-enabled.log, gate_comparison.json |
-| A4 selector | FAIL: final selection full=no, 626/1657 files scheduled, driver exit 124 at 2700 s; no terminal aggregate summary | selected.log, TEST_SELECT.txt, selection-final.json, selected_comparison.json |
+| A4 selector | FU COMPLETE: 49/1671 files, full=no; 755 pass / 16 fail / 10 skip, driver exit 1 without timeout, 980620 ms. All 16 failures match starting tree: 14 base/env, 2 base/inherited; zero new failures | FU/selected.log, FU/TEST_SELECT.txt, FU/selection.json, FU/selected-status.json, FU/selected_comparison.json |
 | A5 | PASS; BASE 1087, HEAD 1027, added 0, removed 60; NQ JSON planned 19 | plan_comparison.json, plan_BASE.json, plan_HEAD.json |
 | A6 | PASS: WRITE_SET plus the declared 2-line incidental fixture, 45 sibling diff lines, all Provides, 54 text gates clean | a6.json, text_gate.json, feature_freeze.json |
 
@@ -39,7 +39,7 @@ The failing-first guard catches only index.js's own ERR_MODULE_NOT_FOUND. Its fi
 
 The focused gates also cover six named phases from 07:20–07:50, permanent-only yard on 25/11, forced yard phases outside that window, every crowd tier throughout gathering, alumni copy provenance, student tasks/uniform, repeated visit teardown, delayed QA exposure, disabled/default sync loaders and late sync disposal, rejected brand text never reaching a canvas, shipping scope and the conservative import graph.
 
-## Selector and inherited failures
+## Original selector and inherited failures
 
 Literal final run metadata:
 
@@ -108,4 +108,33 @@ Feature/source freeze: 2026-11-13T05:21:09.585Z, T+94.39 minutes, before T+105. 
 
 Keep the root entry import-free for NQ00, and keep the four room imports literal for the conservative graph. Pass registered tables and typed tokens by reference. NQ11 needs the same forced clock state; crowd rigs need a ground-height parent. Runtime prop collisions need an independent push-out because the host grid was compiled earlier. A one-line integration hook can shift a source-position fixture without changing its assertion logic.
 
-STATUS: NO-GO: native GPU smoke unmeasured; selector exceeded 2700s
+## NQ13FU native follow-up (2026-11-13)
+
+`wall_tex.js` contains no `templateText`; `wall/ui.js` imports `../glue/templates.js`. The new integration regression renders all 180 template choices in both languages through both actual renderers, with canvas tiers 1 and 3. A stale entry `text` cannot override registered template IDs, and unregistered content is rejected. All 20 integration tests pass both plain Node and with the register preload. The focused released-module text test passes with the existing esbuild 0.28.2; no install was needed.
+
+The starting-tree integration file passes 19/0/0. Transplanting the new template regression into the clean pinned tree also passes 1/0/0. The template runtime is already correct on this follow-up base, so this is added coverage, **not a fails-on-pinned-base regression**. No artificial red result is claimed. Free entries still use `userText(checkBoardText(..., {freeSay: true, ...}))`; the existing wall/board rejection and permission tests remain green in the 379-test NQ run. No `js/nq/**` or `content/nq/**` file changed.
+
+Native attempts at 06:32:50, 06:36 and 06:40:50 UTC waited 180, 180 and 600 seconds respectively. Every attempt reported all three Apple lease slots busy before any browser launch. `boot.json` retains the final failed admission, with zero runs. Consequently neither tier's ready deadline, flag phase, 30 frames in four rooms, native call budget, console errors nor the flag-off fetch isolation is certified. `__hp.tier`/`__hp.gpu` cannot be sampled without boot. The reviewer's AMD 890M counts (lop_hoc 20, hoi_truong 18) are background supplied by the review, not Mac measurements.
+
+The follow-up selector was run with a 120000 ms per-test timeout and a 3000000 ms outer bound:
+
+```text
+TEST_SELECT_INFO base=b8577a4fd7a1874b0a563c09aeeef56cfe347047 changed=4 selected=49/1671 full=no graph_ms=2216 parsed=4913 reparsed=4913
+TEST_SELECT pass=755 fail=16 files=49 ms=980620 skip=10
+```
+
+All selected groups completed. The selected E9 real-font browser check ran headlessly and passed. No full suite was run or requested by the selector. A detached local clean copy of the pinned starting tree supplied the failure controls; only an untracked copy of the new regression was added to run its transplant check. Its tracked files remained clean. `selected_comparison.json` records every failing case and matching failure witness:
+
+| Cases | Classification | Matching witness |
+| --- | --- | --- |
+| FIX2FU ×3 and I1e ×1 | base/env | Missing Linux `/proc` |
+| NX86 ×4 | base/env | Python `prctl` symbol unavailable on Darwin |
+| NX07 ×2 and NX75 ×4 | base/env | Linux-only supervisor; NX75's first case cannot hold migration startup |
+| Release planner ×1 | base/inherited | All 884 diagnostic strings in its assertion diff are byte-identical |
+| Release dry-run guard ×1 | base/inherited | Same refused build, same first diagnostic, exit 1 where the test expects 2 |
+
+Failed Linux cleanup fixtures required bounded, owned-process cleanup to let the driver finish. Every signal has an ancestry/cwd proof in `owned-signals.jsonl`; the later baseline orphan additionally has its recorded spawn chain and matching live process birth. One early reparented process (PID 13285) had no recoverable ancestry proof and was not signalled. No shared GPU owner was inspected, stopped or reclaimed manually. These base/env failures are not a deliverable NO-GO reason; unmeasured native A3 is.
+
+Incidental edits: none. The four changed paths are the integration test, explicit native runner, this report and only the NQ13 section of KNOWLEDGE.md. No install, push, deployment, release or server restart was performed.
+
+STATUS: NO-GO: native A3 unmeasured after three GPU admission timeouts; new template regression already passes on pinned base

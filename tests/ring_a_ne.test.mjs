@@ -19,10 +19,9 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const sectorsBytes=fs.readFileSync(path.join(root,'tools/data/ring/sectors.json'));
 const sectors=JSON.parse(sectorsBytes);
 const csvSha256='32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11';
-const noIndex=readIndex()?'':'R1b NO-GO: no sector.json committed (R1bFU)';
 const valid=()=>({sector:structuredClone(fixture),sectors,sectorsSha256:sha(sectorsBytes),csvSha256,sourceCsvSha256:csvSha256,pinnedCsvSha256:csvSha256});
 
-test('R1b covers all owned keys',{skip:noIndex},()=>{
+test('R1b covers all owned keys',()=>{
   const s = readIndex() ?? {ownedKeys:[]};
   const missing = fixture.ownedKeys.filter(k => !s.ownedKeys.includes(k));
   assert.equal(missing.length, 0, 'R1b missing ' + missing.length + ' owned keys');
@@ -33,14 +32,14 @@ test('R1b quadrant rule preserves exactly the fixture, including B-border keys',
   assert.deepEqual(driver.quadrantKeys(sectors),[...fixture.ownedKeys].sort());
   assert.equal(fixture.ownedKeys.length,146);
   assert.equal(Object.values(fixture.sourceRingByKey).filter(r=>r==='B').length,13);
-  const s=readIndex();if(!s)return;
+  const s=readIndex();assert.ok(s);
   assert.deepEqual(s.ownedKeys,[...fixture.ownedKeys].sort());
   assert.deepEqual(s.sourceRingByKey,fixture.sourceRingByKey);
   assert.deepEqual(Object.keys(s.cells).sort(),s.ownedKeys);
   assert.equal(new Set(s.ownedKeys).size,146);
 });
 
-test('R1b index pins committed inventories and every payload descriptor',{skip:noIndex},()=>{
+test('R1b index pins committed inventories and every payload descriptor',()=>{
   const s=readIndex();assert.ok(s);
   assert.equal(s.schema,'hp.ring-a.sector/1');assert.equal(s.quadrant,'ne');
   assert.equal(s.tile,450);assert.equal(s.playableRadius,6000);
@@ -60,7 +59,7 @@ test('R1b index pins committed inventories and every payload descriptor',{skip:n
   assert.ok(fs.readdirSync(dir).reduce((n,f)=>n+fs.statSync(path.join(dir,f)).size,0)<=4*1024**2);
 });
 
-test('R1b seam endpoints are reciprocal fields and inventories are candidates only',{skip:noIndex},()=>{
+test('R1b seam endpoints are reciprocal fields and inventories are candidates only',()=>{
   const seams=JSON.parse(fs.readFileSync(path.join(dir,'seams.json')));
   assert.ok(seams.ports.length>0);
   const owned=new Set(fixture.ownedKeys),ids=new Set();
@@ -89,7 +88,7 @@ test('R1b seam endpoints are reciprocal fields and inventories are candidates on
   }
 });
 
-test('R1b records all tier aggregates and makes no budget fit claim',{skip:noIndex},()=>{
+test('R1b records all tier aggregates and makes no budget fit claim',()=>{
   const s=readIndex();assert.ok(s);assert.equal(s.budget.claim,'none');assert.equal(s.budget.fits,null);
   assert.equal(s.budget.basis,'hp.gfx.ring-options/1');
   for(const tier of ['T3','T2','T2M','T1','T0'])for(const metric of ['calls','tris','geometryBytes']){

@@ -1,0 +1,43 @@
+{
+  "schema": "hp.v2.stop-ext/1",
+  "owner": "M2",
+  "area": "ds",
+  "source": {
+    "kind": "design",
+    "schema": "d9",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "generator": "tools/data/ring_poi.mjs"
+  },
+  "rows": [
+    {
+      "id": "stop.ds.khu1",
+      "zone": "ds",
+      "routeId": "02",
+      "insertAfter": "stop.k3.ho_tam_bac",
+      "name": {
+        "vi": "Trạm nối dài",
+        "en": "Extension stop"
+      },
+      "kind": "shelter",
+      "osmWay": 1004,
+      "x": 240,
+      "z": 2,
+      "yaw": 0,
+      "halt": {
+        "x": 240,
+        "z": 0,
+        "yaw": 0
+      },
+      "graphEdge": [
+        104,
+        105
+      ],
+      "provenance": {
+        "sourceId": "design:g15r_stop_4",
+        "sourceIds": [
+          "design:g15r_stop_4"
+        ]
+      }
+    }
+  ]
+}

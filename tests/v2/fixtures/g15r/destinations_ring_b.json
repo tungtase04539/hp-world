@@ -1,0 +1,42 @@
+{
+  "schema": "hp.v2.destinations/1",
+  "owner": "R2",
+  "area": "ring_b",
+  "source": {
+    "kind": "poi",
+    "schema": "hp.ring.poi/1",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "generator": "tools/data/ring_poi.mjs"
+  },
+  "rows": [
+    {
+      "id": "dest.ring_b.port_5801bdbaa752",
+      "kind": "port",
+      "label": {
+        "vi": "Cảng",
+        "en": "Port"
+      },
+      "pos": {
+        "x": 9827.859947336801,
+        "z": 3522.879559334058
+      },
+      "access": {
+        "x": 9979.8,
+        "z": 3064.3,
+        "node": 7013473860
+      },
+      "routeM": 12147.7,
+      "crowM": 10440.19,
+      "jobs": [
+        "taxi",
+        "xe_tai"
+      ],
+      "provenance": {
+        "sourceId": "destination_port:5801bdbaa752",
+        "sourceIds": [
+          "w627990023"
+        ]
+      }
+    }
+  ]
+}
