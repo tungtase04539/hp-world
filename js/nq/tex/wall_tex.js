@@ -68,17 +68,19 @@ export function drawWall(ctx, { w, h, panels = [], lang = 'vi', tier }) {
       ctx.strokeStyle = '#b69463'; ctx.lineWidth = Math.max(1, w / 1400); ctx.strokeRect(x, y, panelW, panelH);
       ctx.fillStyle = '#e7c98c'; ctx.font = '600 ' + h * .021 + 'px "Be Vietnam Pro"';
       drawUiText(ctx, uiFormat(contentText(SEED, 'ui.panel', lang), { khoa }), x + inset, y + h * .014, textW);
-      const slotH = (panelH - h * .064) / 4;
-      let slot = 0;
+      let cursor = y + h * .055, slot = 0;
       for (const e of panel.marks ?? []) {
         const t = markText(e, lang); if (!t) continue;
         if (slot === 4) break;
-        const base = y + h * .055 + slot * slotH;
+        const base = cursor;
         ctx.font = '400 ' + h * .0155 + 'px "Be Vietnam Pro"'; ctx.fillStyle = '#f1efe0';
         const lines = linesFor(ctx, t, textW, lang);
+        const sigY = base + lines.length * h * .0185 + h * .004;
+        if (slot && sigY + h * .0125 > y + panelH - h * .006) break;
         for (const [lineIndex, line] of lines.entries()) drawUiText(ctx, line, x + inset, base + lineIndex * h * .0185, textW);
         ctx.font = '500 ' + h * .0115 + 'px "Be Vietnam Pro"'; ctx.fillStyle = '#c9c7ac';
-        drawUiText(ctx, uiFormat(contentText(SEED, 'signature', lang), { khoa }), x + inset, base + h * .075, textW);
+        drawUiText(ctx, uiFormat(contentText(SEED, 'signature', lang), { khoa }), x + inset, sigY, textW);
+        cursor = sigY + h * .0125 + h * .0075;
         slot++;
       }
     }

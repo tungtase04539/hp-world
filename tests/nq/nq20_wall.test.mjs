@@ -254,3 +254,14 @@ owned('NQ20 UI closes with Escape restores focus and can reopen without leaks', 
   h.ui.open(); h.doc.fire('keydown', { key: 'Escape' }); assert.equal(h.ui.isOpen(), false); assert.equal(h.doc.activeElement, previous); assert.equal(h.listeners.size, 0);
   h.ui.open(); h.ui.close(); h.ui.dispose(); assert.equal(h.listeners.size, 0);
 });
+
+test('NQ20 wall signature sits under its own mark and rows never overlap', async () => {
+  const wall = await import('../../js/nq/wall/wall.js'); const { drawWall } = await drawing();
+  const at = Date.now(), long = 'Em nhớ mái trường và các thầy cô năm xưa, chúc cả lớp luôn khỏe';
+  const marks = [1, 2, 3, 4, 5].map(i => ({ id: 'm' + i, kind: 'free', text: i === 2 ? 'Ngắn thôi.' : long + ' ' + 'a'.repeat(i), khoa: '1990–1993', at: at + i }));
+  const ctx = context(); drawWall(ctx, { w: 2048, h: 1024, panels: wall.groupByKhoa(marks, []), lang: 'vi', tier: 3 });
+  const rows = ctx.text.filter(r => r.x < 200 && r.y > 150).sort((a, b) => a.y - b.y);
+  assert.ok(rows.length > 4);
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i].y - rows[i - 1].y >= 11, `overlap at row ${i}`);
+  assert.ok(rows.at(-1).y + 12 <= 1024 * .115 + 1024 * .41);
+});

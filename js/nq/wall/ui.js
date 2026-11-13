@@ -66,7 +66,7 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
       const form = node('form'), status = node('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
       function picker(name, caption, rows, key) {
         const field = node('label'), select = node('select', null, name);
-        Object.assign(select.style, { display: 'block', width: '100%', minHeight: '44px', margin: '8px 0', font: 'inherit' });
+        Object.assign(select.style, { display: 'block', width: '100%', minHeight: '44px', margin: '8px 0', font: 'inherit', background: '#22372f', color: '#f1efe0', border: '1px solid #b69463', borderRadius: '8px' });
         for (const [index, row] of rows.entries()) { const option = node('option', contentText(templates, [key, index], language())); option.value = row.id; select.append(option); }
         select.value = rows[0]?.id ?? ''; field.append(node('span', contentText(templates, ['ui', caption], language())), select); form.append(field); controls.push(select); return select;
       }
@@ -75,17 +75,18 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
       for (const value of allowed() ? ['tpl', 'free'] : ['tpl']) {
         const option = node('option', contentText(templates, ['ui', value === 'tpl' ? 'template' : 'free'], language())); option.value = value; kind.append(option);
       }
+      Object.assign(kind.style, { minHeight: '44px', font: 'inherit', background: '#22372f', color: '#f1efe0', border: '1px solid #b69463', borderRadius: '8px' });
       kind.value = 'tpl'; controls.push(kind);
       const o = picker('o', 'opener', templates.openers, 'openers'), t = picker('t', 'target', templates.targets, 'targets'), w = picker('w', 'wish', templates.wishes, 'wishes');
       let textarea = null, freeField = null;
       if (allowed()) {
         freeField = node('label'); freeField.hidden = true; textarea = node('textarea', null, 'text'); textarea.rows = 4;
         textarea.setAttribute('aria-label', uiPlain(contentText(templates, 'ui.text', language())));
-        Object.assign(textarea.style, { display: 'block', width: '100%', boxSizing: 'border-box', font: 'inherit' });
+        Object.assign(textarea.style, { display: 'block', width: '100%', boxSizing: 'border-box', font: 'inherit', background: '#22372f', color: '#f1efe0', border: '1px solid #b69463', borderRadius: '8px' });
         freeField.append(node('span', contentText(templates, 'ui.text', language())), textarea); form.append(freeField); controls.push(textarea);
       }
       const submit = node('button', label('leaveMark')); submit.type = 'submit'; controls.push(submit);
-      Object.assign(submit.style, { minHeight: '44px', padding: '8px 16px', marginTop: '12px', font: 'inherit' });
+      Object.assign(submit.style, { minHeight: '44px', padding: '8px 16px', marginTop: '12px', font: 'inherit', background: '#22372f', color: '#f1efe0', border: '1px solid #b69463', borderRadius: '8px' });
       form.append(node('p', label('onceADay')), submit, status); panel.append(form);
       listen(kind, 'change', () => { if (freeField) freeField.hidden = kind.value !== 'free'; for (const select of [o, t, w]) select.disabled = kind.value === 'free'; });
       listen(form, 'submit', event => {
