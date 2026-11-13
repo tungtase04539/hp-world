@@ -14120,3 +14120,8 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - Native Apple M5 Ultra / ANGLE Metal: 56 day/night T3/T1 captures, 0 boot JS errors, both diag qualities pass. Pre-freeze scene audit finds six decorative lamp spheres on BASE and zero after deletion. Signal calls 2→3; housing triangles 7,500→11,644 (1.553×). Inspect original captures and note parked-vehicle/foliage occlusions; this is not owner approval.
 - Acceptance remains NO-GO: matched CPU jam gates fail central T1 long stops, Cau Dat T3 episode sums and Opera T1 D5; frozen CITYX hashes and historical road-scope tests also need separate follow-up. Do not infer release readiness from the new geometry tests. Evidence and the final selected-test result: `docs/TRSIG_REPORT.md`, external `jobs-out/TRSIG/`.
 - The TRSIG plan snapshot keeps timing/phase assignment exact; only cyclic-arm direction/origin context is rounded to ten decimals to avoid native ARM/libm one-ulp differences such as the inherited CITYX strict-float pin.
+
+## GBDCpinRF (2026-11-13)
+
+- Trần kích thước profile không phải kích thước tệp KTX2 đã công bố. `decal_gen.mjs contract --into content/gfx/textures.json --assets-sha <SHA>` xác minh 12 blob cục bộ rồi sinh `maps.albedo.variants` cho sáu XD3D; không đổi payload, path, hash hay ngân sách. T2M dùng mip 512 của FULL 1024 khi LITE chỉ 256; T1/T0 dùng LITE từ mip 0. Giữ kích thước pool/residency hiện có và kiểm mọi profile với header thật.
+- So sánh no-copy phải dùng pool và Three nguyên bản từ base ghim, cùng payload, layer và mip, có readback khác byte bằng 0 trên SwiftShader và Metal qua gpulock. Chỉ dòng RESIDENCY_LIVE đã đo đủ mới mở cổng repin; Node/accounting xanh không thay nghiệm thu live.

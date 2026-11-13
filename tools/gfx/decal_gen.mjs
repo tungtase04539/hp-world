@@ -162,6 +162,7 @@ export async function encodeSources(srcDir,out,{jobs=2}={}){
   for(const row of fragment.rows)for(const variant of ['full','lite']){
     const file=fragment.files.find(f=>f.path===row.maps.albedo[variant]),header=validatePayload(file,fs.readFileSync(path.join(out,file.path))),size=variant==='full'?1024:256;
     if(header.w!==size||header.h!==size)throw Error('Pool dimensions mismatch: '+file.path+' expected '+size);
+    (row.maps.albedo.variants??={})[variant]={w:header.w,h:header.h,levels:header.levelCount};
   }
   write(path.join(out,'textures_manifest.json'),json(fragment));
   write(path.join(out,'textures_fragment.json'),json(fragment));
@@ -281,6 +282,28 @@ export function mergeFragment(fragmentFile,into){
   write(into,json(merged));return {changed:true,rows:6,files:12};
 }
 
+// Refresh consumer metadata from an already published, immutable local commit.
+// This neither encodes nor changes a payload, path, hash or profile budget.
+export function syncPublishedContract(into,assetsSha){
+  if(!/^[a-f0-9]{40}$/.test(assetsSha))throw Error('Expected full assets commit SHA');
+  const target=readJSON(into),fragment=validateFragment({...target,rows:target.rows.filter(r=>r.uid.startsWith(PKG+'/')),files:target.files.filter(f=>PATHS.has(f.path))});
+  unique(target.rows.map(r=>r.uid),'target uid');unique(target.files.map(f=>f.path),'target path');
+  for(const row of fragment.rows){
+    const map=row.maps.albedo,variants={};
+    for(const variant of ['full','lite']){
+      const file=fragment.files.find(f=>f.path===map[variant]);
+      const bytes=execFileSync('git',['cat-file','blob',assetsSha+':'+file.path],{cwd:new URL('../../',import.meta.url),timeout:10000,maxBuffer:2*1024*1024});
+      const header=validatePayload(file,bytes);
+      if(variant==='full'&&(header.w!==map.w||header.h!==map.h||header.levelCount!==map.levels))throw Error('Fragment map dimensions mismatch: '+file.path);
+      variants[variant]={w:header.w,h:header.h,levels:header.levelCount};
+    }
+    map.variants=variants;
+  }
+  const text=json(target),changed=text!==fs.readFileSync(into,'utf8');
+  if(changed)write(into,text);
+  return {changed,rows:6,files:12};
+}
+
 export async function buildBundle(src,out,{jobs=2}={}){
   if(fs.existsSync(out)&&fs.readdirSync(out).length)throw Error('Build output must be a fresh empty directory');
   await encodeSources(src,out,{jobs});
@@ -298,9 +321,9 @@ function options(args,allowed){
   return result;
 }
 async function main(){
-  const [command,...args]=process.argv.slice(2),allowed={encode:['--src','--out','--jobs'],build:['--src','--out','--jobs'],pack:['--in','--out'],verify:['--tar','--git-check'],merge:['--fragment','--into']}[command];
-  if(!allowed)throw Error('Usage: build/encode --src D --out D [--jobs 1|2]; pack --in D --out T; verify --tar T [--git-check]; merge --fragment F --into M');
-  const opts=options(args,allowed),required=command==='pack'?['--in','--out']:command==='verify'?['--tar']:command==='merge'?['--fragment','--into']:['--src','--out'];
+  const [command,...args]=process.argv.slice(2),allowed={encode:['--src','--out','--jobs'],build:['--src','--out','--jobs'],pack:['--in','--out'],verify:['--tar','--git-check'],merge:['--fragment','--into'],contract:['--into','--assets-sha']}[command];
+  if(!allowed)throw Error('Usage: build/encode --src D --out D [--jobs 1|2]; pack --in D --out T; verify --tar T [--git-check]; merge --fragment F --into M; contract --into M --assets-sha SHA');
+  const opts=options(args,allowed),required=command==='pack'?['--in','--out']:command==='verify'?['--tar']:command==='merge'?['--fragment','--into']:command==='contract'?['--into','--assets-sha']:['--src','--out'];
   for(const key of required)if(!opts[key])throw Error('Required option: '+key);
   const jobs=opts['--jobs']===undefined?2:Number(opts['--jobs']);if(!Number.isInteger(jobs)||jobs<1||jobs>2)throw Error('--jobs must be 1 or 2');
   let result;
@@ -309,6 +332,7 @@ async function main(){
   if(command==='pack'){const manifest=packBundle(opts['--in'],opts['--out']);result={files:manifest.files.length,sha256:sha(fs.readFileSync(opts['--out']))};}
   if(command==='verify')result=verifyBundle(opts['--tar'],{gitCheck:!!opts['--git-check']});
   if(command==='merge')result=mergeFragment(opts['--fragment'],opts['--into']);
+  if(command==='contract')result=syncPublishedContract(opts['--into'],opts['--assets-sha']);
   console.log(JSON.stringify(result));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===SELF)main().catch(error=>{console.error('GBDC: '+error.message);process.exitCode=1;});

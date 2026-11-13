@@ -19,6 +19,7 @@ const CENSUS_ALLOW = {
   'tests/act_compact.test.mjs': 'Committed F5 key fixture first; Git is an optional provenance cross-check.',
   'tests/club_form.test.mjs': 'Browser executable uses CHROME_PATH, supplied by the box.',
   'tests/gfx_gbdcpin_publish.test.mjs': 'GBDCpin requires the locally synced asset pin; preflight verifies its twelve blobs without network access.',
+  'tests/gfx_gbdcpinrf_variants.test.mjs': 'GBDCpinRF compares every selected mip with immutable local publication headers; no network input.',
   'tests/j13a_fx_timeline.test.mjs': 'Committed reference fallback when optional attached design is absent.',
   'tests/j13b_pieces.test.mjs': 'Committed chess design fallback when optional attach is absent.',
   'tests/j13c_framing.test.mjs': 'Git baseline is opt-in through J13CF_FRAMING_BASE.',

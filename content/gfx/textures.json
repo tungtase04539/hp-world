@@ -5554,7 +5554,19 @@
           "levels": 11,
           "layers": 1,
           "full": "assets/gfx/tex/xd3d/xd3_d_food_grease.albedo.ktx2",
-          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_food_grease.albedo.ktx2"
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_food_grease.albedo.ktx2",
+          "variants": {
+            "full": {
+              "w": 1024,
+              "h": 1024,
+              "levels": 11
+            },
+            "lite": {
+              "w": 256,
+              "h": 256,
+              "levels": 9
+            }
+          }
         }
       },
       "provenance": {
@@ -5585,7 +5597,19 @@
           "levels": 11,
           "layers": 1,
           "full": "assets/gfx/tex/xd3d/xd3_d_market_litter.albedo.ktx2",
-          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_market_litter.albedo.ktx2"
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_market_litter.albedo.ktx2",
+          "variants": {
+            "full": {
+              "w": 1024,
+              "h": 1024,
+              "levels": 11
+            },
+            "lite": {
+              "w": 256,
+              "h": 256,
+              "levels": 9
+            }
+          }
         }
       },
       "provenance": {
@@ -5616,7 +5640,19 @@
           "levels": 11,
           "layers": 1,
           "full": "assets/gfx/tex/xd3d/xd3_d_oil_drips.albedo.ktx2",
-          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_oil_drips.albedo.ktx2"
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_oil_drips.albedo.ktx2",
+          "variants": {
+            "full": {
+              "w": 1024,
+              "h": 1024,
+              "levels": 11
+            },
+            "lite": {
+              "w": 256,
+              "h": 256,
+              "levels": 9
+            }
+          }
         }
       },
       "provenance": {
@@ -5647,7 +5683,19 @@
           "levels": 11,
           "layers": 1,
           "full": "assets/gfx/tex/xd3d/xd3_d_pole_base.albedo.ktx2",
-          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_pole_base.albedo.ktx2"
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_pole_base.albedo.ktx2",
+          "variants": {
+            "full": {
+              "w": 1024,
+              "h": 1024,
+              "levels": 11
+            },
+            "lite": {
+              "w": 256,
+              "h": 256,
+              "levels": 9
+            }
+          }
         }
       },
       "provenance": {
@@ -5678,7 +5726,19 @@
           "levels": 11,
           "layers": 1,
           "full": "assets/gfx/tex/xd3d/xd3_d_quan_spill.albedo.ktx2",
-          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_quan_spill.albedo.ktx2"
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_quan_spill.albedo.ktx2",
+          "variants": {
+            "full": {
+              "w": 1024,
+              "h": 1024,
+              "levels": 11
+            },
+            "lite": {
+              "w": 256,
+              "h": 256,
+              "levels": 9
+            }
+          }
         }
       },
       "provenance": {
@@ -5709,7 +5769,19 @@
           "levels": 11,
           "layers": 1,
           "full": "assets/gfx/tex/xd3d/xd3_d_wet_wash.albedo.ktx2",
-          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_wet_wash.albedo.ktx2"
+          "lite": "assets_lite/gfx/tex/xd3d/xd3_d_wet_wash.albedo.ktx2",
+          "variants": {
+            "full": {
+              "w": 1024,
+              "h": 1024,
+              "levels": 11
+            },
+            "lite": {
+              "w": 256,
+              "h": 256,
+              "levels": 9
+            }
+          }
         }
       },
       "provenance": {
