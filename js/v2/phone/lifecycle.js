@@ -79,8 +79,9 @@ export function mountI1Phone(host,ctx={},params={},options={}){
   const errorView=e=>error(e);
   function unavailable(){
     if(!current())return;status.replaceChildren();content.replaceChildren();
-    card('EmptyState',{title:lang==='en'?'Feature unavailable':'Tính năng chưa mở',
-      body:lang==='en'?'This feature is not available in this session.':'Tính năng này chưa mở trong phiên chơi này.',action:false},status);
+    const text=(vi,en)=>lang==='en'?en:vi;
+    card('EmptyState',{title:text('Tính năng chưa mở','Feature unavailable'),
+      body:text('Tính năng này chưa mở trong phiên chơi này.','This feature is not available in this session.'),action:false},status);
     root.dataset.available='false';
   }
   function message(text){if(!current())return;status.replaceChildren();if(text){const p=node(status,'p',text);p.setAttribute('role','status');}}
