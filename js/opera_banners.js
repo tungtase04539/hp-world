@@ -132,15 +132,31 @@ function fitPx(g, lines, maxW, maxH, font, gap, cmin = 0.86) {
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) lo = mid; else hi = mid; }
   return lo;
 }
+function fitUiPx(g, key, maxW, maxH, font, gap, cmin = 0.86) {
+  const count = COPY[key].length;
+  let lo = 4, hi = 400;
+  const ok = (px) => {
+    g.font = `${font.w} ${px}px ${font.f}`;
+    let hsum = 0;
+    for (let i = 0; i < count; i++) {
+      const m = g.measureText(uiPlain(contentText(COPY, [key, i])));
+      if (m.width * cmin > maxW) return false;
+      hsum += m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    }
+    return hsum + gap * px * (count - 1) <= maxH;
+  };
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) lo = mid; else hi = mid; }
+  return lo;
+}
 // khối nhiều dòng căn giữa dọc trong [top, top+maxH], khoảng cách đều
 function block(g, key, cx, top, maxW, maxH, font, px, cmin) {
-  const lines = COPY[key];
+  const count = COPY[key].length;
   g.font = `${font.w} ${px}px ${font.f}`;
-  const hs = lines.map((t) => { const m = g.measureText(t); return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; });
-  const gap = (maxH - hs.reduce((a, b) => a + b, 0)) / Math.max(1, lines.length + 1);
+  const hs = Array.from({ length: count }, (_, i) => { const m = g.measureText(uiPlain(contentText(COPY, [key, i]))); return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; });
+  const gap = (maxH - hs.reduce((a, b) => a + b, 0)) / Math.max(1, count + 1);
   let y = top + gap;
   g.fillStyle = YEL;
-  lines.forEach((t, i) => { uiLine(g, contentText(COPY, [key, i]), cx, y, maxW, font, px, cmin); y += hs[i] + gap; });
+  for (let i = 0; i < count; i++) { uiLine(g, contentText(COPY, [key, i]), cx, y, maxW, font, px, cmin); y += hs[i] + gap; }
 }
 
 function drawAtlas(g) {
@@ -157,11 +173,10 @@ function drawAtlas(g) {
   // băng dọc: sao vàng ở đầu (thay logo xanh của bản Meshy), chữ xếp dòng; vùng chữ tránh mép tường gợn sóng (u ≤ 0,09 trái /
   // ≥ 0,97 phải) và cột đứng trước mép trong (cột che u ≥ 0,95 trái / ≤ 0,075 phải khi nhìn thẳng; cột nhô 0,84 m trước vải ⇒
   // nhìn từ trục quảng trường cột che thêm ~0,4 m ⇒ chừa 0,15) — số đo ở tools/opera_banners
-  const L = COPY.left, R = COPY.right;
   const side = (k) => { const [x, y, w, h] = REG[k], u0 = k === 'left' ? 0.11 : 0.22, u1 = k === 'left' ? 0.79 : 0.94; return { x, y, w, h, tx: x + w * u0, tw: w * (u1 - u0) }; };
   const sl = side('left'), sr = side('right');
   const top = (s) => s.y + s.h * 0.27, th = (s) => s.h * 0.68;
-  const px = Math.min(fitPx(g, L, sl.tw, th(sl), F, 0.28), fitPx(g, R, sr.tw, th(sr), F, 0.28));   // cùng cỡ 2 băng
+  const px = Math.min(fitUiPx(g, 'left', sl.tw, th(sl), F, 0.28), fitUiPx(g, 'right', sr.tw, th(sr), F, 0.28));   // cùng cỡ 2 băng
   for (const [s, key, seed] of [[sl, 'left', 23], [sr, 'right', 37]]) {
     cloth(g, s.x, s.y, s.w, s.h, true, seed);
     star(g, s.tx + s.tw / 2, s.y + s.h * 0.145, Math.min(s.tw * 0.36, s.h * 0.095));
