@@ -32,28 +32,31 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     for (let i=0;i<90;i++) ctx.fillRect((i*173)%width,(i*89)%height,3*scale,scale);
     if (!loaded) { texture.needsUpdate = true; return; }
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-    const margin = 24*scale, headerHeight = 58*scale;
+    const margin = 24*scale, headerHeight = 48*scale;
     let size = 27*scale, lines;
     do { setFont(size); lines = linesFor(heading,width-2*margin); if (lines.length*size*1.28 <= headerHeight) break; size *= .85; } while (size > .1);
     ctx.fillStyle = '#f1f4df';
     lines.forEach((t,i)=>drawUiText(ctx,t,margin,14*scale+i*size*1.28,width-2*margin));
-    ctx.fillStyle = 'rgba(236,241,218,.5)'; ctx.fillRect(margin,76*scale,width-2*margin,scale);
-    const colWidth = (width-2*margin)/3, rowHeight = (height-94*scale)/4, inset = 10*scale;
-    cards.forEach((card,index)=>{
-      const x = margin+(index%3)*colWidth+inset, y = 88*scale+Math.floor(index/3)*rowHeight;
-      const maxWidth = colWidth-2*inset, available = rowHeight-9*scale;
+    ctx.fillStyle = 'rgba(236,241,218,.5)'; ctx.fillRect(margin,64*scale,width-2*margin,scale);
+    // Low tiers retain the newest twelve, but show eight larger cards. High
+    // tiers show all twelve. Two columns leave room for full 140-character text.
+    const visible = cards.slice(tier<2 ? -8 : -12), rows = tier<2 ? 4 : 6;
+    const colWidth = (width-2*margin)/2, rowHeight = (height-80*scale)/rows, inset = 10*scale;
+    visible.forEach((card,index)=>{
+      const x = margin+(index%2)*colWidth+inset, y = 72*scale+Math.floor(index/2)*rowHeight;
+      const maxWidth = colWidth-2*inset, available = rowHeight-2*scale;
       let bodySize = 17*scale, sigSize, body, signature;
       // Fit every line, including long unbroken words and full 140-character cards.
       do {
         setFont(bodySize); body = linesFor(card.text,maxWidth);
-        sigSize = bodySize*.72; setFont(sigSize); signature = linesFor(card.sig,maxWidth);
-        if (body.length*bodySize*1.24+signature.length*sigSize*1.28+5*scale <= available) break;
-        bodySize *= .88;
-      } while (bodySize > .1);
+        sigSize = Math.max(9*scale,bodySize*.72); setFont(sigSize); signature = linesFor(card.sig,maxWidth);
+        if (body.length*bodySize*1.24+signature.length*sigSize*1.28+3*scale <= available || bodySize===11*scale) break;
+        bodySize = Math.max(11*scale,bodySize*.88);
+      } while (true);
       setFont(bodySize); ctx.fillStyle = '#f4f4e5';
       body.forEach((t,i)=>drawUiText(ctx,t,x,y+i*bodySize*1.24,maxWidth));
       setFont(sigSize); ctx.fillStyle = '#c5d6bd';
-      const sigY = y+body.length*bodySize*1.24+4*scale;
+      const sigY = y+body.length*bodySize*1.24+3*scale;
       signature.forEach((t,i)=>drawUiText(ctx,t,x,sigY+i*sigSize*1.28,maxWidth));
     });
     texture.needsUpdate = true;

@@ -53,7 +53,7 @@ function withCanvas(run) {
   return Promise.resolve().then(() => run({drawn,canvases,loads})).finally(() => {document.createElement=original;if(oldFonts===undefined)delete document.fonts;else document.fonts=oldFonts;});
 }
 
-test('NQ02 all twelve full messages and signatures are drawn, override works, one canvas survives three updates', async () => {
+test('NQ02 newest full messages and signatures are drawn (eight low / twelve high), override works, one canvas survives three updates', async () => {
   assert.ok(mod);
   const table = contentTable(JSON.parse(readFileSync(new URL('../../content/nq/rooms/lop_hoc.json',import.meta.url))),'content/nq/rooms/lop_hoc.json');
   for (const tier of [0,1,2,3]) await withCanvas(async ({drawn,canvases,loads}) => {
@@ -67,8 +67,9 @@ test('NQ02 all twelve full messages and signatures are drawn, override works, on
       drawn.length = 0; chalk.update(messages,{header});
       const plain = drawn.map(d=>d.s).join('');
       assert.ok(plain.includes(uiPlain(header)));
-      for (const message of messages.slice(-12)) { assert.ok(plain.includes(uiPlain(message.text))); assert.ok(plain.includes(uiPlain(message.sig))); }
-      for (const message of messages.slice(0,2)) assert.equal(plain.includes(uiPlain(message.text)),false);
+      const visibleCount=tier<2?8:12;
+      for (const message of messages.slice(-visibleCount)) { assert.ok(plain.includes(uiPlain(message.text))); assert.ok(plain.includes(uiPlain(message.sig))); }
+      for (const message of messages.slice(0,-visibleCount)) assert.equal(plain.includes(uiPlain(message.text)),false);
       for (const d of drawn) { assert.equal(d.s,d.s.normalize('NFC'));assert.ok(d.y >= 0 && d.y <= canvas.height);assert.match(d.font,/"Be Vietnam Pro", sans-serif/); }
       assert.equal(chalk.texture,texture); assert.equal(chalk.canvas,canvas);
     }
