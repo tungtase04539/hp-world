@@ -5,13 +5,23 @@ const fs = await import('node:fs');
 const {createHash} = await import('node:crypto');
 const {execFileSync} = await import('node:child_process');
 const {read, root} = await import('./fixtures/doson_m1c/harness.mjs');
+import {gitHas} from './helpers/env_gate.mjs';
 
 test('M1c flag-off leaves boot bytes and the module import boundary intact', () => {
   assert.equal(fs.existsSync(new URL('js/doson.js', root)), true, 'M1c runtime missing');
   assert.equal(fs.existsSync(new URL('js/doson_loader.js', root)), true, 'M1c loader missing');
-  for (const [file, expected] of Object.entries(read('boot_hashes.json'))) assert.equal(createHash('sha256').update(fs.readFileSync(new URL(file, root))).digest('hex'), expected, file);
+  // These hashes prove M1c's boot delta, before later independent world/boot work.
+  // Keep both sides of its published merge pinned; inspect live imports below.
+  const m1c = '1b03aa732954b515303fb628df0e794620528f0a';
+  assert.ok(gitHas(m1c + '^1'), 'M1c boot byte proof requires local merge history: ' + m1c);
+  for (const [file, expected] of Object.entries(read('boot_hashes.json'))) {
+    for (const rev of [m1c + '^1', m1c]) {
+      const bytes = execFileSync('git', ['show', `${rev}:${file}`], {cwd: root, timeout: 30000, maxBuffer: 8 * 1024 * 1024});
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, `${rev}:${file}`);
+    }
+  }
   const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'js'], {cwd: root, encoding: 'utf8', timeout: 30000}).trim().split('\n');
-  const mentions = files.filter(file => /doson(?:_loader)?\.js/.test(fs.readFileSync(new URL(file, root), 'utf8')));
+  const mentions = [...files, 'index.html'].filter(file => /doson(?:_loader)?\.js/.test(fs.readFileSync(new URL(file, root), 'utf8')));
   assert.ok(mentions.every(file => /^js\/doson(?:_loader)?\.js$/.test(file)), mentions.join('\n'));
   const loader = fs.readFileSync(new URL('js/doson_loader.js', root), 'utf8');
   assert.doesNotMatch(loader, /from\s*['"]three|\bdocument\b|\bwindow\b|setInterval\s*\(/);

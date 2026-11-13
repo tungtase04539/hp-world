@@ -6,7 +6,8 @@ const {default:path} = await import('node:path');
 const {default:os} = await import('node:os');
 const {createHash} = await import('node:crypto');
 const {fileURLToPath} = await import('node:url');
-const {planBuild, releaseText} = await import('../../tools/build_pages.mjs');
+const {planBuild, releaseText, compileRules, signFindings, parseSignBaseline} = await import('../../tools/build_pages.mjs');
+const {publicPlacesFromSources} = await import('../../tools/source_text_context.mjs');
 const {checkReleaseAssetRefs, DESIGN_PROSE, DOSON_FLAG_OFF} = await import('../../tools/release_asset_refs.mjs');
 const {brandHits} = await import('../../tools/ci_brand_grep.mjs');
 const {BRAND_WATCH} = await import('../../js/brands.js');
@@ -180,6 +181,22 @@ test('RG2 added sign strings have no brand hits and remain limited to reviewed a
     else assert.ok(MANIFEST.signTextAllowed.includes(row.text));
   }
 });
+for(const [file,counts] of [['js/interior/special/chosat.js',{generic:14}],['js/world.js',{'public-place':24,generic:10}]]) {
+  test('RG2FFU exact reviewed market/street sign rows: '+file, () => {
+    const source=fs.readFileSync(path.join(ROOT,file),'utf8'),lines=source.split('\n');
+    const rows=POLICY.signs.filter(row=>row.file===file&&row.reason);
+    assert.equal(rows.length,Object.values(counts).reduce((a,b)=>a+b),file+': reviewed literals');
+    for(const [kind,count] of Object.entries(counts))assert.equal(rows.filter(row=>row.class===kind).length,count,kind);
+    for(const row of rows) {
+      assert.ok(lines[row.line-1].includes(row.text),file+':'+row.line);
+      assert.ok(row.reason.trim(),row.text+': review reason');
+    }
+    const read=file=>fs.readFileSync(path.join(ROOT,file),'utf8'),rules=compileRules(MANIFEST);
+    rules.signBaseline=parseSignBaseline(JSON.parse(read('tools/pages_sign_baseline.json')));
+    rules.publicPlaces=publicPlacesFromSources({landmarkSigns:read('tools/pano_loop/sign_generic.mjs'),landmarks:read('js/landmarks.js'),soIndex:read('content/v2/so_index.json')});
+    assert.deepEqual(signFindings(file,source,rules,releaseText(file,source).check).fresh,[],file);
+  });
+}
 test('RG2 temp Git: an allowlisted sign literal containing BRAND_WATCH is still refused', t => {
   assert.ok(BRAND_WATCH.length);const text=POLICY.signs.find(r=>r.class==='generic').text+' '+BRAND_WATCH[0];
   const p=fixture(t,{'js/main.js':`const c=document.createElement('canvas').getContext('2d');c.fillText(${JSON.stringify(text)},0,0);`},{signTextAllowed:[text]}).plan();

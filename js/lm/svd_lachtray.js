@@ -5,7 +5,9 @@ import { material as kitMaterial } from './kit.js';
 
 const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
 const SEAT_TEXTURE_SPAN=2; // Four painted buckets, .50 m per bucket.
-const SEAT_COLORS=['#e63b32','#229b5e','#4194d0'];
+// Daylight lift is baked into the palette (+15 %, clamped): a >1 material colour is
+// clamped to 1 by Material.toJSON on the serialized landmark path.
+const SEAT_COLORS=['#e63b32','#229b5e','#4194d0'].map(h=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*1.15)).toString(16).padStart(2,'0')).join(''));
 const round=n=>+n.toFixed(8);
 const point=(t,u,d)=>{const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th);return [t.frame.ox+u*c+d*s,t.frame.oz-u*s+d*c];};
 const local=(f,[x,z])=>{const c=Math.cos(f.th),s=Math.sin(f.th),dx=x-f.ox,dz=z-f.oz;return [dx*c-dz*s,dx*s+dz*c];};
@@ -127,7 +129,7 @@ const th=Math.atan2(-.6518,.7586);
 export const suppress={names:['dl_svd_khandai150','dl_svd_khandai240'],circles:[150,240].flatMap(t=>{
  const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);
 })};
-let seatMaterial,railMaterial,concreteMaterial,lampMaterial;
+let seatMaterial,railMaterial,concreteMaterial,lampMaterial,roofMaterial;
 function materials(k) {
   if(!seatMaterial){
   const canvas=document.createElement('canvas');canvas.width=256;canvas.height=384;
@@ -146,13 +148,16 @@ function materials(k) {
     c.restore();
   }
   const tex=new k.THREE.CanvasTexture(canvas);tex.wrapS=k.THREE.RepeatWrapping;tex.colorSpace=k.THREE.SRGBColorSpace;
-  seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true,emissiveMap:tex,emissive:0x808080,emissiveIntensity:0});
+  seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true,emissiveMap:tex,emissive:0x585858,emissiveIntensity:0});
   concreteMaterial=kitMaterial('stucco').clone();
   const edge=document.createElement('canvas');edge.width=16;edge.height=128;
-  const e=edge.getContext('2d');e.fillStyle='#a4abb3';e.fillRect(0,0,16,128);
+  const e=edge.getContext('2d');e.fillStyle='#000';e.fillRect(0,0,16,128);
   e.fillStyle='#d3e6f1';e.fillRect(0,123,16,5);
   const et=new k.THREE.CanvasTexture(edge);et.wrapS=et.wrapT=k.THREE.RepeatWrapping;et.colorSpace=k.THREE.SRGBColorSpace;
   concreteMaterial.emissiveMap=et;concreteMaterial.emissive.setHex(0xbec4cc);concreteMaterial.emissiveIntensity=0;
+  // Reuse the stadium's existing flat bucket for a faint roof/mast night fill.
+  // A local clone keeps the shared kit material and the draw-call count intact.
+  roofMaterial=kitMaterial('flat').clone();roofMaterial.emissive.setHex(0x36414d);roofMaterial.emissiveIntensity=0;
   const cv=document.createElement('canvas');cv.width=128;cv.height=128;const r=cv.getContext('2d');r.clearRect(0,0,128,128);r.fillStyle='#dddcd2';
   r.fillRect(0,4,128,6);r.fillRect(0,63,128,4);for(let x=4;x<128;x+=24)r.fillRect(x,4,4,124);
   const rt=new k.THREE.CanvasTexture(cv);rt.wrapS=k.THREE.RepeatWrapping;
@@ -168,7 +173,7 @@ function materials(k) {
   }
   // Standard material properties and this existing night registration survive
   // worker/IndexedDB serialization; no clock hook or custom shader is needed.
-  for(const m of [seatMaterial,concreteMaterial,lampMaterial])if(k.world.facadeMats&&!k.world.facadeMats.includes(m))k.world.facadeMats.push(m);
+  for(const m of [seatMaterial,concreteMaterial,lampMaterial,roofMaterial])if(k.world.facadeMats&&!k.world.facadeMats.includes(m))k.world.facadeMats.push(m);
 }
 function clipRect(P,u0,u1,d0,d1){
  let R=P;
@@ -181,6 +186,7 @@ function clipRect(P,u0,u1,d0,d1){
 function build(k) {
   k.frame(0,0,0,0);materials(k);const B=k.builder({aliases:{stucco:'stadium_concrete'}});
   B.use('stadium_concrete',concreteMaterial,{raw:false,tile:4});
+  B.use('flat',roofMaterial,{raw:false});
   const palette=(t,at)=>Math.max(0,Math.min(2,Math.floor((at-(t.u0??t.a0))/((t.u1??t.a1)-(t.u0??t.a0))*3)));
   const uv=(len,band=0)=>[[0,(2-band)/3],[len/SEAT_TEXTURE_SPAN,(2-band)/3],[len/SEAT_TEXTURE_SPAN,(3-band)/3],[0,(3-band)/3]];
   function surface(t,a,b,d0,d1,y,previous,paint=false) {
@@ -269,7 +275,7 @@ function build(k) {
       B.push().translate(t.frame.ox,0,t.frame.oz).rotateY(t.frame.th);
       const roofZ=back-t.depth*.36,roofHalf=t.depth*.73/2;
       B.mat('flat').color(0xb42e25).box(0,top-.45,roofZ,t.length,.22,t.depth*.73,{skip:['bottom']});
-      B.color(0xe0d9c9).quad([-t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ+roofHalf],[-t.length/2,top-.56,roofZ+roofHalf]);
+      B.color(0xf5f7fb).quad([-t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ+roofHalf],[-t.length/2,top-.56,roofZ+roofHalf]);
       for(let u=t.u0+3;u<t.u1-2;u+=16){
         B.mat('stucco').color(0xcac7bc).box(u,(TRACK_Y+top)/2,back-.35,.38,top-TRACK_Y,.38);
         const ring=[[u-.2,back-.55],[u+.2,back-.55],[u+.2,back-.15],[u-.2,back-.15]].map(p=>point(t,...p));k.solid(ring,top-TRACK_Y,{local:false});
