@@ -58,7 +58,7 @@
     {"id": "end_wall","side": "W","from": 0,"to": 3}
   ],
   "rects": [
-    {"id": "corridor_trim","prop": "shell","x": 0,"z": 0,"w": 24,"d": 3,"o": {"kind": "decor"}},
+    {"id": "corridor_trim","prop": "wall_block","x": 0,"z": 0,"w": 24,"d": 3,"o": {"kind": "decor"}},
     {"id": "nq20_wall_slot","prop": "slot","x": 4.7,"z": 0,"w": 6,"d": 0.3,"o": {"kind": "zone"}},
     {"id": "bench","prop": "bench","x": 0.35,"z": 0.07,"w": 1.4,"d": 0.44,"o": {}},
     {"id": "plant_w","prop": "plant","x": 22.9,"z": 0.12,"w": 0.46,"d": 0.46,"o": {}},
@@ -98,7 +98,7 @@
     {"id": "notice_1","prop": "notice","x": 17.6,"z": 0,"w": 1.4,"d": 0.2,"o": {"kind": "decor","text": 1}}
   ],
   "parts": {
-    "shell": [
+    "wall_block": [
       {"t": "box","p": [12,0.18,0.035],"s": [24,0.36,0.07],"m": "stucco","c": "plinth"},
       {"t": "box","p": [12,4.08,0.09],"s": [24,0.18,0.18],"m": "stucco","c": "trim"}
     ],

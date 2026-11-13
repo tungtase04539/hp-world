@@ -4,9 +4,11 @@ NX114_CCU_LADDER_V1
 NX114_RESOURCE_FIT: PASS c1200_w2_r1
 NX114_LADDER_SCOPE: part 1/2 NXZeM 13/24
 
-1 of 13 part-1 runs started; complete valid measurements: 1; accepted: 1. 12 part-1 runs remain UNMEASURED. The blocking finding is contention admission. The remaining 11 ladder rows are deferred to NXZeM2. Resource fit is judged separately from tick p99; a fit marker alone proves neither performance nor completion of the 24-run ladder.
+1 of 13 part-1 runs started across NXZeM and NXZeMFU; accepted: 1. 12 part-1 runs remain UNMEASURED. The blocking finding is contention admission. The remaining 11 ladder rows are deferred to NXZeM2. Resource fit is judged separately from tick p99; a fit marker alone proves neither performance nor completion of the 24-run ladder.
 
-Source and comparison base: `c314e8a157351c77e5744436d3a17deb2604ccb0`, captured before edits on own branch `mac/NXZeM`. The local noibo ref was not used. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NXZeM`; runner/checker and manifest: `/Users/macstudio/hp-world-work/jobs-out/NXZeM/NX114`. Only this report is changed in Git. Its bytes are identical to `/Users/macstudio/hp-world-work/jobs-out/NXZeM/NXZeM_REPORT.md`.
+The retained NXZeM measurement sections below preserve historical source, hardware, observations and raw hashes. Current validation is in the final NXZeMFU section against pinned base `3932f5666369606dc7423d52d79c21048beb25d9`, with current scope and validation. Historical statements about the previous job are not follow-up claims.
+
+Retained NXZeM measurement source: `c314e8a157351c77e5744436d3a17deb2604ccb0`, captured before edits on own branch `mac/NXZeM`. The local noibo ref was not used. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NXZeM`; runner/checker and manifest: `/Users/macstudio/hp-world-work/jobs-out/NXZeM/NX114`. The original complete report remains in the prior evidence directory; the follow-up mirror and current two-file scope are recorded below.
 
 Start: 2026-11-12T22:30:34Z (2026-11-13 in the host timezone). Setup deadline: 2026-11-12T22:50:34Z; first matrix window: T+20; last permitted run start: 2026-11-13T00:54:34Z; matrix deadline: 2026-11-13T01:00:34Z; hard deadline: 2026-11-13T01:30:34Z. The runner waits for T+20 and preserves at least the final 30 minutes for validation/report. Matrix finish: 2026-11-12T23:02:49.236Z. Capacity retries: 0; extra cells: 0.
 
@@ -154,46 +156,134 @@ The pre-run manifest preserves requested identities; observed-manifest.json reco
 
 Paired deltas compare the same repetition at each CCU, with contention side by side. They do not remove contention or establish causality. An observed part-1 envelope requires all three repetitions at that CCU/worker count to satisfy unchanged acceptance. A single 1200/2 resource-fit run is only that observed point. Deferred 1000/1200 repetitions remain unmeasured here; no larger envelope is extrapolated. The scenario seed does not control all server randomness (the raw run records serverSeedsControlled=false).
 
-## Failing-first checker and selected validation
+## NXZeM (2026-11-13)
 
-The first runner/checker file written was `report_check.test.mjs`. Its first test is exactly 'NXZeM part-1 rows measured'. On the clean pinned base, before manifest/report edits, it fails with `NXZeM missing manifest`: 27 pass / 1 fail / 0 skip, exit 1. `base-red-exact.log` retains the exact A2 command output; `base-red.tap` is the TAP replay of the same checker. `base-replay.json` records clean Git status, identical base/report hash, and checker identities.
+CPU-priority admission is distinct from quiet-host isolation. Preserve the owned-tree CPU subtraction, previous-run EMA residual, per-PID priority and available-memory traces beside every result. In-run contention never excuses a failed threshold. A worker proof or resource-fit marker alone cannot establish performance, and incomplete admission or an upstream harness abort must leave remaining rows UNMEASURED. Keep the 24-row identities across both parts so the second job can continue the same ladder without substitution.
 
-Synthetic controls validate only the checker. Negative controls reject missing cell/run/sample/identity/hardware, duplicate run, wrong effective worker count or CCU, ws fallback, aborted/missing stop, empty ticks, p99==25, missing contention stats, PRIORITY_LOST, server/bot/decode/connect errors, failed independent reconciliation, wrong boot source, unclean exit, host-protection memory and short measured duration. Unequal batch sizes verify concatenation and nearest rank. Synthetic success is not a measurement.
+## NXZeMFU (2026-11-13)
 
-Final A2: exit 1; 27 pass / 1 fail / 0 skip; missing raw JSONL c500_w0_r1. Negative controls: 25 negative controls and 2 synthetic checks pass; the required measurement assertion remains failed. The evidence assertion is preserved when required measurements fail or are missing.
+Follow-up base: `3932f5666369606dc7423d52d79c21048beb25d9`; branch: `mac/NXZeMFU`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NXZeMFU`. This report is byte-identical to `/Users/macstudio/hp-world-work/jobs-out/NXZeMFU/NXZeMFU_REPORT.md`. The explicit follow-up task authorizes both this report and the KNOWLEDGE.md contention note. Incidental: none.
 
-A4 run exit: 1. A4 selection: full=false, 28/1626 files. Only selected regression files are run; no full suite. The new checker is outside Git tests and uses Node builtins plus the harness's parser. Selected browser-driven tests, if present, run headless as selected and are recorded separately from these Node-only gates.
+Both preconditions were verified from pinned-base file content: `NX114_RESOURCE_FIT: PASS c1200_w2_r1` and `STATUS: NO-GO: contention admission`. The existing resource-fit run was not retried or relabelled: its original source is `c314e8a157351c77e5744436d3a17deb2604ccb0`. Independent revalidation against its original manifest passed, including raw/sidecar hashes, 2403 measured ticks, p99 4.905458 ms, 1200 actors and zero receipt inconsistencies (`retained-resource-check.json`). New rows, if admitted, are pinned to the follow-up base.
+
+Session start: 2026-11-13T00:28:29.338105+00:00; setup deadline: 2026-11-13T00:48:29.338105+00:00; first matrix window: T+20; last permitted start: 2026-11-13T02:52:29.338105+00:00; matrix deadline: 2026-11-13T02:58:29.338105+00:00; hard deadline: 2026-11-13T03:28:29.338105+00:00; matrix finished: 2026-11-13T00:53:29.344Z. `manifest.json` was written before admission, preserves all 24 seeds/runIds, and declares the 12 follow-up cells in CCU 500 then 800 order A B B A A B. Warmup 30 s, measured 120 s after full admission, outer deadline 360 s, p99 <25 ms and every other acceptance threshold are unchanged. Planned-cell retries: 0; extra capacity cells: 0.
+
+Outcome: 0 new capacity runs started; 1/13 combined rows accepted; 12 mandatory rows UNMEASURED. The first failed gate stopped the matrix before launching its capacity command; no subsequent gate or cell was retried. The 11 NXZeM2 rows stay deferred. Paired CCU 500/800 deltas and worst repetitions remain UNMEASURED wherever either required run is missing. The historical per-run contention table retains c1200_w2_r1; a gate-only attempt is not an in-run sample.
+
+### Follow-up admission evidence
+
+P1 was checked by reading crit_ids only. Every five-second poll rechecked own membership, controller/owned nice values, OTHER ≤ ncpu, available memory ≥16384 MB, and the three-consecutive-poll rule. Before the first new run, R=0. Gate ownShare is zero because no run deadline-wrapper tree exists yet; controller priority is checked separately. The sampler and controller PIDs are logged in pids.log. The full TSV also retains sanitized other job IDs/PIDs/nice values and load/memory components. No scheduler state or priority was changed.
+
+| Follow-up gate | result | polls | OTHER min | median | p90 | max | polls ≤ ncpu | own ID polls | nice min/max | priority-kept polls | available MB min | other jobs max | wait s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| c500_w0_r1 | FAIL | 60 | 17.86 | 25.8 | 36.26 | 37.36 | 34/60 | 0/60 | 15 / 15 | 0/60 | 54771.734 | 24 | 300.002 |
+
+c500_w0_r1: own ID was listed on 0/60 polls; all observed own/controller nice values were 15..15; OTHER exceeded ncpu on 43.333% of polls. No sampling errors. Trace: `contention/NXZe_c500_w0_r1_s114260001.tsv`; exact observations: `NX114/runs/c500_w0_r1.gate.json`. Missing enrollment or priority is an admission failure even when load/memory passes.
+
+Per-poll statistics for c500_w0_r1 (UTC; MB=MiB; three-decimal display, raw precision retained; contention median/p90 use the original nearest-rank convention):
+
+| Time UTC | ncpu | load1 | ownShare | R | OTHER | own/controller nice | available MB | own ID | other jobs | gateReady |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-13T00:48:29.463Z | 30 | 32.55 | 0 | 0 | 32.55 | 15 / 15 | 57162.563 | no | 24 | no |
+| 2026-11-13T00:48:34.464Z | 30 | 31.38 | 0 | 0 | 31.38 | 15 / 15 | 57884.797 | no | 24 | no |
+| 2026-11-13T00:48:39.473Z | 30 | 32.31 | 0 | 0 | 32.31 | 15 / 15 | 57005.063 | no | 24 | no |
+| 2026-11-13T00:48:44.477Z | 30 | 31.49 | 0 | 0 | 31.49 | 15 / 15 | 57531.5 | no | 24 | no |
+| 2026-11-13T00:48:49.478Z | 30 | 30.17 | 0 | 0 | 30.17 | 15 / 15 | 57452.609 | no | 24 | no |
+| 2026-11-13T00:48:54.490Z | 30 | 32.56 | 0 | 0 | 32.56 | 15 / 15 | 56808.203 | no | 24 | no |
+| 2026-11-13T00:48:59.494Z | 30 | 35.15 | 0 | 0 | 35.15 | 15 / 15 | 56338.219 | no | 24 | no |
+| 2026-11-13T00:49:04.488Z | 30 | 34.82 | 0 | 0 | 34.82 | 15 / 15 | 57420.016 | no | 24 | no |
+| 2026-11-13T00:49:09.491Z | 30 | 35.72 | 0 | 0 | 35.72 | 15 / 15 | 56555.375 | no | 24 | no |
+| 2026-11-13T00:49:14.484Z | 30 | 36.46 | 0 | 0 | 36.46 | 15 / 15 | 56657.703 | no | 24 | no |
+| 2026-11-13T00:49:19.490Z | 30 | 35.14 | 0 | 0 | 35.14 | 15 / 15 | 55465.219 | no | 24 | no |
+| 2026-11-13T00:49:24.479Z | 30 | 36.89 | 0 | 0 | 36.89 | 15 / 15 | 55611.563 | no | 24 | no |
+| 2026-11-13T00:49:29.489Z | 30 | 36.26 | 0 | 0 | 36.26 | 15 / 15 | 56701.484 | no | 24 | no |
+| 2026-11-13T00:49:34.491Z | 30 | 37.36 | 0 | 0 | 37.36 | 15 / 15 | 56475.219 | no | 22 | no |
+| 2026-11-13T00:49:39.504Z | 30 | 36.37 | 0 | 0 | 36.37 | 15 / 15 | 55439.438 | no | 22 | no |
+| 2026-11-13T00:49:44.490Z | 30 | 35.3 | 0 | 0 | 35.3 | 15 / 15 | 56073.297 | no | 22 | no |
+| 2026-11-13T00:49:49.497Z | 30 | 35.67 | 0 | 0 | 35.67 | 15 / 15 | 56841.703 | no | 22 | no |
+| 2026-11-13T00:49:54.498Z | 30 | 36.34 | 0 | 0 | 36.34 | 15 / 15 | 58489.594 | no | 22 | no |
+| 2026-11-13T00:49:59.504Z | 30 | 36.87 | 0 | 0 | 36.87 | 15 / 15 | 57997.953 | no | 22 | no |
+| 2026-11-13T00:50:04.500Z | 30 | 36.24 | 0 | 0 | 36.24 | 15 / 15 | 57857.75 | no | 22 | no |
+| 2026-11-13T00:50:09.500Z | 30 | 35.82 | 0 | 0 | 35.82 | 15 / 15 | 58421 | no | 22 | no |
+| 2026-11-13T00:50:14.505Z | 30 | 34.24 | 0 | 0 | 34.24 | 15 / 15 | 56116.781 | no | 22 | no |
+| 2026-11-13T00:50:19.506Z | 30 | 33.34 | 0 | 0 | 33.34 | 15 / 15 | 58718.719 | no | 22 | no |
+| 2026-11-13T00:50:24.513Z | 30 | 32.27 | 0 | 0 | 32.27 | 15 / 15 | 58243.172 | no | 22 | no |
+| 2026-11-13T00:50:29.516Z | 30 | 30.72 | 0 | 0 | 30.72 | 15 / 15 | 58172.5 | no | 22 | no |
+| 2026-11-13T00:50:34.520Z | 30 | 30.35 | 0 | 0 | 30.35 | 15 / 15 | 58507.031 | no | 22 | no |
+| 2026-11-13T00:50:39.515Z | 30 | 29.04 | 0 | 0 | 29.04 | 15 / 15 | 60069.031 | no | 22 | no |
+| 2026-11-13T00:50:44.510Z | 30 | 28.39 | 0 | 0 | 28.39 | 15 / 15 | 58689.797 | no | 22 | no |
+| 2026-11-13T00:50:49.513Z | 30 | 27.32 | 0 | 0 | 27.32 | 15 / 15 | 60062.422 | no | 22 | no |
+| 2026-11-13T00:50:54.515Z | 30 | 26.65 | 0 | 0 | 26.65 | 15 / 15 | 59580.516 | no | 22 | no |
+| 2026-11-13T00:50:59.512Z | 30 | 25.8 | 0 | 0 | 25.8 | 15 / 15 | 59801.25 | no | 22 | no |
+| 2026-11-13T00:51:04.536Z | 30 | 25.5 | 0 | 0 | 25.5 | 15 / 15 | 57388.016 | no | 22 | no |
+| 2026-11-13T00:51:09.518Z | 30 | 25.21 | 0 | 0 | 25.21 | 15 / 15 | 57981.641 | no | 22 | no |
+| 2026-11-13T00:51:14.526Z | 30 | 24.32 | 0 | 0 | 24.32 | 15 / 15 | 59049.203 | no | 22 | no |
+| 2026-11-13T00:51:19.523Z | 30 | 23.73 | 0 | 0 | 23.73 | 15 / 15 | 58109.859 | no | 22 | no |
+| 2026-11-13T00:51:24.531Z | 30 | 23.19 | 0 | 0 | 23.19 | 15 / 15 | 59729.547 | no | 22 | no |
+| 2026-11-13T00:51:29.533Z | 30 | 22.62 | 0 | 0 | 22.62 | 15 / 15 | 58668.344 | no | 22 | no |
+| 2026-11-13T00:51:34.534Z | 30 | 22.17 | 0 | 0 | 22.17 | 15 / 15 | 58891.328 | no | 22 | no |
+| 2026-11-13T00:51:39.534Z | 30 | 21.91 | 0 | 0 | 21.91 | 15 / 15 | 59107.328 | no | 22 | no |
+| 2026-11-13T00:51:44.535Z | 30 | 21.28 | 0 | 0 | 21.28 | 15 / 15 | 58515.922 | no | 22 | no |
+| 2026-11-13T00:51:49.539Z | 30 | 21.26 | 0 | 0 | 21.26 | 15 / 15 | 61311.328 | no | 22 | no |
+| 2026-11-13T00:51:54.551Z | 30 | 20.75 | 0 | 0 | 20.75 | 15 / 15 | 60350.266 | no | 22 | no |
+| 2026-11-13T00:51:59.540Z | 30 | 20.53 | 0 | 0 | 20.53 | 15 / 15 | 58102.719 | no | 22 | no |
+| 2026-11-13T00:52:04.541Z | 30 | 20.41 | 0 | 0 | 20.41 | 15 / 15 | 60684.203 | no | 22 | no |
+| 2026-11-13T00:52:09.540Z | 30 | 19.98 | 0 | 0 | 19.98 | 15 / 15 | 60761.031 | no | 22 | no |
+| 2026-11-13T00:52:14.543Z | 30 | 19.82 | 0 | 0 | 19.82 | 15 / 15 | 60430.563 | no | 22 | no |
+| 2026-11-13T00:52:19.548Z | 30 | 19.75 | 0 | 0 | 19.75 | 15 / 15 | 58460.719 | no | 22 | no |
+| 2026-11-13T00:52:24.548Z | 30 | 19.29 | 0 | 0 | 19.29 | 15 / 15 | 58415.297 | no | 22 | no |
+| 2026-11-13T00:52:29.550Z | 30 | 18.95 | 0 | 0 | 18.95 | 15 / 15 | 60373.766 | no | 22 | no |
+| 2026-11-13T00:52:34.549Z | 30 | 18.47 | 0 | 0 | 18.47 | 15 / 15 | 61688.266 | no | 22 | no |
+| 2026-11-13T00:52:39.548Z | 30 | 18.11 | 0 | 0 | 18.11 | 15 / 15 | 62023.609 | no | 22 | no |
+| 2026-11-13T00:52:44.559Z | 30 | 17.86 | 0 | 0 | 17.86 | 15 / 15 | 58852.656 | no | 22 | no |
+| 2026-11-13T00:52:49.556Z | 30 | 18.92 | 0 | 0 | 18.92 | 15 / 15 | 57153.781 | no | 22 | no |
+| 2026-11-13T00:52:54.562Z | 30 | 19.16 | 0 | 0 | 19.16 | 15 / 15 | 56698.422 | no | 22 | no |
+| 2026-11-13T00:52:59.558Z | 30 | 19.63 | 0 | 0 | 19.63 | 15 / 15 | 56377.703 | no | 22 | no |
+| 2026-11-13T00:53:04.563Z | 30 | 20.14 | 0 | 0 | 20.14 | 15 / 15 | 57097.469 | no | 22 | no |
+| 2026-11-13T00:53:09.577Z | 30 | 20.05 | 0 | 0 | 20.05 | 15 / 15 | 54868.047 | no | 22 | no |
+| 2026-11-13T00:53:14.567Z | 30 | 21.24 | 0 | 0 | 21.24 | 15 / 15 | 55660.125 | no | 22 | no |
+| 2026-11-13T00:53:19.570Z | 30 | 22.67 | 0 | 0 | 22.67 | 15 / 15 | 56491.063 | no | 22 | no |
+| 2026-11-13T00:53:24.571Z | 30 | 22.29 | 0 | 0 | 22.29 | 15 / 15 | 54771.734 | no | 22 | no |
+
+### Gate redesign proposal (not applied)
+
+First require an orchestrator preflight that confirms the exact job ID is enrolled and its controller tree has reached nice 0 before allocating a measurement window. Nice priority alone does not reserve CPU or make one-minute load fall: NXZeM observed OTHER about 28–45 on 30 CPUs while other jobs were at nice 15. For a future owner-reviewed redesign, separate enrollment/priority and memory prerequisites from contention telemetry, and evaluate interval CPU accounting plus runnable-queue pressure under an orchestrator-reserved CPU budget. Calibrate and approve explicit thresholds with replayed traces before replacing the existing OTHER gate. Until approved, retain P3 unchanged. This job changed no gate, threshold, scheduler or harness, and ran no calibration cells.
+
+### Follow-up validation and limits
+
+A0: native darwin/arm64 uWS load and linked/worktree package-lock identity passed. A1: attachment SHA-256 matched, extraction rejected links/traversal/special files, all 9 input payload hashes passed, and all 13 attachment plus 11 NXZeM source contracts passed on the pinned base. Current source supersedes the stale facts snapshot. No evidence archive was unpacked. REQUIRES_LOG is trusted orchestrator admission; no queue, dependency or final_gate log was read.
+
+A2: the original NXZeM report_check.test.mjs entry file was copied byte-for-byte as the first task file written. Base-red: 27 pass / 1 fail / 0 skip, `NXZeM missing manifest`. Final measurement assertion exit 1: 27 pass / 1 fail / 0 skip; missing raw JSONL c500_w0_r1. The 25 negative controls and two synthetic checker checks passed; synthetic success is not a capacity measurement. Missing raw runs remain a failing assertion, so report_check acceptance has not been achieved. The additional evidence-accounting regression failed on pinned-base report text (exit 1, zero skips). Against the final follow-up report it passes in plain Node and with the repo register (1 pass, 0 fail, 0 skip in each mode).
+
+A4: full=false, 31/1638 selected files; no full suite. The one existing skip is the R0_OV opt-in attached-input/CSV fixture (R0_OV not set); all new checker tests have zero skips. The existing selector's browser tests run headless where their normal paths launch a browser; no browser capacity cell or GPU performance claim is made. Literal selector result:
 
 ```text
-TEST_SELECT pass=488 fail=7 files=28 ms=436929 skip=1
+TEST_SELECT pass=522 fail=7 files=31 ms=405276 skip=1
 ```
 
-Clean pinned BASE replay reproduces every selected failure identically (7 current / 7 base failures; 4 files). Comparison preserves full error messages, codes, names and source locations, normalizing only CRLF and outer whitespace. BASE HEAD=c314e8a157351c77e5744436d3a17deb2604ccb0, clean Git status empty, current report restored in finally. These existing failures are base/env under the Mac rule and do not cause this ladder NO-GO.
+Clean pinned BASE replay reproduces every selected failure identically (7 current / 7 base failures; 4 files). Comparison preserves full error messages, codes, names and source locations, normalizing only CRLF and outer whitespace. BASE HEAD=3932f5666369606dc7423d52d79c21048beb25d9, clean Git status empty, current report and KNOWLEDGE.md restored in finally. These existing failures are base/env under the Mac rule and do not cause this ladder NO-GO.
 
 | File | Current / BASE failures | Classification | Current failure-set SHA-256 |
 | --- | --- | --- | --- |
 | tests/fix2fu_watchdog.test.mjs | 3 / 3 | base/env | `b66666e7556f90d13c580e726ed8c7f94729fcfa6cceb99ebed7960c869ef74a` |
 | tests/net/nx79_road_scope_lifetime.test.mjs | 1 / 1 | base/env | `ed0e7acf2146643af1529fd5de8c124249fd7d9f63387d9bef933054e4e30294` |
-| tests/pages/build_pages.test.mjs | 2 / 2 | base/env | `04d69fd2ab8d3b48abc83ef0b45722aac915e49009b13247fd71a091b688fca3` |
-| tests/v2/nx48_asset_manifest.test.mjs | 1 / 1 | base/env | `c8124529366facf7e43ae2fd7c589b79ebea7e6cbe397bb6c2ff86e7b0d84296` |
+| tests/pages/build_pages.test.mjs | 2 / 2 | base/env | `0e5102916d2b23965e411d71f5e8990f416ce13bb994def67c432bdfaaee72f4` |
+| tests/v2/i1e_activation.test.mjs | 1 / 1 | base/env | `528caf5d1392852e46cc7081a0825a75016a008252d9b14b33b417580db98ca5` |
 
-The single skip is the existing R0_OV opt-in input/CSV fixture (R0_OV not set). The new report checker has zero skips.
+The selected browser regression tests/e9_xq_labels.test.mjs ran its real-font atlas check headless and passed. This is an existing functional regression selected by test_select; own evidence gates and capacity collection used no browser. The school files selected their normal Node test paths, not their opt-in GPU acceptance modes.
 
-An initial selected run used TMPDIR inside the checkout and triggered NX48 i1_output_must_be_outside_repo refusals plus inventory-count noise (51 total failures). Moving temporary outputs outside the checkout reduced the authoritative result to 7 failures. That setup error was corrected, with the original run and failed-file replay preserved as diagnostics rather than classified as source regressions. The authoritative selection uses a private job-owned temporary output directory under jobs-out/NXZeM-test.*, allocated with mktemp -d outside both the checkout and evidence root and removed by an ownership-checking EXIT trap. Only that exact registered directory is included in the regression signal guard's job-output cwd check; other job paths remain excluded. The measurement guard remains unchanged.
+An earlier diagnostic selected run was invalidated when owned-worker cleanup interrupted NX48 after the failed I1e worker had already exited. Its complete log and ownership/signal proof are retained as diagnostic-test-select-run.log, diagnostic-explanation.json and selection-i1e-cleanup.json. The authoritative selector was rerun; the corrected I1e cleanup captures fixture descendants once and leaves the test worker and later workers untouched. No foreign process was signalled.
 
-Existing FIX2FU tests read Linux /proc and fail before their watchdog can settle its blocked child. After all three named tests have already failed, the supervisor cleans only that live owned fixture/test worker, retaining the assertion failures. Every signal records PID/start/ancestry/cwd proof in pids.log with fresh verification before signalling; no targeting by name, command line, port or base SHA. selection-watchdog-cleanup.json and corresponding current/base replay records retain this intervention. The BASE comparison uses the same guard and cleanup method. This is regression-fixture cleanup; the capacity run ended normally with exit 0.
+In the authoritative selector and pinned-base replay, the selected-test signal guard verifies live ancestry and cwd inside this worktree or this job’s registered output/temp directory immediately before signalling, logs verified target PIDs, and refuses unrelated trees. Existing Linux /proc watchdog failures, if encountered, retain their assertions; only already-failed owned fixtures are cleaned. Exact cleanup and signal audit records are retained. Regression temporary directories are private, allocated outside the checkout/evidence root, ownership-marked and removed by their EXIT trap. HPW_NO_DEPLOY=1 is set.
 
+A5 checks source/Provides, byte-identical report mirror, both explicitly authorized Git paths, unchanged 24-row identities, and added brand findings. The unchanged legacy attachment checker exits 1 with exactly FAIL scope KNOWLEDGE.md and FAIL brands KNOWLEDGE.md: its write set permits only the report and its whole-file brand check flags inherited knowledge text. Follow-up task 6 explicitly authorizes the note. The current scope checker passes for the two authorized paths and compares brand findings against pinned base: zero added findings in either file. No attachment or repo checker was edited. Final command exits and self_review.md provide the authoritative itemized results.
 
-## Literal commands
-
-All commands run from `/Users/macstudio/hp-world-work/macq/wt/NXZeM`. BASE was captured from HEAD before edits and equals the pinned SHA below. The inherited Node preload is preserved; A0–A3 use the measurement signal guard and A4 uses signal_guard_regression.mjs with its exact registered private job-output temporary directory. Neither guard records credential/environment values. The matrix controller's deadline also bounds its wait for T+20. Manifest commands bind every A3 value without shell interpolation of untrusted text.
+Commands (from the own worktree; inherited Mac compatibility preload preserved; measurement signal guard for A0–A3 and registered regression signal guard for A4):
 
 ```bash
-export BASE=c314e8a157351c77e5744436d3a17deb2604ccb0
-export OUT=/Users/macstudio/hp-world-work/jobs-out/NXZeM
+export BASE=3932f5666369606dc7423d52d79c21048beb25d9
+export OUT=/Users/macstudio/hp-world-work/jobs-out/NXZeMFU
 export INPUT="$OUT/NXZe-in"
-set -o pipefail
-export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--import=$OUT/NX114/signal_guard.mjs"
 node "$INPUT/deadline.mjs" 60 node --input-type=module -e "import {loadUws} from './server/src/net/transport.js'; if(!loadUws())throw Error('uws_unavailable'); await import(process.env.INPUT+'/a0.mjs');"
 node "$INPUT/deadline.mjs" 60 node "$INPUT/check.mjs" inputs
 node "$INPUT/deadline.mjs" 120 node "$INPUT/check.mjs" requires "$BASE"
@@ -201,50 +291,42 @@ node "$INPUT/deadline.mjs" 300 node --test --test-concurrency=1 "$OUT/NX114/repo
 node "$INPUT/deadline.mjs" 120 node "$OUT/NX114/prepare_manifest.mjs"
 node "$INPUT/deadline.mjs" 8400 node "$OUT/NX114/run_matrix.mjs"
 node "$INPUT/deadline.mjs" 360 node server/bots/v2_scenarios.mjs --ccu "$CCU" --tick-report --v2 1 --net-workers "$WORKERS" --warmup-seconds 30 --seconds 120 --seed "$SEED" --run-id "$RUN_ID" --out "$RUN_OUT"
-node "$INPUT/deadline.mjs" 180 node /Users/macstudio/hp-world-work/macq/jobs/NXZeM/incoming/inputs/box-attach/primer/test_select.mjs --base c314e8a157351c77e5744436d3a17deb2604ccb0 --json --no-cache > "$OUT/selection.json"
-node "$INPUT/deadline.mjs" 1200 node /Users/macstudio/hp-world-work/macq/jobs/NXZeM/incoming/inputs/box-attach/primer/test_select.mjs --base c314e8a157351c77e5744436d3a17deb2604ccb0 --run --no-cache
+node "$INPUT/deadline.mjs" 180 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --json --no-cache
+node "$INPUT/deadline.mjs" 1200 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run --no-cache
 node "$INPUT/deadline.mjs" 120 node "$INPUT/check.mjs" final "$BASE"
+node "$INPUT/deadline.mjs" 60 node --test "$OUT/NX114/followup_report.test.mjs"
+node "$INPUT/deadline.mjs" 60 node --import ./tests/net/register.mjs --test "$OUT/NX114/followup_report.test.mjs"
 ```
 
-A5: PASS, exit 0: source/Provides/scope/brands/diff stat. Additional Provides recheck: PASS: all 3 patterns; report mirror, all 24 identities and evidence shape verified. Only `docs/v2/NX114_CCU_LADDER_REPORT.md` is committed. Incidental: none. Harness, runtime, config, tests, dependencies, KNOWLEDGE.md and scheduler state stay at BASE. No push, deployment, install, download, browser capacity cell, GPU measurement, full suite, tuning or child agent was used. Existing selected test fixtures may exercise publication refusal with stubs/dry runs; HPW_NO_DEPLOY=1 forbids live publication.
+The A3 template above is predeclared only; a failed gate launches no capacity command. __hp.tier=null; __hp.gpu='not applicable: server CPU, no browser'. This is a shared Mac native CPU ladder with colocated PGlite/bots, without extrapolation to production, four-CPU systems, home servers, phones or GPU capacity.
 
-## Evidence hashes
-
-| Evidence relative to NX114 | SHA-256 |
+| Follow-up evidence relative to NX114 | SHA-256 |
 | --- | --- |
 | report_check.test.mjs | `48d6b666940735aa2f944dd712498fa55ee3b042c675e4453aba9c468143940c` |
-| report_check.mjs | `8391dc9b9c33febd9ebca94289487bb640461ae3a64ff0229318a2ef3d03d8e5` |
-| prepare_manifest.mjs | `45b99b3f6a86b588a3c2b39d1663b154cb18d5c9556def338eea6b42662d39d7` |
-| run_matrix.mjs | `78659a3414a4c40711cad81e072532e0cc79695682765b384f3505cefc50271e` |
-| signal_guard.mjs | `94617345a16ddacbb5bc8982bc78a61bc1572e3d27432f78c184c8653cf6a739` |
-| signal_guard_regression.mjs | `c3b5d0f6ca109cfeb0ccff4b933cd625cf57ea15529c8e140c68feb7a110caea` |
-| run_selection.mjs | `0c8b7201845e67350aafe7f187b6ad22088a6b9c9140978b1b0c458b87fd756b` |
-| build_report.mjs | `95e7f2b3d754f57fbc33f76d0766627af287f43a688b0aec4d099d3c8e18bebe` |
+| report_check.mjs | `f2e73078e35bf7379ac72e334f298713c087f47032718b14f3381318bea2b552` |
+| followup_report.test.mjs | `a39e5adcf2cad7de7b3632285a88a3526cae3d44585084d0dd5439b9a94445b1` |
+| prepare_manifest.mjs | `c88523f9730692e782b1efdfa0d5cbdd908862118e40628c85a9ef9c04b7cf65` |
+| run_matrix.mjs | `54ea32b8c18001334d4c1385c05348dfb7d78ecacc811e0de4fb1d7c7b305e1d` |
+| signal_guard.mjs | `77a3ab47ffe6106c207d8d744724f8b72fcd557a062556be5066828618d37789` |
+| signal_guard_regression.mjs | `37cbc94786c2047a7473bfb4be057926cff9b43b941111a865cb1ef3a72859c9` |
+| run_selection.mjs | `381edb4898dea6ef03edf043afcb6a6e7fc1231ca6b438272c21fc2eb260915a` |
+| replay_selected.mjs | `be04b9da382a92868892c7838befb6b5e245f390f27ba108966272ee9636a3f2` |
 | failure_reporter.mjs | `9691d56212dcb6d741aea7d636d8113200122dc5e3146287494b01c147c5e054` |
-| replay_selected.mjs | `0852e833201ee2c1aadc1d93700570bfeae9c359522de522a082e7d9cab0fd42` |
-| check_scope.mjs | `a8f9a310487652149688ca28e21335c8a7ffc6d0723ab3396980c33956bd08af` |
-| manifest.json | `506eec55c91831dac40d27730ad83eb42a7d93e0dcbe21367fba11a377667c70` |
-| observed-manifest.json | `93e7de5e1cafde9e82e75fe60d7d1a9cf54888338b1f814c8c5f70114f48505f` |
-| matrix-state.json | `e1adaaa9ab7f1935d5f397ca2acaba8d77869ac87e4a947c9e05aabba28adef0` |
-| base-red.tap | `6dd6631eaf56098ebbfd0b9da2ba6e6da3b3b73d1e37b7a4be4deae25b3c4b67` |
-| base-red-exact.log | `e469b4a5732630ee8efbc524055d3b7a77bbfa5792694780be52e4b450f1de80` |
-| base-replay.json | `04894741e15dbaccef65047c3bf04cb974aa80547e80563c7cc5e3c9d28ae4b3` |
-| final.tap | `788c9d346af2feaa4b82bf42bfb9dc290b36f3ea4c3990a1ade50f61a774268c` |
-| negative-controls.tap | `788c9d346af2feaa4b82bf42bfb9dc290b36f3ea4c3990a1ade50f61a774268c` |
-| p1.json | `ec18c48bbfad8b6c56a233afe0ae8eac45f5c77e4b9feac32aa267e5795e3156` |
-| preflight.json | `495f48942c8b73d03810ad53812c037bb25df2a11a6ccccb83d62e9e56c4efb0` |
-| ../sample.mjs | `9f0d111af278a1c6893ffadc153794d1b83b9b2b80f19c06f37a3db323be2a2e` |
-| ../requires.json | `6afb7f26d9feb40ef3a2e87b571333a9b36062bdf97a864f8ffb9db6d1758764` |
-| ../provides.json | `642542b17117ad813e59fb1837b29497d12371da2cce5d7f95c1f82b0cb8efc7` |
-| ../selection.json | `c3abba9d34b7dcbd14f2ea090ef44fe1083190f1d30291c5f23ca771258926b3` |
-| ../test-select-run.log | `9b1c1df0c2a900288972486f8338fba8ce785eb518dfcf32b693a71217e39459` |
-| ../selection-watchdog-cleanup.json | `612c3bc6969af42db0085a6cb7cdda41ba1ebb1e1afbf9df6d7b7e32d4f2c543` |
-| ../selected-failure-comparison.json | `0c0e1b14371ab165fba6b91169f06640d0d9916834e83b48532c43b8430f4b3b` |
+| compare_selected.mjs | `5b94b133fd993abd8508f4333b387d947b372a823d1bcc4371cb1897de3d3045` |
+| check_gate_trace.mjs | `acedcab184799382cd0576a264e60af2f602891e0928f31dc958fb35d0a4af60` |
+| check_followup_scope.mjs | `1888d7bf40a2dd9d031eb059ba4d7198d0a557cab07488a6658f4e7562d3e272` |
+| make_self_review.mjs | `f9af11ebbb7b2dc0b65a67afb232fde2d057b89b961a43ee522f2d4823395e5a` |
+| with_regression_temp.sh | `8b9559d10e13aa97d346d591122887db2feba9276806020c9ba45dbb484c5cf5` |
+| build_followup_report.mjs | `53729ce7bd9da81d39d05ed3af19d221c2923339a38aed30c4b91f40f6d5a94f` |
+| manifest.json | `962791d354107b89dad8828f89b9dd22a535c3c82df60c527832987d86234a51` |
+| matrix-state.json | `4d6640476412eacb7ab4ea4be23e2cd42189382a90807dd2647f4a77b407f5cd` |
+| retained-resource-check.json | `576d6c47f8e0d7cb09a815963ccd56e9ee3b961c394bb7d4c6783dfcc6ea07b7` |
+| ../sample.mjs | `765be0a428297e7a73d3b808957ffa5d99ead807723db941ee4184813c96e7a9` |
+| ../requires.json | `76b183ad8c2f408643459c98303cd596d0b237153d364f58fc12dba505c320fe` |
+| ../selection.json | `0ee890eb8e3b382e0a5247c6d650a6b2df9f4dee49d99045b3bb48ae36995342` |
+| ../test-select-run.log | `b866c0fd3ffd1d2435c660f5256e011fbfae12c88249ff4e7b6393f98292261a` |
+| ../selected-failure-comparison.json | `b38700aeee64940f729deeea90199d06bd9e9aa9a9c944313024f59a579ead7b` |
 
-Additional command exits, selected test logs/selection.json, raw/sidecar/contention files, source requirements, Provides, owned signal audit if any, and the item-by-item final self-review are plain files under the evidence root. `self_review.md` records P1–P5, TASK 1–5, A0–A5, scope, deadlines and each missing/failed requirement without promoting it to PASS.
-
-## NXZeM (2026-11-13)
-
-CPU-priority admission is distinct from quiet-host isolation. Preserve the owned-tree CPU subtraction, previous-run EMA residual, per-PID priority and available-memory traces beside every result. In-run contention never excuses a failed threshold. A worker proof or resource-fit marker alone cannot establish performance, and incomplete admission or an upstream harness abort must leave remaining rows UNMEASURED. Keep the 24-row identities across both parts so the second job can continue the same ladder without substitution.
+Lesson: exact scheduler enrollment is a prerequisite for CPU-priority measurements. Keep gate traces and distinguish failed admission from tick performance. Never turn an unstarted row into an accepted result or remove a required measurement assertion to make validation green.
 
 STATUS: NO-GO: contention admission

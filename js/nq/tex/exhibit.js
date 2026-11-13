@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import FALLBACK from '../../../content/nq/rooms/truyen_thong.json' with {type:'json'};
-import {contentTable, contentText, drawUiText, isUiText, uiFormat, uiPlain, uiSlice, uiWrap} from '../../shared/ui_text.js';
+import {contentTable, contentText, drawUiText, isUiText, uiFormat, uiJoin, uiPlain, uiSlice, uiWrap} from '../../shared/ui_text.js';
 import {checkTier} from '../kit.js';
 
 const DEFAULTS = contentTable(FALLBACK, 'content/nq/rooms/truyen_thong.json').strings;
@@ -137,7 +137,7 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
     let fontSize = tile*.075, layout, total;
     for (let attempt=0;attempt<100;attempt++) {
       layout = blocks.map(block => {
-        const font = fontSize*(block.kind === 'year' ? 1.34 : block.kind === 'source' ? .85 : 1);
+        const font = fontSize*(block.kind === 'year' ? 1.34 : block.kind === 'source' ? (block.compact ? .65 : .85) : 1);
         ctx.font = (block.kind === 'year' ? '600 ' : '400 ') + font + 'px "Be Vietnam Pro", sans-serif';
         return {...block, font, lines:uiWrap(block.text, width, text => ctx.measureText(text).width)};
       });
@@ -149,7 +149,7 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
     ctx.textAlign = 'left';ctx.textBaseline = 'top';
     for (const block of layout) {
       ctx.font = (block.kind === 'year' ? '600 ' : '400 ') + block.font + 'px "Be Vietnam Pro", sans-serif';
-      ctx.fillStyle = block.kind === 'pending' ? '#8c4d21' : block.kind === 'source' ? '#425956' : '#293b3d';
+      ctx.fillStyle = block.kind === 'source' ? '#2f4643' : '#293b3d';
       for (const line of block.lines) {drawUiText(ctx,line,x+margin,baseline);baseline+=block.font*1.24;}
       baseline += fontSize*.38;
     }
@@ -161,8 +161,9 @@ export function createExhibitAtlas({tier = 1, entries = [], names = [], dedicati
       const blocks = groups[i].flatMap(entry => [
         {text:uiFormat(caption(labels,'year',language), {year:entry.year}), kind:'year'},
         {text:entry.text, kind:'body'},
-        {text:entry.sourceLine, kind:'source'},
-        ...(entry.pending ? [{text:caption(labels,'pending',language), kind:'pending'}] : [])
+        // The pending marker shares the smaller source footer so it does not
+        // force the entire panel's body type to shrink. Keep both tokens intact.
+        {text:entry.pending ? uiJoin([entry.sourceLine,caption(labels,'pending',language)], ' · ') : entry.sourceLine, kind:'source', compact:entry.pending}
       ]);
       if (i===0 && blocks.length) blocks.unshift({text:caption(labels,'title',language),kind:'source'});
       paintTile(i,blocks);

@@ -132,3 +132,15 @@ test('NQ09 badge: EN and VI keep readable, separated text and intact phrases', t
     t.diagnostic(JSON.stringify({ lang, gap, fills }));
   }
 });
+
+test('NQ09 badge: VI name never leaves a separator at a line end', () => {
+  const { ctx, fills } = recording();
+  drawBadge(ctx, { size: 256, lang: 'vi', year: 2026 });
+  const schoolIndex = fills.findIndex(row => row.text === 'THPT Ngô Quyền');
+  assert.ok(schoolIndex > 0, 'the name is drawn before the school');
+  const name = fills.slice(0, schoolIndex);
+  assert.ok(name.every(row => !row.text.trimEnd().endsWith('·')),
+    'VI name must not strand a separator at a line end: ' + JSON.stringify(name.map(row => row.text)));
+  assert.ok(name.some(row => row.text.includes('"Về\u00a0thăm\u00a0trường')));
+  assert.ok(name.map(row => row.text).join('').includes('20/11"'));
+});

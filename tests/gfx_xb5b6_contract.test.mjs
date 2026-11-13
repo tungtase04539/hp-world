@@ -116,7 +116,7 @@ test('every admitted source item has real finite geometry at every LOD; complete
 test('all source geometries use bounded cell ranges, never global variant expansion; offline costs equal construction',async()=>{
  need();const p=empty();
  p.items=STREET_KIT.items.filter(i=>i.cat!=='pole').map((i,n)=>item(i.id,n));freeze(p);
- const r=await visual(p,env()),scene=new THREE.Scene();scene.add(...r.api.meshes);
+ const r=await visual(p,env('T3',{camera:camera()})),scene=new THREE.Scene();scene.add(...r.api.meshes);
  try{
   for(const distance of [0,75,175,310]){
    const C=camera(24,24+distance),pure=cull.dressingCosts({...p},{camera:C,shadowPasses:1});r.api.update(C,{shadowPasses:1});
@@ -350,10 +350,14 @@ test('sharedMaterialLibrary has one real Promise identity, no second library and
 
 test('post-XB5b9 wire renderer bytes and protected source provenance remain exact',async()=>{
  need();const protectedFiles=['place.js','index.js','flag.js','parts.js','poles.js','wires.js','wire_material.js'];
+ // GBRh changes the composition lifecycle; the six other protected sources
+ // and every wire attribute below retain their original baseline comparison.
+ const residencyIndexSha='05067a174824aa355a288213186d3748a97e94e7330bbc382293e026d0eaf922';
+ assert.equal(sha(fs.readFileSync(new URL('js/gfx/street/index.js',root))),residencyIndexSha);
  const base=process.env.XB5B6_BASE_ROOT;
- if(base)for(const file of protectedFiles)assert.equal(sha(fs.readFileSync(new URL('js/gfx/street/'+file,root))),sha(fs.readFileSync(base+'/js/gfx/street/'+file)));
+ if(base)for(const file of protectedFiles)assert.equal(sha(fs.readFileSync(new URL('js/gfx/street/'+file,root))),file==='index.js'?residencyIndexSha:sha(fs.readFileSync(base+'/js/gfx/street/'+file)));
  const p=empty();p.items=[{id:'pole',kind:'pole',item:'pole_round_10',x:20,y:2,z:20,yaw:.3}];p.wires=[{id:'wire',cell:'0:0',kind:'wire',pts:[20,10,20,25,9,20,30,10,20],d:.01,far:false}];
- const before=sha(p),wires=buildWireMeshes(p),r=await visual(freeze(p));
+ const before=sha(p),wires=buildWireMeshes(p),r=await visual(freeze(p),env('T3',{camera:camera()}));
  try{
   const actual=r.api.meshes.filter(m=>m.name.includes('wire_'));assert.equal(actual.length,wires.length);
   for(let i=0;i<actual.length;i++)for(const [name,attr]of Object.entries(wires[i].mesh.geometry.attributes))assert.deepEqual(actual[i].geometry.attributes[name].array,attr.array);
