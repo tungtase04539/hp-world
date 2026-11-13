@@ -10,7 +10,9 @@ export function createHorizonCity(scene,world) {
   const budget=horizonBudget(TIER);
   // lite2 is a local QA opt-in; the tier-zero default also applies publicly.
   const hz=qaAllowed()?new URLSearchParams(globalThis.location?.search||'').get('hz'):null;
-  const simplify={rings:horizonSimplifyRings(TIER,{hz})};
+  // QA-only A/B for RS8: rings 2-3 = 1600-5200 m (HORIZON_RING_BOUNDS), TIER>=2 only; default unchanged.
+  const hzs=qaAllowed()?new URLSearchParams(globalThis.location?.search||'').get('hzs'):null;
+  const simplify={rings:TIER>=2&&hzs==='outer'?[2,3]:horizonSimplifyRings(TIER,{hz})};
   const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:budget.limit,drawLimit:32,groups:0,drawCalls:0};
   let manifest,worker,ground,texture,started=false,tick=0,serial=0,inflight=null,wantsCore=false,coreOverview=false,coreResident=false;
   const nightU={value:0},fadeU={value:1},overviewU={value:0},tier1U={value:TIER===1?1:0},cameraU={value:new THREE.Vector2()};
