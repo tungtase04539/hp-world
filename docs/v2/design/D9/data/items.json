@@ -1,0 +1,1863 @@
+{
+ "version": 1,
+ "package": "D9",
+ "frame": "XD3 item frame: origin on the ground at the anchor, +y up, +z toward the carriageway (beach items: +z toward the sea)",
+ "partFormat": "D3 kit.mjs {t,p,s,m,c}; t b box [w,h,d] | c cylinder [rTop,rBottom,h] | p plane [w,h] | w wedge [w,h,d] | ref (another package item) | stairs | tetrapod",
+ "colours": {
+  "ds.km_body": "#E9E6DC",
+  "ds.km_cap_dt": "#2E7D4F",
+  "ds.guardrail": "#B9BDBF",
+  "ds.shelter_steel": "#3F5E86",
+  "ds.shelter_roof": "#C9CED1",
+  "ds.shrine_red": "#A8382A",
+  "ds.shrine_yellow": "#D9B36C",
+  "ds.hut_wood": "#7A5A3C",
+  "ds.tole_grey": "#8A9096",
+  "ds.pontoon": "#E4E2DA",
+  "ds.paddle_blue": "#2F6FB0",
+  "ds.lifeguard_red": "#B8372A",
+  "ds.lifeguard_white": "#E8E4D8",
+  "ds.float_orange": "#E8782A",
+  "ds.float_white": "#E9E6DC",
+  "ds.cabin_blue": "#3E6FA8",
+  "ds.lounger_white": "#E6E3DA",
+  "ds.lounger_blue": "#3E78A8",
+  "ds.rope_blue": "#2F5FA0",
+  "ds.net_green": "#3F5E3A",
+  "ds.tre": "#B59A64",
+  "ds.concrete": "#A39C8C",
+  "ds.hull_teal": "#1F7A70",
+  "ds.hull_blue": "#2F6E8E",
+  "ds.antifoul": "#7A2E22",
+  "ds.sheer_white": "#E6E0D0",
+  "ds.wheelhouse": "#DCD3BC",
+  "ds.tar": "#3A2E24",
+  "ds.engine_grey": "#5E6366",
+  "ds.lamp_glass": "#F2EEE0",
+  "ds.villa_wall": "#E0C890",
+  "ds.villa_trim": "#E4DED0",
+  "ds.shutter_green": "#3E6B4A",
+  "ds.roof_clay": "#A0583A",
+  "ds.lantern_iron": "#2F4A3C",
+  "ds.dome_dark": "#2F353D",
+  "ds.tower_render": "#D8C7A2",
+  "ds.tower_eave": "#4A3E36",
+  "ds.gilt": "#C9A24A",
+  "ds.temple_ochre": "#C9A066",
+  "ds.temple_red": "#8E2F24",
+  "ds.pagoda_render": "#BDB6A6"
+ },
+ "items": {
+  "ds_km_post": {
+   "vi": "cột cây số",
+   "size": [
+    0.4,
+    1,
+    0.25
+   ],
+   "tri": {
+    "lod0": 60,
+    "lite": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.45,
+      0
+     ],
+     "s": [
+      0.4,
+      0.9,
+      0.25
+     ],
+     "m": "concrete",
+     "c": "ds.km_body"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.9,
+      0
+     ],
+     "s": [
+      0.2,
+      0.2,
+      0.25
+     ],
+     "m": "concrete",
+     "c": "ds.km_cap_dt",
+     "rx": 90,
+     "note": "rounded top drawn as a half cylinder"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.55,
+      0.126
+     ],
+     "s": [
+      0.36,
+      0.5
+     ],
+     "m": "card",
+     "c": "canvas:km",
+     "note": "canvas lettering by the game: real place name + distance (≤ 2 digits); colours of the cap per class to confirm on captures (OQ6)"
+    }
+   ]
+  },
+  "ds_guardrail_w": {
+   "vi": "hộ lan tôn sóng",
+   "size": [
+    4,
+    0.75,
+    0.3
+   ],
+   "tri": {
+    "lod0": 72,
+    "lite": 12
+   },
+   "unit": "per 4 m",
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.6,
+      0
+     ],
+     "s": [
+      4,
+      0.31,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "ds.guardrail",
+     "note": "W profile via normal map strip; 2 posts per 4 m"
+    },
+    {
+     "t": "b",
+     "p": [
+      -1,
+      0.4,
+      -0.1
+     ],
+     "s": [
+      0.12,
+      0.8,
+      0.12
+     ],
+     "m": "metal_paint",
+     "c": "ds.guardrail"
+    },
+    {
+     "t": "b",
+     "p": [
+      1,
+      0.4,
+      -0.1
+     ],
+     "s": [
+      0.12,
+      0.8,
+      0.12
+     ],
+     "m": "metal_paint",
+     "c": "ds.guardrail"
+    }
+   ]
+  },
+  "ds_bus_shelter_rural": {
+   "vi": "nhà chờ xe buýt ven quốc lộ",
+   "size": [
+    3,
+    2.6,
+    1.6
+   ],
+   "tri": {
+    "lod0": 420,
+    "lite": 90
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      -1.4,
+      1.2,
+      -0.7
+     ],
+     "s": [
+      0.08,
+      2.4,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.4,
+      1.2,
+      -0.7
+     ],
+     "s": [
+      0.08,
+      2.4,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel"
+    },
+    {
+     "t": "b",
+     "p": [
+      -1.4,
+      1.1,
+      0.6
+     ],
+     "s": [
+      0.08,
+      2.2,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.4,
+      1.1,
+      0.6
+     ],
+     "s": [
+      0.08,
+      2.2,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.45,
+      0
+     ],
+     "s": [
+      3.2,
+      0.06,
+      1.8
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_roof",
+     "rx": -6
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.3,
+      -0.74
+     ],
+     "s": [
+      2.8,
+      1.6,
+      0.03
+     ],
+     "m": "translucent",
+     "c": "ds.shelter_roof",
+     "note": "back panel; blank ad frame 1.2 × 1.6, no poster"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.45,
+      -0.45
+     ],
+     "s": [
+      2.2,
+      0.06,
+      0.35
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel"
+    }
+   ],
+   "note": "stop flag/route plate drawn by the game (G15 bus stop plate); stop ids from transit.json"
+  },
+  "ds_roadside_shrine": {
+   "vi": "miếu nhỏ ven đường",
+   "size": [
+    0.6,
+    1.8,
+    0.6
+   ],
+   "tri": {
+    "lod0": 260,
+    "lite": 60
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.55,
+      0
+     ],
+     "s": [
+      0.5,
+      1.1,
+      0.5
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.4,
+      0
+     ],
+     "s": [
+      0.5,
+      0.5,
+      0.45
+     ],
+     "m": "concrete",
+     "c": "ds.shrine_yellow"
+    },
+    {
+     "t": "w",
+     "p": [
+      0,
+      1.75,
+      0
+     ],
+     "s": [
+      0.62,
+      0.22,
+      0.58
+     ],
+     "m": "concrete",
+     "c": "ds.shrine_red",
+     "note": "curved-eave roof wedge, ends lifted 0.05"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.25,
+      0.2
+     ],
+     "s": [
+      0.06,
+      0.05,
+      0.08
+     ],
+     "m": "plastic",
+     "c": "ds.shrine_red",
+     "note": "incense pot"
+    }
+   ],
+   "note": "generic, no inscription, no statue detail; offerings card at lunar 1st/15th (XD3 calendar)"
+  },
+  "ds_pond_hut": {
+   "vi": "chòi canh đầm",
+   "size": [
+    3.4,
+    3.8,
+    3.4
+   ],
+   "tri": {
+    "lod0": 520,
+    "lite": 120
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      -1.4,
+      1.4,
+      -1.4
+     ],
+     "s": [
+      0.15,
+      2.8,
+      0.15
+     ],
+     "m": "wood",
+     "c": "ds.hut_wood"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.4,
+      1.4,
+      -1.4
+     ],
+     "s": [
+      0.15,
+      2.8,
+      0.15
+     ],
+     "m": "wood",
+     "c": "ds.hut_wood"
+    },
+    {
+     "t": "b",
+     "p": [
+      -1.4,
+      1.4,
+      1.4
+     ],
+     "s": [
+      0.15,
+      2.8,
+      0.15
+     ],
+     "m": "wood",
+     "c": "ds.hut_wood"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.4,
+      1.4,
+      1.4
+     ],
+     "s": [
+      0.15,
+      2.8,
+      0.15
+     ],
+     "m": "wood",
+     "c": "ds.hut_wood"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.25,
+      0
+     ],
+     "s": [
+      3,
+      0.1,
+      3
+     ],
+     "m": "wood",
+     "c": "ds.hut_wood"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.9,
+      -1.45
+     ],
+     "s": [
+      3,
+      1.2,
+      0.04
+     ],
+     "m": "wood",
+     "c": "ds.hut_wood",
+     "note": "half wall"
+    },
+    {
+     "t": "w",
+     "p": [
+      0,
+      3.3,
+      0
+     ],
+     "s": [
+      3.4,
+      0.6,
+      3.4
+     ],
+     "m": "metal_rust",
+     "c": "ds.tole_grey",
+     "note": "tôn gable roof"
+    }
+   ],
+   "note": "sits on the pond bank or on stilts 1–2 m into the pond; 1 warm bulb (window.home_warm, L2 4 m) at night p 0.6"
+  },
+  "ds_aerator": {
+   "vi": "máy sục khí đầm tôm",
+   "size": [
+    2.4,
+    0.7,
+    1
+   ],
+   "tri": {
+    "lod0": 380,
+    "lite": 0
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.12,
+      -0.35
+     ],
+     "s": [
+      0.13,
+      0.13,
+      1.8
+     ],
+     "m": "plastic",
+     "c": "ds.pontoon",
+     "rz": 90
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.12,
+      0.35
+     ],
+     "s": [
+      0.13,
+      0.13,
+      1.8
+     ],
+     "m": "plastic",
+     "c": "ds.pontoon",
+     "rz": 90
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.4,
+      0
+     ],
+     "s": [
+      0.4,
+      0.3,
+      0.3
+     ],
+     "m": "metal_paint",
+     "c": "ds.engine_grey"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.9,
+      0.3,
+      0
+     ],
+     "s": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "m": "plastic",
+     "c": "ds.paddle_blue",
+     "rz": 90
+    },
+    {
+     "t": "c",
+     "p": [
+      0.9,
+      0.3,
+      0
+     ],
+     "s": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "m": "plastic",
+     "c": "ds.paddle_blue",
+     "rz": 90
+    }
+   ],
+   "lod1": "card ds_card_aerator + splash card",
+   "note": "T1: card only; paddles rotate 1.5 rev/s (T3/T2 within 60 m); white-water splash card at each wheel"
+  },
+  "ds_pond_lamp": {
+   "vi": "đèn bờ đầm",
+   "size": [
+    0.2,
+    3,
+    0.2
+   ],
+   "tri": {
+    "lod0": 40,
+    "lite": 8
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.5,
+      0
+     ],
+     "s": [
+      0.04,
+      0.05,
+      3
+     ],
+     "m": "wood",
+     "c": "ds.tre"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      3,
+      0
+     ],
+     "s": [
+      0.06,
+      0.06,
+      0.12
+     ],
+     "m": "emit",
+     "c": "ds.lamp_glass"
+    }
+   ],
+   "night": {
+    "lamp": "shop.cool_tube",
+    "class": "L1",
+    "note": "bare bulb, reflection streak on the pond (XB4 lamp-streak)"
+   }
+  },
+  "ds_pump_house": {
+   "vi": "trạm bơm nhỏ",
+   "size": [
+    3,
+    2.8,
+    2.5
+   ],
+   "tri": {
+    "lod0": 160,
+    "lite": 40
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.2,
+      0
+     ],
+     "s": [
+      3,
+      2.4,
+      2.5
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    },
+    {
+     "t": "w",
+     "p": [
+      0,
+      2.6,
+      0
+     ],
+     "s": [
+      3.3,
+      0.4,
+      2.8
+     ],
+     "m": "metal_rust",
+     "c": "ds.tole_grey"
+    }
+   ]
+  },
+  "ds_seafood_stand": {
+   "vi": "sạp hải sản ven đường",
+   "size": [
+    2,
+    2.6,
+    1.2
+   ],
+   "tri": {
+    "lod0": 300,
+    "lite": 80
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.4,
+      0
+     ],
+     "s": [
+      1.6,
+      0.8,
+      0.8
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel",
+     "note": "trestle"
+    },
+    {
+     "t": "ref",
+     "id": "xd3:seafood_basins",
+     "p": [
+      0,
+      0.8,
+      0
+     ]
+    },
+    {
+     "t": "ref",
+     "id": "xd3:umb_round_24",
+     "p": [
+      0,
+      0,
+      -0.4
+     ],
+     "p_umb": 0.7
+    }
+   ],
+   "note": "XD3 goods cards for crabs/clams/shrimp; standee word HẢI SẢN TƯƠI (generic)"
+  },
+  "ds_float_rental_rack": {
+   "vi": "giá cho thuê phao bơi",
+   "size": [
+    1.8,
+    1.8,
+    0.6
+   ],
+   "tri": {
+    "lod0": 220,
+    "lite": 50
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.9,
+      0
+     ],
+     "s": [
+      1.8,
+      1.8,
+      0.1
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel",
+     "note": "frame"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.4,
+      1.3,
+      0.15
+     ],
+     "s": [
+      0.35,
+      0.35,
+      0.18
+     ],
+     "m": "plastic",
+     "c": "ds.float_orange",
+     "rx": 90,
+     "note": "ring floats, 4–8 in mixed plain colours, no prints"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.4,
+      0.8,
+      0.15
+     ],
+     "s": [
+      0.35,
+      0.35,
+      0.18
+     ],
+     "m": "plastic",
+     "c": "ds.cabin_blue",
+     "rx": 90
+    }
+   ]
+  },
+  "ds_boundary_wall": {
+   "vi": "tường rào nhà máy",
+   "size": [
+    3,
+    2.9,
+    0.25
+   ],
+   "unit": "per 3 m",
+   "tri": {
+    "lod0": 48,
+    "lite": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.1,
+      0
+     ],
+     "s": [
+      3,
+      2.2,
+      0.22
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.5,
+      0
+     ],
+     "s": [
+      3,
+      0.6,
+      0.04
+     ],
+     "m": "card",
+     "c": "xd5:door_window_grille_a"
+    }
+   ]
+  },
+  "ds_factory_gate": {
+   "vi": "cổng nhà máy",
+   "size": [
+    10,
+    2.4,
+    0.3
+   ],
+   "tri": {
+    "lod0": 240,
+    "lite": 60
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.2,
+      0
+     ],
+     "s": [
+      10,
+      2,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "ds.guardrail",
+     "note": "sliding gate, vertical bars card"
+    },
+    {
+     "t": "b",
+     "p": [
+      -5.4,
+      1.5,
+      0
+     ],
+     "s": [
+      0.8,
+      3,
+      0.8
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      5.4,
+      1.5,
+      0
+     ],
+     "s": [
+      0.8,
+      3,
+      0.8
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    }
+   ],
+   "note": "blank name panel on the pier (no company name); guard booth = f12 kiosk \"booth\""
+  },
+  "ds_truck_bay": {
+   "vi": "chỗ đỗ xe tải",
+   "size": [
+    40,
+    0.02,
+    4
+   ],
+   "tri": {
+    "lod0": 2,
+    "lite": 2
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.02,
+      0
+     ],
+     "s": [
+      40,
+      4
+     ],
+     "m": "decal",
+     "c": "xd5:dec_ground_oil1",
+     "rx": -90
+    }
+   ]
+  },
+  "ds_mesh_fence_green": {
+   "vi": "rào lưới xanh",
+   "size": [
+    3,
+    3,
+    0.1
+   ],
+   "unit": "per 3 m",
+   "tri": {
+    "lod0": 12,
+    "lite": 4
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      1.5,
+      0
+     ],
+     "s": [
+      3,
+      3
+     ],
+     "m": "card",
+     "c": "xd5:metal_mesh_fence",
+     "tint": "#3F7A5A"
+    },
+    {
+     "t": "c",
+     "p": [
+      1.5,
+      1.5,
+      0
+     ],
+     "s": [
+      0.04,
+      0.04,
+      3
+     ],
+     "m": "metal_paint",
+     "c": "ds.shelter_steel"
+    }
+   ]
+  },
+  "ds_bougainvillea_hedge": {
+   "vi": "hàng hoa giấy",
+   "size": [
+    4,
+    1.2,
+    0.9
+   ],
+   "unit": "per 4 m",
+   "tri": {
+    "lod0": 24,
+    "lite": 8
+   },
+   "parts": [
+    {
+     "t": "ref",
+     "id": "xd4:bougain",
+     "p": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "note": "XD4 understory shrub \"bougain\", clipped hedge form"
+  },
+  "ds_promenade_lamp": {
+   "vi": "cột đèn kè biển",
+   "size": [
+    0.3,
+    6.5,
+    1.4
+   ],
+   "tri": {
+    "lod0": 180,
+    "lite": 40
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      3,
+      0
+     ],
+     "s": [
+      0.07,
+      0.11,
+      6
+     ],
+     "m": "metal_paint",
+     "c": "ds.lantern_iron"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      6.1,
+      0.5
+     ],
+     "s": [
+      0.08,
+      0.08,
+      1
+     ],
+     "m": "metal_paint",
+     "c": "ds.lantern_iron"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      6,
+      1
+     ],
+     "s": [
+      0.45,
+      0.12,
+      0.25
+     ],
+     "m": "emit",
+     "c": "ds.lamp_glass"
+    }
+   ],
+   "night": {
+    "lamp": "street.led_4000",
+    "class": "L3",
+    "radiusM": 14
+   }
+  },
+  "ds_bench_seafront": {
+   "vi": "ghế đá kè biển",
+   "size": [
+    1.8,
+    0.45,
+    0.5
+   ],
+   "tri": {
+    "lod0": 36,
+    "lite": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.42,
+      0
+     ],
+     "s": [
+      1.8,
+      0.08,
+      0.45
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.7,
+      0.2,
+      0
+     ],
+     "s": [
+      0.15,
+      0.4,
+      0.4
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.7,
+      0.2,
+      0
+     ],
+     "s": [
+      0.15,
+      0.4,
+      0.4
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    }
+   ],
+   "note": "G15 sit point (objects.json bench) facing the sea"
+  },
+  "ds_kiosk_beach": {
+   "vi": "ki-ốt bãi biển",
+   "ref": "f12_roadside kiosk \"aluminium booth\" + \"drinks kiosk\"",
+   "size": [
+    2.4,
+    2.6,
+    2
+   ],
+   "tri": {
+    "lod0": 800,
+    "lite": 300
+   },
+   "note": "reuse f12 kiosk modules; tints #E9E6DC / #3E6FA8 / #E8B13A; words NƯỚC GIẢI KHÁT / CHO THUÊ PHAO / ĐỒ BƠI (generic); shutters closed 22:00–06:00"
+  },
+  "ds_shower_row": {
+   "vi": "dãy phòng tắm nước ngọt",
+   "size": [
+    6,
+    2.4,
+    1.4
+   ],
+   "tri": {
+    "lod0": 420,
+    "lite": 90
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.1,
+      0
+     ],
+     "s": [
+      6,
+      2.2,
+      1.4
+     ],
+     "m": "metal_paint",
+     "c": "ds.cabin_blue",
+     "note": "5 cabins 1.2 m, doors as tôn panels"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.3,
+      0
+     ],
+     "s": [
+      6.4,
+      0.08,
+      1.8
+     ],
+     "m": "metal_rust",
+     "c": "ds.tole_grey"
+    },
+    {
+     "t": "c",
+     "p": [
+      3.3,
+      1.2,
+      0
+     ],
+     "s": [
+      0.4,
+      0.4,
+      0.9
+     ],
+     "m": "plastic",
+     "c": "ds.cabin_blue",
+     "note": "water tank on a stand"
+    }
+   ],
+   "note": "word TẮM NƯỚC NGỌT (generic) on a canvas plate"
+  },
+  "ds_beach_stair": {
+   "vi": "bậc xuống bãi",
+   "size": [
+    3,
+    2.5,
+    5
+   ],
+   "tri": {
+    "lod0": 120,
+    "lite": 40
+   },
+   "parts": [
+    {
+     "t": "stairs",
+     "p": [
+      0,
+      0,
+      0
+     ],
+     "s": [
+      3,
+      2.5,
+      5
+     ],
+     "m": "concrete",
+     "c": "ds.concrete",
+     "note": "risers 0.17, treads 0.32, side walls 0.2; steel handrail one side"
+    }
+   ]
+  },
+  "ds_bin_pair": {
+   "vi": "thùng rác đôi",
+   "ref": "xd3:bin_120",
+   "size": [
+    1.2,
+    1,
+    0.6
+   ],
+   "tri": {
+    "lod0": 120,
+    "lite": 30
+   }
+  },
+  "ds_viewpoint_layby": {
+   "vi": "điểm dừng ngắm biển",
+   "size": [
+    25,
+    1.1,
+    4
+   ],
+   "tri": {
+    "lod0": 200,
+    "lite": 60
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.02,
+      0
+     ],
+     "s": [
+      25,
+      0.04,
+      4
+     ],
+     "m": "concrete",
+     "c": "ds.concrete"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.55,
+      2
+     ],
+     "s": [
+      25,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "ds.guardrail",
+     "note": "railing 1.1 m"
+    }
+   ],
+   "note": "photo spot candidate for G16 photo missions"
+  },
+  "ds_mirror_bend": {
+   "vi": "gương cầu lồi",
+   "size": [
+    0.8,
+    3,
+    0.2
+   ],
+   "tri": {
+    "lod0": 64,
+    "lite": 16
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.3,
+      0
+     ],
+     "s": [
+      0.04,
+      0.04,
+      2.6
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_red"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      2.7,
+      0.05
+     ],
+     "s": [
+      0.4,
+      0.4,
+      0.08
+     ],
+     "m": "glass",
+     "c": "ds.lamp_glass",
+     "rx": 90
+    }
+   ]
+  },
+  "ds_net_rack": {
+   "vi": "giàn phơi lưới",
+   "size": [
+    5,
+    3,
+    0.4
+   ],
+   "tri": {
+    "lod0": 90,
+    "lite": 24
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      -2.4,
+      1.5,
+      0
+     ],
+     "s": [
+      0.05,
+      0.05,
+      3
+     ],
+     "m": "wood",
+     "c": "ds.tre"
+    },
+    {
+     "t": "c",
+     "p": [
+      2.4,
+      1.5,
+      0
+     ],
+     "s": [
+      0.05,
+      0.05,
+      3
+     ],
+     "m": "wood",
+     "c": "ds.tre"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      2.9,
+      0
+     ],
+     "s": [
+      0.04,
+      0.04,
+      5
+     ],
+     "m": "wood",
+     "c": "ds.tre",
+     "rz": 90
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      1.9,
+      0
+     ],
+     "s": [
+      4.8,
+      2
+     ],
+     "m": "card",
+     "c": "ds_card_net_hanging"
+    }
+   ]
+  },
+  "ds_drying_rack": {
+   "vi": "giàn phơi cá mực",
+   "size": [
+    1.6,
+    0.7,
+    1
+   ],
+   "tri": {
+    "lod0": 2,
+    "lite": 2
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.35,
+      0
+     ],
+     "s": [
+      1.6,
+      0.7
+     ],
+     "m": "card",
+     "c": "ds_card_drying_rack",
+     "note": "crossed pair of cards"
+    }
+   ]
+  },
+  "ds_basket_stack": {
+   "vi": "chồng sọt nhựa",
+   "size": [
+    0.6,
+    1.2,
+    0.45
+   ],
+   "tri": {
+    "lod0": 60,
+    "lite": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.6,
+      0
+     ],
+     "s": [
+      0.6,
+      1.2,
+      0.45
+     ],
+     "m": "plastic",
+     "c": "xd1:prop.plastic_stool",
+     "note": "stack of 3–5 crates, colours red/blue/green"
+    }
+   ]
+  },
+  "ds_boat_on_blocks": {
+   "vi": "thuyền kê trên bờ",
+   "ref": "boats.json ds_boat_skiff (beached state, tilt 0) on 3 wooden blocks 0.4 m",
+   "size": [
+    7,
+    1.6,
+    1.8
+   ]
+  },
+  "ds_tarp_sorting": {
+   "vi": "bạt phân loại cá",
+   "size": [
+    4,
+    0.02,
+    3
+   ],
+   "tri": {
+    "lod0": 8,
+    "lite": 2
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.02,
+      0
+     ],
+     "s": [
+      4,
+      3
+     ],
+     "m": "tarp",
+     "c": "xd5:fabric_tarp_blue",
+     "rx": -90
+    }
+   ]
+  },
+  "ds_lifeguard_tower": {
+   "vi": "chòi cứu hộ",
+   "size": [
+    2,
+    4.6,
+    2
+   ],
+   "tri": {
+    "lod0": 520,
+    "lite": 120
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      -0.8,
+      1.1,
+      -0.8
+     ],
+     "s": [
+      0.12,
+      2.2,
+      0.12
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_white"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      1.1,
+      -0.8
+     ],
+     "s": [
+      0.12,
+      2.2,
+      0.12
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_white"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.8,
+      1.1,
+      0.8
+     ],
+     "s": [
+      0.12,
+      2.2,
+      0.12
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_white"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "s": [
+      0.12,
+      2.2,
+      0.12
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_white"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.25,
+      0
+     ],
+     "s": [
+      1.9,
+      0.1,
+      1.9
+     ],
+     "m": "wood",
+     "c": "ds.hut_wood"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.85,
+      -0.9
+     ],
+     "s": [
+      1.9,
+      1.1,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_red",
+     "note": "back + side panels red, front open with 1.0 m railing"
+    },
+    {
+     "t": "w",
+     "p": [
+      0,
+      4.2,
+      0
+     ],
+     "s": [
+      2.2,
+      0.5,
+      2.2
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_red"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.1,
+      1.3
+     ],
+     "s": [
+      0.6,
+      2.4,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "ds.lifeguard_white",
+     "rx": -25,
+     "note": "ladder"
+    }
+   ],
+   "note": "word CỨU HỘ on a canvas plate (generic); red/white flag pole 5 m beside it (beach-state flag: plain red = no swimming, plain yellow = caution; no national flag)"
+  },
+  "ds_umbrella_lounger_set": {
+   "vi": "ô + ghế nằm cho thuê",
+   "size": [
+    3,
+    2.6,
+    3
+   ],
+   "tri": {
+    "lod0": 520,
+    "lite": 140
+   },
+   "parts": [
+    {
+     "t": "ref",
+     "id": "xd3:umb_round_24",
+     "p": [
+      0,
+      0,
+      0
+     ],
+     "note": "tilt 0–14° toward the sun side; canopy colours XD3 umbrella cards"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.7,
+      0.3,
+      0.6
+     ],
+     "s": [
+      0.65,
+      0.12,
+      1.9
+     ],
+     "m": "plastic",
+     "c": "ds.lounger_white",
+     "rx": -12
+    },
+    {
+     "t": "b",
+     "p": [
+      0.7,
+      0.3,
+      0.6
+     ],
+     "s": [
+      0.65,
+      0.12,
+      1.9
+     ],
+     "m": "plastic",
+     "c": "ds.lounger_blue",
+     "rx": -12
+    }
+   ],
+   "note": "rental rows: 4–6 m pitch along the beach, 3–6 rows deep from the dry-sand edge; folded (closed canopy, stacked loungers) 19:00–07:00 and in rain/thunderstorm/cold"
+  },
+  "ds_swim_buoy": {
+   "vi": "phao giới hạn bơi",
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "tri": {
+    "lod0": 48,
+    "lite": 12
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.15,
+      0
+     ],
+     "s": [
+      0.15,
+      0.15,
+      0.3
+     ],
+     "m": "plastic",
+     "c": "ds.float_orange"
+    }
+   ],
+   "note": "every 5 m on a floating rope (ds.rope_blue ribbon), bob ±0.08 m; instanced, 1 call per beach"
+  },
+  "ds_groyne": {
+   "vi": "kè mỏ hàn",
+   "parametric": {
+    "lengthM": [
+     40,
+     90
+    ],
+    "crestWidthM": [
+     3,
+     4
+    ],
+    "crestY": 1,
+    "sideSlope": "1:1.5",
+    "head": "round head Ø 10–14 m armoured with ds_tetrapod",
+    "body": "ke_riprap rubble + concrete cap prop.tetrapod_concrete"
+   },
+   "tri": {
+    "lod0": 1800,
+    "lite": 500
+   },
+   "note": "perpendicular to the beach (seaward normal), roots under the seawall toe; sand builds up 0.3 m higher on the updrift (north) side — terrain hint for M2"
+  },
+  "ds_tetrapod": {
+   "vi": "khối bê tông 4 chân",
+   "size": [
+    2,
+    1.7,
+    2
+   ],
+   "tri": {
+    "lod0": 240,
+    "lite": 60
+   },
+   "parts": [
+    {
+     "t": "tetrapod",
+     "p": [
+      0,
+      0,
+      0
+     ],
+     "s": [
+      2
+     ],
+     "m": "concrete",
+     "c": "prop.tetrapod_concrete",
+     "note": "4 truncated cones at 109.5° from the centre, leg length 0.9, base Ø 0.65, tip Ø 0.4; instanced with random yaw/roll, packed 1.6 units per 10 m² of armour"
+    }
+   ]
+  },
+  "ds_jetty_concrete": {
+   "vi": "cầu tàu bê tông",
+   "parametric": {
+    "widthM": [
+     3,
+     5
+    ],
+    "deckY": 2.5,
+    "pileSpacingM": 4,
+    "pileD": 0.4,
+    "bollardSpacingM": 8
+   },
+   "tri": {
+    "lod0": 1200,
+    "lite": 300
+   },
+   "note": "Hòn Dấu jetty (OSM way/1487083189, 4.5 × 49.8 m) and the Bến Nghiêng / fishing landing jetties; steel ladders every 12 m; tyre fenders"
+  },
+  "ds_jetty_wood": {
+   "vi": "cầu gỗ nhỏ",
+   "parametric": {
+    "widthM": [
+     1.8,
+     2.5
+    ],
+    "deckY": 1.6,
+    "pileSpacingM": 2.5
+   },
+   "material": "wood_deck_pier",
+   "tri": {
+    "lod0": 600,
+    "lite": 160
+   }
+  },
+  "ds_mooring_buoy": {
+   "vi": "phao neo",
+   "size": [
+    0.6,
+    0.5,
+    0.6
+   ],
+   "tri": {
+    "lod0": 64,
+    "lite": 16
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.2,
+      0
+     ],
+     "s": [
+      0.3,
+      0.3,
+      0.4
+     ],
+     "m": "plastic",
+     "c": "ds.float_white"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.45,
+      0
+     ],
+     "s": [
+      0.05,
+      0.05,
+      0.2
+     ],
+     "m": "metal_rust",
+     "c": "ds.engine_grey"
+    }
+   ]
+  },
+  "ds_casuarina_row": {
+   "vi": "hàng phi lao chắn gió",
+   "ref": "vegetation.json ds_phi_lao, rows"
+  }
+ }
+}

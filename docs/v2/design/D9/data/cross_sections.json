@@ -1,0 +1,319 @@
+{
+ "version": 1,
+ "package": "D9",
+ "units": "m; bands from the road axis outward [id, width, surface, top height rel. carriageway, note]; asymmetric sections list both sides",
+ "consumers": [
+  "M1",
+  "XB6 surfaces (road/sidewalk classes)"
+ ],
+ "sections": {
+  "xs_dt353_dual": {
+   "vi": "ĐT.353 Phạm Văn Đồng, 2×2 làn có dải phân cách rộng",
+   "check": "carriageway centreline separation = 19.5 m (OSM measured 17.5–21.4 m on 20 samples)",
+   "bands": [
+    [
+     "median",
+     5.75,
+     "grass_wild + shrubs",
+     0.2,
+     "half of 11.5 m planted median, kerb 0.2"
+    ],
+    [
+     "marginal",
+     0.5,
+     "road_asphalt_a",
+     0,
+     "yellow edge line"
+    ],
+    [
+     "lanes",
+     7,
+     "road_asphalt_a",
+     0,
+     "2 × 3.5 m, white dashed 6/9 m"
+    ],
+    [
+     "shoulder",
+     2.5,
+     "road_asphalt_b",
+     0,
+     "motorbike shoulder, solid white edge line"
+    ],
+    [
+     "verge",
+     1.5,
+     "gravel_pebbles",
+     -0.05,
+     "poles of the MV line sit here (1.0 m from shoulder edge)"
+    ],
+    [
+     "ditch",
+     2,
+     "ke_mud_bank",
+     -0.8,
+     "open drain; replaced by a 3–5 m sidewalk (kerb 0.15) where footprints front the road"
+    ]
+   ]
+  },
+  "xs_town_dual": {
+   "vi": "Phố chính thị trấn 2×2 làn, dải giữa hẹp",
+   "check": "centreline separation 11.5 m (OSM 10.2–13.5 m)",
+   "bands": [
+    [
+     "median",
+     2,
+     "paver_square_40_pattern_b + shrubs",
+     0.2,
+     "half of a 4.0 m kerbed median, lamp poles every 30 m"
+    ],
+    [
+     "marginal",
+     0.5,
+     "road_asphalt_a",
+     0,
+     ""
+    ],
+    [
+     "lanes",
+     6.5,
+     "road_asphalt_a",
+     0,
+     "2 × 3.25 m"
+    ],
+    [
+     "parking",
+     2,
+     "road_asphalt_b",
+     0,
+     "XD3 bike rows spill here at night markets"
+    ],
+    [
+     "sidewalk",
+     5,
+     "paver_terrazzo_tile_a",
+     0.15,
+     "XD3 class S zones (facade 0.8 · spill · walk 1.5 · kerb 0.7)"
+    ]
+   ]
+  },
+  "xs_town_single": {
+   "vi": "Phố phụ 2 làn",
+   "check": "OSM secondary/tertiary, no lane tags",
+   "bands": [
+    [
+     "lanes",
+     3.5,
+     "road_asphalt_b",
+     0,
+     "one lane each side of the axis"
+    ],
+    [
+     "sidewalk",
+     3.5,
+     "paver_square_40_pattern_b",
+     0.15,
+     "XD3 class T"
+    ]
+   ]
+  },
+  "xs_seafront": {
+   "vi": "Đường ven biển + kè đi dạo",
+   "asymmetric": true,
+   "check": "promenade top +4.0 m, beach at the seawall toe +1.5 to +2.0 m",
+   "land": [
+    [
+     "lanes",
+     3.5,
+     "road_asphalt_a",
+     0,
+     "one lane, land side"
+    ],
+    [
+     "sidewalk",
+     4,
+     "paver_terrazzo_tile_a",
+     0.15,
+     "shops, hotels, XD3 class S minus WATERFRONT"
+    ]
+   ],
+   "sea": [
+    [
+     "lanes",
+     3.5,
+     "road_asphalt_a",
+     0,
+     "one lane, sea side"
+    ],
+    [
+     "kerb_strip",
+     1.5,
+     "grass_patchy",
+     0.15,
+     "lamp poles 20 m, casuarina / sea almond every 10 m"
+    ],
+    [
+     "promenade",
+     10,
+     "paver_brick_herringbone_b",
+     0.15,
+     "8–14 m; kiosks, benches, shower rows every 120 m"
+    ],
+    [
+     "parapet",
+     0.4,
+     "ke_concrete_revetment_a",
+     0.9,
+     "parapet 0.4 thick, +0.9 above the promenade, steel railing on top 0.25"
+    ],
+    [
+     "seawall",
+     2,
+     "ke_concrete_revetment_b",
+     -2.5,
+     "stepped seawall 2.0 m wide in plan, drops 2.0–3.0 m to the sand; stairs ds_beach_stair every 60–120 m"
+    ]
+   ]
+  },
+  "xs_hill_road": {
+   "vi": "Đường đồi Vạn Hoa",
+   "asymmetric": true,
+   "check": "OSM secondary, steep sections; up to 10 % grade",
+   "uphill": [
+    [
+     "lanes",
+     3.25,
+     "road_asphalt_b",
+     0,
+     ""
+    ],
+    [
+     "drain",
+     0.6,
+     "kerb_gutter",
+     -0.3,
+     "U-drain"
+    ],
+    [
+     "cut",
+     4,
+     "ground.laterite",
+     3,
+     "cut slope 1:0.75; ke_rubble_stone_a retaining wall where cut > 3 m"
+    ],
+    [
+     "wood",
+     0,
+     "ground.needle_litter",
+     null,
+     "pine + casuarina on the hill"
+    ]
+   ],
+   "downhill": [
+    [
+     "lanes",
+     3.25,
+     "road_asphalt_b",
+     0,
+     ""
+    ],
+    [
+     "shoulder",
+     1,
+     "gravel_pebbles",
+     0,
+     "W-beam guardrail ds_guardrail_w at 0.6 m from the edge"
+    ],
+    [
+     "slope",
+     6,
+     "grass_wild",
+     -4,
+     "fill slope 1:1.5, shrubs; lay-by viewpoint every 400–600 m"
+    ]
+   ]
+  },
+  "xs_village_lane": {
+   "vi": "Ngõ làng / đường bờ đầm",
+   "check": "not in OSM region extract; M1 takes them from Overture/OSM alleys",
+   "bands": [
+    [
+     "lane",
+     2,
+     "road_concrete_alley_b",
+     0,
+     "3.5–4.5 m concrete lane"
+    ],
+    [
+     "edge",
+     0.6,
+     "soil_path",
+     -0.2,
+     "open drain or pond bank"
+    ]
+   ]
+  }
+ },
+ "townRoads": {
+  "Phố Lý Thánh Tông": {
+   "cls": "S",
+   "xs": "xs_town_dual",
+   "overlay": "SEASIDE_TOWN"
+  },
+  "Lý Thánh Tông": {
+   "cls": "S",
+   "xs": "xs_town_dual",
+   "overlay": "SEASIDE_TOWN"
+  },
+  "Phố Nguyễn Hữu Cầu": {
+   "cls": "S",
+   "xs": "xs_town_dual",
+   "overlay": "TOWN_MAIN"
+  },
+  "Phố Vạn Lê": {
+   "cls": "T",
+   "xs": "xs_town_single",
+   "overlay": "SEASIDE_TOWN"
+  },
+  "Phố Lý Thái Tổ": {
+   "cls": "T",
+   "xs": "xs_town_single",
+   "overlay": "SEASIDE_TOWN"
+  },
+  "Phố Yết Kiêu": {
+   "cls": "T",
+   "xs": "xs_town_single",
+   "overlay": "SEASIDE_TOWN"
+  },
+  "Bùng binh Vạn Hương": {
+   "cls": "T",
+   "xs": "xs_town_single",
+   "overlay": "SEASIDE_TOWN"
+  },
+  "Đường Vạn Hoa": {
+   "cls": "T",
+   "xs": "xs_hill_road",
+   "overlay": "HILL_ROAD"
+  },
+  "Đường nối ĐVB - KDL Đồi Rồng": {
+   "cls": "S",
+   "xs": "xs_town_single",
+   "overlay": "CORR_RESORT"
+  },
+  "Đường bộ ven biển Hải Phòng": {
+   "cls": "P",
+   "xs": "xs_dt353_dual",
+   "overlay": "CORR_OPEN",
+   "note": "only the stretch inside the M1 area; the coastal expressway itself is not in scope"
+  },
+  "Đường Bàng La": {
+   "cls": "S",
+   "xs": "xs_town_single",
+   "overlay": "CORR_VILLAGE"
+  },
+  "Đường tỉnh 361": {
+   "cls": "S",
+   "xs": "xs_town_single",
+   "overlay": "CORR_VILLAGE"
+  }
+ }
+}

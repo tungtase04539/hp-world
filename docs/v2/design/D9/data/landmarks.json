@@ -1,0 +1,510 @@
+{
+ "version": 1,
+ "package": "D9",
+ "rule": "Real names kept; look is self-made (CLAUDE.md 22/10: procedural js/lm/ at real dimensions, canvas materials, LOD per TIER; no Meshy). Images in img/ are impressions of THIS sheet, never textures, never geometry authority.",
+ "builder": "one js/lm/<name>.js per landmark (+ TARGETS row with legacy suppress); `node tools/lm_check.mjs <name> --both` must pass the budget",
+ "consumers": [
+  "M2 (or a js/lm follow-up session)",
+  "G16 (Sổ illustrations via D6)"
+ ],
+ "certaintyScale": "osm_tag | osm_geometry | web_multi | web_single | design | unknown",
+ "landmarks": [
+  {
+   "id": "ds_lm_hondau",
+   "key": "hondau",
+   "name": {
+    "vi": "Hải đăng Hòn Dấu",
+    "en": "Hòn Dấu Lighthouse",
+    "alt": "Đèn biển Hòn Dấu"
+   },
+   "osm": "way/967471570",
+   "island": "way/60897787",
+   "facts": [
+    {
+     "t": "tower top 22.7 m",
+     "c": "osm_tag"
+    },
+    {
+     "t": "built 1892–1898 by the French administration",
+     "c": "web_multi"
+    },
+    {
+     "t": "Vietnam's height datum is named after Hòn Dấu (mean sea level measured here)",
+     "c": "web_multi"
+    },
+    {
+     "t": "tower possibly rebuilt after war damage (1967) — appearance of the current tower must be checked on captures",
+     "c": "web_single"
+    }
+   ],
+   "footprint": {
+    "tower": "OSM polygon Ø ≈ 7.7 m (25 nodes, 47 m²)",
+    "keepersBuilding": "way/594845825 36.4 × 12.3 m, same centre as the tower (tower rises from its middle)",
+    "annex": "way/1411365895 27.8 × 10.1 m",
+    "weatherStation": "way/1222432336 19.4 × 16.9 m (fenced instrument yard)",
+    "jetty": "way/1487083189 49.8 × 4.5 m"
+   },
+   "look": {
+    "massing": "octagonal masonry tower, base Ø 7.7 → top Ø 5.6, from the middle of a long single-storey building",
+    "tower": {
+     "h": 17,
+     "mat": "wall.stone_lighthouse",
+     "windows": "0.6 × 1.0 slits on alternate faces at 4 levels",
+     "corbel": "corbelled ring at 16.4–17.0 m"
+    },
+    "gallery": {
+     "y": 17,
+     "d": 7,
+     "railing": 1.1,
+     "col": "ds.villa_trim"
+    },
+    "lantern": {
+     "d": 3,
+     "h": 2.4,
+     "panes": 10,
+     "frame": "ds.lantern_iron",
+     "glass": "veh.glass"
+    },
+    "dome": {
+     "h": 1.4,
+     "col": "ds.dome_dark",
+     "ventBall": 0.5,
+     "finial": 1.2,
+     "topY": 22.7
+    },
+    "building": {
+     "h": 4,
+     "roof": "hip, roof.clay_tile, pitch 28°",
+     "walls": "wall.stucco_french cream #E3D3AA",
+     "veranda": "sea side, 2.4 m deep, 9 arches, green shutters ds.shutter_green"
+    }
+   },
+   "night": {
+    "beam": "rotating double beam, 1 white flash every 10 s (GAME characteristic, not the real light list)",
+    "visualRangeM": 900,
+    "lantern": "L4 emissive 4200 K",
+    "tiers": {
+     "T3": "volumetric-lite cone + fog halo",
+     "T2": "cone",
+     "T2M": "cone (additive, 10 segments)",
+     "T1": "lantern glow + sweeping sprite",
+     "T0": "lantern glow"
+    }
+   },
+   "budget": {
+    "T3": 25000,
+    "T1": 9000,
+    "calls": 6
+   },
+   "keepClear": "no prop/tree > 8 m within 40 m of the tower; nothing on the island blocks the view cone from the Khu 3 shore and from Bến Nghiêng",
+   "legacy": "world.js \"HẢI ĐĂNG HÒN DẤU\" block (tower, gallery, lamp, beam, pier, 3 trees) — suppress via js/lm TARGETS legacy.groups; keep the world.lighthouseLamp / world.lighthouseBeam API (daynight reads them)",
+   "ref": "img/ds_concept_island_light.png",
+   "facadeRule": "keepers' building long axis from OSM (OBB 176° ≈ east–west); veranda on the side facing the jetty (way/1487083189, west-north-west of the tower)",
+   "pos": [
+    13999,
+    21128
+   ],
+   "lat_lon": [
+    20.666424,
+    106.816393
+   ],
+   "r": 25345,
+   "footprintObb": {
+    "centre": [
+     13999,
+     21128
+    ],
+    "long": 36.4,
+    "short": 12.3,
+    "angDeg": 176
+   },
+   "footprintPolygon": [
+    [
+     13980,
+     21123
+    ],
+    [
+     13981,
+     21135
+    ],
+    [
+     14017,
+     21133
+    ],
+    [
+     14017,
+     21121
+    ],
+    [
+     13980,
+     21123
+    ]
+   ],
+   "facing": {
+    "hintOnly": true,
+    "toSea": [
+     -0.447,
+     0.894
+    ],
+    "seaDistM": 86
+   }
+  },
+  {
+   "id": "ds_lm_baodai",
+   "key": "baodai",
+   "name": {
+    "vi": "Biệt thự Bảo Đại",
+    "en": "Bảo Đại Villa",
+    "alt": "Dinh vua Bảo Đại"
+   },
+   "osm": "node/2797512242 + way/693082808",
+   "facts": [
+    {
+     "t": "on Đồi Vung hill, Khu 2, about 36 m above sea level",
+     "c": "web_multi"
+    },
+    {
+     "t": "French-era summer villa of the last emperor; commonly dated 1928",
+     "c": "web_single"
+    },
+    {
+     "t": "main building footprint 28.8 × 17.6 m (480 m²)",
+     "c": "osm_geometry"
+    }
+   ],
+   "look": {
+    "massing": "two storeys on a 1.5 m raised basement; central projecting bay with terrace; two side wings of the same depth",
+    "floors": [
+     4.2,
+     3.8
+    ],
+    "roof": "hip roofs roof.clay_tile 30°, 0.8 m eaves with modillions, 2 chimneys",
+    "walls": "ds.villa_wall (inside the XD1 wall.stucco_french range)",
+    "trim": "ds.villa_trim mouldings and window surrounds",
+    "shutters": "ds.shutter_green louvres",
+    "seaFacade": "arcaded loggia 5 arches per floor on the sea side",
+    "terrace": "34 × 26 m stone terrace (legacy size kept) with balustrade 0.95 m; 6 m stair down the slope; curved driveway",
+    "garden": "ds_thong + frangipani + clipped shrubs"
+   },
+   "night": "facade.uplight 3000 K ×6 on the sea facade, 50 % of windows warm (window.home_warm); terrace globes park.globe",
+   "budget": {
+    "T3": 45000,
+    "T1": 16000,
+    "calls": 6
+   },
+   "keepClear": "view cone from the Khu 2 beach (sea side) and from Đường Vạn Hoa: no trees taller than the eave within 25 m on the sea side",
+   "legacy": "world.js Bảo Đại box (body, window bands, cone roof, terrace, collider r 17) + any old GLB key \"baodai\" (if still registered, list it in LM_REPLACES)",
+   "ref": "img/ds_look_villa_hill.png",
+   "facadeRule": "long facade (28.8 m; OBB axis 82° ≈ north–south) faces EAST toward the Khu 2 beach; the nearest coastline (113 m, the bay to the south-west) is NOT the front",
+   "pos": [
+    11589,
+    18790
+   ],
+   "lat_lon": [
+    20.687569,
+    106.793226
+   ],
+   "r": 22076,
+   "footprintObb": {
+    "centre": [
+     11589,
+     18790
+    ],
+    "long": 28.8,
+    "short": 17.6,
+    "angDeg": 82
+   },
+   "footprintPolygon": [
+    [
+     11581,
+     18777
+    ],
+    [
+     11591,
+     18775
+    ],
+    [
+     11595,
+     18777
+    ],
+    [
+     11599,
+     18800
+    ],
+    [
+     11596,
+     18803
+    ],
+    [
+     11585,
+     18805
+    ],
+    [
+     11581,
+     18802
+    ],
+    [
+     11578,
+     18780
+    ],
+    [
+     11581,
+     18777
+    ]
+   ],
+   "facing": {
+    "hintOnly": true,
+    "toSea": [
+     -0.803,
+     0.595
+    ],
+    "seaDistM": 113
+   }
+  },
+  {
+   "id": "ds_lm_tuonglong",
+   "key": null,
+   "name": {
+    "vi": "Tháp Tường Long",
+    "en": "Tường Long Tower",
+    "alt": "Chùa Tháp Tường Long"
+   },
+   "osm": "way/627899751 (temple site 147 × 118 m)",
+   "facts": [
+    {
+     "t": "first built under Lý Thánh Tông (11th century)",
+     "c": "web_multi"
+    },
+    {
+     "t": "rebuilt as a 9-storey square tower about 37.14 m tall, inaugurated 19/11/2017",
+     "c": "web_multi"
+    }
+   ],
+   "look": {
+    "massing": "square plan, base 10.0 m, 9 diminishing storeys (4.6 m ground → 3.0 m top), each with a projecting eave of dark glazed tile and lifted corners (kit tieredVnRoof), on a 18 × 18 × 1.2 m stone platform with balustrade",
+    "walls": "ds.tower_render warm beige render, arched niches 1.2 × 2.0 on each face of each storey",
+    "eaves": "ds.tower_eave",
+    "spire": "4.5 m gilded finial ds.gilt (paint, metalness 0)",
+    "siteHall": "temple family \"chua\" hall 12 × 8 m beside the tower",
+    "height": 37.14
+   },
+   "night": "facade.uplight 3000 K at the platform corners (4), eave edge LED line p 0 (keep calm)",
+   "budget": {
+    "T3": 30000,
+    "T1": 10000,
+    "calls": 5
+   },
+   "keepClear": "silhouette must read from the corridor S4–S5 and from the sea: no tall props within 30 m",
+   "position": "tower inside the site polygon: place at the polygon's highest terrain point; confirm on captures",
+   "legacy": "none",
+   "ref": "img/ds_look_square_tower.png",
+   "facadeRule": "square tower: entrance face toward the temple hall and site gate (from captures); niches on all four faces",
+   "pos": [
+    9206,
+    15833
+   ],
+   "lat_lon": [
+    20.714311,
+    106.770318
+   ],
+   "r": 18315,
+   "footprintObb": {
+    "centre": [
+     9206,
+     15833
+    ],
+    "long": 147.3,
+    "short": 118.4,
+    "angDeg": 32
+   },
+   "footprintPolygon": [
+    [
+     9197,
+     15759
+    ],
+    [
+     9300,
+     15821
+    ],
+    [
+     9264,
+     15879
+    ],
+    [
+     9231,
+     15854
+    ],
+    [
+     9215,
+     15888
+    ],
+    [
+     9174,
+     15883
+    ],
+    [
+     9144,
+     15855
+    ],
+    [
+     9131,
+     15816
+    ],
+    [
+     9152,
+     15780
+    ],
+    [
+     9197,
+     15759
+    ]
+   ],
+   "facing": {
+    "hintOnly": true,
+    "toSea": [
+     -0.811,
+     0.585
+    ],
+    "seaDistM": 279
+   }
+  },
+  {
+   "id": "ds_lm_chua_hang_doson",
+   "key": null,
+   "name": {
+    "vi": "Chùa Hang (Đồ Sơn)",
+    "en": "Hang Pagoda (Đồ Sơn)"
+   },
+   "osm": "node/6507010263 (wikipedia vi:Chùa Hang (Đồ Sơn))",
+   "disambiguation": "NOT the core \"Chùa Hàng\" (Dư Hàng, js/lm/chuahang.js). Keep \"(Đồ Sơn)\" in every label.",
+   "facts": [
+    {
+     "t": "Buddhist pagoda built around a natural cave at the foot of a hill near Khu 1",
+     "c": "web_single"
+    }
+   ],
+   "look": {
+    "massing": "three-arch gate (centre 3.2 m wide), courtyard 14 × 10 m, front hall 12 × 7 m eave 3.0 m with curved clay-tile roof (temple family \"chua\"), cave mouth 4 × 3 m in ground.rock_headland behind the hall with a small altar lit warm",
+    "walls": "ds.pagoda_render grey render with moss decals (XD5)",
+    "courtyard": "stone paving, incense urn, frangipani"
+   },
+   "night": "cave altar warm glow (lantern.red + candle 2000 K L2), gate lanterns",
+   "budget": {
+    "T3": 20000,
+    "T1": 7000,
+    "calls": 5
+   },
+   "keepClear": "gate axis view from the road",
+   "legacy": "none",
+   "ref": "img/ds_look_cave_pagoda_r2.png",
+   "facadeRule": "gate axis faces the road; cave mouth behind the hall in the hill face",
+   "pos": [
+    11526,
+    16579
+   ],
+   "lat_lon": [
+    20.707564,
+    106.79262
+   ],
+   "r": 20192,
+   "footprintObb": null,
+   "footprintPolygon": null,
+   "facing": {
+    "hintOnly": true,
+    "toSea": [
+     0.757,
+     0.654
+    ],
+    "seaDistM": 116
+   }
+  },
+  {
+   "id": "ds_lm_ba_de",
+   "key": null,
+   "name": {
+    "vi": "Đền Bà Đế",
+    "en": "Bà Đế Temple"
+   },
+   "osm": null,
+   "facts": [
+    {
+     "t": "at the foot of Đồi Độc, at the end of Bến Xăm, Ngọc Hải ward",
+     "c": "web_single"
+    }
+   ],
+   "position": null,
+   "positionNote": "not in OSM; M2 locates it from the owner's captures (expected on the north-east shore). Until then the Sổ row stays \"chờ\" and nothing is built.",
+   "look": {
+    "massing": "small temple facing the sea: gate with 2 square pillars and lantern finials, courtyard 10 × 8 m, front hall 9 × 6 m with low curved clay-tile roof and dragon-tip ridge ends (temple family \"den\" style), red lacquered doors ds.temple_red, ochre walls ds.temple_ochre with salt decals, large banyan, boulders and a low sea wall",
+    "walls": "ds.temple_ochre"
+   },
+   "night": "lantern.red pair at the gate, warm altar glow",
+   "budget": {
+    "T3": 18000,
+    "T1": 6000,
+    "calls": 5
+   },
+   "keepClear": "sea-side view from the beach end",
+   "legacy": "none",
+   "ref": "img/ds_look_sea_temple.png",
+   "facadeRule": "faces the sea (seaward normal of the nearest coastline once the position is known)",
+   "pos": null,
+   "lat_lon": null,
+   "r": null,
+   "footprintObb": null,
+   "footprintPolygon": null,
+   "facing": null
+  },
+  {
+   "id": "ds_lm_ben_nghieng",
+   "key": "doson",
+   "name": {
+    "vi": "Bến Nghiêng",
+    "en": "Bến Nghiêng landing"
+   },
+   "osm": "name:zh of way/693082790 (\"Bãi biển Đồ Sơn\") reads \"sloping landing\" — the landing is on/near the Khu 2 beach; exact ramp from captures",
+   "facts": [
+    {
+     "t": "historic landing; the last French troops left Hải Phòng from here on 13/5/1955",
+     "c": "web_multi (repo docs/KICHBAN_1946_1955.md)"
+    },
+    {
+     "t": "boats to Hòn Dấu leave from here (legacy NPC line in js/npcs.js)",
+     "c": "design"
+    }
+   ],
+   "look": {
+    "massing": "sloping concrete landing ramp 6 m wide × 40 m into the water at 1:8, side kerbs, a short concrete jetty (ds_jetty_concrete 25 × 4 m) for the Hòn Dấu passenger boat, a memorial stele 1.2 × 0.3 × 2.0 m on a 3 × 3 m plinth (text by the game, OQ7)",
+    "surface": "prop.tetrapod_concrete (dry part) + ground.rock_wet algae band below +0.6"
+   },
+   "night": "two promenade lamps, stele uplight",
+   "budget": {
+    "T3": 8000,
+    "T1": 3000,
+    "calls": 3
+   },
+   "legacy": "world.js Đồ Sơn pier (buildPier from findShore) + umbrellas + world.dosonSign — replaced by M2; landmarks.js \"doson\" sign anchors to the new landing",
+   "ref": null,
+   "facadeRule": "ramp along the local seaward normal of the coastline; jetty parallel to it",
+   "pos": [
+    11831,
+    18925
+   ],
+   "lat_lon": [
+    20.686348,
+    106.795552
+   ],
+   "r": 22319,
+   "footprintObb": null,
+   "footprintPolygon": null,
+   "facing": {
+    "hintOnly": true,
+    "toSea": [
+     0.97,
+     0.243
+    ],
+    "seaDistM": 5
+   }
+  }
+ ]
+}

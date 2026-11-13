@@ -26,8 +26,10 @@ for(const [name,pattern] of Object.entries(patterns)){
     if(name!=='collision')assert.ok(classify(source).signs.some(s=>s.text===token&&!s.unknown),JSON.stringify(classify(source).signs));
   });
   for(const [twin,expression,preamble] of [
-    ['branch',`flag ? ${JSON.stringify(generic)} : ${JSON.stringify(generic)}`,''],
-    ['index','choices[i]',`const choices=[${JSON.stringify(generic)}];`],
+    ...(['tables','helper','async'].includes(name)?[
+      ['branch',`flag ? ${JSON.stringify(generic)} : ${JSON.stringify(generic)}`,''],
+      ['index','choices[i]',`const choices=[${JSON.stringify(generic)}];`],
+    ]:[]),
     ['method','text.toUpperCase()',`const text=${JSON.stringify(generic)};`],
     ['fetch','await (await fetch(url)).text()',''],
   ])test(`CZP1 ${name}: ${twin} text stays fail closed`,()=>{
@@ -49,7 +51,6 @@ test('CZP1 unresolved sign names check every argument',()=>{
 });
 test('CZP1 branch aggregates and escaping text retain their refusals',()=>{
   for(const source of [
-    `const labels=[${JSON.stringify(generic)}];for(const t of labels)drawSign(t);`,
     `const labels=[${JSON.stringify(generic)}];drawSign(labels.map(t=>t).join(' '));`,
     `let t=${JSON.stringify(generic)};if(flag)t=external;drawSign(t);`,
     `drawSign(\`prefix \${external}\`);`,
@@ -110,7 +111,7 @@ test('CZP1 DOM primitives retain text through differently named local helpers',(
       assert.equal(policy(source).length>0,text===token,source);
       assert.ok(classify(source).signs.some(s=>s.text===text));
     }
-    for(const expression of [`flag?${JSON.stringify(generic)}:${JSON.stringify(generic)}`,'choices[i]','text.toUpperCase()','await (await fetch(url)).text()']){
+    for(const expression of ['text.toUpperCase()','await (await fetch(url)).text()']){
       const source=prefix+`const choices=[${JSON.stringify(generic)}],text=${JSON.stringify(generic)};labelBanner(external,${expression});`;
       assert.ok(refusals(source).length,source);
     }
@@ -131,4 +132,41 @@ test('CZP1 a large exported numeric catalogue does not use the argument stack',(
   const c=classify(source);assert.deepEqual(c.errors,[]);assert.deepEqual(c.signs,[]);
   const twin=source.replace('];',','+JSON.stringify(token)+'];');
   assert.ok(scanBrandText('fixture.js',twin).hits.length);
+});
+
+test('CZP1 unchanged branch and index forwarding now accepts finite generic sets',()=>{
+  for(const name of ['positions','numeric','collision','calls'])for(const twin of ['branch','index']){
+    const make=member=>{
+      const expression=twin==='branch'?`flag?${JSON.stringify(generic)}:${member}`:'choices[i]';
+      const preamble=twin==='index'?`const choices=[${JSON.stringify(generic)},${member}];`:'';
+      return preamble+instantiate(patterns[name],expression,generic)+(name==='collision'?`drawSign(${expression});`:'');
+    };
+    const source=make(JSON.stringify(generic));
+    assert.deepEqual(refusals(source),[],name+' '+twin);
+    assert.deepEqual(policy(source),[]);
+    assert.ok(refusals(make('external')).length,name+' '+twin);
+    const brand=make(JSON.stringify(token));
+    assert.ok(policy(brand).some(e=>e.includes(token)));
+    assert.ok(scanBrandText('fixture.js',brand).hits.length);
+    assert.ok(refusals(`let changing=${JSON.stringify(generic)};${make('changing')}changing=external;`).length);
+  }
+});
+
+test('CZP1 element iteration and unchanged DOM forwarding accept finite generic sets',()=>{
+  const g=JSON.stringify(generic), brand=JSON.stringify(token);
+  const shapes=[
+    member=>`const labels=[${g},${member}];for(const t of labels)drawSign(t);`,
+    ...['textContent','innerHTML'].flatMap(prop=>[
+      member=>`function paint(value){element.${prop}=value;}function labelBanner(x,text){paint(text);}labelBanner(external,flag?${g}:${member});`,
+      member=>`function paint(value){element.${prop}=value;}function labelBanner(x,text){paint(text);}const choices=[${g},${member}];labelBanner(external,choices[i]);`,
+    ]),
+  ];
+  for(const make of shapes){
+    assert.deepEqual(refusals(make(g)),[]);
+    assert.deepEqual(policy(make(g)),[]);
+    assert.ok(refusals(make('external')).length);
+    assert.ok(policy(make(brand)).some(e=>e.includes(token)));
+    assert.ok(scanBrandText('fixture.js',make(brand)).hits.length);
+    assert.ok(refusals(`let changing=${g};${make('changing')}changing=external;`).length);
+  }
 });

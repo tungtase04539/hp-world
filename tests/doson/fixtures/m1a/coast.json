@@ -1,0 +1,26 @@
+{
+  "version": 0.6,
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-15T00:01:00Z"
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 21,
+      "tags": {
+        "natural": "coastline",
+        "name": "M1A_PRIVATE_LABEL"
+      },
+      "geometry": [
+        {
+          "lon": 106.79429288701262,
+          "lat": 20.72003549659052
+        },
+        {
+          "lon": 106.79621550046582,
+          "lat": 20.718226753124608
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,10 @@
 - QA: `?qa=1&qaTier=1&nq2011=1&nq2011date=2026-11-20T19:30`; thử `qaTier=3` và `nq2011ceremony=gather|flag|speech|show|flowers|confetti`. `__hp.nq` chỉ gắn khi `qaAllowed()`, sau khi host QA đã tồn tại; API frozen gồm `ready/state/tick/progress/dispose` và `qa.enter/leave/act/walkTo`. `state().actions` cung cấp điểm hành động, `state().rooms` gồm cả extras để kiểm ngân sách. `ready` không cần đồng bộ mạng. Một lượt chờ rAF riêng gắn QA khi host xuất hiện, không cần bấm Start; tự dừng sau khi gắn và bị hủy bởi dispose.
 - NQ15 seam: `const defaultLoadSync = null; // NQ15`; `loadSync` chỉ được nạp khi cả NQ và `nq2011sync=1`. Callback `feedBoardLines(entries)`/`feedWallPanels(entries)` cập nhật bề mặt; NQ13 không gọi `createNqSync`; `createWallUI` nhận `sync:null`. Ngày 20/11 cần NQ15 nối loader, `NQ_SYNC_DEFAULT=true` và server env theo lệnh chủ dự án; hiện vẫn OFF.
 - Giới hạn còn chủ động giữ: `titles:null` vì API title đòi `js/v2`; nhãn `rep.js` chưa nối; NQ11 không xoá lá cờ tĩnh trong LM hiện có. Trang trí ngoài tuần chỉ còn `flag` và `photo_frame`. Tài liệu trường khác: `docs/schools/KNOWLEDGE_SCHOOLS.md` đã có trên base ghim; không sửa builder hay nội dung sibling.
+## 2026-11-13 CIFIX64 — fixture SC06 sau hợp đồng UiText của SC04FU/SC05FU
+
+- SC06 phải tiêm bảng trả về từ `contentTable`/`loadContentTable` bằng tham chiếu, giống SC07. Sau SC04FU, `signs.acquire()` gọi `contentText(names, id, 'vi')`; SC05FU cũng đòi decor đã đăng ký. Fixture JSON thô làm cả 20 ca SC06 dừng ở `ui_text_unregistered`, trước khi kiểm runtime; chỉ đăng ký decor còn để lộ lỗi names khi tick.
+- Đăng ký tại nơi test đọc/tạo fixture, giữ nguyên chuỗi và mọi assertion cũ; không tự đăng ký dependency bất kỳ trong runtime hoặc nới factory từ chối JSON thô. Regression canvas spy kiểm tên trường và chữ lễ qua runtime thật ở T0/T3, sau font-ready, giữ bảng và ngân sách. Plain/preload đều 21/0/0; ca mới đỏ trên base cũ 76674282 (noibo 14ada05 đã xanh nhờ SC07FU). Bằng chứng ngoại lệ sửa fixture: `docs/CIFIX64_REPORT.md`.
 
 ## 2026-11-13 CIFIX62 — SC03 đã xanh sau SC03FU
 
