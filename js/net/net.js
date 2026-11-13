@@ -2010,6 +2010,16 @@ function build(deps) {
       workJob: (offerId, action, yaw) => qFetch('/v1/jobs3/work', 'POST', { offerId, reqId: qRequest++ & 65535, action, ...(yaw === undefined ? {} : { yaw }) }),
       ride: (action, stepId, rideId) => qFetch('/v1/quest3/ride', 'POST', { action, stepId, ...(rideId ? { rideId } : {}) }),
     },
+    async nqBoard(method='GET', body, query='') {
+      if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
+      try {
+        const access=await session.ensureAccess();
+        if(!access.ok) return {ok:false,error:'unauthorized'};
+        const res=await fetch(cfg.http+'/v1/nq/board'+query,{method,headers:{authorization:'Bearer '+access.token,...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000)});
+        const data=await res.json().catch(()=>null);
+        return res.ok?{ok:true,data}:{ok:false,error:data?.error||'server_error',status:res.status};
+      } catch {return {ok:false,error:'network'};}
+    },
     async platform(path, method='GET', body) {
       if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
       const access=await session.ensureAccess();

@@ -13,7 +13,7 @@ test('XB3 committed catalogue: source coverage, provenance and class resolution'
  assert.equal(c.materials.filter(r=>r.pkg==='XD5').length,234); assert.equal(c.decals.filter(r=>r.pkg==='XD5').length,115);
  assert.equal(c.unmapped.classes.length,0); assert.equal(new Set([...c.materials,...c.decals].map(r=>r.uid)).size,c.materials.length+c.decals.length);
  const tokens=new Set(c.tokens.map(t=>t.id)), checks=new Map(p.rows.map(r=>[r.uid,r]));
- for(const r of [...c.materials,...c.decals]){assert.ok(tokens.has(r.tok),r.uid);const p=checks.get(r.uid);assert.equal(p.sourceKind,'ai');assert.equal(p.visualTextCheck.result,'pass');assert.ok(p.visualTextCheck.by&&p.visualTextCheck.at&&p.promptRef&&p.ledgerTag);}
+ for(const r of [...c.materials,...c.decals]){assert.ok(tokens.has(r.tok),r.uid);const p=checks.get(r.uid);assert.equal(p.sourceKind,r.pkg==='XD3D'?'procedural':'ai');assert.equal(p.visualTextCheck.result,'pass');assert.ok(p.visualTextCheck.by&&p.visualTextCheck.at&&p.promptRef&&p.ledgerTag);}
  assert.equal(checks.size,c.materials.length+c.decals.length);
  for(const id of ['roof_fibrocement_a','roof_fibrocement_b','door_steel_panel'])assert.ok(Object.hasOwn(c.materials.find(r=>r.id===id),'metalOverride'));
  assert.equal(c.materials.filter(r=>Object.hasOwn(r,'metalOverride')).length,3);

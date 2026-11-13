@@ -38,6 +38,11 @@ function policyError(stats){
  if(stats.missingArt)throw Error('Street decal art unavailable for '+stats.missingArt+' required descriptors');
  if(stats.poolSplits)throw Error('Street decals exceed one material pool per cell');
 }
+export async function streetTexManifest(options,shared){
+ if(options.texManifest!==undefined)return options.texManifest;
+ if(options.library)return undefined;
+ return (await shared.loadMaterialInputs()).texManifest??null;
+}
 
 // Fourteen existing atlas pages share one geometry/material submission. Textures
 // keep their authored resolution; 14 samplers leave two of WebGL2's minimum
@@ -437,7 +442,7 @@ export function buildStreetVisuals(plan,options={}){
     if(plan.decals?.length){
      if(!local.library||!renderer)throw Error('Street decals require the injected shared library and renderer');
      const tokens=options.tokens??local.createTokens(local.library.catalog);
-     local.children.decals=buildStreetDecals(plan,{...options.decals,library:local.library,tokens,renderer:childRenderer,profile,texManifest:options.texManifest});
+     local.children.decals=buildStreetDecals(plan,{...options.decals,library:local.library,tokens,renderer:childRenderer,profile,texManifest:await streetTexManifest(options,(await materialAPI())[0])});
     }
     await Promise.all(Object.entries(local.children).filter(([kind])=>kind!=='signs').map(([,child])=>child.ready));
     while(local.signPending){await local.signWork;if(stale())throw Error('Stale street readiness');}
