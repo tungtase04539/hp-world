@@ -40,9 +40,9 @@ export default {
     pediment(B, px0 - 0.8, px1 + 0.8, cl.top, pz + 0.75, { depth: 1.8, color: COL.stuccoCream });
     B.mat('stucco').color(COL.stuccoCream); B.box2(px0 - 1, 0.9, pz - 3.5, px1 + 1, cl.top, pz - 1.6, { skip: ['bottom'] });
     // ---- 4. tam quan + gác chuông chồng diêm (sau) ----
-    B.band('near');
+    B.lodTier('near');
     tamQuan(B, 0, -9, 0, { wm: 3.4, hm: 4.4, ws: 2.2, hs: 3.2 });
-    B.band('core');
+    B.lodTier('core');
     B.mat('wood').color(COL.woodRed);
     for (const [x, z] of [[12, -9], [16, -9], [12, -5.5], [16, -5.5]]) B.cyl(x, z, 0, 4.2, 0.2, 0.18, 10);
     const roofs = tieredVnRoof(B, 12, -9, 16, -5.5, 4.2, { tiers: 3, gap: 1.7, shrink: 0.45, over: 1.0, lift: 0.6, flare: 0.45, ridgeK: 0.4 });

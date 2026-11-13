@@ -54,12 +54,12 @@ export default {
     const roof = vnRoof(B, x1 - 9, z0 + 1.6, x1 - 2, z1 - 1.6, H2 + 3.6, { over: 1.1, lift: 0.7, flare: 0.5, ridgeK: 0.45 });
     vnRidge(B, roof);
     // ---- rào sắt + cổng 2 trụ trước sân, cột cờ ----
-    B.band('near');
+    B.lodTier('near');
     ironFence(B, [[x0, z1 + 8], [pc - 3, z1 + 8]], 0, { h: 1.8 });
     ironFence(B, [[pc + 3, z1 + 8], [x1, z1 + 8]], 0, { h: 1.8 });
     B.mat('stucco').color(COL.stuccoCream); pier(B, pc - 3.4, z1 + 8, 0, 3.2, { w: 0.8, top: 'lotus' }); pier(B, pc + 3.4, z1 + 8, 0, 3.2, { w: 0.8, top: 'lotus' });
     flagpole(B, x0 + 2, z1 + 6, 0, 9);
-    B.band('core');
+    B.lodTier('core');
     // ---- biển tên (chỉ cho dummy) ----
     const S = k.builder();
     S.use('sign', k.sign('LMPROC — KIỂM HẠ TẦNG', { w: 1024, h: 128 }));
