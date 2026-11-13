@@ -1,0 +1,19 @@
+{
+  "seed": "g6b-fixture-v1",
+  "rank": "chu",
+  "context": {
+    "flags": {
+      "seaOpen": true
+    },
+    "gameHour": 10,
+    "weather": {
+      "state": "thunderstorm",
+      "wind": 0.8
+    },
+    "area": "offshore"
+  },
+  "events": [],
+  "expected": {
+    "code": "area_closed"
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "seed": "g6b-fixture-v1",
+  "rank": "tho",
+  "context": {
+    "flags": {
+      "seaOpen": true
+    },
+    "gameHour": 10,
+    "weather": {
+      "state": "clear",
+      "wind": 0.2
+    }
+  },
+  "events": [
+    {
+      "atMs": 2223,
+      "reactionMs": 1200,
+      "kind": "cast",
+      "payload": {
+        "roundId": "round_1",
+        "gear": "pot"
+      }
+    },
+    {
+      "atMs": 6823,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_1",
+        "beatId": "round_1_haul_1",
+        "lane": 1
+      }
+    },
+    {
+      "atMs": 23663,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_1",
+        "beatId": "round_1_haul_2",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 39047,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_1",
+        "beatId": "round_1_haul_3",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 55400,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_1",
+        "beatId": "round_1_haul_4",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 62159,
+      "reactionMs": 1200,
+      "kind": "cast",
+      "payload": {
+        "roundId": "round_2",
+        "gear": "pot"
+      }
+    },
+    {
+      "atMs": 66759,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_2",
+        "beatId": "round_2_haul_1",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 84712,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_2",
+        "beatId": "round_2_haul_2",
+        "lane": 1
+      }
+    },
+    {
+      "atMs": 100886,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_2",
+        "beatId": "round_2_haul_3",
+        "lane": 1
+      }
+    },
+    {
+      "atMs": 115400,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_2",
+        "beatId": "round_2_haul_4",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 122107,
+      "reactionMs": 1200,
+      "kind": "cast",
+      "payload": {
+        "roundId": "round_3",
+        "gear": "pot"
+      }
+    },
+    {
+      "atMs": 126707,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_3",
+        "beatId": "round_3_haul_1",
+        "lane": 1
+      }
+    },
+    {
+      "atMs": 141706,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_3",
+        "beatId": "round_3_haul_2",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 155057,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_3",
+        "beatId": "round_3_haul_3",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 175400,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_3",
+        "beatId": "round_3_haul_4",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 182385,
+      "reactionMs": 1200,
+      "kind": "cast",
+      "payload": {
+        "roundId": "round_4",
+        "gear": "pot"
+      }
+    },
+    {
+      "atMs": 186985,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_4",
+        "beatId": "round_4_haul_1",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 202855,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_4",
+        "beatId": "round_4_haul_2",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 216638,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_4",
+        "beatId": "round_4_haul_3",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 235400,
+      "reactionMs": 1600,
+      "kind": "haul",
+      "payload": {
+        "roundId": "round_4",
+        "beatId": "round_4_haul_4",
+        "lane": 0
+      }
+    },
+    {
+      "atMs": 241200,
+      "reactionMs": 1200,
+      "kind": "complete",
+      "payload": {}
+    }
+  ],
+  "expected": {
+    "valid": true,
+    "qualityMin": 0.89,
+    "qualityMax": 0.890000000000001,
+    "flags": []
+  }
+}

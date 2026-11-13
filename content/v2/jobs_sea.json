@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "owner": "G6b",
+  "schema": {
+    "areas": "object",
+    "gear": "object",
+    "rankMap": "object",
+    "closures": "array",
+    "seaSpecies": "array",
+    "scoring": "object",
+    "catchPolicy": "object",
+    "sources": "object",
+    "weatherStates": "array",
+    "nightHours": "array",
+    "proposals": "object"
+  },
+  "rowOwners": {
+    "areas": "G6b/D9",
+    "gear": "G6b/D9",
+    "rankMap": "G6b/D9",
+    "closures": "G6b/D9",
+    "seaSpecies": "G6b",
+    "scoring": "G6b",
+    "catchPolicy": "G6b",
+    "nightHours": "G6b/G0",
+    "proposals": "G6b"
+  },
+  "sources": {
+    "areas": "docs/v2/design/D9/data/g6b_visual.json#/areas",
+    "gear": "docs/v2/design/D9/data/boats.json#/gear",
+    "rankMap": "docs/v2/design/D9/data/boats.json#/rankMap",
+    "icons": "content/v2/fish_river.json#/reservedSeaIcons"
+  },
+  "areas": {
+    "nearshore": {
+      "name": { "vi": "Ven bờ", "en": "Nearshore" },
+      "distM": [300, 1500],
+      "depthM": [3, 8]
+    },
+    "offshore": {
+      "name": { "vi": "Ngoài khơi", "en": "Offshore" },
+      "distM": [1500, 4500],
+      "depthM": [8, 15]
+    }
+  },
+  "gear": {
+    "throw_net": {
+      "name": { "vi": "Chài", "en": "Throw net" },
+      "minRank": "hoc_viec",
+      "nightOnly": false,
+      "openRadiusM": [2.5, 3.5],
+      "sinkTimeS": 1.2
+    },
+    "gill_net": {
+      "name": { "vi": "Lưới rê", "en": "Gill net" },
+      "minRank": "tho_ca",
+      "nightOnly": true,
+      "lengthM": [50, 200],
+      "sinkTimeS": 1.2
+    },
+    "hand_line": {
+      "name": { "vi": "Câu tay", "en": "Hand line" },
+      "minRank": "hoc_viec",
+      "nightOnly": false,
+      "sinkTimeS": 1.2
+    },
+    "pot": {
+      "name": { "vi": "Lồng bẫy", "en": "Fishing pot" },
+      "minRank": "tho",
+      "nightOnly": false,
+      "sizeM": [0.6, 0.3, 0.4],
+      "sinkTimeS": 1.2
+    }
+  },
+  "rankMap": {
+    "hoc_viec": {
+      "boatKinds": ["ds_boat_trawler_s"],
+      "access": "npc_crew",
+      "nightNetKit": false,
+      "areas": ["nearshore"]
+    },
+    "tho": {
+      "boatKinds": ["ds_boat_skiff"],
+      "access": "rented",
+      "nightNetKit": false,
+      "areas": ["nearshore"]
+    },
+    "tho_ca": {
+      "boatKinds": ["ds_boat_skiff"],
+      "access": "rented",
+      "nightNetKit": true,
+      "areas": ["nearshore", "offshore"]
+    },
+    "chu": {
+      "boatKinds": ["ds_boat_trawler_s", "ds_boat_trawler_s_passenger"],
+      "access": "owned",
+      "nightNetKit": true,
+      "areas": ["nearshore", "offshore"]
+    }
+  },
+  "closures": [
+    { "weather": ["thunderstorm", "cold"], "areas": ["offshore"] }
+  ],
+  "weatherStates": ["clear", "overcast", "drizzle", "showers", "thunderstorm", "cold", "fog", "humid"],
+  "nightHours": [[0, 6], [18, 24]],
+  "seaSpecies": [
+    {
+      "id": "fish_ca_vuoc",
+      "slot": null,
+      "icon": "fish-ca-vuoc",
+      "name": { "vi": "Cá vược", "en": "Sea bass" },
+      "legacy": null,
+      "rare": false,
+      "water": "sea",
+      "soId": null,
+      "price": null,
+      "areas": ["nearshore", "offshore"],
+      "gear": ["throw_net", "gill_net", "hand_line", "pot"],
+      "weightRangeKg": [0.4, 4],
+      "catchRules": { "water": "sea", "bestPeriods": ["day"], "bestWeather": ["clear", "drizzle"] },
+      "owner": "G6b"
+    },
+    {
+      "id": "fish_ca_chinh",
+      "slot": null,
+      "icon": "fish-ca-chinh",
+      "name": { "vi": "Cá chình", "en": "Eel" },
+      "legacy": null,
+      "rare": true,
+      "water": "sea",
+      "soId": null,
+      "price": null,
+      "areas": ["nearshore", "offshore"],
+      "gear": ["gill_net", "hand_line", "pot"],
+      "weightRangeKg": [0.5, 3],
+      "catchRules": { "water": "sea", "bestPeriods": ["night"], "bestWeather": ["overcast", "drizzle"] },
+      "owner": "G6b"
+    },
+    {
+      "id": "fish_ca_lang",
+      "slot": null,
+      "icon": "fish-ca-lang",
+      "name": { "vi": "Cá lăng", "en": "Bagrid catfish" },
+      "legacy": null,
+      "rare": true,
+      "water": "sea",
+      "soId": null,
+      "price": null,
+      "areas": ["offshore"],
+      "gear": ["gill_net", "hand_line", "pot"],
+      "weightRangeKg": [0.5, 5],
+      "catchRules": { "water": "sea", "bestPeriods": ["night"], "bestWeather": ["overcast", "drizzle"] },
+      "owner": "G6b"
+    },
+    {
+      "id": "fish_ca_thoi_loi",
+      "slot": null,
+      "icon": "fish-ca-thoi-loi",
+      "name": { "vi": "Cá thòi lòi", "en": "Mudskipper" },
+      "legacy": null,
+      "rare": false,
+      "water": "sea",
+      "soId": null,
+      "price": null,
+      "areas": ["nearshore"],
+      "gear": ["throw_net", "hand_line", "pot"],
+      "weightRangeKg": [0.05, 0.25],
+      "catchRules": { "water": "sea", "bestPeriods": ["day"], "bestWeather": ["clear", "overcast"] },
+      "owner": "G6b"
+    },
+    {
+      "id": "fish_ca_keo",
+      "slot": null,
+      "icon": "fish-ca-keo",
+      "name": { "vi": "Cá kèo", "en": "Goby" },
+      "legacy": null,
+      "rare": false,
+      "water": "sea",
+      "soId": null,
+      "price": null,
+      "areas": ["nearshore"],
+      "gear": ["throw_net", "gill_net", "pot"],
+      "weightRangeKg": [0.02, 0.2],
+      "catchRules": { "water": "sea", "bestPeriods": ["day"], "bestWeather": ["drizzle", "overcast"] },
+      "owner": "G6b"
+    },
+    {
+      "id": "fish_ca_he",
+      "slot": null,
+      "icon": "fish-ca-he",
+      "name": { "vi": "Cá he", "en": "Barb" },
+      "legacy": null,
+      "rare": false,
+      "water": "sea",
+      "soId": null,
+      "price": null,
+      "areas": ["nearshore"],
+      "gear": ["throw_net", "gill_net", "hand_line"],
+      "weightRangeKg": [0.15, 0.8],
+      "catchRules": { "water": "sea", "bestPeriods": ["day"], "bestWeather": ["clear", "drizzle"] },
+      "owner": "G6b"
+    }
+  ],
+  "scoring": {
+    "minimumDurationMs": 240000,
+    "maxDurationMs": 480000,
+    "roundCount": 4,
+    "haulBeatsPerRound": 4,
+    "cueLeadMs": 1200,
+    "actionTimeMs": 1800,
+    "previewCount": 2,
+    "timingMs": { "perfect": 150, "good": 300 },
+    "weights": { "cast": 1, "haul": 1 }
+  },
+  "catchPolicy": {
+    "common": 10,
+    "rare": 1,
+    "bestPeriodMultiplier": 2,
+    "bestWeatherMultiplier": 2,
+    "rareChance": 0.05,
+    "rareShareMax": 0.1,
+    "maxRare": 1,
+    "countBands": [
+      { "below": 0.9, "count": 1 },
+      { "below": 1.05, "count": 2 },
+      { "below": 1.2, "count": 3 },
+      { "below": null, "count": 4 }
+    ]
+  },
+  "proposals": {
+    "status": "proposal",
+    "fields": ["seaSpecies.areas", "seaSpecies.gear", "seaSpecies.weightRangeKg", "seaSpecies.rare", "seaSpecies.catchRules", "rankMap.areas", "gear.minRank", "gear.nightOnly", "gear.hand_line.sinkTimeS", "gear.pot.sinkTimeS", "scoring", "catchPolicy"],
+    "note": {
+      "vi": "Các khoảng cân nặng và luật chọn cá là đề xuất cân bằng trò chơi, không phải số liệu khảo sát hay quyết định kinh tế. Tỉ lệ cá hiếm được kiểm trên nhiều hạt giống; tối đa một cá hiếm mỗi ca. Chưa có giá, thuê mua tàu, ô neo lâu dài hoặc trang Sổ cá biển.",
+      "en": "Weight ranges and catch selection rules are game balance proposals, not survey data or economic decisions. Rare share is checked across seeds, with at most one rare per shift. Prices, boat transactions, persistent mooring and sea collection pages are pending."
+    }
+  }
+}
