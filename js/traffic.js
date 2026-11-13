@@ -875,7 +875,7 @@ export function createTraffic(scene, world, opts = {}) {
       if(margin&&c.j.members?.length>1)margin=Math.max(margin,e.L-c.stop);
       if(margin && a.s>=e.L-margin-.2) {
         const arm=crossArm||c.a,phase=signalState({...c,phase:arm.ph??c.phase}),s=junctionControl.state.get(c.j);
-        const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents);
+        const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents,a);
         if(!clear&&c.j.signal&&2*margin/a.walkV+1>walkWindow(phase.plan,arm.ph??c.phase))return retireWait(a,phase.plan);
         if(!clear)return courtWait(a,c,true);
         if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
@@ -888,7 +888,7 @@ export function createTraffic(scene, world, opts = {}) {
     if(!a.crossing && (a.s<at-.1 || a.s>at+.1 || a.lat01<.55))return false;
     if(!a.crossing) {
       const phase=signalState(c), duration=2*Math.abs(a.latCur)/a.walkV;
-      const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.ownersTowards(c,c.a) : junctionControl.safeToCross(c,agents);
+      const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.ownersTowards(c,c.a) : junctionControl.safeToCross(c,agents,a);
       if(!clear&&c.j.signal&&duration+1>walkWindow(phase.plan,c.phase))return retireWait(a,phase.plan);
       if(!clear)return courtWait(a,c,false);
       if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
@@ -1304,6 +1304,7 @@ export function createTraffic(scene, world, opts = {}) {
     stats.bikes = nb; stats.cars = nc; stats.walkers = nw;
     msEMA += (performance.now() - now - msEMA) * 0.05;   // chi phí CPU trung bình/khung (ms) — __hp.traffic.stats().ms
     stats.recovered=recovered;
+    stats.gridlock=junctionControl.gridlock.stats;
     stats.ms = +msEMA.toFixed(3);
     return stats;
   }
