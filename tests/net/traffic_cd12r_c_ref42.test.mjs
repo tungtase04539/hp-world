@@ -41,7 +41,7 @@ test('CD12Rc: other 75 signal entries, emitted stripes/poles and all other geome
   assert.equal(actual.otherSignalEntryCount,75);
   // TRSIG changes display-frame normals and adds side/stop-tangent metadata.
   // Historical evidence, all 75 lines/stripes and the control-stop pin stay exact.
-  assert.equal(actual.other75SHA256,'7b408fb46cad76992908aa9423d4086035a229d5ecca7102513ef502103d222f'); // CIFIX72/TRSIG
+  assert.equal(actual.other75SHA256,'820dd47327e568710149003f606af14c6502509cfd554776adc8782a11becc16'); // CIFIX72/TRSIG, đo x64 (Linux+Windows trùng nhau; bản Mac arm64 cho 7b408fb4 sai nền CI)
   assert.equal(actual.otherControlStopsSHA256,'e00b5a118dfa59b4fe0b008375afb96e7bd5472d95d1f2874230ac71800e1256');
   assert.ok(Math.abs(actual.target.mouthS-mouthS)<1e-9);
 });
