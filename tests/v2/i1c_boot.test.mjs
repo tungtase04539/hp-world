@@ -29,7 +29,7 @@ test('I1c registry factory stays pure, singleton enabled bootstrap is real and m
 test('I1c disabled singleton and a non-THREE context perform zero I1 work',async()=>{
   let n=0;const old=globalThis.fetch;globalThis.fetch=async()=>{n++;throw Error('unexpected');};
   try{
-    const disabled={v2:{search:''},scene:{isScene:true},camera:{isCamera:true},renderer:{}};
+    const disabled={v2:{search:'?v2=0'},scene:{isScene:true},camera:{isCamera:true},renderer:{}};
     singleton.init(disabled);assert.equal((await singleton.whenV2Ready(disabled)).enabled,false);
     const partial={v2:{buildFlag:true}};singleton.init(partial);await assert.rejects(singleton.whenV2Ready(partial),/scene/);
     await assert.rejects(singleton.whenV2Ready({scene:{isScene:true},camera:{isCamera:true},renderer:{}}),/registry.init/);

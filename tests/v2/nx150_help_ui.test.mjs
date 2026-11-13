@@ -162,7 +162,7 @@ test('NX150 late online submit result after mode switch is ignored and removes e
 
 test('NX150 flag off before UI install touches no DOM, readiness, fetch, identity or hooks', () => {
   const effects = () => assert.fail('disabled UI side effect');
-  const result = startStreetHelpUI({ v2: { search: '' }, net: { hudIdentity: effects } }, { ctx: {}, hooks: { on: effects },
+  const result = startStreetHelpUI({ v2: { search: '?v2=0' }, net: { hudIdentity: effects } }, { ctx: {}, hooks: { on: effects },
     document: new Proxy({}, { get: effects }), whenV2Ready: effects, fetch: effects }); result.dispose();
 });
 

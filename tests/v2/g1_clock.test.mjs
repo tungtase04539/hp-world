@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { PHO_MODE, gameClockRequested, loadGameClock, loadedGameClock, phoClockCopy, vnHour, loadTimeMode } from '../../js/game_time.js';
+if (globalThis.location) globalThis.location.search = '?v2=0';
+else globalThis.location = { search: '?v2=0' };
+const { PHO_MODE, gameClockRequested, loadGameClock, loadedGameClock, phoClockCopy, vnHour, loadTimeMode } = await import('../../js/game_time.js');
 import * as m from '../../js/shared/v2/clock.js';
 import { isV2Enabled } from '../../js/v2/registry.js';
 import { createWeatherSchedule, weatherScheduleOptions, HOLDS, seasonAt } from '../../js/weather.js';
@@ -34,7 +36,7 @@ test('G1 flag matches the G0b boot query and imports only when requested', async
   }
   assert.equal(PHO_MODE, 'pho');
   assert.equal(loadedGameClock(), null);
-  const a = loadGameClock(''), b = loadGameClock('');
+  const a = loadGameClock('?v2=0'), b = loadGameClock('?v2=0');
   assert.notEqual(a, b, 'disabled calls do not memoise a promise');
   assert.equal(await a, null); assert.equal(loadedGameClock(), null);
   const f = controller();
@@ -56,10 +58,10 @@ test('G1 flag matches the G0b boot query and imports only when requested', async
     assert.equal(requested, loadGameClock('v2=1'));
     const loaded = await requested;
     assert.equal(loaded, m); assert.equal(loadedGameClock(), loaded); assert.equal(loaded.GAME_DAY_S, m.GAME_DAY_S);
-    assert.equal(await loadGameClock(''), null); assert.equal(loadedGameClock(), m);
+    assert.equal(await loadGameClock('?v2=0'), null); assert.equal(loadedGameClock(), m);
   } finally { f.dispose(); }
   const output = execFileSync(process.execPath, ['--input-type=module', '-e',
-    "const m=await import('./js/game_time.js'); console.log(m.gameClockRequested(),await m.loadGameClock(''),m.loadedGameClock());"],
+    "globalThis.location={search:'?v2=0'};const m=await import('./js/game_time.js'); console.log(m.gameClockRequested(),await m.loadGameClock('?v2=0'),m.loadedGameClock());"],
     { cwd: new URL('../../', import.meta.url), encoding: 'utf8' });
   assert.equal(output.trim(), 'false null null', 'plain Node needs no DOM or location');
 });
@@ -172,7 +174,7 @@ const provides = [
 ];
 test('G1 static contracts keep flag-off boot free of new v2 imports and duplicate day lengths', () => {
   for (const file of ['js/game_time.js','js/daynight.js','js/weather.js','js/life.js','js/phone/settings4.js','js/graphics_settings.js']) {
-    assert.doesNotMatch(read(file), /^import\s.*?from\s*['"][^'"]*(?:shared\/v2\/|\/v2\/)/m, file);
+    assert.doesNotMatch(read(file), /^import\s.*?from\s*['"][^'"]*(?:shared\/v2\/|\/v2\/(?!flag\.js))/m, file);
   }
   assert.match(read('js/game_time.js'), /import\('\.\/shared\/v2\/clock\.js'\)/);
   for (const file of ['js/game_time.js','server/src/game/worldclock.js']) assert.doesNotMatch(read(file), /7175|7200|3587\.5|298\.9/, file);

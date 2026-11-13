@@ -70,7 +70,7 @@ async function withPhone(fn,{supplied=false,pluginThrows=false}={}){
     globalThis.setInterval=(fn,ms)=>{assert.equal(ms,1000);const id=++serial;intervals.set(id,fn);stats.intervalStarts++;return id;};
     globalThis.clearInterval=id=>{if(intervals.delete(id))stats.intervalClears++;};
     try{
-      init({v2:{search:'',buildFlag:true}}); // No scene/camera/renderer: never boot I1.
+      init({v2:{search:'?v2=0',buildFlag:true}}); // No scene/camera/renderer: never boot I1.
       assert.equal(getV2Enabled(),true);
       const f={...env,game,params,transport,plugin,realClient,stats,intervals,mounted,
         calls:{offers:offerQueue.calls,accept:acceptQueue.calls,finish:finishQueue.calls},
@@ -94,7 +94,7 @@ async function withPhone(fn,{supplied=false,pluginThrows=false}={}){
     }finally{
       for(const stop of stops.reverse())stop();
       globalThis.setInterval=oldSet;globalThis.clearInterval=oldClear;
-      init({v2:{search:'',buildFlag:previous}});
+      init({v2:{search:'?v2=0',buildFlag:previous}});
       assert.equal(intervals.size,0,'teardown releases every interval');
       assert.equal(stats.intervalClears,stats.intervalStarts);
       assert.equal(env.host.querySelector('.i1-phone'),null);

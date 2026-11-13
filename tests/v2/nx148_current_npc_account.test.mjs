@@ -291,7 +291,7 @@ test('NX148 origin default registry constructor borrows the current NPC facade a
     await settle(); f.origin.state();
     assert.equal(points(f.store, 'A'), 10); assert.equal(f.store.get('npc80:solo'), undefined);
     assert.equal(registry.solo('npc').store, f.store);
-  } finally { initDefaultRegistry({ v2: { search: '' } }); }
+  } finally { initDefaultRegistry({ v2: { search: '?v2=0' } }); }
 });
 
 test('NX148 explicit account facts require every store/account/current lease to agree, including after snapshot callbacks', async () => {

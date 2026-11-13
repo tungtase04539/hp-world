@@ -379,7 +379,7 @@ test('NX33 intentional opening keeps its existing failure toast and preparation 
 test('NX33 disabled helper and initialized-registry OFF beat query/build flags without work',{timeout:5000},async()=>fixture(async f=>{
   const before=listenerCount(f),loads=f.requests.length,seen={...imports};
   await assert.rejects(preparePhotoJobMode(f.game,{enabled:false}),/photo_job_disabled/);
-  const registry=createV2Registry();registry.init({v2:{search:''}});
+  const registry=createV2Registry();registry.init({v2:{search:'?v2=0'}});
   f.game.v2={getV2Enabled:registry.enabled,buildFlag:true,search:'?v2=1'};
   const deps=new Proxy({},{get(_target,key){assert.fail('disabled host read option '+String(key));}});
   const host=createPhotoJobHost(f.game,deps);assert.equal(host.enabled,false);assert.deepEqual(await host.ready,{ok:false,code:'disabled'});

@@ -38,13 +38,13 @@ test('G9 garage opens Fleet only after the resolved v2 flag; all legacy garage c
     app.mount(host, { lang: 'vi', net, game: { v2 }, openApp: id => open.push(id) }, { page: 'garage' });
     await flush();
     assert.equal(host.descendants().filter(node => node.tagName === 'BUTTON' && node.textContent === 'Đội xe').length, 1);
-  } finally { app.unmount(); v2.init({ v2: { search: '' } }); }
+  } finally { app.unmount(); v2.init({ v2: { search: '?v2=0' } }); }
 });
 
 test('G9FU fleet phone entry mounts the real localized fleet app in the phone shell frame', {timeout:60000}, async () => {
   const url=new URL('../../js/phone/apps.js',import.meta.url);
   const phone=phoneInstaller(fs.readFileSync(url,'utf8'),url,resolveIconName);
-  try{v2.init({v2:{search:'?v2=1'}});await phone.install(v2);assert.equal(phone.apps.get('fleet')?.solo,true);}finally{v2.init({v2:{search:''}});}
+  try{v2.init({v2:{search:'?v2=1'}});await phone.install(v2);assert.equal(phone.apps.get('fleet')?.solo,true);}finally{v2.init({v2:{search:'?v2=0'}});}
   await withFixturePage(async(browser,base)=>{
     for(const [lang,title] of [['vi','Đội xe'],['en','Fleet']]){
       const context=await browser.newContext({viewport:{width:390,height:540},isMobile:true,hasTouch:true,serviceWorkers:'block'});

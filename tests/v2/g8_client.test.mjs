@@ -18,7 +18,7 @@ function state(){return {ok:true,solo:true,wallet:500000,level:1,places:[],avail
 const buttons=host=>host.querySelectorAll('button');
 test('G8 phone: flag guard, VI/EN management actions, no late mount or account change command',async()=>{
  const host=dom(),game={v2:{}},calls=[];
- init({v2:{search:''}});mount(host,{game},{api:{state(){throw Error('flag off touched API');}}});assert.equal(host.children.length,0);
+ init({v2:{search:'?v2=0'}});mount(host,{game},{api:{state(){throw Error('flag off touched API');}}});assert.equal(host.children.length,0);
  init({v2:{search:'?v2=1'}});
  let current=true;
  const api={tables,account:'fixture',current:()=>current,state:async()=>state(),command:async body=>{calls.push(body);return {ok:true};}};
