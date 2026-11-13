@@ -1002,7 +1002,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     // Resolve failures as data immediately: boot does not wait for this optional
     // cache, and a rejected fetch must not become an unhandled rejection.
     return warmSources ??= Promise.all(['P1', 'P2'].map(base =>
-      decoder.loadAsync(assetURL(`assets_lite/npc4_${base}_l0_f0.glb`))
+      decoder.loadAsync(assetURL(`${tier === 3 ? 'assets' : 'assets_lite'}/npc4_${base}_l0_f0.glb`))
         .then(value => ({ value }), error => ({ error }))));
   }
   const controller = { update, prepareRiders, updateRiders, updateTrafficWalkers, walkerReserve, isEnabled:()=>enabled, stats: () => ({ ...stats, enabled }), actors, catalog, budget,
@@ -1024,12 +1024,12 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const selected = new Map();
       for (const role of roles) selected.set(`${role.prop || ''}:${role.loop === 'ride'}`, role);
       selected.set('helmet:true', { id: '11', base: 'P1', loop: 'ride', prop: 'helmet' });
-      const groups = [], key = 'P1:0:0:1';
+      const groups = [], key = tier === 3 ? 'P1:0:0:0' : 'P1:0:0:1';
       try {
         for (const role of selected.values()) {
           if (!active() || dead) break;
           const a = { id: `warm:${role.id}`, role: { ...role, base: 'P1' },
-            preset: { look: 0, face: 0, outfit: 0, hair: 0 }, useLite: true,
+            preset: { look: 0, face: 0, outfit: 0, hair: 0 }, useLite: tier !== 3,
             scale: 1, state: 'WORK', tick: 0, x: 15, y: 2, z: 80, yaw: 0,
             helmetSeed: 0, model: null, rig: null, mixer: null };
           // Temporary source ownership never spans the yield below: a normal

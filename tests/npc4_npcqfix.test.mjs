@@ -240,13 +240,14 @@ test('NPCQFIXF T2 three looks and rider keep every body without 30 second reload
     // Walk the near ring across identities and looks, including its four-metre
     // hysteresis. Every baseline clone stays live while upgrades compete.
     for(const [i,a]of people.entries()){
-      a.lod=(i+Math.floor(frame/25))%9<5?'near':'mid';
+      a.lod=i===Math.floor(frame/25)%9?'mid':'near';
       h.renderMeshyActor(a,a.lod,.04,frame*.04);
       assert.ok(a.model?.visible,`actor ${a.id} visible in frame ${frame}`);
       assert.ok(h.templates.has(a.modelSourceKey),`actor ${a.id} owns a resident source`);
       await Promise.resolve();
     }
     h.updateRiders([agent],{x:0,z:0},.04,{x:0,z:0});await Promise.resolve();
+    assert.equal(people.filter(a=>a.lod==='near').length,8,'eight unnamed near actors in every stress frame');
     assert.ok(rider.model?.visible,`rider visible in frame ${frame}`);
     assert.ok(h.templates.has(rider.modelSourceKey),'rider owns a resident source');
     assert.ok(h.resident().texture<=h.limits[2],'64 MiB hard resident bound');
@@ -337,4 +338,25 @@ test('NPCQFIXF a yield crossing its grace boundary frees a cache slot for the fi
   await h.requestBase(waiting);h.setModel(waiting);
   assert.ok(waiting.model?.visible,'a just-freed cache slot must admit its baseline clone');
   assert.equal(h.templates.size,14);assert.equal(h.stats.memoryDeferred??0,0);
+});
+test('NPCQFIXF warm sources use full only for the measured T3 shader tier',async()=>{
+  const prefetch=section('  let warmSources;', '  const controller = { update,');
+  const start=source.indexOf('    async warmupVariants(');
+  const warm=source.slice(start,source.indexOf('\n    },',start)+7);
+  for(const tier of [0,1,2,3]){
+    const urls=[],clones=[],templates=new Map();
+    const decoder={async loadAsync(url){urls.push(url);return {scene:{}};}};
+    const setModel=a=>{
+      const expected='P1:0:0:'+(tier===3?0:1);
+      assert.ok(templates.has(expected),'tier-keyed warm template');
+      clones.push(a.useLite);
+      a.ownedGeometries=[];a.model={userData:{},position:{set(){}},updateMatrixWorld(){},removeFromParent(){},traverse(){}};
+    };
+    const api=new Function('tier','deps','const {decoder,assetURL,disposeTemplate,templates,setModel}=deps;const roles=[],dead=false;'+prefetch+';return {'+warm+'};')
+      (tier,{decoder,assetURL:x=>x,disposeTemplate(){},templates,setModel});
+    await api.warmupVariants({frame:async()=>{}});
+    assert.deepEqual(urls,['P1','P2'].map(base=>(tier===3?'assets/':'assets_lite/')+'npc4_'+base+'_l0_f0.glb'));
+    assert.ok(clones.length&&clones.every(useLite=>useLite===(tier!==3)));
+    assert.equal(templates.size,0,'warm ownership stays temporary');
+  }
 });
