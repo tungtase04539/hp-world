@@ -1,0 +1,152 @@
+await import('../net/register.mjs');
+const {default:test} = await import('node:test');
+const {default:assert} = await import('node:assert/strict');
+const {default:fs} = await import('node:fs');
+const {default:path} = await import('node:path');
+const {default:os} = await import('node:os');
+const {createHash} = await import('node:crypto');
+const {fileURLToPath} = await import('node:url');
+const {planBuild, releaseText} = await import('../../tools/build_pages.mjs');
+const {checkReleaseAssetRefs, DESIGN_PROSE} = await import('../../tools/release_asset_refs.mjs');
+const {brandHits} = await import('../../tools/ci_brand_grep.mjs');
+const {BRAND_WATCH} = await import('../../js/brands.js');
+const {LANDMARK_SIGNS} = await import('../../tools/pano_loop/sign_generic.mjs');
+const {generateVehicleData} = await import('../../tools/v2/gen_g5_vehicles.mjs');
+const {fixture} = await import('./fixtures/czp2/repo.mjs');
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const TARGETS = [
+  / → (?:[^\n]*\()?content\/gfx\//,
+  /^js\/v2\/vehicle_kit_data\.js → assets\/(?:fleet_emblems|ferry_bow_eye)\.svg /,
+  /^js\/npc80\/npcm_bridge\.js → content\/v2\/npcm\/assets\.json /,
+  /^content\/gfx\/design_src\/XD6\/data\/xd6_look\.json → assets\/(?:puddle_stencils|keyframe_sheet)\.svg /,
+  /^js\/(?:gfx\/street\/(?:street_data|sign_atlas)|interior\/(?:shop4_view|scene|special\/nhahat)|props|v2\/(?:so_view|world_meshes)|world|lm\/(?:ga|thcsnq|thcstp|ubnd)|v2\/integration\/materials|shared\/v2\/jobs\/(?:port|service)\/design|jobs4\/port\/ship_shift)\.js: \d+ chữ MỚI /,
+  /^js\/(?:net\/session|shared\/v2\/rep|v2\/cups_tab)\.js:\d+: còn chữ /,
+];
+
+test('RG2 HEAD plan clears the RG2 rows', () => {
+  const errs = planBuild({repo:ROOT, commit:'HEAD', date:new Date(0), withCityx:false}).errors;
+  assert.deepEqual(errs.filter(e => TARGETS.some(t => t.test(e))), []);
+});
+
+const bridge='js/npc80/npcm_bridge.js', bodiesPath='content/v2/npcm/bodies.json', assets='content/v2/npcm/assets.json';
+const guard="if (!bodies.bodies.some(row => row.status === 'ready')) { status = 'no-assets'; return; }";
+const bridgeSource=`async function boot(){const bodies=await rawRead('${bodiesPath}');let status;${guard}const assetManifest=await rawRead('${assets}');}`;
+function npcm(rows=[], source=bridgeSource, extra=[]) {
+  const text=new Map([[bridge,source],[bodiesPath,JSON.stringify({schema:'npcm-bodies/1',bodies:rows})],...extra]);
+  return {text, paths:new Set(text.keys())};
+}
+function checkNpcm(input) {return checkReleaseAssetRefs(input.text,input.paths);}
+function missingNpcm(input) {assert.ok(checkNpcm(input).missing.some(e=>e.startsWith(bridge+' → '+assets)), 'NPCM must fail closed');}
+
+test('RG2 NPCM zero ready rows defer visibly, including released minified guard', () => {
+  for (const source of [bridgeSource,releaseText(bridge,bridgeSource).out]) {
+    const result=checkNpcm(npcm([{status:'pending-export'}],source));
+    assert.deepEqual(result.missing,[]); assert.deepEqual(result.deferred,[assets]);
+  }
+  assert.deepEqual(checkNpcm(npcm()).deferred,[assets]);
+  const planned=npcm();planned.paths.add(assets);
+  assert.deepEqual(checkNpcm(planned).deferred,[]);
+});
+
+test('RG2 NPCM ready body, unplanned or invalid bodies, missing guard and another caller remain missing', () => {
+  missingNpcm(npcm([{status:'ready'}]));
+  const unplanned=npcm();unplanned.paths.delete(bodiesPath);missingNpcm(unplanned);
+  const unread=npcm();unread.text.delete(bodiesPath);missingNpcm(unread);
+  for(const value of ['{',JSON.stringify({schema:'wrong',bodies:[]}),JSON.stringify({schema:'npcm-bodies/1',bodies:{}})]) {
+    const input=npcm();input.text.set(bodiesPath,value);missingNpcm(input);
+  }
+  missingNpcm(npcm([],bridgeSource.replace(guard,'')));
+  missingNpcm(npcm([],bridgeSource.replace('some(row =>','some(async row =>')));
+  missingNpcm(npcm([],bridgeSource.replace(guard,JSON.stringify(guard)+';')));
+  missingNpcm(npcm([],bridgeSource.replace(guard,'')+`function unrelated(){${guard}}`));
+  missingNpcm(npcm([],bridgeSource.replace(guard,'').replace('const assetManifest',guard.replace('return;','')+'const assetManifest')));
+  const other=npcm([],bridgeSource,[['js/other.js',`fetch('${assets}')`]]);
+  missingNpcm(other);assert.equal(checkNpcm(other).missing.filter(e=>e.includes(assets)).length,2);
+  missingNpcm(npcm([],bridgeSource.replace(guard,'').replace('const bodies',`const before='${assets}';${guard}const bodies`)));
+});
+
+function proseSource(row,value) {
+  const root={},keys=row.pointer.slice(1).split('/');let cursor=root;
+  for(const key of keys.slice(0,-1))cursor=cursor[key]={};cursor[keys.at(-1)]=value;
+  return JSON.stringify(root);
+}
+test('RG2 DESIGN_PROSE is an immutable exact table; only prose after the token is deferred', () => {
+  assert.ok(Object.isFrozen(DESIGN_PROSE));
+  assert.deepEqual(DESIGN_PROSE,[
+    {from:'content/gfx/design_src/XD6/data/xd6_look.json',pointer:'/puddles/shapes',to:'assets/puddle_stencils.svg'},
+    {from:'content/gfx/design_src/XD6/data/xd6_look.json',pointer:'/lut/referenceFrames',to:'assets/keyframe_sheet.svg'},
+  ]);
+  for(const row of DESIGN_PROSE) {
+    assert.ok(Object.isFrozen(row));assert.deepEqual(Object.keys(row),['from','pointer','to']);
+    const text=new Map([[row.from,proseSource(row,row.to+' — original design directions')]]);
+    const result=checkReleaseAssetRefs(text,new Set([row.from]));
+    assert.deepEqual(result.missing,[]);assert.deepEqual(result.deferred,[row.to]);
+    const planned=checkReleaseAssetRefs(text,new Set([row.from,row.to]));
+    assert.deepEqual(planned.missing,[]);assert.deepEqual(planned.deferred,[]);
+  }
+});
+test('RG2 DESIGN_PROSE whole values, trailing tokens, wrong pointers, other text and JS readers remain missing', () => {
+  for(const row of DESIGN_PROSE) {
+    for(const value of [row.to,'direction '+row.to,row.to+' ']) {
+      const result=checkReleaseAssetRefs(new Map([[row.from,proseSource(row,value)]]),new Set([row.from]));
+      assert.equal(result.missing.length,1,value);assert.deepEqual(result.deferred,[]);
+    }
+    for(const source of [JSON.stringify({other:row.to+' more prose'}),'{"bad":"'+row.to+' more prose"']) {
+      assert.equal(checkReleaseAssetRefs(new Map([[row.from,source]]),new Set()).missing.length,1);
+    }
+    for(const [file,source] of [['content/other.json',JSON.stringify({path:row.to})],['js/reader.js',`fetch('${row.to}')`]]) {
+      const text=new Map([[row.from,proseSource(row,row.to+' more prose')],[file,source]]);
+      const result=checkReleaseAssetRefs(text,new Set(text.keys()));
+      assert.equal(result.missing.length,2);assert.deepEqual(result.deferred,[]);
+    }
+    const duplicate=JSON.parse(proseSource(row,row.to+' more prose'));duplicate.runtime=row.to;
+    assert.equal(checkReleaseAssetRefs(new Map([[row.from,JSON.stringify(duplicate)]]),new Set()).missing.length,2);
+    const wrongFile=row.from+'.json';
+    assert.equal(checkReleaseAssetRefs(new Map([[wrongFile,proseSource(row,row.to+' more prose')]]),new Set()).missing.length,1);
+  }
+});
+
+const POLICY=JSON.parse(fs.readFileSync(new URL('./fixtures/czp2/rg2_policy.json',import.meta.url),'utf8'));
+const MANIFEST=JSON.parse(fs.readFileSync(new URL('../../tools/pages_manifest.json',import.meta.url),'utf8'));
+test('RG2 added sign strings have no brand hits and remain limited to reviewed approvals', () => {
+  for(const row of POLICY.signs) {
+    assert.deepEqual(brandHits(row.text),[],row.file+':'+row.line);
+    assert.equal(row.decision,'approved');
+    if(row.class==='public-place')assert.ok(LANDMARK_SIGNS.has(row.text.toLocaleUpperCase('vi')));
+    else if(row.class==='non-sign')assert.ok(MANIFEST.signTextAllowed.some(e=>e.path===row.file&&e.text===row.text&&e.reason===row.reason));
+    else assert.ok(MANIFEST.signTextAllowed.includes(row.text));
+  }
+});
+test('RG2 temp Git: an allowlisted sign literal containing BRAND_WATCH is still refused', t => {
+  assert.ok(BRAND_WATCH.length);const text=POLICY.signs.find(r=>r.class==='generic').text+' '+BRAND_WATCH[0];
+  const p=fixture(t,{'js/main.js':`const c=document.createElement('canvas').getContext('2d');c.fillText(${JSON.stringify(text)},0,0);`},{signTextAllowed:[text]}).plan();
+  assert.ok(p.errors.some(e=>e.startsWith('brand: js/main.js:')),p.errors.join('\n'));
+});
+test('RG2 temp Git: cups imagery words and authentication maxHits growth remain refused', t => {
+  for(const token of ['streetview','googleusercontent']) {
+    const p=fixture(t,{'js/v2/cups_tab.js':`export const bad=${JSON.stringify(token)};`},{authenticationAllowed:POLICY.authentication}).plan();
+    assert.ok(p.errors.some(e=>e.startsWith('js/v2/cups_tab.js:')&&e.includes('SAU khi gỡ')),token);
+  }
+  for(const row of POLICY.authentication)for(const token of row.tokens) {
+    const source='export const words='+JSON.stringify(Array(token.maxHits+1).fill(token.text))+';';
+    const p=fixture(t,{[row.path]:source},{authenticationAllowed:POLICY.authentication}).plan();
+    assert.ok(p.errors.some(e=>e.startsWith(row.path+':')&&e.includes('> maxHits '+token.maxHits)),token.text);
+  }
+});
+test('RG2 generator keeps D7 hashes and emits sprite IDs and the shipped bow-eye path', async t => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rg2-d7-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const write=(file,text)=>{const target=path.join(dir,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,text);};
+  const kinds=['ba_gac','small_truck','small_truck_thung_bat','small_truck_thung_lung','container_tractor','skeletal_trailer_40','container_40','container_20','city_bus','do_ben_binh'];
+  const vehicles=Object.fromEntries(kinds.map(kind=>[kind,{dims:{L:1,W:1},parts:[{t:'b',p:[0,0,0],s:[1,1,1],note:'motif assets/ferry_bow_eye.svg drawn by hand'}],budgets:{tris:Object.fromEntries(['T3','T2','T2M','T1','T0','far'].map(p=>[p,1]))}}]));
+  const table=JSON.stringify({vehicles,colourTokens:{base:'#445566'},frame:{}});
+  const liveries=JSON.stringify({jobDefaults:{},fleet:{colourways:[{}],emblems:[{svg:'assets/fleet_emblems.svg#emb-X'}]},trim:'grab rail'});
+  write('d7/data/vehicles.json',table);write('d7/data/liveries.json',liveries);
+  for(const name of ['ba_gac','city_bus','container_tractor','do_ben_binh','small_truck_thung_bat','small_truck_thung_kin','small_truck_thung_lung','trailer_40_with_container'])write(`d7/assets/veh_${name}.svg`,'<svg viewBox="0 0 2 2"><rect width="1" height="1"/></svg>');
+  const generated=generateVehicleData(dir),data=(await import('data:text/javascript;base64,'+Buffer.from(generated).toString('base64'))).VEHICLE_KIT_DATA;
+  assert.equal(data.liveries.fleet.emblems[0].svg,'emb-X');assert.equal(data.liveries.trim,'hand rail');
+  assert.ok(Object.values(data.vehicles).every(v=>v.parts[0].note.includes('assets/v2/d7/ferry_bow_eye.svg')));
+  assert.ok(!JSON.stringify(data).includes('fleet_emblems'));
+  for(const [file,source] of [['vehicles',table],['liveries',liveries]])assert.equal(data.sourceHashes[`d7/data/${file}.json`],createHash('sha256').update(source).digest('hex'));
+  assert.match(generated.split('\n')[1],/Prose substitution:.*fleet_emblems.*ferry_bow_eye/);
+});

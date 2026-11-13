@@ -25,3 +25,19 @@ test('only explicit blocked models and an internal audio catalog can be deferred
   assert.equal(checkReleaseAssetRefs(text, new Set(), {ipRemoved:options.ipRemoved}).missing.length, 2);
   assert.equal(checkReleaseAssetRefs(new Map([['js/runtime.js','fetch("assets/audio/absent.ogg")']]),new Set(),options).missing.length,1);
 });
+
+test('NPCM never defers a ready body, an unplanned body catalog, a removed guard or another caller', () => {
+  const bridge='js/npc80/npcm_bridge.js',bodies='content/v2/npcm/bodies.json',assets='content/v2/npcm/assets.json';
+  const guard="if(!bodies.bodies.some(row=>row.status==='ready')){status='no-assets';return;}";
+  const source=`async function boot(){${guard}const assets=await rawRead('${assets}');}`;
+  const check=(rows,paths,code=source,extra=[])=>checkReleaseAssetRefs(new Map([[bridge,code],[bodies,JSON.stringify({schema:'npcm-bodies/1',bodies:rows})],...extra]),new Set(paths));
+  for(const result of [
+    check([{status:'ready'}],[bridge,bodies]),
+    check([], [bridge]),
+    check([], [bridge,bodies],source.replace(guard,'')),
+    check([], [bridge,bodies],source,[['js/other.js',`fetch('${assets}')`]]),
+  ]) {
+    assert.ok(result.missing.some(e=>e.startsWith(bridge+' → '+assets)));
+    assert.ok(!result.deferred.includes(assets));
+  }
+});
