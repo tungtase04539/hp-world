@@ -54,6 +54,13 @@ def main():
     def launch(job):
         # A detached worktree's .git is a pointer file, not a GIT_DIR directory.
         job = dict(job, env={**job['env'], 'GIT_DIR': git_dir})
+        if os.environ.get('TRJAM_SIDECAR') == '1':
+            register = native_path(__file__).resolve().with_name('register.mjs')
+            job['command'] = [job['command'][0], '--import', str(register), *job['command'][1:]]
+            evidence = native_path(os.environ['CD9_EVIDENCE'])
+            relative = native_path(job['prefix']).relative_to(evidence)
+            job['env']['TRJAM_LOG'] = str(evidence / relative.parts[0] / 'sidecar' /
+                                        native_path(*relative.parts[1:])) + '.json.gz'
         return original_launch(job)
 
     runner._launch = launch
