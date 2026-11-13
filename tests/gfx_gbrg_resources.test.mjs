@@ -18,9 +18,13 @@ function fixturePlan(){
 }
 function environment({fontGate}={}){
  const shared=libraryDouble(profile),record=recording({fontGate}),resident={allocated:0,cpuRetainedBytes:0};
- shared.library.stats=()=>({...resident,pools:[{key:'test:albedo',...resident}]});
+ // The external pool grows during warming, after the resident cells and ink
+ // exist. Starting over budget would correctly reject demand before allocation.
+ let warmed=false;
+ shared.library.stats=()=>{const live=warmed?resident:{allocated:0,cpuRetainedBytes:0};return {...live,pools:[{key:'test:albedo',...live}]};};
+ const camera=new THREE.PerspectiveCamera();camera.position.set(24,4,24);camera.lookAt(40,4,24);
  const options={renderer:rendererDouble(),...shared,texManifest:manifest,signs:{...record.options,autoSchedule:true},
-  registerWarm:()=>()=>{}};
+  camera,registerWarm:()=>{warmed=true;return ()=>{};}};
  return {shared,record,resident,options};
 }
 function checkResources(resources,expected){

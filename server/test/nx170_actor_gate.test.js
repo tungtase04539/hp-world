@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { runRouteCensus } from '../scripts/route_census.mjs';
+import { runRouteCensus, compareRouteGaps } from '../scripts/route_census.mjs';
 import { API_ERR } from '../../js/shared/protocol.js';
 import { msUntilVnMidnight, vnDayKey } from '../../js/shared/safety.js';
 import { AUTH_ERR } from '../src/api/auth.js';
@@ -50,8 +50,11 @@ async function census() {
     });
     const result = await runRouteCensus({ adapters: policies,
       ...(process.env.NX170_EVIDENCE_DIR ? { tmpRoot: process.env.NX170_EVIDENCE_DIR } : {}) });
-    const baseline = (await json('gaps.json')).gaps.filter(owned);
-    const current = result.currentGaps.filter(owned), resolved = result.resolvedGaps.filter(owned);
+    // Historical cases survive pruning; the live census still uses gaps.json.
+    const baseline = (await json('actor_gate_history.json')).gaps.filter(owned);
+    const current = result.currentGaps.filter(owned);
+    const comparison = compareRouteGaps(current, { schemaVersion: 1, gaps: baseline });
+    const resolved = comparison.resolvedGaps;
     await evidence('census', result);
     await evidence('owned-rows', baseline.map(row => ({ key: key(row), source: row.source, before: row.reason,
       after: resolved.some(after => key(after) === key(row)) ? 'resolved' : current.find(after => key(after) === key(row))?.reason || 'absent',
@@ -65,15 +68,19 @@ async function census() {
 }
 
 test('NX170 census resolves every non-intentional owned row with no new gaps or rejected writes', { timeout: 300000 }, async () => {
-  const result = await census(), baseline = (await json('gaps.json')).gaps.filter(owned);
+  const result = await census(), baseline = (await json('actor_gate_history.json')).gaps.filter(owned);
+  const comparison = compareRouteGaps(result.currentGaps.filter(owned), { schemaVersion: 1, gaps: baseline });
   assert.equal(baseline.length, 25);
   assert.equal(baseline.filter(row => row.reason === 'rejected_with_side_effect').length, 1);
   assert.deepEqual(result.coverageErrors, []);
   assert.deepEqual(result.newGaps, [], 'the full census must introduce no new gap keys');
-  const resolved = new Set(result.resolvedGaps.map(key));
+  // Only the six static limiter allowances resolve under this adapter hook.
+  assert.deepEqual(result.staleResolvedGaps.map(key).sort(), baseline.filter(row => row.probe === 'burst').map(key).sort());
+  assert.equal(comparison.ok, true);
+  const resolved = new Set(comparison.resolvedGaps.map(key));
   for (const row of baseline.filter(row => !intentional(row))) assert.ok(resolved.has(key(row)), `unresolved owned gap: ${key(row)}`);
   assert.deepEqual(result.currentGaps.filter(owned).map(key).sort(), baseline.filter(intentional).map(key).sort());
-  assert.equal(result.resolvedGaps.filter(owned).length, 23);
+  assert.equal(comparison.resolvedGaps.length, 23);
   for (const probe of result.probes.filter(row => owned({ source: result.inventory.find(route =>
     route.mode === row.mode && route.method === row.method && route.template === row.template)?.source }) && row.outcome === 'protected' && row.probe !== 'burst')) {
     assert.deepEqual(probe.observed.effects.changed, [], key(probe));

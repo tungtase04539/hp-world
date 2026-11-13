@@ -128,7 +128,8 @@ test('G18 real fact readers: legacy map/rank caps, claimed final scenes, null op
     assert.equal(facts.ranks[mapped], rankOf(level, { hasVenue: false, rankCap: row.rankCap }));
   }
   assert.equal(facts.ranks.nghe_si, 'tho'); assert.equal(facts.ranks.taxi, 'tho_ca');
-  for (const key of ['relLevels', 'qualityShifts', 'owns', 'reputation', 'shopLevel']) assert.equal(facts[key], null);
+  for (const key of ['relLevels', 'qualityShifts', 'owns', 'shopLevel']) assert.equal(facts[key], null);
+  assert.equal(facts.reputation, 0);
   assert.ok(Object.isFrozen(facts)); assert.ok(Object.isFrozen(facts.ranks));
 });
 
