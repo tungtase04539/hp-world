@@ -19749,7 +19749,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     lmSolidGLB('nhahat', F, 'opera');   // va chạm = viền GLB thật (thay LM_POLY nguyên khối / vòng tròn r15 cũ)
 
     // Một nền granite tới đường/vỉa hè; biên và sân dùng chung cao độ, UV thế giới.
-    const paveTex = makeTex(256, 256, (g, w, h) => {
+    const sqTex = makeTex(256, 256, (g, w, h) => {
       const rnd = localRandom(0x53515541);
       g.fillStyle = '#b9bcb9'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 240; i++) { const v = 170 + rnd() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(rnd()*w, rnd()*h, 3, 3); }
@@ -19757,7 +19757,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const s = w / 4;
       for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); }
     });
-    paveTex.wrapS = paveTex.wrapT = THREE.RepeatWrapping;
+    sqTex.wrapS = sqTex.wrapT = THREE.RepeatWrapping;
     // Bốn phiến / 4,2 m: UV đã ở hệ mét, không nhân repeat theo kích thước sân.
     const pcx = EXTRAS.square[0] + LM_FACE.opera[0] * 9;
     const pcz = EXTRAS.square[1] + LM_FACE.opera[1] * 9;
@@ -19777,7 +19777,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const pos = pavingGeo.attributes.position, uv = new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) { uv[i * 2] = pos.getX(i) / 4.2; uv[i * 2 + 1] = pos.getZ(i) / 4.2; }
     pavingGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    const stone = new THREE.MeshLambertMaterial({ map: paveTex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const stone = new THREE.MeshLambertMaterial({ map: sqTex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     stone.name = 'opera_plaza_stone';
     const border = stone.clone(); border.color.setHex(0x8b9294); border.name = 'opera_plaza_border';
     const plaza = new THREE.Mesh(pavingGeo, [stone, border]);
