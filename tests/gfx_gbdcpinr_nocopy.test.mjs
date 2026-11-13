@@ -126,3 +126,16 @@ test('GBDCpinR dispose cancels an in-flight restore and releases its late source
  assert.equal(loads.length,1);
  assert.deepEqual(sources.at(-1).mipmaps,[]);
 });
+test('GBDCpinR kits await the shared restore before checking programs and restoring coverage',async()=>{
+ const source=fs.readFileSync(new URL('../js/gfx/kits/runtime.js',import.meta.url),'utf8'),start=source.indexOf('function installContextRecovery(renderer){');
+ assert.ok(start>=0);const body=source.slice(start,source.indexOf('\n}',start)+2),handlers=new Map(),scene={};
+ let release,calls=0,updated=0;const barrier=new Promise(resolve=>{release=resolve;});
+ const state={loaded:new Map(),root:{updateMatrixWorld(){updated++;}},library:{restore(){calls++;return barrier;}}};
+ const renderer={domElement:{addEventListener:(name,fn)=>handlers.set(name,fn)},shadowMap:{},initTexture(){}};
+ const install=new Function('session','hp','clock','setReplacement','compileKitGroup','fault','drain',body+';return installContextRecovery;')
+  (state,()=>({scene}),()=>0,()=>{},async()=>true,error=>{throw error;},()=>{});
+ install(renderer);const pending=handlers.get('webglcontextrestored')();await Promise.resolve();
+ try{assert.equal(calls,1);assert.equal(updated,0);assert.equal(state.contextRestoring,true);}
+ finally{release();await pending;}
+ assert.equal(updated,1);assert.equal(state.contextRestoring,false);assert.equal(renderer.shadowMap.needsUpdate,true);
+});
