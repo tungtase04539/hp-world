@@ -65,6 +65,7 @@ const near=result.records.filter(r=>r.view==='driver-near');
 assert.equal(near.length,4,'J(357.5,-261.1) needs an 8 m lane frame in all four modes');
 for(const frame of near){
   assert.deepEqual(frame.junction,[357.5,-261.1]);
+  assert.equal(frame.approachIndex,1,'clear evidence uses the neighbouring approach, retaining the obstructed first approach as a diagnostic');
   const line=net.signalLines.find(l=>l.ref===frame.pole.entry);
   assert.ok(line);
   const delta=[frame.eye[0]-line.x,frame.eye[2]-line.z];
@@ -73,6 +74,7 @@ for(const frame of near){
 }
 const checks=result.records.filter(r=>r.visibility&&r.view!=='driver-near');
 assert.equal(checks.length,8,'report both 12 m and 25 m in every mode');
+for(const frame of checks)assert.equal(frame.approachIndex,0,'retain the original obstructed approach for world-owner review');
 assert.deepEqual([...new Set(checks.map(r=>r.driverDistance))].sort((a,b)=>a-b),[12,25]);
 for(const frame of result.records){assert.equal(frame.ui.coach,false);assert.equal(frame.ui.lessonPaused,true);assert.equal(frame.ui.visible,false);}
 assert.equal(screenshots.length,64);

@@ -62,7 +62,10 @@ try{
         const pose=await g.pg.evaluate(async({point,view,driverDistance})=>{
           const hp=window.__hp,T=hp.THREE,net=hp.world.roadNet;
           const candidates=net.signals.filter(s=>Math.hypot(s.jx-point[0],s.jz-point[1])<3);
-          const s=candidates.sort((a,b)=>(a.entry??0)-(b.entry??0))[0];
+          // The first approach remains the 12/25 m obstruction diagnostic.
+          // Show the neighbouring approach for the clear 8 m evidence frame.
+          const approachIndex=view==='driver-near'?1:0;
+          const s=candidates.sort((a,b)=>(a.entry??0)-(b.entry??0))[approachIndex];
           if(!s)return {missing:true,junction:point};
           let l=net.signalLines?.find(l=>l.ref===s.entry);
           if(!l){const control=hp.traffic.junctionControl.controls.get(s.entry),edge=hp.traffic.graph.edges[s.entry>>1];
@@ -82,7 +85,7 @@ try{
             look=[s.x+side*nx*.215,s.y+1.85,s.z+side*nz*.215];
           }
           cam.position.set(...eye);cam.lookAt(...look);cam.updateMatrixWorld();hp._aerialCam=cam;
-          return {junction:point,driverDistance,pole:{x:s.x,y:s.y,z:s.z,side:s.side,entry:s.entry,phase:s.phase},eye,look};
+          return {junction:point,driverDistance,approachIndex,pole:{x:s.x,y:s.y,z:s.z,side:s.side,entry:s.entry,phase:s.phase},eye,look};
         },{point:targets[target],view,driverDistance});
         if(pose.missing){records.push({version,quality,time,view,...pose});continue;}
         await g.pg.waitForTimeout(700);

@@ -6,25 +6,25 @@ The source-content preconditions pass: `shots_regression.mjs` exists, `shots.mjs
 
 ## Sidecar float contract and Windows paths
 
-The generator's wire version 2 rounds geometric metadata to ten decimal places before hashing and serialization, retaining exact Float32 values, graph storage, and authoritative plan timings. Graph source arclength and junction metadata are normalized before dependent sidecar calculations so validation reconstructs the same inputs. The validator rejects noncanonical float payloads. Gzip still pins MTIME=0, level 9 and OS=255.
+The generator's wire version 2 rounds geometric metadata to ten decimal places before hashing and serialization, retaining exact Float32 values, graph storage, and authoritative plan timings. Geometric plan context (coordination coordinates/distance and corridor origin) is normalized separately from timing. Graph source arclength and junction metadata are normalized before dependent sidecar calculations so validation reconstructs the same inputs. The validator rejects noncanonical float payloads. Gzip still pins MTIME=0, level 9 and OS=255.
 
 The independent oracle retains strict equality; public metadata expectations use the specified decimal representation, without tolerance assertions. Every graph field and node, Float32 array byte, elevated edgeY result and plan timing remains checked exactly. The two derived probe-coordinate expectations use that same wire representation. The scratch-output path uses `fileURLToPath`; E5a uses native-safe URL inputs and no file-URL pathname remains in the test.
 
 The reported ARM `26.71043655769337` and Windows x64 `26.710436557693374` both serialize to exactly `26.7104365577`. Native ARM generation, repeat generation, and a complete regeneration with the precise reviewed Windows value injected at the roadnet output boundary produce byte-identical gzip. E/x64-oracle.mjs observes four replacements; no production JS file is modified. The full 11-test sidecar file passes with this x64-value replay as well as on ordinary Mac execution. E/x64-value-replay.json, E/x64-value-replay.log and E/cityx-x64-value.tap retain the proof. This is a replay of the verified x64 discrepancy, not native Windows/x64 execution; native x64 remains a CI check.
 
-The committed sidecar SHA-256 is `22b7f66cb1e5d8798b5d3d7ae487616787d53ae1b4f615ba2b1a055be915b7b2`. E/generate-ship.log and E/generate-repeat.log retain source/raw input hashes and sizes. Only the project generator writes the sidecar; no cell or manifest is edited.
+The committed sidecar SHA-256 is `43edd5ca1d4267b3944d2fa1dbc8d506644eea0142989a3e719119eb0b392dcf`. E/generate-ship.log and E/generate-repeat.log retain source/raw input hashes and sizes. Only the project generator writes the sidecar; no cell or manifest is edited.
 
 ## Explicit 26/29 signal contract
 
 This task adopts the review's documented-gap option. Cloning drops non-enumerable `OSM_SIGNALS.owner`; the sidecar deliberately retains 26 core signal junctions and direct runtime has 29. The new Node regression pins the counts and verifies that exactly the three OWNER_SIGNALS junctions are absent. No owner authorization is invented or silently inherited. Integrating the owner evidence later must pass OWNER_SIGNALS explicitly through generator and oracle and include it in the input hash; full cell-data ownership and its existing input hash remain outside this follow-up.
 
-The inherited cell geometry mismatch remains **148,693 manifest vs 148,707 live triangles**. The same `tests/cityx_data.test.mjs` assertion fails on the pinned snapshot and final tree. The licensed original Overture CSV and a full cell/manifest rebuild remain a separate data-owner task. No assertion or cell snapshot is patched.
+The inherited cell geometry mismatch remains **148,693 manifest vs 148,707 live triangles**. Across all thirteen `tests/cityx*.test.mjs` files, pinned base and final each have **86 pass / 1 fail**, with the same `tests/cityx_data.test.mjs` triangle assertion. E/cityx-comparison.json records the match. The licensed original Overture CSV and a full cell/manifest rebuild remain a separate data-owner task. No assertion or cell snapshot is patched.
 
 ## Authoritative native evidence
 
 The authoritative directory for this job is the existing absolute path **`/Users/macstudio/hp-world-work/jobs-out/TRSIGFUFU/verified`**. Earlier references to TRSIGFU's missing verified directory are superseded. E/verified/final-shots.json and E/verified/final-contact.html index twelve original-resolution frames over four boots, and E/shots-native.log retains GPU and sightline diagnostics. Frames use leased Apple Metal GPU, serial headless browsers and ephemeral loopback ports. External requests are blocked.
 
-The four requested driver-near frames are 8 m upstream of the actual stop stripe, 0.5 m into the approaching half of the road from its centre:
+The four requested driver-near frames use the neighbouring approach at the same junction (runtime entry 868), 8 m upstream of its actual stop stripe and 0.5 m into the approaching half of the road from its centre. Both complete vehicle housings are clear in all four images; upper and repeater active discs each have 5/5 clear rays. The original approach (entry 682) remains the 12/25 m obstruction diagnostic, not a claimed placement fix:
 
 | Mode | Real PNG path |
 | --- | --- |
@@ -33,7 +33,7 @@ The four requested driver-near frames are 8 m upstream of the actual stop stripe
 | T1 day | `/Users/macstudio/hp-world-work/jobs-out/TRSIGFUFU/verified/shots/final-t1-12-j4-driver-near.png` |
 | T1 night | `/Users/macstudio/hp-world-work/jobs-out/TRSIGFUFU/verified/shots/final-t1-21-j4-driver-near.png` |
 
-Before every screenshot the runner verifies coach enabled=false, lessonPaused=true and both coach/lesson elements invisible. It waits for the resident lesson control, disables the pointer coach, pauses the independent lesson through Later and applies a QA stylesheet. The record includes UI state, camera eye/look, pole entry, phase, tier/GPU, and upper/repeater visibility. Native visual review is recorded in E/visual-review.json.
+Before every screenshot the runner verifies coach enabled=false, lessonPaused=true and both coach/lesson elements invisible. It waits for the resident lesson control, disables the pointer coach, pauses the independent lesson through Later and applies a QA stylesheet. The record includes UI state, camera eye/look, pole entry, phase, tier/GPU, and upper/repeater visibility. Native visual review, all PNG hashes and the 12/25 m blocker table are recorded in E/visual-review.json. Both upper and repeater heads are unobstructed in every final near image, with no lesson pill. The four native boots have zero JS errors. E/sidecar-contract.json independently verifies unchanged core/extension graph storage, Float32 array digest, plan timing/assignments and all audit counts against pinned base.
 
 The QA runner also reports head visibility at the required 12 m (`driver-check`) and 25 m (`driver`) poses in all four modes. Five rays sample each active vehicle disc against rendered environmental triangles; zero-width inactive aspects and the shader-positioned sky are excluded. Blocker mesh and instance IDs are retained. Alpha foliage and shader displacement require PNG review as well; these diagnostics do not certify world placement clearance.
 
