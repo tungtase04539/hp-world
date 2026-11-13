@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX76 — oracle OPSQ/RG4d sau RG4a
+
+- RG4a Task 5 chỉ đổi biểu diễn chữ biển: hash gộp world/foot_surface/quanhoa đổi `d77a3e0c` → `0e92cd5a`, nhưng đảo đúng 5 bảng/34 phép viết lại cho AST world trùng toàn bộ nguồn capture; hai nguồn còn lại khớp byte. Giữ hash provenance cũ trong capture và ghim riêng toàn bộ byte nguồn mới đã chứng minh, không sửa nhãn capture thành lần chụp mới hoặc bỏ kiểm hash.
+- R1s chủ đích xóa diagnostic cho numeric arrays, `{}` và style literal được chứng minh; RG4aFU nhận thêm `ink:'paper'` và font family đã biết. RG4d phải giữ đúng residual động: chợ 1; nhà hát 5 (riêng row 1), thay vì ghim 12 và 2/18 của classifier cũ. Không khôi phục false positive hoặc miễn toàn bộ geometry/options.
+- Regression `tests/pages/cifix76_rg4a_oracles.test.mjs` chạy nguyên callback assertion của hai test qua đầu vào cô lập: bắt thay byte từng nguồn, đổi provenance cả hai capture, C6/missing surface, mất/thêm refusal. Đỏ trên base ghim ở bốn assertion, xanh plain/preload sau sửa oracle. Bằng chứng ngoại lệ sửa test sai: `docs/CIFIX76_REPORT.md`.
 ## 2026-11-14 CIFIX75 — centroid từ site không phải phụ thuộc LM sinh sẵn
 
 - LTSTADa TASK 2 yêu cầu `makeCtx` và lịch dựng lấy centroid từ `TARGETS.site` khi thiếu `LM_CENTROID`/`LM`. Assertion M2L2 cũ đòi `k.centroid === undefined` nên từ chối đúng fallback của footprint D9; không cần thu hẹp runtime để giữ hành vi cũ ngoài hợp đồng. Kiểm inert bằng việc Bảo Đại vắng ở registry, đồ thị import và cả hai bảng LM; kiểm centroid/`k.lm` bằng mômen tam giác độc lập từ D9, không gọi lại helper shoelace của mã chạy.
