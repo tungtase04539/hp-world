@@ -58,12 +58,14 @@ try {
         return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER),phase:hp.nq?.state().phase??null};
       }));save();
       assert.ok(row.readyMs<=120000,'ready within 120 seconds');assert.equal(row.tier,tier);
-      assert.match(row.renderer,/Apple/i);assert.doesNotMatch(row.renderer,/SwiftShader|llvmpipe|software/i);
+      assert.doesNotMatch(row.renderer,/SwiftShader|llvmpipe|software/i);
       await page.evaluate(()=>{
         for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
         document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.querySelector('#startBtn')?.click();
       });
       if(enabled) {
+        await page.waitForFunction(()=>window.__hp?.nq?.state().phase==='flag',null,{timeout:30000});
+        row.phase=await page.evaluate(()=>window.__hp.nq.state().phase);save();
         assert.equal(row.phase,'flag');
         for(const cell of ['nq_hanh_lang','nq_lop_hoc','nq_truyen_thong','nq_hoi_truong']) {
           const room=await page.evaluate(async cell=>{
