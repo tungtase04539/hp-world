@@ -34,7 +34,9 @@ export async function replayWorld(){
   const {buildRoadNet}=await import('../../../../js/roadnet.js');
   const {ROADS_DT}=await import('../../../../js/mapdata.js');
   const {OSM_SIGNALS,OSM_CROSSINGS,ROAD_MARK_EVIDENCE}=await import('../../../../js/roadmarks.js');
-  return {groundHeight:()=>2,footSurfaceY:()=>2,roadNet:buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE})};
+  const roadNet=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
+  roadNet.trafficContext=null;
+  return {groundHeight:()=>2,footSurfaceY:()=>2,roadNet};
 }
 
 export async function shortStorageReplay(tier){
