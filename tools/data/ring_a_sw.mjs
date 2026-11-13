@@ -4,7 +4,8 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {gzipSync, gunzipSync} from 'node:zlib';
-import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
+import v8 from 'node:v8';
+import {Worker, isMainThread, parentPort, workerData, resourceLimits} from 'node:worker_threads';
 import {compare} from '../gfx/ring_lib/stream.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -236,15 +237,45 @@ async function budget(cells, ownedKeys) {
 
 function workerHandle(data) {
   const worker = new Worker(new URL(import.meta.url), {workerData: data, resourceLimits: {maxOldGenerationSizeMb: 768}});
-  let pending, dead;
-  const fail = error => { dead = error; pending?.reject(error); pending = undefined; };
+  let pending, dead, resolveReady, rejectReady;
+  const ready = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
+  const fail = error => { dead = error; rejectReady(error); pending?.reject(error); pending = undefined; };
   worker.on('error', fail); worker.on('exit', code => { if (pending) fail(Error('cell worker exited ' + code)); });
   worker.on('message', result => {
+    if (result.stage === 'worker-ready') {
+      if (result.maxOldGenerationSizeMb !== 768 || !Number.isFinite(result.heapLimitBytes) || result.heapLimitBytes <= 0 || result.heapLimitBytes > 1024 * 1024 ** 2) {
+        fail(Error('cell worker heap exceeds 768 MiB + 256 MiB V8 overhead'));
+      } else resolveReady(result);
+      return;
+    }
     const current = pending; pending = undefined; if (!current) return;
     if (result.ok) current.resolve(result.cell);
     else { const error = Error(result.error); error.ringFailure = result.ringFailure; error.key = result.key; current.reject(error); }
   });
-  return {run: key => new Promise((resolve, reject) => { if (dead) { reject(dead); return; } pending = {resolve, reject}; worker.postMessage({key}); }), close: () => worker.terminate()};
+  return {ready, run: key => new Promise((resolve, reject) => { if (dead) { reject(dead); return; } pending = {resolve, reject}; worker.postMessage({key}); }), close: () => worker.terminate()};
+}
+
+async function withCellWorkers(data, callback) {
+  // This Node build applies the parent's V8 startup flag ahead of resourceLimits,
+  // even when Worker.execArgv omits it. Set the flag for new isolates only;
+  // the existing main isolate retains its 2048 MiB limit. Restore after startup.
+  let previous = 0;
+  for (let i = 0; i < process.execArgv.length; i++) {
+    const flag = process.execArgv[i].match(/^--max[-_]old[-_]space[-_]size(?:=(\d+))?$/);
+    if (flag) previous = Number(flag[1] ?? process.execArgv[++i]);
+  }
+  const handles = [];
+  try {
+    v8.setFlagsFromString('--max-old-space-size=768');
+    for (let i = 0; i < 3; i++) handles.push(workerHandle(data));
+    const evidence = await Promise.all(handles.map(handle => handle.ready));
+    v8.setFlagsFromString('--max-old-space-size=' + previous);
+    console.log(JSON.stringify({stage: 'workers-ready', workers: evidence}));
+    return await callback(handles, evidence);
+  } finally {
+    v8.setFlagsFromString('--max-old-space-size=' + previous);
+    await Promise.allSettled(handles.map(handle => handle.close()));
+  }
 }
 
 export async function buildRingASector({input, out, scratch}) {
@@ -263,12 +294,12 @@ export async function buildRingASector({input, out, scratch}) {
   const part = await withDarwinResourceAdapter({scaleDir: scratch}, () => partitionRing({csv: verified.csv, ringData: RING_DATA, scaleDir: scratch, out: scratch}));
   console.log(JSON.stringify({stage: 'partition-complete', counts: part.counts, keys: part.keys.length, spillPeakBytes: part.spillPeakBytes, elapsedMs: performance.now() - started}));
   for (const key of verified.ownedKeys) if (!part.keys.includes(key)) throw Error('partition key drift ' + key);
-  const cells = {}, handles = Array.from({length: 3}, () => workerHandle({rowsDir: part.rowsDir, contextDir: part.contextDir, ringData: RING_DATA, out}));
+  const cells = {};
   try {
-    await runCellQueue(verified.ownedKeys, handles, cell => {
+    await withCellWorkers({rowsDir: part.rowsDir, contextDir: part.contextDir, ringData: RING_DATA, out}, handles => runCellQueue(verified.ownedKeys, handles, cell => {
       cells[cell.key] = cell.index;
       console.log(JSON.stringify({stage: 'cell', key: cell.key, done: Object.keys(cells).length, records: cell.index.records, ms: cell.ms, peakRSSKiB: cell.peakRSSKiB}));
-    });
+    }));
   } catch (error) {
     const failure = {schema: 'hp.ring-a.failure/1', key: error.key ?? error.ringFailure?.key ?? null, message: error.message, ringFailure: error.ringFailure ?? null};
     write(path.join(out, 'failure.json'), text(failure)); console.error(JSON.stringify(failure)); throw error;
@@ -303,6 +334,7 @@ async function workerCell(key) {
 }
 
 async function checkOutputs(a, b) {
+  if (fs.realpathSync(a) === fs.realpathSync(b)) throw Error('check: independent output directories required');
   const {validateCityxGfx} = await import('../gfx/cityx_schema.mjs');
   const indexes = [a, b].map(dir => json(path.join(dir, 'sector.json')));
   const expected = quadrantKeys(json(path.join(RING_DATA, 'sectors.json')));
@@ -327,6 +359,12 @@ async function checkOutputs(a, b) {
 }
 
 async function main(args) {
+  if (args.length === 1 && args[0] === '--heap-check') {
+    const mainHeapLimitBytesBefore = v8.getHeapStatistics().heap_size_limit;
+    const workers = await withCellWorkers({}, async (_handles, evidence) => evidence);
+    console.log(JSON.stringify({stage: 'heap-check', mainHeapLimitBytesBefore, mainHeapLimitBytesAfter: v8.getHeapStatistics().heap_size_limit, workers}));
+    return;
+  }
   if (args[0] === '--check' && args.length === 3) return checkOutputs(path.resolve(args[1]), path.resolve(args[2]));
   const options = {}, names = {'--input': 'input', '--out': 'out', '--scratch': 'scratch'};
   for (let i = 0; i < args.length; i += 2) {
@@ -336,8 +374,11 @@ async function main(args) {
   await buildRingASector(options);
 }
 
-if (!isMainThread) parentPort.on('message', async ({key}) => {
-  try { parentPort.postMessage({ok: true, cell: await workerCell(key)}); }
-  catch (error) { parentPort.postMessage({ok: false, key, error: error.message, ringFailure: error.ringFailure ?? null}); }
-});
+if (!isMainThread) {
+  parentPort.postMessage({stage: 'worker-ready', heapLimitBytes: v8.getHeapStatistics().heap_size_limit, maxOldGenerationSizeMb: resourceLimits.maxOldGenerationSizeMb});
+  parentPort.on('message', async ({key}) => {
+    try { parentPort.postMessage({ok: true, cell: await workerCell(key)}); }
+    catch (error) { parentPort.postMessage({ok: false, key, error: error.message, ringFailure: error.ringFailure ?? null}); }
+  });
+}
 else if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main(process.argv.slice(2)).catch(error => { console.error(error.stack); process.exitCode = 1; });

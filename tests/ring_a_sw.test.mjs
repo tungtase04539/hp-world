@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const fixture = JSON.parse(fs.readFileSync(new URL('fixtures/ring_a_sw/sector_input.json', import.meta.url)));
@@ -54,6 +56,8 @@ test('R1c committed index and inventory hashes agree', () => {
   assert.equal(s.tile, 450);
   assert.equal(s.playableRadius, 6000);
   assert.equal(s.status, 'complete');
+  assert.equal(s.determinism.runs, 2);
+  assert.equal(s.determinism.verified, true);
   assert.deepEqual(s.ownedKeys, sorted(fixture.ownedKeys));
   assert.deepEqual(s.sourceRingByKey, fixture.sourceRingByKey);
   assert.deepEqual(sorted(Object.keys(s.cells)), s.ownedKeys);
@@ -143,6 +147,8 @@ test('R1c budget records all tiers without a fit claim', async () => {
     const expected = s.ownedKeys.filter(k => ['calls', 'tris', 'geometryBytes'].some(m => s.cells[k].profiles[p][m] > b.limits.options[m] || s.cells[k].profiles[p][m] > b.limits.ringBudget[m]));
     assert.deepEqual(b.overCapKeys, expected);
   }
+  assert.deepEqual(s.hostItems, s.ownedKeys.filter(key => s.cells[key].mix.some(m => m.overCap && !m.waived))
+    .map(key => ({kind: 'mix-over-cap', key, waived: false})));
 });
 
 test('R1c verifyInputs accepts pins and rejects key drift without partitioning', async () => {
@@ -164,4 +170,27 @@ test('R1c verifyInputs rejects CSV and sectors pin drift without partitioning', 
   }
   const bad = inputs(); bad.sectorsSha256 = '0'.repeat(64);
   assert.throws(() => verifyInputs(bad), /sectors.*sha/i);
+});
+
+test('R1c three workers enforce their heap under a 2048 MiB parent', () => {
+  const result = spawnSync(process.execPath, ['--max-old-space-size=2048', fileURLToPath(driverURL), '--heap-check'],
+    {cwd: fileURLToPath(root), encoding: 'utf8', timeout: 30000});
+  assert.equal(result.status, 0, result.stderr);
+  const evidence = JSON.parse(result.stdout.trim().split('\n').at(-1));
+  assert.equal(evidence.stage, 'heap-check');
+  assert.equal(evidence.workers.length, 3);
+  assert.equal(evidence.mainHeapLimitBytesBefore, evidence.mainHeapLimitBytesAfter);
+  assert.ok(evidence.mainHeapLimitBytesBefore > 2048 * 1024 ** 2);
+  for (const worker of evidence.workers) {
+    assert.equal(worker.maxOldGenerationSizeMb, 768);
+    assert.ok(worker.heapLimitBytes > 0 && worker.heapLimitBytes <= 1024 * 1024 ** 2);
+  }
+});
+
+test('R1c determinism check requires two independent output directories', () => {
+  const dir = fileURLToPath(new URL('.', driverURL));
+  const result = spawnSync(process.execPath, [fileURLToPath(driverURL), '--check', dir, dir],
+    {cwd: fileURLToPath(root), encoding: 'utf8', timeout: 30000});
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /independent output directories required/);
 });
