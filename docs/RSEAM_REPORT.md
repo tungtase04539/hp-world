@@ -134,4 +134,14 @@ Scratch và detached BASE được gỡ sau khi lưu bằng chứng; evidence ng
 
 Port source chỉ là xuất xứ inventory, không phải class hình học. Precondition phải chứng minh mặt thật, khoảng cách endpoint và dy trong tolerance; y terrain hữu hạn không chứng minh đã có seam. Pin source surface.mjs và digest nội dung cell phục vụ hai mục đích khác nhau: hợp đồng consumer so source SHA của BASE, cache kiểm cell-content digest. Kiểm serialize cần nhận biết JSON chuẩn hóa -0 thành 0. Khi công việc cấm browser, phải gỡ CHROME_PATH/PW_PATH trước cả selector: native-only fixture có thể tự bật bởi môi trường hộp.
 
+## Review RSEAMR
+
+The RSEAMR data was reviewed and merged: all four sidecars retain 950 ports,
+558 FACING heights, and the recorded 562/562 gate pass. RSEAMRFU computes the
+working-tree surface SHA-256 and checks committed per-cell pins without Git
+history. Sidecar `base` remains an informational box snapshot id, not a noibo
+commit; sidecar bytes are unchanged. A selector rerun must unset `CHROME_PATH`
+and `PW_PATH`. The verdict below records the historical RSEAMR browser incident;
+it does not change the reviewed data's acceptance.
+
 STATUS: NO-GO: prohibited browser launched by inherited selector environment

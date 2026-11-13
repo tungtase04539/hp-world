@@ -2,7 +2,10 @@ await import('./net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
+import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
 
 const root=new URL('../',import.meta.url);
 const read=p=>fs.readFileSync(new URL(p,root));
@@ -185,6 +188,48 @@ test('RSEAM both RSURFR reject ports have real two-sided heights and pass',()=>{
     const p=sidecar(q)?.ports[id];assert.ok(hasHeight(p),id);assert.equal(p.ok,true,id);
     if(q==='nw')assert.equal(surface.portSurfaceKind(ports(q).find(p=>p.id===id)),'alley');
   }
+});
+
+test('RSEAM builds the two reject ports end-to-end from working-tree inputs',async t=>{
+  const out=fs.mkdtempSync(path.join(tmpdir(),'ring-seam-heights-'));
+  t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const selected=[['nw','seam:00087504a170b1f6ac264595'],['sw','01301338ef24aedfbafb628b']];
+  const result=await m.buildSeamHeights({quadrants:['nw','sw'],out,ports:selected.map(([,id])=>id)});
+  assert.deepEqual(result.host,[]);
+  assert.equal(result.metrics.length,4);
+  assert.equal(new Set(result.metrics.map(c=>c.key)).size,4);
+  for(const [q,id] of selected){
+    const generated=result.sidecars[q],committed=sidecar(q);
+    assert.equal(m.validateSidecar(generated,q),true);
+    assert.deepEqual(generated.counts,{ringB:1,facing:1,gated:1,pass:1,host:0});
+    assert.equal(generated.base,committed.base);
+    assert.deepEqual(generated.sources,committed.sources);
+    assert.deepEqual(generated.ports[id],committed.ports[id]);
+    assert.ok(hasHeight(generated.ports[id]),id);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out,q+'.json'))),generated);
+  }
+});
+
+test('RSEAM requires regeneration when the surface source or a committed cell pin drifts',async t=>{
+  const scratch=fs.mkdtempSync(path.join(tmpdir(),'ring-seam-pins-'));
+  t.after(()=>fs.rmSync(scratch,{recursive:true,force:true}));
+  const surfacePath=fileURLToPath(new URL('tools/gfx/ring_lib/surface.mjs',root));
+  const committedPath=fileURLToPath(new URL('content/cityx/ring_seam/se.json',root));
+  for(const drift of ['source','cell'])await t.test(drift,async sub=>{
+    const original=fs.readFileSync,out=path.join(scratch,drift);
+    sub.mock.method(fs,'readFileSync',(file,...args)=>{
+      const bytes=original(file,...args);
+      if(drift==='source'&&file===surfacePath)return Buffer.concat([bytes,Buffer.from('\n// changed source\n')]);
+      if(drift==='cell'&&file===committedPath){
+        const side=JSON.parse(bytes);
+        Object.values(side.cells).find(c=>c.surfaceSha256!==null).surfaceSha256='0'.repeat(64);
+        return Buffer.from(JSON.stringify(side));
+      }
+      return bytes;
+    });
+    await assert.rejects(m.buildSeamHeights({quadrants:['nw'],out,ports:['seam:00087504a170b1f6ac264595']}),/regenerate sidecars/);
+    assert.equal(fs.existsSync(out),false,'reject stale provenance before writing output or building cells');
+  });
 });
 
 test('RSEAM OWN on the from side and R1 quadrant ownership remain independent',()=>{
