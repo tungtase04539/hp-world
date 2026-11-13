@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { TICK_HZ, SNAP_HZ, DAY_LENGTH, CAPACITY_DEFAULT } from '../../js/shared/constants.js';
 import { PROTO_VERSION } from '../../js/shared/protocol.js';
+import { parseRegions } from '../../js/shared/play_area.js';
 
 export const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO_ROOT = path.resolve(SERVER_ROOT, '..');
@@ -217,6 +218,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
   if (!googleJwksUrl.startsWith('https://')) throw new Error('config: GOOGLE_JWKS_URL must be https');
 
   const cfg = {
+    netRegions: parseRegions(g.str('NET_REGIONS', '')),
     version: VERSION,
     build: g.str('HPMP_BUILD', 'dev').slice(0, 48),   // git HEAD the image was built from (Dockerfile ARG; /healthz)
     proto: PROTO_VERSION,

@@ -20,6 +20,7 @@
 import { MoveCheck, MV, MCF, isMountedMode, vmaxOf } from '../../../js/shared/move.js';
 import { MODE, VALIDATE, vmodeOf } from '../../../js/shared/constants.js';
 import { CORRECT_REASON } from '../../../js/shared/protocol.js';
+import { createPlayArea } from '../../../js/shared/play_area.js';
 
 export const VAL = Object.freeze({
   POINTS_HARD: 5,
@@ -48,8 +49,8 @@ export const VAL = Object.freeze({
 
 // result object reused per call (read immediately)
 export class Validator {
-  constructor() {
-    this.mc = new MoveCheck();
+  constructor(area) {
+    this.mc = area ? new MoveCheck({ area }) : new MoveCheck();
     this.points = 0;
     this.pointsT = 0;
     this.speedStreak = 0;       // consecutive speed violations (reset by an accepted STATE or a CORRECT)
@@ -179,5 +180,6 @@ export function vehicleAllowed(vehicles, world, session, mode, ref, now = 0) {
 
 export function register(app) {
   const vehicles = createVehicles();
-  app.provide('validate', { createValidator: () => new Validator(), vehicles });
+  const area = createPlayArea(app.config.netRegions);
+  app.provide('validate', { createValidator: () => new Validator(area), vehicles });
 }

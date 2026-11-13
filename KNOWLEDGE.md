@@ -1760,6 +1760,13 @@ nhờ model vision ngoài chấm từng cặp, sửa theo cụm, lặp tới khi
 
 ## 8c. MULTIPLAYER — máy chủ thử nghiệm kín (từ 2026-10-15)
 
+### NETRa (2026-11-13)
+- `NET_REGIONS` mặc định rỗng: `createPlayArea([]) === null`, MoveCheck giữ đĩa 1588 m; chỉ máy chủ tiêm area tại register, từng phiên có checker riêng.
+- `ring` đĩa 10050 m; `doson` là superset MASK đất trong bbox 106.74–106.83/20.64–20.76 + hành lang từ [4780,8792]; thiếu dữ liệu 353 thì dùng hull đệm 1500 m tới trọng tâm bán đảo (cần rà lại khi M1a có dữ liệu).
+- `dsea` chỉ BOAT trên nước cách polygon đất Đồ Sơn ≤4800 m. Chỉ mục cầu riêng lazy 128 m phủ WORLD; chỉ mục BASE ±2048 và spawn/rejoin lõi giữ nguyên.
+- Probe tim đường 5 m chọn `REGION_EDGE_TOL_M=0` (nhỏ nhất đạt ≥99.9%); polygon nguyên mét sinh bằng `tools/net/netr_region_probe.mjs --emit`, buffer MASK bảo thủ ≤281 m.
+- Chưa bật trước NETRb (wire/session gating), SRVIMG và RELW2; **SRVIMG must include NETRa+NETRb**. Cờ tắt đối chiếu oracle BASE ghim bằng corpus 200000 mẫu/400 phiên + 100000 điểm bề mặt.
+
 Kế hoạch cho chủ dự án: `docs/multiplayer/KE_HOACH.md`. Kỹ thuật như đã xây: `docs/multiplayer/SERVER.md`. Sổ tay vận hành cho
 chủ dự án: `docs/multiplayer/VAN_HANH.md`. Đặc tả giao việc: `docs/multiplayer/MP1_SPEC.md`.
 **ĐÃ KHỚP (Đợt 0, nhánh `dot0`, CHƯA triển khai lên máy chủ thật):** chủ dự án đã duyệt chat **mở dần theo mức tin cậy**

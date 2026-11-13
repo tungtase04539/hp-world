@@ -260,7 +260,8 @@ export function stepAllowance(modeA, modeB, dtS) {
 export const MCF = Object.freeze({ VEHICLE_OK: 1, SKIP_SURFACE: 2, MOUNT_CHANGE: 4 });
 
 export class MoveCheck {
-  constructor() {
+  constructor(opts) {
+    this.area = (opts && opts.area) || null;
     const n = MOVE.RING;
     this.t = new Float64Array(n);       // client time (ms, unwrapped)
     this.x = new Float64Array(n);
@@ -386,12 +387,19 @@ export class MoveCheck {
     const rIn = PLAY_RADIUS + MOVE.PLAY_TOL_M;
     let outside = false;
     if (r2 > rIn * rIn) {
-      const rh = PLAY_RADIUS + MOVE.PLAY_HARD_M;
-      this.hard = r2 > rh * rh;
-      if (this.hard) return MV.OUT_OF_BOUNDS;
-      // soft band (≤ 50 m outside): still judged as a TELEPORT first (riders fixer 15/10/2026 — a 155 m jump that landed
-      // 34 m outside the disc was scored 1 point per STATE, 3 s at 2 Hz before the CORRECT, instead of a hard flag)
-      outside = true;
+      if (this.area !== null) {
+        const d = (mode & 7) === MODE.BOAT ? this.area.boatOutside(x, z) : this.area.outside(x, z);
+        this.hard = d > MOVE.PLAY_HARD_M;
+        if (this.hard) return MV.OUT_OF_BOUNDS;
+        outside = d > MOVE.PLAY_TOL_M;
+      } else {
+        const rh = PLAY_RADIUS + MOVE.PLAY_HARD_M;
+        this.hard = r2 > rh * rh;
+        if (this.hard) return MV.OUT_OF_BOUNDS;
+        // soft band (≤ 50 m outside): still judged as a TELEPORT first (riders fixer 15/10/2026 — a 155 m jump that landed
+        // 34 m outside the disc was scored 1 point per STATE, 3 s at 2 Hz before the CORRECT, instead of a hard flag)
+        outside = true;
+      }
     }
 
     // movement against the previous accepted sample / the anchor
@@ -475,8 +483,13 @@ export class MoveCheck {
     }
     // surface
     if (!(flags & MCF.SKIP_SURFACE)) {
-      if (m7 === MODE.BOAT) { if (!waterOk(x, z)) return MV.MODE; }
-      else if (!landOk(x, z)) return MV.WATER;
+      if (this.area !== null && r2 > PLAY_RADIUS * PLAY_RADIUS) {
+        if (m7 === MODE.BOAT) { if (!this.area.waterOk(x, z)) return MV.MODE; }
+        else if (!this.area.landOk(x, z)) return MV.WATER;
+      } else {
+        if (m7 === MODE.BOAT) { if (!waterOk(x, z)) return MV.MODE; }
+        else if (!landOk(x, z)) return MV.WATER;
+      }
     }
 
     this._push(t, x, z, mode, segAllow, forcedMount ? 1 : 0, togSeg);
