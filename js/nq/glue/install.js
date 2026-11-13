@@ -47,6 +47,7 @@ export async function createInstallation(game, opts={}) {
   if (storage===undefined) { try {storage=win.localStorage;} catch {storage=null;} }
   const lang=()=>doc.documentElement?.lang==='en'?'en':'vi', localise=pair=>L(pair,lang());
   const canFreeSay=()=>{try{return game.net?.social?.trust?.()?.caps?.freeSay===true;}catch{return false;}};
+  const canReadFree=()=>{try{return game.net?.social?.trust?.()?.caps?.readFree===true;}catch{return false;}};
   const bus=createNqEmitter(win), emit=bus.emit, hooks=game.hooks ?? {on,addInteraction}, removers=[];
   const ceremony=parseCeremonyTable(tables.ceremony), overrides=parseCeremonyOverrides(search,{flagOn:true});
   let stamp=now(), previous=null, phaseKey=null, cueKey=null, dead=false, disposal=null, holding=null, crowd=null, crowdKey=null, syncResource=null;
@@ -54,9 +55,24 @@ export async function createInstallation(game, opts={}) {
   let ceremonyState=clock.state();
   const effectiveNow=()=>clock.nowMs(), identity=createIdentity({storage,now:effectiveNow,emit});
   const boardStore=createBoardStore({storage,now:effectiveNow}), wallStore=createWallStore({storage,now:effectiveNow});
-  let boardEntries=[],wallEntries=[];
-  const messages=()=>feedBoardLines({entries:[...boardEntries,...boardStore.list()],seed:tables.board_seed,templates:tables.board_templates,lang:lang(),canFreeSay:canFreeSay()});
-  const panels=()=>feedWallPanels({entries:[...wallEntries,...wallStore.list()],seed:tables.wall_seed});
+  let boardEntries=[],wallEntries=[], schoolEntered=false;
+  let mergeEntries=(local,remote)=>[...local,...remote];
+  const pendingPosts=new Map();
+  const sync={
+    post(entry){
+      if(dead)return Promise.resolve({ok:false});
+      if(!syncResource?.push){pendingPosts.set(entry.surface??'wall',entry);return Promise.resolve({ok:false});}
+      return Promise.resolve(syncResource.push(entry.surface??'wall',entry)).then(result=>{refresh();return result;}).catch(()=>({ok:false}));
+    },
+    pull(surface){
+      if(dead||!syncResource?.pull)return Promise.resolve({ok:false});
+      return Promise.resolve(syncResource.pull(surface)).then(result=>{refresh();return result;}).catch(()=>({ok:false}));
+    }
+  };
+  const merged=surface=>mergeEntries((surface==='wall'?wallStore:boardStore).list(),syncResource?.remote?.(surface)??(surface==='wall'?wallEntries:boardEntries)).filter(row=>row.kind!=='free'||canReadFree());
+  const boardView={...boardStore,list:()=>merged('board')}, wallView={...wallStore,list:()=>merged('wall')};
+  const messages=()=>feedBoardLines({entries:merged('board'),seed:tables.board_seed,templates:tables.board_templates,lang:lang(),canFreeSay:canReadFree()});
+  const panels=()=>feedWallPanels({entries:merged('wall'),seed:tables.wall_seed});
   const flowers=createFlowers({storage,now:effectiveNow,events:win,teacherIds:tables.teachers.teachers.map(t=>t.id)});
   const tracker=createVisitTracker({content:tables.visit,events:win,storage,now:effectiveNow,titles:null,v2Enabled:()=>game.v2?.getV2Enabled?.()===true});
   const photo=createPhotoSpot({...SITE.photo,events:win,emit});
@@ -82,13 +98,13 @@ export async function createInstallation(game, opts={}) {
     handlers:{
       view_exhibit(point,ctx){const entries=rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? [];view.reader(entries);for(const entry of entries)emit('exhibit_view',{id:entry.id,cell:ctx.cell});},
       teacher:talkTo,talk:talkTo,
-      write_board(){boardUI.open();},wall(){wallUI.open();},
+      write_board(){void sync.pull('board');boardUI.open();},wall(){void sync.pull('wall');wallUI.open();},
       watch_show(point,ctx){const row=rooms.live.get(ctx.cell);if(row){row.manualShow=true;row.built.startShow?.(effectiveNow());sfx.startMelody();}},
       duty(point,ctx){holding={stepId:point.o?.task ?? point.id,cell:ctx.cell,seconds:0};}
     }
   });
-  const boardUI=createBoardUI({doc,L:localise,templates:tables.board_templates,seed:tables.board_seed,store:boardStore,canFreeSay,emit,now:effectiveNow});
-  const wallUI=createWallUI({doc,L:localise,content:tables.wall_seed,templates:tables.board_templates,store:wallStore,getRole:identity.get,canFreeSay,emit,now:effectiveNow,sync:null});
+  const boardUI=createBoardUI({doc,L:localise,templates:tables.board_templates,seed:tables.board_seed,store:boardView,canFreeSay,emit,now:effectiveNow});
+  const wallUI=createWallUI({doc,L:localise,content:tables.wall_seed,templates:tables.board_templates,store:wallView,getRole:identity.get,canFreeSay,emit,now:effectiveNow,sync});
   const chalk=createBlackboard({tier,lang:lang()});
   const yard=createYardProps({tier,site:SITE,now:effectiveNow,ceremony,getState:()=>ceremonyState,canvas:()=>doc.createElement('canvas'),boardTexture:chalk.texture,lang:lang()});
   const worldRoot=new THREE.Group();worldRoot.name='nq_runtime';worldRoot.userData.dyn=true;worldRoot.add(yard.group);game.scene.add(worldRoot);
@@ -113,6 +129,11 @@ export async function createInstallation(game, opts={}) {
   function onEvent(event) {
     const detail=event.detail;
     if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(shouldPromptOnEnter(identity))picker.open();}
+    if(detail?.type==='gate_enter'){schoolEntered=true;void sync.pull('board');void sync.pull('wall');}
+    if(detail?.type==='board_post'){
+      const surface=detail.surface==='wall'?'wall':'board', newest=(surface==='wall'?wallStore:boardStore).list()[0];
+      if(newest)void sync.post({...newest,surface});
+    }
     if(detail?.type==='board_post'||detail?.type==='role_set')refresh();
     if(detail?.type==='show_watched'){for(const row of rooms.live.values())row.manualShow=false;if(ceremonyState.phase!=='show')sfx.stopMelody();}
     if(detail?.type==='badge_earned') {
@@ -166,7 +187,7 @@ export async function createInstallation(game, opts={}) {
     return false;
   }
   function dispose() {
-    if(disposal)return disposal;dead=true;
+    if(disposal)return disposal;dead=true;pendingPosts.clear();
     for(const off of removers.splice(0))off?.();
     for(const resource of [tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
     tasks.stop();worldRoot.removeFromParent();worldRoot.clear();
@@ -177,8 +198,20 @@ export async function createInstallation(game, opts={}) {
   const ready=Promise.resolve().then(async()=>{
     tick(now());await chalk.ready;
     const loadSync=opts.loadSync;
-    if(!dead&&nqSyncEnabled(search)&&typeof loadSync==='function') {
-      try {const loaded=await loadSync({game,feedBoardLines(entries){if(!dead){boardEntries=entries;refresh();}},feedWallPanels(entries){if(!dead){wallEntries=entries;refresh();}}});if(dead)loaded?.dispose?.();else syncResource=loaded;} catch { /* Offline surfaces remain available. */ }
+    if(!dead&&nqSyncEnabled(search)&&typeof game.net?.nqBoard==='function'&&typeof loadSync==='function') {
+      try {
+        const loaded=await loadSync({game,feedBoardLines(entries){if(!dead){boardEntries=entries;refresh();}},feedWallPanels(entries){if(!dead){wallEntries=entries;refresh();}}});
+        if(dead){loaded?.dispose?.();return true;}
+        if(typeof loaded?.mergeEntries==='function')mergeEntries=loaded.mergeEntries;
+        syncResource=typeof loaded?.createNqSync==='function'?loaded.createNqSync({
+          request:game.net.nqBoard,
+          isOnline:()=>typeof game.net?.nqBoard==='function'&&game.net.online!==false&&(game.net.conn===undefined||game.net.conn==='live'),
+          storage,now,templates:tables.board_templates,
+          readFree:canReadFree
+        }):loaded;
+        for(const entry of pendingPosts.values())void sync.post(entry);pendingPosts.clear();
+        if(schoolEntered||controller.active||inSite(game.pState.pos.x,game.pState.pos.z)){void sync.pull('board');void sync.pull('wall');}
+      } catch { /* Offline surfaces remain available. */ }
     }
     return true;
   });

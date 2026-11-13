@@ -200,7 +200,7 @@ const {yardLayout}=await import('../../js/nq/yard/decor.js');
 
 const installModule=await import('../../js/nq/index.js');
 const settle=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmediate(resolve));};
-async function installation({search='?nq2011=1',enabled=true,noNet=false,rows=[]}={}) {
+async function installation({search='?nq2011=1',enabled=true,noNet=false,rows=[],setup=()=>{},loadSync,waitReady=true}={}) {
   const h=host(), calls=[];
   h.game.net={online:true,social:{trust:()=>({caps:{freeSay:true,readFree:true}})},nqBoard:async(method,body,query)=>{
     calls.push({method,body,query});
@@ -208,8 +208,9 @@ async function installation({search='?nq2011=1',enabled=true,noNet=false,rows=[]
       {ok:true,data:{enabled:true,entry:publicRow(body.surface,String(calls.length),{kind:body.kind,tpl:body.tpl??null,text:body.text??null,sig:body.sig??null,khoa:body.khoa??null,at:h.now(),day:vnDay(h.now())})}};
   }};
   if(noNet)delete h.game.net.nqBoard;
-  const api=await installModule.installNq(h.game,{win:h.win,doc:h.doc,storage:h.storage,now:h.now,THREE,AudioContext:null,search});
-  await api.ready;await settle();
+  setup(h);
+  const api=await installModule.installNq(h.game,{win:h.win,doc:h.doc,storage:h.storage,now:h.now,THREE,AudioContext:null,search,...(loadSync===undefined?{}:{loadSync})});
+  if(waitReady)await api.ready;await settle();
   return {h,api,calls,async dispose(){await api.dispose();h.restore();}};
 }
 async function act(api,id) {assert.equal(api.qa.walkTo(id),true);assert.equal(await api.qa.act(id),true);}
@@ -236,9 +237,10 @@ test('NQ15 installNq wall bus and direct sync share one POST',gate,async()=>{
   }finally{await f.dispose();}
 });
 test('NQ15 installNq kill switch and missing net stay inert',gate,async()=>{
-  for(const options of [{search:'?nq2011=1&nq2011sync=0'},{noNet:true}]){
-    const f=await installation(options);
-    try{await classroom(f.api);const action=f.api.state().actions.find(row=>row.act==='write_board');await act(f.api,action.id);f.h.submit(f.h.nodes().find(node=>node.tagName==='FORM'));await settle();assert.equal(f.calls.length,0);}
+  for(const options of [{search:'?nq2011=1&nq2011sync=0'},{noNet:true},{setup:h=>h.game.net.nqBoard={}}]){
+    let loads=0;
+    const f=await installation({...options,loadSync:async()=>{loads++;return module;}});
+    try{await classroom(f.api);const action=f.api.state().actions.find(row=>row.act==='write_board');await act(f.api,action.id);f.h.submit(f.h.nodes().find(node=>node.tagName==='FORM'));await settle();assert.equal(f.calls.length,0);assert.equal(loads,0);}
     finally{await f.dispose();}
   }
 });
@@ -247,12 +249,112 @@ test('NQ15 installNq disabled server keeps local posts without a remote POST',ga
   try{await classroom(f.api);const action=f.api.state().actions.find(row=>row.act==='write_board');await act(f.api,action.id);f.h.submit(f.h.nodes().find(node=>node.tagName==='FORM'));await settle();assert.ok(f.calls.some(call=>call.method==='GET'),'NQ15 disabled state must come from the server');assert.equal(f.calls.filter(call=>call.method==='POST').length,0);assert.equal(JSON.parse(f.h.values.get('hp3d.nq.board.v1')).entries.length,1);}
   finally{await f.dispose();}
 });
-test('NQ15 installNq pulls both surfaces on school entry and teardown removes listeners and timers',gate,async()=>{
+test('NQ15 installNq pulls both surfaces on school entry and teardown removes listeners and timers',gate,async t=>{
+  let timers=0;
+  for(const name of ['setTimeout','setInterval']){
+    const original=globalThis[name];
+    t.mock.method(globalThis,name,(...args)=>{timers++;return original(...args);});
+  }
   const f=await installation();
   try {
     f.h.win.dispatchEvent(new CustomEvent('hp3d:nq',{detail:{type:'gate_enter',via:'prompt',gate:'gate'}}));await settle();
     assert.deepEqual(f.calls.filter(call=>call.method==='GET').map(call=>call.query).sort(),['?surface=board','?surface=wall']);
     await f.api.dispose();assert.equal(f.h.win.count(),0);assert.equal(f.h.doc.count(),0);
-    const before=f.calls.length;f.h.win.dispatchEvent(new CustomEvent('hp3d:nq',{detail:{type:'board_post'}}));await settle();assert.equal(f.calls.length,before);
+    const before=f.calls.length;f.h.win.dispatchEvent(new CustomEvent('hp3d:nq',{detail:{type:'board_post'}}));await settle();assert.equal(f.calls.length,before);assert.equal(timers,0);
   }finally{await f.dispose();}
+});
+
+test('NQ15FU queues the newest board post and the wall post while the loader starts',gate,async()=>{
+  let release;
+  const f=await installation({waitReady:false,loadSync:()=>new Promise(resolve=>release=()=>resolve(module))});
+  try {
+    assert.equal(typeof release,'function');
+    f.h.win.dispatchEvent(new CustomEvent('hp3d:nq',{detail:{type:'gate_enter',via:'prompt',gate:'gate'}}));
+    await classroom(f.api);await act(f.api,'write_board');
+    const form=f.h.nodes().find(node=>node.name==='board-form');
+    f.h.submit(form);f.h.advance(1);f.h.frame();f.h.submit(form);
+    f.h.click(f.h.nodes().find(node=>node.className.includes('nqBoardClose')));
+    await f.api.qa.leave();await f.api.qa.enter('nq_hanh_lang');await act(f.api,'wall');
+    f.h.submit(f.h.nodes().find(node=>node.tagName==='FORM'));
+    assert.deepEqual(f.calls,[]);
+    release();await f.api.ready;await settle();
+    const posts=f.calls.filter(call=>call.method==='POST');
+    assert.deepEqual(posts.map(call=>call.body.surface).sort(),['board','wall']);
+    const saved=JSON.parse(f.h.values.get('hp3d.nq.board.v1')).entries;
+    assert.equal(saved.length,2);
+    assert.equal(posts.find(call=>call.body.surface==='board').body.clientId,saved.at(-1).id);
+    assert.deepEqual(f.calls.filter(call=>call.method==='GET').map(call=>call.query).sort(),['?surface=board','?surface=wall']);
+  }finally{release?.();await f.api.ready;await f.dispose();}
+});
+
+test('NQ15FU board and wall opens pull their own surface with the existing cooldown',gate,async()=>{
+  const f=await installation();
+  try {
+    assert.deepEqual(f.calls,[]);
+    await classroom(f.api);await act(f.api,'write_board');await settle();
+    assert.deepEqual(f.calls.map(call=>call.query),['?surface=board']);
+    const closeBoard=()=>f.h.click(f.h.nodes().find(node=>node.className.includes('nqBoardClose')));
+    closeBoard();await act(f.api,'write_board');await settle();assert.equal(f.calls.length,1);
+    closeBoard();f.h.advance(60000);f.h.frame();await act(f.api,'write_board');await settle();
+    assert.deepEqual(f.calls.map(call=>call.query),['?surface=board','?surface=board']);
+    closeBoard();await f.api.qa.leave();await f.api.qa.enter('nq_hanh_lang');await act(f.api,'wall');await settle();
+    assert.deepEqual(f.calls.map(call=>call.query),['?surface=board','?surface=board','?surface=wall']);
+  }finally{await f.dispose();}
+});
+
+test('NQ15FU merged canvas and UI feeds use readFree independently of freeSay',gate,async()=>{
+  const caps={freeSay:false,readFree:true};
+  const boardText='Em cảm ơn thầy cô',wallText='Thank you.';
+  const localBoard='Em cảm ơn thầy cô trường Ngô Quyền',localWall='Thank you for your patient guidance.';
+  const boardRows=[local('board','saved-board'),{...local('board','local-board-free'),kind:'free',text:localBoard}];delete boardRows[1].tpl;
+  const wallRows=[local('wall','saved-wall'),{...local('wall','local-wall-free'),kind:'free',text:localWall}];delete wallRows[1].tpl;
+  const f=await installation({rows:[publicRow('board','1',{kind:'free',tpl:null,text:boardText,at:at+2}),publicRow('wall','2',{kind:'free',tpl:null,text:wallText,at:at+2}),publicRow('board','3'),publicRow('wall','4')],setup(h){
+    h.game.net.social.trust=()=>({caps});
+    h.storage.setItem('hp3d.nq.board.v1',JSON.stringify({version:1,entries:boardRows}));
+    h.storage.setItem('hp3d.nq.wall.v1',JSON.stringify({version:1,entries:wallRows}));
+    h.storage.setItem('hp3d.nq.sync.v1',JSON.stringify({version:1,pushed:{board:{'saved-board':'remote-board-3'},wall:{'saved-wall':'remote-wall-4'}}}));
+  }});
+  try {
+    f.h.win.dispatchEvent(new CustomEvent('hp3d:nq',{detail:{type:'gate_enter',via:'prompt',gate:'gate'}}));await settle();
+    await classroom(f.api);await act(f.api,'write_board');
+    const boardLines=()=>f.h.nodes().filter(node=>node.className==='nqBoardEntry').map(node=>node.textContent);
+    assert.ok(f.h.drawn.includes(boardText),'board canvas reads free text without write permission');
+    assert.ok(boardLines().some(text=>text.includes(boardText)));
+    assert.ok(boardLines().some(text=>text.includes(localBoard)));
+    const templateLine=composeTemplate(templates,tpl,'vi');
+    assert.equal(boardLines().filter(text=>text.includes(templateLine)).length,1,'acknowledged board entry is merged once');
+    assert.equal(f.h.nodes().some(node=>node.tagName==='TEXTAREA'),false);
+    f.h.click(f.h.nodes().find(node=>node.className.includes('nqBoardClose')));
+    await f.api.qa.leave();await f.api.qa.enter('nq_hanh_lang');await act(f.api,'wall');
+    const wallLines=()=>f.h.nodes().filter(node=>node.tagName==='ARTICLE').map(node=>node.children[0].textContent);
+    assert.ok(f.h.drawn.includes(wallText),'wall canvas consumes the remote feed');
+    assert.ok(wallLines().includes(wallText));assert.ok(wallLines().includes(localWall));
+    assert.equal(wallLines().filter(text=>text===templateLine).length,1,'acknowledged wall entry is merged once');
+    assert.equal(f.h.nodes().some(node=>node.tagName==='TEXTAREA'),false);
+    const wallContent=JSON.parse(fs.readFileSync(new URL('../../content/nq/wall_seed.json',import.meta.url),'utf8'));
+    const closeWall=()=>f.h.click(f.h.nodes().find(node=>node.tagName==='BUTTON'&&node.textContent===wallContent.ui.close.vi));
+    closeWall();caps.readFree=false;caps.freeSay=true;f.h.drawn.length=0;
+    f.h.win.dispatchEvent(new CustomEvent('hp3d:nq',{detail:{type:'role_set',role:'alumni'}}));
+    await act(f.api,'wall');
+    assert.equal(wallLines().some(text=>text===wallText||text===localWall),false);
+    assert.equal(f.h.nodes().some(node=>node.tagName==='TEXTAREA'),true);
+    closeWall();await f.api.qa.leave();await classroom(f.api);await act(f.api,'write_board');
+    assert.equal(boardLines().some(text=>text.includes(boardText)||text.includes(localBoard)),false);
+    assert.equal(f.h.drawn.includes(boardText)||f.h.drawn.includes(wallText),false);
+    assert.equal(JSON.parse(f.h.values.get('hp3d.nq.board.v1')).entries.length,2);
+    assert.equal(JSON.parse(f.h.values.get('hp3d.nq.wall.v1')).entries.length,2);
+    assert.equal(f.calls.some(call=>call.method==='POST'),false);
+  }finally{await f.dispose();}
+});
+
+test('NQ15FU teardown drops queued posts and disposes a late loader without creating sync',gate,async()=>{
+  let release,created=0,disposed=0;
+  const f=await installation({waitReady:false,loadSync:()=>new Promise(resolve=>release=()=>resolve({...module,createNqSync(){created++;assert.fail('late factory');},dispose(){disposed++;}}))});
+  try {
+    assert.equal(typeof release,'function');await classroom(f.api);await act(f.api,'write_board');
+    f.h.submit(f.h.nodes().find(node=>node.name==='board-form'));
+    await f.api.dispose();release();await f.api.ready;await settle();
+    assert.equal(created,0);assert.equal(disposed,1);assert.deepEqual(f.calls,[]);
+    assert.equal(f.h.win.count(),0);assert.equal(f.h.doc.count(),0);
+  }finally{release?.();await f.api.ready;await f.dispose();}
 });
