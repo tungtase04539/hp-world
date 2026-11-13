@@ -7,7 +7,7 @@ import { PW_URL } from '../pw.mjs';
 import { decodePng } from '../gfx/png.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('../../../', import.meta.url)));
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 export async function shoot(argv) {
   const args = new Map();

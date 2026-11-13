@@ -1,3 +1,8 @@
+## 2026-11-13 CIFIX66 — font chung cho trang QA NQ20
+
+- Trang QA cũng tuân hợp đồng một chủ sở hữu font: liên kết `/css/ui3/fonts.css`, không chép `@font-face` vào HTML. NQ20 từng chép sáu face Việt/Latin không có `?v=2`, làm `tests/ui3_fonts.test.mjs` đỏ; CSS chung giữ đủ ba subset và revision đã sửa byte font.
+- Khi chuyển trang QA từ CSS nội tuyến sang stylesheet, server của `nq20_wall_shot.mjs` phải trả `.css` với `Content-Type: text/css`; kiểu dự phòng `application/octet-stream` không dùng được cho stylesheet. Giữ chờ `document.fonts.load` và `document.fonts.ready` trước dựng tường. Regression `tests/nq/cifix66_fonts.test.mjs` dùng server loopback thật, giả lập biên browser/GPU, kiểm stylesheet cùng chín WOFF2 của ba weight 400/500/600; tự nạp register và chạy cả plain/preload. Bằng chứng: `docs/CIFIX66_REPORT.md`.
+
 ## 2026-11-14 NQ13 — nq2011
 
 - Cờ `?nq2011=1` bật tích hợp tri ân độc lập v2; `=0` tắt, mặc định `NQ_DEFAULT=false`. Chủ dự án đổi mặc định sau duyệt ngày 16/11. `main.js` chỉ thêm một dòng sau `initInteriors(gameCtx)`; khi tắt chỉ nạp `js/nq/flag.js`. `index.js` giữ entry nhẹ, một lần cho mỗi game, triển khai và bốn import phòng literal ở `js/nq/glue/`.
