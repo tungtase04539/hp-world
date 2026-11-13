@@ -1,3 +1,4 @@
+import {v2Online} from '../v2/net_binding.js';
 import {mountI1Phone,unwrapPhoneResult} from '../v2/phone/lifecycle.js';
 import {v2EffectText} from '../shared/talent/v2.js';
 import { createJobs4Client, createSoloTransport, createHttpTransport } from '../jobs4/index.js';
@@ -153,7 +154,7 @@ export function mount(host, ctx = {}, params = {}) {
       b.classList.add('u3-button-quiet');b.dataset.jobFilter=id;
       b.setAttribute('aria-pressed',String(selectedFilter===id));
     }
-    if(!ctx.solo&&transport.group){
+    if(v2Online(view.game)&&transport.group){
       const controls=node(content,'div',undefined,'i1-phone-panel'),job=node(controls,'select'),role=node(controls,'select');
       job.setAttribute('aria-label',TEXT.title[lang]);role.setAttribute('aria-label',TEXT.role[lang]);
       for(const row of tables.jobs.rows){const o=node(job,'option',row.name[lang]);o.value=row.id;}job.value=tables.jobs.rows[0]?.id;

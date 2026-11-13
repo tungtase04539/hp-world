@@ -11,7 +11,7 @@ const policy=JSON.parse(fs.readFileSync(new URL('../../content/v2/collectibles/k
 const env=kiteEnvironment(10,{state:'clear',wind:.1,precipitation:0,windVector:{x:1,z:.3}});
 function portFixture(){
   let t=0,ending,beginBody,owner='a',active=true,requests=[];
-  const game={v2:{getV2Enabled:()=>active},net:{online:true}};
+  const game={v2:{getV2Enabled:()=>active},net:{online:true,cfg:{v2:true},economyAccountId:()=>owner}};
   const ports={policy,catalog,identity:()=>owner,now:()=>t,current:()=>true,
     request:async(path,options)=>{
       requests.push([path,options]);

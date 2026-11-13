@@ -1,3 +1,4 @@
+import {v2Online} from '../net_binding.js';
 import {createSoloJobs4} from '../solo/jobs4.js';
 import {createSoloTransportPolicies} from '../solo/transport.js';
 import {createSoloTourPhoto} from '../solo/service_tour.js';
@@ -61,7 +62,7 @@ async function install(game,options){
   const prepared=options.prepared??await prepareI1JobTables(options.tables,options.content,options.so?.content);
   const {tables,catalog,tuning,prose}=prepared,{solo,ports,so,signal}=options;
   const now=options.now??Date.now,clock=options.clock??(()=>performance.now());
-  const online=game.net?.online===true,account=online?ports?.account:'solo';
+  const online=v2Online(game)===true,account=online?ports?.account:'solo';
   if(!online&&(!solo?.store||!solo?.wallet))throw Error('i1_jobs_shared_solo_required');
   if(online&&!ports?.request)throw Error('i1_jobs_http_required');
   let disposed=false,mode,schedule,operationWeather=null,operationWind=null,latest=null,activeRunner=null,stationRoot=null;
@@ -352,7 +353,7 @@ async function install(game,options){
       const run=runner(offer.jobId);try{await run.start(offer,{root:stationRoot});return true;}catch(error){stationRoot?.remove();throw error;}
     },
     dispose(){if(disposed)return;disposed=true;activeRunner?.dispose();for(const release of releases.splice(0).reverse())release();
-      mounted.clear();listeners.clear();stationRoot?.remove();},
+      mounted.clear();listeners.clear();stationRoot?.remove();sessions.delete(game);},
   });
   const abort=()=>result.dispose();signal?.addEventListener('abort',abort,{once:true});
   releases.push(()=>signal?.removeEventListener('abort',abort));check();return result;

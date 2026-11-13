@@ -1,0 +1,99 @@
+{
+  "js/interior/special/nhahat.js": [
+    {
+      "expression": "[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch]",
+      "sink": "kit.sign(String.fromCharCode(65+i),[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22])",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "[.22,.22]",
+      "sink": "kit.sign(String.fromCharCode(65+i),[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22])",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "[11,9.3,.18]",
+      "sink": "kit.sign('NHÀ HÁT LỚN',[11,9.3,.18],[9,.45],{},{bg:'w.cream',ink:'wd.lacquer'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "[9,.45]",
+      "sink": "kit.sign('NHÀ HÁT LỚN',[11,9.3,.18],[9,.45],{},{bg:'w.cream',ink:'wd.lacquer'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "{}",
+      "sink": "kit.sign('NHÀ HÁT LỚN',[11,9.3,.18],[9,.45],{},{bg:'w.cream',ink:'wd.lacquer'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "{bg:'w.cream',ink:'wd.lacquer'}",
+      "sink": "kit.sign('NHÀ HÁT LỚN',[11,9.3,.18],[9,.45],{},{bg:'w.cream',ink:'wd.lacquer'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`",
+      "sink": "kit.sign(prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`,left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'})",
+      "reason": "Branch-dependent sign text"
+    },
+    {
+      "expression": "left?[.24,p[1],mid]:[mid,p[1],.24]",
+      "sink": "kit.sign(prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`,left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'})",
+      "reason": "Branch-dependent sign text"
+    },
+    {
+      "expression": "[u1-u0,y1-y0]",
+      "sink": "kit.sign(prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`,left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "left?{ry:90}:{}",
+      "sink": "kit.sign(prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`,left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'})",
+      "reason": "Branch-dependent sign text"
+    },
+    {
+      "expression": "{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'}",
+      "sink": "kit.sign(prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`,left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "[4.5,2.55,.05]",
+      "sink": "kit.sign('Quầy vé',[4.5,2.55,.05],[1.8,.4],{},{bg:'m.brass',ink:'ink'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "[1.8,.4]",
+      "sink": "kit.sign('Quầy vé',[4.5,2.55,.05],[1.8,.4],{},{bg:'m.brass',ink:'ink'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "{}",
+      "sink": "kit.sign('Quầy vé',[4.5,2.55,.05],[1.8,.4],{},{bg:'m.brass',ink:'ink'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "{bg:'m.brass',ink:'ink'}",
+      "sink": "kit.sign('Quầy vé',[4.5,2.55,.05],[1.8,.4],{},{bg:'m.brass',ink:'ink'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "[9,6.1,.18]",
+      "sink": "kit.sign('Sảnh Nhà hát',[9,6.1,.18],[6,.5],{},{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "[6,.5]",
+      "sink": "kit.sign('Sảnh Nhà hát',[9,6.1,.18],[6,.5],{},{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "{}",
+      "sink": "kit.sign('Sảnh Nhà hát',[9,6.1,.18],[6,.5],{},{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'})",
+      "reason": "Non-string sign input"
+    },
+    {
+      "expression": "{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'}",
+      "sink": "kit.sign('Sảnh Nhà hát',[9,6.1,.18],[6,.5],{},{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'})",
+      "reason": "Non-string sign input"
+    }
+  ]
+}

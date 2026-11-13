@@ -8,7 +8,7 @@ export function host(){
   const scene=new THREE.Scene(),engine=registry.createVehicles(scene,()=>2,()=>-2,[],null);
   const counts={remove:0,dismount:0,approved:[]};
   const game={scene,camera:new THREE.PerspectiveCamera(),renderer:{},tier:1,
-    v2:{search:'?v2=1'},net:{online:true},surfaceY:()=>2,
+    v2:{search:'?v2=1'},net:{online:true,cfg:{v2:true},economyAccountId:()=> 'fixture'},surfaceY:()=>2,
     pState:{pos:new THREE.Vector3(0,2,0),yaw:0,mounted:null}};
   game.vehicleApi={spawnApproved(...args){counts.approved.push(args);return engine.spawn(args[0],4,8,.2);},
     remove(v){counts.remove++;return engine.remove(v);}};

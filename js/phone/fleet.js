@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from '../v2/net_binding.js';
 import {createSoloFleet} from '../v2/solo/fleet.js';
 import {validateFleetIntent} from '../shared/v2/fleet.js';
 import {mountI1Phone,phoneRequest,unwrapPhoneResult} from '../v2/phone/lifecycle.js';
@@ -37,15 +38,15 @@ async function client(ctx, params, view) {
     transact:async body=>{const result=await adapter.transact(body);return result.ok?{ok:true,data:result}:{...result,error:result.code};}};
   if(params.api)return params.api;
   if(view?.integrated){
-    if(!game.net?.online)throw Error('fleet_adapter_unavailable');
-    return {account:game.net.economyAccountId?.(),current:view.current,
+    if(!v2Online(game))throw Error('fleet_adapter_unavailable');
+    return {account:v2Account(game),current:view.current,
       state:async()=>({ok:true,data:await phoneRequest(view,'/v1/fleet')}),
       transact:async body=>({ok:true,data:await phoneRequest(view,'/v1/fleet',body)})};
   }
-  if (!ctx.solo) {
-    const net = ctx.net ?? game.net, account = net?.economyAccountId?.();
+  if (v2Online(game)) {
+    const net = ctx.net ?? game.net, account = v2Account(game);
     if (!account || typeof net.fleet !== 'function') throw Error('unavailable');
-    return {account, current: () => net.economyAccountId() === account && net.online,
+    return {account, current: () => v2Account(game) === account && v2Online(game),
       state: () => net.fleet(undefined, account), transact: body => net.fleet(body, account)};
   }
   if (!soloByGame.has(game)) soloByGame.set(game, (async () => {
@@ -65,7 +66,7 @@ async function client(ctx, params, view) {
       return tables.jobs.rows.some(row => row.group === 'transport' && ranks[row.id] === 'chu') ? 10 : 0;
     };
     const adapter = createSoloFleet({store: shared.store, wallet: shared.wallet, tables, transportLevel});
-    return {account: 'solo', current: () => !game.net?.online,
+    return {account: 'solo', current: () => !v2Online(game),
       state: () => ({ok: true, data: adapter.state()}),
       transact: body => { const result = adapter.transact(body); return result.ok ? {ok: true, data: result} : {...result, error: result.code}; }};
   })().catch(error => {soloByGame.delete(game); throw error;}));

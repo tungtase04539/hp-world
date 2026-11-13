@@ -24,7 +24,7 @@ for(const points of [0,59,60,140,260])test(`NX117 real NPC caller, frame bus and
   assert.equal(state.talkable,true);
   const game={tier:0,pState:{pos:{x:state.x,z:state.z}},camera:{position:{x:1e6,z:1e6}},
     weather:{current:{state:'clear',precipitation:0}},v2:{getV2Enabled:()=>true},
-    net:{online:true,economyAccountId:()=> 'nx117-account',hudIdentity:()=>({playerName:'Người chơi'}),weatherClock:()=>({now:at})},
+    net:{online:true,cfg:{v2:true},economyAccountId:()=> 'nx117-account',hudIdentity:()=>({playerName:'Người chơi'}),weatherClock:()=>({now:at})},
     i1Client:{current:()=>true,content:{tables}}};
   const service=startNpc80({game,npcs:[],questEntries:[],options:{
     api:{state:async()=>({ok:true,state:{npcs:{[record.id]:{points}},completions:{}}})},

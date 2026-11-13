@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from '../net_binding.js';
 import {createSession} from '../../net/session.js';
 import {resolveServer} from '../../server-config.js';
 import {RULE_TABLE_SCHEMAS,validateRuleTable} from '../../shared/v2/index.js';
@@ -122,7 +123,7 @@ const sessionScope=config=>{
 /** Same createSession/resolveServer pattern as origin.js:54-63. No credential
  * copy/store, private net.qFetch, synthetic STATS or global transport patch. */
 export function createI1ClientPorts(game,options={}){
-  const net=game.net,controller=new AbortController(),pending=new Set(),online=net?.online===true;
+  const net=game.net,controller=new AbortController(),pending=new Set(),online=v2Online(game);
   const http=options.fetch??globalThis.fetch,timeoutMs=options.timeoutMs??5000;
   const sourceConfig=online?(options.config??net?.cfg??resolveServer()):null;
   const usesNetConfig=online&&!options.config&&!!net?.cfg;
@@ -131,7 +132,7 @@ export function createI1ClientPorts(game,options={}){
   if(config?.untrusted&&usesNetConfig){const live=resolveServer();if(live&&!live.untrusted&&sessionScope(live)===scope)config.untrusted=false;}
   let session=options.session??net?.session,releaseSession=()=>{},stopReason,ownedEntry,leaseCurrent;
   if(online&&!session&&config&&!config.untrusted&&scope&&!options.signal?.aborted){
-    const owner=net.economyAccountId?.()??null;
+    const owner=v2Account(game)??null;
     const entries=sessions.get(net)??new Map();
     // An observed host/account/config replacement retires obsolete ports.
     // Explicit ports for still-live scopes retain independent shared leases.
@@ -152,9 +153,9 @@ export function createI1ClientPorts(game,options={}){
       }
     };
   }
-  const account=online?(game.net?.economyAccountId?.()??session?.account?.id??null):'solo';
-  const identity=()=>game.net?.online===true?(game.net.economyAccountId?.()??session?.account?.id??null):'solo';
-  const bindingMatches=()=>game.net===net&&!!net?.online===online&&sessionScope(sourceConfig)===scope&&
+  const account=online?(v2Account(game)??session?.account?.id??null):'solo';
+  const identity=()=>v2Online(game)===true?(v2Account(game)??session?.account?.id??null):'solo';
+  const bindingMatches=()=>(!online||game.net===net)&&v2Online(game)===online&&sessionScope(sourceConfig)===scope&&
     (!usesNetConfig||sessionScope(net.cfg)===scope)&&
     identity()===account&&(!online||session?.account?.id===account);
   const dispose=reason=>{

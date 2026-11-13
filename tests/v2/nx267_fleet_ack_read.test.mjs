@@ -100,9 +100,10 @@ test('NX267 valid persisted pending recovery keeps the exact action, fields and 
 }));
 
 for(const status of [409,501]){
-  test(`NX267 definitive refusal ${status} retires pending and leaves explicit mutation retry available`,()=>withFleet(async f=>{
+  test(`NX267 definitive refusal ${status} retires pending and ${status===501?'settles unavailable':'leaves explicit mutation retry available'}`,()=>withFleet(async f=>{
     await f.open();await click(f.action('buy:motorbike'));const first=f.calls.transact[0].body;
     f.calls.transact[0].resolve({ok:false,status,error:'nx267_refused'});await settle();
+    if(status===501){assert.equal(f.pending(),null);assert.equal(f.retry(),null);assert.equal(f.host.querySelector('.v2k-error-chip'),null);assert.match(f.host.textContent,/unavailable/i);return;}
     assert.equal(f.pending(),null);assert.equal(f.action('retry-pending'),null);assert.equal(f.action('buy:motorbike').disabled,false);
     await click(f.retry());assert.equal(f.calls.transact.length,2);assertIntent(f.calls.transact[1],{action:'buy',kind:'motorbike'});
     assert.notEqual(f.calls.transact[1].body.requestId,first.requestId);

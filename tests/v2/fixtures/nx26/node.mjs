@@ -34,7 +34,7 @@ export async function fixture(run,options={}) {
   const root=doc.createElement('main');doc.body.append(root);
   const camera=new THREE.PerspectiveCamera(60,16/9,.1,2000);camera.position.set(0,3,7);
   const game={v2:{getV2Enabled:()=>true,buildFlag:true},scene:new THREE.Scene(),camera,
-    renderer:{domElement:{width:640,height:360}},tier:0,net:{online:false},pState:{pos:new THREE.Vector3(0,0,0)},
+    renderer:{domElement:{width:640,height:360}},tier:0,net:{online:false,cfg:{v2:true},economyAccountId:()=> 'fixture'},pState:{pos:new THREE.Vector3(0,0,0)},
     quest3Content:{collections:{quests:[]}},dayNight:{mode:'pho'},surfaceY:()=>0,
     ui:{toast:message=>messages.push(message)},releaseKeys(){},soOptions:{setInterval:()=>1,clearInterval(){},import:false}};
   const messages=[];

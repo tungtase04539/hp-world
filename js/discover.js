@@ -1,4 +1,4 @@
-import {greetNearby,openJobExperience,shouldShowExperienceSign,worldWaypoint} from './discover_actions.js';
+import {greetNearby,openJobExperience,shouldShowExperienceLabel,worldWaypoint} from './discover_actions.js';
 import * as THREE from 'three';
 import {on,addInteraction} from './gamehooks.js';
 import {setExperienceSpots,openExperienceLayer,getMapInfo} from './map2/index.js';
@@ -72,7 +72,7 @@ export async function initDiscover(game){
   for(const {s,b} of nearestLabels){
    const distance=Math.hypot(p.x-s.x,p.z-s.z);
    greetNearby({s,distance,greeted,enabled:options.toasts,now:Date.now(),lastToast,send:()=>notify({app:'maps',title:document.documentElement.lang==='en'?`Nearby: ${s.name.en}`:`Gần đây có ${s.name.vi}`,action:openExperienceLayer}),save:stamp=>{lastToast=stamp;try{localStorage.setItem(NEAR,JSON.stringify({ids:[...greeted],at:lastToast}));}catch{}}});
-   if(!shouldShowExperienceSign({enabled:options.signs,hasDestination:!!target,distance,shown:localShown,phoneOpen:blocked})){setProp(b,'hidden',true);continue;}
+   if(!shouldShowExperienceLabel({enabled:options.signs,hasDestination:!!target,distance,shown:localShown,phoneOpen:blocked})){setProp(b,'hidden',true);continue;}
    if(positionLabel(b,s))localShown++;
   }
   icons.count=shown;icons.visible=shown>0;if(shown){icons.instanceMatrix.needsUpdate=true;if(icons.instanceColor)icons.instanceColor.needsUpdate=true;}

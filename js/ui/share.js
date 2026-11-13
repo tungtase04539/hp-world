@@ -32,7 +32,7 @@ function titleHost() {
   if (!t) return null;
   try { return (typeof t.querySelector === 'function' && t.querySelector('.title-inner')) || t; } catch (e) { return t; }
 }
-function banner(text, placeName) {
+function showInviteNotice(text, placeName) {
   if (!dom()) return;
   const host = titleHost();
   if (!host) return;
@@ -56,14 +56,14 @@ export function early(c) {
     if (!invite) return;
     if (invite.khu) {
       const sp = spawnOf(invite.khu);
-      if (sp) { invitePlace = sp; banner(null, sp.name); }   // Opus: link khu tĩnh cũng dịch chuyển khi chơi một mình
+      if (sp) { invitePlace = sp; showInviteNotice(null, sp.name); }   // Opus: link khu tĩnh cũng dịch chuyển khi chơi một mình
     } else if (invite.meet && soc.http && typeof soc.http.meetResolve === 'function') {
       inviteWait = Promise.resolve(soc.http.meetResolve(invite.meet)).then((r) => {
         if (r && r.ok) {
           const sp = spawnOf(r.place && r.place.id);
           if (sp) invitePlace = sp;
-          banner(null, (r.place && r.place.name) || (sp && sp.name) || '');
-        } else banner(t('mpErr_meet_not_found'));
+          showInviteNotice(null, (r.place && r.place.name) || (sp && sp.name) || '');
+        } else showInviteNotice(t('mpErr_meet_not_found'));
         return r;
       }).catch(() => null);
     }

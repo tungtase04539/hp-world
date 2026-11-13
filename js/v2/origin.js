@@ -1,4 +1,5 @@
 import { chapterQuestId } from '../shared/v2/story/ids.js';
+import {v2Online,v2Account,v2BindingEnabled} from './net_binding.js';
 
 // justChosen is a transient client transition, never part of the HTTP body.
 // An origin read from a saved session always takes the stable 'none' branch.
@@ -46,6 +47,7 @@ export function createOriginClient({ fetch: http = globalThis.fetch, getAccess, 
     } catch (_) { return { ok: false, error: 'network' }; }
   }
   const client = {
+    current,
     state: () => value,
     refresh() {
       const gen = ++issued;
@@ -65,15 +67,19 @@ export function createOriginClient({ fetch: http = globalThis.fetch, getAccess, 
 }
 
 export async function onlineOrigin(ctx) {
+  if(v2BindingEnabled(ctx)&&!v2Online(ctx))return Object.freeze({
+    state:()=>({available:false,origin:null,reason:'device_origin_not_ready'}),
+    refresh:async()=>({ok:true,data:{available:false,origin:null,reason:'device_origin_not_ready'}}),
+  });
   // G0b does not expose its private session or a generic authenticated request.
   // Reuse createSession's shared-storage/refresh-lock implementation, without
   // creating an account, copying tokens or adding any storage key.
   const [{ createSession }, { resolveServer }] = await Promise.all([import('../net/session.js'), import('../server-config.js')]);
-  const config = resolveServer();
+  const config = ctx.net?.cfg??resolveServer();
   if (!config || config.untrusted) return Object.freeze({ state: () => ({ available: false, origin: null }) });
-  const session = createSession(config), account = ctx.net?.economyAccountId?.() ?? session.account?.id;
+  const session = createSession(config), account = v2Account(ctx) ?? session.account?.id;
   return createOriginClient({ base: config.http, getAccess: () => session.accessToken(),
-    current: () => !!account && session.account?.id === account && (!ctx.net?.economyAccountId || ctx.net.economyAccountId() === account) });
+    current: () => !!account && session.account?.id === account && v2Online(ctx) && v2Account(ctx) === account });
 }
 
 export async function startFirstHour(ctx, deps = {}) {

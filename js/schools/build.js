@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { plan } from './plan.js';
 import { styleFor } from './styles.js';
-import { texBudget } from './tex.js';
+import { texBudget, schoolAtlasLayout } from './tex.js';
 import { TIER } from '../device.js';
 
 const freezeRows = table => Object.freeze(Object.fromEntries(Object.entries(table).map(([k, v]) => [k, Object.freeze(v)])));
@@ -104,11 +104,6 @@ function finish(out, kind) {
   if (kind === 'detail') g.vertexCount = vertexCount;
   return g;
 }
-function origin(slot, tier) {
-  const rows = tier ? 4 : 2;
-  return [slot % 4 / 4, 1 - (Math.floor(slot / 4) + 1) / rows];
-}
-const levelSlot = lv => ({ mn: 0, th: 1, thcs: 2, thpt: 3, lc: 3, voc: 4 })[lv];
 function top(out, ring, holes, y, color, tile, uvFor) {
   const all = [ring, ...holes], vectors = all.map(r => r.map(p => new THREE.Vector2(...p)));
   const vertices = all.flat();
@@ -156,7 +151,7 @@ function bounds(...groups) {
   return Number.isFinite(min[0]) ? { min, max } : null;
 }
 
-export function buildMassing(schools, { tier = TIER, planFn = plan } = {}) {
+export function buildMassing(schools, { tier = TIER, planFn = plan, layout = schoolAtlasLayout(tier) } = {}) {
   texBudget(tier);
   const cap = SCHOOL_BUDGET[tier].massingTris;
   const rows = schools.map(s => ({ school: s, style: styleFor(s.lv), blocks: planFn(s, tier).blocks.map(b => ({ ...b, ring: simplify(b.ring), selected: true })) }));
@@ -188,10 +183,10 @@ export function buildMassing(schools, { tier = TIER, planFn = plan } = {}) {
     }
   }
   const facade = accumulator(), roof = accumulator(), perSchool = [];
-  const white = origin(tier ? 11 : 6, tier);
+  const white = layout.cells.white;
   for (const { school, style, blocks } of rows) {
     const wallPart = accumulator(), roofPart = accumulator();
-    const tile = origin(levelSlot(school.lv) * (tier ? 2 : 1), tier);
+    const tile = layout.cells[school.lv].day;
     for (const b of blocks) {
       if (!b.selected) continue;
       let s = 0;
@@ -324,7 +319,7 @@ function benches(yard, g, seed) {
   return result;
 }
 
-export function buildDetail(school, { tier = TIER, planFn = plan } = {}) {
+export function buildDetail(school, { tier = TIER, planFn = plan, layout = schoolAtlasLayout(tier) } = {}) {
   texBudget(tier);
   const p = planFn(school, tier), style = styleFor(school.lv), cap = SCHOOL_BUDGET[tier].detailTris;
   const classes = tier >= 2 ? ['solid', 'ground', 'foliage'] : ['solid'];
@@ -345,7 +340,7 @@ export function buildDetail(school, { tier = TIER, planFn = plan } = {}) {
       const ring = points(p.yard.ring), holes = p.yard.holes.map(points);
       const xs = ring.map(q => q[0]), zs = ring.map(q => q[1]);
       const minX = Math.min(...xs), minZ = Math.min(...zs), w = Math.max(...xs) - minX, d = Math.max(...zs) - minZ;
-      const cell = origin(tier ? 10 : 5, tier), span = [1 / 4, tier ? 1 / 4 : 1 / 2], inset = 2 / (tier >= 2 ? 1024 : 512);
+      const cell = layout.cells.yard, span = [layout.cellPx / layout.w, layout.cellPx / layout.h], inset = 2 / layout.w;
       top(out, ring, holes, .025, tier >= 2 ? 0xffffff : styleFor('voc').wall, undefined,
         q => [cell[0] + inset + (q[0] - minX) / (w || 1) * (span[0] - 2 * inset),
           cell[1] + inset + (q[1] - minZ) / (d || 1) * (span[1] - 2 * inset)]);
@@ -424,7 +419,7 @@ export function mergeDetail(details, { tier = TIER, includeNear = true } = {}) {
 }
 
 export function createSchoolMaterials({ tier = TIER, atlas }) {
-  const { canvases: [{ w, h }] } = texBudget(tier);
+  const { w, h } = atlas.layout ?? texBudget(tier).canvases[0];
   const facade = new THREE.MeshLambertMaterial({ map: atlas.texture, vertexColors: true });
   facade.name = 'lmp_school_facade';
   const night = { value: 0 };

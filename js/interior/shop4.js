@@ -5,6 +5,9 @@ import {ROOM_BUDGETS} from '../shared/interior.js';
 import {SHOP_TYPE_META} from '../shared/v2/shop_sim.js';
 import {gameHourFloat} from '../shared/v2/clock.js';
 import {createShop4View} from './shop4_view.js';
+import {PLACE_TEXT} from './place_text.js';
+import {contentText,userText,uiPlain,uiSlice,drawUiText} from '../shared/ui_text.js';
+import {checkBoardText} from '../nq/board/rules.js';
 export const SHOP4_TEMPLATES=Object.freeze({
  noodles:{seats:6,shelves:1,display:2},rolls:{seats:4,shelves:1,display:3},bread:{seats:2,shelves:3,display:3},
  tea:{seats:8,shelves:1,display:1},coffee:{seats:6,shelves:2,display:2},groceries:{seats:0,shelves:6,display:4},
@@ -36,13 +39,20 @@ export function createShop4Scene(place,tier=1){
  const lampMat=new THREE.MeshStandardMaterial({color:'#8a6a3c',emissive:'#ffd9a8',emissiveIntensity:.15,roughness:.8}),lamp=new THREE.InstancedMesh(shadeGeo,lampMat,1);
  lamp.name='shop4-lamp';dummy.position.set(12,2.6,7.5);dummy.scale.set(1.8,.4,1.2);dummy.updateMatrix();lamp.setMatrixAt(0,dummy.matrix);lamp.computeBoundingSphere();scene.add(lamp);resources.push(shadeGeo,lampMat,lamp);calls++;triangles+=shadeGeo.index.count/3;
  const lampLight=new THREE.PointLight(colors.sunNight,0,10,2);lampLight.name='shop4-lamp-light';lampLight.position.set(12,2.32,7.5);scene.add(lampLight);
- const roomText=()=>place.sign??place.name?.[globalThis.document?.documentElement?.lang==='en'?'en':'vi']??place.label??'Cửa hàng';
+ const roomText=()=>{
+  const lang=globalThis.document?.documentElement?.lang==='en'?'en':'vi';
+  if(place.sign!=null)return userText(checkBoardText(place.sign, {freeSay: true}))||contentText(PLACE_TEXT,'shop_default',lang);
+  // Preserve a registered catalogue node by reference; older callers supply raw JSON.
+  if(place.name){try{return contentText(place.name,lang,lang);}catch{}}
+  const raw=place.name?.[lang]??place.label;
+  return userText(checkBoardText(raw, {freeSay: true}))||contentText(PLACE_TEXT,'shop_default',lang);
+ };
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=128;const ink=canvas.getContext('2d');
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const signMat=new THREE.MeshBasicMaterial({map:texture}),signGeo=new THREE.PlaneGeometry(12,1.5),sign=new THREE.Mesh(signGeo,signMat);
  sign.name='shop4-sign';sign.position.set(12,2.5,-.35);scene.add(sign);resources.push(texture,signMat,signGeo);calls++;triangles+=2;
- const paintSign=()=>{const text=roomText();ink.fillStyle='#214746';ink.fillRect(0,0,1024,128);ink.fillStyle='#fff0cc';ink.font='bold 80px "Be Vietnam Pro",system-ui,sans-serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(text,512,64,990);sign.userData.text=text;texture.needsUpdate=true;};
- paintSign();
+ const paintLabel=()=>{const text=roomText();ink.fillStyle='#214746';ink.fillRect(0,0,1024,128);ink.fillStyle='#fff0cc';ink.font='bold 80px "Be Vietnam Pro",system-ui,sans-serif';ink.textAlign='center';ink.textBaseline='middle';drawUiText(ink,uiSlice(text,0,uiPlain(text).length),512,64,990);sign.userData.text=uiPlain(text);texture.needsUpdate=true;};
+ paintLabel();
  const actorMat=new THREE.MeshStandardMaterial({color:'#596b70',roughness:1}),actors=new THREE.InstancedMesh(cube,actorMat,48);actors.count=0;scene.add(actors);resources.push(actorMat,actors);
  moodMaterials.push([actorMat,actorMat.color.clone(),colors.actorNight,.5]);
  if(calls+1>budget.calls||triangles+48*12>budget.triangles)throw Error('shop4_room_budget');
@@ -54,7 +64,7 @@ export function createShop4Scene(place,tier=1){
   lampMat.emissiveIntensity=.15+.2*night;lampLight.intensity=28*night;
  };
  mood();
- const update=snapshot=>{if(disposed)return;if(snapshot.place){place=snapshot.place;if(roomText()!==sign.userData.text)paintSign();}let n=0;for(const p of snapshot.people??[]){if(n>=48)break;for(const [y,w,h,d]of [[.4,.3,.8,.3],[1.1,.5,.6,.35],[1.65,.35,.4,.35]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();};
+ const update=snapshot=>{if(disposed)return;if(snapshot.place){place=snapshot.place;if(uiPlain(roomText())!==sign.userData.text)paintLabel();}let n=0;for(const p of snapshot.people??[]){if(n>=48)break;for(const [y,w,h,d]of [[.4,.3,.8,.3],[1.1,.5,.6,.35],[1.65,.35,.4,.35]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();};
  const render=renderer=>{if(disposed)return;mood();const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;sign.scale.setScalar(camera.aspect<.8?1.4:1);const k=Math.max(1,.9/camera.aspect);const wide=camera.aspect>2,kk=wide?k*.8:k;camera.position.set(28*kk,26*kk,32*kk);camera.lookAt(wide?14:11.5,0,wide?5:7.5);camera.updateProjectionMatrix();renderer.setRenderTarget(null);renderer.render(scene,camera);};
  return {scene,camera,update,render,budget,counts:{calls:calls+1,triangles:triangles+48*12},dispose(){if(disposed)return;disposed=true;for(const resource of resources)resource.dispose();scene.clear();}};
 }

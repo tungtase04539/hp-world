@@ -1,3 +1,4 @@
+import {v2Online} from './net_binding.js';
 import { on, addInteraction, addPose } from '../gamehooks.js';
 import { standUp, benchChannels } from '../ui/bench.js';
 import { activeBenches, benchSeatWorld } from '../shared/benches.js';
@@ -28,8 +29,8 @@ export function extendedSeatPose(index, seat, groundY = 0) {
 export function createExtendedSeating(ctx, gameCtx, { hooks = { on, addInteraction, addPose }, legacyStand = standUp, document: doc = globalThis.document } = {}) {
   let seated = null, pending = null, serial = 0, disposed = false, chatRestore = null, sendOff = null, sendRestore = null, inputFree = false;
   const social = () => gameCtx.net?.social;
-  const online = () => !ctx.solo;
-  const connected = () => (gameCtx.net?.online !== true) === ctx.solo && (!online() || (gameCtx.net?.online === true && (gameCtx.net.conn === undefined || gameCtx.net.conn === 'live') && social()?.enabled?.() === true));
+  const online = () => v2Online(gameCtx);
+  const connected = () => (v2Online(gameCtx) !== true) === ctx.solo && (!online() || (v2Online(gameCtx) === true && (gameCtx.net.conn === undefined || gameCtx.net.conn === 'live') && social()?.enabled?.() === true));
   const chat = () => gameCtx.net?.chat?.();
   function restoreChat() {
     sendOff?.(); sendOff = null;

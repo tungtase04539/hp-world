@@ -1,3 +1,4 @@
+import {v2Online,v2Account} from '../v2/net_binding.js';
 import {mountI1Phone,phoneRequest} from '../v2/phone/lifecycle.js';
 import {REL_LEVELS} from '../shared/v2/npc.js';
 import {triKyEligible,triKyTitleText} from '../shared/v2/npc80/tri_ky.js';
@@ -12,9 +13,9 @@ import {on} from '../gamehooks.js';
 // The frame listener exists only while armed; account/flag changes cancel it.
 const meetingSessions=new WeakMap();
 function meetingSession(game,ports,lang,signal){
- const identity=()=>game.net?.online?game.net.economyAccountId?.()??null:'solo';
- const owner=identity(),online=!!game.net?.online;
- const current=()=>!signal?.aborted&&identity()===owner&&!!game.net?.online===online&&
+ const identity=()=>v2Online(game)?v2Account(game)??null:'solo';
+ const owner=identity(),online=!!v2Online(game);
+ const current=()=>!signal?.aborted&&identity()===owner&&!!v2Online(game)===online&&
   (game.v2?.getV2Enabled?.()??true)===true;
  let session=meetingSessions.get(game);
  if(session&&!session.current()){session.dispose();session=null;}
@@ -82,7 +83,7 @@ export function mount(host,ctx={},params={}){
   const awardTitles=()=>Promise.resolve().then(()=>{
    if(!view.current())return;
    if(soloTitles)return soloTitles.read();
-   if(view.game.net?.online&&view.readyClient?.ports?.request)return phoneRequest(view,'/v1/npc/tri-ky');
+   if(v2Online(view.game)&&view.readyClient?.ports?.request)return phoneRequest(view,'/v1/npc/tri-ky');
   }).catch(()=>{});
   // A solo adapter deliberately returns null until the world's service exists.
   const read=()=>typeof service.state==='function'?service.state():service.snapshot?.();

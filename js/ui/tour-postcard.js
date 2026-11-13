@@ -1,5 +1,7 @@
 import {tourPhotos} from './tour-photos.js';
 import {on} from '../gamehooks.js';
+import {loadContentTable,contentText,userText,uiFormat,drawUiText} from '../shared/ui_text.js';
+import {checkBoardText} from '../nq/board/rules.js';
 
 // Copy the actual rendered frame before WebGL discards its drawing buffer.
 function scenePhoto(){return new Promise(resolve=>{let off;const timer=setTimeout(()=>{off?.();resolve(null);},3000);off=on('rendered',()=>{off();clearTimeout(timer);try{const source=document.getElementById('scene'),c=document.createElement('canvas');c.width=source.width;c.height=source.height;c.getContext('2d').drawImage(source,0,0);c.toBlob(blob=>resolve(blob?{blob,tags:['tour']}:null),'image/png');}catch{resolve(null);}});});}
@@ -33,8 +35,7 @@ export function installPostcard(getName = () => '', getGame = () => null) {
     if(!photos.length){const fallback=await scenePhoto();if(fallback)photos.push(fallback);if(!dialog.open)return;}
     if (!photos.length) { add('p',tr('Chụp một ảnh với mục “Ảnh chuyến làm quen” trong máy ảnh, rồi quay lại nhé.','Take a photo with “Tour photo” selected in the camera, then come back.')); return; }
     try {
-      const response = await fetch('content/tour/postcard.json'); if (!response.ok) throw Error('catalog');
-      const catalog = await response.json(); if (!dialog.open) return;
+      const catalog = await loadContentTable('content/tour/postcard.json'); if (!dialog.open) return;
       const game=getGame();
       if(game?.net?.online && game.net.tourStamps){const r=await game.net.tourStamps(undefined,game.net.hudIdentity?.().playerId);if(r?.ok && Array.isArray(r.data?.stamps))total=new Set(r.data.stamps).size;}
       else if(game && !game.net?.online){try{const ids=JSON.parse(localStorage.getItem('hp3d.tour.stamps.solo.v1')||'null');if(Array.isArray(ids))total=new Set(ids.filter(x=>typeof x==='string')).size;}catch{}}
@@ -61,10 +62,12 @@ export function installPostcard(getName = () => '', getGame = () => null) {
           const cols=images.length===1?1:2,rows=Math.ceil(images.length/cols),w=(1104-12*(cols-1))/cols,h=(620-12*(rows-1))/rows;
           images.forEach((image,i)=>{const x=48+(i%cols)*(w+12),y=48+Math.floor(i/cols)*(h+12),scale=Math.max(w/image.width,h/image.height);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(image,x+(w-image.width*scale)/2,y+(h-image.height*scale)/2,image.width*scale,image.height*scale);g.restore();image.close();});
           g.strokeStyle='#16484c'; g.lineWidth=5; g.strokeRect(24,24,1152,852);
-          const playerName=nameInput.value || tr('Người bạn Phố Cảng','Phố Cảng friend');
-          g.fillStyle='#092a2e'; g.font='600 38px "Be Vietnam Pro",sans-serif'; g.fillText(caption(catalog.title[en?'en':'vi'],playerName,total),48,740,1104);
-          const copy=catalog.captions?.[total>=7?0:total>=4?1:2]??catalog.caption;
-          g.font='28px "Be Vietnam Pro",sans-serif'; g.fillText(caption(copy[en?'en':'vi'],playerName,total),48,800,1000);
+          const L=en?'en':'vi',raw=nameInput.value;
+          const name=userText(checkBoardText(raw.slice(0,60), {freeSay: true}))||contentText(catalog,'friend',L);
+          const n=Math.max(0,Math.floor(Number(total)||0));
+          g.fillStyle='#092a2e'; g.font='600 38px "Be Vietnam Pro",sans-serif'; drawUiText(g,uiFormat(contentText(catalog,'title',L),{name}),48,740,1104);
+          const i=total>=7?0:total>=4?1:2;
+          g.font='28px "Be Vietnam Pro",sans-serif'; drawUiText(g,uiFormat(contentText(catalog,['captions',i],L),{n}),48,800,1000);
           g.strokeStyle='#b83138'; g.lineWidth=3; g.setLineDash([8,6]); g.strokeRect(1054,764,80,80); g.setLineDash([]); g.font='bold 28px sans-serif'; g.fillText(String(total),1070,814,52);
           const next = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
           if (rev !== revision || !dialog.open) return;

@@ -7,7 +7,7 @@ import {createSession} from '../../js/net/session.js';
 import {createI1ClientPorts} from '../../js/v2/integration/ports.js';
 import {prepareShop4} from '../../js/phone/shop4.js';
 
-const cfg={http:'https://nx34a.test',origin:'https://nx34a.test'};
+const cfg={http:'https://nx34a.test',origin:'https://nx34a.test',v2:true};
 const STORE='hp3d.mp.v1',MARKER='hp3d.delRequested';
 const account={id:'nx34a-resident',displayName:'Resident'};
 const disposed={ok:false,error:'disposed'};

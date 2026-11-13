@@ -15,7 +15,7 @@ async function run(name,seconds,args){
 const results={};
 results.shots=await run('shots',600,['tools/qa/trsig/shots.mjs','--version','final']);
 results.baseAudit=await run('base-audit',300,['tools/qa/trsig/shots.mjs','--root',path.join(out,'basewt'),'--version','base','--audit-only']);
-if(fs.existsSync(path.join(out,'final-shots.json'))){const j=JSON.parse(fs.readFileSync(path.join(out,'final-shots.json')));if(j.records.length===56)results.contact=await run('contact',180,['tools/qa/trsig/contact.mjs',out]);}
+if(fs.existsSync(path.join(out,'final-shots.json'))){const j=JSON.parse(fs.readFileSync(path.join(out,'final-shots.json')));if(j.records.length===60)results.contact=await run('contact',180,['tools/qa/trsig/contact.mjs',out]);}
 const server=await serveRoot(root,out);
 try{
   for(const quality of ['full','lite'])results['diag-'+quality]=await run('diag-'+quality,300,['tools/diag.mjs','--quality',quality,'--port',String(server.port)]);
