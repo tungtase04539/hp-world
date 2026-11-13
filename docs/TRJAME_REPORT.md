@@ -19,6 +19,15 @@ on, started in the detached OUT/base worktree at about T+2, two workers:
 The exact envelope will be max(attached envelope, absolute fresh−attached
 difference) for shared units. No candidate matrix has run.
 
+## A1 envelope freeze
+
+The fresh BASE repetition completed 66/66 jobs with zero runner failures,
+54 harness and 36 headline rows. The source manifest is in ev/base1. All
+138 units were frozen before any candidate result. Nonzero envelopes: [].
+T1/T3 BASE episodes: 963/3676.
+`base-envelope.json` records every scalar and the required max formula.
+BASE P k=0/12; b14 maxima1797.15/1799.95 s, episodes85/226.
+
 ## Frozen gates
 
 The sealed b14 probe must have maxima below 900 s in both tiers, no increased
