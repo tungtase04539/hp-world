@@ -2641,6 +2641,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     qua cổng biên dịch với trần 16 ô (đếm sampler trên GLSL sinh ra, tính cả sampler có sẵn của three.js: bóng mỗi đèn, env, fog…) + gác
     năng lực lúc chạy (gl.MAX_TEXTURE_IMAGE_UNITS); QA GPU phải có ít nhất một lượt trên Metal/Apple, không chỉ laptop. Gói sửa GSAMP.
     Kèm: rel1711 dựng thử (pre1311a) từ chối 837 dòng — cổng phát hành phải được dựng thử sớm theo lịch (mỗi ngày), không để tới RELH ngày cắt.
+109. **13/11 21:15: cửa sổ "30′ qua" lẫn dòng hôm qua + trần load chặn cả đường găng** — (a) throughput_check lấy sự kiện theo HH:MM trong
+    3000 dòng cuối final_gate.log; một ngày nay > 2800 dòng ⇒ lẫn dòng 12/11 cùng khung giờ (báo 7 NO-GO + "việc hỏng" đã đóng, thật chỉ 2).
+    Luật: lọc theo giờ trên log chỉ có HH:MM thì đi NGƯỢC từ cuối và dừng ở chuỗi dòng cũ rõ, không quét số dòng cố định; nghi ngờ số liệu
+    bất thường thì đối chiếu số dòng (grep -n) trước khi hành động. (b) load average macOS đếm cả luồng chờ ⇒ Mac M5 Ultra load 45 / 30 nhân khi
+    CPU còn rảnh 20 %; trần maxLoadPerCpu 1,1 làm 30′ không nhận việc nào trong khi 4 việc đường găng phát hành chờ. Sửa: macq CRIT_LOAD_CAP —
+    việc trong phaseD/crit_gpu_ids dùng maxLoadPerCpuCrit 1,5, việc thường giữ 1,1; danh sách găng phải gồm cả vòng sửa (…F/…FU) và chuỗi
+    phụ thuộc của bản dựng phát hành (RG*, TXP2*), không chỉ gói sửa lỗi người chơi.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
