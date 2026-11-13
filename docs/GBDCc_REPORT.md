@@ -192,4 +192,172 @@ resident rows from rounded capacity. A whole-source pin can block an otherwise
 required narrow change; record that conflict without rewriting a read-only test.
 KNOWLEDGE.md remains read-only.
 
-STATUS: NO-GO: new read-only failures at tests/gfx_ao1a_bake.test.mjs:190, tests/gfx_xb10b_look.test.mjs:48, tests/gfx_xb2c_runtime.test.mjs:70, tests/gfx_xb5b8_contract.test.mjs:66
+## GBDCcF — refreshed generated source contracts
+
+Native macOS arm64, Node 24.22.2. Evidence directory (E):
+`/Users/macstudio/hp-world-work/jobs-out/GBDCcF`.
+Every base comparison for this fix uses `b8577a4fd7a1874b0a563c09aeeef56cfe347047`.
+The required catalogue UID and runtime guard are present; materials.json is
+`1c1e6b5511159dcab2073ba7e08f653159d965c847dea56c03026898a400c9f3`.
+These results supersede the stale-generated-input findings above.
+
+The spec's "+6 capacity" expectation means six new residency rows. The existing
+25% headroom and round4 formula remain unchanged: 47→53 rows require 60→68 slots.
+GBDCpin must repin only `content/gfx/textures.json`; its REQUIRES on
+`content/gfx/materials.json` is unchanged. This fix supplies no publication,
+owner/visual approval, or real-GPU evidence.
+
+### Regeneration and source closure
+
+The registry input and documentation source digest were computed from actual
+bytes by `E/refresh-look-inputs.mjs`; its `--check` exits 0. All generated JS was
+written by its original producer. No generator logic changed.
+
+| Producer / command | Generation exit | Verification exit |
+|---|---:|---|
+| `node tools/gfx/kit_plan.mjs --core` | 0 | Independent fresh output comparison 0; literal `--core --check --out E/plan-literal-check.js` exits 0 but ignores the flag |
+| `node tools/gfx/bake_kit_cards.mjs --plan` | 2, existing DESIGN gate | Independent fresh output comparison 0; literal `--plan --check --out E/cards-literal-check.js` exits 2 and ignores the flag |
+| `node tools/gfx/xb10_look.mjs` | 0 | Native `--check` 0 |
+| `node tools/gfx/bake_kit_ao.mjs --sample-three --workers 1 --out js/gfx/kits/ao_sample_data.js` | 0 | Same command with `--workers 4 --check`: 0 |
+| `node tools/gfx/type_buildings.mjs --core --out E/residency-typing` | 0 | Full core typing used by residency generator |
+| `node tools/gfx/material_budget.mjs --selection used --residency reduced --types E/residency-typing/types_core.json.gz --jobs 1 --out content/gfx --evidence E/residency-evidence --index-cache E/residency-index` | 0 | Native `--check --types E/residency-typing/types_core.json.gz --jobs 1 --index-cache E/residency-index`: 0 |
+
+The selector exposed one further stale pin in `material_residency.json`, which
+consumes `cards_data.js`. A fresh, single-worker full core inventory rebuilt all
+43,919 kitted buildings in each of T3/T2/T2M/T1/T0; no prior maxima were substituted.
+Generation took 1959.39 seconds. Its native check
+uses the newly generated, source-validated cache. The sole residency delta is the
+cards source SHA; every other field and all allocation values remain identical,
+and 10/10 profile/capability configurations fit. AO was rebaked after this refresh.
+
+The plan remains byte-identical after verifying 44,056/44,056 records. Expanded
+cards change only `/sources/materials`. AO changes source identity, three lookup
+keys and payload hash while preserving numerical module payload, receiver
+geometry, atlas bytes and configuration. The look registry changes only its
+materials source digest; all eight upstream look outputs remain byte-identical to
+base, and only the registry hash changes in `look_data.js`.
+
+The renderer pin was recomputed using exactly the test's two existing import
+normalizations:
+`e253e05495abfee7e5f8689898d9c162dd73f9b2e4506ac5421b76b7adf99b2e`.
+Only that pin and the requested comment changed in `gfx_xb5b8_contract.test.mjs`;
+poles/wires/context pins and pass1/2 byte assertions remain untouched.
+Proofs: `artifact-diff.json`, `residency-refresh-diff.json`, `render-pin.json`,
+`scope.json`, `candidate-hashes.json` and the corresponding producer logs in E.
+
+### Failing first and final gates
+
+The four required files pass 60/60 on pinned base. Their unrefreshed run exits 1
+with 51 pass/9 fail, reproducing kits OFF, stale AO identity, look-source mismatch
+and renderer pin mismatch. After the complete refresh, they exit 0 with
+60 pass/0 fail/0 skip. The final named catalogue/XB3/GBRh/XB5b6/XB5b8 group plus the
+XB3R source gate exits 0 with 116 pass/0 fail/0 skip.
+
+The new regression `E/gbdccf_generated_chain.test.mjs` fails on pinned base at the
+missing procedural row; it also caught the unrefreshed cards SHA and later the
+transitive residency pin. Its final source SHA is
+`2527647522845b42956b0192e0afc497dec519a1a4e4ef98d6890831cf9a7bc4`.
+The final test passes plain Node and with the register preload (1/0/0 each).
+It checks every local residency source, cards/plan identity, actual AO validation,
+look compiler freshness and renderer provenance. It lives in E because the repo
+WRITE_SET allows only the renderer pin/comment as test edits. Its first statement
+self-loads the register, and all repository modules load dynamically.
+
+| Gate | Fix-round exit / result | Evidence in E |
+|---|---|---|
+| A0 | 0; guidance, native arm64 and both content preconditions | native-preflight.json, preconditions.json |
+| A1 | 0; source closure, narrow pin and unchanged numerical payload verified | artifact-diff.json, residency-refresh-diff.json, render-pin.json |
+| A2 | base 0, merged red 1, final 0; new regression base 1 / plain 0 / preload 0 | base-four.log, red-four.log, green-four-final.log, regression-final-*.log |
+| A3 | look 0/0, AO 0/0, residency 0/0, typing 0, plan generation 0, cards generation/check 2; independent plan/cards byte checks 0 | *-generate.log, *-check.log, independent-byte-checks.json |
+| A4 | named final 0; brand 0; i18n `--ci` 0; assets 0; selector 1 with zero remaining new named failures after source correction | named-final.log, brand-final.log, i18n-ci-final.log, assets-final.log, selector-run.log, selected-comparison.json |
+| A5 | 0; eight allowed files, only authorized test bytes, unchanged generators, whitespace and final source review | scope.json, final-review.json |
+
+The raw i18n inventory exits 1 on both trees with byte-identical output; the actual
+CI ratchet exits 0 on both. No scanner, assertion policy, capacity or budget was
+relaxed. The generated-input checks for AO, look and cards consumption are green.
+
+### Selected regression comparison
+
+The provided selector ran against the pinned base, with a 7,200-second command
+bound and `--test-timeout 900000`. It selected 673/1672
+files, full=false. Existing browser-driven selections ran headless as configured;
+own gates and the new test are Node-only. The full suite was never invoked.
+
+`TEST_SELECT pass=7249 fail=48 files=673 ms=4132519 skip=30`
+
+Exact file/name comparison records 44 named base/env matches and
+1 OWN-FIXED result. The latter is exactly
+`XB3R residency pins every local source even when CITYX is absent`: it was caught
+during the selector run, regenerated with the full core producer, and passes in
+the final 116/0/0 run. The final source-chain test also checks this pin. No new
+named failure remains after the correction. Raw selector counts are retained;
+focused final replays do not rewrite its footer.
+
+Additionally, 2 NX112 assertions rejected the uncommitted content domain
+rather than a runtime behavior. Their source guard explicitly requires
+`server/src`, `js/shared` and `content` to match tracked bytes. After committing the
+verified artifacts, both pass unchanged in `candidate-server-final-replay.log`;
+`source-clean-before-replay.json` records the prerequisite. The same final replay
+passes both injected gateway-handler checks; its remaining seeded gateway failure
+reproduces on base. These source-state corrections are recorded as RESOLVED,
+separately from base/env and the residency correction.
+
+| File with reproduced named base/env failures | Count |
+|---|---:|
+| `server/test/i1a_economy.test.js` | 1 |
+| `server/test/i1e_internal.test.js` | 1 |
+| `server/test/nx140_gateway_seq_fuzz.test.js` | 3 |
+| `tests/a10_lm_night.test.mjs` | 1 |
+| `tests/cityx_traffic_data.test.mjs` | 2 |
+| `tests/fix2fu_watchdog.test.mjs` | 3 |
+| `tests/gfx_xb2c_health_world_t1.test.mjs` | 1 |
+| `tests/gfx_xb2c_health_world_t3.test.mjs` | 1 |
+| `tests/gfx_xb5bsl_slices.test.mjs` | 1 |
+| `tests/nx78_cityx_fixture_isolation.test.mjs` | 1 |
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 4 |
+| `tests/pages/build_pages.test.mjs` | 2 |
+| `tests/pages/glb_parts.test.mjs` | 1 |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` | 3 |
+| `tests/v2/fixtures/nxjc/rendered.test.mjs` | 2 |
+| `tests/v2/g17b_cups_tab_dom.test.mjs` | 1 |
+| `tests/v2/i1e_activation.test.mjs` | 1 |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 |
+| `tests/v2/nx76_phone_fixture_ownership.test.mjs` | 8 |
+| `tests/world1_ridge_dragons.test.mjs` | 1 |
+
+Exact test names and supporting baseline logs are in `selected-comparison.json`.
+They include missing Linux `/proc`, `prlimit` and `prctl`, shared GPU-lease timeout,
+existing source-context build refusals, retained dispatch/geometry assertions,
+the gateway child RSS ceiling and minimizer checks, and the reproduced DOM race. The I1e `/proc` case also emits asynchronous errors
+and an additional process-level failure, so raw event totals and named-summary
+counts are recorded separately. Base replays preserve that diagnostic rather than
+changing runtime or fixtures.
+
+Only this job's verified descendants were signalled for stalled Linux fixtures.
+Ancestry, process birth identity, worktree/E cwd and each signal are recorded in
+`*-owned-cleanup.json`, `selector-*-cleanup.json`, `selector-*-escalation.json` and
+`base-i1e-*-cleanup.json`. The reparented base watchdog fixture uses the ancestry
+observed before the bounded runner exited plus matching birth identity and cwd.
+No process was selected by name, command line, port or base SHA; no GPU lease was
+recovered manually.
+
+### Remaining acceptance item
+
+The existing cards CLI has no working `--check`. It writes output despite the
+flag and returns 2 for the existing density-budget DESIGN gate; pinned base does
+the same. The plan CLI also ignores `--check`. Independent fresh byte comparisons
+exit 0 and all consumers pass, but they are not described as native check modes.
+The task explicitly requires a zero-exit cards `--check` while limiting edits to
+artifact outputs and forbidding generator-logic changes. A scope clarification
+for CLI-only checks was requested and remains unanswered. This strict command
+requirement is the remaining NO-GO item; inherited selector failures alone do not
+make this deliverable NO-GO. No CLI or generator logic was altered to force zero.
+
+The remaining old materials digest in `docs/gfx/rb1_cpu.json` describes the inputs
+to its recorded CPU measurement; it is not a live generated-input pin. That
+measurement record was not rewritten as evidence for different inputs.
+
+Incidental: none.
+
+STATUS: NO-GO: required cards --check exits 2; generator CLI scope remains unresolved
