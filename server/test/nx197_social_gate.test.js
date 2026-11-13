@@ -2,12 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { runRouteCensus, compareRouteGaps } from '../scripts/route_census.mjs';
 import { vnDayKey } from '../../js/shared/safety.js';
 import { bootTestServer, getJson } from './helpers/client.mjs';
 import { guest, post } from './core_util.mjs';
+
+async function censusInTemp(options = {}) {
+  const parent = process.env.NX197_EVIDENCE_DIR || os.tmpdir();
+  const actualParent = await fs.realpath(parent);
+  const fixturePath = await fs.realpath(new URL('./fixtures/nx102/', import.meta.url));
+  assert.ok(actualParent !== fixturePath && !actualParent.startsWith(fixturePath + path.sep), 'census scratch must stay outside reviewed fixtures');
+  const tmpRoot = await fs.mkdtemp(path.join(parent, 'nx102-nx197-'));
+  try { return await runRouteCensus({ ...options, tmpRoot }); }
+  finally { await fs.rm(tmpRoot, { recursive: true, force: true }); }
+}
 
 const owned = row => /^server\/src\/social\/(friends|map_pins|meet)\.js:\d+$/.test(row.source || '');
 const key = row => `${row.mode} ${row.method} ${row.template} ${row.probe}`;
@@ -41,7 +52,7 @@ test('NX197 census resolves owned eligibility gaps and retains only safety and s
   assert.equal(baseline.filter(intentional).length, 12);
   assert.equal(baseline.filter(row => row.reason === 'missing_limiter').length, 2);
   // Keep the immutable adapters unchanged: their GET policy still declares no limiter.
-  const result = await runRouteCensus(process.env.NX197_EVIDENCE_DIR ? { tmpRoot: process.env.NX197_EVIDENCE_DIR } : {});
+  const result = await censusInTemp();
   const comparison = compareRouteGaps(result.currentGaps.filter(owned), { schemaVersion: 1, gaps: baseline });
   if (process.env.NX197_EVIDENCE_DIR) await fs.writeFile(path.join(process.env.NX197_EVIDENCE_DIR,
     `${process.env.NX197_PHASE || 'final'}-census.json`), JSON.stringify(result, null, 2) + '\n');

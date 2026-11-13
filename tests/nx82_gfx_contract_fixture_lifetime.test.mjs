@@ -15,7 +15,11 @@ process.on('exit',()=>{if(owned)fs.rmSync(out,{recursive:true,force:true});});
 linuxTest('NX82 existing consumers reap workers and temporary outputs before reuse',async()=>{
  for(const file of originals){
   const row=await runFile(file,{out,label:'original-'+path.basename(file),contended,env:{NX82_SCHEDULE:'clean'}});
-  validate(row);assert.equal(reaped(row),file===originals[0]?2:file===originals[2]?21:0);
+  validate(row);
+  assert.equal(typeof row.cgroupShared,'boolean');
+  assert.ok(row.rssPeak>0,'owned process RSS was sampled');
+  assert.throws(()=>validate({...row,rssPeak:6656*1024*1024+1}),/cgroup memory budget/,'a real tree overbudget sample still fails when the cgroup is shared');
+  assert.equal(reaped(row),file===originals[0]?2:file===originals[2]?21:0);
   assert.deepEqual(row.workerEvents.filter(e=>e.kind==='overlap'),[],'consumer reused a fixture before the previous worker exited');
  }
 });
