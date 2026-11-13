@@ -386,6 +386,10 @@
       "why": "S30 reviewed bilingual experience anchors shared by game map and resident guide."
     },
     {
+      "glob": "content/schools/*.json",
+      "why": "SCHOOLS2011 school names and 20/11 banner text for js/schools"
+    },
+    {
       "glob": "content/audio/*.json",
       "required": false,
       "why": "internal audio metadata; recordings remain on pinned assets storage"

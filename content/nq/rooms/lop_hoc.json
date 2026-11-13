@@ -21,8 +21,8 @@
       "en": "Learning corner"
     },
     "corner_detail": {
-      "vi": "Cùng học, cùng chia sẻ",
-      "en": "Learn and share together"
+      "vi": "Chia sẻ",
+      "en": "Share"
     }
   },
   "palette": {
@@ -54,7 +54,7 @@
     {"id": "window_wall_2_1","side": "W","from": 4.95,"to": 6.45,"y": 3.35,"h": 0.85}
   ],
   "rects": [
-    {"id": "room_trim","prop": "shell","x": 0,"z": 0,"w": 9,"d": 7.5,"o": {"kind": "decor"}},
+    {"id": "room_trim","prop": "wall_block","x": 0,"z": 0,"w": 9,"d": 7.5,"o": {"kind": "decor"}},
     {"id": "front_chalk","prop": "blackboard","x": 1.35,"z": 0,"w": 5.2,"d": 0.3,"key": "blackboard","o": {"kind": "decor"}},
     {"id": "learning_corner","prop": "corner","x": 7.9,"z": 0,"w": 0.9,"d": 0.2,"o": {"kind": "decor"}},
     {"id": "teacher_desk","prop": "teacher_desk","x": 6.65,"z": 0.05,"w": 1.4,"d": 0.6,"o": {}},
@@ -212,7 +212,7 @@
       {"t": "box","p": [0.4300000000000001,3.43,0.7578460969082653],"s": [0.52,0.025,0.13],"m": "metal","c": "trim","ry": -120},
       {"t": "box","p": [0.42999999999999994,3.43,0.3421539030917349],"s": [0.52,0.025,0.13],"m": "metal","c": "trim","ry": -240}
     ],
-    "shell": [
+    "wall_block": [
       {"t": "box","p": [4.5,0.18,0.035],"s": [9,0.36,0.07],"m": "stucco","c": "plinth"},
       {"t": "box","p": [0.035,0.18,3.75],"s": [0.07,0.36,7.5],"m": "stucco","c": "plinth"},
       {"t": "box","p": [4.5,4.06,0.09],"s": [9,0.18,0.18],"m": "stucco","c": "trim"},

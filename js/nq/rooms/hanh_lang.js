@@ -39,9 +39,26 @@ export function buildCell({tier=1,lang='vi'}={}) {
     for (const key of instanceKeys) {
       const batch = instanced(partsAt(key,tier),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop===key)});
       batch.userData.nqPart=key;
-      if (key === 'vault') batch.traverse(o=>{if(o.isMesh)o.userData.nqCutaway=true;});
+      if (key === 'vault') batch.traverse(o=>{
+        if(!o.isMesh)return;
+        o.userData.nqCutaway=true;
+        // The kit's overlapping slabs already follow this 1.35m arch. Give
+        // their inner/outer faces continuous radial normals, retaining end caps
+        // and every vertex/triangle so smoothing costs no additional geometry.
+        const position=o.geometry.attributes.position,normal=o.geometry.attributes.normal;
+        for(let i=0;i<position.count;i++) {
+          const x=position.getX(i)-1.3,y=position.getY(i)-2.15,r=Math.hypot(x,y);
+          const dot=(normal.getX(i)*x+normal.getY(i)*y)/r;
+          if(Math.abs(normal.getZ(i))<.1 && Math.abs(dot)>.8) {
+            const side=Math.sign(dot);normal.setXYZ(i,side*x/r,side*y/r,0);
+          }
+        }
+        normal.needsUpdate=true;
+        o.material.emissive.set(CELL.palette.ceiling);o.material.emissiveIntensity=.18;
+      });
       group.add(batch);
     }
+    if(tier>=2){const fill=new THREE.HemisphereLight('#fff8e7','#f5e4be',.7);fill.userData.nqFill=true;group.add(fill);}
     const tiles = canvasTexture({width:128,height:128,tracker,draw:ctx=>{
       ctx.fillStyle='#fff9e9';ctx.fillRect(0,0,128,128);ctx.fillStyle='#d8c7a7';ctx.fillRect(2,2,60,60);ctx.fillRect(66,66,60,60);
       ctx.fillStyle='#a98c66';for(const [x,y] of [[59,59],[123,123]]) {ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();}
@@ -53,7 +70,7 @@ export function buildCell({tier=1,lang='vi'}={}) {
       sky.addColorStop(0,'#b6dce9');sky.addColorStop(.62,'#eff5df');sky.addColorStop(1,'#dfcf9f');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
       ctx.fillStyle='#f8e6b3';ctx.fillRect(0,h*.36,w,h*.3);ctx.fillStyle='#e3cc95';ctx.fillRect(0,h*.63,w,h*.04);
       ctx.fillStyle='#78a68d';for(let i=0;i<40;i++)ctx.fillRect((i+.25)*w/40,h*.43,w/90,h*.14);
-      ctx.fillStyle='#cbb581';for(let i=0;i<16;i++) {ctx.beginPath();ctx.moveTo(w/2,h*.64);ctx.lineTo(i*w/15,h);ctx.strokeStyle='#d2bd8b';ctx.stroke();}
+      ctx.fillStyle='#d2bd8b';ctx.fillRect(0,h*.67,w,h*.33);
       for(let i=0;i<8;i++) {
         const x=(i+.45)*w/8;ctx.fillStyle='#927657';ctx.fillRect(x,h*.47,w*.003,h*.22);
         ctx.fillStyle=i%2?'#82ab72':'#719b68';ctx.beginPath();ctx.ellipse(x,h*.45,w*.026,h*.18,0,0,Math.PI*2);ctx.fill();
@@ -63,14 +80,15 @@ export function buildCell({tier=1,lang='vi'}={}) {
     backdrop.userData.nqYard=true;group.add(backdrop);
     const painters=[];
     for (const r of CELL.rects.filter(r=>r.prop==='notice')) {
-      const texture=canvasTexture({width:512,height:384,tracker,draw:ctx=>{ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,512,384);}});
+      const texture=canvasTexture({width:640,height:512,tracker,draw:ctx=>{ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,640,512);}});
+      if(tier>=2){texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.anisotropy=8;}
       const ctx=texture.image.getContext('2d'), index=r.o.text;
       painters.push(()=>{
         if(disposed)return;
-        ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,512,384);ctx.textBaseline='top';ctx.fillStyle='#405a49';let y=38;
-        for(const [t,size] of [[titles[index],36],[details[index],26]]) {
+        ctx.fillStyle=CELL.palette.paper;ctx.fillRect(0,0,640,512);ctx.textBaseline='top';ctx.fillStyle='#405a49';let y=32;
+        for(const [t,size] of [[titles[index],76],[details[index],48]]) {
           ctx.font='400 '+size+'px "Be Vietnam Pro", sans-serif';
-          for(const line of uiWrap(t,444,s=>ctx.measureText(s).width)){drawUiText(ctx,line,34,y,444);y+=size*1.4;}
+          for(const line of uiWrap(t,576,s=>ctx.measureText(s).width)){drawUiText(ctx,line,32,y,576);y+=size*1.3;}
           y+=22;
         }
         texture.needsUpdate=true;
