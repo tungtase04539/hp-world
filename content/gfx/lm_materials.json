@@ -171,6 +171,7 @@
     }
   },
   "excluded": {
+    "svd_lachtray:flat": "flat-untextured",
     "svd_lachtray:stadium_seats": "uv-authored",
     "svd_lachtray:stadium_rail": "cutout-atlas",
     "svd_lachtray:stadium_concrete": "uv-authored",
