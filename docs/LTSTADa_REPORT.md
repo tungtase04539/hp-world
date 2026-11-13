@@ -146,4 +146,13 @@ A new default landmark also changes registry inventories, nearest scheduling and
 
 Seat interaction/pose/server clamp is LTSTADb. Crowd and match events remain later work. No push, deploy, restart of an existing service, install/download, paid API, child agent, credential/auth-home access or owner/visual approval is part of this delivery. Own loopback servers used ephemeral ports. Own loopback servers and all temporary detached BASE checkouts are cleaned after their gates (server-cleanup.json, server-final-cleanup.json, base-remove.log, base-final-remove.log, base-server-remove.log, base-last-remove.log). Runtime features frozen at 2026-11-13T13:26:54.175Z. Any manual fixture cleanup is limited to verified owned PID ancestry and in-job cwd, with proof in owned-watchdog-cleanup.json.
 
-STATUS: NO-GO: CITYX/R1/I1e source-pinned artifacts outside WRITE_SET; strict A1/RB census and T3 off/console acceptance unresolved
+## LTSTADaFU acceptance addendum — 2026-11-13
+
+The owner accepts the stadium implementation and the following two deviations:
+
+- RB 30026 (Google) is also removed by the surveyed site claim. The six-building census above is the accepted result; no outline or claim logic changes.
+- T3 `?lmproc=off` pixel differences are render noise: BASE self-control differs by 3,281 pixels, exceeding the 2,914-pixel BASE/HEAD difference. Dead bits are identical and both runs have no terraces or seats. T1 remains pixel-identical.
+
+The original measurements and raw failures above remain historical evidence. Source-pinned artifacts and the requested art polish are handled separately in `docs/LTSTADaFU_REPORT.md`. No stadium collision, terrace or seat API change is required for LTSTADb A0.
+
+STATUS: GO

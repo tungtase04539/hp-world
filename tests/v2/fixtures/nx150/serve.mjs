@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const sourceRoot = fileURLToPath(new URL('../../../../', import.meta.url));
-const root = process.env.NX150_STATIC_ROOT ? path.resolve(process.env.NX150_STATIC_ROOT) + path.sep : sourceRoot, port = 8177;
+const root = process.env.NX150_STATIC_ROOT ? path.resolve(process.env.NX150_STATIC_ROOT) + path.sep : sourceRoot, port = Number(process.env.NX150_PORT || 0);
 if (![sourceRoot, '/Users/macstudio/hp-world-work/jobs-out/NYEd/pinned-checkout/'].includes(root)) throw Error('unapproved static root');
 const out = process.env.NX150_EVIDENCE;
 if (!out) throw Error('NX150_EVIDENCE required');
@@ -25,4 +25,8 @@ const server = http.createServer(async (req, res) => {
 let stopped = false;
 function stop() { if (stopped) return; stopped = true; clearTimeout(timer); server.closeAllConnections(); server.close(() => log.end(() => process.exit(0))); }
 const timer = setTimeout(stop, 960000); process.once('SIGTERM', stop); process.once('SIGINT', stop);
-server.listen(port, '127.0.0.1', () => console.log('NX150 static server 127.0.0.1:8177'));
+server.listen(port, '127.0.0.1', () => {
+  const actual = server.address().port;
+  fs.writeFileSync(path.join(out, 'static-server.port'), actual + '\n');
+  console.log(`NX150 static server 127.0.0.1:${actual}`);
+});

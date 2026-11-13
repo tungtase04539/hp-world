@@ -241,7 +241,7 @@ originTest('saved origin mounts read-only with Continue and unavailable state ne
   const next=host.querySelector('.v2-origin-readonly button'); assert.equal(next.textContent,'Continue'); next.click();
   assert.deepEqual(chosen,[['bep_que',true]]); assert.deepEqual(calls,[]); stop();
   const original=facade.state; facade.state=()=>({origin:null,available:false});
-  try { const unavailable=open(); await unavailable.ready; same(start(host), null, 'control must be absent'); same(host.querySelector('.v2-origin-card'), null, 'control must be absent'); assert.ok(host.textContent.includes('Xuất thân chưa mở trên máy chủ này.')); }
+  try { const unavailable=open(); await unavailable.ready; same(start(host), null, 'control must be absent'); same(host.querySelector('.v2-origin-card'), null, 'control must be absent'); assert.ok(host.textContent.includes('Tính năng này chưa mở trong phiên chơi này.')); assert.ok(host.querySelector('[data-component="EmptyState"]')); same(host.querySelector('[data-component="LockedNote"]'),null,'unavailable is not an already-chosen origin'); }
   finally { facade.state=original; }
 }));
 

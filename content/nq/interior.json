@@ -1,5 +1,7 @@
 {
   "help": {"vi": "WASD / phím mũi tên để đi · E để tương tác", "en": "WASD / arrows to walk · E to interact"},
+  "helpTouch": {"vi": "Chạm các mũi tên để đi · Chạm nút để tương tác", "en": "Touch the arrows to walk · Touch a button to interact"},
+  "keyboardAction": {"vi": "E · {action}", "en": "E · {action}"},
   "move": {
     "left": {"vi": "Sang trái", "en": "Move left"},
     "up": {"vi": "Đi lên", "en": "Move forward"},
