@@ -115,6 +115,6 @@ Mesh roads có thể chứa median/verge/ditch, không chỉ asphalt. Ưu tiên 
 
 ## Tự duyệt và giao nhận
 
-Đã đọc lại TASK 1–6 và A0–A7. self_review.md ghi PASS/command/evidence cho từng mục. 6/6 Provides đạt, WRITE_SET đạt 11 file và không incidental; git diff --check đạt. Detached BASE đã gỡ sau khi đối chứng. Báo cáo docs và jobs-out được sao byte-identical. Code commit sẽ được ghi ngay sau bước commit; không push/deploy/merge. Không còn required FAIL của deliverable.
+Đã đọc lại TASK 1–6 và A0–A7. self_review.md ghi PASS/command/evidence cho từng mục. 6/6 Provides đạt, WRITE_SET đạt 11 file và không incidental; git diff --check đạt. Detached BASE đã gỡ sau khi đối chứng. Báo cáo docs và jobs-out được sao byte-identical. Code commit: `77ae94e0bcb4c52ba0ec2bbcf9434fa83e26b291`; không push/deploy/merge. Không còn required FAIL của deliverable.
 
 STATUS: GO
