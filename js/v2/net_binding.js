@@ -29,6 +29,8 @@ const deviceNpcAccounts=new WeakMap();
 // Existing local NPC receipts use the device character's id. Preserve that
 // storage namespace once, independently of later guest/account HUD changes.
 export function v2NpcAccount(game={}){
+  const previous=deviceNpcAccounts.get(game);
+  if(previous&&game.net?.online===true&&v2BindingEnabled(game))previous.joined=true;
   if(v2Online(game))return v2Account(game);
   const local=()=>game.net?.hudIdentity?.().playerId??'solo';
   if(!v2BindingEnabled(game))return local();

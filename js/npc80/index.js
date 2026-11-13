@@ -1,4 +1,4 @@
-import {v2Online,v2Account,v2NpcAccount} from '../v2/net_binding.js';
+import {v2Online,v2NpcAccount} from '../v2/net_binding.js';
 import {fromInterim} from '../shared/v2/npc80/convert.js';
 import {npc4Budget,chooseLOD} from '../npc4_policy.js';
 import {npcStateAt} from '../shared/v2/npc_schedule.js';
@@ -23,7 +23,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
  const stats={data:0,pool:slots.length,visible:0,near:0,mid:0,updates:0,updateCpuMs:0,selectionCpuMs:0,cap,totalCap:base.total,unavailable:null};
  const talk=createNpcTalkView({onClose:()=>{currentTalk=null;}});
  const offModal=game.ui?.registerModal?.({blocking:true,isOpen:()=>!!talk.root,close:()=>talk.close()});
- const identity=()=>v2Online(game)?v2Account(game)??null:v2NpcAccount(game);
+ const identity=()=>v2NpcAccount(game);
  const bindingMatches=()=>identity()===currentAccount&&!!v2Online(game)===currentOnline;
  const now=()=>npcInstant(game,options),raining=()=>npcRain(game,options);
  const stateFor=record=>npcStateAt(record,anchors,paths,npcTime(game,options),{raining:raining(),shelter});

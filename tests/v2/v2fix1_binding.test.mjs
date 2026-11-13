@@ -59,6 +59,7 @@ test('V2FIX1 declared server changes one generation and readiness follows accoun
   const next=await registry.whenV2Ready(f.game);
   assert.notEqual(next,first);assert.equal(next.current(),true);assert.equal(next.ports.account,'guest-a');
   assert.equal(await registry.whenV2Ready(f.game),next);
+  first.dispose();assert.equal(next.current(),true,'a retired client cannot dispose its successor');
   assert.deepEqual(f.counts(),{starts:2,stops:1,npcStops:0});assert.equal(f.game.npc80.slots[0].assigned,true);
   f.mode('online','guest-b',{emit:false});const switched=await registry.whenV2Ready(f.game);
   assert.equal(switched.ports.account,'guest-b');assert.equal(switched.current(),true);
@@ -86,6 +87,15 @@ test('V2FIX1 superseded preflight resolves the current generation without publis
   const {whenV2Ready}=await import('../../js/v2/registry.js');
   const current=await whenV2Ready(f.game);release();assert.equal(await initial,current);
   assert.equal(f.game.i1Client,current);assert.equal(current.current(),true);
+  assert.deepEqual(f.counts(),{starts:1,stops:0,npcStops:0});
+});
+
+test('V2FIX1 pending readiness follows a binding change even before any social notification',async t=>{
+  const f=fixture();t.after(()=>f.close());let release,entered;
+  const held=new Promise(resolve=>entered=resolve),fetch=f.deps.fetch;let first=true;
+  f.deps.fetch=async url=>{if(first&&String(url).endsWith('/economy.json')){first=false;entered();await new Promise(resolve=>release=resolve);}return fetch(url);};
+  const initial=startI1Client(f.game,f.deps);await held;f.game.net.cfg.v2=true;f.mode('online','late-owner',{emit:false});release();
+  const client=await initial;assert.equal(client.current(),true);assert.equal(client.ports.account,'late-owner');
   assert.deepEqual(f.counts(),{starts:1,stops:0,npcStops:0});
 });
 

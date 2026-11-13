@@ -33,8 +33,8 @@ export function startI1Client(game,deps={}){
   const npc80Options=deps.npc80Options??{...game.npc80Options};game.npc80Options=npc80Options;
   let binding,pending,cancel,disposed=false,failed=false,generation=0,offFrame=noop;
   const releases=[];
-  const stop=()=>{
-    if(disposed)return;disposed=true;cancel?.();game.npc80?.dispose?.();offFrame();
+  const stop=(pageTeardown=false)=>{
+    if(disposed)return;disposed=true;cancel?.();if(pageTeardown)game.npc80?.dispose?.();offFrame();
     for(const release of releases.splice(0).reverse())release();
     if(deps.restoreNpc80Options)deps.restoreNpc80Options();
     else if(game.npc80Options===npc80Options){if(prior)Object.defineProperty(game,'npc80Options',prior);else delete game.npc80Options;}
@@ -47,10 +47,10 @@ export function startI1Client(game,deps={}){
       if(pending)deps.registry?.resetSolo?.();
       binding=next;failed=false;game.npc80Options=npc80Options;delete npc80Options.store;delete npc80Options.http;
       pending=createGeneration(game,{...deps,npc80Options},binding,{
-        cancel:fn=>{cancel=fn;},dispose:stop,
+        cancel:fn=>{cancel=fn;},dispose:()=>{if(token===generation)stop();},
         current:()=>{if(!disposed&&!sameBinding(binding,v2Binding(game)))ensure().catch(noop);return !disposed&&token===generation;},
-      }).then(value=>{if(token!==generation)return ensure();return value;},error=>{
-        if(token!==generation)return ensure();failed=true;throw error;
+      }).then(value=>{if(token!==generation||!sameBinding(binding,v2Binding(game)))return ensure();return value;},error=>{
+        if(token!==generation||!sameBinding(binding,v2Binding(game)))return ensure();failed=true;throw error;
       });
       pending.catch(noop);
     }
@@ -60,7 +60,7 @@ export function startI1Client(game,deps={}){
   sessions.set(game,{ensure});
   bindV2Ready(game,()=>ensure(true));
   const listen=(name,fn)=>{events?.addEventListener?.(name,fn);releases.push(()=>events?.removeEventListener?.(name,fn));};
-  listen('pagehide',stop);listen('hp-game-teardown',stop);
+  listen('pagehide',()=>stop(true));listen('hp-game-teardown',()=>stop(true));
   listen('storage',()=>{ensure().catch(noop);});
   releases.push(game.net?.social?.on?.('enabled',()=>{ensure().catch(noop);})??noop);
   // The title screen can settle without a social event (Solo/unreachable).
