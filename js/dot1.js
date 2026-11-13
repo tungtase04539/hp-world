@@ -13,6 +13,7 @@ import * as wardrobe from './ui/wardrobe.js';  // D1-17a/17b — cử chỉ + t�
 import * as share from './ui/share.js';        // D1-20 — link "gặp tôi ở đây" (solo: link #khu= + nút 📍)
 import * as install from './ui/install.js';    // D1-20 — cài như app
 import * as bench from './ui/bench.js';        // D1-21 — ghế đá phía client (solo: ngồi ghế)
+import * as standSeat from './ui/stand_seat.js';
 import * as benches from './benches.js';       // D1-5 — hình ghế đá
 import * as vehfx from './vehfx.js';           // D1-23 — phản hồi xe
 import * as potholes from './potholes.js';     // D1-23 — vệt ổ gà
@@ -24,6 +25,7 @@ const MODULES = [
   ['ui/share', share],
   ['ui/install', install],
   ['ui/bench', bench],
+  ['ui/stand_seat', standSeat],
   ['benches', benches],
   ['vehfx', vehfx],
   ['potholes', potholes],

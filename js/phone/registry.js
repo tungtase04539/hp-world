@@ -5,6 +5,7 @@ import {createShellScope,renderPhoneTabs,renderHeaderAction} from './chrome.js';
 import {renderPhoneHome,phoneGameClock} from './home.js';
 import {readPhoneSummary} from './summary.js';
 import {createPhoneTray} from './tray.js';
+import {isPhoneKeyBlocked} from '../ui/phone_key_guard.js';
 const apps=new Map(),pendingBadges=new Map(),listeners=new Map(),notices=[],lastTabs=new Map();
 let host,screen,home,title,subtitle,banner,tabBar,actionButton,appHeader,tray,active=null,activeRoute=null,scope=null,backHandler=null,game=null,returnFocus;
 let releaseKeys=()=>{},syncStatus=()=>{},objective={},talent=null,stampTotal=null,renderQueued=false;
@@ -168,6 +169,7 @@ export function initPhone({game:ctx,keys}={}){
   });
   document.addEventListener('keydown',e=>{
     if(document.querySelector('dialog[open]'))return;const action=phoneKeyAction(e,!host.hidden);if(!action)return;
+    if(action!=='back'&&isPhoneKeyBlocked({document,window,isModalOpen:game?.ui?.isAnyModalOpen}))return;
     e.preventDefault();e.stopImmediatePropagation();if(action==='back')backPhone();else if(action==='home')openPhone();else openPhone(action==='wardrobe'?'wardrobe':'maps');
   },true);
   // Only fixed chrome starts a swipe: scrolling an app never navigates.

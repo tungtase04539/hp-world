@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
+import {listProcesses, descendants, processInfo} from '../../../../tools/qa/proc_tree.mjs';
 import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 
@@ -62,34 +63,23 @@ export function requireComplete(result, names) {
   assert.deepEqual(result.inventory.plans, [names.length], 'complete TAP plan');
 }
 
+const fixtureRow = ({pid,ppid,state,start,rssKiB}) =>
+  ({pid,ppid,state,birth:start,rss:rssKiB*1024});
 function proc(pid) {
-  try {
-    const base = '/proc/' + pid;
-    const stat = fs.readFileSync(base + '/stat', 'utf8').split(') ')[1].split(' ');
-    const status = fs.readFileSync(base + '/status', 'utf8');
-    return { pid, ppid: Number(stat[1]), state: stat[0], birth: stat[19],
-      rss: Number(/^VmRSS:\s+(\d+)/m.exec(status)?.[1] ?? 0) * 1024 };
-  } catch (error) {
-    if (error.code === 'ENOENT' || error.code === 'ESRCH') return null;
-    throw error;
-  }
+  const row = processInfo(pid);
+  return row ? fixtureRow(row) : null;
 }
 
 function tree(pid) {
-  const rows = [], pending = [pid], seen = new Set();
+  const rows = descendants(pid,listProcesses(),{group:false});
+  const ordered = [], pending = [pid];
   while (pending.length) {
-    const next = pending.pop();
-    if (seen.has(next)) continue;
-    seen.add(next);
-    const row = proc(next);
+    const next = pending.pop(), row = rows.get(next);
     if (!row) continue;
-    rows.push(row);
-    try {
-      const text = fs.readFileSync('/proc/' + next + '/task/' + next + '/children', 'utf8').trim();
-      if (text) pending.push(...text.split(/\s+/).map(Number));
-    } catch (error) { if (error.code !== 'ENOENT' && error.code !== 'ESRCH') throw error; }
+    rows.delete(next); ordered.push(fixtureRow(row));
+    pending.push(...[...rows.values()].filter(p => p.ppid === next).map(p => p.pid));
   }
-  return rows;
+  return ordered;
 }
 
 export function cgroup() {

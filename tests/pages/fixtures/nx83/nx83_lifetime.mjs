@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {listProcesses,terminateProcessGroup} from '../../../../tools/qa/proc_tree.mjs';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {envSkip, gitHas} from '../../../helpers/env_gate.mjs';
@@ -35,18 +36,10 @@ function cleanGit(env) {
     GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_SYSTEM: os.devNull};
 }
 function processes() {
-  const result = [];
   try {
-    for (const name of fs.readdirSync('/proc')) {
-      if (!/^\d+$/.test(name)) continue;
-      try {
-        const stat = fs.readFileSync(`/proc/${name}/stat`, 'utf8'), a = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-        result.push({pid: +name, ppid: +a[1], group: +a[2], state: a[0], start: a[19], rss: +a[21] * 4096,
-          command: fs.readFileSync(`/proc/${name}/cmdline`, 'utf8').replaceAll('\0', ' ').slice(0, 280)});
-      } catch (error) { if (!['ENOENT', 'ESRCH', 'EACCES'].includes(error.code)) throw error; }
-    }
-    return result;
-  } catch (error) { if (process.platform === 'linux') throw error; return null; }
+    return [...listProcesses({command:true}).values()].map(({pid,ppid,pgid,state,start,rssKiB,command})=>
+      ({pid,ppid,group:pgid,state,start,rss:rssKiB*1024,command:command.slice(0,280)}));
+  } catch { return null; }
 }
 function cgroup() {
   const row = {};
@@ -216,16 +209,21 @@ export async function runTest(file, expected, {evidence, mode = 'isolated', host
   } catch (error) {
     issues.push(error.stack);
   } finally {
-    if (child && !result) { const r = await reapGroup(child.pid, closed); forced ||= r.killed; }
-    if (hold && (!holdResult || (processes() || []).some(p => p.group === hold.pid))) {
-      const r = await reapGroup(hold.pid, holdClose); forced ||= r.killed;
-      issues.push(...r.remaining.map(p => 'unreaped hold pid ' + p.pid));
-    }
-    const remaining = treeFor(processes(), [child?.pid, hold?.pid], seen);
-    if (remaining.length) {
-      issues.push('owned descendants survived close');
-      const reaped = await reapKnown(seen); forced ||= reaped.killed;
-      issues.push(...reaped.remaining.map(p => 'unreaped owned pid ' + p.pid));
+    try {
+      if (child) await terminateProcessGroup(child.pid);
+      if (child && !result) { const r = await reapGroup(child.pid, closed); forced ||= r.killed; }
+      if (hold && (!holdResult || (processes() || []).some(p => p.group === hold.pid))) {
+        const r = await reapGroup(hold.pid, holdClose); forced ||= r.killed;
+        issues.push(...r.remaining.map(p => 'unreaped hold pid ' + p.pid));
+      }
+      const remaining = treeFor(processes(), [child?.pid, hold?.pid], seen);
+      if (remaining.length) {
+        issues.push('owned descendants survived close');
+        const reaped = await reapKnown(seen); forced ||= reaped.killed;
+        issues.push(...reaped.remaining.map(p => 'unreaped owned pid ' + p.pid));
+      }
+    } finally {
+      if (hold) await terminateProcessGroup(hold.pid);
     }
   }
   const text = Buffer.concat(output).toString('utf8'), inventory = tapInventory(text);

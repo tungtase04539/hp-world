@@ -15,6 +15,8 @@ const previous = JSON.parse(fs.readFileSync(path.join(out, 'browser-check.json')
 fs.writeFileSync(path.join(out, 'browser-first-attempt.json'), JSON.stringify(previous, null, 2));
 const result = { ...previous, assertions: previous.assertions.filter(x => x.pass), phases: [...previous.phases], pass: false, errors: [],
   resume: { shooterPid, at: new Date().toISOString(), browserLaunches: 0, routeAdapter: 'same source bytes; original static server temporarily paused' } };
+result.repo = repo;
+result.ports = JSON.parse(fs.readFileSync(path.join(out, 'ports.json'), 'utf8'));
 delete result.fatal; delete result.shooter; delete result.stockSummary;
 const save = () => fs.writeFileSync(path.join(out, 'browser-resume.json'), JSON.stringify(result, null, 2) + '\n');
 const check = (condition, message) => { result.assertions.push({ message, pass: !!condition }); save(); assert.ok(condition, message); };
@@ -34,12 +36,12 @@ async function phase(name, frames = 0) {
 const requests = [], types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 try {
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9225');
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${result.ports.cdp}`);
   page = browser.contexts().flatMap(ctx => ctx.pages()).find(pg => pg.url().includes('/index.html'));
   if (!page) throw Error('original game page missing');
   await page.bringToFront();
   page.on('pageerror', e => { result.errors.push(e.message); save(); });
-  await page.route('http://127.0.0.1:8177/**', async route => {
+  await page.route(`http://127.0.0.1:${result.ports.shot}/**`, async route => {
     const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
     const file = path.resolve(repo, '.' + pathname);
     if (!file.startsWith(repo + '/') || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
