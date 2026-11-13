@@ -363,32 +363,56 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   }
   function npc4LiteShadow(key) {
     return tier >= 2 && key.endsWith(':1') && [...npc4People(), ...npc4People(true)]
-      .some(p => !p.namedRef && p.model && p.modelSourceKey === key.slice(0,-1) + '0');
+      .some(p => !p.namedRef && (p.model && p.modelSourceKey === key.slice(0,-1) + '0'
+        || !p.model && p.lod !== 'hidden' && p.npc4RequestedKey === key.slice(0,-1) + '0'));
+  }
+  const npc4PendingTemplates = new Map(), npc4LoadedAt = new Map(), npc4FullBytes = new Map(), npc4UpgradeAfter = new Map();
+  const npc4RetryMs = 5000;
+  function npc4SkipUpgrade(a) {
+    const key = templateKey({ ...a, useLite: false }), until = performance.now() + npc4RetryMs;
+    a.npc4UpgradeAfter = until; npc4UpgradeAfter.set(key, until);
+    stats.upgradeSkipped = (stats.upgradeSkipped ?? 0) + 1;
+    return false;
+  }
+  function npc4ProtectedSource(key) {
+    if (tier <= 1) return sourceInUse(key);
+    // A delivered source belongs to its waiting first clone, too. The full
+    // body's lite twin remains owned throughout its residence on screen.
+    return sourceInUse(key) || npc4LiteShadow(key) || npc4PendingTemplates.has(key)
+      || [...npc4People(), ...npc4People(true)].some(p => !p.model && p.lod !== 'hidden' && p.npc4RequestedKey === key);
+  }
+  function npc4CanEvict(key) {
+    return !npc4ProtectedSource(key) && (tier <= 1 || !key.endsWith(':0')
+      || performance.now() - (npc4LoadedAt.get(key) ?? -Infinity) >= npc4RetryMs);
   }
   function npc4YieldFullSkins() {
     let changed = false;
-    for (const p of [...npc4People(), ...npc4People(true)]) if (!p.namedRef && p.model && p.modelSourceKey?.endsWith(':0')
-      && templates.has(templateKey({ ...p, useLite: true }))) {
-      if (npc4SwapSkin(p, true)) { p.npc4PressureLite = true; p.npc4QualityNear = false; changed = true; }
+    for (const [key, value] of templates) {
+      if (!key.endsWith(':0') || key.split(':')[2] !== '0'
+        || performance.now() - (npc4LoadedAt.get(key) ?? -Infinity) < npc4RetryMs) continue;
+      if (!npc4CanEvict(key)) continue;
+      disposeTemplate(value.scene); templates.delete(key); npc4LoadedAt.delete(key);
+      npc4UpgradeAfter.set(key, performance.now() + npc4RetryMs); changed = true;
     }
     return changed;
   }
   function npc4FullRoom(a) {
+    const wanted = templateKey({ ...a, useLite: false }), now = performance.now();
+    if (now < Math.max(a.npc4UpgradeAfter ?? 0, npc4UpgradeAfter.get(wanted) ?? 0)) return false;
     const people = npc4People(a.role.loop === 'ride');
-    if (!a.modelSourceKey?.endsWith(':0') && people.filter(p => !p.namedRef && p.model && p.modelSourceKey?.endsWith(':0')).length >= [2,3,5,7][tier]) return false;
-    if (npc4PendingPerson(a)) return false;
-    const wanted = templateKey({ ...a, useLite: false });
+    if (!a.modelSourceKey?.endsWith(':0') && people.filter(p => !p.namedRef && p.model && p.modelSourceKey?.endsWith(':0')).length >= [2,3,5,7][tier]) return npc4SkipUpgrade(a);
+    if (npc4PendingPerson(a)) return npc4SkipUpgrade(a);
     if (templates.has(wanted)) return templates.has(templateKey({ ...a, useLite: true }));
     if (fetching) return false;
     const lite = templates.get(templateKey({ ...a, useLite: true }));
     // At the pinned catalogue every full image has twice the lite dimensions.
     const liteBytes = lite?.npcMemory.texture ?? ((a.preset?.look ?? 0) ? 4 : 2) * 1024 * 1024;
-    const bytes = liteBytes * 4 + (lite ? 0 : liteBytes);
-    while (templates.size >= [8,10,14,16][tier] - (lite ? 0 : 1) || resident().texture + bytes > memoryLimits[tier]) {
-      const unused = [...templates.keys()].find(key => !sourceInUse(key) && !npc4LiteShadow(key));
-      if (!unused) return false;
-      disposeTemplate(templates.get(unused).scene); templates.delete(unused);
-    }
+    const bytes = (npc4FullBytes.get(wanted) ?? liteBytes * 4) + (lite ? 0 : liteBytes);
+    const pending = [...npc4PendingTemplates.values()].reduce((sum, bytes) => sum + bytes, 0);
+    // Admission never evicts: upgrades use spare slots/bytes after every
+    // resident and pending source, including an initial full body's lite twin.
+    if (templates.size + npc4PendingTemplates.size + (lite ? 1 : 2) > [8,10,14,16][tier]
+      || resident().texture + pending + bytes > memoryLimits[tier]) return npc4SkipUpgrade(a);
     return true;
   }
   function npc4SwapSkin(a, useLite) {
@@ -421,6 +445,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       // downgrade stays latched until the actor leaves the hysteresis band.
       if (a.model && !currentLite && npc4PendingPerson(a)) {
         wantedLite = true; a.npc4PressureLite = true; a.npc4QualityNear = false;
+        npc4SkipUpgrade(a);
       }
       const wantedKey = templateKey({ ...a, useLite: wantedLite });
       if (a.model) {
@@ -428,18 +453,19 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         if (a.modelSourceKey === wantedKey) return;
         if (!wantedLite && !npc4FullRoom(a)) return;
         if (templates.has(wantedKey)) { npc4SwapSkin(a, wantedLite); return; }
-        return requestBase({ ...a, useLite: wantedLite, model: null, npc4VariantOnly: true, npc4UpgradeOwner: a });
+        return requestBase({ ...a, useLite: wantedLite, model: null, npc4VariantOnly: true, npc4UpgradeOwner: wantedLite ? null : a });
       }
       a.useLite = wantedLite || !npc4FullRoom(a);
     }
     const needsLiteTwin = tier >= 2 && !a.namedRef && !a.useLite && !!a.npc4QualityLod && !a.npc4VariantOnly;
     const base = templateKey(a);
+    if (tier >= 2 && !a.model && !a.npc4VariantOnly) a.npc4RequestedKey = base;
     if(templates.has(base)){const value=templates.get(base);templates.delete(base);templates.set(base,value);return;}
     if (fetching || failures.has(base)) return;
     const startupRequest = !firstAssetAttempted;
     firstAssetAttempted = true;
     if(memoryDeferred.has(base)){
-      if(![...templates.keys()].some(key=>!sourceInUse(key)))return;
+      if(![...templates.keys()].some(npc4CanEvict))return;
       memoryDeferred.delete(base);
     }
     // One fetch/decode at a time, bounded resident sources.  A deferred source
@@ -449,12 +475,15 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     // after the texture accounting was fixed; bytes remain the hard limit.
     const cacheCap = [8,10,14,16][tier];
     if (templates.size >= cacheCap) {
-      let unused = [...templates.keys()].find(key => !sourceInUse(key) && !npc4LiteShadow(key));
-      if (!unused && tier >= 2 && !a.npc4UpgradeOwner && npc4YieldFullSkins()) unused = [...templates.keys()].find(key => !sourceInUse(key) && !npc4LiteShadow(key));
+      if (a.npc4UpgradeOwner) { npc4SkipUpgrade(a.npc4UpgradeOwner); return; }
+      let unused = [...templates.keys()].find(npc4CanEvict);
+      if (!unused && tier >= 2 && npc4YieldFullSkins()) return requestBase(a);
       if (!unused) return;
+      if (tier >= 2 && unused.endsWith(':0')) npc4UpgradeAfter.set(unused, performance.now() + npc4RetryMs);
       disposeTemplate(templates.get(unused).scene); templates.delete(unused);
     }
     fetching = true;
+    npc4PendingTemplates.set(base, (a.useLite ? 1 : 4) * ((a.preset?.look ?? 0) ? 4 : 2) * 1024 * 1024);
     try {
       const entry = catalog.assets?.[a.role.base] ?? catalog.assetSource?.[a.role.base];
       const source = entry?.variants?.find(v => v.look === (a.preset?.look ?? 0) && v.face === (a.namedRef ? 1 : 0)) ?? entry;
@@ -462,15 +491,17 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const gltf = await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));
       if (dead) { disposeTemplate(gltf.scene); return; }
       gltf.npcMemory=templateBytes(gltf.scene);
+      if (!a.useLite) npc4FullBytes.set(base, gltf.npcMemory.texture);
       while(resident().texture+gltf.npcMemory.texture>memoryLimits[tier]){
-        let unused=[...templates.keys()].find(key=>!sourceInUse(key)&&!npc4LiteShadow(key));
-        if(!unused&&tier>=2&&!a.npc4UpgradeOwner&&npc4YieldFullSkins())unused=[...templates.keys()].find(key=>!sourceInUse(key)&&!npc4LiteShadow(key));
-        if(!unused){disposeTemplate(gltf.scene);memoryDeferred.add(base);stats.memoryDeferred=(stats.memoryDeferred??0)+1;
-          if(a.npc4UpgradeOwner?.model&&a.npc4UpgradeOwner.modelSourceKey?.endsWith(':1'))stats.npc4UpgradeDeferred=(stats.npc4UpgradeDeferred??0)+1;
+        if(a.npc4UpgradeOwner||needsLiteTwin){disposeTemplate(gltf.scene);npc4SkipUpgrade(a.npc4UpgradeOwner??a);return;}
+        let unused=[...templates.keys()].find(npc4CanEvict);
+        if(!unused&&tier>=2&&npc4YieldFullSkins())continue;
+        if(!unused){disposeTemplate(gltf.scene);memoryDeferred.add(base);stats.actorDeferred=(stats.actorDeferred??0)+1;stats.memoryDeferred=(stats.memoryDeferred??0)+1;
           console.warn('[npc4] texture budget exceeded; deferring Meshy source until a resident slot is free');return;}
+        if(tier>=2&&unused.endsWith(':0'))npc4UpgradeAfter.set(unused,performance.now()+npc4RetryMs);
         disposeTemplate(templates.get(unused).scene);templates.delete(unused);
       }
-      templates.set(base, gltf); stats.modelLoads++;
+      templates.set(base, gltf); npc4LoadedAt.set(base, performance.now()); stats.modelLoads++;
     } catch (error) {
       failures.add(base); stats.modelFailures++;
       if (startupRequest) {
@@ -486,7 +517,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         console.warn('[npc4] Meshy variant unavailable; retaining the current N4 session', error);
       }
     }
-    finally { fetching = false; }
+    finally { fetching = false; npc4PendingTemplates.delete(base); }
     if (needsLiteTwin && templates.has(base) && !templates.has(templateKey({ ...a, useLite: true }))) {
       await requestBase({ ...a, useLite: true, model: null, npc4VariantOnly: true });
     }

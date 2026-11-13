@@ -7,7 +7,7 @@ const { riderContacts } = await import('../js/models_kit.js');
 const { attachHelmet } = await import('../js/helmet.js');
 const policy = await import('../js/npc4_policy.js');
 
-const source = fs.readFileSync(new URL('../js/npc4.js', import.meta.url), 'utf8');
+const source = fs.readFileSync(process.env.NPCQFIX_SOURCE ?? new URL('../js/npc4.js', import.meta.url), 'utf8');
 function section(from, to) {
   const start = source.indexOf(from), end = source.indexOf(to, start);
   assert.ok(start >= 0 && end > start, `production slice ${from}`);
@@ -16,7 +16,8 @@ function section(from, to) {
 
 // Real production cache, clone, skin, materials, rider and walker paths. Only
 // delivery, DOM canvas and work props are fake; no renderer, network or GPU.
-function harness(tier) {
+function harness(tier, variedLooks = false) {
+  let now = 0, readClock = () => now;
   const loaded = [], decoder = { async loadAsync(url) { const value = asset(url); loaded.push(value); return value; } };
   const helmetBefore = new Map();
   const helmet = (group, ...args) => {
@@ -25,11 +26,12 @@ function harness(tier) {
     helmetBefore.set(group.uuid, group.getObjectByProperty('isSkinnedMesh',true).geometry.clone());
     return attachHelmet(group, ...args);
   };
-  const run = new Function('THREE', 'tier', 'decoder', 'riderContacts', 'attachHelmet', 'policy', `
+  const run = new Function('THREE', 'tier', 'decoder', 'riderContacts', 'attachHelmet', 'policy', 'performance', 'variedLooks', `
     const actors=[],riderActors=new Map(),riderPassengers=new Map(),trafficWalkers=new Map();
     const templates=new Map(),failures=new Set(),memoryDeferred=new Set(),root=new THREE.Group();
     const stats={modelLoads:0,modelFailures:0,near:0,mid:0,far:0,total:0};
-    const catalog={assets:Object.fromEntries(Array.from({length:8},(_,i)=>{const b='P'+(i+1);return [b,{lite:'L/'+b,full:'F/'+b}];}))};
+    const catalog={assets:Object.fromEntries(Array.from({length:8},(_,i)=>{const b='P'+(i+1);return [b,{lite:'L/'+b,full:'F/'+b,
+      variants:variedLooks?[0,1,2].map(look=>({look,face:0,lite:'L/'+b+(look?'/l'+look:''),full:'F/'+b+(look?'/l'+look:'')})):undefined}];}))};
     const roles=Array.from({length:8},(_,i)=>({base:'P'+(i+1),id:'01',loop:'commute',prop:null}));
     const document={createElement:()=>({})};
     ${section('  const atlasScale=', '  const cx=')}
@@ -48,7 +50,8 @@ function harness(tier) {
       renderMeshyActor,requestBase,setModel,templateKey,releaseActor,prepareRiders,updateRiders,updateTrafficWalkers,resident,limits:memoryLimits,
       wantsLite:typeof npc4WantsLite==='function'?npc4WantsLite:null};
   `);
-  return { ...run(THREE, tier, decoder, riderContacts, helmet, policy), loaded, decoder, helmetBefore };
+  return { ...run(THREE, tier, decoder, riderContacts, helmet, policy, {now:()=>readClock()}, variedLooks), loaded, decoder, helmetBefore,
+    advance(ms) { now += ms; }, clock(fn) { readClock = fn; } };
 }
 
 function asset(url) {
@@ -85,8 +88,9 @@ function asset(url) {
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights,4));
   geometry.setIndex(Array.from({length:rows.length-2},(_,i)=>[0,i+1,i+2]).flat());
   const size = url.startsWith('F/') ? 1024 : 512;
+  const detail = /\/l[12]$/.test(url) ? size : size/2;
   const material = new THREE.MeshStandardMaterial({map:new THREE.Texture({width:size,height:size}),
-    normalMap:new THREE.Texture({width:size/2,height:size/2}),roughnessMap:new THREE.Texture({width:size/2,height:size/2})});
+    normalMap:new THREE.Texture({width:detail,height:detail}),roughnessMap:new THREE.Texture({width:detail,height:detail})});
   const mesh = new THREE.SkinnedMesh(geometry, material); scene.add(mesh); scene.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   return { scene, animations:[], url, rows };
 }
@@ -218,4 +222,119 @@ test('NPCQFIX Mode N protects all baseline bodies when full upgrades exhaust tex
   assert.ok(people.some(a=>a.modelSourceKey.endsWith(':0')),'a near actor did upgrade');
   assert.ok(people.every(a=>a.model?.visible));assert.ok(h.resident().texture<=h.limits[2]);assert.equal(h.stats.memoryDeferred??0,0);
   assert.ok(people.filter(a=>a.modelSourceKey.endsWith(':0')).length<=5);
+});
+
+test('NPCQFIXF T2 three looks and rider keep every body without 30 second reload churn',async t=>{
+  const h=harness(2,true),people=[];
+  for(const base of ['P1','P2','P6'])for(const look of [0,1,2]){
+    const a=actor(base,{id:base+'l'+look,lod:'mid',preset:{look,face:0,hair:1,identitySeed:look}});
+    people.push(a);await ready(h,a,'mid');
+  }
+  const agent={type:'bike',x:3,z:0,y:0,h:0,far:true,kind:'scooter',opt:0,audioId:2,audioRole:'V08',v:0};
+  h.prepareRiders([agent],{x:0,z:0});
+  for(let i=0;i<20;i++){h.updateRiders([agent],{x:0,z:0},.04,{x:0,z:0});await Promise.resolve();}
+  const rider=h.riderActors.get(agent);assert.ok(rider?.model?.visible,'first rider clone');
+  const firstLoads=h.loaded.length;
+  for(let frame=0;frame<750;frame++){
+    h.advance(40);
+    // Walk the near ring across identities and looks, including its four-metre
+    // hysteresis. Every baseline clone stays live while upgrades compete.
+    for(const [i,a]of people.entries()){
+      a.lod=(i+Math.floor(frame/25))%9<5?'near':'mid';
+      h.renderMeshyActor(a,a.lod,.04,frame*.04);
+      assert.ok(a.model?.visible,`actor ${a.id} visible in frame ${frame}`);
+      assert.ok(h.templates.has(a.modelSourceKey),`actor ${a.id} owns a resident source`);
+      await Promise.resolve();
+    }
+    h.updateRiders([agent],{x:0,z:0},.04,{x:0,z:0});await Promise.resolve();
+    assert.ok(rider.model?.visible,`rider visible in frame ${frame}`);
+    assert.ok(h.templates.has(rider.modelSourceKey),'rider owns a resident source');
+    assert.ok(h.resident().texture<=h.limits[2],'64 MiB hard resident bound');
+  }
+  const perSource=new Map();for(const g of h.loaded)perSource.set(g.url,(perSource.get(g.url)??0)+1);
+  assert.ok([...perSource.values()].every(n=>n<=2),`loads per actor/source <=2: ${JSON.stringify([...perSource])}; total ${firstLoads}->${h.loaded.length}`);
+  const perActor=new Map();for(const g of h.loaded){const key=g.url.slice(2);perActor.set(key,(perActor.get(key)??0)+1);}
+  assert.ok([...perActor.values()].every(n=>n<=2),`at most one lite and one full load per actor in 30 s: ${JSON.stringify([...perActor])}`);
+  assert.equal(h.stats.memoryDeferred??0,0,'skipped upgrades never defer baseline actors');
+  t.diagnostic(JSON.stringify({frames:750,actors:people.length,riders:1,loads:[firstLoads,h.loaded.length],perActor:[...perActor],stats:h.stats}));
+});
+
+test('NPCQFIXF a delivered lite source survives pressure before its first clone',async()=>{
+  const h=harness(2,true),pending=actor('P1',{useLite:true,lod:'mid'});
+  h.actors.push(pending);await h.requestBase(pending);
+  const key=h.templateKey(pending),source=h.templates.get(key);
+  for(let i=2;i<=8;i++)await h.requestBase(actor('P'+i,{useLite:true}));
+  for(const [base,look]of [['P1',1],['P1',2],['P2',1],['P2',2],['P3',1]])
+    await h.requestBase(actor(base,{useLite:true,preset:{look,face:0}}));
+  await h.requestBase(actor('P3',{useLite:true,preset:{look:2,face:0}}));
+  assert.ok(h.templates.get(key)===source,'first clone owns its delivered lite source');
+  h.setModel(pending);assert.ok(pending.model?.visible);
+  assert.ok(h.resident().texture<=64*1024*1024);
+});
+
+test('NPCQFIXF a skipped upgrade neither evicts nor retries for five seconds, including a second actor of the same base',async()=>{
+  const h=harness(2,true),a=actor('P6',{lod:'mid',preset:{look:1,face:0}});await ready(h,a,'mid');
+  for(let i=1;i<=8;i++)if(i!==6)await h.requestBase(actor('P'+i,{useLite:true}));
+  const spare=actor('P1',{useLite:true,preset:{look:2,face:0}});await h.requestBase(spare);
+  const before=[...h.templates.keys()],loads=h.loaded.length;
+  a.lod='near';h.renderMeshyActor(a,'near',.04,0);await Promise.resolve();
+  assert.deepEqual([...h.templates.keys()],before,'headroom gate cannot evict an unused source');
+  assert.equal(h.loaded.length,loads);assert.match(a.modelSourceKey,/:1$/);
+  assert.equal(h.stats.memoryDeferred??0,0);assert.equal(h.stats.actorDeferred??0,0);assert.equal(h.stats.upgradeSkipped,1);
+  // Release an unused fixture source, making room without changing the 64 MiB
+  // limit. The actor/base cooldown still applies after headroom becomes free.
+  h.templates.delete(h.templateKey(spare));
+  const b=actor('P6',{useLite:true,preset:{look:1,face:0}});h.actors.push(b);h.setModel(b);
+  h.advance(4999);
+  for(const p of [a,b])h.renderMeshyActor(p,'near',.04,4.999);
+  await Promise.resolve();assert.equal(h.loaded.length,loads);assert.match(b.modelSourceKey,/:1$/);
+  h.advance(1);
+  for(let frame=0;frame<8;frame++){h.renderMeshyActor(a,'near',.04,5);await Promise.resolve();}
+  assert.equal(h.loaded.length,loads+1,'retry becomes eligible at five seconds');
+  assert.match(a.modelSourceKey,/:0$/);assert.ok(a.model?.visible&&b.model?.visible);
+});
+
+test('NPCQFIXF an underestimated full decode keeps lite owners and records only an upgrade skip',async()=>{
+  const h=harness(2),a=actor('P6',{lod:'mid'});await ready(h,a,'mid');
+  const model=a.model,keys=[...h.templates.keys()],bytes=h.resident().texture,load=h.decoder.loadAsync;
+  h.decoder.loadAsync=async url=>{
+    const value=await load(url);
+    value.scene.traverse(o=>{if(o.material?.map)o.material.map.image={width:4096,height:4096};});
+    return value;
+  };
+  a.lod='near';
+  for(let frame=0;frame<8;frame++){h.renderMeshyActor(a,'near',.04,0);await Promise.resolve();}
+  assert.equal(a.model,model);assert.ok(model.visible);assert.deepEqual([...h.templates.keys()],keys);
+  assert.equal(h.resident().texture,bytes);assert.equal(h.stats.memoryDeferred??0,0);assert.equal(h.stats.actorDeferred??0,0);
+  assert.equal(h.stats.upgradeSkipped,1);
+  assert.equal(h.loaded.length,2,'one baseline and one rejected full decode');
+  for(let frame=0;frame<100;frame++){h.advance(40);h.renderMeshyActor(a,'near',.04,frame*.04);await Promise.resolve();}
+  assert.equal(h.loaded.length,2,'no retry inside the cooldown');
+});
+
+test('NPCQFIXF a yield crossing its grace boundary admits the waiting lite body',async()=>{
+  const h=harness(2,true);await h.requestBase(actor('P8',{useLite:false}));
+  for(const [base,look]of [['P1',1],['P1',2],['P2',1],['P2',2],['P3',1],['P3',2],['P6',1]]){
+    const a=actor(base,{useLite:true,lod:'mid',preset:{look,face:0}});h.actors.push(a);await h.requestBase(a);h.setModel(a);
+  }
+  let reads=0;h.clock(()=>++reads===1?4999:5000);
+  const waiting=actor('P6',{useLite:true,lod:'mid'});h.actors.push(waiting);
+  await h.requestBase(waiting);h.setModel(waiting);
+  assert.ok(waiting.model?.visible,'a just-freed slot must not defer the baseline clone');
+  assert.equal(h.stats.actorDeferred??0,0);assert.equal(h.stats.memoryDeferred??0,0);
+  assert.ok(h.resident().texture<=h.limits[2]);
+});
+
+test('NPCQFIXF a yield crossing its grace boundary frees a cache slot for the first clone',async()=>{
+  const h=harness(2);await h.requestBase(actor('P8',{useLite:false}));
+  for(let i=0;i<13;i++){
+    const a=actor('P'+(i%7+1),{useLite:true,lod:'mid',preset:{look:Math.floor(i/7),face:0}});
+    h.actors.push(a);await h.requestBase(a);h.setModel(a);
+  }
+  assert.equal(h.templates.size,14);
+  let reads=0;h.clock(()=>++reads===1?4999:5000);
+  const waiting=actor('P8',{useLite:true,lod:'mid'});h.actors.push(waiting);
+  await h.requestBase(waiting);h.setModel(waiting);
+  assert.ok(waiting.model?.visible,'a just-freed cache slot must admit its baseline clone');
+  assert.equal(h.templates.size,14);assert.equal(h.stats.memoryDeferred??0,0);
 });
