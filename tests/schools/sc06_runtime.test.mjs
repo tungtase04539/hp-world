@@ -37,16 +37,16 @@ function schools(cluster = false) {
   });
 }
 function documentStub() {
-  const listeners = new Map(), fontListeners = new Set(), canvases = [];
+  const listeners = new Map(), fontListeners = new Set(), canvases = [], texts = [];
   const face = {family:'Be Vietnam Pro',weight:'700',status:'loaded',unicodeRange:'U+0000-FFFF'};
   const fonts = {load:async()=>[face], [Symbol.iterator]:function*(){yield face;},
     addEventListener:(_type,fn)=>fontListeners.add(fn),removeEventListener:(_type,fn)=>fontListeners.delete(fn)};
-  return {listeners,fontListeners,canvases,fonts,
+  return {listeners,fontListeners,canvases,texts,fonts,
     addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},
     removeEventListener(type,fn){listeners.get(type)?.delete(fn);},
     createElement(tag){
       assert.equal(tag,'canvas');
-      const target = {font:'',measureText(s){const px=Number.parseFloat(this.font.replace(/^700\s+/,''))||32;
+      const target = {font:'',fillText(text){texts.push({canvas,text});},measureText(s){const px=Number.parseFloat(this.font.replace(/^700\s+/,''))||32;
         return {width:s.length*px*.52,actualBoundingBoxAscent:px*.72,actualBoundingBoxDescent:px*.17};}};
       const ctx = new Proxy(target,{get:(o,k)=>k in o ? o[k] : ()=>{}});
       const canvas={width:0,height:0,getContext:()=>ctx};canvases.push(canvas);return canvas;
@@ -115,6 +115,30 @@ test('SC06 red: residency follows the player',()=>{
   const f=setup();try{Object.assign(f.viewer,f.rows[3].gate);tickN(f);
     assert.ok(f.h.stats().resident>=1,'player at a school gate must have that school resident');
   }finally{f.h.dispose();}
+});
+
+test('CIFIX64 SC06 registered fixtures paint school names and ceremony text',async()=>{
+  for(const tier of [0,3]){
+    const f=setup(tier);
+    try{
+      const names=f.deps.names,decor=f.deps.decorTable;
+      assert.ok(Object.isFrozen(names));assert.ok(Object.isFrozen(decor));
+      const snapshot=JSON.stringify({names,decor});
+      for(let i=0;i<8;i++)await Promise.resolve();
+      f.setNow(midnight);tickN(f);
+      const signCanvas=f.scene.getObjectByName('lmp_school_signs').material.map.image;
+      const signTexts=f.doc.texts.filter(row=>row.canvas===signCanvas).map(row=>row.text);
+      assert.ok(signTexts.length>0,'font-ready resident schools must paint their names');
+      for(const id of f.h.resident())assert.ok(signTexts.includes(names[id].vi),id+' must paint its supplied name');
+      const captionCanvas=f.scene.getObjectByName('lmp_school_decor_banner').material.map.image;
+      const captions=f.doc.texts.filter(row=>row.canvas===captionCanvas).map(row=>row.text);
+      assert.ok(captions.length>0,'ceremony text must reach the decor canvas');
+      for(const text of captions)assert.equal(text,decor.banner.vi.normalize('NFC').toLocaleUpperCase('vi'));
+      assert.equal(f.deps.names,names);assert.equal(f.deps.decorTable,decor);
+      assert.equal(JSON.stringify({names,decor}),snapshot,'painting must preserve the supplied tables');
+      checkBudgets(f,tier);
+    }finally{f.h.dispose();}
+  }
 });
 
 test('SC06 public contracts and missing dependency diagnostics',()=>{
