@@ -2,6 +2,7 @@ await import('./register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
+const {fileURLToPath}=await import('node:url');
 const path=await import('node:path');
 const {buildRoadNet}=await import('../../js/roadnet.js');
 const {ROADS_DT}=await import('../../js/mapdata.js');
@@ -127,6 +128,6 @@ test('TRSIG no static decorative signal palette or w4Traffic helper survives out
   const root=new URL('../../js/',import.meta.url),findings=[];
   const walk=dir=>{for(const e of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,e.name);if(e.isDirectory())walk(file);else if(e.name.endsWith('.js')&&e.name!=='traffic_signals.js'){
     const text=fs.readFileSync(file,'utf8');text.split('\n').forEach((line,i)=>{if(/0xd8342b|0xe6b422|0x33a852|w4Traffic\(/i.test(line))findings.push(`${file}:${i+1}`);});
-  }}};walk(new URL(root).pathname);
+  }}};walk(fileURLToPath(root));
   assert.deepEqual(findings,[]);
 });
