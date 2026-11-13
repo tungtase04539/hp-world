@@ -4,6 +4,7 @@ auditResult: FAIL
 
 Coverage: INCOMPLETE. Product overflow findings remain audit findings; no runtime or CSS change is included.
 
+Note: evidence paths below (/Users/macstudio/hp-world-work/jobs-out/NYBhF/...) live on the Mac Studio; relative to the archive they are jobs-out/NYBhF/. The event-banner row is blocked by timing (next K4 window 2026-11-13 07:46 UTC), not by a missing UI path; a later pass can capture it.
 - Source SHA: `f81fcd279161af6c182f9f81cb4a59d8ed4a85ea`.
 - Native renderer: ANGLE Metal hardware; exact driver string retained in matrix.json.
 - Machine/browser: {"platform":"darwin","arch":"arm64","os":"27.2.0","cpu":"native arm64; exact CPU descriptor retained in matrix.json","node":"v24.22.2"} / 157.0.8103.51.
