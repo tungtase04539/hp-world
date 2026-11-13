@@ -1,3 +1,9 @@
+## 2026-11-14 V2FIX1FU — origin chưa mở không dò lại HTTP
+
+- `/v1/origin` trả 404 khi Quest3 bị tắt, dù binding v2 là server. Dùng `net.quest3.enabled() === false` để trả trạng thái `server_origin_unavailable` ngay tại client; host cũ không có accessor và capability true vẫn dùng API cũ. Không dò route để xác định capability.
+- First-hour và điện thoại không refresh origin đã có `available:false`; origin chưa mở dùng kit EmptyState, không dùng thẻ “đã chọn”. First-hour vẫn đọc state chưa biết và thử lại lỗi tạm thời; không đổi thứ tự commit của API origin. Chữ unavailable đã có helper `text(vi,en)` trong base V2FIX1 merge.
+- Bằng chứng điện thoại cần kiểm `elementFromPoint` trên nội dung app trước chụp; đóng prompt xoay ngang qua nút chơi dọc và mở detent Full. Xem `docs/V2FIX1FU_REPORT.md` và ảnh 390×844/DPR3 trong jobs-out/V2FIX1FU.
+
 ## 2026-11-13 CIFIX68 — NQ15 đã được nối đồng bộ trước dispatch
 
 - Đúng lệnh CI `node --test --test-concurrency=1 tests/nq/nq15_sync.test.mjs` đã đạt 29/0/0 trên base ghim `11122f1d4be9bf832e9c150bca0ff5c97d86fc29`. NQ15 chỉ thêm loader; glue cũ nhận module namespace nhưng không gọi `createNqSync`. NQ15FU `77b5548c` đã nối factory, bus/pull và vòng đời trước job; không sửa lại runtime hoặc test đích đang xanh.
