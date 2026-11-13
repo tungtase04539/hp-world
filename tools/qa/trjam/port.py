@@ -15,7 +15,7 @@ def main():
     parser.add_argument('--root', default=str(pathlib.Path(__file__).resolve().parents[3]))
     args, remaining = parser.parse_known_args()
     root = pathlib.Path(args.root).resolve()
-    out = pathlib.Path(os.environ.get('OUT', '/Users/macstudio/hp-world-work/jobs-out/TRJAM')).resolve()
+    out = pathlib.Path(os.environ.get('OUT', '/Users/macstudio/hp-world-work/jobs-out/TRJAMR')).resolve()
     inputs = pathlib.Path(os.environ.get('INPUT', str(out / 'in/TRJAM-in'))).resolve()
     work = out / 'work'
     work.mkdir(parents=True, exist_ok=True)
