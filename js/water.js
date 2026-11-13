@@ -356,7 +356,10 @@ vec3 wlakeNeighbourColour(vec2 uv, vec3 fallback) {
     float w = (x==0?1.0-fx:fx)*(y==0?1.0-fy:fy)*tap.a;
     sum += tap.rgb*w; weight += w;
   }
-  if (weight > 0.0001) return sum/max(weight,0.0001);
+  // Normalizing a vanishing bilinear support alone changes colour abruptly
+  // when its last dry texel leaves the footprint. Fade to the wider estimate.
+  float localWeight=weight;
+  vec3 localGround=sum/max(weight,0.0001);
   sum=vec3(0.0); weight=0.0;
   for (int y=-1; y<=1; y++) for (int x=-1; x<=1; x++) {
     vec4 tap = texture2D(tWlakeNeighbour, vec2(uv.x+float(x)*2.0*uWlakeNeighbourTexel.x, uv.y+float(y)*2.0*uWlakeNeighbourTexel.y));
@@ -365,7 +368,7 @@ vec3 wlakeNeighbourColour(vec2 uv, vec3 fallback) {
   }
   if (weight < 0.0001) return fallback;
   vec3 ground = sum/max(weight,0.0001);
-  return ground;
+  return mix(ground,localGround,smoothstep(0.1,0.9,localWeight));
 }
 vec3 wlakeGroundColour(vec3 original, vec3 neighbour, float d, vec2 p) {
   float handoff = smoothstep(13.0, 21.0, d);
