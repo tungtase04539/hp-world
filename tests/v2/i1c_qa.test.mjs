@@ -62,7 +62,7 @@ test('I1c CDP adapter retains launcher arguments and releases only its own hooks
   assert.equal(defaultOut('tour').endsWith(path.join('hp-qa','tour')),true);
   let closed=0,connected=0;const events=new Map();
   const screenshot=async()=>Buffer.from('png');
-  const page={url:()=> 'http://127.0.0.1:8177/index.html?quality=lite',context:()=>({close(){closed++;}}),
+  const page={url:()=> 'http://127.0.0.1:8177/index.html?quality=lite&v2=0',context:()=>({close(){closed++;}}),
     on:(e,f)=>events.set(e,f),off:e=>events.delete(e),setViewportSize:async()=>{},waitForFunction:async()=>{},
     evaluate:async()=>({tier:1,gpu:'CPU'}),screenshot};
   const browser={contexts:()=>[{pages:()=>[page]}],close(){closed++;}};

@@ -59,7 +59,7 @@ test('G12 same-account online/solo transitions rebind before talk and never reta
  }finally{result.npcs.npc80.dispose();globalThis.document=old.document;location.search=old.search;registry.init({v2:{search:'?v2=0'}});}
 });
 test('G12 flag off creates no NPC80 bridge/hooks/fetch; failed enabled content leaves free play and explicit unavailable state',async()=>{
- const old={document:globalThis.document,search:location.search,fetch:globalThis.fetch};globalThis.document=createDom();location.search='';let fetched=0;globalThis.fetch=async()=>{fetched++;return {ok:false};};
+ const old={document:globalThis.document,search:location.search,fetch:globalThis.fetch};globalThis.document=createDom();location.search='?v2=0';let fetched=0;globalThis.fetch=async()=>{fetched++;return {ok:false};};
  try{
   const w=world(),scene=new THREE.Scene(),off=buildNPCs(scene,w,1588);assert.equal(off.npcs.npc80,undefined);
   hooks.emit('worldReady',{});hooks.emit('rendered');hooks.emit('frame',.016,0,{});await turns();assert.equal(fetched,0);

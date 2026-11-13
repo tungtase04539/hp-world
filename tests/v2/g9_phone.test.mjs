@@ -23,7 +23,7 @@ test('G9 garage opens Fleet only after the resolved v2 flag; all legacy garage c
   const net = { economyAccountId: () => 'g9-garage', economy: async (method, body) => { if (method === 'POST') posts.push(body); return { ok: true, data: state }; } };
   try {
     for (const enabled of [false, true, false]) {
-      v2.init({ v2: { search: enabled ? '?v2=1' : '' } });
+      v2.init({ v2: { search: enabled ? '?v2=1' : '?v2=0' } });
       app.mount(host, { lang: 'en', net, game: { v2 }, openApp: id => open.push(id) }, { page: 'garage' });
       await flush();
       const buttons = host.descendants().filter(node => node.tagName === 'BUTTON');

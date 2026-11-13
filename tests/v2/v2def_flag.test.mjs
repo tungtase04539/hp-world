@@ -107,6 +107,9 @@ test('V2DEF real solo boot adds v2 state and preserves legacy progress for the o
     claims: { 'saved.reward': true }, entitlements: ['shirt.saved'], outfit: { shirt: 'shirt.saved' },
     pos: { x: 12, y: 3, z: -7 }, jobs: { shipper: { xp: 123 } },
   }).ok, true);
+  storage.setItem('hp3d.rp', JSON.stringify({ outfit: 1, prop: 0 }));
+  storage.setItem('hp3d.lastPos', JSON.stringify({ x: 12, z: -7, t: now() }));
+  const legacyEntries = new Map(values);
   const before = structuredClone(createTutorialSolo({ storage, now }).state);
   const { tables } = await createI1Content({ fetch: async input => new Response(fs.readFileSync(new URL(input))) }).preflight();
   const registry = createV2Registry();
@@ -125,6 +128,7 @@ test('V2DEF real solo boot adds v2 state and preserves legacy progress for the o
     assert.ok([...values.keys()].some(key => key !== SOLO_SAVE_KEY), 'v2 has an additive durable store');
     const oldReader = createTutorialSolo({ storage, now });
     for (const [key, value] of Object.entries(before)) assert.deepEqual(oldReader.state[key], value, `legacy ${key}`);
+    for (const [key, value] of legacyEntries) if (key !== SOLO_SAVE_KEY) assert.equal(storage.getItem(key), value, `legacy storage ${key}`);
     assert.deepEqual(game.pState.pos, before.pos);
   } finally { solo.dispose(); }
 });

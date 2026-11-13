@@ -7,7 +7,7 @@ else globalThis.location = { search: '?v2=0' };
 const { PHO_MODE, gameClockRequested, loadGameClock, loadedGameClock, phoClockCopy, vnHour, loadTimeMode } = await import('../../js/game_time.js');
 import * as m from '../../js/shared/v2/clock.js';
 import { isV2Enabled } from '../../js/v2/registry.js';
-import { createWeatherSchedule, weatherScheduleOptions, HOLDS, seasonAt } from '../../js/weather.js';
+const { createWeatherSchedule, weatherScheduleOptions, HOLDS, seasonAt } = await import('../../js/weather.js');
 import { createSoloLife } from '../../js/life_solo.js';
 import { LIFE_POINTS, DRINKS, LAP_POINTS, morning } from '../../js/shared/life.js';
 import { CHECKINS } from '../../js/shared/life2.js';
@@ -255,7 +255,7 @@ test('G1 graphics picker binds the legacy path and hides only its own label/note
   const values = new Map([['hp3d.timeMode.v1','fast']]);
   try {
     globalThis.localStorage = { getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v) };
-    for (const [search,pho,matching] of [['',false,true],['?v2=1',true,true],['?v2=1',true,false]]) {
+    for (const [search,pho,matching] of [['?v2=0',false,true],['?v2=1',true,true],['?v2=1',true,false]]) {
       let controlEvents=0, windowEvents=0;
       const note={hidden:false,matches:s=>matching&&s==='p.pc-muted'},label={hidden:false,nextElementSibling:note};
       const control={value:'',closest:s=>s==='label'?label:null,addEventListener:()=>controlEvents++};

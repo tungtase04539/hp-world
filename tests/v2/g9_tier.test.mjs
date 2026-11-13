@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../net/register.mjs');
+globalThis.location.search = '?v2=0';
 const THREE = await import('three');
 const economy = await import('../../js/shared/economy.js');
 const { init } = await import('../../js/v2/registry.js');
@@ -50,7 +51,7 @@ test('G9 tier decode preserves legacy appearance with clear bits, and the entire
 });
 
 function render(t, enabled, tiers, car = false, far = false) {
-  init({ v2: { search: enabled ? '?v2=1' : '' } });
+  init({ v2: { search: enabled ? '?v2=1' : '?v2=0' } });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 16 / 9, .3, 3000);
   camera.position.set(0, 10, 20); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
   const remote = createRemoteAvatars({ scene, camera, tier: 3 });
