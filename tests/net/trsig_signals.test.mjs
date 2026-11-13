@@ -131,3 +131,12 @@ test('TRSIG no static decorative signal palette or w4Traffic helper survives out
   }}};walk(fileURLToPath(root));
   assert.deepEqual(findings,[]);
 });
+
+test('TRSIGFU QA captures a 12 metre lane view past the parked car with coach disabled',async()=>{
+  const {execFileSync}=await import('node:child_process');
+  const runner=fileURLToPath(new URL('../../tools/qa/trsig/shots_regression.mjs',import.meta.url));
+  const output=execFileSync(process.execPath,['--experimental-vm-modules',runner,
+    ...(process.env.TRSIGFU_SHOTS_SOURCE?[process.env.TRSIGFU_SHOTS_SOURCE]:[])],
+  {cwd:fileURLToPath(new URL('../../',import.meta.url)),encoding:'utf8',timeout:30000,stdio:['ignore','pipe','pipe']});
+  assert.match(output,/TRSIGFU_SHOTS_REGRESSION .* PASS/);
+});
