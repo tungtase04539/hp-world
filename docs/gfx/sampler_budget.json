@@ -1,0 +1,6511 @@
+{
+  "schema": "hp.gfx.sampler-budget/1",
+  "headroom": 2,
+  "limits": {
+    "fragment": 16,
+    "vertex": 16,
+    "combined": 32
+  },
+  "programs": {
+    "card": {
+      "T3": {
+        "1": {
+          "vertex": 2,
+          "fragment": 14,
+          "combined": 16
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 16,
+          "combined": 18
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 20,
+          "combined": 22
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 2,
+          "fragment": 13,
+          "combined": 15
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 15,
+          "combined": 17
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 19,
+          "combined": 21
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 2,
+          "fragment": 11,
+          "combined": 13
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 13,
+          "combined": 15
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 17,
+          "combined": 19
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 7,
+          "fragment": 10,
+          "combined": 17
+        },
+        "2": {
+          "vertex": 7,
+          "fragment": 12,
+          "combined": 19
+        },
+        "4": {
+          "vertex": 7,
+          "fragment": 16,
+          "combined": 23
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 2,
+          "fragment": 5,
+          "combined": 7
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 6,
+          "combined": 8
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 8,
+          "combined": 10
+        }
+      }
+    },
+    "lod2": {
+      "T3": {
+        "1": {
+          "vertex": 2,
+          "fragment": 12,
+          "combined": 14
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 12,
+          "combined": 14
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 12,
+          "combined": 14
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 2,
+          "fragment": 11,
+          "combined": 13
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 11,
+          "combined": 13
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 11,
+          "combined": 13
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 2,
+          "fragment": 9,
+          "combined": 11
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 9,
+          "combined": 11
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 9,
+          "combined": 11
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 7,
+          "fragment": 8,
+          "combined": 15
+        },
+        "2": {
+          "vertex": 7,
+          "fragment": 8,
+          "combined": 15
+        },
+        "4": {
+          "vertex": 7,
+          "fragment": 8,
+          "combined": 15
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 2,
+          "fragment": 3,
+          "combined": 5
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 3,
+          "combined": 5
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 3,
+          "combined": 5
+        }
+      }
+    },
+    "xb3_opaque": {
+      "T3": {
+        "1": {
+          "vertex": 4,
+          "fragment": 16,
+          "combined": 20
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 16,
+          "combined": 20
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 16,
+          "combined": 20
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 4,
+          "fragment": 15,
+          "combined": 19
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 15,
+          "combined": 19
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 15,
+          "combined": 19
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 4,
+          "fragment": 11,
+          "combined": 15
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 11,
+          "combined": 15
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 11,
+          "combined": 15
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 9,
+          "fragment": 10,
+          "combined": 19
+        },
+        "2": {
+          "vertex": 9,
+          "fragment": 10,
+          "combined": 19
+        },
+        "4": {
+          "vertex": 9,
+          "fragment": 10,
+          "combined": 19
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 4,
+          "fragment": 5,
+          "combined": 9
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 5,
+          "combined": 9
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 5,
+          "combined": 9
+        }
+      }
+    },
+    "xb3_cut": {
+      "T3": {
+        "1": {
+          "vertex": 4,
+          "fragment": 16,
+          "combined": 20
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 16,
+          "combined": 20
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 16,
+          "combined": 20
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 4,
+          "fragment": 15,
+          "combined": 19
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 15,
+          "combined": 19
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 15,
+          "combined": 19
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 4,
+          "fragment": 11,
+          "combined": 15
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 11,
+          "combined": 15
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 11,
+          "combined": 15
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 9,
+          "fragment": 10,
+          "combined": 19
+        },
+        "2": {
+          "vertex": 9,
+          "fragment": 10,
+          "combined": 19
+        },
+        "4": {
+          "vertex": 9,
+          "fragment": 10,
+          "combined": 19
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 4,
+          "fragment": 5,
+          "combined": 9
+        },
+        "2": {
+          "vertex": 4,
+          "fragment": 5,
+          "combined": 9
+        },
+        "4": {
+          "vertex": 4,
+          "fragment": 5,
+          "combined": 9
+        }
+      }
+    },
+    "kit_emit": {
+      "T3": {
+        "1": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "2": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        },
+        "4": {
+          "vertex": 2,
+          "fragment": 2,
+          "combined": 4
+        }
+      }
+    },
+    "kit_depth": {
+      "T3": {
+        "1": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "2": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "4": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "2": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "4": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "2": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "4": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "2": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "4": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "2": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        },
+        "4": {
+          "vertex": 1,
+          "fragment": 0,
+          "combined": 1
+        }
+      }
+    },
+    "street_lettering": {
+      "T3": {
+        "1": {
+          "vertex": 0,
+          "fragment": 10,
+          "combined": 10
+        },
+        "2": {
+          "vertex": 0,
+          "fragment": 10,
+          "combined": 10
+        },
+        "4": {
+          "vertex": 0,
+          "fragment": 10,
+          "combined": 10
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 0,
+          "fragment": 9,
+          "combined": 9
+        },
+        "2": {
+          "vertex": 0,
+          "fragment": 9,
+          "combined": 9
+        },
+        "4": {
+          "vertex": 0,
+          "fragment": 9,
+          "combined": 9
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 0,
+          "fragment": 7,
+          "combined": 7
+        },
+        "2": {
+          "vertex": 0,
+          "fragment": 7,
+          "combined": 7
+        },
+        "4": {
+          "vertex": 0,
+          "fragment": 7,
+          "combined": 7
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 5,
+          "fragment": 6,
+          "combined": 11
+        },
+        "2": {
+          "vertex": 5,
+          "fragment": 6,
+          "combined": 11
+        },
+        "4": {
+          "vertex": 5,
+          "fragment": 6,
+          "combined": 11
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 0,
+          "fragment": 2,
+          "combined": 2
+        },
+        "2": {
+          "vertex": 0,
+          "fragment": 2,
+          "combined": 2
+        },
+        "4": {
+          "vertex": 0,
+          "fragment": 2,
+          "combined": 2
+        }
+      }
+    },
+    "city_pbr": {
+      "T3": {
+        "1": {
+          "vertex": 3,
+          "fragment": 16,
+          "combined": 19
+        },
+        "2": {
+          "vertex": 3,
+          "fragment": 16,
+          "combined": 19
+        },
+        "4": {
+          "vertex": 3,
+          "fragment": 16,
+          "combined": 19
+        }
+      },
+      "T2": {
+        "1": {
+          "vertex": 3,
+          "fragment": 15,
+          "combined": 18
+        },
+        "2": {
+          "vertex": 3,
+          "fragment": 15,
+          "combined": 18
+        },
+        "4": {
+          "vertex": 3,
+          "fragment": 15,
+          "combined": 18
+        }
+      },
+      "T2M": {
+        "1": {
+          "vertex": 3,
+          "fragment": 11,
+          "combined": 14
+        },
+        "2": {
+          "vertex": 3,
+          "fragment": 11,
+          "combined": 14
+        },
+        "4": {
+          "vertex": 3,
+          "fragment": 11,
+          "combined": 14
+        }
+      },
+      "T1": {
+        "1": {
+          "vertex": 8,
+          "fragment": 10,
+          "combined": 18
+        },
+        "2": {
+          "vertex": 8,
+          "fragment": 10,
+          "combined": 18
+        },
+        "4": {
+          "vertex": 8,
+          "fragment": 10,
+          "combined": 18
+        }
+      },
+      "T0": {
+        "1": {
+          "vertex": 3,
+          "fragment": 5,
+          "combined": 8
+        },
+        "2": {
+          "vertex": 3,
+          "fragment": 5,
+          "combined": 8
+        },
+        "4": {
+          "vertex": 3,
+          "fragment": 5,
+          "combined": 8
+        }
+      }
+    }
+  },
+  "variants": {
+    "off": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 3,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 3,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 3,
+            "combined": 6
+          }
+        }
+      }
+    },
+    "sky": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          }
+        }
+      }
+    },
+    "light": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 15,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 19,
+            "combined": 21
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 14,
+            "combined": 16
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 18,
+            "combined": 20
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 16,
+            "combined": 18
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 15,
+            "combined": 17
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 3,
+            "combined": 7
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 8,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 8,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 8,
+            "combined": 8
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 0,
+            "fragment": 5,
+            "combined": 5
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 5,
+            "combined": 5
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 5,
+            "combined": 5
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 12,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 12,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 12,
+            "combined": 15
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 11,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 11,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 11,
+            "combined": 14
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 3,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 3,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 3,
+            "combined": 6
+          }
+        }
+      }
+    },
+    "sky,light": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 14,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 16,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 20,
+            "combined": 22
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 15,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 19,
+            "combined": 21
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 17,
+            "combined": 19
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 16,
+            "combined": 18
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 13,
+            "combined": 17
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 13,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 13,
+            "combined": 17
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 13,
+            "combined": 17
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 13,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 13,
+            "combined": 17
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 12,
+            "combined": 16
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 10,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 10,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 10,
+            "combined": 10
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 7,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 7,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 7,
+            "combined": 7
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 13,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 13,
+            "combined": 16
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 13,
+            "combined": 16
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 12,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 12,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 12,
+            "combined": 15
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 10,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 10,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 10,
+            "combined": 13
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          }
+        }
+      }
+    },
+    "weather": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 12,
+            "combined": 15
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 8,
+            "combined": 12
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 2,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 2,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 2,
+            "combined": 3
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 8,
+            "combined": 11
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 6,
+            "combined": 9
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 6,
+            "combined": 10
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          }
+        }
+      }
+    },
+    "sky,weather": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 7,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 13,
+            "combined": 16
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 5,
+            "fragment": 7,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 5,
+            "fragment": 7,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 5,
+            "fragment": 7,
+            "combined": 12
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 9,
+            "combined": 13
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 5,
+            "fragment": 7,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 5,
+            "fragment": 7,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 5,
+            "fragment": 7,
+            "combined": 12
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 3,
+            "combined": 3
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 3,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 3,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 3,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 9,
+            "combined": 12
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 7,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 7,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 7,
+            "combined": 10
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 7,
+            "combined": 11
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          }
+        }
+      }
+    },
+    "light,weather": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 15,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 19,
+            "combined": 21
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 14,
+            "combined": 16
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 18,
+            "combined": 20
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 16,
+            "combined": 18
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 7,
+            "fragment": 9,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 7,
+            "fragment": 11,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 7,
+            "fragment": 15,
+            "combined": 22
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 4,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 7,
+            "combined": 9
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 10,
+            "combined": 12
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 7,
+            "fragment": 7,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 7,
+            "fragment": 7,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 7,
+            "fragment": 7,
+            "combined": 14
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 14,
+            "combined": 18
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 14,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 14,
+            "combined": 18
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 9,
+            "fragment": 9,
+            "combined": 18
+          },
+          "2": {
+            "vertex": 9,
+            "fragment": 9,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 9,
+            "fragment": 9,
+            "combined": 18
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 14,
+            "combined": 18
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 14,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 14,
+            "combined": 18
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 10,
+            "combined": 14
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 9,
+            "fragment": 9,
+            "combined": 18
+          },
+          "2": {
+            "vertex": 9,
+            "fragment": 9,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 9,
+            "fragment": 9,
+            "combined": 18
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 4,
+            "combined": 8
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 8,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 8,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 8,
+            "combined": 8
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 6,
+            "combined": 6
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 5,
+            "fragment": 5,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 5,
+            "fragment": 5,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 5,
+            "fragment": 5,
+            "combined": 10
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 1,
+            "combined": 1
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 15,
+            "combined": 18
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 15,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 15,
+            "combined": 18
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 14,
+            "combined": 17
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 14,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 14,
+            "combined": 17
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 10,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 10,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 10,
+            "combined": 13
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 8,
+            "fragment": 9,
+            "combined": 17
+          },
+          "2": {
+            "vertex": 8,
+            "fragment": 9,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 8,
+            "fragment": 9,
+            "combined": 17
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 4,
+            "combined": 7
+          }
+        }
+      }
+    },
+    "sky,light,weather": {
+      "card": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 14,
+            "combined": 16
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 16,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 20,
+            "combined": 22
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 15,
+            "combined": 17
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 19,
+            "combined": 21
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 13,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 17,
+            "combined": 19
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 7,
+            "fragment": 10,
+            "combined": 17
+          },
+          "2": {
+            "vertex": 7,
+            "fragment": 12,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 7,
+            "fragment": 16,
+            "combined": 23
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 5,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 6,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 8,
+            "combined": 10
+          }
+        }
+      },
+      "lod2": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 12,
+            "combined": 14
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 11,
+            "combined": 13
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 9,
+            "combined": 11
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 7,
+            "fragment": 8,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 7,
+            "fragment": 8,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 7,
+            "fragment": 8,
+            "combined": 15
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 3,
+            "combined": 5
+          }
+        }
+      },
+      "xb3_opaque": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 16,
+            "combined": 20
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 16,
+            "combined": 20
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 16,
+            "combined": 20
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 9,
+            "fragment": 10,
+            "combined": 19
+          },
+          "2": {
+            "vertex": 9,
+            "fragment": 10,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 9,
+            "fragment": 10,
+            "combined": 19
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        }
+      },
+      "xb3_cut": {
+        "T3": {
+          "1": {
+            "vertex": 4,
+            "fragment": 16,
+            "combined": 20
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 16,
+            "combined": 20
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 16,
+            "combined": 20
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 15,
+            "combined": 19
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 11,
+            "combined": 15
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 9,
+            "fragment": 10,
+            "combined": 19
+          },
+          "2": {
+            "vertex": 9,
+            "fragment": 10,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 9,
+            "fragment": 10,
+            "combined": 19
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 4,
+            "fragment": 5,
+            "combined": 9
+          }
+        }
+      },
+      "kit_emit": {
+        "T3": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "2": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          },
+          "4": {
+            "vertex": 2,
+            "fragment": 2,
+            "combined": 4
+          }
+        }
+      },
+      "kit_depth": {
+        "T3": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "2": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          },
+          "4": {
+            "vertex": 1,
+            "fragment": 0,
+            "combined": 1
+          }
+        }
+      },
+      "street_lettering": {
+        "T3": {
+          "1": {
+            "vertex": 0,
+            "fragment": 10,
+            "combined": 10
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 10,
+            "combined": 10
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 10,
+            "combined": 10
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 9,
+            "combined": 9
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 0,
+            "fragment": 7,
+            "combined": 7
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 7,
+            "combined": 7
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 7,
+            "combined": 7
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          },
+          "2": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          },
+          "4": {
+            "vertex": 5,
+            "fragment": 6,
+            "combined": 11
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "2": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          },
+          "4": {
+            "vertex": 0,
+            "fragment": 2,
+            "combined": 2
+          }
+        }
+      },
+      "city_pbr": {
+        "T3": {
+          "1": {
+            "vertex": 3,
+            "fragment": 16,
+            "combined": 19
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 16,
+            "combined": 19
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 16,
+            "combined": 19
+          }
+        },
+        "T2": {
+          "1": {
+            "vertex": 3,
+            "fragment": 15,
+            "combined": 18
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 15,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 15,
+            "combined": 18
+          }
+        },
+        "T2M": {
+          "1": {
+            "vertex": 3,
+            "fragment": 11,
+            "combined": 14
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 11,
+            "combined": 14
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 11,
+            "combined": 14
+          }
+        },
+        "T1": {
+          "1": {
+            "vertex": 8,
+            "fragment": 10,
+            "combined": 18
+          },
+          "2": {
+            "vertex": 8,
+            "fragment": 10,
+            "combined": 18
+          },
+          "4": {
+            "vertex": 8,
+            "fragment": 10,
+            "combined": 18
+          }
+        },
+        "T0": {
+          "1": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "2": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          },
+          "4": {
+            "vertex": 3,
+            "fragment": 5,
+            "combined": 8
+          }
+        }
+      }
+    }
+  },
+  "atlasSavings": {
+    "card": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    },
+    "lod2": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    },
+    "xb3_opaque": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    },
+    "xb3_cut": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    },
+    "kit_emit": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    },
+    "kit_depth": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    },
+    "street_lettering": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    },
+    "city_pbr": {
+      "T3": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T2M": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T1": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      },
+      "T0": {
+        "vertex": 0,
+        "fragment": 0,
+        "combined": 0
+      }
+    }
+  }
+}
