@@ -243,9 +243,12 @@ export function createSchoolSignMesh(atlas, { maxInstances = SIGN_SLOTS } = {}) 
   if (!state || state.isDisposed()) throw new TypeError('A live school sign atlas is required');
   if (!Number.isInteger(maxInstances) || maxInstances < 1) throw new TypeError('Invalid school sign instance capacity');
   const geometry = new THREE.PlaneGeometry(1, 1);
+  // The gate lintel/pier caps reach .4 m toward the street at the same height.
+  geometry.translate(0, 0, .45);
   const uvSlot = new THREE.InstancedBufferAttribute(new Float32Array(maxInstances).fill(-1), 1);
   uvSlot.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute('uvSlot', uvSlot);
-  const material = new THREE.MeshLambertMaterial({ map: atlas.texture });
+  const material = new THREE.MeshLambertMaterial({ map: atlas.texture,
+    emissive: 0xffffff, emissiveMap: atlas.texture, emissiveIntensity: .2 });
   const rects = Array.from({ length: SIGN_SLOTS }, (_, slot) => new THREE.Vector4(...atlas.uvRect(slot)));
   material.onBeforeCompile = shader => {
     shader.uniforms.schoolSignRects = { value: rects };
@@ -253,9 +256,12 @@ export function createSchoolSignMesh(atlas, { maxInstances = SIGN_SLOTS } = {}) 
 #ifdef USE_MAP
   vec4 schoolSignRect = schoolSignRects[int(clamp(uvSlot, 0.0, 7.0))];
   vMapUv = mix(schoolSignRect.xy, schoolSignRect.zw, vMapUv);
+#ifdef USE_EMISSIVEMAP
+  vEmissiveMapUv = mix(schoolSignRect.xy, schoolSignRect.zw, vEmissiveMapUv);
+#endif
 #endif`);
   };
-  material.customProgramCacheKey = () => 'school-signs-v1';
+  material.customProgramCacheKey = () => 'school-signs-v2';
   const mesh = new THREE.InstancedMesh(geometry, material, maxInstances);
   mesh.name = 'lmp_school_signs'; mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

@@ -57,8 +57,8 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
   const captionCanvas = canvas(width, height), ctx = captionCanvas.getContext('2d');
   const captionTexture = new THREE.CanvasTexture(captionCanvas); captionTexture.colorSpace = THREE.SRGBColorSpace;
   function paintCaption() {
-    ctx.fillStyle = '#b82420'; ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = '#fff0cf'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ac2420'; ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#fff8e7'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     let size = high ? 72 : 36;
     ctx.font = `700 ${size}px "Be Vietnam Pro"`;
     const available = width - (high ? 48 : 24), measured = ctx.measureText(uiPlain(text)).width;
@@ -88,7 +88,9 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
   captionGeometry.setIndex([0, 2, 1, 2, 3, 1, 4, 5, 6, 6, 5, 7]);
   captionGeometry.computeVertexNormals();
   const bunting = buntingGeometry([6, 10, 18, 18][tier]);
-  const captionMaterial = new THREE.MeshLambertMaterial({map: captionTexture, side: THREE.FrontSide});
+  // Reuse the caption for the light floor so night lift preserves ink contrast.
+  const captionMaterial = new THREE.MeshLambertMaterial({map: captionTexture, side: THREE.FrontSide,
+    emissive: 0xffffff, emissiveMap: captionTexture, emissiveIntensity: .2});
   const buntingMaterial = new THREE.MeshLambertMaterial({map: buntingTexture, side: THREE.DoubleSide, alphaTest: .1});
   buntingMaterial.onBeforeCompile = shader => {
     shader.vertexShader = shader.vertexShader.replace('#include <common>',
@@ -136,8 +138,10 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
     count = rows.length;
     for (let i = 0; i < count; i++) {
       const row = rows[i];
-      pose.position.set(row.x, row.y + row.h + .2, row.z); pose.rotation.set(0, row.th, 0);
-      pose.scale.set(row.w + .6, Math.min(1, Math.max(.6, (row.w + .6) / 8)), 1); pose.updateMatrix(); captionMesh.setMatrixAt(i, pose.matrix);
+      const captionHeight = Math.min(1, Math.max(.6, (row.w + .6) / 8));
+      // The name sign ends at h + .45; keep the slogan above it and the piers.
+      pose.position.set(row.x, row.y + row.h + .5 + captionHeight / 2, row.z); pose.rotation.set(0, row.th, 0);
+      pose.scale.set(row.w + .6, captionHeight, 1); pose.updateMatrix(); captionMesh.setMatrixAt(i, pose.matrix);
       // Encode gate width in the matrix; the shader keeps each side run 8 m long.
       pose.position.y = row.y; pose.scale.set(row.w, 1, 1); pose.updateMatrix(); buntingMesh.setMatrixAt(i, pose.matrix);
     }

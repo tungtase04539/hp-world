@@ -51,9 +51,8 @@ const turn=()=>new Promise(resolve=>setImmediate(resolve));
 test('dispatch provenance and the actual post-XB5b9 pass1/2 bytes survive every profile',()=>{
  const pin={'js/gfx/street/poles.js':'f8fa3905205949e6a9c5ba139c57862882ef9c5f0b80672843f2644b8f7abc61',
   'js/gfx/street/wires.js':'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453',
-  // XB5b8FFU intentionally batches lettering pages (docs/XB5b8_REPORT.md,
-  // section 2). Pin that renderer; dispatch placement pins stay unchanged.
-  'js/gfx/street/render.js':'54e9270a23cadd3e5ac475ecb72b28fbe860e55e8b1b3c1f3131d2d1b9109020',
+  // XBGBDCc adds street manifest forwarding; pass1/2 plan bytes unchanged
+  'js/gfx/street/render.js':'e253e05495abfee7e5f8689898d9c162dd73f9b2e4506ac5421b76b7adf99b2e',
   // XB5bSLFU checkpoints canonical/finalizer and legacy pass1/2 work here.
   // Pin this source; the independently captured pass1/2 plan bytes stay fixed.
   'js/gfx/street/context.js':'80c7c44f44763dd4dae1446b367012146b1275bf88033f3528581d0ffa9c9d71'};

@@ -1,0 +1,96 @@
+# Disposable, isolated Mac acceptance stack. Every resource carries a session owner.
+name: ${HPMAC_PROJECT:?}
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: 'no'
+  labels: {hpmac.owner: '${HPMAC_OWNER:?}'}
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: '2'}
+services:
+  game:
+    <<: *hardening
+    image: ${HPMAC_IMAGE:?}
+    platform: ${HPMAC_PLATFORM:?}
+    pull_policy: never
+    user: node
+    init: true
+    env_file: ${HPMAC_RUNTIME_ENV:?}
+    environment:
+      # Bot requests mark loadTest=true; the server correctly refuses that in production.
+      NODE_ENV: test
+      IN_DOCKER: 'true'
+      GAME_HOST: 0.0.0.0
+      GAME_PORT: '9100'
+      ADMIN_HOST: 127.0.0.1
+      ADMIN_PORT: '9101'
+      DB_DRIVER: pg
+      DB_SCHEMA: public
+      DB_MIGRATE: 'true'
+      DB_URL_FILE: /run/secrets/game_db_url
+      INVITE_REQUIRED: 'false'
+      ALLOWED_ORIGINS: https://phocang.app,http://127.0.0.1:*
+      ALLOW_NO_ORIGIN: 'false'
+      HP_VOICE_ENABLED: 'false'
+      TRUST_PROXY: none
+      DATA_DIR: /data
+      TUNNEL_TOKEN: ''
+      TELEGRAM_BOT_TOKEN: ''
+      TELEGRAM_CHAT_ID: ''
+    ports: ['127.0.0.1:${HPMAC_PORT:?}:9100']
+    volumes:
+      - ${HPMAC_SECRETS_DIR:?}/game_db_url:/run/secrets/game_db_url:ro
+      - gamedata:/data
+    tmpfs: ['/tmp:mode=1777,size=64m']
+    mem_limit: 2g
+    pids_limit: 256
+    stop_grace_period: 45s
+    # OrbStack cannot forward a published host port on an internal-only network.
+    # PostgreSQL stays exclusively on backend; only game joins ingress.
+    networks: [backend, ingress]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, /app/server/ops/healthcheck.mjs]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 5s
+  db:
+    <<: *hardening
+    image: postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+    platform: linux/arm64
+    user: '999:999'
+    environment:
+      POSTGRES_USER: hp
+      POSTGRES_DB: hp
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${HPMAC_SECRETS_DIR:?}/postgres_password:/run/secrets/postgres_password:ro
+      - pgdata:/var/lib/postgresql/data
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+      - /var/run/postgresql:uid=999,gid=999,mode=0775,size=1m
+    mem_limit: 768m
+    pids_limit: 128
+    shm_size: 128m
+    networks: [backend]
+    healthcheck:
+      test: [CMD, pg_isready, -U, hp, -d, hp, -h, 127.0.0.1]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  gamedata:
+    labels: {hpmac.owner: '${HPMAC_OWNER:?}'}
+  pgdata:
+    labels: {hpmac.owner: '${HPMAC_OWNER:?}'}
+networks:
+  backend:
+    internal: true
+    labels: {hpmac.owner: '${HPMAC_OWNER:?}'}
+  ingress:
+    labels: {hpmac.owner: '${HPMAC_OWNER:?}'}
