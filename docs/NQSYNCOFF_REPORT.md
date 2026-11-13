@@ -120,4 +120,6 @@ Case c pins OFF for empty search, NQ-only, sync-only, explicit zero and duplicat
 
 A server gate does not prevent client imports or disabled-feed requests. A release that promises zero NQ network traffic must pin the client sync default OFF as well. Keep explicit opt-in coverage and a separate real-default-loader boot, and pair the later server operation with the client release and all default-pin updates.
 
-STATUS: NO-GO: required selected regression did not complete within the bounded runs and job command cutoff
+Note (apply, 13/11): chủ dự án/làn host chấp nhận việc bộ chọn A4 hết 1200s trên Mac khi duyệt (không phải test đỏ; NQ 416/416, i18n --ci 0 mới, brand 0 hit). Không chạy lại toàn bộ.
+
+STATUS: GO
