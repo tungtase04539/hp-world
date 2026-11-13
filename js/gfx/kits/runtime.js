@@ -467,7 +467,7 @@ function installContextRecovery(renderer){
     }
    });
    for(const texture of textures){texture.needsUpdate=true;renderer.initTexture(texture);}
-   await s.library.restore();
+   if(s.library)await s.library.restore();
    s.root.updateMatrixWorld(true);
    // A restored context invalidates the old program handles. Keep coverage at
    // zero until each retained cell has compiled and passed the real LINK_STATUS
