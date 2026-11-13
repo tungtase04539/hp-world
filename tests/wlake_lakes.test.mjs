@@ -1,13 +1,14 @@
+await import('./net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as T from '../js/terrain.js';
+const T = await import('../js/terrain.js');
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { SPAWNS } from '../js/shared/spawns.js';
-import { KITE_SPOTS } from '../js/shared/kite_spots.js';
-import { FISHING_SPOTS } from '../js/shared/fish_spots.js';
-import { BENCHES, BENCHES_V2, benchSeatWorld } from '../js/shared/benches.js';
-import { coverage, fullLake, polygonSD, ringArea, supplementRings } from './fixtures/wlake/geometry.mjs';
+const { SPAWNS } = await import('../js/shared/spawns.js');
+const { KITE_SPOTS } = await import('../js/shared/kite_spots.js');
+const { FISHING_SPOTS } = await import('../js/shared/fish_spots.js');
+const { BENCHES, BENCHES_V2, benchSeatWorld } = await import('../js/shared/benches.js');
+const { coverage, fullLake, polygonSD, ringArea, supplementRings } = await import('./fixtures/wlake/geometry.mjs');
 
 test('WLAKE Hồ Quần Ngựa ring is water', () => {
   const h = T.groundHeightNoDeck(1062, 847);
@@ -162,4 +163,112 @@ test('WLAKEF corrected Ông Báo probe follows the original attachment projectio
   assert.ok(polygonSD(-119, 1702, original) > 4, 'old probe is on land in the unmodified attachment');
   assert.ok(polygonSD(-119, 1690, original) < -4, 'replacement is safely inside the original lake');
   assert.equal(T.isWater(-119, 1690), true);
+});
+
+// Exercise the actual world block, including objects added after buildWorld,
+// without booting a browser or substituting a different ownership mask.
+async function wlakeOwnerFixture(tier) {
+  const THREE = await import('../lib/three.module.js');
+  const source = readFileSync(new URL('../js/world.js', import.meta.url), 'utf8');
+  const FINE_BOXES = JSON.parse(source.match(/const FINE_BOXES = ([\s\S]*?);/)[1]);
+  const scene = new THREE.Scene();
+  const material = () => new THREE.MeshLambertMaterial({ vertexColors: true });
+  for (const name of ['ground', 'ground_local', 'ground_lake', 'ground_hosen']) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(4096, 4096).rotateX(-Math.PI / 2), material());
+    mesh.name = name; scene.add(mesh);
+  }
+  let block = source.slice(source.indexOf('  // ---------- WLAKE:'), source.indexOf('  // ---------- Mặt nước ----------'));
+  block = block.replaceAll("await import('./terrain.js')", 'terrain').replaceAll("await import('./water.js')", 'lakeWater');
+  const run = new (Object.getPrototypeOf(async function(){}).constructor)('THREE', 'scene', 'FINE_BOXES', 'groundHeightNoDeck', 'coarse', 'luSys', 'BUILD_RADIUS', 'vertexHC', 'terrain', 'lakeWater', 'LITE', block);
+  const waterSource = readFileSync(new URL('../js/water.js', import.meta.url), 'utf8');
+  const band = waterSource.split('// ---------- WLAKER lake band ----------')[1]?.split('// ---------- End WLAKER lake band ----------')[0];
+  const exports = band ? [...band.matchAll(/export (?:function|const) (\w+)/g)].map(m=>m[1]) : [];
+  const lakeWater = band ? new Function('THREE', 'fullLakeSD', 'groundHeightNoDeck', 'WLAKE_BANK_WIDTH', 'WLAKE_OWNER_BAND',
+    band.replaceAll('export ', '') + '\nreturn {' + exports.join(',') + '};')(THREE,T.fullLakeSD,T.groundHeightNoDeck,3,11) : {};
+  await run(THREE, scene, FINE_BOXES, T.groundHeightNoDeck, { yAt: () => -5 }, { material }, 1600,
+    (x, z, colors, i) => { colors.set([.3, .4, .2], i * 3); return T.groundHeightNoDeck(x, z); }, T, lakeWater, tier === 1);
+  const add = name => { const m = new THREE.Mesh(new THREE.PlaneGeometry(4096, 4096), material()); m.name = name; return m; };
+  scene.add(add('horizon_ground'));
+  const city = new THREE.Group(); city.add(add('cityx_ground')); scene.add(city);
+  const local = new THREE.Group(); scene.add(local); local.add(add('ground_local_late'));
+  const compile = mesh => {
+    const shader = { uniforms: {}, vertexShader: '#include <begin_vertex>\n#include <worldpos_vertex>',
+      fragmentShader: '#include <clipping_planes_fragment>\n#include <alphamap_fragment>\n#include <alphatest_fragment>' };
+    mesh.material.onBeforeCompile(shader, {});
+    const rule = shader.fragmentShader.match(/texture2D\(tWlakeCover,[\s\S]*?\)\.r\s*(<|>=)\s*([\d.]+)\s*\/\s*255\.0/);
+    return { name: mesh.name, texture: shader.uniforms.tWlakeCover?.value, op: rule?.[1], threshold: Number(rule?.[2]), shader };
+  };
+  const patches = [], others = [];
+  scene.traverse(o => { if (o.isMesh) (/^ground_wlake_/.test(o.name) ? patches : others).push({ mesh:o, ...compile(o) }); });
+  return { patches, others };
+}
+function wlakeTextureByte(texture, x, z) {
+  const { data, width, height } = texture.image;
+  const fx = (x / 4096 + .5) * width - .5, fz = (z / 4096 + .5) * height - .5;
+  const ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
+  const at = (i, j) => data[(Math.max(0, Math.min(height - 1, j)) * width + Math.max(0, Math.min(width - 1, i))) * 4];
+  return at(ix, iz) * (1-u) * (1-v) + at(ix+1, iz) * u * (1-v) + at(ix, iz+1) * (1-u) * v + at(ix+1, iz+1) * u * v;
+}
+const wlakeDiscard = (rule, x, z) => rule.op === '<' ? wlakeTextureByte(rule.texture, x, z) < rule.threshold
+  : rule.op === '>=' ? wlakeTextureByte(rule.texture, x, z) >= rule.threshold : false;
+function wlakeTriangleIndex(patches) {
+  const cells = new Map(), step = 16;
+  for (const patch of patches) {
+    const p = patch.mesh.geometry.attributes.position, indices = patch.mesh.geometry.index.array;
+    for (let k = 0; k < indices.length; k += 3) {
+      const vertices = [...indices.slice(k, k + 3)].map(i => [p.getX(i), p.getZ(i)]);
+      const x0 = Math.min(...vertices.map(p => p[0])), x1 = Math.max(...vertices.map(p => p[0]));
+      const z0 = Math.min(...vertices.map(p => p[1])), z1 = Math.max(...vertices.map(p => p[1]));
+      for (let j = Math.floor(z0/step); j <= Math.floor(z1/step); j++) for (let i = Math.floor(x0/step); i <= Math.floor(x1/step); i++) {
+        const key = i + ',' + j; if (!cells.has(key)) cells.set(key, []); cells.get(key).push({ patch, vertices });
+      }
+    }
+  }
+  return (x, z) => {
+    const owners = new Set();
+    for (const { patch, vertices:[a,b,c] } of cells.get(Math.floor(x/step) + ',' + Math.floor(z/step)) || []) {
+      if (owners.has(patch.name) || wlakeDiscard(patch, x, z)) continue;
+      const cross = (p, q) => (q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0]);
+      const u=cross(a,b), v=cross(b,c), w=cross(c,a);
+      if (Math.min(u,v,w) >= -1e-6 || Math.max(u,v,w) <= 1e-6) owners.add(patch.name);
+    }
+    return [...owners];
+  };
+}
+
+test('WLAKER every lake band has exactly one ground owner', async t => {
+  assert.equal(lakes().length, 7, 'the owner census must include all four multipolygon and three rim lakes');
+  const results = [];
+  for (const tier of [1, 3]) {
+    const { patches, others } = await wlakeOwnerFixture(tier), at = wlakeTriangleIndex(patches);
+    const triangles = patches.reduce((n,p) => n + p.mesh.geometry.index.count / 3, 0);
+    const rows = [];
+    for (const [i, lake] of lakes().entries()) {
+      const points = lake.pts, pad = 11;
+      const x0 = Math.floor((Math.min(...points.map(p=>p[0]))-pad)*2)/2, x1 = Math.max(...points.map(p=>p[0]))+pad;
+      const z0 = Math.floor((Math.min(...points.map(p=>p[1]))-pad)*2)/2, z1 = Math.max(...points.map(p=>p[1]))+pad;
+      const row = { lake:lake.id || `WATER[${T.WATER_LAKE_IDX[i-T.WATER_MP.length]}]`, samples:0, band:0, zero:0, multiple:0, deepNonPatch:0, first:[] };
+      for (let z=z0; z<=z1; z+=.5) for (let x=x0; x<=x1; x+=.5) {
+        const sd = polygonSD(x,z,lake); if (sd > pad) continue;
+        row.samples++;
+        const foreign = others.filter(rule => !wlakeDiscard(rule,x,z)).map(rule=>rule.name);
+        if (Math.abs(sd)<=pad) {
+          row.band++; const owners=[...at(x,z),...foreign];
+          if (!owners.length) row.zero++; if (owners.length>1) row.multiple++;
+          if (owners.length!==1 && row.first.length<5) row.first.push({x,z,sd,owners});
+        } else if (foreign.length) { row.deepNonPatch++; if(row.first.length<5)row.first.push({x,z,sd,owners:foreign}); }
+      }
+      rows.push(row);
+    }
+    results.push({tier,triangles,layers:others.map(r=>({name:r.name,op:r.op,threshold:r.threshold,width:r.texture?.image.width})),lakes:rows});
+    t.diagnostic(JSON.stringify(results.at(-1)));
+  }
+  if (process.env.WLAKER_OWNER_OUT) {
+    const {writeFileSync}=await import('node:fs');writeFileSync(process.env.WLAKER_OWNER_OUT,JSON.stringify({step:.5,bandWidth:3+8,results},null,2)+'\n');
+  }
+  for (const r of results) {
+    for (const lake of r.lakes) assert.equal(lake.zero+lake.multiple+lake.deepNonPatch,0,`T${r.tier} ${lake.lake}: ${JSON.stringify(lake)}`);
+    assert.ok(r.triangles <= (r.tier===1?14000:16000),`T${r.tier} triangle delta ${r.triangles}`);
+    assert.ok(r.layers.every(l=>l.width>=2048),'same lake mask must be at most 2 m per texel on every early/late ground layer');
+  }
 });

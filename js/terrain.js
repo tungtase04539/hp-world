@@ -215,6 +215,7 @@ function indexedWaterSD(x, z, lakeOnly = 0) {
 export function waterSD(x, z) { return indexedWaterSD(x, z); }
 // Khoảng cách chỉ tới L: mở rộng nguyên hồ, giữ miền sông như cũ.
 export function fullLakeSD(x, z) { return indexedWaterSD(x, z, 1); }
+export const WLAKE_BANK_WIDTH = 3, WLAKE_OWNER_BAND = WLAKE_BANK_WIDTH + 8;
 // trọng số mô hình polygon: 1 trong R_POLY, 0 ngoài R_POLY_END
 function polyWeight(x, z) { return 1 - smoothstep(R_POLY, R_POLY_END, Math.hypot(x, z)); }
 function waterWeight(x, z) {
@@ -384,7 +385,7 @@ export function groundHeightNoDeck(x, z) {
   // dụng công thức mới cho sông hoặc bất kỳ điểm nào ngoài L + 40 m.
   const sdL = fullLakeSD(x, z);
   const hPoly = sdL < 0
-    ? lerp(-3, baseHeight(x, z, 1), smoothstep(-3, 0, sdL))
+    ? lerp(-3, baseHeight(x, z, 1), smoothstep(-WLAKE_BANK_WIDTH, 0, sdL))
     : polyWet ? lerp(-3, 1.7, smoothstep(-2, 0, sd)) : baseHeight(x, z, 1);
   return wp >= 1 ? hPoly : lerp(hLine, hPoly, wp);
 }
