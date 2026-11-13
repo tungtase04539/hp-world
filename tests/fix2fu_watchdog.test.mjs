@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {runWithWatchdog} from '../tools/qa/gfx/xb10_watchdog.mjs';
+import {runWithWatchdog, listProcesses} from '../tools/qa/gfx/xb10_watchdog.mjs';
 
 test('FIX2FU external watchdog terminates a blocked child event loop and records a failed partial run', async t => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fix2fu-watchdog-')); t.after(() => fs.rmSync(out, {recursive: true, force: true}));
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({parity: {pass: null, selfControl: {pass: null}}, fatal: null}));
   const result = await runWithWatchdog({args: ['-e', 'while(true) {}'], out, timeoutMs: 180, idleMs: 5000, graceMs: 30, echo: false});
   assert.equal(result.code, 124); assert.equal(result.timedOut, true); assert.equal(result.pass, false); assert.deepEqual(result.survivors, []);
+  const left = listProcesses().get(result.pid); assert.ok(!left || left.state === 'Z');
   const summary = JSON.parse(fs.readFileSync(path.join(out, 'summary.json')));
   assert.match(summary.fatal, /External watchdog timeout/); assert.equal(summary.parity.pass, false); assert.equal(summary.parity.selfControl.pass, false);
 });
@@ -21,7 +22,7 @@ test('FIX2FU idle watchdog also kills owned descendants with separate process gr
   const result = await runWithWatchdog({args: ['-e', script], out, timeoutMs: 5000, idleMs: 400, graceMs: 50, echo: false});
   assert.equal(result.code, 124); assert.match(result.reason, /idle/); assert.deepEqual(result.survivors, []);
   const {pid} = JSON.parse(fs.readFileSync(marker));
-  assert.ok(!fs.existsSync(`/proc/${pid}`) || fs.readFileSync(`/proc/${pid}/stat`, 'utf8').split(') ')[1].startsWith('Z'));
+  const row = listProcesses().get(pid); assert.ok(!row || row.state === 'Z');
 });
 
 test('FIX2FU watchdog preserves the probe exit and summary on normal completion', async t => {
