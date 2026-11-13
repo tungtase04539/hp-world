@@ -1,3 +1,9 @@
+## 2026-11-13 CIFIX62 — SC03 đã xanh sau SC03FU
+
+- Đúng lệnh CI `node --test --test-concurrency=1 tests/schools/sc03_build.test.mjs` đạt 24/0/0 (đạt/hỏng/skip) trên base ghim `cfee833d5261d0e15e25cacf0dffcdc14bd92ee0`, cả plain và preload. Merge SC03FU `01db99a5` đã chứa bản sửa trước khi CIFIX62 bắt đầu; giữ nguyên runtime và test đích.
+- `SCHOOLS[0]` là `n2481335127`, `synth:2`: theo hợp đồng chỉ có cổng, nên planner trả `yard:null` và builder bỏ hàng rào kể cả khi test tiêm fence. Test hàng rào phải chọn campus có polygon; test lỗ sân phải chọn `yard?.holes.length > 0`, vì polygon hợp lệ vẫn có thể không có block.
+- Đối chứng source SC03 cũ tái hiện đúng 21 đạt/3 hỏng/0 skip: hai assertion trụ T2/T3 và một lần đọc `yard.area`. Ba ca tập trung đều đỏ trên source lịch sử, xanh trên base ghim hiện tại; không gọi đối chứng lịch sử là ca đỏ trên base hiện tại. Chi tiết: `docs/CIFIX62_REPORT.md`.
+
 ## 2026-11-13 CIFIX60 — tách chính sách gate lịch sử khỏi allowance đã prune
 
 - NX211 (được merge cùng NX211F) chủ đích prune 99 gap đã bảo vệ và gắn lý do ngoại lệ có dẫn chứng; `gaps.json` là ratchet hiện tại, không còn là ảnh chụp 210 hàng để đo số resolved tích lũy của từng gói. Không khôi phục allowance hoặc bỏ strict-resolved để chữa assertion lịch sử.
