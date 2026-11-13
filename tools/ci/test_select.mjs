@@ -28,7 +28,8 @@
 // Chạy FULL khi: package*.json (gốc/server), tests/net/register.mjs|loader.mjs, .node-version/.nvmrc, chính tệp này,
 // helper/fixture dưới tests/ hoặc server/test/ được > 40 test dùng, hoặc > 50 % số test bị chọn, hoặc không xác định
 // được thay đổi (base không tồn tại…).
-// --run: concurrency như primer (root+net, v2, server = 1; pages/khác = mặc định của node); serialOnly (mặc định + <root>/ci-serial.json) chạy riêng 1 lượt tuần tự sau các tệp khác.
+// --run: concurrency như primer (root+net, v2, server = 1; pages/khác = mặc định của node); serialOnly (mặc định
+// + <root>/ci-serial.json) chạy riêng 1 lượt tuần tự sau các tệp khác.
 // Primer (box/Mac) = bản sao byte của tệp này trên noibo; làm mới: git -C "$HPW_REPO" show noibo:tools/ci/test_select.mjs > "$HPW_WORK/box-attach/primer/test_select.mjs"
 import fs from 'node:fs';
 import path from 'node:path';
