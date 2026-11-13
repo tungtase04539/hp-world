@@ -11,7 +11,7 @@ const REST = Object.freeze(['flag','photo_frame']);
 
 // Importing this module creates no geometry, canvas, listener, timer or event.
 // NQ13 owns the opt-in flag and attachment to the world scene.
-export function createYardProps({ tier, now, site = SITE, ceremony, canvas = () => document.createElement('canvas'), boardTexture, lang = 'vi' }) {
+export function createYardProps({ tier, now, site = SITE, ceremony, canvas = () => document.createElement('canvas'), boardTexture, lang = 'vi', getState }) {
   checkTier(tier);
   if(typeof now!=='function'||typeof canvas!=='function'||!ceremony?.phases)throw TypeError('nq_yard_options');
   const group=new THREE.Group();group.name='nq_yard';group.visible=false;
@@ -45,7 +45,7 @@ export function createYardProps({ tier, now, site = SITE, ceremony, canvas = () 
       return;
     }
     farSince=null;if(!built)build();group.visible=true;
-    state=ceremonyStateAt(nowMs,ceremony);
+    state=getState ? getState() : ceremonyStateAt(nowMs,ceremony);
     decor.update(state.decorOn);flag.update(state,nowMs);confetti.update(state,nowMs,distance);frames++;
   },visibleKinds:()=>built&&near&&!disposed?(state.decorOn?FULL:REST).slice():[],
   flagY:()=>flag?.flagY()??null,

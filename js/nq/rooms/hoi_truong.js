@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import DATA from '../../../content/nq/rooms/hoi_truong.json' with {type:'json'};
 import {assertCell,L} from '../contract.js';
+import {contentTable,contentText,uiPlain,drawUiText} from '../../shared/ui_text.js';
 import {buildCellGroup,canvasTexture,checkTier,createTracker,instanced,measure,mergeParts} from '../kit.js';
 import {buildStageShow} from '../show/stage_show.js';
 
@@ -11,7 +12,7 @@ const freeze=value=>{
   }
   return value;
 };
-const CELL=freeze(assertCell(DATA));
+const CELL=freeze(assertCell(contentTable(DATA,'content/nq/rooms/hoi_truong.json')));
 export const CELL_ID='nq_hoi_truong';
 export const cellData=()=>CELL;
 const STAGE=CELL.rects.find(rect=>rect.id==='stage');
@@ -115,10 +116,10 @@ function textures(tracker,canvas,lang) {
     ctx.fillStyle='#263d55';ctx.fillRect(0,0,1024,320);
     ctx.strokeStyle='#d3af70';ctx.lineWidth=4;ctx.strokeRect(16,16,992,288);
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff4d9';
-    for(const [pair,y,size]of [[CELL.strings.title,112,76],[CELL.strings.backdrop,215,42]]) {
-      const text=L(pair,lang);let font=size;
-      do {ctx.font=`600 ${font}px "Be Vietnam Pro",sans-serif`;if(ctx.measureText(text).width<=930)break;font--;}while(font>16);
-      ctx.fillText(text,512,y);
+    for(const [key,y,size]of [['title',112,76],['backdrop',215,42]]) {
+      const text=contentText(CELL,['strings',key],lang);let font=size;
+      do {ctx.font=`600 ${font}px "Be Vietnam Pro",sans-serif`;if(ctx.measureText(uiPlain(text)).width<=930)break;font--;}while(font>16);
+      drawUiText(ctx,text,512,y);
     }
   });
   // Original panelled doors, framed panes and plain pennants; no lettering.

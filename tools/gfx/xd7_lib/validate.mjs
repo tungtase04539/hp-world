@@ -6,9 +6,10 @@ import {cmp,distance,sum,districtClass,pointInPolygon,polygonDistance,keyAt,quad
 import {eligibleFront,frontGeometry,frontScore,frontSpacing} from './fronts.mjs';
 import {routeAt,stopPriority} from './stops.mjs';
 import {polygonSlots} from './markets.mjs';
+import {checkApproval} from './approval.mjs';
 const close=(a,b,t=1e-5)=>assert.ok(Math.abs(a-b)<=t,`${a} != ${b}`);
 const exactKeys=(v,keys)=>assert.deepEqual(Object.keys(v).sort(),keys.slice().sort());
-export function validateProposal(mix,placement,p,ctx=null){assert.equal(mix.schema,'hp.xd7.district_mix/1');assert.equal(placement.schema,'hp.xd7.placement/1');assert.equal(mix.approved,false);assert.equal(placement.approved,false);const sm=new Map(mix.sectors.map(s=>[s.key,s])),ratios=placement.ratios,allIds=new Set();
+export function validateProposal(mix,placement,p,ctx=null){assert.equal(mix.schema,'hp.xd7.district_mix/1');assert.equal(placement.schema,'hp.xd7.placement/1');checkApproval(mix,placement);const sm=new Map(mix.sectors.map(s=>[s.key,s])),ratios=placement.ratios,allIds=new Set();
  const sectorCheck=r=>{const s=sm.get(r.sector);assert.ok(s,'placement sector exists');assert.equal(r.sourceRing,s.ring);assert.equal(r.quadrant,quadrant(s.key));assert.ok(!p.fronts.excludedClasses.includes(s.class),'no placement in excluded district');return s;};
  const lot=r=>{assert.ok(validId('lot',r.id),r.id);assert.ok(!allIds.has(r.id),'unique lot id');allIds.add(r.id);exactKeys(r.row,['id','kind','zone']);assert.equal(r.row.id,r.id);assert.equal(r.row.zone,'ring_'+r.sourceRing.toLowerCase());};
  for(const s of mix.sectors){assert.equal(s.class,districtClass(s,mix.coreReference.c50,p));assert.equal(s.buildings,sum(Object.values(s.families)));if(ctx){const raw=ctx.sm.get(s.key);assert.deepEqual(s.families,raw.families);const committed=ctx.stats.find(r=>r.key===s.key).buildings.families;if(!mix.policy.familyDifferenceSectors.includes(s.key))assert.deepEqual(s.families,committed);}assert.ok(s.fieldShare>=0&&s.fieldShare<=1);assert.ok(s.openLandShare>=0&&s.openLandShare<=1);assert.ok(s.pondShare>=0&&s.pondShare<=1);}

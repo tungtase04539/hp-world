@@ -1,0 +1,46 @@
+{
+  "close": {
+    "vi": "Đóng",
+    "en": "Close"
+  },
+  "role": {
+    "vi": "Chọn vai tham quan",
+    "en": "Choose a visitor role"
+  },
+  "uniform": {
+    "vi": "Bật/tắt đồng phục",
+    "en": "Toggle school uniform"
+  },
+  "badge": {
+    "vi": "Kỷ niệm chuyến về thăm trường",
+    "en": "A keepsake of your school visit"
+  },
+  "tasks": {
+    "vi": "Hoạt động của bạn",
+    "en": "Your activities"
+  },
+  "duty": {
+    "vi": "Đang trực nhật: {seconds}/3 giây",
+    "en": "School duty: {seconds}/3 seconds"
+  },
+  "water": {
+    "vi": "Tưới cây",
+    "en": "Water the plant"
+  },
+  "wall": {
+    "vi": "Bức tường niên khóa",
+    "en": "Cohort memory wall"
+  },
+  "visit": {
+    "vi": "Về thăm trường",
+    "en": "Return to school"
+  },
+  "seat": {
+    "vi": "Chỗ ngồi hôm nay: {seat}",
+    "en": "Today’s seat: {seat}"
+  },
+  "done": {
+    "vi": "Đã hoàn thành",
+    "en": "Completed"
+  }
+}

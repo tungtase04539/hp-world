@@ -318,17 +318,19 @@ D5 covers the 19 other jobs; `ngu_dan_bien` (content/v2/jobs.json, `seaGated`) i
 
 38 generations with `gpt-image-2.5-sunburst`, quality medium (2048² tiles, 2048×1152 frames, 1024–1536 cards), **≈ $0.68**, ledger tags `bulk:ds_*` in `hp-world-work/openai/spend.jsonl`. 36 accepted, 2 rejected (limestone karst peaks behind the fishing landing and the cave pagoda — wrong geography; regenerated as `_r2`). Every accepted image was viewed for legible text, logos, plates and flags (contact sheets + zoom crops in `_check/`). Tiles/atlas/cards/mask are **sources for X0e/XB3** (seam fix, de-light, clamp to §6 ranges); the 12 concept/look frames are **look references only** for the owner, M1, M2, H4 and the landmark builder — never textures, never ingested. `img/prompts*.jsonl` are the exact prompts sent (provenance, also in the ledger); they contain two generic English words (the word for tre, and the number in a storey count) that the repo grep watches as brand tokens; `node src/brand_check.mjs` lists them under provenanceOnly — keep them in hp-world-work, do not ingest them (or add allow rows).
 
-## 14. Open questions for the owner
+## 14. Owner answers (13/11/2026; questions as asked)
 
-| # | question |
-|---|---|
-| OQ1 | (Joint with D6 question 1.) Use the 4 "chờ mở" landmark slots of the Sổ for Đồ Sơn (Bãi biển Đồ Sơn, Hải đăng Hòn Dấu, Biệt thự Bảo Đại, Tháp Tường Long)? Today `js/landmarks.js` has 24 in-area + 3 out (Đồ Sơn, Hòn Dấu, Cát Bà) and D6 drew those 3; this option drops Cát Bà and needs one in-area venue folded to keep 23 + 4 = 27. Chùa Hang (Đồ Sơn), Đền Bà Đế and Bến Nghiêng would need a higher page total. |
-| OQ2 | Run `tools/streetview-capture` with `data/sv_coords_doson.js` (194 points) so Claude can check scale/colour before M2 builds? Hòn Dấu and Đền Bà Đế may have no Street View. |
-| OQ3 | Confirm the Khu 1 / Khu 2 / Khu 3 labels per beach (§5.2). |
-| OQ4 | Tide: static sea (y 0) + painted wet band in v1. Want a visual "tide-lite" (±0.6 m on the game clock)? It moves M2's swim/boat boundaries. |
-| OQ5 | Allow carts/stalls run by players on Đồ Sơn beaches? If yes, G0 must extend the lot id pattern (`lot.(k[1-8]|hq|ring_[ab])`) first. |
-| OQ6 | Km posts on ĐT.353: cap colour (proposed green) and the plate "Đồ Sơn + km" drawn by the game — OK? |
-| OQ7 | Bến Nghiêng memorial stele (13/5/1955): build it with game-drawn text, and which wording (needs an official source)? |
-| OQ8 | Fishing boats carry no flags in this design (plain orange pennant on net poles only). Fly the national flag on fishing boats as in real life? |
-| OQ9 | Graves in the fields (very common along real roads) are OFF by default — keep them off? |
-| OQ10 | The Đồ Sơn buffalo-fighting arena/festival is not designed (large seasonal events were not chosen in decision #11) — keep it out? |
+These answers override §5.2 'to confirm', §7.6 'text by the game', §8 'no flags' and §1 'not in D9'; see OWNER_ANSWERS_1311.md
+
+| # | question | answer 13/11 |
+|---|---|---|
+| OQ1 | (Joint with D6 question 1.) Use the 4 "chờ mở" landmark slots of the Sổ for Đồ Sơn (Bãi biển Đồ Sơn, Hải đăng Hòn Dấu, Biệt thự Bảo Đại, Tháp Tường Long)? Today `js/landmarks.js` has 24 in-area + 3 out (Đồ Sơn, Hòn Dấu, Cát Bà) and D6 drew those 3; this option drops Cát Bà and needs one in-area venue folded to keep 23 + 4 = 27. Chùa Hang (Đồ Sơn), Đền Bà Đế and Bến Nghiêng would need a higher page total. | YES. Use the Sổ landmarks page's 4 "chờ mở" slots for Đồ Sơn per `data/so_proposal.json` `waiting4`: `so.landmarks.lm_doson` (Bãi biển Đồ Sơn), `so.landmarks.lm_hondau` (Hải đăng Hòn Dấu), `so.landmarks.lm_baodai` (Biệt thự Bảo Đại), `so.landmarks.lm_tuonglong` (Tháp Tường Long). Cát Bà leaves the Sổ; Quán Hoa folds into the Nhà hát lớn entry (same square, about 120 m; the card mentions Quán Hoa): 23 + 4 = 27. Only with the Đồ Sơn flag ON; OFF means the Sổ is identical to today. No Sổ row for Chùa Hang (Đồ Sơn), Bến Nghiêng or Đền Bà Đế. Đền Bà Đế has no known position and is not built. |
+| OQ2 | Run `tools/streetview-capture` with `data/sv_coords_doson.js` (194 points) so Claude can check scale/colour before M2 builds? Hòn Dấu and Đền Bà Đế may have no Street View. | YES. Capture the 194 points in `data/sv_coords_doson.js`; captures are internal reference only, never used as textures, committed or published. |
+| OQ3 | Confirm the Khu 1 / Khu 2 / Khu 3 labels per beach (§5.2). | Use Khu labels exactly as §5.2; confidence marks are notes, not label text; the `khu3_a` QA note stays. |
+| OQ4 | Tide: static sea (y 0) + painted wet band in v1. Want a visual "tide-lite" (±0.6 m on the game clock)? It moves M2's swim/boat boundaries. | Static sea (y 0) + painted wet band; no tide. |
+| OQ5 | Allow carts/stalls run by players on Đồ Sơn beaches? If yes, G0 must extend the lot id pattern (`lot.(k[1-8]|hq|ring_[ab])`) first. | Player carts/stalls on beaches move to wave 3; lot id pattern unchanged. |
+| OQ6 | Km posts on ĐT.353: cap colour (proposed green) and the plate "Đồ Sơn + km" drawn by the game — OK? | YES. Km posts have a green cap; the plate "Đồ Sơn + km" is drawn by the game. |
+| OQ7 | Bến Nghiêng memorial stele (13/5/1955): build it with game-drawn text, and which wording (needs an official source)? | YES. Bến Nghiêng stele has only a short game-drawn title (place name + 13/5/1955); never copy the inscription. |
+| OQ8 | Fishing boats carry no flags in this design (plain orange pennant on net poles only). Fly the national flag on fishing boats as in real life? | YES. Fishing boats (skiff, trawler, passenger variant) fly the national flag: plain red flag, yellow five-point star, game-drawn. Still no registration numbers, names or other flags; net poles keep the orange pennant. |
+| OQ9 | Graves in the fields (very common along real roads) are OFF by default — keep them off? | Field graves stay OFF. |
+| OQ10 | The Đồ Sơn buffalo-fighting arena/festival is not designed (large seasonal events were not chosen in decision #11) — keep it out? | The buffalo-fighting arena/festival stays OUT. |
