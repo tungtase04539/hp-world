@@ -24,6 +24,8 @@ The inherited cell geometry mismatch remains **148,693 manifest vs 148,707 live 
 
 The authoritative directory for this job is the existing absolute path **`/Users/macstudio/hp-world-work/jobs-out/TRSIGFUFU/verified`**. Earlier references to TRSIGFU's missing verified directory are superseded. E/verified/final-shots.json and E/verified/final-contact.html index twelve original-resolution frames over four boots, and E/shots-native.log retains GPU and sightline diagnostics. Frames use leased Apple Metal GPU, serial headless browsers and ephemeral loopback ports. External requests are blocked.
 
+Host copy (review 14/11): the four near frames are saved on the host as `C:/Users/Admin/hp-world-work/jobs-out/TRSIGFUFU/owner/{t3-12,t3-21,t1-21}-driver-near.png` (+ `t3-12-driver-25m-entry682-still-occluded.png`); the Mac path above stays the authoritative original.
+
 The four requested driver-near frames use the neighbouring approach at the same junction (runtime entry 868), 8 m upstream of its actual stop stripe and 0.5 m into the approaching half of the road from its centre. Both complete vehicle housings are clear in all four images; upper and repeater active discs each have 5/5 clear rays. The original approach (entry 682) remains the 12/25 m obstruction diagnostic, not a claimed placement fix:
 
 | Mode | Real PNG path |
