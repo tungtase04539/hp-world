@@ -372,7 +372,9 @@ export function plan(school, tier) {
   let blocks = [], fence = [], yard = null, trees = [], flag = { p: originalFlag, moved: false };
   if (school.synth !== 2) {
     const poly = vertices(school.poly), roads = school.roads.map(s => ({ a: s.slice(0, 2), b: s.slice(2, 4), r: s[4] + .3 }));
-    const ctx = { poly, roads, frame: f, ...campus(poly, roads, f.at(3)), access: approach(f, 2.8, 3.8, -3.8) };
+    // Keep the full 4 m interior walk clear, including the player's 0.4 m
+    // radius and rounding margin. OSM blocks use this access reservation too.
+    const ctx = { poly, roads, frame: f, ...campus(poly, roads, f.at(3)), access: approach(f, 2.8, 4.5, -3.8) };
     ctx.usable = vertices(flatten(ctx.usable));
     const initial = placeFlag(originalFlag, ctx, []);
     ctx.corridor = approach(f, gate.w + 2, Math.max(6, dot(sub(f.g, initial.p), f.n) + 3), -3.8);

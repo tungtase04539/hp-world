@@ -1,0 +1,423 @@
+{
+ "version": 1,
+ "package": "D9",
+ "schema": "XD1 materials_tokens.json row (albedo dark/typ/light sRGB, rough, metal, normal strength, wet response) + D9 image id + XD5 fallback",
+ "consumers": [
+  "XB3",
+  "X0e (texproc clamps to the albedo range)",
+  "M2"
+ ],
+ "materials": [
+  {
+   "id": "ground.sand_dry",
+   "desc": "Dry upper-beach sand, silty grey-yellow, wind ripples",
+   "albedo": [
+    "#A89878",
+    "#C2B28E",
+    "#D8CBAA"
+   ],
+   "rough": [
+    0.85,
+    1
+   ],
+   "metal": 0,
+   "nrm": 0.8,
+   "wet": {
+    "dark": 0.6,
+    "rough": 0.4,
+    "puddle": false
+   },
+   "tileM": 3,
+   "tpm": 256,
+   "img": "ds_mat_sand_dry",
+   "fallback": "soil_beach_sand"
+  },
+  {
+   "id": "ground.sand_wet",
+   "desc": "Wet compact intertidal sand (swash band), glossy",
+   "albedo": [
+    "#6E6450",
+    "#857A60",
+    "#9C9073"
+   ],
+   "rough": [
+    0.25,
+    0.55
+   ],
+   "metal": 0,
+   "nrm": 0.5,
+   "wet": {
+    "dark": 1,
+    "rough": 0.2,
+    "puddle": true
+   },
+   "tileM": 3,
+   "tpm": 256,
+   "img": "ds_mat_sand_wet",
+   "fallback": "soil_beach_sand"
+  },
+  {
+   "id": "ground.mudflat",
+   "desc": "Tidal sand-mud flat with crab holes (north tidal flat, estuary edges)",
+   "albedo": [
+    "#5A5244",
+    "#6A6152",
+    "#857A68"
+   ],
+   "rough": [
+    0.3,
+    0.7
+   ],
+   "metal": 0,
+   "nrm": 0.6,
+   "wet": {
+    "dark": 0.85,
+    "rough": 0.2,
+    "puddle": true
+   },
+   "tileM": 3,
+   "tpm": 128,
+   "img": "ds_mat_mudflat",
+   "fallback": "ke_mud_bank"
+  },
+  {
+   "id": "ground.rock_headland",
+   "desc": "Layered sandstone/siltstone headland and cliff faces (triplanar)",
+   "albedo": [
+    "#5C5246",
+    "#7E705E",
+    "#A08E76"
+   ],
+   "rough": [
+    0.75,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 1.2,
+   "wet": {
+    "dark": 0.65,
+    "rough": 0.35,
+    "puddle": false
+   },
+   "tileM": 4,
+   "tpm": 256,
+   "img": "ds_mat_rock_headland",
+   "fallback": "ke_rubble_stone_a"
+  },
+  {
+   "id": "ground.rock_wet",
+   "desc": "Lower intertidal rock with algae and barnacles (below y +0.8)",
+   "albedo": [
+    "#3E3A30",
+    "#4E4A3E",
+    "#666052"
+   ],
+   "rough": [
+    0.2,
+    0.5
+   ],
+   "metal": 0,
+   "nrm": 1,
+   "wet": {
+    "dark": 1,
+    "rough": 0.2,
+    "puddle": false
+   },
+   "tileM": 3,
+   "tpm": 256,
+   "img": "ds_mat_rock_wet_algae",
+   "fallback": "ke_riprap"
+  },
+  {
+   "id": "prop.tetrapod_concrete",
+   "desc": "Marine precast concrete of tetrapods and groyne caps; algae band below +0.6 (U-tiling only, v=0 at the waterline)",
+   "albedo": [
+    "#857F72",
+    "#A39C8C",
+    "#BDB6A6"
+   ],
+   "rough": [
+    0.85,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 0.9,
+   "wet": {
+    "dark": 0.7,
+    "rough": 0.45,
+    "puddle": false
+   },
+   "tileM": 2,
+   "tpm": 256,
+   "img": "ds_mat_tetrapod_concrete",
+   "fallback": "ke_concrete_revetment_b"
+  },
+  {
+   "id": "ground.paddy",
+   "desc": "Rice paddy top view: green (Feb–Apr, Jul–Sep) / ripe gold (May–Jun, Oct) / flooded stubble otherwise (GQ6 real calendar)",
+   "albedo": [
+    "#5A7232",
+    "#6E8A3C",
+    "#C9A64A"
+   ],
+   "rough": [
+    0.6,
+    0.9
+   ],
+   "metal": 0,
+   "nrm": 0.4,
+   "wet": {
+    "dark": 0.85,
+    "rough": 0.4,
+    "puddle": true
+   },
+   "tileM": 6,
+   "tpm": 64,
+   "img": "ds_mat_paddy_green|ds_mat_paddy_ripe",
+   "fallback": "grass_wild"
+  },
+  {
+   "id": "ground.laterite",
+   "desc": "Red-brown laterite hill soil (road cuts, hill paths) — texproc must pull saturation into this range",
+   "albedo": [
+    "#6E3F2A",
+    "#8C5236",
+    "#A86A4A"
+   ],
+   "rough": [
+    0.85,
+    1
+   ],
+   "metal": 0,
+   "nrm": 0.7,
+   "wet": {
+    "dark": 0.62,
+    "rough": 0.45,
+    "puddle": true
+   },
+   "tileM": 3,
+   "tpm": 128,
+   "img": "ds_mat_laterite_soil",
+   "fallback": "soil_dry"
+  },
+  {
+   "id": "ground.needle_litter",
+   "desc": "Pine/casuarina needle litter over sandy soil (hill woods, casuarina belts)",
+   "albedo": [
+    "#5E4C36",
+    "#7A6447",
+    "#94805E"
+   ],
+   "rough": [
+    0.88,
+    1
+   ],
+   "metal": 0,
+   "nrm": 0.6,
+   "wet": {
+    "dark": 0.7,
+    "rough": 0.5,
+    "puddle": false
+   },
+   "tileM": 3,
+   "tpm": 128,
+   "img": "ds_mat_needle_ground",
+   "fallback": "grass_patchy"
+  },
+  {
+   "id": "veh.boat_paint",
+   "desc": "Painted wooden hull planks, 2×2 atlas: teal, sea blue, red-brown anti-fouling, off-white; clearcoat 0, salt bloom",
+   "albedo": [
+    "#1F5A70",
+    "#2F6E8E",
+    "#E6E0D0"
+   ],
+   "rough": [
+    0.45,
+    0.75
+   ],
+   "metal": 0,
+   "nrm": 0.7,
+   "wet": {
+    "dark": 0.85,
+    "rough": 0.25,
+    "puddle": false
+   },
+   "tileM": 1.5,
+   "tpm": 256,
+   "img": "ds_mat_boat_paint_atlas",
+   "fallback": "metal_ship_hull"
+  },
+  {
+   "id": "prop.basket_tar",
+   "desc": "Tar-coated woven tre of basket boats (thúng chai)",
+   "albedo": [
+    "#2A211A",
+    "#3A2E24",
+    "#5A4634"
+   ],
+   "rough": [
+    0.35,
+    0.6
+   ],
+   "metal": 0,
+   "nrm": 0.9,
+   "wet": {
+    "dark": 0.9,
+    "rough": 0.2,
+    "puddle": false
+   },
+   "tileM": 1,
+   "tpm": 512,
+   "img": "ds_mat_basket_weave",
+   "fallback": null
+  },
+  {
+   "id": "wall.stone_lighthouse",
+   "desc": "Dressed masonry of the Hòn Dấu tower, warm grey-brown (legacy colour 0x8f8674 kept)",
+   "albedo": [
+    "#756C5C",
+    "#8F8674",
+    "#A89E8A"
+   ],
+   "rough": [
+    0.75,
+    0.92
+   ],
+   "metal": 0,
+   "nrm": 0.9,
+   "wet": {
+    "dark": 0.72,
+    "rough": 0.4,
+    "puddle": false
+   },
+   "tileM": 2,
+   "tpm": 256,
+   "img": null,
+   "fallback": "ke_cut_granite_a"
+  }
+ ],
+ "water": {
+  "id": "water.sea_doson",
+  "note": "Turbid sea: Văn Úc / Lạch Tray / Cấm sediment. Colour ramps with distance to the coastline (M2 shore-distance texture, 8 m cells like js/water.js). Never blue; the sky reflection does the \"blue\" on clear days only at grazing angles.",
+  "ramp": [
+   {
+    "d": 0,
+    "col": "#7A6B4A",
+    "note": "surf zone, stirred sediment, ochre-brown"
+   },
+   {
+    "d": 60,
+    "col": "#6E6647",
+    "note": "inside the swim buoys"
+   },
+   {
+    "d": 250,
+    "col": "#626247",
+    "note": "nearshore olive"
+   },
+   {
+    "d": 900,
+    "col": "#565E48",
+    "note": "offshore grey-olive"
+   },
+   {
+    "d": 3000,
+    "col": "#4E5848",
+    "note": "far sea, also the HLOD/horizon plane colour"
+   }
+  ],
+  "roughness": {
+   "calm": 0.08,
+   "choppy": 0.16
+  },
+  "foam": {
+   "col": "#E6E1D2",
+   "mask": "ds_mask_foam",
+   "maskTileM": 5,
+   "band": "breaker line + swash; width 4–14 m by wave state",
+   "coverageNearShore": [
+    0.15,
+    0.55
+   ]
+  },
+  "waves": {
+   "model": "sum of directional waves from the seaward normal ±25°; breaking where depth < 1.3 × H",
+   "byWeather": {
+    "clear": {
+     "Hm": 0.35,
+     "T": 5,
+     "L": 25
+    },
+    "cloudy": {
+     "Hm": 0.45,
+     "T": 5.5,
+     "L": 28
+    },
+    "overcast": {
+     "Hm": 0.5,
+     "T": 6,
+     "L": 30
+    },
+    "drizzle": {
+     "Hm": 0.5,
+     "T": 6,
+     "L": 30
+    },
+    "showers": {
+     "Hm": 0.7,
+     "T": 6.5,
+     "L": 34
+    },
+    "thunderstorm": {
+     "Hm": 1.2,
+     "T": 7,
+     "L": 40
+    },
+    "fog": {
+     "Hm": 0.25,
+     "T": 5,
+     "L": 22
+    },
+    "cold": {
+     "Hm": 0.9,
+     "T": 6.5,
+     "L": 36,
+     "note": "winter NE monsoon: grey sea, whitecaps beyond 400 m"
+    },
+    "humid": {
+     "Hm": 0.3,
+     "T": 5,
+     "L": 24
+    }
+   },
+   "tiers": {
+    "T3": "3 Gerstner waves in the vertex shader within 600 m + foam mask + XB4 SSR share",
+    "T2": "3 Gerstner within 400 m + foam",
+    "T2M": "2 Gerstner within 200 m, foam mask at 0.5× res, no SSR",
+    "T1": "no vertex waves: scrolling normal map + vertex shore tint + foam band as one alpha strip mesh",
+    "T0": "flat colour ramp"
+   }
+  },
+  "tide": {
+   "mode": "static",
+   "level": 0,
+   "note": "Game sea level y = 0 = mean sea level (Vietnam heights are referenced to Hòn Dấu). Real diurnal range is several metres; v1 keeps the water static and paints the wet band (owner question OQ4 for a visual \"tide-lite\")."
+  },
+  "seaFog": {
+   "from": "XD6 riverFog, coast variant",
+   "coreTopM": 6,
+   "fadeTopM": 16,
+   "inland": {
+    "halfAtM": 60,
+    "zeroAtM": 180
+   },
+   "hours": "same phases as XD6 riverFog; also all day in the fog weather state",
+   "horizonHaze": "fog density over open sea ×1.5 so the horizon melts (hides the world edge at 6 km)"
+  },
+  "worldEdge": {
+   "softWallM": 6000,
+   "note": "boat speed falls to 0 between 5.5 and 6 km from the nearest coast vertex; fog bank shader on that ring; server enforces (M2 acceptance)"
+  }
+ }
+}

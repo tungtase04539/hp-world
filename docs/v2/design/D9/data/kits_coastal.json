@@ -1,0 +1,204 @@
+{
+ "version": 1,
+ "package": "D9",
+ "note": "Coastal addendum to the XD2 kits. Sub-kits are parameter presets on existing XD2 modules (no new module meshes) so XB2 batching is unchanged; XD7 owns the final district mix and may adjust weights.",
+ "consumers": [
+  "XD7",
+  "XB1",
+  "XB2",
+  "M1",
+  "M2"
+ ],
+ "coastBands": [
+  {
+   "id": "A",
+   "maxDistM": 300,
+   "mods": {
+    "saltDecal": "dec_damp_salt p 0.5 + dec_streak_efflor p 0.35 (XD5)",
+    "rustMul": 1.6,
+    "paintFade": 0.15,
+    "acRust": 0.5,
+    "awningMix": {
+     "awn_ton": 0.6,
+     "awn_canvas_fixed": 0.4
+    },
+    "seaBalconyForce": 0.8
+   }
+  },
+  {
+   "id": "B",
+   "maxDistM": 1500,
+   "mods": {
+    "saltDecal": "dec_damp_salt p 0.2",
+    "rustMul": 1.2,
+    "paintFade": 0.06
+   }
+  }
+ ],
+ "subKits": {
+  "ds_coast_guesthouse": {
+   "vi": "nhà nghỉ / khách sạn mini",
+   "base": "tube_new",
+   "frontageM": [
+    5,
+    9
+   ],
+   "doubleLotP": 0.25,
+   "floors": [
+    4,
+    8
+   ],
+   "groundH": [
+    3.6,
+    4.2
+   ],
+   "upperH": [
+    3.2,
+    3.4
+   ],
+   "rules": [
+    "full-width balcony on every upper floor of the sea-facing or street facade (railing: inox 0.5, steel 0.3, glass 0.2)",
+    "ground floor = lobby slot (D3-K shopfront slot type \"lobby\": glass door 2.4 + counter visible) or seafood restaurant (p 0.3)",
+    "roof: flat with 1–3 inox tanks + a rooftop lightbox frame (XD3 lightbox, word KHÁCH SẠN or NHÀ NGHỈ) p 0.6",
+    "vertical blade sign p 0.5 (word NHÀ NGHỈ)"
+   ],
+   "palette": [
+    "#EEEBE2",
+    "#F0E4D2",
+    "#CFDCE3",
+    "#EEDFA8",
+    "#E8C6C0",
+    "#BFDCC3"
+   ],
+   "night": "season curve: windows lit 0.75 (May–Aug) / 0.25 (Nov–Feb) of the XD2 tube rule; lobby always lit 3000 K"
+  },
+  "ds_coast_hotel_block": {
+   "vi": "khách sạn khối (cũ + mới)",
+   "base": "highrise_new subtype hotel (floors clamp 5–15) or collective_old (1980s–90s block)",
+   "lengthM": [
+    30,
+    70
+   ],
+   "depthM": [
+    12,
+    18
+   ],
+   "floors": [
+    5,
+    12
+   ],
+   "rules": [
+    "continuous balconies on the sea side; concrete sun-breaker frames (old) or glass balustrades (new)",
+    "old blocks: render #E6DDCB / #E4D3A6, blue-green glass, AC units 0.6 per bay",
+    "forecourt with 2–4 coconut / casuarina, porte-cochère 8 × 6 m (new only)",
+    "no hotel names: lettering only KHÁCH SẠN on a roof frame p 0.4"
+   ],
+   "night": "window lit 0.6 summer, 0.2 winter; uplights facade.uplight on new ones p 0.5"
+  },
+  "ds_seafood_hall": {
+   "vi": "nhà hàng hải sản mái tôn",
+   "base": "f12_roadside temporary + XD3 quan sets",
+   "lengthM": [
+    10,
+    30
+   ],
+   "depthM": [
+    8,
+    15
+   ],
+   "eaveM": [
+    3.2,
+    4
+   ],
+   "roof": "tôn or fibro gable/mono 10–15°, rusty p 0.4",
+   "rules": [
+    "steel or concrete columns every 4–5 m, open sides, roll-down tarp on the weather side",
+    "slab +0.3 with ceramic tile",
+    "front row of seafood tanks: glass boxes 1.2 × 0.6 × 0.8 on steel stands, aerator bubbles, cool blue tube light at night",
+    "XD3 quán set food_inox / nhau ×4–20",
+    "fascia band word HẢI SẢN or NHÀ HÀNG HẢI SẢN, generic only",
+    "string lights p 0.6"
+   ],
+   "night": "shop.warm bulbs + shop.cool_tube over tanks (the signature warm/cool mix), L2 light point per 8 m of front"
+  },
+  "ds_beach_kiosk_row": {
+   "vi": "dãy ki-ốt bãi biển",
+   "base": "f12_roadside kiosk",
+   "rules": [
+    "rows of 2–4 on the promenade",
+    "see ITEMS ds_kiosk_beach"
+   ]
+  },
+  "ds_fishing_house": {
+   "vi": "nhà làng chài",
+   "base": "f10_suburban (C_cap4_ton 0.4, D_mai_bang 0.3, B_cap4_ngoi 0.2, F_L_extension 0.1) + tube_old p 0.2",
+   "rules": [
+    "yard clutter bag adds net pile, basket stack, drying rack, boat on blocks, styrofoam boxes",
+    "blue/teal doors p 0.5",
+    "tôn roofs 70 %"
+   ]
+  },
+  "ds_villa_hillside": {
+   "vi": "biệt thự sườn đồi",
+   "base": "fr_villa",
+   "rules": [
+    "plinth terrace 1.2–3.0 m on slopes > 8 %, stone retaining wall ke_rubble_stone_a",
+    "stair from the road 2.0–3.0 m wide",
+    "red clay hip roofs dominant (roof.clay_tile)",
+    "walls cream/ochre from the XD1 french_villa palette",
+    "gardens: ds_thong 0.5, ds_phi_lao 0.2, frangipani (XD4 \"da\" kit not suitable — use \"non\" with white flower tint) 0.3"
+   ]
+  },
+  "ds_industrial_kcn": {
+   "vi": "nhà xưởng KCN",
+   "base": "port_warehouse portal_shed 0.7 + old_shed 0.3",
+   "rules": [
+    "boundary wall ds_boundary_wall + ds_factory_gate",
+    "office block 2–4 floors (civic office style) at the gate p 0.6",
+    "no company names; blank fascia panels"
+   ]
+  }
+ },
+ "districtMix": {
+  "town_core": {
+   "tube_90s": 0.3,
+   "tube_new": 0.25,
+   "tube_old": 0.15,
+   "civic": 0.08,
+   "market": 0.04,
+   "temple": 0.04,
+   "f10_suburban": 0.08,
+   "f12_roadside": 0.06
+  },
+  "khu1_seafront": {
+   "ds_coast_guesthouse": 0.35,
+   "ds_coast_hotel_block": 0.15,
+   "ds_seafood_hall": 0.15,
+   "tube_new": 0.15,
+   "ds_beach_kiosk_row": 0.1,
+   "fr_villa": 0.05,
+   "temple": 0.05
+  },
+  "khu2_resort_hill": {
+   "ds_villa_hillside": 0.3,
+   "ds_coast_hotel_block": 0.25,
+   "ds_coast_guesthouse": 0.2,
+   "f11_estate": 0.15,
+   "ds_seafood_hall": 0.1
+  },
+  "khu3_tip": {
+   "ds_coast_hotel_block": 0.3,
+   "ds_villa_hillside": 0.3,
+   "f11_estate": 0.2,
+   "ds_seafood_hall": 0.1,
+   "f12_roadside": 0.1
+  },
+  "ngoc_hai_fishing": {
+   "ds_fishing_house": 0.55,
+   "tube_90s": 0.2,
+   "tube_old": 0.1,
+   "ds_seafood_hall": 0.1,
+   "temple": 0.05
+  }
+ }
+}
