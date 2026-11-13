@@ -16,7 +16,7 @@ globalThis.__nx21Touch = operation => {
   if (phase) operations.push({ phase, operation, caller: new Error().stack.split('\n').slice(2, 5).join('\n') });
 };
 const e = hostPorts({ touch: globalThis.__nx21Touch });
-Object.assign(globalThis, { document: e.doc, window: e.win, location: { search: '', hostname: 'localhost' },
+Object.assign(globalThis, { document: e.doc, window: e.win, location: { search: '?v2=0', hostname: 'localhost' },
   __nx21Host: e, __hp: e, game: e, registerPhoneApp: (...args) => globalThis.__nx21Touch('registration.registerPhoneApp', args) });
 e.win.document = e.doc;
 for (const name of ['setTimeout', 'setInterval', 'requestAnimationFrame']) globalThis[name] = () => { globalThis.__nx21Touch(name); return 0; };
@@ -35,7 +35,8 @@ const frozen = (value, at = 'PORT_DESIGN') => {
 async function main() {
   phase = 'js/v2/registry.js import';
   const registry = await load('js/v2/registry.js'); await settle(); noEffects('NX21_REGISTRY_IMPORT');
-  for (const search of ['', '?v2=0', '?v2=false']) {
+  // OFF fixtures keep the kill switch explicit when the release default flips.
+  for (const search of ['?v2=0', '?v2=0&qa=1', '?v2=0&v2=1']) {
     const game = { ...e, v2: { search, buildFlag: false } };
     // All three context guards are satisfied. Only the flag can prevent boot.
     assert.equal(game.scene.isScene, true); assert.equal(game.camera.isCamera, true); assert.ok(game.renderer);

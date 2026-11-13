@@ -39,6 +39,7 @@ export async function openGame(options={},provided=config()){
   pg.on('pageerror',onError);pg.on('console',onConsole);
   await pg.setViewportSize(viewport);await beforeNavigate?.(pg);
   const url=new URL(pg.url());
+  if(!url.searchParams.has('v2'))throw Error('i1_shared_v2_mode_required: use v2=0 for off');
   if(url.searchParams.get('quality')!==quality)throw Error('i1_shared_quality_mismatch');
   if(extra){const wanted=new URLSearchParams(extra.replace(/^&/,''));for(const [k,v]of wanted)if(url.searchParams.get(k)!==v)throw Error('i1_shared_extra_mismatch:'+k);}
   const t0=Date.now();

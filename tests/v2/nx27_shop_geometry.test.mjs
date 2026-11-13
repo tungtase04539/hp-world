@@ -359,7 +359,7 @@ test('NX27 aborting one pending phone keeps the other client alive; disabling v2
       const first=prepareShop4({game},{signal:a.signal,storage:null});
       const second=mode==='one_abort'?prepareShop4({game},{signal:b.signal,storage:null}):null;
       await new Promise(resolve=>setTimeout(resolve,20));
-      if(mode==='flag_off')registry.init({v2:{search:''}});else a.abort();unblock();
+      if(mode==='flag_off')registry.init({v2:{search:'?v2=0'}});else a.abort();unblock();
       await assert.rejects(first,/account_changed|unavailable/);
       if(second){const api=await second;assert.equal(api.current(),true);assert.equal(game.shop4Geometry.sidewalk(-6,57.5),true);api.dispose();}
       else assert.deepEqual(registry.features(),[]);

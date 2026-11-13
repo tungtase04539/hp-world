@@ -1,11 +1,12 @@
 import {assertSoloStore,ruleError} from '../shared/v2/index.js';
+import {v2Requested} from './flag.js';
 
 export const isV2Enabled=Object.freeze((opts={})=>{
   if(!opts||typeof opts!=='object')return false;
   const {search='',buildFlag=false}=opts;
   if(buildFlag===true)return true;
   if(typeof search!=='string')return false;
-  return new URLSearchParams(search.startsWith('?')?search.slice(1):search).get('v2')==='1';
+  return v2Requested(search);
 });
 /** Adapters are objects; a supplied .store must implement the existing get/set/tx SoloStore. */
 export const createV2Registry=Object.freeze(()=>{

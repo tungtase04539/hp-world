@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>M2L5 procedural landing QA</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/ui3/fonts.css">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9daba8}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { makeCtx } from '/js/lm/index.js';
+import { initKit, material } from '/js/lm/kit.js';
+import { hydrateGeometry, validGeometryPacket } from '/js/lm/idle_build.js';
+import mod, { TARGET, NAME } from '/js/lm/ds_ben_nghieng.js';
+import { SITE, profileY, toWorld } from '/js/lm/ds_ben_nghieng_site.js';
+import { TIER } from '/js/device.js';
+
+const params=new URLSearchParams(location.search),view=params.get('view')||'promenade',night=view==='night';
+await document.fonts.load('700 40px "Be Vietnam Pro"',NAME.vi);await document.fonts.ready;
+const world={lmMasses:[],facadeMats:[],roadNet:null};initKit(world);
+const {k,pend}=makeCtx('ds_ben_nghieng',TARGET,{world,LAND_H:2,groundHeightNoDeck(){throw Error('legacy ground query');}},null);
+const info=mod.build(k),buffers=[],materials=[],cache=new Map();
+let tris=0;
+for(const B of pend.builders)for(const b of B.bufs.values()) {
+  if(!b.i.length)continue;
+  const m=B.custom.get(b.mk)?.m||material(b.mk),key='m2l5:'+b.mk;
+  let id=materials.findIndex(item=>item.key===key);
+  if(id<0){id=materials.length;materials.push({id,key,json:{type:m.type},textures:{}});cache.set(key,m);}
+  const p=new Float32Array(b.p),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeBoundingSphere();
+  const sphere=[...g.boundingSphere.center.toArray(),g.boundingSphere.radius];g.dispose();
+  buffers.push({p,n:new Float32Array(b.n),c:new Float32Array(b.c),u:new Float32Array(b.u),i:new Uint16Array(b.i),material:id,mk:b.mk,bk:b.bk,frame:B.f,nearR:B.nearR,sphere});tris+=b.i.length/3;
+}
+const packet={name:'ds_ben_nghieng',buffers,materials,tris,plan:{solids:pend.solids,colliders:pend.colliders,plants:pend.plants,info}};
+if(!validGeometryPacket(packet))throw Error('invalid landmark geometry packet');
+const hydrate=hydrateGeometry(packet,THREE,cache,world);let meshes;
+for(;;){const step=hydrate.next();if(step.done){meshes=step.value;break;}}
+const scene=new THREE.Scene();scene.background=new THREE.Color(night?0x343c3b:0xb6c4c3);
+const landmark=new THREE.Group();landmark.add(...meshes);scene.add(landmark);
+scene.add(new THREE.HemisphereLight(night?0x9aa8a2:0xe9f0ef,night?0x55503d:0x6b634c,night?.9:2));
+const sun=new THREE.DirectionalLight(night?0xc2c5bf:0xfff0d1,night?.35:2.5);sun.position.set(SITE.backLine[0]-35,60,SITE.backLine[1]-20);scene.add(sun);
+for(const m of world.facadeMats)m.emissiveIntensity=night?1.5:0;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=night?1.15:1.05;
+document.body.append(renderer.domElement);
+const point=(l,y,s)=>{const [x,z]=toWorld(s,l);return new THREE.Vector3(x,y,z);};
+const cameras={promenade:[[-24,18,-24],[0,1.8,26]],beach:[[38,19,86],[0,2.4,30]],stele:[[SITE.side*6.5,6.1,-.25],[SITE.side*5.5,5.4,-6]],night:[[SITE.side*13,10,9],[SITE.side*2.5,4.2,-2]]};
+if(!cameras[view])throw Error('unknown view');
+const [eye,look]=cameras[view],camera=new THREE.PerspectiveCamera(view==='stele'?40:48,innerWidth/innerHeight,.1,1600);
+camera.position.copy(point(...eye));camera.lookAt(point(...look));
+// First render counts just the actual landmark draw calls, including its night bucket.
+renderer.render(scene,camera);const calls=renderer.info.render.calls,renderedTris=renderer.info.render.triangles;
+if(calls!==buffers.length||renderedTris!==tris)throw Error(`landmark render count mismatch ${calls}/${renderedTris}`);
+// Independent D9 context: fitted profile, cut wall opening, olive sea at y=0.
+const context=new THREE.Group(),P=[],C=[];
+const samples=[-60,-20,-10,0,...SITE.profilePts.map(([s])=>s<=SITE.profileCoastS?s*SITE.profileScale:40+s-SITE.profileCoastS).filter(s=>s>0&&s<260),40,65,100,160,260].sort((a,b)=>a-b);
+const cuts=[-110,-3.02,3.02,110],col=new THREE.Color();
+function terrainVertex(l,s) {
+  const [x,z]=toWorld(s,l),y=profileY(s);
+  P.push(x,y,z);col.set(s<0?0xb5af9f:s<2.2?0x8e8c80:s<40?0xb9ab8a:s<72?0x8f896a:0x6d735c);
+  C.push(col.r,col.g,col.b);
+}
+for(let i=1;i<samples.length;i++)for(let j=1;j<cuts.length;j++) {
+  const a=samples[i-1],b=samples[i],l0=cuts[j-1],l1=cuts[j];if(b-a<1e-6)continue;
+  // Leave the seawall and parapet gap open for the ramp, as the M2 hook will do.
+  if(j===2&&a>=0&&b<=2.8*SITE.profileScale)continue;
+  for(const [l,s] of [[l0,a],[l0,b],[l1,b],[l0,a],[l1,b],[l1,a]])terrainVertex(l,s);
+}
+const ground=new THREE.BufferGeometry();ground.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ground.setAttribute('color',new THREE.Float32BufferAttribute(C,3));ground.computeVertexNormals();
+context.add(new THREE.Mesh(ground,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshLambertMaterial({color:0x565E48,side:THREE.DoubleSide}));sea.rotation.x=-Math.PI/2;sea.position.copy(point(0,0,750));context.add(sea);
+scene.add(context);renderer.render(scene,camera);
+const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+const gpu=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+const pixels=new Uint8Array(innerWidth*innerHeight*4);gl.readPixels(0,0,innerWidth,innerHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+let sum=0,sq=0,n=0;for(let i=0;i<pixels.length;i+=16){const y=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];sum+=y;sq+=y*y;n++;}
+const lumaStddev=Math.sqrt(Math.max(0,sq/n-(sum/n)**2));
+window.__M2L5={tier:TIER,view,gpu,calls,tris,lumaStddev,errors:[],totalCalls:renderer.info.render.calls,layout:info.layout,fontReady:document.fonts.check('700 40px "Be Vietnam Pro"',NAME.vi)};
+</script>
+</html>
