@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/ring_a_nw/sector_input.json', import.meta.url)));
 const indexDir = new URL('../content/cityx/ring_a/nw/', import.meta.url);
@@ -150,10 +152,21 @@ test('R1a verifyInputs rejects missing, extra and duplicate keys without partiti
   }
 });
 
-test('R1a verifyInputs rejects CSV and sectors pin drift without partitioning', () => {
+test('R1a rejects pin drift and proves three isolated worker heaps', () => {
   assert.equal(typeof driver.verifyInputs, 'function');
   for (const field of ['csvSha256', 'sourceCsvSha256', 'manifestCsvSha256', 'sectorsSha256']) {
     const input = validInput(); input[field] = '0'.repeat(64);
     assert.throws(() => driver.verifyInputs(input), /sha|pin/i, field);
+  }
+  const probe = spawnSync(process.execPath, ['--max-old-space-size=2048', fileURLToPath(driverUrl), '--heap-check'],
+    { cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8', timeout: 60_000 });
+  assert.equal(probe.status, 0, probe.stdout + probe.stderr);
+  const result = probe.stdout.trim().split('\n').map(line => JSON.parse(line)).find(row => row.stage === 'heap-check');
+  assert.equal(result.workerCount, 3);
+  assert.equal(result.workers.length, 3);
+  for (const worker of result.workers) {
+    assert.equal(worker.ok, true);
+    assert.ok(Number.isFinite(worker.heapLimitBytes) && worker.heapLimitBytes > 0);
+    assert.ok(worker.heapLimitBytes <= (768 + 256) * 1048576);
   }
 });

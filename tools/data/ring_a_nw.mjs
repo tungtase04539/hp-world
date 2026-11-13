@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { fork } from 'node:child_process';
 import { getHeapStatistics } from 'node:v8';
 import { readRing, R, TILE, sectorKey } from './ring_common.mjs';
 import { gridSegments, midpoint, boundsOf, clipSegment } from './ring_lib/geometry.mjs';
@@ -23,6 +23,8 @@ const PROFILES = ['T3', 'T2', 'T2M', 'T1', 'T0'];
 const METRICS = ['calls', 'tris', 'geometryBytes'];
 const INVENTORIES = ['seams.json', 'graph.json.gz', 'water.json.gz', 'rows.proposed.json'];
 const RESOURCE_EVIDENCE = 'darwin-adapter: cgroup=process RSS';
+const WORKER_HEAP_MIB = 768;
+const MAX_WORKER_HEAP_BYTES = (WORKER_HEAP_MIB + 256) * 1048576;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = file => JSON.parse(fs.readFileSync(file));
 const canonical = value => JSON.stringify(value) + '\n';
@@ -146,18 +148,29 @@ function validateCell(dir, key) {
 }
 
 function workerHandle(options) {
-  // A parent --max-old-space-size overrides Worker resourceLimits unless removed.
+  // Worker resourceLimits inherit the parent's V8 limit on this Node build.
+  // A separate V8 process must receive its own explicit heap flag.
   const execArgv = [];
   for (let i = 0; i < process.execArgv.length; i++) {
     if (/^--max[-_]old[-_]space[-_]size=/.test(process.execArgv[i])) continue;
     if (/^--max[-_]old[-_]space[-_]size$/.test(process.execArgv[i])) { i++; continue; }
     execArgv.push(process.execArgv[i]);
   }
-  const worker = new Worker(new URL(import.meta.url), { workerData: options,
-    execArgv, resourceLimits: { maxOldGenerationSizeMb: 768 } });
-  let pending, stopped;
-  const reject = error => { stopped = error; pending?.reject(error); pending = null; };
+  execArgv.push(`--max-old-space-size=${WORKER_HEAP_MIB}`);
+  const worker = fork(fileURLToPath(import.meta.url), ['--worker'], {
+    execArgv, cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+  let pending, stopped, startResolve, startReject;
+  const ready = new Promise((resolve, reject) => { startResolve = resolve; startReject = reject; });
+  const exited = new Promise(resolve => worker.once('close', resolve));
+  const reject = error => { stopped = error; startReject(error); pending?.reject(error); pending = null; };
   worker.on('message', message => {
+    if (message.type === 'ready') {
+      console.log(JSON.stringify({ stage: 'worker-start', slot: options.slot, ...message }));
+      if (!message.ok || !Number.isFinite(message.heapLimitBytes) || message.heapLimitBytes > MAX_WORKER_HEAP_BYTES)
+        reject(Error('worker heap limit exceeds 768 MiB + 256 MiB slack: ' + message.heapLimitBytes));
+      else startResolve(message);
+      return;
+    }
     const current = pending; pending = null;
     if (!current) return;
     if (message.ok) current.resolve(message);
@@ -169,19 +182,29 @@ function workerHandle(options) {
   });
   worker.on('error', reject);
   worker.on('exit', code => reject(Error('own cell worker exited ' + code)));
+  worker.send({ type: 'init', options });
   return {
-    run(key) {
+    ready,
+    async run(key) {
+      await ready;
       if (stopped) return Promise.reject(stopped);
       if (pending) throw Error('own worker queue overflow');
-      return new Promise((resolve, reject) => { pending = { resolve, reject }; worker.postMessage({ key }); });
+      return new Promise((resolve, reject) => { pending = { resolve, reject }; worker.send({ key }); });
     },
-    async close() { await worker.terminate(); },
+    async close() { await ready.catch(() => {}); if (worker.connected) worker.send({ type: 'close' }); await exited; },
   };
 }
 
-async function runWorker() {
+async function runWorker(workerData) {
+  const heapLimitBytes = getHeapStatistics().heap_size_limit;
+  const ok = Number.isFinite(heapLimitBytes) && heapLimitBytes <= MAX_WORKER_HEAP_BYTES;
+  if (!ok) {
+    process.send({ type: 'ready', ok, heapLimitBytes, maxHeapBytes: MAX_WORKER_HEAP_BYTES });
+    process.exitCode = 1; process.disconnect(); return;
+  }
   const { processCell } = await import('../gfx/ring_lib/cell.mjs');
-  parentPort.on('message', async ({ key }) => {
+  process.on('message', async function handle({ key, type }) {
+    if (type === 'close') { process.removeListener('message', handle); process.disconnect(); return; }
     let measured;
     try {
       const dir = path.join(workerData.out, 'cells', key);
@@ -194,17 +217,17 @@ async function runWorker() {
       atomicWrite(path.join(dir, 'ring-cell.json.gz'), gzipSync(canonical(compact), { level: 9, mtime: 0 }));
       const cell = pick(compact, ['records', 'sourceRecords', 'mainGzipBytes', 'fullSidecarGzipBytes', 'profiles', 'mix']);
       cell.files = fileEvidence(dir, `cells/${key}/`);
-      parentPort.postMessage({ ok: true, key, cell, telemetry: { ms, heapBytes, rssBytes, peakRSSKiB,
-        heapLimitBytes: getHeapStatistics().heap_size_limit } });
+      process.send({ ok: true, key, cell, telemetry: { ms, heapBytes, rssBytes, peakRSSKiB, heapLimitBytes } });
     } catch (error) {
-      parentPort.postMessage({ ok: false, key, error: error.message, ringFailure: error.ringFailure ?? null,
+      process.send({ ok: false, key, error: error.message, ringFailure: error.ringFailure ?? null,
         validation: error.validation ?? null,
         measurement: measured ? pick(measured, ['schema', 'key', 'records', 'sourceRecords', 'mainGzipBytes',
           'fullSidecarGzipBytes', 'profiles', 'mix']) : null,
         telemetry: measured ? { ...pick(measured, ['ms', 'heapBytes', 'rssBytes', 'peakRSSKiB']),
-          heapLimitBytes: getHeapStatistics().heap_size_limit } : null });
+          heapLimitBytes } : null });
     }
   });
+  process.send({ type: 'ready', ok, heapLimitBytes, maxHeapBytes: MAX_WORKER_HEAP_BYTES });
 }
 
 function quadrant(key, sectors) {
@@ -406,7 +429,7 @@ export async function buildRingASector({ input, out, scratch } = {}) {
     resourceEvidence: RESOURCE_EVIDENCE }));
   if (verified.ownedKeys.some(key => !partition.keys.includes(key))) throw Error('partition lost owned key');
   let completed = 0;
-  const workers = Array.from({ length: 3 }, () => workerHandle({ out, rowsDir: partition.rowsDir, contextDir: partition.contextDir }));
+  const workers = Array.from({ length: 3 }, (_, slot) => workerHandle({ slot, out, rowsDir: partition.rowsDir, contextDir: partition.contextDir }));
   let results;
   try {
     results = await runCellQueue(verified.ownedKeys, workers, result => {
@@ -469,6 +492,12 @@ function checkRuns(first, second) {
 }
 
 async function main(args) {
+  if (args.length === 1 && args[0] === '--heap-check') {
+    const workers = Array.from({ length: 3 }, (_, slot) => workerHandle({ slot }));
+    try { console.log(JSON.stringify({ stage: 'heap-check', workerCount: 3, workers: await Promise.all(workers.map(w => w.ready)) })); }
+    finally { await Promise.all(workers.map(w => w.close())); }
+    return;
+  }
   if (args[0] === '--check') {
     if (args.length !== 3) throw Error('usage: --check A B');
     console.log(JSON.stringify(checkRuns(args[1], args[2]), null, 2)); return;
@@ -482,8 +511,11 @@ async function main(args) {
   await buildRingASector(options);
 }
 
-if (!isMainThread) await runWorker();
-else if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+if (process.argv[2] === '--worker' && typeof process.send === 'function') {
+  process.once('message', ({ options }) => runWorker(options).catch(error => {
+    console.error(error); process.exitCode = 1; process.disconnect();
+  }));
+} else if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   main(process.argv.slice(2)).catch(error => {
     console.error(JSON.stringify({ error: error.message, key: error.key ?? null, ringFailure: error.ringFailure ?? null }));
     process.exitCode = 1;
