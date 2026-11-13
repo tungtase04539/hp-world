@@ -48,6 +48,10 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 /* Keep the board action wholly inside its scrolling dialog on short phones. */
 .nqBoardOverlay .nqBoardBody{padding-bottom:calc(var(--space-4) + env(safe-area-inset-bottom,0px))}
 .nqBoardOverlay .nqBoardSubmit{position:sticky;bottom:max(var(--space-4),env(safe-area-inset-bottom,0px));z-index:2;scroll-margin-block:var(--space-4);margin-top:var(--space-3,12px)}
+@media (max-width:700px){
+  .nqBoardOverlay :is(.nqBoardBody,.nqBoardForm,.nqBoardTemplateFields){gap:var(--space-2,8px)}
+  .nqBoardOverlay .nqBoardSubmit{justify-self:stretch;width:100%}
+}
 
-/* Phone: keep the ceremony caption left of the touch-button column. */
-@media (max-width:700px){[data-nq-caption]{left:calc(12px + env(safe-area-inset-left,0px))!important;right:calc(116px + env(safe-area-inset-right,0px))!important;font-size:14px;line-height:1.35;padding:8px 10px!important}}
+/* Phone: leave 8px before the jump button, the leftmost touch action. */
+@media (max-width:700px){[data-nq-caption]{left:calc(12px + env(safe-area-inset-left,0px))!important;right:calc(178px + env(safe-area-inset-right,0px))!important;font-size:14px;line-height:1.35;padding:8px 10px!important}}
