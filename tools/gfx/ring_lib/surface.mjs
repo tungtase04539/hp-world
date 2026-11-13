@@ -7,7 +7,7 @@ import {LM_POLY} from '../../../js/landmark_polys.js';
 import {groundHeightNoDeck,isWater} from '../../../js/terrain.js';
 import {buildRoadNet,MK} from '../../../js/roadnet.js';
 import {makeDeckIndex} from '../../../js/bridges.js';
-import {roadHW,sidewalkW} from '../../../js/xsection.js';
+import {roadHW,sidewalkW,ROAD_TOP} from '../../../js/xsection.js';
 import {SIDEWALK_BY_ROAD,SIDEWALK_DEFAULT} from '../../../js/sidewalks.js';
 import {roadIndex} from '../../../js/gfx/kits/signature.js';
 import {layout} from '../../../js/gfx/kits/grammar.js';
@@ -39,6 +39,14 @@ function inputs(ringData,r0){
 const graphRoad=({w,pts,c,hw,ow})=>({id:w,pts,c:'pstrwh'.includes(c)&&c.length===1?c:c?.startsWith('h')?'h':'r',hw,traffic:{oneway:ow}});
 const bridgeEdges=data=>(data.graph.edges??[]).filter(e=>e.br==='yes'||e.br==='viaduct');
 const supported=e=>e.br==='yes'&&(e.layer??0)<=1;
+/** Classify the four R1 port shapes from R0, without changing either input. */
+export function portSurfaceKind(port,{ringData='tools/data/ring',r0}={}){
+  if(port.bridge)return 'deck';
+  if(/^alleys?$/.test(port.source))return 'alley';
+  const data=inputs(ringData,r0);
+  const way=port.wayId??port.roadId??Number(String(port.edgeId).replace(/^(graph|road|alley):/,'').split(':')[0]);
+  return data.roads.alleys.some(a=>a.id===way)||data.graph.edges.some(e=>e.w===way&&/^h/.test(e.c))?'alley':'road';
+}
 function keyBox(key,pad=0){
   if(typeof key!=='string'||!/^(-?\d+),(-?\d+)$/.test(key))throw new RangeError('invalid ring cell key');
   const [x,z]=key.split(',').map(Number);if(!Number.isSafeInteger(x)||!Number.isSafeInteger(z))throw new RangeError('invalid ring cell key');
@@ -61,7 +69,13 @@ function touches(pts,b){
 function dense(pts){
   const out=[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let j=0;j<n;j++)out.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);}if(pts.length)out.push([...pts.at(-1)]);return out;
 }
-function footprint(edges,sidewalk=false){return makeDeckIndex(edges.map(e=>({kind:'deck',w:2*(roadHW(graphRoad(e))+(sidewalk?sidewalkW(graphRoad(e)):0)),pts:e.pts.map(([x,z])=>[x,z,0])})));}
+function deckPoints(e){
+  const pts=e.pts;if(pts.some(p=>Math.hypot(p[0]-pts[0][0],p[1]-pts[0][1])>1e-6))return pts;
+  // A collapsed supported way still has a finite cap, rather than nulling
+  // the cell. Use one roadnet position quantum, centred on its R0 point.
+  const [x,z]=pts[0];return [[x-.025,z],[x+.025,z]];
+}
+function footprint(edges,sidewalk=false){return makeDeckIndex(edges.map(e=>({kind:'deck',w:2*(roadHW(graphRoad(e))+(sidewalk?sidewalkW(graphRoad(e)):0)),pts:deckPoints(e).map(([x,z])=>[x,z,0])})));}
 
 /** The partition environment and water flags use the exact R0/terrain exports.
  * deckTop is lazy: its makeDeckIndex profiles come from emitted road triangles.
@@ -111,8 +125,8 @@ function wetTriangle(P,terrain,decks){
 function deckRectangles(edges,sidewalk=false){
   const rects=[];
   for(const e of edges){const road=graphRoad(e),half=roadHW(road)+(sidewalk?sidewalkW(road):0);
-    for(let i=1;i<e.pts.length;i++){
-      const a=e.pts[i-1],b=e.pts[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<1e-6)continue;
+    const pts=deckPoints(e);for(let i=1;i<pts.length;i++){
+      const a=pts[i-1],b=pts[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<1e-6)continue;
       const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length,nx=-uz,nz=ux;
       rects.push({box:bbox([[a[0]+nx*half,a[1]+nz*half],[b[0]+nx*half,b[1]+nz*half],[b[0]-nx*half,b[1]-nz*half],[a[0]-nx*half,a[1]-nz*half]]),
         planes:[[ux,uz,ux*a[0]+uz*a[1]],[-ux,-uz,-ux*b[0]-uz*b[1]],[nx,nz,nx*a[0]+nz*a[1]-half],[-nx,-nz,-nx*a[0]-nz*a[1]-half]]});
@@ -140,15 +154,17 @@ function deckFragments(P,rectangles){
     }remaining=next;if(!remaining.length)break;
   }return kept;
 }
-function surfaceMesh(g,terrain,decks,diagnostics,rectangles){
+function surfaceMesh(g,terrain,decks,diagnostics,rectangles,auditBox){
   if(!g)return null;const result=Object.fromEntries(Object.keys(g).map(k=>[k,[]])),remap=new Map();let removed=0,clipped=0;
   for(let k=0;k<g.index.length;k+=3){const ids=[g.index[k],g.index[k+1],g.index[k+2]];
-    if(wetTriangle(triangle(g,k),terrain,decks)){
-      removed++;
-      for(const poly of deckFragments(triangle(g,k),rectangles)){
+    const P=triangle(g,k);
+    if(wetTriangle(P,terrain,decks)){
+      const visible=poly=>!auditBox||polygonHasArea(squareClip(poly.map(p=>({p,w:[]})),auditBox));
+      if(visible(P))removed++;
+      for(const poly of deckFragments(P,rectangles)){
         const base=result.position.length/3;
         for(const weights of poly)for(const a of Object.keys(g).filter(a=>a!=='index'))for(let j=0;j<types[a][1];j++)result[a].push(weights.reduce((sum,w,i)=>sum+w*g[a][ids[i]*types[a][1]+j],0));
-        for(let j=1;j<poly.length-1;j++){result.index.push(base,base+j,base+j+1);clipped++;}
+        for(let j=1;j<poly.length-1;j++){result.index.push(base,base+j,base+j+1);if(visible([poly[0],poly[j],poly[j+1]].map(w=>P[0].map((_,axis)=>w.reduce((sum,v,i)=>sum+v*P[i][axis],0)))))clipped++;}
       }continue;
     }
     for(const old of ids){if(!remap.has(old)){remap.set(old,result.position.length/3);for(const a of Object.keys(g).filter(a=>a!=='index')){const n=types[a][1];result[a].push(...g[a].subarray(old*n,(old+1)*n));}}result.index.push(remap.get(old));}
@@ -160,6 +176,62 @@ function surfaceMesh(g,terrain,decks,diagnostics,rectangles){
   if(clipped)diagnostics.fallbacks.push({reason:'wet-triangle-clipped-to-deck',triangles:clipped});
   return result.index.length?result:null;
 }
+function squareClip(poly,box){
+  for(const [axis,edge,sign]of [[0,box[0],1],[0,box[2],-1],[2,box[1],1],[2,box[3],-1]]){const next=[];
+    for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=sign*(a.p[axis]-edge),db=sign*(b.p[axis]-edge);
+      if(da>=0)next.push(a);
+      if((da>=0)!==(db>=0)){const t=da/(da-db),p=a.p.map((v,j)=>v+(b.p[j]-v)*t),w=a.w.map((v,j)=>v+(b.w[j]-v)*t);p[axis]=edge;next.push({p,w});}
+    }poly=next;if(poly.length<3)break;
+  }return poly;
+}
+const polygonHasArea=poly=>poly.some((v,i)=>i>1&&nonzero([poly[0].p,poly[i-1].p,v.p]));
+// Roadnet assigns a whole primitive to its centroid's tile. Gather all tiles,
+// then intersect each triangle with the cell square, retaining its attributes.
+function clipTiles(tiles,kind,box){
+  const meshes=[...tiles].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([,t])=>t[kind]).filter(Boolean);
+  if(!meshes.length)return null;
+  const out=Object.fromEntries(Object.keys(meshes[0]).map(k=>[k,[]]));
+  const planes=[[0,box[0],1],[0,box[2],-1],[2,box[1],1],[2,box[3],-1]];
+  for(const g of meshes){const attrs=Object.keys(g).filter(k=>k!=='index'),remap=new Map();
+    for(let k=0;k<g.index.length;k+=3){
+      const ids=[g.index[k],g.index[k+1],g.index[k+2]],P=triangle(g,k);
+      if(planes.some(([axis,edge,sign])=>P.every(p=>sign*(p[axis]-edge)<0)))continue;
+      if(planes.every(([axis,edge,sign])=>P.every(p=>sign*(p[axis]-edge)>=0))){
+        if(!nonzero(P))continue;
+        for(const old of ids){if(!remap.has(old)){remap.set(old,out.position.length/3);for(const a of attrs){const n=types[a][1];for(let j=0;j<n;j++)out[a].push(g[a][old*n+j]);}}out.index.push(remap.get(old));}continue;
+      }
+      const poly=squareClip(P.map((p,i)=>({p,w:[+(i===0),+(i===1),+(i===2)]})),box);
+      for(let j=1;j<poly.length-1;j++){const tri=[poly[0],poly[j],poly[j+1]];if(!nonzero(tri.map(v=>v.p)))continue;const base=out.position.length/3;
+        for(const v of tri)for(const a of attrs)for(let n=0;n<types[a][1];n++)out[a].push(a==='position'?v.p[n]:v.w.reduce((sum,w,i)=>sum+w*g[a][ids[i]*types[a][1]+n],0));
+        out.index.push(base,base+1,base+2);
+      }
+    }
+  }return out.index.length?out:null;
+}
+function nonzero(points){
+  // A cut sliver can collapse only when packed. Test the actual Float32
+  // positions so the emitted mesh also has no zero-area triangles.
+  const [a,b,c]=points.map(p=>p.map(Math.fround));
+  const u=b.map((v,i)=>v-a[i]),v=c.map((q,i)=>q-a[i]);return Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>1e-10;
+}
+// Short decks can lose their endpoint hits to roadnet's Float32 cap rounding,
+// or be swallowed by junction trims. A source-aligned strip supplies the deck
+// at the same LAND_H/ROAD_TOP/class lift rule, independent of tile ownership.
+function deckStrip(e,terrain){
+  const r=graphRoad(e),rank={p:5,s:4,t:3,r:2,w:1,h:0}[r.c],half=roadHW(r),g={position:[],normal:[],uv:[],aSurf:[],aZeb:[],index:[]};
+  const pts=dense(deckPoints(e));
+  for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    if(len<1e-6){if(i>1)continue;a=[a[0]-.025,a[1]];b=[b[0]+.025,b[1]];dx=.05;dz=0;len=.05;}
+    const ux=dx/len,uz=dz/len,nx=-uz*half,nz=ux*half,pad=.001,base=g.position.length/3;
+    const A=[a[0]-ux*pad,a[1]-uz*pad],B=[b[0]+ux*pad,b[1]+uz*pad];
+    for(const [x,z]of [[A[0]+nx,A[1]+nz],[B[0]+nx,B[1]+nz],[B[0]-nx,B[1]-nz],[A[0]-nx,A[1]-nz]]){
+      g.position.push(x,Math.max(terrain.height(x,z),2)+ROAD_TOP+.004*rank,z);g.normal.push(0,1,0);g.uv.push(x/4,z/4);g.aSurf.push(r.c==='h'?1:0,0,half,99);g.aZeb.push(-1e4,1e4);
+    }g.index.push(base,base+1,base+2,base,base+2,base+3);
+  }return g.index.length?g:null;
+}
+function corridorIndex(ways,sidewalk=false){
+  return makeDeckIndex(ways.map(r=>({kind:'deck',w:2*(roadHW(r)+(sidewalk?sidewalkW(r):0)),pts:r.pts.map(([x,z])=>[x,z,0])})));
+}
 function buildSurface({key,terrain,data,haloM}){
   const started=performance.now(),box=keyBox(key),halo=keyBox(key,haloM),edges=select(bridgeEdges(data),halo),good=edges.filter(supported),bad=edges.filter(e=>!supported(e));
   const diagnostics={terrainWetShare:0,osmWetShare:0,outsideWorldShare:0,fallbacks:[],roadOverWater:0,decks:[],ms:0};
@@ -170,15 +242,32 @@ function buildSurface({key,terrain,data,haloM}){
   const finish=cell=>{diagnostics.ms=performance.now()-started;return {key,cell,unsupported:unsupported.sort((a,b)=>a.wayId-b.wayId||a.reason.localeCompare(b.reason)),diagnostics};};
   const state=terrainStates.get(terrain);
   if(unsupported.length){state?.decks.set(key,makeDeckIndex([]));return finish(null);}
-  const bridgeIds=new Set(edges.map(e=>e.w)),roads=[...select(data.roads.roads,halo).filter(r=>!bridgeIds.has(r.id)),...good.map(graphRoad)],alleys=select(data.roads.alleys,halo),areas=select(data.roads.areas,halo),coverage=footprint(good);
+  const bridgeIds=new Set(edges.map(e=>e.w)),roadIds=new Set(data.roads.roads.map(r=>r.id)),graph=select(data.graph.edges,halo);
+  // R0 omits pieces already covered by core ROADS_DT. Its graph still holds
+  // those full, authoritative ways, including their extensions into ring B.
+  const graphOnly=graph.filter(e=>!e.br&&!/^h/.test(e.c)&&!roadIds.has(e.w)).map(graphRoad);
+  const roads=[...select(data.roads.roads,halo).filter(r=>!bridgeIds.has(r.id)),...graphOnly,...good.map(graphRoad)],alleys=select(data.roads.alleys,halo),areas=select(data.roads.areas,halo),coverage=footprint(good);
+  // The terrain river mask is intentionally coarse. A non-bridge R0 highway
+  // present in BOTH the graph and the surface inventory, on OSM-dry land,
+  // remains an authored surface. This does not change terrain, water flags,
+  // bridge classification or the water plane. Uncorroborated wet roads still
+  // take the original omission path (including custom/subset inputs).
+  const graphIds=new Set(graph.filter(e=>!e.br).map(e=>e.w)),corridors=corridorIndex([...roads,...alleys.map(a=>({...a,c:'h'}))].filter(r=>graphIds.has(r.id)),true);
+  const surfaceTerrain={...terrain,isWater:(x,z)=>terrain.isWater(x,z)&&(terrain.osmWet(x,z)||!corridors.covers(x,z,.15))};
   const net=buildRoadNet(roads,{groundHeightNoDeck:terrain.height,groundHeight:terrain.height,isWater:terrain.isWater,LAND_H:2,R:1600,T:TILE,emitRadius:EMIT_RADIUS,
     swTypeOf:ri=>SIDEWALK_BY_ROAD[ROADS_DT.indexOf(roads[ri])]||SIDEWALK_DEFAULT});
   const rectangles=deckRectangles(good),filtered=new Map();
-  for(const [tile,t]of net.tiles)filtered.set(tile,{roads:surfaceMesh(t.roads,terrain,coverage,tile===key?diagnostics:{fallbacks:[]},rectangles)});
-  const emitted=allTriangles({tiles:filtered}),topAt=triangleIndex(emitted),profiles=[];
+  for(const [tile,t]of net.tiles)filtered.set(tile,{roads:surfaceMesh(t.roads,surfaceTerrain,coverage,diagnostics,rectangles,box)});
+  let emitted=allTriangles({tiles:filtered}),topAt=triangleIndex(emitted);const profiles=[];
+  // Repair actual absent emission as well as cap-rounding misses before
+  // constructing the deck index; supported decks never reject a whole cell.
+  for(let i=0;i<good.length;i++){const e=good[i];if(dense(deckPoints(e)).some(([x,z])=>topAt(x,z)===null)){
+    const strip=deckStrip(e,terrain);if(strip){filtered.set('deck:'+String(i).padStart(6,'0'),{roads:strip});diagnostics.fallbacks.push({reason:'supported-deck-strip',wayId:e.w});}
+  }}
+  emitted=allTriangles({tiles:filtered});topAt=triangleIndex(emitted);
   for(const e of good){
-    const pts=dense(e.pts).map(([x,z])=>[x,z,topAt(x,z)]);
-    if(pts.length<2||pts.some(p=>p[2]===null)){reject(e,'empty emission');continue;}
+    const pts=dense(deckPoints(e)).map(([x,z])=>[x,z,topAt(x,z)]);
+    if(pts.length<2||pts.some(p=>p[2]===null))throw new Error('supported deck has no strip: '+e.w);
     const w=2*roadHW(graphRoad(e));diagnostics.decks.push({wayId:e.w,kind:'deck',w,pts});
     // makeDeckIndex adds .11 for kind=deck; subtract exactly that library lift.
     profiles.push({kind:'deck',w,pts:pts.map(([x,z,y])=>[x,z,y-.11])});
@@ -186,11 +275,15 @@ function buildSurface({key,terrain,data,haloM}){
   const deckIndex=makeDeckIndex(profiles);state?.decks.set(key,deckIndex);
   if(unsupported.length)return finish(null);
   const [x,z]=key.split(',').map(Number),cell={key,x,z,buildings:[],props:[],junctions:JSON.parse(JSON.stringify(net.junctions.filter(j=>within(j.x,j.z,box)))),meshes:{},fronts:[],alleys:[],nav:[]};
-  const roadsMesh=filtered.get(key)?.roads,sidewalk=surfaceMesh(net.tiles.get(key)?.sidewalk,terrain,footprint(good,true),diagnostics,deckRectangles(good,true));
-  if(roadsMesh){for(let k=0;k<roadsMesh.index.length;k+=3)diagnostics.roadOverWater+=+wetTriangle(triangle(roadsMesh,k),terrain,coverage);cell.meshes.roads=pack(roadsMesh);}
+  const sidewalkCoverage=footprint(good,true),sidewalkRects=deckRectangles(good,true);
+  for(const [tile,t]of net.tiles){const entry=filtered.get(tile);entry.sidewalk=surfaceMesh(t.sidewalk,surfaceTerrain,sidewalkCoverage,diagnostics,sidewalkRects,box);}
+  const roadsMesh=clipTiles(filtered,'roads',box),sidewalk=clipTiles(filtered,'sidewalk',box);
+  diagnostics.meshTriangles={roads:(roadsMesh?.index.length??0)/3,sidewalk:(sidewalk?.index.length??0)/3};
+  diagnostics.terrainWaterRoadTriangles=0;
+  if(roadsMesh){for(let k=0;k<roadsMesh.index.length;k+=3){const P=triangle(roadsMesh,k);diagnostics.roadOverWater+=+wetTriangle(P,surfaceTerrain,coverage);diagnostics.terrainWaterRoadTriangles+=+wetTriangle(P,terrain,coverage);}cell.meshes.roads=pack(roadsMesh);}
   if(sidewalk)cell.meshes.sidewalk=pack(sidewalk);
   const roadTriangles=emitted;
-  const ctx=detailContext({roads,alleys,areas,buildings:[],height:terrain.height,isWater:terrain.isWater,nearJunction:net.nearJunction,roadTriangles,
+  const ctx=detailContext({roads,alleys,areas,buildings:[],height:terrain.height,isWater:surfaceTerrain.isWater,nearJunction:net.nearJunction,roadTriangles,
     triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
   tileSurfaces(cell,ctx,TILE);
   const ground=cell.meshes.ground;
@@ -215,14 +308,17 @@ function unpackMesh(packed){
 }
 /** Vertical ray, top-most triangle, including packed legacy buffers. */
 export function sampleSurfaceY(cell,x,z,{kind='road'}={}){
-  if(!['road','sidewalk','ground','deck'].includes(kind))throw new RangeError('unknown surface kind '+kind);
+  if(!['road','alley','sidewalk','ground','deck'].includes(kind))throw new RangeError('unknown surface kind '+kind);
   if(!cell||!Number.isFinite(x)||!Number.isFinite(z))return null;
   if(kind==='deck'){
     const decks=cellDecks.get(cell)??footprint(bridgeEdges(inputs('tools/data/ring')).filter(supported));
     if(!decks.covers(x,z,0))return null;
   }
-  const packed=cell.meshes?.[kind==='road'||kind==='deck'?'roads':kind];if(!packed)return null;
-  const g=unpackMesh(packed);let top=null;for(let k=0;k<g.index.length;k+=3){const y=rayY(triangle(g,k),x,z);if(y!==null&&(top===null||y>top))top=y;}return top;
+  const packed=cell.meshes?.[kind==='road'||kind==='deck'?'roads':kind==='alley'?'ground':kind];if(!packed)return null;
+  const g=unpackMesh(packed);let top=null;for(let k=0;k<g.index.length;k+=3){
+    if(kind==='alley'&&![g.index[k],g.index[k+1],g.index[k+2]].every(v=>v>=3600&&g.aFac?.[v*4+2]===0))continue;
+    const y=rayY(triangle(g,k),x,z);if(y!==null&&(top===null||y>top))top=y;
+  }return top;
 }
 
 // Debt: roadEmission receives only roads/alleys/areas/region, not baseCells or
