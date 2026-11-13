@@ -58,9 +58,9 @@ A5 audit 932 key = 732 OWN + mọi cell của cả bốn inventory R1 (272 port 
 
 Inventory R0: 456 bridge edges / 443 ways; supported 427 edges / 415 ways, trong đó 184 h* edges; unsupported 29 edges / 28 ways. Trong 932 key audit, unique emitted deck ways 100 → 210. Không suy rằng các way ngoài key audit đã được build.
 
-RSURF_MS_PER_CELL surface=347 full=unavailable max=347 n=12 workers=1
-RSURF_PEAK_RSS 746 MiB
-RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=unavailable/unavailable/unavailable/unavailable
+RSURF_MS_PER_CELL surface=275 full=18003 max=18003 n=12 workers=1 (RSURFRFU: re-measured 2026-11-13 on merged surface.mjs with pinned CSV; supersedes historical missing-input timing notes below)
+RSURF_PEAK_RSS 1570 MiB (RSURFRFU: native process maxRSS, KiB/1024)
+RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=19.503/34.318/34.318/49.133 (RSURFRFU: 1.25 x re-measured full p95 x keys x 2 / 4 / 60000)
 RSURF_DET: PASS a6c1d9c0d462eff77e77e02c9efeb6868b5366b12841a463322415458fd25597
 
 12 key giữ đúng rule/key của báo cáo RSURF tại BASE: sparsest/median/densest A/B, hai bridge, hai partial-WORLD B, một empty, A adjacent median làm slot thứ 12 (timing-keys.json). Hai process độc lập có cùng surface SHA ở trên và cùng payload SHA e28b00afb05709495590594b81a816e1461b0828327b02f0f793e3a7c3c982e9; ports_final.json và ports_repeat.json byte-equal (bỏ root nếu cần). Payload determinism/deep schema hiện dùng full adapter rows rỗng, có nhãn inputMode trong JSON. Không thay thế benchmark nhà thật bằng fixture giả.
