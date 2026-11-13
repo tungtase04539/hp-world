@@ -3,9 +3,9 @@ import * as THREE from 'three';
 const DEG = Math.PI / 180;
 export function createInteriorCamera() {
   const camera = new THREE.PerspectiveCamera(43, 16 / 9, .1, 120);
-  const target = new THREE.Vector3(), offset = new THREE.Vector3(), sight = new THREE.Vector3();
+  const target = new THREE.Vector3(), followed = new THREE.Vector3(), offset = new THREE.Vector3(), sight = new THREE.Vector3();
   const ray = new THREE.Raycaster(), box = new THREE.Box3(), faded = new Map();
-  const sx = Math.sin(35 * DEG), cx = Math.cos(35 * DEG), sy = Math.sin(42 * DEG), cy = Math.cos(42 * DEG);
+  let sx, cx, sy, cy, followedCell = null, followedDist = 0, azimuth = 35, pitch = 42, viewX = 0, viewY = 0;
   // Allocate Three's view descriptor once, rather than on the first fitted frame.
   camera.setViewOffset(1280, 720, 0, 0, 1280, 720); camera.clearViewOffset();
   let minX, minY, minZ, maxX, maxY, maxZ, usableX, usableY;
@@ -26,36 +26,63 @@ export function createInteriorCamera() {
     for (const material of state.clones) material.dispose();
     faded.delete(mesh);
   }
-  function follow(player, cell, { portrait = false, aspect, insets, focus } = {}) {
+  function follow(player, cell, { portrait = false, aspect, insets, focus, dt } = {}) {
     if (disposed) return;
     camera.aspect = aspect ?? camera.aspect;
     const mx = Math.min(1.5, cell.W / 2), mz = Math.min(1.5, cell.D / 2);
     target.set(Math.max(mx, Math.min(cell.W - mx, player.x)), (player.y ?? 0) + 1, Math.max(mz, Math.min(cell.D - mz, player.z)));
     let dist = Math.max(8, Math.min(18, 1.15 * Math.max(cell.W, cell.D))) * (portrait ? 1.2 : 1);
-    camera.fov = 43; camera.clearViewOffset();
+    let fov = 43, fittedX = 0, fittedY = 0;
+    // Only wide displays need the portrait diagonal. Keep smaller boards and
+    // the stage at the original azimuth so their lettering stays face-on.
+    const fittedAzimuth = portrait && focus ? 35 + 25 * Math.max(0, Math.min(1, (focus.max.x - focus.min.x - 6) / 4)) : 35;
+    const fittedPitch = portrait && focus ? 48 : 42;
+    sx = Math.sin(fittedAzimuth * DEG); cx = Math.cos(fittedAzimuth * DEG);
+    sy = Math.sin(fittedPitch * DEG); cy = Math.cos(fittedPitch * DEG);
+    const height = insets?.height ?? globalThis.innerHeight ?? 720, width = insets?.width ?? height * camera.aspect;
     if (focus) {
       minX = Math.min(focus.min.x, player.x - 1.5); maxX = Math.max(focus.max.x, player.x + 1.5);
       minY = Math.min(focus.min.y, player.y ?? 0); maxY = Math.max(focus.max.y, (player.y ?? 0) + 2);
       minZ = Math.min(focus.min.z, player.z - 1.5); maxZ = Math.max(focus.max.z, player.z + 1.5);
       target.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
-      const height = insets?.height ?? globalThis.innerHeight ?? 720, width = insets?.width ?? height * camera.aspect;
       const top = Math.max(0, insets?.top ?? 0), bottom = Math.max(0, insets?.bottom ?? 0), left = Math.max(0, insets?.left ?? 0), right = Math.max(0, insets?.right ?? 0);
       usableX = Math.max(1, width - left - right) / width; usableY = Math.max(1, height - top - bottom) / height;
-      // A full-size view with a shifted principal point centres the usable area.
-      camera.setViewOffset(width, height, (right - left) / 2, (bottom - top) / 2, width, height);
-      const cap = portrait ? 21.6 : 18, required = fit(43);
+      const cap = portrait ? 24 : 18, required = fit(43);
       dist = Math.max(8, Math.min(cap, Math.max(dist, required)));
       if (required > cap) {
         let low = 43, high = 65;
         for (let i = 0; i < 32; i++) { const middle = (low + high) / 2; if (fit(middle) > cap) low = middle; else high = middle; }
-        camera.fov = high;
+        fov = high;
       }
+      // Perspective skews a box's projected centre away from its world centre.
+      // Keep the eight-corner fit, then centre its actual screen-space union.
+      const vertical = Math.tan(fov * DEG / 2), horizontal = vertical * camera.aspect;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < 8; i++) {
+        const x = (i & 1 ? maxX : minX) - target.x, y = (i & 2 ? maxY : minY) - target.y, z = (i & 4 ? maxZ : minZ) - target.z;
+        const depth = dist - (sx * cy * x + sy * y + cx * cy * z);
+        const px = (cx * x - sx * z) / (depth * horizontal), py = (-sx * sy * x + cy * y - cx * sy * z) / (depth * vertical);
+        x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      }
+      fittedX = (right - left) / 2 + (x0 + x1) * width / 4;
+      fittedY = (bottom - top) / 2 - (y0 + y1) * height / 4;
     }
-    offset.set(Math.sin(35 * DEG) * Math.cos(42 * DEG) * dist, Math.sin(42 * DEG) * dist, Math.cos(35 * DEG) * Math.cos(42 * DEG) * dist);
-    camera.position.copy(target).add(offset); camera.lookAt(target); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+    // Static callers omit dt; the renderer supplies seconds. Entry, room
+    // changes and the first standing frame after seated() always snap.
+    const blend = followedCell !== cell || dt === undefined ? 1 : -Math.expm1(-Math.max(0, Number.isFinite(dt) ? dt : 0) / .25);
+    followedCell = cell;
+    followed.lerp(target, blend); followedDist += (dist - followedDist) * blend;
+    camera.fov += (fov - camera.fov) * blend; pitch += (fittedPitch - pitch) * blend; azimuth += (fittedAzimuth - azimuth) * blend;
+    viewX += (fittedX - viewX) * blend; viewY += (fittedY - viewY) * blend;
+    if (focus || Math.abs(viewX) + Math.abs(viewY) > 1e-6) camera.setViewOffset(width, height, viewX, viewY, width, height);
+    else camera.clearViewOffset();
+    sx = Math.sin(azimuth * DEG); cx = Math.cos(azimuth * DEG); sy = Math.sin(pitch * DEG); cy = Math.cos(pitch * DEG);
+    offset.set(sx * cy * followedDist, sy * followedDist, cx * cy * followedDist);
+    camera.position.copy(followed).add(offset); camera.lookAt(followed); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
   }
   function seated(player) {
     if (disposed) return;
+    followedCell = null;
     camera.clearViewOffset();
     const yaw = (player.yaw ?? 0) * DEG;
     camera.fov = 55; camera.position.set(player.x, (player.y ?? 0) + 1.15, player.z);

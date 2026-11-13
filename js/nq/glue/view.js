@@ -56,12 +56,14 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
       }
       for (const [key,fn] of [['role',onRole],['tasks',onTasks],['uniform',onUniform]]) {
         const button=label('button',controls,contentText(content,key,lang()));button.type='button';button.className='nq-chip';button.dataset.nqControl=key;
-        button.onclick=()=>{fn();showControls(wantControls,inside);};
+        button.onclick=()=>{menuOpen=false;fn();showControls(wantControls,inside);};
       }
     }
-    const width=win?.innerWidth,height=win?.innerHeight,compact=Number.isFinite(width)&&width>0&&(width<=600||height>width);
+    const width=win?.innerWidth,height=win?.innerHeight,touch=(win?.navigator?.maxTouchPoints??0)>0||win?.matchMedia?.('(any-pointer: coarse)')?.matches;
+    const compact=Number.isFinite(width)&&width>0&&(width<=600||height>width||touch&&width<=1000);
     controls.dataset.compact=compact?'1':'0';
-    controls.dataset.touch=(win?.navigator?.maxTouchPoints??0)>0||win?.matchMedia?.('(any-pointer: coarse)')?.matches?'1':'0';
+    controls.dataset.menuOpen=menuOpen?'1':'0';
+    controls.dataset.touch=touch?'1':'0';
     for(const child of controls.children){
       const menu=child.className.split(/\s+/).includes('nqControlsMenu');
       child.hidden=menu?!compact:compact&&!menuOpen;

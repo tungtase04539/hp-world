@@ -7,6 +7,7 @@ import childProcess,{spawnSync} from 'node:child_process';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {syncBuiltinESMExports} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {processInfo} from '../../../../tools/qa/proc_tree.mjs';
 
 const registry=new Set(),context=new AsyncLocalStorage();
 const rawSpawn=childProcess.spawn;
@@ -30,6 +31,7 @@ export async function pidDead(pid){
     // Recheck the exact PID so a still-live process is never declared reaped.
     catch(e){if(e.code!=='ENOENT'&&e.code!=='ESRCH')throw e;try{process.kill(pid,0);}catch(gone){if(gone.code==='ESRCH')return true;throw gone;}}
   }
+  if(process.platform==='darwin'){const s=processInfo(pid)?.state;return s==null||s==='Z';}
   return false;
 }
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {register} from 'node:module';
-import {descriptorLease, withDescriptorLimit, events, saveEvents} from './fixtures/nx78/resources.mjs';
+import {descriptorLease, withDescriptorLimit, events, saveEvents, prlimitAvailable} from './fixtures/nx78/resources.mjs';
 
 register('./fixtures/nx78/consumer-loader.mjs',import.meta.url);
 // All eleven original tests execute, with their original loader and names.
@@ -11,7 +11,7 @@ const {nx78Read:read,nx78Oracle:oracle} = await import('./cityx_traffic_data.tes
 const artifact = new URL('../content/cityx/traffic.json.gz',import.meta.url);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
-test('NX78 shipped consumer survives descriptor contention, partial initialization and cleanup faults before clean validation', async t => {
+test('NX78 shipped consumer survives descriptor contention, partial initialization and cleanup faults before clean validation', {skip: !prlimitAvailable && 'NX78 needs /usr/bin/prlimit (Linux util-linux); absent on this host'}, async t => {
   const before = sha(fs.readFileSync(artifact));
   const {validateCityxTraffic} = await import('../tools/gen_cityx_traffic.mjs');
   const warm = read();

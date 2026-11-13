@@ -2,12 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 
 export const SEAM_HEIGHTS_SCHEMA='hp.ring.seam-heights/1';
-const BASE='8ffd1e1cf20de73f65fb31c9b4d06b979d57098d';
+// Informational box snapshot id, not a noibo commit or a Git lookup target.
+const BOX_SNAPSHOT_ID='8ffd1e1cf20de73f65fb31c9b4d06b979d57098d';
 const ROOT=fileURLToPath(new URL('../../',import.meta.url));
 const QUADRANTS=['nw','ne','sw','se'];
 const SURFACE_PATH='tools/gfx/ring_lib/surface.mjs';
@@ -157,16 +157,18 @@ function sourceClosure(){
 }
 function loadInventories(){
   const sectorsPath=path.join(RING,'sectors.json'),sectors=read(sectorsPath),seams={},owned={},sources={};
+  const surfaceSha256=sha(fs.readFileSync(path.join(ROOT,SURFACE_PATH)));
   for(const q of QUADRANTS){
     const seamsPath=`content/cityx/ring_a/${q}/seams.json`,bytes=fs.readFileSync(path.join(ROOT,seamsPath));
     const sector=read(path.join(ROOT,`content/cityx/ring_a/${q}/sector.json`));
     seams[q]=JSON.parse(bytes);owned[q]=sector.ownedKeys;
     const seamsSha256=sha(bytes);if(seamsSha256!==sector.inventories['seams.json'])throw new Error('R1 inventory SHA drift '+q);
-    sources[q]={seamsPath,seamsSha256,sectorsSha256:sha(fs.readFileSync(sectorsPath))};
+    const committed=read(path.join(ROOT,`content/cityx/ring_seam/${q}.json`));
+    if(committed.sources.surfaceSha256!==surfaceSha256||Object.values(committed.cells).some(c=>c.surfaceSha256!==null&&c.surfaceSha256!==surfaceSha256)){
+      throw new Error('RSURF source differs from committed sidecars ('+q+'); regenerate sidecars');
+    }
+    sources[q]={seamsPath,seamsSha256,sectorsSha256:sha(fs.readFileSync(sectorsPath)),surfaceSha256};
   }
-  const surfaceSha256=sha(execFileSync('git',['show',BASE+':'+SURFACE_PATH],{cwd:ROOT,timeout:10000,maxBuffer:4*1024**2}));
-  if(sha(fs.readFileSync(path.join(ROOT,SURFACE_PATH)))!==surfaceSha256)throw new Error('RSURF differs from pinned BASE');
-  for(const q of QUADRANTS)sources[q].surfaceSha256=surfaceSha256;
   return {sectors,seams,owned,sources};
 }
 function selectIds(value,all){
@@ -222,7 +224,7 @@ export async function buildSeamHeights({quadrants=QUADRANTS,out,ports,workers=1,
   const selected=all.filter(p=>quadrants.includes(p.quadrant)&&(!ids||ids.has(p.id)));
   if(!selected.length)throw new Error('No selected ring-B ports');
   const api=await surfaceApi(),terrain=api.ringTerrain({ringData:RING}),tolerance=api.RING_SEAM_TOLERANCE;
-  const fingerprint=sha(canonical({schema:SEAM_HEIGHTS_SCHEMA,base:BASE,sources:inputs.sources,terrain:terrain.sources,tools:sourceClosure(),haloM:60}));
+  const fingerprint=sha(canonical({schema:SEAM_HEIGHTS_SCHEMA,base:BOX_SNAPSHOT_ID,sources:inputs.sources,terrain:terrain.sources,tools:sourceClosure(),haloM:60}));
   out=path.resolve(out);const cache=path.join(out,'cache',fingerprint);
   fs.mkdirSync(cache,{recursive:true});
   const keys=[...new Set(selected.flatMap(p=>[p.a,p.b].filter(s=>s&&s.role!=='none').map(s=>s.key)))].sort(compare);
@@ -254,12 +256,12 @@ export async function buildSeamHeights({quadrants=QUADRANTS,out,ports,workers=1,
       const roundSide=s=>s?{...s,y:rounded(s.y),dxz:rounded(s.dxz)}:null;
       measured[p.id]={edgeId:p.edgeId,source:p.source,kind:p.kind,layer:p.layer??0,bridge:!!p.bridge,point:p.point.map(rounded),facing:p.facing,r2Owner:p.r2Owner,a:roundSide(a),b:roundSide(b),yTerrain:rounded(terrain.height(...p.point)),dy:rounded(dy),ok};
     }
-    const sidecar={schema:SEAM_HEIGHTS_SCHEMA,quadrant:q,base:BASE,sources:inputs.sources[q],tolerance:{endpointM:tolerance.endpointM,heightM:tolerance.heightM,source:TOLERANCE_SOURCE},
+    const sidecar={schema:SEAM_HEIGHTS_SCHEMA,quadrant:q,base:BOX_SNAPSHOT_ID,sources:inputs.sources[q],tolerance:{endpointM:tolerance.endpointM,heightM:tolerance.heightM,source:TOLERANCE_SOURCE},
       counts:{ringB:list.length,facing:list.filter(p=>p.facing).length,gated,pass,host:localHost.length},cells,ports:measured,host:localHost};
     if(Buffer.byteLength(canonical(sidecar)+'\n')>1024**2)throw new Error('Sidecar exceeds 1 MiB '+q);
     atomicJson(path.join(out,q+'.json'),sidecar);sidecars[q]=sidecar;
   }
-  atomicJson(path.join(out,'metrics.json'),{schema:SEAM_HEIGHTS_SCHEMA,base:BASE,fingerprint,setupMs,workers,cells:metrics});
+  atomicJson(path.join(out,'metrics.json'),{schema:SEAM_HEIGHTS_SCHEMA,base:BOX_SNAPSHOT_ID,fingerprint,setupMs,workers,cells:metrics});
   atomicJson(path.join(out,'host.json'),host);
   return {sidecars,host,metrics,setupMs,fingerprint,cache};
 }
@@ -294,7 +296,7 @@ export async function checkSeamHeights(a,b){
     const A=fs.readFileSync(path.join(a,q+'.json')),B=fs.readFileSync(path.join(b,q+'.json'));
     if(!A.equals(B))throw new Error('Sidecars differ '+q);
     const side=JSON.parse(A);validateSidecar(side,q);
-    if(side.base!==BASE||canonical(side.sources)!==canonical(inputs.sources[q])||side.tolerance.endpointM!==tolerance.endpointM||side.tolerance.heightM!==tolerance.heightM)throw new Error('Sidecar source/tolerance drift '+q);
+    if(side.base!==BOX_SNAPSHOT_ID||canonical(side.sources)!==canonical(inputs.sources[q])||side.tolerance.endpointM!==tolerance.endpointM||side.tolerance.heightM!==tolerance.heightM)throw new Error('Sidecar source/tolerance drift '+q);
     const expected=all.filter(p=>p.quadrant===q).map(p=>p.id).sort(compare);
     if(canonical(Object.keys(side.ports).sort(compare))!==canonical(expected))throw new Error('Sidecar incomplete '+q);
     hash.update(q+'\n').update(A);

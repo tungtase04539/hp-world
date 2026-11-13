@@ -1,5 +1,7 @@
 # RG4a — phân loại vai trò tham số và nguồn chữ hữu hạn
 
+Cập nhật 14/11/2026: kết quả RG4a gốc bên dưới được giữ làm lịch sử. Xem phần RG4aFU ở cuối cho base sau merge, các review gap đã sửa và trạng thái phát hành hiện tại.
+
 BASE ghim: `35f7005f8ab3305ea7126ab2e4c3a51d706ba183`. Nhánh: `mac/RG4a`. Commit mã: `4048924c83966dc8ca9f448f982933523411f154`. Host macOS arm64. Bằng chứng tại `/Users/macstudio/hp-world-work/jobs-out/RG4a` (E). Ngày cố định của mọi planBuild: `2026-11-13T00:00:00.000Z`. Thời gian đến bản báo cáo này: khoảng 124 phút; feature freeze 16:44:24 UTC, trước mốc T+110. Không push/deploy/cài gói/tác tử con, không đọc auth homes hoặc log gate bị cấm.
 
 Kết quả cục bộ: 15/15 test mới đạt ở cả ba lượt plain và lượt preload; bộ classifier kế thừa 259/259 đạt. world.js có 425 dòng source-context trên BASE và fast probe cuối có 0; probe từ commit mã xác nhận 0 dòng. Chưa đủ điều kiện GO: A3 thêm 5 dòng source-context khi chạy builder mới trên nguồn BASE, và các lỗi không phải source-context thay đổi do kiểm được thêm literal. Không nới chính sách hoặc sửa các literal đang bị từ chối.
@@ -358,4 +360,63 @@ Chứng minh vị trí tham số phải dựa trên toàn bộ use graph, rồi 
 
 E/self_review.md rà từng TASK 0–6/A0–A6, có command và evidence; mọi FAIL ngăn GO. Code được commit trên nhánh riêng với message tiếng Việt và trailer yêu cầu. Không push/deploy.
 
-STATUS: NO-GO: A3 thêm source-context/literal refusals và non-source errors không identical; R3 còn textures.js:96; exact REQUIRES_LOG chưa được xác nhận
+Kết luận lịch sử RG4a (13/11): NO-GO: A3 thêm source-context/literal refusals và non-source errors không identical; R3 còn textures.js:96; exact REQUIRES_LOG chưa được xác nhận
+
+## RG4aFU — rà soát tiếp nối 14/11/2026
+
+BASE của phần tiếp nối là `2d17603bd4b81b83f7f41777b71cb845db30990b`, không dùng ref noibo cục bộ. Nhánh `mac/RG4aFU`, host macOS arm64, Node-only/GPU=0 cho các cổng tự viết. Bằng chứng ở `/Users/macstudio/hp-world-work/jobs-out/RG4aFU/evidence`. Hai tiền đề file-content đạt: classifier có `call-site union`, test có tên bắt buộc `RG4a style slots of a module-local sign helper are not text`. Các con số và kết luận phía trên là lịch sử RG4a; phần này ghi kết quả trên BASE đã merge.
+
+1. Collector cấp lexical scope cho từng `ForStatement`; `let i` của hai vòng liên tiếp không còn gộp writes. Vẫn hoist `var` tới function và từ chối body-write hoặc đọc ngoài lexical scope. `js/act3d/textures.js:96:104` (`String(8 - i)`) đã hết refusal, có witness R3 trong `probe-candidate-final/contexts.json` và `plan_compare.json`.
+2. R1 lần theo member đọc tĩnh của parameter và const alias tới consumer đã được chứng minh. Comparison, `!`, `if` được nhận; text sink, raw return, store, unknown call, dynamic key và member write vẫn giữ TEXT. Twins local/imported có condition accepted và text sink refused. BASE ghim đã dùng `shouldShowExperienceLabel` trong discover; hàng `shouldShowExperienceSign` từ review không còn trước khi sửa, và cả hai probe đều có 0 unknown ở `js/discover.js`. Không ghi đó là một hàng do RG4aFU xóa.
+3. R1s thêm bare identifiers `^[a-z_]+$` và các font-family token đã biết chỉ dưới `ink`, `font`, `serif`. Mọi dạng mới đều phải không khớp `brandWatchHit`; test lấy token động từ BRAND_WATCH và giữ refusal cả chữ thường, underscore bao quanh token và tên nhiều từ viết bằng underscore. Unknown font family, prose, khóa ngoài phạm vi, property không chứng minh và text sink thật vẫn bị kiểm. `paper`, `ink`, `Baloo 2` đã hết false positive ở hai interior.
+4. Không sửa literal, world.js, geometry, màu, cỡ hoặc policy/manifest/baseline. Các literal còn lại chuyển RG2/owner ở bảng dưới; `owner-members.json` giữ mỗi member cùng origin và sink locations.
+
+| File / owner RG2 hoặc module owner | Members còn bị policy từ chối |
+| --- | --- |
+| `js/world.js` — 37 | `LÊ HỒNG PHONG`, `ĐỖ MƯỜI`, `HÙNG VƯƠNG`, `MÁNG NƯỚC`, `LÊ QUANG ĐẠO`, `HỒ SEN`, `LÊ THÁNH TÔNG`, `HOÀNG VĂN THỤ`, `MỚI`, `TÔN ĐỨC THẮNG`, `BÍNH`, `BẠCH ĐẰNG`, `NGUYỄN VĂN LINH`, `ĐÀ NẴNG`, `MÁY CHAI`, `TAM BẠC`, `TÔ HIỆU`, `HỒNG BÀNG`, `TRẦN NGUYÊN HÃN`, `NGUYỄN ĐỨC CẢNH`, `LẠCH TRAY`, `LÊ LAI`, `TRẦN KIÊN`, `TRẦN PHÚ`, `ONLINE`, `SỐ 234`, `SỐ 218`, `SỐ 220`, `SNACK`, `PIZZA`, `SALON`, `CAFE`, `SHOP`, `CH 39`, `BILLIARDS`, `SIM`, `SPORTS` |
+| `js/interior/special/chosat.js` — 14 | `Tầng 1 — Hải sản`, `Tầng 1 — Rau củ, thịt`, `Tầng 1 — Đồ ăn chín`, `Tầng 2 — Khô, gia vị`, `Tầng 2 — Vải, quần áo`, `Tầng 2 — Gia dụng, hoa, đồ cũ`, `Lên tầng`, `Xuống tầng`, `Khu 1A`, `Khu 1B`, `Khu 1C`, `Khu 2A`, `Khu 2B`, `Khu 2C` |
+| `js/interior/special/nhahat.js` — 4 | `Lịch diễn Nhà hát lớn`, `Đêm nhạc Giai điệu phố cảng`, `Quầy vé`, `Sảnh Nhà hát` |
+
+`Quầy vé` tại nhahat.js:87 và `Sảnh Nhà hát` tại :91 giữ nguyên để owner xét. Toàn bộ 37 member world.js đã có trên BASE đã merge và giữ nguyên trong candidate; không gọi đây là literal mới do RG4aFU tạo.
+
+### A3 sau merge
+
+Chạy `evidence/probe.mjs` hai lần: builder BASE trước sửa và builder candidate, cùng nguồn Git BASE ghim, provider ON, cùng ngày `2026-11-13T00:00:00.000Z`. Probe dùng API thật; source module được phân tích bằng AST thay vì import/thực thi để suy flow. Đây là so sánh plan thuần, không build/deploy. `evidence/compare_plan.mjs` giữ phép hiệu multiset từ attachment compare_plan, và đối chiếu member đầy đủ thay vì chỉ sáu chữ đầu của thông báo aggregate.
+
+| Số hàng | BASE builder | Candidate builder |
+| --- | ---: | ---: |
+| Source-context | 114 | 113 |
+| Non-source | 179 | 179 |
+| Tổng | 293 | 292 |
+| world.js source-context | 0 | 0 |
+| discover.js source-context | 0 | 0 |
+
+Raw multiset: ADDED=2, REMOVED=3. Source-context ADDED=0, REMOVED=1: `js/act3d/textures.js:96:104: source-context: Unresolved scalar conversion`. Non-source ADDED=2, REMOVED=2: hai thông báo aggregate interior thay đổi khi bỏ đúng style false positives (chosat 16→14; nhahat 7→4). Không có policy member mới trong năm file đối chiếu; bỏ `paper`/`Baloo 2` ở chosat và `paper`/`ink`/`Baloo 2` ở nhahat. Các byte đầu vào của năm file kiểm chi tiết trùng SHA-256 hai bên. Các thông báo đầy đủ, member sets và witness R3 nằm trong `plan_compare.json`.
+
+Vì thông báo aggregate đổi, hai predicate A3 gốc `zeroAdded` và `nonSourceIdentical` vẫn FAIL; không gọi raw delta là zero hoặc release xanh. Builder vốn từ chối trên BASE, và candidate vẫn từ chối 292 hàng. Phần code RG4aFU được đánh giá riêng với kiểm hồi quy mới và so lỗi BASE; trạng thái phát hành gốc ở cuối tài liệu vẫn NO-GO.
+
+### Kiểm tra RG4aFU
+
+Exact BASE red: đưa duy nhất file test mới vào worktree BASE riêng, chạy `node --test --test-reporter=tap tests/pages/rg4a_classifier.test.mjs`: 15 pass / 3 fail / 0 skip, đúng ba nhóm mới, không parse/import/export error. Khôi phục test BASE ngay sau lượt đó. Candidate cuối có 18/18 classifier tests đạt. Guard cuối còn đổi underscore thành word boundary trước khi kiểm watch; `brand-words-red.tap` ghi red trên candidate chưa harden, và cả ma trận 3 plain + preload bên dưới được chạy lại sau hardening. `final-guard-plan-parity.json` xác nhận toàn bộ plan errors và năm context mục tiêu trùng byte JSON với candidate trước harden.
+
+Ba lượt plain và một lượt `--import ./tests/net/register.mjs`, mỗi lượt chạy đủ `tests/pages/{rg4a_classifier,txp2_finite_set,txp2c_modules,nx17_text_context,nx17f_text_context,czp1_source_context}.test.mjs` với `--test-concurrency=1 --test-reporter=tap`: mỗi lượt 174 pass / 0 fail / 0 skip. Test mới tự nạp register ở câu đầu và chỉ import repo modules động. Syntax checks và diff whitespace đạt.
+
+Lệnh bắt buộc: `timeout --foreground 7200 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 2d17603bd4b81b83f7f41777b71cb845db30990b --run`, exit 1. Dòng nguyên văn:
+
+```text
+TEST_SELECT pass=4717 fail=76 files=470 ms=4074223 skip=16
+```
+
+Selector chọn 471/1720, full=false; một `TEST_SELECT_DARWIN_SKIP` cho `tests/fix2fu_watchdog.test.mjs` là base/env `/proc`, laptop CI chạy lại trên Linux; thực chạy đủ 470 file, nhóm root/net 84, v2 74, pages 21, other 53, server 238. `TEST_SELECT_WAIT 1 slot=4/6` đã nhận suất. Không chạy full suite. Plan thêm tài liệu vào ba file thay đổi vẫn cho cùng 471 path; kết quả cuối lưu ở `selector-final.json`.
+
+28 file từng đỏ đều có đối chứng BASE. 70 failure events có assertion diagnostics trùng sau chuẩn hóa đường dẫn repo, TAP timing/stack, PID `/proc/self/task` và suffix evidence NX140. Sáu assertions còn lại ở build_pages/glb_parts/nx83 cũng đỏ trên BASE; payload plan/fixture thay đổi nên không gọi identical. `regression_coverage.json` giữ đủ 76 events và 0 unproved; một event là parent NX21 `subtestsFailed`, ngoài 75 khối diagnostic con trong spec output. Không sửa test/pin ngoài WRITE_SET. Các source-count assertions RG4d, snapshot trường, off-graph, census và stale hashes được đối chiếu chứ không nới để xanh.
+
+E9 real-font atlas do selector chọn đã chạy headless và đạt; đây là regression chức năng, không phải claim GPU. Own gates/tests vẫn Node-only/GPU=0. Broad selector bắt đầu trước guard word-boundary cuối; chỉ một biểu thức watch guard được thêm trong pha server. `final-code-validation.json` tái dựng chính xác hash classifier đầu lượt khi bỏ duy nhất biểu thức đó; sáu file regression và toàn bộ candidate plan đã chạy lại sau hardening, kết quả ở trên.
+
+I1e hiện có lỗi `/proc` và giữ các inline fixture sống ở cả BASE/candidate. Đã kiểm fresh ancestry và cwd trước khi SIGTERM đúng sáu PID fixture thuộc các lệnh của job này; không giết theo tên/port/branch. `owned-process-audit.json` và `owned-fixture-cleanup.json` giữ chứng cứ. Selector tiếp tục tới cuối. Worktree BASE riêng sạch sau replay và được gỡ khi kết thúc; không sửa input MAC_ATTACH.
+
+Deliverable classifier RG4aFU: GO — ba gap được xử lý, regression mới đỏ trên BASE/xanh trên candidate cuối, không có failure mới chưa giải thích. Trạng thái phát hành/A3 gốc bên dưới giữ NO-GO. Tổng hợp độc lập: `/Users/macstudio/hp-world-work/jobs-out/RG4aFU/RG4aFU_REPORT.md`.
+
+Incidental: không có. Chỉ classifier, test classifier và tài liệu này thuộc WRITE_SET được sửa. KNOWLEDGE.md chỉ đọc; bài học đặt trong báo cáo theo write set. Không push/deploy/release, không sửa literal đang thất bại.
+
+STATUS: NO-GO: phát hành/A3 gốc vẫn bị chặn bởi literal policy và identity của hai thông báo aggregate; R3 textures.js:96 đã hết, không còn là blocker

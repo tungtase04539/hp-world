@@ -23,10 +23,10 @@ const label=value=>value?.vi??value?.en;
 export function options(argv) {
   const get=(key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
   const root=path.resolve(get('root',ROOT)),out=get('out'),ids=get('variants','all');
-  if(!out||!ids)throw Error('usage: ui_fit.mjs --root DIR --variants list|all --out DIR [--shots]');
+  if(!out||!ids)throw Error('usage: ui_fit.mjs --root DIR --variants list|all --out DIR [--shots] [--functional]');
   const variants=ids==='all'?VARIANTS:ids.split(',').map(id=>{const value=VARIANTS.find(v=>v.id===id);if(!value)throw Error('unknown variant '+id);return value;});
   if(new Set(variants.map(v=>v.id)).size!==variants.length)throw Error('duplicate variant');
-  return {root,out:path.resolve(out),variants,shots:argv.includes('--shots')};
+  return {root,out:path.resolve(out),variants,shots:argv.includes('--shots'),functional:argv.includes('--functional')};
 }
 async function loadGate(out,phase) {
   const started=Date.now(),limit=os.cpus().length*1.5;
@@ -148,9 +148,28 @@ async function snapshot(g,focus) {
       }
       return [{selector:name,...r}];
     }));
+    // The NQ role label is a billboard in the world, so DOM-only overlap
+    // checks miss it. Project its actual sprite quad through the live camera.
+    let nametag=null;
+    if(focus.outdoor){
+      const T=await import('/lib/three.module.js'),hp=window.__hp;
+      hp.scene?.traverse(o=>{
+        if(!o.isSprite||!o.visible||Math.abs(o.scale.x-3.2)>1e-6||Math.abs(o.position.y-2.15)>1e-6)return;
+        const centre=o.getWorldPosition(new T.Vector3()),scale=o.getWorldScale(new T.Vector3()),v=centre.clone().applyMatrix4(hp.camera.matrixWorldInverse),ps=[];
+        for(const x of [-.5,.5])for(const y of [-.5,.5]){const q=new T.Vector3(v.x+x*scale.x,v.y+y*scale.y,v.z).applyMatrix4(hp.camera.projectionMatrix);ps.push({x:(q.x+1)*innerWidth/2,y:(1-q.y)*innerHeight/2,z:q.z});}
+        if(ps.every(p=>p.z>=-1&&p.z<=1))nametag={selector:'NQ role nametag',left:Math.min(...ps.map(p=>p.x)),right:Math.max(...ps.map(p=>p.x)),top:Math.min(...ps.map(p=>p.y)),bottom:Math.max(...ps.map(p=>p.y))};
+      });
+      if(nametag)hud.push(nametag);
+    }
     const overlaps=hud.filter(r=>intersects(bounds,r));
     const roots=[...document.querySelectorAll('[data-nq-controls],.nqTitleChip,.nqCommandBar,.nqMoveButtons,[data-nq-caption]'),...(focusRoot?[focusRoot]:[])];
-    const buttons=[...new Set(roots.flatMap(root=>[...root.querySelectorAll('button')]))].filter(visible).map(el=>({text:el.innerText,aria:el.getAttribute('aria-label'),...rect(el)}));
+    const buttonNodes=[...new Set(roots.flatMap(root=>[...root.querySelectorAll('button')]))].filter(visible);
+    const clippedButtons=buttonNodes.filter(el=>{
+      const r=rect(el);if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)return true;
+      for(let ancestor=el.parentElement;ancestor&&ancestor!==document.body;ancestor=ancestor.parentElement){const s=getComputedStyle(ancestor),a=rect(ancestor);if(/auto|scroll|hidden|clip/.test(s.overflowY)&&(r.top<a.top||r.bottom>a.bottom))return true;}
+      return false;
+    }).map(el=>({text:el.innerText,...rect(el)}));
+    const buttons=buttonNodes.map(el=>({text:el.innerText,aria:el.getAttribute('aria-label'),...rect(el)}));
     const inViewport=bounds.width>0&&bounds.height>0&&bounds.left>=-1e-7&&bounds.top>=-1e-7&&bounds.right<=innerWidth+1e-7&&bounds.bottom<=innerHeight+1e-7&&points.every(p=>p.z>=-1&&p.z<=1);
     const camera=state?.camera,p=window.__hp.nq.state().room?.player;
     const target=camera?{x:camera.position.x,y:camera.position.y,z:camera.position.z}:null;
@@ -158,12 +177,25 @@ async function snapshot(g,focus) {
     if(camera){const direction=camera.getWorldDirection(new (await import('/lib/three.module.js')).Vector3());let reference=p?{x:p.x,y:(p.y??0)+1,z:p.z}:null;
       if(p&&focus.box){const b=focus.box;reference={x:(Math.min(b.min.x,p.x-1.5)+Math.max(b.max.x,p.x+1.5))/2,y:(Math.min(b.min.y,p.y??0)+Math.max(b.max.y,(p.y??0)+2))/2,z:(Math.min(b.min.z,p.z-1.5)+Math.max(b.max.z,p.z+1.5))/2};}
       dist=reference?Math.hypot(target.x-reference.x,target.y-reference.y,target.z-reference.z):null;target.direction=direction.toArray();}
-    return {focus:bounds,points,hud,overlaps,buttons,inViewport,title:document.querySelector('.nqTitle')?.innerText??null,fov:camera?.fov??null,position:target,dist,view:camera?.view??null,samples:state?.samples.slice(-30)??[],viewport:{width:innerWidth,height:innerHeight},touch:navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches};
+    let composition=null;
+    if(focus.box&&p&&camera){
+      const T=await import('/lib/three.module.js'),b=focus.box,union=new T.Box3(new T.Vector3(Math.min(b.min.x,p.x-1.5),Math.min(b.min.y,p.y??0),Math.min(b.min.z,p.z-1.5)),new T.Vector3(Math.max(b.max.x,p.x+1.5),Math.max(b.max.y,(p.y??0)+2),Math.max(b.max.z,p.z+1.5))),ps=[];
+      for(let i=0;i<8;i++){const q=new T.Vector3(i&1?union.max.x:union.min.x,i&2?union.max.y:union.min.y,i&4?union.max.z:union.min.z).project(camera);ps.push({x:(q.x+1)*innerWidth/2,y:(1-q.y)*innerHeight/2});}
+      const chip=document.querySelector('.nqTitleChip')?.getBoundingClientRect(),bar=document.querySelector('.nqCommandBar')?.getBoundingClientRect(),top=(chip?.bottom??-8)+8,bottom=(bar?.top??innerHeight)-8;
+      const unionTop=Math.min(...ps.map(p=>p.y)),unionBottom=Math.max(...ps.map(p=>p.y));
+      let roomTop=null;
+      if(focus.roomSize){const s=focus.roomSize,ys=[];for(let i=0;i<8;i++)ys.push((1-new T.Vector3(i&1?s.W:0,i&2?s.H:0,i&4?s.D:0).project(camera).y)*innerHeight/2);roomTop=Math.min(...ys);}
+      composition={usableTop:top,usableBottom:bottom,unionTop,unionBottom,centreErrorPx:(unionTop+unionBottom-top-bottom)/2,roomTop,emptyTopPx:roomTop===null?null:Math.max(0,roomTop-top),topBandLimitPx:.2*(bottom-top)};
+    }
+    return {focus:bounds,points,hud,overlaps,buttons,clippedButtons,nametag,composition,inViewport,title:document.querySelector('.nqTitle')?.innerText??null,fov:camera?.fov??null,position:target,dist,view:camera?.view??null,samples:state?.samples.slice(-30)??[],viewport:{width:innerWidth,height:innerHeight},touch:navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches};
   },focus);
 }
 async function take(g,variant,scene,focus,opts,rows,expectedTitle) {
   await g.pg.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
   const started=Date.now();let measured;
+  // Follow now settles over .25s. Capture after six time constants, including
+  // the view offset, instead of accepting an early transient that happens to fit.
+  if(scene.startsWith('nq_'))await g.pg.waitForTimeout(1500);
   // Give both trees the same outdoor observation window: otherwise BASE HUD
   // overlap retries alone can trigger a later ambient-audio asset request.
   const outdoorWindow=scene==='controls'||scene==='tasks';
@@ -173,8 +205,9 @@ async function take(g,variant,scene,focus,opts,rows,expectedTitle) {
   const stats=samples.length?{calls:{main:0,other:Math.max(...samples.map(s=>s.calls)),shadow:Math.max(...samples.map(s=>s.shadowCalls))},tris:{main:0,other:Math.max(...samples.map(s=>s.tris)),shadow:Math.max(...samples.map(s=>s.shadowTris))}}:null;
   const verdict=room&&stats?roomVerdict(variant.tier,stats):null;
   const titleOk=!expectedTitle||measured.title===expectedTitle;
-  const pass=measured.inViewport&&!measured.overlaps.length&&sizesOk&&titleOk&&!errors.page.length&&!errors.nqConsole.length&&!errors.nqResponses.length&&(!room||!!verdict?.pass)&&(!measured.fov||measured.fov<=65);
-  const row={variant:variant.id,scene,...g.identity,...measured,expectedTitle,titleOk,sizesOk,minButtonPx:measured.buttons.length?Math.min(...measured.buttons.flatMap(b=>[b.width,b.height])):null,stats,roomVerdict:verdict,errors,settleMs:Date.now()-started,pass};
+  const compositionOk=!room||variant.viewport.height<=variant.viewport.width||!measured.composition||(Math.abs(measured.composition.centreErrorPx)<=3&&measured.composition.emptyTopPx<=measured.composition.topBandLimitPx);
+  const pass=measured.inViewport&&!measured.overlaps.length&&!measured.clippedButtons.length&&compositionOk&&sizesOk&&titleOk&&!errors.page.length&&!errors.nqConsole.length&&!errors.nqResponses.length&&(!room||!!verdict?.pass)&&(!measured.fov||measured.fov<=65);
+  const row={variant:variant.id,scene,...g.identity,...measured,expectedTitle,titleOk,sizesOk,compositionOk,minButtonPx:measured.buttons.length?Math.min(...measured.buttons.flatMap(b=>[b.width,b.height])):null,stats,roomVerdict:verdict,errors,settleMs:Date.now()-started,pass};
   const dir=path.join(opts.out,variant.id,scene);json(path.join(dir,'fit.json'),row);
   if(opts.shots)await g.pg.screenshot({path:path.join(dir,'frame.png')});
   rows.push(row);json(path.join(opts.out,'fit.json'),rows);
@@ -182,7 +215,7 @@ async function take(g,variant,scene,focus,opts,rows,expectedTitle) {
   return row;
 }
 async function drive(g,variant,opts,rows,taps,cells,copy) {
-  const takeScene=(scene,focus,cell)=>take(g,variant,scene,focus,opts,rows,cell?label(cell.label??cell.strings?.title):undefined);
+  const takeScene=(scene,focus,cell)=>take(g,variant,scene,cell?{...focus,roomSize:{W:cell.W,H:cell.H,D:cell.D}}:focus,opts,rows,cell?label(cell.label??cell.strings?.title):undefined);
   const gate=SITE.gateWalkways[0],yaw=Math.atan2(gate.x-gate.inner.x,gate.z-gate.inner.z);
   const keys=await g.pg.evaluate(()=>window.__nquifixInitialKeys);if(!Array.isArray(keys)||keys.length)throw Error('storage is not fresh');
   taps.push({variant:variant.id,method:'fresh storage',keys});
@@ -221,7 +254,11 @@ async function drive(g,variant,opts,rows,taps,cells,copy) {
   await g.pg.locator('.nqLeave').click();
 }
 export async function run(opts) {
-  fs.mkdirSync(opts.out,{recursive:true});await loadGate(opts.out,'ui-fit');
+  fs.mkdirSync(opts.out,{recursive:true});
+  // Layout captures make no frame-time claim. On a busy shared host, record
+  // CPU load without timing admission; GPU leases and every row gate still apply.
+  if(opts.functional)json(path.join(opts.out,'functional-load.json'),{at:new Date().toISOString(),functional:true,ncpu:os.cpus().length,load:os.loadavg()});
+  else await loadGate(opts.out,'ui-fit');
   const server=await staticServer(opts.root),rows=[],boots=[],taps=[];
   const cells=Object.fromEntries(['hanh_lang','lop_hoc','truyen_thong','hoi_truong'].map(id=>['nq_'+id,read(opts.root,'content/nq/rooms/'+id+'.json')])),copy=read(opts.root,'content/nq/integration.json');
   try{
@@ -234,7 +271,7 @@ export async function run(opts) {
       finally{if(g){record.errors=errorSnapshot(g);await g.close();}json(path.join(opts.out,'boots.json'),boots);json(path.join(opts.out,'taps.json'),taps);}
     }
   }finally{await server.close();}
-  const expected=opts.variants.length*10,summary={at:new Date().toISOString(),expected,rows:rows.length,pass:rows.length===expected&&rows.every(r=>r.pass)&&boots.every(b=>!b.failure),failed:rows.filter(r=>!r.pass).map(r=>r.variant+'/'+r.scene),boots};
+  const expected=opts.variants.length*10,summary={at:new Date().toISOString(),functional:!!opts.functional,expected,rows:rows.length,pass:rows.length===expected&&rows.every(r=>r.pass)&&boots.every(b=>!b.failure),failed:rows.filter(r=>!r.pass).map(r=>r.variant+'/'+r.scene),boots};
   json(path.join(opts.out,'summary.json'),summary);console.log('NQUIFIX_SUMMARY '+JSON.stringify({expected,rows:rows.length,pass:summary.pass,failed:summary.failed}));return summary;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

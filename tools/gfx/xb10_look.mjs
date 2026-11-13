@@ -32,7 +32,7 @@ export const SECTION_SPECS={
     kit:'content/gfx/street_kit.json',rules:'content/gfx/street_rules.json',signs:'content/gfx/sign_system.json'
   },prefixes('kit',['concrete','metal_paint','metal_rust','inox','plastic','fabric','tarp','umbrella','translucent','sign','wood','bamboo','rubber','glass','card'].flatMap(s=>['rough','metal','opacity','transl','alphaTest'].map(p=>`/material_classes/${s}/${p}`)))),
   actors:spec('XB7','tools/gfx/build_actor_look.mjs',['--in','xb7-pristine','--source','xb7','--out','js/gfx/actors/look_data.js'],['js/gfx/actors/look_data.js'],{
-    manifest:'tests/fixtures/gfx_xb10b/XB7/MANIFEST.json',readme:'tests/fixtures/gfx_xb10b/XB7/README.txt',lamps:XD1+'data/lamps.json',tokens:XD1+'data/materials_tokens.json',spec:XD1+'SPEC.md',xd6:XD6,xd6spec:'content/gfx/design_src/XD6/SPEC.md'
+    manifest:'content/gfx/design_src/XB7/MANIFEST.json',readme:'content/gfx/design_src/XB7/README.txt',lamps:XD1+'data/lamps.json',tokens:XD1+'data/materials_tokens.json',spec:XD1+'SPEC.md',xd6:XD6,xd6spec:'content/gfx/design_src/XD6/SPEC.md'
   },[...prefixes('tokens',['/materials/*/roughness']),...prefixes('xd6',['albedoWetMul','satWetMul','roughWet','dryTimeMul'].map(p=>`/wet/classes/*/${p}`))]),
   materials_render:spec('XB3/XB10',null,[],[], 'content/gfx/materials.json',[
     '/render/cutAlphaTest','/render/detail/strength','/render/detail/frequency','/render/detail/fadeM','/render/flatMetal/metalness','/render/flatMetal/roughness','/render/glassEnv','/render/t1NearM','/render/verticalWet'
