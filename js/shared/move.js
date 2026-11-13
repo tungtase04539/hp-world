@@ -51,6 +51,7 @@
 import { isWater, groundHeight, groundHeightNoDeck, BRIDGE_WAYS, ROADS_DT, ELEVATED_RI, nearestRiverPoint } from '../terrain.js';
 import { roadHW, sidewalkW } from '../xsection.js';
 import { MODE, VMODE, MODE_VMAX, MODE_MOUNTED, PLAY_RADIUS, VALIDATE, LAND_H, JUMP_APEX } from './constants.js';
+import { STAND_ZONES } from './stand_zones.js';
 
 export const MOVE = Object.freeze({
   TIME_AHEAD_MS: -VALIDATE.TIME_BUDGET_MIN_MS,   // 100: client clock may lead real time by this much
@@ -221,6 +222,26 @@ export function waterOk(x, z) {
 // no false CORRECT for an honest client whose local surface differs slightly, while a hover hack shows nobody a
 // floating avatar. Returns the clamped y (NaN / non-finite → ground).
 export const Y_MAX = 63.75;   // quantisation ceiling (js/shared/quant.js)
+const standBounds = STAND_ZONES.map(zone => {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const [x, z] of zone.ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  return { zone, x0, x1, z0, z1 };
+});
+// Return the shared descriptor (or null), with no allocation per sample.
+export function inStandZone(x, z) {
+  for (let k = 0; k < standBounds.length; k++) {
+    const b = standBounds[k];
+    if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
+    const ring = b.zone.ring;
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[j], c = ring[i];
+      if ((a[1] > z) !== (c[1] > z) && x < (c[0] - a[0]) * (z - a[1]) / (c[1] - a[1]) + a[0]) inside = !inside;
+    }
+    if (inside) return b.zone;
+  }
+  return null;
+}
 export function clampY(x, z, y, mode) {
   const tol = VALIDATE.Y_TOL_M;
   mode &= 7;
@@ -232,6 +253,8 @@ export function clampY(x, z, y, mode) {
   const hi = g + tol + (mode === MODE.AIR ? JUMP_APEX : 0);
   if (y <= hi) return y;
   if (onBridge(x, z)) return y > Y_MAX ? Y_MAX : y;
+  const zone = inStandZone(x, z);
+  if (zone) return Math.min(y, Y_MAX, Math.max(hi, zone.yMax + tol));
   return hi;
 }
 

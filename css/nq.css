@@ -33,8 +33,21 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 [data-nq-controls] .nq-chip{box-sizing:border-box;min-width:44px;min-height:44px;touch-action:manipulation}
 [data-nq-controls]{top:calc(184px + env(safe-area-inset-top,0px))!important}
 [data-nq-controls][data-compact="1"]{flex-direction:column;align-items:flex-end;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+[data-nq-controls][data-compact="1"][data-menu-open="1"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:min(360px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));align-items:stretch}
 [data-nq-controls]:is([data-compact="1"],[data-touch="1"]){top:calc(224px + env(safe-area-inset-top,0px))!important}
 [data-nq-controls] .nq-chip[hidden]{display:none!important}
+@media (min-width:700px) and (max-height:500px){
+  [data-nq-controls][data-compact="1"]{top:calc(118px + env(safe-area-inset-top,0px))!important}
+  [data-nq-controls][data-compact="1"][data-menu-open="1"]{display:flex!important;flex-direction:row;flex-wrap:nowrap;width:auto}
+  [data-nq-controls][data-compact="1"] .nq-chip{white-space:nowrap}
+}
 .nqDialogClose{box-sizing:border-box;min-width:44px;min-height:44px;padding:10px 16px;border:1px solid #d9b45a;border-radius:12px;background:#17353a;color:#fff6dc;font:inherit;line-height:1.4;cursor:pointer;touch-action:manipulation}
 .nqDialogClose:hover{background:#21474d}
 .nqDialogClose:focus-visible{outline:3px solid #f3d688;outline-offset:3px}
+
+/* Keep the board action wholly inside its scrolling dialog on short phones. */
+.nqBoardOverlay .nqBoardBody{padding-bottom:calc(var(--space-4) + env(safe-area-inset-bottom,0px))}
+.nqBoardOverlay .nqBoardSubmit{position:sticky;bottom:max(var(--space-4),env(safe-area-inset-bottom,0px));z-index:2;scroll-margin-block:var(--space-4);margin-top:var(--space-3,12px)}
+
+/* Phone: keep the ceremony caption left of the touch-button column. */
+@media (max-width:700px){[data-nq-caption]{left:calc(12px + env(safe-area-inset-left,0px))!important;right:calc(116px + env(safe-area-inset-right,0px))!important;font-size:14px;line-height:1.35;padding:8px 10px!important}}

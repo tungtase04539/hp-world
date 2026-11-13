@@ -104,6 +104,11 @@ export const SIGN_RULES = [
 // Công trình / cơ quan công cộng biểu tượng (CLAUDE.md: tên địa danh, công trình biểu tượng GIỮ NGUYÊN) — không phải tên
 // kinh doanh. Chỉ thêm tên ĐỊA DANH công cộng, không bao giờ thêm tên cửa hàng.
 export const LANDMARK_SIGNS = new Set([
+  'HAIPHONG STATION',
+  'NGO QUYEN SECONDARY SCHOOL',
+  'TRAN PHU SECONDARY SCHOOL',
+  'ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG',
+  'HAI PHONG CITY PEOPLE’S COMMITTEE',
   'GA HẢI PHÒNG', 'CẢNG HẢI PHÒNG', 'CHỢ TAM BẠC', 'CHÙA PHỔ NHI', 'BƯU ĐIỆN TRUNG TÂM', 'UBND TP HẢI PHÒNG',
   'BỆNH VIỆN PHỤ SẢN HẢI PHÒNG', 'ỦY BAN NHÂN DÂN QUẬN HỒNG BÀNG', 'ỦY BAN NHÂN DÂN QUẬN LÊ CHÂN', 'UBND QUẬN NGÔ QUYỀN',
   'CẢNG VỤ HÀNG HẢI HẢI PHÒNG', 'SỞ GIÁO DỤC & ĐÀO TẠO HẢI PHÒNG', 'SỞ TƯ PHÁP',

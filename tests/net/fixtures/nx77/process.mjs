@@ -1,38 +1,23 @@
-import {spawn,execFile} from 'node:child_process';
-import {createWriteStream,openSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
+import {spawn} from 'node:child_process';
+import {listProcesses,processInfo,terminateProcessGroup} from '../../../../tools/qa/proc_tree.mjs';
+import {createWriteStream,openSync,readFileSync,writeFileSync} from 'node:fs';
 import {once} from 'node:events';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
-import {promisify} from 'node:util';
 import {ownedProcessIds} from './process-tree.mjs';
 
-const exec=promisify(execFile),darwin=process.platform==='darwin';
+const darwin=process.platform==='darwin';
 const cgroup=()=>Object.fromEntries(['memory.current','memory.peak','memory.events'].map(key=>{
   if(darwin)return [key,null];
   try{return [key,readFileSync('/sys/fs/cgroup/'+key,'utf8').trim()];}catch{return [key,null];}
 }));
 async function processes(){
-  const rows=new Map();
-  if(darwin){
-    const {stdout}=await exec('/bin/ps',['-axo','pid,ppid,pgid,rss,stat,lstart'],{
-      encoding:'utf8',timeout:2000,maxBuffer:8*1024*1024,env:{...process.env,LC_ALL:'C'},
-    });
-    for(const line of stdout.trim().split('\n').slice(1)){
-      const m=/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(.+)$/.exec(line);
-      if(m)rows.set(+m[1],{pid:+m[1],ppid:+m[2],pgid:+m[3],start:m[6].trim(),state:m[5][0],rss:+m[4]*1024});
-    }
-    return rows;
-  }
-  for(const name of readdirSync('/proc'))if(/^\d+$/.test(name))try{
-    const stat=readFileSync(`/proc/${name}/stat`,'utf8'),f=stat.slice(stat.lastIndexOf(')')+2).split(' ');
-    const rss=/^VmRSS:\s+(\d+)/m.exec(readFileSync(`/proc/${name}/status`,'utf8'));
-    rows.set(+name,{pid:+name,ppid:+f[1],pgid:+f[2],start:f[19],state:f[0],rss:rss?+rss[1]*1024:0});
-  }catch{/* A process exited between the two reads. */}
-  return rows;
+  return new Map([...listProcesses()].map(([pid,{ppid,pgid,start,state,rssKiB}])=>
+    [pid,{pid,ppid,pgid,start,state,rss:rssKiB*1024}]));
 }
 function alive(record,ps){
   if(darwin){const p=ps.get(record.pid);return p?.start===record.start&&p.state!=='Z';}
-  try{const s=readFileSync(`/proc/${record.pid}/stat`,'utf8'),f=s.slice(s.lastIndexOf(')')+2).split(' ');return f[19]===record.start&&f[0]!=='Z';}catch{return false;}
+  try{const p=processInfo(record.pid);return p?.start===record.start&&p.state!=='Z';}catch{return false;}
 }
 function signalOwned(child,owned,ps,signal,exited){
   // A live identity must still belong to this group before a negative-PID kill.
@@ -125,9 +110,12 @@ export async function runProcess({command,dir,capMs,env={},caseOrder=[]}){
     if(live().length||!closed||stopping)await stop();
   }catch(e){error||=String(e);signalOwned(child,owned,ps,'SIGKILL',exited);}
   finally{
-    clearInterval(interval);clearTimeout(timer);await sample();
-    output.end();await once(output,'finish');
-    process.off('SIGTERM',onTerm);process.off('SIGINT',onInt);
+    clearInterval(interval);clearTimeout(timer);
+    try{await sample();output.end();await once(output,'finish');}
+    finally{
+      try{await terminateProcessGroup(child.pid);}
+      finally{process.off('SIGTERM',onTerm);process.off('SIGINT',onInt);}
+    }
   }
   const survivors=live().map(p=>p.pid),after=cgroup();
   let activeSubtest=null;
