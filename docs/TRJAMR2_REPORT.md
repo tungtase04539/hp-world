@@ -76,4 +76,53 @@ The committed cycle retains player pose, tick-4000 pin, 12000 ticks and <300 s.
 The e411 case is no-alternate retirement; it is not evidence of a found route.
 Remaining policy/oracle/dormancy checks and candidate gates are in progress.
 
-STATUS: NO-GO: in progress
+
+## A2 decision — candidate rejected, runtime restored
+
+Runtime snapshot `7298bba77`, feature tests `0ee516d73`; restore `1d2380be0`,
+feature-test removal `9467c769c`. Two attempts, no constants retune. Attempt 2
+restricts the repeated retirement-floor check to G4d, preserving ordinary G4.
+
+| Pinned member | BASE peak stationary s | Candidate peak s |
+| --- | ---: | ---: |
+| car444 | 507.3 | 210.9 |
+| car468 | 507.6 | 213.5 |
+
+Set forms t=213.25. No pass, ineffective pass or replan for this pair. Deadlock
+selection t=303.55 chooses car444; 1.5 s monotonic fade starts t=303.60 and kills
+at t=305.10. One retire clears the pair. Evidence: pinned-candidate.json and
+cycle-trace-cand3.json. The original <300 assertion passes unchanged.
+
+A2 is still **FAIL**: T1 b14's earlier physical pair187/214 retires187 at244.20,
+using one visible slot; bike199 retires305.10 using the second. Bike191 remains
+on e411 at500 s. The cap is 2 and was not bypassed. This is still a no-alternate
+retirement case, not a found route. The literal zero swept-body-overlap gate
+also fails for the committed pair: 2101 positive 50 ms intervals, already
+present at pin200.05 (BASE has7999 positive intervals). BASE inheritance does
+not make the required absolute-zero gate pass.
+
+Attempt2 preload:12 tests,10 pass,2 fail; plain:14 tests,12 pass,2 fail (the two
+additional passes are the subsequently added read-only QA tests). No skips or
+timeouts. Seven policy cases pass: frozen constants; both G3a blocker links;
+0.5 m pass effectiveness; G4d complete live cycle/90 s persistence/200 s floor;
+M2/partial/replan/pass exclusions with ordinary300 floor; moving/non-walker M1
+negatives and yielder retirement exclusion; once/cap/in-view=false policy.
+900 s dormancy passes all18000 per-tick state hashes and RNG counts.
+Walker regression passes; its swept pair oracle is zero. Exit assertion fails
+before its final zero-overlap assertion, so that complete oracle is not claimed.
+Complete safety/fade certification is unresolved after the failing cycle oracle.
+
+`cand3-runtime.patch`: SHA-256
+`b901dc161d3dc349c85efdc58da1864e1b9df02b43c52df60640931e27bdc9cd` (32036 bytes).
+`cand3-tests.tar`: SHA-256
+`78a5c295432a018d654a90b3c0bdc20c5a6c8bdd0c05f7e3e82dd258db6100ed` (174080 bytes).
+Runtime restoration hashes match exact pinned BASE. Feature tests leave HEAD
+with the rejected runtime and are preserved in that archive.
+
+A3/A4 were not admitted; no candidate bubble matrix number, CPU pair, GPU
+capture or acceptance claim follows. A6 requires A3 pass and was not run.
+Full repository suite was never run. Delivered-tree A5 regression checks and
+final scope/self-review are in progress. Retained read-only sidecar tests fail
+by AssertionError on BASE and pass both plain and preload; no skip or timeout.
+
+STATUS: NO-GO: in progress; A2 rejected and runtime restored
