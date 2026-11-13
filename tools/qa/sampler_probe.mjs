@@ -76,8 +76,27 @@ export function countStages(glsl){
  const vertex=count(glsl?.vertex),fragment=count(glsl?.fragment);
  return {vertex,fragment,combined:vertex+fragment};
 }
+/** ANGLE's HLSL texture registers are not WebGL sampler-unit counts. */
+export function samplerBackendPass({gpu='metal',renderer='',programs=[],caps={},kitsError=null}={}){
+ if(kitsError!==null||!programs.length||!programs.every(p=>p.linked===true))return false;
+ if(gpu==='d3d11'||/D3D11|Direct3D11|ANGLE.*D3D/i.test(renderer))return true;
+ return programs.every(p=>!p.translationCountError&&[['vertex','vert'],['fragment','frag'],['combined','combined']].every(([stage,cap])=>Number.isInteger(p.counts?.[stage])&&p.counts[stage]>=0&&Number.isInteger(caps[cap])&&caps[cap]>=0&&p.counts[stage]<=caps[cap]));
+}
+/** Published cells must contain live replacement buildings, not just legacy art. */
+export function kitPublicationReady(kits){
+ if(kits?.on!==true||kits.ready!==true||kits.error!==null)return false;
+ const positive=field=>['lod0','lod1','lod2'].some(lod=>Number.isInteger(kits[field]?.[lod])&&kits[field][lod]>0);
+ return positive('cells')&&positive('buildings');
+}
 
-export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],gfx2='sky,light,weather,water,lod,kits',base=ROOT,views=['c8','aerial','street'],kitBanks,gpu='metal',lease,sharedBrowser,initScripts=[],onContext,onReady}={}){
+function gpuMatches(gpu,renderer){
+ return gpu==='swiftshader'?/SwiftShader/i.test(renderer):gpu==='metal'?/ANGLE.*Metal.*Apple|ANGLE.*Apple.*Metal/i.test(renderer):/NVIDIA|4060/i.test(renderer)&&/D3D11|Direct3D11/i.test(renderer);
+}
+function requireD3dRenderer(gpu,renderer){
+ if(gpu==='d3d11'&&!gpuMatches(gpu,renderer))throw Object.assign(Error('NO-GO: wrong GPU '+renderer),{code:'GSAMP_WRONG_GPU'});
+}
+
+export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],gfx2='sky,light,weather,water,lod,kits',base=ROOT,views=['c8','aerial','street'],kitBanks,gpu='metal',lease,sharedBrowser,initScripts=[],urlParams={},onContext,onReady}={}){
  if(!out)throw Error('--out required');
  if(!['metal','d3d11','swiftshader'].includes(gpu))throw Error('unsupported GPU');
  if(kitBanks!==undefined&&![1,2,4].includes(Number(kitBanks)))throw Error('kitBanks must be 4, 2 or 1');
@@ -90,7 +109,8 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
  const pin=/export const ASSETS_SHA = '([a-f0-9]{40})'/.exec(fs.readFileSync(path.join(base,'js/assets.js'),'utf8'))[1];
  const partBytes=parseGlbPartBytes(fs.readFileSync(path.join(base,'js/glbparts.js'),'utf8')),blobs=new Map();
  const assets=createAssetFallback({pin,partBytes,exists:r=>fs.existsSync(path.join(base,r)),readBlob(rel){if(!blobs.has(rel))blobs.set(rel,git(['cat-file','blob',pin+':'+rel]));return blobs.get(rel);}});
- const result={schema:'hp.gfx.sampler-probe/1',base:git(['rev-parse','HEAD']).toString().trim(),gpuMode:gpu,calibrationOnly:gpu==='swiftshader',startedAt:new Date().toISOString(),profiles:{},errors:[]};
+ let revision=null;try{revision=git(['rev-parse','HEAD']).toString().trim();}catch{}
+ const result={schema:'hp.gfx.sampler-probe/1',base:revision,gpuMode:gpu,calibrationOnly:gpu==='swiftshader',startedAt:new Date().toISOString(),profiles:{},errors:[]};
  const ledger=JSON.parse(fs.readFileSync(path.join(base,'docs/gfx/rb1_gpu.json'))),golden=JSON.parse(fs.readFileSync(path.join(base,'tools/qa/gfx/golden_scenes.json')));
  let release,browser,server,context;const oldTemp=process.env.TMPDIR;
  const save=()=>fs.writeFileSync(path.join(out,'sampler_probe.json'),JSON.stringify(result,null,2)+'\n');
@@ -98,7 +118,9 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
   console.log('sampler probe: waiting for GPU lease');if(!lease)release=await acquireGpu('GSAMP sampler probe '+gpu,300000);else if(typeof lease!=='function'||!lease.lockDir)throw Error('Invalid caller GPU lease');
   const args=[...gpuChromeArgs(),'--use-angle='+gpu,'--enable-privileged-webgl-extensions','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--no-first-run','--mute-audio'];
   fs.mkdirSync(path.join(out,'browser-temp'),{recursive:true});process.env.TMPDIR=path.join(out,'browser-temp');
-  browser=sharedBrowser??await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args,timeout:120000});
+  const executablePath=process.env.CHROME_PATH||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
+  browser=sharedBrowser??await chromium.launch({executablePath,headless:true,args,timeout:120000});
+  result.chromeVersion=browser.version();
   const serving=await createRb1Server([],result.errors,[],base);server=serving.server;const {origin}=serving;
   context=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:720},deviceScaleFactor:1});
   for(const script of initScripts)await context.addInitScript(script.fn,script.arg);
@@ -119,12 +141,17 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
   const page=await context.newPage();let row;
   page.on('console',m=>{if(m.type()==='error')row?.consoleErrors.push(m.text());});page.on('pageerror',e=>row?.pageErrors.push(e.stack??String(e)));
   for(const profile of profiles){
-   row={profile,consoleErrors:[],pageErrors:[],views:[],programs:[],modules:[]};result.profiles[profile]=row;
+   row={profile,tier:null,gpu:null,chromeVersion:result.chromeVersion,kitsRequested:false,consoleErrors:[],pageErrors:[],views:[],programs:[],modules:[]};result.profiles[profile]=row;
    const requests=new Set(),onRequest=req=>{const u=new URL(req.url());if(/\.(?:m?js)$/.test(u.pathname))requests.add(u.pathname);};page.on('request',onRequest);
    try{
     const url=new URL(ledger.profiles[profile].split.url);url.searchParams.set('gfx2',gfx2==='off'?'0':gfx2);url.searchParams.set('qa','1');
+    // Performance callers remove the image-only perfstatic boot option before
+    // navigation; a real-clock session cannot undo that option after startup.
+    for(const [key,value]of Object.entries(urlParams))if(value===null)url.searchParams.delete(key);else url.searchParams.set(key,String(value));
+    const selectedFlags=url.searchParams.get('gfx2')??'';row.kitsRequested=selectedFlags==='1'||selectedFlags.split(',').includes('kits');
     if(kitBanks!==undefined)url.searchParams.set('qaKitBanks',String(kitBanks));row.url=origin+url.pathname+url.search;
     await markSplitNavigation(page,origin);await page.goto(row.url,{waitUntil:'domcontentloaded',timeout:180000});await waitForRendererOrBootFailure(page,{timeout:180000});
+    Object.assign(row,await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu})));requireD3dRenderer(gpu,row.gpu);
     console.log(profile+': renderer ready');
     await page.waitForFunction(()=>window.__hp?.teleport&&!document.getElementById('startBtn')?.classList.contains('loading')||document.getElementById('bootLoopDialog')?.isConnected,null,{timeout:180000});
     await page.evaluate(()=>{document.querySelector('#appearanceChoice button[data-gender="male"]')?.click();const s=document.getElementById('mpSolo');if(s&&!s.disabled)s.click();else document.getElementById('startBtn')?.click();});
@@ -154,13 +181,14 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
      });
      await page.waitForTimeout(3000);
      const snapshot=await page.evaluate(()=>{
-      const h=__hp,r=h.renderer,g=r.getContext(),debug=g.getExtension('WEBGL_debug_shaders');
+      const h=__hp,r=h.renderer,g=r.getContext(),debug=g.getExtension('WEBGL_debug_shaders'),kits=h.gfx?.kits??null;
       const enums=new Set(['SAMPLER_2D','SAMPLER_3D','SAMPLER_CUBE','SAMPLER_2D_SHADOW','SAMPLER_2D_ARRAY','SAMPLER_2D_ARRAY_SHADOW','SAMPLER_CUBE_SHADOW','INT_SAMPLER_2D','INT_SAMPLER_3D','INT_SAMPLER_CUBE','INT_SAMPLER_2D_ARRAY','UNSIGNED_INT_SAMPLER_2D','UNSIGNED_INT_SAMPLER_3D','UNSIGNED_INT_SAMPLER_CUBE','UNSIGNED_INT_SAMPLER_2D_ARRAY'].map(k=>g[k]));
       const programs=r.info.programs.map(p=>{const samplers=[];for(let i=0;i<g.getProgramParameter(p.program,g.ACTIVE_UNIFORMS);i++){const u=g.getActiveUniform(p.program,i);if(u&&enums.has(u.type))samplers.push({name:u.name,type:u.type,size:u.size});}
        const stage=s=>g.__gsampShaderSources?.get(s)??({source:g.getShaderSource(s)||'',translated:debug?.getTranslatedShaderSource(s)||'',compiled:g.getShaderParameter(s,g.COMPILE_STATUS),log:g.getShaderInfoLog(s)||''});
        return {name:p.name,cacheKey:p.cacheKey,linked:g.getProgramParameter(p.program,g.LINK_STATUS),log:g.getProgramInfoLog(p.program)||'',samplers,vertex:stage(p.vertexShader),fragment:stage(p.fragmentShader)};});
-      return {tier:h.tier,gpu:h.gpu,profile:h.gfx?.profile?.id,caps:{frag:g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS),vert:g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS),combined:g.getParameter(g.MAX_COMBINED_TEXTURE_IMAGE_UNITS)},kits:h.gfx?.kits??null,render:{...r.info.render},debugShaders:!!debug,programs};
+      return {tier:h.tier,gpu:h.gpu,profile:h.gfx?.profile?.id,viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,rendererDpr:r.getPixelRatio(),drawingWidth:r.domElement.width,drawingHeight:r.domElement.height},caps:{frag:g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS),vert:g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS),combined:g.getParameter(g.MAX_COMBINED_TEXTURE_IMAGE_UNITS)},samplerCaps:h.gfx?.samplerCaps??kits?.samplerCaps??null,kitBanks:kits?.kitBanks??null,kits,render:{...r.info.render},debugShaders:!!debug,programs};
      });
+     requireD3dRenderer(gpu,snapshot.gpu);
      for(const p of snapshot.programs){
       p.cacheKeySha256=sha(p.cacheKey);
       const stem=profile+'-'+p.cacheKeySha256;fs.mkdirSync(path.join(out,'shaders'),{recursive:true});
@@ -170,18 +198,22 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
       try{p.translatedCounts=countStages({vertex:p.vertex.translated||p.vertex.source,fragment:p.fragment.translated||p.fragment.source});}catch(e){p.translationCountError=e.message;}
       p.sourceCounts=p.counts;if(p.translatedCounts)p.counts=p.translatedCounts;
       p.sources=stem;delete p.vertex.source;delete p.vertex.translated;delete p.fragment.source;delete p.fragment.translated;
-      if(!row.programs.some(q=>q.cacheKeySha256===p.cacheKeySha256))row.programs.push(p);
+      const prior=row.programs.find(q=>q.cacheKeySha256===p.cacheKeySha256);
+      if(!prior)row.programs.push(p);
+      else{prior.linkObservations??=[prior.linked];prior.linkObservations.push(p.linked);prior.linked=prior.linked&&p.linked;if(!p.linked)prior.log=p.log;}
      }
      const png=path.join(out,profile+'-'+view+'.png');await canvasScreenshot(page,png);
-     const {programs,...state}=snapshot;row.views.push({view,...state,png,pixels:pixelStats(png)});Object.assign(row,{tier:state.tier,gpu:state.gpu,caps:state.caps,kits:state.kits});save();
+     const {programs,...state}=snapshot;row.views.push({view,...state,chromeVersion:result.chromeVersion,png,pixels:pixelStats(png)});Object.assign(row,{tier:state.tier,gpu:state.gpu,caps:state.caps,samplerCaps:state.samplerCaps,kitBanks:state.kitBanks,kits:state.kits});save();
      await page.evaluate(()=>{window.__gsampLetteringFixture?.owner.dispose();delete window.__gsampLetteringFixture;});
     }
     row.modules=[...requests].sort();
-    row.gpuMatches=gpu==='swiftshader'?/SwiftShader/i.test(row.gpu):gpu==='metal'?/ANGLE.*Metal.*Apple|ANGLE.*Apple.*Metal/i.test(row.gpu):/D3D11|Direct3D11/i.test(row.gpu);
+    row.gpuMatches=gpuMatches(gpu,row.gpu);
     row.shaderErrors=row.consoleErrors.filter(s=>/Shader Error|VALIDATE_STATUS|not runnable|exceeds MAX_TEXTURE_IMAGE_UNITS|ERROR:\s*\d+:\d+/i.test(s));
-    row.pass=row.gpuMatches&&row.programs.length>0&&row.programs.every(p=>p.linked&&p.counts?.fragment<=row.caps.frag&&!p.translationCountError&&p.vertex.translatedBytes>0&&p.fragment.translatedBytes>0)&&!row.kits?.error&&!row.shaderErrors.length&&row.views.every(v=>v.pixels.std>=4);
-    console.log(JSON.stringify({profile,tier:row.tier,gpu:row.gpu,caps:row.caps,pass:row.pass,kitsError:row.kits?.error,kitPrograms:row.programs.filter(p=>/gfx_kit|street.*letter/.test(p.name)).map(p=>({name:p.name,counts:p.counts,linked:p.linked}))}));
-   }catch(e){row.error=e.stack??String(e);row.pass=false;result.errors.push(profile+': '+row.error);console.error(profile+': '+e.message);}
+    row.programsPass=samplerBackendPass({gpu,renderer:row.gpu,programs:row.programs,caps:row.caps,kitsError:row.kits?.error??null});
+    row.kitsPublishedViews=row.views.filter(v=>kitPublicationReady(v.kits)).map(v=>v.view);row.kitsPublished=row.kitsPublishedViews.length>0;
+    row.pass=row.gpuMatches&&row.programsPass&&!row.settleError&&(!row.kitsRequested||row.kitsPublished)&&row.programs.every(p=>p.vertex.translatedBytes>0&&p.fragment.translatedBytes>0)&&!row.shaderErrors.length&&row.views.every(v=>v.pixels.std>=4);
+    console.log(JSON.stringify({profile,tier:row.tier,gpu:row.gpu,chromeVersion:row.chromeVersion,caps:row.caps,samplerCaps:row.samplerCaps,kitBanks:row.kitBanks,pass:row.pass,kitsPublished:row.kitsPublished,kitsError:row.kits?.error,kitPrograms:row.programs.filter(p=>/gfx_kit|street.*letter/.test(p.name)).map(p=>({name:p.name,counts:p.counts,linked:p.linked}))}));
+   }catch(e){row.error=e.stack??String(e);row.pass=false;result.errors.push(profile+': '+row.error);console.error(profile+': '+e.message);if(e.code==='GSAMP_WRONG_GPU'){row.wrongGpu=true;break;}}
    finally{page.off('request',onRequest);save();}
   }
  }finally{

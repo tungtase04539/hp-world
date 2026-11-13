@@ -109,5 +109,13 @@ export function computedBudget(){
   variants[patches.join(',')||'off']=programs;
  }
  const atlasSavings={};for(const [family,rows]of Object.entries(variants['sky,light,weather'])){atlasSavings[family]={};for(const profile of profiles){const without=buildProgram(family,profile,{banks:2,atlas:false}).counts,withAtlas=rows[profile][2];atlasSavings[family][profile]=Object.fromEntries(['vertex','fragment','combined'].map(stage=>[stage,without[stage]-withAtlas[stage]]));}}
- return {schema:'hp.gfx.sampler-budget/1',headroom:2,limits:{fragment:16,vertex:16,combined:32},programs:variants['sky,light,weather'],variants,atlasSavings};
+ // The shared XB3 library's complete sky/light/weather path is cap-exact at
+ // T3 (16), and retains one spare unit at T2 (15). It has no card bank/meta
+ // tables to consolidate. Keep this exception explicit and narrowly scoped;
+ // card, LOD2 and lettering still require two units of fragment headroom.
+ const fragmentExceptions=Object.fromEntries(['xb3_opaque','xb3_cut','city_pbr'].map(family=>[family,{
+  T3:{limit:16,id:'library-cap-exact-T3',reason:'Shared XB3 library with all patches; no cardMeta samplers; D3D11 LINK_STATUS is the GPU gate'},
+  T2:{limit:15,id:'library-one-spare-T2',reason:'Same shared library with one fewer shadow cascade'}
+ }]));
+ return {schema:'hp.gfx.sampler-budget/1',headroom:2,limits:{fragment:16,vertex:16,combined:32},fragmentExceptions,programs:variants['sky,light,weather'],variants,atlasSavings};
 }

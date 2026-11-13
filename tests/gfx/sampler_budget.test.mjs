@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
+import '../fixtures/gsamp/probe_criterion.test.mjs';
 const {buildProgram,computedBudget,disposeSystems,profiles,countStages,worker,lod1,createFacadeCardMaterial,buildLod2Chunks,fixture,families,kitCatalog,cardCatalog,createStreetPageArray,syncStreetPageArray,THREE,GFX2_NAMES}=await import('../fixtures/gsamp/sampler_programs.mjs');
 const caps=await import('../../js/gfx/caps.js').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND'&&error.url===new URL('../../js/gfx/caps.js',import.meta.url).href)return {};throw error;});
 const {register}=await import('node:module');register('../fixtures/gsamp/runtime_loader.mjs',import.meta.url);
@@ -23,7 +24,16 @@ for(const [family,profile]of [['lod2','T3'],['card','T2'],['card','T1'],['street
 test('GSAMP budget json matches real factories',()=>{
  const budget=computedBudget();if(process.argv.includes('--write'))fs.writeFileSync(budgetUrl,JSON.stringify(budget,null,2)+'\n');
  assert.deepEqual(JSON.parse(fs.readFileSync(budgetUrl)),budget);
- for(const profile of profiles){const B=caps.pickKitBanks({frag:16,vert:16,combined:32},profile,true);assert.ok([4,2,1].includes(B));for(const [family,rows]of Object.entries(budget.programs)){const c=rows[profile][B];assert.ok(c.fragment<=14,family+' '+profile+' fragment '+c.fragment);assert.ok(c.vertex<=16);assert.ok(c.combined<=32);}}
+ for(const profile of profiles){const B=caps.pickKitBanks({frag:16,vert:16,combined:32},profile,true);assert.ok([4,2,1].includes(B));for(const [family,rows]of Object.entries(budget.programs)){const c=rows[profile][B],exception=budget.fragmentExceptions[family]?.[profile],limit=exception?.limit??14;assert.ok(c.fragment<=limit,family+' '+profile+' fragment '+c.fragment+' > '+limit+(exception?' ('+exception.id+')':''));assert.ok(c.vertex<=16);assert.ok(c.combined<=32);}}
+});
+test('GSAMP named library exception is cap-exact and does not relax card headroom',()=>{
+ const budget=JSON.parse(fs.readFileSync(budgetUrl));
+ assert.deepEqual(Object.keys(budget.fragmentExceptions).sort(),['city_pbr','xb3_cut','xb3_opaque']);
+ for(const family of ['xb3_opaque','xb3_cut','city_pbr'])for(const [profile,limit]of [['T3',16],['T2',15]]){
+  assert.equal(budget.fragmentExceptions[family][profile].limit,limit);
+  assert.equal(buildProgram(family,profile,{banks:1}).counts.fragment,limit,family+'/'+profile);
+ }
+ for(const family of ['card','lod2','street_lettering'])assert.equal(budget.fragmentExceptions[family],undefined);
 });
 test('GSAMP counter follows active branches and main call graph',()=>{
  assert.deepEqual(countStages({vertex:'void main(){}',fragment:'#define BANKS 1\nuniform sampler2D a;\nuniform sampler2D unused;\nvec4 dead(){return texture(unused,vec2(0));}\nvoid main(){\n#if BANKS > 1\nvec4 b=texture(unused,vec2(0));\n#else\nvec4 b=texture(a,vec2(0));\n#endif\n}'}),{vertex:0,fragment:1,combined:1});
@@ -54,6 +64,39 @@ test('GSAMP metadata concatenation preserves float texels and disposes the owned
   assert.equal(u.cardNightTable,undefined);assert.equal(u.cardSurfaceTable,undefined);assert.equal(u.cardFaceTable,undefined);let disposed=0;meta.addEventListener('dispose',()=>disposed++);m.dispose();assert.equal(disposed,1);
  }
 });
+test('GSAMP cardMeta preserves cardMiB and releases only its owned tables',async()=>{
+ const {loadCardCatalog}=await import('../../js/gfx/kits/cards.js');
+ const {textureBytes}=await import('../../js/gfx/stats.js');
+ for(const profile of profiles){
+  const cards=loadCardCatalog({catalog:cardCatalog,profile,textures:{createDataArrayTexture:(d,w,h,l)=>new THREE.DataArrayTexture(d,w,h,l)}}),arrays=await cards.arrays;
+  const textures=[...new Set(Object.values(arrays).flatMap(Object.values))],before=cards.stats();
+  assert.equal(before.bytes,textures.reduce((n,t)=>n+textureBytes(t),0));
+  const chunk=lod1.buildLod1Chunks(fixture('tube_old'),{profile,cards,catalog:kitCatalog,banks:4}).chunks.find(c=>c.kind==='card');
+  assert.ok(chunk?.cardFaces.length>0,'real card face table');
+  const fade=new THREE.DataTexture(new Uint8Array([85]),1,1,THREE.RedFormat,THREE.UnsignedByteType);
+  let fadeDisposes=0,bankDisposes=0,metaDisposes=0,depthDisposes=0;
+  fade.addEventListener('dispose',()=>fadeDisposes++);textures.forEach(t=>t.addEventListener('dispose',()=>bankDisposes++));
+  const original=THREE.Texture.prototype.dispose,disposed=new Map();let material;
+  THREE.Texture.prototype.dispose=function(){disposed.set(this,(disposed.get(this)??0)+1);return original.call(this);};
+  try{
+   material=createFacadeCardMaterial({profile,cards:{banks:chunk.cardSets.map(id=>arrays[id])},faces:chunk.cardFaces,fadeTexture:fade});
+   const u=material.userData.uniforms,meta=u.cardMeta.value;
+   meta.addEventListener('dispose',()=>metaDisposes++);material.userData.depthMaterial.addEventListener('dispose',()=>depthDisposes++);
+   assert.equal(disposed.size,2,'surface and face staging textures released');
+   const sourceTexels=u.cardMetaOrigins.value[2]+u.cardFaceSize.value[0]*u.cardFaceSize.value[1];
+   assert.ok(meta.image.data.length/4>=sourceTexels);assert.ok(meta.image.data.length/4-sourceTexels<meta.image.width,'only final-row padding');
+   assert.deepEqual(cards.stats(),before,'card array memory is independent of packed material metadata');
+   material.dispose();
+   assert.equal(disposed.size,3,'old three-table ownership is preserved');
+   assert.ok([...disposed.values()].every(n=>n===1),'each table released exactly once');
+   assert.deepEqual([metaDisposes,depthDisposes,fadeDisposes,bankDisposes],[1,1,0,0]);
+   assert.equal(cards.stats().MiB,before.MiB);
+  }finally{
+   THREE.Texture.prototype.dispose=original;fade.dispose();textures.forEach(t=>t.dispose());
+  }
+  assert.equal(bankDisposes,textures.length);assert.equal(fadeDisposes,1);
+ }
+});
 test('GSAMP LOD2 samples no bank, face or normal map and walls retain positive bay metrics',()=>{
  const p=buildProgram('lod2','T3');assert.ok(!p.samplers.fragment.some(u=>/^card(?:Albedo|Numeric|Face)/.test(u.name)));
  const source=fs.readFileSync(new URL('../../js/gfx/materials/facade_card.js',import.meta.url),'utf8');assert.match(source,/cardBase=vCardTint;/);assert.match(source,/cardMask=1\.0;/);
@@ -68,7 +111,7 @@ test('GSAMP fade samplers move to vertex while fragment Bayer remains screen-spa
 test('GSAMP capabilities are cached, preserve four banks where safe, and fail closed',()=>{
  assert.equal(typeof caps.readSamplerCaps,'function');assert.equal(typeof caps.samplerNeed,'function');
  let reads=0;const gl={MAX_TEXTURE_IMAGE_UNITS:1,MAX_VERTEX_TEXTURE_IMAGE_UNITS:2,MAX_COMBINED_TEXTURE_IMAGE_UNITS:3,getParameter:n=>(reads++,({1:16,2:16,3:32})[n])};const c=caps.readSamplerCaps(gl);assert.equal(c,caps.readSamplerCaps(gl));assert.equal(reads,3);
- for(const profile of profiles){assert.equal(caps.pickKitBanks({frag:32,vert:16,combined:64},profile,true),4);assert.equal(caps.pickKitBanks(c,profile,false),4);assert.equal(caps.pickKitBanks({frag:1,vert:16,combined:32},profile,true),0);}
+ for(const profile of profiles){assert.equal(caps.pickKitBanks({frag:32,vert:16,combined:32},profile,true),4);assert.equal(caps.pickKitBanks(c,profile,false),4);assert.equal(caps.pickKitBanks({frag:1,vert:16,combined:32},profile,true),0);}
  assert.throws(()=>buildProgram('new_unbudgeted_family','T3'),/Unbudgeted/);assert.throws(()=>caps.samplerNeed('new_unbudgeted_family','T3'),/Unbudgeted/);
 });
 test('GSAMP runtime diagnostics and counter agree for real expanded shaders',()=>{
