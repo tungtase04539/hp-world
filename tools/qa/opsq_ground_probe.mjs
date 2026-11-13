@@ -91,7 +91,7 @@ export async function captureGround(page, bounds = {}) {
     }
     hp.scene.updateMatrixWorld(true);
     const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),ab=new T.Vector3(),ac=new T.Vector3(),normal=new T.Vector3(),box=new T.Box3();
-    let triangleCount=0; const rimHeights=[];
+    let triangleCount=0; const rimHeights=[],wallVertices=[],waterVertices=[];
     hp.scene.traverse(o=>{
       if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)return;
       for(let p=o;p;p=p.parent)if(!p.visible)return;
@@ -112,10 +112,15 @@ export async function captureGround(page, bounds = {}) {
           a.fromBufferAttribute(position,idx?idx.getX(i):i).applyMatrix4(o.matrixWorld);
           b.fromBufferAttribute(position,idx?idx.getX(i+1):i+1).applyMatrix4(o.matrixWorld);
           c.fromBufferAttribute(position,idx?idx.getX(i+2):i+2).applyMatrix4(o.matrixWorld);
+          for(const v of [a,b,c]) {
+            const r=Math.hypot(v.x-17,v.z-115);
+            if(poolWater)waterVertices.push({r,y:v.y});
+            else if(r<=5.5&&!m.transparent&&m.opacity>=1)wallVertices.push({r,y:v.y});
+          }
           ab.subVectors(b,a);ac.subVectors(c,a);normal.crossVectors(ab,ac).normalize();
           // Front-side undersides are invisible to a downward ray and cannot z-fight with paving.
           if(Math.abs(normal.y)<=.95||Math.max(a.y,b.y,c.y)<landH-.05||(m.side===T.FrontSide&&normal.y<0)||(m.side===T.BackSide&&normal.y>0))continue;
-          if(normal.y>.95&&[a,b,c].every(v=>v.y>landH+.85&&v.y<landH+1.2&&Math.hypot(v.x-17,v.z-115)<=5.5))rimHeights.push(Math.round(Math.max(a.y,b.y,c.y)*1000));
+          if(!m.transparent&&m.opacity>=1&&normal.y>.95&&[a,b,c].every(v=>v.y>=landH+.85&&v.y<=landH+1.2&&Math.hypot(v.x-17,v.z-115)>=4.3&&Math.hypot(v.x-17,v.z-115)<=5.5))rimHeights.push(Math.round(Math.max(a.y,b.y,c.y)*1000));
           const x0=Math.max(minX,Math.ceil(Math.min(a.x,b.x,c.x)-1e-6)),x1=Math.min(maxX,Math.floor(Math.max(a.x,b.x,c.x)+1e-6));
           const z0=Math.max(minZ,Math.ceil(Math.min(a.z,b.z,c.z)-1e-6)),z1=Math.min(maxZ,Math.floor(Math.max(a.z,b.z,c.z)+1e-6));
           if(x0>x1||z0>z1)continue;
@@ -145,7 +150,7 @@ export async function captureGround(page, bounds = {}) {
       const key=row.join(',');if(!stateKeys.has(key)){stateKeys.set(key,states.length);states.push(row);}return stateKeys.get(key);
     });
     const rc=new T.Raycaster(),poolRays=[];
-    for(let z=-3;z<=3;z++)for(let x=-3;x<=3;x++){if(Math.hypot(x,z)>3)continue;rc.set(new T.Vector3(17+x,30,115+z),new T.Vector3(0,-1,0));const hs=rc.intersectObjects(meshes,false);const first=hs[0];poolRays.push({x:17+x,z:115+z,y:first?Math.round(first.point.y*1000):null,mesh:first?.object.name||'(unnamed)',material:first?(Array.isArray(first.object.material)?first.object.material[first.face.materialIndex]:first.object.material)?.name||'(unnamed)':null});}
+    for(let z=-3;z<=3;z++)for(let x=-3;x<=3;x++){if(Math.hypot(x,z)>3)continue;rc.set(new T.Vector3(17+x,30,115+z),new T.Vector3(0,-1,0));const hs=rc.intersectObjects(meshes,false);const first=hs[0];poolRays.push({x:17+x,z:115+z,y:first?Math.round(first.point.y*1000):null,mesh:first?.object.name||'(unnamed)',material:first?(Array.isArray(first.object.material)?first.object.material[first.face.materialIndex]:first.object.material)?.name||'(unnamed)':null,opaque:first?(()=>{const m=Array.isArray(first.object.material)?first.object.material[first.face.materialIndex]:first.object.material;return !!m&&!m.transparent&&m.opacity>=1;})():false});}
     const groundRays=[];
     for(const [x,z] of [[-10,112],[-10,125],[0,136],[10,126],[17,134],[15,140]]) {
       rc.set(new T.Vector3(x,30,z),new T.Vector3(0,-1,0));
@@ -153,9 +158,15 @@ export async function captureGround(page, bounds = {}) {
       const material=first?(Array.isArray(first.object.material)?first.object.material[first.face.materialIndex]:first.object.material):null;
       groundRays.push({x,z,y:first?Math.round(first.point.y*1000):null,mesh:first?.object.name||null,material:material?.name||null});
     }
-    const water=[],coping=[];
-    for(const o of meshes){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(box.min.x<10||box.max.x>24||box.min.z<108||box.max.z>122)continue;const m=Array.isArray(o.material)?o.material[0]:o.material;if(m?.transparent&&box.max.y<landH+2&&box.max.x-box.min.x>8)water.push(Math.round(box.max.y*1000));if(o.name==='opera_fountain_basin')coping.push(Math.round(box.max.y*1000));}
-    return {schema:1,landH,tier:hp.tier,gpu:hp.gpu,url:location.href,grid:[minX,minZ,width,height],states,cells,hits,ring,region:{disc,quad:oldQuad,square:LM_POLY.square,island:hint,quanhoa:LM_POLY.quanhoa},paving:meshes.filter(o=>/lm_opera_square_paving|opera_sq_stone/.test(o.name)||[].concat(o.material).some(m=>/^opera_plaza_/.test(m.name))).map(o=>({mesh:o.name,castShadow:o.castShadow,groups:o.geometry.groups.length||1})),fountain:{waterTop:water.length?Math.max(...water):null,copingTop:coping.length?Math.max(...coping):rimHeights.length?Math.max(...rimHeights):null,down:poolRays,groundRays},scan:{triangles:triangleCount,meshes:meshes.length,missing}};
+    const minOf=(values)=>values.length?values.reduce((a,b)=>Math.min(a,b),Infinity):null;
+    const maxOf=(values)=>values.length?values.reduce((a,b)=>Math.max(a,b),-Infinity):null;
+    const innerR=minOf(wallVertices.filter(v=>v.r>3&&v.y>=landH+.5).map(v=>v.r));
+    const mm=y=>y===null?null:Math.round(y*1000);
+    const rim={waterR:maxOf(waterVertices.map(v=>v.r)),innerR,
+      waterBottom:minOf(waterVertices.map(v=>v.y)),
+      wallBottom:minOf(wallVertices.filter(v=>innerR!==null&&Math.abs(v.r-innerR)<.01).map(v=>v.y))};
+    const waterTop=mm(maxOf(waterVertices.map(v=>v.y))),copingTop=maxOf(rimHeights);
+    return {schema:1,landH,tier:hp.tier,gpu:hp.gpu,url:location.href,grid:[minX,minZ,width,height],states,cells,hits,ring,region:{disc,quad:oldQuad,square:LM_POLY.square,island:hint,quanhoa:LM_POLY.quanhoa},paving:meshes.filter(o=>/lm_opera_square_paving|opera_sq_stone/.test(o.name)||[].concat(o.material).some(m=>/^opera_plaza_/.test(m.name))).map(o=>({mesh:o.name,castShadow:o.castShadow,groups:o.geometry.groups.length||1})),fountain:{waterTop,copingTop,copingSource:'ring',rim,down:poolRays,groundRays},scan:{triangles:triangleCount,meshes:meshes.length,missing}};
   },bounds);
 }
 

@@ -37,7 +37,7 @@ test('OPSQ ring is frozen, simple, CCW and covers the open square', () => {
 
 function clean() {
   const cells=Array.from({length:441},(_,i)=>i%21===0||i%21===20||i<21||i>=420?1:0);
-  return {schema:1,landH:2,tier:3,grid:[7,105,21,21],states:[[3,0,2045,0,-1],[3,250,2250,1,-1]],cells,hits:[{y:2045,mesh:'lm_opera_square_paving',material:'opera_plaza_stone',group:0,near:false,polygonOffset:[1,1]},{y:2250,mesh:'sidewalk',material:'sidewalk',group:0,near:false,polygonOffset:null}],paving:[{mesh:'lm_opera_square_paving',castShadow:false,groups:2}],fountain:{waterTop:2920,copingTop:3080,down:[{x:17,z:115,y:2920,mesh:'opera_fountain_water'}]}};
+  return {schema:1,landH:2,tier:3,grid:[7,105,21,21],states:[[3,0,2045,0,-1],[3,250,2250,1,-1]],cells,hits:[{y:2045,mesh:'lm_opera_square_paving',material:'opera_plaza_stone',group:0,near:false,polygonOffset:[1,1]},{y:2250,mesh:'sidewalk',material:'sidewalk',group:0,near:false,polygonOffset:null}],paving:[{mesh:'lm_opera_square_paving',castShadow:false,groups:2}],fountain:{waterTop:2920,copingTop:3080,copingSource:'ring',rim:{waterR:4.36,innerR:4.4,waterBottom:2.05,wallBottom:2},down:[{x:17,z:115,y:2920,mesh:'opera_fountain_water'}]}};
 }
 function change(c,x,z,patch) {const [mx,mz,w]=c.grid;const i=(z-mz)*w+x-mx;const s=c.states[c.cells[i]].slice();Object.assign(s,patch);c.cells[i]=c.states.push(s)-1;return s;}
 function hit(c,record) {return c.hits.push({...c.hits[0],...record})-1;}
@@ -55,6 +55,20 @@ test('OPSQ checker accepts a clean slab and rejects a synthetic violation of eve
   c=clean();c.fountain.down[0].mesh='closed_pool_cap';catches(c,'C7');
   c=clean();change(c,23,115,{3:hit(c,{material:'dirt'})});catches(c,'C7');
   c=clean();change(c,17,115,{0:0,3:hit(c,{material:'grass'})});catches(c,'C8');
+});
+
+test('OPSQFU fountain rim and merged column', () => {
+  const source=fs.readFileSync('js/world.js','utf8');
+  assert.ok(!source.includes('opera_fountain_jet_stone'),'column and bowls share the statically merged basin');
+  assert.ok(!/CylinderGeometry\(4\.4, 4\.4, 0\.9/.test(source),'water is inset and lifted above the wall bottom');
+  let c=clean();c.fountain.down=[{x:17,z:115,y:4000,mesh:'merged_bucket',opaque:true}];
+  assert.ok(checkGround(c).ok,'opaque central column above water passes regardless of merged name');
+  c.fountain.down[0].x=19;catches(c,'C7');
+  c=clean();c.fountain.down=[{x:17,z:115,y:2900,mesh:'merged_bucket',opaque:true}];catches(c,'C7');
+  c=clean();c.fountain.down=[{x:17,z:115,y:4000,mesh:'transparent_cap',opaque:false}];catches(c,'C7');
+  c=clean();c.fountain.rim.waterR=c.fountain.rim.innerR;catches(c,'C7');
+  c.fountain.rim.waterR=c.fountain.rim.innerR-.04;assert.ok(checkGround(c).ok,'four centimetres of inset passes');
+  c.fountain.rim.waterBottom=c.fountain.rim.wallBottom-.001;catches(c,'C7');
 });
 
 test('OPSQ checker exemptions retain kerbs, occupancy and the separated local ground', () => {
@@ -76,7 +90,7 @@ test('OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving 
   const base=fixture('base_t3'),a=fixture('after_t3'),b=fixture('after_t1');
   const hash=createHash('sha256').update(['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'].map(f=>fs.readFileSync(f)).join('\n')).digest('hex');
   assert.equal(a.sourceHash,hash);assert.equal(b.sourceHash,hash);
-  for(const c of [a,b]) {const result=checkGround(c,{base});assert.ok(result.ok,JSON.stringify(result.fails.slice(0,12)));assert.deepEqual(c.scan.missing,[]);assert.equal(c.paving.length,1);assert.equal(c.paving[0].groups,2);assert.equal(c.fountain.waterTop,2920);assert.equal(c.fountain.copingTop,3080);}
+  for(const c of [a,b]) {const result=checkGround(c,{base});assert.ok(result.ok,JSON.stringify(result.fails.slice(0,12)));assert.deepEqual(c.scan.missing,[]);assert.equal(c.paving.length,1);assert.equal(c.paving[0].groups,2);assert.equal(c.fountain.waterTop,2920);assert.equal(c.fountain.copingTop,3080);assert.equal(c.fountain.copingSource,'ring');assert.ok(c.fountain.rim.waterR<=c.fountain.rim.innerR-.02);assert.ok(c.fountain.rim.waterBottom>=c.fountain.rim.wallBottom+.03);}
   assert.equal(a.tier,3);assert.equal(b.tier,1);assert.deepEqual(a.grid,b.grid);
   let compared=0;
   for(let i=0;i<a.cells.length;i++) {
@@ -131,7 +145,10 @@ test('OPSQF granite painter has distinct neutral slabs, strong joints and anisot
   const slab=commands.find(c=>c[0]==='rect');
   const uvMetres=Number(/pos\.getX\(i\) \/ ([0-9.]+)/.exec(source)?.[1]);
   assert.equal(uvMetres*slab[3]/256,4.2,'one slab spans 4.2 world metres');
-  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===3));
-  assert.ok(commands.some(c=>c[0]==='strokeStyle'&&/\.55/.test(c[1])));
-  assert.match(source,/sqTex\.anisotropy\s*=\s*TIER\s*>=\s*2\s*\?\s*8\s*:\s*1/);
+  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===4));
+  assert.ok(commands.some(c=>c[0]==='strokeStyle'&&/\.7/.test(c[1])));
+  const sampling=/sqTex\.anisotropy\s*=\s*TIER\s*>=\s*2\s*\?\s*(\d+)\s*:\s*(\d+)/.exec(source);
+  assert.ok(sampling,'tier-specific anisotropy is explicit');
+  assert.ok(+sampling[1]>=8&&+sampling[1]<=16,'full tiers use anisotropy 8–16');
+  assert.ok(+sampling[2]>=4,'every lower tier keeps at least anisotropy 4');
 });
