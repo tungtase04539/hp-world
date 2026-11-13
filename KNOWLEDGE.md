@@ -2611,6 +2611,17 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     (f) Gói chạy lại đặt tên <tag>R thì luật hậu tố của depsd/stallwatch (c|F|B|FU) KHÔNG nhận: gói phụ thuộc (R2c ← R1c) chờ mãi
     NOIBO_MERGED R1c. Khi tạo gói chạy lại: hoặc dùng hậu tố F, hoặc sửa deps.json của mọi gói phụ thuộc + bản hold (R1e) sang tên mới
     và ghi ABANDON <tag gốc> để stallwatch thôi báo "việc hỏng chưa xử lí".
+106. **13/11 13:45: tiến trình kiểm thử rò trên Mac ăn ~10 lõi + 17,8 GB** — Mac báo tải 51/30 lõi, CPU rảnh 0 %, CPU_HOLD chặn việc găng
+    (SC08, CZP2) trong khi chỉ 15 gói chạy. Nguyên nhân: 381 tiến trình "node -e …" (fixture của test cây tiến trình: setInterval, while(true),
+    spawn cháu "descendant ready") + 12 runner "node --test" mồ côi, sống 1–28 giờ — test/gói bị giết (quá giờ, SIGKILL) nên không dọn được con.
+    Cách nhận diện an toàn: đúng mẫu fixture/runner, KHÔNG có tổ tiên remote_mac/codex/macq (cây gói đang chạy), fixture > 30 phút, runner > 3 giờ
+    (gói Mac ≤ 180 phút) ⇒ SIGKILL đúng PID. Công cụ: mac-kit/reap_leaks.mjs (mặc định chỉ liệt kê, --kill để tắt); throughput_check.mjs gọi
+    mỗi lượt 30 phút (dòng MAC_REAP). Bài học: "load cao" phải kiểm ps theo tổ tiên trước khi nghĩ tới trần CPU — số gói chạy không giải thích
+    được tải. Gốc triệt để (chưa làm): remote_mac đặt biến môi trường gắn ID gói cho cây gói, cuối gói giết mọi tiến trình mang ID đó (bắt cả con
+    detached/setsid).
+    Kèm: dọn worktree tạm có junction node_modules — "cmd.exe /c rmdir" gọi từ Git Bash bị đổi tham số (mở cmd tương tác, không gỡ); phải gỡ
+    junction bằng PowerShell (Remove-Item trên junction) và KIỂM đã mất trước khi "git worktree remove --force" (lần này thư mục đích vốn trống
+    từ 22/10 nên không mất gì, nhưng là bẫy xoá xuyên junction).
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
