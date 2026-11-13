@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>RS5 card comparison</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;overflow:hidden;background:#9ab7cc}canvas{display:block;width:1280px;height:720px}</style>
+<script type="importmap">{ "imports": { "three": "../../../lib/three.module.js", "three/addons/": "../../../lib/jsm/" } }</script>
+<script type="module">
+import * as T from 'three';
+import catalog from '../../../js/gfx/kits/cards_data.js';
+import {loadCardCatalog} from '../../../js/gfx/kits/cards.js';
+import {createFacadeCardMaterial} from '../../../js/gfx/materials/facade_card.js';
+
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(1280,720);renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;
+renderer.toneMapping=T.NoToneMapping;renderer.setClearColor(0x9ab7cc);document.body.append(renderer.domElement);
+const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+window.__hp={tier:3,gpu};
+if(!/Apple/i.test(gpu)||!/Metal/i.test(gpu)||/swiftshader|d3d11|llvmpipe|software/i.test(gpu))throw Error('RS5 requires Apple Metal: '+gpu);
+const names={positions:['position',3],normals:['normal',3],uvs:['uv',2],colors:['color',3],gfxTint:['gfxTint',3],gfxAux:['gfxAux',4],kitBld:['kitBld',1],cardLayer:['cardLayer',1],cardUV:['cardUV',2],cardRect:['cardRect',4],cardMetric:['cardMetric',4],kitWin:['kitWin',1],kitWinFB:['kitWinFB',2],kitNight:['kitNight',4],kitGlow:['kitGlow',4],kitFX:['kitFX',4]};
+function array(a){const bytes=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));return new window[a.type](bytes.buffer);}
+// Mirror runtime.js geometry() and packGeometry(): identical names, sizes and normalization.
+function geometry(chunk){
+  const g=new T.BufferGeometry();
+  for(const [key,[name,size]]of Object.entries(names))if(chunk[key]){const a=array(chunk[key]);g.setAttribute(name,new T.BufferAttribute(a,size,key==='colors'||key==='normals'&&a instanceof Int8Array));}
+  g.setIndex(new T.BufferAttribute(array(chunk.index),1));g.computeBoundingBox();g.computeBoundingSphere();
+  const n=g.getAttribute('position').count,get=(name,i,j=0)=>g.getAttribute(name)?.getComponent(i,j)??0;
+  const pack=(name,fields)=>{const data=new Float32Array(n*4);for(let i=0;i<n;i++)fields.forEach(([key,j=0],k)=>data[i*4+k]=get(key,i,j));g.setAttribute(name,new T.BufferAttribute(data,4));};
+  if(chunk.kind==='card'){
+    pack('kitIdentity',[['kitBld'],['kitWin'],['kitWinFB',0],['kitWinFB',1]]);
+    for(const name of ['kitBld','kitWin','kitWinFB','gfxLayer','gfxAux'])g.deleteAttribute(name);
+    pack('kitCard',[['cardLayer'],['cardUV',0],['cardUV',1]]);
+    for(const name of ['cardLayer','cardUV','cardRect','kitFX'])g.deleteAttribute(name);
+    g.userData.kitLayout='card';
+  }
+  return g;
+}
+function packedMaterial(material){
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey=()=>key()+':xb2cff:packed:card';material.userData.kitPacked='card';
+  material.onBeforeCompile=function(shader,...args){
+    compile.call(this,shader,...args);let source=shader.vertexShader;
+    const aliases={kitBld:'kitIdentity.x',kitWin:'kitIdentity.y',kitWinFB:'kitIdentity.zw',cardLayer:'kitCard.x',cardUV:'kitCard.yz',cardRect:'vec4(0.0)'};
+    for(const [name,value]of Object.entries(aliases)){source=source.replace(new RegExp('attribute\\s+(?:float|vec[234])\\s+'+name+'\\s*;','g'),'');source=source.replace(new RegExp('\\b'+name+'\\b','g'),'('+value+')');}
+    shader.vertexShader='attribute vec4 kitIdentity;\nattribute vec4 kitCard;\n'+source;
+  };return material;
+}
+const textureFactory={createDataArrayTexture(data,w,h,depth){const t=new T.DataArrayTexture(data,w,h,depth);t.needsUpdate=true;return t;}};
+const coreRuntime=loadCardCatalog({catalog,profile:'T3',textures:textureFactory}),coreArrays=await coreRuntime.arrays;
+let active=null;
+async function loadPair(index){
+  if(active){for(const g of active.geometries)g.dispose();for(const m of active.materials)m.dispose();for(const t of active.textures)t.dispose();renderer.renderLists.dispose();active=null;}
+  const response=await fetch('/__ring_cards/pair/'+index);if(!response.ok)throw Error(await response.text());const input=await response.json();
+  const scene=new T.Scene();scene.background=new T.Color(0x9ab7cc);
+  scene.add(new T.HemisphereLight(0xdceaff,0x9a8876,2.0));const sun=new T.DirectionalLight(0xfff1d6,2.6);sun.position.set(input.focus.cx-120,(input.focus.groundY??0)+250,input.focus.cz+180);sun.target.position.set(input.focus.cx,input.focus.groundY??0,input.focus.cz);scene.add(sun,sun.target);
+  const ground=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.MeshStandardMaterial({color:0x777c71,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(input.camera.position[0],(input.focus.groundY??0)-.04,input.camera.position[2]);scene.add(ground);
+  const camera=new T.PerspectiveCamera(60,1280/720,.1,1600);camera.position.fromArray(input.camera.position);camera.lookAt(...input.camera.target);camera.updateMatrixWorld(true);
+  const geometries=[ground.geometry],materials=[ground.material],textures=[],meshes=[],attributes=new Set(),grey=new T.MeshStandardMaterial({color:0x888888,roughness:.9});materials.push(grey);
+  const maxFade=Math.max(...input.cells.flatMap(c=>c.plan.map(p=>p.fadeIndex))),width=1024,fadeData=new Uint8Array(width*Math.ceil((maxFade+1)/width));
+  // Independently built cells can reuse fadeIndex values. Every card chunk here
+  // is retained LOD1; grey LOD2 triangles are filtered per cell below.
+  fadeData.fill(85);
+  const fadeTexture=new T.DataTexture(fadeData,width,fadeData.length/width,T.RedFormat,T.UnsignedByteType);fadeTexture.minFilter=fadeTexture.magFilter=T.NearestFilter;fadeTexture.generateMipmaps=false;fadeTexture.needsUpdate=true;textures.push(fadeTexture);
+  const bindings={};for(const [id,maps]of Object.entries(coreArrays))bindings['core:'+id]=maps;
+  for(const cell of input.cells){
+    const runtime=loadCardCatalog({catalog:cell.catalog,profile:'T3',textures:textureFactory}),arrays=await runtime.arrays;
+    for(const [id,maps]of Object.entries(arrays)){bindings['ring:'+cell.key+':'+id]=maps;for(const t of Object.values(maps))textures.push(t);}
+    for(const [target,source]of cell.aliases??[])bindings[target]??=bindings[source];
+    const retained=new Set(cell.plan.filter(p=>p.retainedLod===1).map(p=>p.fadeIndex));
+    for(const part of cell.chunks){
+      const chunk=part.before,g=geometry(chunk);geometries.push(g);Object.keys(g.attributes).forEach(a=>attributes.add(a));
+      if(chunk.kind!=='card'&&chunk.kitBld){const ids=array(chunk.kitBld),indices=g.index.array,keep=[];for(let i=0;i<indices.length;i+=3){const encoded=ids[indices[i]];if(encoded%4!==2||!retained.has(Math.floor(encoded/4)))keep.push(indices[i],indices[i+1],indices[i+2]);}g.setIndex(new T.BufferAttribute(new indices.constructor(keep),1));}
+      let before=grey,after=grey;
+      if(chunk.kind==='card'){
+        const make=c=>packedMaterial(createFacadeCardMaterial({profile:'T3',cards:{banks:c.cardSets.map(id=>{if(!bindings[id])throw Error('missing array '+id);return bindings[id];})},faces:c.cardFaces,hourUniform:{value:15},wetUniform:{value:0},fadeTexture}));
+        before=make(chunk);after=part.overflow?before:make(part.after);materials.push(before);if(after!==before)materials.push(after);
+      }
+      const mesh=new T.Mesh(g,before);scene.add(mesh);meshes.push({mesh,before,after,overflow:part.overflow});
+    }
+  }
+  active={scene,camera,geometries,materials,textures,meshes,input,attributes:[...attributes].sort()};
+  await renderer.compileAsync(scene,camera);render('before');return {cells:input.cells.map(c=>c.key),camera:input.camera,attributes:active.attributes,overflowChunks:input.overflowChunks};
+}
+function render(mode){
+  for(const p of active.meshes)p.mesh.material=mode==='after'?p.after:p.before;
+  renderer.info.reset();renderer.render(active.scene,active.camera);
+  const data=new Uint8Array(1280*720*4);gl.readPixels(0,0,1280,720,gl.RGBA,gl.UNSIGNED_BYTE,data);
+  let sum=0,sum2=0;for(let i=0;i<data.length;i+=4){const y=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];sum+=y;sum2+=y*y;}
+  const pixels=data.length/4,mean=sum/pixels;
+  return {tier:window.__hp.tier,gpu:window.__hp.gpu,dpr:renderer.getPixelRatio(),width:1280,height:720,fade:'all-visible LOD1 (85)',calls:renderer.info.render.calls,tris:renderer.info.render.triangles,cardBytes:mode==='after'?active.input.afterCardBytes:active.input.beforeCardBytes,borrowedExtraBytes:mode==='after'?active.input.borrowedExtraBytes:active.input.beforeCardBytes-coreRuntime.stats().bytes,cardBytesScope:'logical mode residency including the resident core; both modes are held for comparison',lumaStddev:Math.sqrt(Math.max(0,sum2/pixels-mean*mean)),attributes:active.attributes};
+}
+window.__ringCards={loadPair,render};window.__ringCardsReady=true;
+</script>
