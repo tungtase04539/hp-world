@@ -2724,6 +2724,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 124. **14/11: NQOE (đường phát hành) NO-GO vì tệp .job trong hàng là BẢN CŨ của draft** (MAC_ATTACH thiếu publish/NQOCQ2_MANIFEST.json + PUBLISHED.json
     mà draft mới có) và việc Mac không có phaseD/final_gate.log để kiểm REQUIRES_LOG. Luật: khi sửa draft/spec của việc đã nằm trong hàng ⇒ chép lại .job
     (hoặc so MAC_ATTACH .job ↔ draft trước khi DEPS_OK); việc Mac có REQUIRES_LOG/OWNER_DECISION ⇒ đính kèm phaseD/final_gate.log (tới khi MIG3 xong).
+125. **15/11: dừng tiến trình theo MẪU dòng lệnh (Where CommandLine -match "nr_mac.mjs") đã giết luôn bash/powershell đang chạy chính lệnh đó** (dòng lệnh
+    của chúng chứa chữ nr_mac.mjs) ⇒ shell của Claude thoát 255. Luật: lọc thêm Name='node.exe' (hoặc đúng tên tiến trình), in danh sách PID + dòng lệnh, rồi
+    Stop-Process đúng PID ở lệnh SAU — không lọc-và-giết trong một lệnh.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
