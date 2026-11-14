@@ -3,6 +3,7 @@
 # Usage: publish_bundle.sh [--dry] TAG TAR MANIFEST EXPECTED_FILES
 # Test/relocation settings: PUBLISH_REPO, PUBLISH_WORK, PUBLISH_SSH (executable),
 # PUBLISH_VPS_WAIT_SECONDS (0..60; default one 60-second daemon cycle).
+# PUBLISH_MAC_CHECK_REF (noibo by default; refs/laptop/noibo for host baseline).
 set -euo pipefail
 
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -21,9 +22,12 @@ if [[ ${1:-} == --help || ${1:-} == -h ]]; then usage; exit 0; fi
 TAG=$1; TAR=$2; MANIFEST=$3; EXPECTED_FILES=$4
 [[ $TAG =~ ^[A-Za-z][A-Za-z0-9._-]{0,63}$ ]] || die 'invalid TAG'
 [[ $EXPECTED_FILES =~ ^[1-9][0-9]*$ && ${#EXPECTED_FILES} -le 4 ]] || die 'EXPECTED_FILES must be a positive count below 10000'
+[[ $TAG != NQOCQ2 || $EXPECTED_FILES == 16 ]] || die 'NQOCQ2 requires exactly 16 files'
 REPO=${PUBLISH_REPO:-C:/Users/Admin/hp-world}
 WORK=${PUBLISH_WORK:-C:/Users/Admin/hp-world-work}
 SSH_BIN=${PUBLISH_SSH:-ssh}
+MAC_CHECK_REF=${PUBLISH_MAC_CHECK_REF:-noibo}
+[[ $MAC_CHECK_REF == noibo || $MAC_CHECK_REF == refs/laptop/noibo ]] || die 'Mac checker ref must be noibo or refs/laptop/noibo'
 WAIT_SECONDS=${PUBLISH_VPS_WAIT_SECONDS:-60}
 [[ $WAIT_SECONDS =~ ^[0-9]+$ && ${#WAIT_SECONDS} -le 2 ]] && (( WAIT_SECONDS <= 60 )) || die 'PUBLISH_VPS_WAIT_SECONDS must be 0..60'
 for tool in git node timeout; do command -v "$tool" >/dev/null || die "required executable missing: $tool"; done
@@ -51,7 +55,7 @@ if(tag==='NQOC') {
 console.log(match[1]);
 NODE
 )
-if [[ $TAG != NQOC ]]; then
+if [[ $TAG != NQOC && $TAG != NQOCQ2 ]]; then
   REPORT=$(timeout 15s git -C "$REPO" show "noibo:docs/${TAG}_REPORT.md") || die "missing accepted ${TAG}_REPORT.md on noibo"
   [[ ${REPORT##*$'\n'} == 'STATUS: GO' ]] || die "${TAG}_REPORT.md does not end STATUS: GO"
 fi
@@ -71,7 +75,7 @@ sq() { printf "'%s'" "${1//\'/\'\\\'\'}"; }
 remote() {
   local op=$1 limit=${2:-120}
   timeout "${limit}s" "$SSH_BIN" "${SSH_OPTS[@]}" hp-mac \
-    "bash -s -- $(sq "$op") $(sq "$OLD") $(sq "$NEW") $(sq "${LAPTOP_NOIBO:-}") $(sq "$RUN_ID")" < "$RUN/mac-helper.sh"
+    "bash -s -- $(sq "$op") $(sq "$OLD") $(sq "$NEW") $(sq "${LAPTOP_NOIBO:-}") $(sq "$RUN_ID") $(sq "$MAC_CHECK_REF")" < "$RUN/mac-helper.sh"
 }
 
 # Parse only the daemon's connection declarations, never source its infinite loop.
@@ -216,8 +220,9 @@ cat > "$RUN/mac-helper.sh" <<'MAC'
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
-op=$1; old=$2; new=$3; laptop_noibo=$4; id=$5
+op=$1; old=$2; new=$3; laptop_noibo=$4; id=$5; check_ref=$6
 [[ $old =~ ^[0-9a-f]{40}$ && $id =~ ^[0-9TZ-]+$ ]] || { echo 'invalid remote arguments' >&2; exit 1; }
+[[ $check_ref == noibo || $check_ref == refs/laptop/noibo ]] || { echo 'invalid Mac checker ref' >&2; exit 1; }
 R=${PUBLISH_MAC_REPO:-$HOME/hp-world}
 D=/tmp/hpw-publish-$id
 B=$D/assets.bundle
@@ -266,11 +271,11 @@ case $op in
   preflight)
     [[ $(git -C "$R" rev-parse refs/heads/assets-storage) == "$old" ]] || { echo 'Mac assets-storage differs from latest publication: STOP' >&2; exit 1; }
     no_storage_checkout
-    git -C "$R" merge-base --is-ancestor "$laptop_noibo" noibo || { echo 'Mac noibo lacks laptop noibo: STOP (wait for mig_repo_sync)' >&2; exit 1; }
-    git -C "$R" cat-file -e noibo:tools/check_assets.mjs
+    git -C "$R" merge-base --is-ancestor "$laptop_noibo" "$check_ref" || { echo 'Mac checker ref lacks laptop noibo: STOP' >&2; exit 1; }
+    git -C "$R" cat-file -e "$check_ref:tools/check_assets.mjs"
     command -v node >/dev/null || { echo 'Mac node missing: STOP' >&2; exit 1; }
     [[ -d $R/node_modules && -d $R/server/node_modules ]] || { echo 'Mac canonical node_modules missing: STOP' >&2; exit 1; }
-    printf 'MAC_PREFLIGHT_OK assets=%s noibo=%s\n' "$old" "$(git -C "$R" rev-parse noibo)"
+    printf 'MAC_PREFLIGHT_OK assets=%s check_ref=%s source=%s\n' "$old" "$check_ref" "$(git -C "$R" rev-parse "$check_ref")"
     ;;
   prepare)
     umask 077
@@ -295,7 +300,7 @@ case $op in
   check)
     [[ $new =~ ^[0-9a-f]{40}$ ]] || exit 1
     [[ $(git -C "$R" rev-parse refs/heads/assets-storage) == "$new" ]] || { echo 'Mac ref moved before checker' >&2; exit 1; }
-    git -C "$R" merge-base --is-ancestor "$laptop_noibo" noibo || { echo 'Mac noibo moved away from laptop baseline' >&2; exit 1; }
+    git -C "$R" merge-base --is-ancestor "$laptop_noibo" "$check_ref" || { echo 'Mac checker ref moved away from laptop baseline' >&2; exit 1; }
     T=$(mktemp -d "/tmp/hpw-publish-$id-check.XXXXXX")
     added=0
     check_cleanup() {
@@ -316,7 +321,7 @@ case $op in
     trap 'exit 130' INT
     trap 'exit 143' TERM
     trap 'exit 129' HUP
-    git -C "$R" worktree add --detach "$T" noibo
+    git -C "$R" worktree add --detach "$T" "$check_ref"
     added=1
     [[ ! -e $T/node_modules && ! -L $T/node_modules && ! -e $T/server/node_modules && ! -L $T/server/node_modules ]]
     ln -s "$R/node_modules" "$T/node_modules"
@@ -388,9 +393,9 @@ printf '%s\n' "$OLD" > "$RUN/OLD.txt"
 
 # Validate every archive member before extracting any data. No tar subprocess,
 # packages, symlinks, or filesystem-wide searches are involved.
-timeout 180s node - "$TAR" "$MANIFEST" "$EXPECTED_FILES" "$TAG" "$REPO" "$OLD" "$X/art" "$RUN" <<'NODE'
+timeout 180s node - "$TAR" "$MANIFEST" "$EXPECTED_FILES" "$TAG" "$REPO" "$OLD" "$X/art" "$RUN" "$WORK" <<'NODE'
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process');
-const [tar,manifestFile,countText,tag,repo,old,art,out]=process.argv.slice(2),count=Number(countText);
+const [tar,manifestFile,countText,tag,repo,old,art,out,work]=process.argv.slice(2),count=Number(countText);
 const fail=why=>{throw Error(why)},sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const manifestBytes=fs.readFileSync(manifestFile);if(manifestBytes.length>10e6)fail('manifest too large');
 const manifest=JSON.parse(manifestBytes),files=manifest.files;
@@ -411,9 +416,14 @@ for(const x of files){
   if(!Number.isSafeInteger(x.bytes)||x.bytes<20||x.bytes>=100e6||!/^[0-9a-f]{64}$/.test(x.sha256))fail('invalid manifest size/hash: '+x.path);
 }
 for(const p of paths){const mate=p.startsWith('assets/')?p.replace(/^assets\//,'assets_lite/'):p.replace(/^assets_lite\//,'assets/');if(!paths.has(mate))fail('missing full/lite partner: '+p)}
-if(tag==='NQOC'){
-  const want=[];for(const kind of ['assets','assets_lite'])for(const outfit of ['hs','cn','le'])for(const gender of ['male','female'])want.push(`${kind}/n2/nq_${outfit}_${gender}.glb`);
-  if(count!==12||JSON.stringify([...paths].sort())!==JSON.stringify(want.sort()))fail('NQOC exact twelve-file set mismatch');
+if(tag==='NQOC'||tag==='NQOCQ2'){
+  const outfits=tag==='NQOC'?['hs','cn','le']:['hs','hsw','cn','le'];
+  const want=[];for(const kind of ['assets','assets_lite'])for(const outfit of outfits)for(const gender of ['male','female'])want.push(`${kind}/n2/nq_${outfit}_${gender}.glb`);
+  if(count!==want.length||JSON.stringify([...paths].sort())!==JSON.stringify(want.sort()))fail(`${tag} exact ${want.length}-file set mismatch`);
+}
+if(tag==='NQOCQ2'){
+  if(manifestName!=='NQOCQ2_MANIFEST.json'||manifest.schema!=='hp.nqocq2-bundle/1')fail('NQOCQ2 manifest schema/name mismatch');
+  if(manifest.expectedParent!==old)fail('NQOCQ2 expectedParent differs from publication parent');
 }
 const tracked=cp.execFileSync('git',['-C',repo,'ls-tree','-r','--name-only','-z',old],{timeout:15000,maxBuffer:64e6}).toString().split('\0').filter(Boolean);
 const oldPaths=new Set(tracked),oldFolded=new Set(tracked.map(x=>x.toLowerCase()));
@@ -428,6 +438,13 @@ if(!checksum||checksum[2]!==path.basename(tar))fail('invalid tar checksum sideca
 async function fileSha(file){const h=crypto.createHash('sha256');for await(const b of fs.createReadStream(file))h.update(b);return h.digest('hex')}
 (async()=>{
   const tarSha=await fileSha(tar);if(tarSha!==checksum[1].toLowerCase())fail('tar sha256 mismatch');
+  if(tag==='NQOCQ2'){
+    const approvalBytes=fs.readFileSync(path.join(work,'jobs-out/NQOCQ2F/OWNER_APPROVAL.json'));
+    const approval=JSON.parse(approvalBytes);
+    if(approval.schema!=='hp.owner-visual-approval/1'||approval.tag!=='NQOCQ2F'||approval.decision!=='approved'||approval.candidateTarSha256!==tarSha)fail('NQOCQ2 owner approval decision/candidate tar sha256 mismatch');
+    fs.writeFileSync(path.join(out,'OWNER_APPROVAL.json'),approvalBytes,{flag:'wx'});
+    console.log(`OWNER_APPROVAL_OK NQOCQ2 tar_sha256=${tarSha}`);
+  }
   if(tag==='NQOC'){
     const report=cp.execFileSync('git',['-C',repo,'show','noibo:docs/NQOCFU_REPORT.md'],{timeout:15000,maxBuffer:10e6}).toString();
     const receipts=[...report.matchAll(/^NQOCFU_BUNDLE sha256=([0-9a-f]{64}) files=(\d+)(?:\s|$)/gm)];
@@ -588,6 +605,7 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');const [out,
 const b=fs.readFileSync(path.join(run,'MANIFEST.json')),meta={schema:'hp.asset-bundle-published/1',assetsSha:newSha,parent:old,files:Number(count),tarSha256:tarSha,manifestSha256:crypto.createHash('sha256').update(b).digest('hex'),vps,evidence:run};
 fs.writeFileSync(path.join(run,'PUBLISHED.json'),JSON.stringify(meta,null,2)+'\n');
 for(const f of ['PUBLISHED.json','OLD.txt','NEW.txt','DIFF.txt','RIDE_ALONG.txt','TAR_SHA256.txt','FILES.txt'])fs.copyFileSync(path.join(run,f),path.join(out,f));
+if(fs.existsSync(path.join(run,'OWNER_APPROVAL.json')))fs.copyFileSync(path.join(run,'OWNER_APPROVAL.json'),path.join(out,'OWNER_APPROVAL.json'));
 fs.writeFileSync(path.join(out,path.basename(manifest)),b);
 NODE
 cleanup_work
@@ -597,7 +615,8 @@ if(lines.some(x=>x.startsWith(`ASSETS_PUBLISHED ${tag} `)))throw Error('TAG was 
 const m=lines.filter(x=>x.startsWith('ASSETS_PUBLISHED ')).at(-1)?.match(/^ASSETS_PUBLISHED \S+ ([0-9a-f]{40}) /);
 if(m?.[1]!==old)throw Error('publication parent changed concurrently');
 if(text&&!text.endsWith('\n'))throw Error('final_gate.log lacks terminal newline');
-const line=`ASSETS_PUBLISHED ${tag} ${newSha} parent=${old} files=${count} tar_sha256=${tarSha} ${new Date().toISOString().replace(/\.\d{3}Z$/,'Z')} (OPS_PUBNQOC: Mac check_assets OK; VPS ${vps}; GitHub origin CHƯA đẩy)`;
+const note=tag==='NQOCQ2'?'(owner approved 14/11 "Duyệt hết")':`(OPS_PUBNQOC: Mac check_assets OK; VPS ${vps}; GitHub origin CHƯA đẩy)`;
+const line=`ASSETS_PUBLISHED ${tag} ${newSha} parent=${old} files=${count} tar_sha256=${tarSha} ${new Date().toISOString().replace(/\.\d{3}Z$/,'Z')} ${note}`;
 fs.writeFileSync(receipt,line+'\n');
 const bytes=Buffer.from(line+'\n'),fd=fs.openSync(log,'a');
 try{if(fs.writeSync(fd,bytes)!==bytes.length)throw Error('partial publication append');fs.fsyncSync(fd)}finally{fs.closeSync(fd)}console.log(line);
