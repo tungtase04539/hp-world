@@ -1,0 +1,210 @@
+// Independent BASE calibration, untouched holdout, then native HEAD captures.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
+import assert from 'node:assert/strict';
+import { staticServer } from './static.mjs';
+
+export const BASE = 'ba67c3e6856dad6d0f72424f4c6c899fd75a4b9b';
+export const CONTROLS = ['street', 'W-column-standing', 'W-mid-standing', 'pitch-to-W', 'RB-boom', 'bench-standing',
+  'bench-seated', 'chess-table', 'motorbike', 'aerial', 'lmproc-off', 'W-centre-TP-first', 'W-stand-first'];
+export const hash = data => createHash('sha256').update(data).digest('hex');
+const same = (a, b) => { try { assert.deepEqual(a, b); return true; } catch { return false; } };
+
+export function calibrateBytes(samples, { sources, frozenAt } = {}) {
+  assert.equal(samples.length, 3, 'three independent BASE boots required');
+  assert.ok(sources?.length === 3 && new Set(sources.map(s => s.boot)).size === 3 && sources.every(s => s.arm === 'BASE' && s.base === BASE), 'BASE-only budget sources');
+  assert.ok(frozenAt && sources.every(s => Date.parse(s.finished) <= Date.parse(frozenAt)), 'freeze follows all BASE sources');
+  const floor = new Uint8Array(samples[0].length), pairs = [];
+  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
+    assert.equal(samples[a].length, samples[b].length); let count = 0, max = 0;
+    for (let i = 0; i < floor.length; i++) { const d = Math.abs(samples[a][i] - samples[b][i]); if (d) count++; max = Math.max(max, d); floor[i] = Math.max(floor[i], d); }
+    pairs.push({ a, b, count, max });
+  }
+  return { floor, D: Math.max(...pairs.map(p => p.count)), pairs, floorHash: hash(floor), sourceHashes: samples.map(hash), sources, frozenAt };
+}
+export function compareBytes(reference, candidate, budget) {
+  assert.equal(reference.length, candidate.length); assert.equal(reference.length, budget.floor.length);
+  assert.equal(hash(budget.floor), budget.floorHash, 'immutable per-byte budget');
+  let count = 0, max = 0, overBudgetBytes = 0;
+  for (let i = 0; i < reference.length; i++) {
+    const delta = Math.abs(reference[i] - candidate[i]); if (delta) count++; max = Math.max(max, delta);
+    if (delta > budget.floor[i]) overBudgetBytes++;
+  }
+  return { pass: count <= budget.D && overBudgetBytes === 0, count, max, overBudgetBytes, D: budget.D };
+}
+export function compareCounters(a, b) {
+  // A lower submission/resource count is a regression too. No normalization,
+  // +/- tolerance, omission of shadow submissions or cross-boot UUID matching.
+  assert.ok(a?.passes?.length && b?.passes?.length, 'raw per-pass evidence required');
+  assert.ok(a.frames?.length === 120 && b.frames?.length === 120, '120 counted production frames required');
+  return same(a, b);
+}
+export function compareEvidence(base, head) {
+  const errors = [];
+  if (!base || !head || !same(base.pre, head.pre) || !same(base.post, head.post) || !same(base.state, head.state)) errors.push('state drift');
+  if (!base?.nativePixels || !head?.nativePixels || base.nativePixels.source !== 'production-rendered-readPixels' || head.nativePixels.source !== 'production-rendered-readPixels') errors.push('missing boundary readback');
+  if (CONTROLS.includes(head?.label) && head.label.endsWith('-first') && (!head.firstReturn || head.returnFrames !== 1 || !base?.firstReturn || base.returnFrames !== 1)) errors.push('late/missing FIRST return');
+  if (head?.label === 'aerial' && (!base?.aerial?.orthographic || !base.aerial.exited || !head.aerial?.orthographic || !head.aerial.exited)) errors.push('aerial proxy');
+  if (!base?.counters || !head?.counters || !compareCounters(base.counters, head.counters)) errors.push('counter drift/missing');
+  return { pass: errors.length === 0, errors };
+}
+
+export function validateNativeViews(run) {
+  const errors = [];
+  for (const row of run.rows || []) {
+    const prefix = `T${row.tier}-${row.profile}`;
+    if (!row.ok || row.errors?.length || row.offErrors?.length || row.info?.tier !== row.tier || !/Metal/.test(row.info?.renderer)) errors.push(prefix + ' native boot/errors');
+    for (const label of ['W-top-centre', 'W-top-column']) {
+      const v = row.views.find(v => v.label === label);
+      if (!v || !(v.potential > 0) || v.clearRatio < .95 || v.pitchFrac < .05 || v.aimDeg > 1) errors.push(prefix + ' ' + label + ' pitch rays');
+      if (v?.pre.near !== .08 || v.actualRenderNear !== .08 || v.afterRenderNear !== .3 || v.pre.localVisible || v.opaqueSelfHits !== 0 || !v.hiddenSelfCrossCheck?.exact) errors.push(prefix + ' ' + label + ' render near/self');
+      if (v?.nearClearance.lookGrid.length !== 403 || !v.nearClearance.lookGrid.every(g => g.clear) || !(v.nearClearance.sweptSeparation > 0)) errors.push(prefix + ' ' + label + ' swept near rectangle');
+      if (!v?.ui?.hit || v.ui.overlaps?.length || v.ui.bounds.width < 44 || v.ui.bounds.height < 44 || v.ui.contrast < 4.5) errors.push(prefix + ' ' + label + ' accessible control');
+    }
+    const night = row.views.find(v => v.label === 'W-centre-night'), english = row.views.find(v => v.label === 'E-button-en');
+    if (!(night?.ui?.contrast >= 4.5) || night.pre.near !== .08) errors.push(prefix + ' night');
+    if (english?.ui?.label !== 'Third-person view' || !english.ui.hit || english.ui.bounds.height < 44 || english.ui.overlaps?.length) errors.push(prefix + ' English control');
+    if (row.anatomy?.length !== 2 || row.anatomy.some(a => !(a.error <= .10))) errors.push(prefix + ' male/female anatomy');
+    for (const mode of ['photo', 'cine', 'aerial']) {
+      const entry = row.modes?.find(v => v.mode === mode + '-enter'), exit = row.modes?.find(v => v.mode === mode + '-exit');
+      if (!entry?.pre.localVisible || exit?.pre.near !== .08 || exit.pre.localVisible) errors.push(prefix + ' native ' + mode + ' suspension');
+      if (mode === 'aerial' && !entry?.pre.isOrthographicCamera) errors.push(prefix + ' native aerial proxy');
+    }
+    if (row.cycles?.count !== 20 || Object.values(row.cycles.growth).some(v => v !== 0) || !same(row.cycles.listenersBefore, row.cycles.listenersAfter)) errors.push(prefix + ' 20-cycle plateau');
+  }
+  if (!run.rows?.length) errors.push('missing native rows');
+  return { pass: !errors.length, errors };
+}
+
+function write(out, name, value) { fs.writeFileSync(path.join(out, name), JSON.stringify(value, null, 2) + '\n'); }
+function audit(repo, out, attach) {
+  const files = execFileSync('git', ['ls-files', '-z'], { cwd: repo, timeout: 60000 }).toString().split('\0').filter(Boolean);
+  const protectedFiles = files.filter(p => !['js/ui/stand_seat.js', 'js/ui/stand_first_person.js'].includes(p) && /^(js|lib|content|assets|assets_lite)\//.test(p));
+  const protectedHashes = Object.fromEntries(protectedFiles.filter(p => fs.existsSync(path.join(repo, p))).map(p => [p, hash(fs.readFileSync(path.join(repo, p)))]));
+  const inputs = {};
+  function walk(dir) { for (const d of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, d.name); if (d.isDirectory()) walk(p); else inputs[path.relative(attach, p)] = hash(fs.readFileSync(p)); } }
+  walk(attach);
+  const scope = JSON.parse(fs.readFileSync(path.join(attach, 'jobs-out/SPECCHK_LTSTADFP3/scope-check.json')));
+  assert.equal(scope.disjoint, true); assert.ok(scope.jobs.every(j => !j.intersections.length)); assert.equal(scope.rgbBuild2DependsOnLTSTADFP3, false);
+  const assets = {};
+  for (const p of ['assets/N1_Nam.glb', 'assets/N1_Nu.glb', 'assets_lite/N1_Nam.glb', 'assets_lite/N1_Nu.glb']) {
+    const b = fs.readFileSync(path.join(repo, p)), pinned = execFileSync('git', ['show', '0120be106238e95d8db230ce960061a1defa15ec:' + p], { cwd: repo, timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
+    assert.equal(b.toString('ascii', 0, 4), 'glTF'); assert.equal(b.readUInt32LE(8), b.length); assert.equal(hash(b), hash(pinned)); assets[p] = { bytes: b.length, sha256: hash(b) };
+  }
+  const result = { base: BASE, headAtStart: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, timeout: 10000 }).toString().trim(), platform: process.platform, arch: process.arch, inputs, protectedHashes, assets, scope: { disjoint: true, intersections: 0, rgbBuild2DependsOnLTSTADFP3: false }, at: new Date().toISOString() };
+  write(out, 'preflight.json', result); return result;
+}
+
+async function freeze(repo) {
+  const source = `await import(${JSON.stringify(pathToFileURL(repo + '/tests/net/register.mjs').href)});
+    const {makeCtx,TARGETS}=await import(${JSON.stringify(pathToFileURL(repo + '/js/lm/index.js').href)});
+    const m=await import(${JSON.stringify(pathToFileURL(repo + '/js/lm/svd_lachtray.js').href)});
+    const {groundHeightNoDeck}=await import(${JSON.stringify(pathToFileURL(repo + '/js/terrain.js').href)});
+    const {makeDeckIndex}=await import(${JSON.stringify(pathToFileURL(repo + '/js/bridges.js').href)});
+    const {createHash}=await import('node:crypto');const hash=b=>createHash('sha256').update(b).digest('hex');
+    const w={decks:makeDeckIndex([]),lmMasses:[],facadeMats:[]};const {k,pend}=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:w,LAND_H:2,groundHeightNoDeck},null);await m.default.build(k);
+    const buffers=[];for(const B of pend.builders){for(const[name,b]of B.bufs)buffers.push({name,mk:b.mk,bk:b.bk,arrays:Object.fromEntries(['p','n','c','u','i','e'].filter(n=>b[n]).map(n=>[n,hash(Buffer.from(new Float64Array(b[n]).buffer))]))});for(const[name,v]of B.custom){const x=v.m;buffers.push({name,type:x.type,color:x.color?.toArray(),emissive:x.emissive?.toArray(),emissiveIntensity:x.emissiveIntensity,side:x.side,opacity:x.opacity,transparent:x.transparent,depthWrite:x.depthWrite,depthTest:x.depthTest,roughness:x.roughness,metalness:x.metalness,map:x.map?{width:x.map.image?.width,height:x.map.image?.height,wrapS:x.map.wrapS,wrapT:x.map.wrapT,minFilter:x.map.minFilter,magFilter:x.map.magFilter}:null});}}
+    console.log(JSON.stringify({buffers,seats:m.seats,terraces:m.terraces,slabs:m.camSlabs}));`;
+  const result = {};
+  for (const tier of [1, 3]) result[tier] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', source], { cwd: repo, timeout: 120000, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, HP_TIER: String(tier) } }).toString().trim().split('\n').at(-1));
+  return result;
+}
+
+function calibrateRuns(out, runs) {
+  const rows = [], errors = [], frozenAt = new Date().toISOString(); fs.mkdirSync(path.join(out, 'parity-budget'), { recursive: true });
+  for (const row of runs[0].rows) for (const label of CONTROLS) {
+    const key = `T${row.tier}-${row.profile}-${label}`, values = runs.map(r => r.rows.find(s => s.tier === row.tier && s.profile === row.profile)?.views.find(v => v.label === label));
+    assert.ok(values.every(Boolean), 'missing BASE control ' + key);
+    if (!values.every(v => same(v.pre, values[0].pre) && same(v.post, values[0].post) && same(v.state, values[0].state))) errors.push('BASE/BASE state differs ' + key);
+    if (!values.every(v => compareCounters(v.counters, values[0].counters))) errors.push('BASE/BASE counters differ ' + key);
+    const samples = runs.map(r => gunzipSync(fs.readFileSync(path.join(out, r.phase, key + '.rgba.gz'))));
+    const b = calibrateBytes(samples, { sources: runs.map(r => ({ arm: 'BASE', base: BASE, boot: r.phase, finished: r.finished })), frozenAt });
+    fs.writeFileSync(path.join(out, 'parity-budget', key + '.gz'), gzipSync(b.floor));
+    fs.chmodSync(path.join(out, 'parity-budget', key + '.gz'), 0o444);
+    rows.push({ key, ...b, floor: undefined });
+  }
+  const budget = { base: BASE, rows, frozenAt, valid: !errors.length, errors, source: 'BASE only; all three pairs; absolute error for EACH RGBA BYTE' };
+  write(out, 'parity-budget.json', budget); fs.chmodSync(path.join(out, 'parity-budget.json'), 0o444); return budget;
+}
+
+function compareRuns(out, bases, candidate, budget, holdout = false) {
+  assert.ok(Date.parse(budget.frozenAt) < Date.parse(candidate.started), 'budget frozen before holdout/HEAD');
+  const results = [];
+  for (const row of candidate.rows) for (const label of CONTROLS) {
+    const key = `T${row.tier}-${row.profile}-${label}`, head = row.views.find(v => v.label === label), b = budget.rows.find(b => b.key === key);
+    assert.ok(head && b, 'missing evidence ' + key);
+    const floor = gunzipSync(fs.readFileSync(path.join(out, 'parity-budget', key + '.gz')));
+    const pixels = gunzipSync(fs.readFileSync(path.join(out, candidate.phase, key + '.rgba.gz')));
+    for (const base of bases) {
+      const before = base.rows.find(v => v.tier === row.tier && v.profile === row.profile)?.views.find(v => v.label === label);
+      const reference = gunzipSync(fs.readFileSync(path.join(out, base.phase, key + '.rgba.gz')));
+      const state = compareEvidence(before, head), rgba = compareBytes(reference, pixels, { ...b, floor });
+      results.push({ key, base: base.phase, candidate: candidate.phase, state, rgba, pass: state.pass && rgba.pass });
+    }
+  }
+  return { holdout, calibrationValid: budget.valid, rows: results, pass: budget.valid && results.length === 156 && results.every(r => r.pass) };
+}
+
+async function main() {
+  const args = process.argv.slice(2), get = (key, d) => { const at = args.indexOf('--' + key); return at < 0 ? d : args[at + 1]; };
+  const repo = path.resolve(get('repo', '.')), out = path.resolve(get('out', '/Users/macstudio/hp-world-work/jobs-out/LTSTADFP3'));
+  const baseRepo = path.resolve(get('base-repo', out + '/baseline-tree'));
+  const attach = get('attach', '/Users/macstudio/hp-world-work/macq/jobs/LTSTADFP3/incoming/inputs');
+  assert.equal(get('base', BASE), BASE); assert.equal(process.platform, 'darwin'); assert.equal(process.arch, 'arm64');
+  fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(out + '/tmp', { recursive: true });
+  process.env.TMPDIR = out + '/tmp'; process.env.HPW_DEBUG_DIR = out;
+  const preflight = audit(repo, out, attach);
+  assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: baseRepo, timeout: 10000 }).toString().trim(), BASE);
+  const baseFreeze = await freeze(baseRepo), headFreeze = await freeze(repo);
+  write(out, 'stadium-freeze.json', { base: baseFreeze, head: headFreeze, identical: same(baseFreeze, headFreeze) }); assert.deepEqual(baseFreeze, headFreeze);
+  if (get('phase', 'all') === 'preflight') return;
+  const { acquireGpu, gpuChromeArgs } = await import('../gpulock.mjs');
+  const { PW_URL } = await import('../pw.mjs'); const { chromium } = await import(PW_URL);
+  const { bootTestServer } = await import(pathToFileURL(repo + '/server/test/helpers/client.mjs'));
+  const { collect, collectSmoke } = await import('./browser.mjs');
+  let release, browser, web, baseWeb, game;
+  const summary = { base: BASE, started: new Date().toISOString(), ok: false };
+  async function close() { await browser?.close(); if (game) await game.app.stop(); await web?.close(); await baseWeb?.close(); release?.(); }
+  process.once('SIGTERM', async () => { await close(); process.exitCode = 124; });
+  try {
+    release = await acquireGpu('LTSTADFP3 native render/parity', 1200000);
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, args: [...gpuChromeArgs(), '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+    summary.chrome = browser.version(); write(out, 'native-admission.json', summary);
+    web = await staticServer(repo, out, repo); baseWeb = await staticServer(baseRepo, out, baseRepo);
+    game = await bootTestServer({ INVITE_REQUIRED: 'false', DATA_DIR: out + '/native-data' });
+    const options = { out, tiers: get('tiers', '1,3').split(',').map(Number), profiles: get('profiles', 'pc,phone').split(','), measure: false };
+    async function capture(phase, server) {
+      const started = new Date().toISOString(); write(out, phase + '-started.json', { started });
+      const rows = await collect(browser, server, game, { ...options, phase });
+      const run = { phase, started, finished: new Date().toISOString(), rows, ok: rows.every(r => r.ok) };
+      write(out, phase + '.json', run); return run;
+    }
+    if (get('phase') === 'probe') { const run=await capture('head-probe', web);summary.native=validateNativeViews(run);summary.ok=run.ok&&summary.native.pass;if(!summary.ok)process.exitCode=1;return; }
+    const bases = [];
+    for (const phase of ['base', 'base-repeat', 'base-third']) bases.push(await capture(phase, baseWeb));
+    const budget = calibrateRuns(out, bases); summary.budget = { frozenAt: budget.frozenAt, rows: budget.rows.length, nonzero: budget.rows.filter(b => b.D).length };
+    await new Promise(r => setTimeout(r, 2));
+    const holdout = await capture('base-holdout', baseWeb); const hold = compareRuns(out, bases, holdout, budget, true); write(out, 'holdout.json', hold);
+    // Failed BASE evidence remains failed. Collect HEAD diagnostic views after
+    // the holdout, but no HEAD result can be accepted under an invalid floor.
+    summary.calibrationValid=budget.valid;summary.holdoutPass=hold.pass;
+    if(!hold.pass)console.error('LTSTADFP3_BASE_INVALID: subsequent HEAD captures are diagnostic only');
+    summary.head = [];
+    for (let i = 1; i <= 3; i++) {
+      const head = await capture('head-' + i, web), result = compareRuns(out, bases, head, budget);
+      const native = validateNativeViews(head);
+      write(out, 'compare-head-' + i + '.json', { ...result, native, accepted: hold.pass && result.pass && native.pass }); summary.head.push({ phase: head.phase, pass: hold.pass && result.pass && native.pass });
+    }
+    const smokeRows = await collectSmoke(browser, web, game, { ...options, phase: 'smoke' }); write(out, 'smoke.json', smokeRows);
+    const differences = Object.entries(preflight.protectedHashes).filter(([p, h]) => hash(fs.readFileSync(path.join(repo, p))) !== h);
+    write(out, 'traffic-final.json', { status: differences.length ? 'CHANGED' : 'UNCHANGED', differences, files: Object.keys(preflight.protectedHashes).length, experiments: 'NOT RUN' });
+    summary.ok = summary.head.every(h => h.pass) && smokeRows.every(r => r.ok) && !differences.length;
+  } catch (error) { summary.error = error.stack; console.error('LTSTADFP3_NATIVE_FAIL ' + error.message); }
+  finally { await close(); summary.finished = new Date().toISOString(); summary.cleaned = true; write(out, 'native-summary.json', summary); }
+  if (!summary.ok) process.exitCode = 1;
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

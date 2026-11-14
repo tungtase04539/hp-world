@@ -1,18 +1,21 @@
 // Local stadium seating: the server's numbered bench claims stay with bench.js.
 import { addInteraction, addPose, on } from '../gamehooks.js';
 import { t } from '../i18n.js';
+import { createStandFirstPerson } from './stand_first_person.js';
 
 const HIP = 0.86, SEAT_HEIGHT = 0.42, RADIUS = 1, HEIGHT_TOL = 0.6;
 
 export function init(ctx) {
   if (!ctx?.pState) return;
   let seated = null, expected = null;
+  const firstPerson = createStandFirstPerson(ctx);
   const rows = () => ctx.world?.lmProc?.seats;
   const indoor = () => ctx.interior?.active || ctx.home?.active;
   const moved = () => expected && Math.hypot(ctx.pState.pos.x - expected.x, ctx.pState.pos.z - expected.z, ctx.pState.pos.y - expected.y) > .05;
   const available = row => Object.values(rows() || {}).some(list => Array.isArray(list) && list.includes(row));
 
   function stand(relocated = moved()) {
+    firstPerson.clear();
     const had = seated;
     seated = null; expected = null;
     if (!had) return;
@@ -75,13 +78,19 @@ export function init(ctx) {
     expected = pose;
     return pose;
   });
-  const offFrame = on('frame', (_dt, _time, current) => { if (!current || current === ctx) refresh(); });
+  const offFrame = on('frame', (_dt, _time, current) => {
+    if (current && current !== ctx) return;
+    refresh();
+    // main has applied the accepted pose and animated the rig by this point.
+    if (seated && ctx.pState.sit) firstPerson.setSeat(seated);
+  });
   const offMount = on('mount', vehicle => { if (vehicle) stand(moved()); });
   // Interior rendering bypasses the outdoor frame/pose hooks.
   const entered = () => stand(moved());
   globalThis.window?.addEventListener?.('hp3d:interior:entered', entered);
   return () => {
     stand(moved()); offInteraction(); offPose(); offFrame(); offMount();
+    firstPerson.dispose();
     globalThis.window?.removeEventListener?.('hp3d:interior:entered', entered);
   };
 }
