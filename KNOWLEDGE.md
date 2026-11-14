@@ -2686,6 +2686,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     không nhìn RAM thật của làn. Sửa: hạ NEED_MB của việc mô phỏng node 1 worker xuống 3000 (giữ biên). Luật: trước khi xếp việc LANE=laptop,
     đối chiếu NEED_MB + 3000 (GPU) / 1500 (không GPU) với Available MBytes lúc đó; lượt kiểm thông lượng thấy "sẵn sàng" > 0 mà laptop chạy 0
     thì grep RAM_BLOCKED trước tiên; RAM laptop thấp kéo dài = cần khởi động lại (chủ dự án) hoặc chuyển việc sang Mac/VPS.
+115. **14/11: việc hộp có --deps (TXP2b, RSEAMR, CIFLAKY, RADMITSIM…) chạy KHÔNG có ghi chú phụ thuộc trong AGENTS.md của tác tử** —
+    box.log: "run.sh: 107: cannot create /home/agent/.codex/AGENTS.md: Permission denied". Gốc: Dockerfile đặt /opt/box/AGENTS.md 0444,
+    run.sh `cp` sang $CODEX_HOME (cp giữ bit quyền ⇒ 0444) rồi `>>` nối ghi chú "node_modules cài sẵn chỉ đọc, CẤM npm install, chạy test
+    thẳng" ⇒ hỏng im lặng; việc không --deps không bị nên lỗi trông như ngẫu nhiên. TXP2b (crit, đường phát hành) hết giờ 180′ đúng ở lượt
+    test cuối. Sửa: `cp … && chmod u+w` (tools/ai/box/run.sh + ci/hp-box3/run.sh) và ảnh dẫn xuất hp-box:2 trên cả 2 VPS chỉ đổi đúng dòng
+    đó (ci/boxfix-1411/Dockerfile, giữ hp-box:2-pre1411 để quay lui; kiểm append được trong container). Luật: mọi tệp chỉ-đọc chép ra để
+    nối thêm phải chmod u+w ngay sau cp; dòng "Permission denied" trong box.log là lỗi hạ tầng, quét cả loạt việc cùng cờ (--deps) khi gặp.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),

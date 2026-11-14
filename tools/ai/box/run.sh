@@ -102,7 +102,7 @@ done
 [ -n "$DEPS_NOTE" ] && log "deps git status lines $(git status --porcelain | wc -l)"
 ADD_EXCL=':(exclude,glob)**/node_modules/**'
 
-cp /opt/box/AGENTS.md "$CODEX_HOME/AGENTS.md"
+cp /opt/box/AGENTS.md "$CODEX_HOME/AGENTS.md" && chmod u+w "$CODEX_HOME/AGENTS.md"   # 14/11 §8e #115: nguồn 0444 ⇒ cp giữ 0444 ⇒ ghi chú --deps (>>) hỏng
 if [ -n "$DEPS_NOTE" ]; then
   printf '\n- PHỤ THUỘC ĐÃ CÀI SẴN trong lượt này (máy chủ dựng từ package-lock.json của base, `npm ci --ignore-scripts`, Linux x64):%s.\n  Chạy test thẳng (vd `cd server && npm test` hoặc `cd server && node --test --test-concurrency=1 test/<tệp>.test.js`). TUYỆT ĐỐI KHÔNG chạy `npm install`/`npm ci`/`npm update` (hộp không có mạng; npm ci XOÁ node_modules trước khi tải). Thư mục node_modules để CHỈ ĐỌC cho khỏi xoá nhầm; công cụ cần ghi vào đó thì báo trong báo cáo.\n  node_modules hỏng/mất ⇒ khôi phục từ bản gốc chỉ đọc trong /in (rồi chạy lại test):' "$DEPS_NOTE" >> "$CODEX_HOME/AGENTS.md"
   printf "$DEPS_FIX\n" >> "$CODEX_HOME/AGENTS.md"
