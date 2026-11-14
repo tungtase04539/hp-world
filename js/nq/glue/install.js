@@ -28,6 +28,7 @@ import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
 import {createRoleTasks} from '../role/tasks.js';
 import {createNqNametag} from '../role/nametag.js';
 import {createNqUniform} from '../role/uniform.js';
+import '../extras/regalia.js';
 import {createNqSfx, NQ_PHASE_CUES} from '../audio/sfx.js';
 import * as tables from './content.js';
 import {createNqEmitter} from './events.js';
