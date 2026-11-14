@@ -1,3 +1,4 @@
+await import('./net/register.mjs');
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -9,6 +10,7 @@ test('OPSQ single square paving', () => {
 });
 
 const { checkGround } = await import('../tools/qa/opsq_ground_check.mjs');
+const {checkStripGround}=await import('../tools/qa/centralstrip/ground_check.mjs');
 const { OPERA_PLAZA_RING: ring, OPERA_PLAZA_DY, inOperaPlaza, footSurfaceLevel } = await import('../js/foot_surface.js');
 
 const cross = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -87,18 +89,16 @@ test('OPSQ actual BASE capture exposes both missing granite and overlapping surf
   assert.equal(base.tier,3);assert.ok(base.sourceSha);
 });
 test('OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving tops', () => {
-  const base=fixture('base_t3'),a=fixture('after_t3'),b=fixture('after_t1');
+  const base=fixture('base_t3'),historical=[fixture('after_t3'),fixture('after_t1')],a=fixture('centralstripf_t3'),b=fixture('centralstripf_t1');
   const hash=createHash('sha256').update(['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'].map(f=>fs.readFileSync(f)).join('\n')).digest('hex');
-  // RG4a Task 5 preserves geometry/colours/draw order while rewriting sign text.
-  // RG4a proof: docs/CIFIX76_REPORT.md; the later lake-only world edits are
-  // verified against the entire pre-WLAKERF2F world in docs/CIFIX83_REPORT.md.
-  // Keep the original
-  // capture provenance and pin all current source bytes separately; any later
-  // source change still requires fresh evidence rather than relabelling a capture.
+  // Preserve RG4a's historical receipts. CENTRALSTRIPF separately captures the
+  // current merged geometry, including authorised K2/K4 replacements and exact
+  // cut-edge triangles; a subsequent source change still needs fresh evidence.
   const capturedHash='d16ea80eaaa099ac64feac0f59703bed24d6f466913c1e2ed9f74706f9c2c2eb';
-  assert.equal(a.sourceHash,capturedHash);assert.equal(b.sourceHash,capturedHash);
-  assert.equal(hash,'d00e5683d304a5e999e435fdc90a5388215090f066bceba3e519eabba388a78c');
-  for(const c of [a,b]) {const result=checkGround(c,{base});assert.ok(result.ok,JSON.stringify(result.fails.slice(0,12)));assert.deepEqual(c.scan.missing,[]);assert.equal(c.paving.length,1);assert.equal(c.paving[0].groups,2);assert.equal(c.fountain.waterTop,2920);assert.equal(c.fountain.copingTop,3080);assert.equal(c.fountain.copingSource,'ring');assert.ok(c.fountain.rim.waterR<=c.fountain.rim.innerR-.02);assert.ok(c.fountain.rim.waterBottom>=c.fountain.rim.wallBottom+.03);}
+  const validate=(c,result)=>{assert.ok(result.ok,JSON.stringify(result.fails.slice(0,12)));assert.deepEqual(c.scan.missing,[]);assert.equal(c.paving.length,1);assert.equal(c.paving[0].groups,2);assert.equal(c.fountain.waterTop,2920);assert.equal(c.fountain.copingTop,3080);assert.equal(c.fountain.copingSource,'ring');assert.ok(c.fountain.rim.waterR<=c.fountain.rim.innerR-.02);assert.ok(c.fountain.rim.waterBottom>=c.fountain.rim.wallBottom+.03);};
+  for(const c of historical){assert.equal(c.sourceHash,capturedHash);validate(c,checkGround(c,{base}));}
+  assert.equal(a.sourceHash,hash,'fresh T3 evidence from the complete current source');assert.equal(b.sourceHash,hash,'fresh T1 evidence from the complete current source');
+  for(const c of [a,b])validate(c,checkStripGround(c,{base}));
   assert.equal(a.tier,3);assert.equal(b.tier,1);assert.deepEqual(a.grid,b.grid);
   let compared=0;
   for(let i=0;i<a.cells.length;i++) {

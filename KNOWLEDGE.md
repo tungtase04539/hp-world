@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
+
+- `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
+- CI hp-box không có GPU: chỉ `--enable-gpu` không bảo đảm WebGL khả dụng; module tạo renderer có thể chết trước khi đặt `globalThis.gfx2fixb`, nên `waitForFunction` che lỗi gốc thành timeout 120 giây. Chọn SwiftShader tường minh và giữ nguyên toàn bộ phép đo shader, ngưỡng số học, minification, reload/restore và ngân sách.
+- Regression CIFIX95 chạy orchestration thật với browser/lease giả để kiểm cả Linux/Mac, listener port0/cleanup, backend không bị gắn nhãn sai, default native không tự fallback và nhả lease khi launch lỗi. Tự nạp register trước mọi import repo, chạy cả plain/preload; đỏ trên helper base ghim. Xem `docs/CIFIX95_REPORT.md`.
+
 ## 2026-11-15 CIFIX94 — khai báo đầu vào Git tùy chọn của NQOCQ3
 
 - `NQOCQ3_TEST_BASE` là đầu vào Git tường minh, không phải lý do skip: SHA sai định dạng hoặc thiếu blob phải hỏng ở cả hai chế độ strict. Đặt việc đọc preview trong helper Node-only có import tĩnh `gitHas` từ `tests/helpers/env_gate.mjs`, rồi import động helper sau register; giữ mặc định preview NQOCQ3 và fallback ENOENT sang NQOCQ2.
@@ -28705,3 +28711,4 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - `tests/v2/rgclean3afu_offgraph.test.mjs` tự nạp register trước, kiểm biên OFF thật và tiêm import chưa review để giữ fail-closed. Đối chứng đỏ trên base ghim `a5ae80c2c`, xanh plain/preload sau sửa pin; bằng chứng trình duyệt/Metal/cache và giới hạn trong `docs/RGCLEAN3aFU_REPORT.md`.
 - Đối chứng Metal full-quality T3 của follow-up: worker hoạt động đủ 16 địa danh. Checkpoint 11 key trong chứng cứ cũ thuộc `hp3d-kitcache`, không phải `hp3d-lmcache`; cold parent/candidate 13/11 có 11 payload chung bằng nhau, warm 33/33 bằng nhau khi chỉ bỏ `workerBuildMs`, giữ request ID. Parent trước merge còn vướng JSON của `opera_banners.js`; không coi số key ở checkpoint đang stream là bằng chứng tự thân cho mất hình học.
 - NHAKEN2G: chủ dự án 14/11 18:55 duyệt option A, nâng trần tổng LM T3/T1 lên 340.000/142.000; HVT vẫn báo riêng, giữ nguyên sổ all-opt-in + flames và mọi trần module/calls.
+- HOANBIENF: thêm module địa danh mới phải cập nhật cùng commit: hàng module + bucket trong `content/gfx/lm_materials.json` (kiểm kê XB9), danh sách `landmarks` và băm ghim `js/lm/index.js`/`registry.js` trong `tools/qa/i1_offgraph.mjs`, băm/BASE_ACTIVE trong `tests/lm/m2l5_ben_nghieng.test.mjs`, và regex bỏ dòng module trong `tests/nhaken2_integration.test.mjs`; không nới lỏng đồ thị fail-closed. Mesh mới của địa danh mặc định `castShadow=true` (Builder.flush/hydrateGeometry) — muốn tắt phải mở cờ theo module trong kit.

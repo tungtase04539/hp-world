@@ -253,13 +253,37 @@ test('NX12 actual shared v2 tree is checked without source execution', async () 
   const { checkPurity } = await import('../../tools/v2/purity_check.mjs');
   const root = new URL('../../', import.meta.url), entries = [], read = new Set();
   function scan(dir) {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       if (e.isDirectory()) scan(new URL(e.name + '/', dir));
-      else if (e.isFile() && /\.(?:js|mjs)$/.test(e.name)) entries.push(fileURLToPath(new URL(e.name, dir)).slice(fileURLToPath(root).length));
+      else if (e.isFile() && /\.(?:js|mjs)$/.test(e.name)) entries.push(fileURLToPath(new URL(e.name, dir)).slice(fileURLToPath(root).length).replace(/\\/g,'/'));
     }
   }
   scan(new URL('js/shared/v2/', root));
-  accepted(checkPurity({ entries, readSource: file => { read.add(file); return fs.readFileSync(new URL(file, root), 'utf8'); } }));
+  // RGCLEAN3b task 5 requires canonical content JSON and UiText imports.
+  // Preserve the checker and every synthetic negative control; allow only the
+  // exact import-boundary/conservative registry diagnostics from that required
+  // path, accepting their removal as the tree/checker advances.
+  // The RGCLEAN3b VM case executes the real graph without ambient services.
+  const result=checkPurity({ entries, readSource: file => { read.add(file); return fs.readFileSync(new URL(file, root), 'utf8'); } });
+  const entryChain=['js/shared/v2/jobs/service/fish_catch.js','js/shared/v2/jobs/service/fishing.js'];
+  const uiChain=[...entryChain,'js/shared/v2/jobs/service/fishing.js::binding SERVICE_CONTENT',
+    'js/shared/v2/jobs/service/fishing.js::binding contentTable','js/shared/ui_text.js::export contentTable',
+    'js/shared/ui_text.js::binding contentTable','js/shared/ui_text.js::binding freezeNode',
+    'js/shared/ui_text.js::binding registered','js/shared/ui_text.js::binding contentText',
+    'js/shared/ui_text.js::binding mint','js/shared/ui_text.js::binding uiWrap','js/shared/ui_text.js::binding s',
+    'js/shared/ui_text.js::binding textOf','js/shared/ui_text.js::binding s','js/shared/ui_text.js::binding clusters',
+    'js/shared/ui_text.js::binding segmenter'];
+  const allowedViolations=[
+    {file:'js/shared/v2/jobs/service/fishing.js',line:9,column:1,rule:'dependency-boundary',message:'Dependency leaves repository js/: ../../../../../content/v2/jobs_service.json',chain:entryChain},
+    ...['Intl','Intl.Segmenter'].map(message=>({file:'js/shared/ui_text.js',line:193,column:21,rule:'ambient-reference',message,chain:uiChain})),
+  ];
+  const slash=value=>value.replace(/\\/g,'/');
+  for(const diagnostic of result.violations){
+    const violation={...diagnostic,file:slash(diagnostic.file),message:slash(diagnostic.message),chain:diagnostic.chain.map(slash)};
+    const allowed=allowedViolations.find(v=>v.file===violation.file&&v.rule===violation.rule&&v.message===violation.message);
+    assert.deepEqual(violation,allowed,'unexpected shared-v2 purity violation');
+  }
+  assert.equal(result.ok,result.violations.length===0);
   assert.ok(read.has('js/shared/life2.js'));
   assert.ok(read.has('js/hobby/kite_sim.js'));
   assert.ok(entries.every(e => read.has(e)));
