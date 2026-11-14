@@ -65,6 +65,14 @@ const DISPATCH_ERRORS=Object.freeze([
  "js/v2/street_events.js:190:29: source-context: Unresolved scalar conversion"
 ]);
 const OWN_ROW="js/life2.js:52:295: source-context: Unresolved scalar conversion";
+// RGCLEAN3c and RGCLEAN3e merged before RGCLEAN3d (docs/*_REPORT.md).
+// Keep the frozen dispatch ledger; subtract only these reviewed sibling rows.
+const MERGED_ROWS=Object.freeze([
+ "js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion",
+ "js/lm/buudien.js:93:52: source-context: Unresolved binding ch",
+ "js/lm/buudien.js:94:41: source-context: Unresolved binding ch"
+]);
+function expectedCensus(){return DISPATCH_ERRORS.filter(row=>row!==OWN_ROW&&!MERGED_ROWS.includes(row));}
 const errors=(s=source,r=configuredRules)=>checkContent(file,releaseText(file,s).check,r,s).errors;
 
 test('RGCLEAN3d entire shipped LIFE2 family passes the unchanged release checker',()=>{
@@ -174,14 +182,14 @@ test('RGCLEAN3d existing table stays paired, shipped and strict; forged/unpaired
 
 
 function assertCensus(actual,expected){assert.deepEqual(actual.slice().sort(),expected.slice().sort());}
-test('RGCLEAN3d full dispatch multiset loses exactly one owned occurrence, retaining all siblings and duplicates',()=>{
+test('RGCLEAN3d full dispatch multiset retains all rows except the completed 3c/3d/3e cleanups',()=>{
  const actual=[];
  for(const path of paths){const s=read(path);actual.push(...checkContent(path,releaseText(path,s).check,configuredRules,s).errors);}
- const expected=DISPATCH_ERRORS.slice();expected.splice(expected.indexOf(OWN_ROW),1);
+ const expected=expectedCensus();
  for(const project of ['phocang','haiphong3d']){
   assertCensus(actual,expected);
-  assert.equal(actual.filter(e=>e.includes('source-context:')).length,DISPATCH_ERRORS.filter(e=>e.includes('source-context:')).length-1,project);
-  assert.equal(actual.length,DISPATCH_ERRORS.length-1,project);
+  assert.equal(actual.filter(e=>e.includes('source-context:')).length,expected.filter(e=>e.includes('source-context:')).length,project);
+  assert.equal(actual.length,expected.length,project);
  }
  const duplicate='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
  assert.equal(actual.filter(e=>e===duplicate).length,2);
@@ -189,7 +197,7 @@ test('RGCLEAN3d full dispatch multiset loses exactly one owned occurrence, retai
 });
 
 test('RGCLEAN3d census rejects added, missing, changed and duplicated rows without stripping coordinates',()=>{
- const expected=DISPATCH_ERRORS.slice();expected.splice(expected.indexOf(OWN_ROW),1);
+ const expected=expectedCensus();
  for(let i=0;i<expected.length;i++){
   const removed=expected.slice();removed.splice(i,1);
   const changed=expected.slice();changed[i]+=' changed reason';
@@ -200,7 +208,7 @@ test('RGCLEAN3d census rejects added, missing, changed and duplicated rows witho
 });
 
 test('RGCLEAN3d checker, authority, manifest, flags, registered table and every baseline remain dispatch bytes',()=>{
- const protectedPaths=new Set(['tools/build_pages.mjs','tools/source_text_context.mjs','tools/pre_c2c_content.mjs','js/shared/ui_text.js','tools/pages_manifest.json','js/nq/flag.js','js/schools/flag.js','js/v2/flag.js','content/v2/ui/nametags.json','tests/v2/v2def_flag.test.mjs',...git('ls-files').trim().split('\n').filter(p=>/baseline/i.test(p))]);
+ const protectedPaths=new Set(['tools/build_pages.mjs','tools/source_text_context.mjs','tools/pre_c2c_content.mjs','js/shared/ui_text.js','tools/pages_manifest.json','js/nq/flag.js','js/schools/flag.js','js/v2/flag.js','content/v2/ui/nametags.json','tests/v2/v2def_flag.test.mjs',...git('ls-tree','-r','--name-only',BASE).trim().split('\n').filter(p=>/baseline/i.test(p))]);
  const hash=s=>createHash('sha256').update(s).digest('hex');
  for(const path of protectedPaths)assert.equal(hash(fs.readFileSync(new URL(path,root))),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
 });
