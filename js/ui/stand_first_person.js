@@ -215,6 +215,7 @@ export function createStandFirstPerson(ctx) {
     buttonStyle.textContent = `
       #standFirstPerson { right: max(16px, env(safe-area-inset-right)); top: max(env(safe-area-inset-top), calc(50% - 24px)); background: var(--glass-solid, #18202b); }
       #standFirstPerson > kbd { display: none; }
+      #standFirstPerson > kbd { width: 18px; height: 18px; box-sizing: border-box; border: 1px solid var(--ink-2); border-radius: 50%; font: 600 11px/16px var(--font-ui); text-align: center; color: var(--ink-2); }
       body:not(.touch):not(.hud-phone):not(.hud-tablet) #standFirstPerson > kbd,
       body.hud-pc #standFirstPerson > kbd,
       body.hud-tablet[data-hud-input="keyboard"] #standFirstPerson > kbd { display: inline-block; }
