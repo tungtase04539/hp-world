@@ -97,3 +97,33 @@ test('NQOCW rejects twelve-path NQOC bundles without changing the default',{skip
   assert.throws(()=>m.verify(bundle.tar,options),/NQOCW|manifest|inventory/);
   await assert.rejects(m.packBundle(files,metadata,{},options),/inventory|four|4/);
 });
+test('NQOCWF default CLI pack and verify round-trip the same twelve NQOC files byte-identically',{skip:packSkip},async()=>{
+  const fs=await import('node:fs/promises'),path=await import('node:path'),{execFileSync}=await import('node:child_process'),legacy=await import('../../tools/char/nqo/bundle.mjs'),{generatorDigest}=await import('../../tools/char/nqo/pipeline.mjs');
+  const root=new URL('../../',import.meta.url).pathname,dir=await fs.mkdtemp(path.join(root,'tmp-nqocw-cli-'));
+  try{
+    const winter=await winterFiles(),files=new Map(legacy.PATHS.map(name=>[name,winter.get(name.startsWith('assets_lite/')?paths[2]:paths[0])])),stage={inputs:{synthetic:true},gltfpack:metadata.gltfpack};
+    for(const [name,bytes]of files){await fs.mkdir(path.dirname(path.join(dir,'post',name)),{recursive:true});await fs.writeFile(path.join(dir,'post',name),bytes);}
+    await fs.writeFile(path.join(dir,'stage.json'),JSON.stringify(stage));await fs.writeFile(path.join(dir,'metrics.json'),JSON.stringify({files:legacy.PATHS.map(path=>({path}))}));
+    const expected=await legacy.packBundle(files,{base:legacy.BASE,...stage,generatorSha256:await generatorDigest()});
+    for(const [label,profile]of [['default',[]],['explicit',['--profile','nqoc']]]){
+      const dest=path.join(dir,label),run=args=>execFileSync(process.execPath,[url.pathname,...args],{cwd:root,timeout:30000,encoding:'utf8'});
+      assert.match(run(['pack','--out',dir,'--dest',dest,...profile]),/NQOC_PACK sha256=[a-f0-9]{64} files=12/);
+      const tar=await fs.readFile(path.join(dest,'nqoc_assets.tar'));assert.deepEqual(tar,expected.tar,'CLI preserves the unchanged NQOC packer byte-for-byte');
+      assert.match(run(['verify','--tar',path.join(dest,'nqoc_assets.tar'),...profile]),/NQOC_VERIFY files=12 OK/);
+      assert.deepEqual(legacy.verify(tar).manifest.files.map(row=>row.path),legacy.PATHS);
+    }
+  }finally{await fs.rm(dir,{recursive:true,force:true});}
+});
+test('NQOCWF verifies independent 512 px badges and rejects a badge larger than 7 by 5 cm',{skip:packSkip},async()=>{
+  const {addSleeveQuad}=await import('../../tools/char/nqo/decal_geometry.mjs'),{solidPng}=await import('../fixtures/nqoc/synthetic.mjs'),{winterFileFacts}=await import('../../tools/char/nqo/winter_badge.mjs');
+  const frame={start:[-.2,1.3,0],down:[0,-1,0],front:[0,0,1],lateral:[-1,0,0],length:.25},files=new Map();
+  for(const [tier,size]of [['full',2048],['lite',1024]]){
+    const model=addSleeveQuad(bundleModel(size),frame,solidPng(512),{widthM:.07,heightM:.05}).glb,packed=writeGlb(await packGeometry(model));
+    for(const name of paths.filter(p=>p.startsWith(tier==='full'?'assets/':'assets_lite/')))files.set(name,packed);
+    assert.equal(winterFileFacts(packed,paths.find(p=>p.startsWith(tier==='full'?'assets/':'assets_lite/'))).badge.width,512);
+    const wide=addSleeveQuad(bundleModel(size),frame,solidPng(512),{widthM:.071,heightM:.05}).glb;
+    assert.throws(()=>winterFileFacts(writeGlb(wide),'assets/n2/nq_hsw_male.glb'),/physical size/);
+  }
+  const bundle=await m.packBundle(files,metadata,{},options);assert.equal(m.verify(bundle.tar,options).files.length,4);
+  for(const row of bundle.manifest.files){assert.equal(row.badge.joint,'RightArm');assert.equal(row.maps.length,3);assert.equal(row.badge.width,512);}
+});

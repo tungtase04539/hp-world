@@ -5,7 +5,9 @@ import * as legacy from './bundle.mjs';
 import { colourRegions } from './anatomy.mjs';
 import { hexRgb } from './texture.mjs';
 import { rgbToLab } from '../../npc4_lite_rebuild.mjs';
+import { winterFileFacts } from './winter_badge.mjs';
 const winterBase='7b0a9ffce026c19d9e98711dca8bd7bd0aedf922';
+export const WINTER_TABLE=Object.freeze(Object.fromEntries(['P7','P8'].map(id=>[id,[['jacket-white','#F4F5F2',.50,.88],['jacket-navy','#1F2A55',.50,.88],['trousers','#1E2433',.04,.56],['sneakers','#F4F5F2',0,.08]]])));
 const profiles=Object.freeze({
   nqoc:Object.freeze({paths:legacy.PATHS,manifest:'NQOC_MANIFEST.json',schema:'hp.nqoc-bundle/1',base:legacy.BASE}),
   nqocw:Object.freeze({paths:Object.freeze(['assets','assets_lite'].flatMap(prefix=>['male','female'].map(gender=>`${prefix}/n2/nq_hsw_${gender}.glb`)).sort()),manifest:'NQOCW_MANIFEST.json',schema:'hp.nqocw-bundle/1',base:winterBase}),
@@ -34,6 +36,7 @@ function inventory(files,profile){
   if(!(files instanceof Map)||!same([...files.keys()],profile.paths))throw Error('NQOCW inventory requires exactly 4 canonical winter names');
 }
 function facts(bytes,name,inputs){
+  if(JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12))).images?.length===4)return winterFileFacts(bytes,name,inputs);
   // NQOC's file validator classifies its optional sleeve quad by the outfit key.
   // The winter profile has the same PBR/RightArm contract, with its actual path
   // restored immediately. No geometry, texture, animation or bytes are changed.
@@ -67,6 +70,7 @@ export function verify(tar,options={}){
   return{manifest,files:[...archive].map(([path,bytes])=>({path,bytes}))};
 }
 export async function main(args){
+  if(['stage','post','audit','preview','dry'].includes(args[0])){const {winterMain}=await import('./winter_post.mjs');return winterMain(args);}
   const[command,...rest]=args,options={};
   for(let i=0;i<rest.length;i+=2){if(!/^--[a-z-]+$/.test(rest[i])||!rest[i+1]||rest[i+1].startsWith('--'))throw Error('NQOCW expected --option value');options[rest[i].slice(2)]=rest[i+1];}
   if(options.profile!=='nqocw')throw Error('NQOCW --profile nqocw required');
