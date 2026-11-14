@@ -16,14 +16,14 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
 }else{
   const built=await probe.buildTarget();
   const {createHash}=await import('node:crypto');
-  console.log('NQCAMPUS_LAYOUT '+createHash('sha256').update(JSON.stringify({solids:built.pend.solids,colliders:built.pend.colliders,plants:built.pend.plants,surfaces:built.pend.terraces,routes:built.info.campus?.routes})).digest('hex'));
+  console.log('NQCAMPUS_LAYOUT '+createHash('sha256').update(JSON.stringify({solids:built.pend.solids,colliders:built.pend.colliders,plants:built.pend.plants.map(([,x,z,o])=>[x,z,o.h,o.r]),surfaces:built.pend.terraces,routes:built.info.campus?.routes})).digest('hex'));
   test('both Me Linh entries, side gate, d1, centre and both verandas retain capsule clearance',()=>console.log('NQCAMPUS_ACCESS '+JSON.stringify(probe.accessGate(built))));
   test('red stair treads and landings install continuous production deck support',async()=>{
     assert.ok(built.info.campus,'missing stair access');console.log('NQCAMPUS_SUPPORT '+JSON.stringify(await probe.supportGate(built)));
   });
   test('a veranda blocker mutation is rejected by sampled routes',()=>{
     assert.ok(built.info.campus?.routes,'missing veranda access');
-    const ring=[[39.6,11.5],[41.6,11.5],[41.6,13.4],[39.6,13.4]].map(([u,v])=>{const p=built.site.toWorld(u,v);return [p.x,p.z];});
+    const ring=[[41.4,11.5],[43.4,11.5],[43.4,13.4],[41.4,13.4]].map(([u,v])=>{const p=built.site.toWorld(u,v);return [p.x,p.z];});
     built.pend.solids.push({ring,h:3});assert.throws(()=>probe.accessGate(built),error=>{assert.match(error.message,/clearance/);console.log('NQCAMPUS_MUTATION '+JSON.stringify({tier:built.k.tier,kind:'blocked-veranda',error:error.message}));return true;});built.pend.solids.pop();probe.accessGate(built);
   });
   test('worker/cache/fallback plain plans keep identical plants, surfaces and collision',async()=>{

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
@@ -11,7 +12,9 @@ import {PW_URL} from '../pw.mjs';
 const ROOT=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const E=path.resolve(process.argv[2]||'');
 assert.ok(process.argv[2],'native.mjs <evidence-directory> [--preview|--nq-on-smoke|--diag-only]');
-const preview=process.argv.includes('--preview'),nqOn=process.argv.includes('--nq-on-smoke'),diagOnly=process.argv.includes('--diag-only'),result={preview,nqOn,diagOnly,at:new Date().toISOString(),runs:[],samples:[],errors:[],ok:false};
+const capturesOnly=process.argv.includes('--captures-only'),preview=process.argv.includes('--preview'),nqOn=process.argv.includes('--nq-on-smoke'),diagOnly=process.argv.includes('--diag-only'),result={preview,nqOn,diagOnly,capturesOnly,at:new Date().toISOString(),runs:[],samples:[],errors:[],ok:false};
+const sourceHashes=()=>Object.fromEntries(['thptnq.js','thptnq_campus.js','thptnq_campus_materials.js'].map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(ROOT,'js/lm',f))).digest('hex')]));
+result.sourceBefore=sourceHashes();
 const cameras=JSON.parse(fs.readFileSync(path.join(E,'cameras.json'),'utf8'));
 const save=(name,data)=>fs.writeFileSync(path.join(E,name),JSON.stringify(data,null,2)+'\n');
 const progress=()=>save(diagOnly?'diag-retry.json':nqOn?'nq-enabled.json':preview?'native-preview.json':'native.json',result);
@@ -36,9 +39,9 @@ const active=new Set();
 const median=a=>{const b=a.slice().sort((a,b)=>a-b);return b.length%2?b[(b.length-1)/2]:(b[b.length/2-1]+b[b.length/2])/2;};
 const quantile=(a,q)=>a.slice().sort((a,b)=>a-b)[Math.min(a.length-1,Math.floor(a.length*q))];
 const mad=a=>{const m=median(a);return median(a.map(v=>Math.abs(v-m)));};
-async function boot(version,tier,port){
-  const row={version,requestedTier:tier,errors:[],http:[]};result.runs.push(row);progress();
-  const context=await browser.newContext({viewport:{width:1600,height:1200},deviceScaleFactor:1,serviceWorkers:'block'});
+async function boot(version,tier,port,phone=false){
+  const row={version,requestedTier:tier,phone,errors:[],pageErrors:[],shaderErrors:[],http:[],blockedExternal:[]};result.runs.push(row);progress();
+  const context=await browser.newContext({viewport:phone?{width:390,height:844}:{width:1600,height:1200},deviceScaleFactor:phone?3:1,serviceWorkers:'block'});
   await context.addInitScript(()=>{
     let state=14112026;Math.random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296;};
     const raf=window.requestAnimationFrame.bind(window);
@@ -47,20 +50,25 @@ async function boot(version,tier,port){
       if(p?.active&&fn.name==='animate'&&p.serial!==serial){p.frames.push({cpu:performance.now()-start,renderCPU:p.renderCPU,interval:p.last?ts-p.last:null,...p.sceneStats,textures:window.__hp?.renderer.info.memory.textures});p.last=ts;p.renderCPU=0;}
     });
   });
+  await context.route('**/*',route=>{
+    const u=new URL(route.request().url());
+    if(u.protocol==='http:'&&u.hostname==='127.0.0.1')return route.continue();
+    row.blockedExternal.push(u.origin+u.pathname);return route.abort('blockedbyclient');
+  });
   const page=await context.newPage();page.setDefaultTimeout(120000);
-  page.on('pageerror',e=>row.errors.push(e.message));
-  page.on('console',m=>{if(m.type()==='error')row.errors.push(m.text().slice(0,500));if(m.type()==='warning'&&/\[(lmproc|nq)\]/.test(m.text()))(row.warnings||=[]).push(m.text().slice(0,1000));});
+  page.on('pageerror',e=>{row.pageErrors.push(e.message);row.errors.push(e.message);});
+  page.on('console',m=>{if(m.type()==='error'){row.errors.push(m.text().slice(0,500));if(/shader|GL_INVALID|WebGL.*error/i.test(m.text()))row.shaderErrors.push(m.text());}if(m.type()==='warning'&&/\[(lmproc|nq)\]/.test(m.text()))(row.warnings||=[]).push(m.text().slice(0,1000));});
   page.on('response',r=>{if(r.status()>=400)row.http.push({path:new URL(r.url()).pathname,status:r.status()});});
   const start=Date.now();
   await page.goto(`http://127.0.0.1:${port}/index.html?qa=1&qaTier=${tier}&time=10&timefreeze=1&perfstatic=1&nq2011=${nqOn?1:0}`,{waitUntil:'domcontentloaded',timeout:120000});
   await page.waitForFunction(()=>window.__hp?.teleport,null,{timeout:120000});
-  await page.evaluate(()=>{
-    const hp=window.__hp;hp.pinQuality(true);hp.setPR(1);hp.weather.force('clear',true);hp.setTime(10/24);
+  await page.evaluate(phone=>{
+    const hp=window.__hp;hp.pinQuality(true);hp.setPR(phone?3:1);hp.weather.force('clear',true);hp.setTime(10/24);
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
     document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.querySelector('#startBtn')?.click();
     for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}
     document.querySelector('[data-coach="resident.later"]')?.click();document.querySelector('.lean-coach-close')?.click();
-  });
+  },phone);
   await page.waitForFunction(()=>window.__hp?.world?.lmProc?.built&&Object.hasOwn(window.__hp.world.lmProc.built,'thptnq'),null,{timeout:120000});
   if(nqOn){await page.waitForFunction(()=>window.__hp?.nq?.ready,null,{timeout:120000});await page.evaluate(()=>window.__hp.nq.ready);}
   Object.assign(row,await page.evaluate(()=>{
@@ -71,7 +79,7 @@ async function boot(version,tier,port){
       if(this.info.render.calls>(p.sceneStats.calls||0))p.sceneStats={calls:this.info.render.calls,triangles:this.info.render.triangles};return out;};
     return {tier:hp.tier,gpu:hp.gpu,renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER),dpr:hp.renderer.getPixelRatio(),layout:hp.world.lmProc.built.thptnq,procKeys:Object.keys(hp.world.lmProc),worker:{fallback:hp.world.lmProc.fallback,cache:hp.world.lmProc.cache,sourceHash:hp.world.lmProc.sourceHash}};
   }));row.readyMs=Date.now()-start;
-  assert.equal(row.tier,tier);assert.equal(row.dpr,1);assert.match(row.renderer,/Metal|Apple/);assert.doesNotMatch(row.renderer,/SwiftShader|software|llvmpipe/i);
+  assert.equal(row.tier,tier);assert.equal(row.dpr,phone?3:1);assert.match(row.renderer,/Metal|Apple/);assert.doesNotMatch(row.renderer,/SwiftShader|software|llvmpipe/i);
   const cdp=await context.newCDPSession(page);const run={page,context,cdp,row};active.add(run);progress();
   await page.waitForFunction(()=>window.__nqMeasure?.serial>30,null,{timeout:120000});
   await page.addStyleTag({content:'body * { visibility:hidden !important; } canvas[data-nqcampus-view] { visibility:visible !important; }'});
@@ -89,8 +97,8 @@ async function ensureWorldCameras(run){
 }
 async function view(run,cam){
   await run.page.evaluate(cam=>{
-    const hp=window.__hp,c=hp._aerialCam||hp.camera.clone();c.fov=55;c.aspect=4/3;c.position.set(...cam.eyeWorld);c.lookAt(...cam.targetWorld);c.updateProjectionMatrix();c.updateMatrixWorld(true);hp._aerialCam=c;
-    hp.teleport(cam.eyeWorld[0],cam.eyeWorld[2],0,.2,.1);hp._aerialCam=c;
+    const hp=window.__hp,c=hp._aerialCam||hp.camera.clone();c.fov=55;c.aspect=innerWidth/innerHeight;c.position.set(...cam.eyeWorld);c.lookAt(...cam.targetWorld);c.updateProjectionMatrix();c.updateMatrixWorld(true);hp._aerialCam=c;
+    hp.teleport(cam.eyeWorld[0],cam.eyeWorld[2],0,.2,.1);hp._aerialCam=c;hp.player.group.visible=false;
   },cam);
 }
 async function shots(run,capture=true){
@@ -125,6 +133,18 @@ async function shots(run,capture=true){
     return {tier:hp.tier,gpu:hp.gpu,plants,ownedPlants,surfaces:hp.world.decks?.terraces.filter(t=>t.id?.startsWith('nq_')),campus:c,legacyGhost:hp.world.colliders.filter(q=>q.r===7.6&&Math.hypot(q.x+246.20836958125474,q.z-231.53429417941638)<.05),liveAccess:{blocked,maxRise,nqColliderCount:nqColliders.length,examples}};
   });run.row.installed=trees;progress();
 }
+async function deterministic(run){
+  run.row.deterministic=[];
+  await run.page.evaluate(()=>__hp.setTime(10/24));
+  for(const [bin,cam]of [['yard',cameras.views[0]],['street',{eyeWorld:[-183,3.65,274.6],targetWorld:[-200,6,274.6]}]]){
+    await view(run,cam);await run.page.waitForTimeout(500);
+    await run.page.evaluate(()=>{const p=__nqMeasure;p.frames=[];p.last=0;p.active=true;});
+    await run.page.waitForFunction(()=>__nqMeasure.frames.length>=60,null,{timeout:30000});
+    const frames=await run.page.evaluate(()=>{__nqMeasure.active=false;return __nqMeasure.frames;});
+    run.row.deterministic.push({bin,frames:frames.length,calls:median(frames.map(f=>f.calls)),triangles:median(frames.map(f=>f.triangles)),textures:median(frames.map(f=>f.textures)),stalls:frames.filter(f=>f.cpu>100).length});
+  }
+  progress();
+}
 async function sample(run,tag,attempt=0){
   const yard=cameras.views[0],street={eyeWorld:[-183,3.65,274.6],targetWorld:[-200,6.0,274.6]};
   await run.page.evaluate(()=>{__hp.setTime(10/24);__hp.weather.force('clear',true);});
@@ -141,15 +161,7 @@ async function sample(run,tag,attempt=0){
   }
   const row={tier:run.row.tier,gpu:run.row.gpu,version:run.row.version,tag,attempt,warmSeconds:10,sampleSeconds:30,bins};result.samples.push(row);progress();console.log('NQCAMPUS_SAMPLE '+JSON.stringify(row));
 }
-async function acceptance(tier,base,final,attempt=0){
-  await freeze(final,true);await freeze(base,false);
-  for(let i=0;i<3;i++)await sample(base,'noise-'+i,attempt);
-  for(let i=0;i<6;i++){
-    const pair=i%2?[final,base]:[base,final];
-    for(const run of pair){await freeze(run===base?final:base,true);await freeze(run,false);await sample(run,'pair-'+i,attempt);}
-  }
-  // Explicitly replay real movement input on the live return flight at night.
-  await freeze(base,true);await freeze(final,false);
+async function liveWalk(final,tier){
   final.row.walk=await final.page.evaluate(async()=>{
     const hp=window.__hp,{toWorld}=await import('/js/nq/site.js');hp._aerialCam=null;hp.setTime(21/24);
     const start=toWorld(56.8,19.0);hp.teleport(start.x,start.z,0,.15,3);hp.pState.pos.y=2.48;
@@ -157,9 +169,41 @@ async function acceptance(tier,base,final,attempt=0){
     const yaw=Math.atan2(-dx,-dz);hp.teleport(start.x,start.z,yaw,.15,3);hp.pState.pos.y=2.48;
     return {start:{x:hp.pState.pos.x,y:hp.pState.pos.y,z:hp.pState.pos.z},target:end,yaw};
   });
-  await final.page.keyboard.down('w');await final.page.waitForTimeout(1800);await final.page.keyboard.up('w');
+  const walkStarted=Date.now();
+  await final.page.keyboard.down('w');
+  try{
+    await final.page.waitForFunction(({target,startY})=>Math.hypot(__hp.pState.pos.x-target.x,__hp.pState.pos.z-target.z)<=.3&&__hp.pState.pos.y-startY>=1.8,{target:final.row.walk.target,startY:final.row.walk.start.y},{timeout:15000,polling:'raf'});
+  }finally{await final.page.keyboard.up('w');}
+  final.row.walk.inputMilliseconds=Date.now()-walkStarted;
   final.row.walk.end=await final.page.evaluate(()=>({x:__hp.pState.pos.x,y:__hp.pState.pos.y,z:__hp.pState.pos.z}));
+  const walk=final.row.walk;
+  walk.displacement=Math.hypot(walk.end.x-walk.start.x,walk.end.z-walk.start.z);walk.rise=walk.end.y-walk.start.y;
+  walk.distanceToLanding=Math.hypot(walk.end.x-walk.target.x,walk.end.z-walk.target.z);
+  assert.ok(walk.displacement>=4.5&&walk.rise>=1.8&&walk.distanceToLanding<=.5,'real W-input climbs the supported stair flight onto the landing');
   await final.page.screenshot({path:path.join(E,`night-stair-T${tier}.png`)});progress();
+}
+async function acceptance(tier,base,final,attempt=0){
+  await freeze(final,true);await freeze(base,false);
+  for(let i=0;i<3;i++)await sample(base,'noise-'+i,attempt);
+  for(let i=0;i<6;i++)for(const run of (i%2?[final,base]:[base,final])){
+    await freeze(run===base?final:base,true);await freeze(run,false);await sample(run,'pair-'+i,attempt);
+  }
+  await freeze(base,true);await freeze(final,false);await liveWalk(final,tier);
+}
+async function ownerShots(run){
+  const dir=path.join(E,'owner');fs.mkdirSync(dir,{recursive:true});
+  const selected=cameras.views.filter(c=>/N037\.jpg|N041\.jpg|N043_|N065\.jpg/.test(c.photo));
+  for(const hour of [10,21]){
+    await run.page.evaluate(hour=>__hp.setTime(hour/24),hour);
+    for(const cam of selected){
+      if(run.row.phone&&cam.photo==='N041.jpg')continue;
+      await view(run,cam);await run.page.waitForTimeout(350);
+      const name=path.basename(cam.photo).replace(/\.jpg$/,'');
+      await run.page.screenshot({path:path.join(dir,`${name}-T${run.row.tier}-${run.row.phone?'phone390x844-DPR3':'desktop1600x1200-DPR1'}-${hour===21?'night21':'day10'}.png`)});
+    }
+  }
+  run.row.captureViewport=await run.page.evaluate(()=>({css:[innerWidth,innerHeight],dpr:devicePixelRatio,renderDpr:__hp.renderer.getPixelRatio(),buffer:[__hp.renderer.domElement.width,__hp.renderer.domElement.height]}));
+  await run.page.evaluate(()=>__hp.setTime(10/24));progress();
 }
 function compareTier(tier,attempt){
   const comparisons=[];
@@ -210,21 +254,32 @@ try{
     for(const tier of [1,3]){
       const base=await boot('BASE',tier,servers[1].port);await shots(base);await freeze(base,true);
       const final=await boot('final',tier,servers[0].port);await shots(final);
+      if(capturesOnly){
+        await deterministic(final);await freeze(final,true);await freeze(base,false);await deterministic(base);await freeze(base,true);await freeze(final,false);
+        await liveWalk(final,tier);if(tier===3)await ownerShots(final);
+        for(const run of [base,final]){await run.context.close();active.delete(run);}
+        continue;
+      }
       await acceptance(tier,base,final);
       let comparisons=compareTier(tier,0);
       if(comparisons.some(c=>c.noiseFraction>.05)){console.log('NQCAMPUS_NOISE_REPEAT T'+tier);await acceptance(tier,base,final,1);comparisons=compareTier(tier,1);}
       result.comparisons.push(...comparisons);progress();
       for(const run of [base,final]){await run.context.close();active.delete(run);}
     }
+    const phone=await boot('final-phone',1,servers[0].port,true);await ownerShots(phone);await phone.context.close();active.delete(phone);
     // The host permits one Chrome child per Apple lease. Give the diagnostic
     // its own lease after closing this browser, while our ephemeral server stays.
     await browser.close();browser=null;release?.();release=null;
-    result.diagExit=await diagnose(servers[0].port);
+    if(!capturesOnly)result.diagExit=await diagnose(servers[0].port);
   }
-  result.ok=result.runs.every(r=>r.errors.length===0)&&(preview||nqOn||result.comparisons.every(c=>c.pass));
+  result.ok=result.runs.every(r=>!r.pageErrors.length&&!r.shaderErrors.length)&&(preview||nqOn||capturesOnly||result.comparisons.every(c=>c.pass));
   }
 }catch(error){result.errors.push(error.stack);console.error(error.stack);}
 finally{
+  result.sourceAfter=sourceHashes();result.sourceFrozen=JSON.stringify(result.sourceBefore)===JSON.stringify(result.sourceAfter);
+  if(!result.sourceFrozen){result.ok=false;result.errors.push('production source changed during capture');}
+  const base404=new Set(result.runs.filter(r=>r.version==='BASE').flatMap(r=>r.http.filter(h=>h.status===404).map(h=>h.path)));
+  result.boot404=result.runs.filter(r=>r.version.startsWith('final')).map(r=>({version:r.version,tier:r.tier,paths:[...new Set(r.http.filter(h=>h.status===404).map(h=>h.path))],newPaths:[...new Set(r.http.filter(h=>h.status===404&&!base404.has(h.path)).map(h=>h.path))]}));
   for(const run of active)await run.context.close().catch(()=>{});
   await browser?.close();for(const {server}of servers){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}release?.();progress();
 }

@@ -1,7 +1,8 @@
 // Original, deterministic artwork. Owner photographs are reference evidence only.
+import { HI } from './kit.js';
 export const CAMPUS_COLOURS = Object.freeze({
-  ochre: '#e2c16c', cream: '#e9ddbb', trim: '#f3eee0', green: '#28594b',
-  curb: '#b69a64', tread: '#722e29', drum: '#af2833', wood: '#38251d',
+  ochre: HI ? '#e3cba4' : '#b8a078', cream: '#877056', trim: '#f3eee0', green: '#28594b',
+  curb: '#b5a775', tread: '#722e29', drum: '#af2833', wood: '#38251d',
   board: '#24543b', soil: '#55633b', iron: '#283b35', white: '#ffffff',
 });
 const names = Object.keys(CAMPUS_COLOURS);
@@ -12,7 +13,9 @@ export function campusColourUV(name) {
 }
 export const CAMPUS_UV = Object.freeze({
   yard: [[0, 1 / 3], [1, 1 / 3], [1, 2 / 3], [0, 2 / 3]],
+  paving: [[0,1/3],[8/32.5,1/3],[8/32.5,2/3],[0,2/3]],
   door: [[.015, .053], [.415, .053], [.415, .325], [.015, .325]],
+  rail: [[.45,.04],[.99,.04],[.99,.055],[.45,.055]],
   corridor: [[.45, .055], [.99, .055], [.99, .18], [.45, .18]],
 });
 
@@ -21,18 +24,23 @@ export const CAMPUS_UV = Object.freeze({
 export function paintCampusAtlas(g, W) {
   g.save();
   g.translate(0, W); g.scale(W / 32.5, W / 38.5);
-  g.fillStyle = '#a7a49a'; g.fillRect(0, 0, 32.5, 38.5);
+  g.fillStyle = '#5f6b77'; g.fillRect(0, 0, 32.5, 38.5);
   // Two cement motifs: inset squares and interlocking quarter-circle ribbons.
   for (let x = 0; x < 32.5; x += .5) for (let y = 0; y < 38.5; y += .5) {
-    const odd = (Math.round(x * 2) + Math.round(y * 2)) % 2;
-    g.fillStyle = odd ? '#aaa69c' : '#a29f96'; g.fillRect(x, y, .5, .5);
-    g.strokeStyle = '#797b73'; g.lineWidth = .012;
+    let hash=(Math.imul(Math.round(x*2)+17,73856093)^Math.imul(Math.round(y*2)+23,19349663))>>>0;
+    hash=Math.imul(hash^(hash>>>13),1274126177)>>>0;
+    const odd = (hash>>>8)%2;
+    g.fillStyle = ['#646f7a','#67727d','#606d78','#64707b'][hash%4]; g.fillRect(x, y, .5, .5);
+    g.strokeStyle = '#56616c'; g.lineWidth = .012;
     g.strokeRect(x + .012, y + .012, .476, .476);
+    g.save();g.translate(x+.25,y+.25);g.rotate((hash%4)*Math.PI/2);g.translate(((hash>>>12)%3-1)*.025,((hash>>>17)%3-1)*.025);g.translate(-x-.25,-y-.25);
     if (odd) { g.strokeRect(x + .10, y + .10, .30, .30); g.strokeRect(x + .16, y + .16, .18, .18); }
     else { for (const r of [.11, .18]) { g.beginPath(); g.arc(x + .25, y + .25, r, 0, Math.PI * 2); g.stroke(); } }
+    g.restore();
   }
   g.strokeStyle = '#f7f4e7'; g.lineWidth = .05;
-  const x = (32.5 - 15) / 2, y = (38.5 - 28) / 2;
+  // Leave the planted row and the fixed flagpole outside the playing lines.
+  const x = 34.9 - 19.75, y = 24.5 - 14.5;
   g.strokeRect(x, y, 15, 28); g.beginPath();
   g.moveTo(x, y + 14); g.lineTo(x + 15, y + 14); g.stroke();
   g.beginPath(); g.arc(x + 7.5, y + 14, 1.8, 0, Math.PI * 2); g.stroke();
@@ -56,15 +64,17 @@ export function paintCampusAtlas(g, W) {
   g.fillStyle = '#13372e'; g.fillRect(dx + dw * .04, dy + dh * .025, dw * .92, dh * .15);
   g.strokeStyle = '#6c8a72'; g.lineWidth = Math.max(1, W * .004);
   for (let i = 1; i < 7; i++) { g.beginPath(); g.moveTo(dx + dw * i / 7, dy + dh * .025); g.lineTo(dx + dw * i / 7, dy + dh * .175); g.stroke(); }
-  g.fillStyle = '#e4dcc7'; g.fillRect(.44 * W, .015 * W, .56 * W, .83 * W);
-  g.strokeStyle = '#b6ae98'; g.lineWidth = Math.max(1, W * .0015);
-  for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo((.44 + .56 * i / 12) * W, .015 * W); g.lineTo((.44 + .56 * i / 12) * W, .845 * W); g.stroke(); }
-  for (let i = 0; i <= 18; i++) { g.beginPath(); g.moveTo(.44 * W, (.015 + .83 * i / 18) * W); g.lineTo(W, (.015 + .83 * i / 18) * W); g.stroke(); }
+  g.fillStyle = CAMPUS_COLOURS.cream; g.fillRect(.44 * W, .445 * W, .56 * W, .39 * W);
+  g.strokeStyle = '#958a78'; g.lineWidth = Math.max(1, W * .0015);
+  for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo((.44 + .56 * i / 12) * W, .445 * W); g.lineTo((.44 + .56 * i / 12) * W, .835 * W); g.stroke(); }
+  for (let i = 0; i <= 18; i++) { g.beginPath(); g.moveTo(.44 * W, (.445 + .39 * i / 18) * W); g.lineTo(W, (.445 + .39 * i / 18) * W); g.stroke(); }
   // White segmental archivolt: one atlas island shared by every open bay.
   const ax=.445*W,ay=.015*W,aw=.55*W,ah=.42*W;
   g.fillStyle=CAMPUS_COLOURS.ochre;g.fillRect(ax,ay,aw,ah);
   g.strokeStyle=CAMPUS_COLOURS.trim;g.lineWidth=.035*ah;g.beginPath();
   for(let i=0;i<=48;i++){const t=i/48,x=ax+t*aw,y=ay+(.95-.45*4*t*(1-t))*ah;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
+  g.fillStyle=CAMPUS_COLOURS.trim;g.fillRect(.45*W,.84*W,.54*W,.04*W);
+  g.fillStyle=CAMPUS_COLOURS.ochre;g.fillRect(.47*W,.847*W,.50*W,.026*W);
   names.forEach((name, i) => { g.fillStyle = CAMPUS_COLOURS[name]; g.fillRect(i * W / names.length, .89 * W, W / names.length + 1, .11 * W); });
   g.restore();
 }

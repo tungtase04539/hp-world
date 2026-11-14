@@ -38,7 +38,7 @@ const C = {
   teal: 0x5fa79b,       // kính xanh ngọc nhà góc (pano_037 h180)
   glassG: 0x7f9f8c,     // kính khung xanh dãy đông (pano_260: đố xanh, kính tối)
   iron: 0x1b1b1d, gold: 0xc8a046, wood: 0x3b2a1d,
-  roof: 0xa75440, roofDark: 0x8e4636,
+  roof: 0x756660, roofDark: 0x5e524c,
   board: 0x2a2d30, recess: 0x8f8064, plaque: 0x8a6a34,
 };
 const PI = Math.PI;
@@ -213,6 +213,7 @@ function block(B, L, D, sp) {
   B.color(C.trim);
   for (const y of sp.bands || []) B.sweep(ring, (HI ? PROFILE.band(1.3) : [[0,0],[.13,0],[.13,.12],[0,.12]]), { y, closed: true });
   B.sweep(ring, PROFILE.cornice(sp.cornice ?? 1.5), { y: H - 0.55, closed: true });
+  B.nqKeepRoof=true;
   if (sp.roof === 'flat') {
     const ph = sp.parapet ?? 0.9;
     B.color(sp.color); B.sweep(ring, [[0, 0], [0, ph], [-0.25, ph], [-0.25, 0]], { y: H, closed: true });   // tường chắn mái 2 mặt
@@ -222,6 +223,7 @@ function block(B, L, D, sp) {
     const r = sp.roof || {};
     hipRoof(B, 0, -D, L, 0, H, { pitch: r.pitch ?? 0.42, over: r.over ?? 0.75, color: r.color ?? C.roof, fascia: 0.2, fasciaColor: C.trim });
   }
+  B.nqKeepRoof=false;
   return ring;
 }
 
@@ -255,6 +257,12 @@ function ironLeaf(B, w, top, { pitch = 0.11, scroll = true, y0 = 0.08 } = {}) {
 // CON SƠN gỗ dưới mái (trong khung hiện tại): chân áp mặt đứng z = zf ở cao yb, vươn ra +z (sg = ±1) tới zr ở cao yt
 function bracket(B, x, zf, zr, yb, yt) {
   const sg = Math.sign(zr - zf) || 1, Lz = Math.abs(zr - zf);
+  if (!HI) {
+    B.mat('flat').color(C.wood);
+    B.quad([x-.07,yb,zf],[x+.07,yb,zf],[x+.07,yt-.08,zr],[x-.07,yt-.08,zr]);
+    B.quad([x-.08,yt-.16,zf],[x+.08,yt-.16,zf],[x+.08,yt-.16,zr],[x-.08,yt-.16,zr]);
+    return;
+  }
   B.mat('flat').color(C.wood);
   B.box(x, (yb + yt) / 2 - 0.05, zf + sg * 0.06, 0.14, yt - yb - 0.1, 0.12, { skip: [sg > 0 ? 'nz' : 'pz'] });                        // tấm đứng áp tường
   B.box(x, yt - 0.08, zf + sg * Lz / 2, 0.16, 0.16, Lz, { skip: [sg > 0 ? 'nz' : 'pz'] });                                              // xà ngang đỡ mái
@@ -311,6 +319,15 @@ export default {
     k.frameOBB();
     const B = k.builder(), S = k.builder(); let pole;
     budgetMouldings(B);
+    if (!HI) {
+      const sweep = B.sweep;
+      B.sweep = function(ring, profile, opt) {
+        if (this.nqKeepRoof || profile.length < 4) return sweep.call(this, ring, profile, opt);
+        const x = Math.max(...profile.map(p => p[0]));
+        const lo = Math.min(...profile.map(p => p[1])), hi = Math.max(...profile.map(p => p[1]));
+        return sweep.call(this, ring, [[x, lo], [x, hi]], opt);
+      };
+    }
     B.louvreKey='nq_louvres'; B.louvreTwoSided=true;
     B.custom.set(B.louvreKey,{m:louvreMaterial(),tile:.5,raw:false});
     const mat=B.mat;
@@ -320,6 +337,7 @@ export default {
       if(d>.2 || !opt.skip?.includes('nz')) return box.call(this,x,y,z,w,h,d,opt);
       // Ô trang trí/trụ áp mỏng: hai mặt vát giữ đỉnh nhô và phản ứng ánh sáng.
       const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,k=z-d/2,f=z+d/2;
+      if (!HI) { this.quad([l,b,f],[r,b,f],[r,t,f],[l,t,f]); return this; }
       this.quad([l,b,k],[x,b,f],[x,t,f],[l,t,k]);
       this.quad([x,b,f],[r,b,k],[r,t,k],[x,t,f]); return this;
     };
@@ -489,7 +507,7 @@ export default {
         back: { bay: 3.6, margin: 0.6, floors: [g1, g2, g3], pilasters: true },
         ends: { bay: 4.2, margin: 1.2, floors: [{ ...f2, panel: false }, { ...f3, panel: false }] },
         roof: { pitch: 0.4, over: 0.8 },
-        context:k, inward: { id: 'north', floors: [0, 6.8], top: 14.9, pitch: 3.6, depth: 2.2 },
+        context:k, inward: { id: 'north', floors: [0, 4.2], top: 7.7, pitch: 6.0, depth: 2.2 },
       });
       // 2 khối đầu nhô (attic + trán vòm) — mỗi đầu 2 gian
       for (const xe of [0, Lb - 8.6]) {
@@ -500,7 +518,7 @@ export default {
         B.color(C.trim); for (let j = 0; j < cr.length - 1; j++) { const a = cr[j], b = cr[j + 1]; B.push().translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.05, 0.03).rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0])); B.box(0, 0, 0, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.02, 0.12, 0.44, { skip: ['bottom'] }); B.pop(); }
       }
       B.pop();
-      inwardSolids(k,N,u0,u1,v0,v0+D,15,{pitch:3.6,stair:true});
+      inwardSolids(k,N,u0,u1,v0,v0+D,15,{pitch:6.0,stair:true});
       // cột cờ giữa sân trước dãy chính
       const fp = N.at((u0 + u1) / 2, v0 + D + 9);
       pole = { fp, M: B.M.slice() }; k.collider(fp[0], fp[1], 0.4);

@@ -118,7 +118,7 @@ export function geometryGate(built) {
   for(const f of featureOf(built,'inward')){assert.ok(f.bays>=2&&f.floors>=2);assert.ok(f.riseSpan>=.1&&f.riseSpan<=.3);assert.ok(f.verandaWidth>=1.5);assert.ok(triangles(built,f).length>f.bays*5);}
   assert.equal(featureOf(built,'inward').find(f=>f.id==='north').floors,2,'clock inward elevation has two floors');
   const north=featureOf(built,'inward').find(f=>f.id==='north'),west=featureOf(built,'inward').find(f=>f.id==='west');
-  const normal=f=>{const t=triangles(built,f)[0],a=t[1].map((v,i)=>v-t[0][i]),b=t[2].map((v,i)=>v-t[0][i]);return [a[1]*b[2]-a[2]*b[1],a[0]*b[1]-a[1]*b[0]];};
+  const normal=f=>{const t=triangles(built,f).find(t=>Math.max(...t.map(p=>p[1]))-Math.min(...t.map(p=>p[1]))>.1),a=t[1].map((v,i)=>v-t[0][i]),b=t[2].map((v,i)=>v-t[0][i]);return [a[1]*b[2]-a[2]*b[1],a[0]*b[1]-a[1]*b[0]];};
   const na=normal(north),nb=normal(west),angle=Math.acos(Math.min(1,Math.abs((na[0]*nb[0]+na[1]*nb[1])/(Math.hypot(...na)*Math.hypot(...nb)))))*180/Math.PI;
   assert.ok(Math.abs(angle-90)<=5,'C3 emitted wing angle');
   const nf=bounds(built,north),clock=bounds(built,featureOf(built,'clock')[0]);assert.ok(Math.abs((clock.min[0]+clock.max[0]-nf.min[0]-nf.max[0])/2)<=.05*(nf.max[0]-nf.min[0]),'C6 emitted centred gable');
@@ -129,7 +129,7 @@ export function geometryGate(built) {
       const a=t[1].map((v,i)=>v-t[0][i]),b=t[2].map((v,i)=>v-t[0][i]);assert.ok(a[2]*b[0]-a[0]*b[2]>0,f.id+' walking surface faces upward');
     }
   }
-  const sb=bounds(built,st);assert.ok(sb.max[1]-sb.min[1]>6,'C9 emitted flight reaches upper landing');
+  const sb=bounds(built,st);assert.ok(sb.max[1]-sb.min[1]>3.8,'C9 emitted flight reaches upper landing');
   const drum=bounds(built,featureOf(built,'drum')[0]);assert.ok(drum.max[0]-drum.min[0]>=.6&&drum.max[0]-drum.min[0]<=1.2,'C9 drum diameter');
   const red=c=>(c.h>=350||c.h<=25);
   assert.ok(colourHsl(built,featureOf(built,'drum')[0]).some(c=>red(c)&&c.s>=.45&&c.l>=.20&&c.l<=.65),'C9 emitted owner-only drum colour');
@@ -176,7 +176,7 @@ export function accessGate(built) {
   }
   // Negative crossings are evaluated against the actual installed solid rings.
   for(const f of featureOf(built,'bed')){const b=bounds(built,f),q=toWorld((b.min[0]+b.max[0])/2,(b.min[2]+b.max[2])/2);assert.ok(built.pend.solids.some(s=>ringDistance(q.x,q.z,s.ring)<0),'bed crossing blocked');}
-  const wall=toWorld(78,30);assert.ok(built.pend.solids.some(s=>ringDistance(wall.x,wall.z,s.ring)<0),'rear wall crossing blocked');
+  const wall=toWorld(built.info.campus.rear.wall.u,30);assert.ok(built.pend.solids.some(s=>ringDistance(wall.x,wall.z,s.ring)<0),'rear wall crossing blocked');
   return measurements;
 }
 
@@ -192,7 +192,9 @@ export async function installedInventory(built) {
   const rear=built.info.campus.rear;assert.ok(rows.some(r=>r.u>=rear.u0&&r.u<=rear.u1&&r.v>=rear.v0&&r.v<=rear.v1&&r.height>=5),'C8 actual rear tree');
   assert.ok(rows.reduce((n,r)=>n+r.triangles,0)<=(built.k.tier<=1?4000:8000),'extra installed vegetation triangles');
   assert.equal(new Set(rows.map(r=>r.x.toFixed(3)+','+r.z.toFixed(3))).size,rows.length);
-  return {rows,triangles:rows.reduce((n,r)=>n+r.triangles,0)};
+  const plantTriangles=rows.reduce((n,r)=>n+r.triangles,0),schoolTriangles=summary(built).triangles;
+  assert.ok(schoolTriangles+plantTriangles<=(built.k.tier<=1?9000:25000),'installed whole-school triangles, including furniture and every tree');
+  return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles};
 }
 
 export async function supportGate(built) {

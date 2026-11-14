@@ -179,3 +179,149 @@ No census/registry/fixture incidental edits. Both outside-WRITE_SET oracles are 
 Treat the inward photo elevation and retained outward envelope as separate survey surfaces before choosing storey heights. Counts and merged calls can pass while an inherited tall roof and one-sided room shells still fail the fixed camera. Install real plants and optional NQ props before freezing routes, preserve downstream buffer-order contracts, and check coplanar area overlap in addition to exact duplicate triangles. KNOWLEDGE.md remains read-only for NQOE.
 
 STATUS: NO-GO: architectural/palette/tie-point fidelity and installed T1 whole-school budget fail; performance acceptance is not green; selected regression run incomplete on a reproduced base/env fixture.
+
+# Fix round F — NQCAMPUSF (2026-11-14)
+
+**NO-GO: photo architecture and per-row structural correspondence remain below acceptance.** Installed T1 is now 8950/9000 triangles with classroom furniture restored; all-module T3 is 296242/300000, 529 below the pinned BASE. All seven measured palette classes pass in both tiers. This fix round improves the reviewed defects but does not certify the remaining fixed-camera composition. Historical sections above describe the original job; this section contains the final F evidence.
+
+## Preconditions and scope
+
+Pinned BASE: `8f2a989c1b618695685b94a1c1a5320251f414dc`. Current branch: `mac/NQCAMPUSF`. E: `/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF`. Merge: `c60f2d973077a1581083e2828ab1247aa10cec79`. The requested `git merge --no-ff fix/NQCAMPUS` returned already up to date: this local ref was still at `4c7460a296cdc080041a2ef8400ea7c9326e6a21`. The reviewed NQCAMPUS deliverable was available at `mac/NQCAMPUS`, `a0e2e55f42a1ca4a21777bfa86acd1f4bc2461d8`; it was merged with `--no-ff` into this job's branch. There were no conflicts; both the pinned base and reviewed work are retained. No stale `noibo` diff was used and no other branch was committed to or updated.
+
+Read CLAUDE.md, relevant KNOWLEDGE sections and the supplied original NQCAMPUS.md. APPROACH_NQCAMPUS.md was absent from the checkout/attachments; the original contract plus the explicit F wall-clock-performance override was used. Frozen cameras are byte-identical to the original job, SHA256 `6d2583746ec533a3bb95bcb2ed85f4b9376c4dc1a87299ad47af04f8295b63a0`. No js/nq, registry, index, KNOWLEDGE, content, shared kits, assets or server production changes. Activities tabs, Board host API v1 and fishing/kite hold split remain intact. [scope.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/scope.json) lists ten allowed/excepted paths and zero untracked files. The original pre-edit sibling-census timing miss remains historical; F does not claim a fresh scheduler census. No incidental fixture/count edits.
+
+No child agents, installs, network fetches, push, deploy or server restart. Loopback QA servers bind port 0 and close in `finally`. Real GPU work uses the shared gpulock lease and ANGLE Metal on Apple M5 Ultra. Elapsed at report generation: 126.3 minutes of 180.
+
+## Findings and measured results
+
+F1: T1 plants use an existing cheaper kit variant with the same eight positions, heights and radii. T1 arches, brackets and decorative bands are thinner; the original roof/parapet/coping geometry remains. Classroom furniture is restored at both tiers, including downward-facing fan blades and N049/N050 T1 captures. Combined installed T1 falls by 2954 triangles versus the reviewed 11904. F11 A1, nx142 and nqflagfix were rerun after the merge and final changes.
+
+F2: the inward clock elevation is two storeys, top 7.7 m, clock centre 8.45 m, with a lower gable. N037 now has four measured structural ties within 1.51% of the image diagonal. Two raised long-axis beds now read in N065, with soil/green fill and ochre top rings. **Partial:** the retained high roof/setback third-storey wall, rear layout and interior enclosure still differ, as scored below. The complete C4 two-storey mass requirement remains unfulfilled despite the local two-floor elevation. No camera was adjusted to conceal this.
+
+F3/F7: roof red is darker and less saturated than the original reviewed rendering; ochre/curb, warmer cream and cooler grey ground were re-derived from original patches. White-trim exposure normalization is retained. Tile motifs use a deterministic avalanche hash, varied local rotation/offset and lower stripe contrast. Veranda piers use the existing white stucco trim; curbs have a separate ochre class.
+
+F4/F5: short angled clock braces remain below the eave. Wall panels close to the stair pier/backing; doors and shutters have 0.1 m recessed reveals and frames. The one-sided legacy faces are absent from the replaced opening panels. N043 no longer shows the reviewed slit beside its shutter.
+
+F6/F8: the shed clears the actual rear arcade by approximately 3.41 m, has 0.14 m posts on 0.30 m bases, a back rail/plinth and a visible underside. Rear wall plinth/dado and separate grey paving are present. Beds are 0.4 m high with upward-facing ochre lip triangles; each 5.5 m row holds three installed trees. F9 regressions/base replays and 404 classification are below. F10 adds phone 390x844/DPR3 and 21:00 frames for N037/N043/N065.
+
+| Tier | School buffers | Actual installed plants | Whole school | Whole-school cap | Calls | All-module total / cap |
+|---|---:|---:|---:|---:|---:|---:|
+| T1 | 7798 | 1152 | 8950 | 9000 | 6 | 127564 / 130000 |
+| T3 | 15054 | 7132 | 22186 | 25000 | 6 | 296242 / 300000 |
+
+T0 school 7798 + plants 1152 = 8950; T2 school 15005 + plants 7132 = 22137. T3 all-module margin 3758; T1 margin 2436. T3 net does not grow against pinned BASE 296771. HVT remains separate 58326/five calls. Invalid vertices/indices/normals=0. Both vegetation-specific caps also pass. [lm-all.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/lm-all.json), [lm-thptnq.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/lm-thptnq.json), [lm-T0.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/lm-T0.json), [lm-T2.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/lm-T2.json), [geometry-audit-T1.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/geometry-audit-T1.json), [geometry-audit-T3.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/geometry-audit-T3.json).
+
+Eight trees survive the actual installer, with no filtered/relocated/duplicate plants. Twenty-eight support surfaces; maximum support rise 0.16 m. Route samples every 0.25 m retain minimum clearance 0.50 m; doors 1.4 m and veranda clear width 1.93 m. Layout/collision/physical plant dimensions/support hashes match T0..T3. Worker-packet, JSON-cache packet and fallback execute the production installer with equal counts. Actual browser worker blob import still falls back on BASE/final; a live worker/IDB-hit is unverified and is not claimed.
+
+Current-source NQ-on smoke passes both tiers: zero blocked samples with five optional prop colliders, all eight activity kinds, original cloth hidden. [nq-enabled.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/nq-enabled.json). NQ-off live night W-input walks rise 2.0 m and finish 0.297m/0.255m from the landing in T1/T3. An earlier fixed 1.8 s input attempt stopped short under shared-host timing; the harness now holds W until the unchanged arrival/rise condition, with 15 s timeout and guaranteed key release. Final capture passes; no walk assertion was relaxed. [native.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/native.json).
+
+Protected roof positions: 330/370 triangles retained, roof drift 0 m at 1 mm quantization. T3 protected geometry missing 0. T1 protected geometric signatures differ on 1320 triangles because F1 explicitly calls for lower-tier decor/bracket reduction; F3 changes roof colours at both tiers. Raw material/normal/colour signatures report these differences rather than claiming full equality. Duplicate old/new triangles 0 and positive-area old/new coplanar overlap pairs 0. Side leaves retain the enumerated opened-hinge exception. [street-signature.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/street-signature.json). [facts.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/facts.json) maps all C1–C10 thresholds, features, tests and frames; numerical feature minima do not certify their visual acceptance.
+
+## A1 and focused tests
+
+`timeout 240 node --import ./tests/net/register.mjs --test tests/nqcampus_geometry.test.mjs tests/nqcampus_access.test.mjs tests/nx142_lm_budget.test.mjs tests/nq/nqflagfix.test.mjs`: exit 0, 16/16 parent tests. Plain Node for A1+nqflagfix: exit 0, 14/14. A1 comprises seven parent gates, 34 child checks plus cross-tier layout comparison. BASE target on the pinned tree: exit 1, 0/7, assertions for missing campus/clock/drum/access and zero import/setup errors. Duplicate-pole, removed-planter and veranda-blocker mutations are rejected. These checks cover local emitted features and access; they do not certify the complete C4 mass.
+
+[final-focused-preload.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/final-focused-preload.log), [final-focused-plain.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/final-focused-plain.log), [a1-final-base.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/a1-final-base.log). New tests self-load register as their first statement and import repo modules dynamically. All seven selected tests/nq files also pass with preload: 100/100; they ran plainly in the selector's other group. The explicit nq18_role case passes plain 20/20 and with preload in the required regression list. [nq-selected-preload.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/nq-selected-preload.log), [nq18-role-plain.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/nq18-role-plain.log).
+
+## A3 serial selector and BASE classification
+
+No full suite. Every selector invocation has timeout 5400 s. The original --run used `--no-cache --serial E/serial.json --concurrency 1 --test-timeout 180000`; Mac slot wait 1 ms, slot 2/6. Browser tests selected by the regression selector ran headless. Actual original line:
+
+```text
+TEST_SELECT_INFO base=8f2a989c1b618695685b94a1c1a5320251f414dc changed=10 selected=680/1811 full=no graph_ms=1632 parsed=5218 reparsed=5218
+```
+
+The original invocation reached its 90-minute timeout in `server/test/nx111_social.test.js`, exit 124, and did **not** emit a terminal TEST_SELECT summary. Root 183, v2 172, pages 17 and other 65 files had finished, together with the 130 preceding server files. The interrupted file plus 111 unexecuted selected server files were resumed using the selector's same `planRuns/runTests`, serial options and Mac slot (continuation wait 57 ms, slot 2/6). Completed selected-file union=679, with one supplied Darwin quarantine; no missing files. Final/initial selected manifests are equal. This is a continuation of selected coverage, not a claim that the original invocation exited successfully. Actual continuation line:
+
+```text
+TEST_SELECT pass=1186 fail=2 files=112 ms=1179073 skip=3
+```
+
+[test-select-run.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/test-select-run.log), [test-select-continuation.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/test-select-continuation.log), [test-select-final-manifest.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/test-select-final-manifest.json), [selector-coverage.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/selector-coverage.json). `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is base/env; Linux CI reruns it. SELECTOR_FULL_SKIPPED is not applicable: full=false.
+
+| Candidate failures | Pinned BASE replay and classification |
+|---|---|
+| a10_lm_night helper snapshot | Same spire/roseWindow hashes; base/env, [base-a10.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-a10.log) |
+| gfx_xb2c_health_world T1/T3, gfx_xb5bsl_slices, nx86 four assertions, world1_ridge_dragons | Same eight assertions on BASE; base/env, [base-root-failures.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-root-failures.log) |
+| NX142 two old expected totals during implementation | Genuine candidate pin failures; minimally updated and final focused2/2 pass |
+| I1e detached-grandchild fixture | Same ENOENT `/proc` and hang on BASE; base/env, [base-i1e.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-i1e.log) |
+| NX07 two, NX75 four, NX76 eight | Same Linux supervisor/readable-/proc failures on BASE; base/env, [base-v2-failures.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-v2-failures.log) |
+| Three page-build/deploy-guard assertions | Same source-context/missing `docs/gfx/sampler_budget.json` findings on BASE; base/env, [base-pages-nx83.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-pages-nx83.log) |
+| I1a durable restart, I1e internal child check | Same `/work` and `/proc/self/task` ENOENT on BASE; base/env, [base-server-failures.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-server-failures.log) |
+| NX140 injected throw and clean seeded sequence | Same fault-control assertion and child-rss-ceiling on BASE; base/env, [base-nx140.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-nx140.log) |
+
+NX83 replay is now classified: all four parent tests pass on BASE, including its complete original consumer (102104ms). The required explicit regression list ran once:87 tests,86 pass, one inherited a10 snapshot failure. [required-regressions.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/required-regressions.log), [regression-classification.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/regression-classification.json). No assertion outside the two permitted pins was changed.
+
+The Linux I1e fixture held the selector open. Its descendants were selected only through FD1/2 writers of this job's unique selector log and verified parent/start-time/cwd ancestry. Individual signals were limited to those owned descendants; proof and remaining-owned-PID checks are in [selector-ownership.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/selector-ownership.json), [selector-fixture-cleanup.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/selector-fixture-cleanup.json), [base-i1e-ownership.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/base-i1e-ownership.json). The original selector log has no remaining writer. No foreign process/port/temp file was targeted.
+
+## A4 frozen-camera review
+
+All13 prescribed views have BASE/final T1/T3 frames (52). Both T1 classroom views are restored. Private reference/BASE/final sheets remain under E/sheets; originals are not committed or used as textures. AI-cleaned inputs retain their label and do not determine colour/metre oracles. Phone uses T1 at390x844 DPR3, actual1170x2532; owner desktop frames use final T3,1600x1200 DPR1, FOV55, daylight10:00 or night21:00. Four desktop owner views by day/night plus three phone views by day/night=14 owner frames. [capture-source-final.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/capture-source-final.json) records68 frame hashes including two night input walks and matching production source hashes.
+
+Scores are proportions/detail/palette/ground /5, honestly reviewed after the fixes. Required total>=16 and every category>=3. N037's four ties pass at1.51%,1.19%,0.08%,1.42% of the image diagonal; original manual landmark uncertainty8px. Other rows do not have four certified correspondences and are marked unverified. Per-row procedural causes are recorded; they are not used to manufacture a visual pass. [tie-points.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/tie-points.json), [visual-scores.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/visual-scores.json).
+
+| Photo | T1 P/D/Pa/G total | T3 P/D/Pa/G total | Ties | Remaining cause |
+|---|---|---|---|---|
+| N037 | 2/3/4/3 = 12 | 2/3/4/3 = 12 | 4/4 | Clock and gable are now framed, with four measured ties; the retained tall north roof and setback third-storey wall dominate the photographed two-storey elevation. |
+| N041 | 2/3/4/3 = 12 | 2/3/4/3 = 12 | unverified | Clock is in view and braces are below eave. The tall retained roof, setback storey, simpler white trim and planter/step framing differ. Four independent original correspondences are not certified. |
+| N042 | 2/3/4/3 = 12 | 2/3/4/3 = 12 | unverified | Square raised corner bed and seven-metre tree exist. Coarse tree crown, open stair shell and retained taller wing do not reproduce the enclosed L-corner composition. |
+| N065 | 3/3/4/3 = 13 | 3/3/4/3 = 13 | unverified | Two 0.4m ochre raised beds, soil/green fill and three trees each now read from the frozen eye. Their staggered short composition and generic crowns still differ from the long continuous planted row. |
+| N083 | 2/3/4/3 = 12 | 2/3/4/3 = 12 | unverified | Shed clears the actual arcade by 3.41m, has thicker based posts, underside and back rail; wall has plinth/dado. Retained wing/boundary alignment and tree silhouette still differ from the photograph. |
+| N124 | 2/3/4/3 = 12 | 2/3/4/3 = 12 | unverified | Open bays, green joinery and white piers are present; retained storey count, arch proportions and narrow columns differ from the reference wing. |
+| N043 | 2/3/3/3 = 11 | 2/3/3/3 = 11 | unverified | Wall-panel slit is closed and green doors/shutters have recessed reveals and frames. The fixed eye sees an open veranda rather than the enclosed narrow corridor; pillar proportions and ceiling lighting differ. |
+| N049 | 2/2/3/3 = 10 | 2/2/3/3 = 10 | unverified | Four cheap desk/bench places, green board, enclosed room and visible static fan are restored at both tiers. The room is too dark and its opening pattern, desk count and ceiling system remain simpler than the reference. |
+| N050 | 2/2/3/3 = 10 | 2/2/3/3 = 10 | unverified | T1 shot is restored, with four places, board and fan. Enclosure lighting, furniture arrangement and external window framing remain a procedural approximation. |
+| N081 | 2/3/3/3 = 11 | 2/3/3/3 = 11 | unverified | Supported red drum/stand is visible under a continuous stair shell. The large dark underside, open rear enclosure, support posts and rail silhouette differ from the photographed enclosed stairwell. |
+| N086 | 2/2/3/3 = 10 | 2/2/3/3 = 10 | unverified | Red treads and supported drum are present and live stair input reaches the landing. Stair flights partially occlude the drum and their enclosure, landing turn and rail proportions remain inaccurate. |
+| N087 | 2/3/3/3 = 11 | 2/3/3/3 = 11 | unverified | Two supported flights and repeated iron rail motifs exist; turn geometry and coarse open ironwork do not match the photographed enclosed stair return. |
+| N135 | 3/3/4/3 = 13 | 3/3/4/3 = 13 | unverified | Original hinged side leaves are opened; arch, roof and walk passage survive. Portal/roof proportions and adjacent street frontage remain different. |
+
+Primary owner frames: [N037](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/owner/N037-T3-desktop1600x1200-DPR1-day10.png), [N041](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/owner/N041-T3-desktop1600x1200-DPR1-day10.png), [N043](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/owner/N043_20261114_130855_aiclean-T3-desktop1600x1200-DPR1-day10.png), [N065](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/owner/N065-T3-desktop1600x1200-DPR1-day10.png). Night/phone companions are in the same owner directory and frame manifest.
+
+## Palette-final
+
+Three original unoccluded patches/class, 5x5 medians, sRGB-to-CIELAB and one fixed N041 white-trim linear-luminance ratio per tier. No per-class exposure fitting. Original ochre legacy candidate 1227,433 was foliage; the documented original wall replacements are 92,345 / 705,460 / 1030,565. Curb originals are 841,819 / 1054,861 / 1010,910. All other original coordinates are preserved and re-read as 5x5 medians. Candidate regions follow actual rendered surfaces (roof N065, cream corridor N043), with xy/RGB/Lab and normalization in JSON. Cross-photo illumination remains an uncertainty.
+
+| Class | T1 median ΔE76 | T3 median ΔE76 | Gate <=15 |
+|---|---:|---:|---|
+| ochre | 9.56 | 6.81 | PASS |
+| trim | 2.89 | 4.69 | PASS |
+| green | 10.29 | 5.38 | PASS |
+| roof | 10.65 | 13.68 | PASS |
+| curb | 14.16 | 13.91 | PASS |
+| cream | 11.80 | 9.65 | PASS |
+| ground | 11.54 | 9.58 | PASS |
+
+All classes pass; no palette exception is requested. [palette-original.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/palette-original.json) preserves legacy candidates; [palette-original-rechecked.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/palette-original-rechecked.json) documents corrections; [palette-final.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/palette-final.json) and [palette-patches.png](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/palette-patches.png) provide final patch evidence. The last pre-correction T3 roof median 15.69 was retained in palette-pre-roof-correction.json; the final source was recaptured after a small roof brightness correction. White trim remains the sole exposure reference.
+
+## Deterministic rendering and boot
+
+Wall-clock performance/noise is nonbinding per explicit F/APPROACH instruction, so the original noise/pair wall-clock gate was not repeated. Binding deterministic checks use 60 real rendered frames/bin with seed14112026, clear weather/day10, same GPU, tier, frozen camera and viewport. Calls<=BASE+2 and zero new >100ms stalls pass. Scene counts include installed plants. Whole-module caps are separately measured above.
+
+| Tier/bin | BASE/final calls | BASE/final scene triangles | BASE/final textures | Final stalls |
+|---|---:|---:|---:|---:|
+| T1 yard | 403/404 | 1028012/1028012 | 258/259 | 0 |
+| T1 street | 279/280 | 906518/906518 | 258/259 | 0 |
+| T3 yard | 356/356 | 1957638/1964241 | 273/273 | 0 |
+| T3 street | 252/252 | 1677453/1684056 | 273/273 | 0 |
+
+[deterministic-final.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/deterministic-final.json), [native.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/native.json). T1 has one extra shared plant call and one extra texture; T3 call/texture counts are unchanged. Page and shader exceptions=0. Native worker fallback occurs on both versions. Diagnostic retry exits 1 solely on inherited missing-asset 404 console findings; it records real Metal. All 24 unique final 404 paths were requested against separate BASE/final loopback servers and return identical 404, including footstep/voice paths that only fired during the final walk. [diag-retry.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/diag-retry.log), [diag-retry.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/diag-retry.json), [boot404-base-replay.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/boot404-base-replay.json). This does not claim a zero-console-error boot. Inherited 404s and selected macOS failures are not the reason for F's NO-GO.
+
+## Test oracles updated
+
+Fix F explicit exception: “the pinned triangle literals in tests/nx142_lm_budget.test.mjs and tests/nq/nqflagfix.test.mjs may be re-pinned again after your triangle changes — minimal edit of expected totals only; caps and cloth invariants unchanged.” This supplements the owner/orchestrator 14/11 test-oracle rule. Only expected numerical totals changed in this fix; original comments remain.
+
+- `tests/nx142_lm_budget.test.mjs:90`: reviewed `tier===3?297354:128694` → `tier===3?296242:127564` (pinned BASE was 296771/128716).
+- `tests/nq/nqflagfix.test.mjs:56`: reviewed `tier===1?8928:16166` → `tier===1?7798:15054` (pinned BASE was 8950/15583).
+
+Caps 130000/300000, module limits, six calls, 24 cloth triangles, 12 pole triangles, neutral preceding pole, one cloth tail, flame ledger and golden-frustum matrix remain asserted. Focused nx142 2/2 and nqflagfix 7/7 pass; nqflagfix also passes plain Node.
+
+## Incidental and A6
+
+No incidental census/registry/snapshot edits. Only the declared WRITE_SET and two expected-total exceptions changed. [self_review.md](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/self_review.md), [scope.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/scope.json), [diff-stat.txt](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/diff-stat.txt), [brand-final.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUSF/brand-final.log). Source-freeze hashes match the final captures, NQ-on smoke and diagnostic. Final diff check/brand scan pass. All owned GPU/browser/loopback capture resources closed. Code is committed only on mac/NQCAMPUSF; commit provenance is recorded separately in E/commit.json to avoid self-referential report hashes.
+
+## NQCAMPUS (2026-11-14) — lesson for KNOWLEDGE
+
+Count the installed school plus actual vegetation before reserving optional furniture. Freeze cameras before A/B and use per-row structural correspondences to distinguish a correctly placed clock from a still-wrong building mass. Protect roof geometry separately from a mandated palette change, close every visible reveal/underside, and verify upward-facing curb/fan surfaces in emitted triangles. A real-input walkthrough should stop on arrival rather than assume wall-clock progress on a shared Mac. Keep inherited platform failures separate from unpassed visual work. KNOWLEDGE.md remains unchanged.
+
+STATUS: NO-GO: architectural photo fidelity remains below 16/20 and four structural ties are unverified for 12 of 13 rows.
