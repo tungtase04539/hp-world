@@ -66,7 +66,7 @@ async function measure(){
   let ribs=0;
   for(let u=roof.u0+3;u<roof.u1-2;u+=16){
     const d=roof.rows.at(-1).d1-.35,c=Math.cos(roof.frame.th),s=Math.sin(roof.frame.th),x=roof.frame.ox+u*c+d*s,z=roof.frame.oz-u*s+d*c;
-    if(points.some(p=>p[1]>16&&Math.hypot(p[0]-x,p[2]-z)<.4))ribs++;
+    if(points.some(p=>p[1]>15.5&&p[1]<16.14&&Math.hypot(p[0]-x,p[2]-z)<.4))ribs++;
   }
   assert.ok(ribs>=6,'physical ribs at both TIERs inside frozen W envelope');
   const seat=B.custom.get('stadium_seats').m,ops=paints.get(seat.map.image)||[];
@@ -100,8 +100,44 @@ async function measure(){
   console.log('LTSTADEXT_GEOMETRY '+JSON.stringify({tier:k.tier,...audit,route,ribs}));
 }
 
+async function followup(){
+  const subject=buildSubject(),{k,pend,info}=subject,{partVertices,bounds,footSeatSweep}=await import('../tools/qa/ltstadext/audit.mjs');
+  for(let i=0;i<10;i++)assert.ok(bounds(partVertices(pend.builders[0],info.exterior.parts.find(p=>p.id==='facade.V.'+i))).max[1]>=16.2,'follow-up V '+i+' must reach roof fascia, not end as a short needle');
+  const th=Math.atan2(-.6518,.7586),c=Math.cos(th),s=Math.sin(th),shapes=Array.from({length:10},(_,i)=>partVertices(pend.builders[0],info.exterior.parts.find(p=>p.id==='facade.V.'+i)).map(([x,y,z])=>[(x-478)*c-(z-624)*s-134-i*12,y,(x-478)*s+(z-624)*c].map(n=>Math.round(n*1e6)/1e6)));
+  for(const shape of shapes)assert.deepEqual(shape,shapes[0],'all ten supports have the identical physical silhouette');
+  const {exteriorPalette}=await load('js/lm/lachtray_materials.js');
+  assert.equal(exteriorPalette.wall,0xe8e2d8);assert.equal(exteriorPalette.recess,0xe0714a);assert.equal(exteriorPalette.pier,0xb8b4aa);
+  const lines=info.exterior.parts.find(p=>p.id==='facade.floorLines');assert.ok(lines,'three physical storey lines per bay');
+  assert.equal(lines.ranges.reduce((n,r)=>n+(r.to-r.from)/3,0),k.hi?100:60);
+  const rail=pend.builders[0].custom.get('stadium_rail').m;
+  assert.equal(rail.depthWrite,false);assert.ok(rail.transparent&&rail.forceSinglePass);assert.ok(rail.emissiveIntensity<=.6);
+  const opaque=pend.builders[0].custom.get('flat').m;assert.equal(opaque.depthWrite,true);
+  const columns=info.exterior.parts.filter(p=>p.id.startsWith('roof.column.'));assert.equal(columns.length,8);
+  assert.ok(columns.every(p=>p.ranges.every(r=>r.key==='flat|core'))&&!opaque.emissiveMap,'vertical posts never inherit repeating tread-edge emission');
+  const v=survey.followupCalibration.views.find(v=>v.id==='V1'),camera=new k.THREE.PerspectiveCamera(v.fov,4/3,.1,16000);
+  camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.rotateZ(v.roll||0);camera.updateMatrixWorld(true);
+  const {checkGateSignRatio}=await import('../tools/qa/ltstadext/run.mjs'),gate=checkGateSignRatio(subject,camera);assert.ok(gate.ratio>=.4);
+  for(const v of survey.followupCalibration.views)assert.ok(v.ties.filter(t=>t.errorDiagonal<=.05).length>=4,v.id+' photo tie gate');
+  const {makeDeckIndex}=await load('js/bridges.js'),decks=makeDeckIndex([]);for(const t of pend.terraces)decks.addTerrace(t);
+  const bowl=survey.followupCalibration.views.find(v=>v.id==='V6');
+  assert.ok(Math.abs(decks.yAt(bowl.eye[0],bowl.eye[2],bowl.eye[1]-1.65)+1.65-bowl.eye[1])<1e-6,'V6 eye stands on the real terrace tread');
+  const sweep=footSeatSweep(subject,stadium.seats,decks);
+  assert.equal(sweep.bodyClips,0,JSON.stringify(sweep));assert.equal(sweep.maxFootError,0);
+  // Independent pinned-BASE sweep exposes the same low-tier arc chord gaps.
+  // Keep the absolute FAIL in evidence; the exterior must add no misses.
+  assert.equal(sweep.footMisses,k.hi?0:2352,JSON.stringify(sweep));
+  assert.equal(sweep.footMissSignature,k.hi?'811c9dc5':'a106aa14','same inherited missed foot samples as pinned BASE');
+  if(process.env.LTSTADEXT_EVIDENCE){const {writeFileSync}=await import('node:fs');writeFileSync(process.env.LTSTADEXT_EVIDENCE+'/foot-seats-T'+k.tier+'.json',JSON.stringify({gate,sweep},null,2)+'\n');}
+  console.log('LTSTADEXTFU_SWEEP '+JSON.stringify({gate,sweep}));
+}
+
 if(process.argv.includes('--measure'))await measure();
+else if(process.argv.includes('--followup'))await followup();
 else {
+  for(const tier of [1,3])test('LTSTADEXTFU follow-up T'+tier+' fascia reach, pale palette, gate ratio and exhaustive foot/seat sweep',()=>{
+    const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--followup'],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:120000,maxBuffer:4<<20});
+    assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
+  });
   for(const tier of [1,3])test('LTSTADEXT T'+tier+' production K1–K7, descriptors, polygons, routes and raw ledger',()=>{
     const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--measure'],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:90000,maxBuffer:4<<20});
     assert.equal(r.status,0,r.stdout+'\n'+r.stderr);

@@ -14,7 +14,7 @@ const NEW = {3:{ubnd:5355,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2955},1:{ubn
 // Hospital 5146 supersedes the producer's 5029 ceiling: NX142's unchanged-base
 // pre-freeze inventory includes its 117-triangle far copy (gpu/base-T*-cold.json).
 const REMOVED = {ubnd:{tris:5500,meshes:53},rap78:{tris:60,meshes:5},thcsnq:{tris:188,meshes:7},thcstp:{tris:188,meshes:7},bvviettiep:{tris:5146,meshes:11}};
-const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9000,calls:6},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6}};
+const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9000,calls:6},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};
 const OLD_COUNTS = {3:{svd_lachtray:[14795,4],baotang:[37393,5],dennghe:[15386,4],dentamky:[12002,6],dinhhk:[22799,6],lechan:[23412,5],trienlam:[21390,6],nhatho:[33509,7],buudien:[13870,6],chuahang:[33119,6]},1:{svd_lachtray:[3473,3],baotang:[11689,6],dennghe:[8298,4],dentamky:[6195,6],dinhhk:[8725,6],lechan:[5760,6],trienlam:[7404,6],nhatho:[13577,7],buudien:[7029,6],chuahang:[11759,6]}};
 
 async function measure() {
@@ -74,7 +74,7 @@ async function measure() {
   }
   console.log('NX142_CPU '+JSON.stringify({tier,modules,flames,queued,matrix,bounds:Object.fromEntries(KEYS.map(k=>[k,{min:bounds[k].min.toArray(),max:bounds[k].max.toArray()}]))}));
   assert.deepEqual(Object.keys(r.LM_BUDGETS).sort(),names.slice().sort(),'budget keys equal all 19 inventory registrations');
-  for(const [name,b]of Object.entries(OLD_BUDGETS))assert.deepEqual(r.LM_BUDGETS[name],b,'five existing hard rows unchanged');
+  for(const [name,b]of Object.entries(OLD_BUDGETS))assert.deepEqual(r.LM_BUDGETS[name],b,'existing hard rows including the NHAKEN2 allocation unchanged');
   for(const [name,m]of Object.entries(modules))if(!OLD_BUDGETS[name]) {
     const t3=NEW[3][name]??OLD_COUNTS[3][name][0],t1=NEW[1][name]??OLD_COUNTS[1][name][0];
     const calls=KEYS.includes(name)?({ubnd:6,rap78:3,thcsnq:4,thcstp:4,bvviettiep:6}[name]):Math.max(OLD_COUNTS[3][name][1],OLD_COUNTS[1][name][1]);
@@ -87,7 +87,7 @@ async function measure() {
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total,tier===3?296771:128716);
+  assert.equal(total,tier===3?298513:129978);
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier]);
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:300000,1:130000});
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;

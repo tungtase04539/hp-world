@@ -3,6 +3,7 @@
   "rows": {},
   "modules": {
     "svd_lachtray": { "age": { "provisional": true, "value": 0.5 } },
+    "nhaken": { "age": { "provisional": true, "value": 0.5 } },
     "ubnd": { "age": { "provisional": true, "value": 0.5 } },
     "rap78": { "age": { "provisional": true, "value": 0.5 } },
     "thcsnq": { "age": { "provisional": true, "value": 0.5 } },
@@ -216,6 +217,8 @@
     "nhahat:nh_portrait": "portrait",
     "nhnn:nn_ashlar": "tint-unsupported",
     "nhnn:nn_detail": "atlas",
+    "nhaken:nhaken_floor": "raw-uv",
+    "nhaken:nhaken_glow": "night-glass",
     "quanhoa:qh_flat": "double-sided",
     "quanhoa:qh_flowers": "double-sided",
     "quanhoa:qh_pave": "double-sided",
