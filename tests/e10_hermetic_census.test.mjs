@@ -26,6 +26,7 @@ const CENSUS_ALLOW = {
   'tests/npc4_catalog.test.mjs': 'Host path is test data for parsing; never read as an input.',
   'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
   'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
+  'tests/tools/publish_bundle.test.mjs': 'Host paths are Git-for-Windows bash/timeout executables chosen by platform (PATH bash elsewhere); every script input is a disposable fixture.',
   'tests/ui3_icons.test.mjs': 'Own optional UI3_DESIGN_DIR guard silently returns; committed geometry hashes always run.',
   'tests/ui3_integration.test.mjs': 'CHROME_PATH fallback plus existing executable presence guard.',
   'tests/ai/fixtures/tmp.mjs': 'Temp-repo fixtures: git init in each disposable test directory.',

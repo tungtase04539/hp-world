@@ -300,7 +300,7 @@ async function flagTour(g,variant,mode,out,wanted,rows,taps) {
   await g.pg.locator('[aria-labelledby="nq-role-title"]').waitFor({state:'visible',timeout:10000});
   await take('picker');
   if([...wanted].every(id=>['gate','picker'].includes(id)))return;
-  await g.pg.locator('[data-role="student"]').click();await g.pg.locator('[aria-labelledby="nq-role-title"] [data-action="save"]').click();taps.push({method:'picker buttons',role:'student'});
+  await g.pg.locator('[data-role="student"]').click();await g.pg.locator('[data-field="name"]').fill('Trần Thị Bích Ngọc');await g.pg.locator('[data-field="year"]').fill('2024');await g.pg.locator('[aria-labelledby="nq-role-title"] [data-action="save"]').click();taps.push({method:'picker buttons',role:'student'});
   await teleport(g,gate.inner,Math.atan2(-dx,-dz),.12,5);
   await g.pg.waitForFunction(()=>window.__hp.nq.state().uniform===true,null,{timeout:10000});await take('uniform');
   await yardCamera(g);await take('yard_flag');
