@@ -2,6 +2,7 @@
 
 - Hai audit canvas/worker LTSTADEXT từng ép ANGLE Metal và ghim GPU Apple ngay trong test CI hp-box Linux, nên không tạo được WebGL context. Mặc định nay dùng Chromium/SwiftShader để kiểm pixel, draw count, module worker và IndexedDB thật; báo rõ backend, không dùng số đó chứng nhận GPU/perf. `--raster --gpu` / `--worker --gpu` (API `{native:true}`) giữ lease GPU, Metal trên Mac và từ chối renderer phần mềm hoặc thiếu tên; capture/perf native giữ nguyên.
 - Fixture `default` dựng mọi landmark: Nhà Kèn còn ba terrace hợp lệ ngoài bốn khán đài W/E/NW/SE. Kiểm đúng bốn descriptor sân và đối chiếu toàn bộ terrace đã cài với mọi plan; không ghim tổng thế giới bằng bốn, không bỏ landmark khác để làm xanh test.
+- Còn nợ trước mỗi cổng phát hành LTSTADEXT: chạy tay `node tools/qa/ltstadext/run.mjs --raster --gpu` (và `--worker --gpu`) qua `tools/qa/gpulock.mjs` / trên Mac để xác nhận đường GPU thật; CI mặc định chỉ chứng minh SwiftShader.
 - Regression `tests/lm/cifix92_ltstadext_ci.test.mjs` tự nạp register đầu tệp, chạy audit orchestration thật qua browser/lease giả để kiểm cấu hình Linux/Mac và native không fallback; hai ca default dùng publication thật T1/T3. Đỏ trên base ghim, xanh plain/preload sau sửa. Bằng chứng thay oracle và giới hạn đo tại `docs/CIFIX92_REPORT.md`.
 
 ## 2026-11-14 OPS_PUBNQOCQ2 — phê duyệt chủ dự án gắn với đúng gói
