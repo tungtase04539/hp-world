@@ -7,44 +7,13 @@ import {marketHoursState} from './places.js';
 import {gameHourFloat} from '../../shared/v2/clock.js';
 import {cleanQuanName} from '../../shared/quan.js';
 import {isBrand,brandWatchHit} from '../../brands.js';
+import LABELS from '../../../content/v2/ui/interior_labels.json' with {type:'json'};
+import {contentTable,contentText,userText,uiJoin} from '../../shared/ui_text.js';
+import {checkBoardText} from '../../shared/board_text.js';
+const TEXT=contentTable(LABELS,'content/v2/ui/interior_labels.json');
 
-// Literal mirrors of the authored cell labels; the drift regression checks DATA.
-const MARKET_SIGN = Object.freeze({
-  "chosat_1A": {
-    "vi": "Tầng 1 — Hải sản",
-    "en": "Floor 1 — Seafood"
-  },
-  "chosat_1B": {
-    "vi": "Tầng 1 — Rau củ, thịt",
-    "en": "Floor 1 — Vegetables and meat"
-  },
-  "chosat_1C": {
-    "vi": "Tầng 1 — Đồ ăn chín",
-    "en": "Floor 1 — Cooked food"
-  },
-  "chosat_2A": {
-    "vi": "Tầng 2 — Khô, gia vị",
-    "en": "Floor 2 — Dried goods and spices"
-  },
-  "chosat_2B": {
-    "vi": "Tầng 2 — Vải, quần áo",
-    "en": "Floor 2 — Fabrics and clothing"
-  },
-  "chosat_2C": {
-    "vi": "Tầng 2 — Gia dụng, hoa, đồ cũ",
-    "en": "Floor 2 — Household goods, flowers and used items"
-  }
-});
-const POINT_SIGN = Object.freeze({
-  "floor_up": "Lên tầng",
-  "floor_down": "Xuống tầng",
-  "1A": "Khu 1A",
-  "1B": "Khu 1B",
-  "1C": "Khu 1C",
-  "2A": "Khu 2A",
-  "2B": "Khu 2B",
-  "2C": "Khu 2C"
-});
+// Registered projections preserve every authored cell and point caption.
+const MARKET_SIGN=TEXT.market,POINT_SIGN=TEXT.points;
 
 export const stallPlate=Object.freeze((slotId,name)=>{
   const clean=cleanQuanName(name),number=slotId.slice(3);
@@ -103,19 +72,21 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
         }
         kit.add({t:type,p:position,s:scale,m:cls,c:colour,rx,...(name==='canopy'?{}:{note})},parent);
       }
-      const plate=stallPlate(s.slotId,info?.name);kit.add({t:'p',p:[.12,2.15,2.42],s:[.4,.18],m:'decal',c:'#ffffff'},parent,kit.label(vacant?plate+'\nTrống':plate,{bg:vacant?'fb.grey':'paper'}));
+      const raw=stallPlate(s.slotId,info?.name),lines=raw.split('\n').map(line=>userText(checkBoardText(line,{freeSay:true}))).filter(Boolean);
+      const text=uiJoin(vacant?[...lines,contentText(TEXT,'vacant')]:lines,'\n');
+      kit.add({t:'p',p:[.12,2.15,2.42],s:[.4,.18],m:'decal',c:'#ffffff'},parent,kit.label(text,{bg:vacant?'fb.grey':'paper'}));
       if(active)dress(kit,s.goods,t,parent);
       if(state==='npc')sellers.push(s);
       if(state==='closed'||state==='temp_closed'){
         kit.box([1.2,1.03,1.9],[2.25,.025,.96],'fabric','fb.indigo',parent);
         kit.box([1.2,1.62,2.43],[2.4,1.25,.02],'fabric','fb.indigo',parent);
-        if(state==='temp_closed')kit.add({t:'p',p:[1.2,1.55,2.45],s:[.55,.32],m:'decal',c:'#ffffff'},parent,kit.label('Tạm đóng'));
+        if(state==='temp_closed')kit.add({t:'p',p:[1.2,1.55,2.45],s:[.55,.32],m:'decal',c:'#ffffff'},parent,kit.label(contentText(TEXT,'phrases.closed')));
       }
       if(active)for(const [y,z,diameter] of [[.975,1.9,2.4],[.022,2.65,2.2]]){const p=new THREE.Vector3(1.2,y,z).applyMatrix4(parent);pools.push([p.x,p.y,p.z,diameter]);}
     }
-    for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign(MARKET_SIGN[c.id].vi,[14.8,3.5,.16],[21.6,.6],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
+    for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign([21.6,.6])(contentText(MARKET_SIGN,c.id),[14.8,3.5,.16],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
     kit.sign('CHỢ SẮT',[1.8,2.2,.15],[2.8,.6],{},{bg:'m.iron_green',ink:'paper'});
-    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))kit.sign(POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],[p.x,1.5,p.z],[1.5,.35],{},{bg:'m.iron_green',ink:'paper'});
+    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))kit.sign([1.5,.35])(contentText(POINT_SIGN,p.act==='cell_link'?p.o.to:p.act),[p.x,1.5,p.z],{},{bg:'m.iron_green',ink:'paper'});
     // Sellers share the fixture's primitive/material batch; no draw per NPC.
     for(const s of sellers){const p=s.owner;for(const [y,w,h,d,colour]of [[.4,.3,.8,.28,'fb.indigo'],[1.06,.48,.56,.3,'fb.teal'],[1.53,.3,.36,.3,'wd.light']])kit.box([p.x,y,p.z],[w,h,d],'matte',colour);}
     kit.build(group);
