@@ -116,6 +116,9 @@ export function createStandFirstPerson(ctx) {
     return Number.isFinite(eye.x) && Number.isFinite(eye.y) && Number.isFinite(eye.z);
   }
   function apply() {
+    // Frozen matrix flags belong to the chase snapshot too. Both lookAt's
+    // world-position read and the renderer need the actual seated view matrix.
+    camera.matrixAutoUpdate = true; camera.matrixWorldAutoUpdate = true;
     camera.position.copy(eye);
     if (camera.parent) camera.parent.worldToLocal(camera.position);
     const dx = 727.33 - eye.x, dz = 627.805 - eye.z;

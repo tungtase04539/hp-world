@@ -155,7 +155,17 @@ test('LTSTADFP3 restores nondefault camera projection, scale/up, matrices and fl
     f.sit(); f.camera.scale.set(1.2, .9, 1.1); f.camera.up.set(.01, 1, .02);
     Object.assign(f.camera, { near: .77, far: 4900, fov: 53, aspect: .8, zoom: 1.15 }); f.camera.updateProjectionMatrix(); f.camera.updateMatrixWorld(true);
     f.camera.matrixAutoUpdate = false; f.camera.matrixWorldAutoUpdate = false; f.camera.matrixWorldNeedsUpdate = true;
-    const chase = cameraState(f.camera); f.render(c => { assert.equal(c.near, .08); assert.equal(c.fov, 53); assert.equal(c.far, 4900); });
+    const chase = cameraState(f.camera); f.render(c => {
+      assert.equal(c.near, .08); assert.equal(c.fov, 53); assert.equal(c.far, 4900);
+      const renderedEye = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld);
+      assert.ok(renderedEye.distanceTo(eyeOracle(f.player)) <= .10, 'disabled matrix flags still publish the seated view');
+      const expected = new THREE.Vector3(727.33, 2, 627.805).sub(renderedEye).normalize();
+      const forward = new THREE.Vector3(0, 0, -1).transformDirection(c.matrixWorld);
+      assert.ok(forward.angleTo(expected) * 180 / Math.PI <= 1);
+      assert.ok(renderedEye.clone().applyMatrix4(c.matrixWorldInverse).length() < 1e-9);
+      const viewTarget = new THREE.Vector3(727.33, 2, 627.805).applyMatrix4(c.matrixWorldInverse);
+      assert.ok(viewTarget.z < 0 && Math.atan2(Math.hypot(viewTarget.x, viewTarget.y), -viewTarget.z) * 180 / Math.PI <= 1);
+    });
     assert.deepEqual(cameraState(f.camera), chase);
   } finally { f.close(); }
 });
