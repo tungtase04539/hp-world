@@ -5,6 +5,7 @@ export const exteriorAtlasRegions = Object.freeze({
   paving:[0,768,256,256], wood:[256,768,256,256], glass:[512,768,256,256],
   dugout:[768,768,256,256], tile:[0,1024,2048,256], white:[1280,768,256,256],
   billboard:[1536,768,256,256], door:[1792,768,256,256], soffit:[1024,768,256,256],
+  chair:[0,1280,256,256],
 });
 export const exteriorPalette = Object.freeze({wall:0xe8e2d8,recess:0xe0714a,pier:0xb8b4aa,truss:0xf4f2eb});
 // Public names stay Vietnamese in either language. Literal pairs also keep
@@ -60,7 +61,13 @@ export function makeLachTrayMaterials(k) {
   // Generic notice panels contain abstract blocks only: no brands or logos.
   c.fillStyle='#e3e5da';c.fillRect(1536,768,256,256);c.fillStyle='#44667c';c.fillRect(1544,776,240,18);
   c.fillStyle='#8ea2a2';for(let y=816;y<1000;y+=38)c.fillRect(1560,y,208,y%3?14:22);
-  c.fillStyle='#26383c';c.fillRect(1792,768,256,256);c.fillStyle='#8a9896';c.fillRect(1792,768,8,256);c.fillRect(1916,768,8,256);c.fillRect(2040,768,8,256);
+  c.fillStyle='#26383c';c.fillRect(1792,768,256,256);
+  c.fillStyle='#e7e4da';c.fillRect(1804,780,232,244);
+  c.strokeStyle='#b5b3a9';c.lineWidth=2;c.strokeRect(1820,804,200,198);
+  c.fillStyle='#444c4b';c.fillRect(1998,898,9,36);
+  // Original bucket-seat silhouette, including its two headrest openings.
+  c.fillStyle='#252b2a';c.beginPath();c.moveTo(25,1536);c.lineTo(10,1352);c.quadraticCurveTo(8,1290,55,1284);c.lineTo(201,1284);c.quadraticCurveTo(248,1290,246,1352);c.lineTo(231,1536);c.closePath();c.fill();
+  c.clearRect(57,1318,49,19);c.clearRect(150,1318,49,19);
   const map = new k.THREE.CanvasTexture(canvas);map.colorSpace=k.THREE.SRGBColorSpace;map.wrapS=k.THREE.RepeatWrapping;
   // Only the soffit texel emits. Fixed low output survives worker/IDB hydration
   // without the global facade clock raising its intensity to .95.

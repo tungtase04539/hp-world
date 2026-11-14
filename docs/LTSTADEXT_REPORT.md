@@ -12,9 +12,17 @@ The gate now measures live rendered-frame ink differences inside the projected p
 
 All ten revised cameras were frozen before this job edits any production model: `camera-freeze-final.json`, `cameras.json`. Production hashes at freeze equal BASE. Historical predecessor calibration is preserved. V6 now stands on the actual southeast W aisle tread at deck +1.65 m; it does not correct the predecessor's chronology retroactively.
 
+## Checkpoint 2 — photo-match modelling
+
+The facade/portico assembly moves 2.4 m toward the street, outside the W solid-below footprint. Hidden V-leg faces fund a curved six-point T3 soffit and a two-segment T1 return. The upper bay fascia gains physical mass. Both dugouts now have ten separate bucket-seat backs and original procedural headrest cutouts; T3 also has individual seat pans. V6 gains a side parapet/handrail beside the last W aisle. The lobby receives a pale framed door at both tiers, and the portal gains a shallow ceiling/side/end recess. No photo textures or GLBs are used.
+
+`item2-geometry-final2.tap`: 5/5 pass after moving an initial landing placement away from eight seat-body intersections. Raw totals remain exactly 3,577 /14,899, five mesh buckets, 12 polygon solids, zero invalid vertices/normals/degenerates/out-of-scope vertices, and zero exterior body clips. `item2-raster-native.json` and `item2-worker-native.json` pass on Apple Metal, including actual five calls, net final draw ordering, warm/cold worker atlas equality and original 3-object/10-collider removal.
+
+New same-camera BASE and verified-final captures use the pre-model camera freeze at both tiers. Initial model-check and final captures are exploratory/superseded; the canonical final folder is `verified-final-T*` and its source hashes must match start/end. Full-world missing local assets are retained as base/env evidence, not a zero-error gate. A5 remains FAIL: oblique V1, neighbouring frontage, roof silhouette and incomplete visible correspondences are not resolved by these geometry improvements. Final scores and four comparison sheets follow after all captures complete.
+
 ## Remaining checkpoints
 
-- Photo-match modelling and visible ties for every view: pending; current acceptance FAIL.
+- Photo-match modelling delivered; all-view visible ties and A5 acceptance remain FAIL and will be tabulated.
 - Route-clear corridor: pending. Absolute inherited routes remain blocked; no suppress census/3-object/10-collider fixtures changed.
 - T1 contact: inherited 2,352 misses/signature `a106aa14`; justified waiver and final preservation checks pending.
 - Required regression selector: plan requested FULL because the survey fixture has 68 readers. Full suite is forbidden. Per-file dependency/name fallback plus named landmark regressions is prepared; final TEST_SELECT result pending.
