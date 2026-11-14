@@ -87,7 +87,7 @@ async function measure() {
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total,tier===3?298513:129978);
+  assert.equal(total,tier===3?295037:128246); // CENTRALSTRIP K4/K5/K8: measured geometry changes; all caps/ledger assertions below stay exact.
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier]);
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:300000,1:130000});
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
