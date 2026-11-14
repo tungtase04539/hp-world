@@ -8,7 +8,9 @@ import { SERVICE_DESIGN, RIVER_FISH, TOUR_ENTRIES } from '../../js/shared/v2/job
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
 const service = read('../../content/v2/jobs_service.json');
 const fish = read('../../content/v2/fish_river.json');
-const pairs = read('./fixtures/nx128_service/pairs.json').rows;
+// RGCLEAN3b task 2/3 approves this output projection; historical inputs stay intact.
+const pairs = read('./fixtures/nx128_service/pairs.json').rows.map(row => row.pointer === '/props/river_boat_ghe'
+  ? { ...row, pointer: '/props/wooden_river_boat', vi: 'thuyền gỗ', en: 'wooden river boat' } : row);
 const dispatchService = read('./fixtures/nx128_service/dispatch_service.json');
 const dispatchFish = read('./fixtures/nx128_service/dispatch_fish.json');
 const dispatchRuntime = read('./fixtures/nx128_service/dispatch_runtime.json');
@@ -23,6 +25,17 @@ function maskSourceHashes(object) {
     assert.match(source.sha256, /^[a-f0-9]{64}$/);
     source.sha256 = '<source-hash>';
   }
+  return object;
+}
+
+function approvedPropProjection(object) {
+  const boat = object.props.river_boat_ghe;
+  object.props = Object.fromEntries(Object.entries(object.props).map(([id, prop]) => [id === 'river_boat_ghe' ? 'wooden_river_boat' : id, prop]));
+  boat.ref = 'port.wooden_river_boat';
+  if (Object.hasOwn(boat, 'vi')) boat.vi = 'thuyền gỗ';
+  if (boat.parts) boat.parts.find(p => p[0] === 'canopy')[2] = '#C9A86A';
+  if (Object.hasOwn(object.props.fish_basket, 'colour')) object.props.fish_basket.colour = '#C9A86A';
+  for (const row of object.rows) row.props = row.props.map(id => id === 'river_boat_ghe' ? 'wooden_river_boat' : id);
   return object;
 }
 
@@ -53,12 +66,12 @@ test('NX128 content scanner finds no missing target pairs', () => {
 test('NX128 service differs from dispatch only at mapped EN and source hashes', () => {
   const actual = structuredClone(service);
   for (const { pointer } of pairs) delete get(actual, pointer).en;
-  assert.deepEqual(maskSourceHashes(actual), maskSourceHashes(structuredClone(dispatchService)));
+  assert.deepEqual(maskSourceHashes(actual), maskSourceHashes(approvedPropProjection(structuredClone(dispatchService))));
 });
 
 test('NX128 fish and imported service exports retain all non-source data', () => {
   assert.deepEqual(maskSourceHashes(structuredClone(fish)), maskSourceHashes(structuredClone(dispatchFish)));
-  assert.deepEqual(maskSourceHashes(structuredClone(SERVICE_DESIGN)), maskSourceHashes(structuredClone(dispatchRuntime.SERVICE_DESIGN)));
+  assert.deepEqual(maskSourceHashes(structuredClone(SERVICE_DESIGN)), maskSourceHashes(approvedPropProjection(structuredClone(dispatchRuntime.SERVICE_DESIGN))));
   assert.deepEqual(RIVER_FISH, dispatchRuntime.RIVER_FISH);
   assert.deepEqual(TOUR_ENTRIES, dispatchRuntime.TOUR_ENTRIES);
 });

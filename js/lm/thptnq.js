@@ -14,10 +14,18 @@
 import * as THREE from 'three';
 import { facadeWindow as windowUnit, facadeWall, budgetMouldings } from './ga.js';
 import { COL, PROFILE, hipRoof, gableRoof, pier, flagpole, HI, material } from './kit.js';
+import { TIER } from '../device.js';
+import { buildCampus, campusFeature, inwardFacade, inwardSolids, inwardTerraces, retainNorthStreet } from './thptnq_campus.js';
+import { paintCampusAtlas, lightCampusAtlas } from './thptnq_campus_materials.js';
 
 let _louvres;
 function louvreMaterial() {
-  if(!_louvres){_louvres=material('louvre').clone();_louvres.side=THREE.DoubleSide;_louvres.name='lm_nq_louvres';}
+  if(!_louvres){
+    _louvres=material('louvre').clone();_louvres.side=THREE.FrontSide;_louvres.name='lm_nq_louvres';
+    // Street shutters retain their outward appearance. Their inward backs
+    // must not float above the replacement courtyard roof through open rooms.
+    // FrontSide is serialized by the existing worker/cache material codec.
+  }
   return _louvres;
 }
 
@@ -42,10 +50,10 @@ const PI = Math.PI;
 
 // ---------------------------------------------------------------------------------------------------------------
 // BIỂN TÊN (1 material cho cả cổng chính + cổng phụ = 1 draw call): nền kem, chữ đỏ serif — dòng nhỏ trên + "NGÔ QUYỀN" lớn
-let _signMat = null;
+const _signMats = new Map();
 function signMat(lite) {
-  if (_signMat) return _signMat;
-  const W = lite ? 512 : 1024, H = W / 4, cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+  if (_signMats.has(TIER)) return _signMats.get(TIER);
+  const W = lite ? 512 : 1024, H = W / 4, cv = document.createElement('canvas'); cv.width = W; cv.height = W * 3;
   const g = cv.getContext('2d');
   g.fillStyle = '#efe4c4'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#a8261c'; g.lineWidth = H * 0.035; g.strokeRect(H * 0.05, H * 0.05, W - H * 0.1, H - H * 0.1);
@@ -85,9 +93,11 @@ function signMat(lite) {
   g.strokeStyle = '#f2ead3'; g.lineWidth = .022; g.strokeRect(1.09, .4, .82, .45);
   g.strokeStyle = '#a89470'; g.lineWidth = .009; g.strokeRect(1.102, .415, .8, .437);
   g.restore();
+  paintCampusAtlas(g, W);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = lite ? 4 : 8;
-  _signMat = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide }); _signMat.name = 'lm_sign_thptnq';
-  return _signMat;
+  const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide }); m.name = 'lm_sign_thptnq';
+  lightCampusAtlas(m, W, THREE);
+  _signMats.set(TIER, m); return m;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -190,23 +200,48 @@ function facade(B, L, sp) {
 // bands: [y], roof: {pitch, over, color} | 'flat', parapet }
 function block(B, L, D, sp) {
   const H = sp.H, ring = [[0, 0], [L, 0], [L, -D], [0, -D]];
+  const clockWing = sp.inward?.id === 'north';
+  const lowerWing = sp.inward && sp.inward.top < H-.1;
+  const start = lowerWing ? new Map([...B.bufs].map(([key,b])=>[key,b.i.length])) : null;
   // mặt trước
-  facade(B, L, { color: sp.color, trim: C.trim, top: H, seed: 1, ...sp.front });
+  if (sp.inwardFront) { inwardFacade(B, L, sp.inwardFront); inwardTerraces(sp.context,B,L,sp.inwardFront); }
+  else facade(B, L, { color: sp.color, trim: C.trim, top: H, seed: 1, ...sp.front });
   // mặt sau (nhìn từ sân): quay 180° quanh tâm
   B.push(); B.translate(L, 0, -D); B.rotateY(PI);
-  facade(B, L, { color: sp.color, trim: C.trim, top: H, seed: 2, ...(sp.back || sp.front) });
+  if (sp.inward && !lowerWing) { inwardFacade(B, L, sp.inward); inwardTerraces(sp.context,B,L,sp.inward); }
+  else if (lowerWing) { /* The old capped back is replaced after the street shell. */ }
+  else if (sp.inwardFront) {
+    B.mat('stucco').color(sp.color);B.quad([0,-.3,0],[L,-.3,0],[L,H,0],[0,H,0]);
+    B.color(C.trim);for(const y of [4.45,H-.25])B.quad([0,y,0.02],[L,y,.02],[L,y+.14,.02],[0,y+.14,.02]);
+  }
+  else facade(B, L, { color: sp.color, trim: C.trim, top: H, seed: 2, ...(sp.back || sp.front) });
   B.pop();
   // 2 đầu hồi
   for (const [p0, p1] of [[[0, -D], [0, 0]], [[L, 0], [L, -D]]]) {
     B.push(); const Le = B.onWall(p0, p1);
-    facade(B, Le, { color: sp.color, trim: C.trim, top: H, seed: 3, ...(sp.ends || { floors: [], bay: Le, margin: 0 }) });
+    if(sp.inwardFront){
+      B.mat('stucco').color(sp.color);B.quad([0,-.3,0],[Le,-.3,0],[Le,H,0],[0,H,0]);
+      B.color(C.trim);for(const y of [4.45,H-.25])B.quad([0,y,.02],[Le,y,.02],[Le,y+.14,.02],[0,y+.14,.02]);
+    } else facade(B, Le, { color: sp.color, trim: C.trim, top: H, seed: 3, ...(sp.ends || { floors: [], bay: Le, margin: 0 }) });
     B.pop();
   }
   // gờ: chân tường, đai tầng, phào đỉnh
+  const mouldingStart=new Map([...B.bufs].map(([key,b])=>[key,b.i.length]));
+  if(!sp.inwardFront){
   B.mat('stucco').color(C.plinth); B.sweep(ring, PROFILE.plinth(0.9), { y: -0.25, closed: true });
   B.color(C.trim);
   for (const y of sp.bands || []) B.sweep(ring, (HI ? PROFILE.band(1.3) : [[0,0],[.13,0],[.13,.12],[0,.12]]), { y, closed: true });
   B.sweep(ring, PROFILE.cornice(sp.cornice ?? 1.5), { y: H - 0.55, closed: true });
+  }
+  if(sp.inward) {
+    const M=B.M;
+    for(const [key,b]of B.bufs){const first=mouldingStart.get(key)||0,out=b.i.slice(0,first);let removed=0;
+      for(let j=first;j<b.i.length;j+=3){const ids=b.i.slice(j,j+3),p=ids.map(i=>b.p.slice(i*3,i*3+3)),cx=p.reduce((s,v)=>s+(v[0]-M[3])*M[0]+(v[2]-M[11])*M[8],0)/3,cz=p.reduce((s,v)=>s+(v[0]-M[3])*M[2]+(v[2]-M[11])*M[10],0)/3;
+        if(cx>.3&&cx<L-.3&&cz< -D+.5)removed++;else out.push(...ids);
+      }b.i=out;B.tris-=removed;
+    }
+  }
+  B.nqKeepRoof=true;
   if (sp.roof === 'flat') {
     const ph = sp.parapet ?? 0.9;
     B.color(sp.color); B.sweep(ring, [[0, 0], [0, ph], [-0.25, ph], [-0.25, 0]], { y: H, closed: true });   // tường chắn mái 2 mặt
@@ -215,6 +250,16 @@ function block(B, L, D, sp) {
   } else {
     const r = sp.roof || {};
     hipRoof(B, 0, -D, L, 0, H, { pitch: r.pitch ?? 0.42, over: r.over ?? 0.75, color: r.color ?? C.roof, fascia: 0.2, fasciaColor: C.trim });
+  }
+  B.nqKeepRoof=false;
+  if (lowerWing) {
+    // The street retains its three floors and outward roof slope. Replace the
+    // courtyard half above the two-storey eave, including its old roof slope.
+    retainNorthStreet(B,start,D,sp.inward.top);
+    B.push().translate(L,0,-D).rotateY(PI);
+    inwardFacade(B,L,sp.inward);
+    inwardTerraces(sp.context,B,L,sp.inward);
+    B.pop();
   }
   return ring;
 }
@@ -296,9 +341,15 @@ export default {
   // gỡ CẢ khuôn viên lmBlock cũ (khối + tường rào + va chạm key thptnq) — dựng lại toàn bộ theo ảnh
   // + nhà ô GIỮ 'v5_congso_phap_482' (hộp atlas 26 × 12 m "công sở Pháp arcade" — chính là dãy hiên vòm của trường trong ảnh
   // pano_482 h270, nay dựng thật ở 4d; 3 collider r 7 của nó nằm gọn trong thân 4d + dải sau rào ⇒ không cần gỡ)
-  suppress: { masses: 'all', names: ['lm_thptnq', 'lm_thptnq_wall', 'v5_congso_phap_482'] },
+  suppress: { masses: 'all', names: ['lm_thptnq', 'lm_thptnq_wall', 'v5_congso_phap_482'],
+    // One v6_ndc_tower13 circle survives the old hull-based removal. Its
+    // measured centre is inside the north body; replace it with wall strips.
+    circles: [[-246.20836958125474, 231.53429417941638, 7.6]],
+  },
   build(k) {
     k.frameOBB();
+    const atlasMaterial=signMat(!HI);
+    if(k.world.facadeMats&&!k.world.facadeMats.includes(atlasMaterial))k.world.facadeMats.push(atlasMaterial);
     const B = k.builder(), S = k.builder(); let pole;
     budgetMouldings(B);
     B.louvreKey='nq_louvres'; B.louvreTwoSided=true;
@@ -452,11 +503,12 @@ export default {
       hipRoof(B, -2.55, -1.3, 2.55, 1.3, 4.86, { pitch: 0.66, over: 0.42, color: C.roof, fascia: 0.14, fasciaColor: C.roofDark, soffitColor: 0x4a3a2c });
       for (const s of [-1, 1]) for (const sz of [1, -1]) bracket(B, s * (px + 0.28), sz * 0.45, sz * 1.22, 3.55, 4.7);
       const gw = op - 0.03, top = (x) => spring + Math.sqrt(Math.max(0, op * op - x * x)) - 0.12;
-      for (const s of [-1, 1]) { B.push().translate(s < 0 ? -gw : 0, 0, 0.0); ironLeaf(B, gw, (x) => Math.max(2.0, top(x + (s < 0 ? -gw : 0))), { scroll: HI }); B.pop(); }
+      // Only these two recorded leaves move: their original hinges stay put.
+      for (const s of [-1, 1]) { B.push().translate(s * gw, 0, -.46).rotateY(s < 0 ? 1.48 : PI - 1.48); ironLeaf(B, gw, () => 2.75, { scroll: HI }); B.pop(); }
       S.M = B.M.slice(); S.quad([-1.55, 3.92, 0.31], [1.55, 3.92, 0.31], [1.55, 4.6, 0.31], [-1.55, 4.6, 0.31], [[.06, .7625], [.94, .7625], [.94, .9875], [.06, .9875]]);
     }
     B.pop();
-    solid(rectRing(N, uSG - 2.55, uSG + 2.55, vN - 0.45, vN + 0.45), 4.8);
+    for (const [a,b] of [[uSG-2.55,uSG-1.7],[uSG+1.7,uSG+2.55]]) solid(rectRing(N,a,b,vN-.45,vN+.45),4.8);
 
     // ===== 4. NHÀ =====
     // 4a. DÃY CHÍNH 3 tầng dọc Nguyễn Đức Cảnh — sát vỉa hè (pano_427/037: không rào), từ cổng phụ về tây
@@ -478,17 +530,18 @@ export default {
         back: { bay: 3.6, margin: 0.6, floors: [g1, g2, g3], pilasters: true },
         ends: { bay: 4.2, margin: 1.2, floors: [{ ...f2, panel: false }, { ...f3, panel: false }] },
         roof: { pitch: 0.4, over: 0.8 },
+        context:k, inward: { id: 'north', floors: [0, 4.2], top: 7.7, pitch: 4.8, depth: 2.2 },
       });
       // 2 khối đầu nhô (attic + trán vòm) — mỗi đầu 2 gian
       for (const xe of [0, Lb - 8.6]) {
-        B.mat('stucco').color(C.wall); B.box2(xe, 14.3, -0.2, xe + 8.6, 15.9, 0.25, { skip: ['bottom'] });
-        B.color(C.trim); B.box2(xe - 0.05, 15.9, -0.25, xe + 8.65, 16.06, 0.32, { skip: ['bottom'] });
+        B.mat('stucco').color(C.wall); B.box2(xe, 14.3, -0.2, xe + 8.6, 15.9, 0.25, { skip: ['bottom','nz'] });
+        B.color(C.trim); B.box2(xe - 0.05, 15.9, -0.25, xe + 8.65, 16.06, 0.32, { skip: ['bottom','nz'] });
         const cr = segArc(xe + 2.2, xe + 6.4, 16.06, 0.75, HI ? 8 : 4);
-        B.color(C.wall); slab(B, cr, -0.15, 0.2, { skipEdge: (j) => j === cr.length - 1 });
-        B.color(C.trim); for (let j = 0; j < cr.length - 1; j++) { const a = cr[j], b = cr[j + 1]; B.push().translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.05, 0.03).rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0])); B.box(0, 0, 0, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.02, 0.12, 0.44, { skip: ['bottom'] }); B.pop(); }
+        B.color(C.wall); slab(B, cr, -0.15, 0.2, { back:false,skipEdge: (j) => j === cr.length - 1 });
+        B.color(C.trim); for (let j = 0; j < cr.length - 1; j++) { const a = cr[j], b = cr[j + 1]; B.push().translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.05, 0.03).rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0])); B.box(0, 0, 0, Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.02, 0.12, 0.44, { skip: ['bottom','nz','nx','px'] }); B.pop(); }
       }
       B.pop();
-      solid(rectRing(N, u0, u1, v0, v0 + D), 15);
+      inwardSolids(k,N,u0,u1,v0,v0+D,15,{pitch:4.8,stair:true});
       // cột cờ giữa sân trước dãy chính
       const fp = N.at((u0 + u1) / 2, v0 + D + 9);
       pole = { fp, M: B.M.slice() }; k.collider(fp[0], fp[1], 0.4);
@@ -517,11 +570,11 @@ export default {
         const Lb = face(B, N.at(u0, v0), N.at(u1, v0), N.out);
         const t1 = { y: 0, v0: 0.0, w: 2.9, h: 3.2, arch: 'seg', unit: false, depth: 1.8, cap: C.recess, inner: { v0: 0.05, w: 1.3, h: 2.6 } };
         const t2 = { y: 4.2, v0: 0.5, w: 3.3, h: 2.5, kind: 'casement', glass: C.teal, frame: 0.1, sill: false };
-        block(B, Lb, D, { color: C.wall, H: 8.6, bands: [4.0, 7.2], cornice: 1.2, roof: 'flat', parapet: 0.7, front: { bay: 3.9, margin: 0.4, floors: [t1, t2], pw: 0.45 }, ends: { bay: 3.4, margin: 0.8, floors: [t2] } });
+        block(B, Lb, D, { color: C.wall, H: 8.6, bands: [4.0, 7.2], cornice: 1.2, roof: 'flat', parapet: 0.7, front: { bay: 3.9, margin: 0.4, floors: [t1, t2], pw: 0.45 }, ends: { bay: 3.4, margin: 0.8, floors: [t2] }, context:k, inward:{id:'corner',floors:[0,4.2],top:8.6,pitch:3.9,depth:2.2} });
         // diềm ô chữ nhật khung trắng dưới phào (pano_037 h180)
         if (HI) { B.mat('stucco').color(C.trim); const nb = Math.round(Lb / 1.3); for (let i = 0; i < nb; i++) { const x = (i + 0.5) * Lb / nb; B.box(x, 7.65, 0.04, Lb / nb - 0.25, 0.42, 0.06, { skip: ['bottom', 'nz'] }); } }
         B.pop();
-        solid(rectRing(N, u0, u1, v0, v0 + D), 9.3);
+        inwardSolids(k,N,u0,u1,v0,v0+D,9.3,{pitch:3.9});
         lay.corner = { u0: +u0.toFixed(1), u1: +u1.toFixed(1) };
       }
     }
@@ -535,9 +588,9 @@ export default {
         const e3 = { y: 8.5, v0: 0.6, w: 3.9, h: 2.5, arch: 'seg', kind: 'casement', glass: C.glassG, key: true, frame: 0.16 };
         const g1 = { y: 0, v0: 0, w: 2.8, h: 3.4, arch: 'seg', unit: false, depth: 2.0, cap: C.recess, inner: { v0: 0.05, w: 1.3, h: 2.6 } };
         const g2 = { y: 4.3, v0: 0.8, w: 2.8, h: 2.7, arch: 'seg', unit: false, depth: 2.0, cap: C.recess, rail: true, inner: { v0: 0.95, w: 1.25, h: 1.9 } };
-        block(B, Lb, D, { color: C.wallE, H: 12.7, bands: [4.15, 8.35], cornice: 1.4, front: { bay: 5.6, margin: 0.5, floors: [e1, e2, e3], pw: 0.7 }, back: { bay: 4.2, margin: 0.5, floors: [g1, g2, { ...g2, y: 8.5 }] }, ends: { bay: 3.5, margin: 1.5, floors: [e2, e3] }, roof: { pitch: 0.42, over: 0.7 } });
+        block(B, Lb, D, { color: C.wallE, H: 12.7, bands: [4.15, 8.35], cornice: 1.4, front: { bay: 5.6, margin: 0.5, floors: [e1, e2, e3], pw: 0.7 }, back: { bay: 4.2, margin: 0.5, floors: [g1, g2, { ...g2, y: 8.5 }] }, ends: { bay: 3.5, margin: 1.5, floors: [e2, e3] }, roof: { pitch: 0.42, over: 0.7 }, context:k, inward:{id:'eastN',floors:[0,4.3],top:8.6,pitch:4.2,depth:2.2} });
         B.pop();
-        solid(rectRing(E, u0, u1, v0, v0 + D), 12.7);
+        inwardSolids(k,E,u0,u1,v0,v0+D,12.7,{pitch:4.2});
         lay.eastN = { u0: +u0.toFixed(1), u1: +u1.toFixed(1) };
       }
     }
@@ -550,7 +603,7 @@ export default {
         const a2 = { y: 4.5, v0: 0.3, w: 2.3, h: 3.4, arch: 'semi', unit: false, depth: 2.3, cap: C.recess, inner: { v0: 0.95, w: 1.2, h: 2.0 } };
         const w1 = { y: 0, v0: 0.8, w: 1.5, h: 2.7, kind: 'shutterOpen' };
         const w2 = { y: 4.5, v0: 0.9, w: 1.5, h: 2.6, kind: 'shutterOpen' };
-        block(B, Lb, D, { color: C.wallE, H: 9.0, bands: [4.35], cornice: 1.3, front: { bay: 3.7, margin: 0.5, floors: [a1, a2] }, back: { bay: 3.8, margin: 0.6, floors: [w1, w2] }, ends: { bay: 3.6, margin: 1.4, floors: [w1, w2] }, roof: { pitch: 0.42, over: 0.7 } });
+        block(B, Lb, D, { color: C.wallE, H: 9.0, bands: [4.35], cornice: 1.3, front: { bay: 3.7, margin: 0.5, floors: [a1, a2] }, back: { bay: 3.8, margin: 0.6, floors: [w1, w2] }, ends: { bay: 3.6, margin: 1.4, floors: [w1, w2] }, roof: { pitch: 0.42, over: 0.7 }, context:k, inward:{id:'eastS',floors:[0,4.5],top:9,pitch:3.8,depth:2.2} });
         // lan can tầng hiên (dải đặc thấp khung trắng ngang mỗi vòm lầu)
         B.mat('stucco').color(C.trim); B.box(Lb / 2, 4.5 + 0.55, 0.06, Lb - 1.0, 0.12, 0.14, { skip: ['bottom'] });
         // khối đầu hồi nhô (2 gian, đầu nam = trái nhìn từ phố) + trán tam giác
@@ -560,7 +613,7 @@ export default {
           B.color(C.trim); for (const [a, b] of [[[x0 - 0.15, y], [(x0 + x1) / 2, apex + 0.12]], [[(x0 + x1) / 2, apex + 0.12], [x1 + 0.15, y]]]) { B.push().translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.05, 0.15).rotateZ(Math.atan2(b[1] - a[1], b[0] - a[0])); B.box(0, 0, 0, Math.hypot(b[0] - a[0], b[1] - a[1]), 0.16, 0.8, { skip: ['bottom'] }); B.pop(); }
         }
         B.pop();
-        solid(rectRing(E, u0, u1, v0, v0 + D), 9.5);
+        inwardSolids(k,E,u0,u1,v0,v0+D,9.5,{pitch:3.8});
         lay.eastS = { u0: +u0.toFixed(1), u1: +u1.toFixed(1) };
       }
     }
@@ -572,9 +625,9 @@ export default {
         const Lb = face(B, Sx.at(u0, vF), Sx.at(u1, vF), Sx.n);
         const y1 = { y: 0, v0: 0.6, w: 1.5, h: 2.8, kind: seed % 2 ? 'shutterOpen' : 'shutterClosed' };
         const y2 = { y: 4.6, v0: 0.8, w: 1.5, h: 2.6, kind: 'shutterClosed' };
-        block(B, Lb, D, { color: C.wall, H, bands: [4.45], cornice: 1.2, front: { bay: 3.8, margin: 0.5, floors: [y1, y2] }, back: { bay: 4.5, margin: 0.8, floors: HI ? [{ ...y2, kind: 'casement', frame: 0, sill: false }] : [], pilasters: false }, ends: { bay: 4, margin: 1.5, floors: [y2] }, roof: { pitch: 0.42, over: 0.7 } });
+        block(B, Lb, D, { color: C.wall, H, bands: [4.45], cornice: 1.2, front: { bay: 3.8, margin: 0.5, floors: [y1, y2] }, back: { bay: 4.5, margin: 0.8, floors: HI ? [{ ...y2, kind: 'casement', frame: 0, sill: false }] : [], pilasters: false }, ends: { bay: 4, margin: 1.5, floors: [y2] }, roof: { pitch: 0.42, over: 0.7 }, context:k, inwardFront:{id:seed===1?'south':'west',floors:[0,4.6],top:H,pitch:3.8,depth:2.2} });
         B.pop();
-        solid(rectRing(Sx, u0, u1, vb, vF), H);
+        inwardSolids(k,Sx,u0,u1,vb,vF,H,{pitch:3.8});
       };
       yard(Sd, 17.5, Sd.L - 14, 1.0, 11, 9.4, 1);
       yard(W, 17, W.L - 15, 1.0, 11, 9.4, 2);
@@ -588,12 +641,28 @@ export default {
       else B.bufs.set(key,src);
       if(S.custom.has(src.mk))B.custom.set(src.mk,S.custom.get(src.mk));
     }
+    B.tris+=S.tris;S.tris=0;
     S.bufs.clear();
+    // Preserve every old atlas texel while adding the original campus pages.
+    const campusAtlasVertices=new Set();
+    for(const f of B.nqCampusFeatures||[])for(const r of f.ranges)if(r.key==='sign_thptnq|core')for(let i=r.vertexStart;i<r.vertexStart+r.vertexCount;i++)campusAtlasVertices.add(i);
+    for(const b of B.bufs.values())if(b.mk==='sign_thptnq')for(let i=1;i<b.u.length;i+=2)if(!campusAtlasVertices.has((i-1)/2))b.u[i]=(2+b.u[i])/3;
     const { fp, M } = pole, bk = B.bk; B.push(); B.M = M; B.bk = 'core';
-    flagpole(B, fp[0], fp[1], 0, 11); B.pop(); B.bk = bk;
+    campusFeature(B,'flagpole','pole',()=>flagpole(B, fp[0], fp[1], 0, 11),{height:11,radius:.4}); B.pop(); B.bk = bk;
+    const campus=buildCampus(k,B,N);
+    // NQ's optional yard cloth adapter discovers the landmark cloth at the end
+    // of this flat index buffer. Keep that existing contract after the campus
+    // adds its clock, treads and furniture; vertices/materials stay unchanged.
+    const poleFeature=campus.features.find(f=>f.kind==='pole');
+    for(const r of poleFeature.ranges){
+      const buffer=B.bufs.get(r.key),end=r.start+r.count;
+      const poleIndices=buffer.i.splice(r.start,r.count);buffer.i.push(...poleIndices);
+      for(const f of campus.features)for(const other of f.ranges)if(other!==r&&other.key===r.key&&other.start>=end)other.start-=r.count;
+      r.start=buffer.i.length-r.count;
+    }
     lay.solids = solids.length; lay.ins = { N: +wN0.toFixed(2), E: +wE0.toFixed(2) };
     k.log('layout', JSON.stringify(lay));
-    return { layout: lay };
+    return { layout: lay, campus };
   },
 };
 

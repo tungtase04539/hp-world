@@ -1,9 +1,13 @@
 // NX122 — UBND thành phố, mét thật; NYAf đăng ký và gỡ block legacy SAU khi nó dựng.
 // Mặt tiền thuộc địa vàng/kem, mansard đá xám, đồng hồ; cờ trơn, không huy hiệu.
-import { HI, hipRoof, clockFace } from './kit.js';
+import { HI, hipRoof, clockFace, signMaterial } from './kit.js';
 import { obbOf } from './index.js';
 import { LM_POLY } from '../landmark_polys.js';
 import { LM_FACE } from '../mapdata.js';
+import LANDMARK_CONTENT from '../../content/v2/ui/landmark_labels.json' with { type: 'json' };
+import { contentTable, contentText } from '../shared/ui_text.js';
+
+const LANDMARK_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
 
 const WALL = 0xe6cd7e, TRIM = 0xf4efe2, SLATE = 0x737c84, IRON = 0x23282c;
 const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
@@ -200,8 +204,7 @@ export function build(k) {
     }
   }
 
-  const signName = { vi: 'ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', en: 'HAI PHONG CITY PEOPLE’S COMMITTEE' };
-  B.use('sign', k.sign(signName.vi, { sub: signName.en, w: 2048, h: 128, bg: '#e6cd7e', fg: '#584e38', border: '', serif: false }));
+  B.use('sign', signMaterial(contentText(LANDMARK_LABELS, 'ubnd', 'vi'), { sub: contentText(LANDMARK_LABELS, 'ubnd', 'en'), w: 2048, h: 128, bg: '#e6cd7e', fg: '#584e38', border: '', serif: false }));
   // Above the 9m poles as well as their 8.8m flags; retain the street stations.
   B.color(0xffffff).quad([cx - 10.5, 9.5, zf + .22], [cx + 10.5, 9.5, zf + .22], [cx + 10.5, 10.8, zf + .22], [cx - 10.5, 10.8, zf + .22], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   return {
