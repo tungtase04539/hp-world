@@ -13,19 +13,8 @@ const fixture = JSON.parse(await fs.readFile(new URL('./fixtures/nqocq3_witnesse
 const required = (module, key) => { assert.equal(typeof module[key], 'function', 'required BASE verifier: ' + key); return module[key]; };
 
 test('NQOCQ3 identity-mask program preserves data despite the game unlit exposure multiplier', async () => {
-  let html;
-  if (process.env.NQOCQ3_TEST_BASE) {
-    assert.match(process.env.NQOCQ3_TEST_BASE, /^[a-f0-9]{40}$/);
-    const { execFileSync } = await import('node:child_process');
-    html = execFileSync('git', ['show', process.env.NQOCQ3_TEST_BASE + ':tools/char/nqocq2/preview.html'],
-      { cwd: new URL('../..', import.meta.url), timeout: 30000, encoding: 'utf8' });
-  } else {
-    try { html = await fs.readFile(new URL('../../tools/char/nqocq3/preview.html', import.meta.url), 'utf8'); }
-    catch (e) {
-      if (e.code !== 'ENOENT') throw e;
-      html = await fs.readFile(new URL('../../tools/char/nqocq2/preview.html', import.meta.url), 'utf8');
-    }
-  }
+  const { readPreviewHtml } = await import('./nqocq3_preview_input.mjs');
+  const html = await readPreviewHtml();
   const THREE = { MeshBasicMaterial: class { constructor(options) { Object.assign(this, options); } onBeforeCompile() {} } };
   const source = html.match(/^function identityMaskMaterial\(labelMap, side\) \{[\s\S]*?^\}/m)?.[0];
   let material;

@@ -1,3 +1,12 @@
+## 2026-11-15 CIFIX94 — khai báo đầu vào Git tùy chọn của NQOCQ3
+
+- `NQOCQ3_TEST_BASE` là đầu vào Git tường minh, không phải lý do skip: SHA sai định dạng hoặc thiếu blob phải hỏng ở cả hai chế độ strict. Đặt việc đọc preview trong helper Node-only có import tĩnh `gitHas` từ `tests/helpers/env_gate.mjs`, rồi import động helper sau register; giữ mặc định preview NQOCQ3 và fallback ENOENT sang NQOCQ2.
+- Base hiện tại còn finding Chrome GFX2FIXa độc lập; khai báo `pathHas` và kiểm executable thật đóng finding này mà không skip hoặc thay assertion GPU.
+
+- Chụp selection sau khi test đã cleanup reporter/fixture scratch: selector tính cả tệp untracked còn sống trong worktree. Không chạy `--json` song song với ca đang tạo reporter trong `jobs-out`; lấy lại selection sạch trước `--run`.
+
+- E10 quét cả helper được test import; chỉ chuyển `git show` ra khỏi test mà không khai báo hợp đồng vẫn sai. Regression `tests/cifix94_nqocq3_input_contract.test.mjs` chạy census thật, bỏ khai báo/thêm pin ngoài qua read overlay để chứng minh vẫn bị bắt, kiểm đủ chín assertion chất lượng không skip và giữ chất lượng đỏ của preview lịch sử. Không sửa rule/allowance/oracle để chữa finding. Xem `docs/CIFIX94_REPORT.md`.
+
 ## 2026-11-15 CIFIX92 — audit Lạch Tray chạy được trong CI Linux
 
 - Hai audit canvas/worker LTSTADEXT từng ép ANGLE Metal và ghim GPU Apple ngay trong test CI hp-box Linux, nên không tạo được WebGL context. Mặc định nay dùng Chromium/SwiftShader để kiểm pixel, draw count, module worker và IndexedDB thật; báo rõ backend, không dùng số đó chứng nhận GPU/perf. `--raster --gpu` / `--worker --gpu` (API `{native:true}`) giữ lease GPU, Metal trên Mac và từ chối renderer phần mềm hoặc thiếu tên; capture/perf native giữ nguyên.
