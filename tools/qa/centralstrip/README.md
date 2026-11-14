@@ -20,7 +20,7 @@ Road-marking hashes cover all 61 rendered `roads_*` buffer geometries.
 
 `native.mjs --base <base-tree> --out <evidence-dir> --stage <stage>` owns ephemeral
 servers and one lease from the existing GPU lock. Stages are `base`, `final`,
-`perf`, `noise`, `mobile`, and `sheets`. `final`/`sheets` require
+`perf`, `noise`, `mobile`, `shelter`, and `sheets`. `final`/`sheets` require
 `--photos <private-attached-PHOTOREF-directory>`. Camera definitions belong in
 `<evidence-dir>/cameras.json`. The tool refuses software GPU identities and
 runtime source changes during paired measurements. `perf_summary.py` applies

@@ -108,6 +108,28 @@ try{
     row.inventory=await inventory(g.pg);report.runs.push(row);flush();await g.pg.evaluate(()=>__centralstripSetPaused(true));
    }
    for(const g of Object.values(pages))await g.ctx.close();
+  }else if(stage==='shelter'){
+   const row={tier,modes:[]},v={id:'shelter',eye:[-25,25,1.7],target:[-31.74,19.58,1.5],viewport:[1448,1086]};report.runs.push(row);
+   for(const on of [false,true]){
+    const g=await boot(browser,final.origin,tier,on);
+    if(on){
+     await g.pg.locator('.v2-origin [data-origin-focus="start"]').waitFor({state:'visible',timeout:45000});
+     await g.pg.locator('.v2-origin [data-origin-focus="start"]').click();
+     const accept=g.pg.locator('.v2-origin-confirm [data-origin-focus="accept"]');
+     await g.pg.waitForTimeout(250);if(await accept.isVisible())await accept.click();
+     await g.pg.waitForFunction(()=>!document.querySelector('.v2-origin')?.getClientRects().length,null,{timeout:30000});
+     await g.pg.waitForFunction(()=>!!__hp.scene.getObjectByName('g15-street'),null,{timeout:30000});
+    }
+    const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(2000);
+    const roof=await g.pg.evaluate(()=>{
+     const hp=__hp,T=hp.THREE,c=Math.cos(-1.52),s=Math.sin(-1.52),gy=hp.world.groundHeightNoDeck(-31.74,19.58);let area=0,triangles=0;const points=[];
+     hp.scene.updateMatrixWorld(true);hp.scene.traverse(m=>{if(!m.isMesh||!m.geometry||!(m.userData.gfxSys==='street'||m.name.startsWith('centralstrip_')))return;const P=m.geometry.attributes.position,I=m.geometry.index?.array||Array.from({length:P.count},(_,i)=>i);for(let i=0;i<I.length;i+=3){const p=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(P,I[i+j]).applyMatrix4(m.matrixWorld)),q=p.map(p=>{const x=p.x+31.74,z=p.z-19.58;return [x*c-z*s,p.y-gy,x*s+z*c];});if(q.every(p=>Math.abs(p[0])<2.15&&Math.abs(p[2])<.95&&p[1]>2.35&&p[1]<2.85)){const cross=new T.Vector3().subVectors(p[1],p[0]).cross(new T.Vector3().subVectors(p[2],p[0]));if(cross.y>0){area+=cross.length()/2;triangles++;points.push(...q);}}}});
+     return {topArea:area,topTriangles:triangles,width:points.length?Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0])):0,depth:points.length?Math.max(...points.map(p=>p[2]))-Math.min(...points.map(p=>p[2])):0,originModalVisible:!!document.querySelector('.v2-origin')?.getClientRects().length};
+    });
+    const shot='shelter-'+(on?'ON':'OFF')+'-T'+tier+'.png';await g.pg.screenshot({path:path.join(E,shot)});
+    row.modes.push({on,identity:g.identity,annotation,roof,inventory:await inventory(g.pg),shot,errors:g.errors,warnings:g.warnings});flush();await g.ctx.close();
+   }
+   flush();
   }else if(stage==='mobile'){
    const g=await boot(browser,final.origin,tier,false,true),row={tier,kind:'final',identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
    for(const id of ['N014','N155']){const v={...cameras.views.find(v=>v.id===id),viewport:[390,844]},annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const shot='mobile-T1-'+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id,annotation,shot});}
