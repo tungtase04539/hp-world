@@ -122,11 +122,11 @@ test('NQ15 latestLines and groupByKhoa consume merged local and remote rows',gat
   assert.equal(groupByKhoa(module.mergeEntries([local('wall')],[local('wall','other')]))[0].marks.length,2);f.sync.dispose();
 });
 
-test('NQ15 net.nqBoard has offline, authenticated online, timeout and no-throw behavior',gate,async()=>{
+test('NQ15 net.nqBoardApi has offline, authenticated online, timeout and no-throw behavior',gate,async()=>{
   // Exercise the real method with its actual closure names, without starting the
   // unrelated multiplayer worker/UI lifecycle.
   const source=fs.readFileSync(new URL('../../js/net/net.js',import.meta.url),'utf8');
-  const match=/async nqBoard\(method='GET', body, query=''\) \{([\s\S]*?)\n    \},/.exec(source);assert.ok(match);
+  const match=/async nqBoardApi\(method='GET', body, query=''\) \{([\s\S]*?)\n    \},/.exec(source);assert.ok(match);
   let fetches=0,accesses=0,fail=false,accessFail=false;
   const fetch=async(url,options)=>{fetches++;assert.equal(url,'http://fixture.invalid/v1/nq/board?surface=board');assert.equal(options.headers.authorization,'Bearer fixture-only');assert.ok(options.signal instanceof AbortSignal);if(fail)throw Error('network');return {ok:true,json:async()=>({enabled:true,entries:[]})};};
   const session={ensureAccess:async()=>{accesses++;if(accessFail)throw Error('access');return {ok:true,token:'fixture-only'};}};
@@ -180,7 +180,7 @@ function host({tier=1, at=Date.parse('2026-11-20T07:31:00+07:00'), role='alumni'
   const values=new Map(), storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
   if(role)storage.setItem('hp3d.nq.role.v1',JSON.stringify({role,khoa:role==='alumni'?'1990–1993':undefined,at}));
   const player=makeHumanoid({shirt:0xffffff,shorts:0x253853,hat:null,backpack:null});
-  const game={tier,scene:new THREE.Scene(),player,hooks,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},world:{colliders:[]},net:{nqBoard:async()=>({ok:true,data:{enabled:false,entries:[]}}),social:{trust:()=>({caps:{freeSay:true,readFree:true}})}},
+  const game={tier,scene:new THREE.Scene(),player,hooks,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},world:{colliders:[]},net:{nqBoardApi:async()=>({ok:true,data:{enabled:false,entries:[]}}),social:{trust:()=>({caps:{freeSay:true,readFree:true}})}},
     ui:{toast:text=>toasts.push(text)},releaseKeys(){},dismountNow(){this.pState.mounted=null;},
     place(x,z,yaw){Object.assign(this.pState.pos,{x,z});this.pState.yaw=yaw;},
     interior:{get active(){return !!adapter;},transition:async fn=>fn(),adopt:value=>{adapter=value;}}};
@@ -202,12 +202,12 @@ const installModule=await import('../../js/nq/index.js');
 const settle=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmediate(resolve));};
 async function installation({search='?nq2011=1&nq2011sync=1',enabled=true,noNet=false,rows=[],setup=()=>{},loadSync,waitReady=true}={}) {
   const h=host(), calls=[];
-  h.game.net={online:true,social:{trust:()=>({caps:{freeSay:true,readFree:true}})},nqBoard:async(method,body,query)=>{
+  h.game.net={online:true,social:{trust:()=>({caps:{freeSay:true,readFree:true}})},nqBoardApi:async(method,body,query)=>{
     calls.push({method,body,query});
     return method==='GET'?{ok:true,data:{enabled,entries:rows.filter(row=>query==='?surface='+row.surface)}}:
       {ok:true,data:{enabled:true,entry:publicRow(body.surface,String(calls.length),{kind:body.kind,tpl:body.tpl??null,text:body.text??null,sig:body.sig??null,khoa:body.khoa??null,at:h.now(),day:vnDay(h.now())})}};
   }};
-  if(noNet)delete h.game.net.nqBoard;
+  if(noNet)delete h.game.net.nqBoardApi;
   setup(h);
   const api=await installModule.installNq(h.game,{win:h.win,doc:h.doc,storage:h.storage,now:h.now,THREE,AudioContext:null,search,...(loadSync===undefined?{}:{loadSync})});
   if(waitReady)await api.ready;await settle();
@@ -237,7 +237,7 @@ test('NQ15 installNq wall bus and direct sync share one POST',gate,async()=>{
   }finally{await f.dispose();}
 });
 test('NQ15 installNq kill switch and missing net stay inert',gate,async()=>{
-  for(const options of [{search:'?nq2011=1&nq2011sync=0'},{noNet:true},{setup:h=>h.game.net.nqBoard={}}]){
+  for(const options of [{search:'?nq2011=1&nq2011sync=0'},{noNet:true},{setup:h=>h.game.net.nqBoardApi={}}]){
     let loads=0;
     const f=await installation({...options,loadSync:async()=>{loads++;return module;}});
     try{await classroom(f.api);const action=f.api.state().actions.find(row=>row.act==='write_board');await act(f.api,action.id);f.h.submit(f.h.nodes().find(node=>node.tagName==='FORM'));await settle();assert.equal(f.calls.length,0);assert.equal(loads,0);}

@@ -48,7 +48,9 @@ export function toast(msg, ms = 2600, {priority,...presentation} = {}) {
   enqueueNotice('toast',msg,ms,safety?100:20,presentation);
 }
 
-export function banner(msg, ms = 3400) {
+export function banner(msg, ms = 3400) { return notice(msg, ms); }
+
+export function notice(msg, ms = 3400) {
   document.dispatchEvent(new Event('hp:hud-wake'));
   enqueueNotice('banner',msg,ms,20);
 }

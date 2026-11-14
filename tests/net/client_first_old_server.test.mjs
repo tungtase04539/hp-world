@@ -50,7 +50,7 @@ function setup(opts = {}) {
     calls.push({ path, body });
     return opts.handle(path, body);
   };
-  const ui = { toasts: [], banners: [], toast(msg, ms) { this.toasts.push({ msg, ms }); }, banner(msg, ms) { this.banners.push({ msg, ms }); }, registerModal() { }, isAnyModalOpen() { return false; } };
+  const ui = { toasts: [], banners: [], toast(msg, ms) { this.toasts.push({ msg, ms }); }, notice(msg, ms) { this.banners.push({ msg, ms }); }, registerModal() { }, isAnyModalOpen() { return false; } };
   const cfg = { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false };
   const net = createNet({
     cfg, ui, tier: 0, i18n: { t, tf, onLangChange },

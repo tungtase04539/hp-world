@@ -32,7 +32,7 @@ function host(storage, request) {
     pState: {pos: {...SITE.yard.centre, y: 2}, yaw: 0},
     hooks: {on: (_type, fn) => hook(fn), addInteraction: hook},
     interior: {active: false, adopt() {}, transition: async fn => fn()},
-    net: {online: true, nqBoard: request, social: {trust: () => ({caps: {freeSay: false, readFree: false}})}}};
+    net: {online: true, nqBoardApi: request, social: {trust: () => ({caps: {freeSay: false, readFree: false}})}}};
   return {game, win, doc, hooks, restore: () => Object.assign(globalThis, previous)};
 }
 

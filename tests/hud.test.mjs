@@ -66,27 +66,8 @@ test('HUD release policy accepts proven content and rejects unresolved network s
   // sinks are proved, these exact refusals are required, not release exceptions.
   // All other files below must still have zero content-policy errors.
   // Positions are deliberately not pinned (net.js edits shift lines); the multiset of refusal reasons is.
-  const networkRefusals = [
-    "Unresolved binding band",
-    "Unresolved binding band",
-    "Unsupported syntax AwaitExpression",
-    "Dynamic concatenation in text flow",
-    "Reassigned binding txt",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported syntax AwaitExpression",
-    "Dynamic concatenation in text flow",
-    "Reassigned binding txt",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-    "Unsupported call in text flow",
-  ].sort();
+  // TXP2b: the ui.notice/setAgeGroup rewrites removed every net.js refusal; a new one must be proved or rewritten.
+  const networkRefusals = [];
   const refusalReasons = errors => errors.map(e=>{const m=/^js\/net\/net\.js:\d+:\d+: source-context: (.*)$/.exec(e);return m?m[1]:e}).sort();
   for(const file of ['index.html','js/main.js','js/ui.js','js/minigame.js','js/net/net.js','js/ui/account.js','js/ui/chat.js','js/dot3q.js','js/demo.js','js/map2/index.js','js/map2/render.js','js/ui/game-hud.js','js/ui/hud-pc.js','js/ui/hud-state.js','css/game-ui.css','assets/uikit/avatars/male.svg','assets/uikit/avatars/female.svg']){
     const src=fs.readFileSync(file,'utf8'),release=releaseText(file,src);

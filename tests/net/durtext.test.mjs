@@ -172,7 +172,7 @@ function setupNet() {
     if (path === '/v1/join') return respond(200, { ticket: 'tk', spawnHint: { x: 0, z: 0, yaw: 0 }, serverTime: 0 });
     return respond(404, { error: 'not_found' });
   };
-  const ui = { toasts: [], banners: [], toast() { }, banner() { }, registerModal() { }, isAnyModalOpen() { return false; } };
+  const ui = { toasts: [], banners: [], toast() { }, notice() { }, registerModal() { }, isAnyModalOpen() { return false; } };
   const cfg = { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false };
   const net = createNet({
     cfg, ui, tier: 0,

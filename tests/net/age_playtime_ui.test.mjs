@@ -151,7 +151,7 @@ function setup(opts = {}) {
   const ui = {
     toasts: [], banners: [],
     toast(msg, ms) { this.toasts.push({ msg, ms }); },
-    banner(msg, ms) { this.banners.push({ msg, ms }); },
+    notice(msg, ms) { this.banners.push({ msg, ms }); },
     registerModal() { }, isAnyModalOpen() { return false; },
   };
   const cfg = { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false };
@@ -256,7 +256,7 @@ test('hp3d.ageGate còn hạn: mở trang đã thấy lời chặn, không panel
   // tạo net mới trên cùng localStorage (mô phỏng tải lại trang)
   const net2 = createNet({
     cfg: { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false },
-    ui: { toast() { }, banner() { }, registerModal() { }, isAnyModalOpen() { return false; } }, tier: 0,
+    ui: { toast() { }, notice() { }, registerModal() { }, isAnyModalOpen() { return false; } }, tier: 0,
     i18n: { t, tf, onLangChange },
     input: { input: { isTouch: false }, releaseKeys() { }, onChatKey() { } },
     audioGesture() { },
@@ -277,7 +277,7 @@ test('hp3d.ageGate quá 24 giờ: bỏ khoá, hiện lại panel và hộp khai 
   globalThis.document = doc2;
   const net2 = createNet({
     cfg: { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false },
-    ui: { toast() { }, banner() { }, registerModal() { }, isAnyModalOpen() { return false; } }, tier: 0,
+    ui: { toast() { }, notice() { }, registerModal() { }, isAnyModalOpen() { return false; } }, tier: 0,
     i18n: { t, tf, onLangChange },
     input: { input: { isTouch: false }, releaseKeys() { }, onChatKey() { } },
     audioGesture() { },
@@ -416,7 +416,7 @@ test('hp3d.playtimeOver đã qua mốc: mở trang lại thì nút "Chơi một 
   globalThis.document = doc2;
   const net2 = createNet({
     cfg: { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false },
-    ui: { toast() { }, banner() { }, registerModal() { }, isAnyModalOpen() { return false; } }, tier: 0,
+    ui: { toast() { }, notice() { }, registerModal() { }, isAnyModalOpen() { return false; } }, tier: 0,
     i18n: { t, tf, onLangChange },
     input: { input: { isTouch: false }, releaseKeys() { }, onChatKey() { } },
     audioGesture() { },
