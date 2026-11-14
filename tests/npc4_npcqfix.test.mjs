@@ -27,6 +27,7 @@ function harness(tier, variedLooks = false) {
     return attachHelmet(group, ...args);
   };
   const run = new Function('THREE', 'tier', 'decoder', 'riderContacts', 'attachHelmet', 'policy', 'performance', 'variedLooks', `
+    ${section('// Shared NPC4 geometry ownership.', '// Public crowd controller;').replaceAll('export function ', 'function ')}
     const actors=[],riderActors=new Map(),riderPassengers=new Map(),trafficWalkers=new Map();
     const templates=new Map(),failures=new Set(),memoryDeferred=new Set(),root=new THREE.Group();
     const stats={modelLoads:0,modelFailures:0,near:0,mid:0,far:0,total:0};

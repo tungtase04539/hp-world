@@ -26,6 +26,7 @@ test('local QA can exercise actual tier 0 without changing renderer detection or
 function harness(tier) {
   const loaded=[],decoder={async loadAsync(url){const gltf=asset(url);loaded.push(gltf);return gltf;}};
   const run=new Function('THREE','tier','decoder','riderContacts','policy','attachHelmet',`
+    ${section('// Shared NPC4 geometry ownership.', '// Public crowd controller;').replaceAll('export function ', 'function ')}
     const actors=[],riderActors=new Map(),riderPassengers=new Map(),trafficWalkers=new Map();
     const templates=new Map(),failures=new Set(),memoryDeferred=new Set(),root=new THREE.Group();
     const stats={modelLoads:0,modelFailures:0},catalog={assets:Object.fromEntries(Array.from({length:8},(_,i)=>['P'+(i+1),{lite:'P'+(i+1),full:'P'+(i+1)}]))};

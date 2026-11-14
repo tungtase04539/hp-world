@@ -51,6 +51,7 @@ function asset(f, reframe = false) {
 function harness(f, { reframe = false, mixer = true, scale = 1 } = {}) {
   const tier = f.tier === 'full' ? 3 : 1;
   const run = new Function('THREE', 'tier', 'policy', 'makeAsset', `
+    ${section('// Shared NPC4 geometry ownership.', '// Public crowd controller;').replaceAll('export function ', 'function ')}
     const actors=[],riderActors=new Map(),riderPassengers=new Map(),trafficWalkers=new Map();
     const templates=new Map(),failures=new Set(),memoryDeferred=new Set(),root=new THREE.Group();
     const stats={near:0,modelLoads:0,modelFailures:0},catalog={assets:{}};

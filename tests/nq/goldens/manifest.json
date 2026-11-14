@@ -5,9 +5,9 @@
     "class": "outdoor",
     "w": 89,
     "h": 192,
-    "sha256": "d910ba1c260b13c2915c12bba12b1925bafb6b7b8908df80a96549f0e9aed449",
-    "bytes": 31534,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "9378fc2dc47327d771dfa70c8c5e8eb73df5da6fe9f11acaafc2ad0acd3302b0",
+    "bytes": 31525,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -16,9 +16,9 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "d452a27ebd695b06a9f6252b5bcc695e4dc273afa95bebca896cd7dd4128a27b",
-    "bytes": 16136,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "60a5d38e714914a9a778f13f7aea8cf8e229fcc4fefcb985d4de4e676c4d1b1e",
+    "bytes": 16133,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -27,9 +27,9 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "e84d9213f7d639dcfbbfcdd698eb9f6b8f7957718814ea57b6c52bb46be530d6",
-    "bytes": 22012,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "693c9ba3e4192c468bee74a4e398a9837ec6f04bac3cfdbc4b9c075b4d621491",
+    "bytes": 22047,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -38,9 +38,9 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "f9d391a46c09bf0aab432628cccd1bbf1d73619eb8bd3b26a1ba1896aead8e84",
-    "bytes": 28571,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "027586de421a84c4ef53410a927bce754e658c3d6b998ea4faff1870ce4b40c2",
+    "bytes": 28576,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -49,9 +49,9 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "209f68010d365fbeda10eac5222f5ebb7d16a2a9bd5339b5ee6e3a1834381b7e",
-    "bytes": 17959,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "0bcac943487bab2b053f4fc2430023b73040fe0252331efd1f4cefa671afd697",
+    "bytes": 17963,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -60,9 +60,9 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "39f7b7bfdb4253dd121235c8b8daed722d2dfa114ac3e2a6800300c00e8007f1",
-    "bytes": 19960,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "65151ae0de4788ed28d812d526cb56a7f9cc96dfe439f0771df0f6fd38b5682e",
+    "bytes": 20493,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -71,9 +71,9 @@
     "class": "outdoor",
     "w": 89,
     "h": 192,
-    "sha256": "0795326b24698bd6d94c279903aeb3331e3c6afc9236206e7148f2f9fe97118b",
-    "bytes": 29817,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "a6e1974a97ac3ee2093ba2414c5d558df2411bf82321dbba3ad39a3fd7f31aa0",
+    "bytes": 30638,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -82,9 +82,9 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "07c600b598cc6de482a243d860d8c945515946863e26a24772b6e35220a7cffe",
-    "bytes": 22819,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "586869df37afb0afec0c6aae3248de89ca496559884e25ccbf357def01aefe43",
+    "bytes": 22922,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -93,9 +93,9 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "07f747d55884cdf0befcf802d6970c09c36b2d31873039eafa6f35fe9be242b5",
-    "bytes": 25171,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "ae7fbe91a2f08374cda008de311feb9996cd3341b62caad125a29a019d29f217",
+    "bytes": 25130,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -104,9 +104,9 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "f9c9d261f67a7c46611c2e03068c46771d9d8c5e2c20b44cdaaedea9f4ad4581",
-    "bytes": 25008,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "a958c32086e53caccd9c4004a1335c583d3583a8f2516c0d003cd33f6ee97fce",
+    "bytes": 25027,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -115,9 +115,9 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "8922f122b248d9105f7ee7cf6e671cc856912ece867b648f609a7d18a604565f",
-    "bytes": 25038,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "711fa3ec723a29d2e13c98fada29a173a22fca79c05de3817e8efff5feb68574",
+    "bytes": 25045,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -126,9 +126,9 @@
     "class": "animated",
     "w": 89,
     "h": 192,
-    "sha256": "b2f4a1eee909ecc85eec44cc4e828166816163d7ccbf198121fb903e8be23fa5",
-    "bytes": 24962,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "ea0dad7b8f787da03b4e920cca80ee117a763519217da07f76fc988ff1584845",
+    "bytes": 24905,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -137,9 +137,9 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "dbe9a6c3195ac25a30334d3a136deaa4c7a73c9dd66be628203b78a2a714b43f",
-    "bytes": 45571,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "8c88adbefc73e6c62b4bfd170126b081a98568f2ee5e28a03fb10118ec2e3416",
+    "bytes": 45566,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -148,9 +148,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "e38f2074de5435d245b95add942248cce5ddb768bd2858a3bfd2398ac792205f",
-    "bytes": 16985,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "0cc6a4f9afd30694c003942c8a554c3a8201d44cb11b6faff3cf54f9c2c4dc89",
+    "bytes": 16998,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -159,9 +159,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "e6df577455027a5853a262e35c73170ce27b1939cb50988d945d3418bd34ac23",
-    "bytes": 21518,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "3f3155a74292a7f3f378358bd9060e45afecf437ec19402e6c04b29839822509",
+    "bytes": 21531,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -170,9 +170,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "594253a207ec7713c010371709070708be8f31077e2480d227def3a550eea36e",
-    "bytes": 33657,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "b37fc88df2e0c2edb1ae62b3abd2377000b26c4e29dabe59074a1c34e8953d5d",
+    "bytes": 33659,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -181,9 +181,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "eda384798e2b7040e844f03a8bf9a34e78c4f2f7d1de0bea525158c8d7707ae9",
-    "bytes": 16801,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "4cf148ce4ee1b7933fbebdb532ed4e0d90a2f7f729d094d3daf8b4f984f63623",
+    "bytes": 16834,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -192,9 +192,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "a209f0b6b37f0749c182f32234f3de2a7e2eb667ba070fc072d425a511c5f60c",
-    "bytes": 33057,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "ee9443aea474b8c002442759a97421ee2dea624af17ee496d2fda092db9cc31e",
+    "bytes": 33238,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -203,9 +203,9 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "c360589aafe4c97e56263a9f28f8d1ce32d90629a5b4bbaf088e1405b5fb4a10",
-    "bytes": 40381,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "490dadc5ac8338cd769e9217290647d11bbed09ef99b60b6efeaed2e82e97830",
+    "bytes": 40654,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -214,9 +214,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "ff8915e2b3ddefc83759d5357f0344de7c6d3b21b25fafe7469e35fd39383e8d",
-    "bytes": 15303,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "7b335f564b0087856ba69f9c60d285bc89ec6392608e14dd71482a4f073252d4",
+    "bytes": 15827,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -225,9 +225,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "c736eb54454d7bf0e0e71d00664a1b161fe7de145e8b2c66e53ca882d665bd65",
-    "bytes": 38824,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "a04cd257b17fb7c2df17ab38184efb196523f619f08facafb89b1c1085cd1023",
+    "bytes": 38822,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -236,9 +236,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "0d1812e1502cbb5e6ce027f66e5ae8e6bbec315df64d3614a6583c80c0e3db85",
-    "bytes": 38198,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "378c523a964d9ed26f69a702861f7ba75cacfcf5da6ab31aaa83b3654cc60841",
+    "bytes": 38144,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -247,9 +247,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "79170a6abc9221d5a9a0b5397eb8c3c80c6efb28d57c671780034008cb2b6e0b",
-    "bytes": 38059,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "03c2506394bef4846856e777ec4088cb507d3382e67b5b81ef400d8d10af0e1e",
+    "bytes": 38007,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -258,9 +258,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "ca60c4dd73b72c25c032c847a23b9c638491b8486179ad1a0a3b1cab9931ae6d",
-    "bytes": 38235,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "b8ec2179a639bba1e4e32e0f9dd386396f4063a9ec59ad9c851a505341d90408",
+    "bytes": 38173,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -269,9 +269,9 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "b53489cc4de75c8d2fa949ef01e9ca34c86f0fa16e455742b767ccfe67a629aa",
-    "bytes": 48583,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "f3923b486837a4c277b696870b609165f576a302a31dc8846b036e52c2a5082a",
+    "bytes": 48604,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -280,9 +280,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "8aafa2021fb15d5a3881fb1361fc7a0663fd3d4245f4c17b1dc89bde9ad348f5",
-    "bytes": 16362,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "3339351946618e6c9395fc5f2bc273614c0ae26dd0ebd238f426bdd3be571f48",
+    "bytes": 16378,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -291,9 +291,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "45e2d18a92570b33e4eb4284796edc55989e2553a1db0d04350afb9ded33fd78",
-    "bytes": 21955,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "0ab1e5f40e68eae6d7c86f71c8e2e4ea2c00b6bd6df16af375f443bf885d0b4f",
+    "bytes": 22005,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -302,9 +302,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "0a0b6d373748ce09bfe7588aeb7aa5c346e916a04b306b6e454ea3c5a4a9421a",
+    "sha256": "fe10f1f4f0f989d7ade82b9fbf9500b496c210d71cdd3a7e0e3244d76d5be753",
     "bytes": 34280,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -313,9 +313,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "7f6e1e8440d80c9327ef3214d612c0467011e15db21577516f4d50c6562f6334",
-    "bytes": 16885,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "f056f4795888c518f43e951c7142d9ce04bdebd47d334309fca023a68932c8af",
+    "bytes": 16905,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -324,9 +324,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "37d925bf2bb011c1d4689ca5e525a25d15b557fa71337c6789a3c78d27af57ec",
-    "bytes": 38638,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "bb5979f4dd604ad1f1bb69a8460b92c18e532d39e506f8f2b3e5947315ff60dd",
+    "bytes": 38842,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -335,9 +335,9 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "17875fa32914d5f89bc7150cbc30836de1301e4f210cbe7596b03d4e7bcdda70",
-    "bytes": 45924,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "ef855ad7cd24527059b0ecc911d51239909ce5549777552cd5763c18e4582a60",
+    "bytes": 46176,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -346,9 +346,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "7bb9de4f901f8085bb7a383d8f720ef563f1a8aaad385bf2e5d6e0f63123b091",
-    "bytes": 15097,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "680be765949896451eb337a19a5cd14f5c52e99c8bd53c8fa7462f49420f8cc2",
+    "bytes": 15957,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -357,9 +357,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "f848386aed4f4b5170bd8d3b66f410fd0f30cfc8977d18a156635930bb85430d",
-    "bytes": 43626,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "ebd40b6e78143bbc05ebda1726607b2bea186cb669ce36f6c511689fc0f4a32e",
+    "bytes": 43635,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -368,9 +368,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "b15622a0fc82c1759637f2281b7a42333e28a2c12a6d82d1e7e74268b8bfb5dd",
-    "bytes": 42474,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "acef5adb785555b06041ad762dcb863d641d20b4c7516d0a746889c7516dba54",
+    "bytes": 42406,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -379,9 +379,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "f15a195393194a24dead29a937a4205cee33e991a92b34a9bcfca8e948631935",
-    "bytes": 42438,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "dd7d64611a0a382dfec3ffd8895b12f2edbe22abfdf1ecd676d94ab0339af098",
+    "bytes": 42381,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -390,9 +390,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "c18e39c10bc0a8246f6b570044e2e11f9d17ec322efa2191eb43930693d9cd37",
-    "bytes": 42453,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "2a0f19e3ecb45f543f0c14e1e12217b9acdeb7a38ad58345124a3674a88caf54",
+    "bytes": 42425,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -401,9 +401,9 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "db5d5ac2ad67a85894732e56d2fb2997ea749f5b2089cf9eda5a53d816bd5c57",
-    "bytes": 48313,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "46573231064e41b244bb0bf301910231bae73616eca7e6cf52c75239f97c4b89",
+    "bytes": 48357,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -412,9 +412,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "026858a699cafccf57e644728eae3f7246bfbe977344c85bf637c50668aa11cb",
-    "bytes": 16370,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "09fd4265176b6d1aa895bce8483e5b1b7475d0faafd3e6d28968cc5053523ab1",
+    "bytes": 16374,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -423,9 +423,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "0866127a74497691aaa8929b10bbf05d2fc9155fb9d0f71a9237cee905bb3b12",
-    "bytes": 21968,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "5f52b638901b38b755f82f23cb9524d164609de4d0cf6a614aea3fe3947db67a",
+    "bytes": 21962,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -434,9 +434,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "30365829dfa0c75724e49a76355eb17d2123ab9beae21184bba99db51d90dabc",
-    "bytes": 34280,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "db1e353a910e94fec2da0e7cd40b00ab400d4dabb2bc8b8e2ee4bf4ebed8f694",
+    "bytes": 34287,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -445,9 +445,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "69cd702437cfed6ecc31de5441a41e1b17cbbf3fcb757ff4f62c3c73fba12c35",
-    "bytes": 16889,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "dfa3214187badbeb72e76212aabbf0e376d562c4bc9a4ce7d4c347e937ce1507",
+    "bytes": 16928,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -456,9 +456,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "1a2094314dab6065f7206594a208aded0af0c97ed93a4969aa4266b54ccf489a",
-    "bytes": 38266,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "5df31378a2ae8b742cc8ad3c59a52b83329357918f7a732bfeeee3c473b670d9",
+    "bytes": 38474,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -467,9 +467,9 @@
     "class": "outdoor",
     "w": 192,
     "h": 108,
-    "sha256": "9233f68c7126aa911c496dc7790ff0e30d1ae5e565fd0abae3bda297d8e89240",
-    "bytes": 46020,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "fcb171a7081cc431d6bbd395562a1407d3d6a25c98753a1887cbcea35438d053",
+    "bytes": 46229,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -478,9 +478,9 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "7bb9de4f901f8085bb7a383d8f720ef563f1a8aaad385bf2e5d6e0f63123b091",
-    "bytes": 15097,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "680be765949896451eb337a19a5cd14f5c52e99c8bd53c8fa7462f49420f8cc2",
+    "bytes": 15957,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -489,9 +489,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "012fac4f0e64281798f4b5dc67634d3c889616dc2ec7bd50ed8e8b5abcb85aa1",
-    "bytes": 44231,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "0c1d0413db844bcf5f088924c37f8ee868439b1d54732111ef9d68443c87e230",
+    "bytes": 44357,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -500,9 +500,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "342112172185c4bdc6369298b42cda4a2c49114541231a2526f8aca3d0f7eecf",
-    "bytes": 42306,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "8e5b76d5eabf43bea6933b04db6ef59ea9f3e9eaddb6418e3f4e1dba47c734eb",
+    "bytes": 42261,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -511,9 +511,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "3c70ba3e2cb42b0a48e91eeecb5264e47b22e226720ba0fb7ab91f24f4cb8465",
-    "bytes": 42283,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "be8b8403669a549487e89d07333b9f4626982157514f0bfb652c615c2272e9b2",
+    "bytes": 42311,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   },
   {
@@ -522,9 +522,9 @@
     "class": "animated",
     "w": 192,
     "h": 108,
-    "sha256": "592838119b29acfe59e27aad4ea370afc0fbb63d63e258c118743913837d5604",
-    "bytes": 42342,
-    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "sha256": "d1be00b25de901f0977d10172d8ec9268def519c491256cf55efc694476fa30a",
+    "bytes": 42368,
+    "assetsSha": "23545943032b3dbdb0c66c1fcd4019b8ca086d08",
     "bootErrors": 0
   }
 ]

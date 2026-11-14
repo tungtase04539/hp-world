@@ -218,7 +218,7 @@ test('NX300: division and unrelated literals do not conceal real declarations', 
 
 test('NX300: actual client pin and part size remain unchanged without importing client modules', () => {
   assert.equal(parseAssetsSha(readFileSync(new URL('../../js/assets.js', import.meta.url), 'utf8')),
-    '0120be106238e95d8db230ce960061a1defa15ec');
+    '23545943032b3dbdb0c66c1fcd4019b8ca086d08');
   assert.equal(parseGlbPartBytes(readFileSync(new URL('../../js/glbparts.js', import.meta.url), 'utf8')),
     24 * 1024 * 1024);
 });

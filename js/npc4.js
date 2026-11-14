@@ -46,6 +46,128 @@ function alignSoles(a) {
   if (Number.isFinite(lowest)) model.position.y += Math.max(-.08, Math.min(.08, a.y - lowest));
 }
 
+// Shared NPC4 geometry ownership. Only geometry/attribute references live here.
+const npc4GeometrySources = new WeakMap(), npc4GeometryUsers = new WeakMap();
+const npc4GeometryAttributes = g => [g.index, ...Object.values(g.attributes), ...Object.values(g.morphAttributes).flat()].filter(Boolean);
+// r186 registers this listener before uploading, including compile/hidden-material
+// paths which never call onBeforeRender/onBeforeShadow. Read it; never register
+// a source or patch Three. A drawn callback alone is not an upload census.
+const npc4GeometryRegistrations = g => (g._listeners?.dispose ?? []).filter(fn => fn.name === 'onGeometryDispose');
+function npc4DetachShared(g, state) {
+  const saved = { index: null, attributes: [], morphs: [] };
+  if (state.shared.has(g.index)) { saved.index = g.index; g.setIndex(null); }
+  for (const [name, attribute] of Object.entries(g.attributes)) if (state.shared.has(attribute)) {
+    saved.attributes.push([name, attribute]); g.deleteAttribute(name);
+  }
+  for (const [name, attributes] of Object.entries(g.morphAttributes)) if (attributes.every(a => state.shared.has(a))) {
+    saved.morphs.push([name, attributes]); delete g.morphAttributes[name];
+  }
+  return saved;
+}
+function npc4AliasGeometry(record, attributes) {
+  const present = new Set(npc4GeometryAttributes(record.g));
+  let serial = 0;
+  for (const attribute of attributes) {
+    if (present.has(attribute)) continue;
+    let name; do { name = '__npc4Retired' + serial++; } while (record.g.hasAttribute(name));
+    record.g.setAttribute(name, attribute); present.add(attribute);
+  }
+}
+function npc4FlushGeometry(state) {
+  if (!state.evicting || state.users.size || state.disposed) return;
+  state.disposed = true;
+  for (const record of state.owners) { record.dispose.call(record.g); record.retained.clear(); }
+  state.owners.clear();
+  state.source.dispose();
+}
+function npc4EvictGeometry(g) {
+  const state = npc4GeometrySources.get(g);
+  if (!state) { g.dispose(); return; }
+  state.evicting = true; npc4FlushGeometry(state);
+}
+function npc4RetainedBytes(scene) {
+  const seen = new Set(); let bytes = 0;
+  scene.traverse(o => {
+    const state = npc4GeometrySources.get(o.geometry);
+    if (!state || state.disposed) return;
+    for (const record of [...state.users, ...state.owners]) {
+      if (!record.released && !record.retained.size) continue;
+      const current = record.released ? [] : npc4GeometryAttributes(record.g);
+      const candidates = record.released ? npc4GeometryAttributes(record.g) : record.retained;
+      for (const attribute of candidates) {
+        if (state.shared.has(attribute) || current.includes(attribute)) continue;
+        const buffer = attribute.isInterleavedBufferAttribute ? attribute.data : attribute;
+        if (!seen.has(buffer)) { seen.add(buffer); bytes += buffer.array.byteLength; }
+      }
+    }
+  });
+  return bytes;
+}
+export function npc4ShareGeometry(src, own = []) {
+  let state = npc4GeometrySources.get(src);
+  if (!state || state.disposed) {
+    state = { source: src, shared: new Set(npc4GeometryAttributes(src)), users: new Set(), owners: new Set(), evicting: false, disposed: false };
+    npc4GeometrySources.set(src, state);
+  }
+  if (state.evicting || state.disposed) throw new Error('npc4 source already evicted');
+  const g = new THREE.BufferGeometry(), privateNames = new Set(own), shared = [];
+  g.setIndex(privateNames.has('index') ? src.index?.clone() ?? null : src.index);
+  if (src.index && !privateNames.has('index')) shared.push('index');
+  for (const [name, attribute] of Object.entries(src.attributes)) {
+    g.setAttribute(name, privateNames.has(name) ? attribute.clone() : attribute);
+    if (!privateNames.has(name)) shared.push(name);
+  }
+  for (const [name, attributes] of Object.entries(src.morphAttributes)) {
+    g.morphAttributes[name] = privateNames.has(name) ? attributes.map(a => a.clone()) : attributes;
+    if (!privateNames.has(name) && !shared.includes(name)) shared.push(name);
+  }
+  g.morphTargetsRelative = src.morphTargetsRelative;
+  g.groups = src.groups.map(group => ({ ...group })); g.drawRange = { ...src.drawRange };
+  g.name = src.name; g.userData = { ...structuredClone(src.userData), npc4Shared: shared, npc4Released: false };
+  g.boundingBox = src.boundingBox?.clone() ?? null; g.boundingSphere = src.boundingSphere?.clone() ?? null;
+  const record = { g, state, dispose: g.dispose, released: false, retained: new Set() };
+  state.users.add(record); npc4GeometryUsers.set(g, record);
+  g.dispose = () => {
+    if (record.released) return;
+    if (npc4GeometryRegistrations(g).length) {
+      // Helmet fitting reuses this registered geometry after replacing its
+      // position/tangent. Keep its registration and outgoing private uploads
+      // until final release; they become aliases only after it stops drawing.
+      for (const attribute of npc4GeometryAttributes(g)) if (!state.shared.has(attribute)) record.retained.add(attribute);
+      return;
+    }
+    const saved = npc4DetachShared(g, state);
+    try { record.dispose.call(g); }
+    finally {
+      if (saved.index) g.setIndex(saved.index);
+      for (const [name, attribute] of saved.attributes) g.setAttribute(name, attribute);
+      for (const [name, attributes] of saved.morphs) g.morphAttributes[name] = attributes;
+    }
+  };
+  return g;
+}
+export function npc4ReleaseGeometry(g) {
+  const record = npc4GeometryUsers.get(g);
+  if (!record) { g.dispose(); return; }
+  if (record.released) return;
+  const { state } = record;
+  record.released = true; g.userData.npc4Released = true; state.users.delete(record);
+  const registrations = npc4GeometryRegistrations(g);
+  npc4DetachShared(g, state); npc4AliasGeometry(record, record.retained);
+  const needsOwner = registrations.some(fn => ![...state.owners].some(owner => npc4GeometryRegistrations(owner.g).includes(fn)));
+  if (needsOwner) {
+    // Never render this retired geometry. Include every immutable attribute
+    // and index even when its last actor had private hair/helmet positions.
+    npc4AliasGeometry(record, state.shared); state.owners.add(record);
+  } else { record.dispose.call(g); record.retained.clear(); }
+  npc4FlushGeometry(state);
+}
+function npc4ObserveGeometry(mesh) {
+  const beforeRender = mesh.onBeforeRender, beforeShadow = mesh.onBeforeShadow;
+  mesh.onBeforeRender = function(...args) { beforeRender.apply(this, args); const record = npc4GeometryUsers.get(this.geometry); if (record) record.mainRendered = true; };
+  mesh.onBeforeShadow = function(...args) { beforeShadow.apply(this, args); const record = npc4GeometryUsers.get(this.geometry); if (record) record.shadowRendered = true; };
+}
+
 // Public crowd controller; main retains ?npc4=0 for QA comparisons.
 export async function createNpc4({ scene, world, footprints, points, named, tier, radius, features = {}, greet = () => {}, onEnabled = () => {} }) {
   // NPC80 owns its reusable rigs and reserves its share through our budget.
@@ -441,7 +563,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])for(const v of Object.values(m))if(v?.isTexture&&!textures.has(v)){textures.add(v);const im=v.image;texture+=(im?.width??0)*(im?.height??0)*4*(v.generateMipmaps?4/3:1);}});
     return {texture:Math.ceil(texture),geometry};
   }
-  const resident = () => [...templates.values()].reduce((a,v)=>({texture:a.texture+v.npcMemory.texture,geometry:a.geometry+v.npcMemory.geometry}),{texture:Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry:0});
+  const resident = () => [...templates.values()].reduce((a,v)=>({texture:a.texture+v.npcMemory.texture,geometry:a.geometry+v.npcMemory.geometry+npc4RetainedBytes(v.scene)}),{texture:Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry:0});
   const templateKey = a => a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);
   const sourceInUse=key=>actors.some(other=>other.modelSourceKey===key&&other.model)||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>other.modelSourceKey===key&&other.model);
   async function requestBase(a) {
@@ -596,7 +718,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     a.ownedGeometries = lodGeometries; a.ownedMaterials = [];
     model.traverse(o => {
       if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return;
-      const g = o.geometry.clone(), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      const g = npc4ShareGeometry(o.geometry, a.preset?.hair ? ['position'] : []), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
       g.computeBoundingBox(); const box = g.boundingBox, h = box.max.y - box.min.y, center = (box.min.x + box.max.x) / 2;
       const mask = new Float32Array(pos.count), channels = ['getX', 'getY', 'getZ', 'getW'];
       const softSurface = !a.namedRef && !a.useLite;
@@ -614,7 +736,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
       // Explicit clothing-only mask excludes head, hands and feet; shared source textures stay immutable.
       if(a.preset?.hair){pos.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();}
-      g.setAttribute('aNpcCloth', new THREE.BufferAttribute(mask, 1)); o.geometry = g; a.ownedGeometries.push(g);
+      g.setAttribute('aNpcCloth', new THREE.BufferAttribute(mask, 1)); o.geometry = g; npc4ObserveGeometry(o); a.ownedGeometries.push(g);
       const tint = new THREE.Color(a.role.id==='22'?0xe5e8df:a.role.id==='21'?0x6faaa9:a.role.id==='25'?0x70787c:a.role.id==='17'?0xcba04b:SHIRTS[a.preset?.outfit ?? Number(a.role.id) % 4]);
       const materials = (Array.isArray(o.material) ? o.material : [o.material]).map(original => {
         const material = actorMaterial(original.clone());
@@ -1209,7 +1331,14 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
             if (released) return;
             released = true;
             a.trafficHelmet?.dispose();
-            for (const geometry of a.ownedGeometries) geometry.dispose();
+            for (const geometry of a.ownedGeometries) {
+              const state = npc4GeometryUsers.get(geometry)?.state;
+              npc4ReleaseGeometry(geometry);
+              // Warm-only sources are outside templates. End their upload
+              // epoch when the last representative releases; keep their CPU
+              // rig/textures available for the next warm-up owner.
+              if (state && !state.users.size) npc4EvictGeometry(state.source);
+            }
             a.model.traverse(o => o.skeleton?.dispose());
             a.mixer?.uncacheRoot(a.mixer.getRoot());
           };
@@ -1264,14 +1393,14 @@ function releaseActor(a, root) {
   a.trafficHelmet?.dispose(); a.trafficHelmet = null; a.rig?.disposeHelmet?.();
   a.ridePoseState=null;a.rideRest=null;
   a.modelSourceKey=null;a.meshFade=null;
-  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
+  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])npc4ReleaseGeometry(g); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
   if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }
   if (a.prop) { disposeTemplate(a.prop); a.prop = null; }
   if (a.modelProp) { disposeTemplate(a.modelProp); a.modelProp = null; }
   if (a.hardhat) {disposeTemplate(a.hardhat);a.hardhat=null;}
   if (a.modelLeftProp) {disposeTemplate(a.modelLeftProp);a.modelLeftProp=null;}a.twoHandProp=false;
   if (a.station) { root.remove(a.station); disposeTemplate(a.station); a.station=null; }
-  for (const g of a.ownedGeometries ?? []) g.dispose(); a.ownedGeometries = [];
+  for (const g of a.ownedGeometries ?? []) npc4ReleaseGeometry(g); a.ownedGeometries = [];
   for (const m of a.ownedMaterials ?? []) m.dispose(); a.ownedMaterials = [];
 }
 function playWorkClip(a) {
@@ -1292,7 +1421,7 @@ function playWorkClip(a) {
 function disposeTemplate(scene) {
   const geometries=new Set(),materials=new Set(),textures=new Set();
   scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});
-  for(const t of textures){t.dispose();t.image?.close?.();}for(const m of materials)m.dispose();for(const g of geometries)g.dispose();
+  for(const t of textures){t.dispose();t.image?.close?.();}for(const m of materials)m.dispose();for(const g of geometries)npc4EvictGeometry(g);
 }
 // Clone skeleton bindings while sharing immutable geometry/textures. Vendor r160 lacks SkeletonUtils.
 function cloneRig(source) {
