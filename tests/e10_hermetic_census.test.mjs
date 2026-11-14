@@ -27,6 +27,7 @@ const CENSUS_ALLOW = {
   'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
   'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
   'tests/pages/rgclean3a_slice.test.mjs': 'RGCLEAN3a requires dispatch ba67c3e6856dad6d0f72424f4c6c899fd75a4b9b as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
+  'tests/pages/rgclean3m_slice.test.mjs': 'RGCLEAN3m requires pinned dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
   'tests/pages/rgclean3k_slice.test.mjs': 'RGCLEAN3k requires immutable dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d; bounded Git reads verify all three source hashes and fail if absent, never skip.',
   'tests/pages/rgclean3l_slice.test.mjs': 'RGCLEAN3l requires dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
   'tests/pages/rgclean3b_slice.test.mjs': 'RGCLEAN3b requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
