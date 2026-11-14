@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { brandHits, scanBrandText } from '../../tools/ci_brand_grep.mjs';
 import { parseTolerance, verifyOutputs, assertRiverIcon } from '../../tools/v2/gen_g6_design.mjs';
 import { SERVICE_DESIGN, RIVER_FISH, TOUR_ENTRIES } from '../../js/shared/v2/jobs/service/design.js';
@@ -98,7 +99,7 @@ test('G6a generated tables have complete G0 envelopes, six jobs, layouts and sou
   assert.deepEqual(service.periodHours, { sang_som: [4, 7], sang: [7, 11], trua: [11, 14], chieu: [14, 18], toi: [18, 22] });
   assert.deepEqual(service.weatherMap.mua.states, ['drizzle', 'showers', 'thunderstorm']);
   assert.equal(service.weatherMap.gio.minWind, .6);
-  assert.equal(service.props.river_boat_ghe.bowEye.owner, 'D7/G5f');
+  assert.equal(service.props.wooden_river_boat.bowEye.owner, 'D7/G5f');
   assert.equal(service.props.camera_dslr_d4.injectable, true);
 });
 
@@ -183,9 +184,34 @@ test('G6a serialized source material references pass the raw audit without chang
     assert.doesNotMatch(raw, /"s\.\\u[0-9a-f]{4}/i, file);
   }
   const table = read('content/v2/jobs_service.json');
-  assert.equal(table.props.fish_basket.colour, 's.bamboo');
-  assert.equal(table.props.river_boat_ghe.parts.find(p => p[0] === 'canopy')[2], 's.bamboo');
-  assert.ok(fs.readFileSync(new URL('content/v2/jobs_service.json', root), 'utf8').includes('"s.bamboo"'));
+  assert.equal(table.props.fish_basket.colour, '#C9A86A');
+  assert.equal(table.props.wooden_river_boat.parts.find(p => p[0] === 'canopy')[2], '#C9A86A');
+  assert.ok(!fs.readFileSync(new URL('content/v2/jobs_service.json', root), 'utf8').includes('"s.bamboo"'));
+});
+
+test('RGCLEAN3b exact service projection changes only the approved ID, pair and two colors', () => {
+  const base = 'c189e81ceb28a6e4f6498526b72524ed6d7530d2';
+  const before = file => execFileSync('git', ['show', `${base}:${file}`], { cwd: root, encoding: 'utf8', timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
+  const expected = JSON.parse(before('content/v2/jobs_service.json'));
+  const boat = expected.props.river_boat_ghe;
+  assert.equal(boat.vi, 'Ghe câu nhỏ'); assert.equal(boat.en, 'Small fishing boat');
+  assert.equal(boat.parts.find(p => p[0] === 'canopy')[2], 's.bamboo');
+  assert.equal(expected.props.fish_basket.colour, 's.bamboo');
+  expected.props = Object.fromEntries(Object.entries(expected.props).map(([id, prop]) => [id === 'river_boat_ghe' ? 'wooden_river_boat' : id, prop]));
+  boat.vi = 'thuyền gỗ'; boat.en = 'wooden river boat'; boat.ref = 'port.wooden_river_boat';
+  boat.parts.find(p => p[0] === 'canopy')[2] = '#C9A86A';
+  expected.props.fish_basket.colour = '#C9A86A';
+  for (const row of expected.rows) row.props = row.props.map(id => id === 'river_boat_ghe' ? 'wooden_river_boat' : id);
+  assert.equal(fs.readFileSync(new URL('content/v2/jobs_service.json', root), 'utf8'), JSON.stringify(expected, null, 2) + '\n');
+  const line = before('js/shared/v2/jobs/service/design.js').split('\n').find(s => s.startsWith('export const SERVICE_DESIGN = freezeData('));
+  const runtime = JSON.parse(line.slice('export const SERVICE_DESIGN = freezeData('.length, -2));
+  runtime.props = Object.fromEntries(Object.entries(runtime.props).map(([id, prop]) => [id === 'river_boat_ghe' ? 'wooden_river_boat' : id, prop]));
+  runtime.props.wooden_river_boat.ref = 'port.wooden_river_boat';
+  for (const row of runtime.rows) row.props = row.props.map(id => id === 'river_boat_ghe' ? 'wooden_river_boat' : id);
+  assert.deepEqual(SERVICE_DESIGN, runtime);
+  assert.equal(fs.readFileSync(new URL('content/v2/fish_river.json', root), 'utf8'), before('content/v2/fish_river.json'));
+  assert.deepEqual(boat.source, JSON.parse(before('content/v2/jobs_service.json')).props.river_boat_ghe.source);
+  assert.deepEqual(boat.boatSource, JSON.parse(before('content/v2/jobs_service.json')).props.river_boat_ghe.boatSource);
 });
 
 test('G6a D5 palette exemption covers only the exact quoted ID and keeps brand names blocked', () => {
