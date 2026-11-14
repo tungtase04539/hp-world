@@ -58,14 +58,23 @@ const mod=(await load('js/lm/svd_lachtray.js')).default;
 const LT=(t,o)=>[478+.7586*t+.6518*o,624+.6518*t-.7586*o],th=Math.atan2(-.6518,.7586);
 const legacyCircles=[150,240].flatMap(t=>{const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);});
 const[gx,gz]=LT(188,9);legacyCircles.push(...[-13,13,-19,19].map(d=>[gx+d*Math.cos(th),gz-d*Math.sin(th),Math.abs(d)===13?1.6:1.1]));
+if(mode==='reconciled')for(const [index,circle]of [
+ [0,[613.4450447926481,705.7931399725228,10]],
+ [6,[620.2316626346521,727.0392640294792,1.6]],
+ [7,[639.9521352156855,743.9833769062488,1.6]],
+ [8,[615.6807843467215,723.12908413484,1.1]],
+ [9,[644.5030135036162,747.8935568008881,1.1]],
+])legacyCircles[index]=circle;
 const scene=new T.Scene(),colliders=legacyCircles.map(([x,z,r])=>({x,z,r})),solids=[];
 for(const name of ['dl_svd_khandai150','dl_svd_khandai240','dl_svd_cong','stadium_fence','neighbor']){const g=new T.Group();g.name=name;scene.add(g);}
 const neighborCollider={x:12,z:13,r:10};colliders.push(neighborCollider);
+const nearMisses=mode==='reconciled'?legacyCircles.map(([x,z,r])=>({x:x+.1,z,r})):[];colliders.push(...nearMisses);const nearMissSnapshot=structuredClone(nearMisses);
 const world={decks:makeDeckIndex([]),lmMasses:[],facadeMats:[],farHideList:[]};
 const state=await buildProcLandmarks(scene,{world,LAND_H:2,groundHeightNoDeck,colliders,lmSolids:solids,addCollider:(x,z,r)=>colliders.push({x,z,r}),lmSolid:(ring,key)=>solids.push({ring,key})});
 state.releaseIdle?.();await state.done;
 assert.equal(!!scene.getObjectByName('dl_svd_cong'),mode==='off','K1 legacy gate replacement follows lmproc mode');assert.ok(scene.getObjectByName('stadium_fence'));assert.ok(scene.getObjectByName('neighbor'));
 assert.ok(colliders.includes(neighborCollider));assert.deepEqual(neighborCollider,{x:12,z:13,r:10});
+assert.deepEqual(nearMisses,nearMissSnapshot,'exact relocated matches must preserve nearby unrelated colliders');
 const p=state.planned.svd_lachtray,stadiumSolids=solids.filter(s=>s.key==='svd_lachtray'),stadiumMasses=world.lmMasses.filter(m=>m.key==='svd_lachtray');
 if(mode==='off'){
  assert.equal(world.decks.terraces.length,0);assert.equal(state.seats?.svd_lachtray,undefined);assert.equal(p,undefined);

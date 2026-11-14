@@ -52,7 +52,7 @@ if(mode==='worker'||mode==='cache'||mode==='reject'){
 }
 const {buildProcLandmarks}=await import('../../../js/lm/index.js');
 const mod=(await import('../../../js/lm/svd_lachtray.js')).default;
-const scene=new T.Scene(),colliders=mod.suppress.circles.map(([x,z,r])=>({x,z,r})),solids=[];
+const scene=new T.Scene(),colliders=mod.suppress.circles.slice(0,10).map(([x,z,r])=>({x,z,r})),solids=[];
 for(const name of [...mod.suppress.names,'dl_svd_cong','stadium_fence','neighbor']){const g=new T.Group();g.name=name;scene.add(g);}
 colliders.push({x:12,z:13,r:10});
 const world={decks:makeDeckIndex([]),lmMasses:[],facadeMats:[],farHideList:[]};

@@ -4,8 +4,9 @@ export const exteriorAtlasRegions = Object.freeze({
   rail:[0,0,2048,256], net:[0,256,2048,256], sign:[0,512,2048,256],
   paving:[0,768,256,256], wood:[256,768,256,256], glass:[512,768,256,256],
   dugout:[768,768,256,256], tile:[0,1024,2048,256], white:[1280,768,256,256],
-  billboard:[1536,768,256,256], door:[1792,768,256,256],
+  billboard:[1536,768,256,256], door:[1792,768,256,256], soffit:[1024,768,256,256],
 });
+export const exteriorPalette = Object.freeze({wall:0xe8e2d8,recess:0xe0714a,pier:0xb8b4aa,truss:0xf4f2eb});
 // Public names stay Vietnamese in either language. Literal pairs also keep
 // the i18n inventory and the release sign analyser on the same text.
 const LACH_TRAY_NAME={vi:'Sân vận động Lạch Tray',en:'Lạch Tray Stadium'};
@@ -49,7 +50,10 @@ export function makeLachTrayMaterials(k) {
   c.strokeStyle='#a6adb0';c.lineWidth=4;
   for(let x=512;x<=768;x+=64){c.beginPath();c.moveTo(x,768);c.lineTo(x,1024);c.stroke();}
   for(let y=768;y<=1024;y+=64){c.beginPath();c.moveTo(512,y);c.lineTo(768,y);c.stroke();}
+  c.fillStyle='#e0714a';for(const y of [784,864,944])c.fillRect(512,y,256,10);
   c.fillStyle='rgba(190,211,220,.35)';c.fillRect(768,768,256,256);
+  c.fillStyle='#a84938';for(let x=8;x<256;x+=21)c.fillRect(768+x,768,3,256);
+  c.fillStyle='#d8d6cc';c.fillRect(1024,768,256,256);
   c.fillStyle='#d8d2bd';c.fillRect(0,1024,2048,256);c.strokeStyle='#b2ad9d';c.lineWidth=1;
   for(let x=0;x<2048;x+=8)for(let y=1024;y<1280;y+=51.2)c.strokeRect(x,y,8,51.2);
   c.fillStyle='#f3f1e6';c.fillRect(1280,768,256,256);
@@ -58,6 +62,12 @@ export function makeLachTrayMaterials(k) {
   c.fillStyle='#8ea2a2';for(let y=816;y<1000;y+=38)c.fillRect(1560,y,208,y%3?14:22);
   c.fillStyle='#26383c';c.fillRect(1792,768,256,256);c.fillStyle='#8a9896';c.fillRect(1792,768,8,256);c.fillRect(1916,768,8,256);c.fillRect(2040,768,8,256);
   const map = new k.THREE.CanvasTexture(canvas);map.colorSpace=k.THREE.SRGBColorSpace;map.wrapS=k.THREE.RepeatWrapping;
-  const atlas = new k.THREE.MeshLambertMaterial({map,vertexColors:true,alphaTest:.12,transparent:true,side:k.THREE.DoubleSide,forceSinglePass:true});
-  const result = {atlas,uv:atlasUv,official};cache.set(key,result);return result;
+  // Only the soffit texel emits. Fixed low output survives worker/IDB hydration
+  // without the global facade clock raising its intensity to .95.
+  const glow=document.createElement('canvas');glow.width=128;glow.height=128;
+  const g=glow.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,128);g.fillStyle='#b4bdc4';g.fillRect(65,49,14,14);
+  const emission=new k.THREE.CanvasTexture(glow);emission.colorSpace=k.THREE.SRGBColorSpace;
+  const atlas = new k.THREE.MeshLambertMaterial({map,emissiveMap:emission,emissive:0xbec4cc,emissiveIntensity:.55,
+    vertexColors:true,alphaTest:.12,transparent:true,depthWrite:false,side:k.THREE.DoubleSide,forceSinglePass:true});
+  const result = {atlas,uv:atlasUv,official,palette:exteriorPalette};cache.set(key,result);return result;
 }

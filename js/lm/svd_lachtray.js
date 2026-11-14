@@ -3,7 +3,7 @@
 import { STAND_ZONES } from '../shared/stand_zones.js';
 import { material as kitMaterial } from './kit.js';
 import { exteriorPlan, buildLachTrayExterior } from './lachtray_exterior.js';
-import { makeLachTrayMaterials } from './lachtray_materials.js';
+import { makeLachTrayMaterials, exteriorPalette } from './lachtray_materials.js';
 
 const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
 const LACH_TRAY_SEATS={vi:'LẠCH TRAY',en:'LẠCH TRAY'}; // Keep the public name literal for the release analyser.
@@ -136,9 +136,18 @@ function seatClear(row){
 export const seats=seatRows().filter(seatClear);
 const LT=(t,off)=>[478+.7586*t+.6518*off,624+.6518*t-.7586*off];
 const th=Math.atan2(-.6518,.7586);
+// Exact DL12 coordinates after cell reconciliation, measured before the hook
+// on pinned BASE. Keep original coordinates for the unshifted seeded fixture.
+export const relocatedLegacyCircles=[
+ [613.4450447926481,705.7931399725228,10],
+ [620.2316626346521,727.0392640294792,1.6],
+ [639.9521352156855,743.9833769062488,1.6],
+ [615.6807843467215,723.12908413484,1.1],
+ [644.5030135036162,747.8935568008881,1.1],
+];
 export const suppress={names:['dl_svd_khandai150','dl_svd_khandai240','dl_svd_cong'],circles:[...[150,240].flatMap(t=>{
  const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);
-}),...[-13,13,-19,19].map(d=>{const[x,z]=LT(188,9);return [x+d*Math.cos(th),z-d*Math.sin(th),Math.abs(d)===13?1.6:1.1];})]};
+}),...[-13,13,-19,19].map(d=>{const[x,z]=LT(188,9);return [x+d*Math.cos(th),z-d*Math.sin(th),Math.abs(d)===13?1.6:1.1];}),...relocatedLegacyCircles]};
 let seatMaterial,railMaterial,concreteMaterial,lampMaterial,roofMaterial;
 function materials(k) {
   if(!seatMaterial){
@@ -196,6 +205,7 @@ function build(k) {
   B.use('stadium_concrete',concreteMaterial,{raw:false,tile:4});
   B.use('flat',roofMaterial,{raw:false});
   const exteriorMaterials=makeLachTrayMaterials(k);
+  const facadeParts=[];
   const palette=(t,at)=>Math.max(0,Math.min(2,Math.floor((at-(t.u0??t.a0))/((t.u1??t.a1)-(t.u0??t.a0))*3)));
   const uv=(len,band=0)=>[[0,.5+(2-band)/6],[len/SEAT_TEXTURE_SPAN,.5+(2-band)/6],[len/SEAT_TEXTURE_SPAN,.5+(3-band)/6],[0,.5+(3-band)/6]];
   const letterUv=(t,p,y)=>{const q=local(t.frame,p);return [(t.u1-q[0])/(t.u1-t.u0),Math.max(.005,Math.min(.495,(y===undefined?(q[1]-3)/13:(y-3.2)/8.2)*.5))];};
@@ -285,8 +295,14 @@ function build(k) {
         // remains authoritative; the portico lies outside that footprint.
         const worldMid=[(A[0]+C[0])/2,(A[1]+C[1])/2],along=(worldMid[0]-478)*.7586+(worldMid[1]-624)*.6518;
         const mouth=t.id==='W'&&m[1]>t.depth*.7&&[164,188,200,224,248].some(u=>Math.abs(u-along)<5);
+        const rear=t.id==='W'&&m[1]>t.depth*.7;
         const bottom=mouth?TRACK_Y+3.4:TRACK_Y;
-        B.mat('stucco').color(0xb5b0a5).quad([A[0],bottom,A[1]],[C[0],bottom,C[1]],[C[0],height(q),C[1]],[A[0],height(p),A[1]]);
+        // Pale backing sits behind the exterior glazing. Retain the wall mass
+        // and entrance cuts; exposing the bowl here would erase the facade.
+        const shift=rear?1.5:0,aa=[A[0]+.6518*shift,A[1]-.7586*shift],cc=[C[0]+.6518*shift,C[1]-.7586*shift];
+        const from=rear?(B.mat('flat')._buf().i.length):0;
+        (rear?B.mat('flat').color(exteriorPalette.wall):B.mat('stucco').color(0xb5b0a5)).quad([aa[0],bottom,aa[1]],[cc[0],bottom,cc[1]],[cc[0],height(q),cc[1]],[aa[0],height(p),aa[1]]);
+        if(rear)facadeParts.push({id:'facade.backing.'+facadeParts.length,ranges:[{key:'flat|core',from,to:B._buf().i.length}]});
       }
     }
     if(t.id==='W'){
@@ -296,10 +312,15 @@ function build(k) {
       B.mat('flat').color(0xb42e25).box(0,top-.45,roofZ,t.length,.22,t.depth*.73,{skip:['bottom']});
       B.color(0xf5f7fb).quad([-t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ+roofHalf],[-t.length/2,top-.56,roofZ+roofHalf]);
       for(let u=t.u0+3;u<t.u1-2;u+=16){
-        B.mat('stucco').color(0xcac7bc).box(u,(TRACK_Y+top)/2,back-.35,.38,top-TRACK_Y,.38,{skip:['bottom']});
+        // Vertical roof posts must not repeat the tread-edge emission mask.
+        const from=B.mat('flat')._buf().i.length;
+        B.color(exteriorPalette.wall).box(u,(TRACK_Y+top)/2,back-.35,.38,top-TRACK_Y,.38,{skip:['bottom']});
+        facadeParts.push({id:'roof.column.'+facadeParts.filter(p=>p.id.startsWith('roof.column.')).length,ranges:[{key:'flat|core',from,to:B._buf().i.length}]});
         const ring=[[u-.2,back-.55],[u+.2,back-.55],[u+.2,back-.15],[u-.2,back-.15]].map(p=>point(t,...p));k.solid(ring,top-TRACK_Y,{local:false});
-        {B.mat('flat').color(0xd5d4cb).tube([[u,top,back-.35],[u,top-.34,back-t.depth*.725]],.12,k.hi?4:3,{cap:k.hi});
-          if(k.hi)B.tube([[u,top-1.3,back-.35],[u,top-.34,back-t.depth*.725]],.085,4);}
+        // Ribs below the opaque soffit remain visible from the pitch. The old
+        // endpoints were above that plane, completely hidden by the roof.
+        {B.mat('flat').color(exteriorPalette.recess).tube([[u,top-.85,back-.35],[u,top-.95,back-t.depth*.725]],.20,k.hi?4:3,{cap:k.hi});
+          if(k.hi)B.tube([[u,top-1.15,back-.35],[u,top-.95,back-t.depth*.725]],.085,4);}
       }
       B.pop();
     }
@@ -348,6 +369,7 @@ function build(k) {
     B.pop();
   }
   const exterior=buildLachTrayExterior(k,B,exteriorPlan(),exteriorMaterials);
+  exterior.parts.push(...facadeParts);
   return {exterior,rows:Object.fromEntries(terraces.map(t=>[t.id,t.rows.filter(r=>!r.aisle).length])),terraces:terraces.length,seats:seats.length,heights:'ESTIMATES',trackY:TRACK_Y,arcFits:terraces.filter(t=>t.fit).map(t=>({stand:t.id,...t.fit}))};
 }
 export default {build,suppress,seats,zones:STAND_ZONES,camSlabs};

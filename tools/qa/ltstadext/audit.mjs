@@ -97,3 +97,63 @@ export function capsuleClearance(route,solids,{radius=.35,sample=.25}={}) {
   }
   return {minimum,samples,pass:minimum>=.45};
 }
+
+// Every published .5 m slot, both feet and both standing/seated torso poses.
+// CPU triangles are used directly: neither a descriptor hash nor a sparse
+// sample can establish that a newly added facade intersects no seated body.
+export function footSeatSweep({pend,k,info},seats,decks) {
+  const T=k.THREE,all=[],added=[],B=pend.builders[0];
+  for(const [key,b]of B.bufs)for(let i=0;i<b.i.length;i+=3){
+    const p=b.i.slice(i,i+3).map(n=>new T.Vector3(...b.p.slice(n*3,n*3+3)));
+    const tri=new T.Triangle(...p),box=new T.Box3().setFromPoints(p),record={tri,box,key,index:i};all.push(record);
+    const exterior=info.exterior.parts.some(part=>part.ranges.some(r=>r.key===key&&i>=r.from&&i<r.to));
+    // Include relocated roof ribs too: they are outside exterior part ranges.
+    const rib=key.startsWith('flat|')&&box.min.y>15.3&&box.max.y<16.14;
+    if(exterior||rib)added.push(record);
+  }
+  const grid=triangles=>{
+    const g=new Map();for(const t of triangles)for(let x=Math.floor((t.box.min.x-.2)/4);x<=Math.floor((t.box.max.x+.2)/4);x++)for(let z=Math.floor((t.box.min.z-.2)/4);z<=Math.floor((t.box.max.z+.2)/4);z++){
+      const key=x+','+z;if(!g.has(key))g.set(key,[]);g.get(key).push(t);
+    }return (x,z)=>g.get(Math.floor(x/4)+','+Math.floor(z/4))||[];
+  };
+  const floors=grid(all),newGeometry=grid(added),stands={},witnesses=[];let slots=0,feet=0,poses=0,footMisses=0,bodyClips=0,maxFootError=0;
+  let footMissHash=2166136261;
+  const hashMiss=value=>{for(const c of value)footMissHash=Math.imul(footMissHash^c.charCodeAt(0),16777619)>>>0;};
+  const closest=new T.Vector3(),p=new T.Vector3();
+  for(const row of seats){
+    const dx=row.b[0]-row.a[0],dz=row.b[1]-row.a[1],length=Math.hypot(dx,dz),n=Math.floor((length+1e-8)/row.pitch);
+    const forward=[Math.sin(row.yaw),Math.cos(row.yaw)],side=[forward[1],-forward[0]];
+    for(let i=0;i<=n;i++){
+      const f=length?i*row.pitch/length:0,x=row.a[0]+dx*f,z=row.a[1]+dz*f;slots++;stands[row.stand]=(stands[row.stand]||0)+1;
+      for(const sign of [-1,1]){
+        const fx=x+forward[0]*.24+side[0]*.07*sign,fz=z+forward[1]*.24+side[1]*.07*sign;
+        const y=decks.yAt(fx,fz,row.y);maxFootError=Math.max(maxFootError,Math.abs(y-row.y));feet++;
+        const covered=floors(fx,fz).some(({tri,box})=>{
+          if(Math.abs(box.min.y-row.y)>.02||Math.abs(box.max.y-row.y)>.02)return false;
+          // Barycentric X/Z containment, independent of deck implementation.
+          const {a,b,c}=tri,det=(b.z-c.z)*(a.x-c.x)+(c.x-b.x)*(a.z-c.z);if(Math.abs(det)<1e-12)return false;
+          const u=((b.z-c.z)*(fx-c.x)+(c.x-b.x)*(fz-c.z))/det,v=((c.z-a.z)*(fx-c.x)+(a.x-c.x)*(fz-c.z))/det;
+          return u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7;
+        });
+        if(!covered||Math.abs(y-row.y)>.02){footMisses++;hashMiss([row.stand,fx.toFixed(6),fz.toFixed(6),row.y,sign].join(','));if(witnesses.length<12)witnesses.push({kind:'foot',stand:row.stand,x:fx,z:fz,y,rowY:row.y,covered});}
+      }
+      for(const seated of [false,true]){
+        poses++;let clipped=false;
+        for(const record of newGeometry(x,z)){
+          const low=row.y+(seated?.6:.22),high=row.y+(seated?1.21:1.65);
+          if(record.box.max.y<low-.18||record.box.min.y>high+.18)continue;
+          // A .18 m torso/head envelope, sampled every <= .08 m vertically.
+          const n=Math.ceil((high-low)/.08);
+          for(let j=0;j<=n;j++){
+            p.set(x,low+(high-low)*j/n,z);record.tri.closestPointToPoint(p,closest);
+            if(p.distanceToSquared(closest)<.18**2){clipped=true;break;}
+          }
+          if(clipped){if(witnesses.length<12)witnesses.push({kind:'body',stand:row.stand,x,z,y:row.y,seated,key:record.key,triangle:record.index});break;}
+        }
+        if(clipped)bodyClips++;
+      }
+    }
+  }
+  return {tier:k.tier,slots,feet,poses,stands,maxFootError,footMisses,footMissSignature:footMissHash.toString(16),bodyClips,witnesses,pass:footMisses===0&&bodyClips===0,
+    method:'All descriptor slots; two .24 m forward/.07 m lateral foot points with deck and triangle coverage; .18 m standing/seated torso envelope against every exterior triangle and exposed roof rib. No avatar asset or GPU timing claim.'};
+}
