@@ -131,8 +131,10 @@ test('LTSTADbFU analytic slab rule handles band, steep rays, starts, winding and
     ['vertical miss before band', [0, 8, 0, 0, 1, 0, 1], 1],
   ];
   for (const [label, args, expected] of cases) assert.ok(Math.abs(fp.slabBoom(...args) - expected) < 1e-9, label);
+  assert.equal(fp.slabBoom(5.02, 8, 0, 0, 1, 0, 13), 13, 'centre ray misses the edge');
+  assert.ok(fp.slabBoom(5.02, 8, 0, 0, 1, 0, 13, .3, 60, 16 / 9) < 13, 'near corner ray catches the edge');
   assert.equal(fp.slabCap(0, 0, 8), 9.65); assert.equal(fp.slabCap(0, 0, 2), Infinity);
-  assert.equal(fp.slabCap(0, 0, 6), Infinity); assert.equal(fp.slabCap(0, 0, 10.22), Infinity); assert.equal(fp.slabCap(6, 0, 8), Infinity);
+  assert.equal(fp.slabCap(0, 0, 6), 9.65); assert.equal(fp.slabCap(0, 0, 10.22), Infinity); assert.equal(fp.slabCap(6, 0, 8), Infinity);
   slab.ring.reverse();
   for (const [label, args, expected] of cases) assert.ok(Math.abs(fp.slabBoom(...args) - expected) < 1e-9, 'reverse ' + label);
   world.camSlabs.push({ ...slab, y0: 9, y1: 9.22 });
@@ -217,6 +219,7 @@ test('LTSTADbFU real camera preserves BASE poses for drone, occlusion off, stree
     { label: 'occlusion off under roof', pos: [681.3245, 13.16, 681.1153], occlude: false, fp: stadium.fp },
     { label: 'street', pos: [15, 2, 80], fp: stadium.fp },
     { label: 'motorbike outside W base', pos: [700, 2, 660], vehicle: true, fp: stadium.fp },
+    { label: 'motorbike under roof at steep pitch', pos: [681.3245, 2, 681.1153], vehicle: true, pitch: 1.25, fp: stadium.fp },
     { label: 'lmproc off', pos: [681.3245, 2, 681.1153], fp: empty },
     { label: 'old boom-only adapter', pos: [15, 2, 80], fp: { boom: () => 4 } },
   ];
