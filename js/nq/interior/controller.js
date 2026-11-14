@@ -210,7 +210,9 @@ export function createNqInterior(game, {
       actor.syncLook();
       const rising = s.rising;
       if (rising && s.speed > 0) { s.rising = null; s.releasing = true; }
+      if (s.restingRoot && s.speed > 0) { s.restingRoot = null; s.releasing = true; }
       if (seated) actor.placeSeated(s.seat, s.grid.heightAt(s.seat), seatYaw(s.seat));
+      else if (s.restingRoot) actor.placeStanding(s.restingRoot.x, s.restingRoot.y, s.restingRoot.z, s.player.yaw * DEG);
       else if (!s.rising && !s.releasing) actor.placeStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG);
       actor.animate(dt, seated ? 0 : s.speed / SPEED, s.elapsed, seated ? 0 : s.speed);
       actor.tick(dt);
@@ -220,7 +222,17 @@ export function createNqInterior(game, {
         actor.placeRising(s.rising.seat, s.rising.floor, s.rising.yaw);
         const clip = actor.rig.n1Status().clip;
         if (clip === 'Stand') s.rising.started = true;
-        if (dt > 0 && clip !== 'Stand' && (s.rising.started || clip === 'Idle')) { s.rising = null; s.releasing = true; }
+        if (dt > 0 && clip !== 'Stand' && (s.rising.started || clip === 'Idle')) {
+          // Stand already placed the root. Adopt that point for locomotion so
+          // an idle actor never travels back to the pre-seat approach point.
+          const root = actor.group.position;
+          const point = s.grid.nearestWalkable(root, Math.hypot(s.cell.W, s.cell.D));
+          if (point) Object.assign(s.player, point);
+          // A blocked root uses the nearest cell for collision. Keep its visual
+          // position until movement resumes, then use the bounded walking blend.
+          s.restingRoot = { x: root.x, y: root.y, z: root.z };
+          s.rising = null;
+        }
       }
       return;
     }
@@ -287,7 +299,7 @@ export function createNqInterior(game, {
       if (!seat || seat.o?.occupied || seat.occupied || !s.grid.reachable(s.player, action.point)) return false;
       const yaw = seatYaw(seat) / DEG;
       s.standing = { ...action.point, y: s.grid.heightAt(action.point), yaw };
-      s.seat = seat; s.rising = null; s.releasing = false; s.player = { x: seat.x, z: seat.z, y: seat.y ?? seat.o?.y ?? s.grid.heightAt(action.point), yaw };
+      s.seat = seat; s.rising = null; s.restingRoot = null; s.releasing = false; s.player = { x: seat.x, z: seat.z, y: seat.y ?? seat.o?.y ?? s.grid.heightAt(action.point), yaw };
       s.actor.sit?.(true);
       clearKeys(); s.speed = 0; updateActor(s); paintActions();
       send('seat', { cell: s.cell.id, seatId: seat.id }); return true;
@@ -431,7 +443,7 @@ export function createNqInterior(game, {
         if (!valid(token, s)) { created.dispose(); created = null; return; }
         stand(s, false); s.camera.cutaway(null); s.scene.remove(previous.group, ...s.lights);
         for (const light of s.lights) light.dispose?.();
-        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, rising: null, releasing: false, focus: null, actionSignature: null }); created = null;
+        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, rising: null, restingRoot: null, releasing: false, focus: null, actionSignature: null }); created = null;
         s.scene.add(s.built.group, ...lights); previous.dispose(); updateActor(s);
         s.panel.setTitle(panelTitle(s.cell)); s.layoutDirty = true;
       });
@@ -475,7 +487,7 @@ export function createNqInterior(game, {
     const s = session; if (!s || busy || dead) return false;
     if (!p || ![p.x, p.z].every(Number.isFinite) || p.yaw !== undefined && !Number.isFinite(p.yaw)) throw new TypeError('nq_invalid_position');
     if (!s.grid.canWalk(p)) return false;
-    stand(s, false); s.rising = null; s.releasing = false; s.player = { x: p.x, z: p.z, y: s.grid.heightAt(p), yaw: p.yaw ?? s.player.yaw };
+    stand(s, false); s.rising = null; s.restingRoot = null; s.releasing = false; s.player = { x: p.x, z: p.z, y: s.grid.heightAt(p), yaw: p.yaw ?? s.player.yaw };
     updateActor(s); paintActions(); return true;
   }
   function dispose() { if (disposal) return disposal; dead = true; disposal = leave(); return disposal; }

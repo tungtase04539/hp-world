@@ -9,7 +9,20 @@ export const SIT_HIPS = Object.freeze({
   female: Object.freeze({ x: .193656, y: .687588, z: -.584910 })
 });
 const seatHips = new Map();
+const soleVertices = new WeakMap();
 const nqMarker = /-nq-uniform-v1/;
+
+function soleSamples(geometry) {
+  let indices = soleVertices.get(geometry);
+  if (indices) return indices;
+  const positions = geometry.attributes?.position;
+  if (!positions) return [];
+  let bottom = Infinity;
+  for (let i = 0; i < positions.count; i++) bottom = Math.min(bottom, positions.getY(i));
+  indices = [];
+  for (let i = 0; i < positions.count; i++) if (positions.getY(i) <= bottom + .08) indices.push(i);
+  soleVertices.set(geometry, indices); return indices;
+}
 
 export async function waitIndoorReady(actor, timeoutMs = 3000) {
   let timer;
@@ -29,11 +42,11 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
   let gender = source.gender, override = source.costumeOverride(), outfit = source.outfitId();
   const rig = makeN1Player({ gender, costumeOverride: override });
   rig.setOutfit(outfit);
-  const group = rig.group, point = new THREE.Vector3(), lastHips = new THREE.Vector3(), shift = new THREE.Vector3();
+  const group = rig.group, point = new THREE.Vector3(), sole = new THREE.Vector3(), lastHips = new THREE.Vector3(), shift = new THREE.Vector3();
   let hasLastHips = false;
   let dead = false, marker = false, look, extraGender, colors, badge;
   let uniformRoot = null, undo = null, texture = null, hipsRoot = null, hips = null;
-  let seated = false, settled = 0, measured = false, hip = SIT_HIPS[gender] ?? SIT_HIPS.male;
+  let seated = false, settled = 0, measured = false, riseBlendLeft = 0, hip = SIT_HIPS[gender] ?? SIT_HIPS.male;
   let saved, savedRaw;
   const readLook = typeof lookState === 'function' ? lookState : () => {
     let raw = null;
@@ -59,6 +72,19 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
   function rememberHips() {
     group.updateMatrixWorld(true);
     if (hips) { hips.getWorldPosition(lastHips); hasLastHips = true; }
+  }
+  function clearFloor(floorY) {
+    group.updateMatrixWorld(true);
+    let minSoleY = Infinity;
+    root()?.traverse(mesh => {
+      if (!mesh.isSkinnedMesh || mesh.userData.n2OriginalGeometry || !mesh.geometry?.attributes?.position) return;
+      for (const i of soleSamples(mesh.geometry)) {
+        sole.fromBufferAttribute(mesh.geometry.attributes.position, i);
+        mesh.applyBoneTransform(i, sole); mesh.localToWorld(sole);
+        minSoleY = Math.min(minSoleY, sole.y);
+      }
+    });
+    if (Number.isFinite(minSoleY)) group.position.y += Math.max(0, floorY - minSoleY);
   }
   function selectHip() {
     hip = seatHips.get(gender)?.get(override) ?? SIT_HIPS[gender] ?? SIT_HIPS.male;
@@ -101,7 +127,13 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
     if (dead) return;
     syncLook();
     if (!(dt > 0) || !Number.isFinite(dt)) return;
-    rig.tickN1(dt, 0);
+    // N1 fades Sit into Stand over .22 s. Advance at most one 30 Hz source
+    // frame during that fade so a 50 ms render tick cannot drag the root
+    // more than 10 cm while Hips stays anchored at the seat. The remaining
+    // clip runs at the caller's dt; its actual clip state still ends the rise.
+    const seconds = riseBlendLeft > 0 ? Math.min(dt, 1 / 30) : dt;
+    riseBlendLeft = Math.max(0, riseBlendLeft - seconds);
+    rig.tickN1(seconds, 0);
     if (!seated || measured || rig.n1Status().clip !== 'Sit') { settled = 0; return; }
     settled += dt;
     if (settled < .5) return;
@@ -119,7 +151,7 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
     group.position.set(seat.x - c * hip.x - s * hip.z,
       floorY + Math.max(-.25, Math.min(.25, y + HIP_CLEAR - hip.y - floorY)),
       seat.z + s * hip.x - c * hip.z);
-    liveHips(); rememberHips();
+    clearFloor(floorY); liveHips(); rememberHips();
   }
   function placeRising(seat, floorY, yawRad) {
     if (dead) return;
@@ -128,6 +160,7 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
     // Only XZ follows the live bone: its authored Y motion lifts the body.
     group.position.x = seat.x - c * live.x - s * live.z;
     group.position.z = seat.z + s * live.x - c * live.z;
+    clearFloor(floorY);
     rememberHips();
   }
   function approachStanding(x, y, z, yawRad, dt) {
@@ -154,7 +187,7 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
   return {
     group, rig,
     animate(dt, ratio, time, speed) { if (!dead) rig.animate(dt, ratio, time, speed); },
-    sit(on) { if (dead || seated === !!on) return; seated = !!on; settled = 0; measured = false; rig.sit(seated); },
+    sit(on) { if (dead || seated === !!on) return; seated = !!on; settled = 0; measured = false; riseBlendLeft = seated ? 0 : .25; rig.sit(seated); },
     tick, placeSeated, placeRising, approachStanding,
     placeStanding(x, y, z, yawRad) { if (!dead) { group.position.set(x, y, z); group.rotation.y = yawRad; } },
     syncLook,

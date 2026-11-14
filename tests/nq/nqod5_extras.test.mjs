@@ -61,9 +61,9 @@ test('NQOD5 regression: importing regalia registers the D1 factory and install a
   assert.equal(typeof attachNqExtras,'function','regalia factory implementation exists');
   assert.equal(getNqExtrasFactory(),attachNqExtras);
   const file='js/nq/glue/install.js',line="import '../extras/regalia.js';\n";
-  // Exact install.js bytes at pinned base bf22b9bdcdaa6a9458b83aba4751bc4c57de1f0e.
+  // Exact install.js bytes at pinned base (noibo + NQOD3FFU outfitControl wiring).
   // A committed byte digest keeps this check independent of host Git history.
-  const beforeSha='72178435c5e5f5f7b14337cb7e4140ecf12b4d2d98de65f82db9b29d11a1c0dd';
+  const beforeSha='00166d67c79c917eb63100d763665c8187166f298fc9706576fa8d4b9cbd8fed';
   const after=fs.readFileSync(file,'utf8');assert.equal(after.split(line).length,2);
   assert.equal(createHash('sha256').update(after.replace(line,'')).digest('hex'),beforeSha);
   assert.ok(after.includes("import {createNqUniform} from '../role/uniform.js';\n"+line));
