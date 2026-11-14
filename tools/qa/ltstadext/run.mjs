@@ -239,8 +239,8 @@ if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta
   } else if(argv.includes('--perf-matrix')){
     const base=path.resolve(arg('base-root','/Users/macstudio/hp-world-work/jobs-out/LTSTADEXT/base'));
     for(const tier of [1,3]){
-      for(let repeat=0;repeat<3;repeat++)await captureRun({root:base,label:'noise-'+repeat,tier,views:['V1','V6','V8'],perf:true,sampleMs:10000});
-      for(let pair=0;pair<4;pair++)for(const side of pair%2?['final','base']:['base','final'])await captureRun({root:side==='base'?base:REPO,label:'pair-'+pair+'-'+side,tier,views:['V1','V6','V8'],perf:true,sampleMs:10000});
+      for(let repeat=0;repeat<3;repeat++)await captureRun({root:base,label:'noise-'+repeat,tier,views:['V1','V6','V8'],perf:true,sampleMs:30000});
+      for(let pair=0;pair<4;pair++)for(const side of pair%2?['final','base']:['base','final'])await captureRun({root:side==='base'?base:REPO,label:'pair-'+pair+'-'+side,tier,views:['V1','V6','V8'],perf:true,sampleMs:30000});
     }
   } else await captureRun();
 }
