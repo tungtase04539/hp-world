@@ -22,7 +22,7 @@ A fresh laptop base2 started at T+16 and completed at T+26; its measured
 laptop-only envelope is zero.
 
 ## Frozen acceptance definitions
-M1_S=20, only M1. No retirement, cycles, impossible-exit or replanning change.
+M1_S initially 20, finally 30, only M1. No retirement, cycles, impossible-exit or replanning change.
 One permitted literal retune, 20→30, is recorded below. Target k is the count of the twelve P maxima <900 s.
 8/12 is required for GO and is never relaxed. GO_PARTIAL requires 1<=k<8,
 strictly lower P-maxima sum, every gate below, and A2/A5/A6 acceptance.
@@ -125,8 +125,9 @@ The successful local walker gate does not override these floor failures.
 Exactly one retune is authorized by the measured floor failure:
 M1_S 20→30. It changes only that literal; no other mechanism or assertion.
 Reason: delay activation to reduce collateral changes in shorter walker waits.
-retune.json records the timestamp and measured trigger. A2 must be green again
-before cand2 is admitted. No further retune will be used.
+retune.json records the timestamp and measured trigger. A2 is green again: 7/7, no skips/timeouts (a2-m1-30.log). The only
+runtime change from cand1 is the M1_S literal. Cand2 is admitted at T+41;
+no further retune will be used.
 
 
 ## A3 cand1 complete result
