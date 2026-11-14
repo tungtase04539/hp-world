@@ -49,6 +49,7 @@ test('NQOD2FUF graduation reapplies the cap when the same look degrades to shade
     f.control.setLook('cn');
     assert.equal(f.control.state().mode, 'costume');
     assert.deepEqual(f.extras(), ['cap']);
+    f.rig.ready = Promise.resolve(); // A later body/LOD request invalidates the settled state.
     f.status.override.error = 'optional graduation body unavailable';
     f.control.tick(.25);
     assert.equal(f.control.state().mode, 'shader');
