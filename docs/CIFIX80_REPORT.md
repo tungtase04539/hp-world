@@ -87,4 +87,6 @@ Khôi phục bốn tệp ứng viên bằng đúng byte/hash đã lưu (E/candid
 
 Không child agent, cài gói, fetch mạng, đọc bí mật, push/deploy/release hay restart máy chủ. Các gate mới chỉ chạy Node; browser headless cũ chạy theo selector như ghi trên. Không chứng nhận GPU/perf hoặc nghiệm thu lại các tính năng visual khác.
 
+Ghi chú review (merge): WLAKERF2F cũng đổi `js/world.js` (chỉ thêm import động terrain/water, không có cạnh Đồ Sơn) nên pin world được ghim lại trên cây đã gộp: 722b5e81…; pin `js/main.js` giữ nguyên.
+
 STATUS: GO

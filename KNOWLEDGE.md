@@ -1,7 +1,7 @@
 ## 2026-11-14 CIFIX80 — live pin sau OPSQFUF và thay đổi main
 
 - OPSQFUF chỉ đổi hai hunk lát sân/đài phun trong world; LINHSEAT và LTSTADbFUF đổi pose/camera trong main sau đó. Cả hai live pin còn ở nguồn RG2FFUFU nên guard đỏ dù biên Đồ Sơn không đổi. Duyệt toàn bộ diff và import/fetch bằng AST trước khi repin `live_pins.json`; giữ nguyên năm hash M1c lịch sử trong `boot_hashes.json` và mọi assertion cũ.
-- Regression `tests/doson_cifix80_live_pins.test.mjs` chạy callback guard cũ với fixture thật, đỏ trên base ghim rồi xanh plain/preload; các đối chứng trong bộ nhớ bắt byte đổi, pin thiếu/sai/lịch sử ở cả hai tệp và import Đồ Sơn tĩnh/động dù hash đã khớp. Xem `docs/CIFIX80_REPORT.md` để biết bằng chứng ngoại lệ cập nhật kỳ vọng.
+- Regression `tests/doson_cifix80_live_pins.test.mjs` chạy callback guard cũ với fixture thật, đỏ trên base ghim rồi xanh plain/preload; các đối chứng trong bộ nhớ bắt byte đổi, pin thiếu/sai/lịch sử ở cả hai tệp và import Đồ Sơn tĩnh/động dù hash đã khớp. Xem `docs/CIFIX80_REPORT.md` để biết bằng chứng ngoại lệ cập nhật kỳ vọng. WLAKERF2F cũng đổi `js/world.js` sau base nên pin world được ghim lại lúc merge (722b5e81…); mỗi lần đổi world/main phải ghim lại fixture trên cây đã gộp.
 
 ## 2026-11-14 CIFIX78 — residual RG4e sau duyệt chữ chung RG2
 
