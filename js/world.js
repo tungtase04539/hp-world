@@ -22020,7 +22020,6 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const [bcx, bcz] = L(uc, vc);
       const isKen = Math.hypot(cx0 - LM.nhaken[0], cz0 - LM.nhaken[1]) < 20;
       if (!isKen) heroBed(bcx, bcz, Math.max(7, Math.min(14, uw * 0.21, vw * 0.21)));
-      else addCollider(bcx, bcz, 5);
       // lát đá trên nền cỏ (+0,15): lối chữ thập 4 m qua tâm (dọc GU và GV) + mảng SÂN (PLAZA_PATCHES), ô 2 m chỉ trong
       // polygon và ngoài lòng/vỉa hè roadnet; quad mặt trên UV = mét (chung plazaM)
       {

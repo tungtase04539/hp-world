@@ -34,11 +34,12 @@ async function serve(root){
   return {server,origin:'http://127.0.0.1:'+server.address().port};
 }
 const views=[
-  {id:'N000',eye:[0,1.65,13.5],target:[.6,4,0],fov:55},
-  {id:'N010',eye:[0,1.65,20.5],target:[-.9,4,0],fov:55},
+  {id:'N000',eye:[0,1.65,20.5],target:[.6,4.5,0],fov:55},
+  {id:'N010',eye:[0,1.65,28.5],target:[-.9,4.5,0],fov:55},
   {id:'N001',eye:[-14,1.65,20],target:[-8,3.5,0],fov:55},
   {id:'N003',eye:[14,1.65,20],target:[8,1.8,0],fov:55},
   {id:'N005',eye:[0,3.9,6.5],target:[0,.54,0],fov:65},
+  {id:'park-control',eye:[-30,1.65,35],target:[-30,3.5,20],fov:55},
 ];
 const th=Math.atan2(.631,.775),c=Math.cos(th),s=Math.sin(th);
 const pose=p=>[475+p[0]*c+p[2]*s,p[1],-153-p[0]*s+p[2]*c];
@@ -93,9 +94,9 @@ async function camera(pg,view){
     hp.teleport(475+18*s,-153+18*c,0,.1,.1);hp._aerialCam=cam;hp.player.group.visible=false;hp.setTime(10/24);
     const ring=r=>Array.from({length:8},(_,i)=>[r*Math.cos(Math.PI/8+i*Math.PI/4),r*Math.sin(Math.PI/8+i*Math.PI/4)]);
     const project=a=>{const q=new T.Vector3(...p(a)).project(cam);return [(q.x+1)*800,(1-q.y)*600];};
-    const roof=ring(6.3).map(([x,z])=>project([x,4.85,z])),upper=ring(4.41).map(([x,z])=>project([x,6.86,z]));
+    const roof=ring(6.3).map(([x,z])=>project([x,4.85,z])),upper=ring(4.41).map(([x,z])=>project([x,7.46,z]));
     return {worldEye:cam.position.toArray(),worldTarget:p(v.target),FOV:cam.fov,deckY:ground+.54,
-      projectedTies:{lowerLeft:roof.reduce((a,b)=>a[0]<b[0]?a:b),lowerRight:roof.reduce((a,b)=>a[0]>b[0]?a:b),upperLeft:upper.reduce((a,b)=>a[0]<b[0]?a:b),upperRight:upper.reduce((a,b)=>a[0]>b[0]?a:b),peak:project([0,8.64,0]),deckCentre:project([0,.54,5.2*Math.cos(Math.PI/8)])}};
+      projectedTies:{lowerLeft:roof.reduce((a,b)=>a[0]<b[0]?a:b),lowerRight:roof.reduce((a,b)=>a[0]>b[0]?a:b),upperLeft:upper.reduce((a,b)=>a[0]<b[0]?a:b),upperRight:upper.reduce((a,b)=>a[0]>b[0]?a:b),peak:project([0,9.92,0]),deckCentre:project([0,.54,5.2*Math.cos(Math.PI/8)])}};
   },{v:view,th});
 }
 async function inventory(pg){return pg.evaluate(({th})=>{
@@ -172,6 +173,69 @@ async function sample(pg,seconds){
   },seconds);
 }
 
+// Count actual render submissions by object/material, including merged world
+// calls. This separates the pavilion buckets from shared vegetation and props.
+async function attribute(pg) {
+  return pg.evaluate(async()=>{
+    const hp=__hp, rows={}, saved=[];
+    hp.scene.traverse(o=>{if(!o.isMesh)return;const prior=o.onBeforeRender;saved.push([o,prior]);
+      o.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
+        const key=this.name+'|'+material.name+'|'+material.type;
+        rows[key]??={name:this.name,material:material.name,type:material.type,calls:0,
+          triangles:(geometry.index?.count??geometry.attributes.position.count)/3,
+          instances:this.isInstancedMesh?this.count:1,vertexColors:material.vertexColors,
+          map:material.map?.name||null,color:material.color?.getHexString(),program:material.customProgramCacheKey(),
+          attributes:Object.keys(geometry.attributes),centre:geometry.boundingSphere?.center.toArray(),radius:geometry.boundingSphere?.radius};
+        rows[key].calls++;prior.call(this,renderer,scene,camera,geometry,material,group);
+      };});
+    let frames=0;const render=hp.renderer.render;
+    hp.renderer.render=function(...args){if(args[0]===hp.scene)frames++;return render.apply(this,args);};
+    try{for(let i=0;i<6;i++)await new Promise(requestAnimationFrame);}
+    finally{hp.renderer.render=render;for(const [o,prior]of saved)o.onBeforeRender=prior;}
+    return {renderPasses:frames,rows:Object.values(rows).map(r=>({...r,callsPerRender:r.calls/frames}))};
+  });
+}
+
+async function paletteProof(pg,view) {
+  return pg.evaluate(async({th,id})=>{
+    const hp=__hp,T=hp.THREE,cam=hp._aerialCam,ground=hp.world.groundHeightNoDeck(475,-153);
+    const {PALETTE}=await import('/js/lm/nhaken.js'),{FLOOR_PALETTE}=await import('/js/lm/nhaken_floor.js');
+    const c=Math.cos(th),s=Math.sin(th),world=a=>new T.Vector3(475+a[0]*c+a[2]*s,ground+a[1],-153-a[0]*s+a[2]*c);
+    const ray=new T.Raycaster(),objects=[];
+    hp.scene.traverseVisible(o=>{if(o.isMesh&&o.layers.test(cam.layers)&&!/^sky/.test(o.name))objects.push(o);});
+    const rows={shafts:[],tiles:[],floorCream:[]},rejects=[];
+    const candidates=[];
+    if(id==='N000'){
+      for(const x of [-1.837,1.837])for(const y of [1.8,2.5,3.2])candidates.push(['shafts',[x,y,4.69]]);
+      for(const x of [-.8,0,.8]){
+        candidates.push(['tiles',[x,5.73,4.320]]);
+        candidates.push(['tiles',[x*.4,8.615,1.8335]]);
+      }
+    }else if(id==='N005')for(let x=-1.5;x<=1.5;x+=.25)for(let z=-1.5;z<=1.5;z+=.25)candidates.push(['floorCream',[x,.54,z]]);
+    const pixels=new Map();
+    for(const [key,local]of candidates){
+      const target=world(local),screen=target.clone().project(cam);ray.setFromCamera(new T.Vector2(screen.x,screen.y),cam);
+      const hit=ray.intersectObjects(objects,false)[0];
+      if(!hit||hit.point.distanceTo(target)>.10){rejects.push({key,local,reason:'occluded',hit:hit?.object.name});continue;}
+      const color=hit.object.geometry.attributes.color;
+      if(key!=='floorCream'){
+        const want=new T.Color(PALETTE[key==='shafts'?'shaft':'tile']);
+        if(!color||new T.Color().fromBufferAttribute(color,hit.face.a).toArray().some((v,i)=>Math.abs(v-want.toArray()[i])>.04)){
+          rejects.push({key,local,reason:'different surface',hit:hit.object.name});continue;}
+      }else{
+        const map=hit.object.material.map;if(!map||!hit.uv||hit.uv.x>.5)continue;
+        if(!pixels.has(map)){const cv=document.createElement('canvas');cv.width=map.image.width;cv.height=map.image.height;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(map.image,0,0);pixels.set(map,{w:cv.width,h:cv.height,data:g.getImageData(0,0,cv.width,cv.height).data});}
+        const im=pixels.get(map),x=Math.min(im.w-1,Math.floor(hit.uv.x*im.w)),y=Math.min(im.h-1,Math.floor((1-hit.uv.y)*im.h)),at=(y*im.w+x)*4;
+        const rgb=[...im.data.slice(at,at+3)],cream=new T.Color(FLOOR_PALETTE.cream);const want=cream.getHexString().match(/../g).map(v=>parseInt(v,16));
+        if(Math.hypot(...rgb.map((v,i)=>v-want[i]))>16)continue;
+      }
+      const q=hit.point.clone().project(cam);
+      rows[key].push({local,world:hit.point.toArray(),xy:[(q.x+1)*800,(1-q.y)*600],mesh:hit.object.name,uv:hit.uv?.toArray()});
+    }
+    return {method:'first visible full-world ray hit and matching vertex paint / cream atlas texel; separate shadow-free render',rows,rejects};
+  },{th,id:view.id});
+}
+
 let lease,browser;const servers=[];
 try{
   const final=await serve(ROOT),base=await serve(BASE);servers.push(final.server,base.server);
@@ -182,16 +246,25 @@ try{
   const args=[...gpuChromeArgs(),'--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--mute-audio'];
   if(!args.includes('--use-angle=metal')||args.some(a=>/swiftshader|d3d11/i.test(a)))throw Error('Metal-only launcher required');
   const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args,timeout:120000});report.launch={headless:true,args};
-  if(['smoke','all','captures'].includes(stage)){
+  if(['smoke','all','captures','attribute','final'].includes(stage)){
     report.canvas=[];report.worker=[];
     for(const tier of [1,3]){
-      report.canvas.push(await nativeCanvas(browser,final.origin,tier));
-      report.worker.push(await workerProof(browser,final.origin,tier));flush();
-      for(const [kind,origin] of [['base',base.origin],['final',final.origin]]){
+      if(stage!=='attribute'){
+        report.canvas.push(await nativeCanvas(browser,final.origin,tier));
+        report.worker.push(await workerProof(browser,final.origin,tier));flush();
+      }
+      for(const [kind,origin] of (stage==='final'?[['final',final.origin]]:[['base',base.origin],['final',final.origin]])){
         console.log('NHAKEN2_GPU world '+kind+' T'+tier);const g=await boot(browser,origin,tier);
-        const row={kind,tier,...g.identity,bootMs:g.bootMs,inventory:await inventory(g.pg),errors:g.errors,failedResponses:g.failedResponses,shots:[],shotMetrics:{}};
-        for(const v of cameras.views){const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(500);const costs=await sample(g.pg,1);const name=kind+'-T'+tier+'-'+v.id+'.png';await g.pg.screenshot({path:path.join(E,name)});row.shots.push(name);row.shotMetrics[v.id]={...annotation,costs};}
+        const row={kind,tier,...g.identity,bootMs:g.bootMs,inventory:await inventory(g.pg),errors:g.errors,failedResponses:g.failedResponses,shots:[],shotMetrics:{},palette:{}};
+        for(const v of cameras.views){const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(500);const costs=await sample(g.pg,1);const draws=await attribute(g.pg);const name=kind+'-T'+tier+'-'+v.id+'.png';await g.pg.screenshot({path:path.join(E,name)});row.shots.push(name);row.shotMetrics[v.id]={...annotation,costs,draws};}
         if(kind==='final'){
+          for(const v of cameras.views.filter(v=>['N000','N005'].includes(v.id))){
+            await camera(g.pg,v);await g.pg.evaluate(()=>{__hp._nhakenShadows=[];__hp.scene.traverse(o=>{if(o.isMesh){__hp._nhakenShadows.push([o,o.receiveShadow]);o.receiveShadow=false;}});});
+            await g.pg.waitForTimeout(500);row.palette[v.id]=await paletteProof(g.pg,v);
+            await g.pg.screenshot({path:path.join(E,'palette-T'+tier+'-'+v.id+'.png')});
+            await g.pg.evaluate(()=>{for(const [o,value]of __hp._nhakenShadows)o.receiveShadow=value;delete __hp._nhakenShadows;});
+          }
+          await camera(g.pg,cameras.views[0]);
           await g.pg.evaluate(()=>__hp.setTime(21/24));await g.pg.waitForTimeout(1000);
           await g.pg.screenshot({path:path.join(E,'final-T'+tier+'-night.png')});
         }

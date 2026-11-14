@@ -1,7 +1,7 @@
 // Original canvas artwork, interpreted from the owner's N005 floor photograph.
 // Sixteen curved, interlacing sectors; photographs are never texture inputs.
 export const FLOOR_PALETTE = Object.freeze({
-  red: '#884d3c', grey: '#626864', cream: '#c9c5b1', black: '#353c38', granito: '#9d9e92',
+  red: '#884d3c', grey: '#626864', cream: '#aaa487', black: '#353c38', granito: '#a5a69a',
 });
 
 export function drawNhakenFloor(ctx, size, seed = 1411) {

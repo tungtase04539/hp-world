@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = path.resolve(process.env.TEST_TARGET_ROOT || fileURLToPath(new URL('../../../', import.meta.url)));
-export const BASE = '4c7460a296cdc080041a2ef8400ea7c9326e6a21';
+export const BASE = 'bade6919d85e62376f1846da2eb255bad2dedba0';
 export const read = name => fs.readFileSync(path.join(ROOT, name), 'utf8').replace(/\r\n/g, '\n');
 export const production = name => import(pathToFileURL(path.join(ROOT, name)).href);
 export function requireMigration() {

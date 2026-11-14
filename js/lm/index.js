@@ -357,6 +357,7 @@ export async function buildProcLandmarks(scene, deps) {
       if(worker){packet=await (xb9?xb9.build(worker,e.name,initial):worker.build(e.name));meshes=await scheduler.run(hydrateGeometry(packet,THREE,materialCache,world,xb9?.library()));state.cache=packet.cache;}
       else {packet=e.local;meshes=xb9?await xb9.localMeshes(e.name,packet.meshes,initial):packet.meshes;if(xb9)packet.calls=meshes.map(m=>m.name);}
       const p=packet.plan;
+      if(e.name==='nhaken')e.mod.bindNhakenSharedMaterials?.(meshes,world,scene);
       const publishStart=performance.now();
       if(!initial&&e.name==='lechan'&&world.lechanLighting){for(const m of meshes)if(m.name.startsWith('lmp_lechan_bronze')){
         // Same private fallback bronze used by createLeChanLights at eager boot.
