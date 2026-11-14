@@ -91,11 +91,14 @@ test('NQOD1 every key and gender uses the full/lite whole actor without split pr
       rig.setCostumeOverride(key); await rig.ready;
       for(const [lite,distance] of [[false,0],[true,40],[false,0]]) {
         rig.tickN1(.1,distance); await rig.ready;
-        assert.equal(rig.n1Status().lod,lite?'lite':'full'); assert.equal(rig.n1Status().override.active,true);
-        assert.ok(requests.includes(`${lite?'assets_lite':'assets'}/n2/${key}_${gender}.glb`));
+        // NQOE3F Task 2: the four male requests fill the shared full-template cap.
+        const selectedLite=lite||gender==='female';
+        assert.equal(rig.n1Status().lod,selectedLite?'lite':'full'); assert.equal(rig.n1Status().override.active,true);
+        assert.ok(requests.includes(`${selectedLite?'assets_lite':'assets'}/n2/${key}_${gender}.glb`));
       }
     }
   }
+  assert.equal(requests.filter(url=>url.startsWith('assets/n2/nq_')).length,4);
   assert.equal(requests.some(url=>url.includes('/n2s/')),false);
 });
 

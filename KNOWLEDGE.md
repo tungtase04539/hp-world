@@ -1135,6 +1135,9 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Anim: input thật + mixer và 24 world joints; slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm, seam≤3°/bone, pop≤25°/frame 60Hz; ngồi phải đủ SitDown→Sit→Stand→Idle, hông cao hơn ghế 0..3cm.
 - Drape cn nam/nữ, le nữ: stretchRatio≤1.5 và crop kiểm xuyên chân T3/T1; nq_hsw không drape. DRAPE_FAIL của Q2 vẫn là finding; chỉ chứng nhận body-only sau khi thực sự ship và đo. Phê duyệt hình lần 1 không tạo PASS tự động.
 - Công cụ `nqoe_cert.mjs` giữ JSON/PNG/CSV ngoài Git; helper thuần từ chối thiếu bằng chứng. Checklist iphone15promax-lan chỉ URL LAN riêng, iPhone thật và thiết bị thứ hai do chủ dự án kiểm; giả lập không thay nghiệm thu iOS.
+- NQOE3F: riêng bốn khóa nq_* dùng lite ở TIER≤2; T3 giữ tối đa bốn template full theo thứ tự yêu cầu, chia sẻ cả preload/local/remote và hai giới; template còn lại dùng lite, cache không tăng full khi đổi LOD/crowd.
+- Far T1/T2M là marker, near hiển thị outfit; chủ dự án chấp nhận rel1. ANIM/DRAPE/WEAR thuộc NQOCQ3; verdict PERF mới và phép đo square hẹp nằm trong docs/NQOE3F_REPORT.md, báo cáo NQOE3 giữ lịch sử FAIL.
+- Guard golden→live bắt buộc ancestry + chỉ A assets*/n2/nq_ (envSkip duy nhất khi thiếu object); không cho pin bất kỳ vượt qua bằng cách chuẩn hóa metadata ảnh.
 
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 

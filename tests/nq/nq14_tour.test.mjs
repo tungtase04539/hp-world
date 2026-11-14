@@ -3,6 +3,9 @@ const {default:test} = await import('node:test');
 const {default:assert} = await import('node:assert/strict');
 const {readFileSync} = await import('node:fs');
 const {createHash} = await import('node:crypto');
+const {execFileSync} = await import('node:child_process');
+const {envSkip, gitHas} = await import('../helpers/env_gate.mjs');
+process.env.GIT_NO_LAZY_FETCH='1';
 const {CELL_IDS} = await import('../../js/nq/contract.js');
 const {NQ_PHASES} = await import('../../js/nq/shared/ceremony.js');
 const {ROOM_BUDGETS} = await import('../../js/shared/interior.js');
@@ -23,10 +26,26 @@ test('NQ14R goldens recorded on clean boots with exact assets', () => {
     assert.equal(entry.assetsSha,'0120be106238e95d8db230ce960061a1defa15ec',`${entry.variant}/${entry.scene} frozen golden asset revision`);
     assert.equal(entry.bootErrors,0,`${entry.variant}/${entry.scene} clean boot`);
   }
-  // Owner14/11 / NQOE3 TASK1 moves the live pin; the 48 reviewed images keep their historical pin.
-  assert.deepEqual(lib.manifestCheck(manifest).errors, assetsSha===manifest[0].assetsSha?[]:manifest.map(entry=>`assetsSha ${entry.variant}/${entry.scene}`));
+  // Historical image metadata stays frozen. The separate storage guard below
+  // allows only the release-1 NQ additions between that pin and the live pin.
+  const liveManifest=manifest.map(entry=>({...entry,assetsSha}));
+  assert.deepEqual(lib.manifestCheck(liveManifest).errors, []);
   for(const patch of [{bootErrors:1},{assetsSha:'0'.repeat(40)}]) {
-    assert.equal(lib.manifestCheck(manifest.map((entry,i)=>({...entry,assetsSha,...(i?{}:patch)}))).pass,false);
+    assert.equal(lib.manifestCheck(liveManifest.map((entry,i)=>({...entry,...(i?{}:patch)}))).pass,false);
+  }
+});
+
+const goldenPin='0120be106238e95d8db230ce960061a1defa15ec';
+const livePin=readFileSync(new URL('../../js/assets.js',import.meta.url),'utf8').match(/^export const ASSETS_SHA = '([a-f0-9]{40})';$/m)?.[1];
+test('NQ14 live pin descends from the golden pin with only NQ asset additions', {
+  skip:envSkip('NQOE3F-golden-storage', {missing:[goldenPin,livePin].filter(pin=>!gitHas(pin)),
+    owner:'NQOE3F',hint:'provide the local golden and live asset-storage objects; no network fetch'})
+}, () => {
+  const cwd=new URL('../../',import.meta.url);
+  execFileSync('git',['merge-base','--is-ancestor',goldenPin,livePin],{cwd,stdio:'pipe',timeout:30000});
+  const diff=execFileSync('git',['diff','--name-status',goldenPin,livePin,'--','assets','assets_lite'],{cwd,encoding:'utf8',timeout:30000}).trim();
+  for(const row of diff ? diff.split('\n') : []) {
+    assert.match(row,/^A\tassets(?:_lite)?\/n2\/nq_[^/]+\.glb$/, 'only new NQ GLBs may differ from the frozen goldens');
   }
 });
 
