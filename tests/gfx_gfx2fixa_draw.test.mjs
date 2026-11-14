@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+import {pathHas} from './helpers/env_gate.mjs';
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
@@ -24,6 +25,7 @@ test('GFX2FIXa packed shadows keep real T3/T2 canopy colour draws valid', {timeo
   try{
     await new Promise(r=>server.listen(0,'127.0.0.1',r));
     const chrome=process.env.CHROME_PATH||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium');
+    assert.ok(pathHas(chrome),'GFX2FIXa requires an existing Chrome executable; set CHROME_PATH');
     browser=await chromium.launch({executablePath:chrome,headless:true,args:[...gpuChromeArgs(),'--remote-debugging-port=0']});
     let packedT3;
     for(const [profile,packed] of [['T3',true],['T2',true],['T3',false],['T1',true]]){
