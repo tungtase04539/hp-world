@@ -409,7 +409,7 @@
       "tools/qa/gpulock.mjs": "9c2072075bb44698ff5f7b18146269878cdb79c808950a00bb58e991cc2f297f",
       "tools/qa/mac/ring_env_probe.mjs": "437956ddc6b81edf63bcb4f749349ed4c212e6a4051108f20971e3e49a39e78c",
       "tools/qa/pw.mjs": "33caefd2def7a0ff3ede08f405258d6e9fdf43e3bf0897eff7f9ec0b0b2af765",
-      "tools/source_text_context.mjs": "0470be27cfda521579d3dbca76dce31dcc612bac1b3ac1a6e68aafc87b58c713"
+      "tools/source_text_context.mjs": "fbffaddf73bcb06218286d3fae275dc4f026778eccd26059350235361687ceb6"
     }
   },
   "cells": {

@@ -1,3 +1,18 @@
+## 2026-11-14 CIFIX82 — TXP2b đã được sửa trước dispatch
+
+- CI đính kèm tại merge `1820a68` có 9 đạt/2 hỏng; base ghim `2e6d367` đã chứa TXP2bFU (`6243080a4`) và TXP2bFUFU (`17172e7b6`), nên đúng lệnh CI hiện tại đạt 14/0/0. Giữ nguyên runtime và test đích đang xanh; không áp lại bản sửa hoặc đổi alias `api.setAgeGroup` thành `this` chỉ để khớp regex lịch sử.
+- Regression `tests/pages/cifix82_txp2b_glyphs.test.mjs` chạy cả hai assertion census/release thật với classifier thật; chấp nhận Han qua UiText và bắt tái nhập từng glyph stroke/fill thô dù ba site RG4c vẫn được hoãn. Đối chứng cùng regression trên byte textures của merge thủ phạm đỏ đúng bốn lỗi computed-member; đây là đối chứng lịch sử, không phải fails-on-base dispatch đã xanh. Xem `docs/CIFIX82_REPORT.md`.
+
+## 2026-11-14 NQ14RFUF — OFF isolation và hành lang dọc
+
+- `checkBoardText` và các helper giữ nguyên byte khi chuyển sang `js/shared/board_text.js`; `js/nq/board/rules.js` re-export cùng binding. Bảy consumer ngoài NQ dùng module chung, nên đồ thị import của boot/phone/online khi OFF chỉ còn `js/nq/flag.js`. Hai danh sách moderator và hai assertion pin chỉ thêm đúng module chung; giữ nguyên phân loại và mọi từ chối input/options giả.
+- Hành lang dọc không focus dùng cửa sổ dài 2/3 phòng quanh người chơi, góc dọc theo hành lang và FOV 43°. Focus gần vẫn ưu tiên đọc tường; hành lang giới hạn mở FOV 46°. Cutaway kiểm đầu/thân/chân và hai bên thân, gồm cả pier/arcade/vault, clone vật liệu thuộc camera và khôi phục khi rời tia hoặc dispose.
+- Panel lọc riêng exit/leave vì đã có nút Rời phòng; giữ mọi hành động khác dù exit gần nhất. Phím E chọn cùng hành động còn lại, vẫn rời khi chỉ có exit. Đồng phục của actor trong phòng được hoãn sang NQO-D3; không nối uniform vào controller. Giữ ba tab Hoạt động, Board host API v1 và tách fishing/kite.
+## 2026-11-14 CIFIX80 — live pin sau OPSQFUF và thay đổi main
+
+- OPSQFUF chỉ đổi hai hunk lát sân/đài phun trong world; LINHSEAT và LTSTADbFUF đổi pose/camera trong main sau đó. Cả hai live pin còn ở nguồn RG2FFUFU nên guard đỏ dù biên Đồ Sơn không đổi. Duyệt toàn bộ diff và import/fetch bằng AST trước khi repin `live_pins.json`; giữ nguyên năm hash M1c lịch sử trong `boot_hashes.json` và mọi assertion cũ.
+- Regression `tests/doson_cifix80_live_pins.test.mjs` chạy callback guard cũ với fixture thật, đỏ trên base ghim rồi xanh plain/preload; các đối chứng trong bộ nhớ bắt byte đổi, pin thiếu/sai/lịch sử ở cả hai tệp và import Đồ Sơn tĩnh/động dù hash đã khớp. Xem `docs/CIFIX80_REPORT.md` để biết bằng chứng ngoại lệ cập nhật kỳ vọng. WLAKERF2F cũng đổi `js/world.js` sau base nên pin world được ghim lại lúc merge (722b5e81…); mỗi lần đổi world/main phải ghim lại fixture trên cây đã gộp.
+
 ## 2026-11-14 CIFIX78 — residual RG4e sau duyệt chữ chung RG2
 
 - RG2/RG2F chủ đích duyệt `NƯỚC MÁT` và `VÉ ĐÒ` trong `signTextAllowed`; snapshot RG4e trước RG2 vẫn giữ cảnh báo hai chữ này. Oracle hiện hành chỉ còn hai scalar RG4a và hai world-label deferred, so toàn bộ multiset để lỗi mới hoặc mất residual vẫn đỏ. Không khôi phục cảnh báo sai hay sửa snapshot lịch sử.
@@ -14223,3 +14238,8 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 
 - Đúng lệnh CI của `doson_flagoff` đã xanh 2/0/0 trên base ghim `d156b203`: commit `7d11ee644` khôi phục năm hash M1c và tách `live_pins.json` trước dispatch. Vòng 2 hỏng vì fixture lịch sử bị ghi hash main hiện hành sau CIFIX69; giữ runtime SC07R và test đích đang xanh.
 - Fixture tổng hợp của CIFIX69 kiểm logic guard nhưng không thấy việc sửa JSON thật. `tests/doson_cifix79_pin_domains.test.mjs` chạy nguyên guard với Git blob/fixture thật, rồi thử chép riêng từng live pin main/world vào đầu vào trong bộ nhớ; cả hai phải bị từ chối đúng assertion hash. Replay fixture nguyên byte ở CI `87e5130` tái hiện lỗi main như attachment; đây là đối chứng lịch sử, không gọi là fails-on-base dispatch đã xanh. Chi tiết: `docs/CIFIX79_REPORT.md`.
+
+## CIFIX81 (2026-11-14) — phạm vi source identity của schools
+
+- Pin toàn bộ world sau khi bỏ block trường học trong CIFIX72 lại hỏng khi OPSQFUF sửa riêng nền lát/đài phun. Năm block trường học giữ nguyên byte từ trước TRSIG qua base CIFIX81. Điều kiện ngoài block không đổi của SC07/SC07R là kiểm diff tại thời điểm triển khai, không phải hợp đồng đóng băng mọi thay đổi world về sau; tiếp tục đổi hash toàn world sẽ lặp lại lỗi.
+- Hai gate schools nay so SHA-256 nguyên byte của từng block theo đúng thứ tự với `tests/schools/fixtures/sc07_source_blocks.json`, đồng thời cấm hook/import trường học lọt ra ngoài marker. Giữ mọi kiểm OFF/ON, claim/init, KEEP/REMOVE, corridor, chữ và thương hiệu. Regression chạy nguyên hai tệp CI, chấp nhận nguồn world hiện tại và thay đổi độc lập ngoài block, nhưng từ chối sửa từng block (kể cả comment) và hook trường học không có marker. Plain Node và preload đều được kiểm. Bằng chứng ngoại lệ test sai và đối chứng base: `docs/CIFIX81_REPORT.md`.

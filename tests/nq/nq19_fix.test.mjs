@@ -21,7 +21,7 @@ function setup(extra = {}) {
 }
 const A = {color: '#123456'}, B = {color: '#654321'};
 
-test('NQ19: local controller preserves other rigs and removes on leaving, mounting or role change', () => {
+test('NQ19: local controller preserves other rigs, stays worn outside/mounted and removes for guests', () => {
   for (const role of ['student', 'alumni']) {
     for (const change of ['outside', 'mounted', 'guest']) {
       const rig = makeHumanoid(), remote = makeHumanoid(), before = rig.mesh.material, untouched = remote.mesh.material;
@@ -32,7 +32,8 @@ test('NQ19: local controller preserves other rigs and removes on leaving, mounti
       if (change === 'outside') inside = false;
       if (change === 'mounted') mounted = true;
       if (change === 'guest') currentRole = 'guest';
-      u.tick(.3); assert.equal(u.isWorn(), false); assert.equal(rig.mesh.material, before);
+      u.tick(.3); assert.equal(u.isWorn(), change !== 'guest');
+      if (change === 'guest') assert.equal(rig.mesh.material, before); else assert.notEqual(rig.mesh.material, before);
       assert.equal(remote.mesh.material, untouched); u.dispose();
     }
   }

@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "2b652887a1181cf116d774191edc51c94ac9986f",
+  "blocks": [
+    {
+      "kind": "flag",
+      "sha256": "39ae4b62f8193f65ff9cd4cdc0d574685339aa48bee3bc17655d9b1344904a40"
+    },
+    {
+      "kind": "flag",
+      "sha256": "50babec62c1b7ff6ca5fcd0eb0a51a593c677fb0b22de9a28344ca2a532bf99e"
+    },
+    {
+      "kind": "legacy",
+      "sha256": "9f83eb794d7f562a0c19ce00aa2fbdcb51f6dee78e8bc81901aaecdf286395b9"
+    },
+    {
+      "kind": "claim",
+      "sha256": "d06a1deb773cd82f451193cd71744095bb0f5e7262ea78919689e48e348665e9"
+    },
+    {
+      "kind": "init",
+      "sha256": "64b0b5749edde991c2ac1811c2ea568d2ef7cfbc41831571f6a723a438c9e240"
+    }
+  ]
+}
