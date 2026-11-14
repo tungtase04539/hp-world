@@ -7,6 +7,7 @@ import { createI1ClientPorts } from '../../js/v2/integration/ports.js';
 import { createLocalSoloStore } from '../../js/v2/solo/store.js';
 import { session, settle, data, stateAt, occurrenceAt, driveMechanic } from './fixtures/nx150/fixtures.mjs';
 
+const loseAuthority = f => { f.setAccount('B'); f.game.net.cfg = { v2: true }; f.game.net.economyAccountId = () => 'B'; f.game.net.online = true; };
 const action = f => f.h.interactions().find(row => row.kind.includes('street-help'));
 async function boot(f, extra = {}) {
   return createWorldBootstrap({ ...f.bootOptions, streetHelp: { ...f.uiOptions, ...extra } })(f.game);
@@ -44,24 +45,24 @@ test('NX150 readiness is lazy, resolves after bootstrap, and an eager negative c
   assert.equal(eagerDone, true); assert.ok(mounted(f).querySelector('[data-service-job="sua_xe"]')); cancelled(f);
 });
 
-for (const loss of ['account', 'mode', 'flag', 'dispose']) test('NX150 pending readiness cancels on ' + loss + ', late readiness cannot create tasks/DOM', async t => {
+for (const loss of ['account', 'mode', 'flag', 'dispose']) test('NX150 pending readiness cancels on declared authority/owner ' + loss + ', late readiness cannot create tasks/DOM', async t => {
   const f = await session(); t.after(() => f.dispose()); let release;
   const world = await boot(f, { whenV2Ready: () => new Promise(resolve => { release = resolve; }) }); t.after(() => world.dispose());
   const running = action(f).run(); assert.ok(mounted(f)); const writes = f.storage.writes.length;
-  if (loss === 'account') f.setAccount('B'); if (loss === 'mode') { f.game.net.cfg = { v2: true }; f.game.net.economyAccountId = () => 'A'; f.game.net.online = true; }
+  if (loss === 'account') loseAuthority(f); if (loss === 'mode') { f.game.net.cfg = { v2: true }; f.game.net.economyAccountId = () => 'A'; f.game.net.online = true; }
   if (loss === 'flag') f.game.v2.search = '?v2=0'; if (loss === 'dispose') world.dispose();
   f.h.frame(); assert.equal(mounted(f), null); release(f.ready); await running;
   assert.equal(f.storage.writes.length, writes); assert.equal(f.fetches.length, 0); assert.equal(f.store.get('v2.street_help:A'), undefined);
   assert.equal(f.modals.size, 0); assert.equal(action(f), undefined);
 });
 
-test('NX150 lazy content fetch is abortable; late content after account switch cannot mount or write', async t => {
+test('NX150 lazy content fetch is abortable; late content after declared authority switch cannot mount or write', async t => {
   const f = await session(); t.after(() => f.dispose()); const signals = []; let release;
   const world = await boot(f, { fetch: async (url, options) => {
     signals.push(options.signal); await new Promise(resolve => { release ??= resolve; }); return f.uiOptions.fetch(url, options);
   } }); t.after(() => world.dispose());
   const running = action(f).run(); await settle(() => signals.length > 0); const writes = f.storage.writes.length;
-  f.setAccount('B'); f.h.frame(); assert.ok(signals.every(signal => signal.aborted)); release(); await running;
+  loseAuthority(f); f.h.frame(); assert.ok(signals.every(signal => signal.aborted)); release(); await running;
   assert.equal(mounted(f), null); assert.equal(f.storage.writes.length, writes); assert.equal(f.store.get('v2.street_help:A'), undefined);
 });
 
@@ -86,17 +87,17 @@ for (const mismatch of ['wallet', 'I1 store', 'I1 lease', 'NPC lease', 'snapshot
   if (mismatch === 'I1 store') ready = { ...ready, solo: { ...f.integrated, store: createLocalSoloStore({ storage: null }) } };
   if (mismatch === 'I1 lease') ready = { ...ready, solo: { ...f.integrated, current: () => false } };
   const world = await boot(f, { registry, whenV2Ready: async () => ready }); t.after(() => world.dispose()); const savedAction = action(f);
-  if (mismatch === 'NPC lease') f.setAccount('B');
-  if (mismatch === 'snapshot lease') { const snapshot = f.game.npc80.snapshot; let calls = 0; f.game.npc80.snapshot = () => { if (++calls > 1) f.setAccount('B'); return snapshot(); }; }
+  if (mismatch === 'NPC lease') loseAuthority(f);
+  if (mismatch === 'snapshot lease') { const snapshot = f.game.npc80.snapshot; let calls = 0; f.game.npc80.snapshot = () => { if (++calls > 1) loseAuthority(f); return snapshot(); }; }
   const writes = f.storage.writes.length; await savedAction.run();
   assert.equal(f.storage.writes.length, writes); assert.equal(f.store.get('v2.street_help:A'), undefined);
   if (!['NPC lease', 'snapshot lease'].includes(mismatch)) assert.match(mounted(f).textContent, /tạm thời chưa dùng được/);
 });
 
-test('NX150 active callbacks stop after account/flag/dispose and stale mechanic keys cannot submit', async t => {
+test('NX150 active callbacks stop after declared authority/flag/dispose and stale mechanic keys cannot submit', async t => {
   for (const loss of ['account', 'flag', 'dispose']) {
     const f = await session(); const world = await boot(f); await action(f).run(); const root = mounted(f), task = pending(f), writes = f.storage.writes.length;
-    if (loss === 'account') f.setAccount('B'); if (loss === 'flag') f.game.v2.search = '?v2=0'; if (loss === 'dispose') world.dispose();
+    if (loss === 'account') loseAuthority(f); if (loss === 'flag') f.game.v2.search = '?v2=0'; if (loss === 'dispose') world.dispose();
     f.h.frame(); assert.equal(mounted(f), null);
     for (const step of task.task.steps) {
       f.setTime(task.startedAt + Math.ceil(step.targetAtMs));
@@ -229,4 +230,33 @@ test('NX150 UI: reservation older than its window is closed once and never re-of
   f.setTime(task.startedAt + task.task.maxDurationMs + 1000); f.h.frame();
   if (action(f)) { await action(f).run(); assert.equal(mounted(f), null, 'expired replay never mounts'); f.h.frame(); }
   assert.equal(action(f), undefined);
+});
+
+// Meaning table: legacy identity follows HUD; enabled help follows the device.
+test('NX150 v2=0 HUD lease loss is terminal while enabled-device identity remains A', async () => {
+  const { createSoloNpcIdentity } = await import('../../js/v2/solo/npc_identity.js');
+  for (const enabled of [false, true]) {
+    let id = 'A'; const game = { v2: { search: enabled ? '?v2=1' : '?v2=0' }, net: { online: false, hudIdentity: () => ({ playerId: id }) } };
+    const lease = createSoloNpcIdentity(game); id = 'B'; assert.equal(lease.current(), enabled); id = 'A'; assert.equal(lease.current(), enabled);
+  }
+});
+
+for (const phase of ['readiness', 'content', 'snapshot', 'active']) test('NX150 enabled-device HUD continuity during ' + phase, async t => {
+  const f = await session(); t.after(() => f.dispose()); let release; const signals = [];
+  const contentGate = new Promise(resolve => { if (phase === 'content') release = resolve; });
+  const extra = phase === 'readiness' ? { whenV2Ready: () => new Promise(resolve => { release = resolve; }) } :
+    phase === 'content' ? { fetch: async (url, options) => { signals.push(options.signal); await contentGate; return f.uiOptions.fetch(url, options); } } : {};
+  const world = await boot(f, extra); t.after(() => world.dispose());
+  if (phase === 'snapshot') { const snapshot = f.game.npc80.snapshot; f.game.npc80.snapshot = () => { f.setAccount('B'); return snapshot(); }; }
+  const opening = action(f).run();
+  if (phase === 'content') await settle(() => signals.length);
+  if (phase === 'active') await opening;
+  const root = mounted(f); f.setAccount('B'); f.h.frame(); assert.equal(mounted(f), root); assert.equal(f.integrated.current(), true);
+  if (phase === 'readiness') release(f.ready);
+  if (phase === 'content') { assert.ok(signals.every(signal => !signal.aborted)); release(); }
+  await opening; assert.equal(mounted(f), root); assert.equal(f.registry.solo('npc').accountId, 'A');
+  f.setAccount('A'); f.h.frame(); finish(f, pending(f), 'keyboard');
+  await settle(() => list(f.store, 'A').length === 1); await settle(() => !mounted(f));
+  assert.equal(f.store.get('v2.street_help:B'), undefined); const receipt = f.store.get('v2.street_help:A');
+  f.h.frame(); assert.equal(action(f), undefined); assert.deepEqual(f.store.get('v2.street_help:A'), receipt);
 });
