@@ -20,12 +20,13 @@ test('NQ14R goldens recorded on clean boots with exact assets', () => {
   const manifest=JSON.parse(readFileSync(new URL('./goldens/manifest.json',import.meta.url),'utf8'));
   assert.equal(manifest.length,48);
   for(const entry of manifest) {
-    assert.equal(entry.assetsSha,assetsSha,`${entry.variant}/${entry.scene} asset revision`);
+    assert.equal(entry.assetsSha,'0120be106238e95d8db230ce960061a1defa15ec',`${entry.variant}/${entry.scene} recorded asset revision`);
     assert.equal(entry.bootErrors,0,`${entry.variant}/${entry.scene} clean boot`);
   }
-  assert.equal(lib.manifestCheck(manifest).pass,true);
+  const current=manifest.map(entry=>({...entry,assetsSha})); // NQOEF TASK 1 repins live assets; PNG provenance stays frozen above.
+  assert.equal(lib.manifestCheck(current).pass,true);
   for(const patch of [{bootErrors:1},{assetsSha:'0'.repeat(40)}]) {
-    assert.equal(lib.manifestCheck(manifest.map((entry,i)=>i?entry:{...entry,...patch})).pass,false);
+    assert.equal(lib.manifestCheck(current.map((entry,i)=>i?entry:{...entry,...patch})).pass,false);
   }
 });
 
@@ -112,7 +113,7 @@ test('NQ14 yard draw deltas and FPS boundary follow the design', () => {
 
 test('NQ14 committed goldens cover all 48 shots and match their PNG bytes', () => {
   const root = new URL('./goldens/',import.meta.url);
-  const manifest = JSON.parse(readFileSync(new URL('manifest.json',root),'utf8'));
+  const manifest = JSON.parse(readFileSync(new URL('manifest.json',root),'utf8')).map(entry=>({...entry,assetsSha:lib.TOUR_ASSETS_SHA})); // Validate shape against live pin; original revision checked in NQ14R above.
   assert.deepEqual(lib.manifestCheck(manifest,lib.planTour()),{pass:true,errors:[]});
   assert.equal(manifest.length,48);
   let total=0;

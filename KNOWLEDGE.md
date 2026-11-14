@@ -1113,6 +1113,20 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Photometry cùng camera audit ban đêm: tỷ lệ Y tuyến tính tượng/sân TIER 0/1/3 = 3,80×/4,73×/4,66×; đo toàn silhouette bằng raster CPU tâm pixel và mặt lát xám nhìn thấy, loại vật che/chữ, không suy diễn hiệu năng.
 - Kiểm: `node --test tests/a8_lechan.test.mjs`; asset tests dùng `A8_SOURCE` + `A8_ASSET_ROOT` hoặc đường dẫn evidence trong hộp. Báo cáo/ảnh/ngoại lệ kiểm thử: `docs/A8_REPORT.md`, `/work/evidence/a8/`, `/work/evidence/quality/`. CPU Chromium chỉ kiểm chức năng/hình ảnh, không kết luận hiệu năng.
 
+### 5.8 NQO — đăng ký và chứng nhận 8 bộ (NQOEF, 14/11/2026)
+
+- Công thức Route M: concept ba góc nền #BFC3C7 → Meshy multi-image → remesh 30k trước rig → rig 24 joint NPC5 → tám ID Idle/Walk/Run/Wave/Phone/SitDown/Sit/Stand. Không remesh sau rig.
+- `NQ_FILES` tách tám URL full hs/hsw/cn/le × nam/nữ khỏi `N2_FILES` 16 bộ cũ; scanner lấy cả full/lite. Pin S `9a994e2034d4d00d24049d52f73cdf63b73a698e`, P0 `0120be106238e95d8db230ce960061a1defa15ec`.
+- Receipt NQOCQ2 + manifest SHA-256 + 16 blob/byte là chứng cứ nội dung; host content-only không đòi log/ancestry. Parent S chỉ thêm đúng16, nhưng P0→S còn 48 NPC lite sửa +12 KTX2 ngoài chứng nhận NQOCQ2: gate scope phải báo FAIL, không tự nới.
+- Owner 14/11 20:16 chọn B “Duyệt hết” cho lần 1, tar `c8de1be8…`; đó không phải kết quả tự động PASS. Không phát hành/push trong NQOEF.
+- Logo decal chỉ tay áo PHẢI hs/hsw; HS nữ có patch navy/ngực trái và tag THPT NGÔ QUYỀN; HS nam không tag/dải navy ngực. cn có mũ/tua, chỉ hs nữ có nơ.
+- N1 lite ở T1; kiểm request thật phải bằng 0 full `assets/n2/nq_*`. T2M cần đo riêng, không suy từ touch. Ghi `__hp.tier`, `__hp.gpu`, profile và viewport từng hàng.
+- `tools/qa/nq/nqoe_cert.mjs` chạy native Chrome qua openGame/gpulock/ANGLE Metal, loopback cổng0, guest WS và POST look thật; không dùng GLB stand-in để duyệt art. Fixture đặt avatar phải reset validator và relocate world cùng entity.
+- Perf: ba view, tám remote 4×2, ABBA×5 + fresh A/B boots; modelLoads phẳng3s rồi settle1,8s, cửa sổ60 frame. A vượt budget thì giữ inherited và kiểm delta; không biến inherited thành PASS tuyệt đối.
+- Anim: tám bộ × full T3/lite T1, input đi/chạy thật, mixer và 24 joint thế giới; slide30/40mm, drift2cm, sole −2..+3cm, seam3°, pop25°, ghế3cm; 24 phase front+side. CPU clip endpoints bổ sung, không thay GPU/input.
+- Drape cn nam/nữ và áo dài nữ: cạnh vải skinned/bind ≤1,5, kiểm giao tam giác chân/vải và crop2×. Vượt gate ⇒ BODY_ONLY_NEEDED; không tự sửa asset/body-only trong job chứng nhận.
+- Bằng chứng ngoài Git: `/Users/macstudio/hp-world-work/jobs-out/NQOEF`; kết quả thật và findings trong `docs/NQOE_REPORT.md`. iPhone vật lý và duyệt hình ảnh vẫn do owner/Claude, không suy từ emulation.
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 - **CIFIX45 / NYAf (12/11/2026):** ngân sách cây tính hàng đợi đã cài qua hook, không chỉ `pend.plants` do producer đề xuất. Hai trường từng thêm bốn phượng (4.224/2.248 tris T3/T1), vượt trần cộng dồn 2.112/1.124 và làm delta T3 +1.606. NYAfFU đã có `schoolPlan` giữ một cây mỗi trường ở cả worker/cache/fallback, đồng bộ metadata; giữ trần và delta <= 0 trong test. Đúng lệnh CI NX142 đã xanh trên `ffadd2e1` (2 đạt/0 hỏng/0 skip); CIFIX45 không đổi mã/test. Xem `docs/CIFIX45_REPORT.md`.
