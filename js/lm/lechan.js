@@ -465,7 +465,20 @@ export default {
     // viền bụi: mép bên (dọc ±15,6) + mép sau (−13,4); KHÔNG chặn mặt phố (trục mở ra phố như ảnh)
     for (const s of [-1, 1]) hedgeRuns.push([W2(s * (PX - 0.6), FB[1][0] - 0.3), W2(s * (PX - 0.6), -13.2), W2(0, -13.2)]);
     const yW = k.F.y0 + Y0 + 0.02;
-    appendGeo(B, hedgeGeometry(hedgeRuns, () => yW, { h: 0.62, w: 0.5, seg: HI ? 0.6 : 6, rough: HI ? 0.035 : 0.012, top: 0.05, seed: 77, base: [0.25, 0.4, 0.17], foot: 0.6 }));
+    appendGeo(B, hedgeGeometry(hedgeRuns, () => yW, { h: 0.62, w: 0.5, seg: HI ? 0.6 : 12, rough: HI ? 0.035 : 0.012, top: 0.05, seed: 77, base: [0.25, 0.4, 0.17], foot: 0.6 }));
+    // One circular clipped ring, with no rectangular corners or extra statue.
+    // Sixteen T0/T1 sides have <2% radial chord error (32 at T2/T3). The
+    // straight maze runs use fewer longitudinal subdivisions to retain A8's
+    // independent square + 3000-triangle statue reserve, with identical bounds.
+    useHedge(B);B.color(0x587339);
+    const ringN=HI?32:16,ringZ=-7.5,ringR=3.5,ringW=.45,ringY=Y0+.03;
+    const rp=(r,y,a)=>[r*Math.cos(a),y,ringZ+r*Math.sin(a)];
+    for(let i=0;i<ringN;i++) {
+      const a=i*2*Math.PI/ringN,b=(i+1)*2*Math.PI/ringN;
+      B.quad(rp(ringR,ringY,a),rp(ringR,ringY+.7,a),rp(ringR,ringY+.7,b),rp(ringR,ringY,b));
+      B.quad(rp(ringR-ringW,ringY,b),rp(ringR-ringW,ringY+.7,b),rp(ringR-ringW,ringY+.7,a),rp(ringR-ringW,ringY,a));
+      B.quad(rp(ringR-ringW,ringY+.7,a),rp(ringR-ringW,ringY+.7,b),rp(ringR,ringY+.7,b),rp(ringR,ringY+.7,a));
+    }
     // ---------- vườn trước có rào: bụi vòm + tùng tầng cao + hoa thấp; bảng giới thiệu bên TRÁI (nam, −X) ----------
     for (const s of [-1, 1]) {
       const x0 = s * FB[0][0], x1 = s * FB[0][1];
@@ -516,6 +529,6 @@ export default {
     }
     for (const [x, z, r] of [[-4.4, -6.3, 0.85], [4.4, -6.3, 0.85], [-8.1, -3.3, 0.8], [8.1, -3.3, 0.8], [-8.6, 9.2, 0.75], [8.6, 9.2, 0.75], [-12.3, -11, 0.9], [12.3, -11, 0.9]]) k.collider(x, z, r);
     k.collider(-12.0, 19.6, 0.3); k.collider(-10.0, 19.6, 0.3);
-    return { statueTop: +(k.F.y0 + yS + STATUE_H).toFixed(2), statueBase: +(k.F.y0 + yS).toFixed(2), statueGLB: useGLB };
+    return { statueTop: +(k.F.y0 + yS + STATUE_H).toFixed(2), statueBase: +(k.F.y0 + yS).toFixed(2), statueGLB: useGLB, circularRing:{x:0,z:ringZ,r:ringR,width:ringW,height:.7,segments:ringN} };
   },
 };

@@ -188,7 +188,12 @@ for(const [file,counts] of [['js/interior/special/chosat.js',{generic:14}],['js/
     assert.equal(rows.length,Object.values(counts).reduce((a,b)=>a+b),file+': reviewed literals');
     for(const [kind,count] of Object.entries(counts))assert.equal(rows.filter(row=>row.class===kind).length,count,kind);
     for(const row of rows) {
-      assert.ok(lines[row.line-1].includes(row.text),file+':'+row.line);
+      if(file==='js/interior/special/chosat.js') {
+        // RGCLEAN3k Task 1 moves these exact fourteen captions to paired JSON.
+        const table=JSON.parse(fs.readFileSync(path.join(ROOT,'content/v2/ui/interior_labels.json'),'utf8'));
+        const registered=[...Object.values(table.market),...Object.values(table.points)];
+        assert.equal(registered.filter(value=>value.vi===row.text&&typeof value.en==='string'&&value.en.trim()).length,1,file+':'+row.line);
+      } else assert.ok(lines[row.line-1].includes(row.text),file+':'+row.line);
       assert.ok(row.reason.trim(),row.text+': review reason');
     }
     const read=file=>fs.readFileSync(path.join(ROOT,file),'utf8'),rules=compileRules(MANIFEST);

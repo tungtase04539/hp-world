@@ -201,6 +201,10 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
       if(!rec){
         rec=createDepthProxy(o);rec.dynamic=dyn;records.set(o,rec);(dyn?dynamics:statics).add(rec.proxy);if(!dyn)invalidated=true;
       }else if(rec.dynamic!==dyn){rec.dynamic=dyn;(dyn?dynamics:statics).add(rec.proxy);invalidated=true;}
+      // CPU-release owners regenerate their geometry on context restoration.
+      // A proxy borrows the live geometry, never the disposed upload snapshot.
+      if(rec.proxy.geometry!==o.geometry){rec.proxy.geometry=o.geometry;if(!dyn)invalidated=true;}
+      if(rec.revision!==o.userData.gfxShadowRevision){rec.revision=o.userData.gfxShadowRevision;if(!dyn)invalidated=true;}
       let visible=o.layers.test(camera.layers);for(let a=o;a&&visible;a=a.parent)visible=a.visible!==false;
       if(!rec.dynamic&&rec.visible!==undefined&&rec.visible!==visible)invalidated=true;
       rec.visible=visible;rec.proxy.visible=visible;rec.proxy.count=o.count;rec.proxy.layers.mask=o.layers.mask;
@@ -209,7 +213,18 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
       rec.proxy.frustumCulled=rec.dynamic&&o.isInstancedMesh?false:o.frustumCulled;
       if(o.isInstancedMesh){rec.proxy.instanceMatrix=o.instanceMatrix;rec.proxy.boundingSphere=o.boundingSphere;rec.proxy.boundingBox=o.boundingBox;}
       if(o.isSkinnedMesh){rec.proxy.bindMatrix.copy(o.bindMatrix);rec.proxy.bindMatrixInverse.copy(o.bindMatrixInverse);}
-      if(o.isBatchedMesh){rec.proxy._matricesTexture=o._matricesTexture;rec.proxy._instanceInfo=o._instanceInfo;rec.proxy._geometryInfo=o._geometryInfo;rec.proxy._visibilityChanged=true;}
+      if(o.isBatchedMesh){
+        rec.proxy._matricesTexture=o._matricesTexture;
+        if(!o.userData.gfxPackedDepth)rec.proxy._instanceInfo=o._instanceInfo;
+        rec.proxy._geometryInfo=o._geometryInfo;rec.proxy._visibilityChanged=true;
+        if(o.userData.gfxPackedDepth&&!rec.prepareDepth){
+          rec.prepareDepth=true;const before=rec.proxy.onBeforeRender;
+          rec.proxy.onBeforeRender=function(r,s,shadowCamera,...args){
+            o.userData.gfxPackedDepth({proxy:this,camera:shadowCamera,viewCamera:camera});
+            return before.call(this,r,s,shadowCamera,...args);
+          };
+        }
+      }
     });
     for(const [o,rec]of records){
       let root=o;while(root.parent)root=root.parent;

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import NAMETAGS from '../content/v2/ui/nametags.json' with {type:'json'};
+import {contentTable,contentText,uiFormat,drawUiText} from '../js/shared/ui_text.js';
+const uiTextDependencies={NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
 import * as contract from '../js/shared/life2.js';
 const life2=fs.readFileSync(new URL('../js/life2.js',import.meta.url),'utf8');
 const executable=life2.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2');
@@ -14,7 +17,7 @@ const body=fixtureSource.slice(start,fixtureSource.indexOf('\ntest(',start))
  .replace('globalThis.setInterval=()=>1;','globalThis.setInterval=cb=>{poll=cb;return 1;};')
  .replace('addInteraction:()=>()=>{}','addInteraction:cb=>{interact=cb;return()=>{};}')
  .replace('return {root,game,requests,frame,store,','return {root,game,requests,frame,store,get section(){return section;},interact:pos=>interact(pos),poll:()=>poll(),');
-const fixture=new Function('bindActivityInput','contract','executable',body+';return fixture;')(bindActivityInput,contract,executable);
+const fixture=new Function('uiTextDependencies','bindActivityInput','contract','executable',body+';return fixture;')(uiTextDependencies,bindActivityInput,contract,executable);
 const flush=()=>new Promise(r=>setImmediate(r));
 test('registered kite provider owns interaction, directory, opening, remote state and lease; check-in/unmount stop it',async()=>{
  const f=await fixture({online:true,items:{life2_kite_phuong:1},pos:contract.KITE_FIELDS[0]});const calls=[];

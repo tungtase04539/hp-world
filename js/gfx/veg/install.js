@@ -5,6 +5,7 @@ import { createTreeSeason,patchTreeMaterial } from './tree_season.js';
 import { WEATHER_SURFACE_U } from '../../weather.js';
 import { createGrass,createLawnSampler } from './grass.js';
 import { createLitter } from './litter.js';
+import { createTreeBatch } from './tree_batch.js';
 // Runtime hooks intentionally remain small. Nothing is allocated when veg is off.
 export function installVegGfx2({scene,ctx,trees,groups,mat,depthMat,impMat,atlas,cellRect,applySeason}={}) {
   if(!gfx2On('veg'))return null;
@@ -13,6 +14,9 @@ export function installVegGfx2({scene,ctx,trees,groups,mat,depthMat,impMat,atlas
   const U={uVegNight:WEATHER_SURFACE_U.night,uVegWeatherWind:{value:1},uVegWeatherLight:{value:1}};
   const legacy=Array.from({length:24},(_,i)=>{const r=cellRect(i);return [r.u0,r.v0,r.u1,r.v1];});
   for(const [m,options] of [[mat,{}],[depthMat,{depth:true}],[impMat,{impostor:true}]])patchTreeMaterial(m,{THREE,profile,atlas,legacy,uniforms:U,...options});
+  const batch=createTreeBatch({THREE,scene,groups,recs,material:mat,depthMaterial:depthMat,profile});
+  const disposeSeason=state.dispose;
+  state.dispose=()=>{batch?.dispose();disposeSeason();};
   let manualBloom=null,published=null,grass=null,litter=null;
   const api={season,write:state.write,bloom:()=>manualBloom||season.bloom(),
     setDate(m,d=15){manualBloom=null;season.setPreview(`${Math.max(1,Math.min(12,Math.round(m)))}-${Math.max(1,Math.min(31,Math.round(d)))}`);applySeason();},
@@ -28,6 +32,7 @@ export function installVegGfx2({scene,ctx,trees,groups,mat,depthMat,impMat,atlas
       grass?.update(camera.position.x,camera.position.z);litter?.update(camera.position.x,camera.position.z,globalThis.window?.__hp?.dayNight?.t||0);
       const hp=globalThis.window?.__hp;if(hp&&hp!==published){hp.gfx=hp.gfx||{};hp.gfx.veg={season,preview:api.preview,stats:api.stats};published=hp;}
     },
+    submit(camera,renderer){batch?.update(camera,renderer);},
     attachUnderstory(g,l){grass=g;litter=l;},state};
   api.ready = ['T3','T2','T2M'].includes(profile) ? createLawnSampler({world:ctx,scene,recs}).then(sample=>{
     grass=createGrass({profile,season,sample,groundHeight:ctx.groundHeight});

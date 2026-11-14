@@ -4,6 +4,7 @@
   "modules": {
     "svd_lachtray": { "age": { "provisional": true, "value": 0.5 } },
     "nhaken": { "age": { "provisional": true, "value": 0.5 } },
+    "hoanbien": { "age": { "provisional": true, "value": 0.5 } },
     "ubnd": { "age": { "provisional": true, "value": 0.5 } },
     "rap78": { "age": { "provisional": true, "value": 0.5 } },
     "thcsnq": { "age": { "provisional": true, "value": 0.5 } },
@@ -219,6 +220,10 @@
     "nhnn:nn_detail": "atlas",
     "nhaken:nhaken_floor": "raw-uv",
     "nhaken:nhaken_glow": "night-glass",
+    "hoanbien:hoanbien_granite": "paving",
+    "hoanbien:hoanbien_brick": "paving",
+    "hoanbien:hoanbien_weather": "raw-uv",
+    "hoanbien:hoanbien_rail": "cutout-atlas",
     "quanhoa:qh_flat": "double-sided",
     "quanhoa:qh_flowers": "double-sided",
     "quanhoa:qh_pave": "double-sided",
