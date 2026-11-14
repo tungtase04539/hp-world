@@ -45,7 +45,7 @@ async function measure(){
   assert.ok(e.gate.rise/e.gate.span>=.10&&e.gate.rise/e.gate.span<=.25);
   assert.deepEqual(e.gate.centre,survey.gate.centre);assert.ok(Math.abs(e.gate.rotation-survey.frame.rotation)<1e-12);
   assert.equal(e.gate.text,'S\u00e2n v\u1eadn \u0111\u1ed9ng L\u1ea1ch Tray');
-  assert.equal(e.materials.sign,e.gate.text);
+  assert.equal(e.materials.sign,e.gate.text);assert.equal(e.gate.text,TARGETS.svd_lachtray.title,'official atlas name agrees with registry');
   for(let i=0;i<10;i++){
     const box=bounds(partVertices(B,e.parts.find(p=>p.id==='facade.V.'+i)));
     assert.ok(box.size[1]>=12&&box.size[0]>2&&box.size[2]>.4,'two physical V legs in bay '+i);

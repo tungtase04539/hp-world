@@ -3,7 +3,7 @@
 import { STAND_ZONES } from '../shared/stand_zones.js';
 import { material as kitMaterial } from './kit.js';
 import { exteriorPlan, buildLachTrayExterior } from './lachtray_exterior.js';
-import { makeLachTrayMaterials } from './lachtray_materials.js';
+import { makeLachTrayMaterials, LACH_TRAY_SEATS } from './lachtray_materials.js';
 
 const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
 const SEAT_TEXTURE_SPAN=2; // Four painted buckets, .50 m per bucket.
@@ -156,7 +156,7 @@ function materials(k) {
     }
     c.restore();
   }
-  c.fillStyle='#e65a79';c.fillRect(0,384,1024,384);c.fillStyle='#fff6e9';c.textAlign='center';c.textBaseline='middle';c.font='700 164px \"Be Vietnam Pro\", sans-serif';c.fillText(k.title.split(/\s+/).slice(-2).join(' ').toLocaleUpperCase('vi'),512,580,970);
+  c.fillStyle='#e65a79';c.fillRect(0,384,1024,384);c.fillStyle='#fff6e9';c.textAlign='center';c.textBaseline='middle';c.font='700 164px \"Be Vietnam Pro\", sans-serif';c.fillText(LACH_TRAY_SEATS.vi,512,580,970);
   const tex=new k.THREE.CanvasTexture(canvas);tex.wrapS=k.THREE.RepeatWrapping;tex.colorSpace=k.THREE.SRGBColorSpace;
   seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true,emissiveMap:tex,emissive:0x585858,emissiveIntensity:0,side:k.THREE.DoubleSide});
   concreteMaterial=kitMaterial('stucco').clone();

@@ -6,6 +6,10 @@ export const exteriorAtlasRegions = Object.freeze({
   dugout:[768,768,256,256], tile:[0,1024,2048,256], white:[1280,768,256,256],
   billboard:[1536,768,256,256], door:[1792,768,256,256],
 });
+// Public names stay Vietnamese in either language. Literal pairs also keep
+// the i18n inventory and the release sign analyser on the same text.
+export const LACH_TRAY_NAME=Object.freeze({vi:'S\u00e2n v\u1eadn \u0111\u1ed9ng L\u1ea1ch Tray',en:'Lạch Tray Stadium'});
+export const LACH_TRAY_SEATS=Object.freeze({vi:'L\u1ea0CH TRAY',en:'LẠCH TRAY'});
 const cache = new Map();
 export function atlasUv(name, repeat = 1) {
   const [x,y,w,h] = exteriorAtlasRegions[name];
@@ -28,10 +32,10 @@ export function makeLachTrayMaterials(k) {
   c.fillStyle='#f4f1e6';c.fillRect(0,512,2048,256);
   c.fillStyle='#ba302a';c.textAlign='center';c.textBaseline='alphabetic';
   c.font='700 118px "Be Vietnam Pro", sans-serif';
-  // Reuse the registry's authoritative public name; no duplicate UI literal.
-  const official=k.title;
+  // Official public name, kept literal for the release sign analyser.
+  const official=LACH_TRAY_NAME.vi;
   const metric=c.measureText(official), ascent=metric.actualBoundingBoxAscent||118, descent=metric.actualBoundingBoxDescent||28;
-  c.fillText(official,1024,512+(256+ascent-descent)/2,1980);
+  c.fillText(LACH_TRAY_NAME.vi,1024,512+(256+ascent-descent)/2,1980);
 
   c.fillStyle='#be8b77';c.fillRect(0,768,256,256);
   c.strokeStyle='#9d7264';c.lineWidth=2;
