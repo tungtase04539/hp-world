@@ -168,7 +168,7 @@ if(process.env.RGCLEAN3J_RUNTIME==='1') {
   assert.throws(()=>exact([...expected,OWN_ROW]),{code:'ERR_ASSERTION'});
   assert.throws(()=>exact([...expected,'js/lm/ubnd.js:1:1: source-context: new row']),{code:'ERR_ASSERTION'});
  });
- test('RGCLEAN3j restoring either raw expression or the original options object fails the unchanged whole-source checker',()=>{
+ test('RGCLEAN3j restoring either raw expression or the original options object fails the whole-source caller gate',()=>{
   const source=read(file),legacy="const signName = { vi: 'ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', en: 'HAI PHONG CITY PEOPLE’S COMMITTEE' };";
   for(const lang of ['vi','en']){
    const from="contentText(LANDMARK_LABELS, 'ubnd', '"+lang+"')";
