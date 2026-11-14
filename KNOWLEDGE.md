@@ -4,6 +4,14 @@
 - Round 2 đỏ vì NQOD1/LINHSEATFU đổi ba hunk main hợp lệ sau CIFIX80; world vẫn khớp pin. Repin hiện hành lại chỉ trì hoãn lỗi. Guard kiểm nguồn hiện tại: cấm cạnh doson/doson_loader trong cả main/world, giữ nguyên byte toàn block legacy Đồ Sơn và các dòng Đồ Sơn ngoài block; marker thiếu/trùng/đảo phải đỏ. OPSQFUF chỉ đổi hai hunk quảng trường/đài phun, phần Đồ Sơn 2.957 byte không đổi.
 - Regression CIFIX86 chạy callback guard thật với fixture/Git blob thật, chấp nhận sửa boot/quảng trường độc lập nhưng bắt sửa legacy, gulls, marker, import tĩnh/động và thiếu lịch sử. CIFIX80 vẫn kiểm sửa snapshot, pin thiếu/sai/lịch sử; không tính pin từ đầu vào để tự chấp nhận. Xem `docs/CIFIX86_REPORT.md` để biết bằng chứng ngoại lệ sửa phạm vi test.
 - NX188 trên Mac có thể ghi `cleanup.owned.length=1` dù IPC đã báo cây ba tiến trình: cả năm lượt toàn tệp xanh trên mỗi cây, nhưng ca cô lập đỏ 3/5 ở candidate và 4/5 ở base sạch. Giữ đầy đủ lượt xanh/đỏ khi phân loại lỗi lấy mẫu `ps`; xem các đối chứng trong báo cáo CIFIX86.
+## 2026-11-14 CIFIX85 — live pin sau NQOD1
+
+- NQOD1 TASK 3 chủ đích thêm hai import thuần và preload override có guard ở main; LINHSEATFU sau đó đổi một dòng applyPose. Pin main `0d89a380…` là đúng byte parent thứ nhất NQOD1, nên cần cập nhật pin hiện hành thành `575f379f…` sau khi duyệt đủ bốn dòng và AST import/fetch; world và năm hash M1c lịch sử giữ nguyên. Không hoàn nguyên preload hợp đồng để chữa fixture cũ.
+- Regression `tests/doson_cifix85_nq_boot.test.mjs` chạy nguyên guard live cùng block preload thật: 32 tổ hợp giới/tier/cờ/storage, bắt cả ba mutation đã repin nhưng mất override hoặc bỏ guard. Đỏ trên base ghim ở đúng assertion main pin, xanh plain/preload sau sửa; bằng chứng ngoại lệ cập nhật fixture ở `docs/CIFIX85_REPORT.md`.
+## 2026-11-14 CIFIX84 — khai báo gate NQOC cho E10
+
+- E10 nhận import tĩnh của `tests/helpers/env_gate.mjs`; destructuring từ `await import(...)` không được nhận là khai báo gate. Với test phải nạp register trước mọi module repo, đặt kiểm tra đầu vào ngoài và import tĩnh `envSkip` trong helper Node-only, rồi import động helper sau register. NQOC dùng `tests/nqo/gltfpack_env.mjs`; helper vẫn nằm trong phạm vi quét E10, giữ nguyên fallback, kiểm cả JS/WASM, lý do skip và strict-mode.
+- Regression `tests/cifix84_nqoc_env_gate.test.mjs` đỏ trên base ghim, chạy E10 thật và bắt cả mất khai báo trong helper lẫn đầu vào ngoài mới trong test. Child NQOC xác nhận bốn skip thiếu packer và bốn lỗi gốc khi strict; không đổi assertion/census/allowance. Sai số G5b arm64 khoảng 2e-16 trong NX20 có sẵn trên base; ghi riêng base/env. Xem `docs/CIFIX84_REPORT.md`.
 
 ## 2026-11-14 CIFIX82 — TXP2b đã được sửa trước dispatch
 
