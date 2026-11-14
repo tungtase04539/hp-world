@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX87 — kết thúc ngoại lệ tạm RG4c
+
+- RG4c TASK 2/6(a) chủ đích chuyển cả ba sink effect-word sang UiText và xóa ba diagnostic `Unresolved binding word`. Meta-test TXP2bFUFU còn đòi đúng ba diagnostic trên nguồn hiện tại nên đỏ `0 !== 3`; báo cáo TXP2bFUFU đã yêu cầu gỡ ngoại lệ khi RG4c được gộp. Census/release nay đòi không có lỗi, không giữ allow-list đã hết hạn.
+- Regression `tests/pages/cifix87_rg4c_oracles.test.mjs` chạy hai callback oracle thật với classifier/release checker thật, chấp nhận UiText hiện tại và từ chối từng nhánh sink cũ cùng ba sink sau dịch dòng/cột. Fixture lịch sử phải khôi phục cả tham số `word`, phép đo/cache và sink: chỉ thay tên ở call site tạo `Unbound identifier` hoặc mất cạnh forwarder, không chứng minh được ngoại lệ cũ. Regression đúng đỏ trên base ghim bằng `Missing expected exception`, không phải lỗi fixture/loader. Xem `docs/CIFIX87_REPORT.md`.
+
 ## 2026-11-14 CIFIX86 — pin snapshot không đóng băng boot tương lai
 
 - Thay thế hướng dẫn repin live sau mỗi sửa main/world ở ghi chú CIFIX80 và §8e: `live_pins.json` nay giữ nguyên snapshot đã review tại merge CIFIX80 `d353850399b1960e479313bff13804a882441d6b`. Guard so nguyên SHA-256 hai Git blob đó, yêu cầu lịch sử cục bộ (không fallback/skip), giữ riêng năm pin M1c trong `boot_hashes.json`.
