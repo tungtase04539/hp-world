@@ -1203,11 +1203,24 @@ console.log('EXTRAS:', JSON.stringify(EXTRAS));
 // ---------- Ghi file ----------
 // J14 (2026-10-31): thứ tự key khớp bản D16 --traffic-only đã commit: hình học trước, metadata sau.
 // JSON.stringify giữ thứ tự chèn key; đổi thứ tự cũng phá hợp đồng tái sinh từng byte.
+// Keep source connectivity separate from the fitted rendering centreline. A
+// shared OSM node is evidence for a corridor repair; nearby coordinates alone
+// are not. This metadata never changes road order, widths or visual geometry.
+const topologyWays = new Map(dtRoads.map(w => [String(w.id), w]));
+const topologyUse = new Map();
+for (const way of dtRoads) for (const id of new Set(way.nodes || [])) topologyUse.set(id, (topologyUse.get(id) || 0) + 1);
+const sourceTopology = (id) => {
+  const way = topologyWays.get(String(id).split(':')[0]);
+  if (!way) return {};
+  const tags = way.tags || {};
+  return { topology: { joins: (way.nodes || []).filter(n => topologyUse.get(n) > 1),
+    layer: Number(tags.layer) || 0, bridge: tags.bridge === 'yes', tunnel: tags.tunnel === 'yes' } };
+};
 const roadsOut = ROADS_DT.map(({ c, pts, w, sw, sp, id, name, tags }) => ({
   c, pts,
   ...(w > 0 ? { w, ...(sw >= 0 ? { sw } : {}) } : {}),
   ...(sp >= 0 ? { sp } : {}),
-  id, name, traffic: osmTraffic(tags),
+  id, name, traffic: osmTraffic(tags), ...sourceTopology(id),
 }));
 const out = `// SINH TỰ ĐỘNG từ dữ liệu OpenStreetMap (ODbL) — bản đồ Hải Phòng thật
 // Tỉ lệ 1:1 MÉT THẬT — không phóng đại

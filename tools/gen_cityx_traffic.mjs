@@ -102,7 +102,7 @@ function serialGraph(graph,roads) {
   const original=roads.map(r=>({pts:r.pts,cum:cumulative(r.pts)}));
   return {
     arrayTypes:{...ARRAY_TYPES},
-    nodes:graph.nodes.map((n,id)=>({id,x:n.x,z:n.z,y:n.y,out:[...n.out]})),
+    nodes:graph.nodes.map((n,id)=>({id,x:n.x,z:n.z,y:n.y,out:[...n.out],...(n.sourceJoins?{sourceJoins:n.sourceJoins}: {})})),
     edges:graph.edges.map((e,id)=>{
       const r=original[e.ri],sourceArclength=[];
       for(let k=0;k<e.xs.length;k++)sourceArclength.push((projectPoints(r.pts,r.cum,e.xs[k],e.zs[k],sourceArclength.at(-1)??-Infinity)??projectPoints(r.pts,r.cum,e.xs[k],e.zs[k])).s);
@@ -114,7 +114,11 @@ function serialGraph(graph,roads) {
         xs:Array.from(e.xs),zs:Array.from(e.zs),cum:Array.from(e.cum),ys:e.ys?Array.from(e.ys):null,
         L:e.L,c:e.c,hw:e.hw,sw:e.sw,mx:e.mx,mz:e.mz,ri:e.ri,osmId,osmPart,
         kind:e.kind,lv:e.lv,traffic:trafficTags(e.traffic),oneway:e.oneway,partner:e.partner,
-        vehicleLeft:e.vehicleLeft??null,sourceInterval,sourceArclength};
+        vehicleLeft:e.vehicleLeft??null,sourceInterval,sourceArclength,
+        ...(e.sources?{sources:e.sources.map(s=>{
+          const source=original[s.ri],arcs=Array.from(e.xs,(x,k)=>projectPoints(source.pts,source.cum,x,e.zs[k]).s);
+          return {...s,sourceInterval:[arcs[0],arcs.at(-1)],sourceArclength:arcs};
+        })}: {})};
     }),
   };
 }
