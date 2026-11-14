@@ -1,6 +1,6 @@
 # NQOD5 — procedural regalia and student ride checks
 
-STATUS: RIDE_FIX_NEEDED
+NQOD5FU follow-up: the authorized ride patch and female cap footprint fix are applied; validation and limitations are recorded in the follow-up below.
 
 Base: `bf22b9bdcdaa6a9458b83aba4751bc4c57de1f0e`; branch `mac/NQOD5`. Evidence root: `/Users/macstudio/hp-world-work/jobs-out/NQOD5`. No push, deployment, model generation or delegated agents.
 
@@ -113,4 +113,71 @@ Collar anchors follow the outer skinned surface; neck drift selects Spine02.
 Traffic helmets hide the cap; uncached compressed heads defer fitting.
 ```
 
-Acceptance remains RIDE_FIX_NEEDED: the untouched adapter fails on two short female bodies. The measured patch candidate and the female graduation Wave clearance flag need owner follow-up.
+Original NQOD5 acceptance was RIDE_FIX_NEEDED: the untouched adapter failed on two short female bodies. The following NQOD5FU section supersedes that acceptance and its clearance flags.
+
+## NQOD5FU — short-body ride and female cap clearance (14 November 2026)
+
+Pinned base: `d116abd522f9d34fa8ddd62a8717f8ceb788e408`; branch `mac/NQOD5FU`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NQOD5FU`. The preconditions were verified from file contents: regalia exists, install imports it, and the original adapter has no `riderHeightRatio`. No child agents, push, deployment, release or Meshy animation changes. The eight-line knowledge snippet above is unchanged.
+
+**Staging.** All 32 attached manifest file hashes match; eight bodies have their required joints, declared heights and eight clips. `a0-staging.json` records the results. `NQOD5_MESHY=/Users/macstudio/hp-world-work/jobs-out/NQOD5FU/meshy/nqoc_in`; the helper also reads sibling `nqocw_in`. The existing staging helper composed all eight rig/PBR + animation files into the evidence root's `staged/assets` and `staged/assets_lite`, without changing the attached inputs or committing binaries. Lite still uses the full QA body pending NQOC exports.
+
+**Ride fix.** `js/n1_character.js` contains exactly the attached `ride_fix.patch`: the overridden body's height ratio lowers the pelvis, with a 1 cm reach margin for ratios below one. Vehicle grip/foot targets and all existing numeric gates remain unchanged. No override uses ratio one regardless of height; an overridden body at least 1.75 m tall also uses one. The new regression checks the short override, the adult control, and clearing the override through the real rig API.
+
+Each original test still exercises 80 cases: full/lite × four vehicles × driver/passenger × five steering values. All eight body tests pass, **640/640 cases, zero skips**, plus the new regression (9/9 total), both plain Node and with the register preload.
+
+| Body / gender | Palm maximum cm, before → after | Driver-to-grip maximum cm, before → after | Foot maximum cm after | Minimum knee ° after |
+|---|---:|---:|---:|---:|
+| nq_hs / male | 0.000013 → 0.000013 | 0.000013 → 0.000013 | 0.000752 | 82.159 |
+| nq_hs / female | 4.134164 → 1.068733 | 4.134164 → 1.068733 | 0.000710 | 82.729 |
+| nq_cn / male | 1.413885 → 0.000020 | 1.013848 → 0.000020 | 0.000124 | 86.884 |
+| nq_cn / female | 0.874947 → 0.000021 | 0.000020 → 0.000021 | 0.000017 | 90.629 |
+| nq_le / male | 2.439639 → 0.000021 | 0.000021 → 0.000021 | 0.000233 | 73.358 |
+| nq_le / female | 5.641492 → 2.845740 | 5.641492 → 2.845740 | 0.000144 | 89.848 |
+| nq_hsw / male | 0.429156 → 0.000017 | 0.000015 → 0.000017 | 0.000564 | 77.104 |
+| nq_hsw / female | 1.451258 → 0.000018 | 1.451258 → 0.000018 | 0.000390 | 86.182 |
+
+Maximum hip heading remains 0.737°; the largest foot error is 0.000752 cm, and signed knee bend checks still pass. `before-ride/ride.json` and `after-ride/ride.json` retain per-body failures and separate driver/passenger measurements. The new regression fails on the pinned base with “short override lowers the pelvis enough to recover hand reach” (`regression-pinned-base.log`). It passes after the patch. Rebuild comparisons allow only 1e-6 matrix-element rounding; an independent fresh-process base/current probe is **byte-identical** over 480 unoverridden/adult-override poses and 184,320 bone-matrix scalars (payload SHA256 `f29130ed93c8649201621154571483384908c6b0c7b2866a1376ec5917e6ea51`). These controls use the attached skeletons scaled to 1.58/1.80 m; real adult asset binaries are absent. The unchanged `fixride`, `helmets_n1`, and `helmets_rig` files give 8 pass / 0 fail / 2 existing binary-dependent skips on both base and current.
+
+**Cap clearance.** A placement probe tried 225 board-size/raise/forward/pitch combinations on the original six samples per clip. Denser sampling rejected the apparent fixes that retained the original footprint: raising the 24.5 cm board by 15–19.7 mm still lets both gestures intersect it between the original sample frames. Raising alone by 30–80 mm also leaves a Wave intersection. This supports trimming the board's overhang instead of floating the crown above the head (`clearance-probe.json`, `clearance-probe-dense.json`).
+
+The female board is now **19.5 × 19.5 cm**, while the male board stays 24.5 × 24.5 cm. The 17 cm crown diameter, female 22 mm forward offset, 8° pitch, and 20 mm raise ceiling are unchanged. Its cord and tassel pivot follow the smaller board corner. Cap geometry is shared by tier and head fit; material, bow and hanging tassel geometry remain shared across both fits. Triangle counts and draw counts are unchanged. Shared disposal now releases each resource once.
+
+| Canonical graduation female | Original six-sample clearance | Original dense clearance | Final dense clearance | Final closest frame |
+|---|---:|---:|---:|---:|
+| Wave | 0.000 cm at 40% | 0.000 cm | **1.169 cm** | 41.5% |
+| Phone | 0.807 cm at 40% | 0.000 cm | **1.746 cm** | 49.0% |
+
+The final gate uses 201 samples per gesture (0–100% in 0.5% increments), measures against the actual solid board geometry, and requires at least 1 cm. All eight clips retain zero sampled cap penetration; Idle tilt is 11.500° and the canonical female auto-raise remains 0.204 mm. All 23 existing extras tests pass with zero skips at T1 and T3, plain and preloaded. The strengthened canonical test fails on the pinned base with “Wave cap clearance 0 cm” (`clearance-pinned-base.log`). A separate T3 probe runs that same canonical assertion at **1,001 samples per gesture**: Wave remains **1.169211 cm** at 41.5%; Phone reaches **1.734418 cm** at 48.9%, with zero penetration and no flags (`clearance-dense-final.log`, `final-dense/extras-3.json`). These are geometric samples, not continuous collision or visual certification. No Meshy animation edit or weakened threshold was needed.
+
+**Owner-frame look check.** `jobs-out/NQOD5/owner/phone_cn_female_ride.png` is absent from both the named host path and the MAC_ATTACH tree. Consequently the exact owner's frame cannot be classified from its pixels. The available capture source is unambiguous: `extras_shots.mjs` labels `ride` with `ride=true`, and `extras.html` makes that a scooter **driver**; only `ride='passenger'` selects the passenger pose. If the missing PNG came from that unchanged `ride` case, it is a driver image. This is a source-based conditional finding, not visual confirmation.
+
+The grip gate does target the handlebars: `handlebar()` builds each rubber grip from `gx-.02` to `gx+.08`; its physical midpoint is `(±.30, 1.06, .395)` for the scooter. The shared gate targets `(±.30, 1.06, .397)`, only 2 mm forward of that midpoint. An independent Node probe reproduces the capture's seat transform and twelve ticks and measures the actual morphed/skinned hand vertices as well as the palm anchor (`look-base.json`, `look-after.json`).
+
+| Body / gender | Scooter driver palm anchor → physical left/right grip, cm (before and after) | Final nearest left/right hand surface → grip, cm |
+|---|---|---|
+| nq_hs / male | 0.200 / 0.200 | 0.650 / 0.635 |
+| nq_hs / female | 0.200 / 0.200 | 0.386 / 0.894 |
+| nq_cn / male | 0.200 / 0.200 | 0.664 / 0.543 |
+| nq_cn / female | 0.200 / 0.200 | 1.311 / 0.784 |
+| nq_le / male | 0.200 / 0.200 | 0.465 / 0.540 |
+| nq_le / female | 0.200 / 0.200 | 0.865 / 1.072 |
+| nq_hsw / male | 0.200 / 0.200 | 0.433 / 0.767 |
+| nq_hsw / female | 0.200 / 0.200 | 0.518 / 0.468 |
+
+Graduation female **passenger** palm anchors are 85.406 / 85.401 cm from the physical grips on base, and 85.395 / 85.395 cm after the patch. The passenger's seat-side target is intentionally separate from the driver gate. These measurements reproduce no driver hands-on-seat defect in the available capture code, including before this follow-up; they cannot identify the missing PNG's provenance. Owner review of that original frame remains necessary. The requested new T1 seated screenshot was **skipped** under this job's explicit GPU=0 / Node-only gate constraint. No GPU image or visual approval is claimed.
+
+**Final selector.** The required pinned-base command ran with a 7,200-second timeout, including slot waiting. Plan: 472/1779 files, `full=no`; the Darwin quarantine leaves 471 executed files. The full suite was not run. Existing browser-capable tests retained their selected headless harnesses and declared environment skips; the authored gates remain Node-only.
+
+```text
+TEST_SELECT pass=4537 fail=24 files=471 ms=3202651 skip=46
+```
+
+No deliverable test fails. Twenty-one selected cases reproduce the exact assertions on pinned base: E10/NQOC declaration and stale R1b/R1c/SENS1 pins (4); NX86 Linux `prctl` (4); I1e `/proc` cleanup (1); NX07/NX75 Linux supervisor (6); Pages build/GLB/deploy dry-run checks with the same 46 pre-existing text refusals (3); Schoolpack literal drift (1); server I1a `/work` and I1e `/proc` (2). These are recorded as base/env. The owned runtime files have zero source-text findings. NX265's synthetic subprocess exceeded its 20-second limit in the combined run, then passed in isolation on current and base.
+
+The other two selector failures are NX140's synchronous minimized replay and seeded pre-client `child-rss-ceiling`. Its asynchronous case passes in the selector. Isolated current replay fails all three; pinned base passes synchronous/seeded and fails asynchronous minimized replay, and a second base seeded-only probe passes. This is varying unchanged Darwin harness behavior; it is **not** claimed to fail identically on base. Backend, harness and shared bytes are unchanged, and neither edited frontend module is imported by the backend. All assertions/resource limits remain unchanged. Exact failure tables and logs are in the evidence root's `NQOD5FU_REPORT.md`.
+
+`TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is base/env; laptop CI runs it on Linux. The existing I1e failure left two idle fixture descendants holding the selector open. Only verified owned PIDs 2782/2781 and the base replay's 12454/12453 were stopped after live ancestry to this job and allowed cwd were checked; every original failure remains in its log. The process audits and cleanup records are retained in the evidence root. No unowned process was signalled. Selected deploy tests use dry-run/stub Wrangler only.
+
+Incidental: none. Exactly the five authorized files changed. The knowledge snippet and `KNOWLEDGE.md` are unchanged. No push, deployment, release or child agents. Acceptance is GO for the code and Node measurements, with the absent owner image and skipped GPU seating shot explicitly unverified.
+
+STATUS: GO

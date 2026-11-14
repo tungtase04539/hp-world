@@ -287,11 +287,11 @@ const elements = root => [root,...root.children.flatMap(elements)];
 function pickerFixture(t,{gender='female',role=null,lang='vi',control=true}={}) {
   const doc = new Events(); doc.createElement=tag=>new Element(tag,doc); doc.body=doc.createElement('body'); doc.activeElement=doc.body;
   const identity=createIdentity({storage:null,now:()=>Date.parse('2026-11-20T00:30:00+07:00')});
-  if (role) identity.set({role});
+  if (role) identity.set({role,name:'Nguyễn Văn An',khoa:role==='student'?'2024–2027':'1990–1993'});
   const f = owned(t,{gender,role:()=>identity.get()?.role}), picker=createRolePicker({doc,identity,L:pair=>pair[lang],outfits:()=>control ? f.control : null});
   t.after(()=>picker.dispose()); picker.open();
   const all=()=>elements(doc.body), by=(attr,value)=>all().find(el=>el.getAttribute(attr) === value);
-  return {...f,picker,doc,identity,all,by,choose:role=>by('data-role',role).click(),outfit:token=>by('data-outfit',token),bow:()=>by('data-outfit-bow','')};
+  return {...f,picker,doc,identity,all,by,choose:role=>{by('data-role',role).click();by('data-field','name').value='Nguyễn Văn An';by('data-field','year').value=role==='student'?'2024':'1990';},outfit:token=>by('data-outfit',token),bow:()=>by('data-outfit-bow','')};
 }
 
 test('NQOD2 picker hides outfits before choice, for guests and without a controller', t => {
@@ -327,9 +327,9 @@ test('NQOD2 picker options, gender labels, bow visibility and touch sizes work i
 test('NQOD2 picker saves through identity validation, applies the token and turns wearing on', t => {
   const f=pickerFixture(t); f.control.setPreference(false); f.choose('student');
   f.outfit('hs').click(); f.bow().click();
-  const input=f.all().find(el=>el.tagName === 'INPUT'); input.value='bad';
+  const input=f.by('data-field','year'); input.value='bad';
   f.by('data-action','save').click(); assert.equal(f.control.preference(),false); assert.equal(f.identity.get(),null);
-  input.value=''; f.by('data-action','save').click();
+  input.value='2024'; f.by('data-action','save').click();
   assert.equal(f.control.preference(),true); assert.equal(f.control.look(),'hs'); assert.equal(f.control.isWorn(),true);
   f.picker.open('panel'); assert.equal(f.bow().getAttribute('aria-pressed'),'false');
   f.bow().click(); f.by('data-action','save').click(); assert.equal(f.control.look(),'hs_bow');

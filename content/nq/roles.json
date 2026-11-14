@@ -6,25 +6,42 @@
   },
   "picker": {
     "title": {"vi": "Bạn về trường với vai nào?", "en": "What brings you to school?"},
-    "help": {"vi": "Tự chọn vai để cùng tham gia. Không cần tên hay giấy tờ.", "en": "Choose a role to join in. No name or documents needed."},
-    "years": {"vi": "Niên khóa (không bắt buộc)", "en": "School years (optional)"},
-    "yearsHelp": {"vi": "Ghi năm vào và năm ra trường, dạng 1990–1993.", "en": "Enter your starting and finishing years, such as 1990–1993."},
+    "help": {"vi": "Chọn vai để cùng tham gia; học sinh và cựu học sinh cần họ tên và năm vào trường.", "en": "Choose a role to join; students and alumni need a full name and starting year."},
+    "years": {"vi": "Năm vào trường", "en": "Starting year"},
+    "yearsHelp": {"vi": "Nhập năm vào trường (ví dụ 2024), hoặc cả niên khóa 2024–2027.", "en": "Enter the starting year (for example 2024), or the full cohort 2024–2027."},
     "save": {"vi": "Chọn vai này", "en": "Use this role"},
-    "close": {"vi": "Đóng", "en": "Close"}
+    "close": {"vi": "Đóng", "en": "Close"},
+    "name": {"vi": "Họ và tên", "en": "Full name"},
+    "share": {"vi": "Cho người khác thấy họ tên đầy đủ", "en": "Show my full name to others"},
+    "selfDeclared": {"vi": "Thông tin tự khai, không xác minh, không cần giấy tờ. Lưu trên máy này; khi chơi trực tuyến, người khác chỉ thấy tên gọi (học sinh) hoặc họ tên (cựu học sinh, có thể tắt).", "en": "Self-declared information, unverified, with no documents required. Saved on this device; online, others see a given name (students) or full name (alumni, optional)."},
+    "clear": {"vi": "Xoá họ tên & niên khóa", "en": "Clear name and school years"},
+    "cleared": {"vi": "Đã xoá họ tên và niên khóa trên máy này.", "en": "Name and school years cleared on this device."},
+    "endYear": {"vi": "→ {end}", "en": "→ {end}"},
+    "grade": {"vi": " · Lớp {grade}", "en": " · Grade {grade}"}
   },
   "errors": {
     "format": {"vi": "Dùng dạng YYYY–YYYY với các chữ số từ 0 đến 9.", "en": "Use YYYY–YYYY with digits from 0 to 9."},
-    "range": {"vi": "Năm đầu cần từ 1920 đến năm hiện tại.", "en": "The starting year must be between 1920 and the current year."},
-    "length": {"vi": "Hai năm cần cách nhau từ 2 đến 4 năm.", "en": "The two years must be 2 to 4 years apart."},
-    "future": {"vi": "Niên khóa này chưa kết thúc. Bạn có thể chọn vai học sinh.", "en": "These school years have not ended yet. You can choose the student role."},
-    "past": {"vi": "Niên khóa này đã kết thúc. Bạn có thể chọn vai cựu học sinh.", "en": "These school years have ended. You can choose the alumni role."},
+    "range": {"vi": "Trường thành lập năm {founded}.", "en": "The school was founded in {founded}."},
+    "length": {"vi": "Niên khóa kéo dài {span} năm (ví dụ 2024–2027).", "en": "A cohort spans {span} years (for example 2024–2027)."},
+    "future": {"vi": "Khóa này chưa tốt nghiệp. Bạn có thể chọn vai học sinh.", "en": "This cohort has not graduated. You can choose the student role."},
+    "past": {"vi": "Khóa này đã ra trường. Bạn có thể chọn vai cựu học sinh.", "en": "This cohort has graduated. You can choose the alumni role."},
     "role": {"vi": "Hãy chọn một trong ba vai.", "en": "Please choose one of the three roles."},
-    "invalid_time": {"vi": "Chưa đọc được ngày hiện tại. Mời bạn thử lại.", "en": "The current date is unavailable. Please try again."}
+    "invalid_time": {"vi": "Chưa đọc được ngày hiện tại. Mời bạn thử lại.", "en": "The current date is unavailable. Please try again."},
+    "name_required": {"vi": "Hãy nhập họ và tên.", "en": "Please enter your full name."},
+    "name_length": {"vi": "Họ và tên cần từ 2 đến 50 ký tự.", "en": "Full names must have 2 to 50 characters."},
+    "name_words": {"vi": "Hãy nhập đủ họ và tên (2–6 từ).", "en": "Enter your full name (2–6 words)."},
+    "name_chars": {"vi": "Họ và tên chỉ gồm chữ cái tiếng Việt, dấu cách; có thể có dấu gạch nối hoặc dấu nháy (như H'Hen).", "en": "Use Vietnamese letters and spaces; hyphens or apostrophes are allowed (as in H'Hen)."},
+    "name_blocked": {"vi": "Tên chưa phù hợp. Hãy nhập họ và tên của bạn.", "en": "This name is not suitable. Please enter your own full name."},
+    "khoa_required": {"vi": "Hãy nhập năm vào trường.", "en": "Please enter your starting year."},
+    "not_started": {"vi": "Khóa này chưa bắt đầu (năm học mới từ 5/9).", "en": "This cohort has not started (the school year begins on 5 September)."},
+    "too_old": {"vi": "Năm vào trường cần từ {minStart} trở đi.", "en": "The starting year must be {minStart} or later."}
   },
   "nametag": {
     "student": {"vi": "Học sinh NQ", "en": "NQ student"},
     "alumniYears": {"vi": "Cựu học sinh NQ · khóa {khoa}", "en": "NQ alumni · class {khoa}"},
-    "alumni": {"vi": "Cựu học sinh NQ", "en": "NQ alumni"}
+    "alumni": {"vi": "Cựu học sinh NQ", "en": "NQ alumni"},
+    "studentYears": {"vi": "Học sinh NQ · Lớp {grade} · khóa {khoa}", "en": "NQ student · Grade {grade} · cohort {khoa}"},
+    "ellipsis": {"vi": "…", "en": "…"}
   },
   "classroom": {
     "years": {"vi": "Chào mừng khóa {khoa} về thăm lớp", "en": "Welcome back to class, {khoa}"},
