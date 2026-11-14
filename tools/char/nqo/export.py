@@ -1,6 +1,6 @@
 """NQOC: parameterised N1 export, restoring rig PBR before either tier.
 Blender --background --factory-startup --python export.py -- --anim A --rig R
-    --tag T --sex male|female --drape none|gown|aodai --out D [--drape-set 1|2]
+    --tag T --sex male|female --drape none|gown|aodai --out D [--drape-set 1|2|3]
 """
 from pathlib import Path
 import argparse, json, sys, struct
@@ -65,11 +65,18 @@ def drape_weights(ob, rig, kind, parameter_set):
         d = b - a
         t = max(0, min(1, (p - a).dot(d) / max(d.length_squared, 1e-12)))
         return (p - (a + t * d)).length
-    radius = height * (.043 if parameter_set == 1 else .036)
+    radius = height * {1: .043, 2: .036, 3: .050}[parameter_set]
+    upper_limb_groups = {g.index for g in ob.vertex_groups if 'Arm' in g.name or 'Hand' in g.name}
+    protected_limb = {v.index for v in ob.data.vertices
+                      if sum(g.weight for g in v.groups if g.group in upper_limb_groups) > .25}
+    excluded_low_limb = 0
     selected = set()
     for i, p in enumerate(world):
         gap = abs(p.x - hips.x) < height * .035
         if hem <= p.z < hips.z and (gap or all(distance(p, a, b) > radius for a, b in capsules)):
+            if i in protected_limb:
+                excluded_low_limb += 1
+                continue
             selected.add(i)
     # UV seams must share the same smoothing neighbourhood and final weights.
     welded = {}
@@ -78,7 +85,8 @@ def drape_weights(ob, rig, kind, parameter_set):
         welded.setdefault(key, []).append(i)
     groups = list(welded.values())
     group_of = {i: group for group in groups for i in group}
-    selected = {i for group in groups if any(j in selected for j in group) for i in group}
+    selected = {i for group in groups if any(j in selected for j in group)
+                and not any(j in protected_limb for j in group) for i in group}
     neighbours = [set() for _ in world]
     for edge in ob.data.edges:
         a, b = edge.vertices
@@ -90,14 +98,15 @@ def drape_weights(ob, rig, kind, parameter_set):
     leg = {g.index for g in ob.vertex_groups if g.name in ['LeftLeg', 'RightLeg']}
     upper = {g.index for g in ob.vertex_groups if g.name in ['LeftUpLeg', 'RightUpLeg']}
     weights = [{g.group: g.weight for g in v.groups} for v in ob.data.vertices]
-    dominance = .72 if parameter_set == 1 else .85
+    dominance = {1: .72, 2: .85, 3: .92}[parameter_set]
+    upper_maximum = .08 if parameter_set == 3 else .30
     def constrain(w):
         w = {k: v for k, v in w.items() if k not in leg and v > 1e-8}
         total = sum(w.values()) or 1
         w = {k: v / total for k, v in w.items()}
         other = sum(v for k, v in w.items() if k != hips_index)
         factor = min(1, (1 - dominance) / max(other, 1e-12))
-        w = {k: min(v * factor, .30) if k in upper else v * factor
+        w = {k: min(v * factor, upper_maximum) if k in upper else v * factor
              for k, v in w.items() if k != hips_index}
         w[hips_index] = 1 - sum(w.values())
         return w
@@ -124,7 +133,11 @@ def drape_weights(ob, rig, kind, parameter_set):
         for group, weight in weights[i].items():
             ob.vertex_groups[group].add([i], weight, 'REPLACE')
     return {'kind': kind, 'parameterSet': parameter_set, 'vertices': len(selected),
-            'smoothingPasses': 3, 'hipsMinimum': dominance, 'upLegMaximum': .30, 'legMaximum': 0}
+            'smoothingPasses': 3, 'hipsMinimum': dominance, 'upLegMaximum': upper_maximum,
+            'legMaximum': 0, 'capsuleRadiusHeight': radius / height,
+            'protectedUpperLimbVertices': len(protected_limb),
+            'excludedLowLimbCandidates': excluded_low_limb,
+            'limbRule': 'Arm/Hand sum >0.25: preserve original weights for the entire welded group'}
 
 
 def main():
@@ -134,7 +147,7 @@ def main():
     p.add_argument('--sex', choices=['male', 'female'], required=True)
     p.add_argument('--drape', choices=['none', 'gown', 'aodai'], required=True)
     p.add_argument('--reserve-tris', type=int, choices=[0, 2], default=0)
-    p.add_argument('--drape-set', type=int, choices=[1, 2], default=1)
+    p.add_argument('--drape-set', type=int, choices=[1, 2, 3], default=1)
     args = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     actual, expected = mesh_arrays(args.anim), mesh_arrays(args.rig)
     assert len(actual) == len(expected)

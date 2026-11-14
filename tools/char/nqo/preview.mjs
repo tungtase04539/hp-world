@@ -10,7 +10,7 @@ import { getSharp } from '../../npc4_lite_rebuild.mjs';
 import { verify, sha256, jsonBytes } from './bundle.mjs';
 const root=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const SAMPLES=[['Idle',0],['Walk',.25],['Walk',.75],['Run',.25],['Run',.75],['Wave',.5],['Phone',.5],['SitDown',.5],['Sit',.5],['Stand',.5]];
-export async function preview({out,tar=path.join(out,'nqoc_assets.tar'),waitMs=20*60*1000}){
+export async function preview({out,tar=path.join(out,'nqoc_assets.tar'),waitMs=20*60*1000,tags}){
   const bundle=verify(await fs.readFile(tar)),assets=new Map(bundle.files.map(f=>[f.path,f.bytes])),dir=path.join(out,'preview'),shotsDir=path.join(dir,'shots'),served=[],ancillaryServed=[],errors=[],shots=[],crops=[];await fs.mkdir(shotsDir,{recursive:true});
   const main=await fs.readFile(path.join(root,'js/main.js'),'utf8'),fov=Number(main.match(/const camera = new THREE\.PerspectiveCamera\((\d+)/)?.[1]);if(!fov)throw Error('NQOC game FOV not found');
   const index={schema:'hp.nqoc-preview/1',tarSha256:sha256(await fs.readFile(tar)),fov,dayHours:10,viewport:[1280,720],angleBackend:'metal',browserCount:1,served,ancillaryServed,shots,crops,errors};
@@ -32,11 +32,13 @@ export async function preview({out,tar=path.join(out,'nqoc_assets.tar'),waitMs=2
       if(probe.tier!==tier||!/Metal/i.test(probe.renderer)||/SwiftShader|llvmpipe|software/i.test(probe.renderer))throw Error('NQOC real Metal tier gate '+JSON.stringify(probe));index.renderer=probe.renderer;
       for(const entry of bundle.manifest.files.filter(f=>f.path.startsWith(tier===1?'assets_lite/':'assets/'))){
         const tag=entry.path.includes('nq_hs_')?(entry.path.includes('female')?'P2':'P1'):entry.path.includes('nq_cn_')?(entry.path.includes('female')?'P4':'P3'):(entry.path.includes('female')?'P6':'P5'),tiles=[];
+        if(tags&&!tags.includes(tag))continue;
         for(let row=0;row<SAMPLES.length;row++)for(const[col,angle]of[0,45].entries()){
           const[clip,fraction]=SAMPLES[row],args={url:'/'+entry.path,clip,fraction,angle,fov},meta=await page.evaluate(a=>window.nqoc.shot(a),args);if(meta.sha256!==entry.sha256)throw Error('NQOC served SHA mismatch');const png=Buffer.from(await page.evaluate(()=>window.nqoc.png()),'base64'),name=`${tag}_T${tier}_${clip}_${Math.round(fraction*100)}_${angle}.png`;await fs.writeFile(path.join(shotsDir,name),png);shots.push({file:'shots/'+name,...meta});tiles.push({input:await sharp(png).resize(640,360).png().toBuffer(),left:col*640,top:row*360});
         }
         const contact=`${tag}_T${tier}.png`;await sharp({create:{width:1280,height:SAMPLES.length*360,channels:3,background:'#d9e0e5'}}).composite(tiles).png().toFile(path.join(dir,contact));
-        if(['P1','P2'].includes(tag))for(const crop of ['sleeve',...(tag==='P2'?['name']:[])]){const meta=await page.evaluate(a=>window.nqoc.shot(a),{url:'/'+entry.path,clip:'Idle',fraction:0,angle:0,fov,crop}),png=Buffer.from(await page.evaluate(()=>window.nqoc.png()),'base64'),name=`${tag}_T${tier}_${crop}_2m.png`;await fs.writeFile(path.join(dir,name),png);const zoom=`${tag}_T${tier}_${crop}_2m_crop.png`;await sharp(png).extract({left:540,top:260,width:200,height:200}).resize(600,600,{kernel:'nearest'}).png().toFile(path.join(dir,zoom));crops.push({file:name,zoom,sourceRect:[540,260,200,200],...meta});}
+        const detailCrops=['P1','P2'].includes(tag)?[['sleeve',2],...(tag==='P2'?[['name',2],['name',1]]:[])]:['P3','P4'].includes(tag)?[['face',1]]:tag==='P6'?[['hem',1]]:[];
+        for(const[crop,distanceM]of detailCrops){const meta=await page.evaluate(a=>window.nqoc.shot(a),{url:'/'+entry.path,clip:crop==='hem'?'Run':'Idle',fraction:crop==='hem'?.25:0,angle:['face','hem'].includes(crop)?45:0,fov,crop,distanceM}),png=Buffer.from(await page.evaluate(()=>window.nqoc.png()),'base64'),name=`${tag}_T${tier}_${crop}_${distanceM}m.png`;if(meta.sha256!==entry.sha256)throw Error('NQOCFU crop served SHA mismatch');await fs.writeFile(path.join(dir,name),png);const zoom=`${tag}_T${tier}_${crop}_${distanceM}m_crop.png`;await sharp(png).extract({left:540,top:260,width:200,height:200}).resize(600,600,{kernel:'nearest'}).png().toFile(path.join(dir,zoom));crops.push({file:name,zoom,sourceRect:[540,260,200,200],...meta});}
         console.log('NQOC_PREVIEW '+tag+' T'+tier+' frames=20 '+contact);
       }
     }

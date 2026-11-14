@@ -153,3 +153,102 @@ test('NQOC rejects exporter-added leading frames and preserves source clip durat
   assert.throws(()=>m.assertClipTiming(source,{...source,Run:.7+1/30}),/NQOC_CLIP_TIMING Run/);
   const missing={...source};delete missing.Sit;assert.throws(()=>m.assertClipTiming(source,missing),/NQOC_CLIP_TIMING Sit/);
 });
+
+// Follow-up regressions use independent numeric oracles, without input assets.
+test('NQOCFU compares each loop bone and foot height with the same-action N1 reference', () => {
+  const compare=need('relativeMotionGate'),ref={finite:true,minFeetJointM:.03,minFeetSurfaceM:-.015,loopSeamDeg:15,seamByBone:{Hips:15,LeftLeg:2}};
+  const candidate={...ref,minFeetSurfaceM:-.0249,seamByBone:{Hips:15.9,LeftLeg:2.9},loopSeamDeg:15.9};
+  assert.equal(compare(candidate,ref,'Run').pass,true);
+  assert.equal(compare({...candidate,minFeetSurfaceM:-.0251},ref,'Run').feetPass,false);
+  assert.equal(compare({...candidate,seamByBone:{Hips:15,LeftLeg:3.1}},ref,'Run').seamPass,false);
+  assert.throws(()=>compare(candidate,{...ref,minFeetSurfaceM:NaN},'Run'),/reference|finite/);
+});
+
+test('NQOCFU only plans lifts/seam changes worse than N1 and refuses a new floating stance', () => {
+  const plan=need('planMotionCorrection'),ref={finite:true,minFeetJointM:.03,minFeetSurfaceM:-.02,loopSeamDeg:15,seamByBone:{Hips:15}};
+  const candidate={...ref,minFeetSurfaceM:-.045,maxLowestFootM:-.01};
+  assert.ok(Math.abs(plan(candidate,ref,'Walk').liftM-.025)<1e-9);
+  const refused=plan({...candidate,maxLowestFootM:0},ref,'Walk');assert.equal(refused.liftM,0);assert.match(refused.liftRefusal,/float/);
+  assert.deepEqual(plan({...ref,minFeetSurfaceM:-.025},ref,'Run').closeSeam,false);
+  assert.equal(plan({...ref,loopSeamDeg:16.1,seamByBone:{Hips:16.1}},ref,'Run').closeSeam,true);
+});
+
+function motionFixture(){
+  const g={asset:{version:'2.0'},nodes:[{name:'Hips',children:[1]},{name:'LeftLeg'}],animations:[],accessors:[],bufferViews:[],buffers:[{byteLength:0}]},chunks=[];let length=0;
+  const add=(values,type,width)=>{const bytes=Buffer.alloc(values.length*4);values.forEach((v,i)=>bytes.writeFloatLE(v,i*4));const view=g.bufferViews.length;g.bufferViews.push({buffer:0,byteOffset:length,byteLength:bytes.length});chunks.push(bytes);length+=bytes.length;const id=g.accessors.length;g.accessors.push({bufferView:view,type,componentType:5126,count:values.length/width});return id;};
+  const input=add([0,.25,.5,.75,1],'SCALAR',1),position=add([0,1,0, 0,.98,0, 0,1.02,0, 0,.97,0, 0,1,0],'VEC3',3),rotation=add([0,0,0,1, 0,0,0,1, 0,0,0,1, 0,0,Math.sin(.05),Math.cos(.05), 0,0,Math.sin(.1),Math.cos(.1)],'VEC4',4);
+  const animation={name:'Walk',samplers:[{input,output:position},{input,output:rotation}],channels:[{sampler:0,target:{node:0,path:'translation'}},{sampler:1,target:{node:1,path:'rotation'}}]};g.animations=[animation,{...structuredClone(animation),name:'Idle'}];g.buffers[0].byteLength=length;return{json:g,bin:Buffer.concat(chunks)};
+}
+
+test('NQOCFU constant Hips-Y lift reaches all descendants and leaves shared clip curves unchanged', async()=>{
+  const source=motionFixture(),original=writeGlb(source),out=need('liftHipsY')(source,'Walk',.006),{accessorData}=await import('../../tools/npc4_lite_geom.mjs');
+  const values=await accessorData(out,out.json.animations[0].samplers[0].output),before=await accessorData(source,source.json.animations[0].samplers[0].output);
+  for(let i=0;i<values.length;i++)assert.ok(Math.abs(values[i]-before[i]-(i%3===1?.006:0))<1e-7);
+  assert.deepEqual(await accessorData(out,out.json.animations[1].samplers[0].output),before);
+  assert.deepEqual(out.json.nodes,source.json.nodes);assert.deepEqual(writeGlb(source),original);
+  assert.throws(()=>m.liftHipsY(source,'Walk',-1),/lift|positive/);
+});
+
+test('NQOCFU deterministic tail slerp closes the seam without trimming or touching Hips bounce',async()=>{
+  const source=motionFixture(),a=need('closeLoop')(source,'Walk',{frames:2}),b=m.closeLoop(source,'Walk',{frames:2}),{accessorData}=await import('../../tools/npc4_lite_geom.mjs');
+  assert.deepEqual(writeGlb(a),writeGlb(b));
+  const clip=a.json.animations[0],q=await accessorData(a,clip.samplers[1].output);assert.deepEqual(Array.from(q.slice(-4)),Array.from(q.slice(0,4)));
+  assert.deepEqual(await accessorData(a,clip.samplers[0].output),await accessorData(source,source.json.animations[0].samplers[0].output));
+  assert.deepEqual(Array.from(await accessorData(a,clip.samplers[1].input)),[0,.25,.5,.75,1]);
+  assert.deepEqual(await accessorData(a,a.json.animations[1].samplers[1].output),await accessorData(source,source.json.animations[1].samplers[1].output));
+});
+
+test('NQOCFU larger lightness correction is restricted to the five authorised outfit regions',()=>{
+  const pixels=Buffer.alloc(4096*4),mask=new Uint8Array(4096);for(let i=0;i<4096;i++){pixels.set([3,22,61,255],i*4);mask[i]=Number(i<3000);}
+  const source=Buffer.from(pixels),goal=[38,44,67],result=m.shiftColourRegion(pixels,mask,goal,{outfit:'P2',region:'navy'});
+  assert.ok(result.lightnessRatio>1.35);assert.ok(result.median.every((v,k)=>Math.abs(v-goal[k])<=3));assert.match(result.authorization,/NQOCFU/);
+  assert.deepEqual(result.rgba.subarray(12000),source.subarray(12000));assert.deepEqual(pixels,source);
+  assert.ok(m.shiftColourRegion(pixels,mask,goal,{outfit:'P5',region:'suit'}).lightnessRatio<=1.35);
+});
+
+test('NQOCFU face protection restores only texels in the source skin mask',()=>{
+  const source=Buffer.from([210,167,143,255, 10,20,40,255, 15,19,26,255]),edited=Buffer.from([245,245,245,255, 30,40,60,255, 35,39,46,255]);
+  const out=need('protectSkinTexels')(source,edited,Uint8Array.from([1,0,0]));
+  assert.deepEqual(out.subarray(0,4),source.subarray(0,4));assert.deepEqual(out.subarray(4),edited.subarray(4));assert.equal(edited[0],245);
+});
+
+test('NQOCFU sleeve decal uses 1.5 times the original quad and opaque authored colours', async()=>{
+  const {addSleeveQuad}=await import('../../tools/char/nqo/decal_geometry.mjs'),frame={start:[0,1,0],down:[0,-1,0],lateral:[-1,0,0],front:[0,0,1],length:.3};
+  const result=addSleeveQuad(bundleModel(4),frame,Buffer.from('test image'));
+  assert.deepEqual(result.metrics.physicalM,[.105,.075]);
+  const material=result.glb.json.materials.at(-1);assert.ok(material.extensions?.KHR_materials_unlit);
+  assert.equal(result.metrics.joint,'RightArm');
+});
+
+test('NQOCFU skin gutters extend source skin into empty UV space while preserving every occupied cloth texel',()=>{
+  const w=9,h=9,source=Buffer.alloc(w*h*4,255),skin=new Uint8Array(w*h),island=new Uint8Array(w*h),p=4*w+4;
+  source.set([200,155,131,255],p*4);skin[p]=1;island[p]=1;island[p+1]=1;
+  const out=need('skinGutters')(source,w,h,skin,island,2);
+  assert.deepEqual(Array.from(out.rgba.subarray((p-w)*4,(p-w)*4+4)),[200,155,131,255]);
+  assert.deepEqual(Array.from(out.rgba.subarray((p+1)*4,(p+1)*4+4)),[255,255,255,255]);
+  assert.deepEqual(Array.from(out.rgba.subarray(0,4)),[255,255,255,255]);
+});
+
+test('NQOCFU approved-concept gate accepts a concept match despite a different palette hex',async()=>{
+  const module=await import('../../tools/char/nqo/concept.mjs'),{rgbToLab}=await import('../../tools/npc4_lite_rebuild.mjs');
+  const reference={rgb:[38,44,61],lab:rgbToLab(38,44,61)};
+  assert.equal(module.conceptColourGate([38,44,61],reference).pass,true);
+  assert.equal(module.conceptColourGate([180,180,180],reference).pass,false);
+});
+
+test('NQOCFU runs the real production sole/fade functions on CPU skinning',async()=>{
+  const glb=bundleModel(4),g=glb.json,p=g.meshes[0].primitives[0],ja=g.accessors[p.attributes.JOINTS_0],jv=g.bufferViews[ja.bufferView],wa=g.accessors[p.attributes.WEIGHTS_0],wv=g.bufferViews[wa.bufferView];
+  const foot=g.skins[0].joints.findIndex(i=>g.nodes[i].name==='LeftFoot');g.nodes[g.skins[0].joints[foot]].translation=[0,-.04,0];
+  for(let i=0;i<ja.count;i++)for(let k=0;k<4;k++){glb.bin.writeUInt16LE(k===0?foot:0,jv.byteOffset+i*8+k*2);glb.bin.writeFloatLE(k===0?1:0,wv.byteOffset+i*16+k*4);}
+  const source=writeGlb(glb),{runtimeMotionMetrics,runtimePolicy}=await import('../../tools/char/nqo/runtime_motion.mjs'),result=await runtimeMotionMetrics(glb,{only:['Idle']});
+  assert.ok(Math.abs(result.motion.Idle.minFeetSurfaceM)<1e-6);assert.ok(Math.abs(result.motion.Idle.soleLiftM.max-.04)<1e-6);
+  assert.equal(result.motion.Idle.finite,true);assert.equal(result.motion.Idle.samples,61);assert.equal(runtimePolicy.fadeSeconds,.22);assert.deepEqual(writeGlb(glb),source);
+});
+
+test('NQOCFU low A-pose hands and sleeves never enter the skirt drape region',async()=>{
+  const {drapeVertexMask}=await import('../../tools/char/nqo/motion.mjs');assert.equal(typeof drapeVertexMask,'function','NQOCFU separates low hands from skirt');
+  const bones={Hips:[0,.9,0],LeftUpLeg:[-.06,.9,0],LeftLeg:[-.06,.5,0],LeftFoot:[-.06,.05,0],RightUpLeg:[.06,.9,0],RightLeg:[.06,.5,0],RightFoot:[.06,.05,0]};
+  const input={positions:Float32Array.from([.55,.8,0, .18,.6,0, .06,.6,0]),joints:Uint16Array.from([2,0,0,0, 0,1,0,0, 1,0,0,0]),weights:Float32Array.from([1,0,0,0, .72,.28,0,0, 1,0,0,0]),names:['Hips','RightUpLeg','RightHand'],bones,height:1.6,drape:'aodai'};
+  assert.deepEqual(Array.from(drapeVertexMask(input)),[0,1,0]);
+  assert.deepEqual(Array.from(drapeVertexMask({...input,drape:'none'})),[0,0,0]);
+});

@@ -30,6 +30,12 @@ export function seatPose(i, seat, groundY) {
   };
 }
 
+// The merged props use one rendered ground height at the bench/table anchor.
+export function benchGround(ctx, i) {
+  const b = BENCHES[i];
+  return ctx.world?.footSurfaceY ? ctx.world.footSurfaceY(b.x, b.z, 2) : ctx.surfaceY(b.x, b.z, 2);
+}
+
 // Table legs are authored in table-local space; IK consumes seat-local XZ.
 export function teaFeetAvoid(i, k) {
   const b = BENCHES[i], p = seatPose(i, k, 0);
@@ -82,7 +88,7 @@ function sit(ctx, i, seat, onl, free) {
   const w = benchSeatWorld(i, seat);
   if (!w || !BENCHES[i]) return;
   let gy = 0;
-  try { gy = ctx.surfaceY(w.x, w.z, ctx.pState.pos.y); } catch (e) { }
+  try { gy = benchGround(ctx, i); } catch (e) { }
   const p = seatPose(i, seat, gy);
   if (!p) return;
   const keep = st && st.i === i && st.seat === seat;

@@ -400,7 +400,7 @@ export function initLife(ctx) {
       if(p.kind==='cafe'){
         // Existing D1 table/chairs are the shared interaction and chat anchors.
         person(-1.5,-.6,'sit',true);box(root,.32,.42,.32,-1.5,.21,-.6,red);
-        const tabletop=ctx.surfaceY(p.x,p.z,ctx.pState.pos.y)-root.position.y+.66;
+        const tabletop=.66;// root đã đặt trên footSurfaceY (cùng mặt đất với bàn BENCHES)
         for(let i=0;i<2;i++){const cup=new THREE.Mesh(new THREE.CylinderGeometry(.045,.035,.12,8),stone);cup.position.set((i-.5)*.25,tabletop,0);root.add(cup);}
       }else if(p.kind==='chess'){
         box(root,1.2,.12,.95,0,.7,0,stone);box(root,.25,.65,.25,0,.33,0,stone);
