@@ -1,7 +1,7 @@
 // Linh's invitation is a scene meal, with no wallet, inventory or job reward.
 import * as THREE from 'three';
 import {BENCHES,benchSeatWorld} from '../shared/benches.js';
-import {sitAt,standUp,teaSeat} from './bench.js';
+import {sitAt,standUp,teaSeat,benchGround} from './bench.js';
 import {on} from '../gamehooks.js';
 import {lang} from '../i18n.js';
 export function breakfast(ctx,closed=()=>{},options=null){
@@ -11,7 +11,7 @@ export function breakfast(ctx,closed=()=>{},options=null){
   const panel=document.createElement('section');panel.id='story30-breakfast';panel.className='pc-kit pc-panel dot3q-menu';
   const heading=document.createElement('h3');heading.id='story30-breakfast-title';heading.textContent=lang==='en'?'Breakfast with Linh':'Ăn sáng cùng Linh';panel.setAttribute('aria-labelledby',heading.id);panel.append(heading);
   const status=document.createElement('p');status.textContent=lang==='en'?'Linh is treating you. Pick a seat.':'Linh mời bữa đầu. Chọn ghế rồi gọi món nhé.';panel.append(status);
-  const props=new THREE.Group();props.position.set(table.x,ctx.surfaceY(table.x,table.z)+.60,table.z);ctx.scene.add(props);
+  const props=new THREE.Group();props.position.set(table.x,benchGround(ctx,i)+.60,table.z);ctx.scene.add(props);
   const cream=new THREE.MeshStandardMaterial({color:0xf1e2be,roughness:.85}),brown=new THREE.MeshStandardMaterial({color:0x6a381d,roughness:.9});
   const geometries=[];
   const mesh=(geometry,material,x=0,y=0,z=0)=>{geometries.push(geometry);const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);props.add(m);return m;};
@@ -20,7 +20,7 @@ export function breakfast(ctx,closed=()=>{},options=null){
   function button(text,run){const b=document.createElement('button');b.type='button';b.className='pc-btn';b.textContent=text;b.onclick=run;panel.append(b);return b;}
   const seats=button(lang==='en'?'Sit on a plastic stool':'Ngồi ghế nhựa',async()=>{
     if(busy)return;busy=true;
-    try{let seated=false;for(let seat=0;seat<4&&!seated;seat++){const p=benchSeatWorld(i,seat);if(Math.hypot(ctx.pState.pos.x-p.x,ctx.pState.pos.z-p.z)<=2.5){seated=await sitAt(ctx,i,seat);if(seated){const opposite=benchSeatWorld(i,3-seat);ctx.npc4?.seatNamed('linh_sang',teaSeat(i,3-seat,ctx.surfaceY(opposite.x,opposite.z)));}}}if(seated){ctx.resident?.signal('life:cafe-seated');status.textContent=lang==='en'?'What would you like?':'Ăn gì nhỉ?';}else{status.textContent=lang==='en'?'Come a little closer to a free stool.':'Lại gần một chiếc ghế trống nhé.';options?.failed?.();}}finally{busy=false;}
+    try{let seated=false;for(let seat=0;seat<4&&!seated;seat++){const p=benchSeatWorld(i,seat);if(Math.hypot(ctx.pState.pos.x-p.x,ctx.pState.pos.z-p.z)<=2.5){seated=await sitAt(ctx,i,seat);if(seated){ctx.npc4?.seatNamed('linh_sang',teaSeat(i,3-seat,benchGround(ctx,i)));}}}if(seated){ctx.resident?.signal('life:cafe-seated');status.textContent=lang==='en'?'What would you like?':'Ăn gì nhỉ?';}else{status.textContent=lang==='en'?'Come a little closer to a free stool.':'Lại gần một chiếc ghế trống nhé.';options?.failed?.();}}finally{busy=false;}
   });seats.dataset.storyMeal='sit';
   function serve(kind){
     if(!ctx.pState.sit||remaining>0)return;
