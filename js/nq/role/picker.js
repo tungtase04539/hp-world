@@ -1,18 +1,24 @@
 import json from '../../../content/nq/roles.json' with {type:'json'};
+import uniformJson from '../../../content/nq/uniform.json' with {type:'json'};
 import {L as localize} from '../contract.js';
 import {contentTable, contentText, setUiText} from '../../shared/ui_text.js';
+import {outfitControl, lookOptions, defaultLook} from './outfit.js';
 
 export const ROLES = contentTable(json, 'content/nq/roles.json');
+const UNIFORM = contentTable(uniformJson, 'content/nq/uniform.json');
 export function shouldPromptOnEnter(identity) { return !identity.get(); }
 
-export function createRolePicker({doc = globalThis.document, L = localize, strings = ROLES, identity, onDone = () => {}} = {}) {
+export function createRolePicker({doc = globalThis.document, L = localize, strings = ROLES, identity, onDone = () => {},
+  outfits = () => outfitControl()} = {}) {
   let root = null, previousFocus = null, disposed = false;
   let selection = null, years, yearsRow, error, save;
   let cleanups = [];
   const buttons = [];
-  function listen(target, type, fn) {
+  const outfitButtons = [], outfitCleanups = [];
+  let outfitRow, ctrl = null, draftLook = null, draftBow = false, gender = 'male';
+  function listen(target, type, fn, group = cleanups) {
     target.addEventListener(type, fn);
-    cleanups.push(() => target.removeEventListener(type, fn));
+    group.push(() => target.removeEventListener(type, fn));
   }
   function label(element, key) {
     const pair = key.split('.').reduce((row, part) => row[part], strings);
@@ -31,6 +37,54 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
       : {background:'#fffdf5',color:'#243531',borderColor:'#1f6f5f'});
     button.setAttribute('data-selected', on ? 'true' : 'false');
   }
+  function uniformLabel(element, key) {
+    const pair = key.split('.').reduce((row, part) => row[part], UNIFORM);
+    setUiText(element, contentText(UNIFORM, key, L(pair) === pair.en ? 'en' : 'vi'));
+  }
+  function clearOutfits() {
+    for (const cleanup of outfitCleanups.splice(0)) cleanup();
+    outfitButtons.length = 0;
+    if (outfitRow) {
+      for (const child of [...outfitRow.children]) child.remove();
+      outfitRow.hidden = true;
+    }
+  }
+  function outfitButton(key, attribute, value, pressed, click) {
+    const button = make('button', outfitRow);
+    uniformLabel(button, key);
+    button.type = 'button';
+    button.setAttribute(attribute, value);
+    button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    Object.assign(button.style, {display:'block',width:'100%',minHeight:'44px',marginBottom:'8px',font:'inherit',fontWeight:'600',whiteSpace:'normal',border:'2px solid',borderRadius:'10px',cursor:'pointer',outline:'none'});
+    styleRole(button, pressed);
+    listen(button, 'focus', () => { button.style.boxShadow = '0 0 0 3px #e0a21b'; }, outfitCleanups);
+    listen(button, 'blur', () => { button.style.boxShadow = 'none'; }, outfitCleanups);
+    listen(button, 'click', click, outfitCleanups);
+    outfitButtons.push(button);
+  }
+  function renderOutfits() {
+    clearOutfits();
+    if (!ctrl || !lookOptions(selection).length) return;
+    outfitRow.hidden = false;
+    const heading = make('h3', outfitRow);
+    uniformLabel(heading, 'outfit');
+    heading.style.margin = '12px 0 8px';
+    for (const token of lookOptions(selection)) {
+      const key = 'looks.' + token + (token === 'le' ? (gender === 'female' ? '.label_f' : '.label_m') : '.label');
+      outfitButton(key, 'data-outfit', token, draftLook === token, () => {
+        draftLook = token;
+        renderOutfits();
+        outfitButtons.find(button => button.getAttribute('data-outfit') === token)?.focus();
+      });
+    }
+    if (gender === 'female' && draftLook === 'hs') {
+      outfitButton('bow', 'data-outfit-bow', '', draftBow, () => {
+        draftBow = !draftBow;
+        renderOutfits();
+        outfitButtons[outfitButtons.length - 1].focus();
+      });
+    }
+  }
   function choose(role) {
     selection = role;
     for (const button of buttons) {
@@ -44,15 +98,24 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     years.setAttribute('aria-invalid', 'false');
     save.disabled = false;
     save.style.opacity = '1';
+    ctrl = outfits();
+    gender = ctrl?.state().gender === 'female' ? 'female' : 'male';
+    const current = ctrl?.look(), base = current === 'hs_bow' ? 'hs' : current;
+    const fallback = defaultLook(role, gender);
+    draftLook = lookOptions(role).includes(base) ? base : fallback === 'hs_bow' ? 'hs' : fallback;
+    draftBow = current === 'hs' || current === 'hs_bow' ? ctrl.state().bow : true;
+    renderOutfits();
   }
   function close() {
     if (!root) return;
     for (const cleanup of cleanups.splice(0)) cleanup();
+    clearOutfits();
     root.remove();
     root = null;
     buttons.length = 0;
     selection = null;
     years = yearsRow = error = save = null;
+    outfitRow = ctrl = draftLook = null;
     previousFocus?.focus?.();
     previousFocus = null;
   }
@@ -82,6 +145,8 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
       listen(button, 'click', () => choose(role));
       buttons.push(button);
     }
+    outfitRow = make('div', dialog);
+    outfitRow.hidden = true;
     yearsRow = make('div', dialog);
     const caption = make('label', yearsRow, 'picker.years');
     years = make('input', yearsRow);
@@ -124,6 +189,9 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
         years.focus();
         return;
       }
+      if (ctrl && draftLook && lookOptions(selection).includes(draftLook)) {
+        ctrl.setLook(draftLook === 'hs' && gender === 'female' && draftBow ? 'hs_bow' : draftLook);
+      }
       const record = identity.get();
       close();
       onDone(record);
@@ -138,7 +206,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     listen(doc,'keydown',event => {
       if (event.key === 'Escape') { event.preventDefault(); close(); return; }
       if (event.key !== 'Tab') return;
-      const focusable = [...buttons, ...(yearsRow.hidden ? [] : [years]), ...(!save.disabled ? [save] : []), exit];
+      const focusable = [...buttons, ...outfitButtons, ...(yearsRow.hidden ? [] : [years]), ...(!save.disabled ? [save] : []), exit];
       const index = focusable.indexOf(doc.activeElement);
       if (index < 0 || (event.shiftKey && index === 0) || (!event.shiftKey && index === focusable.length - 1)) {
         event.preventDefault();

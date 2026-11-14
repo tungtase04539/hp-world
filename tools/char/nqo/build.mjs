@@ -5,6 +5,8 @@ import { clipRole as role } from './core.mjs';
 export function clipRole(name) { return role(name); }
 export { renameClips, inPlaceValues, freezeLocomotion, spliceImages, assertClipTiming } from './core.mjs';
 export { shiftColourRegion, logoAlpha, applyDecal, patchChest } from './texture.mjs';
+export { protectSkinTexels, skinGutters } from './texture.mjs';
+export { relativeMotionGate, planMotionCorrection, liftHipsY, closeLoop } from './transforms.mjs';
 export { packBundle, verify, ustar, untar } from './bundle.mjs';
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const {main}=await import('./pipeline.mjs');

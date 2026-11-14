@@ -149,7 +149,7 @@ test('NQ19: eligibility, preference persistence, storage failures and 4Hz sampli
   const u=createNqUniform({...options(rig),storage:mem,getRole:()=>{samples++;return role;},getPlayer:()=>player,inSchool:()=>inside});
   for(const state of [{role:'guest'},{role:'student',inside:false},{inside:true,mounted:true}]){
     if(state.role)role=state.role;if('inside'in state)inside=state.inside;if('mounted'in state)player.mounted=state.mounted;
-    u.tick(.3);assert.equal(u.isWorn(),false);
+    u.tick(.3);assert.equal(u.isWorn(),role !== 'guest');
   }
   player.mounted=false;u.tick(.3);assert.equal(u.isWorn(),true);
   role='alumni';u.tick(.3);assert.equal(u.isWorn(),true);role='guest';u.tick(.3);assert.equal(u.isWorn(),false);

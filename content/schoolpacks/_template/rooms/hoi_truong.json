@@ -1,0 +1,2510 @@
+{
+  "id": "{short}_hoi_truong",
+  "W": 18,
+  "D": 12,
+  "H": 6,
+  "strings": {
+    "title": {
+      "vi": "TODO Nội dung phòng.",
+      "en": "TODO Room wording."
+    },
+    "backdrop": {
+      "vi": "TODO Nội dung phòng.",
+      "en": "TODO Room wording."
+    },
+    "watch": {
+      "vi": "TODO Nội dung phòng.",
+      "en": "TODO Room wording."
+    },
+    "corridor": {
+      "vi": "TODO Nội dung phòng.",
+      "en": "TODO Room wording."
+    },
+    "mc": {
+      "vi": "TODO Nội dung phòng.",
+      "en": "TODO Room wording."
+    },
+    "seat": {
+      "vi": "TODO Nội dung phòng.",
+      "en": "TODO Room wording."
+    }
+  },
+  "palette": {
+    "floor": "#c5c7c3",
+    "wall": "#e3e3df",
+    "wood": "#8b8174",
+    "edge": "#eeeeeb",
+    "velvet": "#777179",
+    "backdrop": "#68737c",
+    "seat": "#898187",
+    "metal": "#727a7d",
+    "lamp": "#eee9d8"
+  },
+  "walls": [
+    {
+      "id": "wall_n",
+      "side": "N",
+      "from": 0,
+      "to": 18,
+      "h": 6
+    },
+    {
+      "id": "wall_w",
+      "side": "W",
+      "from": 0,
+      "to": 12,
+      "h": 6
+    }
+  ],
+  "rects": [
+    {
+      "id": "stage",
+      "prop": "stage_platform",
+      "x": 0,
+      "z": 2,
+      "w": 4,
+      "d": 8,
+      "o": {
+        "h": 0.8
+      }
+    },
+    {
+      "id": "steps_n",
+      "prop": "stage_steps",
+      "x": 2.25,
+      "z": 0.75,
+      "w": 1.5,
+      "d": 1.25,
+      "o": {
+        "h": 0.8,
+        "entry": "low_z"
+      }
+    },
+    {
+      "id": "steps_s",
+      "prop": "stage_steps",
+      "key": "stage_steps_reverse",
+      "x": 2.25,
+      "z": 10,
+      "w": 1.5,
+      "d": 1.25,
+      "o": {
+        "h": 0.8,
+        "entry": "high_z"
+      }
+    },
+    {
+      "id": "proscenium",
+      "prop": "proscenium",
+      "x": 3.85,
+      "z": 1.65,
+      "w": 0.3,
+      "d": 8.7,
+      "o": {
+        "kind": "decor"
+      }
+    },
+    {
+      "id": "curtain_n",
+      "prop": "curtain",
+      "x": 3.7,
+      "z": 2,
+      "w": 0.1,
+      "d": 4,
+      "o": {
+        "kind": "decor"
+      }
+    },
+    {
+      "id": "curtain_s",
+      "prop": "curtain",
+      "x": 3.7,
+      "z": 6,
+      "w": 0.1,
+      "d": 4,
+      "o": {
+        "kind": "decor"
+      }
+    },
+    {
+      "id": "backdrop",
+      "prop": "backdrop",
+      "x": 0.05,
+      "z": 2,
+      "w": 0.1,
+      "d": 8,
+      "o": {
+        "kind": "decor"
+      }
+    },
+    {
+      "id": "light_rig",
+      "prop": "light_rig",
+      "x": 1,
+      "z": 1.5,
+      "w": 0.24,
+      "d": 9,
+      "o": {
+        "kind": "decor"
+      }
+    },
+    {
+      "id": "mc_mark",
+      "prop": "mc_mark",
+      "x": 2.1,
+      "z": 8.85,
+      "w": 0.3,
+      "d": 0.3,
+      "o": {
+        "kind": "decor"
+      }
+    }
+  ],
+  "pointsOut": [
+    {
+      "id": "to_hanh_lang",
+      "act": "cell_link",
+      "x": 16.5,
+      "z": 6,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "to": "{short}_hanh_lang",
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "watch_show",
+      "act": "watch_show",
+      "x": 5.25,
+      "z": 6,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "mc_spot",
+      "act": "talk",
+      "x": 2.25,
+      "z": 9,
+      "y": 0.8,
+      "yaw": 1.5707963267948966,
+      "o": {
+        "teacherId": "{short}_t03",
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    }
+  ],
+  "seats": [
+    {
+      "id": "seat_1_1",
+      "x": 6.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 0,
+        "access": {
+          "x": 6.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_2",
+      "x": 6.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 1,
+        "access": {
+          "x": 6.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_3",
+      "x": 6.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 2,
+        "access": {
+          "x": 6.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_4",
+      "x": 6.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 3,
+        "access": {
+          "x": 6.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_5",
+      "x": 6.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 4,
+        "access": {
+          "x": 6.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_6",
+      "x": 6.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 5,
+        "access": {
+          "x": 6.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_7",
+      "x": 6.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 6,
+        "access": {
+          "x": 6.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_8",
+      "x": 6.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 7,
+        "access": {
+          "x": 6.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_9",
+      "x": 6.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 8,
+        "access": {
+          "x": 6.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_10",
+      "x": 6.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 9,
+        "access": {
+          "x": 6.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_11",
+      "x": 6.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 10,
+        "access": {
+          "x": 6.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_1_12",
+      "x": 6.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 0,
+        "column": 11,
+        "access": {
+          "x": 6.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_1",
+      "x": 7.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 0,
+        "access": {
+          "x": 7.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_2",
+      "x": 7.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 1,
+        "access": {
+          "x": 7.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_3",
+      "x": 7.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 2,
+        "access": {
+          "x": 7.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_4",
+      "x": 7.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 3,
+        "access": {
+          "x": 7.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_5",
+      "x": 7.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 4,
+        "access": {
+          "x": 7.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_6",
+      "x": 7.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 5,
+        "access": {
+          "x": 7.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_7",
+      "x": 7.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 6,
+        "access": {
+          "x": 7.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_8",
+      "x": 7.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 7,
+        "access": {
+          "x": 7.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_9",
+      "x": 7.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 8,
+        "access": {
+          "x": 7.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_10",
+      "x": 7.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 9,
+        "access": {
+          "x": 7.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_11",
+      "x": 7.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 10,
+        "access": {
+          "x": 7.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_2_12",
+      "x": 7.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 1,
+        "column": 11,
+        "access": {
+          "x": 7.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_1",
+      "x": 8.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 0,
+        "access": {
+          "x": 8.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_2",
+      "x": 8.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 1,
+        "access": {
+          "x": 8.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_3",
+      "x": 8.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 2,
+        "access": {
+          "x": 8.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_4",
+      "x": 8.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 3,
+        "access": {
+          "x": 8.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_5",
+      "x": 8.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 4,
+        "access": {
+          "x": 8.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_6",
+      "x": 8.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 5,
+        "access": {
+          "x": 8.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_7",
+      "x": 8.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 6,
+        "access": {
+          "x": 8.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_8",
+      "x": 8.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 7,
+        "access": {
+          "x": 8.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_9",
+      "x": 8.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 8,
+        "access": {
+          "x": 8.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_10",
+      "x": 8.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 9,
+        "access": {
+          "x": 8.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_11",
+      "x": 8.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 10,
+        "access": {
+          "x": 8.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_3_12",
+      "x": 8.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 2,
+        "column": 11,
+        "access": {
+          "x": 8.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_1",
+      "x": 9.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 0,
+        "access": {
+          "x": 9.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_2",
+      "x": 9.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 1,
+        "access": {
+          "x": 9.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_3",
+      "x": 9.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 2,
+        "access": {
+          "x": 9.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_4",
+      "x": 9.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 3,
+        "access": {
+          "x": 9.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_5",
+      "x": 9.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 4,
+        "access": {
+          "x": 9.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_6",
+      "x": 9.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 5,
+        "access": {
+          "x": 9.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_7",
+      "x": 9.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 6,
+        "access": {
+          "x": 9.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_8",
+      "x": 9.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 7,
+        "access": {
+          "x": 9.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_9",
+      "x": 9.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 8,
+        "access": {
+          "x": 9.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_10",
+      "x": 9.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 9,
+        "access": {
+          "x": 9.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_11",
+      "x": 9.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 10,
+        "access": {
+          "x": 9.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_4_12",
+      "x": 9.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 3,
+        "column": 11,
+        "access": {
+          "x": 9.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_1",
+      "x": 10.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 0,
+        "access": {
+          "x": 10.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_2",
+      "x": 10.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 1,
+        "access": {
+          "x": 10.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_3",
+      "x": 10.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 2,
+        "access": {
+          "x": 10.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_4",
+      "x": 10.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 3,
+        "access": {
+          "x": 10.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_5",
+      "x": 10.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 4,
+        "access": {
+          "x": 10.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_6",
+      "x": 10.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 5,
+        "access": {
+          "x": 10.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_7",
+      "x": 10.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 6,
+        "access": {
+          "x": 10.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_8",
+      "x": 10.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 7,
+        "access": {
+          "x": 10.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_9",
+      "x": 10.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 8,
+        "access": {
+          "x": 10.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_10",
+      "x": 10.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 9,
+        "access": {
+          "x": 10.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_11",
+      "x": 10.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 10,
+        "access": {
+          "x": 10.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_5_12",
+      "x": 10.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 4,
+        "column": 11,
+        "access": {
+          "x": 10.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_1",
+      "x": 11.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 0,
+        "access": {
+          "x": 11.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_2",
+      "x": 11.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 1,
+        "access": {
+          "x": 11.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_3",
+      "x": 11.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 2,
+        "access": {
+          "x": 11.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_4",
+      "x": 11.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 3,
+        "access": {
+          "x": 11.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_5",
+      "x": 11.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 4,
+        "access": {
+          "x": 11.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_6",
+      "x": 11.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 5,
+        "access": {
+          "x": 11.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_7",
+      "x": 11.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 6,
+        "access": {
+          "x": 11.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_8",
+      "x": 11.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 7,
+        "access": {
+          "x": 11.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_9",
+      "x": 11.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 8,
+        "access": {
+          "x": 11.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_10",
+      "x": 11.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 9,
+        "access": {
+          "x": 11.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_11",
+      "x": 11.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 10,
+        "access": {
+          "x": 11.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_6_12",
+      "x": 11.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 5,
+        "column": 11,
+        "access": {
+          "x": 11.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_1",
+      "x": 12.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 0,
+        "access": {
+          "x": 12.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_2",
+      "x": 12.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 1,
+        "access": {
+          "x": 12.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_3",
+      "x": 12.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 2,
+        "access": {
+          "x": 12.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_4",
+      "x": 12.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 3,
+        "access": {
+          "x": 12.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_5",
+      "x": 12.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 4,
+        "access": {
+          "x": 12.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_6",
+      "x": 12.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 5,
+        "access": {
+          "x": 12.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_7",
+      "x": 12.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 6,
+        "access": {
+          "x": 12.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_8",
+      "x": 12.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 7,
+        "access": {
+          "x": 12.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_9",
+      "x": 12.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 8,
+        "access": {
+          "x": 12.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_10",
+      "x": 12.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 9,
+        "access": {
+          "x": 12.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_11",
+      "x": 12.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 10,
+        "access": {
+          "x": 12.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_7_12",
+      "x": 12.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 6,
+        "column": 11,
+        "access": {
+          "x": 12.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_1",
+      "x": 13.625,
+      "z": 1.65,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 0,
+        "access": {
+          "x": 13.125,
+          "z": 1.65
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_2",
+      "x": 13.625,
+      "z": 2.3,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 1,
+        "access": {
+          "x": 13.125,
+          "z": 2.3
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_3",
+      "x": 13.625,
+      "z": 2.95,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 2,
+        "access": {
+          "x": 13.125,
+          "z": 2.95
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_4",
+      "x": 13.625,
+      "z": 3.6,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 3,
+        "access": {
+          "x": 13.125,
+          "z": 3.6
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_5",
+      "x": 13.625,
+      "z": 4.25,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 4,
+        "access": {
+          "x": 13.125,
+          "z": 4.25
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_6",
+      "x": 13.625,
+      "z": 4.9,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 5,
+        "access": {
+          "x": 13.125,
+          "z": 4.9
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_7",
+      "x": 13.625,
+      "z": 7.1,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 6,
+        "access": {
+          "x": 13.125,
+          "z": 7.1
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_8",
+      "x": 13.625,
+      "z": 7.75,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 7,
+        "access": {
+          "x": 13.125,
+          "z": 7.75
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_9",
+      "x": 13.625,
+      "z": 8.4,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 8,
+        "access": {
+          "x": 13.125,
+          "z": 8.4
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_10",
+      "x": 13.625,
+      "z": 9.05,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 9,
+        "access": {
+          "x": 13.125,
+          "z": 9.05
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_11",
+      "x": 13.625,
+      "z": 9.7,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 10,
+        "access": {
+          "x": 13.125,
+          "z": 9.7
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    },
+    {
+      "id": "seat_8_12",
+      "x": 13.625,
+      "z": 10.35,
+      "y": 0.48,
+      "yaw": -1.5707963267948966,
+      "o": {
+        "row": 7,
+        "column": 11,
+        "access": {
+          "x": 13.125,
+          "z": 10.35
+        },
+        "label": {
+          "vi": "TODO Nội dung phòng.",
+          "en": "TODO Room wording."
+        }
+      }
+    }
+  ],
+  "lights": {
+    "day": {
+      "hemi": [
+        "#fff6dc",
+        "#697f80",
+        1.7
+      ],
+      "sun": [
+        "#fff0d2",
+        1.1
+      ]
+    },
+    "dusk": {
+      "hemi": [
+        "#e9cfbd",
+        "#616474",
+        1.2
+      ],
+      "sun": [
+        "#ffd7ab",
+        0.65
+      ]
+    },
+    "night": {
+      "hemi": [
+        "#b7c7de",
+        "#4d5263",
+        0.7
+      ],
+      "sun": [
+        "#d4e4ff",
+        0.3
+      ]
+    }
+  },
+  "parts": {
+    "stage_platform": [
+      {
+        "t": "box",
+        "p": [
+          2,
+          0.4,
+          4
+        ],
+        "s": [
+          4,
+          0.8,
+          8
+        ],
+        "m": "wood",
+        "c": "wood"
+      }
+    ],
+    "stage_steps": [
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.1,
+          0.15625
+        ],
+        "s": [
+          1.5,
+          0.2,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.2,
+          0.46875
+        ],
+        "s": [
+          1.5,
+          0.4,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.30000000000000004,
+          0.78125
+        ],
+        "s": [
+          1.5,
+          0.6000000000000001,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.4,
+          1.09375
+        ],
+        "s": [
+          1.5,
+          0.8,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      }
+    ],
+    "stage_steps_reverse": [
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.4,
+          0.15625
+        ],
+        "s": [
+          1.5,
+          0.8,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.30000000000000004,
+          0.46875
+        ],
+        "s": [
+          1.5,
+          0.6000000000000001,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.2,
+          0.78125
+        ],
+        "s": [
+          1.5,
+          0.4,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.75,
+          0.1,
+          1.09375
+        ],
+        "s": [
+          1.5,
+          0.2,
+          0.3125
+        ],
+        "m": "wood",
+        "c": "wood"
+      }
+    ],
+    "proscenium": [
+      {
+        "t": "box",
+        "p": [
+          0.15,
+          2.6,
+          0.15
+        ],
+        "s": [
+          0.3,
+          5.2,
+          0.3
+        ],
+        "m": "wood",
+        "c": "edge"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.15,
+          2.6,
+          8.55
+        ],
+        "s": [
+          0.3,
+          5.2,
+          0.3
+        ],
+        "m": "wood",
+        "c": "edge"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.15,
+          5.35,
+          4.35
+        ],
+        "s": [
+          0.3,
+          0.3,
+          8.7
+        ],
+        "m": "wood",
+        "c": "edge"
+      }
+    ],
+    "curtain": [
+      {
+        "t": "box",
+        "p": [
+          0.05,
+          3,
+          2
+        ],
+        "s": [
+          0.1,
+          4.4,
+          4
+        ],
+        "m": "fabric",
+        "c": "velvet"
+      }
+    ],
+    "backdrop": [
+      {
+        "t": "box",
+        "p": [
+          0.05,
+          2.8,
+          4
+        ],
+        "s": [
+          0.1,
+          4,
+          8
+        ],
+        "m": "fabric",
+        "c": "backdrop"
+      }
+    ],
+    "chair": [
+      {
+        "t": "box",
+        "p": [
+          0.18,
+          0.8,
+          0.31
+        ],
+        "s": [
+          0.14,
+          0.55,
+          0.58
+        ],
+        "m": "fabric",
+        "c": "seat"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.08,
+          0.5,
+          0.31
+        ],
+        "s": [
+          0.11,
+          0.3,
+          0.54
+        ],
+        "m": "fabric",
+        "c": "seat"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.18,
+          0.37,
+          0.31
+        ],
+        "s": [
+          0.1,
+          0.74,
+          0.12
+        ],
+        "m": "metal",
+        "c": "metal"
+      }
+    ],
+    "chair_detail": [
+      {
+        "t": "box",
+        "p": [
+          0.14,
+          0.04,
+          0.31
+        ],
+        "s": [
+          0.24,
+          0.08,
+          0.52
+        ],
+        "m": "metal",
+        "c": "metal"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          0.65,
+          0.025
+        ],
+        "s": [
+          0.25,
+          0.06,
+          0.05
+        ],
+        "m": "metal",
+        "c": "metal"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          0.65,
+          0.595
+        ],
+        "s": [
+          0.25,
+          0.06,
+          0.05
+        ],
+        "m": "metal",
+        "c": "metal"
+      }
+    ],
+    "light_rig": [
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          5.65,
+          4.5
+        ],
+        "s": [
+          0.24,
+          0.12,
+          9
+        ],
+        "m": "metal",
+        "c": "metal"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          5.52,
+          0.75
+        ],
+        "s": [
+          0.24,
+          0.18,
+          0.3
+        ],
+        "m": "emissive",
+        "c": "lamp"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          5.52,
+          2.25
+        ],
+        "s": [
+          0.24,
+          0.18,
+          0.3
+        ],
+        "m": "emissive",
+        "c": "lamp"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          5.52,
+          3.75
+        ],
+        "s": [
+          0.24,
+          0.18,
+          0.3
+        ],
+        "m": "emissive",
+        "c": "lamp"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          5.52,
+          5.25
+        ],
+        "s": [
+          0.24,
+          0.18,
+          0.3
+        ],
+        "m": "emissive",
+        "c": "lamp"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          5.52,
+          6.75
+        ],
+        "s": [
+          0.24,
+          0.18,
+          0.3
+        ],
+        "m": "emissive",
+        "c": "lamp"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.12,
+          5.52,
+          8.25
+        ],
+        "s": [
+          0.24,
+          0.18,
+          0.3
+        ],
+        "m": "emissive",
+        "c": "lamp"
+      }
+    ],
+    "mc_mark": [
+      {
+        "t": "box",
+        "p": [
+          0.15,
+          0.805,
+          0.15
+        ],
+        "s": [
+          0.3,
+          0.01,
+          0.3
+        ],
+        "m": "matte",
+        "c": "edge"
+      }
+    ]
+  }
+}
