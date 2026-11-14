@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX88 — khóa đồng phục dùng chung và drift schoolpack
+
+- NQOD2 chuyển literal `hp3d.nq.uniform.v1` từ `js/nq/role/uniform.js` sang binding `NQ_LOOK_STORAGE` của `js/shared/nq_looks.js`, cùng nguồn đọc của D1; khóa và dữ liệu pack không đổi. Validator schoolpack và oracle drift phải đối chiếu module khai báo hiện hành, vẫn dùng `read(..., {live:true})` để kiểm nguồn trong workspace riêng hoặc fallback về checkout.
+- Regression `tests/schoolpack/cifix88_uniform_storage.test.mjs` tự nạp register đầu tệp, kiểm đọc/ghi D1/D2 thật, dạng `{on}` và `{on,look}`, mặc ngoài trường khi cưỡi xe, rồi kiểm validator. Đối chứng thay khóa chung/khóa pack hoặc bỏ literal vẫn phải báo đúng `legacy_drift`, kể cả consumer cũ còn literal hợp lệ. Đỏ trên base ghim ở lỗi drift, xanh plain/preload sau sửa; bằng chứng cập nhật đúng một đường dẫn oracle ở `docs/CIFIX88_REPORT.md`.
+
 ## 2026-11-14 NQOD2FUFFU — khăn vai cử nhân dự phòng
 
 - Kiểm GPU thật phải mặc `cn` qua `createNqUniform` trên N1 fallback và dùng factory regalia thật; kiểm cả Lambert/T1 và Standard/T3, hai giới, trước/sau ở 390×844 DPR3 (PNG 1170×2532). N1 không tải được thân vẫn gắn mũ qua `setNqExtras`.

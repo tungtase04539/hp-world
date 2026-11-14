@@ -328,7 +328,8 @@ function checkLegacy(pack, file, tables, add, read) {
   equal(l.event, NQ_EVENT, '/legacy/event');
   equal(l.storagePrefix, 'hp3d.nq', '/legacy/storagePrefix');
   for (const [k, v] of Object.entries(STORAGE_KEYS)) equal(l.storageKeys?.[k], v, '/legacy/storageKeys/' + k);
-  const literals = { roletasks: 'js/nq/role/tasks.js', uniform: 'js/nq/role/uniform.js', sync: 'js/nq/board/sync.js' };
+  // NQOD2 shares the uniform key with D1 through NQ_LOOK_STORAGE.
+  const literals = { roletasks: 'js/nq/role/tasks.js', uniform: 'js/shared/nq_looks.js', sync: 'js/nq/board/sync.js' };
   for (const [k, src] of Object.entries(literals)) {
     const raw = read(src, { live: true, atFile: file, at: '/legacy/storageKeys/' + k });
     const key = raw?.match(/['"](hp3d\.nq\.[a-z]+\.v1)['"]/u)?.[1];
