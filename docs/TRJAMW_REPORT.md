@@ -15,7 +15,7 @@ Safe regular archive members validated.
 The preserved runtime test fixtures are byte-identical to BASE; the dedicated
 walk graph is blob 5261dd0d4918f2f7329ad28e5cb23c43f033b2af with six import
 paths adjusted. The shared historical graph remains unchanged.
-Fresh Windows BASE rep1 is required. Mac base1 was copied for a cross-platform
+Fresh Windows BASE rep1 was run. Mac base1 was copied for a cross-platform
 check only. The completed laptop envelope is frozen below before candidate admission.
 BASE rep1 completed all 66 jobs at T+15. The unchanged cross-platform
 comparator has zero changes / gateWorse / DMeanFailures across 54+36 rows.
@@ -125,7 +125,7 @@ Full candidate 97b103441 (M1_S=20) completed all 66 jobs successfully.
 The full tier floor fails: T1 episodes >120 s 963→1007 (+44);
 T3 3676→3707 (+31), envelope 0. The unchanged comparator has 16
 changed measurements, three gateWorse episode rows, zero DMeanFailures.
-All headline rows are unchanged. Full detailed gates are being retained.
+All headline rows are unchanged. Full detailed gates are retained.
 The successful local walker gate does not override these floor failures.
 
 Exactly one retune is authorized by the measured floor failure:
@@ -287,8 +287,28 @@ Runtime was restored at T+58 (f0e92d960), feature tests removed (ea3c355ab).
 Candidate full-selector fallback was never executed. The final delivered
 diff selects 48/1754 files, full=no, using original pinned BASE d156b2031.
 noibo advanced during the job; moving-noibo.json records why the original
-BASE SHA is used for selector/failure comparisons. A 5400 s selector run
-with concurrency 2 is in progress. The full suite was never run.
+BASE SHA is used for selector/failure comparisons. The 5400 s selector run
+with concurrency 2 completed. Raw line (not rewritten to imply green):
+
+TEST_SELECT pass=531 fail=98 files=48 ms=624058 skip=30
+
+All 95 distinct final failing names reproduce on pinned BASE at the same
+test locations, with identical normalized primary errors. This compares
+primary assertions/errors, not every full diagnostic payload. Normalization
+only removes worktree/temp paths, Node/proc PIDs, loopback ports and random
+owned-fixture run IDs (selector-failure-comparison.json).
+The 98 raw failure events include nested/duplicate events. No new delivered
+failure was found. BASE exact-file replays (13 files, then 7; a fixture-reported
+failure was replayed through host.test.mjs and nx158_pid.test.mjs) report:
+
+TEST_SELECT pass=102 fail=59 files=13 ms=174020 skip=10
+TEST_SELECT pass=74 fail=39 files=7 ms=215024
+
+No full repository suite was run. Missing esbuild/sharp and Windows symlink
+EPERM are ENV-INHERITED; no installation was attempted. Other inherited cases
+include release/source boundaries, missing historical refs and Windows path
+handling. Existing native-browser/Mac-only skips are not new feature skips.
+All new M1 tests had zero skips/timeouts before their removal.
 
 CPU and A6 candidate certification were not admitted after A3 flow FAIL.
 No paired GPU shots, page tier/GPU, CPU ratio or final diag pass is claimed.
@@ -314,12 +334,67 @@ additions; retune-runtime.diff is literal-only. createJunctionControl and
 original return keys remain. GRIDLOCK is absent after rejection.
 Candidate merge-tree against fix/TRJAME exits 0, tree
 e189e6815315ed392c97600f8ad5210bf94b5eb7 (merge-tree-candidate.txt).
-Final scope/merge validation and own BASE worktree removal are pending.
+Final diff is exactly docs/TRJAMW_REPORT.md and tools/qa/trjam/win_{run,fcntl}.py;
+changed plus untracked is a WRITE_SET subset. All other tracked source,
+including both runtime files, equals original BASE. The final merge-tree check
+against fix/TRJAME is clean (merge-tree-final.txt).
+The own detached BASE worktree was clean and removed only after no process
+used its cwd (base-worktree-cleanup.json). No foreign process was stopped.
+
+The I1e /proc-based timeout fixture failed on Windows, then left interval
+processes alive. Two final-tree fixture processes were stopped only after
+live ancestry to this selector, start identity, exact source and cwd checks
+(selector-owned-fixture-stop.json). One BASE orphan was verified by exclusive
+BASE cwd, exact fixture source, replay start window and the same unique task
+output handle, then stopped (base-residual-stop.json). Raw failures remain.
+
+Disk was 18.7 GB free at setup, satisfying the 15 GB gate. During regression
+replays C: fell to about 1 GB. A bounded audit found only about 214 MB of this
+job's evidence through depth four. No new matrices were started. Own BASE
+cleanup recovered space; C: still had less than 15 GB free afterward. This is
+an additional NO-GO: disk condition; no other job's files were removed.
 No push/deploy/install/download/paid API/sub-agent. Report mirrors match.
+
+
+## A5 inherited failure inventory
+
+| Reported file | Distinct final failing names reproduced on BASE |
+| --- | ---: |
+| tests/a1_release_guard.test.mjs | 1 |
+| tests/gfx_gbdc_decal_gen.test.mjs | 1 |
+| tests/gfx_ktx2.test.mjs | 1 |
+| tests/gfx_x0es2_publication.test.mjs | 1 |
+| tests/gfx_x0es3_repairs.test.mjs | 1 |
+| tests/gfx_xb10ardy_street.test.mjs | 10 |
+| tests/net/nx79_road_scope_lifetime.test.mjs | 1 |
+| tests/pages/build_pages.test.mjs | 12 |
+| tests/pages/rel2_release_blockers.test.mjs | 8 |
+| tests/pages/rg3_gate_precision.test.mjs | 15 |
+| tests/pages/rg4e_ui_text.test.mjs | 1 |
+| tests/v2/g3a_isolation.test.mjs | 1 |
+| tests/v2/g3c_isolation.test.mjs | 1 |
+| tests/v2/i1e_activation.test.mjs | 6 |
+| tests/v2/nx21_port_isolation.test.mjs | 27 |
+| tests/v2/nx47_layout_provenance.test.mjs | 2 |
+| tests/v2/nx48_asset_manifest.test.mjs | 3 |
+| tests/voice_qa/contracts.test.mjs | 2 |
+| tests/voice_qa/fixtures/nx158/lifetime.mjs | 1 |
+
+The fixture-reported lifetime.mjs case is owned by voice_qa/host.test.mjs;
+its original callback and full owning test file ran on BASE. Evidence retains
+every raw failure and the exact file mapping.
+
+## Input archive pins
+
+| Input | SHA-256 |
+| --- | --- |
+| TRJAM-in.tar | 91a010d1bd8ca2c486007ee82de7faf485a89cc9c03864b2b960c71a68e7cad2 |
+| cand2-a2-runtime.patch | 6df430b0eb51eab16c4680539726b9db73136e20401ddc69558cbe8dfc6c8d0d |
+| cand2-a2-tests.tar | 7c8ea3213d7e43b36bc84f769b3d41b4593acdc3f17a05031c681cbd49ebd2fe |
 
 JAM_GATE_8_12: NOT_MET 1/12
 TRJAMW_DECIDED: REVERTED
 MERGE_ADVICE: HOLD T1-stationary-share-regression
 NEXT_INCREMENT: walker T1 b1/T3 b1; exit T1 b14/T3 b14; cycle T1 b10/b22/b25 and T3 b9/b22/b25/b26.
 
-STATUS: NO-GO: T1 stationary >10 s share 18.731696%→18.854341%; M1 runtime and feature tests reverted
+STATUS: NO-GO: T1 stationary >10 s share 18.731696%→18.854341%; disk <15 GB; M1 runtime and feature tests reverted
