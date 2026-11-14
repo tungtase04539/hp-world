@@ -1107,6 +1107,16 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Photometry cùng camera audit ban đêm: tỷ lệ Y tuyến tính tượng/sân TIER 0/1/3 = 3,80×/4,73×/4,66×; đo toàn silhouette bằng raster CPU tâm pixel và mặt lát xám nhìn thấy, loại vật che/chữ, không suy diễn hiệu năng.
 - Kiểm: `node --test tests/a8_lechan.test.mjs`; asset tests dùng `A8_SOURCE` + `A8_ASSET_ROOT` hoặc đường dẫn evidence trong hộp. Báo cáo/ảnh/ngoại lệ kiểm thử: `docs/A8_REPORT.md`, `/work/evidence/a8/`, `/work/evidence/quality/`. CPU Chromium chỉ kiểm chức năng/hình ảnh, không kết luận hiệu năng.
 
+### 5.8 NQO — đăng ký và chứng nhận tám trang phục (14/11/2026)
+
+- Công thức: concept ba góc nền #BFC3C7 → Meshy multi-image → remesh 30k trước rig → tám clip. Nam: 0/566/14/28/50/57/33/53; nữ: 0/1/14/290/50/58/32/52; tên Idle/Walk/Run/Wave/Phone/SitDown/Sit/Stand.
+- Logo decal chỉ bắp tay phải HS hè và mùa đông, theo quyền chủ dự án 14/11; bảng tên đủ dấu chỉ nữ HS hè. Nam không có bảng tên/dải xanh ngực. N1 dùng whole-body override; T1 phải chỉ tải lite, không thay bằng GLB đứng hộ.
+- NQ_FILES dự kiến tám đường dẫn nq_{hs,hsw,cn,le}_{male,female}; giữ nguyên N2_FILES. Chỉ đăng ký cùng pin S sau khi receipt Q2/manifest khớp 16 hash/byte và chứng minh P0, C_Q2, pin NPC là tổ tiên S. NPCQBpin3=none giữ P0; commit dry với published:false không phải receipt.
+- NQOE hiện NO-GO đầu vào: MAC_ATTACH thiếu manifest/PUBLISHED, S và các dòng log publish/merge; giữ pin và registry sản phẩm. Helpers/CLI kiểm dữ liệu và từ chối thiếu bằng chứng, chưa phải bộ thu hình/GPU hay chứng nhận bộ đồ cuối. Xem docs/NQOE_REPORT.md.
+- Perf: tám người đủ tám bộ, square/yard/40m, fresh boot hai thứ tự và ABBA 5 cặp; ghi tier/GPU/profile/S/viewport, stats.bytes/window, Metal thật qua gpulock. T1/T2M/T3: 300/450/1536 MiB, 180/260/650 calls, 1/1,8/6 triệu tris; vượt nền phải kiểm delta, không tự bỏ gate.
+- Anim: đủ 24 NPC5 joints, tám clip; full ≤29.900 tris/maps2048, lite ≤14.900/maps1024 + meshopt. Walk/Run trượt ≤30/40mm, drift hông ≤2cm/loop, chân −2..+3cm, seam ≤3°, pop ≤25°/frame60Hz; kiểm ghế lớp và ghế đá, vẫy/gọi điện bằng input thật.
+- Drape cn nam/nữ và le nữ: stretch ≤1,5 trong Walk/Run/Sit, không xuyên chân ở crop 2×. DRAPE_FAIL Q2 vẫn là finding; chỉ chứng nhận body-only nếu byte thay thế đã có receipt riêng. hsw không thuộc phép thử drape. Checklist Safari thật dùng URL riêng iphone15promax-lan; T1 giả lập không thay nghiệm thu iOS.
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 - **CIFIX45 / NYAf (12/11/2026):** ngân sách cây tính hàng đợi đã cài qua hook, không chỉ `pend.plants` do producer đề xuất. Hai trường từng thêm bốn phượng (4.224/2.248 tris T3/T1), vượt trần cộng dồn 2.112/1.124 và làm delta T3 +1.606. NYAfFU đã có `schoolPlan` giữ một cây mỗi trường ở cả worker/cache/fallback, đồng bộ metadata; giữ trần và delta <= 0 trong test. Đúng lệnh CI NX142 đã xanh trên `ffadd2e1` (2 đạt/0 hỏng/0 skip); CIFIX45 không đổi mã/test. Xem `docs/CIFIX45_REPORT.md`.
