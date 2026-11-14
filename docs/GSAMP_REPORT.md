@@ -80,4 +80,12 @@ SAMPLER16 {"cap":16,"platform":"d3d11-rtx4060","perProgram":{"card_T3":{"before"
 
 MERGE_ADVICE: HOLD
 
-STATUS: NO-GO: item 0 forced-bank=1 T1 loses tall facades and the complete forced-bank/repeat/Metal pixel gate is not established; item 1 selected-test replay/attribution remains incomplete; item 2 strict paired CPU/p95 gate still fails despite aggregate p50 within 3% and reproduced BASE variability; later noibo residency/RING/AO integration needs owner reconciliation
+
+## Review/apply addendum (rev/GSAMPFFUF2c)
+
+- runtime.js: kit banks=1 at T1/T2M now takes the `two-bank-legacy` fallback (forced one-bank T1 lost the upper building); T3/T2 keep kit facades at banks=1. Regression test: tests/gfx_gsamp_t1_bank1_legacy.test.mjs.
+- Merged current noibo; ring_a ne/sw `toolShas` re-pinned to the merged lod1.js / material_residency.json, AO data rebaked by tools/gfx/bake_kit_ao.mjs. ring_a_ne/sw, ring_cifix67_sources, gfx_ao1a_bake, gfx_cifix71_ao_freshness all pass.
+- Open (not delivered): T3 sign text (item 3) undecided, lettering live frame (item 4), strict paired p95 gate, Metal control, full selected-test replay. Pre-existing: T2M/T1 sign atlas crops the first glyph ("ÁNG BẠC").
+- MERGE_HAZARD lines above stay in force; merge is a partial improvement only and does not unblock RHITCHR / RFRAMER.
+
+STATUS: NO-GO: strict paired CPU/p95 gate, forced-bank=1 reference, Metal control and full selected-test replay unresolved

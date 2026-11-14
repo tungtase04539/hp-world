@@ -109,7 +109,7 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  // The reduced-bank street geometry has not established visual equivalence.
  // Retain the complete legacy buildings only for this admitted bank count;
  // preserve the selected profile and diagnostic caps for QA evidence.
- if(s.kitBanks===2){off('two-bank-legacy',{profile:s.profile,profileSource:s.profileSource,kitBanks:s.kitBanks,samplerCaps:s.samplerCaps,legacyBuildings:true,ready:true});expose();return null;}
+ if(s.kitBanks===2||(s.kitBanks===1&&(s.profile==='T1'||s.profile==='T2M'))){off('two-bank-legacy',{profile:s.profile,profileSource:s.profileSource,kitBanks:s.kitBanks,samplerCaps:s.samplerCaps,legacyBuildings:true,ready:true});expose();return null;}
  if(s.kitBanks!==4){s.signature={...s.signature,code:s.signature.code+':banks'+s.kitBanks,kitBanks:s.kitBanks};}
  s.radius=s.budget.budgetFor(s.profile).kitLodRadiusM;s.shadowOn=s.shadowOn&&KIT_RENDER.shadow[s.profile].live>0;
  const T=s.THREE,width=KIT_RUNTIME.fadeWidth,height=Math.ceil(Math.max(KIT_RUNTIME.fadeMinTexels,s.D.nB+1)/width);s.fadeBytes=new Uint8Array(width*height).fill(170);s.fadeBytes[0]=0;s.fade=new T.DataTexture(s.fadeBytes,width,height,T.RedFormat,T.UnsignedByteType);s.fade.minFilter=s.fade.magFilter=T.NearestFilter;s.fade.generateMipmaps=false;s.fade.needsUpdate=true;

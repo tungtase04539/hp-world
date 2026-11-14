@@ -185,8 +185,9 @@ async function wlakeOwnerFixture(tier) {
   const waterSource = readFileSync(new URL('../js/water.js', import.meta.url), 'utf8');
   const band = waterSource.split('// ---------- WLAKER lake band ----------')[1]?.split('// ---------- End WLAKER lake band ----------')[0];
   const exports = band ? [...band.matchAll(/export (?:function|const) (\w+)/g)].map(m=>m[1]) : [];
-  const lakeWater = band ? new Function('THREE', 'fullLakeSD', 'groundHeightNoDeck', 'WLAKE_BANK_WIDTH', 'WLAKE_OWNER_BAND', 'WATER_MP', 'WATER_LAKE_IDX', 'WATER', 'waterSD',
-    band.replaceAll('export ', '') + '\nreturn {' + exports.join(',') + '};')(THREE,T.fullLakeSD,T.groundHeightNoDeck,3,11,T.WATER_MP,T.WATER_LAKE_IDX,T.WATER,T.waterSD) : {};
+  const bindings = {THREE, ...T, NIGHT_U:{value:0}, TIER:tier, document};
+  const lakeWater = band ? new Function(...Object.keys(bindings),
+    waterSource.replace(/^import .*;\r?\n/gm,'').replaceAll('export ', '') + '\nreturn {makeWaterMaterial,' + exports.join(',') + '};')(...Object.values(bindings)) : {};
   await run(THREE, scene, FINE_BOXES, T.groundHeightNoDeck, { yAt: () => -5 }, { material }, 1600,
     (x, z, colors, i) => { colors.set([.3, .4, .2], i * 3); return T.groundHeightNoDeck(x, z); }, T, lakeWater, tier === 1);
   const add = name => {
@@ -198,8 +199,8 @@ async function wlakeOwnerFixture(tier) {
   const city = new THREE.Group(); city.add(add('cityx_ground')); scene.add(city);
   const local = new THREE.Group(); scene.add(local); local.add(add('ground_local_late'));
   const compile = mesh => {
-    const shader = { uniforms: {}, vertexShader: '#include <begin_vertex>\n#include <worldpos_vertex>',
-      fragmentShader: '#include <clipping_planes_fragment>\n#include <alphamap_fragment>\n#include <alphatest_fragment>' };
+    const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader };
     mesh.material.onBeforeCompile(shader, {});
     const rule = shader.fragmentShader.match(/texture2D\(tWlakeCover,[\s\S]*?\)\.r\s*(<|>=)\s*([\d.]+)\s*\/\s*255\.0/);
     const analytic = shader.fragmentShader.match(/if \(wlakeD\s*(<|>=)\s*([\d.]+)\) discard/);
@@ -209,7 +210,7 @@ async function wlakeOwnerFixture(tier) {
   const patches = [], others = [];
   scene.traverse(o => { if (o.isMesh) (/^ground_wlake_/.test(o.name) ? patches : others).push({ mesh:o, ...compile(o) }); });
   const water = add('water');
-  water.material.onBeforeCompile = shader => { shader.fragmentShader += '\nfloat hpDepth=0.0; float hpLake = hpIn * hpSh.g;'; };
+  water.material.onBeforeCompile = lakeWater.makeWaterMaterial(4096,4096).mat.onBeforeCompile;
   scene.add(water);
   const inherited = water.material.onBeforeCompile;
   const raised = add('water'); raised.material.onBeforeCompile=inherited; scene.add(raised);

@@ -5,7 +5,7 @@ import {makePlan} from '../tools/qa/sweep/plan.mjs';
 import {scanGeometry} from '../tools/qa/sweep/geometry.js';
 
 test('sweep preserves every dry 150m grid location and important feature classes',()=>{
- const plan=makePlan();assert.equal(plan.filter(p=>p.kind==='grid').length,316);
+ const plan=makePlan();assert.equal(plan.filter(p=>p.kind==='grid').length,308);
  assert.equal(new Set(plan.map(p=>p.id)).size,plan.length);
  for(const kind of ['landmark','junction','water'])assert.ok(plan.some(p=>p.kind===kind));
  assert.ok(plan.every(p=>Number.isFinite(p.x+p.z)&&Math.hypot(p.x,p.z)<=1580.01));

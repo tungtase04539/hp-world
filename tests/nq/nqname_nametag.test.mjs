@@ -28,3 +28,17 @@ test('NQNAME nametag shrinks by two to 24px then ellipsis, drops refused names a
   f.tag.update({...row,role:'alumni',name:'Nguyễn '.repeat(15)+'An',khoa:'1990–1993'},true);
   const name=f.draws.at(-2);assert.match(name.font,/24px/);assert.ok(name.text.endsWith('…'));assert.ok(name.width<=480);f.tag.dispose();f.tag.dispose();
 });
+test('NQNAMEFU over-long own name has no whitespace before the ellipsis',()=>{
+  const f=fixture();
+  try{
+    assert.ok(f.tag.update({role:'alumni',name:'Nguyễn Hoàng Thụy Phương Quỳnh Anh Thư Khánh',khoa:'1990–1993',at:NOW},true));
+    assert.equal(f.draws.length,2);
+    const name=f.draws[0];
+    assert.equal(name.text,'Nguyễn Hoàng Thụy Phương Quỳnh Anh Thư…');
+    assert.doesNotMatch(name.text,/\s…$/);
+    assert.match(name.font,/24px/);
+    assert.ok(name.width<=480);
+    assert.match(name.stack,/drawUiText/);
+    assert.equal(f.draws[1].text,'Cựu học sinh NQ · khóa 1990–1993');
+  }finally{f.tag.dispose();}
+});
