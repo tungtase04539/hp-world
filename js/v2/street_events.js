@@ -1,3 +1,4 @@
+import numericCopy from '../../content/v2/ui/nametags.json' with {type:'json'};
 import { on } from '../gamehooks.js';
 import { lang } from '../i18n.js';
 import { streetEventsAt, streetScheduleForDay } from '../shared/v2/world/street.js';
@@ -6,8 +7,9 @@ import { gameTime, gameHourFloat } from '../shared/v2/clock.js';
 import worldCopy from '../../content/v2/world_copy.json' with { type: 'json' };
 import eventCopy from '../../content/v2/events.json' with { type: 'json' };
 import objectCopy from '../../content/v2/objects.json' with { type: 'json' };
-import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
+import { contentTable, contentText, drawUiText, uiPlain, uiFormat } from '../shared/ui_text.js';
 
+const NUMBERS = contentTable(numericCopy, 'content/v2/ui/nametags.json');
 const COPY = contentTable(worldCopy, 'content/v2/world_copy.json');
 const EVENTS = contentTable(eventCopy, 'content/v2/events.json');
 const OBJECTS = contentTable(objectCopy, 'content/v2/objects.json');
@@ -116,7 +118,7 @@ export function drawWorldMarkers(rows, draw, { shape = 'circle', limit = Infinit
     if (p.count === 1 && shape === 'diamond') { o.moveTo(p.sx, p.sy - r); o.lineTo(p.sx + r, p.sy); o.lineTo(p.sx, p.sy + r); o.lineTo(p.sx - r, p.sy); o.closePath(); }
     else o.arc(p.sx, p.sy, r, 0, Math.PI * 2);
     o.fillStyle = shape === 'diamond' ? '#F6B93B' : '#5C6166'; o.strokeStyle = '#FFF6E6'; o.lineWidth = 2; o.fill(); o.stroke();
-    if (p.count > 1) { o.fillStyle = '#FFF6E6'; o.fillText(String(p.count), p.sx, p.sy); }
+    if (p.count > 1) { o.fillStyle = '#FFF6E6'; if (Number.isSafeInteger(p.count) && p.count > 1) drawUiText(o, uiFormat(contentText(NUMBERS, 'disc'), {d:p.count}), p.sx, p.sy); }
     else {
       const glyph=icons?.image?.(p.icon,shape==='diamond'?'#243233':'#FFF6E6');
       if(glyph)o.drawImage(glyph,p.sx-9,p.sy-9,18,18);

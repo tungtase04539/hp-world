@@ -1,3 +1,6 @@
+import numericCopy from '../../../content/v2/ui/nametags.json' with {type:'json'};
+import {contentTable,contentText,uiFormat,drawUiText} from '../../shared/ui_text.js';
+const NUMBERS = contentTable(numericCopy, 'content/v2/ui/nametags.json');
 import { planRoute } from '../../shared/v2/jobs/transport/route.js';
 
 export const createRouteSheet = Object.freeze((host, { task, table, lang = 'vi', onChange, onStart, onClose } = {}) => {
@@ -39,7 +42,7 @@ export const createRouteSheet = Object.freeze((host, { task, table, lang = 'vi',
     const xy = p => [28 + (p[0] - minX) / (maxX - minX || 1) * 584, 24 + (p[1] - minZ) / (maxZ - minZ || 1) * 212];
     ctx.clearRect(0, 0, 640, 260); ctx.fillStyle = '#EAE4D8'; ctx.fillRect(0, 0, 640, 260); ctx.strokeStyle = '#1B7A80'; ctx.lineWidth = 4; ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = xy(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke();
     ctx.font = '700 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    order.forEach((id, i) => { const s = task.stops.find(s => s.id === id), [x, y] = xy([s.access.x, s.access.z]); ctx.fillStyle = '#1B7A80'; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.fillText(String(i + 1), x, y); });
+    order.forEach((id, i) => { const s = task.stops.find(s => s.id === id), [x, y] = xy([s.access.x, s.access.z]); ctx.fillStyle = '#1B7A80'; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#FFFFFF'; if (Number.isSafeInteger(i) && i >= 0 && i < order.length) drawUiText(ctx, uiFormat(contentText(NUMBERS, 'disc'), {d:i + 1}), x, y); });
   }
   if (task.rank === 'hoc_viec') { const b = add('button', en ? 'Suggested order' : 'Gợi ý thứ tự', footer); listen(b, 'click', suggest); }
   const start = add('button', en ? 'Start route' : 'Bắt đầu', footer); start.className = 'g5d-primary'; listen(start, 'click', () => onStart?.([...order]));

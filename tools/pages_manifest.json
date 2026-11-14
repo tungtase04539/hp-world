@@ -322,6 +322,10 @@
       "why": "css/style.css — index.html <link rel=stylesheet>"
     },
     {
+      "glob": "js/gfx/sampler_budget.json",
+      "why": "sampler budget imported by js/gfx/caps.js"
+    },
+    {
       "glob": "js/**/*.js",
       "why": "toàn bộ mã game: import tĩnh từ js/main.js + import động js/net/*.js, js/ui/chat.js (khi có ?server=), Worker module js/facade_atlas_worker.js, js/net/net_worker.js; netprobe.html dùng js/shared/*.js"
     },
@@ -2774,6 +2778,10 @@
       "reason": "NPC count suffix in shift UI."
     },
     "Lịch diễn Nhà hát lớn",
+    "Lịch diễn",
+    "Đêm nhạc",
+    "Tạm đóng",
+    "Giai điệu phố cảng",
     "Đêm nhạc Giai điệu phố cảng",
     "Tầng 1 — Hải sản",
     "Tầng 1 — Rau củ, thịt",

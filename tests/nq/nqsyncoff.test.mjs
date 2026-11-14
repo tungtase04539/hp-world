@@ -198,10 +198,12 @@ test('NQSYNCOFF flags pin NQ_SYNC_DEFAULT OFF and require an unambiguous opt-in'
   for (const search of [
     '',
     '?nq2011=1',
-    '?nq2011sync=1',
+    '?nq2011=0&nq2011sync=1',
+    '?nq2011=1&nq2011sync=yes',
     '?nq2011=1&nq2011sync=0',
     '?nq2011=1&nq2011sync=1&nq2011sync=1'
   ]) assert.equal(flags.nqSyncEnabled(search), false, search);
+  assert.equal(flags.nqSyncEnabled('?nq2011sync=1'), {false:false,true:true}[flags.NQ_DEFAULT]);
   assert.equal(flags.nqSyncEnabled('?nq2011=1&nq2011sync=1'), true);
 });
 

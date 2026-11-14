@@ -70,12 +70,11 @@ function cinemaSurfaces(k) {
   facade.name = 'lm_rap78_facade';
   // Kit sign canvas + the kit's facadeMats controller survive worker JSON/cache.
   // Builder.night/lmNight attributes are not carried by the current worker codec.
-  const options = { w: 2048, h: 128, bg: '#812d25', fg: '#fff0cc', serif: false, border: '#d9b25a' };
-  const sign = k.sign(SIGN_TEXT, options).clone();
+  const sign = k.sign(SIGN_TEXT, { w: 2048, h: 128, bg: '#812d25', fg: '#fff0cc', serif: false, border: '#d9b25a' }).clone();
   sign.name = 'lm_rap78_sign';
-  sign.emissiveMap = k.sign(SIGN_TEXT, { ...options, bg: '#000000', border: '' }).map;
+  sign.emissiveMap = k.sign(SIGN_TEXT, { w: 2048, h: 128, bg: '#000000', fg: '#fff0cc', serif: false, border: '' }).map;
   sign.emissive.set(0xffffff); sign.emissiveIntensity = 0;
-  surfaces = { facade, sign };
+  surfaces = { facade, marquee: sign };
   return surfaces;
 }
 
@@ -96,11 +95,11 @@ export function build(k) {
   B.color(0xefe6c8).box(0, 15.5, fz, 4.6, 1.6, 2.7);
   const mz = fz + 2.4, mw = W - 4;
   B.color(0x8a2f26).box(0, 4.1, mz, mw, 0.55, 3.6, { skip: ['pz'] });
-  B.use('r78_sign', M.sign).color(0xffffff).quad(
+  B.use('r78_sign', M.marquee).color(0xffffff).quad(
     [-mw / 2, 3.825, mz + 1.8], [mw / 2, 3.825, mz + 1.8],
     [mw / 2, 4.375, mz + 1.8], [-mw / 2, 4.375, mz + 1.8], uv);
   const night = k.world.facadeMats || (k.world.facadeMats = []);
-  if (!night.includes(M.sign)) night.push(M.sign);
+  if (!night.includes(M.marquee)) night.push(M.marquee);
   const hw = (W - 2) / 2, join = D / 2 - 2.4;
   const footprint = k.solid([
     [-hw, -D / 2], [hw, -D / 2], [hw, join], [W / 2, join],

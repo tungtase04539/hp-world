@@ -1,3 +1,6 @@
+import numericCopy from '../../../content/v2/ui/nametags.json' with {type:'json'};
+import {contentTable,contentText,uiFormat,drawUiText} from '../../shared/ui_text.js';
+const NUMBERS = contentTable(numericCopy, 'content/v2/ui/nametags.json');
 import { createPortFrame } from './frame.js';
 import { createPilotProps } from './pilot_props.js';
 import { PORT_DESIGN } from '../../shared/v2/jobs/port/design.js';
@@ -212,7 +215,7 @@ export const mountPilot = Object.freeze((options={}) => {
     for(const b of task.buoys.filter(b=>Math.hypot(b.position.x-s.ship.x,b.position.z-s.ship.z)<=range)) {
       const [x,y]=point(b.position.x,b.position.z);ctx.fillStyle=b.side==='port'?'#EE786F':'#7BC691';ctx.beginPath();
       if(b.side==='port')ctx.rect(x-4,y-4,8,8);else{ctx.moveTo(x,y-5);ctx.lineTo(x+5,y+4);ctx.lineTo(x-5,y+4);ctx.closePath();}
-      ctx.fill();ctx.fillStyle='#FFFFFF';ctx.font='12px sans-serif';ctx.fillText(String(b.number),x+7,y+4);
+      ctx.fill();ctx.fillStyle='#FFFFFF';ctx.font='12px sans-serif';if(Number.isSafeInteger(b.number)&&b.number>=0)drawUiText(ctx,uiFormat(contentText(NUMBERS,'disc'),{d:b.number}),x+7,y+4);
     }
     ctx.strokeStyle='#FFFFFF';ctx.lineWidth=2;ctx.beginPath();
     for(const [i,[x,z]] of [[-1,-1],[1,-1],[1,1],[-1,1]].entries()) {

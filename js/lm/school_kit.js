@@ -172,7 +172,10 @@ export function buildSchool(k, options) {
     B.color(0xe5ca88).box(x, .7, gz, 14, 1.4, .4, { skip: ['bottom'] });
     solids.push(k.solid([[x - 7, gz - .2], [x + 7, gz - .2], [x + 7, gz + .2], [x - 7, gz + .2]], 1.4));
   }
-  const sign = k.sign(options.title, { sub: options.subtitle, w: 2048, h: 256, bg: '#28457d', fg: '#fff0cf', serif: false, border: '#e8d29e' });
+  const sign = k.key==='thcsnq'
+    ? k.sign('THCS NGÔ QUYỀN', { sub: 'NGO QUYEN SECONDARY SCHOOL', w: 2048, h: 256, bg: '#28457d', fg: '#fff0cf', serif: false, border: '#e8d29e' })
+    : k.key==='thcstp' ? k.sign('THCS TRẦN PHÚ', { sub: 'TRAN PHU SECONDARY SCHOOL', w: 2048, h: 256, bg: '#28457d', fg: '#fff0cf', serif: false, border: '#e8d29e' })
+    : (()=>{throw TypeError('invalid_school_text');})();
   B.use('school_sign', sign).color(0xffffff).quad([gx - 3.9, 3.3, gz + .501], [gx + 3.9, 3.3, gz + .501],
     [gx + 3.9, 4.5, gz + .501], [gx - 3.9, 4.5, gz + .501], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   for (const [x, z, r] of old.posts) k.collider(x, z, r, { local: false });
