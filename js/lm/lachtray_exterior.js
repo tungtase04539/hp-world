@@ -216,7 +216,9 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     for(let j=0;j<4;j++)flat(0xb39b75).box(188,y,-84.25-j*.40,5.8,.12,.10,{skip:['bottom']});
     const uv=atlas('wood');for(const [a,b] of [[184.8,185.1],[190.9,191.2]]){localRect(a,b,84.1,86.3,y-.09,uv);B.quad(local(a,y-.3,84.1),local(b,y-.3,84.1),local(b,y-.09,84.1),local(a,y-.09,84.1),uv);}
     const wood=atlas('wood');B.quad(local(191.2,2,86.3),local(191.2,2,89.6),local(191.2,y,89.6),local(191.2,y,86.3),wood);
-    flat(palette.wall).quad(local(184.9,2,83.5),local(184.9,2,89.6),local(184.9,y,89.6),local(184.9,y,83.5));
+    // The lobby return starts behind the inner portico edge. Extending it to
+    // 83.5 cut the walking corridor even though no polygon collider did.
+    flat(palette.wall).quad(local(184.9,2,85.9),local(184.9,2,89.6),local(184.9,y,89.6),local(184.9,y,85.9));
     const door=atlas('door');B.quad(local(189.25,2,89.55),local(190.45,2,89.55),local(190.45,4.5,89.55),local(189.25,4.5,89.55),door);
     for(const o of [84.3,85.5])localRect(185.3,190.7,o,o+.08,y-.14,atlas('white'));
   });

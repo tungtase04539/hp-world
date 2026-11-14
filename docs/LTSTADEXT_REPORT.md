@@ -20,10 +20,18 @@ The facade/portico assembly moves 2.4 m toward the street, outside the W solid-b
 
 New same-camera BASE and verified-final captures use the pre-model camera freeze at both tiers. Initial model-check and final captures are exploratory/superseded; the canonical final folder is `verified-final-T*` and its source hashes must match start/end. Full-world missing local assets are retained as base/env evidence, not a zero-error gate. A5 remains FAIL: oblique V1, neighbouring frontage, roof silhouette and incomplete visible correspondences are not resolved by these geometry improvements. Final scores and four comparison sheets follow after all captures complete.
 
+## Checkpoint 3 — route-clear corridor
+
+PASS for the scoped portico corridor; absolute inherited street entry remains FAIL. The new Node regression clips actual exterior triangles over a 1.65 m standing body, samples every 0.25 m, requires radius 0.35 m plus 0.45 m clearance, and requires actual authored floor coverage. It found a T3 lobby side wall across the corridor that the old polygon-only check missed. That wall now starts at inward 85.9, behind the inner portico edge, preserving its triangle count.
+
+At local `(188,84.7) → (176,84.7)`, both tiers cover all 50 samples with floor and pass the required clearance. The actual live-world collision resolver independently reports 0 body /0 clearance pushes at both tiers and on BASE. The unchanged entry `(188,6) → plaza → portico` still has 3 body /6 clearance pushes, identical to BASE; maximum pushes are 0.214336 /0.664416 m, attributed to retained parked-car circles. An attempted alternate entry also hits retained cars and is recorded as failed, not silently accepted. The predecessor's wider aggregate of 39/55 is historical, not claimed as a re-run of an absent original route manifest.
+
+`item3-geometry-final.tap` and `item3-geometry-preload-final.tap`: 7/7 pass each. `item3-corridor-base.tap`: both expected BASE failures show 37 missing floor samples, plus the old T3 wall. Controls remove actual floor indices and add an actual mesh wall without any collider: both are rejected. `corridor-geometry-T*.json`, `corridor-world.json` and `corridor-world.log` retain raw results. No suppress recipe, 3/10 fixture or protected collision source changed.
+
 ## Remaining checkpoints
 
 - Photo-match modelling delivered; all-view visible ties and A5 acceptance remain FAIL and will be tabulated.
-- Route-clear corridor: pending. Absolute inherited routes remain blocked; no suppress census/3-object/10-collider fixtures changed.
+- Route-clear portico corridor delivered; absolute retained street-entry obstruction remains FAIL.
 - T1 contact: inherited 2,352 misses/signature `a106aa14`; justified waiver and final preservation checks pending.
 - Required regression selector: plan requested FULL because the survey fixture has 68 readers. Full suite is forbidden. Per-file dependency/name fallback plus named landmark regressions is prepared; final TEST_SELECT result pending.
 
