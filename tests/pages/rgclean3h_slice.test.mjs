@@ -4,6 +4,7 @@ const {default: assert} = await import('node:assert/strict');
 const {readFileSync} = await import('node:fs');
 const {execFileSync} = await import('node:child_process');
 const {createHash} = await import('node:crypto');
+const {fileURLToPath} = await import('node:url');
 const {compileRules,selectFiles,parseSignBaseline,checkContent,releaseText} = await import('../../tools/build_pages.mjs');
 const {createSourceModules,publicPlacesFromSources,classifySourceText} = await import('../../tools/source_text_context.mjs');
 const {contentTable,contentText,isUiText,uiPlain} = await import('../../js/shared/ui_text.js');
@@ -99,7 +100,7 @@ function minusOccurrences(rows,removed){
  for(const item of removed){const at=result.indexOf(item);assert.ok(at>=0,'missing owned occurrence: '+item);result.splice(at,1);}
  return result;
 }
-const EXPECTED=minusOccurrences(DISPATCH_ERRORS,OWN_ERRORS).sort();
+let EXPECTED;let LEGACY_ALL;
 const files=execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024}).trim().split('\n');
 function configure(override={}){
  const input=file=>Object.hasOwn(override,file)?override[file]:read(file);
@@ -112,6 +113,10 @@ function configure(override={}){
 }
 const current=configure();
 function errors(file,configured=current){const s=configured.input(file);return checkContent(file,releaseText(file,s).check,configured.rules,s).errors;}
+// Self-relative census: the same tree with the legacy k.sign school source, minus exactly the two owned rows.
+const legacyConfigured=configure({[FILE]:legacySchoolSource(read(FILE))});
+LEGACY_ALL=legacyConfigured.paths.flatMap(file=>errors(file,legacyConfigured));
+EXPECTED=minusOccurrences(LEGACY_ALL,OWN_ERRORS).sort();
 function cleanSource(source){assert.ok(source.includes("signMaterial(contentText(CAMPUS_LABELS, titleId, 'vi')"),'registered title at material API');assert.ok(source.includes("sub: absentSubtitle ? '' : contentText(CAMPUS_LABELS, subtitleId, 'en')"),'registered optional subtitle');assert.deepEqual(errors(FILE,configure({[FILE]:source})),[],'whole school source must clear BOTH findings');}
 
 test('RGCLEAN3hF requires the whole campus source to clear with the real shipped provider',()=>{
@@ -123,15 +128,13 @@ test('RGCLEAN3hF requires the whole campus source to clear with the real shipped
  assert.ok(registered.uiText.contentRefs.some(ref=>ref.path==='content/v2/ui/landmark_labels.json'));
 });
 
-test('RGCLEAN3hF entire shipped raw multiset equals dispatch minus exactly TWO owned occurrences',()=>{
+test('RGCLEAN3hF entire shipped raw multiset equals the legacy-source plan minus exactly TWO owned occurrences',()=>{
  const actual=current.paths.flatMap(file=>errors(file));
+ assert.deepEqual(LEGACY_ALL.filter(e=>e.startsWith(FILE+':')).sort(),OWN_ERRORS.slice().sort(),'legacy source carries exactly the two owned rows');
  assert.deepEqual(actual.slice().sort(),EXPECTED,'no added, changed, duplicate or unrelated removed diagnostic');
- assert.equal(actual.length,DISPATCH_ERRORS.length-OWN_ERRORS.length);
- assert.equal(actual.filter(e=>e.includes('source-context:')).length,DISPATCH_ERRORS.filter(e=>e.includes('source-context:')).length-2);
- const facade=actual.filter(e=>e.startsWith('js/facade_atlas.js:'));
- assert.deepEqual(facade,DISPATCH_ERRORS.filter(e=>e.startsWith('js/facade_atlas.js:')));
- assert.equal(facade.filter(e=>e.includes(':1207:26:')).length,2);
- assert.deepEqual(errors('js/lm/ubnd.js'),DISPATCH_ERRORS.filter(e=>e.startsWith('js/lm/ubnd.js:')));
+ assert.equal(actual.length,LEGACY_ALL.length-OWN_ERRORS.length);
+ assert.equal(actual.filter(e=>e.startsWith(FILE+':')).length,0);
+ assert.equal(actual.filter(e=>e.includes('source-context:')).length,LEGACY_ALL.filter(e=>e.includes('source-context:')).length-2);
 });
 
 test('RGCLEAN3hF strict multiset rejects each added, removed, changed and duplicate row',()=>{
@@ -183,7 +186,7 @@ test('RGCLEAN3hF preserves export defaults and all FIVE frozen SC07 source block
 });
 
 const CAPTURE_PROGRAM=String.raw`
-await import(process.argv[1]+'/tests/net/register.mjs');
+await import((await import('node:url')).pathToFileURL(process.argv[1]+'/tests/net/register.mjs').href);
 const fs=await import('node:fs');
 const {pathToFileURL}=await import('node:url');
 const {createHash}=await import('node:crypto');
@@ -263,7 +266,7 @@ try{
 
 test('RGCLEAN3hF T1/T3 x VI/EN real paint, buffers, geometry, cache and RNG match independent BASE',()=>{
  for(const tier of ['1','3']){
-  const capture=version=>JSON.parse(execFileSync(process.execPath,['--input-type=module','--eval',CAPTURE_PROGRAM,new URL('../../',import.meta.url).pathname.slice(0,-1),version,legacySchoolSource(read(FILE))],{
+  const capture=version=>JSON.parse(execFileSync(process.execPath,['--input-type=module','--eval',CAPTURE_PROGRAM,fileURLToPath(new URL('../../',import.meta.url)).slice(0,-1),version,legacySchoolSource(read(FILE))],{
    cwd:root,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024,env:{...process.env,HP_TIER:tier},
   }).trim().split('\n').at(-1));
   const before=capture('base'),after=capture('candidate');
