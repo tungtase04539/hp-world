@@ -10,7 +10,7 @@ import {splitMetadataFixture,splitRayWitness,cellContains} from '../fixtures/gsa
 const {buildProgram,computedBudget,disposeSystems,profiles,countStages,worker,lod1,createFacadeCardMaterial,buildLod2Chunks,fixture,families,kitCatalog,cardCatalog,createStreetPageArray,syncStreetPageArray,THREE,GFX2_NAMES}=await import('../fixtures/gsamp/sampler_programs.mjs');
 const caps=await import('../../js/gfx/caps.js').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND'&&error.url===new URL('../../js/gfx/caps.js',import.meta.url).href)return {};throw error;});
 const {register}=await import('node:module');register('../fixtures/gsamp/runtime_loader.mjs',import.meta.url);
-const budgetUrl=new URL('../../js/gfx/sampler_budget.json',import.meta.url);
+const budgetUrl=new URL('../../docs/gfx/sampler_budget.json',import.meta.url);
 const oracle=JSON.parse(fs.readFileSync(new URL('../fixtures/gsamp/base_oracle.json',import.meta.url)));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const packetHash=value=>hash(JSON.stringify(value,(_,v)=>ArrayBuffer.isView(v)?{type:v.constructor.name,length:v.length,sha256:hash(Buffer.from(v.buffer,v.byteOffset,v.byteLength))}:v));

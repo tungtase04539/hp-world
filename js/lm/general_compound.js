@@ -1,10 +1,3 @@
-const GENERAL_TEXT = Object.freeze({
-  "I037": "NHÀ KHÁCH",
-  "I038": "TRỤ SỞ CƠ QUAN",
-  "I059": "TRỤ SỞ CƠ QUAN",
-  "I061": "NHÀ KHÁCH",
-  "I063": "CÂY XĂNG"
-});
 import { GENERAL_SITES, siteRing } from '../general_sites.js';
 
 const freeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
@@ -162,7 +155,7 @@ function materials({ THREE, tier, nightMaterials, canvasFactory }) {
       g.fillStyle = SIGN_STYLE.background; g.fillRect(0, 0, w, h);
       g.fillStyle = SIGN_STYLE.foreground;
       g.font = `bold ${Math.floor(h * .73)}px system-ui, sans-serif`;
-      g.textAlign = 'center'; g.textBaseline = 'middle'; for(const word of ['NHÀ KHÁCH','TRỤ SỞ CƠ QUAN','CÂY XĂNG'])if(word===p.text)g.fillText(word, w / 2, h * .52, w * .94);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.text, w / 2, h * .52, w * .94);
     });
     // Shared daynight sign registry supplies intensity = night * signGlow.
     return night(new THREE.MeshLambertMaterial({ name: `general_sign|${p.text}`, color: map ? 0xffffff : 0x19272d, map, emissiveMap: map,
@@ -190,7 +183,7 @@ export function buildGeneralSite(id, options = {}) {
     if (p.kind === 'tree') geometry = new THREE.IcosahedronGeometry(1, tier >= 3 ? 2 : tier >= 1 ? 1 : 0).scale(...p.size);
     else if (p.kind === 'trunk') geometry = new THREE.CylinderGeometry(p.size[0] / 2, p.size[0] * .65, p.size[1], tier >= 2 ? 10 : 6);
     else geometry = new THREE.BoxGeometry(...p.size);
-    const mesh = new THREE.Mesh(geometry, p.text && signMaterial ? signMaterial(GENERAL_TEXT[id]) : materialFor(p));
+    const mesh = new THREE.Mesh(geometry, p.text && signMaterial ? signMaterial(p.text) : materialFor(p));
     mesh.name = 'general_' + id + '_' + p.envelope + '_' + p.kind;
     mesh.position.set(b.x + u * c + v * s, groundHeight(b.x, b.z) + y, b.z - u * s + v * c);
     mesh.rotation.y = b.yaw; mesh.castShadow = p.kind !== 'yard'; mesh.receiveShadow = true;
