@@ -2703,6 +2703,17 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     tài khoản + ≥ 150 điểm tuần (thiết kế cho Plus); promax có weekly null ⇒ không đếm ⇒ cx_off kẹt true; hostq đổi mọi việc cx/* sang x20, x20 vượt nhịp ⇒ cap 0 ⇒
     đặc tả NQOCQ2/RGCLEAN nằm im. Sửa: promax dùng được khi session < 95, tính 3 suất, điểm tuần ×50. Luật: mọi ngưỡng tính theo SỐ TÀI KHOẢN phải tính theo DUNG
     LƯỢNG (gói); khi thêm loại tài khoản mới (Pro 500) rà mọi bộ đếm/ngưỡng dùng nó (q9watch, nr_lanes, hostq), và lượt kiểm thông lượng phải đọc cx_off.
+118. **14/11: RGCLEAN2 (hộp VPS2) NO-GO không sửa dòng nào — gói đính kèm RGCLEAN-assets chỉ có đối tượng của ASSETS_SHA** (0120be10) mà thiếu bộ âm thanh
+     c3e24bd1 của  ⇒ BASE đỏ 1.309 lỗi. Sửa: thêm pack  (2.483 đối tượng, 1,83 GB),
+    kiểm trong kho cô lập (alternates) 0 thiếu, cập nhật SHA256SUMS/snapshot/verification, chạy lại RGCLEAN2R. Luật: gói tài sản hộp = MỌI pin nội dung
+    (ASSETS_SHA + mọi storageSha trong content/**/manifest.json), kiểm cô lập trước khi xếp.
+119. **14/11: LTSTADFP2 (Mac) NO-GO — worktree Mac không có GLB (assets/*.glb gitignored)**: việc cần nhân vật N1 phải tự trích từ ASSETS_SHA
+    (:  vào worktree) — kèm qua MAC_ATTACH + 1 dòng mở đầu đặc tả.
+120. **14/11: xoá người ảnh tham chiếu (GPT Image edit) — 110 lượt bị 429** vì giới hạn tổ chức 20 ảnh đầu vào/phút (2 loạt × 6 luồng); lượt hỏng bị sổ
+    spend.jsonl tính 0,045 USD (costOf(null)) ⇒ trần chung ảo. Sửa: 1 loạt ≤ 9 luồng + chờ theo "try again in Xs", lượt hỏng ghi usage 0 ().
+    Cũng: cleanup_work.sh R2 xoá jpg/png > 200 KB trong *-out sau 12 h ⇒ gói ảnh  bị loại trừ (ảnh tham chiếu cho MAC_ATTACH phải tồn tại lâu).
+121. **14/11: bỏ sót 209 ảnh chủ dự án** — liệt kê thư mục Drive lúc 16:10 (114 tệp) khi chủ dự án còn đang tải lên; chủ dự án nói "có ảnh trường" mà Claude
+    hỏi lại thay vì liệt kê lại. Luật: chủ dự án nói có ảnh mà chưa thấy ⇒ liệt kê lại Drive ngay; phân loại theo chuỗi thời gian (ảnh liền nhau = cùng nơi), ảnh mơ hồ gom 1 bảng hỏi.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
