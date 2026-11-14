@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX78 — residual RG4e sau duyệt chữ chung RG2
+
+- RG2/RG2F chủ đích duyệt `NƯỚC MÁT` và `VÉ ĐÒ` trong `signTextAllowed`; snapshot RG4e trước RG2 vẫn giữ cảnh báo hai chữ này. Oracle hiện hành chỉ còn hai scalar RG4a và hai world-label deferred, so toàn bộ multiset để lỗi mới hoặc mất residual vẫn đỏ. Không khôi phục cảnh báo sai hay sửa snapshot lịch sử.
+- Regression `tests/pages/cifix78_rg4e_policy.test.mjs` chạy nguyên callback oracle: chấp nhận policy đã duyệt, bắt mất/trùng/đổi/thêm diagnostic, rút một/cả hai approval, chữ chưa duyệt và nguồn canvas chưa chứng minh. Đỏ trên base ghim; tự nạp register đầu tệp, chạy plain/preload. Bằng chứng ngoại lệ sửa kỳ vọng: `docs/CIFIX78_REPORT.md`.
+
 ## 2026-11-14 CIFIX76 — oracle OPSQ/RG4d sau RG4a
 
 - RG4a Task 5 chỉ đổi biểu diễn chữ biển: hash gộp world/foot_surface/quanhoa đổi `d77a3e0c` → `0e92cd5a`, nhưng đảo đúng 5 bảng/34 phép viết lại cho AST world trùng toàn bộ nguồn capture; hai nguồn còn lại khớp byte. Giữ hash provenance cũ trong capture và ghim riêng toàn bộ byte nguồn mới đã chứng minh, không sửa nhãn capture thành lần chụp mới hoặc bỏ kiểm hash.
