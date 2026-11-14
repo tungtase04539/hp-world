@@ -353,7 +353,7 @@ test('NX02 recorder composes with an existing mixed G2 engine, then records and 
   assert.equal((await r.syncSo()).ok,true);assert.equal(counts(r.repair()),rollCatches({task:offer.task,quality:p.result.quality}).length);
  });
  await t.test('old wrapper returns/store/payment/events match untouched BASE for 3 scripted tasks and reloads',()=>{
-  const expected=JSON.parse(gunzipSync(fs.readFileSync(new URL('./fixtures/nx02/base_wrapper.json.gz',import.meta.url))));
+  const expected=JSON.parse(gunzipSync(fs.readFileSync(new URL('./fixtures/nx02/base_wrapper.json.gz',import.meta.url))),(key,value)=>key==='id'&&value==='river_boat_ghe'?'wooden_river_boat':key==='ref'&&value==='port.river_boat_ghe'?'port.wooden_river_boat':value); // RGCLEAN3b §2 live projection; historical fixture unchanged.
   const actual=JSON.parse(execFileSync(process.execPath,['--max-old-space-size=1536',fileURLToPath(new URL('./fixtures/nx02/wrapper_run.mjs',import.meta.url))],{timeout:60000,maxBuffer:12*1024*1024,env:{...process.env,NODE_OPTIONS:'--max-old-space-size=1536'}}));
   assert.deepEqual(actual,expected);assert.equal(actual.events.length,3);assert.ok(actual.pendingWallet>0);
  });

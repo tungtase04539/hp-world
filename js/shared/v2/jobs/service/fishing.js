@@ -6,6 +6,11 @@ import { FISHING_SPOTS } from '../../../fish_spots.js';
 import { SERVICE_DESIGN, RIVER_FISH } from './design.js';
 import { serviceRandom, gradeBeat, beatQuality, checkStimulus } from './common.js';
 import { makeBeatMap, gradeTap } from './rhythm.js';
+import serviceContent from '../../../../../content/v2/jobs_service.json' with { type: 'json' };
+import { contentTable, contentText } from '../../../ui_text.js';
+
+const SERVICE_CONTENT = contentTable(serviceContent, 'content/v2/jobs_service.json');
+export const fishingPropText = Object.freeze((id, lang = 'vi') => contentText(SERVICE_CONTENT, ['props', id], lang));
 
 const ranks = ['hoc_viec', 'tho', 'tho_ca', 'chu'];
 const roles = ['ngu_dan', 'keo_luoi_1', 'keo_luoi_2', 'keo_luoi_3', 'keo_luoi_4'];
@@ -170,7 +175,7 @@ const makeTask = ruleFunction((seed, rank, ctx = {}) => {
   const maxEvents = (night ? pulls.filter(b => b.role === role).length + 3 : rounds.length * 6 + 1);
   const task = { version: 1, kind: 'service_task', jobId: 'ngu_dan_song', seed, rank, activeRank, role, baseRole: night ? 'keo_luoi' : 'ngu_dan', mode: night ? 'night_net' : 'rod_net',
     epochMs, offer, spot: { id: spot.id, kind: spot.kind, water: spot.water, x: spot.x, z: spot.z, cx: spot.cx, cz: spot.cz, yaw: spot.yaw, waterY: spot.waterY, poolWaters: [...waters] },
-    boat: rank === 'hoc_viec' ? null : { id: 'river_boat_ghe', ...copy(design.props.river_boat_ghe.dims), bowEyePort: 'D7/G5f' },
+    boat: rank === 'hoc_viec' ? null : { id: 'wooden_river_boat', ...copy(design.props.wooden_river_boat.dims), bowEyePort: 'D7/G5f' },
     rounds, pulls, slots, waterCue: night ? cue(2000, cueLeadMs) : null, retrieval: night ? cue(minimumDurationMs, cueLeadMs) : null,
     completion: cue(durationMs, cueLeadMs, maxDurationMs), minimumDurationMs, durationMs, maxDurationMs, cueLeadMs, retryDelayMs,
     net, tolerances, weights, stimulusToleranceMs: design.stimulusToleranceMs, validation: copy(design.validation), grades: copy(design.scoring.grades), frame: copy(design.frame),
