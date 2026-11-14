@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX84 — khai báo gate NQOC cho E10
+
+- E10 nhận import tĩnh của `tests/helpers/env_gate.mjs`; destructuring từ `await import(...)` không được nhận là khai báo gate. Với test phải nạp register trước mọi module repo, đặt kiểm tra đầu vào ngoài và import tĩnh `envSkip` trong helper Node-only, rồi import động helper sau register. NQOC dùng `tests/nqo/gltfpack_env.mjs`; helper vẫn nằm trong phạm vi quét E10, giữ nguyên fallback, kiểm cả JS/WASM, lý do skip và strict-mode.
+- Regression `tests/cifix84_nqoc_env_gate.test.mjs` đỏ trên base ghim, chạy E10 thật và bắt cả mất khai báo trong helper lẫn đầu vào ngoài mới trong test. Child NQOC xác nhận bốn skip thiếu packer và bốn lỗi gốc khi strict; không đổi assertion/census/allowance. Sai số G5b arm64 khoảng 2e-16 trong NX20 có sẵn trên base; ghi riêng base/env. Xem `docs/CIFIX84_REPORT.md`.
+
 ## 2026-11-14 CIFIX82 — TXP2b đã được sửa trước dispatch
 
 - CI đính kèm tại merge `1820a68` có 9 đạt/2 hỏng; base ghim `2e6d367` đã chứa TXP2bFU (`6243080a4`) và TXP2bFUFU (`17172e7b6`), nên đúng lệnh CI hiện tại đạt 14/0/0. Giữ nguyên runtime và test đích đang xanh; không áp lại bản sửa hoặc đổi alias `api.setAgeGroup` thành `this` chỉ để khớp regex lịch sử.

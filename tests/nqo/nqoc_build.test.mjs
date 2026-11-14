@@ -9,15 +9,11 @@ const m = await import(url.href).catch(error => {
 test('NQOC renames Meshy clip keys by prefix', () => {
   assert.equal(m.clipRole?.('Armature|walking_2|baselayer'), 'Walk', 'NQOC rename');
 });
-const { existsSync } = await import('node:fs');
-const { envSkip } = await import('../helpers/env_gate.mjs');
+const { packSkip } = await import('./gltfpack_env.mjs');
 const { bundleModel } = await import('../fixtures/nqoc/synthetic.mjs');
 const { skinnedBox } = await import('../fixtures/a2g/skinned_box.mjs');
 const { replaceImages, writeGlb, imageBytes } = await import('../../tools/lib/glb_io.mjs');
 const { packGeometry, rigIdentity } = await import('../../tools/npc4_lite_geom.mjs');
-const packer = process.env.GLTFPACK_MODULE ?? '/work/attach/A2G-in/gltfpack/library.js';
-const { pathToFileURL } = await import('node:url');
-const packSkip = envSkip('NQOC_GLTFPACK', { missing: existsSync(packer) && existsSync(new URL('./library.wasm', pathToFileURL(packer))) ? [] : [`gltfpack library.js/WASM at ${packer}`], owner: 'NQOC', hint: 'Four bundle tests require GLTFPACK_MODULE=<MAC_ATTACH_DIR>/box-attach/A2G-in/gltfpack/library.js with sibling library.wasm; the /work/attach fallback is Linux-only.' });
 const need = name => { assert.equal(typeof m[name], 'function', 'NQOC provides ' + name); return m[name]; };
 
 test('NQOC rejects unknown case-sensitive clip keys and incomplete sets', () => {
