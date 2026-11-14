@@ -290,15 +290,14 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     B.pop();
   });
   part('terrace.landing',()=>{
-    // Four useful faces beside the final W aisle, never across its entrance.
-    // The tread/deck and seat descriptors remain the authoritative walking
-    // surface; this is its photographed side parapet and sloping handrail.
+    // A side guard beside the final W aisle, never across its entrance. Both
+    // posts land on real frozen treads. A full concrete landing remains a
+    // photo-match limitation; a tall freestanding card cannot substitute it.
     const f={x:694.7850000000001,z:664.165,th:-.7189997500868076},u=61.65;
     B.push().translate(f.x,0,f.z).rotateY(f.th);
-    flat(palette.wall).quad([u,4.4,0],[u,5.6,0],[u,6.15,3.4],[u,5,3.4]);
-    B.quad([u,5.6,0],[u+.12,5.6,0],[u+.12,6.15,3.4],[u,6.15,3.4]);
-    flat(0x987647).quad([u,5.66,0],[u+.06,5.66,0],[u+.06,6.71,5],[u,6.71,5]);
-    B.quad([u,5,3.4],[u+.06,5,3.4],[u+.06,6.4,3.4],[u,6.4,3.4]);
+    flat(0x987647).quad([u,3.9,.6],[u,6.1,3.4],[u+.08,6.1,3.4],[u+.08,3.9,.6]);
+    B.quad([u+.08,3.84,.6],[u+.08,3.9,.6],[u+.08,6.1,3.4],[u+.08,6.04,3.4]);
+    for(const [d,floor,top]of [[.6,2.8,3.9],[3.4,5,6.1]])B.quad([u,floor,d],[u+.08,floor,d],[u+.08,top,d],[u,top,d]);
     B.pop();
   });
   return {schema:1,parts,gate,facade:plan.facade,practice:plan.practice,track:plan.track,dugouts:plan.dugouts,

@@ -122,6 +122,10 @@ async function followup(){
   const {makeDeckIndex}=await load('js/bridges.js'),decks=makeDeckIndex([]);for(const t of pend.terraces)decks.addTerrace(t);
   const bowl=calibration.views.find(v=>v.id==='V6');
   assert.ok(Math.abs(decks.yAt(bowl.eye[0],bowl.eye[2],bowl.eye[1]-1.65)+1.65-bowl.eye[1])<1e-6,'V6 eye stands on the real terrace tread');
+  const guard=info.exterior.parts.find(p=>p.id==='terrace.landing');
+  assert.ok(guard,'V6 side guard is required');
+  const feet=partVertices(pend.builders[0],guard).filter(p=>p[1]===2.8||p[1]===5);
+  assert.ok(feet.length>=4);for(const [x,y,z]of feet)assert.ok(Math.abs(decks.yAt(x,z,y)-y)<1e-6,'V6 guard posts must touch actual treads');
   const sweep=footSeatSweep(subject,stadium.seats,decks);
   assert.equal(sweep.bodyClips,0,JSON.stringify(sweep));assert.equal(sweep.maxFootError,0);
   // Independent pinned-BASE sweep exposes the same low-tier arc chord gaps.
