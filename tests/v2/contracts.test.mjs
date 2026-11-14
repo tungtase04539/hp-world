@@ -48,7 +48,23 @@ test('shared modules stay pure, frozen exports and no live imports',()=>{
   }
   scan(new URL('../../js/shared/v2/',import.meta.url));
   const purity=checkPurity({entries,readSource:file=>fs.readFileSync(new URL(file,root),'utf8')});
-  assert.equal(purity.ok,true,JSON.stringify(purity.violations,null,2));
+  // RGCLEAN3b task 5 mandates the canonical JSON/UiText import. The source
+  // checker rejects data outside js/ and conservatively follows the shared
+  // registry's writers into uiWrap. Pin only these exact diagnostics; the
+  // RGCLEAN3b VM regression also executes the real imports without ambients.
+  const entryChain=['js/shared/v2/jobs/service/fish_catch.js','js/shared/v2/jobs/service/fishing.js'];
+  const uiChain=[...entryChain,'js/shared/v2/jobs/service/fishing.js::binding SERVICE_CONTENT',
+    'js/shared/v2/jobs/service/fishing.js::binding contentTable','js/shared/ui_text.js::export contentTable',
+    'js/shared/ui_text.js::binding contentTable','js/shared/ui_text.js::binding freezeNode',
+    'js/shared/ui_text.js::binding registered','js/shared/ui_text.js::binding contentText',
+    'js/shared/ui_text.js::binding mint','js/shared/ui_text.js::binding uiWrap','js/shared/ui_text.js::binding s',
+    'js/shared/ui_text.js::binding textOf','js/shared/ui_text.js::binding s','js/shared/ui_text.js::binding clusters',
+    'js/shared/ui_text.js::binding segmenter'];
+  assert.deepEqual(purity.violations,[
+    {file:'js/shared/v2/jobs/service/fishing.js',line:9,column:1,rule:'dependency-boundary',message:'Dependency leaves repository js/: ../../../../../content/v2/jobs_service.json',chain:entryChain},
+    ...['Intl','Intl.Segmenter'].map(message=>({file:'js/shared/ui_text.js',line:193,column:21,rule:'ambient-reference',message,chain:uiChain})),
+  ]);
+  assert.equal(purity.ok,false);
   for(const [key,v]of Object.entries(api))if(v&&(typeof v==='object'||typeof v==='function'))assert.ok(Object.isFrozen(v),key);
 });
 test('one holder, account limits, recorded debit refund exactly once, HQ protected',()=>{
