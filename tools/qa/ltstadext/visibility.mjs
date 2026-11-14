@@ -90,7 +90,7 @@ export async function projectedVisibility({THREE:T,renderer,scene,camera,subject
     });
     const fraction=projectedInk?visibleInk/projectedInk:0;
     const images=debug?Object.fromEntries(Object.entries(debugImages).map(([key,bytes])=>{const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d'),im=ctx.createImageData(width,height);for(let y=0;y<height;y++)im.data.set(bytes.subarray(y*width*4,(y+1)*width*4),(height-1-y)*width*4);ctx.putImageData(im,0,0);return [key,c.toDataURL()];})):undefined;
-    return {projectedInk,visibleInk,fraction,minimum:.8,minimumPixels:200,pass:projectedInk>=200&&fraction>=.8,images,
+    return {projectedInk,visibleInk,fraction,minimum:.8,minimumPixels:200,pass:projectedInk>=200&&visibleInk>=200&&fraction>=.8,images,
       photoTies,visibleTieCount:photoTies.filter(t=>t.visible&&t.errorDiagonal<=.05).length,
       method:'Live sign-ink recolour difference inside its projected ink mask, all world draws; depth/alpha-tested 0.12 m surveyed surface witnesses, >=50% witness coverage and >=4 pixels at 1600x1200.'};
   } finally {
