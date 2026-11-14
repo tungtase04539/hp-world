@@ -1,9 +1,9 @@
 // Node-only material identity probe, runnable against an archived base.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-const defaultRoot = path.resolve(new URL('../../../', import.meta.url).pathname);
+const defaultRoot = path.resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 let serial = 0;
 export async function buildFixture(root = defaultRoot, enabled = false) {
   const url = p => pathToFileURL(path.join(root,p)).href;
@@ -39,7 +39,7 @@ export async function shaderHashes(root=defaultRoot, enabled=false) {
   const hash=s=>createHash('sha256').update(s).digest('hex');
   return materials.map(([name,mat,type])=> {const sh=compileMaterial(THREE,mat,type);return {name,cacheKey:mat.customProgramCacheKey(),vsSha256:hash(sh.vertexShader),fsSha256:hash(sh.fragmentShader),uniformNames:Object.keys(sh.uniforms).sort()};});
 }
-if (process.argv[1] && path.resolve(process.argv[1])===new URL(import.meta.url).pathname) {
+if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const i=process.argv.indexOf('--root'); const root=i<0?defaultRoot:path.resolve(process.argv[i+1]);
   console.log(JSON.stringify(await shaderHashes(root,process.argv.includes('--on')),null,2));
 }

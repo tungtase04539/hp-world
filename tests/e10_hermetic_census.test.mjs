@@ -28,6 +28,12 @@ const CENSUS_ALLOW = {
   'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
   'tests/pages/rgclean3a_slice.test.mjs': 'RGCLEAN3a requires dispatch ba67c3e6856dad6d0f72424f4c6c899fd75a4b9b as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
   'tests/pages/rgclean3k_slice.test.mjs': 'RGCLEAN3k requires immutable dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d; bounded Git reads verify all three source hashes and fail if absent, never skip.',
+  'tests/pages/rgclean3l_slice.test.mjs': 'RGCLEAN3l requires dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
+  'tests/pages/rgclean3b_slice.test.mjs': 'RGCLEAN3b requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
+  'tests/v2/g6a_design.test.mjs': 'RGCLEAN3b exact projection control requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2; bounded Git reads fail if absent, never skip.',
+  'tests/pages/rgclean3f_slice.test.mjs': 'RGCLEAN3f requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
+  'tests/pages/rgclean3d_slice.test.mjs': 'RGCLEAN3d requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
+  'tests/pages/rgclean3g_slice.test.mjs': 'RGCLEAN3g requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
   'tests/tools/publish_bundle.test.mjs': 'Host paths are Git-for-Windows bash/timeout executables chosen by platform (PATH bash elsewhere); every script input is a disposable fixture.',
   'tests/ui3_icons.test.mjs': 'Own optional UI3_DESIGN_DIR guard silently returns; committed geometry hashes always run.',
   'tests/ui3_integration.test.mjs': 'CHROME_PATH fallback plus existing executable presence guard.',
@@ -38,7 +44,6 @@ const CENSUS_ALLOW = {
   'tests/net/delete_request.test.mjs': 'Test-data regex for a formatted timestamp; no host file is read.',
   'tests/net/regression_css.test.mjs': 'Test-data CSS regex; no host file is read.',
 };
-
 const tracked = execFileSync('git', ['ls-files', '-z', '--', 'tests'], { cwd: ROOT, encoding: 'utf8' })
   .split('\0').filter(f => f.endsWith('.mjs') && !f.startsWith('tests/fixtures/') && f !== SELF);
 const sources = new Map(tracked.map(file => [file, readFileSync(path.join(ROOT, file), 'utf8')]));
@@ -64,7 +69,6 @@ for (const file of tracked.filter(f => f.endsWith('.test.mjs'))) {
 const hits = file => CENSUS_RULES.filter(rule => rule.pattern.test(sources.get(file) || '')).map(rule => rule.id);
 const gated = file => /\bimport\s+[^;\n]*from\s*['"][^'"]*helpers\/env_gate\.mjs['"]/.test(sources.get(file) || '');
 const allowed = file => Object.keys(CENSUS_ALLOW).some(key => key.endsWith('/**') ? file.startsWith(key.slice(0, -2)) : file === key);
-
 test('E10 census rules detect external inputs without mistaking URLs for host paths', () => {
   const samples = ["execFileSync('git', ['show', 'abcdef12:old.js'])", "'C:/host/input'", "'/work/attach/job/input'"];
   for (const [i, rule] of CENSUS_RULES.entries()) assert.ok(rule.pattern.test(samples[i]), rule.id);
