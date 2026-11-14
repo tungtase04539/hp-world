@@ -2727,6 +2727,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 125. **15/11: dừng tiến trình theo MẪU dòng lệnh (Where CommandLine -match "nr_mac.mjs") đã giết luôn bash/powershell đang chạy chính lệnh đó** (dòng lệnh
     của chúng chứa chữ nr_mac.mjs) ⇒ shell của Claude thoát 255. Luật: lọc thêm Name='node.exe' (hoặc đúng tên tiến trình), in danh sách PID + dòng lệnh, rồi
     Stop-Process đúng PID ở lệnh SAU — không lọc-và-giết trong một lệnh.
+126. **15/11: 13 lát RGCLEAN3b…n kẹt contract 30′ dù RGCLEAN3a đã gộp** — đặc tả đòi REQUIRES docs/RGCLEAN3a_REPORT.md :: ^STATUS: GO, nhưng advreview gộp a theo
+    luật "cải thiện một phần" nên báo cáo vẫn NO-GO. Luật: tiền đề giữa các việc dùng REQUIRES_LOG ^NOIBO_MERGED <tag>[cFUB0-9]*s (+ dấu nội dung tệp cụ thể),
+    KHÔNG dùng STATUS: GO của báo cáo việc trước; khi gộp việc tiền đề, quét ngay "STALL contract" của các việc sau.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
