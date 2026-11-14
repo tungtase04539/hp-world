@@ -30,7 +30,7 @@ function setup(reply) {
     return response(404, { error: 'not_found' });
   };
   const net = createNet({ cfg: { http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', label: 'test.local', untrusted: false }, tier: 0,
-    ui: { toast() {}, banner() {}, registerModal() {}, isAnyModalOpen() { return false; } }, i18n: { t, tf, onLangChange },
+    ui: { toast() {}, notice() {}, registerModal() {}, isAnyModalOpen() { return false; } }, i18n: { t, tf, onLangChange },
     input: { input: { isTouch: false }, releaseKeys() {}, onChatKey() {} } });
   const btn = document.getElementById('startBtn');
   for (const fn of document.getElementById('titleScreen')._listeners.get('click') || []) fn({ target: btn, currentTarget: btn, stopPropagation() {}, preventDefault() {} });

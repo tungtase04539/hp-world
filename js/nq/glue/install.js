@@ -198,14 +198,14 @@ export async function createInstallation(game, opts={}) {
   const ready=Promise.resolve().then(async()=>{
     tick(now());await chalk.ready;
     const loadSync=opts.loadSync;
-    if(!dead&&nqSyncEnabled(search)&&typeof game.net?.nqBoard==='function'&&typeof loadSync==='function') {
+    if(!dead&&nqSyncEnabled(search)&&typeof game.net?.nqBoardApi==='function'&&typeof loadSync==='function') {
       try {
         const loaded=await loadSync({game,feedBoardLines(entries){if(!dead){boardEntries=entries;refresh();}},feedWallPanels(entries){if(!dead){wallEntries=entries;refresh();}}});
         if(dead){loaded?.dispose?.();return true;}
         if(typeof loaded?.mergeEntries==='function')mergeEntries=loaded.mergeEntries;
         syncResource=typeof loaded?.createNqSync==='function'?loaded.createNqSync({
-          request:game.net.nqBoard,
-          isOnline:()=>typeof game.net?.nqBoard==='function'&&game.net.online!==false&&(game.net.conn===undefined||game.net.conn==='live'),
+          request:game.net.nqBoardApi,
+          isOnline:()=>typeof game.net?.nqBoardApi==='function'&&game.net.online!==false&&(game.net.conn===undefined||game.net.conn==='live'),
           storage,now,templates:tables.board_templates,
           readFree:canReadFree
         }):loaded;

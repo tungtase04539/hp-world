@@ -55,7 +55,7 @@ test('D3-24: quest HTTP uses resolved session token; pending intent stays quiet,
     return response(404,{error:'not_found'});
   };
   const net=createNet({quest3:true,cfg:{label:'test.local',http:origin,origin,ws:'ws://test.local/play',untrusted:false},
-    ui:{toast(){},banner(){},registerModal(){},isAnyModalOpen(){return false;}},tier:0,i18n:{t,tf,onLangChange},
+    ui:{toast(){},notice(){},registerModal(){},isAnyModalOpen(){return false;}},tier:0,i18n:{t,tf,onLangChange},
     input:{input:{isTouch:false,run:false,forward:0,right:0},releaseKeys(){},onChatKey(){}},audioGesture(){}});
   const states=[];net.quest3.on('quest3State',state=>states.push(state));
   const title=document.getElementById('titleScreen'),button=document.getElementById('startBtn');

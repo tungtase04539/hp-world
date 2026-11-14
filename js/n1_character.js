@@ -342,6 +342,7 @@ export function makeN1Player(scheme = {}) {
   let sharedBaseKey = '', baseClips = [], wornTemplate = null, garmentMeshes = [];
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
   let rideRest = [], rideOptions = {}, footRest = [];
+  let seatOpts = null, seatCache = null;
   const solePoint = new THREE.Vector3();
   function alignSoles() {
     if (!root || riding || seated || compatibility()) return;
@@ -444,6 +445,74 @@ export function makeN1Player(scheme = {}) {
     palm.getWorldScale(palmScale);
     return palm.localToWorld(out.set(0, .065 / palmScale.y, .025 / palmScale.z));
   };
+  function poseSeat() {
+    if (!root || !seated || riding || compatibility() || !seatOpts || !riderLegs || !riderHips) return;
+    const gl = .86 - seatOpts.seatTop;
+    const key = JSON.stringify([seatOpts.seatTop, seatOpts.feetAvoid, seatOpts.kneeMax]);
+    const cached = seatCache?.root === root && seatCache.key === key;
+    for (const [bone, p, q] of rideRest) { bone.position.copy(p); bone.quaternion.copy(q); }
+    rig.group.updateMatrixWorld(true);
+    const heights = cached ? null : riderLegs.map(([, , ankle]) => {
+      const h = ankle.getWorldPosition(new THREE.Vector3()).y;
+      let lowest = h;
+      ankle.traverse(b => { if (b.isBone) lowest = Math.min(lowest, b.getWorldPosition(new THREE.Vector3()).y); });
+      return Math.max(.04, Math.min(.15, h - lowest + .015));
+    });
+    rig.group.getWorldQuaternion(parentQ); axis.set(1, 0, 0).applyQuaternion(parentQ);
+    turn.setFromAxisAngle(axis, .12);
+    riderHips.parent.getWorldQuaternion(parentQ);
+    riderHips.quaternion.premultiply(localTurn.copy(parentQ).invert().multiply(turn).multiply(parentQ));
+    root.updateMatrixWorld(true);
+    riderHips.getWorldPosition(shoulder); rig.group.localToWorld(target.set(0, .94, -.04));
+    root.position.add(root.parent.worldToLocal(target.clone()).sub(root.parent.worldToLocal(shoulder.clone())));
+    root.updateMatrixWorld(true);
+    if (!cached) {
+      const boxes = seatOpts.feetAvoid ?? [], legs = [];
+      const boxDistance = (p, b) => Math.hypot(Math.max(b.x0 - p.x, 0, p.x - b.x1), Math.max(b.z0 - p.z, 0, p.z - b.z1));
+      const point = b => rig.group.worldToLocal(b.getWorldPosition(new THREE.Vector3()));
+      for (let i = 0; i < riderLegs.length; i++) {
+        const leg = riderLegs[i], [upper, lower, ankle, side] = leg;
+        const start = point(upper), mid = point(lower), end = point(ankle);
+        const a = start.distanceTo(mid), b = mid.distanceTo(end);
+        let best = null;
+        // Evaluate the same two-bone construction as solve(), in the seat
+        // frame. Search only on a new seat/rig; the steady tick solves once.
+        search: for (let back = 0; back <= 11; back++) for (let sideways = 0; sideways <= 12; sideways++) for (const out of [.08, .4, .8, 1.2, 2, 3]) {
+          const goal = new THREE.Vector3(side * (.12 + sideways * .025), gl + heights[i], Math.max(.12, .34 - back * .02));
+          const direction = goal.clone().sub(start), d = Math.max(.01, Math.min(direction.length(), a + b - .005)); direction.normalize();
+          const along = (a * a - b * b + d * d) / (2 * d), high = Math.sqrt(Math.max(0, a * a - along * along));
+          const pole = new THREE.Vector3(side * out, 1, 1); pole.addScaledVector(direction, -pole.dot(direction)).normalize();
+          const knee = start.clone().addScaledVector(direction, along).addScaledVector(pole, high);
+          let clearance = Infinity;
+          for (const [from, to] of [[start, knee], [knee, goal]]) {
+            const steps = Math.ceil(from.distanceTo(to) / .03);
+            for (let k = 0; k <= steps; k++) {
+              const sample = from.clone().lerp(to, k / steps);
+              if (sample.y < gl + .52) for (const box of boxes) clearance = Math.min(clearance, boxDistance(sample, box));
+            }
+          }
+          const violation = Math.max(0, .071 - clearance) + Math.max(0, .151 - knee.z)
+            + Math.max(0, knee.y - gl - (seatOpts.kneeMax ?? Infinity));
+          if (!best || violation < best.violation) best = { point: [goal.x / side, goal.y, goal.z], bend: [out, 1, 1], chains: [leg], violation };
+          if (violation === 0) break search;
+        }
+        legs.push(best);
+      }
+      seatCache = { root, key, legs };
+    }
+    for (const leg of seatCache.legs) solve(leg.chains, leg.point, leg.bend);
+    // Retain the bind sole orientation independently of the shin's bend.
+    for (const [bone, q] of footRest) if (/Foot$/.test(bone.name)) {
+      rig.group.getWorldQuaternion(turn); turn.multiply(q);
+      bone.parent.getWorldQuaternion(parentQ); bone.quaternion.copy(parentQ.invert().multiply(turn)); bone.updateMatrixWorld(true);
+    }
+    if (riderArms) for (let i = 0; i < riderArms.length; i++) {
+      const arm = riderArms[i], leg = riderLegs[i], side = arm[3];
+      const thigh = rig.group.worldToLocal(leg[0].getWorldPosition(new THREE.Vector3()));
+      thigh.lerp(rig.group.worldToLocal(leg[1].getWorldPosition(new THREE.Vector3())), .55); thigh.y += .045;
+      solve([arm], [thigh.x / side, thigh.y, thigh.z], [.8, -.6, -.2]);
+    }
+  }
   function poseRider() {
     if (!root) return;
     root.position.set(0, rootBaseY, 0);
@@ -668,10 +737,15 @@ export function makeN1Player(scheme = {}) {
     speed = Number.isFinite(ms) ? Math.max(0, ms) : Number.isFinite(ratio) ? Math.max(0, ratio) * 4 : 0;
     if (!root || compatibility()) oldAnimate(dt, ratio, time, ms);
   };
-  rig.sit = (on) => {
+  rig.sit = (on, seat) => {
     const next = !!on;
-    if (next !== seated) { transition = next ? (riding ? null : 'SitDown') : 'Stand'; elapsed = 0; }
-    seated = next; oldSit(on);
+    seatOpts = on && seat ? seat : null;
+    // The authored SitDown translates the hips by .44 m after the provider
+    // has already lowered the group. A constrained seat takes its steady pose.
+    if (next !== seated) { transition = next ? (riding || seatOpts ? null : 'SitDown') : 'Stand'; elapsed = 0; }
+    seated = next;
+    if (seatOpts && !riding && (!root || compatibility())) oldSit('stool', { seatTop: seatOpts.seatTop, groundY: .86 - seatOpts.seatTop });
+    else oldSit(on);
   };
   rig.ride = (on, options = {}) => { if (!on && !riding) return; riding = !!on; rideOptions = { ...riderContacts(options.type, options.passenger, options.steer), ...options };
     syncHelmet();
@@ -687,9 +761,10 @@ export function makeN1Player(scheme = {}) {
     const wantLite = TIER <= 1 || distance > (lite ? 22 : 30);
     if (wantLite !== lite && !fallback) { lite = wantLite; rig.ready = request(); }
     syncHelmet();
-    if (!root) { if (riding) oldRide(true, rideOptions); return; }
+    if (!root) { if (riding) oldRide(true, rideOptions); else if (seatOpts && seated) oldSit('stool', { seatTop: seatOpts.seatTop, groundY: .86 - seatOpts.seatTop }); return; }
     const useProcedural = fallback || compatibility();
     rig.mesh.visible = useProcedural; root.visible = !useProcedural;
+    if (useProcedural && seatOpts && seated && !riding) oldSit('stool', { seatTop: seatOpts.seatTop, groundY: .86 - seatOpts.seatTop });
     const cast = shadow && TIER >= 2 && distance < 18;
     if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh && o.name !== 'traffic-helmet') o.castShadow = cast; }); lastShadow = cast; }
     elapsed += dt;
@@ -702,7 +777,7 @@ export function makeN1Player(scheme = {}) {
     } else transition = null;
     change(next, next === 'SitDown' || next === 'Stand');
     holdPose?.before();
-    mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles();
+    mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles(); poseSeat();
     if (held && !useProcedural) holdPose?.apply(held); else poseHold();
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error });

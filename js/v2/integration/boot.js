@@ -1,4 +1,4 @@
-import {v2Binding,v2BindingEnabled} from '../net_binding.js';
+import {v2Binding,v2BindingEnabled,v2NpcAccount} from '../net_binding.js';
 import {bindV2Ready} from '../registry.js';
 import {on as onGameHook} from '../../gamehooks.js';
 import {createI1ClientPorts,createI1Content} from './ports.js';
@@ -22,6 +22,13 @@ export function isI1V2Enabled(game){
 }
 
 const sameBinding=(a,b)=>a.kind===b.kind&&a.account===b.account;
+// NPC receipt leases follow the HUD until the device first joins. Keep that
+// identity in the private generation key, without changing the public binding.
+const generationKey=game=>{
+  const binding=v2Binding(game);
+  return {binding,npcAccount:binding.kind==='device'?v2NpcAccount(game):null};
+};
+const sameGeneration=(a,b)=>sameBinding(a.binding,b.binding)&&a.npcAccount===b.npcAccount;
 
 /** Real enabled composition. The returned promise settles after ports/producers
  * are installed; dot3q alone owns startFirstHour and its interactive dialog. */
@@ -41,16 +48,16 @@ export function startI1Client(game,deps={}){
   };
   function ensure(retry=false){
     if(disposed)return Promise.reject(Error('i1_session_unavailable:disposed'));
-    const next=v2Binding(game);
-    if(!pending||!sameBinding(binding,next)||retry&&failed){
+    const next=generationKey(game);
+    if(!pending||!sameGeneration(binding,next)||retry&&failed){
       const token=++generation;cancel?.(Object.assign(Error('v2_generation_rebind'),{code:'v2_rebind'}));
       if(pending)deps.registry?.resetSolo?.();
       binding=next;failed=false;game.npc80Options=npc80Options;delete npc80Options.store;delete npc80Options.http;
       pending=createGeneration(game,{...deps,npc80Options},binding,{
         cancel:fn=>{cancel=fn;},dispose:()=>{if(token===generation)stop();},
-        current:()=>{if(!disposed&&!sameBinding(binding,v2Binding(game)))ensure().catch(noop);return !disposed&&token===generation;},
-      }).then(value=>{if(token!==generation||!sameBinding(binding,v2Binding(game)))return ensure();return value;},error=>{
-        if(token!==generation||!sameBinding(binding,v2Binding(game)))return ensure();failed=true;throw error;
+        current:()=>{if(!disposed&&!sameGeneration(binding,generationKey(game)))ensure().catch(noop);return !disposed&&token===generation;},
+      }).then(value=>{if(token!==generation||!sameGeneration(binding,generationKey(game)))return ensure();return value;},error=>{
+        if(token!==generation||!sameGeneration(binding,generationKey(game)))return ensure();failed=true;throw error;
       });
       pending.catch(noop);
     }
@@ -69,11 +76,11 @@ export function startI1Client(game,deps={}){
   return ensure();
 }
 
-function createGeneration(game,deps,binding,lifetime){
+function createGeneration(game,deps,key,lifetime){
   const startup=(async()=>{
     const controller=new AbortController(),releases=[],events=deps.eventTarget??globalThis.window;
-    const online=binding.kind==='server',account=binding.account;
-    const sameIdentity=()=>sameBinding(binding,v2Binding(game));
+    const {binding}=key,online=binding.kind==='server',account=binding.account;
+    const sameIdentity=()=>sameGeneration(key,generationKey(game));
     let disposed=false,warned=false,solo,ports,hud,world,special,so,jobs,interval,refreshing=false;
     let allowProducers,rejectProducers;
     const producerReady=new Promise((resolve,reject)=>{allowProducers=resolve;rejectProducers=reject;});

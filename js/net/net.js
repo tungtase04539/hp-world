@@ -607,7 +607,7 @@ function build(deps) {
   }
   async function changeAgeBand(band) {
     let r;
-    try { r = await session.setAgeBand(band); } catch (e) { r = { ok: false, error: 'network' }; }
+    try { r = await session.setAgeGroup(band); } catch (e) { r = { ok: false, error: 'network' }; }
     if (r && r.ok) {
       labelTitle();                               // kho (đã cập nhật trong session) là nguồn chuẩn cho lần mở bảng sau
       const txt = t('ageChanged');
@@ -761,7 +761,7 @@ function build(deps) {
         if (!acc || !('ageBand' in acc) || acc.ageBand != null) { goOnline(); proceedStart(); return; }
         const band = await askAgeBand();
         if (!band) return;
-        const r = await session.setAgeBand(band);
+        const r = await session.setAgeGroup(band);
         if (r.ok) { labelTitle(); goOnline(); proceedStart(); return; }
         if (r.error === 'age_change_denied') { goOnline(); proceedStart(); return; }  // máy chủ đã có nhóm → máy chủ quyết
         if (r.error === 'age_blocked') { enterAgeBlocked(); return; }
@@ -1343,7 +1343,7 @@ function build(deps) {
       return;
     }
     if (!chat) return;
-    if (m.from === 0 && ch === CHANNEL.SYSTEM) { chat.add({ text: m.text, kind: 'admin' }); ui.banner('📢 ' + m.text, 5000); return; }
+    if (m.from === 0 && ch === CHANNEL.SYSTEM) { chat.add({ text: m.text, kind: 'admin' }); ui.notice('📢 ' + m.text, 5000); return; }
     if (m.from === netId) { chat.add({ from: m.from, text: m.text, msgRef: m.msgRef, kind: 'self' }); return; }
     chat.add({ from: m.from, name: nameOf(m.from), text: m.text, msgRef: m.msgRef, kind: 'say' });
     if (ch === CHANNEL.SAY) presetEmote(from, m.text);
@@ -1392,7 +1392,7 @@ function build(deps) {
         if (kind === SANCTION_KIND.MUTE) txt = sec > 0 ? tf('chatMuted', { FOR: durText(sec, t, tf) }) : t('chatUnmuted');
         else if (kind === SANCTION_KIND.WARN) txt = t('chatWarned');
         else if (kind === SANCTION_KIND.BAN) txt = tf('chatBanned', { FOR: durText(sec, t, tf) });
-        if (txt) { if (chat) chat.system(txt, 'error'); ui.banner(txt, 5000); }
+        if (txt) { if (chat) chat.system(txt, 'error'); ui.notice(txt, 5000); }
         return;
       }
       // ---- D1-13: EVENT 10–15 của Đợt 1 ----
@@ -1465,7 +1465,7 @@ function build(deps) {
       if (chat) chat.system(txt, 'system');
     } else if (kind === PLAYTIME_KIND.WARN) {
       const txt = tf('ptWarn', { R: limitMin > 0 ? left : resetMin });
-      ui.banner(txt, 8000);
+      ui.notice(txt, 8000);
     } else if (kind === PLAYTIME_KIND.OVER) {
       // Hết giờ: phiên sắp bị máy chủ KICK(8) + đóng 4009; không nối lại, và khoá "Chơi một mình" tới 0 giờ VN.
       noRejoin = true;
@@ -1588,7 +1588,7 @@ function build(deps) {
         }
         const k = 'mpKick_' + arg;
         const txt = tf('mpSys_kick', { WHY: t(k) !== k ? t(k) : '' });
-        ui.banner(txt, 6000); if (chat) chat.system(txt, 'error');
+        ui.notice(txt, 6000); if (chat) chat.system(txt, 'error');
         // D0-15C: chủ dự án vừa xoá tài khoản theo yêu cầu → quên tài khoản trên MÁY NÀY + hộp báo rõ. Đóng hộp
         // xong labelTitle() đưa màn đầu về ô tạo tài khoản mới (không còn tài khoản để khôi phục).
         if (Number(arg) === KICK_REASON.ACCOUNT_DELETED) {
@@ -1598,7 +1598,7 @@ function build(deps) {
         }
         return;
       }
-      case SYS.RESTART_IN: { const txt = tf('mpSys_restart', { S: arg }); ui.banner(txt, 5000); if (chat) chat.system(txt); return; }
+      case SYS.RESTART_IN: { const txt = tf('mpSys_restart', { S: arg }); ui.notice(txt, 5000); if (chat) chat.system(txt); return; }
       case SYS.QUEUE_POS: case SYS.SERVER_FULL:
         queueInfo = { position: code === SYS.QUEUE_POS ? arg : '?', etaS: code === SYS.SERVER_FULL ? arg : 30 }; renderPill(); return;
       case SYS.RELOAD: {
@@ -1614,9 +1614,9 @@ function build(deps) {
         } else { noRejoin = true; showReload(); }
         return;
       }
-      case SYS.BANNED: { noRejoin = true; const txt = tf('chatBanned', { FOR: durText(arg, t, tf) }); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
+      case SYS.BANNED: { noRejoin = true; const txt = tf('chatBanned', { FOR: durText(arg, t, tf) }); ui.notice(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
       case SYS.MUTED: { const txt = tf('mpSys_muted', { FOR: durText(arg, t, tf) }); if (chat) chat.system(txt, 'error'); return; }
-      case SYS.DUPLICATE_SESSION: { noRejoin = true; const txt = t('mpSys_duplicate'); ui.banner(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
+      case SYS.DUPLICATE_SESSION: { noRejoin = true; const txt = t('mpSys_duplicate'); ui.notice(txt, 6000); if (chat) chat.system(txt, 'error'); return; }
       case SYS.RESUMED: return;
       default: return;
     }
@@ -2010,7 +2010,7 @@ function build(deps) {
       workJob: (offerId, action, yaw) => qFetch('/v1/jobs3/work', 'POST', { offerId, reqId: qRequest++ & 65535, action, ...(yaw === undefined ? {} : { yaw }) }),
       ride: (action, stepId, rideId) => qFetch('/v1/quest3/ride', 'POST', { action, stepId, ...(rideId ? { rideId } : {}) }),
     },
-    async nqBoard(method='GET', body, query='') {
+    async nqBoardApi(method='GET', body, query='') {
       if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
       try {
         const access=await session.ensureAccess();

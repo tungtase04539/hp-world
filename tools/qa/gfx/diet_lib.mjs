@@ -73,12 +73,28 @@ export async function openBox({root,tier,extra,viewport,report,save}) {
     return {pg,async close(){clearInterval(progress);report.assetFallbacks=[...fallbacks];report.missing=[...missing];await browser.close();await new Promise(resolve=>server.close(resolve));}};
   } catch(e){clearInterval(progress);await browser.close();server.close();throw e;}
 }
-export async function setupView(pg,v) {
+export async function setupView(pg,v,{horizonTimeoutMs=90000}={}) {
   // Copied from d13.mjs, deliberately independent of its hardware-GPU launcher.
   await pg.evaluate(v=>{const hp=window.__hp;hp.weather.force('clear',true);hp.setTime(v.time??0.55);hp.camOcclusion(false);hp.traffic.setEnabled(false);
     if(hp.world.trees?.uniforms?.uWind)hp.world.trees.uniforms.uWind.value=0;
     if(v.kind==='aerial')hp.aerial(v.x,v.z,v.half||400);else{hp.aerialOff();hp.teleport(v.X??v.x,v.Z??v.z,v.kind==='pano'?-v.h*Math.PI/180:v.yaw,v.pitch??0.02,v.dist??0.1);}hp.player.group.visible=false;
   },v);await sleep(1800);
+  const horizon=await pg.evaluate(async timeoutMs=>{
+    const h=window.__hp,start=performance.now();
+    if(!h.horizonCity)return {settled:true,state:'absent',resident:0,pending:0,waitMs:0};
+    const cam=h._aerialCam||h.camera,night=h.dayNight.night;
+    for(;;){
+      // Paused game time never reaches the streamer's 0.5 s queue threshold.
+      // Drain the same measured camera before the single simulation step.
+      h.horizonCity.update(cam,night,.5);
+      await new Promise(resolve=>setTimeout(resolve,20));
+      const s=h.horizonCity.stats(),waitMs=performance.now()-start;
+      const settled=!s.enabled||s.state==='error'||(h.horizonCity.ready&&!s.pending);
+      const result={settled,state:s.state,resident:s.resident,pending:s.pending,waitMs};
+      if(settled)return result;
+      if(waitMs>=timeoutMs){console.warn('[gfx/diet] horizon residency timed out',result);return result;}
+    }
+  },horizonTimeoutMs);
   await pg.evaluate(()=>{
     // Advance simulation/culling while suppressing just the redundant GPU render.
     // scene.onBeforeRender owns trees/props LOD and still runs on both measured passes.
@@ -87,6 +103,7 @@ export async function setupView(pg,v) {
     try{window.__dietQA.step();}finally{r.render=render;if(composer)composer.render=compose;}
     h.player.group.visible=false;
   });
+  return {horizon};
 }
 export async function measure(pg,attrib) {
   return pg.evaluate(async attrib=>{

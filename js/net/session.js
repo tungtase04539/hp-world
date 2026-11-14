@@ -393,7 +393,8 @@ export function createSession(cfg) {
     },
     // Khai / HẠ nhóm tuổi (D0-8). Máy chủ là nơi quyết định: nó lưu rồi trả account mới; client chỉ gửi nhóm.
     // Trả {ok:true, account} hoặc {ok:false, error, status, ...} (age_change_denied / age_blocked / unauthorized…).
-    async setAgeBand(ageBand) {
+    async setAgeBand(ageBand) { return api.setAgeGroup(ageBand); },
+    async setAgeGroup(ageBand) {
       const band = String(ageBand);
       let a = await ensureAccess(); check();
       if (!a.ok) return a;
