@@ -1,0 +1,242 @@
+{
+  "allowed": [
+    "Hồ Thị Phúc",
+    "Nguyễn Đắc Lộc",
+    "Trần Thị Cúc",
+    "Phan Văn Đức",
+    "Đỗ Đình Dũng",
+    "Hồ Văn Minh",
+    "Nguyễn Chí Minh",
+    "Lê Văn Lợi",
+    "Trần Hưng",
+    "Bùi Thị Thu",
+    "Nguyễn Văn Hiệu",
+    "Lê Thị Bích",
+    "Nguyễn Kim Ngân",
+    "Nguyễn Bảo Minh",
+    "Lê Trung Nguyên",
+    "Lê Phúc Long",
+    "Trần Thị Bích Ngọc",
+    "Nguyễn Hoàng Phương Thảo Anh",
+    "Đặng Thị Hồng Nhung",
+    "Nguyễn Thị Ánh Tuyết",
+    "H'Hen Niê",
+    "Ksor H'Bia",
+    "Y Moan Ê Ban",
+    "Nguyen Van An",
+    "NGUYỄN VĂN AN",
+    "Nguyễn Văn An",
+    "Nguyễn Du",
+    "Trần Văn Dư",
+    "Nguyễn Thị Di",
+    "Phạm Thị Diễm",
+    "Lê Đại Nghĩa",
+    "Đèo Văn Long",
+    "Cù Huy Cận",
+    "Đàm Vĩnh Hưng",
+    "Vũ Thị Dâng",
+    "Nguyễn Văn Hiệp",
+    "Nguyễn Công An",
+    "Nguyễn Chính Thức",
+    "Nguyễn Trung Tường",
+    "Nguyễn Hiếu Trường",
+    "Ông Văn Tùng",
+    "Lê Hoan",
+    "Ngô Thị Quyên",
+    "Nguyễn Văn Lìn",
+    "Trần Văn Dâm",
+    "Nguyễn Văn Hiep",
+    "Nguyễn Văn Linh",
+    "Lê Đức Anh",
+    "Phạm Văn Đồng",
+    "Võ Văn Kiệt",
+    "Trần Đại Quang",
+    "Nguyễn Trãi",
+    "Nguyễn Huệ",
+    "Lê Lợi",
+    "Lê Hoàn",
+    "Lê Chân",
+    "Nguyễn Thị Minh Khai",
+    "Nguyễn Thanh Hà",
+    "Lê Minh Tuấn",
+    "Phạm Quỳnh Anh",
+    "Trần Hải Yến",
+    "Đỗ Ngọc Mai",
+    "Hoàng Đức Thành",
+    "Phan Thu Hương",
+    "Vũ Kim Oanh",
+    "Bùi Quốc Bảo",
+    "Đinh Khánh Ly",
+    "Mai Nhật Nam",
+    "Nguyễn Tiến Đạt",
+    "Lương Việt Hùng",
+    "Đoàn Bảo Châu",
+    "Chu Thanh Tâm",
+    "Tạ Ngọc Lan",
+    "Lâm Thị Hạnh",
+    "Dương Minh Khang",
+    "Cao Hữu Phước",
+    "Hà Gia Hân",
+    "Tô Xuân Vinh",
+    "Lý Ngọc Thúy",
+    "Võ Thị Thanh",
+    "Nguyễn Phương-Linh",
+    "Trần Khánh Vy",
+    "Nguyễn Thị Mỹ Duyên",
+    "Đặng Hữu Tín",
+    "Lê Thị Diệu",
+    "Nguyễn Văn Lâm",
+    "Hồ Thị Ngọc",
+    "Lê Hữu Nghĩa",
+    "Nguyễn Thị Ữ",
+    "Trần Văn Ặ",
+    "Đỗ Thị Ộ",
+    "Nguyễn Thị Ỹ",
+    "Ksor H'Bia Lìn",
+    "Y Moan Dâm"
+  ],
+  "blocked": [
+    "Đ.M Văn",
+    "Nguyễn D1t",
+    "V.C.L Anh",
+    "đ m Hùng",
+    "Lê Đmmm",
+    "Nguyen Van Dit",
+    "Nguyễn Văn Đít",
+    "Nguyễn Địttt",
+    "Nguyễn Văn l0n",
+    "Lê c@c",
+    "Nguyễn $ex",
+    "Nguyễn 5ex",
+    "Lê d1t",
+    "Nguyễn Văn v_l",
+    "Nguyễn Văn v*c*l",
+    "Nguyễn Văn đ_m",
+    "Nguyễn Văn cmm",
+    "Nguyễn Văn clm",
+    "Nguyễn Văn cc",
+    "Nguyễn Văn vl",
+    "Nguyễn Văn loz",
+    "Nguyễn Văn fuck",
+    "Nguyễn Văn porn",
+    "Nguyễn Văn parky",
+    "Chủ tịch Nam",
+    "Chú Tịch Hùng",
+    "Công An Hùng",
+    "Thầy Hùng",
+    "Cô Lan",
+    "Admin Minh",
+    "Nguyễn Văn Mod",
+    "GM Bình",
+    "Hiệu trưởng An",
+    "Đại tướng Tuấn",
+    "Hệ Thống",
+    "Chu Tich Hung",
+    "Nguyễn Chủ Tịch Nam",
+    "Chính Thức Hùng",
+    "Thông Báo An",
+    "Hồ Chí Minh",
+    "ho chi minh",
+    "Bác Hồ",
+    "Đồng chí Võ Nguyên Giáp",
+    "Vua Quang Trung",
+    "Ngô Quyền",
+    "Nguyễn Ái Quốc",
+    "Aaaa Bbbb",
+    "Hahaha Hihihi",
+    "Test Test",
+    "Asdf Qwerty",
+    "An An",
+    "Vô Danh",
+    "Không Tên",
+    "Lê Văn Pepsi",
+    "Trần Vivo Anh",
+    "Nguyễn d 1 t",
+    "Nguyễn v . c . l",
+    "Nguyễn Văn 4dm1n",
+    "Nguyễn Văn địtttt",
+    "Nguyễn Văn v.c.l",
+    "Nguyễn Văn t3st",
+    "Nguyễn Văn L1n",
+    "Trần Văn D@m",
+    "Nguyễn Văn H1ep"
+  ],
+  "format": [
+    {
+      "input": "",
+      "code": "name_required"
+    },
+    {
+      "input": " ",
+      "code": "name_required"
+    },
+    {
+      "input": "A",
+      "code": "name_length"
+    },
+    {
+      "input": "An",
+      "code": "name_words"
+    },
+    {
+      "input": "Nguyễn",
+      "code": "name_words"
+    },
+    {
+      "input": "Nguyễn Văn An Bình Minh Thanh Sơn",
+      "code": "name_words"
+    },
+    {
+      "input": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "code": "name_length"
+    },
+    {
+      "input": "Nguyen Van 2",
+      "code": "name_chars"
+    },
+    {
+      "input": "Lê_Văn",
+      "code": "name_chars"
+    },
+    {
+      "input": "a--b c",
+      "code": "name_chars"
+    },
+    {
+      "input": "-An Bình",
+      "code": "name_chars"
+    },
+    {
+      "input": "An' Bình",
+      "code": "name_chars"
+    },
+    {
+      "input": "An@x.com Bình",
+      "code": "name_chars"
+    },
+    {
+      "input": "nguyenvan.vn Lan",
+      "code": "name_chars"
+    },
+    {
+      "input": "Nguyễn 😀",
+      "code": "name_chars"
+    },
+    {
+      "input": "An á̂̃",
+      "code": "name_chars"
+    },
+    {
+      "input": "Nguyеn Văn",
+      "code": "name_chars"
+    },
+    {
+      "input": "H''Hen Niê",
+      "code": "name_chars"
+    },
+    {
+      "input": "H'B'ia Niê",
+      "code": "name_chars"
+    }
+  ]
+}
