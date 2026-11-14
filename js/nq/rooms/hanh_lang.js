@@ -40,6 +40,7 @@ export function buildCell({tier=1,lang='vi'}={}) {
     for (const key of instanceKeys) {
       const batch = instanced(partsAt(key,tier),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop===key)});
       batch.userData.nqPart=key;
+      if(key==='pier'||key==='arcade')batch.traverse(o=>{if(o.isMesh)o.userData.nqCutaway=true;});
       if (key === 'vault') batch.traverse(o=>{
         if(!o.isMesh)return;
         o.userData.nqCutaway=true;

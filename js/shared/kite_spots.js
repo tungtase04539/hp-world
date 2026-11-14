@@ -305,8 +305,8 @@ export const KITE_SPOTS = [
     "area": "Công viên Phố Lạch Tray",
     "kind": "park",
     "zone": "cityx",
-    "x": 1338,
-    "z": 1170,
+    "x": 1212,
+    "z": 1296,
     "r": 39.5
   },
   {
@@ -316,8 +316,8 @@ export const KITE_SPOTS = [
     "area": "Công viên Phố Lạch Tray",
     "kind": "park",
     "zone": "cityx",
-    "x": 1212,
-    "z": 1296,
+    "x": 1176,
+    "z": 1326,
     "r": 39.5
   },
   {
@@ -327,8 +327,8 @@ export const KITE_SPOTS = [
     "area": "Công viên Phố Lạch Tray",
     "kind": "park",
     "zone": "cityx",
-    "x": 1176,
-    "z": 1326,
+    "x": 1218,
+    "z": 1338,
     "r": 39.5
   },
   {
@@ -338,8 +338,8 @@ export const KITE_SPOTS = [
     "area": "Công viên Phố Lạch Tray",
     "kind": "park",
     "zone": "cityx",
-    "x": 1218,
-    "z": 1338,
+    "x": 1146,
+    "z": 1356,
     "r": 39.5
   },
   {
