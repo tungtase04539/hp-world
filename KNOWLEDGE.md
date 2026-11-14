@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX85 — live pin sau NQOD1
+
+- NQOD1 TASK 3 chủ đích thêm hai import thuần và preload override có guard ở main; LINHSEATFU sau đó đổi một dòng applyPose. Pin main `0d89a380…` là đúng byte parent thứ nhất NQOD1, nên cần cập nhật pin hiện hành thành `575f379f…` sau khi duyệt đủ bốn dòng và AST import/fetch; world và năm hash M1c lịch sử giữ nguyên. Không hoàn nguyên preload hợp đồng để chữa fixture cũ.
+- Regression `tests/doson_cifix85_nq_boot.test.mjs` chạy nguyên guard live cùng block preload thật: 32 tổ hợp giới/tier/cờ/storage, bắt cả ba mutation đã repin nhưng mất override hoặc bỏ guard. Đỏ trên base ghim ở đúng assertion main pin, xanh plain/preload sau sửa; bằng chứng ngoại lệ cập nhật fixture ở `docs/CIFIX85_REPORT.md`.
+
 ## 2026-11-14 CIFIX82 — TXP2b đã được sửa trước dispatch
 
 - CI đính kèm tại merge `1820a68` có 9 đạt/2 hỏng; base ghim `2e6d367` đã chứa TXP2bFU (`6243080a4`) và TXP2bFUFU (`17172e7b6`), nên đúng lệnh CI hiện tại đạt 14/0/0. Giữ nguyên runtime và test đích đang xanh; không áp lại bản sửa hoặc đổi alias `api.setAgeGroup` thành `this` chỉ để khớp regex lịch sử.
