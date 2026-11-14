@@ -289,6 +289,6 @@ export default {
     k.solid([[-XR, ZR0], [XR, ZR0], [XR, ZH0], [-XR, ZH0]], 13.5);
     for (const s of [-1, 1]) k.solid(s > 0 ? [[XB, ZWB], [XW, ZWB], [XW, 8.8], [XB, 8.8]] : [[-XW, ZWB], [-XB, ZWB], [-XB, 8.8], [-XW, 8.8]], 7.3);
     k.solid([[-XB, ZW], [XB, ZW], [XB, 8.8], [8.6, 8.8], [8.6, 12.0], [-8.6, 12.0], [-8.6, 8.8], [-XB, 8.8]], FL);
-    return { top: 16.9, portrait: [2.8, 3.92] };
+    return { top: 16.9, portrait: [2.8, 3.92], frontage:29, columnHeight:CY1-CY0, columns:CX.length };
   },
 };

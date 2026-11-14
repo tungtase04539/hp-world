@@ -1,0 +1,108 @@
+{
+  "base": "ba67c3e6856dad6d0f72424f4c6c899fd75a4b9b",
+  "method": "actual offline full production world, all landmark publication settled",
+  "tiers": {
+    "1": {
+      "outsideTrees": {
+        "count": 7342,
+        "hash": "1f9c62392eacccca2c27efbf08ad6d665d5b35d087e6aa22ccb90670eebb1d28"
+      },
+      "vegetation": {
+        "trees": 8499,
+        "triangles": 4629032,
+        "calls": 22
+      },
+      "wholeScene": {
+        "triangles": 30999216,
+        "calls": 4880
+      },
+      "updaters": 18,
+      "protectedPalms": [
+        {
+          "x": 464.97911547587995,
+          "z": -152.320387349844,
+          "H": 12.747150479594348,
+          "Rr": 0
+        },
+        {
+          "x": 472.30316252252584,
+          "z": -143.3249254462774,
+          "H": 11.013569841498851,
+          "Rr": 0
+        },
+        {
+          "x": 477.69683747747416,
+          "z": -162.6750745537226,
+          "H": 10.649775802404648,
+          "Rr": 0
+        },
+        {
+          "x": 485.02088452412005,
+          "z": -153.679612650156,
+          "H": 12.984434745190748,
+          "Rr": 0
+        }
+      ],
+      "traffic": {
+        "count": 83,
+        "duplicateIds": 0,
+        "signalsHash": "563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308",
+        "markingMeshes": 61,
+        "markingBuffersHash": "dcb1d9ac78bce6b99b97b71ef46b0b6523d741c971b97438bb488c673cadee7b",
+        "crossingsHash": "012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c",
+        "zebraArms": 237
+      }
+    },
+    "3": {
+      "outsideTrees": {
+        "count": 7342,
+        "hash": "1e1bfdefd98005d41a94424fa76cdce16121afb6937b3e1311aa44a9b0e07340"
+      },
+      "vegetation": {
+        "trees": 8499,
+        "triangles": 9956719,
+        "calls": 22
+      },
+      "wholeScene": {
+        "triangles": 39019158,
+        "calls": 5492
+      },
+      "updaters": 18,
+      "protectedPalms": [
+        {
+          "x": 464.97911547587995,
+          "z": -152.320387349844,
+          "H": 12.747150479594348,
+          "Rr": 0
+        },
+        {
+          "x": 472.30316252252584,
+          "z": -143.3249254462774,
+          "H": 11.013569841498851,
+          "Rr": 0
+        },
+        {
+          "x": 477.69683747747416,
+          "z": -162.6750745537226,
+          "H": 10.649775802404648,
+          "Rr": 0
+        },
+        {
+          "x": 485.02088452412005,
+          "z": -153.679612650156,
+          "H": 12.984434745190748,
+          "Rr": 0
+        }
+      ],
+      "traffic": {
+        "count": 83,
+        "duplicateIds": 0,
+        "signalsHash": "563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308",
+        "markingMeshes": 61,
+        "markingBuffersHash": "dcb1d9ac78bce6b99b97b71ef46b0b6523d741c971b97438bb488c673cadee7b",
+        "crossingsHash": "012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c",
+        "zebraArms": 237
+      }
+    }
+  }
+}

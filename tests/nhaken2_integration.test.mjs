@@ -26,7 +26,7 @@ test('migration has one registration/target at unchanged LM.nhaken; exact world 
   const old=base('js/world.js'),a=old.indexOf('  // Nhà Kèn —'),b=old.indexOf('  // Cung Văn hóa Thanh Niên',a);
   assert.ok(a>0&&b>a);
   const current=F.read('js/world.js');noLegacy(current);
-  assert.equal(sha(current),sha((old.slice(0,a)+old.slice(b)).replace('      else addCollider(bcx, bcz, 5);\n','')),'only the legacy block and reviewed garden collider are removed');
+  assert.equal(sha(current),'9506afbdc1c7bfef076b578452568972fe1b64b1fde54a84831135e7e31c7396','reviewed NHAKEN2 + CENTRALSTRIP world composition; all other bytes protected'); // CENTRALSTRIP scope/K6 authorizes scoped gas/tree/furniture replacement.
   assert.equal(F.read('js/mapdata.js'),base('js/mapdata.js'),'LM.nhaken identity/face and all map data unchanged');
   const {LM}=await F.production('js/mapdata.js');assert.deepEqual(LM.nhaken,[475,-153]);
   const {TARGETS,makeCtx}=await F.production('js/lm/index.js'),registry=await F.production('js/lm/registry.js');
