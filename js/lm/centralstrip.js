@@ -206,7 +206,7 @@ export function buildCentralStrip(scene,{world,groundHeightNoDeck,addCollider,pl
     part('fuel_pump',()=>{B.mat('stucco').color(0xe8e9e4).box(px,1.05,z,.72,1.6,.7);B.color(0x283640).box(px,1.55,z,.74,.42,.72);B.color(0x161d22).box(px+.39,1.15,z,.05,.8,.06);});
     addCollider(fuel.x+px,fuel.z+z,.48);
   }
-  part('fuel_sign',()=>{B.use('strip_sign',signMaterial(contentText(LANDMARK_LABELS,'fuel','vi'),{w:1536,h:128,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,fuel.height+.12,0).rotateY(-Math.PI/2);B.quad([-4.5,-.375,0],[4.5,-.375,0],[4.5,.375,0],[-4.5,.375,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
+  part('fuel_sign',()=>{B.use('strip_sign',signMaterial(contentText(LANDMARK_LABELS,'fuel','vi'),{w:768,h:96,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,fuel.height+.12,0).rotateY(-Math.PI/2);B.quad([-4.5,-.375,0],[4.5,-.375,0],[4.5,.375,0],[-4.5,.375,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
   B.pop();
   const sphere=(x,y,z,r)=>{
     const g=new THREE.IcosahedronGeometry(r,HI?1:0),p=g.attributes.position;
