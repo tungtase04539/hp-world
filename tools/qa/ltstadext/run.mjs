@@ -238,7 +238,7 @@ export async function gateVisibilityAudit(root=REPO,{native=false,out=null}={}) 
         const before=await atlasDigest();
         const measure=()=>projectedVisibility({THREE:T,renderer:hp.renderer,scene:hp.scene,camera:hp.camera,subject,ties:pose.ties,frame:(w,h)=>renderedWorldFrame(hp,w,h)});
         const visible=await measure();
-        const blocker=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({side:T.DoubleSide}));
+        const blocker=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:1,depthWrite:false}));
         const direction=new T.Vector3();hp.camera.getWorldDirection(direction);
         blocker.position.copy(hp.camera.position).addScaledVector(direction,1);blocker.quaternion.copy(hp.camera.quaternion);blocker.updateMatrixWorld(true);hp.scene.add(blocker);
         const blocked=await measure();hp.scene.remove(blocker);blocker.geometry.dispose();blocker.material.dispose();

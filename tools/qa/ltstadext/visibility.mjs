@@ -1,4 +1,4 @@
-// Actual rendered ink change plus GPU depth/alpha tie witnesses. Keep production
+// Actual rendered ink change plus GPU colour-difference witnesses. Keep production
 // shaders and transparent draw order; CPU rays miss instanced foliage masks.
 export async function projectedVisibility({THREE:T,renderer,scene,camera,subject,ties=[],width=1600,height=1200,debug=false,frame=null}) {
   const B=subject.pend.builders[0],part=subject.info.exterior.parts.find(p=>p.id==='gate.name');
@@ -16,7 +16,7 @@ export async function projectedVisibility({THREE:T,renderer,scene,camera,subject
     fragmentShader:'uniform sampler2D atlas;varying vec2 vUv;void main(){vec4 c=texture2D(atlas,vUv);if(c.a<.5||c.r<c.g*1.5||c.r<c.b*1.5)discard;gl_FragColor=vec4(1.);}',
     side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const maskScene=new T.Scene(),ink=new T.Mesh(geometry,material);maskScene.add(ink);
-  const pointGeometry=new T.SphereGeometry(.12,8,6),pointMaterial=new T.MeshBasicMaterial({color:0xffffff,depthWrite:false});
+  const pointGeometry=new T.SphereGeometry(.12,8,6),pointMaterial=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
   const point=new T.Mesh(pointGeometry,pointMaterial);maskScene.add(point);point.visible=false;
   const target=new T.WebGLRenderTarget(width,height,{depthBuffer:true,stencilBuffer:false});
   const pixels=new Uint8Array(width*height*4),states=new Map(),maps=new Map(),painted=new Map();
@@ -84,7 +84,14 @@ export async function projectedVisibility({THREE:T,renderer,scene,camera,subject
       point.position.addScaledVector(camera.position.clone().sub(point.position).normalize(),t.surfaceDepth||0);
       const projected=anchor.project(camera),screen=[(projected.x+1)/2,(1-projected.y)/2];
       const errorDiagonal=Math.hypot((screen[0]-t.photo[0])*width,(screen[1]-t.photo[1])*height)/Math.hypot(width,height);
-      const projectedPixels=draw(false),visiblePixels=draw(true);
+      const projectedPixels=draw(false),reference=pixels.slice();
+      // Witnesses are opaque samples in the real scene. Two colours expose
+      // their surviving contribution after all opaque and transparent draws.
+      const renderPoint=colour=>{pointMaterial.color.setHex(colour);renderer.clear(true,true,true);renderer.render(scene,camera);renderer.readRenderTargetPixels(target,0,0,width,height,pixels);return pixels.slice();};
+      scene.add(point);let visiblePixels=0;
+      try{const magenta=renderPoint(0xff00ff),cyan=renderPoint(0x00ffff);
+        for(let i=0;i<reference.length;i+=4)if(reference[i]>250&&magenta[i]-cyan[i]>=128&&cyan[i+1]-magenta[i+1]>=128)visiblePixels++;
+      }finally{maskScene.add(point);pointMaterial.color.setHex(0xffffff);}
       return {id:t.id,screen,errorDiagonal,projectedPixels,visiblePixels,
         visible:projected.z>-1&&projected.z<1&&visiblePixels>=Math.max(Math.ceil(projectedPixels*.5),Math.ceil(4*(width/1600)**2))};
     });
@@ -92,14 +99,14 @@ export async function projectedVisibility({THREE:T,renderer,scene,camera,subject
     const images=debug?Object.fromEntries(Object.entries(debugImages).map(([key,bytes])=>{const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d'),im=ctx.createImageData(width,height);for(let y=0;y<height;y++)im.data.set(bytes.subarray(y*width*4,(y+1)*width*4),(height-1-y)*width*4);ctx.putImageData(im,0,0);return [key,c.toDataURL()];})):undefined;
     return {projectedInk,visibleInk,fraction,minimum:.8,minimumPixels:200,pass:projectedInk>=200&&visibleInk>=200&&fraction>=.8,images,
       photoTies,visibleTieCount:photoTies.filter(t=>t.visible&&t.errorDiagonal<=.05).length,
-      method:'Live sign-ink recolour difference inside its projected ink mask, all world draws; depth/alpha-tested 0.12 m surveyed surface witnesses, >=50% witness coverage and >=4 pixels at 1600x1200.'};
+      method:'Live sign-ink recolour difference inside its projected ink mask, all world draws; two-colour 0.12 m surveyed surface witnesses through actual opaque/transparent draws, >=50% witness coverage and >=4 pixels at 1600x1200.'};
   } finally {
     for(const [m,colorWrite]of states)m.colorWrite=colorWrite;
     for(const [m,map]of maps)m.map=map;
     for(const texture of painted.values())texture.dispose();
     scene.background=saved.background;renderer.autoClear=saved.autoClear;renderer.xr.enabled=saved.xr;
     renderer.setRenderTarget(saved.target);renderer.setClearColor(saved.color,saved.alpha);
-    geometry.dispose();material.dispose();pointGeometry.dispose();pointMaterial.dispose();target.dispose();
+    point.removeFromParent();geometry.dispose();material.dispose();pointGeometry.dispose();pointMaterial.dispose();target.dispose();
   }
 }
 

@@ -57,6 +57,7 @@ test('LTSTADEXTG2 frozen V1 has unoccluded projected sign ink and four visible p
     checkGateSignVisibility(row.visible);
     assert.ok(row.visible.visibleTieCount>=4,'four independently visible metre/photo ties at frozen V1: '+JSON.stringify(row.visible));
     assert.throws(()=>checkGateSignVisibility(row.blocked),/unoccluded projected sign ink/,'an opaque foreground blocker must fail even with the unchanged panel/arch ratio');
+    assert.equal(row.blocked.visibleTieCount,0,'an opaque transparent-bucket blocker must hide every tie even with depthWrite=false');
     assert.throws(()=>checkGateSignVisibility(row.erased),/unoccluded projected sign ink/,'a blank nameplate cannot pass');
     assert.equal(row.erased.projectedInk,0);
     checkGateSignVisibility(row.restored);
