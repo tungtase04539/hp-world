@@ -83,10 +83,15 @@ void main() {
   float gfx4a_vertical = exp(-12.0*(v.y-0.5)*(v.y-0.5));
   float gfx4a_bolt = gfx4a_flash*6.0*gfx4a_radial*gfx4a_vertical; // XD6 §5.4 peak.
   col += vec3(gfx4a_bolt);
-  if(v.y>0.0 && gfx4a_cloudEnabled>0.5) {
-    vec2 gfx4a_world = v.xz/max(v.y,0.03)*gfx4a_cloudProjection.x+cameraPosition.xz+gfx4a_cloudProjection.zw;
-    vec2 gfx4a_uv = gfx4a_world/gfx4a_cloudProjection.y;
-    float gfx4a_lod = clamp(log2(1.0/max(v.y,0.05))*1.25,0.0,log2(float(gfx4a_CLOUD_RES)));
+  // Derivatives must be evaluated outside the divergent horizon branch. The
+  // layer altitude is world Y, so projection uses its height above this eye.
+  float gfx4a_height=max(0.0,gfx4a_cloudProjection.x-cameraPosition.y);
+  vec2 gfx4a_world = v.xz/max(v.y,0.03)*gfx4a_height+cameraPosition.xz+gfx4a_cloudProjection.zw;
+  vec2 gfx4a_uv = gfx4a_world/gfx4a_cloudProjection.y;
+  float gfx4a_minLod = clamp(log2(1.0/max(v.y,0.05))*1.25,0.0,log2(float(gfx4a_CLOUD_RES)));
+  float gfx4a_lod = gfx4a_skyLod(gfx4a_uv,gfx4a_minLod);
+  float gfx4a_veilLod = gfx4a_skyLod(gfx4a_world/${glsl(SKY_DATA.cloudShadow.tileM.cirrus)},max(1.0,gfx4a_minLod));
+  if(v.y>0.0 && gfx4a_cloudEnabled>0.5 && gfx4a_height>0.0) {
     float gfx4a_horizonFade = skySmooth(0.025,0.20,v.y);
     float gfx4a_density = gfx4a_skyMask(gfx4a_uv,gfx4a_lod)*gfx4a_horizonFade,gfx4a_thickness=gfx4a_density;
     if(gfx4a_cloudDebug>0.5) { gl_FragColor=vec4(vec3(gfx4a_density),1.0);return; }
@@ -102,7 +107,7 @@ void main() {
     gfx4a_base += uCloudSun*gfx4a_cloudShape.y*pow(max(mu,0.0),8.0)*(1.0-gfx4a_density);
     col=mix(col,gfx4a_base,gfx4a_density);
     #if gfx4a_CLOUD_LAYERS > 1
-      float gfx4a_veil = gfx4a_skyMask(gfx4a_world/${glsl(SKY_DATA.cloudShadow.tileM.cirrus)},max(1.0,gfx4a_lod))*gfx4a_cloudShape.z*gfx4a_horizonFade;
+      float gfx4a_veil = gfx4a_skyMask(gfx4a_world/${glsl(SKY_DATA.cloudShadow.tileM.cirrus)},gfx4a_veilLod)*gfx4a_cloudShape.z*gfx4a_horizonFade;
       col=mix(col,uCloudSun+uSkyUp+vec3(gfx4a_bolt),gfx4a_veil);
     #endif
   }
@@ -178,8 +183,8 @@ export function skyColorJS(direction,state={}){
   if(env<.5&&night>.02&&v[1]>0){const sp=v.map(x=>x*170),cell=sp.map(Math.floor),h=hash13(cell);if(h>.972){const c=cell.map((x,i)=>x+.5+(hash13(cell.map(v=>v+[1.7,3.1,5.3][i]))-.5)*.6),star=night*smooth(.24,0,Math.hypot(...sp.map((x,i)=>x-c[i])))*(h-.972)*2.2*smooth(.03,.3,v[1]);col=col.map((x,i)=>x+star*[.85,.9,1][i]);}}
   const flash=get('gfx4a_flash',state.flash??0),az=get('gfx4a_flashAz',state.flashAz??0),bearing=(v[0]*Math.sin(az)-v[2]*Math.cos(az))/Math.max(Math.hypot(v[0],v[2]),1e-8),bolt=flash*6*smooth(Math.cos(40*Math.PI/180),1,bearing)**2*Math.exp(-12*(v[1]-.5)**2);col=col.map(x=>x+bolt);
   const clouds=state.clouds;
-  if(clouds&&v[1]>0&&get('gfx4a_cloudEnabled',1)>.5){
-    const c=clouds.state(),p=clouds.uniforms.gfx4a_cloudProjection.value,camera=state.cameraPosition??[0,0,0],world=[v[0]/Math.max(v[1],.03)*p.x+camera[0]+p.z,v[2]/Math.max(v[1],.03)*p.x+camera[2]+p.w],uv=world.map(x=>x/p.y),a=SKY_DATA.weather[c.a].cloud,b=SKY_DATA.weather[c.b].cloud;
+  if(clouds&&v[1]>0&&get('gfx4a_cloudEnabled',1)>.5&&(state.cameraPosition?.[1]??0)<clouds.uniforms.gfx4a_cloudProjection.value.x){
+    const c=clouds.state(),p=clouds.uniforms.gfx4a_cloudProjection.value,camera=state.cameraPosition??[0,0,0],height=p.x-camera[1],world=[v[0]/Math.max(v[1],.03)*height+camera[0]+p.z,v[2]/Math.max(v[1],.03)*height+camera[2]+p.w],uv=world.map(x=>x/p.y),a=SKY_DATA.weather[c.a].cloud,b=SKY_DATA.weather[c.b].cloud;
     const view=cloudViewAt(v[1],clouds.settings.resolution),remap=(raw,row)=>smooth(1-row.coverage-row.soft,1-row.coverage+row.soft,raw),mask=(uv,lod=view.lod)=>mix(remap(clouds.raw(...uv,SKY_DATA.states.indexOf(c.a),lod),a),remap(clouds.raw(...uv,SKY_DATA.states.indexOf(c.b),lod),b),c.t)*view.densityFade,density=mask(uv);let thickness=density;
     if(clouds.settings.steps){thickness=0;for(let i=0;i<clouds.settings.steps;i++)thickness+=mask(uv.map((x,j)=>x+s[j===0?0:2]*(i+1)/clouds.settings.resolution))/clouds.settings.steps;}else if(clouds.settings.selfShadow)thickness=mask(uv.map((x,j)=>x+s[j===0?0:2]/clouds.settings.resolution));
     const sunC=from('uCloudSun',cloudSun(s[1])),up=from('uSkyUp',skyRadiance([0,1,0],s)),cc=sunC.map((value,i)=>value*(1-c.cloud.baseDark*thickness)+up[i]+bolt+value*c.cloud.silver*Math.max(mu,0)**8*(1-density));col=col.map((value,i)=>mix(value,cc[i],density));

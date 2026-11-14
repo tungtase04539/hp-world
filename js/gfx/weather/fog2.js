@@ -20,14 +20,19 @@ export function riverFogAmount({hours=12,sunEl=45,rising=hours<12,season='spring
  return clamp(amount*(d.season[season]??1)*(d.state[state]??1));
 }
 export function fogDensity(h,{core=.035,coreTop=4,fadeTop=11}={}) {return h<0?0:core*(1-smooth(coreTop*.4,fadeTop,h));}
-function primitive(h,coreTop,fadeTop) {
- if(h<=0)return 0;const a=coreTop*.4,b=fadeTop-a;if(h<=a)return h;
- const u=clamp((h-a)/b);return a+b*(u-u**3+u**4*.5);
-}
 /** Exact integral of the clamped cubic density along a straight view ray. */
 export function fogIntegral(h0,h1,distance,{core=.035,coreTop=4,fadeTop=11}={}) {
- if(Math.abs(h1-h0)<1e-7)return Math.max(0,distance)*fogDensity(h0,{core,coreTop,fadeTop});
- return Math.max(0,distance)*core*(primitive(h1,coreTop,fadeTop)-primitive(h0,coreTop,fadeTop))/(h1-h0);
+ const span=Math.abs(h1-h0);if(span===0)return Math.max(0,distance)*fogDensity(h0,{core,coreTop,fadeTop});
+ const lo=Math.max(0,Math.min(h0,h1)),hi=Math.min(fadeTop,Math.max(h0,h1)),a=coreTop*.4;
+ if(hi<=lo)return 0;
+ let integral=Math.max(0,Math.min(hi,a)-lo);const start=Math.max(lo,a);
+ if(hi>start){
+  // Divided difference of the primitive, factored before evaluation. Using
+  // distance below the top also avoids cancellation as density approaches 0.
+  const t0=(fadeTop-start)/(fadeTop-a),t1=(fadeTop-hi)/(fadeTop-a);
+  integral+=(hi-start)*(t0*t0+t0*t1+t1*t1-.5*(t0+t1)*(t0*t0+t1*t1));
+ }
+ return Math.max(0,distance)*core*integral/span;
 }
 // PROVISIONAL (XB10/XH1): smooth interpolation through XD6 §6's full/half/zero anchors.
 export function inlandFalloff(distance,{state='clear',lake=false}={}) {
@@ -67,16 +72,18 @@ uniform vec3 gfx4d_fogColor;
 uniform vec3 gfx4d_fogDrift;
 uniform float gfx4d_fogNoise;
 uniform float gfx4d_fogNight;
-float gfx4d_fogPrimitive(float gfx4d_h){
- if(gfx4d_h<=0.0)return 0.0;
- float gfx4d_a=gfx4d_coreTop*0.4,gfx4d_b=gfx4d_fadeTop-gfx4d_a;
- if(gfx4d_h<=gfx4d_a)return gfx4d_h;
- float gfx4d_u=clamp((gfx4d_h-gfx4d_a)/gfx4d_b,0.0,1.0);
- return gfx4d_a+gfx4d_b*(gfx4d_u-pow(gfx4d_u,3.0)+0.5*pow(gfx4d_u,4.0));
-}
 float gfx4d_integral(float gfx4d_h0,float gfx4d_h1,float gfx4d_distance,float gfx4d_core){
- if(abs(gfx4d_h1-gfx4d_h0)<0.000001)return gfx4d_h0<0.0?0.0:gfx4d_distance*gfx4d_core*(1.0-smoothstep(gfx4d_coreTop*0.4,gfx4d_fadeTop,gfx4d_h0));
- return max(0.0,gfx4d_distance*gfx4d_core*(gfx4d_fogPrimitive(gfx4d_h1)-gfx4d_fogPrimitive(gfx4d_h0))/(gfx4d_h1-gfx4d_h0));
+ float gfx4d_span=abs(gfx4d_h1-gfx4d_h0);
+ if(gfx4d_span==0.0)return gfx4d_h0<0.0?0.0:max(0.0,gfx4d_distance)*gfx4d_core*(1.0-smoothstep(gfx4d_coreTop*0.4,gfx4d_fadeTop,gfx4d_h0));
+ float gfx4d_lo=max(0.0,min(gfx4d_h0,gfx4d_h1)),gfx4d_hi=min(gfx4d_fadeTop,max(gfx4d_h0,gfx4d_h1)),gfx4d_a=gfx4d_coreTop*0.4;
+ if(gfx4d_hi<=gfx4d_lo)return 0.0;
+ float gfx4d_integrated=max(0.0,min(gfx4d_hi,gfx4d_a)-gfx4d_lo),gfx4d_start=max(gfx4d_lo,gfx4d_a);
+ if(gfx4d_hi>gfx4d_start){
+  vec2 gfx4d_t=(vec2(gfx4d_fadeTop)-vec2(gfx4d_start,gfx4d_hi))/(gfx4d_fadeTop-gfx4d_a);
+  float gfx4d_squares=dot(gfx4d_t,gfx4d_t);
+  gfx4d_integrated+=(gfx4d_hi-gfx4d_start)*(gfx4d_squares+gfx4d_t.x*gfx4d_t.y-0.5*(gfx4d_t.x+gfx4d_t.y)*gfx4d_squares);
+ }
+ return max(0.0,gfx4d_distance)*gfx4d_core*gfx4d_integrated/gfx4d_span;
 }
 float gfx4d_inland(float gfx4d_sd,float gfx4d_lake){
  float gfx4d_amount=gfx4d_sd<=0.0?1.0:gfx4d_sd<=25.0?1.0-0.5*smoothstep(0.0,25.0,gfx4d_sd):0.5*(1.0-smoothstep(25.0,gfx4d_inlandZero,gfx4d_sd));
@@ -111,6 +118,7 @@ uniform vec2 gfx4d_colorScale;
 uniform mat4 gfx4d_inverseProjection;
 uniform mat4 gfx4d_cameraWorld;
 uniform vec3 gfx4d_eye;
+uniform float gfx4d_orthographic;
 uniform float gfx4d_debugFog;
 varying vec2 gfx4d_uv;
 ${FOG_GLSL}
@@ -120,7 +128,10 @@ void main(){
  float gfx4d_depth=texture2D(gfx4d_sceneDepth,gfx4d_depthUv).r;
  vec4 gfx4d_view=gfx4d_inverseProjection*vec4(gfx4d_uv*2.0-1.0,gfx4d_depth*2.0-1.0,1.0);gfx4d_view/=gfx4d_view.w;
  vec3 gfx4d_world=(gfx4d_cameraWorld*gfx4d_view).xyz;
- float gfx4d_factor=gfx4d_depth<1.0?gfx4d_fogFactor(gfx4d_eye,gfx4d_world):0.0;
+ // Orthographic pixels have parallel rays, each starting at its own point on
+ // the camera plane. A shared perspective eye adds a spurious lateral path.
+ vec3 gfx4d_rayEye=gfx4d_orthographic>0.5?(gfx4d_cameraWorld*vec4(gfx4d_view.xy,0.0,1.0)).xyz:gfx4d_eye;
+ float gfx4d_factor=gfx4d_depth<1.0?gfx4d_fogFactor(gfx4d_rayEye,gfx4d_world):0.0;
  vec3 gfx4d_color=gfx4d_fogColor;
  ${grid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_world.x,gfx4d_waterLevel+gfx4d_coreTop*0.5,gfx4d_world.z),vec3(0.0,1.0,0.0));gfx4d_color=mix(gfx4d_color,gfx4d_lamp,gfx4d_fogNight);}':''}
  vec4 gfx4d_source=texture2D(gfx4d_sceneColor,gfx4d_uv*gfx4d_colorScale);
@@ -148,7 +159,12 @@ vec4 gfx4d_world=vec4(transformed,1.0);
 gfx4d_world=modelMatrix*gfx4d_world;
 vec3 gfx4d_vertexFogColor=gfx4d_fogColor;
 ${lightGrid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_world.x,gfx4d_waterLevel+gfx4d_coreTop*0.5,gfx4d_world.z),vec3(0.0,1.0,0.0));gfx4d_vertexFogColor=mix(gfx4d_vertexFogColor,gfx4d_lamp,gfx4d_fogNight);}':''}
-gfx4d_vertexFog=vec4(gfx4d_vertexFogColor,gfx4d_fogFactor(cameraPosition,gfx4d_world.xyz));
+vec3 gfx4d_rayEye=cameraPosition;
+if(isOrthographic){
+ float gfx4d_viewZ=(viewMatrix*gfx4d_world).z;
+ gfx4d_rayEye=gfx4d_world.xyz-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])*gfx4d_viewZ;
+}
+gfx4d_vertexFog=vec4(gfx4d_vertexFogColor,gfx4d_fogFactor(gfx4d_rayEye,gfx4d_world.xyz));
 `);
   let frag=insert(shader.fragmentShader,'common',marker+'\nvarying vec4 gfx4d_vertexFog;');
   frag=insert(frag,'opaque_fragment','outgoingLight=mix(outgoingLight,gfx4d_vertexFog.rgb,gfx4d_vertexFog.a);',false);
@@ -228,16 +244,32 @@ export function createFog2Pass({profile,shoreTexture,uvScale,lightGrid}={}) {
  const uniforms={gfx4d_shore:{value:empty},gfx4d_hasShore:{value:+!!shore},gfx4d_fogAmount:{value:0},gfx4d_fogCore:{value:.035},gfx4d_coreTop:{value:4},gfx4d_fadeTop:{value:11},gfx4d_inlandZero:{value:70},gfx4d_waterLevel:{value:0},gfx4d_cityCore:{value:0},gfx4d_fogColor:{value:new Vector3(...WEATHER_DATA.riverFog.colors.day)},gfx4d_fogDrift:{value:new Vector3()},gfx4d_fogNoise:{value:1},gfx4d_fogNight:{value:0}};
  Object.assign(uniforms,lightGrid?.uniforms??{});
  const patch=profile==='T1'?vertexPatch(uniforms,lightGrid):null;
- let elapsed=0,disposed=false;
+ let elapsed=0,disposed=false,distanceFogDensity=null,clearAirBase=.00075,cityWeight=0;
+ function syncCity(){
+  const density=distanceFogDensity??clearAirBase*WEATHER_DATA.weather.fog.fog.densityMul;
+  uniforms.gfx4d_cityCore.value=cityWeight*Math.max(0,(Math.log(50)-(density*120)**2)/120);
+ }
+ // XB4's scene fog already includes time-of-day and near-view factors. Use
+ // its actual optical depth, rather than subtracting a second base estimate.
+ function setDistanceFog(density){
+  if(!Number.isFinite(density)||density<0)throw new RangeError('Expected finite nonnegative scene fog density');
+  distanceFogDensity=density;syncCity();
+ }
+ if(patch)patch.setDistanceFog=setDistanceFog;
  const wisps=createWisps(profile,uniforms,shore,lightGrid);
  function update(frame={}) {
-  const w=frame.weather??{},d=WEATHER_DATA.riverFog,amount=riverFogAmount({...frame,season:w.season??'spring',state:w.state,humidity:w.humidity??0});
-  uniforms.gfx4d_fogAmount.value=amount;uniforms.gfx4d_fogCore.value=w.state==='fog'?d.layer.densityPeakFogState:d.layer.densityCore;
-  uniforms.gfx4d_coreTop.value=w.state==='fog'?d.layer.coreTopM:d.layer.coreTopM+(d.liftTopM-d.layer.coreTopM)*smooth(...d.burnSunEl,frame.sunEl??45);uniforms.gfx4d_inlandZero.value=w.state==='fog'?d.inland.fogStateZeroAtM:d.inland.zeroAtM;
-  // PROVISIONAL (XB10/XH1): reuse the river height profile city-wide; 2% transmission at 120m,
-  // minus XB4a's FogExp2 optical depth at 120m. .00075 is base clearAirFogDensity; XB4H passes its actual value.
-  const base=frame.clearAirFogDensity??.00075,distanceDensity=base*WEATHER_DATA.weather.fog.fog.densityMul;
-  uniforms.gfx4d_cityCore.value=w.state==='fog'?Math.max(0,(Math.log(50)-(distanceDensity*120)**2)/120):0;
+  const w=frame.weather??{},d=WEATHER_DATA.riverFog,state=w.state??'clear',from=WEATHER_DATA.weather[w.from]?w.from:state;
+  // The bridge supplies ENV5's real/server clock (or an already eased T).
+  // Keep this weather module independent of the optional sky package.
+  const t=from===state?1:Number.isFinite(w.transitionT)?clamp(w.transitionT):Number.isFinite(w.now)&&w.transitionEnd>w.transitionStart?smooth(w.transitionStart,w.transitionEnd,w.now):1,mix=(a,b)=>a+(b-a)*t;
+  const amountAt=state=>riverFogAmount({...frame,season:w.season??'spring',state,humidity:w.humidity??0}),amount=mix(amountAt(from),amountAt(state));
+  cityWeight=mix(+(from==='fog'),+(state==='fog'));
+  uniforms.gfx4d_fogAmount.value=amount;uniforms.gfx4d_fogCore.value=d.layer.densityCore+(d.layer.densityPeakFogState-d.layer.densityCore)*cityWeight;
+  const clearTop=d.layer.coreTopM+(d.liftTopM-d.layer.coreTopM)*smooth(...d.burnSunEl,frame.sunEl??45);
+  uniforms.gfx4d_coreTop.value=clearTop+(d.layer.coreTopM-clearTop)*cityWeight;uniforms.gfx4d_inlandZero.value=d.inland.zeroAtM+(d.inland.fogStateZeroAtM-d.inland.zeroAtM)*cityWeight;
+  // Keep the existing 2%/120m city target. Guarded daynight plumbing binds the
+  // scene's actual FogExp2 density; standalone callers retain the base estimate.
+  clearAirBase=frame.clearAirFogDensity??.00075;syncCity();
   uniforms.gfx4d_fogNight.value=clamp(frame.night??0);
   const c=d.colors,el=frame.sunEl??45,rising=frame.rising??(frame.hours??12)<12;
   // PROVISIONAL (XB10/XH1): palette bands at -2°/8°; XD6 gives colours without blend boundaries.
@@ -249,19 +281,27 @@ export function createFog2Pass({profile,shoreTexture,uvScale,lightGrid}={}) {
   const wind=w.windVector??{x:-Math.sin(bearing),z:Math.cos(bearing)},n=Math.hypot(wind.x,wind.z)||1,speed=d.motion.driftMs[0]+(d.motion.driftMs[1]-d.motion.driftMs[0])*clamp(w.wind??0);
   uniforms.gfx4d_fogDrift.value.x+=wind.x/n*speed*dt;uniforms.gfx4d_fogDrift.value.y+=wind.z/n*speed*dt;uniforms.gfx4d_fogDrift.value.z=elapsed*d.motion.evolveHz;
   wisps?.update(frame.camera);
-  if(frame.camera&&pass.isPass){uniforms.gfx4d_inverseProjection.value.copy(frame.camera.projectionMatrixInverse);uniforms.gfx4d_cameraWorld.value.copy(frame.camera.matrixWorld);frame.camera.getWorldPosition(uniforms.gfx4d_eye.value);}
+  if(frame.camera&&pass.isPass){uniforms.gfx4d_inverseProjection.value.copy(frame.camera.projectionMatrixInverse);uniforms.gfx4d_cameraWorld.value.copy(frame.camera.matrixWorld);frame.camera.getWorldPosition(uniforms.gfx4d_eye.value);uniforms.gfx4d_orthographic.value=+!!frame.camera.isOrthographicCamera;}
   if(uvScale&&pass.isPass)uniforms.gfx4d_depthScale.value.set(uvScale.x??uvScale[0],uvScale.y??uvScale[1]);
   return amount;
  }
  function dispose(){if(disposed)return;disposed=true;empty.dispose();wisps?.dispose();pass.material?.dispose();pass.quad?.dispose();}
  const info=()=>({profile,pass:!patch,vertexTint:!!patch,amount:uniforms.gfx4d_fogAmount.value,shoreEncoding:shore?'extended 16-bit metres/8':'absent',waterLevel:uniforms.gfx4d_waterLevel.value,wisps:wisps?.object.count??0,cityCore:uniforms.gfx4d_cityCore.value,drawCalls:patch?0:1});
- const pass=patch?{enabled:false,riverFogVertexPatch:patch,uniforms,update,info,dispose}:new Pass();
+ const pass=patch?{enabled:false,riverFogVertexPatch:patch,uniforms,update,setDistanceFog,info,dispose}:new Pass();
  if(!patch){
-  Object.assign(uniforms,lightGrid?.uniforms??{},{gfx4d_sceneColor:{value:null},gfx4d_sceneDepth:{value:null},gfx4d_depthScale:{value:new Vector2(uvScale?.x??uvScale?.[0]??1,uvScale?.y??uvScale?.[1]??1)},gfx4d_depthTexel:{value:new Vector2(1,1)},gfx4d_colorScale:{value:new Vector2(1,1)},gfx4d_inverseProjection:{value:new Matrix4()},gfx4d_cameraWorld:{value:new Matrix4()},gfx4d_eye:{value:new Vector3()},gfx4d_debugFog:{value:0}});
+  Object.assign(uniforms,lightGrid?.uniforms??{},{gfx4d_sceneColor:{value:null},gfx4d_sceneDepth:{value:null},gfx4d_depthScale:{value:new Vector2(uvScale?.x??uvScale?.[0]??1,uvScale?.y??uvScale?.[1]??1)},gfx4d_depthTexel:{value:new Vector2(1,1)},gfx4d_colorScale:{value:new Vector2(1,1)},gfx4d_inverseProjection:{value:new Matrix4()},gfx4d_cameraWorld:{value:new Matrix4()},gfx4d_eye:{value:new Vector3()},gfx4d_orthographic:{value:0},gfx4d_debugFog:{value:0}});
   const material=new ShaderMaterial({vertexShader:VS,fragmentShader:fragment(!!lightGrid),uniforms,defines:{GFX4C_SPEC:0},depthTest:false,depthWrite:false,toneMapped:false}),quad=new FullScreenQuad(material);
-  Object.assign(pass,{uniforms,material,quad,update,info,dispose,wisps,
-   setSceneInputs({depthTexture,camera,colorUvScale}={}){uniforms.gfx4d_sceneDepth.value=depthTexture;if(colorUvScale)uniforms.gfx4d_colorScale.value.copy(colorUvScale);if(camera){uniforms.gfx4d_inverseProjection.value.copy(camera.projectionMatrixInverse);uniforms.gfx4d_cameraWorld.value.copy(camera.matrixWorld);camera.getWorldPosition(uniforms.gfx4d_eye.value);}return pass;},
-   render(renderer,writeBuffer,readBuffer){if(!uniforms.gfx4d_sceneDepth.value)throw Error('xb4d: fog needs the resolved scene depth texture');const image=uniforms.gfx4d_sceneDepth.value.image,w=image?.width??1,h=image?.height??1;uniforms.gfx4d_depthTexel.value.set(1/w,1/h);const scale=uniforms.gfx4d_depthScale.value;scale.set(Math.floor(scale.x*w)/w,Math.floor(scale.y*h)/h);uniforms.gfx4d_sceneColor.value=readBuffer.texture;renderer.setRenderTarget(pass.renderToScreen?null:writeBuffer);quad.render(renderer);}});
+  Object.assign(pass,{uniforms,material,quad,update,setDistanceFog,info,dispose,wisps,
+   setSceneInputs({depthTexture,camera,colorUvScale}={}){uniforms.gfx4d_sceneDepth.value=depthTexture;if(colorUvScale)uniforms.gfx4d_colorScale.value.copy(colorUvScale);if(camera){uniforms.gfx4d_inverseProjection.value.copy(camera.projectionMatrixInverse);uniforms.gfx4d_cameraWorld.value.copy(camera.matrixWorld);camera.getWorldPosition(uniforms.gfx4d_eye.value);uniforms.gfx4d_orthographic.value=+!!camera.isOrthographicCamera;}return pass;},
+   render(renderer,writeBuffer,readBuffer){
+    if(!uniforms.gfx4d_sceneDepth.value)throw Error('xb4d: fog needs the resolved scene depth texture');
+    const image=uniforms.gfx4d_sceneDepth.value.image,w=image?.width??1,h=image?.height??1;uniforms.gfx4d_depthTexel.value.set(1/w,1/h);
+    const scale=uniforms.gfx4d_depthScale.value,sx=uvScale?.x??uvScale?.[0]??scale.x,sy=uvScale?.y??uvScale?.[1]??scale.y;
+    // The installer refreshes this shared viewport just before composition.
+    // An already integral ratio must survive floating point round-off.
+    scale.set(Math.floor(sx*w+1e-7)/w,Math.floor(sy*h+1e-7)/h);
+    uniforms.gfx4d_sceneColor.value=readBuffer.texture;renderer.setRenderTarget(pass.renderToScreen?null:writeBuffer);quad.render(renderer);
+   }});
  }
  return pass;
 }

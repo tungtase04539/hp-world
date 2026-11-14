@@ -32,7 +32,7 @@ const pins=Object.freeze({
   'js/phone/v2_apps.js':'95bcd8a8b4df912eeb09f26d0904f473d173124f2e9fbcb6f32fbf1cbfa9d3b9',
   'js/lm/index.js':'43daecec4b7a21e32f0ccc1c119415f8d330d2abca5e6d2b53525e13087e80f8',
   'js/lm/registry.js':'474a419c31ca51dfb443a5e87471c81c761d04b249f464e7f2494b0716c1a2c8',
-  'js/lm/idle_build.js':'da85492bbf0adfe27b4eb9236ca4c0a036b4f96a0b4d7f75d56f432143e42dcb',
+  'js/lm/idle_build.js':'9a141ad670310d328546269e8be04afdce936bcfd217b5743b7161c567de67c7',
 });
 const landmarks=Object.freeze(['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam',
   'nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','_dummy','_dummy2'].map(name=>'js/lm/'+name+'.js'));

@@ -18,13 +18,14 @@ const keys={baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station
 const entries=names.map(name=>({name,center:LM_CENTROID[keys[name]||name]||LM[keys[name]||name]||(name==='svd_lachtray'?[727.33,627.805]:null)}));
 
 test('A11: real builders pass both hard totals, per-module limits and actual draw-call limits',()=>{
-  assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000},'APPROACH_CENTRALSTRIP one-time total caps');
+  assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000},'NHAKEN2G owner option A; HVT remains separate');
   const dir=mkdtempSync(path.join(tmpdir(),'a11-budget-'));
   try{
     const out=path.join(dir,'report.json'),r=spawnSync(process.execPath,['tools/lm_check.mjs','--json',out],{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
     assert.equal(r.status,0,r.stdout+'\n'+r.stderr);
     const report=JSON.parse(readFileSync(out,'utf8'));assert.equal(report.tiers.length,2);
     for(const t of report.tiers){assert.equal(t.ok,true);assert.deepEqual(Object.keys(t.modules).sort(),names.slice().sort());
+      assert.equal(t.limit,LM_TOTAL_BUDGETS[t.tier],'checker uses the registry total cap');
       assert.ok(t.total<=LM_TOTAL_BUDGETS[t.tier]);assert.ok(t.hvt.tris>0);assert.equal(t.hvt.countedInLandmarks,false);
       assert.equal(t.total,Object.values(t.modules).reduce((n,m)=>n+m.tris,0));
       for(const [name,b] of Object.entries(LM_BUDGETS)){const m=t.modules[name];assert.ok(m.geometryTris<=b[t.tier],name);assert.ok(m.calls<=b.calls,name);}
