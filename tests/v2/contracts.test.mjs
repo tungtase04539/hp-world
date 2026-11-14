@@ -38,7 +38,7 @@ test('all seven content envelopes, localized text, ids, ranges and zero placemen
 test('shared modules stay pure, frozen exports and no live imports',()=>{
   const root=new URL('../../',import.meta.url),entries=[];
   function scan(dir){
-    for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)){
       if(entry.isDirectory())scan(new URL(entry.name+'/',dir));
       else if(entry.isFile()&&/\.(?:js|mjs)$/.test(entry.name)){
         const file=new URL(entry.name,dir);

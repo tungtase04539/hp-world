@@ -253,7 +253,7 @@ test('NX12 actual shared v2 tree is checked without source execution', async () 
   const { checkPurity } = await import('../../tools/v2/purity_check.mjs');
   const root = new URL('../../', import.meta.url), entries = [], read = new Set();
   function scan(dir) {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       if (e.isDirectory()) scan(new URL(e.name + '/', dir));
       else if (e.isFile() && /\.(?:js|mjs)$/.test(e.name)) entries.push(fileURLToPath(new URL(e.name, dir)).slice(fileURLToPath(root).length).replace(/\\/g,'/'));
     }
