@@ -1,10 +1,12 @@
 // Claude Design, Phố Cảng, self-made. Port of runtime/act3d-textures.js, 31/10.
 import * as THREE from 'three';
-import { GLYPHS, PIECES, side } from '../shared/xiangqi.js';
-// Everything is drawn on a 2D canvas at runtime and wrapped in THREE.CanvasTexture by the caller.
+import { GLYPHS, side } from '../shared/xiangqi.js';
+import XQ_LABELS from '../../content/act3d/xiangqi_labels.json' with {type:'json'};
+import { contentTable, contentText, drawUiText } from '../shared/ui_text.js';
+
+const T = contentTable(XQ_LABELS, 'content/act3d/xiangqi_labels.json');
 // Fonts (all SIL OFL 1.1, already bundled in assets/fonts): 'Noto Serif TC Chess' 900 (14 glyphs),
 // 'Be Vietnam Pro' 700, 'Saira Condensed' 700. Await document.fonts.load(...) before drawing.
-// Spec numbers live in pieces/xiangqi-faces.json and pieces/chess-set.json; keep them in sync.
 
 const SIDE = { red: '#A8261B', black: '#1E1A18' };
 const FACE_WOOD = ['#F1DFB6', '#E8D2A2', '#D9BC86'];
@@ -13,14 +15,14 @@ const LABEL = { red: '#7C0A04', black: '#1E1A18' };
 
 function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-// One xiangqi face. size = texture px; opts: {glyph, side:'red'|'black', vi, label:'han'|'viet'}
 export function drawXiangqiFace(ctx, size, opts) {
+  if (!opts || !FACE_KEYS.includes(opts.piece)) throw new TypeError('xiangqi_piece');
   const R = size / 2, c = R, col = opts.night && opts.side === 'red' ? '#C23A2A' : SIDE[opts.side] || SIDE.red;
   ctx.save();
   const g = ctx.createRadialGradient(c - R * .3, c - R * .35, R * .1, c, c, R);
   g.addColorStop(0, FACE_WOOD[0]); g.addColorStop(.7, FACE_WOOD[1]); g.addColorStop(1, FACE_WOOD[2]);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill(); ctx.save(); ctx.clip();
-  const r = rng(opts.glyph.charCodeAt(0));
+  const r = rng(GLYPHS[opts.piece].charCodeAt(0));
   ctx.strokeStyle = 'rgba(140,100,50,.18)'; ctx.lineWidth = Math.max(1, size / 200);
   for (let i = 0; i < 6; i++) { const y = c - R + R * 2 * (i + .5) / 6 + (r() - .5) * R * .2; ctx.beginPath(); ctx.moveTo(c - R, y); ctx.bezierCurveTo(c - R * .3, y + R * .08, c + R * .3, y - R * .08, c + R, y + (r() - .5) * R * .1); ctx.stroke(); }
   ctx.restore();
@@ -38,13 +40,15 @@ export function drawXiangqiFace(ctx, size, opts) {
     ctx.lineWidth = R * .045;
     ctx.save();
     ctx.translate(c, 0); ctx.scale(.92, 1); ctx.translate(-c, 0);
-    ctx.strokeText(opts.vi, c, c + R * .04, 1.7 * R);
-    ctx.fillText(opts.vi, c, c + R * .04, 1.7 * R);
+    const t = contentText(T, opts.piece.toLowerCase(), 'vi'), y = c + R * .04;
+    drawUiText(ctx, t, c, y, 1.7 * R, {stroke:true});
+    drawUiText(ctx, t, c, y, 1.7 * R);
     ctx.restore();
   } else {
     ctx.font = `900 ${R * 1.02}px "Noto Serif TC Chess", serif`;
-    ctx.strokeText(opts.glyph, c, c + R * .04);
-    ctx.fillText(opts.glyph, c, c + R * .04);
+    const t = contentText(T, [opts.piece, 'han']), y = c + R * .04;
+    drawUiText(ctx, t, c, y, undefined, {stroke:true});
+    drawUiText(ctx, t, c, y);
   }
   if (opts.general) { ctx.strokeStyle='#C9A23A'; ctx.lineWidth=R*.026; ctx.beginPath(); ctx.arc(c,c,R*.985,0,Math.PI*2); ctx.stroke(); }
   ctx.restore();
@@ -148,7 +152,7 @@ export const FACE_KEYS = ['K','A','E','R','C','H','P','k','a','e','r','c','h','p
 export function faceAtlas(tier, labels='han', night=false) {
   const size=tier>=1?1024:512, cell=size/4;
   return canvasTexture('faces:'+size+':'+labels+':'+night,size,size,ctx=>{
-    FACE_KEYS.forEach((key,i)=>{ctx.save();ctx.translate(i%4*cell,Math.floor(i/4)*cell);drawXiangqiFace(ctx,cell,{glyph:GLYPHS[key],vi:PIECES[key.toLowerCase()],side:side(key),label:labels,night,general:key.toLowerCase()==='k'});ctx.restore();});
+    FACE_KEYS.forEach((key,i)=>{ctx.save();ctx.translate(i%4*cell,Math.floor(i/4)*cell);drawXiangqiFace(ctx,cell,{piece:key,side:side(key),label:labels,night,general:key.toLowerCase()==='k'});ctx.restore();});
   });
 }
 export function stoneTexture(tier) { const w=tier>=2?1024:512;return canvasTexture('stone:'+w,w,Math.round(w*.95/1.2),drawXiangqiBoard); }
