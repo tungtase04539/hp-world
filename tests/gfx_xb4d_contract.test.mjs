@@ -57,5 +57,5 @@ test('XB4d installer registers chunks before warming, preserves diagnostics and 
 test('XB4d T1 fog samples the same live light-grid colour at river mid-height',()=>{
  const shared={gfx4c_static:{value:null},gfx4c_night:{value:1}},fog=createFog2Pass({profile:'T1',lightGrid:{uniforms:shared}}),patch=fog.riverFogVertexPatch;
  const shader={vertexShader:ShaderLib.standard.vertexShader,fragmentShader:ShaderLib.standard.fragmentShader,uniforms:{}};patch.transform(shader);
- assert.equal(shader.uniforms.gfx4c_static,shared.gfx4c_static);assert.equal(shader.uniforms.gfx4c_night,shared.gfx4c_night);assert.match(shader.vertexShader,/gfx4d_vertexFogColor=mix\(gfx4d_vertexFogColor,gfx4d_lamp,gfx4d_fogNight\)/);assert.match(shader.vertexShader,/gfx4d_waterLevel\+gfx4d_coreTop\*0\.5/);fog.dispose();
+ assert.equal(shader.uniforms.gfx4c_static,shared.gfx4c_static);assert.equal(shader.uniforms.gfx4c_night,shared.gfx4c_night);assert.match(shader.vertexShader,/gfx4d_vertexFogColor=mix\(gfx4d_vertexFogColor,gfx4d_lamp,gfx4d_fogNight\)/);assert.match(shader.vertexShader,/gfx4d_waterLevelAt\(gfx4d_world\.xz\)\+gfx4d_coreTop\*0\.5/);fog.dispose();
 });

@@ -58,6 +58,35 @@ export function extendShoreDistance(source) {
  const texture=new DataTexture(out,w,h,RGBAFormat,UnsignedByteType);texture.minFilter=texture.magFilter=LinearFilter;texture.generateMipmaps=false;texture.needsUpdate=true;texture.name='gfx4d extended shore distance';return texture;
 }
 
+/** Extend the nearest water surface across its banks, without changing the
+ * shore distance/lake channels or importing terrain into the weather package.
+ * Alpha stores a normalized regional datum; its range remains in metres. */
+function bindWaterDatum(shore,source,waterLevelAt) {
+ const {width:w,height:h,data}=shore.image,n=w*h,src=source.image.data,channels=src.length/n,nearest=new Int32Array(n).fill(-1),levels=new Float32Array(n);
+ let low=Infinity,high=-Infinity;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x;if(src[i*channels]<128)continue;
+  const level=waterLevelAt(((x+.5)/w-.5)*4096,((y+.5)/h-.5)*4096);
+  if(!Number.isFinite(level))throw new RangeError('Expected finite regional water height');
+  levels[i]=level;nearest[i]=i;low=Math.min(low,level);high=Math.max(high,level);
+ }
+ if(low===Infinity)return [0,0];
+ // Two raster sweeps propagate nearest surface labels, not the height of dry
+ // terrain (which would otherwise pull the datum back to zero at the bank).
+ for(const forward of [true,false])for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+  const x=forward?col:w-1-col,y=forward?row:h-1-row,i=y*w+x;
+  let best=nearest[i],distance=best<0?Infinity:((best%w-x)*4096/w)**2+((Math.floor(best/w)-y)*4096/h)**2;
+  for(const [dx,dy]of (forward?[[-1,0],[-1,-1],[0,-1],[1,-1]]:[[1,0],[1,1],[0,1],[-1,1]])){
+   if(x+dx<0||x+dx>=w||y+dy<0||y+dy>=h)continue;const at=nearest[i+dy*w+dx];if(at<0)continue;
+   const d=((at%w-x)*4096/w)**2+((Math.floor(at/w)-y)*4096/h)**2;if(d<distance){best=at;distance=d;}
+  }
+  nearest[i]=best;
+ }
+ const span=high-low;
+ for(let i=0;i<n;i++)data[i*4+3]=span?Math.round(255*clamp((levels[nearest[i]]-low)/span)):0;
+ shore.needsUpdate=true;return [low,span];
+}
+
 export const FOG_GLSL=/* glsl */`
 uniform sampler2D gfx4d_shore;
 uniform float gfx4d_hasShore;
@@ -67,6 +96,7 @@ uniform float gfx4d_coreTop;
 uniform float gfx4d_fadeTop;
 uniform float gfx4d_inlandZero;
 uniform float gfx4d_waterLevel;
+uniform float gfx4d_waterSpan;
 uniform float gfx4d_cityCore;
 uniform vec3 gfx4d_fogColor;
 uniform vec3 gfx4d_fogDrift;
@@ -94,12 +124,17 @@ vec2 gfx4d_shoreAt(vec2 gfx4d_xz){
  vec4 gfx4d_encoded=texture2D(gfx4d_shore,gfx4d_xz/4096.0+0.5);
  return vec2((gfx4d_encoded.r*65280.0+gfx4d_encoded.b*255.0)/8.0-4096.0,gfx4d_encoded.g);
 }
+float gfx4d_waterLevelAt(vec2 gfx4d_xz){
+ if(gfx4d_hasShore<0.5||any(greaterThan(abs(gfx4d_xz),vec2(2048.0))))return gfx4d_waterLevel;
+ return gfx4d_waterLevel+texture2D(gfx4d_shore,gfx4d_xz/4096.0+0.5).a*gfx4d_waterSpan;
+}
 float gfx4d_noiseHash(vec2 gfx4d_p){return fract(sin(dot(gfx4d_p,vec2(127.1,311.7)))*43758.5453);}
 float gfx4d_fogNoiseAt(vec2 gfx4d_p){vec2 gfx4d_i=floor(gfx4d_p),gfx4d_f=fract(gfx4d_p);gfx4d_f=gfx4d_f*gfx4d_f*(3.0-2.0*gfx4d_f);return mix(mix(gfx4d_noiseHash(gfx4d_i),gfx4d_noiseHash(gfx4d_i+vec2(1.0,0.0)),gfx4d_f.x),mix(gfx4d_noiseHash(gfx4d_i+vec2(0.0,1.0)),gfx4d_noiseHash(gfx4d_i+1.0),gfx4d_f.x),gfx4d_f.y);}
 float gfx4d_fogFactor(vec3 gfx4d_eye,vec3 gfx4d_world){
  vec2 gfx4d_shoreValue=gfx4d_shoreAt(gfx4d_world.xz);
  float gfx4d_distance=length(gfx4d_world-gfx4d_eye);
- float gfx4d_river=gfx4d_integral(gfx4d_eye.y-gfx4d_waterLevel,gfx4d_world.y-gfx4d_waterLevel,gfx4d_distance,gfx4d_fogCore)*gfx4d_inland(gfx4d_shoreValue.x,gfx4d_shoreValue.y)*gfx4d_fogAmount;
+ float gfx4d_datum=gfx4d_waterLevelAt(gfx4d_world.xz);
+ float gfx4d_river=gfx4d_integral(gfx4d_eye.y-gfx4d_datum,gfx4d_world.y-gfx4d_datum,gfx4d_distance,gfx4d_fogCore)*gfx4d_inland(gfx4d_shoreValue.x,gfx4d_shoreValue.y)*gfx4d_fogAmount;
  vec2 gfx4d_moving=gfx4d_world.xz-gfx4d_fogDrift.xy;
  float gfx4d_noise=0.5*(gfx4d_fogNoiseAt(gfx4d_moving/25.0+gfx4d_fogDrift.z)+gfx4d_fogNoiseAt(gfx4d_moving/70.0-gfx4d_fogDrift.z));
  // PROVISIONAL (XB10/XH1): ±15% optical-depth modulation, no change to the mean density.
@@ -133,7 +168,7 @@ void main(){
  vec3 gfx4d_rayEye=gfx4d_orthographic>0.5?(gfx4d_cameraWorld*vec4(gfx4d_view.xy,0.0,1.0)).xyz:gfx4d_eye;
  float gfx4d_factor=gfx4d_depth<1.0?gfx4d_fogFactor(gfx4d_rayEye,gfx4d_world):0.0;
  vec3 gfx4d_color=gfx4d_fogColor;
- ${grid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_world.x,gfx4d_waterLevel+gfx4d_coreTop*0.5,gfx4d_world.z),vec3(0.0,1.0,0.0));gfx4d_color=mix(gfx4d_color,gfx4d_lamp,gfx4d_fogNight);}':''}
+ ${grid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_world.x,gfx4d_waterLevelAt(gfx4d_world.xz)+gfx4d_coreTop*0.5,gfx4d_world.z),vec3(0.0,1.0,0.0));gfx4d_color=mix(gfx4d_color,gfx4d_lamp,gfx4d_fogNight);}':''}
  vec4 gfx4d_source=texture2D(gfx4d_sceneColor,gfx4d_uv*gfx4d_colorScale);
  gl_FragColor=gfx4d_debugFog>0.5?vec4(vec3(gfx4d_factor),1.0):vec4(mix(gfx4d_source.rgb,gfx4d_color,gfx4d_factor),gfx4d_source.a);
 }
@@ -158,7 +193,7 @@ vec4 gfx4d_world=vec4(transformed,1.0);
 #endif
 gfx4d_world=modelMatrix*gfx4d_world;
 vec3 gfx4d_vertexFogColor=gfx4d_fogColor;
-${lightGrid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_world.x,gfx4d_waterLevel+gfx4d_coreTop*0.5,gfx4d_world.z),vec3(0.0,1.0,0.0));gfx4d_vertexFogColor=mix(gfx4d_vertexFogColor,gfx4d_lamp,gfx4d_fogNight);}':''}
+${lightGrid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_world.x,gfx4d_waterLevelAt(gfx4d_world.xz)+gfx4d_coreTop*0.5,gfx4d_world.z),vec3(0.0,1.0,0.0));gfx4d_vertexFogColor=mix(gfx4d_vertexFogColor,gfx4d_lamp,gfx4d_fogNight);}':''}
 vec3 gfx4d_rayEye=cameraPosition;
 if(isOrthographic){
  float gfx4d_viewZ=(viewMatrix*gfx4d_world).z;
@@ -210,7 +245,7 @@ void main(){
  float gfx4d_noise=0.5*(gfx4d_fogNoiseAt(gfx4d_moving/25.0+gfx4d_fogDrift.z)+gfx4d_fogNoiseAt(gfx4d_moving/70.0-gfx4d_fogDrift.z));
  float gfx4d_alpha=(1.0-exp(-gfx4d_fogCore*6.0))*gfx4d_fogAmount*gfx4d_soft*gfx4d_wispFade*mix(0.85,1.15,gfx4d_noise);
  vec3 gfx4d_color=gfx4d_fogColor;
- ${lightGrid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_wispWorld.x,gfx4d_waterLevel+gfx4d_coreTop*0.5,gfx4d_wispWorld.z),vec3(0.0,1.0,0.0));gfx4d_color=mix(gfx4d_color,gfx4d_lamp,gfx4d_fogNight);}':''}
+ ${lightGrid?'if(gfx4d_fogNight>0.0){vec3 gfx4d_lamp=gfx4c_grid(vec3(gfx4d_wispWorld.x,gfx4d_waterLevelAt(gfx4d_wispWorld.xz)+gfx4d_coreTop*0.5,gfx4d_wispWorld.z),vec3(0.0,1.0,0.0));gfx4d_color=mix(gfx4d_color,gfx4d_lamp,gfx4d_fogNight);}':''}
  gfx4d_wispOut=vec4(gfx4d_color,gfx4d_alpha);
 }`});
  const object=new InstancedMesh(new PlaneGeometry(30,6),material,cap);object.frustumCulled=false;object.name='gfx4d river fog wisps';object.count=0;
@@ -233,29 +268,49 @@ void main(){
   }
   // Bin traversal changes encounter order; restore the original stable distance ties.
   candidates.sort((a,b)=>a.d-b.d||a.index-b.index);
-  for(const candidate of candidates){const p=banks[candidate.index];if(chosen.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<200/cap))continue;chosen.push(p);if(chosen.length===cap)break;}object.count=chosen.length;chosen.forEach((p,i)=>{matrix.makeRotationY(p.angle);matrix.setPosition(p.x,3,p.z);object.setMatrixAt(i,matrix);});object.instanceMatrix.needsUpdate=true;
+  for(const candidate of candidates){const p=banks[candidate.index];if(chosen.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<200/cap))continue;chosen.push(p);if(chosen.length===cap)break;}object.count=chosen.length;chosen.forEach((p,i)=>{const x=Math.max(0,Math.min(image.width-1,Math.floor((p.x/4096+.5)*image.width))),y=Math.max(0,Math.min(image.height-1,Math.floor((p.z/4096+.5)*image.height))),datum=uniforms.gfx4d_waterLevel.value+image.data[(y*image.width+x)*4+3]/255*uniforms.gfx4d_waterSpan.value;matrix.makeRotationY(p.angle);matrix.setPosition(p.x,3+datum,p.z);object.setMatrixAt(i,matrix);});object.instanceMatrix.needsUpdate=true;
  }
- return {object,material,update,dispose(){bankBins.clear();banks.length=0;object.geometry.dispose();material.dispose();object.dispose();}};
+ return {object,material,update,invalidate(){lastX=Infinity;lastZ=Infinity;},dispose(){bankBins.clear();banks.length=0;object.geometry.dispose();material.dispose();object.dispose();}};
 }
 
 export function createFog2Pass({profile,shoreTexture,uvScale,lightGrid}={}) {
  profile=typeof profile==='string'?profile:profile?.id??'T0';if(profile==='T0')return null;
  const shore=extendShoreDistance(shoreTexture),empty=shore??new DataTexture(new Uint8Array([255,0,255,255]),1,1);empty.needsUpdate=true;
- const uniforms={gfx4d_shore:{value:empty},gfx4d_hasShore:{value:+!!shore},gfx4d_fogAmount:{value:0},gfx4d_fogCore:{value:.035},gfx4d_coreTop:{value:4},gfx4d_fadeTop:{value:11},gfx4d_inlandZero:{value:70},gfx4d_waterLevel:{value:0},gfx4d_cityCore:{value:0},gfx4d_fogColor:{value:new Vector3(...WEATHER_DATA.riverFog.colors.day)},gfx4d_fogDrift:{value:new Vector3()},gfx4d_fogNoise:{value:1},gfx4d_fogNight:{value:0}};
+ const uniforms={gfx4d_shore:{value:empty},gfx4d_hasShore:{value:+!!shore},gfx4d_fogAmount:{value:0},gfx4d_fogCore:{value:.035},gfx4d_coreTop:{value:4},gfx4d_fadeTop:{value:11},gfx4d_inlandZero:{value:70},gfx4d_waterLevel:{value:0},gfx4d_waterSpan:{value:0},gfx4d_cityCore:{value:0},gfx4d_fogColor:{value:new Vector3(...WEATHER_DATA.riverFog.colors.day)},gfx4d_fogDrift:{value:new Vector3()},gfx4d_fogNoise:{value:1},gfx4d_fogNight:{value:0}};
  Object.assign(uniforms,lightGrid?.uniforms??{});
  const patch=profile==='T1'?vertexPatch(uniforms,lightGrid):null;
- let elapsed=0,disposed=false,distanceFogDensity=null,clearAirBase=.00075,cityWeight=0;
+ let elapsed=0,disposed=false,distanceFogDensity=null,clearAirBase=.00075,cityWeight=0,waterSampler=null;
+ const paletteColor=new Vector3(...WEATHER_DATA.riverFog.colors.day),distanceFogColor=new Vector3();let hasDistanceColor=false;
+ const luminance=v=>.2126*v.x+.7152*v.y+.0722*v.z;
+ function syncColor(){
+  // Both extinction terms describe the same lit air. XD6 supplies its linear
+  // tint; the scene's horizon supplies its current radiance. Feeding a fixed
+  // display-bright palette into an adapted dawn scene overlights near props.
+  const scale=hasDistanceColor?luminance(distanceFogColor)/Math.max(1e-12,luminance(paletteColor)):1;
+  uniforms.gfx4d_fogColor.value.copy(paletteColor).multiplyScalar(scale);
+ }
+ function setWaterLevelAt(sample){
+  if(typeof sample!=='function')throw new TypeError('Expected regional water sampler');
+  if(!shore||sample===waterSampler)return;
+  const [low,span]=bindWaterDatum(shore,shoreTexture,sample);
+  uniforms.gfx4d_waterLevel.value=low;uniforms.gfx4d_waterSpan.value=span;waterSampler=sample;wisps?.invalidate();
+ }
  function syncCity(){
   const density=distanceFogDensity??clearAirBase*WEATHER_DATA.weather.fog.fog.densityMul;
   uniforms.gfx4d_cityCore.value=cityWeight*Math.max(0,(Math.log(50)-(density*120)**2)/120);
  }
  // XB4's scene fog already includes time-of-day and near-view factors. Use
  // its actual optical depth, rather than subtracting a second base estimate.
- function setDistanceFog(density){
+ function setDistanceFog(density,color){
   if(!Number.isFinite(density)||density<0)throw new RangeError('Expected finite nonnegative scene fog density');
   distanceFogDensity=density;syncCity();
+  if(color){
+   const rgb=[color.r??color.x??color[0],color.g??color.y??color[1],color.b??color.z??color[2]];
+   if(!rgb.every(v=>Number.isFinite(v)&&v>=0))throw new RangeError('Expected finite nonnegative linear fog colour');
+   distanceFogColor.fromArray(rgb);hasDistanceColor=true;syncColor();
+  }
  }
- if(patch)patch.setDistanceFog=setDistanceFog;
+ if(patch)Object.assign(patch,{setDistanceFog,setWaterLevelAt});
  const wisps=createWisps(profile,uniforms,shore,lightGrid);
  function update(frame={}) {
   const w=frame.weather??{},d=WEATHER_DATA.riverFog,state=w.state??'clear',from=WEATHER_DATA.weather[w.from]?w.from:state;
@@ -273,8 +328,8 @@ export function createFog2Pass({profile,shoreTexture,uvScale,lightGrid}={}) {
   uniforms.gfx4d_fogNight.value=clamp(frame.night??0);
   const c=d.colors,el=frame.sunEl??45,rising=frame.rising??(frame.hours??12)<12;
   // PROVISIONAL (XB10/XH1): palette bands at -2°/8°; XD6 gives colours without blend boundaries.
-  const color=rising?(el<-2?c.predawn:el<8?c.sunriseTopLit:c.day):(el<8?c.dusk:c.day);uniforms.gfx4d_fogColor.value.set(...color);
-  const dt=Math.max(0,frame.realDt??frame.dt??0);elapsed+=dt;
+  const color=rising?(el<-2?c.predawn:el<8?c.sunriseTopLit:c.day):(el<8?c.dusk:c.day);paletteColor.set(...color);syncColor();
+  const dt=frame.timefreeze?0:Math.max(0,frame.realDt??frame.dt??0);elapsed+=dt;
   // XD6 §3: wind FROM 135° in summer, 45° in winter/cold, otherwise 90°.
   // +X east/+Z south: a from-bearing advects toward (-sin(a),cos(a)).
   const bearing=(w.state==='cold'||w.season==='winter'?45:w.season==='summer'?135:90)*Math.PI/180;
@@ -286,12 +341,12 @@ export function createFog2Pass({profile,shoreTexture,uvScale,lightGrid}={}) {
   return amount;
  }
  function dispose(){if(disposed)return;disposed=true;empty.dispose();wisps?.dispose();pass.material?.dispose();pass.quad?.dispose();}
- const info=()=>({profile,pass:!patch,vertexTint:!!patch,amount:uniforms.gfx4d_fogAmount.value,shoreEncoding:shore?'extended 16-bit metres/8':'absent',waterLevel:uniforms.gfx4d_waterLevel.value,wisps:wisps?.object.count??0,cityCore:uniforms.gfx4d_cityCore.value,drawCalls:patch?0:1});
- const pass=patch?{enabled:false,riverFogVertexPatch:patch,uniforms,update,setDistanceFog,info,dispose}:new Pass();
+ const info=()=>({profile,pass:!patch,vertexTint:!!patch,amount:uniforms.gfx4d_fogAmount.value,shoreEncoding:shore?'extended 16-bit metres/8':'absent',waterLevel:uniforms.gfx4d_waterLevel.value,waterSpan:uniforms.gfx4d_waterSpan.value,regionalDatum:!!waterSampler,wisps:wisps?.object.count??0,cityCore:uniforms.gfx4d_cityCore.value,drawCalls:patch?0:1});
+ const pass=patch?{enabled:false,riverFogVertexPatch:patch,uniforms,update,setDistanceFog,setWaterLevelAt,info,dispose}:new Pass();
  if(!patch){
   Object.assign(uniforms,lightGrid?.uniforms??{},{gfx4d_sceneColor:{value:null},gfx4d_sceneDepth:{value:null},gfx4d_depthScale:{value:new Vector2(uvScale?.x??uvScale?.[0]??1,uvScale?.y??uvScale?.[1]??1)},gfx4d_depthTexel:{value:new Vector2(1,1)},gfx4d_colorScale:{value:new Vector2(1,1)},gfx4d_inverseProjection:{value:new Matrix4()},gfx4d_cameraWorld:{value:new Matrix4()},gfx4d_eye:{value:new Vector3()},gfx4d_orthographic:{value:0},gfx4d_debugFog:{value:0}});
   const material=new ShaderMaterial({vertexShader:VS,fragmentShader:fragment(!!lightGrid),uniforms,defines:{GFX4C_SPEC:0},depthTest:false,depthWrite:false,toneMapped:false}),quad=new FullScreenQuad(material);
-  Object.assign(pass,{uniforms,material,quad,update,setDistanceFog,info,dispose,wisps,
+  Object.assign(pass,{uniforms,material,quad,update,setDistanceFog,setWaterLevelAt,info,dispose,wisps,
    setSceneInputs({depthTexture,camera,colorUvScale}={}){uniforms.gfx4d_sceneDepth.value=depthTexture;if(colorUvScale)uniforms.gfx4d_colorScale.value.copy(colorUvScale);if(camera){uniforms.gfx4d_inverseProjection.value.copy(camera.projectionMatrixInverse);uniforms.gfx4d_cameraWorld.value.copy(camera.matrixWorld);camera.getWorldPosition(uniforms.gfx4d_eye.value);uniforms.gfx4d_orthographic.value=+!!camera.isOrthographicCamera;}return pass;},
    render(renderer,writeBuffer,readBuffer){
     if(!uniforms.gfx4d_sceneDepth.value)throw Error('xb4d: fog needs the resolved scene depth texture');
