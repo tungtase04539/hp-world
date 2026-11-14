@@ -74,6 +74,8 @@ test('NPCQBpin3 pins approved set B', () => {
   assert.ok(gitHas(B + '^{commit}', root), 'published B must exist locally; no fetch or environment skip');
 });
 test('NPCQBpin3 all 48 published blobs preserve approved bytes, triangles, rig, clips and images', async () => {
+  let sharp;
+  try { sharp = getSharp(); } catch (e) { assert.fail('sharp is required for this test (install it in server/node_modules or the repo root): ' + e.message); }
   assert.equal(published.length, 48);
   assert.equal(new Set(published.map(row => row[0])).size, 48);
   for (const [path, length, sha, tris, fullSha, maps] of published) {
@@ -87,7 +89,7 @@ test('NPCQBpin3 all 48 published blobs preserve approved bytes, triangles, rig, 
     assert.ok(rig.skins > 0 && rig.nodes > 0, path + ' skin/IBM/clip identity');
     for (const [image, width, height, mime, imageSha] of maps) {
       assert.equal(g.json.images[image].mimeType, mime, path + ' image MIME');
-      const imageData = imageBytes(g, image), metadata = await getSharp()(imageData).metadata();
+      const imageData = imageBytes(g, image), metadata = await sharp(imageData).metadata();
       assert.equal(hash(imageData), imageSha, path + ' image bytes');
       assert.equal(metadata.width, width, path); assert.equal(metadata.height, height, path);
     }
