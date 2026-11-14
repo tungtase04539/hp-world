@@ -333,7 +333,7 @@ export default {
       const fx=x0+2+(L-4)*i/9,fy=RT+2.4,fz=zf+.1;
       B.mat('flat').color(0xb7b8ad);B.box(fx,RT+1.2,fz,.028,2.4,.028);
       const q=[[fx,fy,fz],[fx+.85,fy-.12,fz+.08],[fx+.85,fy-.70,fz+.08],[fx,fy-.58,fz]];
-      B.color(0xbc242a);B.quad(...q);B.quad(...[...q].reverse());
+      B.color(0xbc242a);B.quad(...q.map(p=>[p[0],p[1],p[2]+.002]));B.quad(...q.map(p=>[p[0],p[1],p[2]-.002]).reverse());
       const P=Array.from({length:10},(_,j)=>{const a=Math.PI/2+j*Math.PI/5,r=j%2?.062:.16;return [fx+.42+r*Math.cos(a),fy-.36+r*Math.sin(a),fz+.08*(.42+r*Math.cos(a))/.85+.004];});
       B.color(0xf6d65e);
       const stars=k.THREE.ShapeUtils.triangulateShape(P.map(p=>new k.THREE.Vector2(p[0],p[1])),[]);

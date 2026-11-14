@@ -49,7 +49,7 @@ export function centralstripPlan() {
   // NHAKEN2 owns the pavilion, all six steps, palms and both approaches.
   exclusions.push(circle(475,-153,28));
   return {version:1,bounds:[...BOUNDS],parcels,exclusions,trees:rows,
-    fuel:{x:220,z:35.1,width:12,length:25,height:5.05,supports:12,pumps:12,driveways:[20.1,50.1],drivewayWidth:4},
+    fuel:{x:220,z:35.1,width:12,length:25,height:4.78,supports:12,pumps:12,driveways:[20.1,50.1],drivewayWidth:4},
     ornamental:[[-210,189],[-182,192],[-265,201],[-291,213]],
     tall:[[345,-60],[369,-92],[401,-116],[-121,152]],
     shelter:{id:'stop.k1.nha_hat_lon.prop',x:-31.74,z:19.58,yaw:-1.52,width:4,depth:1.6},
@@ -193,7 +193,7 @@ export function buildCentralStrip(scene,{world,groundHeightNoDeck,addCollider,pl
   for(const z of [-15,15])part('fuel_driveway',()=>B.mat('stucco').color(0xb4b6b2).box(-10.5,.045,z,4,.08,7));
   // The white soffit is a separate lower slab, rather than a dark fascia box
   // covering its entire underside as in the legacy model.
-  part('fuel_canopy',()=>{B.mat('stucco').color(0x253c59).box(0,5.05,0,12,.32,25);B.color(0xf1f0e9).box(0,4.855,0,11.9,.07,24.9);});
+  part('fuel_canopy',()=>{B.mat('stucco').color(0x253c59).box(0,fuel.height,0,12,.32,25);B.color(0xf1f0e9).box(0,fuel.height-.195,0,11.9,.07,24.9);});
   for(const x of [-5.1,5.1])for(let i=0;i<6;i++) {
     const z=-10.5+i*4.2;
     part('fuel_support',()=>{B.mat('stucco').color(0xf0ede5).box(x,2.28,z,.26,4.55,.26,{skip:['bottom']});B.color(0xbd6737).box(x,1.5,z,.27,3,.27,{skip:['bottom']});});
@@ -203,7 +203,7 @@ export function buildCentralStrip(scene,{world,groundHeightNoDeck,addCollider,pl
     part('fuel_pump',()=>{B.mat('stucco').color(0xe8e9e4).box(px,1.05,z,.72,1.6,.7);B.color(0x283640).box(px,1.55,z,.74,.42,.72);B.color(0x161d22).box(px+.39,1.15,z,.05,.8,.06);});
     addCollider(fuel.x+px,fuel.z+z,.48);
   }
-  part('fuel_sign',()=>{B.use('strip_sign',signMaterial('XĂNG DẦU',{w:512,h:64,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,4.99,0).rotateY(-Math.PI/2);B.quad([-3,.0,0],[3,.0,0],[3,.5,0],[-3,.5,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
+  part('fuel_sign',()=>{B.use('strip_sign',signMaterial('XĂNG DẦU',{w:512,h:64,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,fuel.height-.06,0).rotateY(-Math.PI/2);B.quad([-3,.0,0],[3,.0,0],[3,.5,0],[-3,.5,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
   B.pop();
   const sphere=(x,y,z,r)=>{
     const g=new THREE.IcosahedronGeometry(r,HI?1:0),p=g.attributes.position;

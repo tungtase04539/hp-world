@@ -1993,7 +1993,7 @@ export async function buildWorld(scene, prog = () => {}) {
   // CENTRALSTRIP keeps the reviewed source-line allocation of this retired
   // fuel block; no sign approval or policy pin is changed.
   // The single late producer owns all of the following:
-  //   12 x 25 m canopy at (220,35.1); white soffit at 4.82 m.
+  //   12 x 25 m canopy at (220,35.1); white soffit at 4.55 m.
   //   Six slim support pairs and six pump pairs.
   //   Two 4 m driveways and a concrete open apron.
   //   A single generic public fuel inscription through the kit helper.
