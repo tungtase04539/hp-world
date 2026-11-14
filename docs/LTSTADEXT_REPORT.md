@@ -28,11 +28,19 @@ At local `(188,84.7) → (176,84.7)`, both tiers cover all 50 samples with floor
 
 `item3-geometry-final.tap` and `item3-geometry-preload-final.tap`: 7/7 pass each. `item3-corridor-base.tap`: both expected BASE failures show 37 missing floor samples, plus the old T3 wall. Controls remove actual floor indices and add an actual mesh wall without any collider: both are rejected. `corridor-geometry-T*.json`, `corridor-world.json` and `corridor-world.log` retain raw results. No suppress recipe, 3/10 fixture or protected collision source changed.
 
+## Checkpoint 4 — T1 contact waiver
+
+PASS for the explicitly permitted documented waiver and preservation contract; absolute T1 foot contact remains FAIL. Independent BASE/final sweeps each visit all 14,244 slots, 28,488 foot points and 28,488 standing/seated envelopes per tier. Both have exactly 2,352 T1 triangle-coverage misses, signature `a106aa14`, zero descriptor/deck height error and zero exterior body clips. T3 has zero misses and passes absolutely. The T1 result retains `pass:false` in the raw evidence.
+
+The misses are inherited curved NW/SE terrace chord coverage, away from the exterior work. This job chooses the permitted waiver: adding floor patches or changing terrace tessellation would consume the locked raw triangle ledger and change the bowl's rendered surface, while moving seat/deck descriptors would violate their frozen contract. A coordinated terrace-mesh repair should address it; no absolute contact success is inferred from unchanged hashes. No kit, descriptor or registry workaround is made.
+
+`preservation.json` proves protected source byte equality, exact BASE/final descriptor equality and the task pin `210745fd2d03ddf66e0649936ba91be5a87a1dd042168c7c6608f68f150bc03b`. The combined camera/terrace/seat/zone regression pin remains `cac37d24e4554c3651de1ac60df20d586a94b37a75c6c10c308cb8a7b45c9f99`. `base-contact/foot-seats-T*.json` and `foot-seats-T*.json` retain the independent measurements. The exact 3,577 /14,899 ledger, five buckets, margin 81 and unchanged suppress recipe are verified by Node geometry gates and native rendering.
+
 ## Remaining checkpoints
 
 - Photo-match modelling delivered; all-view visible ties and A5 acceptance remain FAIL and will be tabulated.
 - Route-clear portico corridor delivered; absolute retained street-entry obstruction remains FAIL.
-- T1 contact: inherited 2,352 misses/signature `a106aa14`; justified waiver and final preservation checks pending.
+- T1 permitted waiver documented; absolute inherited contact failure remains visible in raw evidence.
 - Required regression selector: plan requested FULL because the survey fixture has 68 readers. Full suite is forbidden. Per-file dependency/name fallback plus named landmark regressions is prepared; final TEST_SELECT result pending.
 
 No push, deployment, restart, install, network fetch, credentials, sudo or child agents. No KNOWLEDGE, kit, registry, index, world or NX142 edits. No committed GLB or photo textures. This interim report is mirrored to E/LTSTADEXTG_REPORT.md and E/LTSTADEXTG2_REPORT.md.
