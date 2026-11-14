@@ -79,7 +79,7 @@ test('RGCLEAN3k exact frozen rows reject every missing, duplicate, changed and a
 
 test('RGCLEAN3k restoring EACH of the seven owned expression paths fails the unchanged release checker',()=>{
  const mutations=[
-  [family[0],"drawUiText(ctx,uiSlice(uiJoin([value]),offset,offset+line.length),","ctx.fillText(line,","line"],
+  [family[0],"drawUiText(ctx,item,","ctx.fillText(line,","line"],
   [family[1],"kit.sign([1.5,.35])","kit.sign([p.x,1.5,p.z],[1.5,.35])","[p.x,1.5,p.z]"],
   [family[2],"kit.sign([.22,.22])","kit.sign([x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22])","[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch]"],
   ...["left?[.24,p[1],mid]:[mid,p[1],.24]","[u1-u0,y1-y0]","left?{ry:90}:{}","{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'}"].map(expression=>[family[2],"const text=contentText(LOBBY_TEXT,prop)","kit.sign("+expression+");const text=contentText(LOBBY_TEXT,prop)",expression]),
@@ -212,7 +212,13 @@ test('RGCLEAN3k legacy raw and real UiText APIs share geometry, metadata, slot c
   }
   assert.deepEqual(a.labels,b.labels);assert.deepEqual(a.labels,c.labels);assert.deepEqual(a.labels,['Lịch diễn\nNhà hát lớn']);
   assert.equal(a.material('decal'),a.material('decal'));assert.equal(a.material('wood'),a.material('wood'));
-  for(const raw of ['unregistered authored caption','NQSCHOOL',{},42])assert.throws(()=>a.label(raw),TypeError);
+  const before=dom.log.length,raw='Hải An\n\nAnh Nam\n';a.label(raw);
+  assert.deepEqual(dom.log.slice(before).filter(row=>row.op==='fillText').map(row=>row.args[0]),['Hải An','Anh Nam']);
+  assert.equal(a.labels.at(-1),raw);
+  const count=dom.log.filter(row=>row.op==='fillText').length;
+  for(const refused of ['NQSCHOOL',BRAND_WATCH.find(token=>/^[A-Z]{4,}$/.test(token))])a.label(refused);
+  assert.equal(dom.log.filter(row=>row.op==='fillText').length,count,'refused generic lines keep blank slots');
+  a.label(42);assert.equal(a.labels.at(-1),'42');
   assert.equal(stallPlate('cs-1A-07','Anh Nam'),'1A-07\nAnh Nam');
  }finally{for(const kit of [a,b,c])kit.dispose();globalThis.document=old;}
 });
@@ -254,7 +260,7 @@ test('RGCLEAN3k detached VM fixtures bind real UiText imports, tables and scene 
 });
 
 test('RGCLEAN3k real UiText runtime rejects a plain callback line at the actual mutated paint site',async()=>{
- const source=read(family[0]).replace('uiSlice(uiJoin([value]),offset,offset+line.length)','line');
+ const source=read(family[0]).replace('drawUiText(ctx,item,','drawUiText(ctx,line,');
  assert.notEqual(source,read(family[0]));
  const module=await sourceModule(family[0],source),dom=recordingDocument(),old=globalThis.document;globalThis.document=dom.document;
  const kit=module.createKit(M,1),table=contentTable(JSON.parse(read(tablePath)),tablePath);
