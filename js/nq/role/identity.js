@@ -1,27 +1,21 @@
 import {NQ_EVENT, STORAGE_KEYS} from '../contract.js';
+import policyJson from '../../../content/nq/name_policy.json' with {type:'json'};
+import boardJson from '../../../content/nq/board_templates.json' with {type:'json'};
+import {compileNamePolicy, parseName} from '../../shared/person_name.js';
+import {parseKhoa as parseSchoolKhoa} from '../../shared/school_year.js';
+import {checkBoardText} from '../../shared/board_text.js';
+
+export const NQ_RULES = Object.freeze({founded:1920,gradeSpan:3,firstGrade:10,yearStart:'09-05',gradFrom:'06-01',maxAgeYears:90,
+  legacySpan:Object.freeze({before:1956,min:2,max:4})});
+export const NAME_POLICY = compileNamePolicy(policyJson);
+const defaultModerate = s => checkBoardText(s,{freeSay:true,schoolNames:boardJson.schoolNames});
 
 export const NQ18_EVENT_TYPES = Object.freeze({role_set:'role_set', role_task:'role_task'});
 const roles = new Set(['student', 'alumni', 'guest']);
 const fail = code => ({ok:false, code});
 
-export function parseKhoa(input, nowMs, role) {
-  if (!roles.has(role)) return fail('role');
-  if (role === 'guest') return {ok:true};
-  if (input === undefined) input = '';
-  if (typeof input !== 'string') return fail('format');
-  const text = input.trim();
-  if (!text) return {ok:true};
-  const match = /^(\d{4})\s*[–-]\s*(\d{4})$/.exec(text);
-  if (!match) return fail('format');
-  const date = new Date(nowMs + 7 * 3600000), year = date.getUTCFullYear();
-  if (!Number.isFinite(nowMs) || !Number.isFinite(year)) return fail('invalid_time');
-  const start = Number(match[1]), end = Number(match[2]);
-  const schoolEnd = date.getUTCMonth() >= 5 ? year + 1 : year;
-  if (start < 1920 || start > year) return fail('range');
-  if (end - start < 2 || end - start > 4) return fail('length');
-  if (role === 'student' && end < schoolEnd) return fail('past');
-  if (role === 'alumni' && end > schoolEnd - 1) return fail('future');
-  return {ok:true, khoa:match[1] + '–' + match[2]};
+export function parseKhoa(input, nowMs, role, rules=NQ_RULES) {
+  return parseSchoolKhoa(input,nowMs,role,rules);
 }
 
 // NQ00's emitter has a closed type list. These two extension types use its bus.
@@ -36,53 +30,74 @@ function defaultStorage() {
   try { return globalThis.localStorage; } catch { return null; }
 }
 
-export function createIdentity({storage, now = Date.now, emit = dispatchRoleEvent} = {}) {
+export function createIdentity({storage, now = Date.now, emit = dispatchRoleEvent, rules=NQ_RULES, storageKey=STORAGE_KEYS.role,
+  moderate=defaultModerate, policy=NAME_POLICY, onClear=()=>{}} = {}) {
   let store = storage === undefined ? defaultStorage() : storage;
   let memory = null;
+  let cachedRaw, cachedRecord=null;
   const copy = value => value ? {...value} : null;
   function decode(raw) {
     try {
       const record = JSON.parse(raw);
       if (!record || Array.isArray(record) || !roles.has(record.role) || !Number.isFinite(record.at)) return null;
       const keys = Object.keys(record);
-      if (keys.some(key => !['role','khoa','at'].includes(key))) return null;
-      if (Object.hasOwn(record,'khoa') && (record.role === 'guest' || typeof record.khoa !== 'string')) return null;
-      const parsed = parseKhoa(record.khoa, record.at, record.role);
-      if (!parsed.ok || (record.khoa !== undefined && record.khoa !== parsed.khoa)) return null;
-      return {role:record.role, ...(parsed.khoa ? {khoa:parsed.khoa} : {}), at:record.at};
+      if (keys.some(key => !['role','name','khoa','share','at'].includes(key))) return null;
+      if(record.role==='guest')return keys.some(key=>['name','khoa','share'].includes(key))?null:{role:'guest',at:record.at};
+      if(Object.hasOwn(record,'share')&&(record.role!=='alumni'||typeof record.share!=='boolean'))return null;
+      const name=parseName(record.name,{policy,moderate});
+      if(!name.ok||name.name!==record.name)return null;
+      const parsed = parseKhoa(record.khoa, record.at, record.role,rules);
+      if (!parsed.ok || record.khoa !== parsed.khoa) return null;
+      return {role:record.role,name:name.name,khoa:parsed.khoa,...(record.role==='alumni'?{share:record.share??true}:{}),at:record.at};
     } catch { return null; }
   }
   function get() {
     if (store) {
-      try { memory = decode(store.getItem(STORAGE_KEYS.role)); }
+      try {
+        const raw=store.getItem(storageKey);
+        if(raw!==cachedRaw){cachedRaw=raw;cachedRecord=decode(raw);}
+        memory=cachedRecord;
+      }
       catch { store = null; }
     }
+    if(memory?.role==='student'&&!parseKhoa(memory.khoa,now(),'student',rules).ok)return null;
     return copy(memory);
   }
   function save(value) {
     memory = value;
+    cachedRaw=value?JSON.stringify(value):null;cachedRecord=value;
     if (!store) return;
     try {
-      if (value) store.setItem(STORAGE_KEYS.role, JSON.stringify(value));
-      else store.removeItem(STORAGE_KEYS.role);
+      if (value) store.setItem(storageKey, cachedRaw);
+      else store.removeItem(storageKey);
     } catch { store = null; }
   }
   function set(value) {
     if (!value || !roles.has(value.role)) return fail('role');
+    const named=value.role==='guest'?null:parseName(value.name,{policy,moderate});
+    if(named&&!named.ok)return named;
     const at = now();
-    if (!Number.isFinite(at) || !Number.isFinite(new Date(at).getTime())) return fail('invalid_time');
-    const parsed = parseKhoa(value.khoa, at, value.role);
+    const parsed = parseKhoa(value.khoa, at, value.role,rules);
     if (!parsed.ok) return parsed;
+    if (!Number.isFinite(at) || !Number.isFinite(new Date(at).getTime())) return fail('invalid_time');
+    if(value.role==='alumni'&&value.share!==undefined&&typeof value.share!=='boolean')return fail('share');
+    const name=named?.name, share=value.role==='alumni'?(value.share??true):undefined;
     const previous = get();
-    if (previous?.role === value.role && previous.khoa === parsed.khoa) return {ok:true};
-    save({role:value.role, ...(parsed.khoa ? {khoa:parsed.khoa} : {}), at});
+    if (previous?.role === value.role && previous.name===name && previous.khoa === parsed.khoa && previous.share===share) return {ok:true};
+    save({role:value.role, ...(named ? {name,khoa:parsed.khoa} : {}),...(value.role==='alumni'?{share}:{}),at});
     emit({type:NQ18_EVENT_TYPES.role_set, role:value.role});
     return {ok:true};
   }
   function clear() {
     const previous = get();
     save(null);
+    onClear();
     if (previous) emit({type:NQ18_EVENT_TYPES.role_set, role:null});
   }
-  return {get, set, clear};
+  function draft() {
+    get();
+    if(!memory?.name)return null;
+    return {name:memory.name,khoa:memory.khoa};
+  }
+  return {get, set, clear, draft};
 }

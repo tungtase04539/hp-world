@@ -66,9 +66,9 @@ test('NQ18 rejects an overlong school cohort before any other assertion', () => 
 });
 test('NQ18 identity stores exactly the private schema', () => {
   const storage=memoryStorage(), identity=createIdentity({storage,now:()=>NOW});
-  identity.set({role:'alumni',khoa:'1990-1993',name:'X'});
-  assert.deepEqual(Object.keys(JSON.parse(storage.getItem('hp3d.nq.role.v1')) ?? {}).sort(), ['at','khoa','role'], 'NQ18: stored keys');
-  assert.deepEqual(identity.get(),{role:'alumni',khoa:'1990–1993',at:NOW});
+  identity.set({role:'alumni',name:'NGUYỄN VĂN AN',khoa:'1990-1993'});
+  assert.deepEqual(Object.keys(JSON.parse(storage.getItem('hp3d.nq.role.v1')) ?? {}).sort(), ['at','khoa','name','role','share'], 'NQ18: stored keys');
+  assert.deepEqual(identity.get(),{role:'alumni',name:'Nguyễn Văn An',khoa:'1990–1993',share:true,at:NOW});
 });
 test('NQ18 imports change no global, storage, DOM, listener or timer', () => {
   assert.deepEqual(effects,{storage:0,listeners:0,timers:0,dom:0});
@@ -76,35 +76,35 @@ test('NQ18 imports change no global, storage, DOM, listener or timer', () => {
 });
 
 const cases = [
-  ['',NOW,'student',{ok:true}], ['  ',NOW,'alumni',{ok:true}],
+  ['',NOW,'student',{ok:false,code:'khoa_required'}], ['  ',NOW,'alumni',{ok:false,code:'khoa_required'}],
   ['1990 - 1993',NOW,'alumni',{ok:true,khoa:'1990–1993'}],
   ['1990–1997',NOW,'alumni',{ok:false,code:'length'}],
   ['1990–1991',NOW,'alumni',{ok:false,code:'length'}],
   ['1919–1922',NOW,'alumni',{ok:false,code:'range'}],
-  ['1920–1923',NOW,'alumni',{ok:true,khoa:'1920–1923'}],
-  ['2027–2030',NOW,'student',{ok:false,code:'range'}],
-  ['2026–2029',NOW,'student',{ok:true,khoa:'2026–2029'}],
+  ['1920–1923',NOW,'alumni',{ok:false,code:'too_old'}],
+  ['2027–2030',NOW,'student',{ok:false,code:'not_started'}],
+  ['2026–2029',NOW,'student',{ok:true,khoa:'2026–2029',grade:10}],
   ['2026–2029',NOW,'alumni',{ok:false,code:'future'}],
   ['1990—1993',NOW,'alumni',{ok:false,code:'format'}],
   ['１９９０–１９９３',NOW,'alumni',{ok:false,code:'format'}],
   ['1990/1993',NOW,'alumni',{ok:false,code:'format'}],
   ['1990–1993 trailing',NOW,'alumni',{ok:false,code:'format'}],
   ['1990–1993',NOW,'student',{ok:false,code:'past'}],
-  ['2024–2027',JAN,'student',{ok:true,khoa:'2024–2027'}],
+  ['2024–2027',JAN,'student',{ok:true,khoa:'2024–2027',grade:12}],
   ['2024–2027',JAN,'alumni',{ok:false,code:'future'}],
   ['2024–2027',JUN,'alumni',{ok:true,khoa:'2024–2027'}],
-  ['2024–2027',JUN,'student',{ok:false,code:'past'}],
-  ['2024–2026',Date.parse('2026-05-31T16:59:59Z'),'student',{ok:true,khoa:'2024–2026'}],
-  ['2024–2026',Date.parse('2026-05-31T17:00:00Z'),'student',{ok:false,code:'past'}],
-  ['invalid',NOW,'guest',{ok:true}], [undefined,NOW,'student',{ok:true}],
+  ['2024–2027',JUN,'student',{ok:true,khoa:'2024–2027',grade:12}],
+  ['2023–2026',Date.parse('2026-09-04T16:59:59Z'),'student',{ok:true,khoa:'2023–2026',grade:12}],
+  ['2023–2026',Date.parse('2026-09-04T17:00:00Z'),'student',{ok:false,code:'past'}],
+  ['invalid',NOW,'guest',{ok:true}], [undefined,NOW,'student',{ok:false,code:'khoa_required'}],
   [1990,NOW,'alumni',{ok:false,code:'format'}],
-  ['1990–1994',NOW,'alumni',{ok:true,khoa:'1990–1994'}],
+  ['1990–1994',NOW,'alumni',{ok:false,code:'length'}],
   ['1990–1989',NOW,'alumni',{ok:false,code:'length'}],
-  ['2024–2026',JAN,'alumni',{ok:true,khoa:'2024–2026'}],
-  ['2025–2027',NOW,'student',{ok:true,khoa:'2025–2027'}],
+  ['2023–2026',JAN,'alumni',{ok:true,khoa:'2023–2026'}],
+  ['2025–2028',NOW,'student',{ok:true,khoa:'2025–2028',grade:11}],
   ['1990–1993',NaN,'alumni',{ok:false,code:'invalid_time'}]
 ];
-test('NQ18 cohort grammar, lengths and VN January/June school boundaries', () => {
+test('NQ18 cohort grammar, lengths and VN January/June/September school boundaries', () => {
   for (const [input,at,role,expected] of cases) assert.deepEqual(parseKhoa(input,at,role),expected,JSON.stringify([input,at,role]));
 });
 test('NQ18 invalid and corrupt identities, atomic validation and defensive snapshots', () => {
@@ -116,11 +116,11 @@ test('NQ18 invalid and corrupt identities, atomic validation and defensive snaps
   }
   storage.rows.delete(ROLE_KEY);
   assert.deepEqual(identity.set({role:'other'}),{ok:false,code:'role'});
-  assert.deepEqual(identity.set({role:'alumni',khoa:'1990–1997'}),{ok:false,code:'length'});
+  assert.deepEqual(identity.set({role:'alumni',name:'Nguyễn Văn An',khoa:'1990–1997'}),{ok:false,code:'length'});
   assert.equal(storage.writes,0);assert.deepEqual(emitted,[]);
-  assert.deepEqual(identity.set({role:'student'}),{ok:true});
+  assert.deepEqual(identity.set({role:'student',name:'Nguyễn Văn An',khoa:'2024–2027'}),{ok:true});
   const saved=storage.getItem(ROLE_KEY),snapshot=identity.get();snapshot.role='guest';
-  at+=1000;assert.deepEqual(identity.set({role:'student',name:'X'}),{ok:true});
+  at+=1000;assert.deepEqual(identity.set({role:'student',name:'Nguyễn Văn An',khoa:'2024–2027'}),{ok:true});
   assert.equal(storage.getItem(ROLE_KEY),saved);assert.equal(emitted.length,1);
   assert.equal(shouldPromptOnEnter(identity),false);
   assert.deepEqual(identity.set({role:'guest',khoa:'anything'}),{ok:true});
@@ -135,13 +135,13 @@ test('NQ18 invalid and corrupt identities, atomic validation and defensive snaps
 test('NQ18 persistent reload and cohort changes emit only the role and retain no extra fields', () => {
   const storage=memoryStorage(),emitted=[];let at=NOW;
   const identity=createIdentity({storage,now:()=>at,emit:e=>emitted.push(e)});
-  identity.set({role:'alumni',khoa:'1990–1993'});at++;
-  identity.set({role:'alumni',khoa:'1991 - 1994',birthYear:1975,id:'discard'});
+  identity.set({role:'alumni',name:'Nguyễn Văn An',khoa:'1990–1993'});at++;
+  identity.set({role:'alumni',name:'Nguyễn Văn An',khoa:'1991 - 1994',birthYear:1975,id:'discard'});
   assert.deepEqual(emitted,[{type:'role_set',role:'alumni'},{type:'role_set',role:'alumni'}]);
   const reload=createIdentity({storage,now:()=>JAN});
-  assert.deepEqual(reload.get(),{role:'alumni',khoa:'1991–1994',at});
+  assert.deepEqual(reload.get(),{role:'alumni',name:'Nguyễn Văn An',khoa:'1991–1994',share:true,at});
   const saved=storage.getItem(ROLE_KEY);
-  assert.deepEqual(identity.set({role:'alumni',khoa:'2026–2029'}),{ok:false,code:'future'});
+  assert.deepEqual(identity.set({role:'alumni',name:'Nguyễn Văn An',khoa:'2026–2029'}),{ok:false,code:'future'});
   assert.equal(storage.getItem(ROLE_KEY),saved);assert.equal(emitted.length,2);
   for(const extra of [{role:'guest',at:NOW,name:'X'},{role:'guest',at:NOW,khoa:'1990–1993'},{role:'alumni',at:NOW,khoa:'1990-1993'}]){
     storage.rows.set(ROLE_KEY,JSON.stringify(extra));assert.equal(reload.get(),null);
@@ -152,8 +152,8 @@ test('NQ18 persistent reload and cohort changes emit only the role and retain no
 test('NQ18 throwing storage and unavailable default storage fall back to memory', () => {
   for (const broken of [null,{getItem(){throw Error('read');}},{getItem(){return null;},setItem(){throw Error('write');},removeItem(){throw Error('remove');}}]) {
     const identity=createIdentity({storage:broken,now:()=>NOW});
-    assert.deepEqual(identity.set({role:'alumni',khoa:'1990-1993'}),{ok:true});
-    assert.deepEqual(identity.get(),{role:'alumni',khoa:'1990–1993',at:NOW});
+    assert.deepEqual(identity.set({role:'alumni',name:'Nguyễn Văn An',khoa:'1990-1993'}),{ok:true});
+    assert.deepEqual(identity.get(),{role:'alumni',name:'Nguyễn Văn An',khoa:'1990–1993',share:true,at:NOW});
     identity.clear();assert.equal(identity.get(),null);
   }
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
@@ -177,7 +177,7 @@ class Element extends Events {
 }
 function fakeDocument(){const doc=new Events();doc.createElement=tag=>new Element(tag,doc);doc.body=doc.createElement('body');doc.activeElement=doc.body;return doc;}
 const elements = root => [root,...root.children.flatMap(elements)];
-test('NQ18 picker is optional, accessible, compact, validates inline and restores focus', () => {
+test('NQ18 picker requires name and years, is accessible, compact, validates inline and restores focus', () => {
   const doc=fakeDocument(), opener=doc.createElement('button');doc.body.append(opener);opener.focus();
   const storage=memoryStorage(),identity=createIdentity({storage,now:()=>NOW}),done=[];
   const picker=createRolePicker({doc,L,strings,identity,onDone:r=>done.push(r)});
@@ -188,20 +188,20 @@ test('NQ18 picker is optional, accessible, compact, validates inline and restore
   assert.ok(/(?:min\(|100%|100vw|calc\()/.test(dialog.style.width));
   const roleButtons=all.filter(e=>e.getAttribute('data-role'));
   assert.deepEqual(roleButtons.map(e=>e.getAttribute('data-role')),['student','alumni','guest']);
-  const input=all.find(e=>e.tagName==='INPUT');assert.ok(input);assert.equal(all.filter(e=>e.tagName==='INPUT').length,1);
+  const input=all.find(e=>e.getAttribute('data-field')==='year'),name=all.find(e=>e.getAttribute('data-field')==='name');assert.ok(input);assert.ok(name);assert.equal(all.filter(e=>e.tagName==='INPUT').length,2);name.value='NGUYỄN VĂN AN';
   assert.equal(input.inputMode,'numeric');assert.equal(input.maxLength,9);assert.equal(input.type,'text');
   const save=all.find(e=>e.getAttribute('data-action')==='save');assert.ok(save);
   roleButtons[1].click();input.value='1990–1997';save.click();
   assert.equal(identity.get(),null);assert.equal(done.length,0);
-  const error=all.find(e=>e.getAttribute('role')==='alert');assert.equal(error.textContent,L(strings.errors.length));
+  const error=all.find(e=>e.getAttribute('role')==='alert');assert.equal(error.textContent,L(strings.errors.length).replace('{span}','3'));
   for(const [value,code] of [['bad','format'],['1919–1922','range'],['2026–2029','future']]){
-    input.value=value;save.click();assert.equal(error.textContent,L(strings.errors[code]));
+    input.value=value;save.click();assert.equal(error.textContent,L(strings.errors[code]).replace('{founded}','1920'));
   }
   roleButtons[0].click();input.value='1990–1993';save.click();assert.equal(error.textContent,L(strings.errors.past));
   roleButtons[1].click();input.value='1990-1993';save.click();
-  assert.equal(identity.get().khoa,'1990–1993');assert.equal(done.length,1);assert.equal(doc.activeElement,opener);
+  assert.equal(identity.get().khoa,'1990–1993');assert.equal(done.length,1);assert.equal(done[0].name,'Nguyễn Văn An');assert.equal(doc.activeElement,opener);
   assert.equal(doc.body.children.length,1);assert.equal(doc.count(),0);
-  picker.open('panel');all=elements(doc.body);assert.equal(all.find(e=>e.tagName==='INPUT').value,'1990–1993');
+  picker.open('panel');all=elements(doc.body);assert.equal(all.find(e=>e.getAttribute('data-field')==='year').value,'1990–1993');
   all.find(e=>e.getAttribute('data-role')==='guest').click();
   {const rb=all.filter(e=>e.getAttribute('data-role'));assert.deepEqual(rb.map(e=>e.getAttribute('data-selected')),['false','false','true']);assert.notEqual(rb[2].style.background,rb[0].style.background);}
   assert.equal(elements(doc.body).filter(e=>e.tagName==='INPUT'&&!e.hidden&&!e.parentNode.hidden).length,0);
@@ -224,24 +224,24 @@ test('NQ18 picker localises with injected L and never mutates identity on cancel
   picker.close();assert.equal(identity.get(),null);assert.equal(shouldPromptOnEnter(identity),true);picker.dispose();
 });
 
-function canvasFixture(){const draws=[];const ctx={clearRect(){},fillRect(){},beginPath(){},roundRect(){},rect(){},fill(){},stroke(){},measureText:s=>({width:s.length*20}),fillText(text,x,y,maxW){draws.push({text,x,y,maxW,stack:new Error().stack,font:this.font});}};return {draws,canvas:{width:0,height:0,getContext:()=>ctx}};}
+function canvasFixture(){const draws=[];const ctx={clearRect(){},fillRect(){},beginPath(){},roundRect(){},rect(){},fill(){},stroke(){},measureText(s){return {width:s.length*parseInt(this.font.match(/(\d+)px/)[1])*0.5};},fillText(text,x,y,maxW){draws.push({text,x,y,maxW,stack:new Error().stack,font:this.font,width:this.measureText(text).width});}};return {draws,canvas:{width:0,height:0,getContext:()=>ctx}};}
 test('NQ18 local nametag uses one sprite and typed NFC drawing, with exact ownership', () => {
   const parent=new THREE.Group(),fixture=canvasFixture();
   const tag=createNqNametag({THREE,parent,lang:'vi',makeCanvas:()=>fixture.canvas});
   assert.equal(parent.children.length,0);assert.equal(tag.update({role:'guest'},true),false);
   assert.equal(tag.update({role:'student',at:NOW},false),false);
   assert.equal(tag.update({role:'student',at:NOW},true),true);assert.equal(parent.children.length,1);
-  const sprite=parent.children[0];assert.equal(sprite.isSprite,true);assert.equal(sprite.parent,parent);assert.equal(sprite.position.y,2.15);
-  assert.equal(fixture.canvas.width,512);assert.equal(fixture.canvas.height,128);assert.equal(sprite.material.isSpriteMaterial,true);assert.equal(sprite.material.map.isCanvasTexture,true);
+  const sprite=parent.children[0];assert.equal(sprite.isSprite,true);assert.equal(sprite.parent,parent);assert.equal(sprite.position.y,2.25);
+  assert.equal(fixture.canvas.width,512);assert.equal(fixture.canvas.height,160);assert.equal(sprite.material.isSpriteMaterial,true);assert.equal(sprite.material.map.isCanvasTexture,true);
   assert.equal(fixture.draws.at(-1).text,'Học sinh NQ');assert.match(fixture.draws.at(-1).font,/system-ui/);
   let disposedTextures=0,disposedMaterials=0;sprite.material.map.addEventListener('dispose',()=>disposedTextures++);sprite.material.addEventListener('dispose',()=>disposedMaterials++);
   const track=()=>{const s=parent.children[0];s.material.map.addEventListener('dispose',()=>disposedTextures++);s.material.addEventListener('dispose',()=>disposedMaterials++);};
-  const count=fixture.draws.length;tag.update({role:'student',at:NOW+1,name:'ignored'},true);assert.equal(fixture.draws.length,count);
-  tag.update({role:'alumni',khoa:'1990-1993',at:NOW},true);assert.equal(parent.children[0],sprite);
+  const count=fixture.draws.length;tag.update({role:'student',at:NOW+1,name:undefined},true);assert.equal(fixture.draws.length,count);
+  tag.update({role:'alumni',name:'Nguyễn Văn An',khoa:'1990-1993',at:NOW},true);assert.equal(parent.children[0],sprite);
   assert.equal(fixture.draws.at(-1).text,'Cựu học sinh NQ · khóa 1990–1993');
   tag.update({role:'alumni',at:NOW},true);assert.equal(fixture.draws.at(-1).text,'Cựu học sinh NQ');
-  tag.update({role:'alumni',khoa:'a name',at:NOW},true);assert.equal(fixture.draws.at(-1).text,'Cựu học sinh NQ');
-  for(const draw of fixture.draws){assert.equal(draw.text,draw.text.normalize('NFC'));assert.match(draw.stack,/drawUiText/);assert.ok(draw.y>=32&&draw.y<=96);assert.ok(draw.maxW<=480);}
+  tag.update({role:'alumni',name:'Nguyễn Văn An',khoa:'a name',at:NOW},true);assert.equal(fixture.draws.at(-1).text,'Cựu học sinh NQ');
+  for(const draw of fixture.draws){assert.equal(draw.text,draw.text.normalize('NFC'));assert.match(draw.stack,/drawUiText/);assert.ok(draw.y>=32&&draw.y<=128);assert.ok(draw.maxW<=480);assert.ok(draw.width<=480);assert.ok(Number(draw.font.match(/(\d+)px/)[1])>=24);}
   assert.throws(()=>ui.drawUiText(fixture.canvas.getContext('2d'),'plain',0,0),TypeError);
   tag.update(null,true);assert.equal(parent.children.length,0);assert.equal(disposedTextures,1);assert.equal(disposedMaterials,1);
   tag.update({role:'student'},true);track();tag.update({role:'student'},false);
@@ -253,8 +253,8 @@ test('NQ18 local nametag uses one sprite and typed NFC drawing, with exact owner
 });
 test('NQ18 English nametag and no-year welcomes are typed and content-owned', () => {
   const fixture=canvasFixture(),parent=new THREE.Group(),tag=createNqNametag({THREE,parent,lang:'en',makeCanvas:()=>fixture.canvas});
-  tag.update({role:'alumni',khoa:'1990–1993'},true);assert.equal(fixture.draws.at(-1).text,strings.nametag.alumniYears.en.replace('{khoa}','1990–1993'));tag.dispose();
-  const identity={get:()=>({role:'alumni',khoa:'1990–1993',at:NOW})};
+  tag.update({role:'alumni',name:'Nguyễn Văn An',khoa:'1990–1993'},true);assert.equal(fixture.draws.at(-1).text,strings.nametag.alumniYears.en.replace('{khoa}','1990–1993'));tag.dispose();
+  const identity={get:()=>({role:'alumni',name:'Nguyễn Văn An',khoa:'1990–1993',share:true,at:NOW})};
   const tasks=createRoleTasks({identity,now:()=>NOW,storage:memoryStorage(),lang:'en'});
   assert.equal(ui.isUiText(tasks.classroomWelcome()),true);
   assert.equal(ui.uiPlain(tasks.classroomWelcome()),strings.classroom.years.en.replace('{khoa}','1990–1993'));
@@ -272,7 +272,7 @@ test('NQ18 nametag language changes redraw once and guest/outside updates alloca
 const anchors={flagpole:{x:0,z:0},duty_board:{x:1,z:1},plant:{x:10,z:0}};
 const seatRows=[{id:'c'},{id:'a'},{id:'b'}];
 function taskFixture(role='student',extra={}){let at=NOW,pos={x:0,z:0,cell:'nq_lop_hoc'};const storage=memoryStorage(),events=new Events(),emitted=[];
-  const identity=createIdentity({storage:memoryStorage(),now:()=>at,emit:detail=>events.fire(detail)});identity.set({role,...(role==='alumni'?{khoa:'1990–1993'}:{})});
+  const identity=createIdentity({storage:memoryStorage(),now:()=>at,emit:detail=>events.fire(detail)});identity.set({role,...(role!=='guest'?{name:'Nguyễn Văn An',khoa:role==='alumni'?'1990–1993':'2024–2027'}:{})});
   const tasks=createRoleTasks({identity,now:()=>at,storage,events,emit:detail=>emitted.push(detail),getPos:()=>pos,anchors,seats:seatRows,...extra});
   return {tasks,identity,storage,events,emitted,setTime(v){at=v;},setPos(v){pos=v;}};
 }
@@ -283,7 +283,7 @@ test('NQ18 per-role availability, typed welcome, exact teacher titles and guest 
       assert.equal(ui.isUiText(f.tasks.classroomWelcome()),true);assert.equal(ui.uiPlain(f.tasks.classroomWelcome()),'Chào mừng khóa 1990–1993 về thăm lớp');
       for(const id of ['nq_t01','nq_t02','nq_t03','nq_t04']){const lines=f.tasks.alumniLinesFor(id);assert.deepEqual(lines,strings.alumniLines[id].map(row=>L(row)));assert.equal(lines.length,2);}
       assert.equal(f.tasks.alumniLinesFor('other'),false);
-      f.identity.set({role:'alumni'});assert.equal(ui.uiPlain(f.tasks.classroomWelcome()),L(strings.classroom.noYears));
+      assert.equal(f.identity.set({role:'alumni',name:'Nguyễn Văn An'}).code,'khoa_required');assert.equal(ui.uiPlain(f.tasks.classroomWelcome()),L(strings.classroom.years).replace('{khoa}','1990–1993'));
     }else{assert.equal(f.tasks.classroomWelcome(),false);assert.equal(f.tasks.alumniLinesFor('nq_t01'),false);}
     if(role==='guest'){
       assert.equal(f.tasks.metTeacher('nq_t01'),false);assert.equal(f.tasks.dutyHold('duty_board',10,{...anchors.duty_board,cell:'nq_lop_hoc'}),false);
@@ -333,7 +333,7 @@ test('NQ18 duty requires both bounded holds, resets outside, and fires once on e
 test('NQ18 duty never combines days or identities and reload retains completed tasks only', () => {
   const f=taskFixture();f.tasks.start();const p={...anchors.duty_board,cell:'nq_lop_hoc'},w={...anchors.plant,cell:'world'};
   f.tasks.dutyHold('duty_board',3,p);f.setTime(Date.parse('2026-11-20T17:00:00Z'));f.tasks.dutyHold('duty_water',3,w);assert.equal(f.emitted.length,0);
-  f.identity.set({role:'guest'});f.identity.set({role:'student'});f.tasks.dutyHold('duty_board',3,p);assert.equal(f.emitted.length,0);
+  f.identity.set({role:'guest'});f.identity.set({role:'student',name:'Nguyễn Văn An',khoa:'2024–2027'});f.tasks.dutyHold('duty_board',3,p);assert.equal(f.emitted.length,0);
   f.tasks.dutyHold('duty_water',3,w);assert.equal(f.emitted.length,1);
   const reload=createRoleTasks({identity:f.identity,now:()=>Date.parse('2026-11-20T17:00:00Z'),storage:f.storage,events:f.events,emit:e=>f.emitted.push(e),anchors,seats:seatRows});
   f.tasks.stop();reload.start();reload.dutyHold('duty_board',3,p);reload.dutyHold('duty_water',3,w);assert.equal(f.emitted.length,1);reload.stop();assert.equal(f.events.count(),0);
@@ -352,7 +352,7 @@ test('NQ18 corrupt/throwing progress storage, defaults and bus callback are safe
   const broken={getItem(){throw Error('denied');},setItem(){throw Error('denied');}};
   const f=taskFixture('alumni',{storage:broken});f.tasks.start();f.events.fire({type:'badge_earned'});f.events.fire({type:'badge_earned'});assert.equal(f.emitted.length,1);f.tasks.stop();
   const events=new Events(),emitted=[];events.CustomEvent=class{constructor(type,{detail}){this.type=type;this.detail=detail;}};events.addEventListener('hp3d:nq',e=>emitted.push(e.detail));
-  const identity=createIdentity({storage:memoryStorage(),now:()=>NOW});identity.set({role:'student'});
+  const identity=createIdentity({storage:memoryStorage(),now:()=>NOW});identity.set({role:'student',name:'Nguyễn Văn An',khoa:'2024–2027'});
   const tasks=createRoleTasks({identity,now:()=>NOW,storage:memoryStorage(),events,getPos:()=>SITE.flagpole});
   tasks.start();events.fire({type:'ceremony_phase',phase:'flag'});assert.equal(emitted.filter(e=>e.type==='role_task').length,1);tasks.stop();assert.equal(events.count(),1);
 });
