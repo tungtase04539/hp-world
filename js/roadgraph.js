@@ -22,123 +22,6 @@ const Q = 1.5;   // lượng tử gom đỉnh (m)
 
 const LV_TOL = 1.0;   // lệch cao độ mặt đường tối đa để 2 tuyến được nối (m)
 
-const sharedSourceNode = (a, b) => a.topology && b.topology &&
-  a.topology.layer === b.topology.layer && a.topology.bridge === b.topology.bridge && a.topology.tunnel === b.topology.tunnel &&
-  a.topology.joins.some(id => b.topology.joins.includes(id));
-
-// Normalize only a directly evidenced pair. A donor cannot become the source
-// of another merge, so a chain of nearby streets never contracts transitively.
-function coalesceCorridors(lines, lvOf) {
-  const used = new Set();
-  const arc = pts => { const s = [0]; for (let k = 1; k < pts.length; k++) s.push(s[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); return s; };
-  const project = (pts, cum, p) => {
-    let best = null;
-    for (let k = 0; k < pts.length - 1; k++) {
-      const a = pts[k], b = pts[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz;
-      if (L2 < 1e-12) continue;
-      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L2));
-      const q = [a[0] + t * dx, a[1] + t * dz, a[2] == null ? undefined : lvOf(a) + t * (lvOf(b) - lvOf(a))];
-      const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
-      if (!best || d < best.d) best = { p: q, s: cum[k] + t * Math.sqrt(L2), d };
-    }
-    return best;
-  };
-  const turns = t => JSON.stringify([t?.roundabout || false, t?.turns ?? null, t?.turnsForward ?? null, t?.turnsBackward ?? null]);
-  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
-    const a = lines[i], b = lines[j];
-    if (used.has(i) || used.has(j) || !sharedSourceNode(a, b) || a.c !== b.c || a.kind !== b.kind ||
-      a.cutA || a.cutB || b.cutA || b.cutB || a.name && b.name && a.name !== b.name || turns(a.traffic) !== turns(b.traffic)) continue;
-    const A = a.pts, B = b.pts, ac = arc(A), bc = arc(B), common = [];
-    for (let k = 0; k < B.length; k++) {
-      const p = project(A, ac, B[k]);
-      if (p && p.d < 1e-5 && Math.abs(lvOf(B[k]) - lvOf(p.p)) <= LV_TOL) common.push({ as: p.s, bs: bc[k], p: p.p });
-    }
-    common.sort((p, q) => p.as - q.as);
-    if (!common.length) continue;
-    let first = common[0], last = common.at(-1);
-    if (last.as - first.as < 8) {
-      // One shared source junction can justify a converging tail, but never a
-      // whole parallel road. Stop at half the narrower half-width and retain
-      // the original branch up to that new split point.
-      if (!a.name || a.name !== b.name || a.traffic?.oneway || b.traffic?.oneway ||
-        !a.traffic?.lanes || !b.traffic?.lanes || a.traffic.lanes === b.traffic.lanes ||
-        first.bs > 1e-5 && bc.at(-1) - first.bs > 1e-5) continue;
-      const atEnd = first.bs > bc.at(-1) / 2, end = atEnd ? B.length - 1 : 0, step = atEnd ? -1 : 1;
-      const limit = Math.min(a.hw || roadHW(a), b.hw || roadHW(b)) / 2;
-      let inside = { ...first }, outside = null;
-      for (let k = end + step; k >= 0 && k < B.length; k += step) {
-        const p = project(A, ac, B[k]);
-        if (!p || p.d > limit) { outside = k; break; }
-        inside = { as: p.s, bs: bc[k], p: p.p };
-      }
-      if (outside == null) continue;
-      const p0 = B[atEnd ? outside + 1 : outside - 1], p1 = B[outside];
-      let lo = 0, hi = 1, bound = null;
-      for (let n = 0; n < 32; n++) {
-        const t = (lo + hi) / 2, p = [p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1]), p0[2]];
-        const q = project(A, ac, p);
-        if (q.d <= limit) { lo = t; bound = { as: q.s, bs: inside.bs + (atEnd ? -1 : 1) * Math.hypot(p[0] - p0[0], p[1] - p0[1]), p: q.p }; } else hi = t;
-      }
-      if (!bound) continue;
-      [first, last] = [first, bound].sort((p, q) => p.as - q.as);
-    }
-    const al = last.as - first.as, bl = Math.abs(last.bs - first.bs), reverse = last.bs < first.bs;
-    if (al < 8 || bl < 8 || Math.max(al, bl) > Math.min(al, bl) * 1.15) continue;
-    // Two explicit opposite one-way carriageways remain distinct, even when
-    // their centrelines meet at both ends.
-    const bo = reverse ? b.traffic?.oneway === 1 ? 2 : b.traffic?.oneway === 2 ? 1 : 0 : b.traffic?.oneway;
-    if (a.traffic?.oneway && bo && a.traffic.oneway !== bo) continue;
-    const low = Math.min(first.bs, last.bs), high = Math.max(first.bs, last.bs), projected = [];
-    let valid = true;
-    const limit = common.length > 1 ? 4 * Math.min(a.hw || roadHW(a), b.hw || roadHW(b)) : Math.min(a.hw || roadHW(a), b.hw || roadHW(b)) / 2 + 1e-6;
-    for (let k = 0; k < B.length; k++) if (bc[k] >= low - 1e-6 && bc[k] <= high + 1e-6) {
-      const p = project(A, ac, B[k]);
-      if (p.d > limit || p.s < first.as - 1e-5 || p.s > last.as + 1e-5 || Math.abs(lvOf(B[k]) - lvOf(p.p)) > LV_TOL) valid = false;
-      projected.push({ old: B[k], ...p });
-    }
-    if (!valid) continue;
-    const points = [{ s: first.as, p: first.p }, { s: last.as, p: last.p }, ...projected];
-    for (let k = 0; k < A.length; k++) points.push({ s: ac[k], p: A[k] });
-    points.sort((p, q) => p.s - q.s);
-    const unique = points.filter((p, k) => !k || p.s - points[k - 1].s > 1e-6);
-    const shared = unique.filter(p => p.s >= first.as - 1e-6 && p.s <= last.as + 1e-6).map(p => p.p);
-    a.pts = unique.map(p => p.p);
-    b.pts = [...B.filter((_p, k) => bc[k] < low - 1e-6), ...(reverse ? [...shared].reverse() : shared), ...B.filter((_p, k) => bc[k] > high + 1e-6)];
-    // Move every incident branch with its explicitly shared junction; never
-    // leave an old donor junction stranded beside the canonical corridor.
-    for (const l of lines) if (l !== a && l !== b) for (let k = 0; k < l.pts.length; k++) {
-      const p = l.pts[k], q = projected.find(q => Math.hypot(p[0] - q.old[0], p[1] - q.old[1]) < 1e-5 && Math.abs(lvOf(p) - lvOf(q.old)) <= LV_TOL);
-      if (q && !(k === 0 && l.cutA || k === l.pts.length - 1 && l.cutB)) { l.pts[k] = [...q.p]; l.sourceMoved = true; }
-    }
-    a.corridor = b.corridor = i;
-    used.add(i); used.add(j);
-  }
-}
-
-function corridorEdges(edges, nodes) {
-  const out = [], byGeometry = new Map();
-  const reversedTraffic = t => t && { ...t, oneway: t.oneway === 1 ? 2 : t.oneway === 2 ? 1 : 0,
-    ...(t.forward != null || t.backward != null ? { forward: t.backward, backward: t.forward } : {}) };
-  for (const e of edges) {
-    const path = Array.from(e.xs, (x, k) => `${x},${e.zs[k]},${e.ys?.[k] ?? e.lv}`), forward = path.join(';'), backward = [...path].reverse().join(';');
-    const key = e.corridor == null ? null : `${e.corridor}:${forward < backward ? forward : backward}`;
-    const old = key && byGeometry.get(key);
-    if (!old) { out.push(e); if (key) byGeometry.set(key, e); continue; }
-    const reverse = old.a === e.b && old.b === e.a;
-    const traffic = reverse ? reversedTraffic(e.traffic) : e.traffic;
-    old.sources ||= [{ ri: old.ri, osmId: old.osmId, direction: 1, traffic: old.traffic }];
-    old.sources.push({ ri: e.ri, osmId: e.osmId, direction: reverse ? -1 : 1, traffic: e.traffic });
-    const a = old.traffic, b = traffic;
-    const allowed = dir => !a?.oneway || a.oneway === dir || !b?.oneway || b.oneway === dir;
-    old.traffic = { ...a, oneway: allowed(1) && allowed(2) ? 0 : allowed(1) ? 1 : 2, explicit: !!(a?.explicit || b?.explicit) };
-    for (const k of ['lanes', 'forward', 'backward']) if (a?.[k] != null || b?.[k] != null) old.traffic[k] = Math.max(a?.[k] || 0, b?.[k] || 0);
-    old.hw = Math.max(old.hw, e.hw); old.sw = Math.max(old.sw, e.sw);
-  }
-  for (const n of nodes) n.out = [];
-  edges.splice(0, edges.length, ...out);
-  edges.forEach((e, i) => { delete e.corridor; nodes[e.a].out.push(i * 2); nodes[e.b].out.push(i * 2 + 1); });
-}
-
 export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel = 2.11, includeFootways = false, junctions = [] } = {}) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
   const R2 = (radius + margin) * (radius + margin);
@@ -155,7 +38,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       const inA = a[0] * a[0] + a[1] * a[1] <= R2, inB = b[0] * b[0] + b[1] * b[1] <= R2;
       if (!inA && !inB) { cur = null; continue; }
       // W3-A: giữ lòng/vỉa riêng phố (w/sw); W3-F: ri/kind/hw mặt cầu + cao độ đỉnh p[2] + cờ cắt đầu mút
-      if (!cur) { cur = { c: r.c, w: r.w, sw: r.sw, traffic: r.traffic, topology: r.topology, osmId: r.id, name: r.name, ri, kind: r.kind || null, hw: r.hw || 0, lvl: a.length > 2, cutA: !!(r.cut && r.cut[0] && i === 0), pts: [[a[0], a[1], a[2]]] }; lines.push(cur); }
+      if (!cur) { cur = { c: r.c, w: r.w, sw: r.sw, traffic: r.traffic, osmId: r.id, name: r.name, ri, kind: r.kind || null, hw: r.hw || 0, lvl: a.length > 2, cutA: !!(r.cut && r.cut[0] && i === 0), pts: [[a[0], a[1], a[2]]] }; lines.push(cur); }
       cur.pts.push([b[0], b[1], b[2]]);
     }
     if (cur && r.cut && r.cut[1]) cur.cutB = true;
@@ -186,7 +69,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
   };
   // điểm chèn: inserts[li][k] = [{t, x, z}]
   const inserts = lines.map((l) => l.pts.map(() => []));
-  const addIns = (li, k, t, x, z, y, sourceJoin = false) => { if (sourceJoin ? t > 1e-9 && t < 1 - 1e-9 : t > 0.02 && t < 0.98) inserts[li][k].push({ t, x, z, y: lines[li].lvl ? y : undefined }); };
+  const addIns = (li, k, t, x, z, y) => { if (t > 0.02 && t < 0.98) inserts[li][k].push({ t, x, z, y: lines[li].lvl ? y : undefined }); };
   let lvSkip = 0;
   // --- 2. ngã ba chữ T ---
   lines.forEach((l, li) => {
@@ -206,14 +89,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
         bd = d; best = { lj, k, t, px, pz, y };
       });
       if (best) {
-        const vertexIndex = best.k + (best.t > .5 ? 1 : 0), target = lines[best.lj];
-        const vertex = target.pts[vertexIndex], remaining = Math.hypot(best.px - vertex[0], best.pz - vertex[1]);
-        const acrossCell = Math.round(best.px / Q) !== Math.round(vertex[0] / Q) || Math.round(best.pz / Q) !== Math.round(vertex[1] / Q);
-        // A percentage cutoff must not discard a real >=1 m approach to an
-        // interior source vertex across a cell boundary. Keep endpoint/short
-        // contraction policy unchanged outside that repair.
-        const sourceJoin = acrossCell && remaining >= 1 && remaining <= Q && vertexIndex > 0 && vertexIndex < target.pts.length - 1 && sharedSourceNode(l, target);
-        addIns(best.lj, best.k, best.t, best.px, best.pz, best.y, sourceJoin);
+        addIns(best.lj, best.k, best.t, best.px, best.pz, best.y);
         e[0] = best.px; e[1] = best.pz;     // kéo đầu mút về đúng thân phố kia
       }
     }
@@ -249,7 +125,6 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
     }
     l.pts = out;
   }
-  coalesceCorridors(lines, lvOf);
   // --- 4. nút (khoá = ô lượng tử 1,5 m + CỤM CAO ĐỘ: 2 tuyến khác tầng có đỉnh trùng ô → 2 nút riêng) ---
   const qk = (x, z) => `${Math.round(x / Q)},${Math.round(z / Q)}`;
   // A painted signal may lie at an existing interior vertex touched by just one
@@ -279,7 +154,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
   const edges = [];
   // A sub-metre piece between two nodes is no drivable edge, but its two nodes
   // are one physical junction: contract them instead of disconnecting a road.
-  const pieces = [], parent = [], contractedSources = [];
+  const pieces = [], parent = [];
   const find = (n) => { while (parent[n] != null && parent[n] !== n) n = parent[n]; return n; };
   for (const l of lines) {
     let start = 0;
@@ -294,7 +169,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       for (let i = 1; i < pts.length; i++) if (Math.hypot(pts[i][0] - P[P.length - 1][0], pts[i][1] - P[P.length - 1][1]) > 0.3) P.push(pts[i]);
       if (P.length < 2) continue;
       const a = nodeAt(P[0][0], P[0][1], lvOf(P[0])), b = nodeAt(P[P.length - 1][0], P[P.length - 1][1], lvOf(P[P.length - 1]));
-      if (a === b) { if (l.sourceMoved) contractedSources.push({ l, n: a }); continue; }
+      if (a === b) continue;
       let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
       pieces.push({ l, P, a, b, short: len < 1 });
     }
@@ -325,20 +200,11 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       const mx = (xs[0] + xs[P.length - 1]) / 2, mz = (zs[0] + zs[P.length - 1]) / 2;
       let lv = G0; if (ys) { lv = 0; for (let i = 0; i < ys.length; i++) lv += ys[i]; lv /= ys.length; }
       // hw: mặt cầu nâng (W3-F deckRoads) > lòng riêng phố (W3-A roadHW(way)) > 2,75
-      edges.push({ a, b, xs, zs, cum, L, c: l.c, hw: l.hw || roadHW(l) || 2.75, sw: sidewalkW(l), mx, mz, ri: l.ri, kind: l.kind, ys, lv, traffic: l.traffic, osmId: l.osmId, name: l.name, corridor: l.corridor });
+      edges.push({ a, b, xs, zs, cum, L, c: l.c, hw: l.hw || roadHW(l) || 2.75, sw: sidewalkW(l), mx, mz, ri: l.ri, kind: l.kind, ys, lv, traffic: l.traffic, osmId: l.osmId, name: l.name });
       nodes[a].out.push(ei * 2);       // cạnh ei theo chiều a→b
       nodes[b].out.push(ei * 2 + 1);   // chiều b→a
     }
   }
-  for (const l of lines) if (l.pts.length > 1 && l.pts.every(p => Math.hypot(p[0] - l.pts[0][0], p[1] - l.pts[0][1]) < 1e-5)) {
-    const p = l.pts[0], n = nodes[nodeAt(p[0], p[1], lvOf(p))];
-    (n.sourceJoins ||= []).push({ ri: l.ri, osmId: l.osmId, traffic: l.traffic });
-  }
-  for (const { l, a, short } of pieces) if (short && l.sourceMoved) {
-    (nodes[find(a)].sourceJoins ||= []).push({ ri: l.ri, osmId: l.osmId, traffic: l.traffic });
-  }
-  for (const { l, n } of contractedSources) (nodes[find(n)].sourceJoins ||= []).push({ ri: l.ri, osmId: l.osmId, traffic: l.traffic });
-  corridorEdges(edges, nodes);
   markDualCarriageways(edges);
   // OSM is authoritative; geometry may identify a median, never invent a legal direction.
   for (const e of edges) if (e.traffic) e.oneway = e.traffic.oneway;
