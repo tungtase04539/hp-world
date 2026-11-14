@@ -73,7 +73,7 @@ export const LM_BUDGETS = Object.freeze({
   thcstp: { 3: 105, 1: 105, calls: 5 },
   bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
 });
-export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 300000, 1: 130000 });
+export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });
 
 import { qaAllowed } from '../qagate.js';
 export const LM_FLAG = (() => { try { return qaAllowed() ? new URLSearchParams(location.search).get('lmproc') || '' : ''; } catch (e) { return ''; } })();
