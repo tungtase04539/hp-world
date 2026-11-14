@@ -29,16 +29,12 @@ const deviceNpcAccounts=new WeakMap();
 // Existing local NPC receipts use the device character's id. Preserve that
 // storage namespace once, independently of later guest/account HUD changes.
 export function v2NpcAccount(game={}){
-  const previous=deviceNpcAccounts.get(game);
-  if(previous&&game.net?.online===true&&v2BindingEnabled(game))previous.joined=true;
   if(v2Online(game))return v2Account(game);
   const local=()=>game.net?.hudIdentity?.().playerId??'solo';
   if(!v2BindingEnabled(game))return local();
   let device=deviceNpcAccounts.get(game);
-  if(!device){device={account:local(),joined:false};deviceNpcAccounts.set(game,device);}
-  // An explicit local character change still retires its NPC receipt lease.
-  // Once networking joins, HUD sign-in/out is unrelated to the device save.
-  if(game.net?.online===true)device.joined=true;
-  if(!device.joined)device.account=local();
+  if(!device){device={account:local()};deviceNpcAccounts.set(game,device);}
+  // Registration can change the HUD before goOnline. The first device read
+  // owns this game's receipts, including after a declared server round trip.
   return device.account;
 }
