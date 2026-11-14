@@ -117,19 +117,18 @@ function nearestFocus(s) {
 
 export function createNqInterior(game, {
   rooms = {}, loadRoom = defaultLoadRoom, roomOpts = {}, strings, handlers = {}, now = Date.now,
-  emit, doc = globalThis.document, win = globalThis.window, makeActor, exitTo = SITE.d1
+  emit, doc = globalThis.document, win = globalThis.window, makeActor, outfitControl = null, exitTo = SITE.d1
 } = {}) {
   if (typeof game?.interior?.transition !== 'function' || typeof game.interior.adopt !== 'function' || typeof now !== 'function') throw new TypeError('nq_invalid_host');
   async function defaultActor() {
     if (typeof game.player?.n1Status !== 'function') return proceduralActor();
-    const [{ makeN1Player }, { applyNqUniform }, { uniformBadgeCanvas }, outfitModule] = await Promise.all([
-      import('../../n1_character.js'), import('../role/uniform.js'), import('../tex/uniform_badge.js'),
-      UNIFORM.looks ? import('../role/outfit.js').catch(() => null) : null
+    const [{ makeN1Player }, { applyNqUniform }, { uniformBadgeCanvas }] = await Promise.all([
+      import('../../n1_character.js'), import('../role/uniform.js'), import('../tex/uniform_badge.js')
     ]);
     let saved, rawSaved, modernState, stateLook, stateColors;
     const look = { look: 'none', colors: uniformCopy.colors, modern: false };
     const lookState = () => {
-      modernState = outfitModule?.outfitControl?.()?.state?.();
+      modernState = outfitControl?.()?.state?.();
       if (modernState) {
         stateLook = modernState.look; stateColors = uniformCopy.looks?.[stateLook === 'hsw' ? 'hs' : stateLook]?.colors ?? uniformCopy.colors;
         look.look = stateLook; look.colors = stateColors; look.modern = true;
@@ -210,20 +209,18 @@ export function createNqInterior(game, {
     if (actor.rig?.n1Status && actor.placeStanding) {
       actor.syncLook();
       const rising = s.rising;
-      if (rising && (s.speed > 0 || rising.elapsed >= 1.5)) s.rising = null;
+      if (rising && s.speed > 0) { s.rising = null; s.releasing = true; }
       if (seated) actor.placeSeated(s.seat, s.grid.heightAt(s.seat), seatYaw(s.seat));
-      else if (s.rising) actor.placeSeated(s.rising.seat, s.rising.floor, s.rising.yaw);
-      else actor.placeStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG);
+      else if (!s.rising && !s.releasing) actor.placeStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG);
       actor.animate(dt, seated ? 0 : s.speed / SPEED, s.elapsed, seated ? 0 : s.speed);
       actor.tick(dt);
       if (seated) actor.placeSeated(s.seat, s.grid.heightAt(s.seat), seatYaw(s.seat));
-      if (s.rising && dt > 0) {
+      if (s.releasing && actor.approachStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG, dt)) s.releasing = false;
+      if (s.rising) {
+        actor.placeRising(s.rising.seat, s.rising.floor, s.rising.yaw);
         const clip = actor.rig.n1Status().clip;
-        s.rising.elapsed += dt;
         if (clip === 'Stand') s.rising.started = true;
-        if (s.rising.elapsed >= 1.5 || s.rising.started && clip !== 'Stand') {
-          s.rising = null; actor.placeStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG);
-        }
+        if (dt > 0 && clip !== 'Stand' && (s.rising.started || clip === 'Idle')) { s.rising = null; s.releasing = true; }
       }
       return;
     }
@@ -234,7 +231,7 @@ export function createNqInterior(game, {
   }
   function stand(s, paint = true) {
     if (!s.seat) return false;
-    s.rising = { seat: s.seat, floor: s.grid.heightAt(s.seat), yaw: seatYaw(s.seat), elapsed: 0, started: false };
+    s.rising = { seat: s.seat, floor: s.grid.heightAt(s.seat), yaw: seatYaw(s.seat), started: false };
     s.actor.sit?.(false);
     s.player = { ...s.standing }; s.seat = null; s.standing = null;
     updateActor(s); if (paint) paintActions(); return true;
@@ -290,7 +287,7 @@ export function createNqInterior(game, {
       if (!seat || seat.o?.occupied || seat.occupied || !s.grid.reachable(s.player, action.point)) return false;
       const yaw = seatYaw(seat) / DEG;
       s.standing = { ...action.point, y: s.grid.heightAt(action.point), yaw };
-      s.seat = seat; s.rising = null; s.player = { x: seat.x, z: seat.z, y: seat.y ?? seat.o?.y ?? s.grid.heightAt(action.point), yaw };
+      s.seat = seat; s.rising = null; s.releasing = false; s.player = { x: seat.x, z: seat.z, y: seat.y ?? seat.o?.y ?? s.grid.heightAt(action.point), yaw };
       s.actor.sit?.(true);
       clearKeys(); s.speed = 0; updateActor(s); paintActions();
       send('seat', { cell: s.cell.id, seatId: seat.id }); return true;
@@ -434,7 +431,7 @@ export function createNqInterior(game, {
         if (!valid(token, s)) { created.dispose(); created = null; return; }
         stand(s, false); s.camera.cutaway(null); s.scene.remove(previous.group, ...s.lights);
         for (const light of s.lights) light.dispose?.();
-        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, rising: null, focus: null, actionSignature: null }); created = null;
+        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, rising: null, releasing: false, focus: null, actionSignature: null }); created = null;
         s.scene.add(s.built.group, ...lights); previous.dispose(); updateActor(s);
         s.panel.setTitle(panelTitle(s.cell)); s.layoutDirty = true;
       });
@@ -478,7 +475,7 @@ export function createNqInterior(game, {
     const s = session; if (!s || busy || dead) return false;
     if (!p || ![p.x, p.z].every(Number.isFinite) || p.yaw !== undefined && !Number.isFinite(p.yaw)) throw new TypeError('nq_invalid_position');
     if (!s.grid.canWalk(p)) return false;
-    stand(s, false); s.rising = null; s.player = { x: p.x, z: p.z, y: s.grid.heightAt(p), yaw: p.yaw ?? s.player.yaw };
+    stand(s, false); s.rising = null; s.releasing = false; s.player = { x: p.x, z: p.z, y: s.grid.heightAt(p), yaw: p.yaw ?? s.player.yaw };
     updateActor(s); paintActions(); return true;
   }
   function dispose() { if (disposal) return disposal; dead = true; disposal = leave(); return disposal; }

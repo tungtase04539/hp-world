@@ -29,7 +29,8 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
   let gender = source.gender, override = source.costumeOverride(), outfit = source.outfitId();
   const rig = makeN1Player({ gender, costumeOverride: override });
   rig.setOutfit(outfit);
-  const group = rig.group, point = new THREE.Vector3();
+  const group = rig.group, point = new THREE.Vector3(), lastHips = new THREE.Vector3(), shift = new THREE.Vector3();
+  let hasLastHips = false;
   let dead = false, marker = false, look, extraGender, colors, badge;
   let uniformRoot = null, undo = null, texture = null, hipsRoot = null, hips = null;
   let seated = false, settled = 0, measured = false, hip = SIT_HIPS[gender] ?? SIT_HIPS.male;
@@ -48,9 +49,20 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
     } else if (nqMarker.test(materials?.customProgramCacheKey?.() ?? '')) marker = true;
   };
   const root = () => group.getObjectByName(gender === 'female' ? 'N1_female' : 'N1_male');
+  function liveHips() {
+    const rigRoot = root();
+    if (hipsRoot !== rigRoot) { hipsRoot = rigRoot; hips = rigRoot?.getObjectByName('Hips'); }
+    if (!hips) return null;
+    group.updateMatrixWorld(true);
+    return group.worldToLocal(hips.getWorldPosition(point));
+  }
+  function rememberHips() {
+    group.updateMatrixWorld(true);
+    if (hips) { hips.getWorldPosition(lastHips); hasLastHips = true; }
+  }
   function selectHip() {
     hip = seatHips.get(gender)?.get(override) ?? SIT_HIPS[gender] ?? SIT_HIPS.male;
-    measured = false; settled = 0; hipsRoot = null; hips = null;
+    measured = false; settled = 0; hipsRoot = null; hips = null; hasLastHips = false;
   }
   function clearUniform() {
     const release = undo, owned = texture;
@@ -93,11 +105,7 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
     if (!seated || measured || rig.n1Status().clip !== 'Sit') { settled = 0; return; }
     settled += dt;
     if (settled < .5) return;
-    const rigRoot = root();
-    if (!rigRoot) return;
-    if (hipsRoot !== rigRoot) { hipsRoot = rigRoot; hips = rigRoot.getObjectByName('Hips'); }
-    if (!hips) return;
-    group.updateMatrixWorld(true); group.worldToLocal(hips.getWorldPosition(point));
+    if (!liveHips()) return;
     hip = { x: point.x, y: point.y, z: point.z };
     let cache = seatHips.get(gender);
     if (!cache) { cache = new Map(); seatHips.set(gender, cache); }
@@ -111,13 +119,43 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
     group.position.set(seat.x - c * hip.x - s * hip.z,
       floorY + Math.max(-.25, Math.min(.25, y + HIP_CLEAR - hip.y - floorY)),
       seat.z + s * hip.x - c * hip.z);
+    liveHips(); rememberHips();
+  }
+  function placeRising(seat, floorY, yawRad) {
+    if (dead) return;
+    const live = liveHips() ?? hip, c = Math.cos(yawRad), s = Math.sin(yawRad);
+    group.rotation.y = yawRad;
+    // Only XZ follows the live bone: its authored Y motion lifts the body.
+    group.position.x = seat.x - c * live.x - s * live.z;
+    group.position.z = seat.z + s * live.x - c * live.z;
+    rememberHips();
+  }
+  function approachStanding(x, y, z, yawRad, dt) {
+    if (dead || !(dt > 0)) return false;
+    liveHips();
+    const turn = Math.atan2(Math.sin(yawRad - group.rotation.y), Math.cos(yawRad - group.rotation.y));
+    group.rotation.y += Math.sign(turn) * Math.min(Math.abs(turn), .08, 4 * dt);
+    group.updateMatrixWorld(true);
+    let budget = .09;
+    if (hips && hasLastHips) {
+      hips.getWorldPosition(point); shift.subVectors(point, lastHips);
+      // Split the changing pose between root and Hips, reserving the rest of
+      // the 9 cm frame budget for travel. This also covers the Idle/Walk fade.
+      budget = Math.max(0, budget - shift.length() / 2);
+      group.position.addScaledVector(shift, -.5);
+    }
+    shift.set(x, y, z).sub(group.position);
+    const distance = shift.length();
+    if (distance) group.position.addScaledVector(shift, Math.min(distance, budget, 4 * dt) / distance);
+    rememberHips();
+    return group.position.distanceToSquared(point.set(x, y, z)) < 1e-12 && Math.abs(turn) < 1e-6;
   }
   selectHip(); syncLook();
   return {
     group, rig,
     animate(dt, ratio, time, speed) { if (!dead) rig.animate(dt, ratio, time, speed); },
     sit(on) { if (dead || seated === !!on) return; seated = !!on; settled = 0; measured = false; rig.sit(seated); },
-    tick, placeSeated,
+    tick, placeSeated, placeRising, approachStanding,
     placeStanding(x, y, z, yawRad) { if (!dead) { group.position.set(x, y, z); group.rotation.y = yawRad; } },
     syncLook,
     dispose() { if (dead) return; dead = true; try { clearUniform(); } finally { rig.disposeN1(); } }

@@ -12,7 +12,7 @@ const { createWalkGrid } = await import('../../../js/nq/interior/layout.js');
 const { SITE } = await import('../../../js/nq/site.js');
 const { decodePng } = await import('../gfx/png.mjs');
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const BASE = 'bf22b9bdcdaa6a9458b83aba4751bc4c57de1f0e';
+const BASE = '01503bfb724f5af8fb4cf123baa569be56bcbff5';
 const CELLS = Object.fromEntries(['hanh_lang', 'lop_hoc', 'truyen_thong', 'hoi_truong'].map(id => {
   const cell = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/nq/rooms', id + '.json'))); return [cell.id, cell];
 }));
@@ -89,9 +89,9 @@ async function observe(page) {
         }
         const sequence = window.__nqod3Clips;
         if (!sequence.length || sequence.at(-1).clip !== status?.clip || sequence.at(-1).cell !== cell) sequence.push({ cell, at, clip: status?.clip ?? 'procedural' });
-        if (status?.clip === 'Stand' || status?.clip === 'SitDown' || status?.clip === 'Sit') {
+        if (window.__nqod3Rise || status?.clip === 'Stand' || status?.clip === 'SitDown' || status?.clip === 'Sit') {
           const hips = actor.getObjectByName('Hips');
-          if (hips) { const p = hips.getWorldPosition(new hp.THREE.Vector3()); window.__nqod3Frames.push({ cell, at, clip: status.clip, hips: p.toArray(), root: actor.position.toArray() }); }
+          if (hips) { const p = hips.getWorldPosition(new hp.THREE.Vector3()); window.__nqod3Frames.push({ cell, at, clip: status.clip, rise: !!window.__nqod3Rise, hips: p.toArray(), root: actor.position.toArray() }); }
         }
       }
       return value;
@@ -249,11 +249,16 @@ export async function runNqod3Shots({ out, probe = false, base = false, tierFilt
             if (!variant.portrait) await shot(g, run, out, `${cell}-sitdown`, 'SitDown ~0.5s', seat);
             if (!base) await g.pg.waitForFunction(() => window.__nqod3Rig?.n1Status().clip === 'Sit', null, { timeout: 6000 });
             await g.pg.waitForTimeout(2100); await shot(g, run, out, `${cell}-sit`, 'Sit settled', seat);
-            await g.pg.evaluate(() => window.__hp.nq.qa.act('stand')); await g.pg.waitForTimeout(500);
+            await g.pg.evaluate(() => { window.__nqod3Rise = true; return window.__hp.nq.qa.act('stand'); }); await g.pg.waitForTimeout(500);
             if (!variant.portrait) await shot(g, run, out, `${cell}-stand-mid`, 'Stand mid', seat);
             if (!base) await g.pg.waitForFunction(() => window.__nqod3Rig?.n1Status().clip === 'Idle', null, { timeout: 6000 });
+            if (!base) await g.pg.waitForFunction(() => {
+              const p = window.__hp.nq.state().room?.player, root = window.__nqod3Rig?.group.position;
+              return p && root && Math.hypot(root.x - p.x, root.y - p.y, root.z - p.z) < 1e-5;
+            }, null, { timeout: 6000 });
             await g.pg.waitForTimeout(300);
-            if (!variant.portrait) await shot(g, run, out, `${cell}-stand-after`, 'after Stand');
+            if (!variant.portrait) await shot(g, run, out, `${cell}-stand-end`, 'after Stand');
+            await g.pg.evaluate(() => { window.__nqod3Rise = false; });
           }
           await g.pg.evaluate(() => window.__hp.nq.qa.leave());
         }
@@ -283,6 +288,12 @@ export async function runNqod3Shots({ out, probe = false, base = false, tierFilt
         run.leak.after = await g.pg.evaluate(() => ({ ...window.__hp.renderer.info.memory }));
         run.outdoorAfterLeak = await g.pg.evaluate(() => ({ status: window.__hp.player.n1Status(), gender: window.__hp.player.gender, override: window.__hp.player.costumeOverride(), outfit: window.__hp.player.outfitId() }));
         Object.assign(run, await g.pg.evaluate(() => ({ clips: window.__nqod3Clips, poseTrace: window.__nqod3Frames, firstFrames: window.__nqod3First.map(({ group, ...row }) => row) })));
+        run.rises = Object.values(CELLS).filter(cell => cell.seats.length).map(cell => {
+          const frames = run.poseTrace.filter(frame => frame.rise && frame.cell === cell.id), seat = cell.seats[0];
+          const step = key => Math.max(0, ...frames.slice(1).map((frame, i) => Math.hypot(...frame[key].map((v, j) => v - frames[i][key][j]))));
+          return { cell: cell.id, frames: frames.length, maxRootStep: step('root'), maxHipStep: step('hips'),
+            maxHeldHipDrift: Math.max(0, ...frames.filter(frame => frame.clip === 'Stand').map(frame => Math.hypot(frame.hips[0] - seat.x, frame.hips[2] - seat.z))) };
+        }).filter(rise => rise.frames);
         run.ok = true;
       } catch (error) { run.failure = error.stack; console.error(error.stack); }
       finally {
