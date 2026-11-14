@@ -49,7 +49,7 @@ export function applyNqUniform(root, {texture, colors = T.colors, graduation = f
     const shirt = new THREE.Color(colors.shirt), trousers = new THREE.Color(colors.lower);
     const chest = new THREE.Vector4(centerX + .015 * height, box.min.y + .68 * height, .10 * height, .0375 * height);
     // Route M: a shallow burgundy graduation stole across the shoulders and back.
-    const shoulder = new THREE.Vector4(centerX, box.min.y + .77 * height, .14 * height, .07 * height);
+    const shoulder = new THREE.Vector4(centerX, box.min.y + .79 * height, .13 * height, .055 * height);
     const shoulderColor = new THREE.Color('#7a1e2a');
     const clones = [];
     try {
@@ -98,7 +98,7 @@ uniform vec3 nqUniformShoulderColor;
 vec2 nqUniformCloth = smoothstep(vec2(0.05), vec2(0.35), nqUniformMask);
 diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformLowerColor, nqUniformCloth.y);
 diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformShirt, nqUniformCloth.x);
-float nqUniformFeather = nqUniformShoulder.w * 0.15;
+float nqUniformFeather = nqUniformShoulder.w * 0.30;
 float nqUniformStoleX = 1.0 - smoothstep(nqUniformShoulder.z - nqUniformFeather, nqUniformShoulder.z, abs(nqUniformBind.x - nqUniformShoulder.x));
 float nqUniformStoleY = smoothstep(0.0, nqUniformFeather, nqUniformBind.y - nqUniformShoulder.y) * (1.0 - smoothstep(nqUniformShoulder.w - nqUniformFeather, nqUniformShoulder.w, nqUniformBind.y - nqUniformShoulder.y));
 diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformShoulderColor, nqUniformGraduation * nqUniformCloth.x * nqUniformStoleX * nqUniformStoleY);

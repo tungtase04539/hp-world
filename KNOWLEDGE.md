@@ -1,3 +1,8 @@
+## 2026-11-14 NQOD2FUFFU — khăn vai cử nhân dự phòng
+
+- Kiểm GPU thật phải mặc `cn` qua `createNqUniform` trên N1 fallback và dùng factory regalia thật; kiểm cả Lambert/T1 và Standard/T3, hai giới, trước/sau ở 390×844 DPR3 (PNG 1170×2532). N1 không tải được thân vẫn gắn mũ qua `setNqExtras`.
+- Dải cũ rộng xuống ngực/tay; Vector4 mới có nửa rộng .13h, đáy .79h, cao .055h, feather .30 lần chiều cao dải. Giữ smoothstep, mặt nạ vải và màu #7a1e2a. Regression lấy biểu thức coverage từ shader thật, kiểm vị trí ngực/vai/cổ, chuyển tiếp mép và mặt nạ, chạy plain/preload; đỏ với shader base ghim. Bằng chứng và ảnh: `docs/NQOD2FUFFU_REPORT.md` và jobs-out/NQOD2FUFFU.
+
 ## 2026-11-14 CIFIX86 — pin snapshot không đóng băng boot tương lai
 
 - Thay thế hướng dẫn repin live sau mỗi sửa main/world ở ghi chú CIFIX80 và §8e: `live_pins.json` nay giữ nguyên snapshot đã review tại merge CIFIX80 `d353850399b1960e479313bff13804a882441d6b`. Guard so nguyên SHA-256 hai Git blob đó, yêu cầu lịch sử cục bộ (không fallback/skip), giữ riêng năm pin M1c trong `boot_hashes.json`.
