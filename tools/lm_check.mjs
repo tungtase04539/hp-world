@@ -1,6 +1,7 @@
 // A11: audit thật của mọi builder, không GPU/npm. Mặc định kiểm cả TIER 3/1.
 // node tools/lm_check.mjs [tên…] [--json report.json] [--root checkout] [--tier 1|3]
 // --root cho phép chạy cùng checker trên base; trần luôn từ checker hiện tại.
+// NHAKEN2G option A (chủ dự án 14/11 18:55): registry ghim T3 340000 / T1 142000; HVT báo riêng.
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';

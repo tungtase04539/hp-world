@@ -88,8 +88,8 @@ async function measure() {
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   assert.equal(total,tier===3?298513:129978);
-  assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier]);
-  assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:300000,1:130000});
+  assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
+  assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
   const active=r.lmActiveList().map(([k])=>k);
   assert.ok(KEYS.every(k=>!active.includes(k)),'default has zero new geometry or removal credit');
