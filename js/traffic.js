@@ -1,5 +1,4 @@
 import { advanceTrafficPose } from './traffic_pose.js';
-import { createTrafficRescue } from './traffic_rescue.js';
 import { laneTurnPoint, lanePoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
@@ -264,9 +263,6 @@ export function createTraffic(scene, world, opts = {}) {
 
   // ---------- Tác tử ----------
   const agents = [];   // {type:'bike'|'car'|'walk', grp, e, dir, s, lat, vmax, v, prev, next, ...}
-  const rescue = createTrafficRescue({ scene, agents, graph: G, junctionControl, world, groups, frozen: opts.frozen,
-    remove: removeAgent, rebuild: rebuildHash,
-    view: () => ({ known: hasRecoveryView, frustum: recoveryFrustum, observer }) });
   const _p = { x: 0, z: 0, tx: 0, tz: 1 }, _q = { x: 0, z: 0, tx: 0, tz: 1 };
 
   const rightOf = (o) => [-o.tz, o.tx];
@@ -470,9 +466,7 @@ export function createTraffic(scene, world, opts = {}) {
       // body already intersecting a parked car instead of drawing it inside one.
       if (a.type !== 'walk' && !e.ys && parkedHit(a)) continue;
       a.blockedT = 0; a.checkAt = 0; a.ghostT = 0; a.waitT = 0; a.avoid = 0; a.avT = 0; a.pk = 0;
-      if (!rescue.spawnAllowed(a, px, pz, logicMs)) continue;
       if(a.type!=='walk')junctionControl.noteSpawn(a);
-      rescue.adopt(a); rescue.replacement(a, logicMs);
       return true;
     }
     return false;
@@ -542,7 +536,6 @@ export function createTraffic(scene, world, opts = {}) {
     return a;
   }
   function removeAgent(a) {
-    rescue.forget(a);
     a.kill=true;
     for(const s of junctionControl.state.values()) { if(s.owner===a)s.owner=null; s.owners.delete(a); s.movements.delete(a); s.pedestrians.delete(a); }
     const L = a.grp.list; const i = L.indexOf(a); if (i >= 0) { L[i] = L[L.length - 1]; L.pop(); }
@@ -735,11 +728,10 @@ export function createTraffic(scene, world, opts = {}) {
       let have = agents.filter((a) => a.type === type).length;
       let guard = 0;
       while (have < want[type] && guard++ < want[type] * 2 + 20) {
-        const rescueDebt = rescue.hasDebt(type);
         const a = newAgent(type);
         if (!a) continue;
         if (spawnAgent(a, px, pz, minD, rmax)) { have++; rebuildHashLite(a); }
-        else { removeAgent(a); if (rescueDebt) break; }
+        else removeAgent(a);
       }
     }
   }
@@ -1197,7 +1189,6 @@ export function createTraffic(scene, world, opts = {}) {
       arr[o + 25] = a.type === 'walk' ? a.wph : 0;    // pha bước (rad)
       arr[o + 26] = a.type === 'walk' ? a.wamp : 0;   // biên độ bước 0..1
       arr[o + 27] = a.opt || 0;
-      rescue.renderGroup(g, g.n, a);
       g.n++;
       // bóng tiếp đất: elip (rx, rz) của mô hình gần, theo hướng xe (không nghiêng theo lean)
       const shp = a.grp.sh, ks = a.type === 'walk' ? (a.sc || 1) : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;   // elip của mô hình GẦN theo kiểu (đã đúng kích thước — không nhân scale LOD xa)
@@ -1205,7 +1196,7 @@ export function createTraffic(scene, world, opts = {}) {
       sa[q + 4] = 0; sa[q + 5] = 1; sa[q + 6] = 0; sa[q + 7] = 0;
       sa[q + 8] = shh * rz; sa[q + 9] = 0; sa[q + 10] = ch * rz; sa[q + 11] = 0;
       sa[q + 12] = pose.x; sa[q + 13] = a.y; sa[q + 14] = pose.z; sa[q + 15] = 1;
-      sa[q + 16] = shp[2] * rescue.alpha(a);
+      sa[q + 16] = shp[2];
       ns++;
     }
     for (const k in groups) {
@@ -1297,7 +1288,6 @@ export function createTraffic(scene, world, opts = {}) {
       if(a.kill){removeAgent(a);i--;}
     }
     }
-    rescue.tick(logicMs, elapsed, playerPos, camPos, viewCamera);
     }
     writeInstances(px, pz, camPos ? camPos.x : px, camPos ? camPos.z : pz, elapsed);
     // thống kê cho âm thanh: mức xe gần (0..1) + số còi phát sinh
@@ -1418,6 +1408,5 @@ export function createTraffic(scene, world, opts = {}) {
     },
     update, graph: G, junctionControl, pushOut, setEnabled, setNight, check, agents, parkStats, levelStats,   // agents: chỉ để chẩn đoán (tool/test), không sửa từ ngoài
     stats: () => ({ ...stats, groups: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, g.list.length])) }),
-    rescueStats: rescue.snapshot, cleanup: rescue.cleanup,
   };
 }
