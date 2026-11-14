@@ -1124,6 +1124,18 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Anim phải đo đủ tám clip × tám outfit full/lite, input thật, seam≤3°, pop≤25°/frame, slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm và hông ngồi 0..3cm trên ghế.
 - Drape cn nam/nữ và le nữ: stretch≤1.5, kiểm xuyên chân native; Q2 DRAPE_FAIL giữ nguyên. Body-only phải thực sự xuất/ship rồi đo lại; phê duyệt hình lần 1 không biến gate tự động thành PASS. HS mùa đông không có waiver drape.
 
+### 5.8 NQO — đăng ký và chứng nhận rel1 (NQOE3, 14/11/2026)
+
+- Công thức giữ nguyên: ảnh ba góc nền #BFC3C7 → Meshy multi-image → remesh 30k → rig 24 NPC5 joints → tám ID/clip theo giới trong manifest. Không retarget bằng cách chỉ đổi tên xương.
+- Logo decal chỉ bắp tay phải HS/HS mùa đông cả hai giới; HS nữ mới có bảng tên navy ngực trái, đủ dấu “THPT NGÔ QUYỀN”. Nơ chỉ HS nữ; mũ/tua chỉ cử nhân.
+- Rel1 `9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e` là P0 `0120be106238e95d8db230ce960061a1defa15ec` + đúng 16 GLB duyệt; thay ứng viên 9a994e20 kéo theo 60 thay đổi chưa chứng nhận. NPCQBpin3=none vẫn là P0.
+- `NQ_FILES` đăng ký riêng tám literal full; scanner tự lấy lite cùng tên, không đổi N2_FILES. Sinh assetsizes bằng generator; đối chiếu manifest SHA256/receipt, bytes/hash 16 blob, ancestry P0/C_Q2/C_NPCQBpin3 và diff trước khi pin.
+- N1 lite trên T1: ≤14.9k tris, map≤1024, meshopt; full≤29.9k/map≤2048. T1 không được tải full NQ. Không thay asset hay sửa runtime để chữa lỗi trong job chứng nhận.
+- Perf: tám remote cùng lúc, grid 1.2m, square/yard/40m; fresh AB/BA và ABBA năm cặp, Metal thật, tier/GPU/profile/viewport/S + stats.window/bytes. Trần T1=300MiB/180calls/1Mtris, T2M=450/260/1.8M, T3=1536/650/6M; inherited phải có số A và kiểm delta.
+- Anim: input thật + mixer và 24 world joints; slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm, seam≤3°/bone, pop≤25°/frame 60Hz; ngồi phải đủ SitDown→Sit→Stand→Idle, hông cao hơn ghế 0..3cm.
+- Drape cn nam/nữ, le nữ: stretchRatio≤1.5 và crop kiểm xuyên chân T3/T1; nq_hsw không drape. DRAPE_FAIL của Q2 vẫn là finding; chỉ chứng nhận body-only sau khi thực sự ship và đo. Phê duyệt hình lần 1 không tạo PASS tự động.
+- Công cụ `nqoe_cert.mjs` giữ JSON/PNG/CSV ngoài Git; helper thuần từ chối thiếu bằng chứng. Checklist iphone15promax-lan chỉ URL LAN riêng, iPhone thật và thiết bị thứ hai do chủ dự án kiểm; giả lập không thay nghiệm thu iOS.
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 - **CIFIX45 / NYAf (12/11/2026):** ngân sách cây tính hàng đợi đã cài qua hook, không chỉ `pend.plants` do producer đề xuất. Hai trường từng thêm bốn phượng (4.224/2.248 tris T3/T1), vượt trần cộng dồn 2.112/1.124 và làm delta T3 +1.606. NYAfFU đã có `schoolPlan` giữ một cây mỗi trường ở cả worker/cache/fallback, đồng bộ metadata; giữ trần và delta <= 0 trong test. Đúng lệnh CI NX142 đã xanh trên `ffadd2e1` (2 đạt/0 hỏng/0 skip); CIFIX45 không đổi mã/test. Xem `docs/CIFIX45_REPORT.md`.

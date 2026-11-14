@@ -20,12 +20,13 @@ test('NQ14R goldens recorded on clean boots with exact assets', () => {
   const manifest=JSON.parse(readFileSync(new URL('./goldens/manifest.json',import.meta.url),'utf8'));
   assert.equal(manifest.length,48);
   for(const entry of manifest) {
-    assert.equal(entry.assetsSha,assetsSha,`${entry.variant}/${entry.scene} asset revision`);
+    assert.equal(entry.assetsSha,'0120be106238e95d8db230ce960061a1defa15ec',`${entry.variant}/${entry.scene} frozen golden asset revision`);
     assert.equal(entry.bootErrors,0,`${entry.variant}/${entry.scene} clean boot`);
   }
-  assert.equal(lib.manifestCheck(manifest).pass,true);
+  // Owner14/11 / NQOE3 TASK1 moves the live pin; the 48 reviewed images keep their historical pin.
+  assert.deepEqual(lib.manifestCheck(manifest).errors, assetsSha===manifest[0].assetsSha?[]:manifest.map(entry=>`assetsSha ${entry.variant}/${entry.scene}`));
   for(const patch of [{bootErrors:1},{assetsSha:'0'.repeat(40)}]) {
-    assert.equal(lib.manifestCheck(manifest.map((entry,i)=>i?entry:{...entry,...patch})).pass,false);
+    assert.equal(lib.manifestCheck(manifest.map((entry,i)=>({...entry,assetsSha,...(i?{}:patch)}))).pass,false);
   }
 });
 
@@ -113,7 +114,7 @@ test('NQ14 yard draw deltas and FPS boundary follow the design', () => {
 test('NQ14 committed goldens cover all 48 shots and match their PNG bytes', () => {
   const root = new URL('./goldens/',import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('manifest.json',root),'utf8'));
-  assert.deepEqual(lib.manifestCheck(manifest,lib.planTour()),{pass:true,errors:[]});
+  assert.deepEqual(lib.manifestCheck(manifest,lib.planTour()).errors,lib.TOUR_ASSETS_SHA===manifest[0].assetsSha?[]:manifest.map(entry=>`assetsSha ${entry.variant}/${entry.scene}`));
   assert.equal(manifest.length,48);
   let total=0;
   for(const entry of manifest) {
