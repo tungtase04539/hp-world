@@ -1,6 +1,6 @@
 # NQOD5 — procedural regalia and student ride checks
 
-NQOD5FU follow-up: the authorized ride patch and female cap footprint fix are applied; validation and limitations are recorded in the follow-up below.
+NQOD5FUFU follow-up: the female board is enlarged and dense clearance passes. Final ART acceptance is NO-GO for the two findings recorded in the latest follow-up below.
 
 Base: `bf22b9bdcdaa6a9458b83aba4751bc4c57de1f0e`; branch `mac/NQOD5`. Evidence root: `/Users/macstudio/hp-world-work/jobs-out/NQOD5`. No push, deployment, model generation or delegated agents.
 
@@ -181,3 +181,49 @@ The other two selector failures are NX140's synchronous minimized replay and see
 Incidental: none. Exactly the five authorized files changed. The knowledge snippet and `KNOWLEDGE.md` are unchanged. No push, deployment, release or child agents. Acceptance is GO for the code and Node measurements, with the absent owner image and skipped GPU seating shot explicitly unverified.
 
 STATUS: GO
+
+
+## NQOD5FUFU — female board proportions and Metal ART review (14 November 2026)
+
+Pinned base: `2ffd4c2ea81f0f3f13aa6da496d54e832fa1bf70`; branch `mac/NQOD5FUFU`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NQOD5FUFU`. The `.195` female board and `riderHeightRatio` preconditions were verified before editing. All 32 attached file hashes match, and all eight bodies, declared heights, required joints and eight clips pass staging (`a0-staging.json`). `NQOD5_MESHY` is the evidence root's `meshy/nqoc_in`; its sibling winter directory is loaded too. Composed QA GLBs remain in `staged/` outside Git; lite still uses the full QA body. No child agents, push, deployment, restart, release or asset generation.
+
+**Cap result.** The phone comparison showed a noticeably narrower female square at 19.5 cm. The final board is **21.5 × 21.5 cm**, with the original 17 cm crown: nominal overhang grows from 1.25 to **2.25 cm per side**. Male remains 24.5 cm. Female placement uses 15 mm forward offset, 6° pitch, a fixed **40° local yaw**, and **12 mm extra raise**. Automatic fitting adds at most the observed 0.204 mm on the reviewed female bodies. The turn directs an edge toward the raised hand while preserving a broad four-corner silhouette. The crown retains visible hair overlap; no gesture-dependent cap resizing, hand correction or animation edit is used. Material sharing, exact sRGB colours, triangle counts and shadow rules remain unchanged.
+
+A straight size increase to 21.5–22.5 cm failed the 1 cm clearance gate, including the 0–12 mm raise trials. A 30° candidate passed 201 samples but failed at 40.3% of summer Wave with 0.995 cm. The checked-in gate now samples **1,001 fractions for both Wave and Phone on both nq_cn/female and nq_hs/female**, retaining the strict >=1 cm assertion. The geometry regression also requires the 21.5–22.5 cm square and unchanged crown; it fails on the pinned base with “female board side 19.499999… cm must read as a mortarboard”. All repo tests retain register import as their first statement.
+
+| Female body | Wave minimum / fraction | Phone minimum / fraction | Sampled penetration |
+|---|---|---|---|
+| nq_hs | **1.107478 cm / 40.3%** | **3.711343 cm / 27.0%** | 0% |
+| nq_cn | **3.472454 cm / 41.5%** | **4.700763 cm / 48.9%** | 0% |
+
+Exact fractions are retained in `final-T3-plain/extras-3.json`. An additional 241-point check across 40.0–40.6% of summer Wave, in 0.0025 percentage-point increments, measures **1.104579 cm at 40.275%** (`micro-clearance.json`). These are sampled geometry measurements, not a continuous collision proof. Idle tilt remains <=11.5°; all existing head, bow, ownership and disposal limits pass. Forcing a cap on winter remains a noncanonical diagnostic; winter looks still request no cap.
+
+**GPU evidence.** Every browser used gpulock and headless native `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`, GPU=1. `before/frames.json` indexes 32 T3 comparisons. `after/frames.json` indexes **76 final frames**: 64 cap comparisons, covering PC 1280×720/DPR1 and phone 390×844/DPR3 touch, nq_cn/nq_hs, female/male, Idle/Wave, side/three-quarter, 10:00/21:00 illumination; plus 12 T1 driver/passenger frames. `ride-side/frames.json` adds 12 seat-detail side views. Phone PNGs are verified **1170×2532**. Fixture lighting isolates the material comparison; `boot/index.json` separately records **16 real game frames** across both devices, T1/T3, cap/bow and the real 10:00/21:00 clock. Rotate/coach prompts are dismissed through their controls before clean captures. All final image/measurement indexes pin the same regalia source SHA256.
+
+Cap/tassel use 2 main draws and 26/40 triangles at T1/T3; bow adds 1 draw and 20/40 triangles. The forced cap+bow summer diagnostic therefore has 3 draws; canonical looks retain their previous budgets. Fixture pages have zero console/page errors. Real boots have zero page errors and seven unrelated missing local-asset 404s each; NQ module requests succeed. The QA server maps the absent adult boot body to the staged summer body, and the actual NQ override retains its own staged URL. No published binary catalogue is certified here. Material review confirms opaque matte navy/burgundy, T1 Lambert and T3 Standard with roughness .85; no new glare, crown/bun clipping or z-fighting was observed.
+
+`motion/index.json` records **16 native GPU cases**, 241 moving samples each, plus 30 frozen checks per case after settling. Frozen cap matrices have **zero delta**, frozen rendered PNGs are identical, and maximum measured head-relative angular variation is **0.007335°**, below the observer's 0.05° bound. The final cap has no frame-dependent pose branch. This checks motion stability, not GPU throughput.
+
+**Ride classification and ART blocker.** The owner explicitly identifies `phone_cn_female_ride.png` as **passenger / seat-rest**, with helmet and hands beside the cushion. `frame-report.json` now contains that classification and a new passenger recreation. This supersedes the previous follow-up's conditional driver interpretation; the original PNG was not supplied in this job's two Meshy input directories.
+
+The new T1 nq_hs/female and nq_le/female driver views confirm hands at the grips. Their 1.069/2.846 cm palm maxima are maxima over all four vehicles and steering cases, not the straight scooter shot. However, side views show the pelvis **forward of and below the black cushion**, so correct seat contact is **not approved**. World Hips positions are `(0, .816457, -.05)` m and `(0, .826286, -.05)` m; the cushion front starts around z=-.12 m and rises toward y=.86 m. See `ride-side/pc_nq_hs_female_driver_10.png` and `ride-side/pc_nq_le_female_driver_10.png`. Palm reach alone does not certify seating. `js/n1_character.js` and `js/models_kit.js` are byte-identical to pinned base. A seat/arm IK correction belongs to the adapter, which is outside this job's WRITE_SET; no correction is hidden in the cosmetic module.
+
+**Contrast blocker.** `contrast.json` records actual boot DOM foreground/background luminance checks against **4.5:1**. The T1 controls pass (minimum **4.807581:1**); the PC T3 day `lean-guide-distance` label measures **3.661784:1**, on both reviewed looks. A separate native Metal UI frame confirms **3.901047:1** from the rendered foreground RGB(27,122,128) and modal local background RGB(228,226,215), below 4.5:1 (`contrast-native/pixel-proof.json`). Night controls pass (minimum **6.362489:1**). The light-theme teal token and HUD CSS are unchanged from pinned base (`unchanged-ride-ui-sources.json`) and outside WRITE_SET. This pre-existing text defect remains open. Decorative cap/background pixel samples are retained separately and are not claimed as text contrast passes.
+
+**Owner packet.** Four final frames and matching SHA256s are indexed in `owner-index.json`, under both `jobs-out/NQOD5FUFU/owner/` and the explicitly requested `jobs-out/NQOD5FU/owner/`: `phone_cn_female_cap_day.png`, `pc_cn_female_cap_night.png`, `phone_hs_female_driver_day.png`, `pc_le_female_driver_night.png`. The driver selections use side views so the seat finding is visible. `frame-report.json` classifies every final fixture/ride frame and records both ART blockers.
+
+**Ride-height regression.** The existing named `RIDER_REF_HEIGHT` is untouched. Real-rig fixtures now cover 1.55, 1.58, 1.75, 1.80 and 1.90 m, with measured pelvis heights .751714286, .766457143 and .86 m for all three heights >=1.75 m. Tall overrides never raise the pelvis above the control; clearing the override restores every bone matrix within the existing 1e-6 tolerance. These are scaled skeleton fixtures, not claims about unavailable adult assets.
+
+**Focused validation.** T1 extras: 24/24 plain and 24/24 preloaded; T3 extras+ride: 33/33 plain and 33/33 preloaded — **114 pass, zero failures/skips**. The full/lite ride matrix runs at T3 so both LODs are available: 640 cases remain green. T1 deliberately forces lite and is exercised by extras and the requested native rider frames. The new geometry regression fails on pinned base and passes in the final focused runs. `owned-text-context.json` has zero errors, signs or UI-text sinks. `git diff --check` passes. Final test-only refinements were rechecked with four geometry subsets and both nine-case ride runs.
+
+**Final selector.** The required pinned-base `test_select --run` completed with a 7,200-second timeout. Plan 422/1790, full=no; the final four-file plan selects the same set. Darwin quarantine leaves 421 executed files; the full suite was not run. Slot waiting completed normally. Existing browser-capable tests retained their selected headless harnesses and declared skips. Selected deployment coverage uses dry-run/stub Wrangler only.
+
+```text
+TEST_SELECT pass=4224 fail=23 files=421 ms=3172578 skip=21
+```
+
+All 23 failed assertions reproduce on pinned base: root NX86/pins 7; V2 /proc/Linux supervisor 7; Pages existing text/build/dry-run refusals 4; Schoolpack drift 1; server /work and /proc 2; NX140 asynchronous minimized replay and seeded child-rss-ceiling 2. The first base NX140 run passes seeded memory, but paired current/base seeded-only runs fail identically with child-rss-ceiling at resource-baseline; do not infer that it fails on every invocation. Backend sources are unchanged. Exact logs and normalized evidence are in the job report and `base-env-proof.json`. `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is base/env and reruns on Linux. No deliverable test fails.
+
+The I1e Linux-only fixture required cleanup of verified owned descendants 13431/13430 and base 68499/68490; live launch ancestry and allowed cwd checks are retained in the process audits. No unowned process was signalled. Incidental: none; exactly four WRITE_SET files changed. The selected failures do not cause the ART verdict. Cap proportion/clearance, materials, motion, height-clamp coverage and frame classification are complete; seat contact and PC day text contrast remain unapproved because their correction requires files outside WRITE_SET.
+
+STATUS: NO-GO: driver seat contact and PC day text contrast require changes outside WRITE_SET

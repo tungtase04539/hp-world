@@ -445,3 +445,16 @@ test('NQOD3 source ownership keeps N1 disposal and the extras factory behind the
   assert.doesNotMatch(controller, /s\.player\.y - \.9|actor\[name\]\.rotation|s\.actor\?\.\[name\].*rotation/);
   assert.doesNotMatch(controller, /import\([^)]*outfit/);
 });
+
+test('NQOD3FFUFU close-out records merged wiring, open outfit gates and Mac-only GPU evidence', () => {
+  const report = fs.readFileSync(new URL('../../docs/NQOD3_REPORT.md', import.meta.url), 'utf8');
+  const current = report.split('\n## NQOD3F — báo cáo lịch sử\n')[0];
+  assert.match(current, /^WIRING DONE: install.js passes outfitControl$/m);
+  assert.doesNotMatch(current, /^WIRING NEEDED:|chờ merge|cần cho phép cập nhật oracle/m);
+  for (const gap of ['Female Walk soles 4.3 cm', 'T1 36,141 tris', 'G3 Stand re-measure']) {
+    assert.ok(current.includes(gap), `close-out retains the known gap: ${gap}`);
+  }
+  assert.match(current, /Apple GPU\/tier required/);
+  assert.match(current, /Mac-only evidence/);
+  assert.match(current, /NQOC\/NQOE/);
+});

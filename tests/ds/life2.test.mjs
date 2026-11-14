@@ -49,9 +49,9 @@ test('MARKET: the Chợ Sắt market anchor is stable', () => {
   assert.deepEqual(MARKET, { id: 'tam_bac_market', vi: 'Chợ Sắt', en: 'Chợ Sắt', x: -1056, z: 210 });
 });
 
-test('FISHING_SPOTS: 125 unique banks with exact stand and cast coordinates', () => {
+test('FISHING_SPOTS: 136 unique banks with exact stand and cast coordinates', () => {
   // J12aFF contract: [id, stand x, stand z, water name, cast x, cast z].
-  // Frozen from js/shared/fish_spots.js:3-127; docs/J12a_REPORT.md records the deliberate expansion.
+  // J12aFF original 125 rows plus the eleven WLAKERF2F rim-lake banks; see docs/CIFIX83_REPORT.md.
   const expected = [
     ["tam_bac_ke_1", -441.9, -58.8, "Sông Tam Bạc", -447.1, -73.9],
     ["tam_bac_ke_2", -599.4, -18.7, "Sông Tam Bạc", -601.5, -34.5],
@@ -59,6 +59,17 @@ test('FISHING_SPOTS: 125 unique banks with exact stand and cast coordinates', ()
     ["cam_ben_1", 299.7, -1307.6, "Sông Cấm", 305.9, -1292.9],
     ["cam_ben_2", 601.5, -1420.1, "Sông Cấm", 604.3, -1404.4],
     ["lach_tray_ke_1", -3000, 3555, "Sông Lạch Tray", -3000, 3539],
+    ["fish_ao_21_m17648_m8656", -1764.8, -865.6, "Ao 21", -1749.4, -869.6],
+    ["fish_ao_21_m17511_m8837", -1751.1, -883.7, "Ao 21", -1741.4, -871.1],
+    ["fish_ao_21_m17491_m8479", -1749.1, -847.9, "Ao 21", -1743.3, -862.7],
+    ["fish_ao_21_m17381_m8241", -1738.1, -824.1, "Ao 21", -1722.3, -826.5],
+    ["fish_ao_21_m17321_m8983", -1732.1, -898.3, "Ao 21", -1722.4, -885.7],
+    ["fish_ao_21_m17154_m8134", -1715.4, -813.4, "Ao 21", -1722.9, -827.5],
+    ["fish_ao_21_m16907_m8265", -1690.7, -826.5, "Ao 21", -1698.2, -840.6],
+    ["fish_ao_21_m16819_m8452", -1681.9, -845.2, "Ao 21", -1689.3, -859.3],
+    ["fish_ao_21_m16630_m8580", -1663, -858, "Ao 21", -1674.4, -869.2],
+    ["fish_ao_21_m16511_m8748", -1651.1, -874.8, "Ao 21", -1666, -880.6],
+    ["fish_ao_21_m16473_m8978", -1647.3, -897.8, "Ao 21", -1661.9, -904.3],
     ["fish_ho_ban_nguyet_1883_12442", 188.3, 1244.2, "Hồ Bán Nguyệt", 204.3, 1244.2],
     ["fish_ho_ban_nguyet_2154_12590", 215.4, 1259, "Hồ Bán Nguyệt", 199.9, 1255.1],
     ["fish_ho_sen_m648_8571", -64.8, 857.1, "Hồ Sen", -52.1, 866.6],
@@ -180,7 +191,7 @@ test('FISHING_SPOTS: 125 unique banks with exact stand and cast coordinates', ()
     ["fish_song_tam_bac_m2609_m3219", -260.9, -321.9, "Sông Tam Bạc", -276.8, -322.8],
   ];
   assert.equal(Object.isFrozen(FISHING_SPOTS), true);
-  assert.equal(FISHING_SPOTS.length, 125);
+  assert.equal(FISHING_SPOTS.length, 136);
   assert.deepEqual(FISHING_SPOTS.map(s => s.id), expected.map(row => row[0]));
   assert.deepEqual(FISHING_SPOTS.map(s => [s.x, s.z]), expected.map(row => [row[1], row[2]]));
   assert.deepEqual(FISHING_SPOTS.map(s => s.river), expected.map(row => row[3]));
