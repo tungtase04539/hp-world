@@ -1,0 +1,330 @@
+// Walkable inward replacement for the existing THPT Ngô Quyền compound.
+// Metres; plain plans survive worker/IDB/fallback, with no frame callbacks.
+import { clockFace, pediment, HI } from './kit.js';
+import { CAMPUS_UV, CAMPUS_COLOURS, campusColourUV } from './thptnq_campus_materials.js';
+
+export function campusPlan() {
+  return {
+    version: 1, units: 'm',
+    yard: { u0: 19.75, u1: 52.25, v0: 14.5, v1: 53, y: .08, motifs: 2,
+      court: { width: 15, length: 28, lineWidth: .05 } },
+    beds: [
+      { id: 'row_a', u0: 17.05, u1: 19.25, v0: 26, v1: 36, h: .4, trees: [29.5, 32, 34.5] },
+      { id: 'row_b', u0: 17.05, u1: 19.25, v0: 37.5, v1: 47.5, h: .4, trees: [39.2, 41.6, 44] },
+    ],
+    corner: { id: 'corner_tree_bed', u0: 53.7, u1: 56.3, v0: 18, v1: 20.6, h: .4, treeHeight: 7 },
+    clock: { u: 42.4, v: 14.16, y: 14.95, r: .55, floors: 2 },
+    pole: { x: -241.235, z: 246.688, h: 11, r: .4 },
+    stairs: { u0: 56, u1: 57.6, returnU0: 58.1, returnU1: 59.7,
+      v0: 13.5, v1: 19.1, steps: 20, rise: .17, tread: .28, y: .48 },
+    drum: { u: 56.7, v: 13.7, diameter: .85, depth: .6, standHeight: .8 },
+    rear: { u0: 67, u1: 78, v0: 24, v1: 49, routeWidth: 1.8,
+      wall: { u: 78, v0: 24, v1: 49, h: 2.4 },
+      shed: { u0: 74.8, u1: 77.3, v0: 40, v1: 46, h: 2.6, corrugations: 16 },
+      tree: { u: 70.5, v: 36, h: 7 } },
+    classroom: { u0: 43, u1: 50, v0: 3, v1: 10.8, places: 4 },
+    routes: {
+      centre_steps: [[36, 33.75], [36, 24], [40.6, 16], [40.6, 12.1]],
+      // Pass the existing optional photo frame on its yard side, then use the
+      // same veranda steps with NQ activities enabled or disabled.
+      centre_veranda_e: [[36, 33.75], [25, 23], [25.5, 14.8], [22.6, 14.8], [22.6, 12.1]],
+      centre_veranda_w: [[36, 33.75], [53, 25], [62.2, 23], [62.2, 12.1]],
+      centre_side_gate: [[36, 33.75], [25, 23], [18, 21], [18, .85], [18, -1]],
+      side_rear: [[18, 1.5], [18, 21], [25, 23], [53, 25], [67, 24], [68.5, 30], [68.5, 44]],
+      veranda_stair: [[54, 11.72], [62.2, 11.72], [62.2, 16], [61, 21], [56.8, 21], [56.8, 19], [56.8, 13.4], [58.9, 13.4], [58.9, 19.2], [61.2, 19.9], [61.2, 12.1]],
+    },
+  };
+}
+
+export function campusFeature(B, id, kind, draw, measurements = {}) {
+  const before = new Map([...B.bufs].map(([key, b]) => [key, b.i.length]));
+  const vertices = new Map([...B.bufs].map(([key, b]) => [key, b.p.length / 3]));
+  draw();
+  const ranges = [];
+  for (const [key, b] of B.bufs) { const start = before.get(key) || 0; if (b.i.length > start) ranges.push({ key, start, count: b.i.length - start, vertexStart: vertices.get(key) || 0, vertexCount: b.p.length / 3 - (vertices.get(key) || 0) }); }
+  const feature = { id, kind, ranges, ...measurements };
+  (B.nqCampusFeatures ||= []).push(feature); return feature;
+}
+
+function patch(B, colour, points) {
+  const uv = campusColourUV(colour);
+  B.mat('sign_thptnq').color(parseInt(CAMPUS_COLOURS[colour].slice(1), 16));
+  B.poly(points, points.map(() => uv));
+}
+function panel(B, colour, x0, y0, x1, y1, z) {
+  patch(B, colour, [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]);
+}
+function archPatch(B, points, x0, span, ceiling) {
+  B.mat('sign_thptnq').color(0xffffff);
+  B.poly(points,points.map(([x,y])=>{
+    const t=(x-x0)/span,up=Math.abs(y-ceiling)<1e-6?.985:.05+.45*4*t*(1-t);
+    return [.445+.55*t,(1-(.015+.42*(1-up)))/3];
+  }));
+}
+function floor(B, x0, x1, z0, z1, y, uv = CAMPUS_UV.corridor) {
+  B.mat('sign_thptnq').color(0xffffff);
+  B.quad([x1, y, z0], [x0, y, z0], [x0, y, z1], [x1, y, z1], uv);
+}
+
+// Replaces the old capped recess. Piers/lintels are separate from the empty
+// openings; the rear classroom wall is behind a genuinely traversable veranda.
+export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }) {
+  const nb = Math.max(2, Math.round(L / pitch)), bw = L / nb, pier = .34;
+  campusFeature(B, id, 'inward', () => {
+    for (let f = 0; f < floors.length; f++) {
+      const y = floors[f], ceiling = floors[f + 1] ?? top, spring = Math.min(y + (id==='north'?5.45:3.15), ceiling - .8), span = bw - pier;
+      for (let i = 0; i < nb; i++) {
+        const x0 = i * bw + pier / 2, x1 = (i + 1) * bw - pier / 2, rise = span * .18;
+        const n = HI ? 6 : 2;
+        const arc = Array.from({ length: n + 1 }, (_, j) => {
+          const t = j / n; return [x0 + span * t, spring + rise * 4 * t * (1 - t), 0];
+        });
+        // Triangulate the strip above a segmental opening without a back cap.
+        if (HI) for (let j = 0; j < n; j++) archPatch(B, [arc[j], arc[j + 1], [arc[j + 1][0], ceiling, 0], [arc[j][0], ceiling, 0]],x0,span,ceiling);
+        else {
+          const left = [x0, ceiling, 0], right = [x1, ceiling, 0];
+          archPatch(B, [arc[0], arc[1], left],x0,span,ceiling);
+          archPatch(B, [left, arc[1], right],x0,span,ceiling);
+          archPatch(B, [arc[1], arc[2], right],x0,span,ceiling);
+        }
+        if (f) {
+          panel(B, 'trim', x0, y + .08, x1, y + .95, -.015);
+          panel(B, 'ochre', x0 + .12, y + .20, x1 - .12, y + .78, .003);
+        }
+        const cx = (x0 + x1) / 2, door = !f && (i === 0 || i === Math.floor(nb / 2) || (id === 'north' && i === 4));
+        const wy = y + (door ? .05 : .9), wh = id==='north'?(door?4.8:4.45):(door ? 2.9 : 2.0), ww = door ? 1.4 : (id==='north'?2.1:1.3);
+        B.mat('sign_thptnq').color(0xffffff);
+        if (id === 'north' && i >= 1 && i <= 2) continue;
+        if (door) {
+          // Open leaves fold into the room, leaving a 1.4 m door aperture.
+          for (const s of [-1, 1]) {
+            B.push().translate(cx + s * ww / 2, wy, -depth).rotateY(s * 1.42);
+            const xa = s < 0 ? 0 : -.67, xb = s < 0 ? .67 : 0;
+            B.quad([xa, 0, 0], [xb, 0, 0], [xb, wh, 0], [xa, wh, 0], CAMPUS_UV.door); B.pop();
+          }
+          B.quad([cx - .7, wy + wh, -depth], [cx + .7, wy + wh, -depth], [cx + .7, wy + wh + .48, -depth], [cx - .7, wy + wh + .48, -depth], CAMPUS_UV.door);
+        } else B.quad([cx - ww / 2, wy, -depth + .015], [cx + ww / 2, wy, -depth + .015], [cx + ww / 2, wy + wh, -depth + .015], [cx - ww / 2, wy + wh, -depth + .015], CAMPUS_UV.door);
+        // Rear wall pieces stop at each real door, rather than closing it.
+        if (door) {
+          panel(B, 'ochre', i * bw, y, cx - .7, ceiling, -depth);
+          panel(B, 'ochre', cx + .7, y, (i + 1) * bw, ceiling, -depth);
+          panel(B, 'ochre', cx - .7, wy + wh + .48, cx + .7, ceiling, -depth);
+        } else panel(B, 'ochre', i * bw, y, (i + 1) * bw, ceiling, -depth - .015);
+      }
+      for (let i = 0; i <= nb; i++) {
+        const x = Math.min(L - pier / 2, Math.max(pier / 2, i * bw));
+        panel(B, 'trim', x - pier / 2, y, x + pier / 2, ceiling, .025);
+        // Retained end walls own the end returns; emitting those faces again
+        // puts the new pier side on the same plane as the original shell.
+        if (HI && i > 0 && i < nb) patch(B, 'cream', [[x + pier / 2, y, .025], [x + pier / 2, y, -.27], [x + pier / 2, ceiling, -.27], [x + pier / 2, ceiling, .025]]);
+      }
+      if (id !== 'north') floor(B, 0, L, -depth, -.28, y + .48);
+      if (f) panel(B, 'trim', 0, y - .12, L, y + .04, .04);
+    }
+    panel(B, 'trim', 0, top - .35, L, top - .12, .05);
+  }, { floors: floors.length, bays: nb, span: bw - pier, riseSpan: .18, verandaWidth: depth - .27, doorWidth: 1.4, top });
+}
+
+export function inwardTerraces(k, B, L, { id, floors, depth = 2.2 }) {
+  if (id === 'north') return; // The full-width clock corridor owns these floors.
+  const M = B.M, at = (x,z) => k.toLocal(...[B._tp([x,0,z])[0], B._tp([x,0,z])[2]]);
+  const a = k.toLocal(M[3],M[11]), th = Math.atan2(M[2],M[10])-k.F.th;
+  for(const y of floors) k.terrace({ id:'nq_veranda_'+id+'_'+y,kind:'straight',
+    frame:{ox:a[0],oz:a[1],th,y0:M[7]-k.F.y0},
+    ring:[at(0,-depth),at(L,-depth),at(L,-.28),at(0,-.28)],
+    u0:0,u1:L,rows:[{d0:-depth,d1:-.28,y:y+.48}],stairs:[],solidBelow:false });
+}
+
+// Thin wall strips, door jambs and arcade piers replace the old whole-block
+// collision. All inputs are in the pre-existing side's local metre frame.
+export function inwardSolids(k, side, u0, u1, v0, v1, h, { pitch = 3.8, stair = false } = {}) {
+  const ring = (a, b, c, d) => [side.at(a, c), side.at(b, c), side.at(b, d), side.at(a, d)];
+  const wall = (a, b, c, d) => { if (b - a > .001 && d - c > .001) k.solid(ring(a, b, c, d), h); };
+  // Exterior wall and end walls retain the protected street envelope.
+  wall(u0, u1, v0 - .16, v0 + .16);
+  wall(u0, u0 + .22, v0, v1); wall(u1 - .22, u1, v0, v1);
+  const nb = Math.max(2, Math.round((u1 - u0) / pitch)), bw = (u1 - u0) / nb;
+  const veranda = v1, roomWall = v1 - 2.2;
+  for (let i = 0; i <= nb; i++) {
+    const u = Math.min(u1 - .17, Math.max(u0 + .17, u0 + i * bw));
+    if (stair && u > 55.5 && u < 60.0) continue;
+    wall(u - .17, u + .17, veranda - .27, veranda + .04);
+  }
+  for (let i = 0; i < nb; i++) {
+    const a = u0 + i * bw, b = a + bw, c = (a + b) / 2;
+    if (stair && b > 55.5 && a < 60) continue;
+    if (i === nb - 1 || i === nb - 1 - Math.floor(nb / 2) || (stair && i === nb - 5)) { wall(a, c - .7, roomWall - .12, roomWall + .12); wall(c + .7, b, roomWall - .12, roomWall + .12); }
+    else wall(a, b, roomWall - .12, roomWall + .12);
+  }
+}
+
+function nFrame(k, N) {
+  const a = k.toWorld(...N.at(0, 0)), b = k.toWorld(...N.at(0, 1));
+  const nx = b[0] - a[0], nz = b[1] - a[1];
+  return { a, nx, nz, th: Math.atan2(nx, nz) };
+}
+function terrace(k, N, id, u0, u1, v0, v1, rows) {
+  const f = nFrame(k, N), a = N.at(0, 0);
+  return k.terrace({ id, kind: 'straight', frame: { ox: a[0], oz: a[1], th: f.th - k.F.th, y0: 0 },
+    ring: [N.at(u0, v0), N.at(u1, v0), N.at(u1, v1), N.at(u0, v1)],
+    u0: -u1, u1: -u0, rows, stairs: [], solidBelow: false });
+}
+
+export function buildCampus(k, B, N) {
+  const p = campusPlan(), f = nFrame(k, N);
+  B.push(); B.M = [f.nz, 0, f.nx, f.a[0], 0, 1, 0, k.F.y0, -f.nx, 0, f.nz, f.a[1]];
+  const solid = (u0, u1, v0, v1, h) => k.solid([N.at(u0, v0), N.at(u1, v0), N.at(u1, v1), N.at(u0, v1)], h);
+  const bed = (spec, kind = 'bed') => campusFeature(B, spec.id, kind, () => {
+    const { u0, u1, v0, v1, h } = spec, x0 = -u1, x1 = -u0, t = .13;
+    B.mat('stucco').color(parseInt(CAMPUS_COLOURS.curb.slice(1), 16));
+    if (HI) for (const [x, z, w, d] of [[(x0 + x1) / 2, v0 + t / 2, x1 - x0, t], [(x0 + x1) / 2, v1 - t / 2, x1 - x0, t], [x0 + t / 2, (v0 + v1) / 2, t, v1 - v0 - 2 * t], [x1 - t / 2, (v0 + v1) / 2, t, v1 - v0 - 2 * t]]) B.box(x, h / 2, z, w, h, d, { skip: ['bottom'] });
+    else {
+      const ring = [[x0,v0],[x1,v0],[x1,v1],[x0,v1]], inner = [[x0+t,v0+t],[x1-t,v0+t],[x1-t,v1-t],[x0+t,v1-t]];
+      for (let i=0;i<4;i++) { const j=(i+1)%4,a=ring[i],b=ring[j],c=inner[i],d=inner[j];
+        B.quad([a[0],0,a[1]],[b[0],0,b[1]],[b[0],h,b[1]],[a[0],h,a[1]]);
+        B.quad([a[0],h,a[1]],[b[0],h,b[1]],[d[0],h,d[1]],[c[0],h,c[1]]);
+      }
+    }
+    patch(B, 'soil', [[x1 - t, h - .06, v0 + t], [x0 + t, h - .06, v0 + t], [x0 + t, h - .06, v1 - t], [x1 - t, h - .06, v1 - t]]);
+    solid(u0, u1, v0, v1, h);
+  }, { bounds: [spec.u0, spec.u1, spec.v0, spec.v1], height: spec.h });
+  campusFeature(B, 'yard', 'yard', () => floor(B, -p.yard.u1, -p.yard.u0, p.yard.v0, p.yard.v1, p.yard.y, CAMPUS_UV.yard), p.yard);
+  terrace(k, N, 'nq_yard', p.yard.u0, p.yard.u1, p.yard.v0, p.yard.v1, [{ d0: p.yard.v0, d1: p.yard.v1, y: p.yard.y }]);
+  for (const spec of p.beds) {
+    bed(spec);
+    for (const v of spec.trees) { const q = N.at((spec.u0 + spec.u1) / 2, v); k.plant('non', q[0], q[1], { h: 4.5, r: 1.3, variant: 0, exact: 1, pit: 0 }); }
+  }
+  bed(p.corner, 'corner-bed');
+  for (const [u, v, h, kind] of [[55, 19.3, 7, 'bang'], [p.rear.tree.u, p.rear.tree.v, 7, 'bang']]) { const q = N.at(u, v); k.plant(kind, q[0], q[1], { h, r: 2.4, variant: 0, exact: 1, pit: 0 }); }
+  campusFeature(B, 'clock', 'clock', () => {
+    B.push().translate(-p.clock.u, 0, p.clock.v);
+    const box=B.box;
+    if(!HI)B.box=function(x,y,z,w,h,d,opt={}){return box.call(this,x,y,z,w,h,d,{...opt,skip:['bottom','top','nz','px','nx']});};
+    pediment(B, -3.3, 3.3, 14.2, 0, { rise: 2.0, depth: .24, cornice: .13, color: 0xf3eee0, tympanum: 0xe2c16c });
+    clockFace(B, 0, p.clock.y, p.clock.r, { z0: .28, h: 10, m: 10, roman: false });
+    B.mat('flat').color(0x283b35);
+    for (const s of [-1, 1]) { B.box(s * 2.7, 14.75, .25, .16, 1.9, .2); B.push().translate(s * 2.5, 15.0, .28).rotateZ(s * .62); B.box(0, 0, 0, .13, 1.1, .16); B.pop(); }
+    B.box=box;
+    B.pop();
+  }, p.clock);
+  campusFeature(B, 'main_steps', 'steps', () => {
+    B.mat('stucco').color(0xc9bca2);
+    const rows = [];
+    for (let i = 0; i < 3; i++) { const z0 = 13.3 + i * .32, z1 = z0 + .32, y = .48 - i * .16; B.quad([-46, y, z0], [-46, y, z1], [-38.8, y, z1], [-38.8, y, z0]); B.quad([-46, y - .16, z1], [-38.8, y - .16, z1], [-38.8, y, z1], [-46, y, z1]); rows.push({ d0: z0, d1: z1, y }); }
+    terrace(k, N, 'nq_main_steps', 38.8, 46, 13.3, 14.26, rows);
+  }, { width: 7.2, count: 3, rise: .16 });
+  for(const [id,u]of [['e',22.6],['w',62.2]])campusFeature(B,'veranda_steps_'+id,'steps',()=>{
+    const rows=[];B.mat('stucco').color(0xc9bca2);
+    for(let i=0;i<3;i++){const z0=13.3+i*.32,z1=z0+.32,y=.48-i*.16;
+      B.quad([-u-.8,y,z0],[-u-.8,y,z1],[-u+.8,y,z1],[-u+.8,y,z0]);
+      B.quad([-u-.8,y-.16,z1],[-u+.8,y-.16,z1],[-u+.8,y,z1],[-u-.8,y,z1]);rows.push({d0:z0,d1:z1,y});
+    }terrace(k,N,'nq_veranda_steps_'+id,u-.8,u+.8,13.3,14.26,rows);
+  },{width:1.6,count:3,rise:.16});
+  for (const [i, u] of [36.5, 48.3].entries()) bed({ id: 'front_planter_' + i, u0: u - 1.6, u1: u + 1.6, v0: 13.6, v1: 14.35, h: .55 }, 'front-planter');
+  // One continuous cream corridor behind the clock elevation, including the
+  // stair landings. Openings above ground use the same independent deck API.
+  for (const y of [.48, 7.28]) {
+    const pieces=y<1?[[20.8,64,11.1,13.3]]:[[20.8,56,11.1,13.3],[59.7,64,11.1,13.3],[56,59.7,13.2,14.8]];
+    campusFeature(B, 'corridor_' + y, 'corridor', () => {
+      for(const [a,b,c,d]of pieces)floor(B,-b,-a,c,d,y);
+    }, { width: 2.2, y });
+    for(const [i,[a,b,c,d]]of pieces.entries())terrace(k,N,'nq_corridor_'+y+'_'+i,a,b,c,d,[{d0:c,d1:d,y}]);
+  }
+  const st = p.stairs;
+  campusFeature(B, 'stair', 'stair', () => {
+    B.mat('flat').color(0x722e29);
+    for (const ret of [false, true]) {
+      const a = ret ? st.returnU0 : st.u0, b = ret ? st.returnU1 : st.u1, rows = [];
+      for (let i = 0; i < st.steps; i++) {
+        const z0 = st.v0 + i * st.tread, z1 = z0 + st.tread;
+        const y = st.y + (ret ? st.steps + i + 1 : st.steps - i) * st.rise;
+        B.quad([-b, y, z0], [-b, y, z1], [-a, y, z1], [-a, y, z0]);
+        const zz = ret ? z0 : z1;
+        B.quad([-b, y - st.rise, zz], [-a, y - st.rise, zz], [-a, y, zz], [-b, y, zz]);
+        rows.push({ d0: z0, d1: z1, y });
+      }
+      terrace(k, N, 'nq_flight_' + Number(ret), a, b, st.v0, st.v1, rows);
+    }
+    floor(B, -59.7, -56, 11.9, 13.5, 3.88);
+    terrace(k, N, 'nq_mid_landing', 56, 59.7, 11.9, 13.5, [{ d0: 11.9, d1: 13.5, y: 3.88 }]);
+    // Four iron rectangular motifs per flight, with sloping ochre handrails.
+    for (const ret of [false, true]) {
+      const u = ret ? 59.7 : 56;
+      const motifs=HI?4:2;
+      for (let j = 0; j < motifs; j++) {
+        const v = st.v0 + .7 + j * (HI?1.35:2.7), yy = st.y + (ret ? 20 + (v - st.v0) / st.tread : 20 - (v - st.v0) / st.tread) * st.rise;
+        B.mat('flat').color(0x283b35);
+        panel(B, 'iron', -u - .015, yy, -u + .015, yy + 1, v);
+        // Rail geometry lies in the flight's v/y plane.
+        for (const z of [v - .2, v + .2]) patch(B,'iron',[[-u, yy + .2, z], [-u + .025, yy + .2, z], [-u + .025, yy + .85, z], [-u, yy + .85, z]]);
+        for (const h of [.2, .85]) patch(B,'iron',[[-u, yy + h, v - .2], [-u, yy + h, v + .2], [-u + .025, yy + h + .025, v + .2], [-u + .025, yy + h + .025, v - .2]]);
+      }
+      const y0 = ret ? 4.9 : 4.9, y1 = ret ? 8.3 : 1.5;
+      patch(B, 'ochre', [[-u, y0, st.v0], [-u, y1, st.v1], [-u + .09, y1 + .08, st.v1], [-u + .09, y0 + .08, st.v0]]);
+    }
+  }, { flights: 2, treads: 40, motifs: HI?8:4, width: 1.6, rise: .17 });
+  campusFeature(B,'stair_connections','landing',()=>{
+    floor(B,-62,-58.1,19.1,20.7,7.28);
+    floor(B,-62,-60.4,13.3,19.1,7.28);
+    floor(B,-57.6,-55.8,13.3,15.2,.48);
+    for(const u of [60.4,62])patch(B,'iron',[[-u,7.28,13.3],[-u,7.28,19.1],[-u,8.28,19.1],[-u,8.28,13.3]]);
+  });
+  for(const [id,a,b,c,d,y]of [['top',58.1,62,19.1,20.7,7.28],['balcony',60.4,62,13.3,19.1,7.28],['drum',55.8,57.6,13.3,15.2,.48]])terrace(k,N,'nq_landing_'+id,a,b,c,d,[{d0:c,d1:d,y}]);
+  campusFeature(B,'stair_entry','steps',()=>{
+    const rows=[];B.mat('flat').color(0x722e29);
+    for(let i=0;i<3;i++){const z0=19.1+i*.32,z1=z0+.32,y=.48-i*.16;B.quad([-57.6,y,z0],[-57.6,y,z1],[-56,y,z1],[-56,y,z0]);B.quad([-57.6,y-.16,z1],[-56,y-.16,z1],[-56,y,z1],[-57.6,y,z1]);rows.push({d0:z0,d1:z1,y});}
+    terrace(k,N,'nq_stair_entry',56,57.6,19.1,20.06,rows);
+  },{width:1.6,count:3,rise:.16});
+  campusFeature(B, 'drum', 'drum', () => {
+    const d = p.drum;
+    B.push().translate(-d.u, .48 + d.standHeight + d.diameter / 2, d.v).rotateX(Math.PI / 2);
+    B.mat('flat').color(0xaf2833); B.lathe(0, 0, [[.37, -.3], [.425, -.24], [.45, 0], [.425, .24], [.37, .3]], HI ? 16 : 8);
+    B.color(0x8b6950); B.cyl(0, 0, .30, .325, .37, .37, HI ? 16 : 8, { cap: true });
+    B.color(0xede2c7); B.lathe(0, 0, [[.37, .29], [.40, .29], [.40, .32], [.37, .32]], HI ? 16 : 8); B.pop();
+    B.mat('flat').color(0xaf2833);
+    for (const dx of [-.32, .32]) for (const dz of [-.24, .24]) B.box(-d.u + dx, .48 + .4, d.v + dz, .07, .8, .07, { skip: ['bottom', 'top'] });
+    B.box(-d.u, 1.23, d.v, .85, .08, .6, { skip: ['bottom'] });
+    solid(d.u - .45, d.u + .45, d.v - .34, d.v + .34, 2.2);
+  }, p.drum);
+  campusFeature(B, 'rear_wall', 'rear-wall', () => { B.mat('stucco').color(0xe2c16c); B.box(-78, 1.2, 36.5, .2, 2.4, 25, { skip: ['bottom'] }); solid(77.9, 78.1, 24, 49, 2.4); }, { height: 2.4 });
+  campusFeature(B, 'bike_shed', 'shed', () => {
+    const s = p.rear.shed; B.mat('flat').color(0x59635b);
+    for (const v of [s.v0, (s.v0 + s.v1) / 2, s.v1]) for (const u of [s.u0, s.u1]) { B.box(-u, s.h / 2, v, .06, s.h, .06, { skip: ['top', 'bottom'] }); solid(u - .035, u + .035, v - .035, v + .035, s.h); }
+    const corrugations=HI?s.corrugations:12;
+    for (let i = 0; i < corrugations; i++) {
+      const z0 = s.v0 + (s.v1 - s.v0) * i / corrugations, z1 = z0 + (s.v1 - s.v0) / corrugations, m = (z0 + z1) / 2;
+      B.color(i % 2 ? 0xa86856 : 0x985b4c); B.poly([[-s.u1, s.h + .18, z0], [-s.u0, s.h, z0], [-s.u0, s.h + .05, m], [-s.u1, s.h + .23, m]].reverse());
+      B.poly([[-s.u1, s.h + .23, m], [-s.u0, s.h + .05, m], [-s.u0, s.h, z1], [-s.u1, s.h + .18, z1]].reverse());
+    }
+  }, p.rear.shed);
+  campusFeature(B, 'rear_route', 'rear-route', () => floor(B, -73.5, -68, 24, 49, .08), { width: 1.8 });
+  terrace(k, N, 'nq_rear', 68, 73.5, 24, 49, [{ d0: 24, d1: 49, y: .08 }]);
+  campusFeature(B, 'room_floor', 'room-floor', () => floor(B, -50, -43, 3, 10.8, .48), { y: .48 });
+  terrace(k, N, 'nq_classroom', 43, 50, 3, 10.8, [{ d0: 3, d1: 10.8, y: .48 }]);
+  // The optional room is counted independently, so the caller can defer only
+  // this feature if its actual emitted triangle budget does not fit.
+  const before = new Map([...B.bufs].map(([key, b]) => [key, { i: b.i.length, p: b.p.length, n: b.n.length, c: b.c.length, u: b.u.length }]));
+  const featureStart = (B.nqCampusFeatures || []).length;
+  const room = campusFeature(B, 'classroom', 'classroom', () => {
+    B.mat('flat').color(0x38251d);
+    for (const u of [44.3, 47.8]) for (const v of [5.0, 7.5]) {
+      B.box(-u, 1.23, v, 2.1, .08, .55, { skip: ['bottom'] });
+      B.box(-u, .94, v + .85, 2.1, .08, .32, { skip: ['bottom'] });
+      for (const dx of [-.85, .85]) { B.box(-u + dx, .84, v, .07, .75, .45, { skip: ['top', 'bottom'] }); B.box(-u + dx, .70, v + .85, .07, .40, .28, { skip: ['top', 'bottom'] }); }
+    }
+    B.color(0x24543b); B.box(-46.5, 2.1, 3.2, 4.8, 1.6, .04, { skip: ['bottom', 'top', 'nz', 'px', 'nx'] });
+    B.color(0xe9ddbb); B.box(-46.5, 3.6, 6.7, .05, .75, .05, { skip: ['top', 'bottom'] });
+    for (let i = 0; i < 3; i++) { B.push().translate(-46.5, 3.24, 6.7).rotateY(i * Math.PI * 2 / 3); B.box(.48, 0, 0, .95, .035, .18, { skip: ['bottom'] }); B.pop(); }
+  }, { places: 4, boards: 1, fans: 1 });
+  const roomTris = room.ranges.reduce((n, r) => n + r.count / 3, 0), total = [...B.bufs.values()].reduce((n, b) => n + b.i.length / 3, 0);
+  if (roomTris > (HI ? 800 : 300) || total > (HI ? 25000 : 9000)) {
+    for (const [key, b] of B.bufs) { const sizes = before.get(key); if (!sizes) B.bufs.delete(key); else for (const field of ['p', 'n', 'c', 'u', 'i']) b[field].length = sizes[field]; }
+    B.nqCampusFeatures.length = featureStart;
+    B.tris-=roomTris;
+    p.classroom.deferred = { triangles: roomTris, totalWithRoom: total, limit: HI ? 25000 : 9000, reason: 'measured geometry budget' };
+  } else {
+    p.classroom.triangles = roomTris;
+  }
+  B.pop();
+  return { ...p, features: B.nqCampusFeatures, installedPlants: 8 };
+}
