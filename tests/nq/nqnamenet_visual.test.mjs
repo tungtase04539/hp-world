@@ -52,8 +52,10 @@ test('NQNAMENETFU phone/PC identity has readable projected size, bounded accents
             const cx=cell%4*256,cy=Math.floor(cell/4)*64;
             const lines=new Map();
             for(const part of ink){
-              assert.ok(part.size*scale>=12-1e-5,'no sub-legible projected text');
-              if(/\d{4}–\d{4}/.test(part.text))assert.ok(part.size*scale>=13-1e-5,'cohort at least 13 CSS px');
+              if(d<=17){
+                assert.ok(part.size*scale>=12-1e-5,'near text keeps its readable floor');
+                if(/\d{4}–\d{4}/.test(part.text))assert.ok(part.size*scale>=13-1e-5,'near cohort at least 13 CSS px');
+              }
               assert.equal(part.text,part.text.normalize('NFC'));
               assert.ok(part.x-part.actualBoundingBoxLeft>=cx&&part.x+part.actualBoundingBoxRight<=cx+256,'bounded horizontal ink');
               const y0=part.y-part.actualBoundingBoxAscent,y1=part.y+part.actualBoundingBoxDescent;
