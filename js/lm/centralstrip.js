@@ -5,7 +5,10 @@ import { ROADS_DT, PARKS } from '../mapdata.js';
 import { LM_POLY } from '../landmark_polys.js';
 import { roadHW, treePitLine } from '../xsection.js';
 import { v2Requested } from '../v2/flag.js';
+import LANDMARK_CONTENT from '../../content/v2/ui/landmark_labels.json' with { type: 'json' };
+import { contentTable, contentText } from '../shared/ui_text.js';
 
+const LANDMARK_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
 const BOUNDS = [-340, -240, 560, 260];
 const rectangle = (x0, z0, x1, z1) => [[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
 const circle = (x,z,r,n=32) => Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
@@ -203,7 +206,7 @@ export function buildCentralStrip(scene,{world,groundHeightNoDeck,addCollider,pl
     part('fuel_pump',()=>{B.mat('stucco').color(0xe8e9e4).box(px,1.05,z,.72,1.6,.7);B.color(0x283640).box(px,1.55,z,.74,.42,.72);B.color(0x161d22).box(px+.39,1.15,z,.05,.8,.06);});
     addCollider(fuel.x+px,fuel.z+z,.48);
   }
-  part('fuel_sign',()=>{B.use('strip_sign',signMaterial('XĂNG DẦU',{w:768,h:96,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,fuel.height+.12,0).rotateY(-Math.PI/2);B.quad([-4.5,-.375,0],[4.5,-.375,0],[4.5,.375,0],[-4.5,.375,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
+  part('fuel_sign',()=>{B.use('strip_sign',signMaterial(contentText(LANDMARK_LABELS,'fuel','vi'),{w:768,h:96,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,fuel.height+.12,0).rotateY(-Math.PI/2);B.quad([-4.5,-.375,0],[4.5,-.375,0],[4.5,.375,0],[-4.5,.375,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
   B.pop();
   const sphere=(x,y,z,r)=>{
     const g=new THREE.IcosahedronGeometry(r,HI?1:0),p=g.attributes.position;
