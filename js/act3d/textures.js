@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLYPHS, side } from '../shared/xiangqi.js';
 import XQ_LABELS from '../../content/act3d/xiangqi_labels.json' with {type:'json'};
-import { contentTable, contentText, drawUiText } from '../shared/ui_text.js';
+import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
 
 const T = contentTable(XQ_LABELS, 'content/act3d/xiangqi_labels.json');
 // Fonts (all SIL OFL 1.1, already bundled in assets/fonts): 'Noto Serif TC Chess' 900 (14 glyphs),
@@ -66,7 +66,7 @@ function carved(ctx, draw, px) {
   ctx.restore();
 }
 
-// Stone table top with the carved xiangqi grid. w:h = 1.2:0.95 (whole table top), board centred.
+// Xiangqi grid centred on a 1.2 × .95 m stone tabletop.
 export function drawXiangqiBoard(ctx, w, opts = {}) {
   const h = Math.round(w * .95 / 1.2), m = w / 1.2; // px per metre
   granite(ctx, w, h, 11, opts.stone || '#B9B4A4');
@@ -87,7 +87,7 @@ export function drawXiangqiBoard(ctx, w, opts = {}) {
   return { h, pitchPx: p, origin: [gx, gy] };
 }
 
-// Folding wooden chess board (0.66 m square with border), drawn square.
+// Folding chess board: .66 m square with border.
 export function drawChessBoard(ctx, s) {
   const b = s * .03 / .66, q = (s - 2 * b) / 8, r = rng(5);
   ctx.fillStyle = '#5A3420'; ctx.fillRect(0, 0, s, s);
@@ -100,7 +100,7 @@ export function drawChessBoard(ctx, s) {
   for (let i = 0; i < 8; i++) { ctx.fillText('abcdefgh'[i], b + q * (i + .5), s - b / 2); ctx.fillText(String(8 - i), b / 2, b + q * (i + .5)); }
 }
 
-// Board marks, drawn as decals (transparent canvas, MeshBasicMaterial, depthWrite false, y + 1 mm).
+// Board marks: transparent decals, depthWrite false, y + 1 mm.
 // theme: 'day'|'night'. kind: 'select'|'legal'|'capture'|'last-from'|'last-to'|'check'
 export const MARK_COLORS = { day: { select: '#CF2B1B', legal: '#1B7A80', capture: '#CF2B1B', last: '#F6B93B', check: '#B3261E', halo: '#FFF6E6' }, night: { select: '#FFB347', legal: '#3DD6C6', capture: '#FFB347', last: '#FFD27A', check: '#FF5A4D', halo: '#0E1B2A' } };
 export function drawMark(ctx, s, kind, theme = 'day', disc = false) {
@@ -115,9 +115,9 @@ export function drawMark(ctx, s, kind, theme = 'day', disc = false) {
   else if (kind === 'check') ring(s * .45, s * (disc?.09:.07), C.check);
 }
 
-// Calligraphy-style banner word for effects ("Chiếu!", "Chiếu bí!", "Thắng!", "Thua").
-// style: 'check' (red ink on paper slip) | 'win' (gold banner) | 'lose' (muted slip). Returns canvas.
-export function drawEffectWord(word, style, scale = 1) {
+// UiText effect word on a paper slip; returns canvas.
+// style: check, win, lose or draw.
+export function drawEffectWord(t, style, scale = 1) {
   const cv = document.createElement('canvas'), W = Math.round(512 * scale), H = Math.round(200 * scale); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   const muted = style === 'lose' || style === 'draw', fill = style === 'win' ? '#F6B93B' : muted ? '#E9E1D2' : '#FFF6E6', ink = style === 'win' ? '#2A1B17' : muted ? '#4A4038' : '#B3261E', edge = style === 'win' ? '#CF2B1B' : style === 'draw' ? '#1B7A80' : style === 'lose' ? '#9A8E80' : '#CF2B1B';
@@ -126,8 +126,8 @@ export function drawEffectWord(word, style, scale = 1) {
   ctx.beginPath(); ctx.moveTo(x + 18 * scale, y); ctx.lineTo(x + w - 18 * scale, y); ctx.lineTo(x + w, y + h / 2); ctx.lineTo(x + w - 18 * scale, y + h); ctx.lineTo(x + 18 * scale, y + h); ctx.lineTo(x, y + h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let fs = 92 * scale; ctx.font = `800 ${fs}px "Baloo 2", "Be Vietnam Pro", sans-serif`;
-  const tw = ctx.measureText(word).width; if (tw > w - 70 * scale) { fs *= (w - 70 * scale) / tw; ctx.font = `800 ${fs}px "Baloo 2", "Be Vietnam Pro", sans-serif`; }
-  ctx.save(); ctx.translate(W / 2, H / 2 + 6 * scale); ctx.transform(1, 0, -.12, 1, 0, 0); ctx.fillText(word, 0, 0); ctx.restore();
+  const tw = ctx.measureText(uiPlain(t)).width; if (tw > w - 70 * scale) { fs *= (w - 70 * scale) / tw; ctx.font = `800 ${fs}px "Baloo 2", "Be Vietnam Pro", sans-serif`; }
+  ctx.save(); ctx.translate(W / 2, H / 2 + 6 * scale); ctx.transform(1, 0, -.12, 1, 0, 0); drawUiText(ctx, t, 0, 0, Infinity); ctx.restore();
   return cv;
 }
 
@@ -171,11 +171,12 @@ export function markAtlas(night=false,disc=true) {
     }
   });
 }
-export function wordTexture(word,style,tier) {
+// Cached UiText word or win banner.
+export function wordTexture(t,style,tier) {
   const scale=tier>=2?1:.5,W=512*scale,H=200*scale;
-  return canvasTexture('word:'+word+':'+style+':'+scale,W,H,ctx=>{
-    if(style!=='banner'){ctx.drawImage(drawEffectWord(word,style,scale),0,0);return;}
-    ctx.fillStyle='#F6B93B';ctx.fillRect(20*scale,8*scale,W-40*scale,H-16*scale);ctx.strokeStyle='#CF2B1B';ctx.lineWidth=6*scale;ctx.strokeRect(27*scale,12*scale,W-54*scale,H-24*scale);ctx.fillStyle='#7A4A2A';ctx.fillRect(0,0,W,14*scale);ctx.fillRect(0,H-14*scale,W,14*scale);ctx.fillStyle='#2A1B17';ctx.font='800 '+(92*scale)+'px "Baloo 2"';ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(W/2,H/2+6*scale);ctx.transform(1,0,-.12,1,0,0);ctx.fillText(word,0,0,W-70*scale);
+  return canvasTexture('word:'+uiPlain(t)+':'+style+':'+scale,W,H,ctx=>{
+    if(style!=='banner'){ctx.drawImage(drawEffectWord(t,style,scale),0,0);return;}
+    ctx.fillStyle='#F6B93B';ctx.fillRect(20*scale,8*scale,W-40*scale,H-16*scale);ctx.strokeStyle='#CF2B1B';ctx.lineWidth=6*scale;ctx.strokeRect(27*scale,12*scale,W-54*scale,H-24*scale);ctx.fillStyle='#7A4A2A';ctx.fillRect(0,0,W,14*scale);ctx.fillRect(0,H-14*scale,W,14*scale);ctx.fillStyle='#2A1B17';ctx.font='800 '+(92*scale)+'px "Baloo 2"';ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(W/2,H/2+6*scale);ctx.transform(1,0,-.12,1,0,0);drawUiText(ctx, t, 0, 0, W-70*scale);
   });
 }
 export function dustTexture() {
