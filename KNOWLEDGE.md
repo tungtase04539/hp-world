@@ -2714,6 +2714,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Cũng: cleanup_work.sh R2 xoá jpg/png > 200 KB trong *-out sau 12 h ⇒ gói ảnh `jobs-out/PHOTOREF_*` bị loại trừ (ảnh tham chiếu cho MAC_ATTACH phải tồn tại lâu).
 121. **14/11: bỏ sót 209 ảnh chủ dự án** — liệt kê thư mục Drive lúc 16:10 (114 tệp) khi chủ dự án còn đang tải lên; chủ dự án nói "có ảnh trường" mà Claude
     hỏi lại thay vì liệt kê lại. Luật: chủ dự án nói có ảnh mà chưa thấy ⇒ liệt kê lại Drive ngay; phân loại theo chuỗi thời gian (ảnh liền nhau = cùng nơi), ảnh mơ hồ gom 1 bảng hỏi.
+122. **14/11: chạy lại SPECCHK dưới ID mới (SPECCHK_NQCAMPUS2) ⇒ specq KHÔNG xếp việc** (nó chỉ theo SPECCHK_<ID> gốc, thấy NO-GO ⇒ STALL specq);
+    phải xếp tay từ phaseE/<ID>.job.draft (bỏ dòng "# DRAFT ONLY", thêm PRIO, deps.json). Việc MEASURE=1 (NHAKEN2/NQCAMPUS) nằm "sẵn sàng" hàng chục phút là
+    ĐÚNG thiết kế (macq chỉ chạy 1 việc đo khi Mac lặng, xả ≤ 45′) — đừng tưởng kẹt. Box: tar -x lên VPS KHÔNG xoá tệp cũ ⇒ tách/xoá tệp trong thư mục
+    đính kèm phải xoá cả bản trên VPS (RGCLEAN2R 1139 lặp ERR_FS_FILE_TOO_LARGE); box_codex quét khoá bằng readFileSync cả tar ⇒ mỗi đính kèm < 2 GiB.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
