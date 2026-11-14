@@ -1,0 +1,30 @@
+{
+  "guide": {
+    "vi": "Linh — Hướng dẫn viên",
+    "en": "Linh — Tour guide"
+  },
+  "coba": {
+    "vi": "Cô Ba — Quán bánh đa cua",
+    "en": "Cô Ba — bánh đa cua stall"
+  },
+  "xichlo": {
+    "vi": "Bác Tư — Xích lô",
+    "en": "Mr. Tu — Cyclo driver"
+  },
+  "captain": {
+    "vi": "Thuyền trưởng Hải",
+    "en": "Captain Hai"
+  },
+  "fisherman": {
+    "vi": "Chú Sáu — Ngư dân Đồ Sơn",
+    "en": "Mr. Sau — Đồ Sơn fisherman"
+  },
+  "catba": {
+    "vi": "Chị Thu — Người đảo Cát Bà",
+    "en": "Ms. Thu — Cát Bà islander"
+  },
+  "florist": {
+    "vi": "Bà Năm — Quán hoa",
+    "en": "Mrs. Nam — Flower kiosk"
+  }
+}

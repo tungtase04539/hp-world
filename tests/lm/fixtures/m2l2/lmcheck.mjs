@@ -21,6 +21,11 @@ function insert(file, anchor, row) {
 }
 try {
   for (const dir of ['js', 'lib', 'tests/net']) fs.cpSync(path.join(ROOT, dir), path.join(overlay, dir), { recursive: true });
+  // RGCLEAN3a registered tables accompany their copied source modules.
+  for (const file of ['content/v2/ui/landmark_labels.json', 'content/v2/ui/npc_labels.json', 'content/v2/ui/world_labels.json']) {
+    fs.mkdirSync(path.dirname(path.join(overlay, file)), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, file), path.join(overlay, file));
+  }
   // The existing default opera import reaches this one content module through i18n.
   // Copy it unchanged so eager imports remain real and cannot produce false errors.
   fs.mkdirSync(path.join(overlay, 'content/talent/group'), { recursive: true });

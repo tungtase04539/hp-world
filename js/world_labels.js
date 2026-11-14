@@ -1,3 +1,44 @@
+import WORLD_LABEL_CONTENT from '../content/v2/ui/world_labels.json' with { type: 'json' };
+import NPC_LABEL_CONTENT from '../content/v2/ui/npc_labels.json' with { type: 'json' };
+import QUEST_CONTENT from '../content/dot3q/npcs.json' with { type: 'json' };
+import NPC_INDEX_CONTENT from '../content/v2/npc_index.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, isUiText, uiPlain, uiFormat, uiSlice, uiJoin } from './shared/ui_text.js';
+
+const LABELS = contentTable(WORLD_LABEL_CONTENT, 'content/v2/ui/world_labels.json');
+const NPC_LABELS = contentTable(NPC_LABEL_CONTENT, 'content/v2/ui/npc_labels.json');
+const QUESTS = contentTable(QUEST_CONTENT, 'content/dot3q/npcs.json');
+const NPC_INDEX = contentTable(NPC_INDEX_CONTENT, 'content/v2/npc_index.json');
+const authoredLabels = new Map();
+function rememberLabel(table, key) {
+  for (const lang of ['vi', 'en']) {
+    const value = contentText(table, key, lang);
+    authoredLabels.set(uiPlain(value), value);
+  }
+}
+for (const id of Object.keys(NPC_LABELS)) rememberLabel(NPC_LABELS, id);
+for (let i = 0; i < LABELS.landmarks.length; i++) rememberLabel(LABELS, ['landmarks', i]);
+for (const key of ['mall', 'notice', 'ellipsis']) rememberLabel(LABELS, key);
+for (let i = 0; i < NPC_INDEX.rows.length; i++) rememberLabel(NPC_INDEX, ['rows', i, 'name']);
+for (let i = 0; i < QUESTS.npcs.length; i++) {
+  rememberLabel(QUESTS, ['npcs', i, 'name']);
+  const npc = QUESTS.npcs[i];
+  if (!npc.afterHours) continue;
+  const hours = (npc.hourRanges?.length ? npc.hourRanges : [npc.hours])
+    .map(([from]) => `${String(from).padStart(2, '0')}:00`).join(', ');
+  for (const lang of ['vi', 'en']) {
+    const value = uiFormat(contentText(LABELS, 'noticeHours', lang), { hours });
+    authoredLabels.set(uiPlain(value), value);
+  }
+}
+function labelText(raw) {
+  if (isUiText(raw)) return raw;
+  if (raw == null || raw === '') return null; // hidden NPC pool slots have no ink
+  if (typeof raw !== 'string') throw TypeError('world_label_unknown');
+  const value = authoredLabels.get(raw.normalize('NFC'));
+  if (!value) throw TypeError('world_label_unknown');
+  return value;
+}
+
 // Shared canvas atlas for floating world labels.
 // The atlas is deliberately independent from the scene builder so its packing,
 // font contract, and fake-canvas behaviour can be checked without WebGL.
@@ -221,7 +262,8 @@ function textClusters(text) {
   return text.match(/\P{M}\p{M}*|\p{M}+/gu) || [];
 }
 
-function measureLabel(ctx, text, requestedSize, family, rect) {
+function measureLabel(ctx, value, requestedSize, family, rect) {
+  const text = value ? uiPlain(value) : '';
   const padX = 8, padY = 5, shadow = 2;
   const maxWidth = Math.max(1, rect.w - 2 * (padX + shadow + 1));
   let size = requestedSize;
@@ -230,6 +272,7 @@ function measureLabel(ctx, text, requestedSize, family, rect) {
     metrics = readTextMetrics(ctx, text, --size, family);
   }
   let displayText = text;
+  let displayUiText = value;
   if (metrics.width > maxWidth) {
     const clusters = textClusters(text);
     let low = 0, high = clusters.length;
@@ -238,16 +281,19 @@ function measureLabel(ctx, text, requestedSize, family, rect) {
       if (readTextMetrics(ctx, clusters.slice(0, mid).join('') + '…', size, family).width <= maxWidth) low = mid;
       else high = mid - 1;
     }
-    displayText = clusters.slice(0, low).join('').trimEnd() + '…';
+    const end = clusters.slice(0, low).join('').trimEnd().length;
+    const ellipsis = contentText(LABELS, 'ellipsis');
+    displayUiText = end ? uiJoin([uiSlice(value, 0, end), ellipsis]) : ellipsis;
+    displayText = uiPlain(displayUiText);
     metrics = readTextMetrics(ctx, displayText, size, family);
   }
-  return { size, displayText, padX, padY, shadow, textWidth: metrics.width,
+  return { size, displayText, displayUiText, padX, padY, shadow, textWidth: metrics.width,
     pillWidth: Math.min(rect.w - 2 * (shadow + 1), Math.ceil(metrics.width) + padX * 2),
     pillHeight: Math.min(rect.h - 2 * (shadow + 1), Math.ceil(metrics.height) + padY * 2) };
 }
 
 function drawEntry(ctx, entry, family, tokens) {
-  const { rect, displayText, size, shadow, pillWidth: w, pillHeight: h } = entry;
+  const { rect, displayUiText, size, shadow, pillWidth: w, pillHeight: h } = entry;
   ctx.save();
   // Clip only the shadow to this cell. Text is measured to fit before drawing;
   // never use fillText(maxWidth), which would condense the glyphs.
@@ -273,7 +319,7 @@ function drawEntry(ctx, entry, family, tokens) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = tokens.ink;
-  ctx.fillText(displayText, x + w / 2, y + h / 2 + 0.5);
+  if (displayUiText) drawUiText(ctx, uiJoin([displayUiText]), x + w / 2, y + h / 2 + 0.5);
   ctx.restore();
 }
 
@@ -381,21 +427,23 @@ export function createWorldLabelAtlas(THREE, options = {}) {
     markDirty();
   }
   const fallbackRect = packer.place(cells.small.w, cells.small.h);
-  const fallback = { text: '…', rect: fallbackRect, refs: 0,
-    ...measureLabel(ctx, '…', Math.min(22, Math.max(8, cells.small.h - 16)), fontFamily, fallbackRect) };
+  const fallbackValue = contentText(LABELS, 'ellipsis');
+  const fallback = { text: uiPlain(fallbackValue), value: fallbackValue, rect: fallbackRect, refs: 0,
+    ...measureLabel(ctx, fallbackValue, Math.min(22, Math.max(8, cells.small.h - 16)), fontFamily, fallbackRect) };
   paint(fallback);
 
   function redrawAll() {
     if (atlasDisposed) return;
     tokens = themeTokens();
     for (const entry of [fallback, ...entries.values()]) {
-      Object.assign(entry, measureLabel(ctx, entry.text, entry.requestedSize || entry.size, fontFamily, entry.rect));
+      Object.assign(entry, measureLabel(ctx, entry.value, entry.requestedSize || entry.size, fontFamily, entry.rect));
       paint(entry);
     }
   }
 
   function makeSprite(text, opts = {}) {
-    const label = String(text ?? '').normalize('NFC');
+    const value = labelText(text);
+    const label = value ? uiPlain(value) : '';
     // The old 44px / 36px / 31px requests are design sizes, not atlas geometry.
     // Measure again here (also covers cityx's Segoe UI estimate).
     const requestedSize = Math.max(WORLD_LABEL_MIN_FONT_SIZE, Math.min(WORLD_LABEL_BASE_FONT_SIZE,
@@ -410,8 +458,8 @@ export function createWorldLabelAtlas(THREE, options = {}) {
       let rect = null;
       for (const cell of order) { if (cell && (rect = packer.place(cell.w, cell.h))) break; }
       if (rect) {
-        entry = { key, text: label, requestedSize, rect, refs: 0,
-          ...measureLabel(ctx, label, requestedSize, fontFamily, rect) };
+        entry = { key, text: label, value, requestedSize, rect, refs: 0,
+          ...measureLabel(ctx, value, requestedSize, fontFamily, rect) };
         entries.set(key, entry);
         paint(entry);
       } else {
