@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
+
+- `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
+- CI hp-box không có GPU: chỉ `--enable-gpu` không bảo đảm WebGL khả dụng; module tạo renderer có thể chết trước khi đặt `globalThis.gfx2fixb`, nên `waitForFunction` che lỗi gốc thành timeout 120 giây. Chọn SwiftShader tường minh và giữ nguyên toàn bộ phép đo shader, ngưỡng số học, minification, reload/restore và ngân sách.
+- Regression CIFIX95 chạy orchestration thật với browser/lease giả để kiểm cả Linux/Mac, listener port0/cleanup, backend không bị gắn nhãn sai, default native không tự fallback và nhả lease khi launch lỗi. Tự nạp register trước mọi import repo, chạy cả plain/preload; đỏ trên helper base ghim. Xem `docs/CIFIX95_REPORT.md`.
+
 ## 2026-11-15 CIFIX94 — khai báo đầu vào Git tùy chọn của NQOCQ3
 
 - `NQOCQ3_TEST_BASE` là đầu vào Git tường minh, không phải lý do skip: SHA sai định dạng hoặc thiếu blob phải hỏng ở cả hai chế độ strict. Đặt việc đọc preview trong helper Node-only có import tĩnh `gitHas` từ `tests/helpers/env_gate.mjs`, rồi import động helper sau register; giữ mặc định preview NQOCQ3 và fallback ENOENT sang NQOCQ2.
