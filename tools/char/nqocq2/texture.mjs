@@ -137,19 +137,29 @@ export function tierMask(source,width,height,key='region') {
 export function repairOutliers(rgba,width,height,frozen,{hairOnly=false}={}) {
   dims(rgba,width,height);const out=Buffer.from(rgba),changes=[],{region,chart,occupied,skin,hair,authored}=frozen;
   const eligible=i=>occupied[i]&&!skin[i]&&!authored[i]&&(hairOnly?hair[i]:region[i]>0),labels=i=>hairOnly?1:region[i];
-  const light=new Float32Array(width*height);for(let i=0;i<light.length;i++)if(eligible(i))light[i]=rgbToLab(...rgba.subarray(i*4,i*4+3))[0];
+  const lab=new Float32Array(width*height*3);for(let i=0;i<width*height;i++)if(eligible(i))lab.set(rgbToLab(...rgba.subarray(i*4,i*4+3)),i*3);
+  const difference=(a,b)=>hairOnly?Math.abs(a[0]-b[0]):deltaE2000(a,b),threshold=hairOnly?12:8;
   for(let y=2;y<height-2;y++)for(let x=2;x<width-2;x++){
-    const i=y*width+x;if(!eligible(i))continue;let local=0,localCount=0;
-    for(const j of [i-1,i+1,i-width,i+width,i-width-1,i-width+1,i+width-1,i+width+1])if(eligible(j)&&chart[j]===chart[i]&&labels(j)===labels(i)){local+=light[j];localCount++;}
-    const threshold=hairOnly?12:8;
-    if(!localCount||Math.abs(light[i]-local/localCount)<=threshold)continue;const peers=[];
-    for(let dy=-9;dy<=9;dy++)for(let dx=-9;dx<=9;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))<5||x+dx<0||x+dx>=width||y+dy<0||y+dy>=height)continue;const j=i+dy*width+dx;if(eligible(j)&&chart[j]===chart[i]&&labels(j)===labels(i))peers.push(j);}
-    if(peers.length<5)continue;const L=median(peers.map(j=>light[j]));if(Math.abs(light[i]-L)<=threshold)continue;
-    // Copy a real same-chart, same-cloth source texel; never average/blur RGB.
-    const good=peers.filter(j=>Math.abs(light[j]-L)<=3).sort((a,b)=>((a%width-x)**2+(Math.floor(a/width)-y)**2)-((b%width-x)**2+(Math.floor(b/width)-y)**2)||a-b);
+    const i=y*width+x;if(!eligible(i))continue;const local=[0,0,0];let localCount=0;
+    // A wider symmetric probe reaches the centre of a small fleck. Comparing
+    // lightness alone misses coloured ridges with the same L as their cloth.
+    for(const radius of [1,5])for(const[dx,dy]of [[-radius,0],[radius,0],[0,-radius],[0,radius],[-radius,-radius],[radius,-radius],[-radius,radius],[radius,radius]]){
+      if(x+dx<0||x+dx>=width||y+dy<0||y+dy>=height)continue;const j=i+dy*width+dx;
+      if(eligible(j)&&chart[j]===chart[i]&&labels(j)===labels(i)){for(let k=0;k<3;k++)local[k]+=lab[j*3+k];localCount++;}
+    }
+    const centre=Array.from(lab.subarray(i*3,i*3+3));if(!localCount||difference(centre,local.map(v=>v/localCount))<=threshold/3)continue;
+    const peers=[];for(let dy=-9;dy<=9;dy++)for(let dx=-9;dx<=9;dx++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<5||x+dx<0||x+dx>=width||y+dy<0||y+dy>=height)continue;
+      const j=i+dy*width+dx;if(eligible(j)&&chart[j]===chart[i]&&labels(j)===labels(i))peers.push(j);
+    }
+    if(peers.length<8)continue;const middle=[0,1,2].map(k=>median(peers.map(j=>lab[j*3+k])));
+    if(difference(centre,middle)<=threshold)continue;
+    // Copy original RGB from this chart and cloth, preserving alpha, silhouettes,
+    // skin, authored boundaries and broad folds; no iterative averaging.
+    const good=peers.filter(j=>difference(Array.from(lab.subarray(j*3,j*3+3)),middle)<=3).sort((a,b)=>((a%width-x)**2+(Math.floor(a/width)-y)**2)-((b%width-x)**2+(Math.floor(b/width)-y)**2)||a-b);
     if(!good.length)continue;const j=good[0];rgba.copy(out,i*4,j*4,j*4+3);changes.push([i,j]);
   }
-  return{rgba:out,changes,pixels:changes.length,method:'frozen original chart/region; 5–9 texel robust source ring; nearest real same-cloth RGB donor; alpha unchanged; no averaging or blur'};
+  return{rgba:out,changes,pixels:changes.length,method:'frozen original chart/region; chromatic cloth or lightness hair probe at 1/5 texels; 5–9 texel robust source ring; nearest original RGB donor; alpha unchanged; no averaging or blur'};
 }
 
 export function decontaminateHairEdges(rgba,width,height,frozen,{radius=Math.ceil(width/64)}={}) {

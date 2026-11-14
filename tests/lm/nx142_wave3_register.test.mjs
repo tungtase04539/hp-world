@@ -232,14 +232,14 @@ async function flagsProbe() {
   await import('../net/register.mjs');
   location.search = '?qa=1&lmproc=' + option('flag','');
   const r = await import('../../js/lm/registry.js');
-  assert.deepEqual(Object.keys(r.LM_MODULES).filter(k=>r.LM_MODULES[k]), [...OLD,...KEYS]);
+  assert.deepEqual(Object.keys(r.LM_MODULES).filter(k=>r.LM_MODULES[k]), [...OLD,...KEYS,'nhaken']);
   assert.deepEqual(r.LM_OPT_IN, KEYS, 'unapproved golden-frustum changes remain opt-in');
   assert.equal(Object.isFrozen(r.LM_OPT_IN),true);
   const flag = option('flag',''), active = r.lmActiveList();
   if (flag === 'off') assert.deepEqual(active,[]);
   else if (flag.startsWith('only:')) assert.deepEqual(active.map(([k])=>k), KEYS);
   else {
-    assert.deepEqual(active.map(([k])=>k).sort(), OLD.slice().sort());
+    assert.deepEqual(active.map(([k])=>k).sort(), OLD.concat('nhaken').sort());
     for (const key of KEYS) assert.ok(!active.some(([k])=>k===key),flag+': never opt in through a dummy');
     if (flag === 'dummy') assert.equal(active.find(([k])=>k==='trienlam')[1],'_dummy.js');
   }
@@ -390,7 +390,7 @@ async function gpuAcceptance() {
         response:r=>{if(r.status()>=400)resources.push({status:r.status(),path:new URL(r.url()).pathname});},
         requestfailed:r=>resources.push({path:new URL(r.url()).pathname,error:r.failure()?.errorText})};
       for(const [event,observer]of Object.entries(observers))pg.on(event,observer);
-      const quality=tier===3?'full':'lite',flag=optin?'only:'+OLD.concat(KEYS).join(','):'all',tag=kind+'-T'+tier+(existing?'-warm':'-cold');
+      const quality=tier===3?'full':'lite',flag=optin?'only:'+OLD.concat(KEYS,'nhaken').join(','):'all',tag=kind+'-T'+tier+(existing?'-warm':'-cold');
       const start=Date.now();
       const url=`http://127.0.0.1:${port}/index.html?qa=1&qaTier=${tier}&server=off&quality=${quality}&aq=0&assetsrc=local&time=10:00&timefreeze=1&weather=clear&month=6&lmproc=${flag}`;
       await pg.goto(url,{waitUntil:'domcontentloaded',timeout:120000});
@@ -416,7 +416,7 @@ async function gpuAcceptance() {
       check(data.state.complete===true&&data.state.pending===0&&!data.state.error,tag+' lmProc.done complete');
       check(data.state.cache.errors===0,tag+' cache errors',data.state.cache);
       if(optin) {
-        check(Object.keys(data.state.built).length===OLD.length+KEYS.length,tag+' all 19 registrations published');
+        check(Object.keys(data.state.built).length===OLD.length+KEYS.length+1,tag+' all registrations including nhaken published');
         for(const key of KEYS) {
           const b=data.state.built[key],post=data.post.byKey[key];
           check(!!b&&b.tris>0,tag+' published '+key);

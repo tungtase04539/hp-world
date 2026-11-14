@@ -1,3 +1,9 @@
+## 2026-11-14 OPS_PUBNQOCQ2 — phê duyệt chủ dự án gắn với đúng gói
+
+- Publisher chỉ thay receipt báo cáo bằng `jobs-out/NQOCQ2F/OWNER_APPROVAL.json` cho TAG `NQOCQ2`: đúng schema/tag, `decision=approved`, SHA-256 tar khớp bản duyệt, đúng 16 đường dẫn full/lite chuẩn và `expectedParent` khớp đầu kho đã đăng. Các kiểm tra archive, GLB, collision, cây cha, checker và rollback giữ nguyên; không biến các lỗi hình ảnh đã chấp nhận cho lần 1 thành kết quả tự động PASS.
+- Khi `noibo` trên Mac phân kỳ, chuyển baseline laptop sang `refs/laptop/noibo`, đặt `PUBLISH_MAC_CHECK_REF=refs/laptop/noibo`; preflight/checker vẫn kiểm ancestry và worktree checker dùng ref đó. Không sửa `noibo` của Mac. Receipt publish sao chép nguyên manifest và phê duyệt; dòng `ASSETS_PUBLISHED NQOCQ2` chỉ được append một lần sau checker/cleanup.
+- Gói 16 GLB đã đăng ở `9a994e2034d4d00d24049d52f73cdf63b73a698e`, parent `23545943032b3dbdb0c66c1fcd4019b8ca086d08`; cả 16 là đường dẫn mới tại parent này. NQOE nhận `jobs-out/NQOCQ2/publish/{NQOCQ2_MANIFEST.json,PUBLISHED.json,OWNER_APPROVAL.json}` để ghim/đăng ký sau; host không đổi pin game. Mac `check_assets` baseline/proposed đều ĐỦ, 100 URL full/lite mỗi lượt; báo cáo host tại `jobs-out/OPS_PUBNQOCQ2/REPORT.md`.
+
 ## 2026-11-14 CIFIX88 — khóa đồng phục dùng chung và drift schoolpack
 
 - NQOD2 chuyển literal `hp3d.nq.uniform.v1` từ `js/nq/role/uniform.js` sang binding `NQ_LOOK_STORAGE` của `js/shared/nq_looks.js`, cùng nguồn đọc của D1; khóa và dữ liệu pack không đổi. Validator schoolpack và oracle drift phải đối chiếu module khai báo hiện hành, vẫn dùng `read(..., {live:true})` để kiểm nguồn trong workspace riêng hoặc fallback về checkout.
@@ -1106,6 +1112,17 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Bó vỉa là vòng liên tục top/inner/outer trong `stone|core`, bỏ đáy và mặt đầu khuất. Lite dùng canvas cutout sẵn có cho song rào, giảm phân đoạn bụi/chậu. Module khi `world.lechanGLB=true`: 3.984 tam giác; cộng tượng3.000 =6.984. `lm_check` mặc định dựng tượng thủ tục nên phải kiểm builder với cờ này. Biên sân thực tế vượt margin15m của checker cả trên base; kiểm riêng với `--margin 30`.
 - Photometry cùng camera audit ban đêm: tỷ lệ Y tuyến tính tượng/sân TIER 0/1/3 = 3,80×/4,73×/4,66×; đo toàn silhouette bằng raster CPU tâm pixel và mặt lát xám nhìn thấy, loại vật che/chữ, không suy diễn hiệu năng.
 - Kiểm: `node --test tests/a8_lechan.test.mjs`; asset tests dùng `A8_SOURCE` + `A8_ASSET_ROOT` hoặc đường dẫn evidence trong hộp. Báo cáo/ảnh/ngoại lệ kiểm thử: `docs/A8_REPORT.md`, `/work/evidence/a8/`, `/work/evidence/quality/`. CPU Chromium chỉ kiểm chức năng/hình ảnh, không kết luận hiệu năng.
+
+### 5.8 NQO — công thức xuất và cổng pin (NQOE2, 14/11/2026)
+
+- Ảnh ba góc nền #BFC3C7 → Meshy multi-image → remesh 30k → rig N1/NPC5 24 xương → tám clip Idle/Walk/Run/Wave/Phone/SitDown/Sit/Stand. Theo đúng thứ tự này, ID nữ = 52/32/58/50/290/14/1/0; ID nam = 53/33/57/50/28/14/566/0. Đối chiếu manifest đã duyệt, không thay clip theo tên gần giống.
+- Logo decal chỉ bắp tay phải HS/HS mùa đông nam+nữ; bảng tên navy ngực trái chỉ HS nữ. Quyền logo ở attachment LOGO_PERMISSION.md ngày 14/11; giữ dấu tiếng Việt và nguồn ảnh hư cấu đã duyệt.
+- Xuất tám đường dẫn `nq_{hs,hsw,cn,le}_{male,female}` full+N1 lite; đăng ký bằng NQ_FILES riêng, giữ N2_FILES. Full ≤29.9k tris/map2048, lite ≤14.9k/map1024 + meshopt; không dùng full thay lite trên T1.
+- Pin chỉ sau khi SHA256/bytes của đúng 16 row khớp manifest/receipt và P0/C_Q2/C_NPCQBpin3 là tổ tiên của S. Receipt Q2 không chứng nhận tự động các asset khác trong lịch sử S.
+- NQOE2: Q2=9a994e2034d4d00d24049d52f73cdf63b73a698e đủ 16 blob; pin sống vẫn 0120be106238e95d8db230ce960061a1defa15ec. Diff tới S có thêm 48 NPC lite và 12 KTX2 ngoài tập chứng nhận; NPCQBpin3 giữ A. Chưa đăng ký/pin, xem docs/NQOE2_REPORT.md.
+- Perf yêu cầu tám remote cùng lúc, ba cảnh, hai fresh boot + ABBA năm cặp/tier, Metal thật và ghi tier/GPU/profile. Trần T1:300MiB/180calls/1Mtris; T2M:450/260/1.8M; T3:1536/650/6M. Nếu A vượt trần, áp gate delta đã quy định; không coi chưa đo là inherited.
+- Anim phải đo đủ tám clip × tám outfit full/lite, input thật, seam≤3°, pop≤25°/frame, slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm và hông ngồi 0..3cm trên ghế.
+- Drape cn nam/nữ và le nữ: stretch≤1.5, kiểm xuyên chân native; Q2 DRAPE_FAIL giữ nguyên. Body-only phải thực sự xuất/ship rồi đo lại; phê duyệt hình lần 1 không biến gate tự động thành PASS. HS mùa đông không có waiver drape.
 
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
@@ -14296,3 +14313,10 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - Hook hồ truyền analytic sdL vào wrapper gọi đích danh producer `shoreCompile`, nên audit chứng minh được nguồn của anchor trước khi điền bank; kiểm callback đã tiêu thụ bank để không bỏ mất âm thầm. Giữ nguyên body/literal producer và key lấy từ producer: XB6 ghim callback source, NX131 ghim literal chứa comment tiếng Việt, nên nội suy mới dù shader giống byte cũng làm đổi fingerprint. Shader nước thường/hồ giữ nguyên byte và uniforms, bank có key v2 riêng; không đổi baseline i18n hay pin XB6. Callback nước nâng dùng chung, phủ lại cùng texture vẫn inert.
 - WLAKERF2F đã duyệt các pin patch ngoài commit nhưng chúng chưa được gộp: đồng bộ 11 bank câu mới (125→136), 8 điểm sweep thành nước (316→308), hai digest SENS1, live pin OPSQ, tám dòng policy +47 và provenance CITYX. Giữ provenance capture lịch sử; 23 export mapdata cũ và payload jobs/traffic không đổi. Đổi pin residency phải tái sinh AO và cập nhật cả pin residency trong hai sector ring. Bằng chứng từng ngoại lệ: `docs/CIFIX83_REPORT.md`.
 - Regression `tests/cifix83_wlake_integration.test.mjs` đỏ 0/4 trên base ghim, kiểm target shader thật, nước chính/nâng/idempotence và hook thiếu, validator/provenance cùng pin nguồn. Node gate thực thi nguyên nguồn water với dependencies truyền vào như A15 để không khởi động asset Worker qua daynight; chạy cả plain/preload.
+
+
+## 2026-11-14 NHAKEN2F — Nhà Kèn: va chạm toàn thế giới và sổ LM
+
+- Kiểm lối đi phải dựng world thật (thêm query vào URL module để tránh stub world của net loader): disc vườn `isKen` vẫn chặn lối dù đã xóa disc pavilion cũ. Regression mới chạy radius .35 m, bước .25 m, đủ 55 mẫu và hai bộ ba bậc; plain/preload đều chạy, base ghim đỏ ở displacement thật.
+- Mái kem có thể là mặt dưới lộ do camera quá gần và pitch nông, không phải mất tint. Đo lại framing/pitch từ N000/N010, dùng ray hit đúng mặt và ảnh không bóng riêng cho palette; giữ ảnh có bóng làm bằng chứng hiển thị. Atlas riêng ghép floor và tile, trim phẳng không mờ; chao đèn nối material/geometry đèn chung qua hook chỉ dành cho nhaken.
+- Block cũ đo thật 1.008 tam giác / 34 mesh trước merge; không đồng nghĩa giảm 34 draw calls sau freezeStatic. Sau trim, nhaken 1.742/1.262 tam giác T3/T1; tổng all-opt-in + flames là 300.625/131.102, vẫn vượt trần 300.000/130.000 đúng 625/1.102. Không tự lấy credit world cũ hoặc đổi công thức sổ LM; xem quyết định ngân sách còn mở trong docs/NHAKEN2F_REPORT.md.

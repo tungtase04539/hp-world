@@ -30,6 +30,7 @@ export const LM_MODULES = {
   thcsnq: 'thcsnq.js',
   thcstp: 'thcstp.js',
   bvviettiep: 'bvviettiep.js',
+  nhaken: 'nhaken.js',
 };
 
 // Các khung mới giao frustum C1–C8; chờ duyệt cảnh Gate B, chỉ bật bằng qa=1&lmproc=only:<keys>.
@@ -50,6 +51,7 @@ export const LM_REPLACES = {
 // A11: trần cứng cho hình học module (kể cả band near). Calls = số mesh thật
 // trước freezeStatic, không trừ material flat. Băng rôn A10 tính riêng.
 export const LM_BUDGETS = Object.freeze({
+  nhaken: { 3: 6000, 1: 2200, calls: 6 },
   svd_lachtray: { 3: 15535, 1: 3647, calls: 5 },
   nhnn: { 3: 45000, 1: 16000, calls: 5 },
   thptnq: { 3: 25000, 1: 9000, calls: 6 },
