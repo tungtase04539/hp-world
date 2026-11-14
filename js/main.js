@@ -12,7 +12,7 @@ import { IS_MOBILE, IS_IOS, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, s
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
 import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import { seatFromPose } from './ui/bench.js';
-import { outfitById } from './shared/roleplay.js';
+import { outfitById } from './shared/roleplay.js'; import { readSavedNqLook, nqCostumeKey } from './shared/nq_looks.js'; import { nqEnabled } from './nq/flag.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
 import { createVehicles } from './vehicles.js';
@@ -221,12 +221,12 @@ const _hadProgress = quests.loadProgress();
 // Begin the selected Meshy body (and any saved N2 wardrobe template) while the
 // title screen is still covering the scene.  makeN1Player shares this parsed
 // template cache, so entering the city does not reveal a procedural body first.
-let _preloadWardrobe = null;
+let _preloadWardrobe = null, _nqOverride = null; try { const s = readSavedNqLook(localStorage); _nqOverride = nqEnabled(location.search) && s.on ? nqCostumeKey(s.look, appearance.gender) : null; } catch (e) { }
 try {
   const saved = JSON.parse(localStorage.getItem('hp3d.rp') || 'null');
   _preloadWardrobe = outfitById(Number(saved?.outfit))?.n2 || null;
 } catch (e) { }
-const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costume: _preloadWardrobe }).catch((error) => {
+const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costume: _preloadWardrobe, override: _nqOverride }).catch((error) => {
   console.warn('[n1] preload failed; actor will use the session fallback', error);
   return false;
 });
