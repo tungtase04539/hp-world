@@ -482,6 +482,12 @@ export function createDayNight(scene, world) {
 
   const fogDensity = () => xb4?.sky ? (aerial ? 0 : LIGHT.fogDensity * xb4.fogMul() * (nearView ? LIGHT.fogNearView : 1)) : (aerial ? 0 : (LIGHT.fogDensity + weather.fog * .007 + weather.precipitation * .00065) * (nearView ? LIGHT.fogNearView : 1));
 
+  function syncXb4Fog() {
+    if (!xb4?.weatherFx) return;
+    xb4.weatherFx.fog2Pass?.setDistanceFog?.(scene.fog.density);
+    for (const patch of xb4.weatherFx.patches ?? []) patch.setDistanceFog?.(scene.fog.density);
+  }
+
   function fitShadow(playerPos) {
     if (xb4?.shadows) { sun.position.copy(playerPos).addScaledVector(_key, SUN_DIST); sun.target.position.copy(playerPos); return; }
     let SBx = SB;
@@ -517,6 +523,7 @@ export function createDayNight(scene, world) {
     skyMat.uniforms.uFog.value.copy(scene.fog.color);
     scene.background.copy(scene.fog.color);
     scene.fog.density = fogDensity();
+    if (xb4?.weatherFx) syncXb4Fog();
   }
 
   function useGameClock(clock) {
@@ -599,7 +606,7 @@ export function createDayNight(scene, world) {
     setAerial(a) {
       if (xb4?.shadows) {
         aerial = a ? { ...a, R: Math.hypot(a.half * (a.asp || 1), a.half) + 30 } : null;
-        xb4.shadows.cache.setAerial(a); scene.fog.density = fogDensity(); return;
+        xb4.shadows.cache.setAerial(a); scene.fog.density = fogDensity(); if (xb4?.weatherFx) syncXb4Fog(); return;
       }
       const sm = sun.shadow;
       // Covered sun skips shadow refresh. Keep its sampled texture valid through
@@ -615,10 +622,11 @@ export function createDayNight(scene, world) {
       }
       SH.updateProjectionMatrix();
       scene.fog.density = fogDensity();
+      if (xb4?.weatherFx) syncXb4Fog();
       _shPos.set(1e9, 0, 1e9);   // ép làm mới bóng
     },
     // nấc chất lượng 3 / máy rất yếu: sương dày hơn để giấu ô thế giới bị ẩn ngoài 1450 m (CÙNG kiểu sương)
-    setNearView(on) { nearView = !!on; scene.fog.density = fogDensity(); },
+    setNearView(on) { nearView = !!on; scene.fog.density = fogDensity(); if (xb4?.weatherFx) syncXb4Fog(); },
     LIGHT,
     bakeEnv,
     update(dt, playerPos, camera) {
