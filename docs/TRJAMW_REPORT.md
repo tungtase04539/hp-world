@@ -351,9 +351,12 @@ output handle, then stopped (base-residual-stop.json). Raw failures remain.
 Disk was 18.7 GB free at setup, satisfying the 15 GB gate. During regression
 replays C: fell to about 1 GB. A bounded audit found only about 214 MB of this
 job's evidence through depth four. No new matrices were started. Own BASE
-cleanup recovered space; C: still had less than 15 GB free afterward. This is
-an additional NO-GO: disk condition; no other job's files were removed.
+cleanup recovered space; C: was still below 15 GB immediately afterward.
+At the final check, host free space recovered to 48.68 GB. The mid-run
+NO-GO: disk condition is retained in the audit; no other job's files were removed.
+The independent A3 flow failure remains the final rejection reason.
 No push/deploy/install/download/paid API/sub-agent. Report mirrors match.
+Final requirement-by-requirement self-review: OUT/self_review.md.
 
 
 ## A5 inherited failure inventory
@@ -397,4 +400,4 @@ TRJAMW_DECIDED: REVERTED
 MERGE_ADVICE: HOLD T1-stationary-share-regression
 NEXT_INCREMENT: walker T1 b1/T3 b1; exit T1 b14/T3 b14; cycle T1 b10/b22/b25 and T3 b9/b22/b25/b26.
 
-STATUS: NO-GO: T1 stationary >10 s share 18.731696%→18.854341%; disk <15 GB; M1 runtime and feature tests reverted
+STATUS: NO-GO: T1 stationary >10 s share 18.731696%→18.854341%; M1 runtime and feature tests reverted
