@@ -106,14 +106,15 @@ function painter(){const original=globalThis.document,commands=[];const ctx=new 
   globalThis.document={...original,createElement:()=>({width:0,height:0,style:{},getContext:()=>ctx})};const tags=createNameTags({declutter:false,idTable:ID_TABLE});globalThis.document=original;
   const camera=new THREE.PerspectiveCamera(60,1,.3,500);camera.position.set(0,4,8);camera.lookAt(0,2,0);camera.updateMatrixWorld();
   return {tags,commands,render(d=3){for(let i=0;i<45;i++){tags.begin(camera,1/60);tags.tag(2,'Khách#1002',0,0,2,0,d,false,17,25);tags.end();tags.mesh.onBeforeRender({copyTextureToTexture(){}});}}};}
-test('NQNAMENET nametags NFC student grade, full alumni, opt-out, shared atlas and steady repaint',()=>{
+test('NQNAMENET nametags NFC student grade, full alumni, opt-out, shared atlas and steady repaint',async()=>{
   const f=painter();assert.equal(typeof f.tags.setIdLine,'function');const texture=f.tags.texture,mesh=f.tags.mesh,mat=f.tags.material;
   for(const [row,line]of [[{kind:'s',given:'Nhung',khoa:STUDENT.khoa},'Nhung · Lớp 12 · khóa 2024–2027 (tự khai)'],[{kind:'a',name:ALUMNI.name.normalize('NFD'),khoa:ALUMNI.khoa},'Nguyễn Thị Ánh Tuyết · khóa 1990–1993 (tự khai)'],[{kind:'a',khoa:ALUMNI.khoa},'Cựu học sinh NQ · khóa 1990–1993 (tự khai)'],[{kind:'a',name:STUDENT.name,khoa:ALUMNI.khoa},'Đặng Thị Hồng Nhung · khóa 1990–1993 (tự khai)']]){
-    f.tags.setIdLine(2,row,NOW);f.render();assert.ok(f.commands.some((c,i)=>{let joined='';for(let j=i;j<f.commands.length&&f.commands[j][0]==='fillText'&&f.commands[j][5]===c[5];j++){joined+=f.commands[j][3];if(joined===line)return true;}return false;}),'exact adjacent NFC line');const n=f.tags.stats().draws;f.render();assert.equal(f.tags.stats().draws,n);}
+    await f.tags.setIdLine(2,row,NOW);f.commands.length=0;f.render();const split=line.indexOf(' · khóa');
+    assert.ok(f.commands.some((c,i)=>c[0]==='fillText'&&c[3]===line.slice(0,split)&&f.commands[i+1]?.[3]===line.slice(split+3)),'exact NFC identity and cohort rows');const n=f.tags.stats().draws;f.render();assert.equal(f.tags.stats().draws,n);}
   assert.equal(f.tags.texture,texture);assert.equal(f.tags.mesh,mesh);assert.equal(f.tags.material,mat);assert.equal(f.tags.stats().quads,1);f.tags.dispose();
 });
-test('NQNAMENET nametags refused/changed drop name, distant levels omit line, no row BASE cell hash',()=>{
-  const f=painter();assert.equal(typeof f.tags.setIdLine,'function');f.tags.setIdLine(2,{kind:'a',name:'Lê Văn Pepsi',khoa:ALUMNI.khoa},NOW);f.render();assert.ok(!f.commands.some(c=>String(c[3]).includes('Pepsi')));
+test('NQNAMENET nametags refused/changed drop name, distant levels omit line, no row BASE cell hash',async()=>{
+  const f=painter();assert.equal(typeof f.tags.setIdLine,'function');await f.tags.setIdLine(2,{kind:'a',name:'Lê Văn Pepsi',khoa:ALUMNI.khoa},NOW);f.render();assert.ok(!f.commands.some(c=>String(c[3]).includes('Pepsi')));
   f.tags.setIdLine(2,{kind:'s',given:'An',khoa:STUDENT.khoa},NOW);f.commands.length=0;f.render(23);assert.ok(!f.commands.some(c=>String(c[3]).includes('khóa')));f.tags.dispose();
   const base=painter();base.render();const hash=createHash('sha256').update(JSON.stringify(base.commands)).digest('hex');assert.equal(hash,'21e49a38397e855af2b68207fbffe7c2ef20044c43c23e6cbd6b2f7d9ffa7e6a');base.tags.dispose();
   const none=painter();none.tags.setIdLine(2,null,NOW);none.render();assert.equal(createHash('sha256').update(JSON.stringify(none.commands)).digest('hex'),hash);none.tags.dispose();
@@ -136,9 +137,9 @@ test('NQNAMENET report target 404 keeps the enabled capability and exceptions ne
   const f=fixture({response:(m,b,p)=>p?{ok:false,status:404,error:'not_found'}:{ok:true,data:{enabled:true,self:null,ids:[]}}});await f.ready();assert.equal(await f.sync.report(2),false);assert.equal(f.sync.state().mode,'enabled');
   Object.defineProperty(f.game.net,'conn',{get(){throw Error('host disposed');}});await assert.doesNotReject(()=>f.sync.report(2));await assert.doesNotReject(()=>f.sync.tick());f.sync.dispose();
 });
-test('NQNAMENET long name fitting preserves cohort and declaration through ellipsis',()=>{
-  const f=painter();assert.equal(typeof f.tags.setIdLine,'function');f.tags.setIdLine(2,{kind:'a',name:'Nguyễn Hoàng Phương Thảo Anh Hoàng Phương Thảo Anh',khoa:ALUMNI.khoa},NOW);f.render();
-  const lines=f.commands.filter(c=>c[0]==='fillText'&&String(c[3]).includes('khóa'));assert.ok(lines.length);assert.ok(lines.every(c=>c[3].includes('1990–1993 (tự khai)')));assert.ok(lines.some(c=>c[3].includes('…')));f.tags.dispose();
+test('NQNAMENET long name fitting preserves cohort and declaration through ellipsis',async()=>{
+  const f=painter();assert.equal(typeof f.tags.setIdLine,'function');await f.tags.setIdLine(2,{kind:'a',name:'Nguyễn Hoàng Phương Thảo Anh Hoàng Phương Thảo Anh',khoa:ALUMNI.khoa},NOW);f.render();
+  const lines=f.commands.filter(c=>c[0]==='fillText'&&String(c[3]).includes('khóa'));assert.ok(lines.length);assert.ok(lines.every(c=>c[3].includes('1990–1993 (tự khai)')));assert.ok(f.commands.some(c=>c[0]==='fillText'&&String(c[3]).includes('…')));f.tags.dispose();
 });
 test('NQNAMENET GET cadence stays within fourteen seconds even when the 1Hz tick starts before the request clock',async()=>{
   const random=Math.random;Math.random=()=>.999999;let f;
