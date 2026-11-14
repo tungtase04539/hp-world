@@ -1,3 +1,172 @@
+const LABEL_LINES = Object.freeze([
+  [
+    "Tầng 1 — Hải sản",
+    "Tầng 1 — Hải sản",
+    ""
+  ],
+  [
+    "Tầng 1 — Rau củ, thịt",
+    "Tầng 1 — Rau củ, thịt",
+    ""
+  ],
+  [
+    "Tầng 1 — Đồ ăn chín",
+    "Tầng 1 — Đồ ăn chín",
+    ""
+  ],
+  [
+    "Tầng 2 — Khô, gia vị",
+    "Tầng 2 — Khô, gia vị",
+    ""
+  ],
+  [
+    "Tầng 2 — Vải, quần áo",
+    "Tầng 2 — Vải, quần áo",
+    ""
+  ],
+  [
+    "Tầng 2 — Gia dụng, hoa, đồ cũ",
+    "Tầng 2 — Gia dụng, hoa, đồ cũ",
+    ""
+  ],
+  [
+    "Lên tầng",
+    "Lên tầng",
+    ""
+  ],
+  [
+    "Xuống tầng",
+    "Xuống tầng",
+    ""
+  ],
+  [
+    "Khu 1A",
+    "Khu 1A",
+    ""
+  ],
+  [
+    "Khu 1B",
+    "Khu 1B",
+    ""
+  ],
+  [
+    "Khu 1C",
+    "Khu 1C",
+    ""
+  ],
+  [
+    "Khu 2A",
+    "Khu 2A",
+    ""
+  ],
+  [
+    "Khu 2B",
+    "Khu 2B",
+    ""
+  ],
+  [
+    "Khu 2C",
+    "Khu 2C",
+    ""
+  ],
+  [
+    "A",
+    "A",
+    ""
+  ],
+  [
+    "B",
+    "B",
+    ""
+  ],
+  [
+    "C",
+    "C",
+    ""
+  ],
+  [
+    "D",
+    "D",
+    ""
+  ],
+  [
+    "E",
+    "E",
+    ""
+  ],
+  [
+    "F",
+    "F",
+    ""
+  ],
+  [
+    "G",
+    "G",
+    ""
+  ],
+  [
+    "H",
+    "H",
+    ""
+  ],
+  [
+    "I",
+    "I",
+    ""
+  ],
+  [
+    "J",
+    "J",
+    ""
+  ],
+  [
+    "K",
+    "K",
+    ""
+  ],
+  [
+    "L",
+    "L",
+    ""
+  ],
+  [
+    "CHỢ SẮT",
+    "CHỢ SẮT",
+    ""
+  ],
+  [
+    "NHÀ HÁT LỚN",
+    "NHÀ HÁT LỚN",
+    ""
+  ],
+  [
+    "Quầy vé",
+    "Quầy vé",
+    ""
+  ],
+  [
+    "Sảnh Nhà hát",
+    "Sảnh Nhà hát",
+    ""
+  ],
+  [
+    "Lịch diễn\nNhà hát lớn",
+    "Lịch diễn",
+    "Nhà hát lớn"
+  ],
+  [
+    "Đêm nhạc\nGiai điệu phố cảng",
+    "Đêm nhạc",
+    "Giai điệu phố cảng"
+  ],
+  [
+    "Tạm đóng",
+    "Tạm đóng",
+    ""
+  ]
+]);
+import {isUiText,uiPlain,uiSlice,drawUiText,userText} from '../../shared/ui_text.js';
+import {checkBoardText} from '../../shared/board_text.js';
 // G23 D3 renderer: instanced primitives, original procedural canvases, owned resources.
 import * as THREE from 'three';
 import {makeHumanoid} from '../../character.js';
@@ -75,9 +244,20 @@ export function createKit(data,tier,{materialPort,cellId}={}) {
     const id=labels.length,x=id%cols*aw,y=Math.floor(id/cols)*ah,sx=Math.min(1,aw/ah/aspect);
     ctx.fillStyle=colour(bg);ctx.fillRect(x,y,aw,ah);ctx.fillStyle=colour(ink);ctx.textAlign='center';ctx.textBaseline='middle';
     // A plane wider than the cell is stretched on screen: pre-squeeze the glyphs so they keep their proportions.
-    const lines=String(text).split('\n');ctx.font=`600 ${Math.floor(ah/(lines.length+1))}px "${font}", "Be Vietnam Pro", sans-serif`;
+    const literal=LABEL_LINES.some(row=>row[0]===text),value=isUiText(text)?text:null;
+    const plain=value?uiPlain(value):String(text),lines=plain.split('\n');let offset=0;
+    ctx.font=`600 ${Math.floor(ah/(lines.length+1))}px "${font}", "Be Vietnam Pro", sans-serif`;
     ctx.save();ctx.translate(x+aw/2,0);ctx.scale(sx,1);
-    lines.forEach((line,i)=>ctx.fillText(line,0,y+(i+.5)*ah/lines.length,(aw-12)/sx));
+    if(literal){
+      for(const row of LABEL_LINES)if(row[0]===text){
+        ctx.fillText(row[1],0,y+.5*ah/lines.length,(aw-12)/sx);
+        if(row[2])ctx.fillText(row[2],0,y+1.5*ah/lines.length,(aw-12)/sx);
+      }
+    }else lines.forEach((line,i)=>{
+      const item=value&&line.length?uiSlice(value,offset,offset+line.length):userText(checkBoardText(line,{freeSay:true}));
+      if(item)drawUiText(ctx,uiSlice(item,0,uiPlain(item).length),0,y+(i+.5)*ah/lines.length,(aw-12)/sx);
+      offset+=line.length+1;
+    });
     ctx.restore();
     labels.push(String(text));atlasTex.needsUpdate=true;
     return [id%cols/cols,1-(Math.floor(id/cols)+1)/rows,1/cols,1/rows];

@@ -21,15 +21,18 @@ test('legacy storage, cells, event and supplementary literal keys equal live NQ'
   assert.equal(l.storagePrefix, 'hp3d.nq'); assert.equal(l.cellPrefix, 'nq_'); assert.equal(l.teacherPrefix, 'nq_t'); assert.equal(l.qaApiKey, 'nq');
 });
 
-test('legacy flag defaults and actual parameter behaviour remain equal', () => {
+test('historical defaults stay frozen while live flags follow either build default', () => {
   const f = nqPack().legacy.flag;
-  assert.equal(f.default, NQ_DEFAULT); assert.equal(f.syncDefault, NQ_SYNC_DEFAULT);
-  assert.equal(NQ_DEFAULT, false); assert.equal(NQ_SYNC_DEFAULT, false);
+  assert.equal(f.default, false); assert.equal(f.syncDefault, false);
+  assert.equal(typeof NQ_DEFAULT, 'boolean'); assert.equal(NQ_SYNC_DEFAULT, false);
+  const defaults={false:false,true:true};
+  for(const search of ['', '?nq2011=yes', '?nq2011=1&nq2011=0'])assert.equal(nqEnabled(search),defaults[NQ_DEFAULT],search);
   assert.equal(nqEnabled('?' + f.param + '=1'), true); assert.equal(nqEnabled('?' + f.param + '=0'), false);
   assert.equal(nqEnabled('?nq2011=1'), true);
   assert.equal(nqSyncEnabled('?' + f.param + '=1&' + f.syncParam + '=1'), true);
   assert.equal(nqSyncEnabled('?' + f.param + '=1&' + f.syncParam + '=0'), false);
-  assert.equal(nqSyncEnabled('?' + f.syncParam + '=1'), false);
+  assert.equal(nqSyncEnabled('?' + f.syncParam + '=1'), {false:false,true:true}[NQ_DEFAULT]);
+  assert.equal(nqSyncEnabled('?' + f.param + '=0&' + f.syncParam + '=1'), false);
   for (const k of ['qaDate', 'qaCeremony']) assert.ok(source('js/nq/shared/ceremony.js').includes("'" + f[k] + "'"));
 });
 

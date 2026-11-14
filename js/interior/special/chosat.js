@@ -115,7 +115,11 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
     }
     for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign(MARKET_SIGN[c.id].vi,[14.8,3.5,.16],[21.6,.6],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
     kit.sign('CHỢ SẮT',[1.8,2.2,.15],[2.8,.6],{},{bg:'m.iron_green',ink:'paper'});
-    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))kit.sign(POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],[p.x,1.5,p.z],[1.5,.35],{},{bg:'m.iron_green',ink:'paper'});
+    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act))){
+      const text=POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],w=Math.min(1.5,.35*(text.length*.5+.6));
+      const uv=kit.label(POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],{bg:'m.iron_green',ink:'paper',aspect:w/.35});
+      kit.add({t:'p',p:[p.x,1.5,p.z],s:[w,.35],m:'decal',c:'#ffffff'},undefined,uv);
+    }
     // Sellers share the fixture's primitive/material batch; no draw per NPC.
     for(const s of sellers){const p=s.owner;for(const [y,w,h,d,colour]of [[.4,.3,.8,.28,'fb.indigo'],[1.06,.48,.56,.3,'fb.teal'],[1.53,.3,.36,.3,'wd.light']])kit.box([p.x,y,p.z],[w,h,d],'matte',colour);}
     kit.build(group);

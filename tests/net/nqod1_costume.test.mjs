@@ -205,11 +205,12 @@ test('NQOD1 shared vocabulary, storage normalization, extras and factory registr
 
 test('NQOD1 boot preload honors the flag and saved on/look independently of corrupt wardrobe storage',async t=>{
   await setup(t);
-  const {readSavedNqLook,nqCostumeKey}=await import('../../js/shared/nq_looks.js'),{nqEnabled}=await import('../../js/nq/flag.js');
+  const {readSavedNqLook,nqCostumeKey}=await import('../../js/shared/nq_looks.js'),{NQ_DEFAULT,nqEnabled}=await import('../../js/nq/flag.js');
+  const defaultCostume={false:null,true:'nq_hs'};
   const source=fs.readFileSync(new URL('../../js/main.js',import.meta.url),'utf8');
   const block=source.slice(source.indexOf('let _preloadWardrobe ='),source.indexOf('// ============ Multiplayer'));
   for(const [search,on,look,wardrobe,expected] of [
-    ['',true,'hs','null',null],['?nq2011=0',true,'le','null',null],['?nq2011=1',false,'cn','null',null],
+    ['',true,'hs','null',defaultCostume[NQ_DEFAULT]],['?nq2011=0',true,'le','null',null],['?nq2011=1',false,'cn','null',null],
     ['?nq2011=1',true,'hsw','null','nq_hsw'],['?nq2011=1',true,'hs_bow','{','nq_hs'],
   ]) {
     let call;

@@ -73,17 +73,18 @@ test('SC07 world.js has no SCHOOLS2011 claim block', () => {
   assert.deepEqual(calls, flag.schoolClaimPolys().map(([P, n]) => [P, 'landmark', n]));
 });
 
-test('SC07 flag is off by default, accepts only explicit 1/0, and never throws', () => {
-  assert.equal(flag.SCHOOLS_DEFAULT, false);
-  for (const [search, expected] of [
-    ['', false], ['?', false], ['?other=1', false], ['?schools2011=1', true],
-    ['schools2011=1', true], ['?other=0&schools2011=1&x=2', true],
-    ['?schools2011=0', false], ['?schools2011=true', false], ['?schools2011=01', false],
-    ['?schools2011=', false], ['?schools2011=%31', true],
-    ['?schools2011=0&schools2011=1', false], ['?schools2011=1&schools2011=0', true],
-    ['?Schools2011=1', false], [null, false], [undefined, false], [Symbol('x'), false],
-    [{ toString() { throw Error('invalid search'); } }, false],
-  ]) assert.equal(flag.schoolsEnabled(search), expected, 'search case ' + typeof search);
+test('SC07 flag follows either build default, accepts explicit 1/0, and never throws', () => {
+  assert.equal(typeof flag.SCHOOLS_DEFAULT, 'boolean');
+  // Literal off/on truth columns; the resolver never supplies its own oracle.
+  for (const [search, off, on] of [
+    ['', false, true], ['?', false, true], ['?other=1', false, true], ['?schools2011=1', true, true],
+    ['schools2011=1', true, true], ['?other=0&schools2011=1&x=2', true, true],
+    ['?schools2011=0', false, false], ['?schools2011=true', false, true], ['?schools2011=01', false, true],
+    ['?schools2011=', false, true], ['?schools2011=%31', true, true],
+    ['?schools2011=0&schools2011=1', false, false], ['?schools2011=1&schools2011=0', true, true],
+    ['?Schools2011=1', false, true], [null, false, true], [undefined, false, true], [Symbol('x'), false, true],
+    [{ toString() { throw Error('invalid search'); } }, false, true],
+  ]) assert.equal(flag.schoolsEnabled(search), [off, on][Number(flag.SCHOOLS_DEFAULT)], 'search case ' + typeof search);
   assert.deepEqual(keysAfter, keysBefore, 'flag import has no global side effects');
 });
 
