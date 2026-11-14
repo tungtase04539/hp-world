@@ -36,6 +36,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     const value=cohort(),match=/^(\d{4})\s*[–-]\s*(\d{4})$/.exec(value);
     if(!match){liveHint.hidden=true;return;}
     const parsed=parseKhoa(value,now(),selection,rules);
+    if(!parsed.ok){liveHint.hidden=true;return;}
     const end=uiFormat(contentText(ROLES,'picker.endYear',language('picker.endYear')),{end:Number(match[2])});
     setUiText(liveHint,selection==='student'&&parsed.ok?uiJoin([end,uiFormat(contentText(ROLES,'picker.grade',language('picker.grade')),{grade:parsed.grade})],''):end);liveHint.hidden=false;
   }

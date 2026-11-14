@@ -65,6 +65,7 @@ export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hid
       let end=[...uiPlain(text)].length;
       let clipped=text;
       do{end--;clipped=uiJoin([uiSlice(text,0,end),contentText(ROLES,'nametag.ellipsis',language)],'');}while(end>0&&ctx.measureText(uiPlain(clipped)).width>480);
+      const chars=[...uiPlain(text)];while(end>0&&/\s/.test(chars[end-1]))end--;
       return end;
     }
     if(name){
