@@ -177,8 +177,7 @@ test('NQNAME OFF main bootstrap and unconditional graph never reach identity cod
   const {parse}=await import('../../tools/gfx/patch_audit.mjs'),{posix}=await import('node:path');
   const seen=new Set(),queue=['js/main.js','js/nq/flag.js','js/net/nametags.js','js/club_world.js','js/ui/tour-postcard.js','js/phone/quan.js','js/interior/place_text.js','js/interior/shop4.js','js/interior/scene.js'];
   while(queue.length){const file=queue.pop();if(seen.has(file))continue;seen.add(file);const ast=parse(readFileSync(new URL('../../'+file,import.meta.url),'utf8'));for(const n of ast.body)if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(n.type)&&n.source?.value.startsWith('.')){const next=posix.normalize(posix.join(posix.dirname(file),n.source.value));if(/\.[cm]?js$/.test(next))queue.push(next);else seen.add(next);}}
-  for(const file of ['js/shared/person_name.js','content/nq/name_policy.json'])assert.equal(seen.has(file),false,file);
-  assert.equal(seen.has('js/shared/school_year.js'),true,'NQNAMENET uses shared gradeOf');
+  for(const file of ['js/shared/person_name.js','js/shared/school_year.js','content/nq/name_policy.json'])assert.equal(seen.has(file),false,file);
   assert.deepEqual([...seen].filter(f=>f.startsWith('js/nq/')),['js/nq/flag.js']);
   assert.match(readFileSync(new URL('../../js/main.js',import.meta.url),'utf8'),/import\('\.\/nq\/flag\.js'\)\.then\(f => f\.nqEnabled\(location\.search\) \? import\('\.\/nq\/index\.js'\)/);
 });
