@@ -4,7 +4,7 @@ const {default:assert} = await import('node:assert/strict');
 const fs = await import('node:fs');
 const T = await import('three');
 const {GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js');
-const {makeN1Player} = await import('../../js/n1_character.js');
+const {makeN1Player,n1LiteFor} = await import('../../js/n1_character.js');
 const {configureN1Assets} = await import('../../js/n1_assets.js');
 const {riderContacts} = await import('../../js/models_kit.js');
 const {nqLookExtras,NQ_COSTUME_KEYS} = await import('../../js/shared/nq_looks.js');
@@ -18,7 +18,7 @@ if (dir) { installAssetFixture(); fixture = await installNqMeshyFixture(dir); }
 const entries = fixture?.entries || NQ_COSTUME_KEYS.flatMap(key => ['male','female'].map(gender=>({key,gender})));
 const rows = [];
 
-for (const entry of entries) test(`NQOD5 ride ${entry.key}/${entry.gender}: full/lite contacts and regalia`,
+for (const [entryIndex,entry] of entries.entries()) test(`NQOD5 ride ${entry.key}/${entry.gender}: selected near/lite contacts and regalia`,
   {skip:dir?false:'NQOD5_MESHY unset: staged Meshy bodies required'},async t => {
     const r = makeN1Player({gender:entry.gender,costumeOverride:entry.key});
     t.after(()=>r.disposeN1()); await r.ready;
@@ -29,7 +29,8 @@ for (const entry of entries) test(`NQOD5 ride ${entry.key}/${entry.gender}: full
       const distance = lite ? 40 : 0;
       r.ride(false); r.sit(false); r.tickN1(.05,distance); await r.ready;
       assert.equal(r.n1Status().error,null); assert.equal(r.n1Status().override.active,true);
-      assert.equal(r.n1Status().lod,lite?'lite':'full');
+      // NQOE3F TASK2 bounds the shared full cache to the first four templates.
+      assert.equal(r.n1Status().lod,lite||n1LiteFor(entry.key)||entryIndex>=4?'lite':'full');
       const extras = nqLookExtras(entry.key==='nq_cn'?'cn':entry.key==='nq_hs'?'hs_bow':'hsw',entry.gender);
       assert.equal(r.setNqExtras(extras),true);
       for (const type of ['scooter','underbone','bigscooter','bike']) for (const passenger of [false,true]) for (const steer of [0,-.35,.35,-.62,.62]) {
