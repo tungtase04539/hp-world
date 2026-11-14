@@ -4,7 +4,7 @@ import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLe
 import { createMovementConflicts } from './traffic_movements.js';
 import { compoundBoxes, insideBox, boxDistance } from './traffic_boxes.js';
 
-export const GRIDLOCK=Object.freeze({M1_S:20});
+export const GRIDLOCK=Object.freeze({M1_S:30});
 
 // Index once at boot. Runtime is O(1) per approach, independent of the city size.
 export function createJunctionControl(graph, roadNet = {}) {
