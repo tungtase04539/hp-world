@@ -4,8 +4,8 @@ import { timeline,createFxClock,ease,clamp01,popHeight,toppleAngle,sampleCapture
 import { wordTexture,dustTexture,tubeTexture } from './textures.js';
 import { copy } from './board-copy.js';
 import EFFECT_WORDS from '../../content/act3d/effect_words.json' with {type:'json'};
-import { contentTable, contentText, uiPlain } from '../shared/ui_text.js';
-const WORDS = contentTable(EFFECT_WORDS, 'content/act3d/effect_words.json');
+import {contentTable,contentText,uiPlain} from '../shared/ui_text.js';
+const WORDS=contentTable(EFFECT_WORDS,'content/act3d/effect_words.json');
 let restoreTimer=null;
 const particleGeo=new THREE.PlaneGeometry(1,1),wordGeo=new THREE.PlaneGeometry(1,1),tubeGeo=new THREE.CylinderGeometry(.011,.011,.06,12,1,true);
 const tubeFloor=new THREE.CircleGeometry(.0105,12).rotateX(-Math.PI/2).translate(0,.027,0),tubeVertices=tubeGeo.attributes.position.count;
@@ -22,8 +22,7 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
   const stableInk=s=>{s.fragmentShader=s.fragmentShader.replace('outgoingLight *= HP_UNLIT_K;','');};bannerMat.onBeforeCompile=stableInk;bannerMat.customProgramCacheKey=()=> 'board-banner-ink';
   wordMat.onBeforeCompile=s=>{stableInk(s);s.uniforms.boardWipe=wipe;s.fragmentShader='uniform float boardWipe;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\nif(vMapUv.x>boardWipe)discard;\n#endif');};wordMat.customProgramCacheKey=()=> 'board-word-wipe:'+tier;
   const word=new THREE.Mesh(wordGeo,wordMat),banner=new THREE.Mesh(wordGeo,bannerMat);word.renderOrder=banner.renderOrder=8;word.layers.set(30);banner.layers.set(30);word.visible=banner.visible=false;if(tier>0)root.add(word,banner);
-  const L = lang==='en' ? 'en' : 'vi';
-  const fxText = key => contentText(WORDS, key, L);
+  const fxText=key=>contentText(WORDS,key,lang==='en'?'en':'vi');
   const lineData=new Float32Array(96*3),lineGeo=new THREE.BufferGeometry();lineGeo.setAttribute('position',new THREE.BufferAttribute(lineData,3));
   const lineMat=new THREE.LineBasicMaterial({color:'#B3261E',transparent:true,opacity:.7,depthWrite:false}),line=new THREE.LineSegments(lineGeo,lineMat);line.visible=false;line.frustumCulled=false;if(tier>0)root.add(line);
   const particles=new Float32Array(120*12),sample=new Float64Array(4),position=new THREE.Vector3(),axis=new THREE.Vector3(),scale=new THREE.Vector3(),euler=new THREE.Euler(),quat=new THREE.Quaternion(),captureRest=new THREE.Quaternion(),matrix=new THREE.Matrix4(),billboard=new THREE.Quaternion(),color=new THREE.Color(),a={x:0,y:0,z:0},b={x:0,y:0,z:0},row={x:0,y:0,z:0};
@@ -52,7 +51,7 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
       const check=opts.check||opts;board.point(check.kingCell??4,b);toX=b.x;toZ=b.z;board.checkRing(1,check.kingCell??4,0);drawPath(check.path||[]);setWord(fxText('check'),'check');
     }else if(next==='win'||next==='lose'){
       const cell=opts.kingCell?.[next==='win'?'far':'near']??(next==='win'?4:85);king=board.cellSlots[cell];board.point(cell,b);toX=b.x;toZ=b.z;sideSign=toZ>=0?1:-1;
-      if(king>=0)board.owned[king]=1;setWord(next==='lose'?fxText('loseSlip'):(opts.matingWord?.[lang] ? fxText(['mate', board.pieceSet.style==='standing' ? 'chess' : 'xiangqi']) : null),next==='win'?'check':'lose');
+      if(king>=0)board.owned[king]=1;setWord(next==='lose'?fxText('loseSlip'):(opts.matingWord?.[lang]?fxText(['mate',board.pieceSet.style==='standing'?'chess':'xiangqi']):null),next==='win'?'check':'lose');
       if(tier>0){bannerMat.map=wordTexture(fxText('win'),'banner',tier);bannerMat.needsUpdate=true;}
     }else if(next==='draw'){setWord(fxText('drawn'),'draw');board.calm(opts.kingCell?.near??85,opts.kingCell?.far??4);}
     return new Promise(r=>{resolve=r;});
