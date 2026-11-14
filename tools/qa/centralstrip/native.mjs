@@ -157,7 +157,7 @@ try{
    flush();
   }else if(stage==='mobile'){
    const g=await boot(browser,final.origin,tier,false,true),row={tier,kind:'final',identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
-   for(const id of ['N014','N155']){const v={...cameras.views.find(v=>v.id===id),viewport:[390,844]},annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const shot='mobile-T1-'+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id,annotation,shot});}
+   for(const id of ['N014','N155']){const original=cameras.views.find(v=>v.id===id),v={...original,...original.mobile,viewport:[390,844]},annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const shot='mobile-T1-'+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id,annotation,shot});}
    row.inventory=await inventory(g.pg);report.runs.push(row);flush();await g.ctx.close();
   }else{
    const kind=stage==='base'?'base':stage==='preedit'?'preedit':'final',g=await boot(browser,kind==='base'?base.origin:final.origin,tier),row={tier,kind,identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};

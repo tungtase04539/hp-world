@@ -34,8 +34,12 @@ receipts into photo or release acceptance.
 CENTRALSTRIPF adds `calibrate.mjs <E>`: fit manually identified features from
 `camera-ties.json`, freeze the resulting cameras and source hashes before art
 edits. Numerical fit is separate from visibility and photograph acceptance.
-`native.mjs` also accepts `worker`, `opsq`, `preedit`, `--views` and `--tiers`;
-all browser requests stay on the owned local origin. The OPSQ stage keeps the
+`native.mjs` also accepts `worker`, `opsq`, `preedit`, `visual`, `--views` and `--tiers`;
+all browser requests stay on the owned local origin. `visual` captures the eleven
+views without the additional worker/V2 probes; `sheets` requires an explicit
+`--photos` path when `MAC_ATTACH_DIR` is not present. A view may include a
+separate `mobile` pose for sign legibility; it is excluded from desktop photo
+scores and recorded in the camera manifest. The OPSQ stage keeps the
 original checker intact and records actual seam triangles. `ground_check.mjs`
 recognises only same-height authorised sidewalk repaints, the measured removed
 low kiosk props, and zero-area shared seams; real overlap and height/material/
