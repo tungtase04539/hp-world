@@ -24,6 +24,36 @@ import { LM_POLY } from './landmark_polys.js';
 import { heroOfPoly, heroProg, heroesNear, heroFamily, heroProgOfName, HP } from './herokit.js';   // Đợt 3 W5-A HERO-KIT
 import { guardCellPalette, cellCanvasFx, gridFacadeSpec, paintGridFacade } from './cellfacade.js';   // Đợt 3 W3-C: palette guard nhà ô giữ lại
 import { clearanceReady, samplesFromHulls, evalShift, solveShift, sweepAssemblies, flushClearance, massOnStreet, minWidth, thinMeshOf, trimThinWall, corrCount, nearAnyRoad, nearestPano, CLEAR } from './clearance.js';   // Đợt 3 W2-A
+import CELL_CONTENT from '../content/v2/ui/cell_labels.json' with { type: 'json' };
+import LANDMARK_CONTENT from '../content/v2/ui/landmark_labels.json' with { type: 'json' };
+import NUMERIC_CONTENT from '../content/v2/ui/nametags.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, uiFormat } from './shared/ui_text.js';
+
+const CELL_LABELS = contentTable(CELL_CONTENT, 'content/v2/ui/cell_labels.json');
+const LANDMARK_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
+const NUMERIC_LABELS = contentTable(NUMERIC_CONTENT, 'content/v2/ui/nametags.json');
+const cellLabelRefs = new Map();
+for (const [table, keys] of [[CELL_LABELS, Object.keys(CELL_LABELS)], [LANDMARK_LABELS, ['thcsnq', 'thcstp']]]) {
+  for (const key of keys) for (const lang of ['vi', 'en']) cellLabelRefs.set(table[key][lang], { table, key, lang });
+}
+
+function paintCellText(receiver, raw, args, ft, st, stroke) {
+  const ref = cellLabelRefs.get(raw);
+  if (!ref && !(typeof raw === 'number' && Number.isFinite(raw))
+    && !(typeof raw === 'string' && !/\p{L}/u.test(raw) && [...raw].length <= 32)) return;
+  const value = ref ? contentText(ref.table, ref.key, ref.lang) : uiFormat(contentText(NUMERIC_LABELS, 'disc'), { d: raw });
+  let result;
+  // drawUiText chooses the text operation. The proxy supplies the captured method,
+  // original receiver and complete argument tail, including omitted/zero maxWidth.
+  const canvas = new Proxy(Object.create(null), {
+    get(_target, key) {
+      if (key === 'fillText') return text => { result = Reflect.apply(ft, receiver, [text, ...args]); };
+      if (key === 'strokeText') return text => { result = Reflect.apply(st, receiver, [text, ...args]); };
+    },
+  });
+  drawUiText(canvas, value, args[0], args[1], args[2], { stroke });
+  return result;
+}
 
 const _q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams('');
 // ?cellsink=off → chỉ ghi (không gỡ, không claim) để A/B; =debug → như 'on' + giữ hình chiếu cho overlay QA;
@@ -160,8 +190,8 @@ export function makeCellSink(THREE, realScene, realAddCollider, realFC, collider
   const runDraw = (t, L, g) => {
     let texts = null, base = null;
     const ft = g.fillText, st = g.strokeText, fr = g.fillRect, W = L.w, H = L.h;
-    g.fillText = function (s0, ...a) { const s = guardText(s0, stats); (texts || (texts = [])).push(String(s)); return ft.call(this, s, ...a); };
-    g.strokeText = function (s0, ...a) { return st.call(this, guardText(s0, stats), ...a); };
+    g.fillText = function (s0, ...a) { const s = guardText(s0, stats); (texts || (texts = [])).push(String(s)); return paintCellText(this, s, a, ft, st, false); };
+    g.strokeText = function (s0, ...a) { return paintCellText(this, guardText(s0, stats), a, ft, st, true); };
     g.fillRect = function (x, y, ww, hh) { if (base === null && x <= 0 && y <= 0 && ww >= W && hh >= H) base = String(this.fillStyle); return fr.call(this, x, y, ww, hh); };
     try { L.draw(g, W, H); } finally { delete g.fillText; delete g.strokeText; delete g.fillRect; }
     if (texts) t.userData.signTexts = texts;
