@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+import {gitHas} from './helpers/env_gate.mjs';
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -7,6 +8,7 @@ const {default:fs}=await import('node:fs');
 const {createHash}=await import('node:crypto');
 const F=await import('../tools/qa/centralstrip/fixture.mjs');
 const snapshot=JSON.parse(fs.readFileSync(new URL('../tools/qa/centralstrip/baseline.json',import.meta.url)));
+assert.ok(gitHas(snapshot.base+':js/world.js'),'CENTRALSTRIP immutable baseline must be present; no skip');
 if(!process.env.CENTRALSTRIP_WORLD_CHILD){
  for(const tier of [1,3])test('CENTRALSTRIP installed full world T'+tier,()=>{
   const env={...process.env,HP_TIER:String(tier),CENTRALSTRIP_WORLD_CHILD:'1'};delete env.NODE_TEST_CONTEXT;

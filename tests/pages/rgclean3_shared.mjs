@@ -272,7 +272,56 @@ export async function sharedPaintCapture({world,kit,root=new URL('../../',import
     start=r.ops.length;
     // The dispatch paint receipt predates CENTRALSTRIPF's additional fuel row.
     // Exercise exactly its original set; current-table coverage lives in slice.
-    const dispatchLabels=JSON.parse(execFileSync('git',['show','f6e1f446f64fc6706b24cb35e2c10411e7ec06ce:content/v2/ui/landmark_labels.json'],{encoding:'utf8',timeout:15000}));
+    const dispatchLabels=freeze({
+      "dennghe": {
+        "vi": "ĐỀN NGHÈ",
+        "en": "NGHE TEMPLE"
+      },
+      "dinhhk": {
+        "vi": "ĐÌNH HÀNG KÊNH",
+        "en": "HANG KENH COMMUNAL HOUSE"
+      },
+      "heritage": {
+        "vi": "DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA",
+        "en": "NATIONAL HISTORICAL AND CULTURAL SITE"
+      },
+      "chuahang": {
+        "vi": "CHÙA DƯ HÀNG",
+        "en": "DU HANG PAGODA"
+      },
+      "cinema": {
+        "vi": "RẠP THÁNG TÁM",
+        "en": "THANG TAM CINEMA"
+      },
+      "thcsnq": {
+        "vi": "THCS NGÔ QUYỀN",
+        "en": "NGO QUYEN SECONDARY SCHOOL"
+      },
+      "thcstp": {
+        "vi": "THCS TRẦN PHÚ",
+        "en": "TRAN PHU SECONDARY SCHOOL"
+      },
+      "ubnd": {
+        "vi": "ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG",
+        "en": "HAI PHONG CITY PEOPLE’S COMMITTEE"
+      },
+      "guesthouse": {
+        "vi": "NHÀ KHÁCH",
+        "en": "GUEST HOUSE"
+      },
+      "office": {
+        "vi": "TRỤ SỞ CƠ QUAN",
+        "en": "GOVERNMENT OFFICE"
+      },
+      "petrol": {
+        "vi": "CÂY XĂNG",
+        "en": "PETROL STATION"
+      },
+      "dummy": {
+        "vi": "LMPROC — KIỂM HẠ TẦNG",
+        "en": "LMPROC — INFRASTRUCTURE CHECK"
+      }
+    });
     for(const key of Object.keys(dispatchLabels))for(const lang of ['vi','en']){
       const pair=values[key];assert.deepEqual(pair,dispatchLabels[key],'historical label is unchanged: '+key);
       const options={w:2048,h:256,bg:'#28457d',fg:'#fff0cf',serif:false,border:'#e8d29e'};
