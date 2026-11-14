@@ -86,7 +86,12 @@ const DISPATCH_UNCHANGED={
 const OWN_ROW='js/lm/ubnd.js:204:37: source-context: Non-string sign input';
 const expected=BASE_ERRORS.slice(),ownIndex=expected.indexOf(OWN_ROW);
 assert.ok(ownIndex>=0);assert.equal(expected.lastIndexOf(OWN_ROW),ownIndex);expected.splice(ownIndex,1);
-const exact=actual=>assert.deepEqual(actual.slice().sort(),expected);
+// Sibling cleanups may remove dispatch rows; consume each raw occurrence so no new row or extra duplicate can pass.
+const sameRows=actual=>{
+ const left=expected.slice(),extra=[];
+ for(const row of actual){const at=left.indexOf(row);if(at<0)extra.push(row);else left.splice(at,1);}
+ assert.deepEqual(extra,[],'no row outside the frozen dispatch multiset minus the owned UBND occurrence');
+};
 function moduleUrl(file,source,overrides={}) {
  const directory=new URL('.',new URL(file,root));
  const rewritten=source.replace(/(\bfrom\s*|\bimport\s*\(\s*)(['"])([^'"\n]+)\2/g,(all,start,quote,spec)=>{
@@ -154,19 +159,39 @@ if(process.env.RGCLEAN3J_RUNTIME==='1') {
   assert.match(read(file),/contentTable\(LANDMARK_CONTENT, 'content\/v2\/ui\/landmark_labels\.json'\)/);
   for(const lang of ['vi','en'])assert.ok(read(file).includes("contentText(LANDMARK_LABELS, 'ubnd', '"+lang+"')"));
  });
- test('RGCLEAN3j full shipped dispatch multiset loses exactly the owned occurrence, preserving reasons and duplicates',()=>{
-  const actual=[...selected].flatMap(p=>check(p));exact(actual);
-  assert.equal(actual.length,BASE_ERRORS.length-1);
-  assert.equal(actual.filter(e=>e==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,2);
+ test('RGCLEAN3j full shipped dispatch multiset permits sibling removals and excludes the owned occurrence, preserving reasons and duplicates',()=>{
+  const actual=[...selected].flatMap(p=>check(p));sameRows(actual);
+  assert.ok(actual.length<=BASE_ERRORS.length-1);
+  assert.ok(!actual.includes(OWN_ROW),'the owned UBND occurrence remains absent');
  });
- test('RGCLEAN3j exact census oracle rejects every missing, duplicate, changed or added row',()=>{
+ test('RGCLEAN3j subset census oracle permits removals and rejects every excess duplicate, changed or added row',()=>{
+  sameRows(expected);sameRows([]);
   for(let i=0;i<expected.length;i++){
-   const removed=expected.slice();removed.splice(i,1);assert.throws(()=>exact(removed),{code:'ERR_ASSERTION'});
-   assert.throws(()=>exact([...expected,expected[i]]),{code:'ERR_ASSERTION'});
-   const changed=expected.slice();changed[i]+=' changed reason';assert.throws(()=>exact(changed),{code:'ERR_ASSERTION'});
+   const removed=expected.slice();removed.splice(i,1);assert.doesNotThrow(()=>sameRows(removed));
+   assert.throws(()=>sameRows([...expected,expected[i]]),{code:'ERR_ASSERTION'});
+   const changed=expected.slice();changed[i]+=' changed reason';assert.throws(()=>sameRows(changed),{code:'ERR_ASSERTION'});
   }
-  assert.throws(()=>exact([...expected,OWN_ROW]),{code:'ERR_ASSERTION'});
-  assert.throws(()=>exact([...expected,'js/lm/ubnd.js:1:1: source-context: new row']),{code:'ERR_ASSERTION'});
+  assert.throws(()=>sameRows([...expected,OWN_ROW]),{code:'ERR_ASSERTION'});
+  assert.throws(()=>sameRows([...expected,'js/lm/ubnd.js:1:1: source-context: new row']),{code:'ERR_ASSERTION'});
+ });
+ test('RGCLEAN3jFU advanced dispatch accepts sibling removals and retains raw row identity and multiplicity',()=>{
+  const advanced=expected.slice();
+  for(const row of [
+   'js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion',
+   'js/life2.js:52:295: source-context: Unresolved scalar conversion',
+   'js/lm/buudien.js:93:52: source-context: Unresolved binding ch',
+   'js/lm/buudien.js:94:41: source-context: Unresolved binding ch',
+   'js/lm/bvviettiep.js:118:309: source-context: Unsupported call in text flow',
+   'js/lm/rap78.js:74:34: source-context: Non-string sign input',
+   'js/lm/rap78.js:76:40: source-context: Computed/spread/method object flow',
+   'js/lm/rap78.js:89:46: source-context: Non-string sign input',
+  ]){const at=advanced.indexOf(row);assert.ok(at>=0,row);advanced.splice(at,1);}
+  assert.doesNotThrow(()=>sameRows(advanced));
+  const twice='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
+  assert.throws(()=>sameRows([...advanced,twice]),{code:'ERR_ASSERTION'});
+  const once=advanced.slice();once.splice(once.indexOf(twice),1);assert.doesNotThrow(()=>sameRows(once));
+  assert.throws(()=>sameRows([...advanced,twice.replace(':1207:26:',':1208:26:')]),{code:'ERR_ASSERTION'});
+  assert.throws(()=>sameRows([OWN_ROW]),{code:'ERR_ASSERTION'});
  });
  test('RGCLEAN3j restoring either raw expression or the original options object fails the whole-source caller gate',()=>{
   const source=read(file),legacy="const signName = { vi: 'ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', en: 'HAI PHONG CITY PEOPLE’S COMMITTEE' };";

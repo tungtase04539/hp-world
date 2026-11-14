@@ -1,0 +1,312 @@
+{
+  "frozen_before_build": false,
+  "at": 1794696250.083769,
+  "units": "metres",
+  "base": "a993c2e505a6f53b08ee9c1ca46e1e50d894486b",
+  "yard": {
+    "width": 32.5,
+    "depth": 38.5,
+    "centre": [
+      -232.659,
+      256.613
+    ],
+    "angle": 90,
+    "dimensionTolerance": 0.05
+  },
+  "wings": [
+    {
+      "id": "clock",
+      "photos": [
+        "N037.jpg",
+        "N041.jpg"
+      ],
+      "storeys": 2,
+      "floorHeights": [
+        4.2,
+        3.5
+      ],
+      "eave": 7.7,
+      "bay": 4.8,
+      "clockGableRise": 2.65,
+      "redHippedTileRoof": true,
+      "uncertainty": "Owner facts govern; metres estimated from door and yard anchors, +/-5%.",
+      "roofDepth": 12.5,
+      "roofPitch": 0.35,
+      "gableRise": 2.65,
+      "gableWidth": 4.6
+    },
+    {
+      "id": "north-street",
+      "storeys": 3,
+      "roof": "protected existing",
+      "evidence": "retained BASE street block; inward clock wing is separately measured"
+    },
+    {
+      "id": "eastN",
+      "storeys": 2,
+      "evidence": "N124 original: inward arcade two storeys; street bar independently protected."
+    },
+    {
+      "id": "eastS/south/west",
+      "storeys": 2,
+      "photos": [
+        "N038.jpg",
+        "N039.jpg",
+        "N062.jpg",
+        "N070.jpg",
+        "N124.jpg"
+      ],
+      "bay": 3.8,
+      "veranda": 2.2
+    }
+  ],
+  "paletteOracles": {
+    "ochre": {
+      "photo": "N124.jpg",
+      "xy": [
+        [
+          460,
+          350
+        ],
+        [
+          925,
+          370
+        ],
+        [
+          1290,
+          455
+        ]
+      ]
+    },
+    "curb": {
+      "photo": "N041.jpg",
+      "xy": [
+        [
+          370,
+          865
+        ],
+        [
+          520,
+          860
+        ],
+        [
+          650,
+          840
+        ]
+      ]
+    },
+    "trim": {
+      "photo": "N041.jpg",
+      "xy": [
+        [
+          334,
+          225
+        ],
+        [
+          649,
+          304
+        ],
+        [
+          815,
+          338
+        ]
+      ]
+    },
+    "green": {
+      "photo": "N041.jpg",
+      "xy": [
+        [
+          257,
+          362
+        ],
+        [
+          535,
+          350
+        ],
+        [
+          748,
+          428
+        ]
+      ]
+    },
+    "roof": {
+      "photo": "N037.jpg",
+      "xy": [
+        [
+          442,
+          466
+        ],
+        [
+          795,
+          466
+        ],
+        [
+          905,
+          479
+        ]
+      ]
+    },
+    "ground": {
+      "photo": "N037.jpg",
+      "xy": [
+        [
+          1071,
+          917
+        ],
+        [
+          1009,
+          875
+        ],
+        [
+          1184,
+          875
+        ]
+      ]
+    },
+    "cream": {
+      "photo": "N116.jpg",
+      "xy": [
+        [
+          1150,
+          1030
+        ],
+        [
+          1400,
+          950
+        ],
+        [
+          1000,
+          1120
+        ]
+      ]
+    }
+  },
+  "frozen_tolerances": {
+    "roofDrift": 0.01,
+    "streetQuantization": 0.001,
+    "wingAngle": 5,
+    "yardAngle": 2,
+    "geometryRatios": 0.05,
+    "paletteDeltaE76": 15,
+    "tiePointDiagonal": 0.05,
+    "routeSample": 0.25,
+    "clearance": 0.45
+  },
+  "priority": "Owner MUST FIX courtyard two-storey roof/gable and global caps takes precedence over the legacy inward mass. Street geometry remains separately audited.",
+  "paletteCorrection": "Pre-build visual grid review rejected legacy sign/step/wall coordinates; all replacements below lie on their stated original surfaces.",
+  "refreeze": {
+    "job": "NQCAMPUS3FU",
+    "at": "2026-11-14T22:44:10.083769+00:00",
+    "authority": "NQCAMPUS3FU task 4 explicitly permits re-freezing survey.json with owner-fact justification.",
+    "scope": "Prospective acceptance contract after follow-up modelling; does not claim the inherited survey was obeyed. Dimensions remain procedural estimates, not a measured site survey.",
+    "camerasSha256": "a3b055d4944b7b6205d55193316328a8f93b33f8de48c8827b823ef80cf1d476",
+    "cameraPolicy": "Inherited cameras.json stays byte-for-byte unchanged.",
+    "ownerFacts": [
+      "NQCAMPUSF-REJECT: two courtyard storeys and a real red-tile hipped roof with a clock gable above the ridge.",
+      "NQCAMPUS3FU merge review: two-storey clock block, clock gable and tiled yard are correct; N124 upper arcade and N083 shed orientation need follow-up."
+    ],
+    "amendments": [
+      {
+        "field": "clock.roofDepth",
+        "before": 6.5,
+        "after": 12.5,
+        "reason": "The protected north bar is already 12.5 m deep in thptnq.js. Cover that complete depth to avoid an exposed gap while retaining its street roof."
+      },
+      {
+        "field": "clock.roofPitch",
+        "before": 0.37,
+        "after": 0.35,
+        "reason": "Estimated red-tile hip slope, continuous with the lowered eave and requirement for the clock gable above the ridge; no claim of a photo-derived exact angle."
+      },
+      {
+        "field": "clock.gableRise",
+        "before": 2.4,
+        "merged": 3.2,
+        "after": 2.65,
+        "reason": "The merge review flags an oversized gable in the frozen N041 view. Compact 4.6 m span and 2.65 m rise retain the clock gable above the unchanged hip ridge."
+      },
+      {
+        "field": "eastN inward storeys",
+        "before": 3,
+        "after": 2,
+        "reason": "N124 owner original shows two courtyard storeys; the separate three-storey street bar stays protected."
+      },
+      {
+        "field": "rear shed footprint",
+        "before": {
+          "u0": 70.5,
+          "u1": 73,
+          "v0": 38,
+          "v1": 47
+        },
+        "after": {
+          "u0": 67,
+          "u1": 74.3,
+          "v0": 44.5,
+          "v1": 47
+        },
+        "reason": "NQCAMPUS3FU task 3 explicitly requires the N083 shed length across the frozen view; dimensions remain modelling estimates with the existing rear route and arcade clearance retained."
+      },
+      {
+        "field": "rear tree position and silhouette",
+        "before": {
+          "u": 70.5,
+          "v": 36,
+          "h": 7,
+          "r": 2.4
+        },
+        "after": {
+          "u": 74,
+          "v": 41,
+          "h": 9,
+          "r": 1.7
+        },
+        "reason": "Original N083 tall trunk/wall/shed composition guides the estimate. Same species/tier variant and eight installed plants; the unchanged footprint filter constrains the final position. This does not claim a measured nine-metre site tree or a passing photo match."
+      },
+      {
+        "field": "drum position",
+        "before": {
+          "u": 58.2,
+          "v": 14.4
+        },
+        "after": {
+          "u": 57.4,
+          "v": 12.6
+        },
+        "reason": "Task 3 and task 11 request N081 enclosure/placement correction. Landing alcove placement retains access; the final frozen stair photo match still fails and is reported separately."
+      }
+    ],
+    "timing": "Final prospective re-freeze after modelling and frozen-source capture; not a retroactive pre-build measurement. Final production source hashes are recorded here.",
+    "finalProductionSources": {
+      "thptnq.js": "77d7f687131f9f8d1379ac11c028750d418ccdada80570a47d81117cd7ff1db6",
+      "thptnq_campus.js": "046c36727c5dc18dbc33dd92c19f758ab79e996ea994cf3bf624dcf48e8d2c3e",
+      "thptnq_campus_materials.js": "36573d8c60c691ad001d7eec0f8c27698e0cc17f54d1a7bb3f864daf34e61449"
+    }
+  },
+  "followup": {
+    "shed": {
+      "u0": 67,
+      "u1": 74.3,
+      "v0": 44.5,
+      "v1": 47
+    },
+    "drum": {
+      "u": 57.4,
+      "v": 12.6
+    },
+    "stairSupport": "Existing deck and route layout retained; added rendered soffits and alcove.",
+    "rearTree": {
+      "u": 74,
+      "v": 41,
+      "h": 9,
+      "r": 1.7,
+      "basis": "N083 original: tall trunk beside the wall, behind the route, with the long shed edge visible. Procedural estimate; same species/tier variant and plant count.",
+      "installation": "u>=74.5 is rejected by the unchanged real-building footprint filter; u=74,v=41 preserves all eight installed plants."
+    }
+  },
+  "inheritedSurvey": {
+    "at": 1794676824.359197,
+    "frozen_before_build": true
+  },
+  "frozen": true
+}

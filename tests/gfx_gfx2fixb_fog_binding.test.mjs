@@ -38,3 +38,27 @@ test('GFX2FIXb clear/drizzle/fog transitions blend height fog before reaching th
     fog.update({hours:12,sunEl:60,weather:{state:'clear',from:'fog',transitionT:1}});assert.equal(fog.uniforms.gfx4d_fogAmount.value,0);assert.equal(fog.uniforms.gfx4d_cityCore.value,0);
   } finally {fog.dispose();}
 });
+test('GFX2FIXbR guarded daynight binds terrain water heights to both pass and vertex fog',()=>{
+ for(const profile of ['T3','T1']){
+  const scene=new T.Scene(),dayNight=createDayNight(scene,{}),source=new T.DataTexture(new Uint8Array(32*32*4).fill(255),32,32,T.RGBAFormat),fog=createFog2Pass({profile,shoreTexture:source}),envMaterial=new T.ShaderMaterial();
+  try{
+   dayNight.setXb4({sky:{sky2:{envMaterial}},weatherFx:{fog2Pass:profile==='T1'?null:fog,patches:profile==='T1'?[fog.riverFogVertexPatch]:[]},bindLegacySky(){},sunDirection:(hours,out)=>sunDirectionAt(hours,278,out),weatherLight:()=>({sun:1,skyDesat:0,skyMul:1,ambMul:1}),ambient(){},fogMul:()=>1,exposureMul:()=>1,syncSky(){}});
+   assert.equal(fog.info().regionalDatum,true,profile+' must be bound by the production bridge');
+   assert.ok(Math.abs(fog.uniforms.gfx4d_waterSpan.value-1.1)<1e-6);
+  }finally{fog.dispose();source.dispose();envMaterial.dispose();scene.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())m?.dispose();});}
+ }
+});
+test('GFX2FIXbR dawn fog preserves the authored linear tint at scene horizon radiance',()=>{
+ const horizon=new T.Color().setRGB(.14645131707947817,.11042730815012126,.1051546876767679),lum=v=>.2126*(v.r??v.x)+.7152*(v.g??v.y)+.0722*(v.b??v.z);
+ for(const profile of ['T3','T1']){
+  const fog=createFog2Pass({profile});
+  try{
+   fog.update({hours:5.75,sunEl:-1,weather:{state:'fog'}});const u=fog.uniforms,tint=u.gfx4d_fogColor.value.clone(),density=[u.gfx4d_fogCore.value,u.gfx4d_fogAmount.value,u.gfx4d_coreTop.value];
+   fog.setDistanceFog(.010746907764331553,horizon);
+   assert.ok(Math.abs(lum(u.gfx4d_fogColor.value)-lum(horizon))<1e-10,profile+' must use scene-linear dawn radiance');
+   assert.ok(Math.abs(u.gfx4d_fogColor.value.x/u.gfx4d_fogColor.value.y-tint.x/tint.y)<1e-10);
+   assert.deepEqual([u.gfx4d_fogCore.value,u.gfx4d_fogAmount.value,u.gfx4d_coreTop.value],density);
+   fog.update({hours:5.75,sunEl:-1,weather:{state:'fog'}});assert.ok(Math.abs(lum(u.gfx4d_fogColor.value)-lum(horizon))<1e-10,'The next weather update must retain the binding');
+  }finally{fog.dispose();}
+ }
+});
