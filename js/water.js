@@ -375,11 +375,14 @@ vec3 wlakeNeighbourColour(vec2 uv, vec3 fallback) {
 vec3 wlakeGroundColour(vec3 original, vec3 neighbour, float d, vec2 p) {
   float handoff = smoothstep(13.0, 21.0, d);
   vec3 col = mix(neighbour, original, handoff);
+  // Near the lake the low-res land-use tint can read as a saturated slab;
+  // pull it toward a neutral bank colour, fading out by 16 m (no step).
+  vec3 bankCol = mix(col, vec3(0.24, 0.23, 0.19), 0.5*(1.0-smoothstep(6.0, 16.0, d)));
   // Analytic sdL, with a 4 m (two 2 m mask texels) inner-water fade.
   float bank = (1.0-smoothstep(0.0, 0.9, d))*smoothstep(-5.32, -1.32, d);
   float grain = 0.5+0.5*sin(p.x*7.1)*sin(p.y*9.3);
   vec3 mud = mix(vec3(0.17, 0.20, 0.12), vec3(0.26, 0.25, 0.19), smoothstep(-0.6, 1.0, d));
-  return mix(col, mud*(0.93+grain*0.14), bank*0.85);
+  return mix(bankCol, mud*(0.93+grain*0.14), bank*0.85);
 }
 float wlakeDryRepair(float lakeD, float waterD) {
   return smoothstep(0.0,4.0,waterD)*(1.0-smoothstep(32.0,39.0,lakeD));
@@ -438,7 +441,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
           diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD));
         }` : ''}`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v4-' + (patch ? 'patch' : 'other');
+    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other');
     material.needsUpdate = true;
   }
 }
