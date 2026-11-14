@@ -28,10 +28,10 @@ function disk() {
   };
 }
 
-async function session({ storage = disk(), accountId = 'A', game, registry, npcFacts, storyContext, ...options } = {}) {
+async function session({ storage = disk(), accountId = 'A', game, registry, npcFacts, storyContext, search = '?v2=0', ...options } = {}) {
   let account = accountId;
   registry ??= createV2Registry().init({ v2: { buildFlag: true } });
-  game ??= { pState: { pos: { x: 0, z: 0 } }, net: { online: false, hudIdentity: () => ({ playerId: account }) } };
+  game ??= { v2: { search }, pState: { pos: { x: 0, z: 0 } }, net: { online: false, hudIdentity: () => ({ playerId: account }) } };
   const now = () => epoch, solo = createQuest3Solo({ storage, now });
   const origin = createSoloOrigin({ getState: () => solo.state, save: solo.save, tables, now, registry, npcFacts, storyContext });
   solo.useV2(origin);
@@ -216,7 +216,7 @@ for (const loss of ['account', 'flag', 'abort', 'outer owner']) {
     const storage = disk(), registry = createV2Registry().init({ v2: { buildFlag: true } });
     let account = 'A', owner = true;
     const controller = new AbortController();
-    const game = { net: { online: false, hudIdentity: () => ({ playerId: account }) }, pState: { pos: { x: 0, z: 0 } } };
+    const game = { v2: { search: '?v2=0' }, net: { online: false, hudIdentity: () => ({ playerId: account }) }, pState: { pos: { x: 0, z: 0 } } };
     const options = { game, registry, tables, storage, now: () => epoch, eventTarget: new EventTarget(),
       signal: controller.signal, current: () => owner };
     const pending = createI1Solo(options); assert.equal(createI1Solo(options), pending);
@@ -354,4 +354,33 @@ test('NX148 origin defaults use only an own adapter accountId and fail closed fo
   await settle(); f.origin.state();
   assert.equal(f.store.get('npc80:B'), undefined, 'an inherited account is never selected');
   assert.equal(f.store.get('npc80:solo'), undefined, 'a conflicting inherited lease fails closed');
+});
+
+// Each legacy HUD-loss phase keeps its rejection assertions above; enabled
+// device sessions exercise the corresponding phase without losing ownership.
+test('NX148 enabled-device queued claim under A survives HUD B and grants exactly once', async t => {
+  const f = await session({ search: '?v2=1' }); t.after(() => f.integrated.dispose());
+  f.origin.choose('sinh_vien'); f.done({ accountId: 'A' }); await settle();
+  assert.equal(f.solo.claimQuest(favour).ok, true); f.setAccount('B'); await settle();
+  assert.equal(f.integrated.current(), true); assert.equal(f.registry.solo('npc').accountId, 'A');
+  assert.equal(points(f.integrated.store, 'A'), 10); assert.equal(points(f.integrated.store, 'B'), 0);
+  const receipt = f.integrated.store.get('npc80:A'); f.setAccount('A'); f.origin.state(); f.origin.tick(); await settle();
+  assert.deepEqual(f.integrated.store.get('npc80:A'), receipt);
+});
+
+test('NX148 enabled-device captured NPC callbacks continue across HUD changes and stop on authority loss', async t => {
+  const f = await session({ search: '?v2=1' }); t.after(() => f.integrated.dispose()); let delivery, notifications = 0;
+  f.game.npc80.subscribe = fn => { delivery = fn; return () => {}; };
+  const npc = f.registry.solo('npc'); const off = npc.subscribe(() => notifications++); t.after(off);
+  f.setAccount('B'); delivery({ status: 'ready' }); assert.equal(notifications, 1); assert.equal(npc.current(), true); npc.refresh();
+  f.game.net.cfg = { v2: true }; f.game.net.economyAccountId = () => 'server-B'; f.game.net.online = true;
+  delivery({ status: 'late' }); assert.equal(notifications, 1); assert.equal(npc.current(), false);
+  f.game.net.online = false; assert.equal(npc.current(), false);
+});
+
+test('NX148 enabled-device pending startup keeps first A before adapter publication', async t => {
+  const storage = disk(), registry = createV2Registry().init({ v2: { search: '?v2=1' } }); let account = 'A';
+  const game = { v2: { search: '?v2=1' }, net: { online: false, hudIdentity: () => ({ playerId: account }) }, pState: { pos: { x: 0, z: 0 } } };
+  const pending = createI1Solo({ game, registry, tables, storage, now: () => epoch, eventTarget: new EventTarget() }); account = 'B';
+  const ready = await pending; t.after(() => ready.dispose()); assert.equal(ready.current(), true); assert.equal(registry.solo('npc').accountId, 'A');
 });
