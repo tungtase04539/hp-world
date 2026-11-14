@@ -56,13 +56,21 @@ T1/pano_055: median A=1.238.029, B=1.304.448, delta=66.419; allowance 5%×A=61.9
 
 Strict differential, selector có cap, check_assets, brand scan được bổ sung ở checkpoint cuối. M/S2/S3/A8 của spec cũ không được đo mới trong vòng FU này; không nhận PASS/SSIM/VRAM từ chứng cứ CPU.
 
+## Regression checkpoint
+
+Strict BASE mirror đã chạy; lượt đầu thiếu symlink `server/node_modules` làm lỗi Sharp giả, đã sửa mirror và sẽ chạy lại. Candidate strict ban đầu 231 PASS /19 FAIL /5 SKIP, gồm hai census miss mới do test publish chưa có registry row. Đã thêm đúng một dòng CENSUS_ALLOW, giữ assertion logic và test publish hard-fail khi thiếu B; replay census được lưu. Chưa coi strict differential là PASS khi chưa đối chiếu cuối.
+
+`tools/check_assets.mjs`: ĐỦ ở B; ref local origin/assets-storage còn A chỉ là cảnh báo, không fetch. Sizes lần hai byte-identical (916/304/304 MB;91 GLB); brand hits=[] và waiting=[]. Selector plan: full=false,741/1801 test file; shard NQ14 full=false,55 file. Sẽ chạy có cap, không full suite; phần chưa chạy được ghi rõ.
+
+KNOWLEDGE §8e đã thêm bài học pin/golden WRITE_SET và commit/cap selector theo yêu cầu.
+
 ## Test oracles updated
 
 Không có assertion ngoài WRITE_SET được sửa. 48 PNG và manifest NQ14 được ghi mới theo WRITE_SET mở rộng; test và library giữ nguyên.
 
 ## Incidental
 
-Không có tại checkpoint này.
+`tests/e10_hermetic_census.test.mjs:26`: thêm một registry row cho `tests/npcqbpin3_publish.test.mjs`, do file mới dùng B Git objects bắt buộc với gitHas assertions. Một dòng, không đổi assertion logic; được phép theo CENSUS INCIDENTAL 13/11.
 
 Host publish/deploy/push/release: NONE. Không child agent, cài gói, fetch, sudo hay đọc auth homes. Chỉ server loopback port 0, một browser GPU tại một thời điểm. Mọi command dài có deadline <=900 s; selector sẽ áp cap của vòng sửa mới, không chạy full suite.
 

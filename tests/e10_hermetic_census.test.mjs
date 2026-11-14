@@ -23,6 +23,7 @@ const CENSUS_ALLOW = {
   'tests/j13c_framing.test.mjs': 'Git baseline is opt-in through J13CF_FRAMING_BASE.',
   'tests/j13c_materials.test.mjs': 'Git baseline is opt-in through J13CF_PIECES_BASE.',
   'tests/net/fixride.test.mjs': 'Existing own asset presence guard on the real actor test.',
+  'tests/npcqbpin3_publish.test.mjs': 'Mandatory approved B objects: gitHas assertions fail missing inputs in normal and strict modes; no environment skip.',
   'tests/npc4_catalog.test.mjs': 'Host path is test data for parsing; never read as an input.',
   'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
   'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
