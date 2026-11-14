@@ -42,29 +42,6 @@ function snapshot() {
   return cached;
 }
 
-function withoutRg4cErrors(errors, source) {
-  // RG4c removes this allow-list. Locate only its three existing word sites;
-  // other findings, even in these functions or on these lines, remain errors.
-  const functions = parse(source).body.map(n => n.declaration ?? n), allowed = new Set();
-  for (const [name, pattern] of [
-    ['drawEffectWord', /^ctx\s*\.\s*fillText\(\s*word\s*,\s*0\s*,\s*0\s*\)$/],
-    ['wordTexture', /^ctx\s*\.\s*fillText\(\s*word\s*,\s*0\s*,\s*0\s*,\s*W\s*-\s*70\s*\*\s*scale\s*\)$/],
-    ['wordTexture', /^drawEffectWord\(\s*word\s*,\s*style\s*,\s*scale\s*\)$/],
-  ]) {
-    const owners = functions.filter(n => n.type === 'FunctionDeclaration' && n.id.name === name);
-    if (owners.length !== 1) continue;
-    const sites = [];
-    walk(owners[0].body, n => {
-      if (n.type === 'CallExpression' && pattern.test(source.slice(n.start, n.end))) sites.push(n.arguments[0]);
-    });
-    if (sites.length !== 1) continue;
-    const {line, column} = sites[0].loc.start;
-    allowed.add(`js/act3d/textures.js:${line}:${column + 1}: source-context: Unresolved binding word`);
-  }
-  // Consume each exception once, so a duplicate diagnostic also fails.
-  return errors.filter(error => !allowed.delete(error));
-}
-
 test('TXP2b net.js has no sign-sink errors at the age-group and toast sites', () => {
   const {plan} = snapshot(), errs = plan.errors;
   assert.deepEqual(errs.filter(e => /^js\/net\/net\.js:/.test(e) && /source-context/.test(e)), [],
@@ -72,12 +49,12 @@ test('TXP2b net.js has no sign-sink errors at the age-group and toast sites', ()
 });
 
 test('TXP2bFU textures census has zero source-context errors', () => {
-  const {repo, plan} = snapshot(), source = fs.readFileSync(path.join(repo, 'js/act3d/textures.js'), 'utf8');
+  const {plan} = snapshot();
   const errors = plan.errors.filter(e => /^js\/act3d\/textures\.js:/.test(e) && /source-context/.test(e));
-  assert.deepEqual(withoutRg4cErrors(errors, source), []);
+  assert.deepEqual(errors, []);
 });
 
-test('TXP2bFUFU both texture assertions defer only the three RG4c sites', () => {
+test('TXP2bFUFU both texture assertions reject every source-context finding after RG4c', () => {
   // Replay the actual census and release assertions with isolated inputs.
   const testSource = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8'), ast = parse(testSource);
   const names = new Set(['TXP2bFU textures census has zero source-context errors', 'TXP2b release text: ']);
@@ -87,10 +64,8 @@ test('TXP2bFUFU both texture assertions defer only the three RG4c sites', () => 
       && names.has(n.arguments[0]?.value ?? n.arguments[0]?.left?.value)) callbacks.push(n.arguments[1]);
   });
   assert.equal(callbacks.length, 2, 'exercise both original assertions');
-  const helper = ast.body.filter(n => n.type === 'FunctionDeclaration' && n.id.name === 'withoutRg4cErrors')
-    .map(n => testSource.slice(n.start, n.end)).join('\n');
   const oracles = callbacks.map(n => Function('assert', 'snapshot', 'fs', 'path', 'p', 'checkContent',
-    'releaseText', 'parse', 'walk', helper + '\nreturn (' + testSource.slice(n.start, n.end) + ')();'));
+    'releaseText', 'return (' + testSource.slice(n.start, n.end) + ')();'));
   const p = 'js/act3d/textures.js', source = fs.readFileSync(path.join(ROOT, p), 'utf8');
   const errorsFor = source => {
     const context = classifySourceText({path: p, source});
@@ -98,28 +73,21 @@ test('TXP2bFUFU both texture assertions defer only the three RG4c sites', () => 
       .map(f => `${p}:${f.line}:${f.column}: source-context: ${f.reason}`);
   };
   const errors = errorsFor(source);
-  assert.equal(errors.length, 3, 'the deferred RG4c findings');
+  assert.equal(errors.length, 0, 'RG4c removed all deferred findings');
   const verify = (errors, source, refused = false) => {
     for (const oracle of oracles) {
       const run = () => oracle(assert, () => ({repo: ROOT, plan: {errors, rules: {}}}),
-        {readFileSync: () => source}, path, p, () => ({errors}), () => ({check: source}), parse, walk);
+        {readFileSync: () => source}, path, p, () => ({errors}), () => ({check: source}));
       if (refused) assert.throws(run, {code: 'ERR_ASSERTION'});
       else run();
     }
   };
   verify(errors, source);
-  verify([], source);
   // Neither function positions nor diagnostic columns are fixed constants.
   const shifted = '\n\n' + source.split('\n').map(line => '   ' + line).join('\n');
-  verify(errors.map(e => e.replace(/:([0-9]+):([0-9]+): source-context:/,
-    (_, line, column) => `:${Number(line) + 2}:${Number(column) + 3}: source-context:`)), shifted);
-  for (const error of errors) {
-    for (const extra of [error, error.replace('Unresolved binding word', 'a different refusal'),
-      error.replace(/:([0-9]+): source-context:/, (_, column) => `:${Number(column) + 1}: source-context:`)]) {
-      verify([...errors, extra], source, true);
-    }
-  }
-  // Real classifier findings at new sinks inside either deferred function, and outside both.
+  assert.deepEqual(errorsFor(shifted), []);
+  verify([], shifted);
+  // Real classifier findings inside both effect-word functions, and outside them.
   for (const changed of [
     source.replace('  const muted =', '  ctx.fillText(extraWord, 0, 0);\n  const muted ='),
     source.replace("    if(style!=='banner')", "    ctx.fillText(extraWord, 0, 0);\n    if(style!=='banner')"),
@@ -129,6 +97,15 @@ test('TXP2bFUFU both texture assertions defer only the three RG4c sites', () => 
     const findings = errorsFor(changed);
     assert.ok(findings.length > errors.length, 'a new source-context finding must be present');
     verify(findings, changed, true);
+    for (const error of findings) {
+      for (const extra of [error, error.replace(/source-context:.*/, 'source-context: a different refusal'),
+        error.replace(/:([0-9]+): source-context:/, (_, column) => `:${Number(column) + 1}: source-context:`)]) {
+        verify([extra], changed, true);
+        verify([...findings, extra], changed, true);
+      }
+    }
+    const moved = '\n\n' + changed.split('\n').map(line => '   ' + line).join('\n');
+    verify(errorsFor(moved), moved, true);
   }
 });
 
@@ -142,7 +119,7 @@ test('TXP2bFU han labels match all fourteen GLYPHS keys', async () => {
 for (const p of SHIPPED) test('TXP2b release text: ' + p, () => {
   const {repo, plan} = snapshot(), source = fs.readFileSync(path.join(repo, p), 'utf8');
   const errors = checkContent(p, releaseText(p, source).check, plan.rules, source).errors;
-  assert.deepEqual(p === 'js/act3d/textures.js' ? withoutRg4cErrors(errors, source) : errors, [], p);
+  assert.deepEqual(errors, [], p);
 });
 
 test('TXP2b legacy session and HUD names delegate to the canonical APIs', async () => {
