@@ -28,6 +28,13 @@ function weight(mesh,i,pattern) {
   for(let k=0;k<4;k++)if(pattern.test(mesh.skeleton.bones[a.skinIndex.array[i*4+k]]?.name || ''))w+=a.skinWeight.array[i*4+k];
   return w;
 }
+function boardHalfSide(group) {
+  // The first twelve triangles are the solid board. Read their actual corners
+  // independently of the fitting constants and of the cord/crown bounds.
+  const p=group.getObjectByName('nq-mortarboard').geometry.attributes.position;
+  let half=0;for(let i=0;i<36;i++)half=Math.max(half,Math.abs(p.getX(i)),Math.abs(p.getZ(i)));
+  return half;
+}
 function disposeSource(source) {
   const geometries=new Set(),materials=new Set(),skeletons=new Set();
   source.scene.traverse(m=>{if(m.isMesh){geometries.add(m.geometry);for(const mat of [].concat(m.material))materials.add(mat);if(m.skeleton)skeletons.add(m.skeleton);}});
@@ -54,9 +61,9 @@ test('NQOD5 regression: importing regalia registers the D1 factory and install a
   assert.equal(typeof attachNqExtras,'function','regalia factory implementation exists');
   assert.equal(getNqExtrasFactory(),attachNqExtras);
   const file='js/nq/glue/install.js',line="import '../extras/regalia.js';\n";
-  // Exact install.js bytes at pinned base bf22b9bdcdaa6a9458b83aba4751bc4c57de1f0e.
+  // Exact install.js bytes at pinned base (noibo + NQOD3FFU outfitControl wiring).
   // A committed byte digest keeps this check independent of host Git history.
-  const beforeSha='72178435c5e5f5f7b14337cb7e4140ecf12b4d2d98de65f82db9b29d11a1c0dd';
+  const beforeSha='00166d67c79c917eb63100d763665c8187166f298fc9706576fa8d4b9cbd8fed';
   const after=fs.readFileSync(file,'utf8');assert.equal(after.split(line).length,2);
   assert.equal(createHash('sha256').update(after.replace(line,'')).digest('hex'),beforeSha);
   assert.ok(after.includes("import {createNqUniform} from '../role/uniform.js';\n"+line));
@@ -77,6 +84,18 @@ test('shared tier geometry, exact sRGB colours, material ownership and budgets',
       for(let i=0;i<a.count;i++)colours.add(new T.Color(a.getX(i),a.getY(i),a.getZ(i)).getHex());
       assert.deepEqual([...colours].sort((a,b)=>a-b),name==='tassel'?[0x7a1e2a]:name==='cap'?[0x1f2a55,0x7a1e2a]:[0x1f2a55]);
     }
+    const female=nqExtrasGeometry(tier,true);
+    assert.equal(nqExtrasGeometry(tier,true),female);
+    for(const name of ['material','tassel','bow'])assert.equal(female[name],g[name],`${name} remains shared across head fits`);
+    assert.equal(female.cap.attributes.position.count,g.cap.attributes.position.count);
+    assert.equal(female.tassel.attributes.position.count,g.tassel.attributes.position.count);
+    const malePositions=g.cap.attributes.position,femalePositions=female.cap.attributes.position;
+    assert.ok(Math.abs(femalePositions.getX(0))<Math.abs(malePositions.getX(0)),'female board has less overhang');
+    assert.ok(Math.abs(femalePositions.getX(0))>=.095,'board retains at least 1 cm overhang beyond the 8.5 cm crown radius');
+    // The crown is the next geometry part; changing the board must not shrink it.
+    for(let i=36;i<femalePositions.count-6;i++)for(const axis of ['getX','getY','getZ']){
+      if(femalePositions.getY(i)<=0)assert.equal(femalePositions[axis](i),malePositions[axis](i),'crown size unchanged');
+    }
   }
 });
 
@@ -96,7 +115,8 @@ test('headless, unknown lists and procedural lower-case head dispose without sid
 test('tassel clears the board edge and hangs along world down with at most 15 degrees of swing',()=>{
   const source=standin('female',true),group=new T.Group();group.add(source.scene);
   const ctl=attachNqExtras({group,gender:'female'},['cap']),tassel=group.getObjectByName('nq-tassel'),q=new T.Quaternion();
-  assert.ok(tassel.position.x>.1225&&tassel.position.z>.1225,'the hanging cord must clear the solid board');
+  const half=boardHalfSide(group);
+  assert.ok(tassel.position.x>half&&tassel.position.z>half,'the hanging cord must clear the solid board');
   const tier=+(process.env.HP_TIER||3);let max=0;
   for(let i=0;i<120;i++){
     group.rotation.set(.15*Math.sin(i*.1),i*.01,.1*Math.cos(i*.1));group.position.set(.1*Math.sin(i*.2),0,.1*Math.cos(i*.2));
@@ -181,6 +201,7 @@ for(const entry of entries)test(`Meshy ${entry.key}/${entry.gender}: cap crown, 
   let currentClip='Idle';
   const before=count(group),rig={group,gender:entry.gender,n1Status:()=>({clip:currentClip})},ctl=attachNqExtras(rig,withBow?['cap','bow']:['cap']),status=ctl.status();
   const cap=group.getObjectByName('nq-cap-socket'),bow=group.getObjectByName('nq-bow-socket');assert.ok(cap);if(withBow)assert.ok(bow);
+  const half=boardHalfSide(group);
   if(entry.gender==='female'){assert.ok(status.femaleForwardM>=.015&&status.femaleForwardM<=.03);assert.ok(status.pitchDegrees>=6&&status.pitchDegrees<=10);assert.ok(status.autoRaiseM<=.02);}
   const meshes=[];root.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m);});
   const samples=meshes.map(mesh=>{
@@ -196,10 +217,12 @@ for(const entry of entries)test(`Meshy ${entry.key}/${entry.gender}: cap crown, 
   for(const name of NQ_MESHY_CLIPS){
     currentClip=name;const stats={penetrationPercent:0,bowSinkMm:0,bowFloatMm:0};row.byClip[name]=stats;
     mixer.stopAllAction();const clip=T.AnimationClip.findByName(source.animations,name);assert.ok(clip);mixer.clipAction(clip).play();
-    for(const fraction of [0,.2,.4,.6,.8,.99]){
+    const clearanceGate=entry.key==='nq_cn'&&entry.gender==='female'&&(name==='Wave'||name==='Phone');
+    const fractions=clearanceGate?Array.from({length:201},(_,i)=>i/200):[0,.2,.4,.6,.8,.99];
+    for(const fraction of fractions){
       mixer.setTime(clip.duration*fraction);group.updateMatrixWorld(true);ctl.update(1/30);group.updateMatrixWorld(true);
       inverse.copy(cap.matrixWorld).invert();let inside=0,above=0;
-      for(const {mesh,head}of samples)for(const i of head){skin(mesh,i,p).applyMatrix4(inverse);if(Math.abs(p.x)<=.1225&&Math.abs(p.z)<=.1225){inside++;if(p.y>1e-5)above++;}}
+      for(const {mesh,head}of samples)for(const i of head){skin(mesh,i,p).applyMatrix4(inverse);if(Math.abs(p.x)<=half&&Math.abs(p.z)<=half){inside++;if(p.y>1e-5)above++;}}
       row.penetrationPercent=Math.max(row.penetrationPercent,inside?100*above/inside:0);
       stats.penetrationPercent=Math.max(stats.penetrationPercent,inside?100*above/inside:0);
       if(name==='Idle'){normal.set(0,1,0).transformDirection(cap.matrixWorld);row.idleLevelDegrees=Math.max(row.idleLevelDegrees,normal.angleTo(new T.Vector3(0,1,0))*180/Math.PI);}
@@ -217,7 +240,8 @@ for(const entry of entries)test(`Meshy ${entry.key}/${entry.gender}: cap crown, 
       }}
       if(name==='Wave'||name==='Phone'){
         let min=Infinity;
-        for(const {mesh,hands}of samples)for(const i of hands){skin(mesh,i,p).applyMatrix4(inverse);const d=Math.hypot(Math.max(0,Math.abs(p.x)-.1225),Math.max(0,-p.y,p.y-.012),Math.max(0,Math.abs(p.z)-.1225));min=Math.min(min,d);}
+        for(const {mesh,hands}of samples)for(const i of hands){skin(mesh,i,p).applyMatrix4(inverse);const d=Math.hypot(Math.max(0,Math.abs(p.x)-half),Math.max(0,-p.y,p.y-.012),Math.max(0,Math.abs(p.z)-half));min=Math.min(min,d);}
+        if(min*100<(stats.handClearanceCm??Infinity)){stats.handClearanceCm=min*100;stats.clearanceFraction=fraction;}
         row.handClearanceCm=Math.min(row.handClearanceCm,min*100);if(min<.01)row.clearanceFlags.push({clip:name,fraction,cm:min*100});
       }
     }row.clips.push(name);
@@ -228,6 +252,7 @@ for(const entry of entries)test(`Meshy ${entry.key}/${entry.gender}: cap crown, 
   ctl.dispose();assert.equal(count(group),before);mixer.stopAllAction();mixer.uncacheRoot(root);disposeSource(source);
   assert.ok(row.penetrationPercent<=1,`cap penetration ${row.penetrationPercent}%`);assert.ok(row.idleLevelDegrees<=12,`Idle cap tilt ${row.idleLevelDegrees} degrees`);
   assert.ok(row.bowSinkMm<=6,`bow sink ${row.bowSinkMm} mm`);assert.ok(row.bowFloatMm<=12,`bow float ${row.bowFloatMm} mm`);
+  if(entry.key==='nq_cn'&&entry.gender==='female')for(const name of ['Wave','Phone'])assert.ok(row.byClip[name].handClearanceCm>=1,`${name} cap clearance ${row.byClip[name].handClearanceCm} cm`);
 });
 
 test('staged rig swaps restore cap after helmet; shared resources survive wearer disposal',{skip},async()=>{

@@ -27,6 +27,7 @@ import {createIdentity} from '../role/identity.js';
 import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
 import {createRoleTasks} from '../role/tasks.js';
 import {createNqNametag} from '../role/nametag.js';
+import {outfitControl} from '../role/outfit.js';
 import {createNqUniform} from '../role/uniform.js';
 import '../extras/regalia.js';
 import {createNqSfx, NQ_PHASE_CUES} from '../audio/sfx.js';
@@ -95,7 +96,7 @@ export async function createInstallation(game, opts={}) {
       return game.interior.adopt({render(renderer){tick(now());adapter.render(renderer);},leave:()=>adapter.leave()});
     }
   }};
-  const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,
+  const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,outfitControl:()=>outfitControl(),
     handlers:{
       view_exhibit(point,ctx){const entries=rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? [];view.reader(entries);for(const entry of entries)emit('exhibit_view',{id:entry.id,cell:ctx.cell});},
       teacher:talkTo,talk:talkTo,

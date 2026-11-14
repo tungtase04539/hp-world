@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import {TIER} from '../../device.js';
 import {setNqExtrasFactory} from '../../shared/nq_looks.js';
 
-const NAVY = 0x1f2a55, BURGUNDY = 0x7a1e2a, SIDE = .245;
-const TASSEL_EDGE = .126; // Just outside the board corner, so the cord clears its thickness.
+const NAVY = 0x1f2a55, BURGUNDY = 0x7a1e2a, SIDE = .245, FEMALE_SIDE = .195;
 const shared = new Map();
 let placements = new WeakMap();
 let placementAliases = new WeakMap();
@@ -38,17 +37,22 @@ function loop(side) {
   return faces([...points.map(p => [p[0],p[1],.001]), ...points.map(p => [p[0],p[1],-.001])],
     [...front,...front.map((i,j) => front[j-j%3+2-j%3]+4),0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0]);
 }
-export function nqExtrasGeometry(tier = TIER) {
-  if (shared.has(tier)) return shared.get(tier);
+export function nqExtrasGeometry(tier = TIER, female = false) {
+  const key = `${tier}/${female}`, side = female ? FEMALE_SIDE : SIDE, edge = side/2+.0035;
+  if (shared.has(key)) return shared.get(key);
   const low = tier <= 1, parts = [
-    [new THREE.BoxGeometry(SIDE,.012,SIDE).translate(0,.006,0),NAVY],
+    // Trim the female board overhang; retain the full-size crown and its fit.
+    [new THREE.BoxGeometry(side,.012,side).translate(0,.006,0),NAVY],
     [new THREE.CylinderGeometry(.085,.083,.028,low?3:7,1,true).rotateY(low?Math.PI/3:0).translate(0,-.014,0),NAVY],
     [low ? faces([[-.007,.014,-.005],[.007,.014,-.005],[0,.014,.007]],[0,1,2])
       : new THREE.TetrahedronGeometry(.009).translate(0,.018,0),NAVY],
   ];
-  parts.push([low ? faces([[0,.015,0],[TASSEL_EDGE+.001,.015,TASSEL_EDGE-.001],[TASSEL_EDGE-.001,.015,TASSEL_EDGE+.001]],[0,1,2])
-    : quad([0,.015,-.001],[.001,.015,0],[TASSEL_EDGE+.001,.015,TASSEL_EDGE-.001],[TASSEL_EDGE-.001,.015,TASSEL_EDGE+.001]),BURGUNDY]);
+  parts.push([low ? faces([[0,.015,0],[edge+.001,.015,edge-.001],[edge-.001,.015,edge+.001]],[0,1,2])
+    : quad([0,.015,-.001],[.001,.015,0],[edge+.001,.015,edge-.001],[edge-.001,.015,edge+.001]),BURGUNDY]);
   const cap = geometry(parts);
+  if (female) {
+    const entry = {...nqExtrasGeometry(tier),cap}; shared.set(key,entry); return entry;
+  }
   // Cord and triangular plume share a small moving mesh. Its pivot is the
   // front-right board edge, so its long axis can always follow world down.
   const tasselParts = [[quad([-.001,0,0],[.001,0,0],[.001,-.055,0],[-.001,-.055,0]),BURGUNDY],
@@ -65,7 +69,7 @@ export function nqExtrasGeometry(tier = TIER) {
   const bow = geometry(bowParts); bow.scale(.52,.60,1);
   const material = new (low ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({vertexColors:true,side:THREE.DoubleSide});
   material.name = 'nq-regalia'; if (!low) material.roughness = .85;
-  const entry = {cap,tassel,bow,material}; shared.set(tier,entry); return entry;
+  const entry = {cap,tassel,bow,material}; shared.set(key,entry); return entry;
 }
 
 function weight(a, i, bone) {
@@ -74,6 +78,7 @@ function weight(a, i, bone) {
   return w;
 }
 function capFit(group, head, points, female) {
+  const side = female ? FEMALE_SIDE : SIDE;
   const bounds = new THREE.Box3(); for (const v of points) bounds.expandByPoint(v);
   if (bounds.isEmpty()) {
     const p = group.worldToLocal(head.getWorldPosition(new THREE.Vector3()));
@@ -84,11 +89,11 @@ function capFit(group, head, points, female) {
   if (!skull.isEmpty()) skull.getCenter(center);
   center.y = bounds.max.y+.0005; if (female) center.z += .022;
   const pitch = female ? THREE.MathUtils.degToRad(8) : 0, deficits = [];
-  for (const v of points) if (Math.abs(v.x-center.x) <= SIDE/2 && Math.abs(v.z-center.z) <= SIDE/2) deficits.push(v.y-center.y+Math.tan(pitch)*(v.z-center.z));
+  for (const v of points) if (Math.abs(v.x-center.x) <= side/2 && Math.abs(v.z-center.z) <= side/2) deficits.push(v.y-center.y+Math.tan(pitch)*(v.z-center.z));
   deficits.sort((a,b) => a-b);
   const raise = Math.min(.02,Math.max(0,deficits[Math.ceil(deficits.length*.99)-1] || 0)); center.y += raise;
   const actorQ = group.getWorldQuaternion(new THREE.Quaternion()), headQ = head.getWorldQuaternion(new THREE.Quaternion());
-  return {center,pitch,raise,capPosition:head.worldToLocal(group.localToWorld(center.clone())),
+  return {center,pitch,raise,side,capPosition:head.worldToLocal(group.localToWorld(center.clone())),
     capQuaternion:headQ.invert().multiply(actorQ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),pitch)),
     capScale:group.getWorldScale(new THREE.Vector3()).divide(head.getWorldScale(new THREE.Vector3()))};
 }
@@ -192,14 +197,15 @@ export function attachNqExtras(rig, list) {
     const cached = meshes[0] && cachedPlacement(meshes[0].geometry,rig.gender==='female');
     if (helmet && !cached) return; // No head measurements from compressed positions.
     fit = cached || measure(group,head,neck,meshes,rig.gender==='female');
-    const g = nqExtrasGeometry();
+    const g = nqExtrasGeometry(TIER,gender==='female');
     if (wantsCap) {
       capSocket = new THREE.Group(); capSocket.name = 'nq-cap-socket';
       capSocket.position.copy(fit.capPosition); capSocket.quaternion.copy(fit.capQuaternion); capSocket.scale.copy(fit.capScale); head.add(capSocket);
       board = new THREE.Mesh(g.cap,g.material); board.name = 'nq-mortarboard';
       board.castShadow = TIER>=2 && (meshes[0]?.castShadow ?? true);
       board.onBeforeRender = constrainCap; board.onBeforeShadow = constrainCap; capSocket.add(board);
-      tassel = new THREE.Mesh(g.tassel,g.material); tassel.name = 'nq-tassel'; tassel.position.set(TASSEL_EDGE,.015,TASSEL_EDGE); noShadow(tassel); capSocket.add(tassel);
+      const edge = fit.side/2+.0035; // Keep the hanging cord outside the fitted board.
+      tassel = new THREE.Mesh(g.tassel,g.material); tassel.name = 'nq-tassel'; tassel.position.set(edge,.015,edge); noShadow(tassel); capSocket.add(tassel);
       tassel.onBeforeRender = orientTassel;
     }
     if (wantsBow && neck && fit.bow) {
@@ -231,7 +237,7 @@ export function attachNqExtras(rig, list) {
     }
     capSocket.updateMatrix();capInverse.copy(capSocket.matrix).invert();
     let rise = 0;
-    for (const point of fit.supports) { p.copy(point).applyMatrix4(capInverse);if (Math.abs(p.x)<=SIDE/2 && Math.abs(p.z)<=SIDE/2) rise=Math.max(rise,p.y); }
+    for (const point of fit.supports) { p.copy(point).applyMatrix4(capInverse);if (Math.abs(p.x)<=fit.side/2 && Math.abs(p.z)<=fit.side/2) rise=Math.max(rise,p.y); }
     rise = Math.min(.02-fit.raise,Math.max(0,rise+.0002)/Math.cos(Math.min(tilt,limit)));
     crownRaise = Math.max(crownRaise,rise+fit.raise);
     if (rise > 0) {
@@ -316,7 +322,9 @@ export function attachNqExtras(rig, list) {
 
 // Only QA tears down the module cache; wearer disposal never owns these assets.
 export function _disposeShared() {
-  for (const g of shared.values()) { g.cap.dispose(); g.tassel.dispose(); g.bow.dispose(); g.material.dispose(); }
+  const resources = new Set();
+  for (const g of shared.values()) for (const item of [g.cap,g.tassel,g.bow,g.material]) resources.add(item);
+  for (const item of resources) item.dispose();
   shared.clear(); placements = new WeakMap(); placementAliases = new WeakMap();
 }
 setNqExtrasFactory(attachNqExtras);
