@@ -7,14 +7,6 @@ const {runInNewContext} = await import('node:vm');
 const {readSavedNqLook, nqCostumeKey} = await import('../js/shared/nq_looks.js');
 const {nqEnabled} = await import('../js/nq/flag.js');
 
-const guardUrl = new URL('./doson_rg2ffufu_boot.test.mjs', import.meta.url);
-const guardSource = readFileSync(guardUrl, 'utf8');
-const marker = "test('RG2FFUFU reviewed live world bytes match the boot fixture without a Do Son module edge', () => {";
-const start = guardSource.indexOf(marker);
-const end = guardSource.indexOf('\n});', start + marker.length);
-assert.ok(start >= 0 && end > start, 'the unchanged live boot guard is required');
-const guard = new Function('assert', 'readFileSync', 'createHash', 'testUrl',
-  guardSource.slice(start + marker.length, end).replaceAll('import.meta.url', 'testUrl'));
 const mainUrl = new URL('../js/main.js', import.meta.url);
 const pinsUrl = new URL('./fixtures/doson_m1c/live_pins.json', import.meta.url);
 const main = readFileSync(mainUrl, 'utf8');
@@ -22,8 +14,8 @@ const pins = JSON.parse(readFileSync(pinsUrl, 'utf8'));
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 async function reviewedPreload(source, livePins) {
-  guard(assert, (url, encoding) => url.href === mainUrl.href ? Buffer.from(source) :
-    url.href === pinsUrl.href ? JSON.stringify(livePins) : readFileSync(url, encoding), createHash, guardUrl);
+  // CIFIX86: live main.js bytes are no longer pinned (the Do Son boundary is
+  // checked by doson_rg2ffufu_boot); this test pins only the NQ preload behaviour.
   const begin = source.indexOf('let _preloadWardrobe =');
   const finish = source.indexOf('// ============ Multiplayer', begin);
   assert.ok(begin >= 0 && finish > begin, 'the real boot preload block is required');
