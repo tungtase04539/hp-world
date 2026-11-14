@@ -1,5 +1,5 @@
 // Local test fixtures only. openGame owns the shared GPU lease; native Metal.
-// Follow-up art matrix: --visual-only [--tiers 3,1] [--profiles pc,phone] --out <remote>.
+// Follow-up art matrix: --visual-only [--crowd-only] [--tiers 3,1] [--profiles pc,phone] --out <remote>.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -17,18 +17,20 @@ import {createIdentity} from '../../../js/nq/role/identity.js';
 import {createNqIdSync} from '../../../js/nq/netid/sync.js';
 const ROOT=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const args=process.argv.slice(2),value=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
-const OUT=path.resolve(value('--out','/Users/macstudio/hp-world-work/jobs-out/NQNAMENETFU/remote'));
+const OUT=path.resolve(value('--out','/Users/macstudio/hp-world-work/jobs-out/NQNAMENETFUFU/remote'));
 const BASE_ROOT=path.resolve(value('--base-root',path.join(OUT,'../base')));
 const BASE='de5a85eb23a224faed8e066641942ef1d057d213',PIN='0120be106238e95d8db230ce960061a1defa15ec';
 const TIERS=value('--tiers','3,1').split(',').map(Number),origin={...SPAWNS[0]};
 const STUDENT={role:'student',name:'Đặng Thị Hồng Nhung',khoa:'2024–2027'},ALUMNI={role:'alumni',name:'Nguyễn Thị Ánh Tuyết',khoa:'1990–1993'};
-const VISUAL_ONLY=args.includes('--visual-only');
+const CROWD_ONLY=args.includes('--crowd-only'),VISUAL_ONLY=args.includes('--visual-only')||CROWD_ONLY;
+const ENABLED_ONLY=args.includes('--enabled-only');
 const PROFILES=value('--profiles','pc,phone').split(',');
+const CROWD_LAYOUTS=value('--crowd-layouts','near,distance').split(',');
 const LONG_ALUMNI={...ALUMNI,name:'Nguyễn Hoàng Phương Thảo Anh Nguyệt'};
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const json=(name,data)=>fs.writeFileSync(path.join(OUT,name),JSON.stringify(data,null,2)+'\n');
 fs.mkdirSync(OUT,{recursive:true});
-const result={base:VISUAL_ONLY?'2ecbbb5b6d863938106776d277e146832371ee1a':BASE,assetPin:PIN,method:'Local HTTP/WS fixtures; shipped identity sync and remote atlas; native Metal through openGame/gpulock; identical asset fallback for BASE/HEAD. Fixture names appear only in requested PNGs, never in QA JSON.',rows:[],visuals:[],modes:[],failures:[]};
+const result={base:VISUAL_ONLY||ENABLED_ONLY?'fec393558b93238d90de2753292c60c30711d38f':BASE,assetPin:PIN,method:'Local HTTP/WS fixtures; shipped identity sync and remote atlas; native Metal through openGame/gpulock; identical asset fallback for BASE/HEAD. Fixture names appear only in requested PNGs, never in QA JSON.',rows:[],visuals:[],crowds:[],modes:[],failures:[]};
 const cache=path.join(OUT,'asset-cache');fs.mkdirSync(cache,{recursive:true});
 let clientRoot=ROOT;
 const manifest=new Map();
@@ -55,8 +57,16 @@ const staticHost=http.createServer((req,res)=>{
   res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});
   if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);
 });
-await new Promise(resolve=>staticHost.listen(0,'127.0.0.1',resolve));
+// Bind an available assigned port; never displace another job's listener.
+for(let candidate=18220;candidate<=18239;candidate++){
+  try{await new Promise((resolve,reject)=>{
+    const failed=error=>{staticHost.off('listening',ready);reject(error);};
+    const ready=()=>{staticHost.off('error',failed);resolve();};
+    staticHost.once('error',failed);staticHost.once('listening',ready);staticHost.listen(candidate,'127.0.0.1');
+  });break;}catch(error){if(error.code!=='EADDRINUSE'||candidate===18239)throw error;}
+}
 const port=staticHost.address().port;
+result.port=port;
 const header=a=>({authorization:'Bearer '+a.accessToken});
 async function fixture(mode){
   const over={INVITE_REQUIRED:'false',NQ_ID_ENABLED:mode==='on'?'true':'false',ALLOWED_ORIGINS:'http://127.0.0.1:*',QUEST3_ENABLED:'false'};
@@ -64,13 +74,13 @@ async function fixture(mode){
   const link=path.join(BASE_ROOT,'server/node_modules');if(!fs.existsSync(link))fs.symlinkSync(path.join(ROOT,'server/node_modules'),link,'dir');
   const {bootTestServer:old}=await import(pathToFileURL(path.join(BASE_ROOT,'server/test/helpers/client.mjs')));return old(over);
 }
-async function account(s,x=origin.x){
+async function account(s,x=origin.x,z=origin.z){
   const bytes=withN1Gender(null,'male'),auth=await guest(s,'KhachPho',{appearance:Buffer.from(bytes).toString('hex')});
-  await s.app.db.query('UPDATE characters SET pos_x=$1,pos_z=$2,yaw=0 WHERE account_id=$3',[x,origin.z,auth.account.id]);
+  await s.app.db.query('UPDATE characters SET pos_x=$1,pos_z=$2,yaw=0 WHERE account_id=$3',[x,z,auth.account.id]);
   return auth;
 }
-async function actor(s,{x=origin.x+3,identity=true}={}){
-  const auth=await account(s,x);await s.app.db.query("UPDATE accounts SET age_band='18+' WHERE id=$1",[auth.account.id]);
+async function actor(s,{x=origin.x+3,z=origin.z,identity=true}={}){
+  const auth=await account(s,x,z);await s.app.db.query("UPDATE accounts SET age_band='18+' WHERE id=$1",[auth.account.id]);
   const a=await connectPlayer(s,'KhachPho',{auth});await a.c.op(S2C.SNAPSHOT,5000);
   let sync;const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},events=new EventTarget();
   const local=createIdentity({storage,emit:detail=>events.dispatchEvent(new CustomEvent('hp3d:nq',{detail}))});
@@ -98,7 +108,7 @@ async function boot(s,tier,mode,{nq=true,sync=true,oldClient=false,profile='pc'}
             if(typeof value==='string'&&this.canvas.width===1024){
               const cx=Math.floor(x/256)*256,cy=Math.floor(y/64)*64,key=`${cx},${cy}`,m=this.measureText(value);
               if(/\d{4}–\d{4}/.test(value))window.__nqIdCell={canvas:this.canvas,x:cx,y:cy};
-              window.__nqTagCells.get(this.canvas)?.get(key)?.push({x,y,size:Number(/([\d.]+)px/.exec(this.font)?.[1]),width:m.width,left:m.actualBoundingBoxLeft,right:m.actualBoundingBoxRight,asc:m.actualBoundingBoxAscent,desc:m.actualBoundingBoxDescent,color:this.fillStyle,alpha:this.globalAlpha,cohort:/\d{4}–\d{4}/.test(value),ellipsis:value.includes('…')});
+              window.__nqTagCells.get(this.canvas)?.get(key)?.push({x,y,size:Number(/([\d.]+)px/.exec(this.font)?.[1]),width:m.width,left:m.actualBoundingBoxLeft,right:m.actualBoundingBoxRight,asc:m.actualBoundingBoxAscent,desc:m.actualBoundingBoxDescent,color:this.fillStyle,alpha:this.globalAlpha,cohort:/\d{4}–\d{4}/.test(value),ellipsis:value.includes('…'),accents:/[ẤỆ]/u.test(value),primary:value==='#0001'});
             }
             return fill.call(this,value,x,y,...args);
           };
@@ -117,9 +127,20 @@ async function boot(s,tier,mode,{nq=true,sync=true,oldClient=false,profile='pc'}
     if(g.identity.tier!==tier||!/Apple/.test(g.identity.gpu+' '+g.identity.renderer)||/swiftshader|llvmpipe|software/i.test(g.identity.renderer))throw Error('native GPU/tier requirement');
     await g.pg.evaluate(()=>{
       const hp=window.__hp,r=hp.renderer,render=r.render,copy=r.copyTextureToTexture,mesh=hp.scene.getObjectByName('mp_nametags'),after=mesh.onAfterRender;
-      window.__nqIdTextures=new Set([mesh.material.map.uuid]);window.__nqIdTagDraws=0;
+      window.__nqIdTextures=new Set([mesh.material.map.uuid]);window.__nqIdUploadSources=new Set();window.__nqIdTagDraws=0;
       mesh.onAfterRender=function(...args){window.__nqIdTagDraws++;after?.apply(this,args);};
-      r.copyTextureToTexture=function(source,target,...args){if(target===mesh.material.map){window.__nqIdTextures.add(source.uuid);window.__nqIdTextures.add(target.uuid);}return copy.call(this,source,target,...args);};
+      r.copyTextureToTexture=function(source,target,...args){
+        const out=copy.call(this,source,target,...args);
+        if(target===mesh.material.map){
+          // A canvas band is a CPU texSubImage2D source. Count an allocation
+          // only when Three actually gives that wrapper a WebGL texture.
+          window.__nqIdUploadSources.add(source.uuid);
+          // get() creates a properties entry; that would make Three select its
+          // framebuffer-copy path on the next CPU upload. Check has() first.
+          for(const texture of [source,target])if(r.properties.has(texture)&&r.properties.get(texture).__webglTexture)window.__nqIdTextures.add(texture.uuid);
+        }
+        return out;
+      };
       r.render=function(scene,camera,...args){if(scene===hp.scene)window.__nqIdTagDraws=0;const out=render.call(this,scene,camera,...args);if(scene===hp.scene)window.__nqIdFrame={draws:r.info.render.calls,programs:r.info.programs.length,textures:r.info.memory.textures};return out;};
     });
     g.auth=b;return g;
@@ -134,16 +155,17 @@ async function snapshot(g,id,label){
   const row=await g.pg.evaluate(id=>{
     const hp=window.__hp,mesh=hp.scene.getObjectByName('mp_nametags'),programs=hp.renderer.properties.get(mesh.material).programs;
     const p=mesh.geometry.attributes.position.array,uv=mesh.geometry.attributes.uv.array,quads=mesh.geometry.drawRange.count/6;
-    let card=null;
+    const cards=[];
     for(let q=0;q<quads;q++){
       const j=q*12,k=q*8;if(Math.abs(p[j+7]-p[j+1])<.01)continue;
       const points=[];for(let v=0;v<4;v++){const point=new hp.camera.position.constructor(p[j+v*3],p[j+v*3+1],p[j+v*3+2]).project(hp.camera);points.push({x:(point.x+1)*innerWidth/2,y:(1-point.y)*innerHeight/2});}
       const cx=Math.floor((uv[k]+uv[k+2])*.5*1024/256)*256,cy=Math.round((1-uv[k+5])*1024/64)*64;
-      card={x:Math.min(...points.map(p=>p.x)),y:Math.min(...points.map(p=>p.y)),w:Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)),h:Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y)),cx,cy,uWidth:(uv[k+2]-uv[k])*1024,ink:window.__nqTagCells.get(mesh.material.map.image)?.get(`${cx},${cy}`)??[]};
+      cards.push({x:Math.min(...points.map(p=>p.x)),y:Math.min(...points.map(p=>p.y)),w:Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)),h:Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y)),cx,cy,uWidth:(uv[k+2]-uv[k])*1024,ink:window.__nqTagCells.get(mesh.material.map.image)?.get(`${cx},${cy}`)??[]});
     }
+    const card=cards.find(card=>card.ink.some(ink=>ink.primary))??cards.at(-1)??null;
     return {identity:hp.net.avatars()?.nqIdOf?.(id)??null,stats:hp.net.avatars()?.stats(),...window.__nqIdFrame,
-      viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},card,
-      tagResources:{draws:window.__nqIdTagDraws,map:mesh.material.map.uuid,material:mesh.material.uuid,textures:[...window.__nqIdTextures].sort(),programs:programs?[...programs.values()].map(p=>p.id).sort():[]}};
+      viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},card,cards,
+      tagResources:{draws:window.__nqIdTagDraws,map:mesh.material.map.uuid,material:mesh.material.uuid,textures:[...window.__nqIdTextures].sort(),uploadSources:[...window.__nqIdUploadSources].sort(),programs:programs?[...programs.values()].map(p=>p.id).sort():[]}};
   },id);
   row.png=label+'.png';const png=await g.pg.screenshot({path:path.join(OUT,row.png)});
   if(row.card)row.legibility=await g.pg.evaluate(async({data,card,dpr})=>{
@@ -173,9 +195,13 @@ async function visualTier(tier,profile){
     await g.pg.evaluate(id=>window.__hp.net.avatars().names([{netId:id,name:'KhachPho#0001',badge:0}]),a.welcome.netId);
     const portrait=g.pg.getByRole('button',{name:/Chơi dọc|Play portrait/i});if(await portrait.isVisible())await portrait.click();
     const baseline=await snapshot(g,a.welcome.netId,`t${tier}-${profile}-none`);
-    for(const [stage,identity]of [['student',STUDENT],['alumni',ALUMNI],['share-off',{...ALUMNI,share:false}],['long',LONG_ALUMNI],['reported',STUDENT]]){
+    for(const [stage,identity]of [['student',STUDENT],['alumni',ALUMNI],['share-off',{...ALUMNI,share:false}],['long',LONG_ALUMNI],['accents',LONG_ALUMNI],['reported',STUDENT]]){
       result.active={tier,profile,stage};json('remote.json',result);
-      a.set(identity);await until(g,a.welcome.netId,stage==='student'||stage==='reported',stage==='alumni'||stage==='long');
+      await g.pg.evaluate(({id,accents})=>window.__hp.net.avatars().names([{netId:id,name:accents?'ẤỆ Quỳnh#0001':'KhachPho#0001',badge:0}]),{id:a.welcome.netId,accents:stage==='accents'});
+      a.set(identity);await until(g,a.welcome.netId,stage==='student'||stage==='reported',stage==='alumni'||stage==='long'||stage==='accents');
+      // idLineOf intentionally exposes named rows only; opt-out is validated
+      // below against the visible atlas ink after its receiver row arrives.
+      if(stage!=='share-off')await g.pg.waitForFunction(id=>!!window.__hp.net.avatars().tags.idLineOf(id),a.welcome.netId,{timeout:30000});
       if(stage==='reported'){
         await g.pg.getByRole('button',{name:'Tên quanh đây',exact:true}).click();
         await g.pg.getByRole('button',{name:'Báo cáo tên',exact:true}).first().click();
@@ -193,18 +219,52 @@ async function visualTier(tier,profile){
         }else{
           if(!shot.card?.ink.some(ink=>ink.cohort)||!shot.legibility?.length||shot.legibility.some(ink=>ink.cssSize<12||ink.contrast<4.5))throw Error('visual text legibility');
           if(stage==='long'&&!shot.card.ink.some(ink=>ink.ellipsis))throw Error('long identity lacks ellipsis');
+          if(stage==='accents'&&!shot.card.ink.some(ink=>ink.accents))throw Error('missing accent fixture');
+          if(shot.card.ink.some(ink=>ink.y-ink.asc<shot.card.cy+1.5||ink.y+ink.desc>shot.card.cy+58.5))throw Error('accent/descender padding');
         }
       }
     }
     const pageerrors=g.errors.filter(e=>e.startsWith('pageerror'));if(pageerrors.length)throw Error('visual pageerror');
   }finally{await a?.close();await g?.close();await s.app.stop();}
 }
+async function crowdTier(tier,profile){
+  for(const layout of CROWD_LAYOUTS){
+    const s=await fixture('on'),actors=[];let g;
+    try{
+      const offsets=layout==='near'?[[-.96,0],[.96,0],[-1.74,-6],[1.74,-6]]:[[-3.6,0],[-1.2,0],[1.2,0],[3.6,0]];
+      const spread=profile==='pc'?1.3:1;
+      for(const [x,z]of offsets)actors.push(await actor(s,{x:origin.x+3+x*spread,z:origin.z+z}));
+      g=await boot(s,tier,'crowd',{profile});
+      await g.pg.evaluate(ids=>window.__hp.net.avatars().names(ids.map((netId,i)=>({netId,name:`KhachPho#${String(i+1).padStart(4,'0')}`,badge:0}))),actors.map(a=>a.welcome.netId));
+      for(const a of actors)a.set(STUDENT);
+      for(const a of actors)await until(g,a.welcome.netId,true,false);
+      await g.pg.waitForFunction(ids=>ids.some(id=>window.__hp.net.avatars().tags.idLineOf(id)),actors.map(a=>a.welcome.netId),{timeout:30000});
+      await g.pg.evaluate(({x,z,layout})=>window.__hp.teleport(x+3,z,0,.08,layout==='near'?7:18.2),{...origin,layout});
+      await g.pg.waitForTimeout(3000);
+      for(const [light,time]of [['day',.45],['night',.85]]){
+        result.active={tier,profile,layout,light,stage:'crowd'};json('remote.json',result);
+        await g.pg.evaluate(time=>window.__hp.setTime(time),time);await g.pg.waitForTimeout(1200);
+        const shot=await snapshot(g,actors[0].welcome.netId,`t${tier}-${profile}-${light}-crowd-${layout}`);
+        const cards=shot.cards.filter(card=>card.ink.some(ink=>ink.cohort)),collisions=[];
+        for(let a=0;a<cards.length;a++)for(let b=a+1;b<cards.length;b++){
+          const x=Math.min(cards[a].x+cards[a].w,cards[b].x+cards[b].w)-Math.max(cards[a].x,cards[b].x);
+          const y=Math.min(cards[a].y+cards[a].h,cards[b].y+cards[b].h)-Math.max(cards[a].y,cards[b].y);
+          if(x>0&&y>0)collisions.push({a,b,width:x,height:y});
+        }
+        const clipped=cards.filter(card=>card.x<0||card.y<0||card.x+card.w>shot.viewport.width||card.y+card.h>shot.viewport.height).length;
+        result.crowds.push({tier,profile,layout,light,gpu:g.identity,...shot,nqTags:cards.length,collisions,clipped});json('remote.json',result);
+      }
+      const pageerrors=g.errors.filter(error=>error.startsWith('pageerror'));if(pageerrors.length)throw Error('crowd pageerror');
+    }finally{for(const a of actors)await a.close();await g?.close();await s.app.stop();}
+  }
+  if(result.crowds.filter(shot=>shot.tier===tier&&shot.profile===profile).some(shot=>shot.nqTags<4||shot.collisions.length||shot.clipped||shot.tagResources.draws!==1))throw Error('crowd plate count/overlap/bounds/draws');
+}
 async function enabledTier(tier){
   const s=await fixture('on');let a,c,g;
   const stage=value=>{result.active={tier,stage:value};json('remote.json',result);};
   try{
-    a=await actor(s);c=await actor(s,{x:origin.x+1,identity:false});g=await boot(s,tier,'on');
-    stage('baseline');await g.pg.evaluate(id=>window.__hp.net.avatars().names([{netId:id,name:'KhachPho#0001',badge:0}]),a.welcome.netId);await g.pg.waitForTimeout(3000);const baseline=await snapshot(g,a.welcome.netId,`t${tier}-none`);
+    a=await actor(s,{x:origin.x+3});c=await actor(s,{x:origin.x-3,identity:false});g=await boot(s,tier,'on');
+    stage('baseline');await g.pg.evaluate(([a,c])=>window.__hp.net.avatars().names([{netId:a,name:'KhachPho#0001',badge:0},{netId:c,name:'KhachPho#0002',badge:0}]),[a.welcome.netId,c.welcome.netId]);await g.pg.waitForTimeout(3000);const baseline=await snapshot(g,a.welcome.netId,`t${tier}-none`);
     stage('student');a.set(STUDENT);await until(g,a.welcome.netId,true,false);const student=await snapshot(g,a.welcome.netId,`t${tier}-student`);
     if(a.wire.some(r=>r.kind==='s'&&(r.keys.includes('name')||!r.keys.includes('given'))))throw Error('student wire exposure');
     stage('alumni');a.set(ALUMNI);await until(g,a.welcome.netId,false,true);const alumni=await snapshot(g,a.welcome.netId,`t${tier}-alumni`);
@@ -241,11 +301,13 @@ async function solo(){
   }finally{await g?.close();}
 }
 try{
-  if(VISUAL_ONLY){for(const tier of TIERS)for(const profile of PROFILES)await visualTier(tier,profile);}
+  if(VISUAL_ONLY){for(const tier of TIERS)for(const profile of PROFILES){if(!CROWD_ONLY)await visualTier(tier,profile);await crowdTier(tier,profile);}}
   else{
     for(const tier of TIERS)await enabledTier(tier);
-    await compatibility('off');await compatibility('old');await compatibility('on',{nq:false});await compatibility('on',{sync:false});
-    for(const mode of ['old','off','on'])await compatibility(mode,{oldClient:true});await solo();
+    if(!ENABLED_ONLY){
+      await compatibility('off');await compatibility('old');await compatibility('on',{nq:false});await compatibility('on',{sync:false});
+      for(const mode of ['old','off','on'])await compatibility(mode,{oldClient:true});await solo();
+    }
   }
 }catch(e){result.failures.push({message:e.message});process.exitCode=1;}
 finally{result.pass=result.failures.length===0;result.assets=[...manifest.values()];json('remote.json',result);await new Promise(r=>staticHost.close(r));}
