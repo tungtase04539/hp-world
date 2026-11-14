@@ -240,7 +240,7 @@ export function makeWaterMaterial(W, D) {
   const lin = (hex) => new THREE.Color(hex);   // Color(hex) = sRGB → tuyến tính (ColorManagement r160)
   mat.userData.shore = shore;
   mat.userData.cityLights = city;
-  mat.onBeforeCompile = (sh) => {
+  const shoreCompile = (sh) => {
     sh.uniforms.uNight = NIGHT_U;
     sh.uniforms.tCityLights = { value: city };
     sh.uniforms.uCityGain = { value: TIER === 0 ? 0.14 : 0.18 };
@@ -265,6 +265,15 @@ export function makeWaterMaterial(W, D) {
 	roughnessFactor = mix( roughnessFactor, 0.32, hpShoreW * 0.8 );`)
       .replace('#include <emissivemap_fragment>', WATER_NIGHT_GLSL + '\n#include <emissivemap_fragment>');
   };
+  // Keep the legacy producer, literal and program key intact. This local call
+  // proves the authored anchor before filling the optional lake bank slot.
+  const shoreKey = shoreCompile.toString();
+  mat.onBeforeCompile = (sh) => {
+    shoreCompile(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('float hpLake = hpIn * hpSh.g;',
+      'float hpLake = hpIn * hpSh.g;' + (sh.wlakeWater || ''));
+  };
+  mat.customProgramCacheKey = () => shoreKey;
   if (typeof gfx2On === 'function' && gfx2On('water')) applyWater2(mat, { shore, normal, city });
   return { mat, normal };
 }
@@ -450,18 +459,23 @@ export function coverLakeWater(material, texture) {
   if (material.onBeforeCompile.lakeCover === texture) return;
   const prior=material.onBeforeCompile, key=material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
-    prior.call(material,shader,renderer);
-    shader.uniforms.tWlakeEdges={value:texture.userData.lakeBand.segments};
-    shader.fragmentShader=lakeDistanceGLSL(texture)+shader.fragmentShader
-      .replace('float hpLake = hpIn * hpSh.g;', `float hpLake = hpIn * hpSh.g;
+    // Pass the analytic bank to the shore producer before it shades the water.
+    // Searching its authored output afterwards can silently miss a changed hook.
+    const bank = `
         float lakeD = wlakeSD(vHpWXZ);
         if (lakeD < 0.0) { hpDepth = -lakeD; hpLake = 1.0; }
         // The -1.32 m contour is the zero-height crossing of the 3 m bank.
         // Keep neighbouring river/canal water outside L on its original path.
-        if (lakeD >= -${(WLAKE_BANK_WIDTH*.44).toFixed(2)} && lakeD < 0.0) discard;`);
+        if (lakeD >= -${(WLAKE_BANK_WIDTH*.44).toFixed(2)} && lakeD < 0.0) discard;`;
+    shader.wlakeWater = bank;
+    prior.call(material,shader,renderer);
+    delete shader.wlakeWater;
+    if (!shader.fragmentShader.includes(bank)) throw new Error('WLAKE lake water requires the shore producer');
+    shader.uniforms.tWlakeEdges={value:texture.userData.lakeBand.segments};
+    shader.fragmentShader=lakeDistanceGLSL(texture)+shader.fragmentShader;
   };
   material.onBeforeCompile.lakeCover=texture;
-  material.customProgramCacheKey=()=>key+'|wlakerf-water-distance-v1';
+  material.customProgramCacheKey=()=>key+'|wlakerf-water-distance-v2';
   material.needsUpdate=true;
 }
 

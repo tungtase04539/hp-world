@@ -1,10 +1,69 @@
-# NQOD3FFU — trang phục sống và tiếp đất trong nhà
+# NQOD3FFUFU — khép báo cáo sau merge NQOD3FFU
 
-**NO-GO cho gói tích hợp**: còn đúng một gate mới đỏ, oracle NQOD5 ghim toàn byte `install.js`; cần cho phép sửa `tests/nq/nqod5_extras.test.mjs` ngoài WRITE_SET. Chưa nhận quyền mở phạm vi nên giữ nguyên tệp đó. Patch đã chuẩn bị và kiểm trong bộ nhớ.
+2026-11-14. Nhánh `mac/NQOD3FFUFU`. Base ghim duy nhất: `4d3f8998321cee79a9bdf594e320d59fc2e27e80`. E = `/Users/macstudio/hp-world-work/jobs-out/NQOD3FFUFU`.
 
-Mã đã commit trên `mac/NQOD3FFU`: `1af235359d82758b30240088e7f4c94bc15e874a` (wiring, root/sole) và `d362137af54f87442ccb0dd06f4209380dc102aa` (fade ở frame 50 ms). Actor **34/34** cả plain/preload; replay hai clip stand-in ở 20/30/60 Hz đạt giới hạn bước và sole, **Idle travel = 0**. 25 failure còn lại của selector có đối chứng base; không dùng chúng làm lý do NO-GO.
+WIRING DONE: install.js passes outfitControl
 
-Báo cáo hiện tại nằm ở mục **NQOD3FFU** sau phần lưu trữ NQOD3F. Mọi số GPU ở phần lưu trữ là lịch sử.
+**GO cho close-out NQOD3FFUFU.** Pin NQOD5 đã đúng sau merge; báo cáo đóng wiring, giữ các khoảng trống và bổ sung phạm vi bằng chứng GPU Mac. Các gate bắt buộc xanh; 12 failure selector có đối chứng base cùng lỗi.
+
+## Kết quả close-out
+
+- **Task 1 — xác minh và bỏ qua sửa pin.** Merge `112227678` đã đặt `beforeSha` trong `tests/nq/nqod5_extras.test.mjs` thành `00166d67c79c917eb63100d763665c8187166f298fc9706576fa8d4b9cbd8fed` và sửa comment cũ `bf22b9bd`. Tính lại SHA-256 sau khi bỏ đúng một dòng `import '../extras/regalia.js';` cho cùng digest. Giữ nguyên byte tệp test và `install.js`; không chuẩn hoá wiring hoặc nới assertion. `E/prerequisites.json` ghi pin và hash nguồn.
+- **Task 2 — đóng wiring trong báo cáo.** `install.js` đã có `import {outfitControl} from '../role/outfit.js'` và `outfitControl:()=>outfitControl()`. Trên base, dòng DONE đã có hậu tố `(NQOD3FFU)`; vòng này giữ dòng DONE chính xác ở trên và bỏ trạng thái tích hợp còn chờ trong phần hiện hành. Các kết quả NQOD3F/NQOD3FFU bên dưới là lưu trữ, gồm cả NO-GO trước khi oracle được merge sửa.
+- **Task 3 — Windows-host note.** `tools/qa/nq/nqod3_shots.mjs:228` ném `Apple GPU/tier required` nếu GPU không phải Apple, là software/SwiftShader, hoặc tier khác yêu cầu. GPU frames chứng minh sửa Idle-glide/sole là **Mac-only evidence**; không suy bằng chứng GPU Windows từ replay Node CPU. Đo lại các hàng G3 contact/sole/facing khi clip outfit cuối của **NQOC/NQOE** đến. Vòng close-out này không chụp GPU mới.
+
+## Khoảng trống vẫn mở
+
+1. **Female Walk soles 4.3 cm**: giữ số lịch sử và chủ sở hữu N1; không sửa Walk trong vòng này.
+2. **T1 36,141 tris**, trần 20.000: giữ số lớp học lịch sử; không đổi asset/LOD hoặc coi đây là chứng nhận outfit cuối.
+3. **G3 Stand re-measure**: đo lại với clip outfit cuối NQOC/NQOE; số stand-in và replay CPU lịch sử không thay phép duyệt này.
+
+## Kiểm thử NQOD3FFUFU
+
+Đã đọc `CLAUDE.md`, phần liên quan của `KNOWLEDGE.md` và ROUTEM_OUTFITS_PLAN qua MAC_ATTACH. Regression mới ở `tests/nq/nqod3_actor.test.mjs:449` tự nạp register ở statement đầu, kiểm dòng wiring hiện hành, ba khoảng trống và phạm vi GPU Mac; mọi import repo/Three tiếp tục dynamic. Gate mới chỉ dùng Node CPU, không mở browser.
+
+| Lệnh / đối chứng | Kết quả | Bằng chứng trong E |
+|---|---|---|
+| `timeout --foreground 300s node --test tests/nq/nqod3_actor.test.mjs tests/nq/nqod5_extras.test.mjs` | **48 pass / 0 fail / 2 skip** | `focused-head.tap` |
+| Cùng hai tệp với `--import ./tests/net/register.mjs` | **48/0/2** | `focused-head-preload.tap` |
+| Base ghim, cùng hai tệp trước khi thêm regression | **47/0/2** | `focused-base.tap` |
+| Regression `--test-name-pattern=NQOD3FFUFU` trên checkout base ghim, plain và preload | Mỗi chế độ **0 pass / 1 fail / 0 skip**, đúng `ERR_ASSERTION` ở dòng DONE hiện hành | `base-new-regression{,-preload}.tap`, `regression-proof.json` |
+| `timeout --foreground 900s node --test tests/v2/g3a_isolation.test.mjs tests/v2/g3c_isolation.test.mjs tests/nq/*.test.mjs` | **577 pass / 0 fail / 11 skip** | `nq-g3-head.tap` |
+| Base ghim, cùng bộ NQ/G3 trước khi thêm regression | **576/0/11** | `nq-g3-base.tap` |
+| `git diff --check` | PASS | Chỉ hai tệp WRITE_SET thay đổi |
+
+Hai skip focused và 11 skip NQ/G3 đều đã có trên base, cùng lý do `NQOD5_MESHY unset: staged Meshy bodies required`; không coi chúng là nghiệm thu outfit cuối. Hai isolation gate hiện hành vẫn chạy. Regression mới được chép nguyên byte vào checkout detached của base trong E; báo cáo base trùng SHA-256 ban đầu và không thay runtime để tạo lỗi. Đã trả test về byte base sau đối chứng. `source-proof.json` xác nhận `install.js`, test NQOD5 và QA runner không đổi byte.
+
+Selector chạy đúng base ghim, không chạy full suite:
+
+```text
+timeout --foreground 10800s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 4d3f8998321cee79a9bdf594e320d59fc2e27e80 --run
+TEST_SELECT_INFO base=4d3f8998321cee79a9bdf594e320d59fc2e27e80 changed=2 selected=56/1790 full=no graph_ms=503 parsed=5172 reparsed=0
+TEST_SELECT pass=873 fail=12 files=55 ms=472721 skip=15
+```
+
+`test-select.log` giữ toàn bộ lượt chạy. `TEST_SELECT_WAIT 1 slot=3/6` là admission bình thường. `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` là quarantine base/env được primer cung cấp; laptop CI chạy lại trên Linux. Không lọc test browser khỏi selection; các nhóm được chạy nguyên vẹn theo runner. Các bài Pages sẵn có dùng `stub_wrangler`/dry-run, không gọi Wrangler/account hoặc phát hành thật.
+
+| Failure selector | Số ca | Phân loại / đối chứng base ghim |
+|---|---:|---|
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 4 | **base/env**, cùng `prctl: symbol not found` của Linux supervisor; `base-nx86.tap` |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 | **base/env**, cùng yêu cầu Linux `/proc`/`prctl`, unsupported darwin; `base-migration.tap` |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | **base/env**, cùng supervisor không hỗ trợ Darwin và timeout chờ startup-held; `base-migration.tap` |
+| `tests/pages/build_pages.test.mjs` | 2 | **base/pre-existing**, cùng **43 source-context diagnostics theo đúng thứ tự** và assertion dry-run bị chặn bởi chúng; `base-pages.tap`, `pages-comparison.json` |
+
+Tổng **10 base/env + 2 base/pre-existing**, không có failure mới của deliverable. `base-comparison.json` đối chiếu đủ 12 tên case với replay; không sửa validator/build tool hay assertion để đổi kết quả.
+
+`docs/NQOD3_REPORT.md`, `E/NQOD3_REPORT.md` và `E/NQOD3FFUFU_REPORT.md` có cùng nội dung. Commit trên nhánh riêng dùng thông điệp tiếng Việt và trailer được yêu cầu; SHA và thông điệp lưu tại `E/commit.txt`.
+
+## Test oracles updated
+
+Không có. Pin NQOD5 đã đúng trên base ghim nên không sửa `tests/nq/nqod5_extras.test.mjs`; không cập nhật assertion ngoài WRITE_SET.
+
+## Incidental
+
+Không có. Diff chỉ gồm `docs/NQOD3_REPORT.md` và `tests/nq/nqod3_actor.test.mjs`. Không sửa runtime, asset, census hay registry. Không child agent, push/deploy/release, restart server dùng chung, sudo, install/network fetch hoặc đọc credential/key/token/auth home; chỉ commit trên nhánh riêng.
+
+Phần tiếp theo giữ bằng chứng lịch sử NQOD3F/NQOD3FFU; kết luận của vòng này nằm ở cuối tệp. Các đường dẫn E trong từng phần lưu trữ thuộc vòng tương ứng.
 
 ## NQOD3F — báo cáo lịch sử
 
@@ -105,7 +164,7 @@ Các đường dẫn sau tương đối với `E/shots/`; các pose trong lớp 
 1. **N1 Walk nữ:** đế chân nổi khoảng 4,3 cm; lượt này đo **4,2044 cm**. `js/n1_character.js:388` `alignSoles` chỉ nâng. Chủ N1 có thể cân nhắc clamp `Math.max(-0.3, Math.min(0.3, …))`; không sửa file read-only ở đây.
 2. **Ngân sách T1:** lớp học **36.141 triangles** so với trần **20.000**, 21 calls. Stand-in D1 là **29.900 tris**; cần outfit NQ lite **≤ 11.900 tris** từ NQOC/NQOE để đáp ứng room lớn nhất. Null-override N1 riêng vẫn cho **21.141 tris**. Không sửa asset hoặc LOD trong vòng này.
 3. **G3 Stand:** đo lại các hàng contact/sole/facing với clip của outfit cuối. Kết quả continuity ở trên chứng minh vòng sửa trên stand-in hiện tại; không thay phép duyệt hình ảnh/tiếp đất cho bộ cuối. Mẫu Stand-mid hiện có sole −0,0830 m, được giữ nguyên trong JSON để chủ clip đối chiếu.
-4. **NQOD2/NQOE:** truyền `outfitControl` vào `createNqInterior` khi module thật được gộp. Mặc định hiện tại dùng saved-look cũ, hoàn toàn không có cạnh import đến module còn thiếu.
+4. **NQOD2/NQOE — đã đóng bởi NQOD3FFU:** `install.js` hiện truyền `outfitControl` vào `createNqInterior`; fallback saved-look vẫn giữ khi không có control/state.
 
 ## Incidental và an toàn host
 
@@ -127,9 +186,9 @@ Không child agent, push, deploy/release, restart server dùng chung, sudo, inst
 
 Đã đọc `CLAUDE.md`, phần N1/interior/kiểm thử liên quan trong `KNOWLEDGE.md`, và ROUTEM_OUTFITS_PLAN qua MAC_ATTACH. Base ghim thiếu actor/test/report NQOD3F và option `outfitControl` trong controller; module `role/outfit.js` và `createNqInterior(host,` đã có. Khôi phục đúng actor/controller/test từ commit cục bộ `dd11c830c`, báo cáo lịch sử từ `7d65e5e7b`, rồi sửa trong WRITE_SET. Không nhập QA runner hoặc merge/ref của job khác. `prerequisites.txt` ghi đối chứng.
 
-WIRING DONE: install.js passes outfitControl (NQOD3FFU)
+WIRING DONE: install.js passes outfitControl
 
-**Task 1 DONE trong nhánh, chờ merge.** `install.js` import tĩnh `outfitControl` từ `../role/outfit.js`, truyền `outfitControl:()=>outfitControl()`. Literal phía trên được giữ đến khi Task 1 merge, khi đó đổi thành DONE. Không có control/state thì controller vẫn dùng saved look. Test qua `createInstallation` thật kiểm cn→cap, le→rỗng, control thay thế sau khi vào phòng→bow rồi dispose→trở lại control cũ. Test màu/badge/hsw, saved-look và isolation vẫn giữ nguyên.
+**Task 1 đã merge.** `install.js` import tĩnh `outfitControl` từ `../role/outfit.js`, truyền `outfitControl:()=>outfitControl()`. Không có control/state thì controller vẫn dùng saved look. Test qua `createInstallation` thật kiểm cn→cap, le→rỗng, control thay thế sau khi vào phòng→bow rồi dispose→trở lại control cũ. Test màu/badge/hsw, saved-look và isolation vẫn giữ nguyên.
 
 ### Thay đổi runtime
 
@@ -185,7 +244,9 @@ TEST_SELECT pass=4316 fail=26 files=430 ms=3099671 skip=23
 
 Tổng **25 base/pre-existing/env + 1 mới = 26**. `base-comparison.json` liệt kê đủ case/error/proof. NX140 full base có synchronous/seeded đỏ và asynchronous xanh; chạy riêng asynchronous trên base đỏ đúng `minimizedReplay.verified` như candidate. Giữ biến thiên này, không tuyên bố file deterministic. Toàn bộ `server/`, `js/shared/`, `js/net/` giống base; không sửa fuzzer/ngưỡng. Log `base-nx140-async-setup.tap` là lần phụ thiếu thư mục evidence, đã thay bằng lượt đủ setup, không dùng để phân loại.
 
-### Oracle NQOD5 cần mở phạm vi
+### Oracle NQOD5 — ghi chép trước merge, đã đóng
+
+Merge `112227678` đã sửa pin và comment NQOD5; kiểm tra close-out ở đầu báo cáo xác nhận digest hiện hành. Đoạn sau giữ nguyên bằng chứng giới hạn quyền tại thời điểm NQOD3FFU.
 
 WRITE_SET không có `tests/nq/nqod5_extras.test.mjs`. Đã hỏi quyền cho đúng patch ở `E/nqod5-oracle-proposed.patch`; chưa nhận trả lời nên không áp dụng. Đề xuất chuẩn hoá đúng hai chuỗi wiring mới trước khi chạy digest lịch sử, giữ mọi byte khác và assertion factory/adjacency cũ. `oracle-proposal-check.json` chứng minh sau chuẩn hoá trùng base từng byte; `oracle-proposal-validation.json` chạy callback assertion trong bộ nhớ: candidate được chấp nhận, tám mutation ngoài scope/trùng wiring vẫn bị từ chối, tệp test ngoài WRITE_SET không đổi. Đây không phải incidental census.
 
@@ -212,6 +273,8 @@ Incidental: **không có**. Diff chỉ gồm năm đường dẫn WRITE_SET. Kh�
 
 Không child agent, push/deploy/release, restart server dùng chung, sudo, install/network fetch hoặc đọc credential/key/token/auth home. I1e `/proc` lỗi trên cả base/candidate để sống hai interval fixture mỗi lượt; đã SIGTERM đúng bốn PID sau kiểm ancestry hiện tại đến launcher riêng và cwd bên trong worktree/E. `owned-fixtures-stopped.jsonl` ghi đủ identity/ancestry/cwd trước signal; không signal job khác. Snapshot detached trong E chỉ phục vụ đối chứng, không commit tại đó; đã gỡ sau khi hoàn tất cùng các symlink dependency riêng, giữ log/SHA và recipe trong E (`base-cleanup.json`).
 
-Báo cáo này và `E/NQOD3_REPORT.md`, `E/NQOD3FFU_REPORT.md` có cùng nội dung. Kết quả NO-GO do gate mới NQOD5 cần quyền sửa ngoài WRITE_SET, không do các lỗi base/env hoặc thời gian chờ slot.
+Bản báo cáo tại thời điểm NQOD3FFU và `E/NQOD3_REPORT.md`, `E/NQOD3FFU_REPORT.md` của vòng đó có cùng nội dung. Kết quả NO-GO lịch sử do gate mới NQOD5 cần quyền sửa ngoài WRITE_SET, không do các lỗi base/env hoặc thời gian chờ slot. Oracle đã được sửa khi merge; xem close-out NQOD3FFUFU ở đầu tệp.
 
-STATUS: NO-GO: cần cho phép cập nhật oracle NQOD5 ngoài WRITE_SET (tests/nq/nqod5_extras.test.mjs)
+> STATUS: NO-GO (NQOD3FFU, lịch sử): oracle NQOD5 chưa được phép sửa tại thời điểm báo cáo.
+
+STATUS: GO
