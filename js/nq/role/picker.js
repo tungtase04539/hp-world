@@ -127,7 +127,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     const dialog = make('section', root);
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
-    Object.assign(dialog.style, {width:'min(100%, 351px)',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',boxSizing:'border-box',padding:'16px',borderRadius:'12px',background:'#fffdf5',color:'#243531',font:'16px system-ui, sans-serif'});
+    Object.assign(dialog.style, {width:'min(100%, 351px)',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',overscrollBehavior:'contain',scrollPaddingBlock:'8px',boxSizing:'border-box',padding:'16px',borderRadius:'12px',background:'#fffdf5',color:'#243531',font:'16px system-ui, sans-serif'});
     const title = make('h2', dialog, 'picker.title');
     title.id = 'nq-role-title';
     dialog.setAttribute('aria-labelledby', title.id);
