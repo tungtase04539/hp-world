@@ -97,18 +97,53 @@ for (const entry of entries) test(`NQOD5 ride ${entry.key}/${entry.gender}: full
   });
 function rootOf(r) { return r.group.getObjectByName('N1_'+r.gender); }
 
+function rideControl(t) {
+  const scene = new T.Group(), bones = [];
+  const bone = (name,parent,x,y,z=0) => {
+    const b = new T.Bone(); b.name = name; b.position.set(x,y,z);
+    parent.add(b); bones.push(b); return b;
+  };
+  const hips = bone('Hips',scene,0,.94);
+  const spine02 = bone('Spine02',hips,0,.14);
+  const spine01 = bone('Spine01',spine02,0,.14);
+  const spine = bone('Spine',spine01,0,.12);
+  const neck = bone('neck',spine,0,.12);
+  const head = bone('Head',neck,0,.08);
+  bone('head_end',head,0,.08); bone('headfront',head,0,.03,.08);
+  for (const [side,sign] of [['Left',1],['Right',-1]]) {
+    const shoulder = bone(side+'Shoulder',spine,sign*.10,.04);
+    const arm = bone(side+'Arm',shoulder,sign*.08,0);
+    const fore = bone(side+'ForeArm',arm,sign*.25,-.12);
+    bone(side+'Hand',fore,sign*.22,-.12);
+    const thigh = bone(side+'UpLeg',hips,sign*.09,-.04);
+    const shin = bone(side+'Leg',thigh,0,-.43);
+    const foot = bone(side+'Foot',shin,0,-.42);
+    bone(side+'ToeBase',foot,0,-.05,.12);
+  }
+  const geometry = new T.BoxGeometry(.4,1.75,.24).translate(0,.875,0), material = new T.MeshStandardMaterial();
+  const count = geometry.attributes.position.count, weights = new Float32Array(count*4);
+  for (let i=0;i<count;i++) weights[i*4] = 1;
+  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(count*4),4));
+  geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+  const mesh = new T.SkinnedMesh(geometry,material); scene.add(mesh); scene.updateMatrixWorld(true);
+  mesh.bind(new T.Skeleton(bones));
+  t.after(()=>{ geometry.dispose(); material.dispose(); mesh.skeleton.dispose(); });
+  return {scene,animations:['Idle','Walk','Run','Wave','Phone','SitDown','Sit','Stand'].map(name=>new T.AnimationClip(name,1,[]))};
+}
+
 test('NQOD5FU regression: short overrides gain reach; adult and cleared overrides retain the complete original ride pose',
-  {skip:dir?false:'NQOD5_MESHY unset: staged Meshy bodies required'},async t => {
+  async t => {
     const previous = GLTFLoader.prototype.loadAsync;
     t.after(()=>{
       GLTFLoader.prototype.loadAsync = previous;
       configureN1Assets({male:'assets/N1_Nam.glb',female:'assets/N1_Nu.glb'},s=>s,s=>s.replace('assets/','assets_lite/'));
     });
-    // The same real skeleton supplies an unoverridden control and a scaled
-    // adult control. These are identity/scale fixtures, not adult asset claims.
+    // Identity/scale checks need no external asset. Keep the real skeleton when
+    // staged; otherwise exercise every IK chain with a skinned 24-bone control.
+    // Neither scaled control is an adult-asset or real-body contact claim.
     const entry = entries.find(e=>e.key==='nq_hs' && e.gender==='female');
     for (const height of [1.55,1.58,1.75,1.80,1.90]) {
-      const source = await fixture.load(entry);
+      const source = fixture ? await fixture.load(entry) : rideControl(t);
       const originalHeight = new T.Box3().setFromObject(source.scene).getSize(new T.Vector3()).y;
       source.scene.scale.multiplyScalar(height/originalHeight);
       GLTFLoader.prototype.loadAsync = async url => {

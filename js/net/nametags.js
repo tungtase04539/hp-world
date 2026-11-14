@@ -32,15 +32,44 @@ import * as THREE from 'three';
 import { lang } from '../i18n.js';
 import { outfitById } from '../shared/roleplay.js';
 import NAMETAGS from '../../content/v2/ui/nametags.json' with {type:'json'};
-import {contentTable,contentText,userText,uiFormat,uiSlice,uiPlain,drawUiText} from '../shared/ui_text.js';
+import {contentTable,loadContentTable,contentText,userText,uiFormat,uiSlice,uiPlain,uiJoin,drawUiText} from '../shared/ui_text.js';
 import {checkBoardText} from '../shared/board_text.js';
 
 const TEXT = contentTable(NAMETAGS, 'content/v2/ui/nametags.json');
+const ID_DECLARED = {vi:'tự khai',en:'Self-declared'};
+const ID_CALENDAR = Object.freeze({firstGrade:10,yearStart:'09-05'});
+function idText(row,nowMs,language,table,gradeOf) {
+  if(!table||!row||!['s','a'].includes(row.kind)||typeof row.khoa!=='string'||!/^\d{4}–\d{4}$/.test(row.khoa))return null;
+  const raw=row.name??row.given;
+  const verdict=checkBoardText(raw,{freeSay:true});
+  const candidate=verdict.ok&&typeof raw==='string'&&verdict.text===raw.normalize('NFC')?verdict.text:undefined;
+  const name=userText(checkBoardText(candidate,{freeSay:true}));
+  const locale=language==='en'?'en':'vi';
+  const prefix=name??contentText(table,row.kind==='s'?'nametag.student':'nametag.alumni',locale);
+  const parts=[prefix];
+  if(row.kind==='s') {
+    const grade=gradeOf(row.khoa,nowMs,ID_CALENDAR);
+    if(Number.isInteger(grade)&&grade>=10&&grade<=12)parts.push(uiFormat(contentText(table,'picker.grade',locale),{grade}));
+  }
+  const prefixLength=uiPlain(uiJoin(parts)).length;
+  // Reuse the approved role/cohort copy without importing any NQ code into net.
+  const years=contentText(table,'nametag.alumniYears',locale),alumni=contentText(table,'nametag.alumni',locale);
+  const suffix=uiSlice(years,uiPlain(alumni).length,uiPlain(years).length);
+  parts.push(uiFormat(suffix,{khoa:row.khoa}));
+  // The existing declaration notice owns these literal vi/en words. Slice its
+  // UiText token, retaining content provenance and keeping content/** read-only.
+  const notice=contentText(table,'picker.selfDeclared',locale),marker=ID_DECLARED[locale],at=uiPlain(notice).indexOf(marker);
+  if(at<0)return null;
+  parts.push(uiFormat(contentText(TEXT,'icon'),{icon:' ('}),uiSlice(notice,at,at+marker.length),uiFormat(contentText(TEXT,'icon'),{icon:')'}));
+  return {text:uiJoin(parts,''),named:!!name,prefixLength};
+}
+
 
 const CW = 256, CH = 64, COLS = 4, ROWS = 16, AW = CW * COLS, AH = CH * ROWS, NCELL = COLS * ROWS;
 const STATIC = { RING: 0, RING_AWAY: 1, AWAY_VI: 2, AWAY_EN: 3 };   // ô hàng 0
 export const TAG_LEVELS = [1, 0.75, 0.5, 0.25];
 const FONT = '"Segoe UI", "Noto Sans", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+const ACCENT_BOUNDS = 'ẤỆ';
 const UPLOAD_MS = 100;
 const MAX_DRAW_PER_FRAME = 8;
 const MAX_LIFT = 1;                   // nấc xếp chồng cao nhất (slot 0 → 1): nấc chỉ nâng LÊN, không hạ xuống
@@ -60,7 +89,9 @@ export function cleanName(s) {
   return t;
 }
 
-export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder = 6, declutter = true } = {}) {
+export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder = 6, declutter = true, idTable = null } = {}) {
+  let idReady=null,idGradeOf=null,disposed=false;
+  const idRows=new Map();
   const cv = document.createElement('canvas');
   cv.width = AW; cv.height = AH;
   const g = cv.getContext('2d');
@@ -125,8 +156,54 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     g.arcTo(x + w, y + h, x + w - r, y + h, r); g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r);
     g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.closePath();
   }
+  // Three readable rows in the existing cell: nickname, identity/grade, cohort.
+  // The screen-size floor below keeps even the 13 px atlas copy legible. NQ
+  // identity takes the outfit subtitle's slot while its nearest levels show.
+  function drawIdTag(cx,cy,nick,disc,badge,idLine,prefixLength) {
+    const ellipsis=uiFormat(contentText(TEXT,'icon'),{icon:'…'}),limit=CW-32;
+    const fit=(text,size,weight,maxWidth=limit)=>{
+      g.font=`${weight} ${size}px ${FONT}`;
+      const plain=uiPlain(text);if(g.measureText(plain).width<=maxWidth)return text;
+      let end=plain.length;
+      while(end>1){end--;if(/\s/u.test(plain[end-1]))continue;const clipped=uiJoin([uiSlice(text,0,end),ellipsis]);if(g.measureText(uiPlain(clipped)).width<=maxWidth)return clipped;}
+      return ellipsis;
+    };
+    g.font=`500 12px ${FONT}`;const discW=disc?g.measureText(uiPlain(disc)).width+4:0;
+    const nickname=fit(nick,16,600,limit-discW),header=uiSlice(idLine,0,prefixLength);
+    const gradeAt=uiPlain(header).indexOf(' · ');let headline;
+    if(gradeAt>0){
+      const grade=uiSlice(header,gradeAt,uiPlain(header).length);g.font=`600 14px ${FONT}`;
+      headline=uiJoin([fit(uiSlice(header,0,gradeAt),14,600,limit-g.measureText(uiPlain(grade)).width),grade]);
+    }else headline=fit(header,14,600);
+    const plain=uiPlain(idLine),gap=/^[\s·]+/u.exec(plain.slice(prefixLength))?.[0].length??0;
+    const details=uiSlice(idLine,prefixLength+gap,plain.length);
+    const rows=[[nickname,16,600],[headline,14,600],[details,13,500]];
+    let height=4,width=0;
+    for(const row of rows){
+      g.font=`${row[2]} ${row[1]}px ${FONT}`;
+      const m=g.measureText(uiPlain(row[0])+ACCENT_BOUNDS);
+      row[3]=m.actualBoundingBoxAscent||row[1]*.95;row[4]=m.actualBoundingBoxDescent||row[1]*.25;
+      height+=row[3]+row[4];width=Math.max(width,g.measureText(uiPlain(row[0])).width+(row===rows[0]?discW:0));
+    }
+    const w=Math.min(CW-8,Math.ceil(width+24)),x0=cx+(CW-w)/2;
+    const inkAlpha=g.globalAlpha;g.globalAlpha=1;
+    g.fillStyle='#0e141e';pill(x0,cy+1,w,CH-2,7);g.fill();
+    g.lineWidth=1;g.strokeStyle=badge===1?'#ffd34d':'#50d7ff';g.stroke();
+    g.globalAlpha=inkAlpha;
+    g.textBaseline='alphabetic';g.textAlign='center';let top=cy+(CH-height)/2;
+    for(let k=0;k<rows.length;k++){
+      const [text,size,weight,asc,desc]=rows[k],base=top+asc;
+      g.font=`${weight} ${size}px ${FONT}`;g.fillStyle=k===0&&badge===1?'#ffd34d':k===2?'#e2edf5':'#ffffff';
+      if(k===0&&disc){
+        const nickW=g.measureText(uiPlain(text)).width;g.textAlign='left';const x=cx+(CW-nickW-discW)/2;
+        drawUiText(g,uiSlice(text,0,uiPlain(text).length),x,base);g.font=`500 12px ${FONT}`;g.fillStyle='#cfe0ef';drawUiText(g,uiSlice(disc,0,uiPlain(disc).length),x+nickW+4,base);g.textAlign='center';
+      }else drawUiText(g,uiSlice(text,0,uiPlain(text).length),cx+CW/2,base);
+      top=base+desc+2;
+    }
+    return w;
+  }
   // vẽ bảng tên vào ô i: nick đậm trắng + "#1234" nhạt; huy hiệu 1 = vàng (chủ dự án/điều hành)
-  function drawTag(i, name, badge, alpha, ro, full) {
+  function drawTag(i, name, badge, alpha, ro, full, idLine, idPrefixLength) {
     const cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH;
     g.save();
     g.clearRect(cx, cy, CW, CH);
@@ -138,6 +215,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     const fullSplit = full ? uiPlain(full).length - (name.length - split) : 0;
     const nick = full && fullSplit > 0 ? uiSlice(full, 0, fullSplit) : contentText(TEXT, 'anon', lang);
     const disc = split < name.length ? (full ? uiSlice(full, fullSplit, uiPlain(full).length) : uiFormat(contentText(TEXT, 'disc'), {d:name.slice(split)})) : null;
+    if(idLine){const w=drawIdTag(cx,cy,nick,disc,badge,idLine,idPrefixLength);g.restore();return w;}
     const of = ro ? outfitById(ro) : null;   // D1-18: dòng phụ "· {vai}" dưới tên khi có trang phục
     const role = of && of.role_vi ? uiFormat(contentText(TEXT, 'role_line'), {role:contentText(TEXT, ['roles', of.key], lang)}) : null;
     let fs = role ? 22 : 30;
@@ -155,7 +233,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     g.lineWidth = 2; g.strokeStyle = badge === 1 ? 'rgba(255,211,77,0.9)' : 'rgba(80,215,255,0.75)'; g.stroke();
     // đường cơ sở: căn giữa theo khung chữ thực tế (gồm dấu chồng phía trên)
     g.font = `600 ${fs}px ${FONT}`;
-    const m = g.measureText(uiPlain(nick) + 'ẤỆ');
+    const m = g.measureText(uiPlain(nick) + ACCENT_BOUNDS);
     const asc = m.actualBoundingBoxAscent || fs * 0.95, desc = m.actualBoundingBoxDescent || fs * 0.25;
     const base = role ? cy + 33 : cy + CH / 2 + (asc - desc) / 2 - 1;
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
@@ -229,7 +307,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     // trường số thực khởi tạo bằng SỐ THỰC (0.5, không phải Smi 0): biểu diễn Double ngay từ đầu → không đổi hidden class
     // (Smi → Double làm map cũ bị bỏ, mã tối ưu của tagA khử tối ưu "wrong map" rồi chạy Maglev — đóng hộp số thực = rác)
     return {
-      netId: 0, name: '', full: null, badge: 0, ro: 0, cell: new Int16Array(5), seen: -10, lastCell: -1,
+      netId: 0, name: '', full: null, idLine: null, idNamed:false, idKey:'', idPrefixLength:0, badge: 0, ro: 0, cell: new Int16Array(5), seen: -10, lastCell: -1,
       f: 0.5, vis: false, wasBlocked: false, blockT: 0.5, freeT: 0.5, lift: 0.5, liftTo: 0, downT: 0.5, res: false,
       eic: '', et: 0.5, ex: 1e9, ez: 0.5, ci2: -1,   // D1-18: icon, ms còn lại (1e9 = lặp), chỗ bắt đầu, ô atlas khung này
       // tham số vẽ của khung này (ghi ở tag(), tứ giác phát ở end())
@@ -240,7 +318,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     let r = recs.get(netId);
     if (r === undefined) {
       r = pool.length ? pool.pop() : newRec();
-      r.netId = netId; r.name = ''; r.full = null; r.badge = 0; r.ro = 0; r.cell.fill(-1); r.seen = -10; r.lastCell = -1;
+      r.netId = netId; r.name = ''; r.full = null; r.idLine=null; r.idKey=''; r.idNamed=false; r.badge = 0; r.ro = 0; r.cell.fill(-1); r.seen = -10; r.lastCell = -1;
       r.eic = ''; r.et = 0; r.ex = 1e9; r.ci2 = -1;
       recs.set(netId, r);
     }
@@ -257,7 +335,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   // dọn bản ghi người đã khuất lâu (≥ 600 khung) — mỗi 300 khung, không phải vòng nóng
   // Reuse one callback: Map entry destructuring creates temporary pair arrays.
   function sweepRec(r, id) {
-    if (r.seen < frameNo - 600) { releaseCells(r); recs.delete(id); r.name = ''; pool.push(r); }
+    if (r.seen < frameNo - 600) { releaseCells(r); recs.delete(id); r.name = ''; r.idLine=null; r.idKey='';r.idNamed=false;pool.push(r); }
   }
   function sweep() { recs.forEach(sweepRec); } // no Map entry tuples / iterator per sweep
 
@@ -278,7 +356,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     if (c.owner !== null) { const o = c.owner; if (o.cell[c.level] === best) o.cell[c.level] = -1; if (o.lastCell === best) o.lastCell = -1; }
     else nCellsUsed++;
     c.owner = r; c.level = level; c.used = frameNo; c.ready = false;
-    c.w = level === 4 ? drawIcon(best, r.eic) : drawTag(best, r.name, r.badge, TAG_LEVELS[level], r.ro, r.full);
+    c.w = level === 4 ? drawIcon(best, r.eic) : drawTag(best, r.name, r.badge, TAG_LEVELS[level], r.ro, r.full, level<2?r.idLine:null,r.idPrefixLength);
     r.cell[level] = best;
     drawnThisFrame++; drawsTotal++; pendAdd(best);
     return -1;
@@ -314,7 +392,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   const R = new THREE.Vector3(), UP = new THREE.Vector3(), F = new THREE.Vector3(), C = new THREE.Vector3();
   let persp = true;
   // tanH, aspect, dt của khung: Float64Array (gán số thực vào biến closure `let` = 1 HeapNumber mới mỗi lần)
-  const K = new Float64Array([0.577, 1.78, 1 / 60, NaN, NaN]); // tanH, aspect, dt, cached fov/zoom
+  const K = new Float64Array([0.577, 1.78, 1 / 60, NaN, NaN, 720]); // tanH, aspect, dt, cached fov/zoom, CSS height
   // UV (u0, v0 dưới, u1, v1 trên) của ô i, phần nội dung rộng wpx ở giữa ô (CanvasTexture flipY) — ghi vào _uv, không cấp phát
   const _uv = new Float64Array(4);
   function cellUV(i, wpx, sq) {
@@ -430,11 +508,14 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     // kích thước theo ô (bề rộng nội dung px của ô đang dùng / ô mức rõ; chưa có ô → ước theo độ dài tên)
     const lc = owned(r, r.lastCell) ? r.lastCell : owned(r, r.cell[0]) ? r.cell[0] : -1;
     const wpx = lc >= 0 ? cells[lc].w : Math.min(CW - 16, 40 + name.length * 13);
-    const h = 0.26 + 0.011 * d, w = h * (wpx / (CH - 20)), hh = h / PILL;
+    const idVisible=!!r.idLine&&distLevel<2;
+    // At least one CSS pixel per atlas pixel for NQ text, independent of DPR.
+    const h = Math.max(0.26 + 0.011 * d,idVisible?2*d*tanH*(CH-20)/K[5]:0), w = h * (wpx / (CH - 20)), hh = h / PILL;
     r.x = x; r.z = z; r.h = h; r.w = w; r.away = !!away;
     r.cy = yBottom + hh / 2;
     // hình chữ nhật va chạm (viên thuốc + dấu "vắng mặt" phía trên nếu có), theo trục camera
-    const oy = away ? 0.54 * h : 0, rh = away ? 1.04 * h : 0.5 * h;
+    const bodyH=idVisible?h*(CH-2)/(CH-20):h;
+    const oy = away ? 0.54 * h : 0, rh = away ? Math.max(1.04*h,.5*bodyH) : 0.5 * bodyH;
     r.step = 2 * rh + DECLUTTER.GAP * h;   // 1 nấc xếp chồng
     if (declutter && persp) {
       const vx = x - C.x, vy = r.cy + oy - C.y, vz = z - C.z;
@@ -487,11 +568,11 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     const level = Math.min(3, Math.round((1 - alpha) / 0.25));
     let ci = cellFor(r, level);
     if (ci < 0) {   // chưa sẵn: dùng ô vừa vẽ khung trước (không nháy), không thì mức gần nhất đã sẵn
-      if (owned(r, r.lastCell) && cells[r.lastCell].ready) ci = r.lastCell;
+      if (owned(r, r.lastCell) && cells[r.lastCell].ready && (!r.idLine || (cells[r.lastCell].level<2)===(level<2))) ci = r.lastCell;
       else for (let dd = 1; dd < 4 && ci < 0; dd++) {
         for (let sgn = 1; sgn >= -1 && ci < 0; sgn -= 2) {
           const l = level + sgn * dd, j = l >= 0 && l < 4 ? r.cell[l] : -1;
-          if (owned(r, j) && cells[j].level === l && cells[j].ready) ci = j;
+          if (owned(r, j) && cells[j].level === l && cells[j].ready && (!r.idLine || (l<2)===(level<2))) ci = j;
         }
       }
       if (ci < 0) return false;
@@ -504,6 +585,28 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     return true;
   }
 
+  function setIdLine(netId,row,nowMs=Date.now()) {
+    if(!Number.isInteger(netId)||netId<=0)return;
+    if(disposed)return;
+    if(row)idRows.set(netId,{row,at:nowMs});else idRows.delete(netId);
+    if(row&&(!idTable||!idGradeOf)) {
+      if(!idReady)idReady=Promise.all([idTable??loadContentTable('content/nq/roles.json'),import('../shared/school_year.js')]).then(([table,calendar])=>{
+        if(disposed)return;idTable=table;idGradeOf=calendar.gradeOf;
+        for(const [id,value]of idRows)setIdLine(id,value.row,value.at);
+      }).catch(()=>{idReady=null;});
+      return idReady;
+    }
+    const existing=recs.get(netId);if(!row&&!existing)return;
+    const r=existing??recFor(netId);
+    let built=null;try{built=idText(row,nowMs,lang,idTable,idGradeOf);}catch{}
+    const fingerprint=built?uiPlain(built.text):'';
+    if(r.idKey===fingerprint&&r.idNamed===(built?.named??false))return;
+    r.idKey=fingerprint;r.idLine=built?.text??null;r.idNamed=built?.named??false;r.idPrefixLength=built?.prefixLength??0;
+    // Identity exists only at the nearest two levels; distant cells stay BASE.
+    for(let level=0;level<2;level++){freeCell(r.cell[level],r);r.cell[level]=-1;}
+    r.lastCell=-1;
+  }
+
   // D1-18: đặt/xoá bong bóng cử chỉ (icon '' = xoá; durMs 0 = cử chỉ lặp, chạy tới khi có EMOTE 0)
   function emote(netId, icon, durMs) {
     let r = recs.get(netId);
@@ -513,7 +616,8 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   }
 
   return {
-    mesh, texture: tex, material: mat, emote,
+    mesh, texture: tex, material: mat, emote, setIdLine,
+    idLineOf: netId => {const r=recs.get(netId);return r?.idNamed&&r.ci>=0&&cells[r.ci].level<2?r.idLine:null;},
     // Seconds or our argument block (dt in A[6]); numeric callers keep their
     // existing defaults. The block avoids boxing dt at the per-frame call.
     begin(camera, dtS) {
@@ -536,6 +640,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
         }
       } else { K[0] = 1; K[3] = NaN; }
       K[1] = camera.aspect || 1;
+      K[5] = Math.max(1,globalThis.innerHeight||720);
       if (frameNo % 300 === 0) sweep();
     },
     args: A, ringA, tagA,
@@ -569,7 +674,8 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     },
     forget(netId) {   // tên đổi / người rời hẳn: nhả ô (LRU sẽ dùng lại)
       const r = recs.get(netId);
-      if (r !== undefined) { releaseCells(r); r.name = ''; r.full = null; }
+      idRows.delete(netId);
+      if (r !== undefined) { releaseCells(r); r.name = ''; r.full = null; r.idLine=null; r.idKey=''; r.idNamed=false; }
     },
     ringCount: () => nRings,
     tagCount: () => nTags,
@@ -580,6 +686,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     },
     canvas: cv,
     dispose() {
+      disposed=true;idRows.clear();
       if (mesh.parent) mesh.parent.remove(mesh);
       geo.dispose(); mat.dispose(); tex.dispose();
       for (const b of bands) if (b) b.tex.dispose();

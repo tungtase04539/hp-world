@@ -212,7 +212,7 @@ test('NQOD4 a connection epoch discards pending responses and offline never star
   finish({ok:true,data:{enabled:true,self:'none',looks:[]}});await flush();assert.deepEqual(g.calls.map(c=>c.method),['GET']);g.sync.dispose();
 });
 test('NQOD4 bootstrap lazily starts look sync independently of board sync',()=>{
-  const src=read('js/nq/index.js');assert.match(src,/netlook\/sync\.js/);assert.match(src,/loadLookSync/);assert.match(src,/createNqLookSync/);assert.doesNotMatch(src,/nqSyncEnabled/);
+  const src=read('js/nq/index.js');assert.match(src,/netlook\/sync\.js/);assert.match(src,/loadLookSync/);assert.match(src,/createNqLookSync/);assert.match(src,/typeof game\.net\?\.nqLook === 'function' && typeof loadLookSync === 'function'/);
 });
 test('NQOD4 bootstrap respects missing API, null loader and disposed installation',async()=>{
   let factories=0,loads=0;

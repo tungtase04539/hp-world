@@ -15,7 +15,7 @@ test('legacy storage, cells, event and supplementary literal keys equal live NQ'
   assert.deepEqual(Object.fromEntries(Object.keys(STORAGE_KEYS).map(k => [k, l.storageKeys[k]])), STORAGE_KEYS);
   assert.equal(Object.keys(l.storageKeys).length, 8);
   assert.deepEqual(l.cellIds, CELL_IDS); assert.equal(l.event, NQ_EVENT);
-  for (const [k, file] of Object.entries({ roletasks: 'js/nq/role/tasks.js', uniform: 'js/nq/role/uniform.js', sync: 'js/nq/board/sync.js' })) {
+  for (const [k, file] of Object.entries({ roletasks: 'js/nq/role/tasks.js', uniform: 'js/shared/nq_looks.js', sync: 'js/nq/board/sync.js' })) {
     assert.ok(source(file).includes("'" + l.storageKeys[k] + "'"));
   }
   assert.equal(l.storagePrefix, 'hp3d.nq'); assert.equal(l.cellPrefix, 'nq_'); assert.equal(l.teacherPrefix, 'nq_t'); assert.equal(l.qaApiKey, 'nq');

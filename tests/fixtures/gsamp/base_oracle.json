@@ -1,0 +1,354 @@
+{
+  "base": "0dcbe4eba8c5437df5b1f8762116e0346b3d2d0c",
+  "keys": {
+    "card_T3": "gfx2:xb2:card:v1:T3:741638a5",
+    "lod2_T3": "gfx2:xb2:lod2:v1:T3:741638a5",
+    "kit_depth_T3": "gfx2:xb2:depth:v2:T3",
+    "kit_emit_T3": "gfx2:xb2:emit:v2:T3",
+    "card_T2": "gfx2:xb2:card:v1:T2:741638a5",
+    "lod2_T2": "gfx2:xb2:lod2:v1:T2:741638a5",
+    "kit_depth_T2": "gfx2:xb2:depth:v2:T2",
+    "kit_emit_T2": "gfx2:xb2:emit:v2:T2",
+    "card_T2M": "gfx2:xb2:card:v1:T2M:741638a5",
+    "lod2_T2M": "gfx2:xb2:lod2:v1:T2M:741638a5",
+    "kit_depth_T2M": "gfx2:xb2:depth:v2:T2M",
+    "kit_emit_T2M": "gfx2:xb2:emit:v2:T2M",
+    "card_T1": "gfx2:xb2:card:v1:T1:741638a5",
+    "lod2_T1": "gfx2:xb2:lod2:v1:T1:741638a5",
+    "kit_depth_T1": "gfx2:xb2:depth:v2:T1",
+    "kit_emit_T1": "gfx2:xb2:emit:v2:T1",
+    "card_T0": "gfx2:xb2:card:v1:T0:741638a5",
+    "lod2_T0": "gfx2:xb2:lod2:v1:T0:741638a5",
+    "kit_depth_T0": "gfx2:xb2:depth:v2:T0",
+    "kit_emit_T0": "gfx2:xb2:emit:v2:T0"
+  },
+  "packets": {
+    "tube_old/T3/lod0": "86cc6d36b1f701ee08754d8e8d2ee1a7048dbcfaa428abfd38f34115be23a459",
+    "tube_old/T3/lod1": "f26d026d761487c62f81c99b5108ec97f3a6b2d62adbdee67673029624ffa22b",
+    "tube_old/T3/lod2": "a641fb497cb274c166bc14fb8ce31f8d57ef35f1e8939584bced8112fe32050d",
+    "tube_90s/T3/lod0": "2eed27b02a8214bde4fb33132071352dd3379780fc27aed25c777e8f53369940",
+    "tube_90s/T3/lod1": "ef1336c6c7b4b8e679553506f07ce440b46e102aff0831f878401b4b8f1596e9",
+    "tube_90s/T3/lod2": "35c0fad107568072f1d628635469de293770d4af4377d315ef953cb7e0b7d226",
+    "tube_new/T3/lod0": "87c0fb2463cfb1b64d3e4aa132336dbdd2fb805a396c9b23f9dde4a426896728",
+    "tube_new/T3/lod1": "730a3500f3c206820e8899312ad9a0557a41012df4e8ff602117db6997939c13",
+    "tube_new/T3/lod2": "6e103796c79fe3fa05d3d031a74195444392cf1959dc783bd36793be9eca37a4",
+    "fr_shop/T3/lod0": "8b11e7743f9d349d6dc1e79afefb6e7029ecc3b9894ec092bc6d931cb6bda983",
+    "fr_shop/T3/lod1": "cea33896db55f487c03b0e71a65603c183f4d603f424fd27c38ad8f5a93040e8",
+    "fr_shop/T3/lod2": "670017b3b38ea10ef6d966195fdc5373e77df10be81af722c6ba316da4b46eef",
+    "fr_villa/T3/lod0": "181c0189c8c0ec6b4acb88f10ceead7e32809ab0f15dbcbce71e606841b7d37e",
+    "fr_villa/T3/lod1": "b2ba196c1cfdadd0337a811f1430a659ba6b6202649c69e1e31a56f81240d044",
+    "fr_villa/T3/lod2": "e8517c7561350e41041bb1319c3c1719dbbf50fa1e28ddabbad343a775d04912",
+    "collective_old/T3/lod0": "411f4fd9e0ff8d2fbb0880bf2b8e6bb8448f3914a84dbec0556e36fc04932aad",
+    "collective_old/T3/lod1": "a9b397ea2b74d4cfc89b491f6d2d4c41ccccb84185a895c75656488e96bb9018",
+    "collective_old/T3/lod2": "01cbcf1ef5ae94b516e5cd8c1842b085d0bc145267d74ea2e314b27aba631128",
+    "highrise_new/T3/lod0": "d09d2419b76c34e94e9660e4255337653fc0a88e42afb7eb4a3536dd9b1fc728",
+    "highrise_new/T3/lod1": "e9f00491f428845c73c24dcbe91344f30cf88185477c818d686a50f4882a9605",
+    "highrise_new/T3/lod2": "f9a24eae2155e8f34934cdc82c85c26ee5fa06098181b2e5fa94030dcfa89716",
+    "port_warehouse/T3/lod0": "eee404076c67206d3ad8cc240cff1fd1b3b95187c044b0e5e5f7adbb17e475e8",
+    "port_warehouse/T3/lod1": "da8818bace03b5a9f7402ca365c33ba399e2f46351ff939cc899ebc9ae3f2d24",
+    "port_warehouse/T3/lod2": "1de4a03232fdd8492c2c43817659d65b1a2eb7a7d3e3349363f702783794e1f3",
+    "civic/T3/lod0": "70aa584ab0ba4a0b0f5da89fa7cf27cbad9d04c9a7c95381ea05c11358123845",
+    "civic/T3/lod1": "4b63437fd42121f5f8fd5e8f7055185255df225e2544f455fb76335002632c90",
+    "civic/T3/lod2": "f7681e8eb792749abfae64c8780f1ebd41568850da7deb4e2c945b4e39709063",
+    "market/T3/lod0": "1608dba07c4370a5e99e3cdf8e55adbf7b207b89a3c2ab88214a20692eb61ef5",
+    "market/T3/lod1": "d43dd0db3adfcc3ba83caba2fd80e3461a31d97d88fee3bc02522408b206dba1",
+    "market/T3/lod2": "0b93343f9894bcbdc5e9719adab1ea3d14fbe67463717731d1b24e272952c12a",
+    "temple/T3/lod0": "ab9a82d847f31dbf11d6f4cd14c71558a41123422604f0f3178b9be8cd354a04",
+    "temple/T3/lod1": "3876cf168a83ff984d220c6036a0db96daf79f23301f7df8f8c9a09c46c904ad",
+    "temple/T3/lod2": "024fbd4d0926b8e3873b4759eff83fe359d71bb956abd4339dabc2af12d2a5c8",
+    "f10_suburban/T3/lod0": "71c97201aa3641c5e746ea9ad110c524b06294e8f20cfe4984b24ecac6c9d647",
+    "f10_suburban/T3/lod1": "04a629cea90267983f8af8ae91a61d36af0a8a7374b60745f989534487729e9d",
+    "f10_suburban/T3/lod2": "7f4b2a40677e7a1cf5c0d7f57abcd9b00c4ca925c0b9f2ae0d185e2d2b6f919e",
+    "f11_estate/T3/lod0": "18920d15d5d40fd76e1a14578c0e94ecbf7f1e4c637652dd39a168d0b386f255",
+    "f11_estate/T3/lod1": "fe76410cd485a8a822b642d47ae42c1740f27de17bbccf4ec7b69d456a1f2c9f",
+    "f11_estate/T3/lod2": "b492b7d00733e57befd2010efe04f49246cab035747bfe5b8c6a94e6b2448ea4",
+    "f12_roadside/T3/lod0": "58b8bff17b98a05b8ea87973a996f38332f15f24924037cb3f70414ca83d991d",
+    "f12_roadside/T3/lod1": "a2c984a1e0fe1c070661fe9353c57481e29b039be843e9fb63a1b77e9f2a0ec6",
+    "f12_roadside/T3/lod2": "6942cba3cb452dc674ed79e6335d0bcd22eb43cb528a360cf4c4b620232c5bce",
+    "tube_old/T2/lod0": "faaa0c60571585269cdbfffa3217743069417d60ced5afc241d59f9ef2170246",
+    "tube_old/T2/lod1": "76cc4f439802aa51e6befd7d60b6343287281d48f2d7964a0478a8bb923abb8b",
+    "tube_old/T2/lod2": "ca42afa3076f8edcf31c776fce0f7fcc3256a9df41af1dd73650de831c8b56a9",
+    "tube_90s/T2/lod0": "6bab637f2dfad6f75db7d45ca2cc0d573824aaf873247fc61c81b0d0d4ac4ac9",
+    "tube_90s/T2/lod1": "5f3845415ad6c0626ccebc233f22911811d73b7d962f6cc70f8264df8fced10c",
+    "tube_90s/T2/lod2": "2f970c859ae3212532c200916decd0157b82fe8cd512af7b593ca99f8df38771",
+    "tube_new/T2/lod0": "6910894661666bcc76e147eeec0356da3622fb15c923128aa6a80a08db389d2e",
+    "tube_new/T2/lod1": "8a4fb91f6d99335243f9795401aebd6ba949c3621a1171139f02868a6a1c554a",
+    "tube_new/T2/lod2": "94db51c09623f2f65eecc81c949f4bbbfa8c2d6cb7bc297d98c87d0deb02e882",
+    "fr_shop/T2/lod0": "c89bb25ef41d75a19b84ca9b487ea17b291c1c514570dcd5bff6081bc4eb4e64",
+    "fr_shop/T2/lod1": "54096821f735939a51f41797d0170771ad579228f6288f46ae61936e93ceb4cb",
+    "fr_shop/T2/lod2": "407c288e86064521c7466cc7fe968de76159380bba4d54b61d3394779bd0b627",
+    "fr_villa/T2/lod0": "c9625bbc8f862e24b17623d2ed2dc6fac5230b40a56cff45493d1b0d16add171",
+    "fr_villa/T2/lod1": "983154f2c8528e22e4acfec2b6d5e637f0ca2f7def868d277d9a23fa490aae26",
+    "fr_villa/T2/lod2": "4b5f8d478cab32709cbd0359e64a75462bbf82f13d55a506182847c378d74601",
+    "collective_old/T2/lod0": "b24fb0a1d408a65341c422a3a33c9c6e41b301c0df63e81921eb90765a28ba2e",
+    "collective_old/T2/lod1": "ecca079a0a973ced887925b950b25cd6a0d6eb3fb35d2fd25536db16f7688eaf",
+    "collective_old/T2/lod2": "0d5b2abfb9f2f07dcd640c56162e67d7f2645ef4d30df140f377a581f77a1efd",
+    "highrise_new/T2/lod0": "019d361cd5cfb4dacf97b586be8ad932ba97176287b4b0eb702cb93ebdcbed12",
+    "highrise_new/T2/lod1": "13304fa5f31b08808bf12a409608c311686354812e2f1fa1a96a19a81d069026",
+    "highrise_new/T2/lod2": "c7eed1cbbc8a4ca16f3fc3ce6fcbf283376a827f6e742f87048609150ae7c2d8",
+    "port_warehouse/T2/lod0": "c5e58ac50f147dd7224d9cf53c437859e431606446c68adbd52e74a64cfa7a7f",
+    "port_warehouse/T2/lod1": "3a2b4471c319a1eff6a0d160907cb0892ad2eca57519ec0e792e46429ce2cea5",
+    "port_warehouse/T2/lod2": "6792623e153bdde86104496acfe8ae84f104f0967c1b81ab30dd40179d6f7890",
+    "civic/T2/lod0": "2ee4ba5e4a1d91524e9c4ff76ec6cd036481aa81bdd9916474e42ece624f1bc1",
+    "civic/T2/lod1": "92576f7e0e498f95abf462ffecc624aa2e74264ba668e012561a87532fcd3c3c",
+    "civic/T2/lod2": "00c5c9cd1d7e569b965ee8b1d593d5755930c30bb670f097286aa35dd2226c47",
+    "market/T2/lod0": "7006e1ae2a087a0bb99e777aea9dc29c301cc8e726f74ed3002fa38a44083925",
+    "market/T2/lod1": "576d4cd2453bb7e51d8a2163b9c75cbfc009d15504937363e9d49afe220029ca",
+    "market/T2/lod2": "c4c891441a2128c27f33470b80fef27422692053f85a4bb1feec4ebce4b1e475",
+    "temple/T2/lod0": "409d10b29e2eb117d4c62854261d705cd99ef2c7ffd3d14ce5c9b4d4965b9a3a",
+    "temple/T2/lod1": "118554d26dd771019925dd2e130994a4d70e846e5f6f61f7a7188141f4a1a144",
+    "temple/T2/lod2": "0b7d3d22937d3920bed9b74efae4033a8623c5c9f74c95093f5329254740009c",
+    "f10_suburban/T2/lod0": "0a46bec3f8347b636079ef084e52e572348fcc67b934e2608f66e02158fa1fc9",
+    "f10_suburban/T2/lod1": "ee18f4d3d90442b54fc35194dddf7e1bc819416abe1a5867409486ce96db8354",
+    "f10_suburban/T2/lod2": "a22de1edf5fec4c063e6371bb084008a7adf65b39923bf50a646994b521f42c0",
+    "f11_estate/T2/lod0": "2b34525c2b75572c66081d7971c63a7c4a562babc3ba483fcfeab0cd0c67b581",
+    "f11_estate/T2/lod1": "d8002b88941590adcc9e54edf8d0d7d8a629b659aaf00bb25441e5cde950cf9a",
+    "f11_estate/T2/lod2": "0f9ca3a510e74099cbd49aa00ef881a4f04a61e8833ef6b9d56ae37e5b284c20",
+    "f12_roadside/T2/lod0": "4c312dcf34d59084055c9005ff88729aa8e90b6d5acac4233ce155dcada2005b",
+    "f12_roadside/T2/lod1": "5985c93755b5744fdbf84a010f30ca84735189ff550d88d536ccba7081c4190f",
+    "f12_roadside/T2/lod2": "172eb9ffe1ceaa95750a7dbd21b01f22c338794a24fedbbe438e9733bc76b5a9",
+    "tube_old/T2M/lod0": "ba590da9b7ae1a2b4bd2ae5b6d7d213e69e183b3f7a5fbec7f4678f1edef3840",
+    "tube_old/T2M/lod1": "ca1d192845d2137d6ede5b852e9816115fff347896584dd0b884ce7c32409648",
+    "tube_old/T2M/lod2": "bcc3add2c6a99f8b25ee5e10508238f74a64f3d5005a1fbdcda7b364156b6875",
+    "tube_90s/T2M/lod0": "e10b1834c9dd92d07beae3f57d045d327621c9c02f432e9a2cbeae578ed0568c",
+    "tube_90s/T2M/lod1": "821c7804add8afcdb1bc118f7f63210c0b1bf80c9624c8e8d17ee4659feeef67",
+    "tube_90s/T2M/lod2": "e1ab8a46b522a51eadbd990b51e9ca03d86fffa4e353bffdb0decc90db56b461",
+    "tube_new/T2M/lod0": "5170a2e0ea38065595c0274ef75980e44ae3cec39899f9e502b6c725e4eb8944",
+    "tube_new/T2M/lod1": "6b61e9379eaa066b3696c2469536d16d37428d8e3824e21aeeca179614e51459",
+    "tube_new/T2M/lod2": "4c8053341bc8e5157a5d159b81c634daa5ccd514992e85a1ff86ff43eed2f4ed",
+    "fr_shop/T2M/lod0": "37717981ac416942b11e9119d508784fe2e464180b6589a8916b73ff2875efe1",
+    "fr_shop/T2M/lod1": "ea0d3ccac4bac198d1aaa8b7810c7b39cad0318ffc747a2e6531ffdaac482776",
+    "fr_shop/T2M/lod2": "d33db65165d6e9dfdd8ee94c16f19b35d2b58fa02dd5d083931044796f79b933",
+    "fr_villa/T2M/lod0": "c5f7ffbd1cf9a8f25beb38b921ad6b5e68101a94cc5dc19368b873ad6d417d2c",
+    "fr_villa/T2M/lod1": "78a5d90adb7fae0013c26ac1011b6c23b30b57881c9acd99efdc4078198c4a51",
+    "fr_villa/T2M/lod2": "62e54137d7a9466c35bc1be8efc7954f190b2d124bf0a44246956c5acb3171ce",
+    "collective_old/T2M/lod0": "7b71dd23b2f9d792c6b3b01a5c43e43040cf3540b58b1852d13b84027a477e7a",
+    "collective_old/T2M/lod1": "e65d7eacdd5860948b1d6de4da902ec0678cb01cf63ff4bbd86597078652dd57",
+    "collective_old/T2M/lod2": "5805e05290577bbb2dcc8f31ba7eb4f92bb2ef283172224197dcfa87f8e1af1e",
+    "highrise_new/T2M/lod0": "6daeefa7ae6d1a871eebdd7f5b1be9919b4c959d1cdbfc096971f48e3f5cd93d",
+    "highrise_new/T2M/lod1": "3d5fddc073b33f28c22e636124238dd486b0a7574269d8959e51978a2e1fffa2",
+    "highrise_new/T2M/lod2": "8cbd568c96b2685e882458144779e32497ea27e5ff7592ff995604c207a86fe3",
+    "port_warehouse/T2M/lod0": "5eb3df87637d3be7eeb8e56e6284378673d9cde3b60884e244a0fa5ed24fbb03",
+    "port_warehouse/T2M/lod1": "d1f7c1112fc6ea2519afb024c5be6446a1f1989ca490d1f4fc2eee562f88f315",
+    "port_warehouse/T2M/lod2": "7b63735fbef5ceaedea83ab426602ec007dcc185f538a213178251ffe9e76224",
+    "civic/T2M/lod0": "52b1c9669fdd6470d0df198f87a81d37ff0c9062cd0c88f2d406ebc90e70e766",
+    "civic/T2M/lod1": "a46ec9a99d8d30535cb302e34878fabf7215e15f1b282cce18a4b3795269bf62",
+    "civic/T2M/lod2": "cc2b85858da53954ddb939a8d694f48e046a92036ca9ef0e2b3693137ab08932",
+    "market/T2M/lod0": "90b6cee12a470da7386fa6a32f695195843d8ad9e31b6a9b97af48ef9bc1a865",
+    "market/T2M/lod1": "e99c1e6efdf1501afd30fe43f022640f3aafa6a2acabcc6b4a9fb118827fda3d",
+    "market/T2M/lod2": "d8c70c7e5e2cc422e07cb96df7c8bdb492472edad83c3ec918fb73f9b0118387",
+    "temple/T2M/lod0": "0209c14c871178fc006d7f2dbd25ec8039a9eb85baa829f3a6fe8b50180e304c",
+    "temple/T2M/lod1": "d885fd3e157c70136a61120ae943b95417871da0712001bb916d1d108a5c85cb",
+    "temple/T2M/lod2": "2d839aa112fd0d32262e3baf36fc09667350f9dd0987556634bc0758f5f117a3",
+    "f10_suburban/T2M/lod0": "9e5c1c55fbef7abb95f5cb583e1e86c0a8e085994450b491aa07bd9b559e5635",
+    "f10_suburban/T2M/lod1": "49da98b41120cf3ecf358b9bb122335fc323c7a646aeafe6b6d68836c9da2db1",
+    "f10_suburban/T2M/lod2": "50cd4b430e6e3d834868a9282236b1575fbd932cfbb86157b1a9c7ad3926b99c",
+    "f11_estate/T2M/lod0": "e5e6f618636a721c0bae912b981daef3cb7467a7709100c8b579c4b8fb080cc9",
+    "f11_estate/T2M/lod1": "3ca1343ac30e3214f338df7b9ae26e3ada704a5917fd57765eafe2aa1c6fe412",
+    "f11_estate/T2M/lod2": "9090411bb59d46aa534f54e3f264698977f728378063663162f0f0d4ba635820",
+    "f12_roadside/T2M/lod0": "f9eaf39f4d261d58b256f783a86e115591c7212e0214bd6965903a977d0a95f1",
+    "f12_roadside/T2M/lod1": "ea16d6ace82eb8c89ce218a7f2babfff5ef358476751b6b3a8026dbc522cb0eb",
+    "f12_roadside/T2M/lod2": "8241cce8ca8f2bfb90b7b836242c2a1a11066289e330a0516c4efa50d4cd136c",
+    "tube_old/T1/lod0": "23f84883bf01a215cef6dc5d6be1b5c94e4962a6e072c7281f2442c5be77a7eb",
+    "tube_old/T1/lod1": "09da7e64398c2ad164ef00e77626494705cf829b7d9b59afd4684b3717c9f867",
+    "tube_old/T1/lod2": "2c21d5e921f5f78abf01338b98dd8429d1152600beac85114e031d679ed6f6a9",
+    "tube_90s/T1/lod0": "ac58274ff5f284480ea75c8e8c0370db8117ebb211f4cccfb7c7b4cec0e3ce60",
+    "tube_90s/T1/lod1": "e8b2b2d43ac06ed221cd5d708200a079e7d252e0c1390b6de82daffcdf9544da",
+    "tube_90s/T1/lod2": "d620f3ab4f2a3d408ae5a3bc7d42ccd93681936ce6188e89cc2c257484c13e1d",
+    "tube_new/T1/lod0": "e8fa90f107604d20e1d61c2d43f5e5dfa11d23fffe36abf31ecb4b77b3ec418f",
+    "tube_new/T1/lod1": "7ce245ecf6b891d01f1976e6bb71c71ee038833046e2a83b26781c6a1c4f20b2",
+    "tube_new/T1/lod2": "09ee7368679bbe9627b6936831a3a770b70b6d4ddb880501163323ed900f5d74",
+    "fr_shop/T1/lod0": "86acbd3949e559d0de0fcbe38745980624c23cbd93284678ba8819025ccdfadb",
+    "fr_shop/T1/lod1": "1bf6c1a24139bc499b75dd7d618c15fb4b3abdbc25c39894fde56afbe27b8643",
+    "fr_shop/T1/lod2": "9dda0e0f3905030616e450bb6f56434bece0992a46dd4f68042534c9bf80a8d7",
+    "fr_villa/T1/lod0": "0d21f13f062cef4f99202a048d14d1684ce9fa593c124576d94d63696a96bc6f",
+    "fr_villa/T1/lod1": "10fdfb88ca34969ef761e5eb7c5bb4b51c8ef4c0f6b03a44650445b2bd25b8d2",
+    "fr_villa/T1/lod2": "23771a4f477d6f28ca562849adf4f868c0fef2b1fe156cc9839ef3990bf795c1",
+    "collective_old/T1/lod0": "b1100b4cf470dfd0adbc82ae3dd3628e807090adb3d99fbbe324be716cc8f74e",
+    "collective_old/T1/lod1": "aa6fdb37328b956fe48db93b00cb3eba740f60025fff2a4afdf8c9f26f75b1a3",
+    "collective_old/T1/lod2": "ac77c340da37f53a0edd596a11769e4fc62626ec7f2850fd5ddc13aa704a751d",
+    "highrise_new/T1/lod0": "3863e3ef05e95ed08a7e3277a74d5c549e1e71d75bc2beee3c6b7eb30d8acebe",
+    "highrise_new/T1/lod1": "9d0f421f71c97e6f6ccb4a45817c8543b144be017b74b259b56295e8cf5ec55c",
+    "highrise_new/T1/lod2": "b2947509890d4afee7250ed4d5e423e5eedc541f9dd08c87499c8dacbcb7da45",
+    "port_warehouse/T1/lod0": "ee097e217deef32b60c561d6a8dcfc7a184f9a4f90f0306a910dfff0aee29b83",
+    "port_warehouse/T1/lod1": "8b9817ae66aa9dd01a22055df6ccbae78fc0760baeea668475c74d237918dfa5",
+    "port_warehouse/T1/lod2": "7caea814d8c574d3d5b590989da3d009cc4cc9a2d4ad04126bee4241c6c8893a",
+    "civic/T1/lod0": "b90b7c0c10cf0f4b08d0a6f3bdafa3cf2eeb5ca5cb76bd193fbdfa74d97e8ae8",
+    "civic/T1/lod1": "b5d1b3f15fa92673e473a2e6ff201e97acf1778b6120714e83bd05a27eca283d",
+    "civic/T1/lod2": "03cd8cec37a09c03cf75c4adf7616d0bc0703d3b24b9fe8bcb90915add3e2a5a",
+    "market/T1/lod0": "8e901581cd3fe7022dc24a2f39c6b55ee01379a5c76894a62b66b89fcd37b473",
+    "market/T1/lod1": "05c5864bae0bf35864c9ea8135d26f3e7138b07cbca4dcfac23225d7ece14fe0",
+    "market/T1/lod2": "e359f4ce2b5f991ebe4930790c8c6daf5738575cdf904522eb995aa96088e16e",
+    "temple/T1/lod0": "5d9831cce591869b4f0a713bb9f5f8147fa0c439a83d368240dbf2adb8d5e2a4",
+    "temple/T1/lod1": "8edf9f52239c13dfe64a24983b1813bb0f97a60e04b5e16b0237c552cc08572e",
+    "temple/T1/lod2": "775ecbbef7467277a9ce7eb8ca4da619ddd0acf3ccde41cc8f03a3b27e1f5519",
+    "f10_suburban/T1/lod0": "29859c6fc00a3f63e4956a56db483318c30a15e2ff62700c0007b1eb661c741a",
+    "f10_suburban/T1/lod1": "4851cfde718531346f18c911c347ce5610b3df72b7aa73a19e8d6df4019579b4",
+    "f10_suburban/T1/lod2": "110bef29de9514ccb5e5be0583983b537bd5084b2c0ca8643190dbe72a561f87",
+    "f11_estate/T1/lod0": "bb230a216109f2aca4f12d708417dd02b691af3c34ae12a418ae9d858c09be2e",
+    "f11_estate/T1/lod1": "39db7ccd0f751c5f058f195bd95039c248b88bcebd6a4752ff7ffa7b6849d78d",
+    "f11_estate/T1/lod2": "755cda559f67d605bc41a4b81a811398a991a65a1b8d5c5180926bd1a35abd0c",
+    "f12_roadside/T1/lod0": "e314316495810705c34cb85e17c8a50f3304c56a0c67cfc7532f3836e780b23b",
+    "f12_roadside/T1/lod1": "9a21e3f8ca38708054a7a12622fe4aad16249c96b8d95650b9cc8f515fef0a1e",
+    "f12_roadside/T1/lod2": "ce6b39625152b6acea1c4ae7ceaf9746332c0e0cee7853d36e2c5d8c70ce9dd8",
+    "tube_old/T0/lod0": "84df0a38fb5cff8cd3aa6fc4623030e3fef7247b2ccedcd9e3841857593da9a6",
+    "tube_old/T0/lod1": "dd7107b3d23ec764aa1395a30d0380c9e8e0c99bac208fe495f78b0cb2e115dd",
+    "tube_old/T0/lod2": "5aaffa2d8c5367d6713227106ed58006a95782773270113449e895f60f5972ea",
+    "tube_90s/T0/lod0": "0e8a5e4beed838c23f40ee6698c46226f7cc00dffe4251d0b3492fc12a03d284",
+    "tube_90s/T0/lod1": "466e325110a5dba55f9b1dc77544c04ae763d64ce631bb71634ac0d6ae061436",
+    "tube_90s/T0/lod2": "cde87974ad8b9c9626fccf09e1cb93bec2cd1a8eea4598b2fe49ee4f5716b42b",
+    "tube_new/T0/lod0": "b2eeca519835c34ae4c69fcecdb0e3fbb2fabca0c8da3ffffc7d3884ae671b18",
+    "tube_new/T0/lod1": "ab2103f38877092ca180f8762e98b92c8af2e753e644fd19e35faf5aba9fb7dc",
+    "tube_new/T0/lod2": "3957ddbe922c37a6de08effc4653e1248c00926bef2c1dd96a38ac388b84013a",
+    "fr_shop/T0/lod0": "96cfa06f3be32218a340ef33f470235ee34233015f5eeb5241763d2e2c026b09",
+    "fr_shop/T0/lod1": "f6e1f1184e1d7ba2cd0d33fabf97d909624481bffe2e27fca99b93b51ff06bfd",
+    "fr_shop/T0/lod2": "4301cc2c3a0357f6159dff663f21334296e7e4dc7da83c79a3229792ce88b7a7",
+    "fr_villa/T0/lod0": "96b81d57ced3eaaff9d1dd24c735fa485654c4d174a9d3637685db52ebfd8561",
+    "fr_villa/T0/lod1": "c303a6edb093ee02564f176d52a3301b6fd6145e3eae85d6595257c1bbf5f1f5",
+    "fr_villa/T0/lod2": "e566fdce089b8f3827116c2dc3438e4921168e8548518b2b4809c4615946fd04",
+    "collective_old/T0/lod0": "54e10e6763371c9796aa43c811b30c6e8759d5ae2ac50ab2d7f662a824a07a88",
+    "collective_old/T0/lod1": "2ee709e06947ea145816fc2d690ae526f9b6da1f292055e4af82dde902b95ef6",
+    "collective_old/T0/lod2": "dadf0b6b0f383fe430e69beecf030e05bcdda900714214b8702b43c21e87e37c",
+    "highrise_new/T0/lod0": "77b6beac8c306afc399b9cb604dc944882be5f82ceb8c1a7dd75130745b28807",
+    "highrise_new/T0/lod1": "6949170c406c937922d2f0ef54d368fa5a7f7e02b9b06d5e81b90d65b1e854e8",
+    "highrise_new/T0/lod2": "9cf3657c4454e2699b9aea6e17294d9e3da4df563fa78dbae4d5173a150f2ed8",
+    "port_warehouse/T0/lod0": "3883e63dd57cb28f67d7bb4bed35bad85e15705e606f10b6c531967c4d0d412a",
+    "port_warehouse/T0/lod1": "2ef81ccc30630113f70b3e4fe383acc75fd7110a31ad9e3742ef68ba6c5e081e",
+    "port_warehouse/T0/lod2": "ef29e4c1032d1d937bb964c429e0ab3ba24fb69c9e11bc3c6d3d12fac0933525",
+    "civic/T0/lod0": "1b54fa705d5b48f9c8b2b329a80ad99c3b88e162d6743fbda5b95a9cf0a5dcc4",
+    "civic/T0/lod1": "33f381346076ad31fa1b6ea1599b708c39f3b6d78a1291f0c00539bc4322c48b",
+    "civic/T0/lod2": "d301ae860e010e83bfbbf3d80b9f4243d8f5ba1f240aa0f748491107d0c2d216",
+    "market/T0/lod0": "8378eede7b919881c97c4f73a5ea6d5f4aafcb2b124a721899d4696484974553",
+    "market/T0/lod1": "a832bbbaed0d8fd7acaa47c65c139e44a2362efd97fcfdf364fea33f3fe1c4e9",
+    "market/T0/lod2": "47444224b82a2fb3c625ed813f932b6d62b77b0e02e31c5da90032b98e12ab1f",
+    "temple/T0/lod0": "aa09bcd92ef646cb604816b49c95f951752fdea3bd787f92b33ebbd1de26e1b5",
+    "temple/T0/lod1": "4d31e589b1efe5121ac290b83deda7590addf06f9066de08792bc18b4e2927ba",
+    "temple/T0/lod2": "363a25712b1d2689d87aa30ee9258cfee7657809eb9df6c7fbb269d9a677cc34",
+    "f10_suburban/T0/lod0": "261191e6b767c7a3cbf3dbc6573342220997a86221a44ab729b551c3a81ef266",
+    "f10_suburban/T0/lod1": "84f6916abf0c17b7958290530d6507f9618773cdd0330840fa2b75a0cad88003",
+    "f10_suburban/T0/lod2": "7d7db5607868918d94becec197983f4b70cd5cc31d9f9c48d93506846ff58a37",
+    "f11_estate/T0/lod0": "99739472a6eee4f42a68b4c531aedd3e432397587c91ff0d048ae88342d2753f",
+    "f11_estate/T0/lod1": "f0284ce8d462fb3168bc89490395770e8d73c27d911e98f5e5d011f81d86ff4c",
+    "f11_estate/T0/lod2": "4f7ef49e3afffac86d349abceab8558ab772828ec631c07fa261c93fe5452722",
+    "f12_roadside/T0/lod0": "139f426a29b90f9f9fde31cd29fd029a7c9eef9dbc612bbbefedc82f2bf928d4",
+    "f12_roadside/T0/lod1": "7f3bd1a3b07a12f44650766d438ba9909cb6deb2d489802d909e11ffbcb04d5c",
+    "f12_roadside/T0/lod2": "d3ec19bb8388ed7fed644ad98a14ce7562fd28a3e6302c04c23cd1079001d6fe"
+  },
+  "tables": {
+    "T3": {
+      "cardNightTable": {
+        "size": [
+          48,
+          650
+        ],
+        "sha256": "42db3d2c3c8849b845bd9eba7ca5d5ddf97b32f4f5044ff1bbb35ea8dee89e41"
+      },
+      "cardSurfaceTable": {
+        "size": [
+          10,
+          1
+        ],
+        "sha256": "4724cb84dd10ba913a89a163ee322a11a50b55e372af27049107e1ff68032cf7"
+      },
+      "cardFaceTable": {
+        "size": [
+          1,
+          1
+        ],
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      }
+    },
+    "T2": {
+      "cardNightTable": {
+        "size": [
+          48,
+          650
+        ],
+        "sha256": "42db3d2c3c8849b845bd9eba7ca5d5ddf97b32f4f5044ff1bbb35ea8dee89e41"
+      },
+      "cardSurfaceTable": {
+        "size": [
+          10,
+          1
+        ],
+        "sha256": "4724cb84dd10ba913a89a163ee322a11a50b55e372af27049107e1ff68032cf7"
+      },
+      "cardFaceTable": {
+        "size": [
+          1,
+          1
+        ],
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      }
+    },
+    "T2M": {
+      "cardNightTable": {
+        "size": [
+          48,
+          650
+        ],
+        "sha256": "42db3d2c3c8849b845bd9eba7ca5d5ddf97b32f4f5044ff1bbb35ea8dee89e41"
+      },
+      "cardSurfaceTable": {
+        "size": [
+          10,
+          1
+        ],
+        "sha256": "4724cb84dd10ba913a89a163ee322a11a50b55e372af27049107e1ff68032cf7"
+      },
+      "cardFaceTable": {
+        "size": [
+          1,
+          1
+        ],
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      }
+    },
+    "T1": {
+      "cardNightTable": {
+        "size": [
+          48,
+          650
+        ],
+        "sha256": "42db3d2c3c8849b845bd9eba7ca5d5ddf97b32f4f5044ff1bbb35ea8dee89e41"
+      },
+      "cardSurfaceTable": {
+        "size": [
+          10,
+          1
+        ],
+        "sha256": "4724cb84dd10ba913a89a163ee322a11a50b55e372af27049107e1ff68032cf7"
+      },
+      "cardFaceTable": {
+        "size": [
+          1,
+          1
+        ],
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      }
+    },
+    "T0": {
+      "cardNightTable": {
+        "size": [
+          48,
+          650
+        ],
+        "sha256": "42db3d2c3c8849b845bd9eba7ca5d5ddf97b32f4f5044ff1bbb35ea8dee89e41"
+      },
+      "cardSurfaceTable": {
+        "size": [
+          10,
+          1
+        ],
+        "sha256": "4724cb84dd10ba913a89a163ee322a11a50b55e372af27049107e1ff68032cf7"
+      },
+      "cardFaceTable": {
+        "size": [
+          1,
+          1
+        ],
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      }
+    }
+  }
+}

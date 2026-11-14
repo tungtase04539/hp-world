@@ -45,6 +45,7 @@
 !content/tour/
 !content/tour/**
 !content/nq/board_templates.json
+!content/nq/name_policy.json
 !js/nq/board/rules.js
 !js/nq/wall/wall.js
 !js/nq/tex/wall_tex.js

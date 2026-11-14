@@ -31,6 +31,7 @@ COPY js/v2/flag.js /app/js/v2/flag.js
 COPY content/dot3q/ /app/content/dot3q/
 COPY content/tour/ /app/content/tour/
 COPY content/nq/board_templates.json /app/content/nq/board_templates.json
+COPY content/nq/name_policy.json /app/content/nq/name_policy.json
 COPY js/nq/board/rules.js /app/js/nq/board/rules.js
 COPY js/nq/wall/wall.js /app/js/nq/wall/wall.js
 COPY js/nq/tex/wall_tex.js /app/js/nq/tex/wall_tex.js

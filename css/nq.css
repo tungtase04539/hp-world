@@ -56,3 +56,11 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 
 /* Phone: leave 8px before the jump button, the leftmost touch action. */
 @media (max-width:700px){[data-nq-caption]{left:calc(12px + env(safe-area-inset-left,0px))!important;right:calc(178px + env(safe-area-inset-right,0px))!important;pointer-events:none;font-size:14px;line-height:1.35;padding:8px 10px!important}}
+.nq-id-menu{position:fixed;left:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:180}
+.nq-id-menu button,.nq-id-dialog button{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #8799ad;border-radius:8px;background:#16283e;color:#f5f8fc;font:inherit}
+.nq-id-menu [hidden],.nq-id-dialog [hidden]{display:none!important}
+.nq-id-overlay{position:fixed;inset:0;z-index:900;background:#0009;display:grid;place-items:center;padding:12px}
+.nq-id-dialog{max-height:85dvh;overflow:auto;box-sizing:border-box;background:#f7f9fc;color:#152d56;border:2px solid #647c96;border-radius:12px;padding:16px;font:14px/1.5 system-ui}
+.nq-id-dialog h2{font-size:18px;margin:0 0 12px}.nq-id-row{border-top:1px solid #c5d0de;padding:8px 0;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.nq-id-row p{margin:0;overflow-wrap:anywhere}.nq-id-row button{flex-shrink:0}.nq-id-dialog button:focus-visible{outline:3px solid #007eaa;outline-offset:2px}
+.nq-id-confirm{border:1px solid #8799ad;padding:10px;margin-top:8px}.nq-id-confirm button{margin:4px}

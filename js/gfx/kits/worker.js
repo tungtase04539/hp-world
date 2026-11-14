@@ -56,6 +56,8 @@ function shopAssembly(input,profile,catalog,hour,states){
 }
 export function* buildKitSteps(message,data=inputs){
  if(!['lod0','lod1','lod2'].includes(message?.op)||!['T3','T2','T2M','T1','T0'].includes(message.profile)||!Array.isArray(message.buildings)||typeof message.cell!=='string')throw Error('Invalid kit worker message');
+ const banks=message.kitBanks??KIT_RENDER.cardArrayBanks;
+ if(![4,2,1].includes(banks))throw Error('Invalid kit bank limit');
  const lod=Number(message.op.slice(3)),entries=[],catalog=message.catalog??data?.catalog,cards=message.cards??data?.cards;
  if(lod<2&&!catalog)throw Error('Kit worker not initialized');
  const fallback=lod===1&&cards?.published===false?fallbackPixels(cards).addresses:null;
@@ -66,13 +68,13 @@ export function* buildKitSteps(message,data=inputs){
   const states=message.states?.[index]??{},state=typeof states==='string'?states:'closed';
   let result;
   if(lod===0||lod===1){const assembly=shopAssembly(input,message.profile,catalog,message.hour??12,typeof states==='object'?states:{0:state});const prepared={...input,assembly,hour:message.hour??12,state,budget:{residency:data?.residency}};
-   result=lod===0?buildBuildingChunks(prepared,{profile:message.profile,catalog,budget:prepared.budget}):buildLod1Chunks(prepared,{profile:message.profile,catalog,cards:cardPlan});
+   result=lod===0?buildBuildingChunks(prepared,{profile:message.profile,catalog,budget:prepared.budget}):buildLod1Chunks(prepared,{profile:message.profile,catalog,cards:cardPlan,banks});
   }else result=buildLod2Chunks(input,{profile:message.profile,catalog});
   entries.push({id:rec.id,index,rec:{id:rec.id,index,cx:rec.cx??0,cz:rec.cz??0},chunks:result.chunks,emit:result.emit?.tris?result.emit:null,tris:result.tris,bytes:result.bytes});
   yield {index,phase:'build'};
  }
- const groups=lod>0?mergeLod1Cells(entries,{cellM:KIT_RENDER.cellM}):null;
- return {ok:true,id:message.id,op:message.op,cell:message.cell,profile:message.profile,hour:message.hour,entries,groups,chunks:groups?groups.map(g=>g.chunk):entries.flatMap(e=>[...e.chunks,...(e.emit?[e.emit]:[])])};
+ const groups=lod>0?mergeLod1Cells(entries,{cellM:KIT_RENDER.cellM,banks}):null;
+ return {ok:true,id:message.id,op:message.op,cell:message.cell,profile:message.profile,hour:message.hour,...(banks===4?{}:{kitBanks:banks}),entries,groups,chunks:groups?groups.map(g=>g.chunk):entries.flatMap(e=>[...e.chunks,...(e.emit?[e.emit]:[])])};
 }
 export function buildKitRequest(message,data=inputs){const iterator=buildKitSteps(message,data);let step;do{step=iterator.next();}while(!step.done);return step.value;}
 export function kitTransferables(value){const seen=new Set(),out=new Set();function scan(v){if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);if(ArrayBuffer.isView(v)){out.add(v.buffer);return;}if(v instanceof ArrayBuffer){out.add(v);return;}for(const x of Object.values(v))scan(x);}scan(value);return [...out];}
