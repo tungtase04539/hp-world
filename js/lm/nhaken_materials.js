@@ -3,6 +3,27 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drawNhakenFloor } from './nhaken_floor.js';
 
 const materials = new Map();
+// Constant texels in the unused corner outside the octagonal floor footprint.
+// Derivatives are zero on these surfaces, so the swatches cannot bleed into
+// either the mosaic or the roof courses, including the 512px atlas.
+export const NHAKEN_SWATCH = Object.freeze({
+  lens: [.008, .984], shaft: [.025, .984], trim: [.042, .984], white: [.059, .984], soffit: [.076, .984],
+});
+
+function soffitFill(material) {
+  if (material.userData.nhakenSoffit) return;
+  // A small baked indirect contribution belongs only to the sheltered cream
+  // ceiling. It survives worker hydration and adds neither a Light nor a pass.
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+if (abs(vMapUv.x - 0.076) < 0.006 && abs(vMapUv.y - 0.984) < 0.012)
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(0.30, 0.28, 0.24);
+`);
+  };
+  material.customProgramCacheKey = () => 'nhaken-soffit-fill-v1';
+  material.userData.nhakenSoffit = true;
+  material.needsUpdate = true;
+}
 // A private atlas keeps the mosaic and both complete tiled surfaces in one
 // call. The untextured trim joins the world's existing flat colour calls.
 export function nhakenAtlas(k) {
@@ -31,9 +52,35 @@ export function nhakenAtlas(k) {
     const glow = document.createElement('canvas'); glow.width = size * 2; glow.height = size;
     const e = glow.getContext('2d'); e.fillStyle = '#000'; e.fillRect(0, 0, size * 2, size);
     e.fillStyle = '#161616'; e.fillRect(0, 0, size, size);
+    for (const [key, [u,v]] of Object.entries(NHAKEN_SWATCH)) {
+      const x = (u - .007) * size * 2, y = (1 - v - .014) * size;
+      g.fillStyle = key === 'lens' ? '#fff2b8' : '#ffffff';
+      g.fillRect(x, y, size * .028, size * .028);
+      e.fillStyle = { lens: '#ffdd77', shaft: '#847356', trim: '#c9c1aa', white: '#000000', soffit: '#000000' }[key];
+      e.fillRect(x, y, size * .028, size * .028);
+    }
+    // Two more unused floor corners hold original grille and clipped foliage
+    // artwork. Neither corner intersects any of the eight floor triangles.
+    const patch=size/8,x=size-patch;
+    g.fillStyle='#343934';g.fillRect(x,0,patch,patch);
+    g.strokeStyle='#ffffff';g.lineWidth=patch*.055;
+    g.strokeRect(x+patch*.045,patch*.045,patch*.91,patch*.91);
+    g.beginPath();
+    for(const [u,v]of [[.5,.2],[.8,.5],[.5,.8],[.2,.5],[.5,.2]])g.lineTo(x+u*patch,v*patch);
+    g.moveTo(x+patch*.08,patch*.08);g.lineTo(x+patch*.92,patch*.92);
+    g.moveTo(x+patch*.92,patch*.08);g.lineTo(x+patch*.08,patch*.92);g.stroke();
+    g.clearRect(x,x,patch,patch);
+    for(let i=0;i<180;i++) {
+      const angle=i*2.399963229728653,r=Math.sqrt((i+.5)/180)*patch*.43;
+      const px=x+patch*.5+Math.cos(angle)*r,py=x+patch*.52+Math.sin(angle)*r*.9;
+      const level=170+(i*37%86);g.fillStyle=`rgb(${level},${level},${level})`;
+      g.beginPath();g.ellipse(px,py,patch*.065,patch*.035,angle,0,Math.PI*2);g.fill();
+    }
+    e.fillStyle='#000000';e.fillRect(x,0,patch,patch);e.fillRect(x,x,patch,patch);
     const emissiveMap = new THREE.CanvasTexture(glow); emissiveMap.colorSpace = THREE.SRGBColorSpace;
-    m = new THREE.MeshLambertMaterial({map, vertexColors:true, emissiveMap, emissive:0xffffff, emissiveIntensity:0});
+    m = new THREE.MeshLambertMaterial({map, vertexColors:true, alphaTest:.45, emissiveMap, emissive:0xffffff, emissiveIntensity:0});
     m.name = 'nhaken_atlas'; materials.set(size, m);
+    soffitFill(m);
   }
   if (k.world.facadeMats && !k.world.facadeMats.includes(m)) k.world.facadeMats.push(m);
   return m;
@@ -47,30 +94,30 @@ export function nhakenLens(k) {
   return lens;
 }
 
-// Worker packets carry only serializable materials. Rebind this module's two
-// lenses to the existing city lamp material before the normal static merge.
+// Worker packets carry serializable materials. Fold the two lens surfaces into
+// this pavilion's atlas, never into a remote globe with an unrelated cull bound.
 export function bindNhakenSharedMaterials(meshes, world, scene) {
-  if (!world.sharedMats?.lampGlow) return;
+  const target = meshes.find(m => m.name === 'lmp_nhaken_nhaken_floor');
+  if (!target) return;
+  // MaterialLoader intentionally serializes data only, so install the same
+  // ceiling contribution on the hydrated material as on the local fallback.
+  // userData is serialized too; the function itself is the authoritative guard.
+  if (target.material.customProgramCacheKey() !== 'nhaken-soffit-fill-v1') {
+    delete target.material.userData.nhakenSoffit;
+    soffitFill(target.material);
+  }
   for (const m of meshes) if (m.name === 'lmp_nhaken_nhaken_glow') {
-    m.material = world.sharedMats.lampGlow;
-    m.geometry.deleteAttribute('color');
-    // Existing park globes already use this material. Append only our lenses
-    // to their static geometry, preserving that object's local transform.
-    const candidates=[];
-    scene?.updateMatrixWorld(true);
-    scene?.traverse(o=>{if(o!==m&&o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.material===m.material&&o.geometry?.attributes.uv){
-      let dynamic=false;for(let p=o;p;p=p.parent)if(p.userData.dyn)dynamic=true;
-      if(!dynamic){o.geometry.computeBoundingSphere();const centre=o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);
-        candidates.push([centre.distanceTo(new THREE.Vector3(475,2,-153)),o]);}
-    }});
-    candidates.sort((a,b)=>a[0]-b[0]);
-    const target=candidates[0]?.[1];
-    if(target){
-      const a=target.geometry.index?target.geometry.toNonIndexed():target.geometry.clone();
-      const b=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();
-      a.deleteAttribute('color');b.applyMatrix4(target.matrixWorld.clone().invert());
-      const combined=mergeGeometries([a,b]);a.dispose();b.dispose();
-      if(combined){combined.computeBoundingSphere();target.geometry=combined;meshes.splice(meshes.indexOf(m),1);}
+    target.updateWorldMatrix(true, false); m.updateWorldMatrix(true, false);
+    const a=target.geometry.index?target.geometry.toNonIndexed():target.geometry.clone();
+    const b=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();
+    b.applyMatrix4(target.matrixWorld.clone().invert().multiply(m.matrixWorld));
+    const uv = b.attributes.uv, [u,v] = NHAKEN_SWATCH.lens;
+    for (let i=0;i<uv.count;i++) uv.setXY(i,u,v);
+    const combined=mergeGeometries([a,b]);a.dispose();b.dispose();
+    if(combined){
+      combined.computeBoundingSphere();target.geometry=combined;
+      m.removeFromParent();
+      const index=meshes.indexOf(m);if(index>=0)meshes.splice(index,1);
     }
   }
 }
