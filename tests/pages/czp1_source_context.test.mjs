@@ -1,7 +1,7 @@
 await import('../net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
-const {classifySourceText}=await import('../../tools/source_text_context.mjs');
+const {classifySourceText,createSourceModules}=await import('../../tools/source_text_context.mjs');
 const {compileRules,checkContent}=await import('../../tools/build_pages.mjs');
 const {scanBrandText}=await import('../../tools/ci_brand_grep.mjs');
 const {BRAND_WATCH}=await import('../../js/brands.js');
@@ -169,4 +169,43 @@ test('CZP1 element iteration and unchanged DOM forwarding accept finite generic 
     assert.ok(scanBrandText('fixture.js',make(brand)).hits.length);
     assert.ok(refusals(`let changing=${g};${make('changing')}changing=external;`).length);
   }
+});
+
+// RGCLEAN3hF fallback: injected calls keep every original refusal.
+const {readFileSync}=await import('node:fs');
+const {releaseText}=await import('../../tools/build_pages.mjs');
+const uiFile='js/lm/injected_fixture.js', uiTable='content/v2/ui/landmark_labels.json';
+const uiPrefix="import L from '../../content/v2/ui/landmark_labels.json' with {type:'json'};"
+  + "import {contentTable,loadContentTable,contentText,userText,uiUpper} from '../shared/ui_text.js';"
+  + "const T=contentTable(L,'content/v2/ui/landmark_labels.json');";
+function injectedPolicy(body,{prefix=uiPrefix,table=readFileSync(new URL('../../'+uiTable,import.meta.url),'utf8')}={}){
+  const source=prefix+body;
+  const modules=createSourceModules({list:()=>[uiFile],read:p=>p===uiFile?source:p===uiTable?table:null});
+  return checkContent(uiFile,releaseText(uiFile,source).check,{...rules,sourceModules:modules},source).errors;
+}
+for(const [name,body]of [
+  ['free literal',"export function paint(k){k.sign('UNREGISTERED SCHOOL TEXT');}"],
+  ['template literal','export function paint(k,text){k.sign(`SCHOOL ${text}`);}'],
+  ['concatenation',"export function paint(k,text){k.sign('SCHOOL '+text);}"],
+  ['unregistered id',"export function paint(k){k.sign(contentText(T,'missing-campus','vi'));}"],
+  ['brand literal',`export function paint(k){k.sign(${JSON.stringify(token)});}`],
+  ['computed member',"export function paint(k){k['sign'](contentText(T,'thcsnq','vi'));}"],
+  ['unregistered table',"export function paint(k){k.sign(contentText(OTHER,'thcsnq','vi'));}"],
+  ['mixed id set',"export function paint(k){const id=flag?'thcsnq':'missing-campus';k.sign(contentText(T,id,'vi'));}"],
+  ['unknown id',"export function paint(k,id){k.sign(contentText(T,id,'vi'));}"],
+  ['unknown language',"export function paint(k,lang){k.sign(contentText(T,'thcsnq',lang));}"],
+  ['raw subtitle',"export function paint(k,raw){k.sign(contentText(T,'thcsnq','vi'),{sub:raw});}"],
+  ['forged contentText',"function forged(t,id){return external;}export function paint(k){k.sign(forged(T,'thcsnq'));}"],
+  ['transformed UiText',"export function paint(k){k.sign(uiUpper(contentText(T,'thcsnq','vi')));}"],
+  ['mutated table',"L.thcsnq.vi=external;export function paint(k){k.sign(contentText(T,'thcsnq','vi'));}"],
+  ['reassigned value',"let title=contentText(T,'thcsnq');title=external;export function paint(k){k.sign(title);}"],
+  ['options spread',"export function paint(k,style){k.sign(contentText(T,'thcsnq'),{...style,sub:contentText(T,'thcsnq','en')});}"],
+  ['other named API',"export function paint(k){k.banner(contentText(T,'thcsnq'));}"],
+])test('RGCLEAN3hF injected sign still refuses '+name,()=>assert.ok(injectedPolicy(body).length,body));
+test('RGCLEAN3hF injected sign refuses forged registration and one-language table',()=>{
+  const body="export function paint(k){k.sign(contentText(T,'thcsnq'));}";
+  assert.ok(injectedPolicy(body,{prefix:uiPrefix.replace("contentTable(L,", "contentTable({},")}).length);
+  assert.ok(injectedPolicy(body,{prefix:uiPrefix.replace(" with {type:'json'}",'')}).length);
+  assert.ok(injectedPolicy(body,{prefix:uiPrefix.replace('contentTable,','contentTable as register,').replace('=contentTable(', '=register(')}).length);
+  assert.ok(injectedPolicy(body,{table:JSON.stringify({thcsnq:{vi:'Local text'}})}).length);
 });
