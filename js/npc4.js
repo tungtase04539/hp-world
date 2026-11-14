@@ -1051,7 +1051,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         if(a.namedRef.board){a.namedRef.board.visible=!a.open&&a.camDist<20;a.namedRef.board.scale.set(3.6,.9,1);}
         a.namedRef.sprite.visible = a.open && a.camDist < 12;
         a.namedRef.sprite.scale.set(3.6, .9, 1);
-        a.namedRef.sprite.position.y = a.y + 2.2;
+        a.namedRef.sprite.position.set(a.sit ? a.x : (a.namedRef.data.storyAnchor?.x ?? a.namedRef.sprite.position.x), a.y + 2.2, a.sit ? a.z : (a.namedRef.data.storyAnchor?.z ?? a.namedRef.sprite.position.z));
       }
       if (a.model) a.model.visible = false;
       if (lod === 'hidden' && (a.rig || a.model)) releaseActor(a, root);

@@ -149,10 +149,12 @@ for(const tier of [3,1])test(`Linh P2 tier ${tier}: named seat, 200 frames, anch
       const other=bench.teaSeat(opera,k,3);h.c.seatNamed('linh_sang',other);
       for(let i=0;i<200;i++){h.c.update(1/30,17+k*10+i/30,player,8,camera);await flush();}
       assert.ok(Math.hypot(a.x-other.x,a.z-other.z)<.01);assert.equal(a.yaw,other.yaw);
+      assert.deepEqual(h.n.sprite.position.toArray(),[a.x,a.y+2.2,a.z],'seated label follows actor rather than staging anchor');
       checkPose(measureSeat(a.model,other,3),other,3,true);
     }
     h.c.seatNamed('linh_sang',null);h.c.update(.1,50,player,8,camera);
     assert.deepEqual([a.x,a.z,a.sit],[20.1,68.57,false]);assert.equal(Object.hasOwn(h.n.data,'storySeat'),false);
+    assert.deepEqual(h.n.sprite.position.toArray(),[a.x,a.y+2.2,a.z],'standing label returns to staging anchor');
     h.c.setEnabled(false);const position=h.n.rig.group.position.clone(),rotation=h.n.rig.group.quaternion.clone();
     h.c.seatNamed('linh_sang',seat);h.n.rig.group.updateMatrixWorld(true);
     const hip=h.n.rig.mesh.skeleton.bones.find(b=>b.name==='hips');assert.ok(Math.abs(hip.getWorldPosition(new THREE.Vector3()).y-3.50)<.05);
@@ -184,7 +186,7 @@ test('applyPose measures the ground before overwriting player state and passes s
   const source=fs.readFileSync(new URL('../js/main.js',import.meta.url),'utf8'),from=source.indexOf('function applyPose(p) {'),to=source.indexOf('\nfunction clearPose()',from);
   assert.ok(from>=0&&to>from);
   const calls=[],pState={pos:new THREE.Vector3(8,9,10)},player={group:new THREE.Group(),sit:(...args)=>calls.push(args),ride(){}};
-  const run=new Function('surfaceY','pState','player','seatFromPose',`let _poseOwnY=false,_poseActive=false;${source.slice(from,to)};return applyPose;`)(
+  const run=new Function('footSurfaceY','pState','player','seatFromPose',`let _poseOwnY=false,_poseActive=false;${source.slice(from,to)};return applyPose;`)(
     (x,z,y)=>{assert.deepEqual(pState.pos.toArray(),[8,9,10]);assert.ok(Math.abs(y-3.42)<1e-8);return 3;},pState,player,bench.seatFromPose);
   run({...bench.seatPose(opera,0,3),sit:true});assert.deepEqual(calls,[[true,{seatTop:.42}]]);
 });
@@ -237,10 +239,9 @@ test('fixture provenance has four pinned real GLB hashes and all requested clip 
   }
 });
 
-// Keep the native integration blocker visible: the real opera pavement is
-// .25 m above the terrain used to build these shared, immutable benches.
+// Native opera contact: props and poses share the rendered pavement height.
 const contact=JSON.parse(fs.readFileSync(new URL('./fixtures/linhseat/opera_contact.json',import.meta.url)));
-test('LINHSEAT real opera pavement: N1 soles meet the visible surface',{todo:'LINHSEATFU: unify opera-tea ground (0.25 m)'},async()=>{
+test('LINHSEAT real opera pavement: N1 soles meet the visible surface',async()=>{
   const rig=makeN1Player();try{
     await rig.ready;const seat=bench.teaSeat(opera,0,contact.tableGround),p=bench.seatPose(opera,0,contact.tableGround);
     rig.group.position.set(p.x,p.y,p.z);rig.group.rotation.y=p.yaw;rig.sit(true,seat);tick(rig);
@@ -248,7 +249,7 @@ test('LINHSEAT real opera pavement: N1 soles meet the visible surface',{todo:'LI
     assert.ok(Math.abs(m.lowestFoot-contact.playerFootSurface)<.05,`LINHSEAT visible pavement: N1 foot=${m.lowestFoot.toFixed(3)}, surface=${contact.playerFootSurface.toFixed(3)}`);
   }finally{rig.disposeN1();}
 });
-test('LINHSEAT real opera pavement: Linh hips meet the rendered stool',{todo:'LINHSEATFU: unify opera-tea ground (0.25 m)'},async()=>{
+test('LINHSEAT real opera pavement: Linh hips meet the rendered stool',async()=>{
   const h=await linhController(3,contact.tableGround,contact.linhFootSurface),seat=bench.teaSeat(opera,3,contact.tableGround),player=bench.seatPose(opera,0,contact.tableGround);
   try{
     h.c.seatNamed('linh_sang',seat);for(let i=0;i<200;i++){h.c.update(1/30,10+i/30,player,8,{x:seat.x+2,z:seat.z+2});await flush();}
