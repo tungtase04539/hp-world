@@ -1,5 +1,10 @@
 ## 2026-11-14 GSAMPFFUF — giữ mặt phố và chứng cứ sampler
 
+- GSAMPFFUF2c (14/11): tiếp tục từ f5158bba0, gộp noibo 02a93d0a0; giữ fallback `two-bank-legacy`. RING 106/106 pin mỗi sector khớp; các trường ngoài toolShas giữ nguyên noibo. AO dùng baker Node/worker_threads có sẵn, không phải thiếu Python.
+- CPU T2 đủ 9 cửa sổ xen kẽ, mỗi cửa sổ 180 mẫu: p50 median 44.50 → 45.30 ms (+1.80%), BASE-repeat +6.97%; tập program key union giống nhau. Gate paired/p95 vẫn FAIL; không đổi kết quả thô thành PASS vì nhiễu.
+- Selected continuation: `TEST_SELECT pass=5851 fail=1160 files=757 ms=2937225 skip=65`; BASE complete=False, diagnostic cần xét tiếp=74. Ảnh forced-bank=1 T1 vẫn mất tầng; chưa đủ đối chứng repeat/Metal, giữ NO-GO. Báo cáo mới: `docs/GSAMP_REPORT.md`, chứng cứ `jobs-out/GSAMPFFUF2c/`.
+- Noibo tiếp tục đổi residency/RING/AO sau snapshot kiểm chứng; tích hợp đầu mới phải giữ cả hai nguồn và sinh lại pin/AO qua owner, không ghi đè sector mới bằng snapshot cũ.
+
 - `LINK_STATUS` và layer nằm trong bank chưa chứng minh mesh thay thế giữ đủ chiều cao/mặt tiền. GSAMPFFUF giữ nhà legacy khi bank được chọn bằng 2 (`two-bank-legacy`), kể cả QA ép bank=2 trên GPU có nhiều texture unit. Profile/tier giữ nguyên; bank=1/4 vẫn chạy kits. Nguyên nhân hình ảnh của đường hai bank chưa được chứng minh; đây là phương án dự phòng an toàn đã được chủ dự án cho phép.
 - Trước khi che legacy, registry mesh đã publish phải có facade đủ chiều cao shell, tam giác thực sự được vẽ, phủ mặt tiền chính và đủ cặp `albedoA`/`nrao`. Mái, gable, emit hoặc đỉnh không được index không chứng minh chiều cao facade. Các plane lấp ô cửa LOD0 đã publish được tính vào độ phủ; chia dải kiểm tra tại giao điểm cạnh để phát hiện lỗ ở giữa. LOD trung gian không hợp lệ được xử lý như chưa có; không để mục tiêu fade cũ chặn LOD chi tiết hợp lệ.
 - Mọi ảnh street phải có kit queue=0, hết fade, không lỗi/mất context trước và sau PNG. Probe ghi generation publish và worker requests để từ chối ảnh thay đổi trong lúc chụp. Chờ street có timeout riêng; timeout vẫn là lỗi coverage. CPU dùng 180 mẫu rendered-frame, xen kẽ BASE/new/BASE repeat; so tập program key thay vì số entry cache.
