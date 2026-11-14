@@ -2730,6 +2730,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 126. **15/11: 13 lát RGCLEAN3b…n kẹt contract 30′ dù RGCLEAN3a đã gộp** — đặc tả đòi REQUIRES docs/RGCLEAN3a_REPORT.md :: ^STATUS: GO, nhưng advreview gộp a theo
     luật "cải thiện một phần" nên báo cáo vẫn NO-GO. Luật: tiền đề giữa các việc dùng REQUIRES_LOG ^NOIBO_MERGED <tag>[cFUB0-9]*s (+ dấu nội dung tệp cụ thể),
     KHÔNG dùng STATUS: GO của báo cáo việc trước; khi gộp việc tiền đề, quét ngay "STALL contract" của các việc sau.
+127. **15/11: GFX2FIXbFU chạy trên bản chụp noibo CŨ dù AFTER (^NOIBO_MERGED GFX2FIXb) đã thoả** — `mac-kit/macq.mjs reviewedBase` cache
+    120 s theo TÊN nhánh ⇒ việc nhận trong 120 s sau một lần gộp lấy SHA trước gộp; việc chạy 2 giờ rồi viết báo cáo cụt "thiếu tiền đề". Sửa: rev-parse đầu
+    nhánh mỗi lần (rẻ), cache kết quả soát theo SHA thật. Tự phát hiện: báo cáo NO-GO kiểu "precondition missing" ⇒ so baseSha trong mac-kit/state/<ID>/request.json
+    với noibo lúc nhận; việc găng (RGBUILD2…) nhận ngay sau DEPS_OK nên rủi ro cao nhất.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
