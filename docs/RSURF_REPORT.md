@@ -58,10 +58,10 @@ A5 audit 932 key = 732 OWN + mọi cell của cả bốn inventory R1 (272 port 
 
 Inventory R0: 456 bridge edges / 443 ways; supported 427 edges / 415 ways, trong đó 184 h* edges; unsupported 29 edges / 28 ways. Trong 932 key audit, unique emitted deck ways 100 → 210. Không suy rằng các way ngoài key audit đã được build.
 
-RSURF_MS_PER_CELL surface=275 full=18003 max=18003 n=12 workers=1 (RSURFRFU: re-measured 2026-11-13 on merged surface.mjs with pinned CSV; supersedes historical missing-input timing notes below)
-RSURF_PEAK_RSS 1570 MiB (RSURFRFU: native process maxRSS, KiB/1024)
-RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=19.503/34.318/34.318/49.133 (RSURFRFU: 1.25 x re-measured full p95 x keys x 2 / 4 / 60000)
-RSURF_DET: PASS a6c1d9c0d462eff77e77e02c9efeb6868b5366b12841a463322415458fd25597
+RSURF_MS_PER_CELL surface=3929 full=18003 max=18003 n=12 workers=1 (RSURFB source cuối; full/max carried RSURFRFU vì chưa xong T+120)
+RSURF_PEAK_RSS 942.906 MiB (RSURFB: native maxRSS KiB/1024, max hai process)
+RSURF_PROJECTION nw=104 ne=183 sw=183 se=262 minutes_2runs_4cpu=19.503/34.318/34.318/49.133 (1.25 x carried full p95 x keys x 2 / 4 / 60000)
+RSURF_DET: PASS 576434c8c5b02c466a3e4701c257cb834c737f688be9b53cafc78a5d4abdf271
 
 12 key giữ đúng rule/key của báo cáo RSURF tại BASE: sparsest/median/densest A/B, hai bridge, hai partial-WORLD B, một empty, A adjacent median làm slot thứ 12 (timing-keys.json). Hai process độc lập có cùng surface SHA ở trên và cùng payload SHA e28b00afb05709495590594b81a816e1461b0828327b02f0f793e3a7c3c982e9; ports_final.json và ports_repeat.json byte-equal (bỏ root nếu cần). Payload determinism/deep schema hiện dùng full adapter rows rỗng, có nhãn inputMode trong JSON. Không thay thế benchmark nhà thật bằng fixture giả.
 
@@ -93,3 +93,93 @@ Tile ownership không chứng minh một cell có geometry ở seam; phải lấ
 ĐÍNH CHÍNH (RSURFRFU, 2026-11-13): thiếu đầu vào A5 đã được đóng bởi RSURFRFU — full p95 đo lại = 18003 ms (dòng RSURF_MS_PER_CELL ở trên); các câu "chưa đo được", "full=unavailable" và dòng STATUS NO-GO bên dưới là lịch sử của RSURFR, không còn hiệu lực.
 
 STATUS: NO-GO: A5 full-cell timing input missing (pinned Overture CSV or RSURF row/context partitions)
+
+## RSURFB (2026-11-14)
+
+BASE: `5af046468b67eb4ab6fc56a17b5fd9dea2fcc563`. Source surface SHA-256: `d585bba0c565fa13966bd1bc4b2c3d830b195ca2e8bc17f655c86e46e614049c` (BASE `b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34`). Chạy ngoại tuyến trong Linux hp-box; Ring O0 vẫn OFF. Không browser, GPU, network, cài gói hoặc tác tử con. Đây là bản bàn giao NO-GO, chưa đủ điều kiện mở R2cR2/R2dR2.
+
+Đã thêm profile toàn chuỗi cho E = bridge yes/layer>=2 hoặc viaduct, cache trên dữ liệu R0 đầy đủ; densify, anchor theo node ID, Dijkstra từ anchor/crossing, giới hạn lift 6%, clearance mục tiêu 5 m. Marker 98 tách mặt cầu khỏi sampler road; deck lấy mặt cao nhất trong coverage. Cầu Đá Đỏ giữ nguyên tên và đường primary 893200190 bên dưới. Supported layer<=1 giữ marker 99. Fallback approach lấy nguồn non-E ở anchor thiếu mặt đường; đã chạy qua water clipping nhưng audit cuối vẫn phát hiện lỗi, xem dưới.
+
+A0 file contracts và CSV ghim đều PASS (`requires.json`). Các REQUIRES_LOG là gate điều phối phía host, không có log trong snapshot một commit; không dựng marker giả. Cách hiểu giống RSEAM_REPORT tại BASE. A1 trước sửa: 39 pass/0 fail/0 skip; census bridge 456 edges = yes/L1 420, yes/L0 7, yes/L2 28, viaduct/L1 1; E=29 edges. Ba cell -1,22/-2,22/16,4 null với layer > 1. Canonical SHA của đủ 1316 cell BASE lưu trong `base_shas.json`. Failing-first detached BASE đỏ chính xác `-1,22;-2,22;16,4`, không lỗi import hoặc skip.
+
+Affected footprint A có 37 cell (không thêm strip-edge neighbour trong dữ liệu này), gồm ring A 15, ring B SW 2 và SE 20; `affected.json` giữ danh sách. Bảng phân bố dưới đây khớp scan đủ 1316 cell source cuối.
+
+| Quadrant | Tổng cell | A | A thuộc ring A | A thuộc ring B | Ngoài A |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| nw | 250 | 2 | 2 | 0 | 248 |
+| ne | 329 | 5 | 5 | 0 | 324 |
+| sw | 329 | 6 | 4 | 2 | 323 |
+| se | 408 | 24 | 4 | 20 | 384 |
+
+RSURFB_CELLS: A=37 nonNull=37/37 unchangedOutsideA=1279/1279 changedOutsideA=0 unsupported=0
+
+Scan source trước `3f10e31da53a0e7a65c832f02acb5a7050a3d1f1fd99dd8c0a95fff45b378eba`: nonNull=37/37, unchangedOutsideA=1279/1279, changedOutsideA=0, unsupported=0; BASE marker98=0 và BASE vertex trong A=0 (mọi A cell ban đầu null). Source đó có 24754 vertex marker98, 135 stacked dense-point samples (>=2 profile deck cao độ cách nhau hơn heightM), cùng 63 ordinary-water triangles. Vì vậy đã sửa clipping approach; các số vertex/stacked/water này là lịch sử, cần đọc `census_final.json` với đúng sourceSha256 để kết luận cuối.
+
+Có 32 diagnostic clearance-short được ghim đầy đủ trong fixture expected.json và `/work/evidence/clearance_short.json`: không kéo anchor, không hạ crossed road, không vượt grade để giấu khoảng thiếu. Không có Da Do 894916681/894916682 x 893200190 trong danh sách.
+| Elevated way | Crossed way | needM | gotM |
+| --- | --- | ---: | ---: |
+| 384313746 | 885742739 | 4.980000 | 3.265667 |
+| 384313748 | 885742739 | 4.980000 | 3.755273 |
+| 489509757 | 1525176094 | 5.000000 | 3.508553 |
+| 489509757 | 1525176094 | 5.000000 | 3.506691 |
+| 489509764 | 1525176094 | 5.000000 | 2.809922 |
+| 489509764 | 1525176094 | 5.000000 | 2.810285 |
+| 489509764 | 1525176087 | 5.000000 | 4.902310 |
+| 489509764 | 1525176087 | 5.000000 | 4.903275 |
+| 1237288470 | 1002323176 | 5.020000 | 3.264466 |
+| 1237288474 | 1219434899 | 5.008000 | 3.537104 |
+| 1237288475 | 1002323174 | 5.020000 | 3.168430 |
+| 1237288475 | 1057817501 | 5.020000 | 4.238519 |
+| 1237288475 | 1057817501 | 5.020000 | 4.239493 |
+| 1237288475 | 1096870239 | 5.020000 | 4.961362 |
+| 1237288475 | 1096870239 | 5.020000 | 4.964347 |
+| 1237288475 | 1219434899 | 5.008000 | 3.581432 |
+| 1343030525 | 1343030524 | 5.000000 | 3.162621 |
+| 1343030527 | 1343030524 | 5.000000 | 3.684036 |
+| 1343030527 | 1343030528 | 5.000000 | 1.414841 |
+| 1414908283 | 1343030528 | 5.000000 | 0.403234 |
+| 384313786 | 384313777 | 5.000000 | 4.097986 |
+| 384313786 | 384313777 | 5.000000 | 4.092926 |
+| 384313786 | 1184396848 | 5.000000 | 3.789596 |
+| 384313786 | 1184396848 | 5.000000 | 3.786755 |
+| 384313786 | 743223163 | 5.000000 | 2.412772 |
+| 384313786 | 743223163 | 5.000000 | 2.411922 |
+| 384313788 | 743223163 | 5.000000 | 2.591459 |
+| 384313788 | 743223163 | 5.000000 | 2.593096 |
+| 384313788 | 1184396848 | 5.000000 | 3.970372 |
+| 384313788 | 1184396848 | 5.000000 | 3.973481 |
+| 384313788 | 384313777 | 5.000000 | 4.283369 |
+| 384313788 | 384313777 | 5.000000 | 4.286280 |
+ Geometry này chỉ là gray-box không có surveyed heights/navigation rise; deck top-most có giới hạn khi nhiều tầng.
+
+RING_SEAM_REPIN: 4/4 onlySha=true det=78bc25cef57982569643801015a1698c7e3dbb263ce494d750a00b7416555002
+
+TASK 6: 157 lần thay SHA = 4 top-level + 153 non-null cell records; base sidecar giữ nguyên. Không sidecar cell nào thuộc A. Hai lần generate final-source đều exit 0, --check exit 0; từng run1/<q>.json byte-identical run2 và repo (`seam_byte_parity.json`). RSEAM.md chỉ đổi current computed source SHA-256.
+
+RING_B_REPIN: nw,ne
+
+TASK 7: NW 104 và NE 183 ownedKeys không giao A. Chỉ thay hex SHA theo fixpoint trong sector/seams JSON; payload NW/NE giữ nguyên, tests không có literal cần thay. Các job NW/NE sau này dựa trên source cũ phải re-pin tương tự; SW/SE phải regenerate trong R2cR2/R2dR2 sau khi sửa các gate còn fail.
+
+A2 source cuối: 46 pass/1 fail/0 skip (`A2_release.tap`, exit 1). Lỗi `RSURFB whole affected census has decks, bounded grade, continuous boundaries and exact short list`: cell `3,6 ordinary water audit`, actual 3, expected 0. Test dừng census tại cell này nên không tuyên bố các assertion phía sau đã được chứng minh source cuối. Test non-null, fixture/full hash, Da Do, probe BASE, synthetic trapezoid/degenerate và crossing đạt. Regression cũ 218/0/0 thuộc source trước water fix; lượt cuối và selector được ghi riêng khi hoàn tất.
+
+A4: partitionRing đã chạy trên CSV ghim trong withDarwinResourceAdapter. Full-cell benchmark chưa xong tại T+120 nên full=18003 max=18003 được carry đúng ngoại lệ RSURFRFU. Hai process source cuối có p95 surface 3928.646/3335.464 ms; dòng chính lấy ceil số chậm hơn. 12-key + A có 48 key union, map canonical SHA bằng nhau; đây là surface offline, không phải FPS/GPU hoặc runtime fit.
+
+A6: protected paths, js/mapdata.js, runtime importer và Ring OFF được kiểm bằng diff/sha. Native build_pages BASE và CLI đều timeout 180 s, nên exact Pages file parity chưa chứng minh: FAIL. Không sửa build tool/manifest để bỏ gate.
+
+A7: chỉ chạy regression được giao và selected suite. Raw selector yêu cầu FULL do fixture expected.json được nhiều test đọc; full suite bị cấm. Dùng union reach/modesOf/stemHits của selector, rồi --files-from CLI --run: full=false, candidate 140 files/BASE 139 files. Quyết định raw và danh sách scoped giữ trong selection*.json; không thay selector. Các test lỗi có sẵn chỉ được gọi inherited khi đối chiếu cùng tên + error với BASE. Các lượt chưa xong không tính PASS.
+
+Bài học: source hash re-pin không thay được audit geometry; fallback approach cũng phải tuân quy tắc nước. Feature stop T+140 bị vượt khi sửa lỗi phát hiện trong xác minh; báo cáo T+170 cũng bị trễ. Không có owner FPS/visual approval hoặc runtime-fit claim. Chi tiết TASK/A0-A8, command/exit và bằng chứng: `/work/evidence/self_review.md`; báo cáo ngoài repo `/work/evidence/RSURFB_REPORT.md`.
+
+RSURFB_ELEVATED_MS -1,22=328 16,4=3463
+
+Audit source cuối: BASE marker98=0, BASE vertices trong A=0; final marker98=24754, vertices trong A=206833; stacked samples=135 theo định nghĩa ở trên; approach records=24; ordinary roadOverWater=6 (FAIL: 3,6=3, 3,7=3). Đủ ground+roads ở 37/37 A cell; 32 clearance-short records. Chi tiết source-hash ràng buộc trong census_final.json, profiles/stacked JSON gzip.
+
+A7 final explicit: 218 tests, 217 pass/1 fail/0 skip, exit 1; lỗi mới cùng ordinary-water assertion tại 3,6. NW/NE và các test cũ đều đạt.
+
+Native Pages candidate --commit HEAD --json exit 124; BASE exit124. Path-filter parity bằng compileRules/selectFiles giữ added=[], removed=[], changedSelected=[]; không thay thế native file-plan gate.
+
+Selector final chưa có dòng tổng TEST_SELECT hoàn tất; đã dừng có chủ đích gần hard deadline (exit128), không tính PASS. Không tuyên bố toàn bộ inherited-failure parity.
+
+Selector base cũng dừng có chủ đích gần hard deadline; không có tổng hoàn tất, không tính PASS. Hai partial logs được giữ, toàn bộ inherited-failure parity chưa chứng minh. Không tuyên bố toàn bộ inherited-failure parity.
+
+STATUS: NO-GO: final A2 ordinary-water audit fails; Pages parity unproven; verification deadlines exceeded

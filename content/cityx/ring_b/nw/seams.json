@@ -9,10 +9,10 @@
   },
   "sources": {
     "sidecarPath": "content/cityx/ring_seam/nw.json",
-    "sidecarSha256": "b794049a11af2fc10c8b50df24addfebfc2e3028afd7bfb6285ceaae14397bf0",
+    "sidecarSha256": "4d3e5c0f2c446700e76eaf7a2921778e6cc7c4b913997039dc00e35fbe9e3f4f",
     "r1SeamsPath": "content/cityx/ring_a/nw/seams.json",
     "r1SeamsSha256": "2465403621b57488b17c2720b1cfbb841512512e60e8c314e22ea5d011ca19ca",
-    "surfaceSha256": "b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34"
+    "surfaceSha256": "d585bba0c565fa13966bd1bc4b2c3d830b195ca2e8bc17f655c86e46e614049c"
   },
   "obligations": [
     {

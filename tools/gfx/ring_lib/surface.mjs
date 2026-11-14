@@ -29,16 +29,25 @@ export const RING_SEAM_TOLERANCE=Object.freeze({
   heightM:0.03+float32Quantum,
   derivation:'endpoint = roadnet vkey 1/20 m + R0 0.1 m grid; height = gen_cityx band lift 0.03 m + float32 quantum 2^(floor(log2(10900))-23) m'
 });
+export const RING_DECK_RULE=Object.freeze({
+  clearM:5,
+  maxGrade:0.06,
+  derivation:'road top to deck top = TCVN 4.75 m clearance + 0.25 m margin; ramp lift grade <= 6 percent (gray-box, not surveyed heights)'
+});
+const ELEVATED_MARKER=98;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const terrainStates=new WeakMap(),cellDecks=new WeakMap(),decodedMeshes=new WeakMap();
+const subsets=new WeakMap(),elevatedProfiles=new WeakMap(),deckFootprints=new WeakMap();
 const loaded=new Map();
 function inputs(ringData,r0){
-  if(r0)return {roads:r0.roads??{roads:[],alleys:[],areas:[]},graph:r0.graph??{edges:[]},water:r0.water??{polygons:[]},features:r0.features??{landuse:[],poi:[]}};
+  if(r0){if(!subsets.has(r0))subsets.set(r0,{roads:r0.roads??{roads:[],alleys:[],areas:[]},graph:r0.graph??{edges:[]},water:r0.water??{polygons:[]},features:r0.features??{landuse:[],poi:[]}});return subsets.get(r0);}
   const dir=path.resolve(ringData);if(!loaded.has(dir))loaded.set(dir,Object.fromEntries(['roads','graph','water','features'].map(k=>[k,readRing(dir,k)])));return loaded.get(dir);
 }
 const graphRoad=({w,pts,c,hw,ow})=>({id:w,pts,c:'pstrwh'.includes(c)&&c.length===1?c:c?.startsWith('h')?'h':'r',hw,traffic:{oneway:ow}});
 const bridgeEdges=data=>(data.graph.edges??[]).filter(e=>e.br==='yes'||e.br==='viaduct');
 const supported=e=>e.br==='yes'&&(e.layer??0)<=1;
+const elevated=e=>e.br==='viaduct'||e.br==='yes'&&(e.layer??0)>=2;
+const finitePoints=e=>Array.isArray(e.pts)&&e.pts.length>0&&e.pts.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]));
 /** Classify the four R1 port shapes from R0, without changing either input. */
 export function portSurfaceKind(port,{ringData='tools/data/ring',r0}={}){
   if(port.bridge)return 'deck';
@@ -76,6 +85,87 @@ function deckPoints(e){
   const [x,z]=pts[0];return [[x-.025,z],[x+.025,z]];
 }
 function footprint(edges,sidewalk=false){return makeDeckIndex(edges.map(e=>({kind:'deck',w:2*(roadHW(graphRoad(e))+(sidewalk?sidewalkW(graphRoad(e)):0)),pts:deckPoints(e).map(([x,z])=>[x,z,0])})));}
+
+const roadRank=r=>({p:5,s:4,t:3,r:2,w:1,h:0}[r.c]??2);
+const stripBase=(terrain,r,x,z)=>Math.max(terrain.height(x,z),2)+ROAD_TOP+.004*roadRank(r);
+// Endpoint ids join chains; coincident points without a shared R0 node do not.
+const nodeId=(e,seq,end)=>e[end]===undefined?`edge:${seq}:${end}`:`node:${e[end]}`;
+function planCross(a,b,c,d){
+  const ux=b[0]-a[0],uz=b[1]-a[1],vx=d[0]-c[0],vz=d[1]-c[1],den=ux*vz-uz*vx;
+  if(Math.abs(den)<1e-10)return null;
+  const t=((c[0]-a[0])*vz-(c[1]-a[1])*vx)/den,u=((c[0]-a[0])*uz-(c[1]-a[1])*ux)/den;
+  if(t< -1e-9||t>1+1e-9||u< -1e-9||u>1+1e-9)return null;
+  const along=Math.max(0,Math.min(1,t));return {t:along,p:[a[0]+ux*along,a[1]+uz*along]};
+}
+// Multi-source Dijkstra also accepts negative initial distances: all graph
+// weights remain non-negative. Seeding -need/G yields the clearance envelope
+// max_i(need_i-G*d_i) with a single traversal, rather than one per crossing.
+function distances(nodes,seeds){
+  const result=new Float64Array(nodes.length).fill(Infinity),heap=[];
+  const less=(a,b)=>a[0]<b[0]||a[0]===b[0]&&a[1]<b[1];
+  const push=item=>{let i=heap.length;heap.push(item);while(i){const p=(i-1)>>1;if(!less(item,heap[p]))break;heap[i]=heap[p];i=p;}heap[i]=item;};
+  const pop=()=>{const first=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let j=i*2+1;if(j+1<heap.length&&less(heap[j+1],heap[j]))j++;if(!less(heap[j],last))break;heap[i]=heap[j];i=j;}heap[i]=last;}return first;};
+  for(const [id,d]of seeds)if(d<result[id]){result[id]=d;push([d,id]);}
+  while(heap.length){const [d,id]=pop();if(d!==result[id])continue;for(const [next,length]of nodes[id].links){const value=d+length;if(value<result[next]){result[next]=value;push([value,next]);}}}
+  return result;
+}
+function chainProfiles(data,terrain){
+  let byHeight=elevatedProfiles.get(data);if(!byHeight)elevatedProfiles.set(data,byHeight=new WeakMap());
+  if(byHeight.has(terrain.height))return byHeight.get(terrain.height);
+  const edges=data.graph.edges??[],E=edges.filter(e=>elevated(e)&&finitePoints(e)),ids=new Set(E.map(e=>e.w)),nodes=[],endpoints=new Map(),fullDegree=new Map(),shared=new Map();
+  edges.forEach((e,seq)=>{for(const end of ['a','b']){const id=nodeId(e,seq,end);fullDegree.set(id,(fullDegree.get(id)??0)+1);if(!elevated(e)){if(!shared.has(id))shared.set(id,new Set());shared.get(id).add(e.w);}}});
+  const endpoint=(id,p)=>{if(!endpoints.has(id)){endpoints.set(id,nodes.length);nodes.push({p,links:[]});}return endpoints.get(id);};
+  const candidates=[],grid=new Grid(64);
+  const add=(e,r,id)=>{if(!finitePoints(e))return;for(let i=1;i<e.pts.length;i++){const a=e.pts[i-1],b=e.pts[i];if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-8)continue;const index=candidates.length;candidates.push({a,b,r,id});grid.insert(index,bbox([a,b]));}};
+  for(const e of edges)if(!elevated(e))add(e,graphRoad(e),e.w);
+  for(const r of data.roads.roads)if(!ids.has(r.id))add(r,r,r.id);
+  for(const r of data.roads.alleys)if(!ids.has(r.id))add(r,{...r,c:'h'},r.id);
+  const profiles=[],crossings=[],G=RING_DECK_RULE.maxGrade;
+  for(const e of E){
+    const seq=edges.indexOf(e),r=graphRoad(e),points=dense(deckPoints(e)),path=[],seen=new Set(),cross=[];
+    const sharedPoint=(id,p)=>['a','b'].some((end,i)=>shared.get(nodeId(e,seq,end))?.has(id)&&Math.hypot(p[0]-points[i?points.length-1:0][0],p[1]-points[i?points.length-1:0][1])<1e-6);
+    const entries=points.map((p,i)=>({t:0,p,endpoint:i===0?'a':i===points.length-1?'b':null,cross:[]}));
+    // Insert exact crossings into the dense graph so a clearance peak cannot
+    // fall between samples and lose up to half a 3 m step of ramp height.
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],hits=[];
+      grid.query(bbox([a,b]),index=>{const c=candidates[index],hit=planCross(a,b,c.a,c.b);if(!hit||sharedPoint(c.id,hit.p))return;
+        const token=c.id+':'+hit.p.map(v=>Math.round(v*1e6)).join(',');if(seen.has(token))return;seen.add(token);
+        const item={wayId:e.w,crossWayId:c.id,point:hit.p,needM:stripBase(terrain,c.r,...hit.p)+RING_DECK_RULE.clearM-stripBase(terrain,r,...hit.p)};
+        hits.push({...hit,item});
+      });
+      hits.sort((a,b)=>a.t-b.t||a.item.crossWayId-b.item.crossWayId);
+      const cuts=[entries[i-1],...hits.map(h=>({t:h.t,p:h.p,cross:[h.item]})),{...entries[i],t:1}];
+      for(const cut of cuts){let last=path.at(-1);if(last&&Math.hypot(last.p[0]-cut.p[0],last.p[1]-cut.p[1])<1e-7){last.cross.push(...cut.cross);if(cut.endpoint)last.endpoint=cut.endpoint;continue;}path.push({...cut,cross:[...cut.cross]});}
+    }
+    for(const p of path){p.id=p.endpoint?endpoint(nodeId(e,seq,p.endpoint),p.p):nodes.length;if(!p.endpoint)nodes.push({p:p.p,links:[]});
+      for(const c of p.cross){c.node=p.id;cross.push(c);crossings.push(c);}}
+    for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],length=Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1]);nodes[a.id].links.push([b.id,length]);nodes[b.id].links.push([a.id,length]);}
+    profiles.push({edge:e,seq,r,path,cross});
+  }
+  const anchors=[...endpoints].filter(([id])=>shared.has(id)||fullDegree.get(id)===1).map(([,id])=>[id,0]);
+  const dA=distances(nodes,anchors),dCross=distances(nodes,crossings.map(c=>[c.node,-c.needM/G]));
+  for(const p of profiles){const floor=p.edge.br==='yes'?Math.max(0,(p.edge.layer-1)*RING_DECK_RULE.clearM):0;
+    const lift=id=>Math.max(0,Math.min(G*dA[id],Math.max(floor,-G*dCross[id])));
+    p.pts=p.path.map(({p:[x,z],id})=>[x,z,stripBase(terrain,p.r,x,z)+lift(id)]);
+    p.short=p.cross.filter(c=>lift(c.node)<c.needM-RING_SEAM_TOLERANCE.heightM).map(c=>({reason:'clearance-short',wayId:c.wayId,crossWayId:c.crossWayId,needM:c.needM,gotM:lift(c.node)}));
+  }
+  byHeight.set(terrain.height,profiles);return profiles;
+}
+function elevatedStrip(profile){
+  const {r,pts}=profile,half=roadHW(r),g={position:[],normal:[],uv:[],aSurf:[],aZeb:[],index:[]};
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<1e-7)continue;
+    const ux=dx/len,uz=dz/len,nx=-uz*half,nz=ux*half,pad=.001,base=g.position.length/3,grade=(b[2]-a[2])/len,norm=Math.hypot(grade,1);
+    for(const [x,z,y]of [[a[0]-ux*pad+nx,a[1]-uz*pad+nz,a[2]],[b[0]+ux*pad+nx,b[1]+uz*pad+nz,b[2]],[b[0]+ux*pad-nx,b[1]+uz*pad-nz,b[2]],[a[0]-ux*pad-nx,a[1]-uz*pad-nz,a[2]]]){
+      g.position.push(x,y,z);g.normal.push(-grade*ux/norm,1/norm,-grade*uz/norm);g.uv.push(x/4,z/4);g.aSurf.push(r.c==='h'?1:0,0,half,ELEVATED_MARKER);g.aZeb.push(-1e4,1e4);
+    }g.index.push(base,base+1,base+2,base,base+2,base+3);
+  }return g.index.length?g:null;
+}
+function allDeckFootprints(data){
+  if(!deckFootprints.has(data))deckFootprints.set(data,footprint(bridgeEdges(data).filter(e=>finitePoints(e)&&(supported(e)||elevated(e)))));
+  return deckFootprints.get(data);
+}
 
 /** The partition environment and water flags use the exact R0/terrain exports.
  * deckTop is lazy: its makeDeckIndex profiles come from emitted road triangles.
@@ -233,20 +323,24 @@ function corridorIndex(ways,sidewalk=false){
   return makeDeckIndex(ways.map(r=>({kind:'deck',w:2*(roadHW(r)+(sidewalk?sidewalkW(r):0)),pts:r.pts.map(([x,z])=>[x,z,0])})));
 }
 function buildSurface({key,terrain,data,haloM}){
-  const started=performance.now(),box=keyBox(key),halo=keyBox(key,haloM),edges=select(bridgeEdges(data),halo),good=edges.filter(supported),bad=edges.filter(e=>!supported(e));
+  const started=performance.now(),box=keyBox(key),halo=keyBox(key,haloM),bridges=bridgeEdges(data),edges=select(bridges.filter(finitePoints),halo),good=edges.filter(supported);
   const diagnostics={terrainWetShare:0,osmWetShare:0,outsideWorldShare:0,fallbacks:[],roadOverWater:0,decks:[],ms:0};
   const unsupported=[];const reject=(e,reason)=>{if(touches(e.pts,box)&&!unsupported.some(r=>r.wayId===e.w&&r.reason===reason))unsupported.push({wayId:e.w,reason});};
-  for(const e of bad)reject(e,e.br==='viaduct'?'viaduct':'layer > 1');
+  for(const e of bridges.filter(e=>!finitePoints(e))){
+    const pts=(e.pts??[]).filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]));
+    if(!pts.length)for(const id of [e.a,e.b]){const node=data.graph.nodes?.find(n=>n.id===id);if(Number.isFinite(node?.x)&&Number.isFinite(node?.z))pts.push([node.x,node.z]);}
+    reject({...e,pts},'degenerate');
+  }
   let samples=0;for(let x=box[0]+GRID/2;x<box[2];x+=GRID)for(let z=box[1]+GRID/2;z<box[3];z+=GRID){samples++;diagnostics.terrainWetShare+=+terrain.terrainWet(x,z);diagnostics.osmWetShare+=+terrain.osmWet(x,z);diagnostics.outsideWorldShare+=+terrain.outsideWorld(x,z);}
   for(const k of ['terrainWetShare','osmWetShare','outsideWorldShare'])diagnostics[k]/=samples;
   const finish=cell=>{diagnostics.ms=performance.now()-started;return {key,cell,unsupported:unsupported.sort((a,b)=>a.wayId-b.wayId||a.reason.localeCompare(b.reason)),diagnostics};};
   const state=terrainStates.get(terrain);
   if(unsupported.length){state?.decks.set(key,makeDeckIndex([]));return finish(null);}
-  const bridgeIds=new Set(edges.map(e=>e.w)),roadIds=new Set(data.roads.roads.map(r=>r.id)),graph=select(data.graph.edges,halo);
+  const bridgeIds=new Set(edges.map(e=>e.w)),elevatedIds=new Set(bridges.filter(elevated).map(e=>e.w)),roadIds=new Set(data.roads.roads.map(r=>r.id)),graph=select(data.graph.edges,halo);
   // R0 omits pieces already covered by core ROADS_DT. Its graph still holds
   // those full, authoritative ways, including their extensions into ring B.
   const graphOnly=graph.filter(e=>!e.br&&!/^h/.test(e.c)&&!roadIds.has(e.w)).map(graphRoad);
-  const roads=[...select(data.roads.roads,halo).filter(r=>!bridgeIds.has(r.id)),...graphOnly,...good.map(graphRoad)],alleys=select(data.roads.alleys,halo),areas=select(data.roads.areas,halo),coverage=footprint(good);
+  const roads=[...select(data.roads.roads,halo).filter(r=>!bridgeIds.has(r.id)&&!elevatedIds.has(r.id)),...graphOnly,...good.map(graphRoad)],alleys=select(data.roads.alleys,halo).filter(r=>!elevatedIds.has(r.id)),areas=select(data.roads.areas,halo),coverage=footprint(good);
   // The terrain river mask is intentionally coarse. A non-bridge R0 highway
   // present in BOTH the graph and the surface inventory, on OSM-dry land,
   // remains an authored surface. This does not change terrain, water flags,
@@ -259,6 +353,16 @@ function buildSurface({key,terrain,data,haloM}){
   const rectangles=deckRectangles(good),filtered=new Map();
   for(const [tile,t]of net.tiles)filtered.set(tile,{roads:surfaceMesh(t.roads,surfaceTerrain,coverage,diagnostics,rectangles,box)});
   let emitted=allTriangles({tiles:filtered}),topAt=triangleIndex(emitted);const profiles=[];
+  // An anchor can lie inside roadnet's core exclusion (R=1600). Supply its
+  // actual non-elevated R0 approach when the ordinary mesh has no hit there;
+  // do not move the anchor, lift the approach, or put E into the roadnet.
+  for(const p of chainProfiles(data,terrain))for(const [end,point]of [['a',p.pts[0]],['b',p.pts.at(-1)]]){
+    const [x,z]=point,id=p.edge[end];if(id===undefined||!within(x,z,box)||topAt(x,z)!==null)continue;
+    const approach=data.graph.edges.find(e=>!elevated(e)&&finitePoints(e)&&(e.a===id||e.b===id));if(!approach)continue;
+    const raw=deckStrip(approach,terrain);if(raw)for(const attribute of Object.keys(raw))raw[attribute]=Float64Array.from(raw[attribute]);
+    const strip=surfaceMesh(raw,surfaceTerrain,coverage,diagnostics,rectangles,box);if(strip){filtered.set(`anchor:${p.edge.w}:${id}:${end}`,{roads:strip});diagnostics.fallbacks.push({reason:'anchor-road-strip',wayId:approach.w,elevatedWayId:p.edge.w});}
+  }
+  emitted=allTriangles({tiles:filtered});topAt=triangleIndex(emitted);
   // Repair actual absent emission as well as cap-rounding misses before
   // constructing the deck index; supported decks never reject a whole cell.
   for(let i=0;i<good.length;i++){const e=good[i];if(dense(deckPoints(e)).some(([x,z])=>topAt(x,z)===null)){
@@ -272,6 +376,14 @@ function buildSurface({key,terrain,data,haloM}){
     // makeDeckIndex adds .11 for kind=deck; subtract exactly that library lift.
     profiles.push({kind:'deck',w,pts:pts.map(([x,z,y])=>[x,z,y-.11])});
   }
+  // Keep elevated geometry out of the roadnet, wet-road clipping, ordinary
+  // profiles and detailContext. Only the final roads mesh receives its strips.
+  const cellElevated=new Set(edges.filter(elevated));
+  for(const p of chainProfiles(data,terrain))if(cellElevated.has(p.edge)){
+    const strip=elevatedStrip(p);if(strip)filtered.set(`elev:${p.edge.w}:${p.seq}`,{roads:strip});
+    const w=2*roadHW(p.r);profiles.push({kind:'deck',w,pts:p.pts.map(([x,z,y])=>[x,z,y-.11])});
+    diagnostics.decks.push({wayId:p.edge.w,kind:'elevated',layer:p.edge.layer,w,pts:p.pts});diagnostics.fallbacks.push(...p.short);
+  }
   const deckIndex=makeDeckIndex(profiles);state?.decks.set(key,deckIndex);
   if(unsupported.length)return finish(null);
   const [x,z]=key.split(',').map(Number),cell={key,x,z,buildings:[],props:[],junctions:JSON.parse(JSON.stringify(net.junctions.filter(j=>within(j.x,j.z,box)))),meshes:{},fronts:[],alleys:[],nav:[]};
@@ -280,7 +392,7 @@ function buildSurface({key,terrain,data,haloM}){
   const roadsMesh=clipTiles(filtered,'roads',box),sidewalk=clipTiles(filtered,'sidewalk',box);
   diagnostics.meshTriangles={roads:(roadsMesh?.index.length??0)/3,sidewalk:(sidewalk?.index.length??0)/3};
   diagnostics.terrainWaterRoadTriangles=0;
-  if(roadsMesh){for(let k=0;k<roadsMesh.index.length;k+=3){const P=triangle(roadsMesh,k);diagnostics.roadOverWater+=+wetTriangle(P,surfaceTerrain,coverage);diagnostics.terrainWaterRoadTriangles+=+wetTriangle(P,terrain,coverage);}cell.meshes.roads=pack(roadsMesh);}
+  if(roadsMesh){for(let k=0;k<roadsMesh.index.length;k+=3){if([roadsMesh.index[k],roadsMesh.index[k+1],roadsMesh.index[k+2]].every(v=>Math.abs(roadsMesh.aSurf[v*4+3]-ELEVATED_MARKER)<1e-3))continue;const P=triangle(roadsMesh,k);diagnostics.roadOverWater+=+wetTriangle(P,surfaceTerrain,coverage);diagnostics.terrainWaterRoadTriangles+=+wetTriangle(P,terrain,coverage);}cell.meshes.roads=pack(roadsMesh);}
   if(sidewalk)cell.meshes.sidewalk=pack(sidewalk);
   const roadTriangles=emitted;
   const ctx=detailContext({roads,alleys,areas,buildings:[],height:terrain.height,isWater:surfaceTerrain.isWater,nearJunction:net.nearJunction,roadTriangles,
@@ -311,11 +423,12 @@ export function sampleSurfaceY(cell,x,z,{kind='road'}={}){
   if(!['road','alley','sidewalk','ground','deck'].includes(kind))throw new RangeError('unknown surface kind '+kind);
   if(!cell||!Number.isFinite(x)||!Number.isFinite(z))return null;
   if(kind==='deck'){
-    const decks=cellDecks.get(cell)??footprint(bridgeEdges(inputs('tools/data/ring')).filter(supported));
+    const decks=cellDecks.get(cell)??allDeckFootprints(inputs('tools/data/ring'));
     if(!decks.covers(x,z,0))return null;
   }
   const packed=cell.meshes?.[kind==='road'||kind==='deck'?'roads':kind==='alley'?'ground':kind];if(!packed)return null;
   const g=unpackMesh(packed);let top=null;for(let k=0;k<g.index.length;k+=3){
+    if(kind==='road'&&[g.index[k],g.index[k+1],g.index[k+2]].every(v=>Math.abs(g.aSurf?.[v*4+3]-ELEVATED_MARKER)<1e-3))continue;
     if(kind==='alley'&&![g.index[k],g.index[k+1],g.index[k+2]].every(v=>v>=3600&&g.aFac?.[v*4+2]===0))continue;
     const y=rayY(triangle(g,k),x,z);if(y!==null&&(top===null||y>top))top=y;
   }return top;
