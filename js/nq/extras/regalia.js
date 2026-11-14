@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import {TIER} from '../../device.js';
 import {setNqExtrasFactory} from '../../shared/nq_looks.js';
 
-const NAVY = 0x1f2a55, BURGUNDY = 0x7a1e2a, SIDE = .245, FEMALE_SIDE = .195;
+const NAVY = 0x1f2a55, BURGUNDY = 0x7a1e2a, SIDE = .245, FEMALE_SIDE = .215;
+const FEMALE_FORWARD = .015, FEMALE_RAISE = .012;
 const shared = new Map();
 let placements = new WeakMap();
 let placementAliases = new WeakMap();
@@ -41,7 +42,7 @@ export function nqExtrasGeometry(tier = TIER, female = false) {
   const key = `${tier}/${female}`, side = female ? FEMALE_SIDE : SIDE, edge = side/2+.0035;
   if (shared.has(key)) return shared.get(key);
   const low = tier <= 1, parts = [
-    // Trim the female board overhang; retain the full-size crown and its fit.
+    // Keep a visible square overhang around the full-size crown.
     [new THREE.BoxGeometry(side,.012,side).translate(0,.006,0),NAVY],
     [new THREE.CylinderGeometry(.085,.083,.028,low?3:7,1,true).rotateY(low?Math.PI/3:0).translate(0,-.014,0),NAVY],
     [low ? faces([[-.007,.014,-.005],[.007,.014,-.005],[0,.014,.007]],[0,1,2])
@@ -87,14 +88,17 @@ function capFit(group, head, points, female) {
   const center = bounds.getCenter(new THREE.Vector3()), skull = new THREE.Box3();
   for (const v of points) if (v.z >= center.z-.05 && v.y >= bounds.max.y-.18) skull.expandByPoint(v);
   if (!skull.isEmpty()) skull.getCenter(center);
-  center.y = bounds.max.y+.0005; if (female) center.z += .022;
-  const pitch = female ? THREE.MathUtils.degToRad(8) : 0, deficits = [];
+  center.y = bounds.max.y+.0005+(female ? FEMALE_RAISE : 0); if (female) center.z += FEMALE_FORWARD;
+  const pitch = female ? THREE.MathUtils.degToRad(6) : 0, deficits = [];
   for (const v of points) if (Math.abs(v.x-center.x) <= side/2 && Math.abs(v.z-center.z) <= side/2) deficits.push(v.y-center.y+Math.tan(pitch)*(v.z-center.z));
   deficits.sort((a,b) => a-b);
   const raise = Math.min(.02,Math.max(0,deficits[Math.ceil(deficits.length*.99)-1] || 0)); center.y += raise;
   const actorQ = group.getWorldQuaternion(new THREE.Quaternion()), headQ = head.getWorldQuaternion(new THREE.Quaternion());
   return {center,pitch,raise,side,capPosition:head.worldToLocal(group.localToWorld(center.clone())),
-    capQuaternion:headQ.invert().multiply(actorQ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),pitch)),
+    // Turn the female square away from the waving hand instead of shrinking
+    // its overhang or lifting the crown off the head. Local yaw preserves tilt.
+    capQuaternion:headQ.invert().multiply(actorQ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),pitch))
+      .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),female ? THREE.MathUtils.degToRad(40) : 0)),
     capScale:group.getWorldScale(new THREE.Vector3()).divide(head.getWorldScale(new THREE.Vector3()))};
 }
 function measure(group, head, neck, meshes, female) {
@@ -315,7 +319,7 @@ export function attachNqExtras(rig, list) {
     if (!head && !deferred) return {attached:false};
     return {attached:!!(capSocket || bowSocket),cap:!!capSocket,bow:!!bowSocket,capVisible:!!capSocket?.visible,
       deferred,reattachments,bowParent:bowSocket?.parent?.name || null,maxNeckDriftM,
-      autoRaiseM:Math.max(fit?.raise || 0,crownRaise),femaleForwardM:gender==='female'?.022:0,pitchDegrees:fit ? fit.pitch*180/Math.PI : 0,
+      autoRaiseM:Math.max(fit?.raise || 0,crownRaise),femaleForwardM:gender==='female'?FEMALE_FORWARD:0,femaleRaiseM:gender==='female'?FEMALE_RAISE:0,pitchDegrees:fit ? fit.pitch*180/Math.PI : 0,
       headVertices:fit?.headVertices || 0};
   }};
 }
