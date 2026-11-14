@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX78 — residual RG4e sau duyệt chữ chung RG2
+
+- RG2/RG2F chủ đích duyệt `NƯỚC MÁT` và `VÉ ĐÒ` trong `signTextAllowed`; snapshot RG4e trước RG2 vẫn giữ cảnh báo hai chữ này. Oracle hiện hành chỉ còn hai scalar RG4a và hai world-label deferred, so toàn bộ multiset để lỗi mới hoặc mất residual vẫn đỏ. Không khôi phục cảnh báo sai hay sửa snapshot lịch sử.
+- Regression `tests/pages/cifix78_rg4e_policy.test.mjs` chạy nguyên callback oracle: chấp nhận policy đã duyệt, bắt mất/trùng/đổi/thêm diagnostic, rút một/cả hai approval, chữ chưa duyệt và nguồn canvas chưa chứng minh. Đỏ trên base ghim; tự nạp register đầu tệp, chạy plain/preload. Bằng chứng ngoại lệ sửa kỳ vọng: `docs/CIFIX78_REPORT.md`.
+
 ## 2026-11-14 CIFIX76 — oracle OPSQ/RG4d sau RG4a
 
 - RG4a Task 5 chỉ đổi biểu diễn chữ biển: hash gộp world/foot_surface/quanhoa đổi `d77a3e0c` → `0e92cd5a`, nhưng đảo đúng 5 bảng/34 phép viết lại cho AST world trùng toàn bộ nguồn capture; hai nguồn còn lại khớp byte. Giữ hash provenance cũ trong capture và ghim riêng toàn bộ byte nguồn mới đã chứng minh, không sửa nhãn capture thành lần chụp mới hoặc bỏ kiểm hash.
@@ -14213,3 +14218,8 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 
 - TRSIGFUFU chủ đích sinh lại CITYX traffic với metadata hình học làm tròn 10 chữ số và wire version 1 → 2; hash payload không gồm provenance đổi `476a195a…` → `eb9a01e1…`. Graph storage, byte Float32, timing/phase và audit counts vẫn khớp chính xác. Pin cũ trong test LTSTADaFU là oracle đã lỗi thời, không phải lý do khôi phục sidecar v1.
 - Commit `0dfdfb2a4` đã chỉ cập nhật một pin trước base CIFIX77 `87e5130f`: đúng lệnh CI đạt 6/0/0. Giữ nguyên runtime, artifact và test đích đang xanh. Regression mới chạy nguyên callback của test đó, kiểm cả sai lệch hình học nhỏ hơn độ phân giải Float32, provenance bridge và generator; bản sao nguyên byte cạnh test lịch sử tái hiện lỗi hash CI. Phân biệt đỏ trên oracle thủ phạm với base dispatch đã xanh; bằng chứng tại `docs/CIFIX77_REPORT.md`.
+
+## 2026-11-14 CIFIX79 — không trộn pin boot lịch sử và pin hiện hành
+
+- Đúng lệnh CI của `doson_flagoff` đã xanh 2/0/0 trên base ghim `d156b203`: commit `7d11ee644` khôi phục năm hash M1c và tách `live_pins.json` trước dispatch. Vòng 2 hỏng vì fixture lịch sử bị ghi hash main hiện hành sau CIFIX69; giữ runtime SC07R và test đích đang xanh.
+- Fixture tổng hợp của CIFIX69 kiểm logic guard nhưng không thấy việc sửa JSON thật. `tests/doson_cifix79_pin_domains.test.mjs` chạy nguyên guard với Git blob/fixture thật, rồi thử chép riêng từng live pin main/world vào đầu vào trong bộ nhớ; cả hai phải bị từ chối đúng assertion hash. Replay fixture nguyên byte ở CI `87e5130` tái hiện lỗi main như attachment; đây là đối chứng lịch sử, không gọi là fails-on-base dispatch đã xanh. Chi tiết: `docs/CIFIX79_REPORT.md`.
