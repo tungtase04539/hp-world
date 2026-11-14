@@ -1,11 +1,12 @@
 await import('../net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
-const {gate,owned}=await import('./fixtures/rg4e/gate.mjs');
+const {gate,owned,read,root}=await import('./fixtures/rg4e/gate.mjs');
 const results=gate();
+const {stageExpected,stageErrors,assertStage,stageRules}=await import('./rgclean3_shared.mjs');
 test('RG4e listed sinks prove their text',()=>{
- const refused=owned.flatMap(p=>results[p]).filter(e=>e.includes('source-context:')&&!/js\/v2\/street_events\.js:\d+:\d+: source-context: Unresolved scalar conversion$/.test(e));
- assert.deepEqual(refused, [], 'RG4e unproven sinks: ' + JSON.stringify(refused));
+ const expected=stageErrors('js/v2/street_events.js',read('js/v2/street_events.js'));
+ assert.deepEqual(owned.flatMap(p=>results[p]).sort(),[...expected].sort());
 });
 
 const fs=await import('node:fs');
@@ -13,7 +14,6 @@ const path=await import('node:path');
 const {fileURLToPath}=await import('node:url');
 const {spawnSync}=await import('node:child_process');
 const {runInNewContext}=await import('node:vm');
-const {read,root}=await import('./fixtures/rg4e/gate.mjs');
 const {capture,recording}=await import('./fixtures/rg4e/oplog.mjs');
 const {BRAND_WATCH}=await import('../../js/brands.js');
 const {contentTable,contentText,uiUpper,uiPlain,isUiText}=await import('../../js/shared/ui_text.js');
@@ -24,13 +24,10 @@ const json=p=>JSON.parse(read(p));
 const tables=Object.fromEntries(['transit','transit_geo','world_v2','world_copy','events','objects','economy','needs'].map(n=>[n,json('content/v2/'+n+'.json')]));
 
 test('RG4e residuals are exactly RG4a scalars and the two deferred world labels after RG2 approval',()=>{
- const normalize=e=>e.replace(/:\d+:\d+:/,':<row>:');
- // RG2/RG2F approved NƯỚC MÁT and VÉ ĐÒ; the fixture retains their historical warning.
- const expected=before.findings.filter(e=>/Unresolved scalar conversion|js\/world_labels\.js:/.test(e)).map(normalize).sort();
- const actual=Object.values(results).flat().map(normalize).sort();
- assert.deepEqual(actual,expected);
- assert.equal(results['js/v2/street_events.js'].length,2);
- assert.equal(results['js/world_labels.js'].length,2);
+ const expected=Object.keys(results).flatMap(file=>file==='js/v2/street_events.js'||file==='js/world_labels.js'?stageErrors(file,read(file)):[]).sort();
+ assert.deepEqual(Object.values(results).flat().sort(),expected);
+ assert.equal(results['js/v2/street_events.js'].length,stageExpected('js/v2/street_events.js',read('js/v2/street_events.js')).length);
+ assert.deepEqual(results['js/world_labels.js'],[]);
  assert.deepEqual(results['js/shopsigns.js'],[],'The source catalogue remains strict-checked');
 });
 

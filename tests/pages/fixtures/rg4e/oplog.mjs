@@ -38,7 +38,8 @@ export async function capture(root,{raw=null}={}){
  globalThis.document.documentElement??={lang:'vi'};
  globalThis.document.querySelectorAll??=()=>[];
  const load=file=>import(pathToFileURL(path.join(root,file)).href);
- const read=name=>JSON.parse(fs.readFileSync(path.join(root,'content/v2',name+'.json'),'utf8'));
+ const {contentTable}=await load('js/shared/ui_text.js');
+ const read=name=>contentTable(JSON.parse(fs.readFileSync(path.join(root,'content/v2',name+'.json'),'utf8')),'content/v2/'+name+'.json');
  const tables=Object.fromEntries(['transit','transit_geo','world_v2','objects','events','economy','needs','world_copy'].map(n=>[n,read(n)]));
  const {createTransitLayers}=await load('js/v2/transit.js');
  const {buildBusGeometry}=await load('js/v2/vehicle_kit_transit.js');

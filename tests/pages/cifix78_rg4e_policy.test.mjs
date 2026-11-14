@@ -5,6 +5,7 @@ const {parse} = await import('../../tools/gfx/patch_audit.mjs');
 const {compileRules, checkContent, releaseText, signFindings} = await import('../../tools/build_pages.mjs');
 const {gate, read} = await import('./fixtures/rg4e/gate.mjs');
 
+const {stageExpected,stageErrors}=await import('./rgclean3_shared.mjs');
 const results = gate();
 const before = JSON.parse(read('tests/pages/fixtures/rg4e/findings_base.json'));
 const manifest = JSON.parse(read('tools/pages_manifest.json'));
@@ -19,9 +20,9 @@ const calls = parse(oracleSource).body.map(node => node.expression).filter(node 
   node.arguments[0]?.value?.startsWith('RG4e residuals are exactly '));
 assert.equal(calls.length, 1, 'Find exactly one RG4e residual oracle');
 const callback = calls[0].arguments[1];
-const oracle = Function('assert', 'before', 'results',
+const oracle = Function('assert', 'before', 'results', 'stageExpected', 'stageErrors', 'read',
   '"use strict"; return (' + oracleSource.slice(callback.start, callback.end) + ')();');
-const replay = input => oracle(assert, before, input);
+const replay = input => oracle(assert, before, input, stageExpected, stageErrors, read);
 const worldErrors = (text, rules = compileRules(manifest)) =>
   checkContent(world, releaseText(world, text).check, rules, text).errors;
 

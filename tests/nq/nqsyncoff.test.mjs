@@ -195,14 +195,9 @@ test('NQSYNCOFF explicit opt-in loads real sync and posts the board exactly once
 
 test('NQSYNCOFF flags pin NQ_SYNC_DEFAULT OFF and require an unambiguous opt-in', {timeout: 20000}, () => {
   assert.equal(flags.NQ_SYNC_DEFAULT, false, 'NQ_SYNC_DEFAULT');
-  for (const search of [
-    '',
-    '?nq2011=1',
-    '?nq2011sync=1',
-    '?nq2011=1&nq2011sync=0',
-    '?nq2011=1&nq2011sync=1&nq2011sync=1'
-  ]) assert.equal(flags.nqSyncEnabled(search), false, search);
-  assert.equal(flags.nqSyncEnabled('?nq2011=1&nq2011sync=1'), true);
+  const OFF=[['',false],['?nq2011=1',false],['?nq2011sync=1',false],['?nq2011=1&nq2011sync=0',false],['?nq2011=1&nq2011sync=1&nq2011sync=1',false],['?nq2011=1&nq2011sync=1',true],['?nq2011=0&nq2011sync=1',false],['?nq2011=1&nq2011=0&nq2011sync=1',false]];
+  const ON=[['',false],['?nq2011=1',false],['?nq2011sync=1',true],['?nq2011=1&nq2011sync=0',false],['?nq2011=1&nq2011sync=1&nq2011sync=1',false],['?nq2011=1&nq2011sync=1',true],['?nq2011=0&nq2011sync=1',false],['?nq2011=1&nq2011=0&nq2011sync=1',true]];
+  for(const [search,expected]of flags.NQ_DEFAULT?ON:OFF)assert.equal(flags.nqSyncEnabled(search),expected,search);
 });
 
 test('NQSYNCOFF endpoint literals remain confined to net.js', {timeout: 20000}, () => {
