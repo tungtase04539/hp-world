@@ -28650,6 +28650,11 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - Mái kem có thể là mặt dưới lộ do camera quá gần và pitch nông, không phải mất tint. Đo lại framing/pitch từ N000/N010, dùng ray hit đúng mặt và ảnh không bóng riêng cho palette; giữ ảnh có bóng làm bằng chứng hiển thị. Atlas riêng ghép floor và tile, trim phẳng không mờ; chao đèn nối material/geometry đèn chung qua hook chỉ dành cho nhaken.
 - Block cũ đo thật 1.008 tam giác / 34 mesh trước merge; không đồng nghĩa giảm 34 draw calls sau freezeStatic. Sau trim, nhaken 1.742/1.262 tam giác T3/T1; tổng all-opt-in + flames là 300.625/131.102, vẫn vượt trần 300.000/130.000 đúng 625/1.102. Không tự lấy credit world cũ hoặc đổi công thức sổ LM; xem quyết định ngân sách còn mở trong docs/NHAKEN2F_REPORT.md.
 
+## 2026-11-15 CIFIX93 — khôi phục trần all-opt-in sau Nhà Kèn
+
+- `lm_check` chỉ cộng buffer LM; NX142 còn cộng hai cây phượng thật từ hook (2.112/1.124 tam giác). Vì vậy raw total 298.513/129.978 xanh không chứng minh tổng all-opt-in xanh. Không trừ pavilion cũ, bỏ module hay nới trần để chữa lỗi này.
+- Giải phóng hình học thật bằng `lathe_profile.js`, chỉ áp dụng tại hai wrapper cột NHNN/Nhà hát: gộp đoạn profile nông trong dung sai chi tiết A11 3/5 cm, giữ điểm đầu/cuối, bán kính/cao độ nhỏ nhất và lớn nhất cùng số cạnh quanh trục. Tiết kiệm 1.952/1.136 tam giác T3/T1; tổng cộng cây còn 298.673/129.966, dư 1.327/34. Nhà Kèn, cây, lối đi, toàn bộ hàng trần và công thức sổ giữ nguyên.
+- Regression `tests/lm/cifix93_profile_budget.test.mjs` đỏ đúng khoản vượt trần trên runtime base ghim, xanh plain/preload sau sửa. Nó chạy inventory/hook NX142 thật, đối chiếu hai builder với Git blob đã ghim, giữ byte geometry ngoài lathe và kế hoạch va chạm/cây, kiểm toàn mặt profile lệch tối đa 2,73 cm cùng khoản tiết kiệm buffer thật. Snapshot raw tổng phải cập nhật theo số đo, không dùng snapshot thay kiểm trần; xem `docs/CIFIX93_REPORT.md`.
 ## RGCLEAN3a (2026-11-14)
 
 - Nhãn NPC gốc dùng một bảng `content/v2/ui/npc_labels.json` theo ID; `captain.en` là `Captain Hai`. Atlas tra hữu hạn tên tác giả từ các bảng đã đăng ký, dùng lại catalogue nhiệm vụ và NPC80; không đưa tên tác giả qua bộ kiểm duyệt lời người chơi. Ô NPC rỗng không mint hoặc vẽ chữ rỗng.
