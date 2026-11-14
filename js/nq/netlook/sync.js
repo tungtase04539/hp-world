@@ -1,4 +1,5 @@
 import {nqLookOk, nqWireLook, readSavedNqLook} from '../../shared/nq_look_wire.js';
+import {outfitControl} from '../role/outfit.js';
 
 // One installation owns one poller. HTTP capability discovery stays separate
 // from board sync and from the player's current school/interior location.
@@ -15,6 +16,9 @@ export function createNqLookSync({game, installation, storage, now = Date.now,
         const value = game.nqLookSource();
         if (nqLookOk(value)) return value;
       }
+      // D2 knows the worn token even on shader fallback or before a saved pick.
+      const value = outfitControl()?.state?.()?.netLook;
+      if (nqLookOk(value)) return value;
       return nqWireLook({costume:game.player?.costumeOverride?.(), gender:game.player?.gender,
         saved:readSavedNqLook(storage)});
     } catch { return 'none'; }
