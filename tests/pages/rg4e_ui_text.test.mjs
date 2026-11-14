@@ -23,8 +23,10 @@ const oplog=JSON.parse(read('tests/pages/fixtures/rg4e/oplog_base.json'));
 const json=p=>JSON.parse(read(p));
 const tables=Object.fromEntries(['transit','transit_geo','world_v2','world_copy','events','objects','economy','needs'].map(n=>[n,json('content/v2/'+n+'.json')]));
 
-test('RG4e residuals are exactly RG4a scalars and the two deferred world labels after RG2 approval',()=>{
- const expected=Object.keys(results).flatMap(file=>file==='js/v2/street_events.js'||file==='js/world_labels.js'?stageErrors(file,read(file)):[]).sort();
+test('RG4e residuals are exactly the pending dispatch families; changed families are entirely clean',()=>{
+ const files=[...owned,'js/world_labels.js','js/shopsigns.js'];
+ assert.deepEqual(Object.keys(results).sort(),files.slice().sort());
+ const expected=files.flatMap(file=>file==='js/v2/street_events.js'||file==='js/world_labels.js'?stageErrors(file,read(file)):[]).sort();
  assert.deepEqual(Object.values(results).flat().sort(),expected);
  assert.equal(results['js/v2/street_events.js'].length,stageExpected('js/v2/street_events.js',read('js/v2/street_events.js')).length);
  assert.deepEqual(results['js/world_labels.js'],[]);

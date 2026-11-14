@@ -3,7 +3,7 @@ const {default: test} = await import('node:test');
 const {default: assert} = await import('node:assert/strict');
 const {parse} = await import('../../tools/gfx/patch_audit.mjs');
 const {compileRules, checkContent, releaseText, signFindings} = await import('../../tools/build_pages.mjs');
-const {gate, read} = await import('./fixtures/rg4e/gate.mjs');
+const {gate, read, owned} = await import('./fixtures/rg4e/gate.mjs');
 
 const {stageExpected,stageErrors}=await import('./rgclean3_shared.mjs');
 const results = gate();
@@ -20,9 +20,9 @@ const calls = parse(oracleSource).body.map(node => node.expression).filter(node 
   node.arguments[0]?.value?.startsWith('RG4e residuals are exactly '));
 assert.equal(calls.length, 1, 'Find exactly one RG4e residual oracle');
 const callback = calls[0].arguments[1];
-const oracle = Function('assert', 'before', 'results', 'stageExpected', 'stageErrors', 'read',
+const oracle = Function('assert', 'before', 'results', 'stageExpected', 'stageErrors', 'read', 'owned',
   '"use strict"; return (' + oracleSource.slice(callback.start, callback.end) + ')();');
-const replay = input => oracle(assert, before, input, stageExpected, stageErrors, read);
+const replay = input => oracle(assert, before, input, stageExpected, stageErrors, read, owned);
 const worldErrors = (text, rules = compileRules(manifest)) =>
   checkContent(world, releaseText(world, text).check, rules, text).errors;
 
@@ -32,6 +32,8 @@ test('CIFIX78 RG4e accepts the reviewed RG2 policy with the deferred diagnostics
 
 test('CIFIX78 RG4e rejects missing, duplicate, changed and additional residuals', () => {
   for (const [file, errors] of Object.entries(results)) {
+    const missingFile=structuredClone(results);delete missingFile[file];
+    assert.throws(()=>replay(missingFile),{code:'ERR_ASSERTION'},'Missing file '+file);
     for (let index = 0; index < errors.length; index++) {
       for (const mutate of [
         list => list.splice(index, 1),
@@ -49,6 +51,7 @@ test('CIFIX78 RG4e rejects missing, duplicate, changed and additional residuals'
       assert.throws(() => replay(input), {code: 'ERR_ASSERTION'}, file);
     }
   }
+  assert.throws(()=>replay({...results,'js/unlisted.js':[]}),{code:'ERR_ASSERTION'},'Additional file');
 });
 
 test('CIFIX78 withdrawing either or both RG2 approvals is refused by the gate and RG4e oracle', () => {
