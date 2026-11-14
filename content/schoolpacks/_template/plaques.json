@@ -1,0 +1,12 @@
+{
+  "schema": "schoolpack.plaques/1",
+  "plaques": [
+    {
+      "id": "{short}_plaque",
+      "text": {
+        "vi": "TODO Nội dung bảng lưu niệm.",
+        "en": "TODO Plaque wording."
+      }
+    }
+  ]
+}

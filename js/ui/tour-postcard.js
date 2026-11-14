@@ -1,7 +1,7 @@
 import {tourPhotos} from './tour-photos.js';
 import {on} from '../gamehooks.js';
 import {loadContentTable,contentText,userText,uiFormat,drawUiText} from '../shared/ui_text.js';
-import {checkBoardText} from '../nq/board/rules.js';
+import {checkBoardText} from '../shared/board_text.js';
 
 // Copy the actual rendered frame before WebGL discards its drawing buffer.
 function scenePhoto(){return new Promise(resolve=>{let off;const timer=setTimeout(()=>{off?.();resolve(null);},3000);off=on('rendered',()=>{off();clearTimeout(timer);try{const source=document.getElementById('scene'),c=document.createElement('canvas');c.width=source.width;c.height=source.height;c.getContext('2d').drawImage(source,0,0);c.toBlob(blob=>resolve(blob?{blob,tags:['tour']}:null),'image/png');}catch{resolve(null);}});});}

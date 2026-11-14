@@ -1,5 +1,18 @@
 {
   "badge": {"vi": "THPT Ngô Quyền", "en": "THPT Ngô Quyền"},
   "toggle": {"vi": "Mặc đồng phục học sinh", "en": "Wear school uniform"},
-  "colors": {"shirt": "#f7f8fa", "lower": "#152d56", "patch": "#ffffff", "ink": "#152d56"}
+  "colors": {"shirt": "#f7f8fa", "lower": "#152d56", "patch": "#ffffff", "ink": "#152d56"},
+  "outfit": {"vi": "Trang phục", "en": "Outfit"},
+  "bow": {"vi": "Nơ cổ áo", "en": "Collar bow"},
+  "looks": {
+    "hs": {"label": {"vi": "Đồng phục học sinh", "en": "School uniform"}, "colors": {"shirt": "#f7f8fa", "lower": "#152d56", "patch": "#ffffff", "ink": "#152d56"}},
+    "hsw": {"label": {"vi": "Đồng phục mùa đông", "en": "Winter uniform"}, "colors": {"shirt": "#f7f8fa", "lower": "#152d56", "patch": "#ffffff", "ink": "#152d56"}},
+    "cn": {"label": {"vi": "Lễ phục cử nhân", "en": "Graduation gown"}, "colors": {"shirt": "#1f2a55", "lower": "#1f2a55", "patch": "#ffffff", "ink": "#1f2a55"}},
+    "le": {
+      "label_m": {"vi": "Vest", "en": "Suit"},
+      "label_f": {"vi": "Áo dài", "en": "Áo dài"},
+      "colors_m": {"shirt": "#1e2a3e", "lower": "#1e2a3e", "patch": "#ffffff", "ink": "#1e2a3e"},
+      "colors_f": {"shirt": "#f5f3ee", "lower": "#f5f3ee", "patch": "#ffffff", "ink": "#1e2a3e"}
+    }
+  }
 }

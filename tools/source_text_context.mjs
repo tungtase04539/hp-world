@@ -5,7 +5,7 @@ import {posix} from 'node:path';
 import {brandWatchHit} from '../js/brands.js';
 
 export const UI_TEXT_MODULE = 'js/shared/ui_text.js';
-export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText']);
+export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText', 'js/shared/board_text.js#checkBoardText']);
 const UI_CONTENT_PATH = /^content\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.json$/;
 const uiMints = new Set(['contentTable', 'loadContentTable', 'userText']);
 const uiValues = new Set(['contentText', 'userText', 'uiFormat', 'uiUpper', 'uiSlice', 'uiJoin']);

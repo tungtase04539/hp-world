@@ -17,13 +17,12 @@ function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = (s * 1680
 
 export function drawXiangqiFace(ctx, size, opts) {
   if (!opts || !FACE_KEYS.includes(opts.piece)) throw new TypeError('xiangqi_piece');
-  const glyph = GLYPHS[opts.piece];
   const R = size / 2, c = R, col = opts.night && opts.side === 'red' ? '#C23A2A' : SIDE[opts.side] || SIDE.red;
   ctx.save();
   const g = ctx.createRadialGradient(c - R * .3, c - R * .35, R * .1, c, c, R);
   g.addColorStop(0, FACE_WOOD[0]); g.addColorStop(.7, FACE_WOOD[1]); g.addColorStop(1, FACE_WOOD[2]);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill(); ctx.save(); ctx.clip();
-  const r = rng(glyph.charCodeAt(0));
+  const r = rng(GLYPHS[opts.piece].charCodeAt(0));
   ctx.strokeStyle = 'rgba(140,100,50,.18)'; ctx.lineWidth = Math.max(1, size / 200);
   for (let i = 0; i < 6; i++) { const y = c - R + R * 2 * (i + .5) / 6 + (r() - .5) * R * .2; ctx.beginPath(); ctx.moveTo(c - R, y); ctx.bezierCurveTo(c - R * .3, y + R * .08, c + R * .3, y - R * .08, c + R, y + (r() - .5) * R * .1); ctx.stroke(); }
   ctx.restore();
@@ -47,8 +46,9 @@ export function drawXiangqiFace(ctx, size, opts) {
     ctx.restore();
   } else {
     ctx.font = `900 ${R * 1.02}px "Noto Serif TC Chess", serif`;
-    ctx.strokeText(glyph, c, c + R * .04);
-    ctx.fillText(glyph, c, c + R * .04);
+    const t = contentText(T, [opts.piece, 'han']), y = c + R * .04;
+    drawUiText(ctx, t, c, y, undefined, {stroke:true});
+    drawUiText(ctx, t, c, y);
   }
   if (opts.general) { ctx.strokeStyle='#C9A23A'; ctx.lineWidth=R*.026; ctx.beginPath(); ctx.arc(c,c,R*.985,0,Math.PI*2); ctx.stroke(); }
   ctx.restore();

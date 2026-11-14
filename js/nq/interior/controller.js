@@ -219,7 +219,8 @@ export function createNqInterior(game, {
     session.actionSignature = signature; session.panel.setActions(available);
   }
   async function act(id) {
-    const s = session, action = actions().find(action => action.d <= RANGE && (id === undefined || action.id === id));
+    const s = session, nearby = actions().filter(action => action.d <= RANGE);
+    const action = id === undefined ? nearby.find(action => action.act !== 'exit' && action.act !== 'leave') ?? nearby[0] : nearby.find(action => action.id === id);
     if (!action || !s || s.acting) return false;
     if (action.act === 'cell_link') return changeCell(action.point.o.to, s.cell.id);
     if (action.act === 'exit' || action.act === 'leave') return leave();

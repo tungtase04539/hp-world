@@ -7,7 +7,7 @@ import {gameHourFloat} from '../shared/v2/clock.js';
 import {createShop4View} from './shop4_view.js';
 import {PLACE_TEXT} from './place_text.js';
 import {contentText,userText,uiPlain,uiSlice,drawUiText} from '../shared/ui_text.js';
-import {checkBoardText} from '../nq/board/rules.js';
+import {checkBoardText} from '../shared/board_text.js';
 export const SHOP4_TEMPLATES=Object.freeze({
  noodles:{seats:6,shelves:1,display:2},rolls:{seats:4,shelves:1,display:3},bread:{seats:2,shelves:3,display:3},
  tea:{seats:8,shelves:1,display:1},coffee:{seats:6,shelves:2,display:2},groceries:{seats:0,shelves:6,display:4},

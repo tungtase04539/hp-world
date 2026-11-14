@@ -1,0 +1,213 @@
+{
+  "schema": "schoolpack/1",
+  "id": "{id}",
+  "short": "{short}",
+  "level": "THPT",
+  "gradeSpan": 3,
+  "founded": 2000,
+  "names": {
+    "full": {
+      "vi": "TODO {name}",
+      "en": "TODO {name}"
+    },
+    "short": {
+      "vi": "TODO {name}",
+      "en": "TODO {name}"
+    },
+    "tag": {
+      "vi": "{short}",
+      "en": "{short}"
+    },
+    "schoolNames": [
+      "{name}",
+      "{short}"
+    ]
+  },
+  "map": {
+    "lmKey": null,
+    "schoolsLayerKey": null,
+    "center": {
+      "x": 0,
+      "z": 0
+    },
+    "site": {
+      "json": "content/schoolpacks/{id}/site.json"
+    },
+    "activeRadius": 150,
+    "landmark": null
+  },
+  "colors": {
+    "shirt": "#eeeeec",
+    "lower": "#454a50",
+    "accent": "#777d82",
+    "ink": "#30353a"
+  },
+  "logo": null,
+  "uniforms": [
+    {
+      "key": "hs",
+      "label": {
+        "vi": "Đồng phục học sinh",
+        "en": "Student uniform"
+      },
+      "season": "summer",
+      "roles": [
+        "student",
+        "alumni"
+      ],
+      "assets": {
+        "male": "{short}_hs_male",
+        "female": "{short}_hs_female"
+      }
+    },
+    {
+      "key": "hsw",
+      "label": {
+        "vi": "Áo khoác mùa đông",
+        "en": "Winter jacket"
+      },
+      "season": "winter",
+      "roles": [
+        "student",
+        "alumni"
+      ],
+      "assets": {
+        "male": "{short}_hsw_male",
+        "female": "{short}_hsw_female"
+      }
+    },
+    {
+      "key": "cn",
+      "label": {
+        "vi": "Áo cử nhân",
+        "en": "Graduation gown"
+      },
+      "season": "ceremony",
+      "roles": [
+        "alumni"
+      ],
+      "assets": {
+        "male": "{short}_cn_male",
+        "female": "{short}_cn_female"
+      },
+      "extras": [
+        "cap"
+      ]
+    },
+    {
+      "key": "le",
+      "label": {
+        "vi": "Lễ phục",
+        "en": "Ceremony outfit"
+      },
+      "season": "ceremony",
+      "roles": [
+        "student",
+        "alumni"
+      ],
+      "assets": {
+        "male": "{short}_le_male",
+        "female": "{short}_le_female"
+      },
+      "extras": [
+        "bow"
+      ]
+    }
+  ],
+  "identity": {
+    "roles": [
+      "student",
+      "alumni",
+      "guest"
+    ],
+    "require": {
+      "student": [
+        "name",
+        "khoa"
+      ],
+      "alumni": [
+        "name",
+        "khoa"
+      ],
+      "guest": []
+    },
+    "name": {
+      "min": 2,
+      "max": 50,
+      "minWords": 2,
+      "chars": "vi_letters_space_hyphen"
+    },
+    "khoa": {
+      "span": "gradeSpan",
+      "minStart": "founded",
+      "studentEnd": ">=schoolYearEnd",
+      "alumniEnd": "<=calendarYear"
+    },
+    "display": {
+      "self": "full",
+      "student": "given",
+      "alumni": "full",
+      "alumniOptOut": "none",
+      "under18Account": "given"
+    },
+    "selfDeclaredLabel": {
+      "vi": "tự khai",
+      "en": "self-declared"
+    },
+    "privacy": {
+      "alumniShareDefault": true,
+      "alumniOptOutToggle": true,
+      "storage": "local",
+      "serverDefault": false,
+      "logs": false,
+      "analytics": false
+    }
+  },
+  "rooms": [
+    {
+      "id": "hanh_lang",
+      "archetype": "hanh_lang",
+      "json": "content/schoolpacks/{id}/rooms/hanh_lang.json"
+    },
+    {
+      "id": "lop_hoc",
+      "archetype": "lop_hoc",
+      "json": "content/schoolpacks/{id}/rooms/lop_hoc.json"
+    },
+    {
+      "id": "truyen_thong",
+      "archetype": "truyen_thong",
+      "json": "content/schoolpacks/{id}/rooms/truyen_thong.json"
+    },
+    {
+      "id": "hoi_truong",
+      "archetype": "hoi_truong",
+      "json": "content/schoolpacks/{id}/rooms/hoi_truong.json"
+    }
+  ],
+  "teachers": {
+    "json": "content/schoolpacks/{id}/teachers.json",
+    "fictional": true,
+    "gatePost": "{short}_t04"
+  },
+  "activities": [
+    "flag_salute",
+    "board",
+    "wall",
+    "flowers",
+    "photo_spot"
+  ],
+  "content": {
+    "texts": "content/schoolpacks/{id}/texts.json",
+    "history": "content/schoolpacks/{id}/history.json",
+    "captions": "content/schoolpacks/{id}/captions.json",
+    "plaques": "content/schoolpacks/{id}/plaques.json"
+  },
+  "sources": {
+    "photos": [],
+    "texts": [],
+    "logoPermission": null
+  },
+  "tierLevel": "L1",
+  "permission": null
+}

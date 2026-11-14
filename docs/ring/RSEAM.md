@@ -13,7 +13,7 @@ Git history. It computes SHA-256 from the working-tree `surface.mjs` bytes and
 checks it against the committed sidecars' `sources.surfaceSha256` and every
 non-null `cells[key].surfaceSha256`. A mismatch fails before building cells with
 a `regenerate sidecars` message. The current computed source SHA-256 is
-`b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34`.
+`fb0802f0b0f5310233599ecadda069b0fe5beb325341b542c7ba315aa0827bdb`.
 The earlier NW/SW reject ports now have two-sided real surface heights; NW
 `seam:00087504a170b1f6ac264595` is an R0 alley despite its graph source.
 See [the report](../RSEAM_REPORT.md) for the precondition and full-run evidence.

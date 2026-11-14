@@ -12,10 +12,12 @@ import { n1AssetURL, n2AssetURL, n2OutfitURL, n2SharedBodyURL, loadN1Asset } fro
 import { applyClubUniform } from './club_cosmetics.js';
 import { riderContacts } from './models_kit.js';
 import { attachHelmet } from './helmet.js';
+import { NQ_COSTUME_KEYS, getNqExtrasFactory } from './shared/nq_looks.js';
 
 const templates = new Map();
 const missingOutfits = new Set(), outfitUsers = new WeakMap(), maskedBodies = new WeakMap(), garmentGeometries = new WeakMap();
 const bodyGeometries = new WeakMap();
+const missingOverrides = new Set(), overrideErrors = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const soleVertices = new WeakMap();
 const missingAsset = e => e.status === 404 || e.code === 'ENOENT' || /\b404\b/.test(e.message || '');
@@ -131,7 +133,16 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
 
 // Only a missing optional blob selects the legacy actor. Broken geometry, a
 // failed network request or a different rig leaves the currently worn outfit up.
-async function loadAppearance(gender, lite, costume) {
+async function loadAppearance(gender, lite, costume, whole = false) {
+  if (whole) {
+    const url = n2AssetURL(costume, gender, lite);
+    if (missingOverrides.has(url)) throw overrideErrors.get(url);
+    try { return { base: await loadTemplate(gender, lite, costume), outfit: null, shared: false }; }
+    catch (e) {
+      if (missingAsset(e)) { missingOverrides.add(url); overrideErrors.set(url, e); }
+      throw e;
+    }
+  }
   if (!costume) return { base: await loadTemplate(gender, lite), outfit: null, shared: true };
   const url = n2OutfitURL(costume, gender, lite);
   if (n2SharedBodyURL(gender, lite) && !missingOutfits.has(url)) {
@@ -274,9 +285,10 @@ function prepareOutfit(root, template, bodyChanges = []) {
 // Start parsing a Meshy actor before a rig is put into the scene.  The template
 // cache is shared by the local player, wardrobe previews and remote avatars, so
 // this is a real preload rather than a second fetch.
-export function preloadN1({ gender = 'male', lite = TIER <= 1, costume = null } = {}) {
+export function preloadN1({ gender = 'male', lite = TIER <= 1, costume = null, override = null } = {}) {
   // The body preload remains shared even on an old pin whose n2s URL is absent.
-  return loadAppearance(gender === 'female' ? 'female' : 'male', !!lite, costume).then(result => {
+  const whole = NQ_COSTUME_KEYS.includes(override);
+  return loadAppearance(gender === 'female' ? 'female' : 'male', !!lite, whole ? override : costume, whole).then(result => {
     if (result.outfit) outfitUsers.set(result.outfit, (outfitUsers.get(result.outfit) || 1) - 1);
     return true;
   });
@@ -314,6 +326,8 @@ export function makeN1Player(scheme = {}) {
   const holdBend = [1, -.45, 0], palmScale = new THREE.Vector3(), aimTo = new THREE.Vector3(), wantedElbow = new THREE.Vector3();
   const holdPalmQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
   let costume = null;
+  let overrideKey = NQ_COSTUME_KEYS.includes(scheme.costumeOverride) ? scheme.costumeOverride : null, overrideError = null;
+  const liveOverride = () => overrideKey !== null && overrideError === null;
   const oldOutfit = rig.setOutfit.bind(rig);
   const fallbackHelmetState = rig.setHelmetState.bind(rig), fallbackHelmetStatus = rig.helmetStatus;
   let trafficHelmet = null, helmetProfile = scheme.profile;
@@ -339,6 +353,18 @@ export function makeN1Player(scheme = {}) {
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', activeRequest = '', error = null, transition = null, shadow = true, lastShadow = null;
   let fallback = false, loading = true;
+  let nqExtrasList = null, nqExtrasCtl = null;
+  function disposeNqExtras() {
+    const ctl = nqExtrasCtl; nqExtrasCtl = null;
+    try { ctl?.dispose(); } catch { /* A cosmetic controller must not block actor disposal. */ }
+  }
+  rig.setNqExtras = list => {
+    const factory = getNqExtrasFactory();
+    if (!factory || dead) return false;
+    disposeNqExtras(); nqExtrasList = list;
+    try { nqExtrasCtl = factory(rig, list); return true; }
+    catch { return false; }
+  };
   let sharedBaseKey = '', baseClips = [], wornTemplate = null, garmentMeshes = [];
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
   let rideRest = [], rideOptions = {}, footRest = [];
@@ -572,11 +598,11 @@ export function makeN1Player(scheme = {}) {
       m.morphTargetInfluences[m.userData.rideGripMorph] = rideOptions.passenger ? 0 : 1; });
   }
   let clubBadge=null,clubKey='',clubUndo=null,clubGeneration=0;
-  async function updateClub(){const generation=++clubGeneration;clubUndo?.();clubUndo=null;if(!clubBadge||!root)return;const target=root,undo=await applyClubUniform(target,clubBadge);if(dead||generation!==clubGeneration||root!==target)undo();else{clubUndo=undo;trafficHelmet?.syncAttributes();}}
+  async function updateClub(){const generation=++clubGeneration;clubUndo?.();clubUndo=null;if(!clubBadge||!root||liveOverride())return;const target=root,undo=await applyClubUniform(target,clubBadge);if(dead||generation!==clubGeneration||root!==target)undo();else{clubUndo=undo;trafficHelmet?.syncAttributes();}}
   rig.setClubUniform=badge=>{const key=JSON.stringify(badge);if(key===clubKey)return Promise.resolve();clubKey=key;clubBadge=badge;return updateClub().catch(()=>{});};
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
-  const compatibility = () => !!((rig.outfitId() && !costume) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
+  const compatibility = () => !!((rig.outfitId() && !costume && !liveOverride()) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
   function detachOutfit() {
     for (const mesh of garmentMeshes) mesh.removeFromParent();
     garmentMeshes = [];
@@ -609,6 +635,7 @@ export function makeN1Player(scheme = {}) {
     rig.tris = 0; root.traverse(m => { if (m.isMesh) rig.tris += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; });
   }
   function release() {
+    disposeNqExtras();
     clubGeneration++;clubUndo?.();clubUndo=null;
     trafficHelmet?.dispose(); trafficHelmet = null;
     if (!root) return;
@@ -631,7 +658,8 @@ export function makeN1Player(scheme = {}) {
   }
   async function request() {
     if (fallback) return Promise.resolve();
-    const key = `${gender}/${lite}/${costume ?? "base"}`;
+    const selectedOverride = liveOverride() ? overrideKey : null;
+    const key = `${gender}/${lite}/${selectedOverride ? 'ov:' + selectedOverride : costume ?? "base"}`;
     if (key === requested) return rig.ready;
     requested = key; loading = true; const mine = ++token, requestedLite = lite;
     let acquired = null;
@@ -641,7 +669,7 @@ export function makeN1Player(scheme = {}) {
     rig.mesh.visible = false;
     try {
       const baseKey = n1AssetURL(gender, lite);
-      const appearance = await loadAppearance(gender, lite, costume), gltf = appearance.base;
+      const appearance = await loadAppearance(gender, lite, selectedOverride || costume, !!selectedOverride), gltf = appearance.base;
       acquired = appearance.outfit;
       if (dead || mine !== token) { releaseOutfit(acquired); return; }
       // A same-gender/LOD wardrobe change keeps live bones, mixer phase, held
@@ -705,9 +733,16 @@ export function makeN1Player(scheme = {}) {
       rig.tris = 0;
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
       change(riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
+      if (nqExtrasList !== null) rig.setNqExtras(nqExtrasList);
     } catch (e) {
       releaseOutfit(acquired);
       if (mine !== token || dead) return;
+      if (selectedOverride) {
+        // A failed optional override falls back once to the current wardrobe.
+        // Its separate error also suppresses per-frame setOutfit retries.
+        overrideError = String(e.message || e); requested = '';
+        return request();
+      }
       loading = false; error = String(e.message || e); requested = '';
       // A working Meshy actor survives a failed LOD or wardrobe refresh.  If
       // the first Meshy actor cannot load, lock the session to the procedural
@@ -717,11 +752,19 @@ export function makeN1Player(scheme = {}) {
     }
   }
   rig.setOutfit = id => {
-    if (rig.outfitId() === id) { if (error && !loading) rig.ready = request(); return true; }
+    if (rig.outfitId() === id) { if (error && !loading && !liveOverride()) rig.ready = request(); return true; }
     if (!oldOutfit(id)) return false;
     costume = outfitById(id)?.n2 ?? null;
+    if (!liveOverride()) rig.ready = request(); return true;
+  };
+  rig.setCostumeOverride = key => {
+    if (key !== null && !NQ_COSTUME_KEYS.includes(key)) return false;
+    if (key === overrideKey) return true;
+    overrideKey = key; overrideError = null;
+    if (liveOverride()) { clubGeneration++; clubUndo?.(); clubUndo = null; }
     rig.ready = request(); return true;
   };
+  rig.costumeOverride = () => overrideKey;
   rig.mesh.visible = false;
   rig.ready = request();
   Object.defineProperty(rig, 'n1Ready', { get: () => !!root });
@@ -758,6 +801,7 @@ export function makeN1Player(scheme = {}) {
   rig.tickN1 = (dt, distance = 0) => {
     if (dead || !(dt > 0) || !Number.isFinite(dt)) return;
     dt = Math.min(dt, 0.25); waveLeft = Math.max(0, waveLeft - dt);
+    nqExtrasCtl?.update(dt);
     const wantLite = TIER <= 1 || distance > (lite ? 22 : 30);
     if (wantLite !== lite && !fallback) { lite = wantLite; rig.ready = request(); }
     syncHelmet();
@@ -780,14 +824,15 @@ export function makeN1Player(scheme = {}) {
     mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles(); poseSeat();
     if (held && !useProcedural) holdPose?.apply(held); else poseHold();
   };
-  rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error });
+  rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error,
+    override: { key: overrideKey, active: liveOverride(), error: overrideError } });
   rig.useN1Fallback = () => {
     if (dead || fallback) return;
     fallback = true; loading = false; token++; requested = '';
     release();
     rig.mesh.visible = true;
   };
-  rig.disposeN1 = () => { dead = true; token++; release(); rig.disposeHelmet(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();
+  rig.disposeN1 = () => { if (dead) return; dead = true; token++; release(); rig.disposeHelmet(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();
     rig.mesh.geometry.dispose(); rig.blob.geometry.dispose(); rig.blob.material.dispose(); };
   return rig;
 }

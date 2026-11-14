@@ -240,4 +240,4 @@ export function setUiText(el, t) {
   el.textContent = textOf(t);
 }
 
-export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText']);
+export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText', 'js/shared/board_text.js#checkBoardText']);
