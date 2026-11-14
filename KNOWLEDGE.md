@@ -1,3 +1,8 @@
+## 2026-11-14 CIFIX90 — bảng sampler phải nằm trong bản dựng
+
+- `caps.js` không được import `docs/gfx/sampler_budget.json`: Pages cấm `docs/**`, nên source-tree Node tests vẫn xanh trong khi release graph thiếu module. Runtime dùng `js/gfx/sampler_budget_data.js`, sinh bằng `node tools/gfx/gen_sampler_budget.mjs` từ đúng các trường `headroom`, `variants`, `atlasSavings` của ledger đo shader; không đổi ngân sách hay fallback `two-bank-legacy`.
+- Sau khi cập nhật ledger bằng `tests/gfx/sampler_budget.test.mjs --write`, sinh lại module runtime. `tests/pages/cifix90_sampler_release.test.mjs` dựng Git fixture theo manifest thật, import mã đã transform từ release, đối chiếu mọi tổ hợp ngân sách/admission với ledger và kiểm byte sinh lại; đối chứng vẫn từ chối import docs. Test tự nạp register đầu tệp, chạy plain/preload.
+
 ## 2026-11-14 CIFIX88 — khóa đồng phục dùng chung và drift schoolpack
 
 - NQOD2 chuyển literal `hp3d.nq.uniform.v1` từ `js/nq/role/uniform.js` sang binding `NQ_LOOK_STORAGE` của `js/shared/nq_looks.js`, cùng nguồn đọc của D1; khóa và dữ liệu pack không đổi. Validator schoolpack và oracle drift phải đối chiếu module khai báo hiện hành, vẫn dùng `read(..., {live:true})` để kiểm nguồn trong workspace riêng hoặc fallback về checkout.

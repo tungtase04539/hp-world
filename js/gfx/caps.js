@@ -1,6 +1,6 @@
 // This module is loaded by prepareKits only after the kits flag is accepted.
-// The generated ledger is the source of truth for admission, including flags.
-import budget from '../../docs/gfx/sampler_budget.json' with {type:'json'};
+// Admission data is generated from the measured ledger, including flags.
+import budget from './sampler_budget_data.js';
 const contexts=new WeakMap();
 const shaderCounts=new WeakMap();
 const watched=new WeakSet();
