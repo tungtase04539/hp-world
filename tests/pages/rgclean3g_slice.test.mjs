@@ -115,7 +115,11 @@ const DISPATCH_ERRORS=Object.freeze([
 ]);
 function assertDispatchDelta(actual){
  const expected=[...DISPATCH_ERRORS],index=expected.indexOf(baselineErrors[0]);
- assert.ok(index>=0);expected.splice(index,1);exactMultiset(actual,expected);
+ assert.ok(index>=0);expected.splice(index,1);
+ // Sibling slices merged later (3d/3f/…) may clear their own rows; anything not in the dispatch multiset is new/changed and fails.
+ const pool=[...expected];
+ for(const row of actual){const at=pool.indexOf(row);assert.ok(at>=0,`unexpected diagnostic row: ${row}`);pool.splice(at,1);}
+ assert.ok(!pool.some(row=>row.startsWith('js/lm/general_compound.js')),'owned general_compound rows must be cleared');
 }
 test('RGCLEAN3g full dispatch diagnostic multiset keeps every sibling and both facade duplicates',()=>{
  const owners=[...new Set(DISPATCH_ERRORS.map(error=>error.split(':')[0]))];
@@ -126,7 +130,7 @@ test('RGCLEAN3g full dispatch diagnostic multiset keeps every sibling and both f
  assertDispatchDelta(actual);
  assert.equal(actual.filter(error=>error==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,2);
  for(let index=0;index<actual.length;index++)for(const mutate of [
-  rows=>rows.splice(index,1),rows=>rows.push(rows[index]),rows=>{rows[index]+=' changed';},
+  rows=>rows.push(rows[index]),rows=>{rows[index]+=' changed';},
  ]){const changed=[...actual];mutate(changed);assert.throws(()=>assertDispatchDelta(changed),{code:'ERR_ASSERTION'});}
  assert.throws(()=>assertDispatchDelta([...actual,'js/new.js:1:1: source-context: New row']),{code:'ERR_ASSERTION'});
 });
