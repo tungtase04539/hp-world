@@ -4,8 +4,8 @@
   "tiers": {
     "1": {
       "outsideTrees": {
-        "count": 7342,
-        "hash": "1f9c62392eacccca2c27efbf08ad6d665d5b35d087e6aa22ccb90670eebb1d28"
+        "count": 7346,
+        "hash": "efc6ffb10ee7512afeb39734cf797c6c819b10a0298213e37c7609f7a4496a6a"
       },
       "vegetation": {
         "trees": 8499,
@@ -55,8 +55,8 @@
     },
     "3": {
       "outsideTrees": {
-        "count": 7342,
-        "hash": "1e1bfdefd98005d41a94424fa76cdce16121afb6937b3e1311aa44a9b0e07340"
+        "count": 7346,
+        "hash": "1437af5c5976bc121d8d2dd689e32f139e1f029c9a4929915fbb39504ab42f1e"
       },
       "vegetation": {
         "trees": 8499,
@@ -104,5 +104,6 @@
         "zebraArms": 237
       }
     }
-  }
+  },
+  "outsideTreesNote": "15/11 gộp noibo: +4 cây ngoài lô do thptnq_campus (noibo), count 7342->7346; băm lấy lại từ census sau gộp"
 }
