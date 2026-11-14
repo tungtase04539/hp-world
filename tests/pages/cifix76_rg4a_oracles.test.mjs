@@ -5,11 +5,7 @@ const {readFileSync} = await import('node:fs');
 const {createHash} = await import('node:crypto');
 const {parse} = await import('../../tools/gfx/patch_audit.mjs');
 const {checkGround} = await import('../../tools/qa/opsq_ground_check.mjs');
-const {classifySourceText, publicPlacesFromSources, createSourceModules} = await import('../../tools/source_text_context.mjs');
-
-const {compileRules,checkContent,releaseText,selectFiles,parseSignBaseline}=await import('../../tools/build_pages.mjs');
-const {execFileSync}=await import('node:child_process');
-const {BRAND_WATCH}=await import('../../js/brands.js');
+const {classifySourceText, publicPlacesFromSources} = await import('../../tools/source_text_context.mjs');
 
 const root = new URL('../../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
@@ -69,35 +65,30 @@ test('CIFIX76 OPSQ rejects relabelled capture provenance and damaged captures', 
 
 const marketTitle = 'RG4d market sign text is proven; every residual belongs to a numeric/object argument';
 const theatreTitle = 'RG4d theatre text arguments clear; numeric/object diagnostics retain their meaning';
-function interiorOracle(title, sources = {}) {
+function interiorOracle(title, sources = {}, changeContext = context => context) {
   const source = file => sources[file] ?? read(file);
-  const rules=compileRules(JSON.parse(read('tools/pages_manifest.json')));
-  rules.publicPlaces=publicPlaces;
-  rules.signBaseline=parseSignBaseline(JSON.parse(read('tools/pages_sign_baseline.json')));
-  const paths=execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:root,encoding:'utf8',timeout:30000}).trim().split('\n');
-  const modules=new Set(selectFiles([...new Set(paths)],rules).files.filter(p=>/\.(?:m?js|html)$/.test(p)));
-  rules.sourceModules=createSourceModules({list:()=>modules,read:p=>modules.has(p)?source(p):null});
   return oracle('tests/pages/rg4d_ui_text.test.mjs', title, {
     assert, read: source,
-    errors:file=>checkContent(file,releaseText(file,source(file)).check,rules,source(file)).errors,
-    classify: file => classifySourceText({path: file, source: source(file), publicPlaces,modules:rules.sourceModules}),
+    fixture: file => JSON.parse(read('tests/pages/fixtures/rg4d/' + file)),
+    classify: file => changeContext(classifySourceText({path: file, source: source(file), publicPlaces})),
   });
 }
+const dropUnknown = context => ({...context, signs: context.signs.filter(s => !s.unknown)});
 
-test('CIFIX76 market oracle accepts clean text and rejects unknown text, brands and geometry', () => {
+test('CIFIX76 market oracle accepts R1s and catches missing or additional refusals', () => {
   interiorOracle(marketTitle);
-  const file='js/interior/special/chosat.js',source=read(file),token=BRAND_WATCH.find(t=>/^[A-Z]{4,}$/.test(t));
-  assert.ok(token);
-  for(const bad of ["kit.sign(externalText,[1,2,3],[1.5,.35]);",'kit.sign('+JSON.stringify(token)+',[1,2,3],[1.5,.35]);',"kit.sign('Khu 1A',[external,2,3],[1.5,.35]);"]){
-    assert.throws(()=>interiorOracle(marketTitle,{[file]:source+'\n'+bad}),{code:'ERR_ASSERTION'},bad);
-  }
+  assert.throws(() => interiorOracle(marketTitle, {}, dropUnknown), {code: 'ERR_ASSERTION'});
+  const file = 'js/interior/special/chosat.js', source = read(file);
+  assert.ok(source.includes('[1.5,.35]'));
+  assert.throws(() => interiorOracle(marketTitle, {[file]: source.replace('[1.5,.35]', '[external,.35]')}),
+    {code: 'ERR_ASSERTION'});
 });
 
-test('CIFIX76 theatre oracle accepts clean text and rejects unknown text, brands and geometry', () => {
+test('CIFIX76 theatre oracle accepts R1s and catches missing or additional refusals', () => {
   interiorOracle(theatreTitle);
-  const file='js/interior/special/nhahat.js',source=read(file),token=BRAND_WATCH.find(t=>/^[A-Z]{4,}$/.test(t));
-  assert.ok(token);
-  for(const bad of ["kit.sign(externalText,[1,2,3],[.22,.22]);",'kit.sign('+JSON.stringify(token)+',[1,2,3],[.22,.22]);',"kit.sign('A',[external,2,3],[.22,.22]);"]){
-    assert.throws(()=>interiorOracle(theatreTitle,{[file]:source+'\n'+bad}),{code:'ERR_ASSERTION'},bad);
-  }
+  assert.throws(() => interiorOracle(theatreTitle, {}, dropUnknown), {code: 'ERR_ASSERTION'});
+  const file = 'js/interior/special/nhahat.js', source = read(file);
+  assert.ok(source.includes('[.22,.22]'));
+  assert.throws(() => interiorOracle(theatreTitle, {[file]: source.replace('[.22,.22]', '[external,.22]')}),
+    {code: 'ERR_ASSERTION'});
 });

@@ -1,5 +1,3 @@
-import numericCopy from '../content/v2/ui/nametags.json' with {type:'json'};
-import {contentTable,contentText,uiFormat,drawUiText} from './shared/ui_text.js';
 import * as THREE from 'three';
 import {on,addInteraction,addPose} from './gamehooks.js';
 import {openPhone,closePhone,notify} from './phone/registry.js';
@@ -49,10 +47,9 @@ export function initLife2(game){
  const fishingPins={};for(const theme of ['day','night'])for(const size of [24,48]){const img=document.createElement('img');img.src='assets/uikit/activities/pins/pin-cau-ca-'+theme+'-'+size+'.svg';fishingPins[theme+size]=img;}
  let mapCityx=!!game.world?.cityx,mapFish=[],mapClusters=[],mapLabel='';
  function drawFishing({ctx,width,height,project,metres,large}){
-  const NUMBERS = contentTable(numericCopy, 'content/v2/ui/nametags.json');
   const clustered=metres>1500,list=clustered?mapClusters:mapFish,size=large?24:16,img=fishingPins[(NIGHT_U.value>.5?'night':'day')+(large?48:24)];if(!img.complete||!img.naturalWidth)return;
   ctx.save();for(const spot of list){const [x,y]=project(spot.x,spot.z);if(x<-size||x>width+size||y<0||y>height+size)continue;ctx.drawImage(img,x-size/2,y-size,size,size);
-   if(clustered){ctx.fillStyle=NIGHT_U.value>.5?'#13263A':'#FFF8EE';ctx.beginPath();ctx.arc(x+12,y-size+2,10,0,Math.PI*2);ctx.fill();ctx.fillStyle=NIGHT_U.value>.5?'#F2F6FA':'#2A1B17';ctx.font='600 12px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';if(Number.isSafeInteger(spot.count)&&spot.count>=0)drawUiText(ctx,uiFormat(contentText(NUMBERS,'disc'),{d:spot.count}),x+12,y-size+2);}
+   if(clustered){ctx.fillStyle=NIGHT_U.value>.5?'#13263A':'#FFF8EE';ctx.beginPath();ctx.arc(x+12,y-size+2,10,0,Math.PI*2);ctx.fill();ctx.fillStyle=NIGHT_U.value>.5?'#F2F6FA':'#2A1B17';ctx.font='600 12px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(spot.count),x+12,y-size+2);}
   }ctx.restore();
  }
  function refreshFishingLayer(){mapCityx=!!game.world?.cityx;mapFish=activeFish();const groups=new Map();for(const s of mapFish){let g=groups.get(s.water);if(!g){g={x:0,z:0,count:0};groups.set(s.water,g);}g.x+=s.x;g.z+=s.z;g.count++;}mapClusters=[...groups.values()];for(const g of mapClusters){g.x/=g.count;g.z/=g.count;}const label=tr('Câu cá','Fishing');if(mapLabel!==label){mapLabel=label;registerLayer('fishing',{label,draw:drawFishing,enabled:typeof map2State==='undefined'||map2State.layers.fishing!==false});}if(typeof map2State!=='undefined')map2State.lastLargeFrame=0;}

@@ -42,7 +42,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
         kit.box([.3,t<=1?.94:1.06,t<=1?.3:.06],[.5,.025,t<=1?.5:.085],'emitSeat',HALL_READABILITY.seatRim,parent);
       }
       // D3 row-end letters, not a seat at every sign.
-      for(let i=0;i<c.seating.rows;i++)for(const x of [4,17.8])kit.add({t:'p',p:[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],s:[.22,.22],m:'decal',c:'#ffffff'},undefined,kit.label(ROW_LETTERS[i],{aspect:1}));
+      for(let i=0;i<c.seating.rows;i++)for(const x of [4,17.8])kit.sign(ROW_LETTERS[i],[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22]);
       for(const [name,prop,x,z,w,d,o]of c.stageProps){
         const r={id:name,prop,x,z,w,d,o,key:`${prop}@${w}x${d}`};
         if(prop==='main_curtain'){
@@ -81,9 +81,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
         }else if(prop==='poster_board'||prop==='info_board'){
           const left=side==='L',p=left?[.16,(y0+y1)/2,mid]:[mid,(y0+y1)/2,.16];
           kit.box(p,left?[.12,y1-y0+.08,u1-u0+.08]:[u1-u0+.08,y1-y0+.08,.12],'metal','m.brass');
-          const lines=LOBBY_TEXT[prop].split('\n'),w=Math.min(u1-u0,(y1-y0)*(Math.max(...lines.map(l=>l.length))*.5+.6));
-          const uv=kit.label(LOBBY_TEXT[prop],{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper',aspect:w/(y1-y0)});
-          kit.add({t:'p',p:left?[.24,p[1],mid]:[mid,p[1],.24],s:[w,y1-y0],ry:left?90:0,m:'decal',c:'#ffffff'},undefined,uv);
+          kit.sign(LOBBY_TEXT[prop],left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'});
         }
       }
       kit.sign('Quầy vé',[4.5,2.55,.05],[1.8,.4],{},{bg:'m.brass',ink:'ink'});

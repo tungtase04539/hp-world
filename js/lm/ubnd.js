@@ -200,7 +200,8 @@ export function build(k) {
     }
   }
 
-  B.use('sign', k.sign('ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', { sub: 'HAI PHONG CITY PEOPLE’S COMMITTEE', w: 2048, h: 128, bg: '#e6cd7e', fg: '#584e38', border: '', serif: false }));
+  const signName = { vi: 'ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', en: 'HAI PHONG CITY PEOPLE’S COMMITTEE' };
+  B.use('sign', k.sign(signName.vi, { sub: signName.en, w: 2048, h: 128, bg: '#e6cd7e', fg: '#584e38', border: '', serif: false }));
   // Above the 9m poles as well as their 8.8m flags; retain the street stations.
   B.color(0xffffff).quad([cx - 10.5, 9.5, zf + .22], [cx + 10.5, 9.5, zf + .22], [cx + 10.5, 10.8, zf + .22], [cx - 10.5, 10.8, zf + .22], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   return {

@@ -1,21 +1,3 @@
-const TEMPLE_TEXT = Object.freeze([
-  "ĐÌNH HÀNG KÊNH",
-  "CHÙA DƯ HÀNG",
-  "DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA"
-]);
-const LM_TEXT = Object.freeze([
-  "RẠP THÁNG TÁM",
-  "THCS NGÔ QUYỀN",
-  "THCS TRẦN PHÚ",
-  "ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG",
-  "ĐỀN NGHÈ",
-  "NHÀ KHÁCH",
-  "TRỤ SỞ CƠ QUAN",
-  "CÂY XĂNG",
-  "NGO QUYEN SECONDARY SCHOOL",
-  "TRAN PHU SECONDARY SCHOOL",
-  "HAI PHONG CITY PEOPLE’S COMMITTEE"
-]);
 // js/lm/kit.js — BỘ KIẾN TRÚC DÙNG CHUNG cho địa danh TỰ DỰNG (LMPROC, 22/10/2026 — thay GLB Meshy gỡ vì bản quyền).
 // Chuẩn chất lượng = cầu Hoàng Văn Thụ (js/bridges.js): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu thủ tục sắc nét,
 // gộp theo material, không JS mỗi khung. Mọi thứ TỰ VẼ (canvas + hình học) — không ảnh/texture/mô hình tải về.
@@ -304,7 +286,6 @@ totalEmissiveRadiance += uLmNight * (vec3(1.0, 0.38, 0.085) * vLmNight.x * mix(v
 
 // biển tên CHÍNH THỨC (chỉ tên công trình công cộng — luật bản quyền §1): canvas riêng, 1 draw call
 export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f3d27a', font = 'bold', serif = true, border = '#d9b25a', sub = '' } = {}) {
-  if(!LM_TEXT.includes(text)||(sub!==''&&!LM_TEXT.includes(sub)))throw TypeError('invalid_lm_text');
   const key = 'lm_sign|' + text + '|' + sub + '|' + bg + fg + w + 'x' + h;
   let m = _mats.get(key); if (m) return m;
   const t = canvasTex(key, w, h, (g) => {
@@ -314,8 +295,8 @@ export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f
     const fam = serif ? '"Times New Roman", Georgia, serif' : 'Arial, sans-serif';
     let fs = Math.round(h * (sub ? 0.42 : 0.56)); g.font = `${font} ${fs}px ${fam}`;
     while (g.measureText(text).width > w * 0.9 && fs > 8) { fs--; g.font = `${font} ${fs}px ${fam}`; }
-    for(const word of LM_TEXT)if(word===text)g.fillText(word, w / 2, sub ? h * 0.38 : h * 0.53);
-    if (sub) { g.font = `${Math.round(h * 0.2)}px ${fam}`; for(const word of LM_TEXT)if(word===sub)g.fillText(word, w / 2, h * 0.76); }
+    g.fillText(text, w / 2, sub ? h * 0.38 : h * 0.53);
+    if (sub) { g.font = `${Math.round(h * 0.2)}px ${fam}`; g.fillText(sub, w / 2, h * 0.76); }
   }, { repeat: false });
   m = new THREE.MeshLambertMaterial({ map: t }); m.name = 'lm_sign'; _mats.set(key, m);
   return m;
@@ -1353,7 +1334,6 @@ export function bell(B, x, z, yb, h, { matKey = 'bronze', color = COL.bronze } =
 // name. Alpha cutouts and the name share one material; no downloaded artwork.
 const _templeSheets = new Map();
 export function templeAtlas(title, { sub = '' } = {}) {
-  if(!TEMPLE_TEXT.includes(title)||(sub!==''&&!TEMPLE_TEXT.includes(sub)))throw TypeError('invalid_temple_text');
   const id = title + '|' + sub;
   if (_templeSheets.has(id)) return _templeSheets.get(id);
   const tex = canvasTex('lm_temple|' + id, 512, 512, (g, w, h) => {
@@ -1364,8 +1344,8 @@ export function templeAtlas(title, { sub = '' } = {}) {
     let fs = sub ? 40 : 48;
     do { g.font = `bold ${fs}px "Times New Roman", Georgia, serif`; if (g.measureText(title).width <= 470) break; fs--; } while (fs > 12);
     const mt = g.measureText(title), ah = mt.actualBoundingBoxAscent, dh = mt.actualBoundingBoxDescent;
-    for(const word of TEMPLE_TEXT)if(word===title)g.fillText(word, 256, (sub ? 48 : 62) + (ah - dh) / 2);
-    if (sub) { g.font = '16px "Times New Roman", Georgia, serif'; for(const word of TEMPLE_TEXT)if(word===sub)g.fillText(word, 256, 96, 470); }
+    g.fillText(title, 256, (sub ? 48 : 62) + (ah - dh) / 2);
+    if (sub) { g.font = '16px "Times New Roman", Georgia, serif'; g.fillText(sub, 256, 96, 470); }
     g.save(); g.translate(0, 128);
     // A long sinuous body with a raised neck, open muzzle, antler horns and a
     // flame tail. Relief highlights follow the drawing, never a rectangular card.

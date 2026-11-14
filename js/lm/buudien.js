@@ -79,14 +79,14 @@ function arcSignMat() {
   ring(R_IN, R_RED, '#b3302a');                          // băng đỏ
   ring(R_RED - 0.035, R_RED, '#e9c15a'); ring(R_IN, R_IN + 0.035, '#e9c15a');   // chỉ vàng 2 mép
   // chữ dọc cung: tâm chữ trên bán kính giữa băng, chân chữ hướng tâm
-  const letters = Object.freeze(["B", "Ư", "U", " ", "Đ", "I", "Ệ", "N", " ", "T", "R", "U", "N", "G", " ", "T", "Â", "M"]), rm = (R_IN + R_RED) / 2 * px;
+  const text = 'BƯU ĐIỆN TRUNG TÂM', rm = (R_IN + R_RED) / 2 * px;
   let fs = 92; g.font = `bold ${fs}px "Times New Roman", Georgia, serif`;
-  const gap = 6, wOf = () => letters.map((ch) => g.measureText(ch).width + gap);
+  const gap = 6, wOf = () => [...text].map((ch) => g.measureText(ch).width + gap);
   let ws = wOf(), span = ws.reduce((s, w) => s + w, 0) / rm;
   while (span > Math.PI * 0.86 && fs > 20) { fs -= 2; g.font = `bold ${fs}px "Times New Roman", Georgia, serif`; ws = wOf(); span = ws.reduce((s, w) => s + w, 0) / rm; }
   g.textAlign = 'center'; g.textBaseline = 'middle';
   let th = Math.PI / 2 + span / 2;
-  letters.forEach((ch, i) => {
+  [...text].forEach((ch, i) => {
     const t = th - ws[i] / 2 / rm; th -= ws[i] / rm;
     if (ch === ' ') return;
     g.save(); g.translate(c + rm * Math.cos(t), c - rm * Math.sin(t)); g.rotate(Math.PI / 2 - t);
