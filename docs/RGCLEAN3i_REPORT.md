@@ -215,3 +215,6 @@ Explicit geometry/style records let the checker prove both sign calls without al
 Merge only this branch's code/test and unique report commits after the owner's normal integration review. Preserve the 34 remaining sibling refusals until their owners clear them. Exclude E-only rehearsal commits and evidence checkouts. Full Linux CI belongs to the merge pipeline. No child agents, installs/fetches, push/deploy/release, credentials/auth-home access, or unowned cleanup occurred.
 
 STATUS: GO
+
+## Ghi chú review (15/11)
+Test multiset đóng băng nay là sub-multiset: hàng chỉ được biến mất (noibo sửa nơi khác), không được xuất hiện thêm; số hàng thực ≤ đóng băng trừ ba hàng sở hữu. Đã chạy trơn và với register: 9/9 pass.
