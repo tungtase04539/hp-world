@@ -1,7 +1,11 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import * as THREE from '../../lib/three.module.js';
-import { createWorldLabelAtlas } from '../../js/world_labels.js';
+await import('../net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const THREE=await import('../../lib/three.module.js');
+const {createWorldLabelAtlas}=await import('../../js/world_labels.js');
+const {contentTable,contentText}=await import('../../js/shared/ui_text.js');
+// RGCLEAN3a Task 2: preserve fixture wording under strict raw-name admission.
+const fixtureText=text=>contentText(contentTable({text:{vi:text,en:text}},'content/v2/ui/world_labels.json'),'text');
 
 // Copied from A18: keep this plain-node regression independent of its loader.
 function fakeCanvas() {
@@ -125,7 +129,7 @@ function raster(atlas, dom) {
 
 test('NX133: CSS 1 -> 1.5 -> 1 scales matrixWorld without repaint or upload', async (t) => {
   const { dom, atlas } = fixture(t);
-  const sprite = atlas.makeSprite('Nhà hát lớn');
+  const sprite = atlas.makeSprite(fixtureText('Nhà hát lớn'));
   await settle(atlas);
   const height = matrixScale(sprite).y;
   assert.equal(height, 4);
@@ -152,7 +156,7 @@ test('NX133: initial 1.5 survives landmark set x100, NPC set and scale.copy with
   class CountedTexture extends THREE.CanvasTexture { constructor(canvas) { super(canvas); textureAllocations++; } }
   const prototypeUpdate = THREE.Object3D.prototype.updateMatrix;
   const { dom, atlas } = fixture(t, { scale: '1.5' }, { ...THREE, CanvasTexture: CountedTexture });
-  const sprite = atlas.makeSprite('Lê Chân');
+  const sprite = atlas.makeSprite(fixtureText('Lê Chân'));
   near(matrixScale(sprite).y, 6, 'initial CSS read before font readiness');
   await settle(atlas);
   assert.equal(atlas.stats().textScale, 1.5);
@@ -193,7 +197,7 @@ test('NX133: initial 1.5 survives landmark set x100, NPC set and scale.copy with
 
 test('NX133: data-pc-text uses computed 1.25; repeated and unrelated writes do nothing', async (t) => {
   const { dom, atlas } = fixture(t);
-  const sprite = atlas.makeSprite('Quảng trường');
+  const sprite = atlas.makeSprite(fixtureText('Quảng trường'));
   await settle(atlas);
   assert.equal(dom.observers.length, 1);
   assert.equal(dom.observers[0].target, dom.root);
@@ -220,7 +224,7 @@ test('NX133: data-pc-text uses computed 1.25; repeated and unrelated writes do n
 
 test('NX133: finite values clamp; absent, invalid and failed CSS reads use 1', async (t) => {
   const { dom, atlas } = fixture(t);
-  const sprite = atlas.makeSprite('Công viên');
+  const sprite = atlas.makeSprite(fixtureText('Công viên'));
   await settle(atlas);
   const before = raster(atlas, dom);
   let current = 1, changes = 0;
@@ -250,7 +254,7 @@ test('NX133: no observer rereads CSS on ready; missing root/style globals are sa
   let resolveFont;
   const fontPromise = new Promise((resolve) => { resolveFont = resolve; });
   const { dom, atlas } = fixture(t, { observer: false, fontPromise });
-  const sprite = atlas.makeSprite('Bảo tàng');
+  const sprite = atlas.makeSprite(fixtureText('Bảo tàng'));
   dom.root.style.setProperty('--pc-size-text-scale', '1.5');
   resolveFont([{ family: 'Be Vietnam Pro' }]);
   await settle(atlas);
@@ -276,7 +280,7 @@ test('NX133: caller x/y restore in finally if the prototype updateMatrix throws;
     updateMatrix() { receiver = this; scaled = this.scale.toArray(); throw failure; }
   }
   const { atlas } = fixture(t, { scale: '1.5' }, { ...THREE, Sprite: ThrowingSprite });
-  const sprite = atlas.makeSprite('Bến nước');
+  const sprite = atlas.makeSprite(fixtureText('Bến nước'));
   await settle(atlas);
   sprite.scale.set(12, 3, 7);
   assert.throws(() => sprite.updateMatrix(), (error) => error === failure);
@@ -290,7 +294,7 @@ test('NX133: duplicates keep shared cells/material disposal and A18 sprites with
     constructor(material) { this.material = material; this.userData = {}; this.visible = true; this.scale = new THREE.Vector3(); }
   }
   const { atlas } = fixture(t, { scale: '1.5', observer: false }, { ...THREE, Sprite: PlainSprite });
-  const a = atlas.makeSprite('Nhãn chung'), b = atlas.makeSprite('Nhãn chung');
+  const a = atlas.makeSprite(fixtureText('Nhãn chung')), b = atlas.makeSprite(fixtureText('Nhãn chung'));
   await settle(atlas);
   assert.equal(Object.hasOwn(a, 'updateMatrix'), false);
   assert.deepEqual(a.scale.toArray(), [16, 4, 1]);
@@ -314,7 +318,7 @@ test('NX133: theme/font redraws remain; atlas.dispose twice disconnects and sile
   let resolveFont;
   const fontPromise = new Promise((resolve) => { resolveFont = resolve; });
   const { dom, atlas } = fixture(t, { fontPromise });
-  atlas.makeSprite('Nhãn chờ');
+  atlas.makeSprite(fixtureText('Nhãn chờ'));
   // Dispose before either the first upload or font readiness has drained.
   const theme = [...dom.events.get('hp3d:theme-change')][0];
   const ob = dom.observers[0];
@@ -337,7 +341,7 @@ test('NX133: theme/font redraws remain; atlas.dispose twice disconnects and sile
 
 test('NX133: live theme and font readiness still repaint using the same atlas', async (t) => {
   const { dom, atlas } = fixture(t);
-  atlas.makeSprite('Nhãn theo màu');
+  atlas.makeSprite(fixtureText('Nhãn theo màu'));
   const initial = atlas.stats();
   await settle(atlas);
   const ready = atlas.stats();
