@@ -1,3 +1,10 @@
+## 2026-11-14 GSAMPFFUF — thiếu cây nguồn bắt buộc
+
+- Job ghim base `8a22004492bcc9790968ad1c479958888ae43628` không có `fix/GSAMPFFU`, `mac/GSAMPFFU` hoặc object `5db3e8d3e6…`; bundle chỉ có base. Không thay bằng nhánh GSAMP cũ. Báo cáo NO-GO không chứng nhận sửa facade hai bank hay mở cổng RHITCHR/RFRAMER; xem `docs/GSAMP_REPORT.md`.
+- AO1a + CIFIX71 đạt 8/0 trên detached base (baker có sẵn, workers 1/4). Ba tệp RING đạt 17/2: hai lỗi pin `js/mapdata.js` đã có trên base; hai kiểm CIFIX67 cho residency đều xanh. Pin lod1/residency/NE/SW khớp trước merge, không thay cho kiểm cascade sau merge.
+- Selector của hai tệp tài liệu: 42 tệp chạy, 662 đạt/3 hỏng/5 skip; replay cùng manifest trên base 656/3/11. Ba assertion và diagnostic trùng nhau: hai preflight Pages (45 source-context finding cũ), một `/proc` của I1e. Sáu skip Sharp thêm ở detached base được replay sau khi liên kết dependency đã cài sẵn: KTX2 14/0/0. Không cài/fetch; bốn fixture idle của chính hai lượt được dừng từng PID sau kiểm ancestry/cwd, base đã dọn.
+- Quy tắc đo cần giữ khi có cây nguồn: queue kit bằng 0 trước từng ảnh đường phố/kể cả repeat; CPU xen kẽ A/B, so tập cache key. BASE không link shader ở trần 16 fragment units thì không dùng ảnh đó làm parity cho T3/T2; cần golden T3 mới đã xem và đối chứng forced-banks=1. Job này chưa có ảnh golden hoặc kết luận nguyên nhân banks=2.
+
 ## 2026-11-14 NQ14RFUF — OFF isolation và hành lang dọc
 
 - `checkBoardText` và các helper giữ nguyên byte khi chuyển sang `js/shared/board_text.js`; `js/nq/board/rules.js` re-export cùng binding. Bảy consumer ngoài NQ dùng module chung, nên đồ thị import của boot/phone/online khi OFF chỉ còn `js/nq/flag.js`. Hai danh sách moderator và hai assertion pin chỉ thêm đúng module chung; giữ nguyên phân loại và mọi từ chối input/options giả.
