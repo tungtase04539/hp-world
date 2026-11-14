@@ -186,6 +186,9 @@ test('RGCLEAN3k empty and blank lines reserve their exact slots without painting
   for(const empty of ['',null,undefined])kit.label(empty);
   assert.equal(dom.log.filter(row=>row.op==='fillText').length,n);
   assert.deepEqual(kit.labels,['A\n\nB\n','','','']);
+  for(const empty of ['\n','\n\n','  \n '])kit.label(empty);
+  assert.deepEqual(kit.labels.slice(4),['\n','\n\n','  \n ']);
+  assert.equal(dom.log.filter(row=>row.op==='fillText').length,n);
   for(let i=kit.labels.length;i<64;i++)kit.label('');
   assert.equal(kit.labels.length,64);assert.throws(()=>kit.label(''),/g23_sign_atlas_full/);
  }finally{kit.dispose();globalThis.document=old;}
