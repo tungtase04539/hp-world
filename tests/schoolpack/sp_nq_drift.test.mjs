@@ -1,12 +1,13 @@
+await import('../net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { STORAGE_KEYS, CELL_IDS, NQ_EVENT } from '../../js/nq/contract.js';
-import { NQ_DEFAULT, NQ_SYNC_DEFAULT, nqEnabled, nqSyncEnabled } from '../../js/nq/flag.js';
-import { POLY, SITE } from '../../js/nq/site.js';
-import * as identity from '../../js/nq/role/identity.js';
-import { nqPack, ROOT, readJson } from './helpers.mjs';
+const { STORAGE_KEYS, CELL_IDS, NQ_EVENT } = await import('../../js/nq/contract.js');
+const { NQ_DEFAULT, NQ_SYNC_DEFAULT, nqEnabled, nqSyncEnabled } = await import('../../js/nq/flag.js');
+const { POLY, SITE } = await import('../../js/nq/site.js');
+const identity = await import('../../js/nq/role/identity.js');
+const { nqPack, ROOT, readJson } = await import('./helpers.mjs');
 
 const source = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
@@ -21,15 +22,14 @@ test('legacy storage, cells, event and supplementary literal keys equal live NQ'
   assert.equal(l.storagePrefix, 'hp3d.nq'); assert.equal(l.cellPrefix, 'nq_'); assert.equal(l.teacherPrefix, 'nq_t'); assert.equal(l.qaApiKey, 'nq');
 });
 
-test('legacy flag defaults and actual parameter behaviour remain equal', () => {
+test('historical flag facts stay frozen and live defaults follow explicit OFF/ON tables', () => {
   const f = nqPack().legacy.flag;
-  assert.equal(f.default, NQ_DEFAULT); assert.equal(f.syncDefault, NQ_SYNC_DEFAULT);
-  assert.equal(NQ_DEFAULT, false); assert.equal(NQ_SYNC_DEFAULT, false);
-  assert.equal(nqEnabled('?' + f.param + '=1'), true); assert.equal(nqEnabled('?' + f.param + '=0'), false);
-  assert.equal(nqEnabled('?nq2011=1'), true);
-  assert.equal(nqSyncEnabled('?' + f.param + '=1&' + f.syncParam + '=1'), true);
-  assert.equal(nqSyncEnabled('?' + f.param + '=1&' + f.syncParam + '=0'), false);
-  assert.equal(nqSyncEnabled('?' + f.syncParam + '=1'), false);
+  assert.equal(f.default, false); assert.equal(f.syncDefault, false);
+  assert.equal(f.param,'nq2011');assert.equal(f.syncParam,'nq2011sync');
+  assert.equal(typeof NQ_DEFAULT,'boolean');assert.equal(NQ_SYNC_DEFAULT,false);
+  const OFF=[['',false,false],['?nq2011=1',true,false],['?nq2011=0',false,false],['?nq2011=1&nq2011sync=1',true,true],['?nq2011=1&nq2011sync=0',true,false],['?nq2011sync=1',false,false],['?nq2011=bad',false,false],['?nq2011=1&nq2011=0',false,false]];
+  const ON=[['',true,false],['?nq2011=1',true,false],['?nq2011=0',false,false],['?nq2011=1&nq2011sync=1',true,true],['?nq2011=1&nq2011sync=0',true,false],['?nq2011sync=1',true,true],['?nq2011=bad',true,false],['?nq2011=1&nq2011=0',true,false]];
+  for(const [search,on,sync]of NQ_DEFAULT?ON:OFF){assert.equal(nqEnabled(search),on,search);assert.equal(nqSyncEnabled(search),sync,search);}
   for (const k of ['qaDate', 'qaCeremony']) assert.ok(source('js/nq/shared/ceremony.js').includes("'" + f[k] + "'"));
 });
 

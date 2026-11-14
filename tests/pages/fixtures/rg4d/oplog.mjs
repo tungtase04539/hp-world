@@ -69,8 +69,8 @@ export async function paintLog(root = new URL('../../../../', import.meta.url), 
   patch('createImageBitmap',async()=>({recordId:'bitmap',width:1104,height:620,close(){}}));
   patch('localStorage',{getItem(){return null;},setItem(){}});
   patch('fetch',async url => {
-    const s = String(url), rel = s.includes('content/tour/postcard.json') ? 'content/tour/postcard.json' : null;
-    if (rel) return {ok:true,json:async()=>JSON.parse(readFileSync(new URL(rel,root),'utf8'))};
+    const input = new URL(String(url),root), relative=input.href.startsWith(root.href)?input.href.slice(root.href.length):null;
+    if (relative && /^content\/[a-z0-9_./-]+\.json$/.test(relative)) return {ok:true,json:async()=>JSON.parse(readFileSync(new URL(relative,root),'utf8'))};
     throw Error('No network in paint fixture');
   });
   patch('setInterval',()=>0);
