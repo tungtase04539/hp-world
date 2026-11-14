@@ -5,6 +5,7 @@ const {readFileSync} = await import('node:fs');
 const {createHash} = await import('node:crypto');
 const {parse} = await import('../../tools/gfx/patch_audit.mjs');
 const {checkGround} = await import('../../tools/qa/opsq_ground_check.mjs');
+const {checkStripGround}=await import('../../tools/qa/centralstrip/ground_check.mjs');
 const {classifySourceText, publicPlacesFromSources} = await import('../../tools/source_text_context.mjs');
 
 const {assertStage,stageExpected,stageRules,cleanStageControl}=await import('./rgclean3_shared.mjs');
@@ -27,14 +28,14 @@ function oracle(file, title, globals) {
   return Function(...Object.keys(globals), '"use strict"; return (' + source.slice(callback.start, callback.end) + ')();')(...Object.values(globals));
 }
 
-const captureNames = ['base_t3', 'after_t3', 'after_t1'];
+const captureNames = ['base_t3', 'after_t3', 'after_t1', 'centralstripf_t3', 'centralstripf_t1'];
 const captures = () => Object.fromEntries(captureNames.map(name =>
   [name, JSON.parse(read(`tests/fixtures/opsq/${name}.json`))]));
 const sourceFiles = ['js/world.js', 'js/foot_surface.js', 'js/lm/quanhoa.js'];
 const groundTitle = 'OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving tops';
 function groundOracle(fixtures = captures(), sources = {}) {
   return oracle('tests/opsq_square_ground.test.mjs', groundTitle, {
-    assert, createHash, checkGround,
+    assert, createHash, checkGround, checkStripGround,
     fs: {readFileSync: file => Buffer.from(sources[file] ?? read(file))},
     fixture: name => fixtures[name],
   });
