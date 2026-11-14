@@ -277,9 +277,9 @@ test('LTSTADFP3 keyboard guards, real translation/remapping, live labels and tou
       inputModule.setBindings({ [action]: 'KeyC' }); f.key(); assert.ok(f.ctx.input.forward || f.ctx.input.right || f.ctx.input.jump || f.ctx.input.interact, action);
       inputModule.releaseKeys(); inputModule.setBindings();
     }
-    f.tick(); const b = f.doc.getElementById('standFirstPerson'); assert.equal(b.getAttribute('aria-pressed'), 'true'); assert.equal(b.getAttribute('aria-label'), 'Góc nhìn thứ ba');
-    i18n.setLang('en'); f.tick(); assert.equal(b.getAttribute('aria-label'), 'Third-person view');
-    b.dispatchEvent({ type: 'click' }); assert.equal(b.getAttribute('aria-pressed'), 'false'); assert.equal(b.getAttribute('aria-label'), 'First-person view');
+    f.tick(); const b = f.doc.getElementById('standFirstPerson'); assert.equal(b.getAttribute('aria-pressed'), 'true'); assert.equal(b.getAttribute('aria-label'), 'Góc nhìn thứ ba (C)');
+    i18n.setLang('en'); f.tick(); assert.equal(b.getAttribute('aria-label'), 'Third-person view (C)');
+    b.dispatchEvent({ type: 'click' }); assert.equal(b.getAttribute('aria-pressed'), 'false'); assert.equal(b.getAttribute('aria-label'), 'First-person view (C)');
     assert.ok(parseInt(b.style.minHeight) >= 44 && parseInt(b.style.minWidth) >= 44);
     f.stand(); assert.equal(b.hidden, true); f.sit(); assert.equal(b.getAttribute('aria-pressed'), 'true');
   } finally { i18n.setLang('vi'); f.close(); }

@@ -24,7 +24,7 @@ export function createStandFirstPerson(ctx) {
   let rig = null, root = null, head = null;
   let installed = false, previousBefore, previousAfter, beforeOwn, afterOwn;
   let focused = doc?.hasFocus?.() !== false, showing = false;
-  let button, label, lastLang, lastFirst;
+  let button, label, buttonStyle, lastLang, lastFirst;
 
   function snapshot() {
     const s = { values: {}, objects: {}, rotation: camera.rotation.clone(), group: ctx.player?.group };
@@ -169,7 +169,7 @@ export function createStandFirstPerson(ctx) {
     if (!button) return;
     if (lastLang !== lang || lastFirst !== first) {
       const text = first ? tx({ vi: 'Góc nhìn thứ ba', en: 'Third-person view' }) : tx({ vi: 'Góc nhìn thứ nhất', en: 'First-person view' });
-      label.textContent = text; button.setAttribute('aria-label', text);
+      label.textContent = text; button.setAttribute('aria-label', text + ' (C)');
       button.setAttribute('aria-pressed', String(first)); button.title = text + ' (C)';
       lastLang = lang; lastFirst = first;
     }
@@ -209,14 +209,30 @@ export function createStandFirstPerson(ctx) {
     listeners.push(() => target?.removeEventListener?.(type, fn, options));
   }
   if (doc?.body?.appendChild && doc.createElement) {
+    // Same live layout/input signals as the HUD's P/M/T lean-keycap badges
+    // (css/lean-hud.css). Fine-pointer touch laptops retain the PC hint.
+    buttonStyle = doc.createElement('style');
+    buttonStyle.textContent = `
+      #standFirstPerson { right: max(16px, env(safe-area-inset-right)); top: max(env(safe-area-inset-top), calc(50% - 24px)); background: var(--glass-solid, #18202b); }
+      #standFirstPerson > kbd { display: none; }
+      body:not(.touch):not(.hud-phone):not(.hud-tablet) #standFirstPerson > kbd,
+      body.hud-pc #standFirstPerson > kbd,
+      body.hud-tablet[data-hud-input="keyboard"] #standFirstPerson > kbd { display: inline-block; }
+      body.touch:not(.touch-pc) #standFirstPerson {
+        top: auto; right: var(--lean-right, max(16px, env(safe-area-inset-right)));
+        bottom: calc(var(--lean-bottom, max(64px, calc(env(safe-area-inset-bottom) + 24px))) + 168px);
+        background: color-mix(in srgb, var(--glass-solid, #18202b) 82%, transparent);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      }`;
+    (doc.head || doc.body).appendChild(buttonStyle);
     button = doc.createElement('button'); button.id = 'standFirstPerson'; button.type = 'button'; button.hidden = true;
     button.className = 'u3-label';
-    Object.assign(button.style, { position: 'fixed', right: 'max(16px, env(safe-area-inset-right))',
-      top: 'max(env(safe-area-inset-top), calc(50% - 24px))', minWidth: '44px', minHeight: '48px',
+    Object.assign(button.style, { position: 'fixed', minWidth: '44px', minHeight: '48px',
       maxWidth: 'calc(100vw - 32px)', padding: '12px', zIndex: '10', color: 'var(--ink, #fff)',
-      background: 'var(--glass-solid, #18202b)', border: '1px solid var(--ink-2)', borderRadius: '12px',
+      border: '1px solid var(--ink-2)', borderRadius: '999px',
       fontFamily: 'var(--font-ui)', cursor: 'pointer', touchAction: 'manipulation' });
     label = doc.createElement('span'); const hint = doc.createElement('kbd'); hint.textContent = 'C'; hint.style.marginLeft = '8px';
+    hint.setAttribute('aria-hidden', 'true');
     button.appendChild(label); button.appendChild(hint); doc.body.appendChild(button);
     listen(button, 'pointerdown', e => e.stopPropagation());
     listen(button, 'click', e => { e.stopPropagation(); if (!blocked(e)) toggle(); });
@@ -258,7 +274,7 @@ export function createStandFirstPerson(ctx) {
   function dispose() {
     if (dead) return;
     clear(); dead = true; offFrame(); offRendered();
-    for (const off of listeners) off(); button?.remove();
+    for (const off of listeners) off(); button?.remove(); buttonStyle?.remove();
   }
   return { setSeat, clear, dispose };
 }

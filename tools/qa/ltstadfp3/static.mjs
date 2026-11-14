@@ -23,6 +23,10 @@ export async function staticServer(root, out, assetRoot = root) {
     try {
       let file=path.resolve(root,rel);
       if(!file.startsWith(root+'/')) throw Error('outside');
+      // Identical read-only inventory observer for both BASE and HEAD roots.
+      if(['tools/qa/ltstadfp3/inventory.mjs','tools/qa/ltstadfp3/ui.mjs','tools/qa/ltstadfp3/readback.mjs'].includes(rel)){
+        res.setHeader('Content-Type','text/javascript');res.end(fs.readFileSync(new URL('./'+path.basename(rel),import.meta.url)));return;
+      }
       if (!fs.existsSync(file) && /^(assets|assets_lite)\//.test(rel)) file=path.resolve(assetRoot,rel);
       if(!file.startsWith(root+'/')&&!file.startsWith(assetRoot+'/'))throw Error('outside asset root');
       if(!fs.existsSync(file)){
@@ -48,8 +52,13 @@ export async function staticServer(root, out, assetRoot = root) {
         // Observe pending resident sources as well as completed GL uploads.
         // This getter does not start, suppress or replace an asset request.
         const source=fs.readFileSync(file,'utf8').replace('const controller = { update,',
-          'const controller = { ltstadfp3ReadPending: () => ({fetching,pending:[...npc4PendingTemplates.keys()].sort(),templates:[...templates.keys()].sort(),deferred:[...memoryDeferred].sort()}), update,');
-        res.end(source);return;
+          `const controller = { ltstadfp3ReadPending: () => ({fetching,pending:[...npc4PendingTemplates.keys()].sort(),
+            templates:sortedInventory([...templates].map(([key,value])=>({key,memory:value.npcMemory,meshes:inventoryRows(value.scene)}))),
+            residents:sortedInventory([...npc4People(),...npc4People(true)].map(a=>({id:a.id,lod:a.lod,source:a.modelSourceKey??null,
+              requested:a.npc4RequestedKey??null,model:!!a.model,rig:!!a.rig,useLite:a.useLite??null}))),
+            residentBytes:resident(),deferred:[...memoryDeferred].sort()}), update,`);
+        if(!source.includes('ltstadfp3ReadPending:'))throw Error('NPC inventory observer anchor missing');
+        res.end("import { inventoryRows, sortedInventory } from '/tools/qa/ltstadfp3/inventory.mjs';\n"+source);return;
       }
       const stream=fs.createReadStream(file);stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res);
     } catch {fs.appendFileSync(out+'/static-404.log',rel+'\n');res.writeHead(404);res.end('Not found');}

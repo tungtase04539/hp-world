@@ -7,8 +7,9 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { staticServer } from './static.mjs';
+import { inventoryDiff } from './inventory.mjs';
 
-export const BASE = 'ba67c3e6856dad6d0f72424f4c6c899fd75a4b9b';
+export const BASE = 'c005dfef368b74114ed5f1624a7996a3b0209784';
 export const CONTROLS = ['street', 'W-column-standing', 'W-mid-standing', 'pitch-to-W', 'RB-boom', 'bench-standing',
   'bench-seated', 'chess-table', 'motorbike', 'aerial', 'lmproc-off', 'W-centre-TP-first', 'W-stand-first'];
 export const hash = data => createHash('sha256').update(data).digest('hex');
@@ -67,7 +68,7 @@ export function validateNativeViews(run) {
     }
     const night = row.views.find(v => v.label === 'W-centre-night'), english = row.views.find(v => v.label === 'E-button-en');
     if (!(night?.ui?.contrast >= 4.5) || night.pre.near !== .08) errors.push(prefix + ' night');
-    if (english?.ui?.label !== 'Third-person view' || !english.ui.hit || english.ui.bounds.height < 44 || english.ui.overlaps?.length) errors.push(prefix + ' English control');
+    if (english?.ui?.label !== 'Third-person view (C)' || !english.ui.hit || english.ui.bounds.height < 44 || english.ui.overlaps?.length) errors.push(prefix + ' English control');
     if (row.anatomy?.length !== 2 || row.anatomy.some(a => !(a.error <= .10))) errors.push(prefix + ' male/female anatomy');
     for (const mode of ['photo', 'cine', 'aerial']) {
       const entry = row.modes?.find(v => v.mode === mode + '-enter'), exit = row.modes?.find(v => v.mode === mode + '-exit');
@@ -114,6 +115,43 @@ async function freeze(repo) {
   return result;
 }
 
+export function admitBaseRuns(runs) {
+  assert.equal(runs.length, 3, 'three independent BASE boots required');
+  assert.equal(new Set(runs.map(r => r.phase)).size, 3, 'independent BASE identities required');
+  assert.ok(runs.every(r => r.phase.startsWith('base')), 'BASE-only admission');
+  const rows = [], errors = [];
+  for (const run of runs) {
+    if (!run.ok) errors.push(run.phase + ' boot/collection failed');
+    if (!same(run.rows.map(r => `T${r.tier}-${r.profile}`).sort(), ['T1-pc','T1-phone','T3-pc','T3-phone'])) errors.push(run.phase + ' missing/duplicate native profile');
+  }
+  for (const row of runs[0].rows) for (const label of CONTROLS) {
+    const key = `T${row.tier}-${row.profile}-${label}`;
+    const values = runs.map(r => r.rows.find(v => v.tier === row.tier && v.profile === row.profile)?.views.find(v => v.label === label));
+    for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
+      const before = values[a], after = values[b];
+      if (!before || !after) { errors.push('missing BASE control ' + key); rows.push({ key, a: runs[a].phase, b: runs[b].phase, missing: true }); continue; }
+      const comparison = compareEvidence(before, after);
+      if (comparison.pass) continue;
+      const numeric = [];
+      const left = before.counters, right = after.counters;
+      for (let i = 0; i < Math.max(left.frames.length, right.frames.length); i++) {
+        const x = left.frames[i], y = right.frames[i];
+        if (!same(x, y)) numeric.push({ frame: i + 1, before: x, after: y });
+      }
+      errors.push('BASE/BASE drift ' + key + ' ' + runs[a].phase + '/' + runs[b].phase);
+      rows.push({ key, a: runs[a].phase, b: runs[b].phase, errors: comparison.errors, numeric,
+        first: same(left.first, right.first) ? null : { before: left.first, after: right.first },
+        passes: same(left.passes, right.passes) ? null : { before: left.passes, after: right.passes },
+        provenance: inventoryDiff(left.provenance, right.provenance),
+        templates: inventoryDiff(left.residency?.templates, right.residency?.templates),
+        residents: inventoryDiff(left.residency?.residents, right.residency?.residents),
+        residency: same(left.residency, right.residency) ? null : { before: left.residency, after: right.residency },
+        state: comparison.errors.includes('state drift') ? { before: { pre: before.pre, post: before.post, state: before.state }, after: { pre: after.pre, post: after.post, state: after.state } } : null });
+    }
+  }
+  return { base: BASE, valid: !errors.length, errors, rows };
+}
+
 function calibrateRuns(out, runs) {
   const rows = [], errors = [], frozenAt = new Date().toISOString(); fs.mkdirSync(path.join(out, 'parity-budget'), { recursive: true });
   for (const row of runs[0].rows) for (const label of CONTROLS) {
@@ -151,9 +189,9 @@ function compareRuns(out, bases, candidate, budget, holdout = false) {
 
 async function main() {
   const args = process.argv.slice(2), get = (key, d) => { const at = args.indexOf('--' + key); return at < 0 ? d : args[at + 1]; };
-  const repo = path.resolve(get('repo', '.')), out = path.resolve(get('out', '/Users/macstudio/hp-world-work/jobs-out/LTSTADFP3'));
+  const repo = path.resolve(get('repo', '.')), out = path.resolve(get('out', '/Users/macstudio/hp-world-work/jobs-out/LTSTADFP3F'));
   const baseRepo = path.resolve(get('base-repo', out + '/baseline-tree'));
-  const attach = get('attach', '/Users/macstudio/hp-world-work/macq/jobs/LTSTADFP3/incoming/inputs');
+  const attach = get('attach', '/Users/macstudio/hp-world-work/macq/jobs/LTSTADFP3F/incoming/inputs');
   assert.equal(get('base', BASE), BASE); assert.equal(process.platform, 'darwin'); assert.equal(process.arch, 'arm64');
   fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(out + '/tmp', { recursive: true });
   process.env.TMPDIR = out + '/tmp'; process.env.HPW_DEBUG_DIR = out;
@@ -165,7 +203,7 @@ async function main() {
   const { acquireGpu, gpuChromeArgs } = await import('../gpulock.mjs');
   const { PW_URL } = await import('../pw.mjs'); const { chromium } = await import(PW_URL);
   const { bootTestServer } = await import(pathToFileURL(repo + '/server/test/helpers/client.mjs'));
-  const { collect, collectSmoke } = await import('./browser.mjs');
+  const { collect, collectSmoke, collectOwner } = await import('./browser.mjs');
   let release, browser, web, baseWeb, game;
   const summary = { base: BASE, started: new Date().toISOString(), ok: false };
   async function close() { await browser?.close(); if (game) await game.app.stop(); await web?.close(); await baseWeb?.close(); release?.(); }
@@ -184,15 +222,20 @@ async function main() {
       write(out, phase + '.json', run); return run;
     }
     if (get('phase') === 'probe') { const run=await capture('head-probe', web);summary.native=validateNativeViews(run);summary.ok=run.ok&&summary.native.pass;if(!summary.ok)process.exitCode=1;return; }
+    if (get('phase') === 'owner') {
+      const rows=await collectOwner(browser,web,game,{...options,phase:'head-owner'});write(out,'owner-captures.json',{rows});
+      summary.ok=rows.every(r=>r.ok);if(!summary.ok)process.exitCode=1;return;
+    }
     const bases = [];
     for (const phase of ['base', 'base-repeat', 'base-third']) bases.push(await capture(phase, baseWeb));
+    const admission=admitBaseRuns(bases);write(out,'base-inventory-diff.json',admission);
+    summary.calibrationValid=admission.valid;
+    if(!admission.valid)throw Error('BASE/BASE inventory/counter/state admission failed; HEAD parity NOT RUN; see base-inventory-diff.json');
     const budget = calibrateRuns(out, bases); summary.budget = { frozenAt: budget.frozenAt, rows: budget.rows.length, nonzero: budget.rows.filter(b => b.D).length };
     await new Promise(r => setTimeout(r, 2));
     const holdout = await capture('base-holdout', baseWeb); const hold = compareRuns(out, bases, holdout, budget, true); write(out, 'holdout.json', hold);
-    // Failed BASE evidence remains failed. Collect HEAD diagnostic views after
-    // the holdout, but no HEAD result can be accepted under an invalid floor.
     summary.calibrationValid=budget.valid;summary.holdoutPass=hold.pass;
-    if(!hold.pass)console.error('LTSTADFP3_BASE_INVALID: subsequent HEAD captures are diagnostic only');
+    if(!hold.pass)throw Error('untouched BASE holdout failed; HEAD parity NOT RUN; see holdout.json');
     summary.head = [];
     for (let i = 1; i <= 3; i++) {
       const head = await capture('head-' + i, web), result = compareRuns(out, bases, head, budget);
