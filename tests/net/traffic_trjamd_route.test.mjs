@@ -61,3 +61,12 @@ test('TRJAMD route cache separates rb, body kind and request order',()=>{
   for(const v of reverse?[van,sedan]:[sedan,van])assert.equal(cars.jc.routeFor(v).length,v.kind==='sedan'?1:2);
  }
 });
+
+const {spawnSync}=await import('node:child_process');
+const {fileURLToPath}=await import('node:url');
+for(const tier of [1,3])test('TRJAMD T'+tier+' b14 t0 pins reach mapped e660 alive with absolute safety',()=>{
+ const result=spawnSync(process.execPath,['--import',fileURLToPath(new URL('./register.mjs',import.meta.url)),fileURLToPath(new URL('./fixtures/trjamd/pin_probe.mjs',import.meta.url)),String(tier)],{cwd:fileURLToPath(new URL('../../',import.meta.url)),encoding:'utf8',timeout:180000,maxBuffer:1024*1024});
+ process.stdout.write(result.stdout||'');
+ assert.equal(result.signal,null,'pin replay must complete without a timeout');
+ assert.equal(result.status,0,result.stderr||'pin safety/progress assertion failed');
+});
