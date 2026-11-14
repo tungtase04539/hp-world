@@ -3,7 +3,11 @@ export function leafLightGLSL(profile) {
   if(profile==='T0')return '#include <lights_fragment_end>';
   const transmission=['T3','T2','T2M'].includes(profile);
   const shadow=['T3','T2'].includes(profile)?`
-    #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+    // The composed light path owns RGBA packed maps, not native comparison
+    // textures. Reuse its visibility for transmission as well as direct light.
+    #if defined( gfx4b_SUN_INDEX )
+      xbShadow = gfx4b_shadow();
+    #elif defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
       xbShadow = getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize,
         directionalLightShadows[0].shadowIntensity, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
     #endif` : '';

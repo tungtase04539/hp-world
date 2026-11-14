@@ -6,15 +6,13 @@ const {fileURLToPath} = await import('node:url');
 const {spawnSync} = await import('node:child_process');
 const {createHash} = await import('node:crypto');
 const {checkContent,compileRules,releaseText,selectFiles,parseSignBaseline,signFindings} = await import('../../tools/build_pages.mjs');
-const {publicPlacesFromSources,classifySourceText} = await import('../../tools/source_text_context.mjs');
+const {createSourceModules,publicPlacesFromSources,classifySourceText} = await import('../../tools/source_text_context.mjs');
+const {stageExpected,assertStage,stageRules,DISPATCH}=await import('./rgclean3_shared.mjs');
 const ROOT = new URL('../../', import.meta.url);
 const read = file => { const url=new URL(file,ROOT);assert.ok(existsSync(url),'RG4d missing source/content: '+file);return readFileSync(url,'utf8'); };
-const rules = compileRules(JSON.parse(read('tools/pages_manifest.json')));
-// Match planBuild's provider: the same committed public-place sources.
-rules.publicPlaces = publicPlacesFromSources({landmarkSigns: read('tools/pano_loop/sign_generic.mjs'), landmarks: read('js/landmarks.js'), soIndex: read('content/v2/so_index.json')});
-rules.signBaseline = parseSignBaseline(JSON.parse(read('tools/pages_sign_baseline.json')));
+const rules = stageRules(read,ROOT);
 const errors = file => { const source = read(file); return checkContent(file, releaseText(file, source).check, rules, source).errors; };
-const classify = file => classifySourceText({path:file,source:read(file),publicPlaces:rules.publicPlaces});
+const classify = file => classifySourceText({path:file,source:read(file),publicPlaces:rules.publicPlaces,modules:rules.sourceModules});
 const fixture = file => JSON.parse(read('tests/pages/fixtures/rg4d/'+file));
 
 test('RG4d nametags.js has no source-context errors', () => {
@@ -27,55 +25,17 @@ for (const file of ['js/club_world.js','js/phone/quan.js','js/interior/entrances
 }
 
 test('RG4d market sign text is proven; every residual belongs to a numeric/object argument',()=>{
-  const file='js/interior/special/chosat.js',source=read(file),context=classify(file);
-  const unknown=context.signs.filter(s=>s.unknown);
-  // RG4a R1s clears proved numeric arrays, empty options and literal styles.
-  // The DATA-derived position remains unproved; keep its exact diagnostic.
-  assert.equal(unknown.length,1);
-  assert.deepEqual(unknown.map(n=>source.slice(n.start,n.end)),['[p.x,1.5,p.z]']);
-  for(const n of unknown) {
-    assert.equal(n.reason,'Non-string sign input');
-    assert.match(source.slice(n.start,n.end),/^(?:\[|\{)/);
-    assert.ok(n.start>n.sink.start+'kit.sign('.length,'text argument must be cleared');
-  }
-  assert.deepEqual(context.errors,[]);
-  assert.ok(context.signs.some(s=>s.text==='Khu 1A'));
-  assert.ok(context.signs.some(s=>s.text==='Lên tầng'));
+  const file='js/interior/special/chosat.js';
+  assertStage(file,read,rules,classify(file));
 });
 
 test('RG4d theatre text arguments clear; numeric/object diagnostics retain their meaning',()=>{
-  const file='js/interior/special/nhahat.js',source=read(file),context=classify(file);
-  const row=source.split('\n').findIndex(s=>s.includes('kit.sign(ROW_LETTERS[i],'))+1;
-  assert.ok(row>0);
-  const target=context.signs.filter(s=>s.unknown&&s.line===row);
-  assert.equal(target.length,1);
-  assert.ok(target.every(s=>s.reason==='Non-string sign input'&&source[s.start]==='['));
-  const canonical=n=>({expression:source.slice(n.start,n.end),sink:source.slice(n.sink.start,n.sink.end).replace('ROW_LETTERS[i]','String.fromCharCode(65+i)').replace('LOBBY_TEXT[prop]',"prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`"),reason:n.reason});
-  // Only the R1s/RG4aFU-proved arguments leave the historical residual set.
-  // Dynamic position, dimensions, rotation and style must still match exactly.
-  const cleared=new Set(['[.22,.22]','[11,9.3,.18]','[9,.45]','{}',
-    "{bg:'w.cream',ink:'wd.lacquer'}",'[4.5,2.55,.05]','[1.8,.4]',
-    "{bg:'m.brass',ink:'ink'}",'[9,6.1,.18]','[6,.5]',
-    "{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'}"]);
-  const expected=fixture('base_residual.json')[file].filter(n=>!n.expression.startsWith("prop==='info_board'?")&&!cleared.has(n.expression));
-  assert.equal(expected.length,5);
-  const unknown=context.signs.filter(s=>s.unknown);
-  assert.deepEqual(unknown.map(canonical),expected);
-  for(const n of unknown) {
-    const expression=source.slice(n.start,n.end);
-    // RG4a also owns conditional position/rotation arguments: preserve the actual refusal.
-    assert.ok(n.reason==='Non-string sign input'||n.reason==='Branch-dependent sign text');
-    assert.match(expression,/^(?:\[|\{|left\?)/);
-  }
-  assert.deepEqual(context.errors,[]);
+  const file='js/interior/special/nhahat.js';
+  assertStage(file,read,rules,classify(file));
 });
 
 test('RG4d postcard keeps only the existing scalar stamp and its forwarded echo',()=>{
-  const file='js/ui/tour-postcard.js',context=classify(file);
-  assert.equal(context.signs.filter(s=>s.unknown).length,2);
-  assert.ok(context.signs.filter(s=>s.unknown).every(s=>s.reason==='Unresolved scalar conversion'));
-  assert.deepEqual(context.errors,[]);
-  assert.match(read(file),/g\.fillText\(String\(total\),1070,814,52\)/);
+  const file='js/ui/tour-postcard.js',context=assertStage(file,read,rules,classify(file));
   assert.deepEqual(context.uiText.contentRefs.map(r=>r.path),['content/tour/postcard.json']);
 });
 
@@ -140,6 +100,16 @@ test('RG4d content preserves BASE literals, outfits, shop types and mall zones i
 test('RG4d the frozen market/point/row tables cover every authored DATA value',async()=>{
   const {DATA:M}=await import('../../js/interior/special/data_chosat.js');
   const {DATA:N}=await import('../../js/interior/special/data_nhahat.js');
+  const staged=['js/interior/special/chosat.js','js/interior/special/nhahat.js'];
+  if(staged.some(file=>!stageExpected(file,read(file)).length)) {
+    const values=[];
+    const collect=value=>{if(typeof value==='string')values.push(value);else if(value&&typeof value==='object')for(const v of Object.values(value))collect(v);};
+    for(const file of staged){const context=assertStage(file,read,rules,classify(file));for(const ref of context.uiText.contentRefs)collect(JSON.parse(read(ref.path)));}
+    for(const value of [...M.market.cells.map(c=>c.vi),'Lên tầng','Xuống tầng','Khu 1A','Khu 1B','Khu 1C','Khu 2A','Khu 2B','Khu 2C','Lịch diễn\nNhà hát lớn','Đêm nhạc\nGiai điệu phố cảng'])assert.ok(values.includes(value),'Original authored copy: '+value);
+    const rows=Math.max(...Object.values(N.theatre).map(c=>c.seating?.rows??0));
+    for(let i=0;i<rows;i++)assert.ok(values.includes(String.fromCharCode(65+i)));
+    return;
+  }
   const table=(file,name)=>{const match=read(file).match(new RegExp('const '+name+' = Object\\.freeze\\(([\\s\\S]*?)\\);'));assert.ok(match,'RG4d missing frozen table: '+name);return JSON.parse(match[1]);};
   const market=table('js/interior/special/chosat.js','MARKET_SIGN');
   assert.deepEqual(Object.fromEntries(Object.entries(market).map(([id,row])=>[id,row.vi])),Object.fromEntries(M.market.cells.map(c=>[c.id,c.vi])));

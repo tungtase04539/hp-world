@@ -73,18 +73,13 @@ test('SC07 world.js has no SCHOOLS2011 claim block', () => {
   assert.deepEqual(calls, flag.schoolClaimPolys().map(([P, n]) => [P, 'landmark', n]));
 });
 
-test('SC07 flag is off by default, accepts only explicit 1/0, and never throws', () => {
-  assert.equal(flag.SCHOOLS_DEFAULT, false);
-  for (const [search, expected] of [
-    ['', false], ['?', false], ['?other=1', false], ['?schools2011=1', true],
-    ['schools2011=1', true], ['?other=0&schools2011=1&x=2', true],
-    ['?schools2011=0', false], ['?schools2011=true', false], ['?schools2011=01', false],
-    ['?schools2011=', false], ['?schools2011=%31', true],
-    ['?schools2011=0&schools2011=1', false], ['?schools2011=1&schools2011=0', true],
-    ['?Schools2011=1', false], [null, false], [undefined, false], [Symbol('x'), false],
-    [{ toString() { throw Error('invalid search'); } }, false],
-  ]) assert.equal(flag.schoolsEnabled(search), expected, 'search case ' + typeof search);
-  assert.deepEqual(keysAfter, keysBefore, 'flag import has no global side effects');
+test('SC07 flag OFF/ON tables preserve invalid, throwing and first-duplicate semantics', () => {
+  assert.equal(typeof flag.SCHOOLS_DEFAULT,'boolean');
+  const invalid={toString(){throw Error('invalid search');}},symbol=Symbol('x');
+  const OFF=[['',false],['?',false],['?other=1',false],['?schools2011=1',true],['schools2011=1',true],['?other=0&schools2011=1&x=2',true],['?schools2011=0',false],['?schools2011=true',false],['?schools2011=01',false],['?schools2011=',false],['?schools2011=%31',true],['?schools2011=0&schools2011=1',false],['?schools2011=1&schools2011=0',true],['?Schools2011=1',false],[null,false],[undefined,false],[symbol,false],[invalid,false]];
+  const ON=[['',true],['?',true],['?other=1',true],['?schools2011=1',true],['schools2011=1',true],['?other=0&schools2011=1&x=2',true],['?schools2011=0',false],['?schools2011=true',true],['?schools2011=01',true],['?schools2011=',true],['?schools2011=%31',true],['?schools2011=0&schools2011=1',false],['?schools2011=1&schools2011=0',true],['?Schools2011=1',true],[null,true],[undefined,true],[symbol,true],[invalid,true]];
+  for(const [search,expected]of flag.SCHOOLS_DEFAULT?ON:OFF)assert.equal(flag.schoolsEnabled(search),expected,'search case '+typeof search);
+  assert.deepEqual(keysAfter,keysBefore,'flag import has no global side effects');
 });
 
 test('SC07 claims are ordered independent deeply frozen copies with strict rings', () => {

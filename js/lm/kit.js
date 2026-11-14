@@ -16,6 +16,21 @@
 //    Bóng nền tự nướng (bụi chân tường 0,9 m, mặt úp xuống tối hơn) — tắt bằng B.ao = false.
 import * as THREE from 'three';
 import { TIER, LITE } from '../device.js';
+import LANDMARK_CONTENT from '../../content/v2/ui/landmark_labels.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText, isUiText, uiPlain, uiJoin } from '../shared/ui_text.js';
+
+const LANDMARK_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
+const legacyLettering = new Map();
+for (const key of Object.keys(LANDMARK_LABELS)) for (const lang of ['vi', 'en']) {
+  const value = contentText(LANDMARK_LABELS, key, lang);
+  legacyLettering.set(uiPlain(value), value);
+}
+function landmarkText(raw) {
+  if (isUiText(raw)) return raw;
+  const value = legacyLettering.get(raw);
+  if (!value) throw TypeError('landmark_text_unknown');
+  return value;
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // NGẪU NHIÊN XÁC ĐỊNH (không Math.random — ảnh A/B phải tất định)
@@ -286,6 +301,9 @@ totalEmissiveRadiance += uLmNight * (vec3(1.0, 0.38, 0.085) * vLmNight.x * mix(v
 
 // biển tên CHÍNH THỨC (chỉ tên công trình công cộng — luật bản quyền §1): canvas riêng, 1 draw call
 export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f3d27a', font = 'bold', serif = true, border = '#d9b25a', sub = '' } = {}) {
+  const value = uiJoin([landmarkText(text)]), secondary = sub === '' ? null : landmarkText(sub);
+  text = uiPlain(value);
+  sub = secondary ? uiPlain(secondary) : '';
   const key = 'lm_sign|' + text + '|' + sub + '|' + bg + fg + w + 'x' + h;
   let m = _mats.get(key); if (m) return m;
   const t = canvasTex(key, w, h, (g) => {
@@ -295,8 +313,8 @@ export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f
     const fam = serif ? '"Times New Roman", Georgia, serif' : 'Arial, sans-serif';
     let fs = Math.round(h * (sub ? 0.42 : 0.56)); g.font = `${font} ${fs}px ${fam}`;
     while (g.measureText(text).width > w * 0.9 && fs > 8) { fs--; g.font = `${font} ${fs}px ${fam}`; }
-    g.fillText(text, w / 2, sub ? h * 0.38 : h * 0.53);
-    if (sub) { g.font = `${Math.round(h * 0.2)}px ${fam}`; g.fillText(sub, w / 2, h * 0.76); }
+    drawUiText(g, value, w / 2, sub ? h * 0.38 : h * 0.53);
+    if (sub) { g.font = `${Math.round(h * 0.2)}px ${fam}`; drawUiText(g, uiJoin([secondary]), w / 2, h * 0.76); }
   }, { repeat: false });
   m = new THREE.MeshLambertMaterial({ map: t }); m.name = 'lm_sign'; _mats.set(key, m);
   return m;
@@ -1334,6 +1352,9 @@ export function bell(B, x, z, yb, h, { matKey = 'bronze', color = COL.bronze } =
 // name. Alpha cutouts and the name share one material; no downloaded artwork.
 const _templeSheets = new Map();
 export function templeAtlas(title, { sub = '' } = {}) {
+  const value = uiJoin([landmarkText(title)]), secondary = sub === '' ? null : landmarkText(sub);
+  title = uiPlain(value);
+  sub = secondary ? uiPlain(secondary) : '';
   const id = title + '|' + sub;
   if (_templeSheets.has(id)) return _templeSheets.get(id);
   const tex = canvasTex('lm_temple|' + id, 512, 512, (g, w, h) => {
@@ -1344,8 +1365,8 @@ export function templeAtlas(title, { sub = '' } = {}) {
     let fs = sub ? 40 : 48;
     do { g.font = `bold ${fs}px "Times New Roman", Georgia, serif`; if (g.measureText(title).width <= 470) break; fs--; } while (fs > 12);
     const mt = g.measureText(title), ah = mt.actualBoundingBoxAscent, dh = mt.actualBoundingBoxDescent;
-    g.fillText(title, 256, (sub ? 48 : 62) + (ah - dh) / 2);
-    if (sub) { g.font = '16px "Times New Roman", Georgia, serif'; g.fillText(sub, 256, 96, 470); }
+    drawUiText(g, value, 256, (sub ? 48 : 62) + (ah - dh) / 2);
+    if (sub) { g.font = '16px "Times New Roman", Georgia, serif'; drawUiText(g, uiJoin([secondary]), 256, 96, 470); }
     g.save(); g.translate(0, 128);
     // A long sinuous body with a raised neck, open muzzle, antler horns and a
     // flame tail. Relief highlights follow the drawing, never a rectangular card.

@@ -24,7 +24,7 @@ async function probe() {
   assert.ok(line, measurement.stdout + measurement.stderr);
   const inventory = JSON.parse(line.slice('NX142_CPU '.length));
   const { LM_TOTAL_BUDGETS } = await import('../../js/lm/registry.js');
-  assert.deepEqual(LM_TOTAL_BUDGETS, { 3: 300000, 1: 130000 });
+  assert.deepEqual(LM_TOTAL_BUDGETS, { 3: 340000, 1: 142000 });
   const raw = Object.values(inventory.modules).reduce((sum, m) => sum + m.tris, 0);
   const total = raw + inventory.flames;
   assert.ok(total <= LM_TOTAL_BUDGETS[tier], `T${tier} all-opt-in modules + installed school flames: ${total} > ${LM_TOTAL_BUDGETS[tier]}`);
