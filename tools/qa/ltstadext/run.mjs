@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { acquireGpu, gpuChromeArgs } from '../gpulock.mjs';
 import { PW_URL } from '../pw.mjs';
 
@@ -11,6 +12,21 @@ const REPO = path.resolve(HERE, '../../..');
 const argv = process.argv.slice(2);
 const arg = (name, fallback) => { const i = argv.indexOf('--' + name); return i < 0 ? fallback : argv[i + 1]; };
 const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.glb':'model/gltf-binary','.wasm':'application/wasm'};
+
+// Measure production vertices in the frozen V1 camera, including perspective.
+// A large enough source texture does not establish a readable in-frame panel.
+export function checkGateSignRatio({pend,info},camera) {
+  const B=pend.builders[0],span=id=>{
+    const part=info.exterior.parts.find(p=>p.id===id),xs=[];
+    if(!part)throw Error('missing production '+id);
+    for(const r of part.ranges){const b=B.bufs.get(r.key);for(let i=r.from;i<r.to;i++){
+      const p=new camera.position.constructor(...b.p.slice(b.i[i]*3,b.i[i]*3+3)).project(camera);xs.push(p.x);
+    }}return Math.max(...xs)-Math.min(...xs);
+  };
+  const arch=span('gate.arch'),sign=span('gate.name'),ratio=sign/arch;
+  if(!Number.isFinite(ratio)||ratio<.4)throw Error('V1 sign panel / arch span must be >= 0.4: '+ratio);
+  return {ratio,minimum:.4,pass:true};
+}
 
 export async function serve(root = REPO) {
   root = path.resolve(root);
@@ -42,7 +58,8 @@ export async function rasterAudit(root = REPO) {
     const { chromium } = await import(PW_URL);
     browser = await chromium.launch({executablePath:process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true,
       args:['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist', ...gpuChromeArgs()]});
-    const page = await browser.newPage({viewport:{width:640,height:480}, deviceScaleFactor:1});
+    const page = await browser.newPage({viewport:{width:640,height:480}, deviceScaleFactor:1}),pageErrors=[];
+    page.on('pageerror',error=>pageErrors.push(error.message));
     await page.goto(host.origin + '/tools/qa/ltstadext/blank', {waitUntil:'load'});
     const result = await page.evaluate(async () => {
       await document.fonts.load('700 118px \"Be Vietnam Pro\"','Sân vận động Lạch Tray');await document.fonts.ready;
@@ -66,7 +83,10 @@ export async function rasterAudit(root = REPO) {
         const signData = ctx.getImageData(...sign).data;
         let ink=0;
         for(let i=0;i<signData.length;i+=4) if(signData[i]>signData[i+1]*1.5&&signData[i]>100&&signData[i+3])ink++;
-        rows.push({tier,width:cv.width,height:cv.height,netHoles:holes/(bytes.length/4),dugoutAlpha:rgba[3]/255,signInk:ink});
+        const em=m.atlas.emissiveMap.image,eb=em.getContext('2d').getImageData(0,0,em.width,em.height).data;let emissionOutside=0,emissionPixels=0;
+        for(let y=0;y<em.height;y++)for(let x=0;x<em.width;x++){const i=(y*em.width+x)*4;if(eb[i]||eb[i+1]||eb[i+2]){emissionPixels++;if(x<64||x>=80||y<48||y>=64)emissionOutside++;}}
+        rows.push({tier,width:cv.width,height:cv.height,netHoles:holes/(bytes.length/4),dugoutAlpha:rgba[3]/255,signInk:ink,
+          netDepthWrite:m.atlas.depthWrite,emissiveIntensity:m.atlas.emissiveIntensity,emissionPixels,emissionOutside});
       }
       const {default:stadium,terraces}=await import('/js/lm/svd_lachtray.js');
       const {makeCtx,TARGETS}=await import('/js/lm/index.js');
@@ -100,9 +120,10 @@ export async function rasterAudit(root = REPO) {
       return {gpu,rows,texts,palette,glyphProjectedPixels:projected,mutationGlyphCount};
     });
     result.scenes=[];
+    const v3=JSON.parse(fs.readFileSync(path.join(REPO,'tests/fixtures/ltstadext/survey.json'))).followupCalibration.views.find(v=>v.id==='V3');
     for(const tier of [1,3]){
       await page.goto(host.origin+'/tools/qa/ltstadext/blank?qa=1&qaTier='+tier+'&quality='+(tier===1?'lite':'full'),{waitUntil:'load'});
-      result.scenes.push(await page.evaluate(async tier=>{
+      result.scenes.push(await page.evaluate(async({tier,pose})=>{
         await document.fonts.load('700 118px \"Be Vietnam Pro\"','Sân vận động Lạch Tray');await document.fonts.ready;
         const T=await import('/lib/three.module.js'),{default:stadium}=await import('/js/lm/svd_lachtray.js'),{makeCtx,TARGETS}=await import('/js/lm/index.js'),{groundHeightNoDeck}=await import('/js/terrain.js');
         const {k,pend}=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:{lmMasses:[],facadeMats:[]},LAND_H:2,groundHeightNoDeck},null);stadium.build(k);
@@ -111,13 +132,15 @@ export async function rasterAudit(root = REPO) {
         camera.position.set(720,400,680);camera.up.set(0,0,-1);camera.lookAt(720,0,680);camera.updateMatrixWorld(true);
         const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(64,64);renderer.render(scene,camera);
         const counts={...renderer.info.render};
+        const drawOrder=[],v3=new T.PerspectiveCamera(pose.fov,4/3,.1,16000);v3.position.fromArray(pose.eye);v3.lookAt(...pose.target);v3.rotateZ(pose.roll||0);v3.updateMatrixWorld(true);
+        for(const m of built.meshes)m.onBeforeRender=()=>drawOrder.push(m.name);renderer.render(scene,v3);
         const singlePass=['stadium_rail','stadium_lamps'].map(key=>{const copy=pend.builders[0].custom.get(key).m.clone();copy.map=null;copy.emissiveMap=null;const decoded=new T.MaterialLoader().parse(copy.toJSON());const row={key,source:copy.forceSinglePass,hydrated:decoded.forceSinglePass};copy.dispose();decoded.dispose();return row;});
         for(const m of built.meshes)m.geometry.dispose();renderer.dispose();
-        return {tier,actualTier:k.tier,counts,bucketCount:built.calls.length,singlePass};
-      },tier));
+        return {tier,actualTier:k.tier,counts,bucketCount:built.calls.length,singlePass,v3DrawOrder:drawOrder};
+      },{tier,pose:v3}));
     }
     if (/swiftshader|llvmpipe|software/i.test(result.gpu) || !/Apple|Metal/i.test(result.gpu)) throw Error('real Metal canvas audit required: ' + result.gpu);
-    return result;
+    result.pageErrors=pageErrors;return result;
   } finally { await browser?.close(); await host?.close(); release(); }
 }
 
@@ -128,7 +151,8 @@ export async function workerAudit(root = REPO) {
     host=await serve(root);const {chromium}=await import(PW_URL);
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,
       args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist',...gpuChromeArgs()]});
-    const context=await browser.newContext({viewport:{width:640,height:480},deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage(),rows=[];
+    const context=await browser.newContext({viewport:{width:640,height:480},deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage(),rows=[],pageErrors=[];
+    page.on('pageerror',error=>pageErrors.push(error.message));
     for(const tier of [1,3])for(const cache of ['cold','warm']){
       await page.goto(host.origin+'/tools/qa/ltstadext/blank?qa=1&qaTier='+tier+'&quality='+(tier===1?'lite':'full')+'&lmproc=only:svd_lachtray',{waitUntil:'load'});
       rows.push(await page.evaluate(async({tier,cache})=>{
@@ -149,12 +173,15 @@ export async function workerAudit(root = REPO) {
         const camera=new T.OrthographicCamera(-300,300,300,-300,.1,1000);camera.position.set(720,400,680);camera.up.set(0,0,-1);camera.lookAt(720,0,680);
         const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(64,64);renderer.render(scene,camera);const counts={...renderer.info.render};
         const debug=renderer.getContext().getExtension('WEBGL_debug_renderer_info'),gpu=renderer.getContext().getParameter(debug.UNMASKED_RENDERER_WEBGL);
-        renderer.dispose();return {tier,cache,gpu,fallback:state.fallback,error:state.error||null,built:state.built.svd_lachtray,atlases,counts,
+        const rail=meshes.find(m=>m.name==='lmp_svd_lachtray_stadium_rail').material;
+        for(const m of world.facadeMats)m.emissiveIntensity=.95;
+        const railState={depthWrite:rail.depthWrite,forceSinglePass:rail.forceSinglePass,emissiveIntensity:rail.emissiveIntensity};
+        renderer.dispose();return {tier,cache,gpu,fallback:state.fallback,error:state.error||null,built:state.built.svd_lachtray,atlases,counts,railState,
           retained:['stadium_fence','neighbor'].every(name=>!!scene.getObjectByName(name)),terraces:world.decks.terraces.length,seats:state.seats.svd_lachtray.length,
           solids:solids.length,camSlabs:world.camSlabs};
       },{tier,cache}));
     }
-    return rows;
+    for(const row of rows)row.pageErrors=pageErrors;return rows;
   }finally{await browser?.close();await host?.close();release();}
 }
 
@@ -164,12 +191,14 @@ export async function captureRun(options={}) {
   const cameras = JSON.parse(fs.readFileSync(arg('cameras', path.join(out,'cameras.json'))));
   const target = path.join(out, label + '-T' + tier); fs.mkdirSync(target,{recursive:true});
   const report = {root,label,tier,views:[],errors:[],httpErrors:[],started:new Date().toISOString()};
+  const sourceHashes=()=>Object.fromEntries(['svd_lachtray.js','lachtray_exterior.js','lachtray_materials.js'].map(file=>[file,createHash('sha256').update(fs.readFileSync(path.join(root,'js/lm',file))).digest('hex')]));
+  report.sourceHashes=sourceHashes();
   const save = () => fs.writeFileSync(path.join(target,'capture.json'), JSON.stringify(report,null,2)+'\n');
   let host, game;
   try {
     host = await serve(root); report.port = host.port; save();
     const { openGame } = await import('../launch.mjs');
-    game = await openGame({port:host.port,quality:tier===1?'lite':'full',viewport:{width:cameras.width,height:cameras.height},deviceScaleFactor:1,
+    game = await openGame({port:host.port,quality:tier===1?'lite':'full',viewport:{width:cameras.width,height:cameras.height},deviceScaleFactor:1,chromeArgs:['--use-angle=metal'],
       seed:cameras.seed, blockServiceWorkers:true, extra:`&qaTier=${tier}&perfstatic=1&timefreeze=1&time=${options.time||arg('time',cameras.time)}&weather=clear&traffic=off&aq=0&server=off&assetsrc=local`,
       beforeNavigate:async page => {
         await page.route('**/*',route=>route.request().url().startsWith(host.origin)||/^(blob|data):/.test(route.request().url())?route.continue():route.abort());
@@ -189,7 +218,7 @@ export async function captureRun(options={}) {
       await game.pg.evaluate(v => {
         const hp=window.__hp;hp.teleport(v.eye[0],v.eye[2],0,0,.1);hp.camOcclusion(false);hp.player.group.visible=false;
         window.__ltstadPose=v;
-        const pose=()=>{const v=window.__ltstadPose;hp.camera.position.fromArray(v.eye);hp.camera.fov=v.fov;hp.camera.aspect=4/3;hp.camera.lookAt(...v.target);hp.camera.updateProjectionMatrix();hp.camera.updateMatrixWorld(true);};
+        const pose=()=>{const v=window.__ltstadPose;hp.camera.position.fromArray(v.eye);hp.camera.fov=v.fov;hp.camera.aspect=4/3;hp.camera.up.set(0,1,0);hp.camera.lookAt(...v.target);hp.camera.rotateZ(v.roll||0);hp.camera.updateProjectionMatrix();hp.camera.updateMatrixWorld(true);};
         window.__ltstadOff?.();
         if(hp.hooks?.on)window.__ltstadOff=hp.hooks.on('camera',pose);
         else {
@@ -199,12 +228,13 @@ export async function captureRun(options={}) {
         pose();
       },view);
       await game.pg.waitForTimeout(2000);
-      const metadata = await game.pg.evaluate(() => {
-        const hp=window.__hp,meshes=[];
-        hp.scene.traverse(o=>{if(o.name?.startsWith('lmp_svd_lachtray')||o.name?.startsWith('dl_svd_'))meshes.push({name:o.name,type:o.type});});
-        return {tier:hp.tier,gpu:hp.gpu,position:hp.camera.position.toArray(),fov:hp.camera.fov,publication:hp.world.lmProc.built.svd_lachtray,meshes,
+      const metadata = await game.pg.evaluate(view => {
+        const hp=window.__hp,meshes=[],materialStates=[];
+        hp.scene.traverse(o=>{if(o.name?.startsWith('lmp_svd_lachtray')||o.name?.startsWith('dl_svd_')){meshes.push({name:o.name,type:o.type});if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])materialStates.push({mesh:o.name,depthWrite:m.depthWrite,transparent:m.transparent,emissive:m.emissive?.getHex(),emissiveIntensity:m.emissiveIntensity});}});
+        const T=hp.camera.position.constructor,photoTies=(view.ties||[]).map(t=>{const p=new T(...t.world).project(hp.camera);return {id:t.id,errorDiagonal:Math.hypot(((p.x+1)/2-t.photo[0])*4,((1-p.y)/2-t.photo[1])*3)/5};});
+        return {tier:hp.tier,gpu:hp.gpu,position:hp.camera.position.toArray(),fov:hp.camera.fov,cameraMatrix:hp.camera.matrixWorld.toArray(),photoTies,publication:hp.world.lmProc.built.svd_lachtray,meshes,materialStates,
           publicationState:{complete:hp.world.lmProc.complete,fallback:hp.world.lmProc.fallback,cache:hp.world.lmProc.cache,pending:hp.world.lmProc.pending,error:hp.world.lmProc.error},nightMaterials:hp.world.facadeMats.filter(m=>[0x585858,0x36414d,0xbec4cc,0xe0efff].includes(m.emissive?.getHex())).map(m=>({emissive:m.emissive.getHex(),intensity:m.emissiveIntensity})),render:hp.gfx.stats.sample(),memory:{...hp.renderer.info.memory},programKeys:hp.renderer.info.programs.map(p=>p.cacheKey)};
-      },{warmMs:10000,sampleMs:options.sampleMs??30000});
+      },view);
       await game.pg.screenshot({path:path.join(target,view.id+'.png')});
       if (options.perf||argv.includes('--perf')) metadata.perf = await game.pg.evaluate(async ({warmMs,sampleMs}) => {
         const hp=window.__hp,stats=hp.gfx.stats;
@@ -218,7 +248,8 @@ export async function captureRun(options={}) {
       },{warmMs:10000,sampleMs:options.sampleMs??30000});
       report.views.push({id:view.id,...metadata});save();console.log('LTSTADEXT_VIEW '+JSON.stringify({label,tier,id:view.id,frames:metadata.perf?.samples.length}));
     }
-    report.errors.push(...game.errors);report.missing=[...host.missing];report.complete=true;save();
+    report.errors.push(...game.errors);report.missing=[...host.missing];report.complete=true;report.sourceHashesEnd=sourceHashes();
+    if(JSON.stringify(report.sourceHashes)!==JSON.stringify(report.sourceHashesEnd))throw Error('production source changed during capture');save();
     if(report.errors.length||report.httpErrors.length)process.exitCode=1;
   } catch(error) {report.fatal=error.stack;save();process.exitCode=1;}
   finally {await game?.close();await host?.close();if(game)report.errors=[...game.errors];if(host)report.missing=[...host.missing];report.ended=new Date().toISOString();save();}

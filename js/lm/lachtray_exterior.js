@@ -12,8 +12,8 @@ export function exteriorPlan() {
     piers:[-13,13].map(x=>({x,width:2.2,height:4.6,depth:2.2})),
     braces:Array.from({length:8},(_,i)=>({a:-12+i*3,b:-9+i*3})),
     leaves:[-11.4,11.4].map(x=>({x,o:11.9,width:.18,length:4.0,height:3.5}))};
-  const facade={supports:Array.from({length:10},(_,i)=>({t:134+i*12,o:85.8,depth:.6,height:12.5})),
-    glazing:[140,152,176,188,212,236],open:[164,200,224,248],portico:{along:[128,254],inward:[84,86.4],depth:2.4},
+  const facade={supports:Array.from({length:10},(_,i)=>({t:134+i*12,o:85.8,depth:.6,height:14.25})),
+    glazing:[140,152,176,188,212,236],open:[164,200,224,248],portico:{along:[128,254],inward:[85.8,88.2],depth:2.4},
     lobby:{t:188,o:86.1,width:6,height:3.3},tunnel:{u:0,d:46,width:5,height:2.8}};
   const c=COURT.reduce((s,p)=>s.map((v,i)=>v+p[i]/4),[0,0]);
   const pitch=COURT.map(p=>p.map((v,i)=>v+(c[i]-v)*.055));
@@ -37,14 +37,16 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     parts.push({id,ranges});
   };
   const flat = color => B.mat('flat').color(color);
-  const concrete = color => B.mat('stucco').color(color);
+  // Exterior furniture/walls must not inherit the repeating tread-edge glow.
+  const concrete = color => B.mat('flat').color(color);
+  const palette=materials.palette;
   const atlas = (name,color=0xffffff) => {B.use('stadium_rail',materials.atlas).color(color);return materials.uv(name);};
   const ground=(t,o)=>k.ground(...LT(t,o));
   const local=(t,y,o)=>[t,y,-o];
   const localRect=(t0,t1,o0,o1,y,uv)=>B.quad(local(t0,y,o0),local(t1,y,o0),local(t1,y,o1),local(t0,y,o1),uv);
   const worldRect=(P,y,uv)=>B.quad([P[0][0],y,P[0][1]],[P[3][0],y,P[3][1]],[P[2][0],y,P[2][1]],[P[1][0],y,P[1][1]],uv);
   // Thin physical straps share an opaque atlas texel and are double sided.
-  const strap=(a,b,width,color=0xf1eee2)=>{
+  const strap=(a,b,width,color=palette.truss)=>{
     const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L*width/2,ny=dx/L*width/2;
     const uv=atlas('white',color);
     B.quad([a[0]+nx,a[1]+ny,a[2]],[b[0]+nx,b[1]+ny,b[2]],[b[0]-nx,b[1]-ny,b[2]],[a[0]-nx,a[1]-ny,a[2]],uv);
@@ -53,7 +55,7 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   const gate={...plan.gate,text:materials.official}, base=ground(188,9), archY=x=>base+gate.pierHeight+gate.rise*(1-(x/13)**2);
   part('gate.piers',()=>{
     for(const p of gate.piers){
-      concrete(0xaaa9a2).box(188+p.x,base+p.height/2,-9,p.width,p.height,p.depth,{skip:['bottom']});
+      flat(palette.pier).box(188+p.x,base+p.height/2,-9,p.width,p.height,p.depth,{skip:k.hi?['bottom']:['bottom','top','nz']});
       const R=[[p.x-1.1,-1.1],[p.x+1.1,-1.1],[p.x+1.1,1.1],[p.x-1.1,1.1]].map(([x,z])=>{
         const c=Math.cos(TH),s=Math.sin(TH);return [gate.centre[0]+x*c+z*s,gate.centre[1]-x*s+z*c];
       });k.solid(R,p.height,{local:false});
@@ -74,13 +76,13 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   });
   part('gate.name',()=>{
     const y=base+5.45,uv=atlas('sign');
-    B.quad(local(177.6,y,9.45),local(198.4,y,9.45),local(198.4,y+1.12,9.45),local(177.6,y+1.12,9.45),uv);
-    for(const t of [179,186,193,197])strap(local(t,y+1.1,9.2),local(t,archY(t-188)-.8,9.2),.065,0xb9bab2);
+    B.quad(local(180.2,y,9.45),local(195.8,y,9.45),local(195.8,y+1.12,9.45),local(180.2,y+1.12,9.45),uv);
+    for(const t of k.hi?[184,192]:[188])strap(local(t,y+1.1,9.2),local(t,archY(t-188)-.8,9.2),.065,palette.truss);
   });
   for(let i=0;i<gate.leaves.length;i++)part('gate.leaf.'+i,()=>{
     const p=gate.leaves[i],t=188+p.x,y=ground(t,p.o),uv=atlas('rail',2);
     B.quad(local(t,y,p.o-2),local(t,y,p.o+2),local(t,y+p.height,p.o+2),local(t,y+p.height,p.o-2),uv);
-    flat(0x8d9a8d).box(t,y+p.height/2,-p.o,.10,p.height,.10,{skip:k.hi?['bottom']:['bottom','top']});
+    flat(0x8d9a8d).box(t,y+p.height/2,-p.o,.10,p.height,.10,{skip:k.hi?['bottom']:['bottom','top','nz']});
     const c=Math.cos(TH),s=Math.sin(TH),R=[[-p.width/2,-2],[p.width/2,-2],[p.width/2,2],[-p.width/2,2]].map(([x,z])=>{const [X,Z]=LT(t,p.o);return [X+x*c+z*s,Z-x*s+z*c];});
     k.solid(R,p.height,{local:false});
   });
@@ -107,7 +109,8 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   });
   for(let i=0;i<plaza.lamps.length;i++)part('plaza.lamp.'+i,()=>{
     const [t,o,h]=plaza.lamps[i],y=ground(t,o);
-    flat(0x405a50).box(t,y+h/2,-o,.13,h,.13,{skip:k.hi?['bottom']:['bottom','top']});
+    if(k.hi)flat(0x405a50).box(t,y+h/2,-o,.13,h,.13,{skip:['bottom']});
+    else flat(0x405a50).tube([local(t,y,o),local(t,y+h,o)],.075,3,{cap:false});
     if(k.hi)flat(0xc8cdc3).box(t,y+h,-o,.6,.22,.45,{skip:['bottom']});
     else localRect(t-.3,t+.3,o-.225,o+.225,y+h+.11,atlas('white',0xc8cdc3));
   });
@@ -131,31 +134,43 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   for(let i=0;i<facade.supports.length;i++)part('facade.V.'+i,()=>{
     const p=facade.supports[i],y=ground(p.t,p.o);
     for(const sign of [-1,1]){
-      // Two extruded legs per bay; the return bends into the soffit instead of
-      // a flat red wall. Three faces remain volumetric at both TIERs.
-      const a=[p.t+sign*.35,y,-p.o],b=[p.t+sign*2.05,y+p.height,-p.o-1.0];
-      flat(0xe4dfd2).tube([a,b],.34,k.hi?4:3,{cap:false});
-      strap([a[0],a[1],a[2]+.25],[b[0],b[1],b[2]+.25],.25,0xc65743);
+      // Three physical faces, with colour on the face itself rather than an
+      // overlapping strap. T3 bends its upper section into the roof fascia.
+      const a=[p.t+sign*.35,y,-p.o],b=[p.t+sign*2.05,y+p.height,-p.o-2.4];
+      const points=k.hi?[a,[p.t+sign*1.85,y+p.height-1.2,-p.o-.55],b]:[a,b];
+      const rings=points.map(([x,h,z])=>[[x-.52,h,z],[x+.52,h,z],[x,h,z+.6]]);
+      for(let j=1;j<rings.length;j++)for(let face=0;face<3;face++){
+        const next=(face+1)%3;flat(face===0?palette.recess:palette.wall).quad(rings[j-1][face],rings[j-1][next],rings[j][next],rings[j][face]);
+      }
     }
     if(k.hi){
       // Four-point return section approximates the photographed curved knee;
       // three exposed soffit faces and two end caps replace the old box.
       const section=[[p.o+.05,y+p.height-.125],[p.o+.7,y+p.height-.65],[p.o+2.6,y+p.height-.42],[p.o+3.55,y+p.height-.125]];
       const a=section.map(([o,h])=>local(p.t-2.15,h,o)),b=section.map(([o,h])=>local(p.t+2.15,h,o));
-      flat(0xe4dfd2).poly(a).poly(b.slice().reverse());
-      for(let j=0;j<3;j++)B.quad(a[j],b[j],b[j+1],a[j+1]);
+      flat(palette.wall).poly(a).poly(b.slice().reverse());
+      for(const j of [0,2])B.quad(a[j],b[j],b[j+1],a[j+1]);
     }
-    else localRect(p.t-2.15,p.t+2.15,p.o+.05,p.o+3.55,y+p.height-.125,atlas('white',0xe4dfd2));
+    // One underside strip between adjacent supports. It ends 2.7 m before
+    // either support, so emission can never cross a leg or its curved knee.
+    localRect(p.t+2.7,p.t+9.3,87.0,87.12,y+p.height-.16,atlas('soffit'));
+  });
+  part('facade.floorLines',()=>{
+    for(const p of facade.supports)for(const h of [3.6,7.1,10.6]){
+      const y=ground(p.t,p.o)+h;flat(palette.wall);
+      B.quad(local(p.t-5.8,y,88.15),local(p.t+5.8,y,88.15),local(p.t+5.8,y+.22,88.15),local(p.t-5.8,y+.22,88.15));
+      if(k.hi&&h<10)localRect(p.t-5.8,p.t+5.8,88.15,88.5,y+.22);
+    }
   });
   part('facade.portico',()=>{
     const p=facade.portico,y=ground(190,85.2);
     localRect(...p.along,...p.inward,y+.02,atlas('tile'));
     // Slender continuous fascia and wood-like underside, outside the frozen
     // solid-below terrace boundary. Nothing changes its collision semantics.
-    if(k.hi)flat(0xe5e0d4).box(191,y+3.6,-85.2,126,.28,2.4,{skip:['bottom']});
-    else {const uv=atlas('white',0xe5e0d4);B.quad(local(128,y+3.46,84),local(254,y+3.46,84),local(254,y+3.74,84),local(128,y+3.74,84),uv);}
+    if(k.hi)flat(palette.wall).box(191,y+3.6,-87,126,.28,2.4,{skip:['bottom']});
+    else {const uv=atlas('white',palette.wall);B.quad(local(128,y+3.46,85.8),local(254,y+3.46,85.8),local(254,y+3.74,85.8),local(128,y+3.74,85.8),uv);}
     localRect(...p.along,...p.inward,y+3.44,atlas('wood'));
-    for(const t of facade.glazing){const uv=atlas('glass');B.quad(local(t-4.8,t===facade.lobby.t?y+3.5:y+.4,86.5),local(t+4.8,t===facade.lobby.t?y+3.5:y+.4,86.5),local(t+4.8,y+10.2,86.5),local(t-4.8,y+10.2,86.5),uv);}
+    for(const t of facade.glazing){const uv=atlas('glass');B.quad(local(t-4.8,t===facade.lobby.t?y+3.5:y+.4,88.3),local(t+4.8,t===facade.lobby.t?y+3.5:y+.4,88.3),local(t+4.8,y+10.2,88.3),local(t-4.8,y+10.2,88.3),uv);}
     // Open bays are framed, with no opaque rear card in their openings.
     for(const t of facade.open){
       for(const u of [-4.8,4.8]){
@@ -176,16 +191,27 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     else strap(local(p.t-3.1,y+p.height,p.o-.25),local(p.t+3.1,y+p.height,p.o-.25),.28,0xc24b3c);
     // A visible pale stair recess beside the open lobby. It stays behind the
     // portico, not on its accessible walking line.
-    for(let i=0;i<8;i++){
-      const o=86.5+i*.20,h=.20*(i+1);
-      if(k.hi)concrete(0xe4dfd2).box(p.t+4,y+h/2,-o,1.5,h,.2,{skip:['bottom','nz']});
-      else {const uv=atlas('white',0xe4dfd2);localRect(p.t+3.25,p.t+4.75,o-.1,o+.1,y+h,uv);B.quad(local(p.t+3.25,y+h-.2,o-.1),local(p.t+4.75,y+h-.2,o-.1),local(p.t+4.75,y+h,o-.1),local(p.t+3.25,y+h,o-.1),uv);}
+    // Sixteen .20 m treads replace eight over-high blocks. Their buried side
+    // faces are reallocated to the visible steps, never added to the ledger.
+    for(let i=0;i<16;i++){
+      const o=86.5+i*.20,h=.20*(i+1),uv=atlas('white',palette.wall);
+      localRect(p.t+3.25,p.t+4.75,o-.1,o+.1,y+h,uv);
+      B.quad(local(p.t+3.25,y+h-.2,o-.1),local(p.t+4.75,y+h-.2,o-.1),local(p.t+4.75,y+h,o-.1),local(p.t+3.25,y+h,o-.1),uv);
     }
+    if(!k.hi){const uv=atlas('wood');B.quad(local(191.2,y,86.3),local(191.2,y,89.6),local(191.2,y+3.3,89.6),local(191.2,y+3.3,86.3),uv);}
+    localRect(184.9,193,83.5,89.6,y+.025,atlas('tile'));
+    localRect(184.9,193,83.5,86.3,y+3.3,atlas('wood'));
+    flat(palette.wall).quad(local(184.9,y,89.6),local(193,y,89.6),local(193,y+3.3,89.6),local(184.9,y+3.3,89.6));
+    B.quad(local(193,y,83.5),local(193,y,89.6),local(193,y+3.3,89.6),local(193,y+3.3,83.5));
   });
   if(k.hi)part('facade.lobbyCeiling',()=>{
     const y=ground(188,85.5)+3.3;
-    for(let j=0;j<5;j++)flat(0xb39b75).box(188,y,-84.25-j*.40,5.8,.12,.10,{skip:['bottom']});
+    for(let j=0;j<4;j++)flat(0xb39b75).box(188,y,-84.25-j*.40,5.8,.12,.10,{skip:['bottom']});
     const uv=atlas('wood');for(const [a,b] of [[184.8,185.1],[190.9,191.2]]){localRect(a,b,84.1,86.3,y-.09,uv);B.quad(local(a,y-.3,84.1),local(b,y-.3,84.1),local(b,y-.09,84.1),local(a,y-.09,84.1),uv);}
+    const wood=atlas('wood');B.quad(local(191.2,2,86.3),local(191.2,2,89.6),local(191.2,y,89.6),local(191.2,y,86.3),wood);
+    flat(palette.wall).quad(local(184.9,2,83.5),local(184.9,2,89.6),local(184.9,y,89.6),local(184.9,y,83.5));
+    const door=atlas('door');B.quad(local(187,2,89.55),local(188.2,2,89.55),local(188.2,4.5,89.55),local(187,4.5,89.55),door);
+    for(const o of [84.3,85.5])localRect(185.3,190.7,o,o+.08,y-.14,atlas('white'));
   });
   B.pop();
 
@@ -211,9 +237,9 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   part('track.lanes',()=>{
     const P=plan.track.inner,area=P.reduce((sum,p,i)=>{const q=P[(i+1)%P.length];return sum+p[0]*q[1]-q[0]*p[1];},0);
     const edges=P.map((p,i)=>{const q=P[(i+1)%P.length],dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz),sign=Math.sign(area);return {i,L,n:[dz/L*sign,-dx/L*sign]};});
-    // T1 retains every surveyed corner, splitting its three longest straights.
-    // T3 also splits the short curved segments. The raw ledger stays 24/42.
-    const split=new Set((k.hi?edges:edges.slice().sort((a,b)=>b.L-a.L).slice(0,3)).map(e=>e.i));
+    // Retain every surveyed corner. Reallocate redundant collinear midpoint
+    // splits to facade floors/knees, keeping the exact NX142 raw ledger.
+    const split=new Set((k.hi?edges.slice().sort((a,b)=>b.L-a.L).slice(0,3):[]).map(e=>e.i));
     for(let lane=0;lane<plan.track.lanes;lane++){
       const offset=.6+lane*plan.track.laneWidth,Q=P.map((p,i)=>{const a=edges[(i+P.length-1)%P.length].n,b=edges[i].n,scale=offset/(1+a[0]*b[0]+a[1]*b[1]);return [p[0]+(a[0]+b[0])*scale,p[1]+(a[1]+b[1])*scale];}),points=[];
       for(let i=0;i<Q.length;i++){points.push(Q[i]);if(split.has(i)){const q=Q[(i+1)%Q.length];points.push(Q[i].map((v,j)=>(v+q[j])/2));}}
@@ -237,7 +263,7 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     for(let j=0;j<n;j++){
       const a=section[j],b=section[j+1],uv=atlas('dugout');
       B.quad([p.u-5,a[1],a[0]],[p.u+5,a[1],a[0]],[p.u+5,b[1],b[0]],[p.u-5,b[1],b[0]],uv);
-      for(const u of [-5,0,5]){
+      for(const u of k.hi?[-5,0,5]:[-5,5]){
         const uv=atlas('white',0xab4937);
         B.quad([p.u+u-.06,a[1]+.025,a[0]],[p.u+u+.06,a[1]+.025,a[0]],[p.u+u+.06,b[1]+.025,b[0]],[p.u+u-.06,b[1]+.025,b[0]],uv);
       }
