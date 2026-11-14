@@ -33,7 +33,7 @@ import { lang } from '../i18n.js';
 import { outfitById } from '../shared/roleplay.js';
 import NAMETAGS from '../../content/v2/ui/nametags.json' with {type:'json'};
 import {contentTable,contentText,userText,uiFormat,uiSlice,uiPlain,drawUiText} from '../shared/ui_text.js';
-import {checkBoardText} from '../nq/board/rules.js';
+import {checkBoardText} from '../shared/board_text.js';
 
 const TEXT = contentTable(NAMETAGS, 'content/v2/ui/nametags.json');
 

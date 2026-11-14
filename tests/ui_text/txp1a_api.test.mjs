@@ -308,10 +308,10 @@ test('(8) exact exports, moderator pin, ASCII and classifier sink shapes', () =>
     'uiUpper', 'uiSlice', 'uiJoin', 'uiWrap', 'isUiText', 'uiPlain',
     'drawUiText', 'setUiText', 'UI_TEXT_MODERATORS',
   ].sort());
-  assert.deepEqual(UI_TEXT_MODERATORS, ['js/nq/board/rules.js#checkBoardText']);
+  assert.deepEqual(UI_TEXT_MODERATORS, ['js/nq/board/rules.js#checkBoardText', 'js/shared/board_text.js#checkBoardText']);
   assert.ok(Object.isFrozen(UI_TEXT_MODERATORS));
   const source = readFileSync(moduleUrl, 'utf8');
-  assert.ok(source.split('\n').includes("export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText']);"));
+  assert.ok(source.split('\n').includes("export const UI_TEXT_MODERATORS = Object.freeze(['js/nq/board/rules.js#checkBoardText', 'js/shared/board_text.js#checkBoardText']);"));
   assert.doesNotMatch(source, /[^\x00-\x7f]/);
   assert.doesNotMatch(source, /^\s*import\s|\bimport\s*\(|\bexport\s*[*{]/m);
   assert.doesNotMatch(source, /\b[A-Za-z_$][\w$]*(?:Sign|Board|Band|Banner|Plate|Plaque)\b/);

@@ -1,7 +1,7 @@
 import {placeById} from '../shared/interior.js';
 import {PLACE_TEXT} from '../interior/place_text.js';
 import {contentText,userText,drawUiText} from '../shared/ui_text.js';
-import {checkBoardText} from '../nq/board/rules.js';
+import {checkBoardText} from '../shared/board_text.js';
 import {appBody,node} from './apps4-ui.js';
 import {icon as ui3Icon} from '../ui3/icon.js';
 import * as THREE from 'three';

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { clubCanvas, badgeInk } from './club_badge.js';
 import {PLACE_TEXT} from './interior/place_text.js';
 import {contentText,userText,uiFormat,drawUiText} from './shared/ui_text.js';
-import {checkBoardText} from './nq/board/rules.js';
+import {checkBoardText} from './shared/board_text.js';
 // Decoration only: no colliders or ownership of public space. Three leases max.
 export function createClubWorld(ctx) {
  const root=new THREE.Group(),hqRoot=new THREE.Group(),flagRoot=new THREE.Group();root.name='club-frontages';root.add(hqRoot,flagRoot);ctx.scene.add(root);
