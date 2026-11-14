@@ -9,12 +9,12 @@ const stadium=await import(pathToFileURL(ROOT+'/js/lm/svd_lachtray.js'));
 
 test('LTSTADEXT exact gate + stands suppression uses ten coordinate/radius matches',()=>{
   assert.deepEqual(stadium.suppress.names,['dl_svd_khandai150','dl_svd_khandai240','dl_svd_cong'],'K1 official gate replaces legacy gate');
-  assert.equal(stadium.suppress.circles.length,10,'six stand and four gate circles');
+  assert.equal(stadium.suppress.circles.length,15,'ten original records plus five exact reconciled alternatives');
   assert.equal(stadium.suppress.radius,undefined,'no radius purge');
   assert.equal(stadium.suppress.groups,undefined,'no group predicate purge');
 });
 
-for(const tier of [1,3])for(const mode of ['default','only','fallback','worker','cache','reject','off'])test(`LTSTADEXT T${tier} ${mode}: one publication, 3/10 removal, roof/piers/leaves, fence/neighbours`,()=>{
+for(const tier of [1,3])for(const mode of ['default','only','fallback','worker','cache','reject','off','reconciled'])test(`LTSTADEXT T${tier} ${mode}: one publication, 3/10 removal, roof/piers/leaves, fence/neighbours`,()=>{
   const r=spawnSync(process.execPath,['tests/fixtures/ltstada/hook_probe.mjs',mode],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:12<<20});
   assert.equal(r.status,0,r.stdout+'\n'+r.stderr);
   const p=JSON.parse(r.stdout.split('\n').find(s=>s.startsWith('LTSTADA_PLAN ')).slice(13));
@@ -31,15 +31,17 @@ test('LTSTADEXT real browser canvas: net holes, translucent roof, exact sign ink
   const {rasterAudit}=await import('../tools/qa/ltstadext/run.mjs');
   const result=await rasterAudit(ROOT);
   assert.match(result.gpu,/Apple|Metal/);assert.doesNotMatch(result.gpu,/SwiftShader|llvmpipe|software/i);
+  assert.deepEqual(result.pageErrors,[]);
   assert.ok(result.texts.includes('S\u00e2n v\u1eadn \u0111\u1ed9ng L\u1ea1ch Tray'));assert.ok(result.texts.includes('L\u1ea0CH TRAY'));
   assert.equal(result.palette.letters.length,8);assert.ok(result.palette.letters.every(c=>c.ink>0));
   assert.ok(result.palette.redPink>=.90&&result.palette.greenBlue<=.01);
   assert.ok(result.glyphProjectedPixels.every(n=>n>=8),'every official letter projects at least eight pixels high in V6');
   assert.equal(result.mutationGlyphCount,7,'a deleted official letter fails the eight-letter raster oracle');
-  for(const scene of result.scenes){assert.equal(scene.actualTier,scene.tier);assert.equal(scene.counts.calls,5,'actual WebGL calls include both transparent sides');assert.equal(scene.counts.triangles,scene.tier===1?3577:14899);assert.ok(scene.singlePass.every(m=>m.source&&m.hydrated),'single-pass state survives worker material hydration');}
+  for(const scene of result.scenes){assert.equal(scene.actualTier,scene.tier);assert.equal(scene.counts.calls,5,'actual WebGL calls include both transparent sides');assert.equal(scene.counts.triangles,scene.tier===1?3577:14899);assert.ok(scene.singlePass.every(m=>m.source&&m.hydrated),'single-pass state survives worker material hydration');assert.equal(scene.v3DrawOrder.at(-1),'lmp_svd_lachtray_stadium_rail','net/atlas is the last transparent draw at frozen V3');assert.ok(scene.v3DrawOrder.indexOf('lmp_svd_lachtray_flat')<scene.v3DrawOrder.length-1);}
   for(const row of result.rows){
     assert.ok(row.netHoles>=.60,'real alpha-cutout area');assert.ok(row.dugoutAlpha>0&&row.dugoutAlpha<1);
     assert.ok(row.signInk>1000,'real official sign raster');assert.ok(row.width<=(row.tier===1?1024:2048));
+    assert.equal(row.netDepthWrite,false);assert.ok(row.emissiveIntensity<=.6);assert.ok(row.emissionPixels>0);assert.equal(row.emissionOutside,0,'no emission outside soffit atlas region');
   }
   console.log('LTSTADEXT_RASTER '+JSON.stringify(result));
 });
@@ -50,6 +52,7 @@ test('LTSTADEXT real module worker and cold/warm IndexedDB publish identical T1/
   const rows=await workerAudit(ROOT);
   for(const row of rows){
     assert.equal(row.fallback,false);assert.equal(row.error,null);assert.match(row.gpu,/Apple|Metal/);
+    assert.deepEqual(row.pageErrors,[]);assert.deepEqual(row.railState,{depthWrite:false,forceSinglePass:true,emissiveIntensity:.55});
     assert.equal(row.built.cacheHit,row.cache==='warm');
     assert.deepEqual(row.built.removed,{masses:0,solids:0,colliders:10,objects:3});
     assert.equal(row.counts.calls,5);assert.equal(row.counts.triangles,row.tier===1?3577:14899);
