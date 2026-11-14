@@ -244,6 +244,7 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
     mode = 'shader';
   }
   function dress(token, gender, sampled) {
+    const previousMode = mode;
     const key = costumeKey(token, gender);
     if (typeof rig.setCostumeOverride === 'function' && !rig.n1Fallback && !failed.has(key)) {
       suspendClub();
@@ -271,8 +272,9 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
       clearOverride();
       shader(token, gender);
     }
-    if (token !== wornLook || gender !== wornGender) {
+    if (token !== wornLook || gender !== wornGender || mode !== previousMode) {
       // D1 owns factory attachment and reattachment after asynchronous body loads.
+      // Reapply extras (including the graduation cap) after releasing an override.
       rig.setNqExtras?.(nqLookExtras(token, gender));
       wornLook = token; wornGender = gender;
     }
