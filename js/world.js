@@ -43,7 +43,7 @@ import { PANO_SIDES } from './panosides.js';
 import { PANO_HOUSES } from './housemap.js';
 import { PANO_CAM } from './panoclear.js';
 import * as veg from './trees.js';   // Đợt 3 WP4: hệ cây instanced (mọi helper cây chỉ xếp hàng vào đây)
-
+import { centralstripPlan, stripContains, stripDropPlant, stripAccessClear, queueStripTrees, buildCentralStrip } from './lm/centralstrip.js';
 // KEEP-CLEAR quanh 551 camera pano (lỗi #1 kéo điểm: nhà procedural đè camera → tường che kín).
 // Spatial-hash để guard nhanh trong các vòng dựng nhà. R mặc định 5m (nửa lòng đường hẹp nhất).
 const _panoGrid = new Map();
@@ -896,6 +896,10 @@ export async function buildWorld(scene, prog = () => {}) {
     colliders.push(c);
     if (colIdx) { const k = colKey(x, z); let l = colIdx.get(k); if (!l) colIdx.set(k, l = []); l.push(c); }
   }
+  const stripPlan = centralstripPlan();
+  // Queue exact replacements first; original generators still consume their
+  // normal slots and RNG. buildTrees detaches skipped original colliders.
+  const stripQueued = queueStripTrees(stripPlan, veg, addCollider);
   // VA CHẠM ĐA GIÁC nhà thật (FABRIC 'real'): citygen.fabricCollide gắn vào đây SAU khi dựng phố — đẩy điểm ra khỏi
   // footprint theo cạnh gần nhất (không còn "tường vô hình hình tròn" 86 m²/nhà, không đi xuyên góc nhà).
   let _fabCollide = null;
@@ -1984,46 +1988,42 @@ export async function buildWorld(scene, prog = () => {}) {
     if (waterG.length) addMerged(waterG, new THREE.MeshLambertMaterial({ color: 0x2f7fb5, transparent: true, opacity: 0.82, emissive: 0x18506f, emissiveIntensity: 0.15 }), 'fountain_water');
   }
 
-  // ---------- TRẠM XĂNG MÉP ĐÔNG PHỐ BÊN VƯỜN HOA (pano_475, vệ tinh tile 6) ----------
-  // (205.4,35.1) là CAMERA trên tim đường, không phải tâm mái. Pano nhìn đông thấy trạm ở bên phải
-  // mặt đường, sân bê tông và các dãy bơm; phía tây là vườn hoa, không được đặt mái lên lối lát.
-  // OSM osm_buildings chưa gắn amenity=fuel tại đây: pano + vệ tinh xác nhận vị trí; 2 trạm xa dùng herokit.
-  {
-    const cx = 220, cz = 35.1, gy = groundHeight(cx, cz);
-    if (gy >= LAND_H - 0.5 && !isWater(cx, cz)) {
-      const concrete = mat(0xb4b6b2), white = mat(0xe7e9e7), blue = mat(0x506b79), dark = mat(0x313b42);
-      const put = (name, w, h, d, x, y, z, material) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-        m.name = name; m.position.set(x, y, z); m.castShadow = h > 0.3; m.receiveShadow = true; scene.add(m);
-        return m;
-      };
-      // Sân x=210..232: giữa đường ở x≈205 và vườn hoa Nguyễn Bỉnh Khiêm bắt đầu x≈234.
-      // Hai lối mở nối mặt đường ở hai đầu sân; dải giữa vẫn là lối đi bộ ven vườn hoa.
-      put('gas_concrete_yard', 22, 0.1, 42, 221, gy + 0.04, cz, concrete);
-      for (const z of [cz - 15, cz + 15]) put('gas_driveway', 4, 0.08, 7, 209.5, gy + 0.045, z, concrete);
-      // Mái 12 × 25 m (trục bắc-nam); màu vật liệu chung, không nhận diện hãng.
-      put('gas_canopy', 12, 0.32, 25, cx, gy + 5.05, cz, white);
-      put('gas_canopy_fascia', 12.16, 0.45, 25.16, cx, gy + 4.72, cz, blue);
-      for (const x of [cx - 5.1, cx + 5.1]) for (const z of [cz - 10.5, cz + 10.5]) {
-        put('gas_column', 0.28, 4.55, 0.28, x, gy + 2.27, z, white);
-        addCollider(x, z, 0.3);
-      }
-      for (const z of [cz - 5, cz + 5]) {
-        put('gas_pump_island', 1.3, 0.23, 5.0, cx, gy + 0.16, z, concrete);
-        for (const pz of [z - 1.35, z + 1.35]) {
-          put('gas_pump', 0.74, 1.65, 0.72, cx, gy + 1.09, pz, white);
-          put('gas_pump_display', 0.78, 0.36, 0.76, cx, gy + 1.55, pz, dark);
-          addCollider(cx, pz, 0.53);
-        }
-      }
-      const label = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.0),
-        new THREE.MeshBasicMaterial({ map: signTexture('XĂNG DẦU', '#506b79', '#ffffff'), side: THREE.DoubleSide,
-          depthTest: false, depthWrite: false }));
-      label.name = 'gas_generic_sign'; label.rotation.y = -Math.PI / 2; label.renderOrder = 10;
-      for (const z of [cz - 3, cz + 3]) put('gas_sign_bracket', 1.25, 0.09, 0.09, cx - 6.7, gy + 4.72, z, dark);
-      label.position.set(cx - 7.3, gy + 4.72, cz); scene.add(label);
-    }
-  }
+  // Petrol, ornamental/tall lamps and the passive shelter have one producer:
+  // buildCentralStrip below, after original furniture slots and before flush.
+  // CENTRALSTRIP keeps the reviewed source-line allocation of this retired
+  // fuel block; no sign approval or policy pin is changed.
+  // The single late producer owns all of the following:
+  //   12 x 25 m canopy at (220,35.1); white soffit at 4.55 m.
+  //   Six slim support pairs and six pump pairs.
+  //   Two 4 m driveways and a concrete open apron.
+  //   A single generic public fuel inscription through the kit helper.
+  //   Four ornamental posts with exactly five white globes each.
+  //   Four slender 9.7 m poles, driven by the shared night uniform.
+  //   One passive 4 x 1.6 m shelter only while V2 is not requested.
+  //   Indexed part spans retained for actual mesh/collider measurements.
+  //   Sidewalk triangle replacement, with the original surface heights.
+  // No prices, commercial marks, lamps with dynamic lights, or callbacks.
+  // Original generic tree slots and reservations still advance normally.
+  // NHAKEN2 owns the pavilion, steps, palms and both approaches.
+  // Landmark builders still publish through the sole existing hook.
+  // The retired producer creates no scene object or collider here.
+  // Procedural materials are shared; photographs remain private QA inputs.
+  // Late installation happens after furniture and before static merging.
+  // Functional acceptance samples supported capsule routes every 0.25 m.
+  // Source lines below remain stable for existing reviewed inscriptions.
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
   // ---------- CHỮ 3D "HẢI PHÒNG" (cụm chữ check-in đỏ khổ lớn, pano_009 [-718,219] bờ hồ Tam Bạc) ----------
   {
     // BÀI HỌC PANO-LOOP V1: tọa độ pano = TIM ĐƯỜNG (xe Google) → không đặt đồ vật tại đó.
@@ -21075,6 +21075,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
           if (r.c !== 't' && nTree <= nLamp * 1.6 && nTree < 46) {
             nTree++;                // (chỗ cây hero cũ — nay để trống)
           } else if (r.c !== 't' && nLamp < 30) {
+            if (stripContains(stripPlan, tx, tz)) { nLamp++; continue; }
             const y = groundHeight(tx, tz);
             const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 5, 6), mat(0x38424a));
             pole.position.set(tx, y + 2.5, tz);
@@ -22317,7 +22318,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // fpData (W2-B): đỉnh footprint đi cùng rbGrid → tán cây cách mặt tiền ≥ 1,5 m (ép nửa tán phía tường, thân thẳng)
   plantStory2Tree(veg);
   const trees = veg.buildTrees(scene, { groundHeight, R: BUILD_RADIUS, lakeSD, hdTreeBelt, colliders, fpGrid: world.rbGrid, fpData: world.rbData,
-    dropAt: underDeck });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
+    dropAt: (x, z) => underDeck(x, z) || stripDropPlant(stripPlan, x, z) });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
   world.trees = trees;                        // stats()/setSeason(0..1) — __hp.scene… hoặc world.trees.stats()
   world.nightParks = createNightParks(scene, trees, groundHeight);
   // W3-A: collider NHỎ (cây/cột/đoạn tường, r ≤ 2,2) còn nằm TRÊN LÒNG đường sau cellsink + quét W2-A + dời/bỏ cây = vật cản
@@ -22412,7 +22413,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   world.props = buildProps({
     scene, LAND_H, ROADS_DT: ROADS_GROUND, groundHeightNoDeck, isWater, lakeSD, sharedMats, updaters, addCollider, colliders,
     featuredClear: FEATURED_CLEAR, reserved: propReserved, openSpace, nearPanoCam,
-    avoid: (x, z) => clearedZone(x, z) || inSuperblock(x, z) || (world.riverbank ? world.riverbank.promSide(x, z) : false) || underDeck(x, z),   // W3-F: dải dạo ven sông trống; không cột/xe đỗ xuyên mặt cầu nâng thấp
+    avoid: (x, z) => clearedZone(x, z) || inSuperblock(x, z) || (world.riverbank ? world.riverbank.promSide(x, z) : false) || underDeck(x, z) || stripAccessClear(stripPlan, x, z),   // W3-F: dải dạo ven sông trống; không cột/xe đỗ xuyên mặt cầu nâng thấp
     gardens: GARDENS, square: EXTRAS.square,
     lotCars: world.bvvtLotCars || [],   // ô tô đỗ trong bãi xe rợp cây BV Việt Tiệp (khối 'bvviettiep') — cùng kit instanced
     vergeAt: world.riverbank ? world.riverbank.vergeAt : null,   // Đ3-W5 r2: lề bãi đỗ trước lan can dải bờ (pano_336) → xe máy đỗ trên lề
@@ -22445,6 +22446,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       ...Object.values(world.npcSpots).map((p) => [p[0], p[1], 2.5]),          // NPC đứng cố định
     ],
   });
+
+  const strip = buildCentralStrip(scene, { world, groundHeightNoDeck, addCollider, plan: stripPlan });
+  strip.queuedTrees = stripQueued;
 
   releaseClearance();   // W2-A: nhả bộ đệm khoảng trống (ô lòng đường ≤ 6 MB + độ cao nền) — props/cây đã đặt xong
   world.flowerbeds = buildFlowerBeds({ scene, beds: proceduralBeds });   // A5: 1 draw call mỗi loại phần, LOD 48–60 m

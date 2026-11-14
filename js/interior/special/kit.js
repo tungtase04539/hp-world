@@ -1,6 +1,24 @@
 // G23 D3 renderer: instanced primitives, original procedural canvases, owned resources.
 import * as THREE from 'three';
 import {makeHumanoid} from '../../character.js';
+import LABELS from '../../../content/v2/ui/interior_labels.json' with {type:'json'};
+import {contentTable,contentText,isUiText,uiPlain,uiSlice,uiJoin,userText,drawUiText} from '../../shared/ui_text.js';
+import {checkBoardText} from '../../shared/board_text.js';
+const TEXT=contentTable(LABELS,'content/v2/ui/interior_labels.json');
+// Legacy authored strings resolve only through the same registered paired rows.
+const authored=new Map();
+function indexCaptions(node,key=[]){
+  if(node&&typeof node.vi==='string')for(const lang of ['vi','en'])authored.set(node[lang],{key,lang});
+  else for(const [part,value]of Object.entries(node))indexCaptions(value,[...key,part]);
+}
+indexCaptions(TEXT);
+function caption(text){
+  if(isUiText(text))return text;
+  if(text==null||typeof text==='string'&&!text.trim())return null;
+  const row=authored.get(text);
+  return row?contentText(TEXT,row.key,row.lang):null;
+}
+const layoutText=(text,value)=>value?uiPlain(value):text==null?'':String(text);
 export const SPECIAL_MATERIAL_PORT_VERSION = 1;
 const DEG=Math.PI/180;
 export const checkTier=tier=>{if(!Number.isInteger(tier)||tier<0||tier>3)throw TypeError('invalid_tier');return tier;};
@@ -72,14 +90,20 @@ export function createKit(data,tier,{materialPort,cellId}={}) {
   const atlasTex=texture(atlas);
   function label(text,{bg='paper',ink='ink',font='Saira Condensed',aspect=aw/ah}={}){
     if(labels.length>=cols*rows)throw Error('g23_sign_atlas_full');
+    const value=caption(text),plain=layoutText(text,value);
     const id=labels.length,x=id%cols*aw,y=Math.floor(id/cols)*ah,sx=Math.min(1,aw/ah/aspect);
     ctx.fillStyle=colour(bg);ctx.fillRect(x,y,aw,ah);ctx.fillStyle=colour(ink);ctx.textAlign='center';ctx.textBaseline='middle';
     // A plane wider than the cell is stretched on screen: pre-squeeze the glyphs so they keep their proportions.
-    const lines=String(text).split('\n');ctx.font=`600 ${Math.floor(ah/(lines.length+1))}px "${font}", "Be Vietnam Pro", sans-serif`;
+    const lines=plain.split('\n');ctx.font=`600 ${Math.floor(ah/(lines.length+1))}px "${font}", "Be Vietnam Pro", sans-serif`;
     ctx.save();ctx.translate(x+aw/2,0);ctx.scale(sx,1);
-    lines.forEach((line,i)=>ctx.fillText(line,0,y+(i+.5)*ah/lines.length,(aw-12)/sx));
+    let offset=0;
+    lines.forEach((line,i)=>{
+      const item=value&&line.length?uiSlice(uiJoin([value]),offset,offset+line.length):userText(checkBoardText(line,{freeSay:true}));
+      if(item)drawUiText(ctx,item,0,y+(i+.5)*ah/lines.length,(aw-12)/sx);
+      offset+=line.length+1;
+    });
     ctx.restore();
-    labels.push(String(text));atlasTex.needsUpdate=true;
+    labels.push(plain);atlasTex.needsUpdate=true;
     return [id%cols/cols,1-(Math.floor(id/cols)+1)/rows,1/cols,1/rows];
   }
   function material(cls){
@@ -116,8 +140,15 @@ export function createKit(data,tier,{materialPort,cellId}={}) {
     }else add(fade?{...p,fade}:p,parent);
   }}
   function sign(text,p,s,rotation={},options={}){
-    // Size the plane to the text instead of stretching one atlas cell over a wall-long strip.
-    const lines=String(text).split('\n'),len=Math.max(...lines.map(l=>l.length)),w=Math.min(s[0],s[1]*(len*.5+.6)),uv=label(text,{...options,aspect:w/s[1]});add({t:'p',p,s:[w,s[1]],m:'decal',c:'#ffffff',...rotation},undefined,uv);}
+    // Keep text authority separate from placement; the legacy 3–5 argument API
+    // and its undefined return value still use this exact geometry path.
+    const place=(text,position,size,rotation={},options={})=>{
+      const value=caption(text),plain=layoutText(text,value);
+      const lines=plain.split('\n'),len=Math.max(...lines.map(l=>l.length)),w=Math.min(size[0],size[1]*(len*.5+.6)),uv=label(value??plain,{...options,aspect:w/size[1]});add({t:'p',p:position,s:[w,size[1]],m:'decal',c:'#ffffff',...rotation},undefined,uv);
+    };
+    if(arguments.length===1&&Array.isArray(text))return (value,position,rotation={},options={})=>place(value,position,text,rotation,options);
+    place(text,p,s,rotation,options);
+  }
   function floor(cell,token,kind){
     const mat=own(new THREE.MeshStandardMaterial({map:texture(recipe(kind,tier),true),color:colour(token),roughness:.6}));
     const geo=own(new THREE.PlaneGeometry(cell.W,cell.D));const uv=geo.attributes.uv;
