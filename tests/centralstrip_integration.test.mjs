@@ -77,8 +77,9 @@ if(!process.env.CENTRALSTRIP_WORLD_CHILD){
  });
  test('approved sign helper, data-only plan and static production work',async()=>{
   assert.ok(F.exists('js/lm/centralstrip.js'),'production plan helper');const m=await F.production('js/lm/centralstrip.js'),plan=m.centralstripPlan();assert.deepEqual(JSON.parse(JSON.stringify(plan)),plan);
-  let source=F.read('js/lm/centralstrip.js');if(process.env.CENTRALSTRIP_MUTATION==='raw-brand')source=source.replace("signMaterial('XĂNG DẦU'","fillText('unapproved-business'");
-  assert.ok(/signMaterial\('XĂNG DẦU'/.test(source),'only approved generic petrol name through kit sign helper');assert.ok(!/\.(fillText|strokeText|textContent)\b/.test(source),'no direct content/player text sink');
+  const signCall="signMaterial(contentText(LANDMARK_LABELS,'fuel','vi')";
+  let source=F.read('js/lm/centralstrip.js');if(process.env.CENTRALSTRIP_MUTATION==='raw-brand')source=source.replace(signCall,"fillText('unapproved-business'");
+  assert.ok(source.includes("contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json')")&&source.includes(signCall),'only registered generic petrol content through kit sign helper');assert.ok(!/\.(fillText|strokeText|textContent)\b/.test(source),'no direct content/player text sink');
   assert.ok(!/\b(requestAnimationFrame|setInterval|setTimeout)\s*\(/.test(source),'no new timers or frame work');
  });
 }
