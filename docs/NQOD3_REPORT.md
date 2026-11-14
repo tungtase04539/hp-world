@@ -127,7 +127,7 @@ Không child agent, push, deploy/release, restart server dùng chung, sudo, inst
 
 Đã đọc `CLAUDE.md`, phần N1/interior/kiểm thử liên quan trong `KNOWLEDGE.md`, và ROUTEM_OUTFITS_PLAN qua MAC_ATTACH. Base ghim thiếu actor/test/report NQOD3F và option `outfitControl` trong controller; module `role/outfit.js` và `createNqInterior(host,` đã có. Khôi phục đúng actor/controller/test từ commit cục bộ `dd11c830c`, báo cáo lịch sử từ `7d65e5e7b`, rồi sửa trong WRITE_SET. Không nhập QA runner hoặc merge/ref của job khác. `prerequisites.txt` ghi đối chứng.
 
-WIRING NEEDED: ...
+WIRING DONE: install.js passes outfitControl (NQOD3FFU)
 
 **Task 1 DONE trong nhánh, chờ merge.** `install.js` import tĩnh `outfitControl` từ `../role/outfit.js`, truyền `outfitControl:()=>outfitControl()`. Literal phía trên được giữ đến khi Task 1 merge, khi đó đổi thành DONE. Không có control/state thì controller vẫn dùng saved look. Test qua `createInstallation` thật kiểm cn→cap, le→rỗng, control thay thế sau khi vào phòng→bow rồi dispose→trở lại control cũ. Test màu/badge/hsw, saved-look và isolation vẫn giữ nguyên.
 

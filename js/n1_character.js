@@ -19,6 +19,8 @@ const missingOutfits = new Set(), outfitUsers = new WeakMap(), maskedBodies = ne
 const bodyGeometries = new WeakMap();
 const missingOverrides = new Set(), overrideErrors = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Reference body height (m) the rider pelvis offsets were authored for; shorter NQ bodies scale by height / this.
+const RIDER_REF_HEIGHT = 1.75;
 const soleVertices = new WeakMap();
 const missingAsset = e => e.status === 404 || e.code === 'ENOENT' || /\b404\b/.test(e.message || '');
 // N1 has wrist joints but no finger joints. A shared, reversible morph curls
@@ -366,7 +368,7 @@ export function makeN1Player(scheme = {}) {
     catch { return false; }
   };
   let sharedBaseKey = '', baseClips = [], wornTemplate = null, garmentMeshes = [];
-  let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
+  let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0, riderHeightRatio = 1;
   let rideRest = [], rideOptions = {}, footRest = [];
   let seatOpts = null, seatCache = null;
   const solePoint = new THREE.Vector3();
@@ -550,7 +552,7 @@ export function makeN1Player(scheme = {}) {
     rig.group.updateMatrixWorld(true);
     root.updateMatrixWorld(true);
     riderHips.getWorldPosition(shoulder);
-    rig.group.localToWorld(target.set(0, 0.86, 0));
+    rig.group.localToWorld(target.set(0, .86 * riderHeightRatio - (riderHeightRatio < 1 ? .01 : 0), 0));
     const delta = root.parent.worldToLocal(target.clone()).sub(root.parent.worldToLocal(shoulder.clone()));
     root.position.add(delta);
     root.updateMatrixWorld(true);
@@ -690,6 +692,8 @@ export function makeN1Player(scheme = {}) {
         syncHelmet();
         return;
       }
+      // Short NQ bodies need a lower pelvis to retain the existing vehicle contacts.
+      riderHeightRatio = selectedOverride ? Math.min(1, new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()).y / RIDER_REF_HEIGHT) : 1;
       const nextRoot = cloneN1(gltf.scene), nextMixer = new THREE.AnimationMixer(nextRoot);
       if (appearance.shared) nextRoot.traverse(m => { if (m.isSkinnedMesh) m.userData.n2BaseGeometry = m.geometry; });
       let prepared;
