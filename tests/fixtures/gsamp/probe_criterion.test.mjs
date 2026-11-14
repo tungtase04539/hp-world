@@ -1,9 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const moduleUrl=new URL('../../../tools/qa/sampler_probe.mjs',import.meta.url);
-const {samplerBackendPass,kitPublicationReady,runSamplerProbe}=await import(moduleUrl).catch(error=>{
+const {samplerBackendPass,kitPublicationReady,runSamplerProbe,kitQueueIdle,compareProgramKeys}=await import(moduleUrl).catch(error=>{
  if(error.code==='ERR_MODULE_NOT_FOUND'&&error.url===moduleUrl.href)return {};
  throw error;
+});
+
+test('GSAMPFFUF a street PNG requires an idle, error-free kit queue and completed fades',()=>{
+ const kits={on:true,ready:true,queue:0,error:null,buildings:{fading:0}};
+ assert.equal(kitQueueIdle(kits),true);
+ for(const pending of [{queue:1},{ready:false},{error:'linked program missing'},{buildings:{fading:1}},{contextLost:true},{contextRestoring:true}])assert.equal(kitQueueIdle({...kits,...pending}),false);
+ assert.equal(kitQueueIdle({on:false}),true);
+});
+
+test('GSAMPFFUF program parity compares key sets despite duplicate cache entries or equal counts',()=>{
+ const base=[{cacheKey:'a'},{cacheKey:'a'},{cacheKey:'b'}],same=[{cacheKey:'b'},{cacheKey:'a'}];
+ const equal=compareProgramKeys(base,same);assert.deepEqual(equal.added,[]);assert.deepEqual(equal.removed,[]);
+ const changed=compareProgramKeys(same,[{cacheKey:'b'},{cacheKey:'c'}]);
+ assert.equal(changed.added.length,1);assert.equal(changed.removed.length,1);assert.notDeepEqual(changed.base,changed.current);
 });
 test('GSAMP probe rejects empty and unknown profile requests before opening a browser',async()=>{
  assert.equal(typeof runSamplerProbe,'function');

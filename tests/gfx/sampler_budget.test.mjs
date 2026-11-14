@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import '../fixtures/gsamp/probe_criterion.test.mjs';
 import {publishedCellCaps,publishedCellProfiles,publicationCases,publishedCellFixture} from '../fixtures/gsamp/published_cells.mjs';
+import {nearStreetFixture,frontCoverageFixtures} from '../fixtures/gsamp/near_street.mjs';
 import {splitMetadataFixture,splitRayWitness,cellContains} from '../fixtures/gsamp/split_metadata.mjs';
 const {buildProgram,computedBudget,disposeSystems,profiles,countStages,worker,lod1,createFacadeCardMaterial,buildLod2Chunks,fixture,families,kitCatalog,cardCatalog,createStreetPageArray,syncStreetPageArray,THREE,GFX2_NAMES}=await import('../fixtures/gsamp/sampler_programs.mjs');
 const caps=await import('../../js/gfx/caps.js').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND'&&error.url===new URL('../../js/gfx/caps.js',import.meta.url).href)return {};throw error;});
@@ -163,6 +164,69 @@ test('GSAMP HIGH1 a previously published coarse cell retains pre-kit until nearb
   }
  }finally{runtime.gsampSession(undefined);}
 });
+test('GSAMPFFUF two-bank near-street replacement preserves shell height and shopfront until complete publication',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test');
+ try{
+  for(const profile of publishedCellProfiles)for(const failure of ['lower shell','lower authored eave','lower facade below detached roof','card bank not published','unreferenced facade','missing street front','missing front bay']){
+   const {entry,state,legacy}=nearStreetFixture({worker,fixture,catalog:kitCatalog,cards:cardCatalog,profile,failure});
+   assert.equal(entry.rec.floors,3);assert.ok(legacy.height>10);assert.equal(legacy.shopfront,true,'fixture retains its pre-kit shopfront');
+   runtime.gsampSession(state);runtime.gsampStartFade(entry);
+   assert.equal(runtime.kitsSkip(entry.index),false,profile+'/'+failure+' retains full-height pre-kit shopfront');
+   assert.equal(state.coverageBytes[entry.index+1],0,profile+'/'+failure+' leaves legacy coverage visible');
+   assert.equal(runtime.gsampVisibleAt(entry,1),false,profile+'/'+failure+' does not draw an incomplete replacement');
+   assert.equal(state.profile,profile);assert.equal(state.kitBanks,2);
+  }
+ }finally{runtime.gsampSession(undefined);}
+});
+test('GSAMPFFUF complete published one-bank and four-bank near-street facades still replace legacy',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test');
+ try{
+  for(const profile of ['T3','T2','T2M','T1'])for(const banks of [1,4]){
+   const {entry,state}=nearStreetFixture({worker,fixture,catalog:kitCatalog,cards:cardCatalog,profile,banks});
+   runtime.gsampSession(state);runtime.gsampStartFade(entry);
+   assert.equal(runtime.kitsSkip(entry.index),true,profile+'/'+banks+' retains a complete published facade');
+   assert.equal(state.coverageBytes[entry.index+1],255);assert.equal(runtime.gsampVisibleAt(entry,1),true);
+   assert.equal(state.profile,profile);assert.equal(state.kitBanks,banks);
+  }
+ }finally{runtime.gsampSession(undefined);}
+});
+
+test('GSAMPFFUF invalid intermediate publication cannot strand or retain a stale fade target',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test');
+ try{
+  for(const {level,target,desired}of [{level:2,target:2,desired:0},{level:.25,target:1,desired:1}]){
+   const {entry,state,input}=nearStreetFixture({worker,fixture,catalog:kitCatalog,cards:cardCatalog,profile:'T3',banks:1,failure:'card bank not published'});
+   const packet=worker.buildKitRequest({op:'lod0',profile:'T3',kitBanks:1,cell:'0,0',buildings:[input],catalog:kitCatalog,cards:cardCatalog,hour:10});
+   state.loaded.set('lod0:0,0',{lod:0,packet,indices:[entry.index]});
+   Object.assign(entry,{initial:true,level,target,desired,available:new Set([0,1,2])});state.fades.add(entry.index);
+   runtime.gsampSession(state);runtime.gsampStartFade(entry);
+   assert.equal(entry.level,0,'valid detail bypasses the invalid intermediate publication');
+   assert.equal(entry.target,0);assert.equal(state.fades.has(entry.index),false);
+   assert.equal(runtime.kitsSkip(entry.index),true);assert.equal(runtime.gsampVisibleAt(entry,0),true);
+   assert.equal(runtime.gsampVisibleAt(entry,1),false);
+  }
+ }finally{runtime.gsampSession(undefined);}
+});
+
+test('GSAMPFFUF coverage rejects an interior gap between triangle interval crossings',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test');
+ assert.equal(runtime.gsampCompleteStreetFront(frontCoverageFixtures.full,0,10),true);
+ assert.equal(runtime.gsampCompleteStreetFront(frontCoverageFixtures.diamondGap,0,10),false);
+});
+
+test('GSAMPFFUF complete LOD0 opening planes preserve valid one-bank and four-bank publication',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test');
+ try{
+  for(const profile of ['T3','T2M','T1'])for(const banks of [1,4]){
+   const {entry,state,input}=nearStreetFixture({worker,fixture,catalog:kitCatalog,cards:cardCatalog,profile,banks});
+   const packet=worker.buildKitRequest({op:'lod0',profile,kitBanks:banks,cell:'0,0',buildings:[input],catalog:kitCatalog,cards:cardCatalog,hour:10});
+   state.loaded=new Map([['lod0:0,0',{lod:0,packet,indices:[entry.index]}]]);
+   Object.assign(entry,{available:new Set([0]),desired:0});
+   runtime.gsampSession(state);runtime.gsampStartFade(entry);
+   assert.equal(runtime.kitsSkip(entry.index),true,profile+'/'+banks+' publishes complete opening geometry');
+  }
+ }finally{runtime.gsampSession(undefined);}
+});
 test('GSAMP metadata concatenation preserves float texels and disposes the owned table once',()=>{
  for(const profile of profiles){
   const m=createFacadeCardMaterial({profile}),u=m.userData.uniforms,meta=u.cardMeta.value;assert.equal(meta.internalFormat,'RGBA32F');
@@ -256,6 +320,23 @@ test('GSAMP activation with no fitting bank resolves OFF and retains legacy for 
   assert.equal(resolved.on,false);assert.equal(terminated,1);assert.equal(runtime.kitsSkip(123),false);
   await runtime.gsampActivate();assert.equal(terminated,1);assert.equal(window.__hp.gfx.samplerCaps.frag,1);
  }finally{globalThis.window=oldWindow;}
+});
+test('GSAMPFFUF two-bank activation retains legacy buildings and publishes the admitted profile diagnostics',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test'),oldWindow=globalThis.window;
+ try{
+  for(const profile of ['T3','T2','T2M','T1']){
+   let terminated=0;
+   const gl={MAX_TEXTURE_IMAGE_UNITS:1,MAX_VERTEX_TEXTURE_IMAGE_UNITS:2,MAX_COMBINED_TEXTURE_IMAGE_UNITS:3,getParameter:n=>({1:32,2:16,3:48})[n]};
+   const state={on:true,qa:true,ctx:{search:'?qa=1&gfx2=kits&qaKitBanks=2'},caps,batch:{multiDrawSupported:()=>false},worker:{terminate(){terminated++;}}};
+   globalThis.window={__hp:{gfx:{profile},renderer:{getContext:()=>gl},pState:{pos:{x:0,z:0}}}};
+   runtime.gsampSession(state);await runtime.gsampActivate();
+   const diagnostic=runtime.kitsState();
+   assert.equal(diagnostic.on,false);assert.equal(diagnostic.source,'two-bank-legacy');
+   assert.equal(diagnostic.profile,profile);assert.equal(diagnostic.kitBanks,2);assert.equal(diagnostic.samplerCaps.frag,32);
+   assert.equal(diagnostic.legacyBuildings,true);assert.equal(diagnostic.ready,true);
+   assert.equal(runtime.kitsSkip(3),false);assert.equal(await runtime.kitsReady(),false);assert.equal(terminated,1);
+  }
+ }finally{globalThis.window=oldWindow;runtime.gsampSession(undefined);}
 });
 test('GSAMP touching a split boundary emits no degenerate polygon',async()=>{
  const {gsampClip}=await import('../../js/gfx/kits/lod1.js?gsamp-test');assert.equal(typeof gsampClip,'function');

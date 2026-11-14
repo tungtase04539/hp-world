@@ -7,6 +7,24 @@ import {execFileSync} from 'node:child_process';
 
 const ROOT=fileURLToPath(new URL('../../',import.meta.url));
 const sha=s=>createHash('sha256').update(s).digest('hex');
+const PROBE_SHA256=sha(fs.readFileSync(fileURLToPath(import.meta.url)));
+export function kitQueueIdle(kits){
+ return !kits?.on||(!kits.error&&!kits.contextLost&&!kits.contextRestoring&&kits.ready===true&&kits.queue===0&&(kits.buildings?.fading??0)===0);
+}
+export function legacyBuildingFallback(kits){
+ return kits?.on===false&&kits.source==='two-bank-legacy'&&kits.kitBanks===2&&kits.legacyBuildings===true&&kits.ready===true&&kits.queue===0;
+}
+export function compareProgramKeys(base,current){
+ const keys=rows=>new Set(rows.map(p=>p.cacheKeySha256??sha(p.cacheKey)));
+ const a=keys(base),b=keys(current);
+ return {base:[...a].sort(),current:[...b].sort(),added:[...b].filter(k=>!a.has(k)).sort(),removed:[...a].filter(k=>!b.has(k)).sort()};
+}
+export async function waitForKitQueueIdle(page,{timeoutMs=300000}={}){
+ await page.waitForFunction(source=>!!__hp.gfx?.kits?.error||(0,eval)('('+source+')')(__hp.gfx?.kits),kitQueueIdle.toString(),{timeout:timeoutMs});
+ const kits=await page.evaluate(()=>__hp.gfx?.kits??null);
+ if(!kitQueueIdle(kits))throw Error('Kit queue changed before street capture');
+ return kits;
+}
 /** Three's expanded GLSL still contains light loops and conditional branches. */
 export function preprocessGlsl(source){
  const macros=new Map(),stack=[];let active=true;
@@ -159,11 +177,13 @@ function requireD3dRenderer(gpu,renderer){
  if(gpu==='d3d11'&&!gpuMatches(gpu,renderer))throw Object.assign(Error('NO-GO: wrong GPU '+renderer),{code:'GSAMP_WRONG_GPU'});
 }
 
-export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],gfx2='sky,light,weather,water,lod,kits',base=ROOT,views=['c8','aerial','street'],kitBanks,gpu='metal',lease,sharedBrowser,initScripts=[],urlParams={},onContext,onReady,prepareView}={}){
+export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],gfx2='sky,light,weather,water,lod,kits',base=ROOT,views=['c8','aerial','street'],kitBanks,gpu='metal',lease,sharedBrowser,initScripts=[],urlParams={},onContext,onReady,prepareView,settlementTimeoutMs=600000,kitQueueTimeoutMs=300000}={}){
  if(!out)throw Error('--out required');
  if(!Array.isArray(profiles)||!profiles.length||profiles.some(profile=>!['T3','T2','T2M','T1','T0'].includes(profile)))throw Error('At least one supported profile required');
  if(!['metal','d3d11','swiftshader'].includes(gpu))throw Error('unsupported GPU');
  if(kitBanks!==undefined&&![1,2,4].includes(Number(kitBanks)))throw Error('kitBanks must be 4, 2 or 1');
+ settlementTimeoutMs=Number(settlementTimeoutMs);kitQueueTimeoutMs=Number(kitQueueTimeoutMs);
+ if(![settlementTimeoutMs,kitQueueTimeoutMs].every(n=>Number.isFinite(n)&&n>0))throw Error('Settlement timeouts must be positive');
  if(gpu==='d3d11'&&process.env.HPW_GPU!=='dgpu')throw Error('d3d11 requires HPW_GPU=dgpu');
  out=path.resolve(out);base=path.resolve(base);fs.mkdirSync(out,{recursive:true});
  const imp=rel=>import(pathToFileURL(path.join(ROOT,rel)).href);
@@ -174,7 +194,7 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
  const partBytes=parseGlbPartBytes(fs.readFileSync(path.join(base,'js/glbparts.js'),'utf8')),blobs=new Map();
  const assets=createAssetFallback({pin,partBytes,exists:r=>fs.existsSync(path.join(base,r)),readBlob(rel){if(!blobs.has(rel))blobs.set(rel,git(['cat-file','blob',pin+':'+rel]));return blobs.get(rel);}});
  let revision=null;try{revision=git(['rev-parse','HEAD']).toString().trim();}catch{}
- const result={schema:'hp.gfx.sampler-probe/1',base:revision,gpuMode:gpu,calibrationOnly:gpu==='swiftshader',startedAt:new Date().toISOString(),profiles:{},errors:[]};
+ const result={schema:'hp.gfx.sampler-probe/1',base:revision,probeSha256:PROBE_SHA256,gpuMode:gpu,calibrationOnly:gpu==='swiftshader',startedAt:new Date().toISOString(),profiles:{},errors:[]};
  const ledger=JSON.parse(fs.readFileSync(path.join(base,'docs/gfx/rb1_gpu.json'))),golden=JSON.parse(fs.readFileSync(path.join(base,'tools/qa/gfx/golden_scenes.json')));
  let release,browser,server,context;const oldTemp=process.env.TMPDIR;
  const save=()=>fs.writeFileSync(path.join(out,'sampler_probe.json'),JSON.stringify(result,null,2)+'\n');
@@ -206,13 +226,14 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
   page.on('console',m=>{if(m.type()==='error')row?.consoleErrors.push(m.text());});page.on('pageerror',e=>row?.pageErrors.push(e.stack??String(e)));
   for(const profile of profiles){
    row={profile,tier:null,gpu:null,chromeVersion:result.chromeVersion,kitsRequested:false,consoleErrors:[],pageErrors:[],views:[],programs:[],modules:[]};result.profiles[profile]=row;
+   row.sourceHashes=Object.fromEntries(['js/gfx/caps.js','js/gfx/kits/runtime.js','js/gfx/kits/lod1.js','js/gfx/materials/facade_card.js','js/gfx/street/render.js','content/gfx/material_residency.json'].filter(file=>fs.existsSync(path.join(base,file))).map(file=>[file,sha(fs.readFileSync(path.join(base,file)))]));
    const requests=new Set(),onRequest=req=>{const u=new URL(req.url());if(/\.(?:m?js)$/.test(u.pathname))requests.add(u.pathname);};page.on('request',onRequest);
    try{
     const url=new URL(ledger.profiles[profile].split.url);url.searchParams.set('gfx2',gfx2==='off'?'0':gfx2);url.searchParams.set('qa','1');
     // Performance callers remove the image-only perfstatic boot option before
     // navigation; a real-clock session cannot undo that option after startup.
     for(const [key,value]of Object.entries(urlParams))if(value===null)url.searchParams.delete(key);else url.searchParams.set(key,String(value));
-    const selectedFlags=url.searchParams.get('gfx2')??'';row.kitsRequested=selectedFlags==='1'||selectedFlags.split(',').includes('kits');
+    const selectedFlags=url.searchParams.get('gfx2')??'';row.kitsRequested=selectedFlags==='1'||selectedFlags.split(',').includes('kits');row.streetRequested=selectedFlags==='1'||selectedFlags.split(',').includes('street');
     if(kitBanks!==undefined)url.searchParams.set('qaKitBanks',String(kitBanks));row.url=origin+url.pathname+url.search;
     await markSplitNavigation(page,origin);await page.goto(row.url,{waitUntil:'domcontentloaded',timeout:180000});await waitForRendererOrBootFailure(page,{timeout:180000});
     Object.assign(row,await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu})));requireD3dRenderer(gpu,row.gpu);
@@ -227,7 +248,7 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
     for(const view of views){
      const pose=golden.scenes.find(s=>s.id===(view==='street'?'C2':'C8'))?.cameras?.[view==='street'?'walk':'high']??golden.scenes.find(s=>s.id==='C8')?.cameras?.high;
      await page.evaluate(async({view,pose})=>{const h=__hp;await h.world?.lmProc?.done;h.aerialOff();if(view==='aerial'){h.teleport(0,0);h.aerial(0,0,2600,4200);}else{const {LM}=await import('/js/mapdata.js');const p=LM[pose.lm],x=p[0]+pose.dx,z=p[1]+pose.dz,y=h.gh(x,z)+pose.eyeAboveGround;h.teleport(x,z,pose.yaw,pose.pitch,.1);const c=h.camera.clone();c.position.set(x,y,z);c.fov=pose.fov;c.lookAt(x+Math.sin(pose.yaw)*100,y-Math.tan(pose.pitch)*100,z+Math.cos(pose.yaw)*100);c.updateProjectionMatrix();c.updateMatrixWorld();h._aerialCam=c;}}, {view,pose});
-     if(view==='street')row.street=await page.evaluate(async()=>{const s=__hp.world?.props?.gfxStreet;if(!s)return null;let settled,error;try{settled=await s.whenSettled({timeoutMs:300000,firstReady:true});}catch(e){error=e.message;}return {settled,error,stats:s.frameStats()};});
+     if(view==='street')row.street=await page.evaluate(async timeoutMs=>{const s=__hp.world?.props?.gfxStreet;if(!s)return null;let settled,error;try{settled=await s.whenSettled({timeoutMs,firstReady:true});}catch(e){error=e.message;}return {settled,error,stats:s.frameStats()};},settlementTimeoutMs);
      if(view==='street')row.letteringFixture=await page.evaluate(async()=>{
       const h=__hp,r=h.renderer;
       if(r.info.programs.some(p=>p.cacheKey.includes('street-owned-lettering')))return null;
@@ -244,7 +265,9 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
       return {created:true,source:'real buildBatchedStreetSigns; live plan descriptor; main-scene lighting',signId:sign.id,notPublished:true};
      });
      await page.waitForTimeout(3000);
+     if(view==='street')await waitForKitQueueIdle(page,{timeoutMs:kitQueueTimeoutMs});
      const preparation=await prepareView?.({page,row,view,pose,base,origin});
+     const idleReceipt=view==='street'?{checkedAt:new Date().toISOString(),kits:await waitForKitQueueIdle(page,{timeoutMs:kitQueueTimeoutMs})}:null;
      const snapshot=await page.evaluate(()=>{
       const h=__hp,r=h.renderer,g=r.getContext(),debug=g.getExtension('WEBGL_debug_shaders'),kits=h.gfx?.kits??null;
       const enums=new Set(['SAMPLER_2D','SAMPLER_3D','SAMPLER_CUBE','SAMPLER_2D_SHADOW','SAMPLER_2D_ARRAY','SAMPLER_2D_ARRAY_SHADOW','SAMPLER_CUBE_SHADOW','INT_SAMPLER_2D','INT_SAMPLER_3D','INT_SAMPLER_CUBE','INT_SAMPLER_2D_ARRAY','UNSIGNED_INT_SAMPLER_2D','UNSIGNED_INT_SAMPLER_3D','UNSIGNED_INT_SAMPLER_CUBE','UNSIGNED_INT_SAMPLER_2D_ARRAY'].map(k=>g[k]));
@@ -267,16 +290,28 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
       if(!prior)row.programs.push(p);
       else{prior.linkObservations??=[prior.linked];prior.linkObservations.push(p.linked);prior.linked=prior.linked&&p.linked;if(!p.linked)prior.log=p.log;}
      }
+     if(view==='street'){
+      const kits=await page.evaluate(()=>__hp.gfx?.kits??null);
+      if(!kitQueueIdle(kits))throw Error('Kit queue is not idle immediately before street PNG');
+      idleReceipt.beforePng=kits;
+     }
      const png=path.join(out,profile+'-'+view+'.png');await canvasScreenshot(page,png);
-     const {programs,...state}=snapshot;row.views.push({view,...state,...(preparation?{preparation}:{}),chromeVersion:result.chromeVersion,png,pixels:pixelStats(png)});Object.assign(row,{tier:state.tier,gpu:state.gpu,caps:state.caps,samplerCaps:state.samplerCaps,kitBanks:state.kitBanks,kits:state.kits});save();
+     if(view==='street'){
+      const kits=await page.evaluate(()=>__hp.gfx?.kits??null);idleReceipt.afterPng=kits;
+      if(!kitQueueIdle(kits)||(kits?.worker?.requests??0)!==(idleReceipt.beforePng?.worker?.requests??0)||(kits?.publicationGeneration??0)!==(idleReceipt.beforePng?.publicationGeneration??0)||(kits?.contextRestores??0)!==(idleReceipt.beforePng?.contextRestores??0))throw Error('Kit work changed during street PNG capture');
+     }
+     const {programs,...state}=snapshot;row.views.push({view,...state,...(preparation?{preparation}:{}),...(idleReceipt?{idleReceipt}:{}),chromeVersion:result.chromeVersion,png,pixels:pixelStats(png)});Object.assign(row,{tier:state.tier,gpu:state.gpu,caps:state.caps,samplerCaps:state.samplerCaps,kitBanks:state.kitBanks,kits:state.kits});save();
      await page.evaluate(()=>{window.__gsampLetteringFixture?.owner.dispose();delete window.__gsampLetteringFixture;});
     }
     row.modules=[...requests].sort();
+    row.programKeys=[...new Set(row.programs.map(p=>p.cacheKeySha256))].sort();
     row.gpuMatches=gpuMatches(gpu,row.gpu);
     row.shaderErrors=row.consoleErrors.filter(s=>/Shader Error|VALIDATE_STATUS|not runnable|exceeds MAX_TEXTURE_IMAGE_UNITS|ERROR:\s*\d+:\d+/i.test(s));
     row.programsPass=samplerBackendPass({gpu,renderer:row.gpu,programs:row.programs,caps:row.caps,kitsError:row.kits?.error??null});
     row.kitsPublishedViews=row.views.filter(v=>kitPublicationReady(v.kits)).map(v=>v.view);row.kitsPublished=row.kitsPublishedViews.length>0;
-    row.pass=row.gpuMatches&&row.programsPass&&!row.settleError&&(!row.kitsRequested||row.kitsPublished)&&row.programs.every(p=>p.vertex.translatedBytes>0&&p.fragment.translatedBytes>0)&&!row.shaderErrors.length&&row.views.every(v=>v.pixels.std>=4);
+    row.legacyFallback=row.views.length>0&&row.views.every(v=>legacyBuildingFallback(v.kits));
+    row.fidelityMode=row.legacyFallback?'legacy-buildings-two-bank':'kits';
+    row.pass=row.gpuMatches&&row.programsPass&&!row.settleError&&(!row.streetRequested||!!row.street&&!row.street.error)&&(!row.kitsRequested||row.kitsPublished||row.legacyFallback)&&row.programs.every(p=>p.vertex.translatedBytes>0&&p.fragment.translatedBytes>0)&&!row.shaderErrors.length&&row.views.every(v=>v.pixels.std>=4);
     console.log(JSON.stringify({profile,tier:row.tier,gpu:row.gpu,chromeVersion:row.chromeVersion,caps:row.caps,samplerCaps:row.samplerCaps,kitBanks:row.kitBanks,pass:row.pass,kitsPublished:row.kitsPublished,kitsError:row.kits?.error,kitPrograms:row.programs.filter(p=>/gfx_kit|street.*letter/.test(p.name)).map(p=>({name:p.name,counts:p.counts,linked:p.linked}))}));
    }catch(e){row.error=e.stack??String(e);row.pass=false;result.errors.push(profile+': '+row.error);console.error(profile+': '+e.message);if(e.code==='GSAMP_WRONG_GPU'){row.wrongGpu=true;break;}}
    finally{page.off('request',onRequest);save();}
