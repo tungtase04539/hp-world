@@ -21668,58 +21668,6 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       lmSolid(ring, 'rap78'); world.lmMasses.push({ key: 'rap78', ring, h: 12.5 }); }   // W2-E: va chạm hình chữ nhật (2 vòng r13 cũ)
   }
 
-  // Nhà Kèn — lầu bát giác vườn hoa Nguyễn Du (Pháp 1920s). DỰNG LẠI theo ảnh thật:
-  //   bệ bát giác nâng + bậc, 8 cột kem, MÁI DƯỚI ngói cam-đỏ vươn rộng,
-  //   TẦNG TUM kem có ô thông gió, MÁI TRÊN nhỏ + chóp. (2 tầng mái — bản cũ 1 mái nón sai.)
-  {
-    const [kx, kz] = LM.nhaken;
-    const CREAM = 0xf0e2bd, TILE = 0xc9663a;
-    const g = new THREE.Group();
-    // bệ + 3 bậc bát giác
-    for (let s = 0; s < 3; s++) {
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(5.6 - s * 0.45, 5.75 - s * 0.45, 0.28, 8), mat(0xd8cdb4));
-      st.position.y = 0.14 + s * 0.28; g.add(st);
-    }
-    const deck = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.75, 0.5, 8), mat(0xe3d8bc));
-    deck.position.y = 1.05; g.add(deck);
-    // 8 cột kem (đầu cột phình nhẹ)
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-      const cxk = Math.cos(a) * 3.7, czk = Math.sin(a) * 3.7;
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.20, 3.4, 10), mat(CREAM));
-      col.position.set(cxk, 3.0, czk); g.add(col);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.28, 10), mat(CREAM));
-      cap.position.set(cxk, 4.75, czk); g.add(cap);
-    }
-    // dầm vòng + diềm
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(4.35, 4.35, 0.55, 8), mat(CREAM));
-    ring.position.y = 5.15; g.add(ring);
-    // MÁI DƯỚI: ngói cam-đỏ, vươn rộng, dốc thoải
-    const roof1 = new THREE.Mesh(new THREE.ConeGeometry(5.9, 1.9, 8), mat(TILE));
-    roof1.position.y = 6.35; g.add(roof1);
-    // viền mép mái (diềm sáng)
-    const fascia = new THREE.Mesh(new THREE.CylinderGeometry(5.55, 5.85, 0.22, 8), mat(0xe8b98a));
-    fascia.position.y = 5.5; g.add(fascia);
-    // TẦNG TUM bát giác kem + ô thông gió sẫm
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.5, 1.7, 8), mat(CREAM));
-    drum.position.y = 8.05; g.add(drum);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.08), mat(0x4a4438));
-      vent.position.set(Math.cos(a) * 2.42, 8.15, Math.sin(a) * 2.42);
-      vent.rotation.y = -a + Math.PI / 2; g.add(vent);
-    }
-    // MÁI TRÊN nhỏ + chóp
-    const roof2 = new THREE.Mesh(new THREE.ConeGeometry(3.1, 1.5, 8), mat(TILE));
-    roof2.position.y = 9.6; g.add(roof2);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.8, 8), mat(0x8a6a30));
-    tip.position.y = 10.7; g.add(tip);
-    g.position.set(kx, LAND_H, kz);
-    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    scene.add(g);
-    addCollider(kx, kz, 5.4);
-  }
-
   // Cung Văn hóa Thanh Niên — công trình văn hóa lớn (OSM way 240583084)
   {
     const cx = 947, cz = 803;

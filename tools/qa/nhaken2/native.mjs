@@ -1,0 +1,221 @@
+// Native Metal evidence. Local ports are allocated by the OS; one GPU lease.
+// No source/asset writes and no private photograph is served to the game.
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { acquireGpu,gpuChromeArgs } from '../gpulock.mjs';
+import { PW_URL } from '../pw.mjs';
+
+const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
+const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d:A[i+1];};
+const E=path.resolve(opt('out')),BASE=path.resolve(opt('base')),stage=opt('stage','smoke');
+const report={stage,started:new Date().toISOString(),runs:[],errors:[],measurement:'frame-total renderer CPU and draw work'};
+const runtimeFiles=['js/lm/nhaken.js','js/lm/nhaken_floor.js','js/lm/registry.js','js/lm/index.js','js/world.js'];
+const sourceHashes=()=>Object.fromEntries(runtimeFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(ROOT,p))).digest('hex')]));
+report.sourceHashes=sourceHashes();
+report.streamAnchor={local:[0,18],reason:'same unobstructed player/streaming position in BASE and final; photographed camera follows frozen independent poses'};
+const write=(name,value)=>fs.writeFileSync(path.join(E,name),JSON.stringify(value,null,2));
+const flush=()=>write('native-'+stage+'.json',report);
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.wasm':'application/wasm'};
+const compact='<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>';
+async function serve(root){
+  const server=http.createServer((req,res)=>{
+    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    if(pathname==='/_nhaken_fixture.html'){res.setHeader('Content-Type','text/html');res.end(compact);return;}
+    const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+    if(!file.startsWith(path.resolve(root)+path.sep)){res.writeHead(403);res.end();return;}
+    fs.stat(file,(err,s)=>{if(err||!s.isFile()){res.writeHead(404);res.end();return;}
+      res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
+      fs.createReadStream(file).pipe(res);});
+  });
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  return {server,origin:'http://127.0.0.1:'+server.address().port};
+}
+const views=[
+  {id:'N000',eye:[0,1.65,13.5],target:[.6,4,0],fov:55},
+  {id:'N010',eye:[0,1.65,20.5],target:[-.9,4,0],fov:55},
+  {id:'N001',eye:[-14,1.65,20],target:[-8,3.5,0],fov:55},
+  {id:'N003',eye:[14,1.65,20],target:[8,1.8,0],fov:55},
+  {id:'N005',eye:[0,3.9,6.5],target:[0,.54,0],fov:65},
+];
+const th=Math.atan2(.631,.775),c=Math.cos(th),s=Math.sin(th);
+const pose=p=>[475+p[0]*c+p[2]*s,p[1],-153-p[0]*s+p[2]*c];
+const cameraFile=path.join(E,'cameras.json');
+if(!fs.existsSync(cameraFile))write('cameras.json',{frozenBeforeAB:true,units:'metres above ground',origin:[475,-153],groundY:null,deckAboveGround:.54,viewport:[1600,1200],DPR:1,dayHour:10,weather:'clear',seed:1411,
+  calibration:'One calibration from original framing and frozen estimated dimensions; floor seed 1.30 replaced by surveyed .54. Off-axis framing in the two obliques preserves the photographed setting.',
+  views:views.map(v=>({...v,worldEyeXZ:pose(v.eye),worldTargetXZ:pose(v.target)}))});
+const cameras=JSON.parse(fs.readFileSync(cameraFile,'utf8'));
+
+async function initContext(browser){
+  const context=await browser.newContext({viewport:{width:1600,height:1200},deviceScaleFactor:1,serviceWorkers:'block'});
+  await context.addInitScript(()=>{
+    let seed=1411;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+    localStorage.setItem('hp3d.coach.enabled','off');
+    localStorage.setItem('hp3d.lastPos',JSON.stringify({x:475,z:-153,t:Date.now()}));
+  });
+  return context;
+}
+async function boot(browser,origin,tier){
+  const ctx=await initContext(browser),pg=await ctx.newPage(),errors=[],failedResponses=[];
+  pg.on('pageerror',e=>errors.push('pageerror: '+e.message));
+  pg.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,400));});
+  pg.on('response',r=>{if(r.status()>=400)failedResponses.push({status:r.status(),path:new URL(r.url()).pathname});});
+  const started=Date.now();
+  await pg.goto(origin+'/index.html?qa=1&quality='+(tier===1?'lite':'full')+'&time=10&timefreeze=1&weather=clear&traffic=off',{waitUntil:'domcontentloaded',timeout:120000});
+  await pg.waitForFunction(()=>window.__hp?.teleport,null,{timeout:180000});
+  await pg.evaluate(()=>{
+    for(const d of document.querySelectorAll('dialog[open]'))d.close();
+    document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
+    document.getElementById('startBtn')?.click();
+    const hp=__hp;hp.pinQuality(true);hp.world.lmProc?.releaseIdle?.();hp.camOcclusion?.(false);
+    hp.traffic?.setEnabled(false);hp.player.group.visible=false;
+    hp.resident?.coach?.setEnabled?.(false);hp.resident?.practice?.('later');
+  });
+  await pg.waitForFunction(()=>!window.__hp.world.lmProc?.pending,null,{timeout:120000});
+  await pg.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:120000});
+  await pg.evaluate(()=>{
+    for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','demoToolbar','gpuWarn']){const e=document.getElementById(id);if(e)e.style.display='none';}
+    for(const e of document.querySelectorAll('dialog[open]'))e.close();
+  });
+  await pg.addStyleTag({content:'#coach-overlay,#resident-coach,.lean-coach-tip{display:none!important}'});
+  const identity=await pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,pr:__hp.renderer.getPixelRatio(),seed:1411,time:__hp.dayNight.t,weather:__hp.weather?.kind,readyMs:performance.now()}));
+  if(identity.tier!==tier||!/Apple|Metal/i.test(identity.gpu)||/SwiftShader|llvmpipe|software/i.test(identity.gpu))throw Error('native tier/GPU mismatch '+JSON.stringify(identity));
+  return {ctx,pg,errors,failedResponses,identity,bootMs:Date.now()-started};
+}
+async function camera(pg,view){
+  return pg.evaluate(({v,th})=>{
+    const hp=__hp,T=hp.THREE,ground=hp.world.groundHeightNoDeck(475,-153),c=Math.cos(th),s=Math.sin(th);
+    const p=a=>[475+a[0]*c+a[2]*s,ground+a[1],-153-a[0]*s+a[2]*c];
+    const cam=new T.PerspectiveCamera(v.fov,1600/1200,.05,12000);
+    cam.position.set(...p(v.eye));cam.lookAt(...p(v.target));cam.updateMatrixWorld(true);cam.updateProjectionMatrix();hp._aerialCam=cam;
+    hp.teleport(475+18*s,-153+18*c,0,.1,.1);hp._aerialCam=cam;hp.player.group.visible=false;hp.setTime(10/24);
+    const ring=r=>Array.from({length:8},(_,i)=>[r*Math.cos(Math.PI/8+i*Math.PI/4),r*Math.sin(Math.PI/8+i*Math.PI/4)]);
+    const project=a=>{const q=new T.Vector3(...p(a)).project(cam);return [(q.x+1)*800,(1-q.y)*600];};
+    const roof=ring(6.3).map(([x,z])=>project([x,4.85,z])),upper=ring(4.41).map(([x,z])=>project([x,6.86,z]));
+    return {worldEye:cam.position.toArray(),worldTarget:p(v.target),FOV:cam.fov,deckY:ground+.54,
+      projectedTies:{lowerLeft:roof.reduce((a,b)=>a[0]<b[0]?a:b),lowerRight:roof.reduce((a,b)=>a[0]>b[0]?a:b),upperLeft:upper.reduce((a,b)=>a[0]<b[0]?a:b),upperRight:upper.reduce((a,b)=>a[0]>b[0]?a:b),peak:project([0,8.64,0]),deckCentre:project([0,.54,5.2*Math.cos(Math.PI/8)])}};
+  },{v:view,th});
+}
+async function inventory(pg){return pg.evaluate(({th})=>{
+  const hp=__hp,w=hp.world,T=hp.THREE,c=Math.cos(th),s=Math.sin(th),ground=w.groundHeightNoDeck(475,-153),walk=[];
+  for(let z=-6.75;z<=6.75;z+=.25){const xw=475+z*s,zw=-153+z*c,p={x:xw,z:zw,y:ground};w.resolveCollisions(p,.35);
+    walk.push({z,push:Math.hypot(p.x-xw,p.z-zw),support:w.decks.topAt(xw,zw,0)-ground});}
+  const nearby=w.colliders.filter(q=>Math.hypot(q.x-475,q.z+153)<15).map(q=>({...q,d:Math.hypot(q.x-475,q.z+153)}));
+  const palms=(w.trees?.recs||[]).filter(r=>Math.hypot(r.x-475,r.z+153)<40&&r.sp===5).map(r=>({x:r.x,z:r.z,sp:r.sp}));
+  const treeSpecies=w.trees?.stats?.().bySpecies;
+  let allTris=0,allCalls=0;const textures=new Set();let textureBytes=0;
+  hp.scene.traverse(o=>{if(o.isMesh&&o.geometry){allCalls++;allTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}
+    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)for(const k of ['map','normalMap','emissiveMap','alphaMap','roughnessMap','aoMap']){
+      const t=m[k],im=t?.image;if(t&&!textures.has(t)&&im?.width&&im?.height){textures.add(t);textureBytes+=im.width*im.height*4*4/3;}}});
+  return {ground,deck:ground+.54,walk,maxCapsulePush:Math.max(...walk.map(p=>p.push)),nearbyColliders:nearby,
+    legacy54:nearby.filter(q=>q.r===5.4&&q.d<.1).length,treesNear:palms,treeSpecies,
+    terraces:w.decks.terraces.filter(t=>t.id?.startsWith('nhaken_')),pavilion:w.lmProc?.built?.nhaken,
+    installedVegetation:w.trees?.stats?.(),wholeScene:{calls:allCalls,triangles:allTris,textureBytes},render:{...hp.renderer.info.render},memory:{...hp.renderer.info.memory}};
+},{th});}
+
+async function nativeCanvas(browser,origin,tier){
+  const ctx=await initContext(browser),pg=await ctx.newPage();
+  await pg.goto(origin+'/_nhaken_fixture.html?qa=1&quality='+(tier===1?'lite':'full')+'&lmproc=only:nhaken');
+  const result=await pg.evaluate(async tier=>{
+    const {drawNhakenFloor,FLOOR_PALETTE:P}=await import('/js/lm/nhaken_floor.js'),size=tier===1?512:1024;
+    const cv=document.createElement('canvas');cv.width=cv.height=size;const g=cv.getContext('2d',{willReadFrequently:true});drawNhakenFloor(g,size,1411);
+    const data=g.getImageData(0,0,size,size).data,R=size*3.2/10.4;
+    const colors=Object.entries(P).map(([k,v])=>[k,[1,3,5].map(i=>parseInt(v.slice(i,i+2),16))]);
+    const sample=(x,y)=>{const out=[0,0,0];let n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+      const at=((Math.round(y)+dy)*size+Math.round(x)+dx)*4;for(let k=0;k<3;k++)out[k]+=data[at+k];n++;}return out.map(v=>v/n);};
+    const classify=rgb=>colors.map(([k,c])=>[k,c.reduce((n,v,i)=>n+(v-rgb[i])**2,0)]).sort((a,b)=>a[1]-b[1])[0][0];
+    const sectors=Array.from({length:2048},(_,i)=>{const a=i*Math.PI*2/2048;return classify(sample(size/2+R*.84*Math.cos(a),size/2+R*.84*Math.sin(a)));});
+    const redRuns=sectors.filter((k,i)=>k==='red'&&sectors[(i+2047)%2048]!=='red').length;
+    const ring=Array.from({length:360},(_,i)=>{const a=i*Math.PI/180;return classify(sample(size/2+R*.971*Math.cos(a),size/2+R*.971*Math.sin(a)));});
+    const radii=Array.from({length:180},(_,i)=>{const a=i*Math.PI/90;for(let r=1.018;r>.93;r-=.001){if(classify(sample(size/2+R*r*Math.cos(a),size/2+R*r*Math.sin(a)))==='black')return r;}return 0;});
+    const pixels=Array.from({length:400},(_,i)=>data[((10+Math.floor(i/20))*size+10+i%20)*4]);
+    const mean=pixels.reduce((a,b)=>a+b)/pixels.length,variance=pixels.reduce((a,b)=>a+(b-mean)**2,0)/pixels.length;
+    const samples={};for(const [key] of colors){const found=[];for(let y=10;y<size-10&&found.length<3;y+=7)for(let x=10;x<size-10&&found.length<3;x+=7){const rgb=sample(x,y);if(classify(rgb)===key)found.push({xy:[x,y],rgb});}samples[key]=found;}
+    return {tier,size,redRuns,ringClosed:ring.every(k=>k==='black'),circularity:(Math.max(...radii)-Math.min(...radii))/radii.reduce((a,b)=>a+b,0)*radii.length,grainVariance:variance,samples,png:cv.toDataURL('image/png')};
+  },tier);
+  fs.writeFileSync(path.join(E,'canvas-T'+tier+'.png'),Buffer.from(result.png.split(',')[1],'base64'));delete result.png;
+  await ctx.close();return result;
+}
+async function workerProof(browser,origin,tier){
+  const ctx=await initContext(browser),results=[];
+  for(const cache of ['miss','hit']){
+    const pg=await ctx.newPage();await pg.goto(origin+'/_nhaken_fixture.html?qa=1&quality='+(tier===1?'lite':'full')+'&lmproc=only:nhaken');
+    const row=await pg.evaluate(async()=>{
+      const [T,index,terrain,bridges]=await Promise.all([import('/lib/three.module.js'),import('/js/lm/index.js'),import('/js/terrain.js'),import('/js/bridges.js')]);
+      const world={lmMasses:[],facadeMats:[],decks:bridges.makeDeckIndex([]),farHideList:[]},scene=new T.Scene(),solids=[],colliders=[],plants=[];
+      const state=await index.buildProcLandmarks(scene,{world,LAND_H:2,groundHeightNoDeck:terrain.groundHeightNoDeck,colliders,lmSolids:solids,
+        addCollider(x,z,r){colliders.push({x,z,r});},lmSolid(ring,key){solids.push({ring,key});},veg:{plant(...args){plants.push(args);}}});
+      state.releaseIdle?.();await state.done;
+      const floor=scene.children.filter(o=>o.name==='lmp_nhaken_nhaken_floor');
+      return {fallback:state.fallback,complete:state.complete,error:state.error,cache:state.cache,pavilion:state.built.nhaken,floors:floor.length,
+        terraces:world.decks.terraces.length,solids:solids.length,plants:plants.length,floorSize:floor[0]?.material.map.image.width};
+    });
+    results.push({requested:cache,...row});await pg.close();
+  }
+  await ctx.close();return {tier,runs:results};
+}
+async function sample(pg,seconds){
+  return pg.evaluate(async seconds=>{
+    const hp=__hp,r=hp.renderer,original=r.render,frames=[],render=[],calls=[],triangles=[];
+    let last=performance.now(),frameCPU=0,frameCalls=0,frameTriangles=0;
+    r.render=function(...args){const start=performance.now();try{return original.apply(this,args);}finally{
+      frameCPU+=performance.now()-start;frameCalls+=r.info.render.calls;frameTriangles+=r.info.render.triangles;
+    }};
+    const deadline=performance.now()+seconds*1000;
+    try{while(performance.now()<deadline){await new Promise(requestAnimationFrame);const now=performance.now();frames.push(now-last);last=now;
+      render.push(frameCPU);calls.push(frameCalls);triangles.push(frameTriangles);frameCPU=frameCalls=frameTriangles=0;
+    }}finally{r.render=original;}
+    const summarize=a=>{a.sort((a,b)=>a-b);return {n:a.length,p50:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)]};};
+    return {frame:summarize(frames.slice(1)),renderCPU:summarize(render.slice(1)),calls:summarize(calls.slice(1)),triangles:summarize(triangles.slice(1))};
+  },seconds);
+}
+
+let lease,browser;const servers=[];
+try{
+  const final=await serve(ROOT),base=await serve(BASE);servers.push(final.server,base.server);
+  report.origins={base:base.origin,final:final.origin};
+  write('owned-servers.json',{pid:process.pid,cwd:ROOT,...report.origins});
+  console.log('NHAKEN2_GPU waiting for native Metal lease');
+  lease=await acquireGpu('NHAKEN2 '+stage,1200000);
+  const args=[...gpuChromeArgs(),'--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--mute-audio'];
+  if(!args.includes('--use-angle=metal')||args.some(a=>/swiftshader|d3d11/i.test(a)))throw Error('Metal-only launcher required');
+  const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args,timeout:120000});report.launch={headless:true,args};
+  if(['smoke','all','captures'].includes(stage)){
+    report.canvas=[];report.worker=[];
+    for(const tier of [1,3]){
+      report.canvas.push(await nativeCanvas(browser,final.origin,tier));
+      report.worker.push(await workerProof(browser,final.origin,tier));flush();
+      for(const [kind,origin] of [['base',base.origin],['final',final.origin]]){
+        console.log('NHAKEN2_GPU world '+kind+' T'+tier);const g=await boot(browser,origin,tier);
+        const row={kind,tier,...g.identity,bootMs:g.bootMs,inventory:await inventory(g.pg),errors:g.errors,failedResponses:g.failedResponses,shots:[],shotMetrics:{}};
+        for(const v of cameras.views){const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(500);const costs=await sample(g.pg,1);const name=kind+'-T'+tier+'-'+v.id+'.png';await g.pg.screenshot({path:path.join(E,name)});row.shots.push(name);row.shotMetrics[v.id]={...annotation,costs};}
+        if(kind==='final'){
+          await g.pg.evaluate(()=>__hp.setTime(21/24));await g.pg.waitForTimeout(1000);
+          await g.pg.screenshot({path:path.join(E,'final-T'+tier+'-night.png')});
+        }
+        report.runs.push(row);flush();await g.ctx.close();
+      }
+    }
+  }
+  if(['perf','all','quiet'].includes(stage)){
+    const park={id:'park-control',eye:[-30,1.65,35],target:[-30,3.5,20],fov:55};
+    for(const tier of [1,3]){
+      const initial=Array.from({length:3},(_,i)=>({kind:'base',baseline:i}));
+      const schedule=stage==='quiet'?initial:[...initial,...Array.from({length:6},(_,pair)=>pair%2?[{kind:'final',pair},{kind:'base',pair}]:[{kind:'base',pair},{kind:'final',pair}]).flat()];
+      for(const item of schedule){
+        if(JSON.stringify(sourceHashes())!==JSON.stringify(report.sourceHashes))throw Error('runtime source changed during paired capture');
+        console.log('NHAKEN2_PERF '+JSON.stringify({tier,...item}));
+        const g=await boot(browser,item.kind==='base'?base.origin:final.origin,tier),bins={};
+        await camera(g.pg,cameras.views[0]);await g.pg.waitForTimeout(10000);
+        for(const [bin,v] of [['entrance',cameras.views[0]],['interior',cameras.views[4]],['park-control',park]]){await camera(g.pg,v);bins[bin]=await sample(g.pg,10);}
+        report.runs.push({...item,tier,identity:g.identity,bootMs:g.bootMs,bins,inventory:await inventory(g.pg),errors:g.errors,failedResponses:g.failedResponses});flush();await g.ctx.close();
+      }
+    }
+  }
+}catch(error){report.errors.push(error.stack||String(error));console.error(error.stack||error);process.exitCode=1;}
+finally{
+  if(browser)await browser.close();lease?.();for(const server of servers)await new Promise(r=>server.close(r));
+  report.finished=new Date().toISOString();report.serversStopped=true;flush();
+}
