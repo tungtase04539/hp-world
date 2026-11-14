@@ -1113,6 +1113,17 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Photometry cùng camera audit ban đêm: tỷ lệ Y tuyến tính tượng/sân TIER 0/1/3 = 3,80×/4,73×/4,66×; đo toàn silhouette bằng raster CPU tâm pixel và mặt lát xám nhìn thấy, loại vật che/chữ, không suy diễn hiệu năng.
 - Kiểm: `node --test tests/a8_lechan.test.mjs`; asset tests dùng `A8_SOURCE` + `A8_ASSET_ROOT` hoặc đường dẫn evidence trong hộp. Báo cáo/ảnh/ngoại lệ kiểm thử: `docs/A8_REPORT.md`, `/work/evidence/a8/`, `/work/evidence/quality/`. CPU Chromium chỉ kiểm chức năng/hình ảnh, không kết luận hiệu năng.
 
+### 5.8 NQO — công thức xuất và cổng pin (NQOE2, 14/11/2026)
+
+- Ảnh ba góc nền #BFC3C7 → Meshy multi-image → remesh 30k → rig N1/NPC5 24 xương → tám clip Idle/Walk/Run/Wave/Phone/SitDown/Sit/Stand. Theo đúng thứ tự này, ID nữ = 52/32/58/50/290/14/1/0; ID nam = 53/33/57/50/28/14/566/0. Đối chiếu manifest đã duyệt, không thay clip theo tên gần giống.
+- Logo decal chỉ bắp tay phải HS/HS mùa đông nam+nữ; bảng tên navy ngực trái chỉ HS nữ. Quyền logo ở attachment LOGO_PERMISSION.md ngày 14/11; giữ dấu tiếng Việt và nguồn ảnh hư cấu đã duyệt.
+- Xuất tám đường dẫn `nq_{hs,hsw,cn,le}_{male,female}` full+N1 lite; đăng ký bằng NQ_FILES riêng, giữ N2_FILES. Full ≤29.9k tris/map2048, lite ≤14.9k/map1024 + meshopt; không dùng full thay lite trên T1.
+- Pin chỉ sau khi SHA256/bytes của đúng 16 row khớp manifest/receipt và P0/C_Q2/C_NPCQBpin3 là tổ tiên của S. Receipt Q2 không chứng nhận tự động các asset khác trong lịch sử S.
+- NQOE2: Q2=9a994e2034d4d00d24049d52f73cdf63b73a698e đủ 16 blob; pin sống vẫn 0120be106238e95d8db230ce960061a1defa15ec. Diff tới S có thêm 48 NPC lite và 12 KTX2 ngoài tập chứng nhận; NPCQBpin3 giữ A. Chưa đăng ký/pin, xem docs/NQOE2_REPORT.md.
+- Perf yêu cầu tám remote cùng lúc, ba cảnh, hai fresh boot + ABBA năm cặp/tier, Metal thật và ghi tier/GPU/profile. Trần T1:300MiB/180calls/1Mtris; T2M:450/260/1.8M; T3:1536/650/6M. Nếu A vượt trần, áp gate delta đã quy định; không coi chưa đo là inherited.
+- Anim phải đo đủ tám clip × tám outfit full/lite, input thật, seam≤3°, pop≤25°/frame, slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm và hông ngồi 0..3cm trên ghế.
+- Drape cn nam/nữ và le nữ: stretch≤1.5, kiểm xuyên chân native; Q2 DRAPE_FAIL giữ nguyên. Body-only phải thực sự xuất/ship rồi đo lại; phê duyệt hình lần 1 không biến gate tự động thành PASS. HS mùa đông không có waiver drape.
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 - **CIFIX45 / NYAf (12/11/2026):** ngân sách cây tính hàng đợi đã cài qua hook, không chỉ `pend.plants` do producer đề xuất. Hai trường từng thêm bốn phượng (4.224/2.248 tris T3/T1), vượt trần cộng dồn 2.112/1.124 và làm delta T3 +1.606. NYAfFU đã có `schoolPlan` giữ một cây mỗi trường ở cả worker/cache/fallback, đồng bộ metadata; giữ trần và delta <= 0 trong test. Đúng lệnh CI NX142 đã xanh trên `ffadd2e1` (2 đạt/0 hỏng/0 skip); CIFIX45 không đổi mã/test. Xem `docs/CIFIX45_REPORT.md`.
