@@ -262,6 +262,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     capacity: g.int('CAPACITY', g.bool('DEMO_PUBLIC', false) ? 500 : CAPACITY_DEFAULT, 1, 100000),
     inviteRequired: g.bool('INVITE_REQUIRED', true),
     nqBoard: {enabled:g.bool('NQ_BOARD_ENABLED', false)},
+    nqLook: {enabled:g.bool('NQ_LOOK_ENABLED', false)},
     dayEpoch: g.int('DAY_EPOCH', DEFAULT_DAY_EPOCH, 0, Number.MAX_SAFE_INTEGER),
     dayLength: g.int('DAY_LENGTH', DAY_LENGTH, 60, 86400),
     tickHz: g.int('TICK_HZ', TICK_HZ, 1, 120),

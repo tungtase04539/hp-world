@@ -9,14 +9,11 @@ const m = await import(url.href).catch(error => {
 test('NQOC renames Meshy clip keys by prefix', () => {
   assert.equal(m.clipRole?.('Armature|walking_2|baselayer'), 'Walk', 'NQOC rename');
 });
-const { existsSync } = await import('node:fs');
-const { envSkip } = await import('../helpers/env_gate.mjs');
+const { packSkip } = await import('./gltfpack_env.mjs');
 const { bundleModel } = await import('../fixtures/nqoc/synthetic.mjs');
 const { skinnedBox } = await import('../fixtures/a2g/skinned_box.mjs');
 const { replaceImages, writeGlb, imageBytes } = await import('../../tools/lib/glb_io.mjs');
 const { packGeometry, rigIdentity } = await import('../../tools/npc4_lite_geom.mjs');
-const packer = process.env.GLTFPACK_MODULE ?? '/work/attach/A2G-in/gltfpack/library.js';
-const packSkip = envSkip('NQOC_GLTFPACK', { missing: existsSync(packer) && existsSync(new URL('./library.wasm', new URL('file://' + packer))) ? [] : ['gltfpack library.js/WASM'], owner: 'NQOC', hint: 'Set GLTFPACK_MODULE to the supplied gltfpack.' });
 const need = name => { assert.equal(typeof m[name], 'function', 'NQOC provides ' + name); return m[name]; };
 
 test('NQOC rejects unknown case-sensitive clip keys and incomplete sets', () => {
@@ -251,4 +248,81 @@ test('NQOCFU low A-pose hands and sleeves never enter the skirt drape region',as
   const input={positions:Float32Array.from([.55,.8,0, .18,.6,0, .06,.6,0]),joints:Uint16Array.from([2,0,0,0, 0,1,0,0, 1,0,0,0]),weights:Float32Array.from([1,0,0,0, .72,.28,0,0, 1,0,0,0]),names:['Hips','RightUpLeg','RightHand'],bones,height:1.6,drape:'aodai'};
   assert.deepEqual(Array.from(drapeVertexMask(input)),[0,1,0]);
   assert.deepEqual(Array.from(drapeVertexMask({...input,drape:'none'})),[0,0,0]);
+});
+
+// Exact runtime minima and N1 controls from NQOCFU/gates.json + metrics.json.
+const walkFeetFixtures=[
+  ['assets/n2/nq_cn_male.glb',-.000742015473979285,.013025113930262469],
+  ['assets/n2/nq_le_male.glb',-.0016251371390902346,.013025113930262469],
+  ['assets_lite/n2/nq_cn_male.glb',-.0006525026847931659,.013599340922466556],
+  ['assets_lite/n2/nq_le_male.glb',-.002615600630790242,.013599340922466556],
+];
+const feetSample=y=>({finite:true,minFeetJointM:.05,minFeetSurfaceM:y,loopSeamDeg:0,seamByBone:{Hips:0}});
+const ownerDecision={schema:'hp.nqoc-feet-decision/1',confirmedBy:'owner',metric:'penetration',source:'test fixture, not production approval',answer:'Use max(0,-Y) for the feet gate.'};
+test('NQOCFUFU four shipped Walk failures retain signed-Y authority and report actual penetration',async()=>{
+  const {auditMotionGate}=await import('../../tools/char/nqo/audit.mjs');assert.equal(typeof auditMotionGate,'function');
+  for(const[path,y,n1]of walkFeetFixtures){
+    const gate=auditMotionGate(feetSample(y),feetSample(n1),'Walk');
+    assert.equal(gate.feetMetric,'signed-y',path);assert.equal(gate.feetPass,false,path);assert.equal(gate.pass,false,path);
+    assert.equal(gate.signedY.candidateMinM,y);assert.equal(gate.signedY.referenceMinM,n1);assert.equal(gate.signedY.deltaM,n1-y);
+    assert.equal(gate.penetration.candidateM,-y);assert.equal(gate.penetration.referenceM,0);assert.equal(gate.penetration.pass,true);
+    const confirmed=auditMotionGate(feetSample(y),feetSample(n1),'Walk',{feetMetric:'penetration',ownerConfirmation:ownerDecision});
+    assert.equal(confirmed.feetPass,true);assert.equal(confirmed.pass,true);assert.equal(confirmed.signedY.pass,false);
+  }
+});
+test('NQOCFUFU penetration authority requires an explicit owner record and keeps finite/seam gates and absolute diagnostics',async()=>{
+  const {auditMotionGate}=await import('../../tools/char/nqo/audit.mjs');assert.equal(typeof auditMotionGate,'function');
+  const options={feetMetric:'penetration',ownerConfirmation:ownerDecision},reference=feetSample(.013);
+  for(const ownerConfirmation of [undefined,{},true,{...ownerDecision,confirmedBy:'agent'},{...ownerDecision,source:''}])assert.throws(()=>auditMotionGate(feetSample(-.002),reference,'Walk',{feetMetric:'penetration',ownerConfirmation}),/owner/i);
+  assert.throws(()=>auditMotionGate(feetSample(0),reference,'Walk',{feetMetric:'typo'}),/metric/i);
+  assert.equal(auditMotionGate(feetSample(.08),reference,'Walk',options).penetration.candidateM,0);
+  const seated=auditMotionGate(feetSample(-.021),feetSample(-.03),'Sit',options);assert.equal(seated.feetPass,true);assert.equal(seated.penetration.absolutePass,false);
+  assert.equal(auditMotionGate(feetSample(-.011),reference,'Walk',options).feetPass,false);
+  assert.equal(auditMotionGate({...feetSample(0),finite:false},reference,'Walk',options).pass,false);
+  assert.equal(auditMotionGate({...feetSample(0),seamByBone:{Hips:2}},reference,'Walk',options).pass,false);
+  assert.equal(auditMotionGate(feetSample(NaN),reference,'Walk',options).feetPass,false);
+});
+test('NQOCFUFU masked despeckle repairs bright and pink texels, fills empty gutters and preserves occupied neighbours',async()=>{
+  const {repairRegionTexels}=await import('../../tools/char/nqo/texture.mjs');assert.equal(typeof repairRegionTexels,'function');
+  const w=17,h=17,source=Buffer.alloc(w*h*4,255),mask=new Uint8Array(w*h),island=new Uint8Array(w*h),protectedMask=new Uint8Array(w*h);
+  for(let y=4;y<13;y++)for(let x=4;x<13;x++){const i=y*w+x;mask[i]=island[i]=1;source.set([35,42,62,255],i*4);}
+  source.set([240,241,240,255],(8*w+8)*4);source.set([232,173,198,255],(8*w+9)*4);
+  const skin=4*w+13;island[skin]=protectedMask[skin]=1;source.set([210,160,130,255],skin*4);
+  const original=Buffer.from(source),result=repairRegionTexels(source,w,h,mask,island,{protectedMask,gutterRadius:2});
+  assert.ok(result.repaired>=2);assert.ok(result.maxDeltaL<=12);assert.ok(result.gutterPixels>0);
+  for(const i of [8*w+8,8*w+9,3*w+8])assert.deepEqual(Array.from(result.rgba.subarray(i*4,i*4+4)),[35,42,62,255]);
+  assert.deepEqual(result.rgba.subarray(skin*4,skin*4+4),original.subarray(skin*4,skin*4+4));assert.deepEqual(result.rgba.subarray(0,4),original.subarray(0,4));assert.deepEqual(source,original);
+  assert.throws(()=>repairRegionTexels(source,w+1,h,mask,island),/dimensions/);
+});
+test('NQOCFUFU name-tag projection uses short lines without adding a texture or primitive or painting skin/back',async()=>{
+  const {projectNameTag,NAME_TAG_LAYOUT}=await import('../../tools/char/nqo/decal_geometry.mjs');assert.equal(typeof projectNameTag,'function');
+  assert.deepEqual(NAME_TAG_LAYOUT.lines,['THPT','NGÔ','QUYỀN']);assert.ok(NAME_TAG_LAYOUT.fontPx[1]>100);
+  const a={width:4,height:1,island:Uint8Array.from([1,1,1,1]),chest:Float32Array.from([1,1,1,1]),skin:Float32Array.from([0,1,0,0]),x:Float32Array.from([0,0,0,.5]),y:Float32Array.from([1,1,1,1]),z:Float32Array.from([.1,.1,-.1,.1]),nz:Float32Array.from([1,1,-1,1])};
+  const art={width:2,height:2,rgba:Buffer.from([0,0,0,255, 200,0,0,255, 0,200,0,255, 200,200,0,255])},before=Buffer.from(art.rgba),r=projectNameTag(a,art,{centre:[0,1,0]});
+  assert.deepEqual(Array.from(r.footprint),[1,0,0,0]);assert.deepEqual(Array.from(r.overlay.subarray(0,4)),[100,100,0,255]);
+  assert.equal(r.metrics.extraImages,0);assert.equal(r.metrics.extraPrimitives,0);assert.deepEqual(art.rgba,before);
+  assert.throws(()=>projectNameTag(a,art,{centre:[NaN,1,0]}),/frame/);
+});
+test('NQOCFUFU shipped policy tolerates unrelated adapter edits but rejects any executed-function or setting change',async()=>{
+  const {assertRuntimePolicy}=await import('../../tools/char/nqo/audit.mjs'),{runtimePolicy}=await import('../../tools/char/nqo/runtime_motion.mjs');
+  assert.equal(assertRuntimePolicy({...runtimePolicy,sha256:'a'.repeat(64)}).functionsSha256,runtimePolicy.functionsSha256);
+  for(const patch of [{functionsSha256:'b'.repeat(64)},{fadeSeconds:.5},{jointHz:12},{surfaceHz:12},{seatedBypass:[]},{sha256:''}])assert.throws(()=>assertRuntimePolicy({...runtimePolicy,...patch}),/policy|provenance/);
+});
+test('NQOCFUFU trouser remap cannot amplify a source fleck past the 12 L* neighbourhood bound',async()=>{
+  const {rgbToLab}=await import('../../tools/npc4_lite_rebuild.mjs'),pixels=Buffer.alloc(64*64*4),mask=new Uint8Array(64*64).fill(1);
+  for(let i=0;i<mask.length;i++)pixels.set([35,42,62,255],i*4);pixels.set([55,62,82,255],(32*64+32)*4);
+  const original=Buffer.from(pixels),result=m.shiftColourRegion(pixels,mask,[100,110,140],{outfit:'P1',region:'trousers'});
+  assert.ok(result.lightnessRatio>2);assert.ok(result.textureRepair.maxDeltaLAfterRemap<=12);assert.deepEqual(pixels,original);
+  for(let y=1;y<63;y++)for(let x=1;x<63;x++){let sum=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)sum+=rgbToLab(...result.rgba.subarray(((y+dy)*64+x+dx)*4,((y+dy)*64+x+dx)*4+3))[0];const lab=rgbToLab(...result.rgba.subarray((y*64+x)*4,(y*64+x)*4+3));assert.ok(Math.abs(lab[0]-sum/8)<=12);}
+  const tiny=new Uint8Array(mask.length);for(let y=31;y<=33;y++)for(let x=31;x<=33;x++)tiny[y*64+x]=1;
+  const skipped=m.shiftColourRegion(pixels,tiny,[100,110,140],{outfit:'P1',region:'trousers'});assert.match(skipped.skipped,/2000/);assert.deepEqual(skipped.rgba,original);
+});
+test('NQOCFUFU decal inverse projection follows a known root translation without editing the rig or geometry',async()=>{
+  const {poseDecalAnatomy}=await import('../../tools/char/nqo/decal_geometry.mjs'),g=bundleModel(4);
+  g.json.nodes[g.json.skins[0].joints[0]].translation=[.2,.3,.4];const original=writeGlb(g);
+  const a={width:2,height:2,island:new Uint8Array(4).fill(1),chest:new Float32Array(4).fill(1),skin:new Float32Array(4),x:new Float32Array(4),y:new Float32Array(4).fill(1),z:new Float32Array(4).fill(.1)};
+  const r=await poseDecalAnatomy(g,a,{centre:[0,1,0]});for(const[k,v]of [.2,1.3,-.6].entries())assert.ok(Math.abs(r.centre[k]-v)<1e-6);
+  assert.deepEqual(writeGlb(g),original);assert.deepEqual(Array.from(a.x),[0,0,0,0]);assert.equal(r.metrics.clip,'Idle');
+  await assert.rejects(poseDecalAnatomy(g,a,{centre:[0,1,0],clip:'missing'}),/clip/);
+  await assert.rejects(poseDecalAnatomy(g,a,{centre:[0,1,0],time:NaN}),/frame/);
 });

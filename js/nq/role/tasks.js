@@ -17,7 +17,7 @@ const near = (pos, anchor, radius) => Number.isFinite(pos?.x) && Number.isFinite
   && Math.hypot(pos.x-anchor.x,pos.z-anchor.z) <= radius;
 
 export function createRoleTasks({identity, now = Date.now, emit, storage, getPos = () => null,
-  anchors = {}, seats = [], events = globalThis.window, lang = 'vi'} = {}) {
+  anchors = {}, seats = [], events = globalThis.window, lang = 'vi',rules} = {}) {
   let store = storage;
   if (store === undefined) { try { store = globalThis.localStorage; } catch { store = null; } }
   const send = emit ?? (detail => dispatchRoleEvent(detail,events));
@@ -107,7 +107,7 @@ export function createRoleTasks({identity, now = Date.now, emit, storage, getPos
   function classroomWelcome() {
     const record = sync();
     if (record?.role !== 'alumni') return false;
-    const khoa = parseKhoa(record.khoa,record.at ?? now(),'alumni').khoa;
+    const khoa = parseKhoa(record.khoa,record.at ?? now(),'alumni',rules).khoa;
     const language = typeof lang === 'function' ? lang() : lang;
     return uiFormat(contentText(ROLES,khoa ? 'classroom.years' : 'classroom.noYears',language),khoa ? {khoa} : {});
   }
