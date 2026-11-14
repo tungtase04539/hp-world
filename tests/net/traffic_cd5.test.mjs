@@ -52,7 +52,8 @@ test('exact sweep geometry preserves shallow, sharp and U-turn paths for many la
 });
 
 test('real compound approach 326 has a committed route and zero-delta updates stay finite',()=>{
- const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
+ // The authored ref/route fixture predates TRSIG's three Opera signals.
+ const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OWNER_SIGNALS:[],OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
  let now=0;setTrafficClock(()=>now*1000);
  try{
   const t=createTraffic(new Scene(),{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net}),jc=t.junctionControl;

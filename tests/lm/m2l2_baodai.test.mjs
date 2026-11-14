@@ -18,7 +18,8 @@ const mod = await import(ownURL).catch(error => {
   if (error.code === 'ERR_MODULE_NOT_FOUND' && error.url === ownURL.href) return {};
   throw error;
 });
-const { EXTRAS } = await import('../../js/mapdata.js');
+const { EXTRAS, LM } = await import('../../js/mapdata.js');
+const { LM_CENTROID } = await import('../../js/landmark_polys.js');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const sheet = JSON.parse(read('docs/v2/design/D9/data/landmarks.json')).landmarks.find(row => row.id === 'ds_lm_baodai');
 const world = { lmMasses: [], facadeMats: [], roadNet: null };
@@ -112,7 +113,22 @@ test('M2L2 module is inert in every production registry and source import graph'
   assert.deepEqual(registry.lmActiveList(), activeBeforeImport);
   const files = fs.readdirSync(path.join(ROOT, 'js'), { recursive: true }).filter(file => /\.[cm]?js$/.test(file) && file !== 'lm/ds_baodai.js');
   assert.deepEqual(files.filter(file => read('js/' + file).includes('ds_baodai')), []);
-  assert.equal(context.k.centroid, undefined, 'no hidden dependency on an LM centroid');
+  assert.equal(LM_CENTROID.baodai, undefined, 'no generated LM centroid for the inert module');
+  assert.equal(LM.baodai, undefined, 'no generated LM position for the inert module');
+  // LTSTADa requires a site-centroid fallback. Derive its expected value from
+  // D9 by triangle moments, independently of the production shoelace helper.
+  const polygon = sheet.footprintPolygon, origin = polygon[0];
+  let area2 = 0, momentX = 0, momentZ = 0;
+  for (let i = 1; i < polygon.length - 1; i++) {
+    const a = polygon[i], b = polygon[i + 1];
+    const cross = (a[0] - origin[0]) * (b[1] - origin[1]) - (a[1] - origin[1]) * (b[0] - origin[0]);
+    area2 += cross;
+    momentX += cross * (origin[0] + a[0] + b[0]);
+    momentZ += cross * (origin[1] + a[1] + b[1]);
+  }
+  const centroid = [momentX / (3 * area2), momentZ / (3 * area2)];
+  assert.deepEqual(context.k.centroid, centroid, 'site-centroid fallback comes from the D9 footprint');
+  assert.deepEqual(context.k.lm, centroid, 'site-centroid fallback also supplies the context position');
 });
 
 test('M2L2 import allocates no canvas, material or geometry and creates no globals', () => {

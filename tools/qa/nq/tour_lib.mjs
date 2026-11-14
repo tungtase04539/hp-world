@@ -1,4 +1,8 @@
 import {ROOM_BUDGETS} from '../../../js/shared/interior.js';
+import {readFileSync} from 'node:fs';
+
+export const TOUR_ASSETS_SHA=readFileSync(new URL('../../../js/assets.js',import.meta.url),'utf8').match(/^export const ASSETS_SHA = '([a-f0-9]{40})';$/m)?.[1];
+if(!TOUR_ASSETS_SHA)throw Error('Missing exact tour asset revision');
 
 const freeze = value => {
   if(value && typeof value==='object') {for(const child of Object.values(value))freeze(child);Object.freeze(value);}
@@ -77,9 +81,11 @@ export function manifestCheck(manifest,plan=PLAN) {
     const scale=variant?192/Math.max(variant.viewport.width,variant.viewport.height):0;
     if(!variant||entry.w!==Math.round(variant.viewport.width*scale)||entry.h!==Math.round(variant.viewport.height*scale))errors.push(`dimensions ${key}`);
     if(!/^[a-f0-9]{64}$/.test(entry.sha256??''))errors.push(`sha256 ${key}`);
+    if(entry.assetsSha!==TOUR_ASSETS_SHA)errors.push(`assetsSha ${key}`);
+    if(entry.bootErrors!==0)errors.push(`bootErrors ${key}`);
     if(!Number.isInteger(entry.bytes)||entry.bytes<=0||entry.bytes>64*1024)errors.push(`bytes ${key}`);
     total+=entry.bytes||0;
-    if(Object.keys(entry).some(k=>!['scene','variant','class','w','h','sha256','bytes'].includes(k)))errors.push(`unexpected metadata ${key}`);
+    if(Object.keys(entry).some(k=>!['scene','variant','class','w','h','sha256','bytes','assetsSha','bootErrors'].includes(k)))errors.push(`unexpected metadata ${key}`);
   }
   for(const key of wanted.keys())if(!seen.has(key))errors.push(`missing ${key}`);
   if(total>3*1024*1024)errors.push('total exceeds 3 MB');

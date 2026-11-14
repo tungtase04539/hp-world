@@ -29,7 +29,10 @@ for (const file of ['js/club_world.js','js/phone/quan.js','js/interior/entrances
 test('RG4d market sign text is proven; every residual belongs to a numeric/object argument',()=>{
   const file='js/interior/special/chosat.js',source=read(file),context=classify(file);
   const unknown=context.signs.filter(s=>s.unknown);
-  assert.equal(unknown.length,12);
+  // RG4a R1s clears proved numeric arrays, empty options and literal styles.
+  // The DATA-derived position remains unproved; keep its exact diagnostic.
+  assert.equal(unknown.length,1);
+  assert.deepEqual(unknown.map(n=>source.slice(n.start,n.end)),['[p.x,1.5,p.z]']);
   for(const n of unknown) {
     assert.equal(n.reason,'Non-string sign input');
     assert.match(source.slice(n.start,n.end),/^(?:\[|\{)/);
@@ -45,10 +48,17 @@ test('RG4d theatre text arguments clear; numeric/object diagnostics retain their
   const row=source.split('\n').findIndex(s=>s.includes('kit.sign(ROW_LETTERS[i],'))+1;
   assert.ok(row>0);
   const target=context.signs.filter(s=>s.unknown&&s.line===row);
-  assert.equal(target.length,2);
+  assert.equal(target.length,1);
   assert.ok(target.every(s=>s.reason==='Non-string sign input'&&source[s.start]==='['));
   const canonical=n=>({expression:source.slice(n.start,n.end),sink:source.slice(n.sink.start,n.sink.end).replace('ROW_LETTERS[i]','String.fromCharCode(65+i)').replace('LOBBY_TEXT[prop]',"prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`"),reason:n.reason});
-  const expected=fixture('base_residual.json')[file].filter(n=>!n.expression.startsWith("prop==='info_board'?"));
+  // Only the R1s/RG4aFU-proved arguments leave the historical residual set.
+  // Dynamic position, dimensions, rotation and style must still match exactly.
+  const cleared=new Set(['[.22,.22]','[11,9.3,.18]','[9,.45]','{}',
+    "{bg:'w.cream',ink:'wd.lacquer'}",'[4.5,2.55,.05]','[1.8,.4]',
+    "{bg:'m.brass',ink:'ink'}",'[9,6.1,.18]','[6,.5]',
+    "{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'}"]);
+  const expected=fixture('base_residual.json')[file].filter(n=>!n.expression.startsWith("prop==='info_board'?")&&!cleared.has(n.expression));
+  assert.equal(expected.length,5);
   const unknown=context.signs.filter(s=>s.unknown);
   assert.deepEqual(unknown.map(canonical),expected);
   for(const n of unknown) {
