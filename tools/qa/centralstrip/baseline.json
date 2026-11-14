@@ -1,0 +1,109 @@
+{
+  "base": "f6e1f446f64fc6706b24cb35e2c10411e7ec06ce",
+  "method": "actual offline full production world, all landmark publication settled",
+  "tiers": {
+    "1": {
+      "outsideTrees": {
+        "count": 7346,
+        "hash": "efc6ffb10ee7512afeb39734cf797c6c819b10a0298213e37c7609f7a4496a6a"
+      },
+      "vegetation": {
+        "trees": 8499,
+        "triangles": 4629032,
+        "calls": 22
+      },
+      "wholeScene": {
+        "triangles": 30999216,
+        "calls": 4880
+      },
+      "updaters": 18,
+      "protectedPalms": [
+        {
+          "x": 464.97911547587995,
+          "z": -152.320387349844,
+          "H": 12.747150479594348,
+          "Rr": 0
+        },
+        {
+          "x": 472.30316252252584,
+          "z": -143.3249254462774,
+          "H": 11.013569841498851,
+          "Rr": 0
+        },
+        {
+          "x": 477.69683747747416,
+          "z": -162.6750745537226,
+          "H": 10.649775802404648,
+          "Rr": 0
+        },
+        {
+          "x": 485.02088452412005,
+          "z": -153.679612650156,
+          "H": 12.984434745190748,
+          "Rr": 0
+        }
+      ],
+      "traffic": {
+        "count": 83,
+        "duplicateIds": 0,
+        "signalsHash": "563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308",
+        "markingMeshes": 61,
+        "markingBuffersHash": "dcb1d9ac78bce6b99b97b71ef46b0b6523d741c971b97438bb488c673cadee7b",
+        "crossingsHash": "012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c",
+        "zebraArms": 237
+      }
+    },
+    "3": {
+      "outsideTrees": {
+        "count": 7346,
+        "hash": "1437af5c5976bc121d8d2dd689e32f139e1f029c9a4929915fbb39504ab42f1e"
+      },
+      "vegetation": {
+        "trees": 8499,
+        "triangles": 9956719,
+        "calls": 22
+      },
+      "wholeScene": {
+        "triangles": 39019158,
+        "calls": 5492
+      },
+      "updaters": 18,
+      "protectedPalms": [
+        {
+          "x": 464.97911547587995,
+          "z": -152.320387349844,
+          "H": 12.747150479594348,
+          "Rr": 0
+        },
+        {
+          "x": 472.30316252252584,
+          "z": -143.3249254462774,
+          "H": 11.013569841498851,
+          "Rr": 0
+        },
+        {
+          "x": 477.69683747747416,
+          "z": -162.6750745537226,
+          "H": 10.649775802404648,
+          "Rr": 0
+        },
+        {
+          "x": 485.02088452412005,
+          "z": -153.679612650156,
+          "H": 12.984434745190748,
+          "Rr": 0
+        }
+      ],
+      "traffic": {
+        "count": 83,
+        "duplicateIds": 0,
+        "signalsHash": "563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308",
+        "markingMeshes": 61,
+        "markingBuffersHash": "dcb1d9ac78bce6b99b97b71ef46b0b6523d741c971b97438bb488c673cadee7b",
+        "crossingsHash": "012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c",
+        "zebraArms": 237
+      }
+    }
+  },
+  "outsideTreesNote": "15/11 gộp noibo: +4 cây ngoài lô do thptnq_campus (noibo), count 7342->7346; băm lấy lại từ census sau gộp"
+}

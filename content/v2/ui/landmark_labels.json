@@ -43,6 +43,10 @@
     "vi": "CÂY XĂNG",
     "en": "PETROL STATION"
   },
+  "fuel": {
+    "vi": "XĂNG DẦU",
+    "en": "PETROL AND DIESEL"
+  },
   "dummy": {
     "vi": "LMPROC — KIỂM HẠ TẦNG",
     "en": "LMPROC — INFRASTRUCTURE CHECK"
