@@ -529,6 +529,88 @@ export function createJunctionControl(graph, roadNet = {}) {
     }
     return bound;
   }
+  // Read-only band geometry. The admission probe owns its arrays and points;
+  // it does not populate the simulation's geometry caches or agent fields.
+  function entryLanePoint(e,dir,s,lat){
+    const point={};edgePoint(e,dir,s,point);
+    const n=e.xs.length,u=dir?e.L-s:s;
+    if(n<3||u<=0||u>=e.L){point.x-=point.tz*lat;point.z+=point.tx*lat;return point;}
+    const offsets=new Float64Array(n*2);let px=0,pz=0;
+    for(let i=0;i<n-1;i++){
+      const length=e.cum[i+1]-e.cum[i],tx=(e.xs[i+1]-e.xs[i])/length,tz=(e.zs[i+1]-e.zs[i])/length;
+      if(!i){offsets[0]=-tz;offsets[1]=tx;}else{
+        const denominator=Math.max(.01,1+px*tx+pz*tz);let mx=-(pz+tz)/denominator,mz=(px+tx)/denominator;
+        const scale=Math.min(1,2/Math.hypot(mx,mz));mx*=scale;mz*=scale;offsets[i*2]=mx;offsets[i*2+1]=mz;
+      }
+      if(i===n-2){offsets[(n-1)*2]=-tz;offsets[(n-1)*2+1]=tx;}px=tx;pz=tz;
+    }
+    let lo=0,hi=n-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(e.cum[mid]<=u)lo=mid;else hi=mid;}
+    const fraction=(u-e.cum[lo])/(e.cum[hi]-e.cum[lo]),lateral=dir?-lat:lat;
+    point.x+=lateral*(offsets[lo*2]*(1-fraction)+offsets[hi*2]*fraction);
+    point.z+=lateral*(offsets[lo*2+1]*(1-fraction)+offsets[hi*2+1]*fraction);return point;
+  }
+  function entryTurnPoint(before,bd,after,ad,u,radius,bl,al){
+    const r=Math.max(.5,radius),t=Math.max(0,Math.min(1,(u+r)/(2*r))),v=1-t,a={},b={};
+    edgePoint(before,bd,before.L,a);edgePoint(after,ad,0,b);
+    const p=entryLanePoint(before,bd,before.L-r,bl),q=entryLanePoint(after,ad,r,al),dot=a.tx*b.tx+a.tz*b.tz,det=a.tx*b.tz-a.tz*b.tx;
+    if(dot<-.95&&bl*al>0){const half=(Math.abs(bl)+Math.abs(al))/2,angle=Math.PI*t,side=bl<0?-1:1;
+      return {x:(p.x+q.x)/2-a.tz*half*side*Math.cos(angle)+a.tx*half*Math.sin(angle),z:(p.z+q.z)/2+a.tx*half*side*Math.cos(angle)+a.tz*half*Math.sin(angle)};}
+    if(Math.abs(det)>.05){const ax=a.x-a.tz*bl,az=a.z+a.tx*bl,bx=b.x-b.tz*al,bz=b.z+b.tx*al;
+      const along=((bx-ax)*b.tz-(bz-az)*b.tx)/det,cx=ax+along*a.tx,cz=az+along*a.tz;
+      if((cx-p.x)*a.tx+(cz-p.z)*a.tz>=0&&(q.x-cx)*b.tx+(q.z-cz)*b.tz>=0&&Math.hypot(cx-ax,cz-az)<r*3)return {x:v*v*p.x+2*v*t*cx+t*t*q.x,z:v*v*p.z+2*v*t*cz+t*t*q.z};
+    }
+    const h=2*r/3;return {x:v*v*v*p.x+3*v*v*t*(p.x+a.tx*h)+3*v*t*t*(q.x-b.tx*h)+t*t*t*q.x,z:v*v*v*p.z+3*v*v*t*(p.z+a.tz*h)+3*v*t*t*(q.z-b.tz*h)+t*t*t*q.z};
+  }
+  function entryBand(m,index,from=0){
+    const link=m.chain[index],profile=m.profile[index],e=graph.edges[link.ref>>1],dir=link.ref&1;
+    const previous=index?m.chain[index-1]:{ref:m.approach},previousLat=index?m.profile[index-1].lat:m.entryLat,next=m.chain[index+1],nextProfile=m.profile[index+1];
+    const point=s=>{
+      if(next&&s>e.L-nextProfile.radius)return entryTurnPoint(e,dir,graph.edges[next.ref>>1],next.ref&1,s-e.L,nextProfile.radius,profile.lat,nextProfile.lat);
+      if(s<profile.radius)return entryTurnPoint(graph.edges[previous.ref>>1],previous.ref&1,e,dir,s,profile.radius,previousLat,profile.lat);
+      return entryLanePoint(e,dir,s,profile.lat);
+    };
+    const band=[];
+    for(let s=Math.max(0,from);s<e.L+.49;s+=.5){const at=Math.min(e.L,s),p=point(at),q=point(at+.05),length=Math.hypot(q.x-p.x,q.z-p.z);
+      if(length>1e-8)band.push({x:p.x,z:p.z,tx:(q.x-p.x)/length,tz:(q.z-p.z)/length});}
+    return band;
+  }
+  function entryBandsOverlap(A,B,a,b){
+    const al=vehicleHalfLength(a)+.5,bl=vehicleHalfLength(b)+.5,aw=(a.type==='car'?1:.48)+.3,bw=(b.type==='car'?1:.48)+.3,broad=al+bl+aw+bw;
+    for(const p of A)for(const q of B){const dx=q.x-p.x,dz=q.z-p.z;if(Math.abs(dx)>broad||Math.abs(dz)>broad)continue;
+      const parallel=Math.abs(p.tx*q.tx+p.tz*q.tz),cross=Math.abs(p.tx*q.tz-p.tz*q.tx);
+      if(Math.abs(dx*p.tx+dz*p.tz)<al+bl*parallel+bw*cross&&Math.abs(-dx*p.tz+dz*p.tx)<aw+bl*cross+bw*parallel&&
+        Math.abs(dx*q.tx+dz*q.tz)<bl+al*parallel+aw*cross&&Math.abs(-dx*q.tz+dz*q.tx)<bw+al*cross+aw*parallel)return true;}
+    return false;
+  }
+  function entryStorageBlocker(a,m){
+    if(!m.chain?.length||!m.profile?.length)return null;
+    const competitors=new Set();
+    for(const link of m.chain)for(const ref of [link.ref,link.ref^1])for(const b of roadVehicles.get(ref)||[])if(b!==a&&!b.kill)competitors.add(b);
+    for(const b of pending.keys())if(b!==a&&!b.kill&&b.movement?.active)competitors.add(b);
+    for(let i=0;i<m.chain.length;i++){
+      const link=m.chain[i],e=graph.edges[link.ref>>1],profile=m.profile[i];let A;
+      for(const b of competitors){
+        const bm=b.movement,ref=b.e*2+b.dir,current=m.chain[i].ref===ref;
+        const bi=bm?.chain?.findIndex(v=>v.ref===link.ref)??-1,actualIndex=bm?.chain?.findIndex(v=>v.ref===ref)??-1;
+        const release=Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*e.L);
+        const short=e.L<release+body(a)||e.L<2*Math.max(profile.radius,bm?.profile?.[bi]?.radius||0)+vehicleHalfLength(a)+vehicleHalfLength(b)+1.5;
+        if(short&&bi>=0&&bm.active&&bm.profile?.[bi]&&(ref===bm.approach||actualIndex>=0&&actualIndex<=bi)){
+          A??=entryBand(m,i);const B=entryBand(bm,bi,actualIndex===bi?b.s:0);
+          if(entryBandsOverlap(A,B,a,b))return b;
+        }
+        if(current&&b.v<.1&&b.s<(b.prevRb||6)+vehicleHalfLength(b)+1){
+          A??=entryBand(m,i);if(entryBandsOverlap(A,[{x:b.x,z:b.z,tx:Math.sin(b.h),tz:Math.cos(b.h)}],a,b))return b;
+        }
+        // An opposing body beyond the bend is compatible. Only intersecting
+        // remaining physical bands exclude the later junction admission.
+        if(!e.oneway&&e.xs.length>2&&ref===(link.ref^1)&&vehicleWidth(e)<2*((a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3)){
+          const opposite={approach:ref,entryLat:b.latCur,chain:[{ref,lane:b.lane||0}],profile:[{ref,lane:b.lane||0,lat:b.latCur,radius:0}]};
+          A??=entryBand(m,i);if(entryBandsOverlap(A,entryBand(opposite,0,b.s),a,b))return b;
+        }
+      }
+    }
+    return null;
+  }
   function limit(a, seconds = trafficNow()) {
     if(a.type==='walk') return Infinity;
     a.conflictBlocker=null;a.yieldBlocker=null;a.pathBlocker=null;
@@ -592,6 +674,10 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(b===a||b.kill||s.owners.has(b)||b.v>.5||!b.signalWaiting)continue;
       if(b.e===a.e&&b.dir===a.dir)continue; // lane following and swept grant order resolve these
       if(conflicts.blockedPath(candidate,movementPosition(a,candidate),b)){blocked=true;a.holdReason='occupiedPath';a.pathBlocker=b;break;}
+    }
+    if(!blocked&&distance<2&&!s.owners.has(a)){
+      const blocker=entryStorageBlocker(a,candidate);
+      if(blocker){blocked=true;a.holdReason='entryFull';a.pathBlocker=blocker;}
     }
     if(distance<2 && !blocked && (a.lim ?? Infinity)>.1) {
       // One conflicting movement at a time, released by position, never by a ghost timer.
