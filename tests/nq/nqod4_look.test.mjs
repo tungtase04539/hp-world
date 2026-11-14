@@ -10,6 +10,8 @@ const read=p=>fs.readFileSync(new URL(p,root),'utf8');
 const optional=async p=>fs.existsSync(new URL(p,root))?import(new URL(p,root)):null;
 const wire=await optional('js/shared/nq_look_wire.js');
 const syncModule=await optional('js/nq/netlook/sync.js');
+const {registerOutfitControl,outfitControl}=await import('../../js/nq/role/outfit.js');
+const {createNqUniform}=await import('../../js/nq/role/uniform.js');
 const {NQ_LOOKS,nqCostumeKey,NQ_LOOK_STORAGE}=await import('../../js/shared/nq_looks.js');
 const THREE=await import('three');
 const {withN1Gender}=await import('../../js/shared/n1.js');
@@ -75,14 +77,14 @@ test('NQOD4 real node:http old host preserves a non-JSON 404',async()=>{
 });
 
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
-function fixture({response,online=true,look='cn',source,unknown=0}={}){
+function fixture({response,online=true,look='cn',source,unknown=0,player,storage}={}){
   assert.ok(syncModule,'sync implementation required');
   let clock=0,dead=false,current=look,unk=unknown,serial=0;
   const calls=[],rows=[],timers=new Map();
-  const game={player:{gender:'male',costumeOverride:()=>nqCostumeKey(current,'male')},net:{online,conn:online?'live':'off',ra:()=>({nqUnknown:()=>unk,nqLooks:r=>{rows.push(r);unk=0;}})}};
+  const game={player:player??{gender:'male',costumeOverride:()=>nqCostumeKey(current,'male')},net:{online,conn:online?'live':'off',ra:()=>({nqUnknown:()=>unk,nqLooks:r=>{rows.push(r);unk=0;}})}};
   if(source!==undefined)game.nqLookSource=source;
   game.net.nqLook=async(method,body)=>{calls.push({method,body,at:clock});return response?response(method,body):{ok:true,data:method==='GET'?{enabled:true,self:current,looks:[]}:{enabled:true,look:body.look}};};
-  const storage={getItem:key=>key===NQ_LOOK_STORAGE?JSON.stringify({on:true,look:current}):null};
+  storage??={getItem:key=>key===NQ_LOOK_STORAGE?JSON.stringify({on:true,look:current}):null};
   const sync=syncModule.createNqLookSync({game,installation:{state:()=>({disposed:dead})},storage,now:()=>clock,setTimer(fn,ms){const id={unref(){id.unrefed=true;}};timers.set(id,{fn,ms});return id;},clearTimer:id=>timers.delete(id)});
   return {game,sync,calls,rows,timers,setLook:v=>current=v,setUnknown:v=>unk=v,disposeHost:()=>dead=true,
     async at(t){clock=t;await sync.tick();await flush();},async ready(){await flush();},get clock(){return clock;}};
@@ -145,6 +147,55 @@ test('NQOD4 NQOE source wins, fallback is D1 saved look, never wraps rig methods
   const g=fixture({look:'hs_bow'});await g.ready();await g.at(1000);assert.equal(g.calls.find(c=>c.method==='POST').body.look,'hs');g.sync.dispose();
   const fallback=fixture({look:'le',source:()=>null});await fallback.ready();await fallback.at(1000);assert.equal(fallback.calls.find(c=>c.method==='POST').body.look,'le');fallback.sync.dispose();
   const off=fixture({look:'le',source:()=> 'none'});await off.ready();await off.at(1000);assert.equal(off.calls.find(c=>c.method==='POST').body.look,'none');off.sync.dispose();
+});
+test('NQOD4 source priority is NQOE then valid D2 netLook, including none',async()=>{
+  for(const [source,netLook,expected] of [[()=> 'hsw','cn','hsw'],[()=> 'none','cn','none'],[()=>null,'cn','cn'],[()=> 'invalid','cn','cn'],[undefined,'cn','cn'],[undefined,'none','none']]){
+    const unregister=registerOutfitControl({state:()=>({netLook})});
+    const f=fixture({look:'le',source});
+    try{await f.ready();await f.at(1000);assert.equal(f.calls.find(c=>c.method==='POST')?.body.look,expected);}
+    finally{f.sync.dispose();unregister();}
+  }
+});
+function outfitFixture({gender='male',fallback=false,api=true,accept=true}={}){
+  let costume=null;
+  const storage={getItem:key=>{assert.equal(key,NQ_LOOK_STORAGE);return null;}};
+  const rig={group:new THREE.Group(),gender,n1Fallback:fallback,n1SelectedReady:true,
+    costumeOverride:()=>costume,setCostumeOverride:key=>{costume=key;return key===null||accept;}};
+  if(!api)delete rig.setCostumeOverride;
+  const control=createNqUniform({rig,getRole:()=> 'student',getPlayer:()=>rig,storage});
+  control.wear();
+  return {rig,control,storage};
+}
+test('NQOD4 D2 shader, n1Fallback and failed-key paths POST hs with no override',async()=>{
+  for(const options of [{api:false},{fallback:true},{accept:false}]){
+    const outfit=outfitFixture(options);
+    const f=fixture({look:'none',player:outfit.rig,storage:outfit.storage});
+    try{
+      assert.equal(outfit.control.state().mode,'shader');assert.equal(outfit.control.state().netLook,'hs');
+      assert.equal(outfit.rig.costumeOverride(),null);
+      await f.ready();await f.at(1000);assert.equal(f.calls.find(c=>c.method==='POST')?.body.look,'hs');
+    }finally{f.sync.dispose();outfit.control.dispose();}
+  }
+});
+test('NQOD4 D2 female role-default hs_bow with no saved pick POSTs hs_bow and clears when removed',async()=>{
+  const outfit=outfitFixture({gender:'female'});
+  const f=fixture({look:'none',player:outfit.rig,storage:outfit.storage});
+  try{
+    assert.equal(wire.readSavedNqLook(outfit.storage).look,'none');
+    assert.equal(outfit.control.state().netLook,'hs_bow');assert.equal(outfit.rig.costumeOverride(),'nq_hs');
+    await f.ready();await f.at(1000);assert.equal(f.calls.find(c=>c.method==='POST')?.body.look,'hs_bow');
+    outfit.control.setPreference(false);await f.at(1100);await f.at(3100);
+    assert.deepEqual(f.calls.filter(c=>c.method==='POST').map(c=>c.body.look),['hs_bow','none']);
+  }finally{f.sync.dispose();outfit.control.dispose();}
+});
+test('NQOD4 absent or invalid D2 state preserves the D1 costume and saved-look fallback',async()=>{
+  assert.equal(outfitControl(),null);
+  for(const control of [null,{}, {state:()=>undefined}, ...[null,'invalid',{},1].map(netLook=>({state:()=>({netLook})}))]){
+    const unregister=control?registerOutfitControl(control):()=>{};
+    const f=fixture({look:'hs_bow',player:{gender:'female',costumeOverride:()=> 'nq_hs'}});
+    try{await f.ready();await f.at(1000);assert.equal(f.calls.find(c=>c.method==='POST')?.body.look,'hs_bow');}
+    finally{f.sync.dispose();unregister();}
+  }
 });
 test('NQOD4 disposal ignores pending GET, exceptions never escape or log',async()=>{
   let release;const f=fixture({response:()=>new Promise(resolve=>release=resolve)});await f.ready();f.sync.dispose();release({ok:true,data:{enabled:true,self:'none',looks:[{netId:2,look:'cn'}]}});await flush();assert.deepEqual(f.rows,[]);assert.equal(f.timers.size,0);
