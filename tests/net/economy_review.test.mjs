@@ -83,7 +83,10 @@ test('solo fallback hides, online transition enables; purchase cancels rental ex
  } finally {globalThis.setInterval=interval;globalThis.setTimeout=timeout;globalThis.clearTimeout=clear;}
 });
 test('all sixteen N2 full assets split below Pages limit; actor parser receives reassembled bytes, lite loads whole',async()=>{
- const read=p=>fs.readFileSync(p,'utf8'),src=read('js/assets.js'),oversize=parseOversize(src),urls=collectGlbUrls(read).filter(u=>u.startsWith('assets/n2/'));assert.equal(urls.length,16);
+ const read=p=>fs.readFileSync(p,'utf8'),src=read('js/assets.js'),oversize=parseOversize(src),urls=collectGlbUrls(read).filter(u=>u.startsWith('assets/n2/')&&!u.startsWith('assets/n2/nq_'));assert.equal(urls.length,16);
+ const nqDeclaration=src.match(/^export const NQ_FILES = (\[[^;]+\]);$/m);assert.ok(nqDeclaration,'NQ_FILES must remain separate from N2_FILES');
+ const nqFiles=[...nqDeclaration[1].matchAll(/'([^']+)'/g)].map(match=>match[1]);
+ assert.equal(nqFiles.length,8);assert.equal(new Set(nqFiles).size,8);assert.ok(nqFiles.every(url=>url.startsWith('assets/n2/nq_')));
  const bytesTree=gunzipSync(fs.readFileSync(new URL('../fixtures/e10/f6172574_ls-tree-rl_assets_n2.txt.gz',import.meta.url)));
  assert.equal(createHash('sha256').update(bytesTree).digest('hex'),'e71cfa2cd1a690c575929814a07f5b3ff3e1806c74a916df40bcbf2f7cf1fafd');
  const tree=bytesTree.toString('utf8');

@@ -50,14 +50,30 @@ export async function serve(root = REPO) {
   return { server, missing, port:server.address().port, origin:`http://127.0.0.1:${server.address().port}`, close:() => new Promise(resolve => server.close(resolve)) };
 }
 
-export async function rasterAudit(root = REPO) {
-  const release = await acquireGpu('LTSTADEXT real canvas raster');
+// CI checks real canvas pixels, draw counts and worker/cache publication without
+// requiring a host GPU. Native acceptance remains explicit (--gpu), with no
+// software fallback; captureRun/perf continue to require the native GPU.
+function auditLaunchOptions(chromium, native) {
+  return {executablePath:process.env.CHROME_PATH || (native&&process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':chromium.executablePath()),headless:true,
+    args:native ? ['--enable-gpu',...(process.platform==='darwin'?['--use-angle=metal']:[]),'--ignore-gpu-blocklist',...gpuChromeArgs()]
+      : ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']};
+}
+
+function checkAuditRenderer(gpu, native) {
+  if(typeof gpu!=='string'||!gpu.trim())throw Error('missing WebGL renderer');
+  if(native) {
+    if(/swiftshader|llvmpipe|software/i.test(gpu))throw Error('native GPU audit required: '+gpu);
+    if(process.platform==='darwin'&&!/Apple|Metal/i.test(gpu))throw Error('native Metal GPU audit required: '+gpu);
+  } else if(!/swiftshader/i.test(gpu))throw Error('functional SwiftShader renderer required: '+gpu);
+}
+
+export async function rasterAudit(root = REPO, {native=false} = {}) {
+  const release = native ? await acquireGpu('LTSTADEXT real canvas raster') : () => {};
   let host, browser;
   try {
     host = await serve(root);
     const { chromium } = await import(PW_URL);
-    browser = await chromium.launch({executablePath:process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true,
-      args:['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist', ...gpuChromeArgs()]});
+    browser = await chromium.launch(auditLaunchOptions(chromium,native));
     const page = await browser.newPage({viewport:{width:640,height:480}, deviceScaleFactor:1}),pageErrors=[];
     page.on('pageerror',error=>pageErrors.push(error.message));
     await page.goto(host.origin + '/tools/qa/ltstadext/blank', {waitUntil:'load'});
@@ -119,6 +135,7 @@ export async function rasterAudit(root = REPO) {
       CanvasRenderingContext2D.prototype.fillText=draw;renderer.dispose();
       return {gpu,rows,texts,palette,glyphProjectedPixels:projected,mutationGlyphCount};
     });
+    checkAuditRenderer(result.gpu,native);result.backend=native?'native':'swiftshader';
     result.scenes=[];
     const v3=JSON.parse(fs.readFileSync(path.join(REPO,'tests/fixtures/ltstadext/survey.json'))).followupCalibration.views.find(v=>v.id==='V3');
     for(const tier of [1,3]){
@@ -139,18 +156,16 @@ export async function rasterAudit(root = REPO) {
         return {tier,actualTier:k.tier,counts,bucketCount:built.calls.length,singlePass,v3DrawOrder:drawOrder};
       },{tier,pose:v3}));
     }
-    if (/swiftshader|llvmpipe|software/i.test(result.gpu) || !/Apple|Metal/i.test(result.gpu)) throw Error('real Metal canvas audit required: ' + result.gpu);
     result.pageErrors=pageErrors;return result;
   } finally { await browser?.close(); await host?.close(); release(); }
 }
 
-export async function workerAudit(root = REPO) {
-  const release=await acquireGpu('LTSTADEXT real worker/cache publication');
+export async function workerAudit(root = REPO, {native=false} = {}) {
+  const release=native?await acquireGpu('LTSTADEXT real worker/cache publication'):()=>{};
   let host,browser;
   try{
     host=await serve(root);const {chromium}=await import(PW_URL);
-    browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,
-      args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist',...gpuChromeArgs()]});
+    browser=await chromium.launch(auditLaunchOptions(chromium,native));
     const context=await browser.newContext({viewport:{width:640,height:480},deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage(),rows=[],pageErrors=[];
     page.on('pageerror',error=>pageErrors.push(error.message));
     for(const tier of [1,3])for(const cache of ['cold','warm']){
@@ -181,7 +196,7 @@ export async function workerAudit(root = REPO) {
           solids:solids.length,camSlabs:world.camSlabs};
       },{tier,cache}));
     }
-    for(const row of rows)row.pageErrors=pageErrors;return rows;
+    for(const row of rows){checkAuditRenderer(row.gpu,native);row.backend=native?'native':'swiftshader';row.pageErrors=pageErrors;}return rows;
   }finally{await browser?.close();await host?.close();release();}
 }
 
@@ -260,11 +275,11 @@ export async function captureRun(options={}) {
 
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   if (argv.includes('--raster')) {
-    const result=await rasterAudit(path.resolve(arg('root',REPO)));
+    const result=await rasterAudit(path.resolve(arg('root',REPO)),{native:argv.includes('--gpu')});
     if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(result,null,2)+'\n');
     console.log('LTSTADEXT_RASTER '+JSON.stringify(result));
   } else if(argv.includes('--worker')){
-    const rows=await workerAudit(path.resolve(arg('root',REPO)));
+    const rows=await workerAudit(path.resolve(arg('root',REPO)),{native:argv.includes('--gpu')});
     if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(rows,null,2)+'\n');
     console.log('LTSTADEXT_WORKER '+JSON.stringify(rows.map(r=>({tier:r.tier,cache:r.cache,fallback:r.fallback,cacheHit:r.built.cacheHit,calls:r.counts.calls,tris:r.counts.triangles}))));
   } else if(argv.includes('--perf-matrix')){

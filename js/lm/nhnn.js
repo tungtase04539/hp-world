@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { HI, seg, balustrade as kitBalustrade, column, colonnade, steps, pier, PROFILE, rng, hashStr } from './kit.js';
 import { facadeWindow, facadeWall, facadeLedge, budgetMouldings } from './ga.js';
 import { LITE } from '../device.js';
+import { budgetLatheProfile } from './lathe_profile.js';
 
 // ---- màu (sRGB) theo pano_064/066/063 ----
 const C = {
@@ -189,7 +190,7 @@ export default {
     B.lathe = function(x, z, profile, n, opt) {
       if (profile.length === 5 && profile[4][1] - profile[0][1] > 2) profile = [profile[0], profile[2], profile[4]];
       else if (profile.length === 5 && profile[4][1] - profile[0][1] < .3) profile = [profile[0], profile[3], profile[4]];
-      return lathe.call(this, x, z, profile, Math.min(n, HI ? 8 : 5), opt);
+      return lathe.call(this, x, z, budgetLatheProfile(profile, HI ? .03 : .05), Math.min(n, HI ? 8 : 5), opt);
     };
     B.use('nn_ashlar', ashlarMat(), { tile: 3.6, raw: false });
     const ASH = 'nn_ashlar';

@@ -4,6 +4,10 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { ShelfPacker, createWorldLabelAtlas, WORLD_LABEL_MIN_FONT_SIZE } from '../js/world_labels.js';
 
+const {contentTable, contentText} = await import('../js/shared/ui_text.js');
+const {NPC_DATA} = await import('../js/npcs.js');
+const fixtureText = text => contentText(contentTable({text:{vi:text,en:text}}, 'content/v2/ui/world_labels.json'), 'text');
+
 const source = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 // Read the production catalog, including currently disabled/out-of-radius NPCs.
 // Board wording and opening times come from the actual buildNPCs expressions.
@@ -22,7 +26,7 @@ function realLabels() {
   const mall = [...source('js/i18n.js').matchAll(/cityxMallLabel:\s*'([^']*)'/g)];
   assert.equal(mall.length, 2);
   assert.match(source('js/cityx.js'), /world\.makeTextSprite\(text,\{color:'#ffe9b8',size\}\)/);
-  const result = [...names(landmarks, 44, 'landmark'), ...names(npcs, 36, 'npc'),
+  const result = [...names(landmarks, 44, 'landmark'), ...NPC_DATA.map(n=>({name:n.name,size:36,kind:'npc'})),
     ...catalog.map((n) => ({ name: n.name, size: 36, kind: 'quest-npc' })), ...boards,
     { name: { vi: mall[0][1], en: mall[1][1] }, size: 44, kind: 'mall' }];
   assert.equal(result.filter((n) => n.kind === 'landmark').length, 27);
@@ -126,7 +130,7 @@ test('A18F real VI + EN landmarks/NPCs/boards/mall and 180 distinct keys fit one
     const sprites = [];
     assert.doesNotThrow(() => {
       for (const lang of ['vi', 'en']) for (const item of labels) sprites.push(atlas.makeSprite(item.name[lang], { size: item.size }));
-      for (let i = 0; atlas.stats().labels < 180 && i < 180; i++) sprites.push(atlas.makeSprite(`Dự phòng ${i}`));
+      for (let i = 0; atlas.stats().labels < 180 && i < 180; i++) sprites.push(atlas.makeSprite(fixtureText(`Dự phòng ${i}`)));
     });
     assert.equal(labels.length * 2, 136, 'all real calls in both languages, before deduplication');
     assert.equal(atlas.stats().labels, 180);
@@ -190,7 +194,7 @@ test('A18F full small atlas returns a renderable shared fallback and warns only 
   try {
     const atlas = createWorldLabelAtlas(fakeThree(), { size: 512 });
     await atlas.ready;
-    const sprites = Array.from({ length: atlas.stats().capacity + 12 }, (_, i) => atlas.makeSprite(`Nhãn ${i}`));
+    const sprites = Array.from({ length: atlas.stats().capacity + 12 }, (_, i) => atlas.makeSprite(fixtureText(`Nhãn ${i}`)));
     assert.equal(atlas.stats().labels, atlas.stats().capacity);
     assert.equal(atlas.stats().overflowSprites, 12);
     assert.equal(warnings.length, 1);
@@ -204,10 +208,10 @@ test('A18F full small atlas returns a renderable shared fallback and warns only 
     assert.match(shader.fragmentShader, /texture2D\(map, hpWorldLabelUv\)/);
     const occupied = { ...sprites[1].userData.labelRect };
     sprites[0].dispose();
-    const reused = atlas.makeSprite('Ô mới');
+    const reused = atlas.makeSprite(fixtureText('Ô mới'));
     assert.equal(reused.userData.labelOverflow, false);
     assert.deepEqual(sprites[1].userData.labelRect, occupied, 'never overwrite a live cell');
-    atlas.makeSprite('Tràn tiếp');
+    atlas.makeSprite(fixtureText('Tràn tiếp'));
     assert.equal(warnings.length, 1);
     assertDisjoint(atlas.packer.rects, 512);
     assert.equal(env.canvases.length, 1);
@@ -221,9 +225,9 @@ test('A18F repaints only new entries, batches texture updates and preserves toke
     await atlas.ready;
     const ctx = env.canvases[0].ctx;
     const before = { version: atlas.texture.version, clears: ctx.calls.clears.length };
-    const a = atlas.makeSprite('Lê Chân', { size: 44, color: '#ff0000' });
-    const b = atlas.makeSprite('Lê Chân', { size: 44, color: '#0000ff' });
-    atlas.makeSprite('Ủy ban');
+    const a = atlas.makeSprite(fixtureText('Lê Chân'), { size: 44, color: '#ff0000' });
+    const b = atlas.makeSprite(fixtureText('Lê Chân'), { size: 44, color: '#0000ff' });
+    atlas.makeSprite(fixtureText('Ủy ban'));
     assert.strictEqual(a.userData.labelRect, b.userData.labelRect);
     assert.equal(ctx.calls.clears.length, before.clears + 2, 'new entry only; cached entry is not repainted');
     assert.equal(atlas.texture.version, before.version, 'upload deferred until the synchronous batch finishes');
@@ -247,7 +251,7 @@ test('A18F text fits independently of requested size, ellipsis preserves whole g
     await atlas.ready;
     for (const size of [31, 36, 44, 99999]) {
       const text = ('Ủy ban Nhân dân — 👨‍👩‍👧‍👦 ').normalize('NFD').repeat(20);
-      const sprite = atlas.makeSprite(text, { size });
+      const sprite = atlas.makeSprite(fixtureText(text), { size });
       const e = sprite.userData.labelEntry;
       assert.equal(e.size, 22);
       assert.ok(e.displayText.endsWith('…'));
@@ -280,7 +284,7 @@ test('A18F EN two-hour notice boards fit whole in a wide 4:1 cell, no ellipsis',
       assert.equal(e.rect.w / e.rect.h, 4);
     }
     // a short label never wastes a wide cell while small cells remain
-    assert.equal(atlas.makeSprite('Rạp').userData.labelEntry.rect.w, st.cells.small.w);
+    assert.equal(atlas.makeSprite(fixtureText('Rạp')).userData.labelEntry.rect.w, st.cells.small.w);
     assert.equal(atlas.stats().overflowSprites, 0);
     assertDisjoint(atlas.packer.rects, st.size);
   } finally { env.restore(); }

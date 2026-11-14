@@ -7,8 +7,8 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t);};
 const wrap=(x,n)=>((x%n)+n)%n;
 /** View footprint for a horizontal cloud layer; sin(el) is the unit ray's Y. */
-export function cloudViewAt(sinEl,resolution){
-  return {lod:Math.max(0,Math.min(Math.log2(resolution),Math.log2(1/Math.max(sinEl,.05))*1.25)),densityFade:smooth((sinEl-.025)/.175)};
+export function cloudViewAt(sinEl,resolution,footprintTexels=1){
+  return {lod:Math.max(0,Math.min(Math.log2(resolution),Math.max(Math.log2(1/Math.max(sinEl,.05))*1.25,Math.log2(Math.max(1,footprintTexels))))),densityFade:smooth((sinEl-.025)/.175)};
 }
 export function coverageMask(tex,coverage,soft){return smooth((tex-(1-coverage-soft))/(2*soft));}
 function styleStats(data,resolution){
@@ -174,6 +174,12 @@ vec2 gfx4a_remappedPair(vec2 gfx4a_uv, float gfx4a_lod) {
 }
 `+(sky?`
 uniform highp sampler2DArray gfx4a_cloudArray, gfx4a_decodeArray;
+float gfx4a_skyLod(vec2 gfx4a_uv,float gfx4a_minLod) {
+  vec2 gfx4a_size=vec2(textureSize(gfx4a_cloudArray,0).xy);
+  vec2 gfx4a_dx=dFdx(gfx4a_uv)*gfx4a_size,gfx4a_dy=dFdy(gfx4a_uv)*gfx4a_size;
+  float gfx4a_footprint=max(dot(gfx4a_dx,gfx4a_dx),dot(gfx4a_dy,gfx4a_dy));
+  return clamp(max(gfx4a_minLod,0.5*log2(max(1.0,gfx4a_footprint))),0.0,log2(max(gfx4a_size.x,gfx4a_size.y)));
+}
 float gfx4a_skyMask(vec2 gfx4a_uv, float gfx4a_lod) {
   float gfx4a_a = textureLod(gfx4a_cloudArray,vec3(gfx4a_uv,gfx4a_cloudIndices.x),gfx4a_lod).r;
   float gfx4a_b = textureLod(gfx4a_cloudArray,vec3(gfx4a_uv,gfx4a_cloudIndices.y),gfx4a_lod).r;

@@ -1,0 +1,128 @@
+{
+  "landmarks": [
+    {
+      "vi": "Nhà hát lớn Hải Phòng",
+      "en": "Nhà hát lớn Hải Phòng"
+    },
+    {
+      "vi": "Quán hoa",
+      "en": "Quán hoa"
+    },
+    {
+      "vi": "Tượng đài Nữ tướng Lê Chân",
+      "en": "Tượng đài Nữ tướng Lê Chân"
+    },
+    {
+      "vi": "Hồ Tam Bạc",
+      "en": "Hồ Tam Bạc"
+    },
+    {
+      "vi": "Chợ Sắt",
+      "en": "Chợ Sắt"
+    },
+    {
+      "vi": "Nhà thờ chính tòa Hải Phòng",
+      "en": "Nhà thờ chính tòa Hải Phòng"
+    },
+    {
+      "vi": "Bưu điện trung tâm",
+      "en": "Bưu điện trung tâm"
+    },
+    {
+      "vi": "Bảo tàng Hải Phòng",
+      "en": "Bảo tàng Hải Phòng"
+    },
+    {
+      "vi": "Ga Hải Phòng",
+      "en": "Ga Hải Phòng"
+    },
+    {
+      "vi": "Cầu Hoàng Văn Thụ",
+      "en": "Cầu Hoàng Văn Thụ"
+    },
+    {
+      "vi": "Cầu Bính",
+      "en": "Cầu Bính"
+    },
+    {
+      "vi": "Cảng Hải Phòng",
+      "en": "Cảng Hải Phòng"
+    },
+    {
+      "vi": "Bãi biển Đồ Sơn",
+      "en": "Bãi biển Đồ Sơn"
+    },
+    {
+      "vi": "Hải đăng Hòn Dấu",
+      "en": "Hải đăng Hòn Dấu"
+    },
+    {
+      "vi": "Cát Bà & Vịnh Lan Hạ",
+      "en": "Cát Bà & Vịnh Lan Hạ"
+    },
+    {
+      "vi": "Trường THPT Ngô Quyền",
+      "en": "Trường THPT Ngô Quyền"
+    },
+    {
+      "vi": "Trường THCS Ngô Quyền",
+      "en": "Trường THCS Ngô Quyền"
+    },
+    {
+      "vi": "Trường THCS Trần Phú",
+      "en": "Trường THCS Trần Phú"
+    },
+    {
+      "vi": "Đền Nghè",
+      "en": "Đền Nghè"
+    },
+    {
+      "vi": "Đình Hàng Kênh",
+      "en": "Đình Hàng Kênh"
+    },
+    {
+      "vi": "Chùa Dư Hàng",
+      "en": "Chùa Dư Hàng"
+    },
+    {
+      "vi": "Đền Tam Kỳ",
+      "en": "Đền Tam Kỳ"
+    },
+    {
+      "vi": "Ngân hàng Nhà nước",
+      "en": "Ngân hàng Nhà nước"
+    },
+    {
+      "vi": "UBND thành phố Hải Phòng",
+      "en": "UBND thành phố Hải Phòng"
+    },
+    {
+      "vi": "Rạp Tháng Tám",
+      "en": "Rạp Tháng Tám"
+    },
+    {
+      "vi": "Nhà Kèn",
+      "en": "Nhà Kèn"
+    },
+    {
+      "vi": "Bệnh viện Hữu nghị Việt Tiệp",
+      "en": "Bệnh viện Hữu nghị Việt Tiệp"
+    }
+  ],
+  "mall": {
+    "vi": "Trung tâm thương mại",
+    "en": "Shopping centre"
+  },
+  "noticeHours": {
+    "vi": "Bảng tin · mở {hours}",
+    "en": "Notice board · opens {hours}"
+  },
+  "notice": {
+    "vi": "Bảng tin / Notice board",
+    "en": "Bảng tin / Notice board"
+  },
+  "ellipsis": {
+    "vi": "…",
+    "en": "…"
+  }
+}
