@@ -371,6 +371,16 @@ test('WLAKERF outer lake handoff has continuous colour and analytic edges', asyn
     const at=x=>sampler({x,y:0},dry,raster,null,{x:1,y:1},(x,y)=>({x,y}),v=>[v,v,v],Number,Math.max,mix,smoothstep,(a,b)=>a.map((q,i)=>q+b[i]),(a,v)=>a.map(q=>q*v),Math.floor);
     const before=at(.499),after=at(.501),supportStep=Math.max(...before.map((q,i)=>Math.abs(q-after[i])));
     assert.ok(supportStep<.003,`bilinear support colour discontinuity ${supportStep} linear RGB`);
+    // The *wider* footprint must also converge as its final dry support
+    // disappears. A hard 0.0001 cutoff left a coloured tile near narrow lakes.
+    const weakSupport=alpha=>sampler({x:0,y:0},dry,()=>({rgb:green,a:alpha}),null,{x:1,y:1},(x,y)=>({x,y}),v=>[v,v,v],Number,Math.max,mix,smoothstep,(a,b)=>a.map((q,i)=>q+b[i]),(a,v)=>a.map(q=>q*v),Math.floor);
+    const weakBefore=weakSupport(.0047),weakAfter=weakSupport(.0049);
+    const weakStep=Math.max(...weakBefore.map((q,i)=>Math.abs(q-weakAfter[i])));
+    assert.ok(weakStep<.003,`wider support colour discontinuity ${weakStep} linear RGB`);
+    assert.ok(weakSupport(0).every((q,i)=>Math.abs(q-dry[i])<1e-12),'zero dry support converges exactly to the fallback');
+    const innerFade=glsl.match(/smoothstep\(\s*(-[\d.]+),\s*(-[\d.]+),\s*d\s*\)/);
+    assert.ok(innerFade,'the compiled bank uses an analytic inner-water smoothstep');
+    assert.ok(Number(innerFade[2])-Number(innerFade[1])>=2*4096/all[0].texture.image.width,'inner-water colour fade spans at least two mask texels');
     for(const patch of patches){const g=patch.mesh.geometry,n=g.attributes.normal,d=g.attributes.lakeBank;for(let i=0;i<d.count;i++)if(d.getX(i)>=0)assert.ok(n.getX(i)===0&&n.getY(i)===1&&n.getZ(i)===0,'dry patch normals match the flat neighbouring ground');}
     const repairGLSL=all[0].shader.fragmentShader.match(/float wlakeDryRepair\([^]*?\n\}/)?.[0];
     assert.ok(repairGLSL,'compile the live HLOD alpha repair');
@@ -381,7 +391,7 @@ test('WLAKERF outer lake handoff has continuous colour and analytic edges', asyn
     for(const rule of others.filter(r=>r.name==='horizon_ground'))assert.ok(rule.shader.fragmentShader.includes('diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD))'));
     // Pixel size is an audit fact, not the ownership oracle.
     assert.equal(4096/all[0].texture.image.width,2);
-    rows.push({tier,samples,maxStep,maxDistanceError,supportStep,metresPerTexel:2,handoffWidth:8});
+    rows.push({tier,samples,maxStep,maxDistanceError,supportStep,weakStep,innerFadeWidth:Number(innerFade[2])-Number(innerFade[1]),metresPerTexel:2,handoffWidth:8});
   }
   t.diagnostic(JSON.stringify(rows));
   if(process.env.WLAKER_HANDOFF_OUT){const {writeFileSync}=await import('node:fs');writeFileSync(process.env.WLAKER_HANDOFF_OUT,JSON.stringify(rows,null,2)+'\n');}

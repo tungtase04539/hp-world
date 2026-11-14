@@ -366,14 +366,17 @@ vec3 wlakeNeighbourColour(vec2 uv, vec3 fallback) {
     float w = tap.a*tap.a/(1.0+float(x*x+y*y));
     sum += tap.rgb*w; weight += w;
   }
-  if (weight < 0.0001) return fallback;
   vec3 ground = sum/max(weight,0.0001);
+  // The wider footprint can also lose its last dry texel. Let its colour
+  // converge to the fallback before support vanishes, without a texel cut.
+  ground = mix(fallback,ground,smoothstep(0.0,0.1,weight));
   return mix(ground,localGround,smoothstep(0.1,0.9,localWeight));
 }
 vec3 wlakeGroundColour(vec3 original, vec3 neighbour, float d, vec2 p) {
   float handoff = smoothstep(13.0, 21.0, d);
   vec3 col = mix(neighbour, original, handoff);
-  float bank = (1.0-smoothstep(0.0, 1.8, d))*smoothstep(-4.0, -1.5, d);
+  // Analytic sdL, with a 4 m (two 2 m mask texels) inner-water fade.
+  float bank = (1.0-smoothstep(0.0, 0.9, d))*smoothstep(-5.32, -1.32, d);
   float grain = 0.5+0.5*sin(p.x*7.1)*sin(p.y*9.3);
   vec3 mud = mix(vec3(0.17, 0.20, 0.12), vec3(0.26, 0.25, 0.19), smoothstep(-0.6, 1.0, d));
   return mix(col, mud*(0.93+grain*0.14), bank*0.85);
@@ -435,7 +438,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
           diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD));
         }` : ''}`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlakerf-analytic-v3-' + (patch ? 'patch' : 'other');
+    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v4-' + (patch ? 'patch' : 'other');
     material.needsUpdate = true;
   }
 }
