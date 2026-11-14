@@ -29,12 +29,13 @@ const pose = (at, id = npcId, raining = false) => npcStateAt(npcData.records.fin
   npcData.paths, { ...gameTime(at), hourFloat: gameHourFloat(at) }, { raining });
 const points = (f, id = npcId) => f.store.get('npc80:A')?.state.npcs[id]?.points ?? 0;
 
-async function fixture(t, { singleton = false, storage, completions, bindFrame = true } = {}) {
+async function fixture(t, { singleton = false, storage, completions, bindFrame = true, legacyHud = false } = {}) {
   const previous = globalThis.fetch, fetched = [];
   globalThis.fetch = async (url, options) => { fetched.push({ url: String(url), options }); return new Response(fs.readFileSync(new URL(url))); };
   t.after(() => { globalThis.fetch = previous; });
   const f = await session({ singleton, ...(storage ? { storage } : {}) });
   t.after(() => f.dispose());
+  if (legacyHud) f.game.v2.search = '?v2=0';
   f.game.npc80Options = { store: f.store };
   f.game.interior = { active: false, snapshot: null };
   f.game.npc80.snapshot = () => ({ status: 'ready', records: npcData.records });
@@ -250,8 +251,8 @@ test('NX146 ledger limits accept every real catalog price without changing the e
   for (const item of catalog.items) assert.ok(item.price >= 10000 && item.price <= 200000 && item.price <= limit);
 });
 
-test('NX146 disposal, flag and observed account loss are inert and cannot revive a captured gift host', async t => {
-  const f = await fixture(t), shopId = openShop(f), first = await f.npc.gift(buy(shopId)); assert.equal(first.ok, true);
+test('NX146 v2=0 disposal, flag and observed account loss are inert and cannot revive a captured gift host', async t => {
+  const f = await fixture(t, { legacyHud: true }), shopId = openShop(f), first = await f.npc.gift(buy(shopId)); assert.equal(first.ok, true);
   const before = f.store.get('v2.wallet'), saved = f.store.get('npc80:A');
   f.setAccount('B');
   refused(await f.npc.gift(buy(shopId)), 'NO_SESSION');
@@ -262,8 +263,8 @@ test('NX146 disposal, flag and observed account loss are inert and cannot revive
   refused(await f.npc.gift(buy(shopId)), 'SERVICE_STOPPED');
 });
 
-test('NX146 a foreign account sharing the G20 document cannot give another account owned units', async t => {
-  const f = await fixture(t), shopId = openShop(f), first = await f.npc.gift(buy(shopId)); assert.equal(first.ok, true);
+test('NX146 v2=0 a foreign account sharing the G20 document cannot give another account owned units', async t => {
+  const f = await fixture(t, { legacyHud: true }), shopId = openShop(f), first = await f.npc.gift(buy(shopId)); assert.equal(first.ok, true);
   f.setAccount('B');
   const registry = createV2Registry().init({ v2: { buildFlag: true } }), identity = createSoloNpcIdentity(f.game);
   for (const [name, adapter] of [['wallet', { store: f.store, wallet: f.integrated.wallet }], ['shop4', { store: f.store }],
@@ -343,8 +344,8 @@ test('NX146 disabled registry performs no catalog or storage IO through state, t
   assert.equal(f.storage.reads.length, reads); assert.equal(f.storage.writes.length, writes); assert.equal(f.fetched.length, fetches);
 });
 
-test('NX146 identity loss during asynchronous catalog preparation cannot charge or persist any gift receipt', async t => {
-  const f = await fixture(t), shopId = openShop(f), wallet = f.store.get('v2.wallet');
+test('NX146 v2=0 identity loss during asynchronous catalog preparation cannot charge or persist any gift receipt', async t => {
+  const f = await fixture(t, { legacyHud: true }), shopId = openShop(f), wallet = f.store.get('v2.wallet');
   let release, announce;
   const gate = new Promise(resolve => { release = resolve; }), entered = new Promise(resolve => { announce = resolve; });
   globalThis.fetch = async url => {
@@ -427,4 +428,36 @@ test('NX146 a permanent owned purchase survives generic wallet-history pruning a
   assert.equal(f.integrated.wallet.balance(), before);
   move(f, npcId, f.now() + 86400000);
   refused(await f.npc.gift(give(liked, npcId, purchase.purchaseId)), 'GIFT_NOT_OWNED');
+});
+
+// Meaning table: v2=0 HUD loss remains terminal above; enabled device HUD
+// changes retain the receipt owner. A separate game supplies foreign identity.
+test('NX146 enabled-device HUD changes retain the gift host and replay each receipt once', async t => {
+  const f = await fixture(t), shopId = openShop(f), intent = buy(shopId), purchase = await f.npc.gift(intent);
+  assert.equal(purchase.ok, true); move(f);
+  const giving = give(liked, npcId, purchase.purchaseId), result = await f.npc.gift(giving), before = f.store.get('npc80:A'), wallet = f.store.get('v2.wallet');
+  for (const hud of ['B', 'A']) {
+    f.setAccount(hud); assert.equal(f.integrated.current(), true);
+    assert.equal(f.registry.solo('npc').accountId, 'A'); assert.equal(f.registry.solo('npc').current(), true);
+    assert.deepEqual(await f.npc.gift(intent), purchase); assert.deepEqual(await f.npc.gift(giving), result);
+    assert.deepEqual(f.store.get('npc80:A'), before); assert.deepEqual(f.store.get('v2.wallet'), wallet);
+  }
+  const other = { v2: { search: '?v2=1' }, net: { online: false, hudIdentity: () => ({ playerId: 'B' }) }, npc80Options: { store: f.store }, pState: f.game.pState, interior: f.game.interior };
+  const registry = createV2Registry().init(other), identity = createSoloNpcIdentity(other);
+  for (const [name, adapter] of [['wallet', { store: f.store, wallet: f.integrated.wallet }], ['shop4', { store: f.store }],
+    ['npc', { store: f.store, accountId: identity.accountId, current: identity.current }]]) registry.registerSolo(name, adapter);
+  const foreign = createNpcSolo({ ...f.options, accountId: 'B', registry }); t.after(() => foreign.dispose());
+  emit('frame', 0, 0, other);
+  refused(await foreign.gift(give(liked, npcId, purchase.purchaseId)), 'GIFT_NOT_OWNED');
+});
+
+test('NX146 enabled-device HUD change during asynchronous catalog preparation preserves one debit', async t => {
+  const f = await fixture(t), shopId = openShop(f); let release, entered;
+  const gate = new Promise(resolve => { release = resolve; }), waiting = new Promise(resolve => { entered = resolve; });
+  globalThis.fetch = async url => { entered(); await gate; return new Response(fs.readFileSync(new URL(url))); };
+  const intent = buy(shopId), before = f.integrated.wallet.balance(), pending = f.npc.gift(intent);
+  await waiting;
+  f.setAccount('B'); release(); const result = await pending; assert.equal(result.ok, true);
+  assert.equal(f.integrated.wallet.balance(), before - liked.price); assert.equal(f.registry.solo('npc').accountId, 'A');
+  assert.deepEqual(await f.npc.gift(intent), result); assert.equal(f.store.get('npc80:B'), undefined);
 });

@@ -3,9 +3,10 @@ import { FX_DATA } from './fx-data.js';
 import { timeline,createFxClock,ease,clamp01,popHeight,toppleAngle,sampleCapture,paperHeight,paperLanding,paperOpacity } from './fx-timeline.js';
 import { wordTexture,dustTexture,tubeTexture } from './textures.js';
 import { copy } from './board-copy.js';
-let restoreTimer=null;
+import EFFECT_WORDS from '../../content/act3d/effect_words.json' with {type:'json'};
+import {contentTable,contentText,uiPlain} from '../shared/ui_text.js';
+const WORDS=contentTable(EFFECT_WORDS,'content/act3d/effect_words.json');let restoreTimer=null;
 const particleGeo=new THREE.PlaneGeometry(1,1),wordGeo=new THREE.PlaneGeometry(1,1),tubeGeo=new THREE.CylinderGeometry(.011,.011,.06,12,1,true);
-// An inset cream floor shares the wall draw; the rim remains visibly open.
 const tubeFloor=new THREE.CircleGeometry(.0105,12).rotateX(-Math.PI/2).translate(0,.027,0),tubeVertices=tubeGeo.attributes.position.count;
 for(const name of ['position','normal','uv']){const a=tubeGeo.attributes[name],b=tubeFloor.attributes[name],data=new Float32Array(a.array.length+b.array.length);data.set(a.array);data.set(b.array,a.array.length);if(name==='uv')for(let i=a.array.length;i<data.length;i+=2){data[i]=.5;data[i+1]=.99;}tubeGeo.setAttribute(name,new THREE.BufferAttribute(data,a.itemSize));}
 tubeGeo.setIndex([...tubeGeo.index.array,...Array.from(tubeFloor.index.array,i=>i+tubeVertices)]);tubeFloor.dispose();
@@ -17,10 +18,10 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
   const dust=new THREE.InstancedMesh(particleGeo,dustMat,16),paper=new THREE.InstancedMesh(paperGeometry,paperMat,120);dust.frustumCulled=paper.frustumCulled=false;dust.visible=paper.visible=false;if(tier>0)root.add(dust,paper);
   const tubeMat=new THREE.MeshStandardMaterial({map:tubeTexture(),roughness:.88}),tubes=new THREE.InstancedMesh(tubeGeo,tubeMat,2);tubes.visible=false;tubes.frustumCulled=false;if(tier>0)root.add(tubes);
   const wipe={value:1},wordMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,depthTest:false,toneMapped:false,fog:false,alphaTest:.02,side:THREE.DoubleSide,forceSinglePass:true}),bannerMat=wordMat.clone();
-  // Plates render after post: neither world exposure nor AO from objects behind them applies.
   const stableInk=s=>{s.fragmentShader=s.fragmentShader.replace('outgoingLight *= HP_UNLIT_K;','');};bannerMat.onBeforeCompile=stableInk;bannerMat.customProgramCacheKey=()=> 'board-banner-ink';
   wordMat.onBeforeCompile=s=>{stableInk(s);s.uniforms.boardWipe=wipe;s.fragmentShader='uniform float boardWipe;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\nif(vMapUv.x>boardWipe)discard;\n#endif');};wordMat.customProgramCacheKey=()=> 'board-word-wipe:'+tier;
   const word=new THREE.Mesh(wordGeo,wordMat),banner=new THREE.Mesh(wordGeo,bannerMat);word.renderOrder=banner.renderOrder=8;word.layers.set(30);banner.layers.set(30);word.visible=banner.visible=false;if(tier>0)root.add(word,banner);
+  const fxText=key=>contentText(WORDS,key,lang==='en'?'en':'vi');
   const lineData=new Float32Array(96*3),lineGeo=new THREE.BufferGeometry();lineGeo.setAttribute('position',new THREE.BufferAttribute(lineData,3));
   const lineMat=new THREE.LineBasicMaterial({color:'#B3261E',transparent:true,opacity:.7,depthWrite:false}),line=new THREE.LineSegments(lineGeo,lineMat);line.visible=false;line.frustumCulled=false;if(tier>0)root.add(line);
   const particles=new Float32Array(120*12),sample=new Float64Array(4),position=new THREE.Vector3(),axis=new THREE.Vector3(),scale=new THREE.Vector3(),euler=new THREE.Euler(),quat=new THREE.Quaternion(),captureRest=new THREE.Quaternion(),matrix=new THREE.Matrix4(),billboard=new THREE.Quaternion(),color=new THREE.Color(),a={x:0,y:0,z:0},b={x:0,y:0,z:0},row={x:0,y:0,z:0};
@@ -46,12 +47,12 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
       pathLift=.018;const dx=toX-fromX,dz=toZ-fromZ,len=Math.hypot(dx,dz)||1;for(let i=0;i<board.count;i++){if(i===mover||i===victim||!board.alive[i])continue;const p=board.meta[i];if(board.cellSlots[p.cell]!==i)continue;board.point(p.cell,a);const u=((a.x-fromX)*dx+(a.z-fromZ)*dz)/(len*len);if(u>0&&u<1&&Math.abs((a.x-fromX)*dz-(a.z-fromZ)*dx)/len<board.pieceSet.radiusOf(p.kind))pathLift=Math.max(pathLift,board.pieceSet.heightOf(p.kind)+.006);}impactSize=2*1.4*board.pieceSet.radiusOf(board.meta[mover]?.kind||'p')/(.9*board.grid.pitchM);for(let i=0;i<plan.particles.woodDust;i++){color.set(i<Math.round(plan.particles.woodDust*.7)?'#7A5A36':'#8A6A44');dust.setColorAt(i,color);}dust.instanceColor.needsUpdate=true;axisX=dz/len;axisZ=-dx/len;axis.set(axisX,0,axisZ);
       for(const extra of opts.also||[]){if(secondaryCount>=3)break;const i=secondaryCount++*8;secondary[i]=board.slot(extra.pieceId);board.point(extra.from,a);board.point(extra.to,b);secondary[i+1]=a.x;secondary[i+2]=a.z;secondary[i+3]=b.x;secondary[i+4]=b.z;secondary[i+5]=extra.delayMs||0;secondary[i+6]=extra.to;if(secondary[i]>=0)board.owned[secondary[i]]=1;}
     }else if(next==='check'){
-      const check=opts.check||opts;board.point(check.kingCell??4,b);toX=b.x;toZ=b.z;board.checkRing(1,check.kingCell??4,0);drawPath(check.path||[]);setWord(copy('check',lang),'check');
+      const check=opts.check||opts;board.point(check.kingCell??4,b);toX=b.x;toZ=b.z;board.checkRing(1,check.kingCell??4,0);drawPath(check.path||[]);setWord(fxText('check'),'check');
     }else if(next==='win'||next==='lose'){
       const cell=opts.kingCell?.[next==='win'?'far':'near']??(next==='win'?4:85);king=board.cellSlots[cell];board.point(cell,b);toX=b.x;toZ=b.z;sideSign=toZ>=0?1:-1;
-      if(king>=0)board.owned[king]=1;setWord(next==='lose'?copy('loseSlip',lang):opts.matingWord?.[lang]||'',next==='win'?'check':'lose');
-      if(tier>0){bannerMat.map=wordTexture(copy('win',lang),'banner',tier);bannerMat.needsUpdate=true;}
-    }else if(next==='draw'){setWord(copy('drawn',lang),'draw');board.calm(opts.kingCell?.near??85,opts.kingCell?.far??4);}
+      if(king>=0)board.owned[king]=1;setWord(next==='lose'?fxText('loseSlip'):(opts.matingWord?.[lang]?fxText(['mate',board.pieceSet.style==='standing'?'chess':'xiangqi']):null),next==='win'?'check':'lose');
+      if(tier>0){bannerMat.map=wordTexture(fxText('win'),'banner',tier);bannerMat.needsUpdate=true;}
+    }else if(next==='draw'){setWord(fxText('drawn'),'draw');board.calm(opts.kingCell?.near??85,opts.kingCell?.far??4);}
     return new Promise(r=>{resolve=r;});
   }
   function playCues(t){for(let i=0;i<plan.sounds.length;i++)if(!cuesDone[i]&&t>=plan.sounds[i].t){cuesDone[i]=1;if((kind==='win')&&!options.matingWord&&plan.sounds[i].id==='sfx-drum-chieu')continue;sound.play(plan.sounds[i].id);}}
@@ -95,7 +96,7 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
     }
     paper.instanceMatrix.needsUpdate=true;paperAlpha.needsUpdate=true;
   }
-  function showWord(visible){if(tier===0&&wordShown!==visible){hud?.effectWord?.(options.word,options.wordStyle,visible);wordShown=visible;}}
+  function showWord(visible){if(tier===0&&wordShown!==visible){hud?.effectWord?.(uiPlain(options.word),options.wordStyle,visible);wordShown=visible;}}
   // @frame
   function wordStep(t) {
     let visible=false,s=1,alpha=1;

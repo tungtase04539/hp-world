@@ -11,9 +11,13 @@ import TRADITION from '../../../content/nq/rooms/truyen_thong.json' with { type:
 import ASSEMBLY from '../../../content/nq/rooms/hoi_truong.json' with { type: 'json' };
 import INTEGRATION from '../../../content/nq/integration.json' with { type: 'json' };
 import { contentTable, contentText, uiPlain } from '../../shared/ui_text.js';
+import UNIFORM from '../../../content/nq/uniform.json' with { type: 'json' };
+import { createIndoorActor, waitIndoorReady } from './actor.js';
+import { readSavedNqLook } from '../../shared/nq_looks.js';
 
 const interiorCopy = contentTable(INTERIOR, 'content/nq/interior.json');
 const integrationCopy = contentTable(INTEGRATION, 'content/nq/integration.json');
+const uniformCopy = contentTable(UNIFORM, 'content/nq/uniform.json');
 const roomCopy = Object.freeze({
   nq_hanh_lang: contentTable(HALL, 'content/nq/rooms/hanh_lang.json'),
   nq_lop_hoc: contentTable(CLASSROOM, 'content/nq/rooms/lop_hoc.json'),
@@ -32,7 +36,7 @@ async function defaultLoadRoom(id) {
   if (!Object.hasOwn(roomLoaders, id)) throw new TypeError('nq_unknown_room');
   return roomLoaders[id]();
 }
-async function defaultActor() {
+async function proceduralActor() {
   const { makeHumanoid } = await import('../../character.js');
   const actor = makeHumanoid({ shirt: 0x287f78, shorts: 0x34507a, backpack: 0 });
   // The street rig shares its skin/depth materials. This interior owns clones.
@@ -47,6 +51,7 @@ async function defaultActor() {
 function disposeActor(actor) {
   if (!actor) return;
   if (typeof actor.dispose === 'function') { actor.dispose(); return; }
+  if (typeof actor.disposeN1 === 'function') { actor.disposeN1(); return; }
   const resources = new Set();
   actor.disposeHelmet?.();
   actor.group?.traverse(mesh => {
@@ -65,6 +70,10 @@ function cellLights(cell) {
   return [ambient, direct];
 }
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export function seatYaw(seat) {
+  const yaw = seat.yaw ?? 0;
+  return Math.abs(yaw) <= Math.PI * 2 && !Number.isInteger(yaw) ? yaw : yaw * DEG;
+}
 const keyName = event => ({ w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' })[event.key?.toLowerCase()]
   ?? ({ KeyW: 'ArrowUp', KeyA: 'ArrowLeft', KeyS: 'ArrowDown', KeyD: 'ArrowRight' })[event.code] ?? event.key;
 
@@ -108,9 +117,39 @@ function nearestFocus(s) {
 
 export function createNqInterior(game, {
   rooms = {}, loadRoom = defaultLoadRoom, roomOpts = {}, strings, handlers = {}, now = Date.now,
-  emit, doc = globalThis.document, win = globalThis.window, makeActor = defaultActor, exitTo = SITE.d1
+  emit, doc = globalThis.document, win = globalThis.window, makeActor, outfitControl = null, exitTo = SITE.d1
 } = {}) {
   if (typeof game?.interior?.transition !== 'function' || typeof game.interior.adopt !== 'function' || typeof now !== 'function') throw new TypeError('nq_invalid_host');
+  async function defaultActor() {
+    if (typeof game.player?.n1Status !== 'function') return proceduralActor();
+    const [{ makeN1Player }, { applyNqUniform }, { uniformBadgeCanvas }] = await Promise.all([
+      import('../../n1_character.js'), import('../role/uniform.js'), import('../tex/uniform_badge.js')
+    ]);
+    let saved, rawSaved, modernState, stateLook, stateColors;
+    const look = { look: 'none', colors: uniformCopy.colors, modern: false };
+    const lookState = () => {
+      modernState = outfitControl?.()?.state?.();
+      if (modernState) {
+        stateLook = modernState.look; stateColors = uniformCopy.looks?.[stateLook === 'hsw' ? 'hs' : stateLook]?.colors ?? uniformCopy.colors;
+        look.look = stateLook; look.colors = stateColors; look.modern = true;
+      } else {
+        let raw = null; try { raw = globalThis.localStorage?.getItem('hp3d.nq.uniform.v1') ?? null; } catch {}
+        if (!saved || raw !== rawSaved) { saved = readSavedNqLook(); rawSaved = raw; }
+        look.look = saved.look; look.colors = uniformCopy.colors; look.modern = false;
+      }
+      return look;
+    };
+    const actor = createIndoorActor({ source: game.player, makeN1Player, applyUniform: applyNqUniform, lookState, THREE,
+      makeTexture: ({ badge }) => {
+        let canvas;
+        if (badge) canvas = uniformBadgeCanvas(contentText(uniformCopy, 'badge', 'vi'));
+        else { canvas = doc.createElement('canvas'); canvas.width = canvas.height = 1; }
+        const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; return texture;
+      }
+    });
+    return waitIndoorReady(actor);
+  }
+  makeActor ??= defaultActor;
   let session = null, busy = false, dead = false, epoch = 0, leaving = null, disposal = null, labels = strings, showState = 'idle';
   const keyboard = new Set(), pointerKeys = new Set(), size = new THREE.Vector2(640, 360);
   const send = emit ?? ((type, detail) => emitEvent(type, detail, win));
@@ -167,17 +206,34 @@ export function createNqInterior(game, {
   }
   function updateActor(s, dt = 0) {
     const actor = s.actor, seated = !!s.seat;
+    if (actor.rig?.n1Status && actor.placeStanding) {
+      actor.syncLook();
+      const rising = s.rising;
+      if (rising && s.speed > 0) { s.rising = null; s.releasing = true; }
+      if (seated) actor.placeSeated(s.seat, s.grid.heightAt(s.seat), seatYaw(s.seat));
+      else if (!s.rising && !s.releasing) actor.placeStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG);
+      actor.animate(dt, seated ? 0 : s.speed / SPEED, s.elapsed, seated ? 0 : s.speed);
+      actor.tick(dt);
+      if (seated) actor.placeSeated(s.seat, s.grid.heightAt(s.seat), seatYaw(s.seat));
+      if (s.releasing && actor.approachStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG, dt)) s.releasing = false;
+      if (s.rising) {
+        actor.placeRising(s.rising.seat, s.rising.floor, s.rising.yaw);
+        const clip = actor.rig.n1Status().clip;
+        if (clip === 'Stand') s.rising.started = true;
+        if (dt > 0 && clip !== 'Stand' && (s.rising.started || clip === 'Idle')) { s.rising = null; s.releasing = true; }
+      }
+      return;
+    }
     actor.animate?.(dt, seated ? 0 : s.speed / SPEED, s.elapsed, seated ? 0 : s.speed);
-    actor.group.position.set(s.player.x, seated ? s.player.y - .9 : s.player.y, s.player.z);
+    actor.group.position.set(s.player.x, s.player.y, s.player.z);
     actor.group.rotation.y = s.player.yaw * DEG;
-    for (const name of ['legL', 'legR']) if (actor[name] && seated) actor[name].rotation.x = -Math.PI / 2;
-    for (const name of ['shinL', 'shinR']) if (actor[name] && seated) actor[name].rotation.x = Math.PI / 2;
     if (actor.blob) actor.blob.visible = !seated;
   }
   function stand(s, paint = true) {
     if (!s.seat) return false;
+    s.rising = { seat: s.seat, floor: s.grid.heightAt(s.seat), yaw: seatYaw(s.seat), started: false };
+    s.actor.sit?.(false);
     s.player = { ...s.standing }; s.seat = null; s.standing = null;
-    for (const name of ['legL', 'legR', 'shinL', 'shinR']) if (s.actor?.[name]) s.actor[name].rotation.x = 0;
     updateActor(s); if (paint) paintActions(); return true;
   }
   function cleanup(s) {
@@ -187,6 +243,7 @@ export function createNqInterior(game, {
     // Finish every teardown even if an injected resource rejects disposal.
     let failure;
     const attempt = fn => { try { fn(); } catch (error) { failure ??= error; } };
+    attempt(() => stand(s, false));
     for (const off of s.listeners.splice(0)) attempt(off);
     attempt(() => s.panel?.dispose()); attempt(() => s.camera?.dispose());
     attempt(() => s.built?.dispose()); attempt(() => disposeActor(s.actor));
@@ -228,8 +285,10 @@ export function createNqInterior(game, {
     if (action.act === 'sit') {
       const seat = s.cell.seats.find(seat => seat.id === action.seatId);
       if (!seat || seat.o?.occupied || seat.occupied || !s.grid.reachable(s.player, action.point)) return false;
-      s.standing = { ...action.point, y: s.grid.heightAt(action.point), yaw: seat.yaw };
-      s.seat = seat; s.player = { x: seat.x, z: seat.z, y: seat.y ?? seat.o?.y ?? s.grid.heightAt(action.point), yaw: seat.yaw };
+      const yaw = seatYaw(seat) / DEG;
+      s.standing = { ...action.point, y: s.grid.heightAt(action.point), yaw };
+      s.seat = seat; s.rising = null; s.releasing = false; s.player = { x: seat.x, z: seat.z, y: seat.y ?? seat.o?.y ?? s.grid.heightAt(action.point), yaw };
+      s.actor.sit?.(true);
       clearKeys(); s.speed = 0; updateActor(s); paintActions();
       send('seat', { cell: s.cell.id, seatId: seat.id }); return true;
     }
@@ -372,7 +431,7 @@ export function createNqInterior(game, {
         if (!valid(token, s)) { created.dispose(); created = null; return; }
         stand(s, false); s.camera.cutaway(null); s.scene.remove(previous.group, ...s.lights);
         for (const light of s.lights) light.dispose?.();
-        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, focus: null, actionSignature: null }); created = null;
+        Object.assign(s, prepared, { built: created, player, lights, lastFrame: null, speed: 0, rising: null, releasing: false, focus: null, actionSignature: null }); created = null;
         s.scene.add(s.built.group, ...lights); previous.dispose(); updateActor(s);
         s.panel.setTitle(panelTitle(s.cell)); s.layoutDirty = true;
       });
@@ -416,7 +475,7 @@ export function createNqInterior(game, {
     const s = session; if (!s || busy || dead) return false;
     if (!p || ![p.x, p.z].every(Number.isFinite) || p.yaw !== undefined && !Number.isFinite(p.yaw)) throw new TypeError('nq_invalid_position');
     if (!s.grid.canWalk(p)) return false;
-    stand(s, false); s.player = { x: p.x, z: p.z, y: s.grid.heightAt(p), yaw: p.yaw ?? s.player.yaw };
+    stand(s, false); s.rising = null; s.releasing = false; s.player = { x: p.x, z: p.z, y: s.grid.heightAt(p), yaw: p.yaw ?? s.player.yaw };
     updateActor(s); paintActions(); return true;
   }
   function dispose() { if (disposal) return disposal; dead = true; disposal = leave(); return disposal; }

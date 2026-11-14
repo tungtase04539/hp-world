@@ -795,7 +795,7 @@ function updateMounted(dt, time) {
 // (không có → mặt đất dưới chân, giữ tầng cầu nâng đang đứng).
 let _poseActive = false, _poseOwnY = false;
 function applyPose(p) {
-  _poseOwnY = Number.isFinite(p.y); const ground = surfaceY(p.x, p.z, p.y + .86);
+  _poseOwnY = Number.isFinite(p.y); const ground = footSurfaceY(p.x, p.z, Number.isFinite(p.y) ? p.y + .86 : pState.pos.y);
   const y = Number.isFinite(p.y) ? p.y : surfaceY(p.x, p.z, pState.pos.y);
   pState.pos.set(p.x, y, p.z);
   pState.vy = 0;

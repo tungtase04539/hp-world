@@ -9,25 +9,33 @@ const quantile=(values,p)=>{const a=values.sort((a,b)=>a-b);return a.length?a[Ma
 const distance=(a,b)=>Math.hypot(...a.map((v,k)=>v-b[k]));
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const triangle=(pos,a,b,c)=>cross([0,1,2].map(k=>pos[b*3+k]-pos[a*3+k]),[0,1,2].map(k=>pos[c*3+k]-pos[a*3+k]));
-export async function motionMetrics(file,glb,{drape='none'}={}){
+export function drapeVertexMask({positions,joints,weights,names,bones,height,drape}){
+  const mask=new Uint8Array(positions.length/3);if(drape==='none')return mask;
+  if(!['gown','aodai'].includes(drape))throw Error('NQOCFU unknown drape kind');
+  const capsule=(v,a,b)=>{const d=b.map((v,k)=>v-a[k]),length=d.reduce((s,v)=>s+v*v,0),t=Math.max(0,Math.min(1,v.reduce((s,x,k)=>s+(x-a[k])*d[k],0)/length));return distance(v,a.map((x,k)=>x+d[k]*t));};
+  for(let i=0;i<mask.length;i++){
+    let limb=0;for(let k=0;k<4;k++)if(/Arm|Hand/.test(names[joints[i*4+k]]))limb+=weights[i*4+k];
+    // Hands can hang below Hips in A-pose. Height/capsules alone mistake them
+    // for skirt cloth and blend a wrist into Hips, creating running shards.
+    if(limb>.25)continue;
+    const v=Array.from(positions.slice(i*3,i*3+3)),hem=height*(drape==='gown'?.20:.13),gap=Math.abs(v[0]-bones.Hips[0])<height*.035;
+    const outside=['Left','Right'].every(side=>capsule(v,bones[side+'UpLeg'],bones[side+'Leg'])>height*.043&&capsule(v,bones[side+'Leg'],bones[side+'Foot'])>height*.043);
+    if(v[1]>=hem&&v[1]<bones.Hips[1]&&(gap||outside))mask[i]=1;
+  }return mask;
+}
+export async function motionMetrics(file,glb,{drape='none',only}={}){
   const rig=loadRig(file),motion={},failures=[];
   const single={json:structuredClone(glb.json),bin:glb.bin};single.json.meshes[0].primitives=single.json.meshes[0].primitives.slice(0,1);
   const data=await prepareSkin(single),g=single.json,p=g.meshes[0].primitives[0],model=inspectGLB(writeGlb(single)),indices=model.accessor(p.indices),joints=model.accessor(p.attributes.JOINTS_0),weights=model.accessor(p.attributes.WEIGHTS_0),names=g.skins[0].joints.map(i=>g.nodes[i].name),pos=data.positions,bones=bonesFor(single),height=Math.max(...pos.filter((_,i)=>i%3===1));
-  const feet=new Uint8Array(pos.length/3),draped=new Uint8Array(pos.length/3);
+  const feet=new Uint8Array(pos.length/3),draped=drapeVertexMask({positions:pos,joints,weights,names,bones,height,drape});
   const point=(v)=>Array.from(pos.slice(v*3,v*3+3));
-  const capsule=(v,a,b)=>{const d=b.map((v,k)=>v-a[k]),length=d.reduce((s,v)=>s+v*v,0),t=Math.max(0,Math.min(1,v.reduce((s,x,k)=>s+(x-a[k])*d[k],0)/length));return distance(v,a.map((x,k)=>x+d[k]*t));};
   for(let i=0;i<feet.length;i++){
     let fw=0;for(let k=0;k<4;k++)if(/Foot|Toe/.test(names[joints[i*4+k]]))fw+=weights[i*4+k];feet[i]=Number(fw>.5);
-    if(drape!=='none'){
-      const v=point(i),hem=height*(drape==='gown'?.20:.13),gap=Math.abs(v[0]-bones.Hips[0])<height*.035;
-      const outside=['Left','Right'].every(side=>capsule(v,bones[side+'UpLeg'],bones[side+'Leg'])>height*.043&&capsule(v,bones[side+'Leg'],bones[side+'Foot'])>height*.043);
-      if(v[1]>=hem&&v[1]<bones.Hips[1]&&(gap||outside))draped[i]=1;
-    }
   }
   const edgeMap=new Map(),drapeTriangles=[];
   for(let t=0;t<indices.length;t+=3){const ids=Array.from(indices.slice(t,t+3));if(ids.every(i=>draped[i]))drapeTriangles.push(ids);for(let k=0;k<3;k++){const a=ids[k],b=ids[(k+1)%3];if(!draped[a]||!draped[b])continue;const key=[a,b].sort((a,b)=>a-b).join(',');if(!edgeMap.has(key)){const length=distance(point(a),point(b));if(length>1e-6)edgeMap.set(key,{a,b,length});}}}
   const drapeRows=[];
-  for(const clip of rig.clips){
+  for(const clip of rig.clips.filter(c=>!only||only.includes(c.name))){
     const times=Array.from({length:Math.ceil(clip.duration*30)+1},(_,i)=>Math.min(i/30,clip.duration)),frames=sampleRig(rig,clip,times),end=sampleRig(rig,clip,[0,clip.duration]);
     let seam=0,hipDrift=0,minFoot=Infinity;
     for(const name of Object.keys(end[0].joints)){const a=end[0].joints[name].rotation,b=end[1].joints[name].rotation,dot=a.reduce((s,v,k)=>s+v*b[k],0)/(Math.hypot(...a)*Math.hypot(...b));seam=Math.max(seam,2*Math.acos(Math.min(1,Math.abs(dot)))*180/Math.PI);}
@@ -55,5 +63,5 @@ export async function motionMetrics(file,glb,{drape='none'}={}){
   }
   const drapeResult=drape==='none'?{kind:'none'}:{kind:drape,vertices:draped.reduce((s,v)=>s+v,0),edges:edgeMap.size,triangles:drapeTriangles.length,p99:Math.max(...drapeRows.map(r=>r.p99)),max:Math.max(...drapeRows.map(r=>r.max)),invertedPct:Math.max(...drapeRows.map(r=>r.invertedPct)),samples:drapeRows};
   if(drape!=='none')drapeResult.pass=drapeResult.edges>0&&drapeResult.p99<=1.5&&drapeResult.max<=2&&drapeResult.invertedPct<=.5;
-  return{motion,footSlideMm:Object.fromEntries(['Walk','Run'].map(name=>[name,motion[name].footSlideMm])),drape:drapeResult,failures};
+  return{motion,footSlideMm:Object.fromEntries(['Walk','Run'].map(name=>[name,motion[name]?.footSlideMm??null])),drape:drapeResult,failures};
 }
