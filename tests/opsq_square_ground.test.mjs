@@ -90,12 +90,14 @@ test('OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving 
   const base=fixture('base_t3'),a=fixture('after_t3'),b=fixture('after_t1');
   const hash=createHash('sha256').update(['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'].map(f=>fs.readFileSync(f)).join('\n')).digest('hex');
   // RG4a Task 5 preserves geometry/colours/draw order while rewriting sign text.
-  // Full AST equivalence is recorded in docs/CIFIX76_REPORT.md. Keep the original
+  // RG4a proof: docs/CIFIX76_REPORT.md; the later lake-only world edits are
+  // verified against the entire pre-WLAKERF2F world in docs/CIFIX83_REPORT.md.
+  // Keep the original
   // capture provenance and pin all current source bytes separately; any later
   // source change still requires fresh evidence rather than relabelling a capture.
   const capturedHash='d16ea80eaaa099ac64feac0f59703bed24d6f466913c1e2ed9f74706f9c2c2eb';
   assert.equal(a.sourceHash,capturedHash);assert.equal(b.sourceHash,capturedHash);
-  assert.equal(hash,'36d3cfb5970d109b770c9d8ae2e7b4d622acd247533e12130eaae768fd6b9c00');
+  assert.equal(hash,'4ebcc8314a8959c960e6ca6a6d1ff4178801e694feb6df700f0dcb8fc9fc2441');
   for(const c of [a,b]) {const result=checkGround(c,{base});assert.ok(result.ok,JSON.stringify(result.fails.slice(0,12)));assert.deepEqual(c.scan.missing,[]);assert.equal(c.paving.length,1);assert.equal(c.paving[0].groups,2);assert.equal(c.fountain.waterTop,2920);assert.equal(c.fountain.copingTop,3080);assert.equal(c.fountain.copingSource,'ring');assert.ok(c.fountain.rim.waterR<=c.fountain.rim.innerR-.02);assert.ok(c.fountain.rim.waterBottom>=c.fountain.rim.wallBottom+.03);}
   assert.equal(a.tier,3);assert.equal(b.tier,1);assert.deepEqual(a.grid,b.grid);
   let compared=0;

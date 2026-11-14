@@ -107,7 +107,7 @@ test('NQOD5FU regression: short overrides gain reach; adult and cleared override
     // The same real skeleton supplies an unoverridden control and a scaled
     // adult control. These are identity/scale fixtures, not adult asset claims.
     const entry = entries.find(e=>e.key==='nq_hs' && e.gender==='female');
-    for (const height of [1.58,1.80]) {
+    for (const height of [1.55,1.58,1.75,1.80,1.90]) {
       const source = await fixture.load(entry);
       const originalHeight = new T.Box3().setFromObject(source.scene).getSize(new T.Vector3()).y;
       source.scene.scale.multiplyScalar(height/originalHeight);
@@ -141,6 +141,7 @@ test('NQOD5FU regression: short overrides gain reach; adult and cleared override
       r.setCostumeOverride('nq_cn'); await r.ready;
       assert.equal(r.n1Status().override.active,true);
       const overridden = pose();
+      assert.ok(overridden.hip<=control.hip+1e-10,'height ratio clamps to one: tall overrides never raise the pelvis');
       if (height<1.75) {
         assert.ok(overridden.hip<control.hip-.08,'short override lowers the pelvis enough to recover hand reach');
         assert.ok(overridden.hip>.75,'reach correction keeps the pelvis near the seat');
