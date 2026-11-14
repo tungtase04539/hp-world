@@ -85,13 +85,14 @@ export async function projectedVisibility({THREE:T,renderer,scene,camera,subject
       const projected=anchor.project(camera),screen=[(projected.x+1)/2,(1-projected.y)/2];
       const errorDiagonal=Math.hypot((screen[0]-t.photo[0])*width,(screen[1]-t.photo[1])*height)/Math.hypot(width,height);
       const projectedPixels=draw(false),visiblePixels=draw(true);
-      return {id:t.id,screen,errorDiagonal,projectedPixels,visiblePixels,visible:projected.z>-1&&projected.z<1&&visiblePixels>=Math.max(1,Math.ceil(4*(width/1600)**2))};
+      return {id:t.id,screen,errorDiagonal,projectedPixels,visiblePixels,
+        visible:projected.z>-1&&projected.z<1&&visiblePixels>=Math.max(Math.ceil(projectedPixels*.5),Math.ceil(4*(width/1600)**2))};
     });
     const fraction=projectedInk?visibleInk/projectedInk:0;
     const images=debug?Object.fromEntries(Object.entries(debugImages).map(([key,bytes])=>{const c=document.createElement('canvas');c.width=width;c.height=height;const ctx=c.getContext('2d'),im=ctx.createImageData(width,height);for(let y=0;y<height;y++)im.data.set(bytes.subarray(y*width*4,(y+1)*width*4),(height-1-y)*width*4);ctx.putImageData(im,0,0);return [key,c.toDataURL()];})):undefined;
     return {projectedInk,visibleInk,fraction,minimum:.8,minimumPixels:200,pass:projectedInk>=200&&fraction>=.8,images,
       photoTies,visibleTieCount:photoTies.filter(t=>t.visible&&t.errorDiagonal<=.05).length,
-      method:'Live sign-ink recolour difference inside its projected ink mask, all world draws; depth/alpha-tested 0.12 m surveyed surface witnesses.'};
+      method:'Live sign-ink recolour difference inside its projected ink mask, all world draws; depth/alpha-tested 0.12 m surveyed surface witnesses, >=50% witness coverage and >=4 pixels at 1600x1200.'};
   } finally {
     for(const [m,colorWrite]of states)m.colorWrite=colorWrite;
     for(const [m,map]of maps)m.map=map;
