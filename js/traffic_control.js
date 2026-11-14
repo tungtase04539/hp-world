@@ -4,8 +4,6 @@ import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLe
 import { createMovementConflicts } from './traffic_movements.js';
 import { compoundBoxes, insideBox, boxDistance } from './traffic_boxes.js';
 
-export const GRIDLOCK=Object.freeze({M1_S:30});
-
 // Index once at boot. Runtime is O(1) per approach, independent of the city size.
 export function createJunctionControl(graph, roadNet = {}) {
   const returnBodyHalf=vehicleHalfLength({type:'car',kind:'van'});
@@ -25,9 +23,6 @@ export function createJunctionControl(graph, roadNet = {}) {
   const nearby=(x,z)=>boxGrid.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||[];
   class Pedestrians extends Map { add(v) { this.set(v, null); return this; } }
   const state = new Map(), queues = new Map(), tails = new Map(), loads = new Map();
-  const gridlock={active:new Set(),stats:{walk:0}};
-  state.gridlockLog=[];
-  const walkPairs=new WeakMap();
   const roadVehicles=new Map();
   const laneTails = new Map(), laneFronts = new Map(), occupancy = new Map(), pending = new Map(), starts = new Map();
   const lanes = (e,dir) => Math.max(1,Math.min(6,(dir ? e.traffic?.backward : e.traffic?.forward) ||
@@ -590,31 +585,8 @@ export function createJunctionControl(graph, roadNet = {}) {
     a.stopAt=blocked ? c.stop-front-.5 : Infinity;
     return blocked ? Math.sqrt(2*3.5*Math.max(0,distance)) : Infinity;
   }
-  let gridSequence=0;
-  function logGrid(kind,members,seconds,j){
-    gridlock.stats[kind]++;
-    state.gridlockLog.push({t:seconds,box:{x:j.x,z:j.z},kind,
-      ids:members.map(a=>a.audioId).sort((a,b)=>a-b),step:++gridSequence});
-    if(state.gridlockLog.length>2000)state.gridlockLog.shift();
-  }
-  function reachesWalker(a,w,seconds,seen=new Set()){
-    if(seen.has(a)||a.kill)return false;
-    seen.add(a);
-    if(a.type!=='walk'&&(a.v||0)<.1&&(a.stationary||0)>=GRIDLOCK.M1_S&&
-      a.kinematicBlocker?.type==='walk'&&(!w||a.kinematicBlocker===w))return true;
-    if(seconds<breakerAt||seconds-breakerAt>1)return false;
-    for(const b of waitGraph.get(a)||[])if(reachesWalker(b,w,seconds,seen))return true;
-    return false;
-  }
-  function safeToCross(c,agents,w) {
-    return !agents.some(a=>{
-      if(a.type==='walk'||Math.hypot(a.x-c.j.x,a.z-c.j.z)>=c.j.rad+8+a.v*4)return false;
-      const seconds=trafficNow();
-      if(!w||(a.v||0)>=.1||(a.stationary||0)<GRIDLOCK.M1_S||!reachesWalker(a,w,seconds))return true;
-      let pairs=walkPairs.get(a);if(!pairs)walkPairs.set(a,pairs=new WeakSet());
-      if(!pairs.has(w)){pairs.add(w);logGrid('walk',[a,w],seconds,c.j);}
-      return false;
-    });
+  function safeToCross(c,agents) {
+    return !agents.some(a=>a.type!=='walk' && Math.hypot(a.x-c.j.x,a.z-c.j.z)<c.j.rad+8+a.v*4);
   }
   let breakerAt=-Infinity,prepared=false;
   function prepare(agents, seconds = trafficNow()) {
@@ -652,5 +624,5 @@ export function createJunctionControl(graph, roadNet = {}) {
     }return bad;
   }
 
-  return { controls, walkControls, limit, state, closedRoundabouts, walkTurnbackBoxes, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,mergeBound,gridlock };
+  return { controls, walkControls, limit, state, closedRoundabouts, walkTurnbackBoxes, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,mergeBound };
 }
