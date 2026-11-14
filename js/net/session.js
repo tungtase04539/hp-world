@@ -393,7 +393,7 @@ export function createSession(cfg) {
     },
     // Khai / HẠ nhóm tuổi (D0-8). Máy chủ là nơi quyết định: nó lưu rồi trả account mới; client chỉ gửi nhóm.
     // Trả {ok:true, account} hoặc {ok:false, error, status, ...} (age_change_denied / age_blocked / unauthorized…).
-    async setAgeBand(ageBand) { return this.setAgeGroup(ageBand); },
+    async setAgeBand(ageBand) { return api.setAgeGroup(ageBand); },
     async setAgeGroup(ageBand) {
       const band = String(ageBand);
       let a = await ensureAccess(); check();
@@ -519,7 +519,7 @@ export function createSession(cfg) {
     if (typeof method !== 'function' || name === 'dispose' || name === 'forget') continue;
     api[name] = async (...args) => {
       if (generation !== 0) return name === 'accessToken' ? null : disposedResult();
-      try { const result = await wait(method.apply(api, args)); check(); return result; }
+      try { const result = await wait(method(...args)); check(); return result; }
       catch (error) { if (generation !== 0 || error === DISPOSED) return name === 'accessToken' ? null : disposedResult(); throw error; }
     };
   }
