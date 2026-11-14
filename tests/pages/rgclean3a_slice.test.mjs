@@ -123,6 +123,7 @@ test('RGCLEAN3a raw labels, canonical captain, hidden empty slots and real UiTex
 test('RGCLEAN3a kit raw/UiText forms share exact material and sheet identities; absent sub never mints or draws',async()=>{
  const kit=await sourceModule('js/lm/kit.js',read('js/lm/kit.js')+'\n// public API fixture');
  const source=JSON.parse(read('content/v2/ui/landmark_labels.json')),table=contentTable(source,'content/v2/ui/landmark_labels.json');
+ assert.deepEqual(source.fuel,{vi:'XĂNG DẦU',en:'PETROL AND DIESEL'},'CENTRALSTRIPF approved generic fuel sign');
  const r=recording({omitEmpty:false}),old=globalThis.document;globalThis.document=r.doc;
  try{
   for(const key of Object.keys(source))for(const lang of ['vi','en']){

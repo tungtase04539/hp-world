@@ -1,0 +1,1558 @@
+{
+  "cell_0001": {
+    "vi": "...BẢN",
+    "en": "...COPY"
+  },
+  "cell_0002": {
+    "vi": "191 CẦU ĐẤT",
+    "en": "191 CAU DAT"
+  },
+  "cell_0003": {
+    "vi": "ANH NGỮ",
+    "en": "ENGLISH CLASSES"
+  },
+  "cell_0004": {
+    "vi": "ANH NGỮ QUỐC TẾ",
+    "en": "INTERNATIONAL ENGLISH"
+  },
+  "cell_0005": {
+    "vi": "ATM",
+    "en": "ATM"
+  },
+  "cell_0006": {
+    "vi": "BAR RƯỢU",
+    "en": "WINE BAR"
+  },
+  "cell_0007": {
+    "vi": "BI-A",
+    "en": "POOL"
+  },
+  "cell_0008": {
+    "vi": "BIA",
+    "en": "BEER"
+  },
+  "cell_0009": {
+    "vi": "BIA HƠI",
+    "en": "DRAFT BEER"
+  },
+  "cell_0010": {
+    "vi": "BIA RƯỢU",
+    "en": "BEER AND WINE"
+  },
+  "cell_0011": {
+    "vi": "BIA · NƯỚC GIẢI KHÁT",
+    "en": "BEER · SOFT DRINKS"
+  },
+  "cell_0012": {
+    "vi": "BILLIARD && COFFEE",
+    "en": "BILLIARD && COFFEE"
+  },
+  "cell_0013": {
+    "vi": "BILLIARDS",
+    "en": "BILLIARDS"
+  },
+  "cell_0014": {
+    "vi": "BÁN TƯ VẤN HƯỚNG DẪN SỬ DỤNG THUỐC",
+    "en": "MEDICINE SALES AND ADVICE"
+  },
+  "cell_0015": {
+    "vi": "BÁN ĐẤT",
+    "en": "LAND FOR SALE"
+  },
+  "cell_0016": {
+    "vi": "BÁNH CUỐN NÓNG",
+    "en": "HOT STEAMED RICE ROLLS"
+  },
+  "cell_0017": {
+    "vi": "BÁNH CUỐN SƯỜN",
+    "en": "RICE ROLLS WITH PORK RIBS"
+  },
+  "cell_0018": {
+    "vi": "BÁNH MÌ",
+    "en": "VIETNAMESE BAGUETTES"
+  },
+  "cell_0019": {
+    "vi": "BÁNH ĐA CUA",
+    "en": "CRAB NOODLE SOUP"
+  },
+  "cell_0020": {
+    "vi": "BÁNH ĐA CUA 30K",
+    "en": "CRAB NOODLE SOUP 30K"
+  },
+  "cell_0021": {
+    "vi": "BÁNH ĐA CUA HẢI SẢN",
+    "en": "SEAFOOD NOODLE SOUP"
+  },
+  "cell_0022": {
+    "vi": "BÁNH ĐA CÁ RÔ ĐỒNG · XÔI CÁ · CHÁO CÁ",
+    "en": "FISH NOODLE SOUP · FISH STICKY RICE · FISH CONGEE"
+  },
+  "cell_0023": {
+    "vi": "BÁNH ĐA · BÚN · NEM CHUA",
+    "en": "NOODLES · RICE VERMICELLI · FERMENTED PORK"
+  },
+  "cell_0024": {
+    "vi": "BÉ CHĂM NGOAN",
+    "en": "GOOD LITTLE CHILDREN"
+  },
+  "cell_0025": {
+    "vi": "BÍNH",
+    "en": "BINH"
+  },
+  "cell_0026": {
+    "vi": "BÚN",
+    "en": "RICE VERMICELLI"
+  },
+  "cell_0027": {
+    "vi": "BÚN CHẢ",
+    "en": "GRILLED PORK VERMICELLI"
+  },
+  "cell_0028": {
+    "vi": "BÚN NGAN",
+    "en": "MUSCOVY DUCK VERMICELLI"
+  },
+  "cell_0029": {
+    "vi": "BẠCH ĐẰNG",
+    "en": "BACH DANG"
+  },
+  "cell_0030": {
+    "vi": "BẢNG TIN",
+    "en": "NOTICEBOARD"
+  },
+  "cell_0031": {
+    "vi": "BẢO HIỂM",
+    "en": "INSURANCE"
+  },
+  "cell_0032": {
+    "vi": "BẢO HIỂM NHÀ TƯ NHÂN",
+    "en": "PRIVATE HOME INSURANCE"
+  },
+  "cell_0033": {
+    "vi": "BẢO HIỂM SỨC KHỎE",
+    "en": "HEALTH INSURANCE"
+  },
+  "cell_0034": {
+    "vi": "BẢO HIỂM TÀU BIỂN",
+    "en": "MARINE INSURANCE"
+  },
+  "cell_0035": {
+    "vi": "BẢO HIỂM Ô TÔ",
+    "en": "CAR INSURANCE"
+  },
+  "cell_0036": {
+    "vi": "BỂ BƠI",
+    "en": "SWIMMING POOL"
+  },
+  "cell_0037": {
+    "vi": "BỂ BƠI TƯNG BỪNG KHAI TRƯƠNG",
+    "en": "SWIMMING POOL GRAND OPENING"
+  },
+  "cell_0038": {
+    "vi": "BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP",
+    "en": "VIET TIEP FRIENDSHIP HOSPITAL"
+  },
+  "cell_0039": {
+    "vi": "BỆNH VIỆN PHỤ SẢN HẢI PHÒNG",
+    "en": "HAI PHONG MATERNITY HOSPITAL"
+  },
+  "cell_0040": {
+    "vi": "BỆNH VIỆN QUỐC TẾ",
+    "en": "INTERNATIONAL HOSPITAL"
+  },
+  "cell_0041": {
+    "vi": "BỘ MÔN THỂ HÌNH",
+    "en": "BODYBUILDING DEPARTMENT"
+  },
+  "cell_0042": {
+    "vi": "BỘ PHẬN TIẾP NHẬN VÀ TRẢ KẾT QUẢ",
+    "en": "APPLICATION AND RESULTS OFFICE"
+  },
+  "cell_0043": {
+    "vi": "BỘT CANH",
+    "en": "SEASONING POWDER"
+  },
+  "cell_0044": {
+    "vi": "CAFE",
+    "en": "CAFE"
+  },
+  "cell_0045": {
+    "vi": "CH 39",
+    "en": "SHOP 39"
+  },
+  "cell_0046": {
+    "vi": "CHI CỤC THUẾ KHU VỰC HỒNG BÀNG",
+    "en": "HONG BANG REGIONAL TAX OFFICE"
+  },
+  "cell_0047": {
+    "vi": "CHI CỤC THUẾ KHU VỰC HỒNG BÀNG - AN DƯƠNG",
+    "en": "HONG BANG - AN DUONG REGIONAL TAX OFFICE"
+  },
+  "cell_0048": {
+    "vi": "CHO THUÊ 52+54",
+    "en": "52+54 FOR RENT"
+  },
+  "cell_0049": {
+    "vi": "CHO THUÊ CĂN HỘ — ワンルーム",
+    "en": "STUDIO APARTMENTS FOR RENT"
+  },
+  "cell_0050": {
+    "vi": "CHO THUÊ LOA",
+    "en": "SPEAKER RENTAL"
+  },
+  "cell_0051": {
+    "vi": "CHO THUÊ NHÀ",
+    "en": "HOUSE FOR RENT"
+  },
+  "cell_0052": {
+    "vi": "CHUYÊN BÁN BUÔN — BÁN LẺ",
+    "en": "WHOLESALE — RETAIL"
+  },
+  "cell_0053": {
+    "vi": "CHUYÊN SỬA HÀNG HIỆU",
+    "en": "DESIGNER GOODS REPAIRS"
+  },
+  "cell_0054": {
+    "vi": "CHUYỂN PHÁT NHANH",
+    "en": "EXPRESS DELIVERY"
+  },
+  "cell_0055": {
+    "vi": "CHÀO MỪNG NĂM HỌC MỚI",
+    "en": "WELCOME TO THE NEW SCHOOL YEAR"
+  },
+  "cell_0056": {
+    "vi": "CHÀO MỪNG QUỐC KHÁNH 2 · 9",
+    "en": "HAPPY NATIONAL DAY 2 · 9"
+  },
+  "cell_0057": {
+    "vi": "CHÀO MỪNG · TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HOÁ",
+    "en": "WELCOME · TOGETHER FOR A CULTURED COMMUNITY"
+  },
+  "cell_0058": {
+    "vi": "CHÀO MỪNG — CÁCH MẠNG THÁNG TÁM",
+    "en": "WELCOME — AUGUST REVOLUTION"
+  },
+  "cell_0059": {
+    "vi": "CHÀO MỪNG — KỶ NIỆM",
+    "en": "WELCOME — ANNIVERSARY"
+  },
+  "cell_0060": {
+    "vi": "CHÁO",
+    "en": "CONGEE"
+  },
+  "cell_0061": {
+    "vi": "CHÈ",
+    "en": "SWEET DESSERT SOUP"
+  },
+  "cell_0062": {
+    "vi": "CHÌA KHÓA",
+    "en": "KEYS"
+  },
+  "cell_0063": {
+    "vi": "CHĂN GA GỐI",
+    "en": "BEDDING"
+  },
+  "cell_0064": {
+    "vi": "CHĂN GA GỐI ĐỆM",
+    "en": "BEDDING AND MATTRESSES"
+  },
+  "cell_0065": {
+    "vi": "CHỢ",
+    "en": "MARKET"
+  },
+  "cell_0066": {
+    "vi": "CHỢ CON",
+    "en": "CHO CON MARKET"
+  },
+  "cell_0067": {
+    "vi": "CHỢ SẮT · ĐANG XÂY DỰNG",
+    "en": "CHO SAT MARKET · UNDER CONSTRUCTION"
+  },
+  "cell_0068": {
+    "vi": "CHỢ TAM BẠC — KÍNH CHÀO QUÝ KHÁCH",
+    "en": "TAM BAC MARKET — WELCOME"
+  },
+  "cell_0069": {
+    "vi": "CHỢ TRẦN QUANG KHẢI",
+    "en": "TRAN QUANG KHAI MARKET"
+  },
+  "cell_0070": {
+    "vi": "CUNG VĂN HÓA THANH NIÊN",
+    "en": "YOUTH CULTURAL PALACE"
+  },
+  "cell_0071": {
+    "vi": "CYBER",
+    "en": "INTERNET CAFE"
+  },
+  "cell_0072": {
+    "vi": "CÀ PHÊ",
+    "en": "COFFEE"
+  },
+  "cell_0073": {
+    "vi": "CÀ PHÊ — SINH TỐ",
+    "en": "COFFEE — SMOOTHIES"
+  },
+  "cell_0074": {
+    "vi": "CÔNG SỞ",
+    "en": "GOVERNMENT OFFICE"
+  },
+  "cell_0075": {
+    "vi": "CÔNG SỞ PHÁP CỔ",
+    "en": "HISTORIC FRENCH GOVERNMENT OFFICE"
+  },
+  "cell_0076": {
+    "vi": "CÔNG TRÌNH",
+    "en": "BUILDING WORKS"
+  },
+  "cell_0077": {
+    "vi": "CÔNG TY THAN",
+    "en": "COAL COMPANY"
+  },
+  "cell_0078": {
+    "vi": "CÔNG TY THƯƠNG MẠI — CHI NHÁNH HẢI PHÒNG",
+    "en": "TRADING COMPANY — HAI PHONG BRANCH"
+  },
+  "cell_0079": {
+    "vi": "CÔNG TY VẬN TẢI BIỂN",
+    "en": "SHIPPING COMPANY"
+  },
+  "cell_0080": {
+    "vi": "CÔNG VIÊN THỂ THAO HỒ SEN",
+    "en": "HO SEN SPORTS PARK"
+  },
+  "cell_0081": {
+    "vi": "CĐ KINH TẾ",
+    "en": "ECONOMICS COLLEGE"
+  },
+  "cell_0082": {
+    "vi": "CƠ QUAN",
+    "en": "OFFICE"
+  },
+  "cell_0083": {
+    "vi": "CƠM",
+    "en": "RICE MEALS"
+  },
+  "cell_0084": {
+    "vi": "CƠM BÌNH DÂN",
+    "en": "AFFORDABLE RICE MEALS"
+  },
+  "cell_0085": {
+    "vi": "CƠM CHÁY",
+    "en": "CRISPY RICE"
+  },
+  "cell_0086": {
+    "vi": "CƠM RANG THẬP CẨM",
+    "en": "MIXED FRIED RICE"
+  },
+  "cell_0087": {
+    "vi": "CẤM ĐỔ RÁC",
+    "en": "NO DUMPING"
+  },
+  "cell_0088": {
+    "vi": "CẤM ĐỔ RÁC — ĐẤT DỰ ÁN",
+    "en": "NO DUMPING — DEVELOPMENT SITE"
+  },
+  "cell_0089": {
+    "vi": "CẦM ĐỒ",
+    "en": "PAWNSHOP"
+  },
+  "cell_0090": {
+    "vi": "CẦM ĐỒ VAY NHANH",
+    "en": "PAWNSHOP QUICK LOANS"
+  },
+  "cell_0091": {
+    "vi": "CẦM ĐỒ — MÁY NƯỚC NÓNG — BẢO HIỂM",
+    "en": "PAWNSHOP — WATER HEATERS — INSURANCE"
+  },
+  "cell_0092": {
+    "vi": "CẦU BÍNH",
+    "en": "BINH BRIDGE"
+  },
+  "cell_0093": {
+    "vi": "CỬA HÀNG",
+    "en": "SHOP"
+  },
+  "cell_0094": {
+    "vi": "CỬA HÀNG SƠN",
+    "en": "PAINT SHOP"
+  },
+  "cell_0095": {
+    "vi": "CỬA HÀNG TIỆN LỢI",
+    "en": "CONVENIENCE STORE"
+  },
+  "cell_0096": {
+    "vi": "CỬA HÀNG TẠP HÓA",
+    "en": "GROCERY STORE"
+  },
+  "cell_0097": {
+    "vi": "CỬA XẾP",
+    "en": "FOLDING GATES"
+  },
+  "cell_0098": {
+    "vi": "DÂN CHỦ",
+    "en": "DEMOCRACY"
+  },
+  "cell_0099": {
+    "vi": "DẦU NHỚT",
+    "en": "LUBRICANTS"
+  },
+  "cell_0100": {
+    "vi": "DỊCH THUẬT",
+    "en": "TRANSLATION"
+  },
+  "cell_0101": {
+    "vi": "DỊCH VỤ TÀI CHÍNH",
+    "en": "FINANCIAL SERVICES"
+  },
+  "cell_0102": {
+    "vi": "DỊCH VỤ Ô TÔ",
+    "en": "CAR SERVICES"
+  },
+  "cell_0103": {
+    "vi": "DỤNG CỤ Y TẾ",
+    "en": "MEDICAL SUPPLIES"
+  },
+  "cell_0104": {
+    "vi": "DỤNG CỤ Y TẾ — MÁY ĐO HUYẾT ÁP",
+    "en": "MEDICAL SUPPLIES — BLOOD PRESSURE MONITORS"
+  },
+  "cell_0105": {
+    "vi": "FOTOCOPY — IN MÀU",
+    "en": "PHOTOCOPYING — COLOUR PRINTING"
+  },
+  "cell_0106": {
+    "vi": "GALLERY · TRANH SƠN DẦU",
+    "en": "GALLERY · OIL PAINTINGS"
+  },
+  "cell_0107": {
+    "vi": "GARA Ô TÔ",
+    "en": "CAR GARAGE"
+  },
+  "cell_0108": {
+    "vi": "GIA DỤNG",
+    "en": "HOUSEHOLD GOODS"
+  },
+  "cell_0109": {
+    "vi": "GIÀY DÉP",
+    "en": "FOOTWEAR"
+  },
+  "cell_0110": {
+    "vi": "GIÒ CHẢ NEM CHUA",
+    "en": "PORK SAUSAGE AND FERMENTED PORK"
+  },
+  "cell_0111": {
+    "vi": "GIẢI KHÁT",
+    "en": "REFRESHMENTS"
+  },
+  "cell_0112": {
+    "vi": "GÀ RÁN",
+    "en": "FRIED CHICKEN"
+  },
+  "cell_0113": {
+    "vi": "GẠO",
+    "en": "RICE"
+  },
+  "cell_0114": {
+    "vi": "GỐM SỨ",
+    "en": "CERAMICS"
+  },
+  "cell_0115": {
+    "vi": "HAI PHONG CITY GUEST HOUSE",
+    "en": "HAI PHONG CITY GUEST HOUSE"
+  },
+  "cell_0116": {
+    "vi": "HAIR SALON",
+    "en": "HAIR SALON"
+  },
+  "cell_0117": {
+    "vi": "HCDC",
+    "en": "HCDC"
+  },
+  "cell_0118": {
+    "vi": "HIỆU SÁCH · VÉ MÁY BAY",
+    "en": "BOOKSHOP · AIR TICKETS"
+  },
+  "cell_0119": {
+    "vi": "HOA QUẢ",
+    "en": "FRUIT"
+  },
+  "cell_0120": {
+    "vi": "HOA TƯƠI",
+    "en": "FRESH FLOWERS"
+  },
+  "cell_0121": {
+    "vi": "HOTEL",
+    "en": "HOTEL"
+  },
+  "cell_0122": {
+    "vi": "HOÀNG VĂN THỤ",
+    "en": "HOANG VAN THU"
+  },
+  "cell_0123": {
+    "vi": "HÀNG KHÔ",
+    "en": "DRY GOODS"
+  },
+  "cell_0124": {
+    "vi": "HÀNG XÁCH TAY",
+    "en": "PERSONALLY IMPORTED GOODS"
+  },
+  "cell_0125": {
+    "vi": "HÙNG VƯƠNG",
+    "en": "HUNG VUONG"
+  },
+  "cell_0126": {
+    "vi": "HẢI PHÒNG",
+    "en": "HAI PHONG"
+  },
+  "cell_0127": {
+    "vi": "HẢI PHÒNG XANH — SẠCH — ĐẸP",
+    "en": "A GREEN — CLEAN — BEAUTIFUL HAI PHONG"
+  },
+  "cell_0128": {
+    "vi": "HẢI SẢN",
+    "en": "SEAFOOD"
+  },
+  "cell_0129": {
+    "vi": "HẢI SẢN KHÔ",
+    "en": "DRIED SEAFOOD"
+  },
+  "cell_0130": {
+    "vi": "HỆ THỐNG ANH NGỮ QUỐC TẾ",
+    "en": "INTERNATIONAL ENGLISH CENTRES"
+  },
+  "cell_0131": {
+    "vi": "HỒ SEN",
+    "en": "HO SEN"
+  },
+  "cell_0132": {
+    "vi": "HỒNG BÀNG",
+    "en": "HONG BANG"
+  },
+  "cell_0133": {
+    "vi": "HỘI CHỮ THẬP ĐỎ",
+    "en": "RED CROSS"
+  },
+  "cell_0134": {
+    "vi": "IN ẤN",
+    "en": "PRINTING"
+  },
+  "cell_0135": {
+    "vi": "KARAOKE",
+    "en": "KARAOKE"
+  },
+  "cell_0136": {
+    "vi": "KEM",
+    "en": "ICE CREAM"
+  },
+  "cell_0137": {
+    "vi": "KEM & TRÀ SỮA",
+    "en": "ICE CREAM & MILK TEA"
+  },
+  "cell_0138": {
+    "vi": "KEM TRÁI DỪA",
+    "en": "COCONUT ICE CREAM"
+  },
+  "cell_0139": {
+    "vi": "KHU DÂN CƯ 30 CÁT CỤT",
+    "en": "30 CAT CUT RESIDENTIAL AREA"
+  },
+  "cell_0140": {
+    "vi": "KHU DÂN CƯ 30 Cát Cụt",
+    "en": "30 Cat Cut RESIDENTIAL AREA"
+  },
+  "cell_0141": {
+    "vi": "KHU KHÁM BỆNH THEO YÊU CẦU",
+    "en": "ON-DEMAND MEDICAL CLINIC"
+  },
+  "cell_0142": {
+    "vi": "KHU KHÁM BỆNH — BV PHỤ SẢN",
+    "en": "OUTPATIENT CLINIC — MATERNITY HOSPITAL"
+  },
+  "cell_0143": {
+    "vi": "KHÁCH SẠN",
+    "en": "HOTEL"
+  },
+  "cell_0144": {
+    "vi": "KHÔNG ĐỂ XE Ở ĐÂY",
+    "en": "NO PARKING HERE"
+  },
+  "cell_0145": {
+    "vi": "KÍNH MẮT",
+    "en": "EYEWEAR"
+  },
+  "cell_0146": {
+    "vi": "KÍNH THỜI TRANG — KÍNH THUỐC",
+    "en": "FASHION EYEWEAR — PRESCRIPTION GLASSES"
+  },
+  "cell_0147": {
+    "vi": "LOUNGE",
+    "en": "LOUNGE"
+  },
+  "cell_0148": {
+    "vi": "LÃI SUẤT HẤP DẪN",
+    "en": "ATTRACTIVE INTEREST RATES"
+  },
+  "cell_0149": {
+    "vi": "LÊ HỒNG PHONG",
+    "en": "LE HONG PHONG"
+  },
+  "cell_0150": {
+    "vi": "LÊ LAI",
+    "en": "LE LAI"
+  },
+  "cell_0151": {
+    "vi": "LÊ QUANG ĐẠO",
+    "en": "LE QUANG DAO"
+  },
+  "cell_0152": {
+    "vi": "LÊ THÁNH TÔNG",
+    "en": "LE THANH TONG"
+  },
+  "cell_0153": {
+    "vi": "LẠCH TRAY",
+    "en": "LACH TRAY"
+  },
+  "cell_0154": {
+    "vi": "LẨU",
+    "en": "HOT POT"
+  },
+  "cell_0155": {
+    "vi": "LẨU & ẨM THỰC THÁI",
+    "en": "HOT POT & THAI CUISINE"
+  },
+  "cell_0156": {
+    "vi": "LỐP XE",
+    "en": "TYRES"
+  },
+  "cell_0157": {
+    "vi": "MAY ĐO",
+    "en": "TAILORING"
+  },
+  "cell_0158": {
+    "vi": "MURAL NHIỆT ĐỚI",
+    "en": "TROPICAL MURAL"
+  },
+  "cell_0159": {
+    "vi": "MÁNG NƯỚC",
+    "en": "GUTTER"
+  },
+  "cell_0160": {
+    "vi": "MÁY CHAI",
+    "en": "MAY CHAI"
+  },
+  "cell_0161": {
+    "vi": "MÁY LỌC NƯỚC",
+    "en": "WATER FILTERS"
+  },
+  "cell_0162": {
+    "vi": "MÁY TRỢ THÍNH",
+    "en": "HEARING AIDS"
+  },
+  "cell_0163": {
+    "vi": "MÁY TÍNH",
+    "en": "COMPUTERS"
+  },
+  "cell_0164": {
+    "vi": "MÌ ĂN LIỀN",
+    "en": "INSTANT NOODLES"
+  },
+  "cell_0165": {
+    "vi": "MẦM NON · tranh cổ tích",
+    "en": "PRESCHOOL · fairy-tale pictures"
+  },
+  "cell_0166": {
+    "vi": "MẮT KÍNH",
+    "en": "EYEGLASSES"
+  },
+  "cell_0167": {
+    "vi": "MẸ & BÉ",
+    "en": "MOTHER & BABY"
+  },
+  "cell_0168": {
+    "vi": "MỚI",
+    "en": "NEW"
+  },
+  "cell_0169": {
+    "vi": "MỪNG ĐẢNG MỪNG XUÂN",
+    "en": "CELEBRATE THE PARTY AND SPRING"
+  },
+  "cell_0170": {
+    "vi": "MỪNG ĐẢNG · MỪNG XUÂN · MỪNG ĐẤT NƯỚC ĐỔI MỚI",
+    "en": "CELEBRATE THE PARTY · SPRING · NATIONAL RENEWAL"
+  },
+  "cell_0171": {
+    "vi": "MỸ PHẨM",
+    "en": "COSMETICS"
+  },
+  "cell_0172": {
+    "vi": "MỸ PHẨM - SPA",
+    "en": "COSMETICS - SPA"
+  },
+  "cell_0173": {
+    "vi": "MỸ PHẨM — CHI NHÁNH HẢI PHÒNG",
+    "en": "COSMETICS — HAI PHONG BRANCH"
+  },
+  "cell_0174": {
+    "vi": "NAIL",
+    "en": "NAILS"
+  },
+  "cell_0175": {
+    "vi": "NAILS SUPPLY",
+    "en": "NAILS SUPPLY"
+  },
+  "cell_0176": {
+    "vi": "NEM CHUA",
+    "en": "FERMENTED PORK"
+  },
+  "cell_0177": {
+    "vi": "NGUYỄN VĂN LINH",
+    "en": "NGUYEN VAN LINH"
+  },
+  "cell_0178": {
+    "vi": "NGUYỄN ĐỨC CẢNH",
+    "en": "NGUYEN DUC CANH"
+  },
+  "cell_0179": {
+    "vi": "NGÂN HÀNG",
+    "en": "BANK"
+  },
+  "cell_0180": {
+    "vi": "NGÂN HÀNG — ATM",
+    "en": "BANK — ATM"
+  },
+  "cell_0181": {
+    "vi": "NGÂN HÀNG — CHI NHÁNH HẢI PHÒNG",
+    "en": "BANK — HAI PHONG BRANCH"
+  },
+  "cell_0182": {
+    "vi": "NGÂN HÀNG — CN HẢI PHÒNG",
+    "en": "BANK — HAI PHONG BRANCH"
+  },
+  "cell_0183": {
+    "vi": "NGÔ QUYỀN",
+    "en": "NGO QUYEN"
+  },
+  "cell_0184": {
+    "vi": "NGÕ 125",
+    "en": "ALLEY 125"
+  },
+  "cell_0185": {
+    "vi": "NGÕ 12B ĐƯỜNG HÀNG KÊNH",
+    "en": "ALLEY 12B HANG KENH STREET"
+  },
+  "cell_0186": {
+    "vi": "NGÕ 85",
+    "en": "ALLEY 85"
+  },
+  "cell_0187": {
+    "vi": "NHA KHOA",
+    "en": "DENTAL CLINIC"
+  },
+  "cell_0188": {
+    "vi": "NHÀ 114A",
+    "en": "HOUSE 114A"
+  },
+  "cell_0189": {
+    "vi": "NHÀ 132",
+    "en": "HOUSE 132"
+  },
+  "cell_0190": {
+    "vi": "NHÀ HÀNG",
+    "en": "RESTAURANT"
+  },
+  "cell_0191": {
+    "vi": "NHÀ HÀNG HẢI SẢN",
+    "en": "SEAFOOD RESTAURANT"
+  },
+  "cell_0192": {
+    "vi": "NHÀ KHÁCH THÀNH PHỐ",
+    "en": "CITY GUEST HOUSE"
+  },
+  "cell_0193": {
+    "vi": "NHÀ MAY ÁO DÀI",
+    "en": "AO DAI TAILOR"
+  },
+  "cell_0194": {
+    "vi": "NHÀ NGHỈ",
+    "en": "GUEST HOUSE"
+  },
+  "cell_0195": {
+    "vi": "NHÀ PHÂN PHỐI",
+    "en": "DISTRIBUTOR"
+  },
+  "cell_0196": {
+    "vi": "NHÀ SÁCH",
+    "en": "BOOKSHOP"
+  },
+  "cell_0197": {
+    "vi": "NHÀ SÁCH — VĂN HÓA PHẨM",
+    "en": "BOOKSHOP — CULTURAL GOODS"
+  },
+  "cell_0198": {
+    "vi": "NHÀ THUỐC",
+    "en": "PHARMACY"
+  },
+  "cell_0199": {
+    "vi": "NHÀ THẦU XÂY DỰNG",
+    "en": "BUILDING CONTRACTOR"
+  },
+  "cell_0200": {
+    "vi": "NHÀ VĂN HÓA QUẬN LÊ CHÂN",
+    "en": "LE CHAN DISTRICT CULTURAL CENTRE"
+  },
+  "cell_0201": {
+    "vi": "NHÂN SÂM - LINH CHI HÀN QUỐC",
+    "en": "KOREAN GINSENG - REISHI"
+  },
+  "cell_0202": {
+    "vi": "NHÔM KÍNH",
+    "en": "ALUMINIUM AND GLASS"
+  },
+  "cell_0203": {
+    "vi": "Ngõ 20 Cát Cụt",
+    "en": "Alley 20 Cat Cut"
+  },
+  "cell_0204": {
+    "vi": "Ngõ 326 HAI BÀ TRƯNG",
+    "en": "Alley 326 HAI BA TRUNG"
+  },
+  "cell_0205": {
+    "vi": "NƠI TRAO YÊU THƯƠNG — KHƠI NGUỒN TRÍ TUỆ",
+    "en": "SHARING LOVE — INSPIRING WISDOM"
+  },
+  "cell_0206": {
+    "vi": "NƯỚC MẮM",
+    "en": "FISH SAUCE"
+  },
+  "cell_0207": {
+    "vi": "NỘI THẤT",
+    "en": "FURNITURE"
+  },
+  "cell_0208": {
+    "vi": "NỮ TƯỚNG LÊ CHÂN",
+    "en": "GENERAL LE CHAN"
+  },
+  "cell_0209": {
+    "vi": "ONLINE",
+    "en": "ONLINE"
+  },
+  "cell_0210": {
+    "vi": "PHÒNG KHÁM",
+    "en": "CLINIC"
+  },
+  "cell_0211": {
+    "vi": "PHÒNG KHÁM CHUYÊN KHOA NHI",
+    "en": "PAEDIATRIC CLINIC"
+  },
+  "cell_0212": {
+    "vi": "PHÒNG KHÁM MẮT · DA LIỄU",
+    "en": "EYE · DERMATOLOGY CLINIC"
+  },
+  "cell_0213": {
+    "vi": "PHÒNG KHÁM MẮT — RĂNG HÀM MẶT",
+    "en": "EYE — DENTAL CLINIC"
+  },
+  "cell_0214": {
+    "vi": "PHÒNG KHÁM ĐA KHOA",
+    "en": "GENERAL CLINIC"
+  },
+  "cell_0215": {
+    "vi": "PHÒNG KHÁM ĐA KHOA QUỐC TẾ",
+    "en": "INTERNATIONAL GENERAL CLINIC"
+  },
+  "cell_0216": {
+    "vi": "PHỐ THẾ LỮ",
+    "en": "THE LU STREET"
+  },
+  "cell_0217": {
+    "vi": "PHỞ",
+    "en": "PHO"
+  },
+  "cell_0218": {
+    "vi": "PHỞ BÒ ĂN LIỀN",
+    "en": "INSTANT BEEF PHO"
+  },
+  "cell_0219": {
+    "vi": "PHỞ • BÚN",
+    "en": "PHO • RICE VERMICELLI"
+  },
+  "cell_0220": {
+    "vi": "PHỤ KIỆN",
+    "en": "ACCESSORIES"
+  },
+  "cell_0221": {
+    "vi": "PHỤC VỤ HIẾU HỶ",
+    "en": "WEDDING AND FUNERAL SERVICES"
+  },
+  "cell_0222": {
+    "vi": "PIZZA",
+    "en": "PIZZA"
+  },
+  "cell_0223": {
+    "vi": "QUÁN HOA TƯƠI",
+    "en": "FRESH FLOWER STALL"
+  },
+  "cell_0224": {
+    "vi": "QUÁN NƯỚNG",
+    "en": "GRILL RESTAURANT"
+  },
+  "cell_0225": {
+    "vi": "QUÁN ĂN",
+    "en": "EATERY"
+  },
+  "cell_0226": {
+    "vi": "R Ạ P   C H I Ế U   P H I M",
+    "en": "C I N E M A"
+  },
+  "cell_0227": {
+    "vi": "RAU CỦ QUẢ",
+    "en": "VEGETABLES AND FRUIT"
+  },
+  "cell_0228": {
+    "vi": "SALE OFF",
+    "en": "SALE OFF"
+  },
+  "cell_0229": {
+    "vi": "SALON",
+    "en": "SALON"
+  },
+  "cell_0230": {
+    "vi": "SALON TÓC",
+    "en": "HAIR SALON"
+  },
+  "cell_0231": {
+    "vi": "SALON Ô TÔ HP",
+    "en": "HAI PHONG CAR SHOWROOM"
+  },
+  "cell_0232": {
+    "vi": "SHOP",
+    "en": "SHOP"
+  },
+  "cell_0233": {
+    "vi": "SHOWROOM",
+    "en": "SHOWROOM"
+  },
+  "cell_0234": {
+    "vi": "SIM",
+    "en": "SIM CARDS"
+  },
+  "cell_0235": {
+    "vi": "SIÊU THỊ",
+    "en": "SUPERMARKET"
+  },
+  "cell_0236": {
+    "vi": "SNACK",
+    "en": "SNACK"
+  },
+  "cell_0237": {
+    "vi": "SPORTS",
+    "en": "SPORTS"
+  },
+  "cell_0238": {
+    "vi": "SÁCH GIÁO KHOA",
+    "en": "SCHOOL TEXTBOOKS"
+  },
+  "cell_0239": {
+    "vi": "SÂN VẬN ĐỘNG LẠCH TRAY",
+    "en": "LACH TRAY STADIUM"
+  },
+  "cell_0240": {
+    "vi": "SÚP ỚT",
+    "en": "CHILLI SOUP"
+  },
+  "cell_0241": {
+    "vi": "SƠN CHỐNG THẤM",
+    "en": "WATERPROOF PAINT"
+  },
+  "cell_0242": {
+    "vi": "SỐ 2 HOÀNG VĂN THỤ - HẢI PHÒNG",
+    "en": "2 HOANG VAN THU - HAI PHONG"
+  },
+  "cell_0243": {
+    "vi": "SỐ 218",
+    "en": "NO. 218"
+  },
+  "cell_0244": {
+    "vi": "SỐ 220",
+    "en": "NO. 220"
+  },
+  "cell_0245": {
+    "vi": "SỐ 234",
+    "en": "NO. 234"
+  },
+  "cell_0246": {
+    "vi": "SỐNG VÀ LÀM VIỆC THEO HIẾN PHÁP VÀ PHÁP LUẬT",
+    "en": "LIVE AND WORK ACCORDING TO THE CONSTITUTION AND LAW"
+  },
+  "cell_0247": {
+    "vi": "SỐNG VÀ LÀM VIỆC THEO PHÁP LUẬT",
+    "en": "LIVE AND WORK ACCORDING TO THE LAW"
+  },
+  "cell_0248": {
+    "vi": "SỐT VANG",
+    "en": "BEEF IN WINE SAUCE"
+  },
+  "cell_0249": {
+    "vi": "SỞ TƯ PHÁP TP HẢI PHÒNG",
+    "en": "HAI PHONG DEPARTMENT OF JUSTICE"
+  },
+  "cell_0250": {
+    "vi": "SỞ VH&TT — TT VĂN HÓA TP HẢI PHÒNG",
+    "en": "DEPARTMENT OF CULTURE & SPORTS — HAI PHONG CULTURAL CENTRE"
+  },
+  "cell_0251": {
+    "vi": "SỞ VĂN HÓA VÀ THỂ THAO",
+    "en": "DEPARTMENT OF CULTURE AND SPORTS"
+  },
+  "cell_0252": {
+    "vi": "SỞ XÂY DỰNG HP",
+    "en": "HAI PHONG DEPARTMENT OF CONSTRUCTION"
+  },
+  "cell_0253": {
+    "vi": "SỬA CHỮA",
+    "en": "REPAIRS"
+  },
+  "cell_0254": {
+    "vi": "SỬA XE",
+    "en": "VEHICLE REPAIRS"
+  },
+  "cell_0255": {
+    "vi": "TAM BẠC",
+    "en": "TAM BAC"
+  },
+  "cell_0256": {
+    "vi": "TH NGUYỄN VĂN TỐ",
+    "en": "NGUYEN VAN TO PRIMARY SCHOOL"
+  },
+  "cell_0259": {
+    "vi": "THI ĐUA DẠY TỐT",
+    "en": "STRIVE FOR GOOD TEACHING"
+  },
+  "cell_0260": {
+    "vi": "THIẾT BỊ NHÀ BẾP",
+    "en": "KITCHEN EQUIPMENT"
+  },
+  "cell_0261": {
+    "vi": "THIẾT BỊ Y TẾ",
+    "en": "MEDICAL EQUIPMENT"
+  },
+  "cell_0262": {
+    "vi": "THIẾT BỊ ĐIỆN CÁC LOẠI",
+    "en": "ELECTRICAL EQUIPMENT"
+  },
+  "cell_0263": {
+    "vi": "THPT LƯƠNG KHÁNH THIỆN — SỞ GD&ĐT HP",
+    "en": "LUONG KHANH THIEN HIGH SCHOOL — HAI PHONG EDUCATION DEPARTMENT"
+  },
+  "cell_0264": {
+    "vi": "THÀNH PHỐ HOA PHƯỢNG ĐỎ",
+    "en": "CITY OF RED FLAMBOYANT FLOWERS"
+  },
+  "cell_0265": {
+    "vi": "THÁNG",
+    "en": "MONTH"
+  },
+  "cell_0266": {
+    "vi": "THƯ VIỆN SÁCH ĐỌC MIỄN PHÍ · UBND phường",
+    "en": "FREE READING LIBRARY · WARD PEOPLE'S COMMITTEE"
+  },
+  "cell_0267": {
+    "vi": "THẨM MỸ VIỆN",
+    "en": "BEAUTY CLINIC"
+  },
+  "cell_0268": {
+    "vi": "THỂ THAO",
+    "en": "SPORTS"
+  },
+  "cell_0269": {
+    "vi": "THỜI TRANG",
+    "en": "FASHION"
+  },
+  "cell_0270": {
+    "vi": "THỜI TRANG NAM",
+    "en": "MEN'S FASHION"
+  },
+  "cell_0271": {
+    "vi": "THỜI TRANG NỮ",
+    "en": "WOMEN'S FASHION"
+  },
+  "cell_0272": {
+    "vi": "THỜI TRANG THỂ THAO",
+    "en": "SPORTSWEAR"
+  },
+  "cell_0273": {
+    "vi": "THỜI TRANG · MẮT KÍNH · LÊ LỢI",
+    "en": "FASHION · EYEWEAR · LE LOI"
+  },
+  "cell_0274": {
+    "vi": "THỪA PHÁT LẠI",
+    "en": "BAILIFF"
+  },
+  "cell_0275": {
+    "vi": "THỰC HIỆN TỐT LUẬT PHÒNG CHÁY CHỮA CHÁY",
+    "en": "FOLLOW FIRE SAFETY REGULATIONS"
+  },
+  "cell_0276": {
+    "vi": "THỰC PHẨM TƯƠI",
+    "en": "FRESH FOOD"
+  },
+  "cell_0277": {
+    "vi": "TIN TỨC PHƯỜNG",
+    "en": "WARD NEWS"
+  },
+  "cell_0278": {
+    "vi": "TIỆM BÁNH",
+    "en": "BAKERY"
+  },
+  "cell_0279": {
+    "vi": "TIỆM VÀNG",
+    "en": "GOLD SHOP"
+  },
+  "cell_0280": {
+    "vi": "TIỆM VÀNG — KIM HOÀN",
+    "en": "GOLD SHOP — JEWELLERY"
+  },
+  "cell_0281": {
+    "vi": "TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA",
+    "en": "TOGETHER FOR A CULTURED COMMUNITY"
+  },
+  "cell_0282": {
+    "vi": "TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA, ĐÔ THỊ VĂN MINH",
+    "en": "TOGETHER FOR A CULTURED COMMUNITY AND CIVILISED CITY"
+  },
+  "cell_0283": {
+    "vi": "TRANG SỨC",
+    "en": "JEWELLERY"
+  },
+  "cell_0284": {
+    "vi": "TRIỂN LÃM — MỸ THUẬT",
+    "en": "EXHIBITION — FINE ARTS"
+  },
+  "cell_0285": {
+    "vi": "TRUNG TÂM DA LIỄU HẢI PHÒNG",
+    "en": "HAI PHONG DERMATOLOGY CENTRE"
+  },
+  "cell_0286": {
+    "vi": "TRUNG TÂM DỊCH VỤ MÔI TRƯỜNG",
+    "en": "ENVIRONMENTAL SERVICES CENTRE"
+  },
+  "cell_0287": {
+    "vi": "TRUNG TÂM NGOẠI NGỮ",
+    "en": "LANGUAGE CENTRE"
+  },
+  "cell_0288": {
+    "vi": "TRUNG TÂM PHÂN PHỐI ĐIỆN THOẠI — MÁY TÍNH BẢNG — LAPTOP — TAI NGHE",
+    "en": "PHONE — TABLET — LAPTOP — HEADPHONE DISTRIBUTION CENTRE"
+  },
+  "cell_0289": {
+    "vi": "TRUNG TÂM Y TẾ QUẬN HỒNG BÀNG",
+    "en": "HONG BANG DISTRICT HEALTH CENTRE"
+  },
+  "cell_0290": {
+    "vi": "TRÀ",
+    "en": "TEA"
+  },
+  "cell_0291": {
+    "vi": "TRÀ & BAR",
+    "en": "TEA & BAR"
+  },
+  "cell_0292": {
+    "vi": "TRÀ SỮA",
+    "en": "MILK TEA"
+  },
+  "cell_0293": {
+    "vi": "TRÀ THÁI · TRÀ SỮA",
+    "en": "THAI TEA · MILK TEA"
+  },
+  "cell_0294": {
+    "vi": "TRÁI CÂY",
+    "en": "FRUIT"
+  },
+  "cell_0295": {
+    "vi": "TRÁI CÂY NHẬP KHẨU",
+    "en": "IMPORTED FRUIT"
+  },
+  "cell_0296": {
+    "vi": "TRƯỜNG MẦM NON",
+    "en": "PRESCHOOL"
+  },
+  "cell_0297": {
+    "vi": "TRƯỜNG MẦM NON HOÀNG VĂN THỤ",
+    "en": "HOANG VAN THU PRESCHOOL"
+  },
+  "cell_0298": {
+    "vi": "TRƯỜNG MẦM NON HẠ LÝ",
+    "en": "HA LY PRESCHOOL"
+  },
+  "cell_0299": {
+    "vi": "TRƯỜNG MẦM NON SAO SÁNG",
+    "en": "SAO SANG PRESCHOOL"
+  },
+  "cell_0300": {
+    "vi": "TRƯỜNG THCS TRẦN VĂN ƠN",
+    "en": "TRAN VAN ON SECONDARY SCHOOL"
+  },
+  "cell_0301": {
+    "vi": "TRƯỜNG THPT LÊ HỒNG PHONG",
+    "en": "LE HONG PHONG HIGH SCHOOL"
+  },
+  "cell_0302": {
+    "vi": "TRƯỜNG TIỂU HỌC NGUYỄN TRI PHƯƠNG",
+    "en": "NGUYEN TRI PHUONG PRIMARY SCHOOL"
+  },
+  "cell_0303": {
+    "vi": "TRƯỜNG TIỂU HỌC TRẦN VĂN ƠN",
+    "en": "TRAN VAN ON PRIMARY SCHOOL"
+  },
+  "cell_0304": {
+    "vi": "TRƯỜNG TIỂU HỌC ĐINH TIÊN HOÀNG",
+    "en": "DINH TIEN HOANG PRIMARY SCHOOL"
+  },
+  "cell_0305": {
+    "vi": "TRẠM Y TẾ PHƯỜNG HẠ LÝ",
+    "en": "HA LY WARD HEALTH STATION"
+  },
+  "cell_0306": {
+    "vi": "TRẦN KIÊN",
+    "en": "TRAN KIEN"
+  },
+  "cell_0307": {
+    "vi": "TRẦN NGUYÊN HÃN",
+    "en": "TRAN NGUYEN HAN"
+  },
+  "cell_0308": {
+    "vi": "TRẦN PHÚ",
+    "en": "TRAN PHU"
+  },
+  "cell_0309": {
+    "vi": "TRỤ SỞ CÁC ĐƠN VỊ",
+    "en": "ORGANISATION OFFICES"
+  },
+  "cell_0310": {
+    "vi": "TRỤ SỞ ĐẢNG UỶ · HĐND · UBND PHƯỜNG LÊ LỢI",
+    "en": "LE LOI WARD PARTY COMMITTEE · PEOPLE'S COUNCIL · PEOPLE'S COMMITTEE"
+  },
+  "cell_0311": {
+    "vi": "TT BỒI DƯỠNG KIẾN THỨC",
+    "en": "CONTINUING EDUCATION CENTRE"
+  },
+  "cell_0312": {
+    "vi": "TT KIỂM SOÁT BỆNH TẬT TP HẢI PHÒNG · 17A",
+    "en": "HAI PHONG CENTRE FOR DISEASE CONTROL · 17A"
+  },
+  "cell_0313": {
+    "vi": "TT Y TẾ Q. HỒNG BÀNG",
+    "en": "HONG BANG DISTRICT HEALTH CENTRE"
+  },
+  "cell_0314": {
+    "vi": "TTYT · KHOA ATVSTP",
+    "en": "HEALTH CENTRE · FOOD SAFETY DEPARTMENT"
+  },
+  "cell_0315": {
+    "vi": "TUỔI TRẺ KHỐI DOANH NGHIỆP",
+    "en": "ENTERPRISE YOUTH"
+  },
+  "cell_0316": {
+    "vi": "TÍCH CỰC THAM GIA PHONG TRÀO TOÀN DÂN PHÒNG CHÁY VÀ CHỮA CHÁY",
+    "en": "ACTIVELY JOIN THE COMMUNITY FIRE PREVENTION AND FIREFIGHTING MOVEMENT"
+  },
+  "cell_0317": {
+    "vi": "TÒA NHÀ THƯƠNG MẠI",
+    "en": "COMMERCIAL BUILDING"
+  },
+  "cell_0318": {
+    "vi": "TÓC NAM",
+    "en": "MEN'S HAIRCUTS"
+  },
+  "cell_0319": {
+    "vi": "TÔ HIỆU",
+    "en": "TO HIEU"
+  },
+  "cell_0320": {
+    "vi": "TÔN ĐỨC THẮNG",
+    "en": "TON DUC THANG"
+  },
+  "cell_0321": {
+    "vi": "TÚI XÁCH",
+    "en": "HANDBAGS"
+  },
+  "cell_0322": {
+    "vi": "TẠP HÓA",
+    "en": "GROCERIES"
+  },
+  "cell_0323": {
+    "vi": "TẠP HÓA – MINIMART",
+    "en": "GROCERIES – MINIMART"
+  },
+  "cell_0324": {
+    "vi": "TỔ DÂN PHỐ VĂN HÓA SỐ 8",
+    "en": "CULTURED RESIDENTIAL GROUP NO. 8"
+  },
+  "cell_0325": {
+    "vi": "TỰ LÁI — GIÁ 400-600 NGHÌN/NGÀY",
+    "en": "SELF-DRIVE — 400-600 THOUSAND/DAY"
+  },
+  "cell_0326": {
+    "vi": "UBND PHƯỜNG",
+    "en": "WARD PEOPLE'S COMMITTEE"
+  },
+  "cell_0327": {
+    "vi": "UBND PHƯỜNG AN BIÊN",
+    "en": "AN BIEN WARD PEOPLE'S COMMITTEE"
+  },
+  "cell_0328": {
+    "vi": "UBND PHƯỜNG AN BIÊN · Cát Cụt",
+    "en": "AN BIEN WARD PEOPLE'S COMMITTEE · Cat Cut"
+  },
+  "cell_0329": {
+    "vi": "UBND PHƯỜNG CÁT DÀI — TỔ DÂN PHỐ SỐ 3-5-8",
+    "en": "CAT DAI WARD PEOPLE'S COMMITTEE — RESIDENTIAL GROUPS 3-5-8"
+  },
+  "cell_0330": {
+    "vi": "UY TÍN • AN TOÀN • HIỆU QUẢ",
+    "en": "RELIABLE • SAFE • EFFECTIVE"
+  },
+  "cell_0331": {
+    "vi": "V Ậ N   T Ả I   B I Ể N",
+    "en": "S E A   T R A N S P O R T"
+  },
+  "cell_0332": {
+    "vi": "VIỄN THÔNG",
+    "en": "TELECOMMUNICATIONS"
+  },
+  "cell_0333": {
+    "vi": "VIỄN THÔNG — DI ĐỘNG",
+    "en": "TELECOMMUNICATIONS — MOBILE"
+  },
+  "cell_0334": {
+    "vi": "VIỆN NGHIÊN CỨU DA - GIÀY",
+    "en": "LEATHER AND FOOTWEAR RESEARCH INSTITUTE"
+  },
+  "cell_0335": {
+    "vi": "VIỆT NAM TIẾN LÊN",
+    "en": "VIET NAM MOVES FORWARD"
+  },
+  "cell_0336": {
+    "vi": "VÀNG 9999",
+    "en": "9999 GOLD"
+  },
+  "cell_0337": {
+    "vi": "VÀNG BẠC",
+    "en": "GOLD AND SILVER"
+  },
+  "cell_0338": {
+    "vi": "VÌ LỢI ÍCH MƯỜI NĂM THÌ PHẢI TRỒNG CÂY — VÌ LỢI ÍCH TRĂM NĂM THÌ PHẢI TRỒNG NGƯỜI",
+    "en": "FOR TEN YEARS, GROW TREES — FOR A HUNDRED YEARS, EDUCATE PEOPLE"
+  },
+  "cell_0339": {
+    "vi": "VÌ LỢI ÍCH TRĂM NĂM PHẢI TRỒNG NGƯỜI",
+    "en": "FOR A HUNDRED YEARS, EDUCATE PEOPLE"
+  },
+  "cell_0340": {
+    "vi": "VĂN PHÒNG CHO THUÊ",
+    "en": "OFFICES FOR RENT"
+  },
+  "cell_0341": {
+    "vi": "VĂN PHÒNG CÔNG TY",
+    "en": "COMPANY OFFICE"
+  },
+  "cell_0342": {
+    "vi": "VĂN PHÒNG ĐẠI DIỆN",
+    "en": "REPRESENTATIVE OFFICE"
+  },
+  "cell_0343": {
+    "vi": "VẬN CHUYỂN",
+    "en": "TRANSPORT"
+  },
+  "cell_0344": {
+    "vi": "VẬN CHUYỂN HÀNG HÓA HP — HÀ NỘI",
+    "en": "HAI PHONG — HA NOI FREIGHT TRANSPORT"
+  },
+  "cell_0345": {
+    "vi": "VẬN TẢI",
+    "en": "TRANSPORT"
+  },
+  "cell_0346": {
+    "vi": "VẬT LIỆU XÂY DỰNG",
+    "en": "BUILDING MATERIALS"
+  },
+  "cell_0347": {
+    "vi": "XE GA XE SỐ",
+    "en": "SCOOTERS AND GEARED MOTORBIKES"
+  },
+  "cell_0348": {
+    "vi": "XE MÁY",
+    "en": "MOTORBIKES"
+  },
+  "cell_0349": {
+    "vi": "XE ÔTÔ RA VÀO NGÕ",
+    "en": "CARS ENTERING AND LEAVING ALLEY"
+  },
+  "cell_0350": {
+    "vi": "XE ĐIỆN",
+    "en": "ELECTRIC VEHICLES"
+  },
+  "cell_0351": {
+    "vi": "XE ĐẠP",
+    "en": "BICYCLES"
+  },
+  "cell_0352": {
+    "vi": "XE ĐẠP ĐIỆN",
+    "en": "ELECTRIC BICYCLES"
+  },
+  "cell_0353": {
+    "vi": "XÍ NGHIỆP KD TỔNG HỢP",
+    "en": "GENERAL TRADING ENTERPRISE"
+  },
+  "cell_0354": {
+    "vi": "XĂNG DẦU",
+    "en": "PETROL AND OIL"
+  },
+  "cell_0355": {
+    "vi": "XƯỞNG",
+    "en": "WORKSHOP"
+  },
+  "cell_0356": {
+    "vi": "ÁO CƯỚI",
+    "en": "WEDDING DRESSES"
+  },
+  "cell_0357": {
+    "vi": "ÁO DÀI",
+    "en": "AO DAI"
+  },
+  "cell_0358": {
+    "vi": "Ô TÔ",
+    "en": "CARS"
+  },
+  "cell_0359": {
+    "vi": "Ô TÔ TỰ LÁI",
+    "en": "SELF-DRIVE CAR RENTAL"
+  },
+  "cell_0360": {
+    "vi": "ĂN VẶT",
+    "en": "SNACKS"
+  },
+  "cell_0361": {
+    "vi": "ĐIỀU HÒA",
+    "en": "AIR CONDITIONING"
+  },
+  "cell_0362": {
+    "vi": "ĐIỀU HÒA CHUYÊN NGHIỆP",
+    "en": "PROFESSIONAL AIR CONDITIONING"
+  },
+  "cell_0363": {
+    "vi": "ĐIỆN LẠNH",
+    "en": "REFRIGERATION"
+  },
+  "cell_0364": {
+    "vi": "ĐIỆN LỰC",
+    "en": "ELECTRICITY UTILITY"
+  },
+  "cell_0365": {
+    "vi": "ĐIỆN MÁY",
+    "en": "ELECTRICAL APPLIANCES"
+  },
+  "cell_0366": {
+    "vi": "ĐIỆN MÁY GIA DỤNG",
+    "en": "HOME APPLIANCES"
+  },
+  "cell_0367": {
+    "vi": "ĐIỆN NƯỚC",
+    "en": "ELECTRICAL AND PLUMBING SUPPLIES"
+  },
+  "cell_0368": {
+    "vi": "ĐIỆN THOẠI",
+    "en": "PHONES"
+  },
+  "cell_0369": {
+    "vi": "ĐÀ NẴNG",
+    "en": "DA NANG"
+  },
+  "cell_0370": {
+    "vi": "ĐẠI LÝ HÀNG HẢI — HẢI PHÒNG",
+    "en": "MARITIME AGENCY — HAI PHONG"
+  },
+  "cell_0371": {
+    "vi": "ĐẢM BẢO NGÂN SÁCH NHÀ NƯỚC",
+    "en": "SAFEGUARD THE STATE BUDGET"
+  },
+  "cell_0372": {
+    "vi": "ĐẢNG BỘ • CHÍNH QUYỀN • QUÂN & DÂN QUẬN LÊ CHÂN",
+    "en": "LE CHAN DISTRICT PARTY ORGANISATION • GOVERNMENT • ARMED FORCES & PEOPLE"
+  },
+  "cell_0373": {
+    "vi": "ĐẢNG CỘNG SẢN VIỆT NAM QUANG VINH MUÔN NĂM",
+    "en": "LONG LIVE THE GLORIOUS COMMUNIST PARTY OF VIET NAM"
+  },
+  "cell_0374": {
+    "vi": "ĐẢNG ỦY KHU KINH TẾ HẢI PHÒNG",
+    "en": "HAI PHONG ECONOMIC ZONE PARTY COMMITTEE"
+  },
+  "cell_0375": {
+    "vi": "ĐẶC SẢN HẢI PHÒNG",
+    "en": "HAI PHONG SPECIALITIES"
+  },
+  "cell_0376": {
+    "vi": "ĐỀN BÁT TRÀNG — THỜ ĐỨC VUA CHA BÁT HẢI",
+    "en": "BAT TRANG TEMPLE — WORSHIPPING KING BAT HAI"
+  },
+  "cell_0377": {
+    "vi": "ĐỒ CHƠI",
+    "en": "TOYS"
+  },
+  "cell_0378": {
+    "vi": "ĐỒ DA",
+    "en": "LEATHER GOODS"
+  },
+  "cell_0379": {
+    "vi": "ĐỒ GIA DỤNG",
+    "en": "HOUSEHOLD GOODS"
+  },
+  "cell_0380": {
+    "vi": "ĐỒ GIA DỤNG TIỆN ÍCH",
+    "en": "PRACTICAL HOUSEHOLD GOODS"
+  },
+  "cell_0381": {
+    "vi": "ĐỒ KHÔ",
+    "en": "DRY GOODS"
+  },
+  "cell_0382": {
+    "vi": "ĐỒ LÓT",
+    "en": "UNDERWEAR"
+  },
+  "cell_0383": {
+    "vi": "ĐỒ THỂ THAO",
+    "en": "SPORTING GOODS"
+  },
+  "cell_0384": {
+    "vi": "ĐỒ THỜ",
+    "en": "WORSHIP ITEMS"
+  },
+  "cell_0385": {
+    "vi": "ĐỒNG HỒ",
+    "en": "WATCHES AND CLOCKS"
+  },
+  "cell_0386": {
+    "vi": "ĐỖ MƯỜI",
+    "en": "DO MUOI"
+  },
+  "cell_0387": {
+    "vi": "ĐỘI CẮT TÓC TUYÊN TRUYỀN",
+    "en": "COMMUNITY HAIRCUT TEAM"
+  },
+  "cell_0388": {
+    "vi": "ỐNG NHỰA",
+    "en": "PLASTIC PIPES"
+  },
+  "cell_0389": {
+    "vi": "ỦY BAN ND QUẬN HỒNG BÀNG — BAN QUẢN LÝ DẢI TRUNG TÂM TP",
+    "en": "HONG BANG DISTRICT PEOPLE'S COMMITTEE — CITY CENTRE MANAGEMENT BOARD"
+  },
+  "cell_0390": {
+    "vi": "ỦY BAN NHÂN DÂN QUẬN LÊ CHÂN",
+    "en": "LE CHAN DISTRICT PEOPLE'S COMMITTEE"
+  },
+  "cell_0391": {
+    "vi": "华 商 — SHOPHOUSE",
+    "en": "CHINESE TRADERS — SHOPHOUSE"
+  }
+}
