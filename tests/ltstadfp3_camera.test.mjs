@@ -353,11 +353,28 @@ test('LTSTADFP3 inactive, other seat and foreign context hooks have zero setters
   } finally { f.close(); }
 });
 
+test('LTSTADFP3 other registries preserve an existing chase drag with no steady pointer clears', () => {
+  const f = fixture(); const mapClear = Map.prototype.clear, setClear = Set.prototype.clear;
+  try {
+    f.ctx.world.lmProc.seats = { other: stadium.seats };
+    f.canvas.dispatchEvent({ type: 'pointerdown', pointerId: 51, clientX: 100, clientY: 100, button: 0 });
+    f.sit(); const yaw = f.cam.yaw;
+    f.win.dispatchEvent({ type: 'pointermove', pointerId: 51, clientX: 150, clientY: 100 });
+    assert.equal(f.cam.yaw, yaw - 50 * .0052, 'an unrelated seat retains the normal chase pointer');
+    let clears = 0;
+    Map.prototype.clear = function () { clears++; return mapClear.call(this); };
+    Set.prototype.clear = function () { clears++; return setClear.call(this); };
+    for (let i = 0; i < 100; i++) hooks.emit('frame', .1, 1, f.ctx);
+    assert.equal(clears, 0, 'no transient FP session or pointer iterator path');
+  } finally { Map.prototype.clear = mapClear; Set.prototype.clear = setClear; f.close(); }
+});
+
 test('LTSTADFP3 twenty init/sit/toggle/stand/dispose cycles release listeners, DOM and callbacks', () => {
   for (let i = 0; i < 20; i++) {
     const f = fixture(); const baselineListeners = 3; // three production chase window listeners
     f.sit(); f.render(() => assertEye(f)); f.key(); f.tick(); f.render(c => assert.equal(c.near, .3)); f.stand(); f.stop();
     assert.equal(f.doc.body.children.length, 0); assert.equal(f.win.count(), baselineListeners);
+    assert.equal(f.canvas.count(), 2, 'only the production chase pointerdown/wheel listeners remain');
     assert.equal(Object.hasOwn(f.ctx.scene, 'onBeforeRender'), false); assert.equal(Object.hasOwn(f.ctx.scene, 'onAfterRender'), false); f.close();
   }
 });

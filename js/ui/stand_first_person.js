@@ -185,7 +185,15 @@ export function createStandFirstPerson(ctx) {
     if (first) install(); else uninstall();
   }
   function setSeat(next) {
-    if (dead || !next || !ctx.pState.sit) return;
+    if (dead || !next) return;
+    const rows = ctx.world?.lmProc?.seats?.svd_lachtray;
+    // Other registries retain their chase drag and input session unchanged.
+    // Reject before clearing pointers or creating a transient FP session.
+    if (!ctx.pState.sit || !Array.isArray(rows) || !rows.includes(next.row) ||
+        !STANDS.has(next.row?.stand) || !Number.isInteger(next.slot) || next.slot < 0) {
+      if (seat) clear();
+      return;
+    }
     if (seat !== next) { cancelPointers(); clear(); seat = next; }
     update();
   }
