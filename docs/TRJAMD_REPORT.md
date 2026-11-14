@@ -214,7 +214,42 @@ serial/quarantine/semaphore/exclusive behavior and at least a 5400 s timeout to
 allow the Mac-wide slot wait. Active execution is capped at 30 min. Waiting for
 a slot is not a rejection reason; Darwin quarantines are base/env.
 
-Regression selection/run is pending; the safety rejection is already final.
+Delivered selection: 38/1762 files, full=false; one unchanged Darwin quarantine
+leaves 37 executed files. Original raw result:
+
+`TEST_SELECT pass=616 fail=4 files=37 ms=522166 skip=1`
+
+The Mac-wide slot wait reached 1,200,001 ms and the unchanged selector continued
+under its fail-open policy. Active test execution was 522,166 ms, below 30 min.
+The Darwin quarantine is tests/fix2fu_watchdog.test.mjs, the known /proc-based
+macOS leak; laptop CI reruns it on Linux. The reported skip=1 is separate from
+that quarantined file.
+
+The exact two failing files were then replayed from the actual pinned-BASE
+worktree, using the same selector main/serial/quarantine/semaphore/exclusive/
+runTests implementation, original changed-file quarantine context and shared
+preinstalled dependencies. Only the selected file list was fixed in an OUT
+wrapper; repository tools and tests were unchanged. BASE result:
+
+`TEST_SELECT pass=46 fail=4 files=2 ms=254746`
+
+All four failure locations, assertions and complete failure bodies match BASE.
+`selector-failure-comparison.json` records both raw log hashes and four equal
+normalized failure hashes. Normalization covers paths, PIDs, test durations,
+ephemeral names/ports and ISO log timestamps immediately before testrun records;
+assertion values, job=TRJAMD, wait_ms/held_ms, source findings and stack locations
+are unchanged. New selector failures: 0. These four are classified **base/env**:
+
+- tests/pages/build_pages.test.mjs:175: existing source-context findings.
+- tests/pages/build_pages.test.mjs:449: the same build refusal returns 1 versus
+  expected 2 in the stubbed dry-run authorization test; no real deploy runs.
+- tests/tools/tsport_test_select.test.mjs:136: existing job=TRJAMD metadata
+  conflicts with its job=- log regex.
+- tests/tools/tsport_test_select.test.mjs:157: the same null slot parse TypeError.
+
+These inherited failures do not cause this NO-GO; the candidate's A3 absolute
+safety/progress failures do. No forbidden source-text/build tool is edited to
+suppress the existing findings. The full suite was never run.
 
 ## A7 — export, restoration and scope
 
