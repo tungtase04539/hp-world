@@ -60,7 +60,7 @@ const {footprintIndex}=await import('../../../js/footprints.js');
 const fp=footprintIndex(world); // Before installPlan: registration must remain live.
 const state=await buildProcLandmarks(scene,{world,LAND_H:2,groundHeightNoDeck,colliders,lmSolids:solids,addCollider:(x,z,r)=>colliders.push({x,z,r}),lmSolid:(ring,key)=>solids.push({ring,key})});
 state.releaseIdle?.();await state.done;
-assert.equal(scene.getObjectByName('dl_svd_cong')?.name,'dl_svd_cong');assert.ok(scene.getObjectByName('stadium_fence'));assert.ok(scene.getObjectByName('neighbor'));
+assert.equal(!!scene.getObjectByName('dl_svd_cong'),mode==='off'||mode==='absent');assert.ok(scene.getObjectByName('stadium_fence'));assert.ok(scene.getObjectByName('neighbor'));
 assert.deepEqual(colliders.at(-1),{x:12,z:13,r:10});
 const p=state.planned.svd_lachtray;
 if(mode==='off'||mode==='absent'){
@@ -71,11 +71,11 @@ if(mode==='off'||mode==='absent'){
  assert.deepEqual(world.camSlabs,mod.camSlabs);
  const slab=world.camSlabs[0],x=slab.ring.reduce((n,p)=>n+p[0]/4,0),z=slab.ring.reduce((n,p)=>n+p[1]/4,0);
  assert.ok(fp.slabBoom(x,slab.y0-1,z,0,1,0,13)<13);assert.equal(fp.slabCap(x,z,slab.y0-1),slab.y0-.35);
- assert.equal(world.decks.terraces.length,4);assert.equal(state.built.svd_lachtray.removed.objects,2);assert.equal(state.built.svd_lachtray.removed.colliders,6);
+ assert.equal(world.decks.terraces.length,4);assert.equal(state.built.svd_lachtray.removed.objects,4);assert.equal(state.built.svd_lachtray.removed.colliders,10);
  assert.ok(mod.suppress.names.every(n=>!scene.getObjectByName(n)));
  assert.deepEqual(state.seats.svd_lachtray,p.seats);assert.deepEqual(world.decks.terraces,p.terraces);
  assert.equal(world.lmMasses.filter(m=>m.ring.length>4).length,4,'four ambient/camera stand masses');
- assert.equal(solids.length,8,'only the eight roof columns are lmSolid');
+ assert.equal(solids.length,12,'eight roof columns plus two gate piers and two parked leaves are lmSolid');
  assert.ok(solids.every(s=>s.ring.length===4));
  if(mode==='cache')assert.equal(cacheHits,1);
  if(mode==='reject'||mode==='fallback')assert.equal(state.fallback,true);

@@ -1,11 +1,14 @@
 await import('../../net/register.mjs');
 const {default:assert}=await import('node:assert/strict');
 const mode=process.argv[2]||'fallback';
-location.search='?qa=1&lmproc='+(mode==='off'?'off':'only:svd_lachtray');
+const {fileURLToPath,pathToFileURL}=await import('node:url');
+const root=process.env.LTSTADEXT_ROOT||fileURLToPath(new URL('../../../',import.meta.url));
+const load=file=>import(pathToFileURL(root+'/'+file));
+location.search=mode==='default'?'?qa=1':'?qa=1&lmproc='+(mode==='off'?'off':'only:svd_lachtray');
 const T=await import('three');
-const {groundHeightNoDeck}=await import('../../../js/terrain.js');
-const {makeDeckIndex}=await import('../../../js/bridges.js');
-const {openGeometryCache}=await import('../../../js/lm/idle_build.js');
+const {groundHeightNoDeck}=await load('js/terrain.js');
+const {makeDeckIndex}=await load('js/bridges.js');
+const {openGeometryCache}=await load('js/lm/idle_build.js');
 function memoryIDB(){
  const stores=new Map();let opened=false;
  return {open(){const r={};queueMicrotask(()=>{
@@ -16,8 +19,8 @@ function memoryIDB(){
 }
 const idb=memoryIDB();let cacheHits=0;
 async function packet(data){
- const {makeCtx}=await import('../../../js/lm/index.js');
- const mod=(await import('../../../js/lm/svd_lachtray.js')).default;
+ const {makeCtx}=await load('js/lm/index.js');
+ const mod=(await load('js/lm/svd_lachtray.js')).default;
  const world={lmMasses:[],facadeMats:[]};
  const {k,pend}=makeCtx(data.name,data.target,{world,LAND_H:2,groundHeightNoDeck},null);
  const info=await mod.build(k),buffers=[];
@@ -50,28 +53,36 @@ if(mode==='worker'||mode==='cache'||mode==='reject'){
   terminate(){}
  };
 }
-const {buildProcLandmarks}=await import('../../../js/lm/index.js');
-const mod=(await import('../../../js/lm/svd_lachtray.js')).default;
-const scene=new T.Scene(),colliders=mod.suppress.circles.map(([x,z,r])=>({x,z,r})),solids=[];
-for(const name of [...mod.suppress.names,'dl_svd_cong','stadium_fence','neighbor']){const g=new T.Group();g.name=name;scene.add(g);}
-colliders.push({x:12,z:13,r:10});
+const {buildProcLandmarks}=await load('js/lm/index.js');
+const mod=(await load('js/lm/svd_lachtray.js')).default;
+const LT=(t,o)=>[478+.7586*t+.6518*o,624+.6518*t-.7586*o],th=Math.atan2(-.6518,.7586);
+const legacyCircles=[150,240].flatMap(t=>{const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);});
+const[gx,gz]=LT(188,9);legacyCircles.push(...[-13,13,-19,19].map(d=>[gx+d*Math.cos(th),gz-d*Math.sin(th),Math.abs(d)===13?1.6:1.1]));
+const scene=new T.Scene(),colliders=legacyCircles.map(([x,z,r])=>({x,z,r})),solids=[];
+for(const name of ['dl_svd_khandai150','dl_svd_khandai240','dl_svd_cong','stadium_fence','neighbor']){const g=new T.Group();g.name=name;scene.add(g);}
+const neighborCollider={x:12,z:13,r:10};colliders.push(neighborCollider);
 const world={decks:makeDeckIndex([]),lmMasses:[],facadeMats:[],farHideList:[]};
 const state=await buildProcLandmarks(scene,{world,LAND_H:2,groundHeightNoDeck,colliders,lmSolids:solids,addCollider:(x,z,r)=>colliders.push({x,z,r}),lmSolid:(ring,key)=>solids.push({ring,key})});
 state.releaseIdle?.();await state.done;
-assert.equal(scene.getObjectByName('dl_svd_cong')?.name,'dl_svd_cong');assert.ok(scene.getObjectByName('stadium_fence'));assert.ok(scene.getObjectByName('neighbor'));
-assert.deepEqual(colliders.at(-1),{x:12,z:13,r:10});
-const p=state.planned.svd_lachtray;
+assert.equal(!!scene.getObjectByName('dl_svd_cong'),mode==='off','K1 legacy gate replacement follows lmproc mode');assert.ok(scene.getObjectByName('stadium_fence'));assert.ok(scene.getObjectByName('neighbor'));
+assert.ok(colliders.includes(neighborCollider));assert.deepEqual(neighborCollider,{x:12,z:13,r:10});
+const p=state.planned.svd_lachtray,stadiumSolids=solids.filter(s=>s.key==='svd_lachtray'),stadiumMasses=world.lmMasses.filter(m=>m.key==='svd_lachtray');
 if(mode==='off'){
  assert.equal(world.decks.terraces.length,0);assert.equal(state.seats?.svd_lachtray,undefined);assert.equal(p,undefined);
  assert.ok(mod.suppress.names.every(n=>scene.getObjectByName(n)));
+ assert.equal(colliders.filter(c=>c.x===1e7||c.z===1e7).length,0,'off removes no legacy colliders');
 }else{
- assert.equal(world.decks.terraces.length,4);assert.equal(state.built.svd_lachtray.removed.objects,2);assert.equal(state.built.svd_lachtray.removed.colliders,6);
+ assert.equal(world.decks.terraces.length,4);assert.equal(state.built.svd_lachtray.removed.objects,3);assert.equal(state.built.svd_lachtray.removed.colliders,10);
  assert.ok(mod.suppress.names.every(n=>!scene.getObjectByName(n)));
+ assert.equal(colliders.filter(c=>c.x===1e7&&c.z===1e7).length,10,'exactly ten legacy collider records removed');
  assert.deepEqual(state.seats.svd_lachtray,p.seats);assert.deepEqual(world.decks.terraces,p.terraces);
- assert.equal(world.lmMasses.filter(m=>m.ring.length>4).length,4,'four ambient/camera stand masses');
- assert.equal(solids.length,8,'only the eight roof columns are lmSolid');
- assert.ok(solids.every(s=>s.ring.length===4));
+ assert.equal(stadiumMasses.filter(m=>m.ring.length>4).length,4,'four ambient/camera stand masses');
+ assert.equal(stadiumSolids.length,12,'eight roof columns, two piers and two parked leaves are lmSolid');
+ assert.equal(state.built.svd_lachtray.solids,12);
+ assert.equal(Object.keys(state.built).filter(name=>name==='svd_lachtray').length,1,'one published stadium');
+ assert.equal(new Set(scene.children.filter(o=>o.name.startsWith('lmp_svd_lachtray_')).map(o=>o.name)).size,5,'five unique stadium buckets');
+ assert.ok(stadiumSolids.every(s=>s.ring.length===4));
  if(mode==='cache')assert.equal(cacheHits,1);
  if(mode==='reject'||mode==='fallback')assert.equal(state.fallback,true);
 }
-console.log('LTSTADA_PLAN '+JSON.stringify({mode,tier:+(process.env.HP_TIER||3),plan:p??null,cacheHits,order:state.order??[],standMasses:world.lmMasses.filter(m=>m.ring.length>4).length}));
+console.log('LTSTADA_PLAN '+JSON.stringify({mode,tier:+(process.env.HP_TIER||3),plan:p??null,cacheHits,order:state.order??[],standMasses:stadiumMasses.filter(m=>m.ring.length>4).length}));

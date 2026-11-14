@@ -1,0 +1,252 @@
+// Metre survey frozen in tests/fixtures/ltstadext/survey.json before modelling.
+// Geometry is appended to the existing stadium Builder and its five buckets.
+const TH = Math.atan2(-.6518,.7586);
+const LT = (t,o) => [478+.7586*t+.6518*o,624+.6518*t-.7586*o];
+const COURT = [[635.59,742.89],[679.59,695.62],[747.32,751.22],[701.85,802.5]];
+const TRACK_INNER = [[712.02,567.38],[790.72,636.14],[794.85,648.94],[795.81,659.8],[794.36,670.17],[790.23,679.33],[781.49,686.33],[772.25,691.4],[761.08,693.56],[752.09,693.56],[742.14,689.46],[666.11,621.67],[660.28,612.02],[656.64,601.64],[656.4,590.54],[659.06,581.38],[662.46,573.66],[670.23,567.38],[682.87,563.52],[695.99,562.8],[705.46,564.25]];
+const FIELD = {x:727.33,z:627.805,th:Math.atan2(-67.03,76.78)};
+const field = (u,d) => [FIELD.x+Math.cos(FIELD.th)*u+Math.sin(FIELD.th)*d,FIELD.z-Math.sin(FIELD.th)*u+Math.cos(FIELD.th)*d];
+
+export function exteriorPlan() {
+  const centre=LT(188,9), gate={centre,rotation:TH,span:26,rise:4,pierHeight:4.6,depth:2.2,
+    piers:[-13,13].map(x=>({x,width:2.2,height:4.6,depth:2.2})),
+    braces:Array.from({length:8},(_,i)=>({a:-12+i*3,b:-9+i*3})),
+    leaves:[-11.4,11.4].map(x=>({x,o:11.9,width:.18,length:4.0,height:3.5}))};
+  const facade={supports:Array.from({length:10},(_,i)=>({t:134+i*12,o:85.8,depth:.6,height:12.5})),
+    glazing:[140,152,176,188,212,236],open:[164,200,224,248],portico:{along:[128,254],inward:[84,86.4],depth:2.4},
+    lobby:{t:188,o:86.1,width:6,height:3.3},tunnel:{u:0,d:46,width:5,height:2.8}};
+  const c=COURT.reduce((s,p)=>s.map((v,i)=>v+p[i]/4),[0,0]);
+  const pitch=COURT.map(p=>p.map((v,i)=>v+(c[i]-v)*.055));
+  const netSides=[0,1,2].map(i=>({a:pitch[i],b:pitch[(i+1)%4],height:6}));
+  return {schema:1,gate,facade,
+    plaza:{along:[150,196],inward:[10.2,79.7],lane:[183.5,192.5],lamps:[[165,39,5.8],[178,68,5.8]],billboards:[[157,57],[173,72]],treeWells:[[158,29],[170,54]]},
+    serviceRoad:{along:[128,255],inward:[80,83.6],width:3.6},
+    practice:{court:COURT.map(p=>p.slice()),pitch,netSides,poles:[...pitch,pitch[0].map((v,i)=>(v+pitch[1][i])/2),pitch[1].map((v,i)=>(v+pitch[2][i])/2)]},
+    track:{inner:TRACK_INNER.map(p=>p.slice()),lanes:4,laneWidth:1.2,lineWidth:.08,decalHeight:.02},
+    dugouts:[-23,23].map(u=>({u,d:44,length:10,depth:2.2,height:2.6,alpha:.35})),
+    street:{boundary:7.6,road:'unchanged BASE centreline/width/topology'},estimates:['heights','bay spacing','gate rise','facade colours']};
+}
+
+export function buildLachTrayExterior(k,B,plan,materials) {
+  const parts=[];
+  const measure = () => Object.fromEntries([...B.bufs].map(([key,b])=>[key,b.i.length]));
+  const part = (id, build) => {
+    const start=measure();build();
+    const ranges=[];
+    for(const [key,b] of B.bufs){const from=start[key]||0;if(b.i.length>from)ranges.push({key,from,to:b.i.length});}
+    parts.push({id,ranges});
+  };
+  const flat = color => B.mat('flat').color(color);
+  const concrete = color => B.mat('stucco').color(color);
+  const atlas = (name,color=0xffffff) => {B.use('stadium_rail',materials.atlas).color(color);return materials.uv(name);};
+  const ground=(t,o)=>k.ground(...LT(t,o));
+  const local=(t,y,o)=>[t,y,-o];
+  const localRect=(t0,t1,o0,o1,y,uv)=>B.quad(local(t0,y,o0),local(t1,y,o0),local(t1,y,o1),local(t0,y,o1),uv);
+  const worldRect=(P,y,uv)=>B.quad([P[0][0],y,P[0][1]],[P[3][0],y,P[3][1]],[P[2][0],y,P[2][1]],[P[1][0],y,P[1][1]],uv);
+  // Thin physical straps share an opaque atlas texel and are double sided.
+  const strap=(a,b,width,color=0xf1eee2)=>{
+    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L*width/2,ny=dx/L*width/2;
+    const uv=atlas('white',color);
+    B.quad([a[0]+nx,a[1]+ny,a[2]],[b[0]+nx,b[1]+ny,b[2]],[b[0]-nx,b[1]-ny,b[2]],[a[0]-nx,a[1]-ny,a[2]],uv);
+  };
+  B.push().translate(478,0,624).rotateY(TH);
+  const gate={...plan.gate,text:materials.official}, base=ground(188,9), archY=x=>base+gate.pierHeight+gate.rise*(1-(x/13)**2);
+  part('gate.piers',()=>{
+    for(const p of gate.piers){
+      concrete(0xaaa9a2).box(188+p.x,base+p.height/2,-9,p.width,p.height,p.depth,{skip:['bottom']});
+      const R=[[p.x-1.1,-1.1],[p.x+1.1,-1.1],[p.x+1.1,1.1],[p.x-1.1,1.1]].map(([x,z])=>{
+        const c=Math.cos(TH),s=Math.sin(TH);return [gate.centre[0]+x*c+z*s,gate.centre[1]-x*s+z*c];
+      });k.solid(R,p.height,{local:false});
+    }
+  });
+  part('gate.arch',()=>{
+    const n=k.hi?12:6,points=Array.from({length:n+1},(_,i)=>{const x=-13+26*i/n;return [188+x,archY(x),-9];});
+    flat(0xc64535).tube(points,.31,4,{cap:true});
+    // Shallow curved lower chord and white triangular braces, unlike the old
+    // full semicircle. Both ends land on the retained metre anchors.
+    const lower=points.map(p=>[p[0],p[1]-.95,p[2]-.12]);
+    for(let i=1;i<lower.length;i++)strap(lower[i-1],lower[i],.12);
+  });
+  for(let i=0;i<gate.braces.length;i++)part('gate.brace.'+i,()=>{
+    const {a,b}=gate.braces[i],m=(a+b)/2;
+    strap([188+a,archY(a)-.95,-9.18],[188+m,archY(m)-.12,-9.18],.12);
+    strap([188+m,archY(m)-.12,-9.18],[188+b,archY(b)-.95,-9.18],.12);
+  });
+  part('gate.name',()=>{
+    const y=base+5.45,uv=atlas('sign');
+    B.quad(local(177.6,y,9.45),local(198.4,y,9.45),local(198.4,y+1.12,9.45),local(177.6,y+1.12,9.45),uv);
+    for(const t of [179,186,193,197])strap(local(t,y+1.1,9.2),local(t,archY(t-188)-.8,9.2),.065,0xb9bab2);
+  });
+  for(let i=0;i<gate.leaves.length;i++)part('gate.leaf.'+i,()=>{
+    const p=gate.leaves[i],t=188+p.x,y=ground(t,p.o),uv=atlas('rail',2);
+    B.quad(local(t,y,p.o-2),local(t,y,p.o+2),local(t,y+p.height,p.o+2),local(t,y+p.height,p.o-2),uv);
+    flat(0x8d9a8d).box(t,y+p.height/2,-p.o,.10,p.height,.10,{skip:k.hi?['bottom']:['bottom','top']});
+    const c=Math.cos(TH),s=Math.sin(TH),R=[[-p.width/2,-2],[p.width/2,-2],[p.width/2,2],[-p.width/2,2]].map(([x,z])=>{const [X,Z]=LT(t,p.o);return [X+x*c+z*s,Z-x*s+z*c];});
+    k.solid(R,p.height,{local:false});
+  });
+  const plaza=plan.plaza;
+  part('plaza.paving',()=>{
+    // One .02 m decal layer; the access lane is an opening in this paving.
+    for(const [a,b] of [[plaza.along[0],plaza.lane[0]],[plaza.lane[1],plaza.along[1]]]){
+      const uv=atlas('paving'),width=(b-a)/33.5;uv[1][0]=uv[2][0]=uv[0][0]+(uv[1][0]-uv[0][0])*width;
+      localRect(a,b,...plaza.inward,ground((a+b)/2,45)+.02,uv);
+    }
+    flat(0x737674);localRect(...plaza.lane,...plaza.inward,ground(188,45)+.02);
+    for(const t of plaza.lane){
+      if(k.hi)concrete(0xbbb8a9).box(t,ground(t,45)+.08,-45,.18,.16,69,{skip:['bottom']});
+      else localRect(t-.09,t+.09,10.5,79.5,ground(t,45)+.16,atlas('white',0xbbb8a9));
+    }
+  });
+  for(let i=0;i<plaza.treeWells.length;i++)part('plaza.treeWell.'+i,()=>{
+    const [t,o]=plaza.treeWells[i],y=ground(t,o)+.025;
+    // Open well centre; it does not add vegetation or a slab under the tree.
+    for(const [dt,doo,sx,sz] of [[-1.1,0,.18,2.4],[1.1,0,.18,2.4],[0,-1.1,2.0,.18],[0,1.1,2.0,.18]]){
+      if(k.hi)concrete(0xaaa493).box(t+dt,y+.06,-o-doo,sx,.12,sz,{skip:['bottom']});
+      else localRect(t+dt-sx/2,t+dt+sx/2,o+doo-sz/2,o+doo+sz/2,y+.12,atlas('white',0xaaa493));
+    }
+  });
+  for(let i=0;i<plaza.lamps.length;i++)part('plaza.lamp.'+i,()=>{
+    const [t,o,h]=plaza.lamps[i],y=ground(t,o);
+    flat(0x405a50).box(t,y+h/2,-o,.13,h,.13,{skip:k.hi?['bottom']:['bottom','top']});
+    if(k.hi)flat(0xc8cdc3).box(t,y+h,-o,.6,.22,.45,{skip:['bottom']});
+    else localRect(t-.3,t+.3,o-.225,o+.225,y+h+.11,atlas('white',0xc8cdc3));
+  });
+  for(let i=0;i<plaza.billboards.length;i++)part('plaza.billboard.'+i,()=>{
+    const [t,o]=plaza.billboards[i],y=ground(t,o);
+    for(const u of [-2.5,2.5]){
+      if(k.hi)flat(0x7a8584).box(t+u,y+2,-o,.14,4,.14,{skip:['bottom']});
+      else strap(local(t+u,y,o),local(t+u,y+4,o),.14,0x7a8584);
+    }
+    const uv=atlas('billboard');B.quad(local(t-3.5,y+1.7,o),local(t+3.5,y+1.7,o),local(t+3.5,y+5.7,o),local(t-3.5,y+5.7,o),uv);
+  });
+  part('service.road',()=>{
+    const r=plan.serviceRoad;
+    flat(0x737574);localRect(...r.along,...r.inward,ground(192,81.8)+.02);
+    for(const o of r.inward){
+      if(k.hi)concrete(0xb5b2a5).box(191.5,ground(191.5,o)+.09,-o,127,.18,.18,{skip:['bottom']});
+      else {const y=ground(191.5,o),uv=atlas('white',0xb5b2a5);localRect(128,255,o-.09,o+.09,y+.18,uv);B.quad(local(128,y,o-.09),local(255,y,o-.09),local(255,y+.18,o-.09),local(128,y+.18,o-.09),uv);}
+    }
+  });
+  const facade=plan.facade;
+  for(let i=0;i<facade.supports.length;i++)part('facade.V.'+i,()=>{
+    const p=facade.supports[i],y=ground(p.t,p.o);
+    for(const sign of [-1,1]){
+      // Two extruded legs per bay; the return bends into the soffit instead of
+      // a flat red wall. Three faces remain volumetric at both TIERs.
+      const a=[p.t+sign*.35,y,-p.o],b=[p.t+sign*2.05,y+p.height,-p.o-1.0];
+      flat(0xe4dfd2).tube([a,b],.34,k.hi?4:3,{cap:false});
+      strap([a[0],a[1],a[2]+.25],[b[0],b[1],b[2]+.25],.25,0xc65743);
+    }
+    if(k.hi){
+      // Four-point return section approximates the photographed curved knee;
+      // three exposed soffit faces and two end caps replace the old box.
+      const section=[[p.o+.05,y+p.height-.125],[p.o+.7,y+p.height-.65],[p.o+2.6,y+p.height-.42],[p.o+3.55,y+p.height-.125]];
+      const a=section.map(([o,h])=>local(p.t-2.15,h,o)),b=section.map(([o,h])=>local(p.t+2.15,h,o));
+      flat(0xe4dfd2).poly(a).poly(b.slice().reverse());
+      for(let j=0;j<3;j++)B.quad(a[j],b[j],b[j+1],a[j+1]);
+    }
+    else localRect(p.t-2.15,p.t+2.15,p.o+.05,p.o+3.55,y+p.height-.125,atlas('white',0xe4dfd2));
+  });
+  part('facade.portico',()=>{
+    const p=facade.portico,y=ground(190,85.2);
+    localRect(...p.along,...p.inward,y+.02,atlas('tile'));
+    // Slender continuous fascia and wood-like underside, outside the frozen
+    // solid-below terrace boundary. Nothing changes its collision semantics.
+    if(k.hi)flat(0xe5e0d4).box(191,y+3.6,-85.2,126,.28,2.4,{skip:['bottom']});
+    else {const uv=atlas('white',0xe5e0d4);B.quad(local(128,y+3.46,84),local(254,y+3.46,84),local(254,y+3.74,84),local(128,y+3.74,84),uv);}
+    localRect(...p.along,...p.inward,y+3.44,atlas('wood'));
+    for(const t of facade.glazing){const uv=atlas('glass');B.quad(local(t-4.8,t===facade.lobby.t?y+3.5:y+.4,86.5),local(t+4.8,t===facade.lobby.t?y+3.5:y+.4,86.5),local(t+4.8,y+10.2,86.5),local(t-4.8,y+10.2,86.5),uv);}
+    // Open bays are framed, with no opaque rear card in their openings.
+    for(const t of facade.open){
+      for(const u of [-4.8,4.8]){
+        if(k.hi)concrete(0xe2dfd5).box(t+u,y+1.7,-86.35,.22,3.4,.3,{skip:['bottom']});
+        else strap(local(t+u,y,86.2),local(t+u,y+3.4,86.2),.22,0xe2dfd5);
+      }
+      if(k.hi)concrete(0xe2dfd5).box(t,y+3.4,-86.35,9.8,.22,.3,{skip:['bottom']});
+      else strap(local(t-4.9,y+3.4,86.2),local(t+4.9,y+3.4,86.2),.22,0xe2dfd5);
+    }
+  });
+  part('facade.lobby',()=>{
+    const p=facade.lobby,y=ground(p.t,p.o);
+    for(const t of [p.t-p.width/2,p.t+p.width/2]){
+      if(k.hi)concrete(0xeee8da).box(t,y+p.height/2,-p.o,.2,p.height,.5,{skip:['bottom']});
+      else strap(local(t,y,p.o-.25),local(t,y+p.height,p.o-.25),.2,0xeee8da);
+    }
+    if(k.hi)flat(0xc24b3c).box(p.t,y+p.height,-p.o,p.width+.2,.28,.5,{skip:['bottom']});
+    else strap(local(p.t-3.1,y+p.height,p.o-.25),local(p.t+3.1,y+p.height,p.o-.25),.28,0xc24b3c);
+    // A visible pale stair recess beside the open lobby. It stays behind the
+    // portico, not on its accessible walking line.
+    for(let i=0;i<8;i++){
+      const o=86.5+i*.20,h=.20*(i+1);
+      if(k.hi)concrete(0xe4dfd2).box(p.t+4,y+h/2,-o,1.5,h,.2,{skip:['bottom','nz']});
+      else {const uv=atlas('white',0xe4dfd2);localRect(p.t+3.25,p.t+4.75,o-.1,o+.1,y+h,uv);B.quad(local(p.t+3.25,y+h-.2,o-.1),local(p.t+4.75,y+h-.2,o-.1),local(p.t+4.75,y+h,o-.1),local(p.t+3.25,y+h,o-.1),uv);}
+    }
+  });
+  if(k.hi)part('facade.lobbyCeiling',()=>{
+    const y=ground(188,85.5)+3.3;
+    for(let j=0;j<5;j++)flat(0xb39b75).box(188,y,-84.25-j*.40,5.8,.12,.10,{skip:['bottom']});
+    const uv=atlas('wood');for(const [a,b] of [[184.8,185.1],[190.9,191.2]]){localRect(a,b,84.1,86.3,y-.09,uv);B.quad(local(a,y-.3,84.1),local(b,y-.3,84.1),local(b,y-.09,84.1),local(a,y-.09,84.1),uv);}
+  });
+  B.pop();
+
+  // Court outline is retained verbatim. Its inset becomes a football practice
+  // surface by owner fact; no sport-tag, landuse, neighbour or road edits.
+  const practice=plan.practice;
+  part('practice.pitch',()=>{
+    const y=k.ground(...practice.pitch[0])+.02;
+    flat(0x69805d);worldRect(practice.pitch,y);
+    for(let i=0;i<4;i++){
+      const a=practice.pitch[i],b=practice.pitch[(i+1)%4],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),nx=-dz/L*.05,nz=dx/L*.05;
+      const uv=atlas('white');B.quad([a[0]+nx,y+.001,a[1]+nz],[b[0]+nx,y+.001,b[1]+nz],[b[0]-nx,y+.001,b[1]-nz],[a[0]-nx,y+.001,a[1]-nz],uv);
+    }
+  });
+  for(let i=0;i<practice.netSides.length;i++)part('practice.net.'+i,()=>{
+    const {a,b,height}=practice.netSides[i],y=k.ground(...a),uv=materials.uv('net',Math.hypot(b[0]-a[0],b[1]-a[1])/4);
+    B.use('stadium_rail',materials.atlas).color(0xffffff).quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+height,b[1]],[a[0],y+height,a[1]],uv);
+  });
+  part('practice.poles',()=>{for(const p of practice.poles){const y=k.ground(...p);if(k.hi)flat(0x637262).box(p[0],y+3,p[1],.11,6,.11,{skip:['bottom']});else flat(0x637262).tube([[p[0],y,p[1]],[p[0],y+6,p[1]]],.065,3,{cap:false});}});
+
+  // Four continuous running lanes sit on the existing ground. Their single
+  // decal layer has no collision and never repaints the rust-red track.
+  part('track.lanes',()=>{
+    const P=plan.track.inner,area=P.reduce((sum,p,i)=>{const q=P[(i+1)%P.length];return sum+p[0]*q[1]-q[0]*p[1];},0);
+    const edges=P.map((p,i)=>{const q=P[(i+1)%P.length],dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz),sign=Math.sign(area);return {i,L,n:[dz/L*sign,-dx/L*sign]};});
+    // T1 retains every surveyed corner, splitting its three longest straights.
+    // T3 also splits the short curved segments. The raw ledger stays 24/42.
+    const split=new Set((k.hi?edges:edges.slice().sort((a,b)=>b.L-a.L).slice(0,3)).map(e=>e.i));
+    for(let lane=0;lane<plan.track.lanes;lane++){
+      const offset=.6+lane*plan.track.laneWidth,Q=P.map((p,i)=>{const a=edges[(i+P.length-1)%P.length].n,b=edges[i].n,scale=offset/(1+a[0]*b[0]+a[1]*b[1]);return [p[0]+(a[0]+b[0])*scale,p[1]+(a[1]+b[1])*scale];}),points=[];
+      for(let i=0;i<Q.length;i++){points.push(Q[i]);if(split.has(i)){const q=Q[(i+1)%Q.length];points.push(Q[i].map((v,j)=>(v+q[j])/2));}}
+      for(let i=0;i<points.length;i++){
+        const a=points[i],b=points[(i+1)%points.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),nx=-dz/L*.04,nz=dx/L*.04,y=2+plan.track.decalHeight;
+        const uv=atlas('white');B.quad([a[0]+nx,y,a[1]+nz],[b[0]+nx,y,b[1]+nz],[b[0]-nx,y,b[1]-nz],[a[0]-nx,y,a[1]-nz],uv);
+      }
+    }
+  });
+  part('facade.tunnel',()=>{
+    const p=facade.tunnel,y=2;
+    B.push().translate(FIELD.x,0,FIELD.z).rotateY(FIELD.th);
+    for(const u of [-2.65,2.65])concrete(0xe8e3d7).box(p.u+u,y+p.height/2,p.d,.3,p.height,.5,{skip:['bottom','top']});
+    flat(0xb84235).box(p.u,y+p.height,p.d,5.6,.3,.5,{skip:['px','nx']});
+    B.pop();
+  });
+  for(let cabin=0;cabin<plan.dugouts.length;cabin++)part('dugout.'+cabin,()=>{
+    const p=plan.dugouts[cabin],n=k.hi?8:4,y=2,section=[];
+    for(let i=0;i<=n;i++){const a=i/n*Math.PI*.6;section.push([p.d+1.1*Math.cos(a),y+.4+2.2*Math.sin(a)]);}
+    B.push().translate(FIELD.x,0,FIELD.z).rotateY(FIELD.th);
+    for(let j=0;j<n;j++){
+      const a=section[j],b=section[j+1],uv=atlas('dugout');
+      B.quad([p.u-5,a[1],a[0]],[p.u+5,a[1],a[0]],[p.u+5,b[1],b[0]],[p.u-5,b[1],b[0]],uv);
+      for(const u of [-5,0,5]){
+        const uv=atlas('white',0xab4937);
+        B.quad([p.u+u-.06,a[1]+.025,a[0]],[p.u+u+.06,a[1]+.025,a[0]],[p.u+u+.06,b[1]+.025,b[0]],[p.u+u-.06,b[1]+.025,b[0]],uv);
+      }
+    }
+    flat(0x252b2a).box(p.u,y+.52,p.d+.25,9.4,.18,.5,{skip:['bottom']});
+    flat(0x303332).box(p.u,y+.94,p.d+.50,9.4,.85,.12,{skip:['bottom']});
+    flat(0xa84938).box(p.u,y+.16,p.d+.25,9.8,.16,.8,{skip:['bottom']});
+    B.pop();
+  });
+  return {schema:1,parts,gate,facade:plan.facade,practice:plan.practice,track:plan.track,dugouts:plan.dugouts,
+    materials:{atlas:'stadium_rail',sign:materials.official,net:'alpha cutout',dugoutAlpha:.35},collision:'two piers and two parked leaves only'};
+}

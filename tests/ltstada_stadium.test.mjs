@@ -169,7 +169,8 @@ test('LTSTADa exact DL12 replacement recipe and site claim do not suppress neigh
  assert.match(dl,/const LT = \(t, off\) => \[478 \+ 0\.7586 \* t \+ 0\.6518 \* off, 624 \+ 0\.6518 \* t - 0\.7586 \* off\]/);
  const LT=(t,off)=>[478+.7586*t+.6518*off,624+.6518*t-.7586*off],th=Math.atan2(-.6518,.7586);
  const expected=[150,240].flatMap(t=>{const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);});
- assert.deepEqual(stadium.mod.suppress.circles,expected);assert.deepEqual(stadium.mod.suppress.names,['dl_svd_khandai150','dl_svd_khandai240']);
+ const[gx,gz]=LT(188,9);expected.push(...[-13,13,-19,19].map(d=>[gx+d*Math.cos(th),gz-d*Math.sin(th),Math.abs(d)===13?1.6:1.1]));
+ assert.deepEqual(stadium.mod.suppress.circles,expected);assert.deepEqual(stadium.mod.suppress.names,['dl_svd_khandai150','dl_svd_khandai240','dl_svd_cong']);
  const {TARGETS}=await import('../js/lm/index.js');assert.deepEqual(TARGETS.svd_lachtray.site,fixture.game_xz.find(w=>w.id===240400266).xz);
 });
 

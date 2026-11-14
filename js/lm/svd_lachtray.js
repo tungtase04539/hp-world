@@ -2,12 +2,15 @@
 // All elevations are estimates: no height/levels tags in the supplied survey.
 import { STAND_ZONES } from '../shared/stand_zones.js';
 import { material as kitMaterial } from './kit.js';
+import { exteriorPlan, buildLachTrayExterior } from './lachtray_exterior.js';
+import { makeLachTrayMaterials } from './lachtray_materials.js';
 
 const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
+const LACH_TRAY_SEATS={vi:'LẠCH TRAY',en:'LẠCH TRAY'}; // Keep the public name literal for the release analyser.
 const SEAT_TEXTURE_SPAN=2; // Four painted buckets, .50 m per bucket.
 // Daylight lift is baked into the palette (+15 %, clamped): a >1 material colour is
 // clamped to 1 by Material.toJSON on the serialized landmark path.
-const SEAT_COLORS=['#e63b32','#229b5e','#4194d0'].map(h=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*1.15)).toString(16).padStart(2,'0')).join(''));
+const SEAT_COLORS=['#e63b32','#ca4c69','#dc5370'].map(h=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*1.15)).toString(16).padStart(2,'0')).join(''));
 const round=n=>+n.toFixed(8);
 const point=(t,u,d)=>{const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th);return [t.frame.ox+u*c+d*s,t.frame.oz-u*s+d*c];};
 const local=(f,[x,z])=>{const c=Math.cos(f.th),s=Math.sin(f.th),dx=x-f.ox,dz=z-f.oz;return [dx*c-dz*s,dx*s+dz*c];};
@@ -133,18 +136,18 @@ function seatClear(row){
 export const seats=seatRows().filter(seatClear);
 const LT=(t,off)=>[478+.7586*t+.6518*off,624+.6518*t-.7586*off];
 const th=Math.atan2(-.6518,.7586);
-export const suppress={names:['dl_svd_khandai150','dl_svd_khandai240'],circles:[150,240].flatMap(t=>{
+export const suppress={names:['dl_svd_khandai150','dl_svd_khandai240','dl_svd_cong'],circles:[...[150,240].flatMap(t=>{
  const[x,z]=LT(t+27,26);return [-18,0,18].map(d=>[x+d*Math.cos(th),z-d*Math.sin(th),10]);
-})};
+}),...[-13,13,-19,19].map(d=>{const[x,z]=LT(188,9);return [x+d*Math.cos(th),z-d*Math.sin(th),Math.abs(d)===13?1.6:1.1];})]};
 let seatMaterial,railMaterial,concreteMaterial,lampMaterial,roofMaterial;
 function materials(k) {
   if(!seatMaterial){
-  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=384;
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=768;
   const c=canvas.getContext('2d');
   // Three saturated palette rows share one draw call. U still repeats every
   // four buckets; V stays inside its palette row, including the emissive map.
   for(let band=0;band<3;band++){
-    c.save();c.translate(0,band*128);c.fillStyle=SEAT_COLORS[band];c.fillRect(0,0,256,128);
+    c.save();c.translate(0,band*128);c.scale(4,1);c.fillStyle=SEAT_COLORS[band];c.fillRect(0,0,256,128);
     for(let i=0;i<4;i++){
       const x=i*64;c.fillStyle='rgba(0,0,0,.16)';c.fillRect(x+6,18,53,99);
       c.fillStyle=SEAT_COLORS[band];c.fillRect(x+8,8,48,98);
@@ -154,8 +157,9 @@ function materials(k) {
     }
     c.restore();
   }
+  c.fillStyle='#e65a79';c.fillRect(0,384,1024,384);c.fillStyle='#fff6e9';c.textAlign='center';c.textBaseline='middle';c.font='700 164px \"Be Vietnam Pro\", sans-serif';c.fillText(LACH_TRAY_SEATS.vi,512,580,970);
   const tex=new k.THREE.CanvasTexture(canvas);tex.wrapS=k.THREE.RepeatWrapping;tex.colorSpace=k.THREE.SRGBColorSpace;
-  seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true,emissiveMap:tex,emissive:0x585858,emissiveIntensity:0});
+  seatMaterial=new k.THREE.MeshLambertMaterial({map:tex,vertexColors:true,emissiveMap:tex,emissive:0x585858,emissiveIntensity:0,side:k.THREE.DoubleSide});
   concreteMaterial=kitMaterial('stucco').clone();
   const edge=document.createElement('canvas');edge.width=16;edge.height=128;
   const e=edge.getContext('2d');e.fillStyle='#000';e.fillRect(0,0,16,128);
@@ -165,10 +169,7 @@ function materials(k) {
   // Reuse the stadium's existing flat bucket for a faint roof/mast night fill.
   // A local clone keeps the shared kit material and the draw-call count intact.
   roofMaterial=kitMaterial('flat').clone();roofMaterial.emissive.setHex(0x36414d);roofMaterial.emissiveIntensity=0;
-  const cv=document.createElement('canvas');cv.width=128;cv.height=128;const r=cv.getContext('2d');r.clearRect(0,0,128,128);r.fillStyle='#dddcd2';
-  r.fillRect(0,4,128,6);r.fillRect(0,63,128,4);for(let x=4;x<128;x+=24)r.fillRect(x,4,4,124);
-  const rt=new k.THREE.CanvasTexture(cv);rt.wrapS=k.THREE.RepeatWrapping;
-  railMaterial=new k.THREE.MeshLambertMaterial({map:rt,alphaTest:.5,side:k.THREE.DoubleSide,vertexColors:true});
+  railMaterial=makeLachTrayMaterials(k).atlas;
   const glow=document.createElement('canvas');glow.width=128;glow.height=256;
   const g=glow.getContext('2d');g.clearRect(0,0,128,256);
   // Upper atlas half: lamp array alpha card. Lower half: a soft glow sprite,
@@ -176,7 +177,7 @@ function materials(k) {
   g.fillStyle='#e8f4ff';for(let y=14;y<116;y+=26)for(let x=8;x<120;x+=28)g.fillRect(x,y,20,15);
   const halo=g.createRadialGradient(64,192,2,64,192,62);halo.addColorStop(0,'rgba(208,233,255,.48)');halo.addColorStop(.25,'rgba(163,208,255,.16)');halo.addColorStop(1,'rgba(163,208,255,0)');g.fillStyle=halo;g.fillRect(0,128,128,128);
   const gt=new k.THREE.CanvasTexture(glow);gt.colorSpace=k.THREE.SRGBColorSpace;
-  lampMaterial=new k.THREE.MeshLambertMaterial({map:gt,emissiveMap:gt,color:0x000000,emissive:0xe0efff,emissiveIntensity:0,transparent:true,blending:k.THREE.AdditiveBlending,depthWrite:false,side:k.THREE.DoubleSide,fog:false,toneMapped:false});
+  lampMaterial=new k.THREE.MeshLambertMaterial({map:gt,emissiveMap:gt,color:0x000000,emissive:0xe0efff,emissiveIntensity:0,transparent:true,blending:k.THREE.AdditiveBlending,depthWrite:false,side:k.THREE.DoubleSide,fog:false,toneMapped:false,forceSinglePass:true});
   }
   // Standard material properties and this existing night registration survive
   // worker/IndexedDB serialization; no clock hook or custom shader is needed.
@@ -194,8 +195,10 @@ function build(k) {
   k.frame(0,0,0,0);materials(k);const B=k.builder({aliases:{stucco:'stadium_concrete'}});
   B.use('stadium_concrete',concreteMaterial,{raw:false,tile:4});
   B.use('flat',roofMaterial,{raw:false});
+  const exteriorMaterials=makeLachTrayMaterials(k);
   const palette=(t,at)=>Math.max(0,Math.min(2,Math.floor((at-(t.u0??t.a0))/((t.u1??t.a1)-(t.u0??t.a0))*3)));
-  const uv=(len,band=0)=>[[0,(2-band)/3],[len/SEAT_TEXTURE_SPAN,(2-band)/3],[len/SEAT_TEXTURE_SPAN,(3-band)/3],[0,(3-band)/3]];
+  const uv=(len,band=0)=>[[0,.5+(2-band)/6],[len/SEAT_TEXTURE_SPAN,.5+(2-band)/6],[len/SEAT_TEXTURE_SPAN,.5+(3-band)/6],[0,.5+(3-band)/6]];
+  const letterUv=(t,p,y)=>{const q=local(t.frame,p);return [(t.u1-q[0])/(t.u1-t.u0),Math.max(.005,Math.min(.495,(y===undefined?(q[1]-3)/13:(y-3.2)/8.2)*.5))];};
   function surface(t,a,b,d0,d1,y,previous,paint=false) {
     let Q,clipped;
     if(t.kind==='straight'){
@@ -219,24 +222,26 @@ function build(k) {
       const p=local(t.frame,[topBuffer.p[i],topBuffer.p[i+2]]),v=i/3*2,d=t.kind==='straight'?p[1]:Math.hypot(...p);
       topBuffer.u[v]=(t.kind==='straight'?p[0]-a:angle(Math.atan2(p[1],p[0]),a)*d)/SEAT_TEXTURE_SPAN;
       const depth=Math.max(0,Math.min(1,(d-d0)/(d1-d0)));
-      topBuffer.u[v+1]=paint?(2-band+.01+depth*.98)/3:.01+depth*.98;
+      topBuffer.u[v+1]=paint?.5+(2-band+.01+depth*.98)/6:.01+depth*.98;
+      if(paint&&t.id==='E'){const q=letterUv(t,[topBuffer.p[i],topBuffer.p[i+2]],topBuffer.p[i+1]);topBuffer.u[v]=q[0];topBuffer.u[v+1]=q[1];}
     }
-    B.mat('stucco').color(0xaba79d);
+    if(paint)B.use('stadium_seats',seatMaterial).color(0xffffff);else B.mat('stucco').color(0xaba79d);
+    const riserUv=(A,C)=>t.id==='E'?[letterUv(t,A,y),letterUv(t,C,y),letterUv(t,C,previous),letterUv(t,A,previous)]:uv(Math.hypot(C[0]-A[0],C[1]-A[1]),band);
     if(t.kind==='straight')for(let i=0;i<clipped.length;i++){
       const p=clipped[i],q=clipped[(i+1)%clipped.length];
       // A clipped corner may begin behind d0. Only its real front edge gets a
       // riser; an inverted rectangle here would otherwise bridge an aisle.
       if(Math.abs(p[1]-d0)>1e-7||Math.abs(q[1]-d0)>1e-7||Math.abs(p[0]-q[0])<1e-7)continue;
-      const A=point(t,...(p[0]<q[0]?p:q)),C=point(t,...(p[0]<q[0]?q:p));B.quad([A[0],y,A[1]],[C[0],y,C[1]],[C[0],previous,C[1]],[A[0],previous,A[1]]);
+      const A=point(t,...(p[0]<q[0]?p:q)),C=point(t,...(p[0]<q[0]?q:p));B.quad([A[0],y,A[1]],[C[0],y,C[1]],[C[0],previous,C[1]],[A[0],previous,A[1]],paint?riserUv(A,C):undefined);
     }
-    else B.quad([Q[0][0],previous,Q[0][1]],[Q[1][0],previous,Q[1][1]],pts[1],pts[0]);
+    else B.quad([Q[0][0],previous,Q[0][1]],[Q[1][0],previous,Q[1][1]],pts[1],pts[0],paint?riserUv(Q[0],Q[1]):undefined);
   }
   for(const t of terraces){
     k.terrace(t);const cuts=spans(t);
     for(let j=0;j<t.rows.length;j++){
       const r=t.rows[j],d0=r.d0??r.r0,d1=r.d1??r.r1,prev=j?t.rows[j-1].y:TRACK_Y;
       for(const[a,b]of cuts){const n=t.kind==='arc'?Math.ceil((b-a)*(d0+d1)/2/(k.hi?8:20)):1;
-        for(let i=0;i<n;i++)surface(t,a+(b-a)*i/n,a+(b-a)*(i+1)/n,d0,d1,r.y,prev,!k.hi&&!r.aisle);
+        for(let i=0;i<n;i++)surface(t,a+(b-a)*i/n,a+(b-a)*(i+1)/n,d0,d1,r.y,prev,!k.hi&&!r.aisle&&t.kind==='straight');
       }
     }
     for(const s of t.stairs){
@@ -244,7 +249,9 @@ function build(k) {
       else {
         // T1 keeps the stepped bowl; narrow aisle flights use textured slopes.
         // Collision retains every .20 m step from the same declarative plan.
-        const groups=t.rows;
+        // T1 uses one continuous textured aisle slope. All collision treads
+        // and step heights remain in the byte-frozen terrace descriptors.
+        const groups=[{d0:t.rows[0].d0,d1:t.rows.at(-1).d1,r0:t.rows[0].r0,r1:t.rows.at(-1).r1}];
         for(const r of groups){const lo=r.d0??r.r0,hi=r.d1??r.r1,rows=s.rows.filter(q=>(q.d0??q.r0)>=lo-1e-7&&(q.d0??q.r0)<hi-1e-7);if(!rows.length)continue;
           const a=s.u0??s.a0,b=s.u1??s.a1;let q;
           if(t.kind==='straight'){const P=clipRect(t.ring.map(p=>local(t.frame,p)),a,b,lo,hi);if(P.length<3)continue;q=P.map(p=>point(t,...p));}
@@ -274,7 +281,12 @@ function build(k) {
         // than using its midpoint's much higher stair tread for the whole face.
         const height=p=>{const d=t.kind==='straight'?p[1]:Math.hypot(...p);return (rows.find(r=>d>=(r.d0??r.r0)&&d<=(r.d1??r.r1))||(d<(rows[0].d0??rows[0].r0)?rows[0]:rows.at(-1))).y;};
         const A=point(t,...p),C=point(t,...q);
-        B.mat('stucco').color(0xb5b0a5).quad([A[0],TRACK_Y,A[1]],[C[0],TRACK_Y,C[1]],[C[0],height(q),C[1]],[A[0],height(p),A[1]]);
+        // Rear recesses are visual only. The frozen solid-below collision
+        // remains authoritative; the portico lies outside that footprint.
+        const worldMid=[(A[0]+C[0])/2,(A[1]+C[1])/2],along=(worldMid[0]-478)*.7586+(worldMid[1]-624)*.6518;
+        const mouth=t.id==='W'&&m[1]>t.depth*.7&&[164,188,200,224,248].some(u=>Math.abs(u-along)<5);
+        const bottom=mouth?TRACK_Y+3.4:TRACK_Y;
+        B.mat('stucco').color(0xb5b0a5).quad([A[0],bottom,A[1]],[C[0],bottom,C[1]],[C[0],height(q),C[1]],[A[0],height(p),A[1]]);
       }
     }
     if(t.id==='W'){
@@ -284,10 +296,10 @@ function build(k) {
       B.mat('flat').color(0xb42e25).box(0,top-.45,roofZ,t.length,.22,t.depth*.73,{skip:['bottom']});
       B.color(0xf5f7fb).quad([-t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ-roofHalf],[t.length/2,top-.56,roofZ+roofHalf],[-t.length/2,top-.56,roofZ+roofHalf]);
       for(let u=t.u0+3;u<t.u1-2;u+=16){
-        B.mat('stucco').color(0xcac7bc).box(u,(TRACK_Y+top)/2,back-.35,.38,top-TRACK_Y,.38);
+        B.mat('stucco').color(0xcac7bc).box(u,(TRACK_Y+top)/2,back-.35,.38,top-TRACK_Y,.38,{skip:['bottom']});
         const ring=[[u-.2,back-.55],[u+.2,back-.55],[u+.2,back-.15],[u-.2,back-.15]].map(p=>point(t,...p));k.solid(ring,top-TRACK_Y,{local:false});
-        if(k.hi){B.mat('flat').color(0xd5d4cb).tube([[u,top,back-.35],[u,top-.34,back-t.depth*.725]],.12,4);
-          B.tube([[u,top-1.3,back-.35],[u,top-.34,back-t.depth*.725]],.085,4);}
+        {B.mat('flat').color(0xd5d4cb).tube([[u,top,back-.35],[u,top-.34,back-t.depth*.725]],.12,k.hi?4:3,{cap:k.hi});
+          if(k.hi)B.tube([[u,top-1.3,back-.35],[u,top-.34,back-t.depth*.725]],.085,4);}
       }
       B.pop();
     }
@@ -297,12 +309,12 @@ function build(k) {
         const l=a+(b-a)*i/n,h=a+(b-a)*(i+1)/n,dl=t.kind==='arc'?(intervals(t,l)?.[0]??t.rows[0].r0)+.03:t.rows[0].d0+.03,dh=t.kind==='arc'?(intervals(t,h)?.[0]??t.rows[0].r0)+.03:t.rows[0].d0+.03;
         const A=t.kind==='arc'?arcAt(t,l,dl):point(t,l,dl),C=t.kind==='arc'?arcAt(t,h,dh):point(t,h,dh);
         const rowL=t.rows.find(r=>dl>=(r.d0??r.r0)&&dl<=(r.d1??r.r1))||t.rows[0],rowH=t.rows.find(r=>dh>=(r.d0??r.r0)&&dh<=(r.d1??r.r1))||t.rows[0];
-        const length=Math.hypot(C[0]-A[0],C[1]-A[1]);B.use('stadium_rail',railMaterial).color(0xbac3c0).quad([A[0],rowL.y,A[1]],[C[0],rowH.y,C[1]],[C[0],rowH.y+1.05,C[1]],[A[0],rowL.y+1.05,A[1]],[[0,0],[length/2,0],[length/2,1],[0,1]]);
+        const length=Math.hypot(C[0]-A[0],C[1]-A[1]);B.use('stadium_rail',railMaterial).color(0xbac3c0).quad([A[0],rowL.y,A[1]],[C[0],rowH.y,C[1]],[C[0],rowH.y+1.05,C[1]],[A[0],rowL.y+1.05,A[1]],exteriorMaterials.uv('rail',length/2));
       }}
       const r=t.rows.at(-1),d=(r.d1??r.r1)-.08;
       for(const[a,b]of cuts){const n=t.kind==='arc'?Math.ceil((b-a)*d/6):1;for(let i=0;i<n;i++){
         const l=a+(b-a)*i/n,h=a+(b-a)*(i+1)/n,A=t.kind==='arc'?arcAt(t,l,d):point(t,l,d),C=t.kind==='arc'?arcAt(t,h,d):point(t,h,d);
-        B.use('stadium_rail',railMaterial).color(0xc7cdca).quad([A[0],r.y,A[1]],[C[0],r.y,C[1]],[C[0],r.y+1.05,C[1]],[A[0],r.y+1.05,A[1]],[[0,0],[Math.hypot(C[0]-A[0],C[1]-A[1])/2,0],[Math.hypot(C[0]-A[0],C[1]-A[1])/2,1],[0,1]]);
+        B.use('stadium_rail',railMaterial).color(0xc7cdca).quad([A[0],r.y,A[1]],[C[0],r.y,C[1]],[C[0],r.y+1.05,C[1]],[A[0],r.y+1.05,A[1]],exteriorMaterials.uv('rail',Math.hypot(C[0]-A[0],C[1]-A[1])/2));
       }}
     }
   }
@@ -312,12 +324,14 @@ function build(k) {
     const a=[row.a[0]+nx*away*.25,row.a[1]+nz*away*.25],b=[row.b[0]+nx*away*.25,row.b[1]+nz*away*.25];
     const t=terraces.find(t=>t.id===row.stand),p=local(t.frame,mid),at=t.kind==='straight'?p[0]:angle(Math.atan2(p[1],p[0]),(t.a0+t.a1)/2);
     const band=palette(t,at);
+    const rowUv=t.id==='E'?[letterUv(t,a,row.y+.08),letterUv(t,b,row.y+.08),letterUv(t,b,row.y+.5),letterUv(t,a,row.y+.5)]:uv(len,band);
     B.use('stadium_seats',seatMaterial).color([1.18,1.18,1.18]);
-    B.quad([a[0],row.y+.08,a[1]],[b[0],row.y+.08,b[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],uv(len,band));
+    B.quad([a[0],row.y+.08,a[1]],[b[0],row.y+.08,b[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],rowUv);
     const rearA=[a[0]+nx*away*.07,a[1]+nz*away*.07],rearB=[b[0]+nx*away*.07,b[1]+nz*away*.07];
-    B.quad([rearB[0],row.y+.08,rearB[1]],[rearA[0],row.y+.08,rearA[1]],[rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],uv(len,band));
-    B.quad([rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],uv(len,band));
-    B.color(0xffffff).quad([a[0],row.y+.12,a[1]],[b[0],row.y+.12,b[1]],[b[0]-nx*away*.32,row.y+.12,b[1]-nz*away*.32],[a[0]-nx*away*.32,row.y+.12,a[1]-nz*away*.32],uv(len,band));
+    // A double-sided seat back replaces its hidden reverse face, releasing
+    // real geometry for the exterior while preserving every seat descriptor.
+    B.quad([rearA[0],row.y+.5,rearA[1]],[rearB[0],row.y+.5,rearB[1]],[b[0],row.y+.5,b[1]],[a[0],row.y+.5,a[1]],rowUv);
+    B.color(0xffffff).quad([a[0],row.y+.12,a[1]],[b[0],row.y+.12,b[1]],[b[0]-nx*away*.32,row.y+.12,b[1]-nz*away*.32],[a[0]-nx*away*.32,row.y+.12,a[1]-nz*away*.32],rowUv);
   }
   // Four estimated lighting masts at the rear corners; no walking/collision
   // descriptors change. The additive lamp/glow bucket contributes zero by day.
@@ -325,7 +339,7 @@ function build(k) {
     const [x,z]=point(t,u,t.rows.at(-1).d1-1.3),height=26;
     B.mat('flat').color(0xc7cfd2).cyl(x,z,TRACK_Y,height,.30,.17,4);
     B.push().translate(x,height,z).rotateY(t.frame.th);
-    B.mat('flat').color(0xaab7bf).box(0,0,0,3.8,1.8,.5);
+    B.mat('flat').color(0xaab7bf).box(0,0,0,3.8,1.8,.5,{skip:['nz']}); // lamp atlas supplies this face
     B.use('stadium_lamps',lampMaterial).color(0xffffff);
     B.quad([-1.8,-.8,-.26],[1.8,-.8,-.26],[1.8,.8,-.26],[-1.8,.8,-.26],[[0,.5],[1,.5],[1,1],[0,1]]);
     for(const ry of [0,Math.PI/2]){
@@ -333,6 +347,7 @@ function build(k) {
     }
     B.pop();
   }
-  return {rows:Object.fromEntries(terraces.map(t=>[t.id,t.rows.filter(r=>!r.aisle).length])),terraces:terraces.length,seats:seats.length,heights:'ESTIMATES',trackY:TRACK_Y,arcFits:terraces.filter(t=>t.fit).map(t=>({stand:t.id,...t.fit}))};
+  const exterior=buildLachTrayExterior(k,B,exteriorPlan(),exteriorMaterials);
+  return {exterior,rows:Object.fromEntries(terraces.map(t=>[t.id,t.rows.filter(r=>!r.aisle).length])),terraces:terraces.length,seats:seats.length,heights:'ESTIMATES',trackY:TRACK_Y,arcFits:terraces.filter(t=>t.fit).map(t=>({stand:t.id,...t.fit}))};
 }
 export default {build,suppress,seats,zones:STAND_ZONES,camSlabs};
