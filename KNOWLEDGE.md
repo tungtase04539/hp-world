@@ -1,3 +1,9 @@
+## 2026-11-14 NQ14RFUF — OFF isolation và hành lang dọc
+
+- `checkBoardText` và các helper giữ nguyên byte khi chuyển sang `js/shared/board_text.js`; `js/nq/board/rules.js` re-export cùng binding. Bảy consumer ngoài NQ dùng module chung, nên đồ thị import của boot/phone/online khi OFF chỉ còn `js/nq/flag.js`. Hai danh sách moderator và hai assertion pin chỉ thêm đúng module chung; giữ nguyên phân loại và mọi từ chối input/options giả.
+- Hành lang dọc không focus dùng cửa sổ dài 2/3 phòng quanh người chơi, góc dọc theo hành lang và FOV 43°. Focus gần vẫn ưu tiên đọc tường; hành lang giới hạn mở FOV 46°. Cutaway kiểm đầu/thân/chân và hai bên thân, gồm cả pier/arcade/vault, clone vật liệu thuộc camera và khôi phục khi rời tia hoặc dispose.
+- Panel lọc riêng exit/leave vì đã có nút Rời phòng; giữ mọi hành động khác dù exit gần nhất. Phím E chọn cùng hành động còn lại, vẫn rời khi chỉ có exit. Đồng phục của actor trong phòng được hoãn sang NQO-D3; không nối uniform vào controller. Giữ ba tab Hoạt động, Board host API v1 và tách fishing/kite.
+
 ## 2026-11-14 CIFIX78 — residual RG4e sau duyệt chữ chung RG2
 
 - RG2/RG2F chủ đích duyệt `NƯỚC MÁT` và `VÉ ĐÒ` trong `signTextAllowed`; snapshot RG4e trước RG2 vẫn giữ cảnh báo hai chữ này. Oracle hiện hành chỉ còn hai scalar RG4a và hai world-label deferred, so toàn bộ multiset để lỗi mới hoặc mất residual vẫn đỏ. Không khôi phục cảnh báo sai hay sửa snapshot lịch sử.

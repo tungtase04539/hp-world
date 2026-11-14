@@ -1,6 +1,6 @@
 import PLACES from '../../content/v2/ui/places.json' with {type:'json'};
 import {contentTable,contentText,userText} from '../shared/ui_text.js';
-import {checkBoardText} from '../nq/board/rules.js';
+import {checkBoardText} from '../shared/board_text.js';
 
 export const PLACE_TEXT = contentTable(PLACES, 'content/v2/ui/places.json');
 

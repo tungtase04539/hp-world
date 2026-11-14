@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const DEG = Math.PI / 180;
+const PLAYER_SIGHT_SAMPLES = [[0, .15], [0, 1], [0, 1.7], [-.25, 1], [.25, 1]];
 export function createInteriorCamera() {
   const camera = new THREE.PerspectiveCamera(43, 16 / 9, .1, 120);
   const target = new THREE.Vector3(), followed = new THREE.Vector3(), offset = new THREE.Vector3(), sight = new THREE.Vector3();
@@ -33,26 +34,39 @@ export function createInteriorCamera() {
     target.set(Math.max(mx, Math.min(cell.W - mx, player.x)), (player.y ?? 0) + 1, Math.max(mz, Math.min(cell.D - mz, player.z)));
     let dist = Math.max(8, Math.min(18, 1.15 * Math.max(cell.W, cell.D))) * (portrait ? 1.2 : 1);
     let fov = 43, fittedX = 0, fittedY = 0;
+    // In a narrow corridor, fit a travelling two-thirds window along its
+    // length. The near lengthwise view keeps doors and the player readable.
+    const lengthFit = portrait && !focus && Math.max(cell.W, cell.D) >= 3 * Math.min(cell.W, cell.D);
     // Only wide displays need the portrait diagonal. Keep smaller boards and
     // the stage at the original azimuth so their lettering stays face-on.
-    const fittedAzimuth = portrait && focus ? 35 + 25 * Math.max(0, Math.min(1, (focus.max.x - focus.min.x - 6) / 4)) : 35;
-    const fittedPitch = portrait && focus ? 48 : 42;
+    const fittedAzimuth = lengthFit ? (cell.W >= cell.D ? 78 : 12) : portrait && focus ? 35 + 25 * Math.max(0, Math.min(1, (focus.max.x - focus.min.x - 6) / 4)) : 35;
+    const fittedPitch = portrait && (focus || lengthFit) ? 48 : 42;
     sx = Math.sin(fittedAzimuth * DEG); cx = Math.cos(fittedAzimuth * DEG);
     sy = Math.sin(fittedPitch * DEG); cy = Math.cos(fittedPitch * DEG);
     const height = insets?.height ?? globalThis.innerHeight ?? 720, width = insets?.width ?? height * camera.aspect;
-    if (focus) {
-      minX = Math.min(focus.min.x, player.x - 1.5); maxX = Math.max(focus.max.x, player.x + 1.5);
-      minY = Math.min(focus.min.y, player.y ?? 0); maxY = Math.max(focus.max.y, (player.y ?? 0) + 2);
-      minZ = Math.min(focus.min.z, player.z - 1.5); maxZ = Math.max(focus.max.z, player.z + 1.5);
+    if (focus || lengthFit) {
+      if (lengthFit) {
+        const alongX = cell.W >= cell.D, length = alongX ? cell.W : cell.D, span = length * 2 / 3;
+        const centre = Math.max(span / 2, Math.min(length - span / 2, alongX ? player.x : player.z));
+        minX = alongX ? centre - span / 2 : 0; maxX = alongX ? centre + span / 2 : cell.W;
+        minZ = alongX ? 0 : centre - span / 2; maxZ = alongX ? cell.D : centre + span / 2;
+        minY = player.y ?? 0; maxY = minY + Math.min(cell.H ?? 3, 3);
+      } else {
+        minX = Math.min(focus.min.x, player.x - 1.5); maxX = Math.max(focus.max.x, player.x + 1.5);
+        minY = Math.min(focus.min.y, player.y ?? 0); maxY = Math.max(focus.max.y, (player.y ?? 0) + 2);
+        minZ = Math.min(focus.min.z, player.z - 1.5); maxZ = Math.max(focus.max.z, player.z + 1.5);
+      }
       target.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
       const top = Math.max(0, insets?.top ?? 0), bottom = Math.max(0, insets?.bottom ?? 0), left = Math.max(0, insets?.left ?? 0), right = Math.max(0, insets?.right ?? 0);
       usableX = Math.max(1, width - left - right) / width; usableY = Math.max(1, height - top - bottom) / height;
       const cap = portrait ? 24 : 18, required = fit(43);
-      dist = Math.max(8, Math.min(cap, Math.max(dist, required)));
-      if (required > cap) {
+      dist = lengthFit ? Math.max(8, required) : Math.max(8, Math.min(cap, Math.max(dist, required)));
+      if (!lengthFit && required > cap) {
         let low = 43, high = 65;
+        if (cell.W >= 3 * cell.D || cell.D >= 3 * cell.W) high = 46;
         for (let i = 0; i < 32; i++) { const middle = (low + high) / 2; if (fit(middle) > cap) low = middle; else high = middle; }
         fov = high;
+        dist = Math.max(dist, fit(fov));
       }
       // Perspective skews a box's projected centre away from its world centre.
       // Keep the eight-corner fit, then centre its actual screen-space union.
@@ -74,7 +88,7 @@ export function createInteriorCamera() {
     followed.lerp(target, blend); followedDist += (dist - followedDist) * blend;
     camera.fov += (fov - camera.fov) * blend; pitch += (fittedPitch - pitch) * blend; azimuth += (fittedAzimuth - azimuth) * blend;
     viewX += (fittedX - viewX) * blend; viewY += (fittedY - viewY) * blend;
-    if (focus || Math.abs(viewX) + Math.abs(viewY) > 1e-6) camera.setViewOffset(width, height, viewX, viewY, width, height);
+    if (focus || lengthFit || Math.abs(viewX) + Math.abs(viewY) > 1e-6) camera.setViewOffset(width, height, viewX, viewY, width, height);
     else camera.clearViewOffset();
     sx = Math.sin(azimuth * DEG); cx = Math.cos(azimuth * DEG); sy = Math.sin(pitch * DEG); cy = Math.cos(pitch * DEG);
     offset.set(sx * cy * followedDist, sy * followedDist, cx * cy * followedDist);
@@ -93,11 +107,15 @@ export function createInteriorCamera() {
     if (disposed) return;
     const occluded = new Set();
     if (root && player) {
-      root.updateMatrixWorld(true); sight.set(player.x, (player.y ?? 0) + 1, player.z).sub(camera.position);
-      ray.near = 0; ray.far = sight.length(); ray.set(camera.position, sight.normalize());
+      root.updateMatrixWorld(true);
       root.traverseVisible(mesh => {
         if (!mesh.isMesh || !(mesh.userData.nqCutaway || mesh.userData.nqFade)) return;
-        if (!box.setFromObject(mesh).containsPoint(camera.position) && !ray.intersectObject(mesh, false).some(hit => hit.distance < ray.far - .01)) return;
+        const blocksPlayer = box.setFromObject(mesh).containsPoint(camera.position) || PLAYER_SIGHT_SAMPLES.some(([across, y]) => {
+          sight.set(player.x + across * camera.matrixWorld.elements[0], (player.y ?? 0) + y, player.z + across * camera.matrixWorld.elements[2]).sub(camera.position);
+          ray.near = 0; ray.far = sight.length(); ray.set(camera.position, sight.normalize());
+          return ray.intersectObject(mesh, false).some(hit => hit.distance < ray.far - .01);
+        });
+        if (!blocksPlayer) return;
         occluded.add(mesh);
         if (faded.has(mesh)) return;
         const original = mesh.material, clones = (Array.isArray(original) ? original : [original]).map(material => {

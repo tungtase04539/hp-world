@@ -63,6 +63,9 @@ export function mountPanel({ doc = globalThis.document, win = globalThis.window,
   function setTitle(value) { if (disposed) return; paint(heading, value); el.setAttribute('aria-label', text(value)); onLayout(); }
   function setActions(list) {
     if (disposed) return;
+    // Leave already has its own persistent button. Retain every other action,
+    // including when the nearest point is the exit.
+    list = list.filter(action => action.act !== 'exit' && action.act !== 'leave');
     for (const off of actionListeners.splice(0)) off(); overflow.replaceChildren(); actionButtons.length = 0;
     const first = list[0]; primary.textContent = ''; primary.disabled = !first; primary.hidden = !first;
     if (first) { actionText(primary, first); actionButtons.push([primary, first]); listen(primary, 'click', () => onAction(first.id), false, actionListeners); }
