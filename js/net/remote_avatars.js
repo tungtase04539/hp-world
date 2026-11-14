@@ -339,13 +339,14 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     }
     for(const id of nqIdMap.keys())if(!next.has(id))tags.setIdLine(id,null);
     nqIdMap=next;nqIdEntered.clear();
-    for(const [id,row]of next)tags.setIdLine(id,hidden.has(id)?null:row);
+    for(const [id,row]of next)tags.setIdLine(id,hidden.has(id)||nqIdHidden.has(id)?null:row);
   }
   function nqIdHide(netId) {
     if(!Number.isInteger(netId)||netId<=0)return;
     if(nqIdHidden.size>=4096)nqIdHidden.delete(nqIdHidden.values().next().value);
     nqIdHidden.add(netId);const row=nqIdMap.get(netId);
-    if(row){const hiddenRow={kind:row.kind,khoa:row.khoa};nqIdMap.set(netId,hiddenRow);tags.setIdLine(netId,hidden.has(netId)?null:hiddenRow);}
+    if(row)nqIdMap.set(netId,{kind:row.kind,khoa:row.khoa});
+    tags.setIdLine(netId,null);
   }
   function nqIdLines(radius=12,center) {
     const result=[];
@@ -805,7 +806,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
   // chặn/bỏ chặn: ẩn hẳn người đó ở máy này (lần chọn kế tiếp, ≤ 100 ms)
   function hide(netId, on) {
-    tags.setIdLine(netId,on?null:nqIdMap.get(netId)??null);
+    tags.setIdLine(netId,on||nqIdHidden.has(netId)?null:nqIdMap.get(netId)??null);
     if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); const a = avatars.get(netId | 0); if (a) a.pose = 0; } else hidden.delete(netId | 0);
     TM[1] = -1e9;
   }
