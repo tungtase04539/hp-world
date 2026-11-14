@@ -1,3 +1,9 @@
+## 2026-11-14 OPS_PUBNQOCQ2 — phê duyệt chủ dự án gắn với đúng gói
+
+- Publisher chỉ thay receipt báo cáo bằng `jobs-out/NQOCQ2F/OWNER_APPROVAL.json` cho TAG `NQOCQ2`: đúng schema/tag, `decision=approved`, SHA-256 tar khớp bản duyệt, đúng 16 đường dẫn full/lite chuẩn và `expectedParent` khớp đầu kho đã đăng. Các kiểm tra archive, GLB, collision, cây cha, checker và rollback giữ nguyên; không biến các lỗi hình ảnh đã chấp nhận cho lần 1 thành kết quả tự động PASS.
+- Khi `noibo` trên Mac phân kỳ, chuyển baseline laptop sang `refs/laptop/noibo`, đặt `PUBLISH_MAC_CHECK_REF=refs/laptop/noibo`; preflight/checker vẫn kiểm ancestry và worktree checker dùng ref đó. Không sửa `noibo` của Mac. Receipt publish sao chép nguyên manifest và phê duyệt; dòng `ASSETS_PUBLISHED NQOCQ2` chỉ được append một lần sau checker/cleanup.
+- Gói 16 GLB đã đăng ở `9a994e2034d4d00d24049d52f73cdf63b73a698e`, parent `23545943032b3dbdb0c66c1fcd4019b8ca086d08`; cả 16 là đường dẫn mới tại parent này. NQOE nhận `jobs-out/NQOCQ2/publish/{NQOCQ2_MANIFEST.json,PUBLISHED.json,OWNER_APPROVAL.json}` để ghim/đăng ký sau; host không đổi pin game. Mac `check_assets` baseline/proposed đều ĐỦ, 100 URL full/lite mỗi lượt; báo cáo host tại `jobs-out/OPS_PUBNQOCQ2/REPORT.md`.
+
 ## 2026-11-14 CIFIX88 — khóa đồng phục dùng chung và drift schoolpack
 
 - NQOD2 chuyển literal `hp3d.nq.uniform.v1` từ `js/nq/role/uniform.js` sang binding `NQ_LOOK_STORAGE` của `js/shared/nq_looks.js`, cùng nguồn đọc của D1; khóa và dữ liệu pack không đổi. Validator schoolpack và oracle drift phải đối chiếu module khai báo hiện hành, vẫn dùng `read(..., {live:true})` để kiểm nguồn trong workspace riêng hoặc fallback về checkout.

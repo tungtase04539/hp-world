@@ -72,7 +72,7 @@ function glb() {
   return bytes;
 }
 
-function fixture({ collision = false, mutation, assetBytes = glb() } = {}) {
+function fixture({ collision = false, mutation, assetBytes = glb(), tag = 'TESTBUNDLE', manifestPatch = {}, bundlePaths } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hpw-publish-test-'));
   fixtures.push(root);
   const repo = path.join(root, 'laptop');
@@ -83,7 +83,10 @@ function fixture({ collision = false, mutation, assetBytes = glb() } = {}) {
   git(repo, 'init', '-q', '--initial-branch=dot3');
   git(repo, 'config', 'user.name', 'Publish fixture');
   git(repo, 'config', 'user.email', 'publish-fixture@example.invalid');
-  const paths = ['assets/n2/fixture.glb', 'assets_lite/n2/fixture.glb'];
+  const paths = bundlePaths || (tag === 'NQOCQ2'
+    ? ['assets', 'assets_lite'].flatMap(kind => ['hs', 'hsw', 'cn', 'le'].flatMap(outfit =>
+      ['male', 'female'].map(gender => `${kind}/n2/nq_${outfit}_${gender}.glb`)))
+    : ['assets/n2/fixture.glb', 'assets_lite/n2/fixture.glb']);
   write(repo, 'existing.txt', 'Preserve the previous asset tree.\n');
   if (collision) write(repo, paths[0], glb());
   git(repo, 'add', '.');
@@ -112,14 +115,18 @@ console.log('==> ĐỦ');
   fs.mkdirSync(path.join(mac, 'server/node_modules'), { recursive: true });
   write(work, 'phaseD/final_gate.log', `ASSETS_PUBLISHED SEED ${old} parent=${old} files=2 tar_sha256=${'0'.repeat(64)} 2026-11-14T00:00:00Z (fixture)\n`);
   const files = paths.map(p => ({ path: p, bytes: assetBytes.length, sha256: sha256(assetBytes) }));
-  const manifestBytes = Buffer.from(JSON.stringify({ schema: 'hp.fixture-bundle/1', files }) + '\n');
-  const manifest = path.join(root, 'TESTBUNDLE_MANIFEST.json');
+  const manifestBytes = Buffer.from(JSON.stringify({ schema: tag === 'NQOCQ2' ? 'hp.nqocq2-bundle/1' : 'hp.fixture-bundle/1', expectedParent: old, files, ...manifestPatch }) + '\n');
+  const manifest = path.join(root, `${tag}_MANIFEST.json`);
   fs.writeFileSync(manifest, manifestBytes);
   let entries = [{ name: path.basename(manifest), bytes: manifestBytes }, ...files.map(f => ({ name: f.path, bytes: assetBytes }))];
   if (mutation) entries = mutation(entries);
   const archive = path.join(root, 'fixture.tar');
   fs.writeFileSync(archive, tar(entries));
   fs.writeFileSync(archive + '.sha256', `${sha256(fs.readFileSync(archive))}  fixture.tar\n`);
+  if (tag === 'NQOCQ2') write(work, 'jobs-out/NQOCQ2F/OWNER_APPROVAL.json', JSON.stringify({
+    schema: 'hp.owner-visual-approval/1', tag: 'NQOCQ2F', decision: 'approved', ownerWords: 'Duyệt hết',
+    candidateTarSha256: sha256(fs.readFileSync(archive)),
+  }) + '\n');
   const ssh = path.join(root, 'ssh-fixture.sh');
   if (process.platform === 'win32') {
     // Mac uses ordinary symlinks. Windows fixture hosts can create junctions
@@ -160,17 +167,18 @@ exec bash -c "$*"
   delete env.GIT_DIR;
   delete env.GIT_WORK_TREE;
   delete env.NODE_TEST_CONTEXT;
-  return { root, repo, mac, work, old, archive, manifest, env, paths };
+  return { root, repo, mac, work, old, archive, manifest, env, paths, tag };
 }
 
-function invoke(f, { dry = true, env = {} } = {}) {
+function invoke(f, { dry = true, env = {}, count = f.paths.length } = {}) {
   const timer = process.platform === 'win32' ? 'C:/Program Files/Git/usr/bin/timeout.exe' : 'timeout';
-  const result = spawnSync(timer, ['--kill-after=5s', '180s', bash, script, ...(dry ? ['--dry'] : []), 'TESTBUNDLE', slash(f.archive), slash(f.manifest), '2'], {
-    cwd: f.root, env: { ...f.env, ...env }, encoding: 'utf8', timeout: 195000,
+  const budget = f.tag === 'NQOCQ2' ? 420 : 180;
+  const result = spawnSync(timer, ['--kill-after=5s', `${budget}s`, bash, script, ...(dry ? ['--dry'] : []), f.tag, slash(f.archive), slash(f.manifest), String(count)], {
+    cwd: f.root, env: { ...f.env, ...env }, encoding: 'utf8', timeout: (budget + 15) * 1000,
     killSignal: 'SIGTERM', maxBuffer: 4 << 20, windowsHide: true,
   });
   if (result.status !== 0) {
-    const publishRoot = path.join(f.work, 'jobs-out/TESTBUNDLE/publish');
+    const publishRoot = path.join(f.work, `jobs-out/${f.tag}/publish`);
     if (fs.existsSync(publishRoot)) for (const run of fs.readdirSync(publishRoot).filter(name => name.startsWith('run-'))) {
       for (const name of ['mac_check_assets.log', 'mac_cleanup.log', 'mac_rollback.log']) {
         const log = path.join(publishRoot, run, name);
@@ -185,8 +193,67 @@ function unchanged(f) {
   assert.equal(git(f.repo, 'rev-parse', 'refs/heads/assets-storage'), f.old);
   assert.equal(git(f.mac, 'rev-parse', 'refs/heads/assets-storage'), f.old);
   assert.equal(git(f.repo, 'branch', '--show-current'), 'dot3');
-  assert.doesNotMatch(fs.readFileSync(path.join(f.work, 'phaseD/final_gate.log'), 'utf8'), /^ASSETS_PUBLISHED TESTBUNDLE /m);
+  assert.equal(fs.readFileSync(path.join(f.work, 'phaseD/final_gate.log'), 'utf8').split('\n').some(line => line.startsWith(`ASSETS_PUBLISHED ${f.tag} `)), false);
 }
+
+test('NQOCQ2 owner approval publishes exactly sixteen files using the private Mac baseline', { timeout: 900000 }, () => {
+  const f = fixture({ tag: 'NQOCQ2' });
+  const baseline = git(f.repo, 'rev-parse', 'noibo');
+  git(f.mac, 'update-ref', 'refs/laptop/noibo', baseline);
+  git(f.mac, 'update-ref', 'refs/heads/noibo', f.old, baseline);
+  const env = { PUBLISH_MAC_CHECK_REF: 'refs/laptop/noibo' };
+  const before = fs.readFileSync(path.join(f.work, 'phaseD/final_gate.log'), 'utf8');
+  const dry = invoke(f, { env });
+  assert.equal(dry.status, 0, dry.error?.message || dry.stdout + dry.stderr);
+  assert.match(dry.stdout, /OWNER_APPROVAL_OK NQOCQ2/);
+  assert.match(dry.stdout, /DRY_RUN_OK NQOCQ2 .*files=16/);
+  unchanged(f);
+  const result = invoke(f, { dry: false, env });
+  assert.equal(result.status, 0, result.error?.message || result.stdout + result.stderr);
+  const next = git(f.repo, 'rev-parse', 'refs/heads/assets-storage');
+  assert.equal(git(f.mac, 'rev-parse', 'refs/heads/assets-storage'), next);
+  assert.equal(git(f.mac, 'rev-parse', 'noibo'), f.old);
+  assert.equal(git(f.mac, 'rev-parse', 'refs/laptop/noibo'), baseline);
+  assert.equal(git(f.repo, 'rev-parse', `${next}^`), f.old);
+  assert.deepEqual(git(f.repo, 'diff', '--name-status', f.old, next).split('\n').sort(), f.paths.map(p => `A\t${p}`).sort());
+  const log = fs.readFileSync(path.join(f.work, 'phaseD/final_gate.log'), 'utf8');
+  assert.ok(log.startsWith(before));
+  const lines = log.slice(before.length).trimEnd().split('\n');
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], new RegExp(`^ASSETS_PUBLISHED NQOCQ2 ${next} parent=${f.old} files=16 tar_sha256=${sha256(fs.readFileSync(f.archive))} \\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z \\(owner approved 14/11 "Duyệt hết"\\)$`));
+  const published = path.join(f.work, 'jobs-out/NQOCQ2/publish');
+  const receipt = JSON.parse(fs.readFileSync(path.join(published, 'PUBLISHED.json')));
+  assert.equal(receipt.assetsSha, next);
+  assert.equal(receipt.parent, f.old);
+  assert.equal(receipt.files, 16);
+  assert.equal(receipt.manifestSha256, sha256(fs.readFileSync(f.manifest)));
+  assert.deepEqual(fs.readFileSync(path.join(published, 'OWNER_APPROVAL.json')), fs.readFileSync(path.join(f.work, 'jobs-out/NQOCQ2F/OWNER_APPROVAL.json')));
+  const retry = invoke(f, { dry: false, env });
+  assert.notEqual(retry.status, 0);
+  assert.equal(fs.readFileSync(path.join(f.work, 'phaseD/final_gate.log'), 'utf8'), log);
+});
+
+test('NQOCQ2 rejects missing or mismatched approval and preserves generic bundle checks', { timeout: 500000 }, async t => {
+  for (const [name, change, reason, options = {}] of [
+    ['missing approval', (f, file) => fs.unlinkSync(file), /OWNER_APPROVAL/],
+    ['rejected decision', (f, file) => { const a = JSON.parse(fs.readFileSync(file)); a.decision = 'rejected'; fs.writeFileSync(file, JSON.stringify(a)); }, /owner approval/i],
+    ['different approved tar', (f, file) => { const a = JSON.parse(fs.readFileSync(file)); a.candidateTarSha256 = '0'.repeat(64); fs.writeFileSync(file, JSON.stringify(a)); }, /owner approval/i],
+    ['wrong count', () => {}, /exactly 16/, { count: 12 }],
+    ['parent mismatch', () => {}, /expectedParent/, { manifestPatch: { expectedParent: '0'.repeat(40) } }],
+    ['wrong schema', () => {}, /schema/, { manifestPatch: { schema: 'hp.fixture-bundle/1' } }],
+    ['parent path collision', () => {}, /collision/, { collision: true }],
+    ['unexpected paired names', () => {}, /exact 16-file set/, { bundlePaths: ['assets', 'assets_lite'].flatMap(kind => ['hs', 'hsw', 'cn', 'other'].flatMap(outfit => ['male', 'female'].map(gender => `${kind}/n2/nq_${outfit}_${gender}.glb`))) }],
+  ]) {
+    await t.test(name, () => {
+      const f = fixture({ tag: 'NQOCQ2', ...options });
+      change(f, path.join(f.work, 'jobs-out/NQOCQ2F/OWNER_APPROVAL.json'));
+      const result = invoke(f, options.count ? { count: options.count } : {});
+      assert.notEqual(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout + result.stderr, reason);
+      unchanged(f);
+    });
+  }
+});
 
 test('dry run verifies additions while preserving both refs and the success log', { timeout: 200000 }, () => {
   const f = fixture();
