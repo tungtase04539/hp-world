@@ -30,8 +30,8 @@ export function build(k) {
   for (const cell of plan.cells) {
     const y = D.pavingY;
     const p = cell.ring.reduce((q,p) => [q[0]+p[0]/4,q[1]+p[1]/4], [0,0]);
-    const road = k.roadAt(...p); roadChecks.push({ point: p, surface: road });
-    if (road > 0) throw Error('Ho An Bien paving intersects live kerb at ' + p.join(','));
+    const road = k.roadAt(...p); roadChecks.push({ point: p, surface: road, skipped: road > 0 });
+    if (road > 0) continue; // live kerb here: leave the cell to the road net, no paving/terrace
     part(cell.id, () => {
       const shorten = (land, shore) => {const d=Math.hypot(land[0]-shore[0],land[1]-shore[1]);return [land[0]+(shore[0]-land[0])*.08/d,land[1]+(shore[1]-land[1])*.08/d];};
       const innerA=shorten(cell.ring[3],cell.ring[0]),innerB=shorten(cell.ring[2],cell.ring[1]);
