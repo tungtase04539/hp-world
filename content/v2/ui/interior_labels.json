@@ -1,0 +1,160 @@
+{
+  "market": {
+    "chosat_1A": {
+      "vi": "Tầng 1 — Hải sản",
+      "en": "Floor 1 — Seafood"
+    },
+    "chosat_1B": {
+      "vi": "Tầng 1 — Rau củ, thịt",
+      "en": "Floor 1 — Vegetables and meat"
+    },
+    "chosat_1C": {
+      "vi": "Tầng 1 — Đồ ăn chín",
+      "en": "Floor 1 — Cooked food"
+    },
+    "chosat_2A": {
+      "vi": "Tầng 2 — Khô, gia vị",
+      "en": "Floor 2 — Dried goods and spices"
+    },
+    "chosat_2B": {
+      "vi": "Tầng 2 — Vải, quần áo",
+      "en": "Floor 2 — Fabrics and clothing"
+    },
+    "chosat_2C": {
+      "vi": "Tầng 2 — Gia dụng, hoa, đồ cũ",
+      "en": "Floor 2 — Household goods, flowers and used items"
+    }
+  },
+  "points": {
+    "floor_up": {
+      "vi": "Lên tầng",
+      "en": "Upstairs"
+    },
+    "floor_down": {
+      "vi": "Xuống tầng",
+      "en": "Downstairs"
+    },
+    "1A": {
+      "vi": "Khu 1A",
+      "en": "Zone 1A"
+    },
+    "1B": {
+      "vi": "Khu 1B",
+      "en": "Zone 1B"
+    },
+    "1C": {
+      "vi": "Khu 1C",
+      "en": "Zone 1C"
+    },
+    "2A": {
+      "vi": "Khu 2A",
+      "en": "Zone 2A"
+    },
+    "2B": {
+      "vi": "Khu 2B",
+      "en": "Zone 2B"
+    },
+    "2C": {
+      "vi": "Khu 2C",
+      "en": "Zone 2C"
+    }
+  },
+  "rows": [
+    {
+      "vi": "A",
+      "en": "A"
+    },
+    {
+      "vi": "B",
+      "en": "B"
+    },
+    {
+      "vi": "C",
+      "en": "C"
+    },
+    {
+      "vi": "D",
+      "en": "D"
+    },
+    {
+      "vi": "E",
+      "en": "E"
+    },
+    {
+      "vi": "F",
+      "en": "F"
+    },
+    {
+      "vi": "G",
+      "en": "G"
+    },
+    {
+      "vi": "H",
+      "en": "H"
+    },
+    {
+      "vi": "I",
+      "en": "I"
+    },
+    {
+      "vi": "J",
+      "en": "J"
+    },
+    {
+      "vi": "K",
+      "en": "K"
+    },
+    {
+      "vi": "L",
+      "en": "L"
+    }
+  ],
+  "lobby": {
+    "info_board": {
+      "vi": "Lịch diễn\nNhà hát lớn",
+      "en": "Performance schedule\nOpera House"
+    },
+    "poster_board": {
+      "vi": "Đêm nhạc\nGiai điệu phố cảng",
+      "en": "Music night\nMelodies of the port city"
+    }
+  },
+  "marketTitle": {
+    "vi": "CHỢ SẮT",
+    "en": "CHỢ SẮT"
+  },
+  "hallTitle": {
+    "vi": "NHÀ HÁT LỚN",
+    "en": "OPERA HOUSE"
+  },
+  "tickets": {
+    "vi": "Quầy vé",
+    "en": "Ticket desk"
+  },
+  "lobbyTitle": {
+    "vi": "Sảnh Nhà hát",
+    "en": "Theatre lobby"
+  },
+  "vacant": {
+    "vi": "Trống",
+    "en": "Vacant"
+  },
+  "phrases": {
+    "schedule": {
+      "vi": "Lịch diễn",
+      "en": "Performance schedule"
+    },
+    "music": {
+      "vi": "Đêm nhạc",
+      "en": "Music night"
+    },
+    "closed": {
+      "vi": "Tạm đóng",
+      "en": "Temporarily closed"
+    },
+    "melody": {
+      "vi": "Giai điệu phố cảng",
+      "en": "Melodies of the port city"
+    }
+  }
+}
