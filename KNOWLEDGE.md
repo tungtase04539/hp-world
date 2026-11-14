@@ -1,3 +1,13 @@
+## 2026-11-14 CIFIX82 — TXP2b đã được sửa trước dispatch
+
+- CI đính kèm tại merge `1820a68` có 9 đạt/2 hỏng; base ghim `2e6d367` đã chứa TXP2bFU (`6243080a4`) và TXP2bFUFU (`17172e7b6`), nên đúng lệnh CI hiện tại đạt 14/0/0. Giữ nguyên runtime và test đích đang xanh; không áp lại bản sửa hoặc đổi alias `api.setAgeGroup` thành `this` chỉ để khớp regex lịch sử.
+- Regression `tests/pages/cifix82_txp2b_glyphs.test.mjs` chạy cả hai assertion census/release thật với classifier thật; chấp nhận Han qua UiText và bắt tái nhập từng glyph stroke/fill thô dù ba site RG4c vẫn được hoãn. Đối chứng cùng regression trên byte textures của merge thủ phạm đỏ đúng bốn lỗi computed-member; đây là đối chứng lịch sử, không phải fails-on-base dispatch đã xanh. Xem `docs/CIFIX82_REPORT.md`.
+
+## 2026-11-14 NQ14RFUF — OFF isolation và hành lang dọc
+
+- `checkBoardText` và các helper giữ nguyên byte khi chuyển sang `js/shared/board_text.js`; `js/nq/board/rules.js` re-export cùng binding. Bảy consumer ngoài NQ dùng module chung, nên đồ thị import của boot/phone/online khi OFF chỉ còn `js/nq/flag.js`. Hai danh sách moderator và hai assertion pin chỉ thêm đúng module chung; giữ nguyên phân loại và mọi từ chối input/options giả.
+- Hành lang dọc không focus dùng cửa sổ dài 2/3 phòng quanh người chơi, góc dọc theo hành lang và FOV 43°. Focus gần vẫn ưu tiên đọc tường; hành lang giới hạn mở FOV 46°. Cutaway kiểm đầu/thân/chân và hai bên thân, gồm cả pier/arcade/vault, clone vật liệu thuộc camera và khôi phục khi rời tia hoặc dispose.
+- Panel lọc riêng exit/leave vì đã có nút Rời phòng; giữ mọi hành động khác dù exit gần nhất. Phím E chọn cùng hành động còn lại, vẫn rời khi chỉ có exit. Đồng phục của actor trong phòng được hoãn sang NQO-D3; không nối uniform vào controller. Giữ ba tab Hoạt động, Board host API v1 và tách fishing/kite.
 ## 2026-11-14 CIFIX80 — live pin sau OPSQFUF và thay đổi main
 
 - OPSQFUF chỉ đổi hai hunk lát sân/đài phun trong world; LINHSEAT và LTSTADbFUF đổi pose/camera trong main sau đó. Cả hai live pin còn ở nguồn RG2FFUFU nên guard đỏ dù biên Đồ Sơn không đổi. Duyệt toàn bộ diff và import/fetch bằng AST trước khi repin `live_pins.json`; giữ nguyên năm hash M1c lịch sử trong `boot_hashes.json` và mọi assertion cũ.

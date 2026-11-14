@@ -33,14 +33,14 @@ function benchParts(b) {
   return out;
 }
 
-// Dựng và gắn vào scene. `surfaceY(x, z, yRef)` lấy cao độ mặt đất/vỉa hè (world.js); thiếu → 2 m.
+// Dựng trên mặt chân nhìn thấy; thiếu footSurfaceY thì dùng nền surfaceY (hoặc 2 m).
 // Trả Mesh (1 draw call) hoặc null khi thiếu scene.
-export function createBenches(scene, { surfaceY, tier } = {}) {
+export function createBenches(scene, { surfaceY, footSurfaceY, tier } = {}) {
   if (!scene || typeof scene.add !== 'function') return null;
   const parts = [];
   const M = new THREE.Matrix4();
   for (const b of BENCHES) {
-    const y = typeof surfaceY === 'function' ? surfaceY(b.x, b.z, 2) : 2;
+    const y = typeof footSurfaceY === 'function' ? footSurfaceY(b.x, b.z, 2) : typeof surfaceY === 'function' ? surfaceY(b.x, b.z, 2) : 2;
     M.makeRotationY(b.yaw).setPosition(b.x, Number.isFinite(y) ? y : 2, b.z);
     for (const g of benchParts(b)) { g.applyMatrix4(M); parts.push(g); }
   }
@@ -62,7 +62,7 @@ export function createBenches(scene, { surfaceY, tier } = {}) {
 on('worldReady', (ctx) => {
   if (built || !ctx) return;
   built = true;
-  createBenches(ctx.scene, { surfaceY: ctx.surfaceY, tier: ctx.tier });
+  createBenches(ctx.scene, { surfaceY: ctx.surfaceY, footSurfaceY: ctx.world?.footSurfaceY, tier: ctx.tier });
 });
 
 export function init() {}
