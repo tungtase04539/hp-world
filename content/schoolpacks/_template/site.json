@@ -1,0 +1,60 @@
+{
+  "schema": "schoolpack_site/1",
+  "note": {
+    "vi": "TODO Đo khuôn viên thật trước khi dùng.",
+    "en": "TODO Measure the actual site before use."
+  },
+  "poly": [
+    [
+      -20,
+      -20
+    ],
+    [
+      -20,
+      20
+    ],
+    [
+      20,
+      20
+    ],
+    [
+      20,
+      -20
+    ]
+  ],
+  "gate": {
+    "x": 0,
+    "z": 20,
+    "yaw": 180
+  },
+  "flagpole": {
+    "x": 0,
+    "z": 0,
+    "r": 0.4,
+    "h": 8
+  },
+  "yard": {
+    "corners": [
+      {
+        "x": -10,
+        "z": -10
+      },
+      {
+        "x": -10,
+        "z": 10
+      },
+      {
+        "x": 10,
+        "z": 10
+      },
+      {
+        "x": 10,
+        "z": -10
+      }
+    ],
+    "centre": {
+      "x": 0,
+      "z": 0
+    }
+  }
+}
