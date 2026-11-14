@@ -47,7 +47,7 @@ export async function captureLabels(page,out,summary,save,{turns=true,trials=[]}
      const T=__hp.THREE,tex=await import('/__e9_final/js/act3d/textures.js'),{PIECES,GLYPHS,side}=await import('/js/shared/xiangqi.js');
      const cv=document.createElement('canvas');cv.width=cv.height=1024;const actual=cv.getContext('2d');
      const ctx=new Proxy(actual,{get(t,k){if(k==='fillText'||k==='strokeText')return(...a)=>{a[2]=128*(1+trial.baseline);t[k](...a);};const v=t[k];return typeof v==='function'?v.bind(t):v;},set(t,k,v){if(k==='font')v=v.replace(/[\d.]+px/,128*trial.em+'px');if(['fillStyle','strokeStyle'].includes(k)&&v==='#7E0F08')v=trial.ink;t[k]=v;return true;}});
-     for(const [i,key]of tex.FACE_KEYS.entries()){ctx.save();ctx.translate(i%4*256,Math.floor(i/4)*256);tex.drawXiangqiFace(ctx,256,{glyph:GLYPHS[key],vi:PIECES[key.toLowerCase()],side:side(key),label:'viet',night:hour===21,general:key.toLowerCase()==='k'});ctx.restore();}
+     for(const [i,key]of tex.FACE_KEYS.entries()){ctx.save();ctx.translate(i%4*256,Math.floor(i/4)*256);tex.drawXiangqiFace(ctx,256,{piece:key,side:side(key),label:'viet',night:hour===21,general:key.toLowerCase()==='k'});ctx.restore();}
      const mat=__e9Pair.sets.final.object3d.getObjectByName('xq-faces').material,map=mat.map,emissive=mat.emissiveMap,candidate=new T.CanvasTexture(cv);candidate.colorSpace=T.SRGBColorSpace;
      for(const k of ['anisotropy','minFilter','magFilter','generateMipmaps','wrapS','wrapT','flipY'])candidate[k]=map[k];
      try{mat.map=candidate;if(emissive)mat.emissiveMap=candidate;return __e9ScreenMeasure({revision:'final',label:'viet',hour,position,atlasRows:atlasRows.map(r=>r.revision==='final'&&r.label==='viet'?{...r,emRatio:trial.em}:r)});}

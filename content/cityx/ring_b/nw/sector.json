@@ -327,13 +327,13 @@
     "csvSha256": "32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11",
     "csvSourceSha256": "65cee6816c4ea0af150d39551a7f5caeff7818bf3e9464589a37bcf3eb97c7c9",
     "sectorsSha256": "51797e4bac2b9b70ade5734266132fa9123eed85346a05c0507891e7174ed768",
-    "surfaceSha256": "b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34",
-    "ringSeamSha256": "b794049a11af2fc10c8b50df24addfebfc2e3028afd7bfb6285ceaae14397bf0",
+    "surfaceSha256": "fb0802f0b0f5310233599ecadda069b0fe5beb325341b542c7ba315aa0827bdb",
+    "ringSeamSha256": "b8040689ad9fa483bb228968490b6b99777c40facaf31b49b0a05e35ccaa342a",
     "r1SeamsSha256": "2465403621b57488b17c2720b1cfbb841512512e60e8c314e22ea5d011ca19ca",
     "files": {
       "tools/data/ring_b_nw.mjs": "314e2500409200ffa0c6447eafeeae90fa2793f6f81b35463b46497042da961c",
-      "tools/gfx/ring_lib/surface.mjs": "b3e9032b954a1adb9d8ea824cb323b182ff6f8bccabb975ee7dfd8be5289ac34",
-      "content/cityx/ring_seam/nw.json": "b794049a11af2fc10c8b50df24addfebfc2e3028afd7bfb6285ceaae14397bf0",
+      "tools/gfx/ring_lib/surface.mjs": "fb0802f0b0f5310233599ecadda069b0fe5beb325341b542c7ba315aa0827bdb",
+      "content/cityx/ring_seam/nw.json": "b8040689ad9fa483bb228968490b6b99777c40facaf31b49b0a05e35ccaa342a",
       "content/cityx/ring_a/nw/seams.json": "2465403621b57488b17c2720b1cfbb841512512e60e8c314e22ea5d011ca19ca",
       "tools/data/ring/sectors.json": "51797e4bac2b9b70ade5734266132fa9123eed85346a05c0507891e7174ed768",
       "docs/gfx/ring_options.json": "f031eae0458e3c7689cdc98c4b66456bfe608ca5d31a279a42d4bb7ec7a9363a"
@@ -1418,7 +1418,7 @@
     {
       "path": "seams.json",
       "bytes": 69084,
-      "sha256Raw": "e1fd402982ec7f1dd05c029321bc5fe8e555673904005650622d3d0dc0413b76"
+      "sha256Raw": "731b002b96d57320a808bf5cd304993e751cab7c1494c04e0b58f481049ec08d"
     },
     {
       "path": "surfaces/-1,-15.json.gz",

@@ -30,6 +30,41 @@ export function seatPose(i, seat, groundY) {
   };
 }
 
+// The merged props use one rendered ground height at the bench/table anchor.
+export function benchGround(ctx, i) {
+  const b = BENCHES[i];
+  return ctx.world?.footSurfaceY ? ctx.world.footSurfaceY(b.x, b.z, 2) : ctx.surfaceY(b.x, b.z, 2);
+}
+
+// Table legs are authored in table-local space; IK consumes seat-local XZ.
+export function teaFeetAvoid(i, k) {
+  const b = BENCHES[i], p = seatPose(i, k, 0);
+  if (!p || b.kind !== 'tea') return [];
+  const c = Math.cos(b.yaw), s = Math.sin(b.yaw), pc = Math.cos(p.yaw), ps = Math.sin(p.yaw);
+  const boxes = [];
+  for (const x of [-.45, .45]) for (const z of [-.28, .28]) {
+    const dx = b.x + x * c + z * s - p.x, dz = b.z - x * s + z * c - p.z;
+    const sx = dx * pc - dz * ps, sz = dx * ps + dz * pc;
+    boxes.push({ x0: sx - .04, x1: sx + .04, z0: sz - .04, z1: sz + .04 });
+  }
+  return boxes;
+}
+
+export function teaSeat(i, k, groundY) {
+  const p = seatPose(i, k, groundY);
+  return p && BENCHES[i].kind === 'tea'
+    ? { x: p.x, z: p.z, yaw: p.yaw, seatTop: SH.tea, feetAvoid: teaFeetAvoid(i, k), kneeMax: .43 } : null;
+}
+
+export function seatFromPose(p, groundY) {
+  if (!p || p.riding || !p.sit) return null;
+  // Providers subtract HIP before returning y; tolerate that subtraction's
+  // rounding at the inclusive .2/.6 limits.
+  const seatTop = Number.isFinite(p.seatTop) ? p.seatTop : Math.round((p.y + HIP - groundY) * 1e12) / 1e12;
+  if (!Number.isFinite(seatTop) || seatTop < .2 || seatTop > .6) return null;
+  return { seatTop, ...(p.feetAvoid ? { feetAvoid: p.feetAvoid } : {}), ...(Number.isFinite(p.kneeMax) ? { kneeMax: p.kneeMax } : {}) };
+}
+
 export function benchChannels(list, freeHere) {
   const rest = (Array.isArray(list) ? list : []).filter((c) => c && c.id !== 'bench');
   const b = { id: 'bench', label: t('chanBench') };
@@ -53,11 +88,14 @@ function sit(ctx, i, seat, onl, free) {
   const w = benchSeatWorld(i, seat);
   if (!w || !BENCHES[i]) return;
   let gy = 0;
-  try { gy = ctx.surfaceY(w.x, w.z, ctx.pState.pos.y); } catch (e) { }
+  try { gy = benchGround(ctx, i); } catch (e) { }
   const p = seatPose(i, seat, gy);
   if (!p) return;
   const keep = st && st.i === i && st.seat === seat;
-  st = { i, seat, ...p, online: !!onl, freeHere: !!free, chan: !!keep && st.chan, said: !!keep && st.said };
+  const tea = BENCHES[i].kind === 'tea' ? teaSeat(i, seat, gy) : null;
+  st = { i, seat, ...p, seatTop: SH[BENCHES[i].kind] || SH.stone,
+    ...(tea ? { feetAvoid: tea.feetAvoid, kneeMax: tea.kneeMax } : {}),
+    online: !!onl, freeHere: !!free, chan: !!keep && st.chan, said: !!keep && st.said };
 }
 
 function unchat(ctx) {

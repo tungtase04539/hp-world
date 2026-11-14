@@ -10,7 +10,7 @@ fs.mkdirSync(path.join(out,'shots'),{recursive:true});
 const summary={base:base||null,cases:[],labels:[],failures:[],pageerrors:[],requests:[],pass:false},old=new Map();
 const save=()=>fs.writeFileSync(path.join(out,prefix+'.json'),JSON.stringify(summary,null,2)+'\n');
 const html='<!doctype html><html lang="vi" data-theme="day"><head><meta name="viewport" content="width=device-width,initial-scale=1"><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/board3d.css"></head><body></body></html>';
-const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
+const mime={'.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
   const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1);if(rel==='probe.html'){res.writeHead(200,{'Content-Type':'text/html'}).end(html);return;}if(rel==='favicon.ico'){res.writeHead(204).end();return;}
   const file=path.resolve(root,rel);if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
@@ -52,7 +52,7 @@ try{
     const words=['Tướng','Sĩ','Tượng','Xe','Pháo','Mã','Tốt'],glyphs=['帥','仕','相','俥','炮','傌','兵'],cv=document.createElement('canvas');cv.width=7*128;cv.height=256;const ctx=cv.getContext('2d'),measures=[];
     for(const [row,side]of ['red','black'].entries())for(let i=0;i<words.length;i++){
       const calls=[],tile=document.createElement('canvas');tile.width=tile.height=128;const actual=tile.getContext('2d'),proxy=new Proxy(actual,{get(t,k){if(k==='fillText'||k==='strokeText')return(...args)=>{const metrics=t.measureText(args[0]);calls.push({method:k,text:args[0],font:t.font,fontPx:parseFloat(t.font.split(' ')[1]),stroke:t.lineWidth,maxWidth:args[3]??null,naturalWidth:metrics.width,ascent:metrics.actualBoundingBoxAscent,descent:metrics.actualBoundingBoxDescent});t[k](...args);};const v=t[k];return typeof v==='function'?v.bind(t):v;},set(t,k,v){t[k]=v;return true;}});
-      drawXiangqiFace(proxy,128,{glyph:glyphs[i],side,label:'viet',vi:words[i],general:i===0});ctx.drawImage(tile,i*128,row*128);measures.push({side,word:words[i],calls});
+      drawXiangqiFace(proxy,128,{piece:['K','A','E','R','C','H','P'][i],side,label:'viet',general:i===0});ctx.drawImage(tile,i*128,row*128);measures.push({side,word:words[i],calls});
     }return {measures,png:cv.toDataURL('image/png').split(',')[1],fontLoaded:document.fonts.check('800 49.6px "Be Vietnam Pro"')};
   });
   summary.labels=labels.measures;summary.fontLoaded=labels.fontLoaded;fs.writeFileSync(path.join(out,'shots',prefix+'-viet.png'),Buffer.from(labels.png,'base64'));

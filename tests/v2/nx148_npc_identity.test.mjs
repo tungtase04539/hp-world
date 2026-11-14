@@ -18,7 +18,7 @@ test('NX148 identity defaults match the exact NPC80 nullish fallback and expose 
 });
 
 test('NX148 account and offline-mode mismatches terminally invalidate the captured identity', () => {
-  let account = 'A'; const game = { net: { online: false, hudIdentity: () => ({ playerId: account }) } };
+  let account = 'A'; const game = { v2: { search: '?v2=0' }, net: { online: false, hudIdentity: () => ({ playerId: account }) } };
   const a = createSoloNpcIdentity(game);
   account = 'B'; assert.equal(a.current(), false); account = 'A'; assert.equal(a.current(), false);
   const b = createSoloNpcIdentity(game); assert.equal(b.current(), true);
@@ -30,7 +30,7 @@ test('NX148 account and offline-mode mismatches terminally invalidate the captur
 
 test('NX148 online identity construction returns null without inspecting offline identity or storage', () => {
   for (const online of [true, 1, 'online']) {
-    const game = { net: { online, hudIdentity: () => assert.fail('offline identity read while online') } };
+    const game = { v2: { search: '?v2=0' }, net: { online, hudIdentity: () => assert.fail('offline identity read while online') } };
     Object.defineProperty(game, 'storage', { get: () => assert.fail('storage access') });
     assert.equal(createSoloNpcIdentity(game), null);
   }

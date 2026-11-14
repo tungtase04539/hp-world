@@ -1051,7 +1051,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         if(a.namedRef.board){a.namedRef.board.visible=!a.open&&a.camDist<20;a.namedRef.board.scale.set(3.6,.9,1);}
         a.namedRef.sprite.visible = a.open && a.camDist < 12;
         a.namedRef.sprite.scale.set(3.6, .9, 1);
-        a.namedRef.sprite.position.y = a.y + 2.2;
+        a.namedRef.sprite.position.set(a.sit ? a.x : (a.namedRef.data.storyAnchor?.x ?? a.namedRef.sprite.position.x), a.y + (a.sit ? 1.7 : 2.2), a.sit ? a.z : (a.namedRef.data.storyAnchor?.z ?? a.namedRef.sprite.position.z));
       }
       if (a.model) a.model.visible = false;
       if (lod === 'hidden' && (a.rig || a.model)) releaseActor(a, root);
@@ -1141,7 +1141,31 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       decoder.loadAsync(assetURL(`${tier === 3 ? 'assets' : 'assets_lite'}/npc4_${base}_l0_f0.glb`))
         .then(value => ({ value }), error => ({ error }))));
   }
-  const controller = { update, prepareRiders, updateRiders, updateTrafficWalkers, walkerReserve, isEnabled:()=>enabled, stats: () => ({ ...stats, enabled }), actors, catalog, budget,
+  const controller = { update, prepareRiders, updateRiders, updateTrafficWalkers, walkerReserve, isEnabled:()=>enabled,
+    seatNamed(id, seat) {
+      const a = actors.find(a => a.namedRef?.data.id === id);
+      if (!a) return false;
+      if (seat !== null && (!seat || ![seat.x, seat.z, seat.yaw, seat.seatTop].every(Number.isFinite) || seat.seatTop < .25 || seat.seatTop > .50))
+        throw new TypeError('Invalid named actor seat');
+      const n = a.namedRef;
+      if (seat === null) {
+        delete n.data.storySeat;
+        if (a.legacyStorySeat) {
+          n.rig.group.position.copy(a.legacyStorySeat.position); n.rig.group.quaternion.copy(a.legacyStorySeat.rotation);
+          delete a.legacyStorySeat; n.rig.sit(false);
+        }
+      } else {
+        n.data.storySeat = { ...seat, ...(seat.feetAvoid ? { feetAvoid: seat.feetAvoid.map(b => ({ ...b })) } : {}) };
+        if (!enabled) {
+          a.legacyStorySeat ??= { position: n.rig.group.position.clone(), rotation: n.rig.group.quaternion.clone() };
+          const gy = world.footSurfaceY(seat.x, seat.z, world.groundHeight(seat.x, seat.z));
+          n.rig.group.position.set(seat.x, gy, seat.z); n.rig.group.rotation.y = seat.yaw;
+          n.rig.sit('stool', { seatTop: seat.seatTop });
+        }
+      }
+      return true;
+    },
+    stats: () => ({ ...stats, enabled }), actors, catalog, budget,
     prefetchWarmup,
     async warmupVariants({ signal, active = () => !signal?.aborted, sync = fn => fn(), frame = () => new Promise(resolve => requestAnimationFrame(resolve)) } = {}) {
       // All catalogue Meshy bodies share one PBR layout. Build real actors for

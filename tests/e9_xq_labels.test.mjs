@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {drawXiangqiFace} from '../js/act3d/textures.js';
 import {PIECES,GLYPHS} from '../js/shared/xiangqi.js';
 const R=128;
-function draw(key,night){const calls=[],ctx=new Proxy({createRadialGradient(){return {addColorStop(){}};}},{get(o,k){return k in o?o[k]:(...args)=>calls.push({op:k,args,font:o.font,width:o.lineWidth,ink:o.fillStyle,stroke:o.strokeStyle});}});drawXiangqiFace(ctx,R*2,{glyph:GLYPHS[key.toUpperCase()],vi:PIECES[key.toLowerCase()],side:key===key.toLowerCase()?'black':'red',label:'viet',night});return calls;}
+function draw(key,night){const calls=[],ctx=new Proxy({createRadialGradient(){return {addColorStop(){}};}},{get(o,k){return k in o?o[k]:(...args)=>calls.push({op:k,args,font:o.font,width:o.lineWidth,ink:o.fillStyle,stroke:o.strokeStyle});}});drawXiangqiFace(ctx,R*2,{piece:key.toUpperCase(),side:key===key.toLowerCase()?'black':'red',label:'viet',night});return calls;}
 const luminance=hex=>{const a=hex.match(/\w\w/g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return a[0]*.2126+a[1]*.7152+a[2]*.0722;};
 for(const key of ['k','a','e','r','c','h','p'])test('E9 label em and full name: '+PIECES[key],()=>{
  const calls=draw(key,false),fill=calls.find(c=>c.op==='fillText'),stroke=calls.find(c=>c.op==='strokeText'),em=parseFloat(fill.font.split(' ')[1]);

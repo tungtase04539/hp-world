@@ -1,0 +1,58 @@
+{
+  "k": {
+    "vi": "Tướng",
+    "en": "General",
+    "han": "將"
+  },
+  "a": {
+    "vi": "Sĩ",
+    "en": "Advisor",
+    "han": "士"
+  },
+  "e": {
+    "vi": "Tượng",
+    "en": "Elephant",
+    "han": "象"
+  },
+  "r": {
+    "vi": "Xe",
+    "en": "Chariot",
+    "han": "車"
+  },
+  "c": {
+    "vi": "Pháo",
+    "en": "Cannon",
+    "han": "砲"
+  },
+  "h": {
+    "vi": "Mã",
+    "en": "Horse",
+    "han": "馬"
+  },
+  "p": {
+    "vi": "Tốt",
+    "en": "Soldier",
+    "han": "卒"
+  },
+  "K": {
+    "han": "帥"
+  },
+  "A": {
+    "han": "仕"
+  },
+  "E": {
+    "han": "相"
+  },
+  "R": {
+    "han": "俥"
+  },
+  "C": {
+    "han": "炮"
+  },
+  "H": {
+    "han": "傌"
+  },
+  "P": {
+    "han": "兵"
+  }
+}

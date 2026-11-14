@@ -6,7 +6,7 @@ import { makeHumanoid } from '../character.js';
 import {ROOM_BUDGETS} from '../shared/interior.js';
 import {PLACE_TEXT,placeLabel} from './place_text.js';
 import {contentText,userText,uiSlice,uiPlain,drawUiText} from '../shared/ui_text.js';
-import {checkBoardText} from '../nq/board/rules.js';
+import {checkBoardText} from '../shared/board_text.js';
 // Furniture batched by material, AO baked into per-face vertex colors at construction.
 export function createRoomScene(place,tier=1){
  const scene=new THREE.Scene();scene.background=new THREE.Color('#192e35');

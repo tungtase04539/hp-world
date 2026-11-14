@@ -52,7 +52,7 @@ function host({tier=1, at=Date.parse('2026-11-20T07:31:00+07:00'), role='alumni'
   const values=new Map(), storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
   if(role)storage.setItem('hp3d.nq.role.v1',JSON.stringify({role,khoa:role==='alumni'?'1990–1993':undefined,at}));
   const player=makeHumanoid({shirt:0xffffff,shorts:0x253853,hat:null,backpack:null});
-  const game={tier,scene:new THREE.Scene(),player,hooks,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},world:{colliders:[]},net:{nqBoard:async()=>({ok:true,data:{enabled:false,entries:[]}}),social:{trust:()=>({caps:{freeSay:true,readFree:true}})}},
+  const game={tier,scene:new THREE.Scene(),player,hooks,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},world:{colliders:[]},net:{nqBoardApi:async()=>({ok:true,data:{enabled:false,entries:[]}}),social:{trust:()=>({caps:{freeSay:true,readFree:true}})}},
     ui:{toast:text=>toasts.push(text)},releaseKeys(){},dismountNow(){this.pState.mounted=null;},
     place(x,z,yaw){Object.assign(this.pState.pos,{x,z});this.pState.yaw=yaw;},
     interior:{get active(){return !!adapter;},transition:async fn=>fn(),adopt:value=>{adapter=value;}}};
@@ -82,7 +82,7 @@ async function withBoot(t, {search, defaultLoader = false}, run) {
   h.game.net = {
     online: true,
     social: {trust: () => ({caps: {freeSay: true, readFree: true}})},
-    nqBoard: async (method, body, query) => {
+    nqBoardApi: async (method, body, query) => {
       calls.push({method, body, query});
       if (method === 'GET') return {ok: true, data: {enabled: true, entries: []}};
       return {ok: true, data: {enabled: true, entry: {
@@ -145,7 +145,7 @@ async function drive(f, {postWall = true} = {}) {
 
 function proof(t, f, name, defaultLoader = false) {
   t.diagnostic('NQSYNCOFF proof ' + JSON.stringify({
-    case: name, nqBoard: f.calls.length, nqFetches: f.nqFetches().length,
+    case: name, nqBoardApi: f.calls.length, nqFetches: f.nqFetches().length,
     loadSync: defaultLoader ? 'real default (not wrapped)' : f.loads,
     get: f.calls.filter(call => call.method === 'GET').map(call => call.query),
     post: f.calls.filter(call => call.method === 'POST').length
@@ -153,7 +153,7 @@ function proof(t, f, name, defaultLoader = false) {
 }
 
 function assertLocalOnly(f, {defaultLoader = false} = {}) {
-  assert.equal(f.calls.length, 0, `NQSYNCOFF default boot made ${f.calls.length} nqBoard calls`);
+  assert.equal(f.calls.length, 0, `NQSYNCOFF default boot made ${f.calls.length} nqBoardApi calls`);
   if (!defaultLoader) assert.equal(f.loads, 0, 'NQSYNCOFF default boot loaded sync');
   assert.equal(f.nqFetches().length, 0);
   assert.equal(f.h.values.has('hp3d.nq.sync.v1'), false);

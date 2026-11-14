@@ -1,8 +1,8 @@
 // Địa hình từ dữ liệu OpenStreetMap thật (không phụ thuộc three.js — chạy được cả trong node)
-import { WORLD, DT_BOX, MASK, RIVERS, ROADS_DT, ROADS_REGION, LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, BUILDINGS, WATER, BRIDGE_WAYS } from './mapdata.js';
+import { WORLD, DT_BOX, MASK, RIVERS, ROADS_DT, ROADS_REGION, LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, BUILDINGS, WATER, WATER_MP, WATER_LAKE_IDX, BRIDGE_WAYS } from './mapdata.js';
 
 export const WORLD_BOUNDS = WORLD;
-export { LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, DT_BOX, RIVERS, ROADS_DT, ROADS_REGION, BUILDINGS, WATER, BRIDGE_WAYS };
+export { LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, DT_BOX, RIVERS, ROADS_DT, ROADS_REGION, BUILDINGS, WATER, WATER_MP, WATER_LAKE_IDX, BRIDGE_WAYS };
 // Đợt 3 W3-F: chỉ số ROADS_DT của các way CẦU NÂNG (HVT: nhịp chính + nút xoắn + dốc dẫn) — mặt đường do js/bridges.js
 // dựng trên cao; roadnet/cây/prop/cầu phẳng địa hình KHÔNG được coi chúng là phố mặt đất.
 export const ELEVATED_RI = new Set((BRIDGE_WAYS || []).filter((b) => b.kind !== 'flat').flatMap((b) => b.ri));
@@ -146,16 +146,20 @@ export function hoSenSD(x, z) {
 // tâm-ô→điểm cắt các cạnh trong ô (chẵn/lẻ) — chính xác tuyệt đối, ~0.5 µs/lần.
 export const R_POLY = 1750, R_POLY_END = 1950;
 const WPOLYS = WATER.map((w) => (w.n === 'Hồ Tam Bạc' ? LAKE_POLY : w.pts));
+export const WATER_ALL = WATER.map((w, i) => ({ n: w.n, pts: WPOLYS[i] })).concat(WATER_MP);
+const fullLakes = new Set(WATER_LAKE_IDX.concat(WATER_MP.map((_, i) => WATER.length + i)));
 const WB = 100, WMARGIN = 40;
 const WG = Math.ceil((R_POLY_END + WMARGIN) / WB) * WB;   // nửa cạnh lưới (m), lưới phủ [-WG, WG]²
 const WN = (2 * WG) / WB;
-const NP = WPOLYS.length;
+const NP = WATER_ALL.length;
 const wSegs = Array.from({ length: WN * WN }, () => []);   // [ax, az, bx, bz, polygonIdx]
 const wIn = new Uint8Array(WN * WN * NP);                   // tâm ô nằm trong polygon i
 const wInList = Array.from({ length: WN * WN }, () => []);  // các polygon chứa tâm ô
 {
   const ci = (v) => Math.floor((v + WG) / WB);
-  WPOLYS.forEach((poly, pi) => {
+  WATER_ALL.forEach((water, pi) => {
+   // Mọi vòng của cùng hồ dùng chung bit chẵn/lẻ: đảo vẫn là đất.
+   for (const poly of [water.pts, ...(water.holes || [])]) {
     let x1 = 1e9, x2 = -1e9, z1 = 1e9, z2 = -1e9;
     for (const [x, z] of poly) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); z1 = Math.min(z1, z); z2 = Math.max(z2, z); }
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -168,16 +172,18 @@ const wInList = Array.from({ length: WN * WN }, () => []);  // các polygon ch�
       }
     }
     const ix1 = ci(x1), ix2 = ci(x2), iz1 = ci(z1), iz2 = ci(z2);
-    if (ix2 < 0 || ix1 >= WN || iz2 < 0 || iz1 >= WN) return;
+    if (ix2 < 0 || ix1 >= WN || iz2 < 0 || iz1 >= WN) continue;
     for (let cz = Math.max(0, iz1); cz <= Math.min(WN - 1, iz2); cz++) {
       for (let cx = Math.max(0, ix1); cx <= Math.min(WN - 1, ix2); cx++) {
-        if (inPoly(-WG + (cx + 0.5) * WB, -WG + (cz + 0.5) * WB, poly)) { wIn[(cz * WN + cx) * NP + pi] = 1; wInList[cz * WN + cx].push(pi); }
+        if (inPoly(-WG + (cx + 0.5) * WB, -WG + (cz + 0.5) * WB, poly)) wIn[(cz * WN + cx) * NP + pi] ^= 1;
       }
     }
+   }
   });
+  for (let cell = 0; cell < WN * WN; cell++) for (let pi = 0; pi < NP; pi++) if (wIn[cell * NP + pi]) wInList[cell].push(pi);
 }
 const wParity = new Uint8Array(NP);
-export function waterSD(x, z) {
+function indexedWaterSD(x, z, lakeOnly = 0) {
   const cx = Math.floor((x + WG) / WB), cz = Math.floor((z + WG) / WB);
   if (cx < 0 || cx >= WN || cz < 0 || cz >= WN) return WMARGIN;
   const cell = cz * WN + cx, segs = wSegs[cell];
@@ -186,6 +192,7 @@ export function waterSD(x, z) {
   let bd = WMARGIN, inside = false;
   for (let k = 0; k < segs.length; k++) {
     const s = segs[k], ax = s[0], az = s[1], bx = s[2], bz = s[3];
+    if (lakeOnly === 1 && !fullLakes.has(s[4]) || lakeOnly === 2 && s[4] < WATER.length) continue;
     const d = distToSeg(x, z, ax, az, bx, bz);
     if (d < bd) bd = d;
     // đoạn tâm-ô→điểm cắt cạnh (a,b)? quy ước nửa-mở (>0) để đỉnh chung 2 cạnh chỉ đếm 1 lần
@@ -195,21 +202,62 @@ export function waterSD(x, z) {
   }
   // trong nước ⇔ với polygon nào đó: (tâm ô nằm trong) XOR (số lần cắt lẻ)
   const inList = wInList[cell];
-  for (let k = 0; k < inList.length; k++) if (!wParity[inList[k]]) inside = true;
+  for (let k = 0; k < inList.length; k++) {
+    const pi = inList[k];
+    if ((!lakeOnly || lakeOnly === 1 && fullLakes.has(pi) || lakeOnly === 2 && pi >= WATER.length) && !wParity[pi]) inside = true;
+  }
   for (let k = 0; k < segs.length; k++) {
     const pi = segs[k][4];
     if (wParity[pi]) { if (!wIn[cell * NP + pi]) inside = true; wParity[pi] = 0; }
   }
   return inside ? -bd : bd;
 }
+export function waterSD(x, z) { return indexedWaterSD(x, z); }
+// Khoảng cách chỉ tới L: mở rộng nguyên hồ, giữ miền sông như cũ.
+export function fullLakeSD(x, z) { return indexedWaterSD(x, z, 1); }
+export const WLAKE_BANK_WIDTH = 3, WLAKE_OWNER_BAND = WLAKE_BANK_WIDTH + 8;
 // trọng số mô hình polygon: 1 trong R_POLY, 0 ngoài R_POLY_END
 function polyWeight(x, z) { return 1 - smoothstep(R_POLY, R_POLY_END, Math.hypot(x, z)); }
+function waterWeight(x, z) {
+  const wp = polyWeight(x, z);
+  return wp >= 1 ? 1 : Math.max(wp, 1 - smoothstep(0, 40, fullLakeSD(x, z)));
+}
 
 const riverIdx = makeBucketIndex(RIVERS.map((r) => ({ pts: r.pts, meta: [r.w, r.sh || 28] })));
 const regionIdx = makeBucketIndex(ROADS_REGION.map((r) => ({ pts: r.pts, meta: 0 })));
 // cầu nâng (ELEVATED_RI) bỏ khỏi chỉ mục "phố băng sông = mặt cầu phẳng 2,05": nhịp chính HVT từng tạo mặt cầu phẳng
 // ngay mặt nước → camera pano_285 đứng sát mặt sông thay vì trên mặt cầu cao ~18 m
 const dtRoadIdx = makeBucketIndex(ROADS_DT.filter((r, i) => !ELEVATED_RI.has(i)).map((r) => ({ pts: r.pts, meta: r.c })));
+// WLAKE: chỉ tim đoạn đường thật sự đi qua nước mới được tạo mặt cầu trong hồ bổ sung.
+// Chia đoạn tại giao điểm với mọi outer/inner rồi xét trung điểm từng khoảng.
+function crossesLake(a, b, lake) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], ts = [0, 1];
+  const rings = [lake.pts, ...(lake.holes || [])];
+  for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const p = ring[j], q = ring[i], ex = q[0] - p[0], ez = q[1] - p[1], det = dx * ez - dz * ex;
+    if (Math.abs(det) < 1e-9) continue;
+    const px = p[0] - a[0], pz = p[1] - a[1];
+    const t = (px * ez - pz * ex) / det, u = (px * dz - pz * dx) / det;
+    if (t > 0 && t < 1 && u >= 0 && u <= 1) ts.push(t);
+  }
+  ts.sort((a, b) => a - b);
+  for (let i = 1; i < ts.length; i++) {
+    const t = (ts[i - 1] + ts[i]) / 2, x = a[0] + dx * t, z = a[1] + dz * t;
+    let inside = false;
+    for (const ring of rings) if (inPoly(x, z, ring)) inside = !inside;
+    if (inside) return true;
+  }
+  return false;
+}
+const lakeCrossRoads = [];
+ROADS_DT.forEach((r, ri) => {
+  if (ELEVATED_RI.has(ri)) return;
+  for (let i = 1; i < r.pts.length; i++) {
+    const a = r.pts[i - 1], b = r.pts[i];
+    if (WATER_MP.some(lake => crossesLake(a, b, lake))) lakeCrossRoads.push({ pts: [a, b], meta: ri });
+  }
+});
+const lakeCrossRoadIdx = makeBucketIndex(lakeCrossRoads);
 
 // hệ số đào lòng sông 0..1 theo POLYLINE (ngoài thành phố)
 function riverFactorLine(x, z) {
@@ -226,7 +274,7 @@ function riverFactorLine(x, z) {
 // hệ số "trong/gần sông" 0..1 (world.js dùng làm rào chắn đặt nhà/prop): trong thành phố suy từ polygon
 // (1 trong nước, giảm về 0 ở 28 m ngoài mép như bờ polyline), ngoài thành phố theo polyline như cũ.
 export function riverFactor(x, z) {
-  const wp = polyWeight(x, z);
+  const wp = waterWeight(x, z);
   const fl = wp < 1 ? riverFactorLine(x, z) : 0;
   if (wp <= 0) return fl;
   const sd = waterSD(x, z);
@@ -275,7 +323,10 @@ function deckHeight(x, z, wet) {
   // NHƯNG trong LÒNG HỒ Tam Bạc: ROADS_REGION vẽ thô đè qua lòng hồ → "dải đất" nổi giữa
   // nước (lộ ở render aerial); chỉ đường DT thật cắt hồ (đập Tam Kỳ) mới được lát mặt.
   if (wet) {
-    if (nearDTRoad(x, z, 8) || (lakeSD(x, z) > -2 && nearRegionRoad(x, z, 9))) h = Math.max(h, LAND_H + 0.05);
+    if (indexedWaterSD(x, z, 2) < 0) {
+      const roads = bucketQuery(lakeCrossRoadIdx, x, z);
+      if (roads?.some(([ax, az, bx, bz]) => distToSeg(x, z, ax, az, bx, bz) < 8)) h = Math.max(h, LAND_H + 0.05);
+    } else if (nearDTRoad(x, z, 8) || (lakeSD(x, z) > -2 && nearRegionRoad(x, z, 9))) h = Math.max(h, LAND_H + 0.05);
   }
   return h;
 }
@@ -316,7 +367,7 @@ function baseHeight(x, z, v) {
 // dùng ngay sau đó — tránh tính waterSD 2 lần)
 let polyWet = false;
 export function groundHeightNoDeck(x, z) {
-  const wp = polyWeight(x, z);
+  const wp = waterWeight(x, z);
   polyWet = false;
   let hLine = 0;
   if (wp < 1) {
@@ -330,7 +381,12 @@ export function groundHeightNoDeck(x, z) {
   // ngoài mép là ĐẤT phố (v=1: bỏ MASK bờ biển thô 40 m — nó từng làm nước thò ra sau nhà)
   const sd = waterSD(x, z);
   polyWet = sd < 0;
-  const hPoly = polyWet ? lerp(-3, 1.7, smoothstep(-2, 0, sd)) : baseHeight(x, z, 1);
+  // WLAKEF: taluy hồ nối liên tục với cao độ bờ thật trong 3 m. Không áp
+  // dụng công thức mới cho sông hoặc bất kỳ điểm nào ngoài L + 40 m.
+  const sdL = fullLakeSD(x, z);
+  const hPoly = sdL < 0
+    ? lerp(-3, baseHeight(x, z, 1), smoothstep(-WLAKE_BANK_WIDTH, 0, sdL))
+    : polyWet ? lerp(-3, 1.7, smoothstep(-2, 0, sd)) : baseHeight(x, z, 1);
   return wp >= 1 ? hPoly : lerp(hLine, hPoly, wp);
 }
 

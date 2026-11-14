@@ -17737,8 +17737,8 @@
     "noibo": "762e2c8849b6c88beb38cafecf6a2dd42cfb6fb8",
     "map": {
       "path": "js/mapdata.js",
-      "sha256": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0",
-      "blob": "6c9721f6a6aec19dde93b2d2b669354a63f6c8d0"
+      "sha256": "863f48d80bbf0639322d41d58cf90601c6ae604e48b60871221f9dc2510d88e7",
+      "blob": "73bce28ec8cd981c1c36b6154dfc6ad022784fd0"
     },
     "sources": {
       "content/v2/places.json": "161c9e936977d333434b2244109e5683be395391174972af3d04f9bdd034b742",

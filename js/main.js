@@ -11,8 +11,8 @@ import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXT
 import { IS_MOBILE, IS_IOS, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
-import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js';
-import { outfitById } from './shared/roleplay.js';
+import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import { seatFromPose } from './ui/bench.js';
+import { outfitById } from './shared/roleplay.js'; import { readSavedNqLook, nqCostumeKey } from './shared/nq_looks.js'; import { nqEnabled } from './nq/flag.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
 import { createVehicles } from './vehicles.js';
@@ -221,12 +221,12 @@ const _hadProgress = quests.loadProgress();
 // Begin the selected Meshy body (and any saved N2 wardrobe template) while the
 // title screen is still covering the scene.  makeN1Player shares this parsed
 // template cache, so entering the city does not reveal a procedural body first.
-let _preloadWardrobe = null;
+let _preloadWardrobe = null, _nqOverride = null; try { const s = readSavedNqLook(localStorage); _nqOverride = nqEnabled(location.search) && s.on ? nqCostumeKey(s.look, appearance.gender) : null; } catch (e) { }
 try {
   const saved = JSON.parse(localStorage.getItem('hp3d.rp') || 'null');
   _preloadWardrobe = outfitById(Number(saved?.outfit))?.n2 || null;
 } catch (e) { }
-const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costume: _preloadWardrobe }).catch((error) => {
+const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costume: _preloadWardrobe, override: _nqOverride }).catch((error) => {
   console.warn('[n1] preload failed; actor will use the session fallback', error);
   return false;
 });
@@ -517,11 +517,12 @@ function updateCamera(dt) {
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   const ux = Math.sin(cam.yaw) * cp, uz = Math.cos(cam.yaw) * cp;
   let allow = cam.dist;
-  if (cam.occlude && cam.dist <= 40 && fp) allow = fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist);
+  if (cam.occlude && cam.dist <= 40 && fp) allow = Math.min(fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);
   if (allow < cam.cur) cam.cur = allow;                               // co NGAY: không bao giờ lọt vào trong nhà
   else cam.cur += (allow - cam.cur) * (1 - Math.exp(-2.5 * dt));      // nhả ra từ từ
   _des.set(_tgtS.x + ux * cam.cur, _tgtS.y + sp * cam.cur, _tgtS.z + uz * cam.cur);
   const gy = surfaceY(_des.x, _des.z, _tgtS.y - 1.5);   // W3-F: mặt cầu nâng (tham chiếu = chân người chơi)
+  if (!v && cam.occlude && cam.dist <= 40 && fp && fp.slabCap) _des.y = Math.min(_des.y, fp.slabCap(_des.x, _des.z, _tgtS.y, _tgtS.x, _tgtS.z, _des.y, camera.near, camera.fov, camera.aspect));
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
   camera.position.copy(_des);
   camera.lookAt(_tgtS);
@@ -794,7 +795,7 @@ function updateMounted(dt, time) {
 // (không có → mặt đất dưới chân, giữ tầng cầu nâng đang đứng).
 let _poseActive = false, _poseOwnY = false;
 function applyPose(p) {
-  _poseOwnY = Number.isFinite(p.y);
+  _poseOwnY = Number.isFinite(p.y); const ground = footSurfaceY(p.x, p.z, Number.isFinite(p.y) ? p.y + .86 : pState.pos.y);
   const y = Number.isFinite(p.y) ? p.y : surfaceY(p.x, p.z, pState.pos.y);
   pState.pos.set(p.x, y, p.z);
   pState.vy = 0;
@@ -803,7 +804,7 @@ function applyPose(p) {
   player.group.rotation.x = p.pitch || 0;
   player.group.rotation.z = p.lean || 0;
   player.group.position.copy(pState.pos);
-  player.sit(!!p.sit);
+  player.sit(!!p.sit, seatFromPose(p, ground));
   player.ride?.(!!p.riding, { passenger: true });
   pState.sit = !!p.sit;
   _poseActive = true;
@@ -1598,6 +1599,27 @@ window.__hp.horizonCity = horizonCity;
 installGfxPerf({ renderer, scene, hooks: gamehooks, hp: window.__hp });
 _gfx.install({ renderer, scene, camera, composer, scenePass, finalPass, hp: window.__hp });
 if (qaAllowed()) {
+  let seatMealCleanup = null, seatTeaQuest;
+  window.__hp.seatQA = Object.freeze({
+    async sit(k = 0) {
+      const bench = await import('./ui/bench.js');
+      if (k === null) { bench.standUp(gameCtx); clearPose(); return true; }
+      const { BENCHES } = await import('./shared/benches.js');
+      bench.init(gameCtx);
+      const ok = await bench.sitAt(gameCtx, BENCHES.findIndex(b => b.id === 'opera-tea'), k);
+      const pose = gamehooks.pose(gameCtx); if (ok && pose) applyPose(pose);
+      return !!ok;
+    },
+    async breakfast(on = true) {
+      seatMealCleanup?.(); seatMealCleanup = null;
+      if (on) seatMealCleanup = (await import('./ui/story30_breakfast.js')).breakfast(gameCtx);
+    },
+    async tea(on = true) {
+      gameCtx.tourTea?.dispose();
+      if (on) { seatTeaQuest ??= gameCtx.tourQuest; gameCtx.tourQuest = 'story.6.3'; (await import('./ui/tour_tea.js')).serveTourTea(gameCtx); }
+      else { gameCtx.tourQuest = seatTeaQuest; seatTeaQuest = undefined; }
+    },
+  });
   Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;
