@@ -32,7 +32,7 @@ const legacyAngle = Math.atan2(LM_FACE.rap78[0], LM_FACE.rap78[1]);
 function guardedSource() {
   const source = read('js/world.js');
   const begin = source.indexOf('// Rạp Tháng Tám —');
-  const end = source.indexOf('// Nhà Kèn —', begin);
+  const end = source.indexOf('// Cung Văn hóa Thanh Niên', begin);
   assert.ok(begin >= 0 && end > begin, 'locate immutable fixture by text anchors');
   const block = source.slice(begin, end);
   assert.equal(sha(block), sourceSHA, 'legacy reconstruction must be reviewed if the source changes');
