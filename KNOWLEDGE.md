@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
+
+- `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
+- CI hp-box không có GPU: chỉ `--enable-gpu` không bảo đảm WebGL khả dụng; module tạo renderer có thể chết trước khi đặt `globalThis.gfx2fixb`, nên `waitForFunction` che lỗi gốc thành timeout 120 giây. Chọn SwiftShader tường minh và giữ nguyên toàn bộ phép đo shader, ngưỡng số học, minification, reload/restore và ngân sách.
+- Regression CIFIX95 chạy orchestration thật với browser/lease giả để kiểm cả Linux/Mac, listener port0/cleanup, backend không bị gắn nhãn sai, default native không tự fallback và nhả lease khi launch lỗi. Tự nạp register trước mọi import repo, chạy cả plain/preload; đỏ trên helper base ghim. Xem `docs/CIFIX95_REPORT.md`.
+
 ## 2026-11-15 CIFIX94 — khai báo đầu vào Git tùy chọn của NQOCQ3
 
 - `NQOCQ3_TEST_BASE` là đầu vào Git tường minh, không phải lý do skip: SHA sai định dạng hoặc thiếu blob phải hỏng ở cả hai chế độ strict. Đặt việc đọc preview trong helper Node-only có import tĩnh `gitHas` từ `tests/helpers/env_gate.mjs`, rồi import động helper sau register; giữ mặc định preview NQOCQ3 và fallback ENOENT sang NQOCQ2.
@@ -28712,3 +28718,4 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - T3 tăng cap packed-shadow từ 24 lên 48, giữ T2/T2M 12/8. Hysteresis ưu tiên cây đang giữ thêm 12 m, lịch sử tách theo cascade camera và proxy, hòa điểm theo ID cây; roster cuối sắp theo ID. Cây rời source/frustum bị loại ngay, ứng viên gần hơn rõ rệt vẫn thay được cây xa. Metadata bóng độc lập với mọi fragment tán main pass.
 - Chỉ tăng cap không chữa đổi hạng gần bằng nhau: control 48 không hysteresis đổi 12 ID sau dịch camera 5 cm. Regression mới kiểm giữ ID khi dịch nhỏ, tách cascade, thay khi đi xa và bỏ instance đã nghỉ; đỏ trên base ghim, xanh sau sửa. Bằng chứng GPU/census và giới hạn nằm trong `jobs-out/GFX2FIXaFUFU/GFX2FIXaFUFU_REPORT.md` của host.
 - `xb6_shader_sha.mjs` đã dùng `fileURLToPath`, không sửa lại. Flecks trời 10:00/17:20 thuộc cloud/sun-rim và owner GFX2FIXc; răng cưa nền T1 thuộc owner lite-ground.
+- HOANBIENF: thêm module địa danh mới phải cập nhật cùng commit: hàng module + bucket trong `content/gfx/lm_materials.json` (kiểm kê XB9), danh sách `landmarks` và băm ghim `js/lm/index.js`/`registry.js` trong `tools/qa/i1_offgraph.mjs`, băm/BASE_ACTIVE trong `tests/lm/m2l5_ben_nghieng.test.mjs`, và regex bỏ dòng module trong `tests/nhaken2_integration.test.mjs`; không nới lỏng đồ thị fail-closed. Mesh mới của địa danh mặc định `castShadow=true` (Builder.flush/hydrateGeometry) — muốn tắt phải mở cờ theo module trong kit.

@@ -1937,7 +1937,7 @@
         "cast_net",
         "night_net",
         "storm_lantern",
-        "river_boat_ghe",
+        "wooden_river_boat",
         "fish_basket",
         "bait_tin",
         "water_cues"
@@ -4076,16 +4076,16 @@
         "sha256": "72dcdd07914f528eb8a851e7de164af6432d8fd0aee81364327bb4af5c15440f"
       }
     },
-    "river_boat_ghe": {
-      "ref": "port.river_boat_ghe",
+    "wooden_river_boat": {
+      "ref": "port.wooden_river_boat",
       "injectable": true,
       "source": {
         "file": "D5/data/job_props.json",
         "pointer": "/props/river_boat_ghe",
         "sha256": "72dcdd07914f528eb8a851e7de164af6432d8fd0aee81364327bb4af5c15440f"
       },
-      "vi": "Ghe câu nhỏ",
-      "en": "Small fishing boat",
+      "vi": "thuyền gỗ",
+      "en": "wooden river boat",
       "dims": {
         "LOA": 5.8,
         "beam": 1.4,
@@ -4112,7 +4112,7 @@
         [
           "canopy",
           "woven-cane canopy 1.6 m (Chủ boat only)",
-          "s.bamboo",
+          "#C9A86A",
           "cane"
         ],
         [
@@ -4148,7 +4148,7 @@
         "dia": 0.35,
         "h": 0.3
       },
-      "colour": "s.bamboo",
+      "colour": "#C9A86A",
       "tris": {
         "T3": 140,
         "T2": 140,

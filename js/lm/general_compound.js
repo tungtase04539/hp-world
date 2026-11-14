@@ -1,4 +1,11 @@
 import { GENERAL_SITES, siteRing } from '../general_sites.js';
+import GENERAL_COPY from '../../content/v2/ui/general_compound_labels.json' with { type: 'json' };
+import { contentTable, contentText, drawUiText } from '../shared/ui_text.js';
+
+const GENERAL_LABELS = contentTable(GENERAL_COPY, 'content/v2/ui/general_compound_labels.json');
+// Authored scenery stays Vietnamese in either UI session. Equal titles retain
+// the legacy text/width material cache, including sites that share a title.
+const titleIds = new Map(Object.entries(GENERAL_LABELS).map(([id, row]) => [row.title.vi, id]));
 
 const freeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 const plans = new Map();
@@ -47,7 +54,7 @@ export function sitePlan(id, tier = 1) {
       part('cap', [mw + .38, .12, .32], [0, H + .74, mz + sx * md / 2], 0xeee8d9);
       part('cap', [.32, .12, md], [sx * mw / 2, H + .74, mz], 0xeee8d9);
     }
-    const text = site.kind === 'guesthouse' ? 'NHÀ KHÁCH' : site.kind === 'office' ? 'TRỤ SỞ CƠ QUAN' : site.kind === 'petrol' ? 'CÂY XĂNG' : null;
+    const text = GENERAL_LABELS[site.id]?.title.vi ?? null;
     if (text) part('sign', [mw * SIGN_STYLE.widthRatio, 1.4, .14], [0, 3.7, mz + md / 2 + .14], 0x19272d, { text });
     // Two modest shade trees in side beds, away from the gate and building.
     // Extra crowns/trunks only at higher TIER; no random placement or source plan.
@@ -155,7 +162,7 @@ function materials({ THREE, tier, nightMaterials, canvasFactory }) {
       g.fillStyle = SIGN_STYLE.background; g.fillRect(0, 0, w, h);
       g.fillStyle = SIGN_STYLE.foreground;
       g.font = `bold ${Math.floor(h * .73)}px system-ui, sans-serif`;
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.text, w / 2, h * .52, w * .94);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; drawUiText(g, contentText(GENERAL_LABELS, [titleIds.get(p.text), 'title'], 'vi'), w / 2, h * .52, w * .94);
     });
     // Shared daynight sign registry supplies intensity = night * signGlow.
     return night(new THREE.MeshLambertMaterial({ name: `general_sign|${p.text}`, color: map ? 0xffffff : 0x19272d, map, emissiveMap: map,
