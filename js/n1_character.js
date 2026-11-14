@@ -19,6 +19,8 @@ const missingOutfits = new Set(), outfitUsers = new WeakMap(), maskedBodies = ne
 const bodyGeometries = new WeakMap();
 const missingOverrides = new Set(), overrideErrors = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Reference body height (m) the rider pelvis offsets were authored for; shorter NQ bodies scale by height / this.
+const RIDER_REF_HEIGHT = 1.75;
 const soleVertices = new WeakMap();
 const missingAsset = e => e.status === 404 || e.code === 'ENOENT' || /\b404\b/.test(e.message || '');
 // N1 has wrist joints but no finger joints. A shared, reversible morph curls
@@ -691,7 +693,7 @@ export function makeN1Player(scheme = {}) {
         return;
       }
       // Short NQ bodies need a lower pelvis to retain the existing vehicle contacts.
-      riderHeightRatio = selectedOverride ? Math.min(1, new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()).y / 1.75) : 1;
+      riderHeightRatio = selectedOverride ? Math.min(1, new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()).y / RIDER_REF_HEIGHT) : 1;
       const nextRoot = cloneN1(gltf.scene), nextMixer = new THREE.AnimationMixer(nextRoot);
       if (appearance.shared) nextRoot.traverse(m => { if (m.isSkinnedMesh) m.userData.n2BaseGeometry = m.geometry; });
       let prepared;
