@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "fictional": true,
+  "teachers": [
+    {
+      "id": "{short}_t01",
+      "fictional": true,
+      "cell": "{short}_lop_hoc",
+      "role": {
+        "vi": "Cô chủ nhiệm",
+        "en": "Homeroom teacher"
+      },
+      "greet": [
+        {
+          "vi": "Cô mời em chia sẻ một điều mới học hôm nay.",
+          "en": "Please share one thing you learned today."
+        }
+      ],
+      "note": {
+        "vi": "TODO Vai hư cấu, không nhập tên người thật.",
+        "en": "TODO Fictional role; do not enter a real name."
+      }
+    },
+    {
+      "id": "{short}_t02",
+      "fictional": true,
+      "cell": "{short}_truyen_thong",
+      "role": {
+        "vi": "Thầy bộ môn",
+        "en": "Subject teacher"
+      },
+      "greet": [
+        {
+          "vi": "Thầy cùng em tìm thêm một cách giải nhé.",
+          "en": "Let us find another way to solve it."
+        }
+      ],
+      "note": {
+        "vi": "TODO Vai hư cấu, không nhập tên người thật.",
+        "en": "TODO Fictional role; do not enter a real name."
+      }
+    },
+    {
+      "id": "{short}_t03",
+      "fictional": true,
+      "cell": "{short}_hoi_truong",
+      "role": {
+        "vi": "Cô thư viện",
+        "en": "Librarian"
+      },
+      "greet": [
+        {
+          "vi": "Cô đã dành một góc yên tĩnh để em đọc sách.",
+          "en": "There is a quiet corner for your reading."
+        }
+      ],
+      "note": {
+        "vi": "TODO Vai hư cấu, không nhập tên người thật.",
+        "en": "TODO Fictional role; do not enter a real name."
+      }
+    },
+    {
+      "id": "{short}_t04",
+      "fictional": true,
+      "cell": "world",
+      "role": {
+        "vi": "Bác bảo vệ",
+        "en": "Gatekeeper"
+      },
+      "greet": [
+        {
+          "vi": "Bác chào em, mình đi thong thả qua cổng nhé.",
+          "en": "Welcome. Please walk calmly through the gate."
+        }
+      ],
+      "note": {
+        "vi": "TODO Vai hư cấu, không nhập tên người thật.",
+        "en": "TODO Fictional role; do not enter a real name."
+      }
+    }
+  ]
+}

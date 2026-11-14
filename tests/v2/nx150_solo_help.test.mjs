@@ -181,7 +181,12 @@ test('NX150 account A/B isolation and terminal disposed callbacks, including imm
   const b = await session({ storage: a.storage, accountId: 'B' }); t.after(() => b.dispose()); const other = engine(b);
   assert.equal(a.store, b.store); assert.deepEqual(list(b.store, 'B'), []); assert.equal(read(b.store, 'B', done.result.receipt.helpId), null);
   refuses(other.submit(done.intent), 'help_unavailable'); complete(b, other); assert.equal(list(a.store, 'A').length, 1); assert.equal(list(a.store, 'B').length, 1);
-  a.setAccount('B'); const writes = a.storage.writes.length; refuses(producer.submit(done.intent), 'session_unavailable'); assert.equal(a.storage.writes.length, writes);
+  // Enabled device: HUD id changes never move the receipt owner (v2=0 HUD loss is covered in nx150_help_ui).
+  a.setAccount('B'); const writes = a.storage.writes.length; assert.equal(producer.submit(done.intent).replayed, true); assert.equal(a.storage.writes.length, writes);
+  assert.deepEqual(list(a.store, 'A').length, 1); assert.equal(list(a.store, 'B').length, 1);
+  // Declared server authority loss stays terminal, including after the HUD returns to A.
+  a.game.net.cfg = { v2: true }; a.game.net.economyAccountId = () => 'B'; a.game.net.online = true;
+  refuses(producer.submit(done.intent), 'session_unavailable'); assert.equal(a.storage.writes.length, writes);
   a.setAccount('A'); refuses(producer.start(done.started.intent), 'session_unavailable');
   other.dispose(); other.dispose(); refuses(other.start({ occurrenceId: occurrenceAt(b.now()).id, requestId: request() }), 'session_unavailable');
   const c = await session(); t.after(() => c.dispose()); let live = true;

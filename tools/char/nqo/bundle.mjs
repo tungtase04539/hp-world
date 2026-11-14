@@ -72,7 +72,7 @@ export function untar(bytes){
 }
 export async function packBundle(files,metadata,metrics={}){
   assertInventory(files);
-  const rows=PATHS.map(name=>({...fileFacts(files.get(name),name,{pinJoints:metadata.inputs?.pinJoints}),actionIds:metrics[name]?.actionIds??[],colour:metrics[name]?.colour??[],decals:metrics[name]?.decals??[],drape:metrics[name]?.drape??null,footSlideMm:metrics[name]?.footSlideMm==null?null:typeof metrics[name].footSlideMm==='object'?Math.max(...Object.values(metrics[name].footSlideMm)):metrics[name].footSlideMm,...(metrics[name]?.motion?{motion:metrics[name].motion}:{}),...(metrics[name]?.clipTiming?{clipTiming:metrics[name].clipTiming}:{})}));
+  const rows=PATHS.map(name=>({...fileFacts(files.get(name),name,{pinJoints:metadata.inputs?.pinJoints}),actionIds:metrics[name]?.actionIds??[],colour:metrics[name]?.colour??[],decals:metrics[name]?.decals??[],drape:metrics[name]?.drape??null,footSlideMm:metrics[name]?.footSlideMm==null?null:typeof metrics[name].footSlideMm==='object'?Math.max(...Object.values(metrics[name].footSlideMm)):metrics[name].footSlideMm,...(metrics[name]?.motion?{motion:metrics[name].motion}:{}),...(metrics[name]?.clipTiming?{clipTiming:metrics[name].clipTiming}:{}),...Object.fromEntries(['runtime','relativeMotion','n1Reference','motionTransforms','faceProtection'].filter(k=>metrics[name]?.[k]!==undefined).map(k=>[k,metrics[name][k]]))}));
   if(metadata.base!==BASE)throw Error('NQOC base must be pinned');
   const manifest={schema:'hp.nqoc-bundle/1',base:BASE,inputs:metadata.inputs,generatorSha256:metadata.generatorSha256,gltfpack:metadata.gltfpack,files:rows};
   const encoded=jsonBytes(manifest);if(encoded.toString().match(/(?:\/Users\/|C:\\|\/work\/)/))throw Error('NQOC manifest contains host paths');

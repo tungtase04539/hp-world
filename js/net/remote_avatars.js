@@ -1,5 +1,6 @@
 import { makeN1Player } from '../n1_character.js';
 import { genderOf, n1Phone } from '../shared/n1.js';
+import {nqLookOk, nqCostumeKey, nqLookExtras, nqLookFar} from '../shared/nq_look_wire.js';
 // js/net/remote_avatars.js — HÌNH NGƯỜI CHƠI KHÁC trong thành phố (MP-2 C2). main.js (C1) gọi API dưới đây; module này
 // KHÔNG mở mạng, KHÔNG đọc main.js, mọi lỗi tự nuốt (không bao giờ làm hỏng vòng frame).
 //
@@ -242,6 +243,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
 
   // ---------- trạng thái ----------
   const avatars = new Map();     // netId → avatar
+  let nqLookMap = new Map();
+  const nqEntered = new Set();
   const names = new Map();       // netId → {name, badge}
   const friends = new Set();
   const hidden = new Set();      // netId người chơi đã CHẶN: không vẽ (thân, vòng sáng, bảng tên, chấm minimap) — SAFE-3
@@ -259,7 +262,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
 
   function makeAvatar(netId, appearance) {
     const a = {
-      rig: null, n1Near: false, emoteId: 0, emoteUntil: 0,
+      rig: null, n1Near: false, emoteId: 0, emoteUntil: 0, nqLook:'none', nqKey:null, nqX:null,
       netId, tr: new Track(), app: decodeAppearance(appearance), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
       x: 0, y: 0, z: 0, yaw: 0, mode: 0, flags: 0, v: 0, px: NaN, pz: NaN, wph: (netId * 1.618) % 6.283, wamp: 0,
       lean: 0, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
@@ -274,6 +277,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     a.app = decodeAppearance(a.bytes = appearance);
     if (a.rig) a.rig.setGender(a.app.gender);
     a.shirt.setHex(a.app.shirt); a.paint.setHex(a.app.paint);
+    syncNqLook(a);
     const L = a.app;
     const pedBits = [];
     if (L.nonla) pedBits.push(OPT.NONLA); else if (L.cap) pedBits.push(OPT.CAP);
@@ -298,6 +302,30 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     if (L.shorts) b.push(OPT.SHORTS_B);
     a.pillionMask = optWord(b, 0);   // cộng thẳng vào aOpt xe người lái (bit rời với bit người A, CARGO, BASKET)
   }
+  function syncNqLook(a, force = false) {
+    a.nqLook = nqLookMap.get(a.netId) ?? 'none';
+    a.shirt.setHex(nqLookFar(a.nqLook,a.app.gender) ?? a.app.shirt);
+    if (!a.rig) return;
+    const key = nqCostumeKey(a.nqLook,a.app.gender), signature = a.nqLook + ':' + a.app.gender;
+    if (!force && key === a.nqKey && signature === a.nqX) return;
+    const wasWorn = a.nqKey !== null;
+    a.nqKey = key; a.nqX = signature;
+    if (key || wasWorn) {
+      a.rig.setCostumeOverride(key);
+      a.rig.setClubUniform?.(key ? null : clubUniforms.get(a.netId)||null);
+      a.rig.setNqExtras(nqLookExtras(a.nqLook,a.app.gender));
+    } else a.rig.setClubUniform?.(clubUniforms.get(a.netId)||null);
+  }
+  function nqLooks(rows) {
+    const next = new Map();
+    if (Array.isArray(rows)) for (const row of rows) {
+      if (!Number.isInteger(row?.netId) || row.netId <= 0 || !nqLookOk(row.look)) continue;
+      if (next.size >= 128) break;
+      next.set(row.netId,row.look);
+    }
+    nqLookMap = next; nqEntered.clear();
+    for (const a of list) syncNqLook(a);
+  }
   const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
   function pushRec(a, rec, t) {
     const r = a.tr.push(t, num(rec.x), num(rec.y, 2), num(rec.z), num(rec.yaw), Math.max(0, num(rec.spd)), (rec.state | 0) & 255);
@@ -315,7 +343,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       netId |= 0;
       if (netId === selfId || !abs) return;
       let a = avatars.get(netId);
-      if (!a) { a = makeAvatar(netId, appearance); avatars.set(netId, a); list.push(a); }
+      if (!a) { a = makeAvatar(netId, appearance); avatars.set(netId, a); list.push(a); nqEntered.add(netId); }
       else if (appearance) setLook(a, appearance);   // keyframe / resume: ENTER lại cùng netId → giữ quỹ đạo (không nháy)
       pushRec(a, abs, stampOf(serverMs));
     } catch (e) { /* không bao giờ ném ra vòng mạng */ }
@@ -329,6 +357,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
   function leave(netId) {
     try {
+      nqLookMap.delete(netId | 0); nqEntered.delete(netId | 0);
       const a = avatars.get(netId | 0);
       if (!a) return;
       if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); a.rig = null; }
@@ -383,10 +412,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   // ---------- mỗi khung ----------
   function makeNearRig(a, now) {
     a.rig = makeN1Player({ gender: a.app.gender });
+    a.rig.group.visible = false;
     // Select N2 before the base template can become the first visible body.
     a.rig.setOutfit(a.app.outfit);
-    a.rig.setClubUniform?.(clubUniforms.get(a.netId)||null);
-    a.rig.group.visible = false;
+    syncNqLook(a,true);
     scene.add(a.rig.group);
     if (a.emoteId && now < a.emoteUntil) a.rig.playEmote(a.emoteId);
   }
@@ -608,7 +637,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         // only the neutral ground marker until a near template is available;
         // distance alone must never opt them into the old procedural body.
         const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : 20;
-        const meshyAppearance = g.walk && (!a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
+        const meshyAppearance = g.walk && (a.nqLook !== 'none' || !a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
         const useN1 = meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
         a.n1Near = useN1;
         if (useN1) {
@@ -634,7 +663,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         arr[o + 4] = (-ch * sl - shh * sp * cl) * sx; arr[o + 5] = cp * cl * sx; arr[o + 6] = (shh * sl - ch * sp * cl) * sx; arr[o + 7] = 0;
         arr[o + 8] = shh * cp * sx; arr[o + 9] = sp * sx; arr[o + 10] = ch * cp * sx; arr[o + 11] = 0;
         arr[o + 12] = ax; arr[o + 13] = py + lh; arr[o + 14] = az; arr[o + 15] = 1;
-        const pc = g.walk ? a.shirt : v2 && m === MODE.MOTO && a.app.vehicleTier > 0 ? tierColours[a.app.vehicleTier] : a.paint;
+        const pc = a.nqLook !== 'none' || g.walk ? a.shirt : v2 && m === MODE.MOTO && a.app.vehicleTier > 0 ? tierColours[a.app.vehicleTier] : a.paint;
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
         arr[o + 22] = sh2.r; arr[o + 23] = sh2.g; arr[o + 24] = sh2.b;
@@ -764,16 +793,40 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       tags.dispose();
       for (const a of list) if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); }
       avatars.clear(); list.length = 0; drawnList.length = 0; cand.length = 0; names.clear(); hidden.clear();
+      nqLookMap.clear(); nqEntered.clear();
     } catch (e) { }
   }
 
   const clubUniforms=new Map();
   return {
-    clubLooks(looks=[]) {clubUniforms.clear();for(const l of looks)clubUniforms.set(l.netId,l.badge);for(const a of list)a.rig?.setClubUniform?.(clubUniforms.get(a.netId)||null);},
+    clubLooks(looks=[]) {clubUniforms.clear();for(const l of looks)clubUniforms.set(l.netId,l.badge);for(const a of list)if(a.nqLook==='none')a.rig?.setClubUniform?.(clubUniforms.get(a.netId)||null);},
+    nqLooks,
+    nqUnknown: () => nqEntered.size,
+    nqOf(netId) {
+      const a = avatars.get(netId), status = a?.rig?.n1Status?.();
+      if (!a) return null;
+      let sole = Infinity;
+      const root = a.rig?.group.getObjectByName('N1_' + a.app.gender);
+      if (root && status?.loaded && !a.rig.n1Fallback) {
+        root.updateMatrixWorld(true);
+        root.traverseVisible(mesh => {
+          if (!mesh.isSkinnedMesh || mesh.userData.n2OriginalGeometry) return;
+          const p = mesh.geometry.attributes.position;
+          for (let i=0;i<p.count;i++) if (p.getY(i) < .35) {
+            _v1.fromBufferAttribute(p,i); mesh.applyBoneTransform(i,_v1); mesh.localToWorld(_v1);
+            sole = Math.min(sole,_v1.y);
+          }
+        });
+      }
+      return {look:a.nqLook,costume:a.rig?.costumeOverride?.() ?? null,
+        dressed:!!(a.rig?.group.visible && status?.override?.active && status?.loaded && !a.rig.n1Fallback && !status.loading && !status.compatibility),
+        clip:status?.clip ?? null,footDy:Number.isFinite(sole) ? sole-a.yDraw : null};
+    },
     enter, update, leave, names: namesFn, self, frame, markers, dispose, keep, hide, emote, look,
     setEmoteFilter(fn) { emoteFilter = typeof fn === 'function' ? fn : null; },
     isHidden: (netId) => hidden.has(netId | 0),
-    stats: () => ({ ...st, tagAtlas: tags.stats() }),
+    stats: () => ({ ...st, tagAtlas: tags.stats(), nq:list.filter(a=>a.nqLook!=='none').length,
+      nqNear:list.filter(a=>a.nqLook!=='none'&&a.n1Near).length }),
     setFriends(ids) { friends.clear(); for (const id of ids || []) friends.add(id | 0); },
     setMarkerAll(on) { markerAll = !!on; },
     setEnabled,

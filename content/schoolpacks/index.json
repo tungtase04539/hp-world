@@ -1,0 +1,20 @@
+{
+  "schema": "schoolpack.index/1",
+  "packs": [
+    {
+      "id": "thpt_ngo_quyen",
+      "short": "nq",
+      "path": "content/schoolpacks/thpt_ngo_quyen/pack.json",
+      "level": "THPT",
+      "tierLevel": "L3",
+      "flag": {
+        "param": "nq2011",
+        "syncParam": "nq2011sync",
+        "default": false,
+        "syncDefault": false,
+        "qaDate": "nq2011date",
+        "qaCeremony": "nq2011ceremony"
+      }
+    }
+  ]
+}

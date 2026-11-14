@@ -1,0 +1,12 @@
+{
+  "schema": "schoolpack.captions/1",
+  "captions": [
+    {
+      "id": "{short}_yard",
+      "text": {
+        "vi": "TODO Chú thích sân trường.",
+        "en": "TODO Yard caption."
+      }
+    }
+  ]
+}

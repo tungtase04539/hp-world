@@ -1,0 +1,14 @@
+{
+  "schema": "schoolpack.history/1",
+  "milestones": [
+    {
+      "id": "{short}_founded",
+      "year": 2000,
+      "text": {
+        "vi": "TODO Viết lại mốc thành lập bằng lời của người cung cấp.",
+        "en": "TODO Describe the founding milestone in original words."
+      },
+      "sources": []
+    }
+  ]
+}
