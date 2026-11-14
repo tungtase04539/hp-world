@@ -7,14 +7,25 @@ export function regionMedian(rgba,mask){
   for(let i=0;i<mask.length;i++)if(mask[i]){for(let k=0;k<3;k++)h[k][rgba[i*4+k]]++;n++;}
   return n?h.map(x=>histMedian(x,n)):null;
 }
-export function shiftColourRegion(rgba,mask,target,{minimum=2000}={}){
+export function shiftColourRegion(rgba,mask,target,{minimum=2000,outfit,region}={}){
   if(rgba.length!==mask.length*4 || target.length!==3)throw Error('NQOC colour dimensions');
   const out=Buffer.from(rgba),h=[new Uint32Array(10001),new Uint32Array(25601),new Uint32Array(25601)];let n=0;
   for(let i=0;i<mask.length;i++)if(mask[i]){const lab=rgbToLab(...rgba.subarray(i*4,i*4+3));for(let k=0;k<3;k++)h[k][clamp(Math.round((lab[k]+(k?128:0))*100),0,h[k].length-1)]++;n++;}
   if(n<minimum)return{rgba:out,count:n,skipped:'fewer than '+minimum+' texels',median:regionMedian(rgba,mask)};
-  const median=h.map((x,k)=>histMedian(x,n)/100-(k?128:0)),goal=rgbToLab(...target),ratio=clamp(goal[0]/Math.max(.01,median[0]),.75,1.35);
+  const authorised=new Set(['P1/trousers','P2/navy','P2/trousers','P3/gown','P4/gown']).has(outfit+'/'+region),lightnessClamp=[.75,authorised?4:1.35];
+  const median=h.map((x,k)=>histMedian(x,n)/100-(k?128:0)),goal=rgbToLab(...target),ratio=clamp(goal[0]/Math.max(.01,median[0]),...lightnessClamp);
   for(let i=0;i<mask.length;i++)if(mask[i]){const lab=rgbToLab(...rgba.subarray(i*4,i*4+3)),rgb=labToRgb(lab[0]*ratio,lab[1]+goal[1]-median[1],lab[2]+goal[2]-median[2]);for(let k=0;k<3;k++)out[i*4+k]=rgb[k];}
-  return{rgba:out,count:n,median:regionMedian(out,mask),labMedianBefore:median,target,lightnessRatio:ratio};
+  return{rgba:out,count:n,median:regionMedian(out,mask),labMedianBefore:median,target,lightnessRatio:ratio,lightnessClamp,...(authorised?{authorization:'NQOCFU O2 task 3: '+outfit+'/'+region+' only; upper L* ratio 4'}:{})};
+}
+export function protectSkinTexels(source,edited,sourceMask){
+  if(source.length!==edited.length||source.length!==sourceMask.length*4)throw Error('NQOCFU source skin mask dimensions');
+  const out=Buffer.from(edited);for(let i=0;i<sourceMask.length;i++)if(sourceMask[i])source.copy(out,i*4,i*4,i*4+4);return out;
+}
+export function skinGutters(rgba,width,height,sourceSkinMask,island,radius=8){
+  if(rgba.length!==width*height*4||sourceSkinMask.length!==width*height||island.length!==width*height)throw Error('NQOCFU skin gutter dimensions');
+  const grown=dilateMask(sourceSkinMask,width,height,radius),filled=dilateIslands(rgba,width,height,sourceSkinMask,radius),out=Buffer.from(rgba);let pixels=0;
+  for(let i=0;i<island.length;i++)if(grown[i]&&!island[i]){filled.copy(out,i*4,i*4,i*4+4);pixels++;}
+  return{rgba:out,pixels,radius,method:'source skin seeds only; empty UV gutters only; occupied skin/hair/cloth byte-equal'};
 }
 export function logoAlpha(rgba,width,height){
   if(rgba.length!==width*height*4)throw Error('NQOC logo dimensions');
