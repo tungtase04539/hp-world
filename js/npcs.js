@@ -1,3 +1,5 @@
+import NPC_LABEL_CONTENT from '../content/v2/ui/npc_labels.json' with { type: 'json' };
+import { contentTable } from './shared/ui_text.js';
 import {v2Requested} from './v2/flag.js';
 import { localRandom } from './rng_local.js';
 import * as audio from './audio.js';
@@ -6,6 +8,7 @@ import { tx, onLangChange } from './i18n.js';
 import {on} from './gamehooks.js';
 import {TIER} from './device.js';
 import {npc4Budget} from './npc4_policy.js';
+const NPC_LABELS = contentTable(NPC_LABEL_CONTENT, 'content/v2/ui/npc_labels.json');
 const audioRandom = localRandom(0x4e504341);
 
 // Keep authored visibility/LOD intact; camera mode only suppresses nameplate ink.
@@ -64,7 +67,7 @@ export const NPC_DATA = [
   {
     id: 'guide', x: 10, z: 14, face: 0,
     scheme: { shirt: 0x2e86c1, shorts: 0x24455f, hat: 'cap', cap: 0x1a5276, backpack: 0 },
-    name: { vi: 'Linh — Hướng dẫn viên', en: 'Linh — Tour guide' },
+    name: NPC_LABELS.guide,
     lines: [
       { vi: 'Bạn mới đến à? Mình là Linh. Quảng trường Nhà hát ngay đây; cứ đi một vòng cho quen phố đã.', en: 'New in town? I\'m Linh. The Opera House square is right here. Take a little walk and get your bearings.' },
       { vi: 'Khu trung tâm có {N} địa danh để khám phá — nhìn bản đồ nhỏ góc màn hình nhé! Quanh đây có Quán hoa, tượng đài Lê Chân, đền Nghè... Đi về tây là chợ Sắt và hồ Tam Bạc, phía bắc là sông Cấm với cảng và cầu Hoàng Văn Thụ.', en: 'There are {N} downtown landmarks to discover. Check the minimap! Nearby are Quán hoa (flower kiosks), Tượng đài Nữ tướng Lê Chân (monument) and Đền Nghè (temple). To the west: Chợ Sắt (Iron Market) and Hồ Tam Bạc (lake). To the north: sông Cấm (Cấm River) and cầu Hoàng Văn Thụ (bridge).' },
@@ -74,7 +77,7 @@ export const NPC_DATA = [
   {
     id: 'coba', x: -96, z: -14, face: Math.PI,
     scheme: { shirt: 0xc0392b, shorts: 0x5b3256, skin: 0xe8b080, hat: 'nonla', backpack: 0 },
-    name: { vi: 'Cô Ba — Quán bánh đa cua', en: 'Cô Ba — bánh đa cua stall' },
+    name: NPC_LABELS.coba,
     lines: [
       { vi: 'Ăn gì chưa? Nồi bánh đa cua cô vừa nấu xong. Ngồi đây nhìn ra hồ cho mát.', en: 'Eaten yet? The crab noodle soup is just ready. Take a seat with a view of the lake.' },
       { vi: 'Bánh đa đỏ với gạch cua đây. Bạn muốn thử nấu một bát cùng cô không?', en: 'Red noodles and field-crab paste, right here. Want to try making a bowl with me?' },
@@ -84,7 +87,7 @@ export const NPC_DATA = [
   {
     id: 'xichlo', x: -30, z: 30, face: -Math.PI / 2,
     scheme: { shirt: 0xf0e6c8, shorts: 0x4a5568, skin: 0xd8a070, hat: 'nonla', backpack: 0 },
-    name: { vi: 'Bác Tư — Xích lô', en: 'Mr. Tu — Cyclo driver' },
+    name: NPC_LABELS.xichlo,
     lines: [
       { vi: 'Đi một vòng dải trung tâm không? Xích lô bác đậu ngay kia, ngồi ngắm phố cũng nhàn.', en: 'Fancy a turn around the central gardens? My cyclo’s just there. A comfortable way to watch the streets.' },
       { vi: 'Bác đạp xe này ba chục năm rồi. Cứ tháng 5, tháng 6, phượng đỏ dọc đường. Đến mùa lại muốn đi chậm hơn.', en: 'Thirty years pedalling this cyclo. In May and June the roads fill with red flowers. Makes me want to slow down every time.' },
@@ -94,7 +97,7 @@ export const NPC_DATA = [
   {
     id: 'captain', x: 40, z: -128, face: 0,
     scheme: { shirt: 0xf5f5f0, shorts: 0x24455f, skin: 0xd8a070, hat: 'cap', cap: 0x24455f, backpack: 0 },
-    name: { vi: 'Thuyền trưởng Hải', en: 'Captain Hai' },
+    name: NPC_LABELS.captain,
     lines: [
       { vi: 'Thuyền sẵn rồi. Bạn muốn đi một đoạn không? Lên thuyền, nhấn E để cầm lái nhé.', en: 'The boat’s ready. Fancy a short trip? Step aboard and press E to take the helm.' },
       { vi: 'Bến Bính đây. Dọc sông Cấm nhìn rõ cần cẩu cảng, đi tiếp là cầu Hoàng Văn Thụ. Cửa biển, Lan Hạ, Cát Bà thì để chuyến khác nhé.', en: 'This is Bến Bính. Along the Cấm River you’ll see the port cranes, then Hoàng Văn Thụ Bridge. The estuary, Lan Hạ and Cát Bà can wait for another trip.' },
@@ -104,7 +107,7 @@ export const NPC_DATA = [
   {
     id: 'fisherman', x: 388, z: 1896, face: Math.PI / 2,
     scheme: { shirt: 0x6a8a5a, shorts: 0x4a4038, skin: 0xc89060, hat: 'nonla', backpack: 0 },
-    name: { vi: 'Chú Sáu — Ngư dân Đồ Sơn', en: 'Mr. Sau — Đồ Sơn fisherman' },
+    name: NPC_LABELS.fisherman,
     lines: [
       { vi: 'Chú vừa kéo lưới về, có tôm với ghẹ đây. Đứng hóng gió một lát rồi chú mới dọn nốt.', en: 'Just brought the nets in—prawns and crabs today. Catching a bit of breeze before I finish sorting them.' },
       { vi: 'Ngọn đèn ngoài kia là Hòn Dấu đấy. Đi biển về nhìn thấy đèn là chú biết gần tới nhà rồi.', en: 'That light out there is Hòn Dấu. When I see it coming back from sea, I know I’m nearly home.' },
@@ -114,7 +117,7 @@ export const NPC_DATA = [
   {
     id: 'catba', x: 2452, z: 1150, face: Math.PI,
     scheme: { shirt: 0x2ea08a, shorts: 0x4a4038, skin: 0xe8b080, hat: null, hair: 0x1a1210, backpack: 0 },
-    name: { vi: 'Chị Thu — Người đảo Cát Bà', en: 'Ms. Thu — Cát Bà islander' },
+    name: NPC_LABELS.catba,
     lines: [
       { vi: 'Bạn từ đất liền ra à? Đi đường có mệt không, ngồi nghỉ đã.', en: 'Come over from the mainland? Tiring trip? Have a seat first.' },
       { vi: 'Núi đá ngoài kia là phía vịnh Lan Hạ. Chiều ngồi nhìn nắng rút dần sau đảo, nhanh hết buổi lắm.', en: 'Those limestone islands are out towards Lan Hạ Bay. Watch the evening sun slip behind them and an afternoon soon goes.' },
@@ -124,7 +127,7 @@ export const NPC_DATA = [
   {
     id: 'florist', x: -22, z: 18, face: Math.PI / 2,
     scheme: { shirt: 0xd87ca0, shorts: 0x5b3256, skin: 0xf0c090, hat: 'nonla', backpack: 0 },
-    name: { vi: 'Bà Năm — Quán hoa', en: 'Mrs. Nam — Flower kiosk' },
+    name: NPC_LABELS.florist,
     lines: [
       { vi: 'Xem hoa không bạn? Bà bán ở Quán Hoa từ hồi còn trẻ. Mà hoa phượng đẹp trên cây kia thì bà chịu, không có trong giỏ đâu.', en: 'Care to look at the flowers? I’ve sold at Quán Hoa since I was young. Those lovely flamboyants up there, though—I haven’t got those in my basket.' },
       { vi: 'Hồi đi học bà hay ép cánh phượng vào vở. Quanh hồ có hoa rơi đấy, bạn thích thì nhặt vài bông làm kỷ niệm.', en: 'At school I used to press flamboyant petals in my notebook. There are fallen flowers by the lake if you’d like a few to keep.' },
