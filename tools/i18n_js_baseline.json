@@ -18,6 +18,10 @@
     "reviewedAtSourceSha": "ad37da55eb9216e1214e1d3bed643e2f106bee81",
     "policy": "Real place names and real dish names stay in Vietnamese. Exact strings only, no diacritic-wide exemption.",
     "rows": [
+      {"source":"OSM natural=water, Overpass 2026-11-13 (ODbL)","id":"r18133682","vi":"Hồ An Biên","evidence":{"path":"tools/data/osm_water_supp.json","line":1,"sha256":"d16bcabfcc1e9df624e8f54f2ff8c8877c4cf68af4e7e96695dfb04f91ec1ed8"}},
+      {"source":"OSM natural=water, Overpass 2026-11-13 (ODbL)","id":"r2334040","vi":"Hồ Quần Ngựa","evidence":{"path":"tools/data/osm_water_supp.json","line":1,"sha256":"d16bcabfcc1e9df624e8f54f2ff8c8877c4cf68af4e7e96695dfb04f91ec1ed8"}},
+      {"source":"OSM natural=water, Overpass 2026-11-13 (ODbL)","id":"w203720484","vi":"hồ Lâm Tường","evidence":{"path":"tools/data/osm_water_supp.json","line":1,"sha256":"d16bcabfcc1e9df624e8f54f2ff8c8877c4cf68af4e7e96695dfb04f91ec1ed8"}},
+      {"source":"OSM natural=water, Overpass 2026-11-13 (ODbL)","id":"w240821920","vi":"Hồ Ông Báo","evidence":{"path":"tools/data/osm_water_supp.json","line":1,"sha256":"d16bcabfcc1e9df624e8f54f2ff8c8877c4cf68af4e7e96695dfb04f91ec1ed8"}},
       {
         "source": "content/v2/foods.json",
         "id": "banh_da_cua",
