@@ -1,3 +1,7 @@
+## 2026-11-15 RGCLEAN3kFU — giữ vị trí duyệt sau khi chuyển caption sang JSON
+
+- Oracle RG2 cho 14 nhãn Chợ Sắt phải giữ cả ánh xạ dòng nguồn lịch sử → khóa `market`/`points` đã duyệt; chỉ tìm đúng một chuỗi trong toàn bảng vẫn chấp nhận tráo hai caption. Giữ kiểm vi/en, số lượng, lớp, lý do và fresh-sign; census tiếp tục giữ cả rgclean3f/rgclean3d/rgclean3k.
+- `tests/pages/rgclean3kfu_audit.test.mjs` tự nạp register, chạy callback RG2 thật với 91 phép tráo, 70 biến thể thiếu/trùng/khuyết ngôn ngữ và các đối chứng policy. Plain/preload đều đỏ trên base ghim và xanh sau sửa; không đổi runtime. Đối chiếu trước merge và đề xuất caption chỉ trong báo cáo: `docs/RGCLEAN3kFU_REPORT.md`.
 ## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
 
 - `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
