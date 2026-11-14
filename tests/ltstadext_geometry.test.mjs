@@ -13,6 +13,7 @@ const stadium=await load('js/lm/svd_lachtray.js');
 const {makeCtx,TARGETS}=await load('js/lm/index.js');
 const {groundHeightNoDeck}=await load('js/terrain.js');
 const survey=JSON.parse(readFileSync(new URL('./fixtures/ltstadext/survey.json',import.meta.url)));
+const calibration=survey.g2Calibration||survey.followupCalibration;
 const LT=(t,o)=>[478+.7586*t+.6518*o,624+.6518*t-.7586*o];
 const sha=value=>createHash('sha256').update(JSON.stringify(value,(key,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v)).digest('hex');
 
@@ -114,12 +115,12 @@ async function followup(){
   const opaque=pend.builders[0].custom.get('flat').m;assert.equal(opaque.depthWrite,true);
   const columns=info.exterior.parts.filter(p=>p.id.startsWith('roof.column.'));assert.equal(columns.length,8);
   assert.ok(columns.every(p=>p.ranges.every(r=>r.key==='flat|core'))&&!opaque.emissiveMap,'vertical posts never inherit repeating tread-edge emission');
-  const v=survey.followupCalibration.views.find(v=>v.id==='V1'),camera=new k.THREE.PerspectiveCamera(v.fov,4/3,.1,16000);
+  const v=calibration.views.find(v=>v.id==='V1'),camera=new k.THREE.PerspectiveCamera(v.fov,4/3,.1,16000);
   camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.rotateZ(v.roll||0);camera.updateMatrixWorld(true);
   const {checkGateSignRatio}=await import('../tools/qa/ltstadext/run.mjs'),gate=checkGateSignRatio(subject,camera);assert.ok(gate.ratio>=.4);
-  for(const v of survey.followupCalibration.views)assert.ok(v.ties.filter(t=>t.errorDiagonal<=.05).length>=4,v.id+' photo tie gate');
+  for(const v of calibration.views)assert.ok(v.ties.filter(t=>t.errorDiagonal<=.05).length>=4,v.id+' numeric photo tie gate (visibility is measured separately)');
   const {makeDeckIndex}=await load('js/bridges.js'),decks=makeDeckIndex([]);for(const t of pend.terraces)decks.addTerrace(t);
-  const bowl=survey.followupCalibration.views.find(v=>v.id==='V6');
+  const bowl=calibration.views.find(v=>v.id==='V6');
   assert.ok(Math.abs(decks.yAt(bowl.eye[0],bowl.eye[2],bowl.eye[1]-1.65)+1.65-bowl.eye[1])<1e-6,'V6 eye stands on the real terrace tread');
   const sweep=footSeatSweep(subject,stadium.seats,decks);
   assert.equal(sweep.bodyClips,0,JSON.stringify(sweep));assert.equal(sweep.maxFootError,0);

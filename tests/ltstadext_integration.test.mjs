@@ -46,6 +46,25 @@ test('LTSTADEXT real browser canvas: net holes, translucent roof, exact sign ink
   console.log('LTSTADEXT_RASTER '+JSON.stringify(result));
 });
 
+test('LTSTADEXTG2 frozen V1 has unoccluded projected sign ink and four visible photo ties in the real world',{timeout:900000},async()=>{
+  const {gateVisibilityAudit}=await import('../tools/qa/ltstadext/run.mjs');
+  const {checkGateSignVisibility}=await import('../tools/qa/ltstadext/visibility.mjs');
+  const native=process.platform==='darwin';
+  const rows=await gateVisibilityAudit(ROOT,{native});
+  for(const row of rows){
+    assert.equal(row.actualTier,row.tier);
+    assert.equal(row.backend,native?'native':'swiftshader');
+    checkGateSignVisibility(row.visible);
+    assert.ok(row.visible.visibleTieCount>=4,'four independently visible metre/photo ties at frozen V1: '+JSON.stringify(row.visible));
+    assert.throws(()=>checkGateSignVisibility(row.blocked),/unoccluded projected sign ink/,'an opaque foreground blocker must fail even with the unchanged panel/arch ratio');
+    assert.throws(()=>checkGateSignVisibility(row.erased),/unoccluded projected sign ink/,'a blank nameplate cannot pass');
+    assert.equal(row.erased.projectedInk,0);
+    checkGateSignVisibility(row.restored);
+    assert.equal(row.atlasUnchanged,true,'the checker must preserve the live worker atlas');
+  }
+  console.log('LTSTADEXTG2_GATE '+JSON.stringify(rows));
+});
+
 test('LTSTADEXT real module worker and cold/warm IndexedDB publish identical T1/T3 atlases and geometry',async()=>{
   assert.ok(stadium.suppress.names.includes('dl_svd_cong'),'K1 new gate required before real worker/cache gate');
   const {workerAudit}=await import('../tools/qa/ltstadext/run.mjs');
