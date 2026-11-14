@@ -2693,6 +2693,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     test cuối. Sửa: `cp … && chmod u+w` (tools/ai/box/run.sh + ci/hp-box3/run.sh) và ảnh dẫn xuất hp-box:2 trên cả 2 VPS chỉ đổi đúng dòng
     đó (ci/boxfix-1411/Dockerfile, giữ hp-box:2-pre1411 để quay lui; kiểm append được trong container). Luật: mọi tệp chỉ-đọc chép ra để
     nối thêm phải chmod u+w ngay sau cp; dòng "Permission denied" trong box.log là lỗi hạ tầng, quét cả loạt việc cùng cờ (--deps) khi gặp.
+116. **14/11 13:55: chép mac-kit/oa_codex_mac.mjs lỗi cú pháp sang Mac ⇒ 7 việc Mac HOSTQ_STALL "ssh failed" trong 2 phút** — Claude thêm
+    luật vào chuỗi MAC_RULES (nháy đơn) có '## …' nháy đơn bên trong ⇒ SyntaxError; lệnh nối `node --check … && …; cp …; scp …` (dấu ;
+    không dừng) nên bản lỗi vẫn lên Mac; remote_mac.mjs import oa_codex_mac.mjs ⇒ MỌI RPC poll/get hỏng ⇒ macq ghi HOSTQ_STALL cho mọi việc
+    đang chạy (tiến trình Codex trên Mac vẫn sống, sửa xong poll lại bình thường, selfcheck ok). Luật: sửa tệp mac-kit dùng chung ⇒ kiểm
+    `node --check` VÀ import thử TRƯỚC, nối toàn bộ bằng && (không ;), giữ bản .pre-* trên Mac; chuỗi JS chèn chữ thì không dùng nháy cùng
+    loại; HOSTQ_STALL hàng loạt cùng một phút ⇒ nghi hạ tầng (tệp dùng chung/ssh), kiểm tiến trình trên Mac trước khi ABANDON.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
