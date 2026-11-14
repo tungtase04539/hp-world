@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import UNIFORM from '../../../content/nq/uniform.json' with {type: 'json'};
 import {contentTable, contentText} from '../../shared/ui_text.js';
 import {uniformBadgeCanvas} from '../tex/uniform_badge.js';
+import {NQ_LOOK_STORAGE} from '../../shared/nq_looks.js';
+import {NQ_WEAR_LOOKS, effectiveLook, costumeKey, nqLookExtras, registerOutfitControl} from './outfit.js';
 
 const T = contentTable(UNIFORM, 'content/nq/uniform.json');
 
@@ -120,17 +122,33 @@ if (nqUniformCloth.x > 0.5 && nqUniformFront > 0.25 && nqUniformBind.z > nqUnifo
   return undo;
 }
 
-export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, makeCanvas, getClubBadge, initialClubBadge}) {
-  const key = 'hp3d.nq.uniform.v1', entries = new Map();
+export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, makeCanvas, getClubBadge, initialClubBadge,
+  getGender = () => rig.gender === 'female' ? 'female' : 'male'}) {
+  const entries = new Map(), failed = new Set(), subscribers = new Set();
   let on = true, dead = false, texture = null, elapsed = 0;
+  let savedLook = null, chosen = false, mode = 'none', ownedOverride = false, requestedKey = null;
+  let wornLook = null, wornGender = null, shaderLook = null, shaderGender = null;
+  let settleTicks = 0, settledReady = false, readyRequest;
+  let snapshot;
   let club = null, observedClub = false, rememberedBadge, clubSource = 'none';
   if (storage === undefined) { try { storage = globalThis.localStorage; } catch {} }
-  try { const saved = JSON.parse(storage?.getItem(key) ?? 'null'); if (typeof saved?.on === 'boolean') on = saved.on; } catch {}
-  function eligible() {
-    const role = getRole();
-    if (!on || (role !== 'student' && role !== 'alumni')) return false;
-    const player = getPlayer();
-    return !!player && !player.mounted && inSchool(player.x, player.z);
+  try {
+    const saved = JSON.parse(storage?.getItem(NQ_LOOK_STORAGE) ?? 'null');
+    if (typeof saved?.on === 'boolean') on = saved.on;
+    if (NQ_WEAR_LOOKS.includes(saved?.look)) { savedLook = saved.look; chosen = true; }
+  } catch {}
+  function look() { return effectiveLook(savedLook, getRole(), getGender()); }
+  function persist() {
+    try { storage?.setItem(NQ_LOOK_STORAGE, JSON.stringify(chosen ? {on, look: look() ?? savedLook} : {on})); } catch {}
+  }
+  function publish(token, gender) {
+    const worn = mode !== 'none', netLook = worn ? token : 'none';
+    const key = worn ? costumeKey(token, gender) : null;
+    const extras = nqLookExtras(netLook, gender), bow = token === 'hs_bow';
+    if (snapshot && snapshot.on === on && snapshot.look === token && snapshot.netLook === netLook &&
+      snapshot.mode === mode && snapshot.key === key && snapshot.gender === gender && snapshot.extras === extras && snapshot.bow === bow) return;
+    snapshot = Object.freeze({on, look: token, netLook, mode, key, gender, extras, bow});
+    for (const fn of subscribers) fn(snapshot);
   }
   function sync() {
     const meshes = new Set();
@@ -143,7 +161,9 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
     for (const mesh of meshes) {
       if (entries.has(mesh)) continue;
       // Each row owns one mesh, even when a caller nests skinned meshes.
-      const undo = applyNqUniform({traverse: visit => visit(mesh)}, {texture, colors: T.colors});
+      const row = T.looks[shaderLook === 'hs_bow' ? 'hs' : shaderLook];
+      const colors = row.colors || (shaderGender === 'female' ? row.colors_f : row.colors_m);
+      const undo = applyNqUniform({traverse: visit => visit(mesh)}, {texture, colors});
       entries.set(mesh, {geometry: mesh.geometry, skeleton: mesh.skeleton, material: mesh.material, undo});
     }
   }
@@ -164,7 +184,7 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
   // Observe club sync before the first wear and keep observing between wears.
   observeClub();
   function suspendClub() {
-    if (!club || rig.setClubUniform !== club.wrapper) return;
+    if (!club || club.suspended || rig.setClubUniform !== club.wrapper) return;
     club.suspended = true;
     // The shipped setter undoes the old look synchronously, before returning.
     Promise.resolve(club.original.call(rig, null)).then(() => { if (!dead && texture && club?.suspended) sync(); }).catch(() => {});
@@ -179,43 +199,127 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
     if (initialClubBadge !== undefined) { clubSource = 'initial'; return initialClubBadge; }
     clubSource = 'none'; return null;
   }
-  function remove() {
+  function clearShader() {
     for (const entry of entries.values()) entry.undo();
     entries.clear();
     texture?.dispose(); texture = null;
+    shaderLook = shaderGender = null;
+  }
+  function clearOverride() {
+    if (ownedOverride) {
+      ownedOverride = false;
+      rig.setCostumeOverride(null);
+    }
+    requestedKey = null; settledReady = false; settleTicks = 0;
+  }
+  function unwear() {
+    clearOverride();
+    clearShader();
     if (club?.suspended) {
       club.suspended = false;
       if (rig.setClubUniform === club.wrapper) Promise.resolve(club.original.call(rig, restoredClubBadge())).catch(() => {});
     }
+    if (wornLook !== null) rig.setNqExtras?.(nqLookExtras('none', wornGender));
+    wornLook = wornGender = null;
+    mode = 'none';
   }
-  function dress() {
+  function remove() {
+    unwear();
+    publish(look(), getGender());
+  }
+  function shader(token, gender) {
+    if (texture && (shaderLook !== token || shaderGender !== gender)) clearShader();
     if (!texture) {
       try {
         suspendClub();
-        texture = new THREE.CanvasTexture(uniformBadgeCanvas(contentText(T, 'badge', 'vi'), {makeCanvas}));
+        shaderLook = token; shaderGender = gender;
+        texture = gender === 'female' && (token === 'hs' || token === 'hs_bow')
+          ? new THREE.CanvasTexture(uniformBadgeCanvas(contentText(T, 'badge', 'vi'), {makeCanvas}))
+          : new THREE.DataTexture(new Uint8Array(4), 1, 1);
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.needsUpdate = true;
         sync();
       } catch (error) { remove(); throw error; }
     } else sync();
+    mode = 'shader';
   }
-  return {
+  function dress(token, gender, sampled) {
+    const key = costumeKey(token, gender);
+    if (typeof rig.setCostumeOverride === 'function' && !rig.n1Fallback && !failed.has(key)) {
+      suspendClub();
+      if (requestedKey !== key) {
+        clearShader();
+        requestedKey = key; ownedOverride = true; settleTicks = 0; settledReady = false;
+        if (rig.setCostumeOverride(key) === false) failed.add(key);
+        readyRequest = rig.ready;
+      }
+      if (gender !== wornGender || readyRequest !== rig.ready) {
+        settledReady = false; settleTicks = 0; readyRequest = rig.ready;
+      }
+      // D1's status allocates a diagnostic object. Read it during transitions only;
+      // its readiness flags and request identity make the settled path allocation-free.
+      if (!failed.has(key) && (!settledReady || !rig.n1SelectedReady || rig.n1Loading)) {
+        const status = rig.n1Status?.();
+        if (status?.override?.key === key && status.override.error) failed.add(key);
+        else if (status?.loading ?? rig.n1Loading) { settleTicks = 0; settledReady = false; }
+        else if (rig.n1SelectedReady) { settleTicks = 0; settledReady = true; }
+        else if (sampled && ++settleTicks >= 2) failed.add(key);
+      }
+      if (!failed.has(key)) mode = 'costume';
+      else { clearOverride(); shader(token, gender); }
+    } else {
+      clearOverride();
+      shader(token, gender);
+    }
+    if (token !== wornLook || gender !== wornGender) {
+      // D1 owns factory attachment and reattachment after asynchronous body loads.
+      rig.setNqExtras?.(nqLookExtras(token, gender));
+      wornLook = token; wornGender = gender;
+    }
+  }
+  function wear(sampled = false) {
+    if (dead) return;
+    const role = getRole(), gender = getGender(), token = effectiveLook(savedLook, role, gender);
+    if (on && token !== null && getPlayer()) dress(token, gender, sampled);
+    else unwear();
+    publish(token, gender);
+  }
+  const control = {
     tick(dt) {
       if (dead || !Number.isFinite(dt) || dt <= 0) return;
       elapsed += dt;
       if (elapsed < .25) return;
       elapsed = 0;
-      if (eligible()) dress(); else remove();
+      wear(true);
     },
-    wear() { if (!dead && eligible()) dress(); },
+    wear() { wear(); },
     remove,
-    isWorn: () => texture !== null,
+    isWorn: () => mode !== 'none',
     setPreference(value) {
       if (dead) return;
       on = !!value;
-      try { storage?.setItem(key, JSON.stringify({on})); } catch {}
-      if (!on) remove();
+      persist();
+      if (!on) remove(); else publish(look(), getGender());
     },
     preference: () => on,
+    look,
+    setLook(value) {
+      if (dead || !NQ_WEAR_LOOKS.includes(value)) return;
+      savedLook = value; chosen = true; on = true;
+      persist(); wear();
+    },
+    setBow(value) {
+      const token = look();
+      if (dead || getGender() !== 'female' || (token !== 'hs' && token !== 'hs_bow')) return;
+      savedLook = value ? 'hs_bow' : 'hs'; chosen = true;
+      persist(); wear();
+    },
+    state: () => snapshot,
+    subscribe(fn) {
+      if (dead || typeof fn !== 'function') return () => {};
+      subscribers.add(fn);
+      return () => subscribers.delete(fn);
+    },
     stats() {
       const rows = [...entries.values()].map(entry => entry.undo.stats());
       const skipped = rows.flatMap(row => row.skipped);
@@ -226,6 +330,7 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
       dead = true;
       try { remove(); }
       finally {
+        unregister(); subscribers.clear();
         if (club && rig.setClubUniform === club.wrapper) {
           if (club.descriptor) Object.defineProperty(rig, 'setClubUniform', club.descriptor);
           else delete rig.setClubUniform;
@@ -233,4 +338,7 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
       }
     },
   };
+  publish(look(), getGender());
+  const unregister = registerOutfitControl(control);
+  return control;
 }
