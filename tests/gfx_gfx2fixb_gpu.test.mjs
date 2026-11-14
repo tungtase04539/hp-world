@@ -2,11 +2,13 @@ await import('./net/register.mjs');
 const {default:test,before}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {nativeProbe}=await import('./fixtures/gfx2fixb/native.mjs');
+// CI runs the same shader assertions on software; GPU acceptance opts in explicitly.
+const native=process.env.GFX2FIXB_NATIVE==='1';
 
 // Independent midpoint integration of the specified density in world metres.
 function reference(h0,h1,distance,core){let sum=0;const n=20000;for(let i=0;i<n;i++){const h=h0+(h1-h0)*(i+.5)/n,t=Math.max(0,Math.min(1,(h-1.6)/9.4));sum+=h<0?0:core*(1-t*t*(3-2*t));}return sum*distance/n;}
 let probe;
-before(async()=>{probe=await nativeProbe();},{timeout:1320000});
+before(async()=>{probe=await nativeProbe({native});console.log('GFX2FIXb shader backend='+probe.backend+' renderer='+probe.identity.renderer);},{timeout:1320000});
 test('GFX2FIXb real fog GLSL retains optical depth on grazing rays',()=>{
   for(const r of probe.result.integrals){const expected=reference(r.h0,r.h1,r.distance,r.core);assert.ok(Number.isFinite(r.tau)&&Math.abs(r.tau-expected)<=Math.max(2e-5,expected*.002),JSON.stringify({...r,expected}));}
 });
@@ -20,8 +22,9 @@ test('GFX2FIXb T3/T1 sky minification integrates a numeric mask rather than alia
   for(const r of probe.result.clouds.filter(r=>r.fov===10))assert.ok(r.variance>.02,'Magnification must retain resolved detail: '+JSON.stringify(r));
   for(const r of probe.result.clouds)assert.ok(r.motionMeanAbsMax<(r.fov===100?.002:.1),'Continuous camera motion: '+JSON.stringify(r));
 });
-test('GFX2FIXb production shaders compile without GL/page errors on a native renderer',()=>{
-  assert.deepEqual(probe.errors,[]);assert.equal(probe.result.glError,0);assert.ok(probe.identity.floatColor);assert.doesNotMatch(probe.identity.renderer,/swiftshader|llvmpipe|software/i);
+test('GFX2FIXb production shaders compile without GL/page errors on the requested renderer',()=>{
+  assert.deepEqual(probe.errors,[]);assert.equal(probe.result.glError,0);assert.ok(probe.identity.floatColor);assert.equal(probe.backend,native?'native':'swiftshader');
+  if(native)assert.doesNotMatch(probe.identity.renderer,/swiftshader|llvmpipe|software/i);else assert.match(probe.identity.renderer,/swiftshader/i);
   assert.ok(probe.result.vertexFog.every(Number.isFinite));assert.ok(probe.result.vertexFog.slice(0,3).every(c=>c>0));
 });
 test('GFX2FIXb decoded numeric arrays survive reload and fallback sampling survives context restore',()=>{
