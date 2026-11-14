@@ -328,7 +328,7 @@ test('NQOD3FFU install wires the live outfit control, including replacement afte
   h.win.location = { search: '?qa=1&nq2011=1', hostname: 'localhost' }; h.win.__hp = {};
   h.game.scene = new THREE.Scene(); h.game.player = makeN1Player({ gender: 'female', costumeOverride: 'nq_hs' });
   await h.game.player.ready;
-  const values = new Map([['hp3d.nq.role.v1', JSON.stringify({ role: 'alumni', khoa: '1990–1993', at: Date.parse('2026-11-14T00:00:00Z') })]]);
+  const values = new Map([['hp3d.nq.role.v1', JSON.stringify({ role: 'alumni', khoa: '1990–1993', name: 'Nguyễn Văn An', share: true, at: Date.parse('2026-11-14T00:00:00Z') })]]);
   const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
   let api, unregister;
   try {

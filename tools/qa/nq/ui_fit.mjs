@@ -235,7 +235,7 @@ async function drive(g,variant,opts,rows,taps,cells,copy) {
   await g.pg.locator('[aria-labelledby="nq-role-title"]').waitFor({state:'visible',timeout:15000});
   await takeScene('picker',{selector:'[aria-labelledby="nq-role-title"]'});
   const role=g.pg.locator('[data-role="student"]'),save=g.pg.locator('[aria-labelledby="nq-role-title"] [data-action="save"]');
-  await role.focus();await role.press('Enter');await save.focus();await save.press('Enter');
+  await role.focus();await role.press('Enter');await g.pg.locator('[data-field="name"]').fill('Trần Thị Bích Ngọc');await g.pg.locator('[data-field="year"]').fill('2024');await save.focus();await save.press('Enter');
   taps.push({method:'picker role/save buttons Enter',role:'student'});
   await teleport(g,gate.inner,yaw);await g.pg.waitForFunction(()=>window.__hp.nq.state().uniform===true,null,{timeout:10000});
   const menu=g.pg.locator('.nqControlsMenu');if(await menu.isVisible())await menu.click();

@@ -43,7 +43,7 @@ function host({tier=1, at=Date.parse('2026-11-20T07:31:00+07:00'), role='alumni'
   win.__hp={};
   let now=at, adapter=null;
   const values=new Map(), storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
-  if(role)storage.setItem('hp3d.nq.role.v1',JSON.stringify({role,khoa:role==='alumni'?'1990–1993':undefined,at}));
+  if(role)storage.setItem('hp3d.nq.role.v1',JSON.stringify({role,...(role!=='guest'?{name:'Nguyễn Văn An',khoa:role==='alumni'?'1990–1993':'2024–2027'}:{}),at}));
   const player=makeHumanoid({shirt:0xffffff,shorts:0x253853,hat:null,backpack:null});
   const game={tier,scene:new THREE.Scene(),player,hooks,pState:{pos:{x:0,y:2,z:0},yaw:0,mounted:null},world:{colliders:[]},net:{nqBoardApi:async()=>({ok:true,data:{enabled:false,entries:[]}}),social:{trust:()=>({caps:{freeSay:true,readFree:true}})}},
     ui:{toast:text=>toasts.push(text)},releaseKeys(){},dismountNow(){this.pState.mounted=null;},
@@ -274,7 +274,7 @@ test('NQ13 gate picker, student flag/seat/duty and uniform use the merged role A
   try{
     api=await install(h);await api.ready;
     hooks.interactions(SITE.gateWalkways[0],h.game).find(row=>row.kind==='nq:gate').run();
-    h.click(h.nodes().find(node=>node.dataset.role==='student'));h.click(h.nodes().find(node=>node.dataset.action==='save'));
+    h.click(h.nodes().find(node=>node.dataset.role==='student'));h.nodes().find(node=>node.dataset.field==='name').value='Nguyễn Văn An';h.nodes().find(node=>node.dataset.field==='year').value='2024';h.click(h.nodes().find(node=>node.dataset.action==='save'));
     assert.equal(api.state().role.role,'student');
     h.setNow(Date.parse('2026-11-20T07:30:00+07:00'));h.frame();
     await api.qa.enter('nq_lop_hoc');
