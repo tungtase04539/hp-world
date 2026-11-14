@@ -214,6 +214,30 @@ test('NQOD3F moving during a long rise cancels the seat anchor without a release
     'movement released the seat anchor before the long clip ended');
   await c.dispose();
 });
+for (const cancel of [false, true]) test(`NQOD3FFU 50 ms frames keep the initial Stand blend below 10 cm per step (moving=${cancel})`, async () => {
+  const { h, f, c, actor } = controllerFixture(cells, { standDuration: .3, standTravel: .81 });
+  try {
+    await c.enter('nq_lop_hoc'); c.setPosition({ x: 6, z: 5 }); h.render(); await c.act('sit:seat_a');
+    for (let i = 0; i < 80; i++) { h.advance(25); h.render(); }
+    const bone = f.root.getObjectByName('Hips'), seat = cells.nq_lop_hoc.seats[0];
+    const hip = () => { actor.group.updateMatrixWorld(true); return bone.getWorldPosition(new THREE.Vector3()); };
+    await c.act('stand'); let root = actor.group.position.clone(), hips = hip();
+    for (let i = 0; i < 40; i++) {
+      if (cancel && i === 3) h.key('ArrowDown');
+      if (cancel && i === 12) h.win.dispatchEvent({ type: 'blur' });
+      h.advance(50); h.render(); const nextHips = hip();
+      assert.ok(actor.group.position.distanceTo(root) <= .1, 'root step');
+      assert.ok(nextHips.distanceTo(hips) <= .1, 'Hips step');
+      if ((!cancel || i < 3) && f.rig.n1Status().clip === 'Stand') assert.ok(Math.hypot(nextHips.x - seat.x, nextHips.z - seat.z) <= .1, 'Hips remain at the seat');
+      if (cancel && i === 5) {
+        assert.equal(f.rig.n1Status().clip, 'Stand');
+        assert.ok(Math.hypot(nextHips.x - seat.x, nextHips.z - seat.z) > .1, 'movement releases the seat anchor before the clip ends');
+      }
+      root.copy(actor.group.position); hips.copy(nextHips);
+    }
+    assert.equal(f.rig.n1Status().clip, 'Idle');
+  } finally { await c.dispose(); }
+});
 test('NQOD3 leaving while seated stands before disposing N1 exactly once', async () => {
   const { f, c } = controllerFixture(); await c.enter('nq_lop_hoc'); c.setPosition({ x: 6, z: 5 });
   await c.act('sit:seat_a'); await c.leave(); await c.dispose();

@@ -46,7 +46,7 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
   let hasLastHips = false;
   let dead = false, marker = false, look, extraGender, colors, badge;
   let uniformRoot = null, undo = null, texture = null, hipsRoot = null, hips = null;
-  let seated = false, settled = 0, measured = false, hip = SIT_HIPS[gender] ?? SIT_HIPS.male;
+  let seated = false, settled = 0, measured = false, riseBlendLeft = 0, hip = SIT_HIPS[gender] ?? SIT_HIPS.male;
   let saved, savedRaw;
   const readLook = typeof lookState === 'function' ? lookState : () => {
     let raw = null;
@@ -127,7 +127,13 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
     if (dead) return;
     syncLook();
     if (!(dt > 0) || !Number.isFinite(dt)) return;
-    rig.tickN1(dt, 0);
+    // N1 fades Sit into Stand over .22 s. Advance at most one 30 Hz source
+    // frame during that fade so a 50 ms render tick cannot drag the root
+    // more than 10 cm while Hips stays anchored at the seat. The remaining
+    // clip runs at the caller's dt; its actual clip state still ends the rise.
+    const seconds = riseBlendLeft > 0 ? Math.min(dt, 1 / 30) : dt;
+    riseBlendLeft = Math.max(0, riseBlendLeft - seconds);
+    rig.tickN1(seconds, 0);
     if (!seated || measured || rig.n1Status().clip !== 'Sit') { settled = 0; return; }
     settled += dt;
     if (settled < .5) return;
@@ -181,7 +187,7 @@ export function createIndoorActor({ source, makeN1Player, applyUniform, makeText
   return {
     group, rig,
     animate(dt, ratio, time, speed) { if (!dead) rig.animate(dt, ratio, time, speed); },
-    sit(on) { if (dead || seated === !!on) return; seated = !!on; settled = 0; measured = false; rig.sit(seated); },
+    sit(on) { if (dead || seated === !!on) return; seated = !!on; settled = 0; measured = false; riseBlendLeft = seated ? 0 : .25; rig.sit(seated); },
     tick, placeSeated, placeRising, approachStanding,
     placeStanding(x, y, z, yawRad) { if (!dead) { group.position.set(x, y, z); group.rotation.y = yawRad; } },
     syncLook,
