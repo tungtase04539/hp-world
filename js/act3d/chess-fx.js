@@ -5,8 +5,7 @@ import { wordTexture,dustTexture,tubeTexture } from './textures.js';
 import { copy } from './board-copy.js';
 import EFFECT_WORDS from '../../content/act3d/effect_words.json' with {type:'json'};
 import {contentTable,contentText,uiPlain} from '../shared/ui_text.js';
-const WORDS=contentTable(EFFECT_WORDS,'content/act3d/effect_words.json');
-let restoreTimer=null;
+const WORDS=contentTable(EFFECT_WORDS,'content/act3d/effect_words.json');let restoreTimer=null;
 const particleGeo=new THREE.PlaneGeometry(1,1),wordGeo=new THREE.PlaneGeometry(1,1),tubeGeo=new THREE.CylinderGeometry(.011,.011,.06,12,1,true);
 const tubeFloor=new THREE.CircleGeometry(.0105,12).rotateX(-Math.PI/2).translate(0,.027,0),tubeVertices=tubeGeo.attributes.position.count;
 for(const name of ['position','normal','uv']){const a=tubeGeo.attributes[name],b=tubeFloor.attributes[name],data=new Float32Array(a.array.length+b.array.length);data.set(a.array);data.set(b.array,a.array.length);if(name==='uv')for(let i=a.array.length;i<data.length;i+=2){data[i]=.5;data[i+1]=.99;}tubeGeo.setAttribute(name,new THREE.BufferAttribute(data,a.itemSize));}
