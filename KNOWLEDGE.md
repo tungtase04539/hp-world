@@ -14329,3 +14329,10 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - Oracle dùng SHA-256 toàn nguồn dispatch và multiset biểu thức/lý do/lần xuất hiện. Chỉ byte legacy nguyên vẹn mới giữ pending; sửa bất cứ byte nào phải dọn toàn họ và giữ contentRefs/provenance. Capture vẽ lịch sử không được viết lại để qua gate.
 - Nhập JSON trong kit cần cả loader worker hỗ trợ MIME JSON: `moduleURL` hiện tạo mọi dependency thành blob `text/javascript`, nên import attribute `type:'json'` làm worker rơi về fallback. NX126 boot thật phân biệt được lỗi này dù các capture Node vẫn bằng nhau; bản đề xuất MIME chỉ nằm trong bằng chứng RGCLEAN3a, chưa sửa loader ngoài WRITE_SET.
 - So sánh cache phải giữ toàn bộ tập key và payload; chỉ được bỏ trường thời gian được nêu rõ. ID request của worker không phải PID, không được chuẩn hoá để che chênh lệch; T3 của lượt RGCLEAN3a còn hai key LOD2 thiếu và một ID request khác nên chưa đủ điều kiện GO.
+
+
+## 2026-11-15 RGCLEAN3aFU — pin đồ thị sau sửa MIME JSON của worker
+
+- Review RGCLEAN3a thêm đúng một nhánh Blob `application/json` trong `js/lm/idle_build.js`; mọi biểu thức import giữ nguyên. Hash nguồn đổi làm hai ngoại lệ hữu hạn của `tools/qa/i1_offgraph.mjs` hết hiệu lực, nên đồ thị OFF bảo thủ coi toàn bộ JS là reachable và G3a/G3c/G4D/NX21 đỏ. Chỉ cập nhật pin sau khi đối chiếu AST import với parent; không đổi targets, guards hoặc quy tắc unknown.
+- `tests/v2/rgclean3afu_offgraph.test.mjs` tự nạp register trước, kiểm biên OFF thật và tiêm import chưa review để giữ fail-closed. Đối chứng đỏ trên base ghim `a5ae80c2c`, xanh plain/preload sau sửa pin; bằng chứng trình duyệt/Metal/cache và giới hạn trong `docs/RGCLEAN3aFU_REPORT.md`.
+- Đối chứng Metal full-quality T3 của follow-up: worker hoạt động đủ 16 địa danh. Checkpoint 11 key trong chứng cứ cũ thuộc `hp3d-kitcache`, không phải `hp3d-lmcache`; cold parent/candidate 13/11 có 11 payload chung bằng nhau, warm 33/33 bằng nhau khi chỉ bỏ `workerBuildMs`, giữ request ID. Parent trước merge còn vướng JSON của `opera_banners.js`; không coi số key ở checkpoint đang stream là bằng chứng tự thân cho mất hình học.
