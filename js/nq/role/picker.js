@@ -7,6 +7,10 @@ import {NQ_RULES, parseKhoa} from './identity.js';
 
 export const ROLES = contentTable(json, 'content/nq/roles.json');
 const UNIFORM = contentTable(uniformJson, 'content/nq/uniform.json');
+const TOGGLE_STYLE = Object.freeze({display:'block',width:'100%',minWidth:'44px',minHeight:'44px',boxSizing:'border-box',marginBottom:'8px',font:'inherit',fontWeight:'600',whiteSpace:'normal',border:'2px solid',borderRadius:'10px',cursor:'pointer',outline:'none',touchAction:'manipulation'});
+const TOGGLE_ON = Object.freeze({background:'#1f4a40',color:'#fffdf5',borderColor:'#1f4a40'});
+const TOGGLE_OFF = Object.freeze({background:'#fffdf5',color:'#243531',borderColor:'#1f6f5f'});
+const TOGGLE_FOCUS = '0 0 0 3px #e0a21b';
 export function shouldPromptOnEnter(identity) { return !identity.get(); }
 
 export function createRolePicker({doc = globalThis.document, L = localize, strings = ROLES, identity, onDone = () => {},
@@ -47,10 +51,16 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     return element;
   }
   function styleRole(button, on) {
-    Object.assign(button.style, on
-      ? {background:'#1f4a40',color:'#fffdf5',borderColor:'#1f4a40'}
-      : {background:'#fffdf5',color:'#243531',borderColor:'#1f6f5f'});
+    Object.assign(button.style, on ? TOGGLE_ON : TOGGLE_OFF);
     button.setAttribute('data-selected', on ? 'true' : 'false');
+  }
+  function setupToggle(button, pressed, group = cleanups) {
+    button.type = 'button';
+    button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    Object.assign(button.style, TOGGLE_STYLE);
+    styleRole(button, pressed);
+    listen(button, 'focus', () => { button.style.boxShadow = TOGGLE_FOCUS; }, group);
+    listen(button, 'blur', () => { button.style.boxShadow = 'none'; }, group);
   }
   function uniformLabel(element, key) {
     const pair = key.split('.').reduce((row, part) => row[part], UNIFORM);
@@ -67,13 +77,8 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
   function outfitButton(key, attribute, value, pressed, click) {
     const button = make('button', outfitRow);
     uniformLabel(button, key);
-    button.type = 'button';
     button.setAttribute(attribute, value);
-    button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
-    Object.assign(button.style, {display:'block',width:'100%',minHeight:'44px',marginBottom:'8px',font:'inherit',fontWeight:'600',whiteSpace:'normal',border:'2px solid',borderRadius:'10px',cursor:'pointer',outline:'none'});
-    styleRole(button, pressed);
-    listen(button, 'focus', () => { button.style.boxShadow = '0 0 0 3px #e0a21b'; }, outfitCleanups);
-    listen(button, 'blur', () => { button.style.boxShadow = 'none'; }, outfitCleanups);
+    setupToggle(button, pressed, outfitCleanups);
     listen(button, 'click', click, outfitCleanups);
     outfitButtons.push(button);
   }
@@ -147,7 +152,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     const dialog = make('section', root);
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
-    Object.assign(dialog.style, {width:'min(100%, 351px)',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',boxSizing:'border-box',padding:'16px',borderRadius:'12px',background:'#fffdf5',color:'#243531',font:'16px system-ui, sans-serif'});
+    Object.assign(dialog.style, {width:'min(100%, 351px)',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',overscrollBehavior:'contain',scrollPaddingBlock:'8px',boxSizing:'border-box',padding:'16px',borderRadius:'12px',background:'#fffdf5',color:'#243531',font:'16px system-ui, sans-serif'});
     const title = make('h2', dialog, 'picker.title');
     title.id = 'nq-role-title';
     dialog.setAttribute('aria-labelledby', title.id);
@@ -155,13 +160,8 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     make('p', dialog, 'picker.help').style.margin = '0 0 12px';
     for (const role of ['student','alumni','guest']) {
       const button = make('button', dialog, 'roles.' + role);
-      button.type = 'button';
       button.setAttribute('data-role', role);
-      button.setAttribute('aria-pressed', 'false');
-      Object.assign(button.style, {display:'block',width:'100%',minHeight:'44px',marginBottom:'8px',font:'inherit',fontWeight:'600',whiteSpace:'normal',border:'2px solid',borderRadius:'10px',cursor:'pointer',outline:'none'});
-      styleRole(button, false);
-      listen(button, 'focus', () => { button.style.boxShadow = '0 0 0 3px #e0a21b'; });
-      listen(button, 'blur', () => { button.style.boxShadow = 'none'; });
+      setupToggle(button, false);
       listen(button, 'click', () => choose(role));
       buttons.push(button);
     }
