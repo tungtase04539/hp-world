@@ -299,6 +299,30 @@ test('LTSTADFP3 hard exits restore immediately at the current destination', () =
   }
 });
 
+test('LTSTADFP3 home entry clears through the real resident signal while outdoor hooks are bypassed', () => {
+  const resident = readFileSync(new URL('../js/coach/runtime.js', import.meta.url), 'utf8');
+  const start = resident.indexOf('function signal(event,');
+  const end = resident.indexOf('// UI signals describe', start);
+  assert.ok(start >= 0 && end > start);
+  // The real signal must still emit when the guide has not started/was paused.
+  const signal = new Function('emit', `const started=false; ${resident.slice(start, end)}; return signal;`)(hooks.emit);
+  const f = fixture(); try {
+    f.sit(); const chase = cameraState(f.camera);
+    signal('home:entered'); assert.equal(f.ctx.pState.sit, true, 'foreign home signal ignored');
+    f.ctx.home.active = true;
+    signal('home:placed'); assert.equal(f.ctx.pState.sit, true, 'unrelated resident signals ignored');
+    // Production home.render returns before pose/frame/rendered outdoor hooks.
+    signal('home:entered');
+    assert.equal(f.ctx.pState.sit, false);
+    assert.equal(f.ctx.pState.pos.y, top.row.y);
+    assert.equal(f.doc.getElementById('standFirstPerson').hidden, true);
+    assert.deepEqual(cameraState(f.camera), chase, 'home clears without changing the chase');
+    f.ctx.home.active = false;
+    f.tick(); f.render(c => assert.equal(c.near, .3, 'leaving home cannot resume a stale seat'));
+    f.sit(); f.render(() => assertEye(f));
+  } finally { f.close(); }
+});
+
 test('LTSTADFP3 modes suspend before rendering and resume only the same valid session', () => {
   const f = fixture(); try {
     for (const mode of ['photo', 'cine', 'aerial', 'overview']) {

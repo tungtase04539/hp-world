@@ -85,11 +85,17 @@ export function init(ctx) {
     if (seated && ctx.pState.sit) firstPerson.setSeat(seated);
   });
   const offMount = on('mount', vehicle => { if (vehicle) stand(moved()); });
+  // Home adopts the indoor renderer without emitting interior:entered, and
+  // main bypasses the outdoor frame/pose hooks until it is left. Its existing
+  // resident signal is emitted even when the guide is paused.
+  const offHome = on('resident:signal', event => {
+    if (seated && event === 'home:entered' && ctx.home?.active) stand(moved());
+  });
   // Interior rendering bypasses the outdoor frame/pose hooks.
   const entered = () => stand(moved());
   globalThis.window?.addEventListener?.('hp3d:interior:entered', entered);
   return () => {
-    stand(moved()); offInteraction(); offPose(); offFrame(); offMount();
+    stand(moved()); offInteraction(); offPose(); offFrame(); offMount(); offHome();
     firstPerson.dispose();
     globalThis.window?.removeEventListener?.('hp3d:interior:entered', entered);
   };
