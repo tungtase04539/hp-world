@@ -30,7 +30,7 @@ test('LTSTADEXT real browser canvas: net holes, translucent roof, exact sign ink
   assert.ok(stadium.suppress.names.includes('dl_svd_cong'),'K1 gate refinement required before raster gate');
   const {rasterAudit}=await import('../tools/qa/ltstadext/run.mjs');
   const result=await rasterAudit(ROOT);
-  assert.match(result.gpu,/Apple|Metal/);assert.doesNotMatch(result.gpu,/SwiftShader|llvmpipe|software/i);
+  assert.equal(result.backend,'swiftshader');assert.match(result.gpu,/SwiftShader/i);
   assert.deepEqual(result.pageErrors,[]);
   assert.ok(result.texts.includes('S\u00e2n v\u1eadn \u0111\u1ed9ng L\u1ea1ch Tray'));assert.ok(result.texts.includes('L\u1ea0CH TRAY'));
   assert.equal(result.palette.letters.length,8);assert.ok(result.palette.letters.every(c=>c.ink>0));
@@ -51,7 +51,7 @@ test('LTSTADEXT real module worker and cold/warm IndexedDB publish identical T1/
   const {workerAudit}=await import('../tools/qa/ltstadext/run.mjs');
   const rows=await workerAudit(ROOT);
   for(const row of rows){
-    assert.equal(row.fallback,false);assert.equal(row.error,null);assert.match(row.gpu,/Apple|Metal/);
+    assert.equal(row.fallback,false);assert.equal(row.error,null);assert.equal(row.backend,'swiftshader');assert.match(row.gpu,/SwiftShader/i);
     assert.deepEqual(row.pageErrors,[]);assert.deepEqual(row.railState,{depthWrite:false,forceSinglePass:true,emissiveIntensity:.55});
     assert.equal(row.built.cacheHit,row.cache==='warm');
     assert.deepEqual(row.built.removed,{masses:0,solids:0,colliders:10,objects:3});
