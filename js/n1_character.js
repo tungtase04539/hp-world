@@ -15,6 +15,23 @@ import { attachHelmet } from './helmet.js';
 import { NQ_COSTUME_KEYS, getNqExtrasFactory } from './shared/nq_looks.js';
 
 const templates = new Map();
+// NQ templates are cached for the session. Bound the full cache itself so a
+// changing crowd cannot accumulate eight full templates through LOD swaps.
+const nqFullTemplates = new Set();
+const NQ_FULL_TEMPLATE_LIMIT = 4;
+export function n1LiteFor(costume, tier = TIER) {
+  return tier <= (NQ_COSTUME_KEYS.includes(costume) ? 2 : 1);
+}
+function templateLite(gender, costume, lite) {
+  if (!NQ_COSTUME_KEYS.includes(costume)) return !!lite;
+  if (lite || n1LiteFor(costume)) return true;
+  const key = `${costume}/${gender}`;
+  if (nqFullTemplates.has(key)) return false;
+  if (nqFullTemplates.size >= NQ_FULL_TEMPLATE_LIMIT) return true;
+  // Reserve synchronously, including preloads and concurrent actor requests.
+  nqFullTemplates.add(key);
+  return false;
+}
 const missingOutfits = new Set(), outfitUsers = new WeakMap(), maskedBodies = new WeakMap(), garmentGeometries = new WeakMap();
 const bodyGeometries = new WeakMap();
 const missingOverrides = new Set(), overrideErrors = new Map();
@@ -128,7 +145,12 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
     });
     templates.set(key, promise);
     // Failed loads can be retried by another actor or an explicit appearance change.
-    promise.catch(() => { if (templates.get(key) === promise) templates.delete(key); });
+    promise.catch(() => {
+      if (templates.get(key) === promise) {
+        templates.delete(key);
+        if (!lite && NQ_COSTUME_KEYS.includes(costume)) nqFullTemplates.delete(`${costume}/${gender}`);
+      }
+    });
   }
   return templates.get(key);
 }
@@ -287,10 +309,12 @@ function prepareOutfit(root, template, bodyChanges = []) {
 // Start parsing a Meshy actor before a rig is put into the scene.  The template
 // cache is shared by the local player, wardrobe previews and remote avatars, so
 // this is a real preload rather than a second fetch.
-export function preloadN1({ gender = 'male', lite = TIER <= 1, costume = null, override = null } = {}) {
+export function preloadN1({ gender = 'male', costume = null, override = null, lite = n1LiteFor(override || costume) } = {}) {
   // The body preload remains shared even on an old pin whose n2s URL is absent.
   const whole = NQ_COSTUME_KEYS.includes(override);
-  return loadAppearance(gender === 'female' ? 'female' : 'male', !!lite, whole ? override : costume, whole).then(result => {
+  gender = gender === 'female' ? 'female' : 'male';
+  lite = templateLite(gender, whole ? override : costume, lite);
+  return loadAppearance(gender, lite, whole ? override : costume, whole).then(result => {
     if (result.outfit) outfitUsers.set(result.outfit, (outfitUsers.get(result.outfit) || 1) - 1);
     return true;
   });
@@ -353,7 +377,10 @@ export function makeN1Player(scheme = {}) {
   rig.helmetStatus = () => root && !compatibility() ? trafficHelmet?.status() ?? { on: false } : fallbackHelmetStatus();
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
-  let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', activeRequest = '', error = null, transition = null, shadow = true, lastShadow = null;
+  let token = 0, lite = n1LiteFor(overrideKey), activeLite = lite, requested = '', activeRequest = '', error = null, transition = null, shadow = true, lastShadow = null;
+  let lastDistance = 0;
+  const wantLite = () => templateLite(gender, liveOverride() ? overrideKey : costume,
+    n1LiteFor(liveOverride() ? overrideKey : costume) || lastDistance > (lite ? 22 : 30));
   let fallback = false, loading = true;
   let nqExtrasList = null, nqExtrasCtl = null;
   function disposeNqExtras() {
@@ -660,6 +687,7 @@ export function makeN1Player(scheme = {}) {
   }
   async function request() {
     if (fallback) return Promise.resolve();
+    lite = wantLite();
     const selectedOverride = liveOverride() ? overrideKey : null;
     const key = `${gender}/${lite}/${selectedOverride ? 'ov:' + selectedOverride : costume ?? "base"}`;
     if (key === requested) return rig.ready;
@@ -806,8 +834,9 @@ export function makeN1Player(scheme = {}) {
     if (dead || !(dt > 0) || !Number.isFinite(dt)) return;
     dt = Math.min(dt, 0.25); waveLeft = Math.max(0, waveLeft - dt);
     nqExtrasCtl?.update(dt);
-    const wantLite = TIER <= 1 || distance > (lite ? 22 : 30);
-    if (wantLite !== lite && !fallback) { lite = wantLite; rig.ready = request(); }
+    lastDistance = distance;
+    const nextLite = wantLite();
+    if (nextLite !== lite && !fallback) { lite = nextLite; rig.ready = request(); }
     syncHelmet();
     if (!root) { if (riding) oldRide(true, rideOptions); else if (seatOpts && seated) oldSit('stool', { seatTop: seatOpts.seatTop, groundY: .86 - seatOpts.seatTop }); return; }
     const useProcedural = fallback || compatibility();

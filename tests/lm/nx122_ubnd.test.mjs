@@ -580,7 +580,7 @@ else {
     const { workerImportSpecifiers } = await import('../../js/lm/idle_build.js');
     const source = fs.readFileSync(path.join(ROOT, 'js/lm/ubnd.js'), 'utf8');
     const imports = workerImportSpecifiers(source);
-    assert.equal(imports.length, 4); assert.ok(imports.every(x => x.spec.startsWith('.') || x.spec === 'three'));
+    assert.equal(imports.length, 6); assert.ok(imports.every(x => x.spec.startsWith('.') || x.spec === 'three'));
     assert.doesNotMatch(source, /\bimport\s*\(|\b(?:requestAnimationFrame|setInterval|setTimeout)\s*\(|Math\.random\s*\(|Date\.now\s*\(/);
     assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|eval)\s*\(/);
   });

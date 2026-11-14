@@ -1,3 +1,12 @@
+## 2026-11-15 CIFIX94 — khai báo đầu vào Git tùy chọn của NQOCQ3
+
+- `NQOCQ3_TEST_BASE` là đầu vào Git tường minh, không phải lý do skip: SHA sai định dạng hoặc thiếu blob phải hỏng ở cả hai chế độ strict. Đặt việc đọc preview trong helper Node-only có import tĩnh `gitHas` từ `tests/helpers/env_gate.mjs`, rồi import động helper sau register; giữ mặc định preview NQOCQ3 và fallback ENOENT sang NQOCQ2.
+- Base hiện tại còn finding Chrome GFX2FIXa độc lập; khai báo `pathHas` và kiểm executable thật đóng finding này mà không skip hoặc thay assertion GPU.
+
+- Chụp selection sau khi test đã cleanup reporter/fixture scratch: selector tính cả tệp untracked còn sống trong worktree. Không chạy `--json` song song với ca đang tạo reporter trong `jobs-out`; lấy lại selection sạch trước `--run`.
+
+- E10 quét cả helper được test import; chỉ chuyển `git show` ra khỏi test mà không khai báo hợp đồng vẫn sai. Regression `tests/cifix94_nqocq3_input_contract.test.mjs` chạy census thật, bỏ khai báo/thêm pin ngoài qua read overlay để chứng minh vẫn bị bắt, kiểm đủ chín assertion chất lượng không skip và giữ chất lượng đỏ của preview lịch sử. Không sửa rule/allowance/oracle để chữa finding. Xem `docs/CIFIX94_REPORT.md`.
+
 ## 2026-11-15 CIFIX92 — audit Lạch Tray chạy được trong CI Linux
 
 - Hai audit canvas/worker LTSTADEXT từng ép ANGLE Metal và ghim GPU Apple ngay trong test CI hp-box Linux, nên không tạo được WebGL context. Mặc định nay dùng Chromium/SwiftShader để kiểm pixel, draw count, module worker và IndexedDB thật; báo rõ backend, không dùng số đó chứng nhận GPU/perf. `--raster --gpu` / `--worker --gpu` (API `{native:true}`) giữ lease GPU, Metal trên Mac và từ chối renderer phần mềm hoặc thiếu tên; capture/perf native giữ nguyên.
@@ -15453,6 +15462,21 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Anim phải đo đủ tám clip × tám outfit full/lite, input thật, seam≤3°, pop≤25°/frame, slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm và hông ngồi 0..3cm trên ghế.
 - Drape cn nam/nữ và le nữ: stretch≤1.5, kiểm xuyên chân native; Q2 DRAPE_FAIL giữ nguyên. Body-only phải thực sự xuất/ship rồi đo lại; phê duyệt hình lần 1 không biến gate tự động thành PASS. HS mùa đông không có waiver drape.
 
+### 5.8 NQO — đăng ký và chứng nhận rel1 (NQOE3, 14/11/2026)
+
+- Công thức giữ nguyên: ảnh ba góc nền #BFC3C7 → Meshy multi-image → remesh 30k → rig 24 NPC5 joints → tám ID/clip theo giới trong manifest. Không retarget bằng cách chỉ đổi tên xương.
+- Logo decal chỉ bắp tay phải HS/HS mùa đông cả hai giới; HS nữ mới có bảng tên navy ngực trái, đủ dấu “THPT NGÔ QUYỀN”. Nơ chỉ HS nữ; mũ/tua chỉ cử nhân.
+- Rel1 `9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e` là P0 `0120be106238e95d8db230ce960061a1defa15ec` + đúng 16 GLB duyệt; thay ứng viên 9a994e20 kéo theo 60 thay đổi chưa chứng nhận. NPCQBpin3=none vẫn là P0.
+- `NQ_FILES` đăng ký riêng tám literal full; scanner tự lấy lite cùng tên, không đổi N2_FILES. Sinh assetsizes bằng generator; đối chiếu manifest SHA256/receipt, bytes/hash 16 blob, ancestry P0/C_Q2/C_NPCQBpin3 và diff trước khi pin.
+- N1 lite trên T1: ≤14.9k tris, map≤1024, meshopt; full≤29.9k/map≤2048. T1 không được tải full NQ. Không thay asset hay sửa runtime để chữa lỗi trong job chứng nhận.
+- Perf: tám remote cùng lúc, grid 1.2m, square/yard/40m; fresh AB/BA và ABBA năm cặp, Metal thật, tier/GPU/profile/viewport/S + stats.window/bytes. Trần T1=300MiB/180calls/1Mtris, T2M=450/260/1.8M, T3=1536/650/6M; inherited phải có số A và kiểm delta.
+- Anim: input thật + mixer và 24 world joints; slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm, seam≤3°/bone, pop≤25°/frame 60Hz; ngồi phải đủ SitDown→Sit→Stand→Idle, hông cao hơn ghế 0..3cm.
+- Drape cn nam/nữ, le nữ: stretchRatio≤1.5 và crop kiểm xuyên chân T3/T1; nq_hsw không drape. DRAPE_FAIL của Q2 vẫn là finding; chỉ chứng nhận body-only sau khi thực sự ship và đo. Phê duyệt hình lần 1 không tạo PASS tự động.
+- Công cụ `nqoe_cert.mjs` giữ JSON/PNG/CSV ngoài Git; helper thuần từ chối thiếu bằng chứng. Checklist iphone15promax-lan chỉ URL LAN riêng, iPhone thật và thiết bị thứ hai do chủ dự án kiểm; giả lập không thay nghiệm thu iOS.
+- NQOE3F: riêng bốn khóa nq_* dùng lite ở TIER≤2; T3 giữ tối đa bốn template full theo thứ tự yêu cầu, chia sẻ cả preload/local/remote và hai giới; template còn lại dùng lite, cache không tăng full khi đổi LOD/crowd.
+- Far T1/T2M là marker, near hiển thị outfit; chủ dự án chấp nhận rel1. ANIM/DRAPE/WEAR thuộc NQOCQ3; verdict PERF mới và phép đo square hẹp nằm trong docs/NQOE3F_REPORT.md, báo cáo NQOE3 giữ lịch sử FAIL.
+- Guard golden→live bắt buộc ancestry + chỉ A assets*/n2/nq_ (envSkip duy nhất khi thiếu object); không cho pin bất kỳ vượt qua bằng cách chuẩn hóa metadata ảnh.
+
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
 - **CIFIX45 / NYAf (12/11/2026):** ngân sách cây tính hàng đợi đã cài qua hook, không chỉ `pend.plants` do producer đề xuất. Hai trường từng thêm bốn phượng (4.224/2.248 tris T3/T1), vượt trần cộng dồn 2.112/1.124 và làm delta T3 +1.606. NYAfFU đã có `schoolPlan` giữ một cây mỗi trường ở cả worker/cache/fallback, đồng bộ metadata; giữ trần và delta <= 0 trong test. Đúng lệnh CI NX142 đã xanh trên `ffadd2e1` (2 đạt/0 hỏng/0 skip); CIFIX45 không đổi mã/test. Xem `docs/CIFIX45_REPORT.md`.
@@ -28650,6 +28674,21 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - Mái kem có thể là mặt dưới lộ do camera quá gần và pitch nông, không phải mất tint. Đo lại framing/pitch từ N000/N010, dùng ray hit đúng mặt và ảnh không bóng riêng cho palette; giữ ảnh có bóng làm bằng chứng hiển thị. Atlas riêng ghép floor và tile, trim phẳng không mờ; chao đèn nối material/geometry đèn chung qua hook chỉ dành cho nhaken.
 - Block cũ đo thật 1.008 tam giác / 34 mesh trước merge; không đồng nghĩa giảm 34 draw calls sau freezeStatic. Sau trim, nhaken 1.742/1.262 tam giác T3/T1; tổng all-opt-in + flames là 300.625/131.102, vẫn vượt trần 300.000/130.000 đúng 625/1.102. Không tự lấy credit world cũ hoặc đổi công thức sổ LM; xem quyết định ngân sách còn mở trong docs/NHAKEN2F_REPORT.md.
 
+## 2026-11-15 GFX2FIXaFU — tree submission và packed-depth lifecycle
+
+- `gfx/veg/tree_batch.js` gộp nguyên kit gần vào một BatchedMesh; nhóm instance cũ tiếp tục giữ dữ liệu LOD/mùa. Bốn texel mỗi record giữ aInst/aShape/aSeason/màu. Cull theo sphere bảo thủ bao biến dạng tán, lift, squeeze và gió; không đổi bán kính LOD, vị trí, loài hoặc geometry. Driver thiếu WEBGL_multi_draw dùng lại đường instanced cũ.
+- Packed proxy giữ bảng visibility/indirect riêng, chọn tối đa 24/12/8 cây gần camera chính cho từng cascade T3/T2/T2M. Không chia sẻ metadata visibility với batch màu: giới hạn bóng không được làm mất fragment tán trong main pass. Revision của roster, kể cả nhóm vừa về count=0, phải invalidated static shadow.
+- Owner citygen nhả CPU arrays sau upload và thay source.geometry khi context restored. Packed cache phải theo geometry hiện tại và invalidated static map khi thay; giữ proxy geometry cũ có thể yêu cầu upload lại array=null. Proxy chỉ mượn geometry/matrices, không dispose tài nguyên của source.
+- T1 toàn scene còn một owner khác: kitsLegacyGeometry đọc s.legacyBuffers.get khi session đã OFF, làm listener citygen dừng trước khi thay geometry. Tái hiện cùng stack trên base và final; test đỏ tối thiểu cùng ảnh/trace đã giao GFX2FIXd trong jobs-out/GFX2FIXaFU. Không dùng kết quả restore riêng của cây để chứng nhận restore toàn scene.
+- Constructor Three cấp UUID qua Math.random: bookkeeping mới phải giữ nguyên luồng RNG của world builder. Kích thước instance texture lấy bằng textureSize trong shader để cùng cache key dùng được nhiều capacity. Gate mới tự nạp register trước mọi import repo; chạy cả plain Node và preload. Bằng chứng nghiệm thu và giới hạn toàn scene ở `docs/GFX2FIXaFU_REPORT.md`.
+- Nhóm OFF lệch đúng 380.000 B có dạng 3.800 instance × (iVar 4 + aOpt 4 + aPath 16 + matrix 64 + RGB 12), thuộc props_people/props_people_far. Attribution phải được cài trước warmup; ghi sau Start không thấy owner của buffer chỉ được warm. Cùng camera/settled frames chưa chứng minh cùng lịch upload/cache; kể cả exhaustive warmup vẫn cần đối chứng A/A thật, không xóa nhiễu bằng lọc digest.
+- ID diagnostic phải giữ output có tên của RawShaderMaterial GLSL3 (ví dụ gfx4d_wispOut); thêm gl_FragColor ở đó làm fog shader không compile. Hai mask vẫn có thể khớp khi cả hai cùng thiếu shader. Bắt renderer.debug.onShaderError bên cạnh gl.getError, giữ alpha/depth thật và chụp production trước diagnostic.
+- Flecks trời vàng C1 17:20 thuộc cloud/sun-rim: readback native uNight=0/uSunUp=1, tắt cloudEnabled làm flecks mất. Star branch cần uNight>.02; không suy night từ thời gian đơn thuần khi legacy frame có thể truyền night riêng. Cơ chế có chủ đích trong sky2, còn mật độ art cần owner GFX2FIXc/d chốt.
+## 2026-11-15 CIFIX93 — khôi phục trần all-opt-in sau Nhà Kèn
+
+- `lm_check` chỉ cộng buffer LM; NX142 còn cộng hai cây phượng thật từ hook (2.112/1.124 tam giác). Vì vậy raw total 298.513/129.978 xanh không chứng minh tổng all-opt-in xanh. Không trừ pavilion cũ, bỏ module hay nới trần để chữa lỗi này.
+- Giải phóng hình học thật bằng `lathe_profile.js`, chỉ áp dụng tại hai wrapper cột NHNN/Nhà hát: gộp đoạn profile nông trong dung sai chi tiết A11 3/5 cm, giữ điểm đầu/cuối, bán kính/cao độ nhỏ nhất và lớn nhất cùng số cạnh quanh trục. Tiết kiệm 1.952/1.136 tam giác T3/T1; tổng cộng cây còn 298.673/129.966, dư 1.327/34. Nhà Kèn, cây, lối đi, toàn bộ hàng trần và công thức sổ giữ nguyên.
+- Regression `tests/lm/cifix93_profile_budget.test.mjs` đỏ đúng khoản vượt trần trên runtime base ghim, xanh plain/preload sau sửa. Nó chạy inventory/hook NX142 thật, đối chiếu hai builder với Git blob đã ghim, giữ byte geometry ngoài lathe và kế hoạch va chạm/cây, kiểm toàn mặt profile lệch tối đa 2,73 cm cùng khoản tiết kiệm buffer thật. Snapshot raw tổng phải cập nhật theo số đo, không dùng snapshot thay kiểm trần; xem `docs/CIFIX93_REPORT.md`.
 ## RGCLEAN3a (2026-11-14)
 
 - Nhãn NPC gốc dùng một bảng `content/v2/ui/npc_labels.json` theo ID; `captain.en` là `Captain Hai`. Atlas tra hữu hạn tên tác giả từ các bảng đã đăng ký, dùng lại catalogue nhiệm vụ và NPC80; không đưa tên tác giả qua bộ kiểm duyệt lời người chơi. Ô NPC rỗng không mint hoặc vẽ chữ rỗng.

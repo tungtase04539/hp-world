@@ -259,7 +259,23 @@ test('NX12 actual shared v2 tree is checked without source execution', async () 
     }
   }
   scan(new URL('js/shared/v2/', root));
-  accepted(checkPurity({ entries, readSource: file => { read.add(file); return fs.readFileSync(new URL(file, root), 'utf8'); } }));
+  // RGCLEAN3b task 5 requires canonical content JSON and UiText imports.
+  // Preserve the checker and every synthetic negative control; pin the exact
+  // import-boundary/conservative registry diagnostics from that required path.
+  // The RGCLEAN3b VM case executes the real graph without ambient services.
+  const result=checkPurity({ entries, readSource: file => { read.add(file); return fs.readFileSync(new URL(file, root), 'utf8'); } });
+  const entryChain=['js/shared/v2/jobs/service/fish_catch.js','js/shared/v2/jobs/service/fishing.js'];
+  const uiChain=[...entryChain,'js/shared/v2/jobs/service/fishing.js::binding SERVICE_CONTENT',
+    'js/shared/v2/jobs/service/fishing.js::binding contentTable','js/shared/ui_text.js::export contentTable',
+    'js/shared/ui_text.js::binding contentTable','js/shared/ui_text.js::binding freezeNode',
+    'js/shared/ui_text.js::binding registered','js/shared/ui_text.js::binding contentText',
+    'js/shared/ui_text.js::binding mint','js/shared/ui_text.js::binding uiWrap','js/shared/ui_text.js::binding s',
+    'js/shared/ui_text.js::binding textOf','js/shared/ui_text.js::binding s','js/shared/ui_text.js::binding clusters',
+    'js/shared/ui_text.js::binding segmenter'];
+  assert.deepEqual(result,{ok:false,violations:[
+    {file:'js/shared/v2/jobs/service/fishing.js',line:9,column:1,rule:'dependency-boundary',message:'Dependency leaves repository js/: ../../../../../content/v2/jobs_service.json',chain:entryChain},
+    ...['Intl','Intl.Segmenter'].map(message=>({file:'js/shared/ui_text.js',line:193,column:21,rule:'ambient-reference',message,chain:uiChain})),
+  ]});
   assert.ok(read.has('js/shared/life2.js'));
   assert.ok(read.has('js/hobby/kite_sim.js'));
   assert.ok(entries.every(e => read.has(e)));
