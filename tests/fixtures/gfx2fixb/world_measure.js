@@ -13,11 +13,13 @@ export async function fogRays(h){
       const previous=renderer.getRenderTarget(),viewport=renderer.getViewport(new T.Vector4()),scissor=renderer.getScissor(new T.Vector4()),scissorTest=renderer.getScissorTest();
       const rt=new T.WebGLRenderTarget(1,1,{format:T.RGBAFormat,type:T.FloatType,depthBuffer:false}),u=pass.uniforms,uv={value:new T.Vector2()},uniforms={...u,gfx2fixb_sampleUv:uv};
       const vertexShader='uniform vec2 gfx2fixb_sampleUv;\n'+pass.material.vertexShader.replace('gfx4d_uv=uv;','gfx4d_uv=gfx2fixb_sampleUv;');
+      const datum=pass.material.fragmentShader.includes('float gfx4d_waterLevelAt(')?'gfx4d_waterLevelAt(gfx4d_world.xz)':'gfx4d_waterLevel';
       const expressions=[
         'vec4(gfx4d_world,gfx4d_depth)',
-        'vec4(gfx4d_integral(gfx4d_eye.y-gfx4d_waterLevel,gfx4d_world.y-gfx4d_waterLevel,length(gfx4d_world-gfx4d_eye),gfx4d_fogCore),gfx4d_integral(gfx4d_eye.y,gfx4d_world.y,length(gfx4d_world-gfx4d_eye),gfx4d_cityCore),0.5*(gfx4d_fogNoiseAt((gfx4d_world.xz-gfx4d_fogDrift.xy)/25.0+gfx4d_fogDrift.z)+gfx4d_fogNoiseAt((gfx4d_world.xz-gfx4d_fogDrift.xy)/70.0-gfx4d_fogDrift.z)),gfx4d_factor)',
+        `vec4(gfx4d_integral(gfx4d_eye.y-${datum},gfx4d_world.y-${datum},length(gfx4d_world-gfx4d_eye),gfx4d_fogCore),gfx4d_integral(gfx4d_eye.y,gfx4d_world.y,length(gfx4d_world-gfx4d_eye),gfx4d_cityCore),0.5*(gfx4d_fogNoiseAt((gfx4d_world.xz-gfx4d_fogDrift.xy)/25.0+gfx4d_fogDrift.z)+gfx4d_fogNoiseAt((gfx4d_world.xz-gfx4d_fogDrift.xy)/70.0-gfx4d_fogDrift.z)),gfx4d_factor)`,
         'vec4(gfx4d_shoreAt(gfx4d_world.xz),gfx4d_world.y,length(gfx4d_world-gfx4d_eye))',
         'vec4(gfx4d_color,1.0)',
+        `vec4(${datum},0.0,0.0,1.0)`,
       ];
       const materials=expressions.map(expression=>new T.ShaderMaterial({vertexShader,fragmentShader:pass.material.fragmentShader.replace(/gl_FragColor=gfx4d_debugFog>0\.5\?[^;]+;/,'gl_FragColor='+expression+';'),uniforms,defines:pass.material.defines,depthTest:false,depthWrite:false,toneMapped:false})),quad=new FullScreenQuad(materials[0]),rows=[];
       const sample=(buffer,x,y)=>{
@@ -31,7 +33,7 @@ export async function fogRays(h){
           const x=Math.floor(read.width*.5),y=Math.floor(read.height*v);uv.value.set((x+.5)/read.width,(y+.5)/read.height);
           const before=sample(read,x,y),after=sample(write,x,y),values=[];
           for(const material of materials){quad.material=material;renderer.setRenderTarget(rt);quad.render(renderer);const pixels=new Float32Array(4);renderer.readRenderTargetPixels(rt,0,0,1,1,pixels);values.push(Array.from(pixels));}
-          rows.push({name,uv:uv.value.toArray(),world:values[0].slice(0,3),depth:values[0][3],riverIntegral:values[1][0],cityTau:values[1][1],noise:values[1][2],factor:values[1][3],shoreDistance:values[2][0],lake:values[2][1],distance:values[2][3],waterLevelWorld:waterLevelAt(values[0][0],values[0][2]),resolvedFogColor:values[3].slice(0,3),before,after});
+          rows.push({name,uv:uv.value.toArray(),world:values[0].slice(0,3),depth:values[0][3],riverIntegral:values[1][0],cityTau:values[1][1],noise:values[1][2],factor:values[1][3],shoreDistance:values[2][0],lake:values[2][1],distance:values[2][3],waterLevelWorld:waterLevelAt(values[0][0],values[0][2]),shaderWaterLevel:values[4][0],resolvedFogColor:values[3].slice(0,3),before,after});
         }
         resolve({available:true,rows,eye:u.gfx4d_eye.value.toArray(),sceneFog:{density:h.scene.fog?.density,color:h.scene.fog?.color.toArray()},exposure:renderer.toneMappingExposure,waterLevel:u.gfx4d_waterLevel.value,core:u.gfx4d_fogCore.value,coreTop:u.gfx4d_coreTop.value,fadeTop:u.gfx4d_fadeTop.value,amount:u.gfx4d_fogAmount.value,inlandZero:u.gfx4d_inlandZero.value,cityCore:u.gfx4d_cityCore.value,fogColor:u.gfx4d_fogColor.value.toArray(),depthScale:u.gfx4d_depthScale.value.toArray(),depthDimensions:[u.gfx4d_sceneDepth.value.image.width,u.gfx4d_sceneDepth.value.image.height],colorDimensions:[read.width,read.height],colorScale:u.gfx4d_colorScale.value.toArray(),camera:h.post.scenePass.camera.type});
       }catch(error){reject(error);}finally{for(const m of materials)m.dispose();quad.dispose();rt.dispose();renderer.setRenderTarget(previous);renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(scissorTest);}

@@ -7,7 +7,7 @@ import { setGlbLighting } from './assets.js';
 import { SIDEWALK_TOP } from './xsection.js';
 import { loadTimeMode, vnDayT, gameClockRequested, loadGameClock, loadedGameClock } from './game_time.js';
 import { LM } from './mapdata.js';
-import { groundHeight } from './terrain.js';
+import { groundHeight, waterLevelAt } from './terrain.js';
 
 // ============ NGÀY ĐÊM / BẦU TRỜI / ÁNH SÁNG (Đợt 3 WP5 — viết lại) ============
 // - Mặt trời theo THIÊN VĂN (vĩ độ HP, đầu tháng 10): mọc ~5:50 phía Đông, trưa cao 64° về phía Nam, lặn ~17:40.
@@ -484,8 +484,12 @@ export function createDayNight(scene, world) {
 
   function syncXb4Fog() {
     if (!xb4?.weatherFx) return;
-    xb4.weatherFx.fog2Pass?.setDistanceFog?.(scene.fog.density);
-    for (const patch of xb4.weatherFx.patches ?? []) patch.setDistanceFog?.(scene.fog.density);
+    xb4.weatherFx.fog2Pass?.setDistanceFog?.(scene.fog.density, scene.fog.color);
+    xb4.weatherFx.fog2Pass?.setWaterLevelAt?.(waterLevelAt);
+    for (const patch of xb4.weatherFx.patches ?? []) {
+      patch.setDistanceFog?.(scene.fog.density, scene.fog.color);
+      patch.setWaterLevelAt?.(waterLevelAt);
+    }
   }
 
   function fitShadow(playerPos) {
