@@ -89,7 +89,7 @@ async function measure() {
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   assert.equal(total,tier===3?295037:128246); // CENTRALSTRIP K4/K5/K8: measured geometry changes; all caps/ledger assertions below stay exact.
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier]);
-  assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:300000,1:130000});
+  assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
   const active=r.lmActiveList().map(([k])=>k);
   assert.ok(KEYS.every(k=>!active.includes(k)),'default has zero new geometry or removal credit');

@@ -270,7 +270,11 @@ export async function sharedPaintCapture({world,kit,root=new URL('../../',import
     for(const sprite of sprites)sprite.dispose();
     atlas.dispose();finish('world',start);
     start=r.ops.length;
-    for(const pair of Object.values(values))for(const lang of ['vi','en']){
+    // The dispatch paint receipt predates CENTRALSTRIPF's additional fuel row.
+    // Exercise exactly its original set; current-table coverage lives in slice.
+    const dispatchLabels=JSON.parse(execFileSync('git',['show','f6e1f446f64fc6706b24cb35e2c10411e7ec06ce:content/v2/ui/landmark_labels.json'],{encoding:'utf8',timeout:15000}));
+    for(const key of Object.keys(dispatchLabels))for(const lang of ['vi','en']){
+      const pair=values[key];assert.deepEqual(pair,dispatchLabels[key],'historical label is unchanged: '+key);
       const options={w:2048,h:256,bg:'#28457d',fg:'#fff0cf',serif:false,border:'#e8d29e'};
       const first=kit.signMaterial(pair[lang],options);
       assert.equal(kit.signMaterial(pair[lang],options),first,'legacy material identity');

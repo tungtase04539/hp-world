@@ -30,3 +30,13 @@ Private photos and rendered comparisons stay outside the repository. Human
 scores, absent calibration/masks, asset errors, fallback/cache results and
 incomplete gates must be reported explicitly. These tools do not turn partial
 receipts into photo or release acceptance.
+
+CENTRALSTRIPF adds `calibrate.mjs <E>`: fit manually identified features from
+`camera-ties.json`, freeze the resulting cameras and source hashes before art
+edits. Numerical fit is separate from visibility and photograph acceptance.
+`native.mjs` also accepts `worker`, `opsq`, `preedit`, `--views` and `--tiers`;
+all browser requests stay on the owned local origin. The OPSQ stage keeps the
+original checker intact and records actual seam triangles. `ground_check.mjs`
+recognises only same-height authorised sidewalk repaints, the measured removed
+low kiosk props, and zero-area shared seams; real overlap and height/material/
+producer mutations remain failures. Historical OPSQ receipts are never relabelled.

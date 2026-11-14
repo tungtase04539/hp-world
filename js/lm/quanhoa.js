@@ -177,7 +177,7 @@ function kiosk(B, K, R, idx) {
   // tier. The atlas keeps red, pink, yellow, cream and purple flower heads.
   B.lodTier('near').mat('wood').color(RACK);
   const rw=2*px-.5;
-  for(let t=0;t<3;t++)B.box(0,.32+t*.32,-pz+.28+t*.38,rw,.05,.34);
+  for(let t=0;t<3;t++)B.box(0,.38+t*.32,-pz+.28+t*.38,rw,.05,.34);
   for(const sx of [-1,1])B.box(sx*rw/2,.50,-pz+.65,.05,1,.90);
   B.mat('flat');
   const nb=HI?3:2;

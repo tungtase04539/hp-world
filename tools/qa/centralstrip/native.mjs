@@ -4,15 +4,20 @@ import path from 'node:path';
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
 import {PW_URL} from '../pw.mjs';
+import {installGroundCapture,captureGround} from '../opsq_ground_probe.mjs';
+import {checkGround} from '../opsq_ground_check.mjs';
+import {checkStripGround,captureStripSeams} from './ground_check.mjs';
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d:A[i+1];};
 const E=path.resolve(opt('out')),BASE=path.resolve(opt('base')),stage=opt('stage','base');
 const cameras=JSON.parse(fs.readFileSync(path.join(E,'cameras.json')));
-const runtimeFiles=['js/world.js','js/lm/centralstrip.js','js/lm/nhahat.js','js/lm/trienlam.js','js/lm/lechan.js','js/lm/quanhoa.js'];
+const captureViews=cameras.views.filter(v=>!opt('views')||opt('views').split(',').includes(v.id));
+const runtimeFiles=['js/world.js','js/lm/centralstrip.js','js/lm/nhahat.js','js/lm/trienlam.js','js/lm/lechan.js','js/lm/quanhoa.js','js/lm/registry.js','js/lm/kit.js','content/v2/ui/landmark_labels.json'];
 const sourceHashes=()=>Object.fromEntries(runtimeFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(ROOT,p))).digest('hex')]));
-const report={stage,runs:[],errors:[],started:new Date().toISOString(),sourceHashes:sourceHashes()};
+const report={stage,runs:[],errors:[],started:new Date().toISOString(),sourceHashes:sourceHashes(),cameras,cameraHash:createHash('sha256').update(fs.readFileSync(path.join(E,'cameras.json'))).digest('hex')};
 const flush=()=>fs.writeFileSync(path.join(E,'native-'+stage+'.json'),JSON.stringify(report,null,2));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.wasm':'application/wasm'};
 async function serve(root){
@@ -24,8 +29,10 @@ async function serve(root){
 }
 async function boot(browser,origin,tier,v2=false,mobile=false){
  const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1448,height:1086},deviceScaleFactor:mobile?3:1,serviceWorkers:'block'});
+ await ctx.route('**/*',route=>{const u=new URL(route.request().url());return ['data:','blob:'].includes(u.protocol)||u.origin===origin?route.continue():route.abort('blockedbyclient');});
  await ctx.addInitScript(()=>{const real=requestAnimationFrame.bind(window),pending=[];let paused=false;window.requestAnimationFrame=fn=>paused?(pending.push(fn),0):real(fn);window.__centralstripSetPaused=value=>{paused=value;if(!value)for(const fn of pending.splice(0))real(fn);};let s=1411;Math.random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};localStorage.setItem('hp3d.coach.enabled','off');localStorage.setItem('hp3d.lastPos',JSON.stringify({x:15,z:80,t:Date.now()}));});
  const pg=await ctx.newPage(),errors=[],failedResponses=[],warnings=[];
+ if(stage==='opsq')await installGroundCapture(pg);
  pg.on('pageerror',e=>errors.push('pageerror: '+e.message));pg.on('console',m=>{if(m.type()==='warning')warnings.push(m.text().slice(0,500));});pg.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,400));});
  pg.on('response',r=>{if(r.status()>=400)failedResponses.push({status:r.status(),path:new URL(r.url()).pathname});});
  await pg.goto(origin+'/index.html?qa=1&quality='+(tier===1?'lite':'full')+'&time=12&timefreeze=1&weather=clear&traffic=off'+(v2?'&v2=1':'&v2=0'),{waitUntil:'domcontentloaded',timeout:120000});
@@ -41,7 +48,9 @@ async function boot(browser,origin,tier,v2=false,mobile=false){
 }
 async function camera(pg,v){
  await pg.setViewportSize({width:v.viewport[0],height:v.viewport[1]});
- return pg.evaluate(v=>{const hp=__hp,T=hp.THREE,w=hp.world,pose=a=>[a[0],w.groundHeightNoDeck(a[0],a[1])+a[2],a[1]],cam=new T.PerspectiveCamera(55,v.viewport[0]/v.viewport[1],.05,12000);cam.position.set(...pose(v.eye));cam.lookAt(...pose(v.target));cam.updateMatrixWorld(true);cam.updateProjectionMatrix();hp.teleport(v.eye[0],v.eye[1],0,.1,.1);hp._aerialCam=cam;hp.player.group.visible=false;hp.setTime(.5);return {eye:cam.position.toArray(),target:pose(v.target),fov:cam.fov,viewport:v.viewport};},v);
+ return pg.evaluate(v=>{const hp=__hp,T=hp.THREE,w=hp.world,pose=a=>[a[0],w.groundHeightNoDeck(a[0],a[1])+a[2],a[1]],cam=new T.PerspectiveCamera(v.fov||55,v.viewport[0]/v.viewport[1],.05,12000);cam.position.set(...pose(v.eye));cam.lookAt(...pose(v.target));if(v.roll)cam.rotateZ(v.roll);cam.updateMatrixWorld(true);cam.updateProjectionMatrix();hp.teleport(v.eye[0],v.eye[1],0,.1,.1);hp._aerialCam=cam;hp.player.group.visible=false;hp.setTime(.5);
+ const ties=(v.ties||[]).map(t=>{const q=new T.Vector3(...t.world).project(cam),pixel=[(q.x+1)*v.viewport[0]/2,(1-q.y)*v.viewport[1]/2];return {...t,projected:pixel,errorDiagonal:Math.hypot(pixel[0]-t.photo[0],pixel[1]-t.photo[1])/Math.hypot(...v.viewport)};});
+ return {eye:cam.position.toArray(),target:pose(v.target),fov:cam.fov,roll:v.roll||0,viewport:v.viewport,ties};},v);
 }
 async function inventory(pg){return pg.evaluate(async()=>{
  const hp=__hp,w=hp.world,kits=(await import('/js/gfx/kits/runtime.js')).kitsState();let fades=0;hp.scene.traverse(o=>{if(o.userData.lmOriginalMaterial)fades++;});let tris=0,calls=0,textureBytes=0;const textures=new Set();
@@ -69,6 +78,7 @@ async function sample(pg,seconds){
 
 async function workerProof(browser,origin,tier){
  const ctx=await browser.newContext(),rows=[];
+ await ctx.route('**/*',route=>{const u=new URL(route.request().url());return ['data:','blob:'].includes(u.protocol)||u.origin===origin?route.continue():route.abort('blockedbyclient');});
  for(const requested of ['miss','hit']){
   const pg=await ctx.newPage();await pg.goto(origin+'/_centralstrip_fixture.html?qa=1&quality='+(tier===1?'lite':'full')+'&lmproc=only:nhahat,trienlam,lechan,quanhoa');
   const r=await pg.evaluate(async()=>{const [T,index,terrain]=await Promise.all([import('/lib/three.module.js'),import('/js/lm/index.js'),import('/js/terrain.js')]);const world={lmMasses:[],facadeMats:[],farHideList:[]},scene=new T.Scene(),colliders=[],solids=[],plants=[];
@@ -94,8 +104,22 @@ try{
  const args=[...gpuChromeArgs(),'--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--mute-audio'];
  if(!args.includes('--use-angle=metal')||args.some(a=>/swiftshader|d3d11/i.test(a)))throw Error('Metal-only launcher required');
  const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args,timeout:120000});report.launch={headless:true,args};
- for(const tier of (stage==='sheets'?[]:stage==='mobile'?[1]:[1,3])){
-  if(stage==='perf'||stage==='noise'){
+ for(const tier of (stage==='sheets'?[]:opt('tiers')?opt('tiers').split(',').map(Number):stage==='mobile'?[1]:[1,3])){
+  if(stage==='worker'){
+   report.runs.push(await workerProof(browser,final.origin,tier));flush();
+  }else if(stage==='opsq'){
+   const g=await boot(browser,final.origin,tier);
+   await g.pg.waitForTimeout(6000);
+   const capture=await captureGround(g.pg);
+   capture.sourceHash=createHash('sha256').update(['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'].map(f=>fs.readFileSync(path.join(ROOT,f))).join('\n')).digest('hex');
+   capture.sourceSha=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8',timeout:10000}).trim();capture.sourceFiles=sourceHashes();capture.capturedAt=new Date().toISOString();capture.errors=g.errors;
+   const baseline=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/fixtures/opsq/base_t3.json')));
+   const raw=checkGround(capture,{base:baseline});capture.stripSeams=await captureStripSeams(g.pg,raw.fails.filter(f=>f.rule==='C3'));
+   const result=checkStripGround(capture,{base:baseline});
+   const name='opsq-T'+tier;fs.writeFileSync(path.join(E,name+'.json'),JSON.stringify(capture)+'\n');fs.writeFileSync(path.join(E,name+'.check.json'),JSON.stringify(result,null,2)+'\n');
+   report.runs.push({tier,identity:g.identity,ok:result.ok,stats:result.stats,scan:capture.scan,errors:g.errors});flush();console.log('CENTRALSTRIPF_OPSQ '+JSON.stringify(report.runs.at(-1)));
+   if(!result.ok)process.exitCode=1;await g.ctx.close();
+  }else if(stage==='perf'||stage==='noise'){
    const pages={base:await boot(browser,base.origin,tier)};await pages.base.pg.evaluate(()=>__centralstripSetPaused(true));
    if(stage==='perf'){pages.final=await boot(browser,final.origin,tier);await pages.final.pg.evaluate(()=>__centralstripSetPaused(true));}
    const schedule=[...Array.from({length:3},(_,noise)=>({kind:'base',noise})),...(stage==='perf'?Array.from({length:6},(_,pair)=>(pair%2?['final','base']:['base','final']).map(kind=>({kind,pair}))).flat():[])];
@@ -136,9 +160,9 @@ try{
    for(const id of ['N014','N155']){const v={...cameras.views.find(v=>v.id===id),viewport:[390,844]},annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const shot='mobile-T1-'+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id,annotation,shot});}
    row.inventory=await inventory(g.pg);report.runs.push(row);flush();await g.ctx.close();
   }else{
-   const kind=stage==='base'?'base':'final',g=await boot(browser,kind==='base'?base.origin:final.origin,tier),row={tier,kind,identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
+   const kind=stage==='base'?'base':stage==='preedit'?'preedit':'final',g=await boot(browser,kind==='base'?base.origin:final.origin,tier),row={tier,kind,identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
    console.log('CENTRALSTRIP_GPU '+JSON.stringify({tier,kind}));
-   for(const v of cameras.views){const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const timings=await sample(g.pg,1),shot=kind+'-T'+tier+'-'+v.id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id:v.id,annotation,timings,shot});}
+   for(const v of captureViews){const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const timings=await sample(g.pg,1),shot=kind+'-T'+tier+'-'+v.id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id:v.id,annotation,timings,shot});}
    row.inventory=await inventory(g.pg);report.runs.push(row);flush();
    if(stage==='final'){
     const v={id:'shelter',eye:[-25,25,1.7],target:[-31.74,19.58,1.5],viewport:[1448,1086]};await camera(g.pg,v);await g.pg.waitForTimeout(1500);await g.pg.screenshot({path:path.join(E,'shelter-OFF-T'+tier+'.png')});
@@ -149,6 +173,7 @@ try{
    await g.ctx.close();
   }
  }
+ if(JSON.stringify(sourceHashes())!==JSON.stringify(report.sourceHashes))throw Error('runtime source changed during native evidence capture');
  if(stage==='final'||stage==='sheets')await comparisonSheets(browser);
 
 }catch(e){report.errors.push(e.stack||String(e));console.error(e.stack||e);process.exitCode=1;}

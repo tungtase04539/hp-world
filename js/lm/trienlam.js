@@ -329,12 +329,13 @@ export default {
 
     // Owner reference: ten red flags above the slab; solid static folds and
     // five-point stars on both faces, using the existing flat buffer.
+    const flagScale=1.3;
     for(let i=0;i<10;i++) {
-      const fx=x0+2+(L-4)*i/9,fy=RT+2.4,fz=zf+.1;
-      B.mat('flat').color(0xb7b8ad);B.box(fx,RT+1.2,fz,.028,2.4,.028);
-      const q=[[fx,fy,fz],[fx+.85,fy-.12,fz+.08],[fx+.85,fy-.70,fz+.08],[fx,fy-.58,fz]];
+      const fx=x0+2+(L-4)*i/9,fy=RT+2.4*flagScale,fz=zf+.1,fw=.85*flagScale;
+      B.mat('flat').color(0xb7b8ad);B.box(fx,RT+1.2*flagScale,fz,.028,2.4*flagScale,.028);
+      const q=[[fx,fy,fz],[fx+fw,fy-.12*flagScale,fz+.08],[fx+fw,fy-.70*flagScale,fz+.08],[fx,fy-.58*flagScale,fz]];
       B.color(0xbc242a);B.quad(...q.map(p=>[p[0],p[1],p[2]+.002]));B.quad(...q.map(p=>[p[0],p[1],p[2]-.002]).reverse());
-      const P=Array.from({length:10},(_,j)=>{const a=Math.PI/2+j*Math.PI/5,r=j%2?.062:.16;return [fx+.42+r*Math.cos(a),fy-.36+r*Math.sin(a),fz+.08*(.42+r*Math.cos(a))/.85+.004];});
+      const P=Array.from({length:10},(_,j)=>{const a=Math.PI/2+j*Math.PI/5,r=(j%2?.062:.16)*flagScale;return [fx+.42*flagScale+r*Math.cos(a),fy-.36*flagScale+r*Math.sin(a),fz+.08*(.42*flagScale+r*Math.cos(a))/fw+.004];});
       B.color(0xf6d65e);
       const stars=k.THREE.ShapeUtils.triangulateShape(P.map(p=>new k.THREE.Vector2(p[0],p[1])),[]);
       for(const indices of stars){const tri=indices.map(j=>P[j]);if((tri[1][0]-tri[0][0])*(tri[2][1]-tri[0][1])-(tri[1][1]-tri[0][1])*(tri[2][0]-tri[0][0])<0)tri.reverse();B.poly(tri);B.poly(tri.map(p=>[p[0],p[1],p[2]-.008]).reverse());}

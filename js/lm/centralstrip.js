@@ -193,17 +193,17 @@ export function buildCentralStrip(scene,{world,groundHeightNoDeck,addCollider,pl
   for(const z of [-15,15])part('fuel_driveway',()=>B.mat('stucco').color(0xb4b6b2).box(-10.5,.045,z,4,.08,7));
   // The white soffit is a separate lower slab, rather than a dark fascia box
   // covering its entire underside as in the legacy model.
-  part('fuel_canopy',()=>{B.mat('stucco').color(0x253c59).box(0,fuel.height,0,12,.32,25);B.color(0xf1f0e9).box(0,fuel.height-.195,0,11.9,.07,24.9);});
+  part('fuel_canopy',()=>{B.mat('stucco').color(0x253c59).box(0,fuel.height,0,12,.32,25);B.color(0xffffff).box(0,fuel.height-.195,0,11.9,.07,24.9);});
   for(const x of [-5.1,5.1])for(let i=0;i<6;i++) {
     const z=-10.5+i*4.2;
-    part('fuel_support',()=>{B.mat('stucco').color(0xf0ede5).box(x,2.28,z,.26,4.55,.26,{skip:['bottom']});B.color(0xbd6737).box(x,1.5,z,.27,3,.27,{skip:['bottom']});});
+    part('fuel_support',()=>{B.mat('stucco').color(0xf0ede5).box(x,2.28,z,.26,4.55,.26,{skip:['bottom']});B.color(0xf08238).box(x,1.5,z,.27,3,.27,{skip:['bottom']});});
     addCollider(fuel.x+x,fuel.z+z,.20);
     const px=x*.51;
     part('fuel_island',()=>B.mat('stucco').color(0xa09d93).box(px,.14,z,1.25,.22,2.4));
     part('fuel_pump',()=>{B.mat('stucco').color(0xe8e9e4).box(px,1.05,z,.72,1.6,.7);B.color(0x283640).box(px,1.55,z,.74,.42,.72);B.color(0x161d22).box(px+.39,1.15,z,.05,.8,.06);});
     addCollider(fuel.x+px,fuel.z+z,.48);
   }
-  part('fuel_sign',()=>{B.use('strip_sign',signMaterial('XĂNG DẦU',{w:512,h:64,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,fuel.height-.06,0).rotateY(-Math.PI/2);B.quad([-3,.0,0],[3,.0,0],[3,.5,0],[-3,.5,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
+  part('fuel_sign',()=>{B.use('strip_sign',signMaterial('XĂNG DẦU',{w:768,h:96,bg:'#253c59',fg:'#ffffff',border:'',serif:false}));B.push().translate(-6.015,fuel.height+.12,0).rotateY(-Math.PI/2);B.quad([-4.5,-.375,0],[4.5,-.375,0],[4.5,.375,0],[-4.5,.375,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
   B.pop();
   const sphere=(x,y,z,r)=>{
     const g=new THREE.IcosahedronGeometry(r,HI?1:0),p=g.attributes.position;

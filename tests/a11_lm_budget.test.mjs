@@ -18,6 +18,7 @@ const keys={baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station
 const entries=names.map(name=>({name,center:LM_CENTROID[keys[name]||name]||LM[keys[name]||name]||(name==='svd_lachtray'?[727.33,627.805]:null)}));
 
 test('A11: real builders pass both hard totals, per-module limits and actual draw-call limits',()=>{
+  assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000},'APPROACH_CENTRALSTRIP one-time total caps');
   const dir=mkdtempSync(path.join(tmpdir(),'a11-budget-'));
   try{
     const out=path.join(dir,'report.json'),r=spawnSync(process.execPath,['tools/lm_check.mjs','--json',out],{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
