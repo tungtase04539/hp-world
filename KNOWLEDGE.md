@@ -2699,6 +2699,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     đang chạy (tiến trình Codex trên Mac vẫn sống, sửa xong poll lại bình thường, selfcheck ok). Luật: sửa tệp mac-kit dùng chung ⇒ kiểm
     `node --check` VÀ import thử TRƯỚC, nối toàn bộ bằng && (không ;), giữ bản .pre-* trên Mac; chuỗi JS chèn chữ thì không dùng nháy cùng
     loại; HOSTQ_STALL hàng loạt cùng một phút ⇒ nghi hạ tầng (tệp dùng chung/ssh), kiểm tiến trình trên Mac trước khi ABANDON.
+117. **14/11: làn 9Router của laptop TẮT nhiều ngày dù có tài khoản Pro 500 (50× Plus)** — q9watch chỉ tính tài khoản có số tuần (weekly) và đòi ≥ 3
+    tài khoản + ≥ 150 điểm tuần (thiết kế cho Plus); promax có weekly null ⇒ không đếm ⇒ cx_off kẹt true; hostq đổi mọi việc cx/* sang x20, x20 vượt nhịp ⇒ cap 0 ⇒
+    đặc tả NQOCQ2/RGCLEAN nằm im. Sửa: promax dùng được khi session < 95, tính 3 suất, điểm tuần ×50. Luật: mọi ngưỡng tính theo SỐ TÀI KHOẢN phải tính theo DUNG
+    LƯỢNG (gói); khi thêm loại tài khoản mới (Pro 500) rà mọi bộ đếm/ngưỡng dùng nó (q9watch, nr_lanes, hostq), và lượt kiểm thông lượng phải đọc cx_off.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
