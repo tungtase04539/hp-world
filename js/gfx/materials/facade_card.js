@@ -3,7 +3,8 @@ import {MeshStandardMaterial,CompressedArrayTexture,MeshDepthMaterial,RGBADepthP
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {chainBytes,predictFormat} from '../tex_formats.js';
 import {createChunks} from './chunks.js';
-import {KIT_FADE_VERTEX_GLSL,KIT_FADE_FRAGMENT_GLSL,KIT_RENDER} from '../kits/render_consts.js';
+import {KIT_RENDER} from '../kits/render_consts.js';
+import {KIT_FADE_VERTEX_GLSL,KIT_FADE_FRAGMENT_GLSL} from '../kits/fade.js';
 import {KIT_NIGHT_GLSL,NIGHT_RULES,nightProbability,windowLit,nightColourHex} from '../kits/night.js';
 import {wetApply} from './wet.js';
 import {paintLinear} from './tokens.js';

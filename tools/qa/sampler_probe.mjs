@@ -30,7 +30,70 @@ export function preprocessGlsl(source){
  if(stack.length)throw Error('Unclosed GLSL conditional');
  return lines.join('\n');
 }
+/** ANGLE's Vulkan translation is a textual SPIR-V word dump, not GLSL. */
+function spirvSamplers(source){
+ const text=String(source??''),start=text.search(/\b0x07230203\b/i);if(start<0)return null;
+ const words=[...text.slice(start).matchAll(/\b0x([\da-f]{8})\b/ig)].map(m=>Number.parseInt(m[1],16)>>>0);
+ if(words.length<5||words[4]!==0||words[3]<1)throw Error('Invalid SPIR-V header');
+ const types=new Map(),constants=new Map(),variables=[],names=new Map(),decorations=new Map();
+ const nameOf=words=>{const bytes=[];for(const word of words)for(let shift=0;shift<32;shift+=8){const byte=(word>>>shift)&255;if(!byte)return new TextDecoder().decode(new Uint8Array(bytes));bytes.push(byte);}throw Error('Unterminated SPIR-V name');};
+ for(let at=5;at<words.length;){
+  const length=words[at]>>>16,op=words[at]&65535;
+  if(length<1||at+length>words.length)throw Error('Invalid SPIR-V instruction at word '+at);
+  const a=words.slice(at+1,at+length);
+  if([21,25,26,27,28,29,32].includes(op)){
+   const minimum={21:3,25:8,26:1,27:2,28:3,29:2,32:3}[op];
+   if(a.length<minimum)throw Error('Incomplete SPIR-V type '+op);
+   types.set(a[0],{op,args:a.slice(1)});
+  }else if(op===43||op===50){
+   if(a.length<3)throw Error('Incomplete SPIR-V constant');
+   constants.set(a[1],{type:a[0],words:a.slice(2)});
+  }else if(op===59){
+   if(a.length<3)throw Error('Incomplete SPIR-V variable');
+   variables.push({type:a[0],id:a[1],storage:a[2]});
+  }else if(op===5){
+   if(a.length<2)throw Error('Incomplete SPIR-V name');
+   names.set(a[0],nameOf(a.slice(1)));
+  }else if(op===71&&(a[1]===33||a[1]===34)){
+   if(a.length!==3)throw Error('Incomplete SPIR-V descriptor decoration');
+   const row=decorations.get(a[0])??{};row[a[1]===33?'binding':'descriptorSet']=a[2];decorations.set(a[0],row);
+  }
+  at+=length;
+ }
+ const arrayLength=id=>{
+  const c=constants.get(id),type=c&&types.get(c.type);
+  if(!c||type?.op!==21||![32,64].includes(type.args[0]))throw Error('Unknown SPIR-V descriptor array length '+id);
+  const value=c.words[0]+(type.args[0]===64?(c.words[1]??0)*4294967296:0);
+  if(!Number.isSafeInteger(value)||value<1||type.args[1]===1&&(c.words.at(-1)&0x80000000)!==0)throw Error('Invalid SPIR-V descriptor array length '+id);
+  return value;
+ };
+ const descriptorCount=(id,seen=new Set())=>{
+  if(seen.has(id))throw Error('Cyclic SPIR-V descriptor type '+id);
+  const t=types.get(id);if(!t)return 0;seen.add(id);
+  if(t.op===32)return descriptorCount(t.args[1],seen);
+  if(t.op===28){const count=descriptorCount(t.args[0],seen),size=count?count*arrayLength(t.args[1]):0;if(!Number.isSafeInteger(size))throw Error('SPIR-V descriptor array is too large');return size;}
+  if(t.op===29){if(descriptorCount(t.args[0],seen))throw Error('Unbounded SPIR-V descriptor array');return 0;}
+  if(t.op===27){const image=types.get(t.args[0]);if(image?.op!==25)throw Error('Unknown SPIR-V sampled image type');return 1;}
+  if(t.op===25){if(t.args[5]===1)return 1;if(t.args[5]===2)return 0;throw Error('Unknown SPIR-V image sampling mode');}
+  return 0; // Separate sampler objects and storage resources are not image bindings.
+ };
+ const result=[],bindings=new Map();
+ for(const v of variables){
+  if(v.storage!==0)continue; // UniformConstant is the sampled-resource storage class.
+  const size=descriptorCount(v.type);if(!size)continue;
+  const d=decorations.get(v.id)??{},name=names.get(v.id)??'spirv:'+v.id;
+  const row={name,size,...d,variableId:v.id};
+  if(d.binding!==undefined&&d.descriptorSet!==undefined){
+   const key=d.descriptorSet+':'+d.binding,prior=bindings.get(key);
+   if(prior){if(prior.size!==size)throw Error('Conflicting SPIR-V descriptor binding '+key);continue;}
+   bindings.set(key,row);
+  }
+  result.push(row);
+ }
+ return result;
+}
 export function stageSamplers(source){
+ const spirv=spirvSamplers(source);if(spirv)return spirv;
  // MSL entry-point texture attributes enumerate the translated active bindings.
  const metal=[...String(source).matchAll(/\b(?:depth|texture)(?:1d|2d|3d|cube)(?:_array)?\s*<[^>]+>[^;{}\n]*?\[\[texture\((\d+)\)\]\]/g)];
  if(metal.length||String(source).includes('#include <metal_stdlib>'))return [...new Set(metal.map(m=>m[1]))].map(name=>({name,size:1}));
@@ -96,8 +159,9 @@ function requireD3dRenderer(gpu,renderer){
  if(gpu==='d3d11'&&!gpuMatches(gpu,renderer))throw Object.assign(Error('NO-GO: wrong GPU '+renderer),{code:'GSAMP_WRONG_GPU'});
 }
 
-export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],gfx2='sky,light,weather,water,lod,kits',base=ROOT,views=['c8','aerial','street'],kitBanks,gpu='metal',lease,sharedBrowser,initScripts=[],urlParams={},onContext,onReady}={}){
+export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],gfx2='sky,light,weather,water,lod,kits',base=ROOT,views=['c8','aerial','street'],kitBanks,gpu='metal',lease,sharedBrowser,initScripts=[],urlParams={},onContext,onReady,prepareView}={}){
  if(!out)throw Error('--out required');
+ if(!Array.isArray(profiles)||!profiles.length||profiles.some(profile=>!['T3','T2','T2M','T1','T0'].includes(profile)))throw Error('At least one supported profile required');
  if(!['metal','d3d11','swiftshader'].includes(gpu))throw Error('unsupported GPU');
  if(kitBanks!==undefined&&![1,2,4].includes(Number(kitBanks)))throw Error('kitBanks must be 4, 2 or 1');
  if(gpu==='d3d11'&&process.env.HPW_GPU!=='dgpu')throw Error('d3d11 requires HPW_GPU=dgpu');
@@ -180,6 +244,7 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
       return {created:true,source:'real buildBatchedStreetSigns; live plan descriptor; main-scene lighting',signId:sign.id,notPublished:true};
      });
      await page.waitForTimeout(3000);
+     const preparation=await prepareView?.({page,row,view,pose,base,origin});
      const snapshot=await page.evaluate(()=>{
       const h=__hp,r=h.renderer,g=r.getContext(),debug=g.getExtension('WEBGL_debug_shaders'),kits=h.gfx?.kits??null;
       const enums=new Set(['SAMPLER_2D','SAMPLER_3D','SAMPLER_CUBE','SAMPLER_2D_SHADOW','SAMPLER_2D_ARRAY','SAMPLER_2D_ARRAY_SHADOW','SAMPLER_CUBE_SHADOW','INT_SAMPLER_2D','INT_SAMPLER_3D','INT_SAMPLER_CUBE','INT_SAMPLER_2D_ARRAY','UNSIGNED_INT_SAMPLER_2D','UNSIGNED_INT_SAMPLER_3D','UNSIGNED_INT_SAMPLER_CUBE','UNSIGNED_INT_SAMPLER_2D_ARRAY'].map(k=>g[k]));
@@ -203,7 +268,7 @@ export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],
       else{prior.linkObservations??=[prior.linked];prior.linkObservations.push(p.linked);prior.linked=prior.linked&&p.linked;if(!p.linked)prior.log=p.log;}
      }
      const png=path.join(out,profile+'-'+view+'.png');await canvasScreenshot(page,png);
-     const {programs,...state}=snapshot;row.views.push({view,...state,chromeVersion:result.chromeVersion,png,pixels:pixelStats(png)});Object.assign(row,{tier:state.tier,gpu:state.gpu,caps:state.caps,samplerCaps:state.samplerCaps,kitBanks:state.kitBanks,kits:state.kits});save();
+     const {programs,...state}=snapshot;row.views.push({view,...state,...(preparation?{preparation}:{}),chromeVersion:result.chromeVersion,png,pixels:pixelStats(png)});Object.assign(row,{tier:state.tier,gpu:state.gpu,caps:state.caps,samplerCaps:state.samplerCaps,kitBanks:state.kitBanks,kits:state.kits});save();
      await page.evaluate(()=>{window.__gsampLetteringFixture?.owner.dispose();delete window.__gsampLetteringFixture;});
     }
     row.modules=[...requests].sort();

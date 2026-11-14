@@ -383,8 +383,7 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog,banks=KIT_REND
   });
   const surface={...face,...domain,repeatU:1,repeatV:1};
   const nearFace=cell=>(cell.depth??cell.surface?.[3]??0)>=(face.offset??0)-KIT_RENDER.cardInsetM;
-  const inPiece=cell=>!face.coordinateRange||cell.x1>face.x0+1e-6&&cell.x0<face.x1-1e-6&&cell.y1>face.y0+1e-6&&cell.y0<face.y1-1e-6;
-  const descriptor={metric:[width,height,0,0],depth:face.offset??0,patches,cells:surfaceWindowCells(cells.filter(inPiece),surface),materials:surfaceWindowCells(materialCells.filter(cell=>nearFace(cell)&&inPiece(cell)),surface),displays:surfaceWindowCells(displays.filter(cell=>nearFace(cell)&&inPiece(cell)),surface)};
+  const descriptor={metric:[width,height,0,0],depth:face.offset??0,patches,cells:surfaceWindowCells(cells,surface),materials:surfaceWindowCells(materialCells.filter(nearFace),surface),displays:surfaceWindowCells(displays.filter(nearFace),surface)};
   const faceIndex=chunk.cardFaces.length;chunk.cardFaces.push(descriptor);
   const point=(x,y)=>{
    if(face.plane){const {a,b,xA,xB}=face.plane,t=(x-xA)/(xB-xA);return [a[0]+(b[0]-a[0])*t,frame.origin[1]+y,a[1]+(b[1]-a[1])*t];}

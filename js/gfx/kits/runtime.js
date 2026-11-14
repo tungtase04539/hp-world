@@ -1,6 +1,6 @@
 // Import is inert: data, worker, storage and renderer resources are all gated.
 import {parseGfx2} from '../flags.js';
-import {KIT_RENDER,KIT_RUNTIME,KIT_FADE_VERTEX_GLSL,KIT_FADE_FRAGMENT_GLSL} from './render_consts.js';
+import {KIT_RENDER,KIT_RUNTIME} from './render_consts.js';
 let session=null,preparation=null,decisionMade=false;
 const profiles=['T3','T2','T2M','T1','T0'];
 const idOf=p=>typeof p==='string'?p:p?.id;
@@ -27,8 +27,8 @@ export async function prepareKits(ctx={}){
  preparation=(async()=>{try{
   const files=[],fetched=new Map(),fetcher=ctx.fetch??globalThis.fetch;
   const read=async(path,json=true)=>{if(fetched.has(path))return fetched.get(path);const response=await fetcher(new URL('../../../'+path,import.meta.url));if(!response.ok)throw Error(path+': HTTP '+response.status);const text=await response.text(),hash=await sha(text);files.push({path,bytes:new TextEncoder().encode(text).byteLength,sha256:hash});const item={value:json?JSON.parse(text):text,sha:hash};fetched.set(path,item);return item;};
-  const [planModule,cardModule,planAPI,variant,grammar,workerAPI,idle,cache,THREE,warm,shared,emit,facade,shop,budget,device,wet,gate,batch,RB,caps]=await Promise.all([
-   import('./plan_core_data.js'),import('./cards_data.js'),import('./plan.js'),import('./variant.js'),import('./grammar.js'),import('./worker.js'),import('../../lm/idle_build.js'),import('./cache.js'),import('../../../lib/three.module.js'),import('../warmup.js'),import('../materials/shared.js'),import('../materials/kit_emit.js'),import('../materials/facade_card.js'),import('./shopfront.js'),import('../budget.js'),import('../../device.js'),import('../../weather.js'),import('../../qagate.js'),import('./batch.js'),import('../../buildings_real.js'),import('../caps.js')]);
+  const [planModule,cardModule,planAPI,variant,grammar,workerAPI,idle,cache,THREE,warm,shared,emit,facade,shop,budget,device,wet,gate,batch,RB,caps,fadeGLSL]=await Promise.all([
+   import('./plan_core_data.js'),import('./cards_data.js'),import('./plan.js'),import('./variant.js'),import('./grammar.js'),import('./worker.js'),import('../../lm/idle_build.js'),import('./cache.js'),import('../../../lib/three.module.js'),import('../warmup.js'),import('../materials/shared.js'),import('../materials/kit_emit.js'),import('../materials/facade_card.js'),import('./shopfront.js'),import('../budget.js'),import('../../device.js'),import('../../weather.js'),import('../../qagate.js'),import('./batch.js'),import('../../buildings_real.js'),import('../caps.js'),import('./fade.js')]);
   caps.trackSamplerShaders();
   const plan=ctx.plan??planModule.default,cards=ctx.cards??cardModule.default;
   const [index,materials,residency,shopIndex,rules,planSource,cardSource]=await Promise.all([read('content/gfx/kits/index.json'),read('content/gfx/materials.json'),read('content/gfx/material_residency.json'),read('content/gfx/shopfront/index.json'),read('content/gfx/type_rules.json'),read('js/gfx/kits/plan_core_data.js',false),read('js/gfx/kits/cards_data.js',false)]);
@@ -39,7 +39,7 @@ export async function prepareKits(ctx={}){
   await Promise.all(index.value.kits.map(async row=>{const path='content/gfx/kits/'+row.family+'.json',kit=await read(path),vpath='content/gfx/kits/variant/'+row.family+'.json',v=await read(vpath);if(kit.sha!==row.sha256||v.sha!==plan.sources.variantFiles[row.family+'.json'])throw Error('kit SHA mismatch: '+row.family);raw[row.family]=kit.value;variants[row.family]=v.value;}));
   const paints=await read('content/gfx/kits/variant/paints.json');if(paints.sha!==plan.sources.variantFiles['paints.json'])throw Error('paint SHA mismatch');
   await Promise.all(shopIndex.value.files.map(async row=>{const item=await read('content/gfx/shopfront/'+row.path);if(item.sha!==row.sha256)throw Error('shopfront SHA mismatch: '+row.path);}));
-  const table=planAPI.loadPlanTable(plan),s={on:true,source:'url',profile:null,profileSource:null,D:ctx.D,ctx,files,THREE,warm,shared,emit,facade,shop,budget,device,wet,batch,caps,kitBanks:KIT_RENDER.cardArrayBanks,variant,grammar,planAPI,table,cards,raw,variants,materials:materials.value,residency:residency.value,qa:gate.qaAllowed(),workerAPI,idle,cacheAPI:cache,records:new Map(),selected:new Set(),runnable:new Set(),fallback:new Map(),programDiagnostics:new Map(),warmErrors:[],legacyBuffers:new WeakMap(),cells:new Map(),loaded:new Map(),requested:new Set(),queue:[],working:false,uploading:false,uploads:[],slice:[],ticks:[],fades:new Set(),interest:new Set(),center:[0,0],lastScan:-Infinity,lastTick:null,hourUniform:{value:12},lastHour:null,geoBytes:0,multiDraw:false,shadowOn:false,ready:false,error:null,worker:null,workerWait:new Map(),workerSerial:0,signature:{plan:planSource.sha,kits:index.sha,materials:materials.sha,cards:cardSource.sha,code:KIT_RUNTIME.codeVersion},inputs:{raw,variants,catalog:materials.value,residency:residency.value,cards},root:new THREE.Group()};
+  const table=planAPI.loadPlanTable(plan),s={on:true,source:'url',profile:null,profileSource:null,D:ctx.D,ctx,files,THREE,warm,shared,emit,facade,fadeGLSL,shop,budget,device,wet,batch,caps,kitBanks:KIT_RENDER.cardArrayBanks,variant,grammar,planAPI,table,cards,raw,variants,materials:materials.value,residency:residency.value,qa:gate.qaAllowed(),workerAPI,idle,cacheAPI:cache,records:new Map(),selected:new Set(),runnable:new Set(),fallback:new Map(),programDiagnostics:new Map(),warmErrors:[],legacyBuffers:new WeakMap(),cells:new Map(),loaded:new Map(),requested:new Set(),queue:[],working:false,uploading:false,uploads:[],slice:[],ticks:[],fades:new Set(),interest:new Set(),center:[0,0],lastScan:-Infinity,lastTick:null,hourUniform:{value:12},lastHour:null,geoBytes:0,multiDraw:false,shadowOn:false,ready:false,error:null,worker:null,workerWait:new Map(),workerSerial:0,signature:{plan:planSource.sha,kits:index.sha,materials:materials.sha,cards:cardSource.sha,code:KIT_RUNTIME.codeVersion},inputs:{raw,variants,catalog:materials.value,residency:residency.value,cards},root:new THREE.Group()};
   s.root.name='gfx_kit_root';s.root.matrixAutoUpdate=false;s.root.userData={gfx2:true,gfxSys:'buildings',noMerge:true};
   s.scheduler=idle.createIdleScheduler({now:clock,requestIdle:null,budget:KIT_RUNTIME.sliceBudgetMs,onSlice:x=>sample(s.slice,x.duration)});
   s.bootReady=new Promise(resolve=>{s.resolveReady=resolve;});
@@ -111,6 +111,7 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  const T=s.THREE,width=KIT_RUNTIME.fadeWidth,height=Math.ceil(Math.max(KIT_RUNTIME.fadeMinTexels,s.D.nB+1)/width);s.fadeBytes=new Uint8Array(width*height).fill(170);s.fadeBytes[0]=0;s.fade=new T.DataTexture(s.fadeBytes,width,height,T.RedFormat,T.UnsignedByteType);s.fade.minFilter=s.fade.magFilter=T.NearestFilter;s.fade.generateMipmaps=false;s.fade.needsUpdate=true;
  s.library=await s.shared.sharedMaterialLibrary({renderer:h.renderer,profile:s.profile,catalog:s.materials,residency:s.residency,wetUniform:s.wet.WEATHER_WET_U,registerWarm:s.warm.registerWarm});
  s.programsWithoutChunk=s.library.programKeys();const uniforms={kitFade:{value:s.fade},kitFadeWidth:{value:width}};
+ const {KIT_FADE_VERTEX_GLSL,KIT_FADE_FRAGMENT_GLSL}=s.fadeGLSL;
  // Reserved fade index 0 accepts all generic attribute defaults [0,4), including
  // landmark Mesh/InstancedMesh/BatchedMesh geometry without the kit attribute.
  s.library.registerChunk('vertex_pars',{id:'xb2c.fade.vertex',code:'attribute float kitBld;\nflat varying vec2 vKitFade;\n'+KIT_FADE_VERTEX_GLSL,uniforms});
@@ -372,12 +373,17 @@ function rescan(px,pz){
 }
 function startFade(e){
  const s=session;
- // A valid distant shell is not a ready replacement for a nearby shopfront.
- // A more detailed facade is safe while its coarser requested LOD streams.
- // A coarse shell must never replace a nearby detailed shopfront.
- if(!e.initial){
-  const initial=[...e.available].filter(lod=>lod<=e.desired).sort((a,b)=>b-a)[0];
-  if(initial===undefined)return;
+ // A previously published distant shell also needs this check after the
+ // viewer approaches it. Keep the legacy shopfront until suitable detail
+ // arrives; a linked coarse program alone does not establish coverage.
+ let initial;for(const lod of e.available)if(lod<=e.desired&&(initial===undefined||lod>initial))initial=lod;
+ if(initial===undefined){
+  if(e.initial){e.initial=false;e.target=e.level;s.fades.delete(e.index);setReplacement(e.index,false);}
+  return;
+ }
+ // A packet may provide LOD0 before LOD1. Do not strand a coarse replacement
+ // waiting for that intermediate packet when suitable detail already exists.
+ if(!e.initial||e.level>e.desired&&!e.available.has(Math.ceil(e.level)-1)){
   e.initial=true;e.level=e.target=initial;writeFade(e);setReplacement(e.index,true);
  }
  const step=Math.sign(e.desired-e.level),adjacent=step>0?Math.floor(e.level)+1:Math.ceil(e.level)-1;

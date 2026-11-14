@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const moduleUrl=new URL('../../../tools/qa/sampler_probe.mjs',import.meta.url);
-const {samplerBackendPass,kitPublicationReady}=await import(moduleUrl).catch(error=>{
+const {samplerBackendPass,kitPublicationReady,runSamplerProbe}=await import(moduleUrl).catch(error=>{
  if(error.code==='ERR_MODULE_NOT_FOUND'&&error.url===moduleUrl.href)return {};
  throw error;
+});
+test('GSAMP probe rejects empty and unknown profile requests before opening a browser',async()=>{
+ assert.equal(typeof runSamplerProbe,'function');
+ for(const profiles of [[],['unknown'],null])await assert.rejects(runSamplerProbe({out:'unused-profile-validation',profiles}),/At least one supported profile required/);
 });
 test('GSAMP D3D11 accepts linked HLSL register inventory beyond WebGL sampler cap',()=>{
  assert.equal(typeof samplerBackendPass,'function');

@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import '../fixtures/gsamp/probe_criterion.test.mjs';
+import {publishedCellCaps,publishedCellProfiles,publicationCases,publishedCellFixture} from '../fixtures/gsamp/published_cells.mjs';
+import {splitMetadataFixture,splitRayWitness,cellContains} from '../fixtures/gsamp/split_metadata.mjs';
 const {buildProgram,computedBudget,disposeSystems,profiles,countStages,worker,lod1,createFacadeCardMaterial,buildLod2Chunks,fixture,families,kitCatalog,cardCatalog,createStreetPageArray,syncStreetPageArray,THREE,GFX2_NAMES}=await import('../fixtures/gsamp/sampler_programs.mjs');
 const caps=await import('../../js/gfx/caps.js').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND'&&error.url===new URL('../../js/gfx/caps.js',import.meta.url).href)return {};throw error;});
 const {register}=await import('node:module');register('../fixtures/gsamp/runtime_loader.mjs',import.meta.url);
@@ -40,6 +42,43 @@ test('GSAMP counter follows active branches and main call graph',()=>{
  assert.equal(countStages('uniform sampler2D live;uniform sampler2D dead;vec4 a(){return texture(live,vec2(0));}vec4 b(){return texture(dead,vec2(0));}void main(){vec4 c=(0 == 0 ? a() : b());}'),1);
  assert.equal(countStages('uniform highp sampler2D a,b[2],dead;void main(){vec4 c=texture(a,vec2(0))+texture(b[1],vec2(0));}'),3);
 });
+test('GSAMP SwiftShader SPIR-V uses real translated image bindings in both counters',async()=>{
+ const {stageSamplers}=await import('../../tools/qa/sampler_probe.mjs');
+ // Exact Chrome 157 SwiftShader compile-time CubemapToCubeUV fragment dump.
+ const source=fs.readFileSync(new URL('../fixtures/gsamp/swiftshader-cubemap.fragment.translated',import.meta.url),'utf8');
+ assert.match(source,/0x07230203/);assert.equal(countStages(source),1);
+ const sampled=stageSamplers(source);assert.equal(sampled.length,1);assert.equal(sampled[0].size,1);
+ assert.equal(sampled[0].binding,0);assert.equal(sampled[0].descriptorSet,0);
+ const gl={getExtension:()=>({getTranslatedShaderSource:s=>s}),getShaderSource:()=>{throw Error('translated source fallback');}};
+ const runtime=caps.programSamplerStages(gl,{vertexShader:source,fragmentShader:source});
+ assert.deepEqual([runtime.vertex,runtime.fragment,runtime.combined],[1,1,2]);
+ assert.deepEqual(runtime.uniforms.fragment,sampled);
+});
+test('GSAMP SwiftShader SPIR-V counts descriptor arrays and names, excluding storage images and separate samplers',async()=>{
+ const {stageSamplers}=await import('../../tools/qa/sampler_probe.mjs');
+ const instruction=(op,...args)=>[(args.length+1)*65536+op,...args];
+ // Resource-only SPIR-V type graph: three combined images, one sampled image,
+ // an alias of the first binding, one storage image and one separate sampler.
+ const words=[0x07230203,0x00010400,0,32,0,
+  ...instruction(21,1,32,0),...instruction(43,1,2,3),
+  ...instruction(25,3,1,1,0,0,0,1,0),...instruction(27,4,3),
+  ...instruction(28,5,4,2),...instruction(32,6,0,5),...instruction(59,6,7,0),
+  ...instruction(5,7,0x72614375,0x72724164,0x00007961),
+  ...instruction(71,7,33,2),...instruction(71,7,34,1),
+  ...instruction(32,8,0,3),...instruction(59,8,9,0),...instruction(71,9,33,3),...instruction(71,9,34,1),
+  ...instruction(25,10,1,1,0,0,0,2,0),...instruction(32,11,0,10),...instruction(59,11,12,0),
+  ...instruction(26,13),...instruction(32,14,0,13),...instruction(59,14,15,0),
+  ...instruction(59,6,16,0),...instruction(71,16,33,2),...instruction(71,16,34,1)];
+ const dump=values=>values.map(n=>'0x'+n.toString(16).padStart(8,'0')).join(',');
+ const source=dump(words),sampled=stageSamplers(source);
+ assert.equal(countStages(source),4);assert.deepEqual(sampled.map(row=>[row.name,row.size,row.descriptorSet,row.binding]),[['uCardArray',3,1,2],['spirv:9',1,1,3]]);
+ const gl={getExtension:()=>null,getShaderSource:s=>s};
+ assert.equal(caps.programSamplerStages(gl,{vertexShader:source,fragmentShader:source}).combined,8);
+ const runtimeArray=dump([...words,...instruction(29,17,4),...instruction(32,18,0,17),...instruction(59,18,19,0)]);
+ assert.throws(()=>countStages(runtimeArray),/Unbounded SPIR-V descriptor array/);
+ assert.throws(()=>countStages(dump(words.slice(0,-1))),/Invalid SPIR-V instruction/);
+ assert.throws(()=>countStages('0x07230203'),/Invalid SPIR-V header/);
+});
 test('GSAMP B=4 key identity and reduced-bank key separation',()=>{
  for(const profile of profiles)for(const family of ['card','lod2','kit_depth','kit_emit'])assert.equal(buildProgram(family,profile,{patches:false,banks:4}).key,oracle.keys[family+'_'+profile]);
  for(const family of ['card','lod2'])assert.notEqual(buildProgram(family,'T3',{patches:false,banks:2}).key,buildProgram(family,'T3',{patches:false,banks:4}).key);
@@ -56,6 +95,73 @@ test('GSAMP reduced banks bound both individual faces and packed cell unions',()
   const entries=families.map(family=>{const input=fixture(family);const built=lod1.buildLod1Chunks(input,{profile:'T3',catalog:kitCatalog,cards:cardCatalog,banks});for(const c of built.chunks.filter(c=>c.kind==='card'))assert.ok(c.cardSets.length<=banks,family);return {rec:input.rec,chunks:built.chunks};});
   for(const g of lod1.mergeLod1Cells(entries,{banks}))if(g.kind==='card'){assert.ok(g.chunk.cardSets.length<=banks);assert.ok(g.chunk.poolKey.endsWith(':banks'+banks));}
  }
+});
+test('GSAMP split faces retain depth-projected windows, materials and displays across bank boundaries',()=>{
+ let witnesses=0,maxMaterials=0;
+ for(const profile of ['T3','T2M','T1']){
+  const pairs=splitMetadataFixture(lod1,fixture('fr_shop'),{profile,catalog:kitCatalog,cards:cardCatalog});assert.ok(pairs.length>0,profile+' real one-bank face splits');
+  for(const pair of pairs){
+   const witness=splitRayWitness(pair);
+   if(witness){
+    witnesses++;const {cell,sample,depth,rayUV}=witness,hit=sample.map((v,i)=>v+rayUV[i]*depth);
+    assert.equal(cellContains(cell,sample),false,'unprojected fragment lies outside the neighboring window');
+    assert.equal(cellContains(cell,hit),true,'depth-projected ray reaches the neighboring window');
+    assert.ok(pair.face.cells.some(candidate=>candidate.key===cell.key),profile+' retains projected neighboring window '+cell.key);
+   }
+   for(const kind of ['cells','materials','displays'])assert.deepEqual(pair.face[kind],pair.original[kind],profile+' original-domain '+kind);
+   maxMaterials=Math.max(maxMaterials,pair.face.materials.length);assert.ok(pair.face.materials.length<=256,'authored material bound is unchanged');
+  }
+ }
+ assert.ok(witnesses>0,'real nonzero-depth seam witnesses');assert.ok(maxMaterials>0,'real flat material candidates');
+});
+test('GSAMP HIGH1 published T2M/T1 card layers fit the retained banks',async()=>{
+ const {fallbackPixels,cardAddress}=await import('../../js/gfx/kits/cards.js');
+ const fallback=cardCatalog.published===false?fallbackPixels(cardCatalog):null;
+ const address=key=>fallback?fallback.addresses.get(key):cardAddress(cardCatalog,key);
+ for(const profile of publishedCellProfiles){
+  const banks=caps.pickKitBanks(publishedCellCaps,profile,true);assert.equal(banks,2,profile+' retains its admitted profile and banks');
+  let checked=0;
+  for(const family of families){
+   const packet=worker.buildKitRequest({op:'lod1',profile,kitBanks:banks,cell:'0,0',buildings:[fixture(family)],catalog:kitCatalog,cards:cardCatalog,hour:12});
+   for(const {chunk}of packet.groups)if(chunk.kind==='card'){
+    assert.ok(chunk.cardSets.length<=banks,profile+'/'+family+' retained bank count');
+    for(const face of chunk.cardFaces)for(const patch of face.patches){
+     const label=profile+'/'+family+'/'+patch.key,a=address(patch.key),set=chunk.cardSets[patch.bank];
+     assert.ok(Number.isInteger(patch.bank)&&patch.bank>=0&&patch.bank<banks,label+' retained bank');
+     assert.equal(set,a?.set,label+' exact source array');assert.equal(patch.layer,a?.layer,label+' exact source layer');
+     const depth=fallback?fallback.sets[set]?.albedoA.depth:cardCatalog.sets.find(row=>row.id===set)?.layers.length;
+     assert.ok(Number.isInteger(patch.layer)&&patch.layer>=0&&patch.layer<depth,label+' resident layer');checked++;
+    }
+   }
+  }
+  assert.ok(checked>0,profile+' exercised published card patches');
+ }
+});
+test('GSAMP HIGH1 a previously published coarse cell retains pre-kit until nearby detail is available',async()=>{
+ const runtime=await import('../../js/gfx/kits/runtime.js?gsamp-test');
+ try{
+  for(const profile of publishedCellProfiles)for(const row of publicationCases){
+   const {entry,state}=publishedCellFixture(row),label=profile+'/'+row.name;state.profile=profile;state.kitBanks=caps.pickKitBanks(publishedCellCaps,profile,true);
+   runtime.gsampSession(state);runtime.gsampStartFade(entry);
+   if(row.expected===null){
+    assert.equal(runtime.kitsSkip(entry.index),false,label+' keeps the pre-kit facade');
+    assert.equal(state.coverageBytes[entry.index+1],0,label+' restores legacy coverage');
+    assert.equal(runtime.gsampVisibleAt(entry,2),false,label+' hides the coarse shell');
+    entry.available.add(row.desired);runtime.gsampStartFade(entry);
+    assert.equal(runtime.kitsSkip(entry.index),true,label+' resumes replacement when detail arrives');
+    assert.equal(state.coverageBytes[entry.index+1],255,label+' covers legacy only after detail arrives');
+    assert.equal(entry.level,row.desired,label+' initializes the requested detail');
+    assert.equal(runtime.gsampVisibleAt(entry,row.desired),true,label+' makes arriving detail visible');
+   }else{
+    assert.equal(runtime.kitsSkip(entry.index),true,label+' publishes available detail');
+    assert.equal(state.coverageBytes[entry.index+1],255,label+' covers legacy once detail exists');
+    assert.equal(entry.level,row.expected,label+' crosses a missing intermediate LOD safely');
+    assert.equal(runtime.gsampVisibleAt(entry,2),false,label+' does not strand the coarse shell');
+    assert.equal(runtime.gsampVisibleAt(entry,row.expected),true,label+' shows the retained detail');
+   }
+   assert.equal(state.profile,profile,label+' preserves profile');assert.equal(state.kitBanks,2,label+' preserves bank admission');
+  }
+ }finally{runtime.gsampSession(undefined);}
 });
 test('GSAMP metadata concatenation preserves float texels and disposes the owned table once',()=>{
  for(const profile of profiles){

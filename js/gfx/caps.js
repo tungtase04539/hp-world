@@ -65,7 +65,70 @@ function diagnosticPreprocess(source){
  if(stack.length)throw Error('Unclosed GLSL conditional');
  return lines.join('\n');
 }
+/** ANGLE's Vulkan translation is a textual SPIR-V word dump, not GLSL. */
+function spirvSamplers(source){
+ const text=String(source??''),start=text.search(/\b0x07230203\b/i);if(start<0)return null;
+ const words=[...text.slice(start).matchAll(/\b0x([\da-f]{8})\b/ig)].map(m=>Number.parseInt(m[1],16)>>>0);
+ if(words.length<5||words[4]!==0||words[3]<1)throw Error('Invalid SPIR-V header');
+ const types=new Map(),constants=new Map(),variables=[],names=new Map(),decorations=new Map();
+ const nameOf=words=>{const bytes=[];for(const word of words)for(let shift=0;shift<32;shift+=8){const byte=(word>>>shift)&255;if(!byte)return new TextDecoder().decode(new Uint8Array(bytes));bytes.push(byte);}throw Error('Unterminated SPIR-V name');};
+ for(let at=5;at<words.length;){
+  const length=words[at]>>>16,op=words[at]&65535;
+  if(length<1||at+length>words.length)throw Error('Invalid SPIR-V instruction at word '+at);
+  const a=words.slice(at+1,at+length);
+  if([21,25,26,27,28,29,32].includes(op)){
+   const minimum={21:3,25:8,26:1,27:2,28:3,29:2,32:3}[op];
+   if(a.length<minimum)throw Error('Incomplete SPIR-V type '+op);
+   types.set(a[0],{op,args:a.slice(1)});
+  }else if(op===43||op===50){
+   if(a.length<3)throw Error('Incomplete SPIR-V constant');
+   constants.set(a[1],{type:a[0],words:a.slice(2)});
+  }else if(op===59){
+   if(a.length<3)throw Error('Incomplete SPIR-V variable');
+   variables.push({type:a[0],id:a[1],storage:a[2]});
+  }else if(op===5){
+   if(a.length<2)throw Error('Incomplete SPIR-V name');
+   names.set(a[0],nameOf(a.slice(1)));
+  }else if(op===71&&(a[1]===33||a[1]===34)){
+   if(a.length!==3)throw Error('Incomplete SPIR-V descriptor decoration');
+   const row=decorations.get(a[0])??{};row[a[1]===33?'binding':'descriptorSet']=a[2];decorations.set(a[0],row);
+  }
+  at+=length;
+ }
+ const arrayLength=id=>{
+  const c=constants.get(id),type=c&&types.get(c.type);
+  if(!c||type?.op!==21||![32,64].includes(type.args[0]))throw Error('Unknown SPIR-V descriptor array length '+id);
+  const value=c.words[0]+(type.args[0]===64?(c.words[1]??0)*4294967296:0);
+  if(!Number.isSafeInteger(value)||value<1||type.args[1]===1&&(c.words.at(-1)&0x80000000)!==0)throw Error('Invalid SPIR-V descriptor array length '+id);
+  return value;
+ };
+ const descriptorCount=(id,seen=new Set())=>{
+  if(seen.has(id))throw Error('Cyclic SPIR-V descriptor type '+id);
+  const t=types.get(id);if(!t)return 0;seen.add(id);
+  if(t.op===32)return descriptorCount(t.args[1],seen);
+  if(t.op===28){const count=descriptorCount(t.args[0],seen),size=count?count*arrayLength(t.args[1]):0;if(!Number.isSafeInteger(size))throw Error('SPIR-V descriptor array is too large');return size;}
+  if(t.op===29){if(descriptorCount(t.args[0],seen))throw Error('Unbounded SPIR-V descriptor array');return 0;}
+  if(t.op===27){const image=types.get(t.args[0]);if(image?.op!==25)throw Error('Unknown SPIR-V sampled image type');return 1;}
+  if(t.op===25){if(t.args[5]===1)return 1;if(t.args[5]===2)return 0;throw Error('Unknown SPIR-V image sampling mode');}
+  return 0; // Separate sampler objects and storage resources are not image bindings.
+ };
+ const result=[],bindings=new Map();
+ for(const v of variables){
+  if(v.storage!==0)continue; // UniformConstant is the sampled-resource storage class.
+  const size=descriptorCount(v.type);if(!size)continue;
+  const d=decorations.get(v.id)??{},name=names.get(v.id)??'spirv:'+v.id;
+  const row={name,size,...d,variableId:v.id};
+  if(d.binding!==undefined&&d.descriptorSet!==undefined){
+   const key=d.descriptorSet+':'+d.binding,prior=bindings.get(key);
+   if(prior){if(prior.size!==size)throw Error('Conflicting SPIR-V descriptor binding '+key);continue;}
+   bindings.set(key,row);
+  }
+  result.push(row);
+ }
+ return result;
+}
 function diagnosticSamplers(source){
+ const spirv=spirvSamplers(source);if(spirv)return spirv;
  // MSL entry-point texture attributes enumerate the translated active bindings.
  const metal=[...String(source).matchAll(/\b(?:depth|texture)(?:1d|2d|3d|cube)(?:_array)?\s*<[^>]+>[^;{}\n]*?\[\[texture\((\d+)\)\]\]/g)];
  if(metal.length||String(source).includes('#include <metal_stdlib>'))return [...new Set(metal.map(m=>m[1]))].map(name=>({name,size:1}));
