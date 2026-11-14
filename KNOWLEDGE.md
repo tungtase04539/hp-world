@@ -1,3 +1,7 @@
+## 2026-11-14 NQOD2FUFFU — khăn vai cử nhân dự phòng
+
+- Kiểm GPU thật phải mặc `cn` qua `createNqUniform` trên N1 fallback và dùng factory regalia thật; kiểm cả Lambert/T1 và Standard/T3, hai giới, trước/sau ở 390×844 DPR3 (PNG 1170×2532). N1 không tải được thân vẫn gắn mũ qua `setNqExtras`.
+- Dải cũ rộng xuống ngực/tay; Vector4 mới có nửa rộng .13h, đáy .79h, cao .055h, feather .30 lần chiều cao dải. Giữ smoothstep, mặt nạ vải và màu #7a1e2a. Regression lấy biểu thức coverage từ shader thật, kiểm vị trí ngực/vai/cổ, chuyển tiếp mép và mặt nạ, chạy plain/preload; đỏ với shader base ghim. Bằng chứng và ảnh: `docs/NQOD2FUFFU_REPORT.md` và jobs-out/NQOD2FUFFU.
 ## 2026-11-14 CIFIX87 — kết thúc ngoại lệ tạm RG4c
 
 - RG4c TASK 2/6(a) chủ đích chuyển cả ba sink effect-word sang UiText và xóa ba diagnostic `Unresolved binding word`. Meta-test TXP2bFUFU còn đòi đúng ba diagnostic trên nguồn hiện tại nên đỏ `0 !== 3`; báo cáo TXP2bFUFU đã yêu cầu gỡ ngoại lệ khi RG4c được gộp. Census/release nay đòi không có lỗi, không giữ allow-list đã hết hạn.
