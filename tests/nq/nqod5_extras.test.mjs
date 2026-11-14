@@ -106,6 +106,20 @@ test('prefix renaming never mistakes Chair Sit Idle for Idle; locomotion holds H
   assert.deepEqual([...result[0].tracks[0].values],[1,2,3,1,5,3]);assert.deepEqual([...input[0].tracks[0].values],[1,2,3,4,5,6]);
 });
 
+test('NQOD5FUFU regression: female mortarboard retains a broad square overhang around the unchanged crown',()=>{
+  for(const tier of [1,3]) {
+    const geometry=nqExtrasGeometry(tier,true).cap,cap=geometry.attributes.position,half=boardHalfSide({getObjectByName:()=>({geometry})});
+    assert.ok(half*2>=.215-1e-8&&half*2<=.225+1e-8,`female board side ${half*200} cm must read as a mortarboard`);
+    const corners=new Set();for(let i=0;i<36;i++){
+      assert.ok(Math.abs(Math.abs(cap.getX(i))-half)<1e-8&&Math.abs(Math.abs(cap.getZ(i))-half)<1e-8,'all four board edges form a square');
+      corners.add([cap.getX(i).toFixed(5),cap.getZ(i).toFixed(5)].join(','));
+    }
+    assert.equal(corners.size,4,'the board keeps all four square corners');
+    const crown=nqExtrasGeometry(tier).cap.attributes.position;
+    for(let i=36;i<cap.count-6;i++)if(cap.getY(i)<=0)for(const axis of ['getX','getY','getZ'])assert.equal(cap[axis](i),crown[axis](i),'the crown must not grow with the board');
+  }
+});
+
 test('headless, unknown lists and procedural lower-case head dispose without side effects',()=>{
   const group=new T.Group(),ctl=attachNqExtras({group},['unknown']);assert.deepEqual(ctl.status(),{attached:false});ctl.update(.1);ctl.dispose();ctl.dispose();assert.equal(group.children.length,0);
   const body=makeHumanoid(),before=count(body.group),cap=attachNqExtras(body,['cap']);assert.equal(cap.status().attached,true);
@@ -217,8 +231,9 @@ for(const entry of entries)test(`Meshy ${entry.key}/${entry.gender}: cap crown, 
   for(const name of NQ_MESHY_CLIPS){
     currentClip=name;const stats={penetrationPercent:0,bowSinkMm:0,bowFloatMm:0};row.byClip[name]=stats;
     mixer.stopAllAction();const clip=T.AnimationClip.findByName(source.animations,name);assert.ok(clip);mixer.clipAction(clip).play();
-    const clearanceGate=entry.key==='nq_cn'&&entry.gender==='female'&&(name==='Wave'||name==='Phone');
-    const fractions=clearanceGate?Array.from({length:201},(_,i)=>i/200):[0,.2,.4,.6,.8,.99];
+    const clearanceGate=['nq_cn','nq_hs'].includes(entry.key)&&entry.gender==='female'&&(name==='Wave'||name==='Phone');
+    // The summer Wave minimum falls at 40.3%, between the former 0.5% steps.
+    const fractions=clearanceGate?Array.from({length:1001},(_,i)=>i/1000):[0,.2,.4,.6,.8,.99];
     for(const fraction of fractions){
       mixer.setTime(clip.duration*fraction);group.updateMatrixWorld(true);ctl.update(1/30);group.updateMatrixWorld(true);
       inverse.copy(cap.matrixWorld).invert();let inside=0,above=0;
@@ -252,7 +267,7 @@ for(const entry of entries)test(`Meshy ${entry.key}/${entry.gender}: cap crown, 
   ctl.dispose();assert.equal(count(group),before);mixer.stopAllAction();mixer.uncacheRoot(root);disposeSource(source);
   assert.ok(row.penetrationPercent<=1,`cap penetration ${row.penetrationPercent}%`);assert.ok(row.idleLevelDegrees<=12,`Idle cap tilt ${row.idleLevelDegrees} degrees`);
   assert.ok(row.bowSinkMm<=6,`bow sink ${row.bowSinkMm} mm`);assert.ok(row.bowFloatMm<=12,`bow float ${row.bowFloatMm} mm`);
-  if(entry.key==='nq_cn'&&entry.gender==='female')for(const name of ['Wave','Phone'])assert.ok(row.byClip[name].handClearanceCm>=1,`${name} cap clearance ${row.byClip[name].handClearanceCm} cm`);
+  if(['nq_cn','nq_hs'].includes(entry.key)&&entry.gender==='female')for(const name of ['Wave','Phone'])assert.ok(row.byClip[name].handClearanceCm>=1,`${name} cap clearance ${row.byClip[name].handClearanceCm} cm`);
 });
 
 test('staged rig swaps restore cap after helmet; shared resources survive wearer disposal',{skip},async()=>{
