@@ -28,7 +28,7 @@ function makePatch(layout,sunIndex,uniforms) {
   const cacheKey=`gfx4b:v1:${layout.profile}:${sunIndex}:${n}:${dynamic?1:0}`;
   const original='getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] )';
   // The single permitted chunk expansion changes ONLY this shadow expression.
-  const chunk=n?replaceOne(ShaderChunk.lights_fragment_begin,original,`( UNROLLED_LOOP_INDEX == gfx4b_SUN_INDEX ? gfx4b_shadow() : ${original} )`):null;
+  const chunk=n?replaceOne(ShaderChunk.lights_fragment_begin,original,`\n#if UNROLLED_LOOP_INDEX == gfx4b_SUN_INDEX\ngfx4b_shadow()\n#else\n${original}\n#endif\n`):null;
   // PROVISIONAL (XB10/XH1): stratified golden-angle disk / fixed spatial hash.
   const taps=({T3:12,T2:8,T2M:4})[layout.profile]??0;
   const pars=n?/* glsl */`

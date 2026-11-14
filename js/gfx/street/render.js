@@ -44,9 +44,9 @@ export async function streetTexManifest(options,shared){
  return (await shared.loadMaterialInputs()).texManifest??null;
 }
 
-// Fourteen existing atlas pages share one geometry/material submission. Textures
-// keep their authored resolution; 14 samplers leave two of WebGL2's minimum
-// 16 units free. Lettering receives no shadow/environment maps.
+// Fourteen existing atlas pages share one geometry/material submission and one
+// array sampler. Lit lettering also receives XB4 patches, so page samplers must
+// leave room for those patches on devices with sixteen fragment units.
 const SIGN_PAGE_BATCH=14;
 export const streetSignBatch = page => Math.floor(page / SIGN_PAGE_BATCH);
 export function streetSignChunks(signs,profile,options={}){
@@ -82,33 +82,68 @@ export function streetSignChunks(signs,profile,options={}){
  }
  flush();return {chunks,entries,pages:offset,textureBytes:offset*size*size*4};
 }
-function letteringMaterial(texture,night){
- const m=new THREE.MeshLambertMaterial({map:texture,side:THREE.DoubleSide,color:0xffffff});
- m.userData.streetMaps=Array.from({length:SIGN_PAGE_BATCH},()=>({value:texture}));
-   m.customProgramCacheKey=()=> 'street-owned-lettering/batch14-v1';
+export function createStreetPageArray(textures){
+ const first=textures[0],image=first?.image,w=image?.width,h=image?.height;
+ if(!w||!h||!textures.length||textures.length>SIGN_PAGE_BATCH||(first.format!==undefined&&first.format!==THREE.RGBAFormat)||(first.type!==undefined&&first.type!==THREE.UnsignedByteType)||textures.some(t=>t.image?.width!==w||t.image?.height!==h||t.format!==first.format||t.type!==first.type||t.colorSpace!==first.colorSpace))throw Error('Street array pages must share RGBA8 size and format');
+ const array=new THREE.DataArrayTexture(new Uint8Array(w*h*textures.length*4),w,h,textures.length);
+ array.format=THREE.RGBAFormat;array.type=THREE.UnsignedByteType;array.colorSpace=first.colorSpace??THREE.SRGBColorSpace;
+ array.minFilter=first.minFilter??THREE.LinearFilter;array.magFilter=first.magFilter??THREE.LinearFilter;array.generateMipmaps=false;array.flipY=false;array.unpackAlignment=1;
+ array.userData.streetPages={textures,versions:textures.map(()=>-1),images:textures.map(()=>null)};
+ // The canvases retain the authoritative pixels. Release only the staging
+ // bytes after upload; the next edit/restore repacks the changed layers.
+ array.onUpdate=()=>{array.image.data=null;};
+ syncStreetPageArray(array);return array;
+}
+export function syncStreetPageArray(array,renderer){
+ const {textures,versions,images}=array.userData.streetPages,{width:w,height:h,depth}=array.image;
+ const restore=!!renderer?.properties&&!renderer.properties.get(array).__webglTexture;
+ const changed=textures.map((t,i)=>restore||(t.version??0)!==versions[i]||t.image!==images[i]);
+ if(!changed.some(Boolean))return;
+ array.image.data??=new Uint8Array(w*h*depth*4);
+ for(let layer=0;layer<depth;layer++)if(changed[layer]){
+  const t=textures[layer],image=t.image,context=image.getContext?.('2d'),pixels=image.data??context?.getImageData?.(0,0,w,h)?.data;
+  if(pixels){if(pixels.length!==w*h*4)throw Error('Street array requires RGBA8 pages');for(let y=0;y<h;y++)array.image.data.set(pixels.subarray(y*w*4,(y+1)*w*4),(layer*h+(t.flipY?h-y-1:y))*w*4);}
+  else if(t.isTexture)throw Error('Street array page pixels unavailable');
+  // A metadata-only canvas double has no raster bytes and is never GPU proof.
+  versions[layer]=t.version??0;images[layer]=image;array.addLayerUpdate(layer);
+ }
+ array.needsUpdate=true;
+}
+function bindStreetMaterialPages(material,textures){
+ if(!material.userData.streetPageUniform)return;
+ const old=material.userData.streetArray,previous=old.userData.streetPages.textures;
+ if(previous.length===textures.length&&previous.every((t,i)=>t===textures[i]))return;
+ const shared=material.userData.streetPlaceholderArray,array=textures.length===1&&textures[0]===shared?.userData.streetPages.textures[0]?shared:createStreetPageArray(textures);
+ material.userData.streetArray=array;material.userData.streetPageUniform.value=array;if(old!==shared)old.dispose();
+}
+function letteringMaterial(pages,night,placeholderArray){
+ const textures=Array.isArray(pages)?pages:[pages],texture=textures[0],array=placeholderArray??createStreetPageArray(textures),m=new THREE.MeshLambertMaterial({map:texture,side:THREE.DoubleSide,color:0xffffff});
+ m.userData.streetMaps=Array.from({length:SIGN_PAGE_BATCH},(_,i)=>({value:textures[i]??texture}));m.userData.streetArray=array;m.userData.streetPlaceholderArray=placeholderArray;m.userData.streetPageUniform={value:array};
+ m.onBeforeRender=renderer=>syncStreetPageArray(m.userData.streetArray,renderer);m.addEventListener('dispose',()=>{if(m.userData.streetArray!==placeholderArray)m.userData.streetArray.dispose();});
+   m.customProgramCacheKey=()=> 'street-owned-lettering/array14-v1';
    m.onBeforeCompile=shader=>{
-    shader.uniforms.streetNight=night;for(let i=1;i<SIGN_PAGE_BATCH;i++)shader.uniforms['streetMap'+i]=m.userData.streetMaps[i];
+    shader.uniforms.streetNight=night;shader.uniforms.streetPages=m.userData.streetPageUniform;
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float streetGlow; attribute vec2 streetRect; attribute float streetPage; varying float vStreetGlow; varying vec2 vStreetRect; varying float vStreetPage;')
      .replace('#include <begin_vertex>','#include <begin_vertex>\nvStreetGlow=streetGlow; vStreetRect=streetRect; vStreetPage=streetPage;');
-    const samplers=Array.from({length:SIGN_PAGE_BATCH-1},(_,i)=>'uniform sampler2D streetMap'+(i+1)+';').join('\n');
-    const branches=Array.from({length:SIGN_PAGE_BATCH-1},(_,i)=>`if(vStreetPage < ${i+1}.5) return texture2D(streetMap${i+1},p);`).join('\n');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float streetNight; varying float vStreetGlow; varying vec2 vStreetRect; varying float vStreetPage;')
-     .replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+samplers+'\nvec4 streetRead(vec2 p){if(vStreetPage<0.5)return texture2D(map,p);'+branches+'return texture2D(map,p);}')
+     .replace('#include <map_pars_fragment>','#include <map_pars_fragment>\nuniform highp sampler2DArray streetPages;\nvec4 streetRead(vec2 p){return texture(streetPages,vec3(p,vStreetPage));}')
      .replace('#include <map_fragment>','vec2 streetUv=vMapUv; if(!gl_FrontFacing)streetUv.x=vStreetRect.x+vStreetRect.y-streetUv.x; vec4 streetInk=streetRead(streetUv); diffuseColor *= streetInk;')
      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += streetInk.rgb*vStreetGlow*streetNight;');
    };
  return m;
 }
 export function buildBatchedStreetSigns(plan,options={}){
- const layout=streetSignChunks(plan.signs,plan.profile,options),children=[],meshes=[],owned=[],byId=new Map(),night=options.night??{value:0};
+ const layout=streetSignChunks(plan.signs,plan.profile,options),children=[],meshes=[],owned=[],warmRemovers=[],byId=new Map(),night=options.night??{value:0},arrayMode=!options.materials||options.materials.every(m=>m.userData.streetPageUniform);
  const prefix=options.id??'street.batched.'+(++serial);let disposed=false;
  // Each factory retains its four-page admission; the composition budget below
  // includes every child, source buffer and combined buffer.
  try{for(const [i,chunk]of layout.chunks.entries()){
-  const child=buildStreetSigns({...plan,signs:chunk.signs},{...options,autoSchedule:options.serialPaint?false:options.autoSchedule,id:prefix+'.atlas'+i});children.push(child);
+  // Source canvases paint normally, but the composed array owns their GPU
+  // upload and warm registration. Avoid allocating a second GPU page set.
+  const child=buildStreetSigns({...plan,signs:chunk.signs},{...options,...(arrayMode?{upload:options.upload??(()=>{}),registerWarm:()=>()=>{}}:{}),autoSchedule:options.serialPaint?false:options.autoSchedule,id:prefix+'.atlas'+i});children.push(child);
   for(const s of chunk.signs)byId.set(s.id,{child,offset:chunk.offset});
  }}catch(e){for(const c of children)c.dispose();throw e;}
- function dispose(){if(disposed)return;disposed=true;for(const m of owned){disposeStreetGeometry(m);if(!options.materials)m.material.dispose();}for(const c of children)c.dispose();meshes.length=0;}
+ function dispose(){if(disposed)return;disposed=true;for(const remove of warmRemovers)remove();for(const m of owned){disposeStreetGeometry(m);if(!options.materials)m.material.dispose();}for(const c of children)c.dispose();meshes.length=0;}
  function compose(){
   if(disposed)throw Error('Stale batched signs');
   const pages=[];for(let i=0;i<children.length;i++)for(const m of children[i].meshes){const page=layout.chunks[i].offset+Number(m.name.split('-').at(-1));pages[page]=m;}
@@ -117,9 +152,11 @@ export function buildBatchedStreetSigns(plan,options={}){
    const capacity=plan.signs.filter(sign=>['near','card'].some(kind=>streetSignBatch(layout.entries.get(sign.id+'|'+kind))===streetSignBatch(start))).length*6,g=new THREE.BufferGeometry();
    for(const [name,a]of Object.entries(sources[0].geometry.attributes))g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(capacity*a.itemSize),a.itemSize));
    g.setAttribute('streetPage',new THREE.BufferAttribute(new Float32Array(capacity),1));
-   const m=options.materials?.[streetSignBatch(start)]??letteringMaterial(sources[0].material.map,night);
+   const m=options.materials?.[streetSignBatch(start)]??letteringMaterial(sources.map(s=>s.material.map),night);
    m.map=sources[0].material.map;for(let i=0;i<SIGN_PAGE_BATCH;i++)m.userData.streetMaps[i].value=(sources[i]??sources[0]).material.map;
+   bindStreetMaterialPages(m,sources.map(s=>s.material.map));
    const mesh=new THREE.Mesh(g,m);mesh.name='street-sign-faces-'+streetSignBatch(start);mesh.frustumCulled=false;mesh.userData={...sources[0].userData};mesh.visible=false;g.setDrawRange(0,0);meshes.push(mesh);owned.push(mesh);
+   if(arrayMode){options.renderer?.initTexture?.(m.userData.streetArray);if(!options.materials){const remove=(options.registerWarm??registerWarm)({id:prefix+'.batch'+streetSignBatch(start),material:m,object:mesh,targets:['scene'],profiles:[plan.profile]});if(typeof remove==='function')warmRemovers.push(remove);}}
   }
  }
  let ready;
@@ -128,7 +165,9 @@ export function buildBatchedStreetSigns(plan,options={}){
   update(camera,view={}){if(view.night!==undefined)night.value=view.night;if(!options.serialPaint)for(const c of children)c.update(camera,view);},
   frameStats(){const rows=children.map(c=>c.frameStats()),out={};for(const row of rows)for(const [k,v]of Object.entries(row))if(typeof v==='number')out[k]=(out[k]??0)+v;
    const buffers=owned.reduce((n,m)=>n+bytes(m.geometry),0);out.sourceBufferBytes=out.bufferBytes??0;out.bufferBytes=(out.bufferBytes??0)+buffers;
-   out.cpuBackingBytes=(out.cpuBackingBytes??0)+buffers;out.gpuBytes=(out.gpuBytes??0)+buffers;out.callsMain=meshes.filter(m=>m.visible).length;return out;},dispose};
+   const arrays=[...new Set(owned.map(m=>m.material.userData.streetArray).filter(Boolean))],staging=arrays.reduce((n,t)=>n+(t.image.data?.byteLength??0),0),extraGpu=options.upload?arrays.reduce((n,t)=>n+t.image.width*t.image.height*t.image.depth*4,0):0;
+   out.arrayStagingBytes=staging;out.cpuBytes=(out.cpuBytes??0)+staging;out.textureBytes=(out.textureBytes??0)+extraGpu;
+   out.cpuBackingBytes=(out.cpuBackingBytes??0)+buffers+staging;out.gpuBytes=(out.gpuBytes??0)+buffers+extraGpu;out.residentBytes=out.cpuBackingBytes+out.gpuBytes;if(arrayMode)out.warmRegistrations=warmRemovers.length;out.callsMain=meshes.filter(m=>m.visible).length;return out;},dispose};
  if(options.placeholders)compose();
  const painting=options.serialPaint?(async()=>{
   for(const child of children){
@@ -265,6 +304,7 @@ export function buildStreetVisuals(plan,options={}){
   for(const material of local.ownedMaterials)material.dispose();local.ownedMaterials.length=0;
   for(const mesh of local.variants??[])disposeStreetGeometry(mesh);
   local.placeholder?.dispose();if(local.placeholder)local.placeholder.image.data=null;
+  local.placeholderArray?.dispose();
   if(local.lease)local.library.release(local.lease);local.lease=null;
   if(current===local){current=null;meshes.length=0;last=null;}
  }
@@ -282,7 +322,7 @@ export function buildStreetVisuals(plan,options={}){
   }
  }
  function resetSignMaterials(local){
-  for(const material of local.signMaterials??[]){material.map=local.placeholder;for(const binding of material.userData.streetMaps)binding.value=local.placeholder;}
+  for(const material of local.signMaterials??[]){material.map=local.placeholder;for(const binding of material.userData.streetMaps)binding.value=local.placeholder;bindStreetMaterialPages(material,[local.placeholder]);}
  }
  function publishMeshes(local){
   if(local.closed||current!==local)return;
@@ -310,10 +350,11 @@ export function buildStreetVisuals(plan,options={}){
   }
   if(local.signPlan?.signs.length){
    local.placeholder=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);local.placeholder.colorSpace=THREE.SRGBColorSpace;local.placeholder.needsUpdate=true;
+   local.placeholderArray=createStreetPageArray([local.placeholder]);local.placeholderArray.image.data=local.placeholder.image.data;
    const pageSize=['T0','T1'].includes(profile)?512:STREET_SIGN_SYSTEM.lettering.atlas.page_px;
    const count=Math.ceil(budgetFor(profile).gfx2TexMiB*1048576*.85/(pageSize*pageSize*4*SIGN_PAGE_BATCH));
    for(let i=0;i<count;i++){
-    const material=letteringMaterial(local.placeholder,local.signNight),geometry=new THREE.BufferGeometry();
+    const material=letteringMaterial(local.placeholder,local.signNight,local.placeholderArray),geometry=new THREE.BufferGeometry();
     for(const [name,size]of [['position',3],['normal',3],['uv',2],['streetRect',2],['streetGlow',1],['streetPage',1]])geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(0),size));
     local.signMaterials.push(material);local.ownedMaterials.push(material);local.variants.push(new THREE.Mesh(geometry,material));
    }

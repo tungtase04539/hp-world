@@ -1,0 +1,232 @@
+// Offline sampler inventory. Importing this module never starts a server or GPU.
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+
+const ROOT=fileURLToPath(new URL('../../',import.meta.url));
+const sha=s=>createHash('sha256').update(s).digest('hex');
+/** Three's expanded GLSL still contains light loops and conditional branches. */
+export function preprocessGlsl(source){
+ const macros=new Map(),stack=[];let active=true;
+ const expand=text=>{for(let i=0;i<20;i++){const next=text.replace(/\b[A-Za-z_]\w*\b/g,id=>macros.get(id)??id);if(next===text)return text;text=next;}return text;};
+ const expression=text=>{text=text.replace(/defined\s*\(\s*(\w+)\s*\)|defined\s+(\w+)/g,(_,a,b)=>macros.has(a??b)?'1':'0');text=expand(text).replace(/\b[A-Za-z_]\w*\b/g,'0');if(!/^[\d\s()+\-*/%<>=!&|~^?:.]+$/.test(text))throw Error('Unsupported GLSL condition '+text);return !!Function('return Number('+text+')')();};
+ // Match r186's unroll_loop implementation; light numbers are expanded first.
+ source=source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,'');
+ const lines=[];
+ for(const line of source.split('\n')){
+  const directive=/^\s*#\s*(\w+)\s*(.*)$/.exec(line);
+  if(!directive){if(active)lines.push(expand(line));continue;}
+  const [,op,arg]=directive;
+  if(['if','ifdef','ifndef'].includes(op)){const yes=op==='if'?active&&expression(arg):op==='ifdef'?macros.has(arg.trim()):!macros.has(arg.trim());stack.push({parent:active,taken:!!yes});active=active&&!!yes;}
+  else if(op==='elif'){const top=stack.at(-1);if(!top)throw Error('Unmatched #elif');active=top.parent&&!top.taken&&expression(arg);top.taken||=active;}
+  else if(op==='else'){const top=stack.at(-1);if(!top)throw Error('Unmatched #else');active=top.parent&&!top.taken;top.taken=true;}
+  else if(op==='endif'){const top=stack.pop();if(!top)throw Error('Unmatched #endif');active=top.parent;}
+  else if(active&&op==='define'){const m=/^(\w+)(\s+.*)?$/.exec(arg);if(m)macros.set(m[1],m[2]?.trim()||'1');}
+  else if(active&&op==='undef')macros.delete(arg.trim());
+  else if(active&&op==='pragma')lines.push('#pragma '+arg);
+ }
+ if(stack.length)throw Error('Unclosed GLSL conditional');
+ return lines.join('\n');
+}
+export function stageSamplers(source){
+ // MSL entry-point texture attributes enumerate the translated active bindings.
+ const metal=[...String(source).matchAll(/\b(?:depth|texture)(?:1d|2d|3d|cube)(?:_array)?\s*<[^>]+>[^;{}\n]*?\[\[texture\((\d+)\)\]\]/g)];
+ if(metal.length||String(source).includes('#include <metal_stdlib>'))return [...new Set(metal.map(m=>m[1]))].map(name=>({name,size:1}));
+ const hlsl=[...String(source).matchAll(/\bTexture(?:1D|2D|3D|Cube)(?:Array)?(?:\s*<[^>]+>)?\s+\w+\s*(?:\[\s*(\d+)\s*\])?\s*:\s*register\(\s*t(\d+)\s*\)/g)];
+ if(hlsl.length)return hlsl.map(m=>({name:'t'+m[2],size:Number(m[1]??1)}));
+ let text=String(source??'');
+ // Preprocess twice: Three unrolls before GLSL #if evaluation. Numeric light
+ // defines are read here only to expand the loop bounds before that pass.
+ const numbers=new Map([...text.matchAll(/^\s*#define\s+(\w+)\s+(\d+)\s*$/gm)].map(m=>[m[1],m[2]]));
+ text=text.replace(/#pragma unroll_loop_start\s+for\s*\(\s*int i\s*=\s*(\w+)\s*;\s*i\s*<\s*(\w+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s*#pragma unroll_loop_end/g,(_,start,end,body)=>{
+  const bounds=start+'..'+end;start=Number(numbers.get(start)??start);end=Number(numbers.get(end)??end);if(!Number.isInteger(start)||!Number.isInteger(end)||end>100)throw Error('Unknown unroll bound '+bounds);
+  return Array.from({length:Math.max(0,end-start)},(_,n)=>body.replace(/\[\s*i\s*\]/g,'[ '+(start+n)+' ]').replaceAll('UNROLLED_LOOP_INDEX',String(start+n))).join('\n');
+ });
+ text=preprocessGlsl(text);
+ // ANGLE folds numeric ternaries before allocating samplers. Resolve the same
+ // constant expressions after light unrolling and macro expansion, including
+ // the old sun-shadow expression used by the pinned-base control.
+ const condition=/\(\s*(-?\d+)\s*(==|!=|<=|>=|<|>)\s*(-?\d+)\s*\?/g;
+ for(let match; (match=condition.exec(text));){
+  let depth=1,nested=0,colon=-1,end=match.index+match[0].length;
+  for(;end<text.length;end++){const c=text[end];if(c==='(')depth++;else if(c===')'&&--depth===0)break;else if(depth===1&&c==='?')nested++;else if(depth===1&&c===':'){if(nested)nested--;else if(colon<0)colon=end;}}
+  if(colon<0||depth!==0)continue;
+  const a=Number(match[1]),b=Number(match[3]),yes=({ '==':a===b,'!=':a!==b,'<=':a<=b,'>=':a>=b,'<':a<b,'>':a>b })[match[2]],branch=yes?text.slice(match.index+match[0].length,colon):text.slice(colon+1,end);
+  text=text.slice(0,match.index)+'('+branch+')'+text.slice(end+1);condition.lastIndex=0;
+ }
+ const functions=new Map();
+ const pattern=/\b(?:void|bool|float|int|uint|[biu]?vec[234]|mat[234]|[A-Z]\w*)\s+(\w+)\s*\([^;{}]*\)\s*\{/g;
+ for(const match of text.matchAll(pattern)){let end=match.index+match[0].length,depth=1;for(;end<text.length&&depth;end++){if(text[end]==='{')depth++;else if(text[end]==='}')depth--;}const body=text.slice(match.index+match[0].length,end-1);functions.set(match[1],(functions.get(match[1])??'')+'\n'+body);}
+ if(!functions.has('main'))throw Error('Shader has no main');
+ const reached=new Set(),queue=['main'];let body='';
+ while(queue.length){const name=queue.pop();if(reached.has(name))continue;reached.add(name);const code=functions.get(name)??'';body+='\n'+code;for(const call of code.matchAll(/\b(\w+)\s*\(/g))if(functions.has(call[1])&&!reached.has(call[1]))queue.push(call[1]);}
+ const samplers=[];
+ for(const declaration of text.matchAll(/\buniform\s+(?:(?:lowp|mediump|highp)\s+)?[iu]?sampler\w+\s+([^;]+);/g))for(const item of declaration[1].split(',')){
+  const m=/^\s*(\w+)\s*(?:\[\s*(\d+)\s*\])?\s*$/.exec(item);if(!m)throw Error('Unsupported sampler declaration '+item);
+  if(new RegExp('\\b'+m[1]+'\\b').test(body))samplers.push({name:m[1],size:Number(m[2]??1)});
+ }
+ return samplers;
+}
+/** Counts translated stage bindings (Metal and GLSL); accepts a stage pair. */
+export function countStages(glsl){
+ const count=source=>stageSamplers(source).reduce((n,u)=>n+u.size,0);
+ if(typeof glsl==='string')return count(glsl);
+ const vertex=count(glsl?.vertex),fragment=count(glsl?.fragment);
+ return {vertex,fragment,combined:vertex+fragment};
+}
+/** ANGLE's HLSL texture registers are not WebGL sampler-unit counts. */
+export function samplerBackendPass({gpu='metal',renderer='',programs=[],caps={},kitsError=null}={}){
+ if(kitsError!==null||!programs.length||!programs.every(p=>p.linked===true))return false;
+ if(gpu==='d3d11'||/D3D11|Direct3D11|ANGLE.*D3D/i.test(renderer))return true;
+ return programs.every(p=>!p.translationCountError&&[['vertex','vert'],['fragment','frag'],['combined','combined']].every(([stage,cap])=>Number.isInteger(p.counts?.[stage])&&p.counts[stage]>=0&&Number.isInteger(caps[cap])&&caps[cap]>=0&&p.counts[stage]<=caps[cap]));
+}
+/** Published cells must contain live replacement buildings, not just legacy art. */
+export function kitPublicationReady(kits){
+ if(kits?.on!==true||kits.ready!==true||kits.error!==null)return false;
+ const positive=field=>['lod0','lod1','lod2'].some(lod=>Number.isInteger(kits[field]?.[lod])&&kits[field][lod]>0);
+ return positive('cells')&&positive('buildings');
+}
+
+function gpuMatches(gpu,renderer){
+ return gpu==='swiftshader'?/SwiftShader/i.test(renderer):gpu==='metal'?/ANGLE.*Metal.*Apple|ANGLE.*Apple.*Metal/i.test(renderer):/NVIDIA|4060/i.test(renderer)&&/D3D11|Direct3D11/i.test(renderer);
+}
+function requireD3dRenderer(gpu,renderer){
+ if(gpu==='d3d11'&&!gpuMatches(gpu,renderer))throw Object.assign(Error('NO-GO: wrong GPU '+renderer),{code:'GSAMP_WRONG_GPU'});
+}
+
+export async function runSamplerProbe({out,profiles=['T3','T2','T2M','T1','T0'],gfx2='sky,light,weather,water,lod,kits',base=ROOT,views=['c8','aerial','street'],kitBanks,gpu='metal',lease,sharedBrowser,initScripts=[],urlParams={},onContext,onReady}={}){
+ if(!out)throw Error('--out required');
+ if(!['metal','d3d11','swiftshader'].includes(gpu))throw Error('unsupported GPU');
+ if(kitBanks!==undefined&&![1,2,4].includes(Number(kitBanks)))throw Error('kitBanks must be 4, 2 or 1');
+ if(gpu==='d3d11'&&process.env.HPW_GPU!=='dgpu')throw Error('d3d11 requires HPW_GPU=dgpu');
+ out=path.resolve(out);base=path.resolve(base);fs.mkdirSync(out,{recursive:true});
+ const imp=rel=>import(pathToFileURL(path.join(ROOT,rel)).href);
+ const [{createRb1Server,markSplitNavigation},{createAssetFallback,waitForRendererOrBootFailure},{parseGlbPartBytes},{acquireGpu,gpuChromeArgs},{PW_URL},{canvasScreenshot},{pixelStats}]=await Promise.all([
+  imp('tools/qa/mac/rb1_gpu.mjs'),imp('tools/qa/mac/ring_env_probe.mjs'),imp('tools/asset_urls.mjs'),imp('tools/qa/gpulock.mjs'),imp('tools/qa/pw.mjs'),imp('tools/qa/gfx/clip.mjs'),imp('tools/qa/gfx/png.mjs')]);
+ const {chromium}=await import(PW_URL),git=args=>execFileSync('git',args,{cwd:base,timeout:60000,maxBuffer:256*1048576,env:{...process.env,GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'},stdio:['ignore','pipe','ignore']});
+ const pin=/export const ASSETS_SHA = '([a-f0-9]{40})'/.exec(fs.readFileSync(path.join(base,'js/assets.js'),'utf8'))[1];
+ const partBytes=parseGlbPartBytes(fs.readFileSync(path.join(base,'js/glbparts.js'),'utf8')),blobs=new Map();
+ const assets=createAssetFallback({pin,partBytes,exists:r=>fs.existsSync(path.join(base,r)),readBlob(rel){if(!blobs.has(rel))blobs.set(rel,git(['cat-file','blob',pin+':'+rel]));return blobs.get(rel);}});
+ let revision=null;try{revision=git(['rev-parse','HEAD']).toString().trim();}catch{}
+ const result={schema:'hp.gfx.sampler-probe/1',base:revision,gpuMode:gpu,calibrationOnly:gpu==='swiftshader',startedAt:new Date().toISOString(),profiles:{},errors:[]};
+ const ledger=JSON.parse(fs.readFileSync(path.join(base,'docs/gfx/rb1_gpu.json'))),golden=JSON.parse(fs.readFileSync(path.join(base,'tools/qa/gfx/golden_scenes.json')));
+ let release,browser,server,context;const oldTemp=process.env.TMPDIR;
+ const save=()=>fs.writeFileSync(path.join(out,'sampler_probe.json'),JSON.stringify(result,null,2)+'\n');
+ try{
+  console.log('sampler probe: waiting for GPU lease');if(!lease)release=await acquireGpu('GSAMP sampler probe '+gpu,300000);else if(typeof lease!=='function'||!lease.lockDir)throw Error('Invalid caller GPU lease');
+  const args=[...gpuChromeArgs(),'--use-angle='+gpu,'--enable-privileged-webgl-extensions','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--no-first-run','--mute-audio'];
+  fs.mkdirSync(path.join(out,'browser-temp'),{recursive:true});process.env.TMPDIR=path.join(out,'browser-temp');
+  const executablePath=process.env.CHROME_PATH||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
+  browser=sharedBrowser??await chromium.launch({executablePath,headless:true,args,timeout:120000});
+  result.chromeVersion=browser.version();
+  const serving=await createRb1Server([],result.errors,[],base);server=serving.server;const {origin}=serving;
+  context=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:720},deviceScaleFactor:1});
+  for(const script of initScripts)await context.addInitScript(script.fn,script.arg);
+  await context.addInitScript(()=>{let s=314159;Math.random=()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296;};});
+  // Three deletes shader handles on first use. Retain the driver's translated
+  // source immediately before that deletion, including failed links.
+  await context.addInitScript(()=>{
+   const proto=WebGL2RenderingContext.prototype,remove=proto.deleteShader;
+   proto.deleteShader=function(shader){
+    this.__gsampShaderSources??=new WeakMap();
+    try{const ext=this.getExtension('WEBGL_debug_shaders');this.__gsampShaderSources.set(shader,{source:this.getShaderSource(shader)||'',translated:ext?.getTranslatedShaderSource(shader)||'',compiled:this.getShaderParameter(shader,this.COMPILE_STATUS),log:this.getShaderInfoLog(shader)||''});}catch{}
+    return remove.call(this,shader);
+   };
+  });
+  await context.route(/\/assets(?:_lite)?\//,async route=>{const asset=assets.resolve(route.request().url());if(asset)await route.fulfill({status:200,...asset});else await route.fallback();});
+  await context.route('**/*',async route=>{const u=route.request().url();if(u.startsWith(origin)||/^(data|blob):/.test(u))await route.fallback();else await route.abort();});
+  await onContext?.({context,origin,base});
+  const page=await context.newPage();let row;
+  page.on('console',m=>{if(m.type()==='error')row?.consoleErrors.push(m.text());});page.on('pageerror',e=>row?.pageErrors.push(e.stack??String(e)));
+  for(const profile of profiles){
+   row={profile,tier:null,gpu:null,chromeVersion:result.chromeVersion,kitsRequested:false,consoleErrors:[],pageErrors:[],views:[],programs:[],modules:[]};result.profiles[profile]=row;
+   const requests=new Set(),onRequest=req=>{const u=new URL(req.url());if(/\.(?:m?js)$/.test(u.pathname))requests.add(u.pathname);};page.on('request',onRequest);
+   try{
+    const url=new URL(ledger.profiles[profile].split.url);url.searchParams.set('gfx2',gfx2==='off'?'0':gfx2);url.searchParams.set('qa','1');
+    // Performance callers remove the image-only perfstatic boot option before
+    // navigation; a real-clock session cannot undo that option after startup.
+    for(const [key,value]of Object.entries(urlParams))if(value===null)url.searchParams.delete(key);else url.searchParams.set(key,String(value));
+    const selectedFlags=url.searchParams.get('gfx2')??'';row.kitsRequested=selectedFlags==='1'||selectedFlags.split(',').includes('kits');
+    if(kitBanks!==undefined)url.searchParams.set('qaKitBanks',String(kitBanks));row.url=origin+url.pathname+url.search;
+    await markSplitNavigation(page,origin);await page.goto(row.url,{waitUntil:'domcontentloaded',timeout:180000});await waitForRendererOrBootFailure(page,{timeout:180000});
+    Object.assign(row,await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu})));requireD3dRenderer(gpu,row.gpu);
+    console.log(profile+': renderer ready');
+    await page.waitForFunction(()=>window.__hp?.teleport&&!document.getElementById('startBtn')?.classList.contains('loading')||document.getElementById('bootLoopDialog')?.isConnected,null,{timeout:180000});
+    await page.evaluate(()=>{document.querySelector('#appearanceChoice button[data-gender="male"]')?.click();const s=document.getElementById('mpSolo');if(s&&!s.disabled)s.click();else document.getElementById('startBtn')?.click();});
+    await page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:180000});
+    console.log(profile+': Start complete');
+    await page.waitForFunction(()=>!window.__hp?.gfx?.kits?.on||__hp.gfx.kits.ready||__hp.gfx.kits.error,null,{timeout:120000}).catch(e=>{row.settleError=e.message;});
+    await page.evaluate(()=>window.__hp?.world?.lmProc?.done);
+    await onReady?.({page,row,origin,base});
+    for(const view of views){
+     const pose=golden.scenes.find(s=>s.id===(view==='street'?'C2':'C8'))?.cameras?.[view==='street'?'walk':'high']??golden.scenes.find(s=>s.id==='C8')?.cameras?.high;
+     await page.evaluate(async({view,pose})=>{const h=__hp;await h.world?.lmProc?.done;h.aerialOff();if(view==='aerial'){h.teleport(0,0);h.aerial(0,0,2600,4200);}else{const {LM}=await import('/js/mapdata.js');const p=LM[pose.lm],x=p[0]+pose.dx,z=p[1]+pose.dz,y=h.gh(x,z)+pose.eyeAboveGround;h.teleport(x,z,pose.yaw,pose.pitch,.1);const c=h.camera.clone();c.position.set(x,y,z);c.fov=pose.fov;c.lookAt(x+Math.sin(pose.yaw)*100,y-Math.tan(pose.pitch)*100,z+Math.cos(pose.yaw)*100);c.updateProjectionMatrix();c.updateMatrixWorld();h._aerialCam=c;}}, {view,pose});
+     if(view==='street')row.street=await page.evaluate(async()=>{const s=__hp.world?.props?.gfxStreet;if(!s)return null;let settled,error;try{settled=await s.whenSettled({timeoutMs:300000,firstReady:true});}catch(e){error=e.message;}return {settled,error,stats:s.frameStats()};});
+     if(view==='street')row.letteringFixture=await page.evaluate(async()=>{
+      const h=__hp,r=h.renderer;
+      if(r.info.programs.some(p=>p.cacheKey.includes('street-owned-lettering')))return null;
+      const plan=h.world?.props?.gfxStreet?.plan,sign=plan?.signs?.[0];
+      if(!sign)return {created:false,reason:'live street plan has no lettering descriptors'};
+      // Missing decal art can prevent the live composite from creating signs.
+      // Compile the REAL lettering factory with a real descriptor from that
+      // same live plan and the unchanged main-scene lighting. No fake GLSL.
+      const {buildBatchedStreetSigns}=await import('/js/gfx/street/render.js');
+      const owner=buildBatchedStreetSigns({profile:plan.profile,signs:[sign]},{placeholders:true,autoSchedule:false,registerWarm:()=>()=>{},id:'gsamp-lettering-inventory'});
+      const scene=new h.THREE.Scene();scene.environment=h.scene.environment;scene.fog=h.scene.fog;
+      for(const mesh of owner.meshes){mesh.visible=true;mesh.frustumCulled=false;mesh.material.name='gfx_street_lettering_'+plan.profile;scene.add(mesh);}
+      await r.compileAsync(scene,h._aerialCam||h.camera,h.scene);window.__gsampLetteringFixture={owner,scene};
+      return {created:true,source:'real buildBatchedStreetSigns; live plan descriptor; main-scene lighting',signId:sign.id,notPublished:true};
+     });
+     await page.waitForTimeout(3000);
+     const snapshot=await page.evaluate(()=>{
+      const h=__hp,r=h.renderer,g=r.getContext(),debug=g.getExtension('WEBGL_debug_shaders'),kits=h.gfx?.kits??null;
+      const enums=new Set(['SAMPLER_2D','SAMPLER_3D','SAMPLER_CUBE','SAMPLER_2D_SHADOW','SAMPLER_2D_ARRAY','SAMPLER_2D_ARRAY_SHADOW','SAMPLER_CUBE_SHADOW','INT_SAMPLER_2D','INT_SAMPLER_3D','INT_SAMPLER_CUBE','INT_SAMPLER_2D_ARRAY','UNSIGNED_INT_SAMPLER_2D','UNSIGNED_INT_SAMPLER_3D','UNSIGNED_INT_SAMPLER_CUBE','UNSIGNED_INT_SAMPLER_2D_ARRAY'].map(k=>g[k]));
+      const programs=r.info.programs.map(p=>{const samplers=[];for(let i=0;i<g.getProgramParameter(p.program,g.ACTIVE_UNIFORMS);i++){const u=g.getActiveUniform(p.program,i);if(u&&enums.has(u.type))samplers.push({name:u.name,type:u.type,size:u.size});}
+       const stage=s=>g.__gsampShaderSources?.get(s)??({source:g.getShaderSource(s)||'',translated:debug?.getTranslatedShaderSource(s)||'',compiled:g.getShaderParameter(s,g.COMPILE_STATUS),log:g.getShaderInfoLog(s)||''});
+       return {name:p.name,cacheKey:p.cacheKey,linked:g.getProgramParameter(p.program,g.LINK_STATUS),log:g.getProgramInfoLog(p.program)||'',samplers,vertex:stage(p.vertexShader),fragment:stage(p.fragmentShader)};});
+      return {tier:h.tier,gpu:h.gpu,profile:h.gfx?.profile?.id,viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio,rendererDpr:r.getPixelRatio(),drawingWidth:r.domElement.width,drawingHeight:r.domElement.height},caps:{frag:g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS),vert:g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS),combined:g.getParameter(g.MAX_COMBINED_TEXTURE_IMAGE_UNITS)},samplerCaps:h.gfx?.samplerCaps??kits?.samplerCaps??null,kitBanks:kits?.kitBanks??null,kits,render:{...r.info.render},debugShaders:!!debug,programs};
+     });
+     requireD3dRenderer(gpu,snapshot.gpu);
+     for(const p of snapshot.programs){
+      p.cacheKeySha256=sha(p.cacheKey);
+      const stem=profile+'-'+p.cacheKeySha256;fs.mkdirSync(path.join(out,'shaders'),{recursive:true});
+      for(const stage of ['vertex','fragment'])for(const kind of ['source','translated'])fs.writeFileSync(path.join(out,'shaders',stem+'.'+stage+'.'+kind),p[stage][kind]);
+      for(const stage of ['vertex','fragment'])p[stage].translatedBytes=p[stage].translated.length;
+      try{p.counts=countStages({vertex:p.vertex.source,fragment:p.fragment.source});}catch(e){p.countError=e.message;}
+      try{p.translatedCounts=countStages({vertex:p.vertex.translated||p.vertex.source,fragment:p.fragment.translated||p.fragment.source});}catch(e){p.translationCountError=e.message;}
+      p.sourceCounts=p.counts;if(p.translatedCounts)p.counts=p.translatedCounts;
+      p.sources=stem;delete p.vertex.source;delete p.vertex.translated;delete p.fragment.source;delete p.fragment.translated;
+      const prior=row.programs.find(q=>q.cacheKeySha256===p.cacheKeySha256);
+      if(!prior)row.programs.push(p);
+      else{prior.linkObservations??=[prior.linked];prior.linkObservations.push(p.linked);prior.linked=prior.linked&&p.linked;if(!p.linked)prior.log=p.log;}
+     }
+     const png=path.join(out,profile+'-'+view+'.png');await canvasScreenshot(page,png);
+     const {programs,...state}=snapshot;row.views.push({view,...state,chromeVersion:result.chromeVersion,png,pixels:pixelStats(png)});Object.assign(row,{tier:state.tier,gpu:state.gpu,caps:state.caps,samplerCaps:state.samplerCaps,kitBanks:state.kitBanks,kits:state.kits});save();
+     await page.evaluate(()=>{window.__gsampLetteringFixture?.owner.dispose();delete window.__gsampLetteringFixture;});
+    }
+    row.modules=[...requests].sort();
+    row.gpuMatches=gpuMatches(gpu,row.gpu);
+    row.shaderErrors=row.consoleErrors.filter(s=>/Shader Error|VALIDATE_STATUS|not runnable|exceeds MAX_TEXTURE_IMAGE_UNITS|ERROR:\s*\d+:\d+/i.test(s));
+    row.programsPass=samplerBackendPass({gpu,renderer:row.gpu,programs:row.programs,caps:row.caps,kitsError:row.kits?.error??null});
+    row.kitsPublishedViews=row.views.filter(v=>kitPublicationReady(v.kits)).map(v=>v.view);row.kitsPublished=row.kitsPublishedViews.length>0;
+    row.pass=row.gpuMatches&&row.programsPass&&!row.settleError&&(!row.kitsRequested||row.kitsPublished)&&row.programs.every(p=>p.vertex.translatedBytes>0&&p.fragment.translatedBytes>0)&&!row.shaderErrors.length&&row.views.every(v=>v.pixels.std>=4);
+    console.log(JSON.stringify({profile,tier:row.tier,gpu:row.gpu,chromeVersion:row.chromeVersion,caps:row.caps,samplerCaps:row.samplerCaps,kitBanks:row.kitBanks,pass:row.pass,kitsPublished:row.kitsPublished,kitsError:row.kits?.error,kitPrograms:row.programs.filter(p=>/gfx_kit|street.*letter/.test(p.name)).map(p=>({name:p.name,counts:p.counts,linked:p.linked}))}));
+   }catch(e){row.error=e.stack??String(e);row.pass=false;result.errors.push(profile+': '+row.error);console.error(profile+': '+e.message);if(e.code==='GSAMP_WRONG_GPU'){row.wrongGpu=true;break;}}
+   finally{page.off('request',onRequest);save();}
+  }
+ }finally{
+  await context?.close().catch(()=>{});if(!sharedBrowser)await browser?.close().catch(()=>{});if(server)await new Promise(r=>server.close(r));release?.();
+  if(oldTemp===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=oldTemp;
+  result.finishedAt=new Date().toISOString();result.pass=!result.errors.length&&profiles.every(p=>result.profiles[p]?.pass);save();
+ }
+ return result;
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const options={};for(let i=2;i<process.argv.length;i++){const key=process.argv[i];if(!key.startsWith('--')||!process.argv[i+1])throw Error('expected --option value');options[key.slice(2)]=process.argv[++i];}
+ for(const key of ['profiles','views'])if(options[key])options[key]=options[key].split(',');
+ // All browser/server/lease cleanup has completed. Imported QA adapters can
+ // retain timers; the CLI must return its measured result, not wait on them.
+ const result=await runSamplerProbe(options);process.exit(result.pass?0:1);
+}
