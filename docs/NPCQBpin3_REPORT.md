@@ -1,6 +1,6 @@
 # NPCQBpin3FUF — pin B và geometry dùng chung (2026-11-14)
 
-Đã áp lại nguyên byte ứng viên NPCQBpin3 trên base ghim `efcdc6b6ad5201ea861eec36a984c4438bb143a7`; pin sống là B `23545943032b3dbdb0c66c1fcd4019b8ca086d08`. Vòng này giữ các commit theo yêu cầu owner, kể cả khi cổng sau chưa đạt. Báo cáo NPCQBpin3 cũ là lịch sử NO-GO, được cung cấp qua MAC_ATTACH; không dùng trạng thái rollback cũ làm trạng thái vòng này.
+Đã áp lại nguyên byte ứng viên NPCQBpin3 trên base ghim `efcdc6b6ad5201ea861eec36a984c4438bb143a7`; pin sống là B `23545943032b3dbdb0c66c1fcd4019b8ca086d08`. Vòng này giữ các commit theo yêu cầu owner. A6 T1/pano_055_h000 FAIL tris +5,364899% vượt +5%; A5 T1/opera còn sai khác roster A/C được chứng minh do pin, không do sharing. Báo cáo NPCQBpin3 cũ là lịch sử NO-GO, được cung cấp qua MAC_ATTACH; không dùng trạng thái rollback cũ làm trạng thái vòng này.
 
 Worktree/branch: `/Users/macstudio/hp-world-work/macq/wt/NPCQBpin3FUF`, `mac/NPCQBpin3FUF`. Bằng chứng ngoài Git: `/Users/macstudio/hp-world-work/jobs-out/NPCQBpin3FUF/evidence`.
 
@@ -54,15 +54,34 @@ T1/pano_055: median A=1.238.029, B=1.304.448, delta=66.419; allowance 5%×A=61.9
 
 `NPC_LITE_T2: PASS`
 
-Strict differential, selector có cap, check_assets, brand scan được bổ sung ở checkpoint cuối. M/S2/S3/A8 của spec cũ không được đo mới trong vòng FU này; không nhận PASS/SSIM/VRAM từ chứng cứ CPU.
+Strict differential, selector có cap, check_assets và brand scan được ghi ở phần regression cuối. M/S2/S3/A8 của spec cũ không được đo mới trong vòng FU này; không nhận PASS/SSIM/VRAM từ chứng cứ CPU.
 
-## Regression checkpoint
+## Regression cuối
 
-Strict BASE mirror đã chạy; lượt đầu thiếu symlink `server/node_modules` làm lỗi Sharp giả, đã sửa mirror và sẽ chạy lại. Candidate strict ban đầu 231 PASS /19 FAIL /5 SKIP, gồm hai census miss mới do test publish chưa có registry row. Đã thêm đúng một dòng CENSUS_ALLOW, giữ assertion logic và test publish hard-fail khi thiếu B; replay census được lưu. Chưa coi strict differential là PASS khi chưa đối chiếu cuối.
+Commit code: bb80f5efd; commit GPU: d8d1c1704; registry/lesson: 17ece686c. Pin B và SHARED được giữ dù NO-GO, theo hard rule của vòng sửa; không rollback A. Kiểm cuối 1774 runtime/content/lib/css files của cây đã đo so với worktree: không khác byte. Chín file candidate vẫn khớp SHA256 attachment.
 
-`tools/check_assets.mjs`: ĐỦ ở B; ref local origin/assets-storage còn A chỉ là cảnh báo, không fetch. Sizes lần hai byte-identical (916/304/304 MB;91 GLB); brand hits=[] và waiting=[]. Selector plan: full=false,741/1801 test file; shard NQ14 full=false,55 file. Sẽ chạy có cap, không full suite; phần chưa chạy được ghi rõ.
+Strict explicit NPC/net/helmet/NX300/firstload/textures/censuses/publish/glb_parts + NQ14, concurrency1 và HP_TEST_STRICT=1:
 
-KNOWLEDGE §8e đã thêm bài học pin/golden WRITE_SET và commit/cap selector theo yêu cầu.
+| Cây | PASS | FAIL | SKIP |
+| --- | ---: | ---: | ---: |
+| BASE ghim | 219 | 16 | 5 |
+| Candidate cuối | 234 | 16 | 5 |
+
+Cả 16 tên và cause khớp BASE sau khi chỉ thay prefix checkout, bỏ stack; không chuẩn hoá số assertion. 0 lỗi mới, +15 test PASS, không test mới skip. Candidate đầy đủ lúc đầu 231/19/5; ba failure event trong hai file census được supersede bằng replay đầy đủ 8/0/0 sau registry row. Không tái dùng lượt BASE thiếu Sharp: mirror đã nối đúng dependency preinstalled và chạy lại đầy đủ 240 case. Chi tiết từng cause: evidence/strict-comparison.json; nguyên log invalid vẫn giữ ở strict-base-missing-sharp.*. Không sửa các findings source-text cũ trong glb_parts hoặc các công cụ text.
+
+Selector cuối: full=false, 755/1801 file, base efcdc6b6ad5201ea861eec36a984c4438bb143a7. Không chạy full suite. Lệnh CLI đúng base đã chạy có deadline 60s; một shard CLI NQ14 chọn55 file có deadline120s. Cả hai kết thúc cap trước summary: **PARTIAL**, không nhận là toàn selector PASS. Cap mới FUF (<=900s/command, selector <=1200s) thay allowance90phút của preamble/spec cũ. Slot wait được giữ, không phải lý do NO-GO. TEST_SELECT_DARWIN_SKIP fix2fu_watchdog là base/env theo Mac rule. Không ép browser fixtures được chọn sang Node-only; giữ runner headless hiện có; không dùng selector làm chứng nhận GPU. Các failure/timeout của phần CLI chưa được replay/định loại đầy đủ, không gọi chúng là base/env.
+
+Để hoàn tất phần file đã đổi trong cap, gọi exported runTests của chính primer với tám file được xác nhận thuộc selection JSON; không đổi selector, không tạo summary giả. Đây là shard chọn trực tiếp, không phải 755 file hoàn tất:
+
+```text
+TEST_SELECT pass=175 fail=0 files=8 ms=3019
+```
+
+Lệnh CLI bắt buộc và raw log: `HP_TEST_STRICT=1 node E/deadline.mjs 60 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base efcdc6b6ad5201ea861eec36a984c4438bb143a7 --run --no-cache --test-timeout 15000` (selector-auto.log). Shard đầy đủ: `HP_TEST_STRICT=1 node E/selected-files.mjs` (selector-direct.log; danh sách selector-direct-files.json). E là thư mục kết quả nêu đầu báo cáo. SELECTOR_FULL_SKIPPED không áp dụng vì full=false; 747 file ngoài shard đã hoàn chưa được certify đầy đủ.
+
+check_assets: ĐỦ tại B, ref origin/assets-storage còn A chỉ được ghi cảnh báo, không fetch/update-ref. Sizes hai lượt byte-identical, 916/304/304MB,91GLB. Brand BASE/candidate hits=0/0, waiting=0/0. Hai base RED controls vẫn là assertion identity và A!=B, không import/ReferenceError/timeout. Final-source-review.json giữ hash/scope.
+
+KNOWLEDGE §8e có đúng bài học live-pin/golden WRITE_SET (grep assetsSha), cap selector và commit tăng dần. Các tab Activities "Đời sống phố / Câu cá & diều / Bàn cờ", chess Board host API v1, fishing/kite split và seated fixes được giữ. Host publish/deploy/push/release: NONE; không agent con, install, fetch, sudo hay đọc credentials. Các server Native đã close; timeout selector chỉ signal descendant được xác minh cwd ROOT/E (cleanup.jsonl), không kill theo tên/port/SHA.
 
 ## Test oracles updated
 
