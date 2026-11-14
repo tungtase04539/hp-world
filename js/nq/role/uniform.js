@@ -28,7 +28,7 @@ function restore(row) {
 }
 
 // Geometry, attributes, UVs and skeletons remain caller-owned and untouched.
-export function applyNqUniform(root, {texture, colors = T.colors}) {
+export function applyNqUniform(root, {texture, colors = T.colors, graduation = false}) {
   const rows = [], skipped = [];
   let disposed = false;
   root.traverse(mesh => {
@@ -48,6 +48,9 @@ export function applyNqUniform(root, {texture, colors = T.colors}) {
     const centerX = (box.min.x + box.max.x) / 2, centerZ = (box.min.z + box.max.z) / 2;
     const shirt = new THREE.Color(colors.shirt), trousers = new THREE.Color(colors.lower);
     const chest = new THREE.Vector4(centerX + .015 * height, box.min.y + .68 * height, .10 * height, .0375 * height);
+    // Route M: a shallow burgundy graduation stole across the shoulders and back.
+    const shoulder = new THREE.Vector4(centerX, box.min.y + .77 * height, .14 * height, .07 * height);
+    const shoulderColor = new THREE.Color('#7a1e2a');
     const clones = [];
     try {
       for (const base of bases) {
@@ -59,6 +62,7 @@ export function applyNqUniform(root, {texture, colors = T.colors}) {
             nqUniformUpper: {value: upper}, nqUniformLower: {value: lower},
             nqUniformShirt: {value: shirt}, nqUniformLowerColor: {value: trousers},
             nqUniformBadge: {value: texture}, nqUniformChest: {value: chest}, nqUniformFrontZ: {value: centerZ},
+            nqUniformGraduation: {value: graduation ? 1 : 0}, nqUniformShoulder: {value: shoulder}, nqUniformShoulderColor: {value: shoulderColor},
           });
           // Fixed GLSL capacity shares programs between rigs. The uploaded arrays
           // contain exactly bones.length entries; skin indices stay in that range.
@@ -86,11 +90,17 @@ uniform vec3 nqUniformLowerColor;
 uniform sampler2D nqUniformBadge;
 uniform vec4 nqUniformChest;
 uniform float nqUniformFrontZ;
+uniform float nqUniformGraduation;
+uniform vec4 nqUniformShoulder;
+uniform vec3 nqUniformShoulderColor;
 ` + shader.fragmentShader;
           shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 vec2 nqUniformCloth = smoothstep(vec2(0.05), vec2(0.35), nqUniformMask);
 diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformLowerColor, nqUniformCloth.y);
 diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformShirt, nqUniformCloth.x);
+if (nqUniformGraduation > 0.5 && nqUniformCloth.x > 0.5 && abs(nqUniformBind.x - nqUniformShoulder.x) <= nqUniformShoulder.z && nqUniformBind.y >= nqUniformShoulder.y && nqUniformBind.y <= nqUniformShoulder.y + nqUniformShoulder.w) {
+  diffuseColor.rgb = nqUniformShoulderColor;
+}
 vec2 nqUniformUV = (nqUniformBind.xy - nqUniformChest.xy) / nqUniformChest.zw;
 if (nqUniformCloth.x > 0.5 && nqUniformFront > 0.25 && nqUniformBind.z > nqUniformFrontZ && all(greaterThanEqual(nqUniformUV, vec2(0.0))) && all(lessThanEqual(nqUniformUV, vec2(1.0)))) {
   vec4 nqUniformPatch = texture2D(nqUniformBadge, nqUniformUV);
@@ -163,7 +173,7 @@ export function createNqUniform({rig, getRole, getPlayer, inSchool, storage, mak
       // Each row owns one mesh, even when a caller nests skinned meshes.
       const row = T.looks[shaderLook === 'hs_bow' ? 'hs' : shaderLook];
       const colors = row.colors || (shaderGender === 'female' ? row.colors_f : row.colors_m);
-      const undo = applyNqUniform({traverse: visit => visit(mesh)}, {texture, colors});
+      const undo = applyNqUniform({traverse: visit => visit(mesh)}, {texture, colors, graduation: shaderLook === 'cn'});
       entries.set(mesh, {geometry: mesh.geometry, skeleton: mesh.skeleton, material: mesh.material, undo});
     }
   }

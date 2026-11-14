@@ -1,6 +1,7 @@
 await import('../net/register.mjs');
 const {default: test} = await import('node:test');
 const {default: assert} = await import('node:assert/strict');
+const THREE = await import('three');
 const {makeHumanoid} = await import('../../js/character.js');
 const {createNqUniform} = await import('../../js/nq/role/uniform.js');
 
@@ -58,5 +59,24 @@ test('NQOD2FUF graduation reapplies the cap when the same look degrades to shade
     assert.equal(f.extrasCalls(), calls, 'settled shader ticks do not rebuild cosmetics');
     f.control.setLook('hs');
     assert.deepEqual(f.extras(), [], 'leaving graduation clears the cap');
+  }
+});
+
+test('NQOD2FUF graduation shoulder cloth is restrained burgundy and limited to the gown', t => {
+  for (const gender of ['male', 'female']) {
+    const f = graduation(t, {gender, fallback: true});
+    const bounds = new THREE.Box3().setFromBufferAttribute(f.rig.mesh.geometry.getAttribute('position'));
+    const height = bounds.max.y - bounds.min.y;
+    for (const look of ['cn', 'hs', 'hsw', 'le']) {
+      f.control.setLook(look);
+      const shader = {uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader};
+      f.rig.mesh.material.onBeforeCompile(shader, {});
+      assert.equal(shader.uniforms.nqUniformGraduation.value, look === 'cn' ? 1 : 0);
+      assert.equal(shader.uniforms.nqUniformShoulderColor.value.getHex(THREE.SRGBColorSpace), 0x7a1e2a, 'Route M burgundy');
+      const band = shader.uniforms.nqUniformShoulder.value;
+      assert.ok(band.z * 2 / height >= .24 && band.z * 2 / height <= .32, 'cloth stays within the shoulder span');
+      assert.ok(band.w / height >= .05 && band.w / height <= .09, 'a shallow shoulder panel');
+      assert.ok(band.y >= bounds.min.y + .74 * height && band.y + band.w <= bounds.min.y + .85 * height, 'below the neck, above the chest badge');
+    }
   }
 });
