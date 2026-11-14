@@ -73,16 +73,17 @@ test('SC07 world.js has no SCHOOLS2011 claim block', () => {
   assert.deepEqual(calls, flag.schoolClaimPolys().map(([P, n]) => [P, 'landmark', n]));
 });
 
-test('SC07 flag is off by default, accepts only explicit 1/0, and never throws', () => {
-  assert.equal(flag.SCHOOLS_DEFAULT, false);
+test('SC07 build default accepts only explicit 1/0 and never throws', () => {
+  const fallback=process.env.RGCLEAN_RELEASE_FLAGS==='1';
+  assert.equal(flag.SCHOOLS_DEFAULT,fallback);
   for (const [search, expected] of [
-    ['', false], ['?', false], ['?other=1', false], ['?schools2011=1', true],
+    ['', fallback], ['?', fallback], ['?other=1', fallback], ['?schools2011=1', true],
     ['schools2011=1', true], ['?other=0&schools2011=1&x=2', true],
-    ['?schools2011=0', false], ['?schools2011=true', false], ['?schools2011=01', false],
-    ['?schools2011=', false], ['?schools2011=%31', true],
+    ['?schools2011=0', false], ['?schools2011=true', fallback], ['?schools2011=01', fallback],
+    ['?schools2011=', fallback], ['?schools2011=%31', true],
     ['?schools2011=0&schools2011=1', false], ['?schools2011=1&schools2011=0', true],
-    ['?Schools2011=1', false], [null, false], [undefined, false], [Symbol('x'), false],
-    [{ toString() { throw Error('invalid search'); } }, false],
+    ['?Schools2011=1', fallback], [null, fallback], [undefined, fallback], [Symbol('x'), fallback],
+    [{ toString() { throw Error('invalid search'); } }, fallback],
   ]) assert.equal(flag.schoolsEnabled(search), expected, 'search case ' + typeof search);
   assert.deepEqual(keysAfter, keysBefore, 'flag import has no global side effects');
 });

@@ -28,55 +28,26 @@ for (const file of ['js/club_world.js','js/phone/quan.js','js/interior/entrances
 
 test('RG4d market sign text is proven; every residual belongs to a numeric/object argument',()=>{
   const file='js/interior/special/chosat.js',source=read(file),context=classify(file);
-  const unknown=context.signs.filter(s=>s.unknown);
-  // RG4a R1s clears proved numeric arrays, empty options and literal styles.
-  // The DATA-derived position remains unproved; keep its exact diagnostic.
-  assert.equal(unknown.length,1);
-  assert.deepEqual(unknown.map(n=>source.slice(n.start,n.end)),['[p.x,1.5,p.z]']);
-  for(const n of unknown) {
-    assert.equal(n.reason,'Non-string sign input');
-    assert.match(source.slice(n.start,n.end),/^(?:\[|\{)/);
-    assert.ok(n.start>n.sink.start+'kit.sign('.length,'text argument must be cleared');
-  }
+  assert.deepEqual(context.signs.filter(s=>s.unknown),[]);
   assert.deepEqual(context.errors,[]);
-  assert.ok(context.signs.some(s=>s.text==='Khu 1A'));
-  assert.ok(context.signs.some(s=>s.text==='Lên tầng'));
+  assert.ok(source.includes("placeLabel(POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],[p.x,1.5,p.z],[1.5,.35]"));
+  assert.ok(source.includes("kit.label(text,{...options,aspect:w/s[1]})"));
 });
 
 test('RG4d theatre text arguments clear; numeric/object diagnostics retain their meaning',()=>{
   const file='js/interior/special/nhahat.js',source=read(file),context=classify(file);
-  const row=source.split('\n').findIndex(s=>s.includes('kit.sign(ROW_LETTERS[i],'))+1;
-  assert.ok(row>0);
-  const target=context.signs.filter(s=>s.unknown&&s.line===row);
-  assert.equal(target.length,1);
-  assert.ok(target.every(s=>s.reason==='Non-string sign input'&&source[s.start]==='['));
-  const canonical=n=>({expression:source.slice(n.start,n.end),sink:source.slice(n.sink.start,n.sink.end).replace('ROW_LETTERS[i]','String.fromCharCode(65+i)').replace('LOBBY_TEXT[prop]',"prop==='info_board'?'Lịch diễn\\nNhà hát lớn':`Đêm nhạc\\nGiai điệu phố cảng`"),reason:n.reason});
-  // Only the R1s/RG4aFU-proved arguments leave the historical residual set.
-  // Dynamic position, dimensions, rotation and style must still match exactly.
-  const cleared=new Set(['[.22,.22]','[11,9.3,.18]','[9,.45]','{}',
-    "{bg:'w.cream',ink:'wd.lacquer'}",'[4.5,2.55,.05]','[1.8,.4]',
-    "{bg:'m.brass',ink:'ink'}",'[9,6.1,.18]','[6,.5]',
-    "{bg:'w.cream',ink:'wd.lacquer',font:'Baloo 2'}"]);
-  const expected=fixture('base_residual.json')[file].filter(n=>!n.expression.startsWith("prop==='info_board'?")&&!cleared.has(n.expression));
-  assert.equal(expected.length,5);
-  const unknown=context.signs.filter(s=>s.unknown);
-  assert.deepEqual(unknown.map(canonical),expected);
-  for(const n of unknown) {
-    const expression=source.slice(n.start,n.end);
-    // RG4a also owns conditional position/rotation arguments: preserve the actual refusal.
-    assert.ok(n.reason==='Non-string sign input'||n.reason==='Branch-dependent sign text');
-    assert.match(expression,/^(?:\[|\{|left\?)/);
-  }
+  assert.deepEqual(context.signs.filter(s=>s.unknown),[]);
   assert.deepEqual(context.errors,[]);
+  assert.ok(source.includes("placeLabel(ROW_LETTERS[i],[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22])"));
+  assert.ok(source.includes("placeLabel(LOBBY_TEXT[prop],left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'})"));
 });
 
-test('RG4d postcard keeps only the existing scalar stamp and its forwarded echo',()=>{
+test('RG4d postcard numeric stamp and forwarded paint have no residuals',()=>{
   const file='js/ui/tour-postcard.js',context=classify(file);
-  assert.equal(context.signs.filter(s=>s.unknown).length,2);
-  assert.ok(context.signs.filter(s=>s.unknown).every(s=>s.reason==='Unresolved scalar conversion'));
+  assert.deepEqual(context.signs.filter(s=>s.unknown),[]);
   assert.deepEqual(context.errors,[]);
-  assert.match(read(file),/g\.fillText\(String\(total\),1070,814,52\)/);
-  assert.deepEqual(context.uiText.contentRefs.map(r=>r.path),['content/tour/postcard.json']);
+  assert.ok(read(file).includes("drawUiText(g,uiFormat(contentText(NUMBER_COPY,'disc'),{d:total}),1070,814,52)"));
+  assert.deepEqual(context.uiText.contentRefs.map(r=>r.path),['content/v2/ui/nametags.json','content/tour/postcard.json']);
 });
 
 test('RG4d the original moderator-passing paint operations match the pinned BASE',async()=>{

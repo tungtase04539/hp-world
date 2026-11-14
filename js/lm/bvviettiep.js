@@ -115,7 +115,7 @@ function hospitalSign(hi,world){
   const W=hi?1024:512,H=Math.round(W/5.8),map=texture(W,H,(g,w,h)=>{
     g.fillStyle='#1d4f91';g.fillRect(0,0,w,h);g.strokeStyle='#f4f6f8';g.lineWidth=w/205;g.strokeRect(w*.007,h*.04,w*.986,h*.92);
     for(const cx of [w*78/1024,w*(1-78/1024)]){g.fillStyle='#ffffff';g.fillRect(cx-w*54/1024,h/2-w*54/1024,w*108/1024,w*108/1024);g.fillStyle='#1f9a4a';g.fillRect(cx-w*12/1024,h/2-w*40/1024,w*24/1024,w*80/1024);g.fillRect(cx-w*40/1024,h/2-w*12/1024,w*80/1024,w*24/1024);}
-    const text='Bệnh viện Hữu nghị Việt Tiệp'.toUpperCase();let size=w*76/1024;const font=()=>{g.font=`bold ${size}px Arial, sans-serif`;};font();while(g.measureText(text).width>w*(1-300/1024)&&size>w*30/1024){size-=w/512;font();}g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+w*3/1024);
+    const text='BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP';let size=w*76/1024;const font=()=>{g.font=`bold ${size}px Arial, sans-serif`;};font();while(g.measureText(text).width>w*(1-300/1024)&&size>w*30/1024){size-=w/512;font();}g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+w*3/1024);
   },false),m=new THREE.MeshLambertMaterial({map,emissiveMap:map,emissive:0x5a5a5a,emissiveIntensity:0});m.name='lm_bvvt_sign';materials.set(key,m);if(world&&world.facadeMats)world.facadeMats.push(m);return m;
 }
 const FLOORS={1019670890:3,1390922496:2,1019670900:2,1019670901:2,1390922501:2,1019670899:2,1019670889:3,1019670898:3,1019670894:3,1019670895:4,241060812:4,1019670896:4,1019670892:4,1019670897:3,1390922497:1,1390922488:3,1390922489:3,1390922490:3,1390922492:2,1390922493:2,1390922494:2,1390922495:2,1390922498:3,1390922499:3,1390922500:3};

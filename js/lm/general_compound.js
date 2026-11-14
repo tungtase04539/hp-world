@@ -2,6 +2,7 @@ import { GENERAL_SITES, siteRing } from '../general_sites.js';
 
 const freeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 const plans = new Map();
+const SITE_TEXT = Object.freeze({I037:'NHÀ KHÁCH',I038:'TRỤ SỞ CƠ QUAN',I059:'TRỤ SỞ CƠ QUAN',I061:'NHÀ KHÁCH',I063:'CÂY XĂNG'});
 export const SIGN_STYLE = Object.freeze({ background: '#19272d', foreground: '#fffdf6', widthRatio: .8 });
 
 // Synthetic public scenery: no source facade, emblem, flag, booth or interior.
@@ -155,7 +156,9 @@ function materials({ THREE, tier, nightMaterials, canvasFactory }) {
       g.fillStyle = SIGN_STYLE.background; g.fillRect(0, 0, w, h);
       g.fillStyle = SIGN_STYLE.foreground;
       g.font = `bold ${Math.floor(h * .73)}px system-ui, sans-serif`;
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.text, w / 2, h * .52, w * .94);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; const id=GENERAL_SITES.find(s=>SITE_TEXT[s.id]===p.text)?.id;
+      if(!id)throw TypeError('unknown_site_text');
+      g.fillText(SITE_TEXT[id], w / 2, h * .52, w * .94);
     });
     // Shared daynight sign registry supplies intensity = night * signGlow.
     return night(new THREE.MeshLambertMaterial({ name: `general_sign|${p.text}`, color: map ? 0xffffff : 0x19272d, map, emissiveMap: map,

@@ -209,7 +209,7 @@ test('NQOD1 boot preload honors the flag and saved on/look independently of corr
   const source=fs.readFileSync(new URL('../../js/main.js',import.meta.url),'utf8');
   const block=source.slice(source.indexOf('let _preloadWardrobe ='),source.indexOf('// ============ Multiplayer'));
   for(const [search,on,look,wardrobe,expected] of [
-    ['',true,'hs','null',null],['?nq2011=0',true,'le','null',null],['?nq2011=1',false,'cn','null',null],
+    ['',true,'hs','null',process.env.RGCLEAN_RELEASE_FLAGS==='1'?'nq_hs':null],['?nq2011=0',true,'le','null',null],['?nq2011=1',false,'cn','null',null],
     ['?nq2011=1',true,'hsw','null','nq_hsw'],['?nq2011=1',true,'hs_bow','{','nq_hs'],
   ]) {
     let call;

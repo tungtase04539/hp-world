@@ -285,7 +285,11 @@ totalEmissiveRadiance += uLmNight * (vec3(1.0, 0.38, 0.085) * vLmNight.x * mix(v
 }
 
 // biển tên CHÍNH THỨC (chỉ tên công trình công cộng — luật bản quyền §1): canvas riêng, 1 draw call
+const SIGN_TITLES = Object.freeze(["ĐỀN NGHÈ","THCS NGÔ QUYỀN","THCS TRẦN PHÚ","ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG","RẠP THÁNG TÁM","NHÀ KHÁCH","TRỤ SỞ CƠ QUAN","CÂY XĂNG"]);
+const SIGN_SUBTITLES = Object.freeze(["","NGO QUYEN SECONDARY SCHOOL","TRAN PHU SECONDARY SCHOOL","HAI PHONG CITY PEOPLE’S COMMITTEE"]);
 export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f3d27a', font = 'bold', serif = true, border = '#d9b25a', sub = '' } = {}) {
+  const titleIndex=SIGN_TITLES.indexOf(text),subIndex=SIGN_SUBTITLES.indexOf(sub);
+  if(titleIndex<0||subIndex<0)throw TypeError('unknown_landmark_text');
   const key = 'lm_sign|' + text + '|' + sub + '|' + bg + fg + w + 'x' + h;
   let m = _mats.get(key); if (m) return m;
   const t = canvasTex(key, w, h, (g) => {
@@ -295,8 +299,8 @@ export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f
     const fam = serif ? '"Times New Roman", Georgia, serif' : 'Arial, sans-serif';
     let fs = Math.round(h * (sub ? 0.42 : 0.56)); g.font = `${font} ${fs}px ${fam}`;
     while (g.measureText(text).width > w * 0.9 && fs > 8) { fs--; g.font = `${font} ${fs}px ${fam}`; }
-    g.fillText(text, w / 2, sub ? h * 0.38 : h * 0.53);
-    if (sub) { g.font = `${Math.round(h * 0.2)}px ${fam}`; g.fillText(sub, w / 2, h * 0.76); }
+    g.fillText(SIGN_TITLES[titleIndex], w / 2, sub ? h * 0.38 : h * 0.53);
+    if (sub) { g.font = `${Math.round(h * 0.2)}px ${fam}`; g.fillText(SIGN_SUBTITLES[subIndex], w / 2, h * 0.76); }
   }, { repeat: false });
   m = new THREE.MeshLambertMaterial({ map: t }); m.name = 'lm_sign'; _mats.set(key, m);
   return m;
@@ -1333,7 +1337,11 @@ export function bell(B, x, z, yb, h, { matKey = 'bronze', color = COL.bronze } =
 // A10 ornament sheet: our own Bắc Bộ dragon drawing, lotus tile end and official
 // name. Alpha cutouts and the name share one material; no downloaded artwork.
 const _templeSheets = new Map();
+const TEMPLE_TITLES = Object.freeze(["ĐÌNH HÀNG KÊNH","CHÙA DƯ HÀNG"]);
+const TEMPLE_SUBTITLES = Object.freeze(["","DI TÍCH LỊCH SỬ – VĂN HOÁ QUỐC GIA"]);
 export function templeAtlas(title, { sub = '' } = {}) {
+  const titleIndex=TEMPLE_TITLES.indexOf(title),subIndex=TEMPLE_SUBTITLES.indexOf(sub);
+  if(titleIndex<0||subIndex<0)throw TypeError('unknown_temple_text');
   const id = title + '|' + sub;
   if (_templeSheets.has(id)) return _templeSheets.get(id);
   const tex = canvasTex('lm_temple|' + id, 512, 512, (g, w, h) => {
@@ -1344,8 +1352,8 @@ export function templeAtlas(title, { sub = '' } = {}) {
     let fs = sub ? 40 : 48;
     do { g.font = `bold ${fs}px "Times New Roman", Georgia, serif`; if (g.measureText(title).width <= 470) break; fs--; } while (fs > 12);
     const mt = g.measureText(title), ah = mt.actualBoundingBoxAscent, dh = mt.actualBoundingBoxDescent;
-    g.fillText(title, 256, (sub ? 48 : 62) + (ah - dh) / 2);
-    if (sub) { g.font = '16px "Times New Roman", Georgia, serif'; g.fillText(sub, 256, 96, 470); }
+    g.fillText(TEMPLE_TITLES[titleIndex], 256, (sub ? 48 : 62) + (ah - dh) / 2);
+    if (sub) { g.font = '16px "Times New Roman", Georgia, serif'; g.fillText(TEMPLE_SUBTITLES[subIndex], 256, 96, 470); }
     g.save(); g.translate(0, 128);
     // A long sinuous body with a raised neck, open muzzle, antler horns and a
     // flame tail. Relief highlights follow the drawing, never a rectangular card.

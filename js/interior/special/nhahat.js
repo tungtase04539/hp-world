@@ -21,6 +21,11 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
     const c=Object.values(DATA.theatre).find(c=>c.id===id);if(!c)throw TypeError('unknown_theatre_cell');
     const hall=id==='nhahat_khan_phong',kit=createKit(DATA,t,options),group=new THREE.Group(),curtains=[],stageLights=[],houseLights=[];
     let curtainOpen=state==='show'?1:0,curtainTarget=curtainOpen,elapsed=0;
+    function placeLabel(text,p,s,rotation={},options={}){
+      const lines=String(text).split('\n'),len=Math.max(...lines.map(line=>line.length));
+      const w=Math.min(s[0],s[1]*(len*.5+.6)),uv=kit.label(text,{...options,aspect:w/s[1]});
+      kit.add({t:'p',p,s:[w,s[1]],m:'decal',c:'#ffffff',...rotation},undefined,uv);
+    }
     try{
     shell(kit,c);
     const floor=kit.floor(c,hall?HALL_READABILITY.floor:'#ffffff',hall?'grain':'marble');floor.name='special-floor';group.add(floor);
@@ -42,7 +47,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
         kit.box([.3,t<=1?.94:1.06,t<=1?.3:.06],[.5,.025,t<=1?.5:.085],'emitSeat',HALL_READABILITY.seatRim,parent);
       }
       // D3 row-end letters, not a seat at every sign.
-      for(let i=0;i<c.seating.rows;i++)for(const x of [4,17.8])kit.sign(ROW_LETTERS[i],[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22]);
+      for(let i=0;i<c.seating.rows;i++)for(const x of [4,17.8])placeLabel(ROW_LETTERS[i],[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22]);
       for(const [name,prop,x,z,w,d,o]of c.stageProps){
         const r={id:name,prop,x,z,w,d,o,key:`${prop}@${w}x${d}`};
         if(prop==='main_curtain'){
@@ -81,7 +86,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
         }else if(prop==='poster_board'||prop==='info_board'){
           const left=side==='L',p=left?[.16,(y0+y1)/2,mid]:[mid,(y0+y1)/2,.16];
           kit.box(p,left?[.12,y1-y0+.08,u1-u0+.08]:[u1-u0+.08,y1-y0+.08,.12],'metal','m.brass');
-          kit.sign(LOBBY_TEXT[prop],left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'});
+          placeLabel(LOBBY_TEXT[prop],left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'});
         }
       }
       kit.sign('Quầy vé',[4.5,2.55,.05],[1.8,.4],{},{bg:'m.brass',ink:'ink'});

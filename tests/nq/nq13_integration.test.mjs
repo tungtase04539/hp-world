@@ -105,22 +105,24 @@ test('NQ13 full visit awards the badge exactly once',async()=>{
   } finally {await api?.dispose();h.restore();}
 });
 
-test('NQ13 default-off main bootstrap imports the flag only until explicitly enabled',async()=>{
+test('NQ13 build defaults and explicit flags control the exact main bootstrap',async()=>{
   const flags=await import('../../js/nq/flag.js');
-  assert.equal(flags.NQ_DEFAULT,false);assert.equal(flags.NQ_SYNC_DEFAULT,false);
-  for(const search of ['', '?nq2011=0','?nq2011=yes','?nq2011=1&nq2011=0'])assert.equal(flags.nqEnabled(search),false);
+  const release=process.env.RGCLEAN_RELEASE_FLAGS==='1';
+  assert.equal(flags.NQ_DEFAULT,release);assert.equal(flags.NQ_SYNC_DEFAULT,false);
+  for(const [search,expected] of [['',release],['?nq2011=0',false],['?nq2011=yes',release],['?nq2011=1&nq2011=0',release],['?nq2011=0&nq2011=1',release]])assert.equal(flags.nqEnabled(search),expected);
   assert.equal(flags.nqEnabled('?nq2011=1'),true);
-  assert.equal(flags.nqSyncEnabled('?nq2011sync=1'),false);
+  assert.equal(flags.nqSyncEnabled('?nq2011sync=1'),release);
+  assert.equal(flags.nqSyncEnabled('?nq2011=0&nq2011sync=1'),false);
   assert.equal(flags.nqSyncEnabled('?nq2011=1&nq2011sync=0'),false);
   const lines=fs.readFileSync(new URL('../../js/main.js',import.meta.url),'utf8').split('\n'),at=lines.indexOf('initInteriors(gameCtx);'),line=lines[at+1];
   assert.equal(line,"import('./nq/flag.js').then(f => f.nqEnabled(location.search) ? import('./nq/index.js') : null).then(m => m?.installNq(gameCtx)).catch(e => console.warn('[nq2011]', e));");
   assert.match(line,/^[\x20-\x7e]+$/);
   const boot=new Function('load','location','gameCtx','console','return '+line.replace(/\bimport\(/g,'load('));
-  for(const search of ['', '?nq2011=0','?nq2011=1']) {
+  for(const [search,enabled] of [['',release],['?nq2011=0',false],['?nq2011=1',true],['?nq2011=yes',release],['?nq2011=1&nq2011=0',release]]) {
     const calls=[],installs=[],game={};
     await boot(async spec=>{calls.push(spec);return spec==='./nq/flag.js'?flags:{installNq:ctx=>installs.push(ctx)};},{search},game,{warn:()=>assert.fail('bootstrap warning')});
-    assert.deepEqual(calls,search.includes('=1')?['./nq/flag.js','./nq/index.js']:['./nq/flag.js']);
-    assert.deepEqual(installs,search.includes('=1')?[game]:[]);
+    assert.deepEqual(calls,enabled?['./nq/flag.js','./nq/index.js']:['./nq/flag.js']);
+    assert.deepEqual(installs,enabled?[game]:[]);
   }
 });
 

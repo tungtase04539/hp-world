@@ -57,6 +57,11 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
   function build(id,t,options){
     const c=DATA.market.cells.find(c=>c.id===id);if(!c)throw TypeError('unknown_market_cell');
     const kit=createKit(DATA,t,options),group=new THREE.Group(),hours=marketHoursState(gameHourFloat(clock)),states={},sellers=[],pools=[];
+    function placeLabel(text,p,s,rotation={},options={}){
+      const lines=String(text).split('\n'),len=Math.max(...lines.map(line=>line.length));
+      const w=Math.min(s[0],s[1]*(len*.5+.6)),uv=kit.label(text,{...options,aspect:w/s[1]});
+      kit.add({t:'p',p,s:[w,s[1]],m:'decal',c:'#ffffff',...rotation},undefined,uv);
+    }
     try{
     shell(kit,c);group.add(kit.floor(c,c.floorFinish,c.floorFinish.split('.')[1]));
     for(const r of c.rects)if(r.key&&r.prop!=='decal'){
@@ -115,7 +120,7 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
     }
     for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign(MARKET_SIGN[c.id].vi,[14.8,3.5,.16],[21.6,.6],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
     kit.sign('CHỢ SẮT',[1.8,2.2,.15],[2.8,.6],{},{bg:'m.iron_green',ink:'paper'});
-    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))kit.sign(POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],[p.x,1.5,p.z],[1.5,.35],{},{bg:'m.iron_green',ink:'paper'});
+    for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))placeLabel(POINT_SIGN[p.act==='cell_link'?p.o.to:p.act],[p.x,1.5,p.z],[1.5,.35],{},{bg:'m.iron_green',ink:'paper'});
     // Sellers share the fixture's primitive/material batch; no draw per NPC.
     for(const s of sellers){const p=s.owner;for(const [y,w,h,d,colour]of [[.4,.3,.8,.28,'fb.indigo'],[1.06,.48,.56,.3,'fb.teal'],[1.53,.3,.36,.3,'wd.light']])kit.box([p.x,y,p.z],[w,h,d],'matte',colour);}
     kit.build(group);

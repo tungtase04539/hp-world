@@ -404,17 +404,20 @@ const ADS = ['KHOAN CẮT BÊ TÔNG', 'HÚT BỂ PHỐT', 'CHO THUÊ NHÀ', 'S�
 // W7-C C2: chữ vẽ ở 2× (nét đậm +30 % bằng strokeText) rồi LẤY MẪU HỘP theo vết pixel đích (bảng tổng tích luỹ) thay vì
 // lấy điểm gần nhất — trước: nét chữ 1-2 px răng cưa/đứt ở 256 px/ô, vỡ thành hạt lốm đốm ở xa. Mặt nạ trả về là Float32
 // độ phủ 0..1 kèm .w/.h (độ phân giải thật 2×); blitText nhận mw/mh của LỜI GỌI (kích thước logic) như cũ.
-function textMask(lines, w, h) {
+const MASK_TEXT=Object.freeze(["ĐANG THI CÔNG","CÀ PHÊ","TẠP HOÁ","PHỞ BÒ","SỬA XE MÁY","NHÀ THUỐC","THỜI TRANG","ĐIỆN THOẠI","BÁNH MÌ","VÀNG BẠC","NỘI THẤT","IN ẤN QUẢNG CÁO","KÍNH MẮT","CƠM VĂN PHÒNG","ĐIỆN NƯỚC","BIA HƠI","GIÀY DÉP","BÁNH ĐA CUA","NHÀ NGHỈ","HẢI SẢN","ĐIỆN MÁY","KHOAN CẮT BÊ TÔNG","HÚT BỂ PHỐT","CHO THUÊ NHÀ","SỬA KHOÁ","THÔNG CỐNG","ĐIỆN THOẠI - LAPTOP","MUA BÁN - SỬA CHỮA","NỘI THẤT GỖ","TỦ BẾP - GIƯỜNG - SOFA","NHA KHOA","NIỀNG RĂNG - TRỒNG RĂNG","THỜI TRANG NỮ","HÀNG MỚI VỀ","VÀNG BẠC ĐÁ QUÝ","MUA BÁN - TRAO ĐỔI","TRUNG TÂM NGOẠI NGỮ","TUYỂN SINH CÁC LỚP","ĐIỆN LẠNH","ĐIỀU HÒA - TỦ LẠNH - MÁY GIẶT","CẦM ĐỒ","XE MÁY - Ô TÔ - ĐIỆN THOẠI","PHÒNG KHÁM ĐA KHOA","KHÁM BỆNH - XÉT NGHIỆM","NGHỈ GIỜ - NGHỈ ĐÊM","K","H","Á","C","S","Ạ","N","À","G","Ỉ","Ầ","M","Đ","Ồ","A","R","O","E","P","Ê","T","U","Ố","Â","Y","SƠN CHỐNG THẤM","BỀN ĐẸP MỌI THỜI TIẾT","CHO THUÊ QUẢNG CÁO","ĐIỆN MÁY GIÁ TỐT","TRẢ GÓP 0%","CĂN HỘ VEN SÔNG","NHẬN NHÀ NGAY","NGÂN HÀNG","KHÁCH SẠN","SIÊU THỊ ĐIỆN MÁY","XĂNG DẦU"]);
+function textMask(texts, sizes, positions, w, h) {
   if (typeof document === 'undefined' && typeof OffscreenCanvas === 'undefined') return null;
   const W2 = w * 2, H2 = h * 2;
   const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(W2, H2) : Object.assign(document.createElement('canvas'), { width: W2, height: H2 });
   const g = cv.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#000'; g.fillRect(0, 0, W2, H2); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineJoin = 'round';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (const L of lines) {
-    const px = Math.round(L.size * H2);
+  for (let i=0;i<texts.length;i++) {
+    const px = Math.round(sizes[i] * H2);
     g.font = `bold ${px}px Arial, "Segoe UI", sans-serif`; g.lineWidth = px * 0.045;
-    g.fillText(L.t, W2 / 2, L.y * H2, W2 * 0.94); g.strokeText(L.t, W2 / 2, L.y * H2, W2 * 0.94);
+    const textIndex=MASK_TEXT.indexOf(texts[i]);
+    if(textIndex<0)throw TypeError('unknown_facade_text');
+    g.fillText(MASK_TEXT[textIndex], W2 / 2, positions[i] * H2, W2 * 0.94); g.strokeText(MASK_TEXT[textIndex], W2 / 2, positions[i] * H2, W2 * 0.94);
   }
   const d = g.getImageData(0, 0, W2, H2).data;
   const S = new Float32Array((W2 + 1) * (H2 + 1));   // bảng tổng tích luỹ (hàng 0 = TRÊN)
@@ -792,7 +795,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   cell('S_ADS', W4, UPH, () => {       // quảng cáo vẽ tay trên tường hồi (đặc sản phố VN) — từ CHUNG, không thương hiệu
     WALL(0.5);
-    const t = textMask([{ t: ADS[1], size: 0.34, y: 0.3 }], 512, 128);
+    const t = textMask([ADS[1]], [0.34], [0.3], 512, 128);
     blitText(t, 512, 128, 0.15, 1.2, 3.85, 2.3, [178, 34, 30], M_KEEP);
   });
   cell('S_BACK', W4, UPH, () => {      // mặt sau: cửa sổ nhỏ + cục nóng + ống
@@ -898,7 +901,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
       rect(0, y0, 0.05, y0 + 1, [56, 56, 58], M_KEEP); rect(3.95, y0, 4, y0 + 1, [56, 56, 58], M_KEEP);
 
 
-      const t = textMask([{ t: word, size: 0.52, y: 0.4 }], 512, 128);
+      const t = textMask([word], [0.52], [0.4], 512, 128);
       blitText(t, 512, 128, 0.12, y0 + 0.08, 3.88, y0 + 0.92, [255, 255, 255], M_TEXT);
     }
   });
@@ -1098,7 +1101,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
     rect(0, 2.6, W4, 2.68, [200, 200, 200], M_KEEP);
     interior(0, 2.68, W4, GH, -16);
     for (const x of [0.2, 3.8]) vline(x, 2.68, GH, 0.28, [150, 150, 146], M_KEEP);
-    const t = textMask([{ t: 'ĐANG THI CÔNG', size: 0.46, y: 0.5 }], 512, 96);
+    const t = textMask(['ĐANG THI CÔNG'], [0.46], [0.5], 512, 96);
     blitText(t, 512, 96, 0.3, 1.3, 3.7, 2.05, [236, 236, 232], M_KEEP);
     for (let k = 0; k < 5; k++) softStreak(R(0.1, 3.9), R(0.06, 0.2), R(0.6, 2.4), R(0.4, 1.6), R(0.12, 0.25));
   });
@@ -1166,7 +1169,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   cell('S_EXP2', W4, UPH, () => {      // QUẢNG CÁO SƠN PHAI trên tường hồi — no phone numbers on signs (owner rule)
     WALL(0.6);
-    const t = textMask([{ t: ADS[0], size: 0.4, y: 0.32 }], 512, 128);
+    const t = textMask([ADS[0]], [0.4], [0.32], 512, 128);
     blitText(t, 512, 128, 0.1, 1.0, 3.9, 2.4, [40, 70, 150], M_KEEP, 0.78);
     for (let k = 0; k < 5; k++) softStreak(R(0.1, 3.9), R(0.06, 0.2), UPH, R(0.8, 2.6), R(0.12, 0.26));
   });
@@ -1191,20 +1194,20 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
       rect(0, y0, 4, y0 + 0.06, [58, 58, 60], M_KEEP); rect(0, y0 + 1.94, 4, y0 + 2, [58, 58, 60], M_KEEP);
       rect(0, y0, 0.05, y0 + 2, [58, 58, 60], M_KEEP); rect(3.95, y0, 4, y0 + 2, [58, 58, 60], M_KEEP);
 
-      const t = textMask([{ t: w[0], size: 0.34, y: 0.32 }, { t: w[1], size: 0.17, y: 0.64 }], 512, 256);
+      const t = textMask(w, [0.34,0.17], [0.32,0.64], 512, 256);
       blitText(t, 512, 256, 0.1, y0 + 0.1, 3.9, y0 + 1.9, [255, 255, 255], M_TEXT);
     }
   });
   // ---- BIỂN DỌC (blade, vuông góc mặt tiền): 2 ô × 4 dải đứng 1×4 m, chữ XẾP DỌC từng ký tự ----
-  const BLADE_W = ['KHÁCH SẠN', 'NHÀ NGHỈ', 'CẦM ĐỒ', 'KARAOKE', 'NHA KHOA', 'CÀ PHÊ', 'THUỐC TÂY', 'SPA'];
+  const BLADE_W = Object.freeze([["K","H","Á","C","H","S","Ạ","N"],["N","H","À","N","G","H","Ỉ"],["C","Ầ","M","Đ","Ồ"],["K","A","R","A","O","K","E"],["N","H","A","K","H","O","A"],["C","À","P","H","Ê"],["T","H","U","Ố","C","T","Â","Y"],["S","P","A"]]);
   for (let s = 0; s < BLADE_CELLS; s++) cell('BLADE' + s, 4, 4, () => {
     for (let k = 0; k < 4; k++) {
-      const x0 = k, L = [...BLADE_W[s * 4 + k].replace(/ /g, '')];
+      const x0 = k, L = BLADE_W[s * 4 + k];
       vgrad(x0, 0, x0 + 1, 4, [246, 246, 246], [210, 210, 210], M_SIGN, 4);
       rect(x0, 0, x0 + 0.05, 4, [58, 58, 60], M_KEEP); rect(x0 + 0.95, 0, x0 + 1, 4, [58, 58, 60], M_KEEP);
       rect(x0, 0, x0 + 1, 0.05, [58, 58, 60], M_KEEP); rect(x0, 3.95, x0 + 1, 4, [58, 58, 60], M_KEEP);
       const sz = Math.min(0.105, 0.86 / L.length);
-      const t = textMask(L.map((ch, i) => ({ t: ch, size: sz, y: 0.07 + ((i + 0.5) * 0.86) / L.length })), 128, 512);
+      const t = textMask(L, L.map(() => sz), L.map((ch, i) => 0.07 + ((i + 0.5) * 0.86) / L.length), 128, 512);
       blitText(t, 128, 512, x0 + 0.06, 0.06, x0 + 0.94, 3.94, [255, 255, 255], M_TEXT);
     }
   });
@@ -1223,7 +1226,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
       if (A.icon === 0) { rect(2.95, y0 + 0.3, 3.65, y0 + 1.25, [236, 236, 232], M_KEEP); rect(2.95, y0 + 1.1, 3.65, y0 + 1.25, [200, 44, 40], M_KEEP); disc(3.3, y0 + 1.5, 0.28, [250, 220, 60], M_KEEP); }
       else if (A.icon === 1) { rect(2.9, y0 + 0.3, 3.7, y0 + 1.6, [230, 232, 236], M_KEEP); rect(2.98, y0 + 0.9, 3.62, y0 + 1.52, [60, 70, 84], M_KEEP); disc(3.3, y0 + 0.6, 0.18, [120, 124, 130], M_KEEP); }
       else if (A.icon === 2) { for (let q = 0; q < 3; q++) { const x = 2.85 + q * 0.32, h = 0.8 + q * 0.35; rect(x, y0 + 0.25, x + 0.26, y0 + 0.25 + h, [214, 222, 228], M_KEEP); for (let yy = y0 + 0.35; yy < y0 + 0.2 + h; yy += 0.14) hline(yy, x + 0.04, x + 0.22, 0.04, [90, 120, 150], M_KEEP); } }
-      const t = textMask(A.l.length > 1 ? [{ t: A.l[0], size: 0.32, y: 0.36 }, { t: A.l[1], size: 0.2, y: 0.72 }] : [{ t: A.l[0], size: 0.32, y: 0.36 }], 512, 256);
+      const t = textMask(A.l, A.l.length>1?[0.32,0.2]:[0.32], A.l.length>1?[0.36,0.72]:[0.36], 512, 256);
       blitText(t, 512, 256, 0.12, y0 + 0.12, tx1, y0 + 1.88, A.tc, M_KEEP);
       rect(0, y0, 4, y0 + 0.05, [230, 230, 230], M_KEEP); rect(0, y0 + 1.95, 4, y0 + 2, [230, 230, 230], M_KEEP);
     }
@@ -1369,7 +1372,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
       const y0 = k * 1.0;
       vgrad(0, y0, 4, y0 + 1, [248, 248, 248], [214, 214, 214], M_SIGN, 3);
       rect(0, y0, 4, y0 + 0.04, [46, 46, 48], M_KEEP); rect(0, y0 + 0.96, 4, y0 + 1, [46, 46, 48], M_KEEP);
-      const t = textMask([{ t: HSIGN_W[k], size: HSIGN_W[k].length > 12 ? 0.5 : 0.62, y: 0.53 }], 512, 128);
+      const t = textMask([HSIGN_W[k]], [HSIGN_W[k].length > 12 ? 0.5 : 0.62], [0.53], 512, 128);
       blitText(t, 512, 128, 0.12, y0 + 0.08, 3.88, y0 + 0.92, [255, 255, 255], M_TEXT);
     }
   });

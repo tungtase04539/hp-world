@@ -70,10 +70,9 @@ function cinemaSurfaces(k) {
   facade.name = 'lm_rap78_facade';
   // Kit sign canvas + the kit's facadeMats controller survive worker JSON/cache.
   // Builder.night/lmNight attributes are not carried by the current worker codec.
-  const options = { w: 2048, h: 128, bg: '#812d25', fg: '#fff0cc', serif: false, border: '#d9b25a' };
-  const sign = k.sign(SIGN_TEXT, options).clone();
+  const sign = k.sign(SIGN_TEXT, { w: 2048, h: 128, bg: '#812d25', fg: '#fff0cc', serif: false, border: '#d9b25a' }).clone();
   sign.name = 'lm_rap78_sign';
-  sign.emissiveMap = k.sign(SIGN_TEXT, { ...options, bg: '#000000', border: '' }).map;
+  sign.emissiveMap = k.sign(SIGN_TEXT, { w: 2048, h: 128, bg: '#000000', fg: '#fff0cc', serif: false, border: '' }).map;
   sign.emissive.set(0xffffff); sign.emissiveIntensity = 0;
   surfaces = { facade, sign };
   return surfaces;
