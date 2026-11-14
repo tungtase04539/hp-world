@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import NAMETAGS from '../content/v2/ui/nametags.json' with {type:'json'};
+import {contentTable,contentText,uiFormat,drawUiText} from '../js/shared/ui_text.js';
+const uiTextDependencies={NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
 import * as contract from '../js/shared/life2.js';
 import {FishSession,canFishAt} from '../js/hobby/fish_state.js';
 const read=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
@@ -26,7 +29,7 @@ body=body.replace(' const init=new Function',` Object.assign(game,{world:{},play
  const makeWorld=new Function(...Object.keys(wd),worldExecutable+';return createFishWorld;')(...Object.values(wd));
  const init=new Function`);
 body=body.replace('return {root,game,requests,frame,store,','return {root,game,requests,frame,store,layers,loads,destinations,openings,remoteCalls,get world(){return world;},get section(){return section;},interact:pos=>interact(pos),poll:()=>intervals[0](),');
-const fixture=new Function('bindActivityInput','contract','executable','worldExecutable','FishSession','canFishAt',body+';return fixture;')(bindActivityInput,contract,executable,worldExecutable,FishSession,canFishAt);
+const fixture=new Function('uiTextDependencies','bindActivityInput','contract','executable','worldExecutable','FishSession','canFishAt',body+';return fixture;')(uiTextDependencies,bindActivityInput,contract,executable,worldExecutable,FishSession,canFishAt);
 const flush=()=>new Promise(r=>setImmediate(r));
 const spot=contract.FISHING_SPOTS[0],items={life2_rod:1,life2_bait:5};
 async function startFish(f,target=spot){const hit=f.interact(target).find(h=>h.kind==='life2-fish');assert.ok(hit);hit.run();await flush();}

@@ -33,7 +33,10 @@ test('migration has one registration/target at unchanged LM.nhaken; exact world 
   assert.deepEqual(TARGETS.nhaken,{key:'nhaken',title:'Nhà Kèn',legacy:{}});
   assert.equal(registry.LM_MODULES.nhaken,'nhaken.js');
   assert.deepEqual(registry.LM_BUDGETS.nhaken,{3:6000,1:2200,calls:6});
-  assert.equal(F.read('js/lm/registry.js').replace(/^  nhaken:.*\n/gm,''),base('js/lm/registry.js'));
+  assert.deepEqual(registry.LM_TOTAL_BUDGETS,{3:340000,1:142000},'NHAKEN2G owner option A');
+  assert.equal(F.read('js/lm/registry.js').replace(/^  nhaken:.*\n/gm,'').replace(
+    'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });',
+    'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 300000, 1: 130000 });'),base('js/lm/registry.js'));
   assert.equal(F.read('js/lm/index.js').replace(/^  nhaken:.*\n/gm,'').replace("      if(e.name==='nhaken')e.mod.bindNhakenSharedMaterials?.(meshes,world,scene);\n",''),base('js/lm/index.js'));
   const {k}=makeCtx('nhaken',TARGETS.nhaken,{world:{},groundHeightNoDeck:()=>2},null);
   assert.equal(k.lm,LM.nhaken,'context uses original anchor object');
