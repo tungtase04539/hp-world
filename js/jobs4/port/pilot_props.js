@@ -5,6 +5,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createPortProps } from './props.js';
 import { PORT_DESIGN } from '../../shared/v2/jobs/port/design.js';
 import { freezeData } from '../../shared/v2/econ.js';
+import nametags from '../../../content/v2/ui/nametags.json' with { type: 'json' };
+import { contentTable, contentText, uiFormat, drawUiText } from '../../shared/ui_text.js';
+
+const NUMBERS=contentTable(nametags,'content/v2/ui/nametags.json');
 
 export const PORT_CONSUMER_MATERIAL_VERSION = 1;
 export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DESIGN,materialFactory,materialPort,canvasFactory}={}) => {
@@ -220,7 +224,11 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
       ctx.strokeStyle='#FFFFFF';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#10252F';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=ink;ctx.fill();
       if(north){ctx.fillStyle='#10252F';ctx.fillRect(7,15,18,6);ctx.beginPath();for(const y of [2,8]){ctx.moveTo(16,y);ctx.lineTo(21,y+5);ctx.lineTo(11,y+5);ctx.closePath();}ctx.fill();}
       if(light){ctx.beginPath();ctx.arc(16,5,2,0,Math.PI*2);ctx.fillStyle='#FFFFFF';ctx.fill();}
-      ctx.font='700 13px "Saira Condensed", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#10252F';ctx.strokeText(p.number===null?'N':String(p.number),16,23);ctx.fillStyle='#FFFFFF';ctx.fillText(p.number===null?'N':String(p.number),16,23);ctx.restore();
+      ctx.font='700 13px "Saira Condensed", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#10252F';
+      if(p.number===null)ctx.strokeText('N',16,23);else if(Number.isFinite(p.number))drawUiText(ctx,uiFormat(contentText(NUMBERS,'disc'),{d:p.number}),16,23,undefined,{stroke:true});
+      ctx.fillStyle='#FFFFFF';
+      if(p.number===null)ctx.fillText('N',16,23);else if(Number.isFinite(p.number))drawUiText(ctx,uiFormat(contentText(NUMBERS,'disc'),{d:p.number}),16,23);
+      ctx.restore();
     });
     for(const p of labelPositions){const g=new THREE.PlaneGeometry(1.2,1.8);g.translate(p.x,p.y+.9,p.z);labels.push(paint(g,'port.super_white'));}
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);

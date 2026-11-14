@@ -47,12 +47,12 @@ test('XB4aFU a failed partial array load retains all deterministic fallback laye
   const rows=[{uid:'XD6/cloud_clear',maps:{mask:{full:'f',lite:'l'}}}],c=createClouds({profile:'T0',texManifest:{rows},textures:{loadArray:async()=>{throw Error('decode failed');}}});
   try{await c.ready;assert.equal(c.info().fallback,true);assert.equal(c.info().loadError,'decode failed');assert.equal(c.info().cpuReady,true);assert.ok(Number.isFinite(c.samplePair(.2,.3).mask));}finally{c.dispose();}
 });
-test('XB4aFU fallback C8 has at least five connected patches in the 600m T3/T2 probe grid',t=>{
+test('XB4aFU fallback has at least five connected cloud masses across its 6000m T3/T2 tile',t=>{
   const size=512,sun=sunDirectionAt(15.5,278);
   for(const profile of ['T3','T2'])for(const seed of [0x58423441,19]){
     const c=createClouds({profile,seed});try{
       c.update(frame('cloudy'));const shadow=createCloudShadow({clouds:c,profile});shadow.update({sunDir:sun});const p=c.uniforms.gfx4a_cloudProjection.value,lod=shadow.uniforms.gfx4a_shadowLod.value,mask=new Uint8Array(size*size),seen=new Uint8Array(size*size),queue=new Int32Array(size*size);
-      for(let y=0;y<size;y++)for(let x=0;x<size;x++){const wx=-300+(x+.5)/size*600,wz=300-(y+.5)/size*600;mask[y*size+x]=c.samplePair((wx+sun[0]/sun[1]*p.x)/p.y,(wz+sun[2]/sun[1]*p.x)/p.y,lod).mask>=.5?1:0;}
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){const wx=-3000+(x+.5)/size*6000,wz=3000-(y+.5)/size*6000;mask[y*size+x]=c.samplePair((wx+sun[0]/sun[1]*p.x)/p.y,(wz+sun[2]/sun[1]*p.x)/p.y,lod).mask>=.5?1:0;}
       let count=0;for(let start=0;start<mask.length;start++){
         if(seen[start]||!mask[start])continue;let front=0,back=1;seen[start]=1;queue[0]=start;
         while(front<back){const at=queue[front++],x=at%size,y=Math.floor(at/size);for(const next of [x?at-1:-1,x<size-1?at+1:-1,y?at-size:-1,y<size-1?at+size:-1])if(next>=0&&!seen[next]&&mask[next]){seen[next]=1;queue[back++]=next;}}

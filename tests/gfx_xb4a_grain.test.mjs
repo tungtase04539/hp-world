@@ -18,13 +18,15 @@ test('XB4aFUFU fallback reduces high frequency energy while retaining eye-level 
       energy/=data.length;
       // Pinhole ground intersections match the four cardinal pedestrian views.
       let bestEdges=0;const tangent=Math.tan(65*Math.PI/360);
-      for(const [cx,cz]of [[0,300],[300,0],[0,-300],[-300,0]])for(const row of [16,64,128,192,224,240,248,252]){
+      // GFX2FIXbR: coherent clouds can cover the entire old 600m C8 window.
+      // Observe the same pedestrian rays at positions across the 6000m tile.
+      for(const [offsetX,offsetZ]of [[0,0],[-2000,0],[-1000,0],[1000,0],[2000,0],[0,-2000],[0,-1000],[0,1000],[0,2000]])for(const [cx,cz]of [[0,300],[300,0],[0,-300],[-300,0]])for(const row of [16,64,128,192,224,240,248,252]){
         const fy=(2*(row+.5)/512-1)*tangent,distance=-1.7/fy;if(distance>6000)continue;
         const fx=-cx/300,fz=-cz/300;let edges=0,last;
         for(let x=0;x<512;x++){
           const sideways=(2*(x+.5)/512-1)*tangent,wx=cx+distance*(fx-sideways*fz),wz=cz+distance*(fz+sideways*fx);
           if(Math.abs(wx)>1000||Math.abs(wz)>1000){last=undefined;continue;}
-          const mask=sh.sample(wx,wz,sun).mask>=.5;if(last!==undefined&&mask!==last)edges++;last=mask;
+          const mask=sh.sample(wx+offsetX,wz+offsetZ,sun).mask>=.5;if(last!==undefined&&mask!==last)edges++;last=mask;
         }
         bestEdges=Math.max(bestEdges,edges);
       }

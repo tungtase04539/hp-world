@@ -11,6 +11,7 @@ import { configureN1Assets } from './n1_assets.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 // Shared with the asset scanner/build pipeline: both source and lite must exist at ASSETS_SHA.
 export const N2_FILES = ['assets/n2/phuong_do_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/anh_trang_bien_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/trung_thu_male.glb', 'assets/n2/trung_thu_female.glb'];
+export const NQ_FILES = ['assets/n2/nq_hs_male.glb', 'assets/n2/nq_hs_female.glb', 'assets/n2/nq_hsw_male.glb', 'assets/n2/nq_hsw_female.glb', 'assets/n2/nq_cn_male.glb', 'assets/n2/nq_cn_female.glb', 'assets/n2/nq_le_male.glb', 'assets/n2/nq_le_female.glb'];
 // Split outfits and shared bodies must be visible to the asset scanner and release packager.
 export const N2_SPLIT_FILES = ['assets/n2s/N1_body_male.glb', 'assets/n2s/anh_trang_bien_male.glb', 'assets/n2s/cong_so_male.glb', 'assets/n2s/hai_dang_male.glb', 'assets/n2s/long_van_male.glb', 'assets/n2s/pho_cang_male.glb', 'assets/n2s/phuong_do_male.glb', 'assets/n2s/tet_male.glb', 'assets/n2s/trung_thu_male.glb', 'assets/n2s/N1_body_female.glb', 'assets/n2s/anh_trang_bien_female.glb', 'assets/n2s/cong_so_female.glb', 'assets/n2s/hai_dang_female.glb', 'assets/n2s/long_van_female.glb', 'assets/n2s/pho_cang_female.glb', 'assets/n2s/phuong_do_female.glb', 'assets/n2s/tet_female.glb', 'assets/n2s/trung_thu_female.glb'];
 export const N1_FILES = { male: 'assets/N1_Nam.glb', female: 'assets/N1_Nu.glb' };
@@ -42,7 +43,7 @@ let _compileRT = () => null;   // RT của đường vẽ thật (composer: scen
 const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 // Ghim theo COMMIT SHA (không dùng tên nhánh) → jsDelivr cache IMMUTABLE + đồng nhất trên mọi edge.
 // PHẢI cập nhật SHA này mỗi khi đổi asset (= HEAD nhánh assets-storage). Kiểm: tools/check_assets.mjs.
-export const ASSETS_SHA = '0120be106238e95d8db230ce960061a1defa15ec';
+export const ASSETS_SHA = '9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e';
 const JSDELIVR = 'https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@' + ASSETS_SHA + '/';
 const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/';
 // jsDelivr GIỚI HẠN 20MB/file → 3 công trình bản gốc >20MB dùng raw.githubusercontent (không giới hạn).

@@ -36,7 +36,7 @@ test('RG4d theatre text arguments clear; numeric/object diagnostics retain their
 
 test('RG4d postcard keeps only the existing scalar stamp and its forwarded echo',()=>{
   const file='js/ui/tour-postcard.js',context=assertStage(file,read,rules,classify(file));
-  assert.deepEqual(context.uiText.contentRefs.map(r=>r.path),['content/tour/postcard.json']);
+  assert.deepEqual(context.uiText.contentRefs.map(r=>r.path),stageExpected(file,read(file)).length?['content/tour/postcard.json']:['content/v2/ui/nametags.json','content/tour/postcard.json']);
 });
 
 test('RG4d the original moderator-passing paint operations match the pinned BASE',async()=>{

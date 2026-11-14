@@ -17,7 +17,7 @@ function soffitFill(material) {
   material.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 if (abs(vMapUv.x - 0.076) < 0.006 && abs(vMapUv.y - 0.984) < 0.012)
-  totalEmissiveRadiance += diffuseColor.rgb * vec3(0.30, 0.28, 0.24);
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(0.15, 0.14, 0.12);
 `);
   };
   material.customProgramCacheKey = () => 'nhaken-soffit-fill-v1';
@@ -56,7 +56,7 @@ export function nhakenAtlas(k) {
       const x = (u - .007) * size * 2, y = (1 - v - .014) * size;
       g.fillStyle = key === 'lens' ? '#fff2b8' : '#ffffff';
       g.fillRect(x, y, size * .028, size * .028);
-      e.fillStyle = { lens: '#ffdd77', shaft: '#847356', trim: '#c9c1aa', white: '#000000', soffit: '#000000' }[key];
+      e.fillStyle = { lens: '#ffdd77', shaft: '#80663f', trim: '#c9c1aa', white: '#000000', soffit: '#000000' }[key];
       e.fillRect(x, y, size * .028, size * .028);
     }
     // Two more unused floor corners hold original grille and clipped foliage

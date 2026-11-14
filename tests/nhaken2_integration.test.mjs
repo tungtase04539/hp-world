@@ -6,6 +6,7 @@ const { spawnSync,execFileSync } = await import('node:child_process');
 const { createHash } = await import('node:crypto');
 const { fileURLToPath } = await import('node:url');
 const F=await import('../tools/qa/nhaken2/fixture.mjs');
+const {assertNhakenWorld}=await import('../tools/qa/centralstrip/source_guards.mjs');
 const base=name=>{
   assert.ok(gitHas(F.BASE+':'+name),'pinned dispatch Git blob is required: '+name);
   return execFileSync('git',['show',F.BASE+':'+name],{encoding:'utf8',timeout:15000,maxBuffer:32*2**20}).replace(/\r\n/g,'\n');
@@ -21,12 +22,12 @@ function onePavilion(meshes,colliders) {
   assert.ok(!colliders.some(c=>c.r===5.4&&Math.hypot(c.x-475,c.z+153)<.1),'no legacy collider');
 }
 
-test('migration has one registration/target at unchanged LM.nhaken; exact world deletion and protected bytes',async()=>{
+test('migration has one registration/target at unchanged LM.nhaken; structural world hooks and protected bytes',async()=>{
   F.requireMigration();
   const old=base('js/world.js'),a=old.indexOf('  // Nhà Kèn —'),b=old.indexOf('  // Cung Văn hóa Thanh Niên',a);
   assert.ok(a>0&&b>a);
   const current=F.read('js/world.js');noLegacy(current);
-  assert.equal(sha(current),sha((old.slice(0,a)+old.slice(b)).replace('      else addCollider(bcx, bcz, 5);\n','')),'only the legacy block and reviewed garden collider are removed');
+  assertNhakenWorld(current);
   assert.equal(F.read('js/mapdata.js'),base('js/mapdata.js'),'LM.nhaken identity/face and all map data unchanged');
   const {LM}=await F.production('js/mapdata.js');assert.deepEqual(LM.nhaken,[475,-153]);
   const {TARGETS,makeCtx}=await F.production('js/lm/index.js'),registry=await F.production('js/lm/registry.js');
@@ -34,10 +35,10 @@ test('migration has one registration/target at unchanged LM.nhaken; exact world 
   assert.equal(registry.LM_MODULES.nhaken,'nhaken.js');
   assert.deepEqual(registry.LM_BUDGETS.nhaken,{3:6000,1:2200,calls:6});
   assert.deepEqual(registry.LM_TOTAL_BUDGETS,{3:340000,1:142000},'NHAKEN2G owner option A');
-  assert.equal(F.read('js/lm/registry.js').replace(/^  nhaken:.*\n/gm,'').replace(
+  assert.equal(F.read('js/lm/registry.js').replace(/^  (?:nhaken|hoanbien):.*\n/gm,'').replace(
     'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });',
     'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 300000, 1: 130000 });'),base('js/lm/registry.js'));
-  assert.equal(F.read('js/lm/index.js').replace(/^  nhaken:.*\n/gm,'').replace("      if(e.name==='nhaken')e.mod.bindNhakenSharedMaterials?.(meshes,world,scene);\n",''),base('js/lm/index.js'));
+  assert.equal(F.read('js/lm/index.js').replace(/^import \{ HOANBIEN_SITE \} from '\.\/hoanbien_site\.js';\n/m,'').replace(/^  (?:nhaken|hoanbien):.*\n/gm,'').replace("      if(e.name==='nhaken')e.mod.bindNhakenSharedMaterials?.(meshes,world,scene);\n",''),base('js/lm/index.js'));
   const {k}=makeCtx('nhaken',TARGETS.nhaken,{world:{},groundHeightNoDeck:()=>2},null);
   assert.equal(k.lm,LM.nhaken,'context uses original anchor object');
   assert.throws(()=>noLegacy(current.slice(0,a)+old.slice(a,b)+current.slice(a)),/legacy pavilion/,'restoring old block fails even with new module registered');

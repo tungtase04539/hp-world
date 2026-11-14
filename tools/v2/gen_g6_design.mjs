@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -15,6 +16,13 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const NUM = '(\\d+(?:[.,]\\d+)?)';
 const has = (value, key) => Object.hasOwn(value, key);
 const fail = (source, message) => { throw new Error(`${source.file}#${source.pointer}: ${message}`); };
+// Immutable G6a facts, as consumed by NX128. Later map/water authoring is a
+// separate projection update, not part of the RGCLEAN3b wording change.
+const AUTHORING_COMMIT = 'c77bdf3495f90a2ba839ac80c8a05d753ca75177';
+const AUTHORING_INPUTS = Object.freeze({
+  'js/mapdata.js': 'd46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0',
+  'js/shared/fish_spots.js': '6eeae5b92d9bc91f43f2ea190663a2b9baea6624a15a1ec70ef73182958f7e4b',
+});
 
 // These are the missing service pairs in the authored pack and provisional musician row.
 const SERVICE_EN = [
@@ -68,7 +76,7 @@ const SERVICE_EN = [
   ["/props/cast_net", { expectedVi: "Chài", en: "Cast net" }],
   ["/props/night_net", { expectedVi: "Lưới đêm", en: "Night net" }],
   ["/props/storm_lantern", { expectedVi: "Đèn bão", en: "Storm lantern" }],
-  ["/props/river_boat_ghe", { expectedVi: "Ghe câu nhỏ", en: "Small fishing boat" }],
+  ["/props/wooden_river_boat", { expectedVi: "thuyền gỗ", en: "wooden river boat" }],
   ["/props/fish_basket", { expectedVi: "Giỏ cá", en: "Fish basket" }],
   ["/props/bait_tin", { expectedVi: "Hộp mồi", en: "Bait tin" }],
   ["/props/water_cues", { expectedVi: "Dấu hiệu đàn cá", en: "Signs of a fish school" }],
@@ -201,7 +209,10 @@ export function buildDesign({ input, root = ROOT }) {
     if (!fs.existsSync(file) || sha(fs.readFileSync(file)) !== m[1]) throw Error(`input hash mismatch: ${m[2]}`);
   }
   function read(file, repo = false) {
-    const bytes = fs.readFileSync(path.join(repo ? root : input, file));
+    const bytes = repo && has(AUTHORING_INPUTS, file)
+      ? execFileSync('git', ['-C', root, 'show', `${AUTHORING_COMMIT}:${file}`], { timeout: 30000, maxBuffer: 32 * 1024 * 1024 })
+      : fs.readFileSync(path.join(repo ? root : input, file));
+    if (repo && has(AUTHORING_INPUTS, file) && sha(bytes) !== AUTHORING_INPUTS[file]) throw Error(`authoring hash mismatch: ${file}`);
     const key = repo ? `repo:${file}` : file;
     sources[key] = { sha256: sha(bytes), ...(declared.has(file) && !repo ? { upstreamSha256: declared.get(file).sourceSha256, selection: declared.get(file).pointers || declared.get(file).mode } : {}) };
     return bytes;
@@ -392,6 +403,16 @@ export function buildDesign({ input, root = ROOT }) {
   const props = Object.fromEntries(Object.entries(propsD5.props).map(([id, p]) => [id, { ...p, injectable: Boolean(p.ref), source: ref('D5/data/job_props.json', `/props/${id}`) }]));
   if (props.river_boat_ghe.ref !== 'port.river_boat_ghe' || !port.props.river_boat_ghe) throw Error('Missing river_boat_ghe port reference');
   props.river_boat_ghe = { ...props.river_boat_ghe, ...port.props.river_boat_ghe, injectable: true, bowEye: { owner: 'D7/G5f', port: 'bowEye', shippingAssetHere: false }, boatSource: ref('D5/data/port_props.json', '/props/river_boat_ghe') };
+  // RGCLEAN3b projects a generic live ID; D5 pointers/hashes above remain immutable provenance.
+  // Exact sRGB from the BASE consuming STREET_KIT.colours / street/parts.js colour().
+  const neutralCaneColour = '#C9A86A';
+  const projectedProps = Object.fromEntries(Object.entries(props).map(([id, p]) => {
+    if (id === 'river_boat_ghe') return ['wooden_river_boat', { ...p, vi: 'thuyền gỗ', ref: 'port.wooden_river_boat',
+      parts: p.parts.map(part => part[0] === 'canopy' ? [part[0], part[1], neutralCaneColour, ...part.slice(3)] : part) }];
+    if (id === 'fish_basket') return [id, { ...p, colour: neutralCaneColour }];
+    return [id, p];
+  }));
+  for (const row of rows) row.props = row.props.map(id => id === 'river_boat_ghe' ? 'wooden_river_boat' : id);
   const tourEntries = [...buildings.entries.map(e => ({ id: sourceLookup('cong_trinh', e.id), zone: e.zone, landmarkId: has(near, e.near) ? near[e.near] : null })), ...stories.entries.filter(e => e.guideFact).map(e => ({ id: sourceLookup('chuyen_cu', e.id), zone: e.zone, landmarkId: null }))];
   for (const entry of tourEntries) if (entry.landmarkId && !landmarks.some(l => l.id === entry.landmarkId)) throw Error(`Unknown landmark mapping: ${entry.id}/${entry.landmarkId}`);
   const tourStops = tourEntries.filter(e => e.id.startsWith('so.cong_trinh.') && ['K1', 'K2', 'K3'].includes(e.zone) && e.landmarkId !== null);
@@ -403,7 +424,7 @@ export function buildDesign({ input, root = ROOT }) {
   if (!symptomMatch) throw Error('Unparseable D5 mechanic symptom vocabulary');
   const mechanicFaults = { parts: mechanic.parts, symptomLabels: symptomMatch[1].split(' · '), mappings: [], missingMapping: true, source: ref('D5/data/minigames.json', `/jobs/${d5.jobs.findIndex(j => j.id === 'sua_xe')}/gauges/0`), note: 'D5 names parts and symptoms but supplies no fault-to-symptom/order rows. Consumer proposals must be explicit; no fabricated authored rows.' };
   const frame = d5.frame;
-  const service = envelope({ rows, frame, props, sfx: sounds.cues.filter(s => s.usedBy.some(id => [...serviceIds, 'feedback'].includes(id))), budgets, groupTasks: d5.groupTasks, tourStops, tourEntries, landmarks, checkins, fishingSpots, parameters, marketGoods, mechanicFaults,
+  const service = envelope({ rows, frame, props: projectedProps, sfx: sounds.cues.filter(s => s.usedBy.some(id => [...serviceIds, 'feedback'].includes(id))), budgets, groupTasks: d5.groupTasks, tourStops, tourEntries, landmarks, checkins, fishingSpots, parameters, marketGoods, mechanicFaults,
     weatherMap: proposals.weatherMap.value, periodHours: proposals.periodHours.value, proposals, assetCopies, sources,
     provenance: { tolerances: 'Each predicate and numeric operand carries its exact source pointer and attachment sha256. SOURCE_INDEX records the original source hash/selection.', sharedFrame: ref('D5/data/minigames.json', '/frame'), rankContent: 'rows[].source + /ranks/<rank>; Chủ active content is Thợ cả except musician (locked)', catchMapping: approachSource } });
   const river = envelope({ rows: fishRows, key: 'id', riverIcons, reservedSeaIcons, sources });
@@ -422,7 +443,7 @@ export function buildDesign({ input, root = ROOT }) {
     budgets, checkins, fishingSpots, tourStops, landmarks,
     marketGoods: { normalizedBand: marketGoods.normalizedBand, displayOnly: true, currency: null, missingPrice: true },
     mechanicFaults: { parts: mechanicFaults.parts, symptomLabels: mechanicFaults.symptomLabels, mappings: [], missingMapping: true },
-    props: Object.fromEntries(Object.entries(props).map(([id, p]) => [id, Object.fromEntries(Object.entries(p).filter(([key]) => ['ref', 'dims', 'tris', 'calls', 'injectable', 'bowEye'].includes(key)))])),
+    props: Object.fromEntries(Object.entries(projectedProps).map(([id, p]) => [id, Object.fromEntries(Object.entries(p).filter(([key]) => ['ref', 'dims', 'tris', 'calls', 'injectable', 'bowEye'].includes(key)))])),
   };
   const code = `${HEADER}import { freezeData } from '../../econ.js';\nexport const SERVICE_DESIGN = freezeData(${JSON.stringify(runtime)});\nexport const RIVER_FISH = freezeData(${JSON.stringify(fishRows)});\nexport const TOUR_ENTRIES = freezeData(${JSON.stringify(tourEntries)});\n`;
   if (/\bdocument\b|\bwindow\b|\bfetch\b|localStorage|node:|Date\.now|Math\.random/.test(code)) throw Error('Forbidden ambient term in runtime projection');

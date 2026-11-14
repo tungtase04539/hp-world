@@ -26,6 +26,8 @@ if (!['0','1','2','3'].includes(tier)) throw new Error('--tier phải là 0..3')
 process.env.HP_TIER=tier;
 await import(pathToFileURL(path.join(root,'tests/net/register.mjs')));
 const {LM_BUDGETS,LM_TOTAL_BUDGETS}=await import('../js/lm/registry.js');
+// APPROACH_CENTRALSTRIP authorises this increase once; never accept a higher cap.
+if(LM_TOTAL_BUDGETS[3]!==340000||LM_TOTAL_BUDGETS[1]!==142000)throw Error('CENTRALSTRIP total caps must remain T3=340000/T1=142000');
 const {LM_MODULES,TARGETS,makeCtx}=await import(pathToFileURL(path.join(root,'js/lm/index.js')));
 const terrain=await import(pathToFileURL(path.join(root,'js/terrain.js')));
 const THREE=await import(pathToFileURL(path.join(root,'lib/three.module.js')));
