@@ -1,5 +1,9 @@
 # TRJAMW — walker / vehicle mutual wait (M1 only)
 
+**NO-GO. M1 runtime and feature tests are reverted.** The final candidate
+passes A2 and the episode floor, but fails the T1 stationary-share gate.
+Only the Windows QA wrappers and this report remain; traffic jams are not fixed.
+
 Started: 2026-11-13 23:20:07 UTC / 2026-11-14 06:20:07 ICT.
 Branch: fix/TRJAMW. BASE: d156b2031efdfe7d00693f38be6599e83f59fa9c.
 Evidence: C:/Users/Admin/hp-world-work/jobs-out/TRJAMW.
@@ -49,7 +53,7 @@ separately; every zero-activation cell must report exactly {walk:0}. No existing
 simulation scalar is dropped. This handles the new required stats key without
 treating its presence as a simulation change. evaluate_m1.py records this policy.
 
-## Progress
+## A2 and runner checks
 Windows Python 3.10 shim: blocking/nonblocking/unlock checks pass; smoke T1 b11
 exit 0 with 360 sidecar samples. A failed URI preload and native Path binding
 were fixed within win_run.py; no successful cell was rerun.
@@ -66,15 +70,17 @@ T3 b11 car1110/walker776 peak 90.75 s vs BASE 301.7 s and zero swept overlaps
 A7 exact-inverse proof reconstructs both BASE runtime files byte for byte
 after removing only the carve additions (a7-carve-cand1.json).
 A3 cand1 full started at T+27 with four workers, after both BASE matrices
-ended. M1_S remains 20. A3 / A5 / A6 remain unverified. Selector full fallback was not run:
+ended. Both sealed candidates have now been measured; results are below.
+The candidate selector full fallback was not run:
 the fixture has 52 attributed consumers. Exported selector reach/mode/stem
 functions reproduce all 628 pre-FULL selections. A files manifest expands to
 659/1757 full=no, dropping no selected consumer (selector-scope-proof.json).
-JAM_GATE_8_12: NOT_MET 0/12
-MERGE_ADVICE: HOLD in-progress
-NEXT_INCREMENT: unmeasured; cycle/exit/walker/other classification pending.
 
 ## TRJAMW (2026-11-14)
+M1 clears the pinned walker pair and the 30 s retune repairs the episode floor,
+but mean speed and long-episode counts do not certify stopped share. The final
+candidate improves those metrics while T1 stationary >10 s share gets worse.
+Keep the zero envelope and reject when any required flow gate fails.
 Fresh host baseline and exact graph provenance precede acceptance claims.
 Windows runner compatibility belongs in the new wrappers; frozen runners stay
 read-only. No sub-agents, installs, downloads, paid API, push or deployment.
@@ -145,4 +151,175 @@ T3 b11 full-bubble max 1361.85→141.15 s, episodes >120 s 35→4.
 | harness/T3/meanSpeed | 3.808776697862619 | 3.912329274329608 | True |
 | harness/T3/stoppedShare | 0.2656853582892945 | 0.24275379847542003 | True |
 
-STATUS: NO-GO: in progress
+## A3 final candidate / decision
+
+Candidate 30 s: f3ce224f1631c18e5bbd0aa9db6346b6954afd30. Full matrix completed
+66/66 jobs, workers=4, one matrix at a time. Exactly one literal retune was
+used. No M2, cycle recovery, pass, replan bypass, retire, spawn restriction,
+ID/coordinate branch, RNG draw, import, routeFor or exitRoom change was added.
+A2 at 30 s passes 7/7, zero skips/timeouts; pinned pair peak 158.40 s,
+zero swept overlaps. Both A2 runs preserve every original pin/tick/limit.
+
+| Gate | M1 20 s | M1 30 s |
+| --- | --- | --- |
+| floor | FAIL | PASS |
+| flow | FAIL | FAIL |
+| threshold | PASS | PASS |
+| dormancy | PASS | PASS |
+| observerSafety | PASS | PASS |
+| headlineMean | PASS | PASS |
+| D | PASS | PASS |
+| DBP_T3_s3 | PASS | PASS |
+
+Both candidates clear 1/12 P bubbles; 8/12 stays NOT MET.
+P-maxima sum BASE 19636.00 s →20 s 17858.00 s →30 s 17789.15 s.
+The final floor passes in both tiers (963→855, 3676→3624) and every
+minutes/tier/seed headline unit. Nevertheless T1 stationary >10 s share
+rises 18.73169606944732%→18.854341391530563%, envelope 0.
+GO_PARTIAL requires every A3 gate, so M1 is rejected. No further retune.
+
+| Floor unit | BASE | M1 20 s | M1 30 s |
+| --- | ---: | ---: | ---: |
+| harness/T1/episodes | 963 | 1007 | 855 |
+| harness/T3/episodes | 3676 | 3707 | 3624 |
+| headline/15/T1/s1/episodes | 0 | 0 | 0 |
+| headline/15/T1/s2/episodes | 0 | 0 | 0 |
+| headline/15/T1/s3/episodes | 55 | 55 | 55 |
+| headline/15/T3/s1/episodes | 0 | 0 | 0 |
+| headline/15/T3/s2/episodes | 0 | 0 | 0 |
+| headline/15/T3/s3/episodes | 0 | 0 | 0 |
+| headline/30/T1/s1/episodes | 0 | 0 | 0 |
+| headline/30/T1/s2/episodes | 0 | 0 | 0 |
+| headline/30/T1/s3/episodes | 63 | 63 | 63 |
+| headline/30/T3/s1/episodes | 0 | 0 | 0 |
+| headline/30/T3/s2/episodes | 0 | 0 | 0 |
+| headline/30/T3/s3/episodes | 0 | 0 | 0 |
+
+| Flow unit | BASE | M1 20 s | M1 30 s |
+| --- | ---: | ---: | ---: |
+| harness/T1/meanSpeed | 4.289989278645 | 4.290633171270 | 4.293652506812 |
+| harness/T1/stoppedShare | 0.187316960694 | 0.187804438746 | 0.188543413915 |
+| harness/T3/meanSpeed | 3.808776697863 | 3.912329274330 | 3.922818070912 |
+| harness/T3/stoppedShare | 0.265685358289 | 0.242753798475 | 0.242463973632 |
+
+### All twelve P bubbles
+
+Each candidate cell shows max seconds / episodes >120 s / walk activations.
+Remaining root is the last frozen chain of the worst >=900 s episode,
+classified read-only as cycle/exit/walker/other. Full trace IDs/times are in
+cand2-gates.json. No runtime coordinate/ID branch uses these diagnoses.
+
+| Cell | BASE max / ep | M1 20 s max / ep / walk | M1 30 s max / ep / walk | Remaining root 30 s |
+| --- | ---: | ---: | ---: | --- |
+| T1 b1 | 1772.80 / 472 | 1495.20 / 460 / 114 | 1262.10 / 480 / 218 | walker |
+| T1 b10 | 1234.20 / 94 | 1234.20 / 94 / 0 | 1234.20 / 94 / 0 | cycle |
+| T1 b14 | 1797.15 / 85 | 1797.15 / 85 / 0 | 1797.15 / 85 / 0 | exit |
+| T1 b22 | 1753.40 / 28 | 1753.40 / 28 / 0 | 1753.40 / 28 / 0 | cycle |
+| T1 b25 | 1145.35 / 40 | 1145.35 / 40 / 0 | 1145.35 / 40 / 0 | cycle |
+| T3 b1 | 1753.35 / 1021 | 1473.65 / 1041 / 78 | 1620.55 / 956 / 44 | walker |
+| T3 b9 | 1788.20 / 329 | 1788.20 / 371 / 4 | 1788.20 / 371 / 11 | cycle |
+| T3 b11 | 1361.85 / 35 | 141.15 / 4 / 34 | 158.50 / 6 / 13 | cleared |
+| T3 b14 | 1799.95 / 226 | 1799.95 / 226 / 0 | 1799.95 / 226 / 0 | exit |
+| T3 b22 | 1789.00 / 40 | 1789.00 / 40 / 0 | 1789.00 / 40 / 0 | cycle |
+| T3 b25 | 1707.75 / 169 | 1707.75 / 169 / 0 | 1707.75 / 169 / 0 | cycle |
+| T3 b26 | 1733.00 / 107 | 1733.00 / 107 / 0 | 1733.00 / 107 / 0 | cycle |
+
+Off-P T1 b0 is included in the tier floor. All 54 detailed rows are in
+cand1-gates.json and cand2-gates.json. T3 b25 has zero M1 activations in
+both runs; its remaining late worst root is a cycle in these traces.
+
+### Headline 36
+
+All 36 rows are unchanged in both candidates, with zero headline activations.
+The unchanged D comparator has zero DMeanFailures. Headline mean lock and
+DBP T3 seed3 pass; zero-activation raw identity verifies the payloads.
+
+| Min | Tier | Seed | Area | BASE max | 20 s max | 30 s max | >120 ep BASE/20/30 |
+| ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 15 | T1 | 1 | Centre | 52.65 | 52.65 | 52.65 | 0/0/0 |
+| 15 | T1 | 1 | DBP | 60.05 | 60.05 | 60.05 | 0/0/0 |
+| 15 | T1 | 1 | Cau Dat | 60.45 | 60.45 | 60.45 | 0/0/0 |
+| 15 | T1 | 2 | Centre | 54.60 | 54.60 | 54.60 | 0/0/0 |
+| 15 | T1 | 2 | DBP | 64.10 | 64.10 | 64.10 | 0/0/0 |
+| 15 | T1 | 2 | Cau Dat | 58.90 | 58.90 | 58.90 | 0/0/0 |
+| 15 | T1 | 3 | Centre | 807.20 | 807.20 | 807.20 | 55/55/55 |
+| 15 | T1 | 3 | DBP | 62.50 | 62.50 | 62.50 | 0/0/0 |
+| 15 | T1 | 3 | Cau Dat | 59.70 | 59.70 | 59.70 | 0/0/0 |
+| 15 | T3 | 1 | Centre | 58.20 | 58.20 | 58.20 | 0/0/0 |
+| 15 | T3 | 1 | DBP | 61.30 | 61.30 | 61.30 | 0/0/0 |
+| 15 | T3 | 1 | Cau Dat | 70.50 | 70.50 | 70.50 | 0/0/0 |
+| 15 | T3 | 2 | Centre | 61.95 | 61.95 | 61.95 | 0/0/0 |
+| 15 | T3 | 2 | DBP | 65.40 | 65.40 | 65.40 | 0/0/0 |
+| 15 | T3 | 2 | Cau Dat | 71.15 | 71.15 | 71.15 | 0/0/0 |
+| 15 | T3 | 3 | Centre | 56.85 | 56.85 | 56.85 | 0/0/0 |
+| 15 | T3 | 3 | DBP | 64.10 | 64.10 | 64.10 | 0/0/0 |
+| 15 | T3 | 3 | Cau Dat | 96.15 | 96.15 | 96.15 | 0/0/0 |
+| 30 | T1 | 1 | Centre | 52.65 | 52.65 | 52.65 | 0/0/0 |
+| 30 | T1 | 1 | DBP | 61.40 | 61.40 | 61.40 | 0/0/0 |
+| 30 | T1 | 1 | Cau Dat | 64.25 | 64.25 | 64.25 | 0/0/0 |
+| 30 | T1 | 2 | Centre | 56.20 | 56.20 | 56.20 | 0/0/0 |
+| 30 | T1 | 2 | DBP | 64.10 | 64.10 | 64.10 | 0/0/0 |
+| 30 | T1 | 2 | Cau Dat | 58.90 | 58.90 | 58.90 | 0/0/0 |
+| 30 | T1 | 3 | Centre | 1707.20 | 1707.20 | 1707.20 | 63/63/63 |
+| 30 | T1 | 3 | DBP | 62.50 | 62.50 | 62.50 | 0/0/0 |
+| 30 | T1 | 3 | Cau Dat | 64.60 | 64.60 | 64.60 | 0/0/0 |
+| 30 | T3 | 1 | Centre | 59.70 | 59.70 | 59.70 | 0/0/0 |
+| 30 | T3 | 1 | DBP | 61.30 | 61.30 | 61.30 | 0/0/0 |
+| 30 | T3 | 1 | Cau Dat | 115.60 | 115.60 | 115.60 | 0/0/0 |
+| 30 | T3 | 2 | Centre | 61.95 | 61.95 | 61.95 | 0/0/0 |
+| 30 | T3 | 2 | DBP | 65.40 | 65.40 | 65.40 | 0/0/0 |
+| 30 | T3 | 2 | Cau Dat | 71.15 | 71.15 | 71.15 | 0/0/0 |
+| 30 | T3 | 3 | Centre | 58.60 | 58.60 | 58.60 | 0/0/0 |
+| 30 | T3 | 3 | DBP | 65.85 | 65.85 | 65.85 | 0/0/0 |
+| 30 | T3 | 3 | Cau Dat | 96.15 | 96.15 | 96.15 | 0/0/0 |
+
+### Dormancy and safety
+
+Zero-activation cells: 20 s 84, 30 s 84; all pass exact raw identity.
+All 90 frozen observer cells have zero new safety counts. No BASE bubble
+<120 s newly reaches >=120 s. Pinned walker swept overlaps are zero for
+both candidates. Added runtime assigns no kill/retire/fade; changed normal
+recovery counts after activation are not a new retirement mechanism.
+
+## A5 / A6 delivered tree and limits
+
+Runtime was restored at T+58 (f0e92d960), feature tests removed (ea3c355ab).
+Candidate full-selector fallback was never executed. The final delivered
+diff selects 48/1754 files, full=no, using original pinned BASE d156b2031.
+noibo advanced during the job; moving-noibo.json records why the original
+BASE SHA is used for selector/failure comparisons. A 5400 s selector run
+with concurrency 2 is in progress. The full suite was never run.
+
+CPU and A6 candidate certification were not admitted after A3 flow FAIL.
+No paired GPU shots, page tier/GPU, CPU ratio or final diag pass is claimed.
+Prepared scripts/local Playwright are not measurement evidence. The failed
+flow gate already prohibits GO/GO_PARTIAL.
+
+## A7 restoration / exports / merge
+
+Runtime restored byte for byte to BASE (runtime-restoration.json):
+
+- traffic.js: ed9f3721d72cc9392c623c6d5ca54a4331a43435fb9df9cd8c4cc9a6e59ffcb0
+- traffic_control.js: 5c62820f7faa0741327e415c8e445edd7271ecf813e9e52b4d14b0b6d4247f0e
+
+Feature tests/fixtures are off HEAD. Rejected artifacts under OUT:
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| m1-runtime.patch | 6316 | b49fdfd4d87499d04aa36c4928b679e7bd5e95e461eeabc29c06bd62e0a8b510 |
+| m1-tests.tar | 163840 | 26a17d6e340140e290418cf6ee1e47a0d80c77d5e799adca87a92da31a51f389 |
+
+Candidate carve proof reconstructs BASE by exact inverse of only allowed
+additions; retune-runtime.diff is literal-only. createJunctionControl and
+original return keys remain. GRIDLOCK is absent after rejection.
+Candidate merge-tree against fix/TRJAME exits 0, tree
+e189e6815315ed392c97600f8ad5210bf94b5eb7 (merge-tree-candidate.txt).
+Final scope/merge validation and own BASE worktree removal are pending.
+No push/deploy/install/download/paid API/sub-agent. Report mirrors match.
+
+JAM_GATE_8_12: NOT_MET 1/12
+TRJAMW_DECIDED: REVERTED
+MERGE_ADVICE: HOLD T1-stationary-share-regression
+NEXT_INCREMENT: walker T1 b1/T3 b1; exit T1 b14/T3 b14; cycle T1 b10/b22/b25 and T3 b9/b22/b25/b26.
+
+STATUS: NO-GO: T1 stationary >10 s share 18.731696%→18.854341%; M1 runtime and feature tests reverted
