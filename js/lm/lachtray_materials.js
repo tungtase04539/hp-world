@@ -8,8 +8,7 @@ export const exteriorAtlasRegions = Object.freeze({
 });
 // Public names stay Vietnamese in either language. Literal pairs also keep
 // the i18n inventory and the release sign analyser on the same text.
-export const LACH_TRAY_NAME=Object.freeze({vi:'S\u00e2n v\u1eadn \u0111\u1ed9ng L\u1ea1ch Tray',en:'Lạch Tray Stadium'});
-export const LACH_TRAY_SEATS=Object.freeze({vi:'L\u1ea0CH TRAY',en:'LẠCH TRAY'});
+const LACH_TRAY_NAME={vi:'Sân vận động Lạch Tray',en:'Lạch Tray Stadium'};
 const cache = new Map();
 export function atlasUv(name, repeat = 1) {
   const [x,y,w,h] = exteriorAtlasRegions[name];

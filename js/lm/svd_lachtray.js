@@ -3,9 +3,10 @@
 import { STAND_ZONES } from '../shared/stand_zones.js';
 import { material as kitMaterial } from './kit.js';
 import { exteriorPlan, buildLachTrayExterior } from './lachtray_exterior.js';
-import { makeLachTrayMaterials, LACH_TRAY_SEATS } from './lachtray_materials.js';
+import { makeLachTrayMaterials } from './lachtray_materials.js';
 
 const PITCH=[727.33,627.805],TRACK_Y=2,TREAD=.8,RISE=.4;
+const LACH_TRAY_SEATS={vi:'LẠCH TRAY',en:'LẠCH TRAY'}; // Keep the public name literal for the release analyser.
 const SEAT_TEXTURE_SPAN=2; // Four painted buckets, .50 m per bucket.
 // Daylight lift is baked into the palette (+15 %, clamped): a >1 material colour is
 // clamped to 1 by Material.toJSON on the serialized landmark path.

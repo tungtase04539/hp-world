@@ -204,18 +204,18 @@ export async function captureRun(options={}) {
         hp.scene.traverse(o=>{if(o.name?.startsWith('lmp_svd_lachtray')||o.name?.startsWith('dl_svd_'))meshes.push({name:o.name,type:o.type});});
         return {tier:hp.tier,gpu:hp.gpu,position:hp.camera.position.toArray(),fov:hp.camera.fov,publication:hp.world.lmProc.built.svd_lachtray,meshes,
           publicationState:{complete:hp.world.lmProc.complete,fallback:hp.world.lmProc.fallback,cache:hp.world.lmProc.cache,pending:hp.world.lmProc.pending,error:hp.world.lmProc.error},nightMaterials:hp.world.facadeMats.filter(m=>[0x585858,0x36414d,0xbec4cc,0xe0efff].includes(m.emissive?.getHex())).map(m=>({emissive:m.emissive.getHex(),intensity:m.emissiveIntensity})),render:hp.gfx.stats.sample(),memory:{...hp.renderer.info.memory},programKeys:hp.renderer.info.programs.map(p=>p.cacheKey)};
-      });
+      },{warmMs:10000,sampleMs:options.sampleMs??30000});
       await game.pg.screenshot({path:path.join(target,view.id+'.png')});
-      if (options.perf||argv.includes('--perf')) metadata.perf = await game.pg.evaluate(async () => {
+      if (options.perf||argv.includes('--perf')) metadata.perf = await game.pg.evaluate(async ({warmMs,sampleMs}) => {
         const hp=window.__hp,stats=hp.gfx.stats;
-        await new Promise(resolve=>setTimeout(resolve,10000));
+        await new Promise(resolve=>setTimeout(resolve,warmMs));
         const samples=[],start=performance.now();let last=-1;
         const off=hp.hooks.on('rendered',()=>{const s=stats.sample();if(s&&s.id!==last&&s.at>=start){last=s.id;samples.push(s);}});
-        try{await new Promise(resolve=>setTimeout(resolve,30000));}finally{off();}
+        try{await new Promise(resolve=>setTimeout(resolve,sampleMs));}finally{off();}
         if(samples.length<30)throw Error('insufficient rendered frames');
-        return {warmMs:10000,sampleMs:performance.now()-start,samples,tier:hp.tier,gpu:hp.gpu,
+        return {warmMs,sampleMs:performance.now()-start,samples,tier:hp.tier,gpu:hp.gpu,
           textures:hp.renderer.info.memory.textures,programKeys:hp.renderer.info.programs.map(p=>p.cacheKey)};
-      });
+      },{warmMs:10000,sampleMs:options.sampleMs??30000});
       report.views.push({id:view.id,...metadata});save();console.log('LTSTADEXT_VIEW '+JSON.stringify({label,tier,id:view.id,frames:metadata.perf?.samples.length}));
     }
     report.errors.push(...game.errors);report.missing=[...host.missing];report.complete=true;save();
@@ -239,8 +239,8 @@ if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta
   } else if(argv.includes('--perf-matrix')){
     const base=path.resolve(arg('base-root','/Users/macstudio/hp-world-work/jobs-out/LTSTADEXT/base'));
     for(const tier of [1,3]){
-      for(let repeat=0;repeat<3;repeat++)await captureRun({root:base,label:'noise-'+repeat,tier,views:['V1','V6','V8'],perf:true});
-      for(let pair=0;pair<4;pair++)for(const side of pair%2?['final','base']:['base','final'])await captureRun({root:side==='base'?base:REPO,label:'pair-'+pair+'-'+side,tier,views:['V1','V6','V8'],perf:true});
+      for(let repeat=0;repeat<3;repeat++)await captureRun({root:base,label:'noise-'+repeat,tier,views:['V1','V6','V8'],perf:true,sampleMs:10000});
+      for(let pair=0;pair<4;pair++)for(const side of pair%2?['final','base']:['base','final'])await captureRun({root:side==='base'?base:REPO,label:'pair-'+pair+'-'+side,tier,views:['V1','V6','V8'],perf:true,sampleMs:10000});
     }
   } else await captureRun();
 }
