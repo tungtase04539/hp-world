@@ -10,14 +10,25 @@ import { inspectGLB } from '../../npcm/validate.mjs';
 import { getSharp, rgbToLab, deltaE2000 } from '../../npc4_lite_rebuild.mjs';
 import { PATHS, sha256, jsonBytes, assertParent, facts16, packQualityBundle, verifyQualityBundle } from './bundle.mjs';
 import { REGIONS, SAMPLE_RECTS, sampleConcept, freezeSurface, tierMask, correctRegion, padCharts, repairOutliers, decontaminateHairEdges, copyClothSurface, encodeTier, resizeSurface, cleanOwnerLogo, regionMedian } from './texture.mjs';
-import { motionGate, measureQuality, measureCloth, measureHair, measureBadge } from './metrics.mjs';
+import { motionGate, measureQuality, measureCloth, measureHair, measurePlateBackground, measureBadge } from './metrics.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const git=(args,options={})=>execFileSync('git',args,{cwd:root,timeout:60000,maxBuffer:256*1048576,...options});
 const readJSON=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 const writeJSON=(file,data)=>fs.writeFile(file,jsonBytes(data));
 const parse=args=>{const out={};for(let i=0;i<args.length;i++){if(!/^--[a-z-]+$/.test(args[i])||!args[i+1])throw Error('NQOCQ2 expected --key value');out[args[i].slice(2)]=args[++i];}return out;};
 const EXPECTED=[['P1','nq_hs','male'],['P2','nq_hs','female'],['P3','nq_cn','male'],['P4','nq_cn','female'],['P5','nq_le','male'],['P6','nq_le','female'],['P7','nq_hsw','male'],['P8','nq_hsw','female']];
-export const WRITE_SET=Object.freeze(['tools/char/nqocq2/build.mjs','tools/char/nqocq2/texture.mjs','tools/char/nqocq2/metrics.mjs','tools/char/nqocq2/bundle.mjs','tools/char/nqocq2/preview.mjs','tools/char/nqocq2/preview.html','tests/nqo/nqocq2_quality.test.mjs','docs/NQOCQ2_REPORT.md']);
+export const WRITE_SET=Object.freeze(['tools/char/nqocq2/build.mjs','tools/char/nqocq2/texture.mjs','tools/char/nqocq2/metrics.mjs','tools/char/nqocq2/bundle.mjs','tools/char/nqocq2/preview.mjs','tools/char/nqocq2/preview.html','tests/nqo/nqocq2_quality.test.mjs','docs/NQOCQ2_REPORT.md','docs/NQOCQ2FFU_REPORT.md']);
+
+// Historical parents remain useful for diagnostics after the shared asset ref
+// advances. They cannot authorize an accepted bundle or dry publication.
+export function publicationGate(expectedParent,actualParent) {
+  return {pass:expectedParent===actualParent,expectedParent,actualParent};
+}
+function publicationPreflight(c) {
+  const result=publicationGate(c.OLD,git(['rev-parse','refs/heads/assets-storage']).toString().trim());
+  if(!result.pass&&c.diagnosticOnly!==true)assertParent(result.actualParent,c.OLD);
+  return {...result,diagnosticOnly:c.diagnosticOnly===true};
+}
 
 export function validateEntries(six,winter,prompts) {
   if(!Array.isArray(six)||six.length!==6||!Array.isArray(winter)||winter.length!==2)throw Error('NQOCQ2 stage6/stageWinter count');
@@ -65,7 +76,7 @@ export async function preflight(config,out) {
   if(BASE!==c.BASE)throw Error('NQOCQ2 invalid dispatch BASE');
   git(['merge-base','--is-ancestor',BASE,head]);
   const pin=(await fs.readFile(path.join(root,'js/assets.js'),'utf8')).match(/ASSETS_SHA = '([a-f0-9]{40})'/)?.[1];if(pin!==c.P)throw Error('NQOCQ2 P mismatch');
-  git(['cat-file','-e',c.P+'^{commit}']);assertParent(git(['rev-parse','refs/heads/assets-storage']).toString().trim(),c.OLD);git(['merge-base','--is-ancestor',c.P,c.OLD]);
+  git(['cat-file','-e',c.P+'^{commit}']);await writeJSON(path.join(out,'publication_gate.json'),publicationPreflight(c));git(['merge-base','--is-ancestor',c.P,c.OLD]);
   const publication=await readJSON(c.receipt);assertParent(publication.expectedParent,c.OLD);
   const existing=git(['ls-tree','-r','--name-only',c.OLD,'--',...PATHS]).toString().trim();if(existing)throw Error('NQOCQ2 parent collision: '+existing);
   const checks=[['tools/char/nqo/build.mjs','export function clipRole\\('],['tools/char/nqo/pipeline.mjs','export async function stage\\(options\\)'],['tools/char/nqo/export.py','Arm/Hand sum >0\\.25'],['tools/char/nqo/texture.mjs','export function repairRegionTexels\\('],['tools/char/nqo/face_geometry.mjs','export async function protectFaceGeometry\\('],['tools/char/nqo/decal_geometry.mjs','export async function poseDecalAnatomy\\('],['tools/char/nqo/decal_geometry.mjs','export function projectNameTag\\('],['tools/char/nqo/audit.mjs','export function auditMotionGate\\('],['tools/char/nqo/audit.mjs','export function assertRuntimePolicy\\('],['tools/char/nqo/runtime_motion.mjs','export async function runtimeMotionMetrics\\('],['tools/char/nqo/reference.mjs','export async function buildReference\\('],['tools/char/nqo/bundle.mjs','export function ustar\\('],['tools/char/nqo/bundle.mjs','export function untar\\('],['tools/qa/gpulock.mjs','export async function acquireGpu\\(']];
@@ -94,19 +105,29 @@ export async function loadFrozen(directory) {
   const header=await readJSON(path.join(directory,'surface.json')),surface={...header};for(const[key,Type]of Object.entries(arrayTypes)){const bytes=await fs.readFile(path.join(directory,header[key].file));if(sha256(bytes)!==header[key].sha256)throw Error('NQOCQ2 frozen mask tampered '+key);const buffer=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);surface[key]=new Type(buffer);}return surface;
 }
 function roleImages(g) {const m=g.materials[g.meshes[0].primitives[0].material];return{base:g.textures[m.pbrMetallicRoughness.baseColorTexture.index].source,normal:g.textures[m.normalTexture.index].source,MR:g.textures[m.pbrMetallicRoughness.metallicRoughnessTexture.index].source};}
+export function drawNameTag(ctx,proof) {
+  if(!['latin','latin-ext','vietnamese'].every(s=>proof?.loaded?.includes(s))||proof?.checks?.O!==true||proof?.checks?.E!==true)throw Error('NQOCQ2 Be Vietnam Pro including Vietnamese font/diacritic proof required before drawing');
+  const fontPx=132,baselinePx=[152,344,536],lines=['THPT','NGÔ','QUY\u1ec0N'].map(text=>text.normalize('NFC')),size=[640,560];
+  ctx.fillStyle='#1F2A55';ctx.fillRect(0,0,...size);ctx.font='700 132px "Be Vietnam Pro"';ctx.fillStyle='#F4F5F2';ctx.textAlign='center';
+  // The bold face already supplies its strokes. Overstroking closes Q and
+  // merges the stacked Vietnamese accents; preserve the original counters.
+  for(let i=0;i<lines.length;i++)ctx.fillText(lines[i],size[0]/2,baselinePx[i]);
+  return{font:'Be Vietnam Pro 700',size,lines,fontPx,baselinePx,linePitchPx:192,strokePx:0};
+}
 export async function renderTag(out) {
   const fonts=new Map();for(const subset of ['latin','latin-ext','vietnamese'])fonts.set(subset,await fs.readFile(path.join(root,`assets/fonts/be-vietnam-pro-${subset}-700-normal.woff2`)));
   const server=http.createServer((req,res)=>{const data=fonts.get(req.url.slice(1));res.writeHead(200,{'content-type':data?'font/woff2':'text/html'}).end(data??'<!doctype html><html lang="vi"><body></body></html>');});await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});let browser;
   try{
     const{PW_URL}=await import('../../qa/pw.mjs'),{chromium}=await import(PW_URL);browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--disable-gpu']});const page=await browser.newPage();await page.goto('http://127.0.0.1:'+server.address().port);
-    const result=await page.evaluate(async()=>{
+    const result=await page.evaluate(async drawSource=>{
       const ranges={latin:'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122','latin-ext':'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',vietnamese:'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB'};
-      for(const subset of ['latin','latin-ext','vietnamese']){const f=new FontFace('NQOCQ2',`url(/${subset})`,{weight:'700',unicodeRange:ranges[subset]});document.fonts.add(await f.load());}await document.fonts.load('700 132px NQOCQ2','THPT NGÔ QUYỀN');await document.fonts.ready;
-      const checks={O:document.fonts.check('700 132px NQOCQ2','Ô'),E:document.fonts.check('700 132px NQOCQ2','Ề')},canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const ctx=canvas.getContext('2d');ctx.fillStyle='#1F2A55';ctx.fillRect(0,0,640,480);ctx.font='700 132px NQOCQ2';ctx.fillStyle='#F4F5F2';ctx.textAlign='center';ctx.lineWidth=12;for(const[text,y]of[['THPT',128],['NGÔ',288],['QUYỀN',448]]){ctx.fillText(text,320,y);ctx.strokeStyle='#F4F5F2';ctx.strokeText(text,320,y);}
-      function glyph(text){const c=document.createElement('canvas');c.width=180;c.height=180;const x=c.getContext('2d');x.font='700 100px NQOCQ2';x.fillStyle='#fff';x.fillText(text,35,140);return x.getImageData(0,0,180,180).data;}
+      const loaded=[];for(const subset of ['latin','latin-ext','vietnamese']){const f=new FontFace('Be Vietnam Pro',`url(/${subset})`,{weight:'700',unicodeRange:ranges[subset]});await f.load();if(f.status!=='loaded')throw Error('NQOCQ2 font not loaded '+subset);document.fonts.add(f);loaded.push(subset);}await document.fonts.load('700 132px "Be Vietnam Pro"','THPT NGÔ QUY\u1ec0N'.normalize('NFC'));await document.fonts.ready;
+      const checks={O:document.fonts.check('700 132px "Be Vietnam Pro"','Ô'),E:document.fonts.check('700 132px "Be Vietnam Pro"','\u1ec0')},canvas=document.createElement('canvas');canvas.width=640;canvas.height=560;
+      const draw=new Function('return ('+drawSource+')')(),layout=draw(canvas.getContext('2d'),{loaded,checks});
+      function glyph(text){const c=document.createElement('canvas');c.width=180;c.height=180;const x=c.getContext('2d');x.font='700 100px "Be Vietnam Pro"';x.fillStyle='#fff';x.fillText(text.normalize('NFC'),35,140);return x.getImageData(0,0,180,180).data;}
       const diacritics={};for(const[a,b]of[['Ô','O'],['Ề','E']]){const x=glyph(a),y=glyph(b);let ink=0,different=0;for(let i=0;i<180*75;i++){if(x[i*4+3])ink++;if(Math.abs(x[i*4+3]-y[i*4+3])>32)different++;}diacritics[a]={ink,different};}
-      return{png:canvas.toDataURL('image/png').split(',')[1],checks,diacritics,font:'Be Vietnam Pro 700',size:[640,480],lines:['THPT','NGÔ','QUYỀN'],fontPx:132,baselinePx:[128,288,448],strokePx:12};
-    });
+      return{png:canvas.toDataURL('image/png').split(',')[1],checks,loaded,diacritics,...layout};
+    },drawNameTag.toString());
     if(Object.values(result.checks).some(v=>!v)||Object.values(result.diacritics).some(v=>v.ink<20||v.different<20))throw Error('NQOCQ2 name tag diacritics');const png=Buffer.from(result.png,'base64');delete result.png;result.sha256=sha256(png);result.fonts=[...fonts].map(([subset,b])=>({subset,sha256:sha256(b)}));await fs.mkdir(out,{recursive:true});await fs.writeFile(path.join(out,'name_tag.png'),png);await writeJSON(path.join(out,'name_tag.json'),result);return{png,metrics:result};
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 }
@@ -257,10 +278,16 @@ async function retainSkinGeometry(full,lite,faceReport) {
   const[lo,hi]=faceReport.sourceFaceHeightBandM;
   for(let t=0;t<ix.length/3;t++){const ids=Array.from(ix.slice(t*3,t*3+3));if(ids.some(i=>selected.has(i))||regions.face.has(t)&&ids.some(i=>pos[i*3+1]>lo+.4*(hi-lo)&&pos[i*3+1]<lo+.7*(hi-lo)&&pos[i*3+2]>0))protect.add(t);}
   const attempts=[],initialRatios=[.30,.44,.38,.32,.26,.20,.14,.08];let lower=.02,upper=.8,ratio=initialRatios[0];
-  for(let attempt=0;attempt<12;attempt++){
-    const result=await simplifyVariant(full,lite,{protect,error:.02,ratio,permissive:true}),triangles=result.topology.triangles,failures=[];
+  // Topology repairs consume iterations too. Twelve trials previously ended
+  // just after finding valid low/high bounds, before trying their midpoint.
+  for(let attempt=0;attempt<32;attempt++){
+    let result;try{result=await simplifyVariant(full,lite,{protect,error:.02,ratio,permissive:true});}catch(error){if(error.message!=='Protected regions exceed target')throw error;attempts.push({ratio,protectedTriangles:protect.size,failures:[error.message]});break;}
+    const triangles=result.topology.triangles,failures=[];
     if(result.topology.degenerateTriangles)failures.push('degenerate triangles');if(result.topology.openEdges>result.fullTopology.openEdges)failures.push('new open edges');if(result.topology.nonManifoldEdges>result.fullTopology.nonManifoldEdges)failures.push('new nonmanifold edges');
-    attempts.push({ratio,triangles,failures,topology:{sourceOpen:result.fullTopology.openEdges,sourceNonmanifold:result.fullTopology.nonManifoldEdges,open:result.topology.openEdges,nonmanifold:result.topology.nonManifoldEdges}});if(failures.length){if(attempt<initialRatios.length-1){ratio=initialRatios[attempt+1];continue;}if(!protectJunctions(result,ix,protect))throw Error('NQOCQ2 skin protection topology '+failures.join(','));continue;}
+    // Equal edge totals can hide a new boundary replacing an old one. Repair
+    // source-identity junctions even when the aggregate counts do not increase.
+    const junctionFacesAdded=protectJunctions(result,ix,protect);
+    attempts.push({ratio,triangles,failures,junctionFacesAdded,topology:{sourceOpen:result.fullTopology.openEdges,sourceNonmanifold:result.fullTopology.nonManifoldEdges,open:result.topology.openEdges,nonmanifold:result.topology.nonManifoldEdges}});if(junctionFacesAdded)continue;if(failures.length){ratio=initialRatios[(attempt+1)%initialRatios.length];continue;}
     if(triangles>14900){upper=ratio;ratio=(lower+upper)/2;continue;}if(triangles<12000){lower=ratio;ratio=(lower+upper)/2;continue;}
     const witness=protectedSurfaceWitness(full,result.output),face=await faceWitness(full,result.output),weights=skinInvariant(full,result.output);if(!witness.pass||!face.pass||!weights.pass)throw Error('NQOCQ2 skin protection witness failed');
     return{glb:result.output,report:{pass:true,method:'source finger/neck core and midface triangles locked before simplification; UV boundaries locked; original source weights copied',protectedTriangles:protect.size,triangles,attempts,witness,face,weights}};
@@ -291,7 +318,7 @@ async function assertSourceInputs(c,receipt) {
 }
 
 async function buildOne(c,out,run) {
-  const receipt=await readJSON(path.join(out,'receipt.json')),base=await readJSON(path.join(out,'baseline.json')),references=await readJSON(path.join(out,'motion_reference.json')),sharp=getSharp();assertParent(git(['rev-parse','refs/heads/assets-storage']).toString().trim(),c.OLD);await assertSourceInputs(c,receipt);
+  const receipt=await readJSON(path.join(out,'receipt.json')),base=await readJSON(path.join(out,'baseline.json')),references=await readJSON(path.join(out,'motion_reference.json')),sharp=getSharp();publicationPreflight(c);await assertSourceInputs(c,receipt);
   for(const e of base.exports){const bytes=await fs.readFile(path.join(out,'exports',e.tag,e.tier+'.glb'));if(bytes.length!==e.bytes||sha256(bytes)!==e.sha256)throw Error('NQOCQ2 immutable export tampered');}
   const detector=await fs.readFile(path.join(out,'frozen','detectors.json'));if(sha256(detector)!==base.detectorSha256)throw Error('NQOCQ2 frozen detectors tampered');if(sha256(await fs.readFile(path.join(out,'motion_reference.json')))!==base.referenceSha256)throw Error('NQOCQ2 frozen N1 reference tampered');
   await fs.mkdir(run,{recursive:true});const tag=await renderTag(path.join(run,'art')),tagArt=await sharp(tag.png).ensureAlpha().raw().toBuffer({resolveWithObject:true}),rows=[],files=new Map(),drapeFailures=[];
@@ -380,7 +407,7 @@ export async function renderAudit(out,index,review) {
     }
     for(const plateName of ['light','dark'])try{
       const beforeMask=await load(find('hair','before','hair','mask',plateName)),afterMask=await load(find('hair','after','hair','mask',plateName)),reference=decodeLabels(beforeMask.data),labels=decodeLabels(afterMask.data),hidden=await load(find('hair','after','hair','hair-hidden',plateName)),shown=await load(find('hair','after','hair','shaded',plateName)),exclude=Uint8Array.from(labels.region,(v,i)=>Number(v>0||labels.skin[i]||reference.skin[i]));
-      const measured=measureHair({rgba:shown.data,width:shown.info.width,height:shown.info.height,hidden:hidden.data,hair:reference.hair,referenceHair:reference.hair,actualHair:labels.hair,exclude});checks.hair.push({plateName,...stripRaster(measured)});need(measured.pass,where,'hair '+plateName);
+      const measured=measureHair({rgba:shown.data,width:shown.info.width,height:shown.info.height,hidden:hidden.data,hair:reference.hair,referenceHair:reference.hair,actualHair:labels.hair,exclude}),expected=plateName==='light'?[232,238,245]:[32,36,42],plateChecks=[shown,hidden].map(p=>measurePlateBackground({rgba:p.data,width:p.info.width,height:p.info.height},expected)),backgroundPass=plateChecks.every(p=>p.pass);checks.hair.push({plateName,...stripRaster(measured),pass:measured.pass&&backgroundPass,plateChecks});need(backgroundPass,where,'native '+plateName+' hair plate background');need(measured.pass,where,'hair '+plateName);
     }catch(error){need(false,where,'hair '+plateName+': '+error.message);checks.hair.push({plateName,pass:false,error:error.message});}
     if(/^P[1278]$/.test(id))try{
       const original=find('detail','after','sleeve','shaded'),shown=await load(original),disabled=await load(find('badge','after','sleeve','disabled')),master=await load(find('badge','after','sleeve','support')),support=Uint8Array.from({length:master.info.width*master.info.height},(_,i)=>Number(master.data[i*4]>=128)),measured=measureBadge({rgba:shown.data,width:shown.info.width,height:shown.info.height,disabled:disabled.data,support,legible:visual?.logoLegible,glyphStrokePx:visual?.logoMainStrokePx,masterMatched:visual?.logoMasterMatched});checks.badge.push(stripRaster(measured));need(measured.pass,where,'logo native 1m/independent support');
@@ -407,6 +434,7 @@ function stripeMetrics(decoded,surface,size,concepts) {
 
 export async function audit(c,out) {
   const tar=await fs.readFile(path.join(out,'run1','candidate.tar')),bundle=verifyQualityBundle(tar,{base:c.BASE,sourcePin:c.P,expectedParent:c.OLD}),baseline=await readJSON(path.join(out,'baseline.json')),receipt=await readJSON(path.join(out,'receipt.json')),references=await readJSON(path.join(out,'motion_reference.json')),index=await readJSON(path.join(out,'preview','index.json')),review=await readJSON(path.join(out,'visual_review.json')).catch(()=>null),determinism=await readJSON(path.join(out,'determinism.json')),failures=[],rows=[];
+  const publication=publicationPreflight(c);if(!publication.pass)failures.push('publication parent advanced: expected '+publication.expectedParent+' observed '+publication.actualParent);if(publication.diagnosticOnly)failures.push('diagnostic-only run cannot issue an accepted bundle');
   const{assertRuntimePolicy}=await import('../nqo/audit.mjs'),{runtimeMotionMetrics}=await import('../nqo/runtime_motion.mjs');assertRuntimePolicy(references.policy);await assertSourceInputs(c,receipt);if(sha256(await fs.readFile(path.join(out,'motion_reference.json')))!==baseline.referenceSha256)throw Error('NQOCQ2 N1 reference tampered');
   if(!Array.isArray(bundle.manifest.toolHashes)||!bundle.manifest.toolHashes.length||sha256(jsonBytes(bundle.manifest.toolHashes))!==bundle.manifest.generatorSha256)throw Error('NQOCQ2 generator inventory/hash mismatch');
   for(const tool of bundle.manifest.toolHashes){if(!/^tools\/char\/(?:nqo|nqocq2)\/[a-zA-Z0-9_.-]+$/.test(tool.path)||sha256(await fs.readFile(path.join(root,tool.path)))!==tool.sha256)throw Error('NQOCQ2 generator tool changed '+tool.path);}
@@ -447,6 +475,7 @@ export async function audit(c,out) {
 }
 
 export async function dry(c,out) {
+  if(c.diagnosticOnly===true)throw Error('NQOCQ2 diagnostic-only run cannot dry publish');
   const archive=await fs.readFile(path.join(out,'run1','candidate.tar')),bundle=verifyQualityBundle(archive,{base:c.BASE,sourcePin:c.P,expectedParent:c.OLD}),index=path.join(out,'dry.index'),indexReceipt=path.join(out,'dry-index.json'),worktree=path.join(out,'dry-base'),branch=git(['symbolic-ref','HEAD']).toString().trim(),protectedRefs=['refs/heads/assets-storage',branch],refSnapshot=()=>git(['for-each-ref','--format=%(refname) %(objectname)',...protectedRefs]).toString(),refsBefore=refSnapshot(),env={...process.env,GIT_INDEX_FILE:index},links=[];let added=false,result;
   if(await fs.lstat(worktree).catch(()=>null))throw Error('NQOCQ2 dry worktree already exists');assertParent(git(['rev-parse','refs/heads/assets-storage']).toString().trim(),c.OLD);
   const indexExists=!!await fs.lstat(index).catch(()=>null),previous=await readJSON(indexReceipt).catch(()=>null);

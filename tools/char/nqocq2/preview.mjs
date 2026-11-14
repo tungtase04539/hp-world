@@ -16,6 +16,15 @@ const root=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const mime=name=>({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.glb':'model/gltf-binary'}[path.extname(name)]??'application/octet-stream');
 const json=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 
+export function detailShots(id) {
+  return [['face','Idle',0],['hands','Idle',0],['hands','Walk',.25],['hands','Walk',.75],['hands','Run',.25],['hands','Run',.75],...(/^P[1278]$/.test(id)?[['sleeve','Idle',0],['name','Idle',0]]:[])];
+}
+export function detailRect(crop) {
+  // The tag sits above the camera target. The old centred 200px square cut
+  // through THPT; retain the full three-line tag at the original 1m/FOV/DPR.
+  return crop==='name'?[500,180,280,240]:[540,260,200,200];
+}
+
 export async function prepareMasks(baseOut,config,out) {
   const receipt=await json(path.join(baseOut,'receipt.json')),sharp=getSharp(),rows=[];await fs.mkdir(out,{recursive:true});
   for(const e of receipt.entries)for(const size of [1024,2048]){
@@ -77,9 +86,10 @@ export async function preview({before,after,out,waitMs=20*60*1000}) {
             for(const mode of ['shaded','albedo','mask'])await capture({...args,mode},baseName+'_'+mode+'.png',{type:'cloth',id:entry.id,phase,roi:crop});
           }
           for(const[plateName,plate]of [['light','#E8EEF5'],['dark','#20242A']])for(const mode of ['shaded','hair-hidden','mask'])await capture({...common,crop:'hair',distanceM:2,plate,mode},`quality/${entry.id}_T${tier}_${phase}_hair_${plateName}_${mode}.png`,{type:'hair',id:entry.id,phase,plateName});
-          const details=[['face','Idle',0],['hands','Idle',0],['hands','Walk',.25],['hands','Walk',.75],['hands','Run',.25],['hands','Run',.75],...(/^P[1278]$/.test(entry.id)?[['sleeve','Idle',0]]:[]),...(entry.id==='P2'?[['name','Idle',0]]:[])];
+          // Empty chest crops also prove the absence of forbidden tags.
+          const details=detailShots(entry.id);
           for(const[crop,clip,fraction]of details){
-            const baseName=`detail/${entry.id}_T${tier}_${phase}_${crop}_${clip}_${Math.round(fraction*100)}`,r=await capture({...common,crop,clip,fraction,distanceM:1,angle:crop==='face'?45:0},baseName+'.png',{type:'detail',id:entry.id,phase});const sourceRect=[540,260,200,200],zoom=baseName+'_nearest.png';await sharp(r.bytes).extract({left:540,top:260,width:200,height:200}).resize(600,600,{kernel:'nearest'}).png().toFile(path.join(out,zoom));r.row.zoom=zoom;r.row.sourceRect=sourceRect;r.row.zoomSha256=sha256(await fs.readFile(path.join(out,zoom)));
+            const baseName=`detail/${entry.id}_T${tier}_${phase}_${crop}_${clip}_${Math.round(fraction*100)}`,r=await capture({...common,crop,clip,fraction,distanceM:1,angle:crop==='face'?45:0},baseName+'.png',{type:'detail',id:entry.id,phase});const sourceRect=detailRect(crop),[left,top,width,height]=sourceRect,zoom=baseName+'_nearest.png';await sharp(r.bytes).extract({left,top,width,height}).resize(width*3,height*3,{kernel:'nearest'}).png().toFile(path.join(out,zoom));r.row.zoom=zoom;r.row.sourceRect=sourceRect;r.row.zoomScale=3;r.row.zoomSha256=sha256(await fs.readFile(path.join(out,zoom)));
             if(phase==='after'&&crop==='sleeve')for(const mode of ['disabled','support'])await capture({...common,crop,clip,fraction,distanceM:1,mode},baseName+'_'+mode+'.png',{type:'badge',id:entry.id,phase});
           }
         }

@@ -81,6 +81,17 @@ export function measureHair(input) {
   return{pass:large.length===0&&total/count<=.001&&iou>=.99,hairPixels:count,totalFaultPixels:total,faultFraction:total/count,largeComponents:large.map(c=>({pixels:c.length,first:c[0]})),interiorFaultPixels:sum(interior),iou,mask:bad,thresholds:{exteriorDeltaE00:3,interiorDeltaL:12,exteriorRing:[1,6],maxFraction:.001,minIou:.99,minComponentPx:2}};
 }
 
+// Audit the native plate pixels as well as the requested background metadata.
+// A day/night update can silently replace the selected plate before rendering.
+export function measurePlateBackground(input,expected) {
+  dimensions(input);if(!Array.isArray(expected)||expected.length!==3||expected.some(v=>!Number.isFinite(v)))throw Error('NQOCQ2 plate colour');
+  const {rgba,width,height}=input,samples=[];let maximumChannelDelta=0;
+  for(const x of new Set([0,Math.min(1,width-1),Math.max(0,width-2),width-1]))for(const y of new Set([0,Math.min(1,height-1),Math.max(0,height-2),height-1])){
+    const rgb=Array.from(rgba.subarray((y*width+x)*4,(y*width+x)*4+3));samples.push({x,y,rgb});for(let k=0;k<3;k++)maximumChannelDelta=Math.max(maximumChannelDelta,Math.abs(rgb[k]-expected[k]));
+  }
+  return{pass:maximumChannelDelta<=1,expected,maximumChannelDelta,samples,tolerance:1};
+}
+
 export function measureBadge(input) {
   const{rgba,width,height,disabled,support,legible,glyphStrokePx,masterMatched}=input;dimensions(input,support);
   if(disabled?.length!==rgba.length)throw Error('NQOCQ2 decal-disabled cloth missing');const count=sum(support);if(!count)throw Error('NQOCQ2 independent emblem support empty');

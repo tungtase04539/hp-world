@@ -237,3 +237,86 @@ test('NQOCQ2F final-byte hand/neck witness rejects a lost source triangle', asyn
     const lost=witness(source,candidate);assert.equal(lost.pass,false);assert.equal(lost.lostTriangles,1);
   }
 });
+
+test('NQOCQ2FFU tag keeps NFC accents, open counters and separated line bands', () => {
+  const draw = need(build, 'drawNameTag'), calls = [], ctx = {
+    fillRect(...args) { calls.push(['background', ...args]); },
+    fillText(...args) { calls.push(['fill', ...args]); },
+    strokeText() { assert.fail('a bold tag must not overstroke its glyph counters'); },
+  };
+  const proof = { loaded: ['latin', 'latin-ext', 'vietnamese'], checks: { O: true, E: true } };
+  const layout = draw(ctx, proof), lines = calls.filter(r => r[0] === 'fill');
+  assert.deepEqual(lines.map(r => r[1]), ['THPT', 'NGÔ', 'QUYỀN']);
+  assert.ok(lines[2][1].includes('\u1ec0'));
+  for (const [, text] of lines) assert.equal(text, text.normalize('NFC'));
+  for (let i = 1; i < lines.length; i++) assert.ok(lines[i][3] - lines[i-1][3] >= layout.fontPx * 1.35);
+  assert.equal(layout.strokePx, 0);
+  assert.equal(layout.font, 'Be Vietnam Pro 700');
+  assert.ok(ctx.font.includes('Be Vietnam Pro'));
+  for (const bad of [ { ...proof, loaded: ['latin','latin-ext'] }, { ...proof, checks: { O:true,E:false } } ]) {
+    calls.length = 0;
+    assert.throws(() => draw(ctx, bad), /font|Vietnam|diacritic/i);
+    assert.equal(calls.length, 0, 'font proof must precede every draw');
+  }
+});
+
+test('NQOCQ2FFU emits sleeve and tag absence/presence crops at both tiers for every uniform', async () => {
+  const preview = await own('preview'), plan = need(preview, 'detailShots');
+  for (const id of ['P1','P2','P7','P8']) {
+    const shots = plan(id);
+    for (const crop of ['sleeve','name']) assert.ok(shots.some(([name,clip,fraction]) => name===crop&&clip==='Idle'&&fraction===0), id+'/'+crop);
+  }
+  for (const id of ['P3','P4','P5','P6']) assert.equal(plan(id).some(([crop]) => crop==='sleeve'||crop==='name'), false);
+  const [x,y,w,h]=need(preview,'detailRect')('name');
+  // Native P2's tag occupies this observed box. The previous y=260 crop cut
+  // its first line even though the uncropped 1280x720 original contained it.
+  assert.ok(x<=571&&y<=249&&x+w>=651&&y+h>=309);
+});
+
+test('NQOCQ2FFU final render preserves independent dark/light and black mask plates after day update', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../../tools/char/nqocq2/preview.html', import.meta.url),'utf8');
+  const render = html.match(/scene\.fog=studioFog;day\.update[\s\S]*?(?=const info=)/)?.[0];
+  assert.ok(render, 'exercise the real final render sequence');
+  const run = new Function('scene','day','camera','renderer','THREE','mode','plate','studioFog',render);
+  for (const [mode,plate,expected] of [['shaded','#E8EEF5','#E8EEF5'],['shaded','#20242A','#20242A'],['hair-hidden','#20242A','#20242A'],['mask','#20242A','#000000'],['support','#E8EEF5','#000000']]) {
+    const scene = { skyDome:{ visible:true } }, actual = [], THREE = { Color:class { constructor(value) { this.value=value; } }, Vector3:class {} };
+    const day = { skyDome:scene.skyDome, update() { scene.background=new THREE.Color('#E5EFFE'); } };
+    run(scene,day,{}, { render() { actual.push(scene.background.value); } },THREE,mode,plate,{});
+    assert.deepEqual(actual,[expected,expected]);
+    assert.equal(scene.skyDome.visible,false);
+  }
+});
+
+test('NQOCQ2FFU repairs a chromatic cloth ridge and the centre of a hair fleck without blurring folds', () => {
+  const w=64,h=64,p=plate(w,h,[70,70,70,255]),n=w*h,frozen={occupied:new Uint8Array(n).fill(1),region:new Uint16Array(n).fill(1),chart:new Uint32Array(n).fill(1),skin:new Uint8Array(n),hair:new Uint8Array(n),authored:new Uint8Array(n)};
+  for(let y=15;y<42;y++)p.rgba.set([120,20,120,255],(y*w+32)*4);
+  const source=Buffer.from(p.rgba),r=need(texture,'repairOutliers')(p.rgba,w,h,frozen);
+  for(let y=15;y<42;y++)assert.deepEqual(Array.from(r.rgba.subarray((y*w+32)*4,(y*w+32)*4+4)),[70,70,70,255]);
+  assert.deepEqual(p.rgba,source);
+  for(let i=0;i<n;i++)if(i%w!==32||i<15*w||i>=42*w)assert.deepEqual(r.rgba.subarray(i*4,i*4+4),p.rgba.subarray(i*4,i*4+4));
+  const hair=plate(w,h,[20,25,30,255]);frozen.hair.fill(1);frozen.region.fill(0);
+  for(let y=29;y<34;y++)for(let x=29;x<34;x++)hair.rgba.set([220,230,240,128],(y*w+x)*4);
+  const clean=texture.repairOutliers(hair.rgba,w,h,frozen,{hairOnly:true});
+  assert.deepEqual(Array.from(clean.rgba.subarray((31*w+31)*4,(31*w+31)*4+4)),[20,25,30,128]);
+  for(let i=0;i<n;i++)assert.equal(clean.rgba[i*4+3],hair.rgba[i*4+3]);
+  const fold=plate(w,h);frozen.hair.fill(0);frozen.region.fill(1);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=80+Math.round(20*Math.cos((x-32)/20));fold.rgba.set([v,v,v,255],(y*w+x)*4);}
+  assert.deepEqual(texture.repairOutliers(fold.rgba,w,h,frozen).rgba,fold.rgba);
+});
+
+test('NQOCQ2FFU diagnostics preserve the stale-parent rejection and prohibit dry publication', async () => {
+  const gate=need(build,'publicationGate'),old='a'.repeat(40),current='b'.repeat(40);
+  assert.deepEqual(gate(old,current),{pass:false,expectedParent:old,actualParent:current});
+  assert.equal(gate(old,old).pass,true);
+  await assert.rejects(()=>build.dry({diagnosticOnly:true},'/unused'),/diagnostic-only.*cannot dry publish/);
+});
+
+test('NQOCQ2FFU plate audit rejects dark-labelled pixels reset to sky blue', () => {
+  const measure=need(metrics,'measurePlateBackground'),light=[232,238,245],dark=[32,36,42];
+  assert.equal(measure(plate(64,64,[...light,255]),light).pass,true);
+  assert.equal(measure(plate(64,64,[...dark,255]),dark).pass,true);
+  assert.equal(measure(plate(64,64,[...light,255]),dark).pass,false);
+  const corrupt=plate(64,64,[...dark,255]);corrupt.rgba[0]=dark[0]+2;
+  assert.equal(measure(corrupt,dark).pass,false);
+});
