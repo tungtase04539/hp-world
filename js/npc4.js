@@ -46,6 +46,63 @@ function alignSoles(a) {
   if (Number.isFinite(lowest)) model.position.y += Math.max(-.08, Math.min(.08, a.y - lowest));
 }
 
+// Templates own immutable uploads; actors own only attributes they write.
+export function npc4ShareGeometry(src, own = []) {
+  const g = new THREE.BufferGeometry(), privateNames = new Set(own), shared = [];
+  g.setIndex(privateNames.has('index') ? src.index?.clone() ?? null : src.index);
+  if (src.index && !privateNames.has('index')) shared.push('index');
+  for (const [name, attribute] of Object.entries(src.attributes)) {
+    g.setAttribute(name, privateNames.has(name) ? attribute.clone() : attribute);
+    if (!privateNames.has(name)) shared.push(name);
+  }
+  for (const [name, attributes] of Object.entries(src.morphAttributes)) {
+    g.morphAttributes[name] = privateNames.has(name) ? attributes.map(a => a.clone()) : attributes;
+    if (!privateNames.has(name) && !shared.includes(name)) shared.push(name);
+  }
+  g.morphTargetsRelative = src.morphTargetsRelative;
+  g.groups = src.groups.map(group => ({ ...group }));
+  g.drawRange = { ...src.drawRange };
+  g.name = src.name;
+  g.userData = { ...structuredClone(src.userData), npc4Shared: shared, npc4Released: false };
+  g.boundingBox = src.boundingBox?.clone() ?? null;
+  g.boundingSphere = src.boundingSphere?.clone() ?? null;
+  const dispose = g.dispose;
+  g.dispose = () => {
+    const attributes = [], morphs = [], index = g.index;
+    const sharedIndex = shared.includes('index') && index === src.index;
+    if (sharedIndex) g.setIndex(null);
+    for (const name of shared) {
+      if (name === 'index') continue;
+      if (src.attributes[name] && g.attributes[name] === src.attributes[name]) {
+        attributes.push([name, g.attributes[name]]); g.deleteAttribute(name);
+      }
+      if (src.morphAttributes[name] && g.morphAttributes[name] === src.morphAttributes[name]) {
+        morphs.push([name, g.morphAttributes[name]]); delete g.morphAttributes[name];
+      }
+    }
+    try { dispose.call(g); }
+    finally {
+      // Helmet fitting also disposes before swapping its private position.
+      // Keep that reversible swap safe without changing the helmet owner.
+      if (!g.userData.npc4Released) {
+        if (sharedIndex) g.setIndex(index);
+        for (const [name, attribute] of attributes) g.setAttribute(name, attribute);
+        for (const [name, list] of morphs) g.morphAttributes[name] = list;
+      }
+    }
+  };
+  return g;
+}
+
+export function npc4ReleaseGeometry(g) {
+  if (g.userData.npc4Released) return;
+  g.userData.npc4Released = true;
+  // onGeometryDispose removes every remaining attribute. Detach shared ones
+  // in the wrapper first; a helmet's replacement position is actor-owned.
+  g.dispose();
+  g.setIndex(null);
+}
+
 // Public crowd controller; main retains ?npc4=0 for QA comparisons.
 export async function createNpc4({ scene, world, footprints, points, named, tier, radius, features = {}, greet = () => {}, onEnabled = () => {} }) {
   // NPC80 owns its reusable rigs and reserves its share through our budget.
@@ -596,7 +653,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     a.ownedGeometries = lodGeometries; a.ownedMaterials = [];
     model.traverse(o => {
       if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return;
-      const g = o.geometry.clone(), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      const g = npc4ShareGeometry(o.geometry, a.preset?.hair ? ['position'] : []), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
       g.computeBoundingBox(); const box = g.boundingBox, h = box.max.y - box.min.y, center = (box.min.x + box.max.x) / 2;
       const mask = new Float32Array(pos.count), channels = ['getX', 'getY', 'getZ', 'getW'];
       const softSurface = !a.namedRef && !a.useLite;
@@ -1209,7 +1266,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
             if (released) return;
             released = true;
             a.trafficHelmet?.dispose();
-            for (const geometry of a.ownedGeometries) geometry.dispose();
+            for (const geometry of a.ownedGeometries) npc4ReleaseGeometry(geometry);
             a.model.traverse(o => o.skeleton?.dispose());
             a.mixer?.uncacheRoot(a.mixer.getRoot());
           };
@@ -1264,14 +1321,14 @@ function releaseActor(a, root) {
   a.trafficHelmet?.dispose(); a.trafficHelmet = null; a.rig?.disposeHelmet?.();
   a.ridePoseState=null;a.rideRest=null;
   a.modelSourceKey=null;a.meshFade=null;
-  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
+  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])npc4ReleaseGeometry(g); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
   if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }
   if (a.prop) { disposeTemplate(a.prop); a.prop = null; }
   if (a.modelProp) { disposeTemplate(a.modelProp); a.modelProp = null; }
   if (a.hardhat) {disposeTemplate(a.hardhat);a.hardhat=null;}
   if (a.modelLeftProp) {disposeTemplate(a.modelLeftProp);a.modelLeftProp=null;}a.twoHandProp=false;
   if (a.station) { root.remove(a.station); disposeTemplate(a.station); a.station=null; }
-  for (const g of a.ownedGeometries ?? []) g.dispose(); a.ownedGeometries = [];
+  for (const g of a.ownedGeometries ?? []) npc4ReleaseGeometry(g); a.ownedGeometries = [];
   for (const m of a.ownedMaterials ?? []) m.dispose(); a.ownedMaterials = [];
 }
 function playWorkClip(a) {
