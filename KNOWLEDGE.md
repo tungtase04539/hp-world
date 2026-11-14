@@ -1,3 +1,9 @@
+## 2026-11-14 CIFIX89 — hồi quy chiều cao phải chạy trong CI không có Meshy
+
+- `nqod5_ride.test.mjs` có tám ca đo thân Meshy cần `NQOD5_MESHY`; NQOD5FU thêm ca identity/scale nhưng sao chép cùng điều kiện skip, khiến CI từ 8 lên 9 skip và không chạy assertion nào. Đây là lỗi đầu vào/gate của test, không phải lỗi runtime IK.
+- Ca identity/scale nay dùng control skinned 24 xương, đủ tay/chân/cột sống khi thiếu input; có staging vẫn dùng skeleton thật. Giữ nguyên mọi assertion/ngưỡng, năm chiều cao 1.55/1.58/1.75/1.80/1.90 m và kiểm bỏ override khôi phục mọi ma trận. Tám ca asset thật giữ nguyên; control không chứng nhận khoảng cách tay của Meshy hay hình ảnh.
+- Regression `tests/nq/cifix89_ride_ci.test.mjs` gọi child Node plain/preload khi bỏ biến Meshy, đòi ca NQOD5FU thực sự chạy và đủ năm kết quả; đỏ trên base ghim vì skip, xanh sau sửa. Xem `docs/CIFIX89_REPORT.md`.
+
 ## 2026-11-14 GSAMPFFUF — giữ mặt phố và chứng cứ sampler
 
 - GSAMPFFUF2c (14/11): tiếp tục từ f5158bba0, gộp noibo 02a93d0a0; giữ fallback `two-bank-legacy`. RING 106/106 pin mỗi sector khớp; các trường ngoài toolShas giữ nguyên noibo. AO dùng baker Node/worker_threads có sẵn, không phải thiếu Python.
