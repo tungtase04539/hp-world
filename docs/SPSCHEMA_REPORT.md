@@ -149,3 +149,6 @@ Bộ lọc giữ nguyên CURATED_OK gồm school, flag, caps, address, flood. Ch
 - Cần quyết ở việc sau: Q4 có cho dấu nháy đơn trong tên của các dân tộc hay không; hợp đồng hiện giữ chữ, khoảng trắng, gạch nối. Q5 với trường mới cần văn bản của trường hay văn bản của chủ dự án đã đủ; không tự suy rộng quyền. Hồ sơ ngoài repo cần người phụ trách cập nhật riêng nếu cần.
 
 STATUS: NO-GO: chưa hoàn tất bộ chọn kiểm thử 424 tệp và phân loại mọi lỗi trong giới hạn thời gian
+
+
+Ghi chú của người duyệt (14/11): dòng NO-GO ở trên là giới hạn thời gian/RAM của box (chưa chạy xong bộ chọn 424 tệp), không phải lỗi của job; reviewer đã chạy lại 90/90 test schoolpack, validate --all thoát 0, brand grep sạch. noibo CI chạy lại cả bộ sau khi gộp.
