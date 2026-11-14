@@ -80,3 +80,12 @@ test('LINHSEATFU: applyPose derives the seat from pavement before writing the lo
   const p=bench.seatPose(opera,0,2.25);apply({...p,sit:true});
   assert.deepEqual(queries,[[p.x,p.z]]);closeTo(player.group.position.y,1.81);
 });
+
+test('life-cafe cups stay on the table: y above root ground 0.60-0.70 (root is on footSurfaceY)', () => {
+  const src = fs.readFileSync(new URL('../../../js/life.js', import.meta.url), 'utf8');
+  const m = /const tabletop=([^;]+);/.exec(src);
+  assert.ok(m, 'tabletop line exists');
+  assert.ok(/^\.\d+$/.test(m[1]), 'tabletop is a constant offset from root (no surfaceY mix)');
+  const v = Number(m[1]);
+  assert.ok(v >= .6 && v <= .7, 'cup height ' + v);
+});

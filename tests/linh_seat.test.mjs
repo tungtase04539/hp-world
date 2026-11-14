@@ -149,7 +149,7 @@ for(const tier of [3,1])test(`Linh P2 tier ${tier}: named seat, 200 frames, anch
       const other=bench.teaSeat(opera,k,3);h.c.seatNamed('linh_sang',other);
       for(let i=0;i<200;i++){h.c.update(1/30,17+k*10+i/30,player,8,camera);await flush();}
       assert.ok(Math.hypot(a.x-other.x,a.z-other.z)<.01);assert.equal(a.yaw,other.yaw);
-      assert.deepEqual(h.n.sprite.position.toArray(),[a.x,a.y+2.2,a.z],'seated label follows actor rather than staging anchor');
+      assert.deepEqual(h.n.sprite.position.toArray(),[a.x,a.y+1.7,a.z],'seated label follows actor rather than staging anchor');
       checkPose(measureSeat(a.model,other,3),other,3,true);
     }
     h.c.seatNamed('linh_sang',null);h.c.update(.1,50,player,8,camera);

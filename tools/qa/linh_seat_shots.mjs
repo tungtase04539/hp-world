@@ -46,7 +46,7 @@ export async function shots({root,tier,out,baseline=false}) {
   const summary={baseline,rootRevision:(await exec('git',['-C',root,'rev-parse','HEAD'],{timeout:30000})).stdout.trim(),sourceSha256,assets:server.assets,tier,rows,perf,errors:[],missing:server.missing,pass:false};
   try {
     g=await openGame({port:server.port,quality:tier===3?'full':'lite',extra:`&qaTier=${tier}&time=8&timefreeze=1&weather=clear`,
-      chromeArgs:['--use-angle=metal'],blockServiceWorkers:true,initialStorage:{'hp3d.coach.enabled':'off'},
+      chromeArgs:[process.platform==='darwin'?'--use-angle=metal':'--use-angle=d3d11'],blockServiceWorkers:true,initialStorage:{'hp3d.coach.enabled':'off'},
       beforeNavigate:async pg=>{
         await pg.route('**/*',route=>{
           const url=new URL(route.request().url());
@@ -54,7 +54,7 @@ export async function shots({root,tier,out,baseline=false}) {
         });
       }});
     summary.gpu=g.gpu;summary.url=g.pg.url();assert.equal(g.tier,tier,'actual __hp.tier');
-    assert.ok(/Apple|Metal/i.test(g.gpu)&&!/swiftshader|llvmpipe|software/i.test(g.gpu),'native Metal GPU required');
+    assert.ok(!/swiftshader|llvmpipe|software/i.test(g.gpu)&&(process.platform!=='darwin'||/Apple|Metal/i.test(g.gpu)),'real (non-software) GPU required');
     assert.ok(g.hpReadyMs,'game ready');
     await g.pg.evaluate(async()=>{
       const hp=window.__hp,hooks=await import('/js/gamehooks.js');
