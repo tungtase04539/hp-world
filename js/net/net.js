@@ -2010,6 +2010,18 @@ function build(deps) {
       workJob: (offerId, action, yaw) => qFetch('/v1/jobs3/work', 'POST', { offerId, reqId: qRequest++ & 65535, action, ...(yaw === undefined ? {} : { yaw }) }),
       ride: (action, stepId, rideId) => qFetch('/v1/quest3/ride', 'POST', { action, stepId, ...(rideId ? { rideId } : {}) }),
     },
+    async nqId(method='GET', body, path='') {
+      if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
+      if(!['','/report'].includes(path)||!['GET','HEAD','POST','DELETE'].includes(method)||(path&&method!=='POST')) return {ok:false,error:'bad_request'};
+      try {
+        const access=await session.ensureAccess();
+        if(!access.ok) return {ok:false,error:'unauthorized'};
+        const payload=method==='POST'?body:undefined;
+        const res=await fetch(cfg.http+'/v1/nq/id'+path,{method,headers:{authorization:'Bearer '+access.token,...(payload===undefined?{}:{'content-type':'application/json'})},...(payload===undefined?{}:{body:JSON.stringify(payload)}),signal:AbortSignal.timeout(8000)});
+        const data=await res.json().catch(()=>null);
+        return res.ok?{ok:true,data}:{ok:false,error:data?.error||(data===null?'non_json':'server_error'),status:res.status};
+      } catch {return {ok:false,error:'network'};}
+    },
     async nqLook(method='GET', body) {
       if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
       try {
