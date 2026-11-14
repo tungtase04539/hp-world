@@ -1,7 +1,15 @@
 import { rgbToLab, deltaE2000 } from '../../npc4_lite_rebuild.mjs';
 import { auditMotionGate } from '../nqo/audit.mjs';
 import { REGIONS } from './texture.mjs';
-const median = a => { if(!a.length)return NaN;a.sort((x,y)=>x-y);return a[(a.length-1)>>1]; };
+// Exact lower median, without sorting every 5–9px ring three times. A
+// three-way partition also bounds work on flat cloth and duplicate colours.
+const median = a => {
+  if(!a.length)return NaN;const wanted=(a.length-1)>>1;let lo=0,hi=a.length-1;
+  while(lo<hi){const pivot=a[(lo+hi)>>1];let left=lo,i=lo,right=hi;
+    while(i<=right){if(a[i]<pivot){[a[left],a[i]]=[a[i],a[left]];left++;i++;}else if(a[i]>pivot){[a[right],a[i]]=[a[i],a[right]];right--;}else i++;}
+    if(wanted<left)hi=left-1;else if(wanted>right)lo=right+1;else return a[wanted];
+  }return a[wanted];
+};
 const sum = a => a.reduce((s,v)=>s+Number(!!v),0);
 function dimensions({rgba,width,height},...arrays) {
   if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||rgba?.length!==width*height*4||arrays.some(a=>a?.length!==width*height))throw Error('NQOCQ2 quality image/mask dimensions');
@@ -97,10 +105,12 @@ export function motionGate(candidate,reference,{id,gender,tier,clip}) {
 // producer's pass boolean in place of missing measurements, and rejects holes.
 export function measureQuality(evidence) {
   if(!evidence||!Array.isArray(evidence.files)||evidence.files.length!==16)throw Error('NQOCQ2 missing quality evidence: exactly 16 files');
-  const failures=[],rows=[],seen=new Set();let colours=0,motions=0;
+  const failures=[],rows=[],seen=new Set(),textureBytes={full:0,lite:0};let colours=0,motions=0;
   const need=(ok,where,message)=>{if(!ok)failures.push(where+': '+message);};
   for(const row of evidence.files){
     const where=row.path;need(typeof where==='string'&&!seen.has(where),where,'unique path');seen.add(where);
+    need(['full','lite'].includes(row.tier)&&Number.isFinite(row.texGpuBytes)&&row.texGpuBytes>0,where,'resident texture bytes missing');
+    if(['full','lite'].includes(row.tier)&&Number.isFinite(row.texGpuBytes))textureBytes[row.tier]+=row.texGpuBytes;
     const expected=REGIONS[row.id];if(!expected)throw Error('NQOCQ2 quality unknown outfit');const rs=[];
     for(const[name]of expected){const r=row.colour?.find(v=>v.region===name);need(!!r&&r.count>0&&Array.isArray(r.rgb)&&Array.isArray(r.referenceLab),where,'missing colour '+name);if(!r)continue;const lab=rgbToLab(...r.rgb),dE76=Math.hypot(...lab.map((v,k)=>v-r.referenceLab[k])),dE00=deltaE2000(lab,r.referenceLab);need(Number.isFinite(dE76)&&dE76<=6,where,'colour '+name+' dE76='+dE76);rs.push({...r,deltaE76:dE76,deltaE00:dE00});colours++;}
     need(row.colour?.length===expected.length,where,'exact colour rows');
@@ -114,5 +124,6 @@ export function measureQuality(evidence) {
     rows.push({path:where,colour:rs,pass:!failures.some(f=>f.startsWith(where+':'))});
   }
   need(colours===48,'all','48 colour rows; got '+colours);need(motions===128,'all','128 motion rows; got '+motions);
-  return{schema:'hp.nqocq2-quality/1',pass:failures.length===0,files:rows,colourRows:colours,motionRows:motions,failures};
+  need(textureBytes.full<=450*1048576,'all','full resident texture budget 450 MiB');need(textureBytes.lite<=300*1048576,'all','lite resident texture budget 300 MiB');
+  return{schema:'hp.nqocq2-quality/1',pass:failures.length===0,files:rows,colourRows:colours,motionRows:motions,textureBytes,failures};
 }

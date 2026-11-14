@@ -29,20 +29,21 @@ function resetMaterials(){for(const m of meshes){m.object.material=m.material;m.
 function pose(clip,fraction){
   const c=animations.find(a=>a.name===clip);if(!c)throw Error('Missing '+clip);rt?.mixer.stopAllAction();rt?.mixer.uncacheRoot(current);rt=factory(THREE,current,animations,{group:new THREE.Group()},['Sit','SitDown'].includes(clip));rt.change(clip,true);rt.mixer.update(.22);rt.action().time=c.duration*fraction;current.position.set(0,baseY,0);rt.mixer.update(0);current.updateMatrixWorld(true);rt.alignSoles();current.updateMatrixWorld(true);return c.duration*fraction;
 }
-window.nqocq2={ready:true,tier:TIER,renderer:rendererString,async shot({url,maskUrl,clip='Idle',fraction=0,angle=0,crop=null,distanceM=2,mode='shaded',plate='#E8EEF5',logoMasterUrl,noTagUrl,disableTag=false}){
-  await load(url);resetMaterials();const seconds=pose(clip,fraction),target=new THREE.Vector3(0,height*.60,0),radians=angle*Math.PI/180;
-  camera.fov=60;camera.updateProjectionMatrix();camera.position.set(Math.sin(radians)*distanceM,target.y,Math.cos(radians)*distanceM);
+window.nqocq2={ready:true,tier:TIER,renderer:rendererString,async shot({url,maskUrl,clip='Idle',fraction=0,angle=0,crop=null,distanceM=2,mode='shaded',plate='#E8EEF5',logoMasterUrl,noLogoUrl,logoSupportUrl,noTagUrl,disableTag=false}){
+  await load(url);resetMaterials();const seconds=pose(clip,fraction),hip=current.getObjectByName('Hips').getWorldPosition(new THREE.Vector3()),target=hip.clone().add(new THREE.Vector3(0,height*.10,0)),radians=angle*Math.PI/180;
+  camera.fov=60;camera.updateProjectionMatrix();camera.position.copy(target).add(new THREE.Vector3(Math.sin(radians)*distanceM,0,Math.cos(radians)*distanceM));
   if(crop==='sleeve'){const a=current.getObjectByName('RightArm')?.getWorldPosition(new THREE.Vector3()),b=current.getObjectByName('RightForeArm')?.getWorldPosition(new THREE.Vector3());if(!a||!b)throw Error('Missing right arm');target.copy(a).lerp(b,.40);camera.position.copy(target).add(new THREE.Vector3(-1.90,.48,.40).normalize().multiplyScalar(distanceM));}
   if(crop==='name'){const bone=current.getObjectByName('Spine02')??current.getObjectByName('Spine');target.copy(bone.getWorldPosition(new THREE.Vector3()));target.x+=.065;target.y+=.04;target.z+=.07;camera.position.copy(target).add(new THREE.Vector3(0,0,distanceM));}
   if(crop==='face'||crop==='hair'){target.copy(current.getObjectByName('Head').getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0,.065,.025));camera.position.copy(target).add(new THREE.Vector3(Math.sin(radians)*distanceM,.02,Math.cos(radians)*distanceM));}
   if(crop==='hands'){target.copy(current.getObjectByName('RightHand').getWorldPosition(new THREE.Vector3()));camera.position.copy(target).add(new THREE.Vector3(-.4,.1,distanceM).normalize().multiplyScalar(distanceM));}
-  if(crop==='torso'||crop==='sleeves'||crop==='back'){target.y=height*.70;camera.position.set(Math.sin(radians)*distanceM,target.y,Math.cos(radians)*distanceM);}
-  if(crop==='legs'){target.y=height*.32;camera.position.set(Math.sin(radians)*distanceM,target.y,Math.cos(radians)*distanceM);}
+  if(crop==='torso'||crop==='sleeves'||crop==='back'){target.y=hip.y+height*.16;camera.position.copy(target).add(new THREE.Vector3(Math.sin(radians)*distanceM,0,Math.cos(radians)*distanceM));}
+  if(crop==='legs'){target.y=hip.y-height*.22;camera.position.copy(target).add(new THREE.Vector3(Math.sin(radians)*distanceM,0,Math.cos(radians)*distanceM));}
   camera.lookAt(target);camera.updateMatrixWorld(true);const temporary=[],labelMap=maskUrl?await texture(maskUrl):null;
   scene.background=new THREE.Color(plate);floor.visible=!(crop==='hair'||mode==='mask'||mode==='support');
   if(mode==='mask'||mode==='support'){scene.background=new THREE.Color(0);floor.visible=false;}
   for(const m of meshes){
     if(mode==='disabled'&&m.logo){m.object.visible=false;continue;}
+    if(mode==='disabled'&&!m.logo&&noLogoUrl){const copy=m.material.clone();copy.map=await texture(noLogoUrl);copy.map.minFilter=THREE.LinearMipmapLinearFilter;copy.map.magFilter=THREE.LinearFilter;m.object.material=copy;temporary.push(copy);}
     if(disableTag&&!m.logo&&noTagUrl){const copy=m.material.clone();copy.map=await texture(noTagUrl);copy.map.minFilter=THREE.LinearMipmapLinearFilter;copy.map.magFilter=THREE.LinearFilter;m.object.material=copy;temporary.push(copy);}
     if(mode==='albedo'){
       const mat=new THREE.MeshBasicMaterial({map:m.material.map,color:0xffffff,transparent:m.material.transparent,alphaTest:m.material.alphaTest,side:m.material.side,toneMapped:false});m.object.material=mat;temporary.push(mat);
@@ -54,10 +55,11 @@ window.nqocq2={ready:true,tier:TIER,renderer:rendererString,async shot({url,mask
       if(m.logo){m.object.visible=false;continue;}const mat=m.material.clone();mat.onBeforeCompile=shader=>{shader.uniforms.qualityMask={value:labelMap};shader.fragmentShader='uniform sampler2D qualityMask;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(texture2D(qualityMask,vMapUv).b>.5)discard;');};m.object.material=mat;temporary.push(mat);
     }
     if(mode==='support'){
+      if(!m.logo&&logoSupportUrl){const mat=new THREE.MeshBasicMaterial({map:await texture(logoSupportUrl),toneMapped:false,side:m.material.side});m.object.material=mat;temporary.push(mat);continue;}
       const mat=new THREE.MeshBasicMaterial({color:m.logo?0xffffff:0x000000,toneMapped:false,side:m.material.side,transparent:m.logo});if(m.logo){mat.map=await texture(logoMasterUrl);mat.map.minFilter=THREE.LinearMipmapLinearFilter;mat.map.magFilter=THREE.LinearFilter;mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=vec3(1.);');};}m.object.material=mat;temporary.push(mat);
     }
   }
-  scene.fog=studioFog;day.update(0,new THREE.Vector3(),camera);scene.fog=null;day.skyDome.visible=false;renderer.render(scene,camera);renderer.render(scene,camera);const info={url,sha256:digest,tier:TIER,renderer:rendererString,clip,fraction,timeSeconds:seconds,viewport:[1280,720],drawingBuffer:[renderer.domElement.width,renderer.domElement.height],day:day.hours,mode,crop,plate,camera:{fov:60,distanceM,angle,target:target.toArray(),eye:camera.position.toArray()},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,programs:renderer.info.programs.length,policyFunctionsSha256:source.functionsSha256};
+  scene.fog=studioFog;day.update(0,new THREE.Vector3(),camera);scene.fog=null;day.skyDome.visible=false;renderer.render(scene,camera);renderer.render(scene,camera);const info={url,sha256:digest,tier:TIER,renderer:rendererString,clip,fraction,timeSeconds:seconds,viewport:[1280,720],drawingBuffer:[renderer.domElement.width,renderer.domElement.height],day:day.hours,mode,crop,plate,camera:{fov:60,distanceM,angle,target:target.toArray(),eye:camera.position.toArray(),tracking:'posed Hips; unchanged distance and FOV',hip:hip.toArray()},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,programs:renderer.info.programs.length,policyFunctionsSha256:source.functionsSha256};
   const error=gl.getError();if(error!==gl.NO_ERROR)throw Error('WebGL error '+error);const png=renderer.domElement.toDataURL('image/png').split(',')[1];resetMaterials();for(const material of temporary)material.dispose();return{png,meta:info};
 }};
 </script></body></html>

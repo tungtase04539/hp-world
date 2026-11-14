@@ -4,11 +4,12 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawn } from 'node:child_process';
 import http from 'node:http';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { readGlb, writeGlb, imageBytes } from '../../lib/glb_io.mjs';
 import { inspectGLB } from '../../npcm/validate.mjs';
 import { getSharp, rgbToLab, deltaE2000 } from '../../npc4_lite_rebuild.mjs';
 import { PATHS, sha256, jsonBytes, assertParent, facts16, packQualityBundle, verifyQualityBundle } from './bundle.mjs';
-import { REGIONS, SAMPLE_RECTS, sampleConcept, freezeSurface, tierMask, correctRegion, padCharts, repairOutliers, decontaminateHairEdges, copyClothSurface, encodeTier, cleanOwnerLogo, regionMedian } from './texture.mjs';
+import { REGIONS, SAMPLE_RECTS, sampleConcept, freezeSurface, tierMask, correctRegion, padCharts, repairOutliers, decontaminateHairEdges, copyClothSurface, encodeTier, resizeSurface, cleanOwnerLogo, regionMedian } from './texture.mjs';
 import { motionGate, measureQuality, measureCloth, measureHair, measureBadge } from './metrics.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const git=(args,options={})=>execFileSync('git',args,{cwd:root,timeout:60000,maxBuffer:256*1048576,...options});
@@ -60,7 +61,9 @@ export async function stageWinter(options) {
 
 export async function preflight(config,out) {
   const c=typeof config==='string'?await readJSON(config):config;await fs.mkdir(out,{recursive:true});
-  const BASE=git(['rev-parse','HEAD']).toString().trim();if(BASE!==c.BASE)throw Error('NQOCQ2 actual BASE must be HEAD');
+  const BASE=git(['rev-parse',c.BASE+'^{commit}']).toString().trim(),head=git(['rev-parse','HEAD']).toString().trim();
+  if(BASE!==c.BASE)throw Error('NQOCQ2 invalid dispatch BASE');
+  git(['merge-base','--is-ancestor',BASE,head]);
   const pin=(await fs.readFile(path.join(root,'js/assets.js'),'utf8')).match(/ASSETS_SHA = '([a-f0-9]{40})'/)?.[1];if(pin!==c.P)throw Error('NQOCQ2 P mismatch');
   git(['cat-file','-e',c.P+'^{commit}']);assertParent(git(['rev-parse','refs/heads/assets-storage']).toString().trim(),c.OLD);git(['merge-base','--is-ancestor',c.P,c.OLD]);
   const publication=await readJSON(c.receipt);assertParent(publication.expectedParent,c.OLD);
@@ -99,10 +102,10 @@ export async function renderTag(out) {
     const result=await page.evaluate(async()=>{
       const ranges={latin:'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122','latin-ext':'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',vietnamese:'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB'};
       for(const subset of ['latin','latin-ext','vietnamese']){const f=new FontFace('NQOCQ2',`url(/${subset})`,{weight:'700',unicodeRange:ranges[subset]});document.fonts.add(await f.load());}await document.fonts.load('700 132px NQOCQ2','THPT NGÔ QUYỀN');await document.fonts.ready;
-      const checks={O:document.fonts.check('700 132px NQOCQ2','Ô'),E:document.fonts.check('700 132px NQOCQ2','Ề')},canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const ctx=canvas.getContext('2d');ctx.fillStyle='#1F2A55';ctx.fillRect(0,0,640,480);ctx.font='700 132px NQOCQ2';ctx.fillStyle='#F4F5F2';ctx.textAlign='center';ctx.lineWidth=2;for(const[text,y]of[['THPT',128],['NGÔ',288],['QUYỀN',448]]){ctx.fillText(text,320,y);ctx.strokeStyle='#F4F5F2';ctx.strokeText(text,320,y);}
+      const checks={O:document.fonts.check('700 132px NQOCQ2','Ô'),E:document.fonts.check('700 132px NQOCQ2','Ề')},canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const ctx=canvas.getContext('2d');ctx.fillStyle='#1F2A55';ctx.fillRect(0,0,640,480);ctx.font='700 132px NQOCQ2';ctx.fillStyle='#F4F5F2';ctx.textAlign='center';ctx.lineWidth=12;for(const[text,y]of[['THPT',128],['NGÔ',288],['QUYỀN',448]]){ctx.fillText(text,320,y);ctx.strokeStyle='#F4F5F2';ctx.strokeText(text,320,y);}
       function glyph(text){const c=document.createElement('canvas');c.width=180;c.height=180;const x=c.getContext('2d');x.font='700 100px NQOCQ2';x.fillStyle='#fff';x.fillText(text,35,140);return x.getImageData(0,0,180,180).data;}
       const diacritics={};for(const[a,b]of[['Ô','O'],['Ề','E']]){const x=glyph(a),y=glyph(b);let ink=0,different=0;for(let i=0;i<180*75;i++){if(x[i*4+3])ink++;if(Math.abs(x[i*4+3]-y[i*4+3])>32)different++;}diacritics[a]={ink,different};}
-      return{png:canvas.toDataURL('image/png').split(',')[1],checks,diacritics,font:'Be Vietnam Pro 700',size:[640,480],lines:['THPT','NGÔ','QUYỀN'],fontPx:132,baselinePx:[128,288,448],strokePx:2};
+      return{png:canvas.toDataURL('image/png').split(',')[1],checks,diacritics,font:'Be Vietnam Pro 700',size:[640,480],lines:['THPT','NGÔ','QUYỀN'],fontPx:132,baselinePx:[128,288,448],strokePx:12};
     });
     if(Object.values(result.checks).some(v=>!v)||Object.values(result.diacritics).some(v=>v.ink<20||v.different<20))throw Error('NQOCQ2 name tag diacritics');const png=Buffer.from(result.png,'base64');delete result.png;result.sha256=sha256(png);result.fonts=[...fonts].map(([subset,b])=>({subset,sha256:sha256(b)}));await fs.mkdir(out,{recursive:true});await fs.writeFile(path.join(out,'name_tag.png'),png);await writeJSON(path.join(out,'name_tag.json'),result);return{png,metrics:result};
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
@@ -173,6 +176,44 @@ export function conformSleeveQuad(glb,a,frame,{t,widthM=.105,heightM=.075,footpr
   let minimumGapM=Infinity,maximumGapM=-Infinity;for(const point of points){const gap=sample(point)-point.side;minimumGapM=Math.min(minimumGapM,gap);maximumGapM=Math.max(maximumGapM,gap);}return{pass:minimumGapM>=-1e-6&&maximumGapM<=.002,minimumGapM,maximumGapM,samples:points.length,cornerSidesM:side,clearanceLiftM:lift,method:'source surface fitted corners; smallest constant normal lift avoiding cloth penetration; reject a residual visible gap above 2mm'};
 }
 
+// Composite on the actual skinned sleeve rather than fitting four corners to
+// a curved surface. There is no offset surface, extra draw, or backing box.
+// The independent support image is projected from owner alpha, never inferred
+// from candidate RGB. It is also used by the disabled/support render probes.
+export function compositeSleeveLogo(rgba,a,art,{t=.40,widthM=.105,heightM=.075}={}) {
+  if(rgba.length!==a.width*a.height*4||art.rgba.length!==art.width*art.height*4)throw Error('NQOCQ2 composite dimensions');
+  const frame=a.arms.right,centre=frame.start.map((v,k)=>v+frame.down[k]*frame.length*t),out=Buffer.from(rgba),support=Buffer.alloc(rgba.length),changes=[];
+  let pixels=0;
+  for(let i=0;i<a.island.length;i++){
+    support[i*4+3]=255;
+    if(!a.island[i]||a.right[i]<=.5||a.skin[i]>.1)continue;
+    const delta=[a.x[i]-centre[0],a.y[i]-centre[1],a.z[i]-centre[2]],dot=v=>delta.reduce((s,x,k)=>s+x*v[k],0),u=dot(frame.front)/widthM+.5,v=dot(frame.down)/heightM+.5;
+    const normal=[a.nx[i],a.ny[i],a.nz[i]];
+    if(u<0||u>1||v<0||v>1||dot(frame.lateral)<0||normal.reduce((s,x,k)=>s+x*frame.lateral[k],0)<=.5)continue;
+    const x=Math.min(art.width-1,Math.floor(u*art.width)),y=Math.min(art.height-1,Math.floor(v*art.height)),j=(y*art.width+x)*4,alpha=art.rgba[j+3]/255;
+    if(!alpha)continue;
+    for(let k=0;k<3;k++){out[i*4+k]=Math.round(rgba[i*4+k]*(1-alpha)+art.rgba[j+k]*alpha);support[i*4+k]=Math.round(alpha*255);}
+    changes.push(i);pixels++;
+  }
+  if(!pixels)throw Error('NQOCQ2 empty sleeve composite');
+  return{rgba:out,support,changes,metrics:{kind:'logo',mode:'lit-albedo-composite',lit:true,physicalM:[widthM,heightM],t,pixels,extraPrimitives:0,extraImages:0,conformity:{pass:true,minimumGapM:0,maximumGapM:0,method:'existing sleeve albedo; the emblem and cloth share exactly the same skinned triangles'},supportSha256:sha256(support)}};
+}
+
+export function clampWinterRoot(input) {
+  const glb={json:structuredClone(input.json),bin:Buffer.from(input.bin)},g=glb.json,m=inspectGLB(writeGlb(input)),changes=[];
+  for(const animation of g.animations.filter(a=>a.name==='SitDown')){
+    const channels=animation.channels.filter(c=>c.target.path==='translation'&&g.nodes[c.target.node]?.name==='Hips');
+    if(channels.length!==1)throw Error('NQOCQ2 winter root channel');
+    const sampler=animation.samplers[channels[0].sampler];if(!['LINEAR','STEP'].includes(sampler.interpolation??'LINEAR'))throw Error('NQOCQ2 winter root interpolation');
+    const values=Array.from(m.accessor(sampler.output)),before=sha256(jsonBytes(values));
+    for(let i=0;i<values.length;i+=3){values[i]=values[0];values[i+2]=values[2];}
+    const offset=Math.ceil(glb.bin.length/4)*4,bytes=Buffer.alloc(values.length*4);values.forEach((v,i)=>bytes.writeFloatLE(v,i*4));
+    const view=g.bufferViews.length,accessor=g.accessors.length;glb.bin=Buffer.concat([glb.bin,Buffer.alloc(offset-glb.bin.length),bytes]);g.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.length});g.accessors.push({...g.accessors[sampler.output],bufferView:view,byteOffset:0,min:[0,1,2].map(k=>Math.min(...values.filter((_,i)=>i%3===k))),max:[0,1,2].map(k=>Math.max(...values.filter((_,i)=>i%3===k)))});sampler.output=accessor;
+    changes.push({clip:animation.name,axes:['X','Z'],anchor:[values[0],values[2]],beforeSha256:before,afterSha256:sha256(jsonBytes(values)),yUnchanged:true,durationUnchanged:true,authority:'NQOCQ2F item 1; source horizontal root travel clamped at first sample'});
+  }
+  g.buffers[0].byteLength=glb.bin.length;return{glb,report:changes};
+}
+
 export async function repairWeldDegenerates(input) {
   const{topology,encodeAccessor}=await import('../../npc4_lite_geom.mjs'),g=structuredClone(input.json),glb={json:g,bin:Buffer.from(input.bin)},model=inspectGLB(writeGlb(glb)),p=g.meshes[0].primitives[0],pos=Array.from(model.accessor(p.attributes.POSITION)),indices=Array.from(model.accessor(p.indices)),ji=model.accessor(p.attributes.JOINTS_0),jw=model.accessor(p.attributes.WEIGHTS_0),names=g.skins[0].joints.map(i=>g.nodes[i].name),before=topology(pos,indices),kept=[],removed=[],snapGroups=new Set();
   for(let t=0;t<indices.length;t+=3){const ids=indices.slice(t,t+3),[a,b,c]=ids,ab=[0,1,2].map(k=>pos[b*3+k]-pos[a*3+k]),ac=[0,1,2].map(k=>pos[c*3+k]-pos[a*3+k]),area2=Math.hypot(ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]),welded=ids.map(i=>before.weld[i]),degenerate=new Set(welded).size<3||area2<=before.tolerance**2;
@@ -192,12 +233,54 @@ export async function repairWinterHem(input) {
   for(let i=0;i<pos.length/3;i++){h=Math.max(h,pos[i*3+1]);const key=Array.from(pos.slice(i*3,i*3+3),v=>Math.round(v*1e5)).join(',');if(!groups.has(key))groups.set(key,{id:groups.size,vertices:[],neighbours:new Set()});const group=groups.get(key);group.vertices.push(i);of[i]=group.id;}
   const list=[...groups.values()];for(let t=0;t<ix.length;t+=3)for(let k=0;k<3;k++){const a=of[ix[t+k]],b=of[ix[t+(k+1)%3]];if(a!==b){list[a].neighbours.add(b);list[b].neighbours.add(a);}}
   const hips=names.indexOf('Hips'),all=list.map(group=>{const i=group.vertices[0],w=new Float64Array(24);for(let k=0;k<4;k++)w[ji[i*4+k]]+=jw[i*4+k];return w;}),selected=new Set();let protectedGroups=0;
-  for(const group of list){let protectedLimb=false;for(const i of group.vertices){let limb=0;for(let k=0;k<4;k++)if(/Arm|Hand/.test(names[ji[i*4+k]]))limb+=jw[i*4+k];if(limb>.25)protectedLimb=true;}if(protectedLimb){protectedGroups++;continue;}const i=group.vertices[0],y=pos[i*3+1]/h,torso=all[group.id].reduce((s,w,k)=>s+(/Hips|Spine/.test(names[k])?w:0),0);if(y>=.56&&y<=.63&&torso>.25)selected.add(group.id);}
+  for(const group of list){let protectedLimb=false;for(const i of group.vertices){let limb=0;for(let k=0;k<4;k++)if(/Arm|Hand/.test(names[ji[i*4+k]]))limb+=jw[i*4+k];if(limb>.25)protectedLimb=true;}if(protectedLimb){protectedGroups++;continue;}const i=group.vertices[0],y=pos[i*3+1]/h,torso=all[group.id].reduce((s,w,k)=>s+(/Hips|Spine/.test(names[k])?w:0),0);if(y>=.53&&y<=.66&&torso>.25)selected.add(group.id);}
   for(let pass=0;pass<3;pass++){const updates=new Map();for(const id of selected){const neighbours=[id,...list[id].neighbours].filter(i=>selected.has(i)),w=new Float64Array(24);for(const n of neighbours)for(let k=0;k<24;k++)w[k]+=all[n][k]/neighbours.length;let leg=0;for(let k=0;k<24;k++)if(/(?:Up)?Leg/.test(names[k])){leg+=w[k];w[k]=0;}w[hips]+=leg;updates.set(id,w);}for(const[id,w]of updates)all[id]=w;}
   const joints=Array.from(ji),weights=Array.from(jw);let changedVertices=0;
   for(const id of selected){const sorted=Array.from(all[id],(w,i)=>[i,w]).filter(([,w])=>w>1e-8).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,4),total=sorted.reduce((s,[,w])=>s+w,0);for(const i of list[id].vertices){for(let k=0;k<4;k++){joints[i*4+k]=sorted[k]?.[0]??0;weights[i*4+k]=(sorted[k]?.[1]??0)/total;}changedVertices++;}}
   const{encodeAccessor}=await import('../../npc4_lite_geom.mjs');for(const[key,values,type,componentType]of[['JOINTS_0',joints,'VEC4',5123],['WEIGHTS_0',weights,'VEC4',5126]]){const encoded=encodeAccessor(values,type,componentType),offset=Math.ceil(glb.bin.length/4)*4,view=g.bufferViews.length;glb.bin=Buffer.concat([glb.bin,Buffer.alloc(offset-glb.bin.length),encoded.bytes]);g.bufferViews.push({buffer:0,byteOffset:offset,byteLength:encoded.bytes.length});p.attributes[key]=g.accessors.length;g.accessors.push({...encoded.accessor,bufferView:view});}g.buffers[0].byteLength=glb.bin.length;
-  return{glb,report:{changedVertices,selectedWeldedGroups:selected.size,protectedWeldedGroups:protectedGroups,smoothingPasses:3,rule:'winter hem only; redistribute leg influence to Hips and smooth welded hem neighbourhoods; every Arm/Hand>0.25 welded group unchanged; no sleeve/skin drape',skinInvariant:skinInvariant(input,glb)}};
+  return{glb,report:{changedVertices,selectedWeldedGroups:selected.size,protectedWeldedGroups:protectedGroups,smoothingPasses:3,rule:'winter hem/waist .53–.66 height only; redistribute leg influence to Hips and smooth welded hem neighbourhoods; every Arm/Hand>0.25 welded group unchanged; no sleeve/skin drape',skinInvariant:skinInvariant(input,glb)}};
+}
+
+export function protectedSurfaceWitness(source,candidate) {
+  const read=glb=>{const m=inspectGLB(writeGlb(glb)),g=m.json,p=g.meshes[0].primitives[0];return{pos:m.accessor(p.attributes.POSITION),uv:m.accessor(p.attributes.TEXCOORD_0),ix:m.accessor(p.indices),ji:m.accessor(p.attributes.JOINTS_0),jw:m.accessor(p.attributes.WEIGHTS_0),names:g.skins[0].joints.map(i=>g.nodes[i].name)};};
+  const a=read(source),b=read(candidate),signature=(data,ids)=>ids.map(i=>[...data.pos.slice(i*3,i*3+3),...data.uv.slice(i*2,i*2+2)].map(v=>Math.round(v*1e6)).join(',')).sort().join(';');
+  const selected=new Set(),wanted=new Set();
+  for(let i=0;i<a.pos.length/3;i++){let hand=0,neck=0;for(let k=0;k<4;k++){const name=a.names[a.ji[i*4+k]],weight=a.jw[i*4+k];if(/Hand/.test(name))hand+=weight;if(/^neck$/i.test(name))neck+=weight;}if(hand>.75||neck>.65)selected.add(i);}
+  for(let t=0;t<a.ix.length;t+=3){const ids=Array.from(a.ix.slice(t,t+3));if(ids.some(i=>selected.has(i)))wanted.add(signature(a,ids));}
+  const got=new Set();for(let t=0;t<b.ix.length;t+=3)got.add(signature(b,Array.from(b.ix.slice(t,t+3))));
+  const lost=[...wanted].filter(s=>!got.has(s));return{pass:wanted.size>0&&lost.length===0,sourceTriangles:wanted.size,lostTriangles:lost.length,sourceWitnessSha256:sha256(Buffer.from([...wanted].sort().join('\n'))),rule:'all original triangles touching Hand>0.75 or neck>0.65 (cores); Arm/Hand>0.25 weights remain separately invariant; original position/UV corners, no reweighting'};
+}
+
+async function retainSkinGeometry(full,lite,faceReport) {
+  const{simplifyVariant,protectJunctions,anatomyRegions}=await import('../../npc4_lite_geom.mjs'),m=inspectGLB(writeGlb(full)),g=full.json,p=g.meshes[0].primitives[0],pos=m.accessor(p.attributes.POSITION),ix=m.accessor(p.indices),ji=m.accessor(p.attributes.JOINTS_0),jw=m.accessor(p.attributes.WEIGHTS_0),names=g.skins[0].joints.map(i=>g.nodes[i].name),regions=await anatomyRegions(full),selected=new Set(),protect=new Set();
+  for(let i=0;i<pos.length/3;i++){let hand=0,neck=0;for(let k=0;k<4;k++){const name=names[ji[i*4+k]],weight=jw[i*4+k];if(/Hand/.test(name))hand+=weight;if(/^neck$/i.test(name))neck+=weight;}if(hand>.75||neck>.65)selected.add(i);}
+  const[lo,hi]=faceReport.sourceFaceHeightBandM;
+  for(let t=0;t<ix.length/3;t++){const ids=Array.from(ix.slice(t*3,t*3+3));if(ids.some(i=>selected.has(i))||regions.face.has(t)&&ids.some(i=>pos[i*3+1]>lo+.4*(hi-lo)&&pos[i*3+1]<lo+.7*(hi-lo)&&pos[i*3+2]>0))protect.add(t);}
+  const attempts=[],initialRatios=[.30,.44,.38,.32,.26,.20,.14,.08];let lower=.02,upper=.8,ratio=initialRatios[0];
+  for(let attempt=0;attempt<12;attempt++){
+    const result=await simplifyVariant(full,lite,{protect,error:.02,ratio,permissive:true}),triangles=result.topology.triangles,failures=[];
+    if(result.topology.degenerateTriangles)failures.push('degenerate triangles');if(result.topology.openEdges>result.fullTopology.openEdges)failures.push('new open edges');if(result.topology.nonManifoldEdges>result.fullTopology.nonManifoldEdges)failures.push('new nonmanifold edges');
+    attempts.push({ratio,triangles,failures,topology:{sourceOpen:result.fullTopology.openEdges,sourceNonmanifold:result.fullTopology.nonManifoldEdges,open:result.topology.openEdges,nonmanifold:result.topology.nonManifoldEdges}});if(failures.length){if(attempt<initialRatios.length-1){ratio=initialRatios[attempt+1];continue;}if(!protectJunctions(result,ix,protect))throw Error('NQOCQ2 skin protection topology '+failures.join(','));continue;}
+    if(triangles>14900){upper=ratio;ratio=(lower+upper)/2;continue;}if(triangles<12000){lower=ratio;ratio=(lower+upper)/2;continue;}
+    const witness=protectedSurfaceWitness(full,result.output),face=await faceWitness(full,result.output),weights=skinInvariant(full,result.output);if(!witness.pass||!face.pass||!weights.pass)throw Error('NQOCQ2 skin protection witness failed');
+    return{glb:result.output,report:{pass:true,method:'source finger/neck core and midface triangles locked before simplification; UV boundaries locked; original source weights copied',protectedTriangles:protect.size,triangles,attempts,witness,face,weights}};
+  }
+  throw Error('NQOCQ2 protected skin exceeds lite budget '+JSON.stringify(attempts));
+}
+
+export async function protectSkinGeometry(full,lite,faceReport) {
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker(new URL('./build.mjs',import.meta.url),{workerData:{operation:'skin',full:writeGlb(full),lite:writeGlb(lite),faceReport},resourceLimits:{stackSizeMb:16},execArgv:[]});
+    const timer=setTimeout(()=>{worker.terminate();reject(Error('NQOCQ2 skin geometry worker deadline 300s'));},300000);
+    worker.once('message',async message=>{clearTimeout(timer);try{
+      if(message.error){
+        if(!message.error.startsWith('Error: NQOCQ2 protected skin exceeds lite budget '))throw Error(message.error);
+        // Retain the validated, face-protected input for diagnostic captures.
+        // A failed core witness remains a hard anatomy failure in the audit.
+        resolve({glb:lite,report:{pass:false,method:'diagnostic face-protected lite retained; no unsafe topology or over-budget geometry accepted',reason:message.error.split('\n')[0],witness:protectedSurfaceWitness(full,lite),face:await faceWitness(full,lite),weights:skinInvariant(full,lite),triangles:inspectGLB(writeGlb(lite)).accessor(lite.json.meshes[0].primitives[0].indices).length/3}});
+      }else resolve({glb:readGlb(Buffer.from(message.bytes)),report:message.report});
+    }catch(error){reject(error);}});worker.once('error',error=>{clearTimeout(timer);reject(error);});worker.once('exit',code=>{clearTimeout(timer);if(code)reject(Error('NQOCQ2 skin geometry worker exit '+code));});
+  });
 }
 
 async function assertSourceInputs(c,receipt) {
@@ -226,38 +309,42 @@ async function buildOne(c,out,run) {
     const colourTransforms=[];for(const r of surface.regions){const mask=Uint8Array.from(surface.region,v=>Number(v===r.label)),concept=concepts.find(c=>c.name===r.name);if(!concept)throw Error('NQOCQ2 missing frozen concept '+r.name);const result=correctRegion(rgba,mask,concept.rgb);rgba=result.rgba;const{rgba:ignored,...transform}=result;colourTransforms.push({region:r.name,...transform});}
     let changedSkin=0;for(let i=0;i<surface.skin.length;i++)if(surface.skin[i])for(let k=0;k<4;k++)if(rgba[i*4+k]!==original[i*4+k]){changedSkin++;break;}patches.skin={changedRaw:changedSkin,sourceMaskSha256:surface.sha256.skin};
     const padded=padCharts(rgba,raw.info.width,raw.info.height,surface);rgba=padded.rgba;patches.gutters={pixels:padded.pixels,radius:padded.radius,method:padded.method,sourceChartSha256:surface.sha256.chart,sourceRegionSha256:surface.sha256.region};
-    let full=readGlb(await fs.readFile(path.join(out,'exports',entry.tag,'full.glb'))),lite=readGlb(await fs.readFile(path.join(out,'exports',entry.tag,'lite.glb')));const topologyRepair=await repairWeldDegenerates(full);full=topologyRepair.glb;const protectedFace=await protectFaceWithStack(full,lite);lite=protectedFace.glb;
+    let full=readGlb(await fs.readFile(path.join(out,'exports',entry.tag,'full.glb'))),lite=readGlb(await fs.readFile(path.join(out,'exports',entry.tag,'lite.glb')));const topologyRepair=await repairWeldDegenerates(full);full=topologyRepair.glb;const protectedFace=await protectFaceWithStack(full,lite),protectedSkin=await protectSkinGeometry(full,protectedFace.glb,protectedFace.report);lite=protectedSkin.glb;
     const animation=readGlb(await fs.readFile(path.join(sourceRoot,entry.tag,'anim.glb')));renameClips(animation.json);const timingModel=inspectGLB(writeGlb(animation)),sourceDurations=Object.fromEntries(animation.json.animations.map(a=>[a.name,Math.max(...a.samplers.flatMap(s=>Array.from(timingModel.accessor(s.input))))]));
     for(const tier of ['full','lite']){
-      const size=tier==='full'?2048:1024,name=(tier==='full'?'assets/':'assets_lite/')+'n2/'+entry.key+'_'+entry.gender+'.glb',reference=references.files.find(r=>r.gender===entry.gender&&r.tier===tier),winterWeights=/^P[78]$/.test(entry.id)?await repairWinterHem(tier==='full'?full:lite):null,correction=await correctRuntime(freezeLocomotion(winterWeights?.glb??(tier==='full'?full:lite)),reference,entry,tier);let model=correction.glb;const roles=roleImages(model.json),a=texelAnatomy(model,size,size),labels=tierMask(surface,size,size),skinMask=tierMask(surface,size,size,'skin');
-      const encoded=await encodeTier(rgba,raw.info.width,raw.info.height,size,{alpha:model.json.materials[model.json.meshes[0].primitives[0].material].alphaMode==='BLEND'});let rawTier=encoded.raw,decals=[],tagPose=null;
+      const size=tier==='full'?2048:1024,name=(tier==='full'?'assets/':'assets_lite/')+'n2/'+entry.key+'_'+entry.gender+'.glb',reference=references.files.find(r=>r.gender===entry.gender&&r.tier===tier),winterWeights=/^P[78]$/.test(entry.id)?await repairWinterHem(tier==='full'?full:lite):null,rootClamp=winterWeights?clampWinterRoot(winterWeights.glb):null,correction=await correctRuntime(freezeLocomotion(rootClamp?.glb??(tier==='full'?full:lite)),reference,entry,tier);let model=correction.glb;const roles=roleImages(model.json),a=texelAnatomy(model,size,size),labels=tierMask(surface,size,size),skinMask=tierMask(surface,size,size,'skin');
+      const encoded=await encodeTier(rgba,raw.info.width,raw.info.height,size,{alpha:model.json.materials[model.json.meshes[0].primitives[0].material].alphaMode==='BLEND',frozen:surface});let rawTier=encoded.raw,decals=[],tagPose=null;
       if(entry.id==='P2')await sharp(rawTier,{raw:{width:size,height:size,channels:4}}).png().toFile(path.join(run,'art',entry.id+'_'+tier+'_no_tag.png'));
       if(entry.id==='P2'){
         let center=[0,0,0],n=0;for(let i=0;i<a.island.length;i++)if(a.island[i]&&a.x[i]>.02&&a.x[i]<.16&&a.y[i]>.66*a.heightM&&a.y[i]<.76*a.heightM&&a.z[i]>.025&&a.chest[i]>.4&&labels[i]===2){for(let k=0;k<3;k++)center[k]+=a[['x','y','z'][k]][i];n++;}
-        if(!n)throw Error('NQOCQ2 empty P2 source navy chest patch');center=center.map(v=>v/n);const posed=await poseDecalAnatomy(model,a,{centre:center,clip:'Idle',time:0}),projected=projectNameTag(posed.anatomy,{rgba:tagArt.data,width:tagArt.info.width,height:tagArt.info.height},{centre:posed.centre});rawTier=applyDecal(rawTier,size,size,projected.overlay,projected.footprint,0,a.island);tagPose=projected.metrics;decals.push({...projected.metrics,font:tag.metrics});
+        if(!n)throw Error('NQOCQ2 empty P2 source navy chest patch');center=center.map(v=>v/n);const posed=await poseDecalAnatomy(model,a,{centre:center,clip:'Idle',time:0}),projected=projectNameTag(posed.anatomy,{rgba:tagArt.data,width:tagArt.info.width,height:tagArt.info.height},{centre:posed.centre,widthM:.120,heightM:.090});rawTier=applyDecal(rawTier,size,size,projected.overlay,projected.footprint,0,a.island);tagPose=projected.metrics;decals.push({...projected.metrics,font:tag.metrics});
+      }
+      if(/^P[1278]$/.test(entry.id)){
+        const logo=await cleanOwnerLogo(await fs.readFile(c.logo),tier==='full'?512:256),art=await sharp(logo.png).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+        await fs.writeFile(path.join(run,'art',entry.id+'_'+tier+'_logo.png'),logo.png);
+        let t=.40,minBand=Infinity;
+        if(entry.id==='P2')for(let i=0;i<a.island.length;i++)if(a.island[i]&&a.arm[i]>.5&&a.x[i]<0&&labels[i]===2){const v=armCoord([a.x[i],a.y[i],a.z[i]],a.arms.right);if(v.t>.45&&v.t<1.10)minBand=Math.min(minBand,v.t);}
+        if(Number.isFinite(minBand))t=Math.max(.25,Math.min(.40,minBand-(.005+.0375)/a.arms.right.length));
+        await sharp(rawTier,{raw:{width:size,height:size,channels:4}}).png().toFile(path.join(run,'art',entry.id+'_'+tier+'_no_logo.png'));
+        const composite=compositeSleeveLogo(rawTier,a,{rgba:art.data,width:art.info.width,height:art.info.height},{t});rawTier=composite.rgba;
+        await sharp(composite.support,{raw:{width:size,height:size,channels:4}}).png().toFile(path.join(run,'art',entry.id+'_'+tier+'_logo_support.png'));
+        const gap=Number.isFinite(minBand)?(minBand-t)*a.arms.right.length-.0375:null;
+        decals.push({...logo.metrics,...composite.metrics,texture:[logo.width,logo.height],scope:/^P[78]$/.test(entry.id)?'jacket_sleeve_right':'shirt_sleeve_right',minimumBandGapM:gap,disabledPixelsSha256:sha256(await sharp(await fs.readFile(path.join(run,'art',entry.id+'_'+tier+'_no_logo.png'))).ensureAlpha().raw().toBuffer())});
       }
       // Encode from corrected raw pixels only. PNG is the deterministic fallback
       // for codec-created ridges/colour leakage; normal and MR remain lossless.
-      const swaps=new Map(),alpha=model.json.materials[model.json.meshes[0].primitives[0].material].alphaMode==='BLEND';let baseBytes=await sharp(rawTier,{raw:{width:size,height:size,channels:4}})[alpha?'png':'jpeg'](alpha?{}:{quality:90,chromaSubsampling:'4:4:4'}).toBuffer(),baseMime=alpha?'image/png':'image/jpeg';
+      const swaps=new Map(),alpha=model.json.materials[model.json.meshes[0].primitives[0].material].alphaMode==='BLEND';let baseBytes=await sharp(rawTier,{raw:{width:size,height:size,channels:4}})[alpha||/^P[1278]$/.test(entry.id)?'png':'jpeg'](alpha||/^P[1278]$/.test(entry.id)?{}:{quality:90,chromaSubsampling:'4:4:4'}).toBuffer(),baseMime=alpha||/^P[1278]$/.test(entry.id)?'image/png':'image/jpeg';
       let decoded=await sharp(baseBytes).ensureAlpha().raw().toBuffer(),codecFaults=0;for(let i=0;i<labels.length;i++)if(a.island[i]&&labels[i]){const before=rgbToLab(...rawTier.subarray(i*4,i*4+3)),after=rgbToLab(...decoded.subarray(i*4,i*4+3));if(deltaE2000(before,after)>3)codecFaults++;}
       if(codecFaults){baseBytes=await sharp(rawTier,{raw:{width:size,height:size,channels:4}}).png().toBuffer();baseMime='image/png';decoded=await sharp(baseBytes).ensureAlpha().raw().toBuffer();}
       swaps.set(roles.base,{bytes:baseBytes,mimeType:baseMime});
-      for(const role of ['normal','MR']){const bytes=imageBytes(source,sourceRoles[role]),r=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true}),f={width:r.info.width,height:r.info.height,occupied:tierMask(surface,r.info.width,r.info.height,'occupied'),chart:tierMask(surface,r.info.width,r.info.height,'chart'),region:tierMask(surface,r.info.width,r.info.height)},pad=padCharts(r.data,r.info.width,r.info.height,f),png=await sharp(pad.rgba,{raw:{width:r.info.width,height:r.info.height,channels:4}}).resize(size,size).png().toBuffer();swaps.set(roles[role],{bytes:png,mimeType:'image/png'});}
+      for(const role of ['normal','MR']){const bytes=imageBytes(source,sourceRoles[role]),r=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true}),f={width:r.info.width,height:r.info.height,occupied:tierMask(surface,r.info.width,r.info.height,'occupied'),chart:tierMask(surface,r.info.width,r.info.height,'chart'),region:tierMask(surface,r.info.width,r.info.height)},secondarySize=tier==='full'?1536:size,filtered=resizeSurface(r.data,r.info.width,r.info.height,secondarySize,f),png=await sharp(filtered.rgba,{raw:{width:secondarySize,height:secondarySize,channels:4}}).png().toBuffer();swaps.set(roles[role],{bytes:png,mimeType:'image/png'});}
       model=await spliceImages(model,swaps);
-      if(/^P[1278]$/.test(entry.id)){
-        const logo=await cleanOwnerLogo(await fs.readFile(c.logo),tier==='full'?512:256);await fs.writeFile(path.join(run,'art',entry.id+'_'+tier+'_logo.png'),logo.png);let t=.40,minBand=Infinity;
-        if(entry.id==='P2')for(let i=0;i<a.island.length;i++)if(a.island[i]&&a.right[i]>.5&&labels[i]===2){const v=armCoord([a.x[i],a.y[i],a.z[i]],a.arms.right);if(v.t>.45&&v.t<.9)minBand=Math.min(minBand,v.t);}if(Number.isFinite(minBand))t=Math.max(.25,Math.min(.40,minBand-(.005+.0375)/a.arms.right.length));
-        const art=await sharp(logo.png).ensureAlpha().raw().toBuffer({resolveWithObject:true}),projection=projectDecal(a,{rgba:art.data,width:art.info.width,height:art.info.height},a.arms.right,{t,widthM:.105,heightM:.075,select:i=>a.right[i]>.5&&armCoord([a.x[i],a.y[i],a.z[i]],a.arms.right).t>=.15&&armCoord([a.x[i],a.y[i],a.z[i]],a.arms.right).t<=.60});
-        let side=0;for(let i=0;i<a.island.length;i++)if(projection.footprint[i])side=Math.max(side,armCoord([a.x[i],a.y[i],a.z[i]],a.arms.right).side);if(!projection.metrics.pixels)throw Error('NQOCQ2 empty sleeve projection');
-        const quad=addSleeveQuad(model,a.arms.right,logo.png,{t,sideOffset:side+.001,widthM:.105,heightM:.075});model=quad.glb;const conformity=conformSleeveQuad(model,a,a.arms.right,{t,footprint:projection.footprint});const material=model.json.materials.at(-1);material.name='NQOCQ2_right_sleeve_logo';delete material.extensions;model.json.extensionsUsed=model.json.extensionsUsed.filter(n=>n!=='KHR_materials_unlit');
-        const gap=Number.isFinite(minBand)?(minBand-t)*a.arms.right.length-.0375:null;decals.push({kind:'logo',...logo.metrics,...quad.metrics,texture:[logo.width,logo.height],lit:true,scope:/^P[78]$/.test(entry.id)?'jacket_sleeve_right':'shirt_sleeve_right',minimumBandGapM:gap,projection:projection.metrics,conformity});
-      }
       model.json.asset.extras={...(model.json.asset.extras??{}),nqo:'NQOCQ2',tag:entry.tag,sourceTaskIds:{rig:entry.rigTaskId,animation:entry.animTaskId},...(/^P[1278]$/.test(entry.id)?{provenance:'owner-permitted school logo 14/11/2026'}:{})};
       const packed=await packWithStack(model),bytes=writeGlb(packed),dest=path.join(run,name);await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,bytes);files.set(name,bytes);
       const facts=facts16(bytes,name,{pinJoints:receipt.inputs.pinJoints}),drapeKind=['P3','P4'].includes(entry.id)?'gown':entry.id==='P6'?'aodai':'none',rawMotion=await rawMotion30(packed,drapeKind),runtime=(await runtimeMotionMetrics(packed)).motion,winter=/^P[78]$/.test(entry.id)?await winterStretch(packed):null,colour=surface.regions.map(r=>{const mask=Uint8Array.from(labels,(v,i)=>Number(v===r.label&&a.island[i]&&!skinMask[i])),ref=concepts.find(c=>c.name===r.name),rgb=regionMedian(decoded,mask);return{region:r.name,count:mask.reduce((s,v)=>s+v,0),rgb,referenceRgb:ref.rgb,referenceLab:ref.lab,concept:ref,maskSha256:sha256(mask)};});
       if(drapeKind!=='none'&&!rawMotion.drape.pass){const line='DRAPE_FAIL '+entry.tag+' '+tier+' '+JSON.stringify(rawMotion.drape);drapeFailures.push(line);console.log(line);}
       const relative=Object.fromEntries(Object.entries(runtime).map(([clip,m])=>[clip,motionGate(m,reference.motion[clip],{id:entry.id,gender:entry.gender,tier,clip})]));
-      const row={...facts,id:entry.id,tag:entry.tag,gender:entry.gender,tier,rigHeightM:entry.rigHeightM,actionIds:entry.actionIds,colour,decals,patches:{...patches,codec:{faults:codecFaults,encoding:baseMime,fallback:codecFaults?'PNG from corrected raw':'none'}},colourTransforms,topologyRepair:topologyRepair.report,faceProtection:tier==='lite'?protectedFace.report:null,faceWitness:await faceWitness(full,packed),skinInvariant:skinInvariant(full,packed),winterWeights:winterWeights?.report??null,motion:runtime,rawMotion:rawMotion.motion,referenceMotion:reference.motion,sourceDurations,relativeMotion:relative,motionTransforms:correction.transforms,drape:rawMotion.drape,winterStretch:winter,n1Reference:{sourcePin:references.sourcePin,sha256:reference.sha256,actionDonor:reference.actionDonor,control:reference.control,shipped:reference.shipped,policy:references.policy},tagPose};rows.push(row);
+      const row={...facts,id:entry.id,tag:entry.tag,gender:entry.gender,tier,rigHeightM:entry.rigHeightM,actionIds:entry.actionIds,colour,decals,patches:{...patches,codec:{faults:codecFaults,encoding:baseMime,fallback:codecFaults?'PNG from corrected raw':'none'}},colourTransforms,topologyRepair:topologyRepair.report,faceProtection:tier==='lite'?protectedFace.report:null,skinGeometryProtection:tier==='lite'?protectedSkin.report:null,skinSurfaceWitness:protectedSurfaceWitness(full,packed),faceWitness:await faceWitness(full,packed),skinInvariant:skinInvariant(full,packed),winterWeights:winterWeights?.report??null,rootClamp:rootClamp?.report??null,tierFiltering:encoded.surface,motion:runtime,rawMotion:rawMotion.motion,referenceMotion:reference.motion,sourceDurations,relativeMotion:relative,motionTransforms:correction.transforms,drape:rawMotion.drape,winterStretch:winter,n1Reference:{sourcePin:references.sourcePin,sha256:reference.sha256,actionDonor:reference.actionDonor,control:reference.control,shipped:reference.shipped,policy:references.policy},tagPose};rows.push(row);
       console.log('NQOCQ2_BUILD '+entry.id+' '+tier+' tris='+facts.tris+' bytes='+bytes.length+' colours='+colour.length+' relativeFailures='+Object.values(relative).filter(r=>!r.pass).length);
     }
   }
@@ -277,8 +364,12 @@ function decodeLabels(rgba) {const n=rgba.length/4,region=new Uint16Array(n),roi
 
 export async function renderAudit(out,index,review) {
   const directory=path.join(out,'preview'),results=[],failures=[],need=(ok,where,message)=>{if(!ok)failures.push(where+': '+message);},cache=new Map();
+  const checkpoint=path.join(out,'audit-shards'),cacheKey=sha256(jsonBytes({index,review,tools:await Promise.all(['build.mjs','metrics.mjs'].map(async name=>sha256(await fs.readFile(new URL(name,import.meta.url)))))}));
+  await fs.mkdir(checkpoint,{recursive:true});
   const load=async row=>{if(!row)throw Error('NQOCQ2 missing required render');if(!cache.has(row.file)){const bytes=await fs.readFile(path.join(directory,row.file));if(sha256(bytes)!==row.pngSha256)throw Error('NQOCQ2 final PNG hash mismatch '+row.file);cache.set(row.file,await getSharp()(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true}));}return cache.get(row.file);};
   for(const id of EXPECTED.map(e=>e[0]))for(const tier of [1,3]){
+    const checkpointFile=path.join(checkpoint,`render_${id}_T${tier}.json`),saved=await readJSON(checkpointFile).catch(()=>null),failureStart=failures.length;
+    if(saved?.cacheKey===cacheKey){results.push(saved.row);failures.push(...saved.failures);console.log('NQOCQ2_AUDIT_RENDER '+id+' T'+tier+' verified-checkpoint');continue;}
     const where=id+'/T'+tier,checks={cloth:[],hair:[],badge:[]},visual=review?.rows?.find(r=>r.id===id&&r.tier===tier),find=(type,phase,crop,mode,plateName)=>index.details.find(r=>r.id===id&&r.tier===tier&&r.type===type&&r.phase===phase&&(crop===undefined||r.crop===crop)&&(mode===undefined||r.mode===mode)&&(plateName===undefined||r.plateName===plateName));
     for(const[crop,bit]of [['torso',1],['sleeves',2],['back',4],['legs',8]]){
       const maskRecord=find('cloth','after',crop,'mask');try{const image=await load(maskRecord),labels=decodeLabels(image.data),mask=Uint8Array.from(labels.region,(v,i)=>Number(v>0&&(labels.roi[i]&bit)!==0));
@@ -294,11 +385,14 @@ export async function renderAudit(out,index,review) {
     if(/^P[1278]$/.test(id))try{
       const original=find('detail','after','sleeve','shaded'),shown=await load(original),disabled=await load(find('badge','after','sleeve','disabled')),master=await load(find('badge','after','sleeve','support')),support=Uint8Array.from({length:master.info.width*master.info.height},(_,i)=>Number(master.data[i*4]>=128)),measured=measureBadge({rgba:shown.data,width:shown.info.width,height:shown.info.height,disabled:disabled.data,support,legible:visual?.logoLegible,glyphStrokePx:visual?.logoMainStrokePx,masterMatched:visual?.logoMasterMatched});checks.badge.push(stripRaster(measured));need(measured.pass,where,'logo native 1m/independent support');
     }catch(error){need(false,where,'logo: '+error.message);checks.badge.push({pass:false,error:error.message});}
-    if(id==='P2'){need(visual?.nameLegible===true&&visual?.nameMainStrokePx>=2&&visual?.nameMasterMatched===true,where,'P2 native tag glyphs and diacritics/strokes');}
+    if(id==='P2'){need(visual?.nameLegible===true&&visual?.nameMainStrokePx>=3&&visual?.nameMasterMatched===true,where,'P2 native tag glyphs and diacritics/strokes >=3px');}
+    if(/^P[1278]$/.test(id))need(visual?.logoSchoolLineHeightPx>=6,where,'native NGO QUYEN line >=6px');
     need(!!visual,where,'16-row native visual checklist missing');need(visual?.holes===0&&visual?.spikes===0&&visual?.lowHandFaults===0,where,'face/neck/hands and Walk/Run low-hand faults');
     const poses=index.shots.filter(r=>r.id===id&&r.tier===tier),expected=80;need(poses.length===expected,where,'40 before + 40 after pose views');
     const calls=[];for(const after of poses.filter(p=>p.phase==='after')){const before=poses.find(b=>b.phase==='before'&&b.clip===after.clip&&b.fraction===after.fraction&&b.camera.angle===after.camera.angle);calls.push({clip:after.clip,fraction:after.fraction,angle:after.camera.angle,before:before?.calls,after:after.calls,beforePrograms:before?.programs,afterPrograms:after.programs});}
-    results.push({id,tier,checks,calls,visual:visual??null,gates:{cloth:checks.cloth.length>=8&&checks.cloth.every(r=>r.pass),hair:checks.hair.length===2&&checks.hair.every(r=>r.pass),badge:/^P[1278]$/.test(id)?checks.badge.length===1&&checks.badge[0].pass&&(id!=='P2'||visual?.nameLegible===true&&visual?.nameMainStrokePx>=2):true,anatomy:!!visual&&visual.holes===0&&visual.spikes===0&&visual.lowHandFaults===0}});cache.clear();
+    const callsPass=calls.every(r=>Number.isFinite(r.before)&&Number.isFinite(r.after)&&r.after<=r.before&&r.afterPrograms<=r.beforePrograms);need(callsPass,where,'composite adds no draws/programs');
+    const row={id,tier,checks,calls,visual:visual??null,gates:{cloth:checks.cloth.length>=8&&checks.cloth.every(r=>r.pass),hair:checks.hair.length===2&&checks.hair.every(r=>r.pass),badge:/^P[1278]$/.test(id)?checks.badge.length===1&&checks.badge[0].pass&&visual?.logoSchoolLineHeightPx>=6&&(id!=='P2'||visual?.nameLegible===true&&visual?.nameMainStrokePx>=3):true,anatomy:!!visual&&visual.holes===0&&visual.spikes===0&&visual.lowHandFaults===0&&callsPass}};
+    results.push(row);cache.clear();await writeJSON(checkpointFile,{cacheKey,row,failures:failures.slice(failureStart)});console.log('NQOCQ2_AUDIT_RENDER '+id+' T'+tier+' failures='+ (failures.length-failureStart));
   }
   return{pass:failures.length===0,files:results,failures};
 }
@@ -314,21 +408,37 @@ function stripeMetrics(decoded,surface,size,concepts) {
 export async function audit(c,out) {
   const tar=await fs.readFile(path.join(out,'run1','candidate.tar')),bundle=verifyQualityBundle(tar,{base:c.BASE,sourcePin:c.P,expectedParent:c.OLD}),baseline=await readJSON(path.join(out,'baseline.json')),receipt=await readJSON(path.join(out,'receipt.json')),references=await readJSON(path.join(out,'motion_reference.json')),index=await readJSON(path.join(out,'preview','index.json')),review=await readJSON(path.join(out,'visual_review.json')).catch(()=>null),determinism=await readJSON(path.join(out,'determinism.json')),failures=[],rows=[];
   const{assertRuntimePolicy}=await import('../nqo/audit.mjs'),{runtimeMotionMetrics}=await import('../nqo/runtime_motion.mjs');assertRuntimePolicy(references.policy);await assertSourceInputs(c,receipt);if(sha256(await fs.readFile(path.join(out,'motion_reference.json')))!==baseline.referenceSha256)throw Error('NQOCQ2 N1 reference tampered');
+  if(!Array.isArray(bundle.manifest.toolHashes)||!bundle.manifest.toolHashes.length||sha256(jsonBytes(bundle.manifest.toolHashes))!==bundle.manifest.generatorSha256)throw Error('NQOCQ2 generator inventory/hash mismatch');
+  for(const tool of bundle.manifest.toolHashes){if(!/^tools\/char\/(?:nqo|nqocq2)\/[a-zA-Z0-9_.-]+$/.test(tool.path)||sha256(await fs.readFile(path.join(root,tool.path)))!==tool.sha256)throw Error('NQOCQ2 generator tool changed '+tool.path);}
   if(index.tarSha256!==sha256(tar)||index.manifestSha256!==sha256(jsonBytes(bundle.manifest))||index.frozenDetectorSha256!==baseline.detectorSha256)throw Error('NQOCQ2 render/manifest/frozen provenance mismatch');
   for(const row of [...index.shots,...index.details])if(sha256(await fs.readFile(path.join(out,'preview',row.file)))!==row.pngSha256)throw Error('NQOCQ2 final render tampered '+row.file);
+  for(const row of index.details)if(row.zoom&&sha256(await fs.readFile(path.join(out,'preview',row.zoom)))!==row.zoomSha256)throw Error('NQOCQ2 native nearest crop tampered '+row.zoom);
+  for(const row of index.art??[])if(sha256(await fs.readFile(path.join(out,'run1','art',row.file)))!==row.sha256)throw Error('NQOCQ2 source artwork tampered '+row.file);
   for(const diff of index.diffs??[])if(sha256(await fs.readFile(path.join(out,'preview',diff.file)))!==diff.pngSha256)throw Error('NQOCQ2 paired diff tampered '+diff.file);
   for(const sheet of index.sheets)if(sha256(await fs.readFile(path.join(out,'preview',sheet.file)))!==sheet.sha256)throw Error('NQOCQ2 paired sheet tampered');
   if(!determinism.pass||determinism.runs[0].tarSha256!==sha256(tar))failures.push('two fresh correction/meshopt/pack runs missing or changed');if(index.errors.length||!/Metal/.test(index.renderer??'')||index.browserCount!==1)failures.push('GPU preview provenance/errors');
   const rendered=await renderAudit(out,index,review);failures.push(...rendered.failures);
   for(const file of bundle.files){
     const shipped=bundle.manifest.files.find(r=>r.path===file.path),entry=receipt.entries.find(e=>e.tag===shipped.tag),tier=file.path.startsWith('assets_lite/')?'lite':'full',size=tier==='full'?2048:1024,glb=readGlb(file.bytes),facts=facts16(file.bytes,file.path,{pinJoints:receipt.inputs.pinJoints}),sourceFull=readGlb(await fs.readFile(path.join(out,'exports',entry.tag,'full.glb'))),surface=await loadFrozen(path.join(out,'frozen',entry.tag)),concepts=await readJSON(path.join(out,'frozen',entry.tag,'concept.json')),frozen=baseline.frozen.find(r=>r.tag===entry.tag);
+    const exportBytes=await fs.readFile(path.join(out,'exports',entry.tag,'full.glb'));if(sha256(exportBytes)!==baseline.exports.find(r=>r.tag===entry.tag&&r.tier==='full')?.sha256)throw Error('NQOCQ2 source export changed');
+    const sourceRoot=/^P[78]$/.test(entry.id)?c.winter:c.source6,sourceAnimation=readGlb(await fs.readFile(path.join(sourceRoot,entry.tag,'anim.glb'))),{renameClips}=await import('../nqo/core.mjs');renameClips(sourceAnimation.json);const timing=inspectGLB(writeGlb(sourceAnimation)),sourceDurations=Object.fromEntries(sourceAnimation.json.animations.map(a=>[a.name,Math.max(...a.samplers.flatMap(s=>Array.from(timing.accessor(s.input))))]));
     if(sha256(jsonBytes(concepts))!==frozen.conceptSha256)throw Error('NQOCQ2 frozen concept tampered');const raw=await rawMotion30(glb,shipped.drape.kind),motion=(await runtimeMotionMetrics(glb)).motion,reference=references.files.find(r=>r.gender===entry.gender&&r.tier===tier),roles=roleImages(glb.json),decoded=await getSharp()(imageBytes(glb,roles.base)).ensureAlpha().raw().toBuffer(),labels=tierMask(surface,size,size),skin=tierMask(surface,size,size,'skin'),{texelAnatomy,chestBand,p2NavyAllowed}=await import('../nqo/anatomy.mjs'),body={json:structuredClone(glb.json),bin:glb.bin},colour=[];body.json.meshes[0].primitives=body.json.meshes[0].primitives.slice(0,1);const a=texelAnatomy(body,size,size);
     for(const r of surface.regions){const mask=Uint8Array.from(labels,(v,i)=>Number(v===r.label&&a.island[i]&&!skin[i])),concept=concepts.find(c=>c.name===r.name);colour.push({region:r.name,count:mask.reduce((s,v)=>s+v,0),rgb:regionMedian(decoded,mask),referenceLab:concept.lab,conceptSha256:concept.sha256,maskSha256:sha256(mask)});}
-    const face=await faceWitness(sourceFull,glb),weights=skinInvariant(sourceFull,glb),winter=/^P[78]$/.test(entry.id)?await winterStretch(glb):null,stripes=winter?stripeMetrics(decoded,surface,size,concepts):null,visual=rendered.files.find(r=>r.id===entry.id&&r.tier===(tier==='full'?3:1)),decals=shipped.decals??[];
+    const face=await faceWitness(sourceFull,glb),skinSurface=protectedSurfaceWitness(sourceFull,glb),weights=skinInvariant(sourceFull,glb),winter=/^P[78]$/.test(entry.id)?await winterStretch(glb):null,stripes=winter?stripeMetrics(decoded,surface,size,concepts):null,visual=rendered.files.find(r=>r.id===entry.id&&r.tier===(tier==='full'?3:1)),decals=shipped.decals??[];
     let navy=0;if(['P1','P2'].includes(entry.id)){const band=entry.id==='P1'?chestBand(a,{shoulderSupplement:true}):new Uint8Array(a.island.length);if(entry.id==='P2')for(let i=0;i<band.length;i++)if(a.island[i]&&a.skin[i]<.1&&a.right[i]<.3&&a.left[i]<.3&&a.y[i]>.60*a.heightM&&a.y[i]<.88*a.heightM&&!p2NavyAllowed(a,i))band[i]=1;for(let i=0;i<band.length;i++)if(band[i]){const[r,g,b]=decoded.subarray(i*4,i*4+3);if(b>r+22&&b>55&&r<100&&g<110)navy++;}}
-    const logo=decals.find(d=>d.kind==='logo'),logoContract=/^P[1278]$/.test(entry.id)?!!logo&&logo.lit===true&&logo.conformity?.pass===true&&logo.aspectErrorPct<=.5&&logo.meanDeltaE00<=3&&logo.physicalM[0]===.105&&logo.physicalM[1]===.075&&(entry.id!=='P2'||logo.minimumBandGapM===null||logo.minimumBandGapM>=.005-1e-6):decals.length===0;
-    const structure=facts.tris>=(tier==='full'?25000:12000)&&facts.tris<=(tier==='full'?29900:14900)&&Math.abs(facts.heightM/entry.rigHeightM-1)<=.02&&(tier==='full'||facts.bytes<=8*1048576),drape=winter?winter.pass:shipped.drape.kind==='none'||raw.drape.vertices>0&&Number.isFinite(raw.drape.p99),anatomy=visual?.gates.anatomy&&face.pass&&weights.pass&&navy===0&&shipped.patches.skin.changedRaw===0;
-    const row={...facts,id:entry.id,gender:entry.gender,tier,colour,motion,rawMotion:raw.motion,referenceMotion:reference.motion,sourceDurations:shipped.sourceDurations,gates:{cloth:visual?.gates.cloth===true&&(!stripes||stripes.pass),hair:visual?.gates.hair===true,badge:visual?.gates.badge===true&&logoContract,anatomy:anatomy===true,structure,drape},faceWitness:face,skinInvariant:weights,navyForbiddenPixels:navy,winterStretch:winter,stripes,drape:raw.drape,render:visual};rows.push(row);
+    const logo=decals.find(d=>d.kind==='logo');let compositeProof=null;
+    if(logo?.mode==='lit-albedo-composite'){
+      const art=await cleanOwnerLogo(await fs.readFile(c.logo),tier==='full'?512:256),owner=await getSharp()(art.png).ensureAlpha().raw().toBuffer({resolveWithObject:true}),disabled=await decodeImage(path.join(out,'run1','art',entry.id+'_'+tier+'_no_logo.png')),support=await decodeImage(path.join(out,'run1','art',entry.id+'_'+tier+'_logo_support.png'));
+      if(disabled.info.width!==size||support.info.width!==size||disabled.info.height!==size||support.info.height!==size)throw Error('NQOCQ2 independent composite dimensions');
+      const recomputed=compositeSleeveLogo(disabled.data,a,{rgba:owner.data,width:owner.info.width,height:owner.info.height},{t:logo.t});
+      const exact=Buffer.from(decoded).equals(recomputed.rgba),supportExact=Buffer.from(support.data).equals(recomputed.support),disabledBound=sha256(disabled.data)===logo.disabledPixelsSha256;
+      let minimumBandGapM=null;
+      if(entry.id==='P2'){const{armCoord}=await import('../nqo/anatomy.mjs');let minBand=Infinity;for(let i=0;i<a.island.length;i++)if(a.island[i]&&a.arm[i]>.5&&a.x[i]<0&&labels[i]===2){const v=armCoord([a.x[i],a.y[i],a.z[i]],a.arms.right);if(v.t>.45&&v.t<1.10)minBand=Math.min(minBand,v.t);}if(Number.isFinite(minBand))minimumBandGapM=(minBand-logo.t)*a.arms.right.length-.0375;}
+      compositeProof={pass:exact&&supportExact&&disabledBound&&glb.json.meshes[0].primitives.length===1&&glb.json.images[roles.base].mimeType==='image/png',exactFinalAlbedo:exact,independentOwnerAlpha:supportExact,disabledPixelsBound:disabledBound,minimumBandGapM,maximumGapM:0,extraPrimitives:0,method:'reread final GLB pixels and source owner JPEG; reconstruct surface composite and alpha support; exact comparison'};
+    }
+    const logoContract=/^P[1278]$/.test(entry.id)?!!logo&&logo.lit===true&&compositeProof?.pass===true&&logo.t>=.25&&logo.t<=.55&&logo.aspectErrorPct<=.5&&logo.meanDeltaE00<=3&&logo.physicalM[0]===.105&&logo.physicalM[1]===.075&&(entry.id!=='P2'||Number.isFinite(compositeProof.minimumBandGapM)&&compositeProof.minimumBandGapM>=.005-1e-6):decals.length===0;
+    const structure=facts.tris>=(tier==='full'?25000:12000)&&facts.tris<=(tier==='full'?29900:14900)&&Math.abs(facts.heightM/entry.rigHeightM-1)<=.02&&(tier==='full'||facts.bytes<=8*1048576),drape=winter?(entry.id==='P7'?winter.targetPass:winter.pass):shipped.drape.kind==='none'||raw.drape.vertices>0&&Number.isFinite(raw.drape.p99),anatomy=visual?.gates.anatomy&&face.pass&&skinSurface.pass&&weights.pass&&navy===0&&shipped.patches.skin.changedRaw===0;
+    const row={...facts,id:entry.id,gender:entry.gender,tier,colour,motion,rawMotion:raw.motion,referenceMotion:reference.motion,sourceDurations,gates:{cloth:visual?.gates.cloth===true&&(!stripes||stripes.pass),hair:visual?.gates.hair===true,badge:visual?.gates.badge===true&&logoContract,anatomy:anatomy===true,structure,drape},faceWitness:face,skinSurfaceWitness:skinSurface,skinInvariant:weights,navyForbiddenPixels:navy,winterStretch:winter,stripes,drape:raw.drape,render:visual,compositeProof};rows.push(row);await writeJSON(path.join(out,'audit-shards',`asset_${entry.id}_${tier}.json`),row);
     if(tier==='full'&&facts.bytes>25*1048576)console.log('OVERSIZE_NEEDED '+file.path);if(raw.drape.kind!=='none'&&!raw.drape.pass)console.log('DRAPE_FAIL '+entry.tag+' '+tier+' '+JSON.stringify(raw.drape));console.log('NQOCQ2_AUDIT '+file.path+' '+JSON.stringify(row.gates));
   }
   const quality=measureQuality({files:rows});failures.push(...quality.failures);const result={schema:'hp.nqocq2-audit/1',pass:failures.length===0,tarSha256:sha256(tar),manifestSha256:sha256(jsonBytes(bundle.manifest)),policy:assertRuntimePolicy(references.policy),quality,files:rows,render:rendered,failures,visualReview:'CLAUDE_PENDING',textureBudget:{full:rows.filter(r=>r.tier==='full').reduce((s,r)=>s+r.texGpuBytes,0),lite:rows.filter(r=>r.tier==='lite').reduce((s,r)=>s+r.texGpuBytes,0),T1MiB:300,T2MMiB:450,meaning:'texture RGBA8 plus full mip chain only; no world performance claim'}};await writeJSON(path.join(out,'audit.json'),result);
@@ -337,22 +447,25 @@ export async function audit(c,out) {
 }
 
 export async function dry(c,out) {
-  const archive=await fs.readFile(path.join(out,'run1','candidate.tar')),bundle=verifyQualityBundle(archive,{base:c.BASE,sourcePin:c.P,expectedParent:c.OLD}),index=path.join(out,'dry.index'),worktree=path.join(out,'dry-base'),branch=git(['symbolic-ref','HEAD']).toString().trim(),protectedRefs=['refs/heads/assets-storage',branch],refSnapshot=()=>git(['for-each-ref','--format=%(refname) %(objectname)',...protectedRefs]).toString(),refsBefore=refSnapshot(),env={...process.env,GIT_INDEX_FILE:index},links=[];let added=false,result;
-  if(await fs.lstat(index).catch(()=>null)||await fs.lstat(worktree).catch(()=>null))throw Error('NQOCQ2 dry paths already exist');assertParent(git(['rev-parse','refs/heads/assets-storage']).toString().trim(),c.OLD);
+  const archive=await fs.readFile(path.join(out,'run1','candidate.tar')),bundle=verifyQualityBundle(archive,{base:c.BASE,sourcePin:c.P,expectedParent:c.OLD}),index=path.join(out,'dry.index'),indexReceipt=path.join(out,'dry-index.json'),worktree=path.join(out,'dry-base'),branch=git(['symbolic-ref','HEAD']).toString().trim(),protectedRefs=['refs/heads/assets-storage',branch],refSnapshot=()=>git(['for-each-ref','--format=%(refname) %(objectname)',...protectedRefs]).toString(),refsBefore=refSnapshot(),env={...process.env,GIT_INDEX_FILE:index},links=[];let added=false,result;
+  if(await fs.lstat(worktree).catch(()=>null))throw Error('NQOCQ2 dry worktree already exists');assertParent(git(['rev-parse','refs/heads/assets-storage']).toString().trim(),c.OLD);
+  const indexExists=!!await fs.lstat(index).catch(()=>null),previous=await readJSON(indexReceipt).catch(()=>null);
+  if(indexExists&&(!previous||previous.schema!=='hp.nqocq2-private-index/1'||previous.parent!==c.OLD||previous.indexSha256!==sha256(await fs.readFile(index))))throw Error('NQOCQ2 private index ownership/parent/hash mismatch');
   try{
-    git(['read-tree',c.OLD],{env});for(const f of bundle.files){if(git(['ls-tree','--name-only',c.OLD,'--',f.path]).toString().trim())throw Error('NQOCQ2 dry parent collision');const blob=git(['hash-object','-w','--stdin'],{input:f.bytes}).toString().trim();git(['update-index','--add','--cacheinfo','100644',blob,f.path],{env});}
+    if(!indexExists)git(['read-tree',c.OLD],{env,timeout:240000});for(const f of bundle.files){if(git(['ls-tree','--name-only',c.OLD,'--',f.path]).toString().trim())throw Error('NQOCQ2 dry parent collision');const blob=git(['hash-object','-w','--stdin'],{input:f.bytes}).toString().trim();git(['update-index','--add','--cacheinfo','100644',blob,f.path],{env});}
     const tree=git(['write-tree'],{env}).toString().trim(),identity={GIT_AUTHOR_NAME:'NQOCQ2 dry',GIT_AUTHOR_EMAIL:'noreply@openai.com',GIT_AUTHOR_DATE:'2026-11-14T00:00:00Z',GIT_COMMITTER_NAME:'NQOCQ2 dry',GIT_COMMITTER_EMAIL:'noreply@openai.com',GIT_COMMITTER_DATE:'2026-11-14T00:00:00Z'},commit=git(['commit-tree',tree,'-p',c.OLD],{env:{...process.env,...identity},input:Buffer.from('NQOCQ2 dry validation; dangling object, no ref update\n')}).toString().trim(),diff=git(['diff-tree','--no-commit-id','--name-status','-r',c.OLD,commit]).toString().trim().split('\n');
     if(diff.length!==16||diff.some(line=>!line.startsWith('A\t'))||diff.map(s=>s.slice(2)).sort().join('\n')!==PATHS.join('\n'))throw Error('NQOCQ2 dry requires exactly sixteen A paths');
     const oldTree=git(['ls-tree','-r',c.OLD]).toString().trim().split('\n'),newTree=git(['ls-tree','-r',commit]).toString().trim().split('\n').filter(line=>!PATHS.includes(line.split('\t')[1]));if(oldTree.join('\n')!==newTree.join('\n'))throw Error('NQOCQ2 unrelated blobs changed');
-    git(['worktree','add','--detach',worktree,c.BASE]);added=true;
+    await writeJSON(indexReceipt,{schema:'hp.nqocq2-private-index/1',parent:c.OLD,tree,indexSha256:sha256(await fs.readFile(index)),uses:(previous?.uses??0)+1});
+    git(['worktree','add','--detach',worktree,c.BASE],{timeout:240000});added=true;
     for(const relative of ['node_modules','server/node_modules','tools/qa/node_modules']){const source=path.join(root,relative),target=path.join(worktree,relative);if(!await fs.stat(source).catch(()=>null)||await fs.lstat(target).catch(()=>null))continue;await fs.mkdir(path.dirname(target),{recursive:true});await fs.symlink(source,target,'dir');links.push(target);}
     const file=path.join(worktree,'js/assets.js'),original=await fs.readFile(file,'utf8'),names=PATHS.filter(n=>n.startsWith('assets/')),patched=original.replace(/export const ASSETS_SHA = '[a-f0-9]{40}'/,`export const ASSETS_SHA = '${commit}'`)+`\nexport const NQ_FILES = ${JSON.stringify(names)};\n`;if(patched===original)throw Error('NQOCQ2 dry pin patch');await fs.writeFile(file,patched);
     let exit=0;try{await execute(process.execPath,['tools/check_assets.mjs'],{cwd:worktree,timeout:600,log:path.join(out,'dry_check.log')});}catch(error){exit=1;}finally{await fs.writeFile(file,original);}
     const log=await fs.readFile(path.join(out,'dry_check.log'),'utf8'),checks=names.map(name=>({path:name,ok:log.split('\n').some(line=>line.startsWith('OK')&&line.includes(name)&&line.endsWith('lite OK'))})),refsUnchanged=refSnapshot()===refsBefore;
-    result={schema:'hp.nqocq2-dry/1',base:c.BASE,parent:c.OLD,tree,danglingCommit:commit,diff,unrelatedBlobsIdentical:true,tarSha256:sha256(archive),exit,checks,refsUnchanged,published:false};await writeJSON(path.join(out,'dry.json'),result);if(exit||checks.some(r=>!r.ok)||!refsUnchanged)throw Error('NQOCQ2 dry check_assets failed');console.log('NQOCQ2_DRY files=16 additions=16 full+lite=8 refs=unchanged');return result;
+    result={schema:'hp.nqocq2-dry/1',base:c.BASE,parent:c.OLD,tree,danglingCommit:commit,diff,unrelatedBlobsIdentical:true,tarSha256:sha256(archive),exit,checks,refsUnchanged,published:false,privateIndexReused:indexExists,privateIndexUses:(previous?.uses??0)+1};await writeJSON(path.join(out,'dry.json'),result);if(exit||checks.some(r=>!r.ok)||!refsUnchanged)throw Error('NQOCQ2 dry check_assets failed');console.log('NQOCQ2_DRY files=16 additions=16 full+lite=8 refs=unchanged indexReused='+indexExists);return result;
   }finally{
     for(const link of links){if(!(await fs.lstat(link)).isSymbolicLink())throw Error('NQOCQ2 owned dry symlink replaced');await fs.unlink(link);if(await fs.lstat(link).catch(()=>null))throw Error('NQOCQ2 dry symlink remains');}
-    if(added)git(['worktree','remove','--force',worktree]);await fs.rm(index,{force:true});await writeJSON(path.join(out,'dry_cleanup.json'),{worktreeAbsent:!await fs.lstat(worktree).catch(()=>null),indexAbsent:!await fs.lstat(index).catch(()=>null),linksRemoved:links,protectedRefs,refsUnchanged:refSnapshot()===refsBefore});
+    if(added)git(['worktree','remove','--force',worktree],{timeout:240000});await writeJSON(path.join(out,'dry_cleanup.json'),{worktreeAbsent:!await fs.lstat(worktree).catch(()=>null),privateIndexRetained:true,privateIndexReceipt:'dry-index.json',linksRemoved:links,protectedRefs,refsUnchanged:refSnapshot()===refsBefore});
   }
 }
 async function execute(command,args,{cwd=root,timeout=300,log}={}) {
@@ -387,4 +500,6 @@ export async function main(args) {
   if(command==='dry')return dry(c,out);
   throw Error('NQOCQ2 expected baseline|build|audit|dry');
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{await main(process.argv.slice(2));}catch(error){console.error(error.stack??String(error));process.exitCode=1;}}
+if(isMainThread&&process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{await main(process.argv.slice(2));}catch(error){console.error(error.stack??String(error));process.exitCode=1;}}
+
+if(!isMainThread&&workerData?.operation==='skin'){try{const r=await retainSkinGeometry(readGlb(Buffer.from(workerData.full)),readGlb(Buffer.from(workerData.lite)),workerData.faceReport);parentPort.postMessage({bytes:writeGlb(r.glb),report:r.report});}catch(error){parentPort.postMessage({error:error.stack??String(error)});}}

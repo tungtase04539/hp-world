@@ -141,14 +141,15 @@ export function repairOutliers(rgba,width,height,frozen,{hairOnly=false}={}) {
   for(let y=2;y<height-2;y++)for(let x=2;x<width-2;x++){
     const i=y*width+x;if(!eligible(i))continue;let local=0,localCount=0;
     for(const j of [i-1,i+1,i-width,i+width,i-width-1,i-width+1,i+width-1,i+width+1])if(eligible(j)&&chart[j]===chart[i]&&labels(j)===labels(i)){local+=light[j];localCount++;}
-    if(!localCount||Math.abs(light[i]-local/localCount)<=12)continue;const peers=[];
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const j=i+dy*width+dx;if((dx||dy)&&eligible(j)&&chart[j]===chart[i]&&labels(j)===labels(i))peers.push(j);}
-    if(peers.length<5)continue;const L=median(peers.map(j=>light[j]));if(Math.abs(light[i]-L)<=12)continue;
+    const threshold=hairOnly?12:8;
+    if(!localCount||Math.abs(light[i]-local/localCount)<=threshold)continue;const peers=[];
+    for(let dy=-9;dy<=9;dy++)for(let dx=-9;dx<=9;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))<5||x+dx<0||x+dx>=width||y+dy<0||y+dy>=height)continue;const j=i+dy*width+dx;if(eligible(j)&&chart[j]===chart[i]&&labels(j)===labels(i))peers.push(j);}
+    if(peers.length<5)continue;const L=median(peers.map(j=>light[j]));if(Math.abs(light[i]-L)<=threshold)continue;
     // Copy a real same-chart, same-cloth source texel; never average/blur RGB.
     const good=peers.filter(j=>Math.abs(light[j]-L)<=3).sort((a,b)=>((a%width-x)**2+(Math.floor(a/width)-y)**2)-((b%width-x)**2+(Math.floor(b/width)-y)**2)||a-b);
     if(!good.length)continue;const j=good[0];rgba.copy(out,i*4,j*4,j*4+3);changes.push([i,j]);
   }
-  return{rgba:out,changes,pixels:changes.length,method:'frozen original chart/region; RGB copy from nearest robust same-cloth source texel; alpha unchanged'};
+  return{rgba:out,changes,pixels:changes.length,method:'frozen original chart/region; 5–9 texel robust source ring; nearest real same-cloth RGB donor; alpha unchanged; no averaging or blur'};
 }
 
 export function decontaminateHairEdges(rgba,width,height,frozen,{radius=Math.ceil(width/64)}={}) {
@@ -175,13 +176,44 @@ export function copyClothSurface(rgba,anatomy,destinationMask,donorMask) {
   return{rgba:out,pixels:changes.length,changes,donorSamples:points.length,maximumDistanceM,method:'nearest original same-cloth 3D surface sample; compatible normal; stable source-index ties; RGB copy only; non-target texels and alpha byte-identical'};
 }
 
-export async function encodeTier(rgba,width,height,size,{alpha=false,png=false}={}) {
+// An output texel belongs to one original surface. Filter only samples from
+// that chart/region, using premultiplied alpha, then pad the output again.
+// Thus a narrow gutter cannot mix another island into an occupied texel.
+export function resizeSurface(rgba,width,height,size,frozen) {
+  dims(rgba,width,height);
+  if(!Number.isInteger(size)||size<1||size>width||width!==height)throw Error('NQOCQ2 surface resize size');
+  const padded=padCharts(rgba,width,height,frozen),out=Buffer.alloc(size*size*4),occupied=tierMask(frozen,size,size,'occupied'),chart=tierMask(frozen,size,size,'chart'),region=tierMask(frozen,size,size),scale=width/size;
+  let isolated=0,fallback=0;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=y*size+x,cx=Math.min(width-1,Math.floor((x+.5)*scale)),cy=Math.min(height-1,Math.floor((y+.5)*scale)),centre=cy*width+cx,owner=padded.owner[centre];
+    if(owner<0)continue;
+    const label=frozen.region[owner],island=frozen.chart[owner];
+    // Even an unused output texel gets an original owner, never a neighbour's
+    // generated gutter. Occupied output masks remain the frozen source masks.
+    if(!occupied[i]){chart[i]=island;region[i]=label;}
+    const sum=[0,0,0,0];let weight=0,foreign=false;
+    for(let sy=Math.floor(y*scale);sy<Math.ceil((y+1)*scale);sy++)for(let sx=Math.floor(x*scale);sx<Math.ceil((x+1)*scale);sx++){
+      const j=sy*width+sx,donor=padded.owner[j];
+      if(donor<0||frozen.chart[donor]!==island||frozen.region[donor]!==label){foreign=true;continue;}
+      const area=(Math.min(sx+1,(x+1)*scale)-Math.max(sx,x*scale))*(Math.min(sy+1,(y+1)*scale)-Math.max(sy,y*scale)),a=rgba[donor*4+3]/255;
+      for(let k=0;k<3;k++)sum[k]+=rgba[donor*4+k]*a*area;sum[3]+=a*area;weight+=area;
+    }
+    if(weight&&sum[3])for(let k=0;k<3;k++)out[i*4+k]=Math.round(sum[k]/sum[3]);
+    else {rgba.copy(out,i*4,owner*4,owner*4+3);fallback++;}
+    out[i*4+3]=weight?Math.round(255*sum[3]/weight):rgba[owner*4+3];isolated+=Number(foreign);
+  }
+  const final=padCharts(out,size,size,{occupied,chart,region});
+  return{rgba:final.rgba,report:{sourceSize:[width,height],size,isolatedPixels:isolated,fallbackPixels:fallback,sourcePaddingRadius:padded.radius,tierPaddingRadius:final.radius,method:'original chart/region area filter in premultiplied alpha; original texel ties; independent padding before and after resize'}};
+}
+
+export async function encodeTier(rgba,width,height,size,{alpha=false,png=false,frozen}={}) {
   const sharp=getSharp();dims(rgba,width,height);
   // libvips sharp resizes with premultiplied alpha internally. Keeping alpha
   // through resize is essential; removing it before this point creates fringes.
-  const resized=await sharp(rgba,{raw:{width,height,channels:4}}).resize(size,size,{kernel:'lanczos3'}).raw().toBuffer();
+  const surface=frozen?resizeSurface(rgba,width,height,size,frozen):null;
+  const resized=surface?.rgba??await sharp(rgba,{raw:{width,height,channels:4}}).resize(size,size,{kernel:'lanczos3'}).raw().toBuffer();
   const image=sharp(resized,{raw:{width:size,height:size,channels:4}});
-  return{raw:resized,bytes:alpha||png?await image.png().toBuffer():await image.removeAlpha().jpeg({quality:90,chromaSubsampling:'4:4:4'}).toBuffer(),mimeType:alpha||png?'image/png':'image/jpeg'};
+  return{raw:resized,bytes:alpha||png?await image.png().toBuffer():await image.removeAlpha().jpeg({quality:90,chromaSubsampling:'4:4:4'}).toBuffer(),mimeType:alpha||png?'image/png':'image/jpeg',surface:surface?.report};
 }
 
 export async function cleanOwnerLogo(bytes,size=512) {

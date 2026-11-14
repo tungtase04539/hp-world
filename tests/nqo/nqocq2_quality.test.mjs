@@ -189,3 +189,51 @@ test('NQOCQ2 removes only an already collapsed non-protected face without openin
   const wa=g.accessors[p.attributes.WEIGHTS_0],wv=g.bufferViews[wa.bufferView];for(let i=0;i<wa.count;i++)for(let k=0;k<4;k++)model.bin.writeFloatLE(k===0?1:0,(wv.byteOffset??0)+i*16+k*4);
   const r=await repair(model);assert.equal(r.report.removed.length,1);assert.equal(r.report.after.degenerateTriangles,0);assert.equal(r.report.before.openEdges,r.report.after.openEdges);assert.equal(r.report.before.nonManifoldEdges,r.report.after.nonManifoldEdges);assert.equal(r.report.maximumDisplacementM,0);
 });
+
+test('NQOCQ2F downsampling cannot mix an adjacent occupied UV chart into cloth', () => {
+  const resize=need(texture,'resizeSurface'),p=plate(8,8),occupied=new Uint8Array(64).fill(1),chart=new Uint32Array(64),region=new Uint16Array(64).fill(1);
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){const i=y*8+x;chart[i]=x<3?1:2;p.rgba.set(x<3?[220,30,40,255]:[20,30,190,128],i*4);}
+  const original=Buffer.from(p.rgba),r=resize(p.rgba,8,8,4,{width:8,height:8,occupied,chart,region});
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++)assert.deepEqual(Array.from(r.rgba.subarray((y*4+x)*4,(y*4+x+1)*4)),x===0?[220,30,40,255]:[20,30,190,128]);
+  assert.deepEqual(p.rgba,original);assert.ok(r.report.isolatedPixels>0);
+});
+
+test('NQOCQ2F composite conforms to a curved sleeve and changes only independent owner alpha', () => {
+  const composite=need(build,'compositeSleeveLogo'),p=plate(32,24,[228,229,232,255]),n=32*24,a={width:32,height:24,island:new Uint8Array(n).fill(1),right:new Float32Array(n).fill(1),skin:new Float32Array(n),x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),nx:new Float32Array(n).fill(-1),ny:new Float32Array(n),nz:new Float32Array(n),arms:{right:{start:[0,1,0],down:[0,-1,0],front:[0,0,1],lateral:[-1,0,0],length:.3}}};
+  for(let y=0;y<24;y++)for(let x=0;x<32;x++){const i=y*32+x;a.x[i]=-.04-.02*Math.sin(x/31*Math.PI);a.y[i]=.88-((y+.5)/24-.5)*.075;a.z[i]=((x+.5)/32-.5)*.105;}
+  const art=plate(8,6,[160,25,35,0]);for(let y=1;y<5;y++)for(let x=2;x<6;x++)art.rgba[(y*8+x)*4+3]=255;
+  const original=Buffer.from(p.rgba),r=composite(p.rgba,a,art);let ink=0,background=0;
+  for(let i=0;i<n;i++){assert.equal(r.rgba[i*4+3],255);if(r.support[i*4]){ink++;assert.deepEqual(Array.from(r.rgba.subarray(i*4,i*4+3)),[160,25,35]);}else{background++;assert.deepEqual(r.rgba.subarray(i*4,i*4+4),original.subarray(i*4,i*4+4));}}
+  assert.ok(ink>0&&background>100);assert.deepEqual(p.rgba,original);assert.equal(r.metrics.extraPrimitives,0);assert.equal(r.metrics.conformity.maximumGapM,0);
+});
+
+test('NQOCQ2F permits smaller lossless secondary maps and counts their actual resident mip bytes', {skip:packSkip}, async () => {
+  const files=await fixtureFiles(),{readGlb,replaceImages}=await import('../../tools/lib/glb_io.mjs'),{solidPng}=await import('../fixtures/nqoc/synthetic.mjs'),{writeGlb}=await import('../../tools/lib/glb_io.mjs');
+  const name='assets/n2/nq_hsw_male.glb',source=readGlb(files.get(name)),m=source.json.materials[source.json.meshes[0].primitives[0].material],ids=[m.normalTexture.index,m.pbrMetallicRoughness.metallicRoughnessTexture.index].map(i=>source.json.textures[i].source),small=replaceImages(source,new Map(ids.map(i=>[i,{bytes:solidPng(1536),mimeType:'image/png'}]))),readFacts=need(bundle,'facts16');let facts;assert.doesNotThrow(()=>{facts=readFacts(writeGlb(small),name);},'1536px secondary maps must stay within the full-tier contract');
+  assert.deepEqual(facts.maps.filter(m=>m.role==='normal'||m.role==='MR').map(m=>m.width),[1536,1536]);assert.ok(facts.texGpuBytes<bundle.facts16(files.get(name),name).texGpuBytes);
+  const wrong=replaceImages(source,new Map([[ids[0],{bytes:solidPng(512),mimeType:'image/png'}]]));assert.throws(()=>bundle.facts16(writeGlb(wrong),name),/map size/);
+});
+
+test('NQOCQ2F resident texture budgets are enforced independently of producer gates', () => {
+  const measure=need(metrics,'measureQuality'),rows=Array.from({length:16},(_,i)=>({path:'row'+i,id:'P1',gender:'male',tier:i<8?'full':'lite',texGpuBytes:(i<8?60:40)*1048576,colour:[],gates:{cloth:true,hair:true,badge:true,anatomy:true,structure:true,drape:true}})),r=measure({files:rows});
+  assert.ok(r.failures.some(f=>f.includes('full resident texture budget')));assert.ok(r.failures.some(f=>f.includes('lite resident texture budget')));assert.equal(r.textureBytes.full,480*1048576);assert.equal(r.textureBytes.lite,320*1048576);
+});
+
+test('NQOCQ2F winter root clamp preserves vertical samples, timings, source bytes and other clips', async () => {
+  const clamp=need(build,'clampWinterRoot'),{bundleModel}=await import('../fixtures/nqoc/synthetic.mjs'),{inspectGLB}=await import('../../tools/npcm/validate.mjs'),{writeGlb}=await import('../../tools/lib/glb_io.mjs'),{encodeAccessor}=await import('../../tools/npc4_lite_geom.mjs'),source=bundleModel(4),g=source.json,hips=g.nodes.findIndex(n=>n.name==='Hips'),anim=g.animations.find(a=>a.name==='SitDown');
+  const add=(values,type)=>{const e=encodeAccessor(values,type,5126),offset=Math.ceil(source.bin.length/4)*4,view=g.bufferViews.length,id=g.accessors.length;source.bin=Buffer.concat([source.bin,Buffer.alloc(offset-source.bin.length),e.bytes]);g.bufferViews.push({buffer:0,byteOffset:offset,byteLength:e.bytes.length});g.accessors.push({...e.accessor,bufferView:view});g.buffers[0].byteLength=source.bin.length;return id;};
+  const input=add([0,.5,1],'SCALAR'),output=add([1,2,3,4,5,6,7,8,9],'VEC3');anim.samplers=[{input,output,interpolation:'LINEAR'}];anim.channels=[{sampler:0,target:{node:hips,path:'translation'}}];
+  const before=writeGlb(source),r=clamp(source),model=inspectGLB(writeGlb(r.glb)),after=r.glb.json.animations.find(a=>a.name==='SitDown');assert.deepEqual(Array.from(model.accessor(after.samplers[0].output)),[1,2,3,1,5,3,1,8,3]);assert.deepEqual(Array.from(model.accessor(after.samplers[0].input)),[0,.5,1]);assert.deepEqual(writeGlb(source),before);assert.deepEqual(r.glb.json.animations.filter(a=>a.name!=='SitDown'),g.animations.filter(a=>a.name!=='SitDown'));assert.deepEqual(r.glb.json.skins,g.skins);
+});
+
+test('NQOCQ2F final-byte hand/neck witness rejects a lost source triangle', async () => {
+  const witness=need(build,'protectedSurfaceWitness');need(build,'protectSkinGeometry');
+  const{bundleModel}=await import('../fixtures/nqoc/synthetic.mjs'),{readGlb,writeGlb}=await import('../../tools/lib/glb_io.mjs'),{inspectGLB}=await import('../../tools/npcm/validate.mjs');
+  for(const name of ['RightHand','neck']){
+    const source=bundleModel(4),g=source.json,p=g.meshes[0].primitives[0],joint=g.skins[0].joints.findIndex(i=>g.nodes[i].name===name),ja=g.accessors[p.attributes.JOINTS_0],jv=g.bufferViews[ja.bufferView],wa=g.accessors[p.attributes.WEIGHTS_0],wv=g.bufferViews[wa.bufferView];
+    for(let i=0;i<ja.count;i++)for(let k=0;k<4;k++){source.bin.writeUInt16LE(k===0?joint:0,(jv.byteOffset??0)+(ja.byteOffset??0)+i*(jv.byteStride??8)+k*2);source.bin.writeFloatLE(k===0?1:0,(wv.byteOffset??0)+(wa.byteOffset??0)+i*(wv.byteStride??16)+k*4);}
+    assert.equal(witness(source,source).pass,true);const candidate=readGlb(writeGlb(source)),m=inspectGLB(writeGlb(candidate)),ix=m.accessor(p.indices),a=g.accessors[p.indices],v=g.bufferViews[a.bufferView],start=(v.byteOffset??0)+(a.byteOffset??0);
+    for(let k=0;k<3;k++)candidate.bin[a.componentType===5123?'writeUInt16LE':'writeUInt32LE'](ix[k+3],start+k*(a.componentType===5123?2:4));
+    const lost=witness(source,candidate);assert.equal(lost.pass,false);assert.equal(lost.lostTriangles,1);
+  }
+});

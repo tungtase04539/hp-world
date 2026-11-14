@@ -18,13 +18,13 @@ const json=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 
 export async function prepareMasks(baseOut,config,out) {
   const receipt=await json(path.join(baseOut,'receipt.json')),sharp=getSharp(),rows=[];await fs.mkdir(out,{recursive:true});
-  for(const e of receipt.entries){
-    const frozen=await loadFrozen(path.join(baseOut,'frozen',e.tag)),sourceRoot=/^P[78]$/.test(e.id)?config.winter:config.source6,source=readGlb(await fs.readFile(path.join(sourceRoot,e.tag,'rig.glb'))),a=texelAnatomy(source,1024,1024),region=tierMask(frozen,1024,1024),hair=tierMask(frozen,1024,1024,'hair'),skin=tierMask(frozen,1024,1024,'skin'),authored=tierMask(frozen,1024,1024,'authored'),rgba=Buffer.alloc(1024*1024*4);
+  for(const e of receipt.entries)for(const size of [1024,2048]){
+    const frozen=await loadFrozen(path.join(baseOut,'frozen',e.tag)),sourceRoot=/^P[78]$/.test(e.id)?config.winter:config.source6,source=readGlb(await fs.readFile(path.join(sourceRoot,e.tag,'rig.glb'))),a=texelAnatomy(source,size,size),region=tierMask(frozen,size,size),hair=tierMask(frozen,size,size,'hair'),skin=tierMask(frozen,size,size,'skin'),authored=tierMask(frozen,size,size,'authored'),rgba=Buffer.alloc(size*size*4);
     for(let i=0;i<region.length;i++){
       let roi=0;if(region[i]){const y=(a.y[i]-a.floor)/a.heightM;if(y>.53&&y<.90&&a.arm[i]<.25)roi|=1;if(a.arm[i]>.25&&a.skin[i]<.25)roi|=2;if(y>.53&&y<.90&&a.z[i]<0)roi|=4;if(y<.58)roi|=8;}
       rgba.set([region[i]*20,roi*16,hair[i]?255:skin[i]?64:authored[i]?128:0,255],i*4);
     }
-    const name=e.id+'.png';await sharp(rgba,{raw:{width:1024,height:1024,channels:4}}).png().toFile(path.join(out,name));rows.push({id:e.id,file:name,sha256:sha256(await fs.readFile(path.join(out,name))),source: frozen.sha256,encoding:{r:'region label *20',g:'ROI bits torso=1,sleeves=2,back=4,legs=8; *16',b:'hair=255,skin=64,authored region edge=128',a:255}});
+    const name=e.id+'_'+(size===1024?'lite':'full')+'.png';await sharp(rgba,{raw:{width:size,height:size,channels:4}}).png().toFile(path.join(out,name));rows.push({id:e.id,tier:size===1024?1:3,size,file:name,sha256:sha256(await fs.readFile(path.join(out,name))),source: frozen.sha256,encoding:{r:'region label *20',g:'ROI bits torso=1,sleeves=2,back=4,legs=8; *16',b:'hair=255,skin=64,authored region edge=128',a:255}});
   }
   await fs.writeFile(path.join(out,'index.json'),jsonBytes(rows));return rows;
 }
@@ -32,12 +32,13 @@ export async function prepareMasks(baseOut,config,out) {
 export async function preview({before,after,out,waitMs=20*60*1000}) {
   const E=path.dirname(path.resolve(before)),c=await json(path.join(E,'inputs.json')),receipt=await json(path.join(E,'receipt.json')),baseline=await json(path.join(E,'baseline.json')),detectors=await json(path.join(E,'frozen','detectors.json')),tar=await fs.readFile(path.join(after,'candidate.tar')),verified=verifyQualityBundle(tar,{base:c.BASE,sourcePin:c.P,expectedParent:c.OLD}),manifest=verified.manifest;
   if(sha256(await fs.readFile(path.join(E,'frozen','detectors.json')))!==baseline.detectorSha256)throw Error('NQOCQ2 frozen camera/detectors tampered');
-  await fs.mkdir(out,{recursive:true});const masks=await prepareMasks(E,c,path.join(out,'source-masks')),maskMap=new Map(masks.map(m=>['mask/'+m.id+'.png',path.join(out,'source-masks',m.file)])),assets=new Map(),sharp=getSharp();
+  await fs.mkdir(out,{recursive:true});const masks=await prepareMasks(E,c,path.join(out,'source-masks')),maskMap=new Map(masks.map(m=>['mask/'+m.file,path.join(out,'source-masks',m.file)])),assets=new Map(),sharp=getSharp();
   for(const phase of ['before','after'])for(const name of PATHS){const file=path.join(phase==='before'?before:after,name),bytes=await fs.readFile(file),expected=phase==='before'?baseline.exports.find(r=>r.path===name):manifest.files.find(r=>r.path===name);if(sha256(bytes)!==expected.sha256)throw Error('NQOCQ2 preview GLB SHA');assets.set(phase+'/'+name,{bytes,sha256:expected.sha256});}
   const masterFiles=new Map();for(const size of [256,512]){const logo=await cleanOwnerLogo(await fs.readFile(c.logo),size);masterFiles.set('master/'+size+'.png',logo.png);}
   const source=await fs.readFile(path.join(root,'js/n1_character.js'),'utf8'),{runtimePolicy}=await import('../nqo/runtime_motion.mjs');
   const policy={sole:source.match(/^function soleSamples\(geometry\) \{[\s\S]*?^\}/m)?.[0],align:source.match(/^  function alignSoles\(\) \{[\s\S]*?^  \}/m)?.[0],change:source.match(/^  function change\(next, once = false\) \{[\s\S]*?^  \}/m)?.[0],...runtimePolicy};if(!policy.sole||!policy.align||!policy.change)throw Error('NQOCQ2 production runtime functions unavailable');
   const index={schema:'hp.nqocq2-preview/1',base:c.BASE,sourcePin:c.P,expectedParent:c.OLD,tarSha256:sha256(tar),manifestSha256:sha256(jsonBytes(manifest)),frozenDetectorSha256:baseline.detectorSha256,renderer:null,browserCount:1,angleBackend:'Metal',viewport:[1280,720],dpr:1,fov:60,dayHours:10,shots:[],details:[],sheets:[],diffs:[],served:[],ancillary:[],errors:[],masks};
+  index.art=[];for(const file of(await fs.readdir(path.join(after,'art'))).sort()){const bytes=await fs.readFile(path.join(after,'art',file));index.art.push({file,sha256:sha256(bytes),bytes:bytes.length});}
   const server=http.createServer(async(req,res)=>{try{
     const name=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname.slice(1));let bytes;
     if(name==='favicon.ico'){res.writeHead(204).end();return;}
@@ -67,7 +68,7 @@ export async function preview({before,after,out,waitMs=20*60*1000}) {
       for(const entry of receipt.entries){
         const name=(tier===1?'assets_lite/':'assets/')+'n2/'+entry.key+'_'+entry.gender+'.glb',tiles=[];
         for(const[phaseNo,phase]of ['before','after'].entries()){
-          const common={url:'/'+phase+'/'+name,maskUrl:'/mask/'+entry.id+'.png',logoMasterUrl:'/master/'+(tier===1?256:512)+'.png'};
+          const common={url:'/'+phase+'/'+name,maskUrl:'/mask/'+entry.id+'_'+(tier===1?'lite':'full')+'.png',logoMasterUrl:'/master/'+(tier===1?256:512)+'.png',...(phase==='after'&&/^P[1278]$/.test(entry.id)?{noLogoUrl:'/art/'+entry.id+'_'+(tier===1?'lite':'full')+'_no_logo.png',logoSupportUrl:'/art/'+entry.id+'_'+(tier===1?'lite':'full')+'_logo_support.png'}:{})};
           for(const[sample,[clip,fraction]]of detectors.clips.entries())for(const[col,angle]of detectors.angles.entries()){
             const file=`native/${entry.id}_T${tier}_${phase}_${clip}_${Math.round(fraction*100)}_${angle}.png`,r=await capture({...common,clip,fraction,angle,distanceM:2},file,{type:'pose',id:entry.id,phase});tiles.push({input:await sharp(r.bytes).resize(320,180).png().toBuffer(),left:(phaseNo*4+col)*320,top:sample*180});
           }
