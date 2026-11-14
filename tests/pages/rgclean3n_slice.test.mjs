@@ -312,10 +312,11 @@ async function runtime(s=source){
   return {module,make(stats){return Function('guardText','paintCellText','stats','return ('+functionSource(s,'runDraw')+');')(module.guardText,module.paintCellText,stats);}};
 }
 function nativeContext(){
-  const calls=[],returns={fill:Symbol('fill'),stroke:Symbol('stroke'),rect:Symbol('rect')};
+  const calls=[],styles=[],returns={fill:Symbol('fill'),stroke:Symbol('stroke'),rect:Symbol('rect')};
+  const style=receiver=>styles.push(Object.fromEntries(['fillStyle','strokeStyle','font','textAlign','textBaseline','lineWidth','globalAlpha'].map(k=>[k,receiver[k]])));
   // Native canvas converts the text argument through WebIDL before painting.
-  const proto={fillText(text,...args){calls.push({op:'fill',receiver:this,args:[String(text),...args]});return returns.fill;},strokeText(text,...args){calls.push({op:'stroke',receiver:this,args:[String(text),...args]});return returns.stroke;},fillRect(...args){calls.push({op:'rect',receiver:this,args});return returns.rect;}};
-  return {calls,returns,proto,g:Object.assign(Object.create(proto),{fillStyle:'#abcdef'})};
+  const proto={fillText(text,...args){style(this);calls.push({op:'fill',receiver:this,args:[String(text),...args]});return returns.fill;},strokeText(text,...args){style(this);calls.push({op:'stroke',receiver:this,args:[String(text),...args]});return returns.stroke;},fillRect(...args){style(this);calls.push({op:'rect',receiver:this,args});return returns.rect;}};
+  return {calls,styles,returns,proto,g:Object.assign(Object.create(proto),{fillStyle:'#abcdef'})};
 }
 function clean(ctx){for(const key of ['fillText','strokeText','fillRect'])assert.equal(Object.hasOwn(ctx,key),false,key+' deleted in finally');}
 
@@ -339,6 +340,7 @@ test('RGCLEAN3n exact BASE paint/style traces for every whole label and both lan
   const a=nativeContext(),b=nativeContext(),at={userData:{}},bt={userData:{}};
   paint(base,a.g,at);paint(make({brandHits:[]}),b.g,bt);
   assert.deepEqual(b.calls.map(({op,args})=>({op,args})),a.calls.map(({op,args})=>({op,args})));
+  assert.deepEqual(b.styles,a.styles,'every native operation retains the full canvas text style');
   assert.deepEqual(bt.userData,at.userData);
   const ar={userData:{}},br={userData:{}};paint(base,module.recorderCtx(64,32),ar);paint(make({brandHits:[]}),module.recorderCtx(64,32),br);assert.deepEqual(br,ar);
 });
