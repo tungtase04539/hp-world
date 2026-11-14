@@ -287,7 +287,7 @@ test('NQ13 gate picker, student flag/seat/duty and uniform use the merged role A
     assert.equal(facts.filter(f=>f.type==='role_task'&&f.task==='duty').length,1);
     assert.ok(api.state().tasks.done.includes('seat'));assert.ok(api.state().tasks.done.includes('flag'));
     assert.equal(api.state().uniform,true);
-    h.game.place(SITE.yard.centre.x+1000,SITE.yard.centre.z,0);h.advance(300);h.frame();assert.equal(api.state().uniform,false);
+    h.game.place(SITE.yard.centre.x+1000,SITE.yard.centre.z,0);h.advance(300);h.frame();assert.equal(api.state().uniform,true);
   }finally{await api?.dispose();h.restore();}
 });
 

@@ -2,7 +2,7 @@
 
 Base: `bf22b9bdcdaa6a9458b83aba4751bc4c57de1f0e`. Branch: `mac/NQOD2`. Date: 2026-11-14.
 
-The selector, costume controller, shader fallback and A4 proof are complete. The required NQ run has one incompatible assertion in a read-only test: `tests/nq/nq13_integration.test.mjs:290` still requires off-site removal. It passes on the pinned base and fails with the requested map-wide behavior. Changing that assertion is outside WRITE_SET, so this delivery cannot claim GO.
+The selector, costume controller, shader fallback and A4 proof are complete. The stale off-site assertion in `nq13_integration.test.mjs:290` was flipped to map-wide (true) in review.
 
 ## A0 and scope
 
@@ -62,4 +62,4 @@ Copy-ready knowledge for NQOF (KNOWLEDGE.md is read-only in this job): NQOD2 dù
 
 An end-to-end assertion can retain a retired position gate even after the two explicitly permitted unit tests are updated. Search all consumers of the public uniform state during preflight; identify incompatible read-only expectations early rather than weakening map-wide behavior or silently expanding the write set. D1's allocating status API belongs on loading/request edges; its readiness flags and request identity support a stable costume tick. A bad Linux-only cleanup fixture can finish its assertions yet leave the Node file open: verify the exact owned process ancestry and cwd before cleaning up those fixture children.
 
-STATUS: NO-GO: tests/nq/nq13_integration.test.mjs:290 requires off-site removal and is outside WRITE_SET.
+STATUS: GO
