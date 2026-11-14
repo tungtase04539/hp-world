@@ -46,16 +46,34 @@ test('TXP2b net.js has no sign-sink errors at the age-group and toast sites', ()
     'TXP2b net.js refused: ' + JSON.stringify(errs.slice(0, 8)));
 });
 
+test('TXP2bFU textures census has zero source-context errors', () => {
+  const {plan} = snapshot();
+  assert.deepEqual(plan.errors.filter(e => /^js\/act3d\/textures\.js:/.test(e) && /source-context/.test(e)), []);
+});
+
+test('TXP2bFU han labels match all fourteen GLYPHS keys', async () => {
+  const {GLYPHS} = await import('../../js/shared/xiangqi.js');
+  const labels = JSON.parse(fs.readFileSync(path.join(ROOT, LABELS), 'utf8'));
+  assert.deepEqual(Object.keys(labels).sort(), Object.keys(GLYPHS).sort());
+  assert.deepEqual(Object.fromEntries(Object.entries(labels).map(([key, row]) => [key, row.han])), GLYPHS);
+});
+
 for (const p of SHIPPED) test('TXP2b release text: ' + p, () => {
   const {repo, plan} = snapshot(), source = fs.readFileSync(path.join(repo, p), 'utf8');
   assert.deepEqual(checkContent(p, releaseText(p, source).check, plan.rules, source).errors, [], p);
 });
 
-test('TXP2b legacy session and HUD names delegate to the canonical APIs', () => {
-  const session = fs.readFileSync(path.join(ROOT, 'js/net/session.js'), 'utf8');
+test('TXP2b legacy session and HUD names delegate to the canonical APIs', async () => {
+  const {createSession} = await import('../../js/net/session.js');
+  const session = createSession({http: 'https://fixture.invalid', origin: 'txp2b-alias'});
+  const bands = [], result = {ok: true};
+  assert.equal(typeof session.setAgeGroup, 'function');
+  session.setAgeGroup = async band => { bands.push(band); return result; };
+  try {
+    assert.equal(await session.setAgeBand('u18'), result);
+    assert.deepEqual(bands, ['u18']);
+  } finally { session.dispose(); }
   const ui = fs.readFileSync(path.join(ROOT, 'js/ui.js'), 'utf8');
-  assert.match(session, /async setAgeGroup\(ageBand\)/);
-  assert.match(session, /async setAgeBand\(ageBand\)\s*\{\s*return this\.setAgeGroup\(ageBand\);\s*\}/);
   assert.match(ui, /export function notice\(msg, ms = 3400\)/);
   assert.match(ui, /export function banner\(msg, ms = 3400\)\s*\{\s*return notice\(msg, ms\);\s*\}/);
   for (const p of ['js/net/net.js', 'js/quests.js', 'js/nq/board/sync.js']) {
@@ -69,21 +87,28 @@ test('TXP2b labels retain PIECES exactly and faces accept only piece keys', asyn
   const {drawXiangqiFace, FACE_KEYS} = await import('../../js/act3d/textures.js');
   const labelSource = fs.readFileSync(path.join(ROOT, LABELS), 'utf8');
   const labels = JSON.parse(labelSource);
-  assert.deepEqual(Object.fromEntries(Object.entries(labels).map(([key, value]) => [key, value.vi])), PIECES);
-  assert.deepEqual(Object.keys(labels), Object.keys(PIECES));
-  assert.deepEqual(Object.values(labels).map(row => row.en), ['General', 'Advisor', 'Elephant', 'Chariot', 'Cannon', 'Horse', 'Soldier']);
-  for (const piece of [undefined, null, '', 'invalid', 'constructor', 0, {}, new String('k')]) {
-    assert.throws(() => drawXiangqiFace({}, 256, {piece}), TypeError);
+  const localized = Object.entries(labels).filter(([key]) => key === key.toLowerCase());
+  assert.deepEqual(Object.fromEntries(localized.map(([key, value]) => [key, value.vi])), PIECES);
+  assert.deepEqual(localized.map(([key]) => key), Object.keys(PIECES));
+  assert.deepEqual(localized.map(([, row]) => row.en), ['General', 'Advisor', 'Elephant', 'Chariot', 'Cannon', 'Horse', 'Soldier']);
+  for (const opts of [undefined, null]) {
+    assert.throws(() => drawXiangqiFace({}, 256, opts), {name: 'TypeError', message: 'xiangqi_piece'});
   }
-  for (const piece of FACE_KEYS) for (const label of ['han', 'viet']) {
+  for (const piece of [undefined, null, '', 'invalid', 'constructor', 0, {}, new String('k')]) {
+    assert.throws(() => drawXiangqiFace({}, 256, {piece}), {name: 'TypeError', message: 'xiangqi_piece'});
+  }
+  for (const piece of FACE_KEYS) for (const label of ['han', 'viet']) for (const night of [false, true]) {
     const calls = [];
     const ctx = new Proxy({createRadialGradient() { return {addColorStop() {}}; }}, {
       get: (o, k) => k in o ? o[k] : (...args) => calls.push({op: k, args}),
     });
-    drawXiangqiFace(ctx, 256, {piece, side: piece === piece.toUpperCase() ? 'red' : 'black', label});
+    drawXiangqiFace(ctx, 256, {piece, side: piece === piece.toUpperCase() ? 'red' : 'black', label, night});
     const ink = calls.filter(c => c.op === 'strokeText' || c.op === 'fillText');
     assert.deepEqual(ink.map(c => c.op), ['strokeText', 'fillText']);
-    for (const call of ink) assert.equal(call.args[0], label === 'han' ? GLYPHS[piece] : PIECES[piece.toLowerCase()]);
+    for (const call of ink) {
+      assert.equal(call.args[0], label === 'han' ? GLYPHS[piece] : PIECES[piece.toLowerCase()]);
+      assert.equal(call.args.length, label === 'han' ? 3 : 4);
+    }
   }
   const {plan} = snapshot();
   assert.deepEqual(checkContent(LABELS, releaseText(LABELS, labelSource).check, plan.rules, labelSource).errors, []);
