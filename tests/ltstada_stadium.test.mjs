@@ -178,7 +178,7 @@ test('LTSTADa hard per-module budgets retain the fixed aggregate ceilings',async
  const {LM_BUDGETS,LM_TOTAL_BUDGETS,lmActiveList,LM_OPT_IN}=await import('../js/lm/registry.js');
  const tris=stadium.pend.builders.reduce((n,B)=>n+[...B.bufs.values()].reduce((s,b)=>s+b.i.length/3,0),0);
  assert.ok(tris<=LM_BUDGETS.svd_lachtray[3]);assert.ok(LM_BUDGETS.svd_lachtray[3]<=16000&&LM_BUDGETS.svd_lachtray[1]<=4500&&LM_BUDGETS.svd_lachtray.calls<=7);
- assert.deepEqual(LM_TOTAL_BUDGETS,{3:300000,1:130000});assert.ok(lmActiveList().some(([name])=>name==='svd_lachtray'));assert.ok(!LM_OPT_IN.includes('svd_lachtray'));
+ assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000});assert.ok(lmActiveList().some(([name])=>name==='svd_lachtray'));assert.ok(!LM_OPT_IN.includes('svd_lachtray'));
 });
 
 

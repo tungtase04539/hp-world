@@ -1,0 +1,206 @@
+await import('../net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const fs=await import('node:fs');
+const {execFileSync}=await import('node:child_process');
+const {createHash}=await import('node:crypto');
+const {compileRules,selectFiles,parseSignBaseline,checkContent,releaseText}=await import('../../tools/build_pages.mjs');
+const {createSourceModules,publicPlacesFromSources,classifySourceText}=await import('../../tools/source_text_context.mjs');
+const {contentTable,contentText,uiFormat,drawUiText}=await import('../../js/shared/ui_text.js');
+const {default:NAMETAGS}=await import('../../content/v2/ui/nametags.json',{with:{type:'json'}});
+const contract=await import('../../js/shared/life2.js');
+const {scanBrandText,scanContentJson}=await import('../../tools/ci_brand_grep.mjs');
+const {scanContentPairs}=await import('../../tools/check_i18n_content.mjs');
+const root=new URL('../../',import.meta.url),file='js/life2.js';
+const BASE='c189e81ceb28a6e4f6498526b72524ed6d7530d2';
+const read=p=>fs.readFileSync(new URL(p,root),'utf8');
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:20000,maxBuffer:32*1024*1024});
+const baseSource=git('show',BASE+':'+file),source=read(file);
+const manifest=JSON.parse(read('tools/pages_manifest.json'));
+const rules=compileRules(manifest);
+rules.signBaseline=parseSignBaseline(JSON.parse(read('tools/pages_sign_baseline.json')));
+rules.publicPlaces=publicPlacesFromSources({landmarkSigns:read('tools/pano_loop/sign_generic.mjs'),landmarks:read('js/landmarks.js'),soIndex:read('content/v2/so_index.json')});
+const shipped=selectFiles(git('ls-files').trim().split('\n'),rules).files;
+const paths=new Set(shipped.filter(p=>/\.(?:m?js|html)$/.test(p)));
+function configured(input=read){return {...rules,sourceModules:createSourceModules({list:()=>paths,read:p=>paths.has(p)?input(p):null})};}
+const configuredRules=configured();
+// Full raw dispatch multisets: both public projects, frozen before any edit.
+const DISPATCH_ERRORS=Object.freeze([
+ "js/cellsink.js:163:128: source-context: Unresolved signage callee binding",
+ "js/cellsink.js:163:134: source-context: Unresolved signage callee binding",
+ "js/cellsink.js:163:137: source-context: Unresolved signage callee binding",
+ "js/cellsink.js:164:57: source-context: Unresolved signage callee binding",
+ "js/cellsink.js:164:63: source-context: Unresolved signage callee binding",
+ "js/cellsink.js:164:85: source-context: Unresolved signage callee binding",
+ "js/facade_atlas.js:417:16: source-context: Unresolved member t",
+ "js/facade_atlas.js:417:64: source-context: Unresolved member t",
+ "js/facade_atlas.js:1207:26: source-context: Unresolved member t",
+ "js/facade_atlas.js:1207:26: source-context: Unresolved member t",
+ "js/interior/special/chosat.js:118:151: source-context: Non-string sign input",
+ "js/interior/special/kit.js:80:42: source-context: Unresolved binding line",
+ "js/interior/special/nhahat.js:45:88: source-context: Non-string sign input",
+ "js/interior/special/nhahat.js:84:37: source-context: Branch-dependent sign text",
+ "js/interior/special/nhahat.js:84:72: source-context: Non-string sign input",
+ "js/interior/special/nhahat.js:84:86: source-context: Branch-dependent sign text",
+ "js/interior/special/nhahat.js:84:102: source-context: Non-string sign input",
+ "js/jobs4/port/pilot.js:215:82: source-context: Unresolved scalar conversion",
+ "js/jobs4/port/pilot.js:289:84: source-context: Unresolved scalar conversion",
+ "js/jobs4/port/pilot_props.js:223:163: source-context: Branch-dependent sign text",
+ "js/jobs4/port/pilot_props.js:223:244: source-context: Branch-dependent sign text",
+ "js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion",
+ "js/life2.js:52:295: source-context: Unresolved scalar conversion",
+ "js/lm/buudien.js:93:52: source-context: Unresolved binding ch",
+ "js/lm/buudien.js:94:41: source-context: Unresolved binding ch",
+ "js/lm/bvviettiep.js:118:309: source-context: Unsupported call in text flow",
+ "js/lm/general_compound.js:158:69: source-context: Unresolved member text",
+ "js/lm/rap78.js:74:34: source-context: Non-string sign input",
+ "js/lm/rap78.js:76:40: source-context: Computed/spread/method object flow",
+ "js/lm/rap78.js:89:46: source-context: Non-string sign input",
+ "js/lm/school_kit.js:175:23: source-context: Unresolved member title",
+ "js/lm/school_kit.js:175:38: source-context: Non-string sign input",
+ "js/lm/ubnd.js:204:37: source-context: Non-string sign input",
+ "js/ui/tour-postcard.js:71:164: source-context: Unresolved scalar conversion",
+ "js/ui/tour-postcard.js:83:13: source-context: Unresolved scalar conversion",
+ "js/v2/street_events.js:119:60: source-context: Unresolved scalar conversion",
+ "js/v2/street_events.js:190:29: source-context: Unresolved scalar conversion"
+]);
+const OWN_ROW="js/life2.js:52:295: source-context: Unresolved scalar conversion";
+const errors=(s=source,r=configuredRules)=>checkContent(file,releaseText(file,s).check,r,s).errors;
+
+test('RGCLEAN3d entire shipped LIFE2 family passes the unchanged release checker',()=>{
+ assert.deepEqual(errors(),[]);
+ assert.deepEqual(classifySourceText({path:file,source,publicPlaces:rules.publicPlaces,modules:configuredRules.sourceModules}).errors,[]);
+ assert.ok(shipped.includes('content/v2/ui/nametags.json'));
+});
+
+test('RGCLEAN3d historical target maps to the dispatch expression, reason and occurrence',()=>{
+ const context=classifySourceText({path:file,source:baseSource,publicPlaces:rules.publicPlaces,modules:configured(p=>p===file?baseSource:read(p)).sourceModules});
+ const rows=context.signs.filter(s=>s.unknown).map(s=>({expression:baseSource.slice(s.start,s.end),reason:s.reason,line:s.line,column:s.column}));
+ assert.deepEqual(rows,[{expression:'String(spot.count)',reason:'Unresolved scalar conversion',line:52,column:295}]);
+ assert.deepEqual(checkContent(file,releaseText(file,baseSource).check,configured(p=>p===file?baseSource:read(p)),baseSource).errors,[file+':52:295: source-context: Unresolved scalar conversion']);
+});
+
+test('RGCLEAN3d restoring the owned raw count expression fails release inspection',()=>{
+ const from="drawUiText(ctx,uiFormat(contentText(text,'disc',lang),{d:spot.count}),x+12,y-size+2)";
+ assert.ok(source.includes(from),'registered production sink exists');
+ const bad=source.replace(from,'ctx.fillText(String(spot.count),x+12,y-size+2)');
+ assert.notDeepEqual(errors(bad,configured(p=>p===file?bad:read(p))),[]);
+});
+
+// Compile only the actual map closure. The imported authority and imported JSON
+// remain real; property access records when the production code needs the table.
+function mapFixture(s,spots=contract.FISHING_SPOTS,{cityx=false,ready=true,night=false,enabled=true,language='vi'}={}){
+ const layers=new Map(),images=[],ops=[],projected=[],reads=[];
+ const game={world:{cityx:cityx?{}:null}};
+ const deps={game,lang:language,NIGHT_U:{value:night?1:0},map2State:{layers:{fishing:enabled}},
+  document:{createElement(){const image={complete:ready,naturalWidth:ready?48:0};images.push(image);return image;}},
+  tr:(vi,en)=>language==='en'?en:vi,activeFish:()=>spots.filter(s=>s.zone==='core'||s.zone==='cityx'&&!!game.world.cityx),
+  registerLayer:(id,layer)=>layers.set(id,layer),contentTable,contentText,uiFormat,drawUiText};
+ Object.defineProperty(deps,'NAMETAGS',{get(){reads.push('NAMETAGS');return NAMETAGS;}});
+ const begin=s.indexOf(' // Map images are loaded once.'),end=s.indexOf(' const languageObserver=',begin);
+ assert.ok(begin>0&&end>begin);
+ const api=new Function('deps','with(deps){'+s.slice(begin,end)+';return {refreshFishingLayer};}')(deps);
+ const ctx=new Proxy({}, {get:(_,key)=>(...args)=>ops.push([key,...args.map(v=>images.includes(v)?{src:v.src}:v)]),set:(_,key,value)=>{ops.push(['style',key,value]);return true;}});
+ function draw(metres,large=true,point=[500,500]){ops.length=projected.length=0;if(layers.get('fishing').enabled)layers.get('fishing').draw({ctx,width:1000,height:1000,project:(x,z)=>{projected.push([x,z]);return point;},metres,large});return structuredClone({ops,projected});}
+ return {draw,reads,game,layers,images,refresh:api.refreshFishingLayer};
+}
+
+test('RGCLEAN3d complete BASE paint/style/geometry and deterministic buffers remain identical',()=>{
+ const restored=source.replace("import NAMETAGS from '../content/v2/ui/nametags.json' with {type:'json'};\n",'').replace("import {contentTable,contentText,uiFormat,drawUiText} from './shared/ui_text.js';\n",'').replace("if(clustered){const text=contentTable(NAMETAGS,'content/v2/ui/nametags.json');","if(clustered){").replace("drawUiText(ctx,uiFormat(contentText(text,'disc',lang),{d:spot.count}),x+12,y-size+2)",'ctx.fillText(String(spot.count),x+12,y-size+2)');
+ assert.equal(restored,baseSource,'all other paint, gameplay, cleanup, cache and RNG code is byte-identical');
+ for(const cityx of [false,true])for(const night of [false,true])for(const language of ['vi','en'])for(const large of [false,true]){
+   const options={cityx,night,language},a=mapFixture(baseSource,undefined,options),b=mapFixture(source,undefined,options);
+   assert.deepEqual(b.images,a.images,'same four cached image URLs');
+   for(const metres of [0,1200,1500,1500.001,1600,5000])for(const point of [[500,500],[-25,0],[1025,0],[0,-1],[0,1025]]){
+    const actual=b.draw(metres,large,point);assert.deepEqual(actual,a.draw(metres,large,point),JSON.stringify({options,metres,large,point}));
+    // No mutable GPU geometry or pixel buffer is created by this map renderer.
+    assert.ok(!actual.ops.some(op=>['getImageData','putImageData','createImageData'].includes(op[0])));
+   }
+ }
+});
+
+test('RGCLEAN3d real clustered draw preserves loaded zones, water means, discs and threshold',()=>{
+ const f=mapFixture(source);
+ assert.deepEqual(f.reads,[],'bootstrap never registers the table');
+ f.draw(1500);assert.deepEqual(f.reads,[],'unclustered drawing never registers the table');
+ for(const cityx of [false,true]){
+  f.game.world.cityx=cityx?{}:null;f.refresh();
+  const active=contract.FISHING_SPOTS.filter(s=>s.zone==='core'||cityx&&s.zone==='cityx');
+  const groups=new Map();for(const s of active){const g=groups.get(s.water)||[];g.push(s);groups.set(s.water,g);}
+  const result=f.draw(1600),values=result.ops.filter(o=>o[0]==='fillText').map(o=>Number(o[1]));
+  assert.deepEqual(values,[...groups.values()].map(g=>g.length));
+  assert.equal(values.reduce((a,b)=>a+b,0),active.length);
+  assert.deepEqual(result.projected,[...groups.values()].map(g=>[g.reduce((a,s)=>a+s.x,0)/g.length,g.reduce((a,s)=>a+s.z,0)/g.length]));
+  assert.equal(result.ops.filter(o=>o[0]==='drawImage').length,groups.size);
+ }
+ assert.ok(f.reads.length>0,'cluster branch uses the actual imported table');
+});
+
+test('RGCLEAN3d empty, disabled, unloaded icons and offscreen clusters never initialize count text',()=>{
+ for(const [spots,options,point]of [[[],{},[500,500]],[contract.FISHING_SPOTS,{enabled:false},[500,500]],[contract.FISHING_SPOTS,{ready:false},[500,500]],[contract.FISHING_SPOTS,{},[-100,-100]]]){
+  const f=mapFixture(source,spots,options),result=f.draw(1600,true,point);assert.deepEqual(f.reads,[]);
+  assert.ok(!result.ops.some(o=>o[0]==='fillText'));
+ }
+ const stripped=source.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2');
+ assert.doesNotThrow(()=>new Function(stripped+';return initLife2;')(),'import stripping does not execute registration');
+});
+
+test('RGCLEAN3d full import-stripping VM initializes and cleans up with the real dependencies',async()=>{
+ const fixtureSource=read('tests/act_style_b_hobby.test.mjs'),start=fixtureSource.indexOf('class Element');
+ const body=fixtureSource.slice(start,fixtureSource.indexOf('\ntest(',start)).replace('registerLayer(){},unregisterLayer(){}','registerLayer:(id,layer)=>layers.set(id,layer),unregisterLayer:id=>layers.delete(id)');
+ const input=read('js/ui3/activity-overlay.js');
+ const bindActivityInput=new Function(input.slice(input.indexOf('export function bindActivityInput'),input.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
+ const executable=source.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2');
+ const layers=new Map(),deps={NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
+ const fixture=new Function('uiTextDependencies','bindActivityInput','contract','executable','layers',body+';return fixture;')(deps,bindActivityInput,contract,executable,layers);
+ const f=await fixture();
+ try{
+  assert.equal(layers.size,1);assert.ok(layers.has('fishing'));
+  assert.deepEqual(f.game.life2.stamps,[]);assert.equal(f.game.life2.count('life2_bait'),0);
+  assert.ok(f.listeners.has('keyup'));assert.ok(f.game.scene.children.length>0);
+ }finally{f.cleanup();}
+ assert.equal(layers.size,0);assert.equal(f.listeners.size,0);assert.equal(f.game.scene.children.length,0);
+});
+
+test('RGCLEAN3d existing table stays paired, shipped and strict; forged/unpaired controls are rejected',()=>{
+ assert.deepEqual(scanBrandText(file,source).hits,[]);
+ assert.deepEqual(scanContentJson('content/v2/ui/nametags.json',read('content/v2/ui/nametags.json')).hits,[]);
+ assert.deepEqual(scanContentPairs(NAMETAGS,{file:'content/v2/ui/nametags.json'}),[]);
+ assert.throws(()=>contentText(NAMETAGS,'disc'),/ui_text_unregistered/);
+ assert.ok(scanContentPairs({disc:{vi:'{d}' }},{file:'content/v2/ui/nametags.json'}).length);
+ const forged="import {contentTable,contentText,drawUiText} from './shared/ui_text.js';const t=contentTable({disc:'{d}'},'content/v2/ui/nametags.json');drawUiText(ctx,contentText(t,'disc'),0,0);";
+ assert.notDeepEqual(errors(forged),[]);
+});
+
+
+function assertCensus(actual,expected){assert.deepEqual(actual.slice().sort(),expected.slice().sort());}
+test('RGCLEAN3d full dispatch multiset loses exactly one owned occurrence, retaining all siblings and duplicates',()=>{
+ const actual=[];
+ for(const path of paths){const s=read(path);actual.push(...checkContent(path,releaseText(path,s).check,configuredRules,s).errors);}
+ const expected=DISPATCH_ERRORS.slice();expected.splice(expected.indexOf(OWN_ROW),1);
+ for(const project of ['phocang','haiphong3d']){
+  assertCensus(actual,expected);
+  assert.equal(actual.filter(e=>e.includes('source-context:')).length,DISPATCH_ERRORS.filter(e=>e.includes('source-context:')).length-1,project);
+  assert.equal(actual.length,DISPATCH_ERRORS.length-1,project);
+ }
+ const duplicate='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
+ assert.equal(actual.filter(e=>e===duplicate).length,2);
+ assert.equal(actual.filter(e=>e.startsWith('js/facade_atlas.js:')).length,4);
+});
+
+test('RGCLEAN3d census rejects added, missing, changed and duplicated rows without stripping coordinates',()=>{
+ const expected=DISPATCH_ERRORS.slice();expected.splice(expected.indexOf(OWN_ROW),1);
+ for(let i=0;i<expected.length;i++){
+  const removed=expected.slice();removed.splice(i,1);
+  const changed=expected.slice();changed[i]+=' changed reason';
+  const moved=expected.slice();moved[i]=moved[i].replace(/:(\d+):(\d+):/,':9999:1:');
+  for(const rows of [removed,changed,moved,[...expected,expected[i]]])assert.throws(()=>assertCensus(rows,expected),{code:'ERR_ASSERTION'});
+ }
+ assert.throws(()=>assertCensus([...expected,'js/new.js:1:1: source-context: new diagnostic'],expected),{code:'ERR_ASSERTION'});
+});
+
+test('RGCLEAN3d checker, authority, manifest, flags, registered table and every baseline remain dispatch bytes',()=>{
+ const protectedPaths=new Set(['tools/build_pages.mjs','tools/source_text_context.mjs','tools/pre_c2c_content.mjs','js/shared/ui_text.js','tools/pages_manifest.json','js/nq/flag.js','js/schools/flag.js','js/v2/flag.js','content/v2/ui/nametags.json','tests/v2/v2def_flag.test.mjs',...git('ls-files').trim().split('\n').filter(p=>/baseline/i.test(p))]);
+ const hash=s=>createHash('sha256').update(s).digest('hex');
+ for(const path of protectedPaths)assert.equal(hash(fs.readFileSync(new URL(path,root))),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
+});
