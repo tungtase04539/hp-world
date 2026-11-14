@@ -34,7 +34,7 @@ const names=A.filter((s,i)=>!s.startsWith('--')&&!options.has(A[i-1]));
 const list=names.length?names.map(n=>[n,LM_MODULES[n]||n+'.js']):Object.entries(LM_MODULES).filter(([,f])=>f);
 // Hai sân/nghi môn có chủ đích ngoài footprint nhà chính từ base, không phải
 // hình học lạc chỗ: báo khoảng cách, không miễn bất kỳ trần tam giác/call nào.
-const margins={dinhhk:46};
+const margins={dinhhk:46,svd_lachtray:81};
 const distance=(x,z,P)=>{let inside=false,d=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){
  const [ax,az]=P[j],[bx,bz]=P[i],dx=bx-ax,dz=bz-az;
  if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;

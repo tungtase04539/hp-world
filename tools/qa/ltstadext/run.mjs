@@ -1,0 +1,246 @@
+// Private local evidence only. No asset downloads, deployment or fixed ports.
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { acquireGpu, gpuChromeArgs } from '../gpulock.mjs';
+import { PW_URL } from '../pw.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, '../../..');
+const argv = process.argv.slice(2);
+const arg = (name, fallback) => { const i = argv.indexOf('--' + name); return i < 0 ? fallback : argv[i + 1]; };
+const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.glb':'model/gltf-binary','.wasm':'application/wasm'};
+
+export async function serve(root = REPO) {
+  root = path.resolve(root);
+  const missing = new Set();
+  const server = http.createServer((req, res) => {
+    let rel;
+    try { rel = decodeURIComponent(new URL(req.url, 'http://local').pathname).replace(/^\/+/, '') || 'index.html'; }
+    catch { res.writeHead(400).end(); return; }
+    if (rel.split('/').includes('..') || rel.includes('\0')) { res.writeHead(403).end(); return; }
+    // The QA modules are served from this job; production sources always come
+    // from the requested tree, including the pinned BASE snapshot.
+    if(rel==='tools/qa/ltstadext/blank'){res.writeHead(200,{'Content-Type':'text/html'}).end('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><link rel="stylesheet" href="/css/ui3/fonts.css"><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><body></body>');return;}
+    const file = rel.startsWith('tools/qa/ltstadext/') ? path.join(REPO, rel) : path.join(root, rel);
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { missing.add(rel); res.writeHead(404).end(); return; }
+    res.writeHead(200, {'Content-Type':mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control':'no-store'});
+    const stream = fs.createReadStream(file);
+    stream.on('error', () => res.destroy());
+    stream.pipe(res);
+  });
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  return { server, missing, port:server.address().port, origin:`http://127.0.0.1:${server.address().port}`, close:() => new Promise(resolve => server.close(resolve)) };
+}
+
+export async function rasterAudit(root = REPO) {
+  const release = await acquireGpu('LTSTADEXT real canvas raster');
+  let host, browser;
+  try {
+    host = await serve(root);
+    const { chromium } = await import(PW_URL);
+    browser = await chromium.launch({executablePath:process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true,
+      args:['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist', ...gpuChromeArgs()]});
+    const page = await browser.newPage({viewport:{width:640,height:480}, deviceScaleFactor:1});
+    await page.goto(host.origin + '/tools/qa/ltstadext/blank', {waitUntil:'load'});
+    const result = await page.evaluate(async () => {
+      await document.fonts.load('700 118px \"Be Vietnam Pro\"','Sân vận động Lạch Tray');await document.fonts.ready;
+      const texts=[],draw=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...args){texts.push(text);return draw.call(this,text,...args);};
+      const { makeLachTrayMaterials, exteriorAtlasRegions } = await import('/js/lm/lachtray_materials.js');
+      const THREE = await import('/lib/three.module.js');
+      const renderer = new THREE.WebGLRenderer();
+      const debug = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+      const gpu = debug ? renderer.getContext().getParameter(debug.UNMASKED_RENDERER_WEBGL) : '';
+      const rows = [];
+      for (const tier of [1,3]) {
+        const m = makeLachTrayMaterials({THREE,tier,title:'S\u00e2n v\u1eadn \u0111\u1ed9ng L\u1ea1ch Tray'});
+        const cv = m.atlas.map.image, ctx = cv.getContext('2d'), scale = cv.width / 2048;
+        const [x,y,w,h] = exteriorAtlasRegions.net.map(v => Math.round(v * scale));
+        const bytes = ctx.getImageData(x,y,w,h).data;
+        let holes = 0;
+        for (let i=3;i<bytes.length;i+=4) if (bytes[i]===0) holes++;
+        const roof = exteriorAtlasRegions.dugout.map(v=>Math.round(v*scale));
+        const rgba = ctx.getImageData(roof[0]+roof[2]/2,roof[1]+roof[3]/2,1,1).data;
+        const sign = exteriorAtlasRegions.sign.map(v=>Math.round(v*scale));
+        const signData = ctx.getImageData(...sign).data;
+        let ink=0;
+        for(let i=0;i<signData.length;i+=4) if(signData[i]>signData[i+1]*1.5&&signData[i]>100&&signData[i+3])ink++;
+        rows.push({tier,width:cv.width,height:cv.height,netHoles:holes/(bytes.length/4),dugoutAlpha:rgba[3]/255,signInk:ink});
+      }
+      const {default:stadium,terraces}=await import('/js/lm/svd_lachtray.js');
+      const {makeCtx,TARGETS}=await import('/js/lm/index.js');
+      const {groundHeightNoDeck}=await import('/js/terrain.js');
+      const {k,pend}=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:{lmMasses:[],facadeMats:[]},LAND_H:2,groundHeightNoDeck},null);
+      stadium.build(k);const seat=pend.builders[0].custom.get('stadium_seats').m.map.image,sc=seat.getContext('2d');
+      const name='LẠCH TRAY',full=sc.measureText(name).width,sx=Math.min(1,970/full),left=512-full*sx/2;
+      const cells=[...name].flatMap((letter,i)=>letter===' '?[]:[{letter,x0:Math.floor(left+sc.measureText(name.slice(0,i)).width*sx),x1:Math.ceil(left+sc.measureText(name.slice(0,i+1)).width*sx)-1}]);
+      const glyphs=()=>{
+        const pixels=sc.getImageData(0,384,1024,384).data,columns=[];let red=0,blue=0,paint=0;
+        for(let x=0;x<1024;x++){let min=Infinity,max=-Infinity,n=0;
+          for(let y=0;y<384;y++){const i=(y*1024+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+            if(pixels[i+3]&&r>220&&g>220&&b>220){n++;min=Math.min(min,y);max=Math.max(max,y);}
+            else if(pixels[i+3]){paint++;if(r>g*1.15&&r>b*1.1)red++;if(g>r*1.1||b>r*1.1)blue++;}
+          }columns.push(n>1?{x,min,max}:null);
+        }
+        const runs=[];let run=null;for(const c of columns){if(c){if(!run)run={x0:c.x,x1:c.x,y0:c.min,y1:c.max};run.x1=c.x;run.y0=Math.min(run.y0,c.min);run.y1=Math.max(run.y1,c.max);}else if(run){runs.push(run);run=null;}}if(run)runs.push(run);
+        const letters=cells.map(cell=>{const cols=columns.slice(cell.x0,cell.x1+1).filter(Boolean);return {...cell,y0:cols.length?Math.min(...cols.map(c=>c.min)):null,y1:cols.length?Math.max(...cols.map(c=>c.max)):null,ink:cols.length};});
+        return {runs,letters,redPink:red/paint,greenBlue:blue/paint};
+      };
+      const palette=glyphs(),E=terraces.find(t=>t.id==='E'),camera=new THREE.PerspectiveCamera(60,4/3,.1,16000);
+      camera.position.set(691,groundHeightNoDeck(691,668)+5,668);camera.lookAt(762,groundHeightNoDeck(762,589)+10,589);camera.updateMatrixWorld(true);
+      const projected=palette.letters.map(run=>{
+        const u=E.u1-(run.x0+run.x1)/2/1024*(E.u1-E.u0);
+        const screen=y=>{const height=3.2+(384-y)/384*8.2,row=E.rows.reduce((a,b)=>Math.abs(a.y-height)<Math.abs(b.y-height)?a:b),d=(row.d0+row.d1)/2,c=Math.cos(E.frame.th),s=Math.sin(E.frame.th);return new THREE.Vector3(E.frame.ox+u*c+d*s,height,E.frame.oz-u*s+d*c).project(camera);};
+        return Math.abs(screen(run.y0).y-screen(run.y1).y)*600;
+      });
+      if(palette.letters.length){const r=palette.letters[0];sc.fillStyle='#e65a79';sc.fillRect(r.x0,384,r.x1-r.x0+1,384);}
+      const mutationGlyphCount=glyphs().letters.filter(c=>c.ink>0).length;
+      CanvasRenderingContext2D.prototype.fillText=draw;renderer.dispose();
+      return {gpu,rows,texts,palette,glyphProjectedPixels:projected,mutationGlyphCount};
+    });
+    result.scenes=[];
+    for(const tier of [1,3]){
+      await page.goto(host.origin+'/tools/qa/ltstadext/blank?qa=1&qaTier='+tier+'&quality='+(tier===1?'lite':'full'),{waitUntil:'load'});
+      result.scenes.push(await page.evaluate(async tier=>{
+        await document.fonts.load('700 118px \"Be Vietnam Pro\"','Sân vận động Lạch Tray');await document.fonts.ready;
+        const T=await import('/lib/three.module.js'),{default:stadium}=await import('/js/lm/svd_lachtray.js'),{makeCtx,TARGETS}=await import('/js/lm/index.js'),{groundHeightNoDeck}=await import('/js/terrain.js');
+        const {k,pend}=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:{lmMasses:[],facadeMats:[]},LAND_H:2,groundHeightNoDeck},null);stadium.build(k);
+        const scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0x888888,2));
+        const built=pend.builders[0].flush(scene,'lmp_svd_lachtray'),camera=new T.OrthographicCamera(-300,300,300,-300,.1,1000);
+        camera.position.set(720,400,680);camera.up.set(0,0,-1);camera.lookAt(720,0,680);camera.updateMatrixWorld(true);
+        const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(64,64);renderer.render(scene,camera);
+        const counts={...renderer.info.render};
+        const singlePass=['stadium_rail','stadium_lamps'].map(key=>{const copy=pend.builders[0].custom.get(key).m.clone();copy.map=null;copy.emissiveMap=null;const decoded=new T.MaterialLoader().parse(copy.toJSON());const row={key,source:copy.forceSinglePass,hydrated:decoded.forceSinglePass};copy.dispose();decoded.dispose();return row;});
+        for(const m of built.meshes)m.geometry.dispose();renderer.dispose();
+        return {tier,actualTier:k.tier,counts,bucketCount:built.calls.length,singlePass};
+      },tier));
+    }
+    if (/swiftshader|llvmpipe|software/i.test(result.gpu) || !/Apple|Metal/i.test(result.gpu)) throw Error('real Metal canvas audit required: ' + result.gpu);
+    return result;
+  } finally { await browser?.close(); await host?.close(); release(); }
+}
+
+export async function workerAudit(root = REPO) {
+  const release=await acquireGpu('LTSTADEXT real worker/cache publication');
+  let host,browser;
+  try{
+    host=await serve(root);const {chromium}=await import(PW_URL);
+    browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,
+      args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist',...gpuChromeArgs()]});
+    const context=await browser.newContext({viewport:{width:640,height:480},deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage(),rows=[];
+    for(const tier of [1,3])for(const cache of ['cold','warm']){
+      await page.goto(host.origin+'/tools/qa/ltstadext/blank?qa=1&qaTier='+tier+'&quality='+(tier===1?'lite':'full')+'&lmproc=only:svd_lachtray',{waitUntil:'load'});
+      rows.push(await page.evaluate(async({tier,cache})=>{
+        const T=await import('/lib/three.module.js'),{buildProcLandmarks}=await import('/js/lm/index.js'),{makeDeckIndex}=await import('/js/bridges.js'),{groundHeightNoDeck}=await import('/js/terrain.js');
+        const scene=new T.Scene(),colliders=[],solids=[];
+        const LT=(t,o)=>[478+.7586*t+.6518*o,624+.6518*t-.7586*o],th=Math.atan2(-.6518,.7586);
+        for(const t of [150,240]){const[x,z]=LT(t+27,26);for(const d of [-18,0,18])colliders.push({x:x+d*Math.cos(th),z:z-d*Math.sin(th),r:10});}
+        const[x,z]=LT(188,9);for(const d of [-13,13,-19,19])colliders.push({x:x+d*Math.cos(th),z:z-d*Math.sin(th),r:Math.abs(d)===13?1.6:1.1});
+        for(const name of ['dl_svd_khandai150','dl_svd_khandai240','dl_svd_cong','stadium_fence','neighbor']){const g=new T.Group();g.name=name;scene.add(g);}
+        const world={decks:makeDeckIndex([]),lmMasses:[],facadeMats:[],farHideList:[]};
+        const state=await buildProcLandmarks(scene,{world,LAND_H:2,groundHeightNoDeck,colliders,lmSolids:solids,
+          addCollider:(x,z,r)=>colliders.push({x,z,r}),lmSolid:(ring,key)=>solids.push({ring,key})});
+        state.releaseIdle?.();await state.done;
+        const meshes=[];scene.traverse(o=>{if(o.isMesh)meshes.push(o);});
+        const atlases=[];
+        for(const m of meshes)if(m.material.map){const im=m.material.map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+          const digest=await crypto.subtle.digest('SHA-256',g.getImageData(0,0,c.width,c.height).data);atlases.push({name:m.name,width:c.width,height:c.height,sha:[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')});}
+        const camera=new T.OrthographicCamera(-300,300,300,-300,.1,1000);camera.position.set(720,400,680);camera.up.set(0,0,-1);camera.lookAt(720,0,680);
+        const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(64,64);renderer.render(scene,camera);const counts={...renderer.info.render};
+        const debug=renderer.getContext().getExtension('WEBGL_debug_renderer_info'),gpu=renderer.getContext().getParameter(debug.UNMASKED_RENDERER_WEBGL);
+        renderer.dispose();return {tier,cache,gpu,fallback:state.fallback,error:state.error||null,built:state.built.svd_lachtray,atlases,counts,
+          retained:['stadium_fence','neighbor'].every(name=>!!scene.getObjectByName(name)),terraces:world.decks.terraces.length,seats:state.seats.svd_lachtray.length,
+          solids:solids.length,camSlabs:world.camSlabs};
+      },{tier,cache}));
+    }
+    return rows;
+  }finally{await browser?.close();await host?.close();release();}
+}
+
+export async function captureRun(options={}) {
+  const root = path.resolve(options.root||arg('root', REPO)), out = path.resolve(arg('out', '/Users/macstudio/hp-world-work/jobs-out/LTSTADEXT'));
+  const label = options.label||arg('label','final'), tier = +(options.tier??arg('tier','3'));
+  const cameras = JSON.parse(fs.readFileSync(arg('cameras', path.join(out,'cameras.json'))));
+  const target = path.join(out, label + '-T' + tier); fs.mkdirSync(target,{recursive:true});
+  const report = {root,label,tier,views:[],errors:[],httpErrors:[],started:new Date().toISOString()};
+  const save = () => fs.writeFileSync(path.join(target,'capture.json'), JSON.stringify(report,null,2)+'\n');
+  let host, game;
+  try {
+    host = await serve(root); report.port = host.port; save();
+    const { openGame } = await import('../launch.mjs');
+    game = await openGame({port:host.port,quality:tier===1?'lite':'full',viewport:{width:cameras.width,height:cameras.height},deviceScaleFactor:1,
+      seed:cameras.seed, blockServiceWorkers:true, extra:`&qaTier=${tier}&perfstatic=1&timefreeze=1&time=${options.time||arg('time',cameras.time)}&weather=clear&traffic=off&aq=0&server=off&assetsrc=local`,
+      beforeNavigate:async page => {
+        await page.route('**/*',route=>route.request().url().startsWith(host.origin)||/^(blob|data):/.test(route.request().url())?route.continue():route.abort());
+        page.on('response',r=>{if(r.status()>=400)report.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()});});
+      }});
+    report.gpu = game.gpu; report.actualTier = game.tier; report.readyMs = game.hpReadyMs; save();
+    if (!game.hpReadyMs || game.tier!==tier) throw Error('world boot/tier gate failed');
+    if (/swiftshader|llvmpipe|software/i.test(game.gpu) || !/Apple|Metal/i.test(game.gpu)) throw Error('native Metal GPU required');
+    await game.cleanUI();
+    await game.pg.addStyleTag({content:'body > :not(canvas) { visibility:hidden !important; } canvas { visibility:visible !important; }'});
+    await game.pg.evaluate(async () => { const hp=window.__hp;hp.world.lmProc.releaseIdle?.();await hp.world.lmProc.done;hp.player.group.visible=false;hp.pinQuality(); });
+    await game.pg.evaluate(()=>window.__hp.gfx.stats.start({capacity:8192}));
+    await game.pg.waitForTimeout(1000);
+    const ids=options.views||(arg('view')?arg('view').split(','):null);
+    const views=ids?cameras.views.filter(v=>ids.includes(v.id)):cameras.views;
+    for (const view of views) {
+      await game.pg.evaluate(v => {
+        const hp=window.__hp;hp.teleport(v.eye[0],v.eye[2],0,0,.1);hp.camOcclusion(false);hp.player.group.visible=false;
+        window.__ltstadPose=v;
+        const pose=()=>{const v=window.__ltstadPose;hp.camera.position.fromArray(v.eye);hp.camera.fov=v.fov;hp.camera.aspect=4/3;hp.camera.lookAt(...v.target);hp.camera.updateProjectionMatrix();hp.camera.updateMatrixWorld(true);};
+        window.__ltstadOff?.();
+        if(hp.hooks?.on)window.__ltstadOff=hp.hooks.on('camera',pose);
+        else {
+          const r=hp.renderer,original=r.render.bind(r);
+          if(!window.__ltstadRender){window.__ltstadRender=original;r.render=function(s,c){if(c===hp.camera)pose();return original(s,c);};}
+        }
+        pose();
+      },view);
+      await game.pg.waitForTimeout(2000);
+      const metadata = await game.pg.evaluate(() => {
+        const hp=window.__hp,meshes=[];
+        hp.scene.traverse(o=>{if(o.name?.startsWith('lmp_svd_lachtray')||o.name?.startsWith('dl_svd_'))meshes.push({name:o.name,type:o.type});});
+        return {tier:hp.tier,gpu:hp.gpu,position:hp.camera.position.toArray(),fov:hp.camera.fov,publication:hp.world.lmProc.built.svd_lachtray,meshes,
+          publicationState:{complete:hp.world.lmProc.complete,fallback:hp.world.lmProc.fallback,cache:hp.world.lmProc.cache,pending:hp.world.lmProc.pending,error:hp.world.lmProc.error},nightMaterials:hp.world.facadeMats.filter(m=>[0x585858,0x36414d,0xbec4cc,0xe0efff].includes(m.emissive?.getHex())).map(m=>({emissive:m.emissive.getHex(),intensity:m.emissiveIntensity})),render:hp.gfx.stats.sample(),memory:{...hp.renderer.info.memory},programKeys:hp.renderer.info.programs.map(p=>p.cacheKey)};
+      });
+      await game.pg.screenshot({path:path.join(target,view.id+'.png')});
+      if (options.perf||argv.includes('--perf')) metadata.perf = await game.pg.evaluate(async () => {
+        const hp=window.__hp,stats=hp.gfx.stats;
+        await new Promise(resolve=>setTimeout(resolve,10000));
+        const samples=[],start=performance.now();let last=-1;
+        const off=hp.hooks.on('rendered',()=>{const s=stats.sample();if(s&&s.id!==last&&s.at>=start){last=s.id;samples.push(s);}});
+        try{await new Promise(resolve=>setTimeout(resolve,30000));}finally{off();}
+        if(samples.length<30)throw Error('insufficient rendered frames');
+        return {warmMs:10000,sampleMs:performance.now()-start,samples,tier:hp.tier,gpu:hp.gpu,
+          textures:hp.renderer.info.memory.textures,programKeys:hp.renderer.info.programs.map(p=>p.cacheKey)};
+      });
+      report.views.push({id:view.id,...metadata});save();console.log('LTSTADEXT_VIEW '+JSON.stringify({label,tier,id:view.id,frames:metadata.perf?.samples.length}));
+    }
+    report.errors.push(...game.errors);report.missing=[...host.missing];report.complete=true;save();
+    if(report.errors.length||report.httpErrors.length)process.exitCode=1;
+  } catch(error) {report.fatal=error.stack;save();process.exitCode=1;}
+  finally {await game?.close();await host?.close();if(game)report.errors=[...game.errors];if(host)report.missing=[...host.missing];report.ended=new Date().toISOString();save();}
+  if(report.errors.length||report.httpErrors.length||report.fatal)process.exitCode=1;
+  console.log('LTSTADEXT_CAPTURE '+JSON.stringify({label,tier,views:report.views.length,errors:report.errors.length,httpErrors:report.httpErrors.length,fatal:report.fatal?.split('\n')[0]}));
+  return report;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+  if (argv.includes('--raster')) {
+    const result=await rasterAudit(path.resolve(arg('root',REPO)));
+    if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(result,null,2)+'\n');
+    console.log('LTSTADEXT_RASTER '+JSON.stringify(result));
+  } else if(argv.includes('--worker')){
+    const rows=await workerAudit(path.resolve(arg('root',REPO)));
+    if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(rows,null,2)+'\n');
+    console.log('LTSTADEXT_WORKER '+JSON.stringify(rows.map(r=>({tier:r.tier,cache:r.cache,fallback:r.fallback,cacheHit:r.built.cacheHit,calls:r.counts.calls,tris:r.counts.triangles}))));
+  } else if(argv.includes('--perf-matrix')){
+    const base=path.resolve(arg('base-root','/Users/macstudio/hp-world-work/jobs-out/LTSTADEXT/base'));
+    for(const tier of [1,3]){
+      for(let repeat=0;repeat<3;repeat++)await captureRun({root:base,label:'noise-'+repeat,tier,views:['V1','V6','V8'],perf:true});
+      for(let pair=0;pair<4;pair++)for(const side of pair%2?['final','base']:['base','final'])await captureRun({root:side==='base'?base:REPO,label:'pair-'+pair+'-'+side,tier,views:['V1','V6','V8'],perf:true});
+    }
+  } else await captureRun();
+}
