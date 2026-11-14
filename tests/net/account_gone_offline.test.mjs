@@ -47,7 +47,7 @@ function setup({ marker = { accountId: 'acc-1', at: Date.now() }, refresh = 401 
     }
     return respond(404, { error: 'not_found' });
   };
-  const ui = { toast() { }, banner() { }, registerModal() { }, isAnyModalOpen() { return false; } };
+  const ui = { toast() { }, notice() { }, registerModal() { }, isAnyModalOpen() { return false; } };
   const net = createNet({
     cfg: { label: 'test.local', http: ORIGIN, origin: ORIGIN, ws: 'ws://test.local/play', untrusted: false },
     ui, tier: 0, i18n: { t, tf, onLangChange },

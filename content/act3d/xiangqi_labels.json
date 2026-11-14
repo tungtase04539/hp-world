@@ -1,0 +1,30 @@
+{
+  "k": {
+    "vi": "Tướng",
+    "en": "General"
+  },
+  "a": {
+    "vi": "Sĩ",
+    "en": "Advisor"
+  },
+  "e": {
+    "vi": "Tượng",
+    "en": "Elephant"
+  },
+  "r": {
+    "vi": "Xe",
+    "en": "Chariot"
+  },
+  "c": {
+    "vi": "Pháo",
+    "en": "Cannon"
+  },
+  "h": {
+    "vi": "Mã",
+    "en": "Horse"
+  },
+  "p": {
+    "vi": "Tốt",
+    "en": "Soldier"
+  }
+}

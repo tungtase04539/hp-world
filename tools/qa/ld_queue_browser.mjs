@@ -32,7 +32,7 @@ function cleanup() {
 for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => { cleanup().finally(() => process.exit(130)); });
 const html = `<!doctype html><html lang="vi"><meta charset="utf-8"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/uikit.css"><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><body><section id="titleScreen"><button id="startBtn">Vào phố</button></section><div id="topRight"><button id="btnMoto"></button></div><div id="hud"></div><script type="module">
 import {createNet} from '/js/net/net.js'; import {t,tf,onLangChange,setLang} from '/js/i18n.js';
-window.queueNet=createNet({cfg:{http:'${api}',origin:'${api}',ws:'ws://127.0.0.1:9941/play',label:'local queue QA',untrusted:false},tier:0,i18n:{t,tf,onLangChange},ui:{toast(){},banner(){},registerModal(){},isAnyModalOpen(){return false}},input:{input:{isTouch:false},releaseKeys(){},onChatKey(){}}}); window.queueLang=setLang;
+window.queueNet=createNet({cfg:{http:'${api}',origin:'${api}',ws:'ws://127.0.0.1:9941/play',label:'local queue QA',untrusted:false},tier:0,i18n:{t,tf,onLangChange},ui:{toast(){},notice(){},registerModal(){},isAnyModalOpen(){return false}},input:{input:{isTouch:false},releaseKeys(){},onChatKey(){}}}); window.queueLang=setLang;
 </script></body></html>`;
 const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.html': 'text/html', '.wasm': 'application/wasm' };
 async function serve(req, res) {

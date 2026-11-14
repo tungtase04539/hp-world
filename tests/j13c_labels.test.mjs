@@ -6,7 +6,7 @@ function canvas(){
 }
 test('J13c every Vietnamese face gains 25% letter height, including the two long names',()=>{
   for(const word of ['Tướng','Sĩ','Tượng','Xe','Pháo','Mã','Tốt']){
-    const ctx=canvas(),R=128;drawXiangqiFace(ctx,256,{glyph:'將',side:'black',label:'viet',vi:word});
+    const ctx=canvas(),R=128;drawXiangqiFace(ctx,256,{piece:({Tướng:'k',Sĩ:'a',Tượng:'e',Xe:'r',Pháo:'c',Mã:'h',Tốt:'p'})[word],side:'black',label:'viet'});
     const fill=ctx.calls.find(x=>x.op==='fillText'),stroke=ctx.calls.find(x=>x.op==='strokeText');
     assert.ok(parseFloat(fill.font.split(' ')[1])>=.62*R*1.25-1e-8,word);
     assert.equal(fill.args[0],word,'retain the full unambiguous Vietnamese name');
