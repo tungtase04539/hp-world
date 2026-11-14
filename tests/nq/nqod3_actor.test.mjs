@@ -1,0 +1,243 @@
+await import('../net/register.mjs');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const THREE = await import('three');
+const { createNqInterior, seatYaw } = await import('../../js/nq/interior/controller.js');
+const { host, fixtureRooms, cells } = await import('./fixtures/nq01/rooms.test.mjs');
+let actorModule;
+try { actorModule = await import('../../js/nq/interior/actor.js'); }
+catch (error) { if (error.code !== 'ERR_MODULE_NOT_FOUND' || !error.url?.endsWith('/interior/actor.js')) throw error; actorModule = {}; }
+const hsColors = { shirt: '#f7f8fa', lower: '#152d56' }, cnColors = { shirt: '#1f2a55', lower: '#7a1e2a' };
+
+function fixture({ gender = 'female', override = 'nq_hs', outfit = 0, marker = false, look = 'hs', modern = false } = {}) {
+  const events = [], textures = [], applications = [], constructors = [];
+  let disposedGeometry = 0, disposedMaterial = 0, clip = 'Idle', phase = 0, markerOn = marker;
+  const sourceMesh = new THREE.Object3D(); sourceMesh.isSkinnedMesh = true;
+  sourceMesh.material = [{ customProgramCacheKey: () => markerOn ? 'source-nq-uniform-v1' : 'source' }];
+  const source = { gender, group: new THREE.Group(), costumeOverride: () => override, outfitId: () => outfit };
+  source.group.add(sourceMesh);
+  const state = { look, modern, colors: look === 'cn' ? cnColors : hsColors };
+  const outfitControl = () => ({ state: () => state });
+  const group = new THREE.Group();
+  function newRoot() {
+    const root = new THREE.Group(); root.name = 'N1_' + source.gender;
+    const hips = new THREE.Bone(); hips.name = 'Hips'; hips.position.set(.01, .61, .08); root.add(hips);
+    const mesh = new THREE.Object3D(); mesh.isSkinnedMesh = true;
+    mesh.geometry = { dispose: () => disposedGeometry++ };
+    mesh.material = { dispose: () => disposedMaterial++ }; root.add(mesh); return root;
+  }
+  let root = newRoot(); group.add(root);
+  const rig = { group, ready: Promise.resolve(),
+    setOutfit(value) { events.push(['outfit', value]); },
+    setGender(value) { events.push(['gender', value]); },
+    setCostumeOverride(value) { events.push(['override', value]); },
+    setNqExtras(value) { events.push(['extras', value]); },
+    animate(dt, ratio, time, speed) { events.push(['animate', dt, ratio, time, speed]); },
+    sit(on) { events.push(['sit', on]); clip = on ? 'SitDown' : 'Stand'; phase = 0; },
+    tickN1(dt, distance) {
+      events.push(['tick', dt, distance]); phase += dt;
+      if (clip === 'SitDown' && phase >= .6) clip = 'Sit';
+      if (clip === 'Stand' && phase >= .7) clip = 'Idle';
+    },
+    n1Status: () => ({ clip, loaded: true, gender: source.gender, compatibility: false, fallback: false }),
+    disposeN1() { events.push(['disposeN1']); }
+  };
+  const makeN1Player = options => { constructors.push(options); events.push(['make', options]); return rig; };
+  const makeTexture = options => {
+    const texture = { ...options, width: options.badge ? 256 : 1, height: options.badge ? 96 : 1, disposes: 0, dispose() { this.disposes++; } };
+    textures.push(texture); return texture;
+  };
+  const applyUniform = (root, params) => {
+    const row = { root, params, disposes: 0, matching: true };
+    const undo = () => { row.disposes++; }; undo.matches = () => row.matching;
+    applications.push(row); return undo;
+  };
+  function make() {
+    assert.equal(typeof actorModule.createIndoorActor, 'function', 'indoor N1 adapter is required');
+    return actorModule.createIndoorActor({ source, makeN1Player, makeTexture, applyUniform, lookState: () => outfitControl().state(), THREE });
+  }
+  return { source, state, rig, group, events, textures, applications, constructors, make,
+    setOverride: value => { override = value; }, setOutfit: value => { outfit = value; }, setMarker: value => { markerOn = value; },
+    setClip: value => { clip = value; },
+    swapRoot() { root.removeFromParent(); root = newRoot(); group.add(root); return root; },
+    get root() { return root; }, get sharedDisposals() { return [disposedGeometry, disposedMaterial]; }
+  };
+}
+const setters = f => f.events.filter(([name]) => ['outfit', 'gender', 'override', 'extras'].includes(name));
+function controllerFixture(data = cells) {
+  const h = host(), f = fixture(), rooms = fixtureRooms(data);
+  const actor = f.make();
+  for (const name of ['legL', 'legR', 'shinL', 'shinR']) actor[name] = { rotation: Object.freeze({ x: 0 }) };
+  h.game.player = f.source; f.source.n1Status = f.rig.n1Status;
+  const c = createNqInterior(h.game, { ...h.options, ...rooms, makeActor: () => actor });
+  return { h, f, c, actor };
+}
+
+test('NQOD3 constructs the female override before the first request, then mirrors the outfit', () => {
+  const f = fixture({ outfit: 34 }), a = f.make();
+  assert.deepEqual(f.constructors, [{ gender: 'female', costumeOverride: 'nq_hs' }]);
+  assert.deepEqual(f.events.slice(0, 2), [['make', f.constructors[0]], ['outfit', 34]]);
+  assert.equal(a.group, f.rig.group); a.dispose();
+});
+test('NQOD3 readiness waits for a body and disposes timed-out or failed candidates', async () => {
+  assert.equal(typeof actorModule.waitIndoorReady, 'function');
+  const f = fixture(), actor = f.make();
+  assert.equal(await actorModule.waitIndoorReady(actor, 30), actor); actor.dispose();
+  for (const kind of ['timeout', 'not-loaded', 'rejected']) {
+    const next = fixture(), a = next.make();
+    if (kind === 'timeout') next.rig.ready = new Promise(() => {});
+    else if (kind === 'rejected') next.rig.ready = Promise.reject(Error('test_load_failed'));
+    else next.rig.n1Status = () => ({ loaded: false });
+    await assert.rejects(actorModule.waitIndoorReady(a, 10), /nq_actor_ready_timeout|nq_actor_not_loaded|test_load_failed/);
+    assert.equal(next.events.filter(([name]) => name === 'disposeN1').length, 1);
+  }
+});
+test('NQOD3 unchanged ticks have zero setter calls; only a changed primitive calls its setter', () => {
+  const f = fixture(), a = f.make(), bones = f.root.getObjectByName('Hips'); f.events.length = 0;
+  for (let i = 0; i < 100; i++) a.tick(.01);
+  assert.deepEqual(setters(f), []);
+  f.setOverride('nq_hsw'); a.tick(.01); a.tick(.01);
+  assert.deepEqual(setters(f), [['override', 'nq_hsw']]);
+  assert.equal(f.root.getObjectByName('Hips'), bones, 'same gender keeps the existing bones');
+  f.setOutfit(35); a.syncLook(); f.source.gender = 'male'; a.syncLook();
+  assert.deepEqual(setters(f).filter(([name]) => name !== 'extras'), [['override', 'nq_hsw'], ['outfit', 35], ['gender', 'male']]); a.dispose();
+});
+test('NQOD3 valid ticks pass distance zero; zero and invalid dt never advance N1', () => {
+  const f = fixture(), a = f.make(); f.events.length = 0;
+  for (const dt of [0, -1, NaN, Infinity]) a.tick(dt);
+  assert.equal(f.events.length, 0); a.tick(.02);
+  assert.deepEqual(f.events, [['tick', .02, 0]]); a.dispose();
+});
+test('NQOD3 seating calls N1 sit and places the root near the floor without procedural leg writes', () => {
+  const f = fixture(), a = f.make(), seat = { x: 3, y: .47, z: 4 };
+  a.sit(true); a.sit(true); a.placeSeated(seat, 0, Math.PI);
+  assert.deepEqual(f.events.filter(([name]) => name === 'sit'), [['sit', true]]);
+  assert.notEqual(a.group.position.y, seat.y - .9); assert.ok(Math.abs(a.group.position.y) <= .25);
+  a.sit(false); assert.deepEqual(f.events.at(-1), ['sit', false]); a.dispose();
+});
+test('NQOD3 settles Hips in group-local space and aligns the seat under a rotated rig', () => {
+  const f = fixture(), a = f.make(), seat = { x: 3, y: .47, z: 4 };
+  a.placeStanding(20, 0, 30, 1); a.sit(true);
+  for (let i = 0; i < 50; i++) { a.tick(.03); a.placeSeated(seat, 0, -Math.PI / 2); }
+  a.group.updateMatrixWorld(true); const hips = f.root.getObjectByName('Hips').getWorldPosition(new THREE.Vector3());
+  assert.ok(Math.hypot(hips.x - seat.x, hips.z - seat.z) < 1e-8);
+  assert.ok(Math.abs(hips.y - seat.y - actorModule.HIP_CLEAR) < 1e-8); a.dispose();
+});
+test('NQOD3 controller holds the seated root during Stand and moves it when the clip ends', async () => {
+  const { h, f, c, actor } = controllerFixture();
+  await c.enter('nq_lop_hoc'); c.setPosition({ x: 6, z: 5 }); h.render();
+  assert.equal(await c.act('sit:seat_a'), true); h.render(); const seated = actor.group.position.clone();
+  assert.equal(await c.act('stand'), true); assert.equal(c.snapshot.player.z, 5);
+  assert.deepEqual(actor.group.position, seated); assert.equal(f.rig.n1Status().clip, 'Stand');
+  h.advance(100); h.render(); assert.deepEqual(actor.group.position, seated);
+  for (let i = 0; i < 20; i++) { h.advance(50); h.render(); }
+  assert.equal(f.rig.n1Status().clip, 'Idle'); assert.deepEqual(actor.group.position.toArray(), [6, 0, 5]);
+  assert.deepEqual(f.events.filter(([name]) => name === 'sit'), [['sit', true], ['sit', false]]); await c.dispose();
+});
+test('NQOD3 movement releases the standing hold immediately and a stuck Stand is capped', async () => {
+  const { h, f, c, actor } = controllerFixture();
+  await c.enter('nq_lop_hoc'); c.setPosition({ x: 6, z: 5 }); h.render();
+  await c.act('sit:seat_a'); await c.act('stand'); h.key('ArrowDown'); h.advance(50); h.render();
+  assert.ok(actor.group.position.z > 5); assert.equal(actor.group.position.y, 0);
+  h.win.dispatchEvent({ type: 'blur' }); c.setPosition({ x: 6, z: 5 }); await c.act('sit:seat_a'); await c.act('stand');
+  f.rig.tickN1 = () => {};
+  for (let i = 0; i < 32; i++) { h.advance(50); h.render(); }
+  assert.deepEqual(actor.group.position.toArray(), [6, 0, 5]); await c.dispose();
+});
+test('NQOD3 leaving while seated stands before disposing N1 exactly once', async () => {
+  const { f, c } = controllerFixture(); await c.enter('nq_lop_hoc'); c.setPosition({ x: 6, z: 5 });
+  await c.act('sit:seat_a'); await c.leave(); await c.dispose();
+  assert.deepEqual(f.events.filter(([name]) => name === 'sit' || name === 'disposeN1'), [['sit', true], ['sit', false], ['disposeN1']]);
+  assert.deepEqual(f.sharedDisposals, [0, 0]);
+});
+test('NQOD3 changing rooms while seated releases Sit before relocating the same rig', async () => {
+  const { f, c, actor } = controllerFixture(); await c.enter('nq_lop_hoc'); c.setPosition({ x: 6, z: 5 }); await c.act('sit:seat_a');
+  assert.equal(await c.changeCell('nq_hanh_lang'), true);
+  assert.deepEqual(f.events.filter(([name]) => name === 'sit'), [['sit', true], ['sit', false]]);
+  assert.equal(actor.group.position.y, 0); assert.equal(f.events.some(([name]) => name === 'disposeN1'), false); await c.dispose();
+});
+test('NQOD3 uniform marker applies once, follows root/material swaps and releases owned resources', () => {
+  const f = fixture({ override: null, marker: true }), a = f.make();
+  assert.equal(f.applications.length, 1); assert.equal(f.textures.length, 1);
+  for (let i = 0; i < 100; i++) a.tick(.01);
+  assert.equal(f.applications.length, 1);
+  const root = f.swapRoot(); a.tick(.01);
+  assert.equal(f.applications.length, 2); assert.equal(f.applications[1].root, root); assert.equal(f.applications[0].disposes, 1);
+  f.applications[1].matching = false; a.tick(.01); assert.equal(f.applications.length, 3);
+  f.setMarker(false); a.tick(.01); assert.equal(f.applications[2].disposes, 1); assert.equal(f.textures[0].disposes, 1);
+  a.dispose(); a.dispose(); assert.equal(f.events.filter(([name]) => name === 'disposeN1').length, 1);
+  assert.deepEqual(f.sharedDisposals, [0, 0]);
+});
+test('NQOD3 a live override suppresses the procedural uniform', () => {
+  const f = fixture({ marker: true }), a = f.make(); assert.equal(f.applications.length, 0);
+  f.setOverride(null); a.tick(.01); assert.equal(f.applications.length, 1);
+  f.setOverride('nq_hsw'); a.tick(.01); assert.equal(f.applications[0].disposes, 1); a.dispose();
+});
+test('NQOD3 fake outfitControl cn uses cn colours and a transparent one-pixel badge', () => {
+  const f = fixture({ override: null, marker: true, modern: true, look: 'cn' }), a = f.make();
+  assert.equal(f.applications[0].params.colors, cnColors);
+  assert.equal(f.textures[0].badge, false); assert.equal(f.textures[0].width, 1);
+  a.dispose(); assert.equal(f.applications[0].disposes, 1); assert.equal(f.textures[0].disposes, 1);
+});
+for (const gender of ['male', 'female']) test(`NQOD3 ${gender} hsw mirrors the override and uses hs colours without lettering`, () => {
+  const f = fixture({ gender, override: 'nq_hsw', marker: true, modern: true, look: 'hsw' }), a = f.make();
+  assert.deepEqual(f.constructors, [{ gender, costumeOverride: 'nq_hsw' }]);
+  f.setOverride(null); a.tick(.01); assert.equal(f.applications[0].params.colors, hsColors);
+  assert.equal(f.textures[0].badge, false); assert.equal(f.textures[0].width, 1); a.dispose();
+});
+test('NQOD3 modern badge is limited to female hs and hs_bow; BASE badge remains unchanged', () => {
+  for (const gender of ['male', 'female']) for (const look of ['hs', 'hs_bow', 'cn', 'le']) {
+    const f = fixture({ gender, override: null, marker: true, modern: true, look }), a = f.make();
+    assert.equal(f.textures[0].badge, gender === 'female' && ['hs', 'hs_bow'].includes(look)); a.dispose();
+  }
+  const f = fixture({ gender: 'male', override: null, marker: true }), a = f.make(); assert.equal(f.textures[0].badge, true); a.dispose();
+});
+test('NQOD3 extras only change with look/gender: cap, bow and empty lists', () => {
+  const f = fixture({ look: 'cn' }), a = f.make(); f.events.length = 0;
+  for (let i = 0; i < 100; i++) a.tick(.01); assert.deepEqual(setters(f), []);
+  for (const look of ['hs_bow', 'le', 'hsw', 'cn']) { f.state.look = look; a.tick(.01); a.tick(.01); }
+  assert.deepEqual(f.events.filter(([name]) => name === 'extras'), [['extras', ['bow']], ['extras', []], ['extras', []], ['extras', ['cap']]]);
+  f.source.gender = 'male'; f.state.look = 'hs_bow'; a.tick(.01); assert.deepEqual(f.events.at(-2), ['extras', []]); a.dispose();
+});
+test('NQOD3 look changes rebuild the owned texture without resending unchanged rig setters', () => {
+  const f = fixture({ override: null, marker: true, look: 'hs', modern: true }), a = f.make(); f.events.length = 0;
+  f.state.look = 'cn'; f.state.colors = cnColors; a.tick(.01);
+  assert.equal(f.applications[0].disposes, 1); assert.equal(f.textures[0].disposes, 1);
+  assert.equal(f.applications[1].params.colors, cnColors); assert.equal(f.textures[1].badge, false);
+  assert.deepEqual(setters(f), [['extras', ['cap']]]); a.dispose();
+});
+test('NQOD3 seat yaw accepts authored radians and keeps classroom degrees', () => {
+  assert.equal(typeof seatYaw, 'function');
+  assert.ok(Math.abs(seatYaw({ yaw: -1.5707963 }) * 180 / Math.PI + 90) < .00001);
+  assert.equal(seatYaw({ yaw: 180 }) * 180 / Math.PI, 180);
+  assert.equal(seatYaw({ yaw: 0 }), 0);
+});
+test('NQOD3 controller uses normalized seat yaw for player, standing point and rig', async () => {
+  const data = structuredClone(cells); data.nq_lop_hoc.seats[0].yaw = -1.5707963;
+  const { c, actor } = controllerFixture(data); await c.enter('nq_lop_hoc'); c.setPosition({ x: 6, z: 5 }); await c.act('sit:seat_a');
+  assert.ok(Math.abs(c.snapshot.player.yaw + 90) < .00001); assert.equal(actor.group.rotation.y, -1.5707963);
+  await c.act('stand'); assert.ok(Math.abs(c.snapshot.player.yaw + 90) < .00001); await c.dispose();
+});
+test('NQOD3 hosts without player.n1Status retain the cloned procedural actor', async () => {
+  const h = host(), rooms = fixtureRooms(), c = createNqInterior(h.game, { ...h.options, ...rooms, makeActor: undefined });
+  assert.equal(await c.enter('nq_hanh_lang'), true); h.render();
+  const actor = h.renders.at(-1).scene.getObjectByName('nq-player');
+  assert.ok(actor.getObjectByName('humanoid')); assert.equal(actor.getObjectByName('N1_male'), undefined); await c.dispose();
+});
+test('NQOD3 explicit makeActor has priority over a host N1 player', async () => {
+  const h = host(), rooms = fixtureRooms(); h.game.player = { n1Status: () => { throw Error('must not inspect'); } };
+  const c = createNqInterior(h.game, { ...h.options, ...rooms }); assert.equal(await c.enter('nq_hanh_lang'), true); await c.dispose();
+});
+test('NQOD3 teardown prefers a bare disposeN1 over traversal disposal', async () => {
+  const h = host(), rooms = fixtureRooms(), f = fixture();
+  const c = createNqInterior(h.game, { ...h.options, ...rooms, makeActor: () => f.rig });
+  await c.enter('nq_hanh_lang'); await c.dispose(); assert.equal(f.events.filter(([name]) => name === 'disposeN1').length, 1); assert.deepEqual(f.sharedDisposals, [0, 0]);
+});
+test('NQOD3 source ownership keeps N1 disposal and the extras factory behind their public APIs', () => {
+  assert.ok(fs.existsSync(new URL('../../js/nq/interior/actor.js', import.meta.url)), 'indoor N1 adapter is required');
+  const actor = fs.readFileSync(new URL('../../js/nq/interior/actor.js', import.meta.url), 'utf8');
+  const controller = fs.readFileSync(new URL('../../js/nq/interior/controller.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(actor, /regalia|nq\/extras|geometry\.dispose|material\.dispose/);
+  assert.doesNotMatch(controller, /s\.player\.y - \.9|actor\[name\]\.rotation|s\.actor\?\.\[name\].*rotation/);
+});
