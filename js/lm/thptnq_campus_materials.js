@@ -1,0 +1,70 @@
+// Original, deterministic artwork. Owner photographs are reference evidence only.
+export const CAMPUS_COLOURS = Object.freeze({
+  ochre: '#e2c16c', cream: '#e9ddbb', trim: '#f3eee0', green: '#28594b',
+  curb: '#b69a64', tread: '#722e29', drum: '#af2833', wood: '#38251d',
+  board: '#24543b', soil: '#55633b', iron: '#283b35', white: '#ffffff',
+});
+const names = Object.keys(CAMPUS_COLOURS);
+export function campusColourUV(name) {
+  const i = names.indexOf(name);
+  if (i < 0) throw new TypeError('unknown campus colour');
+  return [(i + .5) / names.length, .018];
+}
+export const CAMPUS_UV = Object.freeze({
+  yard: [[0, 1 / 3], [1, 1 / 3], [1, 2 / 3], [0, 2 / 3]],
+  door: [[.015, .053], [.415, .053], [.415, .325], [.015, .325]],
+  corridor: [[.45, .055], [.99, .055], [.99, .18], [.45, .18]],
+});
+
+// The old square occupies the top third without resampling. Its UV transform
+// is v'=(2+v)/3; the new yard and detail pages share its existing draw call.
+export function paintCampusAtlas(g, W) {
+  g.save();
+  g.translate(0, W); g.scale(W / 32.5, W / 38.5);
+  g.fillStyle = '#a7a49a'; g.fillRect(0, 0, 32.5, 38.5);
+  // Two cement motifs: inset squares and interlocking quarter-circle ribbons.
+  for (let x = 0; x < 32.5; x += .5) for (let y = 0; y < 38.5; y += .5) {
+    const odd = (Math.round(x * 2) + Math.round(y * 2)) % 2;
+    g.fillStyle = odd ? '#aaa69c' : '#a29f96'; g.fillRect(x, y, .5, .5);
+    g.strokeStyle = '#797b73'; g.lineWidth = .012;
+    g.strokeRect(x + .012, y + .012, .476, .476);
+    if (odd) { g.strokeRect(x + .10, y + .10, .30, .30); g.strokeRect(x + .16, y + .16, .18, .18); }
+    else { for (const r of [.11, .18]) { g.beginPath(); g.arc(x + .25, y + .25, r, 0, Math.PI * 2); g.stroke(); } }
+  }
+  g.strokeStyle = '#f7f4e7'; g.lineWidth = .05;
+  const x = (32.5 - 15) / 2, y = (38.5 - 28) / 2;
+  g.strokeRect(x, y, 15, 28); g.beginPath();
+  g.moveTo(x, y + 14); g.lineTo(x + 15, y + 14); g.stroke();
+  g.beginPath(); g.arc(x + 7.5, y + 14, 1.8, 0, Math.PI * 2); g.stroke();
+  for (const sy of [y, y + 28 - 5.8]) g.strokeRect(x + 5.05, sy, 4.9, 5.8);
+  g.restore();
+  g.save(); g.translate(0, 2 * W);
+  g.fillStyle = CAMPUS_COLOURS.cream; g.fillRect(0, 0, W, W);
+  // Green timber panels, slats and a fanlight; no text or photographic pixels.
+  const dx = .015 * W, dy = .025 * W, dw = .4 * W, dh = .815 * W;
+  g.fillStyle = '#1e4038'; g.fillRect(dx, dy, dw, dh);
+  g.fillStyle = '#386a58';
+  for (let leaf = 0; leaf < 2; leaf++) {
+    const lx = dx + dw * (.035 + leaf * .49), lw = dw * .44;
+    g.fillRect(lx, dy + dh * .035, lw, dh * .92);
+    g.fillStyle = '#244a3f';
+    for (let j = 0; j < 17; j++) g.fillRect(lx + lw * .08, dy + dh * (.045 + j * .031), lw * .84, dh * .015);
+    g.strokeStyle = '#668572'; g.lineWidth = Math.max(1, W * .002);
+    for (const yy of [.65, .80]) g.strokeRect(lx + lw * .12, dy + dh * yy, lw * .76, dh * .12);
+    g.fillStyle = '#386a58';
+  }
+  g.fillStyle = '#13372e'; g.fillRect(dx + dw * .04, dy + dh * .025, dw * .92, dh * .15);
+  g.strokeStyle = '#6c8a72'; g.lineWidth = Math.max(1, W * .004);
+  for (let i = 1; i < 7; i++) { g.beginPath(); g.moveTo(dx + dw * i / 7, dy + dh * .025); g.lineTo(dx + dw * i / 7, dy + dh * .175); g.stroke(); }
+  g.fillStyle = '#e4dcc7'; g.fillRect(.44 * W, .015 * W, .56 * W, .83 * W);
+  g.strokeStyle = '#b6ae98'; g.lineWidth = Math.max(1, W * .0015);
+  for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo((.44 + .56 * i / 12) * W, .015 * W); g.lineTo((.44 + .56 * i / 12) * W, .845 * W); g.stroke(); }
+  for (let i = 0; i <= 18; i++) { g.beginPath(); g.moveTo(.44 * W, (.015 + .83 * i / 18) * W); g.lineTo(W, (.015 + .83 * i / 18) * W); g.stroke(); }
+  // White segmental archivolt: one atlas island shared by every open bay.
+  const ax=.445*W,ay=.015*W,aw=.55*W,ah=.42*W;
+  g.fillStyle=CAMPUS_COLOURS.ochre;g.fillRect(ax,ay,aw,ah);
+  g.strokeStyle=CAMPUS_COLOURS.trim;g.lineWidth=.035*ah;g.beginPath();
+  for(let i=0;i<=48;i++){const t=i/48,x=ax+t*aw,y=ay+(.95-.45*4*t*(1-t))*ah;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
+  names.forEach((name, i) => { g.fillStyle = CAMPUS_COLOURS[name]; g.fillRect(i * W / names.length, .89 * W, W / names.length + 1, .11 * W); });
+  g.restore();
+}
