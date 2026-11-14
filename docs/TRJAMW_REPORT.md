@@ -128,4 +128,20 @@ Reason: delay activation to reduce collateral changes in shorter walker waits.
 retune.json records the timestamp and measured trigger. A2 must be green again
 before cand2 is admitted. No further retune will be used.
 
+
+## A3 cand1 complete result
+
+k=1/12. P-maxima sum 19636.00→17858.00 s. 8/12 is NOT MET.
+A3 floor and flow FAIL; threshold, dormant raw identity (84 zero-activation
+cells), frozen observer safety (all 90 cells), headline mean lock, D comparator
+and DBP T3 seed3 PASS. All 36 headline rows are identical to BASE.
+T3 b11 full-bubble max 1361.85→141.15 s, episodes >120 s 35→4.
+
+| Flow unit | BASE | M1 20 s | Pass |
+| --- | ---: | ---: | --- |
+| harness/T1/meanSpeed | 4.289989278645446 | 4.290633171269882 | True |
+| harness/T1/stoppedShare | 0.1873169606944732 | 0.18780443874597982 | False |
+| harness/T3/meanSpeed | 3.808776697862619 | 3.912329274329608 | True |
+| harness/T3/stoppedShare | 0.2656853582892945 | 0.24275379847542003 | True |
+
 STATUS: NO-GO: in progress
