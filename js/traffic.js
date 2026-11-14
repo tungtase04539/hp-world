@@ -92,22 +92,41 @@ export function createTraffic(scene, world, opts = {}) {
   if(!reuse)separateCarriageways(G,world.roadNet?.junctions||[]);
   const junctionControl = reuse ? prepared.junctionControl : createJunctionControl(G, world.roadNet);
   const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
-  const noExit=edges.map((e,ei)=>[0,1].map(dir=>{
-    const n=nodes[dir?e.a:e.b];
-    return !n.out.some(ref=>(ref>>1)!==ei&&(!edges[ref>>1].oneway||edges[ref>>1].oneway===((ref&1)?2:1)));
+  // Initialization precedes e.elev below. Match chooseNext's actual legal
+  // profiles, including the far node and its bridge exemption, before pruning.
+  const elevated=e=>e.kind==='span'||e.kind==='ramp';
+  const initialDirection=(e,dir)=>elevated(e)&&!e.traffic?dir===0:directionAllowed(e,dir);
+  const escapeRefs=edges.map((e,ei)=>[0,1].map(dir=>{
+    const n=nodes[dir?e.a:e.b],p={},q={};edgePoint(e,dir,e.L,p);
+    const count=Math.max(1,Math.min(6,(dir?e.traffic?.backward:e.traffic?.forward)||
+      (e.oneway?e.traffic?.lanes:(dir?Math.floor((e.traffic?.lanes||2)/2):Math.ceil((e.traffic?.lanes||2)/2)))||1));
+    return n.out.filter(ref=>{
+      const ne=edges[ref>>1],nd=ref&1;
+      if((ref>>1)===ei||!initialDirection(ne,nd)||!nodeIn[nd?ne.a:ne.b]&&!elevated(ne))return false;
+      if(Math.abs((edgeY(e,dir,e.L)??2.11)-(edgeY(ne,nd,0)??2.11))>1.2)return false;
+      edgePoint(ne,nd,0,q);const cos=p.tx*q.tx+p.tz*q.tz,turn=p.tx*q.tz-p.tz*q.tx;
+      if(cos<-.8)return false;
+      for(let lane=0;lane<count;lane++)if((count===1||cos>=.7||(turn>0?lane===count-1:lane===0))&&
+        turnAllowed(e,dir,lane,cos>.7?'through':turn>0?'right':'left'))return true;
+      return false;
+    });
   }));
+  const noExit=escapeRefs.map(directions=>directions.map(refs=>!refs.length));
+  const canReturn=(e,ei,dir)=>initialDirection(e,dir^1)&&!e.traffic?.roundabout&&
+    !junctionControl.controls.get(ei*2+dir)?.j.signal&&!junctionControl.internal(ei*2+dir)?.signal;
   // One-way OSM stubs with no legal return are terminal sinks, rather than
   // U-turn bulbs. Do not create or route road vehicles into a permanent stop.
-  const terminal=edges.map((e,ei)=>[0,1].map(dir=>noExit[ei][dir]&&!directionAllowed(e,dir^1)&&e.kind!=='span'&&e.kind!=='ramp'));
+  const terminal=edges.map((e,ei)=>[0,1].map(dir=>noExit[ei][dir]&&!canReturn(e,ei,dir)&&!elevated(e)));
   for(let pass=0;pass<edges.length*2;pass++){
     let changed=false;
     for(let ei=0;ei<edges.length;ei++)for(let dir=0;dir<2;dir++){
-      const e=edges[ei],n=nodes[dir?e.a:e.b];
-      if(terminal[ei][dir]||!directionAllowed(e,dir)||e.kind==='span'||e.kind==='ramp'||n.out.length===1&&directionAllowed(e,dir^1))continue;
-      if(!n.out.some(ref=>(ref>>1)!==ei&&directionAllowed(edges[ref>>1],ref&1)&&!terminal[ref>>1][ref&1])){terminal[ei][dir]=true;changed=true;}
+      const e=edges[ei];
+      if(terminal[ei][dir]||!initialDirection(e,dir)||elevated(e)||canReturn(e,ei,dir))continue;
+      if(!escapeRefs[ei][dir].some(ref=>!terminal[ref>>1][ref&1])){terminal[ei][dir]=true;changed=true;}
     }
     if(!changed)break;
   }
+  G.terminal=terminal;
   // Cao độ tác tử theo CẠNH: cạnh way cầu (e.ys) → edgeY mỗi khung (mặt nhựa thật, không +ROAD_TOP lần 2 — bản cũ xe nổi
   // 0,11 m; không bậc thang mỗi 4 m trên dốc); phố mặt đất → groundHeight (KHÔNG tra mặt cầu theo vị trí — xe dưới gầm
   // vòng xoắn từng "bước lên" dốc thấp 1,2 m).

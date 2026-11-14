@@ -191,24 +191,52 @@ export function createJunctionControl(graph, roadNet = {}) {
     });
     if(blind.length>=2)walkTurnbackBoxes.add(c.j);
   }
-  const routeCache=new Map();
+  const routeCache=new Map(),routeBoxIds=new Map([...state.keys()].map((j,i)=>[j,i]));
+  const storageRegions=new Map();
+  const discs=j=>j?.members?.length?j.members:j?[j]:[];
+  const boxesTouch=(a,b)=>discs(a).some(p=>discs(b).some(q=>Math.hypot(p.x-q.x,p.z-q.z)<=p.rad+q.rad+4));
+  for(const origin of state.keys()){
+    const region=new Set([origin]);
+    for(const j of region)for(const other of state.keys())if(!region.has(other)&&boxesTouch(j,other))region.add(other);
+    storageRegions.set(origin,[...region].flatMap(discs));
+  }
+  function routeStorage(a,chain,j){
+    const last=chain.at(-1),e=graph.edges[last.ref>>1],dir=last.ref&1;
+    const release=Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*e.L);
+    if(e.L<release+body(a))return false;
+    const ee=graph.edges[a.e],en=graph.edges[chain[0].ref>>1],entryLane=laneOf(a,ee,a.dir),exitLane=chain[0].lane;
+    const pw=vehicleWidth(ee)/lanes(ee,a.dir),nw=vehicleWidth(en)/lanes(en,chain[0].ref&1),left=vehicleLeft(en)+exitLane*nw,half=a.type==='car'?1.05:.5;
+    const entryLat=a.latCur??vehicleLeft(ee)+(entryLane+.5)*pw;
+    const firstLat=Math.max(left+half+.15,Math.min(left+nw-half-.15,left+.5*nw+(entryLat-vehicleLeft(ee)-(entryLane+.5)*pw)*nw/pw));
+    if(!Number.isFinite(firstLat))return false;
+    const profile=routeProfile(a,chain,firstLat),lat=profile.at(-1).lat,point={};edgePoint(e,dir,e.L,point);
+    const x=point.x-point.tz*lat,z=point.z+point.tx*lat,approach=controls.get(a.e*2+a.dir)?.j;
+    for(const box of [...(storageRegions.get(j)||discs(j)),...(approach!==j?storageRegions.get(approach)||discs(approach):[])]){
+      const dx=box.x-x,dz=box.z-z;
+      const along=Math.max(0,Math.abs(dx*point.tx+dz*point.tz)-vehicleHalfLength(a)-1);
+      const side=Math.max(0,Math.abs(-dx*point.tz+dz*point.tx)-(a.type==='car'?1:.48)-.3);
+      if(along*along+side*side<=(box.rad+2)*(box.rad+2))return false;
+    }
+    return true;
+  }
   function routeFor(a,next=a.next){
     if(!next||next.blocked)return null;
     const first=next.e*2+next.dir,j=starts.get(first),entryLane=laneOf(a,graph.edges[next.e],next.dir);
-    const key=a.e+':'+first+':'+entryLane+':'+(a.type==='car'?1:0);
+    const key=[a.e,a.dir,first,entryLane,laneOf(a,graph.edges[a.e],a.dir),a.type,a.kind,vehicleHalfLength(a),a.rb||6,a.latCur,routeBoxIds.get(j),routeBoxIds.get(controls.get(a.e*2+a.dir)?.j)].join(':');
     if(routeCache.has(key))return routeCache.get(key);
-    const seen=new Set([a.e]),chain=[];let ref=first,lane=entryLane;
-    for(let depth=0;depth<12;depth++){
-      const e=graph.edges[ref>>1],dir=ref&1;chain.push({ref,lane});seen.add(ref>>1);
+    let visits=0;
+    function search(ref,lane,prior,seen){
+      if(prior.length>=12||++visits>64)return null;
+      const e=graph.edges[ref>>1],dir=ref&1,chain=[...prior,{ref,lane}],visited=new Set(seen);visited.add(ref>>1);
       const node=graph.nodes?.[dir?e.a:e.b];
-      if(!node||(!j||!insideBox(j,node.x,node.z,(j.members?.length||0)>1?2:0))&&e.L>=2*body(a))break;
+      if((!node||!j||!insideBox(j,node.x,node.z,(j.members?.length||0)>1?2:0))&&e.L>=2*body(a)&&routeStorage(a,chain,j))return chain;
+      if(!node)return null;
       const inBox=!!j&&insideBox(j,node.x,node.z,(j.members?.length||0)>1?2:0);
-      edgePoint(e,dir,e.L,p);const tx=p.tx,tz=p.tz;
-      let best=null,bestLane=lane,score=-Infinity;
+      const point={},nextPoint={};edgePoint(e,dir,e.L,point);const tx=point.tx,tz=point.tz,candidates=[];
       for(const nr of node.out){const ne=graph.edges[nr>>1],nd=nr&1;
-        const returnToApproach=closedRoundabouts.has(j)&&e.traffic?.roundabout&&(nr>>1)===a.e&&nd!==a.dir;
-        if(seen.has(nr>>1)&&!returnToApproach||!directionAllowed(ne,nd))continue;
-        edgePoint(ne,nd,0,q);const cos=tx*q.tx+tz*q.tz,turn=tx*q.tz-tz*q.tx;
+        const returnToApproach=closedRoundabouts.has(j)&&e.traffic?.roundabout&&(nr>>1)===a.e&&nd!==a.dir&&!chain.some(link=>(link.ref>>1)===a.e);
+        if(visited.has(nr>>1)&&!returnToApproach||!directionAllowed(ne,nd)||graph.terminal?.[nr>>1]?.[nd])continue;
+        edgePoint(ne,nd,0,nextPoint);const cos=tx*nextPoint.tx+tz*nextPoint.tz,turn=tx*nextPoint.tz-tz*nextPoint.tx;
         if(cos<-.8)continue;
         let candidateLane=lane;
         if(lanes(e,dir)>1&&cos<.7&&(turn>0?lane!==lanes(e,dir)-1:lane!==0)){
@@ -220,13 +248,18 @@ export function createJunctionControl(graph, roadNet = {}) {
         }
         if(!turnAllowed(e,dir,candidateLane,cos>.7?'through':turn>0?'right':'left'))continue;
         const sc=cos+Math.min(ne.L,50)*.001;
-        if(sc>score){score=sc;best=nr;bestLane=candidateLane;}
+        candidates.push({nr,lane:candidateLane,score:sc});
       }
-      if(best==null){routeCache.set(key,null);return null;}
-      chain[chain.length-1].lane=bestLane;
-      ref=best;lane=Math.min(bestLane,lanes(graph.edges[ref>>1],ref&1)-1);
+      candidates.sort((a,b)=>b.score-a.score);
+      for(const candidate of candidates){
+        const branch=chain.map(link=>({...link}));branch.at(-1).lane=candidate.lane;
+        const result=search(candidate.nr,Math.min(candidate.lane,lanes(graph.edges[candidate.nr>>1],candidate.nr&1)-1),branch,visited);
+        if(result)return result;
+      }
+      return null;
     }
-    const result=Object.freeze(chain.map(Object.freeze));routeCache.set(key,result);return result;
+    const chain=search(first,entryLane,[],new Set([a.e]));
+    const result=chain?Object.freeze(chain.map(Object.freeze)):null;routeCache.set(key,result);return result;
   }
   function commitRoute(a){
     const chain=routeFor(a);if(!chain)return null;

@@ -22,6 +22,117 @@ const Q = 1.5;   // lượng tử gom đỉnh (m)
 
 const LV_TOL = 1.0;   // lệch cao độ mặt đường tối đa để 2 tuyến được nối (m)
 
+// A duplicate is identified by its connected source interval and legal tags.
+// In particular, two explicit one-way carriageways are never collapsed here.
+const corridorLevel = (p, ground) => p[2] ?? ground;
+function corridorProjection(line, point, ground) {
+  let best = null, before = 0;
+  for (let k = 0; k + 1 < line.pts.length; k++) {
+    const a = line.pts[k], b = line.pts[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+    if (!len) continue;
+    const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / (len * len)));
+    const x = a[0] + t * dx, z = a[1] + t * dz, y = corridorLevel(a, ground) + t * (corridorLevel(b, ground) - corridorLevel(a, ground));
+    const d = Math.hypot(x - point[0], z - point[1]);
+    if (Math.abs(y - corridorLevel(point, ground)) <= LV_TOL && (!best || d < best.d)) best = { k, t, x, z, y, d, s: before + t * len, tx: dx / len, tz: dz / len };
+    before += len;
+  }
+  return best;
+}
+function corridorLength(line) {
+  let length = 0;
+  for (let k = 1; k < line.pts.length; k++) length += Math.hypot(line.pts[k][0] - line.pts[k - 1][0], line.pts[k][1] - line.pts[k - 1][1]);
+  return length;
+}
+function corridorPoint(line, s) {
+  for (let k = 0; k + 1 < line.pts.length; k++) {
+    const a = line.pts[k], b = line.pts[k + 1], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (s <= length || k + 2 === line.pts.length) {
+      const t = length ? Math.max(0, Math.min(1, s / length)) : 0;
+      return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2]];
+    }
+    s -= length;
+  }
+  return line.pts[0];
+}
+function insertCorridorPoints(line, projections) {
+  const result = [];
+  for (let k = 0; k < line.pts.length; k++) {
+    result.push(line.pts[k]);
+    for (const p of projections.filter(p => p.k === k && p.t > 1e-8 && p.t < 1 - 1e-8).sort((a, b) => a.t - b.t)) {
+      if (Math.hypot(result.at(-1)[0] - p.x, result.at(-1)[1] - p.z) > 1e-7) result.push([p.x, p.z, line.lvl ? p.y : undefined]);
+    }
+  }
+  line.pts = result;
+}
+function normalizeCorridors(lines, ground) {
+  const samePoint = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-5 && Math.abs(corridorLevel(a, ground) - corridorLevel(b, ground)) <= LV_TOL;
+  const compatible = (a, b) => DRIVE[a.c] && a.c === b.c && !a.kind && !b.kind && !a.lvl && !b.lvl &&
+    !a.cutA && !a.cutB && !b.cutA && !b.cutB && !a.traffic?.roundabout && !b.traffic?.roundabout &&
+    Math.abs((a.hw || roadHW(a)) - (b.hw || roadHW(b))) < .5 && (!a.name || !b.name || a.name === b.name);
+  const provenance = (retained, source, first, last) => {
+    (retained.provenance ??= []).push({ ri: source.ri, osmId: source.osmId, traffic: source.traffic, from: [first.x, first.z], to: [last.x, last.z], reversed: first.s > last.s });
+    if (!retained.name && source.name) retained.name = source.name;
+  };
+  const removed = new Set();
+  const order = lines.map((line, i) => ({ line, i, length: corridorLength(line) })).sort((a, b) => b.length - a.length || a.i - b.i);
+  for (const { line: a, length: lengthA } of order) {
+    if (removed.has(a) || a.traffic?.oneway) continue;
+    for (const { line: b, length: lengthB } of order) {
+      if (a === b || removed.has(b) || lengthB > lengthA || !compatible(a, b)) continue;
+      const first = corridorProjection(a, b.pts[0], ground), last = corridorProjection(a, b.pts.at(-1), ground);
+      // Both ends must already be real connected vertices, including T splits.
+      if (!first || !last || first.d > 1e-5 || last.d > 1e-5 || !a.pts.some(p => samePoint(p, b.pts[0])) || !a.pts.some(p => samePoint(p, b.pts.at(-1)))) continue;
+      const span = Math.abs(first.s - last.s);
+      if (span < 8 || span < .85 * lengthB || span > 1.15 * lengthB) continue;
+      const bound = a.name && b.name ? 10 : 6, projections = b.pts.map(p => corridorProjection(a, p, ground));
+      if (projections.some(p => !p || p.d > bound)) continue;
+      let parallel = true;
+      for (let k = 0; k + 1 < b.pts.length && parallel; k++) {
+        const p = b.pts[k], q = b.pts[k + 1], dx = q[0] - p[0], dz = q[1] - p[1], length = Math.hypot(dx, dz);
+        if (!length) continue;
+        for (const t of [.25, .5, .75]) {
+          const hit = corridorProjection(a, [p[0] + t * dx, p[1] + t * dz, p[2]], ground);
+          if (!hit || hit.d > bound || Math.abs((dx * hit.tx + dz * hit.tz) / length) < .9) { parallel = false; break; }
+        }
+      }
+      if (!parallel) continue;
+      // Project all shared branch vertices as well as the duplicate's ends.
+      for (const other of lines) if (other !== a && other !== b && !removed.has(other)) for (let k = 0; k < other.pts.length; k++) {
+        const index = b.pts.findIndex(p => samePoint(p, other.pts[k]));
+        if (index >= 0) { const p = projections[index]; other.pts[k] = [p.x, p.z, other.lvl ? p.y : undefined]; }
+      }
+      insertCorridorPoints(a, projections); provenance(a, b, first, last); removed.add(b);
+    }
+  }
+  for (let i = lines.length - 1; i >= 0; i--) if (removed.has(lines[i])) lines.splice(i, 1);
+  // At a shared, named junction, represent a long overlapping tail once. The
+  // distinct approach and its lane/direction tags survive up to the real merge.
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const a = lines[i], b = lines[j];
+    if (!compatible(a, b) || !a.name || a.name !== b.name || a.traffic?.oneway || b.traffic?.oneway) continue;
+    for (const endA of [0, a.pts.length - 1]) for (const endB of [0, b.pts.length - 1]) {
+      if (!samePoint(a.pts[endA], b.pts[endB])) continue;
+      const length = corridorLength(b), fromEnd = d => corridorPoint(b, endB ? length - d : d);
+      let distance = 1;
+      for (; distance < length - 1; distance++) { const p = corridorProjection(a, fromEnd(distance), ground); if (!p || p.d >= 3) break; }
+      if (distance < 8 || distance >= length - 1) continue;
+      let low = distance - 1, high = distance;
+      for (let k = 0; k < 24; k++) { const mid = (low + high) * .5, p = corridorProjection(a, fromEnd(mid), ground); if (p && p.d < 3) low = mid; else high = mid; }
+      const cut = corridorProjection(a, fromEnd(low), ground), joint = corridorProjection(a, b.pts[endB], ground);
+      const at = fromEnd(low), near = fromEnd(Math.max(0, low - 1)), dx = at[0] - near[0], dz = at[1] - near[1];
+      if (!cut || !joint || Math.abs((dx * cut.tx + dz * cut.tz) / (Math.hypot(dx, dz) || 1)) < .9) continue;
+      const cutS = endB ? length - low : low, keep = []; let before = 0;
+      for (let k = 0; k < b.pts.length; k++) {
+        if (k) before += Math.hypot(b.pts[k][0] - b.pts[k - 1][0], b.pts[k][1] - b.pts[k - 1][1]);
+        if (endB ? before < cutS : before > cutS) keep.push(b.pts[k]);
+      }
+      const merge = [cut.x, cut.z, undefined];
+      b.pts = endB ? [...keep, merge] : [merge, ...keep];
+      insertCorridorPoints(a, [cut]); provenance(a, b, cut, joint);
+    }
+  }
+}
+
 export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel = 2.11, includeFootways = false, junctions = [] } = {}) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
   const R2 = (radius + margin) * (radius + margin);
@@ -69,7 +180,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
   };
   // điểm chèn: inserts[li][k] = [{t, x, z}]
   const inserts = lines.map((l) => l.pts.map(() => []));
-  const addIns = (li, k, t, x, z, y) => { if (t > 0.02 && t < 0.98) inserts[li][k].push({ t, x, z, y: lines[li].lvl ? y : undefined }); };
+  const addIns = (li, k, t, x, z, y) => { if (t > 1e-8 && t < 1 - 1e-8) inserts[li][k].push({ t, x, z, y: lines[li].lvl ? y : undefined }); };
   let lvSkip = 0;
   // --- 2. ngã ba chữ T ---
   lines.forEach((l, li) => {
@@ -125,6 +236,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
     }
     l.pts = out;
   }
+  normalizeCorridors(lines, G0);
   // --- 4. nút (khoá = ô lượng tử 1,5 m + CỤM CAO ĐỘ: 2 tuyến khác tầng có đỉnh trùng ô → 2 nút riêng) ---
   const qk = (x, z) => `${Math.round(x / Q)},${Math.round(z / Q)}`;
   // A painted signal may lie at an existing interior vertex touched by just one
@@ -166,7 +278,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       start = k;
       // bỏ đỉnh trùng liên tiếp
       const P = [pts[0]];
-      for (let i = 1; i < pts.length; i++) if (Math.hypot(pts[i][0] - P[P.length - 1][0], pts[i][1] - P[P.length - 1][1]) > 0.3) P.push(pts[i]);
+      for (let i = 1; i < pts.length; i++) if (Math.hypot(pts[i][0] - P[P.length - 1][0], pts[i][1] - P[P.length - 1][1]) > 1e-7) P.push(pts[i]);
       if (P.length < 2) continue;
       const a = nodeAt(P[0][0], P[0][1], lvOf(P[0])), b = nodeAt(P[P.length - 1][0], P[P.length - 1][1], lvOf(P[P.length - 1]));
       if (a === b) continue;
@@ -200,7 +312,7 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       const mx = (xs[0] + xs[P.length - 1]) / 2, mz = (zs[0] + zs[P.length - 1]) / 2;
       let lv = G0; if (ys) { lv = 0; for (let i = 0; i < ys.length; i++) lv += ys[i]; lv /= ys.length; }
       // hw: mặt cầu nâng (W3-F deckRoads) > lòng riêng phố (W3-A roadHW(way)) > 2,75
-      edges.push({ a, b, xs, zs, cum, L, c: l.c, hw: l.hw || roadHW(l) || 2.75, sw: sidewalkW(l), mx, mz, ri: l.ri, kind: l.kind, ys, lv, traffic: l.traffic, osmId: l.osmId, name: l.name });
+      edges.push({ a, b, xs, zs, cum, L, c: l.c, hw: l.hw || roadHW(l) || 2.75, sw: sidewalkW(l), mx, mz, ri: l.ri, kind: l.kind, ys, lv, traffic: l.traffic, osmId: l.osmId, name: l.name, ...(l.provenance ? { provenance: l.provenance } : {}) });
       nodes[a].out.push(ei * 2);       // cạnh ei theo chiều a→b
       nodes[b].out.push(ei * 2 + 1);   // chiều b→a
     }
