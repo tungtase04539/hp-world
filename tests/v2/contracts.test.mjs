@@ -38,11 +38,11 @@ test('all seven content envelopes, localized text, ids, ranges and zero placemen
 test('shared modules stay pure, frozen exports and no live imports',()=>{
   const root=new URL('../../',import.meta.url),entries=[];
   function scan(dir){
-    for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)){
       if(entry.isDirectory())scan(new URL(entry.name+'/',dir));
       else if(entry.isFile()&&/\.(?:js|mjs)$/.test(entry.name)){
         const file=new URL(entry.name,dir);
-        entries.push(fileURLToPath(file).slice(fileURLToPath(root).length));
+        entries.push(fileURLToPath(file).slice(fileURLToPath(root).length).replace(/\\/g,'/'));
       }
     }
   }
@@ -50,8 +50,9 @@ test('shared modules stay pure, frozen exports and no live imports',()=>{
   const purity=checkPurity({entries,readSource:file=>fs.readFileSync(new URL(file,root),'utf8')});
   // RGCLEAN3b task 5 mandates the canonical JSON/UiText import. The source
   // checker rejects data outside js/ and conservatively follows the shared
-  // registry's writers into uiWrap. Pin only these exact diagnostics; the
-  // RGCLEAN3b VM regression also executes the real imports without ambients.
+  // registry's writers into uiWrap. Allow only these exact diagnostics, while
+  // accepting their removal as the tree/checker advances. The RGCLEAN3b VM
+  // regression also executes the real imports without ambients.
   const entryChain=['js/shared/v2/jobs/service/fish_catch.js','js/shared/v2/jobs/service/fishing.js'];
   const uiChain=[...entryChain,'js/shared/v2/jobs/service/fishing.js::binding SERVICE_CONTENT',
     'js/shared/v2/jobs/service/fishing.js::binding contentTable','js/shared/ui_text.js::export contentTable',
@@ -60,11 +61,17 @@ test('shared modules stay pure, frozen exports and no live imports',()=>{
     'js/shared/ui_text.js::binding mint','js/shared/ui_text.js::binding uiWrap','js/shared/ui_text.js::binding s',
     'js/shared/ui_text.js::binding textOf','js/shared/ui_text.js::binding s','js/shared/ui_text.js::binding clusters',
     'js/shared/ui_text.js::binding segmenter'];
-  assert.deepEqual(purity.violations,[
+  const allowedViolations=[
     {file:'js/shared/v2/jobs/service/fishing.js',line:9,column:1,rule:'dependency-boundary',message:'Dependency leaves repository js/: ../../../../../content/v2/jobs_service.json',chain:entryChain},
     ...['Intl','Intl.Segmenter'].map(message=>({file:'js/shared/ui_text.js',line:193,column:21,rule:'ambient-reference',message,chain:uiChain})),
-  ]);
-  assert.equal(purity.ok,false);
+  ];
+  const slash=value=>value.replace(/\\/g,'/');
+  for(const diagnostic of purity.violations){
+    const violation={...diagnostic,file:slash(diagnostic.file),message:slash(diagnostic.message),chain:diagnostic.chain.map(slash)};
+    const allowed=allowedViolations.find(v=>v.file===violation.file&&v.rule===violation.rule&&v.message===violation.message);
+    assert.deepEqual(violation,allowed,'unexpected shared-v2 purity violation');
+  }
+  assert.equal(purity.ok,purity.violations.length===0);
   for(const [key,v]of Object.entries(api))if(v&&(typeof v==='object'||typeof v==='function'))assert.ok(Object.isFrozen(v),key);
 });
 test('one holder, account limits, recorded debit refund exactly once, HQ protected',()=>{

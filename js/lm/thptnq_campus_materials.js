@@ -4,6 +4,7 @@ export const CAMPUS_COLOURS = Object.freeze({
   ochre: '#f5d497', cream: '#d8ccb2', trim: '#f3eee0', green: '#386b70',
   curb: '#dfb044', tread: '#722e29', drum: '#af2833', wood: '#38251d',
   board: '#24543b', soil: '#55633b', iron: '#283b35', white: '#ffffff',
+  fascia: '#b66a4d', soffit: '#e4d7b7',
 });
 // The old street/sign texels occupy v>=2/3 and receive exactly zero added light.
 // Standard emissiveMap + facadeMats survive worker and IndexedDB hydration.
@@ -11,6 +12,11 @@ export const CAMPUS_COLOURS = Object.freeze({
 export function lightCampusAtlas(m, W, THREE) {
   const cv=document.createElement('canvas');cv.width=W;cv.height=3*W;
   const g=cv.getContext('2d');paintCampusAtlas(g,W);
+  // A separate night island lights the timber openings on both floors. Using
+  // the green diffuse slats here absorbed almost all of the warm night fill.
+  g.fillStyle='#ffe1a4';g.fillRect(.03*W,2.065*W,.37*W,.72*W);
+  g.fillStyle='#b89b63';
+  for(let i=1;i<6;i++)g.fillRect((.03+.37*i/6)*W,2.065*W,.006*W,.72*W);
   g.fillStyle='#000000';g.fillRect(0,0,W,W);
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
   m.emissiveMap=t;m.emissive.setRGB(.28,.266,.24);m.emissiveIntensity=0;
@@ -33,15 +39,18 @@ export const CAMPUS_UV = Object.freeze({
 // The old square occupies the top third without resampling. Its UV transform
 // is v'=(2+v)/3; the new yard and detail pages share its existing draw call.
 export function paintCampusAtlas(g, W) {
+  // One guard row also contains GPU Canvas2D's antialiased clip edge in the
+  // main-thread fallback. No paving stroke reaches the street's last texel.
+  g.save();g.beginPath();g.rect(0,W+1,W,2*W-1);g.clip();
   g.save();
   g.translate(0, W); g.scale(W / 32.5, W / 38.5);
-  g.fillStyle = '#cfbaa7'; g.fillRect(0, 0, 32.5, 38.5);
+  g.fillStyle = '#ddc1ac'; g.fillRect(0, 0, 32.5, 38.5);
   // Two cement motifs: inset squares and interlocking quarter-circle ribbons.
   for (let x = 0; x < 32.5; x += .5) for (let y = 0; y < 38.5; y += .5) {
     let hash=(Math.imul(Math.round(x*2)+17,73856093)^Math.imul(Math.round(y*2)+23,19349663))>>>0;
     hash=Math.imul(hash^(hash>>>13),1274126177)>>>0;
     const odd = (hash>>>8)%2;
-    g.fillStyle = ['#cfbaa7','#c8baad','#d7b9ad','#cdb49f'][hash%4]; g.fillRect(x, y, .5, .5);
+    g.fillStyle = ['#ddc1ac','#d6c1b2','#e5c0b0','#dbbba4'][hash%4]; g.fillRect(x, y, .5, .5);
     g.strokeStyle = '#938475'; g.lineWidth = .025;
     g.strokeRect(x + .012, y + .012, .476, .476);
     g.save();g.translate(x+.25,y+.25);g.rotate((hash%4)*Math.PI/2);g.translate(((hash>>>12)%3-1)*.025,((hash>>>17)%3-1)*.025);g.translate(-x-.25,-y-.25);
@@ -76,8 +85,10 @@ export function paintCampusAtlas(g, W) {
   g.fillStyle = '#163b42'; g.fillRect(dx + dw * .04, dy + dh * .025, dw * .92, dh * .15);
   g.strokeStyle = '#708d93'; g.lineWidth = Math.max(1, W * .004);
   for (let i = 1; i < 7; i++) { g.beginPath(); g.moveTo(dx + dw * i / 7, dy + dh * .025); g.lineTo(dx + dw * i / 7, dy + dh * .175); g.stroke(); }
-  g.fillStyle = CAMPUS_COLOURS.cream; g.fillRect(.44 * W, .445 * W, .56 * W, .39 * W);
-  g.strokeStyle = '#958a78'; g.lineWidth = Math.max(1, W * .0015);
+  // N116's unoccluded tiles have amber bounce; N043 supplies layout only
+  // because its attached image is AI-cleaned. Both tiers use the same paint.
+  g.fillStyle = '#947540'; g.fillRect(.44 * W, .445 * W, .56 * W, .39 * W);
+  g.strokeStyle = '#7b633d'; g.lineWidth = Math.max(1, W * .0015);
   for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo((.44 + .56 * i / 12) * W, .445 * W); g.lineTo((.44 + .56 * i / 12) * W, .835 * W); g.stroke(); }
   for (let i = 0; i <= 18; i++) { g.beginPath(); g.moveTo(.44 * W, (.445 + .39 * i / 18) * W); g.lineTo(W, (.445 + .39 * i / 18) * W); g.stroke(); }
   // White segmental archivolt: one atlas island shared by every open bay.
@@ -92,5 +103,6 @@ export function paintCampusAtlas(g, W) {
   g.fillStyle=CAMPUS_COLOURS.trim;g.fillRect(.45*W,.84*W,.54*W,.04*W);
   g.fillStyle=CAMPUS_COLOURS.ochre;g.fillRect(.47*W,.847*W,.50*W,.026*W);
   names.forEach((name, i) => { g.fillStyle = CAMPUS_COLOURS[name]; g.fillRect(i * W / names.length, .89 * W, W / names.length + 1, .11 * W); });
+  g.restore();
   g.restore();
 }

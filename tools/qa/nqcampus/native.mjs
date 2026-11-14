@@ -84,6 +84,21 @@ async function boot(version,tier,port,phone=false){
   await page.waitForFunction(()=>window.__nqMeasure?.serial>30,null,{timeout:120000});
   await page.addStyleTag({content:'body * { visibility:hidden !important; } canvas[data-nqcampus-view] { visibility:visible !important; }'});
   await page.evaluate(()=>window.__hp.renderer.domElement.setAttribute('data-nqcampus-view',''));
+  row.atlas=await page.evaluate(async()=>{
+    let atlas,shutter;__hp.scene.traverse(o=>{for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){if(m.name==='lm_sign_thptnq')atlas=m;if(m.name==='lm_nq_louvres')shutter=m;}});
+    const image=atlas.map.image,W=image.width,cv=document.createElement('canvas');cv.width=W;cv.height=image.height;
+    const g=cv.getContext('2d',{willReadFrequently:true});
+    const hash=async image=>{g.clearRect(0,0,W,cv.height);g.save();if(image instanceof ImageBitmap&&atlas.map.flipY){g.translate(0,image.height);g.scale(1,-1);}g.drawImage(image,0,0);g.restore();const bytes=g.getImageData(0,0,W,W).data;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');};
+    const street=await hash(image),emissiveStreet=await hash(atlas.emissiveMap.image);
+    const source=await (await fetch('/js/lm/thptnq.js')).text(),a=source.indexOf('  const W = lite ? 512'),b=source.indexOf('  paintCampusAtlas(g, W);',a);
+    const workerDocument={createElement(name){const cv=document.createElement(name),get=cv.getContext.bind(cv);cv.getContext=(kind,options)=>get(kind,kind==='2d'?{...options,willReadFrequently:true}:options);return cv;}};
+    const original=new Function('document','lite',source.slice(a,b)+'return cv;')(workerDocument,W===512);
+    const originalStreet=await hash(original);
+    const {paintCampusAtlas}=await import('/js/lm/thptnq_campus_materials.js');
+    paintCampusAtlas(original.getContext('2d'),W);
+    const paintedStreet=await hash(original);
+    return {width:W,height:image.height,street,originalStreet,paintedStreet,streetTexelsPreserved:paintedStreet===originalStreet,transportImage:image.constructor.name,transportFlipY:atlas.map.flipY,emissiveStreet,shutterSide:shutter?.side,emissive:atlas.emissive.toArray()};
+  });progress();
   return run;
 }
 async function freeze(run,on){await run.cdp.send('Page.setWebLifecycleState',{state:on?'frozen':'active'});}
@@ -142,6 +157,7 @@ async function deterministic(run){
     await run.page.waitForFunction(()=>__nqMeasure.frames.length>=60,null,{timeout:30000});
     const frames=await run.page.evaluate(()=>{__nqMeasure.active=false;return __nqMeasure.frames;});
     run.row.deterministic.push({bin,frames:frames.length,calls:median(frames.map(f=>f.calls)),callRange:[Math.min(...frames.map(f=>f.calls)),Math.max(...frames.map(f=>f.calls))],triangles:median(frames.map(f=>f.triangles)),triangleRange:[Math.min(...frames.map(f=>f.triangles)),Math.max(...frames.map(f=>f.triangles))],textures:median(frames.map(f=>f.textures)),cpu:{p50:quantile(frames.map(f=>f.cpu),.5),p95:quantile(frames.map(f=>f.cpu),.95)},stalls:frames.filter(f=>f.cpu>100).length});
+    if(bin==='street')await run.page.screenshot({path:path.join(E,`street-${run.row.version}-T${run.row.tier}.png`)});
   }
   run.row.textureInventory=await run.page.evaluate(()=>{
     const textures=new Map(),add=t=>{if(t?.isTexture)textures.set(t.uuid,t);};
@@ -201,7 +217,7 @@ async function acceptance(tier,base,final,attempt=0){
 }
 async function ownerShots(run){
   const dir=path.join(E,'owner');fs.mkdirSync(dir,{recursive:true});
-  const selected=cameras.views.filter(c=>/N037\.jpg|N041\.jpg|N043_|N065\.jpg/.test(c.photo));
+  const selected=cameras.views.filter(c=>/N037\.jpg|N041\.jpg|N043_|N065\.jpg|N124\.jpg/.test(c.photo));
   for(const hour of [10,21]){
     await run.page.evaluate(hour=>__hp.setTime(hour/24),hour);
     for(const cam of selected){
@@ -261,7 +277,23 @@ try{
       await run.context.close();active.delete(run);progress();
     }
   }
-  else if(preview){const run=await boot('development-preview',3,servers[0].port);await shots(run);await run.page.evaluate(()=>{__nqMeasure.active=true;__nqMeasure.frames=[];});await run.page.waitForTimeout(1000);run.row.perfSanity=await run.page.evaluate(()=>({frames:__nqMeasure.frames.length,last:__nqMeasure.frames.at(-1)}));await run.context.close();active.delete(run);}
+  else if(preview){
+    const run=await boot('development-preview',Number(process.env.NQCAMPUS_PREVIEW_TIER||3),servers[0].port);await shots(run);
+    if(process.argv.includes('--surface-probe')){
+      await view(run,cameras.views.find(c=>c.photo==='N041.jpg'));await run.page.waitForTimeout(300);
+      run.row.surfaceProbe=await run.page.evaluate(async()=>{
+        const T=await import('/lib/three.module.js'),camera=__hp._aerialCam,ray=new T.Raycaster();
+        const hits=[];for(const xy of [[.1,.1],[.4,0],[-.2,-.2]]){ray.setFromCamera(new T.Vector2(...xy),camera);const h=ray.intersectObjects(__hp.scene.children,true)[0];if(h)hits.push({name:h.object.name,material:h.object.material.name,uv:h.uv?.toArray(),point:h.point.toArray()});}
+        const changed=[];__hp.scene.traverse(o=>{if(o.material?.name==='lm_sign_thptnq'){changed.push({name:o.name,receiveShadow:o.receiveShadow});o.receiveShadow=false;}});return {hits,changed};
+      });
+      await run.page.waitForTimeout(300);await run.page.screenshot({path:path.join(E,'surface-without-received-shadow.png')});
+      await run.page.evaluate(async()=>{
+        const T=await import('/lib/three.module.js');__hp.scene.traverse(o=>{if(o.material?.name==='lm_sign_thptnq'){o.receiveShadow=true;o.material.shadowSide=T.BackSide;}if(o.isLight&&o.shadow)o.shadow.needsUpdate=true;});__hp.renderer.shadowMap.needsUpdate=true;
+      });
+      await run.page.waitForTimeout(500);await run.page.screenshot({path:path.join(E,'surface-backside-shadow.png')});
+    }
+    await run.page.evaluate(()=>{__nqMeasure.active=true;__nqMeasure.frames=[];});await run.page.waitForTimeout(1000);run.row.perfSanity=await run.page.evaluate(()=>({frames:__nqMeasure.frames.length,last:__nqMeasure.frames.at(-1)}));await run.context.close();active.delete(run);
+  }
   else{
     servers.push(await serve(path.join(E,'base-tree')));
     save('owned-servers.json',{pid:process.pid,cwd:ROOT,ports:servers.map(s=>s.port)});
