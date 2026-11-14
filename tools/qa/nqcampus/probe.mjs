@@ -28,7 +28,7 @@ export async function buildTarget() {
     const cv=createElement.call(this,type,...args);if(type!=='canvas')return cv;
     const getContext=cv.getContext,contexts=new Map();cv.nqPaintOps=[];
     cv.getContext=function(kind,...rest){if(kind!=='2d')return getContext.call(this,kind,...rest);if(contexts.has(kind))return contexts.get(kind);
-      const base=getContext.call(this,kind,...rest),proxy=new Proxy(base,{get(t,key){const value=t[key];return typeof value==='function'?(...args)=>{cv.nqPaintOps.push({method:key,args,width:t.lineWidth});return value.apply(t,args);}:value;},set(t,key,value){t[key]=value;return true;}});contexts.set(kind,proxy);return proxy;};return cv;
+      const base=getContext.call(this,kind,...rest),proxy=new Proxy(base,{get(t,key){const value=t[key];return typeof value==='function'?(...args)=>{cv.nqPaintOps.push({method:key,args,width:t.lineWidth,fillStyle:t.fillStyle,strokeStyle:t.strokeStyle});return value.apply(t,args);}:value;},set(t,key,value){t[key]=value;return true;}});contexts.set(kind,proxy);return proxy;};return cv;
   };
   try { info = mod.build(ctx.k); } finally { document.createElement=createElement;for (const [name, value] of saved) globalThis[name] = value; }
   const buffers = new Map();
@@ -136,7 +136,7 @@ export function geometryGate(built) {
   const red=c=>(c.h>=350||c.h<=25);
   assert.ok(colourHsl(built,featureOf(built,'drum')[0]).some(c=>red(c)&&c.s>=.45&&c.l>=.20&&c.l<=.65),'C9 emitted owner-only drum colour');
   assert.ok(colourHsl(built,st).some(c=>red(c)&&c.s>=.25&&c.l>=.12&&c.l<=.45),'C9 emitted owner-only tread colour');
-  const shed=featureOf(built,'shed');assert.equal(shed.length,1);const sh=bounds(built,shed[0]);assert.ok(sh.max[2]-sh.min[2]>=4&&sh.max[0]-sh.min[0]>=2);assert.ok(shed[0].corrugations>=4);
+  const shed=featureOf(built,'shed');assert.equal(shed.length,1);const sh=bounds(built,shed[0]),shedSides=[sh.max[2]-sh.min[2],sh.max[0]-sh.min[0]].sort((a,b)=>a-b);assert.ok(shedSides[0]>=2&&shedSides[1]>=4);assert.ok(shed[0].corrugations>=4);
   assert.ok(bounds(built,featureOf(built,'rear-wall')[0]).max[1]>=1.8);
   const room=featureOf(built,'classroom');
   if(room.length){assert.equal(room.length,1);assert.ok(room[0].places>=4&&room[0].boards===1&&room[0].fans>=1);assert.ok(triangles(built,room[0]).length<=(s.tier<=1?300:800));

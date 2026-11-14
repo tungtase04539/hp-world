@@ -242,4 +242,79 @@ MERGE_ADVICE: hold admission for the unresolved A4 graphics/cache and transient-
 
 Final acceptance self-review: [self_review.md](/Users/macstudio/hp-world-work/jobs-out/RGCLEAN3j/self_review.md), with 49 explicit gates. The strict A4 equivalence gate and the dependent requested GO-status provide fail; all other recorded gates pass. Machine-readable matrix: [final-acceptance-matrix.json](/Users/macstudio/hp-world-work/jobs-out/RGCLEAN3j/evidence/final-acceptance-matrix.json).
 
+## RGCLEAN3jFU — advanced noibo follow-up (Mac, 2026-11-15)
+
+The preceding sections are the original box record. The slice census now tolerates sibling cleanups merged after dispatch: every actual raw row consumes one occurrence from the frozen dispatch multiset minus the owned UBND row. Missing sibling rows are permitted; new coordinates, changed reasons, excess duplicates and the owned `js/lm/ubnd.js:204:37` row remain rejected. No row filter, coordinate normalization or baseline update is used. The existing UBND raw vi/en expression, original options, runtime, cache, geometry, registered-copy and protected-family gates are retained byte-for-byte.
+
+A new regression reproduces the eight sibling removals listed in the follow-up specification, then checks duplicate multiplicity, shifted coordinates and reintroduced ownership. It fails with the original equality comparator and is included in the Mac gates. The previously disclosed `tests/lm/nx122_ubnd.test.mjs:583` import-count oracle remains `6`; this follow-up does not edit it.
+
+Follow-up validation and selector evidence are recorded in `/Users/macstudio/hp-world-work/jobs-out/RGCLEAN3jFU/`. The spec's `tests/build_pages.test.mjs` does not exist in this tree; its actual location is `tests/pages/build_pages.test.mjs`. The existing build tool resolves preinstalled esbuild 0.28.2 through `tools/qa/package.json`. Real-GPU owner frames are skipped for this GPU=0 test-only change, which changes no rendered pixels.
+
+- Task 1: `timeout 900s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/pages/rgclean3j_slice.test.mjs tests/lm/nx122_ubnd.test.mjs tests/a10_lm_night.test.mjs` exits 1: **20 pass / 1 fail / 0 skip**. All ten slice cases and all five NX122 cases pass. The A10 geometry snapshot case fails identically on pinned base and candidate: all six case outcomes and structured assertion payloads match, including the roseWindow/spire hashes. It is **base/env**, not a new functional failure. See `evidence/task1.log` and `evidence/a10-comparison.json` under the follow-up evidence root.
+- Plain Node: `timeout 900s node --test --test-concurrency=1 tests/pages/rgclean3j_slice.test.mjs tests/lm/nx122_ubnd.test.mjs` exits 0: **15 pass / 0 fail / 0 skip**. The existing first-statement register and dynamic repository imports are preserved. See `evidence/plain-owned.log`.
+- New fails-on-base regression: the identical new callback fails against the comparator read from the pinned base file and passes against the candidate comparator (**0/1** then **1/0**). The frozen rows are verified identical; this is a comparator replay, not a claim to have rerun the entire repository on a reconstructed base checkout. See `evidence/compare-oracle.mjs`, `evidence/pinned-regression-red.log` and `evidence/pinned-regression-green.log`.
+- Task 4: the exact requested path exits 1 because the test file is absent. The corrected command, `timeout 1200s node --import ./tests/net/register.mjs --test tests/pages/build_pages.test.mjs`, runs with esbuild and exits 1: **32 pass / 2 fail / 0 skip**. Both failures stem from the existing fifteen shipped source-context findings: the clean-plan assertion expects none, and the dry-run deploy fixture receives build refusal exit 1 before its expected exit 2. Both failing cases reproduce with pinned-base test bytes and unchanged production inputs; all fifteen plan rows, dry-run finding rows and exit assertions match (**base/env**, inherited findings). The latter uses `tests/pages/stub_wrangler.mjs`; no account lookup or deployment occurs. See `evidence/build-pages-requested.log`, `evidence/build-pages-actual.log` and `evidence/build-pages-comparison.json`.
+- Required selector: `timeout 5400s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 00e06b71953a2939f7d11bb7ba3c6d4c808a51f7 --run` exits 1. Selection is **68/1841, full=no**; one Darwin-quarantined file leaves 67 executed files. The tool waited 1,200,004 ms for the Mac test slot, then used its built-in overflow behavior. No full suite was run. All ten RGCLEAN3j cases pass in this selected run. Existing browser-driven selections were retained in their existing headless configuration, with existing skips recorded by the selector; no optional real-GPU owner frames or GPU/performance certification were attempted.
+
+```text
+TEST_SELECT pass=993 fail=17 files=67 ms=563034 skip=18
+```
+
+All 17 selected failures reproduce with pinned-base test bytes at their original module URLs and unchanged production inputs. Complete failed-case messages match after undoing only the spec reporter's display indentation/trailing whitespace; no source coordinates or reasons are removed. They are **base/env**, not new failures from this follow-up:
+
+| Selected file | Failed cases | Inherited cause / comparison receipt |
+| --- | ---: | --- |
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 4 | Linux `prctl` unavailable; `evidence/nx86-comparison.json` |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 | Linux-only supervisor; `evidence/nx07-comparison.json` |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | Linux-only supervisor/startup fixture; `evidence/nx75-comparison.json` |
+| `tests/pages/build_pages.test.mjs` | 2 | The same fifteen shipped findings; `evidence/build-pages-comparison.json` |
+| `tests/pages/rgclean3b_slice.test.mjs` | 2 | Frozen whole-tree count and missing historical fixture blob; `evidence/sibling-pages-comparison.json` |
+| `tests/pages/rgclean3c_slice.test.mjs` | 1 | Frozen whole-tree count; `evidence/sibling-pages-comparison.json` |
+| `tests/pages/rgclean3n_slice.test.mjs` | 2 | Frozen whole-tree multisets; `evidence/sibling-pages-comparison.json` |
+
+`TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is the selector's separate base/env file quarantine for its `/proc`-dependent detached-child cleanup; Linux CI reruns it. The selector's `skip=18` field is retained verbatim. No skip was added to the owned tests. Raw selector output and the aggregate comparison are in `evidence/test-select.stdout.log`, `evidence/test-select.stderr.log` and `evidence/selected-comparison.json`.
+
+Scope: only `tests/pages/rgclean3j_slice.test.mjs` and this report change. No source, baseline, KNOWLEDGE, manifest, count fixture or other oracle is edited. Incidental: none. In particular, the previously disclosed NX122 4-to-6 import-count update is left untouched and passes in both plain and preloaded runs. The follow-up is committed locally on `mac/RGCLEAN3jFU` with the Vietnamese message `Sửa kiểm thử RGCLEAN3j khi noibo tiến thêm`; no push, deploy, install, fetch, child agent, credential read or manual process signal is performed. Identical report copies are saved as `RGCLEAN3j_REPORT.md` and `RGCLEAN3jFU_REPORT.md` in the follow-up evidence root.
+
+The original box status below is preserved verbatim. Successful follow-up gates do not establish the original A4 graphics/cache evidence or authorize replacing its historical status with GO.
+
 STATUS: NO-GO: A4 strict replay/cache equivalence remains unproved for selected graphics and transient cases
+
+## RGCLEAN3jFUFU — sibling-tolerant shared-kit pin (Mac, 2026-11-15)
+
+The shared-kit landmark-label pin now accepts sibling-added keys such as CENTRALSTRIP's `fuel`. Frozen per-key SHA-256 values preserve the exact vi/en strings of all 12 dispatch entries, including `ubnd`; registration through `contentTable`/`contentText` and `scanContentPairs` remain required. The four kit/school source hashes remain unchanged. Removing only `fuel` from a copy of the current table reproduces the original frozen whole-file hash, establishing the dispatch entries without using Git ancestry.
+
+The shared-kit case adds regression controls for a valid extra sibling pair, changes to either language of every dispatch entry, every dispatch-key deletion, and incomplete or placeholder-mismatched sibling pairs. The historical box STATUS line above is untouched. Follow-up evidence and the final status are recorded under `/Users/macstudio/hp-world-work/jobs-out/RGCLEAN3jFUFU/`.
+
+Validation:
+
+- Required Task 1 command: `timeout 900s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/pages/rgclean3j_slice.test.mjs tests/lm/nx122_ubnd.test.mjs` — **15 pass / 0 fail / 0 skip**, exit 0. Before the change, the same command produced 14 pass / 1 fail at the landmark-label whole-file hash. Logs: `evidence/task1-before.log`, `evidence/task1-after.log`.
+- Plain Node: `timeout 900s node --test --test-concurrency=1 tests/pages/rgclean3j_slice.test.mjs tests/lm/nx122_ubnd.test.mjs` — **15 pass / 0 fail / 0 skip**, exit 0. The first-statement register and dynamic repository imports remain intact. Log: `evidence/plain-after.log`.
+- New fails-on-base regression: the exact final shared-kit callback is replayed with the pinned-base literal map and original assertion loop substituted for the landmark guard. It fails **0 pass / 1 fail** at the old whole-file hash; the candidate callback passes **1 pass / 0 fail**. All new controls run inside the existing case, retaining the 15-case required gate. This is an assertion replay, not a full reconstructed-base suite. Evidence: `evidence/replay-base-pin.mjs`, `evidence/new-regression-base.log`, `evidence/new-regression-after.log`.
+- `git diff --check` passes. The dispatch reconstruction, all 12 frozen pair hashes, four unchanged source pins and exact preservation of the original report prefix are verified in `evidence/preconditions.json` and `evidence/scope-audit.json`; gate totals and the tested-source hash are in `evidence/gate-results.json`.
+
+The required selector ran against the supplied pinned base under `timeout 5400s`, selected **72/1854 files, full=false**, waited 358,965 ms for a Mac-wide slot, then executed 71 files after the existing Darwin quarantine. All ten owned slice cases pass in that run. The selector retained its existing group/preload settings and test fixtures; no full suite or optional GPU certification gate was run.
+
+```text
+TEST_SELECT pass=1031 fail=18 files=71 ms=543791 skip=18
+```
+
+All 18 failures reproduce in the pinned-base read view: only the two changed paths are replaced with saved base bytes, at their original module URLs; all other tracked files already match that base. Failure messages, assertion values, source coordinates and repository frames match. Three NX86 traces differ only in Node internal asynchronous close frames, and one missing-blob error differs only in the spawned-child PID; the raw differences are retained in `evidence/selected-comparison.json`. No test assertion was relaxed to classify these inherited failures as **base/env**.
+
+| Selected file | Failures | Inherited cause |
+| --- | ---: | --- |
+| `tests/nx86_mackit_negative_fixture.test.mjs` | 4 | Linux `prctl` is unavailable on macOS |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 | Linux-only supervisor |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | Linux-only supervisor and startup fixture |
+| `tests/pages/build_pages.test.mjs` | 2 | Existing shipped source-context findings; deployment test uses its existing stub |
+| `tests/pages/rgclean3b_slice.test.mjs` | 2 | Stale whole-tree count and missing historical fixture blob |
+| `tests/pages/rgclean3c_slice.test.mjs` | 1 | Stale whole-tree count |
+| `tests/pages/rgclean3n_slice.test.mjs` | 3 | Stale whole-tree multisets and authored-catalogue count |
+
+Raw selector logs are `evidence/test-select.stdout.log` and `evidence/test-select.stderr.log`; base replays are `evidence/base-nx86.log`, `evidence/base-v2.log` and `evidence/base-pages.log`. `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is the existing `/proc` cleanup quarantine (**base/env**, rerun by Linux CI). The literal selector `skip=18` is preserved separately from that quarantined file.
+
+Scope: only `tests/pages/rgclean3j_slice.test.mjs` and `docs/RGCLEAN3j_REPORT.md`. Incidental: none. Test oracles outside WRITE_SET updated: none. The local job branch is `mac/RGCLEAN3jFUFU`; the Vietnamese commit message is `Cho phép nhãn địa danh bổ sung trong kiểm thử RGCLEAN3j`. No push, deployment, install, fetch, child agent, credential read or manual process signal was performed. Identical report copies are saved in the job output directory as `RGCLEAN3j_REPORT.md` and `RGCLEAN3jFUFU_REPORT.md`.
+
+The final status applies to this sibling-tolerant pin follow-up. The original box STATUS line remains above, byte-for-byte.
+
+STATUS: GO
