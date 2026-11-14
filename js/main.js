@@ -11,7 +11,7 @@ import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXT
 import { IS_MOBILE, IS_IOS, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
-import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js';
+import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import { seatFromPose } from './ui/bench.js';
 import { outfitById } from './shared/roleplay.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
@@ -794,7 +794,7 @@ function updateMounted(dt, time) {
 // (không có → mặt đất dưới chân, giữ tầng cầu nâng đang đứng).
 let _poseActive = false, _poseOwnY = false;
 function applyPose(p) {
-  _poseOwnY = Number.isFinite(p.y);
+  _poseOwnY = Number.isFinite(p.y); const ground = surfaceY(p.x, p.z, p.y + .86);
   const y = Number.isFinite(p.y) ? p.y : surfaceY(p.x, p.z, pState.pos.y);
   pState.pos.set(p.x, y, p.z);
   pState.vy = 0;
@@ -803,7 +803,7 @@ function applyPose(p) {
   player.group.rotation.x = p.pitch || 0;
   player.group.rotation.z = p.lean || 0;
   player.group.position.copy(pState.pos);
-  player.sit(!!p.sit);
+  player.sit(!!p.sit, seatFromPose(p, ground));
   player.ride?.(!!p.riding, { passenger: true });
   pState.sit = !!p.sit;
   _poseActive = true;
@@ -1598,6 +1598,27 @@ window.__hp.horizonCity = horizonCity;
 installGfxPerf({ renderer, scene, hooks: gamehooks, hp: window.__hp });
 _gfx.install({ renderer, scene, camera, composer, scenePass, finalPass, hp: window.__hp });
 if (qaAllowed()) {
+  let seatMealCleanup = null, seatTeaQuest;
+  window.__hp.seatQA = Object.freeze({
+    async sit(k = 0) {
+      const bench = await import('./ui/bench.js');
+      if (k === null) { bench.standUp(gameCtx); clearPose(); return true; }
+      const { BENCHES } = await import('./shared/benches.js');
+      bench.init(gameCtx);
+      const ok = await bench.sitAt(gameCtx, BENCHES.findIndex(b => b.id === 'opera-tea'), k);
+      const pose = gamehooks.pose(gameCtx); if (ok && pose) applyPose(pose);
+      return !!ok;
+    },
+    async breakfast(on = true) {
+      seatMealCleanup?.(); seatMealCleanup = null;
+      if (on) seatMealCleanup = (await import('./ui/story30_breakfast.js')).breakfast(gameCtx);
+    },
+    async tea(on = true) {
+      gameCtx.tourTea?.dispose();
+      if (on) { seatTeaQuest ??= gameCtx.tourQuest; gameCtx.tourQuest = 'story.6.3'; (await import('./ui/tour_tea.js')).serveTourTea(gameCtx); }
+      else { gameCtx.tourQuest = seatTeaQuest; seatTeaQuest = undefined; }
+    },
+  });
   Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
   window.__hp.camYaw = () => cam.yaw;
   window.__hp.camDist = () => cam.dist;

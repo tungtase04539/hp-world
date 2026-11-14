@@ -1,0 +1,24 @@
+{
+  "base": "00036700e5439aed2ef8876b65ddf0bece96363b",
+  "tableId": "opera-tea",
+  "source": "Native raycast of pinned benches and world footSurfaceY",
+  "tableGround": 2,
+  "tableTop": 2.599999904632572,
+  "playerStoolTop": 2.4200000762939453,
+  "linhStoolTop": 2.4200000762939453,
+  "playerFootSurface": 2.25,
+  "linhFootSurface": 2.25,
+  "actorGround": 2.25,
+  "playerSeat": {
+    "x": 18.353933873230872,
+    "z": 69.01764239610999,
+    "y": 1.56,
+    "yaw": -2.1066018366025516
+  },
+  "linhSeat": {
+    "x": 16.84606612676913,
+    "z": 68.12235760389,
+    "y": 1.56,
+    "yaw": -5.248194490192345
+  }
+}
