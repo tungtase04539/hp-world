@@ -2738,6 +2738,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     4cf15add8" (SHA đầu NHÁNH, không phải commit gộp) rồi sửa tại chỗ (xoá dòng + nối dòng c41b09af6). Prompt advreview chỉ nói "append", không cấm sửa.
     Sửa: advreview.mjs thêm luật APPEND-ONLY + SHA = git rev-parse --short noibo ngay sau gộp; sai thì NỐI dòng sửa. Tự phát hiện: Monitor nhận một loạt
     dòng giờ cũ cùng lúc ⇒ kiểm wc -l/dòng cuối final_gate.log và grep dòng gộp vừa thấy.
+129. **15/11 06:46: RGCLEAN2b kẹt contract "ASSETS_SHA = P0" sau khi NQOE3F ghim đúng rel1 9073cf7f** — đặc tả viết trước khi đổi ghim chép cứng SHA
+    cũ + đính kèm ảnh chụp kho (RGCLEAN-assets, 2798 mục). Luật: khi một việc đổi ASSETS_SHA trong noibo, grep ngay mọi đặc tả còn trong hàng tìm SHA cũ
+    và làm mới ảnh chụp: thư mục mới, LIÊN KẾT CỨNG gói cũ (ổ đầy) + git pack-objects từ `rev-list --objects <mới> --not <cũ>`; kiểm cô lập bằng
+    GIT_OBJECT_DIRECTORY + bare rỗng (ls-tree -r số mục, cat-file --batch-check thiếu 0); cập nhật snapshot/verification/SHA256SUMS + MAC_ATTACH.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
