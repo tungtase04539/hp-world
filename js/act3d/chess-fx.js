@@ -8,7 +8,6 @@ import { contentTable, contentText, uiPlain } from '../shared/ui_text.js';
 const WORDS = contentTable(EFFECT_WORDS, 'content/act3d/effect_words.json');
 let restoreTimer=null;
 const particleGeo=new THREE.PlaneGeometry(1,1),wordGeo=new THREE.PlaneGeometry(1,1),tubeGeo=new THREE.CylinderGeometry(.011,.011,.06,12,1,true);
-// An inset cream floor shares the wall draw; the rim remains visibly open.
 const tubeFloor=new THREE.CircleGeometry(.0105,12).rotateX(-Math.PI/2).translate(0,.027,0),tubeVertices=tubeGeo.attributes.position.count;
 for(const name of ['position','normal','uv']){const a=tubeGeo.attributes[name],b=tubeFloor.attributes[name],data=new Float32Array(a.array.length+b.array.length);data.set(a.array);data.set(b.array,a.array.length);if(name==='uv')for(let i=a.array.length;i<data.length;i+=2){data[i]=.5;data[i+1]=.99;}tubeGeo.setAttribute(name,new THREE.BufferAttribute(data,a.itemSize));}
 tubeGeo.setIndex([...tubeGeo.index.array,...Array.from(tubeFloor.index.array,i=>i+tubeVertices)]);tubeFloor.dispose();
@@ -20,7 +19,6 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
   const dust=new THREE.InstancedMesh(particleGeo,dustMat,16),paper=new THREE.InstancedMesh(paperGeometry,paperMat,120);dust.frustumCulled=paper.frustumCulled=false;dust.visible=paper.visible=false;if(tier>0)root.add(dust,paper);
   const tubeMat=new THREE.MeshStandardMaterial({map:tubeTexture(),roughness:.88}),tubes=new THREE.InstancedMesh(tubeGeo,tubeMat,2);tubes.visible=false;tubes.frustumCulled=false;if(tier>0)root.add(tubes);
   const wipe={value:1},wordMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,depthTest:false,toneMapped:false,fog:false,alphaTest:.02,side:THREE.DoubleSide,forceSinglePass:true}),bannerMat=wordMat.clone();
-  // Plates render after post: neither world exposure nor AO from objects behind them applies.
   const stableInk=s=>{s.fragmentShader=s.fragmentShader.replace('outgoingLight *= HP_UNLIT_K;','');};bannerMat.onBeforeCompile=stableInk;bannerMat.customProgramCacheKey=()=> 'board-banner-ink';
   wordMat.onBeforeCompile=s=>{stableInk(s);s.uniforms.boardWipe=wipe;s.fragmentShader='uniform float boardWipe;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\nif(vMapUv.x>boardWipe)discard;\n#endif');};wordMat.customProgramCacheKey=()=> 'board-word-wipe:'+tier;
   const word=new THREE.Mesh(wordGeo,wordMat),banner=new THREE.Mesh(wordGeo,bannerMat);word.renderOrder=banner.renderOrder=8;word.layers.set(30);banner.layers.set(30);word.visible=banner.visible=false;if(tier>0)root.add(word,banner);

@@ -66,7 +66,7 @@ function carved(ctx, draw, px) {
   ctx.restore();
 }
 
-// Stone table top with the carved xiangqi grid. w:h = 1.2:0.95 (whole table top), board centred.
+// Xiangqi grid centred on a 1.2 × .95 m stone tabletop.
 export function drawXiangqiBoard(ctx, w, opts = {}) {
   const h = Math.round(w * .95 / 1.2), m = w / 1.2; // px per metre
   granite(ctx, w, h, 11, opts.stone || '#B9B4A4');
@@ -87,7 +87,7 @@ export function drawXiangqiBoard(ctx, w, opts = {}) {
   return { h, pitchPx: p, origin: [gx, gy] };
 }
 
-// Folding wooden chess board (0.66 m square with border), drawn square.
+// Folding chess board: .66 m square with border.
 export function drawChessBoard(ctx, s) {
   const b = s * .03 / .66, q = (s - 2 * b) / 8, r = rng(5);
   ctx.fillStyle = '#5A3420'; ctx.fillRect(0, 0, s, s);
@@ -100,7 +100,7 @@ export function drawChessBoard(ctx, s) {
   for (let i = 0; i < 8; i++) { ctx.fillText('abcdefgh'[i], b + q * (i + .5), s - b / 2); ctx.fillText(String(8 - i), b / 2, b + q * (i + .5)); }
 }
 
-// Board marks, drawn as decals (transparent canvas, MeshBasicMaterial, depthWrite false, y + 1 mm).
+// Board marks: transparent decals, depthWrite false, y + 1 mm.
 // theme: 'day'|'night'. kind: 'select'|'legal'|'capture'|'last-from'|'last-to'|'check'
 export const MARK_COLORS = { day: { select: '#CF2B1B', legal: '#1B7A80', capture: '#CF2B1B', last: '#F6B93B', check: '#B3261E', halo: '#FFF6E6' }, night: { select: '#FFB347', legal: '#3DD6C6', capture: '#FFB347', last: '#FFD27A', check: '#FF5A4D', halo: '#0E1B2A' } };
 export function drawMark(ctx, s, kind, theme = 'day', disc = false) {
@@ -115,8 +115,8 @@ export function drawMark(ctx, s, kind, theme = 'day', disc = false) {
   else if (kind === 'check') ring(s * .45, s * (disc?.09:.07), C.check);
 }
 
-// Calligraphy-style banner word for effects (UiText: "Chiếu!", "Chiếu bí!", "Thắng!", "Thua").
-// style: 'check' (red ink on paper slip) | 'win' (gold banner) | 'lose' (muted slip) | 'draw'. Returns canvas.
+// UiText effect word on a paper slip; returns canvas.
+// style: check, win, lose or draw.
 export function drawEffectWord(t, style, scale = 1) {
   const cv = document.createElement('canvas'), W = Math.round(512 * scale), H = Math.round(200 * scale); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
