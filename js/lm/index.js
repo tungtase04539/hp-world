@@ -293,6 +293,7 @@ export async function buildProcLandmarks(scene, deps) {
       world.lmMasses.push({key:e.target.key,ring:t.ring,h:Math.max(...t.rows.map(r=>r.y))-(deps.LAND_H??2),proc:true});
     }
     if(p.seats?.length)(state.seats||(state.seats={}))[e.name]=p.seats;
+    if(e.mod.camSlabs?.length)(world.camSlabs||(world.camSlabs=[])).push(...e.mod.camSlabs);
     for (const {ring,h} of p.solids) {
       deps.lmSolid(ring,e.target.key);const q=deps.lmSolids?.[deps.lmSolids.length-1];if(q)q.proc=true;
       world.lmMasses.push({key:e.target.key,ring,h,proc:true});

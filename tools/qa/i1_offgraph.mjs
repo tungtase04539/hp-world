@@ -30,7 +30,7 @@ export const OFF_GRAPH_ALLOWED_EDITS=Object.freeze(['js/v2/registry.js','js/shar
 const pins=Object.freeze({
   'js/phone/apps.js':'108af0ff701bd6ea88769324a11249621621ee6d318c8a2e155ed3cf559e8aed',
   'js/phone/v2_apps.js':'95bcd8a8b4df912eeb09f26d0904f473d173124f2e9fbcb6f32fbf1cbfa9d3b9',
-  'js/lm/index.js':'58ad95c030b1fb6c2caba0d54745e01f964339a3ece73e2075dc7ecd9098af34',
+  'js/lm/index.js':'79e8955acd215a2272abc56ea7d8d4e248a2b235c7065f8ef58dca9fd2605896',
   'js/lm/registry.js':'09fa3271ebace8fe963f017cebdf04f141168a8e3f3e5019ac816e5b805c8304',
   'js/lm/idle_build.js':'da85492bbf0adfe27b4eb9236ca4c0a036b4f96a0b4d7f75d56f432143e42dcb',
 });

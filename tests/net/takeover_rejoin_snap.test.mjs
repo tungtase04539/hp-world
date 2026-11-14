@@ -192,7 +192,7 @@ async function makeHarness() {
   const { createNet } = await import('../../js/net/net.js');
   const net = createNet({
     cfg: { ws: 'ws://127.0.0.1:1/ws', http: 'http://127.0.0.1:1', origin: 'http://test.local', label: 'localhost', untrusted: false },
-    ui: { toast: (txt) => toasts.push(txt), banner() {}, isAnyModalOpen: () => false },
+    ui: { toast: (txt) => toasts.push(txt), notice() {}, isAnyModalOpen: () => false },
     i18n: { t: (k) => k, tf: (k) => k, onLangChange: () => {} },
     input: { input: { forward: 0, right: 0, run: false, isTouch: false }, releaseKeys() {}, onChatKey() {} },
     audioGesture() {},

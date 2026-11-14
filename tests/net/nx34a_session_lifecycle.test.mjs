@@ -68,7 +68,7 @@ for(const [kind,file,regex]of contracts)test(`NX34a ${kind}: ${file} :: ${regex.
 
 const commands={
   registration:[],identityOptions:[],exchangeIdentity:['fabricated-identity',{},true],
-  guest:['Resident','','18+'],setAgeBand:['18+'],requestDeletion:[],recover:['fabricated-recovery'],
+  guest:['Resident','','18+'],setAgeBand:['18+'],setAgeGroup:['18+'],requestDeletion:[],recover:['fabricated-recovery'],
   authOptions:[],googleLink:['fabricated-identity'],googleLogin:['fabricated-identity'],googleUnlink:[],
   rotateRecovery:[],importBadges:[{}],badges:[],refresh:[],ensureAccess:[],accessToken:[],join:[1],
 };

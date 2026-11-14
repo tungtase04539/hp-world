@@ -416,8 +416,8 @@
           "calls": 11
         }
       ],
-      "downloadBytes": 235909,
-      "sha256": "d62ae9dfd6f9b209b2444ab8e4ef1dfa596a81959bb20144626dd0202e2bbd4a",
+      "downloadBytes": 235527,
+      "sha256": "958de05d2150d1310d00279fb44da8358f5bf645264ded32c6019d3cd86cf049",
       "buildings": 239,
       "props": 197
     },
@@ -986,33 +986,33 @@
       "x": -2,
       "z": 3,
       "file": "-2_3.json.gz",
-      "triangles": 25438,
-      "bytes": 1449386,
+      "triangles": 25512,
+      "bytes": 1455306,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 18766,
-          "bytes": 1443882,
+          "triangles": 18840,
+          "bytes": 1449802,
           "calls": 9
         },
         {
-          "triangles": 20192,
-          "bytes": 1445162,
+          "triangles": 20266,
+          "bytes": 1451082,
           "calls": 9
         },
         {
-          "triangles": 23054,
-          "bytes": 1447466,
+          "triangles": 23128,
+          "bytes": 1453386,
           "calls": 9
         },
         {
-          "triangles": 25438,
-          "bytes": 1449386,
+          "triangles": 25512,
+          "bytes": 1455306,
           "calls": 9
         }
       ],
-      "downloadBytes": 434703,
-      "sha256": "6e3c9a4b7abcffc235fa3dcf9346dbe95fd8af9d591df88c09b18181f5a8afcf",
+      "downloadBytes": 436906,
+      "sha256": "6f9355ce523398ee68ea234dc2568b99c0f642ed406000a0ef89166f6014fb37",
       "buildings": 631,
       "props": 54
     },
@@ -1126,33 +1126,33 @@
       "x": -1,
       "z": 3,
       "file": "-1_3.json.gz",
-      "triangles": 27985,
-      "bytes": 1168062,
+      "triangles": 28141,
+      "bytes": 1180542,
       "calls": 7,
       "tierCosts": [
         {
-          "triangles": 16281,
-          "bytes": 1158398,
+          "triangles": 16437,
+          "bytes": 1170878,
           "calls": 7
         },
         {
-          "triangles": 18905,
-          "bytes": 1160766,
+          "triangles": 19061,
+          "bytes": 1173246,
           "calls": 7
         },
         {
-          "triangles": 23291,
-          "bytes": 1164350,
+          "triangles": 23447,
+          "bytes": 1176830,
           "calls": 7
         },
         {
-          "triangles": 27985,
-          "bytes": 1168062,
+          "triangles": 28141,
+          "bytes": 1180542,
           "calls": 7
         }
       ],
-      "downloadBytes": 358947,
-      "sha256": "f7283a3e41a8b7015f69c0958afe4f5be092572b31646bd4752d330569e111e3",
+      "downloadBytes": 363471,
+      "sha256": "ef9807f3f4e73ad183d04fa6b3c261413aa7e86ce7dd40ef6f6a1fd13446f4ec",
       "buildings": 590,
       "props": 94
     },
@@ -1431,8 +1431,8 @@
           "calls": 2
         }
       ],
-      "downloadBytes": 30879,
-      "sha256": "7e6297729e78b53dd1d685d3fc5fe3f4e9aa0607f291554b624f11f77d5442e5",
+      "downloadBytes": 30923,
+      "sha256": "a01e5c5443f42f5b5d5b058a8ec8c10f070722465c1983cdb4dbb70b25242735",
       "buildings": 3,
       "props": 0
     },
@@ -1641,8 +1641,8 @@
           "calls": 6
         }
       ],
-      "downloadBytes": 28326,
-      "sha256": "f20fc4206ad6321e0dc1078a406c65afe7061fb6e89f315243b6cf91d13faad3",
+      "downloadBytes": 30031,
+      "sha256": "f8ca2bc3afdccdb57e9a79bf53ed75020b0855cedbe5a887872ae423356afe07",
       "buildings": 1,
       "props": 3
     },
@@ -1676,8 +1676,8 @@
           "calls": 11
         }
       ],
-      "downloadBytes": 81256,
-      "sha256": "c879bfa64bee4da63405e5de36e5beae474ad8e7495add3e6599254ff9769f3d",
+      "downloadBytes": 81000,
+      "sha256": "71d7fbe9f95984a506832b440291a5c63af52e8320592532b72297a0d0cb7c10",
       "buildings": 80,
       "props": 259
     },
@@ -1956,8 +1956,8 @@
           "calls": 11
         }
       ],
-      "downloadBytes": 519947,
-      "sha256": "4688fecc0564f77995297546e94cb01d8ea29f5135aa6798e64bff3b7d28e862",
+      "downloadBytes": 520356,
+      "sha256": "c93405c7cb693aa26f97be7ae5ba2363148288dd810719bec58a669644b10f5a",
       "buildings": 794,
       "props": 293
     },
@@ -1991,8 +1991,8 @@
           "calls": 11
         }
       ],
-      "downloadBytes": 500581,
-      "sha256": "4bf84d1d99e42363f5f2d7f26ce5b77506265b13629d3da3fec261bad47f5765",
+      "downloadBytes": 497958,
+      "sha256": "f194cadcd99749836e758815dbde14ec9b4f43522e4c7337b64a52de58dbc6c7",
       "buildings": 425,
       "props": 522
     },
@@ -2026,8 +2026,8 @@
           "calls": 9
         }
       ],
-      "downloadBytes": 696900,
-      "sha256": "b86705c4332847c70fee406817c9df421ca5910af2ff317d897776f1b22f0f71",
+      "downloadBytes": 691218,
+      "sha256": "7b2ecac889f973694b645d23639f384df27c728cb70c54b853cef78af746eb7a",
       "buildings": 641,
       "props": 248
     },

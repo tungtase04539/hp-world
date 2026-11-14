@@ -79,11 +79,11 @@ test('RSURF deck top samples the emitted road top and dense points',async()=>{
 
 test('RSURF unsupported viaduct and layer 2 close only touched cells; supported decks emit',async()=>{
   required('ringSurfaceCell');const r=await m.ringSurfaceCell({key:fixture.viaduct.key,r0:fixture});
-  assert.equal(r.cell,null);assert.ok(r.unsupported.some(e=>e.wayId===fixture.viaduct.wayId&&/viaduct/.test(e.reason)));
+  assert.ok(r.cell);assert.deepEqual(r.unsupported,[]);assert.ok(r.diagnostics.decks.some(e=>e.wayId===fixture.viaduct.wayId&&e.kind==='elevated'));
   const synthetic=(edge)=>({roads:{roads:[],alleys:[],areas:[]},water:{polygons:[]},features:{landuse:[],poi:[]},graph:{edges:[edge]}});
-  for(const [edge,reason]of [
-    [{w:9001,br:'yes',layer:2,c:'r',pts:[[-6100,4600],[-6000,4700]]},/layer/]
-  ]){const got=await m.ringSurfaceCell({key:'-14,10',r0:synthetic(edge)});assert.equal(got.cell,null);assert.ok(got.unsupported.some(e=>e.wayId===edge.w&&reason.test(e.reason)));const far=await m.ringSurfaceCell({key:'10,10',r0:synthetic(edge)});assert.ok(far.cell);assert.deepEqual(far.unsupported,[]);}
+  for(const edge of [
+    {w:9001,br:'yes',layer:2,c:'r',pts:[[-6100,4600],[-6000,4700]]}
+  ]){const got=await m.ringSurfaceCell({key:'-14,10',r0:synthetic(edge)});assert.ok(got.cell);assert.deepEqual(got.unsupported,[]);assert.ok(got.diagnostics.decks.some(e=>e.wayId===edge.w&&e.kind==='elevated'));const far=await m.ringSurfaceCell({key:'10,10',r0:synthetic(edge)});assert.ok(far.cell);assert.deepEqual(far.unsupported,[]);}
   const supported=await m.ringSurfaceCell({key:'-14,10',r0:synthetic({w:9002,br:'yes',layer:1,c:'h4',pts:[[-6100,4600],[-6096,4601]]})});
   assert.ok(supported.cell?.meshes.roads);assert.deepEqual(supported.unsupported,[]);assert.ok(Number.isFinite(m.sampleSurfaceY(supported.cell,-6098,4600.5,{kind:'deck'})));
   const collapsed=await m.ringSurfaceCell({key:'-14,10',r0:synthetic({w:9004,br:'yes',layer:1,c:'r',pts:[[-6100,4600],[-6100,4600]]})});

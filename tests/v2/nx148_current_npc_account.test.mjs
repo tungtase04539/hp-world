@@ -152,7 +152,7 @@ test('NX148 A to B during a queued claim cancels A and a replacement drains only
 for (const loss of ['online', 'flag', 'abort', 'dispose', 'outer owner']) {
   test('NX148 queued durable claim is cancelled after ' + loss + ' loss', async t => {
     const controller = new AbortController(); let owner = true;
-    const f = await session({ signal: controller.signal, current: () => owner });
+    const f = await session({ signal: controller.signal, current: () => owner }); if (loss === 'online') f.game.v2 = { search: '?v2=0' };
     t.after(() => f.integrated.dispose());
     f.origin.choose('sinh_vien'); f.done(); await settle();
     assert.equal(f.solo.claimQuest(favour).ok, true);
@@ -195,7 +195,7 @@ test('NX148 NPC facade state, refresh and previously subscribed callbacks stop a
 
 test('NX148 cached async startup cannot publish after online transition; the same game can build a replacement', async t => {
   const storage = disk(), registry = createV2Registry().init({ v2: { buildFlag: true } });
-  const game = { net: { online: false, hudIdentity: () => ({ playerId: 'A' }) }, pState: { pos: { x: 0, z: 0 } } };
+  const game = { v2: { search: '?v2=0' }, net: { online: false, hudIdentity: () => ({ playerId: 'A' }) }, pState: { pos: { x: 0, z: 0 } } };
   const options = { game, registry, tables, storage, now: () => epoch, eventTarget: new EventTarget() };
   const pending = createI1Solo(options), cached = createI1Solo(options);
   assert.equal(pending, cached);
@@ -240,7 +240,7 @@ test('NX148 flag-off and online entry do no identity/storage/content IO; malform
   globalThis.fetch = () => assert.fail('no content fetch');
   try {
     const storage = { getItem: () => assert.fail('no storage reads'), setItem: () => assert.fail('no storage writes') };
-    const game = { net: { online: false, hudIdentity: () => assert.fail('flag-off identity read') } };
+    const game = { v2: { search: '?v2=0' }, net: { online: false, hudIdentity: () => assert.fail('flag-off identity read') } };
     const registry = createV2Registry().init({ v2: { search: '?v2=0', buildFlag: false } });
     assert.equal((await createI1Solo({ game, registry, storage })).enabled, false);
     registry.init({ v2: { buildFlag: true } }); game.net.online = true;
