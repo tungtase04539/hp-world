@@ -15,6 +15,10 @@
 import * as THREE from 'three';
 import { HI, seg, PROFILE, windowUnit, hipRoof, gableRoof, pediment, clockFace, steps } from './kit.js';
 import { LITE } from '../device.js';
+import POST_OFFICE_DATA from '../../content/v2/ui/post_office_labels.json' with { type: 'json' };
+import { contentTable, contentText, uiSlice, uiPlain, drawUiText } from '../shared/ui_text.js';
+
+const POST_OFFICE_LABELS = contentTable(POST_OFFICE_DATA, 'content/v2/ui/post_office_labels.json');
 
 // ---- màu (sRGB) hiệu chỉnh theo pano_220/362 (nắng chiều, bù sáng) ----
 const C = {
@@ -79,19 +83,25 @@ function arcSignMat() {
   ring(R_IN, R_RED, '#b3302a');                          // băng đỏ
   ring(R_RED - 0.035, R_RED, '#e9c15a'); ring(R_IN, R_IN + 0.035, '#e9c15a');   // chỉ vàng 2 mép
   // chữ dọc cung: tâm chữ trên bán kính giữa băng, chân chữ hướng tâm
-  const text = 'BƯU ĐIỆN TRUNG TÂM', rm = (R_IN + R_RED) / 2 * px;
+  const title = contentText(POST_OFFICE_LABELS, 'title', 'vi'), rm = (R_IN + R_RED) / 2 * px;
+  let offset = 0;
+  const glyphs = [...uiPlain(title)].map((ch) => {
+    const start = offset; offset += ch.length;
+    return { ch, start, end: offset };
+  });
   let fs = 92; g.font = `bold ${fs}px "Times New Roman", Georgia, serif`;
-  const gap = 6, wOf = () => [...text].map((ch) => g.measureText(ch).width + gap);
+  const gap = 6, wOf = () => glyphs.map(({ start, end }) => g.measureText(uiPlain(uiSlice(title, start, end))).width + gap);
   let ws = wOf(), span = ws.reduce((s, w) => s + w, 0) / rm;
   while (span > Math.PI * 0.86 && fs > 20) { fs -= 2; g.font = `bold ${fs}px "Times New Roman", Georgia, serif`; ws = wOf(); span = ws.reduce((s, w) => s + w, 0) / rm; }
   g.textAlign = 'center'; g.textBaseline = 'middle';
   let th = Math.PI / 2 + span / 2;
-  [...text].forEach((ch, i) => {
+  glyphs.forEach(({ ch, start, end }, i) => {
     const t = th - ws[i] / 2 / rm; th -= ws[i] / rm;
     if (ch === ' ') return;
+    const glyph = uiSlice(title, start, end);
     g.save(); g.translate(c + rm * Math.cos(t), c - rm * Math.sin(t)); g.rotate(Math.PI / 2 - t);
-    g.fillStyle = 'rgba(60,10,6,0.55)'; g.fillText(ch, 2, 4);
-    g.fillStyle = '#f3cb5e'; g.fillText(ch, 0, 2);
+    g.fillStyle = 'rgba(60,10,6,0.55)'; drawUiText(g, glyph, 2, 4);
+    g.fillStyle = '#f3cb5e'; drawUiText(g, glyph, 0, 2);
     g.restore();
   });
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LITE ? 4 : 8;

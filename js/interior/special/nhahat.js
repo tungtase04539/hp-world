@@ -2,16 +2,13 @@
 import * as THREE from 'three';
 import {DATA} from './data_nhahat.js';
 import {createKit,createView,shell,measure,rectMatrix} from './kit.js?d3=20261105-g23-r2';
+import LABELS from '../../../content/v2/ui/interior_labels.json' with {type:'json'};
+import {contentTable,contentText,uiPlain} from '../../shared/ui_text.js';
+const TEXT=contentTable(LABELS,'content/v2/ui/interior_labels.json');
 // G23F: the show dimmer controls fixtures, never the navigation/readability floor.
 export const HALL_READABILITY=Object.freeze({hemi:1.3,key:2.8,rim:1.4,floor:'#191615',seat:'#e8a18a',carpet:'#c0403a',seatRim:'#936d50'});
 const COLOURS=['l.stage','l.stage_teal','l.stage_red','l.amber'];
-const LOBBY_TEXT = Object.freeze({
-  info_board:`Lịch diễn
-Nhà hát lớn`,
-  poster_board:`Đêm nhạc
-Giai điệu phố cảng`,
-});
-const ROW_LETTERS = Object.freeze(["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]);
+const LOBBY_TEXT=TEXT.lobby,ROW_LETTERS=TEXT.rows;
 const nameOf=s=>typeof s==='string'?s:s?.state??'idle';
 export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='idle',seating=true,materialPort}={}){
   if(!Number.isFinite(now)||typeof seating!=='boolean')throw TypeError('invalid_theatre_options');
@@ -42,7 +39,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
         kit.box([.3,t<=1?.94:1.06,t<=1?.3:.06],[.5,.025,t<=1?.5:.085],'emitSeat',HALL_READABILITY.seatRim,parent);
       }
       // D3 row-end letters, not a seat at every sign.
-      for(let i=0;i<c.seating.rows;i++)for(const x of [4,17.8])kit.sign(ROW_LETTERS[i],[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22]);
+      for(let i=0;i<c.seating.rows;i++)for(const x of [4,17.8])kit.sign([.22,.22])(contentText(ROW_LETTERS,[i]),[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch]);
       for(const [name,prop,x,z,w,d,o]of c.stageProps){
         const r={id:name,prop,x,z,w,d,o,key:`${prop}@${w}x${d}`};
         if(prop==='main_curtain'){
@@ -81,7 +78,9 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
         }else if(prop==='poster_board'||prop==='info_board'){
           const left=side==='L',p=left?[.16,(y0+y1)/2,mid]:[mid,(y0+y1)/2,.16];
           kit.box(p,left?[.12,y1-y0+.08,u1-u0+.08]:[u1-u0+.08,y1-y0+.08,.12],'metal','m.brass');
-          kit.sign(LOBBY_TEXT[prop],left?[.24,p[1],mid]:[mid,p[1],.24],[u1-u0,y1-y0],left?{ry:90}:{},{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper'});
+          const text=contentText(LOBBY_TEXT,prop),lines=uiPlain(text).split('\n'),w=Math.min(u1-u0,(y1-y0)*(Math.max(...lines.map(line=>line.length))*.5+.6));
+          const uv=kit.label(text,{bg:id.endsWith('2')?'fb.teal':'fb.velvet',ink:'paper',aspect:w/(y1-y0)});
+          kit.add({t:'p',p:left?[.24,p[1],mid]:[mid,p[1],.24],s:[w,y1-y0],m:'decal',c:'#ffffff',...(left?{ry:90}:{})},undefined,uv);
         }
       }
       kit.sign('Quầy vé',[4.5,2.55,.05],[1.8,.4],{},{bg:'m.brass',ink:'ink'});

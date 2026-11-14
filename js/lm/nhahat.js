@@ -17,6 +17,7 @@
 import { column, pier, balustrade, steps, hipRoof, pediment, flagpole, PROFILE, HI } from './kit.js';
 import { facadeWindow as windowUnit, facadeWall, facadeLedge, budgetMouldings } from './ga.js';
 import { operaBannerAtlas } from '../opera_banners.js';
+import { budgetLatheProfile } from './lathe_profile.js';
 
 const WALL = 0xefd9a0, TRIM = 0xf3ead2, COLW = 0xf4f1ea, STONE = 0xb3ada2, ROOF = 0x676b6e, DOOR = 0x6a2c24, GLASS = 0x7a807c;
 const IRON = 0x5a463a, FRAME = 0x6d675d, ENT = 0xf2dfa8;
@@ -72,7 +73,7 @@ export default {
     const lathe = B.lathe;
     B.lathe = function(x, z, profile, n, opt) {
       if (profile.length === 5 && profile[4][1] - profile[0][1] > 2) profile = [profile[0], profile[2], profile[4]];
-      return lathe.call(this, x, z, profile, n, opt);
+      return lathe.call(this, x, z, budgetLatheProfile(profile, HI ? .03 : .05), n, opt);
     };
     const T = k.THREE;
 
@@ -289,6 +290,6 @@ export default {
     k.solid([[-XR, ZR0], [XR, ZR0], [XR, ZH0], [-XR, ZH0]], 13.5);
     for (const s of [-1, 1]) k.solid(s > 0 ? [[XB, ZWB], [XW, ZWB], [XW, 8.8], [XB, 8.8]] : [[-XW, ZWB], [-XB, ZWB], [-XB, 8.8], [-XW, 8.8]], 7.3);
     k.solid([[-XB, ZW], [XB, ZW], [XB, 8.8], [8.6, 8.8], [8.6, 12.0], [-8.6, 12.0], [-8.6, 8.8], [-XB, 8.8]], FL);
-    return { top: 16.9, portrait: [2.8, 3.92] };
+    return { top: 16.9, portrait: [2.8, 3.92], frontage:29, columnHeight:CY1-CY0, columns:CX.length };
   },
 };
