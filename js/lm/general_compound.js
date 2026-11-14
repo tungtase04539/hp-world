@@ -127,7 +127,7 @@ function facadeCanvas(canvas, width, height, mask) {
   }
 }
 
-function materials({ THREE, tier, nightMaterials, canvasFactory }, id) {
+function materials({ THREE, tier, nightMaterials, canvasFactory }) {
   const cache = new Map();
   const texture = (w, h, draw) => {
     if (!canvasFactory) return null;
@@ -162,7 +162,7 @@ function materials({ THREE, tier, nightMaterials, canvasFactory }, id) {
       g.fillStyle = SIGN_STYLE.background; g.fillRect(0, 0, w, h);
       g.fillStyle = SIGN_STYLE.foreground;
       g.font = `bold ${Math.floor(h * .73)}px system-ui, sans-serif`;
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(id==='I037'||id==='I061'?'NHÀ KHÁCH':id==='I063'?'CÂY XĂNG':'TRỤ SỞ CƠ QUAN', w / 2, h * .52, w * .94);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; for(const word of ['NHÀ KHÁCH','TRỤ SỞ CƠ QUAN','CÂY XĂNG'])if(word===p.text)g.fillText(word, w / 2, h * .52, w * .94);
     });
     // Shared daynight sign registry supplies intensity = night * signGlow.
     return night(new THREE.MeshLambertMaterial({ name: `general_sign|${p.text}`, color: map ? 0xffffff : 0x19272d, map, emissiveMap: map,
@@ -202,7 +202,7 @@ export function buildGeneralSite(id, options = {}) {
 export function buildGeneralSites(scene, options) {
   const { addCollider, claimPoly, tier = 1 } = options;
   const canvasFactory = options.canvasFactory ?? (typeof document !== 'undefined' ? () => document.createElement('canvas') : null);
-  const materialFor = materials({ ...options, tier, canvasFactory }, id);
+  const materialFor = materials({ ...options, tier, canvasFactory });
   const built = [];
   for (const site of GENERAL_SITES) {
     if (site.blocked) continue;
