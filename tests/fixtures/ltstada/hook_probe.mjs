@@ -81,10 +81,12 @@ if(mode==='off'){
  assert.ok(mod.suppress.names.every(n=>scene.getObjectByName(n)));
  assert.equal(colliders.filter(c=>c.x===1e7||c.z===1e7).length,0,'off removes no legacy colliders');
 }else{
- assert.equal(world.decks.terraces.length,4);assert.equal(state.built.svd_lachtray.removed.objects,3);assert.equal(state.built.svd_lachtray.removed.colliders,10);
+ const stadiumTerraces=world.decks.terraces.filter(t=>['W','E','NW','SE'].includes(t.id));
+ assert.equal(stadiumTerraces.length,4);assert.equal(state.built.svd_lachtray.removed.objects,3);assert.equal(state.built.svd_lachtray.removed.colliders,10);
  assert.ok(mod.suppress.names.every(n=>!scene.getObjectByName(n)));
  assert.equal(colliders.filter(c=>c.x===1e7&&c.z===1e7).length,10,'exactly ten legacy collider records removed');
- assert.deepEqual(state.seats.svd_lachtray,p.seats);assert.deepEqual(world.decks.terraces,p.terraces);
+ assert.deepEqual(state.seats.svd_lachtray,p.seats);assert.deepEqual(stadiumTerraces,p.terraces);
+ assert.deepEqual(world.decks.terraces,Object.values(state.planned).flatMap(p=>p.terraces||[]),'all landmark terraces are installed without loss or duplication');
  assert.equal(stadiumMasses.filter(m=>m.ring.length>4).length,4,'four ambient/camera stand masses');
  assert.equal(stadiumSolids.length,12,'eight roof columns, two piers and two parked leaves are lmSolid');
  assert.equal(state.built.svd_lachtray.solids,12);
