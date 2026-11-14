@@ -1,0 +1,104 @@
+{
+  "surfaceSha256": {
+    "-1,22": "d97f687d4118d63a5e09c3e02d5ab367b02ff8173165e596164bcde3ffb05a1e",
+    "16,4": "84ff6496bc103f3020fadc2f0dc7bd9cb60d4706366a7014b2697cdc8ec559dc"
+  },
+  "clearanceShort": [
+    {
+      "wayId": 384313746,
+      "crossWayId": 885742739
+    },
+    {
+      "wayId": 384313748,
+      "crossWayId": 885742739
+    },
+    {
+      "wayId": 384313786,
+      "crossWayId": 384313777
+    },
+    {
+      "wayId": 384313786,
+      "crossWayId": 743223163
+    },
+    {
+      "wayId": 384313786,
+      "crossWayId": 1184396848
+    },
+    {
+      "wayId": 384313788,
+      "crossWayId": 384313777
+    },
+    {
+      "wayId": 384313788,
+      "crossWayId": 743223163
+    },
+    {
+      "wayId": 384313788,
+      "crossWayId": 1184396848
+    },
+    {
+      "wayId": 489509757,
+      "crossWayId": 1525176094
+    },
+    {
+      "wayId": 489509764,
+      "crossWayId": 1525176087
+    },
+    {
+      "wayId": 489509764,
+      "crossWayId": 1525176094
+    },
+    {
+      "wayId": 1237288470,
+      "crossWayId": 1002323176
+    },
+    {
+      "wayId": 1237288474,
+      "crossWayId": 1219434899
+    },
+    {
+      "wayId": 1237288475,
+      "crossWayId": 1002323174
+    },
+    {
+      "wayId": 1237288475,
+      "crossWayId": 1057817501
+    },
+    {
+      "wayId": 1237288475,
+      "crossWayId": 1096870239
+    },
+    {
+      "wayId": 1237288475,
+      "crossWayId": 1219434899
+    },
+    {
+      "wayId": 1343030525,
+      "crossWayId": 1343030524
+    },
+    {
+      "wayId": 1343030527,
+      "crossWayId": 1343030524
+    },
+    {
+      "wayId": 1343030527,
+      "crossWayId": 1343030528
+    },
+    {
+      "wayId": 1414908283,
+      "crossWayId": 1343030528
+    }
+  ],
+  "baseShas": {
+    "-14,10": "84be805c72ddb4075b3840d7dab4fc0b381ea1ca91f54e57ae7f7d130e9bf6b4",
+    "-1,21": "d6f7ad178a3fe9af49490ef8fd764a5f95331d99fbe3dee93f6003ee7b2c1abc",
+    "15,3": "d45733eac06dce2ea98fa33b064b6bdc0905deabd2641f54f9bef9121b26f4b9",
+    "-3,21": "5d414118c16bcc7f1dcf483f5c732c36bfe6c01e3641c2ea9f0cb107f1f7e1dd",
+    "0,21": "213102d12c12abc955f64742164b7915a8033e835b879357d844aca2ee617027",
+    "-3,22": "885f78da51737fe0f2b48454b5de9721105ae2577ecb477b8c6e0a0982a207d5",
+    "0,22": "19370a66c2d977ac9dc7a9326cb3b61a5f236defde0ba78d580b4eaaa4c33365",
+    "16,3": "fa9a48d9331c16efafb4cf9b1a7de21fce286aed8253828eb8ffa84133022628",
+    "17,5": "019b729556c17f66b612d2efe5e4fd60b0d04063f7a33551d75efc7b7199be31",
+    "-2,21": "3d165aaddd2563d599dcd1e437b0907f74737f4d0923f5c23cf7e217200d6439"
+  }
+}
