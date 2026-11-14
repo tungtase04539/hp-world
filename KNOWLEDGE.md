@@ -1,3 +1,7 @@
+## 2026-11-15 RGCLEAN3kFU — giữ vị trí duyệt sau khi chuyển caption sang JSON
+
+- Oracle RG2 cho 14 nhãn Chợ Sắt phải giữ cả ánh xạ dòng nguồn lịch sử → khóa `market`/`points` đã duyệt; chỉ tìm đúng một chuỗi trong toàn bảng vẫn chấp nhận tráo hai caption. Giữ kiểm vi/en, số lượng, lớp, lý do và fresh-sign; census tiếp tục giữ cả rgclean3f/rgclean3d/rgclean3k.
+- `tests/pages/rgclean3kfu_audit.test.mjs` tự nạp register, chạy callback RG2 thật với 91 phép tráo, 70 biến thể thiếu/trùng/khuyết ngôn ngữ và các đối chứng policy. Plain/preload đều đỏ trên base ghim và xanh sau sửa; không đổi runtime. Đối chiếu trước merge và đề xuất caption chỉ trong báo cáo: `docs/RGCLEAN3kFU_REPORT.md`.
 ## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
 
 - `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
@@ -28712,6 +28716,11 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - Đối chứng Metal full-quality T3 của follow-up: worker hoạt động đủ 16 địa danh. Checkpoint 11 key trong chứng cứ cũ thuộc `hp3d-kitcache`, không phải `hp3d-lmcache`; cold parent/candidate 13/11 có 11 payload chung bằng nhau, warm 33/33 bằng nhau khi chỉ bỏ `workerBuildMs`, giữ request ID. Parent trước merge còn vướng JSON của `opera_banners.js`; không coi số key ở checkpoint đang stream là bằng chứng tự thân cho mất hình học.
 - NHAKEN2G: chủ dự án 14/11 18:55 duyệt option A, nâng trần tổng LM T3/T1 lên 340.000/142.000; HVT vẫn báo riêng, giữ nguyên sổ all-opt-in + flames và mọi trần module/calls.
 
+## 2026-11-15 NHAKEN2H — gộp đúng chủ và đọc chi tiết Nhà Kèn
+
+- Ba Lambert/Basic vô danh ở N001 là cột, hộp và icon của biển khám phá dựng sau freezeStatic (landmarks.js). Nhà Kèn nay dựng nguyên khung trong bucket trước freeze, báo signGeometry=1; host chỉ bỏ đúng ba primitive đó, giữ nhãn, bản sắc khám phá, đổi ngôn ngữ, OFF và mọi biển khác. Không ghép vào globe vườn ở xa: biên cb_garden_night_bulbs phình ra từng làm thêm call. Hai lens ghép vào atlas tại chỗ, giữ biến đổi thế giới và toàn bộ tam giác; không đổi geometry/biên globe khác.
+- Atlas có các texel hằng ngoài footprint sàn cho cột/lan can/lens, theo facadeMats ban đêm; không thêm Light. Trần ngang có đóng giữa, con sơn 16 vị trí, hoa gió đủ ba ô mỗi mặt ở cả T1 và T3, nét ô vuông/kim cương tự vẽ, sân lát quanh nhà trong khoảng trống 12 m và mặt sân tiếp cận phía N010 bằng hai tam giác (không thêm vật cản/cây/đường). Phần bù sáng khuất mái gắn lại sau hydrate: userData có thể được serialize còn onBeforeCompile thì không; phải kiểm callback/cache key thật, không coi marker là đủ.
+- Gates dùng draw count từng pose, không dùng timing trên Mac dùng chung. Runner tools/qa/nhaken2h/native.mjs giữ gpulock/Metal, ghi tier/GPU, nguồn tạo từng Mesh, camera/calls và ray hit. measure.py giải PNG bằng thư viện chuẩn, đo luminance sRGB không chuẩn hóa phơi sáng; giữ riêng ảnh camera đo calls và ảnh refit N000/N010. Ngân sách/calls module và sổ all-opt-in + flames theo NHAKEN2G giữ nguyên; pin tổng phải sinh từ buffer thực sau mỗi sửa chi tiết.
 ## 2026-11-15 GFX2FIXaFUFU — khôi phục phố và ổn định roster bóng cây
 
 - Session kits OFF vẫn là object nhưng không có `legacyBuffers`; `kitsLegacyGeometry` phải guard cả WeakMap. Citygen dispose GPU geometry ngay khi context lost: deleteBuffer/deleteVertexArray của context cũ sau restore gây GL_INVALID_OPERATION trên Metal. Restore dựng lại đầy đủ attribute/index và callback nhả CPU; sự kiện restore riêng vẫn thay geometry trước khi dispose bản cũ. Regression dùng listener thật qua hai chu kỳ lost/restore và một restore riêng, so từng byte cả ô đã/chưa upload; chạy plain/preload và T1.
