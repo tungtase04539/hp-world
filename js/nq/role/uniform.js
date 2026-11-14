@@ -98,9 +98,10 @@ uniform vec3 nqUniformShoulderColor;
 vec2 nqUniformCloth = smoothstep(vec2(0.05), vec2(0.35), nqUniformMask);
 diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformLowerColor, nqUniformCloth.y);
 diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformShirt, nqUniformCloth.x);
-if (nqUniformGraduation > 0.5 && nqUniformCloth.x > 0.5 && abs(nqUniformBind.x - nqUniformShoulder.x) <= nqUniformShoulder.z && nqUniformBind.y >= nqUniformShoulder.y && nqUniformBind.y <= nqUniformShoulder.y + nqUniformShoulder.w) {
-  diffuseColor.rgb = nqUniformShoulderColor;
-}
+float nqUniformFeather = nqUniformShoulder.w * 0.15;
+float nqUniformStoleX = 1.0 - smoothstep(nqUniformShoulder.z - nqUniformFeather, nqUniformShoulder.z, abs(nqUniformBind.x - nqUniformShoulder.x));
+float nqUniformStoleY = smoothstep(0.0, nqUniformFeather, nqUniformBind.y - nqUniformShoulder.y) * (1.0 - smoothstep(nqUniformShoulder.w - nqUniformFeather, nqUniformShoulder.w, nqUniformBind.y - nqUniformShoulder.y));
+diffuseColor.rgb = mix(diffuseColor.rgb, nqUniformShoulderColor, nqUniformGraduation * nqUniformCloth.x * nqUniformStoleX * nqUniformStoleY);
 vec2 nqUniformUV = (nqUniformBind.xy - nqUniformChest.xy) / nqUniformChest.zw;
 if (nqUniformCloth.x > 0.5 && nqUniformFront > 0.25 && nqUniformBind.z > nqUniformFrontZ && all(greaterThanEqual(nqUniformUV, vec2(0.0))) && all(lessThanEqual(nqUniformUV, vec2(1.0)))) {
   vec4 nqUniformPatch = texture2D(nqUniformBadge, nqUniformUV);
