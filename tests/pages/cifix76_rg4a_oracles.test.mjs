@@ -7,6 +7,7 @@ const {parse} = await import('../../tools/gfx/patch_audit.mjs');
 const {checkGround} = await import('../../tools/qa/opsq_ground_check.mjs');
 const {classifySourceText, publicPlacesFromSources} = await import('../../tools/source_text_context.mjs');
 
+const {assertStage,stageExpected,stageRules,cleanStageControl}=await import('./rgclean3_shared.mjs');
 const root = new URL('../../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
 const publicPlaces = publicPlacesFromSources({
@@ -68,12 +69,14 @@ const theatreTitle = 'RG4d theatre text arguments clear; numeric/object diagnost
 function interiorOracle(title, sources = {}, changeContext = context => context) {
   const source = file => sources[file] ?? read(file);
   return oracle('tests/pages/rg4d_ui_text.test.mjs', title, {
-    assert, read: source,
+    assert, read: source, assertStage, stageExpected, rules:stageRules(source,root),
     fixture: file => JSON.parse(read('tests/pages/fixtures/rg4d/' + file)),
-    classify: file => changeContext(classifySourceText({path: file, source: source(file), publicPlaces})),
+    classify: file => changeContext(classifySourceText({path: file, source: source(file), publicPlaces,modules:stageRules(source,root).sourceModules})),
   });
 }
-const dropUnknown = context => ({...context, signs: context.signs.filter(s => !s.unknown)});
+const dropUnknown = context => ({...context, signs: context.signs.some(s=>s.unknown)
+  ? context.signs.filter(s=>!s.unknown)
+  : [...context.signs,{unknown:true,start:0,end:1,reason:'additional refusal'}]});
 
 test('CIFIX76 market oracle accepts R1s and catches missing or additional refusals', () => {
   interiorOracle(marketTitle);
@@ -91,4 +94,16 @@ test('CIFIX76 theatre oracle accepts R1s and catches missing or additional refus
   assert.ok(source.includes('[.22,.22]'));
   assert.throws(() => interiorOracle(theatreTitle, {[file]: source.replace('[.22,.22]', '[external,.22]')}),
     {code: 'ERR_ASSERTION'});
+});
+
+test('CIFIX76 the SAME interior callbacks admit clean content and refuse text, brand and geometry mutations',()=>{
+  for(const [file,title]of [['js/interior/special/chosat.js',marketTitle],['js/interior/special/nhahat.js',theatreTitle]]){
+    const clean=cleanStageControl(file);
+    interiorOracle(title,{[file]:clean});
+    for(const mutation of [
+      "\nctx.fillText(externalText,0,0);",
+      "\nctx.fillText('NQSCHOOL',0,0);",
+      "\nkit.sign(externalText,[external,1.5,0],[1.5,.35]);",
+    ])assert.throws(()=>interiorOracle(title,{[file]:clean+mutation}),{code:'ERR_ASSERTION'},file+mutation);
+  }
 });

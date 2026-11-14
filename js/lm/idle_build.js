@@ -403,6 +403,7 @@ async function workerMain() {
     if(urls.has(url))return urls.get(url);
     const promise=(async()=>{
       let source=await fetchSource(url);
+      if(url.endsWith('.json'))return URL.createObjectURL(new Blob([source],{type:'application/json'}));
       if(url.endsWith('/device.js'))source=`export const TIER=${state.tier},LITE=TIER<=1;`;
       const imports=workerImportSpecifiers(source);
       for(const {start,end,spec} of imports.reverse()){

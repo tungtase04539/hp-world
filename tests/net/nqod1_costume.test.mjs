@@ -205,13 +205,22 @@ test('NQOD1 shared vocabulary, storage normalization, extras and factory registr
 
 test('NQOD1 boot preload honors the flag and saved on/look independently of corrupt wardrobe storage',async t=>{
   await setup(t);
-  const {readSavedNqLook,nqCostumeKey}=await import('../../js/shared/nq_looks.js'),{nqEnabled}=await import('../../js/nq/flag.js');
+  const {readSavedNqLook,nqCostumeKey}=await import('../../js/shared/nq_looks.js'),{nqEnabled,NQ_DEFAULT}=await import('../../js/nq/flag.js');
   const source=fs.readFileSync(new URL('../../js/main.js',import.meta.url),'utf8');
   const block=source.slice(source.indexOf('let _preloadWardrobe ='),source.indexOf('// ============ Multiplayer'));
-  for(const [search,on,look,wardrobe,expected] of [
+  const OFF = [
     ['',true,'hs','null',null],['?nq2011=0',true,'le','null',null],['?nq2011=1',false,'cn','null',null],
     ['?nq2011=1',true,'hsw','null','nq_hsw'],['?nq2011=1',true,'hs_bow','{','nq_hs'],
-  ]) {
+    ['?nq2011sync=1',true,'hs','null',null],['?nq2011=yes',true,'hs','null',null],
+    ['?nq2011=1&nq2011=0',true,'hs','null',null],
+  ];
+  const ON = [
+    ['',true,'hs','null','nq_hs'],['?nq2011=0',true,'le','null',null],['?nq2011=1',false,'cn','null',null],
+    ['?nq2011=1',true,'hsw','null','nq_hsw'],['?nq2011=1',true,'hs_bow','{','nq_hs'],
+    ['?nq2011sync=1',true,'hs','null','nq_hs'],['?nq2011=yes',true,'hs','null','nq_hs'],
+    ['?nq2011=1&nq2011=0',true,'hs','null','nq_hs'],
+  ];
+  for(const [search,on,look,wardrobe,expected] of NQ_DEFAULT ? ON : OFF) {
     let call;
     const context={readSavedNqLook,nqCostumeKey,nqEnabled,outfitById,appearance:{gender:'female'},TIER:3,location:{search},console,
       localStorage:{getItem:key=>key==='hp3d.rp'?wardrobe:JSON.stringify({on,look})},preloadN1:opts=>{call=opts;return Promise.resolve(true);}};
