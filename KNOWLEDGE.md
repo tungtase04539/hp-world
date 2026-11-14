@@ -2718,6 +2718,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     phải xếp tay từ phaseE/<ID>.job.draft (bỏ dòng "# DRAFT ONLY", thêm PRIO, deps.json). Việc MEASURE=1 (NHAKEN2/NQCAMPUS) nằm "sẵn sàng" hàng chục phút là
     ĐÚNG thiết kế (macq chỉ chạy 1 việc đo khi Mac lặng, xả ≤ 45′) — đừng tưởng kẹt. Box: tar -x lên VPS KHÔNG xoá tệp cũ ⇒ tách/xoá tệp trong thư mục
     đính kèm phải xoá cả bản trên VPS (RGCLEAN2R 1139 lặp ERR_FS_FILE_TOO_LARGE); box_codex quét khoá bằng readFileSync cả tar ⇒ mỗi đính kèm < 2 GiB.
+123. **14/11: KHÔNG BAO GIỜ sửa tại chỗ (sed -i) phaseD/final_gate.log** — sed -i thay tệp mới (inode khác) ⇒ mọi `tail -F` (Monitor, daemon) đọc lại
+    TOÀN BỘ nhật ký từ đầu (Monitor của Claude xả hàng trăm dòng BOXQ_DONE cũ 19:14) và có thể mất dòng do daemon khác ghi đúng lúc. Nhật ký chỉ được
+    NỐI THÊM (>>); muốn đính chính thì ghi thêm một dòng mới. Daemon đọc theo offset/hasEvent nên lần này không sinh việc trùng.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
