@@ -1,0 +1,15 @@
+{
+  "Idle": "Idle",
+  "walking_2": "Walk",
+  "Walking_Woman": "Walk",
+  "Run_02": "Run",
+  "Big_Wave_Hello": "Wave",
+  "Wave_One_Hand": "Wave",
+  "Phone_Call_Gesture": "Phone",
+  "Stand_to_Sit_Transition_M": "SitDown",
+  "Step_to_Sit_Transition": "SitDown",
+  "Chair_Sit_Idle_M": "Sit",
+  "Chair_Sit_Idle_F": "Sit",
+  "Sit_to_Stand_Transition_M": "Stand",
+  "Sit_to_Stand_Transition_F": "Stand"
+}
