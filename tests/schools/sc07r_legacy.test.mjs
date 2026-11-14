@@ -464,6 +464,10 @@ test('SC07R filters lightboxes by world centre and keeps text scans empty', () =
   outside[0].position.set(5000,3,5000);f.signLightboxes.push(inside,outside);execute(f);
   assert.ok(f.signLightboxes.length===1&&f.signLightboxes[0]===outside);
   assert.deepEqual(scanJsLiterals(body,{file:'js/world.js'}),[]);assert.deepEqual(brandHits(body),[]);
-  const stripped=source.replace(/^[ \t]*\/\/ SCHOOLS2011:begin (?:flag|legacy|claim|init)\n[\s\S]*?^[ \t]*\/\/ SCHOOLS2011:end\n/gm,'');
-  assert.equal(createHash('sha256').update(stripped).digest('hex'),'2216e6f14ae18ad4ebbe7f0016f40d49daa4a24c68061a878e4f0a82202f4151'); // CIFIX72: TRSIG removals, OPSQFIXF and RG4a
+  // Share SC07's exact school-hook pins, independent of later TRSIG/OPSQ work.
+  const blocks=[...source.matchAll(/^[ \t]*\/\/ SCHOOLS2011:begin (flag|claim|init|legacy)\n[\s\S]*?^[ \t]*\/\/ SCHOOLS2011:end\n/gm)];
+  const expected=JSON.parse(readFileSync(new URL('./fixtures/sc07_source_blocks.json',import.meta.url),'utf8')).blocks;
+  assert.deepEqual(blocks.map(m=>({kind:m[1],sha256:createHash('sha256').update(m[0]).digest('hex')})),expected);
+  assert.doesNotMatch(source.replace(/^[ \t]*\/\/ SCHOOLS2011:begin (?:flag|claim|init|legacy)\n[\s\S]*?^[ \t]*\/\/ SCHOOLS2011:end\n/gm,''),
+    /\b(?:SCHOOLS_ON|SCHOOLS|SCHOOL_ANCHORS|schoolsEnabled|schoolClaimPolys|initSchools)\b|['"]\.\/schools\/|\bworld\.schools\b/);
 });
