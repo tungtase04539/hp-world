@@ -1,0 +1,15 @@
+await import('../../../tests/net/register.mjs');
+const fs=await import('node:fs');
+const F=await import('./fixture.mjs');
+const c=await F.landmarks(),e=await F.environment(false),on=await F.environment(true);
+const tier=+process.env.HP_TIER,parts={};
+for(const m of e.scene.children)for(const p of m.userData.centralstripParts||[])parts[p.kind]=(parts[p.kind]||0)+1;
+const seen=new Set(),textures=[];
+const material=m=>{for(const key of ['map','normalMap','emissiveMap','alphaMap']){const t=m?.[key],im=t?.image;if(t&&!seen.has(t)&&im?.width&&im?.height){seen.add(t);textures.push({material:m.name,key,width:im.width,height:im.height,rgbaWithMips:im.width*im.height*4*4/3});}}};
+for(const name of F.names)for(const B of c[name].pend.builders)for(const b of B.bufs.values())material(B.custom.get(b.mk)?.m||c.kit.material(b.mk));
+for(const m of e.scene.children)material(m.material);
+if(e.mod)material(e.mod.checkerMaterial());
+const luminance=hex=>{const x=hex.match(/[0-9a-f]{2}/gi).map(c=>parseInt(c,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return x[0]*.2126+x[1]*.7152+x[2]*.0722;};
+const out={tier,landmarks:Object.fromEntries(F.names.map(n=>[n,{...F.budget(c[n]),info:c[n].info,colliders:c[n].pend.colliders.length,solids:c[n].pend.solids.length}])),environment:{...e.info.environment,parts,colliders:e.colliders,shelter:e.info.shelter,shelterOn:e.info?on.info.shelter:null},textures,textureRGBAWithMips:textures.reduce((n,t)=>n+t.rgbaWithMips,0),newSignContrast:(luminance('ffffff')+.05)/(luminance('253c59')+.05),basis:'Real Builder buffers and materials in the Node canvas fixture; photographic/pixel visibility requires native captures.'};
+const p=process.argv[process.argv.indexOf('--out')+1];if(!p)throw Error('--out required');fs.writeFileSync(p,JSON.stringify(out,null,2));
+console.log('CENTRALSTRIP_MEASURE '+JSON.stringify({tier,landmarks:out.landmarks,parts,textureBytes:out.textureRGBAWithMips,contrast:out.newSignContrast}));
