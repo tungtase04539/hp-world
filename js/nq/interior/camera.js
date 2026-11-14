@@ -23,7 +23,7 @@ export function createInteriorCamera() {
   }
   let disposed = false;
   function restore(mesh, state) {
-    mesh.material = state.original;
+    mesh.material = state.original; mesh.castShadow = state.cast; mesh.receiveShadow = state.receive;
     for (const material of state.clones) material.dispose();
     faded.delete(mesh);
   }
@@ -121,7 +121,7 @@ export function createInteriorCamera() {
         const original = mesh.material, clones = (Array.isArray(original) ? original : [original]).map(material => {
           const copy = material.clone(); copy.opacity = .25; copy.transparent = true; copy.depthWrite = false; copy.needsUpdate = true; return copy;
         });
-        faded.set(mesh, { original, clones }); mesh.material = Array.isArray(original) ? clones : clones[0];
+        faded.set(mesh, { original, clones, cast: mesh.castShadow, receive: mesh.receiveShadow }); mesh.castShadow = mesh.receiveShadow = false; mesh.material = Array.isArray(original) ? clones : clones[0];
       });
     }
     for (const [mesh, state] of faded) if (!occluded.has(mesh)) restore(mesh, state);
