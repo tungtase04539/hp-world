@@ -2672,6 +2672,7 @@ export function buildTrees(scene, ctx = {}) {
   const nearCount = new Array(KIT_DEFS.length).fill(0);
   for (const r of recs) nearCount[r.kit]++;
   const nearG = KIT_DEFS.map((d, i) => (nearCount[i] ? mkGroup(nearKits[i], nearCount[i], 'trees_' + SP_NAME[d.sp] + i, true, SHP) : null));
+  nearG.forEach((g,i)=>{if(g)g.kitIndex=i;});
   // ---- IMPOSTOR XA ("cây thật"): MỌI cây > NEAR_R − IMP_FADE = 1 InstancedMesh (thay 12 nhóm kit xa 64-214 tam giác/cây →
   //      6 tam giác/cây): 1 tấm đứng QUAY THEO camera (3 hàng đỉnh: gốc / mép tán B / ngọn T — khớp mép tán thật từng cây) + 1
   //      tấm NGANG (nhìn từ cao/vệ tinh); texture = atlas NƯỚNG lúc vẽ khung đầu từ CHÍNH kit gần (bakeImpostors). ----
@@ -2848,6 +2849,7 @@ export function buildTrees(scene, ctx = {}) {
       lastT = now; lastX = cx; lastZ = cz; lastYaw = yaw; lastCone = cone; coneCos = cone; assign(cx, cz); calendarTick();
     }
     heroCull(cam);
+    vegX?.submit(cam,renderer);
   };
   // ---- hero GLB: gọi khi GLB nạp xong. geometry/material dùng nguyên (file KHÔNG đổi); B = chuẩn hoá về gốc, cao 1 ----
   const setHeroModel = (v, geometry, material, B, aspect) => {

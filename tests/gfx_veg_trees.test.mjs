@@ -5,9 +5,10 @@ import { vegAtlasSource,setVegAtlasSource } from '../js/gfx/veg/atlas_source.js'
 import { createSeason } from '../js/gfx/veg/season.js';
 test('XB6 tree hook: attributes, calls and date pin',async()=>{
  const off=await buildFixture(undefined,false),on=await buildFixture(undefined,true);
- const trees=s=>s.children.filter(o=>o.name.startsWith('trees_'));
+ const trees=s=>s.children.filter(o=>o.name.startsWith('trees_')&&o.isInstancedMesh);
  assert.equal(trees(off.scene).length,trees(on.scene).length);
- const direct=s=>s.children.filter(o=>o.isMesh).length;assert.equal(direct(on.scene)-direct(off.scene),2);assert.equal(on.scene.children.filter(o=>o.userData.gfxSys==='veg').length,2);
+ const direct=s=>s.children.filter(o=>o.isMesh).length;assert.equal(direct(on.scene)-direct(off.scene),3);assert.equal(on.scene.children.filter(o=>o.userData.gfxSys==='veg').length,3);
+ assert.equal(on.scene.children.filter(o=>o.isBatchedMesh&&o.name==='trees_near_batch').length,1);
  const offAttrs=trees(off.scene).map(o=>Object.keys(o.geometry.attributes).sort()),onAttrs=trees(on.scene).map(o=>Object.keys(o.geometry.attributes).filter(k=>k!=='aSeason').sort());assert.deepEqual(onAttrs,offAttrs);
  for(const o of trees(off.scene))assert.equal(o.geometry.hasAttribute('aSeason'),false);
  for(const o of trees(on.scene))assert.ok(o.geometry.hasAttribute('aSeason'));
@@ -50,7 +51,7 @@ test('XB6 visible regroup data matches records, phase packing fits minimum WebGL
  const {THREE,scene,handle}=await buildFixture(undefined,true);handle.setDate(12,28);handle.gfx2.state.flush();
  const camera=new THREE.PerspectiveCamera(60,1,.1,3000);camera.position.set(6070,4,6030);camera.lookAt(6070,6,6000);camera.updateMatrixWorld();
  const warn=console.warn;console.warn=()=>{};try{scene.onBeforeRender({capabilities:{isWebGL2:true},getRenderTarget:()=>null,getContext:()=>({getContextAttributes:()=>({antialias:false})})},scene,camera,null);}finally{console.warn=warn;}
- let sampled=0;for(const mesh of scene.children.filter(o=>o.name.startsWith('trees_'))){assert.ok(Object.keys(mesh.geometry.attributes).length+5<=16);
+ let sampled=0;for(const mesh of scene.children.filter(o=>o.name.startsWith('trees_')&&o.isInstancedMesh)){assert.ok(Object.keys(mesh.geometry.attributes).length+5<=16);
  const a=mesh.geometry.attributes.aSeason,inst=mesh.geometry.attributes.aInst;
  for(let k=0;k<mesh.count;k++){const x=mesh.instanceMatrix.array[k*16+12],r=handle.recs.find(r=>Math.abs(r.x-x)<.001);assert.ok(r);const c=handle.gfx2.season.channels(r.sp,handle.gfx2.state.hash(r));assert.ok(Math.abs(a.getX(k)-c.foliage)<1e-6);assert.ok(Math.abs(a.getW(k)-(r.sp===2?Math.min(.7,c.flower):c.red))<1e-6);assert.equal(Math.floor(inst.getZ(k)/8),r.sp);sampled++;}}
  assert.ok(sampled>5);
