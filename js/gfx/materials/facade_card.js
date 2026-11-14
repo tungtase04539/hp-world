@@ -3,14 +3,29 @@ import {MeshStandardMaterial,CompressedArrayTexture,MeshDepthMaterial,RGBADepthP
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {chainBytes,predictFormat} from '../tex_formats.js';
 import {createChunks} from './chunks.js';
-import {KIT_DITHER_GLSL,KIT_RENDER} from '../kits/render_consts.js';
+import {KIT_RENDER} from '../kits/render_consts.js';
+import {KIT_FADE_VERTEX_GLSL,KIT_FADE_FRAGMENT_GLSL} from '../kits/fade.js';
 import {KIT_NIGHT_GLSL,NIGHT_RULES,nightProbability,windowLit,nightColourHex} from '../kits/night.js';
 import {wetApply} from './wet.js';
 import {paintLinear} from './tokens.js';
 export const cardWetApply=wetApply;
 export const cardWindowLit=windowLit;
 export const CARD_FACE_HEADER_TEXELS=3;
+const CARD_META_GLSL=/* glsl */`
+uniform highp sampler2D cardMeta;
+uniform ivec3 cardMetaOrigins;
+uniform ivec2 cardNightSize,cardSurfaceSize,cardFaceSize;
+vec4 cardMetaFetch(int offset){
+ ivec2 size=textureSize(cardMeta,0);
+ return texelFetch(cardMeta,ivec2(offset%size.x,offset/size.x),0);
+}
+vec4 cardSurfaceFetch(ivec2 at){return cardMetaFetch(cardMetaOrigins.y+at.y*cardSurfaceSize.x+at.x);}
+vec4 cardNightFetch(ivec2 at){return cardMetaFetch(cardMetaOrigins.x+at.y*cardNightSize.x+at.x);}
+`;
 export const CARD_VERTEX_PARS=/* glsl */`
+${CARD_META_GLSL}
+${KIT_FADE_VERTEX_GLSL}
+flat varying vec2 vCardFade;
 attribute float kitBld;
 attribute float cardLayer;
 attribute vec2 cardUV;
@@ -21,7 +36,7 @@ attribute vec2 kitWinFB;
 attribute vec4 kitNight;
 attribute vec4 kitGlow;
 attribute vec3 gfxTint;
-uniform highp sampler2D cardSurfaceTable;
+
 flat varying vec4 vCardWetParams;
 flat varying vec4 vCardSurface;
 flat varying float vCardLayer;
@@ -37,7 +52,7 @@ flat varying vec4 vCardGlow;
 flat varying vec3 vCardTint;
 `;
 export const CARD_VERTEX_END=/* glsl */`
-vCardLayer=cardLayer;vKitBld=kitBld;vCardUV=cardUV;
+vCardLayer=cardLayer;vKitBld=kitBld;vCardUV=cardUV;vCardFade=kitFadeAt(kitBld);
 vCardRect=cardRect;vCardMetric=cardMetric;vCardSeed=kitWin;vCardFB=kitWinFB;vCardNight=kitNight;vCardGlow=kitGlow;vCardTint=gfxTint;
 vec4 cardWorld=vec4(transformed,1.0);
 #ifdef USE_BATCHING
@@ -47,19 +62,23 @@ cardWorld=batchingMatrix*cardWorld;
 cardWorld=instanceMatrix*cardWorld;
 #endif
 vCardWorld=(modelMatrix*cardWorld).xyz;
-int cardL=clamp(int(cardLayer+.5),0,textureSize(cardSurfaceTable,0).y-1);vCardWetParams=texelFetch(cardSurfaceTable,ivec2(8,cardL),0);vCardSurface=texelFetch(cardSurfaceTable,ivec2(9,cardL),0);
+int cardL=clamp(int(cardLayer+.5),0,cardSurfaceSize.y-1);vCardWetParams=cardSurfaceFetch(ivec2(8,cardL));vCardSurface=cardSurfaceFetch(ivec2(9,cardL));
 `;
 export const CARD_FRAGMENT_PARS=/* glsl */`
 uniform highp sampler2DArray cardAlbedo;
 uniform highp sampler2DArray cardNumeric;
+#if CARD_BANKS > 1
 uniform highp sampler2DArray cardAlbedo1;
+uniform highp sampler2DArray cardNumeric1;
+#endif
+#if CARD_BANKS > 2
 uniform highp sampler2DArray cardAlbedo2;
 uniform highp sampler2DArray cardAlbedo3;
-uniform highp sampler2DArray cardNumeric1;
 uniform highp sampler2DArray cardNumeric2;
 uniform highp sampler2DArray cardNumeric3;
-uniform highp sampler2D cardNightTable;
-uniform highp sampler2D cardFaceTable;
+#endif
+${CARD_META_GLSL}
+flat varying vec2 vCardFade;
 uniform float cardTime;
 uniform float cardPacking;
 uniform vec3 cardInterior;
@@ -81,23 +100,38 @@ float cardBankNow;
 float cardLayerNow;
 vec4 cardColourAt(vec2 uv,vec2 dx,vec2 dy){
  vec3 at=vec3(uv.x,1.0-uv.y,cardLayerNow);dx.y=-dx.y;dy.y=-dy.y;
+#if CARD_BANKS > 1
  if(cardBankNow<.5)return textureGrad(cardAlbedo,at,dx,dy);
+#if CARD_BANKS > 2
  if(cardBankNow<1.5)return textureGrad(cardAlbedo1,at,dx,dy);
  if(cardBankNow<2.5)return textureGrad(cardAlbedo2,at,dx,dy);
  return textureGrad(cardAlbedo3,at,dx,dy);
+#else
+ return textureGrad(cardAlbedo1,at,dx,dy);
+#endif
+#else
+ return textureGrad(cardAlbedo,at,dx,dy);
+#endif
 }
 vec4 cardNumericAt(vec2 uv,vec2 dx,vec2 dy){
  vec3 at=vec3(uv.x,1.0-uv.y,cardLayerNow);dx.y=-dx.y;dy.y=-dy.y;
+#if CARD_BANKS > 1
  if(cardBankNow<.5)return textureGrad(cardNumeric,at,dx,dy);
+#if CARD_BANKS > 2
  if(cardBankNow<1.5)return textureGrad(cardNumeric1,at,dx,dy);
  if(cardBankNow<2.5)return textureGrad(cardNumeric2,at,dx,dy);
  return textureGrad(cardNumeric3,at,dx,dy);
+#else
+ return textureGrad(cardNumeric1,at,dx,dy);
+#endif
+#else
+ return textureGrad(cardNumeric,at,dx,dy);
+#endif
 }
 vec4 cardFaceFetch(int offset){
- ivec2 size=textureSize(cardFaceTable,0);
- return texelFetch(cardFaceTable,ivec2(offset%size.x,offset/size.x),0);
+ return cardMetaFetch(cardMetaOrigins.z+offset);
 }
-uniform highp sampler2D cardSurfaceTable;
+
 flat varying vec4 vCardWetParams;
 flat varying vec4 vCardSurface;
 uniform float cardHour;
@@ -120,19 +154,19 @@ flat varying vec2 vCardFB;
 flat varying vec4 vCardNight;
 flat varying vec4 vCardGlow;
 flat varying vec3 vCardTint;
-${KIT_DITHER_GLSL}
+${KIT_FADE_FRAGMENT_GLSL}
 ${KIT_NIGHT_GLSL}
 bool cardCell(vec2 uv,vec4 r){return r.z>0.0&&r.w>0.0&&all(greaterThanEqual(uv,r.xy))&&all(lessThan(uv,r.xy+r.zw));}
 float cardDusk(){float h=mod(cardHour+24.0,24.0);return h<12.0?1.0-smoothstep(${KIT_RENDER.dawnStart},${KIT_RENDER.dawnEnd},h):smoothstep(${KIT_RENDER.duskStart},${KIT_RENDER.duskEnd},h);}
 vec3 cardNightColour(float floorN,float bayN){
  float h=mod(cardHour+24.0,24.0);int rule=int(cardCellNight.x+0.5);
- vec4 row=texelFetch(cardNightTable,ivec2(int(floor(h*2.0)),rule),0);
+ vec4 row=cardNightFetch(ivec2(int(floor(h*2.0)),rule));
  vec3 draw=kitNightSample(uint(cardCellSeed),uint(floorN),uint(bayN),int(floor(h)));
  float probability=row.x*cardCellNight.y;
  if(cardCellGlow.x>0.5&&cardCellGlow.x<1.5&&(floorN==0.0||cardCellGlow.w>0.5&&h>=20.0&&h<22.0))probability=cardCellNight.y;
  if(cardCellGlow.x>1.5)probability=cardCellGlow.z;
  int colourIndex=draw.y<cardCellNight.w?3:draw.y<cardCellNight.w+cardCellNight.z?2:draw.y<cardCellNight.w+cardCellNight.z+row.a?4:1;
- vec3 colour=texelFetch(cardNightTable,ivec2(int(floor(h*2.0)),rule+colourIndex*${NIGHT_RULES.length}),0).rgb;
+ vec3 colour=cardNightFetch(ivec2(int(floor(h*2.0)),rule+colourIndex*${NIGHT_RULES.length})).rgb;
  if(dot(cardCellTint,cardCellTint)>0.0)colour=cardCellTint;
  float flicker=draw.y<cardCellNight.w?0.9+0.1*sin(cardTime*6.28318530718*cardCellFX.y+cardCellSeed):1.0;
  if(cardCellFX.x>1.5&&cardCellFX.x<2.5)flicker=fract(cardTime*cardCellFX.y+cardCellFX.w)<${KIT_RENDER.obstacleDuty}?1.0:0.0;
@@ -154,7 +188,7 @@ void cardWetResponse(inout vec3 colour,inout float rough,float vertical,vec4 wet
 void cardApplyWet(inout vec3 c,inout float r,float vertical){cardWetResponse(c,r,vertical,cardWetParams,cardPorosity);}
 `;
 export const CARD_SAMPLE=/* glsl */`
-if(!kitFadeKeep(vKitBld,gl_FragCoord.xy))discard;
+if(!kitFadeKeep(vCardFade,gl_FragCoord.xy))discard;
 #ifdef CARD_LOD2
 vec2 cardUV0=clamp(vCardUV,vec2(0.0),vec2(1.0));
 #else
@@ -169,7 +203,12 @@ cardPatchRect=vec4(0.0,0.0,1.0,1.0);cardPatchRepeat=vec2(1.0);
 cardCellSeed=vCardSeed;cardCellFB=vCardFB;cardCellNight=vCardNight;cardCellGlow=vCardGlow;
 cardCellTint=vec3(0.0);cardCellFX=vec4(0.0,${KIT_RENDER.nightTVHz},1.0,0.0);
 cardCellUV=fract(vCardUV);
+#ifdef CARD_LOD2
+// LOD2 walls have positive bay counts; roofs use zero. Neither encodes a face.
+bool cardHasFace=false,cardHasCell=false;
+#else
 bool cardHasFace=vCardMetric.x<-.5,cardHasCell=false;
+#endif
 vec2 cardRayUV=vec2(0.0);
 float cardFaceDepth=0.0;
 vec3 cardMaterialBase=vec3(0.0);
@@ -180,7 +219,9 @@ float cardCellDepth=-1e20;
 bool cardHasMaterial=false;
 int cardCellIndex=-1;
 vec4 cardActualRect=vec4(0.0);
-vec4 cardCellRect=vec4(0.0);for(int cellN=0;cellN<8;cellN++){vec4 r=texelFetch(cardSurfaceTable,ivec2(cellN,clamp(int(vCardLayer+.5),0,textureSize(cardSurfaceTable,0).y-1)),0);if(cardCell(cardUV0,r)){cardCellRect=r;break;}}
+vec4 cardCellRect=vec4(0.0);
+#ifndef CARD_LOD2
+for(int cellN=0;cellN<8;cellN++){vec4 r=cardSurfaceFetch(ivec2(cellN,clamp(int(vCardLayer+.5),0,cardSurfaceSize.y-1)));if(cardCell(cardUV0,r)){cardCellRect=r;break;}}
 if(cardHasFace){
  int faceN=int(-vCardMetric.x-1.0+.5);
  vec4 face=cardFaceFetch(faceN*${CARD_FACE_HEADER_TEXELS});
@@ -268,6 +309,7 @@ if(cardHasFace){
  cardHasMaterial=cardHasMaterial&&cardMaterialPBR.w>=cardCellDepth-.00001;
  if(cardHasMaterial)cardHasCell=false;
 }
+#endif
 vec3 cardView=normalize(vViewPosition);
 vec2 cardDx=dFdx(vCardUV)*cardPatchRepeat/cardPatchRect.zw,cardDy=dFdy(vCardUV)*cardPatchRepeat/cardPatchRect.zw;
 vec3 cardQ0=dFdx(-vViewPosition),cardQ1=dFdy(-vViewPosition);vec2 cardSt0=dFdx(vCardUV),cardSt1=dFdy(vCardUV);
@@ -283,11 +325,18 @@ vec3 cardViewTS=vec3(dot(cardView,cardT),dot(cardView,cardB),dot(cardView,normal
   cardSampleUV=(cardSampleUV+prior)*.5;
  }
 #endif
+#ifdef CARD_LOD2
+// Both outputs were overwritten below (base=tint, mask=1); no bitmap/normal
+// or face lookup contributes to a far shell.
+vec4 cardA=vec4(0.0);
+vec4 cardN=vec4(.5,.5,0.0,0.0);
+#else
 vec4 cardA=cardColourAt(cardSampleUV,cardDx,cardDy);
 #ifndef CARD_T0
 vec4 cardN=cardNumericAt(cardSampleUV,cardDx,cardDy);
 #else
 vec4 cardN=vec4(.5,.5,0.0,0.0);
+#endif
 #endif
 float cardCode=clamp(floor((cardA.a*255.0-${KIT_RENDER.cardAlphaBias}.0)/${KIT_RENDER.cardAlphaTint}.0+.5),0.0,7.0);
 float cardTintMask=cardPacking>1.5?step(6.0,cardCode):mod(cardCode,2.0);
@@ -326,11 +375,11 @@ diffuseColor.rgb*=cardBase;
 `;
 export const CARD_LIGHT_END=/* glsl */`
 #ifndef CARD_T0
-vec2 nightUV=cardUV0;float floorN=cardMetricNow.w+floor(vCardUV.y),bayN=floor((cardMetricNow.z+floor(vCardUV.x))/max(1.0,texelFetch(cardNightTable,ivec2(0,int(cardCellNight.x+.5)),0).g));
+vec2 nightUV=cardUV0;float floorN=cardMetricNow.w+floor(vCardUV.y),bayN=floor((cardMetricNow.z+floor(vCardUV.x))/max(1.0,cardNightFetch(ivec2(0,int(cardCellNight.x+.5))).g));
 #ifdef CARD_LOD2
  float floors=max(1.0,vCardMetric.y),bays=max(1.0,vCardMetric.x),metres=cardUV0.y*vCardMetric.w,ground=max(.01,vCardMetric.z),upper=max(.01,(vCardMetric.w-ground)/max(1.0,floors-1.0));
  float storey=metres<ground?metres/ground:1.0+(metres-ground)/upper;nightUV=fract(vec2(cardUV0.x*bays,storey));floorN=min(floors-1.0,floor(storey));bayN=min(bays-1.0,floor(cardUV0.x*bays));
- bayN=floor(bayN/max(1.0,texelFetch(cardNightTable,ivec2(0,int(cardCellNight.x+.5)),0).g));
+ bayN=floor(bayN/max(1.0,cardNightFetch(ivec2(0,int(cardCellNight.x+.5))).g));
 #endif
 if(cardHasFace){
  if(cardHasCell&&cardMask==1.0){
@@ -425,8 +474,8 @@ function table(){
 }
 function singletonArray(data,srgb=false){const t=new DataArrayTexture(new Uint8Array(data),1,1,1);t.minFilter=t.magFilter=LinearFilter;t.generateMipmaps=false;t.colorSpace=srgb?SRGBColorSpace:'';t.needsUpdate=true;return t;}
 function replace(src,at,code){const marker='#include <'+at+'>';if(src.split(marker).length!==2)throw Error('Card shader include '+at+' must occur once');return src.replace(marker,code);}
-export const CARD_DEPTH_VERTEX_PARS='attribute float kitBld;flat varying float vCardDepthBld;';
-export const CARD_DEPTH_FRAGMENT_PARS='flat varying float vCardDepthBld;'+KIT_DITHER_GLSL;
+export const CARD_DEPTH_VERTEX_PARS='attribute float kitBld;flat varying vec2 vCardDepthFade;'+KIT_FADE_VERTEX_GLSL;
+export const CARD_DEPTH_FRAGMENT_PARS='flat varying vec2 vCardDepthFade;'+KIT_FADE_FRAGMENT_GLSL;
 /** Attach as mesh.customDepthMaterial. Roofs use the same factory with their existing kitBld. */
 export function createKitLodDepthMaterial({profile,level=1,fadeTexture,chunks=createChunks(),registerWarm}={}){
  const owned=!fadeTexture,fade=fadeTexture??new DataTexture(new Uint8Array([85*level]),1,1,RedFormat,UnsignedByteType);if(owned){fade.minFilter=fade.magFilter=NearestFilter;fade.generateMipmaps=false;fade.needsUpdate=true;}
@@ -435,11 +484,12 @@ export function createKitLodDepthMaterial({profile,level=1,fadeTexture,chunks=cr
  // chunk hashes therefore create needless shadow programs; keep one fixed depth
  // family per profile, matching XB3's fixed-program policy.
  m.customProgramCacheKey=()=> 'gfx2:xb2:depth:v2:'+profile;
- m.userData={gfx2:true,uniforms};m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms);shader.vertexShader=replace(shader.vertexShader,'common','#include <common>\n'+CARD_DEPTH_VERTEX_PARS);shader.vertexShader=replace(shader.vertexShader,'project_vertex','#include <project_vertex>\nvCardDepthBld=kitBld;');shader.fragmentShader=replace(shader.fragmentShader,'common','#include <common>\n'+CARD_DEPTH_FRAGMENT_PARS);shader.fragmentShader=replace(shader.fragmentShader,'clipping_planes_fragment','#include <clipping_planes_fragment>\nif(!kitFadeKeep(vCardDepthBld,gl_FragCoord.xy))discard;');};
+ m.userData={gfx2:true,uniforms};m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms);shader.vertexShader=replace(shader.vertexShader,'common','#include <common>\n'+CARD_DEPTH_VERTEX_PARS);shader.vertexShader=replace(shader.vertexShader,'project_vertex','#include <project_vertex>\nvCardDepthFade=kitFadeAt(kitBld);');shader.fragmentShader=replace(shader.fragmentShader,'common','#include <common>\n'+CARD_DEPTH_FRAGMENT_PARS);shader.fragmentShader=replace(shader.fragmentShader,'clipping_planes_fragment','#include <clipping_planes_fragment>\nif(!kitFadeKeep(vCardDepthFade,gl_FragCoord.xy))discard;');};
  m.addEventListener('dispose',()=>{if(owned)fade.dispose();});registerWarm?.({id:m.customProgramCacheKey(),material:m,targets:['shadow'],profiles:[profile]});return m;
 }
-function create({profile,cards,faces=[],chunks=createChunks(),wetUniform={value:0},hourUniform={value:12},timeUniform,fadeTexture,msaa=false,registerWarm},lod2){
+function create({profile,banks:bankLimit=KIT_RENDER.cardArrayBanks,cards,faces=[],chunks=createChunks(),wetUniform={value:0},hourUniform={value:12},timeUniform,fadeTexture,msaa=false,registerWarm},lod2){
  if(!['T3','T2','T2M','T1','T0'].includes(profile))throw Error('Card profile required');
+ if(![4,2,1].includes(bankLimit))throw Error('Card bank limit must be 4, 2 or 1');
  const owned=[],own=t=>(owned.push(t),t);
  const fade=fadeTexture??own(new DataTexture(new Uint8Array([lod2?170:85]),1,1,RedFormat,UnsignedByteType));
  if(!fadeTexture){
@@ -448,17 +498,27 @@ function create({profile,cards,faces=[],chunks=createChunks(),wetUniform={value:
   fade.needsUpdate=true;
  }
  const banks=cards?.banks??[cards??{}];
- const surface=own(surfaceTable(banks[0]?.albedoA?.userData?.cardLayers));
+ if(banks.length>bankLimit)throw Error('Card arrays exceed selected sampler bank limit');
+ const surface=surfaceTable(banks[0]?.albedoA?.userData?.cardLayers);
  const a=banks[0]?.albedoA??own(singletonArray([185,181,166,144],true));
- const n=banks[0]?.nrao??own(singletonArray([128,128,0,255])),night=own(table());
+ const n=banks[0]?.nrao??own(singletonArray([128,128,0,255])),night=table(),face=createCardFaceTable(faces);
+ const tables=[night,surface,face],sizes=tables.map(t=>[t.image.width,t.image.height]),origins=[];let texels=0;
+ for(const t of tables){origins.push(texels);texels+=t.image.data.length/4;}
+ const metaWidth=Math.min(1024,Math.max(1,texels)),metaHeight=Math.ceil(texels/metaWidth),metaData=new Float32Array(metaWidth*metaHeight*4);
+ for(let i=0;i<tables.length;i++)metaData.set(tables[i].image.data,origins[i]*4);
+ // Reuse the night texture's identity/source as the combined table. This also
+ // preserves the old factory's UUID/RNG allocation sequence during world boot.
+ const meta=own(night);meta.image={data:metaData,width:metaWidth,height:metaHeight};
+ meta.internalFormat='RGBA32F';meta.minFilter=meta.magFilter=NearestFilter;meta.generateMipmaps=false;meta.needsUpdate=true;
+ const metaUniforms={cardMeta:{value:meta},cardMetaOrigins:{value:origins},cardNightSize:{value:sizes[0]},cardSurfaceSize:{value:sizes[1]},cardFaceSize:{value:sizes[2]}};
+ tables.forEach(t=>{if(t!==meta)t.dispose();});
  const uniforms={
-  cardSurfaceTable:{value:surface},cardAlbedo:{value:a},cardNumeric:{value:n},
+  ...metaUniforms,cardAlbedo:{value:a},cardNumeric:{value:n},
   cardAlbedo1:{value:banks[1]?.albedoA??a},cardNumeric1:{value:banks[1]?.nrao??n},
   cardAlbedo2:{value:banks[2]?.albedoA??a},cardNumeric2:{value:banks[2]?.nrao??n},
   cardAlbedo3:{value:banks[3]?.albedoA??a},cardNumeric3:{value:banks[3]?.nrao??n},
-  cardHour:hourUniform,cardWet:wetUniform,cardNightTable:{value:night},
+  cardHour:hourUniform,cardWet:wetUniform,
   cardPacking:{value:banks[0]?.albedoA?.userData?.cardPacking??1},
-  cardFaceTable:{value:own(createCardFaceTable(faces))},
   cardTime:timeUniform??{get value(){return hourUniform.value*3600;}},
   cardInterior:{value:paintLinear(KIT_RENDER.interiorDark)},
   cardNear:{value:{T3:90,T2:70,T2M:40,T1:25,T0:0}[profile]},
@@ -468,7 +528,7 @@ function create({profile,cards,faces=[],chunks=createChunks(),wetUniform={value:
   cardTV:{value:paintLinear(KIT_RENDER.nightColours.tv)},
   kitFade:{value:fade},kitFadeWidth:{value:fade.image?.width??1}
  };
- const defines={};
+ const defines={CARD_BANKS:bankLimit};
  if(lod2)defines.CARD_LOD2=1;
  else if(['T3','T2','T2M'].includes(profile))defines.CARD_NORMAL_MAP=1;
  if(!lod2&&['T3','T2'].includes(profile)){
@@ -480,7 +540,7 @@ function create({profile,cards,faces=[],chunks=createChunks(),wetUniform={value:
   name:'gfx_kit_'+(lod2?'l2':'card')+'_'+profile,color:0xffffff,vertexColors:true,
   roughness:.75,metalness:0,fog:true,side:FrontSide,defines
  });
- m.customProgramCacheKey=()=> 'gfx2:xb2:'+(lod2?'lod2':'card')+':v1:'+profile+':'+chunks.hash();
+ m.customProgramCacheKey=()=> 'gfx2:xb2:'+(lod2?'lod2':'card')+':v1:'+profile+':'+chunks.hash()+(bankLimit===4?'':':banks'+bankLimit);
  m.userData={
   gfx2:true,kitCard:!lod2,kitLod2:lod2,uniforms,chunks,msaa,
   depthMaterial:createKitLodDepthMaterial({profile,level:lod2?2:1,fadeTexture:fade,chunks,registerWarm})
