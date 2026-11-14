@@ -37,8 +37,11 @@ test('RGCLEAN3k the registered table ships, stays paired, preserves authored mat
  assert.deepEqual(scanContentJson(tablePath,read(tablePath)).hits,[]);
  const {DATA:M}=await import('../../js/interior/special/data_chosat.js');
  for(const cell of M.market.cells)assert.equal(table.market[cell.id].vi,cell.vi);
+ const original=execFileSync('git',['show','743446303526f3c989fa98b6c5481ee1dbdffe8d:js/interior/special/chosat.js'],{cwd:root,encoding:'utf8',timeout:20000});
+ assert.deepEqual(table.market,JSON.parse(original.match(/const MARKET_SIGN = Object\.freeze\(([\s\S]*?)\);/)[1]));
  assert.deepEqual(Object.fromEntries(Object.entries(table.points).map(([key,row])=>[key,row.vi])),{floor_up:'Lên tầng',floor_down:'Xuống tầng','1A':'Khu 1A','1B':'Khu 1B','1C':'Khu 1C','2A':'Khu 2A','2B':'Khu 2B','2C':'Khu 2C'});
  assert.deepEqual(table.rows.map(row=>row.vi),Array.from({length:12},(_,i)=>String.fromCharCode(65+i)));
+ assert.deepEqual(table.rows.map(row=>row.en),table.rows.map(row=>row.vi));
  assert.deepEqual(table.lobby.info_board.vi,'Lịch diễn\nNhà hát lớn');
  assert.deepEqual(table.lobby.poster_board.vi,'Đêm nhạc\nGiai điệu phố cảng');
  const approved=['Lịch diễn','Đêm nhạc','Tạm đóng','Giai điệu phố cảng'];
@@ -119,14 +122,9 @@ const {V2_CLOCK_EPOCH_MS,GAME_DAY_S}=await import('../../js/shared/v2/clock.js')
 const THREE=await import('three');
 const day=V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000/3;
 
-// Captured independently from the complete pinned dispatch source, not from a
-// candidate oracle. Each digest covers 58 full paint/scene/buffer/RNG records.
-const FROZEN=[
- ['c40b4908747b9d87e004b04867824be130105e6e9209e3ad998a4621989937f4',23881635],
- ['ba06e81bf6518fd18c6cec08da163f809460d7fa1e69f09dae9100eb02da0f65',23879705],
- ['7b75637c9edf6f987881dc3d5de595f67055ee66bc7a0c6e2397ca2dfe888536',28089905],
- ['60d4e0f9762850cddec3694be1f1121947061a1f97706bf8377bd7e99ab42adb',28397702],
-];
+// Freeze source identity rather than native float bytes: Linux and arm64 run
+// the SAME immutable dispatch source in an independent, fresh Node process.
+// Both processes retain complete paint/style/scene/buffer/RNG records.
 function capture(factory,options){
  const dom=recordingDocument(),oldDoc=globalThis.document,oldRandom=Math.random;let seed=123456789;const random=[];
  globalThis.document=dom.document;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;const n=seed/4294967296;random.push(n);return n;};
@@ -138,16 +136,64 @@ function capture(factory,options){
   return {sha256:createHash('sha256').update(json).digest('hex'),bytes:Buffer.byteLength(json),paint:dom.log.length,random:random.length};
  }finally{view?.dispose();globalThis.document=oldDoc;Math.random=oldRandom;}
 }
-for(const tier of [0,1,2,3])test('RGCLEAN3k frozen full market/lobby/hall matrices, styles, buffers and RNG at T'+tier,()=>{
+function matrixCases(){
  const cases=[];
+ for(const tier of [0,1,2,3]){
  for(const cell of M.market.cells)for(const mode of ['npc','vacant','open1','open2','open3','closed','temp_closed']){
   const lots=new Map(stallSlots().map(slot=>[slot.slotId,{holder:'me',open:mode.startsWith('open'),tempClosed:mode==='temp_closed',level:Number(mode.at(-1))||3,name:'Anh Nam'}]));
   cases.push([`market/T${tier}/${cell.id}/${mode}`,capture(createChosatScene,{tier,cell:cell.id,now:day,npcFill:mode!=='vacant',...(mode==='npc'||mode==='vacant'?{}:{lots})})]);
  }
  for(const cell of Object.values(N.theatre).filter(cell=>cell.id))for(const state of Object.keys(N.theatre.hall.showStates))for(const seating of [false,true])cases.push([`theatre/T${tier}/${cell.id}/${state}/${seating}`,capture(createNhahatScene,{tier,cell:cell.id,now:0,showState:state,seating})]);
- assert.equal(cases.length,58);
- assert.equal(cases.reduce((n,[,row])=>n+row.bytes,0),FROZEN[tier][1]);
- assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),FROZEN[tier][0]);
+ }
+ return cases;
+}
+let matrices;
+function matrixRuns(){
+ if(matrices)return matrices;
+ const run=baseline=>{
+  const program=`await import(${JSON.stringify(new URL('tests/net/register.mjs',root).href)});
+const fs=await import('node:fs');
+const {execFileSync}=await import('node:child_process');
+const {createHash}=await import('node:crypto');
+const root=new URL(${JSON.stringify(root.href)});
+const {recordingDocument}=await import(new URL('tests/pages/fixtures/rg4d/oplog.mjs',root));
+const {DATA:M}=await import(new URL('js/interior/special/data_chosat.js',root));
+const {DATA:N}=await import(new URL('js/interior/special/data_nhahat.js',root));
+const {stallSlots}=await import(new URL('js/interior/special/layout.js',root));
+const {V2_CLOCK_EPOCH_MS,GAME_DAY_S}=await import(new URL('js/shared/v2/clock.js',root));
+const day=V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000/3;
+const family=${JSON.stringify(family)};
+let market,theatre;
+if(${JSON.stringify(baseline)}){
+ const expected=${JSON.stringify(Object.fromEntries(family.map(file=>[file,DISPATCH[file].sha256])))};
+ const sources=Object.fromEntries(family.map(file=>[file,execFileSync('git',['show','743446303526f3c989fa98b6c5481ee1dbdffe8d:'+file],{cwd:root,encoding:'utf8',timeout:20000})]));
+ for(const file of family)if(createHash('sha256').update(sources[file]).digest('hex')!==expected[file])throw Error('Dispatch source identity: '+file);
+ let kitURL;
+ const uri=(file,source)=>{
+  const dir=new URL('.',new URL(file,root));
+  const rewritten=source.replace(/(\\bfrom\\s*|\\bimport\\s*\\(\\s*)(['"])([^'"\\n]+)\\2/g,(all,start,quote,spec)=>{
+   const target=spec.startsWith('./kit.js')?kitURL:spec==='three'?new URL('lib/three.module.js',root).href:spec.startsWith('.')?new URL(spec,dir).href:null;
+   return target?start+quote+target+quote:all;
+  });
+  return 'data:text/javascript;base64,'+Buffer.from(rewritten).toString('base64');
+ };
+ kitURL=uri(family[0],sources[family[0]]);
+ market=await import(uri(family[1],sources[family[1]]));theatre=await import(uri(family[2],sources[family[2]]));
+}else{
+ market=await import(new URL(family[1],root));theatre=await import(new URL(family[2],root));
+}
+const {createChosatScene}=market,{createNhahatScene}=theatre;
+${capture.toString()}
+${matrixCases.toString()}
+process.stdout.write(JSON.stringify(matrixCases()));`;
+  return JSON.parse(execFileSync(process.execPath,['--input-type=module','--eval',program],{cwd:root,encoding:'utf8',timeout:90000,maxBuffer:16*1024*1024,stdio:['ignore','pipe','inherit']}));
+ };
+ return matrices={base:run(true),candidate:run(false)};
+}
+for(const tier of [0,1,2,3])test('RGCLEAN3k frozen full market/lobby/hall matrices, styles, buffers and RNG at T'+tier,()=>{
+ const {base,candidate}=matrixRuns(),pick=rows=>rows.filter(([name])=>name.includes('/T'+tier+'/'));
+ assert.equal(pick(base).length,58);
+ assert.deepEqual(pick(candidate),pick(base));
 });
 
 test('RGCLEAN3k legacy raw and real UiText APIs share geometry, metadata, slot counts and material cache',()=>{
