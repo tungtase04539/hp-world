@@ -39,7 +39,6 @@ const CENSUS_ALLOW = {
   'tests/net/delete_request.test.mjs': 'Test-data regex for a formatted timestamp; no host file is read.',
   'tests/net/regression_css.test.mjs': 'Test-data CSS regex; no host file is read.',
 };
-
 const tracked = execFileSync('git', ['ls-files', '-z', '--', 'tests'], { cwd: ROOT, encoding: 'utf8' })
   .split('\0').filter(f => f.endsWith('.mjs') && !f.startsWith('tests/fixtures/') && f !== SELF);
 const sources = new Map(tracked.map(file => [file, readFileSync(path.join(ROOT, file), 'utf8')]));
@@ -65,7 +64,6 @@ for (const file of tracked.filter(f => f.endsWith('.test.mjs'))) {
 const hits = file => CENSUS_RULES.filter(rule => rule.pattern.test(sources.get(file) || '')).map(rule => rule.id);
 const gated = file => /\bimport\s+[^;\n]*from\s*['"][^'"]*helpers\/env_gate\.mjs['"]/.test(sources.get(file) || '');
 const allowed = file => Object.keys(CENSUS_ALLOW).some(key => key.endsWith('/**') ? file.startsWith(key.slice(0, -2)) : file === key);
-
 test('E10 census rules detect external inputs without mistaking URLs for host paths', () => {
   const samples = ["execFileSync('git', ['show', 'abcdef12:old.js'])", "'C:/host/input'", "'/work/attach/job/input'"];
   for (const [i, rule] of CENSUS_RULES.entries()) assert.ok(rule.pattern.test(samples[i]), rule.id);
