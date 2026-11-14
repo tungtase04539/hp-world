@@ -13,6 +13,22 @@ const lib = await import(target.href).catch(error => {
   throw error;
 });
 
+test('NQ14R goldens recorded on clean boots with exact assets', () => {
+  const source=readFileSync(new URL('../../js/assets.js',import.meta.url),'utf8');
+  const assetsSha=source.match(/^export const ASSETS_SHA = '([a-f0-9]{40})';$/m)?.[1];
+  assert.ok(assetsSha,'the exact asset revision must be declared');
+  const manifest=JSON.parse(readFileSync(new URL('./goldens/manifest.json',import.meta.url),'utf8'));
+  assert.equal(manifest.length,48);
+  for(const entry of manifest) {
+    assert.equal(entry.assetsSha,assetsSha,`${entry.variant}/${entry.scene} asset revision`);
+    assert.equal(entry.bootErrors,0,`${entry.variant}/${entry.scene} clean boot`);
+  }
+  assert.equal(lib.manifestCheck(manifest).pass,true);
+  for(const patch of [{bootErrors:1},{assetsSha:'0'.repeat(40)}]) {
+    assert.equal(lib.manifestCheck(manifest.map((entry,i)=>i?entry:{...entry,...patch})).pass,false);
+  }
+});
+
 test('NQ14 tour covers every nq cell and yard phase', () => {
   const plan = lib.planTour?.() ?? [];
   const want = [...Object.values(CELL_IDS), ...['gather','flag','show','confetti'].map(p => 'yard_' + p)];
@@ -120,10 +136,10 @@ test('NQ14 committed goldens cover all 48 shots and match their PNG bytes', () =
 test('NQ14 manifest rejects mismatched class, dimensions, oversized bytes and extra host metadata', () => {
   const entries=lib.VARIANTS.flatMap(v=>lib.planTour().map(scene=>{
     const scale=192/Math.max(v.viewport.width,v.viewport.height);
-    return {scene:scene.id,variant:v.id,class:scene.class,w:Math.round(v.viewport.width*scale),h:Math.round(v.viewport.height*scale),sha256:'a'.repeat(64),bytes:100};
+    return {scene:scene.id,variant:v.id,class:scene.class,w:Math.round(v.viewport.width*scale),h:Math.round(v.viewport.height*scale),sha256:'a'.repeat(64),bytes:100,assetsSha:lib.TOUR_ASSETS_SHA,bootErrors:0};
   }));
   assert.deepEqual(lib.manifestCheck(entries),{pass:true,errors:[]});
-  for(const patch of [{class:'wrong'},{w:191},{bytes:65537},{bytes:0},{path:'local-output'},{variant:'other'},{sha256:'A'.repeat(64)}]) {
+  for(const patch of [{class:'wrong'},{w:191},{bytes:65537},{bytes:0},{path:'local-output'},{variant:'other'},{sha256:'A'.repeat(64)},{assetsSha:undefined},{bootErrors:null},{bootErrors:'0'}]) {
     assert.equal(lib.manifestCheck(entries.map((e,i)=>i?e:{...e,...patch})).pass,false,JSON.stringify(patch));
   }
 });

@@ -96,7 +96,7 @@ test('P1/P3 and seated story mid models keep complete source geometry, skin, clo
     const model=a.model,geometry=mesh.geometry,map=mesh.material.map;
     for(const lod of ['near','mid','near','far','mid']){h.renderMeshyActor(a,lod,.1,2);assert.equal(a.model,model);assert.equal(mesh.geometry,geometry);assert.equal(mesh.material.map,map);}
   }
-  assert.equal(story.modelBones.legL.rotation.x,-1.35);assert.equal(story.modelBones.shinR.rotation.x,1.45);
+  const at=n=>story.model.getObjectByName(n).getWorldPosition(new THREE.Vector3());assert.ok(Math.abs(at('Hips').y-.36)<.05);assert.ok(Math.min(at('LeftFoot').y,at('RightFoot').y)>=-.02);for(const n of ['LeftLeg','RightLeg'])assert.ok(at(n).z>at('Hips').z);
 });
 
 test('cache protects live mid/rider/walker textures; released sources evict and reload safely',async()=>{

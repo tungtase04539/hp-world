@@ -8,6 +8,7 @@
     "en": "Corridor"
   },
   "strings": {
+    "title": {"vi": "Hành lang","en": "Corridor"},
     "notices": [
       {
         "title": {

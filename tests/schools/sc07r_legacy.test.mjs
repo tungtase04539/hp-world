@@ -465,5 +465,5 @@ test('SC07R filters lightboxes by world centre and keeps text scans empty', () =
   assert.ok(f.signLightboxes.length===1&&f.signLightboxes[0]===outside);
   assert.deepEqual(scanJsLiterals(body,{file:'js/world.js'}),[]);assert.deepEqual(brandHits(body),[]);
   const stripped=source.replace(/^[ \t]*\/\/ SCHOOLS2011:begin (?:flag|legacy|claim|init)\n[\s\S]*?^[ \t]*\/\/ SCHOOLS2011:end\n/gm,'');
-  assert.equal(createHash('sha256').update(stripped).digest('hex'),'1a81bb4f0d192907bd4b42dc3ed4e050682534f2e8abc58d91447191f36f9f9a');
+  assert.equal(createHash('sha256').update(stripped).digest('hex'),'2216e6f14ae18ad4ebbe7f0016f40d49daa4a24c68061a878e4f0a82202f4151'); // CIFIX72: TRSIG removals, OPSQFIXF and RG4a
 });

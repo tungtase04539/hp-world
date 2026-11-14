@@ -39,6 +39,9 @@ export async function capture(root=path.resolve('.')){
  const {buildRoadNet}=await import('data:text/javascript;base64,'+Buffer.from(instrumented).toString('base64'));
  const si=Array(data.ROADS_DT.length).fill(null);
  const net=buildRoadNet(data.ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,
+  // E3's historical road-scope proof predates TRSIG's three Opera signals.
+  // Keep its evidence inputs fixed while exercising the current road builder.
+  OWNER_SIGNALS:[],
   OSM_SIGNALS:marks.OSM_SIGNALS,OSM_CROSSINGS:marks.OSM_CROSSINGS,MARKS:marks.ROAD_MARK_EVIDENCE,
   LABELS:marks.ROAD_MARK_LABELS,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,__waySeeds:si});
  const graph=buildRoadGraph(data.ROADS_DT,{radius:1588,margin:60,groundLevel:2.11,junctions:net.junctions});

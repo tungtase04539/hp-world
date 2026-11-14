@@ -190,6 +190,8 @@ test('quét thư mục: migrations/ mới chọn test server; công cụ quét j
 });
 
 // Repo riêng cho test quét (có test quét cả repo → mọi thay đổi đều chọn nó, nên không trộn vào BASE).
+// This ref is emitted as fixture source text, never read from the host repository.
+const PINNED_TREE = 'f61725749d67c352b62bc02e674064be9f69eaac';
 const SCAN = {
   'js/a.js': 'export const a = 1;\n',
   'js/deep/sub/client.js': 'export const c = 1;\n',
@@ -207,7 +209,7 @@ const SCAN = {
   // dạng a14_phone_icons: git ls-files không pathspec → mọi thay đổi
   'tests/icons.test.mjs': T("import { execFileSync } from 'node:child_process';\nconst files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' });"),
   // ls-tree của commit ghim: không phụ thuộc cây hiện tại
-  'tests/pinned.test.mjs': T("import { execFileSync } from 'node:child_process';\nexecFileSync('git', ['ls-tree', '-rl', 'f61725749d67c352b62bc02e674064be9f69eaac', '--', 'assets/n2']);"),
+  'tests/pinned.test.mjs': T(`import { execFileSync } from 'node:child_process';\nexecFileSync('git', ['ls-tree', '-rl', '${PINNED_TREE}', '--', 'assets/n2']);`),
   // công cụ quét js/: test CHẠY nó được chọn, test chỉ import hàm thì không
   'tools/scan.mjs': "import fs from 'node:fs';\nexport const one = 1;\nexport const scan = () => fs.readdirSync('js/', { recursive: true });\n",
   'tests/other/runs_scan.test.mjs': T("import { spawnSync } from 'node:child_process';\nspawnSync(process.execPath, ['tools/scan.mjs']);"),

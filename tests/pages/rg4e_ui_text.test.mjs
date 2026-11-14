@@ -23,9 +23,10 @@ const oplog=JSON.parse(read('tests/pages/fixtures/rg4e/oplog_base.json'));
 const json=p=>JSON.parse(read(p));
 const tables=Object.fromEntries(['transit','transit_geo','world_v2','world_copy','events','objects','economy','needs'].map(n=>[n,json('content/v2/'+n+'.json')]));
 
-test('RG4e residuals are exactly RG4a scalars, RG2 words and the two deferred world labels',()=>{
+test('RG4e residuals are exactly RG4a scalars and the two deferred world labels after RG2 approval',()=>{
  const normalize=e=>e.replace(/:\d+:\d+:/,':<row>:');
- const expected=before.findings.filter(e=>/Unresolved scalar conversion|chữ MỚI|js\/world_labels\.js:/.test(e)).map(normalize).sort();
+ // RG2/RG2F approved NƯỚC MÁT and VÉ ĐÒ; the fixture retains their historical warning.
+ const expected=before.findings.filter(e=>/Unresolved scalar conversion|js\/world_labels\.js:/.test(e)).map(normalize).sort();
  const actual=Object.values(results).flat().map(normalize).sort();
  assert.deepEqual(actual,expected);
  assert.equal(results['js/v2/street_events.js'].length,2);
