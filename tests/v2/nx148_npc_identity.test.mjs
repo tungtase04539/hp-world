@@ -48,3 +48,15 @@ test('NX148 empty/malformed captured identities fail closed without falling back
     assert.equal(lease.current(), false);
   }
 });
+
+// Paired with the v2=0 terminal HUD/offline table above.
+test('NX148 enabled-device first HUD identity survives A to B to A and unadvertised online', () => {
+  let account = 'A'; const game = { v2: { search: '?v2=1' }, net: { online: false, cfg: {}, hudIdentity: () => ({ playerId: account }), economyAccountId: () => 'server-A' } };
+  const a = createSoloNpcIdentity(game);
+  for (const value of ['B', 'A']) { account = value; assert.equal(a.current(), true); assert.equal(createSoloNpcIdentity(game).accountId, 'A'); }
+  game.net.hudIdentity = () => { throw Error('later HUD unavailable'); }; assert.equal(a.current(), true);
+  game.net.online = true; assert.equal(a.current(), true);
+  game.net.cfg.v2 = true; assert.equal(a.current(), false);
+  game.net.cfg.v2 = false; assert.equal(a.current(), false, 'authority loss is terminal');
+  assert.equal(createSoloNpcIdentity(game).accountId, 'A');
+});
