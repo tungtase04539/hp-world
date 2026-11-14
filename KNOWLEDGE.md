@@ -1,3 +1,9 @@
+## 2026-11-14 CIFIX91 — phân biệt lỗi child với lệch inventory NX83
+
+- Đúng lệnh CIFIX70 đạt 2/0/0 trên base ghim `c28a44a79`; consumer REL2 đạt 17/0/0 và CIFIX70 đạt 2/0/0 tại chính merge TRJAMDEN `4c7460a29` trên Mac. Merge đó chỉ thêm báo cáo NO_CANDIDATE, không đổi runtime/test/fixture. Giữ nguyên mã/test đang xanh; một lượt xanh không chứng minh nguồn lỗi Linux cũ hoặc một merge sau đã sửa nó.
+- Assertion `row.code === 0` tại CIFIX70 chỉ cho biết child thoát khác 0; cần TAP và row của child để phân biệt assertion, abort và inventory. Attachment CIFIX91 chỉ có log cha nên chưa đủ quy nguyên nhân. Không dùng mutation/setup-red làm bằng chứng fails-on-base; kết quả và giới hạn ở `docs/CIFIX91_REPORT.md`.
+- Selector Mac: ca I1e cleanup tại `tests/v2/i1e_activation.test.mjs:153` đọc `/proc` trong `tools/qa/i1_boot_smoke.mjs:285`, báo ENOENT rồi giữ interval sống. Cùng error body trên base sạch; ghi base/env, không sửa assertion hoặc coi là lỗi CIFIX91. Chỉ dừng fixture của chính lượt chạy sau kiểm ancestry/cwd; giữ lỗi thật và chạy tiếp selector.
+
 ## 2026-11-14 CIFIX88 — khóa đồng phục dùng chung và drift schoolpack
 
 - NQOD2 chuyển literal `hp3d.nq.uniform.v1` từ `js/nq/role/uniform.js` sang binding `NQ_LOOK_STORAGE` của `js/shared/nq_looks.js`, cùng nguồn đọc của D1; khóa và dữ liệu pack không đổi. Validator schoolpack và oracle drift phải đối chiếu module khai báo hiện hành, vẫn dùng `read(..., {live:true})` để kiểm nguồn trong workspace riêng hoặc fallback về checkout.
