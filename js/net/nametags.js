@@ -176,9 +176,10 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
       headline=uiJoin([fit(uiSlice(header,0,gradeAt),14,600,limit-g.measureText(uiPlain(grade)).width),grade]);
     }else headline=fit(header,14,600);
     const plain=uiPlain(idLine),gap=/^[\s·]+/u.exec(plain.slice(prefixLength))?.[0].length??0;
-    const details=uiSlice(idLine,prefixLength+gap,plain.length);
+    const details=fit(uiSlice(idLine,prefixLength+gap,plain.length),13,500);
     const rows=[[nickname,16,600],[headline,14,600],[details,13,500]];
-    let height=4,width=0;
+    const rowGap=1,topPadding=2,bottomPadding=6;
+    let height=(rows.length-1)*rowGap,width=0;
     for(const row of rows){
       g.font=`${row[2]} ${row[1]}px ${FONT}`;
       const m=g.measureText(uiPlain(row[0])+ACCENT_BOUNDS);
@@ -187,10 +188,13 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     }
     const w=Math.min(CW-8,Math.ceil(width+24)),x0=cx+(CW-w)/2;
     const inkAlpha=g.globalAlpha;g.globalAlpha=1;
-    g.fillStyle='#0e141e';pill(x0,cy+1,w,CH-2,7);g.fill();
+    g.fillStyle='#0e141e';pill(x0,cy+1,w,CH-2,(CH-2)/2);g.fill();
     g.lineWidth=1;g.strokeStyle=badge===1?'#ffd34d':'#50d7ff';g.stroke();
     g.globalAlpha=inkAlpha;
-    g.textBaseline='alphabetic';g.textAlign='center';let top=cy+(CH-height)/2;
+    // Bias the measured block upward, reserving room below the cohort's
+    // descenders while keeping stacked Vietnamese accents inside the outline.
+    g.textBaseline='alphabetic';g.textAlign='center';
+    let top=cy+1+Math.max(topPadding,(CH-2-height+topPadding-bottomPadding)/2);
     for(let k=0;k<rows.length;k++){
       const [text,size,weight,asc,desc]=rows[k],base=top+asc;
       g.font=`${weight} ${size}px ${FONT}`;g.fillStyle=k===0&&badge===1?'#ffd34d':k===2?'#e2edf5':'#ffffff';
@@ -198,7 +202,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
         const nickW=g.measureText(uiPlain(text)).width;g.textAlign='left';const x=cx+(CW-nickW-discW)/2;
         drawUiText(g,uiSlice(text,0,uiPlain(text).length),x,base);g.font=`500 12px ${FONT}`;g.fillStyle='#cfe0ef';drawUiText(g,uiSlice(disc,0,uiPlain(disc).length),x+nickW+4,base);g.textAlign='center';
       }else drawUiText(g,uiSlice(text,0,uiPlain(text).length),cx+CW/2,base);
-      top=base+desc+2;
+      top=base+desc+rowGap;
     }
     return w;
   }
@@ -509,8 +513,9 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
     const lc = owned(r, r.lastCell) ? r.lastCell : owned(r, r.cell[0]) ? r.cell[0] : -1;
     const wpx = lc >= 0 ? cells[lc].w : Math.min(CW - 16, 40 + name.length * 13);
     const idVisible=!!r.idLine&&distLevel<2;
-    // At least one CSS pixel per atlas pixel for NQ text, independent of DPR.
-    const h = Math.max(0.26 + 0.011 * d,idVisible?2*d*tanH*(CH-20)/K[5]:0), w = h * (wpx / (CH - 20)), hh = h / PILL;
+    // Keep nearby NQ copy legible, independent of DPR. Distant identity uses
+    // the ordinary scale so its floor cannot fill the phone with crowd plates.
+    const h = Math.max(0.26 + 0.011 * d,idVisible&&distLevel===0?2*d*tanH*(CH-20)/K[5]:0), w = h * (wpx / (CH - 20)), hh = h / PILL;
     r.x = x; r.z = z; r.h = h; r.w = w; r.away = !!away;
     r.cy = yBottom + hh / 2;
     // hình chữ nhật va chạm (viên thuốc + dấu "vắng mặt" phía trên nếu có), theo trục camera
