@@ -244,6 +244,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   // ---------- trạng thái ----------
   const avatars = new Map();     // netId → avatar
   let nqLookMap = new Map();
+  let nqIdMap = new Map();
+  const nqIdEntered = new Set(), nqIdHidden = new Set();
   const nqEntered = new Set();
   const names = new Map();       // netId → {name, badge}
   const friends = new Set();
@@ -326,6 +328,34 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     nqLookMap = next; nqEntered.clear();
     for (const a of list) syncNqLook(a);
   }
+  function nqIds(rows) {
+    const next=new Map();
+    if(Array.isArray(rows))for(const row of rows) {
+      if(!Number.isInteger(row?.netId)||row.netId<=0||!['s','a'].includes(row.kind)||typeof row.khoa!=='string'||!/^\d{4}–\d{4}$/.test(row.khoa)||Object.keys(row).some(k=>!['netId','kind','khoa','name','given'].includes(k)))continue;
+      if(row.name!==undefined&&(row.kind!=='a'||typeof row.name!=='string'||row.name.length>80)||row.given!==undefined&&(typeof row.given!=='string'||row.given.length>80)||row.name!==undefined&&row.given!==undefined)continue;
+      const hiddenName=nqIdHidden.has(row.netId);
+      next.set(row.netId,{kind:row.kind,...(!hiddenName&&row.name!==undefined?{name:row.name}:{}),...(!hiddenName&&row.given!==undefined?{given:row.given}:{}),khoa:row.khoa});
+      if(next.size>=128)break;
+    }
+    for(const id of nqIdMap.keys())if(!next.has(id))tags.setIdLine(id,null);
+    nqIdMap=next;nqIdEntered.clear();
+    for(const [id,row]of next)tags.setIdLine(id,hidden.has(id)?null:row);
+  }
+  function nqIdHide(netId) {
+    if(!Number.isInteger(netId)||netId<=0)return;
+    if(nqIdHidden.size>=4096)nqIdHidden.delete(nqIdHidden.values().next().value);
+    nqIdHidden.add(netId);const row=nqIdMap.get(netId);
+    if(row){const hiddenRow={kind:row.kind,khoa:row.khoa};nqIdMap.set(netId,hiddenRow);tags.setIdLine(netId,hidden.has(netId)?null:hiddenRow);}
+  }
+  function nqIdLines(radius=12,center) {
+    const result=[];
+    for(const a of list) {
+      const d2=Number.isFinite(center?.x)&&Number.isFinite(center?.z)?(a.x-center.x)**2+(a.z-center.z)**2:a.d2;
+      if(hidden.has(a.netId)||nqIdHidden.has(a.netId)||!a.tagOn||d2>radius*radius)continue;
+      const text=tags.idLineOf(a.netId);if(text)result.push({netId:a.netId,text,distance:Math.sqrt(d2)});
+    }
+    result.sort((a,b)=>a.distance-b.distance||a.netId-b.netId);return result;
+  }
   const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
   function pushRec(a, rec, t) {
     const r = a.tr.push(t, num(rec.x), num(rec.y, 2), num(rec.z), num(rec.yaw), Math.max(0, num(rec.spd)), (rec.state | 0) & 255);
@@ -343,7 +373,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       netId |= 0;
       if (netId === selfId || !abs) return;
       let a = avatars.get(netId);
-      if (!a) { a = makeAvatar(netId, appearance); avatars.set(netId, a); list.push(a); nqEntered.add(netId); }
+      if (!a) { a = makeAvatar(netId, appearance); avatars.set(netId, a); list.push(a); nqEntered.add(netId); if(!nqIdMap.has(netId))nqIdEntered.add(netId); }
       else if (appearance) setLook(a, appearance);   // keyframe / resume: ENTER lại cùng netId → giữ quỹ đạo (không nháy)
       pushRec(a, abs, stampOf(serverMs));
     } catch (e) { /* không bao giờ ném ra vòng mạng */ }
@@ -358,6 +388,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   function leave(netId) {
     try {
       nqLookMap.delete(netId | 0); nqEntered.delete(netId | 0);
+      nqIdMap.delete(netId | 0);nqIdEntered.delete(netId | 0);nqIdHidden.delete(netId | 0);tags.setIdLine(netId | 0,null);tags.forget(netId | 0);
       const a = avatars.get(netId | 0);
       if (!a) return;
       if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); a.rig = null; }
@@ -774,6 +805,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
   // chặn/bỏ chặn: ẩn hẳn người đó ở máy này (lần chọn kế tiếp, ≤ 100 ms)
   function hide(netId, on) {
+    tags.setIdLine(netId,on?null:nqIdMap.get(netId)??null);
     if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); const a = avatars.get(netId | 0); if (a) a.pose = 0; } else hidden.delete(netId | 0);
     TM[1] = -1e9;
   }
@@ -793,14 +825,16 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       tags.dispose();
       for (const a of list) if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); }
       avatars.clear(); list.length = 0; drawnList.length = 0; cand.length = 0; names.clear(); hidden.clear();
-      nqLookMap.clear(); nqEntered.clear();
+      nqLookMap.clear(); nqEntered.clear();nqIdMap.clear();nqIdEntered.clear();nqIdHidden.clear();
     } catch (e) { }
   }
 
   const clubUniforms=new Map();
   return {
     clubLooks(looks=[]) {clubUniforms.clear();for(const l of looks)clubUniforms.set(l.netId,l.badge);for(const a of list)if(a.nqLook==='none')a.rig?.setClubUniform?.(clubUniforms.get(a.netId)||null);},
-    nqLooks,
+    nqLooks, nqIds, nqIdHide, nqIdLines,
+    nqIdUnknown: () => nqIdEntered.size,
+    nqIdOf(netId) {const row=hidden.has(netId)?null:nqIdMap.get(netId);return row?{kind:row.kind,hasName:!!row.name,hasGiven:!!row.given,khoa:row.khoa}:null;},
     nqUnknown: () => nqEntered.size,
     nqOf(netId) {
       const a = avatars.get(netId), status = a?.rig?.n1Status?.();
