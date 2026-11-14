@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {Worker} from 'node:worker_threads';
@@ -52,7 +53,8 @@ test('dispatch provenance and the actual post-XB5b9 pass1/2 bytes survive every 
  const pin={'js/gfx/street/poles.js':'f8fa3905205949e6a9c5ba139c57862882ef9c5f0b80672843f2644b8f7abc61',
   'js/gfx/street/wires.js':'e9aaadcac3def8ef2735de6a03ea44b7896d758c8d4818bfdfd87a6f0654c453',
   // XBGBDCc adds street manifest forwarding; pass1/2 plan bytes unchanged
-  'js/gfx/street/render.js':'e253e05495abfee7e5f8689898d9c162dd73f9b2e4506ac5421b76b7adf99b2e',
+  // GSAMP: lettering sampler2DArray
+  'js/gfx/street/render.js':'9fa89b21fb8db4d6d2c1074d36f940d5c764387ba28dce5d4c38fdc4d8b370f9',
   // XB5bSLFU checkpoints canonical/finalizer and legacy pass1/2 work here.
   // Pin this source; the independently captured pass1/2 plan bytes stay fixed.
   'js/gfx/street/context.js':'80c7c44f44763dd4dae1446b367012146b1275bf88033f3528581d0ffa9c9d71'};
@@ -321,7 +323,7 @@ test('budget CLI exits zero only for complete measured fixture and one for actua
   const measured=budgetFixture();
   for(const id of f.expectedCells)samples[id]={T1:f.sample(dressingCosts(measured.plans[id],{camera:{x:id==='0:0'?150:450,z:150},shadowPasses:0}))};
   fs.writeFileSync(file,JSON.stringify({expectedCells:f.expectedCells,plans:Object.fromEntries(Object.entries(f.plans).map(([id,p])=>[id,{T1:p}])),samples}));
-  const r=spawnSync(process.execPath,[budgetURL.pathname,'--profile','T1','--fixture',file,'--json'],{timeout:30000,encoding:'utf8'});
+  const r=spawnSync(process.execPath,[fileURLToPath(budgetURL),'--profile','T1','--fixture',file,'--json'],{timeout:30000,encoding:'utf8'});
   assert.equal(r.status,count===1?0:1,r.stderr);const out=JSON.parse(r.stdout);assert.equal(out.scope,'fixture');if(count>1)assert.ok(out.failures.some(r=>r.actual===240&&r.limit===120));
  }}finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

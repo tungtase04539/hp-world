@@ -1,6 +1,6 @@
 // Import is inert: data, worker, storage and renderer resources are all gated.
 import {parseGfx2} from '../flags.js';
-import {KIT_RENDER,KIT_RUNTIME,KIT_DITHER_GLSL} from './render_consts.js';
+import {KIT_RENDER,KIT_RUNTIME} from './render_consts.js';
 let session=null,preparation=null,decisionMade=false;
 const profiles=['T3','T2','T2M','T1','T0'];
 const idOf=p=>typeof p==='string'?p:p?.id;
@@ -10,7 +10,7 @@ const percentile=a=>{if(!a.length)return 0;const sorted=a.slice().sort((x,y)=>x-
 function sample(a,x){a.push(x);if(a.length>KIT_RUNTIME.sampleCount)a.shift();}
 async function sha(value){const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function kitsOn(search=globalThis.location?.search??''){try{return parseGfx2(search).has('kits');}catch{return false;}}
-function off(reason){session?.undoSignFace?.();session={on:false,source:reason,profile:null};console.info('[gfx/kits] OFF: '+reason);return false;}
+function off(reason,details={}){const prior=session;prior?.undoSignFace?.();if(prior?.on){clearTimeout(prior.readyTimer);prior.worker?.terminate();prior.resolveReady?.({on:false,source:reason});}session={on:false,source:reason,profile:null,...details};console.info('[gfx/kits] OFF: '+reason);return false;}
 function settleReady(){
  const s=session;if(!s?.on||s.readinessSettled)return;
  s.readinessSettled=true;clearTimeout(s.readyTimer);s.resolveReady(kitsState());
@@ -27,8 +27,9 @@ export async function prepareKits(ctx={}){
  preparation=(async()=>{try{
   const files=[],fetched=new Map(),fetcher=ctx.fetch??globalThis.fetch;
   const read=async(path,json=true)=>{if(fetched.has(path))return fetched.get(path);const response=await fetcher(new URL('../../../'+path,import.meta.url));if(!response.ok)throw Error(path+': HTTP '+response.status);const text=await response.text(),hash=await sha(text);files.push({path,bytes:new TextEncoder().encode(text).byteLength,sha256:hash});const item={value:json?JSON.parse(text):text,sha:hash};fetched.set(path,item);return item;};
-  const [planModule,cardModule,planAPI,variant,grammar,workerAPI,idle,cache,THREE,warm,shared,emit,facade,shop,budget,device,wet,gate,batch,RB]=await Promise.all([
-   import('./plan_core_data.js'),import('./cards_data.js'),import('./plan.js'),import('./variant.js'),import('./grammar.js'),import('./worker.js'),import('../../lm/idle_build.js'),import('./cache.js'),import('../../../lib/three.module.js'),import('../warmup.js'),import('../materials/shared.js'),import('../materials/kit_emit.js'),import('../materials/facade_card.js'),import('./shopfront.js'),import('../budget.js'),import('../../device.js'),import('../../weather.js'),import('../../qagate.js'),import('./batch.js'),import('../../buildings_real.js')]);
+  const [planModule,cardModule,planAPI,variant,grammar,workerAPI,idle,cache,THREE,warm,shared,emit,facade,shop,budget,device,wet,gate,batch,RB,caps,fadeGLSL]=await Promise.all([
+   import('./plan_core_data.js'),import('./cards_data.js'),import('./plan.js'),import('./variant.js'),import('./grammar.js'),import('./worker.js'),import('../../lm/idle_build.js'),import('./cache.js'),import('../../../lib/three.module.js'),import('../warmup.js'),import('../materials/shared.js'),import('../materials/kit_emit.js'),import('../materials/facade_card.js'),import('./shopfront.js'),import('../budget.js'),import('../../device.js'),import('../../weather.js'),import('../../qagate.js'),import('./batch.js'),import('../../buildings_real.js'),import('../caps.js'),import('./fade.js')]);
+  caps.trackSamplerShaders();
   const plan=ctx.plan??planModule.default,cards=ctx.cards??cardModule.default;
   const [index,materials,residency,shopIndex,rules,planSource,cardSource]=await Promise.all([read('content/gfx/kits/index.json'),read('content/gfx/materials.json'),read('content/gfx/material_residency.json'),read('content/gfx/shopfront/index.json'),read('content/gfx/type_rules.json'),read('js/gfx/kits/plan_core_data.js',false),read('js/gfx/kits/cards_data.js',false)]);
   const rbSha=ctx.rbSha??await sha(RB.RB_B64);
@@ -38,7 +39,7 @@ export async function prepareKits(ctx={}){
   await Promise.all(index.value.kits.map(async row=>{const path='content/gfx/kits/'+row.family+'.json',kit=await read(path),vpath='content/gfx/kits/variant/'+row.family+'.json',v=await read(vpath);if(kit.sha!==row.sha256||v.sha!==plan.sources.variantFiles[row.family+'.json'])throw Error('kit SHA mismatch: '+row.family);raw[row.family]=kit.value;variants[row.family]=v.value;}));
   const paints=await read('content/gfx/kits/variant/paints.json');if(paints.sha!==plan.sources.variantFiles['paints.json'])throw Error('paint SHA mismatch');
   await Promise.all(shopIndex.value.files.map(async row=>{const item=await read('content/gfx/shopfront/'+row.path);if(item.sha!==row.sha256)throw Error('shopfront SHA mismatch: '+row.path);}));
-  const table=planAPI.loadPlanTable(plan),s={on:true,source:'url',profile:null,profileSource:null,D:ctx.D,ctx,files,THREE,warm,shared,emit,facade,shop,budget,device,wet,batch,variant,grammar,planAPI,table,cards,raw,variants,materials:materials.value,residency:residency.value,qa:gate.qaAllowed(),workerAPI,idle,cacheAPI:cache,records:new Map(),selected:new Set(),runnable:new Set(),fallback:new Map(),programDiagnostics:new Map(),warmErrors:[],legacyBuffers:new WeakMap(),cells:new Map(),loaded:new Map(),requested:new Set(),queue:[],working:false,uploading:false,uploads:[],slice:[],ticks:[],fades:new Set(),interest:new Set(),center:[0,0],lastScan:-Infinity,lastTick:null,hourUniform:{value:12},lastHour:null,geoBytes:0,multiDraw:false,shadowOn:false,ready:false,error:null,worker:null,workerWait:new Map(),workerSerial:0,signature:{plan:planSource.sha,kits:index.sha,materials:materials.sha,cards:cardSource.sha,code:KIT_RUNTIME.codeVersion},inputs:{raw,variants,catalog:materials.value,residency:residency.value,cards},root:new THREE.Group()};
+  const table=planAPI.loadPlanTable(plan),s={on:true,source:'url',profile:null,profileSource:null,D:ctx.D,ctx,files,THREE,warm,shared,emit,facade,fadeGLSL,shop,budget,device,wet,batch,caps,kitBanks:KIT_RENDER.cardArrayBanks,variant,grammar,planAPI,table,cards,raw,variants,materials:materials.value,residency:residency.value,qa:gate.qaAllowed(),workerAPI,idle,cacheAPI:cache,records:new Map(),selected:new Set(),runnable:new Set(),fallback:new Map(),programDiagnostics:new Map(),warmErrors:[],legacyBuffers:new WeakMap(),cells:new Map(),loaded:new Map(),requested:new Set(),queue:[],working:false,uploading:false,uploads:[],slice:[],ticks:[],fades:new Set(),interest:new Set(),center:[0,0],lastScan:-Infinity,lastTick:null,hourUniform:{value:12},lastHour:null,geoBytes:0,multiDraw:false,shadowOn:false,ready:false,error:null,worker:null,workerWait:new Map(),workerSerial:0,signature:{plan:planSource.sha,kits:index.sha,materials:materials.sha,cards:cardSource.sha,code:KIT_RUNTIME.codeVersion},inputs:{raw,variants,catalog:materials.value,residency:residency.value,cards},root:new THREE.Group()};
   s.root.name='gfx_kit_root';s.root.matrixAutoUpdate=false;s.root.userData={gfx2:true,gfxSys:'buildings',noMerge:true};
   s.scheduler=idle.createIdleScheduler({now:clock,requestIdle:null,budget:KIT_RUNTIME.sliceBudgetMs,onSlice:x=>sample(s.slice,x.duration)});
   s.bootReady=new Promise(resolve=>{s.resolveReady=resolve;});
@@ -97,17 +98,31 @@ export function kitShopState(id,slot,hour,plugin){
 function shopStates(e,hour){const s=session;if(!e.lay){e.params=s.variant.variantOf(s.variants[e.rec.kit],e.rec.variantSeed,e.rec.k,e.rec.ctx);e.lay=s.grammar.layout(e.rec,s.raw[e.rec.kit],e.params);}const out={},family=s.shop.slotFamily(e.rec.kit),previous=[];if(!family)return out;for(const slot of s.shop.shopfrontSlots(e.rec,e.lay)){const chosen=s.shop.chooseFront(e.rec.id,slot.index,family,previous);previous.push(chosen);out[slot.index]={...kitShopState(e.rec.id,slot.index,hour,s.shop.shopfrontData.plugins[chosen.plugin]),plugin:chosen.plugin};}return out;}
 async function activateKits(){const s=session;if(!s?.on)return null;if(s.activation)return s.activation;s.activation=(async()=>{
  const h=hp(),p=idOf(h?.gfx?.profile);h?.world?.lmProc?.releaseIdle?.();s.profile=profiles.includes(p)?p:s.budget.provisionalProfileFromTier(s.device.TIER);s.profileSource=p?'X0d':'provisionalProfileFromTier';if(!p)console.warn('[gfx/kits] X0d profile unavailable; provisional profile '+s.profile);if(!h?.renderer)throw Error('kit activation requires renderer');s.multiDraw=s.batch.multiDrawSupported(h.renderer);expose();if(Number.isFinite(h.pState?.pos?.x)&&Number.isFinite(h.pState?.pos?.z))s.center=[h.pState.pos.x,h.pState.pos.z];
+ s.samplerCaps=s.caps.readSamplerCaps(h.renderer.getContext());
+ const params=new URLSearchParams(s.ctx.search??globalThis.location?.search??''),flags=parseGfx2(params.toString()).set,shadowInfo=h.gfx?.shadow?.info?.(),patches={flags,atlas:(shadowInfo?.cache??shadowInfo)?.atlas!=null};
+ if(s.qa){h.gfx??={};h.gfx.samplerCaps=s.samplerCaps;}
+ s.kitBanks=s.caps.pickKitBanks(s.samplerCaps,s.profile,patches);
+ const override=Number(params.get('qaKitBanks'));
+ if(s.qa&&params.get('qa')==='1'&&[4,2,1].includes(override))s.kitBanks=override;
+ const need=s.caps.samplerNeed('card',s.profile,{banks:s.kitBanks||1,patches});
+ if(!s.kitBanks||need.fragment>s.samplerCaps.frag-2||need.vertex>s.samplerCaps.vert||need.combined>s.samplerCaps.combined){off('sampler-cap:'+need.fragment+'/'+s.samplerCaps.frag);expose();return null;}
+ // The reduced-bank street geometry has not established visual equivalence.
+ // Retain the complete legacy buildings only for this admitted bank count;
+ // preserve the selected profile and diagnostic caps for QA evidence.
+ if(s.kitBanks===2||(s.kitBanks===1&&(s.profile==='T1'||s.profile==='T2M'))){off('two-bank-legacy',{profile:s.profile,profileSource:s.profileSource,kitBanks:s.kitBanks,samplerCaps:s.samplerCaps,legacyBuildings:true,ready:true});expose();return null;}
+ if(s.kitBanks!==4){s.signature={...s.signature,code:s.signature.code+':banks'+s.kitBanks,kitBanks:s.kitBanks};}
  s.radius=s.budget.budgetFor(s.profile).kitLodRadiusM;s.shadowOn=s.shadowOn&&KIT_RENDER.shadow[s.profile].live>0;
  const T=s.THREE,width=KIT_RUNTIME.fadeWidth,height=Math.ceil(Math.max(KIT_RUNTIME.fadeMinTexels,s.D.nB+1)/width);s.fadeBytes=new Uint8Array(width*height).fill(170);s.fadeBytes[0]=0;s.fade=new T.DataTexture(s.fadeBytes,width,height,T.RedFormat,T.UnsignedByteType);s.fade.minFilter=s.fade.magFilter=T.NearestFilter;s.fade.generateMipmaps=false;s.fade.needsUpdate=true;
  s.library=await s.shared.sharedMaterialLibrary({renderer:h.renderer,profile:s.profile,catalog:s.materials,residency:s.residency,wetUniform:s.wet.WEATHER_WET_U,registerWarm:s.warm.registerWarm});
  s.programsWithoutChunk=s.library.programKeys();const uniforms={kitFade:{value:s.fade},kitFadeWidth:{value:width}};
+ const {KIT_FADE_VERTEX_GLSL,KIT_FADE_FRAGMENT_GLSL}=s.fadeGLSL;
  // Reserved fade index 0 accepts all generic attribute defaults [0,4), including
  // landmark Mesh/InstancedMesh/BatchedMesh geometry without the kit attribute.
- s.library.registerChunk('vertex_pars',{id:'xb2c.fade.vertex',code:'attribute float kitBld;\nflat varying float vKitBuilding;'});
- s.library.registerChunk('vertex_end',{id:'xb2c.fade.vertexEnd',code:'vKitBuilding=kitBld;'});
- s.library.registerChunk('frag_pars',{id:'xb2c.fade.fragment',code:'flat varying float vKitBuilding;\n'+KIT_DITHER_GLSL,uniforms});
- s.library.registerChunk('light_end',{id:'xb2c.fade.discard',code:'if(!kitFadeKeep(vKitBuilding,gl_FragCoord.xy))discard;'});
- s.programsWithChunk=s.library.programKeys();s.emitMaterial=s.emit.createKitEmitMaterial({profile:s.profile,hourUniform:s.hourUniform,fadeTexture:s.fade});s.lod2Material=s.facade.createLod2Material({profile:s.profile,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});s.depth=s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade});
+ s.library.registerChunk('vertex_pars',{id:'xb2c.fade.vertex',code:'attribute float kitBld;\nflat varying vec2 vKitFade;\n'+KIT_FADE_VERTEX_GLSL,uniforms});
+ s.library.registerChunk('vertex_end',{id:'xb2c.fade.vertexEnd',code:'vKitFade=kitFadeAt(kitBld);'});
+ s.library.registerChunk('frag_pars',{id:'xb2c.fade.fragment',code:'flat varying vec2 vKitFade;\n'+KIT_FADE_FRAGMENT_GLSL});
+ s.library.registerChunk('light_end',{id:'xb2c.fade.discard',code:'if(!kitFadeKeep(vKitFade,gl_FragCoord.xy))discard;'});
+ s.programsWithChunk=s.library.programKeys();s.emitMaterial=s.emit.createKitEmitMaterial({profile:s.profile,hourUniform:s.hourUniform,fadeTexture:s.fade});s.lod2Material=s.facade.createLod2Material({profile:s.profile,banks:s.kitBanks,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});s.depth=s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade});
  packedMaterial(s.emitMaterial,'emit');packedMaterial(s.lod2Material,'lod2');
  for(const kind of ['emit','card','lod2'])s[kind+'Depth']=packedMaterial(s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade}),kind);
  const cardAPI=await import('./cards.js');s.cardRuntime=cardAPI.loadCardCatalog({catalog:s.cards,profile:s.profile,textures:{createDataArrayTexture:(d,w,h,l)=>new T.DataArrayTexture(d,w,h,l)}});s.cardArrays=await s.cardRuntime.arrays;
@@ -165,7 +180,7 @@ function enqueue(op,key,entries,replace=false){
 function cacheKey(job,states){const s=session;return s.cacheAPI.kitCacheKey({...s.signature,profile:s.profile,lod:Number(job.op.slice(3)),cell:job.cell+':'+job.entries.map(e=>e.index).join(','),hour:job.op!=='lod2'?JSON.stringify(states):null});}
 function validCachedPacket(packet,job){
  try{
- if(!packet||packet.ok!==true||packet.op!==job.op||packet.cell!==job.cell||packet.profile!==session.profile||!Array.isArray(packet.entries)||packet.entries.length!==job.entries.length||!Array.isArray(packet.chunks))return false;
+ if(!packet||(packet.kitBanks??4)!==(session.kitBanks??4)||packet.ok!==true||packet.op!==job.op||packet.cell!==job.cell||packet.profile!==session.profile||!Array.isArray(packet.entries)||packet.entries.length!==job.entries.length||!Array.isArray(packet.chunks))return false;
  const chunks=new Set(packet.chunks);
  for(let i=0;i<packet.entries.length;i++){
   const e=packet.entries[i],expected=job.entries[i];
@@ -205,7 +220,7 @@ function prepareJob(job){
    s.cacheCorrupt=(s.cacheCorrupt||0)+1;await s.cache.remove(key);packet=null;
    console.warn('[gfx/kits] invalid cached packet; rebuilding '+job.op+':'+job.cell);
   }
-  if(!packet){const began=clock();packet=await buildRequest({op:job.op,cell:job.cell,profile:s.profile,
+  if(!packet){const began=clock();packet=await buildRequest({op:job.op,cell:job.cell,profile:s.profile,...(s.kitBanks===4?{}:{kitBanks:s.kitBanks}),
    buildings:job.entries.map(entryInput),hour:s.hourUniform.value,states});s.buildMs=(s.buildMs||0)+clock()-began;
    await s.cache.put(key,packet);
   }else s.cacheBuildHits=(s.cacheBuildHits||0)+1;
@@ -291,8 +306,69 @@ function installLegacyMaterial(material){
  };
  material.needsUpdate=true;
 }
+function completeStreetFront(front,ground,height){
+ const top=ground+height,cuts=[ground,top],edges=[];
+ for(const triangle of front.triangles)for(const [,y]of triangle)if(y>ground&&y<top)cuts.push(y);
+ for(const triangle of front.triangles)for(let i=0;i<3;i++){const a=triangle[i],b=triangle[(i+1)%3],dy=b[1]-a[1];if(Math.abs(dy)<1e-10)continue;const slope=(b[0]-a[0])/dy;edges.push({slope,intercept:a[0]-slope*a[1],lo:Math.max(ground,Math.min(a[1],b[1])),hi:Math.min(top,Math.max(a[1],b[1]))});}
+ // Interval ordering can change inside a vertex-height band. Split at those
+ // crossings too; endpoint-only samples can miss a diamond-shaped hole.
+ for(let i=0;i<edges.length;i++)for(let j=0;j<i;j++){const a=edges[i],b=edges[j],d=a.slope-b.slope;if(Math.abs(d)<1e-10)continue;const y=(b.intercept-a.intercept)/d;if(y>Math.max(a.lo,b.lo)+1e-6&&y<Math.min(a.hi,b.hi)-1e-6)cuts.push(y);}
+ cuts.sort((a,b)=>a-b);
+ // Between consecutive vertex heights every triangle intersection is linear.
+ // Check both sides of each band, so one surviving bay cannot hide a gap.
+ for(let i=1;i<cuts.length;i++){
+  const lo=cuts[i-1],hi=cuts[i];if(hi-lo<1e-5)continue;
+   for(const y of [lo+(hi-lo)*1e-4,(lo+hi)/2,hi-(hi-lo)*1e-4]){
+   const spans=[];
+   for(const triangle of front.triangles){const xs=[];for(let edge=0;edge<3;edge++){const a=triangle[edge],b=triangle[(edge+1)%3];if(a[1]<=y&&y<b[1]||b[1]<=y&&y<a[1])xs.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));}if(xs.length>=2)spans.push([Math.min(...xs),Math.max(...xs)]);}
+   spans.sort((a,b)=>a[0]-b[0]);let end=0;
+   for(const [a,b]of spans){if(b<=end)continue;if(a>end+.02)return false;end=Math.max(end,b);}
+   if(end<front.width-.02)return false;
+  }
+ }
+ return true;
+}
+function replacementIssue(e,lod){
+ const s=session;
+ // A keyed cell and loaded registry identify geometry-owning callers. LOD-only
+ // callers can still exercise transitions without supplying a packed cell.
+ if(!s.loaded||e.key===undefined)return null;
+ const cell=s.loaded.get('lod'+lod+':'+e.key);
+ if(!cell)return 'kit mesh not published';
+ if(!Array.isArray(cell.packet?.entries))return 'kit packet not published';
+ if(!cell.replacementChecks){
+  const packet=cell.packet,checks=new Map(packet.entries.map(row=>[row.index,null])),tops=new Map(packet.entries.map(row=>[row.index,-Infinity])),fronts=new Map();
+  for(const row of packet.entries){const rec=s.records.get(row.index)?.rec,p=rec?.footprint;if(!p?.length)continue;const a=p[rec.frontEdge??0],b=p[((rec.frontEdge??0)+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);if(length<=0)continue;const area=p.reduce((sum,v,i)=>sum+v[0]*p[(i+1)%p.length][1]-p[(i+1)%p.length][0]*v[1],0),sign=area>0?1:-1;fronts.set(row.index,{normal:[sign*dz/length,-sign*dx/length],axis:[dx/length,dz/length],origin:a,width:length,triangles:[],top:-Infinity,bottom:Infinity});}
+  const chunks=lod===0?packet.entries.flatMap(row=>[...row.chunks,...(row.emit?[row.emit]:[])]):packet.groups?.map(row=>row.chunk)??[];
+  // Walk a packed cell once, rather than scanning all its neighbours' vertices
+  // again for every building and every street rescan.
+  for(const chunk of chunks){
+   if(!chunk.tris||!chunk.index?.length)continue;
+   let issue=null;
+   if(chunk.kind==='card')for(const set of chunk.cardSets??[]){const bank=s.cardArrays?.[set];if(!bank?.albedoA||!bank?.nrao)issue='kit card bank not published: '+set;}
+   const positions=chunk.positions,normals=chunk.normals,ids=chunk.kitBld;
+   for(const vertex of new Set(chunk.index)){
+    const i=vertex*3;if(!positions||i+2>=positions.length)continue;
+    const index=ids?Math.floor(ids[i/3]/4)-1:null;if(!tops.has(index))continue;
+    if(issue)checks.set(index,issue);
+    // Roof faces retain mode 2 even on vertical gables. A floating roof and
+    // its fascia must not certify the height of the missing street facade.
+    if(chunk.kitSurface==='roof'||chunk.kind==='emit'||chunk.gfxAux?.[i/3*4+1]===2||normals&&Math.abs(normals[i+1])>.5)continue;
+    tops.set(index,Math.max(tops.get(index),positions[i+1]));
+    const front=fronts.get(index);if(front&&normals&&normals[i]*front.normal[0]+normals[i+2]*front.normal[1]>.9){front.top=Math.max(front.top,positions[i+1]);front.bottom=Math.min(front.bottom,positions[i+1]);}
+   }
+   // Published opening emit planes fill real LOD0 wall cutouts. They count
+   // for coverage, while the height check above still excludes emit/roofs.
+   for(let i=0;i<chunk.index.length;i+=3){const vertex=chunk.index[i],v=vertex*3,index=ids?Math.floor(ids[vertex]/4)-1:null,front=fronts.get(index);if(!front||!normals||chunk.kitSurface==='roof'||chunk.gfxAux?.[vertex*4+1]===2||normals[v]*front.normal[0]+normals[v+2]*front.normal[1]<=.9)continue;front.triangles.push(Array.from(chunk.index.subarray(i,i+3),j=>[(positions[j*3]-front.origin[0])*front.axis[0]+(positions[j*3+2]-front.origin[1])*front.axis[1],positions[j*3+1]]));}
+  }
+  for(const [index,top]of tops){const entry=s.records.get(index),rec=entry?.rec,height=rec?.height??entry?.lay?.eave,ground=rec?.groundHeight??0,front=fronts.get(index);if(!checks.get(index)&&Number.isFinite(height)){if(top<ground+height-.02)checks.set(index,'kit facade lower than legacy shell');else if(front&&(front.top<ground+height-.02||front.bottom>ground+.02||!completeStreetFront(front,ground,height)))checks.set(index,'kit street facade incomplete');}}
+  cell.replacementChecks=checks;
+ }
+ return cell.replacementChecks.get(e.index)??(cell.replacementChecks.has(e.index)?null:'kit building not published');
+}
 function setReplacement(index,enabled,reason){
  const s=session;if(!s.runnable)s.runnable=new Set();if(!s.fallback)s.fallback=new Map();
+ if(enabled&&s.loaded){const entry=s.records.get(index),issue=entry?replacementIssue(entry,Math.round(entry.level)):'kit building not published';if(issue){enabled=false;reason=issue;if(entry)entry.initial=false;}}
  if(enabled){s.runnable.add(index);s.fallback.delete(index);}else{s.runnable.delete(index);if(reason)s.fallback.set(index,reason);}
  if(s.coverageBytes){const i=index+1,value=enabled?255:0;if(s.coverageBytes[i]!==value){s.coverageBytes[i]=value;s.coverage.addUpdateRange(i,1);s.coverage.needsUpdate=true;}}
  s.alignSigns?.(index);
@@ -306,11 +382,11 @@ async function publish(packet,id){const s=session,T=s.THREE,lod=Number(packet.op
   if(lod===0){const groups=new Map();for(const entry of packet.entries)for(const chunk of [...entry.chunks,...(entry.emit?[entry.emit]:[])]){if(!chunk.tris)continue;const k=chunk.poolKey+'/'+chunk.kind;if(!groups.has(k))groups.set(k,[]);groups.get(k).push({entry,chunk});}
    for(const parts of groups.values()){const first=parts[0].chunk,capacity={vertices:parts.reduce((n,p)=>n+p.chunk.positions.length/3,0),indices:parts.reduce((n,p)=>n+p.chunk.index.length,0),buildings:parts.reduce((n,p)=>n+(p.chunk.kind==='emit'?1:(p.chunk.paramGroups?.length||1)),0)};const batch=s.batch.createKitCellBatch({THREE:T,library:kitBatchLibrary(first.kind),profile:s.profile,cell:{tx:Number(packet.cell.split(',')[0]),tz:Number(packet.cell.split(',')[1])},poolKey:first.poolKey,kind:first.kind,capacity,multiDraw:s.multiDraw,renderer:hp().renderer,emitMaterial:s.emitMaterial});tag(batch.mesh,lod,packet.cell);group.add(batch.mesh);adapters.push({mesh:batch.mesh,setVisible:(index,v)=>{const e=s.records.get(index);if(e&&batch.has(e.rec.id))batch.setVisible(e.rec.id,v);},flush:batch.flush,dispose:batch.dispose});
     for(const {entry,chunk}of parts){batch.add(entry.id,chunk,lease);yield 'kit batch add';}batch.flush();yield 'kit batch flush';}
-  }else for(const g of packet.groups||[]){const chunk=g.chunk;if(!chunk.tris)continue;let mesh,adapter;if(['card','lod2'].includes(chunk.kind)){const material=chunk.kind==='lod2'?s.lod2Material:s.facade.createFacadeCardMaterial({profile:s.profile,cards:{banks:chunk.cardSets.map(id=>s.cardArrays[id])},faces:chunk.cardFaces,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});if(chunk.kind==='card')owned.push(material);packedMaterial(material,chunk.kind);mesh=new T.Mesh(geometry(chunk),material);adapter=cardAdapter(chunk,mesh);}else{const geo=s.batch.chunkGeometry(T,chunk,lease);kitBatchLibrary(chunk.kind).prepare(geo);mesh=new T.Mesh(geo,s.library.material(chunk.poolKey,chunk.kind));adapter=cardAdapter(chunk,mesh);}tag(mesh,lod,packet.cell);adapters.push(adapter);group.add(mesh);yield 'kit card mesh';}
+  }else for(const g of packet.groups||[]){const chunk=g.chunk;if(!chunk.tris)continue;let mesh,adapter;if(['card','lod2'].includes(chunk.kind)){const material=chunk.kind==='lod2'?s.lod2Material:s.facade.createFacadeCardMaterial({profile:s.profile,banks:s.kitBanks,cards:{banks:chunk.cardSets.map(id=>s.cardArrays[id])},faces:chunk.cardFaces,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});if(chunk.kind==='card')owned.push(material);packedMaterial(material,chunk.kind);mesh=new T.Mesh(geometry(chunk),material);adapter=cardAdapter(chunk,mesh);}else{const geo=s.batch.chunkGeometry(T,chunk,lease);kitBatchLibrary(chunk.kind).prepare(geo);mesh=new T.Mesh(geo,s.library.material(chunk.poolKey,chunk.kind));adapter=cardAdapter(chunk,mesh);}tag(mesh,lod,packet.cell);adapters.push(adapter);group.add(mesh);yield 'kit card mesh';}
  })();await s.scheduler.run(iterator);
   const runnable=await compileKitGroup(group);
   if(!runnable){for(const entry of packet.entries)setReplacement(entry.index,false,'kit program LINK_STATUS=false');throw Error('kit program is not runnable');}
-  const old=s.loaded.get(id);s.root.add(group);group.updateMatrixWorld(true);const item={group,adapters,leases,owned,packet,lod,indices:packet.entries.map(e=>e.index),bytes:packet.chunks.reduce((n,c)=>n+c.bytes,0)};s.loaded.set(id,item);s.geoBytes+=item.bytes;if(old)disposeCell(old);for(const index of item.indices){const entry=s.records.get(index);entry.available.add(lod);startFade(entry);}syncVisibility(item);for(const index of item.indices)setReplacement(index,s.records.get(index).initial===true);
+  const old=s.loaded.get(id);s.root.add(group);group.updateMatrixWorld(true);const item={group,adapters,leases,owned,packet,lod,indices:packet.entries.map(e=>e.index),bytes:packet.chunks.reduce((n,c)=>n+c.bytes,0)};s.loaded.set(id,item);s.geoBytes+=item.bytes;if(old)disposeCell(old);for(const index of item.indices){const entry=s.records.get(index);entry.available.add(lod);startFade(entry);}syncVisibility(item);for(const index of item.indices)setReplacement(index,s.records.get(index).initial===true);s.publicationGeneration=(s.publicationGeneration??0)+1;
  }catch(error){for(const a of adapters)a.dispose();for(const m of owned)m.dispose();for(const l of leases)s.library.release(l);throw error;}}
 function disposeCell(cell){const s=session;s.root.remove(cell.group);for(const a of cell.adapters)a.dispose();for(const material of cell.owned)material.dispose();for(const l of cell.leases)s.library.release(l);s.geoBytes-=cell.bytes;}
 function writeFade(e){const s=session,value=Math.round(e.level*85),i=e.index+1;if(s.fadeBytes[i]!==value){s.fadeBytes[i]=value;s.fade.addUpdateRange(i,1);s.fade.needsUpdate=true;}}
@@ -321,7 +397,7 @@ function cellRange(key,px,pz){
  return Math.hypot(Math.max(tx*size-px,0,px-(tx+1)*size),Math.max(tz*size-pz,0,pz-(tz+1)*size));
 }
 function dropResident(id,cell){
- const s=session;disposeCell(cell);s.loaded.delete(id);s.evicted=(s.evicted||0)+1;
+ const s=session;disposeCell(cell);s.loaded.delete(id);s.evicted=(s.evicted||0)+1;s.publicationGeneration=(s.publicationGeneration??0)+1;
  for(const index of cell.indices){const e=s.records.get(index);e.available.delete(cell.lod);
   if(!e.available.size){setReplacement(index,false);e.initial=false;e.level=e.target=2;s.fades.delete(index);writeFade(e);}
  }
@@ -362,16 +438,21 @@ function rescan(px,pz){
 }
 function startFade(e){
  const s=session;
- // A valid distant shell is not a ready replacement for a nearby shopfront.
- // A more detailed facade is safe while its coarser requested LOD streams.
- // A coarse shell must never replace a nearby detailed shopfront.
- if(!e.initial){
-  const initial=[...e.available].filter(lod=>lod<=e.desired).sort((a,b)=>b-a)[0];
-  if(initial===undefined)return;
+ // A previously published distant shell also needs this check after the
+ // viewer approaches it. Keep the legacy shopfront until suitable detail
+ // arrives; a linked coarse program alone does not establish coverage.
+ let initial,issue;for(const lod of e.available)if(lod<=e.desired&&(initial===undefined||lod>initial)){const invalid=replacementIssue(e,lod);if(invalid){issue=invalid;continue;}initial=lod;}
+ if(initial===undefined){
+  if(e.initial||issue){e.initial=false;e.target=e.level;s.fades.delete(e.index);setReplacement(e.index,false,issue);}
+  return;
+ }
+ // A packet may provide LOD0 before LOD1. Do not strand a coarse replacement
+ // waiting for that intermediate packet when suitable detail already exists.
+ if(!e.initial||e.level>e.desired&&(!e.available.has(Math.ceil(e.level)-1)||replacementIssue(e,Math.ceil(e.level)-1))){
   e.initial=true;e.level=e.target=initial;writeFade(e);setReplacement(e.index,true);
  }
  const step=Math.sign(e.desired-e.level),adjacent=step>0?Math.floor(e.level)+1:Math.ceil(e.level)-1;
- if(step&&e.available.has(adjacent)){e.target=adjacent;s.fades.add(e.index);}else if(!step){e.target=e.level;s.fades.delete(e.index);}
+ if(step&&e.available.has(adjacent)&&!replacementIssue(e,adjacent)){e.target=adjacent;s.fades.add(e.index);}else if(step){e.level=e.target=initial;writeFade(e);s.fades.delete(e.index);}else{e.target=e.level;s.fades.delete(e.index);}
 }
 function visibleAt(e,lod){return e.initial&&(e.available.has(lod)&&Math.abs(e.level-lod)<1||e.target===lod&&Math.abs(e.target-e.level)<1);}
 function syncVisibility(cell){const s=session,seen=cell.visibility??(cell.visibility=new Map());for(const index of cell.indices){const e=s.records.get(index),visible=visibleAt(e,cell.lod);if(seen.get(index)===visible)continue;seen.set(index,visible);for(const a of cell.adapters)a.setVisible(index,visible);}for(const a of cell.adapters)a.flush();}
@@ -547,12 +628,15 @@ function programRunnable(material,renderer){
  const gl=renderer.getContext();
  for(const program of programs){
   // getAttributes triggers Three's deferred onFirstUse diagnostics.
+  let samplers;
+  try{samplers=session.caps?.programSamplerStages(gl,program)??{vertex:null,fragment:null,combined:null};}
+  catch(error){samplers={vertex:null,fragment:null,combined:null,error:String(error.message??error)};}
   const attributes=program.getAttributes();
   const locations=Object.values(attributes??{}).reduce((n,a)=>n+(a.locationSize??1),0);
   const linked=gl.getProgramParameter(program.program,gl.LINK_STATUS);
   const runnable=linked===true&&locations<=16&&program.diagnostics?.runnable!==false;
   if(!program.diagnostics)program.diagnostics={runnable,programLog:gl.getProgramInfoLog(program.program)||''};
-  session.programDiagnostics.set(program.cacheKey,{name:program.name,runnable,locations});
+  session.programDiagnostics.set(program.cacheKey,{name:program.name,runnable,locations,samplers});
   ok&&=runnable;
  }
  return ok;
@@ -596,7 +680,7 @@ async function warmKitVariants(){
   await s.library.warm(r,camera,{scene:warmScene,renderTarget:sceneRT});
   const pool=s.library.info().pools.find(p=>p.allocated&&/^(albedo|albedoA):/.test(p.key));
   if(!pool)throw Error('Kit warm-up has no albedo pool');
-  const card=packedMaterial(s.facade.createFacadeCardMaterial({profile:s.profile,hourUniform:s.hourUniform,
+  const card=packedMaterial(s.facade.createFacadeCardMaterial({profile:s.profile,banks:s.kitBanks,hourUniform:s.hourUniform,
    wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade}),'card');
   const layouts=[['opaque',s.library.material(pool.key,'opaque'),'Mesh'],
    ['emit',s.emitMaterial,'BatchedMesh'],['card',card,'Mesh'],['lod2',s.lod2Material,'Mesh']];
@@ -639,4 +723,4 @@ export function kitsReady(){
  if(!s.warmBarrier)s.warmBarrier=(s.activation??activateKits()).then(()=>{if(s.initialized)return finishWarmup();}).catch(fault);
  return s.bootReady;
 }
-export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,worker:s.workerStats??{requests:0,timeouts:0},buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,horizonWarm:s.horizonWarm??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}
+export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:s?.profile??null,source:s?.source??'default',kitBanks:s?.kitBanks??null,samplerCaps:s?.samplerCaps??null,legacyBuildings:s?.legacyBuildings===true,ready:s?.ready===true,multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,publicationGeneration:s.publicationGeneration??0,profile:s.profile,profileSource:s.profileSource,source:s.source,kitBanks:s.kitBanks,samplerCaps:s.samplerCaps,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,worker:s.workerStats??{requests:0,timeouts:0},buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,horizonWarm:s.horizonWarm??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestoring:!!s.contextRestoring,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}
