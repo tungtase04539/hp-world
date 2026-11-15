@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX99 — RGCLEAN3g đã xanh trước dispatch
+
+- Oracle RGCLEAN3g đóng băng toàn bộ diagnostic ở dispatch từng lát cắt; các merge RGCLEAN3c/d/e/f/i đã dọn tám hàng khác trước khi merge g. Đòi toàn bộ cây sau merge bằng snapshot cũ trừ đúng một hàng của g gây lỗi giả. Commit `fe3dd0fdc` đã sửa trước base CIFIX99; không khôi phục chữ thô để giữ diagnostic lịch sử.
+- Regression `tests/pages/cifix99_rgclean3g_oracle.test.mjs` gọi helper oracle hiện có với diagnostic của checker thật: chấp nhận các sibling đã sạch, vẫn từ chối hàng mới/đổi/dịch tọa độ/trùng quá số lần và cả fill/stroke thô của compound. Khi base đã xanh, phân biệt đối chứng đỏ trên oracle lịch sử với fails-on-base dispatch; giữ nguyên runtime/test đích. Xem `docs/CIFIX99_REPORT.md`.
+- I1e hỏng ở `/proc` trên Darwin có thể giữ fixture sống; worker và fixture cùng giữ FD `child.log`. Cleanup phải chọn leaf holder của FD, không chọn toàn bộ descendants của mọi holder; kiểm lại PID/start/ancestry/cwd trước từng signal.
+
 ## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
 
 - `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
