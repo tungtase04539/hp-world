@@ -185,11 +185,13 @@ try{
       const im=m.material.map?.image;texture=im?{width:im.width,height:im.height}:null;
      }});return {points,texture};
     });
-    if(sign.points.length){
+    if(id==='N014'&&sign.points.length){
      const xs=sign.points.map(p=>p[0]),ys=sign.points.map(p=>p[1]),x=Math.max(0,Math.floor(Math.min(...xs))-8),y=Math.max(0,Math.floor(Math.min(...ys))-8);
      const clip={x,y,width:Math.min(390-x,Math.ceil(Math.max(...xs))+8-x),height:Math.min(844-y,Math.ceil(Math.max(...ys))+8-y)};
-     sign.crop=prefix+id+'-sign.png';sign.cropCSS=clip;
-     await g.pg.screenshot({path:path.join(E,sign.crop),clip});
+     if(clip.width>0&&clip.height>0){
+      sign.crop=prefix+id+'-sign.png';sign.cropCSS=clip;
+      await g.pg.screenshot({path:path.join(E,sign.crop),clip});
+     }
     }
     row.views.push({id,annotation,shot,raster,sign,...(production?{production}:{})});
    }

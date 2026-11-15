@@ -23,4 +23,6 @@
   review. A screenshot crop retains the source buffer's actual detail. Centre
   the full measured accented ink and keep the registered precomposed U+1EA6.
 - K7's historical traffic_signals.js byte hash is outside this follow-up's art
-  change. Preserve the assertion and compare its failure on the pinned base.
+  change. Preserve the assertion and compare it on the pinned base. In this
+  checkout it passes on both base and candidate; the inherited integration
+  failure is the outside-tree census assertion, not K7.
