@@ -18,18 +18,21 @@ test('CIFIX102 school metadata passes the real shipped release text gate', () =>
   assert.deepEqual(errors(source), []);
 });
 
-test('CIFIX102 release gate still rejects a copied raw metadata label', () => {
+test('CIFIX102 release gate accepts the registered name and rejects an unregistered metadata label', () => {
   const properties = [];
   walk(parse(source), node => {
     if (node.type === 'Property' && node.key.name === 'signText') properties.push(node.value);
   });
   assert.equal(properties.length, 1, 'mutate the actual returned metadata field');
   const value = properties[0];
-  const raw = source.slice(0, value.start) + JSON.stringify(fullName) + source.slice(value.end);
-  const findings = errors(raw);
+  const raw = name => source.slice(0, value.start) + JSON.stringify(name) + source.slice(value.end);
+  // RGFIXTHCS registers this exact public-school name through LANDMARK_SIGNS.
+  assert.deepEqual(errors(raw(fullName)), []);
+  const unregisteredName = fullName + ' CHƯA ĐĂNG KÝ';
+  const findings = errors(raw(unregisteredName));
   assert.equal(findings.length, 1);
   assert.ok(findings[0].startsWith(file + ': 1 '));
-  assert.ok(findings[0].includes("'" + fullName + "'"));
+  assert.ok(findings[0].includes("'" + unregisteredName + "'"));
 });
 
 test('CIFIX102 real school build keeps serializable metadata equal to its painted gate label', async () => {

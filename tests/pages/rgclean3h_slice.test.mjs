@@ -240,7 +240,12 @@ globalThis.document=r.doc;
 let state=7351;const random=[];
 Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;const value=state/4294967296;random.push(value);return value;};
 try{
- const instrumented=read('js/lm/kit.js').replace("  const value = uiJoin([landmarkText(text)])","  globalThis.__rgcleanObserve?.(text,{w,h,bg,fg,font,serif,border,sub});\n  const value = uiJoin([landmarkText(text)])");
+ // Observe the named material API before its cache lookup, including repeats.
+ const kitSource=read('js/lm/kit.js');
+ const signAPI=parse(kitSource).body.find(n=>n.type==='ExportNamedDeclaration'&&n.declaration?.id?.name==='signMaterial')?.declaration;
+ if(!signAPI)throw Error('signMaterial API missing');
+ const hook=signAPI.body.start+1;
+ const instrumented=kitSource.slice(0,hook)+'\n  globalThis.__rgcleanObserve?.(text,{w,h,bg,fg,font,serif,border,sub});'+kitSource.slice(hook);
  const kit=await sourceModule('js/lm/kit.js',instrumented+'\nexport const inspectModuleUrl=import.meta.url;export const inspectCache=()=>({materials:[..._mats],textures:[..._tex]});',rootURL);
  const schoolSource=version==='base'?process.argv[3]:read('js/lm/school_kit.js');
  const school=await sourceModule('js/lm/school_kit.js',schoolSource.replace("'./kit.js'",JSON.stringify(kit.inspectModuleUrl))+'\nexport const inspectSurfaces=()=>[...surfaces];',rootURL);
@@ -263,11 +268,19 @@ try{
     return {k,pend};
    };
    const a=make();
-   const run=new vm.Script('('+source.slice(exported.start,exported.end)+')').runInNewContext({buildSchool:(k,o)=>school.buildSchool(k,options)});
+   // Replay the live Trần Phú wrapper (and the frozen THCS dispatch caller)
+   // with its actual context and options on both cold and cached builds.
+   const run=new vm.Script('('+source.slice(exported.start,exported.end)+')').runInNewContext({buildSchool:(k,o)=>{
+    if(subtitle==='empty')o.subtitle='';if(subtitle==='omitted')delete o.subtitle;
+    if(JSON.stringify(o)!==beforeOptions)throw Error('live wrapper options changed');
+    const info=school.buildSchool(k,o);
+    if(JSON.stringify(o)!==beforeOptions)throw Error('live wrapper options mutated');
+    return info;
+   }});
    const info=run(a.k);
    const meshes=[];for(const B of a.pend.builders)B.flush({add:m=>meshes.push(m)},'lmp_'+id);
    const paintEnd=r.ops.length;
-   const b=make(),second=school.buildSchool(b.k,options);
+   const b=make(),second=run(b.k);
    const handles=[a,b].map(({pend})=>pend.builders[0].custom.get('school_sign').m);
    observedCase=null;
    if(handles[0]!==handles[1])throw Error('campus material cache identity changed');
@@ -292,8 +305,11 @@ test('RGCLEAN3hF T1/T3 x VI/EN real paint, buffers, geometry, cache and RNG matc
   const capture=version=>JSON.parse(execFileSync(process.execPath,['--input-type=module','--eval',CAPTURE_PROGRAM,fileURLToPath(new URL('../../',import.meta.url)).slice(0,-1),version,legacySchoolSource(read(FILE)),LEGACY_THCSNQ_SOURCE],{
    cwd:root,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024,env:{...process.env,HP_TIER:tier},
   }).trim().split('\n').at(-1));
-  const before=capture('base'),after=capture('candidate');
-  assert.equal(before.cases,12);assert.equal(after.typed,true,'both campus text arguments carry real UiText');
+  const before=capture('base');
+  assert.equal(before.cases,12);
+  assert.equal(before.typed,false,'independent legacy control must pass raw campus text first');
+  const after=capture('candidate');
+  assert.equal(after.cases,12);assert.equal(after.typed,true,'both campus text arguments carry real UiText');
   const {typed:oldType,...expected}=before,{typed:newType,...actual}=after;
   assert.deepEqual(actual,expected,'all paint/style/buffer/cache/RNG payloads at tier '+tier);
  }
