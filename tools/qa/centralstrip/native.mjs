@@ -38,7 +38,7 @@ async function boot(browser,origin,tier,v2=false,mobile=false){
  else if(['base','preedit','visual','final','mobile'].includes(stage))await installFlagCapture(pg);
  pg.on('pageerror',e=>errors.push('pageerror: '+e.message));pg.on('console',m=>{if(m.type()==='warning')warnings.push(m.text().slice(0,500));});pg.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,400));});
  pg.on('response',r=>{if(r.status()>=400)failedResponses.push({status:r.status(),path:new URL(r.url()).pathname});});
- await pg.goto(origin+'/index.html?qa=1&quality='+(tier===1?'lite':'full')+'&time=12&timefreeze=1&weather=clear&traffic=off'+(v2?'&v2=1':'&v2=0'),{waitUntil:'domcontentloaded',timeout:120000});
+ await pg.goto(origin+'/index.html?qa=1&qaTier='+tier+'&quality='+(tier<=1?'lite':'full')+'&time=12&timefreeze=1&weather=clear&traffic=off'+(v2?'&v2=1':'&v2=0'),{waitUntil:'domcontentloaded',timeout:120000});
  await pg.waitForFunction(()=>window.__hp?.teleport,null,{timeout:180000});
  await pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.getElementById('startBtn')?.click();const hp=__hp;hp.pinQuality(true);hp.world.lmProc?.releaseIdle?.();hp.camOcclusion?.(false);hp.traffic?.setEnabled(false);hp.player.group.visible=false;hp.resident?.coach?.setEnabled?.(false);hp.resident?.practice?.('later');});
  await pg.waitForFunction(()=>!window.__hp.world.lmProc?.pending,null,{timeout:120000});
@@ -164,18 +164,19 @@ try{
    }
    flush();
   }else if(stage==='mobile'){
-   const g=await boot(browser,final.origin,tier,false,true),row={tier,kind:'final',identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
+   const kind=opt('kind','final'),prefix='mobile-'+kind+'-T'+tier+'-',g=await boot(browser,kind==='base'?base.origin:final.origin,tier,false,true),row={tier,kind,identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
    for(const id of ['N014','N155']){
+    if(!captureViews.some(v=>v.id===id))continue;
     const original=cameras.views.find(v=>v.id===id),v={...original,...original.mobile,viewport:[390,844],ties:[]},annotation=await camera(g.pg,v);
     if(opt('render-dpr'))await g.pg.evaluate(pr=>__hp.setPR(pr),g.identity.DPR);
     await g.pg.waitForTimeout(1500);
-    const production=opt('render-dpr')?{shot:'mobile-T'+tier+'-'+id+'-production.png',raster:await g.pg.evaluate(()=>({browserDPR:devicePixelRatio,rendererDPR:__hp.renderer.getPixelRatio(),drawingBuffer:__hp.renderer.getDrawingBufferSize(new __hp.THREE.Vector2()).toArray()}))}:null;
+    const production=opt('render-dpr')?{shot:prefix+id+'-production.png',raster:await g.pg.evaluate(()=>({browserDPR:devicePixelRatio,rendererDPR:__hp.renderer.getPixelRatio(),drawingBuffer:__hp.renderer.getDrawingBufferSize(new __hp.THREE.Vector2()).toArray()}))}:null;
     if(production)await g.pg.screenshot({path:path.join(E,production.shot)});
     if(opt('render-dpr'))await g.pg.evaluate(pr=>__hp.setPR(pr),+opt('render-dpr'));
     await g.pg.waitForTimeout(1500);
     const raster=await g.pg.evaluate(()=>({browserDPR:devicePixelRatio,rendererDPR:__hp.renderer.getPixelRatio(),drawingBuffer:__hp.renderer.getDrawingBufferSize(new __hp.THREE.Vector2()).toArray()}));
     if(opt('render-dpr')&&raster.rendererDPR!==+opt('render-dpr'))throw Error('requested render DPR was not applied '+JSON.stringify(raster));
-    const shot='mobile-T'+tier+'-'+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});
+    const shot=prefix+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});
     const sign=await g.pg.evaluate(()=>{
      const hp=__hp,T=hp.THREE,points=[];let texture=null;
      hp.scene.traverse(m=>{for(const part of m.userData.centralstripParts||[])if(part.kind==='fuel_sign'){
@@ -184,6 +185,12 @@ try{
       const im=m.material.map?.image;texture=im?{width:im.width,height:im.height}:null;
      }});return {points,texture};
     });
+    if(sign.points.length){
+     const xs=sign.points.map(p=>p[0]),ys=sign.points.map(p=>p[1]),x=Math.max(0,Math.floor(Math.min(...xs))-8),y=Math.max(0,Math.floor(Math.min(...ys))-8);
+     const clip={x,y,width:Math.min(390-x,Math.ceil(Math.max(...xs))+8-x),height:Math.min(844-y,Math.ceil(Math.max(...ys))+8-y)};
+     sign.crop=prefix+id+'-sign.png';sign.cropCSS=clip;
+     await g.pg.screenshot({path:path.join(E,sign.crop),clip});
+    }
     row.views.push({id,annotation,shot,raster,sign,...(production?{production}:{})});
    }
    row.inventory=await inventory(g.pg);report.runs.push(row);flush();await g.ctx.close();
