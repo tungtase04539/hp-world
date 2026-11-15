@@ -55,7 +55,13 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   const gate={...plan.gate,text:materials.official}, base=ground(188,9), archY=x=>base+gate.pierHeight+gate.rise*(1-(x/13)**2);
   part('gate.piers',()=>{
     for(const p of gate.piers){
-      flat(palette.pier).box(188+p.x,base+p.height/2,-9,p.width,p.height,p.depth,{skip:k.hi?['bottom']:['bottom','top','nz']});
+      // A modest tapered stone profile keeps the original footprint and
+      // arch spring anchors, with an inset upper edge instead of a plain box.
+      const ring=(width,height)=>[[-width/2,-p.depth/2],[width/2,-p.depth/2],[width/2,p.depth/2],[-width/2,p.depth/2]].map(([x,z])=>[188+p.x+x,height,-9+z]);
+      const a=ring(p.width,base),b=ring(p.width-.22,base+p.height);
+      flat(palette.pier);
+      for(const j of k.hi?[0,1,2,3]:[1,2,3]){const n=(j+1)%4;B.quad(a[j],a[n],b[n],b[j]);}
+      if(k.hi)B.quad(b[0],b[3],b[2],b[1]);
       const R=[[p.x-1.1,-1.1],[p.x+1.1,-1.1],[p.x+1.1,1.1],[p.x-1.1,1.1]].map(([x,z])=>{
         const c=Math.cos(TH),s=Math.sin(TH);return [gate.centre[0]+x*c+z*s,gate.centre[1]-x*s+z*c];
       });k.solid(R,p.height,{local:false});
@@ -75,9 +81,9 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     strap([188+m,archY(m)-.12,-9.18],[188+b,archY(b)-.95,-9.18],.12);
   });
   part('gate.name',()=>{
-    const y=base+5.45,uv=atlas('sign');
-    B.quad(local(180.2,y,9.45),local(195.8,y,9.45),local(195.8,y+1.12,9.45),local(180.2,y+1.12,9.45),uv);
-    for(const t of k.hi?[184,192]:[188])strap(local(t,y+1.1,9.2),local(t,archY(t-188)-.8,9.2),.065,palette.truss);
+    const y=base+5.25,uv=atlas('sign');
+    B.quad(local(179.6,y,9.45),local(196.4,y,9.45),local(196.4,y+1.4,9.45),local(179.6,y+1.4,9.45),uv);
+    for(const t of k.hi?[184,192]:[188])strap(local(t,y+1.38,9.2),local(t,archY(t-188)-.8,9.2),.065,palette.truss);
   });
   for(let i=0;i<gate.leaves.length;i++)part('gate.leaf.'+i,()=>{
     const p=gate.leaves[i],t=188+p.x,y=ground(t,p.o),uv=atlas('rail',2);
@@ -268,7 +274,14 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     const {a,b,height}=practice.netSides[i],y=k.ground(...a),uv=materials.uv('net',Math.hypot(b[0]-a[0],b[1]-a[1])/4);
     B.use('stadium_rail',materials.atlas).color(0xffffff).quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+height,b[1]],[a[0],y+height,a[1]],uv);
   });
-  part('practice.poles',()=>{for(const p of practice.poles){const y=k.ground(...p);if(k.hi)flat(0x637262).box(p[0],y+3,p[1],.11,6,.11,{skip:['bottom']});else flat(0x637262).tube([[p[0],y,p[1]],[p[0],y+6,p[1]]],.065,3,{cap:false});}});
+  part('practice.poles',()=>{for(const [x,z] of practice.poles){const y=k.ground(x,z);
+    if(k.hi)flat(0x637262).box(x,y+3,z,.11,6,.11,{skip:['bottom','top']});
+    else{
+      const uv=atlas('white',0x637262);
+      B.quad([x-.09,y,z],[x+.09,y,z],[x+.09,y+6,z],[x-.09,y+6,z],uv);
+      B.quad([x,y,z-.09],[x,y,z+.09],[x,y+6,z+.09],[x,y+6,z-.09],uv);
+    }
+  }});
 
   // Four continuous running lanes sit on the existing ground. Their single
   // decal layer has no collision and never repaints the rust-red track.
@@ -327,6 +340,16 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     flat(0x987647).quad([u,3.9,.6],[u,6.1,3.4],[u+.08,6.1,3.4],[u+.08,3.9,.6]);
     B.quad([u+.08,3.84,.6],[u+.08,3.9,.6],[u+.08,6.1,3.4],[u+.08,6.04,3.4]);
     for(const [d,floor,top]of [[.6,2.8,3.9],[3.4,5,6.1]])B.quad([u,floor,d],[u+.08,floor,d],[u+.08,top,d],[u,top,d]);
+    B.pop();
+  });
+  part('terrace.parapet',()=>{
+    // Concrete cheek beneath the existing side guard. Its lower endpoints
+    // touch the same frozen treads; it never bridges across the stair aisle.
+    const f={x:694.7850000000001,z:664.165,th:-.7189997500868076};
+    B.push().translate(f.x,0,f.z).rotateY(f.th);
+    const a=[[61.54,2.8,.6],[61.54,5,3.4],[61.54,6.04,3.4],[61.54,3.84,.6]],b=a.map(p=>[61.74,p[1],p[2]]);
+    flat(palette.wall).quad(...a.slice().reverse()).quad(...b);
+    for(let j=0;j<4;j++){const n=(j+1)%4;B.quad(a[j],b[j],b[n],a[n]);}
     B.pop();
   });
   return {schema:1,parts,gate,facade:plan.facade,practice:plan.practice,track:plan.track,dugouts:plan.dugouts,

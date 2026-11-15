@@ -50,7 +50,16 @@ test('LTSTADEXTG2 frozen V1 has unoccluded projected sign ink and four visible p
   const {gateVisibilityAudit}=await import('../tools/qa/ltstadext/run.mjs');
   const {checkGateSignVisibility}=await import('../tools/qa/ltstadext/visibility.mjs');
   const native=process.platform==='darwin';
-  const rows=await gateVisibilityAudit(ROOT,{native});
+  let rows;
+  if(native){
+    // Mac jobs may also enter through the selector: launch every real-GPU
+    // browser through the required CLI lease, even without an outer wrapper.
+    const r=spawnSync(process.execPath,['tools/qa/gpulock.mjs','run','--',process.execPath,'tools/qa/ltstadext/run.mjs','--gate','--gpu','--root',ROOT],
+      {cwd:new URL('../',import.meta.url),env:process.env,encoding:'utf8',timeout:880000,maxBuffer:8<<20});
+    assert.equal(r.status,0,r.stdout+'\n'+r.stderr);
+    const line=r.stdout.split('\n').find(s=>s.startsWith('LTSTADEXTG2_GATE '));assert.ok(line,'native audit result');
+    rows=JSON.parse(line.slice('LTSTADEXTG2_GATE '.length));
+  }else rows=await gateVisibilityAudit(ROOT,{native});
   for(const row of rows){
     assert.equal(row.actualTier,row.tier);
     assert.equal(row.backend,native?'native':'swiftshader');

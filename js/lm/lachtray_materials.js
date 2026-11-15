@@ -27,9 +27,9 @@ export function makeLachTrayMaterials(k) {
   // into the signs or paving. The net has real alpha holes, no strand meshes.
   c.fillStyle='#e1e2d9';c.fillRect(0,8,2048,15);c.fillRect(0,124,2048,12);
   for(let x=32;x<2048;x+=384)c.fillRect(x,8,12,248);
-  c.fillStyle='#53645b';
-  for(let x=0;x<2048;x+=64)c.fillRect(x,256,3,256);
-  for(let y=256;y<512;y+=32)c.fillRect(0,y,2048,2);
+  c.fillStyle='#87978c';
+  for(let x=0;x<2048;x+=64)c.fillRect(x,256,4,256);
+  for(let y=256;y<512;y+=32)c.fillRect(0,y,2048,3);
   c.fillStyle='#f4f1e6';c.fillRect(0,512,2048,256);
   c.fillStyle='#ba302a';c.textAlign='center';c.textBaseline='alphabetic';
   c.font='700 118px "Be Vietnam Pro", sans-serif';

@@ -58,10 +58,11 @@ async function art(){
 async function lamps(){
   const s=subject(),T=s.k.THREE;
   for(let i=0;i<2;i++){
-    const lamp=mesh(s,'plaza.lamp.'+i),[t,o,h]=s.info.exterior.parts.length&&[i?178:165,i?68:39,5.8];
+    const lamp=mesh(s,'plaza.lamp.'+i),[t,o,h]=[i?178:165,i?68:39,5.8];
     try{
       const pole=lamp.vertices.filter(p=>p[1]<=2+h-.15);
       const head=[];for(let j=0;j<lamp.vertices.length;j+=3)if(lamp.vertices.slice(j,j+3).every(p=>p[1]>2+h-.15))head.push(...lamp.vertices.slice(j,j+3));
+      assert.ok(head.length>=24,'lamp head is a closed volume');
       closed(head,'lamp housing');assert.ok(bounds(head).size[1]>=.27,'a physical head encloses the pole end');
       const c=new T.Vector3(478+.7586*t+.6518*o,4,624+.6518*t-.7586*o);
       for(let angle=0;angle<180;angle+=5){
@@ -77,9 +78,27 @@ async function lamps(){
   console.log('LTSTADEXTG2F_LAMPS '+JSON.stringify({tier:s.k.tier,azimuthsPerLamp:36,minimumWidth:.12}));
 }
 
+async function photoGeometry(){
+  const s=subject(),T=s.k.THREE,parapet=mesh(s,'terrace.parapet');
+  try{
+    closed(parapet.vertices,'concrete terrace parapet');
+    assert.ok(bounds(parapet.vertices).size[1]>3,'V6 has a concrete stair cheek beneath its handrail');
+    const {makeDeckIndex}=await load('js/bridges.js'),decks=makeDeckIndex([]);
+    for(const t of s.pend.terraces)decks.addTerrace(t);
+    for(const [x,y,z]of parapet.vertices.filter(p=>p[1]===2.8||p[1]===5))assert.ok(Math.abs(decks.yAt(x,z,y)-y)<1e-6,'parapet lower corners touch frozen terrace treads');
+  }finally{parapet.dispose();}
+  const {readFileSync}=await import('node:fs'),survey=JSON.parse(readFileSync(new URL('./fixtures/ltstadext/survey.json',import.meta.url)));
+  const v=survey.g2Calibration.views.find(v=>v.id==='V1'),camera=new T.PerspectiveCamera(v.fov,4/3,.1,16000);
+  camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.rotateZ(v.roll||0);camera.updateMatrixWorld(true);
+  const {checkGateSignRatio}=await import('../tools/qa/ltstadext/run.mjs'),ratio=checkGateSignRatio(s,camera);
+  assert.ok(ratio.ratio>=.47,'V1 enlarged official sign has a larger projected span');
+  console.log('LTSTADEXTG2F_PHOTO_GEOMETRY '+JSON.stringify({tier:s.k.tier,gateRatio:ratio.ratio,closedParapet:true}));
+}
+
 if(process.argv.includes('--art'))await art();
 else if(process.argv.includes('--lamps'))await lamps();
-else for(const tier of [1,3])for(const [flag,name]of [['--art','closed facade slabs, curved soffit and capped V supports'],['--lamps','lamp visibility at every azimuth and closed housing']])test('LTSTADEXTG2F T'+tier+' '+name,()=>{
+else if(process.argv.includes('--photo-geometry'))await photoGeometry();
+else for(const tier of [1,3])for(const [flag,name]of [['--art','closed facade slabs, curved soffit and capped V supports'],['--lamps','lamp visibility at every azimuth and closed housing'],['--photo-geometry','concrete parapet tread contact and enlarged V1 sign']])test('LTSTADEXTG2F T'+tier+' '+name,()=>{
   const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),flag],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:2<<20});
   assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
 });
