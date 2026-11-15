@@ -15,7 +15,7 @@ export function installLightGrid({renderer,scene,world={},profile,propsLists={},
  let realSeconds=0,eligible=null,edgeTime=0,first=true,disposed=false;
  const headlights=createHeadlights({profile,classFor});headlights.setScene(scene);
  function update(frame){
-  if(disposed)return;realSeconds+=Math.max(0,frame.realDt??frame.dt??0);const w=frame.weather??{},cloud=w.cloud??0,precipitation=w.precipitation??0;
+  if(disposed)return;realSeconds+=frame.timefreeze?0:Math.max(0,frame.realDt??frame.dt??0);const w=frame.weather??{},cloud=w.cloud??0,precipitation=w.precipitation??0;
   const on=(frame.sunEl<10&&cloud>=.95&&precipitation>=.8)||(frame.rising?frame.sunEl<=1:frame.sunEl<2); // XD6 §2.5.
   if(on!==eligible){edgeTime=realSeconds;eligible=on;if(first&&on&&frame.sunEl<-12)edgeTime-=165;} // PROVISIONAL (XB10/XH1): late-night join starts fully warmed.
   first=false;

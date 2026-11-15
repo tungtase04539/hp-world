@@ -44,3 +44,16 @@ original checker intact and records actual seam triangles. `ground_check.mjs`
 recognises only same-height authorised sidewalk repaints, the measured removed
 low kiosk props, and zero-area shared seams; real overlap and height/material/
 producer mutations remain failures. Historical OPSQ receipts are never relabelled.
+
+CENTRALSTRIPFFU adds `flag_visibility.mjs`: retain CPU positions in visual
+captures, project the actual ten cloth meshes, and count red-dominant PNG pixels
+inside their triangles. The receipt contains both `projectedFlags` and per-flag
+pixel counts. This is an occlusion diagnostic, not a certified object-ID mask.
+CPU retention is excluded from the `perf` and `noise` stages.
+
+For sign review, `--stage mobile --render-dpr 3` requests a QA-only renderer
+override and verifies the actual renderer DPR and drawing-buffer dimensions.
+Without that option, the production tier cap remains in effect. Both browser
+and renderer DPR are recorded; desktop photo ties do not apply to this separate
+portrait framing. Crop the screenshot at its original pixel scale using the
+recorded sign corners, and inspect the diacritics before accepting a sign edit.

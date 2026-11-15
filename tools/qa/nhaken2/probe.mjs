@@ -24,7 +24,7 @@ const meshes=scene.children.filter(o=>o.name.startsWith('lmp_nhaken_'));
 const intended=!['off','only:quanhoa'].includes(flag);
 assert.equal(floor.length,intended?1:0,'exactly one installed pavilion floor when enabled');
 assert.equal(Object.keys(state.built).filter(n=>n==='nhaken').length,intended?1:0);
-assert.equal(meshes.length,intended?3:0,'all actual material calls, no duplicate pavilion');
+assert.equal(meshes.length,intended?2:0,'lenses join the local atlas, no duplicate pavilion');
 const terraces=world.decks.terraces.filter(t=>t.id.startsWith('nhaken_'));
 assert.equal(terraces.length,intended?3:0,'terraces published through actual landmark hook');
 assert.equal(world.lmMasses.filter(m=>m.key==='nhaken').length,intended?17:0);

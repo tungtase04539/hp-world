@@ -22,7 +22,7 @@ for(const tier of [3,1])test(`NHAKEN2G T${tier}: checker cap admits the complete
   assert.ok(report.modules.nhaken,'pavilion is included in the real inventory');
   assert.equal(report.total,Object.values(report.modules).reduce((n,m)=>n+m.tris,0),'all opt-in modules counted without removal credit');
   assert.ok(report.hvt.tris>0);assert.equal(report.hvt.countedInLandmarks,false);
-  assert.equal(total,tier===3?298930:129970,'unchanged NHAKEN2F geometry plus actual queued flames');
+  assert.equal(total,tier===3?301807:132771,'NHAKEN2H measured geometry plus actual queued flames');
   assert.ok(total<=report.limit,`T${tier} LM + queued flames ${total} exceeds checker cap ${report.limit}`);
   assert.equal(report.limit,tier===3?340000:142000,'owner option A cap reaches the checker');
   console.log('NHAKEN2G_LEDGER '+JSON.stringify({tier,modules:report.total,flames,total,limit:report.limit,hvt:report.hvt.tris}));
