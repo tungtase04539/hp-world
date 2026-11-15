@@ -27,18 +27,36 @@ export async function ownerFrames(page,E,tier){
       {id:'D8_D4_bo_sung',camera:[-201,4.5,295],target:[-208,6.5,310],hFOV:85,hideIds:['D4'],caption:'Góc bổ sung: ẩn riêng D4 trong ảnh này để thấy hồi D8 và lối sau.'},
       {id:'D9_bo_sung',camera:[-218,6,239],target:[-248,8,236],hFOV:110,caption:'Góc lùi và nâng máy: đủ bốn hàng cửa D1 và dốc D9.'},
       {id:'D7_soffit',camera:[-225,4,265],target:[-250,6,255],hFOV:85,caption:'D7: vòm hiên kết thúc dưới soffit; góc xiên cũ nhìn từ trong phòng.'},
-      {id:'tren_cao_1',camera:[-164,47,278],target:[-230,1,268],hFOV:96,caption:'Toàn trường từ phía đông Mê Linh, cao khoảng 45 m, nhìn tây tây bắc.'},
-      {id:'tren_cao_2',camera:[-190,47,201],target:[-243,2,278],hFOV:96,caption:'Toàn trường từ góc Nguyễn Đức Cảnh – Mê Linh, cao khoảng 45 m, nhìn tây nam.'},
+      {id:'tren_cao_1',camera:[-164,47,278],target:[-230,1,268],hFOV:104,caption:'Toàn trường từ phía đông Mê Linh, cao khoảng 45 m, nhìn tây tây bắc.'},
+      {id:'tren_cao_2',camera:[-190,47,201],target:[-240,0,260],hFOV:100,caption:'Toàn trường từ góc Nguyễn Đức Cảnh – Mê Linh, cao khoảng 45 m, nhìn tây nam.'},
     ];
     fs.mkdirSync(path.join(E,'frames/context'),{recursive:true});
     for(const row of views){
       await page.setViewportSize({width:1600,height:1000});
       await page.evaluate(async row=>{const T=await import('/lib/three.module.js'),hp=__hp,c=new T.PerspectiveCamera(2*Math.atan(Math.tan(row.hFOV*Math.PI/360)/(1.6))*180/Math.PI,1.6,.08,16000);hp.teleport(row.camera[0],row.camera[2],0,.1,.1);c.position.set(...row.camera);c.lookAt(...row.target);c.updateMatrixWorld(true);hp._aerialCam=c;hp.player.group.visible=false;hp.setTime(13.5/24);},row);
-      if(row.hideIds)await page.evaluate(ids=>{
-        const hp=__hp,features=hp.world.lmProc.layout.thptnq.campus.features.filter(f=>ids.some(id=>f.id===id||f.id.startsWith(id+'_'))),saved=[];
-        for(const f of features)for(const r of f.ranges){const mesh=hp.scene.getObjectByName('lmp_thptnq_'+r.key.split('|')[0]),index=mesh?.geometry.index;if(!index)throw Error('missing capture-only feature buffer '+r.key);if(!saved.some(x=>x.mesh===mesh))saved.push({mesh,data:index.array.slice()});for(let i=r.start;i<r.start+r.count;i++)index.array[i]=0;index.needsUpdate=true;}
-        window.__nqcCaptureHidden=saved;
-      },row.hideIds);
+      if(row.hideIds){
+        const hidden=await page.evaluate(async ids=>{
+          // Worker metadata intentionally omits the Node-only feature ranges.
+          // Select the rendered D4 triangles by its surveyed wall/loggia rings.
+          const hp=__hp,T=await import('/lib/three.module.js'),{NQ_PLAN}=await import('/js/lm/thptnq_plan.js'),saved=[],counts=[];
+          const rings=ids.flatMap(id=>[NQ_PLAN.elements[id].poly,NQ_PLAN.elements[id].loggia].filter(Boolean));
+          const near=(x,z,P)=>{let inside=false,d=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){
+            const a=P[j],b=P[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));
+            d=Math.min(d,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz));if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+          }return inside||d<.065;};
+          hp.scene.updateMatrixWorld(true);hp.scene.traverse(mesh=>{
+            if(!/^lmp_thptnq_/.test(mesh.name)||!mesh.geometry?.index)return;
+            const index=mesh.geometry.index,p=mesh.geometry.attributes.position,v=new T.Vector3(),data=index.array.slice();let triangles=0;
+            for(let i=0;i<index.count;i+=3){let x=0,y=0,z=0;for(let j=0;j<3;j++){v.fromBufferAttribute(p,data[i+j]).applyMatrix4(mesh.matrixWorld);x+=v.x/3;y+=v.y/3;z+=v.z/3;}
+              if(y>2.1&&rings.some(P=>near(x,z,P))){index.array.fill(0,i,i+3);triangles++;}
+            }
+            if(triangles){saved.push({mesh,data});counts.push({mesh:mesh.name,triangles});index.needsUpdate=true;}
+          });
+          if(counts.reduce((n,r)=>n+r.triangles,0)<100)throw Error('capture-only D4 removal did not reach the rendered geometry');
+          window.__nqcCaptureHidden=saved;return {ids,counts};
+        },row.hideIds);
+        fs.writeFileSync(path.join(E,'capture-hidden-'+row.id+'.json'),JSON.stringify(hidden,null,2)+'\n');
+      }
       await page.waitForTimeout(300);
       await page.screenshot({path:path.join(E,'frames/context',row.id+'.jpg'),type:'jpeg',quality:94});
       if(row.hideIds)await page.evaluate(()=>{for(const {mesh,data}of window.__nqcCaptureHidden){mesh.geometry.index.array.set(data);mesh.geometry.index.needsUpdate=true;}delete window.__nqcCaptureHidden;});
