@@ -2,6 +2,11 @@
 
 - Trên base ghim `d2a77cf7`, `rgclean3dfu_oracles` đã xanh 6/6: RGCLEAN2bFU cho phép đúng include JSON trường đã duyệt trước khi so byte manifest lịch sử; commit `ce54bdbce` cho phép phần mô tả `why` do RGFIXTHCS sở hữu. Không sửa lại tệp đã xanh hoặc khôi phục manifest cũ.
 - Gate CIFIX104 vẫn ghim `tests 5` / `pass 5`, nên từ chối output hợp lệ có sáu ca và chấp nhận output thiếu ca manifest. Pin phải là 6/6 theo ca thứ sáu đã được RGCLEAN2bFU thêm; giữ heap 256 MiB, timeout, status và zero fail/cancel/skip. Regression CIFIX114 replay callback gate thật với output đủ/thiếu/thừa và lỗi child, kiểm cả plain/preload. Xem `docs/CIFIX114_REPORT.md`.
+## 2026-11-15 RGCLEAN2bFUFU2 — live campus wrapper replay
+
+- Pinned base `d2a77cf7` already passes RGCLEAN3hF after CIFIX109; retain its twelve cases per tier and immutable historical THCS caller. Current Ngô Quyền sign authority/JSON coverage remains in `rgclean2bfu_oracles`; the live generic wrapper is Trần Phú.
+- Replay both cold/cached wrapper calls with their actual context/options, and assert the independent legacy API still receives raw text before capturing the UiText candidate. Observe the named `signMaterial` function before its cache lookup; keep all paint, geometry, cache and RNG receipts unchanged.
+- `tests/pages/rgclean2bfufu_replay.test.mjs` executes the original gate and rejects context-dependent wrapper title/subtitle/wing drift plus altered receipts. Its exact bytes fail four cases on the pinned base oracle in plain/preload modes. Evidence/report: `jobs-out/RGCLEAN2bFUFU2/RGCLEAN2bFUFU2_REPORT.md` on the Mac host.
 ## 2026-11-15 CIFIX111 — kiểm lại RGCLEAN3c sau CIFIX98
 
 - Đúng lệnh CI trên base `d2a77cf7` đã đạt 6/6: CIFIX98 sửa ledger sibling, RGCLEAN2bFU trừ bốn occurrence facade, CIFIX102 bỏ literal metadata `thcsnq.signText`. Lỗi lịch sử `5 !== 4` không chứng minh oracle hiện tại còn sai; chạy lại trước, giữ nguyên test/runtime đã xanh.
