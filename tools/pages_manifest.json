@@ -294,6 +294,10 @@
       "why": "THCS Ngô Quyền public-school sign copy, registered by js/lm/thcsnq_materials.js; original procedural landmark artwork."
     },
     {
+      "glob": "content/lm/cvhkhu2_signs.json",
+      "why": "Viet Tiep cultural-arch sign copy, imported by js/lm/viettiep.js; original procedural landmark artwork."
+    },
+    {
       "glob": "assets/facades/manifest.json",
       "why": "generated facade module layout and TIER atlas dimensions"
     },
