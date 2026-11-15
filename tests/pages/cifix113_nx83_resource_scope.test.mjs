@@ -101,7 +101,8 @@ async function overBudgetSupervisor() {
   return (await import(dataUrl(isolated))).runTest;
 }
 
-test('CIFIX113 NX83 still aborts and reaps its own over-budget child when cgroup usage is low', async t => {
+// Windows kills without POSIX signals, so the SIGTERM/exit-status asserts only hold on Linux/macOS (CI runs Linux).
+test('CIFIX113 NX83 still aborts and reaps its own over-budget child when cgroup usage is low', {skip: process.platform === 'win32'}, async t => {
   const input = fixture(t, 1);
   const run = await overBudgetSupervisor();
   const row = await run(input.file, expected, {
