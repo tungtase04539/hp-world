@@ -15590,6 +15590,9 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - NQOE3FFU: nq_* dùng lite ở TIER≤2; T3 tối đa bốn full template dùng chung, local hiện tại được ưu tiên bằng cách hạ slot remote xa nhất; user cuối đổi look/dispose giải phóng slot, load thay thế đợi full cũ dispose kể cả khi đang tải.
 - NQOE3FFU perf: frameDue sản phẩm nguyên bản, không QA override/Chrome uncapped; square 1280×720 DPR1, tám look so none, fresh A/B + năm ABBA, mỗi cửa sổ ≥360 rendered/≥6s; ghi __hp.tier/__hp.gpu. Chỉ Apple M5 Ultra/Metal; rút claim uncapped cũ, xem addendum docs/NQOE3F_REPORT.md.
 - NQOE3FFU lite cn/hsw: rebake từ full rel1, khóa tay/midface và panel áo cn nữ; ≤14.9k tris, PNG1024 lọc theo chart/region, giữ skin/clip gốc; đối chiếu full/lite ở 3m và hash/protocol trong report addendum.
+- NQOE3FFUFU: local N1 dùng markLocalN1 tường minh; preview/interior tick distance=0, bỏ suy luận local từ distance thiếu; regression preview-trước-local và thay local sau dispose.
+- NQOE3FFUFU lite: kiểm hash/meshopt/14.9k/PNG1024/skin/8 clip luôn chạy; chỉ so donor dùng envSkip khi thiếu object, GIT_NO_LAZY_FETCH=1, giữ strict mode.
+- Bốn lite cn/hsw rebake chưa nằm trên assets-rel1; RGBUILD2 phải commit asset + bump ASSETS_SHA mới tới người chơi; hash đầy đủ và bản sao ảnh/provenance ở addendum docs/NQOE3F_REPORT.md.
 - Far T1/T2M là marker, near hiển thị outfit; chủ dự án chấp nhận rel1. ANIM/DRAPE/WEAR thuộc NQOCQ3; verdict PERF mới và phép đo square hẹp nằm trong docs/NQOE3F_REPORT.md, báo cáo NQOE3 giữ lịch sử FAIL.
 - Guard golden→live bắt buộc ancestry + chỉ A assets*/n2/nq_ (envSkip duy nhất khi thiếu object); không cho pin bất kỳ vượt qua bằng cách chuẩn hóa metadata ảnh.
 

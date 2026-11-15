@@ -397,7 +397,7 @@ initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
 //  vì merge nuốt tên roads_*/sidewalk_* vào mesh gộp mrg*)
 
 // ============ Người chơi ============
-const player = makeN1Player({ hat: 'cap', gender: appearance.gender });
+const player = makeN1Player({ hat: 'cap', gender: appearance.gender }); player.markLocalN1();
 async function waitForPlayerMeshy(maxMs = 8000) {
   await waitForN1(player, maxMs);
 }

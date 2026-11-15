@@ -909,13 +909,13 @@ export function makeN1Player(scheme = {}) {
   rig.setN1Shadow = (on) => { shadow = !!on; };
   rig.playEmote = (id) => { const ok = oldPlay(id); if (ok && id === 1) waveLeft = 2; return ok; };
   rig.stopEmote = () => { waveLeft = 0; oldStop(); };
+  // Only the game player explicitly acquires this role; ticking a preview or
+  // remote (with or without distance) never claims local template priority.
+  rig.markLocalN1 = () => { if (dead) return false; nqLocalUser = nqUser; return true; };
   rig.tickN1 = (dt, distance) => {
     if (dead || !(dt > 0) || !Number.isFinite(dt)) return;
     dt = Math.min(dt, 0.25); waveLeft = Math.max(0, waveLeft - dt);
     nqExtrasCtl?.update(dt);
-    // The game ticks its local player without a distance; remotes always pass
-    // their measured distance. Keep the first local owner ahead of previews.
-    if (distance === undefined && !nqLocalUser) nqLocalUser = nqUser;
     distance ??= 0;
     lastDistance = distance; nqUser.distance = distance;
     const nextLite = wantLite();
