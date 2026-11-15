@@ -54,7 +54,7 @@ if(!process.env.CENTRALSTRIP_GEOMETRY_CHILD){
   const b=F.bounds(F.parts(f,'fuel_canopy')[0].points);assert.ok(F.close(b.size[0],12)&&F.close(b.size[2],25));
   assert.ok(Math.abs(b.min[1]-2-4.55)<.01,'K6 frozen survey soffit height');
   for(const post of F.parts(f,'fuel_support'))assert.ok(Math.abs(F.bounds(post.points).max[1]-b.min[1])<.01,'K6 supports meet the soffit');
-  for(const z of [20.1,50.1])for(let x=207.5;x<=213;x+=.25)for(const dz of [-1.5,0,1.5])assert.ok(F.capsuleFree(f.colliders,x,z+dz),'K6 blocked 3 m driveway at '+[x,z+dz]);
+  for(const z of [20.1,50.1])for(let x=207.5;x<=220;x+=.25)for(let iz=0;iz<=20;iz++)assert.ok(F.capsuleFree(f.colliders,x,z-2+iz*.2),'K6 blocked 4 m driveway at '+[x,z-2+iz*.2]);
  });
  test('K7 one opera builder retains the approved portrait and facade proportions',()=>{assert.deepEqual(c.nhahat.info.portrait,[2.8,3.92]);assert.equal(c.nhahat.info.frontage,29);assert.equal(c.nhahat.info.columns,4);assert.ok(F.buffers(c.nhahat).some(b=>b.mk==='nh_banners'));});
  test('K8 circular hedge geometry, identity and outward-facing clipped surfaces',()=>{

@@ -57,3 +57,11 @@ Without that option, the production tier cap remains in effect. Both browser
 and renderer DPR are recorded; desktop photo ties do not apply to this separate
 portrait framing. Crop the screenshot at its original pixel scale using the
 recorded sign corners, and inspect the diacritics before accepting a sign edit.
+
+CENTRALSTRIPFFUFU uses the existing localhost `qaTier` override to capture T0–T3
+without changing the renderer identity. `--stage mobile --kind base --views N014`
+captures the pinned base at the production renderer DPR; omit `--kind base` for
+the candidate. Filenames include `mobile-base-` or `mobile-final-`, and each
+receipt includes a native screenshot crop of the projected sign. Keep the
+browser DPR and WebGL buffer DPR alongside the crop. A fitted eye obstructed by
+another building must be rejected with the feature still visible.
