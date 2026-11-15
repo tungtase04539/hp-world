@@ -94,7 +94,7 @@ function configured(source=candidate) {
 }
 const rules=configured();
 const errors=(p,source=read(p),r=rules)=>checkContent(p,releaseText(p,source).check,r,source).errors;
-const expected=DISPATCH_ERRORS.slice();
+const expected=DISPATCH_ERRORS.filter(row=>!row.startsWith('js/facade_atlas.js:'));
 for(const own of OWN){const at=expected.indexOf(own);assert.ok(at>=0,own);expected.splice(at,1);}
 // noibo moves on (other jobs clear rows elsewhere): rows may only disappear, never appear — every actual row must still be in the frozen multiset minus the three owned occurrences.
 const sameRows=rows=>{const left=expected.slice();const extra=[];for(const r of rows){const at=left.indexOf(r);if(at<0)extra.push(r);else left.splice(at,1);}assert.deepEqual(extra,[],'no dispatch row outside the frozen multiset minus the three owned occurrences');};
@@ -108,7 +108,7 @@ test('RGCLEAN3i entire cinema and compatible kit family clears real release/chec
  assert.equal((candidate.match(/k\.sign\(/g)||[]).length,2,'preserve the public two-argument sign API');
 });
 
-test('RGCLEAN3i complete frozen owner multisets retain siblings and four facade occurrences',()=>{
+test('RGCLEAN3i complete frozen owner multisets preserve sibling rows and require zero facade occurrences',()=>{
  const owners=new Set(DISPATCH_ERRORS.map(row=>row.split(':')[0]));
  for(const clean of ['js/lm/kit.js','js/world_labels.js','js/lm/thcsnq.js','js/lm/thcstp.js','js/shared/trust.js','js/shared/v2/shop_sim.js','js/phone/rep.js','js/jobs4/board.js'])owners.add(clean);
  const actual=[...owners].flatMap(p=>errors(p));sameRows(actual);

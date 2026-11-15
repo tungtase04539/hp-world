@@ -42,12 +42,12 @@ const currentRules = configured();
 const owners = [...new Set([...DISPATCH_ERRORS.map(error => error.split(':')[0]), 'js/world_labels.js', 'js/lm/kit.js'])];
 const actual = owners.flatMap(file => errorsFor(file));
 const file = 'js/lm/general_compound.js';
-const withoutOwned = DISPATCH_ERRORS.filter(error => !baselineErrors.includes(error));
+const withoutOwned = DISPATCH_ERRORS.filter(error => !baselineErrors.includes(error) && !error.startsWith('js/facade_atlas.js:'));
 
 test('CIFIX99 current-tree diagnostics pass the existing RGCLEAN3g oracle', t => {
-  assert.ok(actual.length > 0, 'exercise surviving diagnostics, including duplicate facade occurrences');
+  assert.deepEqual(actual, [], 'all reviewed siblings and facade occurrences are now clear');
   assert.equal(actual.filter(error => error.startsWith(file + ':')).length, 0);
-  assert.equal(actual.filter(error => error === 'js/facade_atlas.js:1207:26: source-context: Unresolved member t').length, 2);
+  assert.equal(actual.filter(error => error === 'js/facade_atlas.js:1207:26: source-context: Unresolved member t').length, 0);
   assertDispatchDelta(actual);
   t.diagnostic(JSON.stringify({dispatch: DISPATCH_ERRORS.length, current: actual.length}));
 });
@@ -64,17 +64,21 @@ test('CIFIX99 each completed sibling migration can clear its dispatch rows', () 
 });
 
 test('CIFIX99 oracle rejects new, changed, relocated and excess duplicate diagnostics', () => {
-  for (let index = 0; index < actual.length; index++) {
-    for (const replacement of [actual[index] + ' changed reason', actual[index].replace(/:(\d+):/, (_, line) => ':' + (Number(line) + 1) + ':')]) {
-      const changed = actual.slice();
+  const fixture = withoutOwned;
+  assert.ok(fixture.length > 0, 'retain nonempty frozen controls after the real census clears');
+  assertDispatchDelta(fixture);
+  for (let index = 0; index < fixture.length; index++) {
+    for (const replacement of [fixture[index] + ' changed reason', fixture[index].replace(/:(\d+):/, (_, line) => ':' + (Number(line) + 1) + ':')]) {
+      const changed = fixture.slice();
       changed[index] = replacement;
       assert.throws(() => assertDispatchDelta(changed), {code: 'ERR_ASSERTION'});
     }
-    const allowed = withoutOwned.filter(error => error === actual[index]).length;
-    assert.throws(() => assertDispatchDelta([...actual, ...Array(allowed + 1).fill(actual[index])]), {code: 'ERR_ASSERTION'});
+    const allowed = withoutOwned.filter(error => error === fixture[index]).length;
+    assert.throws(() => assertDispatchDelta([...fixture, ...Array(allowed + 1).fill(fixture[index])]), {code: 'ERR_ASSERTION'});
   }
-  for (const extra of [...baselineErrors, 'js/new.js:1:1: source-context: New row']) {
-    assert.throws(() => assertDispatchDelta([...actual, extra]), {code: 'ERR_ASSERTION'});
+  const restoredFacade = DISPATCH_ERRORS.filter(error => error.startsWith('js/facade_atlas.js:'));
+  for (const extra of [...baselineErrors, ...restoredFacade, 'js/new.js:1:1: source-context: New row']) {
+    assert.throws(() => assertDispatchDelta([...fixture, extra]), {code: 'ERR_ASSERTION'});
   }
 });
 

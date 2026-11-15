@@ -114,14 +114,14 @@ const DISPATCH_ERRORS=Object.freeze([
  "js/v2/street_events.js:190:29: source-context: Unresolved scalar conversion"
 ]);
 function assertDispatchDelta(actual){
- const expected=[...DISPATCH_ERRORS],index=expected.indexOf(baselineErrors[0]);
+ const expected=DISPATCH_ERRORS.filter(row=>!row.startsWith('js/facade_atlas.js:')),index=expected.indexOf(baselineErrors[0]);
  assert.ok(index>=0);expected.splice(index,1);
  // Sibling slices merged later (3d/3f/…) may clear their own rows; anything not in the dispatch multiset is new/changed and fails.
  const pool=[...expected];
  for(const row of actual){const at=pool.indexOf(row);assert.ok(at>=0,`unexpected diagnostic row: ${row}`);pool.splice(at,1);}
  assert.ok(!pool.some(row=>row.startsWith('js/lm/general_compound.js')),'owned general_compound rows must be cleared');
 }
-test('RGCLEAN3g full dispatch diagnostic multiset keeps every sibling and both facade duplicates',()=>{
+test('RGCLEAN3g full dispatch diagnostic multiset permits sibling cleanups and forbids restored facade rows',()=>{
  const owners=[...new Set(DISPATCH_ERRORS.map(error=>error.split(':')[0]))];
  const currentRules=configured(),actual=[];
  for(const owner of [...new Set([...owners,'js/world_labels.js','js/lm/kit.js'])]){
