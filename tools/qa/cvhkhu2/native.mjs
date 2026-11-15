@@ -7,6 +7,9 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
 import {PW_URL} from '../pw.mjs';
+import {installGroundCapture,captureGround} from '../opsq_ground_probe.mjs';
+import {checkGround} from '../opsq_ground_check.mjs';
+import {captureStripSeams,checkStripGround} from '../centralstrip/ground_check.mjs';
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d:A[i+1];};
 const E=path.resolve(opt('out')),BASE=path.resolve(opt('base')),stage=opt('stage','capture'),tag=opt('tag','');
@@ -39,6 +42,7 @@ async function boot(browser,origin,tier){
  pg.on('pageerror',e=>errors.push('pageerror: '+e.message));pg.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,500));});
  pg.on('response',r=>{if(r.status()>=400)responses.push({status:r.status(),path:new URL(r.url()).pathname});});
  const started=Date.now();
+ if(stage==='opsq')await installGroundCapture(pg);
  try{
   await pg.goto(origin+'/index.html?qa=1&quality='+(tier===1?'lite':'full')+'&time=10&timefreeze=1&weather=clear&traffic=off',{waitUntil:'domcontentloaded',timeout:120000});
   await pg.waitForFunction(()=>window.__hp?.teleport,null,{timeout:180000});
@@ -64,32 +68,51 @@ async function pose(pg,v,night=false){
  },{v,night});
 }
 async function inventory(pg){return pg.evaluate(()=>{
- const hp=__hp,w=hp.world,textures=new Set(),modules={},meshes=[];let textureBytes=0,calls=0,triangles=0;
+ const hp=__hp,w=hp.world,textures=new Set(),modules={},meshes=[],materials=new Set();let textureBytes=0,calls=0,triangles=0;
  hp.scene.traverse(m=>{
-  if(m.isMesh&&m.geometry){const count=(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);calls++;triangles+=count;
-   const hit=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(hit){const row=modules[hit[1]]||(modules[hit[1]]={triangles:0,calls:0});row.triangles+=count;row.calls++;meshes.push({name:m.name,triangles:count,castShadow:m.castShadow,visible:m.visible});}}
+  if(m.isMesh&&m.geometry){materials.add(m.material);const count=(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.instanceMatrix.count:1);calls++;triangles+=count;
+   const hit=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(hit){const row=modules[hit[1]]||(modules[hit[1]]={triangles:0,calls:0});row.triangles+=count;row.calls++;meshes.push({name:m.name,triangles:count,castShadow:m.castShadow,visible:m.visible,material:m.material.name,color:m.material.color?.toArray(),emissive:m.material.emissive?.toArray()});}}
   for(const mat of Array.isArray(m.material)?m.material:[m.material])if(mat)for(const key of ['map','emissiveMap','normalMap','roughnessMap','alphaMap','aoMap']){const t=mat[key],im=t?.image;if(t&&!textures.has(t)&&im?.width&&im?.height){textures.add(t);textureBytes+=im.width*im.height*4*(t.generateMipmaps?4/3:1);}}
  });
  const trees=w.trees?.recs||[];
- return {modules,meshes,wholeScene:{calls,triangles,textureBytes,textures:textures.size},render:{...hp.renderer.info.render},lmProc:{complete:w.lmProc?.complete,pending:w.lmProc?.pending,error:w.lmProc?.error,fallback:w.lmProc?.fallback,cache:w.lmProc?.cache},
+ return {modules,meshes,wholeScene:{calls,triangles,textureBytes,textures:textures.size,materials:materials.size,programs:hp.renderer.info.programs?.length},render:{...hp.renderer.info.render},lmProc:{complete:w.lmProc?.complete,pending:w.lmProc?.pending,error:w.lmProc?.error,fallback:w.lmProc?.fallback,cache:w.lmProc?.cache},
   reusedTrunks:trees.filter(r=>r.wash&&r.x>940&&r.x<980&&r.z>1030&&r.z<1125).map(r=>({x:r.x,z:r.z,wash:r.wash,pit:r.pit})),
   oldYouthColliders:w.colliders?.filter(c=>Math.abs(c.x-947)<.1&&Math.abs(c.z-803)<.1&&c.r===30),trees:trees.length};
 });}
-async function workerProof(browser,origin,tier){
+async function drawCensus(pg){return pg.evaluate(async()=>{
+ const hp=__hp,r=hp.renderer,original=r.renderBufferDirect,frames=[],materials=new Set(),programs=new Set();
+ let row={calls:0,triangles:0,ownCalls:0,ownTriangles:0,own:{}};
+ r.renderBufferDirect=function(...args){
+  // Read Three's counters around each synchronous submission: BatchedMesh can
+  // expand one invocation into several draws, while Lines are not triangles.
+  const before={calls:r.info.render.calls,triangles:r.info.render.triangles};
+  const result=original.apply(this,args),m=args[3],o=args[4];
+  const calls=r.info.render.calls-before.calls,triangles=r.info.render.triangles-before.triangles;
+  if(calls>0){
+   row.calls+=calls;row.triangles+=triangles;materials.add(m.uuid);const p=r.properties.get(m).currentProgram;if(p)programs.add(p.id);
+   if(/^lmp_(?:viettiep|cvhkhu)_/.test(o.name)){row.ownCalls+=calls;row.ownTriangles+=triangles;row.own[o.name]=(row.own[o.name]||0)+calls;}
+  }return result;
+ };
+ try{for(let i=0;i<14;i++){await new Promise(requestAnimationFrame);if(i>=2)frames.push(row);row={calls:0,triangles:0,ownCalls:0,ownTriangles:0,own:{}};}}
+ finally{r.renderBufferDirect=original;}
+ return {method:'Three counter deltas around renderBufferDirect across all passes; twelve complete frames',frames,materials:materials.size,programs:programs.size};
+});}
+async function workerProof(browser,origin,tier,names="viettiep,cvhkhu"){
  const rows=[];const ctx=await context(browser);
  for(const mode of ['cold','cache','fallback']){
   const active=mode==='fallback'?await context(browser):ctx;
   if(mode==='fallback')await active.addInitScript(()=>{globalThis.Worker=undefined;});
-  const pg=await active.newPage();await pg.goto(origin+'/_cvhkhu2.html?qa=1&quality='+(tier===1?'lite':'full')+'&lmproc=only:viettiep,cvhkhu');
+  const pg=await active.newPage();await pg.goto(origin+'/_cvhkhu2.html?qa=1&quality='+(tier===1?'lite':'full')+'&lmproc=only:'+names);
   const result=await pg.evaluate(async()=>{
    await document.fonts.load('700 20px "Be Vietnam Pro"');await document.fonts.ready;
    const [T,index,terrain,bridges]=await Promise.all([import('/lib/three.module.js'),import('/js/lm/index.js'),import('/js/terrain.js'),import('/js/bridges.js')]);
    const world={lmMasses:[],facadeMats:[],farHideList:[],decks:bridges.makeDeckIndex([])},scene=new T.Scene(),solids=[],colliders=[],plants=[];
    const state=await index.buildProcLandmarks(scene,{world,LAND_H:2,groundHeightNoDeck:terrain.groundHeightNoDeck,lmSolids:solids,colliders,lmSolid(ring,key){solids.push({ring,key});},addCollider(x,z,r){colliders.push({x,z,r});},veg:{plant(...args){plants.push(args);}}});state.releaseIdle?.();await state.done;
+   scene.traverse(m=>{if(m.isMesh)for(const a of Object.values(m.geometry.attributes))a.onUpload(()=>{});});
    const hash=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength)))).map(v=>v.toString(16).padStart(2,'0')).join('');
    // Read the uploaded texture through a raw GPU sampler. drawImage's handling
    // of an oriented ImageBitmap is not a proxy for WebGL texture upload.
-   const renderer=new T.WebGLRenderer({antialias:false}),textureHashes=new Map();renderer.setPixelRatio(1);
+   const renderer=new T.WebGLRenderer({antialias:false}),textureHashes=new Map(),latticeRegions=[];renderer.setPixelRatio(1);
    const gpuHash=async tex=>{
     if(textureHashes.has(tex))return textureHashes.get(tex);
     const im=tex.image,target=new T.WebGLRenderTarget(im.width,im.height,{depthBuffer:false,stencilBuffer:false});
@@ -97,17 +120,23 @@ async function workerProof(browser,origin,tier){
     const plane=new T.Mesh(new T.PlaneGeometry(2,2),material),sampleScene=new T.Scene();sampleScene.add(plane);
     renderer.setRenderTarget(target);renderer.render(sampleScene,new T.Camera());
     const bytes=new Uint8Array(im.width*im.height*4);renderer.readRenderTargetPixels(target,0,0,im.width,im.height,bytes);
-    const value=await hash(bytes);textureHashes.set(tex,value);target.dispose();plane.geometry.dispose();material.dispose();return value;
+    if(im.width===512&&im.height===73||im.width===1024&&im.height===146){
+      const seen=new Uint8Array(im.width*im.height),sizes=[];
+      for(let at=0;at<seen.length;at++)if(!seen[at]&&bytes[at*4]>128){const todo=[at];seen[at]=1;let size=0;while(todo.length){const a=todo.pop();size++;for(const b of [a%im.width?a-1:-1,a%im.width<im.width-1?a+1:-1,a>=im.width?a-im.width:-1,a+im.width<seen.length?a+im.width:-1])if(b>=0&&!seen[b]&&bytes[b*4]>128){seen[b]=1;todo.push(b);}}sizes.push(size);}
+      latticeRegions.push({width:im.width,height:im.height,lightComponents:sizes.length,sizes,pass:sizes.length===1});
+    }
+    const flipped=new Uint8Array(bytes.length);for(let y=0;y<im.height;y++)flipped.set(bytes.subarray(y*im.width*4,(y+1)*im.width*4),(im.height-1-y)*im.width*4);
+    const value={hash:await hash(bytes),flipRowsHash:await hash(flipped)};textureHashes.set(tex,value);target.dispose();plane.geometry.dispose();material.dispose();return value;
    };
    const meshes=[];for(const m of scene.children.filter(m=>m.isMesh)){
-    const buffers={};for(const key of ['position','normal','color','uv'])buffers[key]=await hash(m.geometry.attributes[key].array);buffers.index=await hash(m.geometry.index.array);
+    const buffers={};for(const key of ['position','normal','color','uv'])buffers[key]=m.geometry.attributes[key]?.array?await hash(m.geometry.attributes[key].array):null;buffers.index=m.geometry.index?.array?await hash(m.geometry.index.array):null;
     const maps={};for(const key of ['map','emissiveMap']){const t=m.material[key],im=t?.image;if(!im)continue;const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g=cv.getContext('2d');
      // ImageBitmap has already applied flipY in the production worker. Canvas
      // upload applies Texture.flipY later; compare the same GPU row order.
      if(!(im instanceof ImageBitmap)&&t.flipY){g.translate(0,cv.height);g.scale(1,-1);}g.drawImage(im,0,0);maps[key]={w:cv.width,h:cv.height,gpuRowsHash:await gpuHash(t)};}
-    meshes.push({name:m.name,buffers,maps,castShadow:m.castShadow});
+    meshes.push({name:m.name,instances:m.isInstancedMesh?m.count:0,buffers,maps,castShadow:m.castShadow});
    }
-   renderer.dispose();return {complete:state.complete,error:state.error,fallback:state.fallback,cache:state.cache,built:Object.keys(state.built),meshes,solids,colliders,plants,terraces:world.decks.terraces};
+   renderer.dispose();return {latticeRegions,complete:state.complete,error:state.error,fallback:state.fallback,cache:state.cache,built:Object.keys(state.built),meshes,solids,colliders,plants,terraces:world.decks.terraces};
   });rows.push({mode,...result});await pg.close();if(mode==='fallback')await active.close();
  }
  await ctx.close();return {tier,runs:rows};
@@ -136,18 +165,45 @@ async function sample(pg){return pg.evaluate(async({views,route})=>{
  return {rows,frames,cpu,calls,triangles,timerResolution:Math.min(...resolution),identity:{tier:hp.tier,gpu:hp.gpu},warmSeconds:route.warmSeconds,measureSeconds:route.measureSeconds};
 },{views:cameras.views,route});}
 
-const servers=[],release=await acquireGpu('CVHKHU2 '+stage,900000);let browser;
+const servers=[],release=await acquireGpu('CVHKHU2 '+stage,+opt('lease-timeout',900000));let browser;
 try{
- const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:[...gpuChromeArgs(),'--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+ const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:[...gpuChromeArgs(),'--use-angle=metal','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  for(const [name,root]of [['BASE',BASE],['final',ROOT]]){const s=await serve(root);servers.push({name,...s});}
  report.servers=servers.map(s=>({name:s.name,origin:s.origin}));write();
  for(const tier of opt('tier')?[+opt('tier')]:[1,3]){
   if(stage==='worker'){
-   report.runs.push(await workerProof(browser,servers[1].origin,tier));write();continue;
+   report.runs.push({root:'BASE',...await workerProof(browser,servers[0].origin,tier,'nhaken,hoanbien,baotang')});write();
+   report.runs.push({root:'final',...await workerProof(browser,servers[1].origin,tier)});write();continue;
   }
-  if(stage==='capture')for(const s of servers){
+  if(stage==='opsq'){
+   const b=await boot(browser,servers[1].origin,tier);
+   try{
+    await b.pg.waitForTimeout(6000);
+    const capture=await captureGround(b.pg),files=['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'];
+    capture.sourceHash=createHash('sha256').update(files.map(f=>fs.readFileSync(path.join(ROOT,f))).join('\n')).digest('hex');
+    capture.sourceFiles=Object.fromEntries(files.map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(ROOT,f))).digest('hex')]));
+    capture.sourceSha=opt('sha','working-tree');capture.capturedAt=new Date().toISOString();capture.errors=b.errors;
+    const baseline=JSON.parse(fs.readFileSync(path.join(ROOT,'tests/fixtures/opsq/base_t3.json'))),raw=checkGround(capture,{base:baseline});
+    capture.stripSeams=await captureStripSeams(b.pg,raw.fails.filter(f=>f.rule==='C3'));
+    const check=checkStripGround(capture,{base:baseline});
+    fs.writeFileSync(path.join(E,'opsq-T'+tier+'.json'),JSON.stringify(capture)+'\n');fs.writeFileSync(path.join(E,'opsq-T'+tier+'.check.json'),JSON.stringify(check,null,2)+'\n');
+    report.runs.push({tier,identity:b.identity,ok:check.ok,stats:check.stats,errors:b.errors});write();
+    if(!check.ok)process.exitCode=1;
+   }finally{await b.ctx.close();}
+  }
+  if(stage==='owner'){
+   const b=await boot(browser,servers[1].origin,tier),poses=[{...cameras.views[0],id:'palace-day'},{id:'youth-day',eye:[914,5,843],target:[901,17,762],fov:55},{id:'youth-night',eye:[914,5,843],target:[901,17,762],fov:55,night:true},{id:'round-hall',eye:[991,5,847],target:[947,8,803],fov:58}];
+   fs.mkdirSync(path.join(E,'owner'),{recursive:true});
+   try{for(const v of poses){await pose(b.pg,v,v.night);await b.pg.waitForTimeout(2000);const file='owner/'+v.id+'-T'+tier+'.png';await b.pg.screenshot({path:path.join(E,file)});report.runs.push({tier,id:v.id,pose:v,file,inventory:await inventory(b.pg),identity:b.identity,errors:b.errors});write();}}finally{await b.ctx.close();}
+  }
+  if(stage==='counts')for(const s of servers){
+   const b=await boot(browser,s.origin,tier),views=[];
+   try{for(const v of cameras.views){await pose(b.pg,v);await b.pg.waitForTimeout(1800);views.push({id:v.id,census:await drawCensus(b.pg)});}report.runs.push({root:s.name,tier,identity:b.identity,views,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();}
+   finally{await b.ctx.close();}
+  }
+  if(stage==='capture')for(const s of servers.filter(s=>!opt('roots')||opt('roots').split(',').includes(s.name))){
    const b=await boot(browser,s.origin,tier),shots=[];
-   try{for(const v of cameras.views){await pose(b.pg,v);await b.pg.waitForTimeout(1800);const file=`${prefix}${s.name}-T${tier}-${v.id}.png`;await b.pg.screenshot({path:path.join(E,file)});shots.push({id:v.id,file});}
+   try{for(const v of cameras.views){await pose(b.pg,v);await b.pg.waitForTimeout(1800);const file=`${prefix}${s.name}-T${tier}-${v.id}.png`;await b.pg.screenshot({path:path.join(E,file)});shots.push({id:v.id,file,inventory:await inventory(b.pg)});}
     await pose(b.pg,cameras.views[6],true);await b.pg.waitForTimeout(1800);const night=`${prefix}${s.name}-T${tier}-CVH_V7-night.png`;await b.pg.screenshot({path:path.join(E,night)});shots.push({id:'CVH_V7-night',file:night});
     report.runs.push({root:s.name,tier,identity:b.identity,bootMs:b.bootMs,shots,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();
    }finally{await b.ctx.close();}

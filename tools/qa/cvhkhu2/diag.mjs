@@ -14,6 +14,6 @@ const server=http.createServer((req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const port=server.address().port;console.log('CVHKHU2_DIAG_OWNED_PORT '+port);
 try{
- const child=spawn(process.execPath,[path.join(root,'tools/diag.mjs'),'--port',String(port)],{cwd:root,stdio:'inherit',env:{...process.env,CHROME_PATH:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}});
+ const child=spawn(process.execPath,[path.join(root,'tools/diag.mjs'),'--port',String(port),...(process.argv.includes('--software')?['--software']:[])],{cwd:root,stdio:'inherit',env:{...process.env,CHROME_PATH:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}});
  process.exitCode=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',(code,signal)=>resolve(code??(signal?1:0)));});
 }finally{server.closeAllConnections();await new Promise(r=>server.close(r));console.log('CVHKHU2_DIAG_SERVER_CLOSED');}

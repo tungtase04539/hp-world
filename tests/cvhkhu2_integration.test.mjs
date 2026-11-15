@@ -7,7 +7,7 @@ const {ROOT,read,production,build,hook,fullWorld,capsuleFree}=await import('../t
 const SELF=fileURLToPath(import.meta.url),CWD=fileURLToPath(new URL('../',import.meta.url));
 async function modeProbe(){
  const flag=process.env.CVHKHU2_FLAG??'all',f=await hook(flag),names=Object.keys(f.state.built);
- const objects={};f.scene.traverse(m=>{const match=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(match){(objects[match[1]]||(objects[match[1]]=[])).push({name:m.name,castShadow:m.castShadow,noMerge:m.userData.noMerge,far:m.userData.farHide,triangles:m.geometry.index.count/3});}});
+ const objects={};f.scene.traverse(m=>{const match=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(match){(objects[match[1]]||(objects[match[1]]=[])).push({name:m.name,castShadow:m.castShadow,noMerge:m.userData.noMerge,far:m.userData.farHide,instances:m.isInstancedMesh?m.count:0,triangles:m.geometry.index.count/3*(m.isInstancedMesh?m.count:1)});}});
  console.log('CVHKHU2_MODE '+JSON.stringify({flag,names,planned:Object.keys(f.state.planned),objects,error:f.state.error,complete:f.state.complete,pending:f.state.pending,colliders:f.colliders.filter(c=>c.r===30),sites:f.index.lmProcSites().map(([n])=>n),plants:f.plants}));
 }
 async function pathsProbe(){
@@ -15,7 +15,7 @@ async function pathsProbe(){
  for(const name of ['viettiep','cvhkhu']){
   const c=await build(name);if(c.legacy){data.legacy.push(name);continue;}
   const paths=name==='viettiep'?[[[9,14],[9,1.4],c.pend.builders[0].f]]:
-   [[[-25,38],[-25,26],c.pend.builders[0].f],[[5,38],[5,26],c.pend.builders[0].f],[[35,48],[35,32],c.pend.builders[0].f],[[47,36],[47,23.2],c.pend.builders[0].f],[[0,18],[0,.25],c.pend.builders[1].f]];
+   [[[-25,38],[-25,26],c.pend.builders[0].f],[[5,38],[5,26],c.pend.builders[0].f],[[0,12],[0,-1],{ox:962,oz:773,th:Math.atan2(20,21)}],[[0,36],[0,23.2],{ox:947,oz:803,th:Math.atan2(20,21)}],[[0,18],[0,.25],c.pend.builders[1].f]];
   for(const [start,end,f] of paths){const L=Math.hypot(end[0]-start[0],end[1]-start[1]),steps=Math.ceil(L/.25),fails=[];
    for(let i=0;i<=steps;i++)for(const offset of [-.75,0,.75]){
     const x=start[0]+(end[0]-start[0])*i/steps+offset,z=start[1]+(end[1]-start[1])*i/steps;
@@ -33,9 +33,9 @@ async function pathsProbe(){
 }
 async function installedProbe(){
  const {scene,world:w}=await fullWorld(),data={legacy:[],paths:[],counts:{},avenue:[]};
- for(const [name,segments]of [['viettiep',[[[9,14],[9,1.4]]]],['cvhkhu',[[[-25,38],[-25,26]],[[5,38],[5,26]],[[35,48],[35,32]],[[47,36],[47,23.2]],[[0,18],[0,.25],{ox:893,oz:1059,th:Math.atan2(.925,-.38)}]]]]){
+ for(const [name,segments]of [['viettiep',[[[9,14],[9,1.4]]]],['cvhkhu',[[[-25,38],[-25,26]],[[5,38],[5,26]],[[0,12],[0,-1],{ox:962,oz:773,th:Math.atan2(20,21)}],[[0,36],[0,23.2],{ox:947,oz:803,th:Math.atan2(20,21)}],[[0,18],[0,.25],{ox:893,oz:1059,th:Math.atan2(.925,-.38)}]]]]){
   const plan=w.lmProc?.planned?.[name];if(!plan){data.legacy.push(name);continue;}
-  const frame=name==='cvhkhu'?{ox:947,oz:803,th:Math.PI}:plan.frame;
+  const frame=name==='cvhkhu'?plan.info.towerFrame:plan.frame;
   for(const [a,b,override]of segments){const f=override||frame,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.25),blocked=[];
    for(let i=0;i<=n;i++)for(const offset of [-.75,0,.75]){
     const x=a[0]+(b[0]-a[0])*i/n+offset,z=a[1]+(b[1]-a[1])*i/n,wx=f.ox+x*Math.cos(f.th)+z*Math.sin(f.th),wz=f.oz-x*Math.sin(f.th)+z*Math.cos(f.th),p={x:wx,z:wz};w.resolveCollisions(p,.35);
@@ -43,7 +43,7 @@ async function installedProbe(){
    }data.paths.push({name,a,b,samples:(n+1)*3,blocked});
   }
  }
- scene.traverse(m=>{const hit=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(hit){const c=data.counts[hit[1]]||(data.counts[hit[1]]={tris:0,calls:0});c.tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;c.calls++;}});
+ scene.traverse(m=>{const hit=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(hit){const c=data.counts[hit[1]]||(data.counts[hit[1]]={tris:0,calls:0});c.tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);c.calls++;}});
  for(const [x,z]of [[945.35755,1052.50288],[943.05309,1062.37164],[955.30669,1064.14684],[956.70670,1071.94689],[918.345663425933,1043.4559764074531]])data.avenue.push(w.trees.recs.filter(r=>Math.hypot(r.x-x,r.z-z)<.001).map(r=>({x:r.x,z:r.z,wash:r.wash,pit:r.pit})));
  data.old=w.colliders.filter(c=>c.r===30&&Math.abs(c.x-947)<.1&&Math.abs(c.z-803)<.1);
  console.log('CVHKHU2_WORLD '+JSON.stringify(data));
@@ -85,9 +85,15 @@ else{
   if(flag.startsWith('only:')||flag==='off')assert.deepEqual(d.names.slice().sort(),expected.slice().sort());
   assert.equal(d.colliders.length,0);assert.equal(d.error,undefined);assert.equal(d.pending,0);
   for(const name of expected){assert.ok(d.objects[name].length<=6);assert.ok(d.objects[name].every(m=>!m.castShadow&&m.noMerge));
-   const near=d.objects[name].filter(m=>m.far);assert.equal(near.length,name==='viettiep'?1:2);
-   assert.ok(near.every(m=>m.far.r===220&&!m.far.far),'exclusive near detail, with persistent core silhouette');
-   if(name==='cvhkhu')assert.ok(near.some(m=>m.far.x===957&&m.far.z===1080),'avenue LOD is centred on the avenue');
+   const lod=d.objects[name].filter(m=>m.far),near=lod.filter(m=>!m.far.far),far=lod.filter(m=>m.far.far);
+   assert.equal(far.length,1,'one independent far silhouette');assert.ok(near.length>=2);
+   assert.ok(lod.every(m=>m.far.r===220),'fixed existing LOD radius');
+   assert.ok(far.every(m=>near.some(n=>n.far.x===m.far.x&&n.far.z===m.far.z)),'near/far share one distance predicate');
+   if(name==='viettiep')assert.equal(d.objects[name].reduce((n,m)=>n+m.instances,0),3,'true outside-prop GPU instances');
+   if(name==='cvhkhu'){
+    assert.ok(near.some(m=>m.far.x===957&&m.far.z===1080),'avenue LOD is centred on the avenue');
+    assert.equal(d.objects[name].filter(m=>!m.far).length,2,'square and shelter stay visible independently of the distant tower');
+   }
   }
   if(expected.includes('cvhkhu'))assert.ok(d.sites.includes('cvhkhu'));else assert.ok(!d.sites.includes('cvhkhu'));
  });
@@ -98,6 +104,6 @@ else{
   assert.deepEqual(d.legacy,[],'BASE lacks the two new installed photo packages');assert.equal(d.paths.length,6);
   for(const q of d.paths)assert.deepEqual(q.blocked,[],'actual world route '+JSON.stringify(q));
   for(const q of d.avenue)assert.equal(q.length,1,'retain each original avenue tree exactly once');
-  assert.equal(d.old.length,0);assert.equal(d.counts.viettiep.calls,3);assert.equal(d.counts.cvhkhu.calls,6);
+  assert.equal(d.old.length,0);assert.equal(d.counts.viettiep.calls,5);assert.equal(d.counts.cvhkhu.calls,6);
  });
 }

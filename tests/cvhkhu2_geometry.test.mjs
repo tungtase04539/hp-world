@@ -3,7 +3,8 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
-const {build,buffers,budget,partTriangles,bounds,production}=await import('../tools/qa/cvhkhu2/fixture.mjs');
+const {build,buffers,budget,partTriangles,bounds,production,exists}=await import('../tools/qa/cvhkhu2/fixture.mjs');
+const collisionCensus=[];
 const SELF=fileURLToPath(import.meta.url),CWD=fileURLToPath(new URL('../',import.meta.url));
 const TITLES=['CUNG VĂN HÓA LAO ĐỘNG HỮU NGHỊ VIỆT-TIỆP','CUNG VĂN HÓA THANH THIẾU NHI THÀNH PHỐ HẢI PHÒNG','PHỐ ĐÊM'];
 const length=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -31,7 +32,7 @@ async function probe(){
    signs:c.info.signs||c.info.texts||[],terraces:c.pend.terraces,
    opaque:mats.every(m=>!m.transparent&&m.depthWrite!==false&&!m.transmission),
    atlasSizes:mats.filter(m=>m.map).map(m=>[m.map.image.width,m.map.image.height]),
-   emissive:mats.some(m=>!!m.emissiveMap),solidCount:c.pend.solids.length,
+   emissive:mats.some(m=>!!m.emissiveMap),solidCount:c.pend.solids.length,solids:c.pend.solids,
    squareCalls:c.pend.builders[1]?[...c.pend.builders[1].bufs.values()].filter(b=>b.i.length).length:0};
  }
  console.log('CVHKHU2_GEOMETRY '+JSON.stringify(out));
@@ -41,7 +42,7 @@ else for(const tier of [0,1,2,3]){
  const child=spawnSync(process.execPath,['--import','./tests/net/register.mjs',SELF,'--probe'],{cwd:CWD,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:8<<20});
  assert.equal(child.status,0,'product probe must load on both roots: '+child.stdout+'\n'+child.stderr);
  const data=JSON.parse(child.stdout.split('\n').find(s=>s.startsWith('CVHKHU2_GEOMETRY ')).slice(17));
- const palace=data.modules.viettiep,youth=data.modules.cvhkhu;
+ const palace=data.modules.viettiep,youth=data.modules.cvhkhu;collisionCensus.push({tier,solids:youth.solids});
  const feature=(m,id)=>{assert.ok(m.parts[id]?.triangles>0,'photo feature absent: '+id+'; legacy='+m.legacy);return m.parts[id];};
  test(`CVHKHU2 T${tier}: exact caps, physical buffers, package/headroom and opaque surfaces`,()=>{
   assert.deepEqual(data.caps,{3:340000,1:142000});
@@ -82,7 +83,7 @@ else for(const tier of [0,1,2,3]){
   const hall=feature(youth,'round-hall'),column=feature(youth,'sculpted-column');
   assert.ok(Math.max(hall.size[0],hall.size[2])/Math.min(hall.size[0],hall.size[2])<=1.1);
   assert.ok(hall.colors.length>=4,'brown/gold, green, red and light base');
-  assert.ok(column.size[1]>=10&&column.size[0]>=4.5);assert.ok(column.triangles>=250,'at least four volumetric relief lobes');
+  assert.ok(column.size[1]>=10&&column.size[0]>=4.5);assert.ok(Math.hypot(column.worldCentre[0]-947,column.worldCentre[2]-803)>=27,'sculpture plinth leaves a 1.5m lane outside the round hall');assert.ok(column.triangles>=250,'at least four volumetric relief lobes');
   const obelisk=feature(youth,'twin-uprights');assert.ok(Math.hypot(column.worldCentre[0]-obelisk.worldCentre[0],column.worldCentre[2]-obelisk.worldCentre[2])>200,'distinct sculpture/square sites');
  });
  test(`CVHKHU2 T${tier} F5/F6: flower/leaf gateway, separate night plinth and existing-uniform emission`,()=>{
@@ -98,5 +99,23 @@ else for(const tier of [0,1,2,3]){
  test(`CVHKHU2 T${tier}: emitted official inventory has NFC diacritics and ink stays inside its atlas rows`,()=>{
   const inventory=[...palace.signs,...youth.signs];assert.deepEqual(inventory.map(s=>s.text).sort(),TITLES.slice().sort());
   for(const s of inventory){assert.equal(s.text,s.text.normalize('NFC'));assert.ok(s.ink.left>=s.box.x&&s.ink.right<=s.box.x+s.box.w);assert.ok(s.ink.top>=s.box.y&&s.ink.bottom<=s.box.y+s.box.h);}
+ });
+}
+
+if(!process.argv.includes('--probe')) {
+ test('CVHKHU2F: collision polygons are byte-identical at all four visual tiers',()=>{
+  assert.equal(collisionCensus.length,4);
+  for(const row of collisionCensus)assert.deepEqual(row.solids,collisionCensus[0].solids,'collision must not follow visual tessellation T'+row.tier);
+ });
+ test('CVHKHU2F: painted jali has one connected frame and 112 uniform square cells, with no detached glyph islands',async()=>{
+  assert.ok(exists('js/lm/viettiep.js'),'BASE lacks the continuous lattice painter');
+  const module=await production('js/lm/viettiep.js');assert.equal(typeof module.drawLattice,'function','BASE lacks the continuous lattice painter');
+  const w=448,h=64,pixels=new Uint8Array(w*h),g={fillStyle:'',fillRect(x,y,a,b){for(let j=Math.max(0,Math.floor(y));j<Math.min(h,Math.ceil(y+b));j++)for(let i=Math.max(0,Math.floor(x));i<Math.min(w,Math.ceil(x+a));i++)pixels[j*w+i]=this.fillStyle==='#f2efe6'?1:0;}};
+  module.drawLattice(g,w,h);
+  const components=(value)=>{const seen=new Set(),sizes=[];for(let i=0;i<pixels.length;i++)if(pixels[i]===value&&!seen.has(i)){const todo=[i];seen.add(i);let n=0;while(todo.length){const a=todo.pop();n++;for(const b of [a%w?a-1:-1,a%w<w-1?a+1:-1,a>=w?a-w:-1,a+w<pixels.length?a+w:-1])if(b>=0&&pixels[b]===value&&!seen.has(b)){seen.add(b);todo.push(b);}}sizes.push(n);}return sizes;};
+  assert.equal(components(1).length,1,'no isolated light stroke/glyph');
+  const cells=components(0);assert.equal(cells.length,112,'28 columns by four regular rows');
+  assert.ok(Math.max(...cells)/Math.min(...cells)<1.2,'consistent open cells');
+  pixels.fill(0);pixels[10*w+10]=1;pixels[30*w+30]=1;assert.equal(components(1).length,2,'control catches detached bright blobs');
  });
 }

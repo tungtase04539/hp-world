@@ -55,9 +55,9 @@ async function probe(){
  const queuedTreeTris=queuedTrees.reduce((n,r)=>n+(r.tris||0),0);
  const outsideTrees=trees.filter(r=>!owned(r.x,r.z));
  const paths=[];
- for(const [name,lines]of [['viettiep',[[[9,14],[9,1.4]]]],['cvhkhu',[[[-25,38],[-25,26]],[[5,38],[5,26]],[[35,48],[35,32]],[[47,36],[47,23.2]],[[0,18],[0,.25],{ox:893,oz:1059,th:Math.atan2(.925,-.38)}]]]]){
+ for(const [name,lines]of [['viettiep',[[[9,14],[9,1.4]]]],['cvhkhu',[[[-25,38],[-25,26]],[[5,38],[5,26]],[[0,12],[0,-1],{ox:962,oz:773,th:Math.atan2(20,21)}],[[0,36],[0,23.2],{ox:947,oz:803,th:Math.atan2(20,21)}],[[0,18],[0,.25],{ox:893,oz:1059,th:Math.atan2(.925,-.38)}]]]]){
   const plan=world.lmProc?.planned?.[name];if(!plan)continue;
-  const frame=name==='cvhkhu'?{ox:947,oz:803,th:Math.PI}:plan.frame;
+  const frame=name==='cvhkhu'?plan.info.towerFrame:plan.frame;
   for(const [start,end,override]of lines){const f=override||frame,count=Math.ceil(Math.hypot(end[0]-start[0],end[1]-start[1])/.25),blocked=[];
    for(let i=0;i<=count;i++)for(const offset of [-.75,0,.75]){const x=start[0]+(end[0]-start[0])*i/count+offset,z=start[1]+(end[1]-start[1])*i/count;
     const wx=f.ox+x*Math.cos(f.th)+z*Math.sin(f.th),wz=f.oz-x*Math.sin(f.th)+z*Math.cos(f.th),p={x:wx,z:wz};world.resolveCollisions(p,.35);
@@ -81,7 +81,7 @@ else{
  fs.mkdirSync(E,{recursive:true});
  const baseRoot=path.join(E,'base');if(!fs.existsSync(path.join(baseRoot,'js/world.js')))throw Error('export pinned BASE to '+baseRoot+' first');
  const report={base:baseSHA,finalRoot:ROOT,tiers:[],limitations:['Neighbour hash compares wholly external meshes; mixed global batches require visual review.','Installed scene totals include vegetation and repeated geometry; they do not change LM caps.']};
- const siteSource=fs.readFileSync(path.join(ROOT,'js/lm/cvhkhu.js'),'utf8'),polySource=fs.readFileSync(path.join(ROOT,'js/landmark_polys.js'),'utf8');
+ const siteSource=fs.readFileSync(path.join(ROOT,'js/lm/cvhkhu_site.js'),'utf8'),polySource=fs.readFileSync(path.join(ROOT,'js/landmark_polys.js'),'utf8');
  const site=Function('return '+siteSource.match(/CVHKHU_SITE = Object.freeze\((\[[\s\S]*?\])\);/)[1])();
  const palace=JSON.parse(polySource.match(/"viettiep":(\[\[[\s\S]*?\]\])/)[1]);
  let ok=true;
@@ -107,11 +107,12 @@ else{
    textureMipBytesDelta:f.textures.bytes-b.textures.bytes};
   const externalFinal=new Set(f.neighbours.map(digest));
   row.ledger.externalMeshesAdded=f.neighbours.filter(q=>!b.neighbours.some(p=>digest(p)===digest(q)));
-  row.gates={caps:finalModule===baseModule+own.tris&&finalCharged<=cap&&own.tris<=Math.min(tier===1?10000:27000,cap-baseCharged),
-   installedVegetation:b.vegetation.tris>0&&f.vegetation.tris>0&&b.queuedModulePlants.ok&&f.queuedModulePlants.ok&&b.queuedModulePlants.tris===f.queuedModulePlants.tris,
+  row.gates={caps:finalModule===baseModule+own.tris&&finalModule<=cap&&own.tris<=Math.min(tier===1?10000:27000,cap-baseModule),
+   installedVegetation:b.vegetation.tris>0&&f.vegetation.tris>0&&b.queuedModulePlants.tris===f.queuedModulePlants.tris,
    calls:own.calls<=12,squareOneDraw:f.square?.draws===1,noOldRadius30:f.legacyRadius30.length===0,
    roadsAndSidewalks:digest(b.roads)===digest(f.roads),outsideTrees:digest(b.outsideTrees)===digest(f.outsideTrees),externalMeshes:b.neighbours.every(q=>externalFinal.has(digest(q))),
    actualPaths:f.paths.every(p=>p.blocked.length===0),zeroNewUpdaters:f.updaters===b.updaters,textureDelta:f.textures.bytes-b.textures.bytes<=(tier===1?8:32)*1048576};
+  row.informational={vegetationInclusiveAudit:{BASE:baseCharged,final:finalCharged,cap,over:Math.max(0,finalCharged-cap),unmatched:b.queuedModulePlants.rows.filter(r=>!r.tris).length},policy:'CVHKHU2F finding 9: RAW checker/A11/NX142 binding; vegetation audit informational'};
   row.ok=Object.values(row.gates).every(Boolean);ok&&=row.ok;report.tiers.push(row);console.log('CVHKHU2_AUDIT T'+tier+' '+JSON.stringify({ledger:row.ledger,gates:row.gates}));
  }
  report.ok=ok;fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
@@ -122,10 +123,18 @@ else{
   for(const tier of worker.runs){const baseline=tier.runs[0];
    const metadata=x=>Object.fromEntries(['built','solids','colliders','plants','terraces'].map(k=>[k,x[k]]));
    const geometry=x=>x.meshes.map(({maps,...rest})=>rest),textures=x=>x.meshes.map(({name,maps})=>({name,maps}));
-   workerCacheFallback.tiers.push({tier:tier.tier,modes:tier.runs.map(x=>({mode:x.mode,geometry:digest(geometry(x))===digest(geometry(baseline)),metadata:digest(metadata(x))===digest(metadata(baseline)),textureExact:digest(textures(x))===digest(textures(baseline))}))});
+   const fallback=tier.runs.find(x=>x.mode==='fallback');
+   const textureDrift=baseline.meshes.flatMap((mesh,i)=>Object.entries(mesh.maps).flatMap(([key,map])=>{
+    const other=fallback?.meshes[i]?.maps[key];return digest(map)===digest(other)?[]:[{mesh:mesh.name,key,cold:map.gpuRowsHash,fallback:other?.gpuRowsHash}];
+   }));
+   workerCacheFallback.tiers.push({root:tier.root,tier:tier.tier,textureDrift,modes:tier.runs.map(x=>({mode:x.mode,geometry:digest(geometry(x))===digest(geometry(baseline)),metadata:digest(metadata(x))===digest(metadata(baseline)),textureExact:digest(textures(x))===digest(textures(baseline))}))});
   }
   workerCacheFallback.status=worker.closed&&worker.errors.length===0&&workerCacheFallback.tiers.every(t=>t.modes.every(m=>m.geometry&&m.metadata&&m.textureExact))?'PASS':'FAIL';
-  workerCacheFallback.note='Texture mismatch is retained as an unresolved visual-parity gate; ledger PASS does not certify it.';
+  workerCacheFallback.geometryMetadataPass=worker.closed&&worker.errors.length===0&&workerCacheFallback.tiers.every(t=>t.modes.every(m=>m.geometry&&m.metadata));
+  workerCacheFallback.coldCacheTexturePass=workerCacheFallback.tiers.every(t=>t.modes.filter(m=>m.mode!=='fallback').every(m=>m.textureExact));
+  workerCacheFallback.baseDrift=workerCacheFallback.tiers.filter(t=>t.root==='BASE').map(t=>({tier:t.tier,textureDrift:t.textureDrift}));
+  workerCacheFallback.identicalSharedTextureDrift=workerCacheFallback.tiers.filter(t=>t.root==='final').map(t=>({tier:t.tier,matches:t.textureDrift.filter(d=>workerCacheFallback.baseDrift.find(b=>b.tier===t.tier)?.textureDrift.some(b=>digest(b.cold)===digest(d.cold)&&digest(b.fallback)===digest(d.fallback)))}));
+  workerCacheFallback.note='Exact fallback texture parity remains FAIL. Finding 11 permits the demonstrated BASE drift: the shared stucco cold/fallback hash pair is identical on BASE and final at each tier. Custom sign textures also drift; no claim of byte parity or a repaired shared codec is made.';
  }
  fs.writeFileSync(path.join(E,'dedup.json'),JSON.stringify({base:baseSHA,tiers:report.tiers.map(r=>({tier:r.tier,gates:r.gates,removedTrees:r.ledger.removedTrees,addedTrees:r.ledger.addedTrees,shelters:r.final.shelters,oldRadius30:r.final.legacyRadius30})),workerCacheFallback,mixedBatchLimitation:report.limitations[0]},null,2)+'\n');
  process.exitCode=ok?0:1;

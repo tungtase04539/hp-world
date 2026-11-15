@@ -1,19 +1,11 @@
 // Youth palace and public precinct, PHOTOREF_1411. All geometry is original.
 // One merged draw owns the entire new monument square, including its palms.
-import { part,rectangle,circle,pane,stairFlight,signAtlas,signQuad,PALETTE } from './viettiep.js';
+import { part,rectangle,circle,pane,stairFlight,signAtlas,signQuad,PALETTE,finishMeshes }  from './viettiep.js';
 
 // A concave public-parcel outline, following the youth site, narrow public walk,
 // square and avenue verge. It neither claims a bounding box nor the hospital.
-export const CVHKHU_SITE = Object.freeze([
-  [878,773],[892,749],[922,747],[932,760],[982,759],[986,788],[982,826],
-  [932,830],[923,837],[916,864],[926,900],[943,920],[958,930],[963,1004],
-  [972,1035],[980,1080],[984,1108],[970,1120],[940,1108],[930,1089],
-  [920,1090],[910,1094],[874,1094],[861,1079],[861,1042],[877,1027],
-  [900,1024],[915,1035],[925,1050],[934,1071],[943,1072],[942,1047],
-  [936,1022],[932,1007],[926,950],[910,933],[901,903],[896,873],
-  [902,846],[879,831],[875,806],
-]);
-const C={beige:0xd6d4bd,glass:0x48838c,mullion:0x294e53,gold:0xcbb15b,
+export { CVHKHU_SITE } from './cvhkhu_site.js';
+const C={beige:0xd6d4bd,glass:0x5fa9a0,mullion:0xa1c6bd,gold:0xcbb15b,
   pink:0xcd91b2,blue:0x6196be,red:0xc32935,brown:0xa17b50,green:0x326646};
 
 function arch(B,cx,y,z,r,thickness,depth,n,{inner=true,outer=true}={}) {
@@ -50,17 +42,21 @@ function palm(B,x,z,high,n) {
 }
 
 export default {
+  finishMeshes,
   build(k) {
     const parts={},atlas=signAtlas(k),exclusions=[];
-    k.frame(947,803,Math.PI);
+    k.frame(901.25,761.5,Math.atan2(20,21));
     const Y=k.builder();Y.cvhIndex=0;
+    exclusions.push(rectangle(-40,25,26,90).map(p=>k.toWorld(...p)));
+    const [gx,gz]=k.toLocal(962,773);exclusions.push(rectangle(gx-2,gz-12,gx+2,gz+12).map(p=>k.toWorld(...p)));
+    part(Y,parts,'youth-forecourt',()=>Y.mat('stucco').color(0xbcbcaf).prism(rectangle(-38,25.5,23,50),.025,.065));
     part(Y,parts,'tower',()=>{
       Y.mat('stucco').color(C.beige).box(0,17.1,0,34,34.2,25,{skip:['bottom']});
       // Opaque curtain walls, with real recessed grids on two visible faces.
       pane(Y,-15.5,3.6,15.5,30.8,12.68,C.glass);
       Y.push().translate(-17.18,0,-12.0).rotateY(-Math.PI/2);
       pane(Y,0,3.6,24.5,30.8,0,C.glass);Y.pop();
-      Y.color(C.mullion).lodTier('near');
+      Y.color(C.mullion);
       for(let r=0;r<=10;r++) {
         const y=3.6+r*2.72;
         Y.box(0,y,12.73,31.2,.075,.08,{skip:['bottom']});
@@ -72,7 +68,7 @@ export default {
       for(let i=0;i<13;i++) {
         const x=-14.3+i*2.35;
         Y.box(x,32.2,12.75,1.30,.75,.12,{skip:['bottom']});
-        pane(Y,x-.53,31.94,x+.53,32.46,12.83,0x526768);
+        pane(Y,x-.53,31.94,x+.53,32.46,12.83,0x5fa9a0);
       }
       // Rounded stair/service core belongs to this tower, behind the frontage.
       Y.color(C.beige).cyl(-14,-11,0,33.9,2.0,2.0,k.hi?20:12,{cap:true});
@@ -108,6 +104,11 @@ export default {
       [C.pink,C.blue,0xdfc363].forEach((c,i)=>{Y.mat('stucco').color(c);arch(Y,-10,.65,30.5,11.1+i*.43,.43,1.1,n,{inner:false,outer:i===2});});
       Y.color(PALETTE.white);arch(Y,-10,.65,30.55,10.75,.35,1.15,n,{outer:false});
     });
+    part(Y,parts,'entrance-night-strip',()=>{
+      Y.use('cvh_signs',atlas.material).color(0xffffff);
+      Y.quad([-28,2.35,25.3],[8,2.35,25.3],[8,2.55,25.3],[-28,2.55,25.3],[[0,.44],[.03,.44],[.03,.46],[0,.46]]);
+      Y.mat('stucco');
+    });
     // Side approaches pass around the distinct gold screen to the upper doors.
     for(const [i,x] of [[0,-25.0],[1,5.0]])stairFlight(k,Y,parts,'youth-side-stair-'+i,{x,z:31,w:4.3,n:14,rise:.15,tread:.36});
     stairFlight(k,Y,parts,'youth-front-steps',{x:-10,z:35.2,w:38,n:5});
@@ -117,7 +118,7 @@ export default {
 
     // Separate, round hall to the west. Only walls and slender entry columns
     // collide; the roof and red canopy leave the passage below them open.
-    const hx=47,hz=-1,R=23,n=k.hi?64:32;
+    const [hx,hz]=k.toLocal(947,803),R=23,n=k.hi?64:32;
     part(Y,parts,'round-hall',()=>{
       Y.mat('stucco').color(C.brown).lathe(hx,hz,[[R,4.6],[R,7.5]],n);
       Y.color(C.green).lathe(hx,hz,[[R,7.5],[R,9.5]],n);
@@ -129,11 +130,10 @@ export default {
         if(Math.sin((a+b)/2)>.98)continue;
         const p=(r,t,y)=>[hx+r*Math.cos(t),y,hz+r*Math.sin(t)];
         Y.quad(p(R,a,.05),p(R,b,.05),p(R,b,3.25),p(R,a,3.25));
-        k.solid([[...p(R,a,0).filter((_,i)=>i!==1)],[...p(R,b,0).filter((_,i)=>i!==1)],
-          [...p(R-.35,b,0).filter((_,i)=>i!==1)],[...p(R-.35,a,0).filter((_,i)=>i!==1)]],11.5);
+
       }
       // Visible vertical green louvres and the white intermediate window ribbon.
-      Y.color(0xd2cbb8).lodTier('near');
+      Y.color(0xd2cbb8);
       for(let i=0;i<n;i++) {
         const a=i*Math.PI*2/n,x=hx+(R+.23)*Math.cos(a),z=hz+(R+.23)*Math.sin(a);
         Y.box(x,6.9,z,.09,.8,.09,{skip:['bottom']});
@@ -145,9 +145,17 @@ export default {
         k.solid(rectangle(x-.11,hz+R+.89,x+.11,hz+R+1.11),3);
       }
     });
-    exclusions.push(circle(hx,hz,R,40).map(p=>k.toWorld(...p)));
+    // Fixed collision census, independent of the visual tier's tessellation.
+    for(let i=0;i<64;i++) {
+      const a=i*Math.PI*2/64,b=(i+1)*Math.PI*2/64;
+      if(Math.sin((a+b)/2)>.98)continue;
+      const q=(r,t)=>[hx+r*Math.cos(t),hz+r*Math.sin(t)];
+      k.solid([q(R,a),q(R,b),q(R-.35,b),q(R-.35,a)],11.5);
+    }
+    part(Y,parts,'hall-apron',()=>Y.mat('stucco').color(0xc3c3b7).lathe(hx,hz,[[26,.025],[26,.065]],24,{cap:true}));
+    exclusions.push(circle(hx,hz,26,40).map(p=>k.toWorld(...p)));
     part(Y,parts,'sculpted-column',()=>{
-      const x=16,z=23,m=k.hi?24:10;
+      const [x,z]=k.toLocal(924,788),m=k.hi?24:10;
       Y.mat('stucco').color(0x98553d).lathe(x,z,[[2.5,.05],[2.5,.3],[2.2,.3],[2.2,.6]],m,{cap:true});
       Y.color(0xe3dfcb).cyl(x,z,.6,10.9,.65,.65,m,{cap:true});
       for(let i=0;i<8;i++) {
@@ -158,7 +166,7 @@ export default {
       k.solid(circle(x,z,.85,12),11);
     });
     part(Y,parts,'flower-gateway',()=>{
-      const cx=37,z=39;
+      const [cx,z]=k.toLocal(962,773);
       for(const s of [-1,1]) {
         Y.color(0xe5ad64).box(cx+s*8.0,3.5,z,1.1,7,1.3,{skip:['bottom']});
         k.solid(rectangle(cx+s*8.0-.55,z-.65,cx+s*8.0+.55,z+.65),7);
@@ -170,17 +178,34 @@ export default {
       // The passage is 14.9 m; no ground-solid arch or mascot.
     });
     part(Y,parts,'night-plinth',()=>{
+      const [sx,sz]=k.toLocal(904,767);Y.push().translate(sx-51,0,sz-42);
       Y.mat('stucco').color(0x9d7651).box(51,.42,42,12,.84,1.6,{skip:['bottom']});
       Y.color(0x42553d).box(51,2.2,42,10,3.2,.3,{skip:['bottom']});
       signQuad(Y,atlas,'night',51,2.2,42.18,10,3.0);
-      k.solid(rectangle(45,41.2,57,42.8),.84);
+      k.solid(rectangle(sx-6,sz-.8,sx+6,sz+.8),.84);Y.pop();
     });
+
+    Y.lodTier('far');
+    part(Y,parts,'far-silhouette',()=>{
+      Y.mat('stucco').color(C.beige).box(0,17.1,0,34,34.2,25,{skip:['bottom']});
+      pane(Y,-15.5,3.6,15.5,30.8,12.68,C.glass);
+      Y.color(C.beige).box(-10,7.6,18.4,47,15.2,13,{skip:['bottom']});
+      pane(Y,-32.4,1,12.4,13.9,25.02,C.glass);
+      Y.color(C.brown).lathe(hx,hz,[[23,0],[23,11.5]],16,{cap:true});
+      Y.color(C.red).lathe(hx,hz,[[23.1,3.25],[23.1,4.6]],16);
+      Y.color(C.gold);arch(Y,-10,.65,30.5,11.1,1.2,.8,12);
+    });Y.lodTier('core');
 
     // The new square is its own builder/material bucket. Palms, poles, globes,
     // plinth, relief and paving are included in this single actual draw.
     k.frame(893,1059,Math.atan2(.925,-.38));
     const S=k.builder();S.cvhIndex=1;
     part(S,parts,'square-paving',()=>S.mat('stucco').color(0xa5a398).prism(rectangle(-24,-17,24,26),.03,.13));
+    part(S,parts,'palace-forecourt',()=>{
+      const [x,z]=k.toLocal(1022.2,1042.65);
+      S.push().translate(x,0,z).rotateY(Math.atan2(-.915,.402)-k.F.th);
+      S.mat('stucco').color(0xbcb9ad).prism(rectangle(-34,3.5,29,74),.025,.055);S.pop();
+    });
     part(S,parts,'obelisk-plinth',()=>{
       S.color(0xad7656);
       for(let i=0;i<3;i++)S.box(0,.17+i*.18,-3,9-i*1.15,.18,8-i*.9,{skip:['bottom']});
@@ -215,7 +240,7 @@ export default {
         const x=side*9,z=1+i*4.4;
         S.color(0x51594f).cyl(x,z,.13,3.8,.09,.06,6,{cap:true});
         for(const dx of [-.40,0,.40]) {
-          S.color(0xe8e8dd).lathe(x+dx,z,[[.04,3.8],[.22,3.98],[.27,4.13],[.18,4.32],[.04,4.38]],k.hi?10:5,{cap:true});
+          S.color(0xe8e8dd).lathe(x+dx,z,[[.04,3.8],[.22,3.98],[.27,4.13],[.18,4.32],[.04,4.38]],k.hi?6:5,{cap:true});
         }
         k.collider(x,z,.14);
       }
@@ -275,7 +300,7 @@ export default {
     return {parts,plantExclusions:exclusions,signs:atlas.inventory.filter(s=>s.key!=='palace'),
       square:{draws:1,palms:6,flagpoles:8,globePosts:8,retainedVegetation:'separate installed-tree ledger'},
       reuse:{queuedPlants:0,whitewashedTrunks:4,newWellsOnlyOnBasePitZero:true,shelterOwner:'cvhkhu'},
-      entrances:[[957,768],[900,778],[912,764]],lod:{tier:k.tier,exclusive:true,nearRadius:220,far:'tower, arches, hall, gateways and shelter silhouette',extraFrameJS:0},
+      entrances:[[923,788],[962,773],[964,820]],hallCentre:[947,803],towerFrame:Y.f,lod:{tier:k.tier,exclusive:true,nearRadius:220,far:'tower, arches, hall, gateways and shelter silhouette',extraFrameJS:0},
       claim:'concave public parcels; preserve neighbouring fabric and sidewalks'};
   },
 };

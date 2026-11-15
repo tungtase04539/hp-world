@@ -1,5 +1,5 @@
 {
-  "palace": { "vi": "CUNG VĂN HÓA LAO ĐỘNG HỮU NGHỊ VIỆT-TIỆP" },
-  "youth": { "vi": "CUNG VĂN HÓA THANH THIẾU NHI THÀNH PHỐ HẢI PHÒNG" },
-  "night": { "vi": "PHỐ ĐÊM" }
+  "palace": { "vi": "CUNG VĂN HÓA LAO ĐỘNG HỮU NGHỊ VIỆT-TIỆP", "en": "Viet-Tiep Friendship Labour Cultural Palace" },
+  "youth": { "vi": "CUNG VĂN HÓA THANH THIẾU NHI THÀNH PHỐ HẢI PHÒNG", "en": "Hai Phong Youth Cultural Palace" },
+  "night": { "vi": "PHỐ ĐÊM", "en": "Night Street" }
 }

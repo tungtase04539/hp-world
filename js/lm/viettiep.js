@@ -1,14 +1,77 @@
 // CVHKHU2: owner photographs 14/11/2026. Metres, original canvas lettering,
 // opaque surfaces and merged geometry. The hospital is a different landmark.
 import * as THREE from 'three';
+import { Builder, material } from './kit.js';
 import SIGNS from '../../content/lm/cvhkhu2_signs.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
 
+// Only-activation and the local fallback must paint the same three existing
+// Vietnamese font subsets as the worker before their atlas is cached.
+async function prepareSignFont() {
+  const set=globalThis.document?.fonts||globalThis.fonts;
+  if(typeof FontFace!=='function'||!set)return;
+  const source=import.meta.url.startsWith('blob:')?globalThis.location.href:import.meta.url;
+  const cssURL=new URL('../../css/ui3/fonts.css',source),response=await fetch(cssURL);
+  if(!response.ok)throw Error('cvhkhu2 font declarations unavailable');
+  const css=await response.text(),faces=[...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(m=>m[1])
+    .filter(block=>/font-family:\s*['"]Be Vietnam Pro['"]/.test(block)&&/font-weight:\s*700\s*;/.test(block));
+  if(faces.length!==3)throw Error('cvhkhu2 requires the three existing Vietnamese subsets');
+  await Promise.all(faces.map(async block=>{
+    const relative=/src:\s*url\(['"]([^'"]+)['"]\)/.exec(block)[1],unicodeRange=/unicode-range:\s*([^;]+);/.exec(block)[1];
+    set.add(await new FontFace('Be Vietnam Pro',`url("${new URL(relative,cssURL).href}")`,{style:'normal',weight:'700',unicodeRange}).load());
+  }));
+}
+await prepareSignFont();
+
 const TEXT = contentTable(SIGNS, 'content/lm/cvhkhu2_signs.json');
 const atlases = new Map();
-export const PALETTE = Object.freeze({ white:0xeeede7, stone:0xa8a59b, dark:0x454e4b,
-  glass:0x687e7b, gold:0xc7a34c, orange:0xdf9a46, metal:0x8c9698, green:0x4d6941 });
+export const PALETTE = Object.freeze({ white:0xf2efe6, stone:0xa8a59b, dark:0x454e4b,
+  glass:0x8caaa9, gold:0xd5b65f, orange:0xe07a1f, metal:0xa7b6b6, green:0x4d6941 });
 export const PALACE_FRAME = Object.freeze({ ox:1022.2, oz:1042.65, th:Math.atan2(-.915,.402) });
+const latticeMaterials = new Map();
+let brightStucco;
+
+// One continuous, regular jali. Every light bar meets the outer frame; there
+// are no detached strokes or letter-like islands at either raster resolution.
+export function drawLattice(g,w,h) {
+  g.fillStyle='#465c60';g.fillRect(0,0,w,h);
+  g.fillStyle='#f2efe6';
+  const columns=28,rows=4,bar=Math.max(2,Math.round(h/48));
+  for(let i=0;i<=columns;i++)g.fillRect(Math.round(i*(w-bar)/columns),0,bar,h);
+  for(let i=0;i<=rows;i++)g.fillRect(0,Math.round(i*(h-bar)/rows),w,bar);
+}
+function latticeMaterial(k) {
+  const w=k.hi?1024:512,h=w/7;
+  let m=latticeMaterials.get(w);
+  if(!m){const c=document.createElement('canvas');c.width=w;c.height=Math.round(h);
+    drawLattice(c.getContext('2d'),c.width,c.height);const map=new THREE.CanvasTexture(c);
+    map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+    m=new THREE.MeshLambertMaterial({map,depthWrite:true});m.name='cvhkhu2_lattice';latticeMaterials.set(w,m);}
+  return m;
+}
+
+// The worker deliberately serializes expanded audit buffers. Restore this
+// module's own GPU instances after hydration using its immutable descriptors;
+// fallback already has InstancedMesh from Builder.instances. No codec changes.
+export function finishMeshes(meshes,info) {
+  // Material JSON stores colour as bounded hex. Restore this private stucco's
+  // brighter diffuse term after hydration, identically on the local path.
+  for(const mesh of meshes)if(/^lmp_viettiep_stucco(?:_far)?$/.test(mesh.name))mesh.material.color.setRGB(2.4,2.4,2.34);
+  for(const row of info.instances||[]) {
+    const at=meshes.findIndex(m=>m.name.endsWith('_'+row.key));if(at<0||meshes[at].isInstancedMesh)continue;
+    const old=meshes[at],q=row.prototype,g=new THREE.BufferGeometry();
+    for(const [key,field,size]of [['position','p',3],['normal','n',3],['color','c',3],['uv','u',2]])g.setAttribute(key,new THREE.Float32BufferAttribute(q[field],size));
+    g.setIndex(q.i);g.computeBoundingSphere();const m=new THREE.InstancedMesh(g,old.material,row.matrices.length);
+    row.matrices.forEach((a,i)=>{m.setMatrixAt(i,new THREE.Matrix4().fromArray(a));m.setColorAt(i,new THREE.Color(...row.colors[i]));});
+    m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();
+    m.name=old.name;m.userData={...old.userData};old.geometry.dispose();meshes[at]=m;
+  }
+  return meshes;
+}
+export function instanceReceipt(B,key) {
+  const b=[...B.bufs.values()].find(b=>b.mk===key),q=b.instances.q;
+  return {key,prototype:Object.fromEntries(['p','n','c','u','i'].map(k=>[k,[...q[k]]])),matrices:b.instances.matrices.map(m=>m.toArray()),colors:b.instances.colors.map(c=>[...c])};
+}
 
 // These are index spans in the actual emitted buffers, not geometry substitutes.
 // They also let the independent audit charge every repeated prop and near band.
@@ -44,6 +107,7 @@ export function drawSignAtlas(g,w,h,{emission=false}={}) {
   }
   g.fillStyle=emission?'#000000':'#2e4535';g.fillRect(0,h*.58,w,h*.42);
   paintLetter(g,'night',{x:w*.20,y:h*.61,w:w*.60,h:h*.33},'#df659d',inventory);
+  g.fillStyle=emission?'#ffd49a':'#f6e5c8';g.fillRect(0,h*.54,w*.04,h*.035);
   return inventory;
 }
 export function signAtlas(k) {
@@ -89,10 +153,13 @@ export function pane(B,x0,y0,x1,y1,z,color=PALETTE.glass) {
 }
 
 export default {
+  finishMeshes,
   build(k) {
     k.frame(PALACE_FRAME.ox,PALACE_FRAME.oz,PALACE_FRAME.th);
     const B=k.builder();B.cvhIndex=0;
     const parts={},atlas=signAtlas(k),white=PALETTE.white;
+    if(!brightStucco){brightStucco=material('stucco').clone();brightStucco.name='cvhkhu2_white_stucco';brightStucco.color.setRGB(2.4,2.4,2.34);}
+    B.custom.set('stucco',{m:brightStucco,tile:4,raw:false});
     // Keep the surveyed irregular footprint. The left glazed wing and taller
     // rear auditorium are individual volumes, not a cream central cuboid.
     const local=k.polyLocal().map(([x,z])=>[x*.987,z<0?z+.4:z-.4]);
@@ -104,41 +171,39 @@ export default {
       for(const y of [.8,5.2,9.5])B.color(white).box(-21.1,y,.45,28.4,.25,.7,{skip:['bottom']});
     });
     part(B,parts,'entrance-glass',()=>{
-      pane(B,-6.6,.9,25.7,5.0,.25,0x485552);
+      pane(B,-6.6,.9,25.7,5.0,.25,PALETTE.glass);
       for(let i=0;i<9;i++)B.color(white).box(-6.4+i*4,2.9,.58,.25,4.0,.6,{skip:['bottom']});
     });
     part(B,parts,'horizontal-bands',()=>{
-      B.color(white).box(9.4,6.8,.6,34.2,3.5,1.0,{skip:['bottom']});
+      // A real recess: four coplanar fascia pieces surround the jali,
+      // leaving its panel clear of the wall's depth buffer.
+      B.color(white).box(9.4,5.275,.6,34.2,.45,1.0,{skip:['bottom']});
+      B.box(9.4,8.725,.6,34.2,.15,1.0,{skip:['bottom']});
+      B.box(-7.3,7.075,.6,.8,3.15,1.0,{skip:['bottom']});
+      B.box(21,7.075,.6,11,3.15,1.0,{skip:['bottom']});
       B.box(9.4,10.5,.6,34.2,.55,1.0,{skip:['bottom']});
-      B.box(9.4,14.2,.6,34.2,1.15,1.1,{skip:['bottom']});
+      B.box(9.4,14.2,.6,34.2,1.15,1.0,{skip:['bottom']});
     });
     part(B,parts,'upper-windows',()=>{
-      pane(B,-7.25,10.8,26.0,13.6,-.10,0x625f4f);
+      pane(B,-7.25,10.8,26.0,13.6,-.10,PALETTE.glass);
       for(let i=0;i<=12;i++)B.color(white).box(-7.3+i*2.78,12.2,.30,.15,2.85,.80,{skip:['bottom']});
     });
-    // The fretwork is open geometric relief over a recessed dark backing.
-    // Low tiers retain every bay and its depth; only short returns simplify.
+    // A single recessed painted quad replaces the disconnected fin fragments.
     part(B,parts,'fret-grid',()=>{
-      B.lodTier('near');
-      pane(B,-6.9,5.5,15.5,8.65,1.16,0x3c4440);
-      B.color(white);
-      for(let i=0;i<22;i++) {
-        const x=-6.5+i*1.0;
-        B.box(x,7.05,1.27,.105,3.0,.19,{skip:['bottom']});
-        for(const y of [5.65,6.35,7.65,8.45])B.box(x+.30,y,1.28,.59,.105,.19,{skip:['bottom']});
-        if(k.hi)B.box(x+.58,i%2?6.72:7.28,1.29,.105,1.65,.20,{skip:['bottom']});
-      }
-      B.lodTier('core');
+      B.use('cvh_lattice',latticeMaterial(k)).color(0xffffff);
+      const ao=B.ao;B.ao=false;
+      B.quad([-6.9,5.5,.70],[15.5,5.5,.70],[15.5,8.65,.70],[-6.9,8.65,.70],[[0,0],[1,0],[1,1],[0,1]]);
+      B.ao=ao;B.mat('stucco');
     });
     part(B,parts,'orange-emblem',()=>{
       B.color(PALETTE.orange).push().translate(21.0,7.1,1.25).rotateX(Math.PI/2);
       B.lathe(0,0,[[1.53,0],[1.53,.09]],k.hi?40:24,{cap:true,capBottom:true});B.pop();
-      // Original white rays; one orange disc, placed in the last fascia quarter.
-      B.color(white);
-      for(let i=0;i<9;i++) {
-        const a=i*Math.PI*2/9;
-        B.tube([[21+.78*Math.sin(a),7.1+.78*Math.cos(a),1.38],[21+1.28*Math.sin(a),7.1+1.28*Math.cos(a),1.38]],.055,4);
-      }
+      B.color(PALETTE.gold).push().translate(21,7.1,1.39).rotateX(Math.PI/2);
+      B.lathe(0,0,[[1.39,0],[1.47,.025],[1.53,0]],k.hi?40:24);B.pop();
+      // Simple original raised leaf relief; no radial ticks or clock hands.
+      B.color(0xf8dea2);
+      for(const s of [-1,1])B.tube([[21+s*.12,6.25,1.40],[21+s*.62,6.75,1.40],[21+s*.65,7.45,1.40],[21+s*.2,7.85,1.40]],.07,4);
+      B.box(21,7.03,1.41,.18,1.10,.06);
     });
     part(B,parts,'palace-name',()=>signQuad(B,atlas,'palace',9.4,14.2,1.17,33.0,1.02));
     stairFlight(k,B,parts,'palace-steps',{x:9,z:3.45,w:28.5,n:6});
@@ -155,12 +220,29 @@ export default {
         k.solid(rectangle(x-.9,11.3,x+.9,13.1),3.5);
       }
     });
-    // Existing far-hide retires the fretwork at 220 m. The white horizontal
-    // body, recessed upper bays, emblem and entrance stay in the core draw.
+    // Three repeated sets outside the monument square share one GPU instance
+    // prototype: a bollard, a slim flagpole and a globe lamp. All are charged
+    // as expanded triangles by the unchanged checker.
+    const prototype=new Builder();prototype.ao=false;
+    prototype.color(0x9a9f98).cyl(-1.2,0,0,.8,.12,.10,6,{cap:true});
+    prototype.color(PALETTE.metal).cyl(0,0,0,7,.045,.03,5,{cap:true});
+    prototype.color(PALETTE.metal).cyl(1.2,0,0,3.3,.06,.045,6,{cap:true});
+    prototype.color(0xf2ecce).lathe(1.2,0,[[.04,3.3],[.23,3.45],[.23,3.65],[.04,3.8]],8,{cap:true});prototype.clean();
+    part(B,parts,'outside-props',()=>B.instances('cvh_props',prototype,[-22,0,25].map(x=>({p:[x,0,10]})),material('stucco')));
+    const instances=[instanceReceipt(B,'cvh_props')];
+    for(const x of [-22,0,25])for(const dx of [-1.2,0,1.2])k.collider(x+dx,10,.13);
+    // The existing far-hide scheduler switches the entire near building and
+    // this independent, cheap silhouette. There is no landmark frame callback.
+    B.lodTier('far');
+    part(B,parts,'far-silhouette',()=>{
+      B.mat('stucco').color(white).box(-3,5.2,-19,69,10.4,38,{skip:['bottom']});
+      B.box(9.4,12.2,-2,34.2,5.2,4,{skip:['bottom']});
+      pane(B,-6.6,.9,25.7,5,.25,PALETTE.glass);
+    });B.lodTier('core');
     B.clean();
-    return {parts,signs:atlas.inventory.filter(s=>s.key==='palace'),
-      plantExclusions:[k.poly],plantReuse:'installed forecourt/street trees; no new queued plants',
+    return {parts,instances,signs:atlas.inventory.filter(s=>s.key==='palace'),
+      plantExclusions:[k.poly,rectangle(-34,0,30,74).map(p=>k.toWorld(...p))],plantReuse:'installed avenue trunks retained; facade strip inside palace parcel thinned; no queued plants',
       ownership:'palace only; square and neighbourhood belong to cvhkhu',
-      entrances:[k.toWorld(9,3.6)],lod:{tier:k.tier,exclusive:true,nearRadius:220,far:'core silhouette and entrances',extraFrameJS:0}};
+      entrances:[k.toWorld(9,3.6)],lod:{tier:k.tier,exclusive:true,nearRadius:220,far:'independent low-detail silhouette and entrance',extraFrameJS:0}};
   },
 };
