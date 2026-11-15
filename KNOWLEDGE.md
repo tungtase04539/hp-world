@@ -1,3 +1,8 @@
+## 2026-11-15 CIFIX111 — kiểm lại RGCLEAN3c sau CIFIX98
+
+- Đúng lệnh CI trên base `d2a77cf7` đã đạt 6/6: CIFIX98 sửa ledger sibling, RGCLEAN2bFU trừ bốn occurrence facade, CIFIX102 bỏ literal metadata `thcsnq.signText`. Lỗi lịch sử `5 !== 4` không chứng minh oracle hiện tại còn sai; chạy lại trước, giữ nguyên test/runtime đã xanh.
+- Census phải bắt cả finding mới ở source không có trong ledger dispatch. Regression CIFIX111 chạy nguyên callback census với checker/provider thật, rồi khôi phục riêng từng pass shadow/gold Bưu điện và chèn metadata trường ngoài tên địa danh đã duyệt để chứng minh không lọt hàng mới. Tên trường chính xác đã được RGCLEAN2bFU đăng ký public-place; không đòi checker từ chối lại tên đó. Base đã xanh thì đối chứng đỏ trên oracle lịch sử phải được ghi riêng, không gọi là fails-on-base dispatch. Xem `docs/CIFIX111_REPORT.md`.
+
 ## 2026-11-15 CIFIX110 — bloom GFX2FIXc trong CI không có GPU
 
 - Helper bloom cũ bắt native ngay trong hook, nên hp-box/SwiftShader làm đỏ cả năm ca trước khi chạy assertion. Cùng blob trên Mac/Metal đạt 5/5 không chứng minh CI đã được sửa; đối chứng ép SwiftShader vẫn đỏ đúng `Native GPU required`.
