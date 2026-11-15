@@ -1,9 +1,11 @@
 await import('../net/register.mjs');
-import {gitHas} from '../helpers/env_gate.mjs';
+const {envSkip, gitHas} = await import('../helpers/env_gate.mjs');
 const {default: test} = await import('node:test');
 const {default: assert} = await import('node:assert/strict');
 const {spawnSync, execFileSync} = await import('node:child_process');
 const {readFileSync} = await import('node:fs');
+const {createHash} = await import('node:crypto');
+process.env.GIT_NO_LAZY_FETCH = '1';
 const n1 = await import('../../js/n1_character.js');
 
 test('NQ outfits use lite at tiers 1/2; other outfits retain their tier decision', () => {
@@ -97,7 +99,7 @@ try {
   // Share the farthest slot: evicting it must demote every user of that look.
   const duplicate = makeN1Player({costumeOverride:'nq_hsw'}); rigs.push(duplicate); duplicate.tickN1(.02, 21);
   const local = makeN1Player({gender:'female', costumeOverride:'nq_cn'}); rigs.push(local);
-  // Same call as js/main.js: omission of distance identifies the local player.
+  local.markLocalN1();
   local.tickN1(.02);
   if (process.env.DEFER_FULL === '1') {
     await new Promise(r => setImmediate(r));
@@ -141,25 +143,116 @@ for (const deferred of [false, true]) test(`T3 local fifth look evicts farthest 
   assert.equal(child.status, 0, child.stdout + child.stderr);
 });
 
-test('rebaked cn/hsw lite retains source hands/midface, skin and clean 1024 PNG maps within 14.9k', async () => {
+const previewProbe = probe.slice(0, probe.indexOf('try {')) + `
+const {readFileSync} = await import('node:fs');
+const mainLines = readFileSync('./js/main.js', 'utf8').split(String.fromCharCode(10));
+const playerLine = mainLines.findIndex(line => line.startsWith('const player = makeN1Player('));
+assert.ok(playerLine >= 0, 'the actual game-player setup must be exercised');
+const playerSetup = mainLines[playerLine] + (mainLines[playerLine+1] === 'player.markLocalN1();' ? mainLines[playerLine+1] : '');
+// Run the fitting room's actual frame callback; only the renderer/RAF boundary
+// is fake. The actor and the shared full-template scheduler are production code.
+const source = readFileSync('./js/ui/economy-preview.js', 'utf8')
+  .replace(/^import .*;$/gm, '').replace('export function', 'function');
+class PreviewRenderer {
+  domElement = {setAttribute() {}, remove() {}};
+  setPixelRatio() {} setSize() {} render() {} dispose() {} forceContextLoss() {}
+}
+const callbacks = new Map(); let frame = 0, preview, previewDistance;
+globalThis.devicePixelRatio = 1;
+globalThis.requestAnimationFrame = callback => { callbacks.set(++frame, callback); return frame; };
+globalThis.cancelAnimationFrame = id => callbacks.delete(id);
+const makePreview = options => {
+  preview = makeN1Player({...options, costumeOverride:'nq_hs'}); rigs.push(preview);
+  const tick = preview.tickN1;
+  preview.tickN1 = (dt, distance) => { previewDistance = distance; tick(dt, distance); };
+  return preview;
+};
+const createFittingRoom = Function('THREE', 'makeN1Player', source + '; return createFittingRoom;')(
+  {...THREE, WebGLRenderer:PreviewRenderer}, makePreview);
+const room = createFittingRoom({append() {}});
+const previewFrame = () => {
+  const [id, callback] = callbacks.entries().next().value;
+  callbacks.delete(id); callback(performance.now() + 100);
+};
+const settle = async () => { for (let i=0;i<4;i++) { await Promise.all(rigs.map(r => r.ready)); await new Promise(r => setImmediate(r)); } };
+try {
+  previewFrame(); await preview.ready;
+  for (const [i,key] of ['nq_hsw','nq_cn','nq_le'].entries()) {
+    const remote = makeN1Player({costumeOverride:key}); rigs.push(remote);
+    remote.tickN1(.02, [4,8,12][i]); await remote.ready;
+  }
+  // Execute the game's actual player-creation/role call, keeping only the
+  // appearance/asset boundary controlled by the fixture.
+  const local = Function('makeN1Player', 'appearance', playerSetup + '; return player;')(
+    options => { const rig = makeN1Player({...options,costumeOverride:'nq_cn'}); rigs.push(rig); return rig; }, {gender:'female'});
+  local.tickN1(.02); await settle();
+  assert.equal(local.n1Status().lod, 'full', 'preview first: the later local player must get full at T3');
+  assert.equal(previewDistance, 0, 'fitting-room ticks explicitly pass a non-local distance');
+  assert.equal(rigs[3].n1Status().lod, 'lite', 'farthest remote yields its full slot');
+  local.disposeN1();
+  assert.equal(local.markLocalN1(), false, 'a disposed actor cannot reclaim local priority');
+  previewFrame();
+  // Even an unmarked caller omitting distance cannot claim the vacant role.
+  preview.tickN1(.02);
+  rigs[3].tickN1(.02, 12); await settle();
+  assert.equal(rigs[3].n1Status().lod, 'full', 'refill all four slots before the replacement local arrives');
+  const replacement = makeN1Player({gender:'female',costumeOverride:'nq_le'}); rigs.push(replacement);
+  replacement.markLocalN1(); replacement.tickN1(.02); await settle();
+  assert.equal(replacement.n1Status().lod, 'full', 'preview after local disposal cannot steal replacement priority');
+  assert.equal(rigs[3].n1Status().lod, 'lite', 'replacement local again demotes the farthest remote');
+  replacement.tickN1(.02, 40); await settle();
+  assert.equal(replacement.n1Status().lod, 'full', 'explicit local role survives distance-bearing ticks');
+} finally { room.dispose(); for (const rig of rigs) rig.disposeN1(); }
+`;
+test('T3 fitting-room preview before local and after disposal cannot claim local priority', () => {
+  const child = spawnSync(process.execPath, ['--input-type=module', '--eval', previewProbe], {
+    cwd: new URL('../../', import.meta.url), env: {...process.env, HP_TIER:'3'}, encoding:'utf8', timeout:30000
+  });
+  assert.equal(child.status, 0, child.stdout + child.stderr);
+});
+
+const litePins = {
+  nq_cn_female:'c5ec24de11ae88ab73f0a9c81793626d4b70fe70ea2def44e098cf3ef7440db6',
+  nq_cn_male:'35e5b09142857ccb6d80f20e712a2051bf33d51b97d643e51030b332926c3cf8',
+  nq_hsw_female:'974a5df947191cff034e2a093d2b33290ea9dfc8e13d351e979d2a03ecec227e',
+  nq_hsw_male:'999ea408c7296c6c5badf52956b3c34984ec34fa55f5b2063d410436f723d6ec'
+};
+for (const [name, sha256] of Object.entries(litePins)) test(`${name} in-tree lite is pinned, skinned/animated, meshopt and PNG1024 within 14.9k`, async () => {
   const {readGlb, imageBytes} = await import('../../tools/lib/glb_io.mjs');
-  const {accessorData, anatomyRegions} = await import('../../tools/npc4_lite_geom.mjs');
-  const pin = readFileSync(new URL('../../js/assets.js', import.meta.url), 'utf8').match(/ASSETS_SHA = '([a-f0-9]{40})'/)[1];
-  for (const name of ['nq_cn_female','nq_cn_male','nq_hsw_female','nq_hsw_male']) {
-    assert.ok(gitHas(`${pin}:assets/n2/${name}.glb`), `required offline full donor at ${pin}: ${name}`);
-    const src = readGlb(execFileSync('git', ['show', `${pin}:assets/n2/${name}.glb`], {
+  const bytes = readFileSync(new URL(`../../assets_lite/n2/${name}.glb`, import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, name);
+  const lite = readGlb(bytes), q = lite.json.meshes[0].primitives[0];
+  assert.ok(lite.json.accessors[q.indices].count / 3 <= 14900, name);
+  assert.ok(lite.json.extensionsRequired.includes('EXT_meshopt_compression'), name);
+  assert.ok(lite.json.skins.length > 0 && lite.json.skins.every(skin => skin.joints.length > 0), name);
+  assert.ok(lite.json.nodes.some(node => node.skin !== undefined), name);
+  for (const attribute of ['JOINTS_0','WEIGHTS_0']) assert.ok(Number.isInteger(q.attributes[attribute]), `${name}: ${attribute}`);
+  for (const clip of ['Idle','Walk','Run','Wave','Phone','SitDown','Sit','Stand']) {
+    assert.ok(lite.json.animations.some(animation => animation.name === clip && animation.channels.length > 0), `${name}: ${clip}`);
+  }
+  assert.ok(lite.json.images.length > 0, name);
+  for (const [index, image] of lite.json.images.entries()) {
+    assert.equal(image.mimeType, 'image/png');
+    const png = imageBytes(lite, index);
+    assert.equal(png.subarray(1,4).toString(), 'PNG');
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1024,1024]);
+  }
+});
+
+const pin = readFileSync(new URL('../../js/assets.js', import.meta.url), 'utf8').match(/ASSETS_SHA = '([a-f0-9]{40})'/)[1];
+for (const name of Object.keys(litePins)) {
+  const donor = `${pin}:assets/n2/${name}.glb`;
+  test(`${name} rebaked lite retains source hands/midface, clips and bind/skin contract`, {
+    skip:envSkip('NQOE3FFUFU-full-donor', {missing:gitHas(donor) ? [] : [donor],
+      owner:'NQOE3FFUFU', hint:'provide the local pinned full donor object; no network fetch'})
+  }, async () => {
+    const {readGlb} = await import('../../tools/lib/glb_io.mjs');
+    const {accessorData, anatomyRegions} = await import('../../tools/npc4_lite_geom.mjs');
+    const src = readGlb(execFileSync('git', ['show', donor], {
       cwd: new URL('../../', import.meta.url), timeout:30000, maxBuffer:32*1048576, env:{...process.env,GIT_NO_LAZY_FETCH:'1'}
     }));
     const lite = readGlb(readFileSync(new URL(`../../assets_lite/n2/${name}.glb`, import.meta.url)));
     const p = src.json.meshes[0].primitives[0], q = lite.json.meshes[0].primitives[0];
-    assert.ok(lite.json.accessors[q.indices].count / 3 <= 14900, name);
-    assert.ok(lite.json.extensionsRequired.includes('EXT_meshopt_compression'), name);
-    for (const image of lite.json.images) {
-      assert.equal(image.mimeType, 'image/png');
-      const png = imageBytes(lite, lite.json.images.indexOf(image));
-      assert.equal(png.subarray(1,4).toString(), 'PNG');
-      assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1024,1024]);
-    }
     const data = async (glb, primitive) => ({
       pos:await accessorData(glb,primitive.attributes.POSITION), uv:await accessorData(glb,primitive.attributes.TEXCOORD_0),
       normal:await accessorData(glb,primitive.attributes.NORMAL), joints:await accessorData(glb,primitive.attributes.JOINTS_0),
@@ -191,5 +284,5 @@ test('rebaked cn/hsw lite retains source hands/midface, skin and clean 1024 PNG 
     assert.equal(lite.json.extras.nqoe3ffu.protectedFaceTriangles,face);
     assert.deepEqual(lite.json.animations,src.json.animations,'original clip channels and timing retained');
     assert.deepEqual(lite.json.skins,src.json.skins,'original bind/skin contract retained');
-  }
-});
+  });
+}

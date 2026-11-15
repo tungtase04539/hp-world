@@ -198,7 +198,7 @@ Branch `mac/NQOE3FFU`; pinned base `d2a77cf7b889a4b4c4c485865febdddc0ee1e876`; e
 
 ## Slot policy and regression
 
-T3 retains four full NQ templates, including pending allocations and both genders. A local tick omits distance, as in `js/main.js`; remote ticks supply their measured distance. The first local owner keeps priority over previews. A fifth distinct local look reserves a full slot and demotes the remote slot with the greatest minimum user distance. Every user of a shared victim is demoted. The victim finishes its lite transition and disposes its full resources before the replacement full load starts.
+T3 retains four full NQ templates, including pending allocations and both genders. A local tick omits distance, as in `js/main.js`; remote ticks supply their measured distance. The first local owner keeps priority over previews. The NQOE3FFUFU polish below replaces this automatic role inference with an explicit game-player mark. A fifth distinct local look reserves a full slot and demotes the remote slot with the greatest minimum user distance. Every user of a shared victim is demoted. The victim finishes its lite transition and disposes its full resources before the replacement full load starts.
 
 Reference leases survive distance LOD changes. Appearance changes and final disposal release them; the last user frees the template's geometry/materials/textures/skeleton. An NQ wardrobe change keeps the old actor visible until a lite bridge is ready, then frees the old full allocation and loads the new full look. Returning to an ordinary outfit keeps the old actor until the ordinary replacement is ready. The cap remains four.
 
@@ -219,15 +219,15 @@ Rebaked only cn/hsw male/female from the exact full release-1 donor blobs at `90
 
 Reviewed at 3 m in the actual world with current N1 rigs, product lighting/materials and native Metal. Columns are full / original published lite / rebaked lite; rows are front / back. The 390×844 render target is a phone-sized comparison on the Mac, not a physical phone measurement. Protected hands retain their contours, face/shoe maps are cleaner, and the visible female back and front-skirt tears are removed. Lite silhouettes and fabric folds remain coarser than full.
 
-- [Supplied owner reference](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/reference_cn_female_full_vs_lite_phone.png) (E/owner copy of MAC_ATTACH).
-- [Female cn full/original-lite/rebaked-lite, near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_cn_female_AB_near.png).
-- [Male cn near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_cn_male_AB_near.png).
-- [Female hsw near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_hsw_female_AB_near.png).
-- [Male hsw near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_hsw_male_AB_near.png).
-- [Requested female full-vs-lite phone sheet](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/art_cn_female_full_vs_lite_phone.png).
-- [Female cn lite vs hs full](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/art_lite_cn_female_vs_hs_full_pc.png): newly captured here; the original second reference named by the spec was absent from MAC_ATTACH. It is not presented as the missing owner original.
+- [Supplied owner reference](jobs-out/NQOE3FFU/owner/reference_cn_female_full_vs_lite_phone.png) (owner-supplied reference; copied from MAC_ATTACH by NQOE3FFU).
+- [Female cn full/original-lite/rebaked-lite, near front/back](jobs-out/NQOE3FFU/owner/nq_cn_female_AB_near.png) (captured by NQOE3FFU).
+- [Male cn near front/back](jobs-out/NQOE3FFU/owner/nq_cn_male_AB_near.png) (captured by NQOE3FFU).
+- [Female hsw near front/back](jobs-out/NQOE3FFU/owner/nq_hsw_female_AB_near.png) (captured by NQOE3FFU).
+- [Male hsw near front/back](jobs-out/NQOE3FFU/owner/nq_hsw_male_AB_near.png) (captured by NQOE3FFU).
+- [Requested female full-vs-lite phone sheet](jobs-out/NQOE3FFU/owner/art_cn_female_full_vs_lite_phone.png) (captured by NQOE3FFU).
+- [Female cn lite vs hs full](jobs-out/NQOE3FFU/owner/art_lite_cn_female_vs_hs_full_pc.png): captured by NQOE3FFU; the original second reference named by the spec was absent from MAC_ATTACH. It is not presented as the missing owner original.
 
-These four replacement binaries are committed in the authorized `assets_lite/n2` scope. `ASSETS_SHA` is unchanged: QA serves the committed replacements locally, with request hashes in `served-nq-bytes.jsonl`. Storage publication/repinning is a separate integration step; this job performs no publication.
+These four rebaked lite GLBs are committed in the game source tree, but are **NOT on the rel1 asset branch** at `9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e`. They reach players only after an **assets-branch commit + `ASSETS_SHA` bump**, the RGBUILD2 integration step. `ASSETS_SHA` is unchanged here: QA served the committed replacements locally, with request hashes in `served-nq-bytes.jsonl`. This job performs no publication. The full SHA-256 values are pinned in the NQOE3FFUFU table below.
 
 ## Capped T3 p95 and cold memory
 
@@ -314,5 +314,100 @@ Authority: NQOE3FFU Task 1 explicitly requires releasing the last user's slot an
 Changes: `js/n1_character.js`, `tests/nq/nqoe3f_lite.test.mjs`, four `assets_lite/n2` rebakes, this report addendum, KNOWLEDGE (3 added / 1 removed lines), and the authorized NQOD1 oracle/bootstrap exception. Incidental: none. Chess Board host API v1, Activities names and fishing/kite hold behavior are untouched. Final report copies at `docs/NQOE3F_REPORT.md`, E/docs/NQOE3F_REPORT.md and E/NQOE3FFU_REPORT.md have identical content. Commit receipt is E/COMMIT.txt.
 
 Completed 2026-11-15T08:15:43.875Z.
+
+STATUS: GO
+
+# NQOE3FFUFU — review polish addendum (15 November 2026)
+
+Pinned base: `8870591ecdaf0713b3014f2e1ea01595e4980a78`; branch: `mac/NQOE3FFUFU`; evidence E: `jobs-out/NQOE3FFUFU`. Preconditions passed: the runtime contains `retireNqTemplate(` and `nqLocalUser`, and the base lite test contains `required offline full donor`. Read CLAUDE.md, relevant KNOWLEDGE §5.8, and the supplied read-only owner/release/reference inputs.
+
+## Donor-independent checks and local priority
+
+The lite test checks each in-tree replacement's SHA-256, ≤14,900 triangles, required meshopt compression, PNG 1024×1024 maps, skin attributes/joints and all eight named clips without consulting a donor. Four separate donor comparisons retain all protected hands/midface/robe triangles and exact original clip/bind/skin assertions. They use the same `envSkip` policy as the golden→live guard, only for missing local pinned objects. `GIT_NO_LAZY_FETCH=1` prevents lazy fetching; `HP_TEST_STRICT=1` retains the helper's strict behavior.
+
+The game calls `player.markLocalN1()` immediately after creating its rig in `js/main.js`; this one-line integration follows task 3's explicitly named caller/method and preserves downstream source coordinates. The runtime exposes `rig.markLocalN1()` for explicit game-player priority. Ticks no longer infer the role from omitted distance; the fitting room passes distance `0`, as the interior actor already does. The new Node regression runs the fitting room's real frame callback with only WebGL/RAF stubbed and executes the actual game-player creation/role statements from `main.js`, then checks local fifth-look priority, farthest-remote demotion, local disposal/replacement, and explicit local priority even on a distance-bearing tick. No new visual/performance capture is claimed by this job.
+
+## Local evidence and provenance
+
+All seven image links in the preceding NQOE3FFU addendum now use relative `jobs-out/NQOE3FFU/owner/...` paths, interpreted from the `hp-world-work` evidence root. Those exact source files are present on this host. The requested five comparison sheets (four `*_AB_near.png` plus the requested female phone sheet) and both accompanying references are also copied unchanged to this job's `E/owner`; `owner/FRAME_MANIFEST.json` records source, destination, PNG dimensions, bytes, SHA-256 and provenance.
+
+- [Owner-supplied female phone reference](jobs-out/NQOE3FFUFU/owner/reference_cn_female_full_vs_lite_phone.png): owner-supplied; retained by NQOE3FFU.
+- [Female cn near A/B](jobs-out/NQOE3FFUFU/owner/nq_cn_female_AB_near.png), [male cn near A/B](jobs-out/NQOE3FFUFU/owner/nq_cn_male_AB_near.png), [female hsw near A/B](jobs-out/NQOE3FFUFU/owner/nq_hsw_female_AB_near.png), [male hsw near A/B](jobs-out/NQOE3FFUFU/owner/nq_hsw_male_AB_near.png), [female phone comparison](jobs-out/NQOE3FFUFU/owner/art_cn_female_full_vs_lite_phone.png): captured by NQOE3FFU on native Metal; copied by NQOE3FFUFU.
+- [Female cn lite vs hs full](jobs-out/NQOE3FFUFU/owner/art_lite_cn_female_vs_hs_full_pc.png): captured by NQOE3FFU because the second requested owner original was absent; this remains a generated comparison, not that missing owner reference.
+
+## Asset publication boundary
+
+The four rebaked lite GLBs below are **NOT on the rel1 asset branch**. Players continue to receive the rel1 versions through the unchanged pin. RGBUILD2 must commit these replacements to the asset branch and bump `ASSETS_SHA` before players receive them. This polish changes no asset binary or asset pin and does not publish anything.
+
+| In-tree lite GLB | SHA-256 |
+|---|---|
+| `assets_lite/n2/nq_cn_female.glb` | `c5ec24de11ae88ab73f0a9c81793626d4b70fe70ea2def44e098cf3ef7440db6` |
+| `assets_lite/n2/nq_cn_male.glb` | `35e5b09142857ccb6d80f20e712a2051bf33d51b97d643e51030b332926c3cf8` |
+| `assets_lite/n2/nq_hsw_female.glb` | `974a5df947191cff034e2a093d2b33290ea9dfc8e13d351e979d2a03ecec227e` |
+| `assets_lite/n2/nq_hsw_male.glb` | `999ea408c7296c6c5badf52956b3c34984ec34fa55f5b2063d410436f723d6ec` |
+
+## Verification
+
+The following final acceptance commands both exit 0: 46 pass, 0 fail, 0 skip (`acceptance-final-{plain,preload}.tap`). The test self-loads register as its first statement and imports Three/js modules dynamically afterward.
+
+```sh
+node --test tests/nq/nqoe3f_lite.test.mjs tests/nq/nq14_tour.test.mjs tests/net/nqod1_costume.test.mjs tests/net/economy_review.test.mjs
+node --import ./tests/net/register.mjs --test tests/nq/nqoe3f_lite.test.mjs tests/nq/nq14_tour.test.mjs tests/net/nqod1_costume.test.mjs tests/net/economy_review.test.mjs
+```
+
+An archive copy without `.git` passes both plain/preload modes: 11 pass, 0 fail, 4 donor-only envSkips (`archive-final-{plain,preload}.tap`). All four in-tree asset checks run. The old base test's donor assertion fails in the same archive in both modes; the new test also rejects a one-byte lite mutation without history (`archive-base-donor-{plain,preload}.tap`, `archive-pin-negative.tap`). This demonstrates that missing history neither hard-fails the donor comparison nor hides asset drift.
+
+The exact final test bytes run against a complete local snapshot of pinned base `8870591ecdaf0713b3014f2e1ea01595e4980a78` in both modes. The new preview-first case fails in each with local `lite` versus required `full`; it passes against the candidate. `fails-on-base-final-{plain,preload}.tap` and `final-acceptance-summary.json` bind these results and the test's SHA-256.
+
+`GIT_NO_LAZY_FETCH=1 node tools/check_assets.mjs` exits 0 (`check-assets.log`); all registered full/lite pairs exist at the unchanged pinned revision. `asset-publication-boundary.json` confirms that each in-tree rebake differs from its rel1 blob while remaining byte-identical to this task's base. This check does not publish the rebakes.
+
+The required selector completed with a four-hour bound, including the Mac-wide slot wait:
+
+```sh
+GIT_NO_LAZY_FETCH=1 timeout 14400s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 8870591ecdaf0713b3014f2e1ea01595e4980a78 --run
+```
+
+```text
+TEST_SELECT pass=5043 fail=18 files=514 ms=2975537 skip=59
+```
+
+Adding the explicit game-player integration selected 238 additional files. `selector-delta-run.mjs` runs exactly that final-plan delta through the unchanged primer's `runTests`, Mac slot, quarantine and serialization helpers, also under `timeout 14400s`:
+
+```text
+TEST_SELECT pass=3664 fail=13 files=238 ms=963129 skip=4
+```
+
+Final stable selection: 753/1893, `full=no`, six changed paths. The initial 515-file set plus the 238-file supplement covers every final selection: 752 executed, one unchanged Darwin quarantine (`tests/fix2fu_watchdog.test.mjs`, Linux `/proc` process census). `selector-coverage.json` records no missing selected file; `test-select-final-stable-plan.json` confirms that the final one-line integration preserves the selected set. No full suite was requested or run. Waiting for a slot and `TEST_SELECT_DARWIN_SKIP` are base/env, as directed by the Mac lane.
+
+The two own failures observed during selection were corrected: the donor spec is now shared by its `gitHas`/`envSkip` guard and `git show`, and the role call stays on the existing player-creation line so the shader activation coordinate remains unchanged. Final targeted reruns pass E10 census 3/3 and X0a shader audit 1/1 (`e10-final.tap`, `x0a-corrected.tap`); final acceptance/archive reruns include the completed integration. No checker or unrelated oracle was edited.
+
+All 29 remaining failures reproduce on the exact pinned base: 17 in the initial run and 12 in the supplement. `base-env-comparison.json` and `supplement-base-env-comparison.json` match test identities, assertion values/diffs or exact failure cores, and unchanged source hashes. The health comparisons remove only ephemeral loopback ports and verify every existing worker/cache/reload predicate; all phase deadlines pass. No unresolved own failure remains.
+
+| Selected file(s) | Base/env failure | Pinned-base evidence |
+|---|---|---|
+| `tests/nx86_mackit_negative_fixture.test.mjs` | Four cases require Linux `prctl`. | `base-env-nx86.tap` |
+| `tests/v2/i1e_activation.test.mjs` | Linux `/proc` census raises ENOENT. | `base-env-i1e.tap` |
+| `tests/v2/nx07_migration_scope.test.mjs` | Two unsupported Darwin supervisor cases. | `base-env-migration.tap` |
+| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | Four Linux supervisor/startup ownership cases. | `base-env-migration.tap` |
+| `tests/pages/build_pages.test.mjs` | Existing portrait byte oracle: 10650 versus 42648. | `base-env-build-pages.tap` |
+| `server/test/i1a_economy.test.js` | Missing `/work/i1a-restart-XXXXXX`. | `base-env-server.tap` |
+| `server/test/i1e_internal.test.js` | Missing `/proc/self/task/<PID>/children`. | `base-env-server.tap` |
+| `server/test/nx140_gateway_seq_fuzz.test.js` | Two minimized replay assertions (`false` versus `true`), plus the clean resource baseline's `child-rss-ceiling` failure. | `base-env-nx140.tap`, `base-env-nx140-clean.tap` |
+| `tests/gfx_xb2c_health_world_t1.test.mjs`, `tests/gfx_xb2c_health_world_t3.test.mjs` | Each has six identical horizon `land.png` HTTP 404s, lite/full respectively; all phase, worker/cache/GL and streamed-reload checks pass on both trees. | `base-world-health.tap`, `base-world-health/world/{T1,T3}/health.json` |
+| `tests/gfx_xb5bsl_slices.test.mjs:113` | Same 206449-byte dispatch digest: `c665cb47…` versus pinned `8344fb6b…`. | `base-xb5bsl.tap` |
+| `tests/v2/g5b_integration.test.mjs:166` | Identical native floating-point differences against the legacy vehicle fixture. | `base-g5b-integration.tap` |
+| `tests/v2/nx76_phone_fixture_ownership.test.mjs` | Eight cases share the missing `/opt/box/game-shot.mjs` bootstrap. | `base-nx76.tap` |
+
+Existing selected browser tests ran headless. The unchanged world-health fixtures explicitly use SwiftShader and are recorded only as functional base comparisons, with no hardware GPU or performance claim; the base controls ran through `tools/qa/gpulock.mjs`. This job's new regression and archive gates are Node-only. The I1e Linux fixture left detached children; only exact owned candidate PIDs 27408/27407 and base PIDs 30006/30005 were signalled after verifying launch identity, ancestry and cwd inside this worktree/E (`selector-process-audit.json`, `selector-owned-cleanup.json`, `base-i1e-owned-cleanup.json`). No unrelated process was signalled.
+
+## Test oracles updated
+
+None outside the listed test scope. No existing assertion was weakened to accommodate unrelated behavior.
+
+## Scope and Incidental
+
+Changed the listed lite test, N1 role detection, fitting-room tick, this report addendum, and exactly three added KNOWLEDGE lines. Task 3 integration scope interpretation: task 3 explicitly names `main.js`/`rig.markLocalN1()` as an example; the necessary additional change is exactly `player.markLocalN1();` after player creation on the same line, with no other `main.js` change. The interior actor already passes distance `0` and needs no edit. Incidental: none. Asset binaries, `ASSETS_SHA`, chess Board host API v1, Activities tab names and fishing/kite hold split are unchanged. No push, deploy, release, install, network fetch or child agent is used.
+
+Report copies in E (`NQOE3FFUFU_REPORT.md`, `NQOE3F_REPORT.md`, `docs/NQOE3F_REPORT.md`) are identical to this file. The final branch commit receipt is E/COMMIT.txt.
 
 STATUS: GO
