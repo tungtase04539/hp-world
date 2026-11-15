@@ -81,9 +81,11 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     strap([188+m,archY(m)-.12,-9.18],[188+b,archY(b)-.95,-9.18],.12);
   });
   part('gate.name',()=>{
-    const y=base+5.25,uv=atlas('sign');
-    B.quad(local(179.6,y,9.45),local(196.4,y,9.45),local(196.4,y+1.4,9.45),local(179.6,y+1.4,9.45),uv);
-    for(const t of k.hi?[184,192]:[188])strap(local(t,y+1.38,9.2),local(t,archY(t-188)-.8,9.2),.065,palette.truss);
+    // Widen the sign while retaining both surveyed vertical edges. Extending
+    // below them buries the lower witnesses; above them enters the arch.
+    const y=base+5.45,uv=atlas('sign');
+    B.quad(local(179.6,y,9.45),local(196.4,y,9.45),local(196.4,y+1.12,9.45),local(179.6,y+1.12,9.45),uv);
+    for(const t of k.hi?[184,192]:[188])strap(local(t,y+1.1,9.2),local(t,archY(t-188)-.8,9.2),.065,palette.truss);
   });
   for(let i=0;i<gate.leaves.length;i++)part('gate.leaf.'+i,()=>{
     const p=gate.leaves[i],t=188+p.x,y=ground(t,p.o),uv=atlas('rail',2);
