@@ -29,7 +29,7 @@ export async function composeSheets(browser,E){
   const page=await browser.newPage({viewport:{width:1600,height:1200}});
   await page.setContent('<canvas id="c"></canvas>');
   const data=f=>'data:image/jpeg;base64,'+fs.readFileSync(f).toString('base64');
-  const captions={N032:'Cổng 3 phần; cánh chính đóng, vào qua hai vòm đi bộ.',N037:'A3: 2 tầng, 9 nhịp; đồng hồ và bục nằm trên trục cổng.',N041:'Bục cao 0,8 m, 5 bậc trước; cột cờ tại góc nam của bục.',N042:'Bồn B3, cây T7; hành lang J1 và cầu thang ô số 3 của D7.',N039:'D8: hai tầng hiên vòm; ô thang phía đông và đầu bắc D4.',N079:'Hồi đông D8; lối đi giữa D8 và D4 nối tới sân sau.',N075:'Đầu nam D3 và cửa Phòng họp; khối lượng cần chủ nhà đối chiếu.',N136:'Hội trường D1: 4 hàng cửa; dốc D9 lên phía tây.'};
+  const captions={N032:'Cổng 3 phần; cánh chính đóng, vào qua hai vòm đi bộ.',N037:'A3: 2 tầng, 9 nhịp; đồng hồ và bục nằm trên trục cổng.',N041:'Bục cao 0,8 m, 5 bậc trước; cột cờ tại góc nam của bục.',N042:'Bồn B3, cây T7; hành lang J1 và cầu thang ô số 3 của D7.',N039:'D8: hai tầng hiên vòm; ô thang phía đông và đầu bắc D4.',N079:'Góc cố định bị D4 che hồi D8/lối sau; xem ảnh bổ sung D8_D4.',N075:'Đầu nam D3 và cửa Phòng họp; khối lượng cần chủ nhà đối chiếu.',N136:'Góc cố định cắt tầng trên D1/dốc D9; xem ảnh bổ sung D9.'};
   for(const [id,caption]of Object.entries(captions)){
     const url=await page.evaluate(async({photo,t3,t1,id,caption})=>{
       const c=document.querySelector('#c');c.width=1600;c.height=720;const g=c.getContext('2d');g.fillStyle='#f6f2e9';g.fillRect(0,0,1600,720);
