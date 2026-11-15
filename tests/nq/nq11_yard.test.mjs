@@ -184,7 +184,9 @@ test('NQ11 rest sheets enclose the pinned real static flag rectangle and ripple 
   for(const B of pend.builders)for(const b of B.bufs.values())for(let i=0;i<b.p.length;i+=3)
     if(Math.hypot(b.p[i]-SITE.flagpole.x,b.p[i+2]-SITE.flagpole.z)<2&&[red.r,red.g,red.b].every((c,j)=>Math.abs(c-b.c[i+j])<1e-5))points.push(b.p.slice(i,i+3));
   assert.equal(points.length,8);
-  const pinned=[[-241.23509248836356,11.86,246.68835178778798],[-241.51152529093883,11.86,245.21404350738652],[-241.51152529093883,12.85,245.21404350738652],[-241.23509248836356,12.85,246.68835178778798]];
+  const [tx,tz]=pend.colliders.find(([, ,radius])=>Math.abs(radius-.4)<1e-9);
+  // Keep the independently pinned cloth rectangle relative to the live pole.
+  const pinned=[[tx,11.86,tz],[tx-.27643280257527,11.86,tz-1.47430828040146],[tx-.27643280257527,12.85,tz-1.47430828040146],[tx,12.85,tz]];
   for(const p of pinned)assert.ok(points.some(q=>p.every((v,i)=>Math.abs(v-q[i])<1e-8)));
   const {api}=open(3,OFF);api.group.updateMatrixWorld(true);
   const cloth=api.group.getObjectByName('nq_yard_flag');

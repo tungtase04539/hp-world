@@ -17,14 +17,13 @@ export function yardLayout(site) {
     if (!c || sin * (c.x - spot.x) + cos * (c.z - spot.z) >= 0) return spot;
     return { ...spot, x: spot.x + sin * 2 * keep, z: spot.z + cos * 2 * keep, yaw: spot.yaw + 180 };
   };
-  const stage = inward(site.stage ?? fallback(.28, .92, 6, 3), .41), side = stage.yaw * DEG;
+  const stage = inward(site.stage ?? fallback(.28, .92, 6, 3), .41);
   return {
     photo: inward(site.photo ?? fallback(.08, .08, 2, 2)),
     stage,
     display: inward(site.board ?? fallback(.94, .08, 2.4, .5)),
-    // Move the first counter sideways out of the yard-centre sightline to the stage front.
-    stalls: (site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]).map((spot, i) =>
-      inward(i ? spot : { ...spot, x: spot.x + 5 * Math.cos(side), z: spot.z - 5 * Math.sin(side) }))
+    // The captured anchors already reserve the view of the stage front.
+    stalls: (site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]).map(spot => inward(spot))
   };
 }
 

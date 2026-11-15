@@ -21,11 +21,11 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
   test('C1-C10 emitted buffers, actual calls, yard, single pole, clock, stairs, drum and planters',()=>console.log('NQCAMPUS_GEOMETRY '+JSON.stringify(probe.geometryGate(built))));
   test('NQCAMPUS3 rejection regression: emitted two-storey clock wall, red pitched hip roof and gable above its ridge',()=>{
     assert.ok(built.info.campus,'missing courtyard yard/clock/drum replacement on the pinned base');
-    const north=probe.featureOf(built,'inward').find(f=>f.id==='north');
+    const north=probe.featureOf(built,'inward').find(f=>f.id==='west');
     assert.ok(north,'missing emitted clock elevation');
     assert.equal(north.floors,2);
     const wall=probe.bounds(built,north);
-    assert.ok(Math.abs(wall.max[1]-7.7)<.05,'the actual inward wall stops at the two-storey eave');
+    assert.ok(Math.abs(wall.max[1]-9.4)<.05,'the actual inward wall stops at the two-storey eave');
     const roof=probe.featureOf(built,'clock-roof');assert.equal(roof.length,1,'one replacement hip roof');
     const roofBounds=probe.bounds(built,roof[0]),gable=probe.bounds(built,probe.featureOf(built,'clock')[0]);
     assert.ok(roofBounds.max[1]-roofBounds.min[1]>2,'the emitted roof has real rise, not a flat cap');
@@ -69,7 +69,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     assert.ok(probe.bounds(built,braces[0]).max[1]<=built.info.campus.clock.eave,'no projecting fork above eave');
     for(const f of probe.featureOf(built,'bed')){
       const b=probe.bounds(built,f);assert.ok(b.min[0]>19.5,'bed lies in front of frozen N065 eye');
-      assert.ok(b.max[2]-b.min[2]>=4);assert.ok(Math.abs(b.max[1]-.4)<.001);
+      assert.ok(b.max[0]-b.min[0]>=4);assert.ok(Math.abs(b.max[1]-.4)<.001);
       const lip=probe.triangles(built,f).filter(t=>t.every(p=>Math.abs(p[1]-built.k.F.y0-.4)<.001));
       assert.ok(lip.length>=8,'ochre top ring has emitted area');
       for(const t of lip){const a=t[1].map((v,i)=>v-t[0][i]),d=t[2].map((v,i)=>v-t[0][i]);assert.ok(a[2]*d[0]-a[0]*d[2]>0,'curb top lip faces the camera above it');}
@@ -81,21 +81,21 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     assert.ok(roofNormals.some(n=>n>.01)&&roofNormals.some(n=>n<-.01),'roof is closed above and below');
     const arcade=probe.bounds(built,probe.featureOf(built,'inward').find(f=>f.id==='west'));
     assert.ok(arcade.min[0]-shed.max[0]>=2,'shed and footings clear the emitted rear arcade by two metres');
-    assert.ok(built.info.campus.clock.y<11.5,'two-storey clock is framed below the protected north roof');
+    assert.ok(built.info.campus.clock.y<11.5,'two-storey west clock stays at its measured gable height');
   });
   test('C1 canvas has two authored tile motifs and a .05 m court without photographic pixels',()=>{
     const source=probe.readTarget('js/lm/thptnq_campus_materials.js');assert.match(source,/paintCampusAtlas\b/,'missing patterned yard');
     assert.ok(built.paintOps.some(o=>o.method==='strokeRect'&&Math.abs(o.args[2]-.3)<1e-6&&Math.abs(o.args[3]-.3)<1e-6),'production square tile motif');
     assert.ok(built.paintOps.some(o=>o.method==='arc'&&o.args[2]===.11),'production circular ribbon tile motif');
-    assert.ok(built.paintOps.some(o=>o.method==='strokeRect'&&o.args[2]===15&&o.args[3]===28&&o.width===.05),'production metric court painting');
+    assert.ok(built.paintOps.some(o=>o.method==='strokeRect'&&o.args[2]===28&&o.args[3]===15&&o.width===.05),'production metric court painting');
     assert.deepEqual(built.atlasSize,built.k.tier<=1?[512,1536]:[1024,3072]);
     assert.doesNotMatch(source,/drawImage|fetch\(|\.jpe?g|Image\(/);
     const court=built.info.campus.yard.court,yard=built.info.campus.yard;
-    assert.ok(built.paintOps.some(o=>o.method==='strokeRect'&&o.args[2]===15&&o.args[3]===28&&Math.abs(o.args[0]-(court.u0-yard.u0))<1e-6&&Math.abs(o.args[1]-(court.v0-yard.v0))<1e-6),'painted court uses the measured unobstructed footprint');
-    for(const bed of probe.featureOf(built,'bed'))assert.ok(probe.bounds(built,bed).max[0]+1.2<=court.u0+1e-6,'raised beds stay clear of the court');
+    assert.ok(built.paintOps.some(o=>o.method==='strokeRect'&&o.args[2]===28&&o.args[3]===15&&Math.abs(o.args[0]-(court.u0-yard.u0))<1e-6&&Math.abs(o.args[1]-(court.v0-yard.v0))<1e-6),'painted court uses the measured unobstructed footprint');
+    for(const bed of probe.featureOf(built,'bed'))assert.ok(probe.bounds(built,bed).min[2]>=court.v0+court.width+1.2,'raised beds stay clear of the court');
     const pole=built.site.toSide(built.site.SITE.flagpole.x,built.site.SITE.flagpole.z);
-    assert.ok(pole.v+.85<court.v0,'fixed pole stays clear of the court');
-    assert.ok(court.u0>=yard.u0&&court.u0+court.width<=yard.u1&&court.v0>=yard.v0&&court.v0+court.length<=yard.v1);
+    assert.ok(pole.u-.85>court.u0+court.length,'west pole stays clear of the court');
+    assert.ok(court.u0>=yard.u0&&court.u0+court.length<=yard.u1&&court.v0>=yard.v0&&court.v0+court.width<=yard.v1);
     assert.ok(built.info.campus.yard.court.lineWidth>=.03&&built.info.campus.yard.court.lineWidth<=.08);
   });
   test('courtyard night fill and outward shutter culling survive the worker material codec',()=>{

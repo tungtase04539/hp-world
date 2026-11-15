@@ -32,7 +32,7 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
   };
   test('N124 upper rear walls keep sampled ochre; cream arch returns leave the bays open',()=>{
     assert.equal(materials.CAMPUS_COLOURS.shadedOchre,'#d1b989','N124 original upper-wall patch median');
-    for(const f of probe.featureOf(built,'inward').filter(f=>f.id!=='north')){
+    for(const f of probe.featureOf(built,'inward').filter(f=>f.id!=='west')){
       const fs=faces(f),walls=fs.filter(t=>isColour(t,'shadedOchre'));
       assert.ok(walls.length>=2,f.id+' emitted ochre rear wall');
       assert.ok(walls.every(t=>Math.abs(t.normal[1])<.01),f.id+' ochre belongs on a vertical wall');

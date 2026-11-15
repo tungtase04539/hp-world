@@ -1,8 +1,8 @@
+await import('../net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
-await import('../net/register.mjs');
 const ownImport=async relative=>{
   const url=new URL(relative,import.meta.url);
   try{return await import(url.href);}catch(error){
@@ -18,7 +18,18 @@ const THREE=await import('three');
 const {LM_POLY}=await import('../../js/landmark_polys.js');
 const {BRAND_WATCH}=await import('../../js/brands.js');
 const fixture=name=>JSON.parse(fs.readFileSync(new URL(`./fixtures/nq00/${name}.json`,import.meta.url),'utf8'));
-const live=fixture('live_site'),demo=fixture('demo_cell');
+const legacy=fixture('live_site'),demo=fixture('demo_cell');
+// The owner correction changes the campus itself. Retain immutable world
+// inputs, and exercise the production plan rather than the obsolete north plan.
+const probe=await import('../../tools/qa/nqcampus/probe.mjs');
+const built=await probe.buildTarget();
+const pole=built.pend.colliders.find(([, ,r])=>Math.abs(r-.4)<1e-9);
+const live={poly:LM_POLY.thptnq,layout:built.info.layout,
+  rings:built.pend.solids.map(s=>({...s,proc:true})),
+  flag:{x:pole[0],z:pole[1],r:pole[2],proc:true},
+  colliders:[...legacy.colliders.filter(c=>!c.proc),
+    ...built.pend.colliders.map(([x,z,r])=>({x,z,r,proc:true})),
+    ...built.pend.plants.map(([,x,z])=>({x,z,r:.55,proc:true}))]};
 const clone=()=>structuredClone(demo);
 function edgeDistance(p,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(p.x-a[0]-t*dx,p.z-a[1]-t*dz);}
 function ringDistance(p,poly){return Math.min(...poly.map((a,i)=>edgeDistance(p,a,poly[(i+1)%poly.length])));}
@@ -84,20 +95,20 @@ test('NQ00 side transforms round-trip and use the raw landmark polygon',()=>{
 
 test('NQ00 live rings, D1, yard and anchors have geometric clearance',()=>{
   assert.equal(live.rings.length,live.layout.solids);
-  assert.equal(live.colliders.filter(c=>c.proc&&pointIn(c,live.poly)).length,1);
+  assert.equal(live.colliders.filter(c=>c.proc&&Math.abs(c.r-.4)<1e-9&&pointIn(c,live.poly)).length,1);
   assert.equal(typeof site.inSite,'function');assert.equal(typeof site.inYard,'function');
   const s=site.SITE;assert.ok(Object.isFrozen(s));
   assert.equal(s.flagpole.r,.4);assert.equal(s.flagpole.h,11);
   for(const p of [s.flagpole,s.d1]){assert.ok(pointIn(p,live.poly));assert.ok(ringDistance(p,live.poly)>=1);}
   for(const {ring} of live.rings)assert.ok(ringDistance(s.flagpole,ring)>=1);
-  assert.equal(s.mainWing.h,15);
-  const d1=site.toSide(s.d1.x,s.d1.z),main=live.layout.main;
+  assert.equal(s.mainWing.side,'W');assert.equal(s.mainWing.h,9.4);
+  const d1=site.toSide(s.d1.x,s.d1.z,'W'),main=live.layout.clock;
   assert.ok(Math.abs(d1.u-(main.u0+main.u1)/2)<.002);
   // TASK 3 specifies a doorway standing point 0.8 m beyond the yard face.
-  assert.ok(Math.abs(d1.v-(main.v0+12.5+.8))<.002);
+  assert.ok(Math.abs(d1.v-(main.v1+.8))<.002);
   // Documented exception: D1 alone may sit closer than 1 m to the main-wing ring (spec TASK 3 offset).
-  assert.ok(Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))>=.79&&Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))<=.81);
-  const mainRingClearance=ringDistance(s.d1,live.rings.find(({h})=>h===15).ring);
+  assert.ok(Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))>=.79,'the open central doorway clears the installed wall strips');
+  const mainRingClearance=ringDistance(s.d1,s.mainWing.ring);
   assert.ok(mainRingClearance>=.79&&mainRingClearance<=.81,'D1 main-ring clearance must be within [0.79, 0.81] m');
   const yard=s.yard;assert.equal(yard.side,'N');
   for(const k of ['u0','u1','v0','v1'])assert.ok(Math.abs(yard[k]*4-Math.round(yard[k]*4))<1e-8);

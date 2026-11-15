@@ -23,7 +23,8 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
   });
   test('a veranda blocker mutation is rejected by sampled routes',()=>{
     assert.ok(built.info.campus?.routes,'missing veranda access');
-    const ring=[[41.4,11.5],[43.4,11.5],[43.4,13.4],[41.4,13.4]].map(([u,v])=>{const p=built.site.toWorld(u,v);return [p.x,p.z];});
+    const mid=(built.site.SITE.mainWing.u0+built.site.SITE.mainWing.u1)/2;
+    const ring=[[mid-1,11.2],[mid+1,11.2],[mid+1,12.5],[mid-1,12.5]].map(([u,v])=>{const p=built.site.toWorld(u,v,'W');return [p.x,p.z];});
     built.pend.solids.push({ring,h:3});assert.throws(()=>probe.accessGate(built),error=>{assert.match(error.message,/clearance/);console.log('NQCAMPUS_MUTATION '+JSON.stringify({tier:built.k.tier,kind:'blocked-veranda',error:error.message}));return true;});built.pend.solids.pop();probe.accessGate(built);
   });
   test('worker/cache/fallback plain plans keep identical plants, surfaces and collision',async()=>{

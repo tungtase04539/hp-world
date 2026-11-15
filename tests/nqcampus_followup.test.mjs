@@ -41,7 +41,7 @@ if(process.env.NQCAMPUS_FU_CHILD!=='1'){
   test('upper bays have shaded cream soffits; the compact clock render has no fine stucco grain',()=>{
     assert.ok(materials.CAMPUS_COLOURS.soffit,'upper bays need a shaded cream swatch');
     const uv=materials.campusColourUV('soffit');
-    for(const f of probe.featureOf(built,'inward').filter(f=>f.id!=='north')){
+    for(const f of probe.featureOf(built,'inward').filter(f=>f.id!=='west')){
       const hasSoffit=f.ranges.some(r=>{
         const b=built.buffers.get(r.key);
         return r.key==='sign_thptnq|core'&&b.i.slice(r.start,r.start+r.count).some(i=>Math.abs(b.u[i*2]-uv[0])<1e-8&&Math.abs(b.u[i*2+1]-uv[1])<1e-8&&b.n[i*3+1]<-.9);
