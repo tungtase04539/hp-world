@@ -31,6 +31,7 @@ const CENSUS_ALLOW = {
   'tests/pages/rgclean3k_slice.test.mjs': 'RGCLEAN3k requires immutable dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d; bounded Git reads verify all three source hashes and fail if absent, never skip.',
   'tests/pages/rgclean3l_slice.test.mjs': 'RGCLEAN3l requires dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
   'tests/pages/rgclean3b_slice.test.mjs': 'RGCLEAN3b requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
+  'tests/pages/cifix101_rgclean3b_oracles.test.mjs': 'CIFIX101 replays the RGCLEAN3b protection oracle with immutable dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2; bounded Git reads fail if absent, never skip.',
   'tests/v2/g6a_design.test.mjs': 'RGCLEAN3b exact projection control requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2; bounded Git reads fail if absent, never skip.',
   'tests/pages/rgclean3f_slice.test.mjs': 'RGCLEAN3f requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
   'tests/pages/rgclean3d_slice.test.mjs': 'RGCLEAN3d requires dispatch c189e81ceb28a6e4f6498526b72524ed6d7530d2 as an immutable regression fixture; bounded Git reads fail if absent, never skip.',

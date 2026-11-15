@@ -1,3 +1,12 @@
+## 2026-11-15 CIFIX101 — oracle RGCLEAN3b sau gộp và danh mục pin lịch sử
+
+- Ledger dispatch RGCLEAN3b có 37 diagnostic; sau bốn hàng cảng và đúng 29 occurrence anh em đã duyệt, residual là bốn hàng facade, vẫn giữ hai occurrence `1207:26`. Giữ ledger nguyên byte, trừ từng occurrence theo báo cáo owner; không khôi phục sink thô hay chấp nhận mọi tập con để chữa census.
+- Khi so pin với một commit lịch sử, lấy danh mục từ `git ls-tree -r --name-only <commit>` rồi lọc path. `git ls-files '*baseline*'` của cây hiện tại kéo thêm CIFIX93/centralstrip chưa có blob ở dispatch. `ls-tree` không diễn giải glob như `ls-files`; liệt kê cây trước khi lọc. Pin lịch sử thiếu/đổi byte vẫn phải hỏng.
+- Oracle SENS1 cần tính đúng hai chuyển đổi pin đã duyệt sau dispatch: `citygen.js` bởi GFX2FIXaFUFU (`c58394dd6`) và `landmarks.js` bởi NHAKEN2H (`3ad3d62c2`). Ghim cặp SHA trước/sau chính xác; vẫn so toàn bộ fixture, không tính pin anh em từ candidate.
+- Source-context residual có bốn hàng; toàn bộ `checkContent.errors` trên base `3429b3f85` còn thêm đúng một refusal tên trường trong metadata THCSNQ2. Ghim riêng nguyên thông báo kế thừa đó (tổng năm), không trộn vào ledger source-context hay cho phép diagnostic tùy ý; đây không phải chứng nhận release THCSNQ2.
+- Mac nhiều worktree: `core.worktree` trong config chung có thể bị job khác đổi, khiến `git status/diff` nhìn nhầm cây dù cwd đúng. Khi `extensions.worktreeConfig=true`, ghim `core.worktree` bằng `git config --worktree` riêng cho checkout và base đối chứng; không sửa config chung. Kiểm `rev-parse --show-toplevel` trước khi dùng đối chứng/commit. Xem bằng chứng và lượt selector chạy lại trong báo cáo.
+- Regression `tests/pages/cifix101_rgclean3b_oracles.test.mjs` chạy callback census/protection thật qua AST, bắt tái nhập đủ 33 hàng đã dọn, mất/đổi/trùng/thêm diagnostic và sửa/xóa từng pin; danh mục mới ngoài dispatch được phép tồn tại. Plain/preload đỏ trên base ghim, xanh sau sửa; bằng chứng ngoại lệ cập nhật test tại `docs/CIFIX101_REPORT.md`.
+
 ## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
 
 - `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.

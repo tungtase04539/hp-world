@@ -98,8 +98,61 @@ const DISPATCH_ERRORS=[
 ];
 const OWN=['js/jobs4/port/pilot.js','js/jobs4/port/pilot_props.js'];
 const own=row=>OWN.includes(row.file);
+// Exact sibling removals reviewed in docs/RGCLEAN3{c,d,e,f,g,hF,i,j,k,l,m,n}_REPORT.md.
+// Dispatch evidence stays immutable; every unlisted occurrence remains required.
+const MERGED_ERRORS=[
+ // RGCLEAN3n: six cellsink wrapper occurrences.
+ 'js/cellsink.js:163:128: source-context: Unresolved signage callee binding',
+ 'js/cellsink.js:163:134: source-context: Unresolved signage callee binding',
+ 'js/cellsink.js:163:137: source-context: Unresolved signage callee binding',
+ 'js/cellsink.js:164:57: source-context: Unresolved signage callee binding',
+ 'js/cellsink.js:164:63: source-context: Unresolved signage callee binding',
+ 'js/cellsink.js:164:85: source-context: Unresolved signage callee binding',
+ // RGCLEAN3k: complete market/theatre/kit family.
+ 'js/interior/special/chosat.js:118:151: source-context: Non-string sign input',
+ 'js/interior/special/kit.js:80:42: source-context: Unresolved binding line',
+ 'js/interior/special/nhahat.js:45:88: source-context: Non-string sign input',
+ 'js/interior/special/nhahat.js:84:37: source-context: Branch-dependent sign text',
+ 'js/interior/special/nhahat.js:84:72: source-context: Non-string sign input',
+ 'js/interior/special/nhahat.js:84:86: source-context: Branch-dependent sign text',
+ 'js/interior/special/nhahat.js:84:102: source-context: Non-string sign input',
+ // RGCLEAN3c/d/e/f/g: registered numeric labels and landmark lettering.
+ 'js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion',
+ 'js/life2.js:52:295: source-context: Unresolved scalar conversion',
+ 'js/lm/buudien.js:93:52: source-context: Unresolved binding ch',
+ 'js/lm/buudien.js:94:41: source-context: Unresolved binding ch',
+ 'js/lm/bvviettiep.js:118:309: source-context: Unsupported call in text flow',
+ 'js/lm/general_compound.js:158:69: source-context: Unresolved member text',
+ // RGCLEAN3i: explicit cinema style options.
+ 'js/lm/rap78.js:74:34: source-context: Non-string sign input',
+ 'js/lm/rap78.js:76:40: source-context: Computed/spread/method object flow',
+ 'js/lm/rap78.js:89:46: source-context: Non-string sign input',
+ // RGCLEAN3hF/j: registered campus and UBND lettering.
+ 'js/lm/school_kit.js:175:23: source-context: Unresolved member title',
+ 'js/lm/school_kit.js:175:38: source-context: Non-string sign input',
+ 'js/lm/ubnd.js:204:37: source-context: Non-string sign input',
+ // RGCLEAN3l/m: postcard and event counts.
+ 'js/ui/tour-postcard.js:71:164: source-context: Unresolved scalar conversion',
+ 'js/ui/tour-postcard.js:83:13: source-context: Unresolved scalar conversion',
+ 'js/v2/street_events.js:119:60: source-context: Unresolved scalar conversion',
+ 'js/v2/street_events.js:190:29: source-context: Unresolved scalar conversion',
+];
+const rowError=row=>`${row.file}:${row.line}:${row.column}: source-context: ${row.reason}`;
 const expectedRows=DISPATCH_ROWS.filter(row=>!own(row));
 const expectedErrors=DISPATCH_ERRORS.filter(row=>!OWN.some(file=>row.startsWith(file+':')));
+for(const error of MERGED_ERRORS){
+ assert.equal(expectedErrors.filter(row=>row===error).length,1,'exactly one reviewed error: '+error);
+ assert.equal(expectedRows.filter(row=>rowError(row)===error).length,1,'exactly one reviewed source occurrence: '+error);
+ expectedErrors.splice(expectedErrors.indexOf(error),1);
+ expectedRows.splice(expectedRows.findIndex(row=>rowError(row)===error),1);
+}
+// THCSNQ2 (cf6d5494b) added this official-name metadata after dispatch.
+// Preserve its exact inherited non-source refusal, not an allowance for new errors.
+// docs/THCSNQ2_REPORT.md:35 records the authored official name and UiText table.
+const MERGED_OTHER_ERRORS=[
+ 'js/lm/thcsnq.js: 1 chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: \'TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN\' — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".',
+];
+expectedErrors.push(...MERGED_OTHER_ERRORS);
 const sorted=rows=>rows.map(row=>JSON.stringify(row)).sort();
 const assertRows=rows=>assert.deepEqual(sorted(rows),sorted(expectedRows));
 const paths=new Set(selectFiles(execFileSync('git',['ls-files'],{cwd:root,encoding:'utf8',timeout:30000}).trim().split('\n'),compileRules(JSON.parse(read('tools/pages_manifest.json')))).files.filter(p=>/\.(?:m?js|html)$/.test(p)));
@@ -119,14 +172,14 @@ function rowsFor(file,source,configured){
  });
 }
 
-test('RGCLEAN3b whole shipped family equals dispatch minus exactly FOUR owned occurrences',()=>{
+test('RGCLEAN3b whole shipped family clears four owned and exact reviewed sibling occurrences',()=>{
  const errors=[],rows=[];
  for(const file of [...paths].sort()){
   const source=read(file);errors.push(...errorsFor(file,source));rows.push(...rowsFor(file,source,rules));
  }
  assert.equal(DISPATCH_ROWS.filter(own).length,4);
- assert.equal(rows.length,DISPATCH_ROWS.length-4);
- assert.equal(errors.length,DISPATCH_ERRORS.length-4);
+ assert.equal(rows.length,expectedRows.length);
+ assert.equal(errors.length,expectedErrors.length);
  assert.deepEqual(errors.sort(),expectedErrors.slice().sort());assertRows(rows);
  for(const file of OWN)assert.deepEqual(errorsFor(file,read(file)),[],'whole owned file '+file);
  assert.equal(rows.filter(r=>r.file==='js/facade_atlas.js').length,DISPATCH_ROWS.filter(r=>r.file==='js/facade_atlas.js').length);
@@ -313,12 +366,23 @@ test('RGCLEAN3b canonical service table is registered, paired, entirely scanned,
 
 test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned fields stay byte-identical',()=>{
  const protectedFiles=['tools/build_pages.mjs','tools/source_text_context.mjs','tools/ci_brand_grep.mjs','js/shared/ui_text.js','tools/pages_manifest.json','tools/i18n_content_allow.json',
-  ...execFileSync('git',['ls-files','*baseline*','tests/i18n/fixtures/nx128_service/*'],{cwd:root,encoding:'utf8',timeout:30000}).trim().split('\n')];
+  // Protect the dispatch inventory, not unrelated baselines introduced later.
+  ...execFileSync('git',['ls-tree','-r','--name-only',BASE],{cwd:root,encoding:'utf8',timeout:30000}).trim().split('\n')
+   .filter(file=>file.includes('baseline')||file.startsWith('tests/i18n/fixtures/nx128_service/'))];
  for(const file of new Set(protectedFiles))assert.equal(sha(read(file)),sha(old(file)),file);
  for(const [file,names]of [['js/nq/flag.js',['NQ_DEFAULT','NQ_SYNC_DEFAULT']],['js/schools/flag.js',['SCHOOLS_DEFAULT']],['js/v2/flag.js',['V2_DEFAULT']]]){
   assert.equal(read(file),old(file));for(const name of names)assert.match(read(file),new RegExp('^export const '+name+' = false;$','m'));
  }
  const original=JSON.parse(old('tests/fixtures/SENS1_preservation.json'));
+ // Later approved owners repinned these two sources; all other nonowned fields stay exact.
+ // GFX2FIXaFUFU merge c58394dd6; NHAKEN2H_REPORT.md, "Test oracles updated".
+ const reviewedPins={
+  'js/citygen.js':['c4642f94113b87786646a74acd39bf049c9bfae6a46e55f0c78410a2ffccab2a','cf3df0351cb7ea174db97d9226884f404a2ff9635fd0e1ce51c0a9aacd1beea5'],
+  'js/landmarks.js':['62332f30934d65a0ce3cded0c98bb59574ada00b76e854f8c9252729b01a3917','ddb695c8a03b1ab0cd423c9ce1ddca631767b6ef5c867173454d5797db45e5b8'],
+ };
+ for(const [file,[before,after]]of Object.entries(reviewedPins)){
+  assert.equal(original.files[file],before,'reviewed dispatch pin: '+file);original.files[file]=after;
+ }
  for(const file of OWN)original.files[file]=sha(read(file));
  assert.deepEqual(JSON.parse(read('tests/fixtures/SENS1_preservation.json')),original);
 });
