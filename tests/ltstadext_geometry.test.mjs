@@ -109,7 +109,7 @@ async function followup(){
   const {exteriorPalette}=await load('js/lm/lachtray_materials.js');
   assert.equal(exteriorPalette.wall,0xe8e2d8);assert.equal(exteriorPalette.recess,0xe0714a);assert.equal(exteriorPalette.pier,0xb8b4aa);
   const lines=info.exterior.parts.find(p=>p.id==='facade.floorLines');assert.ok(lines,'three closed storey beams shared across the bays');
-  assert.equal(lines.ranges.reduce((n,r)=>n+(r.to-r.from)/3,0),k.hi?60:44);
+  assert.equal(lines.ranges.reduce((n,r)=>n+(r.to-r.from)/3,0),k.hi?60:36);
   const rail=pend.builders[0].custom.get('stadium_rail').m;
   assert.equal(rail.depthWrite,false);assert.ok(rail.transparent&&rail.forceSinglePass);assert.ok(rail.emissiveIntensity<=.6);
   const opaque=pend.builders[0].custom.get('flat').m;assert.equal(opaque.depthWrite,true);

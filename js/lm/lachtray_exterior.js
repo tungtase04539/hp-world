@@ -109,10 +109,23 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   });
   for(let i=0;i<plaza.lamps.length;i++)part('plaza.lamp.'+i,()=>{
     const [t,o,h]=plaza.lamps[i],y=ground(t,o);
-    if(k.hi)flat(0x405a50).box(t,y+h/2,-o,.13,h,.13,{skip:['bottom']});
-    else strap(local(t,y,o),local(t,y+h,o),.15,0x405a50);
-    if(k.hi)flat(0xc8cdc3).box(t,y+h,-o,.6,.22,.45,{skip:['bottom']});
-    else localRect(t-.3,t+.3,o-.225,o+.225,y+h+.11,atlas('white',0xc8cdc3));
+    if(k.hi){
+      // The pole's hidden top is inside the closed housing, not an extra cap.
+      flat(0x405a50).box(t,y+h/2,-o,.18,h,.18,{skip:['bottom','top']});
+      flat(0xc8cdc3).box(t,y+h,-o,.64,.28,.48);
+    }else{
+      // Two opaque, double-sided blades retain >= .127 m projected width at
+      // every azimuth. The second is a real face at 90 degrees to the first.
+      const uv=atlas('white',0x405a50);
+      B.quad(local(t-.09,y,o),local(t+.09,y,o),local(t+.09,y+h,o),local(t-.09,y+h,o),uv);
+      B.quad(local(t,y,o-.09),local(t,y,o+.09),local(t,y+h,o+.09),local(t,y+h,o-.09),uv);
+      // Closed extruded floodlight housing: a rectangular top, rear and
+      // sloping lens plus two triangular cheeks. The pole enters its body.
+      const a=[local(t-.32,y+h+.14,o-.24),local(t-.32,y+h+.14,o+.24),local(t-.32,y+h-.14,o+.24)];
+      const b=a.map(p=>[p[0]+.64,p[1],p[2]]);
+      flat(0xc8cdc3).poly(a.slice().reverse()).poly(b);
+      for(let j=0;j<3;j++){const n=(j+1)%3;B.quad(a[j],a[n],b[n],b[j]);}
+    }
   });
   for(let i=0;i<plaza.billboards.length;i++)part('plaza.billboard.'+i,()=>{
     const [t,o]=plaza.billboards[i],y=ground(t,o);
@@ -156,7 +169,7 @@ export function buildLachTrayExterior(k,B,plan,materials) {
   part('facade.soffit',()=>{
     // One closed, curved concrete shell joins every V and the backing wall.
     // Each curved strip has explicit rectangular end caps, not a concave fan.
-    const n=k.hi?22:3,y=ground(188,85.8)+14.25;
+    const n=k.hi?22:2,y=ground(188,85.8)+14.25;
     const top=Array.from({length:n+1},(_,j)=>[85.65+3.75*j/n,y-.7*Math.sin(Math.PI*j/n)]);
     const a=top.map(([o,h])=>local(128,h,o)),b=top.map(([o,h])=>local(254,h,o));
     const lower=p=>[p[0],p[1]-.28,p[2]],aa=a.map(lower),bb=b.map(lower);
@@ -174,7 +187,7 @@ export function buildLachTrayExterior(k,B,plan,materials) {
       const y=ground(188,85.8)+h;flat(palette.wall);
       // Full-depth beams pass through the legs and into the glazing plane.
       // Front, underside, top, back and both end returns close each slab.
-      if(k.hi||h===3.6){
+      if(k.hi){
         const section=[[85.65,y+.08],[85.73,y],[89.4,y],[89.4,y+.28],[85.73,y+.28],[85.65,y+.20]];
         const a=section.map(([o,h])=>local(128,h,o)),b=section.map(([o,h])=>local(254,h,o));
         B.poly(a.slice().reverse()).poly(b);

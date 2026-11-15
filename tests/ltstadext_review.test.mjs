@@ -55,8 +55,31 @@ async function art(){
   console.log('LTSTADEXTG2F_ART '+JSON.stringify({tier:k.tier,tris:published.tris,closedSlabs:true,closedSoffit:true}));
 }
 
+async function lamps(){
+  const s=subject(),T=s.k.THREE;
+  for(let i=0;i<2;i++){
+    const lamp=mesh(s,'plaza.lamp.'+i),[t,o,h]=s.info.exterior.parts.length&&[i?178:165,i?68:39,5.8];
+    try{
+      const pole=lamp.vertices.filter(p=>p[1]<=2+h-.15);
+      const head=[];for(let j=0;j<lamp.vertices.length;j+=3)if(lamp.vertices.slice(j,j+3).every(p=>p[1]>2+h-.15))head.push(...lamp.vertices.slice(j,j+3));
+      closed(head,'lamp housing');assert.ok(bounds(head).size[1]>=.27,'a physical head encloses the pole end');
+      const c=new T.Vector3(478+.7586*t+.6518*o,4,624+.6518*t-.7586*o);
+      for(let angle=0;angle<180;angle+=5){
+        const a=angle*Math.PI/180,screen=p=>p[0]*Math.cos(a)+p[2]*Math.sin(a),xs=pole.map(screen);
+        assert.ok(Math.max(...xs)-Math.min(...xs)>=.12,'pole stays >= .12 m wide at azimuth '+angle);
+        const direction=new T.Vector3(Math.sin(a),0,-Math.cos(a)),origin=c.clone().addScaledVector(direction,-2);
+        assert.ok(new T.Raycaster(origin,direction,0,4).intersectObject(lamp.mesh).length,'pole remains a physical visible face edge-on at '+angle);
+      }
+    }finally{lamp.dispose();}
+  }
+  const built=s.pend.builders[0].flush(new T.Group(),'review');assert.equal(built.tris,s.k.hi?14899:3577);
+  for(const m of built.meshes)m.geometry.dispose();
+  console.log('LTSTADEXTG2F_LAMPS '+JSON.stringify({tier:s.k.tier,azimuthsPerLamp:36,minimumWidth:.12}));
+}
+
 if(process.argv.includes('--art'))await art();
-else for(const tier of [1,3])test('LTSTADEXTG2F T'+tier+' closed facade slabs, curved soffit and capped V supports',()=>{
-  const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--art'],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:2<<20});
+else if(process.argv.includes('--lamps'))await lamps();
+else for(const tier of [1,3])for(const [flag,name]of [['--art','closed facade slabs, curved soffit and capped V supports'],['--lamps','lamp visibility at every azimuth and closed housing']])test('LTSTADEXTG2F T'+tier+' '+name,()=>{
+  const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),flag],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:2<<20});
   assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
 });
