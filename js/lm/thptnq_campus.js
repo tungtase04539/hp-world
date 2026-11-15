@@ -98,7 +98,8 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
   const nb = Math.max(2, Math.round(L / pitch)), bw = L / nb, pier = .34;
   campusFeature(B, id, 'inward', () => {
     for (let f = 0; f < floors.length; f++) {
-      const y = floors[f], ceiling = floors[f + 1] ?? top, spring = Math.min(y + 3.15, ceiling - .8), span = bw - pier;
+      const y = floors[f], ceiling = floors[f + 1] ?? top, span = bw - pier;
+      const spring = Math.min(y + 3.15, ceiling - Math.max(.8, span * .18 + .02));
       const doors=[];
       for (let i = 0; i < nb; i++) {
         const x0 = i * bw + pier / 2, x1 = (i + 1) * bw - pier / 2, rise = span * .18;
@@ -135,8 +136,8 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
         const wy = y + (door ? .05 : (id==='north'&&f?.4:.9)), wh = door ? 2.9 : (id==='north'&&f?2.4:2.0), ww = door ? 1.4 : (id==='north'?1.9:1.3);
         B.mat('sign_thptnq').color(0xffffff);
         if (id==='north' && i*bw<8.5 && (i+1)*bw>4) {
-          if(i*bw<4)panel(B,'ochre',i*bw,y,4,ceiling,-depth);
-          if((i+1)*bw>8.5)panel(B,'ochre',8.5,y,(i+1)*bw,ceiling,-depth);
+          if(HI&&i*bw<4)panel(B,'ochre',i*bw,y,4,ceiling,-depth);
+          if(HI&&(i+1)*bw>8.5)panel(B,'ochre',8.5,y,(i+1)*bw,ceiling,-depth);
           continue;
         }
         if (door) {
@@ -170,12 +171,18 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
         if (id === 'north') patch(B,'cream',[[cx-ww/2,wy+wh,-depth],[cx+ww/2,wy+wh,-depth],[cx+ww/2,wy+wh,-depth-.1],[cx-ww/2,wy+wh,-depth-.1]]);
       }
       if(!HI){
+        // The single rear strip also preserves the north stair opening.
+        // Per-bay fragments above belong only to the detailed elevation.
+        const rear=(colour,x0,y0,x1,y1,z)=>{
+          if(id!=='north'||x1<=4||x0>=8.5)panel(B,colour,x0,y0,x1,y1,z);
+          else {if(x0<4)panel(B,colour,x0,y0,4,y1,z);if(x1>8.5)panel(B,colour,8.5,y0,x1,y1,z);}
+        };
         if(f){
-          panel(B,'shadedOchre',0,y,L,ceiling,-depth-.015);
+          rear('shadedOchre',0,y,L,ceiling,-depth-.015);
           B.mat('sign_thptnq').color(0xffffff);
           for(const [a,b]of [[0,L/2],[L/2,L]])B.quad([a,y+.08,-.015],[b,y+.08,-.015],[b,y+.95,-.015],[a,y+.95,-.015],CAMPUS_UV.rail);
         }else{
-          let x=0;for(const d of doors){panel(B,'ochre',x,y,d.x0,ceiling,-depth);panel(B,'ochre',d.x0,d.head,d.x1,ceiling,-depth);x=d.x1;}panel(B,'ochre',x,y,L,ceiling,-depth);
+          let x=0;for(const d of doors){rear('ochre',x,y,d.x0,ceiling,-depth);rear('ochre',d.x0,d.head,d.x1,ceiling,-depth);x=d.x1;}rear('ochre',x,y,L,ceiling,-depth);
         }
       }
       for (let i = 0; i <= nb; i++) {
@@ -227,7 +234,7 @@ function clockElevation(B,L,{id,floors,top,pitch,depth}) {
         const bottom=y+(portal?.48:.75),spring=y+3.35,rise=.18*w;
         const x0=cx-w/2,x1=cx+w/2,n=HI?6:2;
         if(HI){panel(B,'ochre',i*bw,y,x0,ceiling,0);panel(B,'ochre',x1,y,(i+1)*bw,ceiling,0);}
-        if(!portal)panel(B,'ochre',x0,y,x1,bottom,0);
+        if(HI&&!portal)panel(B,'ochre',x0,y,x1,bottom,0);
         const arc=Array.from({length:n+1},(_,j)=>{const t=j/n;return [x0+w*t,spring+rise*4*t*(1-t),0];});
         if(HI)for(let j=0;j<n;j++)archPatch(B,[arc[j],arc[j+1],[arc[j+1][0],ceiling,0],[arc[j][0],ceiling,0]],x0,w,ceiling);
         else {

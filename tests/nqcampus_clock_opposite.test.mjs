@@ -53,6 +53,27 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
     assert.equal(system.recs.length,8,'the sightline is cleared while retaining all eight trees');
     console.log('NQCLOCK_RAY '+JSON.stringify({tier:built.k.tier,eye:origin.toArray(),target:centre.toArray(),length,campusHits:hits.length,treeHits:treeHits.length}));
   });
+  test('north arcade and west clock elevation have no coplanar self-overlap',()=>{
+    const overlaps=(a,b)=>[a,b].every(p=>p.every((v,i)=>{
+      const next=p[(i+1)%3],dx=next[0]-v[0],dy=next[1]-v[1],length=Math.hypot(dx,dy);
+      if(length<1e-8)return true;
+      const project=q=>(-dy*q[0]+dx*q[1])/length,aa=a.map(project),bb=b.map(project);
+      return Math.min(Math.max(...aa),Math.max(...bb))-Math.max(Math.min(...aa),Math.min(...bb))>1e-6;
+    }));
+    for(const id of ['north','west']){
+      const feature=probe.featureOf(built,'inward').find(f=>f.id===id),planes=new Map();
+      for(const triangle of probe.triangles(built,feature)){
+        const points=triangle.map(p=>new T.Vector3(...p));
+        const normal=points[1].clone().sub(points[0]).cross(points[2].clone().sub(points[0])).normalize();
+        const components=normal.toArray(),axis=components.reduce((k,n,i)=>Math.abs(n)>Math.abs(components[k])?i:k,0);
+        if(components[axis]<0)normal.negate();
+        const key=normal.toArray().map(n=>Math.round(n*1e4)).join(',')+','+Math.round(normal.dot(points[0])*1000);
+        const axes=[0,1,2].filter(i=>i!==axis),projected=triangle.map(p=>axes.map(i=>p[i])),previous=planes.get(key)||[];
+        assert.ok(previous.every(p=>!overlaps(projected,p)),id+' emits overlapping coplanar triangles');
+        previous.push(projected);planes.set(key,previous);
+      }
+    }
+  });
   test('one round clock and one 11 m pole stand in front of west block, pole slightly left of gable',()=>{
     assert.equal(probe.featureOf(built,'round-clock').length,1);
     assert.equal(probe.featureOf(built,'pole').length,1);

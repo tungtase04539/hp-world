@@ -105,7 +105,7 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
-  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-2};
+  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier],tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1],'preserve upstream module subtotal');
   assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1])+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier],'Ho An Bien allocation plus measured THCS replacement');
