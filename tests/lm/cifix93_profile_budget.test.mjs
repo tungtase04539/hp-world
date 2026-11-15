@@ -61,7 +61,12 @@ async function probe() {
     const before = capture(name, oldModule, false), after = capture(name, newModule, false);
     assert.deepEqual(after.buffers, before.buffers, name + ' all non-lathe geometry/normal/color/UV/index bytes');
     assert.deepEqual(after.plan, before.plan, name + ' collision and planting plans');
-    assert.deepEqual(after.info, before.info, name + ' public dimensions and metadata');
+    // CENTRALSTRIP K7 publishes existing facade dimensions; the geometry and
+    // every pre-existing metadata field remain covered by exact comparisons.
+    const expectedInfo = name === 'nhahat'
+      ? { ...before.info, frontage: 29, columnHeight: 12.3 - 3.6, columns: 4 }
+      : before.info;
+    assert.deepEqual(after.info, expectedInfo, name + ' public dimensions and metadata');
     assert.equal(after.profiles.length, before.profiles.length, name + ' retains every lathe');
     let removed = 0, maxDeviation = 0;
     const tolerance = tier === 3 ? .03 : .05;
