@@ -54,11 +54,11 @@ export function schoolMaterials(k) {
     const T = k.THREE, qx = high ? 1 : .5, qy = high ? 2 : 1;
     const cv = canvas(1024 * qx, 256 * qy), g = cv.getContext('2d', { willReadFrequently: true });
     g.scale(qx, qy); g.fillStyle = '#e6bd64'; g.fillRect(0, 0, 1024, 256);
-    g.fillStyle = '#f3efd7'; g.fillRect(...RECTS.g1);
+    g.fillStyle = '#e9e4d4'; g.fillRect(...RECTS.g1);
     g.fillStyle = '#174a85';
-    fittedText(g, contentText(COPY, 'upper'), 582, 5, 820, 25, 27);
+    fittedText(g, contentText(COPY, 'upper'), 544, 5, 500, 25, 25);
     g.fillStyle = '#7b1626';
-    fittedText(g, contentText(COPY, 'name'), 582, 32, 820, 58, 63, 1.7);
+    fittedText(g, contentText(COPY, 'name'), 544, 32, 500, 58, 52, 1.3);
     // Original simplification of N174's round NQ/book-and-flame seal. The
     // monogram is path artwork, without the source's unreadable fine copy.
     g.save(); g.translate(89, 49); g.scale((1024 / 96) / (7.6 / .92), 1); g.fillStyle = '#2874b6'; g.strokeStyle = '#2364a2';
@@ -72,7 +72,7 @@ export function schoolMaterials(k) {
     g.fillStyle = '#c83535'; g.beginPath(); g.moveTo(-7, -15); g.quadraticCurveTo(10, -25, 4, -31);
     g.quadraticCurveTo(22, -22, 2, -12); g.closePath(); g.fill(); g.restore();
     g.fillStyle = '#f4ead2'; g.fillRect(...RECTS.g2); g.fillStyle = '#851b2c';
-    fittedText(g, contentText(COPY, 'full'), 512, 108, 988, 51, 39);
+    fittedText(g, contentText(COPY, 'full'), 512, 108, 560, 51, 28);
     // One repeated classroom bay: dark shutters, white reveals and balcony rails.
     g.fillStyle = '#e6bd64'; g.fillRect(...RECTS.bay);
     g.fillStyle = '#fff6e3'; g.fillRect(43, 188, 170, 49);
@@ -88,7 +88,9 @@ export function schoolMaterials(k) {
       g.strokeStyle = '#557599'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 9, y); g.lineTo(x + 12, y + 4); g.stroke();
     }
     const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = high ? 8 : 4;
-    const atlas = new T.MeshLambertMaterial({ map, vertexColors: true, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .16 });
+    // daynight overwrites intensity with night * .95. Limit the serializable
+    // emissive colour itself so the white string courses cannot bloom at 21:00.
+    const atlas = new T.MeshLambertMaterial({ map, vertexColors: true, emissive: 0x404040, emissiveMap: map, emissiveIntensity: 0 });
     atlas.name = 'thcsnq_atlas';
     const steelCanvas = canvas(high ? 128 : 64, high ? 256 : 128), s = steelCanvas.getContext('2d', { willReadFrequently: true });
     s.scale(steelCanvas.width / 64, steelCanvas.height / 256); s.clearRect(0, 0, 64, 256);
@@ -114,5 +116,8 @@ export function schoolMaterials(k) {
 export function atlasQuad(B, materials, rect, points) {
   const [x, y, w, h] = RECTS[rect], u0 = (x + .5) / 1024, u1 = (x + w - .5) / 1024;
   const v0 = 1 - (y + h - .5) / 256, v1 = 1 - (y + .5) / 256;
-  B.use('thcsnq_atlas', materials.atlas).color(0xffffff).quad(...points, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+  // The boards sit in the eaves' shade. A static albedo lift keeps their pale
+  // ground legible there; it does not raise the classroom atlas or night fill.
+  const color = rect === 'g1' || rect === 'g2' ? [3.5, 3.5, 3.5] : 0xffffff;
+  B.use('thcsnq_atlas', materials.atlas).color(color).quad(...points, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
 }
