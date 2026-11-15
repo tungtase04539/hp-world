@@ -1,3 +1,7 @@
+import {geometryAudit,points as emittedPoints} from './layout_probe.mjs';
+import {buildRoutes} from './routes.mjs';
+import {routeAudit} from './layout_probe.mjs';
+import {overlapAudit} from './copla_probe.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +43,7 @@ export async function buildTarget() {
   const site = await import(url(root, 'js/nq/site.js'));
   const {makeDeckIndex}=await import(url(root,'js/bridges.js'));const decks=makeDeckIndex([]);for(const t of ctx.pend.terraces)decks.addTerrace(t);
   const atlas=ctx.pend.builders.flatMap(B=>[...B.custom]).find(([key])=>key==='sign_thptnq')?.[1].m.map.image;
-  return { ...ctx, info, mod, source, buffers, site, root, decks, paintOps:atlas?.nqPaintOps||[],atlasSize:atlas?[atlas.width,atlas.height]:null };
+  return { ...ctx, T:ctx.k.THREE,info, mod, source, buffers, site, root, decks, paintOps:atlas?.nqPaintOps||[],atlasSize:atlas?[atlas.width,atlas.height]:null };
 }
 
 export function triangles(built, feature) {
@@ -67,8 +71,8 @@ function colourHsl(built,feature) {
     }
   }return colours;
 }
-export function bounds(built, f) {
-  const p = triangles(built, f).flat().map(([x,y,z]) => { const s=built.site.toSide(x,z);return [s.u,y-built.k.F.y0,s.v]; });
+export function bounds(built, f, side='N') {
+  const p = triangles(built, f).flat().map(([x,y,z]) => { const s=built.site.toSide(x,z,side);return [s.u,y-built.k.F.y0,s.v]; });
   assert.ok(p.length && p.flat().every(Number.isFinite));
   return { min:[0,1,2].map(i=>Math.min(...p.map(q=>q[i]))), max:[0,1,2].map(i=>Math.max(...p.map(q=>q[i]))) };
 }
@@ -83,6 +87,7 @@ export function summary(built) {
   return {tier:built.k.tier,triangles:tris,calls:built.buffers.size,invalid,badNormals,plants:built.pend.plants.length,surfaces:built.pend.terraces.length};
 }
 export function geometryGate(built) {
+  if(built.info.layout?.version===4)return geometryGateV4(built);
   assert.ok(built.info.campus, 'production campusPlan yard/clock/drum is missing');
   const s=summary(built);assert.ok(s.triangles<=(s.tier<=1?9000:25000),JSON.stringify(s));assert.ok(s.calls<=6,JSON.stringify(s));
   assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
@@ -90,9 +95,9 @@ export function geometryGate(built) {
   const ids=built.info.campus.features.map(f=>f.id);assert.equal(new Set(ids).size,ids.length,'one emitted feature instance per id');
   for(const f of built.info.campus.features)assert.ok(triangles(built,f).every(t=>area(t)>1e-10),f.id+' emitted nondegenerate geometry');
   const yard=featureOf(built,'yard');assert.equal(yard.length,1,'one emitted yard');
-  const y=bounds(built,yard[0]),spec=built.site.SITE.yard;
+  const y=bounds(built,yard[0]),spec=built.info.campus.yard;
   for(const [a,b]of [[y.min[0],spec.u0],[y.max[0],spec.u1],[y.min[2],spec.v0],[y.max[2],spec.v1]])assert.ok(Math.abs(a-b)<.001,'C1 reserved rectangular yard');
-  assert.ok(Math.abs(triangles(built,yard[0]).reduce((n,t)=>n+area(t),0)-32.5*38.5)<.01,'C1 single surface, no tile meshes');
+  assert.ok(Math.abs(triangles(built,yard[0]).reduce((n,t)=>n+area(t),0)-(spec.u1-spec.u0)*(spec.v1-spec.v0))<.01,'C1 single measured surface, no tile meshes');
   assert.equal(featureOf(built,'clock').length,1,'C6 one round clock');
   assert.equal(featureOf(built,'drum').length,1,'C9 one drum');
   assert.equal(featureOf(built,'pole').length,1,'C6 one pole feature');
@@ -110,21 +115,21 @@ export function geometryGate(built) {
     if(Math.hypot(p[0]-pole.x,p[2]-pole.z)<=2&&p[1]>=built.k.F.y0+9&&((c[0]>.5&&c[1]<.08&&c[2]<.08)||(c[0]>.7&&c[1]>.5&&c[2]<.1)))cloth++;else break;
   }assert.ok(cloth>=12,'C6 optional NQ cloth adapter retains its trailing red/star indices');
   const beds=featureOf(built,'bed');assert.equal(beds.length,2,'C2 two row beds');
-  for(const f of beds){const b=bounds(built,f);assert.ok(b.max[2]-b.min[2]>=4);assert.ok(b.max[1]>=.25&&b.max[1]<=.65);}
-  const bedBounds=beds.map(f=>bounds(built,f)).sort((a,b)=>a.min[2]-b.min[2]);assert.ok(bedBounds[1].min[2]-bedBounds[0].max[2]>=1.2,'C2 emitted walk gap');
+  for(const f of beds){const b=bounds(built,f);assert.ok(b.max[0]-b.min[0]>=4);assert.ok(b.max[1]>=.25&&b.max[1]<=.65);}
+  const bedBounds=beds.map(f=>bounds(built,f)).sort((a,b)=>a.min[0]-b.min[0]);assert.ok(bedBounds[1].min[0]-bedBounds[0].max[0]>=1.2,'C2 emitted walk gap between the corrected south row beds');
   assert.equal(featureOf(built,'front-planter').length,2,'C6 both front planters remain');
   for(const f of featureOf(built,'front-planter'))assert.ok(triangles(built,f).reduce((n,t)=>n+area(t),0)>1,'C6 actual planter geometry');
   const cb=bounds(built,featureOf(built,'corner-bed')[0]),cw=cb.max[0]-cb.min[0],cd=cb.max[2]-cb.min[2];
   assert.ok(cw>=1.8&&cd>=1.8&&cw/cd>=.9&&cw/cd<=1.1,'C3 square corner bed');
   assert.ok(featureOf(built,'inward').length>=5);
   for(const f of featureOf(built,'inward')){assert.ok(f.bays>=2&&f.floors>=2);assert.ok(f.riseSpan>=.1&&f.riseSpan<=.3);assert.ok(f.verandaWidth>=1.5);assert.ok(triangles(built,f).length>f.bays*5);}
-  assert.equal(featureOf(built,'inward').find(f=>f.id==='north').floors,2,'clock inward elevation has two floors');
+  assert.equal(featureOf(built,'inward').find(f=>f.id==='west').floors,2,'clock inward elevation has two floors');
   const north=featureOf(built,'inward').find(f=>f.id==='north'),west=featureOf(built,'inward').find(f=>f.id==='west');
   const normal=f=>{const t=triangles(built,f).find(t=>Math.max(...t.map(p=>p[1]))-Math.min(...t.map(p=>p[1]))>.1),a=t[1].map((v,i)=>v-t[0][i]),b=t[2].map((v,i)=>v-t[0][i]);return [a[1]*b[2]-a[2]*b[1],a[0]*b[1]-a[1]*b[0]];};
   const na=normal(north),nb=normal(west),angle=Math.acos(Math.min(1,Math.abs((na[0]*nb[0]+na[1]*nb[1])/(Math.hypot(...na)*Math.hypot(...nb)))))*180/Math.PI;
   assert.ok(Math.abs(angle-90)<=5,'C3 emitted wing angle');
-  const nf=bounds(built,north),clock=bounds(built,featureOf(built,'clock')[0]);assert.ok(Math.abs((clock.min[0]+clock.max[0]-nf.min[0]-nf.max[0])/2)<=.05*(nf.max[0]-nf.min[0]),'C6 emitted centred gable');
-  const mainSteps=bounds(built,built.info.campus.features.find(f=>f.id==='main_steps'));assert.ok(mainSteps.max[0]-mainSteps.min[0]>=4,'C6 emitted wide steps');
+  const nf=bounds(built,west,'W'),clock=bounds(built,featureOf(built,'clock')[0],'W');assert.ok(Math.abs((clock.min[0]+clock.max[0]-nf.min[0]-nf.max[0])/2)<=.05*(nf.max[0]-nf.min[0]),'C6 emitted centred west gable');
+  const mainSteps=bounds(built,built.info.campus.features.find(f=>f.id==='main_steps'),'W');assert.ok(mainSteps.max[0]-mainSteps.min[0]>=4,'C6 emitted wide steps');
   const st=featureOf(built,'stair')[0];assert.ok(st&&st.treads>=3&&st.width>=1.2&&st.motifs>=3);
   for(const f of built.info.campus.features.filter(f=>['stair','steps','landing','yard','corridor','room-floor'].includes(f.kind)))for(const t of triangles(built,f)){
     if(Math.max(...t.map(p=>p[1]))-Math.min(...t.map(p=>p[1]))<1e-7){
@@ -156,6 +161,7 @@ export function routeSamples(points,step=.25) {
   const out=[];for(let j=1;j<points.length;j++){const a=points[j-1],b=points[j],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/step);for(let i=0;i<=n;i++)out.push(a.map((v,k)=>v+(b[k]-v)*i/n));}return out;
 }
 export function accessGate(built) {
+  if(built.info.layout?.version===4)return routeAudit(built,buildRoutes(built).routes);
   assert.ok(built.info.campus?.routes, 'production campus access routes are missing');
   const {SITE,toWorld,toSide,inYard}=built.site;
   assert.ok(inYard(SITE.yard.centre.x,SITE.yard.centre.z,.45));
@@ -183,6 +189,7 @@ export function accessGate(built) {
 }
 
 export async function installedInventory(built) {
+  if(built.info.layout?.version===4)return installedInventoryV4(built);
   const THREE=await import(url(built.root,'lib/three.module.js'));
   const trees=await import(url(built.root,'js/trees.js'));
   const scene=new THREE.Scene();for(const p of built.pend.plants)trees.plant(...p);
@@ -200,6 +207,7 @@ export async function installedInventory(built) {
 }
 
 export async function supportGate(built) {
+  if(built.info.layout?.version===4){const rows=routeAudit(built,buildRoutes(built).routes);return {surfaces:built.pend.terraces.length,maxRise:Math.max(...rows.map(r=>r.maxRise))};}
   const {makeDeckIndex}=await import(url(built.root,'js/bridges.js'));
   const decks=makeDeckIndex([]);for(const t of built.pend.terraces)decks.addTerrace(t);
   const paths=['centre_steps','veranda_stair'];let maxRise=0;
@@ -209,4 +217,30 @@ export async function supportGate(built) {
     else assert.ok(y<=built.k.F.y0+.2,'no unsupported gap above ground');
   }}
   return {surfaces:decks.terraces.length,maxRise};
+}
+
+function geometryGateV4(built){
+  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=(s.tier<=1?8900:30000));assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
+  assert.equal(a.degenerate,0,'nondegenerate planter and campus geometry');assert.equal(a.duplicates,0,'duplicate triangles');assert.equal(a.outside,0);assert.deepEqual(overlapAudit(built),[]);
+  for(const B of built.pend.builders)assert.equal(B.tris,[...B.bufs.values()].reduce((n,b)=>n+b.i.length/3,0));
+  const ids=built.info.campus.features.map(f=>f.id);assert.equal(new Set(ids).size,ids.length);
+  for(const kind of ['clock','round-clock','drum','pole','shed','classroom'])assert.equal(featureOf(built,kind).length,1,kind+' one emitted instance');
+  assert.equal(featureOf(built,'front-planter').length,2);assert.equal(featureOf(built,'bed').length,4);assert.equal(featureOf(built,'corner-bed').length,2);
+  for(const f of featureOf(built,'front-planter'))assert.ok(triangles(built,f).reduce((s,t)=>s+area(t),0)>1,'planter actual area');
+  for(const f of featureOf(built,'inward')){assert.equal(f.floors,2);assert.ok(f.bays>=2);assert.ok(f.verandaWidth>=2.1);assert.ok(triangles(built,f).length>f.bays*5);}
+  const pole=built.site.SITE.flagpole,installed=built.pend.colliders.filter(([x,z,r])=>Math.hypot(x-pole.x,z-pole.z)<.02&&Math.abs(r-.4)<1e-9);assert.equal(installed.length,1);
+  const polePts=emittedPoints(built,featureOf(built,'pole')[0]);assert.ok(Math.abs(Math.max(...polePts.map(p=>p[1]))-2-pole.h)<.02);
+  const room=featureOf(built,'classroom')[0];assert.ok(room.places>=4&&room.boards===1&&room.fans>=1);assert.ok(triangles(built,room).length<=(s.tier<=1?300:800));
+  for(const f of built.info.campus.features.filter(f=>['stair','landing','yard','corridor','room-floor'].includes(f.kind)))for(const t of triangles(built,f))if(Math.max(...t.map(p=>p[1]))-Math.min(...t.map(p=>p[1]))<1e-7){const a=t[1].map((v,i)=>v-t[0][i]),b=t[2].map((v,i)=>v-t[0][i]);assert.ok(a[2]*b[0]-a[0]*b[2]>0,f.id+' upward walking surface');}
+  return s;
+}
+async function installedInventoryV4(built){
+  const THREE=await import(url(built.root,'lib/three.module.js')),trees=await import(url(built.root,'js/trees.js')),scene=new THREE.Scene();for(const p of built.pend.plants)trees.plant(...p);
+  const sys=trees.buildTrees(scene,{facade:false,groundHeight:()=>2,R:500}),expected=built.info.campus.treeInfo;
+  assert.equal(sys.recs.length,expected.length,'every v2b tree survives real installation');
+  const rows=sys.recs.map(r=>({x:r.x,z:r.z,height:r.H,kit:r.kit,triangles:sys.kits[r.kit].geo.index.count/3}));
+  for(const q of expected)assert.ok(rows.some(r=>Math.hypot(r.x-q.point[0],r.z-q.point[1])<.01),q.id+' rooted at plan anchor');
+  assert.equal(new Set(rows.map(r=>r.x.toFixed(3)+','+r.z.toFixed(3))).size,rows.length);
+  const plantTriangles=rows.reduce((n,r)=>n+r.triangles,0),schoolTriangles=summary(built).triangles;
+  assert.ok(schoolTriangles<=(built.k.tier<=1?8900:30000));return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles};
 }

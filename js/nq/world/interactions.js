@@ -40,7 +40,10 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
       }});
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
-    if(typeof controller?.enter==='function')offer('nq:d1','d1',anchors.d1,()=>controller.enter(CELL_IDS.HANH_LANG));
+    if(typeof controller?.enter==='function'){
+      offer('nq:d1','d1',anchors.d1,()=>controller.enter(CELL_IDS.HANH_LANG));
+      if(anchors.classroom)offer('nq:l1','d1',anchors.classroom,()=>controller.enter(CELL_IDS.HANH_LANG));
+    }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     if(typeof photo?.shoot==='function')offer('nq:photo','photo',anchors.photo,()=>photo.shoot(pos));
     return items;

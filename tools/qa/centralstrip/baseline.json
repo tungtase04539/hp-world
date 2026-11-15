@@ -4,8 +4,8 @@
   "tiers": {
     "1": {
       "outsideTrees": {
-        "count": 7298,
-        "hash": "52719962d89f203881c82a07ddcf74fe8cdd03d76b25c1ac9fd74ea9a8e9000a"
+        "count": 7302,
+        "hash": "bd92d7e1fcb183ef7b199e4bb15f87b2cfb0ae5f598f2fb1863a29538dd8f7f5"
       },
       "vegetation": {
         "trees": 8499,
@@ -55,8 +55,8 @@
     },
     "3": {
       "outsideTrees": {
-        "count": 7298,
-        "hash": "5673e60bb1103156fa343580f6dda9e5262a4c738bcdb1983a69cf43bf079af0"
+        "count": 7302,
+        "hash": "0458dc7f72e8e1401586baa4fa54bcd598ea5632da42ecc858d44cc90295c31f"
       },
       "vegetation": {
         "trees": 8499,
@@ -105,6 +105,6 @@
       }
     }
   },
-  "outsideTreesNote": "CIFIX105: 7342 historical records/order unchanged, plus exactly four approved thptnq_campus trees. T1/T3 full-record hashes verified identical with CENTRALSTRIP world edits removed; see docs/CIFIX105_REPORT.md. Historical cost/traffic/palm caps remain unchanged.",
+  "outsideTreesNote": "NQCAMPUS4AF: the required v2b campus tree layout moves four NQ roots across the strip census z=260 boundary (10 to 14). All 8434 roots outside the exact unchanged NQ lot retain identical full-record order/shape hashes at T1/T3 versus c5f28a31196dcf1a86801b0294e9b6dfa64b6dfd; see tree-scope-comparison.json in job evidence. Historical cost/traffic/palm caps remain unchanged.",
   "outsideTreesHash": "centralstrip-outside-trees/1: numeric fields rounded to safe integers at scale 10000 (0.1 mm for lengths); sorted key/value pairs, publication order preserved; ms excluded; CIFIX105F supersedes raw platform-specific hashes"
 }

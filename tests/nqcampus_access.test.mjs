@@ -21,10 +21,11 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
   test('red stair treads and landings install continuous production deck support',async()=>{
     assert.ok(built.info.campus,'missing stair access');console.log('NQCAMPUS_SUPPORT '+JSON.stringify(await probe.supportGate(built)));
   });
-  test('a veranda blocker mutation is rejected by sampled routes',()=>{
-    assert.ok(built.info.campus?.routes,'missing veranda access');
-    const ring=[[41.4,11.5],[43.4,11.5],[43.4,13.4],[41.4,13.4]].map(([u,v])=>{const p=built.site.toWorld(u,v);return [p.x,p.z];});
-    built.pend.solids.push({ring,h:3});assert.throws(()=>probe.accessGate(built),error=>{assert.match(error.message,/clearance/);console.log('NQCAMPUS_MUTATION '+JSON.stringify({tier:built.k.tier,kind:'blocked-veranda',error:error.message}));return true;});built.pend.solids.pop();probe.accessGate(built);
+  test('a veranda blocker mutation is rejected by sampled routes',async()=>{
+    assert.ok(built.info.layout?.version===4,'missing veranda access');
+    const {buildRoutes}=await import('../tools/qa/nqcampus/routes.mjs');
+    const P=buildRoutes(built).routes.S2,q=P.at(-7),ring=[[q[0]-1,q[1]-1],[q[0]+1,q[1]-1],[q[0]+1,q[1]+1],[q[0]-1,q[1]+1]];
+    built.pend.solids.push({ring,h:8});assert.throws(()=>probe.accessGate(built),error=>{assert.match(error.message,/clearance|route/);console.log('NQCAMPUS_MUTATION '+JSON.stringify({tier:built.k.tier,kind:'blocked-veranda',error:error.message}));return true;});built.pend.solids.pop();probe.accessGate(built);
   });
   test('worker/cache/fallback plain plans keep identical plants, surfaces and collision',async()=>{
     assert.ok(built.info.campus,'missing serialized campus access');
@@ -43,7 +44,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
       const deps={LAND_H:2,lmSolids,colliders,lmSolid:(ring,key)=>lmSolids.push({ring,key}),addCollider:(x,z,r)=>colliders.push({x,z,r}),veg:{plant:(...args)=>plants.push(args)}};
       const install=new Function('suppress','state','deps','scene','world','performance','return ('+source.slice(start,end)+')')(()=>({}),state,deps,{},world,{now:()=>0,measure:()=>{}});
       install({name:'thptnq',target:{key:'thptnq'},mod:built.mod},p);
-      assert.equal(plants.length,8);assert.equal(world.decks.terraces.length,p.terraces.length);assert.equal(colliders.length,9);
+      assert.equal(plants.length,14);assert.equal(world.decks.terraces.length,p.terraces.length);assert.equal(colliders.length,15);
       assert.equal(lmSolids.length,p.solids.length);assert.equal(world.lmMasses.length,p.solids.length+p.terraces.length);
       installed.push({plants,colliders,lmSolids,surfaces:world.decks.terraces});
     }

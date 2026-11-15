@@ -53,7 +53,7 @@ for(const tier of [1,3])test(`NQFLAGFIX T${tier} cloth occupies the flat core ta
     assert.ok(Math.hypot(v.p[0]-SITE.flagpole.x,v.p[2]-SITE.flagpole.z)<.1,'pole immediately precedes cloth');
     assert.ok(Math.max(...v.c)-Math.min(...v.c)<.05,'preceding pole is neutral');
   }
-  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?7848:14766);
+  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?6696:9160);
   t.diagnostic('NQFLAGFIX_CENSUS '+JSON.stringify(row));
 });
 
@@ -99,7 +99,7 @@ test('NQFLAGFIX drawRange hides one cloth in every phase and restores across lif
     for(const phase of NQ_PHASES){
       h.setState({phase,tPhase:.5});h.api.update(near,100);
       assert.equal(cloths(h),1,phase);assert.equal(h.api.stats().landmarkCloth,'hidden');
-      const height=phase==='gather'?1.2:phase==='flag'?(1.2+9.815)/2:9.815;assert.ok(Math.abs(h.api.flagY()-height)<1e-10,phase+' hoist height');
+      const height=phase==='gather'?2:phase==='flag'?(2+10.215)/2:10.215;assert.ok(Math.abs(h.api.flagY()-height)<1e-10,phase+' hoist height');
     }
     h.api.update(far,1000);assert.deepEqual(g.drawRange,original);assert.equal(cloths(h),1);assert.equal(h.api.stats().landmarkCloth,'shown');
     h.api.update(near,1100);assert.equal(cloths(h),1);

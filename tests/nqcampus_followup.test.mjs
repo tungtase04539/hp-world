@@ -20,35 +20,28 @@ if(process.env.NQCAMPUS_FU_CHILD!=='1'){
     const ray=new T.Ray(new T.Vector3(p.x,built.k.F.y0+origin[1],p.z),new T.Vector3(...direction).normalize());
     return probe.triangles(built,feature).some(t=>ray.intersectTriangle(...t.map(p=>new T.Vector3(...p)),false,new T.Vector3()));
   };
-  test('N083 corrugated shed presents its long edge across the unchanged rear view',()=>{
-    const shed=probe.bounds(built,probe.featureOf(built,'shed')[0]);
-    const width=shed.max[0]-shed.min[0],depth=shed.max[2]-shed.min[2];
-    assert.ok(width>=7&&width>2.5*depth,JSON.stringify({width,depth}));
-    const arcade=probe.bounds(built,probe.featureOf(built,'inward').find(f=>f.id==='west'));
-    assert.ok(arcade.min[0]-shed.max[0]>=2,'keep the same two-metre rear arcade clearance');
+  test('N083 fixed 38 m shed retains the required D8 rear strip',async()=>{
+    const P=built.info.layout.footprints.N1,edges=P.map((p,i)=>Math.hypot(p[0]-P[(i+1)%4][0],p[1]-P[(i+1)%4][1]));assert.ok(Math.max(...edges)>38&&Math.min(...edges)>=2.9);
+    const {distance}=await import('../tools/qa/nqcampus/layout_probe.mjs');const D=built.info.layout.footprints.D8;const clearance=Math.min(...[D[2],D[3]].map(p=>distance(p,P[2],P[3])));assert.ok(clearance>=4,'D8 back to fixed N1 front '+clearance);
   });
-  test('N081 drum sits in the mid-landing alcove; stair undersides and back wall are rendered',()=>{
-    const drum=probe.featureOf(built,'drum')[0],box=probe.bounds(built,drum),shell=probe.featureOf(built,'stair-shell')[0];
-    assert.ok(box.min[2]>=11.9&&box.max[2]<=13.5,'drum stands under the landing, behind the flight');
-    assert.ok(hit(shell,[drum.u,1.6,drum.v],[0,1,0]),'closed landing underside above the drum');
-    assert.ok(hit(shell,[56.8,1,15.5],[0,1,0]),'first flight has a real soffit');
-    assert.ok(hit(shell,[58.9,1,16.5],[0,1,0]),'return flight has a real soffit');
-    const a=built.site.toWorld(58.2,11.9),b=built.site.toWorld(58.2,12.6);
-    assert.ok(hit(shell,[58.2,1.2,12.6],[a.x-b.x,0,a.z-b.z]),'rendered alcove rear wall');
-    assert.equal(probe.featureOf(built,'drum').length,1);
+
+  test('N081 drum remains free beside three enclosed, walkable stair flights',()=>{
+    const drum=probe.featureOf(built,'drum')[0];assert.equal(probe.featureOf(built,'drum').length,1);assert.ok(probe.triangles(built,drum).length>10);
+    for(const id of ['S2','S8','S9']){const shell=built.info.campus.features.find(f=>f.id===id+'_shell');assert.ok(shell&&probe.triangles(built,shell).length>=12);for(const flight of built.info.campus.stairs.filter(s=>s.id.startsWith(id+'_'))){const p=flight.poly.reduce((a,p)=>a.map((v,i)=>v+p[i]/4),[0,0]),origin=new T.Vector3(p[0],2+(flight.y0+flight.y1)/2-.4,p[1]),ray=new T.Ray(origin,new T.Vector3(0,1,0));assert.ok(probe.triangles(built,shell).some(t=>ray.intersectTriangle(...t.map(p=>new T.Vector3(...p)),false,new T.Vector3())),'real stair soffit '+flight.id);}}
     probe.accessGate(built);
   });
+
   test('upper bays have shaded cream soffits; the compact clock render has no fine stucco grain',()=>{
     assert.ok(materials.CAMPUS_COLOURS.soffit,'upper bays need a shaded cream swatch');
     const uv=materials.campusColourUV('soffit');
-    for(const f of probe.featureOf(built,'inward').filter(f=>f.id!=='north')){
+    for(const f of probe.featureOf(built,'inward').filter(f=>f.id!=='D6')){
       const hasSoffit=f.ranges.some(r=>{
         const b=built.buffers.get(r.key);
         return r.key==='sign_thptnq|core'&&b.i.slice(r.start,r.start+r.count).some(i=>Math.abs(b.u[i*2]-uv[0])<1e-8&&Math.abs(b.u[i*2+1]-uv[1])<1e-8&&b.n[i*3+1]<-.9);
       });assert.ok(hasSoffit,f.id+' upper shaded cream underside');
     }
     const clock=probe.featureOf(built,'clock')[0],box=probe.bounds(built,clock);
-    assert.ok(box.max[0]-box.min[0]<=5.2,'small clock gable in the frozen close view');
+    assert.ok(box.max[0]-box.min[0]<=6.1,'small clock gable in the frozen close view');
     assert.ok(!clock.ranges.some(r=>r.key.startsWith('stucco|')),'campus render uses constant atlas texels; shared street stucco stays independent');
   });
   test('street artwork stays byte-for-byte authored; campus paint cannot touch its texels',()=>{
