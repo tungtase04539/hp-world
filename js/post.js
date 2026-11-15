@@ -162,15 +162,30 @@ const TEX0 = /* glsl */`
 #define HP_TEX0(t, uv) texture2D(t, uv)
 #endif
 `;
+// AO_FS / AO_DYN_FS — chú thích tiếng Việt để NGOÀI literal GLSL: ratchet i18n (`tools/check_i18n_js.mjs --ci`) khoá
+// mỗi literal có chữ Việt theo sha256 CẢ literal ⇒ sửa shader mà literal còn chữ Việt = "finding mới", hỏng CI. Trong
+// literal chỉ để chú thích ASCII.
+// - uProjScale = (P[0][0], P[1][1]) · 0.5 → đổi bán kính m → uv.
+// - bayer2/bayer4: Bayer 4×4 (16 mức) không cần phép bit (GLSL ES 1.0).
+// - uv0 (hotfix phát hành 1, 15/11/2026): AO chạy NỬA phân giải ⇒ tâm pixel AO (vUv) nằm đúng GÓC 4 texel depth
+//   full-res: đọc NEAREST ở đó là "hoà". GPU Apple (ANGLE Metal) phá hoà theo làm tròn float (đổi theo luỹ thừa 2 của
+//   uv) ⇒ P và Pt/Pb có thể đọc CÙNG 1 texel (dz=0), luật "hiệu nhỏ hơn" chọn đúng cặp đó ⇒ pháp tuyến ngả về camera ⇒
+//   AO giả: dải tối ngang 32–75 px đáy màn hình + sọc ngang ở tán cây nửa trên (đo trên Mac M5 Ultra; D3D11 phá hoà
+//   nhất quán nên không lộ). Neo về TÂM texel (floor(x − 0,5) + 0,5: điểm cắt cách mọi kết quả làm tròn ½ texel) và
+//   dùng uv0 cho MỌI lần đọc depth/vị trí trong main() — hợp đồng ở tests/gfx_ao_texel_tie.test.mjs.
+// - pháp tuyến từ depth: mỗi trục lấy hiệu NHỎ hơn trong 2 phía (không lấy qua mép vật).
+// - uMaxPx: trần bán kính màn hình (cache + dải tiếp xúc tường gần).
+// - rot: xoay mẫu theo Bayer 4×4 (theo pixel nửa phân giải) — mờ hộp 4×4 phía sau khử nhiễu ĐÚNG chu kỳ; mẫu xoắn ốc
+//   ~2,6 vòng.
 const AO_FS = /* glsl */`${TEX0}
   uniform sampler2D tDepth;
   uniform vec2 uFullTexel;
   uniform mat4 uProjInv;
-  uniform vec2 uProjScale;      // (P[0][0], P[1][1]) · 0.5 → bán kính m → uv
+  uniform vec2 uProjScale;      // (P[0][0], P[1][1]) * 0.5: radius m -> uv
   uniform float uIsOrtho;
   uniform float uRadius, uBias, uBiasZ, uIntensity, uMaxPx;
   varying vec2 vUv;
-  // Bayer 4×4 (16 mức) không cần phép bit (GLSL ES 1.0)
+  // Bayer 4x4 (16 levels), no bit ops (GLSL ES 1.0)
   float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
   float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
   vec3 viewPos(vec2 uv, float d) {
@@ -179,12 +194,15 @@ const AO_FS = /* glsl */`${TEX0}
   }
   vec3 posAt(vec2 uv) { return viewPos(uv, HP_TEX0(tDepth, uv).x); }
   void main() {
-    float d = texture2D(tDepth, vUv).x;
+    // half-res centre vUv sits on a corner of 4 full-res depth texels (NEAREST tie, GPU-dependent): snap to a texel
+    // centre and use uv0 for EVERY depth/position read below (see the JS comment above AO_FS)
+    vec2 uv0 = (floor(vUv / uFullTexel - 0.5) + 0.5) * uFullTexel;
+    float d = texture2D(tDepth, uv0).x;
     if (d >= 0.99999) { gl_FragColor = vec4(1.0, 1e4, 0.0, 1.0); return; }
-    vec3 P = viewPos(vUv, d);
-    // pháp tuyến từ depth: mỗi trục lấy hiệu NHỎ hơn trong 2 phía (không lấy qua mép vật)
-    vec3 Pr = posAt(vUv + vec2(uFullTexel.x, 0.0)), Pl = posAt(vUv - vec2(uFullTexel.x, 0.0));
-    vec3 Pt = posAt(vUv + vec2(0.0, uFullTexel.y)), Pb = posAt(vUv - vec2(0.0, uFullTexel.y));
+    vec3 P = viewPos(uv0, d);
+    // normal from depth: per axis take the smaller one-sided difference (never across an object edge)
+    vec3 Pr = posAt(uv0 + vec2(uFullTexel.x, 0.0)), Pl = posAt(uv0 - vec2(uFullTexel.x, 0.0));
+    vec3 Pt = posAt(uv0 + vec2(0.0, uFullTexel.y)), Pb = posAt(uv0 - vec2(0.0, uFullTexel.y));
     vec3 dx = abs(Pr.z - P.z) < abs(P.z - Pl.z) ? Pr - P : P - Pl;
     vec3 dy = abs(Pt.z - P.z) < abs(P.z - Pb.z) ? Pt - P : P - Pb;
     vec3 N = normalize(cross(dx, dy));
@@ -192,17 +210,17 @@ const AO_FS = /* glsl */`${TEX0}
     vec2 rUV = uRadius * uProjScale / (uIsOrtho > 0.5 ? 1.0 : max(z, 0.1));
     float rPx = rUV.y / uFullTexel.y;
     if (rPx < 1.5) { gl_FragColor = vec4(1.0, z, 0.0, 1.0); return; }
-    rUV *= min(1.0, uMaxPx / rPx);                     // trần bán kính màn hình (cache + dải tiếp xúc tường gần)
-    // xoay mẫu theo Bayer 4×4 (theo pixel nửa phân giải) — mờ hộp 4×4 phía sau khử nhiễu ĐÚNG chu kỳ
+    rUV *= min(1.0, uMaxPx / rPx);                     // screen-radius cap
+    // Bayer 4x4 rotation per half-res pixel; the 4x4 box blur after this removes exactly that period
     float rot = bayer4(gl_FragCoord.xy) * 6.2831853;
     float bias = uBias * (1.0 + z * uBiasZ);
     float R2 = uRadius * uRadius;
     float sum = 0.0;
     for (int i = 0; i < AO_SAMPLES; i++) {
       float a = (float(i) + 0.5) / float(AO_SAMPLES);
-      float ang = a * 6.2831853 * 2.62 + rot;          // xoắn ốc ~2,6 vòng
+      float ang = a * 6.2831853 * 2.62 + rot;          // spiral ~2.6 turns
       vec2 o = vec2(cos(ang), sin(ang)) * (a * 0.85 + 0.15) * rUV;
-      vec3 Q = posAt(vUv + o);
+      vec3 Q = posAt(uv0 + o);
       vec3 v = Q - P;
       float vv = dot(v, v), vn = dot(v, N);
       float f = max(R2 - vv, 0.0);
@@ -286,15 +304,16 @@ const DYN_UV = /* glsl */`
   vec2 hpSceneUV(vec2 uv) { return clamp(uv * uUvScale, uPoolTexel * 0.5, uUvScale - uPoolTexel * 0.5); }
   vec2 hpAoUV(vec2 uv) { return clamp(uv * uAoUvScale, uAoPoolTexel * 0.5, uAoUvScale - uAoPoolTexel * 0.5); }
 `;
+// AO_DYN_FS = AO_FS trên vùng chiếm của pool gfx2 (hpSceneUV); chú thích (kể cả neo uv0) xem trên AO_FS — giữ literal ASCII.
 const AO_DYN_FS = /* glsl */`${DYN_UV}${TEX0}
   uniform sampler2D tDepth;
   uniform vec2 uFullTexel;
   uniform mat4 uProjInv;
-  uniform vec2 uProjScale;      // (P[0][0], P[1][1]) · 0.5 → bán kính m → uv
+  uniform vec2 uProjScale;      // (P[0][0], P[1][1]) * 0.5: radius m -> uv
   uniform float uIsOrtho;
   uniform float uRadius, uBias, uBiasZ, uIntensity, uMaxPx;
   varying vec2 vUv;
-  // Bayer 4×4 (16 mức) không cần phép bit (GLSL ES 1.0)
+  // Bayer 4x4 (16 levels), no bit ops (GLSL ES 1.0)
   float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
   float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
   vec3 viewPos(vec2 uv, float d) {
@@ -303,12 +322,14 @@ const AO_DYN_FS = /* glsl */`${DYN_UV}${TEX0}
   }
   vec3 posAt(vec2 uv) { return viewPos(uv, HP_TEX0(tDepth, hpSceneUV(uv)).x); }
   void main() {
-    float d = texture2D(tDepth, hpSceneUV(vUv)).x;
+    // snap the half-res centre to a full-res depth texel centre (NEAREST tie on texel corners) - see AO_FS
+    vec2 uv0 = (floor(vUv / uFullTexel - 0.5) + 0.5) * uFullTexel;
+    float d = texture2D(tDepth, hpSceneUV(uv0)).x;
     if (d >= 0.99999) { gl_FragColor = vec4(1.0, 1e4, 0.0, 1.0); return; }
-    vec3 P = viewPos(vUv, d);
-    // pháp tuyến từ depth: mỗi trục lấy hiệu NHỎ hơn trong 2 phía (không lấy qua mép vật)
-    vec3 Pr = posAt(vUv + vec2(uFullTexel.x, 0.0)), Pl = posAt(vUv - vec2(uFullTexel.x, 0.0));
-    vec3 Pt = posAt(vUv + vec2(0.0, uFullTexel.y)), Pb = posAt(vUv - vec2(0.0, uFullTexel.y));
+    vec3 P = viewPos(uv0, d);
+    // normal from depth: per axis take the smaller one-sided difference (never across an object edge)
+    vec3 Pr = posAt(uv0 + vec2(uFullTexel.x, 0.0)), Pl = posAt(uv0 - vec2(uFullTexel.x, 0.0));
+    vec3 Pt = posAt(uv0 + vec2(0.0, uFullTexel.y)), Pb = posAt(uv0 - vec2(0.0, uFullTexel.y));
     vec3 dx = abs(Pr.z - P.z) < abs(P.z - Pl.z) ? Pr - P : P - Pl;
     vec3 dy = abs(Pt.z - P.z) < abs(P.z - Pb.z) ? Pt - P : P - Pb;
     vec3 N = normalize(cross(dx, dy));
@@ -316,17 +337,17 @@ const AO_DYN_FS = /* glsl */`${DYN_UV}${TEX0}
     vec2 rUV = uRadius * uProjScale / (uIsOrtho > 0.5 ? 1.0 : max(z, 0.1));
     float rPx = rUV.y / uFullTexel.y;
     if (rPx < 1.5) { gl_FragColor = vec4(1.0, z, 0.0, 1.0); return; }
-    rUV *= min(1.0, uMaxPx / rPx);                     // trần bán kính màn hình (cache + dải tiếp xúc tường gần)
-    // xoay mẫu theo Bayer 4×4 (theo pixel nửa phân giải) — mờ hộp 4×4 phía sau khử nhiễu ĐÚNG chu kỳ
+    rUV *= min(1.0, uMaxPx / rPx);                     // screen-radius cap
+    // Bayer 4x4 rotation per half-res pixel; the 4x4 box blur after this removes exactly that period
     float rot = bayer4(gl_FragCoord.xy) * 6.2831853;
     float bias = uBias * (1.0 + z * uBiasZ);
     float R2 = uRadius * uRadius;
     float sum = 0.0;
     for (int i = 0; i < AO_SAMPLES; i++) {
       float a = (float(i) + 0.5) / float(AO_SAMPLES);
-      float ang = a * 6.2831853 * 2.62 + rot;          // xoắn ốc ~2,6 vòng
+      float ang = a * 6.2831853 * 2.62 + rot;          // spiral ~2.6 turns
       vec2 o = vec2(cos(ang), sin(ang)) * (a * 0.85 + 0.15) * rUV;
-      vec3 Q = posAt(vUv + o);
+      vec3 Q = posAt(uv0 + o);
       vec3 v = Q - P;
       float vv = dot(v, v), vn = dot(v, N);
       float f = max(R2 - vv, 0.0);

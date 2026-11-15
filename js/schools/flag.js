@@ -1,6 +1,6 @@
 import { SCHOOLS } from './data.js';
 
-export const SCHOOLS_DEFAULT = false;
+export const SCHOOLS_DEFAULT = true;
 
 export function schoolsEnabled(search = '') {
   try {

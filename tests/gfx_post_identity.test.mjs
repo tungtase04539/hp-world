@@ -8,8 +8,11 @@ import { Scene, PerspectiveCamera } from 'three';
 test('SceneAOPass without dynres pins the base fragment sources and uniform keys', () => {
   const p=new SceneAOPass(new Scene(),new PerspectiveCamera());
   // Measured on flattened noibo fb94130 before any post.js edit.
+  // aoMat re-pinned 15/11/2026 (hotfix rel1 screen-edges): AO_FS now snaps its half-res centre to a full-res depth
+  // texel centre (was 573724fe…, see tests/gfx_ao_texel_tie.test.mjs) and keeps only ASCII comments inside the GLSL
+  // literal (Vietnamese notes moved above AO_FS for the i18n ratchet); the other three sources are unchanged.
   const rows={
-    aoMat:['573724fe7d7b7b7fdf4fcbb38dfb6f193eda2ef8a52965c47be035f1b407686c',['tDepth','uFullTexel','uProjInv','uProjScale','uIsOrtho','uRadius','uBias','uBiasZ','uIntensity','uMaxPx']],
+    aoMat:['bc0498d103e5643ddc4adb8f4ad000a542d1b74acdfafa92600b25873c1833dd',['tDepth','uFullTexel','uProjInv','uProjScale','uIsOrtho','uRadius','uBias','uBiasZ','uIntensity','uMaxPx']],
     blurMat:['fe711673d7e257799f8d6c4b3cba1deeea4265c2ba64dfa02d5a4b685f0389e9',['tAO','uTexel','uShift']],
     compMat:['7134129271cd18ca7b8f35a9b076998075d12417b6d485661d5e08565359ff12',['tColor','tAO','tDepth','uHalfTexel','uFullTexel','uProjInv','uStrength','uFadeStart','uFadeEnd','uDebug']],
     copyMat:['1a9c10b06edf975f2cb7f51803509e7af50b644c7ec9127bbba27dcf7984bac0',['tColor']],

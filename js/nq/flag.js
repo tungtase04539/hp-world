@@ -1,4 +1,4 @@
-export const NQ_DEFAULT = false;
+export const NQ_DEFAULT = true;
 export const NQ_SYNC_DEFAULT = false;
 
 function value(search, key, fallback) {

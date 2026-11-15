@@ -7,7 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { validatePack, validateIndex, validateUniqueness, defaultsFor, ARCHETYPES } from '../../js/schoolpack/schema.js';
 import { STORAGE_KEYS, CELL_IDS, NQ_EVENT, validateCell } from '../../js/nq/contract.js';
 import { POLY, SITE } from '../../js/nq/site.js';
-import { NQ_DEFAULT, NQ_SYNC_DEFAULT, nqEnabled, nqSyncEnabled } from '../../js/nq/flag.js';
+import { nqEnabled, nqSyncEnabled } from '../../js/nq/flag.js';
 import * as identity from '../../js/nq/role/identity.js';
 import { checkBoardText } from '../../js/nq/board/rules.js';
 import { listsVersion } from '../../js/shared/textfilter.js';
@@ -341,8 +341,10 @@ function checkLegacy(pack, file, tables, add, read) {
   equal(l.qaApiKey, 'nq', '/legacy/qaApiKey');
   const teachers = tables.get(pack.teachers?.json);
   if (Array.isArray(teachers?.teachers)) equal(l.teacherIds, teachers.teachers.map(t => t.id), '/legacy/teacherIds');
-  equal(l.flag?.default, NQ_DEFAULT, '/legacy/flag/default');
-  equal(l.flag?.syncDefault, NQ_SYNC_DEFAULT, '/legacy/flag/syncDefault');
+  // legacy.flag.default/syncDefault are HISTORICAL facts (pre-release defaults, frozen false — tests/schoolpack/sp_nq_drift.test.mjs);
+  // the live NQ_DEFAULT may be flipped by the release commit, so do not mirror it here.
+  equal(l.flag?.default, false, '/legacy/flag/default');
+  equal(l.flag?.syncDefault, false, '/legacy/flag/syncDefault');
   if (!nqEnabled('?' + l.flag?.param + '=1') || nqEnabled('?' + l.flag?.param + '=0')) add(file, '/legacy/flag/param', 'legacy_drift');
   if (!nqSyncEnabled('?' + l.flag?.param + '=1&' + l.flag?.syncParam + '=1')
       || nqSyncEnabled('?' + l.flag?.param + '=1&' + l.flag?.syncParam + '=0')) add(file, '/legacy/flag/syncParam', 'legacy_drift');
