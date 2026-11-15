@@ -2,11 +2,15 @@ await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {nativeProbe}=await import('./fixtures/gfx2fixb/native.mjs');
+// CI checks the same GLSL on software; native acceptance opts in.
+const native=process.env.GFX2FIXB_NATIVE==='1';
 
 test('GFX2FIXbR C3 fog uses terrain regional water surface in T3 and T1 GLSL',{timeout:1320000},async()=>{
- const probe=await nativeProbe({visit:async({page})=>page.evaluate(async()=>{
+ const probe=await nativeProbe({native,visit:async({page})=>page.evaluate(async()=>{
   const {regionalProbe}=await import('/tests/fixtures/gfx2fixb/regional_probe.js');return regionalProbe(gfx2fixb.renderer);
  })});
+ console.log('GFX2FIXbR regional backend='+probe.backend+' renderer='+probe.identity.renderer);
+ assert.equal(probe.backend,native?'native':'swiftshader');
  assert.deepEqual(probe.errors,[]);
  for(const r of probe.result){
   assert.ok(Math.abs(r.shaderDatum-r.expectedDatum)<.005,JSON.stringify(r));
