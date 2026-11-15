@@ -186,7 +186,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
       for(const p of c.plan.roadLamps)assert.ok(Math.max(...partVertices(c,p.id).map(v=>v.p[1]))>9,'road lamp taller than globe post');
       checkBicycle(partVertices(c,'paint_bicycle'));assert.ok(partVertices(c,'paint_arrow').length>=7);
       for(const mark of c.plan.markings){assert.ok(mark.direction[1]>.99,'existing southbound lane direction');for(const v of partVertices(c,'paint_'+mark.id))assert.ok(roadDistance([v.p[0],v.p[2]],c.map.ROADS_DT.find(r=>r.id===1006038361).pts)<=2.75);}
-      let lights=0;c.scene.traverse(o=>{if(o.isLight)lights++;});assert.equal(lights,0);assert.equal(c.world.facadeMats.length,0,'no new night-light or text material');
+      let lights=0;c.scene.traverse(o=>{if(o.isLight)lights++;});assert.equal(lights,0);assert.deepEqual(c.world.facadeMats,[c.pend.builders[0].custom.get('hoanbien_brick').m],'ART 6(c): only brick uses the existing day/night material controller');
     });
     test('every bay and both approaches have terrace support and .35m capsule clearance',async()=>{const c=requirePromenade(await fixture());console.log('HOANBIEN_WALK samples='+checkWalk(c));});
   }

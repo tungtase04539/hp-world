@@ -1,3 +1,9 @@
+## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
+
+- Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.
+- UV lathe theo chu vi trung bình từng band làm albedo cây đổi scale theo latitude. Chiếu không gian cố định tránh seam/vệt texture; shadowSide BackSide chỉ đổi phía cast, không loại được sọc bóng lan can nhận trên tán. Phải kiểm Metal và không coi là đã giải quyết quyền castShadow deferred.
+- Globe có thể dùng một vùng UV/emissiveMap trong bucket weather để giữ sáu calls. Tắt mip riêng của mask phát sáng để mip thô không làm cọc gỗ sáng lốm đốm. Brick dùng albedo đêm riêng qua facadeMats sẵn có: membership được worker/cache serialize, không cần callback riêng hoặc shader không thể hydrate. Luôn đối chiếu ảnh ngày để tránh floor đêm làm bạc màu brick ban ngày.
+- Không freeze fit trụ lặp chỉ vì residual thấp. Gate kiểm ít nhất ba trụ, mốc độc lập đã xác minh, FOV <75°, eye trên paving 1,5–6 m và RMS <8 px; roll phải dùng giống nhau trong fit, mask và capture. Chi tiết/giới hạn: docs/HOANBIENFFUFU_REPORT.md.
 ## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
 
 - `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.
