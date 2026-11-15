@@ -215,12 +215,26 @@ test('RGCLEAN3d census accepts shrinkage but rejects added, changed and duplicat
 test('RGCLEAN3d checker, authority, manifest, flags, registered table and every baseline remain dispatch bytes',()=>{
  const protectedPaths=new Set(['tools/build_pages.mjs','tools/source_text_context.mjs','tools/pre_c2c_content.mjs','js/shared/ui_text.js','tools/pages_manifest.json','js/nq/flag.js','js/schools/flag.js','js/v2/flag.js','content/v2/ui/nametags.json','tests/v2/v2def_flag.test.mjs',...git('ls-tree','-r','--name-only',BASE).trim().split('\n').filter(p=>/baseline/i.test(p))]);
  const hash=s=>createHash('sha256').update(s).digest('hex');
- // Task 5 requires shipping this already-imported table. Subtract only its exact
- // reviewed include; every other manifest byte and every other guard stays pinned.
+ // Subtract only the reviewed school include and CVHKHU2's exact sign-table
+ // include (owner commit 3edab3624); every other byte and guard stays pinned.
  const schoolInclude=/    \{\n      "glob": "content\/lm\/thcsnq_signs\.json",\n      "why": "[^"\n]+"\n    \},\n/g; // glob pinned, why text owned by RGFIXTHCS
+ const culturalInclude=/    \{\n      "glob": "content\/lm\/cvhkhu2_signs\.json",\n      "why": "Viet Tiep cultural-arch sign copy, imported by js\/lm\/viettiep\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "assets\/facades\/manifest\.json")/g; // exact owner row and position, 3edab3624
  for(const path of protectedPaths){
   let current=fs.readFileSync(new URL(path,root));
-  if(path==='tools/pages_manifest.json'){current=String(current);assert.equal((current.match(schoolInclude)||[]).length,1,'exactly one reviewed school include');current=current.replace(schoolInclude,'');}
+  if(path==='tools/pages_manifest.json'){
+   current=String(current);
+   for(const include of [schoolInclude,culturalInclude]){
+    assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
+   }
+  }
+  // Release-1 owner commit 1995c3693 changes only these two defaults.
+  if(path==='js/nq/flag.js'||path==='js/schools/flag.js'){
+   const name=path==='js/nq/flag.js'?'NQ_DEFAULT':'SCHOOLS_DEFAULT';
+   current=String(current);
+   const declaration='export const '+name+' = true;';
+   assert.match(current,new RegExp('^'+declaration+'$','m'));
+   current=current.replace(declaration,'export const '+name+' = false;');
+  }
   assert.equal(hash(current),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
  }
 });
