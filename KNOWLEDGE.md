@@ -3,6 +3,10 @@
 - Pinned base `d2a77cf7` already passes RGCLEAN3hF after CIFIX109; retain its twelve cases per tier and immutable historical THCS caller. Current Ngô Quyền sign authority/JSON coverage remains in `rgclean2bfu_oracles`; the live generic wrapper is Trần Phú.
 - Replay both cold/cached wrapper calls with their actual context/options, and assert the independent legacy API still receives raw text before capturing the UiText candidate. Observe the named `signMaterial` function before its cache lookup; keep all paint, geometry, cache and RNG receipts unchanged.
 - `tests/pages/rgclean2bfufu_replay.test.mjs` executes the original gate and rejects context-dependent wrapper title/subtitle/wing drift plus altered receipts. Its exact bytes fail four cases on the pinned base oracle in plain/preload modes. Evidence/report: `jobs-out/RGCLEAN2bFUFU2/RGCLEAN2bFUFU2_REPORT.md` on the Mac host.
+## 2026-11-15 CIFIX111 — kiểm lại RGCLEAN3c sau CIFIX98
+
+- Đúng lệnh CI trên base `d2a77cf7` đã đạt 6/6: CIFIX98 sửa ledger sibling, RGCLEAN2bFU trừ bốn occurrence facade, CIFIX102 bỏ literal metadata `thcsnq.signText`. Lỗi lịch sử `5 !== 4` không chứng minh oracle hiện tại còn sai; chạy lại trước, giữ nguyên test/runtime đã xanh.
+- Census phải bắt cả finding mới ở source không có trong ledger dispatch. Regression CIFIX111 chạy nguyên callback census với checker/provider thật, rồi khôi phục riêng từng pass shadow/gold Bưu điện và chèn metadata trường ngoài tên địa danh đã duyệt để chứng minh không lọt hàng mới. Tên trường chính xác đã được RGCLEAN2bFU đăng ký public-place; không đòi checker từ chối lại tên đó. Base đã xanh thì đối chứng đỏ trên oracle lịch sử phải được ghi riêng, không gọi là fails-on-base dispatch. Xem `docs/CIFIX111_REPORT.md`.
 
 ## 2026-11-15 CIFIX110 — bloom GFX2FIXc trong CI không có GPU
 
