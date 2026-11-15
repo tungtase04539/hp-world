@@ -1,3 +1,8 @@
+## 2026-11-15 CIFIX112 — oracle sau đăng ký tên trường và thêm control
+
+- RGFIXTHCS đăng ký chính xác tên công cộng `TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN` qua `LANDMARK_SIGNS`; release gate chủ đích chấp nhận literal ấy. Negative control metadata phải dùng tên chưa đăng ký, đồng thời kiểm tên đã đăng ký vẫn được nhận. Không gỡ registry hoặc sửa checker để giữ kỳ vọng trước đăng ký; metadata production vẫn lấy từ `uiPlain(contentText(COPY, 'full'))`.
+- RGCLEAN2bFU đã sửa guard manifest để cho phép đúng include bảng biển, rồi thêm control thứ sáu chống thiếu/trùng/đổi include và drift byte khác. CIFIX104 cần ghim 6 tests/6 pass thay 5, giữ heap 256 MiB, timeout, output bound và zero fail/cancel/skip.
+- CIFIX70 đã xanh trên base ghim `d2a77cf7`; không sửa. Regression CIFIX112 replay callback assertion thật với checker/child thật và đối chứng kết quả hỏng; tự nạp register đầu tệp, đỏ trên base cả plain/preload. Bằng chứng ngoại lệ oracle và kết quả kiểm tra ở `docs/CIFIX112_REPORT.md`.
 ## 2026-11-15 CIFIX114 — số ca của gate bộ nhớ RGCLEAN3dFU
 
 - Trên base ghim `d2a77cf7`, `rgclean3dfu_oracles` đã xanh 6/6: RGCLEAN2bFU cho phép đúng include JSON trường đã duyệt trước khi so byte manifest lịch sử; commit `ce54bdbce` cho phép phần mô tả `why` do RGFIXTHCS sở hữu. Không sửa lại tệp đã xanh hoặc khôi phục manifest cũ.
