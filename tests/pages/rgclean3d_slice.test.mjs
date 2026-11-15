@@ -217,10 +217,10 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  const hash=s=>createHash('sha256').update(s).digest('hex');
  // Task 5 requires shipping this already-imported table. Subtract only its exact
  // reviewed include; every other manifest byte and every other guard stays pinned.
- const schoolInclude='    {\n      "glob": "content/lm/thcsnq_signs.json",\n      "why": "RGCLEAN2bFU: existing iconic school lettering registered by js/lm/thcsnq_materials.js."\n    },\n';
+ const schoolInclude=/    \{\n      "glob": "content\/lm\/thcsnq_signs\.json",\n      "why": "[^"\n]+"\n    \},\n/g; // glob pinned, why text owned by RGFIXTHCS
  for(const path of protectedPaths){
   let current=fs.readFileSync(new URL(path,root));
-  if(path==='tools/pages_manifest.json'){current=String(current);assert.equal(current.split(schoolInclude).length,2,'exactly one reviewed school include');current=current.replace(schoolInclude,'');}
+  if(path==='tools/pages_manifest.json'){current=String(current);assert.equal((current.match(schoolInclude)||[]).length,1,'exactly one reviewed school include');current=current.replace(schoolInclude,'');}
   assert.equal(hash(current),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
  }
 });

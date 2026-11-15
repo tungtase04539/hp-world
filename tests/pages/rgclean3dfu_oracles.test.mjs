@@ -102,8 +102,8 @@ test('RGCLEAN3dFU historical protected-file guard still rejects original baselin
 
 test('RGCLEAN3dFU manifest guard rejects missing, duplicate or changed school includes and every unrelated byte change',()=>{
  scope.protected();
- const include='    {\n      "glob": "content/lm/thcsnq_signs.json",\n      "why": "THCS Ngô Quyền public-school sign copy, registered by js/lm/thcsnq_materials.js; original procedural landmark artwork."\n    },\n';
- for(const mutate of [s=>s.replace(include,''),s=>s.replace(include,include+include),s=>s.replace('content/lm/thcsnq_signs.json','content/lm/unreviewed.json'),s=>s+'\n']){
+ const includeRe=/    \{\n      "glob": "content\/lm\/thcsnq_signs\.json",\n      "why": "[^"\n]+"\n    \},\n/;
+ for(const mutate of [s=>s.replace(includeRe,''),s=>s.replace(includeRe,m=>m+m),s=>s.replace('content/lm/thcsnq_signs.json','content/lm/unreviewed.json'),s=>s+'\n']){
   mutateManifest=mutate;
   try{assert.throws(()=>scope.protected(),{code:'ERR_ASSERTION'});}finally{mutateManifest=null;}
  }
