@@ -5,7 +5,7 @@
     "1": {
       "outsideTrees": {
         "count": 7346,
-        "hash": "efc6ffb10ee7512afeb39734cf797c6c819b10a0298213e37c7609f7a4496a6a"
+        "hash": "bd06ebfabc3edbf32992ea9cb2b4e54ace31defab0f8e6f0f3190f93b971ff9a"
       },
       "vegetation": {
         "trees": 8499,
@@ -56,7 +56,7 @@
     "3": {
       "outsideTrees": {
         "count": 7346,
-        "hash": "1437af5c5976bc121d8d2dd689e32f139e1f029c9a4929915fbb39504ab42f1e"
+        "hash": "aa9e71c02851381a1218834911665d21e53bfc49545e3108c32b47a41d5b6ce3"
       },
       "vegetation": {
         "trees": 8499,
@@ -105,5 +105,5 @@
       }
     }
   },
-  "outsideTreesNote": "15/11 gộp noibo: +4 cây ngoài lô do thptnq_campus (noibo), count 7342->7346; băm lấy lại từ census sau gộp"
+  "outsideTreesNote": "CIFIX105: 7342 historical records/order unchanged, plus exactly four approved thptnq_campus trees. T1/T3 full-record hashes verified identical with CENTRALSTRIP world edits removed; see docs/CIFIX105_REPORT.md. Historical cost/traffic/palm caps remain unchanged."
 }
