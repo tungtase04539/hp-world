@@ -1,7 +1,36 @@
+## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
+
+- Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.
+- UV lathe theo chu vi trung bình từng band làm albedo cây đổi scale theo latitude. Chiếu không gian cố định tránh seam/vệt texture; shadowSide BackSide chỉ đổi phía cast, không loại được sọc bóng lan can nhận trên tán. Phải kiểm Metal và không coi là đã giải quyết quyền castShadow deferred.
+- Globe có thể dùng một vùng UV/emissiveMap trong bucket weather để giữ sáu calls. Tắt mip riêng của mask phát sáng để mip thô không làm cọc gỗ sáng lốm đốm. Brick dùng albedo đêm riêng qua facadeMats sẵn có: membership được worker/cache serialize, không cần callback riêng hoặc shader không thể hydrate. Luôn đối chiếu ảnh ngày để tránh floor đêm làm bạc màu brick ban ngày.
+- Không freeze fit trụ lặp chỉ vì residual thấp. Gate kiểm ít nhất ba trụ, mốc độc lập đã xác minh, FOV <75°, eye trên paving 1,5–6 m và RMS <8 px; roll phải dùng giống nhau trong fit, mask và capture. Chi tiết/giới hạn: docs/HOANBIENFFUFU_REPORT.md.
+## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
+
+- `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.
+- Lỗi CI là assertion native áp lên container không có GPU, không phải hồi quy GLSL: base ghim vẫn đỏ `native GPU required` với browser thật/SwiftShader. Mỗi ca nay ghi backend + renderer thật; thiếu identity hoặc backend sai đều hỏng. Không đổi shader, ngưỡng pixel, cap sampler hay kỳ vọng coverage.
+- Regression `tests/gfx_cifix96_draw_backend.test.mjs` chạy callback/assertion test thật qua browser/lease boundary giả để kiểm Linux/Mac, bốn ca, port0/cleanup, native opt-in và các đối chứng GL/canopy/restore/LOD xấu. Tự nạp register đầu tệp; đỏ trên base ở assertion native, xanh plain/preload sau sửa. Xem `docs/CIFIX96_REPORT.md`.
+## 2026-11-15 CIFIX99 — RGCLEAN3g đã xanh trước dispatch
+
+- Oracle RGCLEAN3g đóng băng toàn bộ diagnostic ở dispatch từng lát cắt; các merge RGCLEAN3c/d/e/f/i đã dọn tám hàng khác trước khi merge g. Đòi toàn bộ cây sau merge bằng snapshot cũ trừ đúng một hàng của g gây lỗi giả. Commit `fe3dd0fdc` đã sửa trước base CIFIX99; không khôi phục chữ thô để giữ diagnostic lịch sử.
+- Regression `tests/pages/cifix99_rgclean3g_oracle.test.mjs` gọi helper oracle hiện có với diagnostic của checker thật: chấp nhận các sibling đã sạch, vẫn từ chối hàng mới/đổi/dịch tọa độ/trùng quá số lần và cả fill/stroke thô của compound. Khi base đã xanh, phân biệt đối chứng đỏ trên oracle lịch sử với fails-on-base dispatch; giữ nguyên runtime/test đích. Xem `docs/CIFIX99_REPORT.md`.
+- I1e hỏng ở `/proc` trên Darwin có thể giữ fixture sống; worker và fixture cùng giữ FD `child.log`. Cleanup phải chọn leaf holder của FD, không chọn toàn bộ descendants của mọi holder; kiểm lại PID/start/ancestry/cwd trước từng signal.
+
+## 2026-11-15 HOANBIENFFU — nét lan can theo mét và chẩn đoán ảnh
+
+- Atlas lan can T1 dùng nét rộng 0,08 m, không suy DPR thành độ đọc: ở fov dọc 55°, khung cao 390 CSS px, độ sâu 8 m, nét đạt khoảng 3,7 CSS px trước DPR. Tắt mip alpha T1 để nét không bị trung bình mất; alphaToCoverage chỉ hỗ trợ khi render target có MSAA, vẫn phải xem ảnh thật ban ngày/21:00.
+- Tán cây giữ mặt dưới cắt phẳng, thêm vòng latitude và normal nội suy; một canvas albedo sáng có noise nội suy, tint đỉnh nhẹ và emissive cố định nhỏ dùng chung lá/cỏ, không thêm Light hoặc callback đêm. Tính đủ buffer/canvas/mip cho cả worker/cache/fallback; ngân sách Hồ An Biên giữ 14.000/5.000 tris, 6 calls.
+- `world.lmProc.built` kế thừa layout/planned qua prototype: QA phải chờ `Object.hasOwn(built, name)` và `Number.isFinite(built[name].tris)`, rồi đối chiếu count đúng revision/tier trước chụp. Truthiness có thể nhận plan trước khi mesh publish.
+- Fit cap/base của các trụ lặp có thể cho residual nhỏ nhưng nhầm số hiệu trụ. `cameras.json` ghi rõ association ước lượng; chỉ residual không chứng nhận phối cảnh, IoU hay scale. So silhouette và kích thước độc lập, giữ NO-GO nếu thiếu cổng ảnh. Xem `docs/HOANBIENFFU_REPORT.md`.
+
 ## 2026-11-15 RGCLEAN3kFU — giữ vị trí duyệt sau khi chuyển caption sang JSON
 
 - Oracle RG2 cho 14 nhãn Chợ Sắt phải giữ cả ánh xạ dòng nguồn lịch sử → khóa `market`/`points` đã duyệt; chỉ tìm đúng một chuỗi trong toàn bảng vẫn chấp nhận tráo hai caption. Giữ kiểm vi/en, số lượng, lớp, lý do và fresh-sign; census tiếp tục giữ cả rgclean3f/rgclean3d/rgclean3k.
 - `tests/pages/rgclean3kfu_audit.test.mjs` tự nạp register, chạy callback RG2 thật với 91 phép tráo, 70 biến thể thiếu/trùng/khuyết ngôn ngữ và các đối chứng policy. Plain/preload đều đỏ trên base ghim và xanh sau sửa; không đổi runtime. Đối chiếu trước merge và đề xuất caption chỉ trong báo cáo: `docs/RGCLEAN3kFU_REPORT.md`.
+## 2026-11-15 CIFIX98 — census RGCLEAN3c sau các slice đã gộp
+
+- Ledger 37 diagnostic của RGCLEAN3c là bằng chứng dispatch, không phải trạng thái noibo tương lai. RGCLEAN3e chủ đích bỏ hai hàng `buudien.js` qua JSON/UiText; các slice b/d/f/g/hF/i/j/k/l/m/n bỏ thêm 30 hàng. Sau khi trừ ordinal thuộc 3c, base `5cf861e2` còn đúng bốn hàng facade, trong đó `1207:26` hai lần.
+- Giữ ledger lịch sử; trừ từng occurrence đã được duyệt và dẫn báo cáo của owner. Vẫn so toàn bộ multiset chính xác, không lấy candidate làm expected hay cho phép mọi hàng biến mất. Regression CIFIX98 chạy callback oracle thật, bắt tái nhập đủ 33 hàng đã dọn và mất/đổi/trùng/thêm diagnostic. Xem `docs/CIFIX98_REPORT.md`.
+
 ## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
 
 - `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
@@ -28699,6 +28728,12 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - `lm_check` chỉ cộng buffer LM; NX142 còn cộng hai cây phượng thật từ hook (2.112/1.124 tam giác). Vì vậy raw total 298.513/129.978 xanh không chứng minh tổng all-opt-in xanh. Không trừ pavilion cũ, bỏ module hay nới trần để chữa lỗi này.
 - Giải phóng hình học thật bằng `lathe_profile.js`, chỉ áp dụng tại hai wrapper cột NHNN/Nhà hát: gộp đoạn profile nông trong dung sai chi tiết A11 3/5 cm, giữ điểm đầu/cuối, bán kính/cao độ nhỏ nhất và lớn nhất cùng số cạnh quanh trục. Tiết kiệm 1.952/1.136 tam giác T3/T1; tổng cộng cây còn 298.673/129.966, dư 1.327/34. Nhà Kèn, cây, lối đi, toàn bộ hàng trần và công thức sổ giữ nguyên.
 - Regression `tests/lm/cifix93_profile_budget.test.mjs` đỏ đúng khoản vượt trần trên runtime base ghim, xanh plain/preload sau sửa. Nó chạy inventory/hook NX142 thật, đối chiếu hai builder với Git blob đã ghim, giữ byte geometry ngoài lathe và kế hoạch va chạm/cây, kiểm toàn mặt profile lệch tối đa 2,73 cm cùng khoản tiết kiệm buffer thật. Snapshot raw tổng phải cập nhật theo số đo, không dùng snapshot thay kiểm trần; xem `docs/CIFIX93_REPORT.md`.
+
+## 2026-11-15 CIFIX97 — snapshot NHAKEN2G đã được đồng bộ trên base mới
+
+- CIFIX93 giảm đúng 1.952/1.136 tam giác T3/T1 nhưng chỉ cập nhật snapshot NX142; snapshot NHAKEN2G cũ 298.930/129.970 vì thế đỏ với tổng thật 296.978/128.834. Đây là hai oracle của cùng sổ LM + cây, không phải hình học bị thiếu.
+- Trên base ghim `5cf861e26e867b739cb9bf3262e35b17c4c931e2`, NQCAMPUS3FU đã đồng bộ lại NHAKEN2G tại `69a4a4d8c553565ee66e191b9d4c93119cca0a87`: 301.175/131.851, gồm raw 299.063/130.727 và cây 2.112/1.124. Chạy lại đúng lệnh CI trước khi sửa; test đã xanh thì giữ nguyên mã/test. Xem `docs/CIFIX97_REPORT.md` và đừng áp delta lịch sử lên tổng của inventory mới.
+
 ## RGCLEAN3a (2026-11-14)
 
 - Nhãn NPC gốc dùng một bảng `content/v2/ui/npc_labels.json` theo ID; `captain.en` là `Captain Hai`. Atlas tra hữu hạn tên tác giả từ các bảng đã đăng ký, dùng lại catalogue nhiệm vụ và NPC80; không đưa tên tác giả qua bộ kiểm duyệt lời người chơi. Ô NPC rỗng không mint hoặc vẽ chữ rỗng.

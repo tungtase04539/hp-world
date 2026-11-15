@@ -5,7 +5,7 @@ import { roadHW, sidewalkW, SIDEWALK_TOP, ROAD_TOP } from '../xsection.js';
 
 export const HOANBIEN_DIMENSIONS = Object.freeze({
   railHeight: 1.15, pierPitch: 2.8, pierWidth: .28, pierCap: .40,
-  railWidth: .06, shoreSetback: .44, clearWalk: 2.25,
+  railWidth: .06, shoreSetback: .44, clearWalk: 1.5,
   poleHeight: 3.35, globeDiameter: .42, umbrellaWidth: 2.5, umbrellaHeight: .9,
   // The core foot query accepts a terrace only above ground + .30 m. Meet
   // the existing .25 m sidewalk with one .10 m step, rather than floating soles.
@@ -59,7 +59,10 @@ export function planHoanbien({ water = WATER_MP, roads = ROADS_DT, retainedTrees
     return { s, shore: p, land, width: length(p, land), tangent: unit(shore[i - 1], shore[i]), dry: [-unit(shore[i - 1], shore[i])[1], unit(shore[i - 1], shore[i])[0]], road: r };
   }
   const crossings = Array.from({ length: Math.ceil(totalLength / 18) }, (_, i) => [i * 18, i * 18 + 1.8]).flat().filter(s => s > 0 && s < totalLength);
-  const stations = [...new Set([...Array.from({ length: bayCount + 1 }, (_, i) => i * pitch), ...knots, ...crossings])].sort((a, b) => a - b).map(station);
+  // The north bend has a narrow planted island, with paving on BOTH sides
+  // (photo 100). It is not an all-granite extension of the south lawn strip.
+  const islandStations=[22,26,30,34,38,42,46];
+  const stations = [...new Set([...Array.from({ length: bayCount + 1 }, (_, i) => i * pitch), ...knots, ...crossings,...islandStations])].sort((a, b) => a - b).map(station);
   const land = stations.map(p => p.land);
   // Remove consecutive repeats at road nodes; retaining zero-length edges makes
   // an otherwise simple site invalid to fabric polygon intersection tests.
@@ -72,6 +75,16 @@ export function planHoanbien({ water = WATER_MP, roads = ROADS_DT, retainedTrees
     const a = stations[i], mid = station((a.s + b.s) / 2), brick = mid.shore[1] >= 1080, crossing = brick && mid.s % 18 < 1.8;
     const at = (q, d) => lerp(q.shore, q.land, d / q.width);
     const walkA = at(a, Math.min(D.clearWalk, a.width)), walkB = at(b, Math.min(D.clearWalk, b.width));
+    if(!brick&&mid.s>22&&mid.s<46) {
+      const edge=q=>{
+        const t=(q.s-22)/24,bulge=Math.sin(Math.PI*Math.max(0,Math.min(1,t)));
+        const center=Math.min(q.width-2.1,3.3),half=.75*bulge;
+        return [at(q,center-half),at(q,center+half)];
+      };
+      const [nearA,farA]=edge(a),[nearB,farB]=edge(b);
+      return {id:'paving_'+i,ring:[a.shore,b.shore,b.land,a.land],walk:[a.shore,b.shore,nearB,nearA],
+        outerWalk:[farA,farB,b.land,a.land],lawn:[nearA,nearB,farB,farA],brick:false,crossing:false,island:true,s0:a.s,s1:b.s};
+    }
     return { id: 'paving_' + i, ring: [a.shore, b.shore, b.land, a.land],
       walk: brick && !crossing ? [a.shore, b.shore, walkB, walkA] : [a.shore, b.shore, b.land, a.land],
       lawn: brick && !crossing ? [walkA, walkB, b.land, a.land] : null, brick, crossing, s0: a.s, s1: b.s };
@@ -85,11 +98,16 @@ export function planHoanbien({ water = WATER_MP, roads = ROADS_DT, retainedTrees
     if (fromShore + 1.5 > q.width || q.road.distance - fromShore < q.road.halfWidth + q.road.sidewalk + .5 || knownTrees.some(t => length(t, p) < 5)) return;
     plants.push({ id: 'hoanbien_' + kind + '_' + plants.length, kind, point: p, ...options });
   };
-  for (const s of [18, 156]) plant('oleander', s, 3.7, { height: 2.05, radius: .65 });
-  for (const s of [164, 195, 243]) plant('umbrella', s, 2.8, { height: 2.65, radius: 1.25 });
-  for (const s of [12, 167, 259]) plant('young', s, 4.5, { height: 5.1, radius: 1.05, stakes: 3 });
+  // View 108 looks back north along this granite strip. The former clumps
+  // at s=18/156 were both outside its provisional fitted frustum.
+  for (const s of [128, 135]) plant('oleander', s, 3.7, { height: 2.8, radius: .85 });
+  for (const s of [170.5, 200, 243]) plant('umbrella', s, 2.8, { height: 2.65, radius: 1.25 });
+  for (const s of [12, 227, 259]) plant('young', s, 4.5, { height: 5.1, radius: 1.05, stakes: 3 });
   for (const s of [146, 169, 232, 264]) plant('shrub', s, 3.2, { height: .65, radius: .52 });
   const lamps = [36, 86, 142, 199].map((s, i) => { const q = station(Math.min(s, totalLength));return { id: 'globe_' + i, point: add(q.land, unit(q.land, q.shore), .30), s }; });
+  // Ground-plane back projection of the visible foreground foot in view 103.
+  lamps[1].point=[1186.2272914088458,1006.0341211628004];
+  lamps[1].s=72;
   const roadLamps = [12, 117, 225].map((s, i) => {
     const q = station(Math.min(s, totalLength));return { id: 'road_lamp_' + i, point: add(q.land, unit(q.land, q.shore), .25) };
   });

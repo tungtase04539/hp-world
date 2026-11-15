@@ -192,15 +192,60 @@ const DISPATCH_ERRORS = [
   "js/v2/street_events.js:190:29: source-context: Unresolved scalar conversion"
 ];
 const OWN = 'js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion';
+// Exact sibling removals reviewed in docs/RGCLEAN3{b,d,e,f,g,hF,i,j,k,l,m,n}_REPORT.md.
+// Keep the dispatch ledger immutable and require every other occurrence verbatim.
+const MERGED_ROWS = [
+  // RGCLEAN3n: six cellsink wrapper occurrences.
+  'js/cellsink.js:163:128: source-context: Unresolved signage callee binding',
+  'js/cellsink.js:163:134: source-context: Unresolved signage callee binding',
+  'js/cellsink.js:163:137: source-context: Unresolved signage callee binding',
+  'js/cellsink.js:164:57: source-context: Unresolved signage callee binding',
+  'js/cellsink.js:164:63: source-context: Unresolved signage callee binding',
+  'js/cellsink.js:164:85: source-context: Unresolved signage callee binding',
+  // RGCLEAN3k: complete market/theatre/kit family.
+  'js/interior/special/chosat.js:118:151: source-context: Non-string sign input',
+  'js/interior/special/kit.js:80:42: source-context: Unresolved binding line',
+  'js/interior/special/nhahat.js:45:88: source-context: Non-string sign input',
+  'js/interior/special/nhahat.js:84:37: source-context: Branch-dependent sign text',
+  'js/interior/special/nhahat.js:84:72: source-context: Non-string sign input',
+  'js/interior/special/nhahat.js:84:86: source-context: Branch-dependent sign text',
+  'js/interior/special/nhahat.js:84:102: source-context: Non-string sign input',
+  // RGCLEAN3b: port number labels.
+  'js/jobs4/port/pilot.js:215:82: source-context: Unresolved scalar conversion',
+  'js/jobs4/port/pilot.js:289:84: source-context: Unresolved scalar conversion',
+  'js/jobs4/port/pilot_props.js:223:163: source-context: Branch-dependent sign text',
+  'js/jobs4/port/pilot_props.js:223:244: source-context: Branch-dependent sign text',
+  // RGCLEAN3d/e/f/g: fishing counts and registered landmark lettering.
+  'js/life2.js:52:295: source-context: Unresolved scalar conversion',
+  'js/lm/buudien.js:93:52: source-context: Unresolved binding ch',
+  'js/lm/buudien.js:94:41: source-context: Unresolved binding ch',
+  'js/lm/bvviettiep.js:118:309: source-context: Unsupported call in text flow',
+  'js/lm/general_compound.js:158:69: source-context: Unresolved member text',
+  // RGCLEAN3i: explicit cinema style options.
+  'js/lm/rap78.js:74:34: source-context: Non-string sign input',
+  'js/lm/rap78.js:76:40: source-context: Computed/spread/method object flow',
+  'js/lm/rap78.js:89:46: source-context: Non-string sign input',
+  // RGCLEAN3hF/j: registered campus and UBND lettering.
+  'js/lm/school_kit.js:175:23: source-context: Unresolved member title',
+  'js/lm/school_kit.js:175:38: source-context: Non-string sign input',
+  'js/lm/ubnd.js:204:37: source-context: Non-string sign input',
+  // RGCLEAN3l/m: postcard and event counts.
+  'js/ui/tour-postcard.js:71:164: source-context: Unresolved scalar conversion',
+  'js/ui/tour-postcard.js:83:13: source-context: Unresolved scalar conversion',
+  'js/v2/street_events.js:119:60: source-context: Unresolved scalar conversion',
+  'js/v2/street_events.js:190:29: source-context: Unresolved scalar conversion',
+];
 const expectedResidual = DISPATCH_ERRORS.slice();
-assert.equal(expectedResidual.filter(e=>e===OWN).length,1);
-expectedResidual.splice(expectedResidual.indexOf(OWN),1);
+for (const row of [OWN, ...MERGED_ROWS]) {
+  assert.equal(expectedResidual.filter(e=>e===row).length,1,'exactly one reviewed occurrence: '+row);
+  expectedResidual.splice(expectedResidual.indexOf(row),1);
+}
 const assertResidual = rows => assert.deepEqual(sorted(rows),sorted(expectedResidual));
 
-test('RGCLEAN3c whole shipped family clears exactly the owned ordinal occurrence',()=>{
+test('RGCLEAN3c whole shipped family clears the owned ordinal and reviewed sibling occurrences',()=>{
   assert.deepEqual(errorsFor(source,configuredRules),[]);
   const actual=shipped.flatMap(file=>{const s=read(file);return checkContent(file,releaseText(file,s).check,configuredRules,s).errors;});
-  assert.equal(actual.length,DISPATCH_ERRORS.length-1);assertResidual(actual);
+  assert.equal(actual.length,expectedResidual.length);assertResidual(actual);
   assert.equal(actual.filter(e=>e.startsWith('js/facade_atlas.js:')).length,4);
   assert.equal(actual.filter(e=>e==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,2);
 });

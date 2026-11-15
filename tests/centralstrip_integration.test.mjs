@@ -39,6 +39,14 @@ if(!process.env.CENTRALSTRIP_WORLD_CHILD){
   assert.equal(gas,0,'K6 legacy geometry must be absent');assert.equal(canopies,1,'K6 one actual canopy after world merge');
   assert.equal(w.updaters.length,base.updaters,'no added per-frame updater');assert.equal(w.centralstrip.addedDynamicLights,0);
  });
+ test('K6 full installed driveway width stays clear through the apron, including parked props',()=>{
+  let samples=0;
+  for(const centre of [20.1,50.1])for(let ix=0;ix<=50;ix++)for(let iz=0;iz<=20;iz++){
+   const x=207.5+ix*.25,z=centre-2+iz*.2;
+   assert.ok(capsule(x,z)<1e-6,'K6 full-world driveway blocked at '+[x,z]);samples++;
+  }
+  console.log('CENTRALSTRIP_FULL_DRIVEWAYS '+JSON.stringify({tier:+process.env.HP_TIER,samples,radius:.35,width:4,x:[207.5,220]}));
+ });
  test('K7 one landmark hook, approved displays and signal producers stay unchanged',()=>{
   const source=F.read('js/world.js');assert.equal((source.match(/await buildProcLandmarks\(scene,/g)||[]).length,1);
   assert.ok(w.lmProc.complete);assert.equal(w.lmProc.pending,0);assert.ok(!w.lmProc.error);
