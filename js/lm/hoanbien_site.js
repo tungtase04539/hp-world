@@ -5,7 +5,7 @@ import { roadHW, sidewalkW, SIDEWALK_TOP, ROAD_TOP } from '../xsection.js';
 
 export const HOANBIEN_DIMENSIONS = Object.freeze({
   railHeight: 1.15, pierPitch: 2.8, pierWidth: .28, pierCap: .40,
-  railWidth: .06, shoreSetback: .44, clearWalk: 2.25,
+  railWidth: .06, shoreSetback: .44, clearWalk: 1.5,
   poleHeight: 3.35, globeDiameter: .42, umbrellaWidth: 2.5, umbrellaHeight: .9,
   // The core foot query accepts a terrace only above ground + .30 m. Meet
   // the existing .25 m sidewalk with one .10 m step, rather than floating soles.
@@ -85,11 +85,16 @@ export function planHoanbien({ water = WATER_MP, roads = ROADS_DT, retainedTrees
     if (fromShore + 1.5 > q.width || q.road.distance - fromShore < q.road.halfWidth + q.road.sidewalk + .5 || knownTrees.some(t => length(t, p) < 5)) return;
     plants.push({ id: 'hoanbien_' + kind + '_' + plants.length, kind, point: p, ...options });
   };
-  for (const s of [18, 156]) plant('oleander', s, 3.7, { height: 2.05, radius: .65 });
-  for (const s of [164, 195, 243]) plant('umbrella', s, 2.8, { height: 2.65, radius: 1.25 });
-  for (const s of [12, 167, 259]) plant('young', s, 4.5, { height: 5.1, radius: 1.05, stakes: 3 });
+  // View 108 looks back north along this granite strip. The former clumps
+  // at s=18/156 were both outside its provisional fitted frustum.
+  for (const s of [128, 135]) plant('oleander', s, 3.7, { height: 2.05, radius: .65 });
+  for (const s of [170.5, 200, 243]) plant('umbrella', s, 2.8, { height: 2.65, radius: 1.25 });
+  for (const s of [12, 227, 259]) plant('young', s, 4.5, { height: 5.1, radius: 1.05, stakes: 3 });
   for (const s of [146, 169, 232, 264]) plant('shrub', s, 3.2, { height: .65, radius: .52 });
   const lamps = [36, 86, 142, 199].map((s, i) => { const q = station(Math.min(s, totalLength));return { id: 'globe_' + i, point: add(q.land, unit(q.land, q.shore), .30), s }; });
+  // Ground-plane back projection of the visible foreground foot in view 103.
+  lamps[1].point=[1186.2272914088458,1006.0341211628004];
+  lamps[1].s=72;
   const roadLamps = [12, 117, 225].map((s, i) => {
     const q = station(Math.min(s, totalLength));return { id: 'road_lamp_' + i, point: add(q.land, unit(q.land, q.shore), .25) };
   });

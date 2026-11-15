@@ -1,3 +1,10 @@
+## 2026-11-15 HOANBIENFFU — nét lan can theo mét và chẩn đoán ảnh
+
+- Atlas lan can T1 dùng nét rộng 0,08 m, không suy DPR thành độ đọc: ở fov dọc 55°, khung cao 390 CSS px, độ sâu 8 m, nét đạt khoảng 3,7 CSS px trước DPR. Tắt mip alpha T1 để nét không bị trung bình mất; alphaToCoverage chỉ hỗ trợ khi render target có MSAA, vẫn phải xem ảnh thật ban ngày/21:00.
+- Tán cây giữ mặt dưới cắt phẳng, thêm vòng latitude và normal nội suy; một canvas albedo sáng có noise nội suy, tint đỉnh nhẹ và emissive cố định nhỏ dùng chung lá/cỏ, không thêm Light hoặc callback đêm. Tính đủ buffer/canvas/mip cho cả worker/cache/fallback; ngân sách Hồ An Biên giữ 14.000/5.000 tris, 6 calls.
+- `world.lmProc.built` kế thừa layout/planned qua prototype: QA phải chờ `Object.hasOwn(built, name)` và `Number.isFinite(built[name].tris)`, rồi đối chiếu count đúng revision/tier trước chụp. Truthiness có thể nhận plan trước khi mesh publish.
+- Fit cap/base của các trụ lặp có thể cho residual nhỏ nhưng nhầm số hiệu trụ. `cameras.json` ghi rõ association ước lượng; chỉ residual không chứng nhận phối cảnh, IoU hay scale. So silhouette và kích thước độc lập, giữ NO-GO nếu thiếu cổng ảnh. Xem `docs/HOANBIENFFU_REPORT.md`.
+
 ## 2026-11-15 RGCLEAN3kFU — giữ vị trí duyệt sau khi chuyển caption sang JSON
 
 - Oracle RG2 cho 14 nhãn Chợ Sắt phải giữ cả ánh xạ dòng nguồn lịch sử → khóa `market`/`points` đã duyệt; chỉ tìm đúng một chuỗi trong toàn bảng vẫn chấp nhận tráo hai caption. Giữ kiểm vi/en, số lượng, lớp, lý do và fresh-sign; census tiếp tục giữ cả rgclean3f/rgclean3d/rgclean3k.
