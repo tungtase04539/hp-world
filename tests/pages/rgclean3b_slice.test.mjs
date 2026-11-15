@@ -4,6 +4,8 @@ const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
 const {execFileSync,spawnSync}=await import('node:child_process');
 const {createHash}=await import('node:crypto');
+const {fileURLToPath}=await import('node:url');
+const {parse,walk}=await import('../../tools/gfx/patch_audit.mjs');
 const {compileRules,selectFiles,parseSignBaseline,releaseText,checkContent}=await import('../../tools/build_pages.mjs');
 const {createSourceModules,publicPlacesFromSources,classifySourceText}=await import('../../tools/source_text_context.mjs');
 const {sourceModule}=await import('./rgclean3_shared.mjs');
@@ -194,6 +196,61 @@ function captureProps(make,value){
 }
 const finiteNumbers=[0,-0,-1,.125,-2.75,Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER+1,Number.MAX_VALUE,Number.MIN_VALUE];
 const invalidNumbers=[NaN,Infinity,-Infinity,'7','untrusted',undefined,{}];
+test('RGCLEAN3bFU buoy tag golden keeps stroke before fill, width 3 and exact numeric/north labels',()=>{
+ for(const [number,label]of [[null,'N'],[0,'0'],[7,'7'],[-1,'-1'],[12.5,'12.5']]){
+  const text=captureProps(createPilotProps,number).ops.filter(o=>/^(?:fill|stroke)Text$/.test(o.call));
+  const labels=[...taskFor().buoys.map(()=>label),'N'],expected=[];
+  for(let light=0;light<2;light++)for(const value of labels){
+   for(const call of ['strokeText','fillText'])expected.push({call,args:[value,16,23],lineWidth:3,
+    font:'700 13px "Saira Condensed", sans-serif',textAlign:'center',textBaseline:'middle',
+    ink:call==='strokeText'?'#10252F':'#FFFFFF'});
+  }
+  assert.deepEqual(text.map(({call,args,style})=>({call,args,lineWidth:style.lineWidth,font:style.font,
+   textAlign:style.textAlign,textBaseline:style.textBaseline,ink:style[call==='strokeText'?'strokeStyle':'fillStyle']})),expected,'buoy number '+number);
+ }
+});
+
+test('RGCLEAN3bFU both real-tree purity oracles accept reviewed subsets across separators and reject new impurities',async()=>{
+ const {checkPurity}=await import('../../tools/v2/purity_check.mjs');
+ for(const [file,name]of [
+  ['tests/v2/contracts.test.mjs','shared modules stay pure, frozen exports and no live imports'],
+  ['tests/v2/nx12_purity.test.mjs','NX12 actual shared v2 tree is checked without source execution'],
+ ]){
+  const source=read(file),callbacks=[];
+  walk(parse(source),node=>{
+   if(node.type==='CallExpression'&&node.callee.name==='test'&&node.arguments[0]?.value===name)callbacks.push(node.arguments[1]);
+  });
+  assert.equal(callbacks.length,1,'exercise the existing oracle in '+file);
+  const callback=source.slice(callbacks[0].start,callbacks[0].end)
+   .replaceAll('import.meta.url',JSON.stringify(new URL(file,root).href))
+   .replace("const { checkPurity } = await import('../../tools/v2/purity_check.mjs');",'');
+  const invoke=Function('assert','fs','fileURLToPath','api','checkPurity','return ('+callback+')();');
+  let reviewed;
+  const replay=violations=>invoke(assert,fs,fileURLToPath,{},options=>{
+   reviewed??=checkPurity(options).violations;
+   // Keep the real scan/read coverage assertions active for every replay.
+   for(const entry of [...options.entries,'js/shared/life2.js','js/hobby/kite_sim.js'])options.readSource(entry);
+   const rows=violations??reviewed;
+   return {ok:rows.length===0,violations:rows};
+  });
+  await replay();
+  for(let mask=0;mask<2**reviewed.length;mask++){
+   const subset=reviewed.filter((_,i)=>mask&(1<<i));
+   for(const separator of ['/','\\']){
+    const path=value=>value.replaceAll('/',separator);
+    await replay(subset.map(v=>({...v,file:path(v.file),message:path(v.message),chain:v.chain.map(path)})));
+   }
+  }
+  const extra={file:'js/shared/v2/new_impurity.js',line:1,column:1,rule:'ambient-reference',message:'window',chain:['js/shared/v2/new_impurity.js']};
+  for(const rows of [[extra],[...reviewed,extra]])await assert.rejects(async()=>replay(rows),{code:'ERR_ASSERTION'},file+': reject a new real impurity');
+  for(const v of reviewed){
+   for(const change of [{line:v.line+1},{column:v.column+1},{chain:[...v.chain,'unexpected dependency']}]){
+    await assert.rejects(async()=>replay([{...v,...change}]),{code:'ERR_ASSERTION'},file+': retain exact diagnostic details');
+   }
+  }
+ }
+});
+
 test('RGCLEAN3b finite numeric bounds preserve exact stroke/fill/style, geometry and RNG; nonnumbers never paint',async()=>{
  const baseline=await sourceModule(OWN[1],old(OWN[1]));
  for(const number of finiteNumbers){

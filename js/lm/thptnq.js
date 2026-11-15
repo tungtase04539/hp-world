@@ -54,7 +54,8 @@ const _signMats = new Map();
 function signMat(lite) {
   if (_signMats.has(TIER)) return _signMats.get(TIER);
   const W = lite ? 512 : 1024, H = W / 4, cv = document.createElement('canvas'); cv.width = W; cv.height = W * 3;
-  const g = cv.getContext('2d');
+  // Match the worker's canvas backing in the main-thread fallback as well.
+  const g = cv.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#efe4c4'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#a8261c'; g.lineWidth = H * 0.035; g.strokeRect(H * 0.05, H * 0.05, W - H * 0.1, H - H * 0.1);
   g.fillStyle = '#b0241a'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -95,7 +96,9 @@ function signMat(lite) {
   g.restore();
   paintCampusAtlas(g, W);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = lite ? 4 : 8;
-  const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide }); m.name = 'lm_sign_thptnq';
+  // Closed render and thin arcade cards share this bucket. Back-side shadow
+  // casting avoids the oblique self-shadow acne seen on N041's ochre wall.
+  const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); m.name = 'lm_sign_thptnq';
   lightCampusAtlas(m, W, THREE);
   _signMats.set(TIER, m); return m;
 }

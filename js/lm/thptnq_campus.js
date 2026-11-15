@@ -13,16 +13,16 @@ export function campusPlan() {
       { id: 'row_b', u0: 31.5, u1: 33.7, v0: 42, v1: 47.5, h: .4, trees: [42.6, 44.4, 46.2] },
     ],
     corner: { id: 'corner_tree_bed', u0: 53.7, u1: 56.3, v0: 18, v1: 20.6, h: .4, treeHeight: 7 },
-    clock: { u: 40.25, v: 13.34, y: 9.0, r: .55, floors: 2, eave: 7.7, gableRise: 3.2 },
+    clock: { u: 40.25, v: 13.34, y: 8.9, r: .55, floors: 2, eave: 7.7, gableRise: 2.65, gableWidth: 4.6 },
     clockRoof: { u0: 20.8, u1: 64, v0: .8, v1: 13.3, eave: 7.7, pitch: .35, over: .55, colour: 0xd29f91, storeys: 2 },
     pole: { x: -241.235, z: 246.688, h: 11, r: .4 },
     stairs: { u0: 56, u1: 57.6, returnU0: 58.1, returnU1: 59.7,
       v0: 13.5, v1: 19.1, steps: 12, rise: 2 / 12, tread: 5.6 / 12, y: .48 },
-    drum: { u: 58.2, v: 14.4, diameter: .85, depth: .6, standHeight: .8 },
+    drum: { u: 57.4, v: 12.6, diameter: .85, depth: .6, standHeight: .8 },
     rear: { u0: 67, u1: 78, v0: 24, v1: 49, routeWidth: 1.8,
       wall: { u: 75.8, v0: 24, v1: 49, h: 2.4 },
-      shed: { u0: 70.5, u1: 73.0, v0: 38, v1: 47, h: 2.6, corrugations: 16 },
-      tree: { u: 70.5, v: 36, h: 7 } },
+      shed: { u0: 67, u1: 74.3, v0: 44.5, v1: 47, h: 2.6, corrugations: 16 },
+      tree: { u: 74, v: 41, h: 9, r: 1.7 } },
     classroom: { u0: 43, u1: 50, v0: 3, v1: 10.8, places: 4 },
     routes: {
       centre_steps: [[36, 33.75], [36, 24], [40.6, 16], [42.4, 16], [42.4, 12.1]],
@@ -40,12 +40,35 @@ export function campusPlan() {
 export function campusFeature(B, id, kind, draw, measurements = {}) {
   const before = new Map([...B.bufs].map(([key, b]) => [key, b.i.length]));
   const vertices = new Map([...B.bufs].map(([key, b]) => [key, b.p.length / 3]));
-  draw();
+  // Campus render uses flat colour islands in the existing atlas. The shared
+  // kit stucco's fine grain aliases at N041's oblique angle; do not mutate its
+  // texture, which also belongs to the protected street and other landmarks.
+  const emit = B._emitFlat;
+  B._emitFlat = function (points, normal, uvs) {
+    // Only the courtyard eave gets the tile-red fascia. The opposite eave
+    // and hip ends overlap the protected street envelope and keep their data.
+    if (kind === 'wing-roof' && this.mk === 'flat' && normal[0]*this.M[2]+normal[2]*this.M[10] > .99) {
+      const colour=this.c;this.c=renderSwatches.find(s=>s.name==='fascia').rgb;
+      try { return emit.call(this,points,normal,uvs); } finally { this.c=colour; }
+    }
+    if (this.mk !== 'stucco') return emit.call(this, points, normal, uvs);
+    const mk = this.mk, colour = this.c;
+    const swatch = renderSwatches.reduce((a, b) => distance(colour, a.rgb) < distance(colour, b.rgb) ? a : b);
+    this.mk = 'sign_thptnq'; this.c = [1, 1, 1];
+    try { return emit.call(this, points, normal, points.map(() => campusColourUV(swatch.name))); }
+    finally { this.mk = mk; this.c = colour; }
+  };
+  try { draw(); } finally { B._emitFlat = emit; }
   const ranges = [];
   for (const [key, b] of B.bufs) { const start = before.get(key) || 0; if (b.i.length > start) ranges.push({ key, start, count: b.i.length - start, vertexStart: vertices.get(key) || 0, vertexCount: b.p.length / 3 - (vertices.get(key) || 0) }); }
   const feature = { id, kind, ranges, ...measurements };
   (B.nqCampusFeatures ||= []).push(feature); return feature;
 }
+
+const distance = (a, b) => a.reduce((sum, v, i) => sum + (v - b[i]) ** 2, 0);
+const renderSwatches = Object.entries(CAMPUS_COLOURS).map(([name, hex]) => ({ name,
+  rgb: [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }),
+}));
 
 function patch(B, colour, points) {
   const uv = campusColourUV(colour);
@@ -123,7 +146,7 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
           panel(B, 'ochre', i * bw, y, cx - .7, ceiling, -depth);
           panel(B, 'ochre', cx + .7, y, (i + 1) * bw, ceiling, -depth);
           panel(B, 'ochre', cx - .7, wy + wh + .48, cx + .7, ceiling, -depth);
-        } else if (id !== 'north') panel(B,'ochre',i*bw,y,(i+1)*bw,ceiling,-depth-.015);
+        } else if (id !== 'north') panel(B,f?'soffit':'ochre',i*bw,y,(i+1)*bw,ceiling,-depth-.015);
         else {
           panel(B, 'ochre', i*bw, y, cx-ww/2, ceiling, -depth);
           panel(B, 'ochre', cx+ww/2, y, (i+1)*bw, ceiling, -depth);
@@ -139,7 +162,7 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
       }
       if(!HI){
         if(f){
-          panel(B,'ochre',0,y,L,ceiling,-depth-.015);
+          panel(B,'soffit',0,y,L,ceiling,-depth-.015);
           B.mat('sign_thptnq').color(0xffffff);
           for(const [a,b]of [[0,L/2],[L/2,L]])B.quad([a,y+.08,-.015],[b,y+.08,-.015],[b,y+.95,-.015],[a,y+.95,-.015],CAMPUS_UV.rail);
         }else{
@@ -155,6 +178,9 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
       }
       if (id !== 'north') floor(B, 0, L, -depth, -.28, y + .48);
       if (f) panel(B, 'trim', 0, y - .12, L, y + .04, .04);
+      // A shaded cream soffit and back wall keep the upper arcade open and
+      // readable. Bay positions, floor/deck support and collision stay shared.
+      if (f) patch(B,'soffit',[[0,ceiling-.1,0],[0,ceiling-.1,-depth],[L,ceiling-.1,-depth],[L,ceiling-.1,0]]);
     }
     panel(B, 'trim', 0, top - .35, L, top - .12, .05);
     B.mat('stucco').color(0xf3eee0);
@@ -382,12 +408,12 @@ export function buildCampus(k, B, N) {
     for (const v of spec.trees) { const q = N.at((spec.u0 + spec.u1) / 2, v); k.plant(HI ? 'non' : 'topi', q[0], q[1], { h: 4.5, r: 1.3, big: 1, variant: HI ? 0 : 1, exact: 1, pit: 0 }); }
   }
   bed(p.corner, 'corner-bed');
-  for (const [u, v, h, kind] of [[55, 19.3, 7, 'bang'], [p.rear.tree.u, p.rear.tree.v, 7, 'bang']]) { const q = N.at(u, v); k.plant(HI ? kind : 'topi', q[0], q[1], { h, r: 2.4, big: 1, variant: HI ? 0 : 1, exact: 1, pit: 0 }); }
+  for (const [u, v, h, r] of [[55, 19.3, 7, 2.4], [p.rear.tree.u, p.rear.tree.v, p.rear.tree.h, p.rear.tree.r]]) { const q = N.at(u, v); k.plant(HI ? 'bang' : 'topi', q[0], q[1], { h, r, big: 1, variant: HI ? 0 : 1, exact: 1, pit: 0 }); }
   campusFeature(B, 'clock', 'clock', () => {
     B.push().translate(-p.clock.u, 0, p.clock.v);
     const box=B.box;
     B.box=function(x,y,z,w,h,d,opt={}){return box.call(this,x,y,z,w,h,d,{...opt,skip:['bottom','top','nz','px','nx']});};
-    pediment(B, -3.3, 3.3, p.clock.eave, 0, { rise: p.clock.gableRise, depth: .24, cornice: .13, color: 0xf3eee0, tympanum: parseInt(CAMPUS_COLOURS.ochre.slice(1),16) });
+    pediment(B, -p.clock.gableWidth/2, p.clock.gableWidth/2, p.clock.eave, 0, { rise: p.clock.gableRise, depth: .24, cornice: .13, color: 0xf3eee0, tympanum: parseInt(CAMPUS_COLOURS.ochre.slice(1),16) });
     const lathe=B.lathe;
     if(!HI)B.lathe=function(x,z,profile,n,opt){return lathe.call(this,x,z,[profile[1],profile[2]],n,opt);};
     clockFace(B, 0, p.clock.y, p.clock.r, { z0: .28, h: 10, m: 10, roman: false });
@@ -395,8 +421,8 @@ export function buildCampus(k, B, N) {
     B.mat('flat').color(0x653d34);
     campusFeature(B,'clock_braces','eave-braces',()=>{
     for (const s of [-1, 1]) {
-      B.box(s*2.7,p.clock.eave-.5,.25,.16,.8,.2);
-      B.push().translate(s*2.55,p.clock.eave-.46,.28).rotateZ(s*.62);
+      B.box(s*1.95,p.clock.eave-.5,.25,.16,.8,.2);
+      B.push().translate(s*1.8,p.clock.eave-.46,.28).rotateZ(s*.62);
       B.box(0,0,0,.13,.65,.16);B.pop();
     }
     },{eave:p.clock.eave});
@@ -464,6 +490,23 @@ export function buildCampus(k, B, N) {
     B.quad([-st.u0,st.y,st.v1],[-st.u0,st.y,st.v0],[-st.u0,st.y+st.steps*st.rise,st.v0],[-st.u0,st.y+st.rise,st.v1]);
     B.quad([-st.returnU1,st.y,st.v0],[-st.returnU1,st.y,st.v1],[-st.returnU1,st.y+2*st.steps*st.rise,st.v1],[-st.returnU1,st.y+st.steps*st.rise,st.v0]);
     B.quad([-59.7,2.38,11.9],[-56,2.38,11.9],[-56,2.38,13.5],[-59.7,2.38,13.5]);
+    // Close the inner stringers and the soffits of both flights. These are
+    // rendered faces of the existing stairs, not blockers across the route.
+    for (const ret of [false,true]) {
+      const a=ret?st.returnU0:st.u0,b=ret?st.returnU1:st.u1;
+      const y0=st.y+st.steps*st.rise-.1;
+      const y1=st.y+(ret?2*st.steps:1)*st.rise-.1;
+      const u=ret?a:b;
+      if(ret)patch(B,'cream',[[-u,st.y,st.v0],[-u,st.y,st.v1],[-u,y1,st.v1],[-u,y0,st.v0]]);
+      patch(B,'soffit',[[-b,y0,st.v0],[-a,y0,st.v0],[-a,y1,st.v1],[-b,y1,st.v1]]);
+    }
+    // Drum alcove: a rear wall, side return and a landing fascia. The open
+    // front remains wide enough for the existing landing and stair access.
+    panel(B,'ochre',-59.7,.48,-56,2.38,11.9);
+    patch(B,'cream',[[-59.7,.48,11.9],[-59.7,.48,13.5],[-59.7,2.38,13.5],[-59.7,2.38,11.9]]);
+    panel(B,'cream',-59.7,2.38,-56,2.48,13.5);
+    patch(B,'soffit',[[-62,4.34,13.3],[-60.4,4.34,13.3],[-60.4,4.34,19.1],[-62,4.34,19.1]]);
+    panel(B,'cream',-62,4.34,-58.1,4.48,20.7);
     solid(st.u0-.10,st.u0,st.v0,st.v1,st.y+st.steps*st.rise);
     solid(st.returnU1,st.returnU1+.10,st.v0,st.v1,st.y+2*st.steps*st.rise);
   });
@@ -507,22 +550,22 @@ export function buildCampus(k, B, N) {
   }, { height: 2.4 });
   campusFeature(B, 'bike_shed', 'shed', () => {
     const s = p.rear.shed; B.mat('flat').color(0x59635b);
-    for (const v of [s.v0, (s.v0 + s.v1) / 2, s.v1]) for (const u of [s.u0, s.u1]) { const postH=s.h+(u===s.u1?.18:0);B.box(-u,postH/2,v,.14,postH,.14, { skip: ['top', 'bottom'] }); B.box(-u,.09,v,.30,.18,.30,{skip:HI?['bottom']:['bottom','nz','nx','px']});
+    for (const u of [s.u0, (s.u0 + s.u1) / 2, s.u1]) for (const v of [s.v0, s.v1]) { const postH=s.h+(v===s.v1?.18:0);B.box(-u,postH/2,v,.14,postH,.14, { skip: ['top', 'bottom'] }); B.box(-u,.09,v,.30,.18,.30,{skip:HI?['bottom']:['bottom','nz','nx','px']});
       solid(u-.15,u+.15,v-.15,v+.15,postH); }
     // Both roof edges and footings clear the emitted west arcade (u>=76.56).
     B.mat('stucco').color(0x8c795d);
     B.box(-(s.u0+s.u1)/2,.30,s.v1,(s.u1-s.u0),.6,.14,{skip:['bottom']});
     B.mat('flat').color(0x59635b);
     B.box(-(s.u0+s.u1)/2,1.1,s.v1,s.u1-s.u0,.10,.10,{skip:['bottom']});
-    const corrugations=HI?s.corrugations:8;
+    const corrugations=HI?s.corrugations:4;
     for (let i = 0; i < corrugations; i++) {
-      const z0 = s.v0 + (s.v1 - s.v0) * i / corrugations, z1 = z0 + (s.v1 - s.v0) / corrugations, m = (z0 + z1) / 2;
-      B.color(i % 2 ? 0x77605b : 0x6b5651); B.poly([[-s.u1, s.h + .18, z0], [-s.u0, s.h, z0], [-s.u0, s.h + .05, m], [-s.u1, s.h + .23, m]].reverse());
-      B.poly([[-s.u1, s.h + .23, m], [-s.u0, s.h + .05, m], [-s.u0, s.h, z1], [-s.u1, s.h + .18, z1]].reverse());
+      const u0=s.u0+(s.u1-s.u0)*i/corrugations,u1=u0+(s.u1-s.u0)/corrugations,m=(u0+u1)/2;
+      B.color(i % 2 ? 0x77605b : 0x6b5651); B.poly([[-u0,s.h,s.v0],[-u0,s.h+.18,s.v1],[-m,s.h+.23,s.v1],[-m,s.h+.05,s.v0]].reverse());
+      B.poly([[-m,s.h+.05,s.v0],[-m,s.h+.23,s.v1],[-u1,s.h+.18,s.v1],[-u1,s.h,s.v0]].reverse());
     }
     // An underside closes the corrugations for the below-eave rear camera.
     B.color(0x83716b);
-    B.quad([-s.u1,s.h+.16,s.v0],[-s.u0,s.h-.02,s.v0],[-s.u0,s.h-.02,s.v1],[-s.u1,s.h+.16,s.v1]);
+    B.quad([-s.u1,s.h-.02,s.v0],[-s.u0,s.h-.02,s.v0],[-s.u0,s.h+.16,s.v1],[-s.u1,s.h+.16,s.v1]);
   }, p.rear.shed);
   campusFeature(B, 'rear_route', 'rear-route', () => floor(B,-73.5,-68,24,49,.08,CAMPUS_UV.paving), { width: 1.8 });
   terrace(k, N, 'nq_rear', 68, 73.5, 24, 49, [{ d0: 24, d1: 49, y: .08 }]);

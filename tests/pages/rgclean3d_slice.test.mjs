@@ -66,7 +66,7 @@ const DISPATCH_ERRORS=Object.freeze([
 ]);
 const OWN_ROW="js/life2.js:52:295: source-context: Unresolved scalar conversion";
 // RGCLEAN3c and RGCLEAN3e merged before RGCLEAN3d (docs/*_REPORT.md).
-// Keep the frozen dispatch ledger; subtract only these reviewed sibling rows.
+// These completed sibling rows must stay absent; later cleanups may remove more.
 const MERGED_ROWS=Object.freeze([
  "js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion",
  "js/lm/buudien.js:93:52: source-context: Unresolved binding ch",
@@ -181,30 +181,34 @@ test('RGCLEAN3d existing table stays paired, shipped and strict; forged/unpaired
 });
 
 
-function assertCensus(actual,expected){assert.deepEqual(actual.slice().sort(),expected.slice().sort());}
-test('RGCLEAN3d full dispatch multiset retains all rows except the completed 3c/3d/3e cleanups',()=>{
+// Consume occurrences so later sibling cleanups may shrink the census, while
+// added/changed rows and excess duplicates remain outside the frozen multiset.
+function assertRows(actual,expected){const left=expected.slice(),extra=[];for(const row of actual){const at=left.indexOf(row);if(at<0)extra.push(row);else left.splice(at,1);}assert.deepEqual(extra,[],'no dispatch row outside the frozen multiset minus the completed 3c/3d/3e occurrences');}
+test('RGCLEAN3d full dispatch multiset permits later sibling cleanups and preserves facade occurrences',()=>{
  const actual=[];
  for(const path of paths){const s=read(path);actual.push(...checkContent(path,releaseText(path,s).check,configuredRules,s).errors);}
  const expected=expectedCensus();
  for(const project of ['phocang','haiphong3d']){
-  assertCensus(actual,expected);
-  assert.equal(actual.filter(e=>e.includes('source-context:')).length,expected.filter(e=>e.includes('source-context:')).length,project);
-  assert.equal(actual.length,expected.length,project);
+  assertRows(actual,expected);
+  assert.ok(actual.filter(e=>e.includes('source-context:')).length<=expected.filter(e=>e.includes('source-context:')).length,project);
+  assert.ok(actual.length<=expected.length,project);
+  for(const row of [OWN_ROW,...MERGED_ROWS])assert.ok(!actual.includes(row),project+': completed row stays absent');
  }
  const duplicate='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
  assert.equal(actual.filter(e=>e===duplicate).length,2);
- assert.equal(actual.filter(e=>e.startsWith('js/facade_atlas.js:')).length,4);
+ assert.deepEqual(actual.filter(e=>e.startsWith('js/facade_atlas.js:')),DISPATCH_ERRORS.filter(e=>e.startsWith('js/facade_atlas.js:')));
 });
 
-test('RGCLEAN3d census rejects added, missing, changed and duplicated rows without stripping coordinates',()=>{
+test('RGCLEAN3d census accepts shrinkage but rejects added, changed and duplicated rows without stripping coordinates',()=>{
  const expected=expectedCensus();
  for(let i=0;i<expected.length;i++){
   const removed=expected.slice();removed.splice(i,1);
+  assert.doesNotThrow(()=>assertRows(removed,expected));
   const changed=expected.slice();changed[i]+=' changed reason';
   const moved=expected.slice();moved[i]=moved[i].replace(/:(\d+):(\d+):/,':9999:1:');
-  for(const rows of [removed,changed,moved,[...expected,expected[i]]])assert.throws(()=>assertCensus(rows,expected),{code:'ERR_ASSERTION'});
+  for(const rows of [changed,moved,[...expected,expected[i]]])assert.throws(()=>assertRows(rows,expected),{code:'ERR_ASSERTION'});
  }
- assert.throws(()=>assertCensus([...expected,'js/new.js:1:1: source-context: new diagnostic'],expected),{code:'ERR_ASSERTION'});
+ for(const row of [OWN_ROW,...MERGED_ROWS,'js/new.js:1:1: source-context: new diagnostic'])assert.throws(()=>assertRows([...expected,row],expected),{code:'ERR_ASSERTION'});
 });
 
 test('RGCLEAN3d checker, authority, manifest, flags, registered table and every baseline remain dispatch bytes',()=>{

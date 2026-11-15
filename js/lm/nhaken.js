@@ -1,6 +1,6 @@
 // Nhà Kèn, vườn hoa Nguyễn Du. Metre estimates frozen against the owner's five
 // originals on 2026-11-14; see NHAKEN2_REPORT. No photograph is shipped or loaded.
-import { nhakenAtlas, nhakenLens, bindNhakenSharedMaterials } from './nhaken_materials.js';
+import { nhakenAtlas, nhakenLens, bindNhakenSharedMaterials, NHAKEN_SWATCH } from './nhaken_materials.js';
 export { bindNhakenSharedMaterials } from './nhaken_materials.js';
 
 export const DIMENSIONS = Object.freeze({
@@ -8,12 +8,36 @@ export const DIMENSIONS = Object.freeze({
   columnRadius: 4.8, shaftRadius: .255, capitalY: 4.35,
   lowerRadius: 6.3, lowerEave: 4.85, lowerTop: 6.45,
   drumRadius: 3.35, drumTop: 7.30,
-  upperRadius: 4.41, upperEave: 7.46, upperPeak: 9.56,
-  finialTop: 9.92, railHeight: .65,
+  upperRadius: 4.41, upperEave: 7.46, upperPeak: 10.50,
+  finialTop: 10.86, railHeight: .65,
 });
 export const PALETTE = Object.freeze({ shaft: 0xc49a66, cream: 0xe9dfc9, tile: 0xca7c68, frame: 0x482822, step: 0xa18e80 });
 const TAU = Math.PI * 2, A0 = Math.PI / 8;
 const octagon = (r) => Array.from({ length: 8 }, (_, i) => [r * Math.cos(A0 + i * TAU / 8), r * Math.sin(A0 + i * TAU / 8)]);
+
+function atlasSurface(B, role, draw) {
+  B.mat('nhaken_floor');
+  const buffer = B._buf(), start = buffer.u.length, [u,v] = NHAKEN_SWATCH[role];
+  draw();
+  for (let i=start;i<buffer.u.length;i+=2) { buffer.u[i]=u; buffer.u[i+1]=v; }
+}
+
+// Raised, stepped knee brackets at the eight hips of both eaves. The profile
+// has actual depth; the two small returns remain legible at the low tiers.
+function brackets(B, radius, eaveRadius, y) {
+  B.mat('stucco').color(PALETTE.cream);
+  for (let i=0;i<8;i++) {
+    const a=A0+i*TAU/8, length=eaveRadius-radius-.16;
+    B.push().rotateY(-a).translate(radius,y-.46,0);
+    const p=[[0,0],[.17,0],[length,.36],[length,.46],[0,.46]];
+    B.poly(p.map(([x,y])=>[x,y,.12]));
+    B.poly(p.slice().reverse().map(([x,y])=>[x,y,-.12]));
+    for(let j=0;j<p.length;j++) { const q=p[j],r=p[(j+1)%p.length];
+      B.quad([q[0],q[1],-.12],[r[0],r[1],-.12],[r[0],r[1],.12],[q[0],q[1],.12]);
+    }
+    B.pop();
+  }
+}
 
 // Small ridge with an actual raised cross-section. Six triangles per hip,
 // merged into the cream stucco bucket at every TIER.
@@ -37,9 +61,14 @@ function roof(B, radius, y, topRadius, topY) {
     if (topRadius) B.poly([q, p, u, v],[[.998,.002],[.502,.002],[.626,.998],[.874,.998]]);
     else B.poly([q, p, [0, topY, 0]],[[.998,.002],[.502,.002],[.75,.998]]);
     B.mat('stucco').color(PALETTE.cream);
-    const down = r => [r[0], r[1] - .13, r[2]];
-    if (topRadius) B.poly([down(p), down(q), down(v), down(u)]);
-    else B.poly([down(p), down(q), [0, topY - .13, 0]]);
+    // The photographed soffit is horizontal, not a second sloped roof all the
+    // way to the peak. Keep the full tiled slope above the thin eave fascia.
+    const down = r => [r[0], y - .13, r[2]];
+    atlasSurface(B,'soffit',()=>{
+      if (topRadius) B.poly([down(p), down(q), down(v), down(u)]);
+      else B.poly([down(p), down(q), [0, y - .13, 0]]);
+    });
+    B.mat('stucco');
     B.poly([p, q, down(q), down(p)]);
     ridge(B, p, topRadius ? u : [0, topY, 0]);
   }
@@ -56,6 +85,50 @@ export function build(k) {
   B.use('nhaken_floor', nhakenAtlas(k), { raw: true }).color(0xffffff);
   B.poly(deck.slice().reverse().map(([x,z]) => [x,D.deckY,z]),
     deck.slice().reverse().map(([x,z]) => [(x / (D.deckRadius * 2) + .5) / 2, z / (D.deckRadius * 2) + .5]));
+
+  // Paved apron within the existing 12m fabric clearance. The raised planter
+  // edging follows the six closed bays; both axial approaches remain open.
+  B.mat('stucco').color(0xaaa9a1);
+  const apron=octagon(11);
+  for(let i=0;i<8;i++) {const j=(i+1)%8,a=apron[i],b=apron[j],c=deck[i],d=deck[j];
+    B.poly([[b[0],.166,b[1]],[a[0],.166,a[1]],[c[0],.166,c[1]],[d[0],.166,d[1]]]);
+    if(i===1||i===5)continue;
+    const inner=octagon(5.42),outer=octagon(6.35),p=inner[i],q=inner[j],r=outer[i],s=outer[j];
+    B.color(0x99877c).poly([[q[0],.35,q[1]],[p[0],.35,p[1]],[r[0],.35,r[1]],[s[0],.35,s[1]]]);
+    B.poly([[r[0],.166,r[1]],[s[0],.166,s[1]],[s[0],.35,s[1]],[r[0],.35,r[1]]]);
+    B.color(0x607d37).poly([[q[0],.37,q[1]],[p[0],.37,p[1]],[r[0],.37,r[1]],[s[0],.37,s[1]]]);
+    // Six low clipped foliage tufts per bed, using the existing atlas call.
+    // The axial openings have no bed, foliage or new collision obstacle.
+    for(let j=0;j<6;j++) {
+      const t=(j+.5)/6,x=(p[0]+r[0])/2*(1-t)+(q[0]+s[0])/2*t,z=(p[1]+r[1])/2*(1-t)+(q[1]+s[1])/2*t;
+      const h=.72+(j%2)*.06,radius=.30,ux=(q[0]-p[0])/Math.hypot(q[0]-p[0],q[1]-p[1]),uz=(q[1]-p[1])/Math.hypot(q[0]-p[0],q[1]-p[1]);
+      B.color(j%2?0x6e8436:0x4c6c32);
+      const face=[[x-ux*radius,.34,z-uz*radius],[x+ux*radius,.34,z+uz*radius],[x+ux*radius,h,z+uz*radius],[x-ux*radius,h,z-uz*radius]],uv=[[.4375,0],[.5,0],[.5,.125],[.4375,.125]];
+      B.mat('nhaken_floor').poly(face,uv).poly(face.slice().reverse(),uv.slice().reverse());
+      B.mat('stucco');
+    }
+    B.color(0xaaa9a1);
+  }
+  // Finite joints in the apron, clipped to the octagon rather than extending
+  // a grid through the neighbouring lawn. Same colour bucket and cull cell.
+  B.color(0x999b96);
+  const limit=11*Math.cos(A0),planes=Array.from({length:8},(_,i)=>[Math.cos((i+1)*TAU/8),Math.sin((i+1)*TAU/8)]);
+  for(let line=-9;line<=9;line+=1.5)for(const axis of [0,1]) {
+    let lo=-11,hi=11;
+    for(const [nx,nz] of planes) {const fixed=(axis===0?nx:nz)*line,coefficient=axis===0?nz:nx;
+      if(Math.abs(coefficient)<1e-9)continue;
+      const edge=(limit-fixed)/coefficient;if(coefficient>0)hi=Math.min(hi,edge);else lo=Math.max(lo,edge);
+    }
+    if(lo>=hi)continue;
+    const p=axis===0?[[line-.008,.171,lo],[line-.008,.171,hi],[line+.008,.171,hi],[line+.008,.171,lo]]:
+      [[lo,.171,line-.008],[lo,.171,line+.008],[hi,.171,line+.008],[hi,.171,line-.008]];
+    B.poly(p);
+  }
+
+  // N010 looks along a paved forecourt, rather than a narrow path across lawn.
+  // This surface joins the apron to the park approach without a new obstacle,
+  // vegetation removal, material bucket, or change to the city road network.
+  B.color(0xaaa9a1).poly([[-9,.166,9],[-9,.166,23],[9,.166,23],[9,.166,9]]);
 
   // Ground -> three treads -> deck, with an equal opening at the opposite exit.
   // Terrace rows are the production bridge/deck support API, not visual steps.
@@ -80,10 +153,11 @@ export function build(k) {
   for (const [x,z] of columns) {
     B.mat('stucco').color(PALETTE.shaft);
     const n = k.hi ? 12 : 8;
-    B.cyl(x,z,D.deckY,D.deckY+.15,.33,.29,n);
-    // One tapered smooth shaft replaces four nearly coplanar lathe bands.
-    B.cyl(x,z,D.deckY+.15,D.capitalY-.15,D.shaftRadius,.22,n);
-    B.color(PALETTE.cream).cyl(x,z,D.capitalY-.15,D.capitalY,.22,.36,n);
+    atlasSurface(B,'shaft',()=>{
+      B.cyl(x,z,D.deckY,D.deckY+.15,.33,.29,n);
+      B.cyl(x,z,D.deckY+.15,D.capitalY-.15,D.shaftRadius,.22,n);
+    });
+    B.mat('stucco').color(PALETTE.cream).cyl(x,z,D.capitalY-.15,D.capitalY,.22,.36,n);
     B.box(x,D.capitalY+.045,z,.72,.09,.72,{skip:['bottom','top']});
     k.solid(octagon(.31).map(([a,b]) => [a+x,b+z]),D.capitalY);
   }
@@ -98,15 +172,22 @@ export function build(k) {
     B.poly([[a[0],4.35,a[1]],[b[0],4.35,b[1]],[d[0],4.35,d[1]],[c[0],4.35,c[1]]]);
   }
   roof(B,D.lowerRadius,D.lowerEave,D.drumRadius,D.lowerTop);
+  B.color(PALETTE.cream);
+  atlasSurface(B,'soffit',()=>B.poly(octagon(D.drumRadius).map(([x,z])=>[x,D.lowerEave-.13,z])));
+  brackets(B,D.columnRadius,D.lowerRadius,D.lowerEave-.13);
   // The lower roof ends exactly at the drum, with no hidden full cone.
   const drum = octagon(D.drumRadius);
   for (let i=0;i<8;i++) {
     const a=drum[(i+1)%8], b=drum[i];
     B.push(); const L=B.onWall(a,b);
-    const count=k.hi?3:1, width=.46, pitch=.67, holes=[];
+    const count=3, width=.46, pitch=.67, holes=[];
     for(let j=0;j<count;j++){const mid=L/2+(j-(count-1)/2)*pitch;holes.push({u0:mid-width/2,u1:mid+width/2,v0:D.lowerTop+.17,v1:D.drumTop-.21,depth:.065});}
     B.mat('stucco').color(PALETTE.cream).wall(L,D.lowerTop,D.drumTop,holes,{capColor:0x343934});
     for(const h of holes) {
+      // The raised X bars remain geometry. A recessed authored grille panel
+      // adds the inner diamond and square reveal at the same tier and call.
+      B.mat('nhaken_floor').color(PALETTE.cream).poly([[h.u0,h.v0,-.035],[h.u1,h.v0,-.035],[h.u1,h.v1,-.035],[h.u0,h.v1,-.035]],[[.4375,.875],[.5,.875],[.5,1],[.4375,1]]);
+      B.mat('stucco');
       // Two raised diagonal grille bars, with real recess behind the opening.
       const cx=(h.u0+h.u1)/2, cy=(h.v0+h.v1)/2;
       for(const s of [-1,1]) {
@@ -117,6 +198,7 @@ export function build(k) {
     B.pop();
   }
   roof(B,D.upperRadius,D.upperEave,0,D.upperPeak);
+  brackets(B,D.drumRadius,D.upperRadius,D.upperEave-.13);
   // One finial, ending in non-degenerate triangular faces.
   B.mat('stucco').color(PALETTE.cream).cyl(0,0,D.upperPeak+.025,D.upperPeak+.14,.10,.12,8);
   const tip = octagon(.12);
@@ -133,7 +215,13 @@ export function build(k) {
     B.box(L/2,.065,0,L,.13,.14,{skip:['bottom']});
     for(const x of [L*.25,L*.75])B.box(x,D.railHeight/2,0,.10,D.railHeight,.14,{skip:['bottom','top']});
     B.color(PALETTE.cream);
-    for(const y of [.25,.40,.55])B.quad([.12,y-.025,.015],[L-.12,y-.025,.015],[L-.12,y+.025,.015],[.12,y+.025,.015]);
+    atlasSurface(B,'trim',()=>{
+      for(const y of [.25,.40,.55]) {
+        B.quad([.12,y-.025,.015],[L-.12,y-.025,.015],[L-.12,y+.025,.015],[.12,y+.025,.015]);
+        B.quad([L-.12,y-.025,-.015],[.12,y-.025,-.015],[.12,y+.025,-.015],[L-.12,y+.025,-.015]);
+      }
+    });
+    B.mat('stucco');
     B.pop();
     const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=-dz/len*.08,nz=dx/len*.08;
     k.solid([[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]],D.deckY+D.railHeight);
@@ -160,8 +248,19 @@ export function build(k) {
     }
     k.collider(x,z,.12);
   }
-  // Reposition the existing discovery board off the approach; no new sign.
-  return { survey: 'NHAKEN2F-2026-11-14-pitch-refit', deckY:D.deckY, roofLevels:2, plantsAdded:4, lampsAdded:2, surfaces:3,
+  // Same discovery-board position and world-facing shape, published before
+  // freezeStatic. The late host retains its label and discovery interaction.
+  B.push().translate(-6.8,0,9).rotateY(-k.F.th);
+  B.mat('stucco').color(0x7a5230).cyl(0,0,0,2.2,.15,.12,6);
+  B.color(0x2e6fa1).box(0,2.4,0,2.4,1.2,.16);
+  B.color(0xffffff);
+  atlasSurface(B,'white',()=>{
+    for(let i=0;i<12;i++) {const a=i*TAU/12,b=(i+1)*TAU/12;
+      B.poly([[0,2.4,.09],[.34*Math.cos(a),2.4+.34*Math.sin(a),.09],[.34*Math.cos(b),2.4+.34*Math.sin(b),.09]]);
+    }
+  });
+  B.pop();
+  return { survey: 'NHAKEN2H-2026-11-15-soffit-brackets', deckY:D.deckY, roofLevels:2, plantsAdded:4, lampsAdded:2, surfaces:3, signGeometry:1,
     signMove:{nhaken:k.toWorld(-6.8,9)} };
 }
 

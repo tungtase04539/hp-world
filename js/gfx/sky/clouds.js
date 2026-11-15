@@ -5,6 +5,7 @@ import { transitionAt, weatherLight } from './tod.js';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t);};
+const unsmooth=x=>x<=0?0:x>=1?1:.5-Math.sin(Math.asin(1-2*x)/3);
 const wrap=(x,n)=>((x%n)+n)%n;
 /** View footprint for a horizontal cloud layer; sin(el) is the unit ray's Y. */
 export function cloudViewAt(sinEl,resolution,footprintTexels=1){
@@ -78,7 +79,7 @@ function resizePlane(data,w,h,size){if(w===size&&h===size)return new Uint8Array(
 export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
   const id=typeof profile==='string'?profile:profile.id,settings=SKY_DATA.profiles[id];if(!settings)throw new RangeError('Unknown cloud profile: '+id);
   const resolution=settings.resolution,states=SKY_DATA.states;let disposed=false,noted=false,fallback=true,loadError=null,cpuReady=true,sourceResolution=resolution;
-  let rawLayers=[],rawMips=[],skyMips=[],pairMips=[],pairKey='',clock=0,lastState=null,forced=null,motionForQA=false,styleMatches=[];
+  let rawLayers=[],rawMips=[],skyMips=[],pairMips=[],pairKey='',clock=0,lastState=null,forced=null,windowClock=null,motionForQA=false,styleMatches=[];
   const baked=new Set(states.map((_,i)=>i));
   const offsetM=[0,0],grid=Math.min(256,resolution);
   for(let layer=0;layer<states.length;layer++){const small=new Uint8Array(grid*grid);for(let y=0;y<grid;y++)for(let x=0;x<grid;x++)small[y*grid+x]=Math.round(255*fbm((x+.5)/grid,(y+.5)/grid,(seed^Math.imul(layer+1,0x9e3779b1))>>>0,grid));rawLayers.push(resizePlane(small,grid,grid,resolution));}
@@ -110,10 +111,22 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
     const key=states.indexOf(a)+':'+states.indexOf(b);if(pairKey===key)return;publishPair(derivePair(rawLayers,a,b));
   }
   function update(frame={}){
-    open();clock+=(frame.timefreeze?0:Math.max(0,frame.dt??0)*1000);const sample=frame.weather??{},state=states.includes(sample.state)?sample.state:'clear',hasWindow=Number.isFinite(sample.transitionStart)&&sample.transitionEnd>sample.transitionStart;
+    open();const elapsed=Math.max(0,frame.dt??frame.realDt??0)*1000;clock+=frame.timefreeze?0:elapsed;const sample=frame.weather??{},state=states.includes(sample.state)?sample.state:'clear',hasWindow=Number.isFinite(sample.transitionStart)&&sample.transitionEnd>sample.transitionStart;
     let a=state,b=state,t=1;
-    if(hasWindow){a=states.includes(sample.from)?sample.from:state;b=state;t=transitionAt(sample);forced=null;}
+    if(hasWindow){
+      a=states.includes(sample.from)?sample.from:state;b=state;
+      const key=[a,b,sample.transitionStart,sample.transitionEnd].join(':'),nativeT=transitionAt(sample);
+      if(windowClock?.key!==key)windowClock={key,t:nativeT,phase:unsmooth(nativeT),paused:!!frame.timefreeze};
+      else if(frame.timefreeze)windowClock.paused=true;
+      else if(windowClock.paused){
+        // Once paused, advance only active frame time. Native ENV5 timestamps
+        // may already be past the window on resume; they are not catch-up time.
+        windowClock.phase=clamp(windowClock.phase+elapsed/(sample.transitionEnd-sample.transitionStart));windowClock.t=smooth(windowClock.phase);
+      }else{windowClock.t=nativeT;windowClock.phase=unsmooth(nativeT);}
+      t=windowClock.t;forced=null;
+    }
     else{
+      windowClock=null;
       if(lastState!==null&&state!==lastState)forced={from:lastState,state,start:clock,end:clock+60000}; // ENV5 normal transition: 60 real seconds.
       if(forced?.state===state){a=forced.from;b=state;t=transitionAt({state,from:a,transitionStart:forced.start,transitionEnd:forced.end,now:clock});if(t===1)forced=null;}
     }
