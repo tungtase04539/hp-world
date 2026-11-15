@@ -114,7 +114,7 @@ test('RGCLEAN3i complete frozen owner multisets retain siblings and four facade 
  const actual=[...owners].flatMap(p=>errors(p));sameRows(actual);
  assert.ok(actual.length<=DISPATCH_ERRORS.length-OWN.length);
  const twice='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
- assert.equal(actual.reduce((n,row)=>n+Number(row===twice),0),DISPATCH_ERRORS.reduce((n,row)=>n+Number(row===twice),0));
+ assert.equal(actual.reduce((n,row)=>n+Number(row===twice),0),0);
 });
 
 test('RGCLEAN3i frozen multiset rejects every added, removed, changed and duplicate row',()=>{

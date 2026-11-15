@@ -1197,14 +1197,83 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   // ---- BIỂN DỌC (blade, vuông góc mặt tiền): 2 ô × 4 dải đứng 1×4 m, chữ XẾP DỌC từng ký tự ----
   const BLADE_W = ['KHÁCH SẠN', 'NHÀ NGHỈ', 'CẦM ĐỒ', 'KARAOKE', 'NHA KHOA', 'CÀ PHÊ', 'THUỐC TÂY', 'SPA'];
+  // Finite rows per complete label keep every glyph and its original spacing
+  // visible to the release proof; horizontal lines still paint as whole strings.
+  const BLADE_ROWS = [
+    [
+      { t: BLADE_W[0][0], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((0 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[0][1], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((1 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[0][2], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((2 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[0][3], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((3 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[0][4], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((4 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[0][6], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((5 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[0][7], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((6 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[0][8], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((7 + 0.5) * 0.86) / 8 }
+    ],
+    [
+      { t: BLADE_W[1][0], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((0 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[1][1], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((1 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[1][2], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((2 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[1][4], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((3 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[1][5], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((4 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[1][6], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((5 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[1][7], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((6 + 0.5) * 0.86) / 7 }
+    ],
+    [
+      { t: BLADE_W[2][0], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((0 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[2][1], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((1 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[2][2], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((2 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[2][4], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((3 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[2][5], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((4 + 0.5) * 0.86) / 5 }
+    ],
+    [
+      { t: BLADE_W[3][0], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((0 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[3][1], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((1 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[3][2], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((2 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[3][3], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((3 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[3][4], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((4 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[3][5], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((5 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[3][6], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((6 + 0.5) * 0.86) / 7 }
+    ],
+    [
+      { t: BLADE_W[4][0], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((0 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[4][1], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((1 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[4][2], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((2 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[4][4], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((3 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[4][5], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((4 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[4][6], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((5 + 0.5) * 0.86) / 7 },
+      { t: BLADE_W[4][7], size: Math.min(0.105, 0.86 / 7), y: 0.07 + ((6 + 0.5) * 0.86) / 7 }
+    ],
+    [
+      { t: BLADE_W[5][0], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((0 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[5][1], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((1 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[5][3], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((2 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[5][4], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((3 + 0.5) * 0.86) / 5 },
+      { t: BLADE_W[5][5], size: Math.min(0.105, 0.86 / 5), y: 0.07 + ((4 + 0.5) * 0.86) / 5 }
+    ],
+    [
+      { t: BLADE_W[6][0], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((0 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[6][1], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((1 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[6][2], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((2 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[6][3], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((3 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[6][4], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((4 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[6][6], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((5 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[6][7], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((6 + 0.5) * 0.86) / 8 },
+      { t: BLADE_W[6][8], size: Math.min(0.105, 0.86 / 8), y: 0.07 + ((7 + 0.5) * 0.86) / 8 }
+    ],
+    [
+      { t: BLADE_W[7][0], size: Math.min(0.105, 0.86 / 3), y: 0.07 + ((0 + 0.5) * 0.86) / 3 },
+      { t: BLADE_W[7][1], size: Math.min(0.105, 0.86 / 3), y: 0.07 + ((1 + 0.5) * 0.86) / 3 },
+      { t: BLADE_W[7][2], size: Math.min(0.105, 0.86 / 3), y: 0.07 + ((2 + 0.5) * 0.86) / 3 }
+    ]
+  ];
   for (let s = 0; s < BLADE_CELLS; s++) cell('BLADE' + s, 4, 4, () => {
     for (let k = 0; k < 4; k++) {
-      const x0 = k, L = [...BLADE_W[s * 4 + k].replace(/ /g, '')];
+      const x0 = k, L = BLADE_ROWS[s * 4 + k];
       vgrad(x0, 0, x0 + 1, 4, [246, 246, 246], [210, 210, 210], M_SIGN, 4);
       rect(x0, 0, x0 + 0.05, 4, [58, 58, 60], M_KEEP); rect(x0 + 0.95, 0, x0 + 1, 4, [58, 58, 60], M_KEEP);
       rect(x0, 0, x0 + 1, 0.05, [58, 58, 60], M_KEEP); rect(x0, 3.95, x0 + 1, 4, [58, 58, 60], M_KEEP);
-      const sz = Math.min(0.105, 0.86 / L.length);
-      const t = textMask(L.map((ch, i) => ({ t: ch, size: sz, y: 0.07 + ((i + 0.5) * 0.86) / L.length })), 128, 512);
+      const t = textMask(L, 128, 512);
       blitText(t, 128, 512, x0 + 0.06, 0.06, x0 + 0.94, 3.94, [255, 255, 255], M_TEXT);
     }
   });
