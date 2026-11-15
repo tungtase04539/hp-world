@@ -9,10 +9,13 @@ const {fileURLToPath}=await import('node:url');
 const {PW_URL}=await import('../tools/qa/pw.mjs');
 const {acquireGpu,gpuChromeArgs}=await import('../tools/qa/gpulock.mjs');
 const root=path.resolve(fileURLToPath(new URL('../',import.meta.url)));
+// CI checks real GLSL draws on its CPU renderer. Native acceptance remains an
+// explicit run of the same cases, with the GPU lease and software rejection.
+const native=process.env.GFX2FIXA_NATIVE==='1';
 
-test('GFX2FIXa packed shadows keep real T3/T2 canopy colour draws valid', {timeout:1800000},async()=>{
+test('GFX2FIXa packed shadows keep real T3/T2 canopy colour draws valid', {timeout:1800000},async(t)=>{
   const {chromium}=await import(PW_URL);
-  const release=await acquireGpu('gfx2fixa real composed tree draws',1200000);
+  const release=native?await acquireGpu('gfx2fixa real composed tree draws',1200000):()=>{};
   const mime={'.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.glb':'model/gltf-binary'};
   const server=http.createServer((req,res)=>{
     const name=new URL(req.url,'http://local').pathname;
@@ -26,7 +29,8 @@ test('GFX2FIXa packed shadows keep real T3/T2 canopy colour draws valid', {timeo
     await new Promise(r=>server.listen(0,'127.0.0.1',r));
     const chrome=process.env.CHROME_PATH||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium');
     assert.ok(pathHas(chrome),'GFX2FIXa requires an existing Chrome executable; set CHROME_PATH');
-    browser=await chromium.launch({executablePath:chrome,headless:true,args:[...gpuChromeArgs(),'--remote-debugging-port=0']});
+    const rendererArgs=native?gpuChromeArgs():['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
+    browser=await chromium.launch({executablePath:chrome,headless:true,args:[...rendererArgs,'--remote-debugging-port=0']});
     let packedT3;
     for(const [profile,packed] of [['T3',true],['T2',true],['T3',false],['T1',true]]){
       const context=await browser.newContext({viewport:{width:192,height:128},serviceWorkers:'block',reducedMotion:'reduce'});
@@ -34,8 +38,11 @@ test('GFX2FIXa packed shadows keep real T3/T2 canopy colour draws valid', {timeo
       try{
         await page.goto(`http://127.0.0.1:${server.address().port}/probe?qa=1&qaTier=${profile==='T1'?1:profile==='T2'?2:3}&qaProfile=${profile}&gfx2=veg&date=2026-06-10`);
         const result=await page.evaluate(async options=>(await import('/tests/fixtures/gfx2fixa/draw_probe.mjs')).drawProbe(options),{profile,packed});
-        if(process.env.GFX2FIXA_EVIDENCE)fs.writeFileSync(path.join(process.env.GFX2FIXA_EVIDENCE,`regression-${profile}-${packed?'packed':'native'}.json`),JSON.stringify(result,null,2)+'\n');
-        assert.doesNotMatch(result.gpu,/swiftshader|llvmpipe|software/i,'native GPU required');
+        if(process.env.GFX2FIXA_EVIDENCE)fs.writeFileSync(path.join(process.env.GFX2FIXA_EVIDENCE,`regression-${profile}-${packed?'packed':'native'}.json`),JSON.stringify({backend:native?'native':'swiftshader',...result},null,2)+'\n');
+        assert.ok(typeof result.gpu==='string'&&result.gpu.trim(),'GFX2FIXa renderer identity required');
+        t.diagnostic(`GFX2FIXa backend=${native?'native':'swiftshader'} profile=${profile} packed=${packed} renderer=${result.gpu}`);
+        if(native)assert.doesNotMatch(result.gpu,/swiftshader|llvmpipe|software/i,'native GPU required');
+        else assert.match(result.gpu,/swiftshader/i,'SwiftShader required for functional CI');
         assert.equal(result.records.length,3,'real tree builder retains all three source records');
         assert.ok(result.colourDraws.some(d=>!d.depth&&d.count>0),'real nonempty colour draw submitted');
         assert.deepEqual(result.colourDraws.flatMap(d=>d.errors),[],`${profile}: composed vegetation colour draw must not raise GL_INVALID_OPERATION`);

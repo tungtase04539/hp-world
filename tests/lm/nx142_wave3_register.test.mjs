@@ -215,13 +215,14 @@ async function hookProbe() {
   assert.ok(procSolids.every(q=>lmSolids.includes(q)&&world.lmMasses.includes(q)), 'proc solids and masses survive even when sharing a legacy ring');
   assert.equal(colliders[0].x,123456, 'module circles override the legacy recipe');
   assert.equal(world.updaters.length,0);
-  assert.equal(plants.length,2, 'one queued flame tree per opt-in school');
+  assert.equal(plants.length,1, 'THCSNQ2 retires its new flame tree; Tran Phu retains one');
   for (const key of ['thcsnq','thcstp']) {
     const plan = state.planned[key], trees = state.built[key].trees;
-    assert.equal(plan.plants.length,1,key+' actual installed queue');
-    assert.equal(trees.count,1,key+' published count');
+    const count = key === 'thcsnq' ? 0 : 1;
+    assert.equal(plan.plants.length,count,key+' actual installed queue');
+    assert.equal(trees.count,count,key+' published count');
     assert.deepEqual(trees.positions,plan.plants.map(([,x,z])=>[x,z]),key+' published positions');
-    assert.deepEqual(trees.triangles,{3:1056,1:562},key+' published ledger');
+    assert.deepEqual(trees.triangles,{3:count*1056,1:count*562},key+' published ledger');
     assert.deepEqual(plan.info.trees,trees,key+' plan/build metadata agree');
   }
   if (mode !== 'fallback') assert.equal(Worker.closed,1);

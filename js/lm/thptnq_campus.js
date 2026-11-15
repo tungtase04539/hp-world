@@ -112,6 +112,15 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
           for(let j=0;j<mid;j++)archPatch(B,[arc[j],arc[j+1],left],x0,span,ceiling);
           archPatch(B,[left,arc[mid],right],x0,span,ceiling);
           for(let j=mid;j<n;j++)archPatch(B,[arc[j],arc[j+1],right],x0,span,ceiling);
+          // N124's cream return rises from the arch into the room ceiling.
+          // Close the full depth instead of exposing a dark roof half moon.
+          // Separate triangles retain correct normals on this sloped return.
+          for(let j=0;j<n;j++){
+            const a=arc[j],b=arc[j+1];
+            const aa=[a[0],ceiling-.22,-depth],bb=[b[0],ceiling-.22,-depth];
+            patch(B,'soffit',[a,aa,bb]);
+            patch(B,'soffit',[a,bb,b]);
+          }
         } else {
           // Original alpha artwork carries the opening and white pier at T0/1.
           // Its transparent opening is backed by the same separate colliders.
@@ -146,7 +155,7 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
           panel(B, 'ochre', i * bw, y, cx - .7, ceiling, -depth);
           panel(B, 'ochre', cx + .7, y, (i + 1) * bw, ceiling, -depth);
           panel(B, 'ochre', cx - .7, wy + wh + .48, cx + .7, ceiling, -depth);
-        } else if (id !== 'north') panel(B,f?'soffit':'ochre',i*bw,y,(i+1)*bw,ceiling,-depth-.015);
+        } else if (id !== 'north') panel(B,f?'shadedOchre':'ochre',i*bw,y,(i+1)*bw,ceiling,-depth-.015);
         else {
           panel(B, 'ochre', i*bw, y, cx-ww/2, ceiling, -depth);
           panel(B, 'ochre', cx+ww/2, y, (i+1)*bw, ceiling, -depth);
@@ -162,7 +171,7 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
       }
       if(!HI){
         if(f){
-          panel(B,'soffit',0,y,L,ceiling,-depth-.015);
+          panel(B,'shadedOchre',0,y,L,ceiling,-depth-.015);
           B.mat('sign_thptnq').color(0xffffff);
           for(const [a,b]of [[0,L/2],[L/2,L]])B.quad([a,y+.08,-.015],[b,y+.08,-.015],[b,y+.95,-.015],[a,y+.95,-.015],CAMPUS_UV.rail);
         }else{
@@ -178,16 +187,18 @@ export function inwardFacade(B, L, { id, floors, top, pitch = 3.8, depth = 2.2 }
       }
       if (id !== 'north') floor(B, 0, L, -depth, -.28, y + .48);
       if (f) panel(B, 'trim', 0, y - .12, L, y + .04, .04);
-      // A shaded cream soffit and back wall keep the upper arcade open and
+      // A cream soffit and shaded ochre back wall keep the upper arcade open and
       // readable. Bay positions, floor/deck support and collision stay shared.
-      if (f) patch(B,'soffit',[[0,ceiling-.1,0],[0,ceiling-.1,-depth],[L,ceiling-.1,-depth],[L,ceiling-.1,0]]);
+      // Stay below the retained roof's .20 m underside: the old -.10 plane
+      // sat inside that roof, leaving its dark soffit visible through the arch.
+      if (f) patch(B,'soffit',[[0,ceiling-.22,0],[0,ceiling-.22,-depth],[L,ceiling-.22,-depth],[L,ceiling-.22,0]]);
     }
     panel(B, 'trim', 0, top - .35, L, top - .12, .05);
     B.mat('stucco').color(0xf3eee0);
     B.quad([0,3.95,0],[L,3.95,0],[L,3.95,-depth],[0,3.95,-depth]);
   }, { floors: floors.length, bays: nb, span: bw - pier, riseSpan: .18, verandaWidth: depth - .27, doorWidth: 1.4, top });
   if(id==='eastN')campusFeature(B,'eastN_roof','wing-roof',()=>{
-    hipRoof(B,0,-10.5,L,0,top,{pitch:.35,over:.7,color:0xd29f91,fascia:.15,fasciaColor:0xf3eee0});
+    hipRoof(B,0,-10.5,L,0,top,{pitch:.35,over:.7,color:0xd29f91,fascia:.15,fasciaColor:0xf3eee0,soffitColor:0xe4d7b7});
   },{storeys:2,eave:top,photo:'N124.jpg'});
   campusFeature(B,id+'_braces','wing-braces',()=>{
     for(const x of [L/3,2*L/3]){
@@ -488,7 +499,12 @@ export function buildCampus(k, B, N) {
   campusFeature(B,'stair_shell','stair-shell',()=>{
     B.mat('stucco').color(parseInt(CAMPUS_COLOURS.ochre.slice(1),16));
     B.quad([-st.u0,st.y,st.v1],[-st.u0,st.y,st.v0],[-st.u0,st.y+st.steps*st.rise,st.v0],[-st.u0,st.y+st.rise,st.v1]);
+    // The far stair wall continues to the ceiling. A sloping stringer alone
+    // left the street framing visible through the entire upper flight.
     B.quad([-st.returnU1,st.y,st.v0],[-st.returnU1,st.y,st.v1],[-st.returnU1,st.y+2*st.steps*st.rise,st.v1],[-st.returnU1,st.y+st.steps*st.rise,st.v0]);
+    const wallEnd=st.v1-.6,wallY=st.y+st.steps*st.rise+(wallEnd-st.v0)/st.tread*st.rise;
+    // Stop before the upper landing turn, retaining capsule clearance there.
+    B.quad([-st.returnU1,st.y+st.steps*st.rise,st.v0],[-st.returnU1,wallY,wallEnd],[-st.returnU1,7.55,wallEnd],[-st.returnU1,7.55,st.v0]);
     B.quad([-59.7,2.38,11.9],[-56,2.38,11.9],[-56,2.38,13.5],[-59.7,2.38,13.5]);
     // Close the inner stringers and the soffits of both flights. These are
     // rendered faces of the existing stairs, not blockers across the route.
@@ -502,13 +518,27 @@ export function buildCampus(k, B, N) {
     }
     // Drum alcove: a rear wall, side return and a landing fascia. The open
     // front remains wide enough for the existing landing and stair access.
-    panel(B,'ochre',-59.7,.48,-56,2.38,11.9);
-    patch(B,'cream',[[-59.7,.48,11.9],[-59.7,.48,13.5],[-59.7,2.38,13.5],[-59.7,2.38,11.9]]);
+    panel(B,'ochre',-59.7,.48,-56,7.55,11.9);
+    patch(B,'cream',[[-59.7,.48,11.9],[-59.7,.48,13.5],[-59.7,7.55,13.5],[-59.7,7.55,11.9]]);
+    // The landing enclosure returns to the clock wall above the ground
+    // corridor. Keep its two-metre headroom and the open drum alcove below.
+    patch(B,'ochre',[[-56,2.48,11.9],[-56,2.48,13.3],[-56,7.55,13.3],[-56,7.55,11.9]]);
     panel(B,'cream',-59.7,2.38,-56,2.48,13.5);
     patch(B,'soffit',[[-62,4.34,13.3],[-60.4,4.34,13.3],[-60.4,4.34,19.1],[-62,4.34,19.1]]);
     panel(B,'cream',-62,4.34,-58.1,4.48,20.7);
+    // Close the slab perimeter and the stair ceiling with real faces, while
+    // leaving the existing routes and all landing/deck footprints intact.
+    patch(B,'soffit',[[-59.7,7.55,11.9],[-56,7.55,11.9],[-56,7.55,19.1],[-59.7,7.55,19.1]]);
+    patch(B,'soffit',[[-62,4.34,19.1],[-58.1,4.34,19.1],[-58.1,4.34,20.7],[-62,4.34,20.7]]);
+    for(const [u,v0,v1]of [[62,13.3,20.7],[60.4,13.3,19.1],[58.1,19.1,20.7]])
+      patch(B,'cream',[[-u,4.34,v0],[-u,4.34,v1],[-u,4.48,v1],[-u,4.48,v0]]);
+    panel(B,'cream',-62,4.34,-60.4,4.48,13.3);
+    // The short bridge over the mid landing also needs an underside and rim.
+    patch(B,'soffit',[[-59.7,4.34,13.2],[-56,4.34,13.2],[-56,4.34,14.8],[-59.7,4.34,14.8]]);
+    panel(B,'cream',-59.7,4.34,-56,4.48,14.8);
     solid(st.u0-.10,st.u0,st.v0,st.v1,st.y+st.steps*st.rise);
-    solid(st.returnU1,st.returnU1+.10,st.v0,st.v1,st.y+2*st.steps*st.rise);
+    solid(st.returnU1,st.returnU1+.10,st.v0,wallEnd,7.55);
+    solid(st.returnU1,st.returnU1+.10,wallEnd,st.v1,st.y+2*st.steps*st.rise);
   });
   campusFeature(B,'stair_connections','landing',()=>{
     floor(B,-62,-58.1,19.1,20.7,4.48);
