@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
+
+- `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.
+- Lỗi CI là assertion native áp lên container không có GPU, không phải hồi quy GLSL: base ghim vẫn đỏ `native GPU required` với browser thật/SwiftShader. Mỗi ca nay ghi backend + renderer thật; thiếu identity hoặc backend sai đều hỏng. Không đổi shader, ngưỡng pixel, cap sampler hay kỳ vọng coverage.
+- Regression `tests/gfx_cifix96_draw_backend.test.mjs` chạy callback/assertion test thật qua browser/lease boundary giả để kiểm Linux/Mac, bốn ca, port0/cleanup, native opt-in và các đối chứng GL/canopy/restore/LOD xấu. Tự nạp register đầu tệp; đỏ trên base ở assertion native, xanh plain/preload sau sửa. Xem `docs/CIFIX96_REPORT.md`.
+
 ## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
 
 - `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
