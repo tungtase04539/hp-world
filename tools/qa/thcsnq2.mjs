@@ -45,8 +45,9 @@ export async function schoolSnapshot() {
     cv.getContext = (...args) => new Proxy(get(...args), {
       get(g, key) {
         const value = g[key];
-        if (['fillText', 'strokeText', 'arc'].includes(key)) return (...a) => {
-          operations.push({ op: key, args: [...a], fill: g.fillStyle, font: g.font, baseline: g.textBaseline });
+        if (['fillText', 'strokeText', 'arc', 'fillRect'].includes(key)) return (...a) => {
+          operations.push({ op: key, args: [...a], fill: typeof g.fillStyle === 'string' ? g.fillStyle : null,
+            font: typeof g.font === 'string' ? g.font : null, baseline: typeof g.textBaseline === 'string' ? g.textBaseline : null });
           return value.apply(g, a);
         };
         return typeof value === 'function' ? value.bind(g) : value;
@@ -224,6 +225,33 @@ export function assertSigns(a) {
   return { bytes, words: words.map(o => o.args[0]) };
 }
 
+// THCSNQ2FU: construction/codec regression only. Native pixels below remain
+// the acceptance oracle for shaded sign contrast, clipping and night bloom.
+export function assertFollowup(a) {
+  const atlas = a.B.custom.get('thcsnq_atlas').m;
+  assert.ok(Math.max(atlas.emissive.r, atlas.emissive.g, atlas.emissive.b) <= .06,
+    'night clock must not turn the classroom atlas into a white light');
+  assert.equal(atlas.emissiveIntensity, 0, 'no emission before the night clock');
+  assert.ok(a.world.facadeMats.includes(atlas), 'keep the existing night clock');
+  const sign = a.canvases.find(c => c.operations.some(o => o.args[0] === SURVEY.words[0]));
+  assert.ok(sign.operations.some(o => o.op === 'fillRect' && o.fill === '#e9e4d4' && o.args[3] === 96), 'pale G1 ground');
+  const words = sign.operations.filter(o => /Text$/.test(o.op));
+  assert.ok(words[1].args[1] + words[1].args[3] * 1.3 / 2 <= 800, 'G1 name inside portrait safe span');
+  assert.ok(words[2].args[3] <= 560, 'complete G2 name inside portrait safe span');
+  for (const kind of ['g1-sign', 'g2-sign']) {
+    const feature = a.info.features.find(f => f.kind === kind);
+    for (const span of feature.spans) {
+      const b = a.buffers.get(span.key);
+      assert.ok(b.i.slice(span.start, span.start + span.count).every(i => b.c.slice(i * 3, i * 3 + 3).every(v => v >= 3)), 'shaded board albedo lift');
+    }
+  }
+  const copy = atlas.clone(); copy.map = copy.emissiveMap = null;
+  const hydrated = new a.T.MaterialLoader().parse(copy.toJSON());
+  assert.equal(hydrated.emissive.getHex(), atlas.emissive.getHex(), 'night tone survives the production material codec');
+  copy.dispose(); hydrated.dispose();
+  return { emissive: atlas.emissive.getHex(), ground: '#e9e4d4', g2SafeWidth: words[2].args[3] };
+}
+
 export function assertArchitecture(a) {
   assertCanopy(a);
   const byKind = kind => a.info.features.filter(f => f.kind === kind);
@@ -271,7 +299,7 @@ export function assertArchitecture(a) {
   assert.equal(a.pend.plants.length, 0, 'THCS adds no vegetation');
   assert.deepEqual(a.info.trees, { count: 0, positions: [], triangles: { 3: 0, 1: 0 } });
   assert.equal(a.world.updaters.length, 0); assert.equal(a.info.flagsAdded, 0);
-  return { triangles: assertBuffers(a), passage: assertPassage(a), signs: assertSigns(a) };
+  return { triangles: assertBuffers(a), passage: assertPassage(a), signs: assertSigns(a), followup: assertFollowup(a) };
 }
 
 export function mutationCopy(a) {
@@ -434,7 +462,7 @@ export async function serveSchool(root, evidence) {
     close: () => new Promise(resolve => server.close(resolve)) };
 }
 
-async function setPose(page, view, hour = 10) {
+export async function setPose(page, view, hour = 10) {
   return page.evaluate(({ view, hour }) => {
     const hp = globalThis.__hp;
     if (hp) {
@@ -457,7 +485,7 @@ async function setPose(page, view, hour = 10) {
   }, { view, hour });
 }
 
-async function nativeBoot(browser, host, tier, world, mobile = false, flag = null, audit = false) {
+export async function nativeBoot(browser, host, tier, world, mobile = false, flag = null, audit = false) {
   const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1448, height: 1086 },
     deviceScaleFactor: mobile ? 3 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
   const blocked = [];
