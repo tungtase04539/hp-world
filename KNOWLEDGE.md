@@ -1,3 +1,7 @@
+## 2026-11-15 CIFIX118 — chọn đúng đầu vào rebake khi CI hydrate asset
+- Cả bốn hash lỗi CI nqoe3f ở 8918d13 trùng byte lite rel1 tại pin 9073cf7f; overlay đúng bốn blob ấy tái hiện 7 đạt/8 hỏng dù checkout Mac sạch đạt 15/15. Không phải sai số decoder hay hồi quy slot T3; CIFIX115 chỉ kiểm predicate nên chưa bắt được biên đầu vào này.
+- Oracle rebake chỉ đọc blob hiện tại từ HEAD khi file trên đĩa khác hash rebake nhưng giống nguyên byte asset ở ASSETS_SHA. Giữ nguyên mọi hash/geometry/skin/clip assertion; byte hỏng khác, blob nguồn sai/mất và archive sai byte vẫn phải đỏ. Không đổi asset/pin hoặc coi rebake đã phát hành; xem docs/CIFIX118_REPORT.md.
+
 ## 2026-11-15 CIFIX115 — phân biệt lite rebake trong cây và lite tại pin
 
 - Base `f149054c` chạy đúng lệnh CI `nqoe3f_lite` đạt 15/15, không skip; cả oracle tam giác từ `8870591` cũng đạt với bốn binary rebake không đổi. Không quy thành lỗi runtime hay nói FFUFU đã sửa predicate khi chưa có bằng chứng.

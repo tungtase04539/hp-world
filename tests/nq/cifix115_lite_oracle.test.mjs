@@ -20,7 +20,7 @@ assert.equal(callbacks.length, 1, 'exercise the actual protected-triangle assert
 const callback = source.slice(callbacks[0].start, callbacks[0].end)
   .replaceAll('import.meta.url', JSON.stringify(target.href))
   .replaceAll('import(', 'loadModule(');
-const replay = Function('assert', 'readFileSync', 'execFileSync', 'name', 'donor', 'loadModule',
+const replay = Function('assert', 'readFileSync', 'execFileSync', 'name', 'donor', 'loadModule', 'readRebakedLite',
   'return (' + callback + ')();');
 
 function fixture(change = () => {}) {
@@ -74,14 +74,18 @@ function fixture(change = () => {}) {
 
 const full = fixture(), name = 'nq_cn_female', donor = `fixture:assets/n2/${name}.glb`;
 function check(lite) {
-  return replay(assert, url => {
+  const readLite = url => {
     assert.equal(url.href, new URL(`../../assets_lite/n2/${name}.glb`, target).href);
     return lite;
-  }, (command, args) => {
+  };
+  return replay(assert, readLite, (command, args) => {
     assert.equal(command, 'git');
     assert.deepEqual(args, ['show', donor]);
     return full;
-  }, name, donor, specifier => import(new URL(specifier, target).href));
+  }, name, donor, specifier => import(new URL(specifier, target).href), asset => {
+    assert.equal(asset, name);
+    return readLite(new URL(`../../assets_lite/n2/${asset}.glb`, target));
+  });
 }
 
 test('CIFIX115 donor oracle accepts identical protected geometry without Git history', async () => {

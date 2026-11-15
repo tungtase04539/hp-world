@@ -25,6 +25,7 @@ const CENSUS_ALLOW = {
   'tests/j13c_framing.test.mjs': 'Git baseline is opt-in through J13CF_FRAMING_BASE.',
   'tests/j13c_materials.test.mjs': 'Git baseline is opt-in through J13CF_PIECES_BASE.',
   'tests/net/fixride.test.mjs': 'Existing own asset presence guard on the real actor test.',
+  'tests/nq/nqoe3f_lite.test.mjs': 'CIFIX118 bounded offline Git reads distinguish an exact published-pin overlay from the current source rebake; all hash/schema assertions still run, wrong/missing source fails, only the existing donor comparison may envSkip.',
   'tests/npc4_catalog.test.mjs': 'Host path is test data for parsing; never read as an input.',
   'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
   'tests/pages/rgclean2b_facade.test.mjs': 'RGCLEAN2b requires pinned dispatch 3ad3d62c2538ee458ea8c27da36eab16e9995805 as an immutable source/pixel oracle; bounded Git reads fail if absent, never skip.',
