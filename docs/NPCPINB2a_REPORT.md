@@ -102,4 +102,4 @@ Không push/deploy/merge/network/install/child agents/secrets hoặc signal ti�
 
 Bài học: kiểm blob/pin trên đúng outfit parent, giữ owner của upload không callback, đo ID thực và giữ representation cho pending actor. Cổng selector cần đủ ngân sách cả baseline replay và xử lý fixture Mac; không được gọi ứng viên PASS khi cổng bắt buộc còn thiếu.
 
-STATUS: NO-GO: Mandatory selected run did not complete within 3600 seconds; task gate deadline expired before all 810 selected files finished
+STATUS: NO-GO: NPCPINB2aFU task 0: pristine BASE2 adb3ff48dc8d8e0fdbe753e96810106a67a1ff91 has 87 protected source/test paths outside the 63 candidate paths differing from certified BASE 5cf861e26e867b739cb9bf3262e35b17c4c931e2 (27 js/, 48 tests/, 12 tools/qa/; 98 total non-doc differences). Full path/blob list: /Users/macstudio/hp-world-work/jobs-out/NPCPINB2aFU/DRIFT_PATHS.md; machine evidence: drift-check.json and drift-verification.json in the same directory. TEST_SELECT and new regression NOT RUN per mandatory pre-selector drift stop; candidate unapplied, certificate readiness=FAIL and candidate.patch/publish hashes unchanged.
