@@ -1,3 +1,8 @@
+## 2026-11-15 CIFIX115 — phân biệt lite rebake trong cây và lite tại pin
+
+- Base `f149054c` chạy đúng lệnh CI `nqoe3f_lite` đạt 15/15, không skip; cả oracle tam giác từ `8870591` cũng đạt với bốn binary rebake không đổi. Không quy thành lỗi runtime hay nói FFUFU đã sửa predicate khi chưa có bằng chứng.
+- Thay đầu vào rebake bằng lite cũ tại pin rel1 tái tạo đúng lỗi `nq_cn_female: protected source triangle 0`; đây là đối chứng, không chứng minh CI đã dùng byte nào. Giữ biên xuất bản, không bump pin/asset để chữa test; regression CIFIX115 replay assertion thật với fixture tự chứa và các mutation geometry/skin/clip.
+
 ## 2026-11-15 CIFIX113 — ngân sách NX83 thuộc cây tiến trình riêng
 
 - `memory.current` là tổng cgroup, gồm tiến trình khác và file cache; không phải RAM của child NX83. Dùng RSS của đúng cây child/fixture đã theo dõi cho ngưỡng 6656 MiB, giữ nguyên telemetry cgroup và chỉ dùng nó làm fallback khi không liệt kê được tiến trình. Không tăng ngưỡng, bỏ kiểm TAP/inventory hay chấp nhận child bị ngắt.
