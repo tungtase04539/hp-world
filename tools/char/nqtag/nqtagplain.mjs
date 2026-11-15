@@ -135,7 +135,7 @@ export async function locatePatch(bytes) {
     leftArmBindX: a.bones.LeftArm[0], rightArmBindX: a.bones.RightArm[0],
     placement: {bindMinX, bindMaxX, bindMeanX: bindSumX / count(core), torsoMidlineX: a.bones.Spine01[0],
       fractionOnWearersLeft: leftPixels / count(core), relocated: false}};
-  return {...source, core, mask, border, lettering, metadata};
+  return {...source, core, mask, border, lettering, metadata, anatomy:a, posed:posed.anatomy};
 }
 
 function crc32(bytes) {
