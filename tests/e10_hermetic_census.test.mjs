@@ -25,6 +25,7 @@ const CENSUS_ALLOW = {
   'tests/net/fixride.test.mjs': 'Existing own asset presence guard on the real actor test.',
   'tests/npc4_catalog.test.mjs': 'Host path is test data for parsing; never read as an input.',
   'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
+  'tests/pages/rgclean2b_facade.test.mjs': 'RGCLEAN2b requires pinned dispatch 3ad3d62c2538ee458ea8c27da36eab16e9995805 as an immutable source/pixel oracle; bounded Git reads fail if absent, never skip.',
   'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
   'tests/pages/rgclean3a_slice.test.mjs': 'RGCLEAN3a requires dispatch ba67c3e6856dad6d0f72424f4c6c899fd75a4b9b as an immutable regression fixture; bounded Git reads fail if absent, never skip.',
   'tests/pages/rgclean3m_slice.test.mjs': 'RGCLEAN3m requires pinned dispatch 743446303526f3c989fa98b6c5481ee1dbdffe8d as an immutable regression fixture; bounded Git reads fail if absent, never skip.',

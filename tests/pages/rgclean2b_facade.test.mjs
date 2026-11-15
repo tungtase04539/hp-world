@@ -139,4 +139,3 @@ test('RGCLEAN2b every caller preserves text, spaces, Unicode, paint order, font,
     }
   }
 });
-

@@ -402,8 +402,8 @@ test('RGCLEAN3e entire dispatch multiset loses exactly two rows; all siblings an
   assert.deepEqual(extraOf(sorted(rows), sorted(expectedRows)), []);
   assert.ok(errors.filter(e => e.includes('source-context:')).length <= DISPATCH_ERRORS.filter(e => e.includes('source-context:')).length - 2);
   assert.ok(errors.length <= DISPATCH_ERRORS.length - 2);
-  assert.deepEqual(errors.filter(e => e.startsWith('js/facade_atlas.js:')), DISPATCH_ERRORS.filter(e => e.startsWith('js/facade_atlas.js:')).sort());
-  assert.equal(errors.filter(e => e === 'js/facade_atlas.js:1207:26: source-context: Unresolved member t').length, 2);
+  assert.deepEqual(errors.filter(e => e.startsWith('js/facade_atlas.js:')), []);
+  assert.equal(errors.filter(e => e === 'js/facade_atlas.js:1207:26: source-context: Unresolved member t').length, 0);
 });
 
 test('RGCLEAN3e frozen multiset rejects every added, removed, changed and duplicated row', () => {

@@ -26,7 +26,7 @@ const fileSystem={...fs,readFileSync(file,...args){
 }};
 const checker=(file,...args)=>injected?{errors:injected.filter(row=>row.startsWith(file+':'))}:build.checkContent(file,...args);
 const deps={assert,fs:fileSystem,execFileSync,createHash,...build,...context,checkContent:checker};
-const scope=Function(...Object.keys(deps),setup+'\n'+helper+'\nreturn {census:'+callbacks.census+',protected:'+callbacks.protected+',actual:()=>[...paths].flatMap(p=>{const s=read(p);return checkContent(p,releaseText(p,s).check,configuredRules,s).errors;})};')(...Object.values(deps));
+const scope=Function(...Object.keys(deps),setup+'\n'+helper+'\nreturn {census:'+callbacks.census+',protected:'+callbacks.protected+',expected:expectedCensus(),actual:()=>[...paths].flatMap(p=>{const s=read(p);return checkContent(p,releaseText(p,s).check,configuredRules,s).errors;})};')(...Object.values(deps));
 const actual=scope.actual();
 const completed=[
  'js/life2.js:52:295: source-context: Unresolved scalar conversion',
@@ -42,8 +42,13 @@ test('RGCLEAN3dFU real census accepts the merged sibling cleanups',()=>{
 
 test('RGCLEAN3dFU real census rejects every restored cleanup, unrelated loss, addition and duplicate',()=>{
  const duplicate='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
- assert.equal(actual.filter(row=>row===duplicate).length,2);
- const mutations=[...completed.map(row=>[...actual,row]),actual.slice(1),[...actual,'js/life2.js:999:1: source-context: unexpected'],[...actual,duplicate]];
+ assert.equal(actual.filter(row=>row===duplicate).length,0);
+ // Freeze the original census as a negative-control fixture: the real residual
+ // set is now empty, so removing its first row cannot exercise loss detection.
+ const fixture=scope.expected;
+ injected=fixture;
+ try{scope.census();}finally{injected=null;}
+ const mutations=[...completed.map(row=>[...fixture,row]),fixture.slice(1),[...fixture,'js/life2.js:999:1: source-context: unexpected'],[...fixture,duplicate]];
  for(const errors of mutations){
   injected=errors;
   try{assert.throws(()=>scope.census(),{code:'ERR_ASSERTION'});}finally{injected=null;}

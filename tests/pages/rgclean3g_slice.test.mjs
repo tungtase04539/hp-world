@@ -128,7 +128,7 @@ test('RGCLEAN3g full dispatch diagnostic multiset keeps every sibling and both f
   const text=read(owner);actual.push(...checkContent(owner,releaseText(owner,text).check,currentRules,text).errors);
  }
  assertDispatchDelta(actual);
- assert.equal(actual.filter(error=>error==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,2);
+ assert.equal(actual.filter(error=>error==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,0);
  for(let index=0;index<actual.length;index++)for(const mutate of [
   rows=>rows.push(rows[index]),rows=>{rows[index]+=' changed';},
  ]){const changed=[...actual];mutate(changed);assert.throws(()=>assertDispatchDelta(changed),{code:'ERR_ASSERTION'});}
