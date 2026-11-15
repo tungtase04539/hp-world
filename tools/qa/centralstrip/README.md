@@ -18,6 +18,20 @@ vegetation and whole-world census. The signal record excludes cyclic topology
 references and timings; it includes placement/control scalars and phase plans.
 Road-marking hashes cover all 61 rendered `roads_*` buffer geometries.
 
+Outside-tree identity uses `tree_hash.mjs`, schema
+`centralstrip-outside-trees/1`. Each numeric field becomes
+`Math.round(value * 10000)`: precision 0.0001 m (0.1 mm) for lengths and
+0.0001 in the original units for angles/scales and other numbers. Only safe
+integers enter the hash; non-finite or overflowing values fail. Negative zero
+becomes zero. Record keys are sorted by UTF-16 code units, without locale
+comparison; key/value pairs also preserve types and field presence. The
+outer record list keeps publication order so order/count/duplicate changes
+remain detectable. Only the existing timing field `ms` is excluded. The
+hashed UTF-8 JSON is `[schema, 10000, orderedRecordsOfSortedKeyValuePairs]`.
+Runtime records are never modified. This avoids platform `std::pow`/libm
+last-ulp differences; see `docs/CIFIX105F_REPORT.md` for the rounding margins
+and Mac/portable-power comparison when a Linux container was unavailable.
+
 `native.mjs --base <base-tree> --out <evidence-dir> --stage <stage>` owns ephemeral
 servers and one lease from the existing GPU lock. Stages are `base`, `final`,
 `perf`, `noise`, `mobile`, `shelter`, and `sheets`. `final`/`sheets` require
