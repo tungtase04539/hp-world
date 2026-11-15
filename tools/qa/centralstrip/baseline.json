@@ -4,8 +4,8 @@
   "tiers": {
     "1": {
       "outsideTrees": {
-        "count": 7346,
-        "hash": "52296913717b731aaca0fee369f783711ffbe66b0ede9f61518a20a79f69df2a"
+        "count": 7298,
+        "hash": "52719962d89f203881c82a07ddcf74fe8cdd03d76b25c1ac9fd74ea9a8e9000a"
       },
       "vegetation": {
         "trees": 8499,
@@ -13,7 +13,7 @@
         "calls": 22
       },
       "wholeScene": {
-        "triangles": 30999216,
+        "triangles": 31011245,
         "calls": 4880
       },
       "updaters": 18,
@@ -55,8 +55,8 @@
     },
     "3": {
       "outsideTrees": {
-        "count": 7346,
-        "hash": "a2e4084b51ed21e79572059a875779449dfbe4701494eeca4e4c280c6c4f7290"
+        "count": 7298,
+        "hash": "5673e60bb1103156fa343580f6dda9e5262a4c738bcdb1983a69cf43bf079af0"
       },
       "vegetation": {
         "trees": 8499,
@@ -64,7 +64,7 @@
         "calls": 22
       },
       "wholeScene": {
-        "triangles": 39019158,
+        "triangles": 39026705,
         "calls": 5492
       },
       "updaters": 18,
