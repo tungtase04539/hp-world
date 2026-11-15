@@ -1,3 +1,9 @@
+## 2026-11-15 RGCLEAN2bFU — oracle facade sau merge và tên trường biểu tượng
+
+- RGCLEAN2b dọn cả bốn occurrence facade, gồm hai hàng trùng `1207:26`. Giữ ledger dispatch nguyên vẹn, trừ đúng các occurrence đã duyệt khỏi fixture chấp nhận; census và helper đều phải từ chối khôi phục facade. Với census thật rỗng, dFU vẫn dùng fixture đóng băng không rỗng, chứng minh chấp nhận trước rồi đổi/dịch/thêm trùng từng hàng.
+- Tên đầy đủ `TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN` là địa danh biểu tượng theo CLAUDE.md, đăng ký chính xác tại `LANDMARK_SIGNS`; JSON đã được UiText đăng ký trong `thcsnq_materials.js` cần include riêng trong Pages. Hai guard manifest chỉ trừ đúng block include đó trước khi đối chiếu từng byte dispatch.
+- Diễn tập Node dùng query NQ/SCHOOLS/v2 ON, sync OFF; các export mặc định vẫn OFF. Hai lỗi lịch sử b/hF không phải pin facade/residency: b đọc baseline mới không có ở commit dispatch; hF chỉ tách hàm build của THCSNQ2 vào VM thiếu binding `G1`. Xem `docs/RGCLEAN2bFU_REPORT.md`.
+
 ## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
 
 - Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.

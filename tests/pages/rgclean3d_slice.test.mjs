@@ -72,7 +72,8 @@ const MERGED_ROWS=Object.freeze([
  "js/lm/buudien.js:93:52: source-context: Unresolved binding ch",
  "js/lm/buudien.js:94:41: source-context: Unresolved binding ch"
 ]);
-function expectedCensus(){return DISPATCH_ERRORS.filter(row=>row!==OWN_ROW&&!MERGED_ROWS.includes(row));}
+// RGCLEAN2b cleared all four facade occurrences, including both 1207:26 rows.
+function expectedCensus(){return DISPATCH_ERRORS.filter(row=>row!==OWN_ROW&&!MERGED_ROWS.includes(row)&&!row.startsWith('js/facade_atlas.js:'));}
 const errors=(s=source,r=configuredRules)=>checkContent(file,releaseText(file,s).check,r,s).errors;
 
 test('RGCLEAN3d entire shipped LIFE2 family passes the unchanged release checker',()=>{
@@ -184,7 +185,7 @@ test('RGCLEAN3d existing table stays paired, shipped and strict; forged/unpaired
 // Consume occurrences so later sibling cleanups may shrink the census, while
 // added/changed rows and excess duplicates remain outside the frozen multiset.
 function assertRows(actual,expected){const left=expected.slice(),extra=[];for(const row of actual){const at=left.indexOf(row);if(at<0)extra.push(row);else left.splice(at,1);}assert.deepEqual(extra,[],'no dispatch row outside the frozen multiset minus the completed 3c/3d/3e occurrences');}
-test('RGCLEAN3d full dispatch multiset permits later sibling cleanups and preserves facade occurrences',()=>{
+test('RGCLEAN3d full dispatch multiset permits later sibling cleanups and forbids restored facade occurrences',()=>{
  const actual=[];
  for(const path of paths){const s=read(path);actual.push(...checkContent(path,releaseText(path,s).check,configuredRules,s).errors);}
  const expected=expectedCensus();
@@ -195,8 +196,8 @@ test('RGCLEAN3d full dispatch multiset permits later sibling cleanups and preser
   for(const row of [OWN_ROW,...MERGED_ROWS])assert.ok(!actual.includes(row),project+': completed row stays absent');
  }
  const duplicate='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
- assert.equal(actual.filter(e=>e===duplicate).length,2);
- assert.deepEqual(actual.filter(e=>e.startsWith('js/facade_atlas.js:')),DISPATCH_ERRORS.filter(e=>e.startsWith('js/facade_atlas.js:')));
+ assert.equal(actual.filter(e=>e===duplicate).length,0);
+ assert.deepEqual(actual.filter(e=>e.startsWith('js/facade_atlas.js:')),[]);
 });
 
 test('RGCLEAN3d census accepts shrinkage but rejects added, changed and duplicated rows without stripping coordinates',()=>{
@@ -214,5 +215,12 @@ test('RGCLEAN3d census accepts shrinkage but rejects added, changed and duplicat
 test('RGCLEAN3d checker, authority, manifest, flags, registered table and every baseline remain dispatch bytes',()=>{
  const protectedPaths=new Set(['tools/build_pages.mjs','tools/source_text_context.mjs','tools/pre_c2c_content.mjs','js/shared/ui_text.js','tools/pages_manifest.json','js/nq/flag.js','js/schools/flag.js','js/v2/flag.js','content/v2/ui/nametags.json','tests/v2/v2def_flag.test.mjs',...git('ls-tree','-r','--name-only',BASE).trim().split('\n').filter(p=>/baseline/i.test(p))]);
  const hash=s=>createHash('sha256').update(s).digest('hex');
- for(const path of protectedPaths)assert.equal(hash(fs.readFileSync(new URL(path,root))),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
+ // Task 5 requires shipping this already-imported table. Subtract only its exact
+ // reviewed include; every other manifest byte and every other guard stays pinned.
+ const schoolInclude='    {\n      "glob": "content/lm/thcsnq_signs.json",\n      "why": "RGCLEAN2bFU: existing iconic school lettering registered by js/lm/thcsnq_materials.js."\n    },\n';
+ for(const path of protectedPaths){
+  let current=fs.readFileSync(new URL(path,root));
+  if(path==='tools/pages_manifest.json'){current=String(current);assert.equal(current.split(schoolInclude).length,2,'exactly one reviewed school include');current=current.replace(schoolInclude,'');}
+  assert.equal(hash(current),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
+ }
 });

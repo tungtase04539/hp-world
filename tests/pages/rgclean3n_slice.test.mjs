@@ -209,7 +209,7 @@ const REGISTERED = [
 const ownedErrors = DISPATCH_ERRORS.phocang.filter(row=>row.startsWith(file+':'));
 assert.equal(ownedErrors.length,6);
 const expected = site => {
-  const rows = DISPATCH_ERRORS[site].slice();
+  const rows = DISPATCH_ERRORS[site].filter(row=>!row.startsWith('js/facade_atlas.js:'));
   for(const row of ownedErrors){const i=rows.indexOf(row);assert.notEqual(i,-1);rows.splice(i,1);}
   return rows.sort();
 };
@@ -242,8 +242,8 @@ for(const site of ['phocang','haiphong3d'])test('RGCLEAN3n WHOLE shipped '+site+
   }
   assertRows(site,errors);
   assert.ok(errors.length<=DISPATCH_ERRORS[site].length-6);
-  assert.ok(errors.filter(r=>r.startsWith('js/facade_atlas.js:')).length<=4);
-  assert.ok(errors.filter(r=>r==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length<=2);
+  assert.equal(errors.filter(r=>r.startsWith('js/facade_atlas.js:')).length,0);
+  assert.equal(errors.filter(r=>r==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,0);
 });
 
 test('RGCLEAN3n full multiset permits cleared siblings and rejects added, changed, shifted and duplicate rows',()=>{

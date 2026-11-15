@@ -117,7 +117,7 @@ const DISPATCH_ERRORS={
 };
 const sorted=xs=>xs.slice().sort();
 function withoutOwned(rows){
- const result=rows.slice();
+ const result=rows.filter(row=>!row.startsWith('js/facade_atlas.js:'));
  for(const row of OWN){const index=result.indexOf(row);assert.ok(index>=0,row);result.splice(index,1);}
  return result;
 }
@@ -138,7 +138,7 @@ test('RGCLEAN3l whole postcard family clears both exact dispatch expressions wit
  assert.deepEqual(context.uiText.userSites.map(s=>s.moderator),['js/shared/board_text.js#checkBoardText']);
 });
 
-test('RGCLEAN3l complete dispatch multisets preserve siblings, all four facade rows and duplicate 1207:26',()=>{
+test('RGCLEAN3l complete dispatch multisets preserve sibling rows and require zero facade occurrences',()=>{
  const files=git('ls-tree','-r','--name-only',BASE).trim().split('\n');
  const manifest=JSON.parse(read('tools/pages_manifest.json'));
  for(const project of ['phocang','haiphong3d']){

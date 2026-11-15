@@ -290,6 +290,10 @@
       "why": "nq2011 tribute data {vi,en}, self-written, flag-gated"
     },
     {
+      "glob": "content/lm/thcsnq_signs.json",
+      "why": "RGCLEAN2bFU: existing iconic school lettering registered by js/lm/thcsnq_materials.js."
+    },
+    {
       "glob": "assets/facades/manifest.json",
       "why": "generated facade module layout and TIER atlas dimensions"
     },

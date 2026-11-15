@@ -358,8 +358,8 @@ const OWN_ERRORS = [
   'js/lm/buudien.js:94:41: source-context: Unresolved binding ch',
 ];
 const ownRow = r => r.file === file && r.expression === 'ch' && r.reason === 'Unresolved binding ch' && [1, 2].includes(r.occurrence);
-const expectedErrors = DISPATCH_ERRORS.filter(e => !OWN_ERRORS.includes(e)).sort();
-const expectedRows = DISPATCH_ROWS.filter(r => !ownRow(r));
+const expectedErrors = DISPATCH_ERRORS.filter(e => !OWN_ERRORS.includes(e) && !e.startsWith('js/facade_atlas.js:')).sort();
+const expectedRows = DISPATCH_ROWS.filter(r => !ownRow(r) && r.file !== 'js/facade_atlas.js');
 const sorted = rows => rows.map(r => JSON.stringify(r)).sort();
 // noibo moves on (other jobs clear rows elsewhere): rows may only disappear, never appear.
 const extraOf = (actual, frozen) => { const left = frozen.slice(), extra = []; for (const a of actual) { const at = left.indexOf(a); if (at < 0) extra.push(a); else left.splice(at, 1); } return extra; };
@@ -389,7 +389,7 @@ test('RGCLEAN3e whole post-office source clears both owned occurrences with real
   assert.equal(context.uiText.sinks.length, 2);
 });
 
-test('RGCLEAN3e entire dispatch multiset loses exactly two rows; all siblings and duplicate facade spans stay frozen', () => {
+test('RGCLEAN3e entire dispatch multiset clears owned and facade rows while preserving every other frozen occurrence', () => {
   const errors = [], rows = [];
   for (const path of selected.filter(p => /\.(?:m?js|html|json|css)$/.test(p))) {
     const source = read(path);

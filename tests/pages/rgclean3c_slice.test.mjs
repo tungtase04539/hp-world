@@ -240,21 +240,28 @@ for (const row of [OWN, ...MERGED_ROWS]) {
   assert.equal(expectedResidual.filter(e=>e===row).length,1,'exactly one reviewed occurrence: '+row);
   expectedResidual.splice(expectedResidual.indexOf(row),1);
 }
+// RGCLEAN2b: subtract each reviewed facade occurrence, keeping the dispatch ledger intact.
+const completedFacade = DISPATCH_ERRORS.filter(row=>row.startsWith('js/facade_atlas.js:'));
+assert.equal(completedFacade.length,4);
+for(const row of completedFacade){
+  const at=expectedResidual.indexOf(row);assert.ok(at>=0,row);expectedResidual.splice(at,1);
+}
 const assertResidual = rows => assert.deepEqual(sorted(rows),sorted(expectedResidual));
 
 test('RGCLEAN3c whole shipped family clears the owned ordinal and reviewed sibling occurrences',()=>{
   assert.deepEqual(errorsFor(source,configuredRules),[]);
   const actual=shipped.flatMap(file=>{const s=read(file);return checkContent(file,releaseText(file,s).check,configuredRules,s).errors;});
   assert.equal(actual.length,expectedResidual.length);assertResidual(actual);
-  assert.equal(actual.filter(e=>e.startsWith('js/facade_atlas.js:')).length,4);
-  assert.equal(actual.filter(e=>e==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,2);
+  assert.equal(actual.filter(e=>e.startsWith('js/facade_atlas.js:')).length,0);
+  assert.equal(actual.filter(e=>e==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,0);
 });
 
-test('RGCLEAN3c exact residual multiset rejects removed, added, changed and duplicate rows',()=>{
+test('RGCLEAN3c exact residual multiset rejects each restored, changed, moved and duplicate dispatch row',()=>{
   assertResidual(expectedResidual);
-  for(const mutate of [rows=>rows.pop(),rows=>rows.push('new diagnostic'),rows=>{rows[0]+=' changed reason';},rows=>rows.push(rows[0])]){
-    const bad=expectedResidual.slice();mutate(bad);assert.throws(()=>assertResidual(bad),{code:'ERR_ASSERTION'});
+  for(const row of DISPATCH_ERRORS)for(const restored of [[row],[row,row],[row+' changed reason'],[row.replace(/:\d+:\d+:/,':9999:1:')]]){
+    assert.throws(()=>assertResidual([...expectedResidual,...restored]),{code:'ERR_ASSERTION'});
   }
+  assert.throws(()=>assertResidual([...expectedResidual,'new diagnostic']),{code:'ERR_ASSERTION'});
 });
 
 test('RGCLEAN3c restored scalar expression and extra raw sinks are refused with real provenance',()=>{
