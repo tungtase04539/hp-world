@@ -95,10 +95,29 @@ async function photoGeometry(){
   console.log('LTSTADEXTG2F_PHOTO_GEOMETRY '+JSON.stringify({tier:s.k.tier,gateRatio:ratio.ratio,closedParapet:true}));
 }
 
+async function night(){
+  const s=subject(),T=s.k.THREE,B=s.pend.builders[0],shell=mesh(s,'facade.soffit');
+  try{
+    const strip=s.info.exterior.parts.find(p=>p.id==='facade.V.0').ranges.filter(r=>r.key.startsWith('stadium_rail|'));
+    const points=partVertices(B,{id:'underside emission',ranges:strip});assert.ok(points.length>=6);
+    for(const [x,y,z]of points){
+      const hits=new T.Raycaster(new T.Vector3(x,y-.1,z),new T.Vector3(0,1,0),0,1).intersectObject(shell.mesh);
+      assert.ok(hits.length,'the light strip is attached to a physical soffit');
+      const gap=hits[0].point.y-y;
+      assert.ok(gap>=.0029&&gap<=.0031,'the strip is 3 mm below the underside, not hidden inside it: '+gap);
+    }
+    const rail=B.custom.get('stadium_rail').m;assert.equal(rail.emissiveIntensity,.6);
+    for(const m of s.k.world.facadeMats)m.emissiveIntensity=.95;
+    assert.equal(rail.emissiveIntensity,.6,'fixed modest output survives the world facade-clock update');
+  }finally{shell.dispose();}
+  console.log('LTSTADEXTG2F_NIGHT '+JSON.stringify({tier:s.k.tier,emissiveIntensity:.6,undersideGap:.003}));
+}
+
 if(process.argv.includes('--art'))await art();
 else if(process.argv.includes('--lamps'))await lamps();
 else if(process.argv.includes('--photo-geometry'))await photoGeometry();
-else for(const tier of [1,3])for(const [flag,name]of [['--art','closed facade slabs, curved soffit and capped V supports'],['--lamps','lamp visibility at every azimuth and closed housing'],['--photo-geometry','concrete parapet tread contact and enlarged V1 sign']])test('LTSTADEXTG2F T'+tier+' '+name,()=>{
+else if(process.argv.includes('--night'))await night();
+else for(const tier of [1,3])for(const [flag,name]of [['--art','closed facade slabs, curved soffit and capped V supports'],['--lamps','lamp visibility at every azimuth and closed housing'],['--photo-geometry','concrete parapet tread contact and enlarged V1 sign'],['--night','lit strip remains on the visible curved underside at fixed modest emission']])test('LTSTADEXTG2F T'+tier+' '+name,()=>{
   const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),flag],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:2<<20});
   assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
 });

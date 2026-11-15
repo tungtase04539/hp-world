@@ -150,6 +150,11 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     }
   });
   const facade=plan.facade;
+  const soffitSegments=k.hi?22:2;
+  const soffitUnderside=o=>{
+    const t=(o-85.65)/3.75*soffitSegments,j=Math.floor(t),f=t-j;
+    return -.7*((1-f)*Math.sin(Math.PI*j/soffitSegments)+f*Math.sin(Math.PI*(j+1)/soffitSegments))-.283;
+  };
   // Put the portico outside the frozen solid-below terrace footprint. Move
   // its supports, storey lines and glazing together; keep the lobby behind it.
   B.push().translate(0,0,facade.assemblyOutward);
@@ -170,12 +175,13 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     }
     // One underside strip between adjacent supports. It ends 2.7 m before
     // either support, so emission can never cross a leg or its curved knee.
-    localRect(p.t+2.7,p.t+9.3,87.0,87.12,y+p.height-.16,atlas('soffit'));
+    const uv=atlas('soffit'),a=y+p.height+soffitUnderside(87),b=y+p.height+soffitUnderside(87.12);
+    B.quad(local(p.t+2.7,a,87),local(p.t+2.7,b,87.12),local(p.t+9.3,b,87.12),local(p.t+9.3,a,87),uv);
   });
   part('facade.soffit',()=>{
     // One closed, curved concrete shell joins every V and the backing wall.
     // Each curved strip has explicit rectangular end caps, not a concave fan.
-    const n=k.hi?22:2,y=ground(188,85.8)+14.25;
+    const n=soffitSegments,y=ground(188,85.8)+14.25;
     const top=Array.from({length:n+1},(_,j)=>[85.65+3.75*j/n,y-.7*Math.sin(Math.PI*j/n)]);
     const a=top.map(([o,h])=>local(128,h,o)),b=top.map(([o,h])=>local(254,h,o));
     const lower=p=>[p[0],p[1]-.28,p[2]],aa=a.map(lower),bb=b.map(lower);

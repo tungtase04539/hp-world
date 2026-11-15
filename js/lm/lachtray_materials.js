@@ -74,7 +74,7 @@ export function makeLachTrayMaterials(k) {
   const glow=document.createElement('canvas');glow.width=128;glow.height=128;
   const g=glow.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,128);g.fillStyle='#b4bdc4';g.fillRect(65,49,14,14);
   const emission=new k.THREE.CanvasTexture(glow);emission.colorSpace=k.THREE.SRGBColorSpace;
-  const atlas = new k.THREE.MeshLambertMaterial({map,emissiveMap:emission,emissive:0xbec4cc,emissiveIntensity:.55,
+  const atlas = new k.THREE.MeshLambertMaterial({map,emissiveMap:emission,emissive:0xbec4cc,emissiveIntensity:.6,
     vertexColors:true,alphaTest:.12,transparent:true,depthWrite:false,side:k.THREE.DoubleSide,forceSinglePass:true});
   const result = {atlas,uv:atlasUv,official,palette:exteriorPalette};cache.set(key,result);return result;
 }

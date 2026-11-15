@@ -81,7 +81,7 @@ test('LTSTADEXT real module worker and cold/warm IndexedDB publish identical T1/
   const rows=await workerAudit(ROOT);
   for(const row of rows){
     assert.equal(row.fallback,false);assert.equal(row.error,null);assert.equal(row.backend,'swiftshader');assert.match(row.gpu,/SwiftShader/i);
-    assert.deepEqual(row.pageErrors,[]);assert.deepEqual(row.railState,{depthWrite:false,forceSinglePass:true,emissiveIntensity:.55});
+    assert.deepEqual(row.pageErrors,[]);assert.deepEqual(row.railState,{depthWrite:false,forceSinglePass:true,emissiveIntensity:.6});
     assert.equal(row.built.cacheHit,row.cache==='warm');
     assert.deepEqual(row.built.removed,{masses:0,solids:0,colliders:10,objects:3});
     assert.equal(row.counts.calls,5);assert.equal(row.counts.triangles,row.tier===1?3577:14899);
