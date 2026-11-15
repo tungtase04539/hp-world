@@ -1,7 +1,9 @@
 await import('../net/register.mjs');
+import {gitHas} from '../helpers/env_gate.mjs';
 const {default: test} = await import('node:test');
 const {default: assert} = await import('node:assert/strict');
-const {spawnSync} = await import('node:child_process');
+const {spawnSync, execFileSync} = await import('node:child_process');
+const {readFileSync} = await import('node:fs');
 const n1 = await import('../../js/n1_character.js');
 
 test('NQ outfits use lite at tiers 1/2; other outfits retain their tier decision', () => {
@@ -68,4 +70,126 @@ for (const tier of [1, 2, 3]) test(`NQ preload and actors retain the bounded LOD
     cwd: new URL('../../', import.meta.url), env: {...process.env, HP_TIER:String(tier)}, encoding:'utf8', timeout:30000
   });
   assert.equal(child.status, 0, child.stdout + child.stderr);
+});
+
+// Count live full allocations, including deferred requests, rather than the
+// cumulative fetch count: a released slot may legitimately be loaded again.
+const slotProbe = probe.slice(0, probe.indexOf('try {')) + `
+const originalLoad = GLTFLoader.prototype.loadAsync;
+const live = new Set(), deferred = new Map(); let peak = 0, holdNextLite = null;
+GLTFLoader.prototype.loadAsync = async url => {
+  const full = url.startsWith('assets/n2/nq_');
+  if (full) { live.add(url); peak = Math.max(peak, live.size); assert.ok(live.size <= 4, 'at most four full requests/allocations alive'); }
+  if (process.env.DEFER_FULL === '1' && full) await new Promise(resolve => deferred.set(url, resolve));
+  if (!full && holdNextLite) { const pending = holdNextLite; holdNextLite = null; await pending; }
+  const gltf = await originalLoad(url);
+  if (full) gltf.scene.children.find(o => o.isMesh).geometry.addEventListener('dispose', () => live.delete(url));
+  return gltf;
+};
+const settle = async () => { for (let i=0;i<4;i++) { await Promise.all(rigs.map(r => r.ready)); await new Promise(r => setImmediate(r)); } };
+try {
+  for (const [i,key] of ['nq_hs','nq_hsw','nq_cn','nq_le'].entries()) {
+    const r = makeN1Player({costumeOverride:key}); rigs.push(r); r.tickN1(.02, [3,19,8,12][i]);
+    if (process.env.DEFER_FULL !== '1') await r.ready;
+  }
+  await new Promise(r => setImmediate(r));
+  assert.equal(live.size, 4);
+  // Share the farthest slot: evicting it must demote every user of that look.
+  const duplicate = makeN1Player({costumeOverride:'nq_hsw'}); rigs.push(duplicate); duplicate.tickN1(.02, 21);
+  const local = makeN1Player({gender:'female', costumeOverride:'nq_cn'}); rigs.push(local);
+  // Same call as js/main.js: omission of distance identifies the local player.
+  local.tickN1(.02);
+  if (process.env.DEFER_FULL === '1') {
+    await new Promise(r => setImmediate(r));
+    assert.equal(live.size, 4, 'local replacement waits for an evicted in-flight request');
+    for (const resolve of deferred.values()) resolve();
+    await new Promise(r => setImmediate(r));
+    for (const resolve of deferred.values()) resolve();
+  }
+  await settle();
+  assert.equal(local.n1Status().lod, 'full', 'fifth distinct look belongs to local player and must be full at T3');
+  assert.equal(rigs[1].n1Status().lod, 'lite', 'farthest remote look is demoted');
+  assert.equal(duplicate.n1Status().lod, 'lite', 'all users of an evicted look are demoted');
+  assert.equal(rigs[0].n1Status().lod, 'full', 'nearer remote retains full');
+  assert.equal(live.size, 4); assert.equal(peak, 4);
+  if (process.env.DEFER_FULL === '1') process.env.DEFER_FULL = '0';
+  // Local gender/look changes cannot keep an unused previous full template.
+  let finishLite;
+  holdNextLite = new Promise(resolve => { finishLite = resolve; });
+  local.setGender('male');
+  await new Promise(r => setImmediate(r));
+  assert.ok(local.group.getObjectByName('N1_female'), 'visible old actor survives the pending wardrobe bridge');
+  assert.equal(live.size, 4, 'pending wardrobe keeps the existing full allocation within the cap');
+  finishLite(); await settle();
+  assert.equal(local.n1Status().lod, 'full'); assert.equal(live.size, 3);
+  local.setCostumeOverride('nq_hsw'); await settle();
+  assert.equal(local.n1Status().lod, 'full');
+  // Disposing one shared user preserves the allocation; the last frees it.
+  const shared = makeN1Player({costumeOverride:'nq_hs'}); rigs.push(shared); await shared.ready;
+  rigs[0].disposeN1(); await settle(); assert.ok(live.has('assets/n2/nq_hs_male.glb'));
+  shared.disposeN1(); await settle(); assert.ok(!live.has('assets/n2/nq_hs_male.glb'), 'last user disposal releases the slot and its resources');
+  for (const rig of rigs) rig.disposeN1(); await settle(); assert.equal(live.size, 0);
+  const next = makeN1Player({gender:'female',costumeOverride:'nq_le'}); rigs.push(next); await next.ready;
+  assert.equal(next.n1Status().lod, 'full', 'a later actor can reuse a released slot');
+  console.log(JSON.stringify({tier, peak, full:[...live]}));
+} finally { for (const resolve of deferred.values()) resolve(); for (const r of rigs) r.disposeN1(); }
+`;
+for (const deferred of [false, true]) test(`T3 local fifth look evicts farthest shared remote; slots release${deferred ? ' with loads pending' : ''}`, () => {
+  const child = spawnSync(process.execPath, ['--input-type=module', '--eval', slotProbe], {
+    cwd: new URL('../../', import.meta.url), env: {...process.env, HP_TIER:'3', DEFER_FULL:deferred?'1':'0'}, encoding:'utf8', timeout:30000
+  });
+  assert.equal(child.status, 0, child.stdout + child.stderr);
+});
+
+test('rebaked cn/hsw lite retains source hands/midface, skin and clean 1024 PNG maps within 14.9k', async () => {
+  const {readGlb, imageBytes} = await import('../../tools/lib/glb_io.mjs');
+  const {accessorData, anatomyRegions} = await import('../../tools/npc4_lite_geom.mjs');
+  const pin = readFileSync(new URL('../../js/assets.js', import.meta.url), 'utf8').match(/ASSETS_SHA = '([a-f0-9]{40})'/)[1];
+  for (const name of ['nq_cn_female','nq_cn_male','nq_hsw_female','nq_hsw_male']) {
+    assert.ok(gitHas(`${pin}:assets/n2/${name}.glb`), `required offline full donor at ${pin}: ${name}`);
+    const src = readGlb(execFileSync('git', ['show', `${pin}:assets/n2/${name}.glb`], {
+      cwd: new URL('../../', import.meta.url), timeout:30000, maxBuffer:32*1048576, env:{...process.env,GIT_NO_LAZY_FETCH:'1'}
+    }));
+    const lite = readGlb(readFileSync(new URL(`../../assets_lite/n2/${name}.glb`, import.meta.url)));
+    const p = src.json.meshes[0].primitives[0], q = lite.json.meshes[0].primitives[0];
+    assert.ok(lite.json.accessors[q.indices].count / 3 <= 14900, name);
+    assert.ok(lite.json.extensionsRequired.includes('EXT_meshopt_compression'), name);
+    for (const image of lite.json.images) {
+      assert.equal(image.mimeType, 'image/png');
+      const png = imageBytes(lite, lite.json.images.indexOf(image));
+      assert.equal(png.subarray(1,4).toString(), 'PNG');
+      assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1024,1024]);
+    }
+    const data = async (glb, primitive) => ({
+      pos:await accessorData(glb,primitive.attributes.POSITION), uv:await accessorData(glb,primitive.attributes.TEXCOORD_0),
+      normal:await accessorData(glb,primitive.attributes.NORMAL), joints:await accessorData(glb,primitive.attributes.JOINTS_0),
+      weights:await accessorData(glb,primitive.attributes.WEIGHTS_0), indices:await accessorData(glb,primitive.indices)
+    });
+    const a = await data(src,p), b = await data(lite,q), regions = await anatomyRegions(src);
+    const vertex = (d,i) => [d.pos.slice(i*3,i*3+3),d.uv.slice(i*2,i*2+2),d.normal.slice(i*3,i*3+3),
+      d.joints.slice(i*4,i*4+4),d.weights.slice(i*4,i*4+4)].flatMap(v=>Array.from(v,Math.fround)).join(',');
+    const triangle = (d,t) => [0,1,2].map(k=>vertex(d,d.indices[t*3+k])).sort().join('|');
+    const retained = new Set(Array.from({length:b.indices.length/3},(_,t)=>triangle(b,t)));
+    let minY=Infinity,maxY=-Infinity,hands=0,face=0;
+    for (const t of regions.face) for (let k=0;k<3;k++) { const y=a.pos[a.indices[t*3+k]*3+1]; minY=Math.min(minY,y); maxY=Math.max(maxY,y); }
+    const names = src.json.skins[0].joints.map(i=>src.json.nodes[i].name);
+    for (let t=0;t<a.indices.length/3;t++) {
+      let hand=false,midface=false,robe=false;
+      for (let k=0;k<3;k++) {
+        const i=a.indices[t*3+k],y=a.pos[i*3+1]; let weight=0;
+        for(let j=0;j<4;j++)if(/Hand/.test(names[a.joints[i*4+j]]))weight+=a.weights[i*4+j];
+        hand ||= weight>.15;
+        midface ||= regions.face.has(t)&&y>minY+.40*(maxY-minY)&&y<minY+.70*(maxY-minY)&&a.pos[i*3+2]>0;
+        robe ||= name==='nq_cn_female'&&((y>1&&y<1.43&&a.pos[i*3+2]<-.085&&Math.abs(a.pos[i*3])<.11)
+          ||(y>.48&&y<.68&&a.pos[i*3+2]>.035&&Math.abs(a.pos[i*3])<.09));
+      }
+      if(hand||midface||robe)assert.ok(retained.has(triangle(a,t)), `${name}: protected source triangle ${t} and its skin/UV/normal must survive`);
+      hands+=Number(hand); face+=Number(midface);
+    }
+    assert.ok(hands>0&&face>0);
+    assert.equal(lite.json.extras.nqoe3ffu.protectedHandTriangles,hands);
+    assert.equal(lite.json.extras.nqoe3ffu.protectedFaceTriangles,face);
+    assert.deepEqual(lite.json.animations,src.json.animations,'original clip channels and timing retained');
+    assert.deepEqual(lite.json.skins,src.json.skins,'original bind/skin contract retained');
+  }
 });

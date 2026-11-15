@@ -189,3 +189,130 @@ None. No census assertion, source-text checker, build_pages tool, unrelated test
 Completed 2026-11-14 20:59:04 UTC; elapsed 112.1 minutes including the recorded 20.0-minute Mac-wide slot wait (92.1 minutes excluding that wait).
 
 STATUS: GO
+
+# NQOE3FFU — follow-up addendum (15 November 2026)
+
+This addendum supersedes NQOE3F's first-come session-slot policy and its uncapped T3 p95 claim. The preceding NQOE3F report is retained as history. The new claim concerns the production capped scheduler on Apple M5 Ultra only.
+
+Branch `mac/NQOE3FFU`; pinned base `d2a77cf7b889a4b4c4c485865febdddc0ee1e876`; evidence E=`/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU`. File-content preconditions passed: `NQ_FULL_TEMPLATE_LIMIT`, `templateLite(` and the existing lite regression are present. Read CLAUDE.md, KNOWLEDGE §5.8 and the supplied MAC_ATTACH owner/release/reference inputs. No push, deploy, release, install, network fetch, or child agent was used.
+
+## Slot policy and regression
+
+T3 retains four full NQ templates, including pending allocations and both genders. A local tick omits distance, as in `js/main.js`; remote ticks supply their measured distance. The first local owner keeps priority over previews. A fifth distinct local look reserves a full slot and demotes the remote slot with the greatest minimum user distance. Every user of a shared victim is demoted. The victim finishes its lite transition and disposes its full resources before the replacement full load starts.
+
+Reference leases survive distance LOD changes. Appearance changes and final disposal release them; the last user frees the template's geometry/materials/textures/skeleton. An NQ wardrobe change keeps the old actor visible until a lite bridge is ready, then frees the old full allocation and loads the new full look. Returning to an ordinary outfit keeps the old actor until the ordinary replacement is ready. The cap remains four.
+
+The two new isolated Node probes cover five distinct looks with the fifth local, the farthest shared victim, loaded and deferred full requests, maximum four live full allocations, the visible actor during a deferred wardrobe bridge, shared-last-user disposal, gender/look changes and slot reuse. They fail on the pinned base with local `lite` versus required `full`, in both invocation modes; `fails-on-base-shipped-{plain,preload}.tap`. These are Node-only gates.
+
+## Lite rebake and near-distance review
+
+Rebaked only cn/hsw male/female from the exact full release-1 donor blobs at `9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e`, verified against the attached manifest. No network donor was fetched. Full hand triangles (hand weight > .15), front midface triangles, and the female robe's vulnerable outer-back/front-skirt panels are retained with their original position, UV, normal, joints and weights. Remaining geometry uses locked-border endpoint simplification, restores source attributes, and is losslessly meshopt packed. Original clips, bind matrices and skin contracts are retained. All maps are source chart/region filtered PNGs at 1024×1024.
+
+| Lite asset | Triangles | Bytes | Protected hand / face triangles | Output SHA256 prefix |
+|---|---:|---:|---:|---|
+| nq_cn_female | 14,873 | 5,547,204 | 1825 / 2092 | c5ec24de11ae88ab |
+| nq_cn_male | 14,564 | 4,876,400 | 3004 / 1337 | 35e5b09142857ccb |
+| nq_hsw_female | 14,503 | 5,217,896 | 2306 / 2960 | 974a5df947191cff |
+| nq_hsw_male | 14,214 | 5,165,452 | 2669 / 1091 | 999ea408c7296c6c |
+
+`REBAKE_MANIFEST.json`, `rebake-final.mjs`, `geom.mjs` and `pack.mjs` retain source/output hashes, masks, attempts, texture reports and a reproducible offline protocol. Topology diagnostics are retained, including existing non-manifold source edges and the increased non-manifold counts after reduction; this is not a watertight-mesh or animation/drape certificate.
+
+Reviewed at 3 m in the actual world with current N1 rigs, product lighting/materials and native Metal. Columns are full / original published lite / rebaked lite; rows are front / back. The 390×844 render target is a phone-sized comparison on the Mac, not a physical phone measurement. Protected hands retain their contours, face/shoe maps are cleaner, and the visible female back and front-skirt tears are removed. Lite silhouettes and fabric folds remain coarser than full.
+
+- [Supplied owner reference](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/reference_cn_female_full_vs_lite_phone.png) (E/owner copy of MAC_ATTACH).
+- [Female cn full/original-lite/rebaked-lite, near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_cn_female_AB_near.png).
+- [Male cn near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_cn_male_AB_near.png).
+- [Female hsw near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_hsw_female_AB_near.png).
+- [Male hsw near front/back](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/nq_hsw_male_AB_near.png).
+- [Requested female full-vs-lite phone sheet](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/art_cn_female_full_vs_lite_phone.png).
+- [Female cn lite vs hs full](/Users/macstudio/hp-world-work/jobs-out/NQOE3FFU/owner/art_lite_cn_female_vs_hs_full_pc.png): newly captured here; the original second reference named by the spec was absent from MAC_ATTACH. It is not presented as the missing owner original.
+
+These four replacement binaries are committed in the authorized `assets_lite/n2` scope. `ASSETS_SHA` is unchanged: QA serves the committed replacements locally, with request hashes in `served-nq-bytes.jsonl`. Storage publication/repinning is a separate integration step; this job performs no publication.
+
+## Capped T3 p95 and cold memory
+
+Only Apple M5 Ultra was available: native arm64 macOS, ANGLE Metal, `__hp.tier=3`; each row also records `__hp.gpu`, renderer, profile, viewport, frame window and bytes. Every real GPU command runs through the repo gpulock and the host's shared Apple GPU lease. No D3D11, SwiftShader or CPU-throttle phone claim is made.
+
+Protocol: `capped-cert.mjs` adapts the existing NQ certificate harness outside Git. It serves the worktree and exact pinned donors on ephemeral loopback ports, blocks external HTTP, and uses only `--use-angle=metal` as a Chrome GPU option. The product `js/frame_cap.js` is byte-identical to base; there is no QA `frameDue` override and no uncapped/vsync-disable flag. Eight simultaneously live, server-authoritative fixture avatars occupy the 1.2 m square grid. A=all eight looks none; B=all eight gendered NQ looks. Source, seed, camera, tier and viewport are held constant at 1280×720 DPR1.
+
+After each switch, wait for model-load count to stay flat for 3 s, at least 16 completed procedural landmarks with zero pending jobs, then 5 s settle. Each observation waits for at least 360 rendered hooks and 6 s, then reads `gfx.stats.window` and fully drained `gfx.stats.bytes`. Five ABBA pairs run as two sequential browser batches (pairs 0–1 and 2–4) to stay inside the host browser lifetime. Two fresh A/B boots separately measure cold memory. Earlier partial/older-byte attempts are retained but excluded from the final verdict.
+
+T3 capped p95: PASS. Median pair ratio 1.000000; worst pair 1.002985 ≤ 1.05. Across individual windows, median A=16.75 ms, B=16.70 ms (ratio 0.997015). This refresh-interval quantization/jitter is not a speedup claim. Each recorded window contains 360–361 rendered frames; all 22 observations are valid with zero JS/HTTP errors.
+
+| ABBA pair | A p95 ms | B p95 ms | B/A |
+|---|---:|---:|---:|
+| 1 | 16.75 | 16.75 | 1.000000 |
+| 2 | 16.75 | 16.70 | 0.997015 |
+| 3 | 16.75 | 16.75 | 1.000000 |
+| 4 | 16.75 | 16.80 | 1.002985 |
+| 5 | 16.75 | 16.70 | 0.997015 |
+
+Cold A=1292.97 MiB; cold B=1525.57 MiB ≤ 1536 MiB (10.43 MiB headroom). Memory is the certificate's GPU resource estimate: texture + geometry + render-target bytes. B pair counters stay ≤650 calls and ≤6M triangles. The final result is CAPPED_T3_VERDICT.json, combining perf-T3-shipped-01/perf.json and perf-T3-shipped-234/perf.json with the unchanged repo perfVerdict on the 20 ABBA rows. The two cold A/B rows are checked separately; individual split-harness files correctly remain incomplete certificates. The combined narrow gate passes. shipped-runtime-hashes.json and the summary bind runtime/assets/harness bytes; older final/deliverable/partial attempts are excluded.
+
+This is the requested narrow square follow-up gate. It does not replace the original three-view/device certificate. A capped p95 near the refresh interval supports the capped regression ratio; it does not establish uncapped GPU throughput. KNOWLEDGE documents this protocol and withdraws the earlier uncapped claim.
+
+## T2M zero-full-request evidence
+
+Native Mac T2M probe: __hp.tier=2, __hp.gpu=ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version), 390×844 DPR1/touch emulation, eight dressed remotes and a lite local actor. Exactly eight distinct assets_lite/n2/nq_ URLs and zero assets/n2/nq_ requests; zero JS/HTTP errors. T2M_ZERO_FULL.json and T2M-counts-shipped/{perf,probe}.json retain the counters and identities.
+
+The zero-full-NQ-request claim is proven by the mocked loader probe at tiers 1 and 2 plus the Mac request counts. It is not inferred from screenshots or presented as a physical-phone result.
+
+## Verification and regression selector
+
+Acceptance commands, both with exit 0, 38 pass / 0 fail / 0 skip:
+
+```sh
+node --test tests/nq/nqoe3f_lite.test.mjs tests/nq/nq14_tour.test.mjs tests/net/nqod1_costume.test.mjs tests/net/economy_review.test.mjs
+node --import ./tests/net/register.mjs --test tests/nq/nqoe3f_lite.test.mjs tests/nq/nq14_tour.test.mjs tests/net/nqod1_costume.test.mjs tests/net/economy_review.test.mjs
+```
+
+Logs: `acceptance-{plain,preload}-shipped.tap`. The new test self-loads register first and dynamically loads Three/js modules. `node tools/check_assets.mjs` exits 0 (`check-assets-final.log`): all 108 full/lite pairs exist at the pinned SHA. The checker verifies pinned availability; the new Node integration test separately verifies the replacement binaries, protected source regions, meshopt, 14.9k triangle budget, 1024 PNGs and unchanged clips/skins.
+
+Required selector invocation: `timeout 5400s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base d2a77cf7b889a4b4c4c485865febdddc0ee1e876 --run`. No full suite was run. Selected existing browser-driven tests run headless as selected. The original run starts `selected=563/1888 full=no`; the Darwin watchdog quarantine is base/env. Waiting for the Mac test slot was honored.
+
+```text
+TEST_SELECT pass=5498 fail=21 files=562 ms=3538211 skip=123
+```
+
+Supplemental selector after the three additional tests selected by KNOWLEDGE/report changes:
+
+```text
+TEST_SELECT pass=1013 fail=12 files=75 ms=444465 skip=18
+```
+
+Final stable selection: 566/1888, full=no; the original seven-path selection reconstructs to 563/1888. The supplement covers all three newly selected files (e9_xq_labels, gfx_gbrhffu_handoff, solo_public) plus its related selected regressions. One unchanged Darwin watchdog file is quarantined as base/env by the host. selector-final-delta.json and selector-coverage.json reconcile the final file set. No selector FULL was requested or run.
+
+All remaining selected failures are reproduced on the exact pinned base, with matching assertion locations, expected/actual values and failure reasons. base-env-comparison.json verifies the findings and equal unchanged test-source hashes. PID, wall-clock and RSS magnitudes are excluded only where naturally variable; the failed NX188 owned-count predicate is compared explicitly. No unrelated oracle or release checker was changed.
+
+| Selected file | Base/env finding | Pinned-base log |
+|---|---|---|
+| server/test/nx140_gateway_seq_fuzz.test.js:9,24 | Two minimized fault replays report verified=false versus required true. The selected clean resource sequence passes on the candidate. | selector-base-nx140.tap |
+| tests/net/nx77_traffic_fixture_isolation.test.mjs:99 | Mac process census sees one owned row versus required ≥3; positive RSS/clean exit remain true in both controls. | selector-base-env-initial.tap |
+| tests/nx86_mackit_negative_fixture.test.mjs:8,34,34,34 | Four original-consumer/supervisor cases require Linux prctl. | selector-base-env-initial.tap |
+| tests/v2/i1e_activation.test.mjs:153 | Linux /proc census raises ENOENT on Darwin. | selector-base-i1e.tap |
+| tests/v2/nx07_migration_scope.test.mjs:12,17 | Both migration targets reject unsupported Darwin supervisor host. | selector-base-v2-env.tap |
+| tests/v2/nx75_migration_fixture_lifetime.test.mjs:32,88,107,207 | Four startup/cancellation/ownership cases require the Linux supervisor. | selector-base-v2-env.tap |
+| tests/pages/build_pages.test.mjs:175 | Unchanged D_portrait_man_ga.webp byte oracle: actual 10650 versus expected 42648. | selector-base-pages.tap |
+| tests/pages/cifix102_school_metadata.test.mjs:21 | Unchanged raw-label negative: actual 0 diagnostics versus expected 1. | selector-base-pages.tap |
+| server/test/i1a_economy.test.js:50 | Missing /work/i1a-restart-XXXXXX. | selector-base-server-env-linked.tap |
+| server/test/i1e_internal.test.js:24 | Missing /proc/self/task/<PID>/children. | selector-base-server-env-linked.tap |
+
+The first server-base diagnostic lacked the ignored dependency link and is excluded; the retained linked control reuses the existing worktree server dependencies without installing anything. The NX140 base control also has an extra resource-ceiling failure under concurrent host load; only the two identical selected replay failures are classified here. The candidate's selected clean resource case passes.
+
+The initial selector's own E10 declaration and non-NQ distance-LOD failures were corrected and pass targeted reruns. Its asset witness ran before the final female mask/binary were aligned; the final acceptance reruns pass. These are corrected own failures, not base/env exclusions. The I1e fixture stalled after reading Linux `/proc`; only exact fixture PIDs 52018/52013 were signalled after revalidating start identity, ancestry to this job's own launch and cwd inside this worktree (`selector-owned-cleanup.json`). The pinned-base control reproduces the same ENOENT and reaches its 180 s bound. No other job's process was signalled.
+
+## Test oracles updated
+
+Authority: NQOE3FFU Task 1 explicitly requires releasing the last user's slot and permits updating NQOD1 expectations; binding “TEST ORACLES OUTSIDE WRITE_SET” permits the minimal old-behavior assertion change.
+
+- `tests/net/nqod1_costume.test.mjs:96`: `selectedLite=lite||gender==='female'` → `selectedLite=lite`, because this sole actor's previous look releases its slot. Near female looks now receive full as required.
+- `tests/net/nqod1_costume.test.mjs:102`: four cumulative full fetches → eight distinct full URLs over sequential looks. The new probes independently enforce at most four live full allocations, including pending/retiring loads. Existing active-override and no-split assertions remain.
+- `tests/net/nqod1_costume.test.mjs:1`: add the register bootstrap and dynamically import the four repo/Three dependencies to satisfy the task's required plain-Node acceptance invocation; previously plain Node could not resolve Three.
+
+## Scope and Incidental
+
+Changes: `js/n1_character.js`, `tests/nq/nqoe3f_lite.test.mjs`, four `assets_lite/n2` rebakes, this report addendum, KNOWLEDGE (3 added / 1 removed lines), and the authorized NQOD1 oracle/bootstrap exception. Incidental: none. Chess Board host API v1, Activities names and fishing/kite hold behavior are untouched. Final report copies at `docs/NQOE3F_REPORT.md`, E/docs/NQOE3F_REPORT.md and E/NQOE3FFU_REPORT.md have identical content. Commit receipt is E/COMMIT.txt.
+
+Completed 2026-11-15T08:15:43.875Z.
+
+STATUS: GO

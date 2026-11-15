@@ -1,11 +1,12 @@
+await import('./register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { configureN1Assets } from '../../js/n1_assets.js';
-import { outfitById } from '../../js/shared/roleplay.js';
+const THREE = await import('three');
+const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+const { configureN1Assets } = await import('../../js/n1_assets.js');
+const { outfitById } = await import('../../js/shared/roleplay.js');
 
 const keys = ['nq_hs', 'nq_hsw', 'nq_cn', 'nq_le'];
 const names = ['Hips','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase',
@@ -91,14 +92,14 @@ test('NQOD1 every key and gender uses the full/lite whole actor without split pr
       rig.setCostumeOverride(key); await rig.ready;
       for(const [lite,distance] of [[false,0],[true,40],[false,0]]) {
         rig.tickN1(.1,distance); await rig.ready;
-        // NQOE3F Task 2: the four male requests fill the shared full-template cap.
-        const selectedLite=lite||gender==='female';
+        // NQOE3FFU Task 1: changing this sole user's look releases its old slot.
+        const selectedLite=lite;
         assert.equal(rig.n1Status().lod,selectedLite?'lite':'full'); assert.equal(rig.n1Status().override.active,true);
         assert.ok(requests.includes(`${selectedLite?'assets_lite':'assets'}/n2/${key}_${gender}.glb`));
       }
     }
   }
-  assert.equal(requests.filter(url=>url.startsWith('assets/n2/nq_')).length,4);
+  assert.equal(new Set(requests.filter(url=>url.startsWith('assets/n2/nq_'))).size,8);
   assert.equal(requests.some(url=>url.includes('/n2s/')),false);
 });
 
