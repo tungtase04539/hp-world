@@ -78,8 +78,9 @@ const BASE_SOURCE=gunzipSync(Buffer.from('H4sIAAAAAAAC/51bzY/bSHa/+6+oQZAV5ZZokf
 assert.equal(sha(BASE_SOURCE),'61c60fb4fe56ce47205c2585149efa6a7892b64e9e9670cd4793dba78a617760');
 const DISPATCH_UNCHANGED={
   "js/lm/kit.js": "4fe5734e7ef86347da7fa0a0c3b6588c83021119b5a732848eec540cef2e50a3",
-  "js/lm/school_kit.js": "929ef2d0873481b61ce0d8ca5837760a602b6ed6f2c13fced0d13f5c1e19289d",
-  "js/lm/thcsnq.js": "e2cf1a88e3e04d371bf07ee2712e0e301df4b7a4061df4dfd39db2c2074bb87a",
+  // RGCLEAN3hF 2757dcba and THCSNQ2 ae657d60 intentionally replace these dispatch sources.
+  "js/lm/school_kit.js": "794826a93d3c594accd74447854a6d26f0597a2a1ce2c579d0efe02478ae3ace",
+  "js/lm/thcsnq.js": "2386e42d55cc6d31cdf29f9e8483e6969df263927001dc9338245349f9442d08",
   "js/lm/thcstp.js": "9a8c7483aadee95509f2204f2dc98d804fd3d0e200e15ebf2774308dff7764d8"
 };
 // Frozen JSON.stringify({vi,en}) hashes of all 12 dispatch pairs. That table's
@@ -121,6 +122,21 @@ const sameRows=actual=>{
  for(const row of actual){const at=left.indexOf(row);if(at<0)extra.push(row);else left.splice(at,1);}
  assert.deepEqual(extra,[],'no row outside the frozen dispatch multiset minus the owned UBND occurrence');
 };
+// Replay the immutable pre-slice UBND source against the SAME shipped siblings.
+// Their existing findings remain visible; this slice must remove exactly its own row.
+function sameCensus(actual,legacy) {
+ const residual=legacy.slice(),at=residual.indexOf(OWN_ROW);
+ assert.ok(at>=0,'the frozen UBND source must reproduce the owned occurrence');
+ assert.equal(residual.lastIndexOf(OWN_ROW),at,'exactly one owned legacy occurrence');
+ residual.splice(at,1);
+ assert.deepEqual(actual.slice().sort(),residual.sort(),'whole shipped multiset loses exactly the owned UBND occurrence');
+}
+function collectCensus(mode) {
+ const env={...process.env,RGCLEAN3J_CENSUS:mode};delete env.NODE_TEST_CONTEXT;
+ // Release each whole-family parser graph on close, before the next scan/runtime check.
+ const result=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{cwd:root,env,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});
+ assert.equal(result.status,0,result.stderr||result.stdout);return JSON.parse(result.stdout);
+}
 function moduleUrl(file,source,overrides={}) {
  const directory=new URL('.',new URL(file,root));
  const rewritten=source.replace(/(\bfrom\s*|\bimport\s*\(\s*)(['"])([^'"\n]+)\2/g,(all,start,quote,spec)=>{
@@ -174,7 +190,11 @@ async function verifyRuntime() {
   assert.deepEqual(result.inputs[0].style,{sub:undefined,w:2048,h:128,bg:'#e6cd7e',fg:'#584e38',border:'',serif:false});
  }
 }
-if(process.env.RGCLEAN3J_RUNTIME==='1') {
+if(['legacy','current'].includes(process.env.RGCLEAN3J_CENSUS)) {
+ const input=process.env.RGCLEAN3J_CENSUS==='legacy'?BASE_SOURCE:read(file);
+ const configured=sourceRules({[file]:input}).rules;
+ console.log(JSON.stringify([...selected].flatMap(p=>check(p,p===file?input:read(p),configured))));
+} else if(process.env.RGCLEAN3J_RUNTIME==='1') {
  await verifyRuntime();console.log('UBND runtime parity T'+process.env.HP_TIER+' vi/en PASS');
 } else {
  function assertCaller(source) {
@@ -188,9 +208,9 @@ if(process.env.RGCLEAN3J_RUNTIME==='1') {
   assert.match(read(file),/contentTable\(LANDMARK_CONTENT, 'content\/v2\/ui\/landmark_labels\.json'\)/);
   for(const lang of ['vi','en'])assert.ok(read(file).includes("contentText(LANDMARK_LABELS, 'ubnd', '"+lang+"')"));
  });
- test('RGCLEAN3j full shipped dispatch multiset permits sibling removals and excludes the owned occurrence, preserving reasons and duplicates',()=>{
-  const actual=[...selected].flatMap(p=>check(p));sameRows(actual);
-  assert.ok(actual.length<=BASE_ERRORS.length-1);
+ test('RGCLEAN3j full shipped multiset loses exactly the owned occurrence against frozen UBND source and the same siblings',()=>{
+  const before=collectCensus('legacy'),actual=collectCensus('current');sameCensus(actual,before);
+  assert.equal(actual.length,before.length-1);
   assert.ok(!actual.includes(OWN_ROW),'the owned UBND occurrence remains absent');
  });
  test('RGCLEAN3j subset census oracle permits removals and rejects every excess duplicate, changed or added row',()=>{
@@ -256,7 +276,7 @@ if(process.env.RGCLEAN3J_RUNTIME==='1') {
   assert.throws(()=>sameLandmarkPairs(one),{code:'ERR_ASSERTION'},'new sibling pairs must retain both languages');
   const mismatch=structuredClone(sibling);mismatch.rgclean3jfufu.vi+=' {name}';
   assert.throws(()=>sameLandmarkPairs(mismatch),{code:'ERR_ASSERTION'},'new sibling pairs must retain placeholder parity');
-  assert.deepEqual(check('js/lm/school_kit.js').sort(),BASE_ERRORS.filter(e=>e.startsWith('js/lm/school_kit.js:')));
+  assert.deepEqual(check('js/lm/school_kit.js'),[],'RGCLEAN3hF clears both registered campus inputs');
  });
  for(const tier of [1,3])test('RGCLEAN3j independent BASE paint/style/buffers/flags/cache/RNG parity, both sessions, empty legacy subtitle T'+tier,()=>{
   const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{cwd:root,env:{...process.env,HP_TIER:String(tier),RGCLEAN3J_RUNTIME:'1'},encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});

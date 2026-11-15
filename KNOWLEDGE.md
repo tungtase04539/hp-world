@@ -4,6 +4,13 @@
 - UV lathe theo chu vi trung bình từng band làm albedo cây đổi scale theo latitude. Chiếu không gian cố định tránh seam/vệt texture; shadowSide BackSide chỉ đổi phía cast, không loại được sọc bóng lan can nhận trên tán. Phải kiểm Metal và không coi là đã giải quyết quyền castShadow deferred.
 - Globe có thể dùng một vùng UV/emissiveMap trong bucket weather để giữ sáu calls. Tắt mip riêng của mask phát sáng để mip thô không làm cọc gỗ sáng lốm đốm. Brick dùng albedo đêm riêng qua facadeMats sẵn có: membership được worker/cache serialize, không cần callback riêng hoặc shader không thể hydrate. Luôn đối chiếu ảnh ngày để tránh floor đêm làm bạc màu brick ban ngày.
 - Không freeze fit trụ lặp chỉ vì residual thấp. Gate kiểm ít nhất ba trụ, mốc độc lập đã xác minh, FOV <75°, eye trên paving 1,5–6 m và RMS <8 px; roll phải dùng giống nhau trong fit, mask và capture. Chi tiết/giới hạn: docs/HOANBIENFFUFU_REPORT.md.
+## 2026-11-15 CIFIX103 — oracle UBND sau các merge trường học
+
+- Pin nguyên tệp của RGCLEAN3j là trạng thái dispatch, không phải hợp đồng cấm sibling tiếp tục đổi: RGCLEAN3hF chủ đích dọn hai input `school_kit.js`; THCSNQ2 thay `thcsnq.js`. Kiểm hash mới phải đối chiếu đúng blob của commit owner, không lấy candidate tự làm expected.
+- Census lát UBND so toàn bộ checker thật trên cùng tập shipped/sibling: nguồn UBND lịch sử bất biến trừ đúng một occurrence sở hữu phải bằng nguồn hiện tại. Giữ cả diagnostic không thuộc lát cắt (kể cả refusal đang tồn tại), lý do, tọa độ và duplicate; không thêm allowlist hay sửa checker để giấu lỗi release. Legacy corpus chạy trong child có hạn 120 giây và được nhả trước corpus hiện tại.
+- Regression `tests/pages/cifix103_rgclean3j_oracle.test.mjs` thực thi callback/guard thật, bắt thiếu/thừa/đổi/dịch/trùng hàng, witness thiếu/trùng UBND, mọi pin đổi và tái nhập campus finding. Plain/preload đỏ trên checkout base ghim và xanh sau sửa. CIFIX70 đã xanh trên base ghim, giữ nguyên. Xem `docs/CIFIX103_REPORT.md`.
+- Host nhiều worktree: common `core.worktree` có thể bị job khác đổi dù dùng `git -C`. Khi `extensions.worktreeConfig` đã bật, pin đường dẫn ở config.worktree riêng; chỉ khôi phục skip-worktree cho path đang thiếu và vốn bị sparse pattern riêng loại. Không đổi common config, reset/index của job khác hay checkout lại dữ liệu. CIFIX103 lưu chứng cứ repair trong report.
+
 ## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
 
 - `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.
