@@ -179,12 +179,18 @@ const AO_FS = /* glsl */`${TEX0}
   }
   vec3 posAt(vec2 uv) { return viewPos(uv, HP_TEX0(tDepth, uv).x); }
   void main() {
-    float d = texture2D(tDepth, vUv).x;
+    // AO chạy NỬA phân giải ⇒ tâm pixel AO nằm đúng GÓC 4 texel depth full-res: đọc NEAREST ở đó là "hoà". GPU Apple
+    // (ANGLE Metal) phá hoà theo làm tròn float (đổi theo luỹ thừa 2 của uv) ⇒ P và Pt/Pb có thể đọc CÙNG 1 texel (dz=0),
+    // luật "hiệu nhỏ hơn" chọn đúng cặp đó ⇒ pháp tuyến ngả về camera ⇒ AO giả: dải tối ngang 32–75 px đáy màn hình +
+    // sọc ngang ở tán cây nửa trên (đo 15/11/2026, Mac M5 Ultra; D3D11 phá hoà nhất quán nên không lộ). Neo về TÂM texel
+    // (floor(x − 0,5) + 0,5: điểm cắt cách mọi kết quả làm tròn ½ texel) và dùng uv0 cho MỌI lần đọc depth/vị trí dưới đây.
+    vec2 uv0 = (floor(vUv / uFullTexel - 0.5) + 0.5) * uFullTexel;
+    float d = texture2D(tDepth, uv0).x;
     if (d >= 0.99999) { gl_FragColor = vec4(1.0, 1e4, 0.0, 1.0); return; }
-    vec3 P = viewPos(vUv, d);
+    vec3 P = viewPos(uv0, d);
     // pháp tuyến từ depth: mỗi trục lấy hiệu NHỎ hơn trong 2 phía (không lấy qua mép vật)
-    vec3 Pr = posAt(vUv + vec2(uFullTexel.x, 0.0)), Pl = posAt(vUv - vec2(uFullTexel.x, 0.0));
-    vec3 Pt = posAt(vUv + vec2(0.0, uFullTexel.y)), Pb = posAt(vUv - vec2(0.0, uFullTexel.y));
+    vec3 Pr = posAt(uv0 + vec2(uFullTexel.x, 0.0)), Pl = posAt(uv0 - vec2(uFullTexel.x, 0.0));
+    vec3 Pt = posAt(uv0 + vec2(0.0, uFullTexel.y)), Pb = posAt(uv0 - vec2(0.0, uFullTexel.y));
     vec3 dx = abs(Pr.z - P.z) < abs(P.z - Pl.z) ? Pr - P : P - Pl;
     vec3 dy = abs(Pt.z - P.z) < abs(P.z - Pb.z) ? Pt - P : P - Pb;
     vec3 N = normalize(cross(dx, dy));
@@ -202,7 +208,7 @@ const AO_FS = /* glsl */`${TEX0}
       float a = (float(i) + 0.5) / float(AO_SAMPLES);
       float ang = a * 6.2831853 * 2.62 + rot;          // xoắn ốc ~2,6 vòng
       vec2 o = vec2(cos(ang), sin(ang)) * (a * 0.85 + 0.15) * rUV;
-      vec3 Q = posAt(vUv + o);
+      vec3 Q = posAt(uv0 + o);
       vec3 v = Q - P;
       float vv = dot(v, v), vn = dot(v, N);
       float f = max(R2 - vv, 0.0);
@@ -303,12 +309,14 @@ const AO_DYN_FS = /* glsl */`${DYN_UV}${TEX0}
   }
   vec3 posAt(vec2 uv) { return viewPos(uv, HP_TEX0(tDepth, hpSceneUV(uv)).x); }
   void main() {
-    float d = texture2D(tDepth, hpSceneUV(vUv)).x;
+    // neo tâm pixel AO về TÂM texel depth (hoà NEAREST ở góc texel trên GPU Apple) — xem chú thích ở AO_FS.
+    vec2 uv0 = (floor(vUv / uFullTexel - 0.5) + 0.5) * uFullTexel;
+    float d = texture2D(tDepth, hpSceneUV(uv0)).x;
     if (d >= 0.99999) { gl_FragColor = vec4(1.0, 1e4, 0.0, 1.0); return; }
-    vec3 P = viewPos(vUv, d);
+    vec3 P = viewPos(uv0, d);
     // pháp tuyến từ depth: mỗi trục lấy hiệu NHỎ hơn trong 2 phía (không lấy qua mép vật)
-    vec3 Pr = posAt(vUv + vec2(uFullTexel.x, 0.0)), Pl = posAt(vUv - vec2(uFullTexel.x, 0.0));
-    vec3 Pt = posAt(vUv + vec2(0.0, uFullTexel.y)), Pb = posAt(vUv - vec2(0.0, uFullTexel.y));
+    vec3 Pr = posAt(uv0 + vec2(uFullTexel.x, 0.0)), Pl = posAt(uv0 - vec2(uFullTexel.x, 0.0));
+    vec3 Pt = posAt(uv0 + vec2(0.0, uFullTexel.y)), Pb = posAt(uv0 - vec2(0.0, uFullTexel.y));
     vec3 dx = abs(Pr.z - P.z) < abs(P.z - Pl.z) ? Pr - P : P - Pl;
     vec3 dy = abs(Pt.z - P.z) < abs(P.z - Pb.z) ? Pt - P : P - Pb;
     vec3 N = normalize(cross(dx, dy));
@@ -326,7 +334,7 @@ const AO_DYN_FS = /* glsl */`${DYN_UV}${TEX0}
       float a = (float(i) + 0.5) / float(AO_SAMPLES);
       float ang = a * 6.2831853 * 2.62 + rot;          // xoắn ốc ~2,6 vòng
       vec2 o = vec2(cos(ang), sin(ang)) * (a * 0.85 + 0.15) * rUV;
-      vec3 Q = posAt(vUv + o);
+      vec3 Q = posAt(uv0 + o);
       vec3 v = Q - P;
       float vv = dot(v, v), vn = dot(v, N);
       float f = max(R2 - vv, 0.0);
