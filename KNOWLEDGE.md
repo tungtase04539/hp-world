@@ -2,7 +2,8 @@
 
 - Pin nguyên tệp của RGCLEAN3j là trạng thái dispatch, không phải hợp đồng cấm sibling tiếp tục đổi: RGCLEAN3hF chủ đích dọn hai input `school_kit.js`; THCSNQ2 thay `thcsnq.js`. Kiểm hash mới phải đối chiếu đúng blob của commit owner, không lấy candidate tự làm expected.
 - Census lát UBND so toàn bộ checker thật trên cùng tập shipped/sibling: nguồn UBND lịch sử bất biến trừ đúng một occurrence sở hữu phải bằng nguồn hiện tại. Giữ cả diagnostic không thuộc lát cắt (kể cả refusal đang tồn tại), lý do, tọa độ và duplicate; không thêm allowlist hay sửa checker để giấu lỗi release. Legacy corpus chạy trong child có hạn 120 giây và được nhả trước corpus hiện tại.
-- Regression `tests/pages/cifix103_rgclean3j_oracle.test.mjs` thực thi callback/guard thật, bắt thiếu/thừa/đổi/dịch/trùng hàng, witness thiếu/trùng UBND, mọi pin đổi và tái nhập campus finding. Plain/preload đỏ trên byte base và xanh sau sửa. CIFIX70 đã xanh trên base ghim, giữ nguyên. Xem `docs/CIFIX103_REPORT.md`.
+- Regression `tests/pages/cifix103_rgclean3j_oracle.test.mjs` thực thi callback/guard thật, bắt thiếu/thừa/đổi/dịch/trùng hàng, witness thiếu/trùng UBND, mọi pin đổi và tái nhập campus finding. Plain/preload đỏ trên checkout base ghim và xanh sau sửa. CIFIX70 đã xanh trên base ghim, giữ nguyên. Xem `docs/CIFIX103_REPORT.md`.
+- Host nhiều worktree: common `core.worktree` có thể bị job khác đổi dù dùng `git -C`. Khi `extensions.worktreeConfig` đã bật, pin đường dẫn ở config.worktree riêng; chỉ khôi phục skip-worktree cho path đang thiếu và vốn bị sparse pattern riêng loại. Không đổi common config, reset/index của job khác hay checkout lại dữ liệu. CIFIX103 lưu chứng cứ repair trong report.
 
 ## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
 
