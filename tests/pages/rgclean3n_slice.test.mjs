@@ -293,6 +293,7 @@ function assertCatalogue(independent){
 test('RGCLEAN3n complete independent authored catalogue: stable paired JSON, canonical reuse, no JS copy allowance',()=>{
   const independent=independentCatalogue();
   assertCatalogue(independent);
+  // Pins the content of the cell_labels/landmark_labels JSON the catalogue is derived from (not a literal list).
   assert.equal(digest(JSON.stringify(DISPATCH_CATALOGUE)),CATALOGUE_SHA,'frozen dispatch catalogue');
   assert.deepEqual(catalogue(),independent);
   assert.equal(digest(JSON.stringify(ownCopy)),CELL_COPY_SHA,'stable cellsink vi/en pairs');
