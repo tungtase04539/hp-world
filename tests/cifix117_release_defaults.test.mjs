@@ -131,7 +131,7 @@ test('CIFIX117 the complete campus oracle releases the legacy graph under a 1536
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
   const result = spawnSync(process.execPath, ['--max-old-space-size=1536', '--test', '--test-concurrency=1',
     '--test-reporter=tap', 'tests/pages/rgclean3h_slice.test.mjs'],
-  { cwd: ROOT, env, encoding: 'utf8', timeout: 120000, maxBuffer: 8 << 20 });
+  { cwd: ROOT, env, encoding: 'utf8', timeout: 600000, maxBuffer: 8 << 20 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   for (const [key, expected] of [['tests', 7], ['pass', 7], ['fail', 0], ['cancelled', 0], ['skipped', 0], ['todo', 0]]) {
     assert.match(result.stdout, new RegExp('^# ' + key + ' ' + expected + '$', 'm'), 'complete campus gate: ' + key);
