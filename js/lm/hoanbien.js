@@ -10,10 +10,21 @@ const rect = (a, b, w) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.h
 export function build(k) {
   const plan = planHoanbien(), materials = hoanbienMaterials(k), hi = k.tier >= 2;
   k.frame(k.centroid[0], k.centroid[1], 0, k.LAND_H);
-  const B = k.builder({ aliases: { stucco: 'flat' } }), parts = [], roadChecks = [];
+  const B = k.builder({ aliases: { stucco: 'flat' } }), parts = [], roadChecks = [], lampGlobeVertices=[];
   const local = p => k.toLocal(...p), ringLocal = ring => ring.map(local);
   const part = (id, fn) => {
     const before = new Map([...B.bufs].map(([key,b]) => [key,b.i.length])); fn();
+    // A lathe emits two triangles at an axial tip. Keep the genuine fan and
+    // remove its zero-area partner, within this part so all ranges stay exact.
+    for(const [key,b]of B.bufs) {
+      const from=before.get(key)||0,kept=[];
+      for(let j=from;j<b.i.length;j+=3) {
+        const [a,c,d]=b.i.slice(j,j+3).map(i=>b.p.slice(i*3,i*3+3));
+        const u=c.map((x,i)=>x-a[i]),v=d.map((x,i)=>x-a[i]);
+        if(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>1e-10)kept.push(...b.i.slice(j,j+3));
+      }
+      B.tris-=(b.i.length-from-kept.length)/3;b.i.splice(from,b.i.length-from,...kept);
+    }
     parts.push({ id, ranges: [...B.bufs].filter(([key,b]) => b.i.length > (before.get(key) || 0)).map(([key,b]) => ({ key, from: before.get(key) || 0, to: b.i.length })) });
   };
   const solid = (ring, h) => k.solid(ringLocal(ring), h);
@@ -24,6 +35,28 @@ export function build(k) {
   B.use('hoanbien_brick', materials.brick, { tile: materials.tileMetres.brick, raw: false });
   B.use('hoanbien_rail', materials.rail);
   B.use('hoanbien_weather', materials.weather, {tile:.45,raw:false});
+  B.use('hoanbien_vegetation', materials.vegetation, {tile:materials.tileMetres.vegetation,raw:false});
+  const foliage = (x,z,profile,n,tint) => {
+    B.mat('hoanbien_vegetation').color(tint);
+    const start=B._buf().p.length;
+    B.lathe(x,z,profile,n,{smooth:true});
+    const b=B._buf(),lo=Math.min(...profile.map(p=>p[1])),top=Math.max(...profile.map(p=>p[1])),center=B._tp([x,0,z]);
+    for(let i=start;i<b.p.length;i+=3){
+      const t=Math.max(0,Math.min(1,(b.p[i+1]-k.LAND_H-lo)/(top-lo)));
+      for(let j=0;j<3;j++)b.c[i+j]=Math.min(1,b.c[i+j]*(.90+.30*t));
+      // A fixed spatial projection avoids the latitude-dependent circumference
+      // UVs that stretched the painted texture into vertical bands.
+      b.u[i/3*2]=(b.p[i]+.37*b.p[i+2])/materials.tileMetres.vegetation;
+      b.u[i/3*2+1]=(b.p[i+1]+.29*b.p[i+2])/materials.tileMetres.vegetation;
+      if(hi) {
+        const a=Math.atan2(b.p[i+2]-center[2],b.p[i]-center[0]),r=Math.hypot(b.p[i]-center[0],b.p[i+2]-center[2]);
+        const dr=1+.035*Math.sin(a*7+.8)+.022*Math.sin(a*11+1.7+t*2);
+        b.p[i]=center[0]+(b.p[i]-center[0])*dr;b.p[i+2]=center[2]+(b.p[i+2]-center[2])*dr;
+        // Small leaf clumps perturb the edge, while the cut underside stays flat.
+        if(t>.05&&r>.1)b.p[i+1]+=.025*Math.sin(a*9+t*4);
+      }
+    }
+  };
 
   // The surface meets the outer edge of the roadnet sidewalk, without an
   // overlay. Live kerb queries are replayed by the worker API.
@@ -34,12 +67,18 @@ export function build(k) {
     if (road > 0) continue; // live kerb here: leave the cell to the road net, no paving/terrace
     part(cell.id, () => {
       const shorten = (land, shore) => {const d=Math.hypot(land[0]-shore[0],land[1]-shore[1]);return [land[0]+(shore[0]-land[0])*.08/d,land[1]+(shore[1]-land[1])*.08/d];};
-      const innerA=shorten(cell.ring[3],cell.ring[0]),innerB=shorten(cell.ring[2],cell.ring[1]);
+      const innerA=hi?shorten(cell.ring[3],cell.ring[0]):cell.ring[3],innerB=hi?shorten(cell.ring[2],cell.ring[1]):cell.ring[2];
       const inset = ring => ring.map(p=>p===cell.ring[3]?innerA:p===cell.ring[2]?innerB:p);
       B.mat(cell.brick ? 'hoanbien_brick' : 'hoanbien_granite').color(0xffffff)
         .flatPoly(ringLocal(inset(cell.walk)),y,{holes:plan.treePits.filter(p=>p.cell===cell.id).map(p=>ringLocal(p.outer))});
-      if (cell.lawn) face(inset(cell.lawn), y, 'hoanbien_weather', 0x68754a);
-      face([innerA,innerB,cell.ring[2],cell.ring[3]],y,'hoanbien_weather',0xd7d5c7);
+      if(cell.outerWalk)face(inset(cell.outerWalk),y,'hoanbien_granite');
+      if (cell.lawn) {
+        const lawn=inset(cell.lawn);
+        // One opaque face instead of a second 12 cm blend strip. The recovered
+        // lite triangles pay for round globes and the 12-sided umbrella edge.
+        face(lawn,y,'hoanbien_vegetation',0x8d9f78);
+      }
+      if(hi)face([innerA,innerB,cell.ring[2],cell.ring[3]],y,'hoanbien_weather',0xd7d5c7);
     });
     const ring = ringLocal(cell.ring), xs = ring.map(p=>p[0]), zs = ring.map(p=>p[1]);
     k.terrace({ id: 'hoanbien_' + cell.id, kind: 'straight', frame: { ox:0,oz:0,th:0 }, ring,
@@ -88,18 +127,20 @@ export function build(k) {
   });
 
   for (const lamp of plan.lamps) part(lamp.id, () => {
-    const [x,z] = local(lamp.point), y=D.pavingY, n=hi?12:6;
-    B.mat('flat').color(0x343c38).lathe(x,z,[[.16,y],[.16,y+.15],[.11,y+.25],[.08,y+.43],[.055,y+D.poleHeight-.3]],n);
-    // Separate narrow ribs give the dark shaft a fluted silhouette at both tiers.
-    for(let j=0;j<(hi?8:4);j++) {
-      const a=j*TAU/(hi?8:4),dx=Math.cos(a)*.061,dz=Math.sin(a)*.061;
-      B.cyl(x+dx,z+dz,y+.5,y+D.poleHeight-.35,.012,.008,3);
-    }
+    const [x,z] = local(lamp.point), y=D.pavingY, n=hi?12:8;
+    B.mat('flat').color(0x343c38).lathe(x,z,[[.13,y],[.13,y+.15],[.075,y+.40],[.06,y+.65],[.06,y+D.poleHeight-.3]],n);
     B.color(0x404943).cyl(x,z,y+D.poleHeight-.32,y+D.poleHeight-.21,.075,.10,n);
     const r=D.globeDiameter/2,cy=y+D.poleHeight-r;
-    B.color(0xf6f5e9).lathe(x,z,Array.from({length:hi?9:5},(_,j)=>{
-      const a=-Math.PI/2+j*Math.PI/(hi?8:4);return [Math.max(.0001,r*Math.cos(a)),cy+r*Math.sin(a)];
-    }),n,{smooth:true});
+    B.mat('hoanbien_weather').color(0xffffff);
+    B.ao=false;
+    const globeStart=B._buf().p.length/3;
+    B.lathe(x,z,Array.from({length:hi?11:7},(_,j)=>{
+      const a=-Math.PI/2+j*Math.PI/(hi?10:6);return [j===0||j===(hi?10:6)?0:r*Math.cos(a),cy+r*Math.sin(a)];
+    }),hi?16:10,{smooth:true});
+    B.ao=true;
+    for(let i=globeStart;i<B._buf().p.length/3;i++)B._buf().u.splice(i*2,2,.875,.5);
+    // Reserve these vertices when the other weather UVs are packed below.
+    lampGlobeVertices.push([globeStart,B._buf().p.length/3]);
     k.collider(x,z,.16);
   });
   for (const lamp of plan.roadLamps) part(lamp.id, () => {
@@ -109,36 +150,44 @@ export function build(k) {
     B.color(0x68736e).box(x+1.45,y+7.8,z,.65,.07,.18,{skip:['bottom']});k.collider(x,z,.10);
   });
 
-  // Plants are in the same static flat-material buffer, not queued for a
-  // different TIER-dependent tree kit. Every triangle is charged to this module.
+  // Plants use the static weather/vegetation buffers instead of a queued
+  // TIER-dependent tree kit. Every triangle is charged to this module.
   for (const plant of plan.plants) part(plant.id, () => {
-    const [x,z]=local(plant.point),y=D.pavingY,n=hi?16:10;
+    const [x,z]=local(plant.point),y=D.pavingY,n=hi?24:plant.kind==='umbrella'?12:8;
     B.mat('hoanbien_weather').color(0x75634a);
     if(plant.kind==='umbrella') {
       B.cyl(x,z,y,y+1.85,.055,.035,n);
-      B.color(0x567535).lathe(x,z,[[0,y+1.75],[plant.radius,y+1.75],[plant.radius*.97,y+1.9],[plant.radius*.72,y+2.43],[.0001,y+2.65]],n);
+      // Keep the clipped flat underside and round the upper silhouette with
+      // several latitude rings and interpolated normals at both tiers.
+      B.mat('hoanbien_weather').color(0x877657).lathe(x,z,[[0,y+1.75],[plant.radius,y+1.75]],n);
+      foliage(x,z,[[plant.radius,y+1.75],[plant.radius*.99,y+1.92],[plant.radius*.91,y+2.18],[plant.radius*.72,y+2.43],[plant.radius*.40,y+2.59],[0,y+2.65]],n,0x88a85f);
       k.collider(x,z,.07);
     } else if(plant.kind==='young') {
       B.cyl(x,z,y,y+4.6,.06,.035,n);
-      B.color(0x587a43).lathe(x,z,[[.0001,y+3.2],[.85,y+3.4],[1.05,y+4.3],[.55,y+5.0],[.0001,y+5.1]],n);
-      B.color(0x8b7757);
+      foliage(x,z,[[0,y+3.2],...(hi?[[.70,y+3.4]]:[]),[1.05,y+4.05],[.95,y+4.5],[.55,y+4.95],[0,y+5.1]],n,0xa6be85);
+      B.mat('hoanbien_weather').color(0x8b7757);
       for(let j=0;j<3;j++){const a=j*TAU/3;B.tube([[x+Math.cos(a)*.65,y,z+Math.sin(a)*.65],[x+Math.cos(a)*.14,y+1.5,z+Math.sin(a)*.14]],.035,3);}
       k.collider(x,z,.09);
     } else if(plant.kind==='shrub') {
-      B.color(0x527242).lathe(x,z,[[0,y],[.47,y+.1],[.52,y+.4],[.30,y+.65],[.0001,y+.7]],n);
+      foliage(x,z,[[0,y],[.50,y+.08],[.67,y+.28],[.64,y+.50],[.43,y+.72],[0,y+.80]],n,0x87a563);
     } else if(plant.kind==='oleander') {
-      const stems=hi?10:6;
+      const stems=hi?12:6;
+      // Splayed leafy shoots with open sky between them, rather than an opaque
+      // oval. Woody supports stop below the upper foliage and cannot poke out.
       for(let j=0;j<stems;j++) {
-        const a=j*TAU/stems,dx=Math.cos(a)*.40,dz=Math.sin(a)*.40;
-        B.color(0x73694b).tube([[x,y,z],[x+dx,y+1.65,z+dz]],.018,3,{cap:false});
-        B.color(0x3c6540);
-        for(let t=0;t<(hi?6:4);t++) {
-          const h=.5+t*.25,aa=a+t*2.4,cx=x+dx*h/1.65,cz=z+dz*h/1.65,l=.35,w=.035;
-          const ex=Math.cos(aa),ez=Math.sin(aa),nx=-ez,nz=ex;
-          B.poly([[cx,y+h,cz],[cx+ex*l*.5+nx*w,y+h+.03,cz+ez*l*.5+nz*w],[cx+ex*l,y+h+.10,cz+ez*l],[cx+ex*l*.5-nx*w,y+h+.03,cz+ez*l*.5-nz*w]]);
+        const a=j*TAU/stems,reach=.82+.20*Math.sin(j*2.4),dx=Math.cos(a)*reach,dz=Math.sin(a)*reach;
+        B.mat('hoanbien_weather').color(0x897b5b).tube([[x,y,z],[x+dx*.48,y+plant.height*.48,z+dz*.48]],.018,3,{cap:false});
+        // Spend the former solid-core triangles on individual lanceolate
+        // leaves. Vary their tilt as well as azimuth, so the crown has an open
+        // splayed silhouette rather than pointed upright blobs or flat spikes.
+        B.mat('hoanbien_vegetation').color(0x7ca573);
+        for(let t=0;t<(hi?28:15);t++) {
+          const h=.25+t*(plant.height-.35)/(hi?28:15),aa=a+t*2.4,cx=x+dx*h/plant.height,cz=z+dz*h/plant.height,l=.46,w=.045,tilt=.6*Math.sin(j*1.9+t*.8);
+          const ex=Math.cos(aa)*Math.cos(tilt),ez=Math.sin(aa)*Math.cos(tilt),ey=Math.sin(tilt),nx=-Math.sin(aa),nz=Math.cos(aa);
+          B.poly([[cx,y+h,cz],[cx+ex*l*.5+nx*w,y+h+ey*l*.5+.025,cz+ez*l*.5+nz*w],[cx+ex*l,y+h+ey*l,cz+ez*l],[cx+ex*l*.5-nx*w,y+h+ey*l*.5+.025,cz+ez*l*.5-nz*w]]);
         }
-        B.color(0xd98ba1);
-        for(let t=0;t<5;t++){const aa=t*TAU/5;B.flatPoly(circle(x+dx+Math.cos(aa)*.055,z+dz+Math.sin(aa)*.055,.045,3),y+1.68+(j%3)*.12);}
+        B.mat('hoanbien_weather').color(0xe3a5b5);
+        if(hi||j%2===0)for(let t=0;t<5;t++){const aa=t*TAU/5;B.flatPoly(circle(x+dx+Math.cos(aa)*.055,z+dz+Math.sin(aa)*.055,.045,3),y+plant.height-.10+(j%3)*.04);}
       }
     }
   });
@@ -159,6 +208,12 @@ export function build(k) {
     // checker has no roadNet; static OSM support is independently tested there.
     roadChecks.push({point:mark.point,surface:roadY,paintY:paintY+k.LAND_H,paint:true});
   });
+  // Pack every non-globe weather vertex into the non-emitting atlas region.
+  // This is static buffer work and survives worker/cache serialization.
+  const weather=B.bufs.get('hoanbien_weather|core');
+  if(weather)for(let i=0;i<weather.p.length/3;i++)if(!lampGlobeVertices.some(([a,b])=>i>=a&&i<b)) {
+    const u=weather.u[i*2];weather.u[i*2]=.02+(u-Math.floor(u))*.68;
+  }
   return { version:1, lakeId:plan.lakeId, site:plan.site, parts, roadChecks,
     dimensions:D, plants:plan.plants, lamps:plan.lamps, roadLamps:plan.roadLamps, markings:plan.markings,
     inventory:plan.inventory, pavingCells:plan.cells.length, bays:plan.bays.length, piers:plan.piers.length,

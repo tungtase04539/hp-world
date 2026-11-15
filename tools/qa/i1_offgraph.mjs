@@ -31,7 +31,7 @@ const pins=Object.freeze({
   'js/phone/apps.js':'108af0ff701bd6ea88769324a11249621621ee6d318c8a2e155ed3cf559e8aed',
   'js/phone/v2_apps.js':'95bcd8a8b4df912eeb09f26d0904f473d173124f2e9fbcb6f32fbf1cbfa9d3b9',
   'js/lm/index.js':'c19c8402673677615a812b001e003b431f520b091d55ff6e3b6dff74fee4641f',
-  'js/lm/registry.js':'6c06fc23b640dfadd9ec041f66851972165d7e784d7a13b8965705ef0c6201d6',
+  'js/lm/registry.js':'ec15ffa008819221a184ba0025cc94fd40196f0534c6f79f6661ed249e60a68e',
   'js/lm/idle_build.js':'9a141ad670310d328546269e8be04afdce936bcfd217b5743b7161c567de67c7',
 });
 const landmarks=Object.freeze(['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam',

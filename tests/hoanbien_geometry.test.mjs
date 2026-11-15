@@ -136,14 +136,14 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
         for(const road of c.map.ROADS_DT.filter(r=>[1006038361,1006038362].includes(r.id)))assert.ok(roadDistance(p,road.pts)>=2.75,'no road intrusion');
       }
     });
-    test('published buffers have valid indices, unit normals, five calls and no duplicate faces',async()=>{
+    test('published buffers have valid indices, unit normals, six calls and no duplicate faces',async()=>{
       const c=requirePromenade(await fixture()),seen=new Set();let tris=0;
       for(const b of buffers(c)){tris+=b.i.length/3;for(const a of [b.p,b.n,b.c,b.u])assert.ok(a.every(Number.isFinite));
         for(let i=0;i<b.n.length;i+=3)assert.ok(Math.abs(Math.hypot(...b.n.slice(i,i+3))-1)<.0001);
         for(const i of b.i)assert.ok(Number.isInteger(i)&&i>=0&&i<b.p.length/3);
         for(let i=0;i<b.i.length;i+=3){const key=b.i.slice(i,i+3).map(j=>b.p.slice(j*3,j*3+3).map(x=>x.toFixed(4)).join(',')).sort().join('|');assert.ok(!seen.has(key),'no coincident triangle faces');seen.add(key);}
       }
-      assert.ok(tris<=(+process.env.HP_TIER<=1?5000:14000));assert.ok(tris>3000);assert.equal(buffers(c).length,5);assert.equal(c.pend.plants.length,0,'all installed plants charged as merged geometry');
+      assert.ok(tris<=(+process.env.HP_TIER<=1?5000:14000));assert.ok(tris>3000);assert.equal(buffers(c).length,6);assert.equal(c.pend.plants.length,0,'all installed plants charged as merged geometry');
     });
     test('cream piers, continuous volumetric top rail and open nested arches retain measured scale',async()=>{
       const c=requirePromenade(await fixture());assert.equal(c.plan.bays.length,96);assert.equal(c.plan.piers.length,97);assert.ok(Math.abs(c.plan.pitch-2.8)<.28);
@@ -186,7 +186,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
       for(const p of c.plan.roadLamps)assert.ok(Math.max(...partVertices(c,p.id).map(v=>v.p[1]))>9,'road lamp taller than globe post');
       checkBicycle(partVertices(c,'paint_bicycle'));assert.ok(partVertices(c,'paint_arrow').length>=7);
       for(const mark of c.plan.markings){assert.ok(mark.direction[1]>.99,'existing southbound lane direction');for(const v of partVertices(c,'paint_'+mark.id))assert.ok(roadDistance([v.p[0],v.p[2]],c.map.ROADS_DT.find(r=>r.id===1006038361).pts)<=2.75);}
-      let lights=0;c.scene.traverse(o=>{if(o.isLight)lights++;});assert.equal(lights,0);assert.equal(c.world.facadeMats.length,0,'no new night-light or text material');
+      let lights=0;c.scene.traverse(o=>{if(o.isLight)lights++;});assert.equal(lights,0);assert.deepEqual(c.world.facadeMats,[c.pend.builders[0].custom.get('hoanbien_brick').m],'ART 6(c): only brick uses the existing day/night material controller');
     });
     test('every bay and both approaches have terrace support and .35m capsule clearance',async()=>{const c=requirePromenade(await fixture());console.log('HOANBIEN_WALK samples='+checkWalk(c));});
   }
