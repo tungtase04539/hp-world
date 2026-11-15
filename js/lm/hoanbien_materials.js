@@ -17,13 +17,13 @@ export function drawHoanbienPaving(g, width = 1024, height = width / 2, seed = 1
       const col = Math.floor(u / .4), row = Math.floor(v / .4), grain = (noise(x, y, seed) - .5) * 19;
       const joint = u % .4 < .008 || v % .4 < .008;
       const inset = u % 1.6 > .10 && u % 1.6 < .90 && v % .8 > .20 && v % .8 < .60;
-      const c = joint ? 134 : inset ? 91 : (row + col) % 2 ? 198 : 216;
+      const c = joint ? 134 : inset ? 91 : (row + col) % 2 ? 177 : 195;
       color = [c + grain, c + grain + 1, c + grain + 2];
     } else {
       const u = (x - half) / half * 2.88, v = y / height * 2.88, row = Math.floor(v / .12);
       const bu = (u + (row % 2) * .12) % .24, bv = v % .12;
       const grain = (noise(x, y, seed) - .5) * 22, variation = (noise(Math.floor((u + row % 2 * .12) / .24), row, seed) - .5) * 25;
-      color = bu < .006 || bv < .006 ? [137, 125, 109] : [143 + grain + variation, 74 + grain * .65 + variation, 51 + grain * .5 + variation];
+      color = bu < .006 || bv < .006 ? [105, 104, 92] : [127 + grain + variation, 82 + grain * .65 + variation, 60 + grain * .5 + variation];
     }
     const i = (y * width + x) * 4;
     data[i] = color[0]; data[i + 1] = color[1]; data[i + 2] = color[2]; data[i + 3] = 255;
@@ -34,19 +34,38 @@ export function drawHoanbienPaving(g, width = 1024, height = width / 2, seed = 1
 
 // Two nested semicircular arches in each half-bay. Transparent pixels are true
 // holes (alpha test, depth writing), with no blended opaque fence behind them.
-export function drawHoanbienRail(g, width = 512, height = 256) {
+export function drawHoanbienRail(g, width = 512, height = 256, { tier = 3 } = {}) {
   const image = g.createImageData(width, height), data = image.data;
+  // Physical stroke widths, independent of atlas resolution. Lite's 8cm
+  // stroke is 3+ CSS pixels at the phone's near railing (DPR is irrelevant).
+  const halfStroke = tier <= 1 ? .04 : .014;
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const u = (x + .5) / width, v = 1 - (y + .5) / height;
-    let ink = Math.abs(v - .13) < .012 || Math.abs(v - .34) < .010 || Math.abs(v - .96) < .010;
+    let ink = [.13,.34,.96].some(h => Math.abs(v-h)*1.07 < (tier <= 1 ? .018 : .012));
     for (const c of [.25, .75]) for (const [rx, ry] of [[.23,.43],[.155,.31]]) {
-      const q = Math.hypot((u - c) / rx, (v - .47) / ry);
-      ink ||= v >= .47 ? Math.abs(q - 1) < .026 : Math.abs(Math.abs(u - c) - rx) < .006;
+      const dx=(u-c)*2.8,dy=(v-.47)*1.07,a=rx*2.8,b=ry*1.07,q=Math.hypot(dx/a,dy/b);
+      const gradient=Math.hypot(dx/(a*a),dy/(b*b))/Math.max(q,.0001);
+      ink ||= v >= .47 ? Math.abs(q-1)/Math.max(gradient,.0001) < halfStroke : Math.abs(Math.abs(dx)-a) < halfStroke;
     }
     const i = (y * width + x) * 4;
     data[i] = data[i + 1] = data[i + 2] = 255; data[i + 3] = ink ? 255 : 0;
   }
   g.putImageData(image, 0, 0); return image;
+}
+
+// Opaque leaf stipple and grass blades are painted into an original grey
+// albedo. Vertex tints supply the greens; no photographic texture or text.
+export function drawHoanbienVegetation(g, size = 256, seed = 1411) {
+  const image=g.createImageData(size,size),data=image.data;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const u=x/16,v=y/16,ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    const a=noise(ix,iy,seed)*(1-sx)+noise(ix+1,iy,seed)*sx,b=noise(ix,iy+1,seed)*(1-sx)+noise(ix+1,iy+1,seed)*sx;
+    const broad=a*(1-sy)+b*sy,fine=noise(x,y,seed);
+    const blade=Math.sin(x*.39+y*.67+noise(Math.floor(x/6),Math.floor(y/6),seed)*5)>.78;
+    const value=169+broad*42+fine*24+(blade?15:0),i=(y*size+x)*4;
+    data[i]=value;data[i+1]=value+3;data[i+2]=value-6;data[i+3]=255;
+  }
+  g.putImageData(image,0,0);return image;
 }
 
 export function hoanbienMaterials({ THREE, tier }) {
@@ -66,8 +85,10 @@ export function hoanbienMaterials({ THREE, tier }) {
     ctx.putImageData(img, 0, 0);
     return new THREE.MeshLambertMaterial({ map: texture(c), vertexColors: true });
   };
-  const railCanvas = canvas(size * 2, size); drawHoanbienRail(railCanvas.getContext('2d'), size * 2, size);
-  const rail = new THREE.MeshLambertMaterial({ map: texture(railCanvas), alphaTest: .5, side: THREE.DoubleSide, vertexColors: true });
+  const railCanvas = canvas(size * 2, size); drawHoanbienRail(railCanvas.getContext('2d'), size * 2, size, {tier:key});
+  const rail = new THREE.MeshLambertMaterial({ map: texture(railCanvas), alphaTest: .5, alphaToCoverage:true, side: THREE.DoubleSide, vertexColors: true });
+  // Distant averaged alpha must not erase a complete arch before rasterisation.
+  if(key===1){rail.map.generateMipmaps=false;rail.map.minFilter=THREE.LinearFilter;}
   const grainCanvas = canvas(size,size),ctx=grainCanvas.getContext('2d'),grain=ctx.createImageData(size,size);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const i=(y*size+x)*4,v=218+noise(x,y,1411)*33+Math.sin(x*.13+Math.sin(y*.07))*4;
@@ -75,6 +96,10 @@ export function hoanbienMaterials({ THREE, tier }) {
   }
   ctx.putImageData(grain,0,0);
   const weather=new THREE.MeshLambertMaterial({map:texture(grainCanvas),vertexColors:true});
-  const result = { granite: surface(0), brick: surface(1), rail, weather, tileMetres: { granite: 3.2, brick: 2.88 }, textureBytesWithMips: size*size*5*4*4/3 };
+  const leaves=canvas(size,size);drawHoanbienVegetation(leaves.getContext('2d'),size);
+  // A small constant diffuse floor preserves readable foliage at 21:00 without
+  // adding a Light, night callback or shared-material mutation.
+  const vegetation=new THREE.MeshLambertMaterial({map:texture(leaves),vertexColors:true,emissive:0x253321,emissiveIntensity:.65,side:THREE.DoubleSide});
+  const result = { granite: surface(0), brick: surface(1), rail, weather, vegetation, tileMetres: { granite: 3.2, brick: 2.88, vegetation:1.2 }, textureBytesWithMips: size*size*(key===1?22/3:8)*4 };
   cache.set(key, result); return result;
 }

@@ -24,6 +24,17 @@ export function build(k) {
   B.use('hoanbien_brick', materials.brick, { tile: materials.tileMetres.brick, raw: false });
   B.use('hoanbien_rail', materials.rail);
   B.use('hoanbien_weather', materials.weather, {tile:.45,raw:false});
+  B.use('hoanbien_vegetation', materials.vegetation, {tile:materials.tileMetres.vegetation,raw:false});
+  const foliage = (x,z,profile,n,tint) => {
+    B.mat('hoanbien_vegetation').color(tint);
+    const start=B._buf().p.length;
+    B.lathe(x,z,profile,n,{smooth:true});
+    const b=B._buf(),lo=Math.min(...profile.map(p=>p[1])),hi=Math.max(...profile.map(p=>p[1]));
+    for(let i=start;i<b.p.length;i+=3){
+      const t=Math.max(0,Math.min(1,(b.p[i+1]-k.LAND_H-lo)/(hi-lo)));
+      for(let j=0;j<3;j++)b.c[i+j]=Math.min(1,b.c[i+j]*(.90+.30*t));
+    }
+  };
 
   // The surface meets the outer edge of the roadnet sidewalk, without an
   // overlay. Live kerb queries are replayed by the worker API.
@@ -38,7 +49,21 @@ export function build(k) {
       const inset = ring => ring.map(p=>p===cell.ring[3]?innerA:p===cell.ring[2]?innerB:p);
       B.mat(cell.brick ? 'hoanbien_brick' : 'hoanbien_granite').color(0xffffff)
         .flatPoly(ringLocal(inset(cell.walk)),y,{holes:plan.treePits.filter(p=>p.cell===cell.id).map(p=>ringLocal(p.outer))});
-      if (cell.lawn) face(inset(cell.lawn), y, 'hoanbien_weather', 0x68754a);
+      if (cell.lawn) {
+        const lawn=inset(cell.lawn);
+        // A narrow opaque, interpolated grass edge shares the exact ground
+        // plane with the shortened brick face: no alpha overlay/z fighting.
+        const [a,b,c,d]=lawn,edge=(p,q)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])*.12/L,p[1]+(q[1]-p[1])*.12/L];};
+        const ea=edge(a,d),eb=edge(b,c);
+        face([ea,eb,c,d],y,'hoanbien_vegetation',0x8d9f78);
+        const buf=B._buf(),from=buf.p.length;
+        face([a,b,eb,ea],y,'hoanbien_vegetation',0x8d9f78);
+        for(let i=from;i<buf.p.length;i+=3){
+          const p=[buf.p[i],buf.p[i+2]],aa=local(a),bb=local(b),dx=bb[0]-aa[0],dz=bb[1]-aa[1],dist=Math.abs(dx*(p[1]-aa[1])-dz*(p[0]-aa[0]))/Math.hypot(dx,dz);
+          const t=Math.min(1,dist/.12),brown=[.37,.24,.13];
+          for(let j=0;j<3;j++)buf.c[i+j]=brown[j]*(1-t)+buf.c[i+j]*t;
+        }
+      }
       face([innerA,innerB,cell.ring[2],cell.ring[3]],y,'hoanbien_weather',0xd7d5c7);
     });
     const ring = ringLocal(cell.ring), xs = ring.map(p=>p[0]), zs = ring.map(p=>p[1]);
@@ -109,36 +134,42 @@ export function build(k) {
     B.color(0x68736e).box(x+1.45,y+7.8,z,.65,.07,.18,{skip:['bottom']});k.collider(x,z,.10);
   });
 
-  // Plants are in the same static flat-material buffer, not queued for a
-  // different TIER-dependent tree kit. Every triangle is charged to this module.
+  // Plants use the static weather/vegetation buffers instead of a queued
+  // TIER-dependent tree kit. Every triangle is charged to this module.
   for (const plant of plan.plants) part(plant.id, () => {
-    const [x,z]=local(plant.point),y=D.pavingY,n=hi?16:10;
+    const [x,z]=local(plant.point),y=D.pavingY,n=hi?16:8;
     B.mat('hoanbien_weather').color(0x75634a);
     if(plant.kind==='umbrella') {
       B.cyl(x,z,y,y+1.85,.055,.035,n);
-      B.color(0x567535).lathe(x,z,[[0,y+1.75],[plant.radius,y+1.75],[plant.radius*.97,y+1.9],[plant.radius*.72,y+2.43],[.0001,y+2.65]],n);
+      // Keep the clipped flat underside and round the upper silhouette with
+      // several latitude rings and interpolated normals at both tiers.
+      B.mat('hoanbien_weather').color(0x877657).lathe(x,z,[[0,y+1.75],[plant.radius,y+1.75]],n);
+      foliage(x,z,[[plant.radius,y+1.75],[plant.radius*.99,y+1.92],[plant.radius*.91,y+2.18],[plant.radius*.72,y+2.43],[plant.radius*.40,y+2.59],[.0001,y+2.65]],n,0x88a85f);
       k.collider(x,z,.07);
     } else if(plant.kind==='young') {
       B.cyl(x,z,y,y+4.6,.06,.035,n);
-      B.color(0x587a43).lathe(x,z,[[.0001,y+3.2],[.85,y+3.4],[1.05,y+4.3],[.55,y+5.0],[.0001,y+5.1]],n);
-      B.color(0x8b7757);
+      foliage(x,z,[[.0001,y+3.2],[.70,y+3.4],[1.05,y+4.05],[.95,y+4.5],[.55,y+4.95],[.0001,y+5.1]],n,0xa6be85);
+      B.mat('hoanbien_weather').color(0x8b7757);
       for(let j=0;j<3;j++){const a=j*TAU/3;B.tube([[x+Math.cos(a)*.65,y,z+Math.sin(a)*.65],[x+Math.cos(a)*.14,y+1.5,z+Math.sin(a)*.14]],.035,3);}
       k.collider(x,z,.09);
     } else if(plant.kind==='shrub') {
-      B.color(0x527242).lathe(x,z,[[0,y],[.47,y+.1],[.52,y+.4],[.30,y+.65],[.0001,y+.7]],n);
+      foliage(x,z,[[.0001,y],[.50,y+.08],[.67,y+.28],[.64,y+.50],[.43,y+.72],[.0001,y+.80]],n,0x87a563);
     } else if(plant.kind==='oleander') {
-      const stems=hi?10:6;
+      const stems=hi?12:6;
+      // Dense inner foliage supplies the mass; the narrow leaves below keep
+      // its species silhouette. Lite adds only 36 triangles per clump.
+      foliage(x,z,hi?[[.12,y+.15],[.60,y+.5],[.70,y+1.1],[.54,y+1.7],[.08,y+plant.height]]:[[.12,y+.15],[.70,y+.8],[.54,y+1.55],[.08,y+plant.height]],hi?12:6,0x90ad82);
       for(let j=0;j<stems;j++) {
         const a=j*TAU/stems,dx=Math.cos(a)*.40,dz=Math.sin(a)*.40;
-        B.color(0x73694b).tube([[x,y,z],[x+dx,y+1.65,z+dz]],.018,3,{cap:false});
-        B.color(0x3c6540);
-        for(let t=0;t<(hi?6:4);t++) {
-          const h=.5+t*.25,aa=a+t*2.4,cx=x+dx*h/1.65,cz=z+dz*h/1.65,l=.35,w=.035;
+        B.mat('hoanbien_weather').color(0x897b5b).tube([[x,y,z],[x+dx,y+plant.height-.15,z+dz]],.018,3,{cap:false});
+        B.mat('hoanbien_vegetation').color(0x7ca573);
+        for(let t=0;t<(hi?10:6);t++) {
+          const h=.35+t*(plant.height-.55)/(hi?10:6),aa=a+t*2.4,cx=x+dx*h/plant.height,cz=z+dz*h/plant.height,l=.42,w=.04;
           const ex=Math.cos(aa),ez=Math.sin(aa),nx=-ez,nz=ex;
           B.poly([[cx,y+h,cz],[cx+ex*l*.5+nx*w,y+h+.03,cz+ez*l*.5+nz*w],[cx+ex*l,y+h+.10,cz+ez*l],[cx+ex*l*.5-nx*w,y+h+.03,cz+ez*l*.5-nz*w]]);
         }
-        B.color(0xd98ba1);
-        for(let t=0;t<5;t++){const aa=t*TAU/5;B.flatPoly(circle(x+dx+Math.cos(aa)*.055,z+dz+Math.sin(aa)*.055,.045,3),y+1.68+(j%3)*.12);}
+        B.mat('hoanbien_weather').color(0xe3a5b5);
+        for(let t=0;t<5;t++){const aa=t*TAU/5;B.flatPoly(circle(x+dx+Math.cos(aa)*.055,z+dz+Math.sin(aa)*.055,.045,3),y+plant.height-.10+(j%3)*.04);}
       }
     }
   });
