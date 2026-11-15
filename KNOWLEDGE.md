@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX100 — metadata biển trường và census RGCLEAN3d
+
+- Hai lỗi CI gốc của RGCLEAN3d (snapshot sibling cũ và liệt kê baseline mới trên SHA cũ) đã được sửa trước base `3429b3f8`. Lệnh CI vẫn đỏ vì THCSNQ2 thêm literal tên trường đầy đủ vào metadata `signText`; checker quét cả metadata, không chỉ canvas.
+- Metadata chuỗi lấy UiText từ module atlas đã đăng ký JSON (`schoolTitle()` → `contentText` → `uiPlain`) để giữ dữ liệu serializable và dùng chung nguồn. Không import lại JSON ở caller: nếu manifest chưa ship bảng đó, caller sẽ thêm một release-reference lỗi. Sink vẽ vẫn nhận UiText qua `drawUiText`; không thêm allowlist hoặc nới census.
+- Regression `tests/pages/cifix100_rgclean3d_release.test.mjs` dùng checker/provider shipped thật, đối chiếu metadata với chữ atlas vẽ, kiểm import caller qua manifest thật và bắt khôi phục literal cũ. Đỏ trên base ghim, xanh plain/preload sau sửa; giữ nguyên toàn bộ test RGCLEAN3d.
+
 ## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
 
 - `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.

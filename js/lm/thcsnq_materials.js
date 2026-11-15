@@ -115,3 +115,7 @@ export function atlasQuad(B, materials, rect, points) {
   const v0 = 1 - (y + h - .5) / 256, v1 = 1 - (y + .5) / 256;
   B.use('thcsnq_atlas', materials.atlas).color(0xffffff).quad(...points, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
 }
+
+export function schoolTitle() {
+  return contentText(COPY, 'full');
+}
