@@ -217,9 +217,24 @@ const litePins = {
   nq_hsw_female:'974a5df947191cff034e2a093d2b33290ea9dfc8e13d351e979d2a03ecec227e',
   nq_hsw_male:'999ea408c7296c6c5badf52956b3c34984ec34fa55f5b2063d410436f723d6ec'
 };
+function readRebakedLite(name) {
+  const path = `assets_lite/n2/${name}.glb`;
+  const bytes = readFileSync(new URL('../../' + path, import.meta.url));
+  if (createHash('sha256').update(bytes).digest('hex') === litePins[name]) return bytes;
+  const options = {cwd:new URL('../../', import.meta.url), timeout:30000, maxBuffer:32*1048576,
+    stdio:['ignore','pipe','pipe'], env:{...process.env,GIT_NO_LAZY_FETCH:'1'}};
+  // CI may hydrate assets from ASSETS_SHA over the source checkout. These four
+  // rebakes are not published at that pin: only an exact published overlay may
+  // select the current code commit's blob. Arbitrary disk drift still fails.
+  let published;
+  try { published = execFileSync('git', ['show', `${pin}:${path}`], options); }
+  catch { return bytes; } // Archives still run the unchanged hash assertion.
+  if (!bytes.equals(published)) return bytes;
+  return execFileSync('git', ['show', `HEAD:${path}`], options);
+}
 for (const [name, sha256] of Object.entries(litePins)) test(`${name} in-tree lite is pinned, skinned/animated, meshopt and PNG1024 within 14.9k`, async () => {
   const {readGlb, imageBytes} = await import('../../tools/lib/glb_io.mjs');
-  const bytes = readFileSync(new URL(`../../assets_lite/n2/${name}.glb`, import.meta.url));
+  const bytes = readRebakedLite(name);
   assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, name);
   const lite = readGlb(bytes), q = lite.json.meshes[0].primitives[0];
   assert.ok(lite.json.accessors[q.indices].count / 3 <= 14900, name);
@@ -251,7 +266,7 @@ for (const name of Object.keys(litePins)) {
     const src = readGlb(execFileSync('git', ['show', donor], {
       cwd: new URL('../../', import.meta.url), timeout:30000, maxBuffer:32*1048576, env:{...process.env,GIT_NO_LAZY_FETCH:'1'}
     }));
-    const lite = readGlb(readFileSync(new URL(`../../assets_lite/n2/${name}.glb`, import.meta.url)));
+    const lite = readGlb(readRebakedLite(name));
     const p = src.json.meshes[0].primitives[0], q = lite.json.meshes[0].primitives[0];
     const data = async (glb, primitive) => ({
       pos:await accessorData(glb,primitive.attributes.POSITION), uv:await accessorData(glb,primitive.attributes.TEXCOORD_0),

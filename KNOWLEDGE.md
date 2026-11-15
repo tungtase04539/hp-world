@@ -3,6 +3,9 @@
 - CVHKHU2 yêu cầu bảng biển JSON/UiText; owner commit `3edab3624` thêm đúng include `content/lm/cvhkhu2_signs.json`. Hai guard 3b/3d chỉ trừ include trường nên từ chối manifest hợp lệ, rồi làm đỏ dFU và hai wrapper heap. Chỉ trừ đúng block văn hóa, đủ một lần ở vị trí owner; giữ hash dispatch của mọi byte còn lại, không repin manifest hoặc bỏ JSON.
 - Sau khi qua manifest mới lộ oracle cờ cũ: Release-1 `1995c3693` được merge bởi HOTFIXEDGES `bd485478a` chủ đích bật NQ/Schools. Guard phải đòi đúng hai default true, trừ riêng hai flip trước khi so byte lịch sử; NQ sync/V2 vẫn false. Không tắt tính năng production để chiều snapshot cũ.
 - Regression `tests/pages/cifix116_cultural_sign_manifest.test.mjs` replay callback thật với filesystem/Git thật, bắt include thiếu/trùng/đổi/glob rộng/dịch vị trí, byte policy/checker/baseline và cả bốn default sai. Tự register đầu tệp; cùng byte đỏ trên base ghim ở plain/preload, xanh sau sửa. Giữ nguyên 6 controls dFU và các wrapper 256 MiB. Xem `docs/CIFIX116_REPORT.md`.
+## 2026-11-15 CIFIX118 — chọn đúng đầu vào rebake khi CI hydrate asset
+- Cả bốn hash lỗi CI nqoe3f ở 8918d13 trùng byte lite rel1 tại pin 9073cf7f; overlay đúng bốn blob ấy tái hiện 7 đạt/8 hỏng dù checkout Mac sạch đạt 15/15. Không phải sai số decoder hay hồi quy slot T3; CIFIX115 chỉ kiểm predicate nên chưa bắt được biên đầu vào này.
+- Oracle rebake chỉ đọc blob hiện tại từ HEAD khi file trên đĩa khác hash rebake nhưng giống nguyên byte asset ở ASSETS_SHA. Giữ nguyên mọi hash/geometry/skin/clip assertion; byte hỏng khác, blob nguồn sai/mất và archive sai byte vẫn phải đỏ. Không đổi asset/pin hoặc coi rebake đã phát hành; xem docs/CIFIX118_REPORT.md.
 
 ## 2026-11-15 CIFIX115 — phân biệt lite rebake trong cây và lite tại pin
 
