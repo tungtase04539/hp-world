@@ -416,19 +416,23 @@ export function buildLandmarkSigns(scene, world) {
       return hit ? Math.max(baseY, hit.point.y + 0.02) : baseY;
     };
     const y = signY();
-    const post = new THREE.Mesh(
+    let post, board, icon;
+    // Nhà Kèn publishes the same frame/icon in its static material buckets.
+    // OFF and legacy hosts still construct their normal discovery board here.
+    if (!(lm.id === 'nhaken' && (world.lmProc?.planned?.nhaken?.info?.signGeometry ?? world.lmProc?.built?.nhaken?.signGeometry) === 1)) {
+    post = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12, 0.15, 2.2, 6),
       new THREE.MeshLambertMaterial({ color: 0x7a5230 })
     );
     post.position.set(lm.x, y + 1.1, lm.z);
     scene.add(post);
-    const board = new THREE.Mesh(
+    board = new THREE.Mesh(
       new THREE.BoxGeometry(2.4, 1.2, 0.16),
       new THREE.MeshLambertMaterial({ color: 0x2e6fa1 })
     );
     board.position.set(lm.x, y + 2.4, lm.z);
     scene.add(board);
-    const icon = new THREE.Mesh(
+    icon = new THREE.Mesh(
       new THREE.CircleGeometry(0.34, 12),
       new THREE.MeshBasicMaterial({ color: 0xffffff })
     );
@@ -437,6 +441,7 @@ export function buildLandmarkSigns(scene, world) {
     // cột + bảng + icon dựng SAU freezeStatic (không gộp) = 3 draw call/địa danh ở MỌI khoảng cách → ẩn > 350 m như biển lẻ
     // (world.updateFarHide nhịp 0,5 s; nhãn sprite tên địa danh vẫn hiện từ xa). Vòng sửa 1 BV Việt Tiệp — KNOWLEDGE §10.
     if (world.farHideList) for (const m of [post, board, icon]) world.farHideList.push([m, lm.x, lm.z]);
+    }
 
     // nhãn tên: mặc định 4,6 m trên cột; lm.label {x, z, h} = chỗ/độ cao riêng (cột sát cổng/tường — vd BV Việt Tiệp)
     const L = lm.label, lx = L ? L.x : lm.x, lz = L ? L.z : lm.z, ly = L ? world.groundHeight(lx, lz) + L.h : y + 4.6;

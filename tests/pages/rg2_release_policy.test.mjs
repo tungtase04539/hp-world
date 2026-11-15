@@ -193,6 +193,11 @@ for(const [file,counts] of [['js/interior/special/chosat.js',{generic:14}],['js/
         const table=JSON.parse(fs.readFileSync(path.join(ROOT,'content/v2/ui/interior_labels.json'),'utf8'));
         const registered=[...Object.values(table.market),...Object.values(table.points)];
         assert.equal(registered.filter(value=>value.vi===row.text&&typeof value.en==='string'&&value.en.trim()).length,1,file+':'+row.line);
+        // Preserve each former source-line pin at its reviewed content key.
+        const marketKeys=['chosat_1A','chosat_1B','chosat_1C','chosat_2A','chosat_2B','chosat_2C'];
+        const pointKeys=['floor_up','floor_down','1A','1B','1C','2A','2B','2C'];
+        const entry=row.line<39?table.market[marketKeys[(row.line-14)/4]]:table.points[pointKeys[row.line-39]];
+        assert.equal(entry?.vi,row.text,file+':'+row.line+': reviewed caption key');
       } else assert.ok(lines[row.line-1].includes(row.text),file+':'+row.line);
       assert.ok(row.reason.trim(),row.text+': review reason');
     }

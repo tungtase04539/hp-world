@@ -1,6 +1,127 @@
-# GFX2FIXbR — báo cáo Mac, 15/11/2026
+# GFX2FIXbRFU — Mac follow-up, 15/11/2026
 
 GFX2FIXb_FIX: FAIL
+
+Đã sửa đồng hồ lamp/light-grid, cửa sổ chuyển mây và guard lịch âm thanh QA frozen. Gate GFX2FIXb trên Metal đạt 34/34, hồi quy đạt 85/85; cả sáu phép đo temporal C1/C2/C6 trên PC/phone đạt MAD ≤0,10. OFF đạt zero-new-request và resource/shader trong A/A, nhưng pixel vẫn vượt A/A. C3 vẫn washout; phần cộng màn sáng được cô lập ở bloom trước FinalPass, tại owner ngoài WRITE_SET. Vì item 1 và pixel parity của item 3 chưa đạt, không phát Provides PASS.
+
+## Phạm vi và điều kiện đo hiện hành
+
+- Worktree `/Users/macstudio/hp-world-work/macq/wt/GFX2FIXbRFU`, branch `mac/GFX2FIXbRFU`. BASE duy nhất của job này: `dec82937a61c8fe0d6b7a574c3f7214ac0497cd7`. Tiền điều kiện nội dung `gfx4a_cloudBaked`, `setWaterLevelAt` và test regional đều đạt; không dùng log/ancestry hoặc local noibo làm tiền điều kiện. [intake-and-blockers.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/intake-and-blockers.json).
+- Chromium 157.0.8103.51, Apple M5 Ultra, ANGLE Metal; browser headless thật, qua repo gpulock, port 0. Giữ Date/performance/RAF native; chỉ seed Math.random=314159. Cùng pin asset local `9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e` ở BASE/final, không tải/cài/repin.
+- PC: T3, 1280×720 DPR1. Phone: T1, viewport 390×844 DPR3, ảnh 1170×2532 và draw buffer 585×1266. Camera/date/hour/weather từ golden scenes và MAC_ATTACH; cloud fallback seed=1.
+- Mỗi cảnh thử settle tối đa 15s, sau đó đúng 40 frame đã render. Ba ảnh C1/C2/C6 cách nhau 30 rendered frame; đo đủ ba cặp, không mask. Mọi lượt/failure được giữ. Chỉ đo lại ma trận final một lần sau thay đổi clock thực, có plan trước ở [final-off-plan.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/final-off-plan.json); không retry theo metric.
+- Cả 10 cảnh ON cuối vẫn báo `streetReady=FAILED`, `settled=false`. Có 404 font/audio của asset pin; ON còn báo `Facade exceeds flat material rectangle limit` tại `js/gfx/materials/facade_card.js:440` (ngoài WRITE_SET). Lỗi và trạng thái scene được giữ trong [capture-warnings.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/capture-warnings.json). Không gọi các ảnh này là strict whole-scene/Gate B pass.
+- Bảy boot `final-clock-*` có toàn bộ source hash quan sát được trùng mã cuối. [current-source-checks.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/current-source-checks.json). Inventory giữ 297 PNG, gồm frame gốc, bản copy owner và ảnh diff có nhãn; một identity-LUT trial RGB sai định dạng được đánh dấu invalid, loại khỏi kết luận. [frame-inventory.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/frame-inventory.json).
+- Chỉ sửa bảy file JS thuộc WRITE_SET, một test và báo cáo này. 15 file bảo vệ byte-identical; Activities tabs, Board host v1, fishing/kite hold split và gfx2 default OFF giữ nguyên. [contracts.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/contracts.json). Không sửa generated data/flags/profile/budget/installer/post/street/assets hoặc các source-text tools.
+
+## 1. C3 07:00 cloudy: đã cô lập nguyên nhân, chưa sửa look
+
+Weber = `abs(Yfog−Yrail)/Yfog`, Y từ sRGB tuyến tính Rec.709. Cố định railing `(89,386,4,31)` và nền fog `(96,386,7,31)` trên PC T3 1280×720; không thay rectangle/mask/tolerance. BASE và final cho cùng số liệu:
+
+| Đối chứng C3 | BASE Weber | Final Weber |
+|---|---:|---:|
+| Height OFF | 0.164593729 | 0.164593729 |
+| Height OFF, exposure=1 | 0.311077085 | 0.311077085 |
+| Height OFF, fog RGB ×0,25 | 0.164095923 | 0.164095923 |
+| Height OFF, distance density=0 | 0.164169562 | 0.164169562 |
+| Height OFF, identity LUT đúng định dạng | 0.161504301 | 0.161504301 |
+| Height OFF, bloom contribution=0 | 0.791861957 | 0.791861957 |
+
+Exposure hiện hành 1,925566083; bloom strength 0,250681668, threshold 0,519150797, radius 0,5. Readback scene-linear railing trước/sau bloom là `[0.041478,0.047436,0.035791]` → `[0.323441,0.334337,0.324128]`; nền fog `[0.244596,0.239174,0.209794]` → `[0.527891,0.527477,0.499587]`. Màn sáng đã xuất hiện trước tone map/sRGB/LUT. Đổi LUT/fog không giải thích được mức giảm contrast; bloom=0 trong ablation nâng Weber từ 0,164594 lên 0,791862.
+
+Owner chính xác: `js/gfx/xb4_install.js:393` bật bloom cả ban ngày và chia threshold cho exposure; `lib/jsm/postprocessing/UnrealBloomPass.js:520` nhân 3 và cộng năm mip blur. Đây là chuỗi bị deny của job. `js/daynight.js:456` vẫn đặt adaptation, `:519` cập nhật horizon/FogExp2; `js/gfx/finalpass.js:39` xử lý đầu ra nhưng không phải nơi thêm màn sáng đã đo. Không sửa FinalPass vì điều kiện “root cause proven there” không đạt; không bù look bằng một knob khác để che bloom.
+
+**Item 1 chưa giao được fix hoặc witness BASE-red → final-green cho C3.** Các ảnh bỏ bloom chỉ là diagnostic, không phải runtime final hoặc art approval. Dawn palette, exposure law, LUT và fog tint không đổi; giữ C4 final để owner xem mood. Số liệu đầy đủ: [c3-contrast.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/c3-contrast.json); manifest/readback: [final-clock-c3-pc/manifest.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/final-clock-c3-pc/manifest.json); gallery: [owner/index.html](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/owner/index.html).
+
+## 2. Đồng hồ frozen và temporal
+
+`light/index.js:18` chỉ cộng realSeconds khi không frozen; lamp stagger 90s và HPS warm-up 75s nhận đồng hồ đó. `lightgrid.js:277` dừng elapsed, giữ explicit source/camera edits có hiệu lực, không tích giờ pause để catch-up sau resume.
+
+Lượt diagnostic đầu phát hiện thêm phone C2 MAD sky/facade `1,191683258 / 2,752588583`, C6 `0,921552204 / 0,145505962`. Light-grid stats đã đứng nhưng cloud mix vẫn chạy. `clouds.js:115` trước đó lấy phase trực tiếp từ native timestamp window; `weatherfx.js:123` còn giữ canonical window sau QA force tức thời. Nay authored cloud window giữ phase khi frozen và chỉ cộng active dt khi resume; một snapshot cửa sổ mới vẫn áp dụng được. `tod.js:58` tôn trọng rendered destination cloud endpoint, giữ ưu tiên explicit transitionT và interpolation native thông thường. Hai frame set thất bại được giữ ở `final-on-phone`, số liệu [temporal-initial.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/temporal-initial.json).
+
+Ngưỡng 0,10 mean absolute RGB byte delta không đổi. PC sky `(0,0,1280,200)`, facade `(0,200,1280,300)`; phone sky `(0,0,1170,850)`, facade `(0,850,1170,1350)`. Bảng lấy maximum của ba cặp ảnh, không mask:
+
+| Thiết bị/cảnh | BASE sky / facade | Final sky / facade | Kết quả |
+|---|---:|---:|---|
+| pc / C1 | 0.000000000 / 0.006485243 | 0.000000000 / 0.006485243 | PASS |
+| pc / C2 | 0.000000000 / 0.000000000 | 0.000000000 / 0.000000000 | PASS |
+| pc / C6 | 0.000000000 / 0.043649306 | 0.000000000 / 0.040377604 | PASS |
+| phone / C1 | 0.000000000 / 0.000000000 | 0.000000000 / 0.000000000 | PASS |
+| phone / C2 | 0.000000000 / 0.000000000 | 0.000000000 / 0.000000000 | PASS |
+| phone / C6 | 0.000000000 / 0.008203651 | 0.000000000 / 0.000000000 | PASS |
+
+BASE mới cũng đạt cả sáu phép đo; không dùng các ảnh này làm witness đỏ, không trình bày 1,44 của job trước thành mức giảm nhân quả của lượt mới. Witness clock là assertion red trên BASE: pause giữa warm-up, không dirty render khi đứng, resume đúng active dt; cửa sổ cloud thật cũng pause/resume. [temporal.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/temporal.json) chứa mọi cặp. Street settlement chưa đạt nên đây là bằng chứng clock/MAD tại các frame đã lưu, không chứng nhận toàn cảnh.
+
+## 3. OFF: đủ hai cặp A/A mỗi thiết bị, còn FAIL pixel
+
+Mỗi thiết bị có cặp BASE a1/a2 và cặp final-clock a1/a2: tổng hai A/A pair, bốn boot độc lập. Mỗi boot đủ 14 ảnh của tám cảnh. So BASE→final a1 và a2 với maximum A/A của **đúng frame**; không dùng maximum toàn ma trận để miễn một frame. Resource/shader dùng multiset delta với cùng A/A bound, gồm CPU buffers/textures/mips/canvas, instanceMatrix/instanceColor và linked GLSL. Render-target texels được kiểm bằng ảnh; không tuyên bố đã hash riêng mọi GPU-only buffer.
+
+Guard ở `audio_files.js:52` chỉ giữ lịch automatic ambience khi `qaAllowed && qa=1 && timefreeze=1`; injected clock và native Web Audio clock giữ nguyên. `audio/weather_sfx.js:106` không phát cue tự động theo tuổi native của thời tiết khi QA frozen. Public/live playback vẫn dùng native clock, có test control. Không đổi ambient recipe hoặc RNG của NPC.
+
+| Thiết bị / cặp | Max full-image MAD | Frame trong A/A | Path mới ở vế phải |
+|---|---:|---:|---:|
+| pc / BASE A/A | 0.551372251 | đối chứng | 1 |
+| pc / final A/A | 0.554229601 | đối chứng | 0 |
+| pc / BASE vs final a1 | 0.554049117 | 13/14 | 0 |
+| pc / BASE vs final a2 | 0.556743707 | 12/14 | 0 |
+| phone / BASE A/A | 0.331478443 | đối chứng | 0 |
+| phone / final A/A | 0.272569796 | đối chứng | 0 |
+| phone / BASE vs final a1 | 0.310890572 | 14/14 | 0 |
+| phone / BASE vs final a2 | 0.353387973 | 13/14 | 0 |
+
+Cả bốn BASE→final comparison đều **zero new paths**, resource/shader nằm trong A/A (14/14 mỗi comparison). Pixel vẫn FAIL:
+
+- PC a1/C4: `0,000007595486` > A/A `0,000004701968`.
+- PC a2/C4: `0,000005063657` > cùng A/A bound; PC a2/C5: `0,556743706597` > `0,554229600694`.
+- Phone a2/C5: `0,353387972977` > `0,331478443445`. Phone a1 đạt 14/14; không dùng pair xanh này để miễn pair kia.
+
+Trong tám boot OFF hiện hành, `hp_voice_074.ogg` không tái hiện ở cả BASE/final; `npc4_P3_l1_f0.glb` có mặt trong cả bốn boot phone. Gust có ở BASE PC a2 và BASE phone a1, không có trong bốn boot final. Không tuyên bố đã tái hiện voice/NPC anomaly của job trước.
+
+Không nới bound dù C4 chỉ vài pixel. Diff C5 cho thấy vệt mưa đổi pha; owner pointer `js/weatherfx.js:147,153,193` cấp native milliseconds cho wet/rain `uTime` khi hour frozen. Shader `:16,19` dùng phase đó cho hạt/splash. File này ngoài WRITE_SET. Chưa có ablation riêng để quy mọi pixel cho mưa. CPU delta quan sát được là `aSignBorn`; instance delta là `traffic_signal_lamps` (clock `js/traffic_rules.js:2–4`, cập nhật `js/traffic_signals.js:209`). Không gán toàn bộ sai khác cho audio, NPC hoặc “capture noise”.
+
+OFF vẫn fetch các module sky/fog qua static import, nhưng không install sky dome; không nói sai rằng OFF không load module. Bảy boot final hash đều khớp mã cuối. Ma trận trước sửa cloud clock cũng giữ nguyên, chỉ dùng làm lịch sử, không thay thế final bằng lượt đẹp hơn. [off-parity.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/off-parity.json), [off-parity-initial.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/off-parity-initial.json), [off-difference-locations.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/off-difference-locations.json).
+
+## 4. Art note C1/C6
+
+**BASE T1/C6 đã có fleck=0, không phải red witness.** Probe fallback shader sản xuất trên Metal cho BASE/final: T3 C1=50 mass, C6=37; T1 C1=14, C6=6; sub-10 CSS-px bright component=0 ở cả tám probe. Morphology/baked coverage không đổi trong follow-up; chỉ có clock plumbing. [cloud-owner.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/cloud-owner.json).
+
+Đã xem ảnh C1 sunset tại 1280×720 và 390×844 DPR3: các khối mây sáng mềm còn hiện diện, không thấy chấm sáng cô lập dưới 10px theo metric đã chốt. Full game frame của mã cuối và C6 note được copy dưới [owner/index.html](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/owner/index.html); các cloud probe được ghi riêng, không giả làm whole-scene capture. Không thêm blur/noise/mask, không tắt mây.
+
+## Kiểm thử và selector
+
+- Test mới tự-register ở statement đầu, repo imports động sau đó. BASE: **1 pass / 8 assertion fail** trong chín ca, giống ở plain/preload; không import/setup/skip/timeout red. [red-followup-nine-plain.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/red-followup-nine-plain.log), [red-followup-nine-preload.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/red-followup-nine-preload.log).
+- Final mới: 9/9 plain; nhóm clock + stability + TOD/cloud đạt 28/28 preload. [green-followup-cloud-plain.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/green-followup-cloud-plain.log), [green-clock-preload.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/green-clock-preload.log).
+- Sau chỉnh sửa cuối: toàn bộ `gfx_gfx2fixb_*` chạy `GFX2FIXB_NATIVE=1` qua gpulock, **34/34, zero skip**, renderer Metal. [gfx2fixb-final-native.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/gfx2fixb-final-native.log). Toàn bộ `gfx_xb4a_*`, `gfx_xb4d_*`, `gfx_xb4h_patches`: **85/85, zero skip**. [regression-final.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/regression-final.log).
+
+```text
+HPW_MAC_GPU_SLOTS=1 GFX2FIXB_NATIVE=1 timeout 10800s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base dec82937a61c8fe0d6b7a574c3f7214ac0497cd7 --files-from E/regression-manifest.txt --run --no-cache --concurrency 1 --test-timeout 1500000
+TEST_SELECT pass=1083 fail=18 files=93 ms=1543279 skip=18
+```
+
+`E` = `/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU`. Manifest 24 seed test files; closure 94/1855, full=no; Darwin quarantine một file nên chạy 93. Đợi slot 76264ms là queue bình thường. Browser test có sẵn trong closure chạy headless như selector chọn. Không chạy full suite. Plan cuối vẫn đúng cùng 94 files: [selector-closure-check.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/selector-closure-check.json). Selector đã chạy trong lúc bổ sung cloud-clock; 34+85 gate sau đó xác nhận mã cuối, không gọi toàn bộ 93 file là lần chạy lại trên hash cuối.
+
+18 fail đều tái hiện đúng lỗi/value trên pinned BASE và test source byte-identical: NX86 Linux prctl (4), NX07/NX75 Linux supervisor (6), build_pages source-text refusal (2), RGCLEAN3b (2), RGCLEAN3c (1), RGCLEAN3n (3). Các oracle census cũ/missing historical fixture là lỗi BASE, không chỉnh chúng. [base-env-comparison.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/base-env-comparison.json): 18/18 identical. Logs: [base-env-control.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/base-env-control.log), [base-pages-control.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/base-pages-control.log), [base-rgclean3n-control.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/base-rgclean3n-control.log), [test-select.log](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbRFU/test-select.log). `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` là base/env. Đây không phải lý do NO-GO của deliverable.
+
+Fixture deploy_pages chỉ stub/dry-run/refusal, không deploy hoặc đọc credential thật. Mọi long command có timeout; không push/deploy/download/install/paid API, không child agents, không đọc auth homes hoặc secrets, không signal/kill process của job khác hoặc dùng pkill/killall.
+
+## Test oracles updated
+
+Follow-up này không sửa assertion ngoài WRITE_SET. Tám witness assertion đỏ trên BASE được thêm trong test sở hữu; không xóa test hoặc nới assertion. Các oracle update của job GFX2FIXbR được giữ ở phần lịch sử, không tính là edit của RFU.
+
+## Incidental
+
+Không có census/registry incidental edit. Không sửa KNOWLEDGE vì WRITE_SET không cho phép; kiến thức mới và owner pointers được ghi tại báo cáo này.
+
+## Bàn giao
+
+Item 2 đạt clock/MAD gate tại các frame được lưu, item 4 được xác nhận và ghi đúng T1/C6. Item 1 cần owner bloom `xb4_install.js:393`/`UnrealBloomPass.js:520`; item 3 cần OFF pixel parity, trước hết xem native rain/wet clock `weatherfx.js:147,153,193` và controls đã giữ. Street/facade settlement vẫn chưa đạt; xem manifest trước khi dùng ảnh để art approval. Không đổi PASS marker khi chưa đủ ba điều kiện.
+
+<details>
+<summary>Bằng chứng GFX2FIXbR tiền nhiệm — giữ đầy đủ, các BASE/path/số liệu dưới đây chỉ thuộc job trước</summary>
+
+# GFX2FIXbR — báo cáo Mac, 15/11/2026
+
+GFX2FIXbR historical marker: FAIL
 
 Đã sửa morphology của mây fallback, bind datum nước vùng, đồng bộ độ chói height fog lúc bình minh và đóng băng hai đồng hồ fog/cloud thuộc phạm vi. Kiểm thử ứng viên đạt 25/25 ở cả Node thường và preload; hồi quy XB4a/XB4d/XB4H đạt 85/85. Chưa đủ điều kiện Provides: C3 vẫn washout khi height pass tắt; light-grid C6 vẫn đổi khi frozen; OFF chưa đạt pixel/resource/request parity. Các lỗi kiểm thử tồn tại trên BASE được tách riêng, không phải lý do NO-GO này.
 
@@ -117,4 +238,8 @@ Không có census/registry incidental edit. Không sửa KNOWLEDGE vì ngoài WR
 
 Chưa giải quyết: C3 look/exposure/horizon washout; frozen clock của light-grid và temporal PC C6; OFF exact pixels/resources/zero-new-request; strict street/facade settlement. Các bảng đếm/probe xanh không miễn những gate này. Chủ file liên quan có vị trí/value và raw controls để tiếp tục. Provides vẫn FAIL; gfx2 default OFF; không push/deploy/release, không cài hay tải công cụ, không child agents, không đọc secrets, không dừng process của job khác.
 
-STATUS: NO-GO: C3 vẫn washout; light-grid C6 ngoài WRITE_SET tiếp tục đổi khi frozen; OFF chưa đạt pixel/resource/request parity.
+GFX2FIXbR historical status: NO-GO: C3 vẫn washout; light-grid C6 ngoài WRITE_SET tiếp tục đổi khi frozen; OFF chưa đạt pixel/resource/request parity.
+
+</details>
+
+STATUS: NO-GO: C3 bloom washout ngoài WRITE_SET chưa sửa; OFF pixel vượt A/A trên PC C4/C5 và phone C5; street settlement chưa đạt.

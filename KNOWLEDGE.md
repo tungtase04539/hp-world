@@ -3,6 +3,27 @@
 - `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.
 - Lỗi CI là assertion native áp lên container không có GPU, không phải hồi quy GLSL: base ghim vẫn đỏ `native GPU required` với browser thật/SwiftShader. Mỗi ca nay ghi backend + renderer thật; thiếu identity hoặc backend sai đều hỏng. Không đổi shader, ngưỡng pixel, cap sampler hay kỳ vọng coverage.
 - Regression `tests/gfx_cifix96_draw_backend.test.mjs` chạy callback/assertion test thật qua browser/lease boundary giả để kiểm Linux/Mac, bốn ca, port0/cleanup, native opt-in và các đối chứng GL/canopy/restore/LOD xấu. Tự nạp register đầu tệp; đỏ trên base ở assertion native, xanh plain/preload sau sửa. Xem `docs/CIFIX96_REPORT.md`.
+## 2026-11-15 CIFIX99 — RGCLEAN3g đã xanh trước dispatch
+
+- Oracle RGCLEAN3g đóng băng toàn bộ diagnostic ở dispatch từng lát cắt; các merge RGCLEAN3c/d/e/f/i đã dọn tám hàng khác trước khi merge g. Đòi toàn bộ cây sau merge bằng snapshot cũ trừ đúng một hàng của g gây lỗi giả. Commit `fe3dd0fdc` đã sửa trước base CIFIX99; không khôi phục chữ thô để giữ diagnostic lịch sử.
+- Regression `tests/pages/cifix99_rgclean3g_oracle.test.mjs` gọi helper oracle hiện có với diagnostic của checker thật: chấp nhận các sibling đã sạch, vẫn từ chối hàng mới/đổi/dịch tọa độ/trùng quá số lần và cả fill/stroke thô của compound. Khi base đã xanh, phân biệt đối chứng đỏ trên oracle lịch sử với fails-on-base dispatch; giữ nguyên runtime/test đích. Xem `docs/CIFIX99_REPORT.md`.
+- I1e hỏng ở `/proc` trên Darwin có thể giữ fixture sống; worker và fixture cùng giữ FD `child.log`. Cleanup phải chọn leaf holder của FD, không chọn toàn bộ descendants của mọi holder; kiểm lại PID/start/ancestry/cwd trước từng signal.
+
+## 2026-11-15 HOANBIENFFU — nét lan can theo mét và chẩn đoán ảnh
+
+- Atlas lan can T1 dùng nét rộng 0,08 m, không suy DPR thành độ đọc: ở fov dọc 55°, khung cao 390 CSS px, độ sâu 8 m, nét đạt khoảng 3,7 CSS px trước DPR. Tắt mip alpha T1 để nét không bị trung bình mất; alphaToCoverage chỉ hỗ trợ khi render target có MSAA, vẫn phải xem ảnh thật ban ngày/21:00.
+- Tán cây giữ mặt dưới cắt phẳng, thêm vòng latitude và normal nội suy; một canvas albedo sáng có noise nội suy, tint đỉnh nhẹ và emissive cố định nhỏ dùng chung lá/cỏ, không thêm Light hoặc callback đêm. Tính đủ buffer/canvas/mip cho cả worker/cache/fallback; ngân sách Hồ An Biên giữ 14.000/5.000 tris, 6 calls.
+- `world.lmProc.built` kế thừa layout/planned qua prototype: QA phải chờ `Object.hasOwn(built, name)` và `Number.isFinite(built[name].tris)`, rồi đối chiếu count đúng revision/tier trước chụp. Truthiness có thể nhận plan trước khi mesh publish.
+- Fit cap/base của các trụ lặp có thể cho residual nhỏ nhưng nhầm số hiệu trụ. `cameras.json` ghi rõ association ước lượng; chỉ residual không chứng nhận phối cảnh, IoU hay scale. So silhouette và kích thước độc lập, giữ NO-GO nếu thiếu cổng ảnh. Xem `docs/HOANBIENFFU_REPORT.md`.
+
+## 2026-11-15 RGCLEAN3kFU — giữ vị trí duyệt sau khi chuyển caption sang JSON
+
+- Oracle RG2 cho 14 nhãn Chợ Sắt phải giữ cả ánh xạ dòng nguồn lịch sử → khóa `market`/`points` đã duyệt; chỉ tìm đúng một chuỗi trong toàn bảng vẫn chấp nhận tráo hai caption. Giữ kiểm vi/en, số lượng, lớp, lý do và fresh-sign; census tiếp tục giữ cả rgclean3f/rgclean3d/rgclean3k.
+- `tests/pages/rgclean3kfu_audit.test.mjs` tự nạp register, chạy callback RG2 thật với 91 phép tráo, 70 biến thể thiếu/trùng/khuyết ngôn ngữ và các đối chứng policy. Plain/preload đều đỏ trên base ghim và xanh sau sửa; không đổi runtime. Đối chiếu trước merge và đề xuất caption chỉ trong báo cáo: `docs/RGCLEAN3kFU_REPORT.md`.
+## 2026-11-15 CIFIX98 — census RGCLEAN3c sau các slice đã gộp
+
+- Ledger 37 diagnostic của RGCLEAN3c là bằng chứng dispatch, không phải trạng thái noibo tương lai. RGCLEAN3e chủ đích bỏ hai hàng `buudien.js` qua JSON/UiText; các slice b/d/f/g/hF/i/j/k/l/m/n bỏ thêm 30 hàng. Sau khi trừ ordinal thuộc 3c, base `5cf861e2` còn đúng bốn hàng facade, trong đó `1207:26` hai lần.
+- Giữ ledger lịch sử; trừ từng occurrence đã được duyệt và dẫn báo cáo của owner. Vẫn so toàn bộ multiset chính xác, không lấy candidate làm expected hay cho phép mọi hàng biến mất. Regression CIFIX98 chạy callback oracle thật, bắt tái nhập đủ 33 hàng đã dọn và mất/đổi/trùng/thêm diagnostic. Xem `docs/CIFIX98_REPORT.md`.
 
 ## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
 
@@ -28701,6 +28722,12 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - `lm_check` chỉ cộng buffer LM; NX142 còn cộng hai cây phượng thật từ hook (2.112/1.124 tam giác). Vì vậy raw total 298.513/129.978 xanh không chứng minh tổng all-opt-in xanh. Không trừ pavilion cũ, bỏ module hay nới trần để chữa lỗi này.
 - Giải phóng hình học thật bằng `lathe_profile.js`, chỉ áp dụng tại hai wrapper cột NHNN/Nhà hát: gộp đoạn profile nông trong dung sai chi tiết A11 3/5 cm, giữ điểm đầu/cuối, bán kính/cao độ nhỏ nhất và lớn nhất cùng số cạnh quanh trục. Tiết kiệm 1.952/1.136 tam giác T3/T1; tổng cộng cây còn 298.673/129.966, dư 1.327/34. Nhà Kèn, cây, lối đi, toàn bộ hàng trần và công thức sổ giữ nguyên.
 - Regression `tests/lm/cifix93_profile_budget.test.mjs` đỏ đúng khoản vượt trần trên runtime base ghim, xanh plain/preload sau sửa. Nó chạy inventory/hook NX142 thật, đối chiếu hai builder với Git blob đã ghim, giữ byte geometry ngoài lathe và kế hoạch va chạm/cây, kiểm toàn mặt profile lệch tối đa 2,73 cm cùng khoản tiết kiệm buffer thật. Snapshot raw tổng phải cập nhật theo số đo, không dùng snapshot thay kiểm trần; xem `docs/CIFIX93_REPORT.md`.
+
+## 2026-11-15 CIFIX97 — snapshot NHAKEN2G đã được đồng bộ trên base mới
+
+- CIFIX93 giảm đúng 1.952/1.136 tam giác T3/T1 nhưng chỉ cập nhật snapshot NX142; snapshot NHAKEN2G cũ 298.930/129.970 vì thế đỏ với tổng thật 296.978/128.834. Đây là hai oracle của cùng sổ LM + cây, không phải hình học bị thiếu.
+- Trên base ghim `5cf861e26e867b739cb9bf3262e35b17c4c931e2`, NQCAMPUS3FU đã đồng bộ lại NHAKEN2G tại `69a4a4d8c553565ee66e191b9d4c93119cca0a87`: 301.175/131.851, gồm raw 299.063/130.727 và cây 2.112/1.124. Chạy lại đúng lệnh CI trước khi sửa; test đã xanh thì giữ nguyên mã/test. Xem `docs/CIFIX97_REPORT.md` và đừng áp delta lịch sử lên tổng của inventory mới.
+
 ## RGCLEAN3a (2026-11-14)
 
 - Nhãn NPC gốc dùng một bảng `content/v2/ui/npc_labels.json` theo ID; `captain.en` là `Captain Hai`. Atlas tra hữu hạn tên tác giả từ các bảng đã đăng ký, dùng lại catalogue nhiệm vụ và NPC80; không đưa tên tác giả qua bộ kiểm duyệt lời người chơi. Ô NPC rỗng không mint hoặc vẽ chữ rỗng.
@@ -28718,6 +28745,11 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - Đối chứng Metal full-quality T3 của follow-up: worker hoạt động đủ 16 địa danh. Checkpoint 11 key trong chứng cứ cũ thuộc `hp3d-kitcache`, không phải `hp3d-lmcache`; cold parent/candidate 13/11 có 11 payload chung bằng nhau, warm 33/33 bằng nhau khi chỉ bỏ `workerBuildMs`, giữ request ID. Parent trước merge còn vướng JSON của `opera_banners.js`; không coi số key ở checkpoint đang stream là bằng chứng tự thân cho mất hình học.
 - NHAKEN2G: chủ dự án 14/11 18:55 duyệt option A, nâng trần tổng LM T3/T1 lên 340.000/142.000; HVT vẫn báo riêng, giữ nguyên sổ all-opt-in + flames và mọi trần module/calls.
 
+## 2026-11-15 NHAKEN2H — gộp đúng chủ và đọc chi tiết Nhà Kèn
+
+- Ba Lambert/Basic vô danh ở N001 là cột, hộp và icon của biển khám phá dựng sau freezeStatic (landmarks.js). Nhà Kèn nay dựng nguyên khung trong bucket trước freeze, báo signGeometry=1; host chỉ bỏ đúng ba primitive đó, giữ nhãn, bản sắc khám phá, đổi ngôn ngữ, OFF và mọi biển khác. Không ghép vào globe vườn ở xa: biên cb_garden_night_bulbs phình ra từng làm thêm call. Hai lens ghép vào atlas tại chỗ, giữ biến đổi thế giới và toàn bộ tam giác; không đổi geometry/biên globe khác.
+- Atlas có các texel hằng ngoài footprint sàn cho cột/lan can/lens, theo facadeMats ban đêm; không thêm Light. Trần ngang có đóng giữa, con sơn 16 vị trí, hoa gió đủ ba ô mỗi mặt ở cả T1 và T3, nét ô vuông/kim cương tự vẽ, sân lát quanh nhà trong khoảng trống 12 m và mặt sân tiếp cận phía N010 bằng hai tam giác (không thêm vật cản/cây/đường). Phần bù sáng khuất mái gắn lại sau hydrate: userData có thể được serialize còn onBeforeCompile thì không; phải kiểm callback/cache key thật, không coi marker là đủ.
+- Gates dùng draw count từng pose, không dùng timing trên Mac dùng chung. Runner tools/qa/nhaken2h/native.mjs giữ gpulock/Metal, ghi tier/GPU, nguồn tạo từng Mesh, camera/calls và ray hit. measure.py giải PNG bằng thư viện chuẩn, đo luminance sRGB không chuẩn hóa phơi sáng; giữ riêng ảnh camera đo calls và ảnh refit N000/N010. Ngân sách/calls module và sổ all-opt-in + flames theo NHAKEN2G giữ nguyên; pin tổng phải sinh từ buffer thực sau mỗi sửa chi tiết.
 ## 2026-11-15 GFX2FIXaFUFU — khôi phục phố và ổn định roster bóng cây
 
 - Session kits OFF vẫn là object nhưng không có `legacyBuffers`; `kitsLegacyGeometry` phải guard cả WeakMap. Citygen dispose GPU geometry ngay khi context lost: deleteBuffer/deleteVertexArray của context cũ sau restore gây GL_INVALID_OPERATION trên Metal. Restore dựng lại đầy đủ attribute/index và callback nhả CPU; sự kiện restore riêng vẫn thay geometry trước khi dispose bản cũ. Regression dùng listener thật qua hai chu kỳ lost/restore và một restore riêng, so từng byte cả ô đã/chưa upload; chạy plain/preload và T1.
