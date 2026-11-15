@@ -15,7 +15,7 @@ export function createFittingRoom(container, gender = 'male') {
   function render(t) {
     if(closed) return;
     const dt=Math.min((t-last)/1000,.1); last=t;
-    rig.animate(dt,walk?1:0,t/1000,walk?3:0);rig.tickN1(dt);rig.tickEmote(dt);
+    rig.animate(dt,walk?1:0,t/1000,walk?3:0);rig.tickN1(dt,0);rig.tickEmote(dt);
     renderer.render(scene,camera); frame=requestAnimationFrame(render);
   }
   frame=requestAnimationFrame(render);
