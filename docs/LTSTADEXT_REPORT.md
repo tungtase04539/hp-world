@@ -136,6 +136,8 @@ Full-world captures return exit 1 because local assets are missing. All console 
 
 The pinned-base JSON plan requested FULL because the LTSTADEXT survey fixture has 68 readers. The task forbids a full suite. The supplied selector's exported graph/reach/name rules were applied per changed file, then unioned with the named landmark/release regressions. 471 explicit files form the fallback manifest; selector expansion chooses 504/1837 files (full=no). The manifest covers all nine changed paths. See `selection.mjs`, `per-file-test-selection.json` and `selector-files.txt`.
 
+After the selected run exited and cleaned its reporters, fresh pinned-base and fallback JSON plans confirmed all nine final changed paths, the same FULL reason, a byte-identical 471-file explicit manifest and exactly the same 504-file expansion. These were plan-only commands. [selector-coverage-final.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/selector-coverage-final.json) records the comparison; `test-select-final-plan.json` and `test-select-final-fallback-plan.json` retain both plans.
+
 `SELECTOR_FULL_SKIPPED`: shared survey fixture exceeds reader threshold; full suite forbidden by task. Ran per-file selections plus named regressions instead. Laptop noibo CI owns the full merge suite.
 
 The actual run is:
@@ -144,11 +146,28 @@ The actual run is:
 
 It reported `TEST_SELECT_WAIT 1 slot=1/6` and then ran selected tests, including existing headless browser tests. No full suite was executed.
 
-`TEST_SELECT pending (active selected run)`
+`TEST_SELECT pass=4918 fail=29 files=504 ms=5299472 skip=27`
+
+The run exited 1. Its 29 failures are classified below; the 27 skips are retained in the selector summary. No `TEST_SELECT_DARWIN_SKIP` line was emitted by this run. [selector-outcome.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/selector-outcome.json) maps every final failed file to its controls and verifies 26 unchanged test/helper/checker files against pinned BASE.
 
 Final selector failed files:
 
-Final failed-file list pending.
+- `server/test/i1a_economy.test.js`
+- `server/test/i1e_internal.test.js`
+- `server/test/nx140_gateway_seq_fuzz.test.js`
+- `tests/a10_lm_night.test.mjs`
+- `tests/lm/nhaken2g_caps.test.mjs`
+- `tests/net/nx77_traffic_fixture_isolation.test.mjs`
+- `tests/nx20_hermetic_inputs.test.mjs`
+- `tests/nx86_mackit_negative_fixture.test.mjs`
+- `tests/pages/build_pages.test.mjs`
+- `tests/pages/glb_parts.test.mjs`
+- `tests/pages/rgclean3c_slice.test.mjs`
+- `tests/pages/rgclean3d_slice.test.mjs`
+- `tests/pages/rgclean3g_slice.test.mjs`
+- `tests/v2/i1e_activation.test.mjs`
+- `tests/v2/nx07_migration_scope.test.mjs`
+- `tests/v2/nx75_migration_fixture_lifetime.test.mjs`
 
 BASE controls (no unrelated assertion repair; unchanged test/helper bytes are also verified in `selector-base-parity.json`):
 
@@ -166,8 +185,9 @@ BASE controls (no unrelated assertion repair; unchanged test/helper bytes are al
 | NHAKEN2G caps, two cases | BASE reproduces the exact ledger values 296,978 versus 298,930 at T3 and 128,834 versus 129,970 at T1; `base-nhaken2g.tap`; **base/oracle**. SVD raw triangle counts remain unchanged. |
 | Server I1a durable reopen | BASE reproduces ENOENT mkdtemp `/work/i1a-restart-XXXXXX`; `base-i1a.tap`; **base/env**. No host `/work` directory was created. |
 | Server I1e startup-timeout cleanup | BASE reproduces ENOENT opening Linux `/proc/self/task/<pid>/children` before startup; `base-i1e-server.tap`; **base/env**. |
+| Server NX140 gateway sequence fuzz, three cases | BASE reproduces both failed minimized-replay verifications and the clean-run `child-rss-ceiling` / `resource-baseline` failure. `base-nx140.tap` and the repeat with raw evidence confined to E, `base-nx140-evidence.tap`; **base/env**. No gateway/test/memory-cap source was changed. |
 
-Any additional selector failures must be classified before final handoff. The delivery NO-GO is caused by A5/visible-photo correspondences, not an inherited Mac environment failure.
+All 29 failures across 16 failed files have matching pinned-BASE controls; [selector-control-map.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/selector-control-map.json). The delivery NO-GO is caused by A5/visible-photo correspondences, not an inherited Mac environment failure.
 
 ## Test oracles updated
 
