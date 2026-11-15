@@ -1,3 +1,9 @@
+## 2026-11-15 RGCLEAN2bFUFU2 — live campus wrapper replay
+
+- Pinned base `d2a77cf7` already passes RGCLEAN3hF after CIFIX109; retain its twelve cases per tier and immutable historical THCS caller. Current Ngô Quyền sign authority/JSON coverage remains in `rgclean2bfu_oracles`; the live generic wrapper is Trần Phú.
+- Replay both cold/cached wrapper calls with their actual context/options, and assert the independent legacy API still receives raw text before capturing the UiText candidate. Observe the named `signMaterial` function before its cache lookup; keep all paint, geometry, cache and RNG receipts unchanged.
+- `tests/pages/rgclean2bfufu_replay.test.mjs` executes the original gate and rejects context-dependent wrapper title/subtitle/wing drift plus altered receipts. Its exact bytes fail four cases on the pinned base oracle in plain/preload modes. Evidence/report: `jobs-out/RGCLEAN2bFUFU2/RGCLEAN2bFUFU2_REPORT.md` on the Mac host.
+
 ## 2026-11-15 CIFIX110 — bloom GFX2FIXc trong CI không có GPU
 
 - Helper bloom cũ bắt native ngay trong hook, nên hp-box/SwiftShader làm đỏ cả năm ca trước khi chạy assertion. Cùng blob trên Mac/Metal đạt 5/5 không chứng minh CI đã được sửa; đối chứng ép SwiftShader vẫn đỏ đúng `Native GPU required`.
