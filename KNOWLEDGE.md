@@ -1,3 +1,8 @@
+## 2026-11-15 CIFIX108 — đồng bộ oracle NHAKEN2G với các landmark đã gộp
+
+- HOANBIENFFU tăng buffer Hồ An Biên 988/240 tris T3/T1 trong allocation đã duyệt; snapshot tổng NHAKEN2G cũng phải theo cùng sổ NX142. Ở base CIFIX108, snapshot 303647/133031 đã chứa lần tăng đó nhưng chưa chứa HOANBIENFFUFU (+1348/-16), THCSNQ2 (+964/+660) và việc THCSNQ2 bỏ đúng một cây phượng thủ tục (-1056/-562).
+- Hook hiện cài THCS Ngô Quyền 0 / Trần Phú 1 cây; không thêm lại cây để chiều oracle cũ. Tổng buffer thật 303847/132551 cộng cây 1056/562 = 304903/133113, giữ trần 340000/142000 và HVT báo riêng. Regression CIFIX108 chạy toàn bộ assertion gate thật trên output checker/hook thật, rồi bắt 13 ledger sai mỗi tier; tự nạp register, đỏ trên base và xanh plain/preload. Bằng chứng/ngoại lệ oracle: `docs/CIFIX108_REPORT.md`.
+
 ## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
 
 - Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.
