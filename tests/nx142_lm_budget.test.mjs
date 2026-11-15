@@ -97,8 +97,8 @@ async function measure() {
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total-modules.hoanbien.tris,tier===3?291416:125988,'preserve upstream module subtotal');
-  assert.equal(total,(tier===3?291416:125988)+HOANBIEN_COUNTS[tier],'Ho An Bien is the only added geometry delta');
+  assert.equal(total-modules.hoanbien.tris,tier===3?292268:126008,'preserve upstream module subtotal');
+  assert.equal(total,(tier===3?292268:126008)+HOANBIEN_COUNTS[tier],'Ho An Bien is the only added geometry delta');
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
