@@ -61,7 +61,7 @@ try {
       const hp=__hp,T=await import('/lib/three.module.js'),{LM_POLY}=await import('/js/landmark_polys.js');
       const poly=LM_POLY.thptnq,inside=(x,z)=>{let v=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;};
       const lotBox=new T.Box3().setFromPoints(poly.map(p=>new T.Vector3(p[0],0,p[1])));lotBox.min.y=-100;lotBox.max.y=100;
-      const meshes=[];hp.scene.updateMatrixWorld(true);
+      const meshes=[],streetTriangles=[];hp.scene.updateMatrixWorld(true);
       const owner=n=>/^lmp_thptnq/.test(n)?'thptnq':/^trees_/.test(n)?'trees.js':/^nq/.test(n)?'NQ props':/fabric|rb_|v[456]_/.test(n)?'fabric':'world/other';
       hp.scene.traverse(o=>{
         if(!o.geometry)return;
@@ -72,9 +72,17 @@ try {
         };
         if(o.isInstancedMesh){const M=new T.Matrix4();for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);add(bb.clone().applyMatrix4(M).applyMatrix4(o.matrixWorld),i);}}
         else add(bb.applyMatrix4(o.matrixWorld));
+        if(/^(roads|sidewalk)_/.test(o.name)&&!o.isInstancedMesh){
+          const pa=o.geometry.attributes.position,ix=o.geometry.index,v=new T.Vector3(),count=ix?.count??pa.count;
+          for(let i=0;i<count;i+=3){const P=[0,1,2].map(j=>{v.fromBufferAttribute(pa,ix?ix.getX(i+j):i+j).applyMatrix4(o.matrixWorld);return [v.x,v.z];});
+            if(Math.max(...P.map(p=>p[0]))<lotBox.min.x||Math.min(...P.map(p=>p[0]))>lotBox.max.x||Math.max(...P.map(p=>p[1]))<lotBox.min.z||Math.min(...P.map(p=>p[1]))>lotBox.max.z)continue;
+            const area=Math.abs((P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[1][1]-P[0][1])*(P[2][0]-P[0][0]))/2;
+            if(area>1e-8)streetTriangles.push({name:o.name,index:i/3,P});
+          }
+        }
       });
       const {treeSystem}=await import('/js/trees.js'),treeRecords=treeSystem().recs.filter(t=>inside(t.x,t.z)).map(t=>({x:t.x,z:t.z,h:t.H,r:t.Rr,sp:t.sp,src:t.src}));
-      return {tier:hp.tier,gpu:hp.gpu,poly,meshes,treeRecords,colliders:hp.world.colliders.filter(c=>inside(c.x,c.z)),masses:hp.world.lmMasses.filter(c=>c.ring?.some(p=>inside(...p))),layout:hp.world.lmProc?.layout?.thptnq,planned:hp.world.lmProc?.planned?.thptnq,renderer:hp.renderer.info.render};
+      return {tier:hp.tier,gpu:hp.gpu,poly,meshes,treeRecords,streetTriangles,colliders:hp.world.colliders.filter(c=>inside(c.x,c.z)),masses:hp.world.lmMasses.filter(c=>c.ring?.some(p=>inside(...p))),layout:hp.world.lmProc?.layout?.thptnq,planned:hp.world.lmProc?.planned?.thptnq,renderer:hp.renderer.info.render};
     });
     if(inventory.tier!==tier||!/Apple|Metal/i.test(inventory.gpu)||/SwiftShader/i.test(inventory.gpu))throw Error('native tier/GPU mismatch');
     save(phase==='merged'?`inventory_T${tier}.json`:`inventory_${phase}_T${tier}.json`,{...inventory,errors,shaderErrors,httpMisses});

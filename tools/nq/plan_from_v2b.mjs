@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {fixedStreetExclusions} from './fixed_streets.mjs';
 
 export const ROOT=fileURLToPath(new URL('../../',import.meta.url));
 export const DATA=path.join(ROOT,'tools/nq/data/nq_plan_v2b.min.json');
@@ -112,7 +113,7 @@ export function derivePlan(data,kv=1.0493) {
     }
     delete q.model;delete q.frame_stale;delete q.uncertain;
   }
-  return round({KV_YARD:kv,Y0:2,lot:data.lot,axis:{origin:o,a,n},frames:data.meta.frames,elements:e});
+  return round({KV_YARD:kv,Y0:2,lot:data.lot,publicSurfaceExclusions:fixedStreetExclusions(data.lot),axis:{origin:o,a,n},frames:data.meta.frames,elements:e});
 }
 
 export function generate(data,kv=1.0493){

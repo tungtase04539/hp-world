@@ -1,5 +1,30 @@
 import {area,mid,ringDist,points,distance} from './layout_probe.mjs';
 
+// Compare projected campus triangles with the installed road renderer's
+// triangles, including vertical walls (whose projection is a segment).
+export function streetAudit(b,streets){
+  const cross=(a,c,p)=>(c[0]-a[0])*(p[1]-a[1])-(c[1]-a[1])*(p[0]-a[0]);
+  const box=P=>[Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))];
+  const rows=streets.map(q=>({...q,box:box(q.P),P:cross(...q.P)>0?q.P:q.P.slice().reverse()})),hits=[];let tested=0;
+  for(const [key,bb]of b.buffers)for(let i=0;i<bb.i.length;i+=3){
+    const P=bb.i.slice(i,i+3).map(j=>[bb.p[j*3],bb.p[j*3+2]]),B=box(P),flat=area(P)<1e-8;tested++;
+    for(const q of rows){const C=q.box;if(B[0]>C[2]||B[2]<C[0]||B[1]>C[3]||B[3]<C[1])continue;let overlap=0;
+      if(flat){
+        for(let j=0;j<3;j++){const a=P[j],c=P[(j+1)%3];let lo=0,hi=1;
+          for(let e=0;e<3;e++){const f=p=>cross(q.P[e],q.P[(e+1)%3],p),v=f(a)-1e-6,d=f(c)-f(a);if(Math.abs(d)<1e-12){if(v<0)hi=-1;}else if(d>0)lo=Math.max(lo,-v/d);else hi=Math.min(hi,-v/d);}
+          overlap=Math.max(overlap,Math.max(0,hi-lo)*Math.hypot(c[0]-a[0],c[1]-a[1]));
+        }
+      }else{
+        let part=P;
+        for(let e=0;e<3&&part.length;e++){const out=[],f=p=>cross(q.P[e],q.P[(e+1)%3],p);for(let j=0;j<part.length;j++){const a=part[j],c=part[(j+1)%part.length],fa=f(a),fc=f(c),ina=fa>=0,inc=fc>=0;if(ina)out.push(a);if(ina!==inc){const t=fa/(fa-fc);out.push(a.map((v,k)=>v+(c[k]-v)*t));}}part=out;}
+        overlap=part.length>=3?area(part):0;
+      }
+      if(overlap>1e-6)hits.push({key,triangle:i/3,street:q.name,streetTriangle:q.index,measure:flat?'length':'area',overlap});
+    }
+  }
+  return {tier:b.k.tier,tested,streetTriangles:streets.length,hits};
+}
+
 // Independent scan-line integration of a polygon union. Boundary crossings
 // partition z into intervals in which union width is linear.
 export function unionArea(polys){

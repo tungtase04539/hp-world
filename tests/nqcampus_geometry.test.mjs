@@ -25,14 +25,14 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     const roof=probe.featureOf(built,'clock-roof');assert.equal(roof.length,1);const rb=probe.bounds(built,roof[0]),gable=probe.bounds(built,probe.featureOf(built,'clock')[0]);
     assert.ok(rb.max[1]-rb.min[1]>2);assert.ok(gable.max[1]>rb.max[1]+.3);
     const slopes=[];for(const r of roof[0].ranges)if(r.key.startsWith('tileFR|')){const b=built.buffers.get(r.key);for(let j=r.start;j<r.start+r.count;j+=3){const ids=b.i.slice(j,j+3),n=b.n.slice(ids[0]*3,ids[0]*3+3),c=b.c.slice(ids[0]*3,ids[0]*3+3);assert.ok(n[1]>.5&&n[1]<.999);assert.ok(c[0]>c[1]&&c[1]>c[2]);slopes.push(n);}}
-    assert.ok(slopes.length>=6);assert.ok(new Set(slopes.map(n=>n.map(v=>v.toFixed(3)).join(','))).size>=4,'two slopes and both hips');
+    assert.ok(slopes.length>=6);assert.equal(new Set(slopes.map(n=>n.map(v=>v.toFixed(3)).join(','))).size,4,'two slopes and both hips');
     for(const f of probe.featureOf(built,'landing'))assert.ok(probe.bounds(built,f).max[1]<=4.2,'open stair landings');
   });
 
   test('C2 C3 C8 installed vegetation is measured after the real tree installer',async()=>{
     assert.ok(built.info.campus,'missing campus installed plants');console.log('NQCAMPUS_PLANTS '+JSON.stringify(await probe.installedInventory(built)));
   });
-  test('Fix F: installed whole-school cap includes restored T1 furniture and all eight trees',async()=>{
+  test('Fix F: installed whole-school cap includes restored T1 furniture and all fourteen trees',async()=>{
     assert.ok(built.info.campus,'missing walkable school');
     assert.equal(probe.featureOf(built,'classroom').length,1,'furniture must be restored at both tiers');
     assert.equal(built.info.campus.classroom.deferred,undefined);
@@ -42,7 +42,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     });
     assert.ok(undersides.length>=6,'three ceiling fan blades remain visible from below');
     const installed=await probe.installedInventory(built);
-    assert.equal(installed.rows.length,built.info.campus.treeInfo.length);
+    assert.equal(installed.rows.length,14);
     assert.ok(installed.schoolTriangles<=(built.k.tier<=1?8900:30000),JSON.stringify(installed));
   });
   test('Fix F: eave braces, raised bed lips and closed shed survive v2b',()=>{

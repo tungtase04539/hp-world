@@ -190,7 +190,7 @@ export function buildCampus(k,{atlas,louvres}){
   }
 
   for(const id of ['D1','D2','D3','D4','D6','D7','D8','D9','J1','J2','G1a','G1b','N1','P1'])footprints[id]=E[id].poly;
-  const holes=Object.values(footprints).concat([E.D4.loggia],['H1','H2','H3','H4'].map(id=>E[id].poly));
+  const holes=Object.values(footprints).concat([E.D4.loggia],['H1','H2','H3','H4'].map(id=>E[id].poly),NQ_PLAN.publicSurfaceExclusions);
   const ground=difference(triangles(LOT),holes);
   feature('Y1','yard',()=>{for(const P of ground)flat(P,.08,0xcacbc3,'nq_paving');},{polygons:ground,footprint:E.Y1.poly});
   surface('ground_yard',LOT,.08);
@@ -326,7 +326,9 @@ export function buildCampus(k,{atlas,louvres}){
     prism(E[id].poly,0,2.6,C.wall);const P=E[id].line,f=basis(...P),count=Math.round(f.L/2.6);B.push();B.onWall(...P);B.mat('stucco').color(C.trim);
     for(let i=0;i<=count;i++)panel(Math.max(0,i*f.L/count-.06),0,Math.min(f.L,i*f.L/count+.06),2.65,.008);B.pop();k.solid(E[id].poly,2.6,{local:false});
   },{panelPitch:2.6});
-  const lot=wallRing(LOT);feature('rear_boundary','rear-wall',()=>{for(let i=0;i<lot.length;i++){const a=lot[i],b=lot[(i+1)%lot.length];if(centre([a,b])[1]>320||centre([a,b])[0]<-279)wallEdge(a,b,2.4,{colour:C.wall});}});
+  // The plan specifies W1–W3. Keep only the south rear wall supporting N1;
+  // an invented west wall would cross the fixed lane inside the lot outline.
+  const lot=wallRing(LOT);feature('rear_boundary','rear-wall',()=>{for(let i=0;i<lot.length;i++){const a=lot[i],b=lot[(i+1)%lot.length];if(centre([a,b])[1]>320)wallEdge(a,b,2.4,{colour:C.wall});}});
 
   const gate=E.G1,gt=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(gt,-9.6)),add(gate.point,mul(gt,9.6)));
   feature('G1','gate',()=>{

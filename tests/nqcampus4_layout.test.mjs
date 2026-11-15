@@ -8,6 +8,8 @@ const probe=await import('../tools/qa/nqcampus/layout_probe.mjs');
 const nav=await import('../tools/qa/nqcampus/routes.mjs');
 const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
 const {integrityAudit,unionArea}=await import('../tools/qa/nqcampus/integrity.mjs');
+const {streetAudit}=await import('../tools/qa/nqcampus/integrity.mjs');
+const {fixedStreetTriangles}=await import('../tools/nq/fixed_streets.mjs');
 const DATA=JSON.parse(fs.readFileSync(new URL('../tools/nq/data/nq_plan_v2b.min.json',import.meta.url)));
 const clone=v=>structuredClone(v),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],mul=(a,k)=>a.map(v=>v*k),unit=a=>mul(a,1/Math.hypot(...a));
 // Independent oracle: reference coordinates originate in the imported JSON.
@@ -81,6 +83,11 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     for(const r of audit.roots)assert.ok(r.wallDistance>=1,r.id+' moved-wall clearance');
     for(const r of audit.bases)assert.ok(Math.abs(r.error)<=.05001,r.id+' base support '+r.error);
     console.log('NQCAMPUS4_INTEGRITY '+JSON.stringify(audit));
+  });
+  test('A4 actual projected campus triangles avoid public road and sidewalk geometry',()=>{
+    const streets=fixedStreetTriangles(DATA.lot),audit=streetAudit(b,streets);assert.deepEqual(audit.hits,[]);assert.ok(streets.length>0);
+    const P=streets[0].P;b.buffers.set('injected_street_triangle',{p:P.flatMap(p=>[p[0],4,p[1]]),i:[0,1,2]});assert.ok(streetAudit(b,streets).hits.length>0,'street intrusion mutation is detected');b.buffers.delete('injected_street_triangle');
+    console.log('NQCAMPUS4_STREETS '+JSON.stringify(audit));
   });
   test('A5 sampled capsule routes, live terrace support and negative crossings',()=>{
     const {routes}=nav.buildRoutes(b),report=probe.routeAudit(b,routes);for(const id of ['G1_0','G1_1','podium','G2_D9','S2','S8','S9','S2_passage','D3','Y6_N1'])assert.ok(report.some(r=>r.id===id));
