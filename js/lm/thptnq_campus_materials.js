@@ -5,6 +5,9 @@ export const CAMPUS_COLOURS = Object.freeze({
   curb: '#dfb044', tread: '#722e29', drum: '#af2833', wood: '#38251d',
   board: '#24543b', soil: '#55633b', iron: '#283b35', white: '#ffffff',
   fascia: '#b66a4d', soffit: '#e4d7b7',
+  // Median of the three unoccluded N124 upper-wall patches, not its dark
+  // window recesses. Keep yellow in the shaded arcade instead of grey cream.
+  shadedOchre: '#d1b989',
 });
 // The old street/sign texels occupy v>=2/3 and receive exactly zero added light.
 // Standard emissiveMap + facadeMats survive worker and IndexedDB hydration.

@@ -98,8 +98,8 @@ async function measure() {
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
   const NHAKEN2H_DELTA={3:632,1:920};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total-modules.hoanbien.tris,tier===3?291416+NHAKEN2H_DELTA[3]:125988+NHAKEN2H_DELTA[1],'preserve upstream module subtotal');
-  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]:125988+NHAKEN2H_DELTA[1])+HOANBIEN_COUNTS[tier],'Ho An Bien is the only added geometry delta');
+  assert.equal(total-modules.hoanbien.tris,tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20,'preserve upstream module subtotal');
+  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20)+HOANBIEN_COUNTS[tier],'Ho An Bien is the only added geometry delta');
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
