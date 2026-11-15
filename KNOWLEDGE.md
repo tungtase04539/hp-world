@@ -1,3 +1,10 @@
+## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
+
+- Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.
+- UV lathe theo chu vi trung bình từng band làm albedo cây đổi scale theo latitude. Chiếu không gian cố định tránh seam/vệt texture; shadowSide BackSide chỉ đổi phía cast, không loại được sọc bóng lan can nhận trên tán. Phải kiểm Metal và không coi là đã giải quyết quyền castShadow deferred.
+- Globe có thể dùng một vùng UV/emissiveMap trong bucket weather để giữ sáu calls. Tắt mip riêng của mask phát sáng để mip thô không làm cọc gỗ sáng lốm đốm. Brick dùng albedo đêm riêng qua facadeMats sẵn có: membership được worker/cache serialize, không cần callback riêng hoặc shader không thể hydrate. Luôn đối chiếu ảnh ngày để tránh floor đêm làm bạc màu brick ban ngày.
+- Không freeze fit trụ lặp chỉ vì residual thấp. Gate kiểm ít nhất ba trụ, mốc độc lập đã xác minh, FOV <75°, eye trên paving 1,5–6 m và RMS <8 px; roll phải dùng giống nhau trong fit, mask và capture. Chi tiết/giới hạn: docs/HOANBIENFFUFU_REPORT.md.
+
 ## 2026-11-15 HOANBIENFFU — nét lan can theo mét và chẩn đoán ảnh
 
 - Atlas lan can T1 dùng nét rộng 0,08 m, không suy DPR thành độ đọc: ở fov dọc 55°, khung cao 390 CSS px, độ sâu 8 m, nét đạt khoảng 3,7 CSS px trước DPR. Tắt mip alpha T1 để nét không bị trung bình mất; alphaToCoverage chỉ hỗ trợ khi render target có MSAA, vẫn phải xem ảnh thật ban ngày/21:00.

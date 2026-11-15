@@ -23,7 +23,7 @@ export function drawHoanbienPaving(g, width = 1024, height = width / 2, seed = 1
       const u = (x - half) / half * 2.88, v = y / height * 2.88, row = Math.floor(v / .12);
       const bu = (u + (row % 2) * .12) % .24, bv = v % .12;
       const grain = (noise(x, y, seed) - .5) * 22, variation = (noise(Math.floor((u + row % 2 * .12) / .24), row, seed) - .5) * 25;
-      color = bu < .006 || bv < .006 ? [105, 104, 92] : [127 + grain + variation, 82 + grain * .65 + variation, 60 + grain * .5 + variation];
+      color = bu < .006 || bv < .006 ? [100, 94, 81] : [164 + grain + variation, 103 + grain * .65 + variation, 74 + grain * .5 + variation];
     }
     const i = (y * width + x) * 4;
     data[i] = color[0]; data[i + 1] = color[1]; data[i + 2] = color[2]; data[i + 3] = 255;
@@ -68,9 +68,15 @@ export function drawHoanbienVegetation(g, size = 256, seed = 1411) {
   g.putImageData(image,0,0);return image;
 }
 
-export function hoanbienMaterials({ THREE, tier }) {
+export function hoanbienMaterials({ THREE, tier, world }) {
   const key = tier <= 1 ? 1 : 3;
-  if (cache.has(key)) return cache.get(key);
+  const register=result=>{
+    // The existing day/night owner also records this membership in the worker
+    // packet. No per-landmark tick or shader callback needs serialization.
+    if(world?.facadeMats&&!world.facadeMats.includes(result.brick))world.facadeMats.push(result.brick);
+    return result;
+  };
+  if (cache.has(key)) return register(cache.get(key));
   const size = key === 1 ? 256 : 512;
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const atlas = canvas(size * 2, size), g = atlas.getContext('2d');
@@ -90,16 +96,38 @@ export function hoanbienMaterials({ THREE, tier }) {
   // Distant averaged alpha must not erase a complete arch before rasterisation.
   if(key===1){rail.map.generateMipmaps=false;rail.map.minFilter=THREE.LinearFilter;}
   const grainCanvas = canvas(size,size),ctx=grainCanvas.getContext('2d'),grain=ctx.createImageData(size,size);
+  const glowCanvas = canvas(size,size),glowCtx=glowCanvas.getContext('2d'),glow=glowCtx.createImageData(size,size);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const i=(y*size+x)*4,v=218+noise(x,y,1411)*33+Math.sin(x*.13+Math.sin(y*.07))*4;
-    grain.data[i]=grain.data[i+1]=grain.data[i+2]=v;grain.data[i+3]=255;
+    // The right quarter is reserved for globe UVs, including a generous mip
+    // gutter. All stone/wood UVs are confined to the left three quarters.
+    grain.data[i]=grain.data[i+1]=grain.data[i+2]=x<size*.75?v:255;grain.data[i+3]=255;
+    glow.data[i]=glow.data[i+1]=glow.data[i+2]=x<size*.75?0:255;glow.data[i+3]=255;
   }
   ctx.putImageData(grain,0,0);
-  const weather=new THREE.MeshLambertMaterial({map:texture(grainCanvas),vertexColors:true});
+  glowCtx.putImageData(glow,0,0);
+  const globeGlow=texture(glowCanvas);
+  // Averaging the white island into coarse mips would light distant wood/stakes.
+  globeGlow.generateMipmaps=false;globeGlow.minFilter=THREE.LinearFilter;
+  const weather=new THREE.MeshLambertMaterial({map:texture(grainCanvas),emissiveMap:globeGlow,emissive:0xffffff,emissiveIntensity:1.2,vertexColors:true});
   const leaves=canvas(size,size);drawHoanbienVegetation(leaves.getContext('2d'),size);
   // A small constant diffuse floor preserves readable foliage at 21:00 without
   // adding a Light, night callback or shared-material mutation.
-  const vegetation=new THREE.MeshLambertMaterial({map:texture(leaves),vertexColors:true,emissive:0x253321,emissiveIntensity:.65,side:THREE.DoubleSide});
-  const result = { granite: surface(0), brick: surface(1), rail, weather, vegetation, tileMetres: { granite: 3.2, brick: 2.88, vegetation:1.2 }, textureBytesWithMips: size*size*(key===1?22/3:8)*4 };
-  cache.set(key, result); return result;
+  const vegetation=new THREE.MeshLambertMaterial({map:texture(leaves),vertexColors:true,emissive:0x3c4c32,emissiveIntensity:.65,side:THREE.DoubleSide,shadowSide:THREE.BackSide});
+  vegetation.emissiveMap=vegetation.map;
+  const granite=surface(0),brick=surface(1);
+  // Separate painted night albedo keeps joints readable at 21:00 while the
+  // existing facadeMats controller leaves daylight brick colour unchanged.
+  const nightCanvas=canvas(size,size),nightCtx=nightCanvas.getContext('2d'),night=nightCtx.createImageData(size,size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++) {
+    const i=(y*size+x)*4,j=(y*size*2+size+x)*4,r=paving.data[j],g=paving.data[j+1],b=paving.data[j+2];
+    const c=r<g*1.3?[128,117,102]:[224+(r-164)*.5,185+(g-103)*.5,145+(b-74)*.5];
+    night.data.set([...c,255],i);
+  }
+  nightCtx.putImageData(night,0,0);
+  brick.emissive.setHex(0xffffff);brick.emissiveIntensity=0;brick.emissiveMap=texture(nightCanvas);
+  const textures=new Set([granite.map,brick.map,brick.emissiveMap,rail.map,weather.map,weather.emissiveMap,vegetation.map]);
+  const textureBytesWithMips=[...textures].reduce((n,t)=>n+t.image.width*t.image.height*4*(t.generateMipmaps?4/3:1),0);
+  const result = { granite, brick, rail, weather, vegetation, tileMetres: { granite: 3.2, brick: 2.88, vegetation:1.2 }, textureBytesWithMips };
+  cache.set(key, result); return register(result);
 }

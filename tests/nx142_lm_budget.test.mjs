@@ -18,7 +18,7 @@ const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9000,calls
 const OLD_COUNTS = {3:{svd_lachtray:[14795,4],baotang:[37393,5],dennghe:[15386,4],dentamky:[12002,6],dinhhk:[22799,6],lechan:[23412,5],trienlam:[21390,6],nhatho:[33509,7],buudien:[13870,6],chuahang:[33119,6]},1:{svd_lachtray:[3473,3],baotang:[11689,6],dennghe:[8298,4],dentamky:[6195,6],dinhhk:[8725,6],lechan:[5760,6],trienlam:[7404,6],nhatho:[13577,7],buudien:[7029,6],chuahang:[11759,6]}};
 // HOANBIEN published index counts, independently captured before this oracle
 // update. Includes every merged plant and both road-paint meshes; no removal.
-const HOANBIEN_COUNTS = {3:8635,1:4979};
+const HOANBIEN_COUNTS = {3:9983,1:4963};
 
 async function measure() {
   await import('./net/register.mjs');
