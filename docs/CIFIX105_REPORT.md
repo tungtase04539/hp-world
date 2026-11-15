@@ -1,221 +1,282 @@
-# CIFIX105 — sửa oracle CENTRALSTRIP sau merge
+# CIFIX105F / CIFIX105FB — platform-independent outside-tree identity
 
-Base ghim và HEAD ban đầu: `eb1f3e8ab271a7dc715b9a6ddbfd86baead456d6`.
-Nhánh: `mac/CIFIX105`. E: `/Users/macstudio/hp-world-work/jobs-out/CIFIX105`.
-Đầu vào: MAC_ATTACH/CIFIX105-in, gồm orig_spec, failures, ids và culprit.diff.
+GO using the task’s Docker-unavailable fallback: native and portable-pow
+inputs now produce identical canonical T1/T3 hashes, with integer-only hash
+inputs and measured nonzero rounding margins. All 10 targeted cases pass in
+each mode; the selector’s 12 failures reproduce on the pinned base.
 
-## Nguyên nhân và cách sửa
+Pinned base: `8870591ecdaf0713b3014f2e1ea01595e4980a78`.
+Branch: `mac/CIFIX105FB`. Evidence E:
+`/Users/macstudio/hp-world-work/jobs-out/CIFIX105FB`.
+This report supersedes the original Mac-only CIFIX105 GO claim.
 
-Cả hai tệp CI còn đỏ trên base ghim, mỗi tệp 0 đạt / 2 hỏng / 0 skip.
-Lỗi thực tế là hai oracle lỗi thời. Runtime hiện tại giữ đúng phần thay đổi
-CENTRALSTRIP đã được duyệt; vì vậy áp dụng ngoại lệ test sai của mục 3 trong
-task, không sửa runtime để khôi phục metadata hoặc cây cũ.
+## Prerequisite and scope
 
-1. `tests/lm/cifix93_profile_budget.test.mjs:64`: Git blob CIFIX93 có info
-   Nhà hát chỉ gồm `top`, `portrait`. Culprit thêm `frontage`, `columnHeight`,
-   `columns`, rồi K7 kiểm các giá trị đó. So equality toàn object với blob cũ
-   làm cả T1/T3 đỏ dù buffer ngoài lathe và kế hoạch va chạm/cây đã bằng nhau.
-   Expected nay cộng đúng ba giá trị duyệt cho riêng Nhà hát; equality toàn
-   object và mọi kiểm hình học/profile/ngân sách vẫn giữ.
-2. `tools/qa/centralstrip/baseline.json:8` và `:59`: snapshot gắn base
-   `f6e1f446...` nhưng commit `9ccd0db1a` đã ghép count 7.342→7.346 và hash từ
-   census khác sau khi thêm khuôn viên THPT. Hai hash đó không khớp cây đã
-   gộp. Cập nhật đúng hai hash theo đối chứng độc lập dưới đây; giữ nguyên
-   count, toàn bộ trần vegetation/scene, traffic, updater và protected palms.
+`git merge --no-ff fix/CIFIX105` returned “Already up to date”: that local
+ref was still `eb1f3e8ab...`, whereas `mac/CIFIX105` held the completed
+`ad31751b7` change. Merged `mac/CIFIX105` into this job's branch with
+`--no-ff`; did not move another job's branch. The prerequisite merge adds
+its original metadata oracle correction, regression, baseline and report.
+Per-worktree `core.worktree` is pinned to this checkout; shared config is
+unchanged. No installs, network fetches, assets, runtime, tools/ai, push or
+deployment changes.
 
-`tests/centralstrip_integration.test.mjs` không thay đổi. Trước sửa, mỗi tier
-đạt 8/9 assertion con: cây chủ ý, lối đi kiosk, trạm xăng, driveway, hook,
-giao thông, Nhà Kèn, mặt lát và chữ biển đều qua; chỉ oracle outside-tree đỏ.
-Sau sửa cả hai tier qua toàn bộ 9/9 assertion con.
+## Cause and correction
+
+The old census hashed `JSON.stringify` of raw numeric records. Node v24.22.2
+uses `--use-std-math-pow` by default. Tree sizing evaluates `u ** 1.25`
+(`js/trees.js:2391`), with results propagating into crown dimensions and
+fit transforms. Native and `--no-use-std-math-pow` census runs on the same
+Mac change 1,662 numeric fields at T1 and 1,644 at T3; the maximum absolute
+deltas are 8.881784197001252e-15 and 7.105427357601002e-15. First changed
+field: outside record 19 `sxz`, 0.8129763171396911 → 0.8129763171396909.
+Coordinates, order, count and discrete species remain identical in that
+comparison. Raw hashes differ, establishing math-library sensitivity
+without changing source, key insertion order, or locale.
+
+`tools/qa/centralstrip/tree_hash.mjs` now hashes versioned canonical UTF-8
+JSON: `["centralstrip-outside-trees/1",10000,records]`. Each record is a
+list of key/value pairs sorted by UTF-16 code units, without locale calls.
+Every numeric field becomes `Math.round(value * 10000)`, a safe integer.
+Length precision is 0.0001 m (0.1 mm), maximum rounding error 0.05 mm;
+angles, scales and other numbers use 0.0001 of their original units.
+Negative zero becomes zero; non-finite/unsafe numbers fail. Field presence
+and scalar types remain hashed. Only the pre-existing timing field `ms`
+is excluded. The outer list preserves publication order so tree-order
+mutations still fail. Runtime records remain untouched.
+
+`tree_hash.mjs:7` defines the canonical payload; `world_fixture.mjs:7,38`
+wires it into the census. `baseline.json:8,59` holds the new digests;
+`tests/lm/cifix105_oracles.test.mjs:120,130` adds the regression cases and
+`KNOWLEDGE.md:2610` records the rule in §8e.
+
+`world_fixture.mjs` uses this hash for outsideTrees only; traffic and other
+census outputs retain their existing checks. Regenerated exactly the T1/T3
+hashes in baseline.json and documented the algorithm. Both counts remain
+7,346; all cost caps, protected palms, traffic and updaters remain fixed.
+The original integration test is unchanged.
+
+## Platform comparison
+
+Abbreviations below are prefixes; full new hashes follow the table.
+“Unavailable” is not a claim of a successful Linux run.
+
+| Platform / evidence | Legacy raw T1 / T3 | Canonical T1 / T3 | Count per tier |
+|---|---|---|---:|
+| Mac native arm64, Node 24.22.2 | bd06ebfa… / aa9e71c0… | 52296913… / a2e4084b… | 7346 |
+| Mac native, portable pow flag | d6132a01… / 598fa9af… | 52296913… / a2e4084b… | 7346 |
+| Linux-container hp-box:3 on this host | Unavailable: Docker daemon socket absent | Not run; fallback proof below | — |
+| Linux CI raw attachment, historical | b2bd4135… / 077a2226… | Not present in supplied logs | 7346 |
+| Windows historical, task finding | 1f13f508… / 02fe6399… | Not run | 7346 |
+
+New T1: `52296913717b731aaca0fee369f783711ffbe66b0ede9f61518a20a79f69df2a`.
+New T3: `a2e4084b51ed21e79572059a875779449dfbe4701494eeca4e4c280c6c4f7290`.
+Both math implementations produce these same hashes.
+
+CI attachment `logs/tests_centralstrip_integration.test.mjs.log:146,325`
+contains full raw hashes:
+T1 `b2bd4135f87d120996a9dd81cf25b82a6bba72af146b41d47d908ab967a2a8a9`,
+T3 `077a222639b2ff6bfbe57975437051e9e4f319a572fdfb8e1fa497031d1e10b3`.
+The log supplies diagnostics and the final digest, not all 7,346 hash-input
+records, so those legacy CI hashes cannot be reconstructed/normalised from
+the attachment alone. The portable-pow run is a controlled Mac diagnostic,
+not a Linux run. A fresh canonical Linux/Windows measurement is not claimed.
+
+## Docker-unavailable fallback and rounding margins
+
+`timeout 20 docker version --format '{{json .Server}}'` failed because the
+configured local Docker daemon socket does not exist. The task explicitly
+permits integer-only canonicalisation plus a margin analysis in this case.
+`E/hash-audit.mjs` rechecks saved full input records, serialises the exact
+canonical inputs and verifies every numeric node is a safe integer:
+
+| Measurement | T1 | T3 |
+|---|---:|---:|
+| Numeric nodes including schema scale | 323808 | 323824 |
+| Largest integer in hash input | 10000000000000 | 10000000000000 |
+| Smallest coordinate distance to a half-step boundary | 1.9322149455547333e-9 m | same |
+| Smallest distance for any numeric field | 1.3565258996095509e-10 units | same |
+| All-field margin / observed portable-pow max delta | 15273.12384 | 19091.4048 |
+
+The nearest coordinate is outside record 258, x=-218.3225500019322;
+nearest half-step -218.32255. The nearest numeric field is record 5571,
+Rf=2.7804500001356525; nearest half-step 2.78045. Subtracting a conservative
+multiplication-rounding allowance gives lower bounds 1.9321664682103717e-9
+and 1.356519725770333e-10 respectively. No measured value sits on a rounding
+boundary at the selected 0.1 mm precision. A 1 mm quantum was rejected
+because x=-271.6955 is exactly on its half-step boundary (record 84). These margins describe these inputs, not a proof for arbitrary
+future world changes. The minimum relative margin across all numeric fields
+is 225.18 × Number.EPSILON × abs(value), including the large distance sentinel.
+
+Adding +1e-11 or -1e-11 to every numeric input, adding either sign of
+64 × Number.EPSILON × max(1,abs(value)) to each input, and reversing every
+record's key insertion order all preserve each canonical hash. The payload contains
+only schema/key strings and integer numeric values below 2^53, so its JSON
+number formatting and SHA-256 input do not depend on floating-point decimal
+formatting or host locale after quantisation. Exact inputs and results:
+`native-T{1,3}.json`, `portable-pow-T{1,3}.json`,
+`canonical-input-T{1,3}.json`, `hash-audit.json` and associated logs.
+
+An additional artificial stress advances every Math.hypot return by one ulp
+before world generation. It also changes discrete facade-fit decisions and
+a distance sentinel; canonical hashes correctly differ. This is a damage
+control, not a simulated Linux certificate. Its unfiltered evidence remains
+in `hypot-next-up-T{1,3}.json`. No baseline derives from that stress.
+
+## Tests and before/after counts
+
+Direct task gates run only the three task files. The mandatory regression
+selector and its selected-failure base comparisons are recorded below. Every long command has a timeout. Before means the pinned base plus the required CIFIX105 merge, before
+this fix round. The fails-on-base cases separately use the exact pinned
+base census. All new test
+code remains in tests/lm/cifix105_oracles.test.mjs, whose first statement
+self-loads the register and whose repo imports are dynamic.
+
+| Check | Before (pass/fail/skip) | After (pass/fail/skip) |
+|---|---:|---:|
+| centralstrip_integration, each file invocation | 2/0/0 on Mac | 2/0/0 plain and preload |
+| cifix105_oracles | 4/0/0 on Mac | 6/0/0 plain and preload |
+| cifix93_profile_budget | 2/0/0 | 2/0/0 plain and preload |
+| New CIFIX105F cases against exact pinned-base census | 0/2/0 plain and preload | included in 6/0/0 above |
+| Three allowed files combined | 8/0/0 | 10/0/0 in each mode |
+
+New controls require last-ulp/key-order stability, negative-zero/timing
+stability, retained 0.2 mm changes to position/height/other numeric fields,
+field-presence sensitivity, and rejection of NaN/infinity/unsafe integers.
+Existing real-world controls still reject height/position/order/count and
+all four cost-cap mutations. No existing test assertion was removed or
+loosened. Original metadata controls remain intact.
+
+Fails-on-base uses a sparse Git archive of the exact pinned base's census,
+fixture and Node register/loader, plus only the new test file, under
+E/pinned-base-regression. Both failures are the intended assertions
+(different hashes; missing RangeError), not import/setup failures. Logs:
+`pinned-base-regression-{plain,preload}.log`. Archive files match Git blobs.
+Candidate logs: `after-allowed-{plain,preload}.log`.
+Before log: `before-allowed.log`. The two new cases were also first run
+against the unmodified prerequisite census, 0/2/0 in both modes.
+
+Commands (from checkout unless an absolute path is shown):
+
+```sh
+CIFIX105_E=/Users/macstudio/hp-world-work/jobs-out/CIFIX105FB
+timeout 1200 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/centralstrip_integration.test.mjs tests/lm/cifix105_oracles.test.mjs tests/lm/cifix93_profile_budget.test.mjs
+timeout 1200 node --test --test-concurrency=1 tests/centralstrip_integration.test.mjs tests/lm/cifix105_oracles.test.mjs tests/lm/cifix93_profile_budget.test.mjs
+timeout 600 node --test --test-concurrency=1 --test-name-pattern=CIFIX105F "$CIFIX105_E"/pinned-base-regression/tests/lm/cifix105_oracles.test.mjs
+# Repeat the base regression with --import "$CIFIX105_E"/pinned-base-regression/tests/net/register.mjs.
+# For each tier 1 and 3, capture native and portable-pow inputs:
+timeout 600 env HP_TIER=1 node "$CIFIX105_E"/capture-trees.mjs "$CIFIX105_E"/native-T1.json
+timeout 600 env HP_TIER=1 node --no-use-std-math-pow "$CIFIX105_E"/capture-trees.mjs "$CIFIX105_E"/portable-pow-T1.json
+timeout 60 node "$CIFIX105_E"/hash-audit.mjs
+```
+
+CIFIX93 costs retain T3 raw/flames/total=303847/1056/304903 and
+T1=132551/562/133113, below 340000/142000. Before/after values are identical.
+The actual full-world census also remains identical before/after apart
+from the outside-tree digest (`E/before-after-counts.json`):
+
+| Tier | Outside / all trees | Vegetation tris / calls | Scene tris / calls | Updaters |
+|---|---:|---:|---:|---:|
+| T1 | 7346 / 8496 | 4624966 / 22 | 31002923 / 4866 | 18 |
+| T3 | 7346 / 8496 | 9953125 / 22 | 39025628 / 5478 | 18 |
+
+Traffic remains 83 signals, zero duplicate IDs and 61 road-marking meshes;
+all traffic digests and protected palms still pass the original exact
+comparisons. The larger historical vegetation/scene caps are unchanged.
 
 ## Test oracles updated
 
-| Tệp:dòng | Trước → sau | Quyết định và bằng chứng |
-|---|---|---|
-| `tests/lm/cifix93_profile_budget.test.mjs:66` | Nhà hát `{top:16.9,portrait:[2.8,3.92]}` → object đó cộng `{frontage:29,columnHeight:12.3-3.6,columns:4}` | `culprit.diff` phần `js/lm/nhahat.js` chỉ thêm ba field; cùng merge thêm K7 `tests/centralstrip_geometry.test.mjs` yêu cầu frontage 29, bốn cột và portrait nguyên vẹn. `js/lm/nhahat.js:29,293` lấy height từ đúng hai cao độ cột cũ. CENTRALSTRIP giữ facade/portrait (docs/CENTRALSTRIP_REPORT.md:11). Giữ cả field cũ và từ chối field thiếu/sai/thừa. |
-| `tools/qa/centralstrip/baseline.json:8` | T1 `efc6ffb10ee7512afeb39734cf797c6c819b10a0298213e37c7609f7a4496a6a` → `bd06ebfabc3edbf32992ea9cb2b4e54ace31defab0f8e6f0f3190f93b971ff9a` | Chính note gốc của snapshot duyệt thêm bốn cây THPT ngoài lô, count 7.342→7.346. `js/lm/thptnq_campus.js:419,422` chủ đích cài tám cây khuôn viên; bốn cây ngoài bounds được xác minh riêng. docs/NQCAMPUS3_REPORT.md:29,55 yêu cầu giữ đủ tám cây. Toàn bộ 7.342 record cũ và thứ tự bằng f6e1f446; current bằng control tháo riêng CENTRALSTRIP. |
-| `tools/qa/centralstrip/baseline.json:59` | T3 `1437af5c5976bc121d8d2dd689e32f139e1f029c9a4929915fbb39504ab42f1e` → `aa9e71c02851381a1218834911665d21e53bfc49545e3108c32b47a41d5b6ce3` | Cùng quyết định và phép đối chứng T3; hash gồm toàn bộ field, thứ tự và số lượng, không làm tròn hoặc bỏ field. |
+CIFIX105F changes only baseline.json:8 (T1) and :59 (T3) outsideTrees hashes from
+bd06ebfa… / aa9e71c0… to 52296913… / a2e4084b…, plus algorithm documentation.
+This is expressly required by CIFIX105F finding 1 (platform-independent
+canonical hash, regenerate both baselines). Count-only acceptance is not
+used. Added regression cases strengthen the census contract.
 
-Không đổi snapshot tổng chi phí hoặc ngưỡng. Không xóa/skip test. Không sửa
-`kit.js`, asset/ASSETS_SHA, text checker hoặc tools/ai.
-
-Các yêu cầu gốc được giữ: CENTRALSTRIP mô tả "Opera geometry and approved
-portrait/banners are retained"; K7 cùng merge yêu cầu "retains the approved
-portrait and facade proportions". Metadata mới chỉ công bố các kích thước
-sẵn có. Với cây, note được commit cùng CENTRALSTRIPF ghi rõ "+4 cây ngoài lô
-do thptnq_campus (noibo), count 7342->7346"; sibling khuôn viên yêu cầu "All
-eight trees remain installed". Đối chứng dưới đây chứng minh delta được phép
-đúng bốn cây đó, không phải thay đổi cây cũ ngoài phạm vi.
-
-## Đối chứng độc lập
-
-E chứa runtime lịch sử trích từ Git bằng `git archive`, không fetch/install:
-`historical-f6` tại `f6e1f446...`, `historical-merge` tại `10333c1`, và
-`base-control` tại base ghim. Các bản này giữ nguồn gốc Git, không sửa source
-để khớp expected.
-
-`runtime-without-strip/js/world.js` đảo đúng sáu edit CENTRALSTRIP và phục hồi
-khối trạm xăng gốc từ f6e1f446, giữ mọi module hiện tại. Census chạy cùng
-fixture full-world, cùng HP_TIER, offline và đợi mọi landmark publish xong.
-T1/T3 current và control có **cả mảng outside record bằng nhau hoàn toàn**.
-Đối chiếu theo tọa độ với f6e1f446: 0 cây cũ bị xóa, 0 record cũ đổi, thứ tự
-cây cũ nguyên vẹn; đúng bốn record được thêm, tại:
-
-| x | z | Chiều cao / bán kính tán |
-|---|---|---|
-| -227.5446116000624 | 264.5964709812449 | 4.5 / 1.3 m |
-| -227.18180887421283 | 266.359529171469 | 4.5 / 1.3 m |
-| -226.81900614836326 | 268.12258736169304 | 4.5 / 1.3 m |
-| -268.41744128708194 | 271.37377084003043 | 9 / 1.7 m |
-
-Nguồn ba cây hàng và cây sau trường là các lời gọi plant nêu trên. Loài T1 là
-topi; T3 ba cây non và một bàng, đúng nhánh HI của producer. Snapshot cũ vì
-vậy không đại diện cho trạng thái duyệt hiện tại, không phải hồi quy cây do
-CENTRALSTRIP. Census historical-merge cũng tái hiện hash ngoài lô không khớp
-fixture ngay tại merge thủ phạm; các merge khuôn viên sau đó còn dời cây sau
-trường. Không sử dụng hash candidate làm bằng chứng duy nhất.
-
-Bằng chứng: `current-trees-T{1,3}.json`, `without-strip-trees-T{1,3}.json`,
-`historical-f6-trees-T{1,3}.json`, `historical-identity-comparison-T{1,3}.json`,
-`historical-merge-trees-T{1,3}.json`, `merge-identity-comparison-T{1,3}.json`.
-`oracle-proof.json` còn kiểm equality byte JSON của cả mảng và hash cây cũ
-lọc từ current bằng đúng hash lịch sử: T1 `1f9c6239...`, T3 `1e1bfdef...`.
-`control-world.diff` lưu phép đảo source; `probe-trees.mjs` lưu census runner.
-Lệnh census là `timeout 180s env HP_TIER=<1|3>
-CIFIX105_CENSUS_OUT=<E/tệp.json> [TEST_TARGET_ROOT=<cây đối chứng>]
-node <E>/probe-trees.mjs`, với current, without-strip, historical-f6 và
-historical-merge. Đây là đo Node offline, không là chứng nhận GPU/ảnh.
-
-## Regression mới
-
-`tests/lm/cifix105_oracles.test.mjs:1` tự nạp register ở statement đầu và chỉ
-import repo động sau đó. Nó lấy đúng callback/assertion từ hai test hiện có,
-chạy với builder/world thật, rồi yêu cầu từ chối 18 metadata mutation và tám
-tree/budget mutation mỗi tier (52 tổng). Các mutation bao gồm mọi field info
-bị thiếu/đổi, field lạ, tree height/position/order/count và bốn ngưỡng cost.
-
-Trong `E/base-control`, chỉ chép regression mới vào runtime/oracle base ghim.
-Plain và preload: **0 đạt / 4 hỏng / 0 skip**, đúng hai lỗi gốc ở cả hai tier,
-không lỗi thiếu tệp/import. Candidate plain và preload đều **4/0/0**. Log:
-`base-regression-{plain,preload}.log`, `after-regression-{plain,preload}.log`.
-
-## Lệnh và kết quả
-
-Mọi lệnh dài có timeout; các test thường được bọc `timeout 600s`.
-Số liệu trong bảng là đạt / hỏng / skip; parent test subprocess được đếm
-theo runner, không cộng lại assertion con.
-
-| Lệnh từ gốc repo | Trước | Sau | Log E |
-|---|---|---|---|
-| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/centralstrip_integration.test.mjs` | 0/2/0 | 2/0/0 | `{before,after}-centralstrip.log` |
-| `node --test --test-concurrency=1 tests/lm/cifix93_profile_budget.test.mjs` | 0/2/0 | 2/0/0 | `{before,after}-profile.log` |
-| `node --test --test-concurrency=1 tests/lm/cifix105_oracles.test.mjs` | Base 0/4/0 | 4/0/0 | `base-regression-plain.log`, `after-regression-plain.log` |
-| Cùng regression, thêm `--import ./tests/net/register.mjs` | Base 0/4/0 | 4/0/0 | `base-regression-preload.log`, `after-regression-preload.log` |
-| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/centralstrip_geometry.test.mjs tests/centralstripf_regression.test.mjs tests/centralstripffu_regression.test.mjs tests/centralstripffufu_regression.test.mjs tests/lm/cifix93_profile_budget.test.mjs` | Base 21/2/0 | 23/0/0 | `base-area-preload.log`, `area-preload.log` |
-| `node --test --test-concurrency=1 tests/centralstrip_integration.test.mjs` | Cùng lỗi hash đã tái hiện ở lệnh CI | 2/0/0 | `after-centralstrip-plain.log` |
-
-CIFIX93 vẫn đo inventory/hook NX142 thật và profile gốc. T3 raw/flames/total
-303847/1056/304903, T1 132551/562/133113, dưới đúng trần 340000/142000.
-Tiết kiệm profile vẫn 1952/1136 tam giác T3/T1; sai lệch tối đa 2,728 cm,
-nhỏ hơn dung sai cũ 3/5 cm. Buffer ngoài lathe, collision/plant plan và mọi
-extrema/placement/material/radial tessellation assertion đều qua.
-
-Ba lần chuẩn bị snapshot area thiếu dependency được giữ riêng trong
-`base-area-incomplete-*.log`, không dùng làm bằng chứng lỗi base. Lượt cuối
-có đủ fixture và đo NX142 thật, chỉ còn hai assertion metadata gốc.
-`node --check` hai test mới/đổi và `git diff --check` đều qua.
+The prerequisite merge also brings the original CIFIX105 metadata expected
+object correction in tests/lm/cifix93_profile_budget.test.mjs:66:
+`before.info` → `{...before.info,frontage:29,columnHeight:12.3-3.6,columns:4}`
+for nhahat only. Authority: CENTRALSTRIP K7 in attached culprit.diff,
+which publishes those existing dimensions. No further edit to that file
+is made in this fix round. The predecessor's full historical proof is
+retained in Git at ad31751b7:docs/CIFIX105_REPORT.md.
 
 ## Regression selector
 
 ```sh
-timeout 6600s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base eb1f3e8ab271a7dc715b9a6ddbfd86baead456d6 --run --test-timeout 180000
+timeout 6600 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 8870591ecdaf0713b3014f2e1ea01595e4980a78 --run --test-timeout 180000
 ```
 
-`TEST_SELECT_INFO base=eb1f3e8ab271a7dc715b9a6ddbfd86baead456d6 changed=5 selected=90/1883 full=no graph_ms=652 parsed=5367 reparsed=0`
+`TEST_SELECT_INFO base=8870591ecdaf0713b3014f2e1ea01595e4980a78 changed=9 selected=92/1894 full=no graph_ms=516 parsed=5379 reparsed=0`
 
-`TEST_SELECT pass=1122 fail=34 files=89 ms=1042224 skip=18`, exit 1.
-Log: `E/test-select.log`, `E/test-select-exit.txt`. Không chạy full suite.
-89 tệp chạy là 90 tệp được chọn trừ quarantine Mac do primer cung cấp:
-`TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` (`/proc`, base/env).
-18 skip của reporter gồm 17 skipped và một todo có sẵn; không thêm skip.
-Lượt chạy chờ slot 222735 ms, sau đó hoàn tất cả năm nhóm.
+`TEST_SELECT pass=1153 fail=12 files=91 ms=1052302 skip=18`
 
-Preview cuối với `timeout 6600s node <primer>/test_select.mjs --base
-eb1f3e8ab271a7dc715b9a6ddbfd86baead456d6 --json` vẫn chọn đúng 90 tệp,
-không thêm/bớt và `full=false`: `selector-reconciliation.json`.
+Exit 1. Complete log: `E/test-select.log`; exit file: `test-select.exit`.
+All 12 failures reproduce on the exact pinned base, as detailed below.
+No task-owned failure; no full suite. The 92 selected files include the
+provided `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` quarantine
+(`/proc`, base/env, WDMAC), leaving 91 executed files. Reporter skip=18 means
+17 existing skips plus one existing todo; no skip was added. Initial slot
+wait was 1 ms. Final preview still selects exactly the same 92 files with
+full=false: `selector-final-preview.json`.
 
-| Nhóm | Đạt | Hỏng | Skip/todo |
+| Group | Pass | Fail | Skip/todo |
 |---|---:|---:|---:|
-| root + net (register) | 222 | 4 | 3 |
-| v2 (register) | 159 | 7 | 0 |
-| pages (plain) | 224 | 7 | 0 |
-| other (plain) | 489 | 16 | 15 |
+| root + net | 222 | 4 | 3 |
+| V2 | 159 | 7 | 0 |
+| pages | 237 | 1 | 0 |
+| other | 507 | 0 | 15 |
 | server | 28 | 0 | 0 |
 
-Không có test của CIFIX105/CIFIX93/CENTRALSTRIP hỏng trong selector. Hai test
-browser có sẵn ở `tests/v2/fixtures/nxjc/rendered.test.mjs` thực sự chạy và
-đạt: `NXJ_ORIGIN phase=after pass=true rows=15` (log dòng 513–515). Runner
-dùng `acquireGpu`, Chromium headless và ANGLE Metal. Không dùng Node census
-làm chứng nhận GPU hoặc ảnh.
+| Failing file / count | Exact pinned-base comparison | Classification |
+|---|---|---|
+| tests/nx86_mackit_negative_fixture.test.mjs / 4 | 2/4/0; same Python `prctl` symbol unavailable, `base-nx86.log` | base/env |
+| tests/v2/i1e_activation.test.mjs / 1 | Same `ENOENT scandir /proc`, `base-v2-env.log` | base/env |
+| tests/v2/nx07_migration_scope.test.mjs / 2 | Same `unsupported platform: darwin`, same base V2 log | base/env |
+| tests/v2/nx75_migration_fixture_lifetime.test.mjs / 4 | Same held-startup assertion after 35 s plus three unsupported-Darwin errors, same base V2 log | base/env |
+| tests/pages/build_pages.test.mjs:263 / 1 | 0/1/0 for the exact selected failing case: `assets/art/cde/D_portrait_man_ga.webp`, bytes 10650 !== 42648 on both trees, `base-build-pages.log` | base/pre-existing asset provenance; outside this task |
 
-### Đối chứng lỗi selector
+The base V2 comparison totals 13/7/0 over its three files. The comparison
+checkout is a local/shared clone at exactly the pinned base under
+E/selector-base, with audit/assets working directories omitted; all Git
+objects remain available. It links only the provided server/tools/qa
+node_modules, with no install/fetch. Byte-identity of the failing tests,
+relevant cleanup helpers and CDE provenance manifest is recorded alongside
+the matching failures in `base-env-comparison.json`. The asset assertion
+reads Git blobs, so omitting its working directory does not cause it.
+No asset, provenance record, test expectation or outside-scope code was edited.
 
-Đối chứng chọn lọc dùng `E/pinned-base`, clone local/shared ở đúng base ghim,
-không network/fetch/install. Chỉ bỏ checkout `audit/`; Git blob lịch sử vẫn
-có đủ. Hai symlink dependency trỏ tới đúng dependency có sẵn mà worktree
-dùng (`server/node_modules`, `tools/qa/node_modules`).
-
-| Tệp lỗi / số ca | Đối chứng và phân loại |
-|---|---|
-| `tests/nx86_mackit_negative_fixture.test.mjs` / 4 | Cùng bốn lỗi Python không có `prctl` trên base: `base-nx86.log` (2/4/0). Base/env. |
-| `tests/v2/i1e_activation.test.mjs:153` / 1 | Cùng `ENOENT scandir /proc` trên base: `base-v2.log`. Base/env. |
-| `tests/v2/nx07_migration_scope.test.mjs` / 2 | Cùng hai từ chối supervisor `unsupported platform: darwin`; negative mutations vẫn đạt ở cả hai cây. `base-v2-linked.log`. Base/env. |
-| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` / 4 | Cùng startup assertion 35 giây và ba từ chối supervisor Linux. Chung lượt base NX07/NX75: 3/6/0, `base-v2-linked.log`. Base/env. |
-| `tests/lm/nx142_wave3_register.test.mjs` / 15 | Cùng 15 activation-array assertion cũ thiếu `hoanbien`; base 9/15/0, `base-wave3.log`. Base/pre-existing. |
-| `tests/pages/build_pages.test.mjs:175` / 1 | Cùng assertion `js/net/session.js` tại dòng 212; `base-pages.log`. Base/pre-existing. |
-| `tests/pages/cifix102_school_metadata.test.mjs:21` / 1 | Cùng `0 !== 1` tại dòng 30; `base-pages.log`. Base/pre-existing. |
-| `tests/pages/cifix99_rgclean3g_oracle.test.mjs:47` / 1 | Cùng thiếu surviving diagnostics tại dòng 48; `base-pages.log`. Base/pre-existing. |
-| `tests/pages/rgclean3b_slice.test.mjs:122,314` / 2 | Cùng `0 !== 33` và cùng SHA manifest `f4d6f321...` khác pin `3a7f4dbf...`; `base-pages.log`. Base/pre-existing. |
-| `tests/pages/rgclean3c_slice.test.mjs:245` / 1 | Cùng `0 !== 4`; `base-pages.log`. Base/pre-existing. |
-| `tests/pages/rgclean3h_slice.test.mjs:267` / 1 | Cùng `ReferenceError: G1 is not defined` trong probe BASE; `base-pages.log`. Base/pre-existing. |
-| `tests/qa/nx265_d13_evidence.test.mjs:319` / 1 | Selector gặp `spawnSync ... ETIMEDOUT` ở deadline 20 giây. Retry đúng ca: base và candidate cùng 1/0/0; retry nguyên tệp: cùng 64/0/0, `base-nx265-{schema,full}.log`, `retry-nx265-{schema,full}.log`. Timeout không tái hiện; không gọi đây là lỗi base đã chứng minh. Test, fs_probe và d13_report nguyên byte so base; không tăng deadline hoặc sửa gate. |
-
-Lệnh base cho NX86 là `node --import ./tests/net/register.mjs --test
---test-concurrency=1 tests/nx86_mackit_negative_fixture.test.mjs`; wave3 là
-`node --test --test-concurrency=1 tests/lm/nx142_wave3_register.test.mjs`.
-I1e/NX07/NX75 chạy với register, `--test-concurrency=1 --test-timeout=180000`.
-Lượt base đầu thiếu link PGlite gây thêm một lỗi NX07 không có trên candidate;
-lượt có dependency đúng đã sửa điều kiện đo, chỉ dùng `base-v2-linked.log`
-để so NX07/NX75. Không sửa source hay assertion để chuẩn bị base.
-
-Sáu tệp Pages chạy trên base bằng lệnh sau: **58/7/0**, đúng bảy assertion
-hỏng ở candidate, không có lỗi setup phụ. Mọi giá trị thực tế/kỳ vọng và
-thông báo lỗi khớp. `selector-pages.log` trích nhóm candidate.
+Base comparison commands (cwd E/selector-base):
 
 ```sh
-timeout 900s node --test --test-concurrency=4 --test-timeout=180000 tests/pages/build_pages.test.mjs tests/pages/cifix102_school_metadata.test.mjs tests/pages/cifix99_rgclean3g_oracle.test.mjs tests/pages/rgclean3b_slice.test.mjs tests/pages/rgclean3c_slice.test.mjs tests/pages/rgclean3h_slice.test.mjs
+timeout 600 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/nx86_mackit_negative_fixture.test.mjs
+timeout 1200 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/i1e_activation.test.mjs tests/v2/nx07_migration_scope.test.mjs tests/v2/nx75_migration_fixture_lifetime.test.mjs
+timeout 600 node --test --test-concurrency=1 --test-name-pattern='kế hoạch dựng từ HEAD' tests/pages/build_pages.test.mjs
 ```
 
-NX265 chạy `timeout 300s node --test --test-concurrency=1
-tests/qa/nx265_d13_evidence.test.mjs` trên cả base và candidate. Lượt đúng một
-ca thêm `--test-name-pattern='NX265 schema two main pass never supplies full
-pipeline or measured VRAM'`, timeout ngoài 180 giây; deadline nội bộ giữ
-nguyên 20 giây. Không giấu lỗi selector bằng số retry: **33/34 ca hỏng lặp
-lại trên base; một timeout đã hồi phục trên cả hai cây**.
+The I1e detached-child cleanup test failed on `/proc` in both candidate and
+the exact pinned base, then left its own infinite fixture alive. After
+recording the identical original failures, stopped only the four fixture
+PIDs created by these two runs (4649,4648,6052,6051), grandchild first.
+Immediately before each SIGTERM, verified its expected parent, full
+ancestry to this job's shell 80826, and cwd inside this worktree or E.
+No process group or test runner was signalled. Both runners then resumed.
+Ownership and signal evidence: `owned-process-tree.json` and
+`owned-fixture-cleanup.jsonl`. No other job's process or files were touched.
 
-Test I1e có sẵn giữ hai fixture process sống sau lỗi `/proc`, ở cả candidate
-và base. Chỉ SIGTERM từng leaf rồi parent của chính lượt này, sau khi kiểm
-PID/start time, chuỗi tổ tiên về shell của session và cwd trong worktree/E.
-Runner/worker được để kết thúc tự nhiên. Audit:
-`owned-process-audit-initial.json`, `owned-i1e-descendants.json`,
-`owned-i1e-cleanup.jsonl`. Không signal process của job khác.
+The selector's existing browser tests were run headlessly as selected:
+`tests/v2/fixtures/nxjc/rendered.test.mjs` passes both cases;
+`NXJ_ORIGIN phase=after pass=true rows=15` is in the selector log. Its
+existing runner acquires gpulock and launches headless Chromium with Metal
+(`tools/qa/nxj_origin_viewports.mjs:452,455`). Direct task gates remain Node-only.
 
-`selector-failure-details.json` lưu đủ 34 ca / 12 tệp; bản phân loại ở
-`selector-classification.json`. Không có lỗi selector chưa được phân loại.
+Syntax checks for tree_hash/world_fixture/cifix105_oracles and final
+`git diff --check` pass. The GO uses the task's explicit Docker-unavailable
+integer/margin alternative; it does not claim a fresh Linux run. Both
+measured math implementations have identical new hashes, and every
+selected failure is independently reproduced on the pinned base.
 
 ## Incidental
 
-Không có incidental ngoài phạm vi. KNOWLEDGE.md:28785 ghi nguyên nhân/bẫy
-trong cùng commit. Báo cáo trong repo và E giống byte ở bản hoàn tất.
+None.
 
 STATUS: GO

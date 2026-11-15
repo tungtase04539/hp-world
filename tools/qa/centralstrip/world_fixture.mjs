@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {ROOT,production} from './fixture.mjs';
+import {outsideTreeHash} from './tree_hash.mjs';
 export async function fullWorld(){
  globalThis.localStorage={getItem:()=>null,setItem(){},removeItem(){}};
  globalThis.matchMedia=()=>({matches:true});
@@ -23,7 +24,7 @@ export function census({scene,world,roadmarks}){
  const outside=r=>r.x< -340||r.x>560||r.z< -240||r.z>260;
  const recs=world.trees.recs,stats=world.trees.stats(),byKit=stats.kitTris;
  const vegetationTris=recs.reduce((n,r)=>n+(byKit[r.kit]?.[1]||0)+6,0);
- const outsideTrees=recs.filter(outside).map(r=>Object.fromEntries(Object.entries(r).filter(([k])=>k!=='ms')));
+ const outsideTrees=recs.filter(outside);
  let staticTris=0,meshCalls=0;scene.traverse(o=>{if(o.isMesh&&o.geometry){meshCalls++;staticTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});
  const signals=world.roadNet.signals,ids=signals.map(s=>s.id??[s.jx,s.jz,s.phase,s.x,s.z].join(':'));
  const scalar=o=>Object.fromEntries(Object.entries(o||{}).filter(([,v])=>v===null||['string','number','boolean'].includes(typeof v)));
@@ -34,7 +35,7 @@ export function census({scene,world,roadmarks}){
  let markingMeshes=0;
  scene.traverse(mesh=>{if(!/^roads_/.test(mesh.name)||!mesh.geometry)return;markingMeshes++;paint.update(mesh.name);for(const field of ['position','uv','aSurf','aZeb','index']){const a=(field==='index'?mesh.geometry.index:mesh.geometry.attributes[field]).array;paint.update(field);paint.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength));}});
  const traffic={count:signals.length,duplicateIds:ids.length-new Set(ids).size,signalsHash:hash(signals.map(record)),markingMeshes,markingBuffersHash:paint.digest('hex'),crossingsHash:hash(roadmarks.OSM_CROSSINGS),zebraArms:world.roadNet.stats.zebraArms};
- return {tier:+process.env.HP_TIER,outsideTrees:{count:outsideTrees.length,hash:hash(outsideTrees)},vegetation:{trees:recs.length,triangles:vegetationTris,calls:stats.drawGroups},wholeScene:{triangles:staticTris,calls:meshCalls},updaters:world.updaters.length,
+ return {tier:+process.env.HP_TIER,outsideTrees:{count:outsideTrees.length,hash:outsideTreeHash(outsideTrees)},vegetation:{trees:recs.length,triangles:vegetationTris,calls:stats.drawGroups},wholeScene:{triangles:staticTris,calls:meshCalls},updaters:world.updaters.length,
   exactTrees:recs.filter(r=>r.src===1411),strip:world.centralstrip,
   traffic,lmProc:{complete:world.lmProc?.complete,pending:world.lmProc?.pending,error:world.lmProc?.error,fallback:world.lmProc?.fallback},
   protectedPalms:recs.filter(r=>r.sp===5&&Math.hypot(r.x-475,r.z+153)<28).map(r=>({x:r.x,z:r.z,H:r.H,Rr:r.Rr}))};

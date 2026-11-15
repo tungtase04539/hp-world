@@ -9,6 +9,19 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SELF = fileURLToPath(import.meta.url);
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 
+// The census must ignore last-ulp and property insertion-order differences,
+// while keeping the existing order/shape/count and installed-cost oracles.
+async function treeHashProbe(records) {
+  const { census } = await import('../../tools/qa/centralstrip/world_fixture.mjs');
+  return census({
+    scene: { traverse() {} }, roadmarks: { OSM_CROSSINGS: [] },
+    world: {
+      trees: { recs: records, stats: () => ({ kitTris: {}, drawGroups: 0 }) },
+      roadNet: { signals: [], stats: { zebraArms: 0 } }, updaters: []
+    }
+  }).outsideTrees;
+}
+
 // Execute the assertions in the existing tests, so their negative controls
 // exercise the reviewed oracles instead of a second implementation of them.
 async function metadataProbe() {
@@ -103,12 +116,35 @@ if (probe >= 0) {
   if (process.argv[probe + 1] === 'metadata') await metadataProbe();
   else if (process.argv[probe + 1] === 'strip') await stripProbe();
   else assert.fail('unknown probe');
-} else for (const tier of [1, 3]) for (const mode of ['metadata', 'strip']) {
-  test(`CIFIX105 T${tier}: real ${mode} oracle accepts approved data and rejects damage`, () => {
-    const env = { ...process.env, HP_TIER: String(tier) }; delete env.NODE_TEST_CONTEXT;
-    const result = spawnSync(process.execPath, [SELF, '--probe', mode],
-      { cwd: ROOT, env, encoding: 'utf8', timeout: 180000, maxBuffer: 12 << 20 });
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    for (const line of result.stdout.split('\n')) if (line.startsWith('CIFIX105_')) console.log(line);
+} else {
+  test('CIFIX105F census is stable across last-ulp and property-order differences', async () => {
+    const original = { x: 1000.123456789, y: 2, z: -300.987654321, sp: 2, H: 9.87654321, wash: 1 };
+    const lastUlp = Object.fromEntries(Object.entries(original).map(([key, value]) =>
+      [key, ['x', 'z', 'H'].includes(key) ? value + 4 * Number.EPSILON * Math.abs(value) : value]));
+    const equivalent = Object.fromEntries(Object.entries(lastUlp).reverse());
+    assert.deepEqual(await treeHashProbe([original]), await treeHashProbe([lastUlp]));
+    assert.deepEqual(await treeHashProbe([original]), await treeHashProbe([equivalent]));
+    assert.deepEqual(await treeHashProbe([{ ...original, y: -0, ms: 1 }]),
+      await treeHashProbe([{ ...equivalent, y: 0, ms: 999 }]));
   });
+  test('CIFIX105F census retains sub-millimetre shape changes and refuses invalid numbers', async () => {
+    const tree = { x: 1000.1234, y: 2, z: -301.9876, H: 10.1234, sp: 2 };
+    const before = await treeHashProbe([tree]);
+    for (const field of ['x', 'y', 'z', 'H', 'sp']) {
+      assert.notDeepEqual(await treeHashProbe([{ ...tree, [field]: tree[field] + .0002 }]), before, field);
+    }
+    assert.notDeepEqual(await treeHashProbe([{ ...tree, extra: 0 }]), before);
+    for (const value of [NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER]) {
+      await assert.rejects(treeHashProbe([{ ...tree, H: value }]), RangeError);
+    }
+  });
+  for (const tier of [1, 3]) for (const mode of ['metadata', 'strip']) {
+    test(`CIFIX105 T${tier}: real ${mode} oracle accepts approved data and rejects damage`, () => {
+      const env = { ...process.env, HP_TIER: String(tier) }; delete env.NODE_TEST_CONTEXT;
+      const result = spawnSync(process.execPath, [SELF, '--probe', mode],
+        { cwd: ROOT, env, encoding: 'utf8', timeout: 180000, maxBuffer: 12 << 20 });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      for (const line of result.stdout.split('\n')) if (line.startsWith('CIFIX105_')) console.log(line);
+    });
+  }
 }

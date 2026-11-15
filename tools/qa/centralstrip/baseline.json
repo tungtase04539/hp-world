@@ -5,7 +5,7 @@
     "1": {
       "outsideTrees": {
         "count": 7346,
-        "hash": "bd06ebfabc3edbf32992ea9cb2b4e54ace31defab0f8e6f0f3190f93b971ff9a"
+        "hash": "52296913717b731aaca0fee369f783711ffbe66b0ede9f61518a20a79f69df2a"
       },
       "vegetation": {
         "trees": 8499,
@@ -56,7 +56,7 @@
     "3": {
       "outsideTrees": {
         "count": 7346,
-        "hash": "aa9e71c02851381a1218834911665d21e53bfc49545e3108c32b47a41d5b6ce3"
+        "hash": "a2e4084b51ed21e79572059a875779449dfbe4701494eeca4e4c280c6c4f7290"
       },
       "vegetation": {
         "trees": 8499,
@@ -105,5 +105,6 @@
       }
     }
   },
-  "outsideTreesNote": "CIFIX105: 7342 historical records/order unchanged, plus exactly four approved thptnq_campus trees. T1/T3 full-record hashes verified identical with CENTRALSTRIP world edits removed; see docs/CIFIX105_REPORT.md. Historical cost/traffic/palm caps remain unchanged."
+  "outsideTreesNote": "CIFIX105: 7342 historical records/order unchanged, plus exactly four approved thptnq_campus trees. T1/T3 full-record hashes verified identical with CENTRALSTRIP world edits removed; see docs/CIFIX105_REPORT.md. Historical cost/traffic/palm caps remain unchanged.",
+  "outsideTreesHash": "centralstrip-outside-trees/1: numeric fields rounded to safe integers at scale 10000 (0.1 mm for lengths); sorted key/value pairs, publication order preserved; ms excluded; CIFIX105F supersedes raw platform-specific hashes"
 }
