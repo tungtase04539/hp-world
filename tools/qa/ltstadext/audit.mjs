@@ -98,6 +98,44 @@ export function capsuleClearance(route,solids,{radius=.35,sample=.25}={}) {
   return {minimum,samples,pass:minimum>=.45};
 }
 
+// A clear collider route alone can pass while a facade cuts through its body
+// or its named portico floor lies elsewhere. Measure actual published faces.
+export function exteriorCorridor({pend,info},route,{floorY=2.02,height=1.65,radius=.35,clearance=.45,sample=.25}={}) {
+  const B=pend.builders[0],triangles=[];
+  for(const part of info.exterior.parts)for(const range of part.ranges){
+    const b=B.bufs.get(range.key);
+    for(let i=range.from;i<range.to;i+=3)triangles.push(b.i.slice(i,i+3).map(n=>b.p.slice(n*3,n*3+3)));
+  }
+  const clip=(points,y,above)=>{
+    const out=[];
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length],inside=p=>above?p[1]>=y:p[1]<=y;
+      if(inside(a))out.push(a);
+      if(inside(a)!==inside(b)){const f=(y-a[1])/(b[1]-a[1]);out.push(a.map((n,j)=>n+(b[j]-n)*f));}
+    }return out;
+  };
+  const obstacles=triangles.map(p=>clip(clip(p,floorY+.1,true),floorY+height,false).map(p=>[p[0],p[2]])).filter(p=>p.length);
+  const floors=triangles.filter(p=>p.every(v=>Math.abs(v[1]-floorY)<.04));
+  const onTriangle=(x,z,[a,b,c])=>{
+    const det=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(det)<1e-10)return false;
+    const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/det,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/det;
+    return u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7;
+  };
+  let minimum=Infinity,samples=0,floorMisses=0;const witnesses=[];
+  for(let j=1;j<route.length;j++){
+    const a=route[j-1],b=route[j],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/sample);
+    for(let i=0;i<=n;i++){
+      const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n;samples++;
+      const distance=Math.min(...obstacles.map(p=>distanceToPolygon(x,z,p)))-radius;
+      minimum=Math.min(minimum,distance);
+      const floor=floors.some(p=>onTriangle(x,z,p));if(!floor)floorMisses++;
+      if((!floor||distance<clearance)&&witnesses.length<12)witnesses.push({x,z,floor,clearance:distance});
+    }
+  }
+  return {minimum,samples,floorMisses,floorY,height,radius,clearance,pass:minimum>=clearance&&floorMisses===0,witnesses,
+    method:'Actual exterior triangle slices over the full standing height; 0.25 m route samples; authored floor coverage. World colliders are independently probed in the live-world audit.'};
+}
+
 // Every published .5 m slot, both feet and both standing/seated torso poses.
 // CPU triangles are used directly: neither a descriptor hash nor a sparse
 // sample can establish that a newly added facade intersects no seated body.

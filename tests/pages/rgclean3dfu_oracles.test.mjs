@@ -5,8 +5,6 @@ const fs=await import('node:fs');
 const {execFileSync}=await import('node:child_process');
 const {createHash}=await import('node:crypto');
 const {parse,walk}=await import('../../tools/gfx/patch_audit.mjs');
-const build=await import('../../tools/build_pages.mjs');
-const context=await import('../../tools/source_text_context.mjs');
 const url=new URL('./rgclean3d_slice.test.mjs',import.meta.url);
 const target=fs.readFileSync(url,'utf8'),ast=parse(target),callbacks={};
 walk(ast,node=>{
@@ -16,9 +14,14 @@ walk(ast,node=>{
  if(name?.startsWith('RGCLEAN3d checker, authority'))callbacks.protected=target.slice(node.arguments[1].start,node.arguments[1].end);
 });
 assert.deepEqual(Object.keys(callbacks).sort(),['census','protected']);
-// Keep the historical helper available when replaying these controls on BASE.
-const helper=ast.body.filter(n=>n.type==='FunctionDeclaration'&&['assertRows','assertCensus'].includes(n.id.name)).map(n=>target.slice(n.start,n.end)).join('\n');
-const setup=target.slice(target.indexOf('const root='),target.indexOf('\ntest(')).replaceAll('import.meta.url',JSON.stringify(url.href));
+// Replay the real assertions, without rebuilding the slice's whole shipped
+// module graph or transforming every source again for each injected census.
+// The unchanged slice owns that live release-checker integration coverage.
+const inputs=new Set(['root','BASE','git','DISPATCH_ERRORS','OWN_ROW','MERGED_ROWS']);
+const helpers=new Set(['expectedCensus','assertRows','assertCensus']);
+const setup=ast.body.filter(n=>n.type==='FunctionDeclaration'&&helpers.has(n.id.name)
+ ||n.type==='VariableDeclaration'&&n.declarations.some(d=>inputs.has(d.id.name)))
+ .map(n=>target.slice(n.start,n.end)).join('\n').replaceAll('import.meta.url',JSON.stringify(url.href));
 let injected=null,changedBaseline=false,mutateManifest=null;
 const fileSystem={...fs,readFileSync(file,...args){
  const data=fs.readFileSync(file,...args);
@@ -26,16 +29,22 @@ const fileSystem={...fs,readFileSync(file,...args){
  if(mutateManifest&&String(file).endsWith('/tools/pages_manifest.json'))return mutateManifest(String(data));
  return data;
 }};
-const checker=(file,...args)=>injected?{errors:injected.filter(row=>row.startsWith(file+':'))}:build.checkContent(file,...args);
-const deps={assert,fs:fileSystem,execFileSync,createHash,...build,...context,checkContent:checker};
-const scope=Function(...Object.keys(deps),setup+'\n'+helper+'\nreturn {expected:Object.freeze(expectedCensus()),census:'+callbacks.census+',protected:'+callbacks.protected+',actual:()=>[...paths].flatMap(p=>{const s=read(p);return checkContent(p,releaseText(p,s).check,configuredRules,s).errors;})};')(...Object.values(deps));
-const actual=scope.actual();
+const paths=new Set();
+const checker=file=>({errors:injected.filter(row=>row.startsWith(file+':'))});
+const deps={assert,fs:fileSystem,execFileSync,createHash,paths,read:file=>file,
+ configuredRules:Object.freeze({}),checkContent:checker,releaseText:(_file,source)=>({check:source})};
+const scope=Function(...Object.keys(deps),setup+'\nreturn {expected:Object.freeze(expectedCensus()),census:'+callbacks.census+',protected:'+callbacks.protected+',dispatch:DISPATCH_ERRORS};')(...Object.values(deps));
 const completed=[
  'js/life2.js:52:295: source-context: Unresolved scalar conversion',
  'js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion',
  'js/lm/buudien.js:93:52: source-context: Unresolved binding ch',
  'js/lm/buudien.js:94:41: source-context: Unresolved binding ch'
 ];
+// Start every mutation from valid, independent checker inputs. Keeping all 33
+// permitted rows exercises sibling controls even after those siblings clear.
+const actual=scope.expected.slice();
+for(const row of scope.dispatch)paths.add(row.split(':')[0]);
+paths.add('js/shared/ui_text.js'); // Also reject a new finding in a clean file.
 
 test('RGCLEAN3dFU real census accepts the merged sibling cleanups',()=>{
  injected=actual;
@@ -93,7 +102,7 @@ test('RGCLEAN3dFU historical protected-file guard still rejects original baselin
 
 test('RGCLEAN3dFU manifest guard rejects missing, duplicate or changed school includes and every unrelated byte change',()=>{
  scope.protected();
- const include='    {\n      "glob": "content/lm/thcsnq_signs.json",\n      "why": "RGCLEAN2bFU: existing iconic school lettering registered by js/lm/thcsnq_materials.js."\n    },\n';
+ const include='    {\n      "glob": "content/lm/thcsnq_signs.json",\n      "why": "THCS Ngô Quyền public-school sign copy, registered by js/lm/thcsnq_materials.js; original procedural landmark artwork."\n    },\n';
  for(const mutate of [s=>s.replace(include,''),s=>s.replace(include,include+include),s=>s.replace('content/lm/thcsnq_signs.json','content/lm/unreviewed.json'),s=>s+'\n']){
   mutateManifest=mutate;
   try{assert.throws(()=>scope.protected(),{code:'ERR_ASSERTION'});}finally{mutateManifest=null;}

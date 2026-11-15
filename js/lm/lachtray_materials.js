@@ -5,6 +5,7 @@ export const exteriorAtlasRegions = Object.freeze({
   paving:[0,768,256,256], wood:[256,768,256,256], glass:[512,768,256,256],
   dugout:[768,768,256,256], tile:[0,1024,2048,256], white:[1280,768,256,256],
   billboard:[1536,768,256,256], door:[1792,768,256,256], soffit:[1024,768,256,256],
+  chair:[0,1280,256,256],
 });
 export const exteriorPalette = Object.freeze({wall:0xe8e2d8,recess:0xe0714a,pier:0xb8b4aa,truss:0xf4f2eb});
 // Public names stay Vietnamese in either language. Literal pairs also keep
@@ -26,9 +27,9 @@ export function makeLachTrayMaterials(k) {
   // into the signs or paving. The net has real alpha holes, no strand meshes.
   c.fillStyle='#e1e2d9';c.fillRect(0,8,2048,15);c.fillRect(0,124,2048,12);
   for(let x=32;x<2048;x+=384)c.fillRect(x,8,12,248);
-  c.fillStyle='#53645b';
-  for(let x=0;x<2048;x+=64)c.fillRect(x,256,3,256);
-  for(let y=256;y<512;y+=32)c.fillRect(0,y,2048,2);
+  c.fillStyle='#87978c';
+  for(let x=0;x<2048;x+=64)c.fillRect(x,256,4,256);
+  for(let y=256;y<512;y+=32)c.fillRect(0,y,2048,3);
   c.fillStyle='#f4f1e6';c.fillRect(0,512,2048,256);
   c.fillStyle='#ba302a';c.textAlign='center';c.textBaseline='alphabetic';
   c.font='700 118px "Be Vietnam Pro", sans-serif';
@@ -60,14 +61,20 @@ export function makeLachTrayMaterials(k) {
   // Generic notice panels contain abstract blocks only: no brands or logos.
   c.fillStyle='#e3e5da';c.fillRect(1536,768,256,256);c.fillStyle='#44667c';c.fillRect(1544,776,240,18);
   c.fillStyle='#8ea2a2';for(let y=816;y<1000;y+=38)c.fillRect(1560,y,208,y%3?14:22);
-  c.fillStyle='#26383c';c.fillRect(1792,768,256,256);c.fillStyle='#8a9896';c.fillRect(1792,768,8,256);c.fillRect(1916,768,8,256);c.fillRect(2040,768,8,256);
+  c.fillStyle='#26383c';c.fillRect(1792,768,256,256);
+  c.fillStyle='#e7e4da';c.fillRect(1804,780,232,244);
+  c.strokeStyle='#b5b3a9';c.lineWidth=2;c.strokeRect(1820,804,200,198);
+  c.fillStyle='#444c4b';c.fillRect(1998,898,9,36);
+  // Original bucket-seat silhouette, including its two headrest openings.
+  c.fillStyle='#252b2a';c.beginPath();c.moveTo(25,1536);c.lineTo(10,1352);c.quadraticCurveTo(8,1290,55,1284);c.lineTo(201,1284);c.quadraticCurveTo(248,1290,246,1352);c.lineTo(231,1536);c.closePath();c.fill();
+  c.clearRect(57,1318,49,19);c.clearRect(150,1318,49,19);
   const map = new k.THREE.CanvasTexture(canvas);map.colorSpace=k.THREE.SRGBColorSpace;map.wrapS=k.THREE.RepeatWrapping;
   // Only the soffit texel emits. Fixed low output survives worker/IDB hydration
   // without the global facade clock raising its intensity to .95.
   const glow=document.createElement('canvas');glow.width=128;glow.height=128;
   const g=glow.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,128);g.fillStyle='#b4bdc4';g.fillRect(65,49,14,14);
   const emission=new k.THREE.CanvasTexture(glow);emission.colorSpace=k.THREE.SRGBColorSpace;
-  const atlas = new k.THREE.MeshLambertMaterial({map,emissiveMap:emission,emissive:0xbec4cc,emissiveIntensity:.55,
+  const atlas = new k.THREE.MeshLambertMaterial({map,emissiveMap:emission,emissive:0xbec4cc,emissiveIntensity:.6,
     vertexColors:true,alphaTest:.12,transparent:true,depthWrite:false,side:k.THREE.DoubleSide,forceSinglePass:true});
   const result = {atlas,uv:atlasUv,official,palette:exteriorPalette};cache.set(key,result);return result;
 }

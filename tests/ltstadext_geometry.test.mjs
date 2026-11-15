@@ -13,6 +13,7 @@ const stadium=await load('js/lm/svd_lachtray.js');
 const {makeCtx,TARGETS}=await load('js/lm/index.js');
 const {groundHeightNoDeck}=await load('js/terrain.js');
 const survey=JSON.parse(readFileSync(new URL('./fixtures/ltstadext/survey.json',import.meta.url)));
+const calibration=survey.g2Calibration||survey.followupCalibration;
 const LT=(t,o)=>[478+.7586*t+.6518*o,624+.6518*t-.7586*o];
 const sha=value=>createHash('sha256').update(JSON.stringify(value,(key,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v)).digest('hex');
 
@@ -107,20 +108,24 @@ async function followup(){
   for(const shape of shapes)assert.deepEqual(shape,shapes[0],'all ten supports have the identical physical silhouette');
   const {exteriorPalette}=await load('js/lm/lachtray_materials.js');
   assert.equal(exteriorPalette.wall,0xe8e2d8);assert.equal(exteriorPalette.recess,0xe0714a);assert.equal(exteriorPalette.pier,0xb8b4aa);
-  const lines=info.exterior.parts.find(p=>p.id==='facade.floorLines');assert.ok(lines,'three physical storey lines per bay');
-  assert.equal(lines.ranges.reduce((n,r)=>n+(r.to-r.from)/3,0),k.hi?100:60);
+  const lines=info.exterior.parts.find(p=>p.id==='facade.floorLines');assert.ok(lines,'three closed storey beams shared across the bays');
+  assert.equal(lines.ranges.reduce((n,r)=>n+(r.to-r.from)/3,0),k.hi?60:36);
   const rail=pend.builders[0].custom.get('stadium_rail').m;
   assert.equal(rail.depthWrite,false);assert.ok(rail.transparent&&rail.forceSinglePass);assert.ok(rail.emissiveIntensity<=.6);
   const opaque=pend.builders[0].custom.get('flat').m;assert.equal(opaque.depthWrite,true);
   const columns=info.exterior.parts.filter(p=>p.id.startsWith('roof.column.'));assert.equal(columns.length,8);
   assert.ok(columns.every(p=>p.ranges.every(r=>r.key==='flat|core'))&&!opaque.emissiveMap,'vertical posts never inherit repeating tread-edge emission');
-  const v=survey.followupCalibration.views.find(v=>v.id==='V1'),camera=new k.THREE.PerspectiveCamera(v.fov,4/3,.1,16000);
+  const v=calibration.views.find(v=>v.id==='V1'),camera=new k.THREE.PerspectiveCamera(v.fov,4/3,.1,16000);
   camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.rotateZ(v.roll||0);camera.updateMatrixWorld(true);
   const {checkGateSignRatio}=await import('../tools/qa/ltstadext/run.mjs'),gate=checkGateSignRatio(subject,camera);assert.ok(gate.ratio>=.4);
-  for(const v of survey.followupCalibration.views)assert.ok(v.ties.filter(t=>t.errorDiagonal<=.05).length>=4,v.id+' photo tie gate');
+  for(const v of calibration.views)assert.ok(v.ties.filter(t=>t.errorDiagonal<=.05).length>=4,v.id+' numeric photo tie gate (visibility is measured separately)');
   const {makeDeckIndex}=await load('js/bridges.js'),decks=makeDeckIndex([]);for(const t of pend.terraces)decks.addTerrace(t);
-  const bowl=survey.followupCalibration.views.find(v=>v.id==='V6');
+  const bowl=calibration.views.find(v=>v.id==='V6');
   assert.ok(Math.abs(decks.yAt(bowl.eye[0],bowl.eye[2],bowl.eye[1]-1.65)+1.65-bowl.eye[1])<1e-6,'V6 eye stands on the real terrace tread');
+  const guard=info.exterior.parts.find(p=>p.id==='terrace.landing');
+  assert.ok(guard,'V6 side guard is required');
+  const feet=partVertices(pend.builders[0],guard).filter(p=>p[1]===2.8||p[1]===5);
+  assert.ok(feet.length>=4);for(const [x,y,z]of feet)assert.ok(Math.abs(decks.yAt(x,z,y)-y)<1e-6,'V6 guard posts must touch actual treads');
   const sweep=footSeatSweep(subject,stadium.seats,decks);
   assert.equal(sweep.bodyClips,0,JSON.stringify(sweep));assert.equal(sweep.maxFootError,0);
   // Independent pinned-BASE sweep exposes the same low-tier arc chord gaps.
@@ -131,9 +136,36 @@ async function followup(){
   console.log('LTSTADEXTFU_SWEEP '+JSON.stringify({gate,sweep}));
 }
 
+async function corridor(){
+  const subject=buildSubject(),{exteriorCorridor}=await import('../tools/qa/ltstadext/audit.mjs');
+  const route=[LT(188,84.7),LT(176,84.7)],result=exteriorCorridor(subject,route);
+  assert.equal(result.pass,true,'portico floor and full-height body/clearance corridor: '+JSON.stringify(result));
+  assert.ok(result.samples>=49);assert.equal(result.floorMisses,0);
+  const B=subject.pend.builders[0],portico=subject.info.exterior.parts.find(p=>p.id==='facade.portico'),saved=[];
+  for(const r of portico.ranges){const b=B.bufs.get(r.key);for(let i=r.from;i<r.to;i+=3){
+    if(b.i.slice(i,i+3).every(n=>Math.abs(b.p[n*3+1]-2.02)<1e-6)){
+      saved.push([b,i,b.i.slice(i,i+3)]);b.i[i+1]=b.i[i+2]=b.i[i];
+    }
+  }}
+  assert.ok(saved.length,'mutate actual portico floor triangles');
+  assert.ok(exteriorCorridor(subject,route).floorMisses>0,'an absent floor cannot pass a collider-only route');
+  for(const [b,i,indices]of saved)b.i.splice(i,3,...indices);
+  const a=LT(180,83),c=LT(180,86.4),from=B.mat('flat')._buf().i.length;
+  B.quad([a[0],2,a[1]],[c[0],2,c[1]],[c[0],4,c[1]],[a[0],4,a[1]]);
+  subject.info.exterior.parts.push({id:'corridor.testBlocker',ranges:[{key:'flat|core',from,to:B._buf().i.length}]});
+  assert.equal(exteriorCorridor(subject,route).pass,false,'an actual full-height facade blocker fails without adding a collider');
+  if(process.env.LTSTADEXT_EVIDENCE){const {writeFileSync}=await import('node:fs');writeFileSync(process.env.LTSTADEXT_EVIDENCE+'/corridor-geometry-T'+subject.k.tier+'.json',JSON.stringify(result,null,2)+'\n');}
+  console.log('LTSTADEXTG2_CORRIDOR '+JSON.stringify(result));
+}
+
 if(process.argv.includes('--measure'))await measure();
 else if(process.argv.includes('--followup'))await followup();
+else if(process.argv.includes('--corridor'))await corridor();
 else {
+  for(const tier of [1,3])test('LTSTADEXTG2 T'+tier+' portico has a route-clear standing corridor and continuous real floor',()=>{
+    const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--corridor'],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:4<<20});
+    assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
+  });
   for(const tier of [1,3])test('LTSTADEXTFU follow-up T'+tier+' fascia reach, pale palette, gate ratio and exhaustive foot/seat sweep',()=>{
     const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--followup'],{cwd:new URL('../',import.meta.url),env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:120000,maxBuffer:4<<20});
     assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
