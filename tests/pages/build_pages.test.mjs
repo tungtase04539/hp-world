@@ -203,7 +203,9 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   for (const e of p.plan.filter((x) => x.kind === 'code')) {
     // Mark acknowledged ranges in the ORIGINAL text: sequential deletion breaks overlapping exact phrases.
     let t = e.content;
-    for (const token of rules.provenanceAck.get(e.path) || []) {
+    // D9/BUILDGUARD separates approved authentication phrases from image provenance.
+    // Both maps are exact and bounded by the unchanged planner checked above.
+    for (const token of [...(rules.provenanceAck.get(e.path) || []), ...(rules.authenticationAllowed.get(e.path) || [])]) {
       for (let i = e.content.indexOf(token.text); i >= 0; i = e.content.indexOf(token.text, i + 1)) {
         t = t.slice(0,i) + ' '.repeat(token.text.length) + t.slice(i+token.text.length);
       }

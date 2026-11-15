@@ -152,17 +152,19 @@ test('NX289 published-two-state updates keep STATES order, seeded gaps, style ma
   refused(c,[],4,4);refused(c,[new Uint8Array(16)],4,4);refused(c,Array.from({length:3},()=>new Uint8Array(16)),4,4);
   c.update(transition('cold','overcast'));const before=snapshot(c);c.setDecodedLayers(subsetLayers(),4,4);stableUniforms(c,before);
   assert.equal(c.info().cpuReady,true);assert.deepEqual(c.info().fallback,{states:['cloudy','drizzle','showers','thunderstorm','fog','cold','humid']});assert.equal(source.version,17);
-  assert.equal(hash(merged.image.data),'4b9cd3729332c070e3c27657fc580d64e776f9d09fde2116e79daf47c8ec513b');
+  // GFX2FIXbR deliberately replaced the speckled fallback envelope. These pins
+  // come from that owner's merge; decoded authored bytes and samples stay exact.
+  assert.equal(hash(merged.image.data),'c1107c1c2b1715123e8a87d4b2544d7ef455820bfac8171153bda5a464d6063e');
   assert.deepEqual(c.info().styleMatches.map(({state,reference,adjusted})=>[state,reference,adjusted]),[
     ['cloudy','clear',false],['drizzle','overcast',true],['showers','overcast',true],['thunderstorm','overcast',true],['fog','overcast',true],['cold','overcast',true],['humid','overcast',true],
   ]);
   for(const [u,v] of points)for(const lod of lods){close(c.raw(u,v,0,lod),10/255);close(c.raw(u,v,1,lod),control.raw(u,v,1,lod));}
   [0.6276071529411765,0.6275476078431372,0.627488062745098,0.6310274509803921,0.7058823529411765].forEach((expected,i)=>close(c.raw(.371,.721,2,lods[i]),expected));
   assert.deepEqual(c.uniforms.gfx4a_cloudPair.value.mipmaps.map(m=>hash(m.data)),[
-    'b0623c2b10cab4bea8f74785d6811036467589f205d9cd5d9f3511d9748e6392','0260aacad03835c247a041ab2f7a3eb30cc9bd0c32f9a0e579e31dbe74856bae',
-    'bf02e01b91b16eb3d609340ce8f6b54d828a6fc228563187637b7fc2b99f1b40','edb891932b0587cd7782299ba6fe428aa95e4dff5d3d809ebd075affe04c5b64',
-    'e4e3862e18ff0846453539c965ebde570360ef7d4842e02a811123bcc5e2672c','608585101c78443d32e4bd2aea1387ace614248bfa49777223db6a5db7fe4928',
-    'e15dd91ed49f521f6d3ee9dcc45732f7579a0430ec19f4575fec8b0c11555bae','c83494041beed26df0e4c30e44aea1cc750adde435f6ec0e97b1d4cf49355d5f',
+    'a51ea9ba2f49e42276404aa02405ea200a61cbb7f092f1c71fdfb58496e8d4fb','dc58b75257b3bd43118796461aa768ec0b75c5361269c194bec8e2c45d1f2430',
+    '119025ad646b0e50b7e3c7f016ef9cea386cea6372a6641c14ab8daf766c74f7','755366eeeaf2142fd791d36310620bf383d9a895f99f033a1ee951bbbb1b087b',
+    '8e66f6addd6cbe36ca7a2def91b761cd92332b4cffb375def1773f7ab41d27fe','e60d2cd3b5c8a3d7f38261c995590de0eddd6a3feefdde84a675bddf9fbb9c69',
+    'f437c8d644c1dd851d4b2ca7554ca38886507e4b34528b4ce3214547a78f4324','8dc12a883e3098ca10749e2299433d1a156d6a4015cf9b928d9754bd6719bb6f',
     '95826cc1bba6883d6fd311942dc51da8a52ebd4dc06d84f91b0e96c7c7952213',
   ]);
   refused(c,[new Uint8Array(16).fill(230),new Uint8Array(15)],4,4);
