@@ -242,7 +242,7 @@ export function assertFollowup(a) {
     const feature = a.info.features.find(f => f.kind === kind);
     for (const span of feature.spans) {
       const b = a.buffers.get(span.key);
-      assert.ok(b.i.slice(span.start, span.start + span.count).every(i => b.c.slice(i * 3, i * 3 + 3).every(v => v >= 3)), 'shaded board albedo lift');
+      assert.ok(b.i.slice(span.start, span.start + span.count).every(i => b.c.slice(i * 3, i * 3 + 3).every(v => v === 3.5)), 'shaded board albedo lift must preserve linear 3.5 without clamping');
     }
   }
   const copy = atlas.clone(); copy.map = copy.emissiveMap = null;
@@ -446,7 +446,9 @@ export async function serveSchool(root, evidence) {
           const g=o.geometry, n=(g.index?.count??g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1); tris+=n;
           if (o.name.startsWith('lmp_')) {
             const hash=a=>{let h=2166136261;const b=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);for(const v of b)h=Math.imul(h^v,16777619);return h>>>0;};
+            const color=g.attributes.color;
             rows.push({name:o.name,triangles:n,index:g.index?hash(g.index.array):null,position:hash(g.attributes.position.array),material:o.material.name,
+              vertexColor:color?{type:color.array.constructor.name,normalized:color.normalized,max:color.array.reduce((a,b)=>Math.max(a,b),-Infinity),hash:hash(color.array)}:null,
               transparent:o.material.transparent,opacity:o.material.opacity,depthWrite:o.material.depthWrite});
           }
           for(const m of Array.isArray(o.material)?o.material:[o.material])for(const slot of ['map','emissiveMap','alphaMap','normalMap','roughnessMap']){
@@ -485,8 +487,8 @@ export async function setPose(page, view, hour = 10) {
   }, { view, hour });
 }
 
-export async function nativeBoot(browser, host, tier, world, mobile = false, flag = null, audit = false) {
-  const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1448, height: 1086 },
+export async function nativeBoot(browser, host, tier, world, mobile = false, flag = null, audit = false, options = {}) {
+  const context = options.context || await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1448, height: 1086 },
     deviceScaleFactor: mobile ? 3 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
   const blocked = [];
   await context.route('**/*', route => {
@@ -504,7 +506,7 @@ export async function nativeBoot(browser, host, tier, world, mobile = false, fla
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 300)); });
   page.on('response', r => { if (r.status() >= 400) httpErrors.push({ path: new URL(r.url()).pathname, status: r.status() }); });
   const lmflag = flag === null ? 'only:thcsnq,thcstp' : flag;
-  await page.goto(host.origin + '/' + (world ? 'index.html' : '_thcs_fixture') + '?qa=1&qaTier=' + tier + '&quality=' + (tier <= 1 ? 'lite' : 'full') + '&lmproc=' + lmflag + '&time=10&timefreeze=1&weather=clear&traffic=off' + (audit ? '&thcsAudit=1' : ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.goto(host.origin + '/' + (world ? 'index.html' : '_thcs_fixture') + '?qa=1' + (options.qualityOnly ? '' : '&qaTier=' + tier) + '&quality=' + (tier <= 1 ? 'lite' : 'full') + '&lmproc=' + lmflag + '&time=10&timefreeze=1&weather=clear&traffic=off' + (audit ? '&thcsAudit=1' : ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
   if (world) {
     await page.waitForFunction(() => !!globalThis.__hp?.teleport, null, { timeout: 180000 });
     await page.evaluate(async () => {
@@ -845,6 +847,150 @@ export async function nativeCampus({ out, base }) {
   return report;
 }
 
+// Scan rendered RGBA only. The ROI is the physical board's vertical band,
+// across the whole viewport; atlas texels never supply the glyph bounds.
+export function signFramebuffer({ width, height, data }, roi) {
+  if (data.length !== width * height * 4 || roi.some(v => !Number.isFinite(v))) throw Error('invalid framebuffer');
+  const box = [Math.max(0, Math.floor(roi[0])), Math.max(0, Math.floor(roi[1])), Math.min(width, Math.ceil(roi[2])), Math.min(height, Math.ceil(roi[3]))];
+  const bg = new Map(), fg = new Map(), columns = new Map();
+  const bounds = [width, height, -1, -1];
+  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) {
+    const i = (y * width + x) * 4, rgb = Array.from(data.slice(i, i + 3)), [r, g, b] = rgb;
+    const red = r < 150 && g < 110 && b < 110 && r > g * 1.5 && r > b * 1.25;
+    const ground = r > 150 && g > 150 && b > 140 && Math.max(...rgb) - Math.min(...rgb) < 30;
+    const map = red ? fg : ground ? bg : null;
+    if (map) {
+      const key = rgb.join(','), row = map.get(key) || { rgb, count: 0, pixel: [x, y] }; row.count++; map.set(key, row);
+    }
+    if (red) {
+      bounds[0] = Math.min(bounds[0], x); bounds[1] = Math.min(bounds[1], y);
+      bounds[2] = Math.max(bounds[2], x); bounds[3] = Math.max(bounds[3], y);
+      columns.set(x, (columns.get(x) || 0) + 1);
+    }
+  }
+  const runs = [];
+  for (const [x, count] of [...columns].sort((a, b) => a[0] - b[0])) {
+    const last = runs.at(-1);
+    if (last && x === last.right + 1) { last.right = x; last.pixels += count; }
+    else runs.push({ left: x, right: x, pixels: count });
+  }
+  const dominant = m => [...m.values()].sort((a, b) => b.count - a.count)[0] || null;
+  const luminance = rgb => rgb.map(x => x / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
+  const ground = dominant(bg), glyph = dominant(fg);
+  return { framebuffer: [width, height], roi: box, bounds: glyph ? bounds : null, runs, ground, glyph,
+    groundLuminance: ground ? luminance(ground.rgb) : null,
+    contrast: ground && glyph ? (luminance(ground.rgb) + .05) / (luminance(glyph.rgb) + .05) : null };
+}
+
+export function assertG2Framebuffer(row) {
+  assert.ok(row.ground?.count >= 100 && row.glyph?.count >= 50, 'real framebuffer ground and glyph populations');
+  assert.ok(row.contrast >= 4.5, 'G2 framebuffer contrast >=4.5:1');
+  assert.ok(row.bounds[0] >= 4 && row.bounds[2] < row.framebuffer[0] - 4, 'complete rendered G2 inscription inside viewport');
+  assert.equal(row.runs.length, 26, 'all 26 rendered G2 letters, including the final N');
+  assert.ok(row.runs.at(-1).pixels >= 8 && row.runs.at(-1).right - row.runs.at(-1).left >= 3, 'final rendered N has full strokes');
+}
+
+export function assertNativeVerification(report, base) {
+    assert.deepEqual(report.runs.map(r => r.mode), ['T1', 'LITE-cold', 'LITE-warm'], 'all three required boots completed');
+    assertG2Framebuffer(report.runs[0].g2.pixels);
+    const baseline = report.runs[0].g1;
+    for (const row of report.runs) {
+      const g1 = row.g1, atlas = g1.meshes.find(m => m.material === 'thcsnq_atlas');
+      assert.equal(row.identity.tier, 1); assert.deepEqual(row.identity.viewport, [390, 844]);
+      assert.match(row.identity.gpu, /Apple|Metal/i); assert.doesNotMatch(row.identity.gpu, /SwiftShader|llvmpipe|software/i);
+      const missing = row.httpErrors.filter(e => e.status === 404);
+      row.baseEnv404 = missing.filter(e => base && !fs.existsSync(path.join(base, e.path)) && !fs.existsSync(path.join(PRODUCT_ROOT, e.path)));
+      assert.equal(row.baseEnv404.length, missing.length, 'resource 404s must also be absent on the pinned base');
+      assert.deepEqual(row.httpErrors.filter(e => e.status !== 404), [], 'no other HTTP errors');
+      const resourceError = 'console: Failed to load resource: the server responded with a status of 404 (Not Found)';
+      assert.deepEqual(row.errors.filter(e => e !== resourceError), [], 'no page/shader exceptions');
+      assert.ok(row.errors.filter(e => e === resourceError).length <= row.baseEnv404.length, 'every 404 console error has a base/env path');
+      assert.equal(g1.complete, true); assert.equal(g1.built.tris, 768); assert.equal(g1.meshes.length, 5); assert.equal(g1.built.calls, 5);
+      assert.equal(atlas.vertexColor.type, 'Float32Array'); assert.equal(atlas.vertexColor.normalized, false); assert.equal(atlas.vertexColor.max, 3.5);
+      assert.deepEqual(g1.meshes, baseline.meshes, 'cold/warm worker geometry and vertex colours agree');
+      assert.ok(g1.pixels.contrast >= 4.5, 'G1 keeps accessible contrast');
+      row.groundDelta = Math.abs(g1.pixels.groundLuminance / baseline.pixels.groundLuminance - 1);
+      assert.ok(row.groundDelta <= .05, 'LITE ground luminance within 5% of T1');
+      assert.equal(g1.fallback, false, 'measure the actual production worker path');
+      if (row.mode !== 'T1') assert.doesNotMatch(g1.bootURL, /qaTier=/, 'LITE uses normal product quality selection');
+    }
+    assert.ok(report.runs.find(r => r.mode === 'LITE-warm').g1.cache.hits >= 2, 'actual IndexedDB cache hit');
+    assert.equal(report.shots.length, 2); return true;
+}
+
+// Two saved native frames: T1 G2 and ordinary quality=lite G1. Other reads
+// return pixel statistics only, including the matched T1 G1 comparison.
+export async function nativeVerification({ out }) {
+  fs.mkdirSync(out, { recursive: true });
+  const { acquireGpu, gpuChromeArgs } = await import('./gpulock.mjs'), { PW_URL } = await import('./pw.mjs');
+  const { chromium } = await import(PW_URL), release = await acquireGpu('THCSNQ2FUFU two native frames', 1200000);
+  const report = { started: new Date().toISOString(), shots: [], runs: [], method: 'Completed production framebuffer; physical-board band, no atlas-derived glyph bounds' };
+  const save = () => fs.writeFileSync(path.join(out, 'native-verification.json'), JSON.stringify(report, null, 2) + '\n');
+  const views = {
+    G1: { eye: [-368.9154496500279, 3.65, 279.0306633402083], target: [-366.88509804392237, 5, 288.82237781498674], fov: 55 },
+    G2: { eye: [-354.5504328565636, 3.65, 271.9669325608334], target: [-351.70794060801586, 5, 285.6753328255232], fov: 55 },
+  };
+  let browser, host, liteContext;
+  async function read(page, gate, shot) {
+    await setPose(page, views[gate], 10);
+    const result = await page.evaluate(async ({ gate, shot, analyzer }) => {
+      const hp = __hp, T = await import('/lib/three.module.js'), analyze = (0, eval)('(' + analyzer + ')');
+      const g1 = gate === 'G1', u = g1 ? 0 : -15.5, z = g1 ? .77 : .66;
+      const base = hp.gh(-366.88509804392237, 288.82237781498674), yaw = -2.937136;
+      const wx = -366.88509804392237 + u * Math.cos(yaw) + z * Math.sin(yaw);
+      const wz = 288.82237781498674 - u * Math.sin(yaw) + z * Math.cos(yaw);
+      const projectY = y => (1 - new T.Vector3(wx, base + y, wz).project(hp.camera).y) * innerHeight / 2;
+      const band = [projectY(g1 ? 6.60 : 5.84), projectY(g1 ? 5.68 : 5.29)].sort((a, b) => a - b);
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { off(); reject(Error('completed framebuffer timeout')); }, 20000);
+        const off = hp.hooks.on('rendered', () => {
+          off(); clearTimeout(timer);
+          try {
+            const cv = document.createElement('canvas'); cv.width = hp.renderer.domElement.width; cv.height = hp.renderer.domElement.height;
+            const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(hp.renderer.domElement, 0, 0);
+            const frame = g.getImageData(0, 0, cv.width, cv.height), sy = cv.height / innerHeight;
+            const pixels = analyze(frame, [0, band[0] * sy + 1, cv.width, band[1] * sy - 1]);
+            const state = hp.world.lmProc, built = state.built.thcsnq;
+            resolve({ gate, pixels, png: shot ? cv.toDataURL('image/png') : null, bootURL: location.pathname + location.search,
+              tier: hp.tier, viewport: [innerWidth, innerHeight], dpr: hp.renderer.getPixelRatio(),
+              fallback: !!state.fallback, cache: state.cache, complete: state.complete,
+              built: { tris: built.tris, calls: state.layout.thcsnq.budget.calls },
+              meshes: __thcsPre.rows.filter(r => r.name.startsWith('lmp_thcsnq')) });
+          } catch (error) { reject(error); }
+        });
+      });
+    }, { gate, shot, analyzer: signFramebuffer.toString() });
+    if (shot) {
+      const file = `${shot}.png`; fs.writeFileSync(path.join(out, file), Buffer.from(result.png.split(',')[1], 'base64'));
+      report.shots.push({ file, sha256: createHash('sha256').update(fs.readFileSync(path.join(out, file))).digest('hex') });
+    }
+    delete result.png; return result;
+  }
+  try {
+    host = await serveSchool(PRODUCT_ROOT, out);
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, timeout: 90000,
+      args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', ...gpuChromeArgs(), '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+    for (const mode of ['T1', 'LITE-cold', 'LITE-warm']) {
+      const options = { qualityOnly: mode !== 'T1', context: mode === 'LITE-warm' ? liteContext : undefined };
+      const run = await nativeBoot(browser, host, 1, true, true, null, false, options);
+      if (mode === 'LITE-cold') liteContext = run.context;
+      const row = { mode, identity: run.identity }; report.runs.push(row);
+      try {
+        await run.page.waitForFunction(() => Object.hasOwn(__hp.world.lmProc.built, 'thcsnq') && Number.isFinite(__hp.world.lmProc.built.thcsnq.tris), null, { timeout: 120000 });
+        if (mode === 'T1') row.g2 = await read(run.page, 'G2', 'T1-G2-framebuffer');
+        row.g1 = await read(run.page, 'G1', mode === 'LITE-cold' ? 'LITE-G1-framebuffer' : null);
+        console.log('THCSNQ2FUFU_PIXELS ' + JSON.stringify({ mode, ground: row.g1.pixels.ground, g2: row.g2?.pixels, fallback: row.g1.fallback, cache: row.g1.cache }));
+      } finally {
+        row.errors = run.errors; row.httpErrors = run.httpErrors; row.blocked = run.blocked; save(); await run.page.close();
+        if (mode === 'T1') await run.context.close();
+      }
+    }
+    report.ok = assertNativeVerification(report, path.join(out, 'base'));
+  } catch (error) { report.ok = false; report.fatal = error.stack; }
+  finally { await liteContext?.close(); await browser?.close(); await host?.close(); release(); report.ended = new Date().toISOString(); save(); }
+  return report;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), opt = (key, fallback) => { const i = args.indexOf('--' + key); return i < 0 ? fallback : args[i + 1]; };
   const out = path.resolve(opt('out'));
@@ -852,8 +998,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const host = await serveSchool(PRODUCT_ROOT, out); fs.writeFileSync(path.join(out, 'server.json'), JSON.stringify({ port: host.port, pid: process.pid }));
     const stop = async () => { await host.close(); process.exit(0); }; process.once('SIGTERM', stop); process.once('SIGINT', stop);
     await new Promise(resolve => setTimeout(resolve, +opt('seconds', '250') * 1000)); await host.close();
-  } else if (['worker', 'perf', 'supplementary', 'audit'].includes(opt('mode'))) {
-    const report = opt('mode') === 'worker' ? await nativeWorker({ out }) : opt('mode') === 'perf'
+  } else if (['verify', 'worker', 'perf', 'supplementary', 'audit'].includes(opt('mode'))) {
+    const report = opt('mode') === 'verify' ? await nativeVerification({ out }) : opt('mode') === 'worker' ? await nativeWorker({ out }) : opt('mode') === 'perf'
       ? await nativePerformance({ out, base: path.resolve(opt('base-root')) }) : opt('mode') === 'audit'
         ? await nativeCampus({ out, base: path.resolve(opt('base-root')) }) : await nativeSupplementary({ out, base: path.resolve(opt('base-root')) });
     console.log('THCSNQ2_' + opt('mode').toUpperCase() + ' ' + JSON.stringify({ ok: report.ok, runs: report.runs.length, fatal: report.fatal?.split('\n')[0] }));
