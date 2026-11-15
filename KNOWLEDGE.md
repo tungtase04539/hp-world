@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX110 — bloom GFX2FIXc trong CI không có GPU
+
+- Helper bloom cũ bắt native ngay trong hook, nên hp-box/SwiftShader làm đỏ cả năm ca trước khi chạy assertion. Cùng blob trên Mac/Metal đạt 5/5 không chứng minh CI đã được sửa; đối chứng ép SwiftShader vẫn đỏ đúng `Native GPU required`.
+- `tests/fixtures/gfx2fixc/native.mjs` giữ mặc định native, GPU lease và cấm software cho capture. Test chức năng truyền `{native:false}` để chọn SwiftShader tường minh, không xin lease; `GFX2FIXC_NATIVE=1` chạy nguyên năm ca bằng hardware. Kiểm renderer không rỗng/đúng backend và ghi identity thật; không dùng software chứng nhận look/perf hay Gate B.
+- Oracle zero-strength phải đo năng lượng bloom, không gồm sai số copy đầu vào: UV nội suy + `texture2D` đã thêm 0,000257492 trên SwiftShader trước cả hai phép bloom; phần tăng sau bloom vẫn đúng 0. Copy cùng kích thước trong fixture dùng `texelFetch` theo `gl_FragCoord`, giữ kỳ vọng 0 tuyệt đối và mọi ngưỡng cũ.
+- Regression `tests/gfx_cifix110_probe.test.mjs` chạy orchestration/listener thật qua biên browser/lease giả, kiểm Linux/Mac, port0/cleanup, native không fallback, hook CI/native và đối chứng energy/GL qua assertion gốc. Tự nạp register đầu tệp, đỏ plain/preload trên base ghim. Không đổi phép ghép bloom, shader game, công thức r160 hay ngưỡng; xem `docs/CIFIX110_REPORT.md`.
 ## 2026-11-15 RGCLEAN2bFU — oracle facade sau merge và tên trường biểu tượng
 
 - RGCLEAN2b dọn cả bốn occurrence facade, gồm hai hàng trùng `1207:26`. Giữ ledger dispatch nguyên vẹn, trừ đúng các occurrence đã duyệt khỏi fixture chấp nhận; census và helper đều phải từ chối khôi phục facade. Với census thật rỗng, dFU vẫn dùng fixture đóng băng không rỗng, chứng minh chấp nhận trước rồi đổi/dịch/thêm trùng từng hàng.

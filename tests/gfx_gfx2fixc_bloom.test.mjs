@@ -2,8 +2,12 @@ await import('./net/register.mjs');
 const {default:test,before}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {nativeProbe}=await import('./fixtures/gfx2fixc/native.mjs');
+const native=process.env.GFX2FIXC_NATIVE==='1';
 let probe;
-before(async()=>{probe=await nativeProbe();},{timeout:1320000});
+before(async(t)=>{
+ probe=await nativeProbe({native});
+ t.diagnostic(`GFX2FIXc backend=${probe.backend} renderer=${probe.identity.renderer}`);
+},{timeout:1320000});
 test('GFX2FIXc composed bloom preserves the authored r160 alpha energy at unchanged strengths',()=>{
  for(const r of probe.result.rows.filter(r=>!r.edge&&!r.dark&&r.strength>0))assert.ok(r.maxDifference<.006&&Math.abs(r.ratio-1)<.015,'r186 bloom composition must retain the recipe boundary: '+JSON.stringify(r));
 });
