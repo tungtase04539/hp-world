@@ -16,7 +16,8 @@ walk(ast,node=>{
  if(name?.startsWith('RGCLEAN3d checker, authority'))callbacks.protected=target.slice(node.arguments[1].start,node.arguments[1].end);
 });
 assert.deepEqual(Object.keys(callbacks).sort(),['census','protected']);
-const helper=ast.body.filter(n=>n.type==='FunctionDeclaration'&&n.id.name==='assertCensus').map(n=>target.slice(n.start,n.end)).join('\n');
+// Keep the historical helper available when replaying these controls on BASE.
+const helper=ast.body.filter(n=>n.type==='FunctionDeclaration'&&['assertRows','assertCensus'].includes(n.id.name)).map(n=>target.slice(n.start,n.end)).join('\n');
 const setup=target.slice(target.indexOf('const root='),target.indexOf('\ntest(')).replaceAll('import.meta.url',JSON.stringify(url.href));
 let injected=null,changedBaseline=false;
 const fileSystem={...fs,readFileSync(file,...args){
@@ -26,7 +27,7 @@ const fileSystem={...fs,readFileSync(file,...args){
 }};
 const checker=(file,...args)=>injected?{errors:injected.filter(row=>row.startsWith(file+':'))}:build.checkContent(file,...args);
 const deps={assert,fs:fileSystem,execFileSync,createHash,...build,...context,checkContent:checker};
-const scope=Function(...Object.keys(deps),setup+'\n'+helper+'\nreturn {census:'+callbacks.census+',protected:'+callbacks.protected+',expected:expectedCensus(),actual:()=>[...paths].flatMap(p=>{const s=read(p);return checkContent(p,releaseText(p,s).check,configuredRules,s).errors;})};')(...Object.values(deps));
+const scope=Function(...Object.keys(deps),setup+'\n'+helper+'\nreturn {census:'+callbacks.census+',protected:'+callbacks.protected+',actual:()=>[...paths].flatMap(p=>{const s=read(p);return checkContent(p,releaseText(p,s).check,configuredRules,s).errors;})};')(...Object.values(deps));
 const actual=scope.actual();
 const completed=[
  'js/life2.js:52:295: source-context: Unresolved scalar conversion',
@@ -40,15 +41,24 @@ test('RGCLEAN3dFU real census accepts the merged sibling cleanups',()=>{
  try{scope.census();}finally{injected=null;}
 });
 
-test('RGCLEAN3dFU real census rejects every restored cleanup, unrelated loss, addition and duplicate',()=>{
+test('RGCLEAN3dFUFU real census accepts later sibling shrinkage while keeping facade occurrences',()=>{
+ const siblings=actual.filter(row=>!row.startsWith('js/facade_atlas.js:'));
+ for(const errors of [...siblings.map(row=>{const rows=actual.slice();rows.splice(rows.indexOf(row),1);return rows;}),actual.filter(row=>row.startsWith('js/facade_atlas.js:'))]){
+  injected=errors;
+  try{scope.census();}finally{injected=null;}
+ }
+});
+
+test('RGCLEAN3dFU real census rejects every restored cleanup, addition, changed row, extra duplicate and facade loss',()=>{
  const duplicate='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
- assert.equal(actual.filter(row=>row===duplicate).length,0);
- // Freeze the original census as a negative-control fixture: the real residual
- // set is now empty, so removing its first row cannot exercise loss detection.
- const fixture=scope.expected;
- injected=fixture;
- try{scope.census();}finally{injected=null;}
- const mutations=[...completed.map(row=>[...fixture,row]),fixture.slice(1),[...fixture,'js/life2.js:999:1: source-context: unexpected'],[...fixture,duplicate]];
+ assert.equal(actual.filter(row=>row===duplicate).length,2);
+ const mutations=[...completed.map(row=>[...actual,row]),[...actual,'js/life2.js:999:1: source-context: unexpected'],[...actual,duplicate]];
+ for(let i=0;i<actual.length;i++){
+  const changed=actual.slice();changed[i]+=' changed reason';
+  const moved=actual.slice();moved[i]=moved[i].replace(/:(\d+):(\d+):/,':9999:1:');
+  mutations.push(changed,moved,[...actual,actual[i]]);
+  if(actual[i].startsWith('js/facade_atlas.js:')){const removed=actual.slice();removed.splice(i,1);mutations.push(removed);}
+ }
  for(const errors of mutations){
   injected=errors;
   try{assert.throws(()=>scope.census(),{code:'ERR_ASSERTION'});}finally{injected=null;}
