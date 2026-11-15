@@ -14,12 +14,14 @@ import { SPAWNS } from '../js/shared/spawns.js';
 import { TARGETS, siteCentroid } from '../js/lm/index.js';
 const root=fileURLToPath(new URL('..',import.meta.url));
 const names=Object.keys(LM_MODULES).filter(n=>LM_MODULES[n]);
-const baseNames=['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','hoanbien'];
+const baseNames=['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','hoanbien','viettiep','cvhkhu'];
 const keys={baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station_bldg',nhahat:'opera'};
-const entries=names.map(name=>({name,center:LM_CENTROID[keys[name]||name]||LM[keys[name]||name]||(name==='svd_lachtray'?[727.33,627.805]:name==='hoanbien'?siteCentroid(TARGETS.hoanbien.site):null)}));
+const entries=names.map(name=>({name,center:LM_CENTROID[keys[name]||name]||LM[keys[name]||name]||(name==='svd_lachtray'?[727.33,627.805]:['hoanbien','cvhkhu'].includes(name)?siteCentroid(TARGETS[name].site):null)}));
 
 test('A11: real builders pass both hard totals, per-module limits and actual draw-call limits',()=>{
   assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000},'NHAKEN2G owner option A; HVT remains separate');
+  assert.deepEqual(LM_BUDGETS.viettiep,{3:9000,1:3500,calls:6});
+  assert.deepEqual(LM_BUDGETS.cvhkhu,{3:18000,1:6500,calls:6});
   const dir=mkdtempSync(path.join(tmpdir(),'a11-budget-'));
   try{
     const out=path.join(dir,'report.json'),r=spawnSync(process.execPath,['tools/lm_check.mjs','--json',out],{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});

@@ -17986,13 +17986,18 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // (ảnh thật 10/2024 thấy tháp thông thoáng). Các vòng khác bỏ đi không làm sống lại nhà nào (đo claims trước/sau).
     fc(LM.cathedral[0], LM.cathedral[1], 25, 'cathedral_grounds');
     // LMPROC: khu đất địa danh tự dựng đang bật (js/lm/index.js TARGETS.site) — Đền Nghè: vòng khu đền thay vòng r14 GLB cũ
-    { const ps = lmProcSites(); for (const [n, P] of ps) claimPoly(P, 'landmark', 'lmproc_' + n);
+    { const ps = lmProcSites(); for (const [n, P] of ps) {
+        // CVHKHU2: public paving excludes generic houses while retaining the
+        // street trees owned by buildTrees; only the youth parcel is landmark.
+        const parcel = n === 'cvhkhu' ? [...P.slice(0,9),[919,840],[906,840],[879,831],[875,806]] : P;
+        if (n === 'cvhkhu') claimPoly(P, 'plaza', 'lmproc_cvhkhu_public');
+        claimPoly(parcel, 'landmark', 'lmproc_' + n);
+      }
       if (!ps.some(([n]) => n === 'dennghe')) fc(LM.dennghe[0] - LM_FACE.dennghe[0] * 9, LM.dennghe[1] - LM_FACE.dennghe[1] * 9, 14, 'dennghe_glb'); }
     // SCHOOLS2011:begin claim
     if (SCHOOLS_ON) for (const [P, n] of schoolClaimPolys()) claimPoly(P, 'landmark', n);
     // SCHOOLS2011:end
     fc(LM.nhaken[0], LM.nhaken[1], 12, 'nhaken');
-    claimBox(947, 800, 30, 27, 0, 'civic', 'cvh_thanhnien');
     claimBox(BANK_TOWER.x, BANK_TOWER.z, BANK_TOWER.w / 2 + 0.5, BANK_TOWER.d / 2 + 0.5, BANK_TOWER.rot, 'landmark', 'bank_minhkhai');
     // (3) không gian mở thật (tập con openSpace: công viên, vườn hoa, quảng trường, kè, hành lang ray)
     // (GARDENS = bbox TRỤC THẲNG của chính các đa giác PARKS — dải vườn hoa trung tâm chạy CHÉO nên bbox nuốt cả
@@ -19489,83 +19494,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     lmSolid(ring, 'ubnd'); world.lmMasses.push({ key: 'ubnd', ring, h: Hh + roofH });
   }
 
-  // Cung Văn hoá Lao động Hữu nghị Việt Tiệp (53 Lạch Tray) — khối ngang dài, lưới bê tông, huy hiệu vàng.
-  // KHOÁ 'viettiep' = CUNG VĂN HOÁ, KHÔNG PHẢI BỆNH VIỆN Hữu nghị Việt Tiệp (số 1 Nhà Thương, cách 2,2 km — khoá 'bvviettiep' bên dưới).
-  // (x,z) = tâm footprint OSM (LM.viettiep, way ngoài relation 19780771, 76×75m); chỉ dựng KHỐI TRƯỚC dày D,
-  // ép sát mép mặt tiền footprint (quay ra quảng trường → Lạch Tray), phần hội trường phía sau để trống.
-  function buildVietTiep(x, z, rot, W = LM_SIZE.viettiep[0], D = 20, push = (LM_SIZE.viettiep[1] - D) / 2) {
-    const Hh = 14;
-    const facTex = makeTex(1024, 200, (g, w, h) => {
-      g.fillStyle = '#e9e3d3'; g.fillRect(0, 0, w, h); speckle(g, w, h, 140, 0.05, localRandom(0x54484946));
-      g.fillStyle = '#f2eee2'; g.fillRect(0, 0, w, h * 0.09);
-      const uy = h * 0.20, uh = h * 0.34, cs = h * 0.08;              // tầng trên: lưới bê tông đặc trưng
-      for (const seg of [[0.03, 0.42], [0.58, 0.97]]) {
-        const x0 = w * seg[0], x1 = w * seg[1];
-        g.fillStyle = '#d8d2c0'; g.fillRect(x0, uy, x1 - x0, uh);
-        g.strokeStyle = '#b6ae96'; g.lineWidth = 1.5;
-        for (let px = x0; px < x1; px += cs) for (let py = uy; py < uy + uh; py += cs) {
-          g.strokeRect(px + 2, py + 2, cs - 4, cs - 4);
-          g.fillStyle = '#cdc6b1'; g.fillRect(px + cs * 0.34, py + cs * 0.34, cs * 0.32, cs * 0.32); g.fillStyle = '#d8d2c0';
-        }
-      }
-      const cx = w * 0.5, cy = h * 0.36, rr = h * 0.13;                // huy hiệu vàng
-      g.fillStyle = '#c9a13a'; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill();
-      g.fillStyle = '#a8862c'; g.beginPath(); g.arc(cx, cy, rr * 0.66, 0, 7); g.fill();
-      g.fillStyle = '#e2c25c'; g.beginPath(); g.arc(cx, cy, rr * 0.36, 0, 7); g.fill();
-      const gy = h * 0.60, gh = h * 0.34, nc = 22;                     // tầng trệt: kính tối + cột kem
-      g.fillStyle = '#33414c'; g.fillRect(0, gy, w, gh);
-      for (let i = 0; i <= nc; i++) { g.fillStyle = '#e4ddca'; g.fillRect(w * i / nc - w * 0.006, gy, w * 0.012, gh); }
-      g.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < nc; i++) g.fillRect(w * i / nc + 3, gy + 4, w / nc - 8, gh * 0.4);
-      g.fillStyle = '#7a2b22'; g.fillRect(w * 0.44, gy + gh * 0.12, w * 0.12, gh * 0.88);  // sảnh
-      g.fillStyle = '#8a3a2e'; g.fillRect(w * 0.455, gy + gh * 0.34, w * 0.09, gh * 0.66);
-      g.fillStyle = '#6e6a5c'; g.fillRect(0, h * 0.94, w, h * 0.06);
-    });
-    const sideTex = makeTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#ddd6c4'; g.fillRect(0, 0, w, h); speckle(g, w, h, 70, 0.05, localRandom(0x54484953));
-      g.fillStyle = '#33414c'; for (let r2 = 0; r2 < 2; r2++) for (let c = 0; c < 4; c++) g.fillRect(w * (0.12 + c * 0.2), h * (0.28 + r2 * 0.34), w * 0.12, h * 0.2);
-      g.fillStyle = '#6e6a5c'; g.fillRect(0, h * 0.94, w, h * 0.06);
-    });
-    // LƯU Ý: KHÔNG dùng mat() cho material có map — mat() cache theo key, map lồng vào key thành
-    // '[object Object]' nên 2 texture khác nhau sẽ DÙNG CHUNG material. Tạo explicit.
-    const facMat = new THREE.MeshLambertMaterial({ map: facTex });
-    const sideMat = new THREE.MeshLambertMaterial({ map: sideTex });
-    const roofMat = mat(0x4a4d50);
-    const grp = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(W, Hh, D), [sideMat, sideMat, roofMat, mat(0x555555), facMat, sideMat]);
-    body.position.y = Hh / 2; grp.add(body);
-    const para = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 1.0, D + 0.6), mat(0xe4ddca)); para.position.y = Hh + 0.3; grp.add(para);
-    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(W - 3, 0.4, D - 3), roofMat);
-    roofSlab.position.set(0, Hh + 0.75, 0); grp.add(roofSlab);
-    const canopy = new THREE.Mesh(new THREE.BoxGeometry(W * 0.16, 0.5, 4.5), mat(0xcfc7b2)); canopy.position.set(0, 4.6, D / 2 + 1.8); grp.add(canopy);
-    // đẩy khối trước từ tâm footprint ra mép mặt tiền (local +Z = hướng mặt tiền)
-    const px = x + Math.sin(rot) * push, pz = z + Math.cos(rot) * push;
-    grp.position.set(px, LAND_H, pz); grp.rotation.y = rot;
-    grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    scene.add(grp);
-    const ring = [[-W / 2, -D / 2], [W / 2, -D / 2], [W / 2, D / 2], [-W / 2, D / 2]].map(([lx, lz]) => localPt(px, pz, lx, lz, rot));
-    lmSolid(ring, 'viettiep'); world.lmMasses.push({ key: 'viettiep', ring, h: Hh });
-  }
-  // trước đây hardcode (1030,1023) quay nam — sai 25m và 66° so với footprint OSM (audit 2026-09)
-  // W2-E: Cung VH LĐ Hữu nghị Việt Tiệp theo FOOTPRINT 16 đỉnh (LM_POLY, 76 × 75 m) — bản cũ chỉ khối trước 76 × 20 m đẩy từ
-  // tâm-đỉnh LM nên lòi 9 m ra NGOÀI footprint, phần còn lại là bãi cỏ (IoU 0,19). Nay: khối mặt tiền (huy hiệu, lưới bê tông)
-  // áp đúng cạnh mặt tiền 53,5 m (cạnh có pháp tuyến ngoài ≈ LM_FACE, ra quảng trường → Lạch Tray) + thân cung đùn theo đa giác
-  // 12 m + khối khán phòng 21 m ở giữa.
-  {
-    const P = LM_POLY.viettiep, K = 'viettiep';
-    let bi = 0, bs = -1;
-    for (let i = 0; i < P.length; i++) {
-      const a = P[i], b = P[(i + 1) % P.length], [nx, nz] = lmOutN(P, a, b), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const s = L * Math.max(0, nx * LM_FACE.viettiep[0] + nz * LM_FACE.viettiep[1]); if (s > bs) { bs = s; bi = i; }
-    }
-    const a = P[bi], b = P[(bi + 1) % P.length], f = lmEdge(P, a, b), Df = 18;
-    const [cx, cz] = lmAt(f, f.L / 2, Df / 2 + 0.3);
-    buildVietTiep(cx, cz, Math.atan2(-f.vx, -f.vz), f.L - 0.6, Df, 0);
-    const G = lmGeo();
-    lmPolyBlock(G, K, lmShrink(P, 0.4), 12, 'soviet');
-    const o = lmOBB(P), r = lmFitRect(P, o, -14, 14, -12, 12, 4);
-    if (r) lmBlock(G, K, o, r[0], r[1], r[2], r[3], 21, 'soviet', 'conc');
-    G.flush('lm_viettiep');
-  }
+  // CVHKHU2: the palace is owned exclusively by js/lm/viettiep.js.
+  // Legacy cream blocks, central disc and their solids are retired even in off.
 
   // ===== BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP (số 1 phố Nhà Thương, Lê Chân) — khoá 'bvviettiep' (KNOWLEDGE §10 "BV Việt Tiệp ≠ Cung VH") =====
   // KHÁC 'viettiep' ở trên (Cung VH LĐ, 53 Lạch Tray). Chủ dự án 21/10/2026 "Bệnh viện Việt Tiệp đang bị sai": khuôn viên chỉ là
@@ -21669,35 +21599,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       lmSolid(ring, 'rap78'); world.lmMasses.push({ key: 'rap78', ring, h: 12.5 }); }   // W2-E: va chạm hình chữ nhật (2 vòng r13 cũ)
   }
 
-  // Cung Văn hóa Thanh Niên — công trình văn hóa lớn (OSM way 240583084)
-  {
-    const cx = 947, cz = 803;
-    if (Math.abs(groundHeightNoDeck(cx, cz) - LAND_H) < 1.2) {
-      const g = new THREE.Group();
-      const wallM = mat(0xe8ddc8);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(54, 15, 30), wallM);
-      body.position.y = 7.5; g.add(body);
-      for (let f = 0; f < 4; f++) {
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(54.2, 1.5, 30.2), sharedMats.window);
-        strip.position.y = 2.6 + f * 3.4; g.add(strip);
-      }
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(56, 1.2, 32), mat(0x9fb0bf));
-      roof.position.y = 15.6; g.add(roof);
-      // sảnh cong kính phía trước
-      const lobby = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 12, 16, 1, false, -Math.PI / 2, Math.PI),
-        new THREE.MeshLambertMaterial({ color: 0x9ec6e0, transparent: true, opacity: 0.8 }));
-      lobby.position.set(0, 6, 15); g.add(lobby);
-      const canopy = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 1, 16, 1, false, -Math.PI / 2, Math.PI), mat(0xc0392b));
-      canopy.position.set(0, 12.5, 15); g.add(canopy);
-      const sign = new THREE.Mesh(new THREE.BoxGeometry(30, 2, 0.4),
-        new THREE.MeshLambertMaterial({ map: signTexture('CUNG VĂN HÓA THANH NIÊN', '#164a7a', '#ffffff') }));
-      sign.position.set(0, 13.6, 15.4); g.add(sign);
-      g.position.set(cx, LAND_H, cz);
-      g.rotation.y = Math.PI; // sảnh cong quay ra phố (−z)
-      scene.add(g);
-      addCollider(cx, cz, 30);
-    }
-  }
+  // CVHKHU2: youth tower/hall/gate belong to the single procedural hook.
+  // The old box, wrong label and radius-30 collider are permanently retired.
 
   // W2-A: điểm (đĩa r, tâm + 4 điểm vành) trong footprint nhà THẬT còn dựng (fabric WP2 đã đánh D.dead theo claims)
   const clrInFabric = (x, z, r) => {
@@ -22318,7 +22221,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // fpData (W2-B): đỉnh footprint đi cùng rbGrid → tán cây cách mặt tiền ≥ 1,5 m (ép nửa tán phía tường, thân thẳng)
   plantStory2Tree(veg);
   const trees = veg.buildTrees(scene, { groundHeight, R: BUILD_RADIUS, lakeSD, hdTreeBelt, colliders, fpGrid: world.rbGrid, fpData: world.rbData,
-    dropAt: (x, z) => underDeck(x, z) || stripDropPlant(stripPlan, x, z) });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
+    dropAt: (x, z) => underDeck(x, z) || stripDropPlant(stripPlan, x, z)
+      || ['viettiep','cvhkhu'].some(name => world.lmProc?.planned?.[name]?.info?.plantExclusions?.some(P => _lmIn(x,z,P))) });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
   world.trees = trees;                        // stats()/setSeason(0..1) — __hp.scene… hoặc world.trees.stats()
   world.nightParks = createNightParks(scene, trees, groundHeight);
   // W3-A: collider NHỎ (cây/cột/đoạn tường, r ≤ 2,2) còn nằm TRÊN LÒNG đường sau cellsink + quét W2-A + dời/bỏ cây = vật cản
@@ -22585,7 +22489,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // Gán bóng TRƯỚC merge (main.js từng làm sau — nhưng merge nuốt tên roads_*/sidewalk_* nên phải làm ở đây):
     // mesh phẳng sát đất không cast (bóng phẳng-trên-phẳng vô hình), còn lại cast+receive.
     if (shadowOn) {
-      const _noCast = /^(roads|dashes|paths|rails|railballast|aerial_road_ribbon|caro_do_xam|lake_promenade|riverbank_promenade|lm_opera_square_paving)(_|$)|^sidewalk/;
+      const _noCast = /^(roads|dashes|paths|rails|railballast|aerial_road_ribbon|caro_do_xam|lake_promenade|riverbank_promenade|lm_opera_square_paving)(_|$)|^sidewalk|^lmp_(?:viettiep|cvhkhu)_/;
       scene.traverse((o) => {
         if (!o.isMesh || /^night_parks_/.test(o.name) || /^ground/.test(o.name) || o.name === 'water') return;
         if (o.material && o.material.transparent) return;
