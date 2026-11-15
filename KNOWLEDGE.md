@@ -2742,6 +2742,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     cũ + đính kèm ảnh chụp kho (RGCLEAN-assets, 2798 mục). Luật: khi một việc đổi ASSETS_SHA trong noibo, grep ngay mọi đặc tả còn trong hàng tìm SHA cũ
     và làm mới ảnh chụp: thư mục mới, LIÊN KẾT CỨNG gói cũ (ổ đầy) + git pack-objects từ `rev-list --objects <mới> --not <cũ>`; kiểm cô lập bằng
     GIT_OBJECT_DIRECTORY + bare rỗng (ls-tree -r số mục, cat-file --batch-check thiếu 0); cập nhật snapshot/verification/SHA256SUMS + MAC_ATTACH.
+130. **15/11 08:20: gói gộp SAU lúc RGCLEAN2b lấy noibo (THCSNQ2) mang 3 lỗi cổng chữ phát hành mới** — RGBUILD2 chỉ phát hiện sau ~2,5 giờ.
+    Luật: mỗi lần có gộp vào noibo sau khi việc dọn cổng chữ đã nhận, chạy ngay planBuild thử trên worktree noibo (tools/qa/node_modules nối
+    junction tới hp-world-work/esb/node_modules; ~2 phút/dự án) cho phocang + mặc định; dòng mới ⇒ xếp việc sửa nhỏ (crit) + thêm vào deps RGBUILD2.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
