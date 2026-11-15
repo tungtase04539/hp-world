@@ -45,25 +45,27 @@ function replay(rows) {
   try { scope.census(); } finally { input = []; }
 }
 
-test('CIFIX98 real RGCLEAN3c census accepts the reviewed merged cleanups with all four facade occurrences', () => {
-  replay(facade);
-  assert.deepEqual(sorted(scope.expected), sorted(facade));
+test('CIFIX98 real RGCLEAN3c census accepts all reviewed merged cleanups with zero facade occurrences', () => {
+  replay([]);
+  assert.deepEqual(scope.expected, []);
   assert.equal(scope.dispatch.length, 37, 'historical dispatch remains intact');
 });
 
 test('CIFIX98 real census rejects restoration of every reviewed cleanup, including the owned ordinal', () => {
-  const cleared = scope.dispatch.filter(row => !facade.includes(row));
-  assert.equal(cleared.length, 33);
+  const cleared = scope.dispatch;
+  assert.equal(cleared.length, 37, '33 sibling occurrences plus the four RGCLEAN2b facade occurrences');
   for (const row of cleared) {
-    assert.throws(() => replay([...facade, row]), {code: 'ERR_ASSERTION'}, row);
-    assert.throws(() => scope.residual([...facade, row]), {code: 'ERR_ASSERTION'}, row);
+    assert.throws(() => replay([row]), {code: 'ERR_ASSERTION'}, row);
+    assert.throws(() => scope.residual([row]), {code: 'ERR_ASSERTION'}, row);
   }
 });
 
-test('CIFIX98 real census and residual assertion reject missing, changed, duplicate and new findings', () => {
+test('CIFIX98 real census and residual assertion reject restored, changed, duplicate and new findings', () => {
+  replay(scope.expected);scope.residual(scope.expected);
   const badRows = [
-    [...facade, 'js/shared/ui_text.js:1:1: source-context: Unresolved binding unexpected'],
-    [...facade, 'js/facade_atlas.js:999:1: source-context: Unresolved member t'],
+    ['js/shared/ui_text.js:1:1: source-context: Unresolved binding unexpected'],
+    ['js/facade_atlas.js:999:1: source-context: Unresolved member t'],
+    facade,
   ];
   for (let i = 0; i < facade.length; i++) {
     const missing = facade.slice(); missing.splice(i, 1);
