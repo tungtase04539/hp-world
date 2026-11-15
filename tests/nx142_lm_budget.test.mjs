@@ -22,6 +22,8 @@ const OLD_COUNTS = {3:{svd_lachtray:[14795,4],baotang:[37393,5],dennghe:[15386,4
 // HOANBIEN published index counts, independently captured before this oracle
 // update. Includes every merged plant and both road-paint meshes; no removal.
 const HOANBIEN_COUNTS = {3:9983,1:4963};
+// CVHKHU2 independent producer index census, including square palms and all props.
+const CVHKHU2_COUNTS={3:{viettiep:2196,cvhkhu:9001},1:{viettiep:1912,cvhkhu:5805}};
 
 async function measure() {
   await import('./net/register.mjs');
@@ -89,6 +91,12 @@ async function measure() {
       assert.equal(m.geometryTris-THCS_BASE[tier],THCS_DELTA[tier],'independent measured THCS replacement delta');
       assert.ok(m.calls<=6);continue;
     }
+    if(name==='viettiep'||name==='cvhkhu'){
+      assert.deepEqual(r.LM_BUDGETS[name],name==='viettiep'?{3:9000,1:3500,calls:6}:{3:18000,1:6500,calls:6},'CVHKHU2 fixed owner allocation');
+      assert.equal(m.tris,CVHKHU2_COUNTS[tier][name],'independent CVHKHU2 buffer census');
+      assert.equal(m.geometryTris,CVHKHU2_COUNTS[tier][name]);
+      assert.ok(m.calls<=6);continue;
+    }
     if(name==='hoanbien'){
       assert.deepEqual(r.LM_BUDGETS.hoanbien,{3:14000,1:5000,calls:6},'fixed Ho An Bien allocation within settled global caps');
       assert.equal(m.tris,HOANBIEN_COUNTS[tier],'independent Ho An Bien published index count');
@@ -107,8 +115,11 @@ async function measure() {
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
   const NHAKEN2H_DELTA={3:632,1:920};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier],tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20,'preserve upstream module subtotal');
-  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20)+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier],'Ho An Bien allocation plus measured THCS replacement');
+  const cvh=modules.viettiep.tris+modules.cvhkhu.tris, cvhMeasured=Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0);
+  assert.equal(cvh,cvhMeasured,'own measurement independent of upstream subtotal');
+  assert.ok(cvh<=(tier===3?27000:9433),'package capped by independently measured BASE headroom');
+  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier]-cvh,tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20,'preserve upstream module subtotal');
+  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20)+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier]+cvhMeasured,'CVHKHU2 plus Ho An Bien allocation plus measured THCS replacement');
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
