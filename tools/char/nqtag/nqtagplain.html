@@ -1,0 +1,71 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>P2 — duyệt miếng ngực trơn</title>
+<style>html,body{margin:0;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<body><script type="module">
+import * as THREE from 'three';
+import {makeN1Player} from '/js/n1_character.js';
+import {configureN1Assets} from '/js/n1_assets.js';
+import {createDayNight, attachSkyRenderer} from '/js/daynight.js';
+import {installToneMapping} from '/js/post.js';
+import {TIER, GPU_NAME} from '/js/device.js';
+const query = new URLSearchParams(location.search), phase = query.get('phase');
+if (!['before', 'candidate'].includes(phase)) throw Error('phase required');
+const assetPath = (TIER === 1 ? 'assets_lite' : 'assets') + '/n2/nq_hs_female.glb';
+const url = '/' + phase + '/' + assetPath;
+const served = await fetch(url), bytes = await served.arrayBuffer();
+const sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+configureN1Assets({female: 'review-female', male: 'review-male'}, () => url, () => url, async () => bytes.slice(0));
+const renderer = new THREE.WebGLRenderer({antialias: false, preserveDrawingBuffer: true});
+renderer.setPixelRatio(1); renderer.setSize(1280, 720); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = TIER > 1; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+installToneMapping(renderer); attachSkyRenderer(renderer); document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1280 / 720, .03, 100);
+const day = createDayNight(scene, {}); day.t = 10 / 24; day.frozen = true; const daylightFog = scene.fog;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({color: 0xc6c9cb, roughness: 1, metalness: 0}));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -.002; floor.receiveShadow = true; scene.add(floor);
+const gl = renderer.getContext(), debug = gl.getExtension('WEBGL_debug_renderer_info');
+const rendererName = String(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+const mask = await new THREE.TextureLoader().loadAsync('/pixels/T' + TIER + '/core.png');
+mask.colorSpace = THREE.SRGBColorSpace; mask.flipY = false; mask.minFilter = THREE.NearestFilter; mask.magFilter = THREE.NearestFilter;
+let rig;
+window.nqtag = {ready: true, async shot({clip, distanceM, angle}) {
+  rig?.disposeN1();
+  rig = makeN1Player({gender: 'female', costumeOverride: 'nq_hs'}); scene.add(rig.group); await rig.ready;
+  const speed = clip === 'Walk' ? 1.5 : 0, frames = 60, dt = 1 / 120;
+  for (let frame = 0; frame < frames; frame++) { rig.animate(dt, speed / 4, frame * dt, speed); rig.tickN1(dt); }
+  rig.group.updateMatrixWorld(true);
+  const status = rig.n1Status();
+  if (!status.loaded || status.clip !== clip || status.override.key !== 'nq_hs' || !status.override.active || status.error || status.override.error || status.fallback)
+    throw Error('Production actor failed: ' + JSON.stringify(status));
+  if (status.lod !== (TIER === 1 ? 'lite' : 'full')) throw Error('wrong production LOD');
+  const root = rig.group.getObjectByName('N1_female'), box = new THREE.Box3().setFromObject(root), height = box.max.y - box.min.y;
+  const hip = root.getObjectByName('Hips').getWorldPosition(new THREE.Vector3());
+  const target = hip.clone().add(new THREE.Vector3(0, height * .10, 0)), radians = angle * Math.PI / 180;
+  camera.position.copy(target).add(new THREE.Vector3(Math.sin(radians) * distanceM, 0, Math.cos(radians) * distanceM));
+  camera.lookAt(target); camera.updateMatrixWorld(true);
+  scene.fog = daylightFog; day.update(0, new THREE.Vector3(), camera); day.skyDome.visible = false; scene.fog = null; scene.background = new THREE.Color('#E8EEF5');
+  renderer.render(scene, camera); renderer.render(scene, camera);
+  const png = renderer.domElement.toDataURL('image/png').split(',')[1], calls = renderer.info.render.calls;
+  const point = v => { const p = v.clone().project(camera); return [(p.x + 1) * 640, (1 - p.y) * 360]; };
+  const bone = name => root.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+  const left = bone('LeftArm'), right = bone('RightArm'), mid = left.clone().lerp(right, .5);
+  const meta = {phase, tier: TIER, gpu: GPU_NAME, renderer: rendererName, sha256, assetPath, status, clip, frame: frames, dt,
+    timeSeconds: frames * dt, viewport: [1280, 720], dpr: 1, dayHours: day.hours,
+    camera: {distanceM, angle, fov: camera.fov, eye: camera.position.toArray(), target: target.toArray()},
+    anatomy: {leftArm: point(left), rightArm: point(right), chestMidlineAtShoulders: point(mid),
+      spine01: point(bone('Spine01')), spine02: point(bone('Spine02')), upperSpine: point(bone('Spine'))},
+    calls, triangles: renderer.info.render.triangles, materialTypes: []};
+  const restore = [], temporary = [];
+  root.traverse(o => {if (o.isMesh) {
+    restore.push([o, o.material]); meta.materialTypes.push(o.material.type);
+    const material = new THREE.MeshBasicMaterial({map: mask, side: o.material.side, toneMapped: false});
+    o.material = material; temporary.push(material);
+  }});
+  floor.visible = false; scene.background = new THREE.Color(0); renderer.render(scene, camera);
+  const maskPng = renderer.domElement.toDataURL('image/png').split(',')[1];
+  for (const [o, material] of restore) o.material = material;
+  for (const material of temporary) material.dispose(); floor.visible = true;
+  const error = gl.getError(); if (error !== gl.NO_ERROR) throw Error('WebGL ' + error);
+  return {png, maskPng, meta};
+}};
+</script></body></html>
