@@ -46,13 +46,42 @@ test('LTSTADEXT real browser canvas: net holes, translucent roof, exact sign ink
   console.log('LTSTADEXT_RASTER '+JSON.stringify(result));
 });
 
+test('LTSTADEXTG2 frozen V1 has unoccluded projected sign ink and four visible photo ties in the real world',{timeout:900000},async()=>{
+  const {gateVisibilityAudit}=await import('../tools/qa/ltstadext/run.mjs');
+  const {checkGateSignVisibility}=await import('../tools/qa/ltstadext/visibility.mjs');
+  const native=process.platform==='darwin';
+  let rows;
+  if(native){
+    // Mac jobs may also enter through the selector: launch every real-GPU
+    // browser through the required CLI lease, even without an outer wrapper.
+    const r=spawnSync(process.execPath,['tools/qa/gpulock.mjs','run','--',process.execPath,'tools/qa/ltstadext/run.mjs','--gate','--gpu','--root',ROOT],
+      {cwd:new URL('../',import.meta.url),env:process.env,encoding:'utf8',timeout:880000,maxBuffer:8<<20});
+    assert.equal(r.status,0,r.stdout+'\n'+r.stderr);
+    const line=r.stdout.split('\n').find(s=>s.startsWith('LTSTADEXTG2_GATE '));assert.ok(line,'native audit result');
+    rows=JSON.parse(line.slice('LTSTADEXTG2_GATE '.length));
+  }else rows=await gateVisibilityAudit(ROOT,{native});
+  for(const row of rows){
+    assert.equal(row.actualTier,row.tier);
+    assert.equal(row.backend,native?'native':'swiftshader');
+    checkGateSignVisibility(row.visible);
+    assert.ok(row.visible.visibleTieCount>=4,'four independently visible metre/photo ties at frozen V1: '+JSON.stringify(row.visible));
+    assert.throws(()=>checkGateSignVisibility(row.blocked),/unoccluded projected sign ink/,'an opaque foreground blocker must fail even with the unchanged panel/arch ratio');
+    assert.equal(row.blocked.visibleTieCount,0,'an opaque transparent-bucket blocker must hide every tie even with depthWrite=false');
+    assert.throws(()=>checkGateSignVisibility(row.erased),/unoccluded projected sign ink/,'a blank nameplate cannot pass');
+    assert.equal(row.erased.projectedInk,0);
+    checkGateSignVisibility(row.restored);
+    assert.equal(row.atlasUnchanged,true,'the checker must preserve the live worker atlas');
+  }
+  console.log('LTSTADEXTG2_GATE '+JSON.stringify(rows));
+});
+
 test('LTSTADEXT real module worker and cold/warm IndexedDB publish identical T1/T3 atlases and geometry',async()=>{
   assert.ok(stadium.suppress.names.includes('dl_svd_cong'),'K1 new gate required before real worker/cache gate');
   const {workerAudit}=await import('../tools/qa/ltstadext/run.mjs');
   const rows=await workerAudit(ROOT);
   for(const row of rows){
     assert.equal(row.fallback,false);assert.equal(row.error,null);assert.equal(row.backend,'swiftshader');assert.match(row.gpu,/SwiftShader/i);
-    assert.deepEqual(row.pageErrors,[]);assert.deepEqual(row.railState,{depthWrite:false,forceSinglePass:true,emissiveIntensity:.55});
+    assert.deepEqual(row.pageErrors,[]);assert.deepEqual(row.railState,{depthWrite:false,forceSinglePass:true,emissiveIntensity:.6});
     assert.equal(row.built.cacheHit,row.cache==='warm');
     assert.deepEqual(row.built.removed,{masses:0,solids:0,colliders:10,objects:3});
     assert.equal(row.counts.calls,5);assert.equal(row.counts.triangles,row.tier===1?3577:14899);
