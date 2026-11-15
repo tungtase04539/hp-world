@@ -36,7 +36,7 @@ function footprint(kind, spot, w, d, h, offsetZ = 0) {
 export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
   checkTier(tier);
   const tracker = createTracker(), group = new THREE.Group(), parts = [], cards = [];
-  const layout = yardLayout(site), baseY = site.groundY ?? 2;
+  const layout = yardLayout(site), baseY = (site.groundY ?? 2) + .04;
   const add = (spot, p, size, colour, shape = 'box', extra = {}) => {
     const a = spot.yaw * DEG, c = Math.cos(a), s = Math.sin(a);
     const part = { t: shape, p: [spot.x + p[0]*c + p[2]*s, baseY+p[1], spot.z - p[0]*s + p[2]*c],

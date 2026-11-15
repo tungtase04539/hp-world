@@ -45,6 +45,11 @@ export function buildRoutes(built){
     const lower=flight(id+'_lower'),upper=flight(id+'_upper'),a=edge(lower.poly,0),b=edge(lower.poly,2),c=edge(upper.poly,0),d=edge(upper.poly,2),v=unit(sub(b,a)),start=add(a,mul(v,-.65)),back=add(mid([b,c]),mul(v,.65));
     routes[id]=[...search(yard,start),a,b,back,c,d,add(d,mul(v,-.7))];
   }
+  {
+    const upper=flight('S2_upper'),a=edge(upper.poly,0),d=edge(upper.poly,2),v=unit(sub(d,a)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+    const rear=Math.min(...C.footprints.D7.map(p=>dot(sub(p,a),v))),start=add(a,mul(v,rear-1));
+    routes.S2_passage=[...search(inside,start),start,a,d,add(d,mul(v,1.4))];
+  }
   const d3=L.doors.D3,d3dir=unit(sub([d3.x,d3.z],mid(L.footprints.D3))),d3out=add([d3.x,d3.z],mul(d3dir,1)),d3in=add([d3.x,d3.z],mul(d3dir,-1));
   routes.D3=[...search(yard,d3out),d3in];
   const d4=mid(L.footprints.D4),shed=C.footprints.N1,P8=C.footprints.D8,west=mid([P8[1],P8[2]]),lane=mid([west,mid([L.footprints.D4[2],L.footprints.D4[3]])]),rear=add(mid([shed[2],shed[3]]),[0,-1]);

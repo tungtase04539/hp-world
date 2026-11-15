@@ -5,13 +5,15 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
 import {PW_URL} from '../pw.mjs';
-import {fullWorldRays,frameMeasure,walkRoutes} from './live_evidence.mjs';
+import {fullWorldRays,frameMeasure,walkRoutes,negativeCrossings,walkStrip} from './live_evidence.mjs';
 import {ownerFrames,composeSheets} from './owner_sheets.mjs';
+import {NQ_PLAN} from '../../../js/lm/thptnq_plan.js';
 
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const args=process.argv.slice(2),opt=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
 const E=path.resolve(opt('--out','jobs-out/NQCAMPUS4A')),root=path.resolve(opt('--root',ROOT));
 const phase=opt('--phase','candidate');
+const legacyOff=args.includes('--legacy-off');
 fs.mkdirSync(E,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.glb':'model/gltf-binary','.ogg':'audio/ogg','.mp3':'audio/mpeg'};
 const save=(f,d)=>fs.writeFileSync(path.join(E,f),JSON.stringify(d,null,2)+'\n');
@@ -40,19 +42,20 @@ try {
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.type()==='error'&&/shader|GL_INVALID|WebGL.*error/i.test(m.text()))shaderErrors.push(m.text());});
     page.on('response',r=>{if(r.status()>=400)httpMisses.push(new URL(r.url()).pathname);});
-    await page.goto(origin+`/index.html?qa=1&qaTier=${tier}&time=13.5&timefreeze=1&perfstatic=1&nq2011=1`,{waitUntil:'domcontentloaded',timeout:120000});
-    await page.waitForFunction(()=>window.__hp?.teleport&&window.__hp.world?.lmProc?.built?.thptnq,null,{timeout:240000});
+    await page.goto(origin+`/index.html?qa=1&qaTier=${tier}&time=13.5&timefreeze=1&perfstatic=1&nq2011=1${legacyOff?'&lmproc=off':''}`,{waitUntil:'domcontentloaded',timeout:120000});
+    await page.waitForFunction(off=>window.__hp?.teleport&&(off||window.__hp.world?.lmProc?.built?.thptnq),legacyOff,{timeout:240000});
     await page.evaluate(()=>{
       for(const d of document.querySelectorAll('dialog[open]'))d.close();
       document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.querySelector('#startBtn')?.click();
       __hp.pinQuality(true);__hp.setPR(1);__hp.weather.force('clear',true);__hp.setTime(13.5/24);__hp.teleport(-211,279,0,.2,.1);
     });
     await page.waitForFunction(()=>!document.querySelector('#startBtn')?.classList.contains('loading'),null,{timeout:120000});
+    if(!legacyOff)await page.waitForFunction(()=>__hp.world.lmProc.complete,null,{timeout:180000});
     await page.waitForTimeout(1200);
     await page.evaluate(()=>{
-      const counter=window.__nqcDraw={calls:0},r=__hp.renderer,original=r.renderBufferDirect;
-      r.renderBufferDirect=function(...args){counter.calls++;return original.apply(this,args);};
-      const css=document.createElement('style');css.textContent='body > :not(canvas):not(script):not(link):not(style){visibility:hidden!important} canvas{visibility:visible!important}';document.head.append(css);
+      const counter=window.__nqcDraw={calls:0,byName:{}},r=__hp.renderer,original=r.renderBufferDirect;
+      r.renderBufferDirect=function(...args){counter.calls++;const name=args[4]?.name||args[3]?.name||'(unnamed)';counter.byName[name]=(counter.byName[name]||0)+1;return original.apply(this,args);};
+      r.domElement.dataset.nqEvidence='1';const css=document.createElement('style');css.textContent='body *{visibility:hidden!important} canvas[data-nq-evidence]{visibility:visible!important}';document.head.append(css);__hp.player.group.traverse(o=>o.layers.set(31));
     });
     const inventory=await page.evaluate(async()=>{
       const hp=__hp,T=await import('/lib/three.module.js'),{LM_POLY}=await import('/js/landmark_polys.js');
@@ -70,7 +73,8 @@ try {
         if(o.isInstancedMesh){const M=new T.Matrix4();for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);add(bb.clone().applyMatrix4(M).applyMatrix4(o.matrixWorld),i);}}
         else add(bb.applyMatrix4(o.matrixWorld));
       });
-      return {tier:hp.tier,gpu:hp.gpu,poly,meshes,colliders:hp.world.colliders.filter(c=>inside(c.x,c.z)),masses:hp.world.lmMasses.filter(c=>c.ring?.some(p=>inside(...p))),layout:hp.world.lmProc.layout.thptnq,planned:hp.world.lmProc.planned.thptnq,renderer:hp.renderer.info.render};
+      const {treeSystem}=await import('/js/trees.js'),treeRecords=treeSystem().recs.filter(t=>inside(t.x,t.z)).map(t=>({x:t.x,z:t.z,h:t.H,r:t.Rr,sp:t.sp,src:t.src}));
+      return {tier:hp.tier,gpu:hp.gpu,poly,meshes,treeRecords,colliders:hp.world.colliders.filter(c=>inside(c.x,c.z)),masses:hp.world.lmMasses.filter(c=>c.ring?.some(p=>inside(...p))),layout:hp.world.lmProc?.layout?.thptnq,planned:hp.world.lmProc?.planned?.thptnq,renderer:hp.renderer.info.render};
     });
     if(inventory.tier!==tier||!/Apple|Metal/i.test(inventory.gpu)||/SwiftShader/i.test(inventory.gpu))throw Error('native tier/GPU mismatch');
     save(phase==='merged'?`inventory_T${tier}.json`:`inventory_${phase}_T${tier}.json`,{...inventory,errors,shaderErrors,httpMisses});
@@ -90,10 +94,13 @@ try {
       await page.screenshot({path:path.join(E,'frames',phase,`${row.id}_T${tier}.jpg`),type:'jpeg',quality:88,timeout:30000});
     }
     save(`scene_${phase}_T${tier}.json`,{measures,errors,shaderErrors});
+    const E0=NQ_PLAN.elements,reference={clock:{point:E0.C1.point,centre:E0.C1.centre},gate:{point:E0.G1.point,pedestrian:E0.G1.pedestrian}};
+    save(phase==='candidate'?`sightline_T${tier}.json`:`sightline_${phase}_T${tier}.json`,await fullWorldRays(page,reference));
     if(phase==='candidate'){
-      save(`sightline_T${tier}.json`,await fullWorldRays(page));
       if(args.includes('--walk'))save(`live_routes_T${tier}.json`,{tier:inventory.tier,gpu:inventory.gpu,routes:await walkRoutes(page,JSON.parse(fs.readFileSync(path.join(E,'routes.json'))).routes)});
+      if(args.includes('--negative'))save(`negative_live_T${tier}.json`,await negativeCrossings(page,E0));
       if(args.includes('--owner'))await ownerFrames(page,E,tier);
+      if(tier===3&&args.includes('--clip')){const r=JSON.parse(fs.readFileSync(path.join(E,'routes.json'))).routes;save('walk-summary.json',await walkStrip(page,E,[...r.G1_1,...r.podium.slice(1)]));}
     }
     await context.close();
   }

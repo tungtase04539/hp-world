@@ -276,7 +276,10 @@ export function derivePlanSite(live){
     &&gateWalkways.every(w=>distance(...p,[w.inner.x,w.inner.z],[flagpole.x,flagpole.z])>=r+1.5)
     &&distRing(p,L.podium)>=r+.45
     &&placed.every(q=>Math.hypot(p[0]-q.x,p[1]-q.z)>=r+q.radius+.5);
-  const slots=[['photo',2,2,addSouth(L.doors.D3,3.4)],['board',2.4,.5,mid(L.yard)],['stall_a',2.5,2,mid(L.yard)],['stall_b',2.5,2,mid(L.yard)],['plant',1,1,mid(L.yard)]];
+  // Keep the visitor stalls and notice board in the entrance forecourt.
+  // The central yard remains available for sport and the gate-to-clock view.
+  const tangent=[-inward[1],inward[0]],forecourt=offset=>[gate.x+inward[0]*8+tangent[0]*offset,gate.z+inward[1]*8+tangent[1]*offset];
+  const slots=[['photo',2,2,addSouth(L.doors.D3,3.4)],['board',2.4,.5,forecourt(12)],['stall_a',2.5,2,forecourt(7)],['stall_b',2.5,2,forecourt(-11)],['plant',1,1,mid(L.yard)]];
   function addSouth(p,d){return [p.x,p.z+d];}
   for(const [id,w,d,target]of slots){let best;const r=Math.hypot(w,d)/2;
     for(let u=0;u<N.L;u+=.5)for(let v=0;v<115;v+=.5){const p=at(u,v),p2=[p.x,p.z];

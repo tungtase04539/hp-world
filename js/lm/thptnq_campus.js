@@ -168,7 +168,9 @@ export function buildCampus(k,{atlas,louvres}){
   function stairwell(q,host){
     const f=frameOf(host),b=boxOf(q.poly.map(p=>uv(f,p))),w=b.u1-b.u0,um=(b.u0+b.u1)/2,vb=b.v0+1.4;
     const a=[at(f,um-.12,b.v1),at(f,b.u0+.12,b.v1),at(f,b.u0+.12,vb),at(f,um-.12,vb)];
-    const c=rect(f,um+.12,b.u1-.12,vb,b.v1),half=(host.upperFloor+.08)/2;
+    // PC12: the bay-3 passage continues to Y5 below the upper flight.
+    // Its half landing needs enough underside clearance above the paving.
+    const c=rect(f,um+.12,b.u1-.12,vb,b.v1),half=q.id==='S2'?2.35:(host.upperFloor+.08)/2;
     flight(q.id+'_lower',a,.08,half,{steps:12});
     flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps:12});
     const landing=rect(f,b.u0+.12,b.u1-.12,b.v0,vb);
@@ -181,8 +183,8 @@ export function buildCampus(k,{atlas,louvres}){
       }
       B.mat('stucco').color(C.trim).flatPoly(landing,half-.16,{up:false});
       for(let i=0;i<landing.length;i++){const a=landing[i],b=landing[(i+1)%landing.length];B.quad([a[0],half-.16,a[1]],[b[0],half-.16,b[1]],[b[0],half,b[1]],[a[0],half,a[1]]);}
-      const rear=rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0);
-      prism(rear,0,host.eave-.22,C.wall,{top:false});
+      if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:um+.12-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
+      else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
       colour('soffit');B.flatPoly(q.poly,host.eave-.22,{up:false});
     },{footprint:q.poly});
   }
@@ -202,7 +204,14 @@ export function buildCampus(k,{atlas,louvres}){
       const b=R[(i+1)%R.length],m=centre([a,b]);if(Math.abs(uv(front,m)[1])<.12)return;
       const eastEnd=Math.abs(a[0]-b[0])<5&&m[0]>centre(q.poly)[0];
       if(eastEnd){const L=Math.hypot(...sub(b,a));wallEdge(a,b,q.eave,{holes:[{u0:.55,u1:L-.55,v0:0,v1:3.1},{u0:.55,u1:L-.55,v0:q.upperFloor+.95,v1:q.eave-.3}]});}
-      else wallEdge(a,b,q.eave,{exterior:id});
+      else {
+        const holes=[];
+        if(id==='D7'&&uv(front,m)[1]<-4&&Math.abs(dot(unit(sub(b,a)),front.u))>.9){
+          const box=boxOf(E.S2.poly.map(p=>uv(front,p))),middle=(box.u0+box.u1)/2,edge=basis(a,b),us=[middle+.12,box.u1-.12].map(u=>uv(edge,at(front,u,0))[0]).sort((a,b)=>a-b);
+          holes.push({u0:us[0],u1:us[1],v0:0,v1:2.3});
+        }
+        wallEdge(a,b,q.eave,{exterior:id,holes});
+      }
     }),{storeys:2,eave:q.eave,footprint:q.poly});
     const f=arcade(q);roof(q);
     const room=clip(q.poly,p=>uv(f,p)[1]+q.verandaDepth,false),cuts=id==='D7'?[E.S2.poly,E.S8.poly]:[E.S9.poly];
@@ -308,7 +317,7 @@ export function buildCampus(k,{atlas,louvres}){
     for(const P of paths)for(let i=0;i<P.length-1;i++){const f=basis(P[i],P[i+1]);flat(rect(f,0,f.L,-.025,.025),.086,0xeae4d3,'flat');}
   },{lineWidth:.05,size:q.size_m});
   const x=E.X1;feature('X1','ground-emblem',()=>{const n=HI?32:16,P=Array.from({length:n},(_,i)=>add(x.point,[Math.cos(i*Math.PI*2/n)*x.diameter_m/2,Math.sin(i*Math.PI*2/n)*x.diameter_m/2]));flat(P,.088,0xb87e4b,'flat');});
-  for(const id of ['Q1','Q2','Q3']){const q=E[id];feature(id,'lamp',()=>{B.mat('flat').color(C.iron);B.cyl(...q.point,0,q.height_m.top_est,.065,.04,HI?8:4);B.color(0xf8edcf);B.cyl(...q.point,4.15,4.5,.24,.18,HI?8:4);});}
+  for(const id of ['Q1','Q2','Q3']){const q=E[id];feature(id,'lamp',()=>{B.mat('flat').color(C.iron);B.cyl(...q.point,.04,q.height_m.top_est,.065,.04,HI?8:4);B.color(0xf8edcf);B.cyl(...q.point,4.15,4.5,.24,.18,HI?8:4);});}
   for(const q of Object.values(E).filter(q=>q.kind==='manhole'))feature(q.id,'manhole',()=>flat(rect(basis(q.point,add(q.point,[1,0])),-.3,.3,-.3,.3),.083,0x737873));
   feature('R1','drum',()=>{const p=E.R1.point;B.mat('flat').color(0xac3530);B.cyl(...p,.75,1.55,.43,.43,HI?14:8);B.color(0xcbb98e);B.cyl(...p,1.55,1.58,.44,.44,HI?14:8);B.color(C.iron);B.box(p[0],.4,p[1],.6,.8,.5);},{diameter:.86});
   feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.5,ridge:2.83},{kind:3});
