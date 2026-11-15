@@ -55,10 +55,13 @@ export function lightAt(blend){
 export function transitionAt(sample={}){
   if(!sample.from||sample.from===sample.state)return 1;
   if(Number.isFinite(sample.transitionT))return clamp(sample.transitionT);
+  // An immediate rendered override (ENV5 QA force) keeps canonical window
+  // metadata. Its exact destination cloud value means that blend is complete.
+  const a=SKY_DATA.weather[sample.from]?.envCloud,b=SKY_DATA.weather[sample.state]?.envCloud;
+  if(Number.isFinite(b)&&a!==b&&sample.cloud===b)return 1;
   const start=sample.transitionStart,end=sample.transitionEnd,now=sample.now;
   if(Number.isFinite(now)&&Number.isFinite(start)&&end>start)return smooth((now-start)/(end-start));
   if(Number.isFinite(sample.cloud)){
-    const a=SKY_DATA.weather[sample.from]?.envCloud,b=SKY_DATA.weather[sample.state]?.envCloud;
     if(Number.isFinite(a)&&Number.isFinite(b)&&a!==b)return clamp((sample.cloud-a)/(b-a));
   }
   return 1;

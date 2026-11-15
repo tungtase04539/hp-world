@@ -10,6 +10,8 @@ import {PW_URL} from '../pw.mjs';
 import {installGroundCapture,captureGround} from '../opsq_ground_probe.mjs';
 import {checkGround} from '../opsq_ground_check.mjs';
 import {checkStripGround,captureStripSeams} from './ground_check.mjs';
+import {projectedFlags,flagVisibility,installFlagCapture} from './flag_visibility.mjs';
+import {decodePng} from '../gfx/png.mjs';
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d:A[i+1];};
 const E=path.resolve(opt('out')),BASE=path.resolve(opt('base')),stage=opt('stage','base');
@@ -17,7 +19,7 @@ const cameras=JSON.parse(fs.readFileSync(path.join(E,'cameras.json')));
 const captureViews=cameras.views.filter(v=>!opt('views')||opt('views').split(',').includes(v.id));
 const runtimeFiles=['js/world.js','js/lm/centralstrip.js','js/lm/nhahat.js','js/lm/trienlam.js','js/lm/lechan.js','js/lm/quanhoa.js','js/lm/registry.js','js/lm/kit.js','content/v2/ui/landmark_labels.json'];
 const sourceHashes=()=>Object.fromEntries(runtimeFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(ROOT,p))).digest('hex')]));
-const report={stage,runs:[],errors:[],started:new Date().toISOString(),sourceHashes:sourceHashes(),cameras,cameraHash:createHash('sha256').update(fs.readFileSync(path.join(E,'cameras.json'))).digest('hex')};
+const report={stage,runs:[],errors:[],started:new Date().toISOString(),sourceHashes:sourceHashes(),baseSourceHashes:Object.fromEntries(runtimeFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(BASE,p))).digest('hex')])),cameras,cameraHash:createHash('sha256').update(fs.readFileSync(path.join(E,'cameras.json'))).digest('hex')};
 const flush=()=>fs.writeFileSync(path.join(E,'native-'+stage+'.json'),JSON.stringify(report,null,2));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.wasm':'application/wasm'};
 async function serve(root){
@@ -33,9 +35,10 @@ async function boot(browser,origin,tier,v2=false,mobile=false){
  await ctx.addInitScript(()=>{const real=requestAnimationFrame.bind(window),pending=[];let paused=false;window.requestAnimationFrame=fn=>paused?(pending.push(fn),0):real(fn);window.__centralstripSetPaused=value=>{paused=value;if(!value)for(const fn of pending.splice(0))real(fn);};let s=1411;Math.random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};localStorage.setItem('hp3d.coach.enabled','off');localStorage.setItem('hp3d.lastPos',JSON.stringify({x:15,z:80,t:Date.now()}));});
  const pg=await ctx.newPage(),errors=[],failedResponses=[],warnings=[];
  if(stage==='opsq')await installGroundCapture(pg);
+ else if(['base','preedit','visual','final','mobile'].includes(stage))await installFlagCapture(pg);
  pg.on('pageerror',e=>errors.push('pageerror: '+e.message));pg.on('console',m=>{if(m.type()==='warning')warnings.push(m.text().slice(0,500));});pg.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,400));});
  pg.on('response',r=>{if(r.status()>=400)failedResponses.push({status:r.status(),path:new URL(r.url()).pathname});});
- await pg.goto(origin+'/index.html?qa=1&quality='+(tier===1?'lite':'full')+'&time=12&timefreeze=1&weather=clear&traffic=off'+(v2?'&v2=1':'&v2=0'),{waitUntil:'domcontentloaded',timeout:120000});
+ await pg.goto(origin+'/index.html?qa=1&qaTier='+tier+'&quality='+(tier<=1?'lite':'full')+'&time=12&timefreeze=1&weather=clear&traffic=off'+(v2?'&v2=1':'&v2=0'),{waitUntil:'domcontentloaded',timeout:120000});
  await pg.waitForFunction(()=>window.__hp?.teleport,null,{timeout:180000});
  await pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.getElementById('startBtn')?.click();const hp=__hp;hp.pinQuality(true);hp.world.lmProc?.releaseIdle?.();hp.camOcclusion?.(false);hp.traffic?.setEnabled(false);hp.player.group.visible=false;hp.resident?.coach?.setEnabled?.(false);hp.resident?.practice?.('later');});
  await pg.waitForFunction(()=>!window.__hp.world.lmProc?.pending,null,{timeout:120000});
@@ -55,7 +58,12 @@ async function camera(pg,v){
 async function inventory(pg){return pg.evaluate(async()=>{
  const hp=__hp,w=hp.world,kits=(await import('/js/gfx/kits/runtime.js')).kitsState();let fades=0;hp.scene.traverse(o=>{if(o.userData.lmOriginalMaterial)fades++;});let tris=0,calls=0,textureBytes=0;const textures=new Set();
  hp.scene.traverse(o=>{if(o.isMesh&&o.geometry){calls++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)for(const k of ['map','normalMap','emissiveMap','alphaMap','roughnessMap','aoMap']){const t=m[k],im=t?.image;if(t&&!textures.has(t)&&im?.width&&im?.height){textures.add(t);textureBytes+=im.width*im.height*4*4/3;}}});
- return {kits,fades,contextLost:hp.renderer.getContext().isContextLost(),wholeScene:{tris,calls,textureBytes},vegetation:w.trees?.stats?.(),trees:(w.trees?.recs||[]).filter(r=>r.x>=-340&&r.x<=560&&r.z>=-240&&r.z<=260),lmProc:{built:w.lmProc?.built,pending:w.lmProc?.pending,complete:w.lmProc?.complete,error:w.lmProc?.error,fallback:w.lmProc?.fallback,cache:w.lmProc?.cache,slices:w.lmProc?.slices,fonts:w.lmProc?.fonts},strip:w.centralstrip,render:{...hp.renderer.info.render},memory:{...hp.renderer.info.memory}};
+ const surfaceHits=[[-272,180],[-268,190],[208.8,35.1]].map(([x,z])=>{
+   const ray=new hp.THREE.Raycaster(new hp.THREE.Vector3(x,15,z),new hp.THREE.Vector3(0,-1,0)),hits=[];
+   hp.scene.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.geometry.attributes.position?.array)return;for(const h of ray.intersectObject(m,false))if(h.point.y>=1.8&&h.point.y<=2.5&&h.face?.normal.y>.8)hits.push({mesh:m.name,material:(Array.isArray(m.material)?m.material[h.face.materialIndex]:m.material)?.name,y:h.point.y});});
+   return {x,z,hits:hits.sort((a,b)=>b.y-a.y).slice(0,8)};
+ });
+ return {kits,fades,contextLost:hp.renderer.getContext().isContextLost(),wholeScene:{tris,calls,textureBytes},vegetation:w.trees?.stats?.(),trees:(w.trees?.recs||[]).filter(r=>r.x>=-340&&r.x<=560&&r.z>=-240&&r.z<=260),lmProc:{built:w.lmProc?.built,pending:w.lmProc?.pending,complete:w.lmProc?.complete,error:w.lmProc?.error,fallback:w.lmProc?.fallback,cache:w.lmProc?.cache,slices:w.lmProc?.slices,fonts:w.lmProc?.fonts},strip:w.centralstrip,surfaceHits,render:{...hp.renderer.info.render},memory:{...hp.renderer.info.memory}};
 });}
 async function sample(pg,seconds){
   return pg.evaluate(async seconds=>{
@@ -156,13 +164,42 @@ try{
    }
    flush();
   }else if(stage==='mobile'){
-   const g=await boot(browser,final.origin,tier,false,true),row={tier,kind:'final',identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
-   for(const id of ['N014','N155']){const original=cameras.views.find(v=>v.id===id),v={...original,...original.mobile,viewport:[390,844]},annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const shot='mobile-T1-'+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id,annotation,shot});}
+   const kind=opt('kind','final'),prefix='mobile-'+kind+'-T'+tier+'-',g=await boot(browser,kind==='base'?base.origin:final.origin,tier,false,true),row={tier,kind,identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
+   for(const id of ['N014','N155']){
+    if(!captureViews.some(v=>v.id===id))continue;
+    const original=cameras.views.find(v=>v.id===id),v={...original,...original.mobile,viewport:[390,844],ties:[]},annotation=await camera(g.pg,v);
+    if(opt('render-dpr'))await g.pg.evaluate(pr=>__hp.setPR(pr),g.identity.DPR);
+    await g.pg.waitForTimeout(1500);
+    const production=opt('render-dpr')?{shot:prefix+id+'-production.png',raster:await g.pg.evaluate(()=>({browserDPR:devicePixelRatio,rendererDPR:__hp.renderer.getPixelRatio(),drawingBuffer:__hp.renderer.getDrawingBufferSize(new __hp.THREE.Vector2()).toArray()}))}:null;
+    if(production)await g.pg.screenshot({path:path.join(E,production.shot)});
+    if(opt('render-dpr'))await g.pg.evaluate(pr=>__hp.setPR(pr),+opt('render-dpr'));
+    await g.pg.waitForTimeout(1500);
+    const raster=await g.pg.evaluate(()=>({browserDPR:devicePixelRatio,rendererDPR:__hp.renderer.getPixelRatio(),drawingBuffer:__hp.renderer.getDrawingBufferSize(new __hp.THREE.Vector2()).toArray()}));
+    if(opt('render-dpr')&&raster.rendererDPR!==+opt('render-dpr'))throw Error('requested render DPR was not applied '+JSON.stringify(raster));
+    const shot=prefix+id+'.png';await g.pg.screenshot({path:path.join(E,shot)});
+    const sign=await g.pg.evaluate(()=>{
+     const hp=__hp,T=hp.THREE,points=[];let texture=null;
+     hp.scene.traverse(m=>{for(const part of m.userData.centralstripParts||[])if(part.kind==='fuel_sign'){
+      const P=m.geometry.attributes.position,I=m.geometry.index?.array;if(!P?.array||!I)return;
+      for(let i=part.start;i<part.start+part.count;i++){const p=new T.Vector3().fromBufferAttribute(P,I[i]).applyMatrix4(m.matrixWorld).project(hp._aerialCam);points.push([(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]);}
+      const im=m.material.map?.image;texture=im?{width:im.width,height:im.height}:null;
+     }});return {points,texture};
+    });
+    if(id==='N014'&&sign.points.length){
+     const xs=sign.points.map(p=>p[0]),ys=sign.points.map(p=>p[1]),x=Math.max(0,Math.floor(Math.min(...xs))-8),y=Math.max(0,Math.floor(Math.min(...ys))-8);
+     const clip={x,y,width:Math.min(390-x,Math.ceil(Math.max(...xs))+8-x),height:Math.min(844-y,Math.ceil(Math.max(...ys))+8-y)};
+     if(clip.width>0&&clip.height>0){
+      sign.crop=prefix+id+'-sign.png';sign.cropCSS=clip;
+      await g.pg.screenshot({path:path.join(E,sign.crop),clip});
+     }
+    }
+    row.views.push({id,annotation,shot,raster,sign,...(production?{production}:{})});
+   }
    row.inventory=await inventory(g.pg);report.runs.push(row);flush();await g.ctx.close();
   }else{
    const kind=stage==='base'?'base':stage==='preedit'?'preedit':'final',g=await boot(browser,kind==='base'?base.origin:final.origin,tier),row={tier,kind,identity:g.identity,errors:g.errors,failedResponses:g.failedResponses,warnings:g.warnings,views:[]};
    console.log('CENTRALSTRIP_GPU '+JSON.stringify({tier,kind}));
-   for(const v of captureViews){const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const timings=await sample(g.pg,1),shot=kind+'-T'+tier+'-'+v.id+'.png';await g.pg.screenshot({path:path.join(E,shot)});row.views.push({id:v.id,annotation,timings,shot});}
+   for(const v of captureViews){const annotation=await camera(g.pg,v);await g.pg.waitForTimeout(1500);const timings=await sample(g.pg,1),shot=kind+'-T'+tier+'-'+v.id+'.png';await g.pg.screenshot({path:path.join(E,shot)});const flags=v.id==='N155'?await projectedFlags(g.pg):null,visibility=flags?flagVisibility(decodePng(path.join(E,shot)),flags):null;row.views.push({id:v.id,annotation,timings,shot,...(flags?{flags,visibility}:{})});if(visibility){fs.writeFileSync(path.join(E,'flag-visibility-'+kind+'-T'+tier+'.json'),JSON.stringify({sourceHashes:kind==='base'?report.baseSourceHashes:report.sourceHashes,annotation,shot,projectedFlags:flags,...visibility},null,2)+'\n');console.log('CENTRALSTRIP_FLAGS '+JSON.stringify({kind,tier,visible:visibility.visible,total:visibility.total,pass:visibility.pass}));}}
    row.inventory=await inventory(g.pg);report.runs.push(row);flush();
    if(stage==='final'){
     const v={id:'shelter',eye:[-25,25,1.7],target:[-31.74,19.58,1.5],viewport:[1448,1086]};await camera(g.pg,v);await g.pg.waitForTimeout(1500);await g.pg.screenshot({path:path.join(E,'shelter-OFF-T'+tier+'.png')});
@@ -177,4 +214,4 @@ try{
  if(stage==='final'||stage==='sheets')await comparisonSheets(browser);
 
 }catch(e){report.errors.push(e.stack||String(e));console.error(e.stack||e);process.exitCode=1;}
-finally{if(browser)await browser.close();lease?.();for(const s of servers)await new Promise(r=>s.close(r));report.finished=new Date().toISOString();report.serversStopped=true;flush();}
+finally{if(browser)await browser.close();lease?.();for(const s of servers){s.closeAllConnections();await new Promise(r=>s.close(r));}report.finished=new Date().toISOString();report.serversStopped=true;flush();}

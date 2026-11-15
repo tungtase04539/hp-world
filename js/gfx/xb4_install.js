@@ -390,7 +390,14 @@ export function installXb4(options={}) {
    try{if(roster)roster.withFull(drawShadows);else drawShadows();}finally{renderer.render=render;for(const p of renderer.info.programs)if(!prior.has(p))shadowPrograms.add(p.cacheKey);}
    renderer.shadowMap.needsUpdate=false;
   }
-  if(sky&&bloom&&['T3','T2'].includes(id)){bloom.enabled=keys.bloom>0;bloom.strength=keys.bloom;bloom.threshold=keys.bloomThr/renderer.toneMappingExposure;}
+  if(sky&&bloom&&['T3','T2'].includes(id)){
+   // UnrealBloomPass adds five mip weights (sum 3) with another 3x gain.
+   // Normalize that ninefold screen contribution in daylight so the bright
+   // sky cannot veil nearby railings. Retain authored low-sun/night bloom.
+   const daylight=THREE.MathUtils.smoothstep(current.sunEl,6,15);
+   bloom.enabled=keys.bloom>0;bloom.strength=keys.bloom*(1-daylight+daylight/9);
+   bloom.threshold=keys.bloomThr/renderer.toneMappingExposure;
+  }
   hidePools();materialPatches.sweep(scene);draws++;
  }
  const passes=[];
