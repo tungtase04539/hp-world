@@ -71,7 +71,7 @@ export const LM_BUDGETS = Object.freeze({
   chuahang: { 3: 34775, 1: 12347, calls: 7 },
   ubnd: { 3: 5623, 1: 4160, calls: 7 },
   rap78: { 3: 63, 1: 63, calls: 4 },
-  thcsnq: { 3: 114, 1: 114, calls: 5 },
+  thcsnq: { 3: 2048, 1: 768, calls: 6 },
   thcstp: { 3: 105, 1: 105, calls: 5 },
   bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
 });
