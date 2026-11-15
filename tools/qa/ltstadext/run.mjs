@@ -200,6 +200,64 @@ export async function workerAudit(root = REPO, {native=false} = {}) {
   }finally{await browser?.close();await host?.close();release();}
 }
 
+// Unlike the isolated atlas check, this includes retained trees, cars and
+// fabric. BASE uses its own frozen camera, never the candidate calibration.
+export async function gateVisibilityAudit(root=REPO,{native=false,out=null}={}) {
+  const survey=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/ltstadext/survey.json')));
+  const calibration=survey.g2Calibration||survey.followupCalibration;
+  const pose=calibration.views.find(v=>v.id==='V1'),rows=[];
+  let host,game;
+  try {
+    host=await serve(root);
+    const {openGame}=await import('../launch.mjs');
+    for(const tier of [1,3]) {
+      game=await openGame({port:host.port,quality:tier===1?'lite':'full',viewport:{width:1600,height:1200},deviceScaleFactor:1,
+        software:!native,chromeArgs:native&&process.platform==='darwin'?['--use-angle=metal']:[],seed:calibration.seed,blockServiceWorkers:true,
+        extra:`&qaTier=${tier}&perfstatic=1&timefreeze=1&time=13:00&weather=clear&traffic=off&aq=0&server=off&assetsrc=local`,
+        beforeNavigate:async page=>{await page.route('**/*',route=>route.request().url().startsWith(host.origin)||/^(blob|data):/.test(route.request().url())?route.continue():route.abort());}});
+      checkAuditRenderer(game.gpu,native);
+      if(!game.hpReadyMs||game.tier!==tier)throw Error('V1 world boot/tier gate failed');
+      await game.cleanUI();
+      await game.pg.evaluate(async v=>{
+        const hp=window.__hp;hp.world.lmProc.releaseIdle?.();await hp.world.lmProc.done;hp.pinQuality();
+        hp.teleport(v.eye[0],v.eye[2],0,0,.1);hp.camOcclusion(false);hp.player.group.visible=false;
+        const freeze=()=>{hp.camera.position.fromArray(v.eye);hp.camera.up.set(0,1,0);hp.camera.fov=v.fov;hp.camera.aspect=4/3;hp.camera.lookAt(...v.target);hp.camera.rotateZ(v.roll||0);hp.camera.updateProjectionMatrix();hp.camera.updateMatrixWorld(true);};
+        hp.hooks.on('camera',freeze);freeze();
+      },pose);
+      await game.pg.waitForTimeout(1500);
+      const row=await game.pg.evaluate(async pose=>{
+        const hp=window.__hp,T=await import('/lib/three.module.js');
+        const {default:stadium}=await import('/js/lm/svd_lachtray.js'),{makeCtx,TARGETS}=await import('/js/lm/index.js'),{groundHeightNoDeck}=await import('/js/terrain.js');
+        const {projectedVisibility,renderedWorldFrame}=await import('/tools/qa/ltstadext/visibility.mjs');
+        const subject=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:{lmMasses:[],facadeMats:[]},LAND_H:2,groundHeightNoDeck},null);
+        subject.info=stadium.build(subject.k);
+        const atlasDigest=async()=>{
+          const maps=new Set();hp.scene.traverse(o=>{if(o.name.startsWith('lmp_svd_lachtray')&&/stadium_rail/.test(o.name)&&o.material?.map)maps.add(o.material.map);});
+          return Promise.all([...maps].map(async map=>{const c=document.createElement('canvas');c.width=map.image.width;c.height=map.image.height;const g=c.getContext('2d');g.drawImage(map.image,0,0);const hash=await crypto.subtle.digest('SHA-256',g.getImageData(0,0,c.width,c.height).data);return [...new Uint8Array(hash)].map(n=>n.toString(16).padStart(2,'0')).join('');}));
+        };
+        const before=await atlasDigest();
+        const measure=()=>projectedVisibility({THREE:T,renderer:hp.renderer,scene:hp.scene,camera:hp.camera,subject,ties:pose.ties,frame:(w,h)=>renderedWorldFrame(hp,w,h)});
+        const visible=await measure();
+        const blocker=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:1,depthWrite:false}));
+        const direction=new T.Vector3();hp.camera.getWorldDirection(direction);
+        blocker.position.copy(hp.camera.position).addScaledVector(direction,1);blocker.quaternion.copy(hp.camera.quaternion);blocker.updateMatrixWorld(true);hp.scene.add(blocker);
+        const blocked=await measure();hp.scene.remove(blocker);blocker.geometry.dispose();blocker.material.dispose();
+        const map=subject.pend.builders[0].custom.get('stadium_rail').m.map;
+        const blank=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);blank.needsUpdate=true;
+        subject.pend.builders[0].custom.get('stadium_rail').m.map=blank;
+        let erased;try{erased=await measure();}finally{subject.pend.builders[0].custom.get('stadium_rail').m.map=map;blank.dispose();}
+        const restored=await measure();
+        const after=await atlasDigest();
+        return {visible,blocked,erased,restored,atlasUnchanged:JSON.stringify(before)===JSON.stringify(after),actualTier:hp.tier,gpu:hp.gpu,position:hp.camera.position.toArray(),cameraMatrix:hp.camera.matrixWorld.toArray()};
+      },pose);
+      if(out){fs.mkdirSync(out,{recursive:true});await game.pg.waitForTimeout(100);await game.pg.screenshot({path:path.join(out,'gate-T'+tier+'.png')});}
+      rows.push({tier,backend:native?'native':'swiftshader',...row,errors:[...game.errors]});
+      await game.close();game=null;
+    }
+    return rows;
+  }finally{await game?.close();await host?.close();}
+}
+
 export async function captureRun(options={}) {
   const root = path.resolve(options.root||arg('root', REPO)), out = path.resolve(arg('out', '/Users/macstudio/hp-world-work/jobs-out/LTSTADEXT'));
   const label = options.label||arg('label','final'), tier = +(options.tier??arg('tier','3'));
@@ -243,13 +301,18 @@ export async function captureRun(options={}) {
         pose();
       },view);
       await game.pg.waitForTimeout(2000);
-      const metadata = await game.pg.evaluate(view => {
+      const metadata = await game.pg.evaluate(async view => {
         const hp=window.__hp,meshes=[],materialStates=[];
         hp.scene.traverse(o=>{if(o.name?.startsWith('lmp_svd_lachtray')||o.name?.startsWith('dl_svd_')){meshes.push({name:o.name,type:o.type});if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])materialStates.push({mesh:o.name,depthWrite:m.depthWrite,transparent:m.transparent,emissive:m.emissive?.getHex(),emissiveIntensity:m.emissiveIntensity});}});
         const T=hp.camera.position.constructor,photoTies=(view.ties||[]).map(t=>{const p=new T(...t.world).project(hp.camera);return {id:t.id,errorDiagonal:Math.hypot(((p.x+1)/2-t.photo[0])*4,((1-p.y)/2-t.photo[1])*3)/5};});
-        return {tier:hp.tier,gpu:hp.gpu,position:hp.camera.position.toArray(),fov:hp.camera.fov,cameraMatrix:hp.camera.matrixWorld.toArray(),photoTies,publication:hp.world.lmProc.built.svd_lachtray,meshes,materialStates,
+        const THREE=await import('/lib/three.module.js'),{default:stadium}=await import('/js/lm/svd_lachtray.js'),{makeCtx,TARGETS}=await import('/js/lm/index.js'),{groundHeightNoDeck}=await import('/js/terrain.js');
+        const {projectedVisibility,renderedWorldFrame}=await import('/tools/qa/ltstadext/visibility.mjs');
+        const subject=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:{lmMasses:[],facadeMats:[]},LAND_H:2,groundHeightNoDeck},null);subject.info=stadium.build(subject.k);
+        const visibility=await projectedVisibility({THREE,renderer:hp.renderer,scene:hp.scene,camera:hp.camera,subject,ties:view.ties,frame:(w,h)=>renderedWorldFrame(hp,w,h)});
+        return {tier:hp.tier,gpu:hp.gpu,position:hp.camera.position.toArray(),fov:hp.camera.fov,cameraMatrix:hp.camera.matrixWorld.toArray(),photoTies,visibility,publication:hp.world.lmProc.built.svd_lachtray,meshes,materialStates,
           publicationState:{complete:hp.world.lmProc.complete,fallback:hp.world.lmProc.fallback,cache:hp.world.lmProc.cache,pending:hp.world.lmProc.pending,error:hp.world.lmProc.error},nightMaterials:hp.world.facadeMats.filter(m=>[0x585858,0x36414d,0xbec4cc,0xe0efff].includes(m.emissive?.getHex())).map(m=>({emissive:m.emissive.getHex(),intensity:m.emissiveIntensity})),render:hp.gfx.stats.sample(),memory:{...hp.renderer.info.memory},programKeys:hp.renderer.info.programs.map(p=>p.cacheKey)};
       },view);
+      await game.pg.waitForTimeout(100);
       await game.pg.screenshot({path:path.join(target,view.id+'.png')});
       if (options.perf||argv.includes('--perf')) metadata.perf = await game.pg.evaluate(async ({warmMs,sampleMs}) => {
         const hp=window.__hp,stats=hp.gfx.stats;
@@ -278,6 +341,11 @@ if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta
     const result=await rasterAudit(path.resolve(arg('root',REPO)),{native:argv.includes('--gpu')});
     if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(result,null,2)+'\n');
     console.log('LTSTADEXT_RASTER '+JSON.stringify(result));
+  } else if(argv.includes('--gate')){
+    const rows=await gateVisibilityAudit(path.resolve(arg('root',REPO)),{native:argv.includes('--gpu'),out:arg('out',null)});
+    if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(rows,null,2)+'\n');
+    console.log('LTSTADEXTG2_GATE '+JSON.stringify(rows));
+    if(rows.some(r=>!r.visible.pass||r.visible.visibleTieCount<4||r.blocked.pass||r.erased.pass||!r.restored.pass||!r.atlasUnchanged))process.exitCode=1;
   } else if(argv.includes('--worker')){
     const rows=await workerAudit(path.resolve(arg('root',REPO)),{native:argv.includes('--gpu')});
     if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(rows,null,2)+'\n');

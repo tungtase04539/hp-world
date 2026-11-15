@@ -1,237 +1,204 @@
-# LTSTADEXTFU — Lạch Tray exterior follow-up
+# LTSTADEXTG2 — Lạch Tray exterior remaining photo-match and test items
 
-The follow-up is **NO-GO for photo acceptance**. Geometry, collision census, material and browser changes are committed, but all twenty view/tier photo totals remain below A5. The camera chronology also falls short of the strict requirement: V6 needed correction after an initial render. Numerical tie residuals alone do not certify visible photo features.
+**NO-GO for A5 photo acceptance.** The visible V1 sign gate and scoped physical corridor pass. Modelling improvements and the permitted T1 contact waiver are committed. All 20 photo totals remain below 16/20, and only 2/20 view/tier pairs have four visible ties within 5% diagonal.
 
-Pinned BASE: `61a4a13e2a86259d29fbca98566e9e4ee669c5a2`. Source commit: `a48657228` on `mac/LTSTADEXTFU`. Evidence directory, abbreviated **E** below: `/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTFU`. The report is copied identically to `docs/LTSTADEXT_REPORT.md` and `E/LTSTADEXTFU_REPORT.md`.
+Pinned BASE: `cbf39e900582c63458ea491374e6159381e5a371`. Branch: `mac/LTSTADEXTG2`. Worktree: `/Users/macstudio/hp-world-work/macq/wt/LTSTADEXTG2`. Evidence **E**: `/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2`. The stale local noibo ref was not used. All four file-content preconditions held at dispatch. CLAUDE.md, relevant KNOWLEDGE entries and the supplied PHOTOREF README were read. The ten owner-supplied aiclean photos were private MAC_ATTACH references; the README notes that small edited details can differ from originals, so dimensions/colours remain estimates.
 
-## Inputs and scope
+## Required items
 
-Read `CLAUDE.md` and the relevant `KNOWLEDGE.md` instructions. The preconditions hold: `exteriorPlan` and `buildLachTrayExterior` exist, `lachtray_materials.js` exists, the checker retains `svd_lachtray:81`, and the prior report ended NO-GO. The two named original spec files, `phaseD/jobs/LTSTADEXT.md` and `APPROACH_LTSTADEXT.md`, were absent from this checkout and supplied attachment paths; their locations/text were requested without a response. Implementation follows the explicit follow-up requirements and preserves the prior task's contracts/evidence. No missing prerequisite record is invented.
-
-The supplied PHOTOREF README and all ten MAC_ATTACH photos were read/viewed as private references. No photo texture or GLB is committed. Production edits are limited to the three stadium files; tests, survey and QA tools stay in the LTSTADEXT write set except the single authorized fixture seed adjustment documented below. No registry, world, landmark index, NX142 or KNOWLEDGE edit. Activities tabs, Board API v1, and fishing/kite split are untouched. `E/protected-scope.json` records byte equality against the pinned base for the protected files.
-
-No push, deployment, release, server restart, install, external download, sudo, child agent or manual credential/auth-home access was performed. Servers used by our QA allocate ephemeral ports and are closed by their owners. All long commands have explicit limits through `E/run.py`; the selector limit is 7,200 seconds. Timing is not used as an acceptance gate or a performance claim.
-
-## Review tasks
-
-| Task | Result | Evidence and practical limit |
+| Item | Result | Delivered result and remaining limitation |
 |---|---|---|
-| 1. Photo ties, frozen cameras and A5 match | **FAIL** | Same-camera BASE/final captures at both tiers, numeric ties and scores are saved. All 20 totals are 6–12/20, below 16 with every axis at least 3. V6 was corrected after first rendering; several projected anchors remain occluded. See camera/photo sections. |
-| 2. Walkability and blocker attribution | **PASS for added-geometry scope; absolute routes FAIL** | Both tiers have identical BASE/final blocked samples and pushes: 39 body /55 clearance overall. Traces attribute them to retained parked-car circles or unchanged fabric, with no gate pier/leaf push. `route-comparison.json`, `retained-fabric-attribution.json`, both live-world audits. |
-| 3. Whole-world removal counter | **PASS** | Found five missing records translated by cellsink. Exact alternate coordinates now remove 3 objects /10 colliders live at T1/T3, remaining 0; seeded fixtures remain 3/10. `legacy-removal-proof.json` and live-world census. |
-| 4. Exhaustive foot/contact and seat sweep | **FAIL absolute contact; sweep delivered** | All 14,244 slots/tier, 28,488 feet and 28,488 standing/seated pose envelopes/tier checked. Exterior/rib body clips 150→0. T3 mesh foot misses 0; T1 has the identical 2,352 inherited misses as BASE. This is an exhaustive slot/proxy sweep, not rendered-avatar asset certification. `foot-seats-T*.json`, `base-foot-seats-T*.json`. |
-| 5. Two real-browser tests on final tree | **PASS** | Real Playwright raster and module-worker/IndexedDB tests pass at T1/T3 in both plain Node and preloaded runs: 24/24 each, zero page errors in isolated tests. TAP saved in `acceptance-plain-final.tap` and `acceptance-preload-final.tap`. |
-| 6. Minimal prior oracle change / lesson ownership | **PASS** | Existing predecessor 2→4 /6→10 /8→12 assertions are retained unchanged. This job adjusts only the original ten-record seed, one line. KNOWLEDGE remains byte-identical; NQOE/orchestrator retains ownership of the requested lesson note. |
-| 7. Facade palette and storeys | **PASS for local art/geometry gates** | Wall `0xe8e2d8`, recess `0xe0714a`; three physical floor lines per bay in existing buckets. Tests reject dark constants/missing slabs. Raw ledger unchanged. Overall V3 photo match still FAIL. |
-| 8. Gate ratio, truss and piers | **PASS for specified local checks** | V1 projected panel/arch ratio 0.577759 T1 /0.577443 T3, required ≥0.4. `checkGateSignRatio` in `tools/qa/ltstadext/run.mjs` throws below the threshold. Truss `0xf4f2eb`, piers `0xb8b4aa`. V1 remains heavily occluded by retained trees. |
-| 9. Ten supports, depth and net ordering | **PASS for geometry/material checks** | All ten V supports reach y=16.25 m, with identical normalized physical silhouettes. Opaque support faces write depth; net/atlas does not. The real V3 draw sequence ends with the net/atlas at both tiers. Curved soffit photo fidelity remains incomplete. |
-| 10. Night strips | **PASS for local gate** | Underside strips stop before each support. Only the soffit atlas patch emits, fixed intensity 0.55 through global-clock simulation and worker/cache hydration. Eight old vertical posts now use non-emissive flat material. Final V3/V5 night captures inspected at both tiers. |
+| 1. A5 photo match and four visible ties in every view | **FAIL** | Facade/soffit, upper fascia, dugout seats, lobby door and portal detail improved; final A5 totals are 6–12/20. Only V1 meets the four-visible-tie gate at each tier. |
+| 2. Walkability | **PASS for the permitted route-clear corridor alternative; absolute entry FAIL** | Both tiers have a physically clear portico, continuous authored floor and 0.673432 m minimum extra clearance. Retained parked-car entry obstructions reproduce on BASE. Suppression census and 3/10 fixtures are unchanged. |
+| 3. T1 contact | **PASS for the expressly permitted documented waiver; absolute contact FAIL** | Independent BASE/final sweeps retain exactly 2,352 T1 misses, signature a106aa14. T3 has zero misses. Raw tris stay exactly 3,577/14,899 and all protected descriptors remain identical. |
+| 4. Visible V1 sign test | **PASS** | Frozen V1 visible ink: T1 375/430 (87.21%); T3 333/396 (84.09%); four strict visible ties per tier. Real foreground-blocker and erased-glyph-mask controls fail. |
+| 5. Protected KNOWLEDGE lesson | **PASS** | KNOWLEDGE.md is byte-identical to pinned BASE. No out-of-scope oracle, registry, index, world, NX142 or kit change. |
 
-## Deterministic geometry and material budgets
+## Commits and scope
 
-| Measurement | BASE T1 | Final T1 | BASE T3 | Final T3 |
-|---|---:|---:|---:|---:|
-| Raw stadium triangles | 3577 | 3577 | 14899 | 14899 |
-| Hard triangle cap | 3647 | 3647 | 15535 | 15535 |
-| Builder calls | 5 | 5 | 5 | 5 |
-| Actual isolated final WebGL calls | — | 5 | — | 5 |
-| All-landmark triangles | 128716 | 128716 | 296771 | 296771 |
-| All-landmark cap | 130000 | 130000 | 300000 | 300000 |
+The ordered checkpoints were committed as requested: `44b38a96d` V1 visibility/cameras; `521e255c3` photo modelling; `5ec3188e9` corridor; `4199c2401` T1 waiver. Follow-up checks are `c070333ce` strict tie visibility, `3bcfdf5c7` grounded guard posts and `2d3e33855` minimum visible-ink pixels; `0dd6bddca` fixes witnesses through transparent draws.
 
-`lm-final.json`, `lm-base.json`, `lm-all-base.json` and `lm-all-final.json` pass. Margin remains 81 m; measured maximum 79.35 m. No NaNs, bad normals, far vertices, padding or degenerate budget fillers. The original track polygon corners are retained; redundant collinear splits and hidden faces fund the extra floor slabs and sixteen 0.2 m stair risers. T1 and T3 share the physical stair form. The retained terrace, seat, zone and camera-slab descriptors keep their pinned 1e-6 hash; no descriptor hash or NX142 expectation is repinned.
+Production changes are confined to `js/lm/lachtray_exterior.js` and `js/lm/lachtray_materials.js`. The remaining owned changes are the existing LTSTADEXT survey, geometry/integration tests, QA audit/runner, new QA visibility helper and this report. No GLB or photo texture is committed. No push, deploy, release, restart, install, fetch, sudo, credentials or child agents were used.
 
-The portico is recessed to a 2.4 m corridor with inner glazing. The lobby gains a floor, ceiling and enclosing faces; the backing wall moves behind glazing. These are visual recesses within frozen collision/terrace contracts, not certification of a newly traversable interior. Exposed roof ribs sit below the opaque soffit and are thicker salmon members. Palette/strips reuse existing Builder materials. No extra frame callback, draw bucket, runtime light or vegetation is introduced.
+## Cameras, native frames and visible correspondences
 
-The full-world main-call count matches BASE in all twenty camera/tier pairs. Visible triangles differ by 0 or −12; memory and program counts differ between settled world captures. These dynamic full-world readings are retained in `deterministic-scene-comparison.json`, without claiming performance or program-count parity. Only the exact stadium ledger and real isolated five-call gate are acceptance claims.
+All ten G2 poses were frozen at **2026-11-14T22:46:02.476Z**, before this job's production edits. At freeze, all three production source hashes equal pinned BASE. The immutable camera JSON SHA-256 is `16318594c9f082cc4aef9b648b7d8d6d4f6dbc6cb10a90286adf584f3ea947e9`. Historical predecessor calibration remains in the fixture. V6 now stands on an actual W aisle tread at deck +1.65 m. This establishes this job's chronology; it does not rewrite the predecessor's post-render V6 change.
 
-## Camera ties and photo review
+V1 uses the explicitly allowed re-derived curb pose, without a vegetation/suppression change. It is oblique and remains a poor photo composition. On the inherited BASE camera, the new visibility regression fails on actual sign occlusion (119/566 T1 ink pixels, 21.02%). The same new G2 camera also passes on BASE geometry: this is a camera correction, not a claimed geometry-only sign fix. The separate corridor regression fails on actual BASE geometry at both tiers.
 
-`cameras.json`, `camera-freeze.json` and `tests/fixtures/ltstadext/survey.json` retain metre anchors, manually picked normalized photo pixels, eye/target/FOV/roll, fit residuals, seed and correction history. The first and second freezes are preserved separately. V5 is now under the portico, V9 in the lobby recess, V8 puts the gate on the right screen side, and V7 uses a close dugout view. V6 is at `[732.9375650723741, 6.45, 701.8392004167981]`, exactly the production E tread plus 1.65 m.
+The canonical `colour-base-T1/T3` and `colour-final-T1/T3` captures contain 40 real-GPU screenshots. [review-integrity.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/review-integrity.json) proves exact BASE/final camera matrices, poses, FOV, source hashes at capture start/end and current source equality. Every renderer is `ANGLE Metal Renderer: Apple M5 Ultra` through the shared gpulock. Earlier exploratory capture folders are superseded.
 
-The first fit was frozen before edits, but V6 initially landed below the W terrace. Its E-stand OSM ties and eye were corrected after a first comparison, before final refinement. `frozenBeforeModel:false` is intentional and truthful. This sequence does **not** meet the strict all-views-before-modelling instruction.
+Exactly four comparison sheets are supplied. Each shows the private owner reference, pinned BASE at the frozen G2 camera, and final at that same camera. Markers show the surveyed tie positions; green means the strict visibility/error gate passes. The V1 BASE cell includes the inherited-camera inset. Headless Chrome only composed existing PNGs into sheets; it did not render the 3D evidence.
 
-The final renderer independently recomputes residuals from the actual camera matrices. Both tiers have the following numeric results; every listed anchor is within 5% of the 1600×1200 diagonal:
+- [T1, V1–V5](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/comparison-T1-V1-5.png)
+- [T1, V6–V10](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/comparison-T1-V6-10.png)
+- [T3, V1–V5](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/comparison-T3-V1-5.png)
+- [T3, V6–V10](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/comparison-T3-V6-10.png)
 
-| View | Anchors within 5% /all | Maximum residual, % diagonal |
-|---|---:|---:|
-| V1 | 5/5 | 3.8416 |
-| V2 | 5/5 | 3.8217 |
-| V3 | 5/5 | 3.7330 |
-| V4 | 4/4 | 0.2492 |
-| V5 | 4/4 | 2.0130 |
-| V6 | 5/5 | 2.7657 |
-| V7 | 4/4 | 0.5899 |
-| V8 | 5/5 | 3.7074 |
-| V9 | 4/4 | 4.2191 |
-| V10 | 4/4 | 1.6736 |
+Tie visibility uses a 0.12 m witness at the surveyed feature surface, rendered in two colours through the actual opaque and transparent draw passes. Counted pixels must show ≥128 red/green contribution in both colour directions, and at least 50% of the projected witness plus four pixels must survive at 1600×1200. Materials keep their production depth-write and alpha state. Only visible witnesses with error ≤5% diagonal count. The final rows below report each tier separately; the full coordinates, photo coordinates, projections, errors and pixel counts are retained in `cameras.json` and [visible-ties.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/visible-ties.json).
 
+| View | T1 BASE→final visible / surveyed | T3 BASE→final visible / surveyed | Largest counted final error T1 /T3 | Four-tie result T1 /T3 |
+|---|---|---|---|---|
+| V1 | 4→4/13 | 4→4/13 | 4.5210% / 4.5210% | PASS / PASS |
+| V2 | 2→2/5 | 2→2/5 | 3.9967% / 3.9967% | FAIL / FAIL |
+| V3 | 1→1/5 | 1→1/5 | 3.4541% / 3.4541% | FAIL / FAIL |
+| V4 | 1→1/4 | 1→1/4 | 2.4463% / 2.4463% | FAIL / FAIL |
+| V5 | 0→0/4 | 0→0/4 | — / — | FAIL / FAIL |
+| V6 | 0→0/5 | 0→0/5 | — / — | FAIL / FAIL |
+| V7 | 3→3/4 | 3→3/4 | 0.5437% / 0.5437% | FAIL / FAIL |
+| V8 | 0→0/5 | 0→0/5 | — / — | FAIL / FAIL |
+| V9 | 2→3/4 | 2→2/4 | 4.0894% / 4.0894% | FAIL / FAIL |
+| V10 | 0→0/4 | 0→0/4 | — / — | FAIL / FAIL |
 
-This is projected survey agreement, not proof of four *visible* photo-feature correspondences. Gate/tree occlusion, foreground neighbours and incomplete massing remain visible failures. Canonical raw day PNGs and `capture.json` are in `E/verified/base-T1`, `base-T3`, `final-T1`, `final-T3`; `final-capture-integrity.json` verifies all current production hashes at capture start/end and identical BASE/final camera matrices. Private comparison sheets are in `E/verified/sheets`; canonical raw final images supersede the sheet generation's minor final roof-post material refinement. Final night V3/V5 evidence is in `E/verified-night-retry/night-final-T1` and `night-final-T3`, also hash-verified. Real renderer: `ANGLE Metal Renderer: Apple M5 Ultra`, acquired through the shared gpulock.
+The earlier freeze document contains the original looser witness evaluation. The camera bytes remain immutable; final counts above were recomputed with the stricter 50%/four-pixel rule and actual colour contribution through transparent surfaces. The old depth-only count incorrectly admitted V7/V9 witnesses hidden by non-depth-writing materials; those passes are withdrawn. The non-depth-writing opaque blocker leaves four false-positive ties with the prior helper and zero with the final helper (`colour-vs-depth-negative.json`). No hidden projection is counted as a successful correspondence.
 
-Internal candid scores follow the prior review's layout /scale /colour /silhouette axes, each /5. BASE is rescored from the same corrected cameras as final, so totals should not be compared directly with the prior job's different frozen poses. These are not owner acceptance. All final axes are ≥ their same-camera BASE values; every total still FAILS the ≥16/20 plus each-axis ≥3 gate.
+## A5 scores and remaining geometry gaps
 
-| View | Tier | BASE L/S/C/H | Final L/S/C/H | Total B→F | Result |
-|---|---:|---|---|---|---|
-| V1 | T1 | 1/2/2/1 | 1/2/2/1 | 6→6 | FAIL |
-| V2 | T1 | 1/2/2/1 | 1/2/3/1 | 6→7 | FAIL |
-| V3 | T1 | 2/2/2/2 | 2/2/3/2 | 8→9 | FAIL |
-| V4 | T1 | 3/2/2/2 | 3/2/3/2 | 9→10 | FAIL |
-| V5 | T1 | 3/2/2/3 | 3/3/3/3 | 10→12 | FAIL |
-| V6 | T1 | 2/3/3/2 | 2/3/3/2 | 10→10 | FAIL |
-| V7 | T1 | 3/3/2/2 | 3/4/3/2 | 10→12 | FAIL |
-| V8 | T1 | 3/2/2/1 | 3/2/2/1 | 8→8 | FAIL |
-| V9 | T1 | 2/2/2/1 | 3/3/3/2 | 7→11 | FAIL |
-| V10 | T1 | 2/2/2/1 | 2/2/3/2 | 7→9 | FAIL |
-| V1 | T3 | 1/2/2/1 | 1/2/2/1 | 6→6 | FAIL |
-| V2 | T3 | 1/2/2/1 | 1/2/3/1 | 6→7 | FAIL |
-| V3 | T3 | 2/2/2/2 | 2/2/4/3 | 8→11 | FAIL |
-| V4 | T3 | 3/2/2/2 | 3/2/3/3 | 9→11 | FAIL |
-| V5 | T3 | 3/2/2/3 | 3/3/3/3 | 10→12 | FAIL |
-| V6 | T3 | 2/3/3/2 | 2/3/3/2 | 10→10 | FAIL |
-| V7 | T3 | 3/3/2/2 | 3/4/3/2 | 10→12 | FAIL |
-| V8 | T3 | 3/2/2/1 | 3/2/2/1 | 8→8 | FAIL |
-| V9 | T3 | 2/2/2/1 | 3/3/3/2 | 7→11 | FAIL |
-| V10 | T3 | 2/2/2/1 | 2/2/3/3 | 7→10 | FAIL |
+Scores are candid internal visual review, not owner acceptance. Layout/scale/colour/silhouette are each /5; acceptance requires ≥16/20 and every axis ≥3. BASE is rescored at the same G2 poses as final, so these are not directly comparable with the predecessor's differently framed scores. [photo-scores.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/photo-scores.json) retains all values.
 
+| View | Tier | BASE L/S/C/H | Final L/S/C/H | Total B→F | Visible ties B→F | A5 |
+|---|---|---|---|---|---|---|
+| V1 | T1 | 1/2/2/1 | 1/2/2/1 | 6→6 | 4→4/13 | FAIL |
+| V2 | T1 | 1/2/3/1 | 1/2/3/1 | 7→7 | 2→2/5 | FAIL |
+| V3 | T1 | 2/2/3/2 | 2/2/3/3 | 9→10 | 1→1/5 | FAIL |
+| V4 | T1 | 3/2/3/2 | 3/2/3/2 | 10→10 | 1→1/4 | FAIL |
+| V5 | T1 | 3/2/3/3 | 3/3/3/3 | 11→12 | 0→0/4 | FAIL |
+| V6 | T1 | 2/3/3/2 | 2/3/3/2 | 10→10 | 0→0/5 | FAIL |
+| V7 | T1 | 3/3/3/2 | 3/3/3/3 | 11→12 | 3→3/4 | FAIL |
+| V8 | T1 | 2/2/2/1 | 2/2/2/1 | 7→7 | 0→0/5 | FAIL |
+| V9 | T1 | 2/2/3/1 | 3/2/3/2 | 8→10 | 2→3/4 | FAIL |
+| V10 | T1 | 2/2/3/2 | 2/2/3/2 | 9→9 | 0→0/4 | FAIL |
+| V1 | T3 | 1/2/2/1 | 1/2/2/1 | 6→6 | 4→4/13 | FAIL |
+| V2 | T3 | 1/2/3/1 | 1/2/3/1 | 7→7 | 2→2/5 | FAIL |
+| V3 | T3 | 2/2/4/3 | 2/2/4/3 | 11→11 | 1→1/5 | FAIL |
+| V4 | T3 | 3/2/3/3 | 3/2/3/3 | 11→11 | 1→1/4 | FAIL |
+| V5 | T3 | 3/2/3/3 | 3/3/3/3 | 11→12 | 0→0/4 | FAIL |
+| V6 | T3 | 2/3/3/2 | 2/3/3/2 | 10→10 | 0→0/5 | FAIL |
+| V7 | T3 | 3/3/3/2 | 3/3/3/3 | 11→12 | 3→3/4 | FAIL |
+| V8 | T3 | 2/2/2/1 | 2/2/2/1 | 7→7 | 0→0/5 | FAIL |
+| V9 | T3 | 2/2/3/1 | 3/2/3/2 | 8→10 | 2→2/4 | FAIL |
+| V10 | T3 | 2/2/3/2 | 2/2/3/2 | 9→9 | 0→0/4 | FAIL |
 
-- V1: Gate is framed less tightly, but retained trees hide the name and most of the arch; five projected anchors are occluded. Photo framing is not accepted.
-- V2: Plaza paving colour is closer; foreground mass, billboard/lamp composition and width still differ.
-- V3: Pale wall, salmon recesses and physical storey lines improve the facade. Broad upper mass, open bays, spacing and curved soffit still differ; a retained foreground house hides the right.
-- V4: Supports now reach the roof. Net is rendered last with depthWrite=false, but remains across the court rather than the photograph foreground; lane and neighbouring building composition differ.
-- V5: Eye is now beneath the portico and glazing closes its inner side. Corridor width, column bulk, high ceiling and missing facade depth still differ.
-- V6: Eye stands on the actual E terrace at deck+1.65 m; the foreground parapet/landing and handrail in the photograph are absent and track/pitch proportions differ.
-- V7: Dugout now occupies a large foreground area from a calibrated close eye. It remains a simplified translucent shelter with a block bench instead of individual seats, different ribs and roof/stand silhouette.
-- V8: Gate is on the correct right screen side. Retained parked vehicles and trees hide it; tower, frontage and road composition differ.
-- V9: Eye is in the lobby recess; 16 risers and enclosing floor/ceiling/walls improve the view. Stair framing, white door, side glazing, ceiling fixtures and background still differ.
-- V10: Roof ribs are now visibly below the soffit. Flat fascia/roof shape, portal, stair/seat mass and banner composition still differ.
+- **V1:** sign visibility and four visible ties pass, but the oblique street view does not match the frontal owner photo.
+- **V2:** retained neighbouring frontage dominates the foreground; plaza width, billboard/lamp composition and facade scale remain wrong.
+- **V3:** the facade/portico assembly moves 2.4 m outward, clear of the frozen W solid-below footprint. Hidden V-leg faces fund a six-point T3 curved return and two-segment T1 soffit; upper fascia gains mass. Broad curved soffit, upper bays, spacing and the retained foreground building still prevent a match.
+- **V4:** the net is in the foreground after pre-model calibration and remains the last transparent draw. Court/foreground width, soffit shape and neighbouring mass still differ.
+- **V5:** the shifted assembly improves portico depth and floor placement, but opening proportions and foreground frame still differ; no tie meets the complete visibility/error gate.
+- **V6:** current-job camera chronology and real tread eye height pass. The thin side guard has posts touching actual treads and causes zero seat-body clips. The photographed concrete landing/parapet is still absent; the full landing remains FAIL.
+- **V7:** both shelters now have ten individual bucket-seat backs with original procedural headrest cutouts; T3 also has individual pans. Only three visible ties pass the point gate, so the four-tie view gate fails. Roof/rib, shelter and stand silhouettes remain simplified.
+- **V8:** the re-frozen pose places the gate on the intended screen side, but retained trees/cars still hide it; zero visible ties. Composition remains FAIL.
+- **V9:** a pale framed lobby door is visible at both tiers and the corridor-crossing T3 return wall is removed from the route. Door scale, framing, opening and stair composition still differ and the visible ties remain only three at T1 /two at T3.
+- **V10:** a shallow portal ceiling/side/end recess is present. Roof, support and central portal silhouette remain unlike the reference; zero visible ties.
 
-`photo-scores.json` and `photo-scores.md` retain the complete review. No aggregate score waives an individual view.
+No post-model camera adjustment was used to improve these scores. No absolute all-view photo pass is inferred from the geometry or numeric projection tests.
 
-## Live-world walkability and suppression
+## Scoped walkability and retained route failures
 
-Both pinned BASE and final run the same static production-world capsule probe at radius 0.35 m, additional clearance 0.45 m, 0.25 m route spacing, both T1/T3. A clearance query uses radius 0.8 m. There is no synthetic traffic/NPC keyboard simulation claim.
+The new Node regression slices actual exterior triangles throughout a 1.65 m standing envelope, samples the route every 0.25 m, requires a 0.35 m body radius plus 0.45 m clearance, and checks actual authored floor coverage. It found an old T3 lobby side wall crossing the route even though the polygon-only query was clear; that wall now starts at inward 85.9, behind the inner portico edge.
 
-| Route, each tier | Body BASE→final | Clearance BASE→final | Maximum body push | Attribution |
-|---|---:|---:|---:|---|
-| gate-plaza-portico | 3→3 | 6→6 | 0.214336 m | Two retained parked-car circles, r=0.85, from `js/props.js:1822` |
-| portico-around-to-track | 33→33 | 46→46 | 2.108561 m | Unchanged fabric collision stage near x≈624,z≈644; nearby source polygons RB01 30964/30958 |
-| SE-aisle-0 | 3→3 | 3→3 | 0.555752 m | Unchanged fabric collision stage; nearby polygons RB01 7093/30983 |
-| All other sampled aisles | 0→0 | 0→0 | 0 m | No blocker |
+At local `(188,84.7) → (176,84.7)`, both tiers cover all 50 samples with the authored 2.02 m floor and have **0.673432355 m minimum extra clearance**. Deleting real floor indices or inserting a real mesh wall with no collider both fail the new gate. The current regression run against actual pinned BASE fails both tiers, with 37 missing authored-floor samples and the old T3 wall; see `colour-corridor-base.tap`.
 
-Every blocked sample and push matches BASE, not merely the totals. The two car centres are `(623.3873896344251,740.9584136084802)` and `(625.2986518745083,742.6008132704478)`. Fabric polygon lists are candidates from unchanged source geometry around each traced push, not a claim that every candidate survived claim filtering. No push is attributed to a new gate pier/leaf or stadium solid. The absolute routes remain blocked; unchanged neighbours/props/world files are outside this job's repair scope. Evidence: `base-live-world-audit.json`, `final-live-world-audit.json`, `route-comparison.json`, `retained-fabric-attribution.json`, and `live-audit.mjs`.
+The independent live-world collision resolver reports 0 body /0 clearance pushes for the portico segment at both tiers. It also reports 0/0 on BASE, showing why collider-only parity missed the authored-floor/wall defects. The retained entry `(188,6) → plaza → portico` still has 3 body /6 clearance pushes at both tiers, equal to BASE, with maximum pushes 0.214336/0.664416 m at retained parked-car circles. An alternate attempted entry also fails (7/12) and is retained as a failed attempt. These obstacles are outside the allowed exterior-only repair.
 
-The removal instrumentation records all ten legacy colliders at creation, their original coordinates, their state before the hook, and remaining matches. Five records were translated by cellsink before suppression. Add five exact `(x,z,r)` alternatives while retaining the original ten recipe entries; do not broaden to a radius or group purge. The recipe therefore has 15 alternatives for 10 actual records. Final live removal is **3 objects /10 colliders**, remaining 0 at both tiers. The pinned base already contains the predecessor's gate replacement, so it measures **3/5**, rather than the review's older pre-LTSTADEXT 2/5. Independently seeded original and translated fixtures both prove 3/10 and preserve nearby non-matching colliders. See `legacy-removal-proof.json` for each translation and actual counts.
+The predecessor's absolute 39 body /55 clearance aggregate is historical: its full original route manifest was not present, so this report does not claim that whole aggregate was rerun. The permitted route-clear corridor alternative is demonstrated, while absolute retained entry remains FAIL. Raw evidence: `corridor-geometry-T1.json`, `corridor-geometry-T3.json`, `corridor-world.json` and `corridor-world.log`.
 
-## Exhaustive deterministic contact sweep
+## T1 contact waiver and frozen contracts
 
-For each tier the sweep visits all 14,244 slots: W 5,928; E 4,294; NW 2,020; SE 2,002. Each slot checks two foot samples (0.24 m forward, ±0.07 m lateral), production deck height and real triangle coverage, plus standing/seated torso/head envelopes with radius 0.18 m against every exterior triangle, changed backing/post and exposed roof rib. Counts are 28,488 foot samples and 28,488 poses/tier. It uses no GPU timing and does not certify actual avatar skin/garment assets.
+The task expressly allows a justified waiver. Independent BASE/final sweeps each visit all **14,244 slots, 28,488 foot points and 28,488 standing/seated envelopes per tier**. Both give exactly **2,352 T1 triangle-coverage misses, signature a106aa14**, zero descriptor/deck height error and zero exterior body clips. T3 has zero misses, signature 811c9dc5. Raw T1 evidence retains `pass:false`.
 
-| Result | BASE T1 | Final T1 | BASE T3 | Final T3 |
-|---|---:|---:|---:|---:|
-| Maximum descriptor/deck foot height error | 0 | 0 | 0 | 0 |
-| Triangle foot coverage misses | 2352 | 2352 | 0 | 0 |
-| Exterior/rib pose clips | 150 | 0 | 150 | 0 |
+The misses are inherited NW/SE curved terrace chord coverage, away from this exterior work. A proper repair belongs to coordinated terrace tessellation: adding floor patches would consume the locked triangle ledger and change the bowl surface; moving seat/deck descriptors would violate the frozen contract. This job records the permitted waiver and preserves the raw failure. It does not certify absolute T1 foot contact.
 
-The T1 misses lie in inherited low-tier curved terrace chords and retain the exact BASE sample signature `a106aa14`. `sweep.pass` remains **false** in T1 evidence; the regression asserts base parity rather than silently calling absolute contact green. T3's absolute sweep passes. The low-tier terrace mesh is unchanged in this follow-up; its absolute contact failure remains disclosed. Evidence: `foot-seats-T1.json`, `foot-seats-T3.json`, both `base-foot-seats-T*.json`, `sweep-base.mjs`, and `tools/qa/ltstadext/audit.mjs`.
+[preservation.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/preservation.json) verifies byte equality of kit, registry, index, world, stadium source, stand zones, lm checker, both NX142 tests, KNOWLEDGE and the existing 3/10 fixtures. Actual terrace/seat/zone/camera-slab descriptors and suppression are identical to BASE. The task terrace pin remains `210745fd2d03ddf66e0649936ba91be5a87a1dd042168c7c6608f68f150bc03b`; the combined rounded descriptor pin remains `cac37d24e4554c3651de1ac60df20d586a94b37a75c6c10c308cb8a7b45c9f99`.
 
-## Final-tree tests
+The raw ledger is exactly **3,577 T1 /14,899 T3 triangles**, five material/mesh buckets, 12 polygon solids and independently measured margin **81**. No invalid vertex/normal, degenerate triangle, out-of-footprint addition, new circular collider or exterior body intersection is accepted. Raw contact evidence is `base-contact/foot-seats-T*.json` and `foot-seats-T*.json`.
 
-All commands below are bounded with `python3 E/run.py <seconds>`. Existing selected browser tests are run headless as the host rule requires. No full suite is run.
+## Verification
 
-| Gate | Result / evidence |
-|---|---|
-| Plain Node, owned geometry + integration | 24/24 pass, exit 0; `node --test --test-reporter=tap tests/ltstadext_geometry.test.mjs tests/ltstadext_integration.test.mjs`; `acceptance-plain-final.tap` |
-| Same owned tests with preload | 24/24 pass, exit 0; add `--import ./tests/net/register.mjs`; `acceptance-preload-final.tap` |
-| CPU old/new stadium, artifacts, camera + untouched NX142 | 34/34 pass, exit 0; `acceptance-cpu-final.tap` |
-| New fails-on-base regression | Two expected T1/T3 failures with `LTSTADEXT_ROOT=E/base` and `--test-name-pattern=LTSTADEXTFU`; `fails-on-base-final.tap`. The first assertion fails on the old physical support stopping below y=16.2, not a missing module/helper. |
-| Stadium and all-landmark checks | Exit 0; `lm-final.json`, `lm-base.json`, `lm-all-base.json`, `lm-all-final.json` |
-| Brand grep | Exit 0, content 0 hits; `brand-final.log` |
+- `LTSTADEXT_EVIDENCE=E timeout 900 node --test tests/ltstadext*.test.mjs`: **27/27 pass**; `colour-owned-plain.tap`.
+- Same command with `--import ./tests/net/register.mjs`: **27/27 pass**; `colour-owned-preload.tap`. Both test files self-load register first and dynamically import repo modules afterward.
+- Final owned runs above include the colour-witness implementation and the non-depth-writing blocker assertion. Earlier minimum-ink gate checks and the depth-only witness captures are superseded for visibility counts.
+- The selector's root-test phase preceded the final QA-only colour-witness correction. Both complete owned test files were rerun plain and preloaded after that correction (27/27 each); no production source or dependency changed after the selector's root phase.
+- Native final `--raster --gpu` and `--worker --gpu` pass on Apple Metal: `delivery-raster-native.json` and `delivery-worker-native.json`. Both tiers have five actual draws and the exact raw ledger. Net draws last; cold/warm real worker and IndexedDB publication match, with the original three objects/ten colliders removed. The default functional audit uses SwiftShader and is not cited as GPU evidence.
+- Stadium T1/T3 and all-landmark BASE/final `lm_check` runs pass: `lm-T1.json`, `lm-T3.json`, `lm-all-base.json`, `lm-all-final.json`. The checker and `svd_lachtray:81` stay unchanged.
+- V1 controls use an actual foreground plane and an erased glyph mask; the checker restores material maps, renderer state and its temporary texture resources. The live worker atlas digest is unchanged. A blank/covered nameplate cannot pass on panel ratio alone.
+- `review-integrity.json`, `delivery-validation.json` and `preservation.json` pass. No performance/FPS acceptance claim is made in this job.
 
-The two Playwright cases use a real raster canvas and real module worker/IndexedDB, rather than mocks. They assert eight official letters, red/pink seating, transparent net holes/dugout, five real WebGL calls, final net pass ordering, zero isolated page errors, and matching warm/cold atlas pixels at both tiers. Source and hydrated materials keep `depthWrite:false`, `forceSinglePass:true`, intensity 0.55; the glow mask has no emission outside the soffit patch. The owned tests self-register first and use dynamic repo imports afterward.
+Full-world captures return exit 1 because local assets are missing. All console errors are 404 resource/retry errors; all HTTP errors are 404s, and every failed requested path is absent in both source trees. There are zero non-resource page errors. Counts vary with asynchronous retries; this is recorded as base/env, not an error-free world gate.
 
-Full-world photography is not error-free: day BASE/final console counts are T1 17/19 and T3 11/15; HTTP counts T1 22/24 and T3 16/20. All 23 distinct requested failing asset paths are absent in **both** trees (`asset-error-parity.json`), including avatar, Le Chan, horizon and audio resources. Completed day/night capture commands return exit 1 for those recorded resource errors; their images, camera ties and hash verification are usable evidence, not a passing zero-error gate. These inherited local inputs are recorded as base/env, not attributed to the exterior. The isolated acceptance browsers have zero page errors. No zero-error full-world claim is made.
+| Capture | Tier | Console resource errors | HTTP 404s |
+|---|---|---:|---:|
+| base | T1 | 13 | 18 |
+| final | T1 | 15 | 20 |
+| base | T3 | 15 | 20 |
+| final | T3 | 15 | 20 |
 
 ## Required regression selector
 
-The initial pinned-base diff plan decided FULL because `tests/fixtures/ltstadbfu/hook_probe.mjs` is read by 58 tests (>40). Per the explicit SELECTOR FULL host override, FULL is skipped and the exact per-file dependency/name selections plus the named regressions are used. `select-files.mjs`, `test-select-plan.json`, `per-file-test-selection.json` and `selector-files.txt` retain the derivation. The 679-file manifest expands through test dependencies to 711/1811 selected before native quarantine. Named regressions include `a1_release_guard`, `a10_lm_night`, `a11_lm_budget`, `pages/rel2_release_blockers`, `pages/rg2_release_policy`, stadium tests and NX142.
+The pinned-base JSON plan requested FULL because the LTSTADEXT survey fixture has 68 readers. The task forbids a full suite. The supplied selector's exported graph/reach/name rules were applied per changed file, then unioned with the named landmark/release regressions. 471 explicit files form the fallback manifest; selector expansion chooses 504/1837 files (full=no). The manifest covers all nine changed paths. See `selection.mjs`, `per-file-test-selection.json` and `selector-files.txt`.
 
-After writing this report, the final pinned-base diff plan covers 13 changed files. It still decides FULL (LTSTADa fixture, 59 readers), while the exact per-file fallback remains the same 679-file manifest with **no additional tests**. Evidence: `test-select-final-plan.json`, `final-per-file-test-selection.json`, `final-selection-check.log`.
+After the selected run exited and cleaned its reporters, fresh pinned-base and fallback JSON plans confirmed all nine final changed paths, the same FULL reason, a byte-identical 471-file explicit manifest and exactly the same 504-file expansion. These were plan-only commands. [selector-coverage-final.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/selector-coverage-final.json) records the comparison; `test-select-final-plan.json` and `test-select-final-fallback-plan.json` retain both plans.
 
-```text
-SELECTOR_FULL_SKIPPED tests/fixtures/ltstadbfu/hook_probe.mjs được 58 test dùng (> 40); task forbids full suite; exact per-file dependency/name selections plus named regressions: 679
-```
+`SELECTOR_FULL_SKIPPED`: shared survey fixture exceeds reader threshold; full suite forbidden by task. Ran per-file selections plus named regressions instead. Laptop noibo CI owns the full merge suite.
 
-Executed with the 7,200-second limit:
+The actual run is:
 
-```sh
-node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 61a4a13e2a86259d29fbca98566e9e4ee669c5a2 --files-from /Users/macstudio/hp-world-work/jobs-out/LTSTADEXTFU/selector-files.txt --run
-```
+`timeout 9000 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base cbf39e900582c63458ea491374e6159381e5a371 --files-from E/selector-files.txt --run --test-timeout 1200000`
 
-Final selector line, preserved verbatim (`test-select-run.log`):
+It reported `TEST_SELECT_WAIT 1 slot=1/6` and then ran selected tests, including existing headless browser tests. No full suite was executed.
 
-```text
-TEST_SELECT pass=7997 fail=50 files=710 ms=5921093 skip=30
-```
+`TEST_SELECT pass=4918 fail=29 files=504 ms=5299472 skip=27`
 
-The selector exits nonzero for the recorded files below; owned final-tree gates are independently green.
+The run exited 1. Its 29 failures are classified below; the 27 skips are retained in the selector summary. No `TEST_SELECT_DARWIN_SKIP` line was emitted by this run. [selector-outcome.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/selector-outcome.json) maps every final failed file to its controls and verifies 26 unchanged test/helper/checker files against pinned BASE.
+
+Final selector failed files:
 
 - `server/test/i1a_economy.test.js`
 - `server/test/i1e_internal.test.js`
 - `server/test/nx140_gateway_seq_fuzz.test.js`
 - `tests/a10_lm_night.test.mjs`
-- `tests/gfx_xb2c_health_world_t1.test.mjs`
-- `tests/gfx_xb2c_health_world_t3.test.mjs`
+- `tests/lm/nhaken2g_caps.test.mjs`
 - `tests/net/nx77_traffic_fixture_isolation.test.mjs`
 - `tests/nx20_hermetic_inputs.test.mjs`
 - `tests/nx86_mackit_negative_fixture.test.mjs`
 - `tests/pages/build_pages.test.mjs`
 - `tests/pages/glb_parts.test.mjs`
-- `tests/pages/rg4c_effect_word.test.mjs`
-- `tests/pages/txp2b_rewrites.test.mjs`
+- `tests/pages/rgclean3c_slice.test.mjs`
+- `tests/pages/rgclean3d_slice.test.mjs`
+- `tests/pages/rgclean3g_slice.test.mjs`
 - `tests/v2/i1e_activation.test.mjs`
 - `tests/v2/nx07_migration_scope.test.mjs`
-- `tests/v2/nx08_phone_contract.test.mjs`
 - `tests/v2/nx75_migration_fixture_lifetime.test.mjs`
-- `tests/v2/nx76_phone_fixture_ownership.test.mjs`
-- `tests/world1_ridge_dragons.test.mjs`
 
-`TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is the selector's native /proc detached-fixture quarantine, base/env; Linux CI owns its rerun. Slot waits are accepted, not a NO-GO reason. The required selector still ran existing browser-driven tests headless through the native GPU lease.
+BASE controls (no unrelated assertion repair; unchanged test/helper bytes are also verified in `selector-base-parity.json`):
 
-The following controls run only the selected failing files/cases on the pinned base (archive or detached `E/base-git`, not local noibo). These do not weaken test assertions.
+| Selected failure | Pinned-BASE control and classification |
+|---|---|
+| a10_lm_night exact spire/roseWindow hashes | Identical unrounded arm64 geometry hashes fail on BASE; `base-a10.tap`; **base/env**. |
+| nx20_hermetic_inputs / g5b | Identical transform last-bit differences (e.g. −0.7253087079993067 vs −0.7253087079993069) on BASE; **base/env**. The final Git-aware BASE run has 24 pass /2 fail out of 26 (the g5b child and its parent only), `base-nx20-git-aware.tap`. The retained initial archive-only control additionally failed a Git-census assertion; local object alternates and pinned HEAD remove that control artefact, with a clean tracked-file diff. No fetch or code change was made. |
+| nx86_mackit_negative_fixture, four cases | Identical missing Linux prctl symbol on BASE; same BASE control log; **base/env**. |
+| NX188 native process evidence | Candidate selected run sampled only one owned process despite IPC reporting three. BASE isolated repeats pass four times then fail identically on repeat five; final isolated repeat passes. Retain all outcomes in `nx188-controls.json`, `base-nx188-1..5.tap`, `final-nx188-1.tap` and earlier full-file controls. Existing KNOWLEDGE documents this Darwin ps-sampling flake; **base/env**. |
+| I1e detached-grandchild timeout | BASE reproduces ENOENT scandir /proc and the held-open file runner; `base-i1e.tap`; **base/env**. The bounded BASE control reaches its 120 s outer timeout. The candidate file stayed open beyond its stated 1,200 s limit; only its verified owned subtree was bounded, allowing the remaining selection to continue. `selector-owned-bound.json` records every PID, parent chain and worktree cwd, and `selector-owned-bound-cleanup.json` verifies all four stopped processes are gone. No unrelated process was signalled. |
+| NX07 migration scope, two cases | Both selected target cases fail identically on BASE with NX75 supervisor requires Linux /proc + prctl; `base-nx07-nx75.tap`; **base/env**. |
+| NX75 lifetime, four cases | The same startup-hold, G7 startup, acquisition/fault and detached-owner assertions fail on BASE. The final paired BASE control has 3 pass /6 fail across NX07/NX75, with identical preinstalled server dependencies; `base-nx07-nx75.tap`; **base/env**. |
+| Pages build/deploy guard and GLB-parts, three cases | The same current-source UiText diagnostics fail the two build/deploy-guard cases and the GLB-parts build case on BASE. The deploy-guard case uses stubbed dry-run/auth refusal, with no real authentication or deployment. `base-pages-controls.tap` reproduces all three; **base/oracle**. No protected text checker or unrelated source was edited. |
+| RGCLEAN3c/d/g, four cases | BASE reproduces the same residual-multiset assertions (28 versus 36) and stale historical CIFIX93 baseline-path assertion. Combined with the three pages cases, the BASE control has 60 pass /7 fail out of 67; `base-pages-controls.tap`; **base/oracle**. |
+| NHAKEN2G caps, two cases | BASE reproduces the exact ledger values 296,978 versus 298,930 at T3 and 128,834 versus 129,970 at T1; `base-nhaken2g.tap`; **base/oracle**. SVD raw triangle counts remain unchanged. |
+| Server I1a durable reopen | BASE reproduces ENOENT mkdtemp `/work/i1a-restart-XXXXXX`; `base-i1a.tap`; **base/env**. No host `/work` directory was created. |
+| Server I1e startup-timeout cleanup | BASE reproduces ENOENT opening Linux `/proc/self/task/<pid>/children` before startup; `base-i1e-server.tap`; **base/env**. |
+| Server NX140 gateway sequence fuzz, three cases | BASE reproduces both failed minimized-replay verifications and the clean-run `child-rss-ceiling` / `resource-baseline` failure. `base-nx140.tap` and the repeat with raw evidence confined to E, `base-nx140-evidence.tap`; **base/env**. No gateway/test/memory-cap source was changed. |
 
-| Files/cases | Pinned-base control | Classification |
-|---|---|---|
-| `a10_lm_night`, `gfx_xb2c_health_world_t1`, `gfx_xb2c_health_world_t3` | 5 pass /3 fail; `base-selected-controls.tap` | Same native helper vertex hash /missing-world-asset cache failures: base/env. |
-| `net/nx77_traffic_fixture_isolation`, `nx20_hermetic_inputs`, `nx86_mackit_negative_fixture`, `world1_ridge_dragons` | 31 pass /8 fail including nested g5b; `base-native-controls.tap` | Same native process sampling assertion, 2e-16 float result, unavailable Linux prctl fixture and unchanged Chua helper hash: base/env. The NX188 process sampling case is intermittent and failed on both trees. |
-| `v2/nx07_migration_scope`, `v2/nx08_phone_contract`, `v2/nx75_migration_fixture_lifetime`, `v2/nx76_phone_fixture_ownership` | 3 pass /18 fail; `base-v2-controls.tap` | Same unsupported darwin /Linux /proc/subreaper paths: base/env. |
-| `v2/i1e_activation` timeout cleanup case | 0 pass /1 fail; `base-i1e-control.tap` | Same `ENOENT: scandir /proc`: base/env. |
-| `server/test/i1a_economy`, `server/test/i1e_internal`, `server/test/nx140_gateway_seq_fuzz` selected cases | 0 pass /5 fail; corrected `base-server-controls.tap` | Base/env: missing `/work`, missing `/proc`, NX140 minimized-replay verification and `child-rss-ceiling` failures reproduced on pinned base at the same assertions (`server-control-comparison.json`). Initial control setup omitted the evidence parent directory; that separate attempt is preserved as `base-server-controls-setup-error.tap` and is not counted as baseline proof. |
-| `pages/build_pages`, `pages/glb_parts` selected failed cases | Three identical failures; `base-pages-controls.tap`, `base-pages-comparison.json` | Same 44 existing release-plan findings in the same order, including the sampler-budget asset omitted from the release plan; dry-run stub exit follows the same refusal. Base/inherited, not exterior source findings. No deployment or real login is attempted. |
-| `pages/rg4c_effect_word`, `pages/txp2b_rewrites` | All 14 selected cases pass on base in `base-pages-controls.tap` | Initial final selector clone hit its existing 30s timeout; subsequent cases inherited the partial fixture directory. Full final-tree serial rerun passes 22/22, so this transient is resolved without an edit. |
-
-Final serial rerun: **22 pass /0 fail**, `final-pages-clone-retry.tap`.
-
-All 19 failed files are accounted for: 17 baseline files reproduce the 38 inherited/base-env failed subtests; the other 12 failed subtests belong to the two fixture-clone files whose final serial rerun passes 22/22. The raw selector result is retained rather than rewritten as green. No owned final-tree geometry/integration test fails.
-
-Native quarantine/Linux fixture failures are left for laptop Linux CI as instructed. Release findings already present in both trees remain inherited issues; no text classifier, release builder or unrelated source file is edited to hide them. Raw selector failures remain in the report even when the targeted final rerun passes.
-
-
-One existing I1e `/proc` test left its own two timer fixtures alive after failing. Cleanup signals were limited to recorded live descendants of this session's selector/control shell, with current PID ancestry, start identity and cwd inside this worktree/E checked immediately before each SIGTERM. No name/port/group kill or other job was signalled. Evidence: `selector-owned-process-tree.json`, `owned-fixture-cleanup.json`, `base-i1e-owned-tree.json`, `base-i1e-owned-cleanup.json`. A redundant night capture was allowed to finish normally once Chrome descendants existed. Interrupted earlier capture attempts and limits remain in command logs, not counted as successful evidence.
+All 29 failures across 16 failed files have matching pinned-BASE controls; [selector-control-map.json](/Users/macstudio/hp-world-work/jobs-out/LTSTADEXTG2/selector-control-map.json). The delivery NO-GO is caused by A5/visible-photo correspondences, not an inherited Mac environment failure.
 
 ## Test oracles updated
 
-Owner decision cited: this task's item 3 requires **keep fixtures at 3/10**, item 6 requires the BFU fixture change remain minimal, and the owner's 2026-11-14 **TEST ORACLES OUTSIDE WRITE_SET** rule permits a minimal test update that otherwise pins the superseded behaviour.
-
-- `tests/fixtures/ltstadbfu/hook_probe.mjs:55`: before `colliders=mod.suppress.circles.map(([x,z,r])=>({x,z,r}))`; after `colliders=mod.suppress.circles.slice(0,10).map(([x,z,r])=>({x,z,r}))`. The fixture continues to seed the original ten actual records, not all fifteen alternative coordinate recipes. No assertion is deleted or weakened; duplicate-fixture objects=4, colliders=10, solids=12 remain unchanged from the pinned base. This is the **only** outside-write-set edit in this job.
-
-The historical predecessor assertions at lines 63, 74 and 78 (gate off/absent retention; 2→4 objects; 6→10 colliders; 8→12 solids) are already in the pinned base and are retained, not edited again. The owned LTSTADa translated fixture separately verifies 3/10 actual records with near misses preserved. KNOWLEDGE remains unchanged because item 6 assigns the lesson note to NQOE/orchestrator.
+None outside WRITE_SET. Existing owned LTSTADEXT tests gain visibility and physical-corridor assertions; protected 3/10 fixtures and the KNOWLEDGE test-oracle lesson remain unchanged.
 
 ## Incidental
 
-None. No registry, index, census/count/snapshot fixture, world or NX142 change. The only outside-write-set line is explicitly documented above. No committed photos, GLBs, generated evidence or runtime cache files.
+None. No census/registry/count/snapshot fixture outside WRITE_SET was edited.
 
-## Remaining acceptance work
+## Handoff
 
-A5 still needs visible photo-feature correspondence and facade/foreground massing improvements, particularly the gate/tree composition, V3 curved soffit and upper bay mass, V4 foreground net, V6 terrace landing, V7 individual dugout seats, V9 lobby/door framing and V10 roof/portal silhouette. The V6 post-render camera correction also prevents certification of the strict initial-freeze chronology. The inherited T1 foot-coverage gaps and retained route obstacles are fully measured and remain disclosed. These findings are not waived by passing deterministic or browser tests.
+V1 visibility, scoped corridor, exact budgets/descriptors, native publication and the documented T1 waiver are delivered. A5 still needs all-view visible feature correspondences and major facade/foreground/landing/roof silhouette work. Absolute retained street entry and T1 contact remain disclosed failures. Those results are not overridden by passing technical tests.
 
-STATUS: NO-GO: A5 photo match and strict pre-model camera freeze remain unmet; inherited T1 contact gaps and route blockers are documented.
+STATUS: NO-GO: A5 photo match and four visible ties in every view remain unmet
