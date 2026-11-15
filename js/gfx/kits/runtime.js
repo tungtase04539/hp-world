@@ -70,7 +70,7 @@ export function kitsLegacyVertex(buffer){
  values[buffer.n]=buffer.kitBuilding||0;
 }
 export function kitsLegacyGeometry(buffer,g){
- const s=session,values=s?.legacyBuffers.get(buffer);if(!values)return;
+ const s=session,values=s?.legacyBuffers?.get(buffer);if(!values)return;
  g.setAttribute('kitLegacy',new s.THREE.BufferAttribute(values.slice(0,buffer.n),1));
 }
 function workerFallback(error){const s=session;if(!s)return;s.worker?.terminate();s.worker=null;s.workerFallback=String(error.message||error);console.warn('[gfx/kits] worker fallback: '+s.workerFallback);for(const p of s.workerWait.values()){clearTimeout(p.timer);p.reject(error);}s.workerWait.clear();}

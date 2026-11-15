@@ -837,3 +837,11 @@ Receiver-preserving interposition needs a separate canvas receiver for drawUiTex
 MERGE_ADVICE: merge only the four WRITE_SET changes on mac/RGCLEAN3n after normal owner review. Exclude all E-only rehearsal commits/flag flips. No traffic/performance or graphics-cache change is proposed. This slice clears only its six dispatch occurrences; pending sibling rows and the historical full-plan assertion failures are deliberately retained. Linux CI should rerun the existing Mac base/env cases. Full suite was not run, per instruction. No knowledge append is made in this parallel slice.
 
 STATUS: GO
+
+## RGCLEAN3nFU — kiểm thử chịu được noibo tiến thêm
+
+Hai kiểm thử multiset toàn site nay chấp nhận các diagnostic sibling đã được xóa sau dispatch: mọi hàng thực tế phải thuộc multiset dispatch đóng băng trừ đúng sáu hàng cellsink, so nguyên đường dẫn, tọa độ và lý do, có đếm bản sao. Mọi diagnostic cellsink vẫn bị từ chối. Các ràng buộc tổng số/duplicate trở thành trần và bỏ ghim byte nguồn sibling để các slice đã dọn được phép tiến thêm; không lọc hàng thực tế hoặc bỏ tọa độ.
+
+Oracle mutation cũ yêu cầu việc xóa hàng phải thất bại, mâu thuẫn với hợp đồng subset của Task 1, nên riêng assertion đó được đổi thành chấp nhận xóa sibling, bổ sung trường hợp mọi sibling đã sạch và khôi phục từng hàng cellsink. Tám kiểm thử khác giữ nguyên byte, gồm đối chứng sáu biểu thức receiver/text/rest gốc vẫn phải bị source gate bắt. Dòng STATUS của báo cáo box ở trên được giữ nguyên; kết quả follow-up được ghi tại `/Users/macstudio/hp-world-work/jobs-out/RGCLEAN3nFU/RGCLEAN3nFU_REPORT.md`.
+
+RGCLEAN3nFUFU: kiểm thử catalogue nay chịu được noibo tiến thêm: cho phép sibling bỏ hoặc đổi chữ đã có nhãn, giữ trần 391, SHA danh sách dispatch đóng băng, cặp vi/en ổn định và không thêm ngoại lệ sao chép JS.

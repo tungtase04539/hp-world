@@ -87,11 +87,11 @@ test('worker dependency closure and packet/cache codec retain floor map, solids 
   const source=F.read('js/lm/nhaken.js')+F.read('js/lm/nhaken_floor.js');
   assert.notEqual(await cacheKey(source,1,JSON.stringify(plan.frame)),await cacheKey(source+'/*floor mutation*/',1,JSON.stringify(plan.frame)));
   assert.notEqual(await cacheKey(source,1,JSON.stringify(plan.frame)),await cacheKey(source,3,JSON.stringify(plan.frame)));
-  assert.equal(floor.u.length,128);assert.deepEqual(JSON.parse(JSON.stringify(plan)).terraces,plan.terraces);
+  assert.equal(floor.u.length,c.k.hi?2216:1960);assert.deepEqual(JSON.parse(JSON.stringify(plan)).terraces,plan.terraces);
   assert.equal(packet.buffers.length,3);
 });
 
-test('local atlas retains tile vertex paint; lenses bind to the existing city night material',async()=>{
+test('local atlas retains tile vertex paint and owns its lenses without admitting remote globes',async()=>{
   const c=await F.buildFixture(),B=c.pend.builders[0],atlas=B.custom.get('nhaken_floor').m;
   assert.equal(atlas.vertexColors,true,'roof tint is multiplied by the neutral tile panel');
   assert.ok(atlas.emissiveMap,'separate floor-only night mask');
@@ -100,15 +100,15 @@ test('local atlas retains tile vertex paint; lenses bind to the existing city ni
   const lamp=c.scene.getObjectByName('lmp_nhaken_nhaken_glow'),shared=new c.THREE.MeshLambertMaterial({emissive:0xffdd77});
   const atlasMesh=c.scene.getObjectByName('lmp_nhaken_nhaken_floor'),before=atlasMesh.material;
   c.pavilion.default.bindNhakenSharedMaterials(c.scene.children,{sharedMats:{lampGlow:shared}});
-  assert.equal(lamp.material,shared,'no separate lens draw material');
-  assert.ok(!lamp.geometry.attributes.color,'same attributes as existing city lenses');
-  assert.equal(atlasMesh.material,before,'binding only affects the two lamp lenses');
+  assert.equal(c.scene.getObjectByName('lmp_nhaken_nhaken_glow'),undefined,'no separate lens draw');
+  assert.ok(atlasMesh.geometry.attributes.color,'atlas retains vertex paint');
+  assert.equal(atlasMesh.material,before,'all pavilion surfaces retain one atlas material');
   const target=new c.THREE.Mesh(new c.THREE.BoxGeometry(.2,.2,.2),shared);
   target.position.set(480,5,-152);c.scene.add(target);c.scene.updateMatrixWorld(true);
-  const oldCount=target.geometry.index.count,ownCount=lamp.geometry.index.count,meshes=[lamp];
+  const oldCount=target.geometry.index.count,meshes=c.scene.children.slice();
   c.pavilion.default.bindNhakenSharedMaterials(meshes,{sharedMats:{lampGlow:shared}},c.scene);
-  assert.equal(meshes.length,0,'both lenses join an existing static call');
-  assert.equal(target.geometry.attributes.position.count,oldCount+ownCount,'no existing or added lamp triangles lost');
+  assert.equal(meshes.length,3,'a second bind is idempotent');
+  assert.equal(target.geometry.index.count,oldCount,'unrelated existing lamp triangles unchanged');
   assert.deepEqual(target.position.toArray(),[480,5,-152],'existing lamp transform preserved');
 });
 

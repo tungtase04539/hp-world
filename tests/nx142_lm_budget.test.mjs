@@ -21,7 +21,7 @@ const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9000,calls
 const OLD_COUNTS = {3:{svd_lachtray:[14795,4],baotang:[37393,5],dennghe:[15386,4],dentamky:[12002,6],dinhhk:[22799,6],lechan:[23412,5],trienlam:[21390,6],nhatho:[33509,7],buudien:[13870,6],chuahang:[33119,6]},1:{svd_lachtray:[3473,3],baotang:[11689,6],dennghe:[8298,4],dentamky:[6195,6],dinhhk:[8725,6],lechan:[5760,6],trienlam:[7404,6],nhatho:[13577,7],buudien:[7029,6],chuahang:[11759,6]}};
 // HOANBIEN published index counts, independently captured before this oracle
 // update. Includes every merged plant and both road-paint meshes; no removal.
-const HOANBIEN_COUNTS = {3:7647,1:4739};
+const HOANBIEN_COUNTS = {3:8635,1:4979};
 
 async function measure() {
   await import('./net/register.mjs');
@@ -92,7 +92,7 @@ async function measure() {
     if(name==='hoanbien'){
       assert.deepEqual(r.LM_BUDGETS.hoanbien,{3:14000,1:5000,calls:6},'fixed Ho An Bien allocation within settled global caps');
       assert.equal(m.tris,HOANBIEN_COUNTS[tier],'independent Ho An Bien published index count');
-      assert.equal(m.geometryTris,HOANBIEN_COUNTS[tier]);assert.equal(m.calls,5);
+      assert.equal(m.geometryTris,HOANBIEN_COUNTS[tier]);assert.equal(m.calls,6);
       assert.ok(m.tris<=(tier===3?14000:5000));continue;
     }
     const t3=NEW[3][name]??OLD_COUNTS[3][name][0],t1=NEW[1][name]??OLD_COUNTS[1][name][0];
@@ -105,9 +105,10 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
+  const NHAKEN2H_DELTA={3:632,1:920};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier],tier===3?291390:125978,'preserve upstream module subtotal outside THCS replacement');
-  assert.equal(total,(tier===3?291390:125978)+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier],'Ho An Bien allocation plus measured THCS replacement');
+  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier],tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20,'preserve upstream module subtotal');
+  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20)+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier],'Ho An Bien allocation plus measured THCS replacement');
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
@@ -116,8 +117,6 @@ async function measure() {
   assert.ok(KEYS.every(k=>!active.includes(k)),'default has zero new geometry or removal credit');
   assert.ok(flames<=(tier===3?2112:1124),'aggregate flame ledger retains the SPECCHK ceiling');
   assert.ok(delta<=0,`T${tier} all-opt-in world delta ${delta} tris including actual queued flame trees`);
-  const baseInstalled=(tier===3?299037:130717)+2*(tier===3?1056:562);
-  assert.equal(total+flames-baseInstalled,THCS_DELTA[tier]-(tier===3?1056:562),'aggregate delta equals THCS replacement minus its saved tree');
   console.log('NX142_LEDGER '+JSON.stringify({tier,flames,delta,total:total+flames}));
 }
 

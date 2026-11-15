@@ -2259,13 +2259,24 @@ export function buildRealFabric(scene, ctx) {
     for (const m of detMeshes) { release(m.geometry); m.raycast = noRay; }
     for (const m of nearMeshes) { release(m.geometry); m.raycast = noRay; }
     const cv = typeof document !== 'undefined' && document.getElementById ? document.getElementById('scene') : null;
+    let gpuReleased = false;
+    if (cv) cv.addEventListener('webglcontextlost', () => {
+      // Detach old renderer buffers while the context is lost; their WebGL
+      // handles cannot be deleted after the restored context has replaced them.
+      for (const list of [meshes, detMeshes, nearMeshes]) for (const m of list) m.geometry.dispose();
+      gpuReleased = true;
+    }, false);
     if (cv) cv.addEventListener('webglcontextrestored', () => {
       const t1 = performance.now();
       const r = gen({ tris: 0, detTris: 0, tWall: 0, tRoof: 0, tPar: 0, built: 0, walls: 0, roofs: 0 }, []);
       for (const [list, map] of [[meshes, r.tiles], [detMeshes, r.dtiles], [nearMeshes, r.ntiles]]) for (const m of list) {
         const t = map.get(m.userData.fabKey), g = t && t.buf.geometry(); if (!g) continue;
-        m.geometry.dispose(); m.geometry = g; release(g);
+        // Replace released CPU arrays before disposing the old GPU geometry.
+        // Packed-depth proxies borrow this mesh's current geometry on refresh.
+        const previous = m.geometry;
+        release(g); m.geometry = g; if (!gpuReleased) previous.dispose();
       }
+      gpuReleased = false;
       console.log('[citygen] khôi phục ngữ cảnh WebGL: dựng lại hình học phố ' + Math.round(performance.now() - t1) + ' ms');
     }, false);
   }
