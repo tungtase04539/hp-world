@@ -55,7 +55,7 @@ function guard(file, prefix) {
     ...fs,
     readFileSync(path, ...args) {
       const value = fs.readFileSync(path, ...args);
-      const file = fileURLToPath(path).slice(fileURLToPath(root).length).replaceAll('\', '/');
+      const file = fileURLToPath(path).slice(fileURLToPath(root).length).replaceAll('\\', '/');
       if (!Object.hasOwn(overrides, file)) return value;
       return typeof value === 'string' ? overrides[file] : Buffer.from(overrides[file]);
     },
