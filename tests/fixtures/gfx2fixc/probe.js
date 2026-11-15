@@ -14,7 +14,9 @@ function check(at){const code=gl.getError();glChecks.push({at,code});}
 const identity=()=>({renderer:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),version:gl.getParameter(gl.VERSION),floatColor:!!gl.getExtension('EXT_color_buffer_float'),gpuTimer:!!gl.getExtension('EXT_disjoint_timer_query_webgl2')});
 const target=(w,h)=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:false});
 function read(rt){const a=new Uint16Array(rt.width*rt.height*4);renderer.readRenderTargetPixels(rt,0,0,rt.width,rt.height,a);return Float32Array.from(a,T.DataUtils.fromHalfFloat);}
-const copy=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D source;varying vec2 v;void main(){gl_FragColor=texture2D(source,v);}'}),quad=new FullScreenQuad(copy);
+// Equal-size controls need an exact texel copy: interpolated UVs can resample
+// footprint edges on SwiftShader before either bloom implementation runs.
+const copy=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D source;void main(){gl_FragColor=texelFetch(source,ivec2(gl_FragCoord.xy),0);}'}),quad=new FullScreenQuad(copy);
 function copyTo(texture,rt){copy.uniforms.source.value=texture;quad.material=copy;renderer.setRenderTarget(rt);quad.render(renderer);}
 function stats(a){let max=0,finite=true;for(const v of a){finite&&=Number.isFinite(v);max=Math.max(max,v);}return {max,finite};}
 
