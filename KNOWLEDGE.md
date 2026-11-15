@@ -2746,6 +2746,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Luật: mỗi lần có gộp vào noibo sau khi việc dọn cổng chữ đã nhận, chạy ngay planBuild thử trên worktree noibo (tools/qa/node_modules nối
     junction tới hp-world-work/esb/node_modules; ~2 phút/dự án) cho phocang + mặc định; dòng mới ⇒ xếp việc sửa nhỏ (crit) + thêm vào deps RGBUILD2.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
+131. **15/11 12:26: ổ Data Mac Studio đầy (1,5 GB/1,8 TB) ⇒ RGCLEAN2bFUFU chết ENOSPC lúc ghi state.json, KHÔNG có HOSTQ_DONE** — không ai dọn
+    ~/hp-world-work/macq/jobs/<id>/incoming (bản chép MAC_ATTACH, tới 1,4 GB/việc × 715 việc) và macq/wt/<id> (722 worktree). Sửa: mac-kit/reap_disk.sh
+    (chỉ việc có result.json > 60 phút, bỏ qua đường dẫn của tiến trình sống) + daemon macreap trong start_all.ps1 (10 phút; STALL disk mac khi
+    < 150 GB). Tự phát hiện: dấu hiệu = log tiến độ một việc Mac đứng > 30 phút mà không có HOSTQ_DONE ⇒ đọc macq/jobs/<id>/runner.log.
+    Lưu ý: dòng thêm vào start_all.ps1 phải ASCII (PS 5.1 đọc .ps1 không BOM theo ANSI ⇒ chữ có dấu làm hỏng cú pháp CẢ tệp).
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
 advwatch đọc cả queue-vps2, vòng sửa của advreview xếp vào queue-vps2.
