@@ -24,7 +24,8 @@ async function reviewedPreload(source, livePins) {
   // select the override; ordinary wardrobe selection remains independent.
   for (const gender of ['male', 'female']) for (const tier of [1, 3]) {
     for (const [search, saved, wardrobe, expected] of [
-      ['', {on: true, look: 'hs'}, '{"outfit":7}', null],
+      // Release 1995c369 deliberately enables NQ without a query parameter.
+      ['', {on: true, look: 'hs'}, '{"outfit":7}', 'nq_hs'],
       ['?nq2011=0', {on: true, look: 'hsw'}, '{"outfit":7}', null],
       ['?nq2011=1', {on: false, look: 'le'}, '{"outfit":7}', null],
       ['?nq2011=1', {on: true, look: 'none'}, '{"outfit":7}', null],
