@@ -1,3 +1,8 @@
+## 2026-11-15 CIFIX107 — oracle NX142 sau đăng ký Hồ An Biên
+
+- HOANBIENF §2.2 yêu cầu `hoanbien` bật mặc định/all và chỉ tắt ở off/only:other. Merge thêm đúng registry/target nhưng bỏ sót hai danh sách kỳ vọng trong `tests/lm/nx142_wave3_register.test.mjs`, gây 15 lỗi activation dù 9 ca hook/suppression vẫn xanh. Không gỡ module hay đưa vào opt-in để giữ snapshot cũ.
+- Thêm đúng `hoanbien` vào inventory và default oracle; giữ năm NX142 opt-in, thứ tự registry, off/only và dummy. Regression `tests/lm/cifix107_registry_oracle.test.mjs` chạy callback assertion thật với registry thật và các đối chứng thiếu/thừa/trùng module, rò opt-in, sai dummy/freeze; tự nạp register đầu tệp, đỏ trên base ghim và xanh plain/preload. Bằng chứng yêu cầu và hai kỳ vọng cũ → mới ở `docs/CIFIX107_REPORT.md`.
+
 ## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
 
 - Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.
