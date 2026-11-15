@@ -106,7 +106,7 @@ for (const tier of [0,1,2,3]) {
       api.update(SITE.flagpole, time);
       const s = api.stats();
       assert.ok(s.props.calls <= calls); assert.ok(s.props.triangles <= tris);
-      assert.equal(s.props.triangles, [1520,1784,6056,6944][tier]);
+      assert.equal(s.props.triangles, [1532,1796,6068,6956][tier]);
       t.diagnostic('NQ11_BUDGET ' + JSON.stringify({variant:'placeholder',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
       if (mode === 'confetti') {
@@ -241,7 +241,7 @@ test('NQ11 injected board texture stays borrowed; every owned resource is freed 
       api.update(SITE.flagpole,time);
       const s=api.stats(),calls=tier<2?4:8,tris=tier<2?3500:10000;
       assert.equal(s.props.calls,mode==='off-window'?3:4);
-      assert.equal(s.props.triangles,[1520,1784,6056,6944][tier]-(mode==='off-window'?12:0));
+      assert.equal(s.props.triangles,[1532,1796,6068,6956][tier]-(mode==='off-window'?12:0));
       assert.ok(s.props.calls<=calls);assert.ok(s.props.triangles<=tris);
       t.diagnostic('NQ11_BUDGET '+JSON.stringify({variant:'injected',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
@@ -370,7 +370,7 @@ test('NQ11FU flower titles have a taller cream card with readable contrast', asy
     t.diagnostic('NQ11FU_CONTRAST flower_title ' + lang + ' ' + contrast(flower[0].colour, flower[0].background.colour));
   }
   const { api } = open();
-  try { for (const index of [5, 6]) assert.ok(cardHeight(api, index) >= .48, 'both awning cards are taller'); }
+  try { for (const index of [6, 7]) assert.ok(cardHeight(api, index) >= .48, 'both awning cards are taller'); }
   finally { api.dispose(); }
 });
 

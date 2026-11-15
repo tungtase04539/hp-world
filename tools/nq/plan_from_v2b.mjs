@@ -26,7 +26,8 @@ const OVERRIDES={
   J2:{pc:[20,21,22],eave:8.1,ridge:10.7,storeys:2,upperFloor:4.05,verandaExtension:10,terraceBox:[-5.2,0,-13,-7],roof:2},
   D1:{pc:[16,17,26],eave:12.4,ridge:15.3,storeys:3,windowRows:4,groundFloor:6.1,mezzanine:3.2,crossGables:1,crossGableFraction:.49,crossGableWidth:9,roof:1},
   D2:{pc:[2,14],eave:8.85,ridge:9.42,storeys:2,roof:0,applySetback:0},
-  D3:{pc:[3,4,26],eave:12.7,ridge:15.36,eaveLow:8.6,ridgeLow:10.77,splitFraction:.46,storeys:3,lowStoreys:2,roof:2,southPediment:1},
+  // F1 owner decision: PC03's old street-half tower is contradicted by N036/N075/N129.
+  D3:{pc:[4,26],eave:8.6,ridge:10.77,storeys:2,roof:2,southGable:1,southPediment:1},
   D4:{pc:[6,7,8],eave:9,ridge:11.66,storeys:2,roof:2,loggiaDepth:3,loggiaBays:8,westArcade:0,westWallShift:.3,applyNorthShift:0,southProjection:0},
   D9:{pc:[18,19],rise:3.2,storeys:0,roof:0,parapet:.9},
   G1:{pc:[10],passage:4.2,pedestrianWidth:1.8,pedestrianOffset:3.6,ridge:6.92,eave:5.05,roof:2},

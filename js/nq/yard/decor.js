@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toWorld } from '../site.js';
+import { contentText, uiPlain, uiSlice, drawUiText } from '../../shared/ui_text.js';
 import { mergeParts, canvasTexture, createTracker, checkTier } from '../kit.js';
 import { ATLAS_SIZE, YARD_SLOTS, YARD_CELLS, paintYardAtlas, YARD } from '../tex/banner.js';
 
@@ -43,7 +44,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
       s: size, m: 'matte', c: colour, ry: spot.yaw, ...extra };
     parts.push(part); return part;
   };
-  const card = (key, spot, x, y, z, w, h) => cards.push({ key, spot, x, y, z, w, h });
+  const card = (key, spot, x, y, z, w, h, cell) => cards.push({ key, spot, x, y, z, w, h, cell });
   try {
     const p = layout.photo;
     for (const x of [-.92, .92]) {
@@ -73,10 +74,9 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     card('school_name',backdrop,0,1.6+stageBase,-1.35,4.8,.7);
     if(!st.existingPodium)card('stage_title',st,0,.34,1.515,2.5,.32);
 
-    // thptnq.js:367 leaf top <= 3.05; :373 name panel starts at 4.1.
-    // The middle bay cloth occupies local y 3.225..3.875 on the street face.
+    // F2: the event cloth belongs on the two pier fronts, clear of the arch.
     const street = { ...site.gate, yaw: site.gate.yaw + 180 };
-    card('headline',street,0,3.55,.58,4,.65);
+    for (const [i,x] of [[0,-2.35],[1,2.35]]) card('headline',street,x,1.8,.62,.44,2.6,{x:1024+i*24,y:150,width:24,height:106});
 
     for (let k = 0; k < layout.stalls.length; k++) {
       const spot = layout.stalls[k];
@@ -144,7 +144,14 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     positions.needsUpdate=true;solids.geometry.computeBoundingBox();solids.geometry.computeBoundingSphere();group.add(solids);
 
     const atlas=canvasTexture({width:ATLAS_SIZE.width,height:ATLAS_SIZE.height,createCanvas:canvas,
-      draw:ctx=>paintYardAtlas(ctx,YARD,lang),tracker});
+      draw:ctx=>{
+        paintYardAtlas(ctx,YARD,lang);
+        const headline=contentText(YARD,'headline',lang),plain=uiPlain(headline),split=plain.indexOf('20/11');
+        for(let i=0;i<2;i++){
+          const x=1024+i*24;ctx.fillStyle='#922e37';ctx.fillRect(x,150,24,106);ctx.save();ctx.translate(x+12,203);ctx.rotate(-Math.PI/2);
+          ctx.fillStyle='#fff1cd';ctx.font='600 15px "Be Vietnam Pro", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';drawUiText(ctx,uiSlice(headline,i?split:0,i?plain.length:split),0,0,98);ctx.restore();
+        }
+      },tracker});
     const cardParts=cards.map(c=>{
       const a=c.spot.yaw*DEG,cos=Math.cos(a),sin=Math.sin(a);
       return {t:'box',p:[c.spot.x+c.x*cos+c.z*sin,baseY+c.y,c.spot.z-c.x*sin+c.z*cos],s:[c.w,c.h,.012],m:'matte',c:'#ffffff',ry:c.spot.yaw};
@@ -156,7 +163,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     lettering.material.needsUpdate=true;
     const uv=lettering.geometry.attributes.uv;
     cards.forEach((c,i)=>{
-      const cell=YARD_CELLS[YARD_SLOTS.indexOf(c.key)];
+      const cell=c.cell??YARD_CELLS[YARD_SLOTS.indexOf(c.key)];
       for(let j=i*36;j<(i+1)*36;j++)uv.setXY(j,(cell.x+uv.getX(j)*cell.width)/ATLAS_SIZE.width,
         1-(cell.y+(1-uv.getY(j))*cell.height)/ATLAS_SIZE.height);
     });

@@ -5,7 +5,7 @@ const fs=await import('node:fs');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath,pathToFileURL}=await import('node:url');
 const probe=await import('../tools/qa/nqcampus/layout_probe.mjs');
-const nav=await import('../tools/qa/nqcampus/routes.mjs');
+const nav=await import('../tools/nq/campus4af_routes.mjs');
 const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
 const {integrityAudit,unionArea}=await import('../tools/qa/nqcampus/integrity.mjs');
 const {streetAudit}=await import('../tools/qa/nqcampus/integrity.mjs');
@@ -64,7 +64,7 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     const w=width(ref.E,ref.a,ref.n),w0=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-w0*1.0493)<.15);
     const d1=fsFor('D1')[0],rows=new Set();for(const r of d1.ranges)if(r.key.startsWith('nq_louvres')){const bb=b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i++){const y=bb.p[bb.i[i]*3+1]-2;if([.8,3.5,6.75,9.65].some(v=>Math.abs(v-y)<1e-6))rows.add(y.toFixed(3));}}assert.equal(rows.size,4,'four emitted D1 window rows');assert.equal(fsFor('D1_street_cross_gable').length,1);assert.ok(L.buildings.D1.groundFloor>=5.5&&L.buildings.D1.groundFloor<=6.8);assert.ok(height('D1')>=11.5&&height('D1')<=13.7);
     assert.ok(Math.abs(height('D2_parapet')-9.42)<.1);assert.ok(Math.abs(height('D4_roof')-11.66)<.3);assert.ok(height('G1a_roof')<height('G1_roof'));assert.ok(height('G1b_roof')<height('G1_roof'));
-    for(const [id,h]of [['D3_low',8.6],['D3_high',12.7],['D3_low_roof',10.77],['D3_roof',15.36],['D4_north_pediment',11.66],['D9_west_parapet',4.1],['G1_roof',6.92]])assert.ok(Math.abs(height(id)-h)<.1,id+' actual emitted height');
+    for(const [id,h]of [['D3',8.6],['D3_roof',10.77],['D4_north_pediment',11.66],['D9_west_parapet',4.1],['G1_roof',6.92]])assert.ok(Math.abs(height(id)-h)<.1,id+' actual emitted height');
     const south=ref.E.D1.poly.map((p,i,P)=>[p,P[(i+1)%P.length]]).filter(P=>Math.hypot(...sub(P[1],P[0]))>25).sort((a,b)=>probe.mid(b)[1]-probe.mid(a)[1])[0],su=unit(sub(south[1],south[0])),sn=[-su[1],su[0]],sl=Math.hypot(...sub(south[1],south[0]));
     let southShutters=0;for(const r of d1.ranges)if(r.key.startsWith('nq_louvres')){const bb=b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i++){const j=bb.i[i]*3,p=[bb.p[j],bb.p[j+2]],d=sub(p,south[0]);if(Math.abs(dot(d,sn))<.05&&bb.p[j+1]<8.1){southShutters++;const u=dot(d,su);assert.ok(u<sl*2/9||u>sl*7/9,'the columned parking hall has no shutter panels');}}}assert.ok(southShutters>0,'south windows remain at the hall ends');
     assert.deepEqual(C.features.filter(f=>f.id.startsWith('D4_')&&f.kind==='inward').map(f=>f.id),['D4_east_arcade'],'D4 only has the east arcade');
@@ -100,12 +100,12 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     console.log('NQCAMPUS4_STREETS '+JSON.stringify(audit));
   });
   test('A5 sampled capsule routes, live terrace support and negative crossings',()=>{
-    const {routes}=nav.buildRoutes(b),report=probe.routeAudit(b,routes);for(const id of ['G1_0','G1_1','podium','G2_D9','S2','S8','S9','S2_passage','D3','Y6_N1'])assert.ok(report.some(r=>r.id===id));
+    const {routes}=nav.buildRoutes(b),report=probe.routeAudit(b,routes);for(const id of ['G1_0','G1_1','G1_central','podium','G2_D9','S2','S8','S9','S2_passage','D3','Y6_N1'])assert.ok(report.some(r=>r.id===id));
     assert.ok(Math.abs(report.find(r=>r.id==='S2_passage').endY-2.08)<.01,'PC12 passage remains at grade below the upper flight');
     const passage=routes.S2_passage.slice(-4),ray=new T.Ray(),up=new T.Vector3(0,1,0),hit=new T.Vector3();let headroom=Infinity;
     for(const p of probe.sampleRoute(passage)){ray.set(new T.Vector3(p[0],2.081,p[1]),up);for(const bb of b.buffers.values())for(let i=0;i<bb.i.length;i+=3){const tri=bb.i.slice(i,i+3).map(j=>new T.Vector3(...bb.p.slice(j*3,j*3+3)));if(ray.intersectTriangle(...tri,false,hit)&&hit.y>2.2)headroom=Math.min(headroom,hit.y-2.08);}}
     assert.ok(headroom>=2.05,'PC12 passage headroom '+headroom);
-    const g=ref.E.G1.point;assert.ok(nav.clearanceAt(b,g)<0,'closed central leaves block');for(const id of ['B1','B4','D2'])assert.ok(nav.clearanceAt(b,probe.mid(ref.E[id].poly))<0||id==='D2'&&nav.clearanceAt(b,ref.E[id].poly[0])<=0,'bed/wall crossings block '+id);
+    const g=ref.E.G1.point;assert.ok(nav.clearanceAt(b,g)>=.45,'F2: open central passage must be walkable');for(const id of ['B1','B4','D2'])assert.ok(nav.clearanceAt(b,probe.mid(ref.E[id].poly))<0||id==='D2'&&nav.clearanceAt(b,ref.E[id].poly[0])<=0,'bed/wall crossings block '+id);
     const edge=ref.E.P1.poly[0];assert.ok(nav.clearanceAt(b,edge)<.05,'podium side edges block at ground');
     const blocker=routes.G1_0[Math.floor(routes.G1_0.length/2)];b.pend.colliders.push([...blocker,1]);assert.throws(()=>probe.routeAudit(b,{mutated:routes.G1_0}),/clearance/);b.pend.colliders.pop();console.log('NQCAMPUS4_ROUTES '+JSON.stringify(report));
   });
