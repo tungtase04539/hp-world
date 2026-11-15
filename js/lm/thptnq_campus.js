@@ -76,10 +76,10 @@ export function buildCampus(k,{atlas,louvres}){
       for(const h of ground){stripSolid(f,x,h.u0,-.18,0,H);x=h.u1;}stripSolid(f,x,f.L,-.18,0,H);
     }B.pop();return f;
   }
-  function windows(f,H,rows,bays,{openBay=-1,openBays=[]}={}){
+  function windows(f,H,rows,bays,{openBay=-1,openBays=[],openRows=1}={}){
     B.push();B.onWall(f.a,at(f,f.L,0));B.mat('nq_louvres').color(0x73b58b);const bw=f.L/bays;
     for(let row=0;row<rows.length;row++)for(let i=0;i<bays;i++){
-      if((i===openBay||openBays.includes(i))&&row===0)continue;
+      if((i===openBay||openBays.includes(i))&&row<openRows)continue;
       const w=Math.min(1.65,bw*.58),x=bw*(i+.5),y=rows[row];panel(x-w/2,y,x+w/2,Math.min(y+1.9,H-.3),.012);
     }B.pop();
   }
@@ -258,7 +258,7 @@ export function buildCampus(k,{atlas,louvres}){
   feature('D1','building',()=>{for(let i=0;i<r1.length;i++){
     const a=r1[i],b=r1[(i+1)%r1.length],f=basis(a,b),south=f.n[1]>.5,holes=[];
     if(south&&f.L>25)for(let j=2;j<7;j++)holes.push({u0:j*f.L/9+.25,u1:(j+1)*f.L/9-.25,v0:0,v1:5.3});
-    wallEdge(a,b,d1.eave,{holes});windows(f,d1.eave,[.8,3.5,6.75,9.65],Math.max(3,Math.round(f.L/4.3)));
+    wallEdge(a,b,d1.eave,{holes});windows(f,d1.eave,[.8,3.5,6.75,9.65],Math.max(3,Math.round(f.L/4.3)),{openBays:south&&f.L>25?[2,3,4,5,6]:[],openRows:2});
   }},{footprint:d1.poly,storeys:3,windowRows:4,groundFloor:d1.groundFloor,eave:d1.eave});roof(d1);
   const d1f=frameOf(d1),d1b=boxOf(d1.poly.map(p=>uv(d1f,p))),crossU=d1b.u0+(d1b.u1-d1b.u0)*(1-d1.crossGableFraction),crossP=rect(d1f,crossU-4.5,crossU+4.5,d1b.v1-4.5,d1b.v1);
   roof(d1,{P:crossP,eave:d1.eave,ridge:d1.ridge+.12,kind:1,id:'D1_street_cross_gable',f:basis(crossP[0],crossP[3])});
@@ -274,6 +274,8 @@ export function buildCampus(k,{atlas,louvres}){
   feature('D3_south_pediment','pediment',()=>{B.push();B.onWall(...south);B.mat('stucco').color(C.trim);B.poly([[0,d3.eave,.015],[sface.L,d3.eave,.015],[sface.L/2,d3.ridge,.015]]);B.pop();});
   doors.D3=point(centre(south));buildingInfo.D3={storeys:3,lowStoreys:2,eave:12.7,eaveLow:8.6,ridge:15.36};
   shell(E.D4,{rows:[1.2,5.7]});roof(E.D4);
+  const d4ring=wallRing(E.D4.poly),d4north=d4ring.map((a,i)=>[a,d4ring[(i+1)%d4ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],d4end=basis(...d4north);
+  feature('D4_north_pediment','pediment',()=>{B.push();B.onWall(...d4north);B.mat('stucco').color(C.trim);B.poly([[0,E.D4.eave,.015],[d4end.L,E.D4.eave,.015],[d4end.L/2,E.D4.ridge,.015]]);B.pop();});
   const lg=E.D4.loggia;arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});feature('D4_loggia_roof','roof',()=>flat(lg,E.D4.eave,0xb8b6ab));
   for(const y of [.08,4.58]){feature('D4_loggia_'+y,'corridor',()=>flat(lg,y,0xc3ac94));surface('D4_loggia_'+y,lg,y);}
   buildingInfo.D4={storeys:2,eave:9,ridge:11.66,westArcade:false,eastArcadeFloors:2};
@@ -285,6 +287,7 @@ export function buildCampus(k,{atlas,louvres}){
     for(let u=5;u<rf.L;u+=5){const p=at(rf,u,(rb.v0+rb.v1)/2),h=ramp.rise*u/rf.L;if(h>=2)B.box(p[0],h/2,p[1],.24,h,.24,{skip:['bottom','top']});}
     for(let u=0;u<rf.L;u+=.25)rows.push({d0:u,d1:Math.min(rf.L,u+.25),y:ramp.rise*Math.min(rf.L,u+.125)/rf.L});
   },{footprint:ramp.poly,rise:ramp.rise,maxSlope:ramp.rise/rf.L});
+  feature('D9_west_parapet','parapet',()=>{const [a,b]=[ramp.poly[1],ramp.poly[2]];B.mat('stucco').color(C.wall);B.quad([a[0],ramp.rise,a[1]],[b[0],ramp.rise,b[1]],[b[0],ramp.rise+ramp.parapet,b[1]],[a[0],ramp.rise+ramp.parapet,a[1]]);});
   surface('D9',ramp.poly,3.2,{frame:basis(ramp.poly[0],ramp.poly[3]),rows});buildingInfo.D9={rise:3.2,length:rf.L,maxSlope:3.2/rf.L};
   for(const id of ['S2','S8','S9'])stairwell(E[id],E[id==='S9'?'D8':'D7']);
   feature('P1','podium',()=>{
