@@ -2751,6 +2751,14 @@ Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `
     (chỉ việc có result.json > 60 phút, bỏ qua đường dẫn của tiến trình sống) + daemon macreap trong start_all.ps1 (10 phút; STALL disk mac khi
     < 150 GB). Tự phát hiện: dấu hiệu = log tiến độ một việc Mac đứng > 30 phút mà không có HOSTQ_DONE ⇒ đọc macq/jobs/<id>/runner.log.
     Lưu ý: dòng thêm vào start_all.ps1 phải ASCII (PS 5.1 đọc .ps1 không BOM theo ANSI ⇒ chữ có dấu làm hỏng cú pháp CẢ tệp).
+132. **15/11 16:05 chủ dự án thử bản phát hành 1: "Đối diện cổng trường là tòa nhà có đồng hồ" — NQCAMPUS3 đặt tòa đồng hồ + cột cờ ở
+    dãy BẮC (vuông góc với trục cổng chính Mê Linh)** — tác tử tự gán hướng cho ảnh sân trường (N037/N041) theo khối lớn nhất trong OSM
+    thay vì neo bằng chuỗi ảnh liền nhau đi vào từ cổng (N030→N036; N032 chụp trong cổng thấy thẳng tòa 2 tầng ở cuối sân), và câu hỏi bố
+    cục (cột cờ/đồng hồ/hội trường) gửi chủ dự án chưa được trả lời mà việc dựng vẫn chạy theo mặc định. Dấu hiệu bỏ sót: đặc tả buộc
+    "clock = 2 tầng, dãy bắc giữ 3 tầng" ⇒ phải chế `retainNorthStreet` để cắt nửa sân của dãy bắc — một khối phải hack để khớp ảnh là
+    dấu hiệu gán ảnh sai khối. Sửa: NQCLOCK (dựng lại theo trục cổng → tòa đồng hồ, site.js sinh lại bằng dump_site, test "đồng hồ đối diện
+    cổng" phải ĐỎ trên BASE). Luật: dựng khuôn viên/công trình từ ảnh ⇒ (1) neo hướng bằng ảnh chụp từ lối vào chính trước, (2) công trình
+    chính so với cổng là câu hỏi chặn — chưa có trả lời thì ghi giả định vào báo cáo + ảnh so sánh từ cổng để chủ dự án duyệt nhanh.
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
 advwatch đọc cả queue-vps2, vòng sửa của advreview xếp vào queue-vps2.
