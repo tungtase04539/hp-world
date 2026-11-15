@@ -2759,6 +2759,11 @@ Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `
     dấu hiệu gán ảnh sai khối. Sửa: NQCLOCK (dựng lại theo trục cổng → tòa đồng hồ, site.js sinh lại bằng dump_site, test "đồng hồ đối diện
     cổng" phải ĐỎ trên BASE). Luật: dựng khuôn viên/công trình từ ảnh ⇒ (1) neo hướng bằng ảnh chụp từ lối vào chính trước, (2) công trình
     chính so với cổng là câu hỏi chặn — chưa có trả lời thì ghi giả định vào báo cáo + ảnh so sánh từ cổng để chủ dự án duyệt nhanh.
+133. **15/11 17:15: macOS báo "Dữ liệu hệ thống" 1,46 TB trên Mac Studio — 2 chỗ rò ổ không ai dọn** — (a) mỗi lần Chrome (Playwright/headless) mở trên
+    macOS để lại một bản `code_sign_clone.*` ~0,7 GB trong `$(dirname $TMPDIR)/X/com.google.Chrome.code_sign_clone` (154 bản = 113 GB); (b) mỗi lượt
+    MIG3 readiness chép ~60 GB vào `~/hp-world-work/.migration/MIG3/verify-*` (20 bản ≈ 460 GB) + MIG2 prepared/verify 66 GB. Đã xoá (325→812 GB
+    trống) và thêm 2 luật vào mac-kit/reap_disk.sh (clone Chrome > 1 ngày; giữ 2 verify MIG3 mới nhất — MIG3_STATE đọc bản mới nhất). Tự phát
+    hiện: `du -sg ~/hp-world-work/.[!.]*` và thư mục X của TMPDIR — `du` trên `*` bỏ sót thư mục ẩn (đo đầu tiên chỉ thấy ~650/1.288 GB).
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
 advwatch đọc cả queue-vps2, vòng sửa của advreview xếp vào queue-vps2.
