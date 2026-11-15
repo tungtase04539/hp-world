@@ -33,7 +33,7 @@ if(process.argv.includes('--hook-probe')) {
     const p=JSON.parse(r.stdout.split('\n').find(s=>s.startsWith('HOANBIEN_HOOK ')).slice(14)),on=!['off','only:ga'].includes(flag);
     assert.equal(p.active.filter(n=>n==='hoanbien').length,on?1:0,'default/all/only activation membership');
     assert.equal(p.built.filter(n=>n==='hoanbien').length,on?1:0,'exactly one published landmark');
-    assert.equal(p.own.length,on?5:0,'actual mesh calls, including flat and all plants');
+    assert.equal(p.own.length,on?6:0,'actual mesh calls, including flat and all plants');
     assert.equal(p.sites.length,on?1:0,'preclaim before fabric');
     assert.equal(p.fallback,flag==='off'?false:true);
     if(on){assert.ok(p.terraces.length>100);assert.deepEqual(p.plan.terraces,p.terraces);assert.equal(p.plan.plants.length,0);assert.ok(p.own.every(o=>o.frozen));assert.ok(p.own.reduce((n,o)=>n+o.tris,0)<=(tier===1?5000:14000));}
@@ -60,7 +60,7 @@ if(process.argv.includes('--hook-probe')) {
     })};
     assert.equal(validGeometryPacket(packet),true);
     const roundtrip=structuredClone(packet);assert.equal(validGeometryPacket(roundtrip),true);const scene=new c.THREE.Scene(),cache=new Map(),it=hydrateGeometry(roundtrip,c.THREE,cache,c.world);let step;do{step=it.next();}while(!step.done);publishLandmark(scene,step.value,c.world);
-    assert.equal(scene.children.length,5);
+    assert.equal(scene.children.length,6);
     for(const [i,m]of scene.children.entries()){assert.deepEqual(m.geometry.attributes.position.array,packet.buffers[i].p);assert.deepEqual(m.geometry.attributes.uv.array,packet.buffers[i].u);assert.deepEqual(m.geometry.index.array,packet.buffers[i].i);}
     assert.deepEqual(roundtrip.plan,plan);
     const broken=structuredClone(packet);broken.buffers[0].p[0]=NaN;assert.equal(validGeometryPacket(broken),false);

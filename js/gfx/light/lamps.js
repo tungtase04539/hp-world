@@ -67,7 +67,7 @@ export function createLampIndex(list){
   for(let i=Math.max(minX,Math.floor((x-r)/size));i<=Math.min(maxX,Math.floor((x+r)/size));i++)for(let j=Math.max(minZ,Math.floor((z-r)/size));j<=Math.min(maxZ,Math.floor((z+r)/size));j++){const a=cell(buckets,i,j);if(a)for(const p of a)if(d2(p,x,z)<=r2)out.push(p);}return out;
  }return {nearest,within};
 }
-/** realSeconds = elapsed real time since the current eligible photocell edge.
+/** realSeconds = elapsed unpaused real time since the eligible photocell edge.
  * Caller owns that clock, so this function is pure and worker-safe. */
 export function lampActivity({sunEl,rising=false,cloud=0,precipitation=0,realSeconds=0,lamp}){
  const r=LIGHT_DATA.rules,t=LAMP_TYPES[lamp.type],storm=sunEl<r.stormBelow&&cloud>=r.cloudAtLeast&&precipitation>=r.precipitationAtLeast;
