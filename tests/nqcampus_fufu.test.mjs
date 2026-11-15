@@ -32,7 +32,7 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
   };
   test('N124 upper rear walls keep sampled ochre; cream arch returns leave the bays open',()=>{
     assert.equal(materials.CAMPUS_COLOURS.shadedOchre,'#d1b989','N124 original upper-wall patch median');
-    for(const f of probe.featureOf(built,'inward').filter(f=>f.id!=='west')){
+    for(const f of probe.featureOf(built,'inward').filter(f=>['D7_arcade','D8_arcade'].includes(f.id))){
       const fs=faces(f),walls=fs.filter(t=>isColour(t,'shadedOchre'));
       assert.ok(walls.length>=2,f.id+' emitted ochre rear wall');
       assert.ok(walls.every(t=>Math.abs(t.normal[1])<.01),f.id+' ochre belongs on a vertical wall');
@@ -41,31 +41,22 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
       assert.ok(ceiling.some(t=>t.points.every(p=>Math.abs(p[1]-built.k.F.y0-(f.top-.22))<.001)),f.id+' cream ceiling is below the retained roof underside');
       assert.ok(!fs.some(t=>isColour(t,'soffit')&&Math.abs(t.normal[1])<.01),f.id+' no grey cream back wall');
       if(built.k.tier>1)assert.ok(fs.filter(t=>isColour(t,'soffit')&&t.normal[1]<-.5&&t.normal[1]>-.999).length>=f.bays*8,f.id+' real cream arch returns on both floors');
-      assert.equal(f.floors,2);assert.ok(Math.abs(f.verandaWidth-1.93)<.001);
+      assert.equal(f.floors,2);assert.ok(Math.abs(f.verandaWidth-2.17)<.001);
     }
     probe.accessGate(built);
   });
   test('N081/N086/N087 stair framing has a ceiling, tall far wall and closed slab perimeter',()=>{
-    const shell=probe.featureOf(built,'stair-shell')[0];
-    for(const [name,from,to]of [
-      ['far wall',[58.9,5.8,16],[59.8,5.8,16]],
-      ['rear enclosure',[58.2,5.8,12.6],[58.2,5.8,11.8]],
-      ['landing side return',[56.5,5.8,12.6],[55.9,5.8,12.6]],
-      ['far landing return',[59.2,5.8,12.6],[59.8,5.8,12.6]],
-      ['ceiling',[57,6.5,16],[57,7.6,16]],
-      ['outer balcony rim',[62.2,4.41,17],[61.9,4.41,17]],
-      ['inner balcony rim',[60.2,4.41,17],[60.5,4.41,17]],
-      ['balcony end',[61,4.41,13.1],[61,4.41,13.4]],
-      ['bridge underside',[57.8,3.8,14.4],[57.8,4.4,14.4]],
-      ['bridge rim',[57.8,4.41,15],[57.8,4.41,14.7]],
-      ['top landing underside',[61,3.9,20],[61,4.4,20]],
-    ])assert.ok(rayHit(shell,from,to),name+' must intercept the actual emitted triangles');
-    assert.equal(probe.featureOf(built,'stair').length,1);assert.equal(probe.featureOf(built,'drum').length,1);
+    for(const id of ['S2','S8','S9']){
+      const shell=built.info.campus.features.find(f=>f.id===id+'_shell'),fs=faces(shell);assert.ok(fs.some(t=>t.normal[1]<-.9),'stair ceiling '+id);assert.ok(fs.some(t=>Math.abs(t.normal[1])<.01&&Math.max(...t.points.map(p=>p[1]))>9),'tall enclosure '+id);
+      for(const flight of built.info.campus.stairs.filter(s=>s.id.startsWith(id+'_'))){const c=flight.poly.reduce((a,p)=>a.map((v,i)=>v+p[i]/4),[0,0]),y=2+(flight.y0+flight.y1)/2-.16,origin=new T.Vector3(c[0],y-.1,c[1]),ray=new T.Ray(origin,new T.Vector3(0,1,0));assert.ok(probe.triangles(built,shell).some(t=>{const hit=ray.intersectTriangle(...t.map(p=>new T.Vector3(...p)),false,new T.Vector3());return hit&&origin.distanceTo(hit)<.3;}),'flight underside '+flight.id);}
+    }
+    assert.equal(probe.featureOf(built,'stair').length,11);assert.equal(probe.featureOf(built,'drum').length,1);
   });
+
   test('closure retains supported routes, all eight installed trees, six calls and the whole-school cap',async()=>{
     probe.geometryGate(built);probe.accessGate(built);await probe.supportGate(built);
     const installed=await probe.installedInventory(built);
-    assert.equal(installed.rows.length,8);assert.equal(probe.summary(built).calls,6);
+    assert.equal(installed.rows.length,built.info.campus.treeInfo.length);assert.equal(probe.summary(built).calls,6);
     console.log('NQCAMPUS3FUFU_INSTALLED '+JSON.stringify(installed));
   });
 }

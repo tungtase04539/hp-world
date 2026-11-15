@@ -30,7 +30,7 @@ import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: 
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
 import { createLeChanLights } from './lm/lechan_lights.js';
 import { createNightParks } from './night_parks.js';
-import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB Meshy bị module js/lm/ thay hẳn (LM_REPLACES) — không đặt, không va chạm           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
+import { lmReplaced, lmActiveList } from './lm/registry.js';   // LMPROC đợt 2: GLB Meshy bị module js/lm/ thay hẳn (LM_REPLACES) — không đặt, không va chạm           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
 import { buildOperaBanners } from './opera_banners.js';   // 22/10/2026: băng rôn/biển chữ chuẩn phủ chữ vỡ trên nhahat.glb
 import { snapBankGrid, buildRiverbanks } from './riverbank.js';   // Đợt 3 W3-F: bờ kè sông (tường kè, dải dạo, lan can, đèn)
 import { trimRoadEnds, deckRoads } from './roadgraph.js';            // W3-F r4: phố cụt sát đầu cầu nâng + way cầu cho giao thông
@@ -21229,7 +21229,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     blk(fW, 16.5, fW.L - 14.5, 1.0, 13, 9.5, 'yellow');
     G.flush('lm_thptnq');
     // sân trường: vài cây bàng/xà cừ lớn (trees.js dựng; seeded)
-    for (let i = 0; i < 6; i++) {
+    if (!lmActiveList().some(([name]) => name === 'thptnq')) for (let i = 0; i < 6; i++) {
       const o2 = lmOBB(P), [tx, tz] = lmAt(o2, (_lmHash(i, 3) - 0.5) * o2.hu * 0.7, (_lmHash(i, 7) - 0.5) * o2.hv * 0.6);
       if (!world.landmarkHit(tx, tz, 3.5)) { veg.plant('park', tx, tz, {}); addCollider(tx, tz, 0.55); }
     }

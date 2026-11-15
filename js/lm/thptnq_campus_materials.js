@@ -109,3 +109,17 @@ export function paintCampusAtlas(g, W) {
   g.restore();
   g.restore();
 }
+
+let paving;
+export function campusPavingMaterial(THREE){
+  if(paving)return paving;
+  const cv=document.createElement('canvas'),W=HI?512:256;cv.width=cv.height=W;const g=cv.getContext('2d');
+  g.fillStyle='#deded8';g.fillRect(0,0,W,W);g.strokeStyle='#96988f';g.lineWidth=W*.008;
+  // Authored cement interlock, one repeat per metre, no photographic pixels.
+  for(let row=-1;row<3;row++)for(let col=-1;col<3;col++){
+    const x=(col+(row&1)*.5)*W/2,y=row*W/2,s=W/2;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+s*.38,y);g.lineTo(x+s*.38,y+s*.18);g.lineTo(x+s*.62,y+s*.18);g.lineTo(x+s*.62,y);g.lineTo(x+s,y);g.lineTo(x+s,y+s*.38);g.lineTo(x+s*.82,y+s*.38);g.lineTo(x+s*.82,y+s*.62);g.lineTo(x+s,y+s*.62);g.lineTo(x+s,y+s);g.lineTo(x,y+s);g.closePath();g.stroke();
+  }
+  const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  paving=new THREE.MeshLambertMaterial({map,vertexColors:true});paving.name='lm_nq_paving';return paving;
+}

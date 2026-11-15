@@ -93,43 +93,19 @@ test('NQ00 side transforms round-trip and use the raw landmark polygon',()=>{
   assert.throws(()=>site.toWorld(0,0,'bad'),TypeError);
 });
 
-test('NQ00 live rings, D1, yard and anchors have geometric clearance',()=>{
-  assert.equal(live.rings.length,live.layout.solids);
-  assert.equal(live.colliders.filter(c=>c.proc&&Math.abs(c.r-.4)<1e-9&&pointIn(c,live.poly)).length,1);
-  assert.equal(typeof site.inSite,'function');assert.equal(typeof site.inYard,'function');
-  const s=site.SITE;assert.ok(Object.isFrozen(s));
-  assert.equal(s.flagpole.r,.4);assert.equal(s.flagpole.h,11);
-  for(const p of [s.flagpole,s.d1]){assert.ok(pointIn(p,live.poly));assert.ok(ringDistance(p,live.poly)>=1);}
-  for(const {ring} of live.rings)assert.ok(ringDistance(s.flagpole,ring)>=1);
-  assert.equal(s.mainWing.side,'W');assert.equal(s.mainWing.h,9.4);
-  const d1=site.toSide(s.d1.x,s.d1.z,'W'),main=live.layout.clock;
-  assert.ok(Math.abs(d1.u-(main.u0+main.u1)/2)<.002);
-  // TASK 3 specifies a doorway standing point 0.8 m beyond the yard face.
-  assert.ok(Math.abs(d1.v-(main.v1+.8))<.002);
-  // Documented exception: D1 alone may sit closer than 1 m to the main-wing ring (spec TASK 3 offset).
-  assert.ok(Math.min(...live.rings.map(({ring})=>ringDistance(s.d1,ring)))>=.79,'the open central doorway clears the installed wall strips');
-  const mainRingClearance=ringDistance(s.d1,s.mainWing.ring);
-  assert.ok(mainRingClearance>=.79&&mainRingClearance<=.81,'D1 main-ring clearance must be within [0.79, 0.81] m');
-  const yard=s.yard;assert.equal(yard.side,'N');
-  for(const k of ['u0','u1','v0','v1'])assert.ok(Math.abs(yard[k]*4-Math.round(yard[k]*4))<1e-8);
-  assert.equal(site.inYard(s.flagpole.x,s.flagpole.z),true);
-  // Sample every quarter-metre: the derivation separately verifies continuous cell edges.
-  for(let u=yard.u0;u<=yard.u1;u+=.25)for(let v=yard.v0;v<=yard.v1;v+=.25){
-    const p=site.toWorld(u,v);assert.ok(pointIn(p,live.poly));assert.ok(ringDistance(p,live.poly)>=.999);
-    for(const {ring} of live.rings){assert.equal(pointIn(p,ring),false);assert.ok(ringDistance(p,ring)>=.999);}
-    for(const c of live.colliders)if(!c.proc)assert.ok(Math.hypot(p.x-c.x,p.z-c.z)>=c.r-.001);
-  }
-  const anchors=[s.photo,s.board,s.stage,...s.stalls,s.plant];
-  for(const p of [s.gate,s.sideGate,...s.gateWalkways.flatMap(g=>[g,g.inner]),s.d1,...anchors])assert.ok(site.inSite(p.x,p.z));
-  assert.equal(s.stage.w,6);assert.equal(s.stage.d,3);
-  const segments=[...s.gateWalkways.flatMap(g=>[[g,s.flagpole],[g.inner,s.flagpole],[g,g.inner]]),[s.d1,s.flagpole]];
-  for(const p of anchors){
-    assert.equal(site.inYard(p.x,p.z,1),true);
-    const radius=Math.hypot(p.w??0,p.d??0)/2;
-    assert.ok(Math.hypot(p.x-s.flagpole.x,p.z-s.flagpole.z)>=radius+(p===s.stage?4:1.5));
-    for(const [a,b] of segments)assert.ok(edgeDistance(p,[a.x,a.z],[b.x,b.z])>=1.5+radius-.002);
-  }
-  for(let i=0;i<anchors.length;i++)for(let j=i+1;j<anchors.length;j++)assert.ok(Math.hypot(anchors[i].x-anchors[j].x,anchors[i].z-anchors[j].z)>=Math.hypot(anchors[i].w??0,anchors[i].d??0)/2+Math.hypot(anchors[j].w??0,anchors[j].d??0)/2+.25);
+test('NQ00 v2b live rings, doorway, podium and event anchors have geometric clearance',()=>{
+  assert.equal(live.rings.length,live.layout.solids);const s=site.SITE;
+  assert.ok(Object.isFrozen(s));assert.equal(s.flagpole.r,.4);assert.equal(s.flagpole.h,11.4);assert.equal(s.flagpole.base,.8);
+  assert.equal(s.mainWing.side,'W');assert.equal(s.mainWing.h,10.4);assert.deepEqual(s.mainWing.ring,live.layout.footprints.D6);
+  const rounded=v=>Array.isArray(v)?v.map(rounded):+v.toFixed(3);
+  assert.deepEqual(s.yard.poly,rounded(live.layout.yard));assert.equal(site.inYard(s.flagpole.x,s.flagpole.z),true);
+  assert.ok(Math.hypot(s.d1.x-live.layout.clock.point[0]-.9*live.layout.clock.normal[0],s.d1.z-live.layout.clock.point[1]-.9*live.layout.clock.normal[1])<.002);
+  assert.equal(s.doors.L1.bay,2);assert.equal(s.stage.w,11);assert.equal(s.stage.d,9.7);assert.equal(s.stage.y,.8);assert.equal(s.stage.existingPodium,true);assert.deepEqual(s.stage.ring,rounded(live.layout.podium));
+  const anchors=[s.photo,s.board,...s.stalls,s.plant];
+  for(const p of [s.gate,s.sideGate,...s.gateWalkways.flatMap(g=>[g,g.inner]),s.d1,s.stage,...anchors])assert.ok(site.inSite(p.x,p.z));
+  for(const p of anchors){const radius=Math.hypot(p.w,p.d)/2;for(const {ring}of live.rings){assert.equal(pointIn(p,ring),false);assert.ok(ringDistance(p,ring)>=radius+.449);}assert.ok(edgeDistance(p,live.layout.gate.point,[s.stage.x,s.stage.z])>=radius+1.9);}
+  assert.ok(Math.hypot(s.stalls[0].x-s.stalls[1].x,s.stalls[0].z-s.stalls[1].z)>=8.01);
+  for(let i=0;i<anchors.length;i++)for(let j=i+1;j<anchors.length;j++)assert.ok(Math.hypot(anchors[i].x-anchors[j].x,anchors[i].z-anchors[j].z)>=Math.hypot(anchors[i].w,anchors[i].d)/2+Math.hypot(anchors[j].w,anchors[j].d)/2+.25);
 });
 
 test('NQ00 derivation is deterministic and matches the captured T3 data',()=>{
@@ -137,19 +113,9 @@ test('NQ00 derivation is deterministic and matches the captured T3 data',()=>{
   const first=derive.deriveSite(live);assert.deepEqual(derive.deriveSite(live),first);assert.deepEqual(first.site,site.SITE);
 });
 
-test('NQ00 inner gate corridors clear the live buildings and other colliders',()=>{
-  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
-  function segmentDistance(a,b,c,d){
-    const c1=cross(a,b,c),c2=cross(a,b,d),c3=cross(c,d,a),c4=cross(c,d,b);
-    const overlap=Math.max(Math.min(a[0],b[0]),Math.min(c[0],d[0]))<=Math.min(Math.max(a[0],b[0]),Math.max(c[0],d[0]))+1e-9&&Math.max(Math.min(a[1],b[1]),Math.min(c[1],d[1]))<=Math.min(Math.max(a[1],b[1]),Math.max(c[1],d[1]))+1e-9;
-    if(overlap&&c1*c2<=0&&c3*c4<=0)return 0;
-    return Math.min(edgeDistance({x:a[0],z:a[1]},c,d),edgeDistance({x:b[0],z:b[1]},c,d),edgeDistance({x:c[0],z:c[1]},a,b),edgeDistance({x:d[0],z:d[1]},a,b));
-  }
-  const s=site.SITE,b=[s.flagpole.x,s.flagpole.z];
-  for(const walkway of s.gateWalkways){const a=[walkway.inner.x,walkway.inner.z];
-    for(const {ring}of live.rings){assert.equal(pointIn(walkway.inner,ring),false);for(let i=0;i<ring.length;i++)assert.ok(segmentDistance(a,b,ring[i],ring[(i+1)%ring.length])>=1.499,walkway.id+' corridor intersects a live building');}
-    for(const c of live.colliders)if(!c.proc)assert.ok(edgeDistance(c,a,b)>=c.r+1.499);
-  }
+test('NQ00 both pedestrian apertures and the real podium flight retain capsule clearance',async()=>{
+  const {buildRoutes}=await import('../../tools/qa/nqcampus/routes.mjs');const {routeAudit}=await import('../../tools/qa/nqcampus/layout_probe.mjs');
+  const routes=buildRoutes({...built,T:built.k.THREE}).routes;const rows=routeAudit(built,{north:routes.G1_0,south:routes.G1_1,podium:routes.podium});assert.equal(rows.length,3);assert.ok(rows.every(r=>r.clearance>=.45));assert.ok(rows.find(r=>r.id==='podium').endY>=2.8-.001);
 });
 
 test('NQ00 demo measure is exact at every tier and resources dispose once',()=>{

@@ -65,5 +65,6 @@ export function anchorsFrom(site=SITE, overrides={}) {
   const stalls=raw.map((p,i)=>point(p,'stall_'+i));
   for(const p of [d1,flag,photo,...stalls,centre]) if(!strictlyInside(p)) throw new TypeError('nq_world_anchor_outside');
   for(const g of gates) if(!strictlyInside(g) && boundaryDistance(g)>2) throw new TypeError('nq_world_gate_outside');
-  return freeze({gates,d1,flag,photo,stalls,yard,centre});
+  const classroom=source.doors?.L1?{...point(source.doors.L1,'L1'),yaw:source.doors.L1.yaw,bay:source.doors.L1.bay}:null;
+  return freeze({gates,d1,flag,photo,stalls,yard,centre,...(classroom?{classroom}:{})});
 }

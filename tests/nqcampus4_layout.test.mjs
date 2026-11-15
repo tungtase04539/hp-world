@@ -1,0 +1,76 @@
+await import('./net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const fs=await import('node:fs');
+const {spawnSync}=await import('node:child_process');
+const {fileURLToPath,pathToFileURL}=await import('node:url');
+const probe=await import('../tools/qa/nqcampus/layout_probe.mjs');
+const nav=await import('../tools/qa/nqcampus/routes.mjs');
+const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
+const DATA=JSON.parse(fs.readFileSync(new URL('../tools/nq/data/nq_plan_v2b.min.json',import.meta.url)));
+const clone=v=>structuredClone(v),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],mul=(a,k)=>a.map(v=>v*k),unit=a=>mul(a,1/Math.hypot(...a));
+// Independent oracle: reference coordinates originate in the imported JSON.
+// Do not import thptnq_plan.js or the generator's derivePlan for this transform.
+export function reference(kv){
+  const E=Object.fromEntries(DATA.elements.map(q=>[q.id,clone(q)]));for(const [id,v]of Object.entries(DATA.overrides))if(E[id])Object.assign(E[id],clone(v));
+  const a=unit(DATA.meta.kv_v2b.axis),n=[-a[1],a[0]],o=DATA.meta.kv_v2b.origin,T=p=>add(p,mul(n,dot(sub(p,o),n)*(kv-1))),move=(q,d)=>{for(const k of ['poly','poly2','line','yard_face'])if(q[k])q[k]=q[k].map(p=>add(p,d));for(const k of ['point','crown_centre'])if(q[k])q[k]=add(q[k],d);};
+  const face=E.D7.yard_face,t=unit(sub(face[1],face[0])),nn=[-t[1],t[0]],bw=Math.hypot(...sub(face[1],face[0]))/13;
+  for(const [id,bay,depth]of [['S2',3,8.2],['S8',13,8.2],['L1',2,9.3]])E[id].poly=[[(bay-1)*bw,-2.2],[bay*bw,-2.2],[bay*bw,-depth],[(bay-1)*bw,-depth]].map(([u,v])=>add(face[0],add(mul(t,u),mul(nn,v))));
+  E.S3.poly=[[2*bw,0],[3*bw,0],[3*bw,1.8],[2*bw,1.8]].map(([u,v])=>add(face[0],add(mul(t,u),mul(nn,v))));
+  E.D7.poly=E.D7.poly.map(p=>face.some(q=>Math.hypot(...sub(q,p))<.26)?T(p):p);E.D7.yard_face=face.map(T);
+  const d=sub(T(probe.mid(E.D8.yard_face)),probe.mid(E.D8.yard_face));for(const id of ['D8','V2','S9','S14','S15','S16','S17','S18','R1'])move(E[id],d);
+  const cross=(a,b)=>a[0]*b[1]-a[1]*b[0],intersect=(a,b,c,d)=>{const u=sub(b,a),v=sub(d,c);return add(a,mul(u,cross(sub(c,a),v)/cross(u,v)));};
+  if(kv!==1){for(const [i,j]of [[0,1],[3,2]])E.D8.poly[i]=intersect(E.D8.poly[i],E.D8.poly[j],E.J2.poly[2],E.J2.poly[3]);if(dot(sub(E.D8.poly[3],E.J2.poly[3]),n)>0)E.D8.poly[3]=intersect(E.D8.poly[0],E.D8.poly[3],E.J2.poly[3],E.J2.poly[4]);}
+  for(const id of ['V1','S3','S4','S5','S11','S12','S13','S19']){const p=E[id].point??probe.mid(E[id].poly);move(E[id],sub(T(p),p));}
+  for(const [id,bay]of [['S2',3],['S8',13],['L1',2]]){const p=add(face[0],mul(t,(bay-.5)*bw));move(E[id],sub(T(p),p));}
+  for(const q of Object.values(E))if(/^(K[1-9]|M[1-5]|B[123678]|T[23457]|T1[5-8]|Q[1-3]|U\d+|Z1|X1)$/.test(q.id)){const p=q.point??probe.mid(q.poly??q.line);move(q,sub(T(p),p));}
+  const d4=E.D4,u=unit(sub(d4.poly[1],d4.poly[0])),east=[u[1],-u[0]];for(const i of [2,3])d4.poly[i]=add(d4.poly[i],mul(east,.3));d4.loggia=[d4.poly[0],d4.poly[1],add(d4.poly[1],mul(east,3)),add(d4.poly[0],mul(east,3))];
+  const g=E.G1,theta=g.facing_deg*Math.PI/180,gt=[Math.cos(theta),Math.sin(theta)],gn=[-gt[1],gt[0]];for(const id of ['G1a','G1b'])move(E[id],sub(add(add(g.point,mul(gt,E[id].offset)),mul(gn,E[id].inset)),E[id].point));
+  return {E,a,n,T};
+}
+const width=(E,a,n)=>{const lines=[E.D7.yard_face,E.D8.yard_face],spans=lines.map(P=>P.map(p=>dot(p,a))),lo=Math.max(...spans.map(v=>Math.min(...v))),hi=Math.min(...spans.map(v=>Math.max(...v)));return Array.from({length:101},(_,i)=>{const u=lo+(hi-lo)*i/100,v=lines.map((P,j)=>{const t=(u-spans[j][0])/(spans[j][1]-spans[j][0]);return dot(add(P[0],mul(sub(P[1],P[0]),t)),n);});return v[1]-v[0];}).reduce((s,v)=>s+v,0)/101;};
+export const hausdorff=(A,B)=>Math.max(...[...probe.sampleRoute(A.concat([A[0]])),...A].map(p=>Math.abs(probe.ringDist(p,B))),...[...probe.sampleRoute(B.concat([B[0]])),...B].map(p=>Math.abs(probe.ringDist(p,A))));
+if(process.env.NQCAMPUS4_CHILD!=='1'){
+  for(const tier of [1,3])test('v2b B2 footprints, storeys, full-tree rays and capsule routes T'+tier,()=>{
+    const env={...process.env,HP_TIER:String(tier),NQCAMPUS4_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
+    const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{cwd:probe.ROOT,env,encoding:'utf8',timeout:180000,maxBuffer:12<<20});assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
+  });
+  test('generated plan is byte reproducible; KV=1 and KV=1.0493 follow independent references',async()=>{
+    const {generate}=await import('../tools/nq/plan_from_v2b.mjs');assert.equal(generate(DATA),fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8'));
+    for(const kv of [1,1.0493]){const code=generate(DATA,kv),m=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')),ref=reference(kv);for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','D9','G1a','G1b','P1','N1','S2','S8','S9','L1'])assert.ok(hausdorff(m.NQ_PLAN.elements[id].poly,ref.E[id].poly)<1e-6,id+' independent T/PC coordinates at '+kv);const w=width(m.NQ_PLAN.elements,ref.a,ref.n),v=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-v*kv)<.05);console.log('NQCAMPUS4_WIDTH '+JSON.stringify({kv,v2b:v,measured:w}));}
+    const source=fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8');assert.doesNotMatch(source,/notes_vi|roof_vi|uncertain_vi|\.jpe?g|N0[0-9][0-9]/);
+  });
+}else{
+  const b=await probe.buildLayout(),C=b.info.campus,L=b.info.layout,ref=reference(1.0493),T=b.T;
+  const fsFor=id=>C.features.filter(f=>f.id===id),verts=id=>fsFor(id).flatMap(f=>probe.points(b,f)),height=id=>Math.max(...verts(id).map(p=>p[1]))-2;
+  test('A1 emitted collision/support footprints match independent v2b polygons',()=>{
+    const out=[];for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','D9','G1a','G1b','P1','N1']){const actual=b.pend.terraces.find(q=>q.id===(id==='D9'?'D9':'ground_'+id));assert.ok(actual,'footprints: missing emitted '+id+' envelope');const expected=ref.E[id].poly,d=hausdorff(actual.ring,expected),ratio=probe.area(actual.ring)/probe.area(expected);assert.ok(d<=.5,id+' footprint Hausdorff '+d);assert.ok(Math.abs(ratio-1)<=.05,id+' footprint area '+ratio);out.push({id,hausdorff:d,areaRatio:ratio});}console.log('NQCAMPUS4_FOOTPRINTS '+JSON.stringify(out));
+  });
+  test('A2 actual storey rows, roofs, clock, podium and ramp elevations',()=>{
+    assert.equal(L?.version,4,'storeys: old campus massing');
+    for(const [id,storeys,eave]of [['D6',2,10.4],['D7',2,7.55],['D8',2,7.55],['D4',2,9],['D2',2,8.85]]){assert.equal(L.buildings[id].storeys,storeys,id+' storeys');assert.ok(Math.abs(height(id)-eave)<.1,id+' emitted eave '+height(id));}
+    for(const id of ['D7','D8']){const f=fsFor(id+'_arcade')[0];assert.equal(f.floors,2);assert.ok(f.bays>=12&&f.bays<=13);assert.ok(f.verandaWidth>=2.1);}
+    assert.equal(L.buildings.D6.bays,9);assert.equal(L.buildings.D6.projectingBays,3);assert.ok(Math.abs(height('C2')-14.02)<.1);assert.ok(Math.abs(height('P1')-.8)<.05);assert.ok(height('F1')>=10.7&&height('F1')<=11.8);
+    const w=width(ref.E,ref.a,ref.n),w0=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-w0*1.0493)<.15);
+    const d1=fsFor('D1')[0],rows=new Set();for(const r of d1.ranges)if(r.key.startsWith('nq_louvres')){const bb=b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i++){const y=bb.p[bb.i[i]*3+1]-2;if([.8,3.5,6.75,9.65].some(v=>Math.abs(v-y)<1e-6))rows.add(y.toFixed(3));}}assert.equal(rows.size,4,'four emitted D1 window rows');assert.equal(fsFor('D1_street_cross_gable').length,1);assert.ok(L.buildings.D1.groundFloor>=5.5&&L.buildings.D1.groundFloor<=6.8);assert.ok(height('D1')>=11.5&&height('D1')<=13.7);
+    assert.ok(Math.abs(height('D2_parapet')-9.42)<.1);assert.ok(Math.abs(height('D4_roof')-11.66)<.3);assert.ok(height('G1a_roof')<height('G1_roof'));assert.ok(height('G1b_roof')<height('G1_roof'));
+    const ramp=fsFor('D9')[0];assert.ok(ramp.rise>=3);assert.ok(ramp.maxSlope<=1/6);assert.ok(Math.abs(height('D9')-4.1)<.05,'ramp rail rises with the walking plane');
+  });
+  test('A3 three clock rays include real installed vegetation and the legacy world loop',async()=>{
+    const target=[ref.E.C1.point[0],13.65,ref.E.C1.point[1]],normal=unit(sub(ref.E.G1.point,ref.E.C1.point)),theta=ref.E.G1.facing_deg*Math.PI/180,gt=[Math.cos(theta),Math.sin(theta)];
+    const eyes=[ref.E.G1.point,...[-1,1].map(s=>add(ref.E.G1.point,mul(gt,s*3.6)))].map(p=>add(p,mul(normal,-2))).map(p=>[p[0],3.65,p[1]]);
+    const ray=probe.campusRay(b,eyes,target);assert.deepEqual(ray.hits,[],'campus sightline');
+    const trees=await import(pathToFileURL(b.root+'/js/trees.js')),scene=new T.Scene();for(const p of b.pend.plants)trees.plant(...p);const sys=trees.buildTrees(scene,{facade:false,groundHeight:()=>2,R:500});scene.updateMatrixWorld(true);
+    for(const eye of eyes){const origin=new T.Vector3(...eye),end=new T.Vector3(...target),rc=new T.Raycaster(origin,end.clone().sub(origin).normalize(),.01,origin.distanceTo(end)-.15);assert.equal(rc.intersectObject(scene,true).length,0,'installed tree sightline');}
+    const source=fs.readFileSync(b.root+'/js/world.js','utf8'),start=source.indexOf('    // sân trường: vài cây bàng/xà cừ lớn'),end=source.indexOf('\n  }\n',start),loop=source.slice(source.indexOf('\n',start)+1,end);assert.ok(start>=0&&end>start);
+    const count=active=>{const planted=[];new Function('lmActiveList','lmOBB','lmAt','_lmHash','P','world','veg','addCollider',loop)(()=>active?[['thptnq']]:[],()=>({hu:10,hv:10}),()=>[0,0],()=>.5,[],{landmarkHit:()=>false},{plant:(...p)=>planted.push(p)},()=>{});return planted.length;};
+    assert.equal(count(true),0,'six legacy trees absent for procedural NQ');assert.equal(count(false),6,'lmproc=off retains six legacy trees');console.log('NQCAMPUS4_RAY '+JSON.stringify({tier:b.k.tier,eyes,target,tests:ray.tested,installedTrees:sys.recs.length}));
+  });
+  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?8900:30000));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});
+  test('A5 sampled capsule routes, live terrace support and negative crossings',()=>{
+    const {routes}=nav.buildRoutes(b),report=probe.routeAudit(b,routes);for(const id of ['G1_0','G1_1','podium','G2_D9','S2','S8','S9','D3','Y6_N1'])assert.ok(report.some(r=>r.id===id));
+    const g=ref.E.G1.point;assert.ok(nav.clearanceAt(b,g)<0,'closed central leaves block');for(const id of ['B1','B4','D2'])assert.ok(nav.clearanceAt(b,probe.mid(ref.E[id].poly))<0||id==='D2'&&nav.clearanceAt(b,ref.E[id].poly[0])<=0,'bed/wall crossings block '+id);
+    const edge=ref.E.P1.poly[0];assert.ok(nav.clearanceAt(b,edge)<.05,'podium side edges block at ground');
+    const blocker=routes.G1_0[Math.floor(routes.G1_0.length/2)];b.pend.colliders.push([...blocker,1]);assert.throws(()=>probe.routeAudit(b,{mutated:routes.G1_0}),/clearance/);b.pend.colliders.pop();console.log('NQCAMPUS4_ROUTES '+JSON.stringify(report));
+  });
+}

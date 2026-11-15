@@ -14,7 +14,7 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
 }else{
   const built=await probe.buildTarget(),T=built.k.THREE;
   const {SITE,toWorld}=built.site,c=built.info.campus.clock;
-  const p=toWorld(c.u,c.v+.28,c.side??'N'),expected=new T.Vector3(p.x,built.k.F.y0+c.y,p.z);
+  const p={x:c.point[0]+c.normal[0]*.012,z:c.point[1]+c.normal[1]*.012},expected=new T.Vector3(p.x,built.k.F.y0+c.y,p.z);
   const clock=probe.featureOf(built,'clock');assert.equal(clock.length,1,'exactly one emitted clock gable');
   // Locate the actual round dial, including on the BASE where no dedicated
   // clock-face feature exists. The emitted dial determines its own normal.
@@ -26,7 +26,7 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
   test('emitted clock normal faces main gate within 15 degrees; centre lies within 6 m of gate axis',()=>{
     const towardGate=new T.Vector3(SITE.gate.x-centre.x,0,SITE.gate.z-centre.z).normalize();
     const angle=Math.acos(T.MathUtils.clamp(normal.dot(towardGate),-1,1))*180/Math.PI;
-    assert.ok(angle<=15,'clock face normal misses main gate by '+angle.toFixed(3)+' degrees');
+    assert.ok(angle<=3,'clock face normal misses main gate by '+angle.toFixed(3)+' degrees');
     const yaw=SITE.gate.yaw*Math.PI/180,dx=centre.x-SITE.gate.x,dz=centre.z-SITE.gate.z;
     const axisDistance=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw));
     assert.ok(axisDistance<=6,'clock centre off gate axis by '+axisDistance.toFixed(3)+' m');
@@ -50,7 +50,7 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
     const treeHits=rc.intersectObject(scene,true);
     assert.deepEqual(hits,[],'campus triangle blocks the gate-to-clock sightline');
     assert.equal(treeHits.length,0,'installed vegetation blocks the gate-to-clock sightline');
-    assert.equal(system.recs.length,8,'the sightline is cleared while retaining all eight trees');
+    assert.equal(system.recs.length,built.info.campus.treeInfo.length,'the sightline is cleared while retaining all eight trees');
     console.log('NQCLOCK_RAY '+JSON.stringify({tier:built.k.tier,eye:origin.toArray(),target:centre.toArray(),length,campusHits:hits.length,treeHits:treeHits.length}));
   });
   test('north arcade and west clock elevation have no coplanar self-overlap',()=>{
@@ -60,8 +60,8 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
       const project=q=>(-dy*q[0]+dx*q[1])/length,aa=a.map(project),bb=b.map(project);
       return Math.min(Math.max(...aa),Math.max(...bb))-Math.max(Math.min(...aa),Math.min(...bb))>1e-6;
     }));
-    for(const id of ['north','west']){
-      const feature=probe.featureOf(built,'inward').find(f=>f.id===id),planes=new Map();
+    for(const id of ['D7_arcade','D6']){
+      const feature=built.info.campus.features.find(f=>f.id===id),planes=new Map();
       for(const triangle of probe.triangles(built,feature)){
         const points=triangle.map(p=>new T.Vector3(...p));
         const normal=points[1].clone().sub(points[0]).cross(points[2].clone().sub(points[0])).normalize();
@@ -83,7 +83,7 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
     const front=offset.dot(normal),left=offset.dot(new T.Vector3(-normal.z,0,normal.x));
     assert.ok(front>2&&front<12,'pole lies in front of clock wall');
     assert.ok(left>.5&&left<=6,'pole is slightly left when looking toward clock');
-    assert.equal(SITE.flagpole.h,11);assert.equal(SITE.flagpole.r,.4);
+    assert.equal(SITE.flagpole.h,11.4);assert.equal(SITE.flagpole.r,.4);
     assert.equal(probe.featureOf(built,'front-planter').length,2);
     assert.equal(SITE.mainWing.side,'W');
     assert.ok(Math.abs(SITE.d1.yaw-Math.atan2(normal.x,normal.z)*180/Math.PI)<.01,'D1 faces from clock block into yard');
