@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX102 — metadata nhãn trường cũng phải lấy từ content đã đăng ký
+
+- Lỗi CI RGCLEAN3n `390 !== 391` đã được `9dae2bffc` sửa trước base dispatch. Tuy nhiên THCSNQ2 thêm nguyên văn tên trường vào `info.signText` trong `js/lm/thcsnq.js`, nên hai oracle WHOLE shipped vẫn đỏ trên base mới dù atlas đã dùng UiText đúng.
+- Metadata cần giữ chuỗi serializable thì dùng `uiPlain(contentText(contentTable(JSON, path), key))`, cùng JSON với painter; không chép lại nhãn trong JS hoặc nới checker/multiset. Bản sửa giữ nguyên tên trả về, toàn bộ buffer, paint và collision T1/T3.
+- Regression `tests/pages/cifix102_school_metadata.test.mjs` chạy release gate thật, bắt khôi phục literal vào metadata và đối chiếu metadata với nhãn atlas thực sự vẽ. Tự nạp register ở statement đầu, chạy plain/preload; đỏ trên base ghim. Xem `docs/CIFIX102_REPORT.md`.
+
 ## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
 
 - `tests/gfx_gfx2fixa_draw.test.mjs` mặc định chọn SwiftShader tường minh để CI hp-box thực sự chạy cả bốn ca T3/T2/T1, packed/native-shadow, GL/sampler, canopy, LOD và context restore. `GFX2FIXA_NATIVE=1` giữ GPU lease, launcher native và assertion cấm software cũ; không fallback, không dùng kết quả software chứng nhận GPU/look/perf hay Gate B.
