@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX106 — fallback GFX2FIXbR và oracle decode NX289
+
+- Hai test fallback/regional của GFX2FIXbR còn gọi `nativeProbe` mặc định native dù CIFIX95 đã có `native:false`. Native Mac xanh không chứng minh CI hp-box đã được sửa: so blob với merge thủ phạm và kiểm hợp đồng caller. CI nay dùng SwiftShader tường minh; `GFX2FIXB_NATIVE=1` giữ nguyên assertion trên GPU qua gpulock. Không dùng software để chứng nhận look/perf hay Provides của GFX2FIXbR.
+- GFX2FIXbR chủ đích đổi FBM từ period 64, trọng số cao ở octave cuối sang envelope period 8, detail giảm một nửa và warp tuần hoàn. Pin NX289 của mảng mixed/authored và mip pair có chứa gap fallback phải theo chính thay đổi đó; decoded authored bytes, thứ tự STATES, style matching, samples và mip cuối không đổi. Dựng oracle từ blob owner `dec8293` và parent, không lấy candidate tự làm expected; hai phía tái tạo chính xác hash cũ/mới. Không khôi phục noise cũ để chữa pin.
+- Regression CIFIX106 thực thi callback/assertion thật của ba test đích, chỉ thay boundary browser/test registration; bắt caller thiếu chế độ CI và pin cũ, đồng thời từ chối fleck/mass/datum/integral sai, byte authored/fallback, mip hoặc seed đổi. Plain/preload đỏ trên base ghim và xanh sau sửa; chi tiết tại `docs/CIFIX106_REPORT.md`.
+
 ## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
 
 - Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.
