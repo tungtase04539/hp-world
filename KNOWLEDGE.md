@@ -1,3 +1,8 @@
+## 2026-11-15 CIFIX113 — ngân sách NX83 thuộc cây tiến trình riêng
+
+- `memory.current` là tổng cgroup, gồm tiến trình khác và file cache; không phải RAM của child NX83. Dùng RSS của đúng cây child/fixture đã theo dõi cho ngưỡng 6656 MiB, giữ nguyên telemetry cgroup và chỉ dùng nó làm fallback khi không liệt kê được tiến trình. Không tăng ngưỡng, bỏ kiểm TAP/inventory hay chấp nhận child bị ngắt.
+- Regression `tests/pages/cifix113_nx83_resource_scope.test.mjs` chạy consumer/teardown thật: cgroup cao với child nhỏ phải hoàn tất; RSS riêng vượt ngân sách dù cgroup thấp phải ngắt và dọn đúng child. Chỉ giả số đo, không cấp phát >6 GiB; kiểm ancestry/cwd trước mọi signal. Cả hai ca đỏ trên base ghim, xanh plain/preload sau sửa.
+- Hai lệnh CI CIFIX70/RGCLEAN3j đã xanh ở `d2a77cf7`; giữ nguyên byte hai tệp, hash/ledger và mã UBND. Log `status=null`/timeout không tự chứng minh OOM; đối chứng cgroup xác nhận lỗi supervisor, không chứng nhận nguyên nhân timeout census Linux. Xem `docs/CIFIX113_REPORT.md`.
 ## 2026-11-15 CIFIX112 — oracle sau đăng ký tên trường và thêm control
 
 - RGFIXTHCS đăng ký chính xác tên công cộng `TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN` qua `LANDMARK_SIGNS`; release gate chủ đích chấp nhận literal ấy. Negative control metadata phải dùng tên chưa đăng ký, đồng thời kiểm tên đã đăng ký vẫn được nhận. Không gỡ registry hoặc sửa checker để giữ kỳ vọng trước đăng ký; metadata production vẫn lấy từ `uiPlain(contentText(COPY, 'full'))`.
