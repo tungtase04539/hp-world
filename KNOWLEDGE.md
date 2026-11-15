@@ -15,6 +15,12 @@
 - Lỗi CI RGCLEAN3n `390 !== 391` đã được `9dae2bffc` sửa trước base dispatch. Tuy nhiên THCSNQ2 thêm nguyên văn tên trường vào `info.signText` trong `js/lm/thcsnq.js`, nên hai oracle WHOLE shipped vẫn đỏ trên base mới dù atlas đã dùng UiText đúng.
 - Metadata cần giữ chuỗi serializable thì dùng `uiPlain(contentText(contentTable(JSON, path), key))`, cùng JSON với painter; không chép lại nhãn trong JS hoặc nới checker/multiset. Bản sửa giữ nguyên tên trả về, toàn bộ buffer, paint và collision T1/T3.
 - Regression `tests/pages/cifix102_school_metadata.test.mjs` chạy release gate thật, bắt khôi phục literal vào metadata và đối chiếu metadata với nhãn atlas thực sự vẽ. Tự nạp register ở statement đầu, chạy plain/preload; đỏ trên base ghim. Xem `docs/CIFIX102_REPORT.md`.
+## 2026-11-15 CIFIX104 — cô lập replay oracle RGCLEAN3dFU
+
+- Meta-test `rgclean3dfu_oracles` đã tiêm diagnostic nhưng vẫn dựng toàn bộ `createSourceModules` và gọi lại `releaseText` cho mỗi mutation; trên Mac base ghim RSS đỉnh 3,05 GB. Log CI chỉ có SIGKILL, không tự nó chứng minh OOM. Regression heap 256 MiB đỏ thật cả plain/preload, xanh sau cô lập; RSS sau sửa khoảng 100 MB.
+- Chỉ trích callback/ledger/helper cần thiết, replay bằng diagnostic hợp lệ từ ledger trừ đúng bốn occurrence 3c/3d/3e độc lập. Giữ đủ 33 hàng để negative controls không mất coverage khi sibling sạch; vẫn đọc Git/blob thật cho guard baseline. `rgclean3d_slice` giữ toàn bộ integration checker trên cây thật, bao gồm lỗi nền `thcsnq.js` tại dispatch; không biến một census đã sai thành điểm xuất phát cho mọi negative control. Xem `docs/CIFIX104_REPORT.md`.
+
+- Host nhiều worktree: `core.worktree` trong config chung có thể đổi giữa hai lệnh, dù đã dùng `git -C`. Ghim riêng bằng `git config --worktree core.worktree <cây-của-job>` khi `extensions.worktreeConfig` đã bật; nếu status nhầm cây làm mất skip bit audit, chỉ `sparse-checkout reapply` trong cây riêng. Không sửa config chung, không stage các deletion audit giả. CIFIX104 lưu đối chiếu binding và chạy lại selector sau cố định.
 
 ## 2026-11-15 CIFIX96 — regression draw GFX2FIXa trong CI không có GPU
 
