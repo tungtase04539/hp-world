@@ -73,9 +73,12 @@ export async function captureLive(tier) {
       const dist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);};
       const inside=(x,z)=>{let yes=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;};
       const colliders=world.colliders.filter(c=>inside(c.x,c.z)||poly.some((a,i)=>dist(c.x,c.z,a,poly[(i+1)%poly.length])<=2)).map(c=>({x:c.x,z:c.z,r:c.r,...(c.proc?{proc:true}:{})}));
-      const flags=colliders.filter(c=>c.proc&&inside(c.x,c.z));
+      const flags=colliders.filter(c=>c.proc&&Math.abs(c.r-.4)<1e-9&&inside(c.x,c.z));
       if(flags.length!==1||Math.abs(flags[0].r-.4)>1e-9)throw Error('expected one procedural flag collider');
-      const rings=world.lmMasses.filter(r=>r.key==='thptnq'&&r.proc).map(r=>({ring:r.ring,h:r.h,proc:true}));
+      // Walkable terrace footprints also appear in lmMasses. Capture the
+      // installed wall/bed solids, without treating an upper deck as a wall.
+      const plan=world.lmProc.planned.thptnq;
+      const rings=world.lmMasses.filter(r=>r.key==='thptnq'&&r.proc&&plan.solids.some(s=>s.ring===r.ring&&s.h===r.h)).map(r=>({ring:r.ring,h:r.h,proc:true}));
       const layout=world.lmProc.layout.thptnq.layout;
       if(layout.solids!==rings.length)throw Error('live rings/layout mismatch');
       return {tier:hp.tier,gpu:hp.gpu,poly,layout,rings,flag:flags[0],colliders};
@@ -111,11 +114,12 @@ export function sideFrames(poly) {
 }
 
 export function deriveSite(live) {
+  if(live.layout.version===4)return derivePlanSite(live);
   const sides=sideFrames(live.poly),N=sides.N,E=sides.E;
   const at=(u,v,S=N)=>({x:S.a[0]+S.t[0]*u+S.n[0]*v,z:S.a[1]+S.t[1]*u+S.n[1]*v});
   const uv=p=>[(p[0]-N.a[0])*N.t[0]+(p[1]-N.a[1])*N.t[1],(p[0]-N.a[0])*N.n[0]+(p[1]-N.a[1])*N.n[1]];
   const poly=live.poly.map(uv),rings=live.rings.map(r=>r.ring.map(uv));
-  const flags=live.colliders.filter(c=>c.proc&&inside(c.x,c.z,live.poly));
+  const flags=live.colliders.filter(c=>c.proc&&Math.abs(c.r-.4)<1e-9&&inside(c.x,c.z,live.poly));
   if(flags.length!==1||Math.abs(flags[0].r-.4)>1e-9)throw new Error('derive requires the unique live flag collider');
   const flagpole={...at(...uv([live.flag.x,live.flag.z])),r:.4,h:11};
   const yaw=S=>Math.atan2(S.n[0],S.n[1])*180/Math.PI;
@@ -123,21 +127,20 @@ export function deriveSite(live) {
   // Clear the east wing before joining the full-width diagonal yard corridor.
   const gateWalkways=[['gate_n',-4.55],['gate_s',4.55]].map(([id,delta])=>({id,...at(live.layout.gate.uG+delta,live.layout.fence.vG,E),inner:at(live.layout.gate.uG+delta,live.layout.fence.vG+12,E)}));
   const sideGate={...at(18,live.layout.fence.vN),yaw:yaw(N)};
-  const main=live.rings.find(r=>r.h===15);
-  if(!main)throw new Error('missing live main wing');
-  const mainUV=main.ring.map(uv),u0=Math.min(...mainUV.map(p=>p[0])),u1=Math.max(...mainUV.map(p=>p[0])),v0=Math.min(...mainUV.map(p=>p[1])),v1=Math.max(...mainUV.map(p=>p[1]));
-  const mainWing={side:'N',u0,u1,v0,v1,h:main.h,ring:main.ring};
+  const clock=live.layout.clock;
+  if(clock?.side!=='W')throw new Error('missing live west clock wing');
+  const {u0,u1,v0,v1,h}=clock,M=sides[clock.side];
+  const mainWing={side:clock.side,u0,u1,v0,v1,h,ring:[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>{const p=at(u,v,M);return [p.x,p.z];})};
   const face=(S,a,b,v)=>({a:at(a,v,S),b:at(b,v,S),centre:at((a+b)/2,v,S),yaw:yaw(S)});
-  const wingFaces={main:face(N,u0,u1,v1)};
-  for(const [id,ring]of live.rings.entries())if(ring.h>=7&&ring!==main){
-    let best;
-    for(let i=0;i<ring.ring.length;i++){
-      const a=ring.ring[i],b=ring.ring[(i+1)%ring.ring.length],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,d=Math.hypot(x-live.flag.x,z-live.flag.z);
-      if(!best||d<best.d)best={a:{x:a[0],z:a[1]},b:{x:b[0],z:b[1]},centre:{x,z},yaw:Math.atan2(live.flag.x-x,live.flag.z-z)*180/Math.PI,d};
-    }
-    const {d,...f}=best;wingFaces['wing_'+id]=f;
-  }
-  const d1={...at((u0+u1)/2,v1+.8),yaw:yaw(N)};
+  // Facades are ranges, not every individual pier/wall collider. Otherwise
+  // the walkable campus would attach hundreds of duplicate decoration rows.
+  const north=live.layout.main,corner=live.layout.corner,en=live.layout.eastN,es=live.layout.eastS;
+  const wingFaces={main:face(M,u0,u1,v1),north:face(N,north.u0,north.u1,north.v0+12.5),
+    corner:face(N,corner.u0,corner.u1,live.layout.fence.vN+14.2),
+    eastN:face(E,en.u0,en.u1,live.layout.fence.vG+13.7),
+    eastS:face(E,es.u0,es.u1,live.layout.fence.vG+18),
+    south:face(sides.S,17.5,sides.S.L-14,12)};
+  const d1={...at((u0+u1)/2,v1+.8,M),yaw:yaw(M)};
   // A grid square is admitted only if its entire boundary clears every segment.
   const bounds=p=>({x0:Math.min(...p.map(v=>v[0])),x1:Math.max(...p.map(v=>v[0])),z0:Math.min(...p.map(v=>v[1])),z1:Math.max(...p.map(v=>v[1]))});
   const edges=p=>p.map((a,i)=>[a,p[(i+1)%p.length]]);
@@ -155,6 +158,23 @@ export function deriveSite(live) {
     return Math.min(boxPoint(a,x0,z0,x1,z1),boxPoint(b,x0,z0,x1,z1),distance(x0,z0,a,b),distance(x1,z0,a,b),distance(x1,z1,a,b),distance(x0,z1,a,b));
   }
   const circles=live.colliders.filter(c=>!c.proc).map(c=>({p:uv([c.x,c.z]),r:c.r}));
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const segmentDistance=(a,b,c,d)=>{
+    const overlaps=[0,1].every(i=>Math.max(Math.min(a[i],b[i]),Math.min(c[i],d[i]))<=Math.min(Math.max(a[i],b[i]),Math.max(c[i],d[i]))+1e-9);
+    if(overlaps&&cross(a,b,c)*cross(a,b,d)<=0&&cross(c,d,a)*cross(c,d,b)<=0)return 0;
+    return Math.min(distance(...a,c,d),distance(...b,c,d),distance(...c,a,b),distance(...d,a,b));
+  };
+  const flagUV=uv([flagpole.x,flagpole.z]);
+  for(const walkway of gateWalkways){
+    const initial=walkway.inner,deltas=[0,...Array.from({length:32},(_,i)=>[-(i+1)*.25,(i+1)*.25]).flat()];
+    const inner=deltas.map(d=>({x:initial.x+E.t[0]*d,z:initial.z+E.t[1]*d})).find(p=>{
+      const a=uv([p.x,p.z]);
+      return inside(...a,poly)&&ringData.every(r=>!inside(...a,r.p)&&r.edges.every(([c,d])=>segmentDistance(a,flagUV,c,d)>=1.5+.002))
+        &&circles.every(c=>distance(...c.p,a,flagUV)>=c.r+1.5+.002);
+    });
+    if(!inner)throw new Error('no clear inner gate corridor: '+walkway.id);
+    walkway.inner=inner;
+  }
   const grid=.25,pb=bounds(poly),minCol=Math.floor(pb.x0/grid),maxCol=Math.ceil(pb.x1/grid),minRow=Math.floor(pb.z0/grid),maxRow=Math.ceil(pb.z1/grid);
   const [fu,fv]=uv([flagpole.x,flagpole.z]),flagCol=Math.floor(fu/grid),flagRow=Math.floor(fv/grid);
   const safe=(col,row)=>{
@@ -194,6 +214,15 @@ export function deriveSite(live) {
   const yard={side:'N',...yardRect,corners:[[best.u0,best.v0],[best.u1,best.v0],[best.u1,best.v1],[best.u0,best.v1]].map(([u,v])=>at(u,v)),centre:at((best.u0+best.u1)/2,(best.v0+best.v1)/2)};
   const corridors=[...gateWalkways.flatMap(g=>[[g,flagpole],[g.inner,flagpole],[g,g.inner]]),[d1,flagpole]].map(([a,b])=>[[a.x,a.z],[b.x,b.z]]);
   const placed=[];
+  const stageSightlines=()=>{
+    const stage=placed.find(p=>p.id==='stage');if(!stage)return [];
+    let a=stage.yaw*Math.PI/180,x=stage.x,z=stage.z;
+    if(Math.sin(a)*(yard.centre.x-x)+Math.cos(a)*(yard.centre.z-z)<0){
+      x+=Math.sin(a)*.82;z+=Math.cos(a)*.82;a+=Math.PI;
+    }
+    return [-2.5,-1.25,0,1.25,2.5].map(offset=>[[yard.centre.x,yard.centre.z],
+      [x+offset*Math.cos(a)+1.53*Math.sin(a),z-offset*Math.sin(a)+1.53*Math.cos(a)]]);
+  };
   const slots=[
     ['stage',6,3,best.u0,best.v1],['photo',2,2,best.u0,best.v0],['board',2.4,.5,best.u1,best.v0],
     ['stall_a',2.5,2,best.u0,best.v1],['stall_b',2.5,2,best.u1,best.v1],['plant',1,1,(best.u0+best.u1)/2,best.v1]
@@ -205,6 +234,8 @@ export function deriveSite(live) {
       const p=at(u,v);
       if(Math.hypot(p.x-flagpole.x,p.z-flagpole.z)<radius+(id==='stage'?4:1.5)+.003)continue;
       if(corridors.some(([a,b])=>distance(p.x,p.z,a,b)<radius+1.5+.003))continue;
+      if(id.startsWith('stall_')&&stageSightlines().some(([a,b])=>distance(p.x,p.z,a,b)<radius+.1))continue;
+      if(id.startsWith('stall_')&&placed.some(q=>q.id.startsWith('stall_')&&Math.hypot(p.x-q.x,p.z-q.z)<8.01))continue;
       if(placed.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<radius+Math.hypot(q.w,q.d)/2+.253))continue;
       const score=(u-tu)**2+(v-tv)**2;
       if(!chosen||score<chosen.score)chosen={id,...p,w,d,yaw:yaw(N),score};
@@ -217,12 +248,83 @@ export function deriveSite(live) {
   return {poly:live.poly,site:round({gate,gateWalkways,sideGate,flagpole,mainWing,wingFaces,d1,yard,photo:byId.photo,board:byId.board,stage:byId.stage,stalls:[byId.stall_a,byId.stall_b],plant:byId.plant})};
 }
 
+// v2b positions are measured from the installed production plan, including
+// its actual wall rings, raised podium and two independent gate apertures.
+export function derivePlanSite(live){
+  const L=live.layout,sides=sideFrames(live.poly),N=sides.N,W=sides.W;
+  const obj=p=>({x:p[0],z:p[1]}),mid=P=>P.reduce((a,p)=>a.map((v,i)=>v+p[i]/P.length),[0,0]);
+  const uv=(p,S=N)=>[(p[0]-S.a[0])*S.t[0]+(p[1]-S.a[1])*S.t[1],(p[0]-S.a[0])*S.n[0]+(p[1]-S.a[1])*S.n[1]];
+  const at=(u,v)=>({x:N.a[0]+N.t[0]*u+N.n[0]*v,z:N.a[1]+N.t[1]*u+N.n[1]*v});
+  const gate={...obj(L.gate.point),yaw:-L.gate.facing_deg},inward=[Math.sin(gate.yaw*Math.PI/180),Math.cos(gate.yaw*Math.PI/180)];
+  const gateWalkways=L.gate.pedestrian.map((p,i)=>({id:i===0?'gate_n':'gate_s',...obj(p),inner:{x:p[0]+inward[0]*3,z:p[1]+inward[1]*3}}));
+  const flagpole={...L.flagpole},sideGate={...obj(L.sideGate.point),yaw:-L.sideGate.facing_deg};
+  const bounds=P=>({u0:Math.min(...P.map(p=>p[0])),u1:Math.max(...P.map(p=>p[0])),v0:Math.min(...P.map(p=>p[1])),v1:Math.max(...P.map(p=>p[1]))});
+  const d6=L.footprints.D6,b=bounds(d6.map(p=>uv(p,W))),mainWing={side:'W',...b,h:L.buildings.D6.eave,ring:d6};
+  const face=P=>{const a=P[0],b=P[1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);return {a:obj(a),b:obj(b),centre:obj(mid([a,b])),yaw:Math.atan2(-dz/len,dx/len)*180/Math.PI};};
+  const wingFaces=Object.fromEntries([['main','D6'],['north','D1'],['corner','D2'],['eastN','D3'],['eastS','D4'],['south','D8']].map(([key,id])=>[key,face(L.footprints[id])]));
+  const yardBounds=bounds(L.yard.map(p=>uv(p))),inset=3;
+  const yr={u0:yardBounds.u0+inset,u1:yardBounds.u1-inset,v0:yardBounds.v0+inset,v1:yardBounds.v1-inset};
+  const yard={side:'N',poly:L.yard,...yr,corners:[[yr.u0,yr.v0],[yr.u1,yr.v0],[yr.u1,yr.v1],[yr.u0,yr.v1]].map(p=>at(...p)),centre:obj(mid(L.yard))};
+  const c=mid(L.podium),normal=L.clock.normal,stage={id:'stage',...obj(c),w:11,d:9.7,y:.8,yaw:Math.atan2(normal[0],normal[1])*180/Math.PI,existingPodium:true,ring:L.podium};
+  const clockP=L.clock.point,d1={x:clockP[0]+normal[0]*.9,z:clockP[1]+normal[1]*.9,yaw:stage.yaw};
+  const distRing=(p,P)=>inside(...p,P)?-1:Math.min(...P.map((a,i)=>distance(...p,a,P[(i+1)%P.length])));
+  const sight=[L.gate.point,mid([L.podium[1],L.podium[2]])],placed=[];
+  const safe=(p,r)=>inside(...p,live.poly)&&live.poly.every((a,i)=>distance(...p,a,live.poly[(i+1)%live.poly.length])>=r+.25)
+    &&live.rings.every(q=>distRing(p,q.ring)>=r+.45)
+    &&live.colliders.every(q=>Math.hypot(p[0]-q.x,p[1]-q.z)>=r+q.r+.45)
+    &&distance(...p,...sight)>=r+2
+    &&gateWalkways.every(w=>distance(...p,[w.inner.x,w.inner.z],[flagpole.x,flagpole.z])>=r+1.5)
+    &&distRing(p,L.podium)>=r+.45
+    &&placed.every(q=>Math.hypot(p[0]-q.x,p[1]-q.z)>=r+q.radius+.5);
+  // Keep the visitor stalls and notice board in the entrance forecourt.
+  // The central yard remains available for sport and the gate-to-clock view.
+  const tangent=[-inward[1],inward[0]],forecourt=offset=>[gate.x+inward[0]*8+tangent[0]*offset,gate.z+inward[1]*8+tangent[1]*offset];
+  const slots=[['photo',2,2,addSouth(L.doors.D3,3.4)],['board',2.4,.5,forecourt(12)],['stall_a',2.5,2,forecourt(7)],['stall_b',2.5,2,forecourt(-11)],['plant',1,1,mid(L.yard)]];
+  function addSouth(p,d){return [p.x,p.z+d];}
+  for(const [id,w,d,target]of slots){let best;const r=Math.hypot(w,d)/2;
+    for(let u=0;u<N.L;u+=.5)for(let v=0;v<115;v+=.5){const p=at(u,v),p2=[p.x,p.z];
+      if(!safe(p2,r))continue;
+      if(id.startsWith('stall')&&placed.some(q=>q.id.startsWith('stall')&&Math.hypot(q.x-p.x,q.z-p.z)<8.01))continue;
+      const score=(p.x-target[0])**2+(p.z-target[1])**2;
+      if(!best||score<best.score)best={id,...p,w,d,yaw:stage.yaw,radius:r,score};
+    }
+    if(!best)throw Error('no v2b event anchor '+id);placed.push(best);
+  }
+  const by=Object.fromEntries(placed.map(({score,radius,...q})=>[q.id,q]));
+  const round=v=>typeof v==='number'?+v.toFixed(3):Array.isArray(v)?v.map(round):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,round(x)])):v;
+  return {poly:live.poly,site:round({groundY:2,gate,gateWalkways,sideGate,flagpole,mainWing,wingFaces,d1,doors:L.doors,yard,stage,photo:by.photo,board:by.board,stalls:[by.stall_a,by.stall_b],plant:by.plant})};
+}
+
 async function main(argv) {
   const value=key=>argv[argv.indexOf(key)+1];
   if(argv.includes('--derive')) {
     const live=JSON.parse(await fs.readFile(value('--derive'),'utf8'));
     const data=deriveSite(live);
-    console.log('export const POLY = deepFreeze('+JSON.stringify(data.poly,null,2)+');\nexport const SITE = deepFreeze('+JSON.stringify(data.site,null,2)+');');return;
+    const generated='export const POLY = deepFreeze('+JSON.stringify(data.poly,null,2)+');\nexport const SITE = deepFreeze('+JSON.stringify(data.site,null,2)+');';
+    if(argv.includes('--write')){
+      const file=path.join(ROOT,'js/nq/site.js'),old=await fs.readFile(file,'utf8');
+      let helper=old.slice(old.indexOf('// Frames follow the raw boundary'));
+      if(live.layout.version===4)helper=helper.replace(/export function inYard\(x,z,margin=0\) \{[\s\S]*$/,`export function inYard(x,z,margin=0) {
+  if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(margin)||margin<0)return false;
+  const P=SITE.yard.poly;let yes=false,d=Infinity;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){
+    const a=P[j],b=P[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));
+    d=Math.min(d,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz));
+    if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;
+  }return (yes||d<1e-8)&&d>=margin-1e-8;
+}
+`);
+      const head='// GENERATED by tools/nq/dump_site.mjs live capture + --derive --write.\n// Capture '+live.sourceSha+'; T'+live.tier+'; metres rounded to 0.001 m.\nfunction deepFreeze(v){if(v&&typeof v===\'object\'){Object.values(v).forEach(deepFreeze);Object.freeze(v);}return v;}\n';
+      await fs.writeFile(file,head+generated+'\n\n'+helper);
+      if(argv.includes('--mirror')){
+        const dir=path.join(ROOT,'content/schoolpacks/thpt_ngo_quyen');
+        const packFile=path.join(dir,'pack.json'),pack=JSON.parse(await fs.readFile(packFile,'utf8'));
+        Object.assign(pack.legacy.site,{poly:data.poly,gate:data.site.gate,flagpole:data.site.flagpole,centre:data.site.yard.centre});
+        pack.map.center=data.site.yard.centre;
+        await fs.writeFile(packFile,JSON.stringify(pack,null,2)+'\n');
+      }
+      console.log(JSON.stringify({file,sourceSha:live.sourceSha,tier:live.tier}));
+    }else console.log(generated);return;
   }
   if(!argv.includes('--live')||!argv.includes('--out')||!argv.includes('--tier'))throw new Error('use --live --tier N --out F or --derive F');
   const data=await captureLive(Number(value('--tier')));

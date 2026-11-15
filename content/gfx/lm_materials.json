@@ -242,6 +242,7 @@
     "quanhoa:qh_pave": "double-sided",
     "quanhoa:qh_wood": "double-sided",
     "thptnq:nq_louvres": "atlas",
+    "thptnq:nq_paving": "paving",
     "thptnq:sign_thptnq": "sign",
     "trienlam:sign_trienlam": "sign"
   }

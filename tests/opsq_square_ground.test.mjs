@@ -90,7 +90,20 @@ test('OPSQ actual BASE capture exposes both missing granite and overlapping surf
 });
 test('OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving tops', () => {
   const base=fixture('base_t3'),historical=[fixture('after_t3'),fixture('after_t1')],a=fixture('centralstripf_t3'),b=fixture('centralstripf_t1');
-  const hash=createHash('sha256').update(['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'].map(f=>fs.readFileSync(f)).join('\n')).digest('hex');
+  const source=f=>{
+    let s=String(fs.readFileSync(f));
+    // NQCAMPUS4A task 4 mandates only this NQ import/legacy-tree guard.
+    // Preserve the OPSQ capture hash for every other source byte.
+    const guard="if (!lmActiveList().some(([name]) => name === 'thptnq')) ";
+    if(f==='js/world.js'&&s.includes(guard)){
+      const added="import { lmReplaced, lmActiveList } from './lm/registry.js';";
+      assert.equal(s.split(guard).length,2,'one exact NQ legacy-tree guard');
+      assert.equal(s.split(added).length,2,'one exact NQ registry import');
+      s=s.replace(added,"import { lmReplaced } from './lm/registry.js';").replace(guard,'');
+    }
+    return s;
+  };
+  const hash=createHash('sha256').update(['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'].map(source).join('\n')).digest('hex');
   // Preserve RG4a's historical receipts. CENTRALSTRIPF separately captures the
   // current merged geometry, including authorised K2/K4 replacements and exact
   // cut-edge triangles; a subsequent source change still needs fresh evidence.

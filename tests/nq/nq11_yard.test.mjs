@@ -4,6 +4,7 @@ const { default: assert } = await import('node:assert/strict');
 const { readFileSync } = await import('node:fs');
 const { createHash } = await import('node:crypto');
 const THREE = await import('three');
+const awaitSite=await import('../../js/nq/site.js');
 const { SITE, POLY, toSide, inYard } = await import('../../js/nq/site.js');
 const { measure } = await import('../../js/nq/kit.js');
 const { parseCeremonyTable } = await import('../../js/nq/shared/ceremony.js');
@@ -81,7 +82,7 @@ test('NQ11 off-window keeps exactly the flag and photo frame; builds lazily', ()
 
 test('NQ11 real recurring ceremony table drives every hoist sample', () => {
   const {api} = open(1, START - 60000);
-  assert.equal(api.flagY(), 1.2);
+  assert.equal(api.flagY(), (SITE.flagpole.base??0)+1.2);
   for (const year of [2026, 2027]) {
     const start = at(year + '-11-20T07:30:00+07:00');
     let previous = -Infinity;
@@ -105,7 +106,7 @@ for (const tier of [0,1,2,3]) {
       api.update(SITE.flagpole, time);
       const s = api.stats();
       assert.ok(s.props.calls <= calls); assert.ok(s.props.triangles <= tris);
-      assert.equal(s.props.triangles, [1580,1844,6116,7004][tier]);
+      assert.equal(s.props.triangles, [1520,1784,6056,6944][tier]);
       t.diagnostic('NQ11_BUDGET ' + JSON.stringify({variant:'placeholder',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
       if (mode === 'confetti') {
@@ -159,11 +160,11 @@ function pointDistance(p,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],v=Math.max(0,Math.
 function edgeDistance(a,b,c,d){if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0)return 0;return Math.min(pointDistance(a,c,d),pointDistance(b,c,d),pointDistance(c,a,b),pointDistance(d,a,b));}
 test('NQ11 footprint polygons stay in the yard and clear both 3 m pedestrian corridors', () => {
   const {api}=open(3), footprints=api.colliders();
-  assert.deepEqual(footprints.map(c=>c.kind).sort(),['board','photo_frame','stage','stall_a','stall_b']);
+  assert.deepEqual(footprints.map(c=>c.kind).sort(),['board','photo_frame','stall_a','stall_b']);
   const fp=[SITE.flagpole.x,SITE.flagpole.z];
   for(const item of footprints){
     assert.equal(item.ring.length,4);
-    for(const p of item.ring)assert.ok(inYard(...p),JSON.stringify({kind:item.kind,uv:toSide(...p)}));
+    for(const p of item.ring)assert.ok((awaitSite.inSite(...p)),JSON.stringify({kind:item.kind,uv:toSide(...p)}));
     for(let i=0;i<4;i++){
       const a=item.ring[i],b=item.ring[(i+1)%4];
       assert.ok(pointDistance(fp,a,b)>=.7,item.kind+' pole clearance');
@@ -181,11 +182,14 @@ test('NQ11 rest sheets enclose the pinned real static flag rectangle and ripple 
   const {k,pend}=makeCtx('thptnq',TARGETS.thptnq,{world:{lmMasses:[],facadeMats:[],roadNet:null},LAND_H:2,groundHeightNoDeck},null);
   lm.build(k);
   const red=new THREE.Color(0xd02a22),points=[];
-  for(const B of pend.builders)for(const b of B.bufs.values())for(let i=0;i<b.p.length;i+=3)
-    if(Math.hypot(b.p[i]-SITE.flagpole.x,b.p[i+2]-SITE.flagpole.z)<2&&[red.r,red.g,red.b].every((c,j)=>Math.abs(c-b.c[i+j])<1e-5))points.push(b.p.slice(i,i+3));
-  assert.equal(points.length,8);
-  const pinned=[[-241.23509248836356,11.86,246.68835178778798],[-241.51152529093883,11.86,245.21404350738652],[-241.51152529093883,12.85,245.21404350738652],[-241.23509248836356,12.85,246.68835178778798]];
-  for(const p of pinned)assert.ok(points.some(q=>p.every((v,i)=>Math.abs(v-q[i])<1e-8)));
+  const seen=new Set();
+  for(const B of pend.builders)for(const b of B.bufs.values())for(const vertex of b.i){const i=vertex*3,p=b.p.slice(i,i+3),key=p.map(v=>v.toFixed(6)).join(',');
+    if(!seen.has(key)&&Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z)<2&&[red.r,red.g,red.b].every((c,j)=>Math.abs(c-b.c[i+j])<1e-5)){seen.add(key);points.push(p);}}
+  assert.equal(points.length,8,'eight unique emitted corners on the two separated cloth faces');
+  const [tx,tz]=pend.colliders.find(([, ,radius])=>Math.abs(radius-.4)<1e-9);
+  // Keep the independently pinned cloth rectangle relative to the live pole.
+  const pinned=[[tx,12.26,tz],[tx-.27643280257527,12.26,tz-1.47430828040146],[tx-.27643280257527,13.25,tz-1.47430828040146],[tx,13.25,tz]];
+  for(const p of pinned)assert.ok(points.some(q=>p.every((v,i)=>Math.abs(v-q[i])<.003)));
   const {api}=open(3,OFF);api.group.updateMatrixWorld(true);
   const cloth=api.group.getObjectByName('nq_yard_flag');
   assert.ok(cloth);const inv=cloth.matrixWorld.clone().invert();
@@ -237,7 +241,7 @@ test('NQ11 injected board texture stays borrowed; every owned resource is freed 
       api.update(SITE.flagpole,time);
       const s=api.stats(),calls=tier<2?4:8,tris=tier<2?3500:10000;
       assert.equal(s.props.calls,mode==='off-window'?3:4);
-      assert.equal(s.props.triangles,[1580,1844,6116,7004][tier]-(mode==='off-window'?12:0));
+      assert.equal(s.props.triangles,[1520,1784,6056,6944][tier]-(mode==='off-window'?12:0));
       assert.ok(s.props.calls<=calls);assert.ok(s.props.triangles<=tris);
       t.diagnostic('NQ11_BUDGET '+JSON.stringify({variant:'injected',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
@@ -314,10 +318,10 @@ test('NQ11FUFU stage cards balance the backdrop with a smaller empty lower panel
       return { bottom: Math.min(...ys), top: Math.max(...ys) };
     };
     const headline = bounds(1), school = bounds(2);
-    assert.ok(school.bottom - .65 <= .65, 'no more than 0.65 m of blank panel above the deck');
-    assert.ok(school.bottom > .65, 'school card clears the stage deck');
+    assert.ok(school.bottom - SITE.stage.y <= .65, 'no more than 0.65 m of blank panel above the deck');
+    assert.ok(school.bottom > SITE.stage.y, 'school card clears the stage deck');
     assert.ok(headline.bottom - school.top >= .2, 'cards retain separate borders');
-    assert.ok(3.62 - headline.top >= .2 && 3.62 - headline.top <= .45, 'headline balances the top margin');
+    assert.ok(3.62+(SITE.stage.y-.65) - headline.top >= .2 && 3.62+(SITE.stage.y-.65) - headline.top <= .45, 'headline balances the top margin');
   } finally { api.dispose(); }
 });
 

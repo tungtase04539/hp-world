@@ -17,14 +17,13 @@ export function yardLayout(site) {
     if (!c || sin * (c.x - spot.x) + cos * (c.z - spot.z) >= 0) return spot;
     return { ...spot, x: spot.x + sin * 2 * keep, z: spot.z + cos * 2 * keep, yaw: spot.yaw + 180 };
   };
-  const stage = inward(site.stage ?? fallback(.28, .92, 6, 3), .41), side = stage.yaw * DEG;
+  const stage = inward(site.stage ?? fallback(.28, .92, 6, 3), .41);
   return {
     photo: inward(site.photo ?? fallback(.08, .08, 2, 2)),
     stage,
     display: inward(site.board ?? fallback(.94, .08, 2.4, .5)),
-    // Move the first counter sideways out of the yard-centre sightline to the stage front.
-    stalls: (site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]).map((spot, i) =>
-      inward(i ? spot : { ...spot, x: spot.x + 5 * Math.cos(side), z: spot.z - 5 * Math.sin(side) }))
+    // The captured anchors already reserve the view of the stage front.
+    stalls: (site.stalls ?? [fallback(.30, .80, 2.5, 2), fallback(.92, .92, 2.5, 2)]).map(spot => inward(spot))
   };
 }
 
@@ -37,7 +36,7 @@ function footprint(kind, spot, w, d, h, offsetZ = 0) {
 export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
   checkTier(tier);
   const tracker = createTracker(), group = new THREE.Group(), parts = [], cards = [];
-  const layout = yardLayout(site), baseY = site.groundY ?? 2;
+  const layout = yardLayout(site), baseY = (site.groundY ?? 2) + .04;
   const add = (spot, p, size, colour, shape = 'box', extra = {}) => {
     const a = spot.yaw * DEG, c = Math.cos(a), s = Math.sin(a);
     const part = { t: shape, p: [spot.x + p[0]*c + p[2]*s, baseY+p[1], spot.z - p[0]*s + p[2]*c],
@@ -58,17 +57,21 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     card('photo_title', p, 0, 2.62, .115, 1.8, .28);
 
     const st = layout.stage;
+    if(!st.existingPodium){
     add(st,[0,.3,0],[6,.6,3],'#8c4c42');
     add(st,[0,.625,0],[6,.05,3],'#d0b78d');
     add(st,[0,.1,1.96],[2,.2,.7],'#a67d58');
     add(st,[0,.3,1.68],[2,.2,.35],'#bc9972');
-    add(st,[0,2.12,-1.42],[6,3,.1],'#234f50');
-    for (const x of [-2.92,2.92]) add(st,[x,2.13,-1.38],[.12,3.05,.16],'#e2c58d');
-    add(st,[0,3.6,-1.38],[6,.14,.16],'#e2c58d');
+    }
+    const stageBase=(st.y??0)-(st.existingPodium?.65:0);
+    const backdrop={...st,x:st.x-Math.sin(st.yaw*DEG)*2.3,z:st.z-Math.cos(st.yaw*DEG)*2.3};
+    add(backdrop,[0,2.12+stageBase,-1.42],[6,3,.1],'#234f50');
+    for (const x of [-2.92,2.92]) add(backdrop,[x,2.13+stageBase,-1.38],[.12,3.05,.16],'#e2c58d');
+    add(backdrop,[0,3.6+stageBase,-1.38],[6,.14,.16],'#e2c58d');
     // Balance the top margin and lower panel space without adding a draw call.
-    card('headline',st,0,2.75,-1.35,5.4,.94);
-    card('school_name',st,0,1.6,-1.35,4.8,.7);
-    card('stage_title',st,0,.34,1.515,2.5,.32);
+    card('headline',backdrop,0,2.75+stageBase,-1.35,5.4,.94);
+    card('school_name',backdrop,0,1.6+stageBase,-1.35,4.8,.7);
+    if(!st.existingPodium)card('stage_title',st,0,.34,1.515,2.5,.32);
 
     // thptnq.js:367 leaf top <= 3.05; :373 name panel starts at 4.1.
     // The middle bay cloth occupies local y 3.225..3.875 on the street face.
@@ -165,7 +168,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
         s:[2.22,1.13,.012],m:'matte',c:'#ffffff',ry:display.yaw}],{}, {tier,tracker}).children[0];
       injected.name='nq_yard_messages';injected.material.map=boardTexture;injected.material.needsUpdate=true;group.add(injected);
     }
-    const footprints=[footprint('photo_frame',p,2.1,2.1,2.72),footprint('stage',st,6,3.82,3.7,.41),
+    const footprints=[footprint('photo_frame',p,2.1,2.1,2.72),...(st.existingPodium?[]:[footprint('stage',st,6,3.82,3.7,.41)]),
       ...layout.stalls.map((s,i)=>footprint(i?'stall_b':'stall_a',s,2.5,2,2.81)),footprint('board',display,2.4,.5,2.4)];
     let seasonal=false;
     return {group,update(decorOn){seasonal=decorOn;solids.geometry.setDrawRange(0,decorOn?Infinity:permanentVertices);

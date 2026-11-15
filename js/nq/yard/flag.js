@@ -73,7 +73,8 @@ export function createYardFlag({ tier, site, canvas }) {
     const top = site.flagpole.h - .15 - .99 - .045;
     let bottom = top;
     return { mesh, update(state, nowMs) {
-      bottom = state.phase === 'gather' ? 1.2 : state.phase === 'flag' ? 1.2 + (top - 1.2) * state.tPhase : top;
+      const base=(site.flagpole.base??0)+1.2;
+      bottom = state.phase === 'gather' ? base : state.phase === 'flag' ? base + (top - base) * state.tPhase : top;
       mesh.position.y = (site.groundY ?? 2) + bottom + .54;
       time.value = ((nowMs % 60000) + 60000) % 60000 / 1000;
       mesh.updateMatrix();
