@@ -15,6 +15,11 @@
 
 - Oracle RG2 cho 14 nhãn Chợ Sắt phải giữ cả ánh xạ dòng nguồn lịch sử → khóa `market`/`points` đã duyệt; chỉ tìm đúng một chuỗi trong toàn bảng vẫn chấp nhận tráo hai caption. Giữ kiểm vi/en, số lượng, lớp, lý do và fresh-sign; census tiếp tục giữ cả rgclean3f/rgclean3d/rgclean3k.
 - `tests/pages/rgclean3kfu_audit.test.mjs` tự nạp register, chạy callback RG2 thật với 91 phép tráo, 70 biến thể thiếu/trùng/khuyết ngôn ngữ và các đối chứng policy. Plain/preload đều đỏ trên base ghim và xanh sau sửa; không đổi runtime. Đối chiếu trước merge và đề xuất caption chỉ trong báo cáo: `docs/RGCLEAN3kFU_REPORT.md`.
+## 2026-11-15 CIFIX98 — census RGCLEAN3c sau các slice đã gộp
+
+- Ledger 37 diagnostic của RGCLEAN3c là bằng chứng dispatch, không phải trạng thái noibo tương lai. RGCLEAN3e chủ đích bỏ hai hàng `buudien.js` qua JSON/UiText; các slice b/d/f/g/hF/i/j/k/l/m/n bỏ thêm 30 hàng. Sau khi trừ ordinal thuộc 3c, base `5cf861e2` còn đúng bốn hàng facade, trong đó `1207:26` hai lần.
+- Giữ ledger lịch sử; trừ từng occurrence đã được duyệt và dẫn báo cáo của owner. Vẫn so toàn bộ multiset chính xác, không lấy candidate làm expected hay cho phép mọi hàng biến mất. Regression CIFIX98 chạy callback oracle thật, bắt tái nhập đủ 33 hàng đã dọn và mất/đổi/trùng/thêm diagnostic. Xem `docs/CIFIX98_REPORT.md`.
+
 ## 2026-11-15 CIFIX95 — probe GLSL GFX2FIXb trong CI không có GPU
 
 - `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
