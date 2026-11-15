@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX112 — oracle sau đăng ký tên trường và thêm control
+
+- RGFIXTHCS đăng ký chính xác tên công cộng `TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN` qua `LANDMARK_SIGNS`; release gate chủ đích chấp nhận literal ấy. Negative control metadata phải dùng tên chưa đăng ký, đồng thời kiểm tên đã đăng ký vẫn được nhận. Không gỡ registry hoặc sửa checker để giữ kỳ vọng trước đăng ký; metadata production vẫn lấy từ `uiPlain(contentText(COPY, 'full'))`.
+- RGCLEAN2bFU đã sửa guard manifest để cho phép đúng include bảng biển, rồi thêm control thứ sáu chống thiếu/trùng/đổi include và drift byte khác. CIFIX104 cần ghim 6 tests/6 pass thay 5, giữ heap 256 MiB, timeout, output bound và zero fail/cancel/skip.
+- CIFIX70 đã xanh trên base ghim `d2a77cf7`; không sửa. Regression CIFIX112 replay callback assertion thật với checker/child thật và đối chứng kết quả hỏng; tự nạp register đầu tệp, đỏ trên base cả plain/preload. Bằng chứng ngoại lệ oracle và kết quả kiểm tra ở `docs/CIFIX112_REPORT.md`.
+
 ## 2026-11-15 CIFIX110 — bloom GFX2FIXc trong CI không có GPU
 
 - Helper bloom cũ bắt native ngay trong hook, nên hp-box/SwiftShader làm đỏ cả năm ca trước khi chạy assertion. Cùng blob trên Mac/Metal đạt 5/5 không chứng minh CI đã được sửa; đối chứng ép SwiftShader vẫn đỏ đúng `Native GPU required`.
